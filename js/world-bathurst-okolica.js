@@ -622,7 +622,9 @@
   const zemlja = (y) => { if (vis === null) { const T = API.T; let a = 1e9, b = -1e9; for (let i = 0; i < T.N; i++) { a = Math.min(a, T.hy[i]); b = Math.max(b, T.hy[i]); } vis = [a, b - a]; } return sstep(0.62, 0.82, (y - vis[0]) / vis[1]); }; let vis = null;
   // the spring flowers of the pastures: purple weeds (Echium) colour whole paddocks and roadsides of the district from the spring on (docs/proge/bathurst.md; the places
   // are assumed: drifts of a noise, on open land past the barriers only). btCvet: how thick they stand at a point, 0 to 1
-  const btCvet = API.btCvet = (x, z) => sstep(0.5, 0.68, API.NR.n4(x * 0.55 + 410, z * 0.55 - 230)) * (0.4 + 0.6 * sstep(0.35, 0.6, API.NR.n4(x * 2.9 - 70, z * 2.9 + 15)));
+  // (and on the greener paddocks: few where the satellite images show the grass dried off)
+  const cvTla = (x, z) => { if (!API.btTla) return 1; const t = API.btTla(x, z); return lerp(0.12, 1, sstep(1.1, 0.99, t[0] / t[1])); };
+  const btCvet = API.btCvet = (x, z) => sstep(0.5, 0.68, API.NR.n4(x * 0.55 + 410, z * 0.55 - 230)) * (0.4 + 0.6 * sstep(0.35, 0.6, API.NR.n4(x * 2.9 - 70, z * 2.9 + 15))) * cvTla(x, z);
   const cvetje = (ctx) => {
     const T = API.T, gH = API.nrGround, R = rng(28126), L = [], barve = [[0.7, 0.5, 1.02], [0.78, 0.53, 1.02], [0.62, 0.5, 1.06]];
     for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) for (let k = 0; k < (API.LOD.tier ? 9 : 6); k++) {

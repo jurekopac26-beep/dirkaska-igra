@@ -127,5 +127,16 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
   } finally { Math.random = orig; }
 }
 
+// the ground's colour from the satellite images (js/world-bathurst.js, docs/proge/bathurst.md): the map whole, and dry and green where the images have them
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-bathurst.js'), 'utf8'), a = src.indexOf('  const TLA ='), b = src.indexOf('\n\n', a), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const [TLA, btTla] = new Function('clamp', src.slice(a, b) + '\nreturn [TLA, btTla];')(clamp);
+  const ton = (m, sd) => { let q = 0; for (const d of [20, 30, 40]) { const i = T.idx(T.startS + m), t = btTla(T.px[i] + sd * T.nx[i] * d, T.pz[i] + sd * T.nz[i] * d); q += t[0] / t[1] / 3; } return q; };
+  const suho = [[300, 1], [1950, 1], [3000, 1]].map(([m, s]) => ton(m, s)), zeleno = [[1100, -1], [900, 1], [4300, 1], [4500, 1]].map(([m, s]) => ton(m, s));
+  let ok = true; for (let x = -2000; x < 1600; x += 37) for (let z = -1200; z < 3200; z += 41) if (!btTla(x, z).every(v => v > 0.6 && v < 1.8)) ok = false;
+  check('the ground: the satellite map is whole (84 x 105), its factors within bounds also outside it, the fields by the main straight, the summit and the campground drier than the paddocks of the climb and the descent', TLA.length === 84 * 105 && ok && Math.min(...suho) > Math.max(...zeleno) + 0.03,
+    `dry ${suho.map(v => v.toFixed(2)).join(' ')}, green ${zeleno.map(v => v.toFixed(2)).join(' ')}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

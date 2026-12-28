@@ -217,15 +217,79 @@
     return n;
   }
 
+  /* The colour of the open land as it is: the median of four clear October images of Sentinel-2 (2024 and 2025; contains modified Copernicus Sentinel data), grass only
+     (without trees, roads, roofs), cells of 32 m from x -1536, z -704 (84 a row); docs/proge/bathurst.md. A character: 9 x the red over the green (0.86 to 1.30: green to
+     dry) + the brightness (650 to 1700, nine steps), from '#' on, '~' for the backslash. btTla(x, z) -> factors for the red, green and blue of the grass: 1 = the greenest paddocks */
+  const TLA =
+    "J$8%%K9%_]_LffndPG6G#-#66-#6$->?QRcYG7.8/@QQJ7.%&.%0J6J[v[.8U3%%JQb@AJJ8]f]QKRR~/&//e]88%BK;8JSJISkbZH>5#5H6$>#$$?H.ZRHPH[@6IIZReA//L//@6>%Av[m?%J&-cZZ/9JJ@g]f]@Se[@A88" +
+    "&'%/%&%&AKJ@S~ckHQ5,56-P>PH66-%%@?$6QZRdZQ@%.%/.I.7A>H@&/%vw7%@HcYZ'TS[[ggfooIS~QIJJ%%%&&%%%988@JTRQYH$$6?665GG65%%%@$$-$?H~eA77J.%7%77?HH%J./$%%%7RQcIJK~[[fooooSoAS[[S" +
+    "%%%&&&%%'%K?HK$..%$$$-Q-$$G65Q%$-$-$$$%.&&&&.77J..766-7@H.$$%%%HQQRJS[[~]foooe]Aee~[&%&%&&&%&&->Hh8?%$$$$$$$$H@%%%%%%%#?.%%%%&&%.A7.../$$$.@HQ$$%$%bZH77@IIS~Iooy~SZRS[[" +
+    "0&&&%&/8T9%H7%Q??--$G$$??Q@7%%%%?6>66.-%&&A8B887A/?5$6??H?$%%$@kb7777.7I~.JfJKee~cRRA%%&&'&.(K/AAIbQH6$----6H6$--%%PbG>Q66$%.87%K88@?G??YYHGH?6--7RZb77AK../.%/JI@en8@RR" +
+    ".%&&&%&0h_C'KI7HHH-------$$$$6>>GGGG>>$%$%%%&8@6?-.@8QQ?HHHH,?RQZ.7K@77R@/A[QSmf8SJR@QHRIA8hgUC'9B??HH6-----$$$$-G5?,5GPZP6.7HQ$.7?7$$%KKSABKBJH?QQ6.%%7@%7%SK~oI@x~8SSS" +
+    "QQRRRI@_^L:9&8GGHI6-----$6GGG>>>GZR[Y[~]]T]]J%7A%%8AJJT]KLLK]R,.%..777.AAS[]JH[S9SRRZQIRRIRd~98%%%GGIII?---6?HGGGGR]~Zf^gpg^g]gh]J8%%8BTJK^^UUUU^]?%/.7IddAAAJTIR[bIIIRR" +
+    "QZI[[RIdRA98A.7@8II8/.->???>GGRh_h^^^^^^]]^^UTK/8^h^Tgh__^_hrm%%K%7dd@-$.A%J[e[R?GRR#6>Q[[[RI@I@777890&///GGGH?5H[H8U^UTU^__^]qh^h^KT^hpqhggghhir]@/8%9l@7$%%%@BfId[I]RR" +
+    "$-5>[[[[I@II@?HI9S8&//GGGGH>qh__hhg^^hUprqf]gg^]V^hhhqqhhgqr^^]877I@%%%%&&8?A8JRRSSR$55HZR66?HQRH6ZZSSS8/?PGGGG?rhhghrhg^qhrrgT]gg^^h^rpggqhqhhhTTllZRQJ/&%%%'.7AAA@QIRR" +
+    "?HPbQIJ6?HZQ?,?ZRSS~~[YPG5?^Vhhhrphhhqqq]e]fhh___Urrhpq^^hhhT]~lR@8A%%%%&%&/KU67H[R[QQbQ@IIfS?HI7?6?ZR~~~~ZYH>Hhg^ghzqiiipyf~ee~[wogqTqrhhhqqqq^dT~RI@8&.&%&&&8]:KJ~I~e~" +
+    "ZZZQI@~SHQY8A??HQR~~~~[[QH[ooppqq^hqrSgzqqhgfoop^gemphrh^g^KfTS]6-?6.R/&&&ABUT@eJo]]ZcZR?@IRIYb7/@HHQRR~]R[[Q--6I~Qeof]hgf^ggqqqqg]]]eddmrrhgg^]g^JA$.J7?IRRQ@&9fSJTST]T" +
+    "QbQ66??KRYY88Y6ZRRRRRQHG56--?I@RJJ~]fme~8gh]g]JJT~eef]^^^^g]S7%6%%%.SSRdZ??@IIRRSTTSQx766?QRHQ[8IQQZIRHQQHGP>>666?G~JJphfTU]T^g]~S@TT]ff]SST^^TSI8J.%%%78f@[[?6?HII@IRRJ" +
+    "]T$-6H?H>?~AQQQHR??HHGGG>>56?HHfR7KK]r{qiqi~~SJJT]ff]TIT^TTSIAB8.%6QHIHdc-6HI?H8JBAAoI@$??@?>HS8QQPG???>GGP>?>5,>HHx-%88Jh{qhXi^SSJJJ]ff]SST]]]@7JA7%$,QcZHcQ$?IH?.d9//B" +
+    "S~I66?H,-@K/ZZP5,??G>PP?>>>GGPQq./8/Spqfqqi^TU^^^fff~]]]ffo7.7@6-$GllZQb?6?H??gAAAUBSSS?665,-@TTo[[@-?HPHG>?>>5?PYP[]JA.~fgpzygTTU^^^]f~SS]T]wf@77?6--GZcQYb6???H?nRSd~]" +
+    "SSI?>5G66HT^eeQ-6&I?>>?66>>GQYQeVUCCCC^gypUTKU^^^^]SSSSSTofJ6H??$$$6--6?666-6?KR]mofSIGG>>G5HSJgp[Q$.@%75--->>H[PPH~]KC;CV]]ggLSTf]^^^TSSSSS]o]J55??-$$$$$-?66666H~Rdd]]" +
+    ",>GGGPG5HSS]eR6$Z7@?5H66G?HRGGQggTSR~SIT]]TT]^^]^]T]SSS]]mpH555>-$--66?6-?665GQSA0TJ,,>>GH55H]KTSI$$$@.6-H66>?@H5?ZooRRR~SJS]TKT^g^^]TTT~SS]fup?56->,66HHHQH>QPPPGHI89.A" +
+    ",,,5>H6$?TBKS@$-$-.66??I@JS6-HPYd[[[[RJSSTTT]^g^TTTTT~Sggp~?6--66??HQPPHYbbbbb?IABI@,,,,5G,,IBJ~R@---$-?QH?/.CB.TAIZZdlbQQ~SST]]]]^]TTTTTS~g^BJ@6--??7@ZZQQPbkbkkYHSHRJJ" +
+    "-,,,5>66S~]Z[?-6-$$5?Z6.8K%@KJIHHlbY>QRSST]]]]]]TTT]T^]^BBK^^_U]KAJRZcQGYbcbkbQvIIRJ66,,55,?TT~RZH66--6?QZ?$7@[@.AIHH$$?G>IST]^]^]]TT]]]]]^K/K^gT^]TUL^TTJKKA8IQYYR~JIRJ" +
+    "66@-$,,6T~~~RH---$6HHQ?@@II7@HHHH.$6PGISS]]]]]]T^]T]T]K//Kg^^]e~ff]UUU^TUA8JSSn@RJAA?7IIR?6@TJ~[[Q6--$?HZZH@II??HQH556.6?HS~^]]]T]]fT^]SSTB/8~ff^T]]^fUUUL^^TTJKKSYZ.7@@" +
+    "G@A8II@7TJQ[[HH6-6?ZbZ[RQQ>GGP?>-5GH6@JTTT]TTT]og^^]SUTAA]o]]SIAUK]UKU^UKKTLU~5??66A?fMMLJ@8TSdddHHHH66PHbZQQQZYYZH6K@6-67JSTT]]]]]]]]]]T^UqT]^]~RI7@T]U]^T^^gg]]H--$JTJ" +
+    "?qfT~~JJR~mm[HH?6@QQZ[ZZZQQQQH6$%@%%@7%./8ASTT]]fTT]gghq^^h~RQH78]f]]^^^TA@7@@6-%%8THq~I@SAAIRld[??>%@cQ?R?H[QHZR7--%%%...7[RSSJTTU]]T]^qhh^TTJRH?-$8]]TKB8A7@7@6@?$%$$%" +
+    "pz~?7./JJJ[dQH?HI7I--#-HZccdHQ--%%%%%7RSJAA8@~]]TKTgihh]JARRRI@6K/.%%-%7@@@A@Q?$$$$$fgJ$$$@JJI[[ZQQ?HR@-$6HHccccb.%7$$%$%@[]T%%@SgqyTS]]U^hRRRRRR]gBTA@@@677@%.@R??66-$-" +
+    "66-$$-IJIRddZZccdR@?6?Qcllub?6$-@..@77ZS&%%%I@88S~~gUU^RRRH?R]^UUJ@@I@IRI@@RR?@?76--dZ$$-HSJIRccZZZcmPZHHccQwuuQAA8JB&J@77&0%&&%J%%%.JAAKTA@II?@KBT8C8@@@@IR@IIRRHR@@-66" +
+    "?H?7dQ[SR[bklZZcccZZ[[dcmlc68BSJ@@..@&&&%%8%%%RQQ~IJTKAA7@7]BBUK^UB/8AA]AIR[[Q[?IQH?H?ImllulQZZktbcccZZ[SReyoHP?$AJHIAJI7.%0@@8/%%IZIlRSKKAA7I.ULUU^_VU^KTU^^B8~RRR[HH?@" +
+    "HQmmmuuuZHZkbcbccZ[S~SKg]QIHI@@H[RI@..7%..776%@RS7SSJJATI@TU^UU^_^UUVV_^T]U^~SJJR[@@ZmmmmuucZZQbbbcccde~~e%78R[[n-??-??7...8$%66$%7II7~~SJJS@AMUU^^g^g^^__i_^TK][[RRHH77" +
+    "ZZZZZccZZZZZbbccdddee/%%%[[d[cH6,>,...AA.677@@@I7@e[SSR@J]T]pU^hhg^^^hihh_hfQQQQI?$$ZZZZZZZZZZZZcccddddd8%%%%7IIcR[-QH?6.%-%.77.6IR@@I~SJI7efffxog~]]^_TKLhi__hSHRRRI?$$" +
+    "ZZZZZZZZZZ[[cccddddd%%%%.-..7[SJHG-77.%..%77?RRI@TgKJ@~feffTT]JIJhqJSSTU^U_SIISI@6$$ZcZRQZZZP[[[[c[[ddd[~~[I??-7@R[$?--8A%-%./@7R@[~ASgAA]]ofgf]T~IIJqzTSJ@IJ]SR@ISII@%%" +
+    "RZlQ[d[PZ[[[c[R[[d[~~e[II?H@?Q7.66ALA%-%%8IIJ@SJS@/&JJeyogppg]IIwyp]A@.78@R7IRIII@A.RRcZ[YQcZd[[RRQRddRIooRHJ@?76?[Z@@KVW0...@RRJI]~/%/AJ[nwggh^^JSRnfSn7..%7@R?RRH??H@A" +
+    "RRRZYZZYcd[[[R[[[[QS~SH?8?666?7I6@87L0&7BS7RIIS../77.@]]hgh^zJSII@I.777..7IHIQH??HHIRRRRcZZZZQZddRR[Z[~UIR6RI???67III6.%%%0SBA@RI@7%/AI.%@]ghh_hqJII$..%I@7...IIIHH??@SS" +
+    "HRRR[dlZZZcclm[ZcmdemeR6IG??7....R@@@@JRAKIR@-%%%.7.$7]ghh_hhRH6$%%$I7.$$-IIIHH??oTSHRQ[~[dQPZQZmuvd[clmenIH8@G-$..%@[R8@.7%%.J.%%%$%.7$$ISghhh_]R6$$%$$7%$$.-AS@.6??TTS" +
+    "HHZZZZ[[QQQZdmmdnmmv[dI%.7$$$$.@mII77I%%%&J/&/%7/..66@R[f^ghJR?6$$$$.$%%%$@SSAJSJTSSS[]R[[R[dd~[dd[f]~eden@%6-$$$$$7?I7%7.&%&&.%/BcR7%6?65?@II7@J77$$$$%%%%.%77A88AAAS~~" +
+    "SAJSJ~TTKK]BKCBATf^den6---$$$%,@H@/%%&7.%.7%&J~dSI@>5,$66-%@RJIZR7.%%7@.&/7@@77@7@@@KAAAAS7JAKAB[IAJSUUR[n%$$$?-%%%6RZ7%%%%%%%8&8JfgVSI?5$$%7IISR~HH6..7@?@/&78877778887" +
+    "A88A@R&BKJRSJ/IRcR_T~J%$%$?Y.%%7cQQA&%%%/77I@AK]ffI?>>?IR[R~[A....7IRH?/&88//8..&//&J8AIQ[J@RIJIABAKCST_T7$$$$Y?6@@HclRS8/8%HI@ZQ7nfefI.>5$%%.7R@/%.78A@@R8/%@/&/%%%&&&%" +
+    "7@I@II@I/T9.789BeSTU_$$$$-6-..?YdbSSI8@A@?6--%%JTK-?>6$%$78J@7%87@I@7@IJ88////%&&%&&@@@I@@I[ABB888J~S~STB%$$-66%%.%H@JJR6IJIR@-$$$%..8.6?6%$%/AAIIe~R~~@..@RS88//.%&&%/&" +
+    "@7.%%%RSJ8/.@HSJSSSS@$$-666%%&$7@IRIRRS[RR76$$%.77.?6?-$$AL@77@H-%%SISJTTJJ88.%&/&&&$$$%%%I~IRJ?@>SJJSSQQQQH66$%$%6?@R[[IRd[R@?7$%%%J7.6$$%%7[@77.%%$%$-6IIIIJIA@7@AA8/&" +
+    "%$$$%7ISSASRSS/AAIQQQQQQQ?$$---?lmdRR[R[R7.-$.$%g8$$$%%.66$.%%%%%%$$%66?II@@IIIJAAAA%$$68..JSAS~]SR/HHHQQQQQZc?----Zuud[[[RSS-$%$$$UgA$$$.%/.7$%%%%$$$HYQQ??RI7@@I77777@" +
+    "$$%%&%/A7SS]]Z[RPHHPQQQZZbQ----lulld[RRIIH'%$$Ahg@$$$%%.7@%%%$$$-@RRQRRRQI@@7I7.@@7@>$%%..8.@~Rf`]~^PPHGGZQQbZZZcluulllZQQR@LV^T8.@SJ-$$$$%%.%%%$$$??IHHRR[dH?@77@-II.7@" +
+    ">$%..@A%7IA~~^^^PYYPG,??QQZZcluutcZZPYkZSTTTVKAAS$$$$$$%%%.$$$-?.@HHQ[RH-?I....IRRRR-.7.7.%877.J~]^^PPPPY-6-?QQcclutuccQPbcc[BBBAR7J~-$$%%%%%$.%$-?R--6Q[R??67I-.77IRI[e" +
+    "77@@IA%7677@[[~SQQZYG$?6?QHlucZllcZGPYc[R8&&87%.8%%-..7II677?66H$$$?QQ?,--,6%77@@@JI7@@@IRJ@@7.7R[TSS[ZZYPHHQZZo_eZZQYbYPY[SRA(0778:&%%-7@R$H6.7@..-$%-6Qc?---6?@%@AJ~%-" +
+    "@@@@RI@8@7$?IATV]TIHHYQQZZcef]^THPYbYPRSS@SI@IS@%%%6??6$66%7Q$$$.%.%$H?$,-?G6%%LUSAS@@@RI@I@@HQ6IJBL^[8@QQZQRZtc[]~SRclYPPQSI@I?HS.7%78776%---%6-5$$II-.???-$-GG?$.KKKSQ" +
+    "AARRIII??HHQRZBUUeS8RQI@?Qc[Je~~cZQGPQPQ@IIQcZR%/8T8.%&%7.-%$$$HRI6@??--$6PH??Q~~I[m8AJ[RR?66?HQZ~e~JTfoo]~SS~e~~L]~R[QHQYZQ@@QZZcc/8A/'%%&8/5%%%%?HcR-6H-$-$-$?GHR[~ZYt" +
+    "8AS~ddH6H?QQR~ofT_nffp]^]gpp][SSRIZcccYZQQZZZZcIJL/%&%%&%%%%%%7@JJ@@?$#$,$$#5GHRQYPb.AJdddZmZcQH@IIT]_hfRpg]eeeSTIRQQ[~ccccZZZZZZ[[SSJL/%%%%%%$$$$$7JJAI@$$$$$$$GGGHQPPP" +
+    "%%A~[[mdmdI@@H6]ooqqf]~~ee[SSSIQQ[~~dccccZZZ[TKSSS7//.%%%%$$$$--RAAJA$$$$$$$,GGQIIQQ%%7RRRcdZQlQR@YAS]gfTTTceU~~SSRRR[~~~dcccZZRTTTKS[R[@/%$%6.$%--@RJJJJ@.$$$$-G>PPIQHI" +
+    "8%7@RRZQQQQ?I@@ASAo~Zf[c~f]~~SSRR[[~~~dccc[TTSTSSQQR[~J%%.$.A@@[~SJA88.$$%$$>HPPYYQ@7%RIIRHHH@I@@@@T~T]Q]f~[[]f~~I@@6HR~~~~dccSSSSSIHH@RlfU&SSISndIIS8877.%$$$$$THQZPQH]" +
+    "%%JI@@@@@@7-.@@Aedfm]eTQRQQR6666??6--I~~QRSSSSTRRI@KSSfe~efne[@%%...%&%$$$$-??ZYRGH5%%..7?@77@7...7A~~R~~6]~RQQH666??6--66???@SSSSST[[R[~^RmwofpSA7.%%%%&&$$$%%$$$$H-GG5" +
+    "$%$-6@@@@@H?6-.SSoTTRRdd[QQH?6??6--66???.%@SSSSRS~fo]ee[q^xTp.%%%%%%%$$%%%%$$$$-?6G5$$$-66@HIRHH$-.Iov]~RHQ[[RHH???6--66???.%%.@~~~~[[enwme~]^TA%%%%%%$$%.$$$$%$$$$$$$$$" +
+    "$$--7-$@IHG,--$6Q@HR@-?QQH?HH?H?-66???.%%...J~~[HI@md[SJ[fJ%%$$.IH6$H666$$$$$$$$$$$$-$$7%-$$6G56$$$-HHHH?-6?Z?$Q?RQQ?66??6%%%...7~[[neR[d~[[de[%%%RZZQHQH66-$$$$$7%$$$$$" +
+    "----$$$$$-666$#,?HH??6?HZ5$H6?HH--6??7%%%..%$$6neee[[R~@n[R7@@RIRRR@7%$%$$$$6?.%%$$%--6?-.%$%%-66$#5H7??H@IH?-66?-??.$>??.%%..%%$$$$@7%.@RIRS[II[[IQ?6@I.%%%%%$7II.%%%%6" +
+    "$H66--77%%$6--$-6?666-@H?66Q?PbH76YH?7..%%%.$$$$$$$%$6@I%%%7??#P??@@.%%$?$$I?.6%%%.-$-?6--?@.$$$-$$-??6%%$6???QZ6?GPHQQYG@7A77H?6$-$$$$$--Q@.%%%$66HZI~S~J7-6$$@@66$$$%$" +
+    "$$-$-,6--.$$%$$?H6%%%--6HQQ?$6P>HQQGG7A@@H?@Z%%$$%$$$.@AA%%%$-%IIIS~]feR$$$6.$-?$%$$$-$$$?>66?.%$$-??-%%7H?$%%.$66??777G7//?6-%77$%%%%%%$7./@@&%%.7A@%$.@@IRI7dI@%-?$7?-" +
+    "$--$6---666.$$-666--H6H%%%%%%@@A7.77//.66-?H.A7./A8&%-77%%8%%AT77%$$$$7$6-[H?7%6->?.$@76%&%7H?6@6$--?.%$--%%%%%%%%IS@.H@77.666?6$%R@S@@I@%7...@7%J]@.7..---$$@R?66.-?%8$" +
+    "6?I?7&&7@I@-?-%6?$%$$$%%%%%6$$HbZZH@777@II@-%6RSAJTTJ@I.7@I@7Se~R@67@--$7%%--$7$78?$$$R??.&&II@@@.-??$$%$$$$$$%-$$$YQHQf]~~~SSS7.7~^Ths_TJR77I~@@T]eII$-7$$7%%%%%8%%RA7-" +
+    "$$---%&8@?7@II??@%%%$$$$$$$$$$-HQR~ff~~f]SRI6?7mIisr]J-6ASgfJTof76,$$$-.%%%%%&8JDKA-$%%%%%%7.%.?IQ?5%?I-$-H-#$$-6$6?R~f^fxgf]]~I66-6QTy{^R7%?7]fS@ff@66.%$$%%%%%%&9^LDLB" +
+    "%%%&&&&-.%$@IH@/%7-7$-H6##$66Q66~~R]S]nff]]~@6?H@~i{oRI$6-~~I7@J7$%$$$.%%@@&/&[T^UDC";
+  const TLA_F = []; for (let k = 0; k < 90; k++) { const rg = 0.86 * Math.pow(1.3 / 0.86, Math.floor(k / 9) / 9), g = 650 * Math.pow(1700 / 650, k % 9 / 8), bg = Math.exp(-1.128 + 0.0976 * Math.log(g)) * Math.pow(rg, 0.545);
+    TLA_F.push([rg * g / 660, g / 760, bg * g / 430].map((v) => Math.pow(v, 1 / 2.2))); }   // (the reflectance is linear, the game's colours are not)
+  const tlaC = [1, 1, 1], btTla = (x, z) => { const u = clamp((x + 1536) / 32, 0, 82.999), v = clamp((z + 704) / 32, 0, 103.999), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
+    const at = (a, b) => { const c = TLA.charCodeAt(b * 84 + a); return TLA_F[(c === 126 ? 92 : c) - 35]; }, A = at(i, j), B = at(i + 1, j), C = at(i, j + 1), D = at(i + 1, j + 1);
+    for (let e = 0; e < 3; e++) tlaC[e] = (A[e] * (1 - f) + B[e] * f) * (1 - g) + (C[e] * (1 - f) + D[e] * f) * g; return tlaC; };
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it: tools/razdeli-proge.mjs)
     bathurst: { ban: BT_BAN, at: BT_AT, nums: 18, shirts: BT_SHIRTS, smoke: false, camps: 9, trees: 'bt', grass: 'bt', seC: [1.22, 1.06, 0.8],
-      pitBox: [-215, 235, -1], pitGaps: [[-216, -125], [185, 236]], pitTower: -115, wallS: [[-160, -110, 1], [160, 210, 1]], town: 150, vg: [0.98, 0.97, 0.8], edge: [1.1, 0.96, 0.92], mow: 0.35, wear: [1700, 3820, 3], cut: [1790, 1905],   // (grass: its own pasture under the vertex colours; edge: the verge worn and dusty by the asphalt; mow: fainter mowing stripes; wear: more patches and tyre marks between the walls on the hill; cut: the rock cutting at Turn 4)
+      pitBox: [-215, 235, -1], pitGaps: [[-216, -125], [185, 236]], pitTower: -115, wallS: [[-160, -110, 1], [160, 210, 1]], town: 150, vg: [0.95, 0.95, 0.93], edge: [1.1, 0.96, 0.92], mow: 0.35, wear: [1700, 3820, 3], cut: [1790, 1905],   // (grass: its own pasture under the vertex colours; edge: the verge worn and dusty by the asphalt; mow: fainter mowing stripes; wear: more patches and tyre marks between the walls on the hill; cut: the rock cutting at Turn 4)
       // the woods: boxes, red gums and wattles (btDrevoGeo), planted where the builder's own eucalypts stood (the same three draws); which of the gums is a red gum follows from its place
       woods: { n: 3, geo: (k) => btDrevoGeo(k % 3, k > 2), cr: [0.24, 0.24, 0.4], p: [0.022, 0.42, 0.2, 0.022, 0.022, 0.022],
         pick(cl, R, far, x, z) { const w = !(R() < (cl === 1 ? 0.8 : cl === 2 ? 0.3 : 0.85)), h = w ? 3 + R() * 3.5 : (15 + R() * 12) * (far ? 1.05 : 1);
           return [w ? 2 : (((Math.round(x * 7) * 73856093) ^ (Math.round(z * 7) * 19349663)) >>> 0) % 100 < 34 ? 1 : 0, h, h * (w ? 1.1 + R() * 0.3 : 0.62 + R() * 0.2)]; } },
       extra(ctx) { const t = btDrevoTex(); ctx.out.ownTex.push(t); ctx.root.userData.btList = t; return {}; },   // (the leaves' picture, freed with the scenery)
       after({ root }) { const t = root.userData.btList; delete root.userData.btList; if (t) btDrevesa(root, t); },
+      verge: (cols, pr, nb, i, side) => { const T = API.T; for (let k = 0; k <= nb + 1; k++) { const o = side * pr[k][0], t = btTla(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o), q = k <= nb ? 0.75 : 0.38, c = cols[k]; cols[k] = [c[0] * lerp(1, t[0], q), c[1] * lerp(1, t[1], q), c[2] * lerp(1, t[2], q)]; } },   // (the grass by the road takes most of the land's tone; it is cut and trodden, so not all)
       roos: true, hillCamp: [2620, 3060, 1], street: [380, 1250],   // (kangaroos on the pastures, the fans' camp on the top of the hill, houses along the climb)   // the pit building as scenery (from, to, side), houses on the built-up land past 150 m, the verge's drier grass
       flags: { stand: [{ gg: 0.6, au: 0.4 }, { gg: 0.5, au: 0.3, tm: 0.2 }], ga: { gg: 0.45, au: 0.3, tm: 0.25 }, camp: { gg: 0.4, au: 0.35, tm: 0.25 }, pole: 'au', podium: 'au' },
       vid: [], poles: [0, 0, 1], runoff: ['BATHURST', 'NEW SOUTH WALES', 'BATHURST'], straight: [-250, 250, 1],
@@ -234,15 +298,15 @@
       screen: { name: ['BATHURST', ''], km: '6,213 km', sub: '172 m', fans: ['#0b6b38', '#f2c21a', '#13336c', '#f4f4f0', '#e2202c', '#8a6a44', '#0b6b38'], glow: '242,194,26' },
       colMod: (P) => (x, z, c) => {   // the open land is sheep pasture in spring: green after the winter's rain, olive, straw where it is drying off, greener in the hollows
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.2 + (m - 0.5) * 0.12, fm = nrLCf(x, z, 0);
-        { const L = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], L, 0.45); c[1] = lerp(c[1], L, 0.45); c[2] = lerp(c[2], L, 0.45); }   // (half the tint of the hay and stubble fields: these are pastures, and red on the soil in the grass turns rusty)
+        { const L = (c[0] + c[1] + c[2]) / 3; for (let e = 0; e < 3; e++) c[e] = lerp(c[e], L, 0.45 + 0.35 * fm); }   // (little is left of the builder's hay and stubble fields: these are pastures, their real tones below)
         c[0] *= k * 0.97; c[1] *= k; c[2] *= k * 0.95;
-        const dry = sstep(0.5, 0.74, P.n3(x * 0.8 + 90, z * 0.8 - 40)) * 0.7 * fm, lush = sstep(0.6, 0.8, P.n1(x * 1.2 - 210, z * 1.2 + 75)) * 0.5 * fm;
-        c[0] = lerp(c[0], c[0] * 1.2 + 0.04, dry); c[1] = lerp(c[1], c[1] * 1.06 + 0.02, dry); c[2] = lerp(c[2], c[2] * 1.1 + 0.04, dry);   // (drying off: paler and yellower, not orange)
-        c[0] = lerp(c[0], c[0] * 0.84, lush); c[2] = lerp(c[2], c[2] * 0.92, lush);
+        const t = btTla(x, z), q = 0.6 + 0.4 * fm, dry = (sstep(0.5, 0.74, P.n3(x * 0.8 + 90, z * 0.8 - 40)) - 0.3) * 0.35 * fm;   // (the real tone; under the trees, where the images show only crowns, a part of the nearest open land's)
+        for (let e = 0; e < 3; e++) c[e] *= lerp(1, t[e], q);
+        c[0] *= 1 + 0.16 * dry; c[1] *= 1 + 0.04 * dry; c[2] *= 1 + 0.1 * dry;   // (and in patches smaller than the images' cells)
         const cv = API.btCvet ? API.btCvet(x, z) * 0.34 * fm : 0; if (cv) { const L = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], L * 1.04, cv); c[1] = lerp(c[1], L * 0.8, cv); c[2] = lerp(c[2], L * 1.5, cv); }   // (a purple haze where the spring flowers stand: js/world-bathurst-okolica.js)
       } },
   });
-  Object.assign(API, { auTreeGeo, auRooGeo, auRoos, btGrassTex, btDrevoTex, btDrevoGeo, btGumGeo, btDrevesa });   // (what js/world-rbring.js, World and the other worlds use: tools/razdeli-proge.mjs)
+  Object.assign(API, { auTreeGeo, auRooGeo, auRoos, btGrassTex, btDrevoTex, btDrevoGeo, btGumGeo, btDrevesa, btTla });   // (what js/world-rbring.js, World and the other worlds use: tools/razdeli-proge.mjs)
   World.keep('NR', 'bathurst');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.bathurst = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
 })();
