@@ -1,6 +1,6 @@
 # Savusavu, Fidži: slike prej in potem (tretji krog videza)
 
-Levo **prej** (2bd0f291: prvi krog in `main` 82df0a97a), desno **potem** (veja `proge/savusavu-videz3-2712`, koda iz d023acf33). Isto mesto, ista kamera za avtom, 1280 × 720 na sliko, najvišja kakovost.
+Levo **prej** (2bd0f291: prvi krog in `main` 82df0a97a), desno **potem** (veja `proge/savusavu-videz3-2712`, koda iz d023acf33). Prvi pari na strani niso primerjava z današnjim `main`, ampak samo s prejšnjim krogom; primerjava z `main` je na koncu (NIZKA). Isto mesto, ista kamera za avtom, 1280 × 720 na sliko, najvišja kakovost.
 
 Posnetki so iz igre. Podatki o kraju: © OpenStreetMap contributors (ODbL) in viri iz `docs/zasluge/savusavu.md` na delovni veji.
 
@@ -66,12 +66,20 @@ Levo zdaj, desno poskus s poljem `sonce` (21. 6.; igra za prave proge nariše po
 
 ![3110 m, sonce zdaj in po legi kraja](slike/savusavu-2712/vprasanje-sonce-3110m.webp)
 
-## NIZKA: popravek senc 28. 12.
+## NIZKA (najnižja nastavitev), popravek 28. 12.
 
-Levo pred popravkom (`d023acf3`), desno zdaj. Na visoki nastavitvi je slika enaka do pike (240 in 3110 m).
+Levo **`main`** (ace6046), desno **zdaj** (veja `proge/savusavu-videz3-2712`). Visoka in srednja nastavitev sta ostali enaki kot v bf5058118.
 
-![240 m, NIZKA](slike/savusavu-2712/nizka-240m-prej-potem.webp)
+![240 m, dan, NIZKA](slike/savusavu-2712/nizka-240m-main-potem.webp)
 
-![2300 m, NIZKA](slike/savusavu-2712/nizka-2300m-prej-potem.webp)
+![740 m, dan, NIZKA](slike/savusavu-2712/nizka-740m-main-potem.webp)
 
-![3110 m, NIZKA](slike/savusavu-2712/nizka-3110m-prej-potem.webp)
+![1390 m, dan, NIZKA](slike/savusavu-2712/nizka-1390m-main-potem.webp)
+
+![2300 m, dan, NIZKA](slike/savusavu-2712/nizka-2300m-main-potem.webp)
+
+![3110 m, dan, NIZKA](slike/savusavu-2712/nizka-3110m-main-potem.webp)
+
+![240 m, dež, NIZKA](slike/savusavu-2712/nizka-dez-240m-main-potem.webp)
+
+![2300 m, dež, NIZKA](slike/savusavu-2712/nizka-dez-2300m-main-potem.webp)
