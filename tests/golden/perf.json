@@ -25,14 +25,14 @@
   "maxCalls": 184,
   "kverts": 427,
   "maxKverts": 472,
-  "jsMs": 5.01
+  "jsMs": 8.52
  },
  "spa": {
   "calls": 155,
   "maxCalls": 189,
   "kverts": 394,
   "maxKverts": 498,
-  "jsMs": 2.09
+  "jsMs": 3.41
  },
  "rbring": {
   "calls": 197,
@@ -144,7 +144,7 @@
   "maxCalls": 231,
   "kverts": 686,
   "maxKverts": 813,
-  "jsMs": 1.62
+  "jsMs": 1.88
  },
  "kildare": {
   "calls": 206,
@@ -277,14 +277,14 @@
   "maxCalls": 179,
   "kverts": 283,
   "maxKverts": 383,
-  "jsMs": 1.16
+  "jsMs": 2.2
  },
  "riohondo": {
   "calls": 186,
   "maxCalls": 245,
   "kverts": 385,
   "maxKverts": 480,
-  "jsMs": 1.23
+  "jsMs": 2.13
  },
  "hakone": {
   "calls": 174,
@@ -382,7 +382,7 @@
   "maxCalls": 263,
   "kverts": 788,
   "maxKverts": 849,
-  "jsMs": 3.12
+  "jsMs": 1.39
  },
  "quezaltepeque": {
   "calls": 209,
