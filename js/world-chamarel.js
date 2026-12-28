@@ -428,12 +428,9 @@
   const LITE = ['#include <project_vertex>', '{ vec2 caP = uv * 10.0; float caA = caP.x * 0.31 + 1.7 * sin( caP.y * 0.17 ), caB = caP.y * 0.37 + 1.3 * sin( caP.x * 0.21 ); vCaT = vec2( 0.5 + 0.21 * ( sin( caA ) + sin( caB ) ), 0.6 * smoothstep( 70.0, 210.0, - mvPosition.z ) ); }'].join('\n');
   function turf(root, out, tMat, st) {
     const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
-    const lite = LOD.tier < 2, part = (lite ? ['vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (NIZKA: one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
-      'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'] : ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',   // (either size of the picture read only where it shows, both where they change over)
-      'float caM = texture2D( caTurf, caQ * 0.41 ).a, caJ1 = smoothstep( 0.42, 0.58, caM ), caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r ); vec4 caG4 = vec4( 0.0 );',
-      'if ( caJ1 < 1.0 ) caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ) * ( 1.0 - caJ1 ); if ( caJ1 > 0.0 ) caG4 += texture2D( caTurf, caQ * ' + f(k * 0.72) + ' + 0.37, -0.6 ) * caJ1;',
-      'float caF = caG4.a; vec3 caG = caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );']).concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
-    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;' + (lite ? '\nvarying vec2 vCaT;' : ''))); if (lite) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = LOD.tier === 1 ? 'Mid|' : ''; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
+    const part = [(LOD.tier > 1 ? 'vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y ); ' : '') + 'vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
+      'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'].concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
+    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;\nvarying vec2 vCaT;')); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = 'T' + LOD.tier + '|'; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
     root.traverse((o) => {
@@ -450,8 +447,8 @@
       const b = new THREE.BufferGeometry(), put = (k, n, f) => b.setAttribute(k, new THREE.Float32BufferAttribute(L.flatMap(f), n)); put('position', 3, v => v.slice(0, 3)); put('normal', 3, v => v.slice(3)); put('color', 3, () => [0.45, 0.4, 0.33]); put('uv', 2, v => [v[0] / 10, -v[2] / 10]); put('steep', 1, () => 0.99);
       const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.cliff = (st.cliff || 0) + L.length;
     });
-    seen.forEach((m) => lay(m, lite ? 'caTurfLo|' : 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= ' + 'caW > 0.99 ? caG : mix( texture2D( map, vUv ).rgb, caG, caW );')));
-    lay(tMat, lite ? 'caTurfGroundLo|' : 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW );'));
+    seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= ' + 'caW > 0.99 ? caG : mix( texture2D( map, vUv ).rgb, caG, caW );')));
+    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW );'));
     root.traverse((o) => { if (o.isMesh && (o.material === tMat || seen.has(o.material)) && !o.renderOrder) o.renderOrder = 1; });   // (the ground after the trees, the houses and the cars on it: what they hide is not coloured first)
   }
 
@@ -856,19 +853,17 @@
         '  #if __VERSION__ >= 300',   // (the side it is laid on from is the triangle's own, not the smoothed light's: no streaks where a steep triangle has a flat neighbour)
         '  vec3 caP = vec3( vUv.x * 10.0, vPkY, vUv.y * -10.0 ); caN = normalize( caN + 3.0 * normalize( cross( dFdx( caP ), dFdy( caP ) ) ) );',
         '  #endif',
-        '  float caX = smoothstep( 0.35, 0.65, abs( caN.x ) / ( abs( caN.x ) + abs( caN.z ) + 1e-4 ) );',
-        '  vec2 caA = vec2( vUv.x * ' + k + ', vPkY * ' + y + ' ), caB = vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' );',
+        '  float caX = step( abs( caN.z ), abs( caN.x ) ), caUp = step( 0.58, caN.y );',   // (one read from the side the ground faces most, not a blend of three: a condition round a read does not spare it on every computer)
+        '  vec2 caA = mix( vec2( mix( vUv.x * ' + k + ', vUv.y * ' + k + ' + 0.37, caX ), vPkY * ' + y + ' ), vUv * ' + k + ' + 0.61, caUp );',
         '  float caT = step( 0.25, vCaL.y ) * smoothstep( 1.005, 1.015, vSteep ) * ( 1.0 - smoothstep( 1.06, 1.16, vSteep ) );',   // (the columns of a cut, below)
         '  float caD = 1.0 - smoothstep( 45.0, 70.0, 1.0 / gl_FragCoord.w ), caV = texture2D( caRock, caQ * 2.7 + 0.2 ).a, caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 ); vec3 caC = vec3( 0.0 );',   // caD: how near (the relief further off is smaller than a pixel); caZ: 1 at the foot of a flow, on the ledge of the one below (faces())
         '  if ( caT >= 1.0 || vCaL.y > 0.75 ) caK = smoothstep( 0.2, 0.75, caK ); else {',   // (the plain rock not where the columns or the mat hide it)
-        '  vec4 caC4 = vec4( 0.0 ); if ( caX < 1.0 ) caC4 = texture2D( caRock, caA, -0.6 ) * ( 1.0 - caX ); if ( caX > 0.0 ) caC4 += texture2D( caRock, caB, -0.6 ) * caX; caC = caC4.rgb;',   // (a side is read only where it shows)
+        '  vec4 caC4 = texture2D( caRock, caA, -0.6 ); caC = caC4.rgb;',
         '  caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) );',
-        '  float caUp = smoothstep( 0.46, 0.7, caN.y ); if ( caUp > 0.0 ) caC = mix( caC, texture2D( caRock, vUv * ' + k + ' + 0.61, -0.6 ).rgb, caUp );',
-        '  caC *= 0.62 + 0.75 * texture2D( caRock, vec2( ( vUv.x + vUv.y ) * ' + k + ' * 0.21, caA.y * 0.21 + 0.2 ) ).g;',
+        '  caC *= 0.76 + 0.46 * caM;',
         '  #if NUM_DIR_LIGHTS > 0',
         '  vec3 caS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.009;',
-        '  if ( caUp < 1.0 && caD > 0.0 ) { float caE = caC4.a; if ( caX < 1.0 ) caE -= texture2D( caRock, caA + caS.xy, -0.6 ).a * ( 1.0 - caX ); if ( caX > 0.0 ) caE -= texture2D( caRock, caB + vec2( -caS.z, caS.y ), -0.6 ).a * caX;',
-        '  caC *= clamp( 1.0 + 2.6 * caE * caD * ( 1.0 - caUp ), 0.62, 1.7 ); }',
+        '  if ( caUp < 1.0 && caD > 0.0 ) caC *= clamp( 1.0 + 2.6 * caD * ( caC4.a - texture2D( caRock, caA + vec2( mix( caS.x, -caS.z, caX ), caS.y ), -0.6 ).a ), 0.62, 1.7 );',
         '  #endif',
         '  }',
         // the columns of a cut (faces()): vCaL.x the metres along it, .y 0.5 on its rock, 1 under the mat; each lit from the side the sun stands on
@@ -878,7 +873,7 @@
         '    vec3 caW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 caR = normalize( caN.xz + 1e-4 );',
         '    if ( caD > 0.0 ) caH = clamp( 1.0 + 2.2 * caD * ( caJ.a - texture2D( caCols, caU + vec2( ( caW.x * caR.y - caW.z * caR.x ) * 0.008, caW.y * 0.012 ), -0.6 ).a ), 0.55, 1.6 );',
         '    #endif',
-        '    caC = mix( caC, caJ.rgb * caH * ( 0.72 + 0.5 * texture2D( caRock, caU * vec2( 0.31, 0.17 ) + 0.3 ).g ), caT );',
+        '    caC = mix( caC, caJ.rgb * caH * ( 0.72 + 0.5 * caV ), caT );',
         '  }',
         '  caC = mix( caC, vec3( 0.5, 0.4, 0.27 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
         '  vec3 caO = mix( vec3( 0.46, 0.37, 0.24 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.42, 0.54, 0.45 * caM + 0.55 * caF + ( caV - 0.5 ) * 0.35 ) );',   // (what lies on a ledge: washed-down earth, and grass where it has taken hold)
