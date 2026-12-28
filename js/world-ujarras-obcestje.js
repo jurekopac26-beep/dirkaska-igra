@@ -406,7 +406,8 @@
         if (up[k] > 1) for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) { const o = ((Y + y) * a.w + X + x) * 4 + 3; a.d[o] = a.d[o] * up[k]; }
       } }
     const px = lv.map((a, l) => l ? new ImageData(a.d, a.w, a.w) : im).slice(low ? 1 : 0), cv = document.createElement('canvas'); cv.width = cv.height = px[0].width; cv.getContext('2d').putImageData(px[0], 0, 0);
-    const t = API.ownRnd(() => new THREE.Texture(cv)); t.mipmaps = px; t.generateMipmaps = false; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; t.userLow = low;
+    const t = API.ownRnd(() => new THREE.Texture(cv)); t.mipmaps = px; t.generateMipmaps = false; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 1; t.needsUpdate = true; t.userLow = low;   // (crowns' cards mostly face the camera: more readings of the picture cost time and showed nothing)
+   
     return (R.atlas = t);
   }
 
@@ -417,6 +418,8 @@
     const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map, color: new THREE.Color(LIT, LIT, LIT), vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide }), out.dyn.ouCut)), prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront');
+      // (the shadow on a leaf from five readings of the shadow map, as the game's cheaper shadows have it, instead of seventeen: its soft edge is lost among the leaves anyway)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
       if (low) return;   // (the low quality level: the dissolving costs more there than it shows)
       // a card of a crown (its normals are half as long: Buf.nk) that is seen from its edge dissolves: it would be a coloured stick in the air beside the tree
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 ujE;').replace('#include <project_vertex>', '#include <project_vertex>\nujE = vec4( mvPosition.xyz, 1.0 - step( 0.6, dot( normal, normal ) ) );');
@@ -807,7 +810,7 @@
       for (const top of [0, 1]) for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const p = (u * ca + v * sa) / L; if (Math.abs(p) >= 1) continue; const q = (v * ca - u * sa) / W - cu * p * p, e = 1 - p * p; if (Math.abs(q) >= e) continue;
         if (!top) px(Math.round(x + u + 1.6), Math.round(y + v + 2), [26, 20, 14], 0.55); else { const g = f * (Math.abs(q) < 0.09 ? 0.78 : q > 0 ? 1.06 : 0.9); px(Math.round(x + u), Math.round(y + v), [c[0] * g, c[1] * g, c[2] * g], 0.95); } }
     }
-    const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return LT = t;
+    const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return LT = t;
   }
   function grassTex() {
     if (GT) return GT; if (typeof ImageData === 'undefined') return null;
@@ -854,7 +857,7 @@
     const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return GT = t;
   }
   function groundMat() {
-    const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0; if (t.anisotropy !== (low ? 1 : 4)) { t.anisotropy = low ? 1 : 4; t.needsUpdate = true; } const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
+    const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0; if (t.anisotropy !== (low ? 1 : 2)) { t.anisotropy = low ? 1 : 2; t.needsUpdate = true; } const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
     m.onBeforeCompile = (sh) => {
       if (!low) sh.uniforms.ujLeaf = { value: litterTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ujWood;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;\nvarying float vUjI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;\n#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0\n  vUjI = smoothstep( 1.1, 2.0, directionalLights[ 0 ].color.g / max( hemisphereLights[ 0 ].skyColor.g, 0.001 ) );\n#else\n  vUjI = 0.0;\n#endif');
@@ -874,10 +877,10 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D ujLeaf;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;\nvarying float vUjI;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         'vec3 ujN = normalize( vUjN ); float ujS = smoothstep( 0.24, 0.46, 1.0 - ujN.y ); vec2 ujP = vUjW.xz;',
           'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
-          'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb, ujB = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ).rgb;',
+          'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec4 ujE = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ); vec3 ujB = ujE.rgb;',
           'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
           'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
-          'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS ) * ( 1.0 - 0.85 * vUjL.w * step( vUjL.y, 0.004 ) );',   // (bare earth: small blotches with grass over their edges, more of them on the banks)
+          'float ujD = ujE.a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS ) * ( 1.0 - 0.85 * vUjL.w * step( vUjL.y, 0.004 ) );',   // (bare earth: small blotches with grass over their edges, more of them on the banks)
         // (under the crowns: fallen leaves, with seedlings and moss through them)
         'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
         // (and low green plants over about two thirds of them: a moist wood's floor is not bare)
@@ -931,10 +934,10 @@
     // flank, turned from the sun: a dark line ruled through the lawns. The flanks take the terrain's own light there.
     const level = (m) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, G = API.vrGround; if (!n || !G || g.userData.ujLevel) return; g.userData.ujLevel = true; const D = away.get(g);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let dd = D ? D[i] : NaN; if (!D) { const q = vrNear(x, z); if (q.i >= 0) dd = q.dd; } if (!(dd >= -0.9)) continue; const h = G(x, z), a = h - G(x + 1, z), b = h - G(x, z + 1), l = Math.hypot(a, 1, b) || 1; n.setXYZ(i, a / l, 1 / l, b / l); } n.needsUpdate = true; };
-    if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, false); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
+    if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, false); m.material = mat; m.renderOrder = 0.95; stats.tla = (stats.tla || 0) + 1; });
     for (const m of root.children.slice()) { if (!m.isMesh || (m.material !== vm && m.material !== sm) || (m.userData && m.userData.stranska)) continue;
       paint(m, true); level(m);
-      m.material = mat; stats.bankina = (stats.bankina || 0) + 1; }
+      m.material = mat; m.renderOrder = 0.95; stats.bankina = (stats.bankina || 0) + 1; }
   }
 
   // ---- the valley: the shared ground ends ~290 m from the road and the far view begins at ~470-640 m; between them the slopes and the floor of the
@@ -1077,7 +1080,8 @@
     soil = null; sC = null;   // (only for the build: it would keep the whole of it in memory)
     // far pieces are not drawn: distance from the camera to the piece's edge (the low grass also not from high above, on the flight over the course)
     const prev = out.dyn.afterCam;
-    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(c.x - p.x, c.z - p.z, d < 100 ? Math.max(0, p.y - c.y - 40) : 0) - s.radius < d; } };
+    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; const q = Math.hypot(c.x - p.x, c.z - p.z, d < 100 ? Math.max(0, p.y - c.y - 40) : 0) - s.radius; m.visible = q < d;
+      m.renderOrder = 0.1 + 0.8 * clamp(q + 100, 0, 1000) / 1000; } };   // (the near plants first, the ground after them, groundMat: what they hide is not coloured in vain)
     return stats;
   };
 })();

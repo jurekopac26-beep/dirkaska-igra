@@ -176,23 +176,26 @@
     // plaster and concrete that stand in the rain (a guess, no source shows it: docs/proge/ujarras.md, »Razlike«): the foot damp and a little green, dark
     // streaks under the cap, the flat tops blotched; the sides are cut into pieces of about "step" metres and follow the ground under them
     const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], DAMP = [0.4, 0.42, 0.31], SOOT = [0.36, 0.37, 0.34], h2 = (x, z, k) => hash(Math.round(x * 3) + k, Math.round(z * 3) - k);
-    const worn = (g, x, y, z, L, H, W, rot, col, step) => {
+    // (the plaster's picture from js/world-ujarras.js over the vertices' colours; SV: m along the wall and up it, or across a flat top)
+    const SN = World.ujarrasSnov || null, SV = (u, h) => SN.uv('plaster', u, h), lit = (c) => SN ? [c[0] / 0.8, c[1] / 0.8, c[2] / 0.8] : c, SG = (g, x, z) => SN ? SN.get(x, z) : g;
+    const worn = (g0, x, y, z, L, H, W, rot, col, step) => {
+      const g = SG(g0, x, z), us = h2(x, z, 3) * 8;
       const c = Math.cos(rot), s = Math.sin(rot), inn = [x, y + H / 2, z], P4 = [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]];
       for (let k = 0; k < 4; k++) {
-        const A = P4[k], B = P4[(k + 1) % 4], m = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / step)); let last = null;
+        const A = P4[k], B = P4[(k + 1) % 4], ul = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / step)); let last = null;
         for (let i = 0; i <= m; i++) {
           const a = A[0] + (B[0] - A[0]) * i / m, b = A[1] + (B[1] - A[1]) * i / m, X = x + a * c - b * s, Z = z + a * s + b * c, G = clamp(vrGround(X, Z) - y, 0, H * 0.7), q = h2(X, Z, 7), e = h2(X, Z, 19), hi = Math.min(H * 0.92, G + 0.14 + 0.34 * q);
-          const row = [[0, mix(col, DAMP, 0.8)], [Math.min(hi, G + 0.05), mix(col, DAMP, 0.55 + 0.25 * e)], [hi, mix(col, DAMP, 0.1 * e)], [H, mix(col, SOOT, 0.12 + 0.5 * q * q)]].map(([h, cc]) => [[X, y + h, Z], cc]);
-          if (last) for (let j = 0; j < 3; j++) g.quadO(last[j][0], row[j][0], row[j + 1][0], last[j + 1][0], null, inn, null, [last[j][1], row[j][1], row[j + 1][1], last[j + 1][1]]);
+          const row = [[0, mix(col, DAMP, 0.8)], [Math.min(hi, G + 0.05), mix(col, DAMP, 0.55 + 0.25 * e)], [hi, mix(col, DAMP, 0.1 * e)], [H, mix(col, SOOT, 0.12 + 0.5 * q * q)]].map(([h, cc]) => [[X, y + h, Z], lit(cc), SN ? SV(us + k * 2.3 + ul * i / m, 2.75 - (H - h) * Math.min(1, 2.7 / H)) : null]);
+          if (last) for (let j = 0; j < 3; j++) g.quadO(last[j][0], row[j][0], row[j + 1][0], last[j + 1][0], null, inn, SN ? [last[j][2], row[j][2], row[j + 1][2], last[j + 1][2]] : null, [last[j][1], row[j][1], row[j + 1][1], last[j + 1][1]]);
           last = row;
         }
       }
     };
-    const lid = (g, x, y, z, L, H, W, rot, col, step) => {   // a flat top: its edges as in box, the top in cells
+    const lid = (g0, x, y, z, L, H, W, rot, col, step) => {   // a flat top: its edges as in box, the top in cells
       const c = Math.cos(rot), s = Math.sin(rot), V = (a, h, b) => [x + a * c - b * s, y + h, z + a * s + b * c], inn = [x, y, z], n0 = Math.max(1, Math.round(L / step)), n1 = Math.max(1, Math.round(W / step));
-      const T4 = (i, j) => { const p = V((i / n0 - 0.5) * L, H, (j / n1 - 0.5) * W), q = h2(p[0], p[2], 31); return [p, mix(col, SOOT, 0.05 + 0.6 * q * q)]; }, R4 = [V(-L / 2, 0, -W / 2), V(L / 2, 0, -W / 2), V(L / 2, 0, W / 2), V(-L / 2, 0, W / 2)];
-      for (let i = 0; i < n0; i++) for (let j = 0; j < n1; j++) { const Q = [T4(i, j), T4(i + 1, j), T4(i + 1, j + 1), T4(i, j + 1)]; g.quadO(Q[0][0], Q[1][0], Q[2][0], Q[3][0], null, inn, null, Q.map((v) => v[1])); }
-      for (let k = 0; k < 4; k++) { const a = R4[k], b = R4[(k + 1) % 4], e = mix(col, SOOT, 0.25); g.quadO(a, b, [b[0], b[1] + H, b[2]], [a[0], a[1] + H, a[2]], e, [x, y + H / 2, z]); }
+      const g = SG(g0, x, z), us = h2(x, z, 5) * 8, kv = Math.min(1, 2.7 / W), T4 = (i, j) => { const p = V((i / n0 - 0.5) * L, H, (j / n1 - 0.5) * W), q = h2(p[0], p[2], 31); return [p, lit(mix(col, SOOT, 0.05 + 0.6 * q * q)), SN ? SV(us + i / n0 * L, j / n1 * W * kv) : null]; }, R4 = [V(-L / 2, 0, -W / 2), V(L / 2, 0, -W / 2), V(L / 2, 0, W / 2), V(-L / 2, 0, W / 2)];
+      for (let i = 0; i < n0; i++) for (let j = 0; j < n1; j++) { const Q = [T4(i, j), T4(i + 1, j), T4(i + 1, j + 1), T4(i, j + 1)]; g.quadO(Q[0][0], Q[1][0], Q[2][0], Q[3][0], null, inn, SN ? Q.map((v) => v[2]) : null, Q.map((v) => v[1])); }
+      for (let k = 0; k < 4; k++) { const a = R4[k], b = R4[(k + 1) % 4], e = lit(mix(col, SOOT, 0.25)), l = Math.hypot(b[0] - a[0], b[2] - a[2]); g.quadO(a, b, [b[0], b[1] + H, b[2]], [a[0], a[1] + H, a[2]], e, [x, y + H / 2, z], SN ? [SV(us, 1), SV(us + l, 1), SV(us + l, 1 + H), SV(us, 1 + H)] : undefined); }
     };
     // the measured buildings: the ones on the graves' ground (own, see ownHouse below) are drawn here, low and white; the wall stops at any it meets
     const own = ctx.blds.filter(b => b.own && ownHouse(b.x, b.z)), inB = (b, x, z, m) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c + dz * s) < b.L / 2 + m && Math.abs(dz * c - dx * s) < b.W / 2 + m; };
@@ -218,13 +221,13 @@
     // the rows run along the south-western wall (the longest straight side); a path every eighth row and every tenth grave
     const r = Math.atan2(P[11] - P[9], P[10] - P[8]), c = Math.cos(r), s = Math.sin(r), ox = P[8], oz = P[9], x0c = P.reduce((q, v, k) => q + (k % 2 ? 0 : v), 0) / n, z0c = P.reduce((q, v, k) => q + (k % 2 ? v : 0), 0) / n;
     // near the road a grave is a box with its shadow; further off the top and the two sides turned most towards the road, one mesh without shadows
-    const RD = [], far = new GB(); for (let i = 0; i < T.N; i += 4) if (Math.hypot(T.px[i] - x0c, T.pz[i] - z0c) < 220) RD.push([T.px[i], T.pz[i]]);
+    const RD = [], far = new GB(!!SN); for (let i = 0; i < T.N; i += 4) if (Math.hypot(T.px[i] - x0c, T.pz[i] - z0c) < 220) RD.push([T.px[i], T.pz[i]]);
     const toRoad = (x, z) => { let d = 1e9, v = [1, 0]; for (const q of RD) { const e = Math.hypot(q[0] - x, q[1] - z); if (e < d) { d = e; v = [q[0] - x, q[1] - z]; } } return v; };   // the way to the nearest point of the road
     const slab = (x, y, z, L, H, W, col) => {   // L along the row's direction (c, s), W across
-      const V = (a, h, b) => [x + c * a * L / 2 - s * b * W / 2, y + h * H, z + s * a * L / 2 + c * b * W / 2], in0 = V(0, 0.5, 0);
-      far.quadUp(V(-1, 1, -1), V(1, 1, -1), V(1, 1, 1), V(-1, 1, 1), [col, col, col, col]);
+      const V = (a, h, b) => [x + c * a * L / 2 - s * b * W / 2, y + h * H, z + s * a * L / 2 + c * b * W / 2], in0 = V(0, 0.5, 0), us = h2(x, z, 5) * 8, Q = (l, h0, h1) => SN ? [SV(us, h0), SV(us + l, h0), SV(us + l, h1), SV(us, h1)] : undefined; col = lit(col);
+      far.quadUp(V(-1, 1, -1), V(1, 1, -1), V(1, 1, 1), V(-1, 1, 1), [col, col, col, col], Q(L, 1, 1 + W));
       const [dx, dz] = toRoad(x, z), a = dx * c + dz * s > 0 ? 1 : -1, b = dz * c - dx * s > 0 ? 1 : -1;
-      far.quadO(V(a, 0, -1), V(a, 0, 1), V(a, 1, 1), V(a, 1, -1), col, in0); far.quadO(V(-1, 0, b), V(1, 0, b), V(1, 1, b), V(-1, 1, b), col, in0);
+      far.quadO(V(a, 0, -1), V(a, 0, 1), V(a, 1, 1), V(a, 1, -1), col, in0, Q(W, 2.7 - H, 2.7)); far.quadO(V(-1, 0, b), V(1, 0, b), V(1, 1, b), V(-1, 1, b), col, in0, Q(L, 2.7 - H, 2.7));
     };
     const WH = [[0.8, 0.8, 0.77], [0.74, 0.74, 0.71], [0.67, 0.72, 0.74], [0.73, 0.71, 0.64]];   // (white in the sun; brighter colours burn out)
     for (let a = -40; a < 60; a++) for (let b = -40; b < 60; b++) {
@@ -236,14 +239,14 @@
       if (!near(x, z, 24)) {
         slab(x, yb, z, 2.0, y - yb + h, 0.95, col); st.far++;
         if (cross) { const hx = x - c * 0.85, hz = z - s * 0.85, W = (o, q) => [hx - s * o, y + h + q, hz + c * o];   // the cross flat: the face towards the road
-          const v = toRoad(hx, hz), sd = v[0] * c + v[1] * s > 0 ? 1 : -1; for (const [w, q0, q1] of [[0.055, 0, 0.85], [0.25, 0.5, 0.61]]) far.quadO(W(-w, q0), W(w, q0), W(w, q1), W(-w, q1), col, [hx - c * sd, y + h + 0.5, hz - s * sd]);
+          const v = toRoad(hx, hz), sd = v[0] * c + v[1] * s > 0 ? 1 : -1; for (const [w, q0, q1] of [[0.055, 0, 0.85], [0.25, 0.5, 0.61]]) far.quadO(W(-w, q0), W(w, q0), W(w, q1), W(-w, q1), lit(col), [hx - c * sd, y + h + 0.5, hz - s * sd], SN ? [SV(1, 1), SV(1.2, 1), SV(1.2, 1.4), SV(1, 1.4)] : undefined);
         }
         continue;
       }
       const H = y - yb + h; box(g, x, yb, z, 2.14, y - yb + 0.13, 1.1, r, mix(col, DAMP, 0.45), mix(col, SOOT, 0.3), true); worn(g, x, yb, z, 1.9, H - 0.08, 0.86, r, col, 1); lid(g, x, yb + H - 0.08, z, 2.02, 0.08, 0.97, r, col, 0.7);   // a low plinth, the body, the plate
       if (cross) { const hx = x - c * 0.85, hz = z - s * 0.85, t = y + h; box(g, hx, t, hz, 0.09, 0.85, 0.11, r, col, null, true); box(g, hx, t + 0.5, hz, 0.09, 0.11, 0.5, r, col); }
     }
-    add(far, { polygonOffset: false });
+    add(far, { polygonOffset: false, map: SN ? SN.map(ctx.out) : null });
   }
 
   // ---- the hook: World.ext.ujarras runs as before, with gore.build handed this file's keepOut and extra after the others' ----
@@ -255,7 +258,7 @@
       const S2 = Object.assign({}, S, {
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
         ownHouse: (x, z) => (typeof S.ownHouse === 'function' && S.ownHouse(x, z)) || ownHouse(x, z),
-        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
+        extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); if (World.ujarrasSnov) World.ujarrasSnov.done(ctx); return r; },
       });
       return build.call(this, sc, tx, op, S2);
     };

@@ -61,12 +61,77 @@
   // a wall of rough plaster from a to b ([u, v] of the frame P): the foundation from ya, the plaster from y0 to y1, in panels of slightly different tone, splashed at the foot,
   // in the shade at the top
   function wPlaster(g, P, a, b, ya, y0, y1, inn, R) {   // (y0, y1: a height, or a function of the share of the way from a to b)
-    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.7)), fn = (y) => typeof y === 'function', up = (y, d) => fn(y) ? (t) => y(t) + d : y + d, W0 = (t, y) => P(a[0] + (b[0] - a[0]) * t, fn(y) ? y(t) : y, a[1] + (b[1] - a[1]) * t), F = (f) => mul3(BELA, f); let k0 = 0.97 + R() * 0.05;
+    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.7)), fn = (y) => typeof y === 'function', up = (y, d) => fn(y) ? (t) => y(t) + d : y + d, W0 = (t, y) => P(a[0] + (b[0] - a[0]) * t, fn(y) ? y(t) : y, a[1] + (b[1] - a[1]) * t), F = (f) => mul3(BELA, f / 0.8), len = Math.hypot(b[0] - a[0], b[1] - a[1]), us = R.u = ((R.u || 0) + 2.9) % 8, M = W0(0.5, ya), tg = SNOV.get(M[0], M[2]), val = (y, t) => fn(y) ? y(t) : y; let k0 = 0.97 + R() * 0.05;
     for (let k = 0; k < n; k++) {
-      const t0 = k / n, t1 = (k + 1) / n, k1 = 0.94 + R() * 0.09, q = (yl, yh, f0, f1) => g.quadO(W0(t0, yl), W0(t1, yl), W0(t1, yh), W0(t0, yh), BELA, inn, null, [F(k0 * f0), F(k1 * f0), F(k1 * f1), F(k0 * f1)]);
+      const t0 = k / n, t1 = (k + 1) / n, k1 = 0.94 + R() * 0.09, V = (t, y) => SNOV.uv('plaster', us + len * t, val(y, t) - val(y0, t)), q = (yl, yh, f0, f1) => tg.quadO(W0(t0, yl), W0(t1, yl), W0(t1, yh), W0(t0, yh), BELA, inn, [V(t0, yl), V(t1, yl), V(t1, yh), V(t0, yh)], [F(k0 * f0), F(k1 * f0), F(k1 * f1), F(k0 * f1)]);
       g.quadO(W0(t0, ya), W0(t1, ya), W0(t1, y0), W0(t0, y0), [0.46, 0.45, 0.42], inn); q(y0, up(y0, 0.4), 0.74, 0.97); q(up(y0, 0.4), up(y1, -0.35), 0.97, 1); q(up(y1, -0.35), y1, 1, 0.76); k0 = k1;
     }
   }
+  // ---- the materials seen from close by: one picture for the walls, the lookout and the cemetery, its bands one above the other, each 8 m long (it repeats along
+  // the wall) and as high as a storey (or as its own pattern): plaster, bare concrete blocks, slabs between posts, boards, rough stone, floor tiles, clay roof tiles.
+  // Written as numbers, 64 to a metre; the mean of every band is 0.8, so a wall's colour from afar stays the vertices'. A band's edge rows go on 8 rows past it (the
+  // small pictures of the distance do not mix the neighbours in). get(x, z): the builder of the piece; uv(band, u, h): a place in it, m; done(ctx): the meshes ----
+  const PX = 64, SW = 512, SH = 1024, PAD = 8, BANDS = { plaster: 2.75, prefab: 2.75, boards: 2.75, block: 2, stone: 2, tile: 1.5, clay: 0.40625 };
+  const SNOV = World.ujarrasSnov = (() => {
+    const at = {}; let y = PAD; for (const k in BANDS) { at[k] = y; y += Math.round(BANDS[k] * PX) + 2 * PAD; }
+    let pieces = new Map();
+    return {
+      BANDS, begin() { pieces = new Map(); },
+      get(x, z) { const k = Math.floor(x / 200) + ',' + Math.floor(z / 200); let g = pieces.get(k); if (!g) pieces.set(k, g = new API.GB(true)); return g; },
+      uv: (band, u, h) => [u / 8, (at[band] + Math.max(0.01, Math.min(BANDS[band] - 0.01, h)) * PX) / SH],
+      // the picture for a mesh that is not among the pieces (the cemetery's far graves), made once for a build of the track
+      tex: null, map(out) { if (!SNOV.tex && typeof ImageData !== 'undefined') out.ownTex.push(SNOV.tex = paintBands(at)); return SNOV.tex; },
+      done(ctx) {
+        const cut = ctx.out.dyn.ouCut, map = SNOV.map(ctx.out), m0 = new THREE.MeshLambertMaterial({ vertexColors: true, map }), mat = cut && API.ouCutMat ? API.ouCutMat(m0, cut) : m0; let n = 0;
+        for (const g of pieces.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'ujSnov'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m); n++; }
+        pieces = new Map(); SNOV.tex = null; return n;
+      },
+    };
+  })();
+  function paintBands(at) {
+    const D = new Uint8Array(SW * SH * 4), R = rng(505), wrap = (a, n) => ((a % n) + n) % n;
+    // value noise that repeats after 8 m: gx, gy cells over 512 pixels
+    const noise = (gx, gy) => { const L = Float32Array.from({ length: gx * gy }, () => R()), e = (t) => t * t * (3 - 2 * t); return (x, y) => { const u = x / SW * gx, v = y / SW * gy, i = Math.floor(u), j = Math.floor(v), a = e(u - i), b = e(v - j), q = (p, r) => L[wrap(r, gy) * gx + wrap(p, gx)]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }; };
+    const big = noise(6, 6), mid = noise(24, 24), fine = noise(128, 128), drip = noise(90, 5), grain = noise(256, 14), list = (n, f) => Array.from({ length: n }, f);
+    const tone = list(4096, () => R()), T = (i, j) => tone[wrap(i * 37 + j * 101, 4096)];
+    // the hairline cracks of the plaster, each a broken line; the places where a flake of paint is gone
+    const crack = new Float32Array(SW * 176); for (let k = 0; k < 9; k++) { let x = R() * SW, y = R() * 176, a = R() * 6.28; for (let q = 0; q < 70 + R() * 90; q++) { a += (R() - 0.5) * 0.9; x += Math.cos(a); y += Math.sin(a); if (y < 0 || y >= 176) break; crack[Math.floor(y) * SW + wrap(Math.floor(x), SW)] = 0.3; } }
+    const runs = (x, y, H) => Math.max(0, drip(x, y) * 1.7 - 0.75) * Math.max(0, 1 - (H - y) / (H * (0.35 + 0.6 * mid(x, 0))));   // (the rain's dark runs from the top)
+    // the stones: points of a jittered grid, 22 by 7 to a picture, the nearest two to each pixel
+    const NX = 22, NY = 7, pt = list(NX * NY, () => [R(), R()]), HS = 128;
+    const F = {
+      plaster(x, y, H) { const w = runs(x, y, H), fl = Math.max(0, mid(x + 70, y * 1.3) * 0.65 + fine(x, y) * 0.35 - 0.7) * (y < H * 0.4 ? 3.2 : 1.2), j = (y % 13 < 1 || (x + (Math.floor(y / 13) & 1) * 13) % 26 < 1) ? Math.max(0, big(x + 200, y) - 0.52) * 0.35 : 0;
+        const v = (0.9 + 0.17 * big(x, y) + 0.1 * (mid(x, y) - 0.5) + 0.1 * (fine(x, y) - 0.5) + 0.05 * (R() - 0.5)) * (1 - 0.42 * w) * (1 - crack[y * SW + x]) * (1 - Math.min(0.34, fl)) * (1 - j); return [v, v * (1 + 0.02 * w), v * (1 - 0.05 * w - Math.min(0.1, fl * 0.3))]; },
+      prefab(x, y, H) { const p = wrap(x + 4, 128), post = p < 9, s = y % 32, k = Math.floor((x + 4) / 128) % 4, r = Math.floor(y / 32); let v = post ? 1.1 : 0.94 + 0.13 * T(k, r); const w = runs(x, y, H);
+        if (post) v *= p === 0 ? 1.1 : p > 7 ? 0.8 : 1; else { if (p < 11) v *= 0.72; if (s < 1) v *= 0.62; else if (s < 2) v *= 0.85; else if (s > 30) v *= 1.1; }
+        v *= (0.94 + 0.12 * mid(x, y) + 0.08 * (fine(x, y) - 0.5)) * (1 - 0.4 * w); return [v, v, v * (1 - 0.04 * w)]; },
+      boards(x, y, H) { const b = Math.floor(x / 8), q = x % 8; let v = (0.78 + 0.42 * T(b, 3)) * (0.84 + 0.32 * grain(x, y)); if (q === 0) v *= 0.42; else if (q === 1) v *= 1.12; const w = Math.max(0, 1 - y / (H * 0.3)) * mid(x, y); v *= 1 - 0.45 * w; if (T(b, 9) > 0.7 && Math.abs(y - H * T(b, 5)) < 1) v *= 0.55; return [v, v * 0.99, v * (0.97 - 0.05 * T(b, 7))]; },
+      block(x, y) { const r = Math.floor(y / 12.8), yy = y - r * 12.8, xx = wrap(x + (r & 1) * 12.8, SW), c = Math.floor(xx / 25.6), q = xx - c * 25.6; const jt = yy < 1.1 || q < 1.1; let v = jt ? 0.72 : (0.9 + 0.2 * T(c, r)) * (yy > 11.6 ? 1.07 : 1); v *= 0.86 + 0.2 * mid(x, y) + 0.2 * (fine(x, y) - 0.5) + 0.08 * (R() - 0.5); const m = Math.max(0, big(x, y + 60) - 0.55) * 0.5; return [v * (1 - m), v * (1 - m * 0.75), v * (1 - m * 1.25)]; },
+      stone(x, y) { const u = x / SW * NX, w = y / HS * NY, i = Math.floor(u), j = Math.floor(w); let a = 9, b = 9, id = 0, dy = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = wrap(j + q, NY) * NX + wrap(i + p, NX), e = i + p + 0.12 + 0.76 * pt[k][0] - u, f = j + q + 0.12 + 0.76 * pt[k][1] - w, d = Math.hypot(e, f); if (d < a) { b = a; a = d; id = k; dy = f; } else if (d < b) b = d; }
+        const m = Math.min(1, Math.max(0, (b - a - 0.05) / 0.12)), t = tone[id]; let v = (0.72 + 0.5 * t) * (1 - 0.28 * dy) * (0.86 + 0.3 * mid(x * 2, y * 2) + 0.16 * (fine(x, y) - 0.5)); v = 0.5 + (v - 0.5) * m; const g = Math.max(0, big(x, y) - 0.5) * 0.5, h = (tone[id + 500] - 0.5) * 0.12; return [v * (1 + h - g), v * (1 - g * 0.5), v * (1 - h - g * 1.4)]; },
+      tile(x, y) { const i = x >> 4, j = y >> 4, jt = x % 16 < 1 || y % 16 < 1, v = jt ? 0.6 : (0.88 + 0.26 * T(i, j)) * (x % 16 === 1 || y % 16 === 15 ? 1.06 : 1) * (0.88 + 0.24 * mid(x, y) + 0.1 * (fine(x, y) - 0.5)); const h = jt ? 0 : (T(i, j + 50) - 0.5) * 0.16; return [v * (jt ? 0.95 : 1), v * (jt ? 1.12 : 1 + h), v * (jt ? 1.2 : 1 + h * 1.3)]; },
+      clay(x, y, H) { const i = x >> 4, q = ((x % 16) + 0.5) / 16, c = Math.sin(q * Math.PI), t = T(i, 11), l = Math.max(0, mid(x + 30, y + i * 7) - 0.6) * 1.1; let v = (0.42 + 0.72 * Math.pow(c, 0.7)) * (0.8 + 0.4 * t) * (0.92 + 0.16 * fine(x, y)); v *= y < 2 ? 0.55 : y < 4 ? 1.16 : y > H - 5 ? 0.68 : 1; return [v * (1 - l * 0.7), v * (1 - l * 0.35), v * (1 - l * 0.4)]; },
+    };
+    for (const k in BANDS) {
+      const H = Math.round(BANDS[k] * PX), y0 = at[k], B = new Float32Array(SW * H * 3); let sum = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < SW; x++) { const c = F[k](x, y, H), q = (y * SW + x) * 3; B[q] = c[0]; B[q + 1] = c[1]; B[q + 2] = c[2]; sum += c[0] + c[1] + c[2]; }
+      const f = 0.8 * 255 * SW * H * 3 / sum;
+      for (let y = -PAD; y < H + PAD; y++) { const r = Math.max(0, Math.min(H - 1, y)); if (y0 + y >= SH) break; for (let x = 0; x < SW; x++) { const q = (r * SW + x) * 3, o = ((y0 + y) * SW + x) * 4; for (let e = 0; e < 3; e++) D[o + e] = Math.min(255, B[q + e] * f); D[o + 3] = 255; } }
+    }
+    const t = new THREE.DataTexture(D, SW, SH, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = API.LOD.tier === 0 ? 1 : 4; t.needsUpdate = true;
+    return t;
+  }
+  // a piece of a wall between the heights ya and yb, cut where its band ends (W(t, y): its point, t 0-1 along it; u0, len: m along the band; yb0: the height the band starts
+  // at; ca, cb: the colours at its foot, cc, cd at its top, from the left): the vertices' colours over the picture
+  function wBand(g, band, W, t0, t1, u0, len, ya, yb, yb0, inn, ca, cb, cc, cd) {
+    const H = BANDS[band], mx = (p, q, f) => [0, 1, 2].map((e) => (p[e] + (q[e] - p[e]) * f) / 0.8), ua = u0 + len * t0, ub = u0 + len * t1;
+    for (let y = ya; y < yb - 0.005;) {
+      const k = Math.floor((y - yb0) / H + 0.002), top = Math.min(yb, yb0 + (k + 1) * H), h0 = y - yb0 - k * H, h1 = top - yb0 - k * H, f0 = (y - ya) / (yb - ya), f1 = (top - ya) / (yb - ya);
+      g.quadO(W(t0, y), W(t1, y), W(t1, top), W(t0, top), null, inn, [SNOV.uv(band, ua, h0), SNOV.uv(band, ub, h0), SNOV.uv(band, ub, h1), SNOV.uv(band, ua, h1)], [mx(ca, cc, f0), mx(cb, cd, f0), mx(cb, cd, f1), mx(ca, cc, f1)]);
+      y = top;
+    }
+  }
+
   // the place's name on the band (a geographic name, OpenStreetMap's too; no sign of any institution): flat strokes, each letter in a unit box
   const CRKE = { M: [[0, 0, 0, 1, 0.5, 0.4, 1, 1, 1, 0]], I: [[0.5, 0, 0.5, 1]], R: [[0, 0, 0, 1, 0.75, 1, 1, 0.75, 0.75, 0.48, 0, 0.48], [0.5, 0.48, 1, 0]], A: [[0, 0, 0.5, 1, 1, 0], [0.2, 0.36, 0.8, 0.36]], D: [[0, 0, 0, 1, 0.6, 1, 1, 0.65, 1, 0.35, 0.6, 0, 0, 0]],
     O: [[0.3, 0, 0, 0.3, 0, 0.7, 0.3, 1, 0.7, 1, 1, 0.7, 1, 0.3, 0.7, 0, 0.3, 0]], U: [[0, 1, 0, 0.28, 0.3, 0, 0.7, 0, 1, 0.28, 1, 1]], J: [[1, 1, 1, 0.28, 0.7, 0, 0.3, 0, 0, 0.28]], S: [[1, 0.82, 0.7, 1, 0.3, 1, 0, 0.78, 0.25, 0.54, 0.75, 0.46, 1, 0.22, 0.7, 0, 0.3, 0, 0, 0.18]] };
@@ -179,18 +244,19 @@
     top += 0.25;
     const at = (u, v) => vrGround(X(u, v), Z(u, v));
     const BOX = (u, y, v, w, h, d, col, ct, rot) => box(g, X(u, v), y, Z(u, v), w, h, d, yaw + (rot || 0), col, ct, true);
-    // the floor: terracotta tiles in 1.5 m squares, each its own shade, a pale border round the edge
-    const NU = 10, NV = 6, du = W / NU, dv = D / NV;
+    // the floor: terracotta tiles of 25 cm (their picture: SNOV), in 1.5 m squares each its own shade
+    const tg = SNOV.get(cx, cz), NU = 10, NV = 6, du = W / NU, dv = D / NV;
     for (let a = 0; a < NU; a++) for (let b = 0; b < NV; b++) {
-      const u0 = -W / 2 + a * du, v0 = -D / 2 + b * dv, k = 0.92 + R() * 0.12, c = [0.55 * k, 0.36 * k, 0.28 * k];
-      g.quadUp(P(u0, top, v0), P(u0 + du, top, v0), P(u0 + du, top, v0 + dv), P(u0, top, v0 + dv), [c, c, c, c]);
+      const u0 = -W / 2 + a * du, v0 = -D / 2 + b * dv, k = (0.95 + R() * 0.07) / 0.8, c = [0.55 * k, 0.36 * k, 0.28 * k], uo = ((a * 5 + b * 7) % 16) * 0.5, V = (p, q) => SNOV.uv('tile', uo + p, q);
+      tg.quadUp(P(u0, top, v0), P(u0 + du, top, v0), P(u0 + du, top, v0 + dv), P(u0, top, v0 + dv), [c, c, c, c], [V(0, 0), V(du, 0), V(du, dv), V(0, dv)]);
     }
     // the retaining wall round it, in 1.5 m panels down into the ground (rough grey stone, the valley side the tallest)
     const wall = (u0, v0, u1, v1) => {
       const L = Math.hypot(u1 - u0, v1 - v0), N = Math.max(1, Math.round(L / 1.5)), inn = [cx, top - 1, cz];
       for (let k = 0; k < N; k++) {
         const ua = u0 + (u1 - u0) * k / N, va = v0 + (v1 - v0) * k / N, ub = u0 + (u1 - u0) * (k + 1) / N, vb = v0 + (v1 - v0) * (k + 1) / N, t = 0.5 + R() * 0.1;
-        g.quadO(P(ua, at(ua, va) - 0.8, va), P(ub, at(ub, vb) - 0.8, vb), P(ub, top - 0.12, vb), P(ua, top - 0.12, va), [t, t - 0.02, t - 0.05], inn);
+        const st = [t, t - 0.02, t - 0.05], ft = mul3(st, 0.72), y0 = Math.min(at(ua, va), at(ub, vb)) - 0.8, W1 = (f, y) => P(ua + (ub - ua) * f, y, va + (vb - va) * f);
+        wBand(tg, 'stone', W1, 0, 1, u0 * 3 + v0 + L * k / N, L / N, y0, top - 0.12, top - 0.12 - 8, inn, ft, ft, st, st);   // (rough stones, darker towards the ground)
         g.quadO(P(ua, top - 0.12, va), P(ub, top - 0.12, vb), P(ub, top + 0.02, vb), P(ua, top + 0.02, va), [0.8, 0.78, 0.72], inn);   // (the coping)
       }
     };
@@ -206,7 +272,7 @@
       const o = 0.7, a0 = u0 - o, a1 = u1 + o, b0 = v0 - o, b1 = v1 + o, yE = y1 + 0.15, rise = 1.7, half = Math.min(a1 - a0, b1 - b0) / 2;
       const r0 = [a0 + half, yE + rise, (b0 + b1) / 2], r1 = [a1 - half, yE + rise, (b0 + b1) / 2];   // (the ridge: along u)
       const E = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]], ins = P(um, yE, vm);
-      const tile = () => { const w = 0.78 + R() * 0.34, d = (R() - 0.5) * 0.05; return [0.45 * w + d, 0.235 * w + d * 0.6, 0.165 * w + d * 0.5]; };
+      const tile = () => { const w = 0.78 + R() * 0.34, d = (R() - 0.5) * 0.05; return [(0.45 * w + d) / 0.8, (0.235 * w + d * 0.6) / 0.8, (0.165 * w + d * 0.5) / 0.8]; };
       const lerp3 = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
       const PL = ([u, y, v]) => P(u, y, v);
       // each face from the eave up to the ridge in rows of tiles (the long sides quads, the hip ends triangles), a timber ceiling under it all
@@ -218,7 +284,8 @@
         // (each row a little proud of the one above it, in half-metre pieces of their own shade: burnt clay, darker with lichen here and there)
         for (let k = 0; k < NR; k++) { const f0 = k / NR, f1 = (k + 1) / NR, a0 = lerp3(A, ra, f0), b0 = lerp3(B, rb, f0), a1 = lerp3(A, ra, f1), b1 = lerp3(B, rb, f1), n = Math.max(1, Math.round(Math.hypot(b0[0] - a0[0], b0[2] - a0[2]) / 0.5));
           a0[1] += 0.055; b0[1] += 0.055;
-          for (let q = 0; q < n; q++) g.quadO(PL(lerp3(a0, b0, q / n)), PL(lerp3(a0, b0, (q + 1) / n)), PL(lerp3(a1, b1, (q + 1) / n)), PL(lerp3(a1, b1, q / n)), tile(), ins); }
+          const l0 = Math.hypot(b0[0] - a0[0], b0[2] - a0[2]), l1 = Math.hypot(b1[0] - a1[0], b1[2] - a1[2]), uo = (k * 1.25) % 8 + 8, V = (e, h) => SNOV.uv('clay', uo + e, h);   // (the tiles' channels run straight up the slope on the hips too)
+          for (let q = 0; q < n; q++) { const p = q / n - 0.5, r = (q + 1) / n - 0.5; tg.quadO(PL(lerp3(a0, b0, q / n)), PL(lerp3(a0, b0, (q + 1) / n)), PL(lerp3(a1, b1, (q + 1) / n)), PL(lerp3(a1, b1, q / n)), tile(), ins, [V(l0 * p, 0), V(l0 * r, 0), V(l1 * r, 1), V(l1 * p, 1)]); } }
       }
       g.quadO(P(a0, yE - 0.02, b0), P(a1, yE - 0.02, b0), P(a1, yE - 0.02, b1), P(a0, yE - 0.02, b1), [0.52, 0.38, 0.25], P(um, yE + 5, vm));
       // a ridge tile along the top
@@ -235,7 +302,8 @@
     { const u = 2.7, v = D / 2 - 0.8; BOX(u, top, v, 0.22, 1.05, 0.22, [0.3, 0.42, 0.36]); BOX(u, top + 1.05, v, 0.3, 0.26, 0.56, [0.28, 0.4, 0.34], null, 0.15); }
     // the kiosk at the east end (white plaster and the blue roof band of the real buildings, a dark serving hatch towards the terrace): no sign
     { const u = W / 2 - 1.9, v = -D / 2 + 2.4, w = 2.6, d = 2.2, h = 2.4;
-      BOX(u, top, v, w, h, d, BELA, BELA); BOX(u - w / 2 - 0.01, top + 1.0, v, 0.02, 0.8, 1.4, [0.16, 0.14, 0.12]); BOX(u - w / 2 - 0.25, top + 0.95, v, 0.5, 0.06, 1.6, [0.62, 0.6, 0.56]);
+      BOX(u, top, v, w, h, d, BELA, BELA); { const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [u + p * (w / 2 + 0.005), v + q * (d / 2 + 0.005)]), RK = rng(4413); for (let k = 0; k < 4; k++) wPlaster(g, P, K[k], K[(k + 1) & 3], top, top, top + h, P(u, top + 1, v), RK); }
+      BOX(u - w / 2 - 0.01, top + 1.0, v, 0.02, 0.8, 1.4, [0.16, 0.14, 0.12]); BOX(u - w / 2 - 0.25, top + 0.95, v, 0.5, 0.06, 1.6, [0.62, 0.6, 0.56]);
       wRoof(g, X, Z, yaw, u - w / 2 - 0.4, v - d / 2 - 0.35, u + w / 2 + 0.35, v + d / 2 + 0.35, top + h, 0.4, rng(4411)); }
     // the bougainvillea in planters either side of the entrance (towards the road); two flowering trees and two palms on the lawn round the
     // terrace (the plants themselves are drawn with the track's trees, js/world-ujarras-obcestje.js)
@@ -375,16 +443,19 @@
       const rx = nr.i >= 0 ? T.px[nr.i] - b.x : c, rz = nr.i >= 0 ? T.pz[nr.i] - b.z : s, F = -s * rx + c * rz >= 0 ? 1 : -1, dist = Math.hypot(rx, rz);
       const wall = shed ? (RH() < 0.5 ? [0.5, 0.42, 0.33] : [0.6, 0.61, 0.6]) : WALLS[Math.floor(RH() * WALLS.length)].map(v => v * (0.94 + RH() * 0.1)), roof = ROOFS[Math.floor(RH() * ROOFS.length)].map(v => v * (0.92 + RH() * 0.16) * (shed ? 0.78 : 1));   // (a shed's one slope faces the sun: a weathered, darker sheet)
       const y0 = hi + 0.12, H = shed ? 2.3 : hall ? Math.max(4.2, fl * FLOOR) : fl * FLOOR, yT = y0 + H, mid = P(0, 0, y0 + H / 2), trim = RH() < 0.6 ? [0.92, 0.92, 0.89] : mulc(roof, 0.85), base = [0.52, 0.5, 0.46];
+      // what the walls are of (a draw of its own, the house's others stay as they were): plaster, slabs between posts, boards on some of the small ones; a shed of boards or sheet. The base
+      // down the slope is bare block. No source says which house is of which (docs/proge/ujarras.md, »Razlike«)
+      const RM = rng(Math.abs(Math.round(b.x * 5 + b.z * 11)) + 505), rm = RM(), band = shed ? (wall[2] > 0.5 ? null : 'boards') : rm < 0.3 ? 'prefab' : rm < 0.42 && fl === 1 && area < 130 ? 'boards' : 'plaster', tg = SNOV.get(b.x, b.z); let um = RM() * 8;
+      if (band) st[band] = (st[band] || 0) + 1;
       // the walls: the concrete base down the slope, the splashed foot, the plaster in bays of slightly different age, the shade under the eaves
       const face = (a, d, len) => {
         const nB = Math.max(1, Math.min(6, Math.round(len / 3.4))), W0 = (t, y) => { const u = a[0] + (d[0] - a[0]) * t, v = a[1] + (d[1] - a[1]) * t; return P(u, v, y); };
-        g.quadO(W0(0, lo - 0.4), W0(1, lo - 0.4), W0(1, y0 + 0.02), W0(0, y0 + 0.02), base, mid, null, [mulc(base, 0.62), mulc(base, 0.62), base, base]);
+        const u0 = um; um += len; wBand(tg, 'block', W0, 0, 1, u0, len, lo - 0.4, y0 + 0.02, y0 + 0.02 - 20, mid, mulc(base, 0.62), mulc(base, 0.62), base, base);
         let k0 = 0.96 + RH() * 0.06;
         for (let k = 0; k < nB; k++) {
           const t0 = k / nB, t1 = (k + 1) / nB, k1 = 0.93 + RH() * 0.1, A = (f, q) => [wall[0] * f * q, wall[1] * f * q * 0.995, wall[2] * f * q * 0.97], yb = y0 + 0.55, yt = yT - 0.45;
-          g.quadO(W0(t0, y0), W0(t1, y0), W0(t1, yb), W0(t0, yb), wall, mid, null, [A(k0, 0.7), A(k1, 0.66), A(k1, 0.97), A(k0, 0.97)]);
-          g.quadO(W0(t0, yb), W0(t1, yb), W0(t1, yt), W0(t0, yt), wall, mid, null, [A(k0, 0.97), A(k1, 0.97), A(k1, 1), A(k0, 1)]);
-          g.quadO(W0(t0, yt), W0(t1, yt), W0(t1, yT), W0(t0, yT), wall, mid, null, [A(k0, 1), A(k1, 1), A(k1, 0.7), A(k0, 0.7)]); k0 = k1;
+          const row = (ya, yc, a0, a1, c0, c1) => { if (band) wBand(tg, band, W0, t0, t1, u0, len, ya, yc, y0, mid, a0, a1, c0, c1); else g.quadO(W0(t0, ya), W0(t1, ya), W0(t1, yc), W0(t0, yc), wall, mid, null, [a0, a1, c1, c0]); };
+          row(y0, yb, A(k0, 0.7), A(k1, 0.66), A(k0, 0.97), A(k1, 0.97)); row(yb, yt, A(k0, 0.97), A(k1, 0.97), A(k0, 1), A(k1, 1)); row(yt, yT, A(k0, 1), A(k1, 1), A(k0, 0.7), A(k1, 0.7)); k0 = k1;
         }
       };
       const C4 = [[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]]; if (!rancho) for (let k = 0; k < 4; k++) face(C4[k], C4[(k + 1) & 3], k & 1 ? D : L);
@@ -448,7 +519,7 @@
         for (let k = 1; k + 1 < pts.length; k++) g.triO(...[0, k, k + 1].map(j => [up[j][0], up[j][1] - th, up[j][2]]), [0.3, 0.27, 0.24], [up[0][0], up[0][1] + 5, up[0][2]]);
       };
       const fascia = (a, d) => { const p = P(...a), q = P(...d), m = P(0, 0, (a[2] + d[2]) / 2); g.quadO([p[0], p[1] - th - 0.03, p[2]], [q[0], q[1] - th - 0.03, q[2]], [q[0], q[1] + 0.015, q[2]], [p[0], p[1] + 0.015, p[2]], trim, m); };
-      const U = L / 2 + og, V = D / 2 + ov, gab = (sg, A, yA) => g.triO(P(sg * L / 2, -D / 2, yT), P(sg * L / 2, D / 2, yT), P(sg * L / 2, A, yA), mulc(wall, 0.9), mid);
+      const U = L / 2 + og, V = D / 2 + ov, gab = (sg, A, yA) => { const V = (v, h) => SNOV.uv(band || 'plaster', um + v, h), a = [P(sg * L / 2, -D / 2, yT), P(sg * L / 2, D / 2, yT), P(sg * L / 2, A, yA)]; if (band) tg.triO(...a, mulc(wall, 1.12), mid, null, null, V(-D / 2, 0), V(D / 2, 0), V(A, yA - yT)); else g.triO(...a, mulc(wall, 0.9), mid); };
       if (mono) {   // (one slope, high on the side of the road)
         const yy = (v) => yT + th + 0.02 + (v * F + D / 2) * tan, Q = [[-U, -V], [U, -V], [U, V], [-U, V]].map(q => [q[0], q[1], yy(q[1])]); slope(Q, [0, -F]); for (let k = 0; k < 4; k++) fascia(Q[k], Q[(k + 1) & 3]);
         for (const sg of [-1, 1]) gab(sg, F * D / 2, yT + D * tan); g.quadO(P(-L / 2, F * D / 2, yT), P(L / 2, F * D / 2, yT), P(L / 2, F * D / 2, yT + D * tan), P(-L / 2, F * D / 2, yT + D * tan), mulc(wall, 0.8), mid);
@@ -598,7 +669,7 @@
       const far = farView(ctx);
       // the view into the valley: the haze starts at ~170 m and closes at ~690 m here instead of 57 and 231 m, so the slopes below the road are seen (the ground there: js/world-ujarras-obcestje.js, valley)
       out.fogAt = () => 3;
-      out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
+      SNOV.begin(); out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
       // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1026-1314 m frost and snow
       // come only to Costa Rica's highest peaks (Chirripo, over ~3000 m); the game's winter (December to February) is here the dry season,
       // so the render paints it as summer and the rain stays rain. The physics' cold tarmac of winter (def.medals.winter) is untouched.
@@ -607,6 +678,7 @@
       out.ujarras.houses = houses(ctx);
       out.ujarras.entrance = entrance(ctx);   // (after the houses: its plants come last in the list, the others keep their shapes)
       out.ujarras.brink = brink();
+      if (!World.ujarrasPrehod) SNOV.done(ctx);   // (else after the cemetery: js/world-ujarras-zeleznica.js)
       if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
       // the ground, the plants and the asphalt's edge (js/world-ujarras-obcestje.js), after the race day: the plants keep clear of it
       if (World.ujarrasRastje) out.ujarras.plants = World.ujarrasRastje.extra(ctx);

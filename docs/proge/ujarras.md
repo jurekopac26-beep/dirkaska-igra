@@ -64,7 +64,7 @@ Naročilo uporabnika, 25. 12. 2026: veliko boljša grafika in realizem. Potek, �
 | Gozd | vlažni gorski (premontanski) gozd, ~1950 mm dežja na leto, 72–94 drevesnih vrst na hektar | ena oblika drevesa iz nekaj ravnih ploskev | pet oblik dreves z listnatimi krošnjami, vsako malo drugačno | pas in raznolikost: viri 4–6; katera vrsta stoji kje: domneva |
 | Odprta pobočja | trava in grmičevje 14–60 m od ceste | prazna trata | goščava in visoka trava, samo kjer ju ima raba tal | raba tal: vir 3; rastline in vzorec: domneva |
 | Strehe hiš | 97,3 % hiš v državi ima pločevinasto streho | strme temne strehe, videz mestnih hiš | nizke strehe iz rebraste pločevine z napuščem; male lope s stenami iz desk ali pločevine | material: vir 7; naklon, barve in stene lop: domneva |
-| Stene, vrtovi | ni vira; nadstropja so odločitev uporabnika (23. 12. 2026) | enake stene z vrstami oken | omet v poljih, vrata, veranda, betonski podstavek, trata, banane in bugenvilije | domneva |
+| Stene, vrtovi | vrste sten v državi (vir 19, 20), katera hiša ima katero: ni vira; nadstropja so odločitev uporabnika (23. 12. 2026) | enake stene z vrstami oken | omet v poljih, vrata, veranda, betonski podstavek, trata, banane in bugenvilije | domneva |
 | Park ob razgledišču | pokošena svetlo zelena trata (zelena/rdeča 1,16–1,20), počivališča z mizami, 62 % brez dreves | pobočje kot drugod, zidane hišice | pokošena trata do roba ceste (na slikah igre 1,15–1,16) in 12 odprtih nadstreškov na izmerjenih tlorisih | park: viri 1, 3 in 9; trata: vir 13; da je pokošen tudi pas do ceste in kateri tlorisi so počivališča: sklep |
 | Vhodna stavba razgledišča | bela stavba z grobim ometom, ravna streha s temno modrim pasom in imenom kraja, stopnice, tanek drog, vrtni zid s sivim robom, korito z rdečim ingverjem in hortenzijami; zadaj druga bela stavba z enako streho | ni je bilo: skupna koda izpusti stavbe tik za ograjo | obe stavbi na izmerjenih tlorisih (prva 10,1 × 6,6 m), prva ~10 m dlje od ceste kot v resnici | oblika: vir 12; tlorisa: Overture Maps (glej »Hiše«); višine, vrata in okna druge stavbe, potek tlakovane poti: domneva |
 | Bela ograja nad dolino | kvadratni stebrički s kapo, tri deske, rahlo cikcakasta; za njo rdeče cvetje in papaje | bela balustrada samo na terasi | enaka ograja ob robu parka in na terasi | oblika: viri 11 in 13; dolžina: domneva |
@@ -153,3 +153,30 @@ Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike ni
 
 17. *Gunnera insignis* v Kostariki: vlažna območja na 1000 do 2400 m, <https://revistas.ucr.ac.cr/index.php/rbt/article/view/24513>; primerki iz provinc Cartago in San José, <https://plantidtools.fieldmuseum.org/en/rrc/catalogue/3111034>; rastlina ob cesti 9, <https://umedia.lib.umn.edu/item/p16022coll361:27001>; listi do približno 3 m (revija), <https://howlermag.com/?p=62822>.
 18. Bromelije na drevesih v vlažnem gozdu na 950 do 1200 m (okolica Monteverdeja), tudi na gozdnem robu in drevesih na pašnikih: <https://pure.uva.nl/ws/files/1057533/68269_Cascante_Marin_et_al_Journal_of_Tropical_Ecology_2009.pdf>; gosto na nekaj večjih drevesih, na deblih in vejah: <https://kerwa.ucr.ac.cr/items/a09597d1-29e2-4944-af84-91858be90c5c>.
+
+## Sedmi krog: materiali od blizu (28. 12. 2026)
+
+Spremenjeni so `js/world-ujarras.js`, `js/world-ujarras-zeleznica.js` in (samo za hitrost) `js/world-ujarras-obcestje.js`; pot, višine, širine, fizika in golden so enaki.
+
+- **Stene hiš ob progi** imajo sliko materiala: omet s sledovi vode, montažne plošče med stebrički (vir 20), deske, spodaj zidaki; lope deske ali pločevino. Vrste sten so v popisu gospodinjstev (vir 19). **Domneva**: katera hiša ima katero steno, deleži, mere in obledelost.
+- **Razgledišče, vhod in kiosk**: glinena streha, ploščice na tleh, kamnit podporni zid, omet. **Domneva**: videz in mere.
+- **Pokopališče**: grobovi, zidovi in visoka lopa imajo obledel, od vode progast omet. **Domneva**.
+- Vse je ena sama v igri narisana slika (512 × 1024), brez tujih slik.
+- **Hitrost**: rastje se riše od bližnjega k daljnemu in tla za njim; senca na listih se bere petkrat namesto sedemnajstkrat; tla na VISOKA berejo eno sliko manj; listje in tla manj ostrijo sliko pod kotom.
+
+Čas sličice (844 × 390, programsko risanje brez grafične kartice, avto stoji, kamera za avtom, mediana, izmenično merjeno, `main` 28. 12.):
+
+| Mesto | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|
+| 300 m | 137 → 128 ms (−7 %) | 139 → 133 ms (−4 %) | 221 → 316 ms (+43 %) | 199 → 295 ms (+48 %) |
+| 1100 m | 129 → 122 ms (−6 %) | 123 → 126 ms (+3 %) | 178 → 279 ms (+57 %) | 176 → 304 ms (+73 %) |
+| 1850 m | 147 → 136 ms (−8 %) | – | 202 → 278 ms (+38 %) | – |
+| 2300 m | 118 → 107 ms (−9 %) | – | – | – |
+| 2850 m | 129 → 129 ms (0 %) | 130 → 134 ms (+3 %) | 180 → 284 ms (+58 %) | 192 → 316 ms (+65 %) |
+
+**VISOKA je še vedno počasnejša od `main`.** Pred tem krogom je bila od +79 do +138 %. Preostanek je iz gozda, podrasti in tal iz prejšnjih krogov, razporejen po vseh plasteh rastja; do `main` bi prišli samo z redkejšim gozdom.
+
+Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike niso prevzeti):
+
+19. Material zunanjih sten v državni anketi gospodinjstev (INEC, ENAHO): opeka ali zidak, zócalo, les, montažne plošče, pločevina; brez deležev za Ujarrás: <https://catalog.ihsn.org/catalog/7036/variable/F2/V571?name=V3>.
+20. Montažni stebrički z vodoravnimi betonskimi ploščami, pogosti pri socialnih stanovanjih v Kostariki: <https://revistas.ucr.ac.cr/index.php/rmateriales/article/view/2105>.
