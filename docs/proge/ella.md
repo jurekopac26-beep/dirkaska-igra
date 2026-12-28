@@ -100,16 +100,21 @@ Odpravljene so točke »Še odprto« iz drugega kroga. Novih virov ni (Commons j
 | Daljna pobočja (403, 1500 m) | enakomerne temne pike | neenakomerne skupine grmov dveh velikosti |
 | Skalne plošče (2350 m) | vzporedne, kot zložene deske | širše, različno zasukane in nagnjene |
 
-**Hitrost na NIZKI** (640×360, stoječ avto, programsko risanje, 30 sličic na mesto, izmenično stara in nova različica, mediana; klici in oglišča vseh prehodov):
+**Hitrost na NIZKI** (popravek 28. 12. 2026). Tabela, ki je bila tu prej, je bila napačna: obe različici sta bili med meritvijo odprti hkrati in sta si jemali čas, zato upočasnitev ni bila vidna. Zdaj teče vsakič samo ena igra, izmenično (844×390, stoječ avto, programsko risanje, mediana 3 zagonov):
 
-| Mesto | Prej | Zdaj |
-|---|---|---|
-| 750 m | 163,6 ms, 80 klicev, 257 tisoč | 162,5 ms, 80 klicev, 257 tisoč |
-| 2350 m | 129,9 ms, 39 klicev, 182 tisoč | 98,0 ms, 41 klicev, 184 tisoč |
-| 3205 m | 101,5 ms, 52 klicev, 255 tisoč | 104,6 ms, 52 klicev, 256 tisoč |
-| 3606 m | 111,7 ms, 53 klicev, 260 tisoč | 113,2 ms, 53 klicev, 260 tisoč |
+| Mesto | `main` | Krog 3 pred popravkom | Krog 3 zdaj | Zdaj glede na `main` |
+|---|---|---|---|---|
+| 60 m | 157,3 ms | 303,4 ms | 171,2 ms | +9 % |
+| 750 m | 74,7 ms | 129,7 ms | 63,5 ms | −15 % |
+| 1310 m | 41,4 ms | 89,2 ms | 37,4 ms | −10 % |
+| 2350 m | 30,7 ms | 74,2 ms | 25,9 ms | −16 % |
+| 2690 m | 31,4 ms | 81,5 ms | 27,3 ms | −13 % |
+| 3205 m | 38,4 ms | 88,4 ms | 30,0 ms | −22 % |
+| 3606 m | 38,8 ms | 88,8 ms | 35,4 ms | −9 % |
 
-Razlika pri 2350 m je šum meritve, ne pohitritev. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
+»Pred popravkom« je iz ločenega niza meritev istega dne na istem stroju (`main` je bil takrat pri 60 m 160,9 ms).
+
+Kaj je drugače, samo na NIZKI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko namesto večkrat, vzorci so brez ostrenja po naklonu, rastje pod 3 m ne meče sence, mirne mreže so združene v kvadratih 450 m namesto 200 m. Tla so zato od blizu mehkejša. Na vseh stopnjah se daljna pobočja rišejo za bližnjim svetom, zakrita se ne računajo; na slikah višje stopnje (60, 2690, 3420 m) ni opazne razlike. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
 
 ### Četrti krog (28. 12. 2026): značaj kraja (oblaki, potoka)
 
@@ -122,18 +127,20 @@ Snega na tej višini (progo obdajajo grebeni do približno 1300 m, 6,85° severn
 | Potoka pri mostovih (1328, 2692 m) | gladek temen trak | bela, razpenjena voda neenakomerne širine | bela pena slapa Kital Ella (F1, F2); širina in količina pene sta **ocena** |
 | Struga | brez skal | zaobljene gnajsove skale ob vodi (2449) | velikost in število sta **ocena** |
 
-**Hitrost na NIZKI proti `main` (ace6046)** (640×360, stoječ avto, programsko risanje, izmenično `main` in ta veja, mediana; klici in oglišča vseh prehodov):
+**Hitrost na NIZKI proti `main` (ace6046)** (844×390, stoječ avto, programsko risanje, vsakič odprta samo ena igra, izmenično, mediana):
 
-| Mesto | krogov | `main` | Zdaj | Razlika |
+| Mesto | zagonov | `main` | Zdaj | Razlika |
 |---|---|---|---|---|
-| 60 m | 8 | 360,2 ms, 161 klicev, 472 tisoč | 357,3 ms, 164 klicev, 447 tisoč | −1 % |
-| 1230 m | 14 | 144,2 ms | 142,9 ms | −1 % |
-| 1250 m | 14 | 133,0 ms, 72 klicev, 303 tisoč | 131,9 ms, 62 klicev, 241 tisoč | −1 % |
-| 1270 m | 14 | 111,9 ms | 109,9 ms | −2 % |
-| 1310 m | 14 | 109,5 ms, 64 klicev, 272 tisoč | 110,7 ms, 54 klicev, 205 tisoč | +1 % |
-| 2675 m | 8 | 105,1 ms, 44 klicev, 258 tisoč | 105,7 ms, 49 klicev, 217 tisoč | +1 % |
-| 3420 m | 8 | 126,2 ms, 55 klicev, 349 tisoč | 129,2 ms, 57 klicev, 307 tisoč | +2 % |
+| 60 m | 6 | 150,6 ms | 163,7 ms | +9 % |
+| 750 m | 3 | 71,0 ms | 64,0 ms | −10 % |
+| 1310 m | 3 | 40,6 ms | 38,9 ms | −4 % |
+| 2350 m | 3 | 28,8 ms | 28,3 ms | −2 % |
+| 2690 m | 3 | 30,4 ms | 29,8 ms | −2 % |
+| 3205 m | 3 | 37,0 ms | 32,1 ms | −13 % |
+| 3606 m | 3 | 36,5 ms | 38,4 ms | +5 % |
 
-V dveh krajših meritvah (8 krogov) je posamezna točka odstopala: 1310 m +20 % (163,7 → 197,1 ms), 1250 m +36 % (148,7 → 202,8 ms). Pri ponovitvi se odstopanje ni ponovilo na isti točki, v daljši meritvi (14 krogov) ga ni; velja za motnjo stroja.
+V krajšem nizu (3 zagoni) je bilo pri 60 m +13 % (posamezno 162–172 ms); zato je tam 6 zagonov, krog 3 je imel v istem nizu +10 %. Na NIZKI ima oblak preprostejši vzorec (dva namesto sedmih branj na točko).
+
+Višja stopnja (klici in oglišča vseh prehodov): 60 m 317 klicev in 793 tisoč oglišč (`main` 259 in 753, krog 3 315 in 784); 1250 m 148 in 504 (`main` 132 in 453); 3606 m 85 in 374 (`main` 70 in 404).
 
 Potek, širina, višine in ograje so nespremenjeni.
