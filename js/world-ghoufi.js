@@ -663,6 +663,8 @@
     m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * FAR; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim) a = k + 1; else b = k; } m.geometry.setDrawRange(0, a * 3); };
   }
   const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
+  // a face turned from the sun gets no direct light: its shadow need not be looked up (the same picture, a good part of the time of the canyon's shaded slopes)
+  const SUNLIT = ['reflectedLight.directDiffuse *=', 'if ( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) > 0.0 ) reflectedLight.directDiffuse *='];
   function rockMat(m, sk) {
     const f0 = m.onBeforeCompile, X = rockTex();
     m.onBeforeCompile = (sh, r) => {
@@ -671,24 +673,28 @@
       sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + '\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
-        .replace('#include <color_fragment>', `#include <color_fragment>
-#ifdef USE_MAP
-  vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
-  float ghM = clamp( - vSteep, 0.0, 1.0 ); pkSt = max( pkSt, 0.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
+        .replace(...SUNLIT)
+        .replace('vec4 pkT = texture2D( map, vUv );', `  vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
+  float ghM = clamp( - vSteep, 0.0, 1.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
-  float ghOn = vGo.x;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
-  vec3 ghV = vColor.rgb * ${mean};
+  vec4 ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
   float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
+  vec4 ghA = vec4( 0.5 ); ${sk ? '' : 'if ( ghW > 0.22 || ghSl > 0.06 ) '}ghA = texture2D( ghT, ghP / 12.0, ${LB} );   // (level earth all the way: no slabs to look up)
+  float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * clamp( pkSt, 0.0, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
+  vec4 pkT = vec4( ${mean} ); if ( ghK < 1.0 ) pkT = texture2D( map, vUv );   // (bare rock all the way: the earth's look-up would not be seen)`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+  pkSt = max( pkSt, 0.0 );
+  float ghOn = vGo.x;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
+  vec3 ghV = vColor.rgb * ${mean};
   diffuseColor.rgb *= mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
-  float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * min( pkSt, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
   vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
     float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, fogDepth ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
-    if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
+    if ( ghNo > 0.02 && dot( vLightFront, vec3( 1.0 ) ) > 0.0 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
       else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
   #endif
   if ( ghSl > 0.06 ) {
@@ -869,7 +875,7 @@
     ctx.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || m.polygonOffset || o.userData.stranska) return;
       if (!mat) { mat = m.clone();
         mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
-          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
+          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace(...SUNLIT).replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
   vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21, ${LB} );
@@ -1046,8 +1052,8 @@
         for (const [o, a] of [[w - 0.35 - inn * 1.3, 1], [w - inn * 0.45, 1.42], [w + 0.6, 1.9], [w + out, 1]]) {
           const q = side * o, x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q, y = o > w + 0.6 ? ctx.vergeY(i, side, o) + 0.02 : T.hy[i] + (o > w ? 0.002 : 0.032), c = ctx.gColAt(x, z); V.push(put(C, x, y, z, UP, c, a)); }
         return V; };
-      for (let i = Math.max(0, T.idx(T.startS) - Math.round(80 / ds)); i < T.N - 2;) {
-        if (i * ds > T.finishS + 130) break; const j = Math.abs(Math.sin(T.hd[i + 2] - T.hd[i])) < 0.05 && chunk(i) === chunk(i + 2) ? i + 2 : i + 1;   // (every 4 m where the road runs straight)
+      for (let i = 0; i < T.N - 2;) {   // (the whole road: the back of the starting grid stands 160 m before the start line)
+        const j = Math.abs(Math.sin(T.hd[i + 2] - T.hd[i])) < 0.05 && chunk(i) === chunk(i + 2) ? i + 2 : i + 1;   // (every 4 m where the road runs straight)
         if (open(i) || open(j)) { L = null; i = j; continue; }
         const C = chunk(i); if (!L || LC !== C) L = row(C, i); LC = C; const V = row(C, j);
         for (let k = 0; k < 3; k++) { const q = [L[k], L[k + 1], V[k + 1], V[k]]; if (side < 0) C.I.push(q[0], q[2], q[1], q[0], q[3], q[2]); else C.I.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
@@ -1127,7 +1133,7 @@
       sh.uniforms.vsT = { value: X };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying float vVk;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vVp = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vVn = normal; vVk = uv.x;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D vsT; varying vec3 vVp; varying vec3 vVn; varying float vVk;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D vsT; varying vec3 vVp; varying vec3 vVn; varying float vVk;').replace(...SUNLIT)
         .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 n = normalize( vVn );
