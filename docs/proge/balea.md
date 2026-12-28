@@ -105,12 +105,21 @@ Mediana ms na sliko, NIZKA, stoječ avto, ista naprava, programsko risanje (šte
 Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste, novih klicev risanja ni.
 
 - **Senca reliefa** (`shade`): vsako oglišče tal ve, kolikšen del neba mu zakriva teren (`bgA`). Izračun ob gradnji sveta (~0,25 s) iz istega javnega višinskega modela kot tla: obzorje v osmih smereh do 64 m na mreži 4 m, brez lastnega naklona brežine (ta je že v normali). Vznožja vkopov in vdolbine so temnejše, robovi malo svetlejši; bankina na opornem zidu ne potemni od vznožja pod njo. Med vožnjo stane eno množenje, brez novega branja slike.
-- **Svetloba:** sonce na tleh malo toplejše, svetloba neba malo hladnejša.
+- **Svetloba:** sonce na tleh malo toplejše (pozimi ne, da sneg ni krem), svetloba neba malo hladnejša.
 - **Skale:** spodnji rob izdankov in plošč je v stiku s travo temnejši (`FOOT`), brez novih oglišč.
 - **Nepokošena trava** ob stebričkih ograje: šopi, visoki 0,5–0,9 m, napol suhi; na NIZKI redkejši. Višina in barva sta predpostavki, ne podatek iz vira.
 - **Brez vira izpuščeno:** odtočni jarki, kilometrski kamni. Senc oblakov ni, ker cesta (skupni material) z njimi ne bi potemnela.
 
-Hitrost: meritev še teče, tabela sledi.
+- **Hitrost na VISOKI:** krog 2 je bil tam 65–83 % počasnejši od `main` (doslej ni bilo izmerjeno). Tla zdaj berejo sliko 6-krat namesto 9-krat, brez anizotropije in brez skupnega peska pod njo. Relief se bere enkrat (trava ali skala), velike temne lise so iz že prebranega vzorca, mokrih prog na skali ni več. Isto velja za SREDNJO (ni izmerjena).
+
+Mediana ms na sliko, suho, ista naprava, programsko risanje (šteje razmerje), izmenični zagoni `main` in veje (NIZKA 5, VISOKA 3), iste koordinate, stoječ avto, kamera za avtom:
+
+| mesto na `main` | NIZKA `main` → krog 3 | VISOKA `main` → krog 3 | klici / tisoč oglišč NIZKA | VISOKA |
+|---|---|---|---|---|
+| 500 m | 191 → 175 (−8 %) | 252 → 276 (+9 %) | 136 / 465 → 126 / 501 | 181 / 784 → 166 / 699 |
+| 1300 m | 260 → 245 (−6 %) | 337 → 365 (+8 %) | 180 / 613 → 146 / 635 | 255 / 1251 → 211 / 934 |
+| 2100 m | 204 → 200 (−2 %) | 277 → 297 (+7 %) | 144 / 449 → 113 / 485 | 202 / 935 → 162 / 699 |
+| 2900 m | 196 → 193 (−2 %) | 253 → 274 (+9 %) | 130 / 429 → 104 / 382 | 174 / 720 → 121 / 477 |
 
 ## Realizem G: rastje po meritvah
 
