@@ -266,10 +266,10 @@
         '#include <color_fragment>',
         '  vec4 efA = texture2D( eKrp, vFx / 420.0 );',
         '  float efW = clamp( ( 0.365 - vColor.g ) * 26.0 + ( efA.r - 0.5 ) * 6.0 - 1.5, 0.0, 1.0 ) * step( vColor.g, 0.4 );',
-        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * ( vColor.g < 0.55 ? 0.72 + efA.a * 0.4 : 1.0 ), vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.35 ), efW );',
-        '  float ecN = texture2D( eKrp, vFx.yx / 900.0 + 0.4 ).r * 0.65 + efA.r * 0.35, ecC = clamp( vColor.b * 2.63 - 1.1, 0.0, 1.0 );',
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * ( vColor.g < 0.55 ? 0.72 + efA.a * 0.4 : 1.0 ), vec3( 0.19, 0.245, 0.125 ) * ( 0.6 + efA.a * 0.75 ), efW );',
+        '  float ecN = texture2D( eKrp, vFx.yx / 2600.0 + 0.4 ).r, ecC = clamp( vColor.b * 2.63 - 1.1, 0.0, 1.0 );',
         '  float ecE = max( ecC * 0.6 - 0.02, max( 0.12 - 0.87 * clamp( vFh / 310.0 - 1.9, 0.0, 1.0 ), 0.77 * clamp( vFh / 310.0 - 3.29, 0.0, 1.0 ) - 0.75 ) );',
-        '  diffuseColor.rgb = mix( mix( diffuseColor.rgb, vec3( 0.2, 0.26, 0.15 ) * ( 0.65 + efA.a * 0.9 ), min( ecC * 2.0, 1.0 ) ), mix( vec3( 0.56, 0.635, 0.65 ), vec3( 0.93, 0.945, 0.935 ), clamp( ecN * 1.7 - 0.35, 0.0, 1.0 ) ), 0.9 * clamp( ( ecE + ecN * 1.5 - 0.63 ) * 1.35, 0.0, 1.0 ) );'].join('\n')).replace('uHz, vHz )', 'uHz, pow( vHz, 1.9 ) )');   // (a little less of the haze, so that the banks and the ridges behind stand out; still all of it where the near world ends)
+        '  diffuseColor.rgb = mix( mix( diffuseColor.rgb, vec3( 0.2, 0.26, 0.15 ) * ( 0.85 + efA.a * 0.5 ), min( ecC * 2.0, 1.0 ) ), mix( vec3( 0.56, 0.635, 0.65 ), vec3( 0.93, 0.945, 0.935 ), ecN * 0.6 + 0.2 ), 0.9 * smoothstep( 0.0, 1.0, ( ecE + ecN * 0.6 - 0.13 ) * 1.2 ) );'].join('\n')).replace('uHz, vHz )', 'uHz, pow( vHz, 1.9 ) )');   // (a little less of the haze, so that the banks and the ridges behind stand out; still all of it where the near world ends)
     };
     m.customProgramCacheKey = () => 'ellaDalj';
     mesh.renderOrder = mesh.name === 'dolina' ? 48 : 49;   // (after the near world, the nearer sheet first: the pattern worked out only where it is seen, not under the whole picture)
@@ -286,9 +286,9 @@
         '{',
         '  vec2 egQ = ' + (hi && key === 'tla' ? 'vEgU < 0.68 ? ( vEgN.x > vEgN.y ? vEgP.zy : vEgP.xy ) * 0.1 : ' : '') + 'vUv;',
         '  vec4 egT = texture2D( eGnd, egQ * 3.1 ), egK = texture2D( eKrp, egQ * 0.41 ); vec3 egC = vColor;',
-        '  float egA = clamp( ( vColor.g - vColor.b * 1.6 ) * 14.0, 0.0, 1.0 ), egB = clamp( ( egA * ( 1.0 - ' + (hi ? '0.6' : '0.9') + ' * egK.b ) + ( egT.r - 0.4 ) * 0.5 + ( egK.a - 0.5 ) * 0.5 ) * 2.5 - 0.75, 0.0, 1.0 ) * step( 0.01, egA );',   // (grass, in tufts where it thins out)
+        '  float egA = clamp( ( vColor.g - vColor.b * 1.6 ) * 14.0, 0.0, 1.0 ), egB = clamp( ( egA * ( 1.0 - ' + (hi ? '0.6' : '0.9') + ' * egK.b ) + ( egT.r - 0.4 ) * 0.16 + ( egK.a - 0.5 ) * 0.22 ) * 1.9 - 0.45, 0.0, 1.0 ) * step( 0.01, egA );',   // (grass, in tufts where it thins out)
         '  egC = mix( egA > 0.0 ? mix( egC, ' + (hi ? 'vEgU < 0.68 ? vec3( 0.4, 0.34, 0.28 ) : ' : '') + 'vec3( 0.47, 0.35, 0.24 ), min( egA * 3.0, 1.0 ) ) : egC, max( egC, vec3( 0.26, 0.33, 0.15 ) * egA ), egB );',
-        '  egC *= mix( ( vEgU < 0.5 && vColor.r < vColor.b * 1.22 ? 0.35 + egT.b * 1.2 : 0.2 + egT.g * 1.65 ) * ( 0.8 + egK.a * 0.4 ), ( 0.34 + mix( egT.r, egT.a, egK.g ) * 1.3 ) * ( 0.65 + egK.a * 0.7 ), egB );',
+        '  egC *= mix( ( vEgU < 0.5 && vColor.r < vColor.b * 1.22 ? 0.35 + egT.b * 1.2 : 0.62 + egT.g * 0.8 ) * ( 0.9 + egK.a * 0.2 ), ( 0.62 + mix( egT.r, egT.a, egK.g ) * 0.62 ) * ( 0.85 + egK.a * 0.3 ), egB );',
         '  egC *= mix( vec3( 1.0 ), mix( vec3( 0.92, 0.95, 0.95 ), vec3( 1.42, 1.12, 1.3 ), egK.r * egK.r ), egB );',
         '  diffuseColor.rgb *= egC * ' + eGMean().toFixed(3) + ';',
         '}'].join('\n')); };
