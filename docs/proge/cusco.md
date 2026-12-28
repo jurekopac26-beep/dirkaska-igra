@@ -107,6 +107,16 @@ Tretji krog lestvice videza in ostanki prvega. Spremenjeni sta samo datoteki `js
 - **Hitrost** (NIZKA, sence izklopljene, 844 × 390, isti stroj, po štiri meritve izmenično): slika 68,1 ms prej, 68,8 ms zdaj (+1 %, posamezne meritve nihajo za ±2 ms); klici 92 → 92 (največ 109 → 109), oglišča 381 → 394 tisoč (največ 464 → 479 tisoč). Na NIZKI je krp ob robovih in grmih manj. Osvetljena okna so ena mreža, ki se riše samo v mraku in ponoči.
 - **Ostane**: raztrgan rob ustja 1475–1500 m levo in tla v serpentini pri 2395 m (skupne datoteke).
 
+## Značaj kraja (28. 12. 2026, `proge/cusco-videz4-2712`)
+
+Vse je za črto ograje, brez trkov; trasa, višine in širine so nespremenjene. Koda: `roquedal`, `klada` in `kope` v `js/world-cusco.js`.
+
+- **Izdanki sivega apnenca** v skupinah po 3–7 klad, 5,5–16,5 m za ograjo, vsakih 24–46 m na eni strani ceste: dve plasti, zamaknjena zgornja, dolga os po pobočju. Vir: INGEMMET (P-1158, CPG15-291), apnenci skupine Yuncaypata na planoti Saqsaywaman kot posamezni bloki in izdanki.
+- **Grmičevje med skalami in nizke queuñe** (2,3–3,3 m, rdečkasta debla). Vir: načrt upravljanja parka (Ministrstvo za kulturo, 2024), enota »roquedal con matorral« in nizki gozdovi queuñe in chachacoma.
+- **Slamnati šopi ichuja** v rahlih zaplatah, 2,5–17,5 m za ograjo. Vir: raziskava spodaj (puna z ichujem).
+- **Domneve**: natančne lege, velikosti klad, višine grmov in dreves ter odtenki. Viri opisujejo planoto, ne posameznih mest ob cesti; prebrani so bili samo izvlečki dokumentov.
+- **Namenoma ne**: sneg (na tej višini redek), lame in alpake, rdečkasta tla (za noben del ni vira ob cesti).
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.

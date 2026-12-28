@@ -362,6 +362,41 @@
     API.ownRnd(() => { tk.addTo(root, true); evkalipt.sence(root, mat); });
   }
 
+  /* ---- what the plateau is made of: single outcrops and blocks of grey limestone (INGEMMET on the Yuncaypata limestones of Saqsaywaman: "a manera
+     de bloques o afloramientos aislados"), scrub and low queuña trees among them (the park's master plan: "roquedal con matorral", "bosques bajos
+     de queuña y chachacomo") and tussocks of ichu. Their places are assumed; all of it past the barrier line, nothing solid ---- */
+  const kope = (T) => { const H = API.rpHash, L = [];   // [metres, side, metres past the barrier line, size 0–1]
+    for (let s = 40, k = 0; s < (T.N - 1) * T.ds - 20; s += 24 + 22 * H(k, 71), k++) L.push([s, H(k, 72) < 0.5 ? 1 : -1, 5.5 + 11 * H(k, 73), H(k, 74)]);
+    return L; };
+  function klada(g, x, z, L, W, h, a, k0) {   // one block of bedded rock: two beds, the upper one set back, broken edges, the top tilted with the beds
+    const H = API.rpHash, n = 7, c = Math.cos(a), s = Math.sin(a), nag = 0.24 * (H(k0, 5) - 0.5), t0 = 0.4 + 0.09 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z];
+    let dno = 1e9; for (let k = 0; k < n; k++) { const t = (k + 1.1 * (H(k0 + k, 7) - 0.5)) * 6.2832 / n, q = 0.68 + 0.55 * H(k0 + k, 8), u = Math.cos(t) * L * q, v = Math.sin(t) * W * q; R0.push([u, v]); dno = Math.min(dno, vrGround(x + c * u - s * v, z + s * u + c * v)); }
+    const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.5 * L, mv = (H(k0, 12) - 0.5) * 0.5 * W;   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
+    const obroc = (q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.3 * (H(k0 + k, 40 + (y * 10 | 0)) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m; return [x + c * u - s * v, y < 0 ? dno - 0.2 : y0 + h * (y + 0.22 * (H(k0 + k, 60 + (m ? 1 : 0)) - 0.5)) + u * nag, z + s * u + c * v]; });
+    const V = [obroc(1.06, -1, 0), obroc(0.96, 0.45, 0), obroc(0.74, 0.52, 1), obroc(0.62, 1, 1)], ton = [0.84, 1, 0.92];
+    for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++) { const e = (k + 1) % n, q = t0 * ton[r] * (0.86 + 0.28 * H(k0 + k * 3 + r, 9)), l = H(k0 + k, r + 20) < 0.22 ? 0.9 : 1; g.quadO(V[r][k], V[r][e], V[r + 1][e], V[r + 1][k], [q * l, q * 0.975, q * 0.9 * l], noter); }
+    const O = [0, 1, 2].map(j => V[3].reduce((m, p) => m + p[j], 0) / n); for (let k = 0; k < n; k++) { const q = t0 * (1.04 + 0.1 * H(k0 + k, 30)); g.triO(O, V[3][k], V[3][(k + 1) % n], [q, q * 0.98, q * 0.9], noter); }
+  }
+  function roquedal(ctx, { ch, karta, barva, usta, GRMI, B, st }) {
+    const T = API.T, CO = World.cuscoObcestje, RE = World.cuscoRealizem, R = rng(5507); st.kope = st.matoral = st.quenua = st.ichu = 0;
+    const prosto = (x, z, m) => { const n = API.vrNear(x, z), lc = API.vrLC(x, z); return !(n.i >= 0 && n.dd < m) && lc !== 3 && lc !== 5 && !ctx.excluded(x, z) && !usta([x, z]) && !(RE && RE.naTerasi && RE.naTerasi(x, z, m)) && !(API.vrStubAt && API.vrStubAt(x, z, m)); };
+    const drevo = (x, z, m) => { for (let k = 0; k < RASTE.length; k += 2) if ((RASTE[k] - x) ** 2 + (RASTE[k + 1] - z) ** 2 < m * m) return true; return false; };
+    const jedro = (x, y, z, r, h, col) => { const g = ctx.scen.get(x, z), P = [0, 1, 2, 3, 4].map(k => [x + Math.cos(k * 1.2566) * r, y, z + Math.sin(k * 1.2566) * r]), N = [x, y, z]; for (let k = 0; k < 5; k++) { const e = P[(k + 1) % 5]; g.triO([x, y + h, z], P[k], e, col, N); g.triO([x, y - h, z], P[k], e, col, N); } };   // (the dense inside of a shrub; it casts the shrub's shadow)
+    for (const [s, sd, o, v] of kope(T)) {
+      const i = Math.floor(s / T.ds), bar = sd > 0 ? T.br[i] : T.bl[i], X = T.px[i] + T.nx[i] * sd * (bar + o), Z = T.pz[i] + T.nz[i] * sd * (bar + o); if (!prosto(X, Z, 4)) continue;
+      const gx = vrGround(X + 2, Z) - vrGround(X - 2, Z), gz = vrGround(X, Z + 2) - vrGround(X, Z - 2), a = Math.hypot(gx, gz) > 0.3 ? Math.atan2(gx, -gz) : R() * 3.14, c = Math.cos(a), d = Math.sin(a), at = (u, w) => [X + c * u - d * w, Z + d * u + c * w];   // (the beds come out along the slope)
+      for (let k = 0, n = 3 + Math.round(v * 4); k < n; k++) { const q = k ? 0.35 + R() * 0.55 : 1, L = (1.3 + 1.5 * v) * q, [x, z] = k ? at((R() - 0.5) * 11, (R() - 0.5) * 6) : [X, Z], W = L * (0.42 + R() * 0.25); if (!prosto(x, z, 1.6 + L) || drevo(x, z, L + 0.4)) continue;
+        B.soil(ctx.scen, vrGround, x, z, L * 1.5, [0.5, 0.455, 0.355], R, 0.05); klada(ctx.scen.get(x, z), x, z, L, W, (0.5 + 0.75 * v) * (0.5 + 0.5 * q), a + (R() - 0.5) * 0.5, Math.round(x * 5) + Math.round(z * 3)); if (CO) CO.skale.push([x, z, L * 0.62]); st.kope++; }
+      for (let k = 0, n = NIZKA ? 4 : 7; k < n; k++) { const [x, z] = at((R() - 0.5) * 15, (R() - 0.5) * 10), r = 0.55 + R() * 0.6, q = 0.85 + R() * 0.3, y = vrGround(x, z), visok = k === 0 && v > 0.45; if (!prosto(x, z, 2 + r) || drevo(x, z, 1.5)) continue;
+        if (visok) { const h = 2.3 + R(); for (const [u, w, e, m] of [[0, 0, 1, 1.15], [0.75, 0.3, 0.72, 0.85], [-0.6, 0.55, 0.62, 0.8]]) { const gg = ctx.scen.get(x, z), P = [x + u, y + h * e, z + w]; API.ouRod(gg, [x, y - 0.2, z], P, 0.1, [0.5, 0.3, 0.2], 4); jedro(...P, m * 0.6, m * 0.4, [0.2, 0.24, 0.15]); kepa(ch.get(x, z), ...P, m, 0.62, [0.33 * q, 0.41 * q, 0.27 * q], R, NIZKA ? 6 : 10); } GRMI.push([x, z, 0.9]); st.quenua++; continue; }
+        jedro(x, y + r * 0.55, z, r * 0.66, r * 0.5, [0.22, 0.27, 0.15]); kepa(ch.get(x, z), x, y + r * 0.6, z, r * 1.1, 0.85, R() < 0.3 ? [0.47 * q, 0.48 * q, 0.31 * q] : [0.34 * q, 0.42 * q, 0.24 * q], R, NIZKA ? 5 : 9); GRMI.push([x, z, r]); st.matoral++; }
+    }
+    // the ichu: stiff golden tussocks in loose stands, a little away from the road
+    const kart = NIZKA ? 3 : 5; for (let s = 12; s < (T.N - 1) * T.ds; s += 11 + R() * 9) for (const sd of [1, -1]) { if (R() < 0.3) continue; const i = Math.floor(s / T.ds), o = (sd > 0 ? T.br[i] : T.bl[i]) + 2.5 + R() * 15, X = T.px[i] + T.nx[i] * sd * o, Z = T.pz[i] + T.nz[i] * sd * o;
+      for (let k = 0, n = 12 + R() * 12; k < n; k++) { const q = Math.sqrt(R()) * 5.5, t = R() * 6.2832, x = X + Math.cos(t) * q, z = Z + Math.sin(t) * q; if (!prosto(x, z, 1.2) || API.vrLC(x, z) === 1 || API.vrSlope(x, z) > 1) continue;
+        const h = 0.6 + R() * 0.4, g = barva(x, z, 1), c = [lerp(g[0], 0.74, 0.55), lerp(g[1], 0.65, 0.55), lerp(g[2], 0.38, 0.55)], y = vrGround(x, z); for (let e = 0; e < kart; e++) karta(x + (R() - 0.5) * 0.4, y, z + (R() - 0.5) * 0.4, i, h * 1.5, h * (0.75 + R() * 0.35), c); st.ichu++; } }
+  }
+
   /* ---- the roadside, drawn by the track itself and not by the shared straw cones and agaves: grass as leaning cards with drawn blades, bare
      trodden earth on the verge, leaf and bark litter under the eucalyptus, low cushion shrubs (the park's Baccharis). Its own random
      numbers; nothing here is solid ---- */
@@ -423,6 +458,7 @@
         if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; kepa(ch.get(x, z), x, y + r * 0.5, z, r, 0.8, [0.38 * q, 0.45 * q, 0.29 * q], R, 6); GRMI.push([x, z, r]); st.grm++; continue; }
         const h = 0.3 + R() * 0.26 + (k === 5 ? 0.16 : 0); karta(x, y, z, i, h * (1.6 + R() * 0.9), h, barva(x, z, 0.6)); }
     }
+    roquedal(ctx, { ch, karta, barva, usta, GRMI, B, st });
     if (kos) stiki(ctx, kos, GRMI);
     const mat = evkalipt.listje(), grp = new THREE.Group();
     ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);

@@ -66,5 +66,8 @@ const G = goreTrack('cusco', [2900, 3050]);
   // 27. 12. 2026: the soft dark foot lies only under the trees still planted (RASTE, after the world's thinning), never under all the places (MESTA)
   { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('function stiki('), c.indexOf('let EVK = null'));
     G.check('the dark feet of the trees: only under the planted ones', /RASTE\.length/.test(f) && !/MESTA/.test(f) && /tk\.map\.values\(\)/.test(c)); }
+  // 28. 12. 2026: the limestone outcrops, the scrub and the ichu have their own random row (what stood before stays where it was) and start past the barrier line
+  { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('const kope = '), c.indexOf('the roadside, drawn by the track itself')), o = /, ([\d.]+) \+ [\d.]+ \* H\(k, 73\)/.exec(f);
+    G.check('outcrops and ichu: an own random row, the outcrops at least 5 m past the barrier line, fewer pieces on LOW', /R = rng\(5507\)/.test(f) && !!o && +o[1] >= 5 && /kart = NIZKA \? 3 : 5/.test(f) && /!prosto\(x, z, 1\.6 \+ L\)/.test(f)); }
 }
 G.done();
