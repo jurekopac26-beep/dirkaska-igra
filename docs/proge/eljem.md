@@ -447,3 +447,36 @@ Meja je do 10 % počasneje od `main` na vsakem mestu, tudi z »Grafika: Normalno
 Cela proga vsakih 100 m (Normalno s cenejšimi sencami, suho): **najslabše +8 %, VISOKA, 800 in 1200 m** (25 meritev); s 120 meritvami +4 in −1 %. SREDNJA je imela v tem pregledu dva skoka (800 m +21 %, 1400 m +13 %), ko je bil stroj počasnejši; ponovitev s 125 meritvami: +2 in −8 %.
 
 Pari slik (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/krog7c/`.
+
+## Videz, krog 8 (28. 12. 2026): toplejša tla in drevesa ob cesti nazaj
+
+Odločitev uporabnika (770 C): nov videz ostane, vendar s toplejšimi barvami. Spremenjene so samo barve tal in drevesa.
+
+- **Tla:** barvni množitelj v `ejTlaMat` jih ne hladi več (VISOKA in SREDNJA `0,885 / 0,97 / 1,13` → `1 / 1 / 0,96`, NIZKA `0,98 / 0,99 / 1,02` → `1,02 / 1 / 0,97`), v dežju in mraku so malo toplejša (`1,03 / 1 / 0,93`); njive, kamenčki in prah ob cesti so bolj peščeni.
+- **Vir:** Sentinel-2 (krog 6: mesto R/B 1,50–1,61, njive 1,85–2,28) kaže sivkasta tla, fotografije z odprto licenco (kroga 2 in 5) toplejši pesek: mesto 2,1–2,8, njive 3,5–3,8. Po odločitvi uporabnika se tla zdaj ravnajo po fotografijah; satelitska vrednost je hladnejša.
+- **Izmerjeno na slikah** (VISOKA, R/B v linearnih barvah, del slike s tlemi ob cesti; drugačen izsek kot v krogu 6, zato se številke primerjajo samo med seboj):
+
+| Mesto | `main` | krog 7 | krog 8 |
+|---|---|---|---|
+| 450 m, suho | 6,28 | 1,72 | 3,05 |
+| 2700 m (njive), suho | 6,59 | 1,91 | 3,86 |
+| 4500 m (njive), suho | 6,11 | 2,12 | 4,08 |
+| 450 / 2700 / 4500 m, dež | 2,60 / 2,62 / 2,71 | ni merjeno | 1,67 / 1,93 / 1,98 |
+
+- **Drevesa** (do 60 m od ceste 383, na `main` 305): oljke ob cesti stojijo spet na mestih kot na `main` (mreža 20 m, šestina mest, okoli 4 na hektar; višinska karta krošenj kaže 3–7), na vseh parcelah brez lastnega nasada; nasadi v vrstah ostanejo. Palme so enake kot v krogu 7 (5,5–9,5 m; **domneva**). Trka drevesa nimajo, tako kot na `main`; vsa so za ograjo, najmanj 2,5 m od nje. Material ima `userData.noVz`.
+
+### Meritve kroga 8 (28. 12. 2026)
+
+`main` f3789594a proti veji, 844 × 390, kamera za avtom, programsko risanje, naenkrat riše ena stran; mediana 15 izmeničnih parov. Razlika v %, v celici suho / dež:
+
+| Mesto | NIZKA | SREDNJA | VISOKA, Visoko | VISOKA, Normalno s cenejšimi sencami |
+|---|---|---|---|---|
+| 500 m | −9 / −8 | −6 / −6 | −8 / −6 | −2 / −5 |
+| 1700 m | +3 / +3 | −5 / −5 | −4 / −8 | −1 / −3 |
+| 2100 m | −14 / −17 | −9 / −4 | −5 / −4 | −5 / −6 |
+| 4500 m | −14 / −15 | −8 / −8 | −1 / 0 | 0 / −3 |
+| 5100 m | −14 / −12 | −14 / −13 | −3 / −6 | −2 / −4 |
+
+Cela proga vsakih 200 m (VISOKA, Normalno s cenejšimi sencami, suho, 10 parov): najslabše +3 % (5100 m), drugje do +1 %.
+
+Slike (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/k1132/`.
