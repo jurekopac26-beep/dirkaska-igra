@@ -161,3 +161,10 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 - `tools/kildare/build.py` je spet usklajen s `js/tracks/kildare.js` (`crewShadow`, `look`, `cloudTh`, `lawn`).
 - **Čas sličice** proti `main` 35b6786 (844 × 390, 13 mest, suho in dež, izmenično, mediana, programski izris): NIZKA −23 do −1 %, SREDNJA −15 do +8 %, VISOKA −12 do +10 %. Najpočasnejše je 1025 m: v ponovitvi z 21 krogi +10 % (VISOKA suho in dež, SREDNJA dež). Tretji krog je tam enako počasen (122,0 in 122,1 ms), četrti časa ne doda; velik del razlike so ekipe v boksih. Na pravem telefonu ni merjeno.
 - **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-znacaj`. Potreben golden: `kildare` (ni osvežen).
+
+### Popravek boksov (28. 12. 2026)
+
+- **Napaka:** sosednja steza dirkališča (`kdRace`) je ležala 3 cm nad asfaltom boksov in se prebijala skozenj: temne zaplate, prekinjene in podvojene bele črte.
+- **Popravek:** steza se konča ob robu asfalta boksov (`kdPitOut`, `kdCut`); boksi, ograje, drevesa in vožnja so enaki.
+- **Čas sličice** proti `main` 88f0078 (844 × 390, 1000 in 1025 m, kamera za avtom 1,4, izmenično, mediana, programski izris), SREDNJA in VISOKA, suho in dež: 1000 m do +5 %, 1025 m do +10 % (»Normalno«, polne sence, dež). Prvi zagon na SREDNJI (9 krogov) je tam pokazal +18 %, ponovitev s 25 krogi +8 % (po parih +10 %). NIZKA ni ponovno merjena.
+- **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-boksi`. Potreben golden: `kildare` (ni osvežen).
