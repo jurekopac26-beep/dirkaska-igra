@@ -214,3 +214,9 @@ Slike kažejo tla (stanje po pregledu C); gibanja koles in sledi mirujoča slika
 `orodja/meri.mjs`: klici, oglišča in čas slike na šestih mestih kroga (kamera za avtom). Uporaba iz korena repozitorija:
 `GAME_ROOT=<mapa veje> LIB=<koren>/tests/browser/lib.mjs node orodja/meri.mjs chapman,zurich,trebevic --sence 0 --detail low`.
 Meri izmenično `main` in vejo, vsaj 2 kroga, brez drugega dela na stroju; zanesljivejša od mediane je vrednost `min`.
+
+## Pregled skupnih potreb (`grafika/skupne-potrebe-2712` @ 7ffb1a70a)
+
+Buriram: ograja je narisana čez zaprta vrata. Levo osnova, desno veja; izrezi od zgoraj navzdol: 1560 m (levo), 2130 m (desno), 2420 m (desno).
+
+[prej / potem](potrebe/buriram-vrata-1560-2130-2420m.webp)
