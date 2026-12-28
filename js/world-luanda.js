@@ -26,9 +26,27 @@
 
   // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 a round crown (the city's shade trees;
   //      squat and sunk: the bushes of the dry scrub), 2 a baobab (a thick short trunk, a sparse wide flat crown) ----
-  function luTreeGeo(kind, grm) {   // (grm: kind 1 sunk as a bush, without its trunk and its underside, which stay in the ground)
-    const g = new GB(), R = rng(1575 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.52, 0.44, 0.34];
+  // the leaves (256 px): four sprays of small leaves, grey in tone, the vertex colour gives them their green; the lower left corner is whole and white (LBEL), for the bark
+  const LBEL = [0.012, 0.012];
+  function luListTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rng(1582);
+    x.fillStyle = 'rgba(190,190,180,0.02)'; x.fillRect(0, 0, 256, 256);
+    for (let q = 0; q < 4; q++) { const X = (q % 2) * 128 + 64, Y = (q >> 1) * 128 + 64, f0 = r() * TAU;
+      for (let k = 0; k < 150; k++) { const a = r() * TAU, d = Math.sqrt(r()) * 52 * (0.8 + 0.2 * Math.sin(a * 5 + f0)), v = 118 + 120 * (0.65 * k / 150 + 0.35 * r()); x.fillStyle = `rgb(${v | 0},${v | 0},${v * 0.92 | 0})`; x.beginPath(); x.ellipse(X + Math.cos(a) * d, Y + Math.sin(a) * d, 5 + r() * 4, 2.2 + r() * 1.6, a + (r() - 0.5) * 2, 0, TAU); x.fill(); } }
+    x.fillStyle = '#fff'; x.fillRect(0, 248, 8, 8);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  // (a clump of leaves round (x, y, z), radius r, height r * sy: n sprays of the size q on it, each turned a little its own way, lit as one round clump, darker below)
+  const listje = (g, R, x, y, z, r, sy, n, q, col, dol) => { for (let k = 0; k < n; k++) {
+    const a = (k + R() * 0.7) * 2.39996, uy = lerp(dol, 0.96, (k + 0.5) / n), ur = Math.sqrt(1 - uy * uy), d = [Math.cos(a) * ur, uy, Math.sin(a) * ur], m = [x + d[0] * r, y + d[1] * r * sy, z + d[2] * r];
+    const f = [d[0] + (R() - 0.5) * 1.1, d[1] * 0.8 + 0.25 + (R() - 0.5) * 0.7, d[2] + (R() - 0.5) * 1.1], fl = Math.hypot(...f) || 1; for (let j = 0; j < 3; j++) f[j] /= fl;
+    const t = R() * TAU, h = Math.hypot(f[0], f[2]) || 1, U = [-f[2] / h, 0, f[0] / h], V = [f[1] * U[2] - f[2] * U[1], f[2] * U[0] - f[0] * U[2], f[0] * U[1] - f[1] * U[0]], ct = Math.cos(t), st = Math.sin(t), e = q * (0.8 + R() * 0.45), w = Math.floor(R() * 4), u0 = (w % 2) * 0.5 + 0.02, v0 = (w >> 1) * 0.5 + 0.02;
+    const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const p = i * ct - j * st, o = i * st + j * ct; return [m[0] + (U[0] * p + V[0] * o) * e, m[1] + (U[1] * p + V[1] * o) * e, m[2] + (U[2] * p + V[2] * o) * e]; });
+    const nn = P.map(p => { const v = [p[0] - x, (p[1] - y) / sy + r * 0.45, p[2] - z], l = Math.hypot(...v) || 1; return v.map(i => i / l); }), s0 = 0.9 + R() * 0.22, cc = P.map(p => { const v = s0 * (0.78 + 0.34 * clamp((p[1] - y) / (r * sy) * 0.5 + 0.5, 0, 1)); return col.map(i => i * v); });
+    g.quadON(P[0], P[1], P[2], P[3], nn[0], nn[1], nn[2], nn[3], [m[0] - f[0], m[1] - f[1], m[2] - f[2]], cc[0], cc[1], cc[2], cc[3], [[u0, v0], [u0 + 0.46, v0], [u0 + 0.46, v0 + 0.46], [u0, v0 + 0.46]]); } };
+  function luTreeGeo(kind, grm) {   // (niz: fewer, larger sprays on the phone's lowest detail; grm: kind 1 sunk as a bush, without its trunk and its underside, which stay in the ground)
+    const g = new GB(kind > 0), R = rng(1575 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    const bark = [0.52, 0.44, 0.34]; let sen = 0; const niz = API.LOD.tier === 0; if (kind) g.dUV = LBEL;
     if (kind === 0) {
       const lf = [0.31, 0.47, 0.2], lfD = [0.23, 0.38, 0.16], suh = [0.5, 0.42, 0.27], T5 = [[0, -0.02, 0.027], [0.012, 0.3, 0.02], [0.04, 0.64, 0.0175], [0.08, 0.95, 0.017]];   // (the trunk in one gentle curve)
       for (let q = 0; q < 3; q++) { const [x0, y0, r0] = T5[q], [x1, y1, r1] = T5[q + 1], c = bark.map(v => v * (0.94 + q * 0.07)); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU, b = (k + 1) / 5 * TAU, P = (x, y, r, t) => [x + Math.cos(t) * r, y, Math.sin(t) * r]; g.quadO(P(x0, y0, r0, a), P(x0, y0, r0, b), P(x1, y1, r1, b), P(x1, y1, r1, a), c, [(x0 + x1) / 2, (y0 + y1) / 2, 0]); } }
@@ -40,18 +58,25 @@
       for (let k = 0; k < 3; k++) list(k / 3 * TAU + R(), 0.15, -0.02, 0.17, 0.03, suh);
     } else if (kind === 1) {   // (a broad street tree: the crown in three masses of different heights)
       cyl(g, 0, -0.02, 0, 0.034, 0.44, 5, bark, null, 0.024);
-      ico(g, -0.05, 0.62, 0.03, 0.36, 0.7, [0.27, 0.37, 0.18], R, 0.2); ico(g, 0.2, 0.7, -0.1, 0.25, 0.75, [0.31, 0.42, 0.2], R, 0.22); ico(g, -0.02, 0.78, 0.19, 0.23, 0.72, [0.34, 0.44, 0.22], R, 0.22);
+      if (!niz) for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5, e = [Math.cos(a) * 0.2, 0.6, Math.sin(a) * 0.2], w = 0.014, y = 0.38; g.triO([-e[2] * 0.07, y, e[0] * 0.07], [e[2] * 0.07, y, -e[0] * 0.07], e, bark, [0, -2, 0]); g.triO([0, y - w, 0], [0, y + w * 2, 0], e, bark, [e[2], y, -e[0]]); }   // (three limbs, seen under the crown)
+      // (the crown: clumps of leaves of their own height and green round a dark core; the first four cast its shadow: sen)
+      for (const k of [0, 2, 4, 6, 1, 3, 5]) { if (k === (niz ? 6 : 1)) sen = g.P.length / 3; const a = k / 6 * TAU + R() * 0.5, d = k < 6 ? 0.2 + R() * 0.08 : 0.03, t = R(); listje(g, R, Math.cos(a) * d, k < 6 ? 0.63 + (k % 2) * 0.07 + R() * 0.03 : 0.78, Math.sin(a) * d, 0.16 + R() * 0.03, 0.75, niz ? 3 : 4, niz ? 0.185 : 0.165, [0.31 + t * 0.08, 0.43 + t * 0.08, 0.2 + t * 0.04], -0.1); }
+      ico(g, 0, 0.66, 0, 0.29, 0.6, [0.19, 0.27, 0.13], R, 0.25);
+    } else if (kind === 3) {   // (a bush of the dry scrub, in the frame of plant's sunk crown: the ground is at 0.33): low clumps side by side, twigs with leaves standing out of them)
+      ico(g, 0, 0.36, 0, 0.27, 0.85, [0.2, 0.25, 0.13], R, 0.35);
+      for (let k = 0; k < 4; k++) { const a = k / 3 * TAU + R() * 0.7, d = k < 3 ? 0.17 + R() * 0.06 : 0.02, t = R(); if (!k) sen = g.P.length; listje(g, R, Math.cos(a) * d, k < 3 ? 0.4 + R() * 0.05 : 0.5, Math.sin(a) * d, 0.15, 0.9, niz ? 3 : 4, niz ? 0.155 : 0.14, [0.35 + t * 0.09, 0.42 + t * 0.06, 0.23 + t * 0.04], 0.1); }
     } else {   // (a baobab: a swelling trunk, stout limbs, a tuft of leaves at the end of each)
       cyl(g, 0, -0.02, 0, 0.1, 0.3, 7, [0.6, 0.53, 0.46], null, 0.092); cyl(g, 0, 0.28, 0, 0.092, 0.26, 7, [0.58, 0.51, 0.44], null, 0.06);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5, ca = Math.cos(a), sa = Math.sin(a), d = 0.26 + R() * 0.08, y = 0.72 + R() * 0.1, w = 0.024, b = [0.56, 0.49, 0.42];
+      for (const k of [0, 2, 4, 1, 3]) { if (k === 1) sen = g.P.length / 3; const a = k / 5 * TAU + R() * 0.5, ca = Math.cos(a), sa = Math.sin(a), d = 0.26 + R() * 0.08, y = 0.72 + R() * 0.1, w = 0.024, b = [0.56, 0.49, 0.42];
         for (const [ux, uy, uz] of [[-sa * w, 0, ca * w], [0, w, 0]]) { const A0 = [ca * 0.03 + ux, 0.5 + uy, sa * 0.03 + uz], A1 = [ca * 0.03 - ux, 0.5 - uy, sa * 0.03 - uz], E = [ca * d, y, sa * d]; g.triO(A0, A1, E, b, [0, -2, 0]); g.triO(A0, A1, E, b, [0, 3, 0]); }
-        ico(g, ca * d, y + 0.02, sa * d, 0.17 + R() * 0.04, 0.55, [0.35 + R() * 0.03, 0.43, 0.22], R, 0.28); }
-      ico(g, 0.02, 0.82, -0.02, 0.19, 0.55, [0.37, 0.45, 0.23], R, 0.28);
+        listje(g, R, ca * d, y + 0.02, sa * d, 0.15 + R() * 0.03, 0.5, niz ? 3 : 5, niz ? 0.16 : 0.13, [0.38 + R() * 0.04, 0.47, 0.24], -0.5); }
+      listje(g, R, 0.02, 0.82, -0.02, 0.17, 0.5, niz ? 3 : 5, niz ? 0.16 : 0.13, [0.41, 0.49, 0.26], -0.4);
     }
     API.ROCK_SMOOTH = rs;
-    if (grm) { const p = g.P, on = []; for (let k = 0; k < p.length; k += 9) { const ux = p[k + 3] - p[k], uy = p[k + 4] - p[k + 1], uz = p[k + 5] - p[k + 2], vx = p[k + 6] - p[k], vy = p[k + 7] - p[k + 1], vz = p[k + 8] - p[k + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (Math.max(p[k + 1], p[k + 4], p[k + 7]) > 0.45 && ny > -0.6 * Math.hypot(nx, ny, nz)) on.push(k); }
-      for (const n of ['P', 'N', 'C']) g[n] = on.flatMap(k => g[n].slice(k, k + 9)); }
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    if (grm) { const p = g.P, on = []; for (let k = 0; k < p.length; k += 9) { const ux = p[k + 3] - p[k], uy = p[k + 4] - p[k + 1], uz = p[k + 5] - p[k + 2], vx = p[k + 6] - p[k], vy = p[k + 7] - p[k + 1], vz = p[k + 8] - p[k + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (Math.max(p[k + 1], p[k + 4], p[k + 7]) > (kind === 3 ? 0.36 : 0.45) && ny > -0.6 * Math.hypot(nx, ny, nz)) on.push(k); }
+      sen = on.filter(k => k < sen).length * 3;   // (a bush: its shadow from the core)
+      for (const n of ['P', 'N', 'C']) g[n] = on.flatMap(k => g[n].slice(k, k + 9)); if (g.U) g.U = on.flatMap(k => g.U.slice(k / 9 * 6, k / 9 * 6 + 6)); }
+    const geo = g.geometry(); geo.computeBoundingSphere(); geo.userData.sen = sen > 1 ? sen : 0; return geo;
   }
   // the houses' walls (512 px: 4 windows across, 4 floors up; the lowest row is the ground floor with its doors, gates and shutters). Off-white, the
   // vertex colour gives the house its paint. The panes that may shine at night are blue (js/render.js, litWindows), the curtained ones are grey.
@@ -219,7 +244,7 @@
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       // (the city's ground is packed dust, beige to grey-brown with a little red left in it: docs/proge/luanda.md, »Krog 2«)
       let r = 0.82 + (m - 0.5) * 0.16, g = 0.735 + (m - 0.5) * 0.13 + (q - 0.5) * 0.05, b = 0.62 + (m - 0.5) * 0.08 + (q - 0.5) * 0.06;
-      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.6; r = lerp(r, 0.72, gr); g = lerp(g, 0.7, gr); b = lerp(b, 0.45, gr);   // (dry grass)
+      const gr = sstep(0.45, 0.95, P.n2(x, z)) * 0.5; r = lerp(r, 0.74, gr); g = lerp(g, 0.69, gr); b = lerp(b, 0.53, gr);   // (dry grass: bleached straw over the dust, no yellow field)
       r = lerp(r, 0.66, sc * 0.6); g = lerp(g, 0.62, sc * 0.6); b = lerp(b, 0.4, sc * 0.6);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
       r = lerp(r, 0.36 + m * 0.06, can * 0.85); g = lerp(g, 0.42 + m * 0.05, can * 0.85); b = lerp(b, 0.24, can * 0.85);
@@ -804,16 +829,17 @@
 
     /* ---- the trees, within 60 m of the road only: palms, round-crowned shade trees and baobabs on the dry ground, bushes on the scrub, palms
        and shade trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true }), lTex = ownTex(luListTex()), listM = new THREE.MeshLambertMaterial({ vertexColors: true, map: lTex, alphaTest: 0.4 });   // (listM: with the leaves' cut-out: every tree but the palms)
+    listM.shadowSide = THREE.DoubleSide; tMat.userData.noVz = listM.userData.noVz = true;   // (the leaves are no ground: no dust from under them, js/vzmetenje.js)
     const WIND = { value: 0 }; out.dyn.wind = WIND;
-    tMat.onBeforeCompile = (sh) => {
+    tMat.onBeforeCompile = listM.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
-    tMat.customProgramCacheKey = () => 'luTreeWind';
-    const TK = [new IChunks(luTreeGeo(0), tMat, 256), new IChunks(luTreeGeo(1), tMat, 256), new IChunks(luTreeGeo(2), tMat, 256), new IChunks(luTreeGeo(1, true), tMat, 256)];
+    tMat.customProgramCacheKey = listM.customProgramCacheKey = () => 'luTreeWind';
+    const G1 = luTreeGeo(1), G2 = luTreeGeo(2), G3 = luTreeGeo(3, true), TK = [new IChunks(luTreeGeo(0), tMat, 256), new IChunks(G1, listM, 256), new IChunks(G2, listM, 256), new IChunks(G3, listM, 256)];
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 shade tree, 2 baobab, 3 a bush (sunk)
@@ -862,6 +888,8 @@
       if (!zeleno(x, z) || P.n2(x * 1.7, z * 1.7) < 0.42 || nrDist(x, z) < 3 || vKrogu(x, z) || inSR(x, z, 2) || dolIn(x, z, 3) || parkW(x, z) > 0 || inFort(x, z, 6) || seaD(x, z) > -6) continue;
       const v = 0.8 + crH(x, z, 184) * 1.1, su = crH(x, z, 185) < 0.35; plant(3, x, z, v, v * (1.1 + crH(x, z, 186) * 0.5), su ? [1.22, 1.0, 0.9] : [1, 1, 0.9]); nGrm++; }
     for (const t of TK) t.addTo(root, true);
+    { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: lTex, alphaTest: 0.4 }); for (const [k, geo] of [[1, G1], [2, G2], [3, G3]]) { const S = geo.userData.sen; root.traverse(m => { if (m.material !== listM || m.geometry.attributes.position !== TK[k].base.attributes.position) return; m.customDepthMaterial = d; if (!S) return;
+      const g = m.geometry; g.setDrawRange(0, S); m.onBeforeRender = () => g.setDrawRange(0, Infinity); m.onAfterRender = () => g.setDrawRange(0, S); }); } }   // (three's own shadow pass does not know the leaves' cut-out; the shadow from a part of the leaves, without the crown's core: half the vertices)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a whitewashed wall along each line ---- */
     for (const [k, fl] of LD.walls) {
@@ -979,8 +1007,13 @@
     const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && e.vz !== 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
     const nRob0 = root.children.length;
     // (the first group's bare patches come as triangles through scen.get, its tufts as smooth ones: the patches take the ground's colour like the others below)
+    // (the shared groups' tufts are cones of 3-5 sides, from above little pyramids: here each side becomes two blades of grass, leaning out of the
+    // tuft's middle, of uneven height; the same place, size and colour. p, q: the side's foot, a: the cone's top)
+    const bilke = (p, a, q) => { const o = [], h = a[1] - p[1]; for (let k = 0; k < 2; k++) { const u = k ? 0.78 : 0.24, dx = lerp(p[0], q[0], u) - a[0], dz = lerp(p[2], q[2], u) - a[2], f = crH(a[0] + dx * 7, a[2] + dz * 7, 191), e = 0.55 + f * 0.75, w = 0.2, y = p[1] + h * (0.62 + crH(a[2] + dx * 5, a[0] + dz * 5, 192) * 0.75), c = [a[0] + dx * 0.3, p[1], a[2] + dz * 0.3];
+      o.push([[c[0] - dz * w, p[1], c[2] + dx * w], [a[0] + dx * e, y, a[2] + dz * e], [c[0] + dz * w, p[1], c[2] - dx * w]]); } return o; };
+    const stozec = (p, a, q) => p[1] === q[1] && a[1] - p[1] > 0.12 && a[1] - p[1] < 1.6;
     const kotTla = (g) => { const f = (c, p, k) => { if (!barvaTal) return c; const z = barvaTal(p[0], p[2]); return c.map((v, j) => lerp(v, z[j] * TEK[j], k || 0.9)); };
-      return { triON: (a, b, c, na, nb, nc, ins, ca, cb, cc) => g.triON(a, b, c, na, nb, nc, ins, f(ca, a, 0.35), f(cb || ca, b, 0.35), f(cc || ca, c, 0.35)), triO: (a, b, c, col, ins, cb, cc) => g.triO(a, b, c, f(col, a), ins, f(cb || col, b), f(cc || col, c)) }; };
+      return { triON: (a, b, c, na, nb, nc, ins, ca, cb, cc) => stozec(a, b, c) ? bilke(a, b, c).forEach(t => { const f0 = f(ca, a, 0.35); g.triO(t[0], t[1], t[2], f0, [b[0], a[1] - 1, b[2]], f(cb || ca, b, 0.35), f0); }) : g.triON(a, b, c, na, nb, nc, ins, f(ca, a, 0.35), f(cb || ca, b, 0.35), f(cc || ca, c, 0.35)), triO: (a, b, c, col, ins, cb, cc) => g.triO(a, b, c, f(col, a), ins, f(cb || col, b), f(cc || col, c)) }; };
     const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => naTlaku(x, z) ? off : kotTla(scen.get(x, z)) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     if (rob) {
       const L = []; let nT = 0;
@@ -989,9 +1022,20 @@
       // as stains in the packed dust, not as painted polygons; the tufts are dusted over by a third)
       const blag = new Set(), lezi = (A, v) => { const ux = A[v + 3] - A[v], uy = A[v + 4] - A[v + 1], uz = A[v + 5] - A[v + 2], wx = A[v + 6] - A[v], wy = A[v + 7] - A[v + 1], wz = A[v + 8] - A[v + 2],
         nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; return Math.abs(ny) > 0.93 * Math.hypot(nx, ny, nz); };
+      // (the tufts' cones turned into blades of grass, see bilke; blades take the light like the ground they stand on)
+      const travni = (g) => { const At = g.attributes, A = At.position.array, imena = Object.keys(At), nov = {}; for (const k of imena) nov[k] = [];
+        const T3 = (v) => [A[v * 3], A[v * 3 + 1], A[v * 3 + 2]]; let n = 0;
+        for (let v = 0; v + 2 < A.length / 3; v += 3) { const p = [T3(v), T3(v + 1), T3(v + 2)], j = p[0][1] === p[1][1] ? 2 : p[1][1] === p[2][1] ? 0 : p[0][1] === p[2][1] ? 1 : -1;
+          if (j < 0 || !stozec(p[(j + 1) % 3], p[j], p[(j + 2) % 3])) { for (const k of imena) { const q = At[k].itemSize, B = At[k].array; for (let e = v * q; e < (v + 3) * q; e++) nov[k].push(B[e]); } continue; }
+          n++; for (const t of bilke(p[(j + 2) % 3], p[j], p[(j + 1) % 3])) { const O = [t[2], t[1], t[0]], src = [v + (j + 1) % 3, v + j, v + (j + 2) % 3];
+            const ux = O[1][0] - O[0][0], uy = O[1][1] - O[0][1], uz = O[1][2] - O[0][2], wx = O[2][0] - O[0][0], wy = O[2][1] - O[0][1], wz = O[2][2] - O[0][2], nx = uy * wz - uz * wy, nz = ux * wy - uy * wx, sm = nx * (O[1][0] - p[j][0]) + nz * (O[1][2] - p[j][2]) >= 0, red = sm ? [0, 1, 2] : [0, 2, 1];
+            for (const e of red) for (const k of imena) { const q = At[k].itemSize, B = At[k].array; if (k === 'position') nov[k].push(...O[e]); else if (k === 'normal') nov[k].push(0, 1, 0); else for (let i = 0; i < q; i++) nov[k].push(B[src[e] * q + i]); } } }
+        if (n) for (const k of imena) g.setAttribute(k, new THREE.Float32BufferAttribute(nov[k], At[k].itemSize)); nSop += n; };
+      let nSop = 0;
       for (const m of L) {
         const Cg = m.geometry.attributes.color; if (Cg && !blag.has(Cg)) { blag.add(Cg); const A = Cg.array, q = Cg.itemSize, Pp = m.geometry.attributes.position.array;
           for (let v = 0; v < Cg.count; v++) { const a = v * q, k = lezi(Pp, (v - v % 3) * 3) ? 0.9 : 0.35; { const z = barvaTal(Pp[v * 3], Pp[v * 3 + 2]); for (let j = 0; j < 3; j++) A[a + j] = lerp(A[a + j], z[j] * TEK[j], k); } } Cg.needsUpdate = true; }
+        travni(m.geometry);
         const g = m.geometry, P = g.attributes.position.array, nV = P.length / 3, keep = [];
         for (let v = 0; v + 2 < nV; v += 3) { if (naTlaku((P[v * 3] + P[v * 3 + 3] + P[v * 3 + 6]) / 3, (P[v * 3 + 2] + P[v * 3 + 5] + P[v * 3 + 8]) / 3)) nT++; else keep.push(v); }
         if (keep.length * 3 === nV) continue;
