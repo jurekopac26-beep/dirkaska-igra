@@ -220,7 +220,7 @@
       const sv = wd * sstep(0.35, 0.05, cov) * sstep(0.42, 0.62, m); r += 0.05 * sv; g += 0.055 * sv; b += 0.03 * sv;   // (lighter and drier where no crown stands over it)
       r = lerp(r, 0.4 + m * 0.08, pk); g = lerp(g, 0.475 + m * 0.06, pk); b = lerp(b, 0.275, pk);
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.47 + (m - 0.5) * 0.24, pv); g = lerp(g, 0.465 + (m - 0.5) * 0.23, pv); b = lerp(b, 0.445 + (q - 0.5) * 0.16, pv);
-      const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * 0.7; r = lerp(r, 0.5, st); g = lerp(g, 0.455, st); b = lerp(b, 0.38, st);
+      const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * lerp(0.7, 0.25, wd * sstep(0.2, 0.5, m * 0.6 + q * 0.4)); r = lerp(r, 0.5, st); g = lerp(g, 0.455, st); b = lerp(b, 0.38, st);
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gTex = ownTex(seGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
     const tiles = [];
@@ -713,7 +713,7 @@
             if (A.length > 2 && (A === Q4 || ploscina(A) > 0.35 * ploscina(Q4))) drape(gg, A, lift, asp);
             if (hw !== 'service' && nrDist(mx, mz) < 45) for (const sd of [-1, 1]) {   // (a pale kerb along both edges; its width assumed)
               const e = (x, z, k) => [x + nx * sd * k, z + nz * sd * k], k1 = 1 + 0.28 / W, K = cist([e(x0, z0, 1), e(x1, z1, 1), e(x1, z1, k1), e(x0, z0, k1)]), kx = mx + nx * sd * k1, kz = mz + nz * sd * k1;
-              if (K.length > 2 && !(rob && nrNear(kx, kz).dd < 2) && !naCesti(kx, kz, 0) && !naUlici(kx, kz, fl)) drape(gg, K, lift + 0.03, ROBNIK); } }
+              if (K.length > 2 && !(nn.i >= 0 && nn.dd < W + 5) && !naCesti(kx, kz, 0) && !naUlici(kx, kz, fl)) drape(gg, K, lift + 0.03, ROBNIK); } }
         }
       }
       /* the pavements by the city street (OSM footway=sidewalk, ~2650-2708 m right; OSM gives no width: 2.4 m, an assumption): a paler ribbon
