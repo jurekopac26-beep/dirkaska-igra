@@ -81,6 +81,23 @@
   }
   const ejPlatno = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; };
   const ejSlika = (cv) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  // The relief of a rough surface (K px, tileable, grey about the middle): layers of noise [periods across the picture, strength], lit from above and the left; laid over
+  // a picture (overlay) it gives plaster, screed, stone and concrete their unevenness close up, at no cost while driving (28. 12. 2026, round 5)
+  function ejVisine(K, plasti, seme) {
+    const F = new Float32Array(K * K), r = rng(seme);
+    for (const [p, amp] of plasti) {
+      const g = new Float32Array(p * p).map(() => r()), I = new Int32Array(K), W = new Float32Array(K); for (let i = 0; i < K; i++) { const u = i / K * p, f = Math.floor(u), q = u - f; I[i] = f; W[i] = q * q * (3 - 2 * q); }
+      for (let j = 0; j < K; j++) { const a = I[j] * p, b = (I[j] + 1) % p * p, v = W[j]; for (let i = 0; i < K; i++) { const k = I[i], l = (k + 1) % p, u = W[i], h0 = g[a + k] + (g[a + l] - g[a + k]) * u, h1 = g[b + k] + (g[b + l] - g[b + k]) * u; F[j * K + i] += amp * (h0 + (h1 - h0) * v); } }
+    }
+    return F;
+  }
+  const ejNaklon = (F, K, k) => { const i = k % K, j = (k - i) / K; return F[(j + 1) % K * K + (i + 1) % K] - F[(j + K - 1) % K * K + (i + K - 1) % K]; };   // (over the slope down to the right: a face turned to the light comes out positive)
+  function ejRelief(K, plasti, seme, moc) {
+    const F = ejVisine(K, plasti, seme), [cv, c] = ejPlatno(K, K), im = c.createImageData(K, K), d = im.data;
+    for (let k = 0; k < K * K; k++) { const v = 128 + moc * ejNaklon(F, K, k); d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = v; d[k * 4 + 3] = 255; }
+    c.putImageData(im, 0, 0); return cv;
+  }
+  const ejCez = (c, rel, x, y, w, h, a) => { c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a; c.fillStyle = c.createPattern(rel, 'repeat'); c.fillRect(x, y, w, h); c.restore(); };
   // the olives' and the shrubs' leaves (512 x 256 px, multiplied by the crown's own colour): left half thousands of narrow leaves over a dark inside, some with their silver
   // undersides up, right half four sprays on a clear ground (their stems at the bottom)
   function ejListje() {
@@ -114,7 +131,11 @@
       for (let k = 0; k < (bel ? 26 : 44); k++) { const x = R() * W, l = 12 + R() * 58, g = c.createLinearGradient(0, rob, 0, rob + l), a = (bel ? 0.12 : 0.2) + 0.16 * R(); g.addColorStop(0, 'rgba(78,66,54,' + a + ')'); g.addColorStop(1, 'rgba(78,66,54,0)'); c.fillStyle = g; c.fillRect(x, rob, 2 + R() * 8, Math.min(l, Y + H - rob)); }
       const p = c.createLinearGradient(0, tal - 18, 0, tal); p.addColorStop(0, 'rgba(182,158,134,0)'); p.addColorStop(1, 'rgba(182,158,134,0.55)'); c.fillStyle = p; c.fillRect(0, tal - 18, W, 18); c.fillStyle = 'rgba(182,158,134,0.55)'; c.fillRect(0, tal, W, Y + H - tal);
       if (!bel) for (const x of [0, 256]) { c.fillStyle = 'rgba(255,250,240,0.35)'; c.fillRect(x + 3, Y, 3, H); c.fillRect((x + W - 6) % W, Y, 3, H); c.fillStyle = 'rgb(66,58,50)'; c.fillRect(x, Y, 3, H); c.fillRect((x + W - 2) % W, Y, 2, H); }
+      // (close up, assumed: the pores of the cast face, the seam of the form, two lifting sockets with rust below them on each plain element; the brush's strokes on the white wall)
+      for (let k = 0; k < (bel ? 60 : 260); k++) { const s = 1 + R() * 1.6; c.fillStyle = 'rgba(58,50,44,' + (0.25 + 0.35 * R()).toFixed(2) + ')'; c.fillRect(R() * W, rob + R() * (tal - rob), s, s); }
+      if (!bel) { c.fillStyle = 'rgba(66,58,50,0.28)'; c.fillRect(0, rob + (tal - rob) * 0.52, W, 1.5); for (const e of [0, 256]) for (const q of [58, 194]) { const y = rob + (tal - rob) * 0.24, g = c.createLinearGradient(0, y, 0, y + 30); g.addColorStop(0, 'rgba(122,74,40,0.5)'); g.addColorStop(1, 'rgba(122,74,40,0)'); c.fillStyle = g; c.fillRect(e + q - 2, y, 5, 30); c.fillStyle = 'rgb(56,48,42)'; c.beginPath(); c.arc(e + q, y, 4, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,250,240,0.5)'; c.fillRect(e + q - 3, y + 4, 6, 1.5); } }
     }
+    ejCez(c, ejRelief(256, [[61, 0.8], [120, 0.8]], 2941, 160), 0, 0, W, 2 * H, 0.6);
     return ejSlika(cv);
   }
   // the square's paving (512 px = 4.8 m, tileable): stone slabs of 0.6 m, each of its own tone, worn joints, dust, one course of small setts
@@ -122,6 +143,9 @@
     const K = 512, [cv, c] = ejPlatno(K, K), R = rng(2934); c.fillStyle = 'rgb(150,140,126)'; c.fillRect(0, 0, K, K);
     for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const m = i === 7 || j === 7 ? 2 : 1, d = 64 / m; for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) { const t = (m > 1 ? 188 : 214) + 30 * R(), k = R() * 0.03; c.fillStyle = 'rgb(' + [t, t * (0.985 - k), t * (0.95 - k)].map(Math.round).join(',') + ')'; c.fillRect(i * 64 + a * d + 1, j * 64 + b * d + 1, d - 2, d - 2); c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(i * 64 + a * d + 1, j * 64 + b * d + 1, d - 2, 2); } }
     for (let k = 0; k < 260; k++) { const x = R() * K, y = R() * K; c.fillStyle = R() < 0.6 ? 'rgba(120,96,72,' + (0.05 + 0.1 * R()).toFixed(2) + ')' : 'rgba(255,248,236,0.1)'; c.beginPath(); c.ellipse(x, y, 2 + R() * 14, 2 + R() * 9, R() * TAU, 0, TAU); c.fill(); }
+    // (close up: the slabs' lower edges in the shade, worn corners, sand blown into the joints)
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(84,68,52,0.3)'; c.fillRect(i * 64 + 1, j * 64 + 61, 62, 2); c.fillRect(i * 64 + 61, j * 64 + 1, 2, 62); if (R() < 0.4) { const a = R() < 0.5 ? 0 : 64, b = R() < 0.5 ? 0 : 64, q = 5 + R() * 9; c.fillStyle = 'rgba(176,152,122,0.75)'; c.beginPath(); c.moveTo(i * 64 + a, j * 64 + b); c.lineTo(i * 64 + a + (a ? -q : q), j * 64 + b); c.lineTo(i * 64 + a, j * 64 + b + (b ? -q : q)); c.fill(); } }
+    ejCez(c, ejRelief(256, [[19, 1], [47, 0.9], [110, 0.7]], 2942, 170), 0, 0, K, K, 0.7);
     return ejSlika(cv);
   }
   // the park's grass (256 px = 3 m, tileable): short blades in tufts over dry soil
@@ -155,7 +179,7 @@
     for (let y = 0; y < 512; y += 40) for (let x = 512; x < 1024; x += 86) { const t = 194 + 24 * R(); c.fillStyle = 'rgb(' + [t, t * 0.985, t * 0.955].map(Math.round).join(',') + ')'; c.fillRect(x + 1, y + 1, 85, 39); }
     for (let k = 0; k < 500; k++) { const r = 2 + R() * 16; c.fillStyle = (R() < 0.6 ? 'rgba(150,122,92,' : 'rgba(255,252,246,') + (0.04 + 0.1 * R()).toFixed(3) + ')'; c.beginPath(); c.ellipse(512 + R() * 512, R() * 512, r, r * 0.5, 0, 0, TAU); c.fill(); }
     for (const [w, a] of [[26, 0.16], [14, 0.2], [6, 0.3]]) { c.strokeStyle = 'rgba(92,74,56,' + a + ')'; c.lineWidth = w; c.beginPath(); rob.forEach((q, k) => c[k ? 'lineTo' : 'moveTo'](q[0] * 1024, (1 - q[1]) * 512)); c.closePath(); c.stroke(); }
-    c.restore(); c.fillStyle = '#fff'; c.fillRect(1006, 0, 18, 18);   // (white for the parts without a picture)
+    c.restore(); ejCez(c, ejRelief(256, [[13, 1], [37, 1], [90, 0.7]], 2943, 150), 0, 0, 1024, 512, 0.6); c.fillStyle = '#fff'; c.fillRect(1006, 0, 18, 18);   // (white for the parts without a picture)
     const t = ejSlika(cv); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
   }
   // The amphitheatre's stone (512 px = 8 m, tileable; multiplied by the model's own colours): courses of half a metre, blocks 0.8 to 1.4 m
@@ -180,6 +204,7 @@
       }
     }
     for (let q = 0; q < 26; q++) { const X = R() * S, w = 3 + R() * 12, h = 60 + R() * 200, y = R() * S, g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(60,48,40,0.2)'); g.addColorStop(1, 'rgba(60,48,40,0)'); c.fillStyle = g; c.fillRect(X, y, w, h); }
+    ejCez(c, ejRelief(512, [[67, 0.8], [150, 1]], 2944, 190), 0, 0, S, S, 0.5);   // (the weathered faces of the sandstone)
     c.fillStyle = '#ddd6ca'; c.fillRect(252, 236, 8, 8);   // (the plain spot: every level face takes its colour here)
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
@@ -208,14 +233,15 @@
       }
       sum += amp;
     }
-    for (let k = 0; k < S * S; k++) d[k * 4] = clamp(((F[k] / sum - 0.5) * 1.9 + 0.5) * 255, 0, 255);
+    const E = ejVisine(S, [[73, 1], [128, 1.2], [230, 1]], 2945);   // (the crumbs and the small clods: lit like the stones, so that the soil has a relief and not only blotches)
+    for (let k = 0; k < S * S; k++) d[k * 4] = clamp(((F[k] / sum - 0.5) * 1.6 + 0.5 + ejNaklon(E, S, k) * 0.34) * 255, 0, 255);
     const at = (i, j) => (((j % S) + S) % S * S + ((i % S) + S) % S) * 4;
-    for (let n = 0; n < 1500; n++) {   // the stones (1.5 to 9 cm, a few up to 15): lit from one side, a dark rim on the other
-      const cx = r() * S, cy = r() * S, R0 = 0.55 + 2.4 * r() ** 3 + (n % 50 === 0 ? 2.2 : 0), sp = 0.6 + 0.4 * r(), ro = r() * 3.14, c = Math.cos(ro), q = Math.sin(ro), red = 0.06 + 0.94 * r(), sv = 0.62 + 0.38 * r();
+    for (let n = 0; n < 2300; n++) {   // the stones (2 to 10 cm, a few up to 15): lit from one side, a dark rim on the other
+      const cx = r() * S, cy = r() * S, R0 = 0.65 + 2.5 * r() ** 3 + (n % 50 === 0 ? 2.2 : 0), sp = 0.6 + 0.4 * r(), ro = r() * 3.14, c = Math.cos(ro), q = Math.sin(ro), red = 0.06 + 0.94 * r(), sv = 0.3 + 0.7 * r();
       for (let j = Math.floor(cy - R0 - 2); j <= cy + R0 + 2; j++) for (let i = Math.floor(cx - R0 - 2); i <= cx + R0 + 2; i++) {
         const x = i - cx, y = j - cy, u = (x * c + y * q) / R0, v = (-x * q + y * c) / (R0 * sp), e = Math.hypot(u, v) + 0.12 * Math.sin(Math.atan2(v, u) * 5 + n), o = at(i, j);
         if (e < 1) { d[o + 1] = clamp((sv + (x + y) / R0 * -0.2) * 255, 1, 255); d[o + 3] = red * 255; }
-        else if (x + y > 0 && e < 1.7) d[o] *= 0.72;   // (its shadow on the soil)
+        else if (x + y > 0 && e < 1.7) d[o] *= 0.45;   // (its shadow on the soil)
       }
     }
     for (let n = 0; n < 150; n++) {   // the tufts of dry grass, lying flat: strokes out of one foot
@@ -283,13 +309,14 @@
   function ejAtlas(K) {
     const c = document.createElement('canvas'); c.width = 8 * K; c.height = 4 * K;
     const x = c.getContext('2d'), r = rng(772), S = 256;
+    const relO = ejRelief(S, [[9, 1.4], [21, 1.4], [53, 1], [110, 0.6]], 2946, 150), relS = ejRelief(S, [[64, 0.7], [128, 1]], 2947, 120);   // (the plaster, thrown on and smoothed by hand; the roof's screed)
     const cel = (n, f) => { x.save(); x.translate((n % 8) * K, Math.floor(n / 8) * K); x.scale(K / S, K / S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); f(); x.restore(); };
     const pol = (b, a, w, h, q) => { x.fillStyle = b; x.fillRect(a, w, h, q); };
     const lise = (n, a, temna = 0.5, R1 = 60) => { for (let k = 0; k < n; k++) { const R0 = 14 + r() * R1, px = 24 + r() * 208, py = 24 + r() * 208, t = r() < temna ? '140,116,88' : '255,252,244', g = x.createRadialGradient(px, py, 0, px, py, R0); g.addColorStop(0, `rgba(${t},${a * (0.3 + 0.7 * r())})`); g.addColorStop(1, `rgba(${t},0)`); x.fillStyle = g; x.fillRect(px - R0, py - R0, 2 * R0, 2 * R0); } };
     const zrno = (n, a) => { for (let k = 0; k < n; k++) { const g = 110 + r() * 145, w = 1 + r() * 2.6; pol(`rgba(${g},${g * 0.96},${g * 0.88},${a})`, r() * S, r() * S, w, w); } };
     const curek = (px, py, w, h, a) => { const g = x.createLinearGradient(0, py, 0, py + h); g.addColorStop(0, `rgba(96,78,58,${a})`); g.addColorStop(1, 'rgba(96,78,58,0)'); x.fillStyle = g; x.fillRect(px, py, w, h); };
     const razpoka = (px, py, n, a) => { x.strokeStyle = `rgba(70,56,42,${a})`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < n; k++) x.lineTo(px += (r() - 0.45) * 22, py += 6 + r() * 14); x.stroke(); };
-    const omet = (st = 1) => { pol('#e9e6e0', 0, 0, S, S); lise(12, 0.2 * st); zrno(700, 0.16); for (let k = 0; k < 9; k++) curek(r() * S, 0, 2 + r() * 7, 30 + r() * 120, 0.16 * st * r()); };
+    const omet = (st = 1) => { pol('#e9e6e0', 0, 0, S, S); lise(12, 0.2 * st); zrno(700, 0.16); ejCez(x, relO, 0, 0, S, S, 0.8); for (let k = 0; k < 9; k++) curek(r() * S, 0, 2 + r() * 7, 30 + r() * 120, 0.16 * st * r()); };
     const zid = (px, py, w, h) => { x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); pol('#8d7a63', px, py, w, h); for (let y = py - 6; y < py + h; y += 15) for (let q = px - r() * 20; q < px + w;) { const l = 16 + r() * 26, g = 150 + r() * 70; pol(`rgb(${g},${g * 0.87},${g * 0.71})`, q + 1, y + 1, l - 2.4, 12.6 - r() * 2); pol('rgba(255,245,225,.25)', q + 1, y + 1, l - 2.4, 2); q += l; } x.restore(); };
     const luknja = (px, py, R0) => { x.save(); x.beginPath(); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, q = R0 * (0.6 + 0.6 * r()); x.lineTo(px + Math.cos(a) * q * 1.3, py + Math.sin(a) * q); } x.closePath(); x.clip(); zid(px - R0 * 2, py - R0 * 2, R0 * 4, R0 * 4); x.lineWidth = 5; x.strokeStyle = 'rgba(70,54,38,.45)'; x.stroke(); x.restore(); };
     const senca = (px, py, w, h, t = 9) => { let g = x.createLinearGradient(0, py, 0, py + t * 1.8); g.addColorStop(0, 'rgba(20,16,14,.62)'); g.addColorStop(1, 'rgba(20,16,14,0)'); x.fillStyle = g; x.fillRect(px, py, w, t * 1.8); g = x.createLinearGradient(px, 0, px + t, 0); g.addColorStop(0, 'rgba(20,16,14,.5)'); g.addColorStop(1, 'rgba(20,16,14,0)'); x.fillStyle = g; x.fillRect(px, py, t, h); };
@@ -300,7 +327,7 @@
     const mreza = (px, py, w, h) => { x.strokeStyle = '#e8e6df'; x.lineWidth = 2.6; x.beginPath(); for (let q = px + 9; q < px + w - 3; q += 13) { x.moveTo(q, py); x.lineTo(q, py + h); } for (const t of [0.3, 0.7]) { x.moveTo(px, py + h * t); x.lineTo(px + w, py + h * t); } x.stroke(); };
     const M = '#3f74a6', RJ = '#80603f', SI = '#a9aca6', ZE = '#5e8468', T = 'rgba(20,16,14,.55)';
     cel(0, () => omet(0.6)); cel(1, () => { omet(1); luknja(70, 190, 26); pol('rgba(214,205,190,.8)', 140, 40, 70, 46); razpoka(180, 90, 9, 0.5); }); cel(2, () => { omet(1.6); razpoka(60, 10, 12, 0.55); for (let k = 0; k < 7; k++) curek(r() * S, 0, 5 + r() * 14, 90 + r() * 120, 0.3); });
-    cel(3, () => pol('#ffffff', 0, 0, S, S)); cel(4, () => { zid(0, 0, S, S); lise(6, 0.25); }); cel(5, () => { omet(1.2); luknja(60, 200, 48); luknja(150, 226, 40); luknja(212, 70, 26); razpoka(120, 20, 8, 0.5); });
+    cel(3, () => pol('#ffffff', 0, 0, S, S)); cel(4, () => { zid(0, 0, S, S); lise(6, 0.25); ejCez(x, relS, 0, 0, S, S, 0.8); }); cel(5, () => { omet(1.2); luknja(60, 200, 48); luknja(150, 226, 40); luknja(212, 70, 26); razpoka(120, 20, 8, 0.5); });
     const okna = [
       () => { rob(84, 66, 88, 108); naoknica(84, 66, 43, 108, M, T); naoknica(129, 66, 43, 108, M, T); senca(84, 66, 88, 108, 5); polica(84, 174, 88); },
       () => { rob(88, 66, 80, 108); steklo(88, 66, 80, 108); senca(88, 66, 80, 108); naoknica(42, 66, 42, 108, M, T); naoknica(172, 66, 42, 108, M, T); polica(88, 174, 80); },
@@ -316,11 +343,11 @@
     const lok = (b) => { x.fillStyle = '#f4f1ea'; x.beginPath(); x.moveTo(58, S); x.lineTo(58, 118); x.arc(128, 118, 70, Math.PI, 0); x.lineTo(198, S); x.fill(); x.strokeStyle = 'rgba(90,74,56,.5)'; x.lineWidth = 2; x.stroke(); x.save(); x.beginPath(); x.moveTo(74, S); x.lineTo(74, 120); x.arc(128, 120, 54, Math.PI, 0); x.lineTo(182, S); x.clip(); krilo(b, 74, 66, 108, 190, 2); senca(74, 66, 108, 190, 8); x.restore(); };
     cel(16, () => { omet(1); rob(76, 72, 104, 190); krilo(M, 76, 72, 104, 190, 2); senca(76, 72, 104, 190, 7); }); cel(17, () => { omet(1); lok(M); }); cel(18, () => { omet(1); rob(82, 74, 92, 190); krilo(RJ, 82, 74, 92, 190, 2); senca(82, 74, 92, 190, 7); }); cel(19, () => { omet(1.2); rob(34, 60, 188, 200, 6); krilo('#74807c', 34, 60, 188, 200, 4); senca(34, 60, 188, 200, 7); });
     cel(20, () => { omet(1); rolo('#b3b3ab'); }); cel(21, () => { omet(1); rolo('#5b86ad'); }); cel(22, () => { omet(1); rob(88, 76, 80, 190); krilo('#d8d5cb', 88, 76, 80, 190, 1); senca(88, 76, 80, 190, 7); }); cel(23, () => { omet(1.4); pol('rgba(60,46,34,.4)', 47, 0, 5, S); pol('#c9c4b8', 38, 0, 9, S); pol('rgba(255,255,255,.4)', 40, 0, 2, S); });
-    const streha = (st, fug) => { pol('#dcd7cd', 0, 0, S, S); lise(26, 0.3 * st, 0.55, 70); zrno(1300, 0.2); for (let k = 0; k < fug; k++) { x.strokeStyle = 'rgba(110,94,74,.3)'; x.lineWidth = 1.6; x.beginPath(); const q = 256 * (k + 0.7 + r() * 0.6) / (fug + 1); if (k % 2) { x.moveTo(0, q); x.lineTo(S, q + (r() - 0.5) * 8); } else { x.moveTo(q, 0); x.lineTo(q + (r() - 0.5) * 8, S); } x.stroke(); }
+    const streha = (st, fug) => { pol('#dcd7cd', 0, 0, S, S); lise(26, 0.3 * st, 0.55, 70); zrno(1300, 0.2); ejCez(x, relS, 0, 0, S, S, 0.45); for (let k = 0; k < fug; k++) { x.strokeStyle = 'rgba(110,94,74,.3)'; x.lineWidth = 1.6; x.beginPath(); const q = 256 * (k + 0.7 + r() * 0.6) / (fug + 1); if (k % 2) { x.moveTo(0, q); x.lineTo(S, q + (r() - 0.5) * 8); } else { x.moveTo(q, 0); x.lineTo(q + (r() - 0.5) * 8, S); } x.stroke(); }
       for (let k = 0; k < 3 * st; k++) { const a = r() * 200, b = r() * 200; pol(r() < 0.5 ? 'rgba(244,240,231,.55)' : 'rgba(150,134,112,.4)', a, b, 24 + r() * 60, 16 + r() * 44); } for (let k = 0; k < 2; k++) razpoka(r() * S, r() * 120, 10, 0.4);
       for (const [a, b, w, h] of [[0, 0, S, 16], [0, 0, 16, S], [0, S - 9, S, 9], [S - 9, 0, 9, S]]) { const g = w > h ? x.createLinearGradient(0, b < 9 ? 0 : S, 0, b < 9 ? h : S - h) : x.createLinearGradient(a < 9 ? 0 : S, 0, a < 9 ? w : S - w, 0); g.addColorStop(0, 'rgba(84,68,50,.55)'); g.addColorStop(1, 'rgba(84,68,50,0)'); x.fillStyle = g; x.fillRect(a, b, w, h); } };
     cel(6, () => streha(0.8, 2)); cel(7, () => streha(1.5, 3)); cel(24, () => streha(1.2, 0)); cel(25, () => streha(2, 4));
-    cel(26, () => { pol('#cfc4b2', 0, 0, S, S); for (let a = 0; a < S; a += 21) for (let b = 0; b < S; b += 21) { const g = 178 + r() * 44; pol(`rgb(${g},${g * 0.93},${g * 0.83})`, a + 0.8, b + 0.8, 19.6, 19.6); } lise(14, 0.35, 0.7); });
+    cel(26, () => { pol('#cfc4b2', 0, 0, S, S); for (let a = 0; a < S; a += 21) for (let b = 0; b < S; b += 21) { const g = 178 + r() * 44; pol(`rgb(${g},${g * 0.93},${g * 0.83})`, a + 0.8, b + 0.8, 19.6, 19.6); } lise(14, 0.35, 0.7); ejCez(x, relS, 0, 0, S, S, 0.6); });
     cel(27, () => { omet(0.8); x.fillStyle = 'rgba(120,104,84,.4)'; x.beginPath(); x.moveTo(70, 214); x.lineTo(70, 110); x.arc(128, 110, 58, Math.PI, 0); x.lineTo(186, 214); x.fill(); x.fillStyle = '#dcd8cf'; x.beginPath(); x.moveTo(78, 214); x.lineTo(78, 114); x.arc(130, 114, 52, Math.PI, 0); x.lineTo(186, 214); x.fill(); });
     for (let k = 28; k < 32; k++) cel(k, () => omet(1));
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
@@ -611,7 +638,9 @@
           const A = K[k], B = K[(k + 1) % 4], [nu, nv] = N4[k];
           if (zun[k] && yz === yb) stena(A, B, nu, nv, n, c, zunaj(k === fk), k === fk);
           else { const h = crH(bx + k, bz, sm), y = zun[k] ? yz : y0; kvad([M(A[0], y, A[1]), M(B[0], y, B[1]), M(B[0], yr, B[1]), M(A[0], yr, A[1])], c, celica(!zun[k] ? 2 : k === fk ? okA : h < 0.4 ? 0 : h < 0.7 ? okB : 18, h > 0.5), sr, [cs0, cs0, c, c]); }
-          kvad([M(A[0], yr, A[1]), M(B[0], yr, B[1]), M(B[0], yt, B[1]), M(A[0], yt, A[1])], ct, B4, sr);
+          const mp = blizu ? Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 3.2)) : 0;   // (by the road the parapet has its plaster too, bay by bay: the top of the wall's picture, with the runs of water)
+          for (let f = 0; f < mp; f++) { const W2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), e0 = f / mp, e1 = (f + 1) / mp, h = crH(bx + f, bz + k, 213), n1 = h < 0.35 ? 2 : 0, a0 = f & 1, w = 1 - hp / HS; kvad([W2(e0, yr), W2(e1, yr), W2(e1, yt), W2(e0, yt)], ct, [ejUV(n1, a0, w), ejUV(n1, 1 - a0, w), ejUV(n1, 1 - a0, 1), ejUV(n1, a0, 1)], sr); }
+          if (!mp) kvad([M(A[0], yr, A[1]), M(B[0], yr, B[1]), M(B[0], yt, B[1]), M(A[0], yt, A[1])], ct, B4, sr);
           if (preprosto) continue;
           const a = [A[0] - nu * RT + (nv ? (A[0] === u0 ? RT : -RT) : 0), A[1] - nv * RT + (nu ? (A[1] === v0 ? RT : -RT) : 0)], b = [B[0] - nu * RT + (nv ? (B[0] === u0 ? RT : -RT) : 0), B[1] - nv * RT + (nu ? (B[1] === v0 ? RT : -RT) : 0)];
           g.quadUp(M(A[0], yt, A[1]), M(B[0], yt, B[1]), M(b[0], yt, b[1]), M(a[0], yt, a[1]), [cr, cr, cr, cr], B4);
