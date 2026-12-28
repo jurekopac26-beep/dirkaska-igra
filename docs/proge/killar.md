@@ -95,7 +95,7 @@ Opaženo, ni popravljeno: kamni tik čez rob, ki so viseli nad tlemi (popravljen
 
 ### Tretja faza (24. 12. 2026)
 
-**Še ni v tej veji** (skupne datoteke, čakajo svoj PR): redkejša megla v dežju (`js/world-dez.js`, odgovor uporabnika B), ožje stopnice na robu doline (`js/world-dolina-bt.js`) in šopi po bankini (`js/world-chase-bt50.js`, `js/world-chase-bt81.js`). Opisi spodaj veljajo, ko bodo na `main`.
+**Še ni v tej veji** (skupne datoteke, čakajo svoj PR): ožje stopnice na robu doline (`js/world-dolina-bt.js`) in šopi po bankini (`js/world-chase-bt50.js`, `js/world-chase-bt81.js`). Opisi spodaj veljajo, ko bodo na `main`. Redkejšo meglo v dežju (odgovor uporabnika B) ureja proga sama, brez `js/world-dez.js`: dolina prebere delež dežja iz oblakov in dobi svojo deževno meglico z vidnostjo do 2,2 km ter temnejše, mokro pobočje (sneg ostane bel). Do 28. 12. ta del ni deloval, ker je čakal na spremembo skupne datoteke.
 
 Prevožena vsa proga v obe smeri s kamero za avtom (posnetek vsakih 50 m), dež in noč na izbranih mestih. Popravljene so samo napake v risanju; os, višine in širina ceste, trki, `def.floor`, `def.rock` in vožnja so nespremenjeni. Novega vira ni.
 
@@ -137,15 +137,19 @@ Izmerjeno proti osnovi kroga 3 na stari veji, pred popravkom NIZKE (isti računa
 
 Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trikratni menjavi Killar in Jezero je stalen (NIZKA 128 oblik in 47 tekstur, SREDNJA 144 in 47).
 
-**Hitrost proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` 091b87aa). Prejšnja razpredelnica na tem mestu ne velja: merilna kamera je bila obrnjena narobe. Zdaj 844 × 390, kamera za avtom (preverjeno s sliko), ena stran naenkrat, `main` in veja izmenično, povprečje dveh krogov, programsko risanje; ms na sličico, `main` → veja, po metrih proge:
+**Hitrost proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` 88f00787). Prejšnje razpredelnice na tem mestu ne veljajo več. 844 × 390, kamera za avtom, obe strani v istem brskalniku izmenično, mediana treh krogov (deset mejnih mest ponovljeno s sedmimi), programsko risanje; ms na sličico, `main` → veja, vsakih 100 m od 0 do 4100 m. Telefon = »Grafika: Normalno« z lažjimi sencami. Enaka stran proti sebi pokaže 0 do −3 %.
 
-| | 500 | 1000 | 1470 | 2400 | 2600 | 2680 | 2800 | 3000 | 3200 | 3300 | 4095 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| NIZKA, suho | 188 → 148 (−21 %) | 155 → 123 (−20 %) | 160 → 127 (−21 %) | 118 → 95 (−19 %) | 133 → 114 (−14 %) | 142 → 114 (−20 %) | 152 → 120 (−21 %) | 153 → 118 (−23 %) | 150 → 116 (−23 %) | 183 → 131 (−28 %) | 137 → 111 (−19 %) |
-| NIZKA, dež | 172 → 125 (−27 %) | 153 → 130 (−15 %) | 155 → 140 (−10 %) | 100 → 95 (−5 %) | 126 → 111 (−12 %) | 127 → 125 (−1 %) | 113 → 120 (+6 %) | 136 → 117 (−14 %) | 132 → 119 (−10 %) | 153 → 141 (−8 %) | 125 → 118 (−6 %) |
-| SREDNJA, suho | 219 → 155 (−29 %) | 184 → 144 (−21 %) | 173 → 154 (−11 %) | 136 → 98 (−28 %) | 133 → 115 (−14 %) | 153 → 128 (−16 %) | 170 → 131 (−23 %) | 175 → 132 (−25 %) | 157 → 122 (−22 %) | 194 → 151 (−22 %) | 136 → 110 (−19 %) |
-| SREDNJA, dež | 168 → 137 (−18 %) | 151 → 140 (−7 %) | 149 → 149 (0 %) | 92 → 99 (+9 %) | 124 → 116 (−7 %) | 135 → 136 (0 %) | 118 → 130 (+10 %) | 139 → 141 (+2 %) | 130 → 119 (−8 %) | 153 → 154 (+1 %) | 120 → 118 (−2 %) |
-| VISOKA, suho | 241 → 182 (−25 %) | 212 → 172 (−19 %) | 207 → 173 (−17 %) | 156 → 132 (−15 %) | 182 → 167 (−8 %) | 199 → 168 (−15 %) | 211 → 175 (−17 %) | 199 → 162 (−18 %) | 210 → 185 (−12 %) | 252 → 202 (−20 %) | 214 → 163 (−24 %) |
-| VISOKA, dež | 215 → 173 (−19 %) | 198 → 176 (−11 %) | 190 → 171 (−10 %) | 124 → 133 (+7 %) | 161 → 153 (−5 %) | 172 → 172 (0 %) | 156 → 166 (+7 %) | 170 → 168 (−1 %) | 180 → 158 (−12 %) | 197 → 205 (+4 %) | 168 → 170 (+1 %) |
+| | povprečje 42 mest, ms | razlika | počasnejša mesta | najvišja |
+|---|---|---|---|---|
+| NIZKA, suho | 155 → 124 | −20 % | 0 | −8 % (2600 m) |
+| NIZKA, dež | 134 → 113 | −15 % | 1 | +1 % (2900 m) |
+| SREDNJA, suho | 168 → 138 | −18 % | 0 | −9 % (200 m) |
+| SREDNJA, dež | 146 → 125 | −14 % | 1 | +10 % (2900 m) |
+| VISOKA, suho | 216 → 185 | −14 % | 0 | −6 % (2000 m) |
+| VISOKA, dež | 210 → 183 | −13 % | 3 | +2 % (2900 m) |
+| telefon, NIZKA, suho | 130 → 104 | −20 % | 0 | −2 % (2800 m) |
+| telefon, NIZKA, dež | 112 → 95 | −16 % | 0 | −1 % (2900 m) |
+| telefon, SREDNJA, suho | 150 → 122 | −19 % | 0 | −3 % (2300 m) |
+| telefon, SREDNJA, dež | 132 → 112 | −15 % | 1 | +1 % (2900 m) |
 
-Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši. V dežju se zato izpusti, česar se skozi dež ne vidi: relief zemlje in skale na tleh, vsaka druga plast krošenj v dolini, šopi trave dlje od 105 m. Skupine rastlin, ki so že povsem stopljene v zrak, se ne rišejo v nobenem vremenu.
+Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši. V dežju se zato izpusti, česar se skozi dež ne vidi: relief zemlje in skale na tleh, vsaka druga plast krošenj v dolini, šopi trave dlje od 105 m. Skupine rastlin, ki so že povsem stopljene v zrak, se ne rišejo v nobenem vremenu. Za poln dež imajo dolina in tla svojo, krajšo različico senčilnika (`KL_RAIN`); menja se enkrat, ko dež postane poln ali poneha.
