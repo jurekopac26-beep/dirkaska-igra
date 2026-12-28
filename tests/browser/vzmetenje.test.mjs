@@ -1,5 +1,5 @@
 // The wheels and springs on the uneven ground beside the road (js/vzmetenje.js) and the tracks left there (js/sledi-tal.js) in the game itself.
-//  - only drawn: the same seeded race (Kågeröd, three rivals, the player's off-roader off the road and back twice) stepped and drawn once with them and once
+//  - only drawn: the same seeded race (Krásna Hôrka: a road over a pass with rough grass beside it, not a circuit, whose grass is mown flat; three rivals, the player's off-roader off the road and back twice) stepped and drawn once with them and once
 //    without: every number of every car the same to the last bit in both physics (Klasična and Nova), the same count of Math.random calls, and
 //    the camera behind the car in the same place in every frame (it stays calm);
 //  - on the asphalt no wheel moves and no track is laid; beside it every wheel moves by itself, the body heaves, leans and dives, and
@@ -29,9 +29,10 @@ const run = (page, on, sec) => page.evaluate(([on, sec]) => {
     Render.scene.visible = false;
     while (R.state !== 'racing' && k++ < 6000) g.sim(STEP, true);
     const t0 = R.track, half = (q) => t0.wa ? t0.wa[q.a] : t0.w, V = Render.viewOf(P), wheels = [...V.wf, ...V.wr, ...V.wm], base = wheels.map(w => w.position.y);
+    const verge = () => { const q = P.q, i = q.i; return Math.max(-0.25, Math.min(0.25, 0.08 * (half(q) + 3 - q.d) - 0.06 * (P.vx * t0.nx[i] + P.vz * t0.nz[i]))); };   // (the steering to 3 m beside the road)
     for (k = 0; k < sec * 120; k++) {
-      const t = k * STEP, out0 = t > 9 ? t - 9 : t - 3;   // twice off to the right: a gentle turn, then straight on along the verge
-      if (out0 > 0 && out0 < 2.2) g.sim(STEP, false, out0 < 0.8 ? 0.25 : 0, 0.4, 0); else g.sim(STEP, true);
+      const t = k * STEP, out0 = t > 9 ? t - 9 : t - 3;   // twice off to the right: braking, a gentle turn, then along the verge
+      if (out0 > 0 && out0 < 2.2) g.sim(STEP, false, verge(), 0, out0 < 0.8 ? 0.6 : 0); else g.sim(STEP, true);
       if (k % 2) {
         Render.frame(1 / 60, 1, P, 'chase', {}); let h = 1; for (const e of Render.camera.matrixWorld.elements) h = mix(h, e); cams.push(h >>> 0);
         const ws = Array.from(P.ws), out = ws.filter(c => c === 2 || c === 3).length, flat = ws.every(c => c === 0) && Math.abs(P.q.d) + P.m.wid / 2 < half(P.q) - 0.3; for (const c of ws) codes.add(c); n = flat ? n + 1 : 0;
@@ -47,8 +48,8 @@ const same = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) 
 const rms = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / Math.max(1, a.length)), sd = (a) => { const m = a.reduce((s, x) => s + x, 0) / Math.max(1, a.length); return rms(a.map(x => x - m)); }, most = (a) => a.reduce((m, x) => Math.max(m, Math.abs(x)), 0), cm = (x) => (x * 100).toFixed(1) + ' cm', deg = (x) => (x * 57.2958).toFixed(1) + '°';
 try {
   for (const phys of ['cs', 'nova']) {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'med', shadows: 0, camera: 'chase', track: 'kagerod', weather: 'dry', tod: 'day', season: 'summer', rivals: 3, carV: 3, carId: 'gozdar', phys }, { width: 480, height: 270 }, { seed: 7 });
-    await startTrack(page, 'kagerod');
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'med', shadows: 0, camera: 'chase', track: 'krasnahorka', weather: 'dry', tod: 'day', season: 'summer', rivals: 3, carV: 3, carId: 'gozdar', phys }, { width: 480, height: 270 }, { seed: 7 });
+    await startTrack(page, 'krasnahorka');
     await run(page, false, 14);   // (the first race of an opened page goes its own way with or without all this, from the second on they repeat)
     const A = await run(page, true, 14), B = await run(page, false, 14), name = phys === 'cs' ? 'Klasična' : 'Nova', W = [0, 1, 2, 3], at = same(A.states, B.states);
     const w = (rows, i) => rows.map(r => r.w[i]), all = (rows) => most(rows.flatMap(r => r.w)), split = A.off.map(r => r.g[2] - r.g[3]), arch = A.off.flatMap(r => W.map(i => r.w[i] - r.y));

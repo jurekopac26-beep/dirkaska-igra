@@ -98,21 +98,25 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
   const loose = Array.from({ length: T.N }, (_, i) => { T.query(T.px[i], T.pz[i], i, q); const c = T.surface(q); return c === 5 || c === 6; }), gravel = loose.every(Boolean), changes = loose.map((v, i) => i).filter(i => i > 3 && i < T.N - 6 && loose[i] !== loose[i + 1]);
   const inside = (Q) => Math.abs(Q.d) + 0.25 <= (Q.d > 0 ? Q.br : Q.bl), relief = (P, x, z) => (P.p < 0 ? 0 : P.k * (G.height(P.p, x, z) - (P.p === 1 ? G.SINK.sand : P.p === 2 ? G.SINK.soil : G.winter ? G.SINK.snow : G.SINK.grass)) + (P.r > 0 ? P.r * (G.height(2, x, z) - G.SINK.soil) : 0));
 
+  // (a see-through layer, tinted grass that thins out to nothing at its rim, counts by its opacity: at a rim nobody sees the ground is the grass under it)
   // the drawn ground as the module knows it against every triangle of the world's meshes, and a wheel standing on it, however deep or high beside the road that ground lies
-  const pts = []; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(40 / ds))) for (const sg of [1, -1]) for (const o of [0.7, 1.5, 3, 5]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if ((P.p < 0 && P.code !== 4) || !inside(q) || Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - o) > 0.4) continue; const y = plane(q); pts.push({ x: p.x, z: p.z, y, o, r: relief(P, p.x, p.z), mine: G.top(T, p.x, p.z, y), hard: G.hard, w: G.under(T, { q: { a: q.a } }, 0, p.x, p.z), best: null, name: '' }); }
+  const pts = []; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(40 / ds))) for (const sg of [1, -1]) for (const o of [0.7, 1.5, 3, 5]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + o)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if ((P.p < 0 && P.code !== 4) || !inside(q) || Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - o) > 0.4) continue; const y = plane(q); pts.push({ x: p.x, z: p.z, y, o, r: relief(P, p.x, p.z), mine: G.top(T, p.x, p.z, y), hard: G.hard, w: G.under(T, { q: { a: q.a } }, 0, p.x, p.z), best: null, name: '', thin: [] }); }
   const CG = 6, cells = new Map(), key = (a, c) => (a + 32768) * 65536 + c + 32768; for (const p of pts) { const k = key(Math.floor(p.x / CG), Math.floor(p.z / CG)); (cells.get(k) || cells.set(k, []).get(k)).push(p); }
   scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry || !o.geometry.attributes.position) return; const e = o.matrixWorld.elements; if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1) return;
-    const A = o.geometry.attributes.position, P = A.array, w = A.itemSize, ix = o.geometry.index && o.geometry.index.array, m = (ix ? ix.length : A.count) / 3;
+    const A = o.geometry.attributes.position, P = A.array, w = A.itemSize, ix = o.geometry.index && o.geometry.index.array, m = (ix ? ix.length : A.count) / 3, K = o.geometry.attributes.color, see = K && K.itemSize === 4 && o.material.transparent && o.material.vertexColors, al = (n) => K.getW(n) / (K.normalized && K.array instanceof Uint8Array ? 255 : K.normalized ? 65535 : 1);   // (r128: getW as stored)
     for (let t = 0; t < m; t++) {
       const i0 = (ix ? ix[t * 3] : t * 3) * w, i1 = (ix ? ix[t * 3 + 1] : t * 3 + 1) * w, i2 = (ix ? ix[t * 3 + 2] : t * 3 + 2) * w, ax = P[i0] + e[12], az = P[i0 + 2] + e[14], bx = P[i1] + e[12], bz = P[i1 + 2] + e[14], cx = P[i2] + e[12], cz = P[i2 + 2] + e[14];
       const x0 = Math.floor(Math.min(ax, bx, cx) / CG), x1 = Math.floor(Math.max(ax, bx, cx) / CG), z0 = Math.floor(Math.min(az, bz, cz) / CG), z1 = Math.floor(Math.max(az, bz, cz) / CG); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 2500) continue;
       for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) for (const p of cells.get(key(u, v)) || []) {
         const wa = (bx - p.x) * (cz - p.z) - (cx - p.x) * (bz - p.z), wb = (cx - p.x) * (az - p.z) - (ax - p.x) * (cz - p.z), wc = (ax - p.x) * (bz - p.z) - (bx - p.x) * (az - p.z), S = wa + wb + wc; if (!S || (S > 0 ? wa < 0 || wb < 0 || wc < 0 : wa > 0 || wb > 0 || wc > 0)) continue;
-        const y = (P[i0 + 1] * wa + P[i1 + 1] * wb + P[i2 + 1] * wc) / S + e[13] - p.y; if (y > -0.9 && y < 0.55 && (p.best === null || y > p.best)) { p.best = y; p.name = o.name; }
+        const y = (P[i0 + 1] * wa + P[i1 + 1] * wb + P[i2 + 1] * wc) / S + e[13] - p.y; if (!(y > -0.9 && y < 0.55)) continue;
+        const k = see ? (al(i0 / w) * wa + al(i1 / w) * wb + al(i2 / w) * wc) / S : 1; if (k < 1) { p.thin.push([k, y]); continue; }
+        if (p.best === null || y > p.best) { p.best = y; p.name = o.name; }
       }
     }
   });
+  for (const p of pts) if (p.best !== null) p.best += Math.max(0, ...p.thin.map(([k, y]) => k * (y - p.best)));
   const known = pts.filter(p => p.mine !== null && p.best !== null), off = known.filter(p => Math.abs(p.mine - p.best) > 0.02);
   check(`${id}: the ground under a wheel is the drawn ground (${kinds})`, known.length > pts.length * 0.75 && off.length <= known.length * 0.08, `${known.length} of ${pts.length} places, ${off.length} more than 2 cm off, the rest ${cm(rms(known.filter(p => !off.includes(p)).map(p => p.mine - p.best)))}`);
 
@@ -128,13 +132,13 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
     check(`${id}: where the road changes from asphalt to gravel and back there is no step either`, step < 0.012, `in 2 cm at most ${cm(step)}, ${changes.length} changes`);
   }
 
-  // the mown grass of a circuit is flat to the eye and nearly so to the wheels; rough grass is drawn as deep as the wheels feel it
-  const mown = kinds === 'grass' && !!T.def.pit; if (kinds === 'grass') { let seen = 0, flat = 0, felt = 0; for (let i = 5; i < T.N - 5; i += 7) for (const sg of [1, -1]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + 3)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if (P.p !== 0 || P.k < 0.01) continue; const k = P.k, D = G.place(T, q, {}, true).k; seen++; if (D === 0) flat++; felt = Math.max(felt, k); }
+  // the mown grass of a circuit (one with pits, or nring and sosnova without them) is flat to the eye and nearly so to the wheels; rough grass is drawn as deep as the wheels feel it
+  const mown = kinds === 'grass' && (!!T.def.pit || id === 'nring' || id === 'sosnova'); if (kinds === 'grass') { let seen = 0, flat = 0, felt = 0; for (let i = 5; i < T.N - 5; i += 7) for (const sg of [1, -1]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + 3)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if (P.p !== 0 || P.k < 0.01) continue; const k = P.k, D = G.place(T, q, {}, true).k; seen++; if (D === 0) flat++; felt = Math.max(felt, k); }
     check(`${id}: ${mown ? 'its mown grass is drawn flat, the wheels feel a quarter of the relief' : 'its rough grass is drawn with its relief'}`, seen > 20 && (mown ? flat === seen && felt > 0.1 && felt < 0.3 : flat === 0), `${flat} of ${seen} places flat, the wheels feel up to ${felt.toFixed(2)}`); }
 
-  // a car of three kinds driven beside the road at 14 m/s, then back on the asphalt. Nothing of it or of the track is written to
+  // a car of three kinds driven beside the road at 14 m/s (where its ground is all there: on mown grass that is a quarter), then back on the asphalt. Nothing of it or of the track is written to
   const wheel = (x, y, z) => ({ position: { x, y, z }, userData: {} }), locked = (o) => new Proxy(o, { set(t, k) { throw new Error('written: ' + String(k)); } });
-  const best = (() => { let L = null; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(10 / ds))) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m <= 70; m += 5) { const j = (i + Math.round(m / ds)) % T.N, p = spot(j * ds, sg * (half(j) + (T.curbW || 0) + 2.6)); T.query(p.x, p.z, j, q); const P = G.place(T, q, pl), y = plane(q), t = G.top(T, p.x, p.z, y); if ((kinds === 'sand' ? P.p === 1 : kinds === 'grass' ? P.p === 0 : P.p === 2) && P.k > 0.9 && t !== null && !G.hard && inside(q) && Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - 2.6) < 0.4) ok++; } if (!gravel) for (let m = 105; m <= 152; m += 3) if (loose[(i + Math.round(m / ds)) % T.N]) ok = 0; if (!L || ok > L.ok) L = { ok, i, sg }; } return L; })();
+  const best = (() => { let L = null; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(10 / ds))) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m <= 70; m += 5) { const j = (i + Math.round(m / ds)) % T.N, p = spot(j * ds, sg * (half(j) + (T.curbW || 0) + 2.6)); T.query(p.x, p.z, j, q); const P = G.place(T, q, pl), y = plane(q), t = G.top(T, p.x, p.z, y); if ((kinds === 'sand' ? P.p === 1 : kinds === 'grass' ? P.p === 0 : P.p === 2) && P.k > (mown ? 0.225 : 0.9) && t !== null && !G.hard && inside(q) && Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - 2.6) < 0.4) ok++; } if (!gravel) for (let m = 105; m <= 152; m += 3) if (loose[(i + Math.round(m / ds)) % T.N]) ok = 0; if (!L || ok > L.ok) L = { ok, i, sg }; } return L; })();
   let from = 0; while (loose.slice(from, from + Math.ceil(68 / ds)).some(Boolean)) from++;
   for (const cat of ['dirkalni', 'reli', 'teren']) {
     const M = { cat, sway: cat === 'teren' ? 1.4 : 1, a: 1.35, b: 1.35, wid: 1.85, rw: 0.33, id: 'x' }, tw = M.wid * 0.43, W = [wheel(M.a, M.rw, -tw), wheel(M.a, M.rw, tw), wheel(-M.b, M.rw, -tw), wheel(-M.b, M.rw, tw)];

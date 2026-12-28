@@ -183,6 +183,7 @@ const Vzmetenje = (function () {
   const sheet = (o) => o.name === 'runoff-gravel' || !!(o.userData && o.userData.rob);   // (a layer with soft edges laid on the ground: gravel, a verge)
   const soft = (o) => !!(o.material.userData.grassLook || o.userData.rob || o.userData.zameti || o.name === 'zameti' || o.name === 'rob' || o.name === 'runoff-gravel');
   const paved = (m, T) => !!m.userData.asLook || (m.isMeshPhongMaterial && T.def.roadSurface !== 'makadam');
+  const thin = [];   // (thin: the see-through layers over the place top() looks at: opacity 0..1, height)
   function* ground(world, T, winterOn) {
     winter = !!winterOn; G = null; if (apart(T)) return;
     // (shade: low detail draws no relief on the ground, it would cost a tenth of the picture; the wheels and the springs move there too)
@@ -234,26 +235,30 @@ const Vzmetenje = (function () {
         }
         if ((t & 511) === 511 && now() - t0 > 8) { yield; t0 = now(); }
       }
-      if (put) { const K = o.geometry.attributes.color, col = K && !K.isInterleavedBufferAttribute ? K : null; g.geos.push({ pa, ps, ia, hard, ca: col && col.array, cs: col ? col.itemSize : 0 }); }
+      if (put) { const K = o.geometry.attributes.color, col = K && !K.isInterleavedBufferAttribute ? K : null; g.geos.push({ pa, ps, ia, hard, ca: col && col.array, cs: col ? col.itemSize : 0, thin: col && col.itemSize === 4 && o.material.transparent && o.material.vertexColors ? !col.normalized ? 1 : col.array instanceof Uint8Array ? 255 : 65535 : 0 }); }
       if (now() - t0 > 8) { yield; t0 = now(); }
     }
     g.next = g.next.slice(0, g.n); g.tri = g.tri.slice(0, g.n); g.geo = g.geo.slice(0, g.n); st.tris = g.n; st.ms = now() - t1; G = g;
     if (typeof SlediTal !== 'undefined') SlediTal.ready();   // (the tracks' mesh, js/sledi-tal.js: empty, its program ready behind the loading screen)
   }
   // the drawn ground's own height at a place, relative to y (the plane driven on there): the highest surface within -0.9 .. +0.55 m of it, null where none is drawn
+  // (a layer that thins out to nothing at its rim, tinted grass or soil: it lifts a wheel as much as it is seen, by its opacity; a wheel does not climb a rim nobody sees)
   let topHard = false, topDry = false, topGx = 0, topGz = 0;   // (top: the surface it found is asphalt; it is painted earth or dry grass, not green; its slope)
   function top(T, x, z, y) {
-    topHard = topDry = false; topGx = topGz = 0; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null;
+    topHard = topDry = false; topGx = topGz = 0; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null; thin.length = 0;
     for (; i >= 0; i = G.next[i]) {
       const o = G.geos[G.geo[i]], t = G.tri[i] * 3, p = o.pa, s = o.ps, a = (o.ia ? o.ia[t] : t) * s, b = (o.ia ? o.ia[t + 1] : t + 1) * s, c = (o.ia ? o.ia[t + 2] : t + 2) * s;
       const ax = p[a] - x, az = p[a + 2] - z, bx = p[b] - x, bz = p[b + 2] - z, cx = p[c] - x, cz = p[c + 2] - z;
       const wa = bx * cz - cx * bz, wb = cx * az - ax * cz, wc = ax * bz - bx * az, sum = wa + wb + wc; if (sum === 0) continue;
       const e = -1e-4 * Math.abs(sum); if (sum > 0 ? wa < e || wb < e || wc < e : wa > -e || wb > -e || wc > -e) continue;
-      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.9 && r < 0.55 && (best === null || r > best)) {
+      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y;
+      if (o.thin) { const q = o.ca, k = (q[a / s * 4 + 3] * wa + q[b / s * 4 + 3] * wb + q[c / s * 4 + 3] * wc) / sum / o.thin; if (k < 1) { if (r > -0.9 && r < 0.55) thin.push(k, r); continue; } }
+      if (r > -0.9 && r < 0.55 && (best === null || r > best)) {
         best = r; topHard = o.hard; if (o.ca) { const q = o.ca, i0 = a / s * o.cs, i1 = b / s * o.cs, i2 = c / s * o.cs; topDry = q[i0 + 1] + q[i1 + 1] + q[i2 + 1] < 1.04 * (q[i0] + q[i1] + q[i2]); }
         topGx = ((bz - cz) * p[a + 1] + (cz - az) * p[b + 1] + (az - bz) * p[c + 1]) / sum; topGz = ((cx - bx) * p[a + 1] + (ax - cx) * p[b + 1] + (bx - ax) * p[c + 1]) / sum;
       }
     }
+    if (thin.length && best !== null) { let add = 0; for (let k = 0; k < thin.length; k += 2) add = Math.max(add, thin[k] * (thin[k + 1] - best)); best += add; }
     return best;
   }
 
