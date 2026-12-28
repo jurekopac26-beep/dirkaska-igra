@@ -243,3 +243,30 @@ Mediana časa sličice v ms (844×390, sence, stoječ avto, izmenične sličice 
 | `main` (ace604630) | 112,5 | 98,0 | 103,3 | 101,5 | 103,8 |
 | krog 3 pred popravkom | 149,2 | 137,2 | 138,0 | 157,9 | 145,6 (+40 %) |
 | krog 3 po popravku | 97,4 | 93,0 | 93,0 | 102,4 | 96,5 (−7 %) |
+
+## Značaj kraja (28. 12. 2026, krog 4, #2308)
+
+Veja `proge/gudauri-videz4-2712` (izhodišče krog 3, 7eb967571), slike prej in potem `slike/gudauri-2712`. Dodano je samo tisto, kar je ob cesti v OSM; os, širine, višine, trki, fizika in kamera so enaki. Imen podjetij ni.
+
+| Kaj | Vir (OSM) | Prej | Zdaj |
+|---|---|---|---|
+| Bencinska črpalka pri ~480–540 m | w1196723874 | nadstrešek nad travo | ploščad do roba asfalta, dva otoka s po dvema črpalkama, parkirana vozila; trava in šopi tam ne rastejo |
+| Zapornica pri ~2010 m | zapornica v OSM | samo cesta | drog z rdečimi in belimi polji |
+| Parkirišče pri ~2950 m | n8620768497 | prazno | trije parkirani avtomobili |
+| Pločnik | w1424986581 | ga ni bilo | 1,5 m širok |
+| Plačilna terminala in peti zabojnik | točke v OSM | jih ni bilo | narisani; iz kamere za avtom komaj opazni |
+
+Moja presoja (OSM tega ne pove): barva ploščadi in pločnika, oblika črpalk in terminalov, tip, barva in lega parkiranih vozil. Obrobe ploščadi tečejo do 0,25 m od asfalta, da bela črta ostane čista.
+
+NIZKA: ploščad ima redkejšo mrežo, mreža skal je 2 m (krog 3: 1,7 m), iskanje hiš najprej izloči oddaljene (velja za vse nastavitve, izid je enak).
+
+Ni narisano: oblaki in sneg na višini (delo računa partyslo, `js/world-visina.js`), pomladni videz, kilometrske številke, stranišča (v OSM ležijo v tlorisu hiše), druga zapornica (njena cesta ni narisana).
+
+Mediane (gradnja sveta: 7 izmeničnih zagonov na vsako stran; čas sličice: kot v tabeli zgoraj):
+
+| Meritev na NIZKI | `main` | Krog 4 |
+|---|---|---|
+| Gradnja sveta | 1021 ms | 1058 ms (+3,6 %; prejšnji niz +9,1 %) |
+| Čas sličice, povprečje štirih mest | 105,0 ms | 97,2 ms (−7 %; krog 3 po popravku 97,1 ms) |
+| Klici risanja na sličico (največ) | ni merjeno | 135 (147) |
+| Oglišča na sličico (največ) | ni merjeno | 456 tisoč (563 tisoč) |

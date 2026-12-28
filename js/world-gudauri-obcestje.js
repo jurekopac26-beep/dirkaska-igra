@@ -38,8 +38,11 @@
     // wall on either side)
     [1322573249, 3, 4, 12, -472.1, -1295.8, -483.3, -1338.7],
     [205388852, 3, 4, 12, -416.1, -589.7, -404.5, -593, -375, -600.9],
-    [390817589, 3, 4, 12, -174.4, -852.1, -150.6, -785.4, -124.1, -725]];
-  const OFF = [205388852, 390817589], LATE = [390817589];
+    [390817589, 3, 4, 12, -174.4, -852.1, -150.6, -785.4, -124.1, -725],
+    // (28. 12. 2026: the pavement (footway=sidewalk) w1424986581 beside the side road at 2977 m, from past the road's room on; the game's side road
+    // is wider than the map's, so it lies at that road's edge, ~2 m off the map's line)
+    [1424986581, 3, 2, 15, -133.4, -1138, -133.1, -1134, -129.5, -1111, -125.6, -1103.5, -122.4, -1100]];
+  const OFF = [205388852, 390817589, 1424986581], LATE = [390817589, 1424986581];
   // the street lamps (the user's choice »gudauri-pot-luci« C: the lamps): the road's way from the start to the first kilometre stone is
   // lit=yes on the map (LIT: metres after the start line); where the poles stand is not on it, so their spacing and side are ours (as
   // Medeu's: every 40 m on the right, across the road where the right has no room; World.cesta.svetilka, for the look, nothing to hit)
@@ -167,7 +170,7 @@
   }
 
   // a house's footprint grown by h metres all round holds the point
-  const inHouse = (x, z, h) => { for (const b of BLDS) if (inBld({ x: b.x, z: b.z, ang: b.ang, L: b.L + 2 * h, W: b.W + 2 * h }, x, z)) return true; return false; };
+  const inHouse = (x, z, h) => { for (const b of BLDS) if (Math.abs(x - b.x) + Math.abs(z - b.z) < b.L + b.W + 4 * h && inBld({ x: b.x, z: b.z, ang: b.ang, L: b.L + 2 * h, W: b.W + 2 * h }, x, z)) return true; return false; };
   // a place past the road's barrier (o: metres beyond it, at least), clear of the ways (m: metres beyond their edge) and of the houses (h: metres
   // beyond their walls), with the points moved with it (more: their offsets) too: the map's point pushed straight out, then further out and along
   // the road in half metres (up to 6 and 4 m) until all is clear
@@ -219,7 +222,7 @@
       if (ok) { const e = exclPush(x, z, rr); if (sc && e) e.sc = e.late = 1; return rr; } }
     return 0;
   }
-  const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
+  const inBld = (b, x, z) => { if (Math.abs(x - b.x) + Math.abs(z - b.z) > (b.L || 0) + (b.W || 0)) return false; const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
     return Math.abs(u) < (b.L || 0) / 2 && Math.abs(v) < (b.W || 0) / 2; };
 
   /* ---- before the terrain: the shared builder's trees, plants and rocks kept off the ways and the furniture's places ---- */
@@ -239,6 +242,8 @@
     keep(exclPush, SPOT.mast.x, SPOT.mast.z, 6);
     for (const k of SPOT.km) keep(exclPush, k.x, k.z, 0.8);
     for (const c of SPOT.city) keep(exclPush, c.x, c.z, 1.2);
+    for (let z = -380; z < -292; z += 4) for (let x = -311; x < -267; x += 4) if (inFuel(x, z)) keep(exclPush, x, z, 3, 1);
+    keep(exclPush, GATE[0], GATE[1], 5, 1);
     // the lamps: at each step of the lit stretch the first free place of a few about it (2 m past the barrier's line, off the ways, the
     // houses, the level plots, the side roads and the furniture above), on their side of the road, else across it
     { const pads = (o.P && o.P.pads) || [], roads = (T.def.stranske || []).map((q) => [q[3] || 5, q[q.length - 1]]).filter((q) => Array.isArray(q[1]) && q[1].length >= 4);
@@ -276,7 +281,21 @@
   }
 
   // the map's waste containers and the field fence by the start (OSM; w1018915805), metres from the start line, x east, z south
-  const BINS = [[-171.1, -37.5], [-275.7, -312.4], [-340.2, -456], [-454.2, -628.1]];
+  const BINS = [[-171.1, -37.5], [-275.7, -312.4], [-340.2, -456], [-454.2, -628.1], [-240.1, -393.5]];
+  // the place's life by the road (OpenStreetMap, read 28. 12. 2026; docs/proge/gudauri.md, »Značaj kraja«). FUEL: the filling station's ground
+  // (amenity=fuel, w1196723874) under the open canopy w934868463, no name or colours of any company; PUMPS: its three lanes under the canopy
+  // (highway=service, w934868465, w934868466, w934868458; the end by the building first), the pumps' islands stand between them (how many pumps is
+  // not on the map); TERM: the payment terminals beside the road (amenity=payment_terminal, n12178705856, n10944128679; their look not on the map:
+  // a plain cabinet); GATE: the barrier on the side road at 2022 m (barrier=lift_gate, n1203100412; its colours are ours); PARKED: cars [x, z, heading
+  // or lane, kind, colour] on the station's lanes and on the car park n8620768497 (amenity=parking), all past the road's barrier
+  const FUEL = [[-290.3, -382.4], [-302.2, -372.7], [-313.3, -355.8], [-310, -335.7], [-302.6, -308.4], [-287.4, -292.4], [-267.8, -296.3], [-276.1, -325.9], [-287.4, -367.5]];
+  const PUMPS = [[-303.5, -345, -304.6, -355.5], [-299.1, -345.9, -300.1, -356.4], [-294.4, -346.9, -295.7, -357.3]];
+  const TERM = [[-211, -91.6], [-339.2, -1237.9]];
+  const GATE = [-312.1, -1076.4, -0.22, 8.5];   // (x, z, the side road's heading there, its width in the game)
+  const PARKED = [[-304.2, -351.6, 1.47, 3, 0], [-295.2, -353.4, -1.68, 0, 1], [-295.6, -366, 1.0, 4, 2], [-174.6, -1149.4, 2.1, 3, 3], [-171.6, -1151.2, 2.1, 1, 4], [-168.6, -1153, 2.1, 0, 5]];
+  const PAINT = [[0.86, 0.86, 0.84], [0.62, 0.2, 0.17], [0.9, 0.9, 0.88], [0.3, 0.42, 0.6], [0.8, 0.8, 0.8], [0.64, 0.66, 0.68]];
+  const inFuel = (x, z) => { if (x < -313.3 || x > -267.8 || z < -382.4 || z > -292.4) return false; let c = false;
+    for (let i = 0, j = FUEL.length - 1; i < FUEL.length; j = i++) { const a = FUEL[i], b = FUEL[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const FENCE = [[-176.3, 59.8], [-179.8, 15.8], [-134.4, 13.6], [-129.3, 59.6], [-162.2, 67.1], [-176.3, 59.8]];
 
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's
@@ -451,8 +470,51 @@
       for (let k = 0; k < S.length; k++) { const a = S[k]; if (!free(a)) continue; const y = caGround(a[0], a[1]), g = scen.get(a[0], a[1]); box(g, a[0], y - 0.25, a[1], 0.1, 1.5, 0.1, k * 0.7, PC); st.posts = (st.posts || 0) + 1;
         const b = S[k + 1]; if (!b || !free(b)) continue; const yb = caGround(b[0], b[1]); for (const w of [0.55, 1.05]) beam(g, [a[0], y + w, a[1]], [b[0], yb + w, b[1]], 0.013, WC); } }
 
+    znacaj({ scen, CR, st, need });
+
     st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q]), ...SPOT.km.map((q) => ['km', q]), ...SPOT.city.map((q) => ['city', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;
+  }
+
+  /* ---- the place's life by the road (FUEL, PUMPS, TERM, GATE, PARKED above); all in the scenery's chunks, nothing to hit ---- */
+  function znacaj({ scen, CR, st, need }) {
+    const low = API.LOD.tier === 0, R = API.rng(8119), past = (x, z) => { const n = near(x, z); return !!n && need[n.sd > 0 ? 1 : 0][n.i] === 1 && Math.abs(n.lat) > bar(n.i, n.sd) - 0.6; };
+    // the station's ground: rows across it, each from its western edge to its edge by the road, on the ground as it lies (over the verge too, so that
+    // the wheels run on it as on the verge); darker and stained under the canopy and in the lanes, a pale worn edge
+    { const DZ = low ? 2.2 : 1.2, NX = low ? 12 : 26, rows = [], blot = Array.from({ length: 26 }, () => [-311 + 42 * R(), -380 + 86 * R(), 1.5 + 3.5 * R(), 0.05 + 0.08 * R()]);
+      for (let z = -382.2; z < -292.5; z += DZ) { let a = 1e9, b = -1e9;
+        for (let i = 0, j = FUEL.length - 1; i < FUEL.length; j = i++) { const p = FUEL[i], q = FUEL[j]; if ((p[1] > z) === (q[1] > z)) continue; const x = (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]; a = Math.min(a, x); b = Math.max(b, x); }
+        // (up to the road's asphalt and no further: its white line stays clear)
+        for (let n; b > a && (n = near(b, z)) && Math.abs(n.lat) < wAt(n.i) + 0.25;) b -= 0.1;
+        if (b - a < 0.5) continue; const row = [];
+        for (let m = 0; m <= NX; m++) { const x = a + (b - a) * m / NX, h = hAt(x, z, 0.07); let k = m === 0 ? 1.22 : 1;
+          for (const q of blot) { const d = Math.hypot(x - q[0], z - q[1]) / q[2]; if (d < 1) k -= q[3] * (1 - d * d); }
+          for (const l of PUMPS) if (Math.abs(x - l[0] + (z - l[1]) * -0.105) < 1.6 && z < -340 && z > -362) k -= 0.1;
+          row.push([x, h.hid ? h.y : h.b + 0.07, z, h.hid, [0.4 * k, 0.4 * k, 0.405 * k]]); }
+        rows.push(row); }
+      // where the ground's folds between the corners would stand over the slab, the corners up to clear them
+      const lift = (a, b) => { const x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, e = hAt(x, z, 0.07), d = e.b + 0.05 - (a[1] + b[1]) / 2; if (!e.hid && d > 0) { a[1] += d; b[1] += d; } };
+      for (let j = 0; j < rows.length; j++) for (let m = 0; m <= NX; m++) { if (m < NX) lift(rows[j][m], rows[j][m + 1]); if (j + 1 < rows.length) { lift(rows[j][m], rows[j + 1][m]); if (m < NX) { lift(rows[j][m], rows[j + 1][m + 1]); lift(rows[j][m + 1], rows[j + 1][m]); } } }
+      st.fuel = 0; const P3 = (v) => [v[0], v[1], v[2]];
+      for (let j = 0; j + 1 < rows.length; j++) for (let m = 0; m < NX; m++) { const a = rows[j][m], b = rows[j][m + 1], c = rows[j + 1][m + 1], d = rows[j + 1][m]; if (a[3] && b[3] && c[3] && d[3] || past((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) continue;   // (under the houses too; not beyond the road's barrier)
+        scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadUp(P3(a), P3(b), P3(c), P3(d), [a[4], b[4], c[4], d[4]]); st.fuel++; } }
+    // the two islands between the three lanes: a kerbed slab, two pumps on it (a pale cabinet, a dark display on both faces, the hose at its side)
+    st.pumps = 0; for (let k = 0; k < 2; k++) { const a = PUMPS[k], b = PUMPS[k + 1], p = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [(a[2] + b[2]) / 2, (a[3] + b[3]) / 2], x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, h = Math.atan2(q[1] - p[1], q[0] - p[0]), c = Math.cos(h), s = Math.sin(h), g = scen.get(x, z);
+      let y = -1e9, lo = 1e9; for (const u of [-3, 0, 3]) { const e = caGround(x + c * u, z + s * u); y = Math.max(y, e); lo = Math.min(lo, e); } y += 0.2;
+      box(g, x, lo - 0.1, z, 6.6, y - lo + 0.1, 1.1, h, CONC, CONC_T);
+      for (const u of [-1.7, 1.7]) { const px = x + c * u, pz = z + s * u; box(g, px, y, pz, 0.95, 1.75, 0.5, h, PANEL, CAB); box(g, px, y + 1.12, pz, 0.7, 0.42, 0.54, h, FRAME, FRAME); box(g, px + c * 0.52, y + 0.5, pz + s * 0.52, 0.09, 0.95, 0.2, h, FRAME, FRAME); st.pumps++; } }
+    // the payment terminals: a cabinet with a dark screen towards the road, under a small roof
+    st.term = 0; for (const [x0, z0] of TERM) { const p = spot(x0, z0, 1, 0.8, 0.6); if (p.stuck || !p.n) continue; const i = p.n.i, sd = p.n.sd, h = Math.atan2(T.tz[i], T.tx[i]), g = scen.get(p.x, p.z), y = caGround(p.x, p.z), fx = -T.nx[i] * sd, fz = -T.nz[i] * sd;
+      box(g, p.x, y - 0.2, p.z, 0.9, 0.32, 0.9, h, CONC, CONC_T); box(g, p.x, y + 0.12, p.z, 0.72, 1.7, 0.55, h, CAB, CAB); box(g, p.x + fx * 0.27, y + 1.05, p.z + fz * 0.27, 0.5, 0.45, 0.05, h, FRAME, FRAME); box(g, p.x + fx * 0.1, y + 1.82, p.z + fz * 0.1, 0.9, 0.08, 0.85, h, STEEL, STEEL); st.term++; }
+    // the barrier: a cabinet on the side road's edge, the boom across it in white and red, its rest on the far edge
+    { const [x, z, h, W] = GATE, nx = -Math.sin(h), nz = Math.cos(h), g = scen.get(x, z), Q = (o) => [x + nx * o, z + nz * o], a = Q(-W / 2 - 0.7), b = Q(W / 2 + 0.5), ya = caGround(a[0], a[1]), yb = caGround(b[0], b[1]);
+      box(g, a[0], ya - 0.2, a[1], 0.5, 1.35, 0.42, h, CAB, STEEL); box(g, b[0], yb - 0.2, b[1], 0.1, 1.15, 0.1, h, STEEL, STEEL);
+      const n = 8, at1 = (t) => [a[0] + (b[0] - a[0]) * t, ya + 0.98 + (yb + 0.98 - ya - 0.98) * t, a[1] + (b[1] - a[1]) * t];
+      for (let k = 0; k < n; k++) beam(g, at1(k / n), at1((k + 1) / n), 0.055, k % 2 ? RED : WHITE); st.gate = 1; }
+    // the parked cars, past the road's barrier and off the houses (none where there is no room)
+    st.cars = 0; for (const [x, z, h, kind, c] of PARKED) { const n = near(x, z); if (n && Math.abs(n.lat) < bar(n.i, n.sd) + 2.6 || !inFuel(x, z) && inHouse(x, z, 1)) continue;
+      API.parkedCar(scen.get(x, z), x, caGround(x, z) + 0.08, z, h, PAINT[c], kind); if (CR && CR.avoid) CR.avoid(x, z, 2.6); st.cars++; }
+    st.na = inFuel;   // (no tufts and stones on the station's ground: js/world-gudauri.js)
   }
 })();
