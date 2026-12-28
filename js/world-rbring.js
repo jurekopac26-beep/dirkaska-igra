@@ -567,7 +567,7 @@
     const Pt = T.bank ? (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o]   // (a banked corner tilts the road, its kerbs, verges and barriers: Zandvoort)
       : (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true });   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM)
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true }); if (LK.curbTex) cMat.userData.robnik = true;   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM; robnik: a kerb and no ground, js/world-prehod.js)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     if (T.kerbLR) for (const h of [0, 1]) kerb[h].set(T.kerbLR[h]);   // (def.kerbs: where the map has them)
