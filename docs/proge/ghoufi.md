@@ -68,7 +68,14 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
 **Videz, krog 6: druga primerjava z resničnostjo (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: barva plasti in zidov je preverjena s satelitom Sentinel-2 in izvlečki virov (`ghoufi-raziskava.md`, »Druga primerjava z resničnostjo«). Stene kanjona so zdaj malo svetlejše in manj nasičene od tal, rjasto rdeči pasovi na pobočju pod cesto so umirjeni, hiše in kamni imajo barvo okoliške skale namesto oranžne, zidovi hiš so debeli 0,5 m (prej 0,36). Spremenjene so samo barve in ena mera v `js/world-ghoufi.js`, brez novih mrež, tekstur ali klicev. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
 
-Hitrost kroga 6 proti `main` 35b6786d4: meritev teče, tabela sledi.
+Hitrost kroga 6 proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris; suho / dež):
+
+| Mesto | NIZKA | SREDNJA | VISOKA |
+|---|---|---|---|
+| 460 m | 1,03 / 1,03 | 0,97 / 0,98 | 1,07 / 1,09 |
+| 1100 m | 0,99 / 0,98 | 0,95 / 0,95 | 1,04 / 1,04 |
+| 1330 m | 1,00 / 1,00 | 0,95 / 0,94 | 1,04 / 1,05 |
+| 1950 m | 0,94 / 0,94 | 0,89 / 0,89 | 0,99 / 1,01 |
 
 **Videz, krog 5: materiali od blizu (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: bankina in nanos ob asfaltu imata zrno drobirja z oglatimi kamni (3–17 cm), osvetljenimi s smeri dnevnega sonca; rob asfalta je kamnit in oster namesto zamegljen. Kamni so narisani v eni novi teksturi 512×512 (`rubble`, `GT.g` v `js/world-ghoufi.js`), ki v senčilniku nadomesti dosedanje branje, zato je branj na piksel enako in ni novih mrež ali klicev. Bankina ob počivališču prehaja v njegov bledi gramoz (barve oglišč), listi grmov na senčni strani niso več črni, sence najmanjših grmičev so svetlejše. Velikost in gostota kamenja sta domneva; novih virov ni. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
 
