@@ -154,7 +154,7 @@
   let GROUND = null, LSEGS = [], ENDS = [], WROWS = [];   // (from lay)
   function soft(o) {
     const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, moss: 0, shades: 0 };
-    const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
+    const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], MOSS = [0.34, 0.46, 0.2], TAR = [0.34, 0.35, 0.38];
     const onHard = (x, z) => inPad(x, z) || LK.link(x, z, 0.05) || WSEG.some((S, k) => segD(S, x, z) < WAYS[k][1] + 0.3);
     const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, onPit = (q) => { if (q.i < 0) return false; const s = q.i * T.ds, p = T.pitAt && T.pitAt(s); if (p) return q.d < p.o + 5.5; const u = T.pitLead ? T.pitLead(s) : -1; return u >= 0 && q.lat * PSD > 0 && q.d < T.w + 1.4 + 7 * u; };   // (the pit lane beside the straight, its way in and out)
     const put = (x, z, up, c, a) => { P.push(x, GROUND(x, z) + up, z); C.push(c[0], c[1], c[2], a); U.push(x / 3, z / 3); return P.length / 3 - 1; };
@@ -191,12 +191,32 @@
       for (let q = 0; q < k; q++) { const n = (q + 1) % k; tri(m, R1[q], R1[n]); tri(R1[q], R2[q], R2[n]); tri(R1[q], R2[n], R1[n]); }
     };
     for (const [x, z, hw, dx, dz] of ENDS) { if (inPad(x + dx * 1.5, z + dz * 1.5) || LK.link(x + dx * 1.5, z + dz * 1.5, 0.3) || WSEG.some((S, k) => segD(S, x + dx * 2.5, z + dz * 2.5) < WAYS[k][1])) continue;   // (the end meets other tarmac)
-      spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, Math.atan2(dz, dx), EARTH, 1, 0.16, 12, 0.4); st.ends++; }
+      const G0 = [0.4, 0.5, 0.23], g = Math.atan2(dz, dx); spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, g, mix(EARTH, G0, 0.6), 1, 0.16, 12, 0.4); st.ends++;
+      // (»Videz, 8. krog«) the last 9 m under grass and moss, thicker towards the end: the road is lost in the field, not cut off
+      for (let k = 0; k < 15; k++) { const h1 = hash(Math.round(x) + k * 7, Math.round(z) + 301), h2 = hash(Math.round(x) + k * 7, Math.round(z) + 302), h3 = hash(Math.round(x) + k * 7, Math.round(z) + 303), b = 0.4 + 8.6 * h1 * h1, d = (h2 * 2 - 1) * hw * 1.05;
+        spot(x - dx * b - dz * d, z - dz * b + dx * d, 1 + 1.5 * h3, 0.55 + 0.6 * h2, g, mix(G0, EARTH, 0.35 * h3), 1 - 0.05 * b, 0.165, 7, 0.45); } }
+    // the paddock's tarmac towards the lap (»Videz, 8. krog«): it met the grass along a ruler; moss and earth over the edge, in long uneven patches
+    POLY.forEach((Q, me) => { for (let k = 0; k < Q.length; k++) { const [ax, az] = Q[k], [bx, bz] = Q[(k + 1) % Q.length], l = Math.hypot(bx - ax, bz - az); if (l < 1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
+      for (let t = 0.8 * hash(me + 61, k); t < l; t += 1.5 + 1.4 * hash(k + 67, Math.round(t * 3))) { const x = ax + ux * t, z = az + uz * t, q = A.nrNear(x, z); if (q.i < 0 || q.d > 55 || q.dd < 2 || onPit(q)) continue;
+        const out = inPad(x - uz * 0.8, z + ux * 0.8) ? (inPad(x + uz * 0.8, z - ux * 0.8) ? 0 : 1) : -1, ox = x + uz * 0.8 * out, oz = z - ux * 0.8 * out; if (!out || LK.link(ox, oz, 0.2) || WSEG.some((S, j) => segD(S, ox, oz) < WAYS[j][1] + 0.3) || (naCesti && naCesti(ox, oz, 0.2))) continue;
+        const h1 = hash(Math.round(x * 3) + 5, Math.round(z * 3)), h2 = hash(Math.round(x * 3) + 9, Math.round(z * 3)), d = -0.25 + 0.4 * h1;
+        spot(x + uz * d * out, z - ux * d * out, 1.4 + 1.5 * h2, 0.5 + 1.1 * h1 * h1, Math.atan2(uz, ux), mix(MOSS, EARTH, 0.45 * h2), 1, 0.165, 7, 0.4); st.pads = (st.pads || 0) + 1; } } });
+    // the builder's apron before the garages (LK.pitBox: its two ends, from the pit lane's outer line to the garages' foot): the same moss over the ruler-straight cuts
+    if (LK.pitBox && T.pitAt) [LK.pitBox[0] - 20, LK.pitBox[1] + 20].forEach((q, e) => { const i = Math.round(((T.startS + q) % T.len + T.len) % T.len / T.ds) % T.N, p = T.pitAt(i * T.ds), g = Math.atan2(T.nz[i] * PSD, T.nx[i] * PSD); if (!p) return;
+      for (let d = p.o + 4.2, n = 0; d < T.br[i] + 18.2; n++, d += 0.7 + 0.6 * hash(n + 79, e)) { const h1 = hash(n + 71, e), h2 = hash(n + 73, e), f = (e ? 1 : -1) * 0.1 + 0.7 * hash(n + 75, e) - 0.35, x = T.px[i] + T.nx[i] * PSD * d + T.tx[i] * f, z = T.pz[i] + T.nz[i] * PSD * d + T.tz[i] * f;
+        spot(x, z, 1 + 1.1 * h2, 0.45 + 0.9 * h1 * h1, g, mix(MOSS, EARTH, 0.5 * h2), 0.95, 0.24, 8, 0.45); st.pads = (st.pads || 0) + 1; } });
+    if (LK.pitBox) for (let q = LK.pitBox[1] + 19.5, n = 0; q > LK.pitBox[0] - 20; n++, q -= 1 + 0.9 * hash(n + 81, 3)) { const at = (q, m) => { const i = Math.round(((T.startS + q) % T.len + T.len) % T.len / T.ds) % T.N, d = T.br[i] + 18 + m; return [T.px[i] + T.nx[i] * PSD * d, T.pz[i] + T.nz[i] * PSD * d]; };   // (its outer edge, where grass and not the paddock lies beyond)
+      const [ox, oz] = at(q, 1.2); if (inPad(ox, oz) || LK.link(ox, oz, 0.3) || (naCesti && naCesti(ox, oz, 0.3))) continue; const h1 = hash(n + 83, 3), h2 = hash(n + 85, 3), [x, z] = at(q, 0.2 - 0.5 * h1), [ax, az] = at(q - 2, 0), [bx, bz] = at(q + 2, 0);
+      spot(x, z, 1.1 + 1.3 * h2, 0.45 + 0.9 * h1 * h1, Math.atan2(bz - az, bx - ax), mix(MOSS, EARTH, 0.5 * h2), 0.95, 0.24, 8, 0.45); st.pads = (st.pads || 0) + 1; }
+    // where a trap ends against the circuit's other tarmac (»Videz, 8. krog«): the sand ended along a straight cut; carried out over the seam in tongues, thinner further on
+    for (const sd of [-1, 1]) { const gr = sd > 0 ? T.gravR : T.gravL, br = sd > 0 ? T.br : T.bl; for (let i = 0; i < T.N; i++) for (const w of [-1, 1]) { const at = (k) => (i + w * k + 2 * T.N) % T.N; if (!gr[i] || gr[at(1)]) continue;
+      const P0 = (k, d) => [T.px[at(k)] + T.nx[at(k)] * sd * d, T.pz[at(k)] + T.nz[at(k)] * sd * d], b = br[i]; let tar = false; for (let d = T.w + 1; d < b; d += 1.5) { const [x, z] = P0(3, d); if (LK.link(x, z, 0)) tar = true; } if (!tar) continue;
+      for (let d = T.w + 1.2, k = 0; d < b - 1; k++, d += 0.55 + 0.6 * hash(i, k + 401)) { const h1 = hash(i + 11, k + 402), h2 = hash(i + 13, k + 403), u = Math.round((0.6 + 4.4 * h1 * h1) / T.ds), [x, z] = P0(u, d); spot(x, z, 1.8 + 2.4 * h2, 0.6 + 0.8 * h1, Math.atan2(T.tz[i], T.tx[i]), [0.86, 0.82, 0.7], 0.95 - 0.35 * h1, 0.17, 8, 0.45); st.spill = (st.spill || 0) + 1; } } }
     // a small one (a bush, a man): six corners, darkest in the middle, one ring
     const dot = (x, z, rl, rw, rot, c, a, up, dx, dz) => { const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x + dx * 0.3, z + dz * 0.3, up, c, a), R = []; for (let q = 0; q < 6; q++) { const u = Math.cos(q * Math.PI / 3) * rl * 1.2, v = Math.sin(q * Math.PI / 3) * rw * 1.2; R.push(put(x + u * cs - v * sn + dx, z + u * sn + v * cs + dz, up, c, 0)); } for (let q = 0; q < 6; q++) tri(m, R[q], R[(q + 1) % 6]); };
     // the old tarmac grown over (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): grass and moss creeping in from the edges of the links and along
     // the middle of the service roads, in long ragged patches; none within 4 m of the barriers, in the paddock or beyond 45 m
-    const MOSS = [0.34, 0.46, 0.2], grown = (x, z, ux, uz, rl, rw, a) => { const q = A.nrNear(x, z); if (q.i < 0 || q.dd < 4 || q.d > 45 || inPad(x, z) || onPit(q)) return; 
+    const grown = (x, z, ux, uz, rl, rw, a) => { const q = A.nrNear(x, z); if (q.i < 0 || q.dd < 4 || q.d > 45 || inPad(x, z) || onPit(q)) return; 
       const c = mix(MOSS, EARTH, 0.3 * hash(Math.round(x), Math.round(z) + 3)), m = put(x, z, 0.16, c, a), R = [];   // (one ring, darkest in the middle: a third of a spot's corners)
       for (let k = 0; k < 7; k++) { const g = k / 7 * Math.PI * 2, f = 1.3 - 0.7 * hash(Math.round(x * 9) + k, Math.round(z * 9)), u = Math.cos(g) * rl * f, v = Math.sin(g) * rw * f; R.push(put(x + u * ux - v * uz, z + u * uz + v * ux, 0.16, c, 0)); }
       for (let k = 0; k < 7; k++) tri(m, R[k], R[(k + 1) % 7]); st.moss++; };
