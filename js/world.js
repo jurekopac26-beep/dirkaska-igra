@@ -124,7 +124,7 @@ const World = (function () {
     if (keep.length <= n * 0.8) {
       out = ownRnd(() => new THREE.BufferGeometry());
       names.forEach((k, j) => { const a = A[j], s = a.itemSize, arr = new a.array.constructor(keep.length * s); keep.forEach((i, t) => { for (let q = 0; q < s; q++) arr[t * s + q] = a.array[i * s + q]; }); out.setAttribute(k, new THREE.BufferAttribute(arr, s, a.normalized)); });
-      out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.treeH = g.userData.treeH;
+      out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.treeH = g.userData.treeH; if (g.userData.open) out.userData.open = true;
       out.boundingSphere = (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).clone();
     }
     WELD.set(g, out); return out;
@@ -4900,6 +4900,7 @@ const World = (function () {
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
           sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
         }
+        if (this.th) { im.userData.th = this.th; im.userData.tb = this.base; }   // (a green plant: its height and its shape, for its shadow: js/render-senca.js)
       }
       return n;
     }
