@@ -75,4 +75,4 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 | 1330 m | 91,1 | 89,7 | 0,99× | 117,8 | 241,8 | 2,05× |
 | 1950 m | 91,9 | 91,0 | 0,99× | 113,6 | 223,7 | 1,97× |
 
-Privzeta kamera za avtom, `main` 1c313ed. Pred pocenitvijo (0ccbb78) je bila NIZKA 1,80–2,23×, po prvi (9ba93526f) s to kamero 1,03–1,13×. Druga pocenitev: enaka oglišča skale, rastja, struge in roba se računajo enkrat (`weld`), rastje je brez anizotropije, voda in blato bereta teksturo samo tam, kjer sta, lapor nima ločenega branja za žlebove. **VISOKA ni pocenjena**: brez anizotropije je še vedno 1,4–1,75× `main`. Na telefonu ni merjeno.
+Privzeta kamera za avtom, `main` 1c313ed. Pred pocenitvijo (0ccbb78) je bila NIZKA 1,80–2,23×, po prvi (9ba93526f) s to kamero 1,03–1,13×. Druga pocenitev: enaka oglišča skale, rastja, struge in roba se računajo enkrat (`weld`), rastje je brez anizotropije, voda in blato bereta teksturo samo tam, kjer sta, lapor nima ločenega branja za žlebove. **VISOKA ni pocenjena**: brez anizotropije je še vedno 1,4–1,75× `main`. Proti novejšemu `main` 091b87a (naravni rob ceste) je NIZKA 0,99, 1,01, 0,95 in 0,94×. Na telefonu ni merjeno.
