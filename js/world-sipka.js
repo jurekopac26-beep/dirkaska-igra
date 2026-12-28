@@ -488,7 +488,7 @@
     }
     const V0 = [[0.22, 0.2], [0.18, 0.18], [0.5, 0.4], [0.6, 0.42], [0.36, 0.28], [0.36, 0.3], [0.45, 0.65], [0.45, 0.35]];   // each kind's height: from, and how much more (m)
     function tufts(o, G) {
-      const low = LOD.tier === 0, far = low ? 70 : TRAVA.far, R = rng(7487), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, far, low), tn = tint(G), grp = new THREE.Group(), M = []; let sum = 0;
+      const low = LOD.tier === 0, mid = LOD.tier === 1, far = low ? 70 : TRAVA.far, R = rng(7487), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, far, low), tn = tint(G), grp = new THREE.Group(), M = []; let sum = 0;
       if (out.ownTex) out.ownTex.push(map); grp.name = 'sipkaTrava';
       const P = [], U = [], C = [], N = [], I = [], ku = 1 / SLIKE.length;
       for (const [a, l] of low ? [[0.3, 0.2], [1.87, -0.2]] : [[0.3, 0.22], [1.347, -0.22], [2.394, 0.22]]) {   // (their tops leaning out of the middle, each to its own side, as a tuft's blades do: seen from above no bare cross)
@@ -499,7 +499,7 @@
       const step = Math.round(TRAVA.ch / (low ? 1 : 2) / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color();
       for (let i0 = 0; i0 < T.N - 1; i0 += step) {
         const i1 = Math.min(T.N - 1, i0 + step), L = [], im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
-        for (let n = Math.round((i1 - i0) * T.ds * 2 * TRAVA.reach * TRAVA.per * (low ? 0.4 : 1)); n-- > 0;) {
+        for (let n = Math.round((i1 - i0) * T.ds * 2 * TRAVA.reach * TRAVA.per * (low ? 0.4 : mid ? 0.6 : 1)); n-- > 0;) {
           const f = i0 + R() * (i1 - i0), i = Math.min(T.N - 2, Math.floor(f)), s = R() < 0.5 ? -1 : 1, e = 0.5 + TRAVA.reach * Math.pow(R(), 1.35), r1 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m0 = R();
           const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), wood = vrLCf(X, Z, 1) > 0.5, leaves = wood && g[0] - g[1] > 0.15 * g[0], k = tn(X, Z);   // (leaves: the brown litter under the beeches, by the ground's own colour)
           if (leaves ? r3 < 0.55 || e < 1.5 : sstep(0.05, 0.12, g[1] - g[2]) < 0.12 + 0.6 * r3) continue;   // (few plants in the shade of the beeches, none on bare ground)
@@ -524,7 +524,7 @@
       root.add(grp);
       // (cam null: no car, the pose the world test looks at: all there, whatever the camera saw last)
       return { sum, upd(cam) { const key = out.seasonKey, snow = key === 'winter'; TOP.value = snow ? 0 : 1; TRAVA.uCvet.value = key === 'autumn' ? 0 : 1; for (const { m, r } of M) { const q = m.position, p = cam && cam.position; m.visible = !snow && (!p || Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < far + r);
-        if (!low) m.geometry.setDrawRange(0, p && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) > 38 + r ? 12 : 18); } } };   // (farther off two planes of the three)
+        if (!low) m.geometry.setDrawRange(0, p && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) > (mid ? 8 : 38 + r) ? 12 : 18); } } };   // (farther off two planes of the three; on SREDNJA everywhere but in the stretch the car is in)
     }
 
     /* ---- the ridge's meadows (above ~1195 m): on the photograph from the top of the monument (docs/zasluge/sipka.md, »Пътят към Шипка«) the grass along the
