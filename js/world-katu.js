@@ -446,9 +446,9 @@
         '{ float es = (1.0 - wr) * (1.0 - smoothstep(0.62, 0.86, vKn.y)) * (1.0 - smoothstep(40.0, 120.0, vGd / ' + KTDZ() + '));',   // (the ground on a steep face, where its picture, laid on from above, is drawn out: clods and small stones, lit from above)
         '  if (es > 0.0) { vec2 eq = vec2(vKp.x - vKp.z, vKp.y * 1.4); diffuseColor.rgb *= 1.0 + es * ((gNoise(eq * 1.7 + 3.0) - gNoise(eq * 1.7 + vec2(3.0, 3.4))) * 0.55 + (gNoise(eq * 5.7) - gNoise(eq * 5.7 + vec2(0.0, 0.5))) * 0.5 + (gNoise(eq * 0.6 + 9.0) - 0.5) * 0.24); }',
         '  if (wr > 0.0) { vec3 rk = vSk.rgb;', ktRockGl(0, 'rk'), '  diffuseColor.rgb = mix(diffuseColor.rgb, rk, wr) * (1.0 - 0.5 * wr * (1.0 - wr)); } }', '#include <alphamap_fragment>'].join('\n'))
-        // (how much rock is worked out first: where there is nothing but rock, the picture of the ground under it is not read (rain, snowfall, the cheaper shadows))
+        // (how much rock is worked out first: where there is nothing but rock, the picture of the ground under it is not read; a little inside its edge, so that four neighbouring pixels always go the same way and the picture's size is chosen right)
         .replace('float pkE = 0.0', 'float wr = vSk.a < 0.003 ? 0.0 : vSk.a > 0.81 ? 1.0 : smoothstep(0.3, 0.5, vSk.a + (gNoise(vKp.xz * 0.8 + vKp.y * vec2(0.5, 0.9)) - 0.5) * 0.4 + (gNoise(vKp.xz * 2.9 + vKp.y * vec2(2.1, 1.3)) - 0.5) * 0.22);\nfloat pkE = 0.0')
-        .replace(/(\nvec4 pkT = ktMT)([\s\S]*?)(\n#endif\s*#include <color_fragment>)/, (q, a, b, c) => '\n#ifdef KTGR\nif (wr < 1.0 || !KTGB)\n#endif\n{' + a + b + '\n}' + c);
+        .replace(/(\nvec4 pkT = ktMT)([\s\S]*?)(\n#endif\s*#include <color_fragment>)/, (q, a, b, c) => '\nfloat ktSkF = 0.81 + 2.0 * fwidth(vSk.a);\nif (wr < 1.0 || vSk.a < ktSkF)\n{' + a + b + '\n}' + c);
       if (sh.fragmentShader.indexOf('float wr =') < 0) throw new Error('ktFaceLook'); };
     m.customProgramCacheKey = () => key + 'ktFace' + ktKey();
     return m;
