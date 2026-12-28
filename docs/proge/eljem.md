@@ -223,3 +223,35 @@ Samo najnižja raven podrobnosti; na visoki so mreže, slike in senčilniki nesp
 `golden.test.js` se ujema v vseh sedmih primerih. `world.test.mjs` (stara referenca) in `ograje.test.mjs` (43 razlik v skupni `js/data/ograje.js`) sta rdeča enako kot pred tem krogom.
 
 Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`; NIZKA pred pocenitvijo in po njej: `eljem/nizka-*.jpg`. Pari `main` ace6046 (levo) in veja (desno) z istih mest: `eljem/main-veja/`.
+
+## Videz, krog 4 (28. 12. 2026): značaj kraja
+
+Samo videz (`js/world-eljem.js`); trasa, višine, širine, ograja, prag pred vrati in fizika so nespremenjeni. Vse stoji za ograjo in v obstoječih snoveh; nova je ena mreža (kos trave ob amfiteatru).
+
+| Kaj | Zdaj v igri | Podlaga |
+|---|---|---|
+| Zeleni pas ob amfiteatru | trava z nizkim kamnitim robom, okoli 430 m od starta na levi; cesta vidi le vzhodni konec, ostalo je za amfiteatrom | obris [OSM] pot 218657206 (`landuse=village_green`); barva trave in rob sta domneva; dreves OSM nima, zato jih ni |
+| Mize pred lokali | senčniki, mize in stoli pri štirih točkah: 436, 518 in 536 m na desni, 788 m na levi; brez imen in napisov | lega ob cesti [OSM] (`amenity=cafe`, `restaurant`); oblika, barve in število miz so domneva. Točke so v igri deloma na bankini, zato mize stojijo za ograjo v isti višini ceste |
+| Ravne strehe | satelitski krožniki, rezervoarji za vodo in vrvi s perilom na hišah do 24 m od ograje; na NIZKI manj perila in preprostejše oblike | domneva: vira z odprto licenco nisem našel |
+
+Opuščeno: žive meje iz opuncij med parcelami. OSM jih nima in odprtega vira zanje ni bilo.
+
+### Meritve (28. 12. 2026)
+
+NIZKA, 480 × 270, programsko risanje, kamera za avtom, izmenično z `main` ace6046 (veja združena z njim), riše ena stran naenkrat; mediana 304 meritev, pri 520, 900 in 1500 m 256:
+
+| Mesto | `main` | zdaj | zdaj proti `main` |
+|---|---|---|---|
+| 450 m | 54,5 ms | 49,9 ms | −8 % |
+| 520 m | 52,3 ms | 48,1 ms | −8 % |
+| 778 m | 48,3 ms | 41,2 ms | −15 % |
+| 900 m | 51,0 ms | 44,8 ms | −12 % |
+| 1050 m | 46,2 ms | 43,9 ms | −5 % |
+| 1500 m | 47,4 ms | 43,8 ms | −8 % |
+| 2700 m | 42,3 ms | 33,9 ms | −20 % |
+
+`perf.test.mjs` (NIZKA, 844 × 390): 108 klicev (največ 131), 226 tisoč oglišč (največ 403 tisoč); v krogu 3 je bilo 107 (131) in 222 tisoč (395). Cel svet proge: 408 kosov, 844.667 oglišč (prej 407 in 804.693).
+
+Rdeča ostaneta `world.test.mjs` (stara referenca) in `ograje.test.mjs` (istih 43 razlik kot v krogu 3, čaka `barkind --zapisi eljem`).
+
+Pari `main` ace6046 (levo) in veja (desno), dan in dež, visoka in NIZKA: veja `slike/eljem-2712`, mapa `eljem/krog4/`.

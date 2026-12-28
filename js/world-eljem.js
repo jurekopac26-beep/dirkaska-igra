@@ -662,6 +662,25 @@
         } else ploskev(u0, u1, v0, v1);
         return yp;
       };
+      // the small things on a flat roof of a house by the road (assumed; docs/proge/eljem.md, »Videz, krog 4«): a dish, a water tank, a washing line, in the corners the room on the roof leaves free
+      const naStrehi = (u0, u1, v0, v1, yp, l, m, sm) => {
+        const h = (k) => crH(bx + k * 1.3, bz - k * 2.1, sm), u = l ? u1 - 0.85 : u0 + 0.85, kv = [0, 1].map(k => (m === !k ? v1 - 0.85 : v0 + 0.85)), n = nizka ? 5 : 8, KOV = [0.5, 0.5, 0.54];
+        if (h(1) < 0.5) {   // the dish on its short mast, turned to the south and up
+          const [x, , w] = M(u, 0, kv[0]), r = 0.42 + 0.12 * h(2), y = yp + 0.85, a = (h(3) - 0.5) * 0.5, N0 = [Math.sin(a) * 0.76, 0.65, Math.cos(a) * 0.76], E0 = [Math.cos(a), 0, -Math.sin(a)], F0 = [N0[1] * E0[2], N0[2] * E0[0] - N0[0] * E0[2], -N0[1] * E0[0]];
+          const q = (k) => { const t = k / n * TAU, c = Math.cos(t) * r, d = Math.sin(t) * r; return [x + E0[0] * c + F0[0] * d, y + F0[1] * d, w + E0[2] * c + F0[2] * d]; }, sr = [x - N0[0] * 0.13, y - N0[1] * 0.13, w - N0[2] * 0.13], sp = [x - N0[0], y - N0[1], w - N0[2]], zg = [x + N0[0], y + N0[1], w + N0[2]], c0 = [0.74, 0.73, 0.8], c1 = [0.6, 0.59, 0.65], c2 = [0.42, 0.41, 0.45];
+          for (let k = 0; k < n; k++) { g.triO(q(k), q(k + 1), sr, c0, sp, c0, c1); g.triO(q(k), q(k + 1), sr, c2, zg); }
+          box(g, x, yp, w, 0.07, 0.8, 0.07, ang, KOV, null, true);
+        }
+        if (h(4) < 0.42) {   // the tank on its two blocks
+          const [x, , w] = M(u, 0, kv[1]), c = h(5) < 0.6 ? [0.74, 0.73, 0.78] : [0.5, 0.58, 0.68], c1 = c.map(v => v * 1.1); box(g, x, yp, w, 1, 0.28, 0.8, ang, [0.56, 0.52, 0.5], null, true);
+          cyl(g, x, yp + 0.28, w, 0.46, 0.86, nizka ? 6 : 10, c, c1); if (!nizka) cyl(g, x, yp + 1.14, w, 0.2, 0.08, 8, c1, c1);
+        }
+        if (h(6) < (nizka ? 0.18 : 0.34) && v1 - v0 > 6.4) {   // the washing line along the free side
+          const a = (v0 + v1) / 2 - 1.5, y = yp + 1.65, P = (v, y1) => M(u, y1, v), PER = [[0.8, 0.79, 0.86], [0.5, 0.6, 0.76], [0.78, 0.5, 0.42], [0.8, 0.74, 0.56], [0.52, 0.66, 0.56]];
+          for (const v of [a, a + 3]) { const p = P(v, 0); box(g, p[0], yp, p[2], 0.06, 1.72, 0.06, ang, KOV, null, true); }
+          for (let k = 0; k < 4; k++) { if (h(10 + k) < 0.2) continue; const v = a + 0.2 + k * 0.7, b = v + 0.4 + 0.2 * h(20 + k), d = 0.6 + 0.5 * h(30 + k), c = PER[Math.floor(h(40 + k) * 5)], Q = [P(v, y), P(b, y), P(b, y - d), P(v, y - d)]; for (const o of [-9, 9]) kvad(Q, c, B4, M(u + o, y, v)); }
+        }
+      };
       // the long footprint in parts of about 9 m, each with its own height; the taller ones stand out over their neighbours
       const dolgi = Lb >= Wb, D = dolgi ? Lb : Wb, Q = dolgi ? Wb : Lb, nd = clamp(Math.round(D / (8.5 + 3.5 * H(8))), 1, 6), rez = [-D / 2]; for (let k = 1; k < nd; k++) rez.push(-D / 2 + D * (k + (crH(bx, bz + k, 213) - 0.5) * 0.4) / nd); rez.push(D / 2);
       for (let k = 0; k < nd; k++) {
@@ -671,6 +690,7 @@
           const velika = s2 < 0.34, w = velika ? Math.min(4.6, du * 0.45) : 2.4, e = velika ? Math.min(5.5, dv * 0.6) : 2.7, l = crH(bx, bz + k, 208) < 0.5, m = crH(bx + k, bz, 209) < 0.5, x0 = l ? u0 + 0.24 : u1 - 0.24 - w, z0 = m ? v0 + 0.24 : v1 - 0.24 - e;
           blok(x0, x0 + w, z0, z0 + e, velika ? 0.9 : 0.75, yp - 0.04, c.map(v => Math.min(0.84, v * 1.03)), [1, 1, 1, 1], sm + 5, 0.22);
         }
+        if (blizu && Math.min(du, dv) > 4.4) naStrehi(u0, u1, v0, v1, yp, crH(bx, bz + k, 208) < 0.5, crH(bx + k, bz, 209) < 0.5, sm + 9);
       }
     };
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
@@ -748,6 +768,27 @@
     // the race day beside the road: fences, closures, marshals, the officials' canopies (js/world-eljem-dan.js; before the trees, which keep off it)
     if (World.ext.eljemDan) World.ext.eljemDan({ scen, CR, gy: nrGround, nearDD: (x, z) => nrNear(x, z).dd, excluded, exclPush, naSR, sStart, sFin });
 
+    /* ---- the pavement tables of the cafes and restaurants that OpenStreetMap has by the road (four points; the names are left out). OSM gives the point only: the parasols, the tables
+       and the chairs are assumed. The road here is wider than the street, so a terrace stands behind the barrier abreast of its point ---- */
+    let nTer = 0; const terase = [];
+    {
+      const SENC = [[0.8, 0.78, 0.82], [0.78, 0.68, 0.56], [0.74, 0.44, 0.36], [0.44, 0.56, 0.72]], LES = [0.5, 0.4, 0.33], MIZA = [0.72, 0.7, 0.74], KOV = [0.6, 0.59, 0.62];
+      for (const [px, pz, sd] of [[541.7, -609.5, 1], [626.2, -607.1, 1], [642.4, -616.3, 1], [638.9, -858.3, -1]]) {
+        const i = nrNear(px, pz).i; if (i < 0) continue;
+        const c0 = SENC[Math.floor(crH(px, pz, 301) * 4)], rot = T.hd[i], br = sd > 0 ? T.br[i] : T.bl[i];
+        for (let r = 0; r < 2; r++) for (let k = -1; k <= 1; k++) {
+          const u = k * 3.7 + (crH(k, r + px, 302) - 0.5) * 0.7, o = sd * (br + 3.6 + r * 3.5 + (crH(k + px, r, 303) - 0.5) * 0.6), x = T.px[i] + T.nx[i] * o + T.tx[i] * u, z = T.pz[i] + T.nz[i] * o + T.tz[i] * u, n = nrNear(x, z);
+          if (n.i < 0 || n.dd < 2.6 || [[0, 0], [1.7, 0], [-1.7, 0], [0, 1.7], [0, -1.7]].some(([a, b]) => excluded(x + a, z + b) || naSR(x + a, z + b))) continue;
+          const g = scen.get(x, z), y = nrGround(x, z) - 0.03, a0 = crH(x, z, 304) * TAU; nTer++;
+          cyl(g, x, y, z, 0.035, 2.3, 4, KOV); cone(g, x, y + 2.05, z, 1.45, 0.5, nizka ? 6 : 8, c0, c0.map(v => Math.min(0.86, v * 1.1)), a0); if (!nizka) cyl(g, x, y + 1.93, z, 1.45, 0.13, 8, c0.map(v => v * 0.88));
+          cyl(g, x, y + 0.7, z, 0.4, 0.05, nizka ? 5 : 8, MIZA, MIZA);
+          for (let q = 0; q < 3; q++) { const a = a0 + q / 3 * TAU, ca = Math.cos(a), sa = Math.sin(a), X = x + ca * 0.85, Z = z + sa * 0.85; box(g, X, y, Z, 0.4, 0.45, 0.4, a, LES, null, true); if (!nizka) box(g, X + ca * 0.18, y + 0.45, Z + sa * 0.18, 0.05, 0.42, 0.4, a, LES, null, true); }
+          terase.push([x, z, 1.6]);
+        }
+      }
+      for (const t of terase) exclPush(...t);
+    }
+
     /* ---- the square, the garden and the park beside the road by their OpenStreetMap outlines (the user, 23. 12. 2026: »B tlak in zelenje po
        obrisih«): a square with `surface: paved` (1508 m2, d ~485-570 m on the left), a small garden (d ~674-704 m on the left, all of it between the road and its wall: grass only) and a park (d ~2129-2179 m
        on the right). OSM gives the outline and »paved« only: the slabs' size and colour, the kerb and the grass are an approximation. A thin sheet
@@ -755,7 +796,8 @@
     const PLO = [
       { kind: 0, pts: [[590.2, -625], [598.2, -620.9], [603.4, -619.1], [609.7, -617.1], [614.4, -617.1], [618.3, -617.3], [624, -619.2], [630.1, -624.1], [634.9, -628.5], [636.9, -634.8], [638.1, -641.5], [637.7, -646.9], [637.3, -651.5], [634.7, -655.7], [624.9, -657.5], [613.8, -657.9], [612.3, -658.1], [608.8, -655.6], [601.9, -649.9], [593.5, -643.8]], ang: -0.66 },
       { kind: 1, pts: [[626.1, -770.8], [633.2, -765.5], [631.5, -749], [638.1, -742], [632.1, -738.3], [628.7, -745.4]], ang: 0 },
-      { kind: 1, pts: [[1001.7, -2129.8], [1043.5, -2116.7], [1036.9, -2171.1], [1018.7, -2176.5]], ang: -0.3, sadi: [[1012, -2134, 1], [1024, -2128.5, 0], [1037, -2124, 1], [1019, -2146, 3], [1033, -2141, 2], [1023.5, -2158, 0], [1034, -2157.5, 3], [1025, -2170, 1]] }];
+      { kind: 1, pts: [[1001.7, -2129.8], [1043.5, -2116.7], [1036.9, -2171.1], [1018.7, -2176.5]], ang: -0.3, sadi: [[1012, -2134, 1], [1024, -2128.5, 0], [1037, -2124, 1], [1019, -2146, 3], [1033, -2141, 2], [1023.5, -2158, 0], [1034, -2157.5, 3], [1025, -2170, 1]] },
+      { kind: 1, pts: [[534.2, -625.3], [521.6, -628.9], [506.2, -633.7], [493.9, -640.1], [482.7, -649.5], [475, -659.5], [468.7, -670.5], [464.7, -683.9], [462.7, -695.1], [463.4, -707.9], [465.2, -719.5], [469.6, -731.7], [477.5, -744.2], [487.2, -754.9], [480.4, -760.6], [484.9, -766.3], [496.7, -754.7], [481.9, -739.7], [475.1, -728.9], [469.6, -717.2], [468.9, -703.4], [470, -687], [474.2, -672], [480.5, -661.2], [488.2, -651.3], [498.9, -643.2], [510, -638.1], [524, -633.7], [534.6, -631.7]], ang: 0, zunaj: 1 }];   // (the strip of green between the road and the amphitheatre, OSM landuse=village_green, d ~430 m on the left; no trees in OSM, so none here)
     const naPl = (x, z) => PLO.some(o => inPoly(o.pts, x, z));
     let nPlo = 0;
     {
@@ -763,7 +805,7 @@
       const yP = (x, z) => { const n = nrNear(x, z), sd = n.lat > 0 ? 1 : -1, i = n.i, dd = n.dd; let y = nrGround(x, z) + 0.06; if (i >= 0 && dd < 3.2) { const v = n.hn + vergeAt(i, sd, dd > 0 ? (sd > 0 ? T.br[i] : T.bl[i]) + dd : n.d); y = dd > 0 ? Math.max(y, v) : v; } return y + 0.07; };
       const rezi = (pl, f) => { const o = []; for (let k = 0; k < pl.length; k++) { const a = pl[k], b = pl[(k + 1) % pl.length], fa = f(a), fb = f(b); if (fa >= 0) o.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } } return o; };   // (the part of a polygon where f >= 0)
       const KERB = [0.64, 0.61, 0.55];
-      for (const { kind, pts, ang } of PLO) {
+      for (const { kind, pts, ang, zunaj } of PLO) {   // (zunaj: only beyond the barrier, and cut finely along the side street)
         const ca = Math.cos(ang), sa = Math.sin(ang), [cx, cz] = pts[0], cell = kind ? 2 : 1.5;
         const L = pts.map(([x, z]) => [(x - cx) * ca + (z - cz) * sa, -(x - cx) * sa + (z - cz) * ca]), W = (u, v) => [cx + u * ca - v * sa, cz + u * sa + v * ca];
         const us = L.map(q => q[0]), vs = L.map(q => q[1]);
@@ -771,14 +813,17 @@
           if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.2, 0.62, m) * 0.95, w = 0.96 + (q - 0.5) * 0.26; return [lerp(0.64, 0.84, t) * w, lerp(0.63, 0.77, t) * w, lerp(0.54, 0.74, t) * w]; }   // (watered grass, dry in patches)
           const k = 0.97 + crH(iu, iv, 31) * 0.04 + (n1(x, z) - 0.5) * 0.1; return [0.76 * k, 0.73 * k, 0.72 * k]; };   // (pale slabs: ejTlak)
         for (let iu = Math.floor(Math.min(...us) / cell); iu * cell < Math.max(...us); iu++) for (let iv = Math.floor(Math.min(...vs) / cell); iv * cell < Math.max(...vs); iv++) {
-          const u0 = iu * cell, v0 = iv * cell;
-          let pl = L; for (const f of [q => q[0] - u0, q => u0 + cell - q[0], q => q[1] - v0, q => v0 + cell - q[1]]) if (pl.length) pl = rezi(pl, f);
+         const kosi = zunaj && [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]].some(([a, b]) => naSR(...W((iu + a) * cell, (iv + b) * cell))) ? 6 : 1, ce = cell / kosi;
+         for (let ku = 0; ku < kosi; ku++) for (let kv = 0; kv < kosi; kv++) {
+          const u0 = iu * cell + ku * ce, v0 = iv * cell + kv * ce;
+          let pl = L; for (const f of [q => q[0] - u0, q => u0 + ce - q[0], q => q[1] - v0, q => v0 + ce - q[1]]) if (pl.length) pl = rezi(pl, f);
           if (pl.length < 3) continue;
-          pl = rezi(pl.map(q => W(q[0], q[1])), q => { const n = nrNear(q[0], q[1]); return n.i < 0 ? 1 : n.d - T.wAt(n.i) - 0.9; }); if (pl.length < 3) continue;
+          pl = rezi(pl.map(q => W(q[0], q[1])), q => { const n = nrNear(q[0], q[1]); return n.i < 0 ? 1 : zunaj ? n.dd - 0.25 : n.d - T.wAt(n.i) - 0.9; }); if (pl.length < 3) continue;
           let mx = 0, mz = 0; for (const q of pl) { mx += q[0] / pl.length; mz += q[1] / pl.length; }
           if (naSR(mx, mz)) continue;
           const g = (kind ? zeC : plC).get(mx, mz), m1 = 1 / (kind ? 3 : 4.8), uv = (q) => [((q[0] - cx) * ca + (q[2] - cz) * sa) * m1, (-(q[0] - cx) * sa + (q[2] - cz) * ca) * m1], V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);
           for (let k = 1; k + 1 < V.length; k++) { g.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]], [uv(V[0]), uv(V[k]), uv(V[k + 1])]); nPlo++; }
+         }
         }
         if (kind) for (let k = 0; k < pts.length; k++) {   // the low stone kerb round the green
           const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 3);
@@ -960,7 +1005,7 @@
     })();
     scen.addTo(sceneryGroup, hMat, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo, terase: nTer };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
