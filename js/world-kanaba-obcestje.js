@@ -465,11 +465,22 @@
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
+  /* ---- fields on the slopes and the view into the valley (docs/proge/kanaba.md, »Krog 4«) ----
+     Where ESA WorldCover 2021 has cropland within 450 m of the road, the ground's own shader draws the hill terraces of Kigezi: a bank under grass at every step of
+     the height and between the banks plots in the colours of the crops. No meshes and no texture reads; the attribute kv carries the share of cropland and the height. */
+  const FLD = { x0: -3240, z0: -1860, cell: 20, nx: 200, rows: [[5,30,1,45,2],[6,28,4,43,6],[7,29,3,43,6],[8,42,7],[9,41,7],[12,42,6],[13,42,11],[14,43,10,54,1],[15,44,6,52,5,59,1],[16,17,2,45,16,62,1,66,2,72,2],[17,16,3,49,7,57,4,66,2,73,3],[18,17,2,49,1,52,5,58,3,67,2,73,6],[19,52,10,68,1,75,5],[20,53,6,60,2,67,2,76,6],[21,54,9,68,1,78,4],[22,55,7,68,4,77,5],[23,36,2,54,9,64,1,68,7,78,4],[24,37,1,56,7,69,1,71,3,78,4],[25,56,7,77,5],[26,57,6,76,6],[27,60,4,78,5],[28,60,4,78,4],[29,39,1,62,2,80,3],[30,82,2],[33,10,2,18,1,81,1],[34,9,4,14,1,17,2,77,3,81,2],[35,14,5,77,7],[36,13,5,45,1,79,5],[37,11,5,34,2,44,1,78,6],[38,11,8,76,7],[39,11,8,76,6],[40,9,10,76,7],[41,8,9,48,1,77,6],[42,8,10,45,2,48,1,78,5],[43,9,9,39,3,46,2,80,3],[44,9,2,13,5,39,10,81,2],[45,10,8,38,12,82,1],[46,3,1,13,5,39,10,78,3],[47,14,3,38,1,40,2,43,5,77,5],[48,14,2,38,2,44,3,76,5],[49,15,3,37,3,76,5],[50,12,1,15,3,26,1,38,2,44,3,56,1,77,1,81,3],[51,11,4,16,1,26,2,33,2,38,2,43,4,52,1,78,1,82,2],[52,14,3,26,2,33,2,38,2,43,4,83,1],[53,32,3,37,3,42,4,83,2],[54,30,1,32,3,37,1,41,6,53,3,57,2,83,3],[55,16,1,30,1,44,6,53,6,84,1],[56,16,1,38,1,46,5,52,1,54,2],[57,14,3,48,4,54,1],[58,45,2,49,3],[59,14,2,44,3,50,1,85,2],[60,13,4,43,4,70,1,72,3,85,2],[61,13,3,43,4,48,3,63,4,69,2,72,1,85,2],[62,43,8,64,4],[63,43,7,65,3],[64,45,1,61,1,66,2],[65,61,1],[66,56,1],[67,28,2,56,1],[68,53,2,76,1],[73,89,1,91,1]] };
+  const fldSet = new Set(); for (const [j, ...r] of FLD.rows) for (let q = 0; q < r.length; q += 2) for (let i = r[q]; i < r[q] + r[q + 1]; i++) fldSet.add(j * FLD.nx + i);
+  const fld = (x, z) => { const a = (x - FLD.x0) / FLD.cell - 0.5, b = (z - FLD.z0) / FLD.cell - 0.5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, c = (m, n) => (fldSet.has(n * FLD.nx + m) ? 1 : 0);
+    return i < 0 || i >= FLD.nx - 1 ? 0 : (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v; };
+  const NJIVE = 'if ( vKv.x > 0.05 ) { float nw = smoothstep( 0.3, 0.46, vKv.x + ( kb.b - 0.5 ) * 0.4 ), nh = vKv.y / 2.4 + kb.b * 0.32, ni = floor( nh ), nf = nh - ni;\n' +
+    'float nr = fract( sin( ni * 12.99 + floor( ( vUv.x * 0.83 + vUv.y * 0.56 ) / 2.6 + fract( ni * 0.37 ) * 5.0 ) * 78.23 ) * 437.5 );\n' +
+    'vec3 nc = nr < 0.2 ? vec3( 0.44, 0.3, 0.21 ) : nr < 0.42 ? vec3( 0.42, 0.5, 0.23 ) : nr < 0.64 ? vec3( 0.27, 0.39, 0.18 ) : nr < 0.76 ? vec3( 0.54, 0.53, 0.28 ) : nr < 0.86 ? vec3( 0.5, 0.41, 0.26 ) : vec3( 0.34, 0.46, 0.2 );\n' +
+    'kq = mix( kq, mix( kq * vec3( 0.62, 0.72, 0.6 ), mix( nc * ( 0.6 + 0.8 * ka.g ), kq, 0.3 ), smoothstep( 0.14, 0.24, nf ) * ( 1.0 - smoothstep( 0.95, 1.0, nf ) ) ), nw ); }\n';
   function groundLow(m, t) {   // (every tier: the ground beyond the verge from two reads; own whole: the shared ground's grit, relief and glints are not worked out only to be painted over; its snow and the merged scenery, steep 2, keep the vertices' colour)
     m.map = t; m.customProgramCacheKey = () => 'kanabaTlaN';
     m.onBeforeCompile = (sh) => { sh.vertexShader = TLA_V(sh.vertexShader).replace('attribute vec3 kv;', 'attribute vec3 kv;\nattribute float steep;\nvarying float vSteep;').replace('vKv = kv;', 'vKv = kv; vSteep = steep;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSteep;\n' + TLA_F).replace('#include <map_fragment>', '')
-        .replace('#include <color_fragment>', LOW + 'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, 1.0 ), kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
+        .replace('#include <color_fragment>', LOW + 'vec3 kq = kClump( kGrass( vColor.rgb, ka, kb ), kb.b, 1.0 );\n' + NJIVE + 'diffuseColor.rgb *= mix( mix( kq, kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
     m.needsUpdate = true;
   }
   function vergeMat(m, t) {
@@ -515,11 +526,14 @@
     for (const g of ter) { const p = g.attributes.position, n = g.attributes.normal, C = g.attributes.color, A = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let e = 0; const q = near(x, z);
         if (q) { const b = Math.abs(q.lat) - bar(q.i, q.sd), up = p.getY(i) - T.hy[q.i]; if (b < 45) e = sst(0.3, 0.9, up) * sst(0.93, 0.76, n.getY(i)) * Math.max(sst(13, 5, b) * (0.62 + 0.5 * vn(q.s, 47, 3)), sst(36, 18, b) * (0.04 + 0.24 * vn(q.s, 61, 4))); e = Math.max(e, 0.75 * home(x, z) * sst(0.82, 0.94, n.getY(i))); }
-        A[i * 3] = A[i * 3 + 1] = 99; A[i * 3 + 2] = e;
+        A[i * 3] = fld(x, z); A[i * 3 + 1] = p.getY(i); A[i * 3 + 2] = e;
         if (C && C.count === p.count) { const f = 0.17 * sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)); if (f > 0) C.setXYZ(i, C.getX(i) * (1 - f), C.getY(i) * (1 - f), C.getZ(i) * (1 - f)); } }   // (leaf litter and shade: as dark as the verge in the forest)
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     const cuts = gm && CUT ? cutBuild(gm, root) : 0;
-    const lo = API.LOD.tier < 2; if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
+    const lo = API.LOD.tier < 2;
+    const VP = []; for (let i = 0; i < T.N; i += 4) VP.push(T.px[i], T.pz[i], sst(2330, 2560, i * T.ds));   // (above the village the road opens to the valley: the haze stands farther off, by the place on the road)
+    out.fogAt = (x, z) => { let d = 1e12, k = 0; for (let i = 0; i < VP.length; i += 3) { const a = VP[i] - x, b = VP[i + 1] - z, e = a * a + b * b; if (e < d) { d = e; k = VP[i + 2]; } } return 1 + k; };
+    if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
   }
   const baseV = LK.extra;
   LK.extra = function (o) { const r = baseV ? baseV.call(this, o) : undefined; if (T && o && o.root && o.tMat && o.out) API.ownRnd(() => tla(o)); return r; };
