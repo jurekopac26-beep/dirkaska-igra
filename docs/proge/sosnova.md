@@ -124,3 +124,48 @@ Luč: moč sonca `sunI` je 1,18 (prej 1,0). Zapisana ura 16 ne obvelja, ker jo `
 
 **Za skupne datoteke (tretji krog):** prosti skladi gum ob robu nimajo sence ob tleh, ker jih `js/world-rbring.js` postavi šele po kavlju proge; odprte točke drugega kroga ostajajo.
 
+
+## Popis razlik, četrti krog: značaj kraja (28. 12. 2026)
+
+Dirkališče leži med obdelovanimi travniki in peščenimi borovimi gozdovi. Vir je samo OSM; odprtih fotografij ni bilo mogoče prenesti, zato so podrobnosti košnje, bal in vresja domneva. Oblika proge, višine, širine in fizika ostajajo, kakor so bili.
+
+| Kaj | V resnici (vir) | Tretji krog | Zdaj |
+| --- | --- | --- | --- |
+| Travnik vzhodno od proge | obdelovan travnik (OSM w319703926, `landuse=meadow`, `meadow=agricultural`); ograja dirkališča OSM w1532982736 | ista zelena trata kot ob cesti | pokošen: svetlejše strnišče, 3-metrske redi izmenično svetle in temne, vrstica slame med njimi, na SREDNJI in VISOKI še kolesnice (vzorec je domneva) |
+| Trava za ograjami dirkališča | površina OSM; da je košena, je domneva | enaka kot pred ograjo | pokošena v drugi smeri kot vzhodni travnik; ob ograjah, potoku in stebrih daljnovodov ostane visoka |
+| Bale sena | domneva (iz `meadow=agricultural`) | jih ni | 17 okroglih bal v vrstah po redeh, najmanj 12 m od ceste |
+| Gozdni rob | borov gozd (OSM) na pesku; pesek na robu in vresje sta domneva | podrast brez cvetja | svetel pesek med travo in na robu cvetoče vresje |
+
+Bale, vresje in košnja ne dodajo slike in ne samostojnega klica risanja; več klicev kot na `main` je iz prejšnjih krogov.
+
+Namerno izpuščeno: 40-metrski dimnik južno od proge (OSM, 70 m vzhodno in 208 m južno od starta) smo postavili in preverili na 14 mestih; kamera za avtom ga nikjer ne pokaže, zato ga ni.
+
+**Meritve proti `main` (`1c313ed`; isti stroj, 844 × 390, stoječ avto brez tekmecev, kamera za avtom, programsko risanje; izmenični zagoni, riše vedno samo ena stran; mediana):**
+
+| Mesto | NIZKA suho: `main` → zdaj (ms) | Razlika | NIZKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 162 → 146 | −9,8 % | 166 → 155 | −6,6 % | 130 → 144 | 449 → 452 |
+| 300 m | 145 → 135 | −6,7 % | 148 → 141 | −4,5 % | 115 → 120 | 411 → 378 |
+| 550 m | 115 → 120 | +4,1 % | 119 → 126 | +5,6 % | 117 → 117 | 333 → 295 |
+| 700 m | 116 → 122 | +5,2 % | 117 → 129 | +10,0 % | 94 → 102 | 321 → 319 |
+| 1.000 m | 116 → 110 | −5,3 % | 119 → 123 | +4,1 % | 137 → 140 | 428 → 416 |
+| 1.120 m | 133 → 131 | −1,9 % | 136 → 144 | +5,9 % | 109 → 132 | 322 → 371 |
+| 1.400 m | 154 → 145 | −6,4 % | 159 → 153 | −3,5 % | 133 → 158 | 399 → 462 |
+| 1.660 m | 139 → 134 | −3,3 % | 142 → 141 | −1,1 % | 155 → 165 | 545 → 531 |
+
+NIZKA: pet izmeničnih zagonov po 9 sličic. Najtežje je 700 m v dežju; ločena meritev iste kode v osmih zagonih je dala +6,4 % (550 m: +4,8 %).
+
+| Mesto | VISOKA: tretji krog → zdaj (ms) | Razlika | VISOKA: `main` → zdaj (ms) | Razlika |
+| --- | --- | --- | --- | --- |
+| 550 m | 455 → 437 | −3,9 % | 149 → 462 | +211,0 % |
+| 700 m | 356 → 351 | −1,6 % | 148 → 335 | +126,6 % |
+| 1.120 m | 453 → 433 | −4,4 % | 149 → 438 | +194,8 % |
+| 1.660 m | 377 → 369 | −2,0 % | 174 → 366 | +110,2 % |
+
+VISOKA (suho, trije zagoni po 5 sličic) proti tretjemu krogu ni počasnejša. Proti `main` je v programskem risanju 2,1- do 3,1-krat počasnejša; to prinašajo prejšnji krogi, na pravi grafični kartici ni izmerjeno.
+
+Med vožnjo na NIZKI (`tests/browser/perf.test.mjs`): povprečno 193 klicev (največ 230) in 448 tisoč oglišč (največ 604 tisoč), v meji.
+
+**Odprto za uporabnika:** ali bale ostanejo (od vseh preverjenih mest se vidijo samo okrog 1.120 m; stikalo `SO_BALE` v `js/world-sosnova.js`).
+
+**Za skupne datoteke (četrti krog):** nič novega; odprte točke prejšnjih krogov ostajajo.
