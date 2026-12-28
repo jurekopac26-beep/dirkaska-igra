@@ -443,7 +443,9 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #s-photo .ph-bar .btn { width: auto; min-width: 44px; min-height: 40px; margin: 0; padding: 0 12px; font-size: clamp(13px, 3.6vh, 16px); background: rgba(8,11,16,.7); }
 #s-photo .ph-bar .btn.off { display: none; }
 #s-photo.hidden .ph-top, #s-photo.hidden .ph-bar { display: none; }
-#btn-rescue { position: absolute; z-index: 6; left: 50%; top: 58%; transform: translateX(-50%); padding: 10px 18px; border-radius: 22px; border: 2px solid var(--lcd); background: rgba(14,18,25,.8); color: var(--lcd); font: 700 italic 15px/1 var(--f-ui); }
+/* Na progo: at the bottom between the driving buttons, clear of the car; upright there is no room between them: just over them */
+#btn-rescue { position: absolute; z-index: 6; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); padding: 10px 18px; border-radius: 22px; border: 2px solid var(--lcd); background: rgba(14,18,25,.8); color: var(--lcd); font: 700 italic 15px/1 var(--f-ui); }
+#hud.pol ~ #btn-rescue { bottom: auto; top: 58%; }   /* (the police: the radio and the damage strip are at the bottom) */
 
 /* ================= SCREENS ================= */
 .screen { position: absolute; inset: 0; z-index: 10; display: none; align-items: center; padding: calc(10px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl)); }
@@ -611,6 +613,7 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
   #touch { --cw: clamp(70px, 21.5vw, 104px); --ch: clamp(100px, 32vw, 150px); --cb: calc(18px + var(--sb)); }
   #c-wheel { width: clamp(120px, 44vw, 190px); height: clamp(120px, 44vw, 190px); bottom: calc(14px + var(--sb)); }
   #tilt-ind { bottom: calc(12px + var(--cb) + var(--ch)); }
+  #btn-rescue { bottom: calc(18px + var(--sb) + clamp(120px, 44vw, 190px) + 10px); }   /* (over the buttons and the wheel) */
   .screen { padding: calc(12px + var(--st)) calc(10px + var(--sr)) calc(12px + var(--sb)) calc(10px + var(--sl)); }
   #s-title { justify-content: center; }
   .title-panel, .small-panel, .set-panel, .res-panel { width: 100%; }
