@@ -38,6 +38,16 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return t;
   }
 
+  /* a mesh fence (def.mreze), one tile = 3 m x its height: diamond mesh, a tension wire at the top, middle and bottom, a steel post; the wires a
+     little wider than real ones, or nothing would be left of them at the chase camera's distance */
+  function mrezaTex(an) {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = 'rgba(170,176,178,0.16)'; x.fillRect(0, 0, S, S);
+    x.strokeStyle = 'rgba(188,194,196,0.75)'; x.lineWidth = 2.2; x.beginPath(); for (let k = -S; k < S; k += 32) { x.moveTo(k, 0); x.lineTo(k + S, S); x.moveTo(k + S, 0); x.lineTo(k, S); } x.stroke();
+    x.fillStyle = 'rgba(186,191,193,0.85)'; for (const y of [2, 125, 246]) x.fillRect(0, y, S, 6);
+    x.fillStyle = 'rgba(150,156,158,1)'; x.fillRect(0, 0, 7, S); x.fillStyle = 'rgba(104,110,112,1)'; x.fillRect(7, 0, 4, S);
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = an; return t;
+  }
+
   // the forest by the road (ESA WorldCover: ~76 % of the 8-60 m band is woods, the land cover 66 % since tools/proga/nring-rastje.py): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
   // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
   const NR_T0 = 2.0, NR_T1 = 4.5;
@@ -637,7 +647,7 @@
           // (not into a building added later: its corner stood in the car, Breidscheid; 3.2 m: the car's half diagonal and room to walk round; the same draws whether it is parked or not)
           if (!way && !nrLateB.some(([bx, bz, L, W, ca, sa]) => Math.abs((x - bx) * ca + (z - bz) * sa) < L / 2 + 3.2 && Math.abs((z - bz) * ca - (x - bx) * sa) < W / 2 + 3.2)) carPk(x, z, rot, col); }
       }
-      const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10); camps.push(excl[excl.length - 1]);
+      const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10); excl[excl.length - 1].breg = true; camps.push(excl[excl.length - 1]);
     }
     for (const q of T.names) {   // the fans' scaffold towers behind the camps (two at the big three, one at the other big places), a banner in their colours on top
       const wgt = FANS[q.n] || 0; if (wgt < 2) continue; const sm = sAt(q.d), side = roomSide(sm);
@@ -948,6 +958,30 @@
     const tk = [new IChunks(nrTreeGeo(0), tMat, 128), new IChunks(nrTreeGeo(1), tMat, 128)];   // near the road: casting shadows (small chunks: the view and the shadow box cull them well)
     const tf = [new IChunks(nrTreeGeo(2), tMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // more than 70 m out: cheaper, no shadows (theirs would fall outside the view), bigger chunks (fewer draws at the top of the view)
     let nTrees = 0, nEdge = 0;
+    /* the wire mesh fences behind the rails (def.mreze), on the ground, one picture strip; none across a road, a car park, a closed road or
+       where something stands (a gap: never moved off its place on the map). The trees keep 0.9 m off (asked after their draws) */
+    const mrO = [new Float32Array(N), new Float32Array(N)]; let nMreze = 0;
+    if (def.mreze) {
+      const mTex = mrezaTex(tex.asphalt.anisotropy || 4), mMat = new THREE.MeshLambertMaterial({ map: mTex, vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.02, side: THREE.DoubleSide }), cells = new Map(); out.ownTex.push(mTex);
+      // (the circles keep whole crowns off: a fence may stand nearer, and between the rail and a spectators' bank)
+      const stoji = (x, z, o) => (eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)) || []).some(e => { const q = e.breg ? (o < 2.5 ? 0 : e.r) : e.r > 6 ? e.r - 5 : e.r > 2 ? e.r - 1.2 : e.r; return (x - e.x) * (x - e.x) + (z - e.z) * (z - e.z) < q * q; });
+      const prosto = (x, z, o) => !stoji(x, z, o) && !naCesti(x, z, 0.4) && !naPark(x, z, 0.4) && !naSpodnji(x, z, 0.5) && !naBoksih(x, z, 0.5) && !(OK && OK.on(x, z, 0.4));
+      let nSt = 0; for (const [sd, h, q] of def.mreze) { const si = sd > 0 ? 1 : 0; let k = 0, pv = null;
+        for (let d = q[0]; d <= q[q.length - 2]; d += 4) {
+          while (k + 4 < q.length && q[k + 2] < d) k += 2;
+          const i = T.idx(sAt(d)); const o = lerp(q[k + 1], q[k + 3], clamp((d - q[k]) / (q[k + 2] - q[k]), 0, 1)), [x, z] = onSide(sAt(d), sd, o);
+          if (!prosto(x, z, o)) { pv = null; continue; }
+          const nn = nrNear(x, z); if (nn.i < 0 || nn.dd < 0.7 || mrO[si][i] > 0) { pv = null; continue; }   // (another leg's rail; already fenced)
+          const y = nrGround(x, z), key = Math.floor(x / 256) + ',' + Math.floor(z / 256); let g = cells.get(key); if (!g) cells.set(key, g = new RB(true));
+          const row = (G, p) => G.row([[p.x, p.y - 0.05, p.z], [p.x, p.y + h, p.z]], [[0.9, 0.9, 0.9], [1, 1, 1]], [[p.u, 0], [p.u, 1]]);
+          const p = { x, y, z, o, g, u: 0 };
+          if (pv && Math.abs(pv.o - o) < 2.5) { p.u = pv.u + Math.hypot(x - pv.x, z - pv.z) / 3; const a = pv.g === g ? pv.r : row(g, pv); p.r = row(g, p); g.link(a, p.r, 0, 1); nMreze++; for (let e = Math.round(4 / ds); e >= 0; e--) mrO[si][(i - e + N) % N] = o; }
+          else p.r = row(g, p);
+          if (++nSt % 2) { const a = T.nx[i] * 0.05, b = T.nz[i] * 0.05, m = (e, v) => [x + a * e, y + v, z + b * e]; const s = g.row([m(-1, 0), m(1, 0)], [[0.8, 0.8, 0.8], [0.8, 0.8, 0.8]], [[0.012, 0], [0.013, 0]]), s1 = g.row([m(-1, h + 0.08), m(1, h + 0.08)], [[1, 1, 1], [1, 1, 1]], [[0.012, 1], [0.013, 1]]); g.link(s, s1, 0, 1); }   // (the post's other face, across the fence: seen along it)
+          pv = p; } }
+      for (const g of cells.values()) { const m = addM(g, mMat); if (m) { m.name = 'mreza'; m.receiveShadow = false; } }
+    }
+    const naMrezi = (x, z) => { if (!def.mreze || nrDist(x, z) > 32) return false; const n = nrNear(x, z); if (n.i < 0) return false; const o = mrO[n.lat > 0 ? 1 : 0][n.i]; return o > 0 && Math.abs(n.dd - o) < 0.9; };
     yield;
     {
       const L = NRC * NRT, maxT = Math.round(150000 * dens), CR0 = [0.3, 0.33, 0.45];   // (crown radius / width of a spruce, beech, bush: the forest floor under it)
@@ -958,7 +992,7 @@
         else if (sp === 1) { const f = P.n6(x + 700, z); c[0] *= lerp(1.14, 0.9, f); c[1] *= lerp(1.1, 0.94, f); c[2] *= lerp(0.8, 1.02, f); }   // fresher or darker beech
         return 1; };
       const clear = (x, z, r) => !excluded(x + r, z) && !excluded(x - r, z) && !excluded(x, z + r) && !excluded(x, z - r);   // (low crowns keep off the spectators, not only their trunks)
-      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { for (const e of nrLate) if (Math.hypot(x - e[0], z - e[1]) < e[2] + (sp === 2 ? wid * 0.4 : 0)) return false; if ((sp === 2 && !clear(x, z, wid * 0.4)) || (OK && OK.on(x, z, 1.5))) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
+      const plant = (sp, far, x, y, z, rot, wid, hgt, c) => { for (const e of nrLate) if (Math.hypot(x - e[0], z - e[1]) < e[2] + (sp === 2 ? wid * 0.4 : 0)) return false; if ((sp === 2 && !clear(x, z, wid * 0.4)) || (OK && OK.on(x, z, 1.5)) || naMrezi(x, z)) return false; if (naCesti(x, z, sp === 2 ? wid * 0.4 : 0) || naPark(x, z, sp === 2 ? wid * 0.4 : 1.5)) return false;   // (no tree on a side road: asked here, after the draws, so that the forest elsewhere stays as it was)
         const s = tint(sp, x, z, c), K = far ? tf : tk; if (s < 1) wid *= 0.62;   // (a dead spruce: a thin crown)
         if (sp < 2) K[sp].add(x, y, z, rot, wid, hgt, c);
         else { c[0] *= 1.25; c[1] *= 1.11; c[2] *= 1.15; if (far) K[1].add(x, y - 0.35 * hgt, z, rot, wid * 1.36, hgt * 1.16, c); else K[1].add(x, y - 0.49 * hgt, z, rot, wid * 1.32, hgt * 1.33, c); }   // bushes and young trees: a beech crown sunk into the ground (no draws of their own)
@@ -1065,7 +1099,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, gates: nGates, dan: dan.n };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, gates: nGates, dan: dan.n, mreze: nMreze };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats; out.okolica = OK;   // (the ground round the houses: js/world-potke.js)
     return out;
   }

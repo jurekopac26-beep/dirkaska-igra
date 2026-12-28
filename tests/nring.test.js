@@ -31,6 +31,15 @@ const named = Object.fromEntries(def.names.map(([nm, x, z]) => [nm, near(x, z)])
     def.rivals === 20 && def.raceRivals === 99 && def.flyStart === true && def.aiPace && def.aiPace.cs > 1, `rivals ${def.rivals}, race ${def.raceRivals}, aiPace ${def.aiPace && def.aiPace.cs}`);
 }
 
+// 1b. the wire mesh fences behind the rails (def.mreze, OpenStreetMap): every run forward along the lap, at least 1.1 m past the barrier, none by
+// the straight's own wooden fence; the 3 m one before Breidscheid on the right
+{
+  const M = def.mreze, D = M.map(([, , q]) => q.filter((v, k) => k % 2 === 0)), O = M.map(([, , q]) => q.filter((v, k) => k % 2 === 1)), km = D.reduce((s, d) => s + d[d.length - 1] - d[0], 0) / 1000;
+  check('mesh fences: runs forward along the lap, 1.1-12.5 m past the barrier, 2 or 3 m high, 7-9 km in all, the 3 m one on the right at 7.2-7.9 km',
+    M.every(([sd, h]) => (sd === 1 || sd === -1) && (h === 2 || h === 3)) && D.every((d, k) => d.length === O[k].length && d.length > 1 && d.every((v, z) => v >= 0 && v < 18080 && (!z || v > d[z - 1]))) && O.every(o => o.every(v => v >= 1.1 && v <= 12.5)) && km > 7 && km < 9
+    && [7200, 7500, 7900].every(m => M.some(([sd, h], k) => sd === 1 && h === 3 && D[k][0] <= m && D[k][D[k].length - 1] >= m)), `${M.length} runs, ${km.toFixed(1)} km`);
+}
+
 // 2. the heights (SRTM + Copernicus): T13 ~620 m, down the Fuchsröhre to Breidscheid ~335 m (the lowest point of the lap, at the bridge),
 // up to Hohe Acht ~617 m (the highest after the climb); the Fuchsröhre downhill, the climb from Breidscheid to Hohe Acht ~280 m
 {
