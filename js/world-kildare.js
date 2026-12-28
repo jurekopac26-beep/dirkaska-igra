@@ -509,16 +509,26 @@
     }
     return out;
   }
-  function kdCut(R0) {
+  // the pits' own paving (js/world-rbring.js, LK.pitBox): how far out from the centre line it reaches at the sample i on their side (the apron to
+  // the garages' front, the lane past its ends), 0 where none joins the barrier. The raceways end there: laid 3 cm over it, the two layers
+  // showed through each other in dark patches, and the lane's lines broke off
+  const KD_PITQ = [-185, -10, 1], KD_PITF = 12.15;
+  function kdPitOut(i) {
+    const T = API.T, s = i * T.ds, p = T.pitAt(s); let d = ((s - T.startS) % T.len + T.len) % T.len; if (d > T.len / 2) d -= T.len;
+    let o = p && p.lin < T.br[i] + KD_GAP + 0.3 ? p.lout : 0;
+    if (d >= KD_PITQ[0] - 20 + T.ds && d <= KD_PITQ[1] + 20 - T.ds) o = Math.max(o, T.br[i] + KD_PITF);   // (a sample in from its square ends: the cut's slant from one sample to the next lies on it, no grass between)
+    return o && o - 0.05;
+  }
+  function kdCut(R0, pits) {   // (pits: the pits' paving cut out too)
     const T = API.T, N = T.N, rings = [];
     const near = (x, z) => { for (const [sf, p] of R0) { const r = KD_RACE_HW(sf) + 1.5;
       for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], dd = dx * dx + dz * dz || 1e-6, t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / dd));
         if ((x - p[k] - dx * t) ** 2 + (z - p[k + 1] - dz * t) ** 2 < r * r) return true; } } return false; };
     for (const [sd, B] of [[-1, T.bl], [1, T.br]]) {
-      const Q = [], on = []; for (let i = 0; i < N; i++) { const o = sd * (B[i] + KD_GAP); Q.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]); on.push(near(Q[i][0], Q[i][1])); }
+      const Q = [], on = [], pit = []; for (let i = 0; i < N; i++) { const po = pits && sd > 0 ? kdPitOut(i) : 0, o = sd * Math.max(B[i] + KD_GAP, po); pit.push(po > 0); Q.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]); on.push(near(Q[i][0], Q[i][1])); }
       const keep = on.map(v => !v), fit = (a, b) => {   // (a..b, b past N across the start line: the points between them on one line, or bent at the worst one)
         if (b - a < 2) return; const A = Q[a % N], E = Q[b % N], L = Math.hypot(E[0] - A[0], E[1] - A[1]); let w = 0, wk = -1;
-        for (let k = a + 1; k < b; k++) { const p = Q[k % N], e = L < 0.1 ? 9 : ((p[0] - A[0]) * -(E[1] - A[1]) + (p[1] - A[1]) * (E[0] - A[0])) / L * sd, v = e > 0 ? e / 0.2 : -e;   // (e > 0: the line passes nearer the barrier than the point)
+        for (let k = a + 1; k < b; k++) { const p = Q[k % N], e = L < 0.1 ? 9 : ((p[0] - A[0]) * -(E[1] - A[1]) + (p[1] - A[1]) * (E[0] - A[0])) / L * sd, v = pit[k % N] ? Math.abs(e) / 0.08 : e > 0 ? e / 0.2 : -e;   // (e > 0: the line passes nearer the barrier than the point; along the pits' paving close on it)
           if (v > w) { w = v; wk = k; } }
         if (w > 1) { keep[wk % N] = true; fit(a, wk); fit(wk, b); }
       };
@@ -563,7 +573,7 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const gMat = new THREE.MeshLambertMaterial({ map: tex.makadam || tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const CA = new Chunks(512, true), CG = new Chunks(512, true), ASP = [0.95, 0.95, 0.97], GRV = [0.92, 0.88, 0.8], LINE = [2.6, 2.6, 2.6], NA = 5, RUB = 0.3;   // (RUB: how much darker the middle of the tarmac is, rubbered in and oiled by the cars; at the edges none, so two raceways meet in one tone)
-    const { cut, inside } = kdCut(R0);
+    const { cut, inside } = kdCut(R0, true), onLap = kdCut(R0).inside;   // (onLap: without the pits, for the places kept clear of trees and objects)
     const uv = (p, k) => [p[0] / k, -p[2] / k];
     // (popis #1627, 1) no edge line where it would lie on another raceway's asphalt (two layouts side by side or one leaving another are
     // one sheet of tarmac: the line ran across it): a line's point within another raceway's ribbon, 0.6 m in from its edge; not past
@@ -602,12 +612,12 @@
         const rd = nrDist(cx, cz);
         if (rd < 200) {
           const row = [];
-          for (let a = 0; a < NA; a++) { const o = -hw + 2 * hw * a / (NA - 1), x = cx + nx * o, z = cz + nz * o; row.push({ o, x, z, ok: !inside(x, z) }); }
+          for (let a = 0; a < NA; a++) { const o = -hw + 2 * hw * a / (NA - 1), x = cx + nx * o, z = cz + nz * o; row.push({ o, x, z, ok: !inside(x, z), free: !onLap(x, z) }); }
           for (const p of row) p.y = nrGround(p.x, p.z) + 0.06;
           const ln = gv ? null : [-1, 1].map(sd => { const o0 = sd * (hw - 0.45), o1 = sd * (hw - 0.3), x0 = cx + nx * o0, z0 = cz + nz * o0, x1 = cx + nx * o1, z1 = cz + nz * o1;
             if (onOther(x0, z0, ri) || onOther(x1, z1, ri)) return null;
             const l = [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; l.inn = inside(x0, z0) || inside(x1, z1); return l; });
-          if (base && row.some(p => p.ok)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
+          if (base && row.some(p => p.free)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
           return { row, ln, t, rd, f: gv ? null : rfAt(t) };
         }
         return { t, rd, none: true };
@@ -1199,7 +1209,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       ground: kdGround, woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 1, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 2: chunks twice as big, from most places much of the short circuit is in view: ck 1 drew 288 calls at most, ck 2 265, #1433)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
-      pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true, pitGar: kdPitGar, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
+      pitBox: KD_PITQ, lane: true, pitF: KD_PITF, pitOwn: true, pitGar: kdPitGar, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.5, 0.52, 0.5], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.5, 0.52, 0.5] },   // a white farmhouse under slate, a grey barn under dark sheeting
       noPosts: true,   // (the marshals' huts: kdPosts)
       barKind: (u, side) => (side > 0 && u * 1140.9 > 531.5 && u * 1140.9 < 590 ? 0 : undefined),   // (steel from 532 m on, as it was and as js/data/ograje.js has it: the def.walls entry that brings the fence in front of the houses would make it concrete)
