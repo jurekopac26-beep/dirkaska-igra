@@ -16,9 +16,28 @@
   const look = () => { let v = null; try { v = new URLSearchParams(location.search).get('dan'); } catch (_) { v = null; }
     v = v ? v.toUpperCase() : 'B'; return v === '0' ? '' : 'ABC'.includes(v) ? v : 'B'; };
 
+  // the trodden ground of the race day (LK.colMod in js/world-buriram.js mixes it into the terrain's colour): the walk along the open stands'
+  // fronts and the places round the stalls and the tables, bare reddish sand of the plateau where thousands walk -> (x, z) => 0..1, or null
+  const tla = () => {
+    const T = API.T; if (!T || !T.def || T.def.id !== 'buriram' || !look()) return null;
+    const C = [], L = T.len, at = (d, side, off) => atSf(((T.startS + d) % L + L) % L, side * off);
+    for (const [a, b, side, , , , , , front] of T.def.stands || []) {
+      if (!front) continue;
+      const bar = (d) => { const i = T.idx(((T.startS + d) % L + L) % L); return side > 0 ? T.br[i] : T.bl[i]; };
+      for (let d = a - 14; d < b + 14; d += 9) { const p = at(d, side, front - 3), q = at(Math.min(d + 9, b + 14), side, front - 3); C.push([p[0], p[1], q[0], q[1], 7]); }
+      for (const d of [a - 14, (a + b) / 2, b + 14]) { const g = front - bar(d), p = at(d, side, bar(d) + Math.max(6, g * 0.5)), q = at(d, side, front - 2); C.push([p[0], p[1], q[0], q[1], 9]); }
+    }
+    if (!C.length) return null;
+    const N = API.NR || API.api, B = C.map(([x0, z0, x1, z1, r]) => [Math.min(x0, x1) - r - 8, Math.max(x0, x1) + r + 8, Math.min(z0, z1) - r - 8, Math.max(z0, z1) + r + 8]);
+    return (x, z) => { let w = 0; for (let k = 0; k < C.length; k++) { const b = B[k]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue;
+      const [x0, z0, x1, z1, r] = C[k], ux = x1 - x0, uz = z1 - z0, l2 = ux * ux + uz * uz || 1, t = Math.max(0, Math.min(1, ((x - x0) * ux + (z - z0) * uz) / l2));
+      const d = Math.hypot(x - x0 - ux * t, z - z0 - uz * t) + (N && N.n3 ? (N.n3(x * 2.1 + 40, z * 2.1) - 0.5) * 7 : 0); w = Math.max(w, 1 - Math.max(0, Math.min(1, (d - r * 0.55) / (r * 0.75)))); }
+      return w; };
+  };
+
   World.ext.buriramDan = function (o) {
     const T = API.T; if (!T || !T.def || T.def.id !== 'buriram') return null;
-    const L0 = look(), st = World.ext.buriramDan.last = { look: L0, stalls: 0, toilets: 0, screens: 0, groups: 0, people: 0, tents: 0, bikes: 0 };
+    const L0 = look(), st = World.ext.buriramDan.last = { look: L0, stalls: 0, toilets: 0, screens: 0, groups: 0, people: 0, tents: 0, bikes: 0, flags: 0, tables: 0, carts: 0, pads: 0 };
     if (!L0) return st;
     const { scen, exclPush, excluded, CR } = o, R = rng(4417), L = T.len, PI = Math.PI;
     const WHITE = [0.95, 0.95, 0.93], POLE = [0.52, 0.52, 0.54], FRAME = [0.28, 0.29, 0.31], FACE = [0.1, 0.12, 0.15];
@@ -84,6 +103,54 @@
       box(g, x, y + 0.35, z, 1.2, 0.38, 0.28, rot, col, lite(col, 1.08), true); box(g, x - c * 0.2, y + 0.73, z - s * 0.2, 0.55, 0.1, 0.24, rot, [0.2, 0.2, 0.22], null, true);
       st.bikes++; };
 
+    /* ---- the character of the place, by the open stands and on the pond ---- */
+    const TH = [[0.65, 0.1, 0.19], [0.96, 0.96, 0.97], [0.18, 0.17, 0.29], [0.18, 0.17, 0.29], [0.96, 0.96, 0.97], [0.65, 0.1, 0.19]];   // (the Thai flag, as in js/world-buriram.js)
+    const SUN = (T.def.look || {}).sunOff || [-1, 1, 0], BUNT = [[0.86, 0.16, 0.16], [0.97, 0.8, 0.16], [0.95, 0.95, 0.93], [0.16, 0.42, 0.78], [0.2, 0.6, 0.32]], STOOL = [[0.84, 0.16, 0.14], [0.16, 0.4, 0.78], [0.92, 0.36, 0.5]], PAD = [[0.25, 0.42, 0.16], [0.32, 0.48, 0.2], [0.2, 0.36, 0.17], [0.42, 0.46, 0.2]];
+    const pole = (p) => { const g = scen.get(p.x, p.z); cyl(g, p.x, p.y - 0.1, p.z, 0.06, 6.6, 5, [0.9, 0.9, 0.92]); const up = p.ox * SUN[0] + p.oz * SUN[2] < 0;
+      if (API.flags) API.flags.add(p.x, p.y + (up ? 5 : 6.4), p.z, p.rot, TH, 2.1, up ? -1.4 : 1.4); st.flags++; };   // (the cloth waves: js/world-zastave.js; its two faces are lit the wrong way round there, so where the sun stands on the track's side the cloth is given from its bottom edge up, the flag being the same both ways: its face to the track is in the light)
+    const bunting = (p, q) => {   // a string of plain coloured pennants between two poles, sagging
+      const g = scen.get(p.x, p.z), n = 12, X = (t) => [p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t + 4.7 - 1.1 * 4 * t * (1 - t), p.z + (q.z - p.z) * t];
+      for (let k = 0; k < n; k++) { const a = X((k + 0.08) / n), b = X((k + 0.92) / n), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.62, (a[2] + b[2]) / 2], c = BUNT[k % 5]; g.tri(a, b, m, c); g.tri(b, a, m, c); }
+    };
+    const table = (p, col) => {   // a folding table under an umbrella, low plastic stools round it
+      const g = scen.get(p.x, p.z), rot = p.rot + (R() - 0.5) * 0.5, sc = pick(STOOL);
+      box(g, p.x, p.y + 0.66, p.z, 1.3, 0.07, 0.8, rot, [0.72, 0.74, 0.76], [0.86, 0.87, 0.88], true); for (const u of [-0.5, 0.5]) box(g, p.x + Math.cos(rot) * u, p.y - 0.05, p.z + Math.sin(rot) * u, 0.06, 0.72, 0.6, rot, POLE, null, true);
+      for (let k = 0; k < 4; k++) { const a = rot + (k < 2 ? 1 : -1) * PI / 2 + (k % 2 ? 0.45 : -0.45), r = 0.85 + R() * 0.35, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; box(g, x, nrGround(x, z) - 0.04, z, 0.34, 0.46, 0.34, R() * TAU, sc, lite(sc, 1.12), true); }
+      if (col) { cyl(g, p.x, p.y, p.z, 0.035, 2.3, 4, POLE); cone(g, p.x, p.y + 2.0, p.z, 1.45, 0.45, 8, col, lite(col, 1.1), 0); }
+      st.tables++;
+    };
+    const cart = (p, rot) => {   // a food pushcart: the body on two wheels, a glass case, a striped awning on four posts
+      const g = scen.get(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), col = pick([[0.86, 0.2, 0.16], [0.16, 0.44, 0.7], [0.93, 0.7, 0.16], [0.2, 0.52, 0.36]]), y = p.y;
+      box(g, p.x, y + 0.4, p.z, 1.8, 0.55, 0.8, rot, [0.7, 0.72, 0.74], [0.8, 0.82, 0.84], true); box(g, p.x - c * 0.35, y + 0.95, p.z - s * 0.35, 0.9, 0.45, 0.6, rot, [0.6, 0.72, 0.76], [0.7, 0.8, 0.84], true);
+      for (const v of [-0.44, 0.44]) box(g, p.x + c * 0.3 - s * v, y - 0.02, p.z + s * 0.3 + c * v, 0.62, 0.62, 0.07, rot, [0.17, 0.17, 0.18], null, true);
+      for (const u of [-0.85, 0.85]) for (const v of [-0.36, 0.36]) box(g, p.x + c * u - s * v, y + 0.9, p.z + s * u + c * v, 0.04, 1.15, 0.04, rot, POLE, null, true);
+      for (let k = -2; k <= 2; k++) box(g, p.x + c * k * 0.46, y + 2.04, p.z + s * k * 0.46, 0.46, 0.09, 1.5, rot, k % 2 ? WHITE : col, null, true);
+      st.carts++;
+    };
+    function znacaj() {
+      const near = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < 170;
+      (T.def.stands || []).forEach(([a, b, side, , , , , , front], k) => {
+        const gapAt = (d) => { const i = T.idx(sAt(d)); return (front || 0) - (side > 0 ? T.br[i] : T.bl[i]); };
+        if (!front) return;
+        // the national flag on poles in a row right behind the catch fence before the stand (from the car: over the fence), strings of pennants between them
+        let q = null; for (let d = a - 20; d <= b + 20; d += 10) { const p = pt(d, side, Math.min(gapAt(d) - 1.2, 3.7)); if (behind(p.x, p.z) < 2.4 || taken(p.x, p.z, 0.3)) { q = null; continue; } claim(p, 0.4); pole(p); if (q && near(p, q)) bunting(q, p); q = p; }
+        // the eating places on the trodden grass: pushcarts in a short row, tables with stools under umbrellas before them
+        const L1 = b - a > 60 ? [a + 8, (a + b) / 2, b - 8] : [(a + b) / 2];
+        L1.forEach((d0, w) => { const g = gapAt(d0), e0 = Math.max(4.6, g * 0.5);
+          for (let u = 0; u < 2; u++) { const p = pt(d0 - 2 + u * 4.2, side, Math.min(g - 4, e0 + 4)); if (free(p, 1.1, 3)) { claim(p, 1.1); cart(p, face(p)); } }
+          for (let u = 0; u < 7; u++) { const p = pt(d0 - 7 + (u % 4) * 4.4 + (u > 3 ? 2 : 0) + (R() - 0.5), side, e0 + (u > 3 ? -1.4 : 1.2) + (R() - 0.5) * 0.8); if (!free(p, 1.4, 1.6)) continue; claim(p, 1.4); table(p, R() < 0.75 ? UMB[(k + w + u) % 5] : null); } });
+      });
+      // water lilies in beds along the pond's margin (common on the still ponds of the plateau; their places are an estimate): flat leaves on the water, a few pink flowers
+      const LK = API.rbLook.buriram.ribnik, ponds = LK ? LK() : [], P = API.NR; const most = API.LOD && API.LOD.tier === 0 ? 300 : 640;
+      for (const W of ponds) { const [x0, x1, z0, z1] = W.b;
+        for (let m = 0; m < 14000 && st.pads < most; m++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (!API.inPoly(W.poly, x, z)) continue;
+          const e = API.polyDist(W.poly, x, z); if (e < 1.2 || e > 16 || P.n2(x * 0.9 + 20, z * 0.9) < 0.5 || nrGround(x, z) > W.lvl - 0.1 || API.nrDist(x, z) > 62) continue;
+          const g = scen.get(x, z), r = 0.32 + R() * 0.42, a0 = R() * TAU, y = W.lvl + 0.05 + R() * 0.02, c = pick(PAD), V = (q) => [x + Math.cos(a0 + q * 1.16) * r, y, z + Math.sin(a0 + q * 1.16) * r];   // (a notch where the leaf is split)
+          for (let q = 0; q < 5; q++) g.triO([x, y, z], V(q), V(q + 1), c, [x, y - 1, z]);
+          if (R() < 0.14) { const f = [0.88, 0.36, 0.56]; cone(g, x + r, y, z, 0.24, 0.3, 5, f, [0.98, 0.78, 0.86], 0); }
+          st.pads++; } }
+    }
+
     /* ---- by the stands: the open stands before and after the hairpin, outside Turns 9-11, the covered one after Turn 1 ---- */
     const stands = T.def.stands || [];
     stands.forEach(([a, b, side, , , , , , front], k) => {
@@ -101,6 +168,7 @@
     });
 
     if (L0 === 'A') return st;
+    znacaj();
     /* ---- the big screens: one by the hairpin's stands, one outside Turns 9-11, across from the stands, turned to them ---- */
     for (const nm of ['PHANOM RUNG', 'KRASANG']) {
       const q = stands.find(r => r[7] === nm); if (!q) continue;
@@ -120,4 +188,5 @@
     }
     return st;
   };
+  World.ext.buriramDan.tla = tla;
 })();
