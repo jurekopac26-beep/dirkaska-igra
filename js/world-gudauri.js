@@ -207,7 +207,8 @@
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t }; sh.uniforms.gdW = G.w;
       const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '');
-      if (low) { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); else sh.fragmentShader = F.replace('#include <map_fragment>', ''); }
+      { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); 
+        else sh.fragmentShader = F.replace(/float slR = [^\n]*\n/, '').replace(/diffuseColor\.rgb \*= mix\( slR,[^\n]*\n/, '').replace('#include <map_fragment>', ''); }   // (the ground's own grey: written over below)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) vGdN = vec3( normalize( normal.xz + 1e-5 ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy;') +
           (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
@@ -215,19 +216,25 @@
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
         '{',
-        '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );',
+        '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );' + (low ? '' : ' float ga1 = length( dFdx( gp ) ), ga2 = length( dFdy( gp ) ), gz = min( ga1, ga2 ) * 7.0;'),
         ...(low ? [
         '  float gx = step( abs( gn.z ), abs( gn.x ) ), gv = smoothstep( 0.8, 0.6, gn.y ); vec2 gq0 = gv < 0.5 ? gp : gx > 0.5 ? vGdP.zy + 0.31 : vGdP.xy;',
         '  vec3 g1 = texture2D( gdA, gq0 * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gq0.y, -gq0.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
         '  float gw = vGdB, gN = g2.b * 0.55 + gw * 0.45;'] : [
-        '  vec3 g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
         '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
-        '  if ( gv > 0.01 ) {',   // (a steep face takes its pictures from the side: from above they were drawn out into a curtain)
-        '    vec2 ga = vGdP.xy, gb = vGdP.zy + 0.31;',
-        '    g1 = mix( g1, mix( texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb, texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb, gx ), gv );',
-        '    g2 = mix( g2, mix( texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ).rgb, texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ).rgb, gx ), gv );',
+        '  vec3 g1 = vec3( 0.0 ), g2 = vec3( 0.0 ); vec2 ga = vGdP.xy, gb = vGdP.zy + 0.31;',   // (each of the three sides is read only where it has a share)
+        '  if ( gv <= 0.01 ) gv = 0.0;',
+        '  if ( gv < 1.0 ) { g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb * ( 1.0 - gv ); g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb * ( 1.0 - gv ); }',
+        '  if ( gv > 0.0 ) {',   // (a steep face takes its pictures from the side: from above they were drawn out into a curtain)
+        '    if ( gx < 1.0 ) { g1 += texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb * ( gv * ( 1.0 - gx ) ); g2 += texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ).rgb * ( gv * ( 1.0 - gx ) ); }',
+        '    if ( gx > 0.0 ) { g1 += texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb * ( gv * gx ); g2 += texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ).rgb * ( gv * gx ); }',
         '  }',
-        '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45;']),
+        '  #if __VERSION__ >= 300',   // (the broad patches need no anisotropic reading)
+        '  float gw = textureLod( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11, 0.5 * log2( max( ga1 * ga2, 1e-8 ) ) + ' + Math.log2(G.a.t.image.width * TLA.wide).toFixed(3) + ' ).b;',
+        '  #else',
+        '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b;',
+        '  #endif',
+        '  float gN = g2.b * 0.55 + gw * 0.45;']),
         '  vec3 gU = vColor;',   // (the summer's colour in every season: ground() keeps seasonWorld() off it)
         '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, gU.g - gU.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
         '  gk *= 1.0 - smoothstep( 0.72, 0.5, gn.y ) * smoothstep( 0.36, 0.56, gN + 0.25 * ( g1.b - 0.5 ) );',   // (the rock comes through the turf on the steepest faces)
@@ -242,7 +249,7 @@
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk ), gq = 0.0;',
         '  if ( gr > 0.01 ) {',
         low ? '    vec3 k1 = texture2D( gdK, gx > 0.5 ? vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 : vGdP.xy * ' + f3(TLA.rock) + ' ).rgb;' :
-        '    vec3 k1 = mix( texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb, texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb, gx );',
+        '    vec3 k1 = vec3( 0.0 ); if ( gx < 1.0 ) k1 = texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb * ( 1.0 - gx ); if ( gx > 0.0 ) k1 += texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb * gx;',
         '    float gl = smoothstep( 0.4, 0.62, gN + 0.35 * ( k1.b - 0.5 ) + 0.5 * ( gn.y - 0.62 ) + 0.18 * k1.g );',   // (ledges and gullies between the outcrops: earth, scree and thin grass)
         '    vec3 gR = gV * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
         '    vec3 gT = mix( gS, vec3( 0.37, 0.39, 0.2 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), smoothstep( 0.42, 0.62, g2.b + 0.4 * ( gn.y - 0.62 ) ) );',
@@ -253,10 +260,12 @@
         '    gC = mix( gC, vec3( 0.655, 0.682, 0.748 ) * ( 0.86 + 0.18 * gw + 0.1 * g2.b ) * ( 1.0 - 0.3 * gs * ( 0.5 + g2.b ) ), gq );',
         '  } else gq = 0.0;',
         '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
-        (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',
-          '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gl = length( gL.xz );',
-          '    vec3 g3 = texture2D( gdA, ( gp + gL.xz / max( gl, 1e-3 ) * 0.022 ) * ' + f3(TLA.near) + ' ).rgb;',
-          '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * gq );',
+        (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',   // (the relief of the grass and the gravel: read only where it is not nought, and not where 2 cm are far less than a pixel)
+          '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gl = length( gL.xz ), gm = min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * gq );',
+          '    if ( gm > 0.01 && gz < 1.0 ) {',
+          '      vec3 g3 = texture2D( gdA, ( gp + gL.xz / max( gl, 1e-3 ) * 0.022 ) * ' + f3(TLA.near) + ' ).rgb;',
+          '      ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * gm * ( 1.0 - smoothstep( 0.7, 1.0, gz ) );',
+          '    }',
           '  #endif'].join('\n')),
         '}',
         '#endif'].join('\n'));
@@ -324,39 +333,49 @@
       }
     });
     const im = x.getImageData(0, 0, c.width, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 40) { d[q] = 112; d[q + 1] = 114; d[q + 2] = 98; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    return new THREE.CanvasTexture(c);
   }
   /* ---- the low growth of the treeline: Litvinov's birch as crooked, many-stemmed low trees, the mats of the Caucasian rhododendron and
      the bushes of young birch and willow (docs/proge/gudauri.md, "Rastje"); crowns of soft round lumps, darker inside and below ---- */
   const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.21, 0.28, 0.15], grm: [0.25, 0.34, 0.16] };
+  function brezNotranjih(geo, lumps) {   // the lumps of a crown stand one in another: the faces that lie whole inside another lump can never be seen, and are not drawn
+    const A = geo.attributes, ix = geo.index, at = (k) => { const v = ix ? ix.getX(k) : k; return [A.position.getX(v), A.position.getY(v), A.position.getZ(v)]; }, nT = (ix ? ix.count : A.position.count) / 3, tr = Array.from({ length: nT }, (_, t) => [at(t * 3), at(t * 3 + 1), at(t * 3 + 2)]);
+    const v3 = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], x3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const inside = (p, l) => { const c = lumps[l], d = v3(c, p); for (let t = l * 20; t < l * 20 + 20; t++) { const [a, b, e] = tr[t].map(q => v3(c, q)), D = d3(a, x3(b, e)), u = d3(d, x3(b, e)) / D, v = d3(a, x3(d, e)) / D, w = d3(a, x3(b, d)) / D; if (u >= -1e-6 && v >= -1e-6 && w >= -1e-6) return u + v + w < 0.97; } return false; };   // (the face of that lump over the point, seen from its middle)
+    const keep = tr.map((q, t) => { const own = Math.floor(t / 20); if (own >= lumps.length) return true;
+      for (let i = 0; i <= 6; i++) for (let j = 0; i + j <= 6; j++) { const k = 6 - i - j, p = [0, 1, 2].map(c => (q[0][c] * i + q[1][c] * j + q[2][c] * k) / 6); if (!lumps.some((_, l) => l !== own && inside(p, l))) return true; } return false; });
+    if (ix) { const I = []; keep.forEach((on, t) => { if (on) I.push(ix.getX(t * 3), ix.getX(t * 3 + 1), ix.getX(t * 3 + 2)); }); geo.setIndex(I); return geo; }
+    for (const n in A) { const a = A[n], z = a.itemSize * 3; geo.setAttribute(n, new THREE.BufferAttribute(a.array.filter((_, k) => keep[Math.floor(k / z)]), a.itemSize, a.normalized)); }
+    return geo;
+  }
   function crown(R, lumps, col, amt, y0, y1, stems) {
     const { GB, ico, vary } = API, g = new GB(), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     for (const [x, y, z, q, sy] of lumps) ico(g, x, y, z, q, sy || 0.86, vary(col, R, amt), R, 0.2);
     API.ROCK_SMOOTH = rs;
     const geo0 = g.geometry(), c = geo0.attributes.color, n0 = c.count, pp = geo0.attributes.position;
     for (let k = 0; k < n0; k++) { const f = 0.56 + 0.56 * sstep(y0, y1, pp.getY(k)); c.setXYZ(k, c.getX(k) * f, c.getY(k) * f, c.getZ(k) * f * 0.97); }
-    if (!stems) { geo0.computeBoundingSphere(); return geo0; }
+    if (!stems) { brezNotranjih(geo0, lumps); geo0.computeBoundingSphere(); return geo0; }
     for (const [x, z, h, lx, lz, w] of stems) for (let j = 0; j < 3; j++) {   // pale stems leaning out of one foot
       const a = j * 2.094, b = a + 2.094, A = [x + Math.cos(a) * w, 0, z + Math.sin(a) * w], B = [x + Math.cos(b) * w, 0, z + Math.sin(b) * w], t = [0.62, 0.6, 0.54], u = [0.4, 0.37, 0.32];
       g.quadO(A, B, [B[0] * 0.5 + x * 0.5 + lx, h, B[2] * 0.5 + z * 0.5 + lz], [A[0] * 0.5 + x * 0.5 + lx, h, A[2] * 0.5 + z * 0.5 + lz], null, [x, 0, z], null, [u, u, t, t]);
     }
-    const geo = g.geometry(), q = geo.attributes.color; for (let k = 0; k < n0; k++) q.setXYZ(k, c.getX(k), c.getY(k), c.getZ(k)); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(), q = geo.attributes.color; for (let k = 0; k < n0; k++) q.setXYZ(k, c.getX(k), c.getY(k), c.getZ(k)); brezNotranjih(geo, lumps); geo.computeBoundingSphere(); return geo;
   }
   /* the crowns were smooth green lumps and the stones smooth grey ones: their own materials (one each to this build) take a small picture (the leaves their own, the stones the ground's rock) over the
      surface, projected from above and from the side in metres: leaves with dark gaps between them, their outline ragged where the crown turns away; grain and
      lighter lichen on the stones. No geometry or draw call more */
   function povrsina(mat, G, list, low, OWN) {
     const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(128) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = list ? '0.4' : '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
-    if (list) OWN.push(pic.t);
+    if (list) { OWN.push(pic.t); pic.t.anisotropy = 1; }   // (the crown is ragged where it turns away: nothing there to read finer)
     mat.onBeforeCompile = (sh, r) => {
-      if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t };
+      if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t }; if (!low) senca5(sh);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <begin_vertex>', ['#include <begin_vertex>',
         '#ifdef USE_INSTANCING', '  mat3 gpM = mat3( instanceMatrix ); vGpP = gpM * position + fract( instanceMatrix[ 3 ].xyz * 0.37 ); vGpN = gpM * ( normal / vec3( dot( gpM[ 0 ], gpM[ 0 ] ), dot( gpM[ 1 ], gpM[ 1 ] ), dot( gpM[ 2 ], gpM[ 2 ] ) ) );',
         '#else', '  vGpP = position; vGpN = normal;', '#endif'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gpT;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
         '  vec3 gn = normalize( vGpN ); float gt = smoothstep( 0.45, 0.75, abs( gn.y ) ), gx = step( abs( gn.z ), abs( gn.x ) );',
         '  vec2 gs = mix( vGpP.xy, vGpP.zy, gx );',
-        '  vec3 gk = mix( texture2D( gpT, gs * ' + k + ' ).rgb, texture2D( gpT, vGpP.xz * ' + k + ' ).rgb, gt ); float gl = gk.r / ' + mean + ';',
+        '  vec3 gk = vec3( 0.0 ); if ( gt < 1.0 ) gk += texture2D( gpT, gs * ' + k + ' ).rgb * ( 1.0 - gt ); if ( gt > 0.0 ) gk += texture2D( gpT, vGpP.xz * ' + k + ' ).rgb * gt; float gl = gk.r / ' + mean + ';',
         list && !low ? '  vec3 ge = normalize( ( vec4( 0.0, 0.0, 1.0, 0.0 ) * viewMatrix ).xyz ); if ( gl < 1.0 - 1.7 * abs( dot( gn, ge ) ) ) discard;' : '',
         list ? '  diffuseColor.rgb *= ( 0.27 + 0.73 * gl ) * ( 0.8 + 0.3 * smoothstep( -0.2, 0.8, gn.y ) ) * mix( vec3( 0.84, 0.94, 0.9 ), vec3( 1.24, 1.1, 0.98 ), gk.g );'
           : '  diffuseColor.rgb *= ( 0.35 + 0.65 * gl ) * mix( vec3( 1.0 ), vec3( 1.2, 1.2, 1.08 ), smoothstep( 0.55, 0.75, gk.b ) * gt );',
@@ -385,6 +404,8 @@
     const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
     return (x, z) => { const n = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37) * 0.55 + at(x * TLA.wide + 0.11, z * TLA.wide + 0.11) * 0.45, t = sstep(0.3, 0.75, n); return [0, 1, 2].map(k => lerp(TLA.lush[k], TLA.dry[k], t) * (0.94 + 0.12 * n)); };
   }
+  // blades and leaves do not show how soft the edge of a shade on them is: five readings of the shadow map to a pixel (as with the cheaper shadows, js/render.js) instead of seventeen
+  const senca5 = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#ifdef SHADOWMAP_TYPE_PCF\n#define GD_PCF\n#undef SHADOWMAP_TYPE_PCF\n#endif\n#include <shadowmap_pars_fragment>\n#ifdef GD_PCF\n#define SHADOWMAP_TYPE_PCF\n#endif'); };
   function tuftMat(map, W, low) {
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
     m.onBeforeCompile = (sh) => {
@@ -392,6 +413,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float tfU;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.x += tfU;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
         'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed.y *= 1.0 - smoothstep( ' + (TUFT.far - 45).toFixed(1) + ', ' + (TUFT.far - 8).toFixed(1) + ', length( ( viewMatrix * tfO ).xyz ) );',
         low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.1 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.07 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
+      if (!low) senca5(sh);
       sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
     };
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
@@ -646,7 +668,8 @@
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
     { let m = null, n = 0; for (const q of o.root.children) if (q.isInstancedMesh && KROSNJE && q.geometry.attributes.position.count < 3000 && KROSNJE.has(obseg(q.geometry.attributes.position))) { m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; } if (m) povrsina(m, G, true, low, o.out.ownTex || []); st.grmi = n; KROSNJE = null; }
-    st.potok = potok(o); st.skale = skale(o); SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
+    st.potok = potok(o); st.skale = skale(o); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
+    SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
