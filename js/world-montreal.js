@@ -1361,7 +1361,7 @@
 
   /* ---- the island's own character (4th look round): the built-up island's shores. Stones along the river, the canals and the rowing basin
      (the outline from OpenStreetMap, the stones an approximation: no open source has them one by one), the quays OpenStreetMap maps on the
-     basin's shore, rowing shells moored there (the basin is mapped with sport=rowing), cattails along the lagoons and in the mapped wetland,
+     basin's shore, left empty (OSM: mooring=no), cattails along the lagoons and in the mapped wetland,
      the flower beds of the mapped gardens. Only where the camera behind the car sees them (within MT_KRAJ.r m of the centre line); its own
      random numbers, after the trees: none of them moves ---- */
   const MT_KRAJ = { r: 50, quays: [[[-175.3, -1112.4], [-177.1, -1112], [-173.8, -1097], [-172.1, -1097.3]], [[-171.6, -1077.4], [-168.2, -1077.9], [-166.4, -1068.9], [-169.7, -1068.1]], [[-168.1, -1058.8], [-164.5, -1059.5], [-164, -1057.3], [-167.6, -1056.6]],
@@ -1383,17 +1383,10 @@
       g.triO(p(a, 0.5, 0), p(a, 0.36, 0.3), p(b, 0.36, 0.3), f, o, c, c); g.triO(p(a, 0.5, 0), p(b, 0.36, 0.3), p(b, 0.5, 0), f, o, c, f); g.triO(p(a, 0.36, 0.3), [0, 0.44, 0], p(b, 0.36, 0.3), c, o); }
     return g.geometry();
   }
-  function mtShellGeo() {   // (a rowing shell for eight, 17.5 m by 0.57 m, its riggers and the oars laid across)
-    const g = new GB(), w = [0.95, 0.95, 0.92], k = [0.2, 0.24, 0.3], X = [-8.75, -5.5, 0, 5.5, 8.75], W = [0.02, 0.24, 0.29, 0.24, 0.02];
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const a = [X[i], 0.26, s * W[i]], b = [X[i + 1], 0.26, s * W[i + 1]], c = [X[i], -0.05, s * W[i] * 0.5], d = [X[i + 1], -0.05, s * W[i + 1] * 0.5], m = [X[i], 0.2, 0], n = [X[i + 1], 0.2, 0], cl = i === 0 || i === 3 ? w : k;
-      g.tri(a, b, d, w, w, w); g.tri(a, d, c, w, w, w); g.tri(a, m, n, cl, cl, cl); g.tri(a, n, b, cl, cl, cl); }
-    for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1; box(g, -4.6 + i * 1.32, 0.3, s * 1.75, 0.07, 0.05, 3.5, 0, [0.85, 0.84, 0.78]); box(g, -4.6 + i * 1.32, 0.29, s * 3.4, 0.24, 0.06, 0.5, 0, [0.8, 0.16, 0.14]); }
-    return g.geometry();
-  }
   function mtKraj(C) {
-    const { root, near } = C, G = MG, R = rng(2712), lo = World.api && World.api.LOD && World.api.LOD.tier === 0, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), st = C.out.kraj = { kamni: 0, rogoz: 0, cvet: 0, colni: 0 };
+    const { root, near } = C, G = MG, R = rng(2712), lo = World.api && World.api.LOD && World.api.LOD.tier === 0, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), st = C.out.kraj = { kamni: 0, rogoz: 0, cvet: 0 };
     const Q = MT_KRAJ.quays, inQuay = (x, z, m) => Q.some(q => K.inPoly(q, x, z) || K.polyDist(q, x, z) < m), dry = (x, z) => near(x, z).d > 1.2 && !(C.roadMask && C.roadMask(x, z)), free = (x, z) => dry(x, z) && !C.excluded(x, z);   // (the stones lie on the bank itself: no house stands there, only the wide circles that keep the trees off one)
-    const stone = new K.IChunks(mtStoneGeo(), C.matV, 64), reed = new K.IChunks(mtReedGeo(), mat, 64), bloom = new K.IChunks(mtBloomGeo(), C.matV, 64), shell = new K.IChunks(mtShellGeo(), mat, 128);
+    const stone = new K.IChunks(mtStoneGeo(), C.matV, 64), reed = new K.IChunks(mtReedGeo(), mat, 64), bloom = new K.IChunks(mtBloomGeo(), C.matV, 64);
     const cattail = (x, z, y) => { const h = 1.5 + 0.9 * R(), k = 0.85 + 0.3 * R(); reed.add(x, y, z, R() * TAU, h * 0.95, h, [k * 1.06, k, k * 0.9]); st.rogoz++; };
     // along the water's outline: q metres from it onto the land (+) or into the water
     for (const [cl, rings] of C.D.water) for (const ring of rings) { const soft = cl === 'lagoon' || cl === 'pond' || cl === 'lake';
@@ -1408,16 +1401,14 @@
     // the wetland: cattails in drifts
     for (const [cl, ring] of C.D.lu) if (cl === 'wetland') { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       const w = lo ? 2.4 : 2; for (let z = z0; z < z1; z += w) for (let x = x0; x < x1; x += w) { const X = x + (R() - 0.5) * 1.6, Z = z + (R() - 0.5) * 1.6, r = R(); if (Math.sin(X * 0.16 + Math.sin(Z * 0.1) * 2) + Math.sin(Z * 0.19) < 0.1 + r * 0.4 || gAt(G.dT, X, Z) > 42 || !K.inPoly(ring, X, Z) || !free(X, Z) || near(X, Z).d < 3) continue; cattail(X, Z, mtGround(X, Z)); } }
-    // the quays, a shell moored along the longer ones
+    // the quays, empty: OSM has mooring=no on five of the six
     for (const q of Q) { const cx = (q[0][0] + q[2][0]) / 2, cz = (q[0][1] + q[2][1]) / 2, top = WL + 0.75, g = C.scen.get(cx, cz), c = [0.56, 0.55, 0.52], d = [0.4, 0.39, 0.36], A = q.map(p => [p[0], top, p[1]]), B = q.map(p => [p[0], WL - 0.8, p[1]]);
-      g.quadUp(A[0], A[1], A[2], A[3], [c, c, c, c]); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; g.quadO(A[k], A[m], B[m], B[k], d, [cx, -1.5, cz]); }
-      let e = [0, 0, 0]; for (let k = 0; k < 4; k++) { const m = (k + 1) % 4, l = Math.hypot(q[m][0] - q[k][0], q[m][1] - q[k][1]), x = (q[k][0] + q[m][0]) / 2, z = (q[k][1] + q[m][1]) / 2, s = gAt(G.SD, x, z); if (l > 8 && (!e[0] || s < e[1])) e = [l, s, Math.atan2(q[m][1] - q[k][1], q[m][0] - q[k][0]), x, z]; }
-      if (e[0] > 8) { const ox = e[3] - cx, oz = e[4] - cz, l = Math.hypot(ox, oz) || 1; for (let k = 0; k < (e[0] > 20 ? 2 : 1); k++) { const t = 4 + k * 8; shell.add(e[3] + ox / l * t, WL + 0.02, e[4] + oz / l * t, -e[2], 1, 1, k ? [1, 0.86, 0.4] : [1, 1, 1]); st.colni++; } } }
+      g.quadUp(A[0], A[1], A[2], A[3], [c, c, c, c]); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; g.quadO(A[k], A[m], B[m], B[k], d, [cx, -1.5, cz]); } }
     // the flower beds: the round garden's rings, one colour each
     { const [bx, bz] = MT_KRAJ.bed, FC = [[0.86, 0.13, 0.12], [0.95, 0.75, 0.12], [0.93, 0.92, 0.88], [0.62, 0.22, 0.55]];
       for (let k = 0; k < 4; k++) { const r = 2.6 + k * 1.7, n = Math.round(TAU * r / 0.95); for (let j = 0; j < n; j++) { const a = (j + 0.3 * R()) / n * TAU, x = bx + Math.cos(a) * r, z = bz + Math.sin(a) * r; if (Math.abs(((a * 2 / Math.PI) % 1) - 0.5) > 0.42 || !free(x, z)) continue; const s = 0.95 + 0.35 * R(), m = 0.85 + 0.2 * R();
           bloom.add(x, mtGround(x, z) - 0.03, z, R() * TAU, s, s * 1.2, FC[k].map(v => v * m)); st.cvet++; } } }
-    stone.addTo(root, false); reed.addTo(root, false); bloom.addTo(root, false); shell.addTo(root, false);
+    stone.addTo(root, false); reed.addTo(root, false); bloom.addTo(root, false);
   }
 
   /* ---- ships: a laker (a long bulk carrier) in the seaway east of the island, a tour boat on the river west of it, going up and down
