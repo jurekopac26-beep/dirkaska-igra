@@ -253,13 +253,22 @@
     m.customProgramCacheKey = () => 'caWall2' + k;
     return m;
   }
-  // the streams' water: js/world.js's brookMat, its edge broken up among the stones (the bed's wet gravel shows through), silt in the flow
+  // the streams' water: js/world.js's brookMat, its edge broken up among the stones (the bed's wet gravel shows through). The hue is the river's own,
+  // measured (docs/proge/caracoles.md: a milky grey green against the brown scree); the current (long streaks drifting down, a darker thread down the
+  // middle), the wet stones that stand in it and the white water behind them are an assumption. caC: the camera; three.js r128 gives a Lambert material
+  // no cameraPosition (it stays zero), so brookMat mirrored the whole sky everywhere and the water looked like pale concrete
   function caWater(U) {
     const m = brookMat(U), ob = m.onBeforeCompile;
     m.onBeforeCompile = (sh, q) => { ob(sh, q);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float u = abs( fract( vBr.x * 0.5 ) * 4.0 - 1.0 ), a = bn( vBw.xz * 0.55 ), b = bn( vBw.xz * 1.9 + 7.0 ), e = 0.55 + 0.45 * a + 0.12 * ( b - 0.5 );\n' +
-        '  if ( u > e ) discard;\n  diffuseColor.rgb *= 0.62 + 0.55 * bn( vec2( u * 3.0, vBr.y * 0.4 - uT * 0.5 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.31, 0.28, 0.23 ), 0.75 * smoothstep( e - 0.3, e, u ) ); }'); };
-    m.customProgramCacheKey = () => 'brookCa2';
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float ac = fract( vBr.x * 0.5 ) * 2.0, u = abs( ac * 2.0 - 1.0 ), a = bn( vBw.xz * 0.55 ), b = bn( vBw.xz * 1.9 + 7.0 ), e = 0.55 + 0.45 * a + 0.12 * ( b - 0.5 );\n' +
+        '  if ( u > e ) discard;\n' +
+        '  float fd = 1.0 - smoothstep( 40.0, 140.0, length( cameraPosition - vBw ) ), fl = vBr.y - uT * 1.1, w1 = bn( vec2( ac * 5.0 + a * 2.0, fl * 0.35 ) ), w2 = bn( vec2( ac * 15.0 + b * 1.5, fl * 0.9 ) ), rs = bn( vBw.xz * 2.1 + 31.0 );\n' +
+        '  float mid = 1.0 - smoothstep( 0.0, 0.75 * e, u ), white = 0.8 * smoothstep( 0.58, 0.74, rs ) * smoothstep( 0.35, 0.65, w2 ) + 0.5 * smoothstep( 0.58, 0.82, w1 * 0.45 + w2 * 0.55 );\n' +
+        '  diffuseColor.rgb *= mix( 1.0, 0.62 + 0.55 * w1 + 0.3 * w2, fd ) * ( 1.08 - 0.3 * mid );\n' +
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.66, 0.7, 0.68 ), min( 1.0, white ) * mix( 0.25, 0.8, fd ) );\n' +
+        '  float caS = 0.9 * smoothstep( 0.77, 0.82, rs ) * fd; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.25, 0.235, 0.21 ) * ( 0.7 + 0.6 * b ), max( caS, 0.8 * smoothstep( e - 0.22, e, u ) ) ); }')
+        .replace(/\bcameraPosition\b/g, 'caC').replace('void main() {', 'void main() {\nvec3 caC = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz;'); };
+    m.customProgramCacheKey = () => 'brookCa3';
     return m;
   }
   function blokMesh(n) {   // the directions of an octahedron split n times on each edge: { v, f }
@@ -523,7 +532,7 @@
         return API.vrWater(x, z).e > -r; };
       const siltMat = API.waterMat(tex, { plain: true, vc: true, len: 0.6, amp: 0.6, refl: 0.3, land: 0.9, shal: 0, lap: 0.4 });   // (the river and its ponds: turbid, the colour alone)
       for (const L of P.lakes) {   // a 4 m grid near the road, 8 m farther out, only where the corridor is built
-        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.28, 0.29, 0.28], shal = big ? [0.24, 0.58, 0.54] : [0.42, 0.42, 0.4], sky = big ? [0.5, 0.64, 0.76] : [0.46, 0.48, 0.49];   // (the ponds by the river: its grey silt, no blue picture)
+        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.27, 0.31, 0.285], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.385, 0.35], sky = big ? [0.5, 0.64, 0.76] : [0.32, 0.36, 0.34];   // (the ponds by the river: its milky grey green, no blue picture)
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.4 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, big ? 40 : 14, e)), sky[k], ks)); cc.set(key, c); return c; };
@@ -537,10 +546,10 @@
         }
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), big ? wMat : siltMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       }
-      // the Juncalillo and the streams on their lines (STRUGE): a strip of wet gravel and the turbid water on it, draped on the ground; the dry beds the
+      // the Juncalillo and the streams on their lines (STRUGE): a strip of wet gravel and the water on it, draped on the ground; the dry beds the
       // gravel alone. The river passes under the road's bridge down the middle of its gully (P.gul); at the road's verge a stream ends in its culvert
       // (mouths: built with the scenery below). OpenStreetMap gives no widths: ~4 m for the river, ~1.4 m for a stream are assumptions
-      const GG = [0, 1, 2, 3].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.28, 0.23], cF = [0.42, 0.4, 0.35], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
+      const GG = [0, 1, 2, 3].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.35, 0.325], cF = [0.42, 0.465, 0.44], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
       STRUGE.forEach(([kind, ends, ...q], si) => {
         const pts = [], step = kind ? 3 : 6, [gB, gW] = GG[q[0] < 500 ? 0 : q[0] < 1300 ? 1 : q[1] < -1760 ? 3 : 2];
         for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / step));
