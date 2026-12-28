@@ -41,8 +41,11 @@
 //   stored Odpadlo kolo Dirka teče naprej; no tdgp-defaults-v6, v10): moved once to Realistično and Vklop (v6) and to
 //   Konec dirke (v10), Poškodbe avtov as chosen; a stored physics (Klasična, Nova) stays, none stored is Klasična; a choice after that
 //   kept over a reload
+// - the medals of a time trial by the physics driven (Core.medalTimes: Nova's own times, docs/nova-fizika-meritve.md, section 15): Harju's
+//   board in the menu with Klasična's times, with Nova chosen its own; a run in Nova on the autopilot, the row switched to Klasična on the
+//   way: the medal on the results by Nova's times (Klasična's would give a lower one)
 //   node tests/browser/nova.test.mjs
-import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, driveToResults, checker } from './lib.mjs';
 
 const T = checker('nova');
 const srv = await serve();
@@ -395,6 +398,23 @@ try {
     T.check('an existing player (a stored Mehka, Poškodbe avtov Vklop and Odpadlo kolo Dirka teče naprej): moved once to Realistično (Core.TX.cv 6) and Odpadli deli Vklop (tdgp-defaults-v6) and to Odpadlo kolo Konec dirke (tdgp-defaults-v10), Poškodbe avtov as chosen; a stored Klasična stays; Kot zdaj, Izklop, Dirka teče naprej and Nova picked after that: kept over a reload (Core.TX.cv 1, deb 0); no errors on the page',
       m0.ph === 'cs,cs' && m1.ph === 'nova,nova' && m2.ph === 'nova,nova' && m0.S === '5,1,1,2' && m0.stored === '5,1,1,2' && m0.cv === 6 && m0.deb === null && m0.v6 === '1' && m0.v10 === '1' && m0.sel === '5,1,1,2' && m1.S === '0,0,0,2' && m1.stored === '0,0,0,2' && m1.cv === 1 && m1.deb === 0 && m1.sel === '0,0,0,2'
       && m2.S === '0,0,0,2' && m2.stored === '0,0,0,2' && m2.cv === 1 && m2.deb === 0 && m2.sel === '0,0,0,2' && m2.v6 === '1' && m2.v10 === '1' && !errors.length, JSON.stringify({ m0, m1, m2 }) + ' ' + errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  {
+    // the medals by the physics driven: the menu's board by the row, a run by its own physics, whatever the row says by the end of it
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'harju' }, { width: 640, height: 360 });
+    const board = () => page.evaluate(() => { window.__game.onAction('to-board'); const e = [...document.querySelectorAll('#board-body .ltab-h')].find(e => /Medalje/.test(e.textContent));
+      return e ? [...e.textContent.matchAll(/(\d+):(\d\d)/g)].map(m => +m[1] * 60 + +m[2]).join() : ''; });
+    const pick = async (v) => { await settings(page); await page.click(`#s-settings [data-set="phys"] [data-v="${v}"]`); await page.waitForTimeout(150); };
+    const own = await page.evaluate(() => ['cs', 'nova'].map(p => Core.medalTimes(Core.TRACKS.find(d => d.id === 'harju'), p, false, false).join()));
+    const cs = await board(); await pick('nova'); const nv = await board();
+    T.check(`Harju's medals on its board: Klasična's times (${own[0]} s), with Nova chosen its own (${own[1]} s)`, cs === own[0] && nv === own[1] && cs !== nv, JSON.stringify({ cs, nv }));
+    await startTrack(page, 'harju'); await simulate(page, 5); await pick('cs');
+    await driveToResults(page);
+    const r = await page.evaluate(() => { const g = window.__game, t = g.race.player.finishTime, by = (p) => Core.medalTimes(g.race.track.def, p, false, false).findIndex(m => t <= m);
+      return { t, phys: g.race.player.phys, set: g.S.phys, cs: by('cs'), nova: by('nova'), sub: document.getElementById('res-sub').textContent }; });
+    T.check('a run in Nova, the row switched to Klasična on the way: the medal on the results by Nova\'s times (Klasična\'s would give a lower one)',
+      r.phys === 'nova' && r.set === 'cs' && r.nova >= 0 && r.nova !== r.cs && r.sub.includes(['Zlata', 'Srebrna', 'Bronasta'][r.nova] + ' medalja') && !errors.length, JSON.stringify(r) + ' ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
 } finally {

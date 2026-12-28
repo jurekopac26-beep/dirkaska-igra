@@ -59,7 +59,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zasluge: manjkajoči viri prog (`docs/zasluge/`) | partyslo | `docs/zasluge-partyslo-2412` | brez PR | Čaka prevzem v zbirno (24. 12.). |
 | Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | Pregled DA (24. 12.). |
 | Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
-| Demo proge: Monaco, Pikes Peak (prednost, uporabnik 24. 12.) | jure.kopac26 | `proge/monaco-colni-2512`, `proge/pikes-demo-4-2512` | brez PR | Pregled DA (25. 12.); Monaco čaka ogled slik uporabnika, golden za Pikes po #2318 in #2323. |
+| Demo proge: Monaco, Pikes Peak (prednost, uporabnik 24. 12.) | jure.kopac26 | `osvezi/monaco-2712` | #2395 | Pikes je na `main` (#2396). Novi Monaco je uporabnik potrdil 27. 12. (691 A, 692 A), golden je osvežen, čaka zelen CI. |
 | Makadam s 3D reliefom na vseh makadamskih cestah (uporabnik 24. 12.) | jure.kopac26 | `proge/makadam-relief*-2412` | brez PR | V delu (24. 12.). |
 | Skupine gledalcev na gorskih progah (osvežitev #785) | partyslo | `ljudje/skupine-dejavnosti-2412` | brez PR | V delu (24. 12.). |
 | Notranjosti pri odprtih vratih (K176–K178) | biketraveler | `grafika/notranjost-*-2412` | brez PR | V delu (24. 12.); sveženj 3 (K178, 13 vozil) je na `main`. |
@@ -73,6 +73,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-c-2512`, `zbirna/faza-3-jure-d-2512` | brez PR | Obe veji imata DA in čakata vrsto in golden (25. 12.). |
 | Popravki #788 in majhni popravki: sveženj vej z oceno DA | partyslo | `zbirna/788-majhni-10-2512` (iz `zbirna/788-popravki-b-2512`, `zbirna/majhni-10-2512`) | brez PR | Spoj narejen, zadnji preverjanji (25. 12.); sveženj je začel jure.kopac26. |
 | Nova fizika: zavore zunaj asfalta, speljevanje v klanec, izhod iz boksov (po #2277) | partyslo | `fizika/nova-izboljsave-b-2512` | brez PR | Pregled DA, testi zeleni, slike narejene (25. 12.); čaka »ok« uporabnika in PR. |
+| Nova fizika: grebeni in doline (668 C), vožnja po pesku s kolesnicami (po `fizika/nova-izboljsave-b-2512`) | jure.kopac26 | `fizika/nova-pesek-2712` | brez PR | Oddano 27. 12., uporabnik je izbral srednjo moč peska (713 B); čaka neodvisen pregled. 668 C je ločen commit. |
+| Nova fizika: zaviranje na makadamu (667 B), nato svoji časi za medalje (669 C) | jure.kopac26 | `fizika/nova-makadam-2712` (iz `fizika/nova-pesek-2712`) | brez PR | Oboje oddano 27. 12. v ločenih commitih, čaka neodvisen pregled. |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; #2309 je na `main` (25. 12.), golden v svežnju po njem. |
 | Vsi deli za BURJA R7, VIHAR V8 in STRELA EV | jure.kopac26 | `zbirna/garaza-d-2412` | brez PR | Popravljeno po NE, v ponovnem pregledu pri partyslo (24. 12.). |
 | Garaža: vrata pri LASTOVKI in GASILCU (B760) | jure.kopac26 | `garaza/vrata-lastovka-gasilec-2412` | brez PR | Pregled DA; na `main` šele za #685 (24. 12.). |
