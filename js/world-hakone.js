@@ -659,7 +659,7 @@
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) { if (tj && tj % Math.ceil(G.ntz / 4) === 0) yield; for (let ti = 0; ti < G.ntx; ti++) {   // (krog 6: the tiles over a few frames)
         const on = hkTileOn(ti, tj); if (!on) continue; if (on === 1) { G.on[tj * G.ntx + ti] = 1; nTiles++; } else nFar++;
-        const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 0.1; grp.add(m);   // (after the other solid things: the ground hidden under the road and behind the houses is not worked out; the picture stays the same)
       } }
     }
 
