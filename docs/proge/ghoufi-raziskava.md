@@ -126,6 +126,19 @@ Sprememba je samo v `js/world-ghoufi.js`; potek, širina ceste, relief vozišča
 
 **Meritev s satelita [19]**: mediana sedmih jasnih poletnih posnetkov, celica 10 m. Barva je preračunana v vidno barvo zaslona in primerjana s sliko igre s kamere za avtom (dan, suho) na istih točkah tal; L je svetlost, C nasičenost, h odtenek v stopinjah. Zelenje je NDVI (delež zelenih rastlin): na celicah z NDVI nad 0,2 stoji zdaj 90 % palm, 85 % sadnih dreves in 94 % grmov, v prvi različici te veje (enakomerno ob potoku) 52, 56 in 75 %. Od 153 zelenih celic do 200 m od ceste jih 64 nima rastline do 25 m: ležijo na zahodnem bregu, na robu terena ali stran od dna, ker višinski model ozki kanjon zgladi in dno v igri ne leži povsem na istem mestu.
 
+**Druga primerjava z resničnostjo, krog 6 (28. 12. 2026)**: fotografij iz seje ni bilo mogoče odpreti, zato je barva plasti in zidov preverjena po satelitu [19] in po izvlečkih virov [20]–[23]. Satelit je preračunan neposredno iz odbojnosti, zato so vrednosti primerljive samo med seboj, ne s tabelo zgoraj (tam je bila stena 26. 12. malo temnejša od tal; drug izbor točk in drug preračun).
+
+| Gola tla (NDVI < 0,15) | celic 8 m | L | C | h (10.–90. centil) |
+|---|---|---|---|---|
+| ravno, naklon < 0,25, do 400 m od ceste | 21.995 | 58 | 16 | 71 (68–76) |
+| pobočje, 0,25–0,7 | 11.208 | 59 | 16 | 71 |
+| stena, > 0,7 | 1.900 | 62 | 14 | 73 (69–79) |
+
+Stena kanjona je torej za 1–6 L svetlejša, za 2 C manj nasičena in nič bolj rdeča od tal; to velja pri 120, 200, 400 in 900 m od ceste ter za osončene in senčne lege. V igri je bila pred krogom 6 stena temnejša od tal (L 68 proti 72), hiše so bile oranžne (h 77–78), 4 % tal je bilo rdečih (h pod 74). Zdaj je stena L 73 proti 72, C 25 proti 27, rdečih tal je manj kot 1 %. **Še vedno drugače kot v resnici**: vsa tla v igri so svetlejša in bolj nasičena od satelitskih; to je odprta odločitev uporabnika (308/309).
+
+- **Potrjeno z viri** (izvlečki): skala pri Ghoufiju je svetlo rumena, zidovi hiš so iz lokalnega kamna, debeli 50–55 cm [20]; v Auresu so zidovi debeli do 60 cm [21]; vodoravni pasovi v steni [22].
+- **Ni potrjeno**: rjasto rdeče stene omenja en sam vodnik, satelit jih ne pokaže; barva posamezne plasti (celica 10 m jih povpreči); vrstni red in debelina plasti; velikost kamnov. Zidove z vodoravnimi lesenimi vezmi vir opisuje za pokrajino [23], za Ghoufi ne, zato jih v igri ni.
+
 **Neskladje virov**: strani se ne ujemajo o vrsti kamnine (apnenec in peščenjak ali usedline z metamorfnimi kamninami) in o globini kanjona (okoli 60 m [18], do okoli 200 m [5]). V igri je globina iz GLO-30 (70–80 m).
 
 **Ni potrjeno, zato ni uporabljeno**: žgana opeka ali ilovnati zidaki za Ghoufi; »dolina v eocenskem apnencu«.
@@ -144,3 +157,7 @@ Sprememba je samo v `js/world-ghoufi.js`; potek, širina ceste, relief vozišča
 17. Encyclopédie berbère, »Aurès«: https://journals.openedition.org/encyclopedieberbere/1226
 18. Taylor & Francis, poglavje b17393-33 (naslova izvleček ne navaja; dolina dolga okoli 4 km, široka 0,35 km, globoka 60 m): https://www.taylorfrancis.com/books/9780429226793/chapters/10.1201/b17393-33
 19. Copernicus Sentinel-2 L2A, ploščica 32SKD, posnetki 4. 7., 24. 7. in 23. 8. 2024, 30. 5. in 19. 7. 2025, 9. 7. in 29. 7. 2026 (prosto dostopni podatki programa Copernicus, javna zbirka Sentinel-2 COG na AWS). Contains modified Copernicus Sentinel data (2024, 2025, 2026).
+20. Študija v zbirki alžirskih tez o hišah v Ghoufiju (naslova izvleček ne navaja; 28. 12. 2026, samo izvleček iskalnika, kot tudi 21–23): https://bucket.theses-algerie.com/files/repositories-dz/1209953943062912.pdf
+21. »Terre, pierre et bois dans l'architecture vernaculaire des Aurès et des Ziban«: https://www.researchgate.net/publication/309286151
+22. Tourism Algeria, »Ghoufi Canyons«: https://tourismalgeria.com/ghoufi-canyons/
+23. Journal of Materials and Environmental Science 7 (10), članek o tradicionalnih zidovih Auresa: http://www.jmaterenvironsci.com/Document/vol7/vol7_N10/384-JMES-Haoui.pdf
