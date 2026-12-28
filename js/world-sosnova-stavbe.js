@@ -75,10 +75,14 @@
   const lotOk = LK.lotOk;
   LK.lotOk = (x, z) => (!lotOk || lotOk(x, z)) && PLANS.every(P => toWall(P, x, z) >= 11.5);
 
-  // the barriers' looks, m after the start line (their places are Core's, nothing moves): the tyre walls (the circuit's own list for the shared
+  // the barriers' looks, m after the start line (their places are Core's: OGRAJA in js/tracks/sosnova.js): the tyre walls (the circuit's own list for the shared
   // builder: the outsides of the slow corners as before; whole at 1,060-1,210 and 1,500-1,600 m and behind the yellow blocks, as on the orthophoto)
   LK.tyres = [[496, 596, -1], [94, 178, -1], [612, 757, -1, 0.62], [1060, 1210, -1], [1236, 1274, -1], [1500, 1600, -1],
     [60, 84, 1], [98, 124, 1], [182, 186, 1], [200, 212, 1], [278, 438, 1], [1052, 1108, 1], [1252, 1374, 1]];
+  // the steel rails, by the centre line's samples (of 846), as before the barriers' course was straightened (28 Dec, OGRAJA in js/tracks/sosnova.js): the shared
+  // builder puts a wall wherever the line is near the road, which the new line is more often; what stands where, and so what a car hits, stays (js/data/ograje.js)
+  const RAIL = [[167, 247, -1], [379, 527, -1], [606, 617, -1], [220, 525, 1], [574, 625, 1]];
+  LK.barKind = (f, side) => { const i = Math.round(f * 846); return RAIL.some(([a, b, sd]) => sd === side && i >= a && i <= b) ? 0 : undefined; };
   LK.fence = { sides: [], col: [1, 1, 1], top: 4.2 };   // (the debris fence is this track's own, soOgraje below: a fine mesh)
   const YEL = [1.0, 0.8, 0.12], PALE = [0.98, 0.9, 0.42], CYAN = [0.2, 0.55, 0.78];
   // on the left: a row of yellow blocks before the tyres (612-757 m), then plastic barriers, pale yellow and blue in turn (762-812 m)

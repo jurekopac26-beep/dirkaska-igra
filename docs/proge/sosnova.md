@@ -351,3 +351,18 @@ Tla so povsod tudi manj oranžna, tudi na NIZKI.
 - svetle zaobljene plošče na cesti (420, 1.470 m) riše `roadWear` v `js/world.js`; svetla krpa je premočna in ima preveč gladek rob;
 - gladek siv zid pri 630 m je `SO13.wall` v `js/world-realizem13.js`;
 - hišica sodnikov z oranžno streho (910 m) je v `js/world-rbring.js`, proga jo lahko samo premakne.
+
+## Potek ograje (28. 12. 2026)
+
+Odločitev uporabnika: popoldanska luč in bale ostanejo, ograja je preveč vijugasta (550 in 1.120 m) in se izravna po OSM.
+
+| Kaj | Vir | Prej | Zdaj |
+|---|---|---|---|
+| Zunanja stran | sklenjena ograja dirkališča, OSM w1532982736 | do ~15 m zunaj prave ograje, s skoki do 4,6 m na 2 m poti | znotraj prave ograje (najmanj 1,4 m), gladka; skoki do 1,7 m |
+| Notranjost kroga | OSM tam ograje nima: **potek je domneva** | zobje in kljuke, skoki do 4,8 m | ista črta, zglajena; skoki do 1,7 m |
+| Vrsta ograje (jeklo, zid, gume) | kot prej | po razdalji od ceste | na vsakem mestu enaka kot prej (`LK.barKind`), zato je `js/data/ograje.js` nespremenjen |
+
+- Črto izračuna `tools/sosnova/ograja.js` (tabela `OGRAJA` v `js/tracks/sosnova.js`). Nikjer ni bistveno dlje od ceste kot prej (največ 5 cm) in nikjer bliže kot 3,5 m od asfalta. Popravek velja za ves krog, ne samo za obe mesti s slik; leva stran ciljne ravnine in desna ob startu sta enaki.
+- **Trk z ograjo:** ograja je hkrati črta trka, zato avto zadene tam, kjer jo vidi; izletne cone so ponekod ožje (levo pri 1.160 m 9 m namesto 24 m od sredine ceste). Pravila vožnje, podlage, potek, širina in višine ceste so enaki.
+- **Hitrost proti `main`** (844 × 390, kamera 1,4, mediana, izmenično; štiri mesta na krogu): suho »Visoko« polne sence +0,2 %, cenejše +0,7 %, »Normalno« polne −1,3 %, cenejše +0,3 %; dež +0,6 %, +2,1 %, −0,7 %, +0,8 %.
+- Slike pred in po: veja `slike/sosnova-2712`, mapa `sosnova-2712/ograja-2812`.
