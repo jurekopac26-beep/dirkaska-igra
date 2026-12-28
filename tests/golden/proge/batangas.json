@@ -158,11 +158,11 @@
    "instances": 8298,
    "props": 64,
    "crowd": 15,
-   "world": "1c83f2e6",
+   "world": "10e0e652",
    "propsHash": "48eae7a3",
    "floor": "62162e5f/7196",
    "groups": {
-    "-:MeshLambertMaterial": "bd7b5c5f",
+    "-:MeshLambertMaterial": "f4f52b29",
     "batangas run-off:MeshLambertMaterial": "b3493bd0",
     "roadside-orchard:MeshLambertMaterial": "693fb56",
     "batangas tyre tracks:MeshLambertMaterial": "68d8c93b",
