@@ -190,7 +190,7 @@
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
   const tone = (q) => { const m = (C[0] + C[1] + C[2]) / 3; return Math.max(0, m + (C[q] - m) * 1.45) * [0.62, 0.72, 0.7][q]; };
   function sea(root, out, P) {
-    const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
+    const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45, svoja: true }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
         .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }\n' +
