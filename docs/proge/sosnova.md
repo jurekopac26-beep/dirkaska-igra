@@ -178,3 +178,58 @@ Med vožnjo na NIZKI (`tests/browser/perf.test.mjs`): povprečno 193 klicev (naj
 **Odprto za uporabnika:** ali bale ostanejo (od vseh preverjenih mest se vidijo samo okrog 1.120 m; stikalo `SO_BALE` v `js/world-sosnova.js`).
 
 **Za skupne datoteke (četrti krog):** nič novega; odprte točke prejšnjih krogov ostajajo.
+
+## Popis razlik, peti krog: materiali od blizu (28. 12. 2026)
+
+Viri so isti kot v prejšnjih krogih; nov vir ni dodan, vse teksture so narisane v kodi. Odprte fotografije asfalta in ograj tega dirkališča nimamo, zato so **obraba in mesta razpok, stikov, zaplat in rje domneva** (običajen videz starejšega asfalta in pocinkane ograje).
+
+| Snov | Prej (četrti krog) | Zdaj |
+| --- | --- | --- |
+| Asfalt proge | enakomerno siv, z lisami šuma | položen v dveh pasovih z vzdolžnim stikom, prečni delovni stiki med odseki različnih odtenkov, ogolelo kamenje, mrežaste razpoke, zalite in odprte razpoke, tri zaplate, prah ob robovih; slika meri 11 × 64 m in se obrača, zato se isti kos ponovi šele na 256 m |
+| Bele črte ob robu | močno odrgnjene, od daleč videti črtkane | obraba redkejša in bolj prosojna |
+| Jeklena ograja | enakomerno siva | vsaka druga plošča starejša: motnejši cink, rja ob robovih in vijakih |
+| Pokošena trava | temne lise med bilkami | svetlejša strn, manj temnih lis |
+| Gola zemlja | drobno zrno | dodani kamni, veliki kot pest |
+
+Drevesa ob potoku pri 700 m, ki so na `main`, na veji namenoma manjkajo že od prvega kroga: v modelu višine krošenj (Meta in WRI) med 640 in 860 m do 80 m od ceste ni nobene krošnje.
+
+Asfalt je na vseh stopnjah ena vnaprej narisana slika; na NIZKI je zato odpadlo računanje šuma na cesti.
+
+**Meritve proti `main` (`35b6786d4`; isti stroj, 844 × 390, stoječ avto brez tekmecev, kamera za avtom, programsko risanje; izmenični zagoni, riše vedno samo ena stran; mediana):**
+
+| Mesto | NIZKA suho: `main` → zdaj (ms) | Razlika | NIZKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 154 → 141 | −8,6 % | 165 → 148 | −10,4 % | 130 → 144 | 451 → 475 |
+| 300 m | 146 → 134 | −8,4 % | 148 → 140 | −5,4 % | 116 → 120 | 446 → 399 |
+| 550 m | 117 → 118 | +1,0 % | 123 → 126 | +2,6 % | 119 → 118 | 340 → 307 |
+| 700 m | 117 → 123 | +5,7 % | 122 → 131 | +7,0 % | 97 → 102 | 324 → 334 |
+| 1.000 m | 115 → 120 | +4,1 % | 123 → 120 | −2,8 % | 139 → 139 | 429 → 429 |
+| 1.120 m | 129 → 137 | +5,9 % | 142 → 140 | −1,9 % | 109 → 135 | 323 → 387 |
+| 1.400 m | 155 → 146 | −6,1 % | 161 → 150 | −7,0 % | 134 → 160 | 425 → 470 |
+| 1.660 m | 141 → 133 | −5,6 % | 148 → 138 | −6,2 % | 155 → 164 | 546 → 547 |
+
+| Mesto | SREDNJA suho: `main` → zdaj (ms) | Razlika | SREDNJA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 168 → 153 | −8,8 % | 171 → 160 | −6,7 % | 135 → 183 | 484 → 488 |
+| 300 m | 152 → 142 | −6,3 % | 156 → 146 | −6,5 % | 124 → 151 | 475 → 409 |
+| 550 m | 123 → 126 | +2,5 % | 127 → 132 | +4,3 % | 122 → 136 | 363 → 332 |
+| 700 m | 121 → 127 | +4,5 % | 126 → 134 | +6,0 % | 116 → 132 | 351 → 348 |
+| 1.000 m | 123 → 125 | +1,8 % | 128 → 128 | +0,5 % | 144 → 162 | 451 → 428 |
+| 1.120 m | 144 → 143 | −0,4 % | 146 → 147 | +0,9 % | 118 → 151 | 362 → 381 |
+| 1.400 m | 162 → 153 | −5,3 % | 165 → 160 | −2,9 % | 139 → 201 | 428 → 493 |
+| 1.660 m | 146 → 142 | −2,4 % | 145 → 143 | −1,0 % | 156 → 202 | 545 → 551 |
+
+| Mesto | VISOKA suho: `main` → zdaj (ms) | Razlika | VISOKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 206 → 184 | −10,6 % | 209 → 184 | −12,0 % | 174 → 175 | 543 → 475 |
+| 300 m | 183 → 177 | −3,3 % | 188 → 175 | −6,8 % | 145 → 148 | 492 → 403 |
+| 550 m | 155 → 148 | −4,3 % | 155 → 161 | +3,9 % | 142 → 134 | 367 → 299 |
+| 700 m | 152 → 160 | +5,5 % | 156 → 165 | +5,3 % | 126 → 132 | 368 → 337 |
+| 1.000 m | 156 → 159 | +1,9 % | 156 → 162 | +4,2 % | 170 → 168 | 496 → 434 |
+| 1.120 m | 172 → 181 | +5,4 % | 176 → 184 | +4,4 % | 138 → 161 | 373 → 384 |
+| 1.400 m | 190 → 189 | −0,6 % | 200 → 185 | −7,6 % | 165 → 200 | 504 → 488 |
+| 1.660 m | 182 → 166 | −8,5 % | 184 → 179 | −2,5 % | 186 → 202 | 619 → 553 |
+
+Šest izmeničnih zagonov, NIZKA po 9, SREDNJA po 7 in VISOKA po 5 sličic. Največji pribitek: NIZKA +7,0 % (700 m, dež), SREDNJA +6,0 % (700 m, dež), VISOKA +5,5 % (700 m, suho). Razlike nekaj odstotkov so v mejah šuma meritve.
+
+**Za skupne datoteke (peti krog):** nič novega; odprte točke prejšnjih krogov ostajajo.
