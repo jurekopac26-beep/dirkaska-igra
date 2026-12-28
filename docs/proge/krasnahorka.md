@@ -33,7 +33,7 @@ Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-kr
 - **24 kolovozov, poti in pešpoti** do 70 m od ceste;
 - **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
 
-Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), mere rova, videz mejnikov. Ni narisano: gradbišči s ≈ 2580–2830 in 3125–3245 (OSM ima samo obris) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), mere rova, videz mejnikov. Ni narisano: gradbišči s ≈ 2580–2830 in 3125–3245 (OSM ima samo obris; od šestega kroga gola tla, glej spodaj) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
 
 **Bližje resničnosti 22. 12. 2026** (partyslo; dopolni zgornje in prevzame združljivi del veje `dodelava/krasnahorka-resnica`, jure.kopac26). Samo videz, vožnja je nespremenjena:
 - **rob ceste in makadam** v barvi bledega apnenca grajskega hriba (prej oranžno rjava);
@@ -170,3 +170,38 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 - **Bele črte na cesti** (krasnahorka-crte-2512 = B): robni črti in sredinska, prekinjena (4 m črta, 8 m presledka), skozi ostrejše ovinke dvojna polna. So na vsem asfaltu dirke, tudi na cesti h gradu, ne na makadamu od 3330 m; prekinjene so v ustjih stranskih cest. OSM črt nima, zato je to izbira uporabnika, ne podatek iz vira.
 - **Strehe gradu** (krasnahorka-strehe-2512 = B): nova žgana opeka, rdeče-oranžna, namesto temnih streh kot pred požarom 2012; obnova je omenjena zgoraj, odtenek je ocena. Kapelica pod gradom ostane s temno streho, konica stolpa je kovinska.
 - Gozdni rob ostane (krasnahorka-rob = A).
+
+**Peti krog (26. 12. 2026**, biketraveler; samo videz bankine in tal ob njej, potek, širina in fizika so nespremenjeni):
+- **bankina po rabi tal** (prej enoten peščen ton od asfalta do gozda): pod drevjem odpadlo listje ob asfaltu in ob robu gozda, vmes in ob travnikih trava v lisah;
+- **nizki šopi trave** (0,24–0,44 m), redkejši tik ob asfaltu; ni jih na poteh, v priključkih, ob startu, cilju in kontrolnih točkah;
+- **posamezno apnenčasto kamenje** ob makadamu na koncu proge (od ~3330 m).
+
+Vir lege ceste, poti in rabe tal (`landuse=forest`, travniki): © prispevalci OpenStreetMap (ODbL); razporeditev barv in šopov upošteva tudi ESA WorldCover. **Odtenki bankine, listja, trave in kamenja ter lege posameznih šopov in kamnov so ocena, nepreverjena po fotografijah** (OSM jih nima).
+
+Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev (meja proge 138) in 655 tisoč oglišč (meja proge 658 tisoč; pred petim krogom največ 639 tisoč), povprečno 118 klicev in 577 tisoč oglišč. Meja ni dvignjena, rezerve je samo ~3 tisoč oglišč: naslednji krog mora najprej kaj odvzeti.
+
+**Šesti krog (26. 12. 2026**, biketraveler, K696; samo videz v `js/world-krasnahorka.js`, potek, širine in fizika so nespremenjeni). Popis razlik z viri, od najbolj vidne, prve štiri so popravljene:
+1. **gradbišči** (OSM 1187075390 in 1187075391, `landuse=construction`): prej poraščeni s travo, drevjem in podrastjem; zdaj gola shojena zemlja znotraj obrisa, brez dreves in podrasti, brez strojev in ograj, ker jih OSM nima. **Videz tal je ocena in čaka uporabnikov »ok«**;
+2. **makadam na koncu** (OSM 159219553, `surface=unpaved`): prej enakomeren, z ravnim stikom z asfaltom; zdaj dve kolesnici, svetlejše nevezano kamenje na sredini in ob robovih, na asfaltu do 7 m raztresenega peska. Podlaga za vožnjo se menja na istem mestu (3330 m); razpored obrabe je ocena;
+3. **apnenec na grajskem hribu**: prej svetli balvani na travi; zdaj nižje in daljše police, ki gledajo iz pobočja, okoli njih kamnita tla. Lege ostajajo izmišljene;
+4. **pešpoti brez asfalta**: prej ostri koti v točkah OSM; zdaj zaobljeni na ~6 m, konci poti so na istem mestu.
+
+Ostane (skupna koda, zapisano na #2308): krošnje dreves iz malo ploskev, enoten odtenek gozda, svetla sled ob bankini.
+
+Vira: © prispevalci OpenStreetMap (ODbL), višine iz obstoječega modela proge. Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev in 655 tisoč oglišč (enako kot prej, meji 138 in 658 tisoč), povprečno 119 klicev (prej 118) in 574 tisoč oglišč (prej 577 tisoč).
+
+**Sedmi krog (27. 12. 2026**, biketraveler, K774; samo videz v `js/world-krasnahorka.js`, potek, višine, širine in fizika so nespremenjeni). Pregled najšibkejših mest iz kamere za avtom; popravljeno:
+1. **črte ob cesti**: ostre ploskve 0,4 m globokega jarka so vzdolž vse ceste risale svetlo in temno črto; normale bankine so zdaj zglajene proti naklonu pobočja, jarek je plitva travnata kotanja;
+2. **peščeni pas ob asfaltu** (0,6 m): prej enakomeren, zdaj na zunanjem robu ponekod zaraščen;
+3. **rjavi pas listja** ob asfaltu: prej neprekinjen, zdaj v zaplatah;
+4. **šopi trave** na bankini: širši in višji (do 0,56 m), isto število;
+5. **krošnje**: prej en odtenek, zdaj štirje v skupinah;
+6. **grmi**: prej bledi krogli na pecljih, zdaj sedijo na tleh, spodaj temnejši;
+7. **apnenec** pri gradu: sivejši, nova skupina polic se začne vsaj 7 m od prejšnjih (prej raztresene plošče in obroč balvanov ob cilju);
+8. **servisna cesta** skozi P2 (OSM 1187075389): ovinki brez lomov v točkah OSM;
+9. **pešpot čez gradbišče** pri 3240 m (OSM 1537276182): svetlejša od gole zemlje. Pešpoti 1302914616 in 1306890335 se spet stikata v skupni točki (prej 0,45 m narazen);
+10. **gradbišči**: temnejše, vlažnejše zaplate v goli zemlji; obrisa in vsebina ostaneta.
+
+Vir: © prispevalci OpenStreetMap (ODbL; lege poti, raba tal). **Vsi odtenki, oblike grmov in razpored zaplat ter polic so ocena, nepreverjena po fotografijah**: odprto licencirane fotografije iz seje niso bile dosegljive. V šestem krogu je bil dodan tudi en divji prašič (2862 m; živali skupaj 20 namesto 19), kar takrat ni bilo zapisano.
+
+Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): največ 126 → 127 klicev in 655 → 660 tisoč oglišč, povprečno 119 → 120 in 574 → 570 tisoč. NIZKA, čas sličice pri stoječem avtu (mediana 25 sličic, dva zagona, isti stroj, programsko risanje brez grafične kartice): 520 m 142 → 139 ms, 1200 m 151 → 144 ms, 2780 m 121 → 116 ms, 3240 m 95 → 88 ms.

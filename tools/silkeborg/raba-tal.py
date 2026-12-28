@@ -6,7 +6,8 @@
 #   python3 -I tools/silkeborg/raba-tal.py map.osm [0.5] [--write]      from the repository's root; without --write only the list
 # A cell 14-140 m from the centre line that is open (or heath) becomes forest where landuse=forest / natural=wood (closed ways and
 # multipolygon relations, inner rings cut out) covers at least the given share of it (0.5; 2 m raster), and an open one becomes
-# heath and scrub where natural=scrub / natural=heath does. Forest and built-up cells are never changed, nothing is removed.
+# heath and scrub where natural=scrub / natural=heath does. A forest cell (at any distance) becomes open only where landuse=farmland covers
+# at least that share of it and no forest does (a field cleared since the first download); nothing else is removed.
 # Source: (c) OpenStreetMap contributors, ODbL 1.0 (README.md, "Zasluge").
 import sys, json, math, re, numpy as np
 import xml.etree.ElementTree as ET
@@ -50,7 +51,7 @@ def rings(ids):
         if r[0] == r[-1] and len(r) > 3: out.append(r)
     return out
 S = 8; c = LC['cell'] / S; W = LC['nx'] * S; H = LC['nz'] * S
-img = {1: Image.new('L', (W, H), 0), 2: Image.new('L', (W, H), 0)}
+img = {k: Image.new('L', (W, H), 0) for k in (1, 2, 4)}   # (4: the fields)
 def px(r): return [((nodes[n][0] - LC['x0']) / c, (nodes[n][1] - LC['z0']) / c) for n in r if n in nodes]
 polys = []
 for wid, (nd, t) in ways.items():
@@ -72,6 +73,8 @@ for k, outer, inner, name, t in polys:
 # an inner ring that is itself a tagged way keeps its own class (drawn above as its own polygon only if drawn after: redo the plain ways)
 for k, outer, inner, name, t in polys:
     if name[0] == 'w': ImageDraw.Draw(img[k]).polygon(px(outer[0]), fill=1)
+for nd, t in ways.values():
+    if t.get('landuse') == 'farmland' and nd[0] == nd[-1] and len(nd) > 3: ImageDraw.Draw(img[4]).polygon(px(nd), fill=1)
 fr = {k: np.asarray(img[k], np.float32).reshape(LC['nz'], S, LC['nx'], S).mean((1, 3)) for k in img}
 def sd(x, z):
     d2 = (P[:, 0] - x) ** 2 + (P[:, 1] - z) ** 2; i = int(d2.argmin()); return i * J['step'], (x - P[i, 0]) * R[i, 0] + (z - P[i, 1]) * R[i, 1]
@@ -80,12 +83,12 @@ ch = []
 for cz in range(LC['nz']):
     for cx in range(LC['nx']):
         x = LC['x0'] + (cx + 0.5) * 16; z = LC['z0'] + (cz + 0.5) * 16; s, d = sd(x, z)
-        if abs(d) > NEAR or abs(d) < 14: continue
         cur = lc[cz, cx]; f1, f2 = fr[1][cz, cx], fr[2][cz, cx]
         new = 1 if f1 >= TH and f1 >= f2 else 2 if f2 >= TH else cur
-        if cur in (0, 2) and new != cur and not (cur == 2 and new == 2): ch.append((round(s), round(d), cur, new, round(float(f1), 2), round(float(f2), 2), cz, cx))
+        if 14 <= abs(d) <= NEAR and cur in (0, 2) and new != cur and not (cur == 2 and new == 2): ch.append((round(s), round(d), cur, new, round(float(f1), 2), round(float(f2), 2), cz, cx))
+        if cur == 1 and fr[4][cz, cx] >= TH and f1 == 0: ch.append((round(s), round(d), 1, 0, 0.0, round(float(f2), 2), cz, cx))
 ch.sort()
-for k in (1, 2): print('to', k, sum(1 for q in ch if q[3] == k), 'cells', sum(1 for q in ch if q[3] == k) * 256 / 1e4, 'ha')
+for k in (0, 1, 2): print('to', k, sum(1 for q in ch if q[3] == k), 'cells', sum(1 for q in ch if q[3] == k) * 256 / 1e4, 'ha')
 for q in ch: print(q[:6])
 print('osm polys', len(polys), 'forest frac in grid', float(fr[1].mean()), 'lc forest', float((LC0 == 1).mean()), 'scrub', float(fr[2].mean()), float((LC0 == 2).mean()))
 if '--write' in sys.argv:
