@@ -45,7 +45,13 @@
     const fence = (a, n, d, net) => { const H = net ? 1.8 : 1.2, col = net ? NET : ORANGE, step = Math.max(1, Math.round(2.6 / ds)); let q = null;
       for (let k = 0; k <= n; k += step) { const p = at(a + k, d); if (!ok(p, 0.2)) { q = null; continue; }
         const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.25, p.z, 0.05, H + 0.4, 0.05, p.rot, POLE, null, true);
-        if (q && Math.hypot(p.x - q.x, p.z - q.z) < 4.5) dq(g, [q.x, q.y + 0.06, q.z], [p.x, p.y + 0.06, p.z], [p.x, p.y + H, p.z], [q.x, q.y + H, q.z], col, [p.ox, p.oz]);
+        // (the mesh hangs between its posts: the top edge sags 6 cm in the middle, a paler band of doubled mesh runs along it, the lower part
+        // stands in the drift; at either end the last field slopes down into the snow instead of stopping as a cut-off board)
+        if (q && Math.hypot(p.x - q.x, p.z - q.z) < 4.5) {
+          const m = [(p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2], o = [p.ox, p.oz], h0 = k <= step ? 0.3 : H, h1 = k + step > n ? 0.3 : H, hm = (h0 + h1) / 2 - 0.06, b = 0.14, lo = col.map((c, j) => c * 0.72 + [0.2, 0.17, 0.17][j]);
+          for (const [s, hs, e, he] of [[[q.x, q.y, q.z], h0, m, hm], [m, hm, [p.x, p.y, p.z], h1]]) {
+            dq(g, [s[0], s[1] + 0.06, s[2]], [e[0], e[1] + 0.06, e[2]], [e[0], e[1] + he - b, e[2]], [s[0], s[1] + hs - b, s[2]], lo, o);
+            dq(g, [s[0], s[1] + hs - b, s[2]], [e[0], e[1] + he - b, e[2]], [e[0], e[1] + he, e[2]], [s[0], s[1] + hs, s[2]], col, o); } }
         q = p; st.fence++; }
     };
     // spectators in one or two loose rows behind it, facing the ice; dens: the chance per 1.1 m
