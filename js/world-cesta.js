@@ -380,7 +380,7 @@ ${V.hitro ? '\n  vec4 ceHt = 1.0 - abs( fract( vec4( 0.021168, -0.014483, 0.0186
   float ceIz = clamp( 20.0 * ( uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) ), 0.0, 1.0 );
   float ceCr = ceEr.x * min( 1.0, 0.045 / cePx ) * min( 1.0, 7.0 * ceAg ), ceIn = ceEr.y * ceIz, ceZa = ceEr.z * ceIz - ceIn;
   float ceTo = 1.0 - abs( fract( ceC.b * 3.0 + ceH * 7.7 + 0.25 ) * 2.0 - 1.0 );
-  ceK = mix( ceK, ( 0.56 + 0.6 * clamp( 5.0 * ceTo - 2.0, 0.0, 1.0 ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
+  ceK = mix( ceK, mix( 0.56 + uCeA.y * ( 0.36 - 0.9 * uCeX.w ), 1.16 - 0.08 * uCeA.y, clamp( 5.0 * ceTo - 2.0, 0.0, 1.0 ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
   ceK *= ( 1.0 - 0.72 * ceCr * ( 1.0 - 0.85 * ceIn ) ) * ( 1.0 - 0.62 * ceZa );
   float ceSw = 0.014 + 0.0018 * vCeZ;
   ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.022 / ceSw ) * clamp( 1.45 - 0.9 * abs( ceO - 0.14 ) / ceSw, 0.0, 1.0 ) * ( 1.0 - ceIn );
