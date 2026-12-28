@@ -642,7 +642,7 @@
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
     const RKT = API.hkSkala(); hkAniso(RKT.tex);
-    const tMat = pkGroundMat(), tWas = tMat.onBeforeCompile, gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const tMat = pkGroundMat(), tWas = tMat.onBeforeCompile, SL = World.api.sled(T, { ground: vrGround, gCol: hkGCol }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });   // (SL: the verge where no barrier stands, js/world-sled.js)
     // (steep ground takes the picture of a bare bank, 6 x 6 m, laid on the slope's own plane, instead of the grit drawn out sideways; between the two the stones come through first; snow keeps the grit)
     tMat.onBeforeCompile = (sh, rr) => { tWas(sh, rr); sh.uniforms.hkRk = { value: RKT.tex };
       sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
@@ -709,7 +709,8 @@
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (HW && HW[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (def.hillAt: no ditch, the verge runs on into the slope)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), onWalk[side > 0 ? 1 : 0][i] ? -0.03 : -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const p = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), onWalk[side > 0 ? 1 : 0][i] ? -0.03 : -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]];
+      return SL ? SL.prof(i, side, p) : p; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     if (out.riverWalls) out.riverWalls.verge = (sd, i) => vp[sd > 0 ? 1 : 0][i][1];   // (the verge's outer edge, [metres from the centre, height over the road])
     yield;
@@ -813,6 +814,7 @@
             for (let k = 0; k < 5; k++) { const y0 = k > 1 ? 0.044 : 0.012, y1 = k > 0 && k < 4 ? 0.044 : 0.012; gl.quadUp(PtF(i + 0.5 + f0 * X[k], O[k], y0), PtF(i + 0.5 + f0 * X[k + 1], O[k + 1], y1), PtF(i + 0.5 + f1 * X[k + 1], O[k + 1], y1), PtF(i + 0.5 + f1 * X[k], O[k], y0), [c, c, c, c]); }
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
+        if (SL) SL.tla(gv, vp, c0, cE);
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
         const mk = addM(gk, tMat); if (mk) mk.geometry.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(mk.geometry.attributes.position.count).fill(1), 1));
       }
