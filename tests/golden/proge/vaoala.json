@@ -153,24 +153,24 @@
  },
  "world": {
   "vaoala": {
-   "meshes": 1384,
-   "verts": 530173,
+   "meshes": 1391,
+   "verts": 536684,
    "instances": 33111,
    "props": 61,
    "crowd": 150,
-   "world": "fd1a48da",
+   "world": "66b20ac5",
    "propsHash": "14b45d2",
    "floor": "a85a87be/4508",
    "groups": {
-    "-:MeshLambertMaterial": "1a3813a4",
+    "-:MeshLambertMaterial": "cdfb3b66",
     "-:MeshPhongMaterial": "47fb558c",
-    "-:MeshBasicMaterial": "2075e6b0",
     "irFar:MeshLambertMaterial": "7624403b",
     "crowd:MeshLambertMaterial": "57b43f34",
-    "ao:MeshBasicMaterial": "726bf71c",
+    "ao:MeshBasicMaterial": "e434ee60",
     "tyremarks:MeshBasicMaterial": "5f2eacdc",
     "roadwear:MeshLambertMaterial": "5d1ee34e",
     "zivice0:MeshLambertMaterial": "ecf4807",
+    "-:MeshBasicMaterial": "7b087133",
     "life:MeshLambertMaterial": "dc359658"
    }
   }
