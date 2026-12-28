@@ -359,7 +359,7 @@
   // the air of the near world: this track's own materials get the haze of the view (klValley) instead of the thick fog that used to hide the end of the near
   // world, so the slope and the trees under the road go over into the valley; the plants melt away dot by dot over the last 46 m before it takes over (A.y..A.z)
   function klAir(m, A, melt) {
-    if (!m || m.userData.klAir) return; m.userData.klAir = true; const f0 = m.onBeforeCompile, key = m.customProgramCacheKey() + (melt ? '|klAirM' : '|klAir') + (LOD.tier === 0 ? '|lo' : '');
+    if (!m || m.userData.klAir) return; m.userData.klAir = true; m.userData.klAirA = A; const f0 = m.onBeforeCompile, key = m.customProgramCacheKey() + (melt ? '|klAirM' : '|klAir') + (LOD.tier === 0 ? '|lo' : '');
     m.onBeforeCompile = (sh, r) => { f0.call(m, sh, r); sh.uniforms.uKlA = A;
       if (sh.vertexShader.includes('#include <fog_vertex>')) {   // (the same air worked out at the corners, not at every pixel)
         sh.vertexShader = 'uniform vec3 uKlA;\n#ifdef USE_FOG\nuniform float fogNear;\nuniform float fogFar;\nvarying float klZ;\n#endif\n' + sh.vertexShader.replace('#include <fog_vertex>', ['#include <fog_vertex>', '#ifdef USE_FOG', 'klZ = fogDepth;',
@@ -406,7 +406,7 @@
           '// the wood: the baked crowns looked at in ' + KL.length + ' layers from the top down along the line of sight; the first one a crown reaches is seen',
           'if ( kf > 0.03 ) {',
           '  vec3 kv = vKW - uCam; float kse = max( 0.3 * length( kv ), - kv.y - dot( kN.xz, kv.xz ) / kN.y ); vec2 kb = vKW.xz / 128.0, kd = kv.xz * ( 27.0 / 128.0 / kse ); vec4 kC; float kg = 0.0, kp = -0.3, kH = 0.0, kY = 1.0;',
-          ...KL.map((y, i) => '  ' + (i ? 'if ( kg <= 0.0' + (i === 1 || i === 3 ? ' && uFg.z < 0.5' : '') + ' ) { kp = min( kg, -1e-3 ); ' : '{ ') + 'kC = texture2D( tC, kb - kd * ' + y.toFixed(3) + ' ); kg = kC.b * smoothstep( kC.a - 0.03, kC.a + 0.03, kf * 1.2 - 0.1 ) - ' + y.toFixed(3) + '; kH = mix( ' + y.toFixed(3) + ', kY, clamp( kg / ( kg - kp ), 0.0, 1.0 ) ); kY = ' + y.toFixed(3) + '; }'),   // (in the rain two layers fewer)
+          ...KL.map((y, i) => '  ' + 'if ( ' + (i ? 'kg <= 0.0' : 'true') + (i % 2 === 0 ? ' && uFg.z < 0.5' : '') + ' ) { ' + (i ? 'if ( kY < 1.0 ) kp = min( kg, -1e-3 ); ' : '') + 'kC = texture2D( tC, kb - kd * ' + y.toFixed(3) + ' ); kg = kC.b * smoothstep( kC.a - 0.03, kC.a + 0.03, kf * 1.2 - 0.1 ) - ' + y.toFixed(3) + '; kH = mix( ' + y.toFixed(3) + ', kY, clamp( kg / ( kg - kp ), 0.0, 1.0 ) ); kY = ' + y.toFixed(3) + '; }'),   // (in the rain every other one)
           '  kT = smoothstep( -0.03, 0.02, kg ); kH = max( kH, kC.b * 0.7 );',
           '  vec3 kCn; kCn.xz = kC.xy * 2.0 - 1.0; kCn.y = sqrt( max( 0.05, 1.0 - dot( kCn.xz, kCn.xz ) ) );',
           '  kc = mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kC.a * 7.31 ) ); kM = mix( kN, kCn, kT ); kAo = mix( kAo * ( 1.0 - 0.45 * kf ), 0.4 + 0.85 * kH, kT );',
@@ -418,7 +418,7 @@
           '  kq = mix( kq, vec3( 0.145, 0.155, 0.11 ) * ( 0.6 + kg.b ), kf * 0.9 );   // (the wood\'s floor)',
           '  float kpg = 0.5;',
           '  if ( kr > 0.02 ) {   // (rock: along the contour and up, by the nearer of two directions; the warm brown of the rocks by the road)',
-          '    vec2 ka = abs( kN.xz ); float kA = smoothstep( 0.42, 0.58, ka.x / ( ka.x + ka.y + 1e-3 ) ); vec4 kp = kA < 0.02 ? texture2D( tP, vKW.xy / 128.0 ) : kA > 0.98 ? texture2D( tP, vKW.zy / 128.0 ) : mix( texture2D( tP, vKW.xy / 128.0 ), texture2D( tP, vKW.zy / 128.0 ), kA );',
+          '    vec2 ka = abs( kN.xz ); float kA = smoothstep( 0.42, 0.58, ka.x / ( ka.x + ka.y + 1e-3 ) ); vec4 kp = kA < ( uFg.z > 0.5 ? 0.5 : 0.02 ) ? texture2D( tP, vKW.xy / 128.0 ) : kA > ( uFg.z > 0.5 ? 0.5 : 0.98 ) ? texture2D( tP, vKW.zy / 128.0 ) : mix( texture2D( tP, vKW.xy / 128.0 ), texture2D( tP, vKW.zy / 128.0 ), kA );',
           '    kpg = kp.g; kr = smoothstep( 0.0, 1.0, clamp( kr + ( kpg - 0.5 ) * 0.6 * kr, 0.0, 1.0 ) ); kq = mix( kq, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kl.a ) * kpg * 2.0, kr ); if ( kT < 0.5 ) kM.xz += ( kA > 0.5 ? vec2( 0.0, 1.0 ) : vec2( 1.0, 0.0 ) ) * ( 0.5 - kp.a ) * 0.9 * kr;',
           '  }',
           '  kq = mix( kq, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
@@ -443,7 +443,7 @@
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
     mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
     mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
+    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); if (air.low) air.low.value.set(air.value.x, lerp(air.value.y, 70, w), lerp(air.value.z, 105, w)); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
@@ -667,9 +667,12 @@
     L.hold.add(ownRnd(() => new THREE.Mesh(lg, ic.mat)));
     const pa = ic.base.attributes.position; for (const m of root.children) if (m.isInstancedMesh && m.geometry.attributes.position === pa && m.material === ic.mat) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); farLo(L, m, lg, far); }
   }
-  function farLoRun(L, cam) {
-    const cx = cam.position.x, cz = cam.position.z;
+  function farLoRun(L, cam, air) {   // (air: klAir's, where the plants have melted away: a chunk wholly behind that is not drawn at all)
+    if (air) cam.updateMatrixWorld();   // (this frame's place, also after a cut)
+    const cx = cam.position.x, cz = cam.position.z, E = cam.matrixWorld.elements;
     for (const c of L) {
+      if (air && !c.box) { const s = c.full.boundingSphere.center, p = c.m.position, A = c.m.material.userData.klAirA || air, z = -((p.x + s.x - cx) * E[8] + (p.y + s.y - cam.position.y) * E[9] + (p.z + s.z - cz) * E[10]) - c.r;
+        c.m.layers.mask = z > A.value.z ? 0 : 1; if (!c.m.layers.mask) continue; }
       let near;
       if (c.box) { const b = c.box, dx = Math.max(b[0] - cx, 0, cx - b[2]), dz = Math.max(b[1] - cz, 0, cz - b[3]); near = dx * dx + dz * dz < c.d2; }
       else { const dx = c.m.position.x - cx, dz = c.m.position.z - cz, d = Math.sqrt(dx * dx + dz * dz) - c.r; near = d < 0 || d * d < c.d2;   // (the whole chunk far: lo at once)
@@ -1799,9 +1802,10 @@
     if (tla) tla.done();
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
     if (FL && FL.length) { for (const c of FL) out.ownTex.push(c.full, c.lo);   // (both shapes freed with the scenery: Render finds only the one hung at the switch)
-      const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
+      const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam, UNK ? AIR : null); }; }
     const AIR = UNK ? { value: new THREE.Vector3(0.17, 150, 192) } : null;   // (per km; the plants melt away between these two distances)
-    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat, ...klAirM]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, AIR, pl); } }); }
+    if (UNK) AIR.low = { value: AIR.value.clone() };   // (the tufts: in the rain sooner, 70 to 105 m, where they are a few pixels)
+    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat, ...klAirM]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, /^tuft/.test(k) ? AIR.low : AIR, pl); } }); }
     if (UNK) out.ownTex.push(klGround(), klCliff(), klPat(), klTurf(), klBlades());   // (kept between the builds, but in the uniforms, where Render does not look: off the GPU with the scenery, up again at the next build)
     if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
