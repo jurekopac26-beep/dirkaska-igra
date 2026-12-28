@@ -99,14 +99,14 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || d.prehod === 0 || World.cesta.staro(d) || !o.root) return null;
     const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
     const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
-    // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side)
+    // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side; userData.robnik: a kerb with a picture of its own, the Nordschleife's)
     const rk = 1, KR = [new Float32Array(N), new Float32Array(N)]; let robnik = false;
-    if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || m.material.map !== tex.curb || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
+    if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || (m.material.map !== tex.curb && !m.material.userData.robnik) || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
       for (let q = 0; q < P.count; q++) { v.set(P.getX(q), P.getY(q), P.getZ(q)).applyMatrix4(m.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue; const oo = (v.x - T.px[i]) * T.nx[i] + (v.z - T.pz[i]) * T.nz[i], e = Math.abs(oo) - T.wAt(i); if (e < 0.1 || e > KW + 1) continue;
         robnik = true; for (let h = -rk; h <= rk; h++) { const j = open ? i + h : (i + h + N) % N; if (j >= 0 && j < N) { const K = KR[oo < 0 ? 0 : 1]; if (e > K[j]) K[j] = e; } } } });
     if (!robnik && T.curb) for (let i = 0; i < N; i++) if (T.curb[i]) KR[0][i] = KR[1][i] = KW;
     o.root.traverse((m) => {
-      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.userData.wear || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
+      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.userData.wear || mt.userData.robnik || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
       const rama = !!tex.makadam && mt.map === tex.makadam, A = g.attributes; if (!A.position || !A.color || !A.normal || !mt.map || (!rama && (niTla.has(mt.map) || !mt.isMeshLambertMaterial))) return;
       m.updateWorldMatrix(true, false); const E = m.matrixWorld.elements, enota = Math.abs(E[0] - 1) + Math.abs(E[5] - 1) + Math.abs(E[10] - 1) + Math.abs(E[12]) + Math.abs(E[13]) + Math.abs(E[14]) < 1e-6;
       const P = A.position, n = P.count, I = new Int32Array(n), Ev = new Float32Array(n), Fv = new Float32Array(n); let blizu = 0, ravno = 0;
