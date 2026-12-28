@@ -349,6 +349,7 @@
       for (let i = 0; i < N; i++) { const o = sd * (T.wAt(i) + 23); a[i] = sstep(5, 12, API.vrDem(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]); }
       for (let i = 0; i < N; i++) { let m = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(N - 1, i + 5); k++) { m += a[k]; c++; } b[i] = m / c; }
       return b; });
+    World.ext.tapini.tla = tla;   // (the race day stands on the drawn bank, not on the terrain under it)
     bregUp = up; pasO = []; pasH = []; pasC = [];
     for (const e of [0, 1]) { const sd = e ? 1 : -1, O = new Float32Array(N * PK), Y = new Float32Array(N * PK), H = new Float32Array(N * PK), C = new Float32Array(N), lim = [];
       const X = (i, o) => T.px[i] + T.nx[i] * o * sd, Z = (i, o) => T.pz[i] + T.nz[i] * o * sd;

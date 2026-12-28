@@ -24,7 +24,7 @@
     const THATCH = [0.62, 0.52, 0.3], ROCK = [0.5, 0.48, 0.44], BLUE = [0.26, 0.46, 0.78], TARP = [0.16, 0.38, 0.8], HIV = [1, 0.5, 0.08];
     const CHAIR = [0.92, 0.92, 0.9], UTES = [[0.92, 0.92, 0.9], [0.78, 0.8, 0.82], [0.86, 0.82, 0.72]];   // light paint only
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
-    const gy = (x, z) => vrGround(x, z), dd = (x, z) => vrNear(x, z).dd;
+    const gy = World.ext.tapini && World.ext.tapini.tla || vrGround, dd = (x, z) => vrNear(x, z).dd;   // (the ground as drawn: the bank over the terrain)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
@@ -84,12 +84,13 @@
     for (const [s, ex] of [[sStart + 3, 1.3], [sStart - 8, 1.3]]) marshal(pt(s, -1, ex));
 
     /* ---- the corners: a short run of tape on the bank side (left) and one marshal, where the bank does not hide them from the road ---- */
-    // (seen from 15 to 50 m before them, the eye 1.2 m over the road: the line to 0.4 m over their feet clears the ground)
+    // (seen from 15 to 50 m before them, the eye 1.2 m over the road: the line to 1 m over their feet clears the ground and, near them, 0.6 m of undergrowth)
     const seen = (p, s) => [15, 25, 35, 50].every((D) => { const e = crAt(clamp(s - D, 2, sMax)), ey = gy(e.px, e.pz) + 1.2;
-      for (let t = 0.03; t < 0.98; t += 0.02) if (gy(lerp(e.px, p.x, t), lerp(e.pz, p.z, t)) > lerp(ey, p.y + 0.4, t)) return false; return true; });
+      for (let t = 0.03; t < 0.98; t += 0.02) if (gy(lerp(e.px, p.x, t), lerp(e.pz, p.z, t)) + (t > 0.7 ? 0.6 : 0) > lerp(ey, p.y + 1, t)) return false; return true; });
     for (const [s0, s1] of (T.corners || []).map((c) => [c.s0, c.i1 * T.ds]).filter((c) => c[1] < sFin - 70 && c[0] > sStart + 50 && c[1] - c[0] < 70).filter((c, k) => k % 2 === 0)) {
       tape(s0, s1, -1, 1.4);
-      const m = (s0 + s1) / 2, at = [[m, 2.4], [m, 1], [s0 + (s1 - s0) / 4, 1]].find(([s, ex]) => seen(pt(s, -1, ex), s)) || [m, 2.4]; marshal(pt(at[0], -1, at[1]));
+      const m = (s0 + s1) / 2, low = (s, ex) => pt(s, -1, ex).y < T.hy[T.idx(s)] + 1;   // (and not up on the cut, among its plants)
+      const at = [[m, 2.4], [m, 1.4], [m, 0.8], [s0 + (s1 - s0) / 4, 0.8]].find(([s, ex]) => low(s, ex) && seen(pt(s, -1, ex), s)) || [m, 0.8]; marshal(pt(at[0], -1, at[1]));
     }
 
     /* ---- the finish: tape both sides, a shelter, a ute where it is flat, three marshals and a few people on the bank ---- */
