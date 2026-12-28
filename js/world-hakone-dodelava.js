@@ -269,8 +269,116 @@
         st.galerija = 1;
       }
     }
+    API.hkVrtovi(C, st); API.hkPara(C, st);
     out.marks.dodelava = st;   // (js/world-hakone.js sets out.stats at its end: the counts here go with the marks)
     return st;
+  };
+
+  /* ---- steam over the hot spring towns (round 4 of the looks): the towns with springs are the real ones, on the lap's own list of places; which of
+     their big inns lets steam off, and how high it goes, is assumed (docs/proge/hakone.md). Soft still points that thin out upwards, one draw call to a town ---- */
+  API.hkPara = function (C, st) {
+    const { T, out, at } = C, tier = API.LOD ? API.LOD.tier : 2, B = out.bldBoxes, K = out.bldKind || [], r = rng(8260); st.para = 0; st.paraAt = [];
+    let mat = null;
+    for (const [re, a, b] of [[/^Yumoto$/, -120, 900], [/^Tōnosawa/, -150, 450], [/^Miyanoshita/, -250, 650], [/^Kowakidani/, -250, 450], [/^Ashinoyu/, -300, 350]]) {
+      const q = (T.names || []).find(o => re.test(o.n)); if (!q) continue;
+      const pos = [], col = [], used = [], S0 = q.d + a, S1 = q.d + b;
+      const L = B.map((e, n) => { if (K[n] === 4 || K[n] === 5 || e[2] * e[3] < 170) return null; const p = vrNear(e[0], e[1]); if (p.i < 0 || p.dd > 55) return null; const d = ((p.i * T.ds - T.startS) % T.len + T.len) % T.len, d2 = d > T.len / 2 && S0 < 0 ? d - T.len : d; return d2 > S0 && d2 < S1 ? { e, d: d2 } : null; }).filter(Boolean).sort((u, v) => u.d - v.d);
+      for (const { e, d } of L) {
+        if (used.some(u => Math.hypot(u[0] - e[0], u[1] - e[1]) < 55) || used.length >= (tier ? 6 : 4)) continue; used.push(e);
+        const c = Math.cos(e[4]), s = Math.sin(e[4]), ed = (g) => { const p = vrNear(e[0] + g * e[2] / 2 * c, e[1] + g * e[2] / 2 * s); return p.i < 0 ? 99 : p.dd; }, sg = ed(1) < ed(-1) ? 1 : -1, u = sg * (e[2] / 2 + (ed(sg) > 3 ? 0.8 : -1.5)), v = (r() - 0.5) * e[3] * 0.6, x = e[0] + u * c - v * s, z = e[1] + u * s + v * c, y = vrGround(x, z), n = tier ? 26 : 14, H = 15 + r() * 6;
+        for (let k = 0; k < n; k++) { const f = (k + r()) / n, w = 0.4 + 3.2 * f; pos.push(x + f * f * 6 + (r() - 0.5) * w, y + 1 + f * H, z + f * f * 3 + (r() - 0.5) * w); col.push(1, 1, 1, 0.8 * Math.min(1, f * 6) * Math.pow(1 - f, 1.1)); }
+        st.para++; st.paraAt.push(Math.round(d));
+      }
+      if (!pos.length) continue;
+      if (!mat) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x2 = cv.getContext('2d'), gr = x2.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64);
+        const tx = new THREE.CanvasTexture(cv); out.ownTex.push(tx);
+        mat = new THREE.PointsMaterial({ size: 6.5, map: tx, vertexColors: true, color: 0xeef2f4, transparent: true, depthWrite: false, sizeAttenuation: true });
+      }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); pg.computeBoundingSphere();
+      const pm = new THREE.Points(pg, mat); pm.matrixAutoUpdate = false; pm.renderOrder = 2; out.root.add(pm);
+    }
+  };
+
+  /* ---- the plots of the villages' houses (round 4 of the looks): the way a Japanese spa village meets its road. Where the houses stand is
+     OpenStreetMap's, which of them are shops and inns too; what stands on each plot is assumed (docs/proge/hakone.md): a paved forecourt up to the
+     barrier line, or a front garden behind a clipped hedge, a low stone wall with a hedge on it, a bamboo fence or a wall of concrete blocks, in it
+     clipped azaleas, a cloud-pruned pine, a stone lantern; blank banners and paper lanterns by the shops. All of it past the barrier line, in the
+     scenery's chunks (no draw calls, no colliders), chosen by a seed of the house's own ---- */
+  API.hkVrtovi = function (C, st) {
+    const { T, scen, excluded, exclPush, inRect, onBr, out, rail, water } = C, tier = API.LOD ? API.LOD.tier : 2, B = out.bldBoxes, K = out.bldKind || [];
+    const GREEN = [[0.17, 0.27, 0.1], [0.21, 0.31, 0.11], [0.15, 0.24, 0.12]], WALL = [0.5, 0.49, 0.45], BLOCK = [0.63, 0.625, 0.6], BAMB = [0.46, 0.41, 0.27], BAMB_D = [0.24, 0.17, 0.11], BARK = [0.3, 0.22, 0.16];
+    const PAVE = [[0.47, 0.465, 0.45], [0.42, 0.42, 0.42], [0.54, 0.51, 0.45]], CLOTH = [[0.2, 0.25, 0.42], [0.66, 0.2, 0.17], [0.86, 0.84, 0.78], [0.3, 0.42, 0.28]], AZ = [[0.2, 0.32, 0.11], [0.24, 0.36, 0.13], [0.62, 0.27, 0.4]];
+    const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k], R9 = () => 0.5, rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;   // (soft shading of the clipped plants)
+    st.vrtovi = 0; st.dvorisca = 0; st.bori = 0; st.svetilke = 0; st.prapori = 0; st.ograjeM = 0; st.vrtAt = [];
+    const ok = (x, z, m, own) => { const q = vrNear(x, z); return !(q.i >= 0 && (q.dd < m || onBr[q.i])) && !excluded(x, z) && (own || !inRect(x, z)) && rail(x, z) > 3.2 && !(water(x, z).e > -1.2) && !(out.r15x && out.r15x(x, z)); };
+    // a bar from p to q (x, y of the ground, z), w wide, from y0 to y1 above the ground: its two long sides, its top, its ends
+    const bar = (g, p, q, w, y0, y1, side, top, ends) => {
+      const dx = q[0] - p[0], dz = q[2] - p[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, V = (a, s, y) => [a[0] + nx * s, a[1] + y, a[2] + nz * s], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (y0 + y1) / 2, (p[2] + q[2]) / 2];
+      for (const s of [-1, 1]) g.quadO(V(p, s, y0), V(q, s, y0), V(q, s, y1), V(p, s, y1), side, mid);
+      g.quadO(V(p, -1, y1), V(q, -1, y1), V(q, 1, y1), V(p, 1, y1), top, mid);
+      if (ends) for (const a of [p, q]) g.quadO(V(a, -1, y0), V(a, 1, y0), V(a, 1, y1), V(a, -1, y1), side, mid);
+    };
+    const pine = (g, x, y, z, r, h) => {   // a garden pine: a leaning trunk, flat clouds of needles
+      const a = r() * 6.283, lx = Math.cos(a) * 0.5, lz = Math.sin(a) * 0.5;
+      cyl(g, x, y - 0.1, z, 0.13, h * 0.55, 5, BARK, null, 0.1); cyl(g, x + lx * 0.35, y + h * 0.5, z + lz * 0.35, 0.09, h * 0.42, 5, BARK, null, 0.05);
+      for (const [t, d, s] of tier ? [[0.45, 0.95, 0.75], [0.62, -0.85, 0.7], [0.78, 0.6, 0.62], [1, 0.25, 0.68]] : [[0.5, 0.8, 0.8], [0.72, -0.7, 0.75], [1, 0.2, 0.75]]) { const b = a + t * 5; ico(g, x + Math.cos(b) * Math.abs(d) , y + h * t, z + Math.sin(b) * Math.abs(d), s, 0.42, mul([0.13, 0.24, 0.12], 0.85 + 0.4 * t), r, 0.22); }
+      st.bori++;
+    };
+    const lantern = (g, x, y, z, a) => {   // a stone lantern: foot, post, light box, wide roof, jewel
+      box(g, x, y - 0.15, z, 0.62, 0.35, 0.62, a, STONE_D); cyl(g, x, y + 0.2, z, 0.13, 0.75, 6, STONE); box(g, x, y + 0.95, z, 0.5, 0.12, 0.5, a, STONE_D); box(g, x, y + 1.07, z, 0.34, 0.34, 0.34, a, [0.68, 0.64, 0.5]);
+      cone(g, x, y + 1.41, z, 0.5, 0.34, 6, STONE_D, STONE, 0); ico(g, x, y + 1.8, z, 0.09, 1.2, STONE, R9, 0); st.svetilke++;
+    };
+    for (let n = 0; n < B.length; n++) {
+      const [x, z, L, W, a] = B[n], kind = K[n]; if (kind === 4 || L * W < 22) continue;
+      const nq = vrNear(x, z); if (nq.i < 0 || nq.dd > 34) continue;
+      const r = rng(Math.round(x * 13) * 31 + Math.round(z * 7)), c = Math.cos(a), s = Math.sin(a), rx = T.px[nq.i] - x, rz = T.pz[nq.i] - z, fu = (rx * c + rz * s) / L, fv = (-rx * s + rz * c) / W, onU = Math.abs(fu) > Math.abs(fv);
+      const sg = (onU ? fu : fv) > 0 ? 1 : -1, ox = (onU ? c : -s) * sg, oz = (onU ? s : c) * sg, vx = -oz, vz = ox, hd = (onU ? L : W) / 2, hw = (onU ? W : L) / 2, ang = Math.atan2(vz, vx);
+      const P = (u, v) => { const px = x + ox * (hd + u) + vx * v, pz = z + oz * (hd + u) + vz * v; return [px, vrGround(px, pz), pz]; }, g = scen.get(x + ox * hd, z + oz * hd);
+      const y0 = P(0.3, 0)[1], flat = (p) => Math.abs(p[1] - y0) < 1.5;
+      let D = 0; for (let u = 1.6; u <= 7.6; u += 0.4) { const p = P(u, 0), own = u < 3.1; if (!ok(p[0], p[2], 0.7, own) || !flat(p)) break; if (own && inRect(p[0], p[2])) continue; D = u; }   // (the first 3 m: the house's own margin, its porch or awning)
+      const shop = kind === 0 && API.hkLokal(x, z, L, W, a), big = L * W > 260, paved = shop || big || kind === 5 || D < 2.6 || r() < 0.22, push = [];
+      const pave = (u0, u1, v0, v1, col) => { let m = 0; const nu = Math.max(1, Math.ceil((u1 - u0) / 1.5)), nv = Math.max(1, Math.ceil((v1 - v0) / 1.5));   // on the ground, cell by cell, up to the barrier line
+        for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const ua = u0 + (u1 - u0) * i / nu, ub = u0 + (u1 - u0) * (i + 1) / nu, va = v0 + (v1 - v0) * j / nv, vb = v0 + (v1 - v0) * (j + 1) / nv, q = [P(ua, va), P(ua, vb), P(ub, vb), P(ub, va)];
+          if (!q.every((p) => ok(p[0], p[2], 0.25, ua < 1.4) && flat(p))) continue; const k = mul(col, 0.93 + 0.14 * r()); for (const p of q) p[1] += 0.06; g.quadUp(q[0], q[1], q[2], q[3], [k, k, k, k]); m++; }
+        return m; };
+      if (paved) {
+        if (pave(0, Math.max(D + 0.5, 1.5), -hw, hw, PAVE[shop ? 2 : Math.floor(r() * 2)])) st.dvorisca++;
+        if (big && D > 3) for (const e of [-1, 1]) { const p = P(Math.min(D - 0.9, 3), e * (hw - 1.6)); if (!ok(p[0], p[2], 1.2)) continue;   // a planted bed at each end of an inn's front
+          box(g, p[0], p[1] - 0.2, p[2], 2.8, 0.5, 1.7, ang, WALL); if (r() < 0.6) pine(g, p[0], p[1] + 0.3, p[2], r, 2.6 + r() * 0.8); for (const q of [-0.9, 0.9]) ico(g, p[0] + vx * q, p[1] + 0.5, p[2] + vz * q, 0.5, 0.7, AZ[Math.floor(r() * 2)], r, 0.12); push.push([p[0], p[2], 2]); }
+      } else {
+        // the front garden: its edge along the road and back down both sides, a gap for the gate
+        const type = Math.floor(r() * 4), F = Math.min(D - 0.4, 2.6 + r() * 3), gv = (r() - 0.5) * hw, side = 1.6 + r() * 1.2, h = type === 0 ? 1.05 + r() * 0.5 : 0, G = GREEN[Math.floor(r() * 3)], line = [];
+        const run = (u0, v0, u1, v1) => { const m = Math.max(1, Math.round(Math.hypot(u1 - u0, v1 - v0) / 2)); for (let k = 0; k < m; k++) line.push([u0 + (u1 - u0) * k / m, v0 + (v1 - v0) * k / m, u0 + (u1 - u0) * (k + 1) / m, v0 + (v1 - v0) * (k + 1) / m]); };
+        run(F, -hw - side, F, gv - 1.1); run(F, gv + 1.1, F, hw + side); run(F, -hw - side, -hd, -hw - side); run(F, hw + side, -hd, hw + side);
+        let len = 0;
+        for (const e of line) {
+          const p = P(e[0], e[1]), q = P(e[2], e[3]); if (Math.hypot(e[2] - e[0], e[3] - e[1]) < 0.5 || (e[1] < gv && e[3] > gv && e[0] === F)) continue;
+          if (!ok(p[0], p[2], 0.7) || !ok(q[0], q[2], 0.7) || !flat(p) || !flat(q) || Math.abs(p[1] - q[1]) > 0.9) continue;
+          const k = 0.88 + 0.24 * r(); len += 2;
+          if (type === 0) bar(g, p, q, 0.75, -0.2, h * (0.96 + 0.08 * r()), mul(G, k * 0.8), mul(G, k * 1.35), true);
+          else if (type === 1) { bar(g, p, q, 0.6, -0.3, 0.55, mul(WALL, k), mul(WALL, 1.15), true); bar(g, p, q, 0.5, 0.55, 1.2, mul(G, k * 0.8), mul(G, k * 1.35), true); }
+          else if (type === 2) { bar(g, p, q, 0.07, 0, 1.35, mul(BAMB, k), BAMB_D, false); if (tier) for (const y of [0.3, 0.75, 1.2]) bar(g, p, q, 0.13, y, y + 0.06, BAMB_D, BAMB_D, false); box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.7, 0.13, ang, BAMB_D); }
+          else { bar(g, p, q, 0.16, -0.3, 1.15, mul(BLOCK, k), mul(BLOCK, 1.1), true); bar(g, p, q, 0.26, 1.15, 1.22, mul(BLOCK, 0.85), mul(BLOCK, 1.12), true); }
+        }
+        if (len) { st.vrtovi++; st.ograjeM += len; if (st.vrtAt.length < 40) st.vrtAt.push([nq.i, type]);
+          if (type > 1) for (const e of [-1.15, 1.15]) { const p = P(F, gv + e); if (ok(p[0], p[2], 0.6)) box(g, p[0], p[1] - 0.2, p[2], 0.28, 1.75, 0.28, ang, type === 2 ? BARK : mul(BLOCK, 0.9)); } }
+        pave(0, F + 0.8, gv - 0.8, gv + 0.8, PAVE[0]);   // the path from the gate to the door
+        const spot = (u, v, m) => { const p = P(u, v); return Math.abs(v - gv) > 1.3 && ok(p[0], p[2], m) && flat(p) ? p : null; }, u = (1.5 + F - 0.6) / 2;
+        const pv = gv > 0 ? -hw * 0.75 : hw * 0.75, pp = F > 2.4 && r() < 0.62 && spot(u, pv, 1.4); if (pp) { pine(g, pp[0], pp[1], pp[2], r, 2.4 + r() * 1.5); push.push([pp[0], pp[2], 2.2]); }
+        const lp = r() < 0.4 && spot(u, gv + (gv > 0 ? -1.9 : 1.9), 1); if (lp) lantern(g, lp[0], lp[1], lp[2], ang);
+        for (let k = 0, m = tier ? 3 + Math.floor(r() * 4) : 2; k < m; k++) { const p = spot(1.6 + r() * Math.max(0.1, F - 2.2), (r() * 2 - 1) * (hw + side - 0.9), 1); if (p) ico(g, p[0], p[1] + 0.2, p[2], 0.42 + r() * 0.35, 0.72, mul(AZ[r() < 0.14 ? 2 : Math.floor(r() * 2)], 0.9 + 0.2 * r()), r, 0.1); }
+        for (let v = -hw; v <= hw; v += 3) { const p = P(F / 2, v); push.push([p[0], p[2], 1.8]); }
+      }
+      if (shop) {   // blank banners on poles by the front, paper lanterns along the eaves
+        for (const v of [-hw * 0.8, -hw * 0.8 + 1.1, hw * 0.8]) { const p = P(Math.min(1.7, D || 1.5), v); if (!ok(p[0], p[2], 0.9)) continue; const cl = CLOTH[Math.floor(r() * 4)];
+          cyl(g, p[0], p[1], p[2], 0.025, 2.9, 4, [0.85, 0.85, 0.85]); box(g, p[0] + vx * 0.3, p[1] + 0.85, p[2] + vz * 0.3, 0.56, 1.9, 0.02, ang, cl); st.prapori++; }
+        if (tier) for (let v = -hw + 0.8; v < hw - 0.4; v += 1.7) { const p = P(0.55, v); ico(g, p[0], y0 + 2.45, p[2], 0.17, 1.35, r() < 0.5 ? [0.8, 0.2, 0.14] : [0.92, 0.87, 0.74], R9, 0); }
+      }
+      for (const e of push) exclPush(e[0], e[1], e[2]);
+    }
+    st.ograjeM = Math.round(st.ograjeM); API.ROCK_SMOOTH = rs;
   };
 
   /* ================= the buildings' walls and roofs (25. 12. 2026): one sheet of its own (a canvas, 7.28 m = four bays of 1.82 m across), so the

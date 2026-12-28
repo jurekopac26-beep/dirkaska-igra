@@ -597,7 +597,7 @@
     const rectPush = (x, z, Lb, Wb, a) => { const e = { x, z, c: Math.cos(a), s: Math.sin(a), hl: Lb / 2 + 1.5, hw: Wb / 2 + 1.5 }, r = Math.hypot(e.hl, e.hw);
       for (let i = Math.floor((x - r) / EHC); i <= Math.floor((x + r) / EHC); i++) for (let j = Math.floor((z - r) / EHC); j <= Math.floor((z + r) / EHC); j++) { const k = i + ',' + j; let Lq = rects.get(k); if (!Lq) rects.set(k, Lq = []); Lq.push(e); } };
     const inRect = (x, z) => { const Lq = rects.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lq) return false; for (const e of Lq) { const dx = x - e.x, dz = z - e.z, u = dx * e.c + dz * e.s, v = -dx * e.s + dz * e.c; if (Math.abs(u) < e.hl && Math.abs(v) < e.hw) return true; } return false; };
-    out.marks = {}; out.bldBoxes = []; out.bldY = [];   // (where the landmarks stand, the buildings' boxes: the tests look for them)
+    out.marks = {}; out.bldBoxes = []; out.bldKind = []; out.bldY = [];   // (where the landmarks stand, the buildings' boxes: the tests look for them)
 
     /* ---- the railway: its lines (HK_DATA.rail) in the game's frame, every ~3 m, the heights above the start line; where a line on the ground
        crosses the road it meets the road's own height (the level crossing at Kowakidani, eased over 45 m either side), where a bridge passes
@@ -983,7 +983,7 @@
           for (let iu = 0; iu <= nu && !on; iu++) for (let iv = 0; iv <= nv && !on; iv++) { const u = (iu / nu - 0.5) * Lb, v = (iv / nv - 0.5) * Wb; on = naCesti(x + ca * u - sa * v, z + sa * u + ca * v, 0.5); }
           if (on) { if (!again) late.push(k); continue; } }
         let ang = a; if (Lb < Wb) { const t = Lb; Lb = Wb; Wb = t; ang += Math.PI / 2; }   // (cut back across its length: the long side is the other one now)
-        nBld++; put.push([x, z, Lb, Wb, ang, hb, kind, y0, y1, hr, B[k + 5] / 10]); rectPush(x, z, Lb, Wb, ang); CR.block(x, z, Lb, Wb, ang); out.bldBoxes.push([x, z, Lb, Wb, ang]);
+        nBld++; put.push([x, z, Lb, Wb, ang, hb, kind, y0, y1, hr, B[k + 5] / 10]); rectPush(x, z, Lb, Wb, ang); CR.block(x, z, Lb, Wb, ang); out.bldBoxes.push([x, z, Lb, Wb, ang]); out.bldKind.push(kind);
         { const key = Math.floor(x / 20) * 65536 + Math.floor(z / 20); bldAt.set(key, (bldAt.get(key) || 0) + 1); }
       }
       // (one whose middle lies in a larger one at least as high is a part of it: not drawn, its roof would come out of the other's)
@@ -1183,6 +1183,22 @@
         out.marks.crossing = [c.x, c.z]; nCross++;
       }
     }
+    /* hydrangeas by the road through the villages (round 4 of the looks): rows of 10-40 m just past the barrier line, one colour to a row with a few of
+       its neighbour's, only where OpenStreetMap has houses near; where the rows stand is assumed (docs/proge/hakone.md). Drawn with the railway's own */
+    let nHydC = 0;
+    {
+      const RH = rng(8204), HC = su ? [[0.62, 0.7, 1], [0.76, 0.64, 0.96], [1, 0.74, 0.84], [0.68, 0.76, 1], [1, 1, 1]] : [[1, 1, 1]];
+      const near = (x, z) => { let n = 0; const i0 = Math.floor(x / 20), j0 = Math.floor(z / 20); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) n += bldAt.get(i * 65536 + j) || 0; return n; };
+      for (const side of [-1, 1]) for (let s = 6; s < L - 6;) {
+        const len = 10 + RH() * 30, c0 = Math.floor(RH() * HC.length), c1 = Math.floor(RH() * HC.length), q0 = onSide(s + len / 2, side, 1.1);
+        if (near(q0[0], q0[1]) >= 2) for (let u = 0; u < len; u += (LOD.tier ? 1.2 : 1.9) + RH() * 0.4) {
+          const [x, z, i] = onSide(s + u, side, 1.25 + RH() * 0.6), q = vrNear(x, z), hs = 1.05 + RH() * 0.5, ha = RH() * TAU, hh = hs * (1.05 + RH() * 0.25), hc = HC[RH() < 0.75 ? c0 : c1];
+          if (onBr[i] || (q.i >= 0 && (q.dd < 1.0 || onBr[q.i])) || vrSlope(x, z) > 0.9 || inRect(x, z) || excluded(x, z) || hkRailD(x, z) < 2.6 || vrWater(x, z).e > -1 || (out.r15x && out.r15x(x, z))) continue;
+          hyd.add(x, vrGround(x, z) - 0.05, z, ha, hh, hs, hc); exclPush(x, z, 0.8); nHydC++;
+        }
+        s += len + 12 + RH() * 45;
+      }
+    }
     hkPlant(hyd, root);
 
     /* ---- the old Tōkaidō's stone paving (HK_DATA.paving: beside the road and across it, within ~60 m): a path of big grey stones 1.8 m wide
@@ -1304,7 +1320,7 @@
       out.marks.nadhod2 = footbridge(-85.5, 40.2, -69.9, 47.7);   // (way 558920253)
     }
 
-    if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at, gal: HK_GAL });   // (the finishing pass: js/world-hakone-dodelava.js)
+    if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at, gal: HK_GAL, rail: hkRailD, water: vrWater });   // (the finishing pass: js/world-hakone-dodelava.js)
 
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
        tie beam ---- */
@@ -1424,7 +1440,7 @@
         else if (y > 0.82 && cr < 0.62 && cr < cg * 1.4 && c.getZ(i) < cr * 0.86) { const p = o.geometry.attributes.position, G = hkGCol(p.getX(i) + o.position.x, p.getZ(i) + o.position.z); c.setXYZ(i, lerp(G[0] * 0.86, cr, 0.25), lerp(G[1] * 0.86, cg, 0.25), lerp(G[2] * 0.86, c.getZ(i), 0.25)); }
         else if (cg > cr * 1.04) c.setXYZ(i, cr * 0.72, cg * 0.68, c.getZ(i) * 0.74); }   // (their flat polygons of dry grass and leaf litter: nearly the ground's own colour)
       c.needsUpdate = n.needsUpdate = true; });
-    out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
+    out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, hydRoad: nHydC, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }
 
