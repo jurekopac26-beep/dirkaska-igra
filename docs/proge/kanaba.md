@@ -311,8 +311,8 @@ Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m
 - **Hiše ob cesti niso več narisane dvakrat** (napaka od kroga 2): skupni graditelj je na istem tlorisu narisal še svojo hišo, njena gladka streha pa je zakrila našo pločevino. Hiše do 45 m od ceste zdaj vzamemo s seznama, preden graditelj začne (`LK.pre`). Tlorisi so nespremenjeni.
 - **Hiše**: valovita pločevina z rjo in stiki plošč, omet s sledmi dežja in odpadlimi krpami, spodnja stran napušča.
 - **Tla**: rdeča zemlja z reliefom in kamenjem; v dežju potemni. Trava ob robu bere dve teksturi namesto štirih.
-- **Oporni zid** iz lomljenca ob vkopu (`kanabaZid`).
+- **Oporni zid** stoji, kjer je prej, zdaj pa je videti kot zid iz lomljenca (`kanabaZid`).
 - **Oddaljeno drevje**: krošnje evkaliptov so nepravilnih oblik, ob hišah pa dlje ostanejo podrobne.
-- **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, lega in videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
+- **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
 
 Meritve: v oddaji na #2308.
