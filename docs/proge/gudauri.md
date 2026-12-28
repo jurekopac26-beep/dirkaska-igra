@@ -246,7 +246,7 @@ Mediana časa sličice v ms (844×390, sence, stoječ avto, izmenične sličice 
 
 ## Značaj kraja (28. 12. 2026, krog 4, #2308)
 
-Veja `proge/gudauri-videz4-2712` (izhodišče krog 3, 7eb967571), slike prej in potem `slike/gudauri-2712`. Dodano je samo tisto, kar je ob cesti v OSM; os, širine, višine, trki, fizika in kamera so enaki. Imen podjetij ni.
+Veja `proge/gudauri-videz4-2712` (izhodišče krog 3 s popravkom, 435c910), slike prej in potem `slike/gudauri-2712`. Dodano je samo tisto, kar je ob cesti v OSM; os, širine, višine, trki, fizika in kamera so enaki. Imen podjetij ni.
 
 | Kaj | Vir (OSM) | Prej | Zdaj |
 |---|---|---|---|
