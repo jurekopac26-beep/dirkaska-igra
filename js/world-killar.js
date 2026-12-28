@@ -135,7 +135,7 @@
   function klPack(S, F) {   // S x S texels of four channels (F: their values 0-255), repeating; r and b scaled to a mean of a half (so the far copies keep the ground's colour)
     const D = new Uint8Array(S * S * 4);
     for (let c = 0; c < 4; c++) { const A = F[c]; let k = 1; if (!(c & 1)) { let q = 0; for (let i = 0; i < A.length; i++) q += A[i]; k = 127.5 * A.length / Math.max(q, 1); } for (let i = 0; i < A.length; i++) D[i * 4 + c] = clamp(Math.round(A[i] * k), 0, 255); }
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 8 : 1; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 2 : 1; t.needsUpdate = true; return t;
   }
   function klDraw(S, base) {   // a grey canvas, its shapes repeated over the edges
     const e = document.createElement('canvas'); e.width = e.height = S; const c = e.getContext('2d', { willReadFrequently: true }); c.fillStyle = klGrey(base, 1); c.fillRect(0, 0, S, S); c.lineCap = 'round';
@@ -203,20 +203,19 @@
     const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
     m.onBeforeCompile = (sh, rr) => {
       f0(sh, rr); sh.uniforms.uKG = { value: klGround() }; sh.uniforms.uKC = { value: klCliff() }; sh.uniforms.uKP = { value: klPat() }; sh.uniforms.uKV = { value: klTurf() }; sh.uniforms.uKVo = { value: klTurf().o }; const mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader)[1];
-      if (!hi) sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = [\s\S]*?\n  #endif\n[\s\S]*?#endif/, '#ifdef USE_MAP\n  diffuseColor.rgb *= ' + mean.toFixed(3) + ';\n  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );\n  #endif\n#endif');   // (NIZKA: World's grit, taken out again below, is not even read: up to five texture reads a pixel)
+      sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = [\s\S]*?\n  #endif\n[\s\S]*?#endif/, '#ifdef USE_MAP\n  diffuseColor.rgb *= ' + mean.toFixed(3) + ';\n  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );\n  #endif\n#endif');   // (World's grit is not even read: its own below; up to five texture reads a pixel less)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
         '#ifdef USE_MAP',
         '  vec3 kVc = vColor.rgb, kC = kVc;',
         '  if ( pkSc < 0.5 ) {',
-        hi ? '    diffuseColor.rgb *= ' + mean.toFixed(3) + ' / max( pkG, 0.2 );' : '',   // (World's grit out: its own below)
         '    vec2 kX = vUv * 1.5625, kO = vec2( 0.0 ); float kEd = max( -vSteep, 0.0 ), kE = 0.0;',
         '    vec4 kP = texture2D( uKP, vUv * 0.078125 ), kA = texture2D( uKG, kX );',
         '    float kDry = clamp( ( kP.b - 0.46 ) / 0.12, 0.0, 1.0 );',
         '#if NUM_DIR_LIGHTS > 0',
         '    kO = pkO / max( pkOl, 1e-3 ) * 0.0034;',
         '#endif',
-        hi ? '    { mat2 kR = mat2( 0.61, -0.47, 0.47, 0.61 ); vec2 kY = kR * kX + vec2( 0.37, 0.11 ); vec4 kB = texture2D( uKG, kY ), kA2 = texture2D( uKG, kX + kO ), kB2 = texture2D( uKG, kY + normalize( kR * kO + 1e-6 ) * 0.0034 );\n' +
-          '      float kS = smoothstep( 0.4, 0.6, texture2D( uKP, vUv * 0.23 ).a ); kA = mix( kA, kB, kS ); vec4 kD = kA - mix( kA2, kB2, kS ); kO = kD.ga; }' : '    kO = vec2( 0.0 );',
+        hi ? '    { mat2 kR = mat2( 0.61, -0.47, 0.47, 0.61 ); vec2 kY = kR * kX + vec2( 0.37, 0.11 ), kOy = normalize( kR * kO + 1e-6 ) * 0.0034; float kS = smoothstep( 0.44, 0.56, kP.a );   // (two turned copies of the tile by turns; both read only where one goes over into the other)\n' +
+          '      vec2 kH = kS < 0.98 ? kA.ga - texture2D( uKG, kX + kO ).ga : vec2( 0.0 ); if ( kS > 0.02 ) { vec4 kB = texture2D( uKG, kY ); kH = mix( kH, kB.ga - texture2D( uKG, kY + kOy ).ga, kS ); kA = mix( kA, kB, kS ); } kO = kH; }' : '    kO = vec2( 0.0 );',
         '    float kGn = texture2D( uKV, ( vec2( vUv.x, -vUv.y ) * 10.0 + ( kP.rb - 0.45 ) * 9.0 - uKVo.xy ) * uKVo.zw ).r;',   // (WorldCover's grass: klTurf; its cells' edges broken up)
         '#ifdef USE_COLOR_ALPHA',
         '    kGn *= smoothstep( -0.05, 0.02, kVc.g - kVc.r );',   // (the soft patches: bare where their colour is of earth)
@@ -231,10 +230,10 @@
         '    kE = ( kO.x * kGv * 1.5 + kO.y * ( 1.0 - kGv ) * 1.1 ) * ( 1.0 - 0.85 * pkW );',
         '    if ( pkSt > 0.01 ) {',
         '      vec3 kN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float kWx = smoothstep( 0.35, 0.65, abs( kN.x ) / ( abs( kN.x ) + abs( kN.z ) + 1e-4 ) );',
-        '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ); vec4 kT = ' + (hi ? '' : 'kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : ') + 'mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',
+        '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ); vec4 kT = kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',
         '      float kSt = smoothstep( 0.3, 0.62, pkSt + ( kT.g - 0.55 ) * 0.5 + ( kP.g - 0.49 ) * 1.1 ), kEr = 0.0;',   // (the blocks that stand out come through the grass first)
         hi ? '#if NUM_DIR_LIGHTS > 0\n' +
-          '      kEr = mix( kT.g - texture2D( uKC, kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 ).g, kT.g - texture2D( uKC, kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036 ).g, kWx ) * 1.3;\n#endif' : '',
+          '      vec2 kW = kWx < 0.5 ? kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 : kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036; kEr = ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kWx < 0.5 ? kU : kV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
         '      kC = mix( kC, mix( kVc, vec3( 0.49, 0.43, 0.375 ), 0.35 ) * mix( vec3( 0.93, 0.97, 1.04 ), vec3( 1.07, 1.02, 0.94 ), kT.r ) * kT.r * 2.0, kSt ); kE = mix( kE, kEr * ( 1.0 - 0.85 * pkW ), kSt );',
         '    }',
         '    pkE = kE; kC = mix( kC, kVc, pkW );',   // (snow keeps World's look)
@@ -266,7 +265,7 @@
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let e = 0; e < 4; e++) { let a = 0; for (let v = 0; v < sy; v++) for (let u = 0; u < sx; u++) a += L.data[((y * sy + v) * L.width + x * sx + u) * 4 + e]; E[(y * w + x) * 4 + e] = Math.round(a / (sx * sy)); }
       L = { data: E, width: w, height: h }; M.push(L); }
     for (const L of M.slice(1)) { let a = 1, b = 12; for (let k = 0; k < 18; k++) { const f = (a + b) / 2; if (cov(L.data, f) < c0) a = f; else b = f; } for (let i = 3; i < L.data.length; i += 4) L.data[i] = Math.min(255, Math.round(L.data[i] * b)); }
-    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return (klBT = t);
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.needsUpdate = true; return (klBT = t);
   }
   function klTuftGeo(n, seed) {   // a clump of dry grass (the unit about 1.2 m across and a metre tall, scaled by each one planted): n cards leaning out round its middle, each with one of the four drawn clumps (klBlades)
     const P = [], C = [], N = [], U = [], R = rng(seed), a0 = R() * TAU;
@@ -336,13 +335,16 @@
       D[k * 4 + 3] = by(1 + clamp((G[j * n + wr(i + 1)] - G[j * n + wr(i - 1)]) * m * 6, -1, 1)); }
     const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t;
   }
-  function klCrowns(n) {   // n x n texels, 128 m a side, repeating: the conifers from above: luminance their height (/ 27 m), alpha the tree's own number (a thin wood lacks the high ones)
-    const R = rng(5703), D = new Uint8Array(n * n * 2), K = 20, wr = (k) => ((k % n) + n) % n; for (let k = 0; k < n * n; k++) D[k * 2 + 1] = 255;
+  function klCrowns(n) {   // n x n texels, 128 m a side, repeating: the conifers from above, their light worked out beforehand: r, g the crown's slope (towards x, z), b its height (/ 27 m), alpha the tree's own number (a thin wood lacks the high ones)
+    const R = rng(5703), H = new Float32Array(n * n), I = new Uint8Array(n * n).fill(255), D = new Uint8Array(n * n * 4), K = 20, wr = (k) => ((k % n) + n) % n;
     for (let r = 0; r < K; r++) for (let c = 0; c < K; c++) { const x = Math.round((c + 0.5 * (r % 2) + (R() - 0.5) * 0.85) * n / K), y = Math.round((r + (R() - 0.5) * 0.85) * n / K), h = 0.42 + 0.58 * R(),
       q = (1.7 + 2.9 * h * (0.75 + 0.4 * R())) * n / 128, b = 6 + Math.floor(R() * 4), f = R() * TAU, id = Math.floor(R() * 245), w = Math.ceil(q);
       for (let j = -w; j <= w; j++) for (let i = -w; i <= w; i++) { const e = Math.hypot(i, j) / q / (0.82 + 0.18 * Math.cos(Math.atan2(j, i) * b + f)); if (e > 1) continue;
-        const k = (wr(y + j) * n + wr(x + i)) * 2, v = Math.round(255 * h * (1 - 0.76 * e)); if (v > D[k]) { D[k] = v; D[k + 1] = id; } } }
-    const t = new THREE.DataTexture(D, n, n, THREE.LuminanceAlphaFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+        const k = wr(y + j) * n + wr(x + i), v = h * (1 - 0.76 * e); if (v > H[k]) { H[k] = v; I[k] = id; } } }
+    const d = Math.max(1, Math.round(n / 128)), m = 27 / (2 * d * 128 / n) / 2.5;   // (the slope over 2 m, as if the trees leant 2.5 to 1)
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, gx = (H[j * n + wr(i - d)] - H[j * n + wr(i + d)]) * m, gz = (H[wr(j - d) * n + i] - H[wr(j + d) * n + i]) * m, l = Math.hypot(gx, 1, gz);
+      D[k * 4] = Math.round(127.5 + 127.5 * gx / l); D[k * 4 + 1] = Math.round(127.5 + 127.5 * gz / l); D[k * 4 + 2] = Math.round(255 * H[k]); D[k * 4 + 3] = I[k]; }
+    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
   function klSoft(P) {   // the elevation model for the view: 400 to 700 m from the road it goes over to nodes 96 m apart with straight lines between them (creases, steps at the join); there rounded off (two means over 9 cells: a cubic curve through the same nodes), by the road untouched
     const { nx, nz } = P.D, h = P.dem, n = nx * nz, C = new Float32Array(n), box = (A, r) => { const B = new Float32Array(n), O = new Float32Array(n);
@@ -358,7 +360,7 @@
   function klAir(m, A, melt) {
     if (!m || m.userData.klAir) return; m.userData.klAir = true; const f0 = m.onBeforeCompile, key = m.customProgramCacheKey() + (melt ? '|klAirM' : '|klAir') + (LOD.tier === 0 ? '|lo' : '');
     m.onBeforeCompile = (sh, r) => { f0.call(m, sh, r); sh.uniforms.uKlA = A;
-      if (LOD.tier === 0 && sh.vertexShader.includes('#include <fog_vertex>')) {   // (NIZKA: the same air worked out at the corners, not at every pixel)
+      if (sh.vertexShader.includes('#include <fog_vertex>')) {   // (the same air worked out at the corners, not at every pixel)
         sh.vertexShader = 'uniform vec3 uKlA;\n#ifdef USE_FOG\nuniform float fogNear;\nuniform float fogFar;\nvarying float klZ;\n#endif\n' + sh.vertexShader.replace('#include <fog_vertex>', ['#include <fog_vertex>', '#ifdef USE_FOG', 'klZ = fogDepth;',
           'float klF = min( smoothstep( fogNear, fogFar, klZ ), 1.0 - exp( -max( klZ, 0.0 ) * 0.001 * uKlA.x ) );', 'fogDepth = mix( fogNear, fogFar, 0.5 - sin( asin( clamp( 1.0 - 2.0 * klF, -1.0, 1.0 ) ) / 3.0 ) );', '#endif'].join('\n'));
         if (melt) sh.fragmentShader = 'uniform vec3 uKlA;\n#ifdef USE_FOG\nvarying float klZ;\n#endif\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n#ifdef USE_FOG\n  if ( klZ > uKlA.y && fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) < ( klZ - uKlA.y ) / ( uKlA.z - uKlA.y ) ) discard;\n#endif');
@@ -376,68 +378,56 @@
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * Q.cell), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * Q.cell), l = Math.hypot(gx, 1, gz), k = (j * nx + i) * 4;
       let s = 0; for (const [a, b] of [[5, 0], [-5, 0], [0, 5], [0, -5], [3, 3], [-3, 3], [3, -3], [-3, -3]]) s += at(i + a, j + b);
       A[k] = Math.round(127.5 - 127.5 * gx / l); A[k + 1] = Math.round(127.5 - 127.5 * gz / l); A[k + 2] = clamp(Math.round(127.5 + (at(i, j) - s / 8) * 7), 0, 255); A[k + 3] = 255; }
-    // the land cover's shares (r forest, g rock and scree, b water, a built-up), softened over 3 x 3 cells
-    const lx = L.nx, lz = L.nz, B = new Uint8Array(lx * lz * 4), W = [1, 2, 1], CH = { 1: 0, 4: 1, 5: 2, 3: 3 };
+    // the land cover's shares (r forest, g rock and scree, b water), softened over 3 x 3 cells
+    const lx = L.nx, lz = L.nz, B = new Uint8Array(lx * lz * 4), W = [1, 2, 1], CH = { 1: 0, 4: 1, 5: 2 };
     for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const c = CH[P.lc[clamp(j + b, 0, lz - 1) * lx + clamp(i + a, 0, lx - 1)]]; if (c != null) B[(j * lx + i) * 4 + c] += W[a + 1] * W[b + 1] * 15; }
     const U = { tN: { value: tex(A, nx, nz) }, tL: { value: tex(B, lx, lz) }, tP: { value: klPat() }, tC: { value: klCrowns(lo ? 256 : 512) }, uCam: { value: new THREE.Vector3() }, uKR: { value: new THREE.Vector2(196, 260) }, uHz: { value: new THREE.Color(0xc4d0de) }, uAir: air, uFg: { value: new THREE.Vector3(56, 231, 0) },
       uDem: { value: new THREE.Vector4(Q.x0 - Q.cell / 2, Q.z0 - Q.cell / 2, 1 / (nx * Q.cell), 1 / (nz * Q.cell)) }, uLc: { value: new THREE.Vector4(L.x0, L.z0, 1 / (lx * L.cell), 1 / (lz * L.cell)) } };
     own.push(U.tN.value, U.tL.value, U.tC.value);   // (made for this build and only in the uniforms, where Render does not look: freed with the scenery)
+    // alpha: broad patches of the meadow and the rapids (0.5 without them), instead of the built-up share, which nothing reads
+    { const R = rng(5705), n = 24, a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = R(); const sm = (t) => t * t * (3 - 2 * t), v = (x, y) => { const i = Math.floor(x), j = Math.floor(y), p = sm(x - i), q = sm(y - j), g = (i, j) => a[(j % n) * n + i % n]; return lerp(lerp(g(i, j), g(i + 1, j), p), lerp(g(i, j + 1), g(i + 1, j + 1), p), q); };
+      for (let j = 0; j < lz; j++) for (let i = 0; i < lx; i++) { const x = i * L.cell, y = j * L.cell; B[(j * lx + i) * 4 + 3] = clamp(Math.round(255 * (0.5 + (v(x / 95, y / 95) - 0.5) * 0.5 + (v(x / 37, y / 37) - 0.5) * 0.45)), 0, 255); } }
     let far = 271; const vis = (def.megla && def.megla.vid) || 23, m = new THREE.MeshLambertMaterial({ fog: false, color: new THREE.Color(0.5, 0.4, 0.3) }), mesh = V.mesh, g = mesh.geometry, au = UNS !== 'summer';   // (the colour is not drawn: it is earth, which winter's season code snows over, and kWi reads the snow from it)
     m.onBeforeCompile = (sh, r) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRim;\nuniform vec3 uCam;\nuniform vec2 uKR;\nvarying vec3 vKW;\nvarying float vKr;')
         .replace('#include <project_vertex>', ['#include <project_vertex>', 'vKW = position; vKr = aRim;',
           'float kD = length( position - uCam ), kR = uKR.x + ( uKR.y - uKR.x ) * ( 1.0 - exp( -max( 0.0, kD - 400.0 ) / 3000.0 ) );',
           'gl_Position.z = -projectionMatrix[ 2 ][ 2 ] * gl_Position.w + projectionMatrix[ 3 ][ 2 ] * kD / kR;   // (as if it stood at kR on the same line of sight)'].join('\n'));
-      const W2 = r && r.capabilities && r.capabilities.isWebGL2, ST = !W2 ? 0 : lo ? 6 : LOD.tier > 1 ? 14 : 8, two = (a, b) => (lo ? a : 'mix( ' + b + ', ' + a + ', kA )');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec3 uAir;', 'uniform vec3 uFg;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;',
-          'vec2 kGx, kGy;', W2 ? 'vec2 kCr( vec2 p ) { return textureGrad( tC, p / 128.0, kGx, kGy ).ra; }' : 'vec2 kCr( vec2 p ) { return texture2D( tC, p / 128.0 ).ra; }',
-          'float kTree( vec2 c, float f ) { return c.x * smoothstep( c.y - 0.07, c.y + 0.07, f * 1.2 - 0.1 ); }   // (a crown\'s height where the wood is f thick)'].join('\n'))
+      const KL = lo ? [0.74, 0.56, 0.41, 0.28, 0.17, 0.07] : [0.78, 0.62, 0.48, 0.35, 0.22, 0.09];
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec3 uAir;', 'uniform vec3 uFg;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;'].join('\n'))
         .replace('#include <map_fragment>', [
-          'vec4 kn = texture2D( tN, ( vKW.xz - uDem.xy ) * uDem.zw );',
-          'vec3 kN; kN.xz = kn.xy * 2.0 - 1.0; kN.y = sqrt( max( 0.03, 1.0 - dot( kN.xz, kN.xz ) ) ); kN = normalize( kN );',
-          'vec2 kh = normalize( kN.xz + vec2( 1e-4 ) ), ka = abs( kh ), kb = abs( vec2( kh.x + kh.y, kh.x - kh.y ) );',
-          'bool kax = ka.x > ka.y, kbx = kb.x > kb.y;',
-          'vec2 kuA = vec2( kax ? vKW.z : vKW.x, vKW.y ) / 128.0, kuB = vec2( ( kbx ? vKW.x - vKW.z : vKW.x + vKW.z ) * 0.70711, vKW.y ) / 128.0;   // (the rock: along the contour and up, by the nearest of eight directions)',
-          'float kA = smoothstep( 0.9, 0.945, max( ka.x, ka.y ) );',
-          'vec4 kp = ' + two('texture2D( tP, kuA )', 'texture2D( tP, kuB + 0.37 )') + ', kg = texture2D( tP, vKW.xz / 128.0 ), kw = texture2D( tP, vKW.zx / 810.0 );',
-          'float kst = 1.0 - smoothstep( 0.6, 0.8, kN.y + ( kw.b - 0.5 ) * 0.3 + ( kp.g - 0.5 ) * 0.08 );   // (steep: bare rock)',
+          'vec4 kn = texture2D( tN, ( vKW.xz - uDem.xy ) * uDem.zw ), kl = texture2D( tL, ( vKW.xz - uLc.xy ) * uLc.zw );',
+          'vec3 kN; kN.xz = kn.xy * 2.0 - 1.0; kN.y = sqrt( max( 0.03, 1.0 - dot( kN.xz, kN.xz ) ) );',
           'vec3 kS = vec3( 0.0, 1.0, 0.0 ), kSc = vec3( 0.0 );', '#if NUM_DIR_LIGHTS > 0', 'kS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; kSc = directionalLights[ 0 ].color;', '#endif',
-          '// the line of sight through the wood: where it enters the crowns\' layer (k0) and where it meets the ground',
-          'vec3 kv = normalize( vKW - uCam ); vec2 kgr = kN.xz / kN.y, kj = ( kg.ba - 0.5 ) * 14.0;',
-          'float kse = max( 0.25, - kv.y - dot( kgr, kv.xz ) ), ktm = min( 27.0 / kse, 90.0 );',
-          'vec2 kd = kv.xz * ktm, k0 = vKW.xz - kd, kq = vKW.xz;',
-          'vec4 kl = texture2D( tL, ( vKW.xz + kj - uLc.xy ) * uLc.zw ), kl0 = ' + (lo ? 'kl' : 'texture2D( tL, ( k0 + kj - uLc.xy ) * uLc.zw )') + ';',
-          'float kwa = smoothstep( 0.42, 0.56, kl.b ), kro = smoothstep( 0.3, 0.7, kl.g + ( kp.g - 0.5 ) * 0.4 );',
-          'float kf1 = smoothstep( 0.2, 0.75, kl.r ) * ( 1.0 - 0.85 * kst ) * ( 1.0 - kwa ), kf0 = smoothstep( 0.2, 0.75, kl0.r ) * ( 1.0 - 0.85 * kst ), kH = 0.0, kid = 0.0, kfm = kf1;',
-          W2 ? 'kGx = dFdx( vKW.xz ) / 128.0; kGy = dFdy( vKW.xz ) / 128.0;' : '',   // (textureGrad alone uses them; WebGL1 has no derivatives without an extension)
-          'if ( kf0 + kf1 > 0.03 ) {',
-          ...(ST ? ['  float kpg = 0.0;', '  for ( int i = 1; i <= ' + ST + '; i ++ ) {', '    float ks = float( i ) / ' + ST + '.0, kf = mix( kf0, kf1, ks ); vec2 kc2 = kCr( k0 + kd * ks );', '    float kgap = kTree( kc2, kf ) - ( 1.0 - ks ) * ktm * kse / 27.0;',
-            '    if ( kgap > 0.0 ) { ks -= clamp( kgap / ( kgap - kpg ), 0.0, 1.0 ) / ' + ST + '.0; kq = k0 + kd * ks; kH = max( 0.02, ( 1.0 - ks ) * ktm * kse / 27.0 ); kid = kc2.y; kfm = kf; break; }', '    kpg = kgap;', '  }']
-            : ['  vec2 kc2 = kCr( k0 + kd * 0.62 ); kfm = mix( kf0, kf1, 0.62 ); kH = kTree( kc2, kfm ); kid = kc2.y; kq = k0 + kd * 0.62;']),
+          'float kwa = smoothstep( 0.42, 0.56, kl.b ), kst = 1.0 - smoothstep( 0.6, 0.8, kN.y + ( kl.a - 0.5 ) * 0.3 ), kf = smoothstep( 0.2, 0.75, kl.r ) * ( 1.0 - 0.85 * kst ) * ( 1.0 - kwa );   // (water; steep: bare rock; how thick the wood)',
+          'vec3 kc = vec3( 0.0 ), kM = kN; float kNL = dot( kN, kS ), kLit = smoothstep( -0.04, 0.1, kNL ), kAo = mix( 0.7, 1.25, kn.b ), kT = 0.0, kr = 0.0;',
+          '// the wood: the baked crowns looked at in ' + KL.length + ' layers from the top down along the line of sight; the first one a crown reaches is seen',
+          'if ( kf > 0.03 ) {',
+          '  vec3 kv = vKW - uCam; float kse = max( 0.3 * length( kv ), - kv.y - dot( kN.xz, kv.xz ) / kN.y ); vec2 kb = vKW.xz / 128.0, kd = kv.xz * ( 27.0 / 128.0 / kse ); vec4 kC; float kg = 0.0, kp = -0.3, kH = 0.0;',
+          ...KL.map((y, i) => '  ' + (i ? 'if ( kg <= 0.0 ) { kp = min( kg, -1e-3 ); ' : '{ ') + 'kC = texture2D( tC, kb - kd * ' + y.toFixed(3) + ' ); kg = kC.b * smoothstep( kC.a - 0.03, kC.a + 0.03, kf * 1.2 - 0.1 ) - ' + y.toFixed(3) + '; kH = ' + y.toFixed(3) + ' + ' + ((i ? KL[i - 1] : 1) - y).toFixed(3) + ' * clamp( kg / ( kg - kp ), 0.0, 1.0 ); }'),
+          '  kT = smoothstep( -0.03, 0.02, kg ); kH = max( kH, kC.b * 0.7 );',
+          '  vec3 kCn; kCn.xz = kC.xy * 2.0 - 1.0; kCn.y = sqrt( max( 0.05, 1.0 - dot( kCn.xz, kCn.xz ) ) );',
+          '  kc = mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kC.a * 7.31 ) ); kM = mix( kN, kCn, kT ); kAo = mix( kAo * ( 1.0 - 0.45 * kf ), 0.4 + 0.85 * kH, kT );',
           '}',
-          'float kT = smoothstep( 0.03, 0.09, kH ), kNL = dot( kN, kS ), kLit = smoothstep( -0.04, 0.1, kNL );   // (kT: a crown here; kLit: the slope itself in the sun)',
-          'vec3 kc = mix( ' + (au ? 'vec3( 0.45, 0.395, 0.215 ), vec3( 0.54, 0.46, 0.29 )' : 'vec3( 0.33, 0.36, 0.205 ), vec3( 0.49, 0.44, 0.295 )') + ', clamp( 0.45 + ( kw.b - 0.5 ) * 2.4 + dot( kN.xz, vec2( -0.5, 0.75 ) ) * 0.5, 0.0, 1.0 ) ) * kg.b * 2.0;   // (the meadow: drier towards the south-west)',
-          'kc = mix( kc, vec3( 0.47, 0.435, 0.39 ) * kg.r * 2.0, kro * 0.75 );   // (scree)',
-          'kc = mix( kc, vec3( 0.2, 0.185, 0.13 ) * ( 0.6 + kg.b ), kf1 * 0.8 );   // (the wood\'s floor)',
-          'float kr = max( kst, kro * ( 1.0 - smoothstep( 0.7, 0.88, kN.y ) ) );',
-          'kc = mix( kc, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kw.g ) * kp.g * 2.0, kr );   // (rock: the warm brown of the rocks by the road)',
-          'kc = mix( kc, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
-          'kc = mix( kc, mix( vec3( 0.36, 0.45, 0.43 ), vec3( 0.8, 0.84, 0.83 ), smoothstep( 0.52, 0.72, kg.g * 0.6 + kw.g * 0.4 ) ), kwa );   // (the Chenab: silty, white over the rapids)',
-          ...(au ? ['float kWi = clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 );', 'kc = mix( kc, vec3( 0.86, 0.89, 0.94 ) * ( 0.94 + 0.12 * kg.b ), kWi * 0.95 * ( 1.0 - kwa ) * ( 1.0 - 0.8 * smoothstep( 0.3, 0.7, kr + ( 0.5 - kp.g ) * 0.5 ) ) );   // (winter: snow on all but the river and the steep rock)'] : []),
-          'float ks = ( kp.a * 2.0 - 1.0 ) * ( 1.0 - kwa ) * ( 1.0 - smoothstep( 0.8, 0.97, kN.y ) );',
-          'vec3 kTa = kA > 0.5 ? ( kax ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 ) ) : ( kbx ? vec3( 0.70711, 0.0, -0.70711 ) : vec3( 0.70711, 0.0, 0.70711 ) );',
-          'vec3 kM = normalize( mix( kN, vec3( 0.0, 1.0, 0.0 ), kwa ) - kTa * ks * 0.45 );',
-          'float kAo = mix( 0.7, 1.25, kn.b ) * ( 1.0 - 0.45 * kf1 );',
-          'if ( kT > 0.0 ) {   // (a crown: its own slope, lit from the sun\'s side, dark below)',
-          ...(lo ? ['  vec3 kC = normalize( vec3( 0.0, 5.0, 0.0 ) + vec3( kS.x, 0.0, kS.z ) * ( kH - kTree( kCr( kq + kS.xz * 1.6 ), kfm ) ) * 17.0 );   // (NIZKA: only the slope towards the sun, one read)']
-            : ['  float kx = kTree( kCr( kq + vec2( 1.0, 0.0 ) ), kfm ) - kTree( kCr( kq - vec2( 1.0, 0.0 ) ), kfm ), kz = kTree( kCr( kq + vec2( 0.0, 1.0 ) ), kfm ) - kTree( kCr( kq - vec2( 0.0, 1.0 ) ), kfm );', '  vec3 kC = normalize( vec3( -kx * 27.0, 5.0, -kz * 27.0 ) );']),
-          '  kc = mix( kc, mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kid * 7.31 ) ), kT ); kM = normalize( mix( kM, kC, kT ) ); kAo = mix( kAo, 0.4 + 0.85 * kH, kT );',
-          au ? '  kc = mix( kc, vec3( 0.86, 0.9, 0.95 ), kT * kWi * ( 0.12 + 0.3 * kH ) );' : '',
+          'if ( kT < 0.99 ) {   // (the ground between the crowns)',
+          '  kr = max( kst, smoothstep( 0.3, 0.7, kl.g ) * ( 1.0 - smoothstep( 0.7, 0.88, kN.y ) ) ); vec4 kg = texture2D( tP, vKW.xz / 128.0 );',
+          '  vec3 kq = mix( ' + (au ? 'vec3( 0.45, 0.395, 0.215 ), vec3( 0.54, 0.46, 0.29 )' : 'vec3( 0.33, 0.36, 0.205 ), vec3( 0.49, 0.44, 0.295 )') + ', clamp( 0.45 + ( kl.a - 0.5 ) * 2.4 + dot( kN.xz, vec2( -0.5, 0.75 ) ) * 0.5, 0.0, 1.0 ) ) * kg.b * 2.0;   // (the meadow: drier towards the south-west)',
+          '  kq = mix( kq, vec3( 0.47, 0.435, 0.39 ) * kg.r * 2.0, smoothstep( 0.3, 0.7, kl.g + ( kg.g - 0.5 ) * 0.4 ) * 0.75 );   // (scree)',
+          '  kq = mix( kq, vec3( 0.145, 0.155, 0.11 ) * ( 0.6 + kg.b ), kf * 0.9 );   // (the wood\'s floor)',
+          '  float kpg = 0.5;',
+          '  if ( kr > 0.02 ) {   // (rock: along the contour and up, by the nearer of two directions; the warm brown of the rocks by the road)',
+          '    vec2 ka = abs( kN.xz ); float kA = smoothstep( 0.42, 0.58, ka.x / ( ka.x + ka.y + 1e-3 ) ); vec4 kp = kA < 0.02 ? texture2D( tP, vKW.xy / 128.0 ) : kA > 0.98 ? texture2D( tP, vKW.zy / 128.0 ) : mix( texture2D( tP, vKW.xy / 128.0 ), texture2D( tP, vKW.zy / 128.0 ), kA );',
+          '    kpg = kp.g; kr = smoothstep( 0.0, 1.0, clamp( kr + ( kpg - 0.5 ) * 0.6 * kr, 0.0, 1.0 ) ); kq = mix( kq, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kl.a ) * kpg * 2.0, kr ); if ( kT < 0.5 ) kM.xz += ( kA > 0.5 ? vec2( 0.0, 1.0 ) : vec2( 1.0, 0.0 ) ) * ( 0.5 - kp.a ) * 0.9 * kr;',
+          '  }',
+          '  kq = mix( kq, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
+          '  kq = mix( kq, mix( vec3( 0.36, 0.45, 0.43 ), vec3( 0.8, 0.84, 0.83 ), smoothstep( 0.52, 0.72, kg.g * 0.6 + kl.a * 0.4 ) ), kwa ); kM = mix( kM, vec3( 0.0, 1.0, 0.0 ), kwa );   // (the Chenab: silty, white over the rapids)',
+          ...(au ? ['  kq = mix( kq, vec3( 0.86, 0.89, 0.94 ) * ( 0.94 + 0.12 * kg.b ), clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) * 0.95 * ( 1.0 - kwa ) * ( 1.0 - 0.8 * smoothstep( 0.3, 0.7, kr + ( 0.5 - kpg ) * 0.5 ) ) );   // (winter: snow on all but the river and the steep rock)'] : []),
+          '  kc = mix( kq, kc, kT );',
           '}',
-          'float kSh = 0.0, khs = max( 0.25, kS.y + dot( kgr, kS.xz ) );   // (the trees\' shadows)',
-          ...(lo ? [] : ['if ( kLit > 0.0 && kfm > 0.02 ) for ( int i = 1; i <= 3; i ++ ) { float kt = ( 1.0 - kH ) * ( float( i ) * float( i ) ) / 10.0; kSh = max( kSh, smoothstep( 0.0, 0.12, kTree( kCr( kq + kS.xz * kt * 27.0 / khs ), kfm ) - kH - kt ) ); }']),
+          ...(au ? ['kc = mix( kc, vec3( 0.86, 0.9, 0.95 ), kT * clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) * 0.3 );'] : []),
+          'kM = normalize( kM );',
           'diffuseColor.rgb = kc * ( 1.0 - 0.36 * uFg.z * ( 1.0 - kwa ) );   // (wet in the rain)',
-          'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.8 * kSh ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (and the sunlit slope opposite shines back into the shade)',
+          'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.5 * kf * ( 1.0 - kT ) ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (the floor in the trees\' shade; and the sunlit slope opposite shines back)',
           '#if NUM_HEMI_LIGHTS > 0', 'kInd += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, 0.5 * kM.y + 0.5 );', '#endif',
           'kInd = kAo * mix( kInd, dot( kInd, vec3( 0.3333 ) ) * vec3( 1.12, 1.0, 0.88 ), 0.8 * kr * ( 1.0 - kT ) );   // (the rock stays warm in the shade too, like the rocks by the road)'].join('\n'))
         .replace(/reflectedLight\.directDiffuse \*= BRDF_Diffuse_Lambert\( diffuseColor\.rgb \) \* getShadowMask\(\);/, 'reflectedLight.directDiffuse = kDir * diffuseColor.rgb; reflectedLight.indirectDiffuse = kInd * diffuseColor.rgb;')
@@ -449,7 +439,8 @@
         const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
         g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
-    mesh.material = m; if (lo) mesh.renderOrder = 1; mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
+    mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
+    mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); air.value.set(3.912 / lerp(vis, 2.2, w), far - 121, far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
@@ -660,7 +651,7 @@
     }
     return new THREE.BufferAttribute(new Uint16Array(I), 1);
   }
-  // NIZKA (LOD.tier 0): a chunk of plants none of which is within far metres of the camera drawn with its lighter shape, a terrain tile as far with its far index (as
+  // a chunk of plants none of which is within far metres of the camera drawn with its lighter shape, on NIZKA (LOD.tier 0) a terrain tile as far with its far index (as
   // Kanaba's farLod; dyn.afterCam swaps the geometry every frame: no draws more); L: the list, lg: the lighter geometry, xz: the plants' places (null: a tile, box: its x0, z0, x1, z1)
   function farLo(L, m, lg, far, box) {
     const g = m.geometry, lo = ownRnd(() => new THREE.BufferGeometry());   // (World's own numbers: the seeded race's draws as ever)
@@ -821,13 +812,14 @@
 
     /* ---- terrain tiles, the reservoir below the start ---- */
     let nFar = 0;
-    const tMat = UNK ? unSharp(pkGroundMat()) : pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
+    const tMat = UNK ? unSharp(pkGroundMat()) : pkGroundMat(), loT = LOD.tier === 0, FL = loT || UNK ? [] : null, FAR = { tile: 115, tree: 90, plant: loT ? 60 : 75, tuft: loT ? 60 : 45 };   // (farLo's list; SREDNJA and VISOKA: the plants only, from further away)
     {
       const G = P.G, grp = new THREE.Group(), sink = UNK && T.bankAt ? unSink(T, T.w) : null; root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = unTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
-        if (FL && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+        const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; if (UNK) m.renderOrder = 0.5;   // (after the plants and the road: no ground shaded where they stand)
+        m.matrixAutoUpdate = false; grp.add(m);
+        if (loT && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
           farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24343c });
@@ -1596,7 +1588,7 @@
         }
       }
       icMerge(tu, MT.tuft); tu.addTo(root, false); if (fl) { icMerge(fl, MT.tuft); fl.addTo(root, false); }
-      if (FL) { farLoAll(FL, root, tu, ownRnd(UNK ? () => klTuftGeo(2, 5721) : unTuftLo), FAR.plant); if (fl) farLoAll(FL, root, fl, ownRnd(() => unFlowerGeo(true)), FAR.plant); }
+      if (FL) { farLoAll(FL, root, tu, ownRnd(UNK ? () => klTuftGeo(2, 5721) : unTuftLo), FAR.tuft); if (fl) farLoAll(FL, root, fl, ownRnd(() => unFlowerGeo(true)), FAR.plant); }
       for (const m of root.children) if (m.isInstancedMesh && m.instanceColor && m.material === wMat) m.instanceColor.ground = true;   // (the seasons' code: the tufts are grass)
     }
 
