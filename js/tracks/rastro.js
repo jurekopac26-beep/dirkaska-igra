@@ -44,12 +44,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // asphalt (the houses 7 m and more past its edge), while the straights' barrier stood 2.2 m off it: out to 4.5 m past the edge there (def.walls,
     // [from, to, side, metres past the edge], metres after the start line); on the ladder below the map's cliffs run 1-2.5 m off both edges, left as it was
     walls: [[3215, 3255, -1, 4.5], [3435, 3720, -1, 4.5], [3865, 4230, -1, 4.5], [2980, 4005, 1, 4.5], [4185, 4230, 1, 4.5]],
-    // the streams of the map beside the road (OpenStreetMap waterway=stream: the Rio do Rastro with its upper reach, [x, z, x, z, ...] from the source down, broken where
-    // they pass under the road: tunnel=culvert), those culverts ([metres after the start line, the side the water comes from: 1 right, -1 left]) and the drovers' monument
-    // by the waterfall (historic=memorial). For the look only (js/world-rastro.js)
-    potoki: [[-912.9,614.2,-911,612.5,-842,538.4,-773.8,486.9],[-764.7,480,-731.5,462.8,-711.3,452.7,-694.8,440.9,-671.7,423],[-663.6,416.7,-650.9,406.9],[-641.6,403,-632.9,387.9],[-627.8,380.9,-597.5,344.2,-589.3,337.8,-577.6,329.6,-553.9,316.9,-477.4,272.7],[-463.1,260.7,-399,202.9],[-387.4,194.5,-354.9,169.6],[-346.6,163.5,-293.7,120.9,-185.1,32.1,-151.2,1.4,-102.8,-34.6]],
-    prepusti: [[178,-1],[398,1],[906,-1],[1954,-1],[2083,1],[2172,-1],[2202,-1],[2732,1],[3324,-1]],
-    spomenik: [-630.8, 423.3],
     // the 17 numbered bends, from the bottom: [metres after the start line, altitude, 1 right / -1 left] (the hairpins: 1, 2, 4, 6, 8, 10, 12-16)
     curves: [[-645.1,1023,-1],[-378,1053,1],[177.9,1117,1],[258.4,1122,-1],[386.6,1132,-1],[607.7,1153,1],[697,1159,-1],[1214.1,1209,-1],[1575.5,1251,-1],[1747.7,1266,1],[1946.5,1285,1],[2018.1,1288,-1],[2139.2,1294,1],[2305.8,1309,-1],[2448.7,1320,1],[2571.6,1329,-1],[2738.1,1344,-1]],
     // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak and Katu-Jaryk): its captions, [metres after the start line (-1: the finish), name]

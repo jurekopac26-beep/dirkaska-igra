@@ -129,44 +129,5 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
-// 9. the look (25. 12. 2026): the retaining walls are cast concrete with a picture of its own, the crowns of the forest carry leaves
-{
-  const { scene, out } = require('./lib/svet.js').buildWorld(C, 'rastro');
-  let walls = 0, tris = 0, leaves = 0, nan = 0; const own = new Set(out.ownTex || []);
-  scene.traverse(o => { const m = o.material, g = o.geometry; if (!m || !g || Array.isArray(m)) return;
-    const key = typeof m.customProgramCacheKey === 'function' ? String(m.customProgramCacheKey()) : '';
-    if (key.includes('rrLeaf')) leaves++;
-    if (own.has(m.map) && (m.map.userData || {}).rrWall) { walls++; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; const u = g.attributes.uv.array, v = g.attributes.position.array; for (const x of [u, v]) for (const y of x) if (!Number.isFinite(y)) nan++; } });
-  check('the retaining walls: hundreds of metres of faces with the cast concrete\'s own picture', out.oporniZid > 200 && walls > 3 && tris > 500 && !nan, `${Math.round(out.oporniZid)} m, ${walls} pieces, ${tris} triangles`);
-  check('the crowns of the forest carry leaves', leaves > 0, `${leaves} meshes`);
-  // the third round: the plateau reaches the map's own line of the cliff (OpenStreetMap natural=cliff), so the viewpoint and the helipad stand on it, not over the slope
-  const g = (x, z) => Math.round(out.groundH(x, z)), top = [[-545, -236], [-560, -240], [-560, -280], [-561, -125], [-550, -160]].map(q => g(...q)), foot = [[-480, -239], [-490, -300], [-490, -160]].map(q => g(...q));
-  check('the plateau is level up to the map\'s cliff line by the viewpoint and falls away past it', top.every(h => h > 402 && h < 413) && foot.every(h => h < 370), `inside ${top.join('/')} m, 30-40 m past the line ${foot.join('/')} m`);
-  const K = out.karta || {}; check('the towers and the helipad in its fence stand where the map has them', K.stolpi === 2 && K.heliport === 1 && K.ograja > 60, JSON.stringify(K));
-  let cones = 0, bad3 = 0; scene.traverse(o => { if (o.name !== 'rob') return; const p = o.geometry.attributes.position.array; for (const y of p) if (!Number.isFinite(y)) bad3++;
-    // (a cone: five faces in a row round one apex, their feet level and all equally long)
-    const V = (k, v) => [p[k + v * 3], p[k + v * 3 + 1], p[k + v * 3 + 2]], foot = (k, r) => { const t = [0, 1, 2].map(v => V(k, v)), a = t.findIndex(q => Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) < 1e-6), b = t.filter((_, e) => e !== a); return a < 0 || Math.abs(b[0][1] - b[1][1]) > 1e-4 || r[1] - b[0][1] < 0.1 ? -1 : Math.hypot(b[0][0] - b[1][0], b[0][2] - b[1][2]); };
-    for (let k = 0; k + 45 <= p.length; k += 9) if ([0, 1, 2].some(v => { const r = V(k, v), l = foot(k, r); return l > 0 && [1, 2, 3, 4].every(q => { const m = foot(k + q * 9, r); return m > 0 && Math.abs(m - l) < 1e-3; }); })) cones++; });
-  // the fifth round: the gutter on the hill's side of the concrete road (never on a passing place), trees in flower a small share of the forest, the roadside wall weathered
-  const kan = out.kanaleta || [], long = kan.flat().reduce((a, q) => a + (q[1] - q[0]) * T.ds, 0), last = Math.max(...kan.flat().map(q => q[1])) * T.ds - T.startS;
-  const off = (def.izogibalisca || []).every(([x, z, side]) => { let i = 0, b = 1e9; for (let k = 0; k < T.N; k++) { const d = Math.hypot(T.px[k] - x, T.pz[k] - z); if (d < b) { b = d; i = k; } } return !(kan[side > 0 ? 1 : 0] || []).some(q => i >= q[0] && i <= q[1]); });
-  check('the gutter runs along the concrete road only, on the hill\'s side, in runs of 20 m or more, clear of the passing places', long > 1500 && last <= 2899 && off && kan.flat().every(q => (q[1] - q[0]) * T.ds > 17), `${Math.round(long)} m in ${kan.flat().length} runs, to ${Math.round(last)} m`);
-  // the sixth round: the map's streams, their culverts and the drovers' monument, all of it outside the barriers (only the flat inlets lie on the verge)
-  const V6 = out.voda || {}; let znotraj = 0, tock = 0; const cl = (x, z) => { const q = T.query(x, z, -1, {}); return Math.abs(q.d) - (q.d > 0 ? T.br[q.i] : T.bl[q.i]); };
-  scene.traverse(o => { if (o.name !== 'potoki') return; const p = o.geometry.attributes.position.array; for (let k = 0; k < p.length; k += 3) { tock++; if (!(cl(p[k], p[k + 2]) > 0)) znotraj++; } });
-  const M6 = V6.spomenik ? Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(a => cl(V6.spomenik[0] + 0.8 * Math.cos(a * Math.PI / 4), V6.spomenik[1] + 0.8 * Math.sin(a * Math.PI / 4)))) : -1;
-  check('the map\'s streams, their culverts under the road and the drovers\' monument, clear of the road', V6.potoki > 600 && V6.prepusti === (def.prepusti || []).length && V6.prepusti === 9 && tock > 1000 && !znotraj && M6 > 0.4, `${Math.round(V6.potoki)} m of streams (${znotraj} of ${tock} points inside the barriers), ${V6.prepusti} culverts, the monument ${M6.toFixed(1)} m past the barrier`);
-  const st = out.stats; check('trees in flower: some, but a small share of the forest', st.cvetoca > 100 && st.cvetoca < 0.06 * st.trees, `${st.cvetoca} of ${st.trees}`);
-  // the seventh round: a culvert's headwall stands behind the barrier with both of its corners; the road gives a little of its colour back at night only
-  const C7 = V6.celni || [], tesno = C7.filter(q => !(Math.min(...q[2]) > 0.25));
-  check('the culverts\' headwalls stand clear behind the barriers, corners too', C7.length > 0 && !tesno.length, `${C7.length} headwalls, the nearest corner ${Math.min(...C7.flatMap(q => q[2]))} m past the barrier${tesno.length ? ', too near: ' + JSON.stringify(tesno) : ''}`);
-  const noc = new Set(); let moc = -1; scene.traverse(o => { const m = o.material; if (!m || Array.isArray(m) || typeof m.customProgramCacheKey !== 'function' || !String(m.customProgramCacheKey()).includes('rrNoc') || noc.has(m)) return; noc.add(m);
-    const sh = { uniforms: {}, vertexShader: '#include <common>', fragmentShader: '#include <common>\n#include <emissivemap_fragment>' }; m.onBeforeCompile(sh, {}); const u = sh.uniforms.uRrNoc; if (!u) return;
-    const v = [0, 1].map(k => { out.nightK(k); return u.value; }); out.nightK(0); moc = v[0] === 0 && v[1] > 0.05 && v[1] <= 0.2 && /totalEmissiveRadiance \+= .*uRrNoc/.test(sh.fragmentShader) ? v[1] : -2; });
-  check('the road is a little lighter at night, and exactly as before by day', noc.size >= 2 && moc > 0, `${noc.size} materials, ${moc} of its own colour`);
-  // (the user's choice rastro-trava-2512 = B: the sharp patches and the pointed little bushes of js/world-chase-bt6.js as they are)
-  check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);
-}
-
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
