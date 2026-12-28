@@ -63,9 +63,9 @@
       if (tarp) { box(g, p.x, p.y + 2.2, p.z, 3.3, 0.04, 3.3, p.rot, TARP, lite(TARP, 1.1), false); return; }
       gable(g, p.x, p.y + 2.12, p.z, 3.4, 3.4, 0.86, p.rot, lite(THATCH, 0.5), lite(THATCH, 0.42));
       // the thatch (round 3 of the look): palm fronds folded over battens, course over course from the eaves up, each bundle its own tone and length, the ends ragged; darker, older fronds along the ridge
-      const Q = rng(50917), P = (u, h, v) => [p.x + u * c - v * s, p.y + 2.15 + h, p.z + u * s + v * c], inn = [p.x, p.y + 1.2, p.z], W = 3.7, NB = 11, RED = 5;
+      const Q = rng(50917), P = (u, h, v) => [p.x + u * c - v * s, p.y + 2.15 + h, p.z + u * s + v * c], inn = [p.x, p.y + 1.2, p.z], W = 3.7, NB = 15, RED = 6;
       for (const e of [-1, 1]) for (let k = 0; k < RED; k++) for (let j = 0; j < NB; j++) { const u0 = -W / 2 + W * j / NB - 0.03, u1 = u0 + W / NB + 0.06, t1 = Math.min(1, (k + 1.25) / RED), t0 = k / RED - 0.07 - Q() * 0.09, m = 0.04 + Q() * 0.05, up = 0.05 + k * 0.012;
-        const f = (0.84 + Q() * 0.42) * (k === RED - 1 ? 0.82 : 1), G = Q() < 0.2 ? [0.42, 0.42, 0.24] : THATCH, hi = lite(G, f * 0.8), lo = lite(G, f), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
+        const f = (0.96 + Q() * 0.16) * (k === RED - 1 ? 0.88 : 1), G = THATCH, hi = lite(G, f * 0.62), lo = lite(G, f * 1.12), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
         const a = q(u0, t0, up + 0.05), b = q((u0 + u1) / 2, t0 - m, up + 0.06), d = q(u1, t0 + m * Q(), up + 0.05), x = q(u1, t1, up), y = q(u0, t1, up); g.triO(y, a, b, hi, inn, lo, lo); g.triO(y, b, x, hi, inn, lo, hi); g.triO(x, b, d, hi, inn, lo, lo); }
       for (let j = 0; j < 8; j++) box(g, ...P(-1.68 + j * 0.48, 0.9, 0), 0.5, 0.09, 0.34 + Q() * 0.14, p.rot, lite(THATCH, 0.5 + Q() * 0.25), null, false); };
     const chair = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); };
