@@ -278,6 +278,14 @@
       const a = s.position, b = s.target.position, hi = a.y - b.y > 0.625 * Math.hypot(a.x - b.x, a.z - b.z); if (hi === S.hi) return; S.hi = hi; for (const f of S.all) f(hi); } };
     return S;
   }
+  // a chunk's trees in the order of their distance from the road, the nearest first: the camera is always over it, so a near crown is drawn before
+  // the ones it hides, and those are not shaded (the same trees, the same picture)
+  function rrOdCeste(m) {
+    const M = m.instanceMatrix, C = m.instanceColor; if (!M || M.rrOd) return; M.rrOd = true;   // (rrOd: a shadow copy may share it)
+    const P = M.array.slice(), K = C && C.array.slice(), D = []; for (let i = 0; i < m.count; i++) D.push([vrNear(P[i * 16 + 12] + m.position.x, P[i * 16 + 14] + m.position.z).dd, i]);
+    D.sort((a, b) => a[0] - b[0]); D.forEach(([, i], j) => { M.array.set(P.subarray(i * 16, i * 16 + 16), j * 16); if (K) C.array.set(K.subarray(i * 3, i * 3 + 3), j * 3); });
+    M.needsUpdate = true; if (C) C.needsUpdate = true;
+  }
   // the chunks just added to root (its children from `from` on); far: the far index; low, high: the shadow's under a low and a high sun (none: the full one, NIZKA)
   function rrDalec(chunks, root, from, far, S, low, high, dalec = RR_DALEC()) {
     const full = chunks.base.index;
@@ -935,7 +943,7 @@
     }
     const sonce = rrSonce();
     tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); const hi = LOD.tier > 0;
-      for (let q = n0; q < root.children.length; q++) root.children[q].renderOrder = -0.5;   // (the forest before the ground: it hides much of it, and what lies behind a crown is then not shaded at all; the picture stays the same)
+      for (let q = n0; q < root.children.length; q++) { root.children[q].renderOrder = -0.5; rrOdCeste(root.children[q]); }   // (the forest before the ground: it hides much of it, and what lies behind a crown is then not shaded at all; the picture stays the same)
       if (k < 2) { const L = rrLahka(t.base, 0.6); rrDalec(t, root, n0, L, sonce, hi && L, hi && rrBrez(t.base, L, 1)); }
       if (k === 4) rrDalec(t, root, n0, arL.lite, sonce, hi && arL.lite, hi && rrBrez(t.base, arL.lite, 1), hi ? 90 : undefined); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
