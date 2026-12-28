@@ -323,7 +323,25 @@
   // The leaves take no shadows from the map: their own dark feet and hollows and the dark ground in the thickets (colMod) are their shade, and it is
   // most of what the thickets cost; the rock takes them, but on NIZKA (qzLow)
   let qzLow = false;
-  const qzMesh = (m, name, root) => { m.renderOrder = -0.5; m.receiveShadow = !qzLow && name !== 'quezaltepeque grmovje' && name !== 'quezaltepeque drevesa'; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); return m; };
+  /* a mesh's triangles in their order along the lap (by squares of 3 m, those side by side as they were): js/perf-mesta.js draws of a big mesh
+     only the stretch of its list from the first triangles in view to the last ones, and with the crowns in the order of chance that was all of
+     it. The same triangles, so the same picture from any camera */
+  function qzOrder(geo) {
+    const T = API.T, p = geo.attributes.position.array, I = geo.index ? geo.index.array : null, n = (I ? I.length : p.length / 3) / 3, by = new Map();
+    const at = (x, z) => {
+      const i = nrNear(x, z).i; if (i >= 0) return i;
+      let m = Infinity, q = 0; for (let k = 0; k < T.N; k += 8) { const d = (T.px[k] - x) ** 2 + (T.pz[k] - z) ** 2; if (d < m) { m = d; q = k; } } return q;   // (too far from the road for nrNear)
+    };
+    for (let t = 0; t < n; t++) {
+      const v = 3 * (I ? I[3 * t] : 3 * t), a = Math.floor(p[v] / 3), b = Math.floor(p[v + 2] / 3), key = a * KEY + b; let c = by.get(key);
+      if (!c) by.set(key, c = { i: at((a + 0.5) * 3, (b + 0.5) * 3), t: [] }); c.t.push(t);
+    }
+    const L = [...by.values()].sort((c, d) => c.i - d.i); let g = L[0].i + T.N - L[L.length - 1].i, q = 0;
+    for (let k = 1; k < L.length; k++) if (L[k].i - L[k - 1].i > g) { g = L[k].i - L[k - 1].i; q = k; }   // (begun after the longest empty stretch, so the start line does not part it)
+    const out = []; for (const c of [...L.slice(q), ...L.slice(0, q)]) for (const t of c.t) for (let k = 0; k < 3; k++) out.push(I ? I[3 * t + k] : 3 * t + k);
+    geo.setIndex(out);
+  }
+  const qzMesh = (m, name, root) => { if (name !== 'quezaltepeque drevesa les') qzOrder(m.geometry); m.renderOrder = -0.5; m.receiveShadow = !qzLow && name !== 'quezaltepeque grmovje' && name !== 'quezaltepeque drevesa'; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); return m; };
   /* blocks of the flow standing on its rubble, as an aa flow carries them: broken, leaning, up to some 2.5 m over the rock round them, lower by the
      barrier. Where the rock is and that it is aa: sources; each block's place, size and shape: ours; the tops paler and a little greenish (lichens). [five corners at the foot, four of them carried up to a slanted top] */
   function qzBlocks(parts, vergeAt, bad, st) {
