@@ -1,0 +1,38 @@
+// The plants' species (js/world-vrste.js) in the seasons: every species near and far, in the colours it is drawn in (vertex x plant x material,
+// far off also the picture). Winter: bare broadleaves grey-brown, conifers and evergreens green or snowy, nothing pink, lilac, straw or orange;
+// autumn: the far-off trunks as in summer (not orange); summer again: every colour as the world was built.
+//   node tests/browser/vrste-casi.test.mjs [id …]
+// @run with ^js/world-vrste(-liki)?\.js$
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+
+const T = checker('The plants\' species in the seasons');
+const srv = await serve(), browser = await launch(), ids = process.argv.slice(2).filter(a => !a.startsWith('-'));
+try {
+  for (const id of ids.length ? ids : ['sipka', 'spa']) {
+    const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase', season: 'summer' });
+    await startTrack(page, id);
+    const r = await page.evaluate(() => {
+      const V = World.vrste.stanje().ics.filter(v => v.im), avg = (a) => { const s = [0, 0, 0]; for (let i = 0; i < a.length; i++) s[i % 3] += a[i] * 3 / a.length; return s; };
+      const plants = (v) => { const s = [0, 0, 0]; let n = 0; for (const k of v.kosi) { const a = k.im.instanceColor; if (!a) continue; const q = avg(a.array), w = a.count; n += w; q.forEach((x, i) => { s[i] += x * w; }); } return n ? s.map(x => x / n) : [1, 1, 1]; };
+      const mul = (...c) => [0, 1, 2].map(i => c.reduce((p, q) => p * q[i], 1)), mat = (m) => [m.color.r, m.color.g, m.color.b];
+      // (the far picture's trunk: its lowest eighth)
+      const trunk = (v) => { const t = v.tex.image, s = [0, 0, 0]; let n = 0; for (let y = 0; y < t.height / 8; y++) for (let x = 0; x < t.width; x++) { const i = (y * t.width + x) * 4; if (t.data[i + 3] < 200) continue; n++; for (let k = 0; k < 3; k++) s[k] += (t.data[i + k] / 255) ** 2; } return n ? s.map(x => x / n) : null; };
+      const look = () => V.map(v => { const p = plants(v), f = v.geo.attributes.color, d = trunk(v); return { v: v.v, near: mul(avg(v.near.attributes.color.array), p, mat(v.matN)), trunk: d && mul(d, [f.getX(0), f.getY(0), f.getZ(0)], p, mat(v.mat)) }; });
+      const sum = () => V.map(v => [v.near.attributes.color.array, v.near.index.array, v.near.attributes.kot.array, v.geo.attributes.color.array, v.tex.image.data, ...v.kosi.map(k => k.im.instanceColor ? k.im.instanceColor.array : [])].map(a => { let h = 7; for (let i = 0; i < a.length; i++) h = (h * 31 + Math.round(a[i] * 1e5)) | 0; return h; }).join());
+      const o = {}, to = (s) => Render.setAtmos({ season: s, tod: 'day' }); o.summer = look(); const before = sum(); to('autumn'); o.autumn = look(); to('winter'); o.winter = look(); to('summer'); const after = sum();
+      o.same = before.every((q, i) => q === after[i]); return o;
+    });
+    if (process.argv.includes('--izpis')) for (const s of ['summer', 'autumn', 'winter']) console.log(s, r[s].map(q => `${q.v} ${q.near.map(x => x.toFixed(2)).join('/')} ${q.trunk ? q.trunk.map(x => x.toFixed(2)).join('/') : '-'}`).join(' | '));
+    T.check(id + ': no errors', !errors.length, errors.slice(0, 3).join(' '));
+    T.check(id + ': summer again as built', r.same);
+    const list = (a, f) => a.filter(f).map(q => `${q.v} ${[...q.near, ...(q.trunk || [])].map(x => x.toFixed(2)).join('/')}`).join(', '), tint = (c, lo, hi) => c[0] / c[1] > hi || c[2] / c[1] > hi || c[0] / c[1] < lo;
+    const w = list(r.winter, q => Math.max(...q.near) > 1.1 || tint(q.near, 0.75, 1.1)), red = (c) => Math.max(c[0], c[2]) / c[1],
+      // (a trunk may be as red as in summer: the bark of a Scots pine is orange)
+      trunks = (a, hi) => list(a.filter((q, i) => q.trunk && red(q.trunk) > Math.max(hi, 1.1 * red(r.summer[i].trunk))), () => true), wt = trunks(r.winter, 1.6), at = trunks(r.autumn, 2.2);
+    T.check(id + ': winter near by, no pink, lilac, straw or overbright plants', !w, w);
+    T.check(id + ': winter far off, no tinted trunks', !wt, wt);
+    T.check(id + ': autumn far off, no orange trunks', !at, at);
+    await page.close();
+  }
+} finally { await browser.close(); await srv.close(); }
+T.done();
