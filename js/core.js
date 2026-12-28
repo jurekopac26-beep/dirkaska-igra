@@ -6067,6 +6067,30 @@ const Core = (function () {
     else if (v > vT - AB.band) o.thr = AB.half;   // (at the limit: part throttle, no brake/throttle flicker)
     return o;
   }
+  // A rival thrown toward the edge of the road (a knock in a corner, the slide left over from the bend before) used to keep its foot down: its
+  // throttle only knew the racing line's speed. aiRunOff: how far past the asphalt it gets at the most (m, negative: inside it) steering away
+  // from that edge from now on with all the grip it has (c.csWcap, the path rate its tyres allow; AIE.tau, counted at the end of a step: the
+  // first 0.1 s straight on, a car knocked crooked does not bite at once), its way over the next AIE.n steps of AIE.dt s on the road as it is:
+  // in an S-bend that turns back under it nobody lifts for nothing. A nose thrown past the way toward that edge (c.beta) pulls the car there with
+  // the same grip until it is back, at most CSK.rateN rad/s whatever the wheel says (lag; the classic's law of the slide: Nova has none, its axles
+  // do it). v: the car's whole speed, in a slide well over c.vl. -Infinity: hardly moving across the road. From AIE.a m to AIE.b m aiDrive takes
+  // the throttle off and brings the brake in, up to AIE.brk (the most it brakes at full lock anyway); not below AIE.v0 m/s, nor in the first
+  // AIE.t0 s after the lights (in the crowd of a start a car pushed crooked stopped with its nose to the wall instead of sliding on along it;
+  // after a red flag they set off in a queue behind the safety car). Measured: docs/igra.md
+  const AIE = { vd: 1.5, dt: 0.1, n: 15, tau: 0.15, a: -0.5, b: 0.5, brk: 0.7, v0: 6, t0: 8 };
+  function aiRunOff(c, T, v) {
+    const q = c.q, vd = c.vz * q.tx - c.vx * q.tz; if (!(Math.abs(vd) > AIE.vd)) return -Infinity;
+    const sg = vd > 0 ? 1 : -1, D = AIE.dt, wr = -sg * c.csWcap * D, lag = c.phys === 'nova' ? 0 : Math.max(0, -sg * c.beta) / CSK.rateN;
+    let x = c.x, z = c.z, h = Math.atan2(c.vz, c.vx), s = q.s, m = sg * q.d - T.wAt(q.i);
+    for (let k = 1; k <= AIE.n; k++) {
+      h += wr * (clamp((k * D - lag - AIE.tau) / D, 0, 1) - (1 - clamp((k * D - lag) / D, 0, 1))); x += v * Math.cos(h) * D; z += v * Math.sin(h) * D;
+      const i = T.idx(s); s += v * (Math.cos(h) * T.tx[i] + Math.sin(h) * T.tz[i]) * D / clamp(1 - T.k[i] * ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]), 0.3, 3);
+      const j = T.idx(s), e = sg * ((x - T.px[j]) * T.nx[j] + (z - T.pz[j]) * T.nz[j]) - T.wAt(j);
+      if (e < m - 0.02) break;   // (on its way back from the edge)
+      m = e;
+    }
+    return m;
+  }
   function aiDrive(c, race, dt) {
     const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl, AF = aifOf(race);   // (the racing line, or the player's: Race._voznja)
     const q = c.q;
@@ -6303,6 +6327,11 @@ const Core = (function () {
     const ab = Math.abs(c.beta);
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
+    const av = Math.hypot(c.vx, c.vz);
+    if (av > AIE.v0 && race.time >= AIE.t0 && c.csWcap > 0 && !c.isPlayer && !c.sc && !c.police && !c.inPit && !c.pitWant && !c.pitG && !c.finished && !tg) {   // (a rival thrown toward the edge, AIE; not the player's autopilot, nor one on its way to ram)
+      const u = clamp((aiRunOff(c, T, av) - AIE.a) / (AIE.b - AIE.a), 0, 1);
+      if (u > 0) { thr *= 1 - u; brk = Math.max(brk, AIE.brk * u); }
+    }
     if (race.tf && v > 3 && race.tf.aeb(c)) { thr = 0; brk = 1; }   // (the open road: about to touch something ahead: stop)
     // off-track: slow down a bit & aim back
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
@@ -11155,7 +11184,7 @@ const Core = (function () {
 
   return { ways, fxSrc, fxKOf, dentHit, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
     dmgSteer, ENG, engStep, engK };   // (Trki M3, for the tests: the hooks an undamaged car must pass untouched, tests/neposkodovan.test.js)
