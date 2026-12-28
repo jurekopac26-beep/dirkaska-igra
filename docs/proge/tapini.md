@@ -270,6 +270,39 @@ NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 653; 150 m 149 �
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog5-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
+## Videz, krog 6: druga primerjava z resničnostjo (28. 12. 2026, veja `proge/tapini-videz6-2712`)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti. **Proste fotografije kraja nisem našel**, primerjava je zato spet po besedilih (izvlečki iskalnika, ne cele strani) in po slikah iz igre.
+
+| V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|
+| v nižjem gorskem gozdu Nove Gvineje so pogoste ovijalke in plezajoče praproti | WWF, gozdovi Nove Gvineje (<https://wwf.panda.org/discover/knowledge_hub/where_we_work/new_guinea_forests/area_forests_new_guinea/new_guinea_forests_ecosystems/forests_new_guinea>); katera drevesa in kako visoko: **domneva** | debla gola in gladka kot drogovi | deblo do 42 m od osi (NIZKA 30 m) večinoma ovija listje od tal do petine ali treh petin višine drevesa (`oblec()`) |
+| na drevesih rastejo praproti in orhideje (epifiti) | isti vir; vir jih postavlja predvsem v krošnje, na deblu pod krošnjo so **domneva** | jih ni bilo | gnezda praproti na deblu nad ovijalko, do dve na drevo |
+| lesene lijane | isti vir; število in mesta **domneva** | jih ni bilo | ukrivljene lijane od krošnje do tal, na manj kot polovici teh dreves, nikoli bliže kot 8,5 m od osi (`lijana()`) |
+| gorski potok teče po obrušenem kamenju, voda nima ostrih robov (splošno znano, brez vira za ta potok) | **domneva** | struga iz oglatih svetlih in temnih ploskev, na cesti siv pravokotnik | struga z zveznimi barvami in gladko svetlobo, voda ob robu temnejša, kamni zaobljeni, moker pas na cesti se proti robu izgubi; lega in širina struge sta isti (`potoki()`) |
+
+**Ni narejeno**: plezajoči bambus (vir ga omenja na motenih mestih, za to cesto podatka ni) in večja raznolikost oblik krošenj.
+
+**Čas sličice proti `main`** (`main` 35b6786; ms, 844×390, mediana izmeničnih zagonov, riše vedno samo ena stran naenkrat, kamera za avtom)
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 60 m | 193 → 199 (+3 %) | 190 → 162 (−15 %) | 250 → 234 (−6 %) | 237 → 225 (−5 %) | 382 → 332 (−13 %) | 360 → 353 (−2 %) |
+| 88 m | 194 → 204 (+5 %) | 188 → 162 (−14 %) | 245 → 232 (−5 %) | 235 → 223 (−5 %) | 379 → 337 (−11 %) | 354 → 296 (−17 %) |
+| 150 m | 176 → 176 (0 %) | 179 → 154 (−14 %) | 225 → 205 (−9 %) | 221 → 201 (−9 %) | 363 → 313 (−14 %) | 330 → 275 (−17 %) |
+| 290 m | 167 → 173 (+3 %) | 180 → 157 (−12 %) | 211 → 215 (+2 %) | 195 → 200 (+3 %) | 311 → 306 (−2 %) | 312 → 293 (−6 %) |
+| 300 m | 179 → 175 (−2 %) | 199 → 165 (−17 %) | 211 → 210 (0 %) | 200 → 198 (−1 %) | 318 → 298 (−6 %) | 310 → 271 (−12 %) |
+| 310 m | 174 → 165 (−5 %) | 195 → 166 (−15 %) | 209 → 201 (−4 %) | 198 → 192 (−3 %) | 318 → 288 (−9 %) | 307 → 263 (−14 %) |
+| 430 m | 208 → 176 (−15 %) | 210 → 161 (−23 %) | 240 → 220 (−9 %) | 220 → 208 (−5 %) | 345 → 309 (−10 %) | 327 → 283 (−14 %) |
+| 485 m | 203 → 186 (−8 %) | 205 → 162 (−21 %) | 249 → 226 (−9 %) | 230 → 214 (−7 %) | 356 → 308 (−13 %) | 334 → 284 (−15 %) |
+| 596 m | 209 → 190 (−9 %) | 218 → 165 (−24 %) | 248 → 231 (−7 %) | 239 → 226 (−6 %) | 375 → 324 (−14 %) | 364 → 299 (−18 %) |
+| 700 m | 197 → 197 (0 %) | 188 → 155 (−18 %) | 243 → 223 (−8 %) | 230 → 219 (−5 %) | 381 → 325 (−15 %) | 359 → 294 (−18 %) |
+| 850 m | 189 → 190 (0 %) | 181 → 157 (−14 %) | 231 → 211 (−9 %) | 220 → 209 (−5 %) | 364 → 308 (−15 %) | 344 → 276 (−20 %) |
+
+NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 677; 150 m 149 → 150, 589 → 571; 430 m 144 → 149, 594 → 565; 700 m 131 → 136, 502 → 539. SREDNJA suho z obrnjenim vrstnim redom strani (`main` → zdaj): 280 m 209 → 226, 290 m 210 → 220, 300 m 212 → 215 ms.
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog6-*`. **Golden ni posodobljen** (`world` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
