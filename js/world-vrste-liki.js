@@ -145,11 +145,11 @@
     if (n) for (let k = 0, m = 4 + n; k < m; k++) { const t = 0.22 + 0.74 * (k + 0.6 * r()) / m; vejevje(P, r, x + C * L * t, y + S * L * t, a + (k % 2 ? 1 : -1) * (0.4 + 0.45 * r()), L * (0.52 - 0.22 * t) * (0.8 + 0.4 * r()), Math.max(0.0075, w * 0.62), n - 1); }
   };
   const GOLE = {
-    list(P, r) { for (let k = 0; k < 7; k++) { const a = r() * 0.5 + k / 7 * TAU; vejevje(P, r, 0.5, 0.5, a, 0.4 + 0.06 * r(), 0.016, 2); } },
-    breza(P, r) { for (let k = 0; k < 17; k++) { const x = 0.5 + (r() - 0.5) * 0.66, y = 0.6 + 0.36 * r(); vejevje(P, r, x, y, -PI / 2 + (x - 0.5) * 1.1 + (r() - 0.5) * 0.5, Math.min(y - 0.05, 0.34 + 0.34 * r()), 0.009, 1); } },
+    list(P, r) { for (let k = 0; k < 5; k++) { const a = r() * 0.8 + k / 5 * TAU; vejevje(P, r, 0.5, 0.5, a, 0.34 + 0.15 * r(), 0.022, 1); } },
+    breza(P, r) { for (let k = 0; k < 9; k++) { const x = 0.12 + 0.76 * (k + r()) / 9, y = 0.6 + 0.36 * r(); vejevje(P, r, x, y, -PI / 2 + (x - 0.5) * 1.1 + (r() - 0.5) * 0.5, Math.min(y - 0.05, 0.3 + 0.36 * r()), 0.014, 1); } },
     grm(P, r) { for (let k = 0; k < 11; k++) { const a = PI / 2 + ((k + 0.5) / 11 - 0.5) * 2.4 + (r() - 0.5) * 0.15; vejevje(P, r, 0.5 + 0.1 * (r() - 0.5), 0.02, a, (0.56 + 0.32 * r()) * (1 - 0.3 * Math.abs(Math.cos(a))), 0.016, 2); } },
-    smreka(P, r) { P.l(0, 0.5, 0, 0.96, 0.02, 1, 0.5, 0.43, 0.38, VEJA); for (let k = 0; k < 26; k++) { const t = 0.04 + 0.9 * k / 26; vejevje(P, r, t, 0.5, (k % 2 ? 1 : -1) * (0.85 + 0.3 * r()), 0.4 * Math.pow(1 - t, 0.6) + 0.04, 0.011, 1); } },
-    plasc(P, r) { for (let k = 0; k < 9; k++) { const x = (k + 0.5 + 0.5 * (r() - 0.5)) / 9; vejevje(P, r, x, 0, PI / 2 + (r() - 0.5) * 0.2, 0.72 + 0.24 * r(), 0.014, 2); } },
+    smreka(P, r) { P.l(0, 0.5, 0, 0.96, 0.02, 1, 0.5, 0.43, 0.38, VEJA); for (let k = 0; k < 18; k++) { const t = 0.04 + 0.9 * k / 18; vejevje(P, r, t, 0.5, (k % 2 ? 1 : -1) * (0.85 + 0.3 * r()), 0.4 * Math.pow(1 - t, 0.6) + 0.04, 0.011, 1); } },
+    plasc(P, r) { for (let k = 0; k < 9; k++) { const x = (k + 0.5 + 0.5 * (r() - 0.5)) / 9; vejevje(P, r, x, 0, PI / 2 + (r() - 0.5) * 0.2, 0.7 + 0.28 * r(), 0.021, 1); } },
   }; GOLE.bor = GOLE.list;
   const GOLI = {};
   function goli(n) { return GOLI[n] || (GOLI[n] = narisi(n, GOLE)); }

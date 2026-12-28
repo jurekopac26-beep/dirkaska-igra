@@ -136,14 +136,16 @@
   const sv = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
   function srednja(V) { const c = [0, 0, 0]; let n = 0; for (const q of V.kosi) if (q.poletje) { for (let i = 0; i < q.poletje.length; i += 3) for (let f = 0; f < 3; f++) c[f] += q.poletje[i + f]; n += q.poletje.length / 3; } return n ? c.map(x => x / n) : [1, 1, 1]; }
   function zima(V, src, dst) {   // barve mreže pozimi: barva vrste (povprečje dreves) je že v njih, drevesa se ločijo samo še po svetlosti
-    const l = V.g.m.list, k = V.srednja, u = V.g.u, n = V.g.n, gol = GOLE[V.v], kol = gol ? 0 : SNEZI[V.v] || 0.3, L = V.v === 'trst' ? [0.6, 0.52, 0.36] : l.map((q, f) => q * k[f]), e = sv(...L), I = L.map(q => (e + (q - e) * 0.8) * 0.92);
+    const l = V.g.m.list, t0 = V.matN.color, t1 = sv(t0.r, t0.g, t0.b), k = V.srednja, u = V.g.u, n = V.g.n, gol = GOLE[V.v], kol = gol ? 0 : SNEZI[V.v] || 0.3, L = V.v === 'trst' ? [0.6, 0.52, 0.36] : l.map((q, f) => q * k[f]), e = sv(...L), I = L.map(q => (e + (q - e) * 0.8) * 0.92);
     for (let i = 0, j = 0; i < src.length; i += 3, j++) {
       const a = src[i] / l[0], b = src[i + 1] / l[1], c = src[i + 2] / l[2], s = (a + b + c) / 3;
       if (Math.floor(u[j * 2] * 4) + 4 * Math.floor(u[j * 2 + 1] * 4) === 10 || Math.max(a, b, c) - Math.min(a, b, c) > 0.06 * s) { const r = src[i] * k[0], g = src[i + 1] * k[1], m = src[i + 2] * k[2], w = sv(r, g, m); dst[i] = (r + w * 1.08) / 2; dst[i + 1] = (g + w) / 2; dst[i + 2] = (m + w * 0.92) / 2; continue; }   // (lubje, brez snega)
-      if (gol) { const w = 0.62 * (0.55 + 0.45 * Math.min(1.1, s)); dst[i] = w; dst[i + 1] = w; dst[i + 2] = w; continue; }
+      if (gol) { const w = 0.54 * (0.55 + 0.45 * Math.min(1.1, s)); dst[i] = w; dst[i + 1] = w; dst[i + 2] = w; continue; }
       const t = Math.min(1, Math.max(0, n[i + 1] * 1.3 + 0.15)) * Math.min(1, Math.max(0, (s - 0.45) * 2)) * kol * (0.35 + 0.65 * API.crH(j >> 2, 11, V.g.p.length));
       for (let f = 0; f < 3; f++) dst[i + f] = (I[f] + (SNEG[f] - I[f]) * t) * (s + (1 - s) * 0.5 * t);
     }
+    // (odtenek stare snovi, npr. rdečkast v Spaju, je mišljen za zelene krošnje: sive vejice in sneg bi bili rožnati)
+    for (let i = 0; i < dst.length; i += 3) { dst[i] *= t1 / t0.r; dst[i + 1] *= t1 / t0.g; dst[i + 2] *= t1 / t0.b; }
   }
   function zimskaPlosca(V) {   // goli krošnji brez neprosojne sredice (polni del celice »plasc«, liki.js: gosto)
     const I = V.g.i, u = V.g.u, o = []; const g = (k) => u[k * 2] > 0.75 && u[k * 2 + 1] > 0.75 && u[k * 2 + 1] < 0.86;
@@ -164,10 +166,11 @@
       if (!V.poletje) { V.poletje = { c: N.array.slice(), i: V.near.index, q: V.slika }; for (const k of V.kosi) k.poletje = k.im.instanceColor ? k.im.instanceColor.array.slice() : null; V.srednja = srednja(V); V.casi = { summer: { list: V.g.m.list, q: V.slika } }; }
       const P = V.poletje, gol = c === 'winter' && GOLE[vrsta], siva = c === 'winter' && !gol, m = V.srednja, e = sv(...m);
       if (c === 'autumn') jesen(vrsta, 0)(P.c, N.array); else if (c === 'winter') zima(V, P.c, N.array); else N.array.set(P.c); N.needsUpdate = true;
-      const i = gol ? V.goliI || (V.goliI = zimskaPlosca(V)) : V.g.i; if (gol) V.near.setIndex(i); else V.near.setIndex(P.i);
+      const i = gol ? V.goliI || (V.goliI = zimskaPlosca(V)) : V.g.i; V.near.setIndex(gol ? i : P.i);
+      const K = V.near.attributes.kot, o = gol ? V.goliO || (V.goliO = V.g.o.map(q => q * 1.4)) : V.g.o; if (K && K.array !== o) V.near.setAttribute('kot', new THREE.BufferAttribute(o, 3));   // (gole vejice so redkejše in segajo druga v drugo: sicer so v daljavi okrogle lise)
       const t = atlas(S.tier, siva, gol); V.matN.map = t;
       for (const k of V.kosi) { if (!k.poletje) continue; const a = k.im.instanceColor, s = k.poletje, d = a.array; if (c === 'autumn') jesen(vrsta, 2)(s, d); else if (c === 'winter') for (let j = 0; j < s.length; j += 3) d[j] = d[j + 1] = d[j + 2] = Math.min(1.3, Math.max(0.75, sv(s[j], s[j + 1], s[j + 2]) / e)); else d.set(s); a.needsUpdate = true; }
-      const D = V.casi[c] || (V.casi[c] = slikaCasa(V, N.array.slice(), i, { siv: siva, goli: gol })); naPlosco(V, D.list, D.q);
+      const D = V.casi[c] || (V.casi[c] = slikaCasa(V, N.array.slice(), i, { siv: siva, goli: gol, o })); naPlosco(V, D.list, D.q);
     }
   }
   // zelo temne krošnje (bori, veliki grmi): list iz ploskev senči sam sebe bolj kot nekdanja gladka krogla, zato bi bile skoraj črne; svetle ostanejo, kot so
