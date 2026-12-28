@@ -364,5 +364,18 @@ Odločitev uporabnika: popoldanska luč in bale ostanejo, ograja je preveč viju
 
 - Črto izračuna `tools/sosnova/ograja.js` (tabela `OGRAJA` v `js/tracks/sosnova.js`). Nikjer ni bistveno dlje od ceste kot prej (največ 5 cm) in nikjer bliže kot 3,5 m od asfalta. Popravek velja za ves krog, ne samo za obe mesti s slik; leva stran ciljne ravnine in desna ob startu sta enaki.
 - **Trk z ograjo:** ograja je hkrati črta trka, zato avto zadene tam, kjer jo vidi; izletne cone so ponekod ožje (levo pri 1.160 m 9 m namesto 24 m od sredine ceste). Pravila vožnje, podlage, potek, širina in višine ceste so enaki.
-- **Hitrost proti `main`** (844 × 390, kamera 1,4, mediana, izmenično; štiri mesta na krogu): suho »Visoko« polne sence +0,2 %, cenejše +0,7 %, »Normalno« polne −1,3 %, cenejše +0,3 %; dež +0,6 %, +2,1 %, −0,7 %, +0,8 %.
+- **Pohitritev ograje** (`js/world-sosnova-stavbe.js`): v senco riše samo svoj obris (ravnina po sredini, vrh gum, stebri, zgornja cev; ves krog 6.744 trikotnikov namesto 28.300), žici in cev mreže imata samo vidne ploskve, guma ima na SREDNJI 5 namesto 6 odsekov. Na slikah ni razlike.
+- **Hitrost proti `main`** po pohitritvi (480 × 270, kamera 1,4, mediana, izmenično; povprečje 1.120 in 1.150 m, najdražji del kroga; negotovost okoli ±2 %):
+
+| Podrobnosti, vreme | Visoko, polne sence | Visoko, cenejše | Normalno, polne | Normalno, cenejše |
+|---|---|---|---|---|
+| VISOKA, suho | +7,1 % | +8,5 % | +4,2 % | +6,4 % |
+| VISOKA, dež | +7,9 % | +2,5 % | +4,8 % | +4,9 % |
+| SREDNJA, suho | −0,7 % | +7,3 % | +4,7 % | +8,4 % |
+| SREDNJA, dež | +7,9 % | +9,0 % | +6,0 % | +9,5 % |
+| NIZKA, suho | +6,0 % | +6,5 % | +2,9 % | +5,8 % |
+| NIZKA, dež | +4,3 % | +4,1 % | +2,5 % | +6,5 % |
+
+  Najslabše posamezno mesto: SREDNJA, cenejše sence, 1.150 m: +10,1 do +10,7 %. Na 110 in 550 m (VISOKA, suho) +1,1 do +4,7 %. Pred pohitritvijo je bilo pri 1.150 m do +11,4 %.
+
 - Slike pred in po: veja `slike/sosnova-2712`, mapa `sosnova-2712/ograja-2812`.
