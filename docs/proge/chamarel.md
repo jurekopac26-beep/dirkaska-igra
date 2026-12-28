@@ -102,26 +102,26 @@ Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ogra
 - [Végétation luxuriante à Chamarel (1)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(1).jpg) in [(3)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(3).jpg), 4. 3. 2020, CC0 1.0, posneti 2,4 km od proge. Ujema se vrsta visoke trave: gosta, do kolen, širokih listov, rumenozelena; gozd je v več odtenkih zelene.
 - Fotografije streh v vasi z odprto licenco ni bilo najti, zato strehe s fotografijo niso primerjane.
 
-**Čas slike na NIZKI (27. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregled drugega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednja in visoka stopnja sta nespremenjeni. Na NIZKI (vse v `js/world-chamarel.js`):
+**Čas slike na NIZKI (28. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregleda drugega in tretjega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednja in visoka stopnja sta nespremenjeni. Na NIZKI (vse v `js/world-chamarel.js`):
 
-- trata: dve branji slike namesto štirih; daleč od kamere se njen ponavljajoči se vzorec izgubi v enotno barvo;
-- skala v usekih: eno branje slike s strani, v katero ploskev najbolj gleda, namesto več; brez drobnega peska pod trato in skalo;
-- krošnje: listi samo z zunanje strani (palmovi listi in ravenala ostanejo z obeh); senca je enaka;
-- tla se rišejo za drevesi in hišami, zato se skrita tla ne barvajo; slike brez poševnega ostrenja, tudi po preklopu kakovosti med igro.
+- trata: eno branje slike namesto štirih; široke lise in bledenje vzorca v daljavi se izračunajo v ogliščih; brez drobnega peska;
+- skala v usekih: eno branje slike s strani, v katero ploskev najbolj gleda, namesto več;
+- krošnje: listi samo z zunanje strani (palmovi listi in ravenala ostanejo z obeh); bledenje listja pred avtom se računa v ogliščih;
+- listje in trava ob cesti berejo senco enkrat namesto večkrat (mehkega roba sence na listu ni videti); tla in cesta imajo senco kot prej;
+- tla se rišejo za drevesi in hišami, zato se skrita tla ne barvajo; slike brez poševnega ostrenja in z eno stopnjo pomanjšave naenkrat, tudi po preklopu kakovosti med igro.
 
-Meritev: 844 × 390, isti računalnik (risanje brez grafične kartice), stoječ avto, dve igri hkrati z izmeničnimi slikami, mediana razmerij do `main`; klici in oglišča: `main` → zdaj.
+Meritev: 844 × 390, isti računalnik (risanje brez grafične kartice), stoječ avto, kamera za avtom, riše vedno samo ena stran naenkrat, mediana šestih izmeničnih krogov; čas slike v ms, `main` → zdaj. Šum je približno 5 %.
 
-| mesto (m) | drugi krog, dan | zdaj, dan | zdaj, dež | klici | tisoč oglišč |
+| mesto (m) | tretji krog, dan | dan (ms) | dan | dež (ms) | dež |
 |---|---|---|---|---|---|
-| 211 | 1,90× | 1,15× | 1,10× | 102 → 104 | 447 → 453 |
-| 1053 | 2,09× | 1,22× | 1,20× | 131 → 140 | 586 → 573 |
-| 1896 | 1,74× | 1,04× | 1,02× | 111 → 116 | 452 → 427 |
-| 2738 | 2,47× | 1,20× | 1,17× | 136 → 144 | 634 → 598 |
-| 3581 | 1,94× | 1,15× | 1,49× (najboljša slika 1,21×) | 120 → 127 | 587 → 604 |
-| 4423 | 1,61× | 1,05× | 1,04× | 99 → 96 | 346 → 317 |
-| povprečje | 1,96× | 1,14× | 1,17× | | |
+| 211 | 1,21× | 171 → 146 | 0,85× | 163 → 138 | 0,85× |
+| 1053 | 1,23× | 151 → 150 | 1,00× | 148 → 142 | 0,96× |
+| 1896 | 1,32× | 163 → 145 | 0,88× | 159 → 155 | 0,98× |
+| 2738 | 1,23× | 187 → 170 | 0,91× | 204 → 190 | 0,93× |
+| 3581 | 1,14× | 152 → 128 | 0,84× | 160 → 135 | 0,85× |
+| 4423 | ni merjeno | 144 → 121 | 0,84× | 165 → 132 | 0,80× |
 
-Preostala razlika so krošnje z izrezanimi listi (na `main` so gladke ploskve). Krajša oddaljenost lažjih oblik in senca samo z ene strani nista pomagali.
+Na pravem telefonu ni merjeno.
 
 Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): povprečno 164 in največ 225 klicev risanja, povprečno 602 in največ 800 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše. Daljna rastlina ima tam lažjo obliko; ob menjavi proge se obe obliki sprostita skupaj, zato število oblik na grafični kartici ob ponovnih obiskih ne raste (prej približno 160 na obisk).
 
