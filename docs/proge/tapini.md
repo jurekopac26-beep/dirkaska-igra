@@ -241,23 +241,30 @@ Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
 | glina na cesti (`glina()`) | barvne lise, kolesnice samo temnejše | kolesnice in grude imajo relief, na dnu so mokre, na suhih krpah razpokane plošče (samo VISOKA), med kolesnicami bilke trave |
 | skrilavec v vseku (`skr`) | lubje dreves na ploščah | svoja slika: tanke plasti, razpoke, rja in mah |
 | lubje (`lub`) | mehke proge | brazde, prečne razpoke, krpe lišaja, mah ob vznožju |
-| gola zemlja brega (`tlaSliki()`) | gladka ilovica | relief in vlažna zelena prevleka, temnejša pod listjem |
 | hlodi čez blato | enobarvni | lubje in žagani konci |
 | mlake | svetle, koničaste | temne, s svetlejšim plitvim robom in odsevom neba na eni strani |
 
+Plazova in gola zemlja brega so kot v krogu 4 (videz plazov je odprta odločitev uporabnika). Na SREDNJI listje in breg berejo senčno sliko enkrat (`ena` v `sonce()`), daljna pobočja (`dalec()`) pa svojo sliko enkrat, od zgoraj, namesto trikrat.
+
 **Viri.** Novih virov ni: glina, skrilavec in stanje ceste so iz virov zgoraj. **Domneva**: velikost razpok, količina lišaja in mahu, trava med kolesnicami.
 
-**Čas sličice proti `main`** (`main` 091b87a; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran):
+**Čas sličice proti `main`** (`main` 091b87a; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran; vse v ms):
 
-| Mesto | NIZKA suho, ms | NIZKA dež, ms | VISOKA suho, ms | VISOKA dež, ms | NIZKA klici; tisoč oglišč |
-|---|---|---|---|---|---|
-| 60 m | 196 → 201 (+3 %) | 206 → 164 (−21 %) | 321 → 318 (−1 %) | 302 → 277 (−8 %) | 147 → 159; 600 → 653 |
-| 150 m | 180 → 176 (−2 %) | 203 → 151 (−25 %) | 296 → 295 (0 %) | 290 → 282 (−3 %) | 149 → 150; 589 → 549 |
-| 300 m | – | – | 282 → 283 (0 %) | 266 → 255 (−4 %) | – |
-| 430 m | 222 → 178 (−20 %) | 196 → 144 (−26 %) | 308 → 288 (−6 %) | 270 → 261 (−3 %) | 140 → 143; 591 → 538 |
-| 700 m | 197 → 197 (0 %) | 204 → 155 (−24 %) | 327 → 326 (0 %) | 295 → 273 (−8 %) | 131 → 135; 502 → 513 |
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 60 m | 205 → 201 (−2 %) | 201 → 168 (−16 %) | 241 → 219 (−9 %) | 221 → 209 (−5 %) | 318 → 307 (−4 %) | 314 → 290 (−8 %) |
+| 88 m | 192 → 197 (+3 %) | 185 → 152 (−18 %) | 265 → 242 (−8 %) | 217 → 209 (−4 %) | 320 → 316 (−1 %) | 302 → 278 (−8 %) |
+| 150 m | 178 → 175 (−2 %) | 171 → 146 (−15 %) | 204 → 189 (−7 %) | 209 → 191 (−9 %) | 311 → 309 (−1 %) | 284 → 262 (−8 %) |
+| 290 m | 166 → 164 (−1 %) | 158 → 140 (−12 %) | 192 → 194 (+1 %) | 183 → 185 (+1 %) | 279 → 296 (+6 %) | 260 → 260 (0 %) |
+| 300 m | 170 → 157 (−7 %) | 166 → 134 (−19 %) | 203 → 205 (+1 %) | 188 → 185 (−2 %) | 276 → 283 (+3 %) | 287 → 279 (−3 %) |
+| 310 m | 170 → 155 (−9 %) | 164 → 132 (−19 %) | 198 → 189 (−4 %) | 183 → 177 (−3 %) | 298 → 299 (0 %) | 289 → 269 (−7 %) |
+| 430 m | 201 → 169 (−16 %) | 198 → 146 (−26 %) | 225 → 206 (−9 %) | 211 → 194 (−8 %) | 308 → 302 (−2 %) | 389 → 305 (−22 %) |
+| 485 m | 199 → 182 (−9 %) | 191 → 147 (−23 %) | 229 → 210 (−8 %) | 216 → 200 (−7 %) | 319 → 299 (−6 %) | 309 → 304 (−1 %) |
+| 596 m | 203 → 183 (−10 %) | 197 → 150 (−24 %) | 228 → 212 (−7 %) | 235 → 220 (−6 %) | 322 → 300 (−7 %) | 323 → 295 (−9 %) |
+| 700 m | 207 → 212 (+2 %) | 181 → 145 (−20 %) | 227 → 208 (−8 %) | 240 → 233 (−3 %) | 314 → 298 (−5 %) | 325 → 291 (−11 %) |
+| 850 m | 211 → 199 (−6 %) | 178 → 150 (−16 %) | 219 → 196 (−10 %) | 246 → 216 (−12 %) | 310 → 292 (−6 %) | 288 → 263 (−9 %) |
 
-60 m VISOKA suho je ponovljena meritev: prva je dala 431 → 331, `main` je bil tam osamelec. VISOKA v dežju z obrnjenim vrstnim redom strani: 60 m 302 → 282 (−7 %), 430 m 289 → 292 (+1 %).
+NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 653; 150 m 149 → 150, 589 → 549; 430 m 140 → 143, 591 → 538; 700 m 131 → 135, 502 → 513. SREDNJA suho pri 290 m po 14 izmenjav: 192 → 195 (+2 %), z obrnjenim vrstnim redom strani 196 → 199 (+2 %).
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog5-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
