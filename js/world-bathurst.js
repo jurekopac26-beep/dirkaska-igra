@@ -84,7 +84,7 @@
      The woods round Bathurst are what is left of the grassy white box, yellow box and Blakely's red gum woodland (the town council's vegetation management plan; the barks and leaves after EUCLID and
      VicFlora): the boxes' trunks are rough, grey-brown and finely furrowed, their limbs smooth and pale; the red gum is smooth all over, mottled white, cream and grey; the leaves hang, grey- to blue-green.
      Leaves and barks are painted into one 512 px picture; a crown is a handful of cards of leaves round the ends of its limbs, no more points than the smooth balls it had. */
-  const LIST = 0.42;   // (alphaTest of the leaves, in the picture and in the shadow)
+  const LIST = 0.42;   // (alphaTest of the leaves)
   function btDrevoTex() {   // top left a bunch of hanging leaves, top right one from above, bottom left the boxes' bark, bottom right the red gum's (row 0 is v 0; a DataTexture: a canvas would premultiply the alpha)
     const S = 512, H = 256, q = rng(4811), cv = document.createElement('canvas'); cv.width = cv.height = S;
     const x = cv.getContext('2d'), part = (x0, y0, f) => { x.save(); x.beginPath(); x.rect(x0 + 3, y0 + 3, H - 6, H - 6); x.clip(); x.translate(x0, y0); f(); x.restore(); };
@@ -139,8 +139,12 @@
     const t = new THREE.DataTexture(d0, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
     return t;
   }
+  // the outline of the leaves in the two pictures (the card's middle 0, its edges ±1): a card is cut to it, because the empty corners, a good third of
+  // every card, cost as much as the leaves do
+  const LIST8 = [[[0.852, 0.309], [0.251, 0.91], [-0.296, 0.91], [-0.852, 0.355], [-0.852, -0.374], [-0.374, -0.852], [0.502, -0.852], [0.852, -0.502]],
+    [[0.92, 0.383], [0.387, 0.916], [-0.41, 0.916], [-1, 0.327], [-1, -0.191], [-0.222, -0.969], [0.519, -0.969], [0.92, -0.567]]].map((o) => o.map(([u, v]) => [u, -v]).reverse());   // (j up the card, the picture's rows down)
   function btDrevoGeo(sp, far) {   // one tree, height 1, for that picture: sp 0 a box, 1 a red gum, 2 a wattle; far: fewer cards, no limbs
-    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [];
+    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [], SH = API.LOD.tier ? [] : null;
     const nm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const pt = (p, n, c, u, v) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); return P.length / 3 - 1; };
     const limb = (R, n, smooth, v0, v1) => {   // a tapered limb through its rings [x, y, z, radius, colour], in the boxes' or in the red gum's bark
@@ -153,12 +157,14 @@
     const mid = sp === 2 ? 0.5 : 0.76, low = sp === 2 ? 0.15 : 0.55, up3 = (a, k, b, l) => [a[0] * k + b[0] * l, a[1] * k + b[1] * l, a[2] * k + b[2] * l];
     const rim = (c) => { const r = Math.max(c[0], c[1] * 0.96); return [r, Math.min(c[1], r * 1.07), Math.min(c[2], c[1] * 0.9)]; };   // the same leaf, a touch drier
     const card = (c, ax, ay, hw, hh, top, col) => {   // a card of leaves: its middle, its axes, half its sizes; lit as a part of the round crown, darker low down and inside
-      const fl = q() < 0.5 ? -1 : 1, br = 0.92 + q() * 0.16, id = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => {
+      const fl = q() < 0.5 ? -1 : 1, br = 0.92 + q() * 0.16, O = LIST8[top ? 1 : 0], id = (fl > 0 ? O : O.map(([i, j]) => [-i, j]).reverse()).map(([i, j]) => {
         const p = [c[0] + ax[0] * hw * i + ay[0] * hh * j, c[1] + ax[1] * hw * i + ay[1] * hh * j, c[2] + ax[2] * hw * i + ay[2] * hh * j];
         const k = br * lerp(0.72, 1.1, clamp((p[1] - low) / (1 - low), 0, 1)) * lerp(0.88, 1.04, clamp(Math.hypot(p[0], p[2]) / 0.3, 0, 1));
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
-      I.push(id[0], id[1], id[2], id[0], id[2], id[3]);
+      for (let k = 1; k < 7; k++) I.push(id[0], id[k], id[k + 1]);
+      if (SH) { const a0 = id[0] * 2.4;   // its shadow: a jagged sprig round the card's middle (btDrevesa)
+        id.forEach((v, k) => { const a = a0 + k * 0.95, w = k ? (k % 2 ? 0.94 : 0.55) : 0, i = Math.cos(a) * w * hw, j = Math.sin(a) * w * hh; SH[v] = [c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j]; }); }
     };
     const clump = (c, r, h, nH, nT, col) => {   // nH hanging cards round the middle, nT nearly flat ones on top
       const a0 = q() * TAU;
@@ -185,13 +191,18 @@
     }
     const geo = new THREE.BufferGeometry(), uv = new THREE.Float32BufferAttribute(U, 2); uv.bt = 1;   // (bt: the mark by which `after` finds the trees)
     geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('uv', uv);
+    if (SH) { const h = new Float32Array(P); SH.forEach((p, v) => h.set(p, v * 3)); geo.setAttribute('senca', new THREE.BufferAttribute(h, 3)); }
     geo.setIndex(I); geo.userData.treeH = 1.05; geo.computeBoundingSphere(); return geo;
   }
   const btGumGeo = (kind) => btDrevoGeo(kind % 2 ? 2 : 0, kind > 1);
-  function btDrevesa(root, tex) {   // the planted trees in their picture (the builder plants them in plain colours), the shadow with the gaps between the leaves
-    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: LIST, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: LIST });
+  function btDrevesa(root, tex) {   // the planted trees in their picture (the builder plants them in plain colours), the shadow from solid jagged sprigs in place of
+    // the cards (the attribute `senca`): with the leaves' picture and its alpha test the shadow map alone cost more than the rest of the picture. On NIZKA the leaves
+    // take an even part of the shade instead of asking the shadow map in every point; the trunks and all that stands under the trees are shaded as ever
+    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: LIST, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), nizka = API.LOD.tier === 0;
     mat.onBeforeCompile = (sh) => {   // a card is lit the same from both sides: by the crown's round shape, not by its own plane, and some of the sun comes through the leaves
-      sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( vUv.y < 0.5 ) ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( ( vUv.y < 0.5 ) ? vIndirectFront * 1.4 : vIndirectFront )'); };
+      sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( vUv.y < 0.5 ) ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( ( vUv.y < 0.5 ) ? vIndirectFront * 1.4 : vIndirectFront )');
+      if (nizka) sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? 0.8 : getShadowMask() );'); };
+    dep.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec3 senca;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = senca;'); };
     let n = 0; root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return; o.material = mat; if (o.castShadow) o.customDepthMaterial = dep; n++; });
     return n;
   }
