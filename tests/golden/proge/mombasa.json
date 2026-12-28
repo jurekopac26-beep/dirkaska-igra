@@ -158,7 +158,7 @@
    "instances": 1133,
    "props": 0,
    "crowd": 75,
-   "world": "9f06c262",
+   "world": "eb5f81af",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
@@ -166,7 +166,7 @@
     "roadside-asphalt:MeshLambertMaterial": "3e003c2b",
     "roadside-lawn:MeshLambertMaterial": "7152ed6d",
     "roadside-pond:MeshPhongMaterial": "a2952868",
-    "-:MeshLambertMaterial": "b33be096",
+    "-:MeshLambertMaterial": "f0879238",
     "plocnik:MeshLambertMaterial": "c1dfe13b",
     "-:MeshPhongMaterial": "6e0cbbe9",
     "rob:MeshLambertMaterial": "718cfff0",

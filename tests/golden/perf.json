@@ -256,7 +256,7 @@
   "maxCalls": 201,
   "kverts": 472,
   "maxKverts": 555,
-  "jsMs": 2.39
+  "jsMs": 2.76
  },
  "buriram": {
   "calls": 176,
@@ -305,7 +305,7 @@
   "maxCalls": 129,
   "kverts": 265,
   "maxKverts": 343,
-  "jsMs": 3.32
+  "jsMs": 2.48
  },
  "ujarras": {
   "calls": 142,
@@ -325,50 +325,50 @@
   "calls": 128,
   "maxCalls": 142,
   "kverts": 499,
-  "maxKverts": 584,
-  "jsMs": 1.46
+  "maxKverts": 585,
+  "jsMs": 1.5
  },
  "mombasa": {
   "calls": 142,
   "maxCalls": 199,
   "kverts": 378,
   "maxKverts": 442,
-  "jsMs": 1.81
+  "jsMs": 1.7
  },
  "isalo": {
   "calls": 111,
   "maxCalls": 137,
-  "kverts": 259,
-  "maxKverts": 310,
-  "jsMs": 1.96
+  "kverts": 260,
+  "maxKverts": 311,
+  "jsMs": 0.99
  },
  "portobelo": {
   "calls": 119,
   "maxCalls": 137,
-  "kverts": 351,
-  "maxKverts": 429,
-  "jsMs": 1.09
+  "kverts": 352,
+  "maxKverts": 430,
+  "jsMs": 1.37
  },
  "eljem": {
   "calls": 129,
   "maxCalls": 156,
   "kverts": 266,
   "maxKverts": 398,
-  "jsMs": 0.92
+  "jsMs": 1.54
  },
  "isuna": {
   "calls": 107,
   "maxCalls": 116,
-  "kverts": 285,
-  "maxKverts": 411,
-  "jsMs": 2.29
+  "kverts": 283,
+  "maxKverts": 402,
+  "jsMs": 1.74
  },
  "hiva": {
   "calls": 171,
-  "maxCalls": 209,
-  "kverts": 443,
+  "maxCalls": 208,
+  "kverts": 438,
   "maxKverts": 501,
-  "jsMs": 1.97
+  "jsMs": 1.12
  },
  "mapileng": {
   "calls": 132,
@@ -431,7 +431,7 @@
   "maxCalls": 176,
   "kverts": 535,
   "maxKverts": 610,
-  "jsMs": 1.49
+  "jsMs": 1.65
  },
  "koror": {
   "calls": 157,
