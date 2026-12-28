@@ -255,31 +255,37 @@
   // balks of the parcels (P the parcels' table 32 x 32, uEjR their direction and size). aMix: field, dry grass, stones, the dust beside the asphalt
   // uSen, uSenR: the soft shade at the foot of the houses and under the crowns (ejSenca), its place on the ground [x0, z0, 1 / width, 1 / depth]
   // What changes slowly (the large blotches, the dust) is worked out once at the vertices when the track is built (dodajMesaj), the grain is read once a pixel, the parcels
-  // and the shade only where there are any; polno (not on the lowest tier): the blotches once more a pixel on the fields, so that the furrows wander (28. 12. 2026)
-  function ejTlaMat(tex, par, smer, uSen, uSenR, polno) {
+  // and the shade only where there are any; polno (not on the lowest tier): the furrows wander and the fields have their own slow blotches, from the vertices too (28. 12. 2026)
+  // (eS: under the warm sun the soil's hue is held to what Sentinel-2 measured, July to October: greyer in the town, a redder brown on the fields; under the rain's
+  // neutral light the colours stay as they are; docs/proge/eljem.md, round 6)
+  function ejTlaMat(tex, par, smer, uSen, uSenR, polno, ostro) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'ejTla' + (polno ? 1 : 0);
+    m.customProgramCacheKey = () => 'ejTla' + (polno ? 1 : 0) + (ostro ? 1 : 0);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer }; sh.uniforms.uEjS = uSen; sh.uniforms.uEjSr = uSenR;
-      sh.vertexShader = 'attribute vec4 aMix; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      sh.vertexShader = 'attribute vec4 aMix; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   {
     vec2 eW = position.xz; float eFar = smoothstep(30.0, 110.0, -mvPosition.z);
     vEjA = vec4(eW * 0.125, (eW - uEjSr.xy) * uEjSr.zw);
     vEjB = vec4(aMix.x, aMix.y * 2.2 - 0.6, mix(0.96 - aMix.z, 1.2, eFar), 1.0 - smoothstep(25.0, 75.0, -mvPosition.z));
+    vEjL = 0.16 * sin(eW.x * 0.31 + 1.7 * sin(eW.y * 0.13)) + 0.13 * sin(eW.y * 0.37 + 1.9 * sin(eW.x * 0.11)) + 0.07 * sin((eW.x + eW.y) * 0.73);
+#if NUM_DIR_LIGHTS > 0
+    { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.0), vec3(0.925, 0.98, 1.09), smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
+#endif
     vEjQ = vec4(dot(eW, uEjR.xy), dot(eW, vec2(-uEjR.y, uEjR.x)), 0.52 * (1.0 - 0.6 * eFar), 1.0 - aMix.w * 0.5);
   }`);
-      sh.fragmentShader = 'uniform sampler2D uEjT, uEjP, uEjS; uniform vec4 uEjR; varying vec4 vEjA, vEjB, vEjQ;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = 'uniform sampler2D uEjT, uEjP, uEjS; uniform vec4 uEjR; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {
-    vec4 eA = texture2D(uEjT, vEjA.xy); float eH = eA.r - 0.5, eG = vEjB.y; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z);
+    vec4 eA = texture2D(uEjT, vEjA.xy${ostro ? ', -0.6' : ''}); float eH = eA.r - 0.5, eG = vEjB.y; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z);
     if (vEjB.x > 0.01) {
       vec2 eQ = vEjQ.xy; float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
-      vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'texture2D(uEjT, vEjA.yx * 0.1704 + 0.37).r - 0.5' : '0.0'};
+      vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'vEjL' : '0.0'};
       vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - clamp((min(eE.x, eE.y) + eH * 1.6 - 0.7) * 0.83, 0.0, 1.0), eK = vEjB.x * (1.0 - eBd);
       c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK) * (1.0 + eB * 0.2);
-      c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.3 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
+      c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.55 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
       eG += vEjB.x * (eP.a * 0.35 + eBd * 0.6);
     }
-    c = mix(c, vec3(0.56, 0.51, 0.38) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
+    c = mix(c, vec3(0.55, 0.5, 0.43) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
     c = mix(c, vec3(0.64, 0.59, 0.56) * (0.42 + 0.88 * eA.g), clamp((eA.a - vEjB.z) * 12.5, 0.0, 1.0) * vEjQ.w);
     if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0) c *= vec3(1.0) - texture2D(uEjS, vEjA.zw).r * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);
     diffuseColor.rgb = c;
@@ -423,7 +429,7 @@
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
-    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka); if (visoka) { tlaT.minFilter = THREE.LinearMipmapLinearFilter; tlaT.anisotropy = 2; }
+    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka, visoka); if (visoka) tlaT.minFilter = THREE.LinearMipmapLinearFilter;   // (read a little sharper instead of along the slope: a quarter cheaper on the open fields)
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
@@ -593,7 +599,7 @@
       exclPush(FC[0], FC[1], FR + 6); nStone++;
       out.fort = fm; out.marks = { Amfiteater: FC.slice() };
       if (World.znamenitost) {
-        const kMat = new THREE.MeshLambertMaterial({ map: ownTex(ejKamen()), vertexColors: true }), p = World.znamenitost.add('eljem', root, { x: FC[0], z: FC[1], fallback: fm, out });
+        const kMat = new THREE.MeshLambertMaterial({ map: ownTex(ejKamen()), vertexColors: true, color: new THREE.Color(0.96, 1, 1.03) }), p = World.znamenitost.add('eljem', root, { x: FC[0], z: FC[1], fallback: fm, out });
         if (p && p.then) p.then((ok) => { if (ok && out.landmark) for (const l of out.landmark.levels) { ejKamenUV(l.object.geometry, 1.8, -5.6); l.object.material = kMat; } });   // (the oval's centre from the outline's mean point)
       }
     }
@@ -601,7 +607,7 @@
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks whitewashed or in sandstone, almost all with a
        flat roof and its parapet, the shutters blue or brown; the shops and the public buildings in three or four floors ---- */
     const SV = [0.8, 0.79, 0.9], svet = (c) => c.map((v, k) => v * SV[k]);   // (the day's light is warm and above one: the tones as on the photograph, held back by it)
-    const WALL = [[0.95, 0.94, 0.91], [0.94, 0.9, 0.82], [0.87, 0.77, 0.63], [0.91, 0.84, 0.71], [0.96, 0.95, 0.93], [0.78, 0.68, 0.55], [0.85, 0.8, 0.72]].map(svet);
+    const WALL = [[0.95, 0.94, 0.91], [0.94, 0.9, 0.82], [0.87, 0.79, 0.68], [0.91, 0.85, 0.75], [0.96, 0.95, 0.93], [0.79, 0.71, 0.61], [0.85, 0.8, 0.72]].map(svet);
     // One house on its footprint (OSM: the outline only). As on the aerial photograph of the town (docs/proge/eljem.md): one or two storeys, flat roofs at uneven heights
     // behind parapets, a long footprint in several parts, a room or a stairhead on the roof, a yard inside the bigger ones. Bays of about 3.2 m, the windows and the
     // doors are an approximation (no source for single facades)
@@ -700,7 +706,7 @@
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const nf = Hb ? Math.max(1, Math.round(Hb / 3.1)) : area < 45 || k0 === 4 ? 1 : big ? (hk < 0.75 ? 2 : 1) : hk < 0.5 ? 1 : 2;   // (one or two storeys, as on the aerial photograph; OSM gives almost no heights)
-      { const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), rc = vary([0.62, 0.575, 0.58], R, 0.05); hisa(g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc); }
+      { const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), rc = vary([0.68, 0.64, 0.655], R, 0.05); hisa(g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc); }
       nBld++; senLiki.push([[0, 1, 3, 2].map(k => corners[k]), 3.2, 1]); CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
     // (no houses where OpenStreetMap has no footprints: only what is in the map)
@@ -827,7 +833,7 @@
             box(scen.get(x, z), x, yP(x, z) - 0.3, z, len / m + 0.04, 0.42, 0.22, Math.atan2(b[1] - a[1], b[0] - a[0]), KERB, KERB.map(v => v * 1.06), true); }
         }
       }
-      const plM = (t) => new THREE.MeshLambertMaterial({ map: ownTex(t), vertexColors: true }); plC.addTo(root, plM(ejTlak()), false, true); zeC.addTo(root, plM(ejTrava()), false, true);
+      const plM = (t) => new THREE.MeshLambertMaterial({ map: ownTex(t), vertexColors: true }), tlM = plM(ejTlak()); tlM.color.setRGB(0.97, 0.98, 1.04); plC.addTo(root, tlM, false, true); zeC.addTo(root, plM(ejTrava()), false, true);
     }
 
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
