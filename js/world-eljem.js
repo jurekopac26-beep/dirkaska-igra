@@ -332,7 +332,7 @@
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], noSnow: true };   // (noSnow: El Jem's winter is mild and dry, some 10-11 °C in January, snow unheard of: winter brings rain, render.js snowy)
-    const nizka = !!(API.LOD && API.LOD.tier === 0), visoka = !(API.LOD && API.LOD.tier < 2), ownTex = (t) => { t.anisotropy = 1; if (!visoka) { if (t.minFilter === THREE.LinearMipmapLinearFilter) t.minFilter = THREE.LinearMipmapNearestFilter; } out.ownTex.push(t); return t; };   // (plain filtering, below the highest tier the nearest mipmap: 28. 12. 2026)
+    const nizka = !!(API.LOD && API.LOD.tier === 0), visoka = !(API.LOD && API.LOD.tier < 2), ownTex = (t) => { t.anisotropy = 1; if (t.minFilter === THREE.LinearMipmapLinearFilter) t.minFilter = THREE.LinearMipmapNearestFilter; out.ownTex.push(t); return t; };   // (plain filtering, the nearest mipmap; the ground on the highest tier finer, below: 28. 12. 2026)
     const dS = (s) => s - sStart, sAt = (d) => clamp(sStart + d, 0, L - 0.01), dFin = sFin - sStart;   // (an open road: no wrapping)
     nrPrep();
     const P = API.NR, G = P.G;
@@ -396,7 +396,7 @@
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
-    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka); if (visoka) tlaT.anisotropy = 2;
+    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka); if (visoka) { tlaT.minFilter = THREE.LinearMipmapLinearFilter; tlaT.anisotropy = 2; }
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
@@ -517,7 +517,7 @@
     }
     out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-    const scen = new Chunks(visoka ? 256 : 96, true), hMat = new THREE.MeshLambertMaterial({ map: ownTex(ejAtlas(API.LOD && API.LOD.tier === 0 ? 128 : 256)), vertexColors: true });   // (everything in it wears the town's atlas; a piece without a picture its white cell)
+    const scen = new Chunks(96, true), hMat = new THREE.MeshLambertMaterial({ map: ownTex(ejAtlas(API.LOD && API.LOD.tier === 0 ? 128 : 256)), vertexColors: true });   // (everything in it wears the town's atlas; a piece without a picture its white cell)
     { const g0 = scen.get.bind(scen), belo = ejUV(3, 0.5, 0.5); scen.get = (x, z) => { const g = g0(x, z); if (!g.dUV) g.dUV = belo; return g; }; }   // (256 m: half the scenery's draws, in the shadow pass too)
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
