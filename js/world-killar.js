@@ -135,7 +135,7 @@
   function klPack(S, F) {   // S x S texels of four channels (F: their values 0-255), repeating; r and b scaled to a mean of a half (so the far copies keep the ground's colour)
     const D = new Uint8Array(S * S * 4);
     for (let c = 0; c < 4; c++) { const A = F[c]; let k = 1; if (!(c & 1)) { let q = 0; for (let i = 0; i < A.length; i++) q += A[i]; k = 127.5 * A.length / Math.max(q, 1); } for (let i = 0; i < A.length; i++) D[i * 4 + c] = clamp(Math.round(A[i] * k), 0, 255); }
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 2 : 1; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
   }
   function klDraw(S, base) {   // a grey canvas, its shapes repeated over the edges
     const e = document.createElement('canvas'); e.width = e.height = S; const c = e.getContext('2d', { willReadFrequently: true }); c.fillStyle = klGrey(base, 1); c.fillRect(0, 0, S, S); c.lineCap = 'round';
@@ -333,7 +333,7 @@
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, dv = (H[wr(j - 1) * n + i] - H[wr(j + 1) * n + i]) * m, du = (H[j * n + wr(i - 1)] - H[j * n + wr(i + 1)]) * m;
       D[k * 4] = by(C[k]); D[k * 4 + 1] = by(0.98 + clamp(dv * 1.15, -0.42, 0.34) + clamp(du * 0.9, -0.22, 0.22) + (H[k] - 0.5) * 0.5); D[k * 4 + 2] = by(M[k]);
       D[k * 4 + 3] = by(1 + clamp((G[j * n + wr(i + 1)] - G[j * n + wr(i - 1)]) * m * 6, -1, 1)); }
-    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
   }
   function klCrowns(n) {   // n x n texels, 128 m a side, repeating: the conifers from above, their light worked out beforehand: r, g the crown's slope (towards x, z), b its height (/ 27 m), alpha the tree's own number (a thin wood lacks the high ones)
     const R = rng(5703), H = new Float32Array(n * n), I = new Uint8Array(n * n).fill(255), D = new Uint8Array(n * n * 4), K = 20, wr = (k) => ((k % n) + n) % n;
@@ -441,7 +441,7 @@
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
     mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
     mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); air.value.set(3.912 / lerp(vis, 2.2, w), far - 121, far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
+    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
@@ -508,11 +508,11 @@
     if (UNK) {   // (Killar: the race's banner, a row of prayer-flag colours at the left)
       x.fillStyle = '#7a1f16'; x.fillRect(0, 896, 1024, 128); ['#2a5cb8', '#f0f0ec', '#c8281f', '#2f8a43', '#f2c21b'].forEach((col, k) => { x.fillStyle = col; x.fillRect(12 + k * 40, 912, 34, 96); });
       txt('PANGI HILL RACE', 620, 944, 50, '#fff', 760); txt('KILLAR · HIMACHAL PRADESH', 620, 990, 36, '#ffd23a', 760);
-      const t = new THREE.CanvasTexture(c); t.anisotropy = LOD.tier ? 4 : 1; return (unATex = t); }
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 1; return (unATex = t); }
     x.fillStyle = '#f2f2ee'; x.fillRect(0, 896, 1024, 128); for (let k = 0; k < 7; k++) { x.fillStyle = k % 2 ? '#f2f2ee' : '#b22234'; x.fillRect(0, 896 + k * 128 / 7, 1024, 128 / 7 + 0.5); }   // (the stripes of the US flag, the canton at the left)
     x.fillStyle = '#3c3b6e'; x.fillRect(0, 896, 200, 69); x.fillStyle = '#fff'; for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) { x.beginPath(); x.arc(20 + a * 40, 912 + b * 18, 4, 0, Math.PI * 2); x.fill(); }
     x.fillStyle = 'rgba(22,24,28,0.82)'; x.fillRect(230, 916, 780, 92); txt('SAN JUAN HILL CLIMB', 620, 944, 50, '#fff', 760); txt('US 550 · OURAY · COLORADO', 620, 990, 36, '#ffd23a', 760);
-    const t = new THREE.CanvasTexture(c); t.anisotropy = LOD.tier ? 4 : 1; return (unATex = t);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 1; return (unATex = t);
   }
   let ukNetT = null;
   function ukNetMat() {   // Killar's rockfall nets (the barrier's and the mesh draped over the slope): one tile 0.6 m square, steel rings ~26 cm across
@@ -528,7 +528,7 @@
       for (let p = 0; p < S * S; p++) { const ru = R() < 0.04 ? 0.6 : 0.12 * R(), g = 168 + Math.round((R() - 0.5) * 18);
         d[p * 4] = Math.round(g * (1 - ru) + 132 * ru); d[p * 4 + 1] = Math.round((g + 3) * (1 - ru) + 96 * ru); d[p * 4 + 2] = Math.round((g + 7) * (1 - ru) + 70 * ru); d[p * 4 + 3] = a[p * 4 + 3]; }
       const t = ukNetT = new THREE.DataTexture(d, S, S, THREE.RGBAFormat);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true;
     }
     return new THREE.MeshLambertMaterial({ map: ukNetT, vertexColors: true, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false });   // (no depth offset: a tree in front of the net hides it; the draped mesh lies 0.2 m off the rock)
   }
@@ -554,7 +554,7 @@
     (UNK ? KL_BOARDS : UN_BOARDS).forEach(([n, bg], k) => { const x0 = (k % 2) * 512, y0 = 512 + Math.floor(k / 2) * 128, dark = bg === '#e2b21a' || bg === '#f2f2ee';
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = dark ? '#16181c' : '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112);
       txt(n, x0 + 256, y0 + 66, 54, dark ? '#16181c' : '#f2f2ee', 470); });
-    const t = new THREE.CanvasTexture(c); t.anisotropy = LOD.tier ? 4 : 1; return (unA2Tex = t);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 1; return (unA2Tex = t);
   }
   function unTreeGeo(kind, lo) {   // (lo: the lighter shape of the far chunks, farLo: fewer tiers and tips, the same outline) unit trees (height 1; the instances scale and tint them), shaped for the high cameras: 0 Engelmann spruce and subalpine fir (four drooping
     // tiers, the sunlit tips lighter), 1 the same far from the road (three tiers of four tips: the outline from above is what reads), 2 quaking aspen (a white trunk, a
