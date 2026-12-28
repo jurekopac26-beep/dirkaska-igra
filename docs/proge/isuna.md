@@ -61,7 +61,7 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
 
     Pri 2100 in 3640 m se riše enako, razlika je šum meritve. Oblike v pomnilniku po treh zaporednih obiskih (vmes Jezero): prej 366 → 390 → 408, zdaj 341 → 343 → 343; na Jezeru prej 140 → 161 → 180, zdaj ves čas 117.
   - **Druga stopnja (primerjava s fotografijami) ni narejena:** strežniki prosto licenciranih fotografij iz okolja seje niso dosegljivi.
-  - **Vprašanje:** sonce v igri sije s severozahoda, na 27° severne širine pa sije z juga. S pravilnim soncem je levo pobočje na delu proge temno. Ostane ali ga prestavimo?
+  - **Vprašanje:** sonce v igri sije s severozahoda, na 27° severne širine pa sije z juga. S pravilnim soncem je levo pobočje na delu proge temno. Ostane ali ga prestavimo? **Odločeno 28. 12. 2026:** sonce z juga, glej »Sonce z juga«.
 - **Videz kot v resnici, tretji oddani krog (28. 12. 2026; stopnja 4 lestvice: značaj kraja)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
   - **Skalni izdanki** na strmih pobočjih: police plastnate kamnine, zložene ena nad drugo v smeri plastnic, pod njimi nekaj odpadlih kamnov. Vrsta kamnine (Paro Formation: kvarcit, skrilavec, marmor) je po USGS, Open-File Report 2010-1099. **Domneva:** lege, velikost in nagib plasti; OSM na tem odseku nima zapisanih skal, zato stojijo tam, kjer je pobočje po višinskem modelu najbolj strmo. Vsi so za črto trka, stran od stranskih cest, vode in hiš.
   - **Grmi** ostanejo, kot so na `main`: dve ločeni vrsti sta bili odstranjeni, ker za vrste grmov ob tej cesti ni preverljivega vira.
@@ -224,6 +224,26 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
     | VISOKA | 3100 m | 208 → 220 | +6,0 % | 204 → 220 | +7,6 % | 103 → 103 | 355 → 396 |
     | VISOKA | 3420 m | 210 → 224 | +6,3 % | 202 → 215 | +6,7 % | 94 → 94 | 336 → 362 |
     | VISOKA | 3640 m | 210 → 228 | +8,8 % | 207 → 217 | +5,2 % | 118 → 118 | 395 → 472 |
+
+- **Sonce z juga in blažja rja (28. 12. 2026)** (odločitev uporabnika; `js/tracks/isuna.js`, `js/world-isuna-kraj.js`, `js/world-isuna-faza3.js`):
+  - **Sonce:** prej s severozahoda, zdaj z juga: višina 47°, azimut 196°, izračunano za 27,33° N, 89,5° E, 1. november ob 12.30 (UTC+6). Dan in ura sta **privzeta** (suha doba, ko se na strehah sušijo čiliji). Sence in svetloba berejo isto smer (`sunOff`).
+  - **Senčna pobočja:** s pravilnim soncem so bila skoraj črna, zato je svetlobe neba več (`hemiI` 0,58 → 0,82) in sonca malo manj (`sunI` 1,6 → 1,5); **ocena** po slikah.
+  - **Rja na zeleni strehi:** proge rje so pol šibkejše in bolj rjave. Živo rdeče lise niso bile rja, ampak čiliji, ki se sušijo; na zelenih strehah jih je manj in so bledejši, na drugih strehah so enaki kot prej.
+  - **Sence borov:** novo sonce jih je podražilo (2300 m, VISOKA, suho: 29 → 63 ms). V senci se zato riše vsaka druga veja (41 ms); bori sami so enaki, NIZKA tudi.
+  - **Hitrost** proti `main` 88f007878 (ms na sličico, programsko risanje; cela proga na 100 m enkrat, nato najslabša mesta s 5 pari):
+
+    | Nastavitev | Vreme | Mediana cele proge | 2200 m | 2300 m | 2400 m | Največ od premerjenih |
+    |---|---|---|---|---|---|---|
+    | VISOKA, polne sence | suho | −3,0 % | 219 → 239 (+7,7 %) | 218 → 233 (+8,1 %) | 199 → 210 (+5,7 %) | 2300 m: +8,1 % |
+    | VISOKA, polne sence | dež | −6,1 % | 228 → 246 (+8,4 %) | 222 → 242 (+9,3 %) | 205 → 216 (+6,2 %) | 2300 m: +9,3 % |
+    | Normalno | suho | −2,2 % | 186 → 193 (+3,7 %) | 189 → 191 (+0,3 %) | 178 → 177 (−0,6 %) | 2200 m: +3,7 % |
+    | Normalno | dež | −1,6 % | 193 → 194 (+2,5 %) | 190 → 192 (+0,8 %) | 182 → 181 (−4,8 %) | 4100 m: +2,7 % |
+    | VISOKA, cenejše sence | suho | −0,7 % | 191 → 213 (+11,4 %) | 185 → 202 (+10,5 %) | 168 → 178 (+7,1 %) | 2200 m: +11,4 % |
+    | VISOKA, cenejše sence | dež | −2,0 % | 169 → 178 (+5,5 %) | 167 → 175 (+4,8 %) | 156 → 159 (+2,6 %) | 2200 m: +5,5 % |
+    | Normalno, cenejše sence | suho | −1,7 % | 157 → 165 (+4,8 %) | 159 → 163 (+2,4 %) | 154 → 153 (−1,0 %) | 2200 m: +4,8 % |
+    | Normalno, cenejše sence | dež | −2,8 % | 157 → 167 (+4,7 %) | 158 → 162 (+2,3 %) | 154 → 153 (−1,0 %) | 2200 m: +4,7 % |
+
+    Cenejše sence, suho, sta bili na 2200 in 2300 m nad 10 %; ponovitev z 12 pari je dala +3,2 % in +5,0 %.
 
 - **Potok in mostiček pred zadnjimi hišami (21. 12. 2026)** (`js/world-isuna-potok.js`, po OpenStreetMap): potok OSM w560265854 priteče s pobočja na levi, gre pri ~3873 m dirke pod cesto in se ob njej na desni spusti v Paro Chhu (186 m narisanih; širina ni označena: 1,5 m vode v 3 m prodnate struge je privzeto). Most w615398503 (cesta sama, ~24 m, brez širine in ograje v OSM) ima nizek kamnit zidec ob asfaltu od ~3867 do ~3903 m, prekinjen pri ustju stranske ceste. Možnosti `?isunaMost=`: a) rob 14 cm, b) kamnit zidec 50 cm (narisan, odločitev 21. 12.), c) brez roba; zidec še nima trka, avto pelje skozenj; po odločitvi 21. 12. se bo od njega odbil (ločena naloga za trke, `docs/vrsta.md`). Samo okolica: brez novih `def.riverBeds` in `def.bridges`, zato vožnja, fizika in pregrade ostanejo iste. Pot za ciljnimi hišami (w1117014045, prvih 115 m, od ~3640 m dirke levo, 41–108 m od ceste in 5–17 m višje) riše `js/world-isuna-obcestje.js`; s ceste je skoraj ni videti. Komentator pri ~3890 m zdaj pove »levo« (cesta je na levi). Slike: `docs/slike/isuna/potok-*.webp`, možnosti `most-3870m-a|b|c.webp`.
 - **Približki:** drevesa, grmovje, skale in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij; most poenostavljen (brez notranjosti stolpov in molilnih koles); oblika brvi je privzeta (OSM ima samo črto: portala, vrvi, širina in zastavice po navadi butanskih visečih brvi); daljnovod 66 kV (OSM w371631982) ni narisan, njegovi stebri so 88–297 m od ceste, žice najbližje ~39 m (levo pri ~2976 m), ceste ne prečka; število nadstropij hiš je ocenjeno po tlorisu, obris Tamchoga je privzet (OSM ima samo točko), lege zastavic (tudi manidar ob cesti) in polja teras so približne (nizi med svetišči in drogovi, polja po rastrskih pasovih WorldCover, ne po resničnih mejah); glasnost reke in vetra je ocena.
