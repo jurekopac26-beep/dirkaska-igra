@@ -135,7 +135,7 @@
       for (let n = 0; n < nb; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.8), l = L * (0.8 + R() * 0.5); leaf(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a + (R() - 0.5) * 3, l, l * wr, mul3(tone(0.16 + R() * 0.32), dk)); }
       for (let n = 0; n < nr; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.75), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, m = 8 + Math.floor(R() * 5), t = clamp(0.3 + 0.6 * n / nr + (R() - 0.5) * 0.3, 0, 1), a0 = R() * TAU, wm = 0.9 + R() * 0.25;
         for (let j = 0; j < m; j++) { const l = L * (0.95 + R() * 0.3); leaf(x + 2, y - 3, a0 + j / m * TAU + (R() - 0.5) * 0.4, l * 1.12, l * wr * 1.3, mul3(tone(0.17), dk)); }
-        for (let j = 0; j < m; j++) { const l = L * (0.62 + R() * 0.42), c = tone(clamp(t + (R() - 0.5) * 0.16, 0, 1)); leaf(x, y, a0 + j / m * TAU + (R() - 0.5) * 0.5, l, l * wr, [c[0] * dk * wm, c[1] * dk, c[2] * dk]); } } };
+        for (let j = 0; j < m; j++) { const l = L * (0.62 + R() * 0.42), c = tone(clamp(t + (R() - 0.5) * 0.16, 0, 0.84)); leaf(x, y, a0 + j / m * TAU + (R() - 0.5) * 0.5, l, l * wr, [c[0] * dk * wm, c[1] * dk, c[2] * dk]); } } };
     krosnja('krA', 2000, 520, 23, 0.42, 1); krosnja('krB', 2400, 640, 18, 0.4, 0.9);   // (27. 12. 2026: leaves two thirds as long as before: from the car the crowns read as a few big stars)
     { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
       const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
@@ -172,12 +172,41 @@
   const senca5 = (f) => f.replace('#include <shadowmap_pars_fragment>', '#undef SHADOWMAP_TYPE_PCF\n#include <shadowmap_pars_fragment>');
   // the plants, then the bank, ahead of the ground they cover (the sky is at -100): the ground's costly shader then runs only where it is seen; the picture is the same
   const RED = { list: -3, breg: -2 }, vrstniRed = (root, LM) => root.traverse((m) => { if (m.isMesh && m.material === LM) m.renderOrder = RED.list; else if (m.name === 'tapini-breg' || m.name === 'tapini-dalec') m.renderOrder = RED.breg; });
+  /* The light under the trees (round 3): the sun comes through a crown in many small gaps, so a tree's shadow on the ground has a leafy edge and round flecks of sun in it, not the straight
+     edges of the shadow's coarse model. sonce() adds that to a material: one look into a small picture (pege(): red and green push the place the shadow is read from, blue the flecks), by the
+     point's place in the world, so the road, the mud on it and the bank have the same flecks. Not under the car (its own shadow stays whole). dno: how much of the sun a shadow lets
+     through; the leaves (list) are also lit a little round to their shaded side: light goes through a leaf. */
+  const PEGE = 7.4, PNP = 128; let pegeT = null, avto = null;   // (avto: this world's uniforms with the car's place; the bank is built before them)
+  function pege() {
+    if (pegeT) return pegeT;
+    const R = rng(50901), D = new Uint8Array(PNP * PNP * 4), W = (v) => ((v % PNP) + PNP) % PNP, grid = (c) => { const g = new Float32Array(c * c); for (let k = 0; k < g.length; k++) g[k] = R();
+      return (i, j) => { const a = i / PNP * c, b = j / PNP * c, m = a | 0, n = b | 0, u = a - m, v = b - n, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), m1 = (m + 1) % c, n1 = (n + 1) % c; return lerp(lerp(g[n * c + m], g[n * c + m1], p), lerp(g[n1 * c + m], g[n1 * c + m1], p), q); }; };
+    const E = [[grid(6), grid(17), grid(43)], [grid(6), grid(17), grid(43)]], F = new Float32Array(PNP * PNP), gost = grid(4), px = PNP / PEGE;
+    for (let k = 0; k < 330; k++) { const x = R() * PNP, y = R() * PNP; if (gost(x, y) < 0.3 + R() * 0.45) continue;   // (the flecks in groups: images of the sun, rounder the higher the gap)
+      const r = (0.07 + 0.17 * R() * R()) * px, e = 1 + R() * 0.7, a = R() * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 0.45 + R() * 0.55, q = Math.ceil(r * e + 2);
+      for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const u = (i * ca + j * sa) / e, v = j * ca - i * sa, t = 1 - sstep(r - 0.9, r + 0.9, Math.hypot(u, v)), o = W(Math.floor(y) + j) * PNP + W(Math.floor(x) + i); if (t > 0) F[o] = Math.max(F[o], l * t); } }
+    for (let j = 0; j < PNP; j++) for (let i = 0; i < PNP; i++) { const o = j * PNP + i; for (let e = 0; e < 2; e++) D[o * 4 + e] = 255 * (E[e][0](i, j) * 0.5 + E[e][1](i, j) * 0.3 + E[e][2](i, j) * 0.2); D[o * 4 + 2] = 255 * F[o]; D[o * 4 + 3] = 255; }
+    const t = new THREE.DataTexture(D, PNP, PNP, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (pegeT = t);
+  }
+  const GETS = /getShadow\( directionalShadowMap\[ i \],([^?:;]*)vDirectionalShadowCoord\[ i \] \)/;
+  const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
+    const prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, list ? 'tpS( getShadow( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ] ) )' : 'tpS( getShadow( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ] + tpO ) )');
+    m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader;
+      if (list) { const L = C.lights_lambert_vertex, k = L.lastIndexOf('vLightFront += saturate( dotNL )'); v = v.replace('#include <lights_lambert_vertex>', () => L.slice(0, k) + L.slice(k).replace('saturate( dotNL )', 'saturate( dotNL * ' + (1 - list).toFixed(3) + ' + ' + list.toFixed(3) + ' )')); }
+      else { sh.uniforms.tpN = { value: pege() }; sh.uniforms.tpCar = U.uCar; v = 'varying vec2 vTpW;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTpW = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+        f = 'uniform sampler2D tpN;\nuniform vec3 tpCar;\nvarying vec2 vTpW;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif\n' + f.replace('void main() {', 'void main() {\n#if NUM_DIR_LIGHT_SHADOWS > 0\n{ vec3 tpT = texture2D( tpN, vTpW / ' + PEGE.toFixed(1) +
+          ' ).rgb; float tpD = smoothstep( 2.2, 4.2, distance( vTpW, tpCar.xz ) ); vec2 tpX = ( tpT.rg - 0.5 ) * 1.7 * tpD; tpO = directionalShadowMatrix[ 0 ] * vec4( tpX.x, 0.0, tpX.y, 0.0 ); tpP = tpT.b * 0.62 * tpD; }\n#endif'); }
+      if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + nebo.toFixed(2) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
+      f = f.replace('#include <shadowmask_pars_fragment>', () => mask(C.shadowmask_pars_fragment)).replace('#include <lights_fragment_begin>', () => mask(C.lights_fragment_begin));
+      sh.fragmentShader = 'vec4 tpO = vec4( 0.0 );\nfloat tpP = 0.0;\nfloat tpS( float s ) { return mix( ' + dno.toFixed(3) + ', 1.0, max( s, tpP ) ); }\n' + f; sh.vertexShader = v; };
+    m.customProgramCacheKey = () => 'tapiniSonce|' + kljuc; return m;
+  };
   const listMat = (out, low) => {
     const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map: listje(low), vertexColors: true, side: THREE.DoubleSide }), out.dyn.ouCut)), cut = m.onBeforeCompile, N = low ? '512.0' : '1024.0';
     m.onBeforeCompile = (sh, r) => { if (cut) cut.call(m, sh, r);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 lsT = mapTexelToLinear(texture2D(map, vUv)); vec2 lsX = dFdx(vUv) * ' + N + ', lsY = dFdy(vUv) * ' + N + '; float lsL = 0.5 * log2(max(max(dot(lsX, lsX), dot(lsY, lsY)), 1.0));\n' +
-        'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); if (low) sh.fragmentShader = senca5(sh.fragmentShader); };
-    m.customProgramCacheKey = () => 'tapiniList' + (low ? 1 : 0); m.extensions = { derivatives: true }; m.userData.prehod = true; return m;   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
+        'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); sh.fragmentShader = senca5(sh.fragmentShader); };
+    m.extensions = { derivatives: true }; m.userData.prehod = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
@@ -352,8 +381,8 @@
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGoz = aGoz;');   // (ahead of the lines that place the points: those stay three.js's own, so js/perf-mesta.js draws only the part in view)
       sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
-        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); if (low) sh.fragmentShader = senca5(sh.fragmentShader); };
-    m.customProgramCacheKey = () => 'tapiniBreg' + (low ? 1 : 0); return m;
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = senca5(sh.fragmentShader); };
+    return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'breg' + (low ? 1 : 0) });
   }
   // the tone of the drawn undergrowth away from the road: in patches, on open land the paler, yellower green of tall grass
   const odten = (x, z) => { const l = 0.84 + 0.16 * (zn(x / 11, 63) + zn(z / 9, 64)), f = sstep(0.15, 0.6, vrLCf(x, z, 1) + vrLCf(x, z, 2)); return [lerp(1.3, 1, f) * l, lerp(1.2, 1, f) * l, lerp(0.8, 1, f) * l]; };
@@ -579,6 +608,13 @@
     for (let k = 0; k < 1150; k++) { const edge = k > 420, x = edge ? HW + (0.12 + 0.55 * q()) * HW : q() * HW, y = q() * H, r = (0.012 + 0.05 * Math.pow(q(), 3)) * PX * (low ? 1.2 : 1), t = 0.32 + q() * 0.2, c = [t * 1.03, t, t * 0.94];
       if (!edge && r > 0.9) { const xm = Math.abs(x / HW * 2 * WR - WR); if (Math.abs(xm - RUT) < 0.4) continue; }
       dot(x + r * 0.35, y - r * 0.35, r * 1.15, [0.13, 0.11, 0.085], 0.6); dot(x, y, r, c, 0.95); dot(x - r * 0.25, y + r * 0.25, r * 0.5, [t + 0.14, t + 0.13, t + 0.11], 0.7); }
+    // fallen leaves and twigs (round 3): big leaves of the forest, brown and yellow, most along the road's edges, a few pressed in between the ruts; each with its shadow
+    const LI = [[0.4, 0.25, 0.11], [0.52, 0.36, 0.14], [0.33, 0.19, 0.1], [0.56, 0.45, 0.2], [0.3, 0.3, 0.13]], pack = (x, y, a, l, w, c, al) => { const ca = Math.cos(a), sa = Math.sin(a), m = Math.ceil(l);
+      for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const u = (i * ca + j * sa) / l, v = (j * ca - i * sa) / w, d = u * u + Math.abs(v), X = Math.floor(x) + i; if (d > 1 || X < 0 || X >= W || (X < HW) !== (x < HW)) continue;
+        const o = (((Math.floor(y) + j) % H + H) % H * W + X) * 4, t = al * Math.min(1, (1 - d) * 2.4 + 0.2), k = Math.abs(v) < 0.16 ? 1.18 : v > 0 ? 1.05 : 0.86; for (let e = 0; e < 3; e++) D[o + e] = clamp(lerp(D[o + e], c[e] * k * 255, t), 0, 255); } };
+    for (let k = 0; k < 760; k++) { const edge = k > 150, x = edge ? HW + (0.3 + 0.42 * Math.sqrt(q())) * HW : q() * HW, y = q() * H, l = (0.055 + 0.075 * q()) * PX, a = q() * TAU, c = mul3(LI[Math.floor(q() * 5)], 0.75 + q() * 0.4);
+      if (!edge && Math.abs(Math.abs(x / HW * 2 * WR - WR) - RUT) < 0.35 && q() < 0.7) continue; const w = Math.max(l * (0.36 + q() * 0.16), 0.9); pack(x + l * 0.22, y - l * 0.22, a, l * 1.1, w * 1.15, [0.12, 0.095, 0.07], 0.55); pack(x, y, a, Math.max(l, 1.3), w, c, 0.92); }
+    for (let k = 0; k < 70; k++) { const x = HW + (0.3 + 0.4 * q()) * HW, y = q() * H, l = (0.12 + 0.3 * q()) * PX, a = q() * TAU, w = Math.max(0.55, 0.012 * PX); pack(x + 1, y - 1, a, l, w * 1.4, [0.11, 0.085, 0.06], 0.5); pack(x, y, a, l, w, [0.36, 0.29, 0.21], 0.85); }
     const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat);
     t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
     return (glinaT[+low] = { t, wa, H });
@@ -643,6 +679,8 @@
       sh.vertexShader = 'varying float vPl;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvPl = dot(normalize(-mvPosition.xyz), viewMatrix[1].xyz);');   // (how steeply it is looked down at: 1 from above; three r128 gives a Lambert material no cameraPosition)
       sh.fragmentShader = 'varying float vPl;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 glT = mapTexelToLinear(texture2D(map, vUv)); diffuseColor *= mix(glT, vec4(1.0), step(1.5, vUv.x));')
         .replace('#include <fog_fragment>', '#ifdef USE_FOG\n{ float luF = 1.0 - clamp(vPl, 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, step(2.5, vUv.x) * (0.05 + 0.6 * luF * luF * luF * luF)); }\n#endif\n#include <fog_fragment>'); };
+    // the leafy shadows and the flecks of sun on the mud and on the road under it (the builder's gravel, this world's own material)
+    sonce(mat, ctx.out.dyn.ouCut, { kljuc: 'glina' }); { const seen = new Set(); root.traverse((o) => { const c = o.isMesh && o.material; if (c && c.isMeshPhongMaterial && c.map && c.bumpMap && !seen.has(c)) { seen.add(c); sonce(c, ctx.out.dyn.ouCut, { kljuc: 'cesta' }); } }); }
     for (const M of KOS) { const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k); for (const x of M.v) M.i.push(x);
       g.setAttribute('position', f(M.p, 3)); g.setAttribute('normal', f(M.n, 3)); g.setAttribute('uv', f(M.t, 2)); g.setAttribute('color', f(M.c, 4)); g.setIndex(M.i); g.attributes.color.noSeason = true;
       const m = new THREE.Mesh(g, mat); m.name = 'tapini-glina'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; root.add(m); }
@@ -666,7 +704,7 @@
     pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); vrstniRed(c.root, LM);
-      const q = tlaSliki(low); c.out.ownTex.push(listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { avto = c.out.dyn.ouCut; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); vrstniRed(c.root, LM);
+      const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();

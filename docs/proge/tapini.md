@@ -176,6 +176,33 @@ Samo narisano, v `js/world-tapini.js`. **Fotografij nisem videl**: `commons.wiki
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/` (iste točke prej in zdaj, suho in dež). **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
+## Videz, krog 3: svetloba, sence, drobni detajli (28. 12. 2026, veja `proge/tapini-videz3-2712`)
+
+Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`; os, širine, višine in trki so enaki. Novih zunanjih virov ni: sončne pege pod krošnjami, odpadlo listje in slamnata streha so **splošno znani pojavi v tropskem gozdu, za ta odsek domneva**.
+
+| Kaj | Prej (krog 2) | Zdaj |
+|---|---|---|
+| rob sence krošenj na cesti in bregu | raven, oglat | listnat: mesto, kjer se bere senca, zamakne majhna ponavljajoča se slika šuma (`pege()`, `sonce()`) |
+| cesta v senci | enakomerno temna | sončne pege, kot jih prepuščajo krošnje |
+| breg in listje v senci | skoraj črna (430 m levo) | svetlejša od neba in osvetljenega listja okoli (`dno`, `list`, `nebo`) |
+| rob ceste | čist | odpadlo listje in vejice s svojo senco, narisani v sliko ilovice (brez novih oglišč) |
+| zavetje pri 60 m | gladka streha, videti kot škatla | streha iz prekrivajočih se vrst palmovih listov z neravnim robom, vsak šop svojega odtenka |
+
+Okoli avta (2,2–4,2 m) se zamik sence izklopi, zato je senca avta ostra kot prej. Sence debel so ob robu rahlo vijugaste.
+
+**Čas sličice proti `main`** (`main` ace6046; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran):
+
+| Mesto | NIZKA suho, ms | NIZKA dež, ms | VISOKA suho, ms | NIZKA klici, tisoč oglišč |
+|---|---|---|---|---|
+| 60 m | 191 → 183 (−4 %) | 186 → 185 (−1 %) | 314 → 310 (−1 %) | 147 → 155, 600 → 619 |
+| 150 m | 190 → 199 (+5 %) | 178 → 173 (−3 %) | 289 → 280 (−3 %) | 149 → 146, 589 → 525 |
+| 430 m | 201 → 169 (−16 %) | 193 → 159 (−18 %) | 294 → 286 (−3 %) | 140 → 141, 591 → 512 |
+| 700 m | 190 → 178 (−6 %) | 188 → 175 (−7 %) | 333 → 315 (−5 %) | 131 → 135, 502 → 495 |
+
+VISOKA zdaj listje in breg senči s petimi vzorci (`senca5()`), kot prej samo NIZKA; s tem je pokrit strošek peg.
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog3-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
