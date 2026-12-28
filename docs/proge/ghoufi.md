@@ -68,14 +68,23 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
 **Videz, krog 6: druga primerjava z resničnostjo (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: barva plasti in zidov je preverjena s satelitom Sentinel-2 in izvlečki virov (`ghoufi-raziskava.md`, »Druga primerjava z resničnostjo«). Stene kanjona so zdaj malo svetlejše in manj nasičene od tal, rjasto rdeči pasovi na pobočju pod cesto so umirjeni, hiše in kamni imajo barvo okoliške skale namesto oranžne, zidovi hiš so debeli 0,5 m (prej 0,36). Spremenjene so samo barve in ena mera v `js/world-ghoufi.js`, brez novih mrež, tekstur ali klicev. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
 
-Hitrost kroga 6 proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris; suho / dež):
+Cenejša slika na VISOKI (28. 12., po pregledu, ki je krog 6 zavrnil zaradi časa slike): brez anizotropije; skala in bankina računata sonce na ogliščih in bereta manj tekstur (ena stran plasti namesto dveh, rob asfalta eno branje namesto dveh), relief ugasne med 18 in 36 m; kamni, grmi, šopi in palmovi listi, ki so v daljavi manjši od približno dveh pik slike, se ne rišejo (`bySize`, `byDist` v `js/world-ghoufi.js`). Rob asfalta ima malo drugačen vzorec grušča, drugo je na slikah enako.
 
-| Mesto | NIZKA | SREDNJA | VISOKA |
-|---|---|---|---|
-| 460 m | 1,03 / 1,03 | 0,97 / 0,98 | 1,07 / 1,09 |
-| 1100 m | 0,99 / 0,98 | 0,95 / 0,95 | 1,04 / 1,04 |
-| 1330 m | 1,00 / 1,00 | 0,95 / 0,94 | 1,04 / 1,05 |
-| 1950 m | 0,94 / 0,94 | 0,89 / 0,89 | 0,99 / 1,01 |
+Hitrost proti `main` 88f007878 (28. 12., razmerje časa slike pri izmeničnem risanju, 844×390, kamera za avtom, povečava 1,4, programski izris; suho / dež), VISOKA:
+
+| Mesto | polne sence | »Grafika: Normalno« | cenejše sence | »Normalno« in cenejše sence |
+|---|---|---|---|---|
+| 100 m | 1,05 / 1,04 | 1,05 / 1,04 | 1,03 / 1,05 | 1,05 / 1,07 |
+| 200 m | 1,04 / 1,05 | 1,04 / 1,03 | 1,04 / 1,05 | 1,06 / 1,08 |
+| 460 m | 1,03 / 1,03 | 1,05 / 1,03 | 1,06 / 1,06 | 1,08 / 1,09 |
+| 500 m | 1,03 / 1,04 | 1,02 / 1,03 | 1,06 / 1,05 | 1,06 / 1,08 |
+| 660 m | 1,01 / 1,02 | 1,01 / 1,01 | 1,03 / 1,02 | 1,03 / 1,04 |
+| 760 m | 1,00 / 0,99 | 1,01 / 1,00 | 1,00 / 1,00 | 1,01 / 1,04 |
+| 960 m | 0,99 / 0,99 | 1,00 / 0,99 | 1,00 / 1,01 | 1,00 / 1,01 |
+| 1560 m | 1,03 / 1,03 | 1,03 / 1,04 | 1,04 / 1,05 | 1,04 / 1,07 |
+| cela proga na 100 m, najvišje | 1,04 (100 m, dež) | 1,05 (100 m, suho) | 1,06 (200 m, suho) | 1,09 (200 m, dež) |
+
+NIZKA najvišje 1,03, SREDNJA 0,98 (cela proga na 300 m). Na telefonu ni merjeno.
 
 **Videz, krog 5: materiali od blizu (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: bankina in nanos ob asfaltu imata zrno drobirja z oglatimi kamni (3–17 cm), osvetljenimi s smeri dnevnega sonca; rob asfalta je kamnit in oster namesto zamegljen. Kamni so narisani v eni novi teksturi 512×512 (`rubble`, `GT.g` v `js/world-ghoufi.js`), ki v senčilniku nadomesti dosedanje branje, zato je branj na piksel enako in ni novih mrež ali klicev. Bankina ob počivališču prehaja v njegov bledi gramoz (barve oglišč), listi grmov na senčni strani niso več črni, sence najmanjših grmičev so svetlejše. Velikost in gostota kamenja sta domneva; novih virov ni. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
 
