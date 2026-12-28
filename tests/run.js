@@ -194,6 +194,7 @@ const RELATED = [
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
   [/^js\/core\.js$/, ['golden.test.js', 'cilj-odprte-ceste.test.js', 'start.test.js', 'quick.test.js', 'repro.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'serpentine.test.js', 'browser/repro.test.mjs']],
+  [/^js\/core\.js$/, ['browser/aipits.test.mjs', 'browser/newver.test.mjs']],   // (drives the core alone decides: the damaged rivals' way into the pits; the new map's car against its walls and its volcano; left out before 28. 12. 2026: #2374 turned newver red and only the nightly round saw it)
   [/^js\/core\.js$/, ['padec.test.js', 'browser/padec.test.mjs']],   // (the fall over an edge as a body on the ground drawn beyond it, where the track's file has that ground: Killar; docs/trki-realizem.md)
   [/^js\/(render|game|sfx)\.js$|^tools\/posnetek\.mjs$/, ['browser/padec.test.mjs']],   // (that fall drawn, heard, followed by the camera and kept in the replay)
   [/^js\/(core|game|deli)\.js$/, ['videz.test.js']],   // (the car's look without its effects: championship, online, replay file; docs/novosti-e.md Novost 1)
