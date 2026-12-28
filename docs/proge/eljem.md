@@ -314,4 +314,19 @@ Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
 
 **Licence treh fotografij.** [Z]: avtor Hp.Baumeler (izrez Moumou82), CC BY-SA 4.0; [S]: avtor Mrabet.amir, CC BY-SA 4.0; [N]: avtor Trsqr, CC BY-SA 1.0. Vpisane so v `README.md`, »Zasluge«. Strani Wikimedia Commons iz seje niso dosegljive, zato so podatki iz povzetkov spletnega iskanja; pred `main` naj jih nekdo potrdi na straneh datotek.
 
-Meritve hitrosti proti `main` 35b6786d4 še tečejo; tabela sledi v naslednjem commitu.
+### Meritve (28. 12. 2026)
+
+`main` 35b6786d4 proti tej veji, 960 × 540, programsko risanje; mediana 60 do 100 meritev na mesto (12 do 20 izmeničnih krogov), ms `main` → zdaj:
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 410 m | 56,4 → 50,1 (−11 %) | 56,7 → 49,0 (−14 %) | 58,8 → 54,5 (−7 %) | 56,8 → 52,1 (−8 %) | 81,3 → 80,2 (−1 %) | 79,0 → 76,6 (−3 %) |
+| 450 m | 54,1 → 49,9 (−8 %) | 53,9 → 49,6 (−8 %) | 57,3 → 54,8 (−4 %) | 55,3 → 53,5 (−3 %) | 79,1 → 79,8 (+1 %) | 75,9 → 77,6 (+2 %) |
+| 520 m | 51,5 → 47,5 (−8 %) | 49,3 → 46,0 (−7 %) | 53,2 → 51,3 (−4 %) | 50,4 → 48,7 (−3 %) | 75,0 → 77,3 (+3 %) | 69,9 → 72,6 (+4 %) |
+| 778 m | 47,9 → 41,2 (−14 %) | 47,3 → 40,6 (−14 %) | 49,8 → 46,4 (−7 %) | 48,4 → 44,9 (−7 %) | 71,2 → 69,8 (−2 %) | 67,8 → 66,6 (−2 %) |
+| 900 m | 50,0 → 44,2 (−12 %) | 49,3 → 43,6 (−12 %) | 52,5 → 50,2 (−4 %) | 50,1 → 48,2 (−4 %) | 76,1 → 75,7 (−1 %) | 70,5 → 71,0 (+1 %) |
+| 1050 m | 46,1 → 44,2 (−4 %) | 46,1 → 43,6 (−5 %) | 48,2 → 49,6 (+3 %) | 46,7 → 47,9 (+3 %) | 70,4 → 73,9 (+5 %) | 67,2 → 70,1 (+4 %) |
+| 1500 m | 46,8 → 42,9 (−8 %) | 47,0 → 42,5 (−10 %) | 48,2 → 46,8 (−3 %) | 46,9 → 45,5 (−3 %) | 73,9 → 74,7 (+1 %) | 70,7 → 72,1 (+2 %) |
+| 2700 m | 42,3 → 33,9 (−20 %) | 41,8 → 33,5 (−20 %) | 43,6 → 37,8 (−13 %) | 42,3 → 36,5 (−14 %) | 60,2 → 59,5 (−1 %) | 57,5 → 56,6 (−2 %) |
+
+Šteje razmerje, ne ms: na pravi grafični kartici so časi drugačni. Pari slik (levo `main`, desno veja), suho in dež: veja `slike/eljem-2712`, mapa `eljem/krog5/`.
