@@ -52,6 +52,50 @@
     -2435, 285, 435, -2425, 275, 305, -2425, 385, 435, -2415, 255, 295, -2415, 395, 435, -2405, 245, 295, -2405, 395, 425, -2395, 235, 255, -2395, 295,
     295, -2395, 415, 415, -2385, 235, 245, -2355, 175, 195, -2345, 25, 65, -2345, 125, 195, -2335, 25, 195, -2325, 55, 195, -2315, 105, 185, -2305,
     145, 175];
+  // the bare ground (yards, gravel, forecourts) at most 115 m from the road, as a satellite sees it: the share of each 10 m cell that is neither plants,
+  // roof nor road, 0-9 ninths, from the vegetation index (NDVI) of ESA WorldCover's Sentinel-2 composite of 2021 and of the median of eight clear Copernicus
+  // Sentinel-2 pictures of 2025-2026, half each, less OpenStreetMap's houses and road. Rows 10 m apart from z = -2560: the first cell's number (from
+  // x = -620), then its cells; an empty row has none
+  const BARE = (';;;113,32;113,432;113,532;113,323;113,4442;112,54333;111,2550022;112,250004;113,30004;112,200024;112,200255;112,220432;112,2033;84,3300022200000000000' +
+    '0000000000242;84,2200020000000000000000000000032;100,2000000000003;99,36400000000032;98,24662000000243;99,2432000022232;64,332232000000000000000000000' +
+    '000000002300000320022000023;64,233222222200000000000000000000000003432000020000000032;64,224200000000000000000000000000000000220000000000022;85,2;86,2' +
+    '3;85,32;54,2222000000000000000000000000232;52,233333200000000000000000000022;51,23333334300000200000000000000000000000000000000022;50,3444444343000003' +
+    '00000000000000000000000000000000023;48,23454445543200034300000000000000000000000000000000022;48,244455666522202332;48,24445677643542000002;46,22244456' +
+    '7765563;44,2354444455566653;41,4202356654544553464200253;41,6303568876775334055203552;41,65568999999863465773;41,78999988999865777884;41,9999988878998' +
+    '7787763;40,99999877778999888863;40,9999975577889999885;40,9999854566779988863;40,9986544446878776532;40,8842233237885344322;39,7873000244576422;39,564' +
+    '3000044345322;39,643230000033543;39,54045000003042;38,45548620000003;38,35605500023332;38,24643220024242;34,20000355300002303;28,322004500022450003440' +
+    '032320003;26,33300006722443430023440533322242;24,30332230255357655300022205333344722;24,202223443434567574022330430024544322;24,2320000576333443400333' +
+    '305320246423;23,442200000540002202002330444443443;23,342200000020000004000230545564200002;23,223330000002000027434323566752;20,20000043000000200000655' +
+    '633566764;20,45200020000000200000344434678763;19,45520000000000000000023434658853;19,66400000000000000000000456458853;19,66400200000000000022224556457' +
+    '732;18,33330050002000000000000335456654;18,23220250025200000002002446346643;18,220000200042200000230024230365;19,2022000025330030000002200022;19,33330' +
+    '0003754203;18,2333300005744302;19,3332000056333002;19,20000000463320023;26,2442300002;30,2;29,22000432;33,2753;33,2443;30,2223;31,223;;36,22;35,234;32' +
+    ',2333342;32,2842042;32,5652233;26,2000027953232002;30,3787432200002;30,4653332000003;30,22000320000244;29,200002200000233;44,2;38,2000002;20,200000000' +
+    '000003222320332;20,320000000000003202322323;19,2420000000000000200023222;28,20002022;20,2200003442022030002;17,222200002454220000000002;17,33220000035' +
+    '3200000000244;16,2444200000230000000000463;15,23345200000000000000000442;16,434420000000000000002232;14,2243243200000000000002432;15,24334342000000000' +
+    '0002342;14,245455464020000000000255;14,244453465330000000000022;14,22032346530200022;16,342234400200054;15,3663223220023342;15,245433222002;16,3444443' +
+    ';8,2200000033346532222;8,23000002333453345442;15,2344443456553000000022;14,223354346866442200000230000002;13,2003355236765453422;13,332225620465676444' +
+    '2;12,2420003420002467653;18,230244200043;11,20000000000344332020003;10,232000042000244443000024;11,4300025300002234300023400022;11,3200233200000000000' +
+    '000200232;32,2000022;45,2;34,220000000022;33,35432;33,67542002;32,477530034002;32,257422254003;33,243000000030000022;35,300000002000002;;35,2200000000' +
+    '0003;48,3;47,23;47,24;38,2;31,200000022;31,4;45,2002;45,22033;45,20032;38,33000000022;38,3420002343;39,420002463;43,46872;43,7874;43,774223;43,642004;' +
+    '43,420003;43,202023;43,20232;43,2344;43,23342;44,3342;44,3343;44,2045;44,2366;44,2476;44,2345;45,2252;45,2352;46,23;46,22;47,2;47,322442;45,340324452;' +
+    '45,352043243;45,344034334;45,245423444;42,2332565433423;37,3300244424786533242;38,500344333688532332;38,43224442337753033;40,2204422378650342220000022' +
+    ';43,242248964004435432332;43,343037532004323432;45,323443200432342;49,32323642443;43,300422203435303332;43,432453202434202343;43,542442003434002453;43' +
+    ',564320003423223442;43,454300004524332232;43,343000004777652223;43,2320002078999742232;43,2430000267899954452;42,3023000022579976323;42,32440000264687' +
+    '652;42,2300000035246432;42,3400232233034332;42,2423544465223453;42,2444544476324534;41,223333344863356232;41,22302023586324543;41,532220035642234322;4' +
+    '1,632320023532223302;41,732035224763223;41,84337853387402303;41,76668965697434324;41,67789987798656243;41,666799999999876632;41,653588789889878852;42,' +
+    '3237666655986763;44,234343347665400000023;50,234344200000022;54,33;46,23;;54,22;54,22;54,20022;54,2334400022;54,24373000332;54,34362022342;52,20442320' +
+    '32253;51,24243202323243;50,256332002223232;47,23236733200422222;46,2344577440035232;47,457654340056232;46,265876334200532;45,3689997324002333;44,24799' +
+    '9983230000000022;43,2578888984220000000022;43,3678876974300000000002;43,4788876873;43,57789768732;43,46778766533;42,366567544433;42,465346544322;41,22' +
+    '43235444322;43,22234433202;46,33322202;43,232332223233000000032;42,35544337753330000000222;42,4654220872223;42,5554200664323;42,54432003555342;42,5332' +
+    '000244433302;43,222222333330423;43,33332000000043300022;43,554540000000054;44,66540000000053;44,66430000000224000002;44,220000000000303256463;51,22220' +
+    '006778763;49,233322203476433;49,2333322035553;49,23333220242232;50,2222200343223200000242;57,332200220000002;57,322200023;57,200000002320023;57,200220' +
+    '2222320233;50,32000003002300220022220222;51,20000032002333200023200020000002;56,232023432000003000000240003;56,32234540200000220000036202;55,232568875' +
+    '3000020200223463;55,20367888752000000334333552002;57,368888752000000033332332232;58,47876443200000043233220243;59,6752223320000364023022002;60,6400022' +
+    '33200254002233;61,40000245400233200304;62,20222465200232;62,42223576300222;63,3345787420022;64,556888620022;64,434788740022;66,3578752002;67,356763222' +
+    ';69,4432223;;;;;;;;;;').split(';').map((r) => { const [a, c] = r.split(','); return c ? [+a, c] : null; });
+  const bareAt = (i, j) => { const r = BARE[j]; return r && i >= r[0] && i < r[0] + r[1].length ? r[1].charCodeAt(i - r[0]) - 48 : 0; };
+  const bareF = (x, z) => { x = (x + 620) / 10 - 0.5; z = (z + 2560) / 10 - 0.5; const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j;
+    return lerp(lerp(bareAt(i, j), bareAt(i + 1, j), u), lerp(bareAt(i, j + 1), bareAt(i + 1, j + 1), u), v) / 9; };
   // no source for them on this coast: cushions of alpine flowers, loose blocks at the foot of the cuts, crags
   L.flowers = 0; L.blockFar = 0.01; L.cragFar = 0.01;
   // nor for loose boulders in the grass, the forest and the gardens, nor on the track data's »bare ground« (class 7, cells of a low vegetation index in
@@ -64,7 +108,7 @@
   L.flatV = [[-90, 4000, -1], [-90, 4000, 1]];
   // the ground beside the road: in the satellite's 10 m picture the asphalt, the roofs and the grass run together into a pale mixture; within some
   // 20 m of the barrier the ground goes back to grass here, in greener and drier patches, so that no straight edge runs beside the road
-  const gcol0 = L.gcol, YARD = [0.5, 0.475, 0.415]; L.scree = [0.47, 0.455, 0.385];
+  const gcol0 = L.gcol, YARD = [0.5, 0.475, 0.415], EARTH = [0.53, 0.49, 0.4], PAVED = [0.53, 0.515, 0.46]; L.scree = [0.47, 0.455, 0.385];
   // the open grass is no even lawn: over 26 m and over 9 m patches of taller dry grass (yellower, paler) and of damp low growth (darker, bluer green)
   // take turns, about the measured mean (js, once at the build: nothing per picture). An assumption, not a map of the real patches
   const vn = (x, z, d, k) => { x /= d; z /= d; const i = Math.floor(x), j = Math.floor(z), e = (t) => t * t * (3 - 2 * t), u = e(x - i), v = e(z - j), h = (a, b) => rpHash(a * 13 + k, b * 17 - k);
@@ -79,21 +123,28 @@
     if (gcol0) gcol0(x, z, A, c, dd);
     if (A < 0.8) return;
     // the greens as measured (ESA WorldCover's Sentinel-2 composite of 2021, the pure cells of each class in this track's box, red : green : blue):
-    // grass 0.67 : 1 : 0.55, forest 0.45 : 1 : 0.49; the picture on the screen comes out about as the square of these colours' ratios
+    // grass 0.67 : 1 : 0.55, forest 0.45 : 1 : 0.49 (and of 2025-2026: 0.75 : 1 : 0.59 and 0.51 : 1 : 0.5); the picture on the screen comes out about as the square of these colours' ratios
     const wood = vrLC(x, z), dark = wood === 1 || wood === 2;
-    if (c[1] > c[0] && c[1] > c[2]) { const kr = dark ? 0.69 : 0.79, kb = dark ? 0.6 : 0.62; for (const [q, k] of [[0, kr], [2, kb]]) { const v = c[1] * k; if (c[q] < v) c[q] = lerp(c[q], v, 0.8); } }
-    const bare = vrLCf(x, z, 7); if (!(dd < 26) && !(bare > 0.02)) return;
+    if (c[1] > c[0] && c[1] > c[2]) { const kr = dark ? 0.7 : 0.84, kb = dark ? 0.63 : 0.7; for (const [q, k] of [[0, kr], [2, kb]]) { const v = c[1] * k; if (c[q] < v) c[q] = lerp(c[q], v, 0.8); } if (!dark) for (let q = 0; q < 3; q++) c[q] *= 0.94; }
+    const bare = vrLCf(x, z, 7), open = bareF(x, z); if (!(dd < 26) && !(bare > 0.02) && !(open > 0.05)) return;
     const a = Math.sin(x * 0.31 + 1.7 * Math.sin(z * 0.17)), b = Math.sin(z * 0.27 + 1.9 * Math.sin(x * 0.13)), f = Math.sin(x * 0.93 + z * 0.41) * Math.sin(z * 0.87 - x * 0.33), n = 0.5 + 0.25 * (a + b);
     // the track data's »bare ground« (see L.noRockLC): grass with trodden, grey-brown patches on about a quarter of it (the yards as measured there,
     // 1.13 : 1 : 0.82, about 1.5 times as bright as the grass) instead of orange scree
     if (bare > 0.02) {
       const y = Math.max(0, Math.min(1, (0.25 * (a - b) + 0.18 * f + 0.06) * 3.2)), k = Math.min(1, bare * 1.35), q = [lerp(0.33, YARD[0], y), lerp(0.415, YARD[1], y), lerp(0.25, YARD[2], y)];
       for (let j = 0; j < 3; j++) c[j] = lerp(c[j], q[j] * (0.95 + 0.08 * f), k);
-      if (!(dd < 26)) return;
     }
+    if (dd < 26) {
     const w = Math.max(0, Math.min(1, (24 - dd + 6 * (n - 0.5)) / 20)) * (dd < 0.05 ? 0.55 : 0.8), d = 0.94 + 0.09 * f;
     const g = dark ? [0.185 + 0.05 * n, 0.27 + 0.05 * n, 0.155 + 0.03 * n] : [0.265 + 0.1 * n * n, 0.345 + 0.045 * n, 0.205 + 0.035 * n];
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], g[q] * d, w);
+    }
+    // the bare ground the satellite sees (BARE): in patches, so that they cover the measured share of the cell; as measured 1.03 : 1 : 0.8 and about 1.8
+    // times as bright as the grass, in the town (more of it paved) greyer
+    if (open > 0.05) {
+      const t = Math.max(0, Math.min(1, 0.5 + 2.6 * (open - 0.5) + 0.42 * vn(x, z, 11, 23) + 0.3 * vn(x, z, 4.5, 29))) * (dd < 0.05 ? 0.7 : 0.94), town = Math.max(0, Math.min(1, (-1650 - z) / 150)), e = (0.96 + 0.07 * f + 0.05 * vn(x, z, 7, 31));
+      for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(EARTH[q], PAVED[q], town) * e, t);
+    }
   };
   L.shoulderAt = () => -1;   // (grass up to the asphalt; the worn earth is drawn below, wornEdge, without square ends)
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -799,7 +850,17 @@
      mapped outline. Sheets and verandas as on the islands' older timber houses; the roof's pitch, the depths and the colours are assumed. */
   const WALL = [[0.88, 0.85, 0.77], [0.9, 0.9, 0.87], [0.85, 0.75, 0.58], [0.8, 0.64, 0.52], [0.7, 0.7, 0.68]], FRAME = [0.93, 0.93, 0.9], GLASS = [0.14, 0.18, 0.22], DOOR = [0.42, 0.33, 0.25], RUST = [0.46, 0.27, 0.16], FL = 3.1;
   const storeys = (b) => b.h > 0 ? Math.max(1, Math.min(6, Math.round(b.h / FL))) : b.kind === 2 ? 2 : 1;
-  const sheets = (n, R) => { const rf = vary(L.roofs[(R() * L.roofs.length) | 0], R, 0.08), old = R() < 0.3; return Array.from({ length: n }, () => sh(old ? mix(rf, RUST, 0.6 * R() * R()) : rf, 0.92 + 0.14 * R())); };   // (a roof's sheets: more or less rusty ones on an old roof)
+  // the roofs' colours, by the house's number in def.bld: w white or cream, z bare zinc, d weathered, r red, b blue, g green (12. = twelve not measured), from the same Sentinel-2 pictures
+  // as BARE: each house's cells less the ground round it, for the houses at most 130 m from the road and big enough for a 10 m picture. Seven in ten are pale. The
+  // others take the measured shares by chance
+  const ROOF = ('7.b.g159.dgdbddzz.r10.r.dr4.wwww40.zzrwzzw.rdzrzr.zwzzdzrwwzzd.w.zdd.ddzzzzdwwzdz18.w.zzwgdz.z56.gwdz.zdd.rdzz.z.dggr102.g..z.b.bgzzwwddrrrzdzzg...d..' +
+    'zdgbbwzzzdgwg10.gzg.wzzgdzzzb.z.dz.rrwwwzgzr.wzzzrwgzzgzwdggzzzzzzrwddb.rz10.dg...z131.wdzz7.zzzw.zwzz.ddz.z..zgz.wzbzz.dgzrzzw.zzdddz..d.zggzzwzz.bzd' +
+    'd14.zzzzw.gbzr.zggzzzrzgzdzwz.zzzzbzrzz.wz...zw..zzz..wzrrg...dgz7.zz.ddwzd7.g4.wzzg.zzzzrzzrdzzzzz4.w.z46.dw.z.wwwwzg.zzgwzzw.zzgz.b.z.zw...dw4.z.dz.' +
+    'bz8.w12.w...wzw..z.zzr.zgzzzzr.rrrzzzzzzzz.d5.zr.zwzw..wz').replace(/(\d+)\./g, (_, n) => '.'.repeat(+n));
+  let roofNo = new Map();   // (this build's)
+  const ROOFS = { w: [0.8, 0.79, 0.74], z: [0.63, 0.64, 0.63], d: [0.52, 0.49, 0.44], r: [0.56, 0.26, 0.2], b: [0.31, 0.41, 0.52], g: [0.33, 0.43, 0.33] }, SHARES = 'wwwzzzzzzzzzdddrrggb';
+  const roofOf = (b) => { const c = ROOF[roofNo.get(b.x + ',' + b.z)]; return ROOFS[c && c !== '.' ? c : SHARES[Math.floor(rpHash(Math.round(b.x * 10), Math.round(b.z * 10)) * SHARES.length)]]; };
+  const sheets = (n, R, b) => { R(); const rf = vary(roofOf(b), R, 0.08), old = R() < 0.3; return Array.from({ length: n }, () => sh(old ? mix(rf, RUST, 0.6 * R() * R()) : rf, 0.92 + 0.14 * R())); };   // (a roof's sheets: more or less rusty ones on an old roof)
   // a quad with its own colour at the bottom and at the top, seen from the side (ox, oz): a, b its foot, c above b, d above a
   function quadG(g, a, b, c, d, ox, oz, c0, c1) {
     const out = (c[1] - b[1]) * ((b[0] - a[0]) * oz - (b[2] - a[2]) * ox) > 0;
@@ -860,7 +921,7 @@
       for (let j = 0; j < n; j++) { const u = -hl + 0.1 + j * (b.L - 0.2) / (n - 1), y = Math.min(G(u, vo), F0) - 0.2; bar(u, y, vo, 0.13, yT - y, 0.13, FRAME, true); }
       for (let fl = 0; fl < nF; fl++) { const y = F0 + fl * FL; bar(0, y - 0.16, f * (hw - vd / 2), b.L, 0.16, vd, deck); if (fl || F0 - G(0, vo) > 0.6) for (const h of [0.5, 0.92]) bar(0, y + h, vo, b.L, 0.06, 0.06, FRAME, true); }
     } else if (open) for (let j = 0; j < 8; j++) { const v = f * (hw + 0.2 + 0.3 * j), y = F0 - 0.19 * j, gy = G(ud, v); if (y <= gy + 0.02) break; bar(ud, gy - 0.2, v, 1.3, y - gy + 0.2, 0.32, [0.66, 0.65, 0.62], true); }
-    const ov = far ? 0.4 : 0.55, rise = Math.min(b.W, 14) * 0.24, yR = yT + 0.12 + rise, V = hw + ov, E = hl + ov, yE = yR - rise / hw * V, n = Math.max(2, Math.round(2 * E / (far ? 2.6 : 0.95))), cl = sheets(2 * n, R), in0 = p(0, yT - 3, 0), up = p(0, yR + 6, 0);
+    const ov = far ? 0.4 : 0.55, rise = Math.min(b.W, 14) * 0.24, yR = yT + 0.12 + rise, V = hw + ov, E = hl + ov, yE = yR - rise / hw * V, n = Math.max(2, Math.round(2 * E / (far ? 2.6 : 0.95))), cl = sheets(2 * n, R, b), in0 = p(0, yT - 3, 0), up = p(0, yR + 6, 0);
     for (const o of [-1, 1]) {
       for (let j = 0; j < n; j++) { const u0 = -E + 2 * E * j / n, u1 = u0 + 2 * E / n, cs = cl[j + (o > 0 ? n : 0)];
         for (let i = 0; i < ribs; i++) { const a = lerp(u0, u1, i / ribs), e = lerp(u0, u1, (i + 1) / ribs), w = mix(cs, DUST, 0.3); g.quadO(p(a, yE, o * V), p(e, yE, o * V), p(e, yR, 0), p(a, yR, 0), null, in0, null, [sh(w, 1.06), sh(w, 0.84), sh(cs, 0.88), sh(cs, 1.08)]); }
@@ -889,7 +950,7 @@
       const a = W[(i + n - 1) % n], h = W[(i + 1) % n], l1 = Math.hypot(x[0] - a[0], x[1] - a[1]) || 1, l2 = Math.hypot(h[0] - x[0], h[1] - x[1]) || 1, n1 = [(x[1] - a[1]) / l1, (a[0] - x[0]) / l1], n2 = [(h[1] - x[1]) / l2, (x[0] - h[0]) / l2];
       const mx = n1[0] + n2[0], mz = n1[1] + n2[1], ml = Math.hypot(mx, mz) || 1, d = Math.min(0.9, 0.5 / Math.max(0.2, (mx * n1[0] + mz * n1[1]) / ml)); return [x[0] + mx / ml * d, x[1] + mz / ml * d];
     });
-    const st = 1.05, k0 = Math.floor((u0 - 1) / st), nK = Math.ceil((u1 + 1) / st) - k0, cl = sheets(2 * nK, R), below = [Q[0], yT - 6, Q[2]], above = [Q[0], yT + 40, Q[2]], fan = (o, y, col, ins) => { for (let i = 2; i < o.length; i++) g.triO(p(o[0], Y(o[0]) + y), p(o[i - 1], Y(o[i - 1]) + y), p(o[i], Y(o[i]) + y), col, ins); };
+    const st = 1.05, k0 = Math.floor((u0 - 1) / st), nK = Math.ceil((u1 + 1) / st) - k0, cl = sheets(2 * nK, R, b), below = [Q[0], yT - 6, Q[2]], above = [Q[0], yT + 40, Q[2]], fan = (o, y, col, ins) => { for (let i = 2; i < o.length; i++) g.triO(p(o[0], Y(o[0]) + y), p(o[i - 1], Y(o[i - 1]) + y), p(o[i], Y(o[i]) + y), col, ins); };
     for (const t of THREE.ShapeUtils.triangulateShape(K.map(q => new THREE.Vector2(q[0], q[1])), [])) for (const o of [-1, 1]) {
       const h = cut(t.map(i => K[i]), 0, o, o * vm); if (h.length < 3) continue; fan(h, -0.12, sh(wl, 0.5), above);
       for (let k = 0; k < nK; k++) for (let i = 0; i < rib; i++) fan(cut(cut(h, -1, 0, -(k0 + k + i / rib) * st), 1, 0, (k0 + k + (i + 1) / rib) * st), 0, rib > 1 ? sh(cl[k + (o > 0 ? nK : 0)], i ? 0.9 : 1.05) : cl[k + (o > 0 ? nK : 0)], below);
@@ -900,8 +961,11 @@
   const ex0 = L.extra;
   L.extra = function (k) {
     if (ex0) ex0.call(this, Object.assign({}, k, { onSide: () => [1e7, 1e7, -1] }));   // (js/world-realizem8.js strews its faceted bushes and pointed clumps by `onSide`: this track has its own, below)
-    const { scen, excluded, onSide, P } = k, def = T.def, leaves = leafMaterial(k.out); cells = leaves ? new Map() : null;
+    const { scen, excluded, onSide, P } = k, def = T.def, leaves = leafMaterial(k.out); roofNo = new Map((def.bld || []).map((b, i) => [b[0] + ',' + b[1], i])); cells = leaves ? new Map() : null;
     { const RB = rng(L.seed + 29); shaped.forEach(({ b, r }) => shapedHouse(scen.get(b.x, b.z), b, r, RB)); plain.forEach(({ b, f, far }) => house(scen.get(b.x, b.z), b, f, far, RB)); if (k.out) k.out.shaped = shaped.length; }   // (the houses: in the chunk the shared pass draws a house in)
+    // the asphalt (its side roads' strips, clones of its material, too): sun-bleached, a warm pale grey, never bluish: 0.9 : 1 : 0.77 and 1.6 to 2 times as bright as the forest in the same Sentinel-2 pictures
+    { const am = k.out && k.out.asphaltMat, seen = new Set(); if (am && am.color) { const tint = (m) => { if (m && m.color && !seen.has(m)) { seen.add(m); m.color.setRGB(1.13, 1.06, 0.93); } }; tint(am); k.root.traverse((o) => { if (!o.isMesh || !o.userData.stranska) return; tint(o.material);
+      const c = o.geometry.attributes.color, q = c && c.array; if (q) for (let j = 0; j < q.length; j += 3) { const g = Math.max(0, Math.min(1, (q[j] - 0.95) / 0.35)); if (g > 0) { q[j] *= 1 - 0.2 * g; q[j + 1] *= 1 - 0.14 * g; q[j + 2] *= 1 - 0.03 * g; } } }); } }   // (the gravel drives keep their own pale grey-brown)
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && (!g.empty || g.skala) ? g : null; };   // (g.skala: a chunk that only a left-out boulder would have filled)
     let seed = 6791; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
