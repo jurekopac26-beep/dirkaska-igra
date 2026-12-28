@@ -144,6 +144,40 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   - **Barva tal po satelitu.** Tla so bila povsod enako zlato rumena. Zdaj imata odtenek in svetlost pobočij krajevno vrednost: mediana treh jasnih novembrskih posnetkov Sentinel-2 (15. 11. 2023, 29. 11. 2024, 19. 11. 2025; 10 m), samo trava, grmišče in golo (ESA WorldCover), mreža 40 m do 400 m od ceste (`tools/isuna/barve.py`). Začetek proge je rdečkasto rjav, sredina bolj siva in zelenkasta, pobočja so temnejša od njiv. Enak odtenek dobijo bankina in delno rastline.
   - **Strnišče, suha trava in listje** so manj rumeni: njive so v posnetkih sivkasto slamnate (R : G : B približno 1 : 0,92 : 0,8). **Ocena:** delež odtenka pri bankini (75 %) in rastlinah (35 %).
   - **Omejitve:** posnetek vidi 10 m naenkrat, zato drobni vzorec (šopi, zemlja med travo) ostaja domneva; barva reke ni spremenjena, ker je v pasu ob cesti premalo celic vode.
+  - **Meritve** (844 × 390, kamera za avtom, avto stoji, računalnik brez grafične kartice, `main` `35b6786d4` in ta krog izmenoma, mediana, 5 krogov). Odstopanje +15,2 % (SREDNJA, 2100 m, dež) je bilo šum: dve ponovitvi po 11 krogov sta dali +6,4 in +7,0 %. Na 2600 m so ponovitve SREDNJE dale od +9,6 do +10,2 %.
+
+    | kakovost | mesto | suho: ms, main → zdaj | razlika | dež: ms | razlika | klici (suho) | oglišča, tisoč (suho) |
+    |---|---|---|---|---|---|---|---|
+    | NIZKA | 700 m | 148 → 152 | +2,4 % | 152 → 160 | +4,9 % | 95 → 83 | 288 → 251 |
+    | NIZKA | 900 m | 146 → 147 | +1,3 % | 151 → 157 | +3,6 % | 90 → 77 | 302 → 252 |
+    | NIZKA | 1200 m | 154 → 155 | +0,6 % | 162 → 158 | −2,0 % | 97 → 89 | 358 → 331 |
+    | NIZKA | 1560 m | 172 → 161 | −6,3 % | 179 → 168 | −6,0 % | 101 → 91 | 408 → 383 |
+    | NIZKA | 2100 m | 172 → 181 | +5,0 % | 177 → 184 | +4,1 % | 89 → 88 | 297 → 318 |
+    | NIZKA | 2600 m | 145 → 157 | +8,2 % | 153 → 163 | +6,1 % | 85 → 84 | 264 → 287 |
+    | NIZKA | 2750 m | 150 → 159 | +5,6 % | 158 → 166 | +5,5 % | 90 → 89 | 256 → 269 |
+    | NIZKA | 3100 m | 159 → 165 | +3,6 % | 166 → 173 | +4,6 % | 85 → 84 | 231 → 250 |
+    | NIZKA | 3420 m | 157 → 165 | +5,1 % | 162 → 172 | +5,5 % | 77 → 78 | 230 → 245 |
+    | NIZKA | 3640 m | 154 → 161 | +4,9 % | 160 → 168 | +5,5 % | 99 → 99 | 281 → 344 |
+    | SREDNJA | 700 m | 165 → 174 | +5,3 % | 169 → 179 | +6,0 % | 90 → 87 | 301 → 323 |
+    | SREDNJA | 900 m | 163 → 167 | +2,3 % | 169 → 170 | +0,8 % | 90 → 82 | 354 → 333 |
+    | SREDNJA | 1200 m | 170 → 173 | +1,5 % | 184 → 180 | −2,3 % | 97 → 95 | 439 → 437 |
+    | SREDNJA | 1560 m | 190 → 178 | −6,0 % | 198 → 184 | −7,3 % | 103 → 96 | 457 → 448 |
+    | SREDNJA | 2100 m | 191 → 207 | +8,2 % | 201 → 232 | +15,2 % | 87 → 87 | 344 → 389 |
+    | SREDNJA | 2600 m | 164 → 180 | +10,0 % | 172 → 182 | +6,4 % | 86 → 86 | 315 → 353 |
+    | SREDNJA | 2750 m | 165 → 176 | +6,8 % | 173 → 183 | +5,8 % | 90 → 90 | 330 → 369 |
+    | SREDNJA | 3100 m | 174 → 186 | +6,7 % | 179 → 190 | +6,1 % | 87 → 87 | 280 → 321 |
+    | SREDNJA | 3420 m | 175 → 188 | +7,8 % | 177 → 192 | +8,1 % | 81 → 81 | 280 → 310 |
+    | SREDNJA | 3640 m | 170 → 182 | +7,0 % | 176 → 191 | +8,2 % | 105 → 105 | 334 → 411 |
+    | VISOKA | 700 m | 214 → 210 | −2,0 % | 211 → 212 | +0,4 % | 115 → 97 | 521 → 373 |
+    | VISOKA | 900 m | 208 → 202 | −3,3 % | 207 → 198 | −4,5 % | 113 → 89 | 569 → 379 |
+    | VISOKA | 1200 m | 232 → 212 | −8,5 % | 231 → 210 | −9,1 % | 119 → 104 | 620 → 492 |
+    | VISOKA | 1560 m | 258 → 221 | −14,4 % | 252 → 219 | −13,0 % | 129 → 111 | 661 → 558 |
+    | VISOKA | 2100 m | 233 → 253 | +8,6 % | 231 → 249 | +7,7 % | 107 → 107 | 506 → 551 |
+    | VISOKA | 2600 m | 196 → 213 | +8,8 % | 189 → 205 | +8,4 % | 109 → 109 | 457 → 495 |
+    | VISOKA | 2750 m | 212 → 225 | +6,3 % | 207 → 223 | +7,7 % | 109 → 109 | 491 → 529 |
+    | VISOKA | 3100 m | 208 → 220 | +6,0 % | 204 → 220 | +7,6 % | 103 → 103 | 355 → 396 |
+    | VISOKA | 3420 m | 210 → 224 | +6,3 % | 202 → 215 | +6,7 % | 94 → 94 | 336 → 362 |
+    | VISOKA | 3640 m | 210 → 228 | +8,8 % | 207 → 217 | +5,2 % | 118 → 118 | 395 → 472 |
 
 - **Potok in mostiček pred zadnjimi hišami (21. 12. 2026)** (`js/world-isuna-potok.js`, po OpenStreetMap): potok OSM w560265854 priteče s pobočja na levi, gre pri ~3873 m dirke pod cesto in se ob njej na desni spusti v Paro Chhu (186 m narisanih; širina ni označena: 1,5 m vode v 3 m prodnate struge je privzeto). Most w615398503 (cesta sama, ~24 m, brez širine in ograje v OSM) ima nizek kamnit zidec ob asfaltu od ~3867 do ~3903 m, prekinjen pri ustju stranske ceste. Možnosti `?isunaMost=`: a) rob 14 cm, b) kamnit zidec 50 cm (narisan, odločitev 21. 12.), c) brez roba; zidec še nima trka, avto pelje skozenj; po odločitvi 21. 12. se bo od njega odbil (ločena naloga za trke, `docs/vrsta.md`). Samo okolica: brez novih `def.riverBeds` in `def.bridges`, zato vožnja, fizika in pregrade ostanejo iste. Pot za ciljnimi hišami (w1117014045, prvih 115 m, od ~3640 m dirke levo, 41–108 m od ceste in 5–17 m višje) riše `js/world-isuna-obcestje.js`; s ceste je skoraj ni videti. Komentator pri ~3890 m zdaj pove »levo« (cesta je na levi). Slike: `docs/slike/isuna/potok-*.webp`, možnosti `most-3870m-a|b|c.webp`.
 - **Približki:** drevesa, grmovje, skale in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij; most poenostavljen (brez notranjosti stolpov in molilnih koles); oblika brvi je privzeta (OSM ima samo črto: portala, vrvi, širina in zastavice po navadi butanskih visečih brvi); daljnovod 66 kV (OSM w371631982) ni narisan, njegovi stebri so 88–297 m od ceste, žice najbližje ~39 m (levo pri ~2976 m), ceste ne prečka; število nadstropij hiš je ocenjeno po tlorisu, obris Tamchoga je privzet (OSM ima samo točko), lege zastavic (tudi manidar ob cesti) in polja teras so približne (nizi med svetišči in drogovi, polja po rastrskih pasovih WorldCover, ne po resničnih mejah); glasnost reke in vetra je ocena.
