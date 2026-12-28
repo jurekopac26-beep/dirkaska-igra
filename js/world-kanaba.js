@@ -192,7 +192,9 @@
     }
     root.traverse((m) => { const e = m.isInstancedMesh && by.get(m.geometry.attributes.position); if (!e) return;
       const s = m.geometry.boundingSphere, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius };
-      if (e.at) { const mk = (ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }; Object.assign(o, { full: mk(e.full), far: mk(e.far), mat: m.material }); m.geometry = o.full; }
+      if (e.at) { const mk = (ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }; Object.assign(o, { full: mk(e.full), far: mk(e.far), mat: m.material }); m.geometry = o.full;
+        let gone = false; const free = (g) => () => { if (gone) return; gone = true; g.dispose(); for (const q of [o.mat, e.mat]) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shape of the pair goes with it)
+        o.full.addEventListener('dispose', free(o.far)); o.far.addEventListener('dispose', free(o.full)); }
       L.push(o); });
     const prev = out.dyn.afterCam; out.farLeaves = L.length;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;

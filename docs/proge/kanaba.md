@@ -271,4 +271,4 @@ Izmenično, riše samo ena stran, 844 × 390, programsko risanje, mediana (NIZKA
 | 4000 m | 95 ms | 81 ms | ×0,85 | 174 ms | 174 ms | ×1,00 |
 | 4600 m | 64 ms | 48 ms | ×0,75 | 119 ms | 114 ms | ×0,96 |
 
-Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m, lom ograje pri 4350 m (je tudi na `main`), gozd pri 1700 m na VISOKI.
+Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m in lom ograje pri 4350 m (oboje je tudi na `main`), gozd pri 1700 m na VISOKI.
