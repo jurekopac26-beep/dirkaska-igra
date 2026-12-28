@@ -122,3 +122,13 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 - **Samostojna drevesa** (OSM). **Prej:** gladke krogle. **Zdaj:** listnata krošnja kot pri drevesih med grmovjem; lega in višina 6 m sta isti (izbira uporabnika 25. 11.). Tudi druge samostojne krošnje in temni grmi na tratah (1200, 1420, 1860, 2800 m) so iz listov.
 - **Mehke sence.** Trava ob vznožju ograj je temnejša (do 26–38 %, izgine v 1,6 m); pod robnimi in samostojnimi krošnjami je mehka temna lisa, vidna tudi brez karte senc (NIZKA). Jakost je **predpostavka**.
 - **Odtenek trave** je isti: množilnik znotraj dovoljene razlike 0,005 (`tools/quezaltepeque/mnozilnik.mjs`).
+
+## Značaj kraja: stara lava in suha doba (28. 12. 2026)
+
+Četrti krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepeque.js`); trasa, višine, širine, ograje, kamera in fizika so iste. Ognjenik s kamere za avtom ni viden, zato je značaj ob cesti. Na `main` gre šele po neodvisnem pregledu in uporabnikovem »ok« slik.
+
+- **Bloki lave.** **Prej:** lava ob progi je bila gladka ploskev s sliko kamenja. **Zdaj:** iz nje štrlijo oglati bloki, visoki do ~2,5 m, najbolj pri 480, 600 in 1200 m (`qzBlocks`); lege lave so iz OSM. Da so v okolici tokovi grobe lave aa, povedo opisi ognjenika San Salvador (Smithsonian, VolcanoDiscovery), prebrani samo v izsekih iskalnika. **Predpostavke:** velikost, gostota in barva blokov; da je lava ob progi iz istega toka, ni potrjeno.
+- **Suha doba.** **Prej:** vse krošnje enako olivne. **Zdaj:** del dreves in grmov odvrže liste ali jih ima svetlo rjave, drugi ostanejo zeleni (`qzGol`, `qzSuh`). **Predpostavka:** delež (36 %) in katere rastline; vrst viri ne povedo.
+- **Tla pod krošnjami** so temnejša tudi brez karte senc (`colMod`).
+- **Hitrost.** Listje ne sprejema več senc iz karte, sence mečejo samo krošnje ob robu goščave, slike lave in listja so brez anizotropije, na NIZKI je šopov manj. Tretji krog je bil proti `main` počasnejši do 42 % (NIZKA) in 46 % (VISOKA), zdaj do 9 % in 11 % (programsko risanje, osem mest kroga).
+- **Obremenitev** (`PERF_ONLY=quezaltepeque`): v povprečju 203 klice in 506 tisoč oglišč, v najbolj obremenjeni sliki 227 in 593 tisoč.

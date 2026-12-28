@@ -33,6 +33,9 @@
   const QZ_LEAF = { tree: [0.238 / 0.18, 0.242 / 0.257, 0.195 / 0.173], shrub: [0.256 / 0.184, 0.25 / 0.268, 0.203 / 0.18] };
   const qzLeaf = (c, k) => (qzDry ? c.map((v, i) => v * QZ_LEAF[k][i]) : c);
   const qzDryOf = (c, T) => { const A = [0.345, 0.486, 0.22], L = lum([c[0] * A[0], c[1] * A[1], c[2] * A[2]]); return T.map((v, i) => L * v / A[i]); };   // (a ground multiplier with the tint T, unit luma, at c's brightness over the builder's grass picture, js/world.js nrGrassTex's average)
+  // the dry season by the plant: some shed their leaves (pale brown, the crown thin), the others keep them (greener), as in a tropical savanna;
+  // which and how many (QZ_GOL of them) is ours, the mean of all stays the satellite's (QZ_LEAF)
+  const QZ_GOL = 0.36, QZ_SUH = [1.34, 1.1, 1.16], qzGol = (h) => qzDry && h < QZ_GOL, qzSuh = (c, h) => (qzDry ? c.map((v, i) => v * (h < QZ_GOL ? QZ_SUH[i] : (1 - QZ_GOL * QZ_SUH[i]) / (1 - QZ_GOL))) : c);
   const QZ_DRYN = { grass: QZ_DRY.grass.map(v => v / lum(QZ_DRY.grass)), shrub: QZ_DRY.shrub.map(v => v / lum(QZ_DRY.shrub)) };   // (unit luma)
   const { GB, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrNear, puff, rng, sstep } = API;
   // the text boards: place names (the town by the circuit, the country, the department, the towns round the valley and the volcano), the
@@ -314,7 +317,36 @@
       const v = val[k] * m * 255, b = sstep(0.7, 0.95, tint[k]);
       d[k * 4] = Math.min(255, v * lerp(1, 1.02, b)); d[k * 4 + 1] = Math.min(255, v * lerp(0.975, 0.93, b)); d[k * 4 + 2] = Math.min(255, v * lerp(0.97, 0.86, b)); d[k * 4 + 3] = 255;
     }
-    x.putImageData(img, 0, 0); qzRockT = new THREE.CanvasTexture(c); qzRockT.wrapS = qzRockT.wrapT = THREE.RepeatWrapping; qzRockT.anisotropy = 4; return qzRockT;
+    x.putImageData(img, 0, 0); qzRockT = new THREE.CanvasTexture(c); qzRockT.wrapS = qzRockT.wrapT = THREE.RepeatWrapping; return qzRockT;
+  }
+  // the plants' and the rock's meshes, drawn before the ground: what they hide of it (most of what lies behind the barriers) is not shaded at all.
+  // The leaves take no shadows from the map: their own dark feet and hollows and the dark ground in the thickets (colMod) are their shade, and it is
+  // most of what the thickets cost; the rock takes them, but on NIZKA (qzLow)
+  let qzLow = false;
+  const qzMesh = (m, name, root) => { m.renderOrder = -0.5; m.receiveShadow = !qzLow && name !== 'quezaltepeque grmovje' && name !== 'quezaltepeque drevesa'; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); return m; };
+  /* blocks of the flow standing on its rubble, as an aa flow carries them: broken, leaning, up to some 2.5 m over the rock round them, lower by the
+     barrier. Where the rock is and that it is aa: sources; each block's place, size and shape: ours; the tops paler and a little greenish (lichens). [five corners at the foot, four of them carried up to a slanted top] */
+  function qzBlocks(parts, vergeAt, bad, st) {
+    const G = 3.6, T = API.T; st.bloki = 0;
+    const seen = qzBand(G, (at) => [3, 10, 18].some((ex) => { const p = at(ex); return qzLava(p[0], p[1]) > 0.2; }) ? 22 : 0);
+    for (const key of seen.keys()) {
+      const [a, b] = cellOf(key), H = (k) => hash3(a, b, 200 + k); if (H(0) > 0.62) continue;
+      const x = (a + 0.15 + 0.7 * H(1)) * G, z = (b + 0.15 + 0.7 * H(2)) * G, n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, near = sstep(1.8, 9, dd), R = lerp(0.6, 2, H(3) * H(3)) * lerp(0.6, 1, near), e = qzRockE(x, z, dd);
+      if (dd < R * 1.3 + 0.7 || dd > 23 || e < 0.35 || bad(x, z, R)) continue;
+      const g = parts.get(Math.floor(x / 160) + ',' + Math.floor(z / 160)); if (!g) continue;   // (in the rock's own meshes: no draw call more)
+      const y = Math.max(nrGround(x, z), dd < 3.4 ? T.hy[n.i] + vergeAt(n.i, n.lat > 0 ? 1 : -1, n.d) : -99) + qzRockH(x, z, dd, e, 0.3) - 0.35, h = 0.35 + R * lerp(0.7, 1.5, H(4)) * lerp(0.55, 1, near), t0 = H(5) * TAU, lx = (H(6) - 0.5) * R, lz = (H(7) - 0.5) * R, f = 0.86 + 0.3 * H(8), B = [], U = [];
+      for (let k = 0; k < 5; k++) {
+        const w = t0 + (k + 0.5 * H(10 + k)) / 5 * TAU, c = Math.cos(w), s = Math.sin(w), q = R * (0.8 + 0.4 * H(16 + k)), o = q * lerp(0.35, 0.8, H(22 + k));
+        B.push([x + c * q, y, z + s * q, 0.5]); U.push([x + c * o + lx, y + h * lerp(0.62, 1.05, H(28 + k)), z + s * o + lz, 1.3]);
+      }
+      const tri = (P, Q, S) => {
+        const ux = Q[0] - P[0], uy = Q[1] - P[1], uz = Q[2] - P[2], vx = S[0] - P[0], vy = S[1] - P[1], vz = S[2] - P[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+        const s = Math.abs(ny) > Math.max(Math.abs(nx), Math.abs(nz)) ? [0, 2] : Math.abs(nx) > Math.abs(nz) ? [2, 1] : [0, 1];
+        for (const q of [P, Q, S]) { const v = f * q[3]; g.p.push(q[0], q[1], q[2]); g.n.push(nx / l, ny / l, nz / l); g.u.push(q[s[0]] / ROCK_T + H(9), q[s[1]] / ROCK_T); const li = q[3] > 1 ? 0.06 : 0; g.c.push(v * (1 - li), v * 0.99, v * (0.975 - li)); }
+      };
+      for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; tri(B[k], U[k], U[j]); tri(B[k], U[j], B[j]); if (k > 1) tri(U[0], U[k], U[k - 1]); }
+      st.bloki++;
+    }
   }
   function qzRock({ root, naCesti, excluded, vergeAt }, st) {
     const T = API.T, P = API.NR, S = ROCK_S, nodes = new Map(), parts = new Map();
@@ -349,10 +381,11 @@
         st.lava++;
       }
     }
+    qzBlocks(parts, vergeAt, (x, z, r) => excluded(x, z) || !!(naCesti && naCesti(x, z, r + 0.4)), st);
     const mat = new THREE.MeshLambertMaterial({ map: qzRockTex(), vertexColors: true });
     for (const g of parts.values()) {
       const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 3], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n));
-      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'quezaltepeque lava'; root.add(m);
+      qzMesh(new THREE.Mesh(geo, mat), 'quezaltepeque lava', root);
     }
   }
   /* ---- the scrub: what OSM maps as heath beside the lap is dense growth (WorldCover: trees; canopy heights mostly over 3 m) and on the old lava
@@ -370,7 +403,7 @@
       for (const dx of px < 9 ? [0, S] : px > S - 9 ? [0, -S] : [0]) for (const dy of py < 9 ? [0, S] : py > S - 9 ? [0, -S] : [0]) { x.beginPath(); x.ellipse(px + dx, py + dy, l, l * 0.46, a, 0, TAU); x.fill(); }
     }
     const im = x.getImageData(0, 0, S, S), d = im.data; for (let i = 0; i < d.length; i += 4) d[i + 3] = 102 + 153 * Math.min(1, Math.max(0, (d[i + 1] - 80) / 120)); x.putImageData(im, 0, 0);   // (the gaps between the leaves thinner: the rim of a shrub, whose vertices fade out, comes out ragged)
-    qzLeafT = new THREE.CanvasTexture(c); qzLeafT.wrapS = qzLeafT.wrapT = THREE.RepeatWrapping; qzLeafT.anisotropy = 4; return qzLeafT;
+    qzLeafT = new THREE.CanvasTexture(c); qzLeafT.wrapS = qzLeafT.wrapT = THREE.RepeatWrapping; return qzLeafT;
   }
   function qzScrub({ root, naCesti, excluded }, st, tr) {
     const P = API.NR, S = SCR_S, G = SCR_P, lava = !!(API.T.def.sk || {}).lava, bush = new Map(), nodes = new Map(), parts = new Map();
@@ -386,7 +419,7 @@
         const ls = lv * lerp(0.15, 1, near) * (1 - sstep(48, 58, dd)) * lerp(0.1, 0.8, sstep(0.45, 0.68, m)), h5 = hash3(a, b, 13);
         if (h5 < Math.max(hs, ls) && !excluded(x, z) && !(naCesti && naCesti(x, z, 1.6)) && !qzPit(x, z) && !(dd > 9 && cv > 0.55)) {   // (under the trees' crowns nobody sees them)
           const big = hash3(a, b, 14), k = lerp(0.6, 1, near) * (ls > hs ? 0.72 : 1);
-          v = [x, z, lerp(1.5, 2.35, hash3(a, b, 15)) * (0.6 + 0.4 * k), lerp(1.5, 3.5, big * big * 0.6 + big * 0.4) * k, LEAF[Math.floor(hash3(a, b, 16) * LEAF.length)], 0.86 + 0.28 * hash3(a, b, 17)];
+          v = [x, z, lerp(1.5, 2.35, hash3(a, b, 15)) * (0.6 + 0.4 * k), lerp(1.5, 3.5, big * big * 0.6 + big * 0.4) * k, qzSuh(LEAF[Math.floor(hash3(a, b, 16) * LEAF.length)], hash3(a, b, 18)), 0.86 + 0.28 * hash3(a, b, 17)];
         }
       }
       bush.set(key, v); return v;
@@ -422,7 +455,7 @@
     const mat = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
     for (const g of parts.values()) {
       const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', g.p, 3], ['normal', g.n, 3], ['color', g.c, 4], ['uv', g.u, 2]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); geo.setIndex(g.i);
-      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'quezaltepeque grmovje'; root.add(m);
+      qzMesh(new THREE.Mesh(geo, mat), 'quezaltepeque grmovje', root);
     }
   }
   /* ---- the trees among the scrub (the user's answer of 25. 12. to question 697, in place of the choice A of 8. 12.): where and how tall the open map of
@@ -526,7 +559,10 @@
           mvPosition.xy += d; mvPosition.z -= 0.2 * color.r; gl_Position = projectionMatrix * mvPosition; vUv = d / 4.2 + color.b;
         }`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKr;').replace('#include <map_fragment>',
-        'if (vKr.z < 0.0) diffuseColor.a = 0.5 * (texture2D(map, vUv).a + texture2D(map, vUv * 0.17).a) * (1.25 - 0.95 * length(vKr.xy));');
+        `if (vKr.z < 0.0) {
+          float r = length(vKr.xy); if (r > 0.99) discard;   // (the corners: cut away whatever the picture says)
+          diffuseColor.a = 0.5 * (texture2D(map, vUv).a + texture2D(map, vUv * 0.17).a) * (1.25 - 0.95 * r);
+        }`);
     };
     return m;
   };
@@ -543,19 +579,19 @@
       const i0 = g.p.length / 3; for (const [a, b] of [[-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1]]) { g.p.push(x, y, z); g.n.push(a, b, 0); g.c.push(R, V, o, -1); }
       g.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);   // (seen from the sun clockwise: the map of the shadows takes the back sides)
     };
-    const body = (g, x, y, z, R, V, m, c, k, out, H, id, low) => {   // (the picture: from the top down along the arc, on the sides round them)
+    const body = (g, x, y, z, R, V, m, c, k, out, H, id, low, op) => {   // (the picture: from the top down along the arc, on the sides round them)
       const i0 = g.p.length / 3, p = i0 + 1 + m, q = p + m + 1, ou = H(id + 15), ov = H(id + 23), v = (e, w, q, s, al, side) => {
         const a = Math.cos(e), b = Math.sin(e), o = R * a * out(w) * q, cw = Math.cos(w), sw = Math.sin(w), nx = a * cw / R, ny = (b + 0.7) / V, nz = a * sw / R, l = Math.hypot(nx, ny, nz), arc = (Math.PI / 2 - e) * (R + V) / 2 * q * UV;
-        g.p.push(x + o * cw, y + V * b * q, z + o * sw); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); if (side) g.u.push(ou + w * R * 0.9 * UV, ov + arc); else g.u.push(ou + cw * arc, ov + sw * arc);
+        g.p.push(x + o * cw, y + V * b * q, z + o * sw); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al * op); if (side) g.u.push(ou + w * R * 0.9 * UV, ov + arc); else g.u.push(ou + cw * arc, ov + sw * arc);
       };
       v(Math.PI / 2, 0, 1, 1, 1);
       for (const s of [0, 1]) for (let j = 0; j < m + s; j++) v(0.7, (j + 0.6 * H(id + j % m)) / m * TAU, 0.86 + 0.26 * H(id + 8 + j % m), 0.84, 0.66, s);
       for (let j = 0; j <= m; j++) v(low, (j + 0.5 + 0.6 * H(id + 16 + j % m)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j % m), 0.5, 0.28, 1);
       for (let j = 0; j < m; j++) g.i.push(i0, i0 + 1 + (j + 1) % m, i0 + 1 + j, p + j, p + j + 1, q + j, p + j + 1, q + j + 1, q + j);
     };
-    const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, H, id) => {   // (radius R, facing n)
+    const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, H, id, op) => {   // (radius R, facing n)
       const q = Math.hypot(nx, nz), ax = q > 1e-3 ? nz / q : 1, az = q > 1e-3 ? -nx / q : 0, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax, i0 = g.p.length / 3, up = 0.42 * R, ou = H(id), ov = H(id + 1), t0 = ou * 9;
-      g.p.push(x + nx * up, y + ny * up, z + nz * up); g.n.push(nx, ny, nz); g.c.push(c[0] * k * 1.1, c[1] * k * 1.09, c[2] * k * 1.05, 1); g.u.push(ou, ov);
+      g.p.push(x + nx * up, y + ny * up, z + nz * up); g.n.push(nx, ny, nz); g.c.push(c[0] * k * 1.1, c[1] * k * 1.09, c[2] * k * 1.05, op); g.u.push(ou, ov);
       for (let j = 0; j < m; j++) {
         const t = t0 + (j + 0.5 * H(id + 2 + j)) / m * TAU, s = Math.cos(t), w = Math.sin(t), h = H(id + 9 + j), rr = R * (0.78 + 0.44 * h), dn = 0.2 * R * h, dx = ax * s + bx * w, dy = by * w, dz = az * s + bz * w, mx = 0.5 * nx + 0.85 * dx, my = 0.5 * ny + 0.85 * dy + 0.1, mz = 0.5 * nz + 0.85 * dz, l = Math.hypot(mx, my, mz) || 1;
         g.p.push(x + dx * rr - nx * dn, y + dy * rr - ny * dn, z + dz * rr - nz * dn); g.n.push(mx / l, my / l, mz / l); g.c.push(c[0] * k * 0.74, c[1] * k * 0.76, c[2] * k * 0.74, 0.2); g.u.push(ou + s * rr * UV, ov + w * rr * UV); g.i.push(i0, i0 + 1 + j, i0 + 1 + (j + 1) % m);
@@ -563,22 +599,22 @@
     };
     for (const t of tr.list) {
       const key = Math.floor(t.x / 160) + ',' + Math.floor(t.z / 160); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
-      const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), leaf = LF[Math.floor(H(72) * LF.length)], sh = 0.88 + 0.22 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
+      const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), gol = qzGol(H(78)), al = gol && lod < 2 ? 0.66 : 1, leaf = qzSuh(LF[Math.floor(H(72) * LF.length)], H(78)), sh = 0.88 + 0.22 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
       const K = QZ_KR[t.sh], two = K.b.length > 1, tw = 0.017 * h + 0.04, F = [x + (H(76) - 0.5) * 0.12 * h, y + lerp(0.26, 0.4, H(75)) * h, z + (H(77) - 0.5) * 0.12 * h]; let id = 80;
       if (!lod) limb(g.W, [x, y - 0.4, z], F, tw * 1.3, tw * 0.85, 4, bark);
       for (const [ox, oz, cy, vy, s] of K.b) {
         const R = r * s, V = vy * h * (lod ? 1.2 : 1), bx = x + (ox * cr - oz * sr) * r, by = y + cy * h - (lod ? 0.2 * vy * h : 0), bz = z + (ox * sr + oz * cr) * r, p1 = H(id) * TAU, p2 = H(id + 1) * TAU, out = (w) => 1 + 0.18 * Math.sin(2 * w + p1) + 0.12 * Math.sin(3 * w + p2);
-        const n = Math.max(1, Math.round([8, 5, 3, 1][lod] * (two ? 0.62 : 1))), s0 = lod ? 0.1 : -0.15, S0 = [0.5, 0.55, 0.62, 0.62][lod] * Math.pow(R, 0.65) * Math.pow(V, 0.35); id += 2;
-        body(g.L, bx, by, bz, R * 0.84, V * 0.86, [7, 6, 5, 5][lod], leaf, sh, out, H, id, lod ? -0.3 : -0.62); id += 32;
+        const n = Math.max(1, Math.round((qzLow ? [6, 3, 2, 1] : [8, 5, 3, 1])[lod] * (two ? 0.62 : 1))), s0 = lod ? 0.1 : -0.15, S0 = [0.5, 0.55, 0.62, 0.62][lod] * Math.pow(R, 0.65) * Math.pow(V, 0.35); id += 2;
+        body(g.L, bx, by, bz, R * 0.84, V * 0.86, [7, 6, 5, 5][lod], leaf, sh, out, H, id, lod ? -0.3 : -0.62, al); id += 32;
         for (let k = 0; k < n; k++, id += 24) {
           const se = lerp(0.95, s0, (k + 0.2 + 0.6 * H(id)) / n), ce = Math.sqrt(1 - se * se), w = p1 + k * 2.4 + (H(id + 1) - 0.5) * 0.9, q = lerp(0.74, 0.9, H(id + 2)), cw = Math.cos(w), sw = Math.sin(w);
           let nx = ce * cw / R, ny = se / V, nz = ce * sw / R, l = Math.hypot(nx, ny, nz); nx = nx / l + (H(id + 3) - 0.5) * 0.6; ny = ny / l + 0.2; nz = nz / l + (H(id + 4) - 0.5) * 0.6; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
           let X = bx + R * ce * q * out(w) * cw - x, Z = bz + R * ce * q * out(w) * sw - z, d = Math.hypot(X, Z); if (d > 0.84 * r) { X *= 0.84 * r / d; Z *= 0.84 * r / d; d = 0.84 * r; }
           const S = Math.min(S0 * lerp(0.74, 1.26, H(id + 5)), (1.2 * r - d) / (1.2 * Math.max(0.35, ny))), Y = by + Math.min(V * q * se, V - 0.42 * S * ny);
-          tuft(g.L, x + X, Y, z + Z, nx, ny, nz, S, leaf, sh * lerp(0.76, 1.08, sstep(-0.2, 0.8, se)) * (0.88 + 0.24 * H(id + 6)), lod ? 5 : 6, H, id + 7);
+          tuft(g.L, x + X, Y, z + Z, nx, ny, nz, S, leaf, sh * lerp(0.76, 1.08, sstep(-0.2, 0.8, se)) * (0.88 + 0.24 * H(id + 6)), lod ? 5 : 6, H, id + 7, al);
           if (!lod && k >= n - (two ? 2 : 3)) limb(g.W, F, [x + X * 0.8, Y - 0.2 * S, z + Z * 0.8], tw * 0.6, tw * 0.22, 3, bark);
         }
-        if (lod < 2) shade(g.W, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
+        if (t.e && t.dd < 14) shade(g.W, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
       }
     }
     const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), sun = qzShade(), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
@@ -586,7 +622,7 @@
     for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.L, leaves, 'quezaltepeque drevesa']]) {
       if (!q.i.length) continue;
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
-      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+      const m = qzMesh(new THREE.Mesh(geo, mat), name, root);
       if (mat === wood) { m.castShadow = true; m.customDepthMaterial = sun; geo.computeBoundingSphere(); geo.boundingSphere.radius += 6; }   // (the squares reach out from the crowns' middles)
     }
     st.drevesa = tr.list.length;
@@ -722,6 +758,8 @@
             const g = qzDryOf(c, QZ_DRYN.grass), b = qzDryOf(c, QZ_DRYN.shrub), t = Math.min(1, fm + sc);
             for (let i = 0; i < 3; i++) c[i] = lerp(c[i], lerp(g[i], b[i], sc / (fm + sc)) / K[i], t);   // (/ K: Realizem G multiplies afterwards, as with the lava)
           }
+          const wd = sstep(2, 6, qzChm(x, z)) * sstep(3, 14, dd == null ? 99 : dd);   // (under the crowns: shade, whatever the hour)
+          if (wd > 0) for (let j = 0; j < 3; j++) c[j] *= 1 - 0.52 * wd;
           const lv = qzRockAt(x, z);   // (the old lava, from the barrier on: grey-brown rock, a little moss and grass in its cracks)
           if (lv > 0) { const r = 0.25 + 0.15 * P.n1(x * 2.6 + 30, z * 2.6 - 80) + 0.08 * m, g = 0.1 + 0.65 * qzPocket(x, z);
             c[0] = lerp(c[0], lerp(r * 2.1 / K[0], 0.76, g), lv); c[1] = lerp(c[1], lerp(r * 1.28 / K[1], 0.68, g), lv); c[2] = lerp(c[2], lerp(r * 2.45 / K[2], 0.55, g), lv); }   // (on the green ground colour: grey-brown)
@@ -730,7 +768,7 @@
   });
   World.keep('NR', 'quezaltepeque');   // (its grids kept between its builds; World.build frees the others')
   World.ext.quezaltepeque = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
-    qzDry = !!(opts && opts.season === 'winter');
+    qzDry = !!(opts && opts.season === 'winter'); qzLow = !!(opts && opts.tier === 0);
     return API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the builder a generator: the season on the world it builds, API.extThen)
     if (out && !out.ownSeason) { out.ownSeason = true; out.season = 'qz-' + (qzDry ? 'dry' : 'wet'); out.paintFor = (s) => 'qz-' + (s === 'winter' ? 'dry' : 'wet'); out.noSnow = true; }
     if (out) out.cloudTh = qzDry ? 0.1 : 0.2;   // (cloud shadows by the season: Sentinel-2 L2A, tile 16PBA, 2021–2025, the scenes' eo:cloud_cover on 741 days: ~52 % in the wet season (May–Oct), ~26 % in the dry (Nov–Apr); the wet keeps the default 0.2, the dry 0.2 × 26/52 = 0.1)
