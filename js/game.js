@@ -721,8 +721,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }
   }
   // the results of a big field (22 cars, the Nordschleife's 100), race and qualifying: the table scrolled so the player's own row is in the middle of it
-  function resMe() { const T = $('res-table'), w = T.parentElement, me = T.querySelector('tbody tr.me'); if (!w || !me) return;
+  function meMid(w) { const me = w && w.querySelector('tbody tr.me'); if (!me) return;
     w.scrollTop = 0; const a = w.getBoundingClientRect(), b = me.getBoundingClientRect(), y = b.top - a.top - (w.clientHeight - b.height) / 2; if (y > 0) w.scrollTop = y; }
+  function resMe() { meMid($('res-table').parentElement); }
+  // the championship's standings, 20 cars: the same (the final standings from the top: the place and the winner stand there)
+  function chMe() { const w = $('ch-body'); w.scrollTop = 0; if (!w.querySelector('.ch-final')) meMid(w); }
   function showScreen(name) {
     screen = name;
     if (name === 'results') $('res-view').classList.toggle('off', !(race && race.player) || !!(mp && mp.race));   // (Ogled vozila: the player's car; online the race goes on)
@@ -732,6 +735,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     fitSegs();
     if (name !== 'none') garSoon();   // (the garage loaded in the background, js/garage.js EMB)
     if (name === 'car') carTapLay();   // (the car's tap: over it once the screen is laid out)
+    if (name === 'champ') chMe();
     if (name === 'results') { resSave(); resPrvi(); lpRes(); svRes(); resMe(); Shramba.persist(); }   // (the offer to save the profile first: the table's height with it; the browser asked once a visit to keep the saved game, js/shramba.js)
     if (name === 'settings') { profNote(); svSet(); }
     if (name === 'title' || name === 'track') svFlush();   // (Svetovna lestvica: the queue sent when the menu opens)
@@ -4324,7 +4328,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         '<td class="pts">' + e.pts + '</td><td>' + (e.wins || '') + '</td><td>' + (lastR ? placeIn(lastR, e.key) : '\u2013') + '</td></tr>'; }).join('');
     $('ch-body').innerHTML = fin + chips + '<table class="ltab b"><thead><tr><th>#</th><th>' + tr('Voznik') + '</th><th>' + tr('Avto') + '</th><th>' + tr('Točke') + '</th><th>' + tr('Zmage') + '</th><th>' + tr('Zadnja') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
     $('ch-go').textContent = done ? tr('Novo prvenstvo') : tr('Naslednja dirka: {0}', trackName(d.tracks[next]));
-    $('ch-body').scrollTop = 0;
+    chMe();
   }
 
   /* ---------------- per-step race logic ---------------- */
