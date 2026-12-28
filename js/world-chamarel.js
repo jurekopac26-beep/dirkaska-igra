@@ -1407,7 +1407,7 @@
      its geometry, in place (the mesh, its instances and its shadow copy as they were). The chunks are known by their buffers: the builder's
      plants made again here (plant(kind, false)) and compared ---- */
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
-  const OCT_K = 1.17, FAR = { crown: 22, last: 80, tree: 90, shrub: 60, low: 50 };   // (OCT_K: the octahedron's mean outline as the icosahedron's, sqrt(2.39 / 1.73); FAR: metres)
+  const OCT_K = 1.17, FAR = { crown: 8, last: 80, tree: 90, shrub: 60, low: 50 };   // (OCT_K: the octahedron's mean outline as the icosahedron's, sqrt(2.39 / 1.73); FAR: metres)
   function oct(g, cx, cy, cz, r, sy, col, R, jit) {   // ico()'s smooth lump (ROCK_SMOOTH) as an octahedron: its 12 draws of R, its shading
     const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
     r *= OCT_K; const inn = [cx, cy, cz], vs = OCT_V.map((v, q) => [cx + v[0] * r * ks[q * 2], cy + v[1] * r * sy * ks[q * 2], cz + v[2] * r * ks[q * 2]]);
