@@ -248,23 +248,25 @@ Plazova in gola zemlja brega so kot v krogu 4 (videz plazov je odprta odločitev
 
 **Viri.** Novih virov ni: glina, skrilavec in stanje ceste so iz virov zgoraj. **Domneva**: velikost razpok, količina lišaja in mahu, trava med kolesnicami.
 
-**Čas sličice proti `main`** (`main` 091b87a; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran; vse v ms):
+**Nova svetloba (`main` 593f2a6, #2403).** `js/render-svetloba.js` vsako točko, temnejšo od najmanjše svetlosti `FLOOR`, dvigne nanjo; temna mesta med listi so bila vsa pod njo, zato so krošnje, breg in daljno pobočje postali ploske zelene lise. `vzorec()` v `js/world-tapini.js` najmanjšo svetlost upošteva za površino kot celoto (njena barva × povprečna svetlost slike), vzorec na njej pa ostane. Na NIZKI najmanjše svetlosti ni, zato tam ni spremembe.
+
+**Čas sličice proti `main`** (`main` 593f2a6; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran; vse v ms):
 
 | Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|---|---|
-| 60 m | 205 → 201 (−2 %) | 201 → 168 (−16 %) | 241 → 219 (−9 %) | 221 → 209 (−5 %) | 318 → 307 (−4 %) | 314 → 290 (−8 %) |
-| 88 m | 192 → 197 (+3 %) | 185 → 152 (−18 %) | 265 → 242 (−8 %) | 217 → 209 (−4 %) | 320 → 316 (−1 %) | 302 → 278 (−8 %) |
-| 150 m | 178 → 175 (−2 %) | 171 → 146 (−15 %) | 204 → 189 (−7 %) | 209 → 191 (−9 %) | 311 → 309 (−1 %) | 284 → 262 (−8 %) |
-| 290 m | 166 → 164 (−1 %) | 158 → 140 (−12 %) | 192 → 194 (+1 %) | 183 → 185 (+1 %) | 279 → 296 (+6 %) | 260 → 260 (0 %) |
-| 300 m | 170 → 157 (−7 %) | 166 → 134 (−19 %) | 203 → 205 (+1 %) | 188 → 185 (−2 %) | 276 → 283 (+3 %) | 287 → 279 (−3 %) |
-| 310 m | 170 → 155 (−9 %) | 164 → 132 (−19 %) | 198 → 189 (−4 %) | 183 → 177 (−3 %) | 298 → 299 (0 %) | 289 → 269 (−7 %) |
-| 430 m | 201 → 169 (−16 %) | 198 → 146 (−26 %) | 225 → 206 (−9 %) | 211 → 194 (−8 %) | 308 → 302 (−2 %) | 389 → 305 (−22 %) |
-| 485 m | 199 → 182 (−9 %) | 191 → 147 (−23 %) | 229 → 210 (−8 %) | 216 → 200 (−7 %) | 319 → 299 (−6 %) | 309 → 304 (−1 %) |
-| 596 m | 203 → 183 (−10 %) | 197 → 150 (−24 %) | 228 → 212 (−7 %) | 235 → 220 (−6 %) | 322 → 300 (−7 %) | 323 → 295 (−9 %) |
-| 700 m | 207 → 212 (+2 %) | 181 → 145 (−20 %) | 227 → 208 (−8 %) | 240 → 233 (−3 %) | 314 → 298 (−5 %) | 325 → 291 (−11 %) |
-| 850 m | 211 → 199 (−6 %) | 178 → 150 (−16 %) | 219 → 196 (−10 %) | 246 → 216 (−12 %) | 310 → 292 (−6 %) | 288 → 263 (−9 %) |
+| 60 m | 188 → 184 (−2 %) | 217 → 180 (−17 %) | 262 → 236 (−10 %) | 233 → 210 (−10 %) | 383 → 319 (−17 %) | 367 → 286 (−22 %) |
+| 88 m | 183 → 180 (−1 %) | 212 → 171 (−19 %) | 284 → 251 (−11 %) | 229 → 205 (−10 %) | 389 → 318 (−18 %) | 361 → 286 (−21 %) |
+| 150 m | 169 → 164 (−3 %) | 193 → 162 (−16 %) | 250 → 213 (−15 %) | 216 → 188 (−13 %) | 342 → 291 (−15 %) | 337 → 264 (−22 %) |
+| 290 m | 160 → 163 (+2 %) | 191 → 174 (−9 %) | 237 → 232 (−2 %) | 196 → 193 (−2 %) | 320 → 299 (−6 %) | 304 → 269 (−12 %) |
+| 300 m | 169 → 161 (−5 %) | 212 → 175 (−17 %) | 240 → 232 (−3 %) | 202 → 194 (−4 %) | 332 → 298 (−10 %) | 313 → 263 (−16 %) |
+| 310 m | 170 → 158 (−7 %) | 256 → 178 (−31 %) | 227 → 214 (−6 %) | 197 → 183 (−7 %) | 325 → 291 (−10 %) | 314 → 259 (−17 %) |
+| 430 m | 210 → 175 (−17 %) | 241 → 184 (−24 %) | 240 → 213 (−11 %) | 220 → 201 (−9 %) | 373 → 315 (−16 %) | 324 → 273 (−16 %) |
+| 485 m | 212 → 188 (−11 %) | 240 → 201 (−17 %) | 247 → 215 (−13 %) | 233 → 209 (−11 %) | 376 → 313 (−17 %) | 335 → 271 (−19 %) |
+| 596 m | 211 → 192 (−9 %) | 238 → 188 (−21 %) | 272 → 228 (−16 %) | 234 → 208 (−11 %) | 406 → 324 (−20 %) | 359 → 277 (−23 %) |
+| 700 m | 216 → 198 (−9 %) | 191 → 154 (−19 %) | 242 → 216 (−11 %) | 233 → 202 (−13 %) | 413 → 323 (−22 %) | 382 → 297 (−22 %) |
+| 850 m | 207 → 203 (−2 %) | 186 → 161 (−13 %) | 232 → 198 (−15 %) | 219 → 189 (−14 %) | 372 → 300 (−19 %) | 372 → 284 (−23 %) |
 
-NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 653; 150 m 149 → 150, 589 → 549; 430 m 140 → 143, 591 → 538; 700 m 131 → 135, 502 → 513. SREDNJA suho pri 290 m po 14 izmenjav: 192 → 195 (+2 %), z obrnjenim vrstnim redom strani 196 → 199 (+2 %).
+NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 653; 150 m 149 → 150, 589 → 549; 430 m 144 → 148, 594 → 549; 700 m 131 → 136, 502 → 513. SREDNJA suho z obrnjenim vrstnim redom strani (`main` → zdaj): 280 m 214 → 219 (+2 %), 290 m 216 → 215 (0 %), 300 m 225 → 212 (−6 %).
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog5-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
