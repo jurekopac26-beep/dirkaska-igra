@@ -445,9 +445,9 @@
       grav: ['diffuseColor.rgb *= ( 0.8 + 0.4 * z1.r ) * ( 0.86 + 0.28 * z2.b ) * mix( vec3( 1.0 ), vec3( 0.74, 0.78, 0.66 ), smoothstep( 0.56, 0.72, z2.r * 0.55 + z1.b * 0.45 ) );'] }[kind];
     m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
     if (kind === 'pave' || kind === 'line') m.userData.wet = true;   // (Render's applyRoad darkens it in the rain, as the asphalt)
-    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph') sh.uniforms.uWe = { value: zhWearTex() }; if (wet) sh.uniforms.uZt = zhT;
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph') sh.uniforms.uWe = { value: zhWearTex() }; if (wet) { sh.uniforms.uZt = zhT; sh.uniforms.uZw = typeof Render !== 'undefined' && Render.ext && Render.ext.svet ? Render.ext.svet.uW : { value: 1 }; }   // (uZw: how much lighter the sky in the puddles is, js/render-svetloba.js 5)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <project_vertex>', '#include <project_vertex>\nvSw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' ? '\nuniform sampler2D uWe;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;') + (wet ? '\nuniform float uZt;\n' +
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' ? '\nuniform sampler2D uWe;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;') + (wet ? '\nuniform float uZt;\nuniform float uZw;\n' +
         'float zhRg( vec2 q, float w ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - 0.24 * ( vec2( zhS( c + 3.7 ), zhS( c + 9.1 ) ) - 0.5 ); float h = zhS( c ), k = uZt * ( 0.8 + 0.5 * h ) + h * 7.0, p = fract( k ); return smoothstep( w, 0.0, abs( length( f ) - 0.36 * p ) ) * 4.0 * p * ( 1.0 - p ) * step( 0.35, zhS( c + 1.7 * floor( k ) ) ); }' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 )' + (kind === 'asph' ? '' : ', z2 = texture2D( uZn, vSw.xz * 0.13 )') + ';\n' + lines.join('\n').replace('UVM', '0.8'));
       if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
@@ -461,7 +461,7 @@
         '  vec3 zrc = zsc * mix( vec3( 0.42, 0.4, 0.37 ), vec3( 1.12 ), zsk );',
         '  outgoingLight = mix( outgoingLight, zrc, zwt * zfr * ' + (kind === 'line' ? '0.15' : '0.42') + ' * ( 1.0 - zpd ) );',
         '  if ( zpd > 0.01 ) { float zrg = zds < 60.0 ? zhRg( vSw.xz * 1.45, 0.05 + zds * 0.002 ) * smoothstep( 0.6, 1.0, zwt ) * ( 1.0 - smoothstep( 30.0, 60.0, zds ) ) : 0.0;',   // (a puddle: the ground dark under the water, the sky or the houses in it, the flatter the view the more, the drops' rings)
-        '    outgoingLight = mix( outgoingLight, outgoingLight * ' + (kind === 'line' ? '0.8' : '0.45') + ' + zrc * vec3( 0.86, 1.0, 1.18 ) * ( 0.1 + 0.9 * pow( 1.0 - zvy, 4.0 ) + 0.13 * zrg ), zpd ); }',
+        '    outgoingLight = mix( outgoingLight, outgoingLight * ' + (kind === 'line' ? '0.8' : '0.45') + ' + zrc * uZw * vec3( 0.86, 1.0, 1.18 ) * ( 0.1 + 0.9 * pow( 1.0 - zvy, 4.0 ) + 0.13 * zrg ), zpd ); }',
         '  outgoingLight += vec3( 1.0, 0.68, 0.36 ) * ( uCity * zwt * mix( 0.05, 0.34 * smoothstep( 0.44, 0.66, zmv.b ), zpd ) * smoothstep( 0.5, 0.75, zmr ) );', '} }', '#include <envmap_fragment>'].join('\n')); };
     if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.2, 1.16, 1.08]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
     m.customProgramCacheKey = () => key + '|zhS' + kind + ( LOD.tier === 0 ); return m;
@@ -2182,10 +2182,14 @@
 
     /* ---- the start: a gantry over the road with its five lights (no words); the crowd behind the fences, few ---- */
     {
+      const TB = World.table ? World.table.on(out, T, { vp: vergeRow, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
       const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.0, nx = T.nx[i], nz = T.nz[i];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.4, 0.5, h, [0.3, 0.3, 0.32]);
-      box(g, x, gy + 6.0, z, 0.6, 1.2, span * 2, h, [0.22, 0.22, 0.24]);
-      for (let k = -2; k <= 2; k++) box(g, x + nx * k * 1.1 - T.tx[i] * 0.32, gy + 6.25, z + nz * k * 1.1 - T.tz[i] * 0.32, 0.1, 0.7, 0.7, h, [0.7, 0.08, 0.06]);
+      if (TB) TB.frame(0, i);
+      else {
+        for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.4, 0.5, h, [0.3, 0.3, 0.32]);
+        box(g, x, gy + 6.0, z, 0.6, 1.2, span * 2, h, [0.22, 0.22, 0.24]);
+        for (let k = -2; k <= 2; k++) box(g, x + nx * k * 1.1 - T.tx[i] * 0.32, gy + 6.25, z + nz * k * 1.1 - T.tz[i] * 0.32, 0.1, 0.7, 0.7, h, [0.7, 0.08, 0.06]);
+      }
       exclPush(x, z, span + 4);
     }
     let nFans = 0;

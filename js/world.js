@@ -124,7 +124,7 @@ const World = (function () {
     if (keep.length <= n * 0.8) {
       out = ownRnd(() => new THREE.BufferGeometry());
       names.forEach((k, j) => { const a = A[j], s = a.itemSize, arr = new a.array.constructor(keep.length * s); keep.forEach((i, t) => { for (let q = 0; q < s; q++) arr[t * s + q] = a.array[i * s + q]; }); out.setAttribute(k, new THREE.BufferAttribute(arr, s, a.normalized)); });
-      out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.treeH = g.userData.treeH;
+      out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.treeH = g.userData.treeH; if (g.userData.open) out.userData.open = true;
       out.boundingSphere = (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).clone();
     }
     WELD.set(g, out); return out;
@@ -762,12 +762,13 @@ const World = (function () {
     // get a floor there (they stand and land on the verge). Elsewhere the verge is at road height; spots where it isn't are skipped.
     const B = out.bounds, cell = THEME === 'mountain' ? 6 : 8, drop = THEME === 'monaco' ? 1.0 : THEME === 'mountain' ? 0.8 : 0, mk = T.def.roadSurface === 'makadam';
     const vc = new Map(), vh = (a, b) => { const key = a * 65536 + b; let h = vc.get(key); if (h !== undefined) return h;
+      if (THEME === 'monaco' && MCD) { const G = out.gGrid; if (a >= 0 && b >= 0 && a <= G.nx && b <= G.nz) return G.pos[(b * (G.nx + 1) + a) * 3 + 1]; }   // (its ground is lowered under the verge: read as drawn)
       const x = B.minX + a * cell, z = B.minZ + b * cell; h = groundH(x, z); if (drop) { const nn = nearest(x, z); if (nn.i >= 0) h -= drop * (1 - sstep(T.w + 0.3, T.w + 3.5, Math.abs(nn.lat))); } vc.set(key, h); return h; };
     const meshY = (x, z) => { const fx = (x - B.minX) / cell, fz = (z - B.minZ) / cell, a = Math.floor(fx), b = Math.floor(fz), u = fx - a, v = fz - b;
       const hb = vh(a + 1, b), hc = vh(a, b + 1); if (u + v <= 1) { const ha = vh(a, b); return ha + (hb - ha) * u + (hc - ha) * v; } const hd = vh(a + 1, b + 1); return hd + (hc - hd) * (1 - u) + (hb - hd) * (1 - v); };
     const vis = (x, z, i, side, off) => { let y = meshY(x, z); if (THEME === 'mountain' && off <= T.w + 2.2) {   // (the shoulder starts at the gravel road's wavy edge)
       const ew = T.w + (mk ? 0.26 * Math.sin(i * 0.37 + side * 1.7) * Math.sin(i * 0.113 + side) + 0.13 * Math.sin(i * 1.31 + side * 2.3) : 0);
-      y = Math.max(y, roadY(i) + 0.02 - 1.02 * clamp((off - ew) / (T.w + 2.2 - ew), 0, 1)); } return y; };
+      y = Math.max(y, roadY(i) + 0.02 - 1.02 * clamp((off - ew) / (T.w + 2.2 - ew), 0, 1)); } if (MC_V && off <= MC_V(i, side)) y = Math.max(y, roadY(i)); return y; };
     // (+ the red/white kerbs: drawn 0.045..0.085 m above the road from w to w + curbW; a sharp band over the table, not in it, so the
     // 0.5 m interpolation doesn't ramp the verge up to them and the placement test (it stays clear of the kerbs) sees the same floor)
     const kerbs = (f) => (q, near) => { const v = f(q, near), e = Math.abs(q.d) - T.w, a = q.a >= 0 && q.a < T.N ? q.a : q.i >= 0 && q.i < T.N ? q.i : 0;   // (a: the segment a..a+1 its kerb quad is drawn on)
@@ -786,7 +787,7 @@ const World = (function () {
       const planter = (x, z) => { if (!I) return -1e9; const dx = x - I.cx, dz = z - I.cz, r = Math.hypot(dx, dz); if (r > I.rI + 1) return -1e9;
         let a = Math.atan2(dz, dx); a -= (Math.floor(a / sg) + 0.5) * sg; const re = r * Math.cos(a) / c24;
         return re <= I.rI ? yr + 0.6 : re <= I.rI + 0.9 ? yr + 0.16 - 0.11 * (re - I.rI) / 0.9 : -1e9; };
-      exM = ex((x, z, ry) => Math.max(Math.min(meshY(x, z), ry + 0.3), planter(x, z)));
+      exM = ex((x, z, ry) => { const nn = MC_V ? nearest(x, z) : null, v = nn && nn.i >= 0 && Math.abs(nn.lat) <= MC_V(nn.i, nn.lat > 0 ? 1 : -1) ? ry : -1e9; return Math.max(Math.min(meshY(x, z), ry + 0.3), planter(x, z), v); });
     }
     const fl = drop ? (out.propFloor = kerbs(propFloorTable(vis, null, { ex: exM }))) : null;
     return out.propStats = roadsideProps(out.props, Object.assign({}, o, { floor: fl, skip: (i, side, x, z, rh) => {
@@ -880,6 +881,36 @@ const World = (function () {
   // (metres, origin Sainte-Dévote, x east, z south)
   const MC_WATER = [[145.4,79.8],[300.6,78.2],[447.7,79.8],[496.7,76.5],[545.7,68.4],[619.2,63.5],[692.8,53.7],[766.3,35.7],[833.3,7.9],[892.1,-28.0],[950.9,-68.9],[999.9,-108.1],[1042.4,-145.7],[1071.8,-178.4],[1084.9,-214.3],[1117.6,-263.3],[1182.9,-328.7],[1967.2,-328.7],[1967.2,1109.2],[-810.4,1109.2],[-810.4,733.4],[-124.2,725.2],[366.0,700.7],[464.0,619.0],[398.7,540.6],[218.9,504.6],[88.2,488.3],[58.8,471.9],[53.9,431.1],[42.5,400.0],[31.0,360.8],[22.9,324.9],[18.0,292.2],[26.1,256.3],[34.3,207.2],[47.4,161.5],[57.2,132.1],[70.3,109.2],[91.5,92.9]];   // harbour + sea, traced from the circuit map (the quay runs right behind the barriers)
   const MC_ROCK = { x0: -124.2, x1: 447.7, z0: 501.3, z1: 703.9, h: 55 };
+  // a long mesh cut into square tiles (the same vertices, an index each), so that only what the camera sees is drawn; keep(a, b, c) drops a triangle
+  function tiled(m, size, keep) {
+    const g = m.geometry, p = g.attributes.position.array, ix = g.index ? g.index.array : null, n = ix ? ix.length : p.length / 3, by = new Map();
+    for (let k = 0; k < n; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; if (keep && !keep(a, b, c)) continue;
+      const key = Math.floor((p[a * 3] + p[b * 3] + p[c * 3]) / 3 / size) + ',' + Math.floor((p[a * 3 + 2] + p[b * 3 + 2] + p[c * 3 + 2]) / 3 / size); let l = by.get(key); if (!l) by.set(key, l = []); l.push(a, b, c); }
+    let first = true;
+    for (const l of by.values()) { const q = first ? g : new THREE.BufferGeometry(), x = new THREE.Box3(), v = new THREE.Vector3(); if (!first) for (const k in g.attributes) q.setAttribute(k, g.attributes[k]);
+      for (const i of l) x.expandByPoint(v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); q.setIndex(l); q.boundingBox = x; q.boundingSphere = x.getBoundingSphere(new THREE.Sphere());
+      if (!first) { const o = new THREE.Mesh(q, m.material); o.receiveShadow = m.receiveShadow; o.castShadow = m.castShadow; o.renderOrder = m.renderOrder; o.matrixAutoUpdate = false; m.add(o); } first = false; }
+    return m;
+  }
+  // the meshes that run round the whole lap (road, lines, kerbs, fence) cut into tiles as well: a street circuit's bends hide most of the lap
+  function lapTiles(root) {
+    for (const m of root.children.slice()) {
+      if (!m.isMesh || m.isInstancedMesh || m.children.length || Array.isArray(m.material) || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || !m.geometry || !m.geometry.attributes.position || m.geometry.groups.length || m.material.transparent) continue;
+      const g = m.geometry, n = g.index ? g.index.count : g.attributes.position.count; if (n < 12000 || !m.frustumCulled) continue;
+      if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius < 250) continue;
+      tiled(m, 260);
+    }
+  }
+  // the still meshes that past the fog's end are wholly its colour: not drawn there (js/render.js cullByDistance)
+  function fogMeshes(root) {
+    const L = [], I = new THREE.Matrix4(); root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || !m.frustumCulled || !m.visible || !m.matrixWorld.equals(I) || !m.geometry.attributes.position || (Array.isArray(m.material) ? m.material : [m.material]).some((q) => q.fog !== true)) return;
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); L.push(m);
+    });
+    return L;
+  }
+  let MC_V = null;   // Monaco: MC_V(i, side) = how far out the drawn verge reaches at sample i (set per build)
   let MC_TER = null;   // terrace under the Fairmont hairpin's retaining wall (set per build)
   function inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
   function polyDist(poly, x, z) { let d = 1e9; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const ax = poly[j][0], az = poly[j][1], vx = poly[i][0] - ax, vz = poly[i][1] - az, l2 = vx * vx + vz * vz || 1; const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; }
@@ -917,8 +948,11 @@ const World = (function () {
   // o: color, vc (vertex colours), len (the waves' length: 1 a lake, 2.4 the sea), amp (their steepness), refl (the most of the sky mirrored), land (how much of
   // the view low over the water mirrors the land round it, dark, instead of the sky's horizon: a lake among trees, 0..1), shal (the shallows' paler tint, 0..1),
   // lap (the foam lapping at the waterline, 0..1), surf (the surf rolling in, 0..1), band (the shore band's copy: its 'shore' attribute, metres from the waterline)
+  // (a live track's water is js/world-voda.js's, the same options; a frozen one's this one's)
+  const liveW = () => !!(World.voda && T && T.def && World.voda.live(T.def));
   function waterMat(tex, o) {
     o = o || {};
+    if (!o.sky && !o.svoja && liveW()) return World.voda.mat(tex, o, T.def);   // (svoja: the builder writes its own water into this one's shader, js/world-koror-obala.js)
     const f3 = (v) => (+v).toFixed(3), L = o.len || 1, A = o.amp == null ? 1 : o.amp, band = !!o.band, refl = o.refl || 0.55, shal = o.shal == null ? 0.5 : o.shal, surf = o.surf || 0, land = o.land || 0, lap = o.lap == null ? 1 : o.lap, sky = o.sky || null;   // (sky: { tex: rioSkyTex's skyline, col: the haze's colour }: the mountains mirrored)
     const wav = W_WAV.map(([dx, dz, l, n, a]) => { const f = TAU / (l * L);
       return 'wG += ' + f3(a * L * f * A) + ' * vec2( ' + f3(dx) + ', ' + f3(dz) + ' ) * cos( dot( wP, vec2( ' + f3(dx * f) + ', ' + f3(dz * f) + ' ) ) + wPh * ' + Math.max(1, Math.round(n / Math.sqrt(L))) + '.0 );'; }).join('\n');
@@ -978,19 +1012,20 @@ const World = (function () {
     const depth = (x, z) => { const gx = (x - x0) / c, gz = (z - z0) / c; if (gx < i0 || gz < j0 || gx >= i1 || gz >= j1) return 1;
       const i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, a = h(i, j), d = h(i + 1, j + 1);
       return y - (u + v <= 1 ? a + u * (h(i + 1, j) - a) + v * (h(i, j + 1) - a) : d + (1 - u) * (h(i, j + 1) - d) + (1 - v) * (h(i + 1, j) - d)); };
-    return (x, z) => {
+    const sd = (x, z) => {
       let best = R * R; const a0 = Math.floor(x / H), b0 = Math.floor(z / H);
       for (let b = b0 - 2; b <= b0 + 2; b++) for (let a = a0 - 2; a <= a0 + 2; a++) { const Lc = hash.get(key(a, b)); if (!Lc) continue;
         for (let q = 0; q < Lc.length; q += 4) { const ax = Lc[q], az = Lc[q + 1], vx = Lc[q + 2] - ax, vz = Lc[q + 3] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1e-9), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, dd = dx * dx + dz * dz; if (dd < best) best = dd; } }
       return Math.sqrt(best) * (depth(x, z) > 0 ? 1 : -1);
     };
+    sd.R = R; return sd;   // (R: how far it is true, for shoreBand)
   }
   // the band of water along a shore (waterMat's band copy draws it over the water): cells of F m (a quadtree over the box) wherever the waterline is near,
-  // from 3 m in under the land to 10 m out on the water (sd(x, z): metres from it, + on the water; lip: how much faster than a true distance it may change),
+  // from 3 m in under the land to 10 m out on the water, on a live track to 16 m where sd is true that far (sd(x, z): metres from it, + on the water; lip: how much faster than a true distance it may change),
   // nothing elsewhere; every vertex has its distance ('shore', -2..10) and uv in metres / uvS as the water under it (col(x, z): its vertex colour too)
   function shoreBand(x0, z0, x1, z1, y, sd, uvS, o) {
     o = o || {};
-    const F = o.F || 4, SM = 10, lip = o.lip || 1.1, col = o.col || null, pos = [], sh = [], uv = [], cl = [], idx = [], vm = new Map();
+    const F = o.F || 4, lip = o.lip || 1.1, SM = sd.R && liveW() ? Math.max(10, Math.min(16, sd.R - 1.42 * F * lip - 0.2)) : 10, col = o.col || null, pos = [], sh = [], uv = [], cl = [], idx = [], vm = new Map();
     const vert = (x, z) => { const k = Math.round(x * 4) * 100003 + Math.round(z * 4); let v = vm.get(k);
       if (v === undefined) { v = sh.length; vm.set(k, v); pos.push(x, y, z); sh.push(clamp(sd(x, z), -2, SM)); uv.push(x / uvS, -z / uvS); if (col) cl.push(...col(x, z)); }
       return v; };
@@ -1008,7 +1043,7 @@ const World = (function () {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('shore', new THREE.Float32BufferAttribute(sh, 1));
     if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
-    g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere();
+    g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.userData.sm = SM;
     return g;
   }
   // several shore bands in one geometry (one draw for all the ponds of a world)
@@ -1018,16 +1053,18 @@ const World = (function () {
     for (const nm of names) { const it = list[0].attributes[nm].itemSize, arr = new Float32Array(list.reduce((n, g) => n + g.attributes[nm].count * it, 0)); let o = 0;
       for (const g of list) { arr.set(g.attributes[nm].array, o); o += g.attributes[nm].array.length; } out.setAttribute(nm, new THREE.BufferAttribute(arr, it)); }
     for (const g of list) { const I = g.index.array; for (let k = 0; k < I.length; k++) idx.push(I[k] + base); base += g.attributes.position.count; g.dispose(); }
-    out.setIndex(base > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); out.computeBoundingSphere();
+    out.setIndex(base > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); out.computeBoundingSphere(); out.userData.sm = Math.min(...list.map(g => g.userData.sm || 10));
     return out;
   }
   // the shore band as a mesh of the world (a copy of the water's material with the band's attributes; lit, no shadow of its own)
   function addShore(root, g, wm, o) {
     if (!g) return null;
-    const m = new THREE.Mesh(g, waterMat({ water: wm.map }, Object.assign({}, o, { band: true, color: wm.color.getHex(), vc: !!g.attributes.color })));
+    const m = new THREE.Mesh(g, waterMat({ water: wm.map }, Object.assign({}, o, { band: true, sm: g.userData.sm, color: wm.color.getHex(), vc: !!g.attributes.color })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m;
   }
+  let MCD = null;   // Monaco: the town after OpenStreetMap (js/data/monaco.js, js/world-monaco.js); null = the older sketch below
   function monacoH(x, z) {
+    if (MCD) { let h = World.monaco.H(x, z); if (MC_TER && Math.hypot(x - MC_TER.x, z - MC_TER.z) < MC_TER.r) h = Math.min(h, MC_TER.h); return h; }
     const r = MC_ROCK, inRock = x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
     if (!inRock && inPoly(MC_WATER, x, z)) return -0.6 - 5 * sstep(0, 14, polyDist(MC_WATER, x, z));   // harbour / sea floor
     const n = nearest(x, z), fb = MF ? mfSample(MF.hb, x, z) : 0;
@@ -1459,6 +1496,7 @@ const World = (function () {
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
+    MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
     NRM.P = NRM.T = null; NRM.x = NaN;   // (nor nrNear's last answer: its grid holds the whole last world, about 150 MB)
@@ -1477,10 +1515,10 @@ const World = (function () {
     for (let i = 0; i < T.N; i++) { minX = Math.min(minX, T.px[i]); maxX = Math.max(maxX, T.px[i]); minZ = Math.min(minZ, T.pz[i]); maxZ = Math.max(maxZ, T.pz[i]); }
     const B = { minX: minX - 170, maxX: maxX + 170, minZ: minZ - 170, maxZ: maxZ + 170 };
     out.bounds = B;
-    MF = null; MC_TER = null;
+    MF = null; MC_TER = null; MC_V = null;
     if (THEME === 'monaco') {   // the Fairmont hairpin: sharpest bend around lap fraction 0.39 (from the start line)
-      const s0h = (T.startS + 0.389 * T.len) % T.len; let ia = T.idx(s0h), bk = 0;
-      for (let d = -20; d <= 20; d += 2) { const i = T.idx(s0h + d); if (Math.abs(T.k[i]) > bk) { bk = Math.abs(T.k[i]); ia = i; } }
+      const s0h = (T.startS + (MCD ? 0.3817 : 0.389) * T.len) % T.len, sp = MCD ? 40 : 20; let ia = T.idx(s0h), bk = 0;   // (MCD: the mapped axis, the hairpin's apex 1264 m after the line)
+      for (let d = -sp; d <= sp; d += 2) { const i = T.idx(s0h + d); if (Math.abs(T.k[i]) > bk) { bk = Math.abs(T.k[i]); ia = i; } }
       const iIn = T.idx(ia * T.ds - 34), iOut = T.idx(ia * T.ds + 34), mx = (T.px[iIn] + T.px[iOut]) / 2, mz = (T.pz[iIn] + T.pz[iOut]) / 2;
       MC_TER = { x: mx, z: mz, r: Math.hypot(T.px[iIn] - T.px[iOut], T.pz[iIn] - T.pz[iOut]) * 0.3, h: (T.hy ? T.hy[iOut] : 0) - 0.5, apex: ia };
     }
@@ -1546,7 +1584,7 @@ const World = (function () {
           const sh = shoreFO(x, z);
           if (sh < 7) { const t = sstep(7, 1.5, sh); r = lerp(r, 1.45, t); g = lerp(g, 1.2, t); b = lerp(b, 1.25, t); }   // pale stony bank along the lake
           if (sh < 0) { const t = sstep(0, -6, sh); r = lerp(r, 0.28, t); g = lerp(g, 0.45, t); b = lerp(b, 0.7, t); } }   // lake bed
-        if (THEME === 'monaco') { r *= 0.86; g *= 0.8; b *= 0.72; if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } }
+        if (THEME === 'monaco') { if (MCD) { r *= 0.6; g *= 0.6; b *= 0.61; } else { r *= 0.86; g *= 0.8; b *= 0.72; } if (h < -0.3) { r *= 0.6; g *= 0.7; b *= 0.8; } else if (MCD) { const q = World.monaco.lc(x, z); if (q === 3) { r *= 1.25; g *= 1.15; b *= 0.9; } else if (q === 4) { r *= 0.9; g *= 0.88; b *= 0.86; } } }
         if (THEME === 'mountain') {
           const nb = macro(x, z);
           r = 0.34 + nb * 0.12; g = 0.44 + nb * 0.12; b = 0.24 + nb * 0.08;   // alpine green
@@ -1558,6 +1596,13 @@ const World = (function () {
         col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
         k++;
       }
+      if (MCD) {   // Monaco: steep town, 8 m cells: no triangle of the ground may rise through the road or its verge (the verge mesh is below, at BARRIERS)
+        for (let pass = 0, hit = 1; pass < 12 && hit; pass++) { hit = 0;
+          for (let i = 0; i < T.N; i++) for (let o = -T.bl[i] - 0.6; o <= T.br[i] + 0.61; o += Math.max(0.8, (T.bl[i] + T.br[i] + 1.2) / 14)) {
+            const fx = (T.px[i] + T.nx[i] * o - B.minX) / cell, fz = (T.pz[i] + T.nz[i] * o - B.minZ) / cell, a = Math.floor(fx), b = Math.floor(fz), u = fx - a, v = fz - b; if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
+            const A = b * (nx + 1) + a, V = u + v <= 1 ? [[A, 1 - u - v], [A + 1, u], [A + nx + 1, v]] : [[A + 1, 1 - v], [A + nx + 1, 1 - u], [A + nx + 2, u + v - 1]];
+            let y = 0, q = 0; for (const [n, k] of V) { y += pos[n * 3 + 1] * k; q += k * k; }
+            const e = y - (T.hy ? T.hy[i] : 0) + 0.12; if (e > 0.01) { hit = 1; for (const [n, k] of V) pos[n * 3 + 1] -= e * k / q; } } } }
       const idx = [];
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
@@ -1570,6 +1615,7 @@ const World = (function () {
       g.setIndex(idx); g.computeVertexNormals();
       const mat = new THREE.MeshLambertMaterial({ map: THEME === 'city' || THEME === 'monaco' ? tex.paving : tex.grass, vertexColors: true });
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m);
+      if (MCD) tiled(m, 330, (a, b, c) => Math.max(pos[a * 3 + 1], pos[b * 3 + 1], pos[c * 3 + 1]) > -1.5);   // (the sea bed is never seen)
       out.ground = m; GM = { pos, nx, nz, cell, x0: B.minX, z0: B.minZ, col }; out.gGrid = GM;   // (col: the edge strips match the lawn's colour, gmAt)
     }
 
@@ -1651,7 +1697,7 @@ const World = (function () {
         g.quadUp([a[0], HY(a) + 0.036, a[1]], [b[0], HY(b) + 0.036, b[1]], [c[0], HY(c) + 0.036, c[1]], [d[0], HY(d) + 0.036, d[1]], [wc, wc, wc, wc]);
       }
       if (THEME === 'monaco') {   // everyday street markings: zebra crossings where the public roads cross (it is a normal town road outside race week)
-        for (const f of [0.035, 0.07, 0.17, 0.25, 0.34, 0.47, 0.76, 0.84, 0.9]) {
+        for (const f of MCD && MCD.cross ? MCD.cross.map((m) => m / T.len) : [0.035, 0.07, 0.17, 0.25, 0.34, 0.47, 0.76, 0.84, 0.9]) {   // (the mapped crossings of the town, js/data/monaco.js; else the older sketch)
           const sc = (T.startS + f * T.len) % T.len;
           for (let o = -w + 0.9; o < w - 0.7; o += 1.15) { const a = atS(sc - 1.6, o), b = atS(sc - 1.6, o + 0.55), c = atS(sc + 1.6, o + 0.55), d = atS(sc + 1.6, o);
             g.quadUp([a[0], HY(a) + 0.037, a[1]], [b[0], HY(b) + 0.037, b[1]], [c[0], HY(c) + 0.037, c[1]], [d[0], HY(d) + 0.037, d[1]], [wc, wc, wc, wc]); }
@@ -1787,6 +1833,23 @@ const World = (function () {
       const inner = sg > 0 ? T.br : T.bl;   // walls on the island's planter edge (so nobody drives across it)
       for (let i = 0; i < N; i++) if (near(i)) { const d = Math.hypot(T.px[i] - cx, T.pz[i] - cz) - rI; if (d > w + 0.3 && d < inner[i]) inner[i] = d; }
     }
+    /* Monaco: the street's asphalt goes on past the edge of the circuit, then a pale pavement up to the barrier (OSM: sidewalk, footway=sidewalk) */
+    if (THEME === 'monaco' && MCD) {
+      const tu = T.def.tunnel, inT = (i) => { const f = ((i * T.ds - T.startS + T.len) % T.len) / T.len; return tu && f > tu[0] - 0.002 && f < tu[1] + 0.002; }, out0 = [new Float32Array(N), new Float32Array(N)];
+      for (let sd = 0; sd < 2; sd++) { const side = sd ? 1 : -1, br = sd ? T.br : T.bl;
+        for (let i = 0; i < N; i++) { let km = 0; for (let q = -4; q <= 4; q++) km = Math.max(km, T.k[(i + q + N) % N] * side);   // (k > 0: the centre of the bend is on the right)
+          let o = br[i] + 0.45; if (km > 0) o = Math.min(o, 0.93 / km); out0[sd][i] = Math.max(o, w + 0.05); } }
+      MC_V = (i, side) => out0[side > 0 ? 1 : 0][i];
+      const ga = new GB(true), gp = new GB(true), ca = [1.08, 1.08, 1.07], cp = [0.78, 0.78, 0.78], ce = [0.95, 0.95, 0.94], cs = [0.5, 0.48, 0.44];
+      for (let sd = 0; sd < 2; sd++) { const side = sd ? 1 : -1, E = out0[sd];
+        for (let i = 0; i < N; i++) { const j = (i + 1) % N, v0 = i * T.ds / rep, v1 = (i + 1) * T.ds / rep, f = (k) => inT(k) ? E[k] : Math.max(w, E[k] - 1.85), a = f(i), b = f(j);
+          const S4 = (gg, o0, o1, o2, o3, y0, y1, c, t) => gg.quadUp(P(i, side * o0, y0), P(i, side * o1, y1), P(j, side * o2, y1), P(j, side * o3, y0), [c, c, c, c], [[(side * o0 + w) / t, v0 * tileL / t], [(side * o1 + w) / t, v0 * tileL / t], [(side * o2 + w) / t, v1 * tileL / t], [(side * o3 + w) / t, v1 * tileL / t]]);
+          if (a > w + 0.02 || b > w + 0.02) S4(ga, w, a, b, w, 0.02, 0, ca, tileL);
+          if (E[i] > a + 0.02 || E[j] > b + 0.02) { S4(gp, a, Math.min(E[i], a + 0.22), Math.min(E[j], b + 0.22), b, 0.012, 0.012, ce, 7); S4(gp, Math.min(E[i], a + 0.22), E[i], E[j], Math.min(E[j], b + 0.22), 0.012, 0.012, cp, 7); }
+          const pi = P(i, side * E[i], 0.01), pj = P(j, side * E[j], 0.01), dy = (p) => Math.min(p[1] - 1.2, gmAt(p[0], p[2]).y - 0.3);   // its outer face, down into the ground
+          gp.quadO(pi, pj, [pj[0], dy(pj), pj[2]], [pi[0], dy(pi), pi[2]], cs, P(i, 0, -1), [[v0, 0], [v1, 0], [v1, 0.3], [v0, 0.3]]); } }
+      for (const [g, mt] of [[ga, out.asphaltMat], [gp, new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true })]]) { const m = new THREE.Mesh(g.geometry(), mt); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(tiled(m, 260)); }
+    }
     /* ================= BARRIERS ================= */
     const scen = new Chunks(110);        // vertex-colored static scenery
     const treeCh = new Chunks(110);      // the woods that sway in the wind (lake, mountain: see swayMat)
@@ -1877,7 +1940,7 @@ const World = (function () {
           }
           // sponsor boards
           sponsorAcc += segL;
-          if ((t === 1 || (t === 2 && !CSX) || THEME === 'monaco') && sponsorAcc > 9 && type[j] === t) {
+          if ((t === 1 || (t === 2 && !CSX) || (THEME === 'monaco' && !MCD)) && sponsorAcc > 9 && type[j] === t) {
             sponsorAcc = 0;
             const k = Math.floor(R() * 8);
             const u0 = (k % 2) * 0.5, u1 = u0 + 0.5, vTop = 1 - Math.floor(k / 2) * 0.25, vBot = vTop - 0.25;
@@ -3300,6 +3363,8 @@ const World = (function () {
 
     /* ================= MONACO (real circuit layout; origin Sainte-Dévote, x east, z south) ================= */
     if (THEME === 'monaco') {
+      if (MCD) World.monaco.build({ root, out, tex, opts, scen, gH: groundH, gmAt, HYi, B, MC_ISLAND, excl, excluded, GM, CR });   // the town after OpenStreetMap (js/world-monaco.js)
+      else {
       const gH = groundH, fac = new GB(true), facB = new GB(true), tun = new GB();
       const sF = (f) => ((T.startS + f * T.len) % T.len + T.len) % T.len;   // track distance at a lap fraction measured from the start line
       const cream = [0.95, 0.9, 0.78], white = [0.96, 0.95, 0.92], copper = [0.42, 0.66, 0.56], tile = [0.72, 0.36, 0.22], red = [0.81, 0.07, 0.15];
@@ -3609,11 +3674,13 @@ const World = (function () {
           crRun(a, b2, sd, Object.assign({ dens: dn, label: 'MC ' + a + (sd > 0 ? 'R' : 'L') }, M)); }
       { const tm = new THREE.Mesh(tun.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); tm.castShadow = true; tm.receiveShadow = true; root.add(tm);
         const tu = T.def.tunnel || [0.54, 0.69]; out.dyn.tunnel = { mat: tm.material, s0: tu[0] * T.len, s1: tu[1] * T.len }; }
+      }
       // the Mediterranean and Port Hercule
       { const x0 = B.minX - 500, x1 = B.maxX + 700, z0 = B.minZ - 300, z1 = B.maxZ + 700, gw = new THREE.PlaneGeometry(x1 - x0, z1 - z0); gw.rotateX(-Math.PI / 2); gw.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
         const uv = gw.attributes.uv, gp = gw.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, gp.getX(i) / 24, -gp.getZ(i) / 24);   // (uv in metres, as the shore band's)
-        const WO = { len: 2.2, amp: 1.2, refl: 0.45, land: 0.2, shal: 0.3, lap: 0.9, surf: 0.35 }, sea = new THREE.Mesh(gw, waterMat(tex, Object.assign({ color: 0x3f8fc4 }, WO))); sea.receiveShadow = true; root.add(sea); out.dyn.water = tex.water;
-        addShore(root, shoreBand(...gmBox(x0, z0, x1, z1), 0.015, gmLine(0), 24), sea.material, WO); }   // (the quays, the harbour walls, the Rock)
+        const WO = { len: 2.2, amp: 1.2, refl: 0.45, land: 0.2, shal: 0.3, lap: 0.9, surf: 0.35 }, sea = new THREE.Mesh(gw, waterMat(tex, Object.assign({ color: 0x3f8fc4 }, WO))); sea.receiveShadow = true; root.add(sea); out.dyn.water = tex.water; if (MCD) out.dyn.mcSea = sea.material;   // (js/world-monaco.js: the sea's colour by the weather and the hour)
+        if (!MCD) addShore(root, shoreBand(...gmBox(x0, z0, x1, z1), 0.015, gmLine(0), 24), sea.material, WO);
+        else { const b = addShore(root, shoreBand(x0, z0, x1, z1, 0.015, World.monaco.shore(), 24), sea.material, WO); if (b) { tiled(b, 700); out.dyn.mcShore = b.material; } } }   // (the quays, the harbour walls, the Rock)
     }
 
     /* ---- finalize meshes ---- */
@@ -4461,7 +4528,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4837,6 +4904,7 @@ const World = (function () {
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
           sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
         }
+        if (this.th) { im.userData.th = this.th; im.userData.tb = this.base; }   // (a green plant: its height and its shape, for its shadow: js/render-senca.js)
       }
       return n;
     }

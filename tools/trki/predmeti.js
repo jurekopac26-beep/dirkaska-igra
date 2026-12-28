@@ -12,6 +12,7 @@
 //   node tools/trki/predmeti.js --del razbitine only one part (predmeti | vrste | zamik | pocasi | razbitine | svoj | promet | faza | ljudje |
 //                                               policija | stavba | prikolica | kup | ograja | proga | dirka)
 //   node tools/trki/predmeti.js --cas           part 'kup' also times a race step (wall clock, microseconds: not repeatable to the digit)
+//   FIZ=nova        (environment) every part with the physics Nova; without it Klasična
 // The parts: predmeti (every kind of prop x 60 / 120 / 200 km/h x centred / 0.6 m off centre), vrste (the kinds' own numbers; the same hit
 //   by a light and a heavy vehicle), zamik (how far off centre the repeated knocks reach), pocasi (at a crawl), razbitine (a shed part lying,
 //   sliding, flying), svoj (the car's own part falling off; a part pushed along), promet, faza (the same traffic knock at 24 places of the
@@ -88,7 +89,7 @@ function spotOf(T) {
 }
 function loneRace(T, id, extra) {
   Math.random = SIM.seeded(SEED);   // (every run from the same sequence: a row does not depend on the rows before it)
-  const race = new C.Race(T, Object.assign({ numAI: 0, playerGrid: 1, laps: 99, playerModel: model(id || CAR), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' }, extra));
+  const race = new C.Race(T, Object.assign({ numAI: 0, playerGrid: 1, laps: 99, playerModel: model(id || CAR), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: process.env.FIZ || 'cs' }, extra));
   race.start();
   return race;
 }
@@ -213,7 +214,7 @@ function debRun(o) {
   const hx = Math.cos(P.h), hz = Math.sin(P.h), M = carMass(P); let d = null, x0 = P.x, z0 = P.z;
   if (o.stanje === 'svoj') C.detachPart(P, o.part);   // (Race._step throws it: spawnDebris)
   else {
-    let donor = P; if (o.donor && o.donor !== P.m.id) { donor = new C.Car(model(o.donor), { phys: 'cs' }); donor.place(P.x, P.z, P.h); donor.y = P.y; }
+    let donor = P; if (o.donor && o.donor !== P.m.id) { donor = new C.Car(model(o.donor), { phys: process.env.FIZ || 'cs' }); donor.place(P.x, P.z, P.h); donor.y = P.y; }
     race.spawnDebris(donor, o.part); d = race.debris[race.debris.length - 1]; d.by = null; d.byT = 0;   // (a part in the car's way, not its own: no time in which it does not touch it, DEB.own)
     const ahead = nose(P) + d.r * 0.7 + 0.6, off = o.off || 0;
     x0 = d.x = P.x + hx * ahead - hz * off; z0 = d.z = P.z + hz * ahead + hx * off; d.q = null;
