@@ -211,7 +211,7 @@
   // the three levels of detail (NIZKA, SREDNJA, VISOKA), so that a frame takes about as long as before these plants: how many tufts of five stand, leaf cards on a
   // ball of a crown, fronds of a palm and of a tree fern, the step between the cards of a bush's skirt, and whether dry fronds lie under the palms. On all of them
   // the plants catch no shade and the pictures are read without anisotropy
-  const FEW = [{ tuft: 2, crown: 3, palm: 14, fern: 8, skirt: 2, seg: 2 }, { tuft: 2, crown: 3, palm: 20, fern: 11, skirt: 2 }, { tuft: 3, crown: 4, palm: 20, fern: 11, skirt: 1, fallen: true }];
+  const FEW = [{ tuft: 2, crown: 3, palm: 14, fern: 8, skirt: 2, seg: 2 }, { tuft: 2, crown: 3, palm: 14, fern: 8, skirt: 2, seg: 2 }, { tuft: 3, crown: 4, palm: 20, fern: 11, skirt: 1, fallen: true }];
   const few = () => FEW[LOD ? LOD.tier : 2] || FEW[2], low0 = () => few() === FEW[0];
   // the leaves' material: both faces lit as the upper one (light comes through a leaf); the depth material cuts the same outline in the shade
   function leafMaterial(out) {

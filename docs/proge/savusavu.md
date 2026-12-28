@@ -146,11 +146,21 @@ Naročilo uporabnika 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. 
 
 Tretji krog videza: svetloba, sence in drobni detajli na veji `proge/savusavu-videz-2512`. Drugi krog (primerjava s fotografijami) čaka, ker zbirke fotografij z odprto licenco iz okolja seje niso dosegljive. Potek, višine, širina ceste, fizika in kamere so enaki; vse je v `js/world-savusavu.js`.
 
-- **Stik s tlemi**: pod grmi, tarom, drevesi, praprotmi, bananami in palmami so mehke temne lise, pri palmah in drevesih z odmrlim listjem. Sence grmov izginejo, preden se v daljavi neha risati grm (65–106 m; na NIZKI lis ni).
+- **Stik s tlemi**: rastline mečejo pravo senco; mehkih temnih lis pod njimi zaradi hitrosti ni več (28. 12.).
 - **Hiše**: ob zidovih bližnjih hiš je pod napuščem do 1,9 m širok obrabljen pas zemlje, vznožek zidu je umazan, pod napuščem je zid temnejši. Okna imajo okvir in odsev neba, približno vsako tretje zaveso.
-- **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden (na NIZKI jih ni).
+- **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden (samo na VISOKI).
 - **Predpostavke** (vir jih ne potrdi): širina in barva pasu ob hišah, umazanija zidov, delež zaves, število suhih listov.
-- **NIZKA, popravek 28. 12.** (srednja in visoka nastavitev sta enaki kot prej): senco meče polna krošnja brez listnih kartic; tri kartice na kroglo krošnje namesto devetih; rastline sence ne lovijo in nimajo mehke lise na tleh; šopi trave so redkejši in samo do 46 m (ob potokih ostanejo vsi, do 60 m); palma ima 14 listov, drevesna praprot 8, suhih listov na tleh ni; slike listov se berejo ceneje.
-- **Čas sličice na NIZKI** proti `main` ace6046 (mirujoč avto na mestu, kamera za avtom, programsko risanje, 844 × 390; strani rišeta izmenično, nikoli hkrati, mediana enajstih krogov): 240 m 116 → 127 ms (+9 %), 740 m 125 → 132 ms (+6 %), 1390 m 128 → 130 ms (+1 %), 2300 m 132 → 141 ms (+5 %), 3110 m 121 → 130 ms (+8 %). Pred popravkom (bf5058118, mediana devetih krogov) je bilo +51, +35, +23, +34 in +36 %. Strošek je bil v risanju rastlin, ne v sencah. Prejšnja tabela na tem mestu je bila napačna: avto je bil med meritvijo vedno na štartu.
+- **Hitrost, popravek 28. 12.** Na vseh stopnjah: senco meče polna krošnja brez listnih kartic; rastline sence ne lovijo; slike listov se berejo ceneje; šopi trave so redkejši in samo do 46 m (ob potokih ostanejo vsi, do 60 m). NIZKA in SREDNJA: 2 od 5 šopov, 3 kartice na kroglo krošnje, palma 14 listov, drevesna praprot 8. VISOKA: 3 od 5 šopov, 4 kartice, palma 20 listov, praprot 11, polno obrobje grmov, suhi listi na tleh. Razpredelnica je `FEW` v `js/world-savusavu.js`.
+- **Čas sličice** proti `main` 091b87aa (mirujoč avto na mestu, kamera za avtom, programsko risanje, 844 × 390; strani rišeta izmenično, nikoli hkrati, mediana 9–25 krogov):
+
+  | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
+  |---|---|---|---|---|---|---|
+  | 240 m | +9 % | +10 % (ponovitev +8 %) | +8 % (prvič +11 %, moteni krogi) | +8 % | +7 % | +9 % |
+  | 740 m | +9 % | +7 % | +5 % | +4 % | +4 % | +4 % |
+  | 1390 m | −4 % | −4 % | −4 % | −4 % | 0 % | 0 % |
+  | 2300 m | +4 % | +5 % | +3 % | +4 % | +4 % | +4 % |
+  | 3110 m | +3 % | +3 % | +3 % | +4 % | +5 % | +7 % |
+
+  Pred popravkom je bila VISOKA suho pri +47 do +92 %. Proti `main` 593f2a6d (240, 740, 3110 m, suho): VISOKA +2 do +5 %, SREDNJA +2 do +6 %, NIZKA +5 do +8 %.
 - **Obremenitev** (`tests/browser/perf.test.mjs`): 145 klicev (največ 159), 483 tisoč oglišč (največ 563; referenca proge 738).
 - **Slike prej/potem** (dan in dež): veja `slike/savusavu-2712`.
