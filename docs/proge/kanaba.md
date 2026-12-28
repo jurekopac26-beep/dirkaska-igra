@@ -253,22 +253,25 @@ Podlaga je opis v poglavju »Videz« (V5–V8, V10). Arhivi fotografij so v tem 
 - **Rob asfalta**: temnega ravnega rjavega traku ob asfaltu ni več (`LK.shoulderAt`).
 - **Krošnje**: svetlejša notranjost.
 
-**Hitrost.** NIZKA ostaja pod mejo 10 % (tabela). Na VISOKI je bil že krog 2 precej počasnejši od `main`, česar takrat nismo opazili, ker je bil primerjan samo s prejšnjo različico. Zdaj na VISOKI: drevesa od 60 m in grmi od 45 m naprej imajo lahko obliko brez teksture listja, podrast in trava se daleč ne rišeta (45 in 65 m; `farLeaves`), rastje se riše pred tlemi in od bližnjega k daljnemu, podrast ima lahko obliko z NIZKE, tla berejo teksturo trikrat (`groundLow`). Še vedno je na šestih od osmih mest počasnejša od `main` (11–36 %).
+**Hitrost.** VISOKA in NIZKA sta na vseh osmih mestih, suho in v dežju, največ 10 % nad `main` (tabela). Na VISOKI (`farLeaves` in `robBuild` v `js/world-kanaba.js`):
 
-Izmenično, riše samo ena stran, 844 × 390, programsko risanje, mediana (NIZKA 6 krogov, VISOKA 3):
+- drevesa in grmi imajo tri oblike: ob cesti polno, od 34–48 m lahko brez teksture listja, od 90–95 m samo jedra krošenj; tam je tudi manj dreves (ostane 50–85 %, enakomerno razredčeno);
+- slonja trava ima od 32 m in bambusov pas od 30 m lažjo obliko; podrast se riše do 40 m, trava do 48 m;
+- rastje se riše pred tlemi in od bližnjega k daljnemu; tla berejo teksturo trikrat (`groundLow`), bankina štirikrat (`vergeMat`).
 
-| Mesto | NIZKA `main` | NIZKA zdaj | | VISOKA `main` | VISOKA zdaj | |
-|---|---|---|---|---|---|---|
-| 100 m | 134 ms | 139 ms | ×1,04 | 244 ms | 280 ms | ×1,15 |
-| 200 m | 132 ms | 131 ms | ×0,99 | | | |
-| 900 m | 128 ms | 119 ms | ×0,93 | 229 ms | 276 ms | ×1,21 |
-| 1700 m | 142 ms | 153 ms | ×1,08 | 254 ms | 345 ms | ×1,36 |
-| 1960 m | 113 ms | 116 ms | ×1,02 | | | |
-| 2280 m | 101 ms | 95 ms | ×0,94 | 178 ms | 207 ms | ×1,16 |
-| 2440 m | 110 ms | 100 ms | ×0,91 | 184 ms | 208 ms | ×1,13 |
-| 2550 m | 109 ms | 97 ms | ×0,89 | | | |
-| 3300 m | 114 ms | 86 ms | ×0,75 | 176 ms | 195 ms | ×1,11 |
-| 4000 m | 95 ms | 81 ms | ×0,85 | 174 ms | 174 ms | ×1,00 |
-| 4600 m | 64 ms | 48 ms | ×0,75 | 119 ms | 114 ms | ×0,96 |
+Merjeno proti `main` 1c313ed, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, mediana 4 krogov, v ms (`main` → zdaj):
 
-Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m in lom ograje pri 4350 m (oboje je tudi na `main`), gozd pri 1700 m na VISOKI.
+| Mesto | VISOKA suho | | VISOKA dež | | NIZKA suho | | NIZKA dež | |
+|---|---|---|---|---|---|---|---|---|
+| 100 m | 213 → 219 | ×1,03 | 206 → 217 | ×1,05 | 132 → 142 | ×1,07 | 132 → 144 | ×1,09 |
+| 900 m | 183 → 193 | ×1,06 | 180 → 194 | ×1,08 | 114 → 111 | ×0,98 | 113 → 111 | ×0,98 |
+| 1700 m | 242 → 249 | ×1,03 | 233 → 248 | ×1,06 | 143 → 154 | ×1,08 | 143 → 155 | ×1,09 |
+| 2280 m | 209 → 222 | ×1,06 | 203 → 219 | ×1,08 | 130 → 138 | ×1,06 | 126 → 134 | ×1,07 |
+| 2440 m | 196 → 170 | ×0,87 | 183 → 164 | ×0,90 | 118 → 104 | ×0,88 | 110 → 99 | ×0,90 |
+| 3300 m | 193 → 187 | ×0,97 | 156 → 165 | ×1,05 | 134 → 113 | ×0,85 | 112 → 99 | ×0,89 |
+| 4000 m | 190 → 189 | ×1,00 | 177 → 187 | ×1,06 | 123 → 119 | ×0,97 | 125 → 117 | ×0,94 |
+| 4600 m | 191 → 183 | ×0,96 | 183 → 176 | ×0,96 | 127 → 105 | ×0,83 | 128 → 105 | ×0,82 |
+
+Prva tabela tega kroga (commit cb4dae5) ni veljala: v merilni skripti je višina ceste pod avtom (`P.roadY`) ostala pri štartu, zato je bila kamera 9–70 m previsoko. Meritve v krogih 1 in 2 s popravljeno skripto niso ponovljene.
+
+Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m in lom ograje pri 4350 m (oboje je tudi na `main`).

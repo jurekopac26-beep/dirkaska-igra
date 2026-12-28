@@ -442,7 +442,7 @@
         E[p] = d > 1 ? E[p] * 0.72 : b + 0.17 * (-i - j) / (r * 1.42); } }
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const c2 = cv.getContext('2d'), im = c2.createImageData(S, S), d = im.data;
     for (let i = 0; i < S * S; i++) { d[i * 4] = 255 * Math.min(1, Math.max(0, G[i])); d[i * 4 + 1] = 235 * Math.min(1, Math.max(0, E[i])); d[i * 4 + 2] = 255 * Math.min(1, Math.max(0, B[i])); d[i * 4 + 3] = 255; }
-    c2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier === 0 ? 1 : 4; return t;
+    c2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier === 0 ? 1 : 2; return t;
   }
 
   const TLA_F = 'varying vec3 vKv;\n' +
@@ -482,7 +482,7 @@
           'ke = max( ke, 0.85 * smoothstep( 0.14, 0.42, kn + vKv.z * 0.5 - 0.2 ) * ( 1.0 - kf ) );',                              // bare patches
           'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',   // the earth drain behind the barrier line, overgrown in places
           'ke = max( ke, smoothstep( -0.2, 0.2, vKv.z - 1.3 + kn * 1.7 ) );',                             // the face of a cut
-          'vec3 kd = kSoil( ka, kb ); float kr = 0.5 * texture2D( map, vec2( vUv.x * 1.3 + 0.2, vUv.y * 0.5 + 0.3 ) ).b + 0.5 * texture2D( map, vec2( vUv.x * 3.1, vUv.y * 0.2 ) ).b; if ( kf > 0.5 ) { kd *= mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ) * ( 0.78 + 0.44 * kr ); }',   // (dug earth: the slid foot dull, the subsoil light with rain rills down it, the topsoil under the turf dark)
+          'vec3 kd = kSoil( ka, kb ); float kr = texture2D( map, vec2( vUv.x * 2.2 + 0.2, vUv.y * 0.35 + 0.3 ) ).b; if ( kf > 0.5 ) { kd *= mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ) * ( 0.78 + 0.44 * kr ); }',   // (dug earth: the slid foot dull, the subsoil light with rain rills down it, the topsoil under the turf dark)
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;

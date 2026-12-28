@@ -77,10 +77,11 @@
      that starts at the corner itself. The clump is so one connected piece, and the low tier's far copy (world-prelaz.js, treeLite) makes one
      plain body of it. o: n the leaves from the top corner and from each side corner, len their length and w their width (of r), sag their droop */
   const OC_V = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]], OC_F = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 1, 2], [5, 2, 3], [5, 3, 4], [5, 4, 1]];
-  let FAR = 0;   // (> 0: the shapes are made for the distance, VISOKA's far copy (farLeaves): each clump a larger core with a few narrower leaves; the full clump's random draws are made all the same, so the limbs and culms stand where they do near by)
+  let FAR = 0, FAR2 = false;   // (FAR2: the simplest shape, past ~95 m: the cores alone, no leaves)
+  // (> 0: the shapes are made for the distance, VISOKA's far copy (farLeaves): each clump a larger core with a few narrower leaves; the full clump's random draws are made all the same, so the limbs and culms stand where they do near by)
   function clump(b, cx, cy, cz, r, sy, col, R, o) {
     if (!FAR) return clumpAt(b, cx, cy, cz, r, sy, col, R, o);
-    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col, rng(5500 + FAR++), Object.assign({}, o, { core: (o.core || 0.6) * 1.35, n: [3, 1], w: (o.w || 0.95) * 0.72 }));
+    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col.map((v, k) => v * (FAR2 ? [1.5, 1.45, 1.35][k] : 0.86)), rng(5500 + FAR++), Object.assign({}, o, FAR2 ? { core: (o.core || 0.6) * 1.6, n: [0, 0] } : { core: (o.core || 0.6) * 1.35, n: [4, 1], len: (o.len || 1.15) * 0.8, w: (o.w || 0.95) * 0.72 }));
   }
   function clumpAt(b, cx, cy, cz, r, sy, col, R, o) {
     const core = o.core || 0.6, [n0, n1] = o.n || [4, 2], kd = o.leaf || 0, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], ph = R() * TAU, inn = [cx, cy, cz], low = [cx, cy - r * sy, cz], id = [], A = [];
@@ -119,9 +120,10 @@
   function bambooGeo() {   // a clump of the mountain bamboo: slim culms leaning out from one foot, bare below, each under a feathery plume of narrow leaves that nods over at the tip
     const b = LB(), R = rng(5413), culm = [0.52, 0.56, 0.27], leaf = [0.32, 0.46, 0.15];
     for (let k = 0; k < 7; k++) {
-      const an = (k + R() * 0.6) / 7 * TAU, rt = k ? 0.17 + R() * 0.17 : 0.03, yt = k ? 0.78 + R() * 0.16 : 0.98, c = Math.cos(an), s = Math.sin(an), t = 0.8;
-      tube(b, [c * 0.05, -0.02, s * 0.05], [c * rt, yt, s * rt], 0.011, 0.006, 3, k % 3 === 2 ? [0.62, 0.56, 0.3] : culm);
-      clump(b, c * (0.05 + (rt - 0.05) * t) * 1.06, yt * t, s * (0.05 + (rt - 0.05) * t) * 1.06, 0.115 * (0.9 + R() * 0.25), 1.75, vary(leaf, R, 0.14), R, { leaf: 2, core: 0.4, n: [3, 2], len: 1.55, w: 0.7, sag: 0.5, up: 0.25 });
+      if (FAR2 && k > 3) break;   // (four plumes, larger)
+      const an = (k + R() * 0.6) / (FAR2 ? 4 : 7) * TAU, rt = k ? 0.17 + R() * 0.17 : 0.03, yt = k ? 0.78 + R() * 0.16 : 0.98, c = Math.cos(an), s = Math.sin(an), t = 0.8;
+      if (!FAR2 || k % 3 === 0) tube(b, [c * 0.05, -0.02, s * 0.05], [c * rt, yt, s * rt], 0.011, 0.006, 3, k % 3 === 2 ? [0.62, 0.56, 0.3] : culm);
+      clump(b, c * (0.05 + (rt - 0.05) * t) * 1.06, yt * t, s * (0.05 + (rt - 0.05) * t) * 1.06, 0.115 * (0.9 + R() * 0.25) * (FAR2 ? 1.5 : 1), FAR2 ? 1.3 : 1.75, vary(leaf, R, 0.14), R, { leaf: 2, core: 0.4, n: [3, 2], len: 1.55, w: 0.7, sag: 0.5, up: 0.25 });
     }
     return b.geometry();
   }
@@ -131,13 +133,13 @@
       clump(b, x, y, z, r, sy, vary(col, R, 0.2), R, { leaf: 0, len: 1.15, w: 0.95, sag: 0.22, up: 0.2 });
     return b.geometry();
   }
-  function reedGeo() {   // a stool of elephant grass (Pennisetum purpureum, planted along the terrace banks): stiff shoots in the middle, long blades bending over round them (unit height)
-    const b = new API.AB(), R = rng(5431), n = 24;
+  function reedGeo(far) {   // a stool of elephant grass (Pennisetum purpureum, planted along the terrace banks): stiff shoots in the middle, long blades bending over round them (unit height)
+    const b = new API.AB(), R = rng(5431), n = far ? 9 : 24;
     for (let k = 0; k < n; k++) {
-      const a = k * 2.4 + R() * 0.8, q = (k + 0.5) / n, out = 0.13 + q * 0.5 + R() * 0.12, h = 1 - q * 0.3 + (R() - 0.5) * 0.2, w = 0.028 + R() * 0.014, c = Math.cos(a), s = Math.sin(a), dry = q > 0.5 && R() < 0.3 ? 1 : 0, f = R() * 0.12, p = R() * TAU;
+      const a = k * 2.4 + R() * 0.8, q = (k + 0.5) / n, out = 0.13 + q * 0.5 + R() * 0.12, h = 1 - q * 0.3 + (R() - 0.5) * 0.2, w = (0.028 + R() * 0.014) * (far ? 1.9 : 1), c = Math.cos(a), s = Math.sin(a), dry = q > 0.5 && R() < 0.3 ? 1 : 0, f = R() * 0.12, p = R() * TAU;
       const m = [0.19 + dry * 0.25, 0.31 + dry * 0.08, 0.095 + dry * 0.1], tp = [0.33 + dry * 0.22, 0.46 + dry * 0.02, 0.17 + dry * 0.12], nx = c * 0.4, nz = s * 0.4, ny = 0.9, mr = out * 0.52, inn = [c * (mr + 0.4), 0, s * (mr + 0.4)], fx = Math.cos(p) * f, fz = Math.sin(p) * f;
       const o = b.v(fx, -0.04, fz, nx, ny, nz, [0.12, 0.17, 0.06]), l = b.v(fx + c * mr - s * w, h, fz + s * mr + c * w, nx, ny, nz, m), r = b.v(fx + c * mr + s * w, h, fz + s * mr - c * w, nx, ny, nz, [m[0] * 0.82, m[1] * 0.82, m[2] * 0.82]), t = b.v(fx + c * out, h * (1.08 - q * 0.62), fz + s * out, nx, ny, nz, tp);
-      b.t(o, l, r, inn); b.t(l, t, r, [c * mr * 0.4, -4, s * mr * 0.4]); b.t(o, l, r, [0, h, 0]);   // (its upper face; below, where it stands steep, the outer one too)
+      b.t(o, l, r, inn); b.t(l, t, r, [c * mr * 0.4, -4, s * mr * 0.4]); if (!far) b.t(o, l, r, [0, h, 0]);   // (its upper face; below, where it stands steep, the outer one too)
     }
     return b.geometry();
   }
@@ -182,24 +184,32 @@
      takes over at, its material, the distance past which the plant is left out), swapped in place each frame as the low tier's treeLod does (js/world-prelaz.js), so no new draw calls. The far
      shape's vertices stand behind the full one's in the same attributes and only the index differs: the season paints both. The small
      plants of the ground are left out where they are a few pixels high. The plants are drawn before the ground and the nearest first, so what they hide is not shaded (the picture is the same) */
-  function farLeaves({ root, out }, pairs) {
-    const by = new Map(), L = [];
-    for (const [g, f, d, mat, end] of pairs) {
-      if (!f) { by.set(g.attributes.position, { end }); continue; }
-      const n = g.attributes.position.count, at = {}, own = (q) => q.index ? Array.from(q.index.array) : Array.from({ length: q.attributes.position.count }, (_, k) => k);
-      for (const k in g.attributes) { const a = g.attributes[k], b = f.attributes[k], q = new Float32Array(a.array.length + b.array.length); q.set(a.array); q.set(b.array, a.array.length); at[k] = new THREE.BufferAttribute(q, a.itemSize); }
-      by.set(g.attributes.position, { d, mat, end, at, full: new THREE.BufferAttribute(new Uint16Array(own(g)), 1), far: new THREE.BufferAttribute(new Uint16Array(own(f).map((k) => k + n)), 1) });
+  function farLeaves({ root, out }, list) {   // list: [the full shape, [[a farther shape, from this distance (m) on], ...], their material, the distance past which the plant is left out (0: never), the share of the plants kept in the farthest shape]
+    const by = new Map(), L = [], mixed = new Set(), R = rng(5501);
+    for (const [g, fs, mat, end, keep] of list) {
+      if (!fs) { by.set(g.attributes.position, { end }); continue; }
+      const G = [g, ...fs.map((f) => f[0])], own = (q) => q.index ? Array.from(q.index.array) : Array.from({ length: q.attributes.position.count }, (_, k) => k), at = {}; let n = 0;
+      for (const k in g.attributes) { const q = new Float32Array(G.reduce((a, h) => a + h.attributes[k].array.length, 0)); let p = 0; for (const h of G) { q.set(h.attributes[k].array, p); p += h.attributes[k].array.length; } at[k] = new THREE.BufferAttribute(q, g.attributes[k].itemSize); }
+      const ix = G.map((h) => { const a = new THREE.BufferAttribute(new Uint16Array(own(h).map((k) => k + n)), 1); n += h.attributes.position.count; return a; });
+      by.set(g.attributes.position, { d: fs.map((f) => f[1]), mat, end, keep: keep || 1, at, ix });
     }
     root.traverse((m) => { const e = m.isInstancedMesh && by.get(m.geometry.attributes.position); if (!e) return;
-      const s = m.geometry.boundingSphere, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius };
-      if (e.at) { const mk = (ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }; Object.assign(o, { full: mk(e.full), far: mk(e.far), mat: m.material }); m.geometry = o.full;
-        let gone = false; const free = (g) => () => { if (gone) return; gone = true; g.dispose(); for (const q of [o.mat, e.mat]) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shape of the pair goes with it)
-        o.full.addEventListener('dispose', free(o.far)); o.far.addEventListener('dispose', free(o.full)); }
+      if (e.keep < 1 && !mixed.has(m.instanceMatrix)) { mixed.add(m.instanceMatrix);   // (its plants in a mixed order: the first part of them is then an even thinning)
+        const w = (q, n, i, j) => { for (let k = 0; k < n; k++) { const t = q[i * n + k]; q[i * n + k] = q[j * n + k]; q[j * n + k] = t; } };
+        for (let i = m.count - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); w(m.instanceMatrix.array, 16, i, j); if (m.instanceColor) w(m.instanceColor.array, 3, i, j); } }
+      const s = m.geometry.boundingSphere, a = m.instanceMatrix.array, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius, xz: new Float32Array(m.count * 2) };
+      for (let k = 0; k < m.count; k++) { o.xz[k * 2] = m.position.x + a[k * 16 + 12]; o.xz[k * 2 + 1] = m.position.z + a[k * 16 + 14]; }
+      if (e.at) { o.mat = m.material; o.g = e.ix.map((ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }); m.geometry = o.g[0];
+        let gone = false; const free = () => { if (gone) return; gone = true; for (const g of o.g) if (g !== m.geometry) g.dispose(); for (const q of [o.mat, e.mat]) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shapes go with it)
+        for (const g of o.g) g.addEventListener('dispose', free); }
       L.push(o); });
+    const near = (o, x, z) => {   // how far the chunk's nearest plant is (beyond 170 m: the chunk's edge, near enough)
+      const e = Math.hypot(o.x - x, o.z - z) - o.r; if (e > 170) return e;
+      let b = Infinity; for (let k = 0; k < o.xz.length; k += 2) { const p = o.xz[k] - x, q = o.xz[k + 1] - z, d = p * p + q * q; if (d < b) b = d; } return Math.sqrt(b); };
     const prev = out.dyn.afterCam; out.farLeaves = L.length;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
-      for (const o of L) { const d = Math.hypot(o.x - x, o.z - z) - o.r; o.m.renderOrder = Math.min(-1, d - 5000); if (o.e.end) o.m.count = d > o.e.end ? 0 : o.n; if (!o.full) continue;
-        const f = d > o.e.d, g = f ? o.far : o.full; if (o.m.geometry !== g) { o.m.geometry = g; o.m.material = f ? o.e.mat || o.mat : o.mat; } } };
+      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d - 5000); if (e.end) o.m.count = d > e.end ? 0 : o.n; if (!o.g) continue;
+        let f = 0; while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; o.m.count = f > 1 ? Math.ceil(o.n * e.keep) : o.n; } } };
   }
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted: the tests)
@@ -426,9 +436,9 @@
     b.t(f, l, r, dn); b.t(l, t, r, dn);
   }
   function grassGeo(lo) {   // a loose patch of rough grass (unit height): long blades from many feet over a disc, bending over, a fifth of them dry, so it never stands as a tussock
-    const b = new API.AB(), R = rng(5437), n = lo ? 11 : 18;
+    const b = new API.AB(), R = rng(5437), n = lo ? 11 : 13;
     for (let k = 0; k < n; k++) { const q = Math.sqrt((k + 0.5) / n) * 0.6, p = k * 2.4 + R() * 0.5, dry = R() < 0.22, h = 0.55 + R() * 0.5, g = 0.75 + R() * 0.55;
-      blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 3.4, 0.3 + R() * 0.34, h, h * (0.62 + R() * 0.35), (0.042 + R() * 0.03) * (lo ? 1.3 : 1), dry ? [0.26, 0.25, 0.12] : [0.09, 0.15, 0.05], dry ? [0.64, 0.56, 0.34] : [0.33 * g, 0.45 * g, 0.165 * g]); }
+      blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 3.4, 0.3 + R() * 0.34, h, h * (0.62 + R() * 0.35), (0.042 + R() * 0.03) * (lo ? 1.3 : 1.22), dry ? [0.26, 0.25, 0.12] : [0.09, 0.15, 0.05], dry ? [0.64, 0.56, 0.34] : [0.33 * g, 0.45 * g, 0.165 * g]); }
     return b.geometry();
   }
   function podrastGeo() {   // the low undergrowth (unit height): fronds and leafy shoots from a few roots
@@ -476,13 +486,13 @@
   function robBuild({ root, out, excluded, inLake }) {
     const top = LOOK.topAt || API.vergeTop || caGround, lo = API.LOD.tier === 0, R = rng(5449), wind = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), gr = grassGeo(lo);
     const cut = out.dyn.ouCut ? API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut) : new THREE.MeshLambertMaterial({ vertexColors: true });
-    const pg = podrastGeo(), bg = grmGeo(lo), wg = wallGeo(lo), lt = leafTex(); (out.ownTex || (out.ownTex = [])).push(lt);
+    const pg = podrastGeo(), rg = reedGeo(), bg = grmGeo(lo), wg = wallGeo(lo), lt = leafTex(); (out.ownTex || (out.ownTex = [])).push(lt);
     leafSwap = () => {   // the leaf texture on the crowns, bushes and undergrowth: put on after IChunks has made its shadow stand-ins (it makes none for a material with alphaTest)
       const plain = () => new THREE.MeshLambertMaterial({ vertexColors: true }), leafCut = leafMat(out.dyn.ouCut ? API.ouCutMat(plain(), out.dyn.ouCut) : plain(), lt), leafWind = wind.clone(); leafWind.onBeforeCompile = wind.onBeforeCompile; leafWind.customProgramCacheKey = wind.customProgramCacheKey; leafMat(leafWind, lt);
       const to = new Map([...KB.slice(0, 4), bg, wg].map((g) => [g.attributes.position, leafCut])); to.set(pg.attributes.position, leafWind); let n = 0;
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
-      if (!lo) { FAR = 1; const far = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0;
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, far[k], 60, cut, 0]), [bg, far[4], 45, cut, 0], [pg, null, 0, null, 45], [gr, null, 0, null, 65]]); } };
+      if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], k < 3 ? 44 : 34], [far2[k], 95]], cut, 0, [0.85, 0.75, 0.6, 0.5][k]]), [bg, [[far[4], 38], [far2[4], 90]], cut, 0], [wg, [[wallGeo(true), 30]], null, 0], [rg, [[reedGeo(true), 32]], cut, 0], [pg, null, null, 40], [gr, null, null, 48]]); } };
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();
     root.traverse((m) => { if (!m.isInstancedMesh || m.geometry.index) return; const g = m.geometry, n = g.attributes.position.count;
@@ -490,7 +500,7 @@
       else if (n === 297 || n === 207) { drop.add(m); sh.add(m.instanceMatrix); } });
     root.traverse((m) => { if (m.isInstancedMesh && sh.has(m.instanceMatrix)) drop.add(m); });
     for (const m of drop) if (m.parent) m.parent.remove(m);
-    const K = [[gr, wind], [pg, wind], [bg, cut], [reedGeo(), cut]].map(([g, m]) => new API.IChunks(g, m, lo ? 40 : 64)), cnt = [0, 0, 0, 0];
+    const K = [[gr, wind], [pg, wind], [bg, cut], [rg, cut]].map(([g, m]) => new API.IChunks(g, m, lo ? 40 : 64)), cnt = [0, 0, 0, 0];
     const n2 = (x, z) => (PP ? PP.n2(x, z) : 0.5), put = (k, x, z, wid, h, y) => { const a = R(); K[k].add(x, (y === undefined ? top(x, z) : y) - 0.03, z, R() * TAU, wid, h, [0.84 + a * 0.3, 0.86 + a * 0.2 + R() * 0.06, 0.8 + R() * 0.26], true); cnt[k]++; };
     for (let i = 4; i < T.N - 4; i++) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], w = T.wAt ? T.wAt(i) : T.w, at = (o, a) => [T.px[i] + T.nx[i] * o * sd + T.tx[i] * a, T.pz[i] + T.nz[i] * o * sd + T.tz[i] * a];
