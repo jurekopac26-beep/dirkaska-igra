@@ -285,14 +285,14 @@
   // thin leaning stems [x, z, X, Y, Z, half width], one face each, in the picture's white corner
   const stems = (g, A, col) => { for (const [x, z, X, Y, Z, w] of A) { const d = Math.hypot(X - x, Z - z) || 1, ox = -(Z - z) / d * w, oz = (X - x) / d * w; g.tri([x - ox, 0, z - oz], [x + ox, 0, z + oz], [X, Y, Z], col); const n = g.N.length; for (let k = n - 9; k < n; k += 3) { g.N[k] = oz / w * 0.8; g.N[k + 1] = 0.6; g.N[k + 2] = -ox / w * 0.8; } } };
   const WHITE = [2.5 / 512, 130.5 / 256];
-  function woodGeo(lo, few = LOD.tier === 0) {   // a tree of the dry forest and of the tecoma's stands (height 1, crown 1 wide): several thin pale stems, a rounded, broken crown
+  function woodGeo(lo, few = LOD.tier < 2) {   // a tree of the dry forest and of the tecoma's stands (height 1, crown 1 wide): several thin pale stems, a rounded, broken crown
     const g = new GB(true), R = rng(7841); g.dUV = WHITE;
     const L = few || lo ? [[0.02, 0.72, 0, 0.27, 0.86], [0.25, 0.57, 0.1, 0.22, 0.78], [-0.21, 0.54, 0.17, 0.23, 0.8], [-0.06, 0.55, -0.25, 0.22, 0.78]]
       : [[0.02, 0.75, 0.02, 0.23, 0.84], [0.25, 0.6, 0.08, 0.19, 0.8], [-0.2, 0.63, 0.15, 0.2, 0.8], [-0.05, 0.6, -0.24, 0.2, 0.78], [0.13, 0.52, 0.27, 0.18, 0.76], [-0.29, 0.5, -0.06, 0.17, 0.76], [0.21, 0.5, -0.2, 0.18, 0.74]];
     crown(g, R, lo ? L.slice(0, 3) : L, [0.4, 0.56, 0.24], lo ? 15 : few ? 46 : 104, lo ? 0.23 : few ? 0.165 : 0.13, 'A', 355);
     stems(g, [[0.02, 0, 0.16, 0.6, 0.06, 0.02], [-0.03, 0.02, -0.18, 0.55, 0.1, 0.018], [0, -0.03, -0.04, 0.6, -0.18, 0.018]], [0.46, 0.43, 0.37]); return done(g);
   }
-  function thicketGeo(lo, few = LOD.tier === 0) {   // the undergrowth and the open slope's scrub, guava, privet and lantana: leaves down to the ground
+  function thicketGeo(lo, few = LOD.tier < 2) {   // the undergrowth and the open slope's scrub, guava, privet and lantana: leaves down to the ground
     const g = new GB(true), R = rng(7853); g.dUV = WHITE;
     const L = few || lo ? [[0.08, 0.46, 0.03, 0.32, 1.15], [-0.24, 0.33, 0.14, 0.27, 1.05], [0.05, 0.28, -0.27, 0.26, 1]]
       : [[0.08, 0.52, 0.03, 0.26, 1.15], [-0.24, 0.38, 0.14, 0.23, 1.1], [0.05, 0.32, -0.27, 0.22, 1.05], [0.28, 0.27, 0.16, 0.19, 1], [-0.2, 0.25, -0.2, 0.18, 1]];
@@ -428,12 +428,12 @@
   const LITE = ['#include <project_vertex>', '{ vec2 caP = uv * 10.0; float caA = caP.x * 0.31 + 1.7 * sin( caP.y * 0.17 ), caB = caP.y * 0.37 + 1.3 * sin( caP.x * 0.21 ); vCaT = vec2( 0.5 + 0.21 * ( sin( caA ) + sin( caB ) ), 0.6 * smoothstep( 70.0, 210.0, - mvPosition.z ) ); }'].join('\n');
   function turf(root, out, tMat, st) {
     const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
-    const lite = LOD.tier === 0, part = (lite ? ['vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (NIZKA: one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
+    const lite = LOD.tier < 2, part = (lite ? ['vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (NIZKA: one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
       'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'] : ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',   // (either size of the picture read only where it shows, both where they change over)
       'float caM = texture2D( caTurf, caQ * 0.41 ).a, caJ1 = smoothstep( 0.42, 0.58, caM ), caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r ); vec4 caG4 = vec4( 0.0 );',
       'if ( caJ1 < 1.0 ) caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ) * ( 1.0 - caJ1 ); if ( caJ1 > 0.0 ) caG4 += texture2D( caTurf, caQ * ' + f(k * 0.72) + ' + 0.37, -0.6 ) * caJ1;',
       'float caF = caG4.a; vec3 caG = caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );']).concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
-    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (!lite) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;' + (lite ? '\nvarying vec2 vCaT;' : ''))); if (lite) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
+    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;' + (lite ? '\nvarying vec2 vCaT;' : ''))); if (lite) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = LOD.tier === 1 ? 'Mid|' : ''; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
     root.traverse((o) => {
@@ -496,7 +496,7 @@
     const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), lo = LOD.tier === 0, R = rng(LOOK.seed + 1301), G = caGround, w = T.w;
     const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = fringeTex(); mat.alphaTest = CUT; out.ownTex.push(mat.map);   // (the tufts cut out of the leaves' picture)
     mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); oneTap(sh); }; mat.customProgramCacheKey = () => lo ? 'tuftWindLeafLo' : 'tuftWindLeaf';
-    const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
+    const tg = new IChunks(grassGeo(LOD.tier < 2), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
     const tint = () => { const a = R(), b = R(), k = 0.86 + b * 0.18, d = a * a * a; return [k * (1 + 0.17 * d), k * 1.02, k * (0.97 - 0.2 * d)]; };   // (from green to straw)
     for (let s = 14; s < T.len - 14; s += step) {
       const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), on = (k) => s - i * T.ds + (k * 97.3 % 1 - 0.5) * step * 1.6;   // (hd: the road's direction, the clumps' strips stand across it; on: m from the road's sample, 2 m apart: a tuft stands between them)
@@ -540,7 +540,7 @@
           te.add(x, T.hy[i] + gr * f - 0.01, z, hd + (sd > 0 ? 0 : Math.PI) + (r[3] - 0.5) * 0.44, 0.8 + r[4] * 0.5, 0.7 + r[5] * 0.7, [k, k * 0.94 + 0.05, k]); st.edge++;
         }
         for (let q = 0; q < (lo ? 0 : 4); q++) {   // tufts: few and low in the mown grass, more towards the fence, taller where the grass is left to grow and on the slope past it
-          const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o); if (q > 1 || shut && o < bar || excluded(x, z)) continue;
+          const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o); if (q >= LOD.tier || shut && o < bar || excluded(x, z)) continue;
           const n = vrNear(x, z), h = vergeAt(i, sd, o), y = h > -8 ? T.hy[i] + gr * f + h : G(x, z), t = clamp((o - w) / (bar - w), 0.2, 1.3); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30 || y < T.hy[i] - 1.6) continue;
           if (c[2] > (q < 2 ? 0.45 : 0) + 0.6 * t) continue; const j = 0.86 + c[3] * 0.2, up = o > bar + 0.2 || bar - w > 5 && t > 0.8; tg.add(x, y - 0.03, z, c[1] * TAU, 0.45 + c[3] * 0.35 + t * 0.2 + (up ? 0.25 : 0), up ? 0.26 + c[3] * 0.36 : (0.1 + c[3] * 0.1) * (0.6 + t), c[1] < 0.12 ? [j * 1.12, j * 1.04, j * 0.86] : [j * 1.03, j * 1.05, j * 0.97]); st.tufts++;
         }
@@ -843,7 +843,7 @@
     '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.82, caK );',
     '}'];
   function rocks(root, out, tMat) {
-    const was = out.ownTex[0], gab = gabionTex(), U = { value: rockTex() }, cols = { value: columnTex() }, mat = { value: matTex() }, base = tMat.onBeforeCompile, k = (10 / ROCK).toFixed(4), y = (1 / ROCK).toFixed(4), lite = LOD.tier === 0; let n = 0; out.ownTex.push(gab, U.value, cols.value, mat.value);
+    const was = out.ownTex[0], gab = gabionTex(), U = { value: rockTex() }, cols = { value: columnTex() }, mat = { value: matTex() }, base = tMat.onBeforeCompile, k = (10 / ROCK).toFixed(4), y = (1 / ROCK).toFixed(4), lite = LOD.tier < 2; let n = 0; out.ownTex.push(gab, U.value, cols.value, mat.value);
     root.traverse((m) => { if (m.isMesh && m.material.map && m.material.map === was) { m.material.map = gab; n++; } });
     // the steep ground: the rock laid on from the side (from above where it lies flat; the shared material's own steepness), its edge ragged against the grass
     tMat.onBeforeCompile = (sh, r) => {
@@ -1407,7 +1407,7 @@
      its geometry, in place (the mesh, its instances and its shadow copy as they were). The chunks are known by their buffers: the builder's
      plants made again here (plant(kind, false)) and compared ---- */
   const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
-  const OCT_K = 1.17, FAR = { crown: 30, last: 80, tree: 90, shrub: 60, low: 50 };   // (OCT_K: the octahedron's mean outline as the icosahedron's, sqrt(2.39 / 1.73); FAR: metres)
+  const OCT_K = 1.17, FAR = { crown: 22, last: 80, tree: 90, shrub: 60, low: 50 };   // (OCT_K: the octahedron's mean outline as the icosahedron's, sqrt(2.39 / 1.73); FAR: metres)
   function oct(g, cx, cy, cz, r, sy, col, R, jit) {   // ico()'s smooth lump (ROCK_SMOOTH) as an octahedron: its 12 draws of R, its shading
     const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
     r *= OCT_K; const inn = [cx, cy, cz], vs = OCT_V.map((v, q) => [cx + v[0] * r * ks[q * 2], cy + v[1] * r * sy * ks[q * 2], cz + v[2] * r * ks[q * 2]]);
