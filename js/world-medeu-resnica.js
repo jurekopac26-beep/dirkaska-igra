@@ -282,7 +282,7 @@
   class MB extends API.AB {
     constructor() { super(); this.M = []; this.k = 0; this.e = [0, 0, 0]; }
     v(x, y, z, nx, ny, nz, c) { this.M.push(this.k, ...this.e); return super.v(x, y, z, nx, ny, nz, c); }
-    fit(r) { let q = 0; const P = this.P; for (let k = 0; k < P.length; k += 3) q = Math.max(q, Math.hypot(P[k], P[k + 2])); q = r / q; for (let k = 0; k < P.length; k += 3) { P[k] *= q; P[k + 2] *= q; } return this; }   // (the crown's reach, of the tree's width)
+    fit(r, q) { const P = this.P; if (!q) { q = 0; for (let k = 0; k < P.length; k += 3) q = Math.max(q, Math.hypot(P[k], P[k + 2])); q = r / q; } this.q = q; for (let k = 0; k < P.length; k += 3) { P[k] *= q; P[k + 2] *= q; } return this; }   // (the crown's reach, of the tree's width)
     geometry() { const g = super.geometry(); g.setAttribute('aMd', new THREE.Float32BufferAttribute(this.M, 4)); return g; }
   }
   function whorl(b, y0, r, h, n, rim, stem, R) {   // boughs round the stem: a low cone, its rim hanging unevenly
@@ -292,34 +292,50 @@
     for (let k = 0; k < n; k++) b.t(id[k], id[(k + 1) % n], tip, inn);
     b.k = 0;
   }
-  function spruceGeo(lo) {
-    const b = new MB(), R = API.rng(5101), m = lo ? 7 : 10, n = lo ? 6 : 8, rim = [0.26, 0.34, 0.215], stem = [0.105, 0.15, 0.1];
+  function spruceGeo(lo, far) {
+    const b = new MB(), R = API.rng(5101), m = far ? 6 : lo ? 7 : 10, n = far ? 5 : lo ? 6 : 8, rim = [0.26, 0.34, 0.215], stem = [0.105, 0.15, 0.1];
     API.aTrunk(b, 0, -0.03, 0, 0.055, 0.3, 5, [0.34, 0.285, 0.235]);
     for (let j = 0; j < m; j++) { const u = j / (m - 1); whorl(b, 0.055 + 0.815 * u, 0.035 + 0.465 * Math.pow(1 - u, 0.8), 0.13 + 0.06 * (1 - u), n, tn(rim, (0.86 + 0.2 * u) * (0.94 + R() * 0.12)), tn(stem, 0.9 + u * 0.9), R); }
-    return b.geometry();
+    return b;
   }
   const IV = [], IF = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
   for (const [x, y, z] of [[-1, 2, 0], [1, 2, 0], [-1, -2, 0], [1, -2, 0], [0, -1, 2], [0, 1, 2], [0, -1, -2], [0, 1, -2], [2, 0, -1], [2, 0, 1], [-2, 0, -1], [-2, 0, 1]]) { const f = (v) => Math.sign(v) * (Math.abs(v) === 2 ? 0.850651 : 0.525731); IV.push([f(x), f(y), f(z)]); }
+  const OV = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, 1, 0], [0, -1, 0]], OF = [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 1, 0, 5, 2, 1, 5, 3, 2, 5, 0, 3, 5], FAR = { r: 1.2, d: 130 };
   // a crown of soft clumps in rings [height, ring's radius, clumps, clump's radius], shaded as one crown (its light side and its dark foot), the faces turned into it left out
-  function crown(b, G, sy, col, lo, hi, jit, R, cut) {
+  // (far: the same clumps as octahedra, a little larger, for the same outline)
+  function crown(b, G, sy, col, lo, hi, jit, R, cut, far) {
+    const V = far ? OV : IV, F = far ? OF : IF, big = far ? FAR.r : 1;
     const L = []; for (const [y, d, n, r] of G) { const a0 = R() * TA; for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TA, q = d * (0.85 + R() * 0.3); L.push([Math.cos(a) * q, y + (R() - 0.5) * 0.07, Math.sin(a) * q, r * (0.88 + R() * 0.24)]); } }
     let y0 = 9, y1 = -9, rx = 0; for (const q of L) { y0 = Math.min(y0, q[1] - q[3] * sy); y1 = Math.max(y1, q[1] + q[3] * sy); rx = Math.max(rx, Math.hypot(q[0], q[2]) + q[3]); }
     const cy = (y0 + y1) / 2, ry = (y1 - y0) / 2; b.k = 1;
-    for (const [x, y, z, r] of L) { const id = [], tint = 0.9 + R() * 0.2, inn = [x, y, z], ox = x / rx, oy = (y - cy) / ry, oz = z / rx;
-      for (const v of IV) { const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k;
+    for (const [x, y, z, r0] of L) { const r = r0 * big, id = [], tint = 0.9 + R() * 0.2, inn = [x, y, z], ox = x / rx, oy = (y - cy) / ry, oz = z / rx;
+      for (let i = 0; i < 12; i++) { const v = V[i], k = 1 + (R() - 0.5) * jit; if (!v) continue; const px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k;
         let nx = v[0] * 0.5 + px / rx * 0.75, ny = v[1] * 0.5 + (py - cy) / ry * 0.75 + 0.2, nz = v[2] * 0.5 + pz / rx * 0.75; const l = Math.hypot(nx, ny, nz) || 1, u = clamp((py - y0) / (y1 - y0), 0, 1), s = tint * (lo + (hi - lo) * (0.6 * u + 0.4 * Math.pow(v[1] * 0.5 + 0.5, 2)));
         b.e = [v[0], v[1] / sy, v[2]]; id.push(b.v(px, py, pz, nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.08 * u), col[1] * s, col[2] * s * (1 - 0.12 * u)])); }
-      for (let f = 0; f < 60; f += 3) { const p = IV[IF[f]], q = IV[IF[f + 1]], w = IV[IF[f + 2]], my = (p[1] + q[1] + w[1]) / 3; if ((cut != null && my < cut) || ((p[0] + q[0] + w[0]) * ox + my * 3 * oy + (p[2] + q[2] + w[2]) * oz) / 3 < -0.3) continue; b.t(id[IF[f]], id[IF[f + 1]], id[IF[f + 2]], inn); } }
+      for (let f = 0; f < F.length; f += 3) { const p = V[F[f]], q = V[F[f + 1]], w = V[F[f + 2]], my = (p[1] + q[1] + w[1]) / 3; if ((cut != null && my < cut) || ((p[0] + q[0] + w[0]) * ox + my * 3 * oy + (p[2] + q[2] + w[2]) * oz) / 3 < -0.3) continue; b.t(id[F[f]], id[F[f + 1]], id[F[f + 2]], inn); } }
     b.k = 0; return b;
   }
-  function birchGeo() { const b = new MB(), R = API.rng(5102); API.aTrunk(b, 0, -0.03, 0, 0.028, 0.6, 5, [0.76, 0.74, 0.7]);
-    return crown(b, [[0.89, 0, 1, 0.13], [0.75, 0.1, 3, 0.15], [0.57, 0.16, 4, 0.165], [0.4, 0.13, 3, 0.15]], 0.85, [0.33, 0.385, 0.2], 0.5, 1.15, 0.45, R).fit(0.4).geometry(); }
-  function appleGeo() { const b = new MB(), R = API.rng(5103); API.aTrunk(b, 0, -0.03, 0, 0.035, 0.42, 5, [0.42, 0.36, 0.3]);
-    return crown(b, [[0.8, 0, 1, 0.18], [0.66, 0.16, 4, 0.18], [0.44, 0.2, 5, 0.17]], 0.95, [0.275, 0.33, 0.185], 0.45, 1.15, 0.45, R).fit(0.4).geometry(); }
-  function shrubGeo() { return crown(new MB(), [[0.52, 0, 1, 0.27], [0.32, 0.24, 4, 0.2]], 1.6, [0.29, 0.335, 0.195], 0.5, 1.15, 0.5, API.rng(5104), -0.45).fit(0.55).geometry(); }
-  function juniperGeo() { return crown(new MB(), [[0.45, 0, 1, 0.3], [0.32, 0.25, 4, 0.22]], 1.6, [0.24, 0.29, 0.21], 0.6, 1.1, 0.5, API.rng(5105), -0.45).fit(0.55).geometry(); }
+  function birchGeo(far, q) { const b = new MB(), R = API.rng(5102); API.aTrunk(b, 0, -0.03, 0, 0.028, 0.6, 5, [0.76, 0.74, 0.7]);
+    return crown(b, [[0.89, 0, 1, 0.13], [0.75, 0.1, 3, 0.15], [0.57, 0.16, 4, 0.165], [0.4, 0.13, 3, 0.15]], 0.85, [0.33, 0.385, 0.2], 0.5, 1.15, 0.45, R, null, far).fit(0.4, q); }
+  function appleGeo(far, q) { const b = new MB(), R = API.rng(5103); API.aTrunk(b, 0, -0.03, 0, 0.035, 0.42, 5, [0.42, 0.36, 0.3]);
+    return crown(b, [[0.8, 0, 1, 0.18], [0.66, 0.16, 4, 0.18], [0.44, 0.2, 5, 0.17]], 0.95, [0.275, 0.33, 0.185], 0.45, 1.15, 0.45, R, null, far).fit(0.4, q); }
+  function shrubGeo(far, q) { return crown(new MB(), [[0.52, 0, 1, 0.27], [0.32, 0.24, 4, 0.2]], 1.6, [0.29, 0.335, 0.195], 0.5, 1.15, 0.5, API.rng(5104), -0.45, far).fit(0.55, q); }
+  function juniperGeo(far, q) { return crown(new MB(), [[0.45, 0, 1, 0.3], [0.32, 0.25, 4, 0.22]], 1.6, [0.24, 0.29, 0.21], 0.6, 1.1, 0.5, API.rng(5105), -0.45, far).fit(0.55, q); }
   const geo0 = LK.treeGeo, tree0 = LK.tree;
-  LK.treeGeo = () => [...geo0(), spruceGeo(API.LOD.tier === 0), birchGeo(), appleGeo(), shrubGeo(), juniperGeo()];
+  LK.treeGeo = () => [...geo0(), ...[(far) => spruceGeo(API.LOD.tier === 0, far), birchGeo, appleGeo, shrubGeo, juniperGeo].map((f) => { const b = f(false), g = b.geometry(); g.userData.mdFar = f(true, b.q); return g; })];
+  // Far off (28. 12.): most of the forest's triangles were 200 m and more away, a shrub of 60 of them a few pixels large. Each shape carries its coarser one (mdFar) behind its own in the same buffers;
+  // a chunk wholly beyond FAR.d of the camera draws that part. The shadow pass always draws the full shape (the range is put back after every draw).
+  function farther(root) {
+    const M = new Map(), v = new THREE.Vector3(); let n = 0;
+    root.traverse((o) => { const b = o.isInstancedMesh && o.userData.tb, f = b && b.userData.mdFar; if (!f) return;
+      let g = M.get(b); if (!g) { g = API.ownRnd(() => new THREE.BufferGeometry()); const n0 = b.attributes.position.count;
+        for (const [k, w, a] of [['position', 3, f.P], ['normal', 3, f.N], ['color', 3, f.C], ['aMd', 4, f.M]]) { const A = new Float32Array(n0 * w + a.length); A.set(b.attributes[k].array); A.set(a, n0 * w); g.setAttribute(k, new THREE.BufferAttribute(A, w)); }
+        g.setIndex([...b.index.array, ...f.I.map((i) => i + n0)]); g.boundingSphere = b.boundingSphere; g.userData.treeH = b.userData.treeH; M.set(b, g); }
+      const q = o.geometry, full = b.index.count, far = f.I.length; for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); q.setDrawRange(0, full); o.userData.tb = g; n++;
+      o.onBeforeRender = (r, s, cam) => { const e = cam.matrixWorld.elements, c = q.boundingSphere; v.copy(c.center).applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - e[12], v.y - e[13], v.z - e[14]) > c.radius + FAR.d) q.setDrawRange(full, far); };
+      o.onAfterRender = () => q.setDrawRange(0, full); });
+    return n;
+  }
   LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const q = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!q) return q;
     const [k, h, w, t] = q, V = API.VR, j = r2 - 0.5;
@@ -356,7 +372,7 @@
     m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdLst = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMd; varying vec4 vMdA; varying vec3 vMdN;').replace('#include <project_vertex>', LIST_V);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdLst; varying vec4 vMdA; varying vec3 vMdN;').replace('#include <color_fragment>', LIST).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * vec3( 1.12, 1.05, 0.92 )')); };
-    m.customProgramCacheKey = () => 'medeuList'; m.needsUpdate = true; return m;
+    m.customProgramCacheKey = () => 'medeuList'; m.needsUpdate = true; farther(root); return m;
   }
 
   // What grows behind the barrier (25. 12.), in patches: low herbs with grass round them in the ground's own colour (some straw, some dark green) and groups of low shrubs. No map has
@@ -485,7 +501,7 @@
       for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < M; m++) { const q = cut([R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]); if (q.length < 3) continue; const w = 0.95 + 0.08 * rpHash(j >> 4, 77), c = ASPH.map((v) => v * w); const g = G(R[j][m][0], R[j][m][2]), V = q.map((v) => v.slice(0, 3)), nv = (k) => { const v = q[k]; return R[j + 1].includes(v) ? NR[j + 1] : NR[j]; }; for (let k = 1; k + 1 < V.length; k++) g.triON(V[0], V[k], V[k + 1], nv(0), nv(k), nv(k + 1), [V[0][0], V[0][1] - 9, V[0][2]], c, c, c); st.escape++; } }
 
     // the rows' trees (their species is not mapped): as the valley's birch and wild apple
-    { const RT = [birchGeo, appleGeo].map((f) => new API.IChunks(f(), tMatT, 160)); ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const q = k % 4 === 3 ? 1 : 0, h = (q ? 4.4 : 6.8) + 2.4 * rpHash(k, 51);
+    { const RT = [birchGeo, appleGeo].map((f) => new API.IChunks(f().geometry(), tMatT, 160)); ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const q = k % 4 === 3 ? 1 : 0, h = (q ? 4.4 : 6.8) + 2.4 * rpHash(k, 51);
       RT[q].add(x, caGround(x, z) - 0.15, z, rpHash(k, 52) * TAU, h * (q ? 1.05 : 0.6), h, [0.88 + 0.24 * rpHash(k, 53), 0.94 + 0.14 * rpHash(k, 54), 0.9], true); CR.avoid(x, z, 0.8); st.trees++; }); for (const q of RT) q.addTo(root, true); }
 
     granite(root, out, taken, st);
