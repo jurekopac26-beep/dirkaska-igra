@@ -279,3 +279,27 @@ Pri kakovosti slike »high« je razmerje nižje: SREDNJA največ ×0,95, VISOKA 
 Prva tabela tega kroga (commit cb4dae5) ni veljala: v merilni skripti je višina ceste pod avtom (`P.roadY`) ostala pri štartu, zato je bila kamera 9–70 m previsoko. Meritve v krogih 1 in 2 s popravljeno skripto niso ponovljene.
 
 Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m in lom ograje pri 4350 m (oboje je tudi na `main`).
+
+### Krog 4: njive na pobočjih in pogled v dolino (28. 12. 2026, veja `proge/kanaba-videz4-2712`)
+
+- **Njive na terasah** (V4, V7, V8): kjer ima ESA WorldCover 2021 do 450 m od ceste njive (razred 40, 729 celic po 20 m, `FLD` v `js/world-kanaba-obcestje.js`), senčilnik tal (`groundLow`) riše terase po plastnicah: na vsaka 2,4 m višine travnata brežina, med brežinami krpe v barvah poljščin. Brez novih mrež in branj teksture, na vseh treh ravneh. Lega njiv je po viru; razporeditev poljščin po krpah in višina stopnje sta približek (V9: brežina do ~2 m).
+- **Pogled v dolino**: od okoli 2400 m do cilja stoji meglica dvakrat dlje (`out.fogAt`, prehod 2330–2560 m), zato se levo vidijo nasprotno pobočje, spodnji del ceste in hiše. V dežju samo ×1,3. Pred 2330 m je meglica, kakršna je bila.
+
+Merjeno proti `main` 35b6786, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, kakovost slike »normal«, mediana 5 krogov, v ms (`main` → zdaj):
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 100 m | 129 → 130 ×1,01 | 127 → 128 ×1,01 | 174 → 160 ×0,92 | 173 → 158 ×0,91 | 204 → 201 ×0,98 | 201 → 203 ×1,01 |
+| 900 m | 113 → 106 ×0,94 | 111 → 105 ×0,95 | 151 → 141 ×0,93 | 145 → 135 ×0,93 | 184 → 176 ×0,96 | 185 → 178 ×0,96 |
+| 1700 m | 141 → 147 ×1,04 | 140 → 148 ×1,05 | 192 → 188 ×0,98 | 181 → 179 ×0,99 | 243 → 233 ×0,96 | 236 → 232 ×0,99 |
+| 2280 m | 127 → 131 ×1,03 | 129 → 131 ×1,02 | 170 → 170 ×1,00 | 161 → 163 ×1,01 | 207 → 211 ×1,02 | 200 → 210 ×1,05 |
+| 2440 m | 118 → 101 ×0,85 | 114 → 97 ×0,85 | 158 → 125 ×0,79 | 146 → 118 ×0,81 | 196 → 162 ×0,82 | 179 → 148 ×0,83 |
+| 2800 m | 116 → 91 ×0,79 | 106 → 87 ×0,82 | 151 → 117 ×0,78 | 136 → 109 ×0,81 | 178 → 153 ×0,86 | 160 → 142 ×0,89 |
+| 3300 m | 134 → 109 ×0,82 | 112 → 97 ×0,87 | 166 → 132 ×0,79 | 129 → 117 ×0,91 | 190 → 184 ×0,97 | 145 → 155 ×1,07 |
+| 3700 m | 129 → 100 ×0,78 | 125 → 93 ×0,75 | 158 → 130 ×0,82 | 146 → 120 ×0,82 | 184 → 176 ×0,95 | 170 → 149 ×0,88 |
+| 4000 m | 125 → 110 ×0,88 | 123 → 105 ×0,86 | 165 → 144 ×0,87 | 152 → 137 ×0,90 | 184 → 183 ×0,99 | 173 → 168 ×0,97 |
+| 4300 m | 113 → 102 ×0,90 | 110 → 98 ×0,89 | 139 → 115 ×0,82 | 137 → 111 ×0,81 | 154 → 158 ×1,02 | 154 → 154 ×1,00 |
+| 4600 m | 125 → 101 ×0,81 | 121 → 98 ×0,81 | 155 → 133 ×0,86 | 146 → 128 ×0,87 | 178 → 170 ×0,95 | 168 → 159 ×0,94 |
+| 4900 m | 104 → 81 ×0,78 | 103 → 79 ×0,77 | 123 → 103 ×0,84 | 122 → 100 ×0,82 | 139 → 128 ×0,92 | 136 → 124 ×0,91 |
+
+Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m in lom ograje pri 4350 m sta tudi na `main`.
