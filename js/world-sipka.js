@@ -173,7 +173,7 @@
       m.onBeforeCompile = (sh, q) => { prev.call(m, sh, q); top(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(r, g, b) + '#include <aomap_fragment>'); }; m.customProgramCacheKey = () => key; m.needsUpdate = true;
     }
     function groundShader(mat, G, verge) {   // onto a ground material (its map already in): the picture's grey gives way to grass, leaves, gravel or earth, per pixel
-      const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mL = G.l.mean[0];
+      const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mL = G.l.mean[0], mid = LOD.tier === 1;
       mat.onBeforeCompile = (sh, r) => {
         prev.call(mat, sh, r); sh.uniforms.skA = { value: G.a.t }; sh.uniforms.skL = { value: G.l.t };
         const V = 'varying vec3 vSkP;\nvarying vec3 vSkN;\nvarying float vSkO;\n';
@@ -181,7 +181,7 @@
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkP = position; vSkN = normal; vSkO = ' + (verge ? 'gdO' : '9.0') + ';');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skA;\nuniform sampler2D skL;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', verge ? 'float gdE = 0.0;' : '',
           '#ifdef USE_COLOR', '{',
-          '  float gz = smoothstep( 0.0095, 0.0125, gl_FragCoord.w ); vec3 gM = vec3( ' + f3(mG) + ', ' + f3(mS) + ', 0.5 );',   // (blade by blade to 80 m, by 105 m only their mean: from there they are finer than a pixel)
+          '  float gz = smoothstep( ' + (mid ? '0.016, 0.022' : '0.0095, 0.0125') + ', gl_FragCoord.w ); vec3 gM = vec3( ' + f3(mG) + ', ' + f3(mS) + ', 0.5 );',   // (blade by blade to 80 m, by 105 m only their mean: from there they are finer than a pixel; the middle tier to 45 and 63 m)
           '  vec2 gp = vSkP.xz; vec3 gn = normalize( vSkN ), gU = vColor;',
           '  vec3 g1 = gM, g2 = texture2D( skA, vec2( gp.y, -gp.x ) * 0.067 + 0.37 ).rgb, l1 = vec3( 0.0 );',
           '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
@@ -207,8 +207,8 @@
           '  float gK = max( gk, gl ) * ( 1.0 - gs ); vec3 gC = mix( gE, mix( gG, gB, gl ), gK );',
           '  gC = mix( gC, gU * ( 0.9 + 0.12 * gw + 0.08 * g2.b ), sn );',
           '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
-          ['  #if NUM_DIR_LIGHTS > 0',
-            '  if ( gl_FragCoord.w > 0.035 ) {',   // (the relief of blades and grit: to 28 m, farther off it is finer than a pixel)
+          mid ? '' : ['  #if NUM_DIR_LIGHTS > 0',
+            '  if ( gl_FragCoord.w > 0.035 ) {',   // (the relief of blades and grit: to 28 m, farther off it is finer than a pixel; not on the middle tier)
             '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gq = length( gL.xz ); vec2 gd = gL.xz / max( gq, 1e-3 );',
             '    vec3 g3 = texture2D( skA, ( gp + gd * 0.022 ) * 0.41 ).rgb; float l3 = gl > 0.0 ? texture2D( skL, ( gp + gd * 0.014 ) * 0.5 ).r : l1.r;',
             '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, mix( g1.r - g3.r, l1.r - l3, gl ), gK ) * 1.1 * min( gq / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * sn ) * smoothstep( 0.035, 0.047, gl_FragCoord.w );', '  }',
@@ -217,7 +217,7 @@
         top(sh); SENCA5(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(1.5, 1.32, 1.08) + '#include <aomap_fragment>');
         if (verge) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
       };
-      const key = 'sipkaTla|' + (verge ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+      const key = 'sipkaTla|' + (verge ? 1 : 0) + (mid ? 'm' : ''); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
     }
     function ground(o) {
       const low = LOD.tier === 0, S = low ? 256 : 512, grit = API.vrGritTex(), G = { a: grassPic(S), l: leafPic(S) }, gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0, n = 0;
@@ -350,7 +350,7 @@
       '    lu = lw.y > max( lw.x, lw.z ) ? ld.xz * sqrt( 2.0 / ( 1.0 + abs( ld.y ) ) ) : lw.x > lw.z ? ld.zy * sqrt( 2.0 / ( 1.0 + abs( ld.x ) ) ) : ld.xy * sqrt( 2.0 / ( 1.0 + abs( ld.z ) ) ); lu = lu * lr + vLfP.xz;',
       '  } else { vec3 lw = abs( vLfN ); lu = lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy; }', '  lu *= abs( vLf.w );'].join('\n');
     function crownShader(mat, P) {
-      const prev = mat.onBeforeCompile, mean = P.mean[0].toFixed(3);
+      const prev = mat.onBeforeCompile, mean = P.mean[0].toFixed(3), mid = LOD.tier === 1, [z0, z1, z2, z3] = mid ? ['6.0', '14.0', '35.0', '55.0'] : ['8.0', '26.0', '60.0', '90.0'];   // (the finer sprays only where they are seen: to 90 m, the finest to 26 m; the middle tier nearer)
       mat.onBeforeCompile = (sh, r) => {
         if (prev) prev.call(mat, sh, r); top(sh); SENCA5(sh); sh.uniforms.skC = { value: P.t };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
@@ -358,8 +358,8 @@
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
           .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', '  float lz = length( vLfE );', lfF,
             '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg; float lt = l1.r, lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';',
-            '  if ( lz < 90.0 ) { float l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).r; lt = mix( l1.r, l2, 0.4 * ( 1.0 - smoothstep( 60.0, 90.0, lz ) ) );',   // (the finer sprays only where they are seen: to 90 m, the finest to 26 m)
-            '    if ( lz < 26.0 ) lt = mix( lt, 0.2 * l1.r + 0.34 * l2 + 0.46 * texture2D( skC, lu * 0.74 + 0.19 ).r, 1.0 - smoothstep( 8.0, 26.0, lz ) ); }', '  lt /= ' + mean + ';',
+            '  if ( lz < ' + z3 + ' ) { float l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).r; lt = mix( l1.r, l2, 0.4 * ( 1.0 - smoothstep( ' + z2 + ', ' + z3 + ', lz ) ) );',
+            '    if ( lz < ' + z1 + ' ) lt = mix( lt, 0.2 * l1.r + 0.34 * l2 + 0.46 * texture2D( skC, lu * 0.74 + 0.19 ).r, 1.0 - smoothstep( ' + z0 + ', ' + z1 + ', lz ) ); }', '  lt /= ' + mean + ';',
             '  float rim = vLf.w > 0.0 ? 1.0 - abs( dot( normalize( vLf.xyz ), normalize( vLfE ) ) ) : vLf.y * vLf.y;',
             '  if ( lt < 1.12 * smoothstep( 0.14, 0.68, rim ) ) discard;',
             '  diffuseColor.rgb *= ( 0.5 + 0.5 * lt ) * ( 0.7 + 0.3 * lb ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( l1.g - 0.35 ) * 0.8 );',
@@ -372,7 +372,7 @@
             '#if NUM_DIR_LIGHTS > 0', '{ float ks = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 );', '  if ( abs( vLf.w ) > 0.5 ) { reflectedLight.indirectDiffuse *= mix( vec3( 1.75 ), vec3( 2.35, 2.25, 1.75 ), ks ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.86 ), skTop ); }',
             '  else reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 2.3, 1.95, 1.75 ), ks ); }', '#endif', '#include <aomap_fragment>'].join('\n'));
       };
-      const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje'; mat.needsUpdate = true;
+      const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje' + (mid ? 1 : 0); mat.needsUpdate = true;
     }
     /* the beeches' shadows (a bush's and a spruce's are plain: small, or dark right through): leafy as the crowns are, the same picture of the leaves seen from the sun, open towards the outline of every clump and with flecks of light through its
        middle (a beech's shade on the road is dappled); without it a clump throws the outline of its few faces. The sun's camera has no perspective: its view's z is the direction.
@@ -399,10 +399,10 @@
       const seen = new Set(), dep = crownShade(P);
       const mx = new THREE.Matrix4(), obCesti = (q, m) => { for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, mx); if (blizu(mx.elements[12] + q.position.x, mx.elements[14] + q.position.z, m).length) return true; } return false; };   // (only the groups that shade the asphalt: a tree within 12 m of it)
       // which faces a group draws: by how far its nearest plant stands from the camera; the shadow map comes first in every picture, so the group's range waits set for it
-      // (the middle tier changes over sooner: beside the start, under the trees, the crowns alone cost it a tenth of the picture; 28. 12. 2026)
+      // (the middle tier changes over sooner: beside the start, under the trees, the crowns are over half of its picture; 28. 12. 2026)
       // (beside the road the tree's own shape, its shadow lies on the asphalt; else the simplest)
       const lod = (q, bush, near, leafy) => {
-        const L = LODI.get(q.geometry.index); if (!L) return; const G = q.geometry, B = G.boundingSphere, mid = LOD.tier === 1, d1 = mid ? (bush ? 15 : 22) : bush ? 25 : 50, d2 = mid ? (bush ? 45 : 75) : bush ? 75 : 130, S = L[near && !bush ? 0 : near ? 1 : 2], c = new THREE.Vector3(), oko = new THREE.Vector3(); G.setDrawRange(S[0], S[1]);
+        const L = LODI.get(q.geometry.index); if (!L) return; const G = q.geometry, B = G.boundingSphere, mid = LOD.tier === 1, d1 = mid ? (bush ? 15 : 22) : bush ? 20 : 35, d2 = mid ? (bush ? 45 : 75) : bush ? 60 : 100, S = L[near && !bush ? 0 : near ? 1 : 2], c = new THREE.Vector3(), oko = new THREE.Vector3(); G.setDrawRange(S[0], S[1]);
         q.onBeforeRender = (r, sc, cam) => { const d = c.copy(B.center).applyMatrix4(q.matrixWorld).distanceTo(oko.setFromMatrixPosition(cam.matrixWorld)) - B.radius, A = L[d < d1 ? 0 : d < d2 ? 1 : 2]; G.setDrawRange(A[0], A[1]); };
         q.onAfterRender = () => G.setDrawRange(S[0], S[1]);
       };
@@ -489,7 +489,7 @@
     }
     const V0 = [[0.22, 0.2], [0.18, 0.18], [0.5, 0.4], [0.6, 0.42], [0.36, 0.28], [0.36, 0.3], [0.45, 0.65], [0.45, 0.35]];   // each kind's height: from, and how much more (m)
     function tufts(o, G) {
-      const low = LOD.tier === 0, mid = LOD.tier === 1, far = low ? 70 : TRAVA.far, R = rng(7487), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, far, low), tn = tint(G), grp = new THREE.Group(), M = []; let sum = 0;
+      const low = LOD.tier === 0, mid = LOD.tier === 1, far = low ? 70 : mid ? 55 : TRAVA.far, R = rng(7487), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, far, low), tn = tint(G), grp = new THREE.Group(), M = []; let sum = 0;
       if (out.ownTex) out.ownTex.push(map); grp.name = 'sipkaTrava';
       const P = [], U = [], C = [], N = [], I = [], ku = 1 / SLIKE.length;
       for (const [a, l] of low ? [[0.3, 0.2], [1.87, -0.2]] : [[0.3, 0.22], [1.347, -0.22], [2.394, 0.22]]) {   // (their tops leaning out of the middle, each to its own side, as a tuft's blades do: seen from above no bare cross)
@@ -497,7 +497,7 @@
         U.push(0.002, 0, ku - 0.002, 0, ku - 0.002, 1, 0.002, 1); for (let k = 0; k < 4; k++) { C.push(1, 1, 1); N.push(0, 1, 0); } I.push(v, v + 1, v + 2, v, v + 2, v + 3);
       }
       const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
-      const step = Math.round(TRAVA.ch / (low ? 1 : mid ? 4 : 2) / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color();
+      const step = Math.round(TRAVA.ch / (low ? 1 : 4) / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color();
       for (let i0 = 0; i0 < T.N - 1; i0 += step) {
         const i1 = Math.min(T.N - 1, i0 + step), L = [], im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
         for (let n = Math.round((i1 - i0) * T.ds * 2 * TRAVA.reach * TRAVA.per * (low ? 0.4 : mid ? 0.6 : 1)); n-- > 0;) {
