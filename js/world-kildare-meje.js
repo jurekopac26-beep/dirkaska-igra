@@ -81,8 +81,12 @@
     }
     st.meje = n; st.mejeM = Math.round(metres);
     if (!g.empty) {
-      const msh = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true }));
-      msh.castShadow = msh.receiveShadow = true; msh.matrixAutoUpdate = false; msh.updateMatrix(); msh.name = 'kdMeje'; o.root.add(msh);
+      const mt = new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true }), kos = new API.Chunks(200, true), grp = new THREE.Group(); grp.name = 'kdMeje';   // (by place: only the hedge near the camera is drawn and throws its shadow)
+      for (let k = 0; k < g.P.length; k += 9) {
+        const q = kos.get((g.P[k] + g.P[k + 3] + g.P[k + 6]) / 3, (g.P[k + 2] + g.P[k + 5] + g.P[k + 8]) / 3), u = k / 3 * 2;
+        for (let e = 0; e < 9; e++) { q.P.push(g.P[k + e]); q.N.push(g.N[k + e]); q.C.push(g.C[k + e]); } for (let e = 0; e < 6; e++) q.U.push(g.U[u + e]);
+      }
+      kos.addTo(grp, mt, true, true); o.root.add(grp);
     }
     if (near) API.ownRnd(() => { const grp = new THREE.Group(); grp.name = 'kdMejeListi'; o.root.add(grp); near.addTo(grp, K.kdLeafMat(o.out.kdAtlas, { value: 0 }), false, true); });
     // the patches along the gravel, half of them (js/world-kildare.js, kdLise): here, the circuit's outermost own wrap, on the builder's own object

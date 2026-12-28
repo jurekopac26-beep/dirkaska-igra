@@ -57,6 +57,22 @@
     const U = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => KD_LU(q, m ? 1 - a : a, b)), N = V.map(nor), C = V.map(col);
     g.triN(V[0], V[1], V[2], N[0], N[1], N[2], C[0], C[1], C[2], U[0], U[1], U[2]); g.triN(V[0], V[2], V[3], N[0], N[2], N[3], C[0], C[2], C[3], U[0], U[2], U[3]);
   }
+  const KD_HEART = [];   // (how many corners of each tree are its trunk, boughs and hearts)
+  // a mesh whose shadow is drawn from the first n corners of its shape only (the shadow pass comes before the picture and asks nothing: the range
+  // is set back after each drawing)
+  // kol(d): how many corners the picture takes with the camera d metres from the mesh's ball
+  function kdPrvi(m, n, kol) {
+    const g = m.geometry, all = g.index ? g.index.count : g.attributes.position.count; if (!g.boundingSphere) g.computeBoundingSphere();
+    const s = g.boundingSphere, x = m.position.x + s.center.x, z = m.position.z + s.center.z; g.setDrawRange(0, Math.min(n, all));
+    m.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements; g.setDrawRange(0, Math.min(all, kol(Math.max(0, Math.hypot(e[12] - x, e[14] - z) - s.radius), all))); };
+    m.onAfterRender = () => g.setDrawRange(0, n);
+  }
+  // a shape's triangles put in order, the largest first; how many corners those of at least a m2 have
+  function kdPoVelikosti(g, a) {
+    const p = g.attributes.position.array, ix = g.index ? g.index.array : null, n = ix ? ix.length : p.length / 3, L = [];
+    for (let k = 0; k < n; k += 3) { const [A, B, C] = [0, 1, 2].map(e => (ix ? ix[k + e] : k + e) * 3), c = kdCrs([p[B] - p[A], p[B + 1] - p[A + 1], p[B + 2] - p[A + 2]], [p[C] - p[A], p[C + 1] - p[A + 1], p[C + 2] - p[A + 2]]); L.push([Math.hypot(...c) / 2, A / 3, B / 3, C / 3]); }
+    L.sort((x, y) => y[0] - x[0]); g.setIndex([].concat(...L.map(t => t.slice(1)))); return L.filter(t => t[0] >= a).length * 3;
+  }
   function kdTreeGeo(kind) {
     const g = new GB(true), R = rng(640 + kind), tier = API.LOD.tier, BARK = [0.42, 0.39, 0.33], LEAF = kind === 1 ? [0.33, 0.52, 0.19] : [0.4, 0.6, 0.25];
     const at = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -76,20 +92,26 @@
     for (const [x, y, z, r] of L) limb(f, [x * 0.8, y - r * 0.25, z * 0.8], 0.013, 0.005, 3);
     // how light a place in the crown is: more towards the top and the outside of its clump
     const lit = (p, c) => { const o = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) / c[3], h = clamp((p[1] - 0.2) / 0.75, 0, 1); return (0.5 + 0.34 * h + 0.2 * clamp(o - 0.35, 0, 1)) * (0.84 + 0.3 * clamp((p[1] - c[1]) / c[3] * 0.5 + 0.5, 0, 1)); };
-    const P = kdIco(), nc = [[6, 9, 11], [8, 12, 14], [5, 7, 9]][kind][tier];
-    for (const c of L) {
-      const [x, y, z, r] = c, hue = 0.94 + R() * 0.12, tint = (k) => [LEAF[0] * k * hue, LEAF[1] * k, LEAF[2] * k * (2 - hue)];
+    const P = kdIco(), nc = [[6, 8, 9], [8, 11, 12], [4, 6, 7]][kind][tier];
+    // (the hearts of all the clumps before the twigs: the shadow is drawn from the first part only, kdPrvi)
+    const hues = L.map(() => 0.94 + R() * 0.12), tints = hues.map(hue => (k) => [LEAF[0] * k * hue, LEAF[1] * k, LEAF[2] * k * (2 - hue)]);
+    L.forEach((c, j) => {
+      const [x, y, z, r] = c, tint = tints[j];
       // the heart: leaves with no gaps, dark
       for (const T of P.f) {
         const V = T.map(i => { const p = P.p[i]; return [x + p[0] * r * 0.74, y + p[1] * r * 0.66, z + p[2] * r * 0.74]; }), N = V.map(round), C = V.map(p => tint(0.3 + 0.42 * clamp((p[1] - y) / r * 0.5 + 0.5, 0, 1) * lit(p, c) / 0.8));
         g.triON(V[0], V[1], V[2], N[0], N[1], N[2], [x, y, z], C[0], C[1], C[2], KD_LU(3, 0.1, 0.15), KD_LU(3, 0.62, 0.2), KD_LU(3, 0.35, 0.72));
       }
-      // the twigs: round the clump, most of them on its upper side
-      for (let i = 0; i < nc; i++) {
+    });
+    KD_HEART[kind] = g.P.length / 3;
+    // the twigs: round the clump, most of them on its upper side; every clump's odd ones first, so that a tree far off can be drawn without the rest
+    for (const i of Array.from({ length: nc }, (_, k) => k).sort((a, b) => (a & 1) - (b & 1) || a - b)) {
+      L.forEach((c, j) => {
+        const [x, y, z, r] = c, tint = tints[j];
         const v = 1 - 1.62 * (i + 0.5) / nc, t = i * 2.39996 + R() * 0.5 + x * 9, w = Math.sqrt(Math.max(0, 1 - v * v)), o = [Math.cos(t) * w, v, Math.sin(t) * w], d = r * (0.66 + R() * 0.24);
         const p = [x + o[0] * d, y + o[1] * d * 0.92, z + o[2] * d], n = kdUnit([o[0] * 0.8 + (R() - 0.5) * 1.2, o[1] * 0.7 + 0.35 + (R() - 0.5) * 0.8, o[2] * 0.8 + (R() - 0.5) * 1.2]), k = 0.94 + R() * 0.2;
         kdCard(g, p, n, r * (0.56 + R() * 0.16), kind === 1 ? 2 : i & 1, R, (e) => tint(k * lit(e, c)), round);
-      }
+      });
     }
     const geo = g.geometry(), A = geo.attributes.position; let h = 0; for (let i = 0; i < A.count; i++) h = Math.max(h, A.getY(i));
     for (let i = 0; i < A.count; i++) if (A.getY(i) > 0) A.setY(i, A.getY(i) / h);   // (its top is at the height the source gives)
@@ -116,7 +138,6 @@
     mat.customProgramCacheKey = () => key || 'kdLeaf';
     return mat;
   }
-  const kdLeafDepth = (map) => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
   const KD_WOODS = {
     n: 2, geo: (k) => (k < 3 ? kdStub() : API.hjTreeGeo(0, true)), cr: [0.4, 0.36], p: [0, 0.9, 0.006, 0.02],
     near: 150, at(R) {
@@ -136,7 +157,7 @@
       D.L.push([x, z, t[0], t[1], t[2]]); return true;
     },
     // the trees, then the ground's colours once more (whatever asked for one before had it without the crowns' shade), then the grass in those colours
-    done() { const D = KD_DR; KD_DR = null; if (D) API.ownRnd(() => { kdDrevesa(D); API.NR.G.col.fill(NaN); kdTrava(D.o, D.map); }); },
+    done() { const D = KD_DR; KD_DR = null; if (D) API.ownRnd(() => { kdDrevesa(D); API.NR.G.col.fill(NaN); kdTrava(D.o, D.map); }); if (D) kdKoren = D.o.root; },
     pick(cl, R, far, x, z) {   // (beyond 150 m: the woods broadleaf, the Sitka spruce planted in blocks of their own, the noise)
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 260, z * 0.6 - 410); sp = blk < 0.3 && r > 0.1 ? 1 : 0; h = sp === 0 ? 13 + r2 * 8 : 15 + r2 * 7; }
@@ -152,14 +173,13 @@
   let KD_DR = null;
   function kdDrevesa(D) {
     const { o, map, L } = D, tier = API.LOD.tier, W = o.out.dyn.wind || (o.out.dyn.wind = { value: 0 }), R = rng(9041), mat = kdLeafMat(map, W), grp = new THREE.Group(); grp.name = 'kdDrevesa'; o.root.add(grp);
-    const near = [0, 1].map(k => new API.IChunks(kdTreeGeo(k), mat, 128)), far = new API.IChunks(kdTreeGeo(2), mat, 192);
+    const near = [0, 1].map(k => new API.IChunks(kdTreeGeo(k), mat, 64)), far = new API.IChunks(kdTreeGeo(2), mat, 192);
     for (const [x, z, sp, h, w] of L) {
       const t = 0.88 + R() * 0.24, c = [t * (0.95 + R() * 0.1), t, t * (0.92 + R() * 0.12)], a = R() * 6.283, d = nrDist(x, z);
       (sp === 1 ? near[1] : d <= 70 ? near[0] : far).add(x, nrGround(x, z) - 0.1, z, a, w, h, c); API.nrShade(x, z, w * KD_WOODS.cr[sp], 1);   // (none where add has just left the tree out)
     }
-    for (const t of near) t.addTo(grp, tier > 0);
+    near.forEach((t, k) => { const n = grp.children.length; t.addTo(grp, tier > 0); if (tier > 0) for (const m of grp.children.slice(n)) kdPrvi(m, KD_HEART[k], (d, all) => (d < 45 ? all : KD_HEART[k] + Math.round((all - KD_HEART[k]) / 12) * 6)); });   // (the shadow: the trunk and the crown's hearts)
     far.addTo(grp, false);
-    grp.traverse(m => { if (m.isInstancedMesh && m.castShadow) m.customDepthMaterial = D.depth || (D.depth = kdLeafDepth(map)); });
     return L.length;
   }
   const kdStub = () => { const g = new GB(); g.tri([0, 0, 0], [0.01, 0, 0], [0, 0.01, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]); const q = g.geometry(); q.userData.treeH = 0; return q; };   // (the builder's own shapes for them, never planted)
@@ -770,7 +790,7 @@
   }
   function kdGrassTex() {   // (the pixels are drawn once and kept; the texture is fresh in every build and freed with it)
     const t = new THREE.DataTexture(kdGrassPix(), KD_GS, KD_GS, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = API.LOD.tier < 1 ? 1 : 4; t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = API.LOD.tier < 1 ? 1 : 2; t.needsUpdate = true;
     return t;
   }
   // the noise and the lawn's tone from place to place, the same for the ground (kdGround) and for the tufts that stand on it (kdTuftMat)
@@ -781,10 +801,10 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   c *= mix(1.0, 0.84 + 0.3*n1, pat); c = mix(c, c*vec3(1.12,1.04,0.7), smoothstep(0.62,0.95,n2)*0.6*pat);
   if (nat > 0.0) { float g = clamp((c.g - max(c.r, c.b)) * 8.0, 0.0, 1.0), L = dot(c, vec3(0.3,0.59,0.11)); c = mix(c, mix(vec3(L),c,0.72)*vec3(1.04,0.96,0.86), nat*g); }
   return c; }`;
-  const KD_GLSL = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT; uniform float uKdNat, uPat, uKdZ;\n` + KD_NOISE, kdPat = { value: 1 };   // (kdPat: the patches' strength, one for both)
+  const kdPat = { value: 1 };   // (kdPat: the patches' strength, one for both)
   // Winter: the season switch (js/render.js, shared) lays its picture of snow on the grass material; that is how this file's own
   // shaders know that there is snow (read at every draw, so it follows the season chosen in the menu)
-  let kdTla = null;
+  let kdTla = null, kdKoren = null;   // (kdKoren: the world's root, once its trees stand)
   const kdZima = { get value() { const U = kdTla && kdTla.userData; return U && U.snowMap && kdTla.map === U.snowMap ? 1 : 0; } };
   function kdSneg(m) {   // snow on what faces up: the roofs, the sills, the chimneys' tops (summer and autumn: as built)
     m.onBeforeCompile = (sh) => {
@@ -797,7 +817,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     m.customProgramCacheKey = () => 'kdSneg';
     return m;
   }
-  // LOW (the phone's tier): the ground fills most of the picture there, and its six noises a pixel made a frame 40-48 % dearer than the shared
+  // The ground fills most of the picture, and its six noises a pixel made a frame 40-48 % dearer (measured on LOW) than the shared
   // grass. The same noises, drawn once into one small picture of the land (2 m a texel, mirrored past its edges): r and g the two tones of
   // kdTone, b the clumps, a the drifts of flowers (above the middle the daisies, below it the buttercups). One look-up instead of the six
   const KD_NS = 512, KD_NM = 2;
@@ -825,10 +845,17 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     return t;
   }
   const KD_GLSL0 = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT, uKdN; uniform float uKdNat, uPat, uKdZ;`;
+  // (the material's own picture is looked up only where the ground is not all grass: the grass below has its own colour)
+  const KD_MAPA = `if (gg < 1.0) {
+            #ifdef USE_MAP
+              diffuseColor *= mapTexelToLinear(texture2D(map, vUv));
+            #endif
+          }`;
   const kdColor0 = (M) => `#include <color_fragment>
         float kdE = 0.0;
         { vec3 gc = diffuse * vColor * uKdAvg;
-          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - uKdZ);
+          float gg = clamp((gc.g - max(gc.r, gc.b)) * 12.0, 0.0, 1.0) * (1.0 - uKdZ);
+          ${KD_MAPA}
           if (gg > 0.0) {
             vec4 nz = texture2D(uKdN, vKdW*${(1 / (KD_NS * KD_NM)).toFixed(8)}+0.5), tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)});
             gc *= mix(1.0, 0.84 + 0.3*nz.r, uPat); gc = mix(gc, gc*vec3(1.12,1.04,0.7), smoothstep(0.62,0.95,nz.g)*0.6*uPat);
@@ -845,35 +872,17 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
         }`;
   function kdGround(m, ownTex) {   // (LK.ground: the shared builder's one ground material, the terrain, the verges and the mown bands; no draw call and no vertex more)
     m.userData.uPat = kdPat; kdPat.value = 1; kdTla = m;
-    const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], t = ownTex(kdGrassTex()), M = kdGMean.toFixed(4), nat = (API.T && API.T.def && API.T.def.grassNat) || 0, low = API.LOD.tier < 1, tn = low ? ownTex(kdNoiseTex()) : null;
+    const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], t = ownTex(kdGrassTex()), M = kdGMean.toFixed(4), nat = (API.T && API.T.def && API.T.def.grassNat) || 0, tn = ownTex(kdNoiseTex());
     m.userData.grassLook = true;   // (the shared look leaves the material alone: its tones are repeated here)
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima; if (low) sh.uniforms.uKdN = { value: tn };
+      if (kdKoren) kdKoren.traverse(o => { if (o.material === m) o.renderOrder = 1; });   // (the ground after everything else solid: a pixel of it under the road, a house or a crown is never worked out; the picture is the same)
+      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima; sh.uniforms.uKdN = { value: tn };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKdW; varying float vKdD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvKdW = (modelMatrix * vec4(transformed, 1.0)).xz; vKdD = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (low ? KD_GLSL0 : KD_GLSL)).replace('#include <color_fragment>', low ? kdColor0(M) : `#include <color_fragment>
-        float kdE = 0.0;
-        { vec3 gc = diffuse * vColor * uKdAvg;   // the colour the vertex colours mean
-          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - uKdZ);   // only where it is grass, not under the winter's snow
-          gc = kdTone(gc, vKdW, uPat, uKdNat);
-          float n3 = kdN(vKdW*0.31+3.7);
-          vec4 tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)}), tM = texture2D(uKdT, vec2(0.81*vKdW.x-0.59*vKdW.y, 0.59*vKdW.x+0.81*vKdW.y)*0.047+0.37, 1.0);
-          float bl = tN.r - ${M}, cl = tM.r - ${M}, far = smoothstep(60.0, 170.0, vKdD);
-          float k = 1.0 + bl*1.15 + cl*0.55*(1.0-far*0.6) + (n3-0.5)*0.2;
-          vec3 hue = mix(vec3(0.93,0.99,1.1), vec3(1.07,1.02,0.84), clamp(0.5 + bl*1.6 + cl*0.6, 0.0, 1.0));   // the blades' tips in the light yellower, the shade between them cooler
-          gc *= k * hue;
-          float fl = tN.a * smoothstep(0.5, 0.72, kdN(vKdW*0.16+21.7)) * (1.0-far);   // flowers in drifts: daisies and clover white, buttercups yellow
-          gc = mix(gc, mix(vec3(0.86,0.87,0.8), vec3(0.88,0.74,0.16), step(0.56, kdN(vKdW*0.06+81.3))), fl*0.85);
-          diffuseColor.rgb = mix(diffuseColor.rgb, gc, gg);
-          #if NUM_DIR_LIGHTS > 0
-            vec3 kdL = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; float kdO = length(kdL.xz);   // the sun's direction in the world
-            vec2 kdS = ((tN.gb - 0.502) + (tM.gb - 0.502) * 0.5) * 2.0;   // the relief's slope along the world's x and z
-            kdE = -dot(kdS, kdL.xz / max(kdO, 1e-3)) * min(kdO / max(kdL.y, 0.2), 2.0) * 0.9 * gg;
-          #endif
-        }`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KD_GLSL0).replace('#include <map_fragment>', '').replace('#include <color_fragment>', kdColor0(M))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + kdE, 0.5, 1.5 );');
     };
-    m.customProgramCacheKey = () => low ? 'kdGround0' : 'kdGround';
+    m.customProgramCacheKey = () => 'kdGround';
     m.needsUpdate = true;
   }
 
@@ -1025,7 +1034,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   }
   function kdAtlasTex(o) {
     const S = API.LOD.tier > 0 ? KD_A : KD_A / 2, L = kdAtlasPix(S), t = new THREE.DataTexture(L[0].data, S, S, THREE.RGBAFormat);
-    t.mipmaps = L; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
+    t.mipmaps = L; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = API.LOD.tier < 1 ? 1 : 2; t.needsUpdate = true;
     if (o.out.ownTex) o.out.ownTex.push(t);
     return t;
   }
@@ -1069,7 +1078,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // Where they stand: over the lawn inside the barriers, thick and tall at the barrier's foot where no mower gets, and over the pasture
   // behind it, thinner with the distance. A chunk draws all of its tufts close by and fewer with the distance (they lie in it in no order),
   // none beyond KD_TR: past that a tuft is a pixel or two. None on the phone's tier.
-  const KD_TC = 0.78, KD_TB = 30, KD_TR = 88, KD_TN = 28, KD_TP = 4.4;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there, how far off the pit lane
+  const KD_TC = 0.78, KD_TB = 30, KD_TR = 62, KD_TN = 16, KD_TP = 4.4;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there, how far off the pit lane
   function kdOnRace(x, z, r) {   // (within r of one of the other raceways' edges)
     const RW = (API.T.def.sk || {}).race || [], d2 = (KD_RACE_HW() + r) ** 2;
     for (const [, pts] of RW) for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz || 1e-6;
@@ -1146,7 +1155,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the trees stand: KD_WOODS.done)
       o.out.kdAtlas = kdAtlasTex(o); o.out.winMaps = (o.out.winMaps || []).concat(o.out.kdAtlas);   // (the houses' windows are lit in the evening: Render's litWindows)
       const mt = kdSneg(new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true }));
-      for (const q of gs) { const m = new THREE.Mesh(q.geometry(), mt); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m); }
+      for (const q of gs) { const e = q.geometry(), big = kdPoVelikosti(e, 0.5), m = new THREE.Mesh(e, mt), sr = kdPoVelikosti(e, 0.12); kdPrvi(m, big, (d) => (d < 25 ? Infinity : d < 90 ? sr : big)); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m); }
     });
     KD_DR = { o, map: o.out.kdAtlas, L: [], key: new Map(), t: null };
     return st;
@@ -1154,7 +1163,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     kildare: { ban: KD_BAN, at: KD_AT, nums: 0, shirts: KD_SHIRTS, smoke: false, camps: 0, seC: [1.02, 1.01, 0.92], gravel: true, noVid: true, mow: 0.35, verge: kdVerge, tableEnkrat: true,
-      ground: kdGround, woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 2, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 2: chunks twice as big, from most places much of the short circuit is in view: ck 1 drew 288 calls at most, ck 2 265, #1433)
+      ground: kdGround, woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 1, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 2: chunks twice as big, from most places much of the short circuit is in view: ck 1 drew 288 calls at most, ck 2 265, #1433)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
       pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true, pitGar: kdPitGar, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
