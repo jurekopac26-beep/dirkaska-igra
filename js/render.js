@@ -3782,6 +3782,7 @@ const Render = (function () {
     tierNow = tier == null ? 2 : tier;
     if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
     world = World.build(scene, track, tex, { density, tier, season: atmos.season });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
+    if (EXT.svet) EXT.svet.tier(tierNow, scene);   // (quality low keeps main's own shader: js/render-svetloba.js)
     if (track.open && world.root) farSigns(world.root);   // (the signs' own picture meshes: the far beam whole)
     yield;
     if (World.zaslon) { const Z = World.zaslon.build(world, track, tierNow);   // (the big screen by the main grandstand, js/world-zaslon.js; its live picture: zaslonFeed)
@@ -3793,6 +3794,7 @@ const Render = (function () {
     if (world.root) { const sh = sharedTex(), pics = new Set(); world.root.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) picsOf(m, pics); });
       for (const t of pics) if (sh.has(t)) renderer.initTexture(t); }
     skids.onWorld(world); mud.onWorld(world); if (sandRuts) sandRuts.onWorld(world);
+    if (EXT.senca) EXT.senca.plants(world, track.def, tierNow);   // (the light through the crowns: js/render-senca.js, before the season paints the plants)
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
     lookDef = track.def || null;   // (the light by the latitude of a real track with measurements: js/world-rastje.js, in applyTheme)
@@ -4223,6 +4225,7 @@ const Render = (function () {
       const L = t.night; if (L.sun != null) N.sunC.setHex(L.sun); if (L.sunI) N.sunI = L.sunI * (1 - 0.4 * r); if (L.sky != null) N.sky.setHex(L.sky); if (L.gnd != null) N.gnd.setHex(L.gnd); if (L.hemiI) N.hemiI = L.hemiI; if (L.off) N.off = L.off.slice(); if (L.tint) N.tint = L.tint.slice(); if (L.lit) N.lit = L.lit.slice();
     }
     if (atmos.season === 'winter' && t.sunW) { D.off = t.sunW.off.slice(); D.sunC.copy(mix(t.sunW.c, 0xe8eef4, 0.8)); D.sunI = t.sunW.I * (1 - 0.62 * r); }   // (theme.sunW: its winter day's low sun; the dusk, the dawn and the night as they are)
+    if (EXT.svet && curTrack) EXT.svet.light(D, K, dawn, curTrack.def, { r, snow: snowy(), gnd: t.gnd });   // (the light back from the ground, the exposure: js/render-svetloba.js)
     const B = todK <= 0.5 ? blendSt(D, K, todK / 0.5, _bl) : blendSt(K, N, (todK - 0.5) / 0.5, _bl);
     scene.fog.color.copy(B.fog); hemi.color.copy(B.sky); hemi.groundColor.copy(B.gnd); hemi.intensity = B.hemiI; sun.color.copy(B.sunC); sun.intensity = B.sunI; sunOff = B.off.slice();
     let sat = B.sat, tint = B.tint.slice();
@@ -4497,14 +4500,14 @@ const Render = (function () {
     // the water: a dark mirror (looking down into it, the wet asphalt under a film of water; towards the horizon the sky, more of it the
     // flatter the view: Fresnel), the drops' rings spreading on it while it rains (two layers of cells, a drop in each now and then)
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3, fog: true,
-      uniforms: Object.assign({ tMap: { value: pudTex }, uK: { value: 0 }, uHor: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uDark: { value: new THREE.Color(0.055, 0.06, 0.068) }, uT: { value: 0 }, uRain: { value: 0 }, uDry: { value: 0 } }, THREE.UniformsLib.fog),
+      uniforms: Object.assign({ tMap: { value: pudTex }, uK: { value: 0 }, uHor: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uDark: { value: new THREE.Color(0.055, 0.06, 0.068) }, uT: { value: 0 }, uRain: { value: 0 }, uDry: { value: 0 }, uW: EXT.svet ? EXT.svet.uW : { value: 1 } }, THREE.UniformsLib.fog),
       vertexShader: '#include <fog_pars_vertex>\nattribute float aRl; attribute vec2 pW; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\nvoid main(){ vUv = uv; vRl = aRl; vPW = pW; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
-      fragmentShader: '#include <fog_pars_fragment>\nuniform sampler2D tMap; uniform float uK; uniform vec3 uHor; uniform vec3 uTop; uniform vec3 uDark; uniform float uT; uniform float uRain; uniform float uDry; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\n' +
+      fragmentShader: '#include <fog_pars_fragment>\nuniform sampler2D tMap; uniform float uK; uniform vec3 uHor; uniform vec3 uTop; uniform vec3 uDark; uniform float uT; uniform float uRain; uniform float uDry; uniform float uW; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\n' +
         'float pH(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
         'float pRing(vec2 q, float t) { vec2 c = floor(q), f = fract(q) - 0.5 - (vec2(pH(c), pH(c + 7.3)) - 0.5) * 0.3; float h = pH(c + 3.1), ph = fract(t * (0.55 + 0.5 * h) + h), r = ph * 0.42;\n' +
         '  return smoothstep(0.05, 0.0, abs(length(f) - r)) * (1.0 - ph) * step(0.35, pH(c + floor(t * (0.55 + 0.5 * h) + h) * 1.7)); }\n' +
         'void main(){ vec4 t = texture2D(tMap, vUv); vec3 V = normalize(cameraPosition - vW); float cs = clamp(V.y, 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0);\n' +
-        '  vec3 refl = mix(uHor, uTop, smoothstep(0.0, 0.6, cs));\n' +
+        '  vec3 refl = mix(uHor, uTop, smoothstep(0.0, 0.6, cs)) * uW;\n' +
         '  float rg = (pRing(vW.xz / 0.38, uT) + pRing(vW.xz / 0.3 + 11.7, uT * 1.13)) * uRain;\n' +
         '  vec3 c = mix(uDark, refl, clamp(F + 0.3 - 0.2 * vPW.y + rg * 0.4, 0.0, 1.0)) * (0.92 + 0.12 * t.r);\n' +
         '  gl_FragColor = vec4(c, t.a * uK * vPW.x * (1.0 - uDry * clamp((1.7 - abs(vRl)) / 0.75, 0.0, 1.0)));\n#include <fog_fragment>\n}' });   // (uDry: the dry line's band, dryLine: no water left on it)
@@ -5294,11 +5297,11 @@ const Render = (function () {
     rt.texture.generateMipmaps = false;
     const mat = new THREE.ShaderMaterial({
       uniforms: { tD: { value: rt.texture }, uRes: { value: new THREE.Vector2(4, 4) }, uMB: { value: 0 }, uMF: { value: new THREE.Vector2(0.5, 1) }, uMC: { value: new THREE.Vector2(0.5, 0.3) }, uHeat: { value: 0 }, uHorY: { value: 2 }, uTm: { value: 0 }, uFocus: { value: 0.45 }, uBand: { value: 0.22 }, uBlur: { value: 0.8 }, uGam: { value: 0.88 },
-        uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.1 }, uCon: { value: 1.04 }, uVig: { value: 0.17 },
+        uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.1 }, uCon: { value: 1.04 }, uVig: { value: 0.17 }, uCrv: EXT.svet ? EXT.svet.uC : { value: 0 },
         uSun: { value: new THREE.Vector2(0, 1.2) }, uHaze: { value: 0 }, uHazeCol: { value: new THREE.Vector3(1, 0.8, 0.6) }, tB: { value: null }, uBloom: { value: 0 }, uShT: { value: new THREE.Vector3(1, 1, 1) }, uHiT: { value: new THREE.Vector3(1, 1, 1) }, uCas: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: [
-        'uniform sampler2D tD; uniform vec2 uRes; uniform float uFocus; uniform float uBand; uniform float uBlur; uniform float uGam; uniform vec3 uTint; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec2 uSun; uniform float uHaze; uniform vec3 uHazeCol; uniform sampler2D tB; uniform float uBloom; uniform vec3 uShT; uniform vec3 uHiT; varying vec2 vUv;',
+        'uniform sampler2D tD; uniform vec2 uRes; uniform float uFocus; uniform float uBand; uniform float uBlur; uniform float uGam; uniform vec3 uTint; uniform float uSat; uniform float uCon; uniform float uCrv; uniform float uVig; uniform vec2 uSun; uniform float uHaze; uniform vec3 uHazeCol; uniform sampler2D tB; uniform float uBloom; uniform vec3 uShT; uniform vec3 uHiT; varying vec2 vUv;',
         'float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }',
         // sharpening (casK: Visoka, the picture drawn below the screen's pixels): AMD FidelityFX CAS's filter without scaling, on the
         // pixel's cross as FSR's RCAS reads it (only the four neighbours the edge smoothing has read already). The pixel C is pulled away
@@ -5335,6 +5338,7 @@ const Render = (function () {
         '  if (uMB > 0.0) { vec2 as = vec2(uRes.x / uRes.y, 1.0); float m = uMB * smoothstep(0.1, 0.5, length((vUv - uMF) * as) * 0.6) * smoothstep(0.07, 0.24, length((vUv - uMC) * as));',
         '    if (m > 0.01) { vec2 st = (vUv - uMF) * 0.022 * m; vec3 s = c + texture2D(tD, vUv - st).rgb + texture2D(tD, vUv - st * 2.0).rgb + texture2D(tD, vUv - st * 3.0).rgb + texture2D(tD, vUv + st).rgb; c = s * 0.2; } }',
         '  c *= uTint; c *= mix(uShT, uHiT, smoothstep(0.12, 0.72, lum(c))); float l = lum(c); c = mix(vec3(l), c, uSat); c = (c - 0.5) * uCon + 0.5; c = pow(max(c, vec3(0.0)), vec3(uGam));',
+        '  if (uCrv > 0.0) { c = min(c, vec3(1.0)); c = mix(c, c * c * (3.0 - 2.0 * c), uCrv); }',   // (the film's curve: js/render-svetloba.js)
         '  if (uHaze > 0.0) { vec2 sd = (vUv - uSun) * vec2(uRes.x / uRes.y, 1.0); float hg = exp(-dot(sd, sd) * 2.2); c = 1.0 - (1.0 - c) * (1.0 - uHazeCol * (uHaze * hg)); }',   // warm glow of the low sun just off screen (as in the reference)
         '  if (uBloom > 0.0) { vec3 bl = min(texture2D(tB, vUv).rgb * uBloom, vec3(1.0)); c = 1.0 - (1.0 - c) * (1.0 - bl); }',   // the lights' glow (dusk and night: bloomPass)
         '  vec2 q = vUv - 0.5; c *= 1.0 - uVig * dot(q, q) * 1.8;',
@@ -5762,7 +5766,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll, -h, pit, 'YZX');
-    v.tlS.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL.material = braking ? matTailOn : matTailOff;
     if (v.tlG2) tl2Draw(v, c, T, G, u, dt, braking, vis);
     if (v.tlR.sp) tlSpare(v, c);   // (its spare tyres rocking on the rack, thrown off)
@@ -5787,7 +5791,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll2 += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll2) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll2, -h, pit, 'YZX');
-    v.tlS2.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS2.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS2, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL2.material = braking ? matTailOn : matTailOff;
     if (!vis) return;
     G.updateMatrixWorld(true);
@@ -8407,6 +8411,7 @@ const Render = (function () {
       const e = v.grp.matrixWorld.elements;   // (the car's forward, up and right)
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
         const off = !settings.shadows; if (v.blobOff !== off) { v.blobOff = off; v.blob.material = off ? matBlobS : matBlob; }
+        if (EXT.stik) EXT.stik.fit(v.blob, !off && curTrack && curTrack.def, 1.25, 1.45);   // (its size for the contact shade's picture: js/render-stik.js)
         let bx = 0, bz = 0; if (off && atmos.tod !== 'night') { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = l > 1.3 ? 1.3 / l : 1; bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
         v.blob.position.x = bx; v.blob.position.z = bz;
       }
@@ -12423,12 +12428,12 @@ const Render = (function () {
   // of 16 m and on the shadow map's texels (the shadows do not crawl while the car drives); else the fixed 160 m square round the view's
   // centre. A caster whose shadow falls where the camera looks is in it (the box is the sun's view), the ones behind the camera are not
   const SH_NX = [-1, 1, 1, -1, 0, 0], SH_NY = [-1, -1, 1, 1, 1, -1], _shUp = new THREE.Vector3(0, 1, 0);
-  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3();
+  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3(); let _shW = 0, _shH = 0;   // (the fitted box's last size: calm)
   function fitShadow(on, px, py, pz, tx, ty, tz, cap) {
-    const sc = sun.shadow.camera, T = sun.target.position;
+    const sc = sun.shadow.camera, T = sun.target.position, calm = !!(EXT.senca && EXT.senca.calm(curTrack && curTrack.def));   // (calm: js/render-senca.js)
     let l = -80, r = 80, b = -80, t = 80;
+    if (on || calm) { _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX); }   // (the shadow camera's axes, as its lookAt makes them)
     if (on) {
-      _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX);   // (the shadow camera's axes, as its lookAt makes them)
       _shF.set(tx - px, ty - py, tz - pz).normalize(); _shR.crossVectors(_shF, _shUp).normalize(); _shU.crossVectors(_shR, _shF);
       const tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect, R = Math.hypot(tx - px, tz - pz) + 80;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -12437,12 +12442,16 @@ const Render = (function () {
         const hd = Math.hypot(dx, dz) || 1e-6; let s = dy < -1e-4 ? (ty - py) / dy : Infinity; if (s * hd > R) s = R / hd;
         const gx = px + dx * s - T.x, gy = ty - T.y, gz = pz + dz * s - T.z, lx = gx * _shX.x + gy * _shX.y + gz * _shX.z, ly = gx * _shY.x + gy * _shY.y + gz * _shY.z;
         if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (ly < y0) y0 = ly; if (ly > y1) y1 = ly; }
-      const ms = sun.shadow.mapSize.x, w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      const ms = sun.shadow.mapSize.x; let w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      if (calm) { if (w < _shW && _shW - w <= EXT.senca.KEEP) w = Math.min(cap, _shW); if (h < _shH && _shH - h <= EXT.senca.KEEP) h = Math.min(cap, _shH); _shW = w; _shH = h; }   // (its size kept: a new one is a new grid)
       const aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z, qx = w / ms, qy = h / ms;
       l = Math.round(((x0 + x1 - w) / 2 + aX) / qx) * qx - aX; r = l + w; b = Math.round(((y0 + y1 - h) / 2 + aY) / qy) * qy - aY; t = b + h;
+    } else if (calm) {   // (the 160 m square on the map's texels in the sun's axes: a point's shadow falls on the same texels in every frame)
+      const q = 160 / sun.shadow.mapSize.x, aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z;
+      l = Math.round((aX - 80) / q) * q - aX; r = l + 160; b = Math.round((aY - 80) / q) * q - aY; t = b + 160;
     }
     if (sc.left !== l || sc.right !== r || sc.bottom !== b || sc.top !== t) { sc.left = l; sc.right = r; sc.bottom = b; sc.top = t; sc.updateProjectionMatrix(); }
-    if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow);   // (H6: the box's soft edge, js/render-senca.js)
+    if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow, !!settings.shadowLite);   // (H6: the box's soft edge; the soft filter, the crowns' holes: js/render-senca.js)
   }
   let sunOff = [-80, 96, 70], lastMode = 'chase';
   // TV camera posts (the replay): every 170 m, 40 m past the start of its stretch, on the outside of the bend there (else alternating
@@ -13116,6 +13125,8 @@ const Render = (function () {
       skyStep(on); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
+    if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
+    if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -13140,6 +13151,7 @@ const Render = (function () {
     } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
+    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off();   // (the garage, the showroom and the cars' pictures stay as they are)
   }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)
