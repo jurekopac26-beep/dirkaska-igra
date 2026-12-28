@@ -62,7 +62,7 @@
           if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
       }
     }
-    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st);
+    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st); potoki(LC); skrilavec(LC); pandani(LC, busy, onSlope);
   }
 
   /* How deep a tree's foot goes (24. 12. 2026; for the trees of gozd()): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
@@ -275,7 +275,7 @@
         const c = vrLC(x, z), wood = c === 1 || c === 2, p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
         let young = r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (wood ? 2 : 1);
         if (r1 > p && !young) continue;
-        const nn = vrNear(x, z), near = nn.i >= 0; if (near && ((nn.lat < 0 && plaz(0, nn.i, nn.d) > 0.05) || nn.dd < TR.near || (nn.dd < 6 && r2 < 0.3))) continue;
+        const nn = vrNear(x, z), near = nn.i >= 0; if (near && ((nn.lat < 0 && plaz(0, nn.i, nn.d) > 0.05) || (nn.d < 45 && struga(nn.lat < 0 ? 0 : 1, nn.i, nn.d, 1.6) > 0) || nn.dd < TR.near || (nn.dd < 6 && r2 < 0.3))) continue;
         const d = DREVESA[r3 < 0.58 ? 0 : 1], i = near ? nn.i : iz[zi(z)], hgt = visina(i, near ? nn.lat < 0 : x < T.px[i]) * (0.7 + r4 * 0.6), wid = Math.max(4.6, hgt * (d.w[0] + d.w[1] * r2));
         if (!young && near && nn.dd < TR.near + TR.nearK * wid) young = true;
         if (excluded(x, z) || vrWater(x, z).e > -4) continue;
@@ -322,7 +322,7 @@
           const x = X(i, o), z = Z(i, o); Y[b + k] = lerp(vrGround(x, z) - T.hy[i], Math.max(-0.3, lerp(-0.3, API.vrFar(x, z) - T.hy[i], clamp((o - 7.5) / 15, 0, 1))), u); } }
       for (let i = 0; i < N; i++) { const s = i * T.ds, b = i * PK, c = C[i] = up[e][i] * (0.8 + 1.4 * zn(s / 9, 91 + e)) * (1 - sstep(0.52, 0.7, zn(s / 17, 95 + e)));
         for (let k = 0; k < PK; k++) { let m = 0, q = 0; for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) { const w = 5 - Math.abs(i - j); m += Y[j * PK + k] * w; q += w; } m /= q;
-          if (k > 3) m = Math.max(m, c > 0.05 ? c - 0.3 + 0.2 * (O[b + k] - PV[4]) : -99) + (zn(s / 5.3 + k * 37, 97 + e) - 0.5) * (k < 5 ? 0.2 : 0.55);
+          if (k > 3) m = Math.max(m, c > 0.05 ? c - 0.3 + 0.2 * (O[b + k] - PV[4]) : -99) + (zn(s / 5.3 + k * 37, 97 + e) - 0.5) * (k < 5 ? 0.2 : 0.55) - (k > 3 ? 0.85 * struga(e, i, O[b + k], 1.7) : 0);
           H[b + k] = T.hy[i] + m; } }
       pasO.push(O); pasH.push(H); pasC.push(C); }
     // the grid's vertices beside the road go just under the strip, up or down
@@ -402,8 +402,8 @@
             if (pre) arc += Math.hypot(p[0] - pre[0], p[1] - pre[1], p[2] - pre[2]); pre = p;
             const z1 = zn(s / 4.7 + k * 13, 61 + e), z2 = zn(s / 11 + k * 7, 63 + e), f = bareF && e === 0 && k > 3 ? onSlope(p[0], p[2]) : 0;
             let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.34 * cs : k === 3 ? lerp(0.92, 0.02 + 0.16 * z1, cs) : k === 4 ? lerp(0.95, 0.12 + 0.34 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
-            const pl = k > 2 ? plaz(e, i, pasO[e][i * PK + k]) : 0; if (pl > 0) al = lerp(al, 0.04, pl);
-            const l = (0.84 + 0.32 * z2) * lerp(1, 0.72 + 0.75 * zn(s / 2.1 + k * 5, 88), pl), g = k > PK - 3 ? odten(p[0], p[2]) : null;
+            const pl = k > 2 ? plaz(e, i, pasO[e][i * PK + k]) : 0; if (pl > 0) al = lerp(al, 0.04, pl); const vo = struga(e, i, pasO[e][i * PK + k]); al = lerp(al, 0, vo);
+            const l = (0.84 + 0.32 * z2) * lerp(1, 0.72 + 0.75 * zn(s / 2.1 + k * 5, 88), pl) * lerp(1, 0.5, vo), g = k > PK - 3 ? odten(p[0], p[2]) : null;
             P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : l); A.push(al); } }
         for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
       const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
@@ -435,6 +435,13 @@
      A tongue of bare clay from the bank's foot to 24 m from the road's middle, half as wide at its head; on it and at its foot, past the barrier, lumps of clay, stones and a trunk. [metres after the start, half its width] */
   const PLAZ = [[108, 6.5], [337, 8], [690, 6]];
   const plaz = (e, i, o) => { if (e || !bregUp) return 0; const s = i * T.ds - T.startS; let m = 0; for (const [c, w] of PLAZ) { const d = Math.abs(s - c + (o - 6) * 0.12); if (d > w + 4) continue; const h = w * lerp(1, 0.45, clamp((o - 6) / 18, 0, 1)) + 5 * (zn(o / 2.3 + c, s > c ? 84 : 85) - 0.5); m = Math.max(m, sstep(h + 0.7, h - 0.7, d) * (1 - sstep(22, 25, o + 2 * zn(s / 2, 86)))); } return m * sstep(0.2, 0.5, bregUp[0][clamp(Math.round(i), 0, T.N - 1)]); };
+  /* Two streams over the road (28. 12. 2026, the character of the place). Where: the flow of water over the elevation model (GLO-30, each 16 m cell to its lowest neighbour) crosses the road's slope at 97 m
+     (1.9 ha above it) and at 605 m (5.6 ha). That such a road has no culvert and the water runs over it: rivers and slips cut this road (docs/proge/tapini.md); the streams' width and look: an assumption.
+     Drawn only: the road's height and grip stay. [metres after the start, half the wet bed's width] */
+  const POTOKI = [[96, 1.15], [604, 1.6]];
+  const osP = (c) => 2 * Math.round((c + T.startS) / T.ds / 2);   // (its sample: an even one, so that NIZKA's half as dense strip has it too)
+  const vij = (c, o) => (zn(o / 5 + c, 121) - 0.5) * 1.3 * sstep(6, 11, Math.abs(o));   // (how far along the road the bed wanders, o m from the middle, left negative)
+  const struga = (e, i, o, k = 1) => { let m = 0; for (const [c, w] of POTOKI) { const d = Math.abs((i - osP(c)) * T.ds - vij(c, e ? o : -o)); if (d < w * 3 * k) m = Math.max(m, 1 - sstep(w * 0.8 * k, w * 1.9 * k, d)); } return m; };
   function kepe(LC) {   // the lumps, the stones and the trunks of the slips
     const R = rng(50671), st = World.ext.tapini.stats; st.slipStones = 0;
     const kepa = (g, P, r, c) => { const a0 = R() * TAU, V = [], up = [P[0] + (R() - 0.5) * r * 0.5, P[1] + r * (0.55 + R() * 0.35), P[2] + (R() - 0.5) * r * 0.5], uv = luv('lub', 0.3 + R() * 0.4, 0.75 + R() * 0.15), k2 = mul3(c, 0.62); for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.3, P[2] + Math.sin(a) * q]); }
@@ -448,6 +455,56 @@
         g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
       for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('lub', 0.5, 0.8), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
   }
+  /* The beds of the two streams, beside the road: a strip of dark wet rock in steps, stones on it, and the water in threads that part and join over it: dark on the level, white where it falls. */
+  function potoki(LC) {
+    const R = rng(50911), st = World.ext.tapini.stats, uvS = () => luv('lub', 0.2 + R() * 0.6, 0.6 + R() * 0.35), low = API.LOD.tier === 0; st.streams = 0; st.streamStones = 0;
+    const kamen = (P, r, c) => { const g = LC.get(P[0], P[2]), a0 = R() * TAU, V = [], W = [], n = 5, h = r * (0.5 + R() * 0.4), k2 = mul3(c, 0.5), t = [P[0] + (R() - 0.5) * r * 0.5, P[1] + h, P[2] + (R() - 0.5) * r * 0.5], u = uvS();
+      for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.4, P[2] + Math.sin(a) * q]); W.push([P[0] + Math.cos(a) * q * 0.7, P[1] + h * (0.55 + R() * 0.3), P[2] + Math.sin(a) * q * 0.7]); }
+      for (let j = 0; j < n; j++) { const e = (j + 1) % n, b = a0 + (j + 0.5) / n * TAU, m = nrm([Math.cos(b), 0.45, Math.sin(b)]), v = nrm(vs(m, 0.4, GOR, 1)); g.triN(W[j], V[j], V[e], m, m, m, c, k2, k2, u, u, u); g.triN(W[j], V[e], W[e], m, m, m, c, k2, c, u, u, u); g.triN(t, W[j], W[e], GOR, v, v, mul3(c, 1.3), c, c, u, u, u); } st.streamStones++; };
+    for (const [c, w] of POTOKI) { const i0 = osP(c), s0 = i0 * T.ds; st.streams++;
+      for (const e of [0, 1]) { const sd = e ? 1 : -1, last = pasO[e][i0 * PK + PK - 1] - 0.5, END = e ? 24 : 46, bl = (e ? T.br : T.bl)[i0];
+        const at = (o, d) => { const q = crAt(s0 + vij(c, o * sd) + d), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; return [x, o < 4.9 ? T.hy[i0] + 0.045 : o < last ? pasAt(e, i0 + (vij(c, o * sd) + d) / T.ds, o) + 0.06 : tla(x, z) + 0.1, z]; };
+        // the steps: the bed goes level for a while and then drops; stop(o) is how far o lies from the even slope, in metres of height
+        const kor = 2.1 + 0.7 * (c % 3), stop = (o) => o < 7 ? 0 : (0.45 + 0.4 * Math.sin(o * kor + 1.4 * Math.sin(o * 0.9))) * sstep(7, 9, o), pada = (o) => sstep(-0.35, 0.6, Math.cos(o * kor + 1.4 * Math.sin(o * 0.9)));
+        const NB = 5, B = []; for (let o = 4.9, r = 0; o < END; o += low ? 1 : 0.6, r++) { const y = Math.max(at(o, -0.4 * w)[1], at(o, 0.4 * w)[1]), L = []; for (let k = 0; k < NB; k++) { const f = k / (NB - 1) * 2 - 1, d = f * w * (1.25 + 0.7 * (zn(o / 1.4 + (f > 0 ? 50 : 0), 135) - 0.5)) * (o < 6 ? 0.75 : 1), P = at(o, d); P[1] = Math.abs(f) > 0.9 ? P[1] - 0.15 : Math.max(P[1], y) + stop(o) + 0.14 * (R() - 0.5); L.push({ p: P, c: mul3(R() < 0.22 ? [0.34, 0.52, 0.24] : [0.58, 0.55, 0.5], (0.6 + 0.75 * R()) * (Math.abs(f) > 0.9 ? 0.7 : 1)) }); } B.push(L); }
+        for (let r = 1; r < B.length; r++) for (let k = 0; k + 1 < NB; k++) { const a = B[r - 1][k], b = B[r - 1][k + 1], d = B[r][k], f = B[r][k + 1], g = LC.get(a.p[0], a.p[2]), u = uvS(), u2 = uvS(); let n = nrm(kri(vs(b.p, 1, a.p, -1), vs(d.p, 1, a.p, -1))); if (n[1] < 0) n = mul3(n, -1); n = nrm(vs(n, 1, GOR, 0.5)); g.triN(a.p, b.p, f.p, n, n, n, a.c, b.c, f.c, u, u, u); g.triN(a.p, f.p, d.p, n, n, n, a.c, f.c, d.c, u2, u2, u2); }
+        const n = nrm([0, 1, 0]), ST = low ? 0.7 : 0.45;
+        for (const [d0, wf, z0] of low ? [[-0.1, 0.3, 0], [0.35, 0.16, 9]] : [[-0.12, 0.26, 0], [0.38, 0.14, 9], [-0.5, 0.12, 21]]) { let pre = null; for (let o = 4.35; o < END; o += ST) { const f = pada(o + 0.12 * d0), sv = zn(o / 1.7 + z0, 137), je = o < 8 || d0 < 0.3 && d0 > -0.3 || sv > 0.36; if (!je) { pre = null; continue; }
+          const m = w * (d0 + 0.55 * (zn(o / 1.5 + z0, 131) - 0.5)), hw = w * wf * (0.45 + 0.9 * zn(o / 0.8 + z0, 133)) * lerp(1.25, 0.75, f), a = at(o, m - hw), b = at(o, m + hw), y = Math.max(a[1], b[1], at(o, 0)[1]) + stop(o) + 0.1; a[1] = b[1] = o < 4.9 ? a[1] : y;
+          const bel = clamp(f * (0.6 + 0.9 * zn(o * 2.3 + z0, 139)) + 0.18 - (o < 8 ? 0.5 : 0), 0, 1), k = mix3([0.3, 0.36, 0.38], [1.5, 1.65, 1.75], bel), cur = { a, b, k };
+          if (pre) { const g = LC.get(a[0], a[2]), v0 = 0.5 + 0.4 * (o * 0.37 % 1), q = [luv('lub', 0.15, v0), luv('lub', 0.6, v0), luv('lub', 0.6, v0 + 0.09), luv('lub', 0.15, v0 + 0.09)]; g.triN(pre.a, pre.b, b, n, n, n, pre.k, pre.k, k, q[0], q[1], q[2]); g.triN(pre.a, b, a, n, n, n, pre.k, k, k, q[0], q[2], q[3]); }
+          pre = cur; } }
+        for (let k = 0, m = (e ? 30 : 62) * (low ? 0.6 : 1); k < m; k++) { const o = lerp(bl + 0.6, e ? 17 : 38, Math.pow(R(), 1.25)), side = R() < 0.6 ? (R() < 0.5 ? -1 : 1) * w * (0.95 + R() * 0.6) : (R() - 0.5) * w * 1.3, r = (0.14 + 0.5 * Math.pow(R(), 1.8)) * (o > 7.5 ? 1.2 : 0.7), t = 0.55 + R() * 0.55, P = at(o, side); P[1] += stop(o); kamen(P, r, R() < 0.3 ? [0.34 * t, 0.5 * t, 0.28 * t] : [0.5 * t, 0.53 * t, 0.55 * t]); } } }
+  }
+  /* The rock of the cut (28. 12. 2026): the Kagi metamorphics, thin-bedded slate, phyllite and schist (docs/proge/tapini.md). Thin beds one on another, all tilted the same way, stand out of the clay where the cut is
+     highest; dark grey, moss on some (as the Odločitve card "skale" 1). Where and how big they are, and which way they dip: an assumption. */
+  function skrilavec(LC) {
+    const R = rng(50921), st = World.ext.tapini.stats; st.slate = 0; let prej = -99;
+    for (let i = 12; i < T.N - 12; i++) { const s = i * T.ds - T.startS, c = pasC[0][i]; if (c < 0.8 || s - prej < 14 + 14 * zn(i / 7, 141) || c < pasC[0][i + 1] || [-4, 0, 4].some((d) => plaz(0, i + d, 7) > 0) || struga(0, i, 7, 3) > 0) continue; prej = s;
+      const q0 = crAt(i * T.ds), dol = nrm([q0.tx, -0.16 - 0.2 * R(), q0.tz]), ven = [q0.nx, 0, q0.nz], N = nrm(vs(kri(ven, dol), 1, GOR, 0)), n = N[1] < 0 ? mul3(N, -1) : N, L = 2.2 + R() * 2.6, y0 = pasAt(0, i, 6.7) - 0.15, M = Math.round((c + 0.6) / 0.13), sred = R() * 0.6 - 0.3; let o = 6.75;   // (dol: along the road, down the bedding; n: across the beds)
+      for (let k = 0; k < M; k++) { const h = 0.11 + R() * 0.07, y = y0 + k * 0.13 + 0.05 * (R() - 0.5), f = 1 - 0.75 * Math.pow(k / M, 1.6), ton = (0.5 + R() * 0.3) * (R() < 0.25 ? 0.7 : 1), C = [0.9 * ton, 0.88 * ton, 0.82 * ton]; while (o < 11 && pasAt(0, i, o) < y) o += 0.1; let u = -L * f * (0.6 + R() * 0.55) + sred * k * 0.2;
+        const konec = L * f * (0.6 + R() * 0.55) + sred * k * 0.2; while (u < konec) { const l = 0.25 + R() * R() * 1.5; if (R() < 0.2) { u += l * 0.7; continue; } const out = 0.02 + R() * R() * 0.42, base = vs(vs([q0.px, y, q0.pz], 1, [q0.nx, 0, q0.nz], -o), 1, dol, u), v = (a, w, z) => vs(vs(base, 1, dol, a), 1, vs(ven, w, n, z), 1), g = LC.get(base[0], base[2]), k2 = mul3(C, 0.55), mah = R() < 0.5 + 0.45 * k / M ? [0.5 * ton, 0.95 * ton, 0.28 * ton] : mul3(C, 1.2), uu = luv('lub', 0.2 + R() * 0.6, 0.6 + R() * 0.35);
+          const A = [v(0, out, 0), v(l, out * (0.4 + R() * 0.9), 0), v(l - 0.16 * R(), out * (0.4 + R() * 0.5), h), v(0.16 * R(), out * (0.5 + R() * 0.5), h), v(l, -0.8, h), v(0, -0.8, h), v(l, -0.8, 0), v(0, -0.8, 0)], quad = (a, b, c, d, m, c1, c2) => { g.triN(A[a], A[b], A[c], m, m, m, c1, c1, c2, uu, uu, uu); g.triN(A[a], A[c], A[d], m, m, m, c1, c2, c2, uu, uu, uu); };
+          quad(0, 1, 2, 3, nrm(vs(ven, 1, GOR, 0.25)), k2, C); quad(3, 2, 4, 5, n, mah, C); quad(0, 3, 5, 7, mul3(dol, -1), k2, C); quad(1, 2, 4, 6, dol, k2, C); st.slate++; u += l + 0.03; } } }
+  }
+  /* Screw pines (Pandanus): slender pale stems on a cone of stilt roots, forked, every branch with a tuft of long narrow leaves that bend over. In clearings of Papua's rainforest they stand with wild bananas and Macaranga
+     (docs/proge/tapini.md); that they stand here, and where: an assumption. h: the height of the fork over the ground. */
+  const PND = [0.52, 1.0, 0.4];
+  function pandan(g, R, P, h, c) {
+    const st = World.ext.tapini.stats, uv = luv('lub', 0.4, 0.86), low = API.LOD.tier === 0, sk = [0.86, 0.8, 0.68], zr = Math.min(1.3, h * 0.28), V = [P[0] + (R() - 0.5) * 0.14 * h, P[1] + h, P[2] + (R() - 0.5) * 0.14 * h], v = R() * TAU, m = 3 + Math.floor(R() * 2.2);
+    deblo(g, R, [P[0], P[1] + zr * 0.75, P[2]], 0.11, V, 0.075, 4, sk);
+    for (let k = 0, n = low ? 4 : 6; k < n; k++) { const a = v + k / n * TAU, r = zr * (0.5 + R() * 0.25); deblo(g, R, [P[0] + Math.cos(a) * r, P[1] - 0.25, P[2] + Math.sin(a) * r], 0.035, [P[0] + Math.cos(a) * 0.05, P[1] + zr * (0.8 + R() * 0.4), P[2] + Math.sin(a) * 0.05], 0.045, 3, mul3(sk, 0.8)); }
+    for (let k = 0; k < m; k++) { const a = v + k / m * TAU + R() * 0.5, l = h * (0.16 + R() * 0.14) + 0.35, H = [V[0] + Math.cos(a) * l * 0.8, V[1] + l * (0.55 + R() * 0.55), V[2] + Math.sin(a) * l * 0.8]; deblo(g, R, V, 0.06, H, 0.05, 3, sk);
+      const n = low ? 11 : 17, L = 1.15 + R() * 0.45, a0 = R() * TAU; for (let j = 0; j < n; j++) { const b = a0 + j * 2.4, f = [Math.cos(b), 0, Math.sin(b)], W = [-f[2], 0, f[0]], t = j / n, el = lerp(1.25, 0.1, t), q = L * (0.8 + R() * 0.35), hw = 0.062, A = vs(H, 1, f, 0.05), M = vs(A, 1, vs(f, Math.cos(el), GOR, Math.sin(el)), q * 0.55), E = vs(M, 1, vs(f, Math.cos(el - 1.15), GOR, Math.sin(el - 1.15)), q * 0.6);
+        const N = nrm([f[0] * 0.4, 1, f[2] * 0.4]), l1 = 1.15 - 0.45 * t + R() * 0.2, c1 = [PND[0] * c[0] * l1, PND[1] * c[1] * l1, PND[2] * c[2] * l1], c0 = mul3(c1, 0.55), c2 = mul3(c1, 1.3), a1 = vs(A, 1, W, -hw * 0.7), a2 = vs(A, 1, W, hw * 0.7), m1 = vs(M, 1, W, -hw), m2 = vs(M, 1, W, hw);
+        g.triN(a1, a2, m2, N, N, N, c0, c0, c1, uv, uv, uv); g.triN(a1, m2, m1, N, N, N, c0, c1, c1, uv, uv, uv); g.triN(m1, m2, E, N, N, N, c1, c1, c2, uv, uv, uv); } }
+    st.pandans = (st.pandans || 0) + 1;
+  }
+  function pandani(LC, busy, onSlope) {   // in groups of two to four: by the streams, and along the road in between
+    const R = rng(50931), M = []; for (const [c] of POTOKI) M.push([c - 7, 0, 11], [c + 8, 0, 14], [c - 5, 1, 10.5], [c + 9, 1, 12]); for (let s = 30; s < T.finishS - T.startS - 15; s += 26 + R() * 34) M.push([s, R() < 0.4 ? 0 : 1, 9.6 + R() * 4]);
+    for (const [s0, e, o0] of M) for (let k = 0, n = 2 + Math.floor(R() * 2.4); k < n; k++) { const s = s0 + (R() - 0.5) * 7, o = Math.max(9.2, o0 + (R() - 0.5) * 4), h = 2.6 + 3.8 * R(), a = (s + T.startS) / T.ds, q = crAt(s + T.startS), sd = e ? 1 : -1, x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd, w = 0.85 + R() * 0.3;
+      if (busy(x, z, 1.4) || (e === 0 && (onSlope(x, z) > 0.2 || plaz(0, a, o) > 0.05)) || struga(e, a, o, 1.3) > 0 || vrWater(x, z).e > -4 || vrNear(x, z).d < 8.8) continue; pandan(LC.get(x, z), R, [x, tla(x, z), z], h, [w * (0.9 + R() * 0.25), w, w]); }
+  }
   // the leaves' chunks more than FAR m from the camera (NIZKA 100, else 250: there a bush is 4 px high) are not drawn
   function skrij(out, M, FAR) { const F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
@@ -459,7 +516,7 @@
     const zel = (g, P, f, n, a, b) => karta(g, R, P, 'zel', lerp(a, b, R()) * 0.75, lerp(a, b, R()), f, 0.4, n, ton(1.3)), tra = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'trava', h * (0.7 + R() * 0.4), h, f, 0.25, n, ton(1.12)); };
     const vis = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'vis', h * (0.55 + R() * 0.35), h, f, 0.16, n, ton(1.12)); };
     for (const e of [0, 1]) for (let i = 2; i < T.N - 3; i++) { const sd = e ? 1 : -1, last = pasO[e][i * PK + PK - 1] - 0.6, u = bregUp[e][i], cs = clamp(pasC[e][i] / 0.6, 0, 1);
-      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last || (e === 0 && o > 6 && plaz(0, a, o) > 0.35)) continue;
+      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last || (e === 0 && o > 6 && plaz(0, a, o) > 0.35) || struga(e, a, o, 0.8) > 0.5) continue;
         const q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; if (busy(x, z, 0.6) || (e === 0 && onSlope(x, z) > 0.2) || (e && vrWater(x, z).e > -4)) continue;
         const gs = (pasAt(e, a + 0.5, o) - pasAt(e, a - 0.5, o)) / ds, go = (pasAt(e, a, o + 0.4) - pasAt(e, a, o - 0.4)) / 0.8 * sd, c = Math.cos(th), s = -Math.sin(th) * sd;
         put(LC.get(x, z), [x, pasAt(e, a, o) - 0.06, z], [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], nrm([-(q.tx * gs + q.nx * go), 1, -(q.tz * gs + q.nz * go)]), o, cov(x, z), vn(x / 11.5 + 40, z / 11.5)); } };
@@ -556,7 +613,26 @@
     m.customProgramCacheKey = () => 'tapiniDalec';
     streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
       (x, z, f, d, i, j) => { const q = 0.88 + 0.24 * hs(i * 12 >> 5, j * 12 >> 5); return [1 / M, 0, lerp(0.66, 1, f) * q, lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.75, 1, f)]; });
-    out.fogAt = () => 3.4;
+    out.fogAt = () => 3.4; oblaki(root);
+  }
+
+  /* Shreds of cloud on the gorge's far side (28. 12. 2026): sheets that lie on the slope across the Loloipa, over its crowns, one mesh. After rain such cloud hangs on the forested slopes of wet mountains;
+     no source tells of it at Tapini itself: an assumption. Lit like the land, so it is grey at dusk. */
+  let oblT = null;
+  function oblak() { if (oblT) return oblT; const W = 256, H = 64, D = new Uint8Array(W * H * 4), f = (x, y, k) => { const a = Math.floor(x), b = Math.floor(y), p = x - a, q = y - b, u = p * p * (3 - 2 * p), v = q * q * (3 - 2 * q), h = (i, j) => rpHash(i * 7 + k, j * 13 - k); return lerp(lerp(h(a, b), h(a + 1, b), u), lerp(h(a, b + 1), h(a + 1, b + 1), u), v); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / W * 2 % 1, k = i * 2 < W ? 151 : 171, v = j / H, n = f(u * 7, v * 3, k) * 0.5 + f(u * 15, v * 6, k + 1) * 0.3 + f(u * 31, v * 13, k + 2) * 0.2, e = 1 - Math.hypot((u - 0.5) * 2, (v - 0.42) * (v > 0.42 ? 1.75 : 2.4)), o = (j * W + i) * 4; D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 255 * sstep(0.3, 1.15, n + e * 0.75 - 0.12) * sstep(0, 0.3, e); }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (oblT = t); }
+  function oblaki(root) {
+    const R = rng(50941), G = API.VR.G, X1 = G.x0 + (G.nx - 1) * API.VRC - 20, Z1 = G.z0 + (G.nz - 1) * API.VRC - 20, P = [], U = [], I = [], NU = 10, NV = 4, inn = (x, z) => x > G.x0 + 20 && z > G.z0 + 20 && x < X1 && z < Z1, st = World.ext.tapini.oblaki = { n: 0 };
+    // where the camera behind the car sees that slope: a ray from it, to the right and down, meets the land beyond the river (seen from the road the slope above it is out of the picture)
+    for (const [sm, vb, dol] of [[330, 30, 0.26], [410, 27, 0.27], [450, 24, 0.22], [560, 32, 0.27], [640, 27, 0.25], [690, 24, 0.24], [735, 30, 0.3], [795, 25, 0.23], [850, 30, 0.28]]) { const s = T.startS + sm; if (s > T.len - 10) break; const q = crAt(s), y0 = T.hy[T.idx(s)] + 9, a0 = vb * Math.PI / 180, dx = q.tx * Math.cos(a0) + q.nx * Math.sin(a0), dz = q.tz * Math.cos(a0) + q.nz * Math.sin(a0);
+      let L = 0, l0 = 70, hd = 1e9; for (let l = 40; l < 480; l += 5) { const x = q.px + dx * l, z = q.pz + dz * l; if (!inn(x, z)) break; const y = API.vrDem(x, z); if (y < hd) { hd = y; l0 = l; } }   // (l0: the river)
+      for (let l = l0 + 5; l < 480; l += 5) { const x = q.px + dx * l, z = q.pz + dz * l; if (!inn(x, z)) break; if (API.vrDem(x, z) + 14 > y0 - dol * l) { L = l; break; } } if (!L) continue;
+      const cx = q.px + dx * L, cz = q.pz + dz * L; const nn = vrNear(cx, cz); if (nn.i >= 0 && nn.d < 110) continue; const e = 12, gx = API.vrDem(cx + e, cz) - API.vrDem(cx - e, cz), gz = API.vrDem(cx, cz + e) - API.vrDem(cx, cz - e), gl = Math.hypot(gx, gz) || 1, ux = gx / gl, uz = gz / gl;
+      const hw = L * (0.2 + R() * 0.1), up = L * (0.13 + R() * 0.05), b = P.length / 3, k = R() < 0.5 ? 0 : 0.5, m = R() < 0.5; let ok = true; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = (i / NU * 2 - 1) * hw, o = (j / NV - 0.5) * up, x = cx + ux * o - uz * a, z = cz + uz * o + ux * a; if (!inn(x, z)) ok = false; P.push(x, API.vrDem(x, z) + 27 + 3 * Math.sin(i * 1.3 + s), z); U.push(k + 0.5 * (0.02 + 0.96 * (m ? 1 - i / NU : i / NU)), 0.02 + 0.96 * j / NV); }
+      if (!ok) { P.length = b * 3; U.length = b * 2; continue; } for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; I.push(a, a + 1, c, a + 1, c + 1, c); } st.n++; }
+    if (!I.length) return; API.ownRnd(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => +(i % 3 === 1)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: oblak(), color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide })); m.name = 'tapini-oblaki'; m.matrixAutoUpdate = false; root.add(m); });
   }
 
   /* ---- The road's surface (25. 12. 2026). The road was cut by a bulldozer and never paved (docs/proge/tapini.md): the trucks' wheels have worn two
@@ -653,7 +729,7 @@
       for (let k = 0; k < n; k++) I.push(b, b + 1 + (k + 1) % n, b + 1 + k); for (let r = 1; r < F.length; r++) for (let k = 0; k < n; k++) { const p = b + 1 + (r - 1) * n + k, q = b + 1 + (r - 1) * n + (k + 1) % n; I.push(p, q, p + n, q, q + n, p + n); } };
     const BLATO = [0.2, 0.163, 0.12], ROB = [0.15, 0.12, 0.088], VODA = [0.052, 0.04, 0.028];   // (wet clay, the puddle's soaked rim, the water milky with clay: its colour is an assumption)
     const rutAt = (s, sg) => lineR(s) + (sg ? RUT : -RUT) + wa[sg][Math.floor(((s / TILE) % 1 + 1) % 1 * H) % H];
-    const luza = (s, d, hl, hw, sk) => { flat(false, s, d, hl * 1.45, hw * 1.55, [[0.68, ROB, 0.92], [1, BLATO, 0]], 0.037, sk); flat(true, s, d, hl, hw, [[0.72, VODA, 0.94], [1.02, VODA, 0]], 0.039, sk); };
+    const luza = (s, d, hl, hw, sk) => { if (POTOKI.some(([c, w]) => Math.abs(s - T.startS - c) < 4 * w)) { RP(); RP(); RP(); RP(); return; } flat(false, s, d, hl * 1.45, hw * 1.55, [[0.68, ROB, 0.92], [1, BLATO, 0]], 0.037, sk); flat(true, s, d, hl, hw, [[0.72, VODA, 0.94], [1.02, VODA, 0]], 0.039, sk); };
     const free = (s) => s > T.startS + 6 && s < T.finishS - 5 && !HLODI.some(([h, l]) => Math.abs(s - T.startS - h) < l / 2 + 1.5);
     for (const d of DIPS) { if (!free(d.s)) continue; const k = clamp(d.h / 0.18, 0.55, 1.2), c = lineR(d.s) + (RP() - 0.5) * 1.2, sk = (RP() - 0.5) * 0.8;
       flat(false, d.s, c, (1.9 + RP()) * k * 1.6, (1.5 + RP() * 0.6) * k * 1.35, [[0.5, BLATO, 0.85], [1, BLATO, 0]], 0.036, sk);
@@ -672,6 +748,11 @@
       flat(false, s0, c0, l * 0.66, 3.5, [[0.7, ROB, 0.92], [0.88, BLATO, 0.75], [1.1, BLATO, 0]], 0.036, 0);
       for (let s = s0 - l / 2, r = 0.15; s < s0 + l / 2;) { const c = lineR(s), hl = 2.5 + RL() * 0.8; debla(s, c - hl + (RL() - 0.5) * 0.6, c + hl, r, 0.085 + RL() * 0.03, (RL() - 0.5) * 0.3); const q = 0.125 + RL() * 0.055; s += r + q + 0.015 + RL() * 0.05; r = q; }
       const lm = new THREE.Mesh(lg.geometry(), lesM); lm.name = 'tapini-hlodi'; lm.receiveShadow = true; lm.matrixAutoUpdate = false; root.add(lm); }
+    // the streams over the road: soaked clay, the pale gravel they leave on it, and the water in threads that run aslant to the valley's side (hw past the road's edge: `flat` cuts them there, at their full width)
+    const PROD = [0.36, 0.34, 0.3], TOK = [0.15, 0.135, 0.11], PENA = [0.4, 0.39, 0.36]; for (const [c, w] of POTOKI) { const s0 = osP(c) * T.ds; flat(false, s0, 0, 4.2 * w, 9, [[0.5, ROB, 0.95], [0.75, BLATO, 0.85], [1.1, BLATO, 0]], 0.036, 0.1);
+      for (const [d, o, hl, hw, sk] of [[2.1, 2, 0.9, 2.6, 0.3], [-1.9, -1.8, 0.7, 2.2, -0.2], [1.6, -2.6, 0.5, 1.3, 0.1], [-1.3, 2.9, 0.6, 1.5, 0.25]]) flat(false, s0 + d * w, o, hl * w, hw, [[0.4, PROD, 0.85], [1, PROD, 0]], 0.0365, sk);
+      for (const [d, o, hl, hw, sk] of [[0, 0, 0.85, 8, 0.1], [1.15, 1.6, 0.42, 4.2, 0.22], [-0.95, -1.2, 0.36, 4.5, -0.12], [0.5, 3.4, 0.7, 2.6, 0.3]]) flat(true, s0 + d * w, o, hl * w, hw, [[0.45, TOK, 0.95], [0.8, VODA, 0.92], [1.02, VODA, 0]], 0.039, sk);
+      for (let k = 0; k < 9; k++) flat(true, s0 + (RP() - 0.5) * 1.5 * w, -4.2 + k + RP() * 0.6, 0.045 + RP() * 0.05, 0.5 + RP() * 0.7, [[0.5, PENA, 0.7], [1, PENA, 0]], 0.0395, (RP() - 0.5) * 0.3); }   // (and the light ripples on it)
     // drawn on the road like js/world.js' ragged gravel edge; the first number of the uv says what it is: under 1 the texture, 2 mud and 3 water (flat colours). The water
     // is muddy brown when looked down into and has the sky's light at a low angle (the fog's colour is the horizon's: by day, at dusk and in the rain)
     const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); mat.userData.wet = true;   // (darker in the rain with the road: Render)
@@ -705,6 +786,6 @@
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
     extra: (c) => { avto = c.out.dyn.ouCut; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); vrstniRed(c.root, LM);
-      const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+      const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t, oblak()); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
