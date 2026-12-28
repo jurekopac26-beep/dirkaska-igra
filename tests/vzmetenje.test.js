@@ -128,6 +128,10 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
     check(`${id}: where the road changes from asphalt to gravel and back there is no step either`, step < 0.012, `in 2 cm at most ${cm(step)}, ${changes.length} changes`);
   }
 
+  // the mown grass of a circuit is flat to the eye and nearly so to the wheels; rough grass is drawn as deep as the wheels feel it
+  const mown = kinds === 'grass' && !!T.def.pit; if (kinds === 'grass') { let seen = 0, flat = 0, felt = 0; for (let i = 5; i < T.N - 5; i += 7) for (const sg of [1, -1]) { const p = spot(i * ds, sg * (half(i) + (T.curbW || 0) + 3)); T.query(p.x, p.z, i, q); const P = G.place(T, q, pl); if (P.p !== 0 || P.k < 0.01) continue; const k = P.k, D = G.place(T, q, {}, true).k; seen++; if (D === 0) flat++; felt = Math.max(felt, k); }
+    check(`${id}: ${mown ? 'its mown grass is drawn flat, the wheels feel a quarter of the relief' : 'its rough grass is drawn with its relief'}`, seen > 20 && (mown ? flat === seen && felt > 0.1 && felt < 0.3 : flat === 0), `${flat} of ${seen} places flat, the wheels feel up to ${felt.toFixed(2)}`); }
+
   // a car of three kinds driven beside the road at 14 m/s, then back on the asphalt. Nothing of it or of the track is written to
   const wheel = (x, y, z) => ({ position: { x, y, z }, userData: {} }), locked = (o) => new Proxy(o, { set(t, k) { throw new Error('written: ' + String(k)); } });
   const best = (() => { let L = null; for (let i = 5; i < T.N - 5; i += Math.max(1, Math.round(10 / ds))) for (const sg of [1, -1]) { let ok = 0; for (let m = 0; m <= 70; m += 5) { const j = (i + Math.round(m / ds)) % T.N, p = spot(j * ds, sg * (half(j) + (T.curbW || 0) + 2.6)); T.query(p.x, p.z, j, q); const P = G.place(T, q, pl), y = plane(q), t = G.top(T, p.x, p.z, y); if ((kinds === 'sand' ? P.p === 1 : kinds === 'grass' ? P.p === 0 : P.p === 2) && P.k > 0.9 && t !== null && !G.hard && inside(q) && Math.abs(Math.abs(q.d) - half(q.a) - (T.curbW || 0) - 2.6) < 0.4) ok++; } if (!gravel) for (let m = 105; m <= 152; m += 3) if (loose[(i + Math.round(m / ds)) % T.N]) ok = 0; if (!L || ok > L.ok) L = { ok, i, sg }; } return L; })();
@@ -149,7 +153,7 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
     for (let k = 0; k < 300; k++) { s += 14 / 60; drive(s, 0, 1 / 60); if (k > 200) calm.push(...W.map(w => w.position.y - M.rw), v.bodyG.position.y, v.bodyG.rotation.x, v.bodyG.rotation.z); }
     check(`${id}, ${cat}: nothing written to the car`, !wrote, wrote || undefined);
     check(`${id}, ${cat}: every wheel stays on the ground, neither over it nor through it`, gap.length > 400 && gap.every(g => g < 0.05 && g > -0.10) && rms(gap) < 0.05, `${gap.length} wheels, ${cm(Math.min(...gap))} … ${cm(Math.max(...gap))}`);
-    check(`${id}, ${cat}: the wheels move in the body and the body leans`, rms(lift) > (cat === 'dirkalni' ? 0.004 : 0.012) && most(tilt) > 0.008 && most(tilt) < 0.16, `wheel ${cm(rms(lift))}, lean up to ${(most(tilt) * 57.3).toFixed(1)}°`);
+    check(`${id}, ${cat}: the wheels move in the body and the body leans`, rms(lift) > (cat === 'dirkalni' || mown ? 0.004 : 0.012) && (!mown || rms(lift) < 0.02) && most(tilt) > 0.008 && most(tilt) < 0.16, `wheel ${cm(rms(lift))}, lean up to ${(most(tilt) * 57.3).toFixed(1)}°`);
     if (gravel) { check(`${id}, ${cat}: on the gravel road the wheels work less than beside it`, most(calm) > 0.002 && most(calm) < 0.06, cm(most(calm))); continue; }
     check(`${id}, ${cat}: back on the asphalt it comes to rest`, most(calm) < 0.001, cm(most(calm)));
     const v2 = { ...v, wf: [wheel(M.a, M.rw, -tw), wheel(M.a, M.rw, tw)], wr: [wheel(-M.b, M.rw, -tw), wheel(-M.b, M.rw, tw)], bodyG: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } }, vz: null };
