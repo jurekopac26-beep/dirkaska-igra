@@ -770,7 +770,7 @@
       const x = v.x, z = v.z, y = gH(x, z), w = warp(x, z, v.sl), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5, c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20);
       v.y = y; v.g = y + w; v.gx = gx; v.gz = gz; v.hx = gx + (warp(x + 1, z) - w); v.hz = gz + (warp(x, z + 1) - w); v.r = c[0]; v.gr = c[1]; v.b = c[2]; };
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
-    const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    const chunk = (x, z) => { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
     const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
     const lit = (s, k) => (1 - k * ss(0.55, 1, s)) * (1 + 0.34 * (1 - ss(0.02, 0.5, s)));   // full sun must not burn the pale rock out, and a face in shade gets the light of the sunlit ground before it
     const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); C.z.push(SIZE); };
@@ -817,7 +817,7 @@
      ochres of card 309. Own random numbers. */
   function stones(ctx, SK) {
     const A = World.api, T = A.T, R = A.rng(4183), { chunk, vert } = SK, SH = SK.SH = new Map(); let n = 0;
-    const own = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = SH.get(k); if (!c) SH.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    const own = (x, z) => { const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = SH.get(k); if (!c) SH.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
     const TINT = [[1.01, 0.98, 0.94], [0.9, 0.87, 0.84], [1.07, 1.05, 1.01], [0.87, 0.81, 0.75]];
     const put = (x, z, s, hgt) => {
       const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
@@ -1030,8 +1030,9 @@
   function floraMeshes(ctx) {
     const map = floraTex(), mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.3, side: THREE.DoubleSide }); let nv = 0, nm = 0;
     // both sides of a leaf in the light of its one normal
-    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); };
-    mat.customProgramCacheKey = () => 'ghoufi-flora';
+    // (so the light of the other side is not worked out at all: DOUBLE_SIDED off in the shaders, both sides still drawn)
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); for (const k of ['vertexShader', 'fragmentShader']) sh[k] = '#undef DOUBLE_SIDED\n' + sh[k]; };
+    mat.customProgramCacheKey = () => 'ghoufi-flora2';
     for (const c of [...FLORA.CH.values()].map(bySize)) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'rastje'; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
     FLORA.CH = null;
@@ -1044,7 +1045,7 @@
      The widths are an assumption (docs/proge/ghoufi-raziskava.md); only a picture on the ground, no height or barrier changes. */
   function edges(ctx) {
     const A = World.api, T = A.T, X = rockTex(), SR = ctx.out.cestaRob || [], CH = new Map(); let n = 0;
-    const chunk = (i) => { const k = Math.floor(i * T.len / T.N / 130); let c = CH.get(k); if (!c) CH.set(k, c = { p: [], n: [], c: [], u: [], I: [] }); return c; };
+    const chunk = (i) => { const k = Math.floor(i * T.len / T.N / 65); let c = CH.get(k); if (!c) CH.set(k, c = { p: [], n: [], c: [], u: [], I: [] }); return c; };
     const put = (C, x, y, z, N, c, a) => { C.p.push(x, y, z); C.n.push(N[0], N[1], N[2]); C.c.push(c[0], c[1], c[2], a); C.u.push(x / 10, -z / 10); return C.p.length / 3 - 1; };
     const UP = [0, 1, 0], ds = T.len / T.N, open = (i) => SR.some((u) => i * ds > u[0] - 3 && i * ds < u[1] + 3);
     for (const side of [-1, 1]) { let L = null, LC = null;
@@ -1102,7 +1103,7 @@
        0 wall or roof by its direction, 1 loose stones on top (copings, rubble), 2 timber and dark openings, 3 paving. No mesh but one per 130 m ---------------- */
   const VAS = { CH: null, tex: null, list: [] }, WOOD = [0.4, 0.32, 0.23], WALLC = [0.67, 0.585, 0.47], EARTHC = [0.67, 0.6, 0.49];
   const UV = [0, 1, 2, 3].map(k => [[k, 0], [k, 0], [k, 0], [k, 0]]), tone = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const vasAt = (x, z) => { const k = Math.floor(x / 60) + ',' + Math.floor(z / 60); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
+  const vasAt = (x, z) => { const k = Math.floor(x / 30) + ',' + Math.floor(z / 30); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
   function vasTex() {
     if (VAS.tex) return VAS.tex;
     const A = World.api, R = A.rng(4187), ss = A.sstep, n = 512, L = 4, d = new Uint8Array(n * n * 4), oct = m => tileNoise(R, m);
@@ -1228,6 +1229,48 @@
     for (const g of VAS.CH.values()) { if (g.empty) continue; const o = new THREE.Mesh(g.geometry(), mat); o.name = 'vas'; o.castShadow = o.receiveShadow = true; o.userData.lj = true; ctx.out.root.add(o); n += g.P.length / 3; m++; }
     return { verts: n, meshes: m };
   }
+  /* What lies wholly behind the ground is not drawn (the canyon behind its own rim, the village under it): the picture is the same.
+     In cells of 2.5 m: O = the lowest drawn ground in a cell and its eight neighbours (one without its full ground hides nothing). A mesh keeps, per cell,
+     its highest point. A line of sight from the view's cell to a mesh's cell that passes under O on its way is blocked for every eye and every point of the two
+     cells (each is within 1.8 m of its cell's middle, so the true line stays within the neighbours). Worked out again when the view comes into another cell. */
+  function hideBehind(ctx, names) {
+    const G = ctx.P.G, E = World.api.VRC, C = E / 2, w = G.nx, nx = 2 * (w - 1), nz = 2 * (G.nz - 1), H = new Float32Array(w * G.nz).fill(1e9), N = new Uint8Array(nx * nz >> 2), L = new Float32Array(nx * nz).fill(-1e9), O = new Float32Array(nx * nz).fill(-1e9), ground = ctx.out.ground.children;
+    const tris = (g, f) => { const p = g.attributes.position.array, I = g.index && g.index.array, n = I ? I.length : p.length / 3;
+      for (let k = 0; k < n; k += 3) { const a = (I ? I[k] : k) * 3, b = (I ? I[k + 1] : k + 1) * 3, c = (I ? I[k + 2] : k + 2) * 3;
+        f(Math.min(p[a], p[b], p[c]) - G.x0, Math.max(p[a], p[b], p[c]) - G.x0, Math.min(p[a + 2], p[b + 2], p[c + 2]) - G.z0, Math.max(p[a + 2], p[b + 2], p[c + 2]) - G.z0, p[a + 1], p[b + 1], p[c + 1]); } };
+    for (const m of ground) { const p = m.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const q = Math.round((p.getZ(k) - G.z0) / E) * w + Math.round((p.getX(k) - G.x0) / E); if (p.getY(k) < H[q]) H[q] = p.getY(k); }
+      tris(m.geometry, (x0, x1, z0, z1) => { if (Math.abs(x1 - x0 - E) < 0.01 && Math.abs(z1 - z0 - E) < 0.01) N[Math.floor((z0 + z1) / 2 / E) * (nx >> 1) + Math.floor((x0 + x1) / 2 / E)]++; }); }
+    for (let j = 0, k = 0; j < nz >> 1; j++) for (let i = 0; i < nx >> 1; i++, k++) { if (N[k] !== 2) continue;   // (a cell in four quarters: the lowest corner of each; its middle by the lower of the two diagonals)
+      const o = j * w + i, a = H[o], b = H[o + 1], c = H[o + w], d = H[o + w + 1], m = Math.min(a + d, b + c) / 2, q = j * 2 * nx + i * 2; L[q] = Math.min(a, (a + b) / 2, (a + c) / 2, m); L[q + 1] = Math.min(b, (a + b) / 2, (b + d) / 2, m); L[q + nx] = Math.min(c, (a + c) / 2, (c + d) / 2, m); L[q + nx + 1] = Math.min(d, (b + d) / 2, (c + d) / 2, m); }
+    for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { let h = 1e9; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) h = Math.min(h, L[(j + v) * nx + i + u]); O[j * nx + i] = h; }
+    let last = 1, steps = 0, frame = -1;   // (last: how far from the view the last line was blocked, tried first; steps: the frame's work, at most STEPS and one mesh: the rest is drawn until its turn)
+    const STEPS = 6000, over = (ei, ej, ey, di, dj, h, t) => { steps++; const a = Math.round(ei + di * t), b = Math.round(ej + dj * t); return a >= 0 && b >= 0 && a < nx && b < nz && O[b * nx + a] > ey + (h - ey) * t + 0.3; };
+    const blocked = (ei, ej, ey, i, j, h) => { const di = i - ei, dj = j - ej, n = Math.max(Math.abs(di), Math.abs(dj)); if (last < n && over(ei, ej, ey, di, dj, h, last / n)) return true;
+      for (let s = 1; s < n; s++) if (over(ei, ej, ey, di, dj, h, s / n)) { last = s; return true; } return false; };
+    const put = (M, i, j, h) => { const k = (j + 4096) * 8192 + i + 4096, o = M.get(k); if (o === undefined || h > o) M.set(k, h); }, list = (M) => { const Q = new Float32Array(M.size * 3); let n = 0; for (const [k, h] of M) { Q[n++] = k % 8192 - 4096; Q[n++] = Math.floor(k / 8192) - 4096; Q[n++] = h; } return Q; };
+    // is every cell of the list Q behind the ground for the eye e (at: the cell seen last time, tried first)
+    const behind = (Q) => { let ci = 1e9, cj = 0, top = 0, hid = false, at = 0; const n = Q.length;
+      return (e, f) => { const i = Math.floor((e.x - G.x0) / C), j = Math.floor((e.z - G.z0) / C); if (i === ci && j === cj && e.y <= top && e.y > top - 4) return hid; if (f !== frame) { frame = f; steps = 0; } if (steps > STEPS) return false; ci = i; cj = j; top = e.y + 1.5; hid = false;
+        if (i < 0 || j < 0 || i >= nx || j >= nz || L[j * nx + i] < -1e8 || e.y < L[j * nx + i] + 1) return hid; for (let q = 0; q < n; q += 3) { const o = (at + q) % n; if (!blocked(i, j, top, Q[o], Q[o + 1], Q[o + 2])) { at = o; return hid; } } return hid = true; }; };
+    let nm = 0; const cast = [], add = (m) => { const M = new Map(), g = m.geometry, far = m.onBeforeRender; let keep = 0;
+      tris(g, (x0, x1, z0, z1, a, b, c) => { const h = Math.max(a, b, c); for (let j = Math.floor(z0 / C), j1 = Math.floor(z1 / C); j <= j1; j++) for (let i = Math.floor(x0 / C), i1 = Math.floor(x1 / C); i <= i1; i++) put(M, i, j, h); });
+      const Q = list(M), look = behind(Q); if (m.castShadow) cast.push({ m, Q, look: null });
+      m.onBeforeRender = function (r, sc, cam) { far.apply(this, arguments); keep = g.drawRange.count; if (cam.isPerspectiveCamera && look(cam.position, r.info.render.frame)) g.setDrawRange(0, 0); };
+      m.onAfterRender = () => { if (g.drawRange.count !== keep) g.setDrawRange(0, keep); };   // (its shadow is cast as before)
+      nm++; };
+    ctx.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && names.test(o.name)) add(o); }); for (const m of ground) add(m);
+    /* A shadow all of whose way (from the mesh along the light down to the ground, 0.7 m higher for its soft edge) lies behind the ground is not cast either:
+       asked before the shadow map is drawn (the scene's own hook, taken off with the track). */
+    let sc = ctx.root; while (sc.parent) sc = sc.parent; let sun = null, turns = 0; const D = new THREE.Vector3(), d = new THREE.Vector3();
+    const sweep = () => { const f = Math.hypot(D.x, D.z), n = Math.max(Math.abs(D.x), Math.abs(D.z)) || 1, dx = -D.x / n, dz = -D.z / n, dy = C * D.y / n;
+      for (const o of cast) { const M = new Map(); for (let q = 0; q < o.Q.length; q += 3) { let h = o.Q[q + 2] + 0.7; for (let k = 0; k < 160; k++, h -= dy) { const a = Math.round(o.Q[q] + dx * k), b = Math.round(o.Q[q + 1] + dz * k); put(M, a, b, h); if (a < 0 || b < 0 || a >= nx || b >= nz || h < O[b * nx + a]) break; } } o.look = f > 0.05 ? behind(list(M)) : null; } };
+    const hook = (r, s, cam) => { if (!ctx.root.parent) { for (const o of cast) o.m.castShadow = true; if (sc.onBeforeRender === hook) delete sc.onBeforeRender; return; }
+      if (!sun) sc.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); if (!sun || turns > 3) return;
+      d.copy(sun.position).sub(sun.target.position).normalize(); if (d.dot(D) < 0.99999) { D.copy(d); turns++; sweep(); if (turns > 3) { for (const o of cast) o.m.castShadow = true; return; } }   // (a light that keeps moving: all cast)
+      for (const o of cast) o.m.castShadow = !(cam.isPerspectiveCamera && o.look && o.look(cam.position, r.info.render.frame)); };
+    if (sc.isScene && cast.length) sc.onBeforeRender = hook;
+    return nm;
+  }
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples
@@ -1278,6 +1321,7 @@
     // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
     if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (G0) ctx.out.ghoufi.behind = hideBehind(ctx, /^(skala|kamni|vas|struga|rastje|rob-ceste)$/);
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
