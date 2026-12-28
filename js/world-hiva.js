@@ -32,10 +32,10 @@
        0 the pyramidal poplar: a slim column of upright clumps from close over the ground, the trunk barely showing
        1 the white mulberry: a short trunk, a round dense crown
        2 the elm of the yards: a thick short trunk, a broad low dome, darker
-       3 the tamarisk: a bush of thin upright plumes from the ground, grey-green
+       3 the tamarisk: thin reddish stems from one root, arching outwards, feathery and blue-green, some with a rosy tip
        4 the oleaster: a loose silvery crown over a leaning trunk
        5 a clump of a clipped hedge
-       6 a low cushion of the salty ground's herbs (camel thorn and its like)
+       6 a low herb of the salty ground (camel thorn and its like): stiff thin twigs fanned from the root
      The light falls on the crown as on one body (the normals lean to KR's ellipsoid), hvL keeps the clump's own normal for the leaves (hvTreeMat)
      and in w 1 for a leaf, 0 for the bark */
   const KR = [[0, 0.5, 0.1, 0.52], [0, 0.6, 0.44, 0.34], [0, 0.6, 0.46, 0.36], [0, 0.2, 0.42, 0.62], [0.02, 0.6, 0.42, 0.32], [0, 0.35, 0.5, 0.55], [0, 0.1, 0.5, 0.85]];   // (the crown's middle x, y; its half width and half height)
@@ -46,6 +46,14 @@
       return id[i] = b.v(cx + q[0] * r * k[i], cy + q[1] * r * sy * k[i], cz + q[2] * r * k[i], nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); };
     for (const f of ICO1.F) if (V[f[0]][1] + V[f[1]][1] + V[f[2]][1] >= cut * 3) b.t(v(f[0]), v(f[1]), v(f[2]), inn);
   }
+  // a twig: a slim three-sided spindle from (x, 0, z) out along the angle a: r far out and h high at its tip, w thick in the middle, bent over by up (the
+  // share of the height reached at its middle); c0 at its foot, c1 in the middle, c2 at its tip. Five corners: a bush of them has a ragged, airy outline
+  function hvVeja(b, x, z, a, r, h, w, up, c0, c1, c2) {
+    const cs = Math.cos(a), sn = Math.sin(a), mx = x + cs * r * 0.5, mz = z + sn * r * 0.5, my = h * up, inn = [mx, my, mz], n = [], nv = (i, j, k) => { const l = Math.hypot(i, j, k) || 1; return [i / l, j / l, k / l]; };
+    const p = b.v(x, -0.03, z, ...nv(cs * 0.8, 0.5, sn * 0.8), c0), t = b.v(x + cs * r, h, z + sn * r, ...nv(cs * 0.6, 0.8, sn * 0.6), c2);
+    for (let k = 0; k < 3; k++) { const f = k / 3 * TAU + a, u = Math.cos(f) * w, v = Math.sin(f) * w; n.push(b.v(mx + u, my, mz + v, ...nv(Math.cos(f) + cs * 0.3, 0.45, Math.sin(f) + sn * 0.3), c1)); }
+    for (let k = 0; k < 3; k++) { const j = (k + 1) % 3; b.t(p, n[k], n[j], inn); b.t(t, n[k], n[j], inn); }
+  }
   // (redko: the coarser shape: on NIZKA all, on VISOKA the plants that stand off the road: the camera is always by it)
   function hvTreeGeo(kind, redko) {
     const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36], GA = 2.39996;
@@ -54,43 +62,44 @@
     const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
     const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
     // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners; on NIZKA all)
-    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (redko) aPuff(b, x, y, z, r * 1.06, sy, c, R, 0.2, 0.68, 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
+    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (redko) aPuff(b, x, y, z, r * 1.08, sy, c, R, kind ? 0.42 : 0.2, kind ? 0.84 : 0.68, kind ? 1.1 : 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
     // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
     const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
-      if (dalec) { n = Math.round(n * 0.6); r *= 1.24; }
+      if (dalec) { n = Math.round(n * 0.88); r *= 1.09; }
       jedro(cx, cy, 0, rx * 0.88, ry / rx, col);
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, y = 1 - t * (1 - dn), q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * GA + 0.4, w = 0.84 + 0.22 * R();
         sop(cx + Math.cos(a) * q * rx * w, cy + y * ry * w, Math.sin(a) * q * rx * w, r * (0.8 + 0.4 * R()), sy, col, (0.94 + 0.12 * R()) * (1 - 0.14 * t)); }
     };
     if (kind === 0) {
-      const col = [0.365, 0.44, 0.255], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
+      const col = [0.345, 0.435, 0.265], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
       deblo(0, 0.022, 0.3, 5, bark);
       for (const y of [0.25, 0.5, 0.74]) jedro(0, y, 0, pr(y) * 0.92, 2.6, col);
-      for (let k = 0, m = dalec ? 8 : 13; k < m; k++) { const y = 0.13 + k / (m - 1) * 0.77, q = pr(y) * (dalec ? 1.12 : 1), a = k * GA; sop(Math.cos(a) * q * 0.45, y, Math.sin(a) * q * 0.45, q * (0.66 + 0.16 * R()), 2.3, col, 0.92 + 0.14 * R()); }
+      for (let k = 0, m = dalec ? 8 : 13; k < m; k++) { const y = 0.13 + k / (m - 1) * 0.77, q = pr(y) * (dalec ? 1.12 : 1), a = k * GA; sop(Math.cos(a) * q * 0.34, y, Math.sin(a) * q * 0.34, q * (0.74 + 0.12 * R()), 3, col, 0.95 + 0.09 * R()); }
     } else if (kind === 1) {
       deblo(0, 0.035, 0.6, 5, bark);
-      krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.4, 0.475, 0.255]);
+      krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.372, 0.462, 0.272]);
     } else if (kind === 2) {
       deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
-      krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.345, 0.41, 0.235]);
+      krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.325, 0.4, 0.248]);
     } else if (kind === 3) {
-      const col = [0.475, 0.525, 0.395], nk = redko ? 4 : 8, kr = nk < 8 ? 1.3 : 1; jedro(0, 0.32, 0, 0.27, 1.05, col);   // (redko: half the plumes, wider: the scrub under the city wall)
-      for (let k = 0; k < nk; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, (0.12 + 0.04 * R()) * kr, 2.3 / kr, col, 0.92 + 0.16 * R()); }
+      const nk = redko ? 18 : 34, kr = redko ? 1.25 : 1; jedro(0, 0.27, 0, 0.25, 1.05, [0.42, 0.465, 0.375]);
+      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.3) / nk), s = 0.88 + 0.24 * R(), ros = k % 4 === 1, c = [0.43 * s, 0.505 * s, 0.415 * s];
+        hvVeja(b, 0, 0, k * GA, q * (0.32 + 0.22 * R()), 1.1 - 0.6 * q * q - 0.26 * R(), (0.042 + 0.024 * R()) * kr, 0.62 + 0.12 * q, [0.4, 0.335, 0.27], c, ros ? [0.6, 0.51, 0.47] : [c[0] * 1.14, c[1] * 1.11, c[2] * 1.08]); }
     } else if (kind === 4) {
       deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
       krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
     } else if (kind === 6) {
-      const col = [0.5, 0.53, 0.375], nk = redko ? 3 : 6;   // (redko: half the cushions, wider: hundreds of herbs are in view at once)
-      for (let k = 0; k < nk; k++) { const q = k ? 0.24 + 0.08 * R() : 0, a = k * GA; aPuff(b, Math.cos(a) * q, k ? 0.2 : 0.42, Math.sin(a) * q, k ? (nk < 6 ? 0.25 : 0.2) : 0.27, k ? (nk < 6 ? 1.4 : 1.7) : 1.9, [col[0] * (0.9 + 0.2 * R()), col[1] * (0.9 + 0.2 * R()), col[2]], R, 0.3, 0.5, 1.16, -0.35); }
+      const nk = redko ? 13 : 28, kr = redko ? 1.3 : 1;   // (redko: half the twigs, thicker: hundreds of herbs are in view at once)
+      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.3) / nk), s = 0.88 + 0.26 * R(); hvVeja(b, 0, 0, k * GA, q * (0.3 + 0.24 * R()), 1 - 0.55 * q * q - 0.3 * R(), (0.036 + 0.02 * R()) * kr, 0.52 + 0.1 * q, [0.41, 0.38, 0.28], [0.46 * s, 0.495 * s, 0.36 * s], [0.56 * s, 0.56 * s, 0.42 * s]); }
     } else {
       const col = [0.345, 0.43, 0.235]; jedro(0, 0.42, 0, 0.4, 1.1, col);
       for (let k = 0; k < 4; k++) { const a = k * GA + 0.7; sop(Math.cos(a) * 0.2, 0.62 + 0.08 * R(), Math.sin(a) * 0.2, 0.26, 1, col, 0.92 + 0.2 * R()); }
     }
-    const geo = b.geometry(), P = geo.attributes.position.array, N = geo.attributes.normal.array, n = P.length / 3, A = new Float32Array(n * 4), [kx, ky, kr, kh] = KR[kind], w = 0.62;
+    const geo = b.geometry(), P = geo.attributes.position.array, N = geo.attributes.normal.array, n = P.length / 3, A = new Float32Array(n * 4), [kx, ky, kr, kh] = KR[kind], w = kind === 1 || kind === 2 || kind === 4 ? 0.8 : 0.62;   // (w: the round crowns are lit as one body, their clumps only show a little)
     for (let i = 0; i < n; i++) {
       const j = i * 3; for (let e = 0; e < 3; e++) A[i * 4 + e] = N[j + e];
       if (i < nb) continue;
-      A[i * 4 + 3] = redko && (kind === 3 || kind > 4) ? 0 : 1;   // (no leaves drawn on the bushes, they are small on the screen)
+      A[i * 4 + 3] = kind === 3 || kind === 6 || redko && kind > 4 ? 0 : 1;   // (no leaves drawn on the bushes, they are small on the screen)
       const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
@@ -129,15 +138,15 @@
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });   // (the clumps have no floor: with their far sides, three's own choice, only crescents of them would fall on the ground)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W; sh.uniforms.hvT = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; attribute vec4 hvL; varying vec4 hvP; varying vec3 hvN; varying vec3 hvV;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; attribute vec4 hvL; varying vec4 hvP; varying vec3 hvN; ' + (nizka ? '' : 'varying vec3 hvV;')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nmat4 hvM = modelMatrix * instanceMatrix; float wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nmat4 hvM = modelMatrix; float wPh = 0.0;\n#endif\n' +
         'hvP = vec4( ( hvM * vec4( position, 1.0 ) ).xyz, hvL.w ); hvN = mat3( hvM ) * hvL.xyz;\n' +
-        'hvV = -vec3( dot( viewMatrix[0].xyz, viewMatrix[3].xyz ), dot( viewMatrix[1].xyz, viewMatrix[3].xyz ), dot( viewMatrix[2].xyz, viewMatrix[3].xyz ) ) - hvP.xyz;\n' +   // (to the camera: three r128 sets cameraPosition for no Lambert material)
+        (nizka ? '' : 'hvV = -vec3( dot( viewMatrix[0].xyz, viewMatrix[3].xyz ), dot( viewMatrix[1].xyz, viewMatrix[3].xyz ), dot( viewMatrix[2].xyz, viewMatrix[3].xyz ) ) - hvP.xyz;\n') +   // (to the camera: three r128 sets cameraPosition for no Lambert material)
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec4 hvP; varying vec3 hvN; varying vec3 hvV;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec4 hvP; varying vec3 hvN;' + (nizka ? '' : ' varying vec3 hvV;'))
         .replace('#include <color_fragment>', `#include <color_fragment>
 	if ( hvP.w > 0.5 ) {
-		vec3 ln = normalize( hvN ), lw = ln * ln, lp = hvP.xyz / 3.2;
+		${nizka ? 'vec3 lw = abs( hvN ), lp' : 'vec3 ln = normalize( hvN ), lw = ln * ln, lp'} = hvP.xyz / 3.2;
 ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x > lw.z ? lp.zy : lp.xy ).rg;' : `\t\tvec2 lf = texture2D( hvT, lp.zy ).rg * lw.x + texture2D( hvT, lp.xz ).rg * lw.y + texture2D( hvT, lp.xy ).rg * lw.z;
 		if ( lf.x < 0.98 - 1.75 * abs( dot( ln, normalize( hvV ) ) ) ) discard;`}
 		diffuseColor.rgb *= ( 0.14 + 1.72 * lf.x ) / ${(0.14 + 1.72 * t.hvMean).toFixed(4)} * mix( vec3( 0.93, 1.0, 1.04 ), vec3( 1.07, 1.0, 0.92 ), lf.y );
@@ -163,12 +172,12 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
      (the soil of Khorezm: docs/proge/hiva.md); in the low places, where water stood, the dried crust has cracked into polygons with raised, salt-white rims. Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
-  function hvGroundTex() {
+  function hvGroundTex(mokra) {   // (mokra: wet, the same ground without the cracks and their rims)
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1851), img = x.createImageData(S, S), d = img.data, M = [0, 0, 0];
     const big = hvLat(1852, 4, 4), mid = hvLat(1853, 19, 19), fine = hvLat(1854, 83, 83), sol = hvLat(1855, 7, 7), luza = hvLat(1856, 5, 5), pol = hvPolig(1857, 34);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const o = (j * S + i) * 4, u = i / S, v = j / S, m = mid(u, v), f = fine(u, v), s = sstep(0.55, 0.78, sol(u, v) * 0.72 + m * 0.28) * (0.5 + 0.5 * f);
-      const lz = sstep(0.47, 0.62, luza(u, v) * 0.8 + m * 0.2), p = pol((u + (m - 0.5) * 0.012 + 1) % 1, (v + (f - 0.5) * 0.005 + 1) % 1), raz = lz * ((p[1] - 0.5) * 0.07 + 0.075 * sstep(0.2, 0.09, p[0]) - 0.38 * sstep(0.09, 0.022, p[0]) * (0.55 + 0.45 * m));   // (raz: the polygons' shades, their rims, the cracks)
+      const lz = sstep(0.47, 0.62, luza(u, v) * 0.8 + m * 0.2), p = pol((u + (m - 0.5) * 0.012 + 1) % 1, (v + (f - 0.5) * 0.005 + 1) % 1), raz = lz * (mokra ? (p[1] - 0.5) * 0.03 - 0.03 * sstep(0.09, 0.022, p[0]) : (p[1] - 0.5) * 0.07 + 0.075 * sstep(0.2, 0.09, p[0]) - 0.38 * sstep(0.09, 0.022, p[0]) * (0.55 + 0.45 * m));   // (raz: the polygons' shades, their rims, the cracks)
       const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.11 + 0.012 + raz;
       d[o] = Math.min(255, 228 * k); d[o + 1] = Math.min(255, (218 + 3 * s) * k); d[o + 2] = Math.min(255, (202 + 12 * s) * k); d[o + 3] = 255;
       M[0] += d[o]; M[1] += d[o + 1]; M[2] += d[o + 2]; }
@@ -177,6 +186,16 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const px = r() * S, py = r() * S, w = 1 + r() * 1.6, g = 96 + r() * 50;
       x.fillStyle = `rgba(${g + 10},${g + 2},${g - 12},0.34)`; x.fillRect(px, py, w, w); x.fillStyle = 'rgba(238,228,210,0.3)'; x.fillRect(px - 1, py - 1, w, 1); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.hvMean = M.map(v => v / (S * S * 255)); return t;
+  }
+
+  // the ground in the rain (w 0..1): wet clay is darker (the material's colour, over the season's), it swells and its cracks close (the picture without them)
+  function hvMokra(m, suha, mokra) {
+    const osn = m.color.clone(), zad = m.color.clone(), U = m.userData; U.c0 = m.color.clone(); U.map0 = suha;   // (c0, map0: what the seasons start from)
+    return (w) => {
+      if (!m.color.equals(zad)) osn.copy(m.color);   // (a season has coloured it anew)
+      zad.copy(m.color.copy(osn).multiplyScalar(1 - 0.17 * w));
+      const t = w > 0.5 ? mokra : suha; if (m.map !== t && (m.map === suha || m.map === mokra)) m.map = t;   // (under snow its own picture stays)
+    };
   }
 
   /* the barriers' concrete (16 m of four pieces x 1.2 m; near to white, the colour is the barrier's own): the joints between the pieces, the
@@ -776,7 +795,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 
     /* ---- the trees, within 60 m of the road only: the poplars, the mulberries and the elms of the streets, the
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const WIND = { value: 0 }; out.dyn.wind = WIND;
+    const WIND = { value: 0 }; out.dyn.wind = WIND; out.dyn.hvMok = hvMokra(gMat, gTex, ownTex(hvGroundTex(true)));
     const lTex = ownTex(hvLeafTex()), tMat = hvTreeMat(lTex, WIND, true), bMat = LOD.tier > 0 ? hvTreeMat(lTex, WIND) : null;
     const BLIZU = LOD.tier > 0 ? [9, 9, 9, 6, 9, 6, 4] : null;   // (VISOKA: how near the road, in metres, each kind stands in its full shape)
     const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k, true), tMat, LOD.tier > 0 ? (k === 3 || k > 4 ? 90 : 120) : k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
@@ -821,7 +840,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
     for (const k of [0, 1, 2, 4]) { hvGrid(TK[k], 100, 120); if (TB) hvGrid(TB[k], 100, 120); }   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
-    for (let k = 0; k < 6; k++) { TK[k].addTo(root, true, !TB || k === 0 || k === 3 || k === 5); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns cast the shadow of their own shape, the rest that of a coarse copy; the herbs, 6, with the roadside's plants below)
+    for (let k = 0; k < 6; k++) { TK[k].addTo(root, true, true); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns by the road cast the shadow of their own shape, the rest that of a coarse copy: a tenth of the picture's time; the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
        rounded against the rain; it follows the ground ---- */
@@ -969,6 +988,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const d = out.dyn || (out.dyn = {}), e0 = d.ext; let done = false;
     d.ext = (t, car, cam, race) => {
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
+      if (d.hvMok) d.hvMok(clamp((race && race.rain) || 0, 0, 1));
       if (e0) e0(t, car, cam, race);
     };
     return out;
