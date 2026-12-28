@@ -145,15 +145,15 @@
   const LIST8 = [[[0.852, 0.309], [0.251, 0.91], [-0.296, 0.91], [-0.852, 0.355], [-0.852, -0.374], [-0.374, -0.852], [0.502, -0.852], [0.852, -0.502]],
     [[0.92, 0.383], [0.387, 0.916], [-0.41, 0.916], [-1, 0.327], [-1, -0.191], [-0.222, -0.969], [0.519, -0.969], [0.92, -0.567]]].map((o) => o.map(([u, v]) => [u, -v]).reverse());   // (j up the card, the picture's rows down)
   function btDrevoGeo(sp, far) {   // one tree, height 1, for that picture: sp 0 a box, 1 a red gum, 2 a wattle; far: fewer cards, no limbs
-    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [], SH = API.LOD.tier ? [] : null;   // (SH: above NIZKA the shadow's own triangles, after the picture's in the same index, btDrevesa)
+    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [], TW = [], SH = API.LOD.tier ? [] : null;   // (SH: above NIZKA the shadow's own triangles, after the picture's in the same index, btDrevesa)
     let nc = 0;
     const nm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const pt = (p, n, c, u, v) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); return P.length / 3 - 1; };
-    const limb = (R, n, smooth, v0, v1, sh) => {   // a tapered limb through its rings [x, y, z, radius, colour], in the boxes' or in the red gum's bark
+    const limb = (R, n, smooth, v0, v1, sh, J = I) => {   // a tapered limb through its rings [x, y, z, radius, colour], in the boxes' or in the red gum's bark
       const a = R[0], b = R[R.length - 1], d = nm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), s = nm(X(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = X(d, s), u0 = smooth ? 0.51 : 0.01; let pr = null;
       R.forEach(([px, py, pz, r, col], k) => { const row = [];
         for (let j = 0; j <= n; j++) { const an = j / n * TAU, ca = Math.cos(an), sa = Math.sin(an), e = [s[0] * ca + w[0] * sa, s[1] * ca + w[1] * sa, s[2] * ca + w[2] * sa]; row.push(pt([px + e[0] * r, py + e[1] * r, pz + e[2] * r], e, col, u0 + j / n * 0.48, lerp(v0, v1, k / (R.length - 1)))); }
-        if (pr) for (let j = 0; j < n; j++) { const f = [pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]]; I.push(...f); }
+        if (pr) for (let j = 0; j < n; j++) { const f = [pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]]; J.push(...f); }
         pr = row; });
       if (SH && sh) {   // (its shadow: three sides from end to end)
         const h = [a, b].map((g) => [0, 1, 2].map((j) => { const e = up3(s, Math.cos(j * TAU / 3), w, Math.sin(j * TAU / 3)); return pt([g[0] + e[0] * g[3], g[1] + e[1] * g[3], g[2] + e[2] * g[3]], e, [0.5, 0.5, 0.5], 0.75, 0.75); }));
@@ -168,11 +168,11 @@
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
       for (let k = 2; k < id.length; k++) I.push(id[0], id[k - 1], id[k]);
-      if (SH) for (let m = 0, M = far ? 2 : sp === 2 ? 5 : 8; m < M; m++) {   // the shadow: many small solid bunches of leaves strewn over the card (28. 12. 2026: eight of 19 % of its size, three of 40 % drew spikes on the road), with the sun between them; no holes from the picture, they cost more
-        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.26 : sp === 2 ? 0.23 : 0.19) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
-        for (let k = 0; k < 3; k++) { const a = a0 * 1.7 + k * TAU / 3 + ((nc * 7 + k * 5) % 4) * 0.13, w = z * (k ? 1.05 : 1.4), i = (u + Math.cos(a) * w) * hw, j = (v + Math.sin(a) * w) * hh;
+      if (SH) for (let m = 0, M = far ? 1 : 2; m < M; m++) {   // the shadow: a few solid four-cornered bunches of leaves strewn over the card, with the sun between them; no holes from the picture, they cost more (28. 12. 2026: as much shade as eight small triangles, a third of the corners; three triangles of 40 % drew spikes on the road)
+        const a0 = nc++ * 2.39996, d = M > 1 ? Math.sqrt((m + 0.5) / M) * 0.74 : 0.2, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = 0.35 * (0.8 + (nc * 0.618 % 1) * 0.4), h = [];
+        for (let k = 0; k < 4; k++) { const a = a0 * 1.7 + k * TAU / 4 + ((nc * 7 + k * 5) % 4) * 0.16, w = z * [1.2, 0.9, 1.05, 0.85][k], i = (u + Math.cos(a) * w) * hw, j = (v + Math.sin(a) * w) * hh;
           h.push(pt([c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j], [0, 1, 0], [0.5, 0.5, 0.5], 0.5, 0.75)); }
-        SH.push(...h); }
+        SH.push(h[0], h[1], h[2], h[0], h[2], h[3]); }
     };
     const clump = (c, r, h, nH, nT, col) => {   // nH hanging cards round the middle, nT nearly flat ones on top
       const a0 = q() * TAU;
@@ -193,12 +193,13 @@
       limb(far ? [[0, -0.02, 0, 0.036, d0], [fk[0], fk[1], fk[2], 0.021, d1], [fk[0] * 2, 0.72, fk[2] * 2, 0.008, pale]] : [[0, -0.02, 0, 0.043, d0], [0.002, 0.035, 0, 0.033, d0], [fk[0] * 0.7, 0.24, fk[2] * 0.7, 0.026, d1], [fk[0], fk[1], fk[2], 0.022, d1]], n, sm, 0.985, 0.52, true);
       const T = far ? [[0.14, 0.76, 0.06], [-0.15, 0.82, -0.05], [0.02, 0.9, 0.02]] : sm ? [[0.21, 0.72, 0.03], [-0.18, 0.76, 0.1], [0.05, 0.92, -0.06], [0.02, 0.8, -0.21], [0.06, 0.68, 0.21]] : [[0.19, 0.75, 0.07], [-0.18, 0.79, -0.09], [0.03, 0.92, 0.12], [0.05, 0.85, -0.2], [-0.07, 0.69, 0.2]];
       T.forEach((t, k) => {
-        if (!far) limb([[fk[0], fk[1] - 0.02, fk[2], 0.014, d1], [t[0] * 0.85, t[1] - 0.03, t[2] * 0.85, 0.005, pale]], 3, true, 0.985, 0.6);
+        if (!far) limb([[fk[0], fk[1] - 0.02, fk[2], 0.014, d1], [t[0] * 0.85, t[1] - 0.03, t[2] * 0.85, 0.005, pale]], 3, true, 0.985, 0.6, false, TW);
         clump(t, far ? 0.19 : 0.14 + (k % 3) * 0.012, far ? 0.135 : 0.105, far ? 4 : SH ? 5 : 6, far ? 2 : k === 2 ? 3 : 2, LF[(k + sp * 2) % 5]);
       });
     }
-    const geo = new THREE.BufferGeometry(), uv = new THREE.Float32BufferAttribute(U, 2); uv.bt = 1;   // (bt: the mark by which `after` finds the trees; above NIZKA where in the index the shadow's triangles begin)
+    const geo = new THREE.BufferGeometry(), uv = new THREE.Float32BufferAttribute(U, 2); uv.bt = 1;   // (bt: the mark by which `after` finds the trees; above NIZKA where in the index the shadow's triangles begin; bv: where the thin branches begin, which nobody can tell from afar)
     geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('uv', uv);
+    uv.bv = I.length; for (const v of TW) I.push(v);
     if (SH) { uv.bt = I.length; for (const v of SH) I.push(v); }
     geo.setIndex(I); geo.userData.treeH = 1.05; geo.computeBoundingSphere(); return geo;
   }
@@ -213,7 +214,10 @@
       sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? mix( 0.5, 1.12, smoothstep( 0.42, 0.78, vColor.g ) ) : getShadowMask() );'); };
     let n = 0; root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return; o.material = mat; if (o.castShadow) o.customDepthMaterial = dep; n++;
       const g = o.geometry, D = g.attributes.uv.bt; if (D === 1) return;
-      const senca = () => g.setDrawRange(D, g.index.count - D); senca(); o.onBeforeRender = () => g.setDrawRange(0, D); o.onAfterRender = senca; });
+      const senca = () => g.setDrawRange(D, g.index.count - D); senca();
+      const V = g.attributes.uv.bv, m4 = new THREE.Matrix4(), e = m4.elements; let X = 0, Z = 0, r = 0;   // (the middle of this piece's trees and how far they reach: past 90 m they are drawn without the thin branches in the crown)
+      for (let j = 0; j < o.count; j++) { o.getMatrixAt(j, m4); X += e[12] / o.count; Z += e[14] / o.count; } for (let j = 0; j < o.count; j++) { o.getMatrixAt(j, m4); r = Math.max(r, Math.hypot(e[12] - X, e[14] - Z)); } X += o.position.x; Z += o.position.z;
+      o.onBeforeRender = (_r, _s, cam) => { const c = cam.matrixWorld.elements; g.setDrawRange(0, V < D && Math.hypot(c[12] - X, c[14] - Z) - r > 90 ? V : D); }; o.onAfterRender = senca; });
     return n;
   }
 

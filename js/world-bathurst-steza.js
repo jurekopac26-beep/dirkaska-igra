@@ -9,7 +9,7 @@
    grid deck, tourism=viewpoint, about 11 x 15 m at s ≈ 3080 m). Round the whole lap stand the marshals' shelters (OSM: amenity=shelter,
    building=yes, each about 2 x 3.5 m, 33 of them within 35 m of the road; their OSM names are not used): a small open hut on a slab, its
    open side to the road, placed like the walkway's points; where the game's fence pushes a shelter back onto the
-   walkway (s 3152 m), and at the marshal hut at s 1640 m, the walkway goes round behind it. The grid and the shelters stand in the builder's own scenery chunks (no draw calls of their own), the
+   walkway (s 3152 m), and at the marshal hut at s 1640 m, the walkway goes round behind it. The grid's top is one mesh with a computed picture of open grating (one draw call), its sides and rails and the shelters stand in the builder's own scenery chunks, the
    concrete path is handed on as lines (L.steza) and drawn with the other ways on the ground (js/world-bathurst-okolica.js); only where it is past the walls (nrNear: dd), off the build's excluded places and within 60 m of the centre line.
    Two footbridges stand over the road (OSM: highway=footway, bridge=yes): past the chicane at s 5664 m (way 37594849, 34 m) and over the
    main straight and the pit lane at s 6068 m (way 791554959, 50 m, with its steps 37594859 and 791554958; drawn 1.2 m further back along
@@ -39,13 +39,24 @@
   // the marshals' shelters: [x, z, the road's heading there (rad), the side of the road (1 / -1)]
   const HUTS = [[-66.4, -22.6, -2.98, 1], [-260.6, -32.8, 2.41, 1], [-318.9, 285.1, 1.74, 1], [-370.7, 681.5, 1.74, -1], [-432.2, 1034.6, 1.80, -1], [-652.6, 1033.3, -2.64, -1], [-802.9, 941.7, -2.92, 1], [-911.8, 973.7, 2.11, 1], [-862.6, 1047.6, 0.86, -1], [-834.5, 1085.9, 1.16, -1], [-826.0, 1153.1, 1.68, -1], [-858.5, 1280.2, 2.26, -1], [-965.3, 1329.6, 2.43, 1], [-1051.7, 1419.9, 2.15, 1], [-1098.2, 1554.9, 1.55, 1], [-1007.6, 1726.2, 1.01, 1], [-962.1, 1790.4, 0.78, 1], [-769.4, 1840.5, 0.01, 1], [-651.4, 1819.4, 0.03, -1], [-516.5, 1846.0, -0.10, -1], [-452.9, 1885.4, 1.21, -1], [-220.8, 2045.7, 1.01, -1], [-174.5, 2138.6, 0.13, 1], [-42.7, 1968.3, -1.13, 1], [2.4, 1735.7, -1.41, 1], [69.9, 1316.6, -1.43, 1], [93.0, 1138.3, -1.42, 1], [132.7, 874.6, -1.41, 1], [251.9, 614.1, -1.25, 1], [164.2, 547.4, -2.04, -1], [198.8, 439.1, -1.43, 1], [259.4, 64.1, -1.53, 1], [132.2, 10.5, -2.98, 1]];
   const WALL = [0.86, 0.85, 0.8], ROOF = [0.6, 0.65, 0.68], SLAB = [0.66, 0.65, 0.61];
-  const GRID = [0.5, 0.51, 0.5], RAIL = [0.66, 0.67, 0.66];
+  const GRID = [0.3, 0.305, 0.3], RAIL = [0.66, 0.67, 0.66];
   const W0 = 1.0, STEP = 1.5, GH = 0.45, RH = 1.0;   // (half its width, a field between two posts, the deck over the ground, the rail over the deck)
+  // the grid's picture: 256 x 256 px = 3 x 3 m of open metal grating seen from above: the dark ground through it, the bearing bars, the frames under it every 1.5 m
+  // (OpenStreetMap: surface=metal_grid; the bars' spacing is assumed and drawn wider than real, or nothing of it would be left at the camera's distance)
+  const mrezaTex = () => {
+    const S = 256, R = API.rng(3080), D = new Uint8Array(S * S * 4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const k = (y * S + x) * 4, okvir = x % 128 < 7 || y % 128 < 7, rob = x % 128 === 7 || y % 128 === 7, v = (okvir ? 150 : rob ? 52 : y % 8 < 2 ? 122 : x % 16 < 2 ? 104 : 58) + (R() - 0.5) * 14;
+      D[k] = v; D[k + 1] = v * 1.01; D[k + 2] = v * (okvir ? 0.99 : 0.94); D[k + 3] = 255;
+    }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  };
   const build = (ctx) => {
-    const { nrGround: gH, nrNear } = API, scen = ctx.scen, st = { mreza: 0, zavetja: 0 };
+    const { nrGround: gH, nrNear } = API, scen = ctx.scen, st = { mreza: 0, zavetja: 0 }, pod = new API.GB(true), one = [1, 1, 1];
     if (!scen || !gH || !nrNear) return st;
     const ok = (x, z) => { const q = nrNear(x, z), i = q.i, d = q.d, dd = q.dd; return !(i >= 0 && dd < 1.2) && d < 60 && !ctx.excluded(x, z); };
-    const rail = (g, P0, P1) => {   // a top rail and a post
+    const rail = (g, P0, P1) => {   // a top rail, a thinner one under it and a post
+      const s0 = [P0[0], P0[1] + 0.52, P0[2]], s1 = [P1[0], P1[1] + 0.52, P1[2]], r0 = [P0[0], P0[1] + 0.47, P0[2]], r1 = [P1[0], P1[1] + 0.47, P1[2]]; g.tri(s0, s1, r1, RAIL, RAIL, RAIL); g.tri(s0, r1, s1, RAIL, RAIL, RAIL); g.tri(s0, r1, r0, RAIL, RAIL, RAIL); g.tri(s0, r0, r1, RAIL, RAIL, RAIL);
       const hi0 = [P0[0], P0[1] + RH, P0[2]], hi1 = [P1[0], P1[1] + RH, P1[2]], t0 = [hi0[0], hi0[1] - 0.08, hi0[2]], t1 = [hi1[0], hi1[1] - 0.08, hi1[2]];
       g.tri(hi0, hi1, t1, RAIL, RAIL, RAIL); g.tri(hi0, t1, hi1, RAIL, RAIL, RAIL); g.tri(hi0, t1, t0, RAIL, RAIL, RAIL); g.tri(hi0, t0, t1, RAIL, RAIL, RAIL);
       g.tri(P0, hi0, [P0[0] + 0.04, P0[1], P0[2] + 0.04], RAIL, RAIL, RAIL); g.tri(P0, [P0[0] + 0.04, P0[1], P0[2] + 0.04], hi0, RAIL, RAIL, RAIL);
@@ -62,7 +73,7 @@
           const y = (x, z) => gH(x, z) + GH;
           const A = [ax + nx, y(ax + nx, az + nz), az + nz], B = [ax - nx, y(ax - nx, az - nz), az - nz], C = [bx - nx, y(bx - nx, bz - nz), bz - nz], D = [bx + nx, y(bx + nx, bz + nz), bz + nz];
           const g = scen.get((ax + bx) / 2, (az + bz) / 2), under = [(ax + bx) / 2, Math.min(A[1], B[1], C[1], D[1]) - 5, (az + bz) / 2];
-          g.triO(A, B, C, GRID, under, GRID, GRID); g.triO(A, C, D, GRID, under, GRID, GRID);
+          const u0 = q * STEP / 3, u1 = u0 + STEP / 3, v1 = W * 2 / 3; pod.quadO(A, B, C, D, one, under, [[u0, 0], [u0, v1], [u1, v1], [u1, 0]]);   // (the top: open grating)
           const dy = GH + 0.1;   // the edges down into the ground, with a railing (a top rail) on each side
           for (const [P0, P1] of [[A, D], [B, C]]) {
             const lo0 = [P0[0], P0[1] - dy, P0[2]], lo1 = [P1[0], P1[1] - dy, P1[2]], mid = [(ax + bx) / 2, P0[1], (az + bz) / 2];
@@ -98,6 +109,7 @@
       for (const [P0, P1] of [[R0, R1], [R1, R2], [R2, R3], [R3, R0]]) g.quadO(P0, P1, dn(P1), dn(P0), ROOF, mid);
       st.zavetja++;
     }
+    if (!pod.empty) { const t = mrezaTex(), M = new THREE.Mesh(pod.geometry(), new THREE.MeshLambertMaterial({ map: t, vertexColors: true })); ctx.out.ownTex.push(t); M.name = 'bt-mreza'; M.receiveShadow = true; ctx.root.add(M); }
     return st;
   };
   // the two footbridges over the road (OpenStreetMap: highway=footway, bridge=yes, layer=1): the deck's two ends [x, z, x, z] (the one on the

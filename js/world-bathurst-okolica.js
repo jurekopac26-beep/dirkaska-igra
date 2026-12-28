@@ -609,7 +609,7 @@
         else for (let k = 0; k < 420; k++) { const [x, y, q] = kje(); if (R() > q * 0.6) bilka(x, y, R() * 6.283, 8 + R() * 13, (R() - 0.5), 1.9, 0.56 + 0.5 * R(), 0.7); } }
     }
     const D = new Uint8Array(W * H * 4); for (let k = 0; k < W * H; k++) { const v = clamp((A[k] > 0.004 ? L[k] : 0.75) / 1.12, 0, 1) * 255; D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = v; D[k * 4 + 3] = clamp(A[k], 0, 1) * 255; }
-    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
   };
   // the closed fans of 4 to 9 loose triangles in P: fan(tip, rim) with the places of their corners, rest(t) for every other triangle
   const pahljace = (P, nT, fan, rest) => { const eq = (a, b) => P[a] === P[b] && P[a + 1] === P[b + 1] && P[a + 2] === P[b + 2];
@@ -634,8 +634,8 @@
     return L;
   };
   const tla = (root, z) => {
-    const { scen, rec, out, st } = z, gH = API.nrGround, C = new Map(), S = 512;
-    const kv = (x, zz) => { const k = Math.floor(x / S) + ',' + Math.floor(zz / S); let o = C.get(k); if (!o) C.set(k, o = { p: [], n: [], c: [], t: [], i: [], j: [] }); return o; };
+    const { scen, rec, out, st } = z, gH = API.nrGround, C = new Map(), S = 512, S1 = 192;   // (S1: the pieces of the patches are small, so most of them fall outside the picture)
+    const kv = (x, zz) => { const k = Math.floor(x / S1) + ',' + Math.floor(zz / S1); let o = C.get(k); if (!o) C.set(k, o = { p: [], n: [], c: [], t: [], i: [], j: [] }); return o; };
     const predelaj = (P, K, nT, rest) => pahljace(P, nT, (A, R) => {
       const x = P[A], y = P[A + 1], zz = P[A + 2], n = R.length; let r = 0, lo = 1e9, hi = -1e9; for (const q of R) { r += Math.hypot(P[q] - x, P[q + 2] - zz) / n; lo = Math.min(lo, P[q + 1]); hi = Math.max(hi, P[q + 1]); }
       const g = gH(x, zz), stoz = hi - lo < 1e-4 && y - hi > 0.1, dn = Math.abs(y - g), t0 = Math.floor(A / 9);
@@ -645,8 +645,8 @@
       const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
       const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
       if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
-      if (!stoz && r > 2.4) {   // (a wide patch lies on the ground's own shape: 6 x 6 points, on NIZKA 4 x 4)
-        const n = API.LOD.tier ? 5 : 3, h = n / 2, c = Math.cos(F), w = Math.sin(F); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = (i / h - 1) * D * 0.72, q = (j / h - 1) * D * 0.72, X = x + u * c - q * w, Z = zz + u * w + q * c, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz);
+      if (!stoz && r > 2.4) {   // (a wide patch lies on the ground's own shape: 6 x 6 points near the road, 4 x 4 over 40 m from it and on NIZKA)
+        const N = API.nrNear(x, zz), n = API.LOD.tier && N.i >= 0 && N.d < 40 ? 5 : 3, h = n / 2, c = Math.cos(F), w = Math.sin(F); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = (i / h - 1) * D * 0.72, q = (j / h - 1) * D * 0.72, X = x + u * c - q * w, Z = zz + u * w + q * c, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz);
           o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(-gx / l, 1.6 / l, -gz / l); o.c.push(r8 * 1.1, g8 * 1.1, b8 * 1.1); o.t.push(U + (i / h - 1) * 0.123, V + (j / h - 1) * 0.246); if (i < n && j < n) { const e = m + j * (n + 1) + i; o.i.push(e, e + n + 1, e + 1, e + 1, e + n + 1, e + n + 2); } }
         st.zaplate++; st.siroke = (st.siroke || 0) + 1; return; }
       const nl = Math.hypot(sx, 1, sz), y0 = stoz ? hi : y;
@@ -692,9 +692,9 @@
       return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v); }; };
     const a = sum(9), b = sum(23), c = sum(61), d = sum(170), H = new Float32Array(S * S);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) H[y * S + x] = a(x, y) * 0.5 + b(x, y) * 0.32 + c(x, y) * 0.18;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, q = H[((y + 3) % S) * S + (x + 3) % S] - H[k]; const gr = ((x + H[k] * 30) % 64) / 64; V[k] = 1 + clamp(q * 1.5, -0.1, 0.1) + (d(x, y) - 0.5) * 0.09 + (R() - 0.5) * 0.13 + (gr < 0.16 ? -0.11 : gr < 0.34 ? 0.07 : 0); }   // (the furrows the rake leaves, 0.6 m apart)
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, q = H[((y + 3) % S) * S + (x + 3) % S] - H[k]; V[k] = 1 + clamp(q * 1.5, -0.1, 0.1) + (d(x, y) - 0.5) * 0.09 + (R() - 0.5) * 0.16; }
     for (let k = 0; k < 520; k++) { const x = Math.floor(R() * S), y = Math.floor(R() * S), r = R() < 0.85 ? 0.8 : 1.6, l = R() < 0.6 ? 0.7 : 1.16; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) <= r) V[((y + j + S) % S) * S + (x + i + S) % S] *= l; }
-    kamni(1500, R, S, 2.4, 7.5, (x, y, l) => { const k = y * S + x; V[k] = l < 0 ? V[k] * -l : 0.15 * V[k] + 0.85 * l; });   // (the coarser grain: 5-15 cm across, what the camera behind the car can still tell apart)
+    kamni(260, R, S, 1.1, 2.6, (x, y, l) => { const k = y * S + x; V[k] = l < 0 ? V[k] * 0.9 : 0.6 * V[k] + 0.4 * l; });   // (a few small stones, 2-5 cm across: more and larger ones read as paving)
     for (let k = 0; k < S * S; k++) { const v = V[k]; D[k * 4] = clamp(v * 157, 0, 255); D[k * 4 + 1] = clamp(v * 137, 0, 255); D[k * 4 + 2] = clamp(v * 110, 0, 255); D[k * 4 + 3] = clamp(46 + 150 * R() + 90 * (d(k % S, Math.floor(k / S)) - 0.35), 40, 255); }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   };
@@ -771,7 +771,7 @@
     for (let k = 0; k < 260; k++) { const v = 0.8 + R() * 0.5; crta(126 - R() * R() * 80, R() * H, Math.PI + (R() - 0.5) * 1.8, 4 + R() * 9, R() < 0.6 ? [0.32 * v, 0.4 * v, 0.17 * v] : [0.6 * v, 0.55 * v, 0.33 * v], 0.8, 2, 127); }   // (the grass creeping back over the dust)
     for (let k = 0; k < 1500; k++) { const v = 0.75 + R() * 0.55, b = R(); crta(132 + R() * 248, R() * H, R() * 6.283, b < 0.08 ? 16 + R() * 26 : 3 + R() * 6, b < 0.08 ? [0.66 * v, 0.58 * v, 0.47 * v] : b < 0.5 ? [0.5 * v, 0.37 * v, 0.23 * v] : [0.3 * v, 0.24 * v, 0.17 * v], 0.85, 130, 382); }   // (strips of bark, leaves)
     for (let k = 0; k < 2300; k++) { const v = 0.72 + R() * 0.5, c = R() < 0.62 ? [0.67 * v, 0.6 * v, 0.36 * v] : [0.4 * v, 0.47 * v, 0.2 * v]; crta(511 - R() * R() * 60, R() * H, Math.PI + (R() - 0.5) * 1.1, 14 + R() * R() * 72, c, 0.9, 386, 512); }   // (the long grass, from the wall outwards)
-    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
   };
   /* the kerbs: painted concrete instead of two flat colours: the red bleached, the white greyed, the tyres' rubber along the kerb, paint knocked off to the concrete, dust gathered on
      its outer edge, a joint between the cast pieces. The colours, their order and lengths (a metre each) stay; how worn they are is an estimate */
