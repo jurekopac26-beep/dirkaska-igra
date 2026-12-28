@@ -315,5 +315,24 @@ Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m
 - **Oddaljeno drevje**: krošnje evkaliptov so nepravilnih oblik, ob hišah pa dlje ostanejo podrobne.
 - **Bambus pred prelazom** (1480–2330 m) je zasajen na 2,1 m namesto na 1,7 m, SREDNJA in VISOKA imata manj listnih ploskev v skupini in prej preklopita na lažjo obliko: rezerva za hitrost z najbližjo kamero.
 - **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
+- **Daljno rastje** (SREDNJA in VISOKA): grmi na brežinah se nehajo risati pri 260 m, grmi ob cesti pri 230 m, slonja trava pri 200 m; grmi ob cesti in slonja trava prej preklopijo na lažjo obliko.
 
-Meritve: v oddaji na #2308.
+Meritve proti `main` 88f0078 (`main` → krog 5 v ms, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, mediana 5 krogov; »Grafika: Normalno«, razen kjer piše drugače):
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež | VISOKA + »Grafika: Visoko« suho | VISOKA + »Grafika: Visoko« dež |
+|---|---|---|---|---|---|---|---|---|
+| 100 m | 132 → 132 ×1,00 | 130 → 129 ×0,99 | 175 → 159 ×0,91 | 173 → 157 ×0,91 | 204 → 186 ×0,91 | 195 → 181 ×0,93 | 258 → 220 ×0,85 | 262 → 230 ×0,88 |
+| 900 m | 117 → 109 ×0,93 | 111 → 106 ×0,96 | 152 → 141 ×0,93 | 144 → 137 ×0,95 | 181 → 165 ×0,91 | 177 → 162 ×0,91 | 214 → 185 ×0,87 | 220 → 197 ×0,90 |
+| 1700 m | 145 → 155 ×1,07 | 142 → 144 ×1,02 | 194 → 173 ×0,89 | 186 → 167 ×0,90 | 243 → 210 ×0,86 | 229 → 203 ×0,89 | 274 → 234 ×0,85 | 272 → 244 ×0,90 |
+| 2280 m | 130 → 133 ×1,02 | 125 → 126 ×1,00 | 171 → 163 ×0,95 | 163 → 156 ×0,96 | 206 → 196 ×0,95 | 194 → 182 ×0,94 | 246 → 218 ×0,88 | 249 → 229 ×0,92 |
+| 2440 m | 122 → 107 ×0,88 | 111 → 97 ×0,88 | 162 → 129 ×0,80 | 148 → 122 ×0,82 | 194 → 154 ×0,79 | 172 → 144 ×0,84 | 227 → 181 ×0,80 | 221 → 184 ×0,83 |
+| 2800 m | 118 → 96 ×0,81 | 105 → 87 ×0,83 | 151 → 118 ×0,78 | 139 → 110 ×0,79 | 177 → 140 ×0,79 | 160 → 126 ×0,78 | 206 → 159 ×0,77 | 199 → 161 ×0,81 |
+| 3300 m | 138 → 113 ×0,82 | 113 → 94 ×0,84 | 168 → 130 ×0,77 | 131 → 114 ×0,87 | 190 → 162 ×0,85 | 144 → 137 ×0,95 | 216 → 179 ×0,83 | 177 → 169 ×0,95 |
+| 3600 m | 109 → 103 ×0,95 | 105 → 97 ×0,92 | 124 → 119 ×0,96 | 122 → 118 ×0,96 | 130 → 138 ×1,06 | 124 → 128 ×1,03 | 156 → 156 ×1,00 | 158 → 157 ×0,99 |
+| 3700 m | 136 → 109 ×0,80 | 127 → 96 ×0,75 | 159 → 125 ×0,79 | 145 → 117 ×0,81 | 186 → 158 ×0,85 | 168 → 135 ×0,80 | 212 → 182 ×0,86 | 201 → 165 ×0,82 |
+| 4000 m | 136 → 119 ×0,88 | 125 → 108 ×0,87 | 171 → 141 ×0,82 | 156 → 132 ×0,84 | 190 → 166 ×0,87 | 169 → 146 ×0,86 | 218 → 187 ×0,86 | 210 → 182 ×0,86 |
+| 4300 m | 115 → 103 ×0,89 | 109 → 94 ×0,87 | 142 → 119 ×0,84 | 137 → 111 ×0,81 | 155 → 144 ×0,93 | 148 → 133 ×0,90 | 187 → 162 ×0,87 | 187 → 167 ×0,90 |
+| 4600 m | 130 → 105 ×0,81 | 123 → 94 ×0,76 | 156 → 130 ×0,84 | 148 → 121 ×0,82 | 179 → 153 ×0,85 | 164 → 138 ×0,84 | 212 → 174 ×0,82 | 209 → 172 ×0,82 |
+| 4900 m | 108 → 86 ×0,79 | 102 → 81 ×0,79 | 124 → 101 ×0,82 | 122 → 95 ×0,78 | 137 → 117 ×0,85 | 130 → 109 ×0,83 | 164 → 132 ×0,81 | 167 → 137 ×0,82 |
+
+Najbližja kamera, VISOKA (9 krogov): 2280 m suho ×1,01, dež ×1,04; 3300 m suho ×0,99, dež ×0,98. V 2000 × 960 (5 krogov): 2280 m ×1,09 in ×1,10, 3300 m ×1,07 in ×1,03. Oddaja: #2406.
