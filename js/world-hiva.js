@@ -339,7 +339,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     };
     return m;
   }
-  // the model once it is in: its near level drawn in cells of ~110 m, on NIZKA 200 m (fewer draw calls) (only the stretch of the wall in view, not all 2.2 km of it) with the look
+  // the model once it is in: its near level drawn in cells of ~75 m, on NIZKA 200 m (fewer draw calls) (only the stretch of the wall in view, not all 2.2 km of it) with the look
   // above; the whole mesh stays the level (its positions are what tests/browser/znamenitost-asfalt.test.mjs reads), only itself undrawn
   function hvWallLook(lod, mat, n1, nasH) {
     const near = lod && lod.levels && lod.levels[0] && lod.levels[0].object, g = near && near.geometry; if (!g || !g.index || !g.attributes.color) return 0;
@@ -351,7 +351,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       if (clay || brick) { const k = 0.93 + n1(x, z) * 0.14; C.setXYZ(i, r * k, gr * k, b * k * (0.97 + n1(z, x) * 0.06)); }   // (stretches repaired at other times: a shade apart)
     }
     C.needsUpdate = true;
-    const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array, CE = LOD.tier > 0 ? 330 : 600;   // (CE: three times the cell's side)
+    const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array, CE = LOD.tier > 0 ? 220 : 600;   // (CE: three times the cell's side)
     for (let k = 0; k < ix.length; k += 3) {
       const a = ix[k], b = ix[k + 1], c = ix[k + 2], key = Math.floor((P.getX(a) + P.getX(b) + P.getX(c)) / CE) + ',' + Math.floor((P.getZ(a) + P.getZ(b) + P.getZ(c)) / CE);
       let L = cells.get(key); if (!L) cells.set(key, L = []); L.push(a, b, c);
@@ -381,7 +381,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     if (API.hvPad) P.pad = API.hvPad(P);   // (realizem 15: the ground under the pond, js/world-realizem15-hiva.js)
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
-    const hvM = hvWallMat(ownTex(hvWallTex())), hise = new Chunks(250, true);   // (clay and brick: the city wall, the houses and the low walls; hise's uv: the height over the ground, the kind as hvWallMat's hvA)
+    const hvM = hvWallMat(ownTex(hvWallTex())), hise = new Chunks(LOD.tier > 0 ? 140 : 250, true);   // (clay and brick: the city wall, the houses and the low walls; hise's uv: the height over the ground, the kind as hvWallMat's hvA)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => { i = wrapI(i); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
     const W1 = [1, 1, 1];
@@ -692,7 +692,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const RD = ROOF.map((v, e) => v * [0.68, 0.66, 0.64][e]), RS = ROOF.map(v => Math.min(1, v * 1.05)), ravno = (a, b, c, ca, cb, cc) => g.triUp([a[0], yr, a[1]], [b[0], yr, b[1]], [c[0], yr, c[1]], [ca, cb, cc], [UR, UR, UR]);
       // (a broad roof by the road: the clay in patches, darker where the rain stood, paler where it was mended)
       const lisa = (p) => { const k = 0.7 + 0.38 * sstep(0.28, 0.66, nStr(p[0], p[1])); return [RS[0] * k, RS[1] * k * 0.995, RS[2] * k * 0.985]; };
-      const lise = (a, b, c) => { const t = [a, b, c], l = t.map((p, k) => Math.hypot(p[0] - t[(k + 1) % 3][0], p[1] - t[(k + 1) % 3][1])), k = l.indexOf(Math.max(...l)); if (l[k] < 4.2) return ravno(a, b, c, lisa(a), lisa(b), lisa(c));
+      const lise = (a, b, c) => { const t = [a, b, c], l = t.map((p, k) => Math.hypot(p[0] - t[(k + 1) % 3][0], p[1] - t[(k + 1) % 3][1])), k = l.indexOf(Math.max(...l)); if (l[k] < 7) return ravno(a, b, c, lisa(a), lisa(b), lisa(c));
         const p = t[k], q = t[(k + 1) % 3], o = t[(k + 2) % 3], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; lise(p, m, o); lise(m, q, o); };
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(sr.map(p => new THREE.Vector2(p[0], p[1])), [])) if (velika && nrDist(bx, bz) < 70 && LOD.tier > 0) lise(sr[a], sr[b], sr[c]); else ravno(sr[a], sr[b], sr[c], obr ? RS : ROOF, obr ? RS : ROOF, obr ? RS : ROOF);
       if (obr) for (let k = 0; k < n; k++) { const q = (k + 1) % n; ravno(ins[k], ins[q], sr[q], RD, RD, RS); ravno(ins[k], sr[q], sr[k], RD, RS, RS); }
@@ -842,7 +842,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const WIND = { value: 0 }; out.dyn.wind = WIND; out.dyn.hvMok = hvMokra(gMat, gTex, ownTex(hvGroundTex(true)));
     const lTex = ownTex(hvLeafTex()), tMat = hvTreeMat(lTex, WIND, true), bMat = LOD.tier > 0 ? hvTreeMat(lTex, WIND) : null;
     const BLIZU = LOD.tier > 0 ? [9, 9, 9, 5, 9, 6, 0] : null;   // (VISOKA: how near the road, in metres, each kind stands in its full shape)
-    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k, true), tMat, LOD.tier > 0 ? (k === 3 || k > 4 ? 90 : 120) : k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k, true), tMat, LOD.tier > 0 ? (k === 3 || k > 4 ? 64 : 84) : k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
     const TB = BLIZU && BLIZU.map((d, k) => new IChunks(hvTreeGeo(k), bMat, k === 3 || k > 4 ? 128 : 256)), vrst = (sp, x, z) => TB && nrDist(x, z) < BLIZU[sp] ? TB[sp] : TK[sp];
     let nTrees = 0;
     const NEAR = 60;
