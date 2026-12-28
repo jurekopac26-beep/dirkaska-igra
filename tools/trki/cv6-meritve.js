@@ -11,6 +11,7 @@
 //                                                      both versions (the time, the car, the knock against a car or the barrier, the nose off the road)
 //   node tools/trki/cv6-meritve.js                     all three (a, b, c)
 //   --a 1 --b 6     the two versions compared (1 Simulacija ... 6 Realistična)        --seeds 77,78,79   the runs of parts b and c (default 71 ... 82)
+//   FIZ=nova        (environment) parts b and c with the physics Nova; without it Klasična. The same version twice (--a 6 --b 6) runs once
 //   --md            the tables as markdown                                             --json             everything as JSON on stdout
 // A touch: a step with Car.hitCar over 0.5 m/s after 12 steps without one (a knock: over 3 m/s, a hard one: over 8 m/s); the same for
 // the barrier (Car.hitWall). A spin: the nose more than 90° off the road, counted again once it is back under 30°. Standing: slower than
@@ -59,7 +60,7 @@ function lestvica() {
 function run(tid, cv, seed, opts, secs, marks, log) {
   const C = loadCore(); C.setTest({ cv });
   Math.random = SIM.seeded(seed);
-  const race = SIM.makeRace(C, tid, (C2, tt) => Object.assign(SIM.SETUPS.race.opts(C2, tt, 'cs'), opts, { seed: seed - 68 })), T = race.track, n = Math.round(secs / SIM.DT);
+  const race = SIM.makeRace(C, tid, (C2, tt) => Object.assign(SIM.SETUPS.race.opts(C2, tt, process.env.FIZ || 'cs'), opts, { seed: seed - 68 })), T = race.track, n = Math.round(secs / SIM.DT);
   const st = race.cars.map(() => ({ c0: 0, c3: 0, c8: 0, cMax: 0, w3: 0, wMax: 0, hMax: 0, spin: 0, inC: 0, inW: 0, sp: 0, stand: 0, stuck: 0, sk: 0 }));
   const snap = (t) => { const live = race.cars.filter(c => !c.finished), ds = race.cars.map(c => c.dist); return { t, touch: st.reduce((s, x) => s + x.c0, 0), c3: st.reduce((s, x) => s + x.c3, 0), c8: st.reduce((s, x) => s + x.c8, 0),
     cMax: Math.max(...st.map(x => x.cMax)), w3: st.reduce((s, x) => s + x.w3, 0), wMax: Math.max(...st.map(x => x.wMax)), dmgSum: race.cars.reduce((s, c) => s + (c.dmg || 0) * 100, 0), dmgMax: Math.max(...race.cars.map(c => (c.dmg || 0) * 100)),
@@ -96,7 +97,7 @@ const span = (v, d = 0) => { const s = v.slice().sort((x, y) => x - y); return f
 function start() {
   const tracks = TR.length ? TR : ['spa', 'tianmen', 'ujarras', 'sosnova'], res = {}, rows = [], MARKS = [15, 30];
   for (const tid of tracks) { res[tid] = {};
-    for (const cv of [CVA, CVB]) { const R = SEEDS.map(s => run(tid, cv, s, { numAI: 21, numSet: true, playerGrid: 11 }, 30, MARKS)); res[tid][cv] = R;
+    for (const cv of new Set([CVA, CVB])) { const R = SEEDS.map(s => run(tid, cv, s, { numAI: 21, numSet: true, playerGrid: 11 }, 30, MARKS)); res[tid][cv] = R;
       for (const m of MARKS) { const S = R.map(r => r.at[m]), a = (k, d = 1) => f(mean(S.map(x => x[k])), d), mx = (k, d = 1) => f(Math.max(...S.map(x => x[k])), d);
         rows.push([tid, 'cv ' + cv, m + ' s', a('touch'), a('c3'), a('c8'), mx('cMax'), a('w3'), a('dmgSum'), span(S.map(x => x.dmgSum)), mx('dmgMax'), S.filter(x => x.dmgMax >= 50).length + '/' + S.length, a('hurt'), a('lostP'), a('out'), mx('hMax', 0), a('spin'), Math.max(...S.map(x => x.stand)) + ' (' + S.filter(x => x.stand > 0).length + ' semen)', a('spread', 0), a('distSum', 0)]); } } }
   OUT.start = res; if (JSON_OUT) return;
@@ -107,7 +108,7 @@ function start() {
 function dirka() {
   const tracks = TR.length ? TR : ['hiva', 'koli', 'ujarras', 'cusco', 'sacalobra', 'seoul'], res = {}, rows = [];
   for (const tid of tracks) { res[tid] = {};
-    for (const cv of [CVA, CVB]) { const R = SEEDS.map(s => run(tid, cv, s, { laps: 3 }, 900, null)); res[tid][cv] = R;
+    for (const cv of new Set([CVA, CVB])) { const R = SEEDS.map(s => run(tid, cv, s, { laps: 3 }, 900, null)); res[tid][cv] = R;
       const E = R.map(r => r.end), a = (k, d = 1) => f(mean(E.map(x => x[k])), d), mx = (k, d = 1) => f(Math.max(...E.map(x => x[k])), d);
       rows.push([tid, 'cv ' + cv, R[0].n, a('touch'), a('c3'), a('c8'), mx('cMax'), a('w3'), a('dmgSum'), span(E.map(x => x.dmgSum)), mx('dmgMax'), E.filter(x => x.dmgMax >= 50).length + '/' + E.length, a('lostP'), a('out'), mx('hMax', 0), a('spin'), a('stuck'), a('standT'), Math.min(...R.map(r => r.end.fin)) + '–' + Math.max(...R.map(r => r.end.fin)),
         f(mean(R.map(r => r.finT[0])), 2), f(mean(R.map(r => r.finT[r.finT.length >> 1])), 2), f(mean(R.map(r => r.finT[r.finT.length - 1])), 2), f(mean(R.map(r => r.lapBest)), 2), f(mean(R.map(r => r.lapMed)), 2)]); } }
