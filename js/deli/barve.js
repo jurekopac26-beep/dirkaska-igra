@@ -9,7 +9,8 @@
                    the doors' diagonal slashes' (8) top, as steep (none: 0.84, clipped at the belt; PANTER's door glass a pane from the belt),
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
                    sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
-                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's) }
+                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's),
+                   flash: [x0, x1] option 16's flash along the doors (none: -0.33 to 0.77) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
                    flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
                    band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a

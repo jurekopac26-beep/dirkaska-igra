@@ -1,11 +1,15 @@
-/* The garage's parts on the three old bodies (K110): FORMULA ORKAN, TAIFUN LM, SAMUM 4x4. They have no kit (no look, no file in
-   js/cars/): their shapes are render.js's own (formulaGeometry, lmGeometry, truckGeometry). Each gets its mounts here, as a patch of its
+/* The garage's parts on the seven old bodies (K110; all seven since 28. 12. 2026): FORMULA ORKAN, TAIFUN LM, SAMUM 4x4 and the four section
+   lofts KAZE RS, BURJA R7, VIHAR V8, STRELA EV. They have no kit (no look, no file in js/cars/): their shapes are render.js's own
+   (formulaGeometry, lmGeometry, truckGeometry, bodyGeometry). Each gets its mounts here, as a patch of its
    model (core.js, registerVehicles): where a part of docs/deli.md goes on it, in metres (x forward, y up, z right; measured from the
    body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
 
-   Who draws: the garage alone (js/garage3d.js, oldDeliFit): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
-   body (mounts.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
-   the old body as one mesh. The stock car and the race are as before.
+   Who draws: Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the body (mounts.lupina: the body's outline for K.topY
+   and the decals; BODIES' sections when it gives none) and lays what they drew over the old body as one mesh: in the race and the menu
+   render.js makeCarMesh, in the garage js/garage3d.js oldDeliFit. A car with no parts fitted is as before.
+   Of a mount here alone (render.js): drop [[xa, xb, |z|a, |z|b, ymin, ymax] ...] the old body's own piece in that box is not drawn while the
+   part is on (a stock wing, a scoop, lamps); own: true, the old body itself draws it (BURJA R7's bonnet); loose [host, x]: the part's
+   pieces ahead of x (none: all of it) fly off with that piece in a crash; lupina.wheels: the wheels before a rim is chosen.
    lupina is no element (DELI.has: false): the menus never see it. */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {

@@ -9,14 +9,17 @@
              fenders out past its sills), valY: the
              diffuser's valance one across with its foot on that height over the tips, its fins beside them (JASTREB's twin pipes under
              the middle; else the valance split round the tips), lipIn: how far the front lip reaches in under the bumper (0.12; a nose
-             with no floor behind its face, GOZDAR's: less), canY: the lower canard's height on the bumper's corners (0.3; a high nose's) }
+             with no floor behind its face, GOZDAR's: less), canY: the lower canard's height on the bumper's corners (0.3; a high nose's),
+             canX, canW: the canards' own face and half width (xf, w; a nose that rounds back), wr: the tail's half width where it is not w (a
+             single-seater's diffuser), flares: false, no flares over the arches (open wheels) }
      hauba: { x0, x1: the bonnet's top from the cowl to its front edge, w: its half width (its shut lines), bulge: the power bulge's length
        (options 5, 6; 0.7, a short bonnet's less: it stops before the cowl), rel: true (the louvres, bulges and stripe where KOLIBRI's are from
        its front edge, across as wide for its half width), cells: a curved top's (the louvres' panels, their frames and the stripe in that
        many times the cells along it: they follow it; 1), top: [[x, wt, yt, cr] ...] (a bonnet that is a loft of its own, a truck's
        tilting front: its top's rows from the cowl to the nose, in place of the main loft's K.topY), twin: { z, k, vz, vx } (something stands
        through the bonnet's middle, GOLJAT's blower: the scoops and bulges a pair at +-z, k times as wide; vz: the louvres' middle across
-       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
+       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint),
+       liftW: lift only within this |z| (a painted stripe's width): what lies on the bare paint beside it without it }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
        comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts),
        hs: the slim options' (1, 14) opening's height (0.075; less in a slot lower than that, PANTER's over its plate) }
