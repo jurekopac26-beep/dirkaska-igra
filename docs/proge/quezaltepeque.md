@@ -132,3 +132,21 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 - **Tla pod krošnjami** so temnejša tudi brez karte senc (`colMod`).
 - **Hitrost.** Listje ne sprejema več senc iz karte, sence mečejo samo krošnje ob robu goščave, slike lave in listja so brez anizotropije, na NIZKI je šopov manj. Tretji krog je bil proti `main` počasnejši do 42 % (NIZKA) in 46 % (VISOKA), zdaj do 9 % in 11 % (programsko risanje, osem mest kroga).
 - **Obremenitev** (`PERF_ONLY=quezaltepeque`): v povprečju 203 klice in 506 tisoč oglišč, v najbolj obremenjeni sliki 227 in 593 tisoč.
+
+## Hitrejše risanje, slika ista (28. 12. 2026)
+
+- **Vzrok.** Krošnje, grmovje in lava so v velikih mrežah po 160 m, trikotniki v njih pa so bili po naključnem redu gradnje. `js/perf-mesta.js` od velike mreže nariše samo odsek seznama od prvega do zadnjega vidnega trikotnika; pri naključnem redu je bil to skoraj ves seznam. Pri cenejših sencah je bil ta delež največji (300 m: +14 do +17 % proti `main`).
+- **Popravek** (`qzOrder`): isti trikotniki, urejeni po vrsti ob krogu. Nič ni odstranjeno, zato velja za vse kamere. Trasa, višine, ograje in fizika so iste.
+- **Meritev** (programsko risanje, 844 × 390, kamera za avtom 1,4, 15 parov, čas slike proti svežemu `main`; mesta 300, 700, 900, 2700, 2800 m; šum nekaj odstotkov; razpon po mestih):
+
+| | prej | zdaj |
+|---|---|---|
+| VISOKA, Visoko, cenejše sence, suho | +5 do +14 % | +3 do +10 % |
+| VISOKA, Normalno, cenejše sence, suho | +8 do +14 % | +6 do +8 % |
+| VISOKA, Visoko, cenejše sence, dež | +7 do +12 % | +6 do +9 % |
+| VISOKA, Normalno, cenejše sence, dež | +7 do +14 % | +6 do +7 % |
+| VISOKA, polne sence (Visoko in Normalno), suho in dež | +2 do +10 % | 0 do +9 % |
+| SREDNJA (300, 700, 2700 m; Visoko, suho) | +7 do +17 % | +4 do +10 % |
+| NIZKA (300, 700, 2700 m; Visoko, suho) | +6 do +16 % | +2 do +11 % |
+
+- **Slika:** razlikujejo se samo posamezne točke, kjer se dve ploskvi sekata na isti globini (do 186 od 329 tisoč, največ 26 od 255). Slike prej | potem (300, 700, 2800 m; suho in dež, dan in večer): veja `slike/quezaltepeque-hitrost-2812`.
