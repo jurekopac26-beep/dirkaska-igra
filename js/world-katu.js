@@ -315,10 +315,20 @@
   function ktSoft(g, n0, k) {   // turns the normals added to g since n0 towards the sky by k: a small thing gets light also from the sky and the bright ground, its shaded side does not go black
     const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + k, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; }
   }
-  // the cheaper shadows (settings.shadowLite: a phone; js/render.js draws them with THREE.BasicShadowMap): a bit of shader for them alone. The game's shadows are then as light as Katu's own (ktSen), so there is nothing left there to pay for the ground's detail
-  const KTLT = (a, b) => '\n#ifdef SHADOWMAP_TYPE_BASIC\n' + a + (b ? '\n#else\n' + b : '') + '\n#endif\n';
   // rain: the near detail ends at half the distance, on SREDNJA at a third, with the cheaper shadows at a third and a quarter (behind the rain it is not seen; told by the weak sun). ktKey: SREDNJA's own programs
   const KTDZ = () => '(dot(directionalLights[0].color, vec3(0.333)) < 0.75 ? ' + (LOD.tier === 1 ? KTLT('0.25', '0.33') : KTLT('0.3', '0.5')) + ' : 1.0)', ktKey = () => LOD.tier === 1 ? 'S' : '';
+  // the cheaper shadows (settings.shadowLite: a phone; js/render.js draws them with THREE.BasicShadowMap): a bit of shader for them alone. The game's shadows are then as light as Katu's own (ktSen), so there is nothing left there to pay for the ground's detail
+  const KTLT = (a, b) => '\n#ifdef SHADOWMAP_TYPE_BASIC\n' + a + (b ? '\n#else\n' + b : '') + '\n#endif\n';
+  // the cheaper shadows, and rain with any: the ground's grit (pkGroundMat, js/world-pikes.js: three to five readings a pixel, each up to four times over with its anisotropy, a third of the ground's whole price) read once at each place, from the
+  // size of it between the two that the slant asks for, worked out once for the pixel; farther off, where a grain is under the pixel and it is one grey anyway, the sun's side of the grains not at all
+  const ktGrit = (f) => f.indexOf('texture2D( map, vUv * 0.173') < 0 ? f : f.replace('void main()', ['#if defined( USE_MAP ) && __VERSION__ >= 300 && NUM_DIR_LIGHTS > 0', '#define KTGR', 'float ktGl;', '#ifdef SHADOWMAP_TYPE_BASIC', '#define KTGB true', '#else', '#define KTGB ( dot( directionalLights[ 0 ].color, vec3( 0.333 ) ) < 0.75 )', '#endif',
+      'vec4 ktMT( vec2 u, float l ) { if ( KTGB ) return textureLod( map, u, floor( ktGl + l ) ); return texture2D( map, u ); }', '#else', '#define ktMT( u, l ) texture2D( map, u )', '#endif', 'void main()'].join('\n'))
+    .replace('vec4 pkT = texture2D( map, vUv );', '#ifdef KTGR\n{ vec2 a = dFdx( vUv ) * 128.0, b = dFdy( vUv ) * 128.0; ktGl = 0.5 + 0.25 * log2( max( max( dot( a, a ), dot( b, b ) ) * abs( a.x * b.y - a.y * b.x ), 1e-9 ) ); }\n#endif\nvec4 pkT = ktMT( vUv, 0.0 );')
+    .replace('texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) )', 'ktMT( vUv * 0.173 + vec2( 0.31, 0.57 ), -2.5 )').replace('texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.x * 0.45, vPkY * 0.16 ), 0.0 )').replace('texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ), 0.0 )')
+    .replace('pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g )', '#ifdef KTGR\nif ( ktGl < 4.5 || !KTGB )\n#endif\npkE = ( pkT.g - ktMT( vUv + pkO / max( pkOl, 1e-3 ) * 0.008, 0.0 ).g )')
+    // (the glint of the snow: its grains read and the sun's shadow worked out only where it can glint at all; the same picture)
+    .replace('float pkS = texture2D( map, vUv * 0.61 + pkV.xy * 0.05 ).b;', 'float pkS = 0.0, ktGn = smoothstep( 0.3, 0.95, dot( pkN, pkH ) ) * step( 0.0, dot( pkN, pkLd ) ); if ( ktGn > 0.0 ) pkS = smoothstep( 0.45, 0.9, ktMT( vUv * 0.61 + pkV.xy * 0.05, -0.7 ).b ) * ktGn;')
+    .replace('outgoingLight += directionalLights[ 0 ].color * ( smoothstep( 0.45, 0.9, pkS ) * 2.6 * smoothstep( 0.3, 0.95, dot( pkN, pkH ) ) * step( 0.0, dot( pkN, pkLd ) ) * pkW * getShadowMask() );', 'if ( pkS > 0.0 ) outgoingLight += directionalLights[ 0 ].color * ( pkS * 2.6 * pkW * getShadowMask() );');
   const KTSNG = '(uSe > 1.5 && dot(directionalLights[0].color, vec3(0.333)) < 0.75)';   // (snowfall: winter under a weak sun)
   // the season for the shaders: 0 summer, 1 autumn, 2 winter (js/render.js, seasonWorld, writes the world's seasonKey; ktSW: the world built last)
   let ktSW = null; const KTSE = { get value() { const k = ktSW && ktSW.seasonKey; return k === 'winter' ? 2 : k === 'autumn' ? 1 : 0; } };
@@ -391,16 +401,6 @@
     m.customProgramCacheKey = () => 'ktIce' + ktKey();
     return m;
   }
-  // the cheaper shadows, and rain with any: the ground's grit (pkGroundMat, js/world-pikes.js: three to five readings a pixel, each up to four times over with its anisotropy, a third of the ground's whole price) read once at each place, from the
-  // size of it between the two that the slant asks for, worked out once for the pixel; farther off, where a grain is under the pixel and it is one grey anyway, the sun's side of the grains not at all
-  const ktGrit = (f) => f.indexOf('texture2D( map, vUv * 0.173') < 0 ? f : f.replace('void main()', ['#if defined( USE_MAP ) && __VERSION__ >= 300 && NUM_DIR_LIGHTS > 0', '#define KTGR', 'float ktGl;', '#ifdef SHADOWMAP_TYPE_BASIC', '#define KTGB true', '#else', '#define KTGB ( dot( directionalLights[ 0 ].color, vec3( 0.333 ) ) < 0.75 )', '#endif',
-      'vec4 ktMT( vec2 u, float l ) { if ( KTGB ) return textureLod( map, u, floor( ktGl + l ) ); return texture2D( map, u ); }', '#else', '#define ktMT( u, l ) texture2D( map, u )', '#endif', 'void main()'].join('\n'))
-    .replace('vec4 pkT = texture2D( map, vUv );', '#ifdef KTGR\n{ vec2 a = dFdx( vUv ) * 128.0, b = dFdy( vUv ) * 128.0; ktGl = 0.5 + 0.25 * log2( max( max( dot( a, a ), dot( b, b ) ) * abs( a.x * b.y - a.y * b.x ), 1e-9 ) ); }\n#endif\nvec4 pkT = ktMT( vUv, 0.0 );')
-    .replace('texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) )', 'ktMT( vUv * 0.173 + vec2( 0.31, 0.57 ), -2.5 )').replace('texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.x * 0.45, vPkY * 0.16 ), 0.0 )').replace('texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ), 0.0 )')
-    .replace('pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g )', '#ifdef KTGR\nif ( ktGl < 4.5 || !KTGB )\n#endif\npkE = ( pkT.g - ktMT( vUv + pkO / max( pkOl, 1e-3 ) * 0.008, 0.0 ).g )')
-    // (the glint of the snow: its grains read and the sun's shadow worked out only where it can glint at all; the same picture)
-    .replace('float pkS = texture2D( map, vUv * 0.61 + pkV.xy * 0.05 ).b;', 'float pkS = 0.0, ktGn = smoothstep( 0.3, 0.95, dot( pkN, pkH ) ) * step( 0.0, dot( pkN, pkLd ) ); if ( ktGn > 0.0 ) pkS = smoothstep( 0.45, 0.9, ktMT( vUv * 0.61 + pkV.xy * 0.05, -0.7 ).b ) * ktGn;')
-    .replace('outgoingLight += directionalLights[ 0 ].color * ( smoothstep( 0.45, 0.9, pkS ) * 2.6 * smoothstep( 0.3, 0.95, dot( pkN, pkH ) ) * step( 0.0, dot( pkN, pkLd ) ) * pkW * getShadowMask() );', 'if ( pkS > 0.0 ) outgoingLight += directionalLights[ 0 ].color * ( pkS * 2.6 * pkW * getShadowMask() );');
   function ktGrassLook(m, wt) {   // (wt: how much the rain darkens it, shared by all the open ground, see dyn.wet below; the verge's own colour does it itself)
     const lo = LOD.tier === 0, base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); ktSen(sh); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uWt = wt || { value: 1 }; sh.uniforms.uDt = { value: ktDetTex() }; sh.uniforms.uNz = { value: ktNzTex() }; sh.uniforms.uSe = KTSE;
