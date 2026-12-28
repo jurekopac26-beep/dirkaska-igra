@@ -343,9 +343,11 @@
     if (LOD.tier === 0) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (the low setting: one look-up per leaf)
     return t;
   }
-  /* plants of cut-out leaves on the low setting: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo), as it does every
-     other plant there; the leaves cut out of the shadow map took a quarter of the frame (28. 12. 2026) */
-  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest; if (LOD.tier === 0) m.alphaTest = 0; t.addTo(root, true); m.alphaTest = at; };
+  /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) on every setting; the leaves cut out of
+     the shadow map took a quarter of the frame on the low setting and half of it on the high one (28. 12. 2026). HK_LISTI: the leaves' own shadows on the middle
+     and the high setting instead (the user's choice, pictures A/B) */
+  const HK_LISTI = false;
+  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = LOD.tier === 0 || !HK_LISTI; if (lo) m.alphaTest = 0; t.addTo(root, true, lo); m.alphaTest = at; };
   /* a shared picture's anisotropy by the setting: the low one takes a single look-up */
   const hkAniso = t => { const q = LOD.tier === 0 ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
