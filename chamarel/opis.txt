@@ -1,1 +1,2 @@
 Chamarel, NIZKA, 844x390, kamera za avtom. Stolpci: main, drugi krog (4b08f27), zdaj (3ad9b1f). Vrstice: 211, 1053, 2738, 3581 m.
+nizka-*-main-krog4: Chamarel, NIZKA, 844x390, kamera za avtom. Stolpca: main (ace604630), zdaj (85a3d2936). Vrstice: 211, 1053, 1896, 2738, 3581, 4423 m.
