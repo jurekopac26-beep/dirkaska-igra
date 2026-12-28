@@ -960,8 +960,14 @@
       for (const [x, z, h, w, c, q] of wood) if (!excluded(x, z)) shade.push([x, z, 0.62 * w, 0.62, 0.45]), ic.add(x, caGround(x, z) - 0.15, z, q * 70, w, h, [c[0] * 1.2, c[1] * 1.08, c[2] * 1.36], true);   // (towards the measured forest, as the ground above)
       // the mangroves: the same crowns, wide and sunk by a third, so that the leaves begin at the water; darker (the composite: 0.8 of the forest)
       for (const [x, y, z, h, w, q] of swamp) ic.add(x, y - 0.31 * h, z, q * 70, w * h, h, [0.93 + 0.12 * q, 0.83 + 0.1 * q, 0.9], true);
-      const n0 = k.root.children.length; st.drevesa = ic.addTo(k.root, true);
-      for (let j = n0; j < k.root.children.length; j++) { k.root.children[j].name = 'svDrevo'; k.root.children[j].customDepthMaterial = dep; }
+      // NIZKA: a crown's shade comes from its plain balls, a touch wider and without the leaf cards, through the shared pass's coarser copies (shadowLo in
+      // js/world.js: drawn into the shadow map alone; it leaves cut-out pictures alone, so the cut-out is off while the copies are made)
+      const n0 = k.root.children.length, nizka = !!LOD && LOD.tier === 0, at = ic.mat.alphaTest; if (nizka) ic.mat.alphaTest = 0;
+      st.drevesa = ic.addTo(k.root, true); ic.mat.alphaTest = at;
+      const body = nizka ? crownGeo(CROWN.map(([x, y, z, r]) => [x, y, z, r * 1.12]), 0) : null;
+      for (let j = n0; j < k.root.children.length; j++) { const m = k.root.children[j];
+        if (body && !m.visible && m.castShadow) { m.name = 'svDrevoSenca'; m.geometry.setAttribute('position', body.attributes.position); m.geometry.setIndex(body.index); continue; }
+        m.name = 'svDrevo'; if (!nizka) m.customDepthMaterial = dep; }
     }
     // the road's edge: not in the water, not on another stretch of the road
     if (leaves) { st.rob = st.robM = st.grm = st.taro = 0; const t0 = typeof performance !== 'undefined' ? performance.now() : 0, ways = smallWays(P);
