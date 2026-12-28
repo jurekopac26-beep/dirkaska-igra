@@ -293,4 +293,29 @@ Najvišja posamezna vrednost je +10,4 % (VISOKA, 1650 m, dež); ponovitvi tega m
 
 Na SREDNJI v suhem je izmerjenih še dvajset mest: 100 m −2,7 %, 200 m +4,0 %, 300 m +4,8 %, 400 m +8,0 %, 500 m +1,2 %, 600 m +2,0 %, 700 m +0,5 %, 800 m +6,6 %, 1000 m −6,1 %, 1100 m +3,1 %, 1300 m +3,7 %, 1400 m −1,7 %, 1600 m +7,6 %, 1700 m +1,0 %, 1800 m +5,6 %, 1900 m −1,1 %, 2000 m −0,5 %, 2200 m −5,5 %, 2300 m −4,2 %, 2600 m +3,3 %.
 
-**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 501 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
+**Testi pred pocenitvijo spodaj:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 501 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
+
+**Pocenitev mest 1650 in 2500 m (28. 12., po združitvi z `main` 88f007878).** Pred njo je bilo v kombinaciji »Normalno« + cenejše sence 1650 m v dežju +12,0 % in 2500 m v suhem +10,6 %. Čas je tu odvisen predvsem od oglišč, ne od klicev. Zato so na SREDNJI in VISOKI drevesa in grmi v manjših kosih (64/84 m namesto 90/120 m), hiše v kosih po 140 m namesto 250 m, zidovi v celicah po ~75 m namesto ~110 m; lise na velikih strehah imajo redkejšo mrežo. Na VISOKI je na obeh mestih oglišč ~440 do 460 tisoč (prej ~510 do 540, `main` ~560 do 600), klicev 142 do 168 (`main` 107 do 130). Lega, oblike in barve so iste; lise na strehah so malenkost mehkejše. Slike pred in po: veja `slike/hiva-2712`, `krog7-hitrost-*`.
+
+**Čas sličice, `main` (88f007878) → zdaj** (480 × 270, kamera za avtom, oddaljenost 1,4, mediana izmeničnih zagonov, riše ena stran naenkrat; 17 krogov na VISOKI, 11 drugje):
+
+| Stopnja, vreme, mesto | Polne sence, ms | »Normalno«, ms | Cenejše sence, ms | »Normalno« + cenejše, ms |
+|---|---|---|---|---|
+| VISOKA, suho, 1650 m | 64,2 → 66,7 (+3,9 %) | 48,9 → 50,9 (+4,1 %) | 47,6 → 48,2 (+1,3 %) | 39,5 → 39,7 (+0,5 %) |
+| VISOKA, suho, 2500 m | 72,9 → 74,8 (+2,6 %) | 55,2 → 56,6 (+2,5 %) | 50,0 → 51,3 (+2,6 %) | 43,9 → 44,5 (+1,4 %)* |
+| VISOKA, dež, 1650 m | 66,8 → 68,6 (+2,7 %)* | 48,1 → 48,8 (+1,5 %) | 46,2 → 46,3 (+0,2 %) | 42,3 → 43,7 (+3,3 %)* |
+| VISOKA, dež, 2500 m | 73,7 → 69,5 (−5,7 %) | 56,0 → 57,6 (+2,9 %) | 51,2 → 53,1 (+3,7 %) | 45,4 → 47,3 (+4,2 %)* |
+| SREDNJA, suho, 1650 m | 65,1 → 66,0 (+1,4 %)* | 49,0 → 49,5 (+1,0 %) | 44,9 → 46,0 (+2,4 %) | 37,0 → 37,8 (+2,2 %) |
+| SREDNJA, suho, 2500 m | 72,6 → 72,8 (+0,3 %) | 49,9 → 50,8 (+1,8 %) | 47,6 → 49,0 (+2,9 %) | 37,3 → 39,5 (+5,9 %) |
+| SREDNJA, dež, 1650 m | 63,7 → 65,0 (+2,0 %) | 49,6 → 47,7 (−3,8 %) | 46,4 → 47,2 (+1,7 %) | 38,6 → 39,4 (+2,1 %) |
+| SREDNJA, dež, 2500 m | 73,3 → 74,7 (+1,9 %) | 56,2 → 58,2 (+3,6 %)* | 50,2 → 50,8 (+1,2 %) | 44,6 → 45,1 (+1,1 %)* |
+| NIZKA, suho, 1650 m | 63,1 → 62,6 (−0,8 %) | 47,4 → 47,3 (−0,2 %) | 42,1 → 42,9 (+1,9 %) | 33,1 → 33,6 (+1,5 %) |
+| NIZKA, suho, 2500 m | 65,2 → 62,8 (−3,7 %) | 49,3 → 49,2 (−0,2 %) | 46,9 → 49,6 (+5,8 %)* | 38,0 → 38,8 (+2,1 %) |
+| NIZKA, dež, 1650 m | 58,6 → 57,4 (−2,0 %) | 46,5 → 46,4 (−0,2 %) | 43,4 → 41,9 (−3,5 %) | 36,4 → 35,8 (−1,6 %) |
+| NIZKA, dež, 2500 m | 66,2 → 69,6 (+5,1 %) | 50,5 → 52,6 (+4,2 %) | 44,9 → 44,9 (+0,0 %) | 38,7 → 36,6 (−5,4 %) |
+
+\* Ponovljeno z 41 krogi in vpisana je ponovitev. V prvem krogu so izstopale: VISOKA, dež, 1650 m, polne +14,6 %; SREDNJA, dež, 2500 m, »Normalno« +14,1 % in kombinacija +8,9 %; NIZKA, suho, 2500 m, cenejše +14,1 %; SREDNJA, suho, 1650 m, polne +9,1 %. Šum posamezne meritve z malo krogi je do ~10 odstotnih točk.
+
+Cela proga na 100 m (VISOKA, kombinacija, 7 krogov): v dežju največ +9,2 % (2500 m; z 41 krogi +4,2 %). V suhem so bila nad +10 % tri mesta, z 41 krogi pa: 300 m +13,5 → +4,0 %, 600 m +10,5 → −0,7 %, 2100 m +12,9 → −3,6 %; ponovljena še 200 m +2,2 % in 1600 m +2,1 %. Drugje največ +8,2 % (1300 m).
+
+**Testi po pocenitvi:** povezani 27/27, `tests/hiva.test.js` 10/10, `tests/table.test.js`, `perf` (171 klicev, 438 tisoč oglišč), `cesta`, `ograje`, `znamenitost-asfalt` in `nalozi-podatke` zeleni. `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
