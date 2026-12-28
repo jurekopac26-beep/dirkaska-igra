@@ -181,12 +181,12 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghE = texture2D( ghT, ghP / 2.9 ), ghB = ${lite() ? 'vec4( 0.5 )' : 'texture2D( ghT, ghP * 0.037 + 0.61 )'};
+  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghE = texture2D( ghT, ghP / 2.9 ), ghB = vec4( 0.5 );
   float ghS = diffuseColor.a;
   diffuseColor.a = smoothstep( 0.44, 0.6, ghS * 1.5 + ( ghA.b - 0.5 ) * 0.9 + ( ghE.b - 0.5 ) * 0.4 ) * smoothstep( 0.0, 0.16, ghS );
   diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.34 * ( ghE.r - 0.45 );
 #endif`); };
-    const kP = 'ghoufi-prod' + (lite() ? '-lo' : ''); mat.customProgramCacheKey = () => kP;
+    const kP = 'ghoufi-prod-lo'; mat.customProgramCacheKey = () => kP;
     const o = new THREE.Mesh(g, mat); o.name = 'prod'; o.receiveShadow = true; o.renderOrder = 1; o.matrixAutoUpdate = false; ctx.root.add(o);
     return n;
   }
@@ -342,12 +342,12 @@
     for (let k = 0; k < 520; k++) { const s = R() * P.S, side = R() < 0.5 ? -1 : 1, c = P.g('c', s), w = P.g('w', s), o = c + side * (w + 0.4 + (R() * R()) * 9), [x, z] = P.at(s, o), r = 0.45 + R() * R() * 1.1;
       spot(x + 0.7 * r, z + 0.62 * r, r * 1.1, (q) => { if (D[q] < 128) D[q + 1] *= 0.55; }); spot(x, z, r, (q, m, u, v) => { D[q] = Math.min(D[q], 96); D[q + 1] = q01(255 * (0.66 - 0.24 * (u * 0.74 + v * 0.67))); D[q + 3] = 16; }); }
     for (const [kind, x, z, h] of FLOOR.trees) { const r = kind === 0 ? 3.1 : kind === 1 ? h * 0.75 : h * 1.1, y = kind === 0 ? h * 0.22 : h * 0.2; spot(x + 0.74 * y, z + 0.67 * y, r, (q, m) => { if (D[q] < 128) D[q + 1] *= 1 - 0.5 * (1 - m); }); }
-    const t = FLOOR.t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = lite() ? 1 : 4; t.needsUpdate = true; return t;
+    const t = FLOOR.t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t;
   }
   // stones, earth and green from the map; the water the colour of its silt (docs/proge/ghoufi-raziskava.md), streaks drawn along by the current (the
   // shared water picture's own offset is the clock: World.update moves it; whole numbers of it, so that its wrap does not show), the sky on it
   function floorMat(tex) {
-    const lo = lite(), m = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x6a675c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { ghR: { value: floorMap() }, ghT: { value: rockTex().t }, ghB: { value: new THREE.Vector3(...FLOOR.B) } };
+    const m = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x6a675c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { ghR: { value: floorMap() }, ghT: { value: rockTex().t }, ghB: { value: new THREE.Vector3(...FLOOR.B) } };
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = 'uniform vec3 ghB;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 	vGm = ( position.xz - ghB.xy ) / ghB.z; vGw = position.xz;
@@ -355,7 +355,9 @@
       sh.fragmentShader = 'uniform sampler2D ghR;\nuniform sampler2D ghT;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', `vec4 gm = texture2D( ghR, vGm );
 	if ( gm.b < 0.5 ) discard;
-	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), ${lo ? 'g1 = 0.5, g2 = 0.5, g3 = 0.5;   // (the water\'s look-ups only in the water, the mud\'s only on the mud)\n\tif ( gw > 0.0 ) { g1 = texture2D( ghT, vGf.xy ).b; g2 = texture2D( ghT, vGf.zw ).b; }\n\tif ( gw < 1.0 && gm.b > 0.5 ) g3 = texture2D( ghT, vGw / 7.3 ).b;' : 'g1 = texture2D( ghT, vGf.xy ).b, g2 = texture2D( ghT, vGf.zw ).b, g3 = texture2D( ghT, vGw / 7.3 ).b;'}
+	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), g1 = 0.5, g2 = 0.5, g3 = 0.5;   // (the water's look-ups only in the water, the mud's only on the mud)
+	if ( gw > 0.0 ) { g1 = texture2D( ghT, vGf.xy ).b; g2 = texture2D( ghT, vGf.zw ).b; }
+	if ( gw < 1.0 && gm.b > 0.5 ) g3 = texture2D( ghT, vGw / 7.3 ).b;
 	vec3 gl = mix( vec3( 0.62, 0.56, 0.46 ), vec3( 0.52, 0.44, 0.325 ), smoothstep( 0.06, 0.42, gm.a ) );
 	gl = mix( gl, vec3( 0.36, 0.4, 0.215 ), smoothstep( 0.5, 0.95, gm.a ) ) * ( 0.36 + gm.g + 0.3 * ( g3 - 0.5 ) );
 	gl *= mix( 0.6, 1.0, smoothstep( 0.1, 1.5, - gd + 0.8 * ( g3 - 0.5 ) ) );
@@ -368,7 +370,7 @@
         .replace('#include <envmap_fragment>', `#ifdef USE_FOG
 	outgoingLight = mix( outgoingLight, mix( fogColor, vec3( 0.6, 0.67, 0.74 ), 0.4 ), gw * ( 0.12 + 0.88 * pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 4.0 ) ) );
 	#endif`); };
-    m.customProgramCacheKey = () => lo ? 'ghoufi-dno-lo' : 'ghoufi-dno'; return m;
+    m.customProgramCacheKey = () => 'ghoufi-dno-lo'; return m;
   }
   // the terrain's triangles under the painted floor, in pieces of 260 m along the stream
   function floorMeshes(ctx, tex) {
@@ -582,7 +584,7 @@
       const seam = 1 - (1 - ss(0, 0.025 + r.h * 0.1, y)) * (0.2 + 0.55 * ss(0.3, 0.62, o8(v, u))), jt = 1 - (1 - ss(0.004, 0.035 + 0.03 * op, e)) * (0.12 + 0.3 * op) * js;
       d[k + 3] = 255 * A.clamp((0.54 + (r.t - 0.5) * 0.2 + (bt - 0.5) * 0.12 + (f0 - 0.5) * 0.16 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 + (strk(u, v) - 0.5) * 0.14 * ss(0.4, 0.7, f8) + 0.1 * (y / r.h - 0.5)) * seam * jt * (1 - 0.6 * ck) * (1 - 0.5 * ho), 0, 1);
     }
-    const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = lite() ? 1 : 4; t.needsUpdate = true; return t; };
+    const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = fine() ? 2 : 1; t.needsUpdate = true; return t; };
     const B = beds(), e = new Uint8Array(512 * 4);
     for (let q = 0; q < 512; q++) { const y = (q + 0.5) / 512 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, ri = f < b.r + 0.12 ? b.s : 0, sd = f < b.r + 0.12 ? A.lerp(0.4, 1, f / (b.r + 0.12)) : A.lerp(1, 0.7, ss(0.6, 1, f));
       e[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); e[q * 4 + 1] = 255 * ri; e[q * 4 + 2] = 255 * b.u; e[q * 4 + 3] = 255 * (1 - (1 - sd) * (0.2 + 0.8 * b.s)); }
@@ -595,10 +597,10 @@
   }
   /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
-  /* NIZKA (LOD.tier 0): the same ground from fewer look-ups. The wide patches (ghB.b, ghC.b) come with the vertices (ghVz), the shared material's second, steep and
-     relief look-ups are left out or taken only where they show, no anisotropy: 3 to 6 look-ups a pixel instead of 7 to 14. The other tiers' shaders are untouched. */
-  const lite = () => World.api.LOD.tier === 0;
-  const aniso = (t) => { const a = lite() ? 1 : 4; if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } return t; };
+  /* The ground from few look-ups, at every tier. The wide patches (ghB.b, ghC.b) come with the vertices (ghVz), the shared material's second, steep and
+     relief look-ups are left out or taken only where they show: 3 to 6 look-ups a pixel instead of 7 to 14. */
+  const fine = () => World.api.LOD.tier === 2;   // VISOKA: anisotropy 2 and the relief up to 60 m; NIZKA and SREDNJA without
+  const aniso = (t) => { const a = fine() ? 2 : 1; if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } return t; };
   const wideVert = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ghVz;\nvarying vec2 vGh;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGh = ghVz;'); };
   // the attribute ghVz: the texture's patches (its b) at the vertex, at the two scales of ghB and ghC, smoothed over 5 and 3 m: the ground's vertices are 5 m
   // apart, the rock's skin's 0.4 m, and where they meet the two must show the same patch
@@ -611,7 +613,7 @@
     for (let i = 0; i < n; i++) { const u = uv.getX(i), v = uv.getY(i); o[i * 2] = at(GT.b, u * 0.131 + 0.37, v * 0.131 + 0.37); o[i * 2 + 1] = at(GT.c, u * 0.43, v * 0.43); }
     g.setAttribute('ghVz', new THREE.BufferAttribute(o, 2, true));
   }
-  // equal vertices of a mesh without an index drawn once (NIZKA): the picture stays the same, the vertex shader runs less often
+  // equal vertices of a mesh without an index drawn once: the picture stays the same, the vertex shader runs less often
   function weld(g) {
     if (g.index || !g.attributes.position) return;
     const N = Object.keys(g.attributes).map((k) => [k, g.attributes[k]]), n = g.attributes.position.count; if (N.some((a) => a[1].isInterleavedBufferAttribute)) return;
@@ -625,23 +627,20 @@
   }
   const GSAT = '0.86';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   function rockMat(m, sk) {
-    const f0 = m.onBeforeCompile, X = rockTex(), lo = lite();
+    const f0 = m.onBeforeCompile, X = rockTex(), fi = fine();
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
       sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + '\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + (lo ? ' varying vec2 vGh; varying vec2 vGo;' : ''))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + '\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
   float ghM = clamp( - vSteep, 0.0, 1.0 ); pkSt = max( pkSt, 0.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  ${lo ? 'vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );' : 'vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = texture2D( ghT, ghP * 0.0131 + 0.37 ), ghC = texture2D( ghT, ghP * 0.043 );'}
-  float ghOn = ${lo ? 'vGo.x' : '1.0'};   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
-  #if NUM_DIR_LIGHTS > 0${lo ? ' && 0' : ''}
-    ghOn = smoothstep( 0.1, 0.75, dot( pkL, GHSUN ) * dot( directionalLights[ 0 ].color, vec3( 0.3, 0.59, 0.11 ) ) );
-  #endif
+  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
+  float ghOn = vGo.x;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
   vec3 ghV = vColor.rgb * ${mean};
   float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
@@ -651,19 +650,16 @@
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
-${lo ? `    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
+    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( ${fi ? '30.0, 60.0' : '18.0, 36.0'}, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
     if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0 ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
-      else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }` : `    pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 0.8 * min( pkOl / max( pkL.y, 0.2 ), 1.15 ), ghK * ( 1.0 - pkSt ) );   // (a low sun would make dried mud of the slabs)`}
+      else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
   #endif
   if ( ghSl > 0.01 ) {
     float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
-${lo ? `    float ghF, ghI;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
+    float ghF, ghI;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
     if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = ghF; }
     else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = ghF; }
-    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );` : `    float ghF = mix( texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a, texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a, ghX );
-    // marl between the beds: rills down the slope, thin red and pale layers, its own small rubble
-    float ghI = mix( texture2D( ghT, vec2( ghP.x / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, texture2D( ghT, vec2( ghP.y / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, ghX );
-    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), texture2D( ghS, vec2( ( vPkY + ( ghC.b - 0.5 ) * 1.6 + ( ghA.b - 0.5 ) * 0.3 ) / 13.0, 0.5 ) ).b ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * texture2D( ghT, ghP / 5.3 ).r );`}
+    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );
     ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.05, 0.96 ) * ( 0.5 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
@@ -679,15 +675,14 @@ ${lo ? `    float ghF, ghI;   // (one side's look-up, the way the face looks; th
     #endif`}
   }
   // the light of the day's sun is in the vertices' colours (lit(): full sun softer, the shade lit from the sunlit ground); without that sun it comes off again
-${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
-  diffuseColor.rgb *= mix( 0.865 / ( ( 1.0 - ${sk ? 'mix( 0.34, 0.46, step( 0.5, pkSt ) )' : '0.34'} * smoothstep( 0.55, 1.0, ghLs ) ) * ( 1.34 - 0.34 * smoothstep( 0.02, 0.5, ghLs ) ) ), 1.0, ghOn );`}
+  diffuseColor.rgb *= vGo.y;
   diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, GHSAT );
 #endif`)
         .replace('#include <lightmap_fragment>', `#include <lightmap_fragment>
 #ifdef USE_MAP
   reflectedLight.indirectDiffuse *= 1.0 + mix( 0.12, 1.0, ghOn ) * ${sk ? 'max( 0.75 * pkSt, 0.35 * ( 1.0 - smoothstep( 0.8, 0.95, ghN.y ) ) )' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
 #endif`);
-      if (lo) { wideVert(sh); let F = sh.fragmentShader;
+      { wideVert(sh); let F = sh.fragmentShader;
         F = F.replace(/texture2D\( map, vUv \* 0\.173 \+ vec2\( 0\.31, 0\.57 \) \)\.r \/ [\d.]+/, '( 0.7 + 0.6 * vGh.y )').replace('if ( pkSt > 0.01 ) {', 'if ( false ) {').replace(/pkE = \( pkT\.g - texture2D\( map, vUv \+ pkO[^;]*;/, '');
         sh.fragmentShader = F;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\nvarying vec2 vGo;').replace('#include <project_vertex>', `#include <project_vertex>
@@ -698,7 +693,7 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
   float ghLs = dot( normalize( normal ), GHSUN );
   vGo.y = mix( 0.865 / ( ( 1.0 - ${sk ? 'mix( 0.34, 0.46, step( 0.5, steep ) )' : '0.34'} * smoothstep( 0.55, 1.0, ghLs ) ) * ( 1.34 - 0.34 * smoothstep( 0.02, 0.5, ghLs ) ) ), 1.0, vGo.x );`); }
     };
-    m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi') + (lo ? '-lo' : '');
+    m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi') + (fi ? '-hi' : '-lo');
     m.needsUpdate = true; return m;
   }
 
@@ -829,22 +824,22 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
   }
   /* The verges (the builder's ribbons, on the plain grey grit): the ground's ochre, its patches, its bare slabs and drifts of gravel, on a copy of the material */
   function vergeMat(ctx) {
-    const X = rockTex(), grit = World.api.vrGritTex(), lo = lite(); let mat = null, n = 0;
+    const X = rockTex(), grit = World.api.vrGritTex(); let mat = null, n = 0;
     ctx.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || m.polygonOffset || o.userData.stranska) return;
       if (!mat) { mat = m.clone();
         mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t };
-          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;' + (lo ? ' varying vec2 vGh;' : '')).replace('#include <color_fragment>', `#include <color_fragment>
+          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;' + ' varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  ${lo ? 'vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghT, ghP / 4.3 + 0.21 );' : 'vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = texture2D( ghT, ghP * 0.0131 + 0.37 ), ghC = texture2D( ghT, ghP * 0.043 ), ghE = texture2D( ghT, ghP / 4.3 + 0.21 );'}
+  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghT, ghP / 4.3 + 0.21 );
   diffuseColor.rgb *= vec3( 1.01, 0.99, 0.94 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
   float ghG = smoothstep( 0.5, 0.66, ghE.b * 0.6 + ghC.b * 0.4 ) * ( 1.0 - ghK );
-  diffuseColor.rgb *= 1.0 + ghG * ( ${lo ? 'ghE' : 'texture2D( ghT, ghP / 2.7 + 0.4 )'}.r - 0.42 ) * 1.1;
+  diffuseColor.rgb *= 1.0 + ghG * ( ghE.r - 0.42 ) * 1.1;
   diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
-#endif`); if (lo) wideVert(sh); };
-        mat.customProgramCacheKey = () => lo ? 'ghoufi-rob-lo' : 'ghoufi-rob'; }
+#endif`); wideVert(sh); };
+        mat.customProgramCacheKey = () => 'ghoufi-rob-lo'; }
       o.material = mat; softDitch(o); n++; });
     return n;
   }
@@ -852,7 +847,7 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
   let FT = null; const FW = 512;
   const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
   function floraTex() {
-    if (FT) return aniso(FT);
+    if (FT) return FT;
     const R = World.api.rng(4185), cv = document.createElement('canvas'); cv.width = cv.height = FW; const g = cv.getContext('2d', { willReadFrequently: true }); g.lineCap = 'round';
     const ink = (h, s, l) => `hsl(${h.toFixed(0)},${s.toFixed(0)}%,${Math.max(4, Math.min(92, l)).toFixed(0)}%)`;
     const cell = (k, f) => { const [x, y, w, h] = FL[k]; g.save(); g.beginPath(); g.rect(x + 1, y + 1, w - 2, h - 2); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
@@ -886,7 +881,7 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
     for (let W = FW / 2, P = O; W >= 1; W /= 2) { const N = new Uint8Array(W * W * 4); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) for (let e = 0; e < 4; e++) { const a = (y * 2 * W * 2 + x * 2) * 4 + e; N[(y * W + x) * 4 + e] = (P[a] + P[a + 4] + P[a + W * 8] + P[a + W * 8 + 4]) / 4; } const M = N.slice();
       if (W > 15) Object.values(FL).forEach((c, i) => { let lo = 0.5, hi = 6; for (let q = 0; q < 9; q++) { const k = (lo + hi) / 2; if (share(N, W, c, k) < C0[i]) lo = k; else hi = k; } const q = W / FW; for (let y = Math.floor(c[1] * q); y < (c[1] + c[3]) * q; y++) for (let x = Math.floor(c[0] * q); x < (c[0] + c[2]) * q; x++) { const a = (y * W + x) * 4 + 3; M[a] = Math.min(255, N[a] * hi); } });
       FT.mipmaps.push({ data: M, width: W, height: W }); P = N; }
-     FT.anisotropy = lite() ? 1 : 4; FT.needsUpdate = true;
+     FT.anisotropy = 1; FT.needsUpdate = true;
     return FT;
   }
   const FLORA = {   // the plants' own buffers, one per 130 m
@@ -958,12 +953,12 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
     return N;
   }
   function floraMeshes(ctx) {
-    const map = floraTex(), mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.3, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.3, side: THREE.DoubleSide }); let nv = 0, nm = 0;
+    const map = floraTex(), mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.3, side: THREE.DoubleSide }); let nv = 0, nm = 0;
     // both sides of a leaf in the light of its one normal
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); };
     mat.customProgramCacheKey = () => 'ghoufi-flora';
     for (const c of FLORA.CH.values()) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2));
-      const m = new THREE.Mesh(g, mat); m.name = 'rastje'; m.customDepthMaterial = dep; m.castShadow = m.receiveShadow = !lite(); m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nv += c.p.length / 3; nm++; }
+      const m = new THREE.Mesh(g, mat); m.name = 'rastje'; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nv += c.p.length / 3; nm++; }
     FLORA.CH = null;
     return { verts: nv, meshes: nm };
   }
@@ -1003,14 +998,15 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
   if ( ghS < 0.999 ) diffuseColor = vec4( vColor.rgb, ghS * ( 1.0 - smoothstep( 0.1, 1.0, length( vUv ) ) ) );   // the shade under a plant (vUv: from its foot, -1 to 1)
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
-    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghT, ghP / 1.9 + 0.4 ), ghC = ${lite() ? 'vec4( 0.5 )' : 'texture2D( ghT, ghP * 0.043 )'};
-    diffuseColor.rgb *= ${lite() ? '( 0.63 + 0.62 * ghE.r ) * ' : ''}vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 0.55 * ( ghE.r - 0.45 ) );
+    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghT, ghP / 1.9 + 0.4 ), ghC = vec4( 0.5 );
+    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 0.55 * ( ghE.r - 0.45 ) );
     diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
     float ghQ = ghS - 1.0 + ( ghA.b - 0.5 ) * 0.7 + ( ghE.b - 0.5 ) * 0.4;   // grit, and a thin dust blown further in over the asphalt
     diffuseColor.a = max( smoothstep( 0.46, 0.8, ghQ + ( ghE.r - 0.45 ) * 0.5 ), 0.5 * smoothstep( 0.08, 0.55, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
-  }${lite() ? '\n  if ( diffuseColor.a < 0.02 ) discard;' : ''}
-#endif`); if (lite()) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
-    const kE = 'ghoufi-rob-ceste' + (lite() ? '-lo' : ''); mat.customProgramCacheKey = () => kE;
+  }
+  if ( diffuseColor.a < 0.02 ) discard;
+#endif`); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
+    const kE = 'ghoufi-rob-ceste-lo'; mat.customProgramCacheKey = () => kE;
     let nm = 0, nv = 0;
     for (const C of CH.values()) { if (!C.I.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(C.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(C.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C.c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(C.u, 2)); g.setIndex(C.I);
       const m = new THREE.Mesh(g, mat); m.name = 'rob-ceste'; m.receiveShadow = true; m.renderOrder = 0.5; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nm++; nv += C.I.length; }
@@ -1054,11 +1050,11 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
       const b = big(u + (f1 - 0.5) * 0.02, v + (o24b(u, v) - 0.5) * 0.02);
       d[k + 3] = 255 * A.clamp((0.56 + (b[2] - 0.5) * 0.5 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.12 + (b[3] * 0.4 + b[4] * 0.6) * 0.5) * (0.3 + 0.7 * ss(0.006, 0.06, b[1])), 0, 1);
     }
-    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = lite() ? 1 : 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = fine() ? 2 : 1; t.needsUpdate = true;
     return VAS.tex = t;
   }
   function vasMat() {
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), X = vasTex(), lo = lite();
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), X = vasTex();
     m.onBeforeCompile = (sh) => {
       sh.uniforms.vsT = { value: X };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying float vVk;')
@@ -1068,21 +1064,14 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
   {
     vec3 n = normalize( vVn );
     vec2 q = vec2( dot( vVp.xz, normalize( vec2( -n.z, n.x ) + 1e-4 ) ), vVp.y ) / 4.0;
-${lo ? `    vec3 k;   // (NIZKA: one look-up, the wall's or the roof's, whichever way the face looks)
+    vec3 k;   // (one look-up, the wall's or the roof's, whichever way the face looks)
     if ( vVk > 1.5 && vVk < 2.5 ) k = vec3( 1.0 );
     else if ( n.y < 0.72 ) { vec4 w = texture2D( vsT, q ); k = mix( vec3( 1.12, 0.99, 0.86 ), vec3( 0.98, 1.02, 1.05 ), w.g ) * ( 0.38 + 1.16 * w.r ) * 1.02; }
     else { vec4 t = texture2D( vsT, vVp.xz / 4.0 ); vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ), loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.36 + 1.2 * t.a ); k = vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.34 ); }
-` : `    vec4 w = texture2D( vsT, q ), t = texture2D( vsT, vVp.xz / 4.0 );
-    float s = texture2D( vsT, vec2( q.x * 0.31 + 0.2, q.y * 0.37 ) ).b, s2 = texture2D( vsT, vVp.xz * 0.061 ).b, up = smoothstep( 0.6, 0.85, n.y );
-    vec3 wall = mix( vec3( 1.12, 0.99, 0.86 ), vec3( 0.98, 1.02, 1.05 ), w.g ) * ( 0.38 + 1.16 * w.r ) * ( 0.76 + 0.52 * s );
-    vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ) * ( 0.66 + 0.68 * s2 );
-    vec3 loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.36 + 1.2 * t.a );
-    vec3 k = mix( wall, vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.34 ), up );
-    if ( vVk > 1.5 && vVk < 2.5 ) k = vec3( 0.75 + 0.5 * s );
-`}    diffuseColor.rgb *= k;
+    diffuseColor.rgb *= k;
   }`);
     };
-    m.customProgramCacheKey = () => lo ? 'ghoufi-vas-lo' : 'ghoufi-vas';
+    m.customProgramCacheKey = () => 'ghoufi-vas-lo';
     return m;
   }
 
@@ -1209,9 +1198,9 @@ ${lo ? `    vec3 k;   // (NIZKA: one look-up, the wall's or the roof's, whicheve
     const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx), nTr = oasis(), nEd = edges(ctx);
     if (G0) rockMat(G0.material, false);
     Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
-    // NIZKA: the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
+    // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
-    if (lite() && G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-(lo|hi)$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
