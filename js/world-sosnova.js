@@ -346,6 +346,11 @@
         cg = mix(cg, vec3(lum) * vec3(1.78, 1.5, 0.86), ks * ro * step(0.0, pa) * (0.25 + 0.5 * ${hi}));
         cg *= 1.0 - ks * 0.2 * smoothstep(0.022, 0.012, abs(abs(fk - 0.25) - 0.0375));
       }`, SO_ROB = '0.62 * smoothstep(0.03, 0.14, gm.r) * smoothstep(0.52, 0.3, gm.r) * smoothstep(0.4, 0.58, nB.g) * gg';
+  // (NIZKA: the same swaths in one blend, without the wheel marks)
+  const SO_KOS0 = `if (gm.g > 0.01) {
+        float ko = (gm.b > 0.5 ? dot(vSoW, vec2(-0.01509, 0.16598)) : dot(vSoW, vec2(0.12675, -0.10820))) + nB.b * 0.16, pa = abs(fract(ko) - 0.5) * 4.0 - 1.0, ks = gm.g * gg;
+        cg = mix(cg, vec3(lum) * vec3(1.41, 1.29, 0.76) * (1.13 + 0.17 * clamp(pa * 4.0, -1.0, 1.0) + clamp(pa * 8.0 - 7.0, 0.0, 1.0) * (0.06 + 0.2 * b1.g)), ks * 0.7);
+      }`, SO_ROB0 = '0.62 * clamp(gm.r * (0.52 - gm.r) * 24.0 - 0.35, 0.0, 1.0) * clamp(nB.g * 5.5 - 2.2, 0.0, 1.0) * gg';
   const SO_TLA0 = (av) => `{
       vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * 0.3);
       float za = b1.a * 0.6;   // (the soil's stones: of the sward's own grain)
@@ -355,9 +360,9 @@
       float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85) * mix(1.0, 0.78 + 0.44 * n1, gg);
       float lum = dot(cg, vec3(0.299, 0.587, 0.114)), dry = (nB.g - 0.5) * 1.5 + (b1.b - 0.5) * 0.95;
       cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);
-      ${SO_KOS('b1.g')}
+      ${SO_KOS0}
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
-      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, n1) * (0.7 - 0.36 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
+      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, n1) * (0.7 - 0.36 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB0};
       float so = smoothstep(-0.08, 0.12, s);
       cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
       float gz = smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg;
@@ -724,7 +729,7 @@
     const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [26, 56, 68][LD.tier], CE = LD.tier ? 32 : 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
-      const t = soTon(x, z, vc, av), gz = soGozdV(x, z), ko = tall ? soGozdV(x, z, true) : 0; if (r() < t[5] * 0.8 || r() < gz * 0.8 || r() < ko * 0.55) return; if (ko > 0.3) { h *= 1 - 0.62 * ko; w *= 1 - 0.3 * ko; tall = false; }
+      const koR = soNiz() ? 0.75 : 0.55, t = soTon(x, z, vc, av), gz = soGozdV(x, z), ko = tall ? soGozdV(x, z, true) : 0; if (r() < t[5] * 0.8 || r() < gz * 0.8 || r() < ko * koR) return; if (ko > 0.3) { h *= 1 - 0.62 * ko; w *= 1 - 0.3 * ko; tall = false; }
       const c = r(), dry = Math.max(sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, ko * 0.62), f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz) * (1 - 0.3 * dry), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
       const key = Math.floor(x / CE) + ',' + Math.floor(z / CE); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.4, dry) * f), B(lerp(t[1], L * 1.24, dry) * f), B(lerp(t[2], L * 0.78, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
