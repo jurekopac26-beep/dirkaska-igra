@@ -626,7 +626,7 @@
      relief look-ups are left out or taken only where they show: 3 to 6 look-ups a pixel instead of 7 to 14. */
   // The same at every tier: no anisotropy (on VISOKA it cost 10 to 14 % of a frame), the ground's look-ups half a mip level sharper instead (LB): the picture keeps its sharpness
   const LB = '-0.5';
-  const wideVert = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ghVz;\nvarying vec2 vGh;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGh = ghVz;'); };
+  const wideVert = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ghVz;\nvarying vec2 vGh;').replace(/#include <begin_vertex>(\s*vSteep = steep; vPkY = position\.y;)?/, 'vGh = ghVz;$1\n#include <begin_vertex>'); };   // (nothing between the point and its place on the screen: js/perf-mesta.js then knows the shader as three.js's own)
   // the attribute ghVz: the texture's patches (its b) at the vertex, at the two scales of ghB and ghC, smoothed over 5 and 3 m: the ground's vertices are 5 m
   // apart, the rock's skin's 0.4 m, and where they meet the two must show the same patch
   function wideAttr(g) {
@@ -1229,6 +1229,27 @@
     for (const g of VAS.CH.values()) { if (g.empty) continue; const o = new THREE.Mesh(g.geometry(), mat); o.name = 'vas'; o.castShadow = o.receiveShadow = true; o.userData.lj = true; ctx.out.root.add(o); n += g.P.length / 3; m++; }
     return { verts: n, meshes: m };
   }
+  // the scene's hook, once for good and with the one before it called too (the rain's and the snow's looks of the other tracks hang on it); set outside
+  // hideBehind, whose scope holds the world: SHADE is the world being shown, let go at the first picture without it
+  let SHADE = null; const HOOKED = new WeakSet();
+  function hookScene(scene) {
+    if (HOOKED.has(scene)) return; HOOKED.add(scene);
+    const pre = scene.onBeforeRender;
+    scene.onBeforeRender = function (r, s, cam) { pre.apply(this, arguments); if (SHADE && SHADE.scene === this && !SHADE.run(r, cam)) SHADE = null; };
+  }
+  /* Of the ground and the verges only the stretch in view is drawn (js/perf-mesta.js, markOne; the picture is the same): the triangles of each mesh
+     lie in the order of the road beside them, so what lies out of view is at the two ends of the list. */
+  function alongRoad(ctx, own) {
+    const A = World.api, PM = World.perfMesta; if (!PM || !PM.markOne) return 0; let sc = ctx.root, n = 0; while (sc.parent) sc = sc.parent;
+    const near = new Map(), at = (x, z) => { const a = Math.round(x / 4), b = Math.round(z / 4), k = (a + 4096) * 8192 + b + 4096; let i = near.get(k); if (i === undefined) near.set(k, i = A.vrNear(a * 4, b * 4).i); return i; };
+    ctx.root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !own(o)) return;
+      const g = o.geometry, P = g.attributes.position.array, I = g.index && g.index.array, nt = Math.floor((I ? I.length : P.length / 3) / 3), K = new Int32Array(nt);
+      for (let k = 0; k < nt; k++) { const a = (I ? I[k * 3] : k * 3) * 3, b = (I ? I[k * 3 + 1] : k * 3 + 1) * 3, c = (I ? I[k * 3 + 2] : k * 3 + 2) * 3; K[k] = at((P[a] + P[b] + P[c]) / 3, (P[a + 2] + P[b + 2] + P[c + 2]) / 3); }
+      const O = Array.from(K, (_, i) => i).sort((a, b) => K[a] - K[b] || a - b), turn = (B, w) => { const C = B.slice(); for (let i = 0; i < nt; i++) C.set(B.subarray(O[i] * w, O[i] * w + w), i * w); return C; };
+      if (I) { I.set(turn(I, 3)); g.index.needsUpdate = true; } else for (const k in g.attributes) { const q = g.attributes[k]; q.array.set(turn(q.array, q.itemSize * 3)); q.needsUpdate = true; }
+      if (PM.markOne(o, sc, 300)) n++; });
+    return n;
+  }
   /* What lies wholly behind the ground is not drawn (the canyon behind its own rim, the village under it): the picture is the same.
      In cells of 2.5 m: O = the lowest drawn ground in a cell and its eight neighbours (one without its full ground hides nothing). A mesh keeps, per cell,
      its highest point. A line of sight from the view's cell to a mesh's cell that passes under O on its way is blocked for every eye and every point of the two
@@ -1260,15 +1281,15 @@
       nm++; };
     ctx.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && names.test(o.name)) add(o); }); for (const m of ground) add(m);
     /* A shadow all of whose way (from the mesh along the light down to the ground, 0.7 m higher for its soft edge) lies behind the ground is not cast either:
-       asked before the shadow map is drawn (the scene's own hook, taken off with the track). */
+       asked before the shadow map is drawn (hookScene). */
     let sc = ctx.root; while (sc.parent) sc = sc.parent; let sun = null, turns = 0; const D = new THREE.Vector3(), d = new THREE.Vector3();
     const sweep = () => { const f = Math.hypot(D.x, D.z), n = Math.max(Math.abs(D.x), Math.abs(D.z)) || 1, dx = -D.x / n, dz = -D.z / n, dy = C * D.y / n;
       for (const o of cast) { const M = new Map(); for (let q = 0; q < o.Q.length; q += 3) { let h = o.Q[q + 2] + 0.7; for (let k = 0; k < 160; k++, h -= dy) { const a = Math.round(o.Q[q] + dx * k), b = Math.round(o.Q[q + 1] + dz * k); put(M, a, b, h); if (a < 0 || b < 0 || a >= nx || b >= nz || h < O[b * nx + a]) break; } } o.look = f > 0.05 ? behind(list(M)) : null; } };
-    const hook = (r, s, cam) => { if (!ctx.root.parent) { for (const o of cast) o.m.castShadow = true; if (sc.onBeforeRender === hook) delete sc.onBeforeRender; return; }
-      if (!sun) sc.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); if (!sun || turns > 3) return;
-      d.copy(sun.position).sub(sun.target.position).normalize(); if (d.dot(D) < 0.99999) { D.copy(d); turns++; sweep(); if (turns > 3) { for (const o of cast) o.m.castShadow = true; return; } }   // (a light that keeps moving: all cast)
-      for (const o of cast) o.m.castShadow = !(cam.isPerspectiveCamera && o.look && o.look(cam.position, r.info.render.frame)); };
-    if (sc.isScene && cast.length) sc.onBeforeRender = hook;
+    const run = (r, cam) => { if (!ctx.root.parent) { for (const o of cast) o.m.castShadow = true; return false; }
+      if (!sun) sc.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); if (!sun || turns > 3) return true;
+      d.copy(sun.position).sub(sun.target.position).normalize(); if (d.dot(D) < 0.99999) { D.copy(d); turns++; sweep(); if (turns > 3) { for (const o of cast) o.m.castShadow = true; return true; } }   // (a light that keeps moving: all cast)
+      for (const o of cast) o.m.castShadow = !(cam.isPerspectiveCamera && o.look && o.look(cam.position, r.info.render.frame)); return true; };
+    if (sc.isScene && cast.length) { SHADE = { scene: sc, run }; hookScene(sc); }
     return nm;
   }
   function extra(ctx, tex) {
@@ -1321,6 +1342,7 @@
     // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
     if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (G0) ctx.out.ghoufi.along = alongRoad(ctx, (o) => o.material === G0.material || String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo');
     if (G0) ctx.out.ghoufi.behind = hideBehind(ctx, /^(skala|kamni|vas|struga|rastje|rob-ceste)$/);
   }
 
