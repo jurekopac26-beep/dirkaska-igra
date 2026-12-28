@@ -1,11 +1,11 @@
 {
  "sim": {
   "tatev/race/cs": {
-   "digest": "86b75656f8b01a58b8f389ec",
-   "lead": 2218.2,
+   "digest": "9380ea0a25e98a974bd5e1cc",
+   "lead": 2216.2,
    "car0": [
-    -550.03,
-    85.46
+    -531.73,
+    99.22
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "tatev/crash/cs": {
-   "digest": "82573e053f6e1a19b7487c14",
-   "lead": 2209.9,
+   "digest": "56fbaa32a44643fb98bb771a",
+   "lead": 2207.9,
    "car0": [
-    -501.04,
-    125.95
+    -459.34,
+    149.91
    ],
    "cover": {
-    "dmg": 0.71,
-    "loose": 2,
+    "dmg": 0.7,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tatev/formula/cs": {
-   "digest": "90e0df8ca9d3c3a8681eb6ee",
-   "lead": 2392.7,
+   "digest": "036b30243a215bdaa13dfada",
+   "lead": 2386,
    "car0": [
-    -607.95,
-    73.62
+    -594.36,
+    114.53
    ],
    "cover": {
-    "dmg": 0.95,
+    "dmg": 0.99,
     "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tatev/lm/cs": {
-   "digest": "85541b2607ff501f39735ac4",
-   "lead": 2374.7,
+   "digest": "9a564b8ce53b3d417b71a739",
+   "lead": 2371.5,
    "car0": [
-    -609.66,
-    71.68
+    -600.02,
+    90.31
    ],
    "cover": {
-    "dmg": 0.89,
+    "dmg": 0.79,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tatev/car/cs": {
-   "digest": "0a203326880246aa99fd2bdf",
+   "digest": "2f55d749a24639f097b81d9e",
    "lead": 2206.8,
    "car0": [
-    -413.9,
-    190.78
+    -411.75,
+    205.18
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "tatev/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 238.17,
+   "winner": 238.71,
    "spins": 0,
-   "walls": 0,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "c54b42a2a065f475080f9c12"
+   "digest": "0389ab04ac8f9578b7fb3e79"
   },
   "tatev/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 278.53,
+   "winner": 278.55,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d0f6701f8a50983748dbec34"
+   "digest": "bd1a06588a4ac72c7f3e3683"
   },
   "tatev/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 215.66,
+   "winner": 215.68,
    "spins": 0,
-   "walls": 0,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "81ad7f8f09fd5955fc17d6c2"
+   "digest": "c16725737ce2b817eefae0b3"
   },
   "tatev/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 218.24,
+   "winner": 218.18,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fb9ef9b08c6714c08fa1082e"
+   "digest": "aadfa5b25557b698ad7ce1e9"
   },
   "tatev/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 239.04,
+   "winner": 239.45,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "2f6658890a9fdec58bef959c"
+   "digest": "b92b53b871a408b5339c109a"
   }
  },
  "world": {
