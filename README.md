@@ -178,7 +178,7 @@ Razlika je vidna tam, kjer je voda ob cesti; neba kamera za avtom skoraj ne kaž
 | Portobelo, Panama (600 m) | večer | [prej / potem](voda/portobelo-600m-vecer.webp) |
 | Montréal, Kanada (900 m) | noč | [prej / potem](voda/montreal-900m-noc.webp) |
 | Kotor, Črna gora (1500 m) | dan, daljava | [prej / potem](voda/kotor-1500m-dan.webp) |
-| Portobelo, Panama (600 m) | NIZKA, dan | [prej / potem](voda/portobelo-600m-nizka.webp) |
+| Portobelo, Panama (600 m) | NIZKA (brez vetrnih lis), dan | [prej / potem](voda/portobelo-600m-nizka.webp) |
 | Koror, Palau (910 m) | dež, brez razlike | [prej / potem](voda/koror-910m-brez-razlike.webp) |
 | Koli, Finska (600 m) | brez razlike | [prej / potem](voda/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](voda/london-600m-brez-razlike.webp) |
