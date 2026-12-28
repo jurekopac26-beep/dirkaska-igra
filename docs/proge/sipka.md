@@ -73,6 +73,15 @@ Veja `proge/sipka-videz-2512` (izhodišče `main` 9b109cb92), slike prej in pote
 | Hiše ob sedlu | nizke in široke stavbe s svetlo sivimi in zbledelo rdečimi strehami, svetle stene (F1, F2); etaže iz OSM (1–3) | nasičeno oranžne strehe, rjave stene, dve okenci | svetle stene, siva pločevina ali zbledeli rdeči strešniki, okna v vrstah, vrata, napušči, dimniki (`World.stavbe`) |
 | Spomenik in topovi | svetel kamen, obris trdnjave (F1, F3; besedilo), šest topov in spominski kamni iz OSM | majhni in temni kamni | svetlejši kamen; oblika stolpa ostaja splošna, brez napisov in kipov (prejšnja odločitev) |
 
+**Krog 3: svetloba, sence, drobni detajli** (27. 12. 2026; samo slika: trasa, višine, širine, fizika in trki so enaki; slike prej in potem: veja `slike/sipka-2712`).
+
+- Senca na cesti in gozdnih tleh je bila skoraj črno-modra. Zdaj vanjo pride topla svetloba, odbita od osončene trave in listja, v sorazmerju z močjo sonca (v dežju malo, ponoči in pozimi nič: senca na snegu ostane modrikasta).
+- Debla bukev so svetlo siva (prej temno modra) z lisami lubja; krošnje so manj živo zelene, smreke ostanejo modro-zelene; v senci krošenj je več svetlih peg.
+- Oporni zid je siv (prej vijoličast), z madeži vlage, sledmi vode in mahom. Robnik je temnejši in se ne bere več kot druga bela črta.
+- NIZKA: tla berejo eno združeno sliko (trava, drobir, počasne lise) namesto do desetih; travnate rože do 70 m (prej 90 m).
+
+Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NIZKI (isti računalnik, avto stoji, mediana ms; `main` / prej / zdaj): 150 m 57,1 / 110,4 / 58,7; 1500 m 26,8 / 51,6 / 26,7; 3420 m 22,5 / 37,5 / 18,9; 4700 m 19,9 / 38,1 / 24,5; vsota 126,3 / 237,6 / 128,8 (+2 % proti `main`). Klicev risanja in oglišč ni več kot prej (na 1500 m 36 → 34 in 252 → 237 tisoč).
+
 ### Zima in jesen
 
 Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
