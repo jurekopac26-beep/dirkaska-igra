@@ -154,8 +154,19 @@
   // the colour of the full haze below the horizon (ngHz): there it lies in front of the crater's floor, not of the sky, so it takes the floor's tone (NG_HK:
   // the hazed floor over the fog's colour, measured in the dry by day); from the horizon up it is the fog's colour as the sky's lower edge. Used by the
   // land beyond at its near edge and by the corridor's own materials (ngHaze): before, the corridor's end was a white band in front of the floor.
-  // In the rain (uFg) the floor itself goes into the fog's colour, so the tone goes with it
-  const NG_HK = [0.875, 0.85, 0.805], ngHK = { value: new THREE.Vector3(...NG_HK) };
+  // In the rain (uFg) the floor itself goes into the fog's colour, so the tone goes with it. In the other seasons and hours (ngTone) the tone follows the
+  // floor: its own colours (under winter's snow as light as the fog) in the light of the scene, over the fog's colour; NG_X0: that ratio in the dry by day
+  const NG_HK = [0.875, 0.85, 0.805], NG_X0 = [0.669, 0.647, 0.596], ngHK = { value: new THREE.Vector3(...NG_HK) };
+  function ngTone(F, sc, w) {   // (w: the rain's share, 0..1)
+    const a = F.mesh.geometry.attributes.color, A = F.alb, K = [1, 1, 1], L = [0, 0, 0];
+    if (F.av !== a.version) { F.av = a.version; A[0] = A[1] = A[2] = 0; let n = 0; for (let v = 0; v < a.array.length; v += 3) if (F.P0[v + 1] < F.yT) { n++; for (let k = 0; k < 3; k++) A[k] += a.array[v + k]; } for (let k = 0; k < 3; k++) A[k] /= Math.max(1, n); }   // (the land below the road's top, seen from it; again when a season paints it)
+    for (const o of sc.children) { if (!o.visible) continue;   // (the light on flat ground: the sky's half and the sun by its height; a very low sun hardly reaches the floor)
+      if (o.isHemisphereLight) { L[0] += o.color.r * o.intensity; L[1] += o.color.g * o.intensity; L[2] += o.color.b * o.intensity; }
+      else if (o.isDirectionalLight) { const p = o.position, t = o.target.position, q = Math.max(0, (p.y - t.y) / Math.max(1e-6, p.distanceTo(t))), i = o.intensity * q * sstep(0.12, 0.32, q); L[0] += o.color.r * i; L[1] += o.color.g * i; L[2] += o.color.b * i; } }
+    const f = sc.fog.color, fg = [f.r, f.g, f.b];
+    for (let k = 0; k < 3; k++) K[k] = lerp(clamp(1 - (1 - NG_HK[k]) * (1 - A[k] * L[k] / Math.max(0.01, fg[k])) / (1 - NG_X0[k]), 0.6, 1.6), 1, w);
+    ngHK.value.set(K[0], K[1], K[2]);
+  }
   const NG_HV = 'vNgD = dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ) / max( 1.0, length( mvPosition.xyz ) );';
   const ngHz = (c) => c + ' * mix( vec3( 1.0 ), uNgK, smoothstep( 0.0, 0.07, - vNgD ) )';
   function ngHaze(root) {
@@ -251,9 +262,9 @@
     const gn = new THREE.BufferGeometry(); for (const a of ['position', 'color', 'normal', 'aHz', 'aEd', 'aPt']) gn.setAttribute(a, g.getAttribute(a)); gn.setIndex(IN);
     const near = new THREE.Mesh(gn, mt); near.frustumCulled = false; near.renderOrder = 50; near.matrixAutoUpdate = false; near.name = 'ngFarNear'; if (IN.length) mesh.add(near);
     const out = { mesh, P0: Float32Array.from(P0), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
-      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
+      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true, alb: [0, 0, 0], av: -1, yT: 1e9, K: ngHK };
     // (uFg: in the rain the corridor's fog closes in, so the land beyond goes with it; before, dark hills stood behind the white shrubs)
-    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); const w = U.uFg.value / 0.94; ngHK.value.set(lerp(NG_HK[0], 1, w), lerp(NG_HK[1], 1, w), lerp(NG_HK[2], 1, w)); } ngFarCull(out, cam); };
+    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); ngTone(out, sc, U.uFg.value / 0.94); } ngFarCull(out, cam); };
     return out;
   }
   const NG_FS = 36, NG_M4 = new THREE.Matrix4(), NG_FR = new THREE.Frustum(), NG_BX = new THREE.Box3();
@@ -1412,7 +1423,7 @@
     }
 
     /* ---- the view beyond the corridor (ngFar; World.update moves it with the camera); finish the meshes ---- */
-    const FAR = ngFar(def); if (FAR) { FAR.mesh.visible = false; FAR.upd = ngFarUpdate; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; moved by its own ngFarUpdate)
+    const FAR = ngFar(def); if (FAR) { FAR.yT = Math.max(...T.hy); FAR.mesh.visible = false; FAR.upd = ngFarUpdate; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; moved by its own ngFarUpdate)
     out.dyn.ext = (t, car, cam, race) => ngLifeStep(life.L, t, car, race);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
