@@ -16,7 +16,7 @@
   const API = World.api, LK = API.PL_LOOK.portomoniz;
   if (!LK || typeof LK.extra !== 'function' || typeof LK.pre !== 'function') return;
   const { box, cyl, ico, ouRod, caGround, rng, rpHash, vrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push(() => { ({ T } = API); LK.noCrag = null; });   // (noCrag: LK.pre sets it in each build; the last one holds that whole world)
 
   const SQUARE_B = false;   // (a) false: the basic set; (b) true: also the square's paving, the cobbled place and the steps (the user's choice, PR #962)
 
