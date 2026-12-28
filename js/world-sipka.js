@@ -19,7 +19,7 @@
   /* ---- the look: the Balkan range in summer: the deep green beech forest on the north slopes, the meadows of the ridge going pale in the
      dry weeks, grey sandstone and schist in the cuttings; Bulgaria's road markings (white, the centre line dashed 3 m / 6 m on the main road)
      and its signs (the warning triangles, the red and white chevrons), a steel barrier on the drop ---- */
-  const SMREKE = new Set(), size = (g) => g.attributes.position.count + '/' + (g.index ? g.index.count : 0);   // the spruce's shape (one a tier of detail): the builder copies it, its size stays
+  const SMREKE = new Set(), NIZKO = new Set(), size = (g) => g.attributes.position.count + '/' + (g.index ? g.index.count : 0);   // the spruce's shape (one a tier of detail): the builder copies it, its size stays
   const LOOK = API.PL_LOOK.sipka = {
     seed: 6600, eaves: 1, board: 'SHIPKA', sub: 'STARA PLANINA', banner: ['SHIPKA PASS', '4 HAIRPINS · SHIPKA PEAK'],
     grass: [0.4, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.32, 0.47, 0.2], shrub: [0.17, 0.27, 0.13],
@@ -106,7 +106,7 @@
   function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = [r, g, b].map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
     for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = 255; }
-    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, r, g, b, mean: m.map(v => v / (S * S)) };
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; return { t, S, r, g, b, mean: m.map(v => v / (S * S)) };
   }
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
   function grassPic(S) {
@@ -302,8 +302,8 @@
     }
     function bush(fine) {   // a deciduous bush, wide and rounded, of many small clumps; its lowest ones half in the ground, so that it stands on a slope as well
       const b = new API.AB(), R = rng(6627), col = [0.272, 0.352, 0.165];
-      crown(b, LOD.tier === 0 ? [[0, 0.36, 0, 0.36, 0.95], ...ring(4, 0.32, 0.13, 0.26, 1.0, R, 0.2), ...ring(2, 0.2, 0.52, 0.25, 0.95, R, 0.9)] : [[0, 0.34, 0, 0.37, 0.95], ...ring(5, 0.35, 0.1, 0.24, 1.05, R, 0.2), ...ring(3, 0.24, 0.48, 0.22, 0.95, R, 0.9), [0.08, 0.72, -0.05, 0.18, 1.0]], col, R, fine, 0.2, 0.42, 0.34, -0.4, 2.3);
-      return done(b);
+      crown(b, [[0, 0.36, 0, 0.36, 0.95], ...ring(4, 0.32, 0.13, 0.26, 1.0, R, 0.2), ...ring(2, 0.2, 0.52, 0.25, 0.95, R, 0.9)], col, R, fine, 0.2, 0.42, 0.34, -0.4, 2.3);
+      const G = done(b); NIZKO.add(size(G)); return G;
     }
     function spruce() {   // a spruce: nine drooping tiers (seven on the lowest tier of detail), their twigs' tips light, the gaps between them dark
       const b = new API.AB(), R = rng(6625), lo0 = LOD.tier === 0, n = lo0 ? 7 : 8, K = lo0 ? 7 : 9, TIP = [0.192, 0.262, 0.15], IN = [0.086, 0.128, 0.08]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
@@ -348,25 +348,31 @@
       };
       const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje'; mat.needsUpdate = true;
     }
-    /* the crowns' shadows: leafy as the crowns are, the same picture of the leaves seen from the sun, open towards the outline of every clump and with flecks of light through its
-       middle (a beech's shade on the road is dappled); without it a clump throws the outline of its few faces. The sun's camera has no perspective: its view's z is the direction */
+    /* the beeches' shadows (a bush's and a spruce's are plain: small, or dark right through): leafy as the crowns are, the same picture of the leaves seen from the sun, open towards the outline of every clump and with flecks of light through its
+       middle (a beech's shade on the road is dappled); without it a clump throws the outline of its few faces. The sun's camera has no perspective: its view's z is the direction.
+       One reading of the picture, its place worked out at the vertices (seen from above) and no anisotropy: the crowns lie many deep in the shadow map, and two readings with
+       the crowns' own lay cost more than the whole rest of the picture (28. 12. 2026) */
     let shade = null;
     function crownShade(P) {
       if (shade) shade.dispose(); const m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), mean = P.mean[0].toFixed(3);
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.skC = { value: P.t };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN;')
-          .replace('#include <project_vertex>', lfV);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN;')
-          .replace('#include <map_fragment>', ['if ( abs( vLf.w ) > 0.5 ) {', lfF,
-            '  float lt = ( 0.72 * texture2D( skC, lu * 0.075, 1.0 ).r + 0.28 * texture2D( skC, lu.yx * 0.19 + 0.37, 1.0 ).r ) / ' + mean + ', rim = vLf.w > 0.0 ? 1.0 - abs( normalize( vLf.xyz ).z ) : vLf.y * vLf.y;',
-            '  if ( lt < 0.84 + 0.6 * smoothstep( 0.1, 0.62, rim ) ) discard;', '}'].join('\n'));
+        sh.uniforms.skC = { value: P.s };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec2 vLu;')
+          .replace('#include <project_vertex>', lfV.replace('vLf = aLf;', 'vec3 vLfN, vLfP; vLf = aLf;') + '\nif ( aLf.w > 0.0 ) vLfP += vLfN; vLu = ( vLfP.xz + 0.4 * vLfP.y ) * abs( vLf.w ) * 0.09;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec2 vLu;')
+          .replace('#include <map_fragment>', ['if ( abs( vLf.w ) > 0.5 ) {',
+            '  float rim = vLf.w > 0.0 ? 1.0 - abs( vLf.z ) * inversesqrt( dot( vLf.xyz, vLf.xyz ) ) : vLf.y * vLf.y;',
+            '  if ( texture2D( skC, vLu ).r < ' + mean + ' * ( 0.84 + 0.6 * smoothstep( 0.1, 0.62, rim ) ) ) discard;', '}'].join('\n'));
       };
       m.customProgramCacheKey = () => 'sipkaSence'; return m;
     }
     function crowns(o, P) {
-      if (LOD.tier === 0) return 0; const seen = new Set(), dep = crownShade(P);
-      o.root.traverse((q) => { if (!q.isInstancedMesh || !q.geometry.attributes.aLf) return; q.customDepthMaterial = dep; if (!seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
+      if (LOD.tier === 0) return 0;
+      { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(P.t.image, 0, 0, 128, 128);   // (the shadows' own small picture, read without smoothing: the shadow map's edge is smoothed anyway)
+        const t = P.s = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.minFilter = THREE.NearestMipmapNearestFilter; t.magFilter = THREE.NearestFilter; if (o.out && o.out.ownTex) o.out.ownTex.push(t); }
+      const seen = new Set(), dep = crownShade(P);
+      const mx = new THREE.Matrix4(), obCesti = (q) => { for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, mx); if (blizu(mx.elements[12] + q.position.x, mx.elements[14] + q.position.z, 12).length) return true; } return false; };   // (only the groups that shade the asphalt: a tree within 12 m of it)
+      o.root.traverse((q) => { if (!q.isInstancedMesh || !q.geometry.attributes.aLf) return; if (!NIZKO.has(size(q.geometry)) && !SMREKE.has(size(q.geometry)) && obCesti(q)) q.customDepthMaterial = dep; if (!seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
     }
     /* ---- what stands beside the road: the summer meadow of the pass (the photograph in docs/zasluge/sipka.md: green and straw grass, many white umbels, a few purple heads),
        short at the asphalt, tall farther out; under the beeches ferns and beech seedlings, few. Each plant three crossed pictures, lit as the ground it stands on ---- */
@@ -649,13 +655,105 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn };
+    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn, tla, blizu, odRoba, vrh };
+  })();
+
+  /* ---- the ridge on foot: the paths and the stone stairs that leave the road (OpenStreetMap, ODbL 1.0: highway=path, track with width=1, steps), each cut
+     off ~65 m from the road (the stairs 140 m), the map board on the saddle and the guidepost (tourism=information). The line and the width of 1 m are
+     OpenStreetMap's; how worn they are, the width of the stairs (2.4 m) and the look of the board and the post are ESTIMATES. No text, no name on either;
+     on the post the mark of the route Kom - Emine that runs here (osmc:symbol, a red bar on white). Only a look: nothing here stops a car ---- */
+  const POTI = (() => {
+    let T = null, LOD = null; API.sync.push(() => { ({ LOD, T } = API); });
+    const POT = [
+      [844356105, [[1229.3, 2308.5], [1218, 2316.5], [1208.6, 2319.6], [1174.7, 2340.5], [1147.1, 2364.5], [1135.6, 2375.4], [1118, 2392.4], [1095.7, 2413.2], [1076.5, 2431.1], [1066, 2440.3], [1053.6, 2450.1], [1044.8, 2454.4], [1012.1, 2459.9], [996.6, 2464.8], [967.3, 2479.3], [952.8, 2483.9]]],
+      [30089946, [[1234.9, 2301], [1243.9, 2301.1], [1251.9, 2298.3], [1259, 2291.3], [1263.4, 2290.8], [1307.1, 2300.7]]],
+      [1257335300, [[1234.9, 2301], [1236.3, 2307.2], [1235.1, 2314.2], [1219.2, 2368.9], [1217.6, 2372.8]]],
+      [1090639097, [[925.7, 2409.6], [901.4, 2402.7], [890.8, 2400.3]]],
+      [75909814, [[945.2, 2485.7], [957, 2498.5], [969, 2508.8], [974.5, 2515.6], [976, 2520.5], [975.9, 2526.3], [973.5, 2533.5], [973.6, 2538.4], [974.5, 2543]]],
+      [1257335302, [[925.2, 2485.5], [917.6, 2479], [908.7, 2473.7], [899.3, 2470.7]]],
+      [793235162, [[945.5, 1276.4], [970.9, 1240.6], [998, 1241.1], [1010.8, 1229.3]]],
+      [793235165, [[954.3, 1291.7], [934.3, 1298.2], [916.5, 1298.2], [890.4, 1310]]],
+      [750316342, [[913.3, 2360.4], [901.4, 2402.7], [891, 2442.1], [893.4, 2444.5]]],
+    ];
+    const STOPNICE = [[82651302, [[744.2, 1930.6], [740.4, 1940.6], [744.7, 1954.8], [759, 2004.8], [783.6, 2090.8]]], [82651302, [[819.9, 2220.2], [827.6, 2247.6], [855.9, 2350.4], [859.1, 2352.2]]]];
+    const KONEC = new Set([30089946, 1257335300, 75909814, 793235162, 793235165]);   // (their lines go on, cut off here)
+    const TABLA = [736.4, 1891.9], KAZIPOT = [1282.4, 2293.0], BLIZU = 62, KORAK = 0.72, SIR = 2.4;   // (BLIZU: so near the road the stairs are built step by step, past it a drawn strip)
+    const hod = (p, d, f) => {   // (along a line in even strides of about d: f(x, z, the direction, metres from its beginning, its length))
+      const L = []; let len = 0; for (let k = 0; k + 1 < p.length; k++) { const l = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1]); L.push([p[k], p[k + 1], len, l]); len += l; }
+      const m = Math.max(1, Math.round(len / d)); for (let q = 0, k = 0; q <= m; q++) { const s = len * q / m; while (k < L.length - 1 && s > L[k][2] + L[k][3]) k++; const [a, b, s0, l] = L[k], t = (s - s0) / l; f(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l, s, len); }
+    };
+    // nothing grows on them (circles kept apart, sc, as the car parks')
+    function pre(exclPush) {
+      for (const [, p] of POT) hod(p, 1.4, (x, z) => { exclPush(x, z, 1.15).sc = 1; });
+      for (const [, p] of STOPNICE) hod(p, 2, (x, z) => { exclPush(x, z, 1.9).sc = 1; });
+      exclPush(TABLA[0], TABLA[1], 1.6).sc = 1; exclPush(KAZIPOT[0], KAZIPOT[1], 1.2).sc = 1;
+    }
+    // the picture, across a path its u, 4 m of it its v; the left half trodden earth with small stones, its edges eaten by the grass, the right half the stairs from afar
+    function slika(S) {
+      const R = rng(LOOK.seed + 331), c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d'), I = x.createImageData(S, S), D = I.data, H = S / 2, n = 16, G = Array.from({ length: n * n }, () => R());
+      const at = (u, v, f) => { const a = u * f, b = v * f, i = Math.floor(a), j = Math.floor(b), p = a - i, q = b - j, g = (k, l) => G[((l % f + f) % f % n) * n + (k % n + n) % n]; return (g(i, j) * (1 - p) + g(i + 1, j) * p) * (1 - q) + (g(i, j + 1) * (1 - p) + g(i + 1, j + 1) * p) * q; };
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+        const o = (j * S + i) * 4, v = j / S;
+        if (i < H) { const u = (i + 0.5) / H, e = 1 - Math.abs(u - 0.5) * 2, a = at(u, v, 8) * 0.6 + at(u + 0.3, v, 16) * 0.4, t = Math.max(0, Math.min(1, (e - 0.08 - 0.5 * a) / 0.42)), g = 0.8 + 0.22 * at(u, v, 16) + 0.12 * (R() - 0.5) + 0.1 * e, st = R() > 0.985 ? 1.18 : 1;
+          D[o] = 214 * g * st; D[o + 1] = 198 * g * st; D[o + 2] = 166 * g * st; D[o + 3] = 235 * t; }
+        else { const u = (i - H + 0.5) / H, k = v * 6 % 1, g = (k < 0.16 ? 0.62 : 0.94) * (0.93 + 0.14 * R()) * (0.9 + 0.2 * at(u, v, 16)), t = u < 0.04 || u > 0.96 ? 0 : 1; D[o] = 206 * g; D[o + 1] = 200 * g; D[o + 2] = 186 * g; D[o + 3] = 255 * t; }
+      }
+      x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    }
+    function zgradi(X, G) {   // (G: what VIDEZ knows of the ground: tla, blizu, odRoba, vrh)
+      const { scen, kam, out, addM, vp } = X, w = T.w, cg = G.tla(), R = rng(LOOK.seed + 337), sv = new Map(); let m = 0, nSt = 0;
+      const top = (x, z) => { const L = G.blizu(x, z, 22), g = cg(x, z); if (!L.length) return [g, 99]; const off = G.odRoba(L, x, z); return [G.vrh(vp, g, x, z), off]; };
+      const park = (x, z) => PARKS.some(k => { let c = false; for (let a = 0, b = k.p.length - 1; a < k.p.length; b = a++) { const [xa, za] = k.p[a], [xb, zb] = k.p[b]; if ((za > z) !== (zb > z) && x < xa + (z - za) / (zb - za) * (xb - xa)) c = !c; } return c; });
+      const trak = (p, sir, u0, u1, d, ton, izgin) => { let last = -1;
+        hod(p, d, (x, z, dx, dz, s, len) => {
+          const kos = Math.round(x / 260) + '|' + Math.round(z / 260), [, o0] = top(x, z); if (o0 < -0.3 || park(x, z)) { last = -1; return; }
+          let b = sv.get(kos); if (!b) sv.set(kos, b = { P: [], U: [], C: [], I: [] }); if (last >= 0 && last !== kos) last = -1;
+          const f = sir > 2 ? 1 : 0.74 + 0.5 * G.vn(x / 7 + 3, z / 7 - 5), a = f * (izgin ? Math.min(1, (len - s) / 9) : 1), k = ton * (0.94 + 0.12 * R()), sr = sir > 2 ? sir : sir * (0.82 + 0.4 * G.vn(x / 5, z / 5 + 11)), q = b.P.length / 3;   // (worn more here, less there; izgin: where the line is cut off it goes out in the grass)
+          for (const [e, u] of [[-0.5, u0], [0, (u0 + u1) / 2], [0.5, u1]]) { const px = x - dz * e * sr, pz = z + dx * e * sr, [y, o] = top(px, pz); b.P.push(px, y + 0.045, pz); b.U.push(u, s / 4); b.C.push(k, k * 0.97, k * 0.92, Math.max(0, Math.min(1, (o - 0.3) / 0.5, a))); }
+          if (last === kos) { for (const h of [0, 1]) b.I.push(q - 3 + h, q - 2 + h, q + h, q - 2 + h, q + 1 + h, q + h); m += len / Math.max(1, Math.round(len / d)); } last = kos; }); };
+      for (const [id, p] of POT) trak(p, 1.7, 0.004, 0.496, 1.2, 0.64, KONEC.has(id));
+      for (const [, p] of STOPNICE) {
+        // near the road the steps one by one: a level tread over the higher of its two edges, its riser and its sides down into the ground
+        const T0 = []; hod(p, KORAK, (x, z, dx, dz) => T0.push([x, z, dx, dz]));
+        const blz = T0.map(([x, z]) => G.blizu(x, z, BLIZU).length > 0), stone = [0.92, 0.89, 0.83];
+        for (let k = 0; k + 1 < T0.length; k++) { if (!blz[k] || !blz[k + 1]) continue; const [ax, az, dx, dz] = T0[k], [bx, bz] = T0[k + 1], [ya, oa] = top(ax, az), [yb, ob] = top(bx, bz); if (Math.min(oa, ob) < 0.6 || park(ax, az) || park(bx, bz)) continue;
+          const h = SIR / 2, L = [], v = 0.93 + 0.12 * R(), c = stone.map(q => q * v), cd = c.map(q => q * 0.72); let y = Math.max(ya, yb) + 0.03;
+          for (const [x, z] of [[ax, az], [bx, bz]]) for (const e of [-h, h]) { const px = x - dz * e, pz = z + dx * e, g = top(px, pz)[0]; L.push([px, g, pz]); if (g > y && g < y + 0.25) y = g + 0.02; }
+          const P = ([x, , z], q) => [x, q, z], lo = Math.min(L[0][1], L[1][1], L[2][1], L[3][1]) - 0.12, ins = [(ax + bx) / 2, lo - 1, (az + bz) / 2], g = kam(ax, az), uv = [[0, 0], [0, 0], [0, 0], [0, 0]];
+          g.quadO(P(L[0], y), P(L[1], y), P(L[3], y), P(L[2], y), c, ins, uv);
+          const f = ya < yb ? [L[0], L[1]] : [L[2], L[3]]; g.quadO(P(f[0], y), P(f[1], y), P(f[1], lo), P(f[0], lo), cd, ins, uv);
+          for (const [i, j] of [[0, 2], [1, 3]]) g.quadO(P(L[i], y), P(L[j], y), P(L[j], lo), P(L[i], lo), cd, ins, uv);
+          nSt++; }
+        trak(p, SIR, 0.504, 0.996, 2, 0.74, false); }
+      if (sv.size) { const t = slika(LOD.tier === 0 ? 128 : 256), mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); out.ownTex.push(t);
+        for (const b of sv.values()) { if (!b.I.length) continue; const g = new THREE.BufferGeometry(), N = new Float32Array(b.P.length); for (let q = 1; q < N.length; q += 3) N[q] = 1;
+          g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4)); g.setIndex(b.I);
+          const q = new THREE.Mesh(g, mat); q.name = 'sipkaPoti'; q.receiveShadow = LOD.tier > 0; q.matrixAutoUpdate = false; X.root.add(q); meshi.push(q); } }
+      // the map board on two posts under a little roof, its face to the road; past the line where a car is stopped (0.9 m from its place in OpenStreetMap)
+      const les = [0.42, 0.33, 0.23], lesS = [0.5, 0.41, 0.3];
+      { let [x, z] = TABLA; const L = G.blizu(x, z, 30); let i = L[0], bd = 1e9; for (const j of L) { const d = Math.hypot(T.px[j] - x, T.pz[j] - z); if (d < bd) { bd = d; i = j; } }
+        const l = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], sg = l < 0 ? -1 : 1, lim = (sg > 0 ? T.br[i] : T.bl[i]) + 0.35; if (Math.abs(l) < lim) { x += T.nx[i] * sg * (lim - Math.abs(l)); z += T.nz[i] * sg * (lim - Math.abs(l)); }
+        const g = scen.get(x, z), y = top(x, z)[0], a = Math.atan2(-T.nx[i] * sg, -T.nz[i] * sg), c = Math.cos(a), s = Math.sin(a), W = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+        for (const u of [-0.85, 0.85]) { const [px, pz] = W(u, 0); box(g, px, y - 0.4, pz, 0.12, 2.5, 0.12, -a, les); }
+        const at = (u, v, h0, ww, hh, dd, col) => { const [px, pz] = W(u, v); box(g, px, y + h0, pz, ww, hh, dd, -a, col); };
+        at(0, 0, 0.85, 1.62, 1.1, 0.06, lesS); at(0, 0.05, 0.92, 1.46, 0.96, 0.03, [0.86, 0.87, 0.8]);
+        at(-0.2, 0.075, 1.02, 0.86, 0.72, 0.012, [0.62, 0.72, 0.5]); at(-0.32, 0.085, 1.2, 0.4, 0.3, 0.01, [0.48, 0.62, 0.4]); at(-0.1, 0.09, 1.16, 0.05, 0.5, 0.01, [0.8, 0.42, 0.26]); at(0.5, 0.075, 1.1, 0.34, 0.6, 0.012, [0.74, 0.76, 0.72]);   // (the relief and a road of a map that cannot be read; its key)
+        at(0, 0, 2.08, 2.1, 0.08, 0.5, les); st.tabla = [x, z]; }
+      { const [x, z] = KAZIPOT, y = cg(x, z), g = scen.get(x, z); cyl(g, x, y - 0.4, z, 0.06, 3.0, 6, les);   // (the guidepost: three plain boards, two along the path, one down the other; the mark under them)
+        for (const [a, h, k] of [[-0.18, 2.2, 1], [-0.18, 1.94, -1], [1.35, 1.68, 1]]) { const c = Math.cos(a), s = Math.sin(a); box(g, x + c * k * 0.42, y + h, z - s * k * 0.42, 0.8, 0.18, 0.035, -a, [0.88, 0.78, 0.42]); }
+        for (const [h, col] of [[1.32, [0.93, 0.92, 0.88]], [1.24, [0.78, 0.14, 0.12]], [1.16, [0.93, 0.92, 0.88]]]) cyl(g, x, y + h, z, 0.075, 0.08, 6, col);
+        st.kazipot = 1; }
+      st.poti = Math.round(m); st.stopnice = nSt;
+    }
+    let meshi = [];
+    return { pre, zgradi, reset() { meshi = []; }, zima(out) { const v = out.seasonKey !== 'winter'; for (const q of meshi) q.visible = v; } };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
   LOOK.pre = ({ P, exclPush }) => {
     PP = P; st = { beech: 0, edge: 0, conifer: 0, towers: 0, parks: 0, walls: [] };
     st.cannons = 0; st.flag = 0; st.steps = 0; st.memorials = 0; st.spring = 0;
+    st.poti = 0; st.stopnice = 0; POTI.reset(); POTI.pre(exclPush);
     // (nothing grows or stands on the car parks: their outlines covered with circles on a 5 m grid, kept apart as the side roads' are (sc), so
     //  that what the roadside's random sequences would put there is still drawn, unseen, and nothing after it moves)
     for (const pk of PARKS) { const xs = pk.p.map(q => q[0]), zs = pk.p.map(q => q[1]), ins = (x, z) => { let c = false; for (let a = 0, b = pk.p.length - 1; a < pk.p.length; b = a++) { const [xa, za] = pk.p[a], [xb, zb] = pk.p[b]; if ((za > z) !== (zb > z) && x < xa + (z - za) / (zb - za) * (xb - xa)) c = !c; } return c; };
@@ -885,6 +983,7 @@
       st.spring++;
     }
     parks(X); st.kerb = VIDEZ.robnik(X);
+    POTI.zgradi(X, VIDEZ);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
     VIDEZ.nebo(out.asphaltMat, 1.75, 1.5, 1.15); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
     const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); st.blok = blok; VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
@@ -907,7 +1006,7 @@
     const green = new Map(); let sea = 'summer';
     out.root.traverse(o => { if (o.isInstancedMesh && o.geometry.attributes.aLf && SMREKE.has(size(o.geometry))) for (const a of [o.geometry.attributes.color, o.instanceColor]) if (a && !green.has(a)) green.set(a, a.array.slice()); });
     const evergreen = () => { if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'autumn') for (const [a, v] of green) { a.array.set(v); a.needsUpdate = true; } };
-    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); evergreen(); }; }   // (the only call a frame makes into a road's own part: the far view's)
+    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); evergreen(); POTI.zima(out); }; }   // (the only call a frame makes into a road's own part: the far view's)
     return out;
   };
 })();

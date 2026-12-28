@@ -80,6 +80,26 @@ Veja `proge/sipka-videz-2512` (izhodišče `main` 9b109cb92), slike prej in pote
 - Oporni zid je siv (prej vijoličast), z madeži vlage, sledmi vode in mahom. Robnik je temnejši in se ne bere več kot druga bela črta.
 - NIZKA: tla berejo eno združeno sliko (trava, drobir, počasne lise) namesto do desetih; travnate rože do 70 m (prej 90 m).
 
+**Krog 4: značaj kraja** (28. 12. 2026; samo slika: trasa, višine, širine, fizika in trki so enaki; slike `krog4-…` na veji `slike/sipka-2712`, »prej« je `main`).
+
+- **Shojene steze** čez sedlo in po grebenu do vrha, po OSM (`highway=path` in `footway`; po njih teče označena pot Kom–Emine, relacija `osmc:symbol=red:white:red_bar`, na w30089946 in stari cesti w78415331): 1089 m, zemljate, z mehkim robom in neenakomerno širino, do asfalta. Pozimi so pod snegom. Obraba in barva sta ocena; w750316342 (12 stopnic) je risana kot steza.
+- **Dolge stopnice** iznad sedla (OSM w82651302, `highway=steps`): svetel obrabljen kamen; širina 2,4 m je ocena.
+- **Tabla z zemljevidom** in **smerokaz** (OSM `tourism=information`): na tabli ni besedila, na smerokazu samo oznaka poti, brez izmišljenih krajev. Tabla je okrog 1 m bolj od ceste kot v OSM.
+- **Ni dodano:** avtobusna postaja, stranišče, okrepčevalnica in trgovina s spominki (v OSM samo točke, velikost ni znana); oblaki in sneg na višini (vir za poletni sneg na 1063–1307 m ni znan, višinsko vreme je v skupni kodi, veja `grafika/visinsko-vreme-2612`).
+- **Hitrost na VISOKI:** krošnje iz kroga 3 so bile predrage (na 150 m šestkratnik `main`). Listnate sence mečejo samo še bukve do 12 m od ceste, z enim branjem majhne slike; grmi in smreke imajo navadno senco, grmi manj ploskev.
+
+| Mesto | NIZKA `main` → krog 4 (ms) | razlika | VISOKA `main` → krog 4 (ms) | razlika |
+|---|---|---|---|---|
+| 150 m | 123,6 → 122,3 | −1 % | 249,4 → 372,0 | +49 % |
+| 1500 m | 126,2 → 119,6 | −5 % | 250,2 → 355,6 | +42 % |
+| 3420 m | 139,0 → 129,5 | −7 % | 276,0 → 378,5 | +37 % |
+| 3500 m | 130,6 → 125,7 | −4 % | – | – |
+| 4042 m | 110,8 → 109,7 | −1 % | 223,2 → 345,3 | +55 % |
+| 4200 m | 139,7 → 128,1 | −8 % | 232,6 → 363,3 | +56 % |
+| 4700 m | 131,3 → 113,6 | −14 % | 217,8 → 337,9 | +55 % |
+
+Mediana izmeničnih zagonov, 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (brez grafične kartice: velja samo razmerje). **VISOKA je še vedno počasnejša od `main`**; ostanek je razdeljen med krošnje, travo in tla ob robu ceste.
+
 Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NIZKI (isti računalnik, avto stoji, mediana ms; `main` / prej / zdaj): 150 m 57,1 / 110,4 / 58,7; 1500 m 26,8 / 51,6 / 26,7; 3420 m 22,5 / 37,5 / 18,9; 4700 m 19,9 / 38,1 / 24,5; vsota 126,3 / 237,6 / 128,8 (+2 % proti `main`). Klicev risanja in oglišč ni več kot prej (na 1500 m 36 → 34 in 252 → 237 tisoč).
 
 ### Zima in jesen
