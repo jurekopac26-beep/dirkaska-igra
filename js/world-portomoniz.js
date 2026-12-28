@@ -1063,7 +1063,7 @@
     out.fogAt = () => 1;   // (a clear summer afternoon: the haze starts further out; not on NIZKA, whose budget has no room for the longer view)
     ROOT = root; OUT = out; MAS = out.ownTex[0]; ground(tMat, out);   // (the first own picture of the shared builder: its retaining walls')
     const matT = CARD = cardMat(out);
-    const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
+    const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), pd = dens * [0.8, 1, 0.75][LOD.tier], sFin = T.finishS;
     const st = { houses: 0, windows: 0, detailed: 0, frames: 0, doors: 0, balconies: 0, chimneys: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
     // (a side road of the map's, drawn for the look (Realizem E, excluded(x, z) true but excluded(x, z, 1) not): a wall, plot or clump on it is
@@ -1182,7 +1182,7 @@
     // the trees (instanced per 160 m chunk): eucalyptus and laurel where the data has the woods, a few laurels and fruit trees among the fields
     // and the houses; none on the rock, the steepest slopes, by the road or in the landmarks' room
     {
-      const te = new IChunks(eucGeo(), matT, 160), tl = new IChunks(laurelGeo(), matT, 160), RT = rng(LOOK.seed + 61), SP = 6.5 / Math.sqrt(dens), G0 = P.G, Lt = API.VRC * API.VRT, maxT = Math.round(9000 * dens);
+      const te = new IChunks(eucGeo(), matT, 160), tl = new IChunks(laurelGeo(), matT, 160), RT = rng(LOOK.seed + 61), SP = 6.5 / Math.sqrt(LOD.tier > 1 ? 0.86 : dens), G0 = P.G, Lt = API.VRC * API.VRT, maxT = Math.round(9000 * dens);
       grid: for (let tj = 0; tj < G0.ntz; tj++) for (let ti = 0; ti < G0.ntx; ti++) {
         if (!G0.on[tj * G0.ntx + ti]) continue;
         const xa = G0.x0 + ti * Lt, za = G0.z0 + tj * Lt;
@@ -1208,7 +1208,7 @@
     // the low forest (WOODS) where the land cover has scrub or grass under the map's wood: laurels and tree heaths of 3-5 m, crown to crown by the
     // road, sparser and broader farther out; on their own numbers. The viewpoint in it keeps its view
     {
-      const tw = new IChunks(lowGeo(0), matT, 160), th = new IChunks(lowGeo(1), matT, 160), tf = new IChunks(lowGeo(2), matT, 160), RN = LOD.radius(42), RW = rng(LOOK.seed + 91), SP = 2.75 / Math.sqrt(dens), R0 = LOD.radius(60), R1 = LOD.radius(170);
+      const tw = new IChunks(lowGeo(0), matT, 160), th = new IChunks(lowGeo(1), matT, 160), tf = new IChunks(lowGeo(2), matT, 160), RN = LOD.radius(42), RW = rng(LOOK.seed + 91), SP = 2.75 / Math.sqrt(pd), R0 = LOD.radius(60), R1 = LOD.radius(LOD.tier > 1 ? 145 : 170);
       const views = marks.filter(m => m[0] === 'view'), put = (x, z, hd, r3, rot, w, h, col) => (hd > RN ? tf : r3 < 0.3 ? th : tw).add(x, G(x, z) - 0.25, z, rot, w, h, col);   // (near the road the faya and the laurel or the heath, farther out plain ones)
       for (const W of WOODS) for (let zz = W.b[1][0]; zz < W.b[1][1]; zz += SP) for (let xx = W.b[0][0]; xx < W.b[0][1]; xx += SP) {
         const x = xx + (RW() - 0.5) * SP * 0.8, z = zz + (RW() - 0.5) * SP * 0.8, r1 = RW(), r2 = RW(), r3 = RW(), hd = vrDist(x, z);
@@ -1222,7 +1222,7 @@
       }
       // the steep banks of the land cover's other forest by the road: the big trees leave slopes over 45 degrees free, so low trees and bushes
       // hold them, on their own numbers
-      const RB = rng(LOOK.seed + 97), SB = 3.7 / Math.sqrt(dens), RF = LOD.radius(75), B = [1e9, -1e9, 1e9, -1e9];
+      const RB = rng(LOOK.seed + 97), SB = 3.7 / Math.sqrt(pd), RF = LOD.radius(75), B = [1e9, -1e9, 1e9, -1e9];
       for (let i = 0; i < T.px.length; i += 8) { B[0] = Math.min(B[0], T.px[i]); B[1] = Math.max(B[1], T.px[i]); B[2] = Math.min(B[2], T.pz[i]); B[3] = Math.max(B[3], T.pz[i]); }
       for (let zz = B[2] - RF; zz < B[3] + RF; zz += SB) for (let xx = B[0] - RF; xx < B[1] + RF; xx += SB) {
         const x = xx + (RB() - 0.5) * SB * 0.8, z = zz + (RB() - 0.5) * SB * 0.8, r1 = RB(), r2 = RB(), r3 = RB();
@@ -1239,7 +1239,7 @@
     // patches, denser by the road, ferns on the steep faces, on the rock ledges what hangs over the edge. On their own numbers
     {
       const shut = edges(root, out, st);   // (a side road's mouth, a sidewalk)
-      const K = [0, 1, 2, 3].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 176 : 256)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), RV = rng(LOOK.seed + 131), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const K = [0, 1, 2, 3].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 176 : 256)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), RV = rng(LOOK.seed + 131), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / pd, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
       const hue = (x, z, r) => { const g = API.plGCol(x, z), k = 0.82 + r * 0.36; return [1.1, 0.98, 0.9].map((v, q) => k * v * (1 + (clamp(g[q] / LOOK.grass[q], 0.7, 1.35) - 1) * 0.6)); };   // (the grass takes the ground's own shade)
       const verge = (i, side, s) => {   // a clump of low tufts between the asphalt and the barrier, denser by the asphalt and where the grass is lush, thin on bare ground
         const a = RV(), b = RV(), c = RV(), n = 1 + Math.floor(RV() * 3), o0 = lerp(T.w + 0.5, (side > 0 ? T.br[i] : T.bl[i]) - 0.3, a * Math.sqrt(a)), bare = LOOK.shoulderAt(i, side);
