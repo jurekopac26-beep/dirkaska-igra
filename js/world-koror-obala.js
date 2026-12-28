@@ -94,9 +94,9 @@
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.55, 0.51, 0.44], P = [[0, -0.02, 0], [lean * 0.35, 0.36, 0], [lean * 0.72, 0.68, 0], [lean, 0.92, 0]], N = low() ? 10 : 22;
     for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.022 - k * 0.004, 0.018 - k * 0.004, 4, bark);
     API.aPuff(b, lean, 0.89, 0, 0.035, 0.9, [0.36, 0.35, 0.12], R, 0.3, 0.7, 1.0);
-    for (let k = 0; k < N; k++) { const g = (k + 0.5) / N, dry = k >= N - (low() ? 1 : 2), v = (1.08 - 0.34 * g) * (0.9 + 0.2 * R());
+    for (let k = 0; k < N; k++) { const g = (k + 0.5) / N, dry = k >= N - (low() ? 1 : 2), v = (1.08 - 0.34 * g) * (0.9 + 0.2 * R()), o = dry ? 0 : sstep(0.6, 0.88, g);   // (o: the oldest live fronds turn yellow and orange before they dry)
       feather(b, LM, lean, 0.915, 0, k * 2.39996 + (R() - 0.5) * 0.5, dry ? -0.75 - R() * 0.3 : 1.25 - 1.55 * g + (R() - 0.5) * 0.2, dry ? 0.7 : 1.1 + R() * 0.45, dry ? 0.28 : 0.36 + R() * 0.08, dry ? 0.026 : low() ? 0.05 : 0.042,
-        dry ? [0.34, 0.26, 0.15] : [0.16 * v, 0.29 * v, 0.085 * v], dry ? [0.42, 0.33, 0.2] : [0.27 * v, 0.38 * v, 0.13 * v], 100 + k); }
+        dry ? [0.34, 0.26, 0.15] : [0.16 * v + 0.2 * o, 0.29 * v + 0.05 * o, 0.085 * v], dry ? [0.42, 0.33, 0.2] : [0.27 * v + 0.2 * o, 0.38 * v + 0.03 * o, 0.13 * v], 100 + k); }
     const g = LM.geo(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
   }
   /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
