@@ -168,3 +168,11 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 - **Popravek:** steza se konča ob robu asfalta boksov (`kdPitOut`, `kdCut`); boksi, ograje, drevesa in vožnja so enaki.
 - **Čas sličice** proti `main` 88f0078 (844 × 390, 1000 in 1025 m, kamera za avtom 1,4, izmenično, mediana, programski izris), SREDNJA in VISOKA, suho in dež: 1000 m do +5 %, 1025 m do +10 % (»Normalno«, polne sence, dež). Prvi zagon na SREDNJI (9 krogov) je tam pokazal +18 %, ponovitev s 25 krogi +8 % (po parih +10 %). NIZKA ni ponovno merjena.
 - **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-boksi`. Potreben golden: `kildare` (ni osvežen).
+
+### Mlake v travi (28. 12. 2026)
+
+- **Napaka:** v suhem so bile v vlažnih kotanjah (najbolj levo pri 950 m) vidne sive mlake.
+- **Popravek** (`kdGround`): blato in mlake se računajo samo v dežju; v suhem ostane temnejša, olivna trava. V dežju so enake kot prej. Nič novega se ne riše.
+- **Hitrost v dežju** (`kdTrava`): travni šopi se v dežju rišejo četrtino bliže (do ~46 m namesto 62 m); na slikah pri 100 in 950 m razlike ni videti.
+- **Čas sličice** proti `main` 88f0078 (480 × 270, 100, 1000 in 1025 m, kamera za avtom 1,4, štiri nastavitve, suho in dež, izmenično, 7 krogov, mediana, programski izris): NIZKA −17 do −4 %, SREDNJA −3 do +7 %, VISOKA −1 do +9 %. Pri 100 m na VISOKI v dežju z obema cenejšima nastavitvama +4 % (prej +7 do +11 %). Na pravem telefonu ni merjeno.
+- **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-mlake`. Potreben golden: `kildare` (ni osvežen).
