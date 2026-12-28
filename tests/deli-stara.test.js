@@ -1,7 +1,7 @@
 // @run with ^js/deli/|^js/data/deli\.js$|^js/render\.js$|^js/core\.js$|^docs/deli/(formula|lm|truck)\.md$
-/* The garage's parts on the three old bodies (K110; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md): FORMULA ORKAN, TAIFUN LM,
- * SAMUM 4x4 have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body, in the
- * garage alone.
+/* The garage's parts on the seven bodies without a kit (K110, 28. 12. 2026; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md): FORMULA ORKAN,
+ * TAIFUN LM, SAMUM 4x4, KAZE RS, BURJA R7, VIHAR V8, STRELA EV: their mounts are a patch of their models and Render.oldDeli lays the
+ * fitted parts over the old body, in the garage, the menu and the race alike (what the whole car shows: deli-vidni.test.js).
  *   1. each has its mounts (the outline lupina and the elements its record lists: the counts below), and stays without a kit
  *   2. every mounted element has a builder; DELI.key of each of its 16 options is not empty
  *   3. every visible element's 16 options build (geometry of their own, finite); a hidden one's (under the skin) draw no outer triangle
@@ -17,14 +17,16 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 10, lm: 16, truck: 27 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 20, lm: 26, truck: 36, kaze: 37, rally: 37, muscle: 37, ev: 36 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
-const VEC = { 'truck nalepke': 344 };
-// (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
-const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
-const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
-  lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
+const VEC = { 'truck nalepke': 344, 'rally nalepke': 428, 'muscle nalepke': 424, 'ev nalepke': 348 };
+// (the wheels' own and the looks: no geometry over the body: the wheels' geometry, the paint, the glow; deli-vidni.test.js sees them)
+const LOOK = ['platisca', 'gume', 'zavore', 'matice', 'barva', 'zatemnitev', 'luc_pod_avtom'];
+// (never on an old body, and each body's own)
+const NIKOLI = ['dim_gum'], SVOJE = {
+  formula: ['auspuh', 'zarometi', 'zmigavci', 'relijske_luci', 'zadnje_luci', 'maska', 'zamasek', 'hauba', 'vrata', 'ogledala', 'prtljaznik', 'streha', 'vlecne_kljuke', 'lovilci_blata', 'stresna_zajemalka', 'soncni_pas', 'zaluzije'],
+  lm: ['zarometi', 'relijske_luci', 'zadnje_luci', 'maska', 'hauba', 'vrata', 'ogledala', 'prtljaznik', 'streha', 'lovilci_blata', 'zaluzije'], truck: ['prtljaznik'], kaze: [], rally: [], muscle: [], ev: ['auspuh'] };
 
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 for (const id of Object.keys(STARA)) {
@@ -35,6 +37,8 @@ for (const id of Object.keys(STARA)) {
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }
     const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true), hid = HIDDEN.includes(el);
     if (hid) { if (r && r.geo) inner.push(el + k); if (r && r.geo) r.geo.dispose(); continue; }
+    if (LOOK.includes(el)) { if (r && r.geo) { if (r.geo.attributes.position.count) fails.push(el + k + ' over the body'); r.geo.dispose(); } continue; }
+    if (mo[el].own) { if (r && r.geo && r.geo.attributes.position.count) fails.push(el + k + ' twice'); continue; }   // (the old body draws it itself: the BURJA's bonnet, render.js oldHood)
     if (!r || !r.geo) { fails.push(el + k); continue; }
     const p = r.geo.attributes.position, t = p.count / 3 + r.tailTris; let fin = true; for (let i = 0; i < p.array.length; i++) if (!isFinite(p.array[i])) { fin = false; break; }
     if (!fin || !p.count) fails.push(el + k + ' nan');
@@ -42,7 +46,7 @@ for (const id of Object.keys(STARA)) {
     r.geo.dispose(); if (r.tail) r.tail.dispose();
   }
   check(`${id}: every mounted element in the game's list, every option with a key`, !nob.length && !nokey.length, nob.concat(nokey).join(' '));
-  check(`${id}: every visible option builds over the old body, the hidden ones draw nothing outside`, !fails.length && !inner.length, fails.concat(inner).slice(0, 12).join(' '));
+  check(`${id}: every visible option builds over the old body, the hidden ones and the wheels' and looks' draw nothing there`, !fails.length && !inner.length, fails.concat(inner).slice(0, 12).join(' '));
   check(`${id}: one element <= 300 triangles at the Normal detail (the listed ones their measured count)`, !over.length, over.join(' ') || `most ${top[0]} ${top[1]}`);
   check(`${id}: stock: no parts, no overlay`, R.oldDeli(M, {}, 0xc0392b) === null && D.key(D.clean({}, M), M) === '');
   const no = NIKOLI.concat(SVOJE[id]).filter(e => mo[e]);
