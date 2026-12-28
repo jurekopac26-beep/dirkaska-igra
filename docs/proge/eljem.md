@@ -372,3 +372,44 @@ Prva primerjava (krog 2) je barve brala s treh fotografij. Tokrat je merilo izme
 Pri 960 × 540 (VISOKA, 90 do 95 meritev): 1050 m +2 % suho in +1 % dež; 2700 m −4 % suho in −5 % dež. Pregled kroga 5 je na 2700 m v dežju nameril +9 do +11 %; tu se tega ni dalo ponoviti (tudi s kodo kroga 5 ne), stroški pa so tam vseeno zmanjšani.
 
 Šteje razmerje, ne ms. Pari slik (levo `main`, desno veja), suho in dež: veja `slike/eljem-2712`, mapa `eljem/krog6/`.
+
+## Videz, krog 7 (28. 12. 2026): zadnji pregled desetih najšibkejših mest
+
+Cela proga je bila pregledana s kamero za avtom na 24 mestih (vsakih 230 m), VISOKA in NIZKA. Izbranih je deset najšibkejših mest. Spremenjene so samo barve; novih teles, slik in klicev risanja ni.
+
+| # | Mesto | Kaj je bilo narobe | Zdaj | Vir |
+|---|---|---|---|---|
+| 1 | vsa proga, NIZKA | tla presiva: mesto R/B 1,11–1,20, ob amfiteatru 1,26, njive 1,58–1,69 | 1,33–1,45; 1,63–1,70; 2,07–2,22 | Sentinel-2: 1,50–1,61; 1,56–1,67; 1,85–2,28 |
+| 2 | 4389 m, neasfaltirana stranska cesta | bled, zelenkast gramoz | rjava uhojena zemlja | OSM (kolovoz); odtenek **domneva** |
+| 3 | 690 m, zeleni pas ob amfiteatru | rumeno olivna | bolj siva, suha zelena | obris OSM; odtenek **domneva** |
+| 4 | 2130 m, park | rumeno olivna | enako kot zeleni pas | obris OSM; odtenek **domneva** |
+| 5 | robniki zelenic in trga | bledo rumeni | siv beton | **domneva** |
+| 6 | konec proge, betonski bloki | rumeni | siv beton kot ograja | po ograji na progi |
+| 7 | 0 m, portal starta | rumenkast, živo rdeča črta | hladnejša bela, temnejša rdeča, sivi stebri | **domneva** |
+| 8 | oljke, najbolj 2070 m | svetle in ploske krošnje | temnejše, spodaj in znotraj bolj v senci | **domneva** |
+| 9 | 3220 m, njive | enakomerna ploskev | močnejše počasne lise svetlosti | različna svetlost njiv: Sentinel-2; oblika lis **domneva** |
+| 10 | bankina med asfaltom in ograjo | svetel, enakomeren pas | temnejši, uhojeni odseki, dolgi nekaj deset metrov | **domneva** |
+
+- Na VISOKI ostajajo tla malo pretopla (mesto 1,7–1,9, ob amfiteatru 2,0–2,1, njive 2,4–2,6), enako kot v krogu 6.
+- Vrste kock pri 700 m levo so klesanci iz modela amfiteatra (`tools/znamenitost/eljem.py`) in ostanejo.
+- Barva neasfaltirane ceste je podana v `js/world-eljem.js`, ker se `js/tracks/eljem.js` ne ureja ročno.
+- Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
+
+### Meritve kroga 7 (28. 12. 2026)
+
+`main` 35b6786d4 proti tej veji, 480 × 270, programsko risanje; mediana 65 do 95 meritev na mesto v izmeničnih krogih, ms `main` → zdaj:
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 410 m | 58,2 → 51,1 (−12 %) | 56,8 → 49,3 (−13 %) | 59,4 → 55,1 (−7 %) | 57,2 → 52,5 (−8 %) | 80,0 → 79,4 (−1 %) | 78,3 → 76,7 (−2 %) |
+| 450 m | 55,3 → 50,9 (−8 %) | 55,0 → 49,9 (−9 %) | 57,3 → 55,8 (−3 %) | 55,5 → 53,9 (−3 %) | 77,5 → 79,4 (+2 %) | 75,8 → 78,5 (+4 %) |
+| 520 m | 52,5 → 48,6 (−7 %) | 49,8 → 46,7 (−6 %) | 53,8 → 52,2 (−3 %) | 50,1 → 49,1 (−2 %) | 73,3 → 76,4 (+4 %) | 69,6 → 73,0 (+5 %) |
+| 778 m | 48,8 → 42,1 (−14 %) | 48,2 → 41,2 (−15 %) | 50,2 → 47,3 (−6 %) | 48,4 → 45,0 (−7 %) | 70,0 → 68,9 (−2 %) | 68,3 → 66,5 (−3 %) |
+| 900 m | 51,3 → 45,3 (−12 %) | 49,3 → 43,9 (−11 %) | 53,2 → 51,2 (−4 %) | 49,9 → 48,5 (−3 %) | 73,7 → 74,3 (+1 %) | 71,2 → 71,5 (0 %) |
+| 1050 m | 47,1 → 45,3 (−4 %) | 46,2 → 44,3 (−4 %) | 48,1 → 50,2 (+4 %) | 46,7 → 48,1 (+3 %) | 69,0 → 72,3 (+5 %) | 66,9 → 71,0 (+6 %) |
+| 1500 m | 47,9 → 44,3 (−8 %) | 47,2 → 43,4 (−8 %) | 48,5 → 47,9 (−1 %) | 46,9 → 46,1 (−2 %) | 72,0 → 74,1 (+3 %) | 70,6 → 72,2 (+2 %) |
+| 2700 m | 42,9 → 35,1 (−18 %) | 42,5 → 34,2 (−20 %) | 43,9 → 37,5 (−15 %) | 42,4 → 35,7 (−16 %) | 58,5 → 55,9 (−4 %) | 57,7 → 54,6 (−5 %) |
+
+**Najslabše mesto: 1050 m, VISOKA, dež, +6 %** (suho +5 %). Pri 960 × 540 (VISOKA, 90 meritev): 1050 m +2 %, 2700 m −5 %, suho in dež enako.
+
+Šteje razmerje, ne ms. Pari slik (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/krog7/` (`suho-`, `dez-`, `nizka-suho-`).
