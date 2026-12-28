@@ -347,7 +347,7 @@
   // stones, earth and green from the map; the water the colour of its silt (docs/proge/ghoufi-raziskava.md), streaks drawn along by the current (the
   // shared water picture's own offset is the clock: World.update moves it; whole numbers of it, so that its wrap does not show), the sky on it
   function floorMat(tex) {
-    const m = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x6a675c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { ghR: { value: floorMap() }, ghT: { value: rockTex().t }, ghB: { value: new THREE.Vector3(...FLOOR.B) } };
+    const lo = lite(), m = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x6a675c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { ghR: { value: floorMap() }, ghT: { value: rockTex().t }, ghB: { value: new THREE.Vector3(...FLOOR.B) } };
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = 'uniform vec3 ghB;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 	vGm = ( position.xz - ghB.xy ) / ghB.z; vGw = position.xz;
@@ -355,7 +355,7 @@
       sh.fragmentShader = 'uniform sampler2D ghR;\nuniform sampler2D ghT;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', `vec4 gm = texture2D( ghR, vGm );
 	if ( gm.b < 0.5 ) discard;
-	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), g1 = texture2D( ghT, vGf.xy ).b, g2 = texture2D( ghT, vGf.zw ).b, g3 = texture2D( ghT, vGw / 7.3 ).b;
+	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), ${lo ? 'g1 = 0.5, g2 = 0.5, g3 = 0.5;   // (the water\'s look-ups only in the water, the mud\'s only on the mud)\n\tif ( gw > 0.0 ) { g1 = texture2D( ghT, vGf.xy ).b; g2 = texture2D( ghT, vGf.zw ).b; }\n\tif ( gw < 1.0 && gm.b > 0.5 ) g3 = texture2D( ghT, vGw / 7.3 ).b;' : 'g1 = texture2D( ghT, vGf.xy ).b, g2 = texture2D( ghT, vGf.zw ).b, g3 = texture2D( ghT, vGw / 7.3 ).b;'}
 	vec3 gl = mix( vec3( 0.62, 0.56, 0.46 ), vec3( 0.52, 0.44, 0.325 ), smoothstep( 0.06, 0.42, gm.a ) );
 	gl = mix( gl, vec3( 0.36, 0.4, 0.215 ), smoothstep( 0.5, 0.95, gm.a ) ) * ( 0.36 + gm.g + 0.3 * ( g3 - 0.5 ) );
 	gl *= mix( 0.6, 1.0, smoothstep( 0.1, 1.5, - gd + 0.8 * ( g3 - 0.5 ) ) );
@@ -368,7 +368,7 @@
         .replace('#include <envmap_fragment>', `#ifdef USE_FOG
 	outgoingLight = mix( outgoingLight, mix( fogColor, vec3( 0.6, 0.67, 0.74 ), 0.4 ), gw * ( 0.12 + 0.88 * pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 4.0 ) ) );
 	#endif`); };
-    m.customProgramCacheKey = () => 'ghoufi-dno'; return m;
+    m.customProgramCacheKey = () => lo ? 'ghoufi-dno-lo' : 'ghoufi-dno'; return m;
   }
   // the terrain's triangles under the painted floor, in pieces of 260 m along the stream
   function floorMeshes(ctx, tex) {
@@ -611,6 +611,18 @@
     for (let i = 0; i < n; i++) { const u = uv.getX(i), v = uv.getY(i); o[i * 2] = at(GT.b, u * 0.131 + 0.37, v * 0.131 + 0.37); o[i * 2 + 1] = at(GT.c, u * 0.43, v * 0.43); }
     g.setAttribute('ghVz', new THREE.BufferAttribute(o, 2, true));
   }
+  // equal vertices of a mesh without an index drawn once (NIZKA): the picture stays the same, the vertex shader runs less often
+  function weld(g) {
+    if (g.index || !g.attributes.position) return;
+    const N = Object.keys(g.attributes).map((k) => [k, g.attributes[k]]), n = g.attributes.position.count; if (N.some((a) => a[1].isInterleavedBufferAttribute)) return;
+    let H = 1; while (H < n * 2) H *= 2; const T = new Int32Array(H).fill(-1), I = new Uint32Array(n), F = new Uint32Array(n), B = N.map(([, a]) => [new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength), a.itemSize * a.array.BYTES_PER_ELEMENT]); let m = 0;
+    const same = (i, j) => { for (const [b, w] of B) for (let k = 0; k < w; k++) if (b[i * w + k] !== b[j * w + k]) return false; return true; };
+    for (let i = 0; i < n; i++) { let h = 17; for (const [b, w] of B) for (let k = 0; k < w; k++) h = Math.imul(h ^ b[i * w + k], 16777619); h = (h ^ (h >>> 15)) & (H - 1);
+      while (T[h] >= 0 && !same(F[T[h]], i)) h = (h + 1) & (H - 1); if (T[h] < 0) { F[m] = i; T[h] = m++; } I[i] = T[h]; }
+    if (m > n * 0.8) return;
+    for (const [k, a] of N) { const w = a.itemSize, o = new a.array.constructor(m * w); for (let j = 0; j < m; j++) for (let q = 0; q < w; q++) o[j * w + q] = a.array[F[j] * w + q]; g.setAttribute(k, new THREE.BufferAttribute(o, w, a.normalized)); }
+    g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(I) : I, 1));
+  }
   const GSAT = '0.86';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   function rockMat(m, sk) {
     const f0 = m.onBeforeCompile, X = rockTex(), lo = lite();
@@ -639,15 +651,15 @@
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
-${lo ? `    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 30.0, 55.0, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
+${lo ? `    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
     if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0 ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
       else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }` : `    pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 0.8 * min( pkOl / max( pkL.y, 0.2 ), 1.15 ), ghK * ( 1.0 - pkSt ) );   // (a low sun would make dried mud of the slabs)`}
   #endif
   if ( ghSl > 0.01 ) {
     float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
-${lo ? `    float ghF, ghI;   // (one side's look-up where the face looks one way, both only in the band between)
-    if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = texture2D( ghT, vec2( ghP.x / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b; }
-    else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = texture2D( ghT, vec2( ghP.y / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b; }
+${lo ? `    float ghF, ghI;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
+    if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = ghF; }
+    else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = ghF; }
     vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );` : `    float ghF = mix( texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a, texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a, ghX );
     // marl between the beds: rills down the slope, thin red and pale layers, its own small rubble
     float ghI = mix( texture2D( ghT, vec2( ghP.x / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, texture2D( ghT, vec2( ghP.y / 23.0 + ghC.b * 0.05, vPkY / 90.0 ) ).b, ghX );
@@ -874,7 +886,7 @@ ${lo ? '  diffuseColor.rgb *= vGo.y;' : `  float ghLs = dot( ghN, GHSUN );
     for (let W = FW / 2, P = O; W >= 1; W /= 2) { const N = new Uint8Array(W * W * 4); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) for (let e = 0; e < 4; e++) { const a = (y * 2 * W * 2 + x * 2) * 4 + e; N[(y * W + x) * 4 + e] = (P[a] + P[a + 4] + P[a + W * 8] + P[a + W * 8 + 4]) / 4; } const M = N.slice();
       if (W > 15) Object.values(FL).forEach((c, i) => { let lo = 0.5, hi = 6; for (let q = 0; q < 9; q++) { const k = (lo + hi) / 2; if (share(N, W, c, k) < C0[i]) lo = k; else hi = k; } const q = W / FW; for (let y = Math.floor(c[1] * q); y < (c[1] + c[3]) * q; y++) for (let x = Math.floor(c[0] * q); x < (c[0] + c[2]) * q; x++) { const a = (y * W + x) * 4 + 3; M[a] = Math.min(255, N[a] * hi); } });
       FT.mipmaps.push({ data: M, width: W, height: W }); P = N; }
-     FT.anisotropy = 4; FT.needsUpdate = true;
+     FT.anisotropy = lite() ? 1 : 4; FT.needsUpdate = true;
     return FT;
   }
   const FLORA = {   // the plants' own buffers, one per 130 m
@@ -1199,7 +1211,7 @@ ${lo ? `    vec3 k;   // (NIZKA: one look-up, the wall's or the roof's, whicheve
     Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
     // NIZKA: the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
-    if (lite() && G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (lite() && G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {

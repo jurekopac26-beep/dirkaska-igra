@@ -66,13 +66,13 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
 **Videz, krog 3: svetloba, sence, drobni detajli (27. 12. 2026, čaka uporabnikov »ok«)**: enakomeren rjav trak ob asfaltu je prekrit z nanosom peska in prahu z razgibanim robom, ki sega tudi na asfalt (`edges` v `js/world-ghoufi.js`, ena prosojna mreža na 130 m); pod vsakim grmom do 38 m od osi je mehka temna zaplata; jarek ob ograji ima omehčano osvetlitev (samo normale, višine so iste); v razpokah plošč je pesek, njihov relief je blažji; barva tal ima 14 odstotkov manj nasičenosti (po satelitu je bila za 2–9 previsoka). Trasa, širine, višine in rob trka so nespremenjeni. NIZKA 844×390, 4 mesta: +2 do +6 klicev, +6 do +18 tisoč oglišč proti prejšnjemu krogu. Prvotna navedba časa slike (0 do +4 odstotke) je bila napačna, merilnik je hkrati risal obe strani; pravi čas je v naslednjem odstavku. Širina nanosa peska je domneva, vira ni.
 
-**NIZKA, cenejša tla in skala (28. 12. 2026)**: krogi 1–3 so bili na NIZKI skupaj 1,8- do 2,2-krat počasnejši od `main`. Na ravni 0 (`lite()` v `js/world-ghoufi.js`) so zato brez anizotropije, z manj branji teksture na piksel; široke lise in dnevna svetloba se računajo na ogliščih (atribut `ghVz`, zglajen na 5 in 3 m, da se koža skale in redkejša tla na stiku ujemajo), relief ugasne med 30 in 55 m, rastje ne meče in ne sprejema senc, draga tla pa se rišejo za vsem, kar jih zakriva. SREDNJA in VISOKA rišeta enako kot prej. Mediana izmeničnih zagonov, 844×390, sence, programski izris (ms):
+**NIZKA, cenejša tla in skala (28. 12. 2026)**: krogi 1–3 so bili na NIZKI skupaj 1,8- do 2,2-krat počasnejši od `main`. Na ravni 0 (`lite()` v `js/world-ghoufi.js`) so zato brez anizotropije, z manj branji teksture na piksel; široke lise in dnevna svetloba se računajo na ogliščih (atribut `ghVz`, zglajen na 5 in 3 m, da se koža skale in redkejša tla na stiku ujemajo), relief ugasne med 18 in 36 m, rastje ne meče in ne sprejema senc, draga tla pa se rišejo za vsem, kar jih zakriva. SREDNJA in VISOKA rišeta enako kot prej. Mediana izmeničnih zagonov, 844×390, sence, programski izris (ms):
 
-| mesto | `main` | prej (0ccbb78) | zdaj | zdaj proti `main` |
-|---|---|---|---|---|
-| 460 m | 88,0 | 198,4 (2,23×) | 95,1 | 1,08× |
-| 1100 m | 80,4 | 147,6 (1,80×) | 86,1 | 1,07× |
-| 1330 m | 87,9 | 190,6 (2,13×) | 88,9 | 1,01× |
-| 1950 m | 85,9 | 178,6 (2,07×) | 85,4 | 0,99× |
+| mesto | NIZKA `main` | NIZKA zdaj | razmerje | VISOKA `main` | VISOKA zdaj | razmerje |
+|---|---|---|---|---|---|---|
+| 460 m | 92,0 | 95,5 | 1,04× | 117,1 | 250,7 | 2,14× |
+| 1100 m | 85,9 | 90,7 | 1,06× | 107,9 | 202,1 | 1,87× |
+| 1330 m | 91,1 | 89,7 | 0,99× | 117,8 | 241,8 | 2,05× |
+| 1950 m | 91,9 | 91,0 | 0,99× | 113,6 | 223,7 | 1,97× |
 
-Stolpec »prej« je iz ločenega zagona; razmerje v oklepaju je proti `main` istega zagona. Na telefonu ni merjeno.
+Privzeta kamera za avtom, `main` 1c313ed. Pred pocenitvijo (0ccbb78) je bila NIZKA 1,80–2,23×, po prvi (9ba93526f) s to kamero 1,03–1,13×. Druga pocenitev: enaka oglišča skale, rastja, struge in roba se računajo enkrat (`weld`), rastje je brez anizotropije, voda in blato bereta teksturo samo tam, kjer sta, lapor nima ločenega branja za žlebove. **VISOKA ni pocenjena**: brez anizotropije je še vedno 1,4–1,75× `main`. Na telefonu ni merjeno.
