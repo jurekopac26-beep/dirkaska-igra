@@ -153,24 +153,24 @@
  },
  "world": {
   "kotor": {
-   "meshes": 904,
-   "verts": 954519,
+   "meshes": 911,
+   "verts": 961532,
    "instances": 15387,
    "props": 79,
    "crowd": 149,
-   "world": "836b916b",
+   "world": "55f56e4f",
    "propsHash": "67c890c8",
    "floor": "94b9383b/10696",
    "groups": {
-    "-:MeshLambertMaterial": "397b5c84",
+    "-:MeshLambertMaterial": "69ab617f",
     "-:MeshPhongMaterial": "c75c4682",
-    "-:MeshBasicMaterial": "674336a7",
     "rob:MeshLambertMaterial": "34fe96a7",
     "irFar:MeshLambertMaterial": "48dddc63",
     "crowd:MeshLambertMaterial": "af93d56b",
-    "ao:MeshBasicMaterial": "2a8469a4",
+    "ao:MeshBasicMaterial": "cafe4399",
     "tyremarks:MeshBasicMaterial": "5d9ae004",
     "roadwear:MeshLambertMaterial": "206e9f05",
+    "-:MeshBasicMaterial": "b4c6a065",
     "life:MeshLambertMaterial": "19d03d40",
     "life:MeshBasicMaterial": "4d622225"
    }
