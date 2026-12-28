@@ -15,7 +15,7 @@
    }
   },
   "katu/demo/cs": {
-   "digest": "06b800c666a43eaa2cf06fb3",
+   "digest": "5b26e57a7dd871fe36d877cf",
    "lead": 1988.2,
    "car0": [
     958.7,
@@ -43,11 +43,11 @@
    }
   },
   "katu/crash/cs": {
-   "digest": "ef303051792d79d79c7acda6",
-   "lead": 1833.1,
+   "digest": "0b1f4efe2474063594a1708f",
+   "lead": 1834.1,
    "car0": [
-    974.48,
-    232.8
+    975.34,
+    233.35
    ],
    "cover": {
     "dmg": 0.73,
@@ -57,11 +57,11 @@
    }
   },
   "katu/formula/cs": {
-   "digest": "a244eb816e94372887a6f926",
-   "lead": 1694.1,
+   "digest": "4f8607d59c97db6329dff529",
+   "lead": 1693.7,
    "car0": [
-    880.06,
-    133.69
+    879.85,
+    133.39
    ],
    "cover": {
     "dmg": 0.53,
@@ -71,11 +71,11 @@
    }
   },
   "katu/lm/cs": {
-   "digest": "0bc45618daaccdc0287fab88",
-   "lead": 1642.1,
+   "digest": "16ec92a74b70bbc6188ed9e9",
+   "lead": 1637.1,
    "car0": [
-    842.62,
-    98.11
+    838.98,
+    94.59
    ],
    "cover": {
     "dmg": 0.44,
@@ -85,14 +85,14 @@
    }
   },
   "katu/car/cs": {
-   "digest": "f162bca198310a4768f74e35",
-   "lead": 1873.3,
+   "digest": "1286d5fc41ee4fa209e11b74",
+   "lead": 1873.4,
    "car0": [
-    1004.75,
-    254.84
+    1004.89,
+    254.77
    ],
    "cover": {
-    "dmg": 0.75,
+    "dmg": 0.74,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
@@ -158,11 +158,11 @@
    "instances": 17300,
    "props": 124,
    "crowd": 142,
-   "world": "c45bef28",
+   "world": "7fcab73a",
    "propsHash": "4f7c62f6",
-   "floor": "375ea2dc/10304",
+   "floor": "40f622c8/10304",
    "groups": {
-    "-:MeshLambertMaterial": "38e2f197",
+    "-:MeshLambertMaterial": "57f95f2d",
     "roadStrip:MeshLambertMaterial": "dc5b9348",
     "-:MeshPhongMaterial": "256ffd1b",
     "-:MeshBasicMaterial": "4d8f072f",
@@ -170,7 +170,7 @@
     "crowd:MeshLambertMaterial": "9e2a6fcf",
     "katuLaybys:MeshPhongMaterial": "984ccc42",
     "katuWays:MeshLambertMaterial": "6d6d9c77",
-    "rob:MeshLambertMaterial": "e9208d7b",
+    "rob:MeshLambertMaterial": "19c99d0",
     "dolina:MeshLambertMaterial": "4922e07b",
     "flags:MeshLambertMaterial": "41eb7c9d",
     "ao:MeshBasicMaterial": "dd0f2f05",
