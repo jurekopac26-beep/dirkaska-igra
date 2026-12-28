@@ -935,6 +935,7 @@
     }
     const sonce = rrSonce();
     tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); const hi = LOD.tier > 0;
+      for (let q = n0; q < root.children.length; q++) root.children[q].renderOrder = -0.5;   // (the forest before the ground: it hides much of it, and what lies behind a crown is then not shaded at all; the picture stays the same)
       if (k < 2) { const L = rrLahka(t.base, 0.6); rrDalec(t, root, n0, L, sonce, hi && L, hi && rrBrez(t.base, L, 1)); }
       if (k === 4) rrDalec(t, root, n0, arL.lite, sonce, hi && arL.lite, hi && rrBrez(t.base, arL.lite, 1), hi ? 90 : undefined); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
