@@ -201,7 +201,7 @@
     'if ( min( min( q.x, q.y ), min( 1.0 - q.x, 1.0 - q.y ) ) < 0.0 || q.z > 1.0 ) return 1.0; return texture2DCompare( m, q.xy, q.z ); }\n#endif';
   let oblD = null, obl = null; const oblSence = () => { if (!obl && oblD && oblD.clouds) { obl = oblD.clouds; oblD = null; } return obl; };   // (js/world.js' one uniform for every world; the world itself is not held on to)
   const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
-    const prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
+    const ena = kljuc !== 'glina' && API.LOD.tier === 1, prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
     m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader; const ob = oblSence(); sh.uniforms.tpJ = ob ? ob.K : { value: 1 };
       if (list) { const L = C.lights_lambert_vertex, k = L.lastIndexOf('vLightFront += saturate( dotNL )'); v = v.replace('#include <lights_lambert_vertex>', () => L.slice(0, k) + L.slice(k).replace('saturate( dotNL )', 'saturate( dotNL * ' + (1 - list).toFixed(3) + ' + ' + list.toFixed(3) + ' )')); }
       else { sh.uniforms.tpN = { value: pege() }; sh.uniforms.tpCar = U.uCar; v = 'varying vec2 vTpW;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTpW = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
@@ -209,9 +209,9 @@
           ' ).rgb; float tpD = smoothstep( 2.2, 4.2, distance( vTpW, tpCar.xz ) ); vec2 tpX = ( tpT.rg - 0.5 ) * 1.7 * tpD; tpO = directionalShadowMatrix[ 0 ] * vec4( tpX.x, 0.0, tpX.y, 0.0 ); tpP = tpT.b * 0.62 * tpD; }\n#endif'); }
       if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + nebo.toFixed(2) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
       f = f.replace('#include <shadowmask_pars_fragment>', () => mask(C.shadowmask_pars_fragment)).replace('#include <lights_fragment_begin>', () => mask(C.lights_fragment_begin));
-      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + TPG);
+      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + (ena ? TPG.replace('if ( tpJ > TPJ ) return getShadow( m, s, b, r, c ); ', '') : TPG));   // (ena: SREDNJA's leaves and bank, whose own pattern hides a shadow's hard edge, take one look at the shadow map in place of five or seventeen)
       sh.fragmentShader = '#define TPJ ' + (ob ? ob.k0 * 0.5 : 0.5).toFixed(5) + '\nuniform float tpJ;\nvec4 tpO = vec4( 0.0 );\nfloat tpP = 0.0;\nfloat tpS( float s ) { return mix( tpJ > TPJ ? ' + dno.toFixed(3) + ' : ' + Math.max(dno, list ? 0 : 0.5).toFixed(3) + ', 1.0, max( s, tpP ) ); }\n' + f; sh.vertexShader = v; };
-    m.customProgramCacheKey = () => 'tapiniSonce|' + kljuc; return m;
+    m.customProgramCacheKey = () => 'tapiniSonce|' + (ena ? 'ena|' : '') + kljuc; return m;
   };
   const listMat = (out, low) => {
     const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map: listje(low), vertexColors: true, side: THREE.DoubleSide }), out.dyn.ouCut)), cut = m.onBeforeCompile, N = low ? '512.0' : '1024.0';
@@ -372,9 +372,6 @@
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, a = n1(i, j), b = n2(i, j), c = n3(i, j), d = n4(i, j), l = 0.6 + b * 0.4 + c * 0.5, r = sstep(0.62, 0.82, ril(i, j) + (c - 0.5) * 0.3), k = 0.72 + a * 0.2 + b * 0.18 + c * 0.2 + (d - 0.5) * 0.22 - 0.26 * r, w = b * 0.6 + a * 0.4;
       F[o] = 0.1 * l; F[o + 1] = 0.085 * l; F[o + 2] = 0.045 * l; F[o + 3] = 0.12 + 0.2 * c;
       E[o] = lerp(0.46, 0.39, w) * k; E[o + 1] = lerp(0.315, 0.3, w) * k; E[o + 2] = lerp(0.19, 0.215, w) * k; E[o + 3] = 1; }
-    // (28. 12. 2026) its surface: clods, crumbs and the rills' little banks, lit from one side; a thin green film where the water keeps it damp
-    { const hh = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const c = n3(i, j), d = n4(i, j); hh[j * N + i] = 1.5 * Math.abs(2 * n2(i, j) - 1) + 0.9 * Math.abs(2 * c - 1) + 0.42 * d - 1.1 * sstep(0.62, 0.82, ril(i, j) + (c - 0.5) * 0.3); }
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = j * N + i, l = clamp(1 + (low ? 0.5 : 0.85) * (hh[o] - hh[j * N + W(i + 1)] + hh[W(j + 1) * N + i] - hh[o]) , 0.5, 1.5), z = sstep(0.62, 0.74, n1(i, j) * 0.45 + n3(i, j) * 0.35 + n4(i, j) * 0.2) * 0.5; for (let k = 0; k < 3; k++) E[o * 4 + k] = lerp(E[o * 4 + k], [0.2, 0.25, 0.1][k], z) * l; } }
     const zig = (part, cx, cy, r, a, ton, h) => { const q = LP[part], ca = Math.cos(a) / (2 * r), sa = Math.sin(a) / (2 * r), K = SN / 1024;
       for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ca + dy * sa + 0.5, v = dy * ca - dx * sa + 0.5; if (u < 0.01 || v < 0.01 || u > 0.99 || v > 0.99) continue;
         const m = (Math.floor((q[1] + q[3] * v) * K) * SN + Math.floor((q[0] + q[2] * u) * K)) * 4, s = S[m + 3]; if (s < 0.3) continue;
@@ -395,7 +392,7 @@
     m.onBeforeCompile = (sh) => { sh.uniforms.tG = { value: q.E };
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGoz = aGoz;');   // (ahead of the lines that place the points: those stay three.js's own, so js/perf-mesta.js draws only the part in view)
       sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\n' + sh.fragmentShader
-        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); zG.rgb *= 1.0 - 0.5 * smoothstep(0.16, 0.4, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
+        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
         .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = senca5(sh.fragmentShader); };
     return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'breg' + (low ? 1 : 0) });
   }
@@ -466,7 +463,7 @@
         const sto = R() < 0.4, r = (foot ? 0.16 : 0.12) + 0.42 * Math.pow(R(), 3); kepa(LC.get(P[0], P[2]), P, r, sto ? mul3([0.7, 0.7, 0.72], 0.8 + R() * 0.4) : mul3([0.82, 0.58, 0.36], 0.75 + R() * 0.4)); }
       // the trunk that came down with it, its root end lower
       const A = at(s0 - w * 0.55, bl + 1.5), B = at(s0 + w * 0.25, bl + 5.6), g = LC.get(A[0], A[2]), d = nrm(vs(B, 1, A, -1)), U = nrm(kri(d, GOR)), Y = kri(U, d), n = 5; A[1] += 0.34; B[1] += 0.24;
-      for (let j = 0; j < n; j++) { const p = (q, C, r) => vs(C, 1, vs(U, Math.cos(q), Y, Math.sin(q)), r), a = j / n * TAU, b = (j + 1) / n * TAU, na = vs(U, Math.cos(a), Y, Math.sin(a)), nb = vs(U, Math.cos(b), Y, Math.sin(b)), c = [0.78, 0.62, 0.46], q = [p(a, A, 0.42), p(b, A, 0.42), p(b, B, 0.27), p(a, B, 0.27)], k = [luv('lub', j / n, 0.3), luv('lub', (j + 1) / n, 0.3), luv('lub', (j + 1) / n, 0.98), luv('lub', j / n, 0.98)];
+      for (let j = 0; j < n; j++) { const p = (q, C, r) => vs(C, 1, vs(U, Math.cos(q), Y, Math.sin(q)), r), a = j / n * TAU, b = (j + 1) / n * TAU, na = vs(U, Math.cos(a), Y, Math.sin(a)), nb = vs(U, Math.cos(b), Y, Math.sin(b)), c = [0.78, 0.62, 0.46], q = [p(a, A, 0.42), p(b, A, 0.42), p(b, B, 0.27), p(a, B, 0.27)], k = [luv('gol', j / n, 0.1), luv('gol', (j + 1) / n, 0.1), luv('gol', (j + 1) / n, 0.95), luv('gol', j / n, 0.95)];
         g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
       for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('gol', 0.5, 0.5), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
   }
