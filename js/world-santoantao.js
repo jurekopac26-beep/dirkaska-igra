@@ -551,6 +551,13 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
         const V = [1.571, 3.665, 5.76].map(d => { const u = Math.cos(d + w) * 2 * s, v = Math.sin(d + w) * 2 * s; return [X + px * u + qx * v, Y + qy * v, Z + pz * u + qz * v]; }), T3 = [1.571, 3.665, 5.76].map(d => [K4 + 0.5 + Math.cos(d), 0.5 + Math.sin(d)]);
         g.triON(V[0], V[1], V[2], nn, nn, nn, [X - nx, Y - ny, Z - nz], cc, cc, cc, T3[0], T3[1], T3[2]);
       } };
+    // a furcraea's flower stalk, 4.5-7 m high (a plant flowers once and dies, so only the odd one has it): a slim pole, from its middle up loose drooping branches with pale flowers
+    const RF = rng(7719), stalk = (g, x, y, z) => { const H = 4.5 + RF() * 2.5, a0 = RF() * TAU, lx = (RF() - 0.5) * 0.09, lz = (RF() - 0.5) * 0.09, pt = (t) => [x + lx * H * t * t, y + H * t, z + lz * H * t * t], up = [0, 1, 0], c0 = [0.42, 0.42, 0.27], c1 = [0.6, 0.58, 0.4], n = low ? 8 : 20; g.dUV = [2, 0];
+      const top = pt(1), V = [0, 1, 2].map(k => { const a = a0 + k / 3 * TAU; return [[x + Math.cos(a) * 0.13, y, z + Math.sin(a) * 0.13], [Math.cos(a), 0.35, Math.sin(a)]]; });
+      for (let k = 0; k < 3; k++) { const A = V[k], B = V[(k + 1) % 3]; g.triON(A[0], B[0], top, A[1], B[1], up, [x, y, z], c0, c0, c1); }
+      for (let k = 0; k < n; k++) { const t = 0.42 + 0.56 * (k + RF() * 0.6) / n, P = pt(t), a = a0 + k * 2.4 + RF() * 0.5, l = H * 0.17 * (1.12 - t) * (1.5 + RF() * 0.6), ux = Math.cos(a), uz = Math.sin(a), w = low ? 0.12 : 0.085, s = 0.86 + RF() * 0.28, T = [P[0] + ux * l, P[1] + l * 0.22, P[2] + uz * l], N = [ux * 0.4, 0.9, uz * 0.4], f = [0.66 * s, 0.67 * s, 0.47 * s];
+        g.triON(P, [T[0] - uz * w, T[1], T[2] + ux * w], [T[0] + uz * w, T[1] - 0.1, T[2] - ux * w], N, N, N, [P[0], P[1] - 9, P[2]], c1, f, f);
+        if (!low) g.triON([P[0] + ux * l * 0.55, P[1] + l * 0.15, P[2] + uz * l * 0.55], [T[0] + ux * 0.1, T[1] + 0.12, T[2] + uz * 0.1], [T[0] - ux * 0.05, T[1] - 0.3, T[2] - uz * 0.05], N, N, N, [P[0], P[1] - 9, P[2]], c1, f, f); } };
     for (const [b, L] of K) {
       const x = b[0], z = b[2], g = ch.get(x, z), d = vrNear(x, z).d, q = 0.88 + R() * 0.24, w = L.r;
       if (L.n === 5) {   // grass: thin blades leaning out, the middle ones upright
@@ -560,6 +567,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
         const o = base.get(at(b)), y = L.y - 0.12, l = Math.max(0.42, (o ? o.r : w * 2) * 1.25), a0 = R() * TAU, g1 = ag1[Math.floor(R() * 2)]; g.dUV = [2, 0];
         for (const [n, e, f] of low ? [[6, 0.7, 1]] : [[7, 0.42, 1], [5, 0.98, 0.95]]) for (let k = 0; k < n; k++) { const a = a0 + (k + (n === 5 ? 0.5 : 0)) / n * TAU + (R() - 0.5) * 0.3, el = e + (R() - 0.5) * 0.24, s = (0.88 + R() * 0.24) * q, c = n === 7 && R() < 0.14 ? dry : g1;
           blade(g, x, y + 0.03, z, a, 0.05, Math.cos(el) * l * f, Math.sin(el) * l * f, 0.05 + l * 0.035, ag0.map(v => v * s), c.map(v => v * s), 0.35); }
+        if (d > 11 && RF() < 0.2) stalk(g, x, y, z);
       } else if (!hearts.has(at(b)) && R() < (d < 13 ? 0.7 : 0.5)) {   // a low bush (of the old cushions somewhat more than a half, each larger)
         const c = bush[Math.floor(R() * 4)]; shrub(g, x, L.y + 0.02, z, w * 1.25, L.h * 1.15, [c[0] * q, c[1] * q, c[2] * q]);
       }
@@ -623,7 +631,7 @@ float saFog( float d, float n, float f ) {   // the haze d m away: the fog's own
     m.customProgramCacheKey = () => key + 'saHz'; return m;
   }
   const SA_FAR = `
-uniform sampler2D saRockT, saClumpT, saDemT, saLcT; uniform vec4 saDemB, saLcB; uniform float saFS;
+uniform sampler2D saRockT, saClumpT, saDemT, saLcT, saLnT; uniform vec4 saDemB, saLcB; uniform float saFS;
 varying vec4 vSaP; varying vec3 vSaN, vSaL;
 float saInside( vec2 w ) { vec2 e = min( w, 1.0 - w ); return smoothstep( 0.0, 0.03, min( e.x, e.y ) ); }
 vec3 saFarLook( vec3 c ) {
@@ -638,6 +646,7 @@ vec3 saFarLook( vec3 c ) {
   float ao = mix( 1.0, 0.55 + 0.6 * dm.a, dmI );   // (saFarTex: how much of the sky a place sees, less where a ridge stands before the sun)
   vec3 cl = mix( texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb, mix( texture2D( saClumpT, p.xy / ( 52.0 * saFS ) ).rgb, texture2D( saClumpT, p.zy / ( 52.0 * saFS ) ).rgb, ax ), 1.0 - smoothstep( 0.68, 0.84, N.y ) );   // (on the steep seen from the side, not stretched down it)
   vec2 wl = ( p.xz + ( mid.rg - 0.5 ) * 26.0 - saLcB.xy ) * saLcB.zw; vec3 lc = texture2D( saLcT, wl ).rgb * saInside( wl );   // (r woods, g shrubs, b bare or built)
+  float fd = smoothstep( 0.3, 0.62, 1.0 - texture2D( saLcT, wl ).a ) * saInside( wl ) * step( saFS, 1.5 );   // (the terraced fields of the valleys)
   float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c = mix( c, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * 0.9;   // (the near ground's hue)
   vec3 c0 = max( c, 0.01 ); float cr = ( 1.0 - smoothstep( 0.015, 0.085, abs( rib - 0.5 ) ) ) * st;   // (cr: the gullies between the ribs)
   c *= 1.0 + ( big.g - 0.5 ) * 0.55 + ( mid.g - 0.5 ) * 0.45;   // (patches as strong as the satellite's: about +-15 %)
@@ -650,6 +659,17 @@ vec3 saFarLook( vec3 c ) {
   float rk = ( 1.0 - smoothstep( 0.7, 0.92, N.y ) ) * smoothstep( 0.1, 0.22, f ) * ( 1.0 - smoothstep( 0.72, 0.98, f ) ) * smoothstep( 0.42, 0.62, h * 0.55 + mid.g * 0.35 + ( rib - 0.45 ) * 0.9 );
   vec3 q = mix( texture2D( saRockT, vec2( p.x, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, texture2D( saRockT, vec2( p.z, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, ax );
   c = mix( c, mix( vec3( 0.36, 0.335, 0.31 ), vec3( 0.49, 0.415, 0.34 ), h ) * ( 0.36 + 1.28 * q.r ) * ( 0.6 + 0.4 * smoothstep( 0.12, 0.36, f ) ), rk * 0.9 * ( 1.0 - 0.6 * sh ) );   // (ledges of basalt, in shade at their foot)
+  if ( fd > 0.0 ) {   // the terraces: level strips held by dry stone walls along the contours, a wall every 4 m of height, each strip in plots of its own crop (cane, bananas, stubble, the turned soil)
+    float ty = p.y / 4.0 + ( mid.b - 0.5 ) * 0.9, ti = floor( ty ), tf = ty - ti, tu = ( ax > 0.5 ? p.z : p.x ) / 21.0 + fract( ti * 0.618 ) * 7.0 + ( mid.r - 0.5 ) * 0.8, fu = abs( fract( tu ) - 0.5 ), th = fract( sin( ti * 12.9898 + floor( tu ) * 78.233 ) * 43758.5453 );
+    float nr = 1.0 - smoothstep( 420.0, 1300.0, length( cameraPosition - p ) ), sl = smoothstep( 0.01, 0.06, 1.0 - N.y ) * nr, wa = smoothstep( 0.0, 0.05, tf ) * ( 1.0 - smoothstep( 0.24, 0.34, tf ) );
+    vec3 cr0 = th < 0.4 ? vec3( 0.36, 0.4, 0.235 ) : th < 0.62 ? vec3( 0.27, 0.33, 0.2 ) : th < 0.84 ? vec3( 0.5, 0.455, 0.32 ) : vec3( 0.41, 0.33, 0.255 );
+    cr0 *= ( 0.7 + 0.6 * cl.r ) * ( 1.0 - 0.4 * smoothstep( 0.84, 1.0, tf ) * sl ) * ( 1.0 - 0.35 * smoothstep( 0.44, 0.49, fu ) * nr );   // (in the shade of the wall above; the bank between two plots)
+    c = mix( c, mix( cr0, vec3( 0.3, 0.275, 0.25 ) * ( 0.55 + 0.9 * q.r ), wa * sl ), fd * 0.9 );
+  }
+  if ( saFS < 1.5 ) { vec2 ws = ( p.xz - saLcB.xy ) * saLcB.zw; vec3 li = texture2D( saLnT, ws ).rgb * saInside( ws );
+    c = mix( c, l * vec3( 0.5, 0.62, 0.42 ) * ( 0.6 + 0.8 * cl.r ), smoothstep( 0.1, 0.6, li.b + ( cl.g - 0.5 ) * 0.35 * step( 0.05, li.b ) ) * 0.75 );   // (the green, damp bed of a ribeira)
+    c = mix( c, vec3( 0.3, 0.275, 0.25 ), li.g * 0.7 );
+    c = mix( c, vec3( 0.62, 0.55, 0.45 ), smoothstep( 0.2, 0.8, li.r ) * 0.85 ); }   // (the trodden mule tracks)
   return c0 * pow( max( c / c0, 0.05 ), vec3( 1.45 ) ) * lit * ao * mix( vec3( 0.88, 0.98, 1.16 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.62, 1.08, lit * ao ) );   // (stronger than life, for the haze takes half of it)
 }
 `;
@@ -658,7 +678,7 @@ vec3 saFarLook( vec3 c ) {
     mesh.onBeforeRender = function (r, sc) { old.apply(this, arguments); if (sc && sc.fog) hz.value.set(sc.fog.near, sc.fog.far); };
     g.setAttribute('aP', new THREE.BufferAttribute(Float32Array.from(P0), 3));
     m.onBeforeCompile = (sh, r) => { base(sh, r);
-      Object.assign(sh.uniforms, { saRockT: { value: t.rock }, saClumpT: { value: t.clump }, saDemT: { value: tx.dem }, saLcT: { value: tx.lc }, saDemB: { value: tx.demB }, saLcB: { value: tx.lcB }, saFS: { value: k }, saHz: hz });
+      Object.assign(sh.uniforms, { saRockT: { value: t.rock }, saClumpT: { value: t.clump }, saDemT: { value: tx.dem }, saLcT: { value: tx.lc }, saLnT: { value: tx.ln }, saDemB: { value: tx.demB }, saLcB: { value: tx.lcB }, saFS: { value: k }, saHz: hz });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP;\nuniform vec2 saHz;\nuniform float saFS;\nvarying vec4 vSaP;\nvarying vec3 vSaN, vSaL;\n' + SA_FOG)
         .replace('vHz = aHz;', `{ vec3 sc = - vec3( dot( viewMatrix[ 3 ].xyz, viewMatrix[ 0 ].xyz ), dot( viewMatrix[ 3 ].xyz, viewMatrix[ 1 ].xyz ), dot( viewMatrix[ 3 ].xyz, viewMatrix[ 2 ].xyz ) ), sd = aP - sc; float sD = max( 1.0, length( sd ) ), sF = projectionMatrix[ 3 ][ 2 ] / ( projectionMatrix[ 2 ][ 2 ] + 1.0 );
     if ( saFS < 1.5 && sD < 171.0 && length( sd.xz ) > 80.0 ) transformed = sc + sd * ( ( sF - 75.0 ) / sD );   // (only the cells right under the camera stay gathered there: a cell is 69 m across)
@@ -682,9 +702,15 @@ vec3 saFarLook( vec3 c ) {
       const i0 = Math.max(0, i - 1), i1 = Math.min(D.nx - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(D.nz - 1, j + 1);
       const gx = (H[j * D.nx + i1] - H[j * D.nx + i0]) / ((i1 - i0) * D.cell), gz = (H[j1 * D.nx + i] - H[j0 * D.nx + i]) / ((j1 - j0) * D.cell), l = Math.hypot(gx, 1, gz);
       a[k * 4] = byte(0.5 - gx / l / 2); a[k * 4 + 1] = byte(0.5 + 0.5 / l); a[k * 4 + 2] = byte(0.5 - gz / l / 2); a[k * 4 + 3] = byte(sky(i, j, H[k])); }
-    for (let j = 0, k = 0; j < C.nz; j++) for (let i = 0; i < C.nx; i++, k++) { const c = vrLC(C.x0 + (i + 0.5) * C.cell, C.z0 + (j + 0.5) * C.cell); b[k * 4] = c === 1 ? 255 : 0; b[k * 4 + 1] = c === 2 ? 255 : 0; b[k * 4 + 2] = c === 3 || c === 4 ? 255 : 0; b[k * 4 + 3] = 255; }
+    for (let j = 0, k = 0; j < C.nz; j++) for (let i = 0; i < C.nx; i++, k++) { const c = vrLC(C.x0 + (i + 0.5) * C.cell, C.z0 + (j + 0.5) * C.cell); b[k * 4] = c === 1 ? 255 : 0; b[k * 4 + 1] = c === 2 ? 255 : 0; b[k * 4 + 2] = c === 3 || c === 4 ? 255 : 0; b[k * 4 + 3] = c === 6 ? 0 : 255; }   // (alpha: 1 but on the fields)
+    // the lines of OpenStreetMap on the land cover's box, ~2 m to a texel (red: the mule tracks and paths, green: the walls round the fields, blue: the streams' beds)
+    const cv = document.createElement('canvas'), W = 1024, K = W / (C.nx * C.cell); cv.width = W; cv.height = Math.round(C.nz * C.cell * K); const x2 = cv.getContext('2d');
+    x2.fillStyle = '#000'; x2.fillRect(0, 0, cv.width, cv.height); x2.globalCompositeOperation = 'lighter'; x2.lineJoin = x2.lineCap = 'round';
+    const lines = (L, col, w, shut) => { x2.strokeStyle = col; x2.lineWidth = w * K; for (const q of L || []) { x2.beginPath(); for (let k = 0; k < q.length; k += 2) x2.lineTo((q[k] - C.x0) * K, (q[k + 1] - C.z0) * K); if (shut) x2.closePath(); x2.stroke(); } };
+    lines(def.poti, '#f00', 3.4); lines(def.njive, '#0f0', 3, 1); lines(def.potoki, '#006', 26); lines(def.potoki, '#009', 9);
+    const ln = new THREE.CanvasTexture(cv); ln.flipY = false; ln.minFilter = ln.magFilter = THREE.LinearFilter; ln.generateMipmaps = false; ln.wrapS = ln.wrapT = THREE.ClampToEdgeWrapping;
     const tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t; };
-    return { dem: tex(a, D.nx, D.nz), demB: new THREE.Vector4(D.x0 - D.cell / 2, D.z0 - D.cell / 2, 1 / (D.nx * D.cell), 1 / (D.nz * D.cell)), lc: tex(b, C.nx, C.nz), lcB: new THREE.Vector4(C.x0, C.z0, 1 / (C.nx * C.cell), 1 / (C.nz * C.cell)) };
+    return { dem: tex(a, D.nx, D.nz), demB: new THREE.Vector4(D.x0 - D.cell / 2, D.z0 - D.cell / 2, 1 / (D.nx * D.cell), 1 / (D.nz * D.cell)), lc: tex(b, C.nx, C.nz), ln, lcB: new THREE.Vector4(C.x0, C.z0, 1 / (C.nx * C.cell), 1 / (C.nz * C.cell)) };
   }
   // the road's cobbles: the dark basalt stones of the island's roads (~16 cm, hand laid in rows across the road): saGroundTex, `cob`, 9.6 m of road
   // to one picture (API.saCobble: for the other cobbled roads)
@@ -1309,7 +1335,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
        the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(saFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     if (FAR && LOD.tier > 0) { let near = 0, tx = null;   // (the far slopes' look: this mesh's at once, the valley's as soon as js/world-dolina-bt.js has made it, before it first moves it)
-      FAR.upd = (F, cam) => { API.irFarUpdate(F, cam); showSmall(cam); if (near || !cam) return; if (!tx) { tx = saFarTex(def, caGround); out.ownTex.push(tx.dem, tx.lc); saFar(F.mesh, F.P0, 2.6, tx); }
+      FAR.upd = (F, cam) => { API.irFarUpdate(F, cam); showSmall(cam); if (near || !cam) return; if (!tx) { tx = saFarTex(def, caGround); out.ownTex.push(tx.dem, tx.lc, tx.ln); saFar(F.mesh, F.P0, 2.6, tx); }
         const d = root.children.find(c => c.name === 'dolina'); if (d) { near = 1; saFar(d, d.geometry.attributes.position.array, 1, tx); } }; }
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);

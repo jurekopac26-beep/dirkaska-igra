@@ -107,6 +107,20 @@ Osnova je krog 2 (veja `proge/santoantao-videz2-2512`), prenesen na svež `main`
 - **Hitrost na NIZKI**, isti računalnik, stoječ avto, mediana dveh izmenjav, prej → zdaj: 475 m 96 → 98 ms, 1205 m 108 → 110 ms, 3000 m 103 → 102 ms, 3640 m 108 → 106 ms (v šumu meritve); klici enaki (107–111), trikotnikov 2 % manj, geometrij 427 in tekstur 51 kot prej.
 - **Pogledano**: podnevi 475, 1205, 2530, 3000 in 3640 m; v dežju 475, 1205, 3000 in 3640 m; ob mraku 1205 in 3000 m; NIZKA 475 in 3000 m. V dežju je razlika majhna. Ni pogledano: ponoči in celotna proga.
 
+## Videz, krog 4: značaj kraja (28. 12. 2026)
+
+Osnova je krog 3 (`2c443bf77`). Spremenjeni sta `js/world-santoantao.js` in `js/tracks/santoantao.js` (samo novi podatki za risanje: `poti`, `potoki`, `njive`); os, širine, višine, zidovi, trki in lege predmetov so enaki.
+
+- **Terasasta polja v dolinah** (samo višje kakovosti): na daljnih pobočjih so njive zdaj narisane kot terase s kamnitimi zidki po plastnicah (zidek na 4 m višine, ocena), parcele v različnih zelenih in strniščnih odtenkih. Prej jih na daljnih pobočjih ni bilo. Lege: raba tal WorldCover in obrisi njiv OSM.
+- **Poti in struge** (samo višje kakovosti): 57 mulatjer, stez in cest ter 23 strug na resničnih legah iz OpenStreetMap. Najbolj se vidijo v prvih 300 m in pri 4800 m.
+- **Cvetna stebla furkrej** (vse kakovosti): približno petina agav, ki so več kot 11 m od osi, ima 4,5–7 m visoko razvejano cvetno steblo. Višina po virih o vrsti (do 7,5–8 m); delež cvetočih je ocena.
+- **Viri**: OpenStreetMap; terase s kamnitimi zidki na otoku: [UN News](https://news.un.org/en/story/2023/01/1132702); furkreja: na otoku raste v večjih sestojih ([članek »Cap Verde and its succulents«, 2015](https://cactus-aventures.com/Articles%20of%20interest/Other%20Succulents%20PDF's/Cap%20Verde%20and%20its%20succulents_Cact-Av%20ENG108-2015..pdf)), steblo do 7,5 m ([Wikipedia](https://www.wikipedia.org/wiki/Mauritius_Hemp)) oziroma do 8 m ([Kanarski register vrst](https://www3.gobiernodecanarias.org/aplicaciones/redexos/especies/130/pdf)). Viri so bili brani prek povzetkov iskanja, ker so strani iz okolja nedosegljive. Fotografij ni bilo.
+- **Ni dodano**: od vetra nagnjena drevesa (za ta otok ni najdenega vira); gostejši oblak na grebenu (izbira uporabnika, skupna datoteka).
+- **Hitrost na NIZKI**, isti računalnik, stoječ avto, mediana treh izmenjav, `main` → zdaj: 475 m 103 → 98 ms, 1205 m 109 → 112 ms, 3000 m 119 → 106 ms, 3640 m 118 → 111 ms; klici 120/115/109/111 → 111/108/107/108.
+- **Pogledano**: podnevi in v dežju 60, 150, 250, 4100 in 4800 m, podnevi še 1500, 2250, 3300 in 5000 m. V dežju je razlika majhna, daljna pobočja zakrije megla. Ni pogledano: mrak, noč in celotna proga.
+- **Še šibko**: velika daljna pobočja (1500–2250 in 4700–4800 m) so še vedno precej enolična.
+- **Orodje**: `poti`, `potoki` in `njive` so izpeljani iz OSM z enkratno skripto; `tools/santoantao/build.py` jih še ne zapisuje, zato jih je treba ob novem zagonu orodja ohraniti.
+
 ## Tretja faza (23. 12. 2026)
 
 Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).
