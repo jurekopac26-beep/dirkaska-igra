@@ -148,3 +148,43 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 | 2700 m | 55,7 → 57,1 | +2,5 % | 75,3 → 78,4 | +4,1 % | 99 → 111; 117 → 137 | 423 → 385; 505 → 393 |
 
 **Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 474 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`). Drugi brskalniški izidi so v oddaji na tabli.
+
+### Krog 5: materiali od blizu (28. 12. 2026)
+
+**Kaj je drugače iz kamere za avtom:**
+- Tla: v nižjih delih, kjer je zastajala voda, je skorja razpokana v mnogokotnike s svetlejšim, slanim robom; vmes ostane zbit melj. Najbolj se vidi ob cesti na 330, 1240 in 1500 m.
+- Glineni zidovi: v ometu slama in drobne razpoke, zakrpana mesta; kjer je omet tanek, se vidijo posamezne opeke 40 × 10 cm.
+- Ravne ilovnate strehe: razpoke, krpe in neenakomerni odtenki namesto enobarvne ploskve.
+- Žgana opeka: večje razlike med opekami. Betonske ograje: drobne pore. Krošnje: manjši listi (6 do 13 cm), manj lis.
+
+**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): takirji v delti Amu Darje so trdi in mnogokotno razpokani, slana skorja je debela 1 do 2 cm (Singer in drugi, Mitt. IAG BOKU 13, 99–116); omet iz blata in sesekljane slame na srednjeazijskih zemljenih stavbah (UCL, projekt Merv; **velja za Merv, ne posebej za Hivo**). **Približek:** da so prav ta tla ob progi razpokana, lega in velikost razpok (okoli 40 cm), lega krp in razpok na zidovih in strehah, pore v betonu.
+
+**Izvedba:** vse je narisano v obstoječe teksture proge, brez novih branj teksture. Na SREDNJI in VISOKI imajo mehke senčice pod rastlinami in ob ograji svojo preprosto snov, za katero se sonce in senca ne računata; to prihrani okoli 2 ms in doda do 5 klicev. Potek, širine, višine, fizika in skupne datoteke so nespremenjeni.
+
+**Čas sličice, `main` (593f2a6db) → zdaj** (stoječ avto brez drugih avtov, kamera za avtom, 480 × 270, sence, programsko risanje, izmenični zagoni, vedno riše samo ena stran, mediana 7 krogov, kjer je bilo zdaj več kot 5 % počasneje, pa 21; na telefonu ni merjeno):
+
+| Suho | NIZKA, ms | SREDNJA, ms | VISOKA, ms | Klici na VISOKI |
+|---|---|---|---|---|
+| 0 m | 54,8 → 55,7 (+1,6 %) | 60,7 → 60,5 (−0,3 %) | 75,8 → 77,4 (+2,1 %) | 143 → 177 |
+| 330 m | 52,8 → 54,2 (+2,7 %) | 57,3 → 57,4 (+0,2 %) | 73,3 → 75,6 (+3,1 %) | 119 → 164 |
+| 900 m | 54,3 → 52,0 (−4,2 %) | 56,5 → 53,7 (−5,0 %) | 72,0 → 71,9 (−0,1 %) | 123 → 157 |
+| 1240 m | 52,0 → 48,2 (−7,3 %) | 55,0 → 53,2 (−3,3 %) | 70,0 → 72,0 (+2,9 %) | 123 → 139 |
+| 1500 m | 52,2 → 47,0 (−10,0 %) | 56,6 → 53,2 (−6,0 %) | 72,2 → 72,7 (+0,7 %) | 134 → 144 |
+| 1950 m | 55,0 → 48,6 (−11,6 %) | 60,3 → 54,1 (−10,3 %) | 76,6 → 71,9 (−6,1 %) | 138 → 158 |
+| 2100 m | 49,0 → 46,9 (−4,3 %) | 53,7 → 50,7 (−5,6 %) | 73,5 → 74,5 (+1,4 %) | 115 → 140 |
+| 2400 m | 52,4 → 54,1 (+3,2 %) | 58,8 → 57,9 (−1,5 %) | 77,8 → 80,9 (+4,0 %) | 136 → 183 |
+| 2700 m | 50,2 → 52,8 (+5,2 %) | 57,8 → 58,5 (+1,2 %) | 78,4 → 80,4 (+2,6 %) | 118 → 143 |
+
+| Dež | NIZKA, ms | SREDNJA, ms | VISOKA, ms | Klici na VISOKI |
+|---|---|---|---|---|
+| 0 m | 56,9 → 59,5 (+4,6 %) | 59,7 → 59,6 (−0,2 %) | 78,2 → 78,7 (+0,6 %) | 138 → 173 |
+| 330 m | 55,9 → 56,1 (+0,4 %) | 52,9 → 53,9 (+1,9 %) | 80,8 → 81,7 (+1,1 %) | 118 → 163 |
+| 900 m | 54,9 → 52,7 (−4,0 %) | 50,6 → 49,4 (−2,4 %) | 80,5 → 78,9 (−2,0 %) | 112 → 142 |
+| 1240 m | 53,4 → 50,4 (−5,6 %) | 51,8 → 51,1 (−1,4 %) | 79,4 → 82,1 (+3,4 %) | 125 → 142 |
+| 1500 m | 52,8 → 49,1 (−7,0 %) | 55,5 → 52,9 (−4,7 %) | 77,7 → 79,2 (+1,9 %) | 124 → 136 |
+| 1950 m | 58,8 → 51,3 (−12,8 %) | 60,2 → 54,3 (−9,8 %) | 84,9 → 77,2 (−9,1 %) | 133 → 150 |
+| 2100 m | 51,3 → 49,5 (−3,5 %) | 52,8 → 49,4 (−6,4 %) | 76,3 → 76,5 (+0,3 %) | 118 → 143 |
+| 2400 m | 53,8 → 55,1 (+2,4 %) | 55,2 → 55,2 (+0,0 %) | 77,7 → 78,8 (+1,4 %) | 126 → 168 |
+| 2700 m | 54,9 → 56,8 (+3,5 %) | 57,8 → 58,8 (+1,7 %) | 76,5 → 76,9 (+0,5 %) | 121 → 146 |
+
+**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 477 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
