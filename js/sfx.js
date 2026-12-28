@@ -9,7 +9,7 @@ const Sfx = (function () {
   let eng = null, ai = [], squeal = null, rumble = null, wind = null, curbV = null, rainV = null, hiss = null, heli = null, echo = null;
   let gravel = null, spray = null, crowd = null, lastT = 0, pudPrev = false;
   let stands = null, jet = null, tun = null, stEcho = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
-  let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
+  let sirenV = null, radioV = null, roll = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
   function create(hint) { const g = createG(hint); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
@@ -36,6 +36,7 @@ const Sfx = (function () {
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = raw ? raw[i % raw.length] : Math.random() * 2 - 1;
     if (yield* rest()) return true;
+    while (!slice('spec:' + wkey('i4', false), specJob('i4', false), performance.now() + 2)) if (yield* rest()) return true;
     eng = engineVoice(1.0, false);
     if (yield* rest()) return true;
     ai = [engineVoice(0.28, true), engineVoice(0.22, true), engineVoice(0.18, true)];
@@ -50,7 +51,7 @@ const Sfx = (function () {
     echo = echoFx();
     gravel = noiseVoice('bandpass', 2600, 0.7); spray = noiseVoice('highpass', 1500, 0.5); crowd = crowdVoice();
     if (yield* rest()) return true;
-    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); stEcho = standFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
+    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); stEcho = standFx(); sirenV = sirenVoice(); radioV = radioBedVoice(); roll = noiseVoice('bandpass', 260, 0.7);   // (roll: the tyres on a dry road)
     master.gain.value = enabled ? volume : 0; bus.gain.value = running ? 1 : 0;   // (set meanwhile)
     return true;
   }
@@ -59,25 +60,67 @@ const Sfx = (function () {
     for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); }
     return c;
   }
+  /* ---------------- the tone of the vehicles ----------------
+     One line chooses how every vehicle sounds (TON): A lower and fuller, B very deep and rough, C as a road car from the factory, softer.
+       p the pitch of the firings; low the layer an octave under them (share of theirs); sub / half the orders under the firing frequency
+       (half: a bank's own); tilt how fast those over it fall; dr the clipper
+       lp / flr / top the exhaust's cut-off (never under flr Hz: a phone has to hear it idle; softly held over top), q its resonance
+       bd the body's resonance (pipe and silencer: Hz, dB, Q), bdD a diesel's, sd: slow() below; pk the character resonance's place
+       nk / nf the clatter's level and place; air the intake's growl under load; jit / rough how unsteady each cycle is at idle (cents,
+       share of the loudness); wh the turbo's whistle and other whines; ev the electric motors (pitch, cut-off Hz, level); roll the tyres
+       on a dry road
+       v / o each kind's volume (KITS / ENG): as loud as before the change (K-weighted: a drive through the gears, full throttle; C 1 dB
+       softer, the electric ones 2-3) */
+  const TON = 'A';
+  const TONI = {
+    A: { p: 0.92, low: 0.4, sub: 1.5, half: 1.6, tilt: 0.35, lp: 0.62, flr: 480, top: 1300, q: 0.7, dr: 1, bd: [170, 6, 0.8], bdD: [230, 6, 0.8], sd: 0.35, pk: 0.5, nk: 0.8, nf: 0.36, air: 0.05, jit: 26, rough: 0.12, wh: 0.5, ev: [0.55, 1400, 0.8], roll: 1,
+      v: { i4: 0.51, i3: 0.48, i6: 0.73, v8: 0.67, v10: 0.84, diesel: 0.92, i2: 0.37, i5: 0.58, flat4: 0.49, flat6: 0.7, rotary: 0.5, v8fp: 0.83, v8hi: 0.78, v8s: 0.7, v12: 0.98, i8s: 0.62, kart2t: 0.43, hybrid: 0.77 },
+      o: { v8: 0.78, v10: 1.47, i4: 0.72, i4t: 0.7, b4t: 0.72, i6t: 0.69, v6: 1.01, al4: 0.78, v8t: 0.85, v8r: 1.27 } },
+    B: { p: 0.78, low: 0.7, sub: 2.2, half: 2.4, tilt: 0.5, lp: 0.55, flr: 400, top: 900, q: 0.6, dr: 1.4, bd: [115, 8, 0.7], bdD: [180, 7, 0.7], sd: 0.25, pk: 0.36, nk: 1.1, nf: 0.27, air: 0.09, jit: 45, rough: 0.26, wh: 0.35, ev: [0.42, 900, 0.62], roll: 1.3,
+      v: { i4: 0.4, i3: 0.27, i6: 0.61, v8: 0.52, v10: 0.71, diesel: 0.88, i2: 0.21, i5: 0.46, flat4: 0.38, flat6: 0.58, rotary: 0.37, v8fp: 0.69, v8hi: 0.65, v8s: 0.52, v12: 0.88, i8s: 0.53, kart2t: 0.27, hybrid: 0.63 },
+      o: { v8: 0.6, v10: 1.18, i4: 0.55, i4t: 0.53, b4t: 0.57, i6t: 0.58, v6: 0.78, al4: 0.59, v8t: 0.69, v8r: 1.02 } },
+    C: { p: 1, low: 0.2, sub: 1.1, half: 1.2, tilt: 0.8, lp: 0.42, flr: 400, top: 800, q: 0.5, dr: 0.7, bd: [145, 4, 0.7], bdD: [210, 4, 0.7], sd: 0.85, pk: 0.42, nk: 0.45, nf: 0.3, air: 0.03, jit: 14, rough: 0.06, wh: 0.3, ev: [0.6, 1000, 0.8], roll: 1.15,
+      v: { i4: 0.56, i3: 0.46, i6: 0.75, v8: 0.76, v10: 0.73, diesel: 0.66, i2: 0.32, i5: 0.63, flat4: 0.48, flat6: 0.69, rotary: 0.52, v8fp: 0.73, v8hi: 0.71, v8s: 0.75, v12: 0.79, i8s: 0.63, kart2t: 0.39, hybrid: 0.77 },
+      o: { v8: 0.78, v10: 1.25, i4: 0.74, i4t: 0.71, b4t: 0.73, i6t: 0.69, v6: 0.91, al4: 0.79, v8t: 0.81, v8r: 1.08 } },
+  };
+  const T = TONI[TON];
+  const lpHold = (f) => f <= T.top ? Math.max(T.flr, f) : T.top + (f - T.top) * 0.3;   // (the higher the revs, the softer the top: no scream)
+  const jits = new WeakMap();
+  function jitter(ac) {   // the unsteadiness of the combustion, one slow random curve for all the voices of a context (each takes its share: a gain)
+    let s = jits.get(ac); if (s) return s;
+    const R = Core.rng(0x71c3), n = 6000, st = 60, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), a = Array.from({ length: n / st }, () => R() * 2 - 1);
+    for (let i = 0; i < n; i++) { const k = Math.floor(i / st), u = i / st - k, w = u * u * (3 - 2 * u); d[i] = a[k] * (1 - w) + a[(k + 1) % a.length] * w; }
+    s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = 0.1; s.start(ac.currentTime); jits.set(ac, s); return s;
+  }
+  function jitTo(ac, os) {   // its share (cents) on these oscillators' pitch
+    const g = ac.createGain(); g.gain.value = 0; jitter(ac).connect(g);
+    for (const o of os) { try { o.detune.automationRate = 'k-rate'; } catch (_) { } g.connect(o.detune); }
+    return g;
+  }
+  function bodyFilter(ac) { const f = ac.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = T.bd[0]; f.gain.value = T.bd[1]; f.Q.value = T.bd[2]; return f; }
+  // firings slower than ~130 a second (slw 0..1, fully below 40; a diesel's: its share sd) are too low for a small speaker:
+  // the pipe's body stronger and a little higher, and louder
+  const slow = (fire) => clamp((130 - fire) / 90, 0, 1), slowVol = (slw) => 1 + 0.5 * slw;
+  const bodyDb = (B, slw) => B[1] + 10 * slw, bodyHz = (B, slw) => B[0] * (1 + 0.6 * slw);
   /* ---------------- engines: each car's own character ----------------
      An engine type (ENG, by the car's model: CAR_ENG; the police cars a V8): its cylinders and how evenly they fire. One oscillator runs
-     at the engine's cycle (two turns of the crank: rpm / 120) with a wave of its first 48 harmonics: the firing order leaves the multiples
-     of the cylinder count strong (the firing frequency: cylinders x rpm / 120), an uneven one (a boxer's, a cross-plane V8's) the half
-     orders too, the burble. Over it a band of noise pulsed at the firing frequency (the exhaust's rasp), a turbo's whistle with its boost
+     at the engine's cycle (two turns of the crank: rpm / 120) with the wave of its firings one after another (w: the firing pattern of that
+     preset, KITS below; the firing frequency: cylinders x rpm / 120): an uneven one (a boxer's, a cross-plane V8's) has the half orders
+     too, the burble. It goes through the clipper, the silencer's low-pass and the pipe's body (T, above). Over it a band of noise pulsed at the firing frequency (the exhaust's rasp), a turbo's whistle with its boost
      and its blow-off when the throttle shuts, pops and bangs on the overrun (the rally car's anti-lag whenever it is off the throttle), a
      clack at every gear change and a blip on the way down. The electric car (ev) has no engine: only its motors' whine, rising with the
      speed. The other cars' engines (the three nearest) with the Doppler shift of their speed towards or away from the camera. */
   const ENG = {
-    i4: { cyl: 4, odd: 0.16, rasp: 0.55, lp: 1, turbo: 0, pops: 0.3 },                    // a four-cylinder (the retired hatch, p206): buzzy, rasping at the top
-    i4t: { cyl: 4, odd: 0.14, rasp: 0.4, lp: 0.9, turbo: 0.9, pops: 0.35 },               // a small turbo four (PICO TURBO): the whistle, the blow-off
-    b4t: { cyl: 4, odd: 0.4, rasp: 0.3, lp: 0.8, turbo: 1, pops: 0.35, burble: 0.75 },    // a turbo boxer (VORTEX 4WD): the flat-four's uneven burble
-    i6t: { cyl: 6, odd: 0.08, rasp: 0.3, lp: 1.1, turbo: 0.7, pops: 0.25 },               // a straight six with a turbo (KAZE RS): smooth, silky
-    v6: { cyl: 6, odd: 0.28, rasp: 0.6, lp: 1.25, turbo: 0, pops: 0.2 },                  // a mid-engined V6 (STREGA MR): a howl
-    al4: { cyl: 4, odd: 0.2, rasp: 0.65, lp: 0.95, turbo: 1.2, pops: 1, antiLag: 1 },     // the 80s rally car (BURJA R7): turbo and anti-lag bangs
-    v10: { cyl: 10, odd: 0.06, rasp: 0.85, lp: 1.5, turbo: 0, pops: 0.15 },               // the formula (ORKAN): a V10's scream
-    v8: { cyl: 8, odd: 0.55, rasp: 0.45, lp: 0.7, turbo: 0, pops: 0.45, burble: 0.9 },    // a cross-plane V8 (the police, VIHAR V8): its burble
-    v8t: { cyl: 8, odd: 0.5, rasp: 0.35, lp: 0.55, turbo: 0, pops: 0.3, burble: 0.8 },    // the trophy truck's big V8 (SAMUM 4x4): heavier, duller
-    v8r: { cyl: 8, odd: 0.08, rasp: 0.8, lp: 1.4, turbo: 0, pops: 0.2 },                  // a flat-plane racing V8 (TAIFUN LM): even firing, a hard scream
+    i4: { cyl: 4, w: 'i4', odd: 0.16, rasp: 0.55, lp: 1, turbo: 0, pops: 0.3 },                    // a four-cylinder (the retired hatch, p206): buzzy, rasping at the top
+    i4t: { cyl: 4, w: 'i4', odd: 0.14, rasp: 0.4, lp: 0.9, turbo: 0.9, pops: 0.35 },               // a small turbo four (PICO TURBO): the whistle, the blow-off
+    b4t: { cyl: 4, w: 'flat4', odd: 0.4, rasp: 0.3, lp: 0.8, turbo: 1, pops: 0.35, burble: 0.75 },    // a turbo boxer (VORTEX 4WD): the flat-four's uneven burble
+    i6t: { cyl: 6, w: 'i6', odd: 0.08, rasp: 0.3, lp: 1.1, turbo: 0.7, pops: 0.25 },               // a straight six with a turbo (KAZE RS): smooth, silky
+    v6: { cyl: 6, w: 'flat6', odd: 0.28, rasp: 0.6, lp: 1.25, turbo: 0, pops: 0.2 },                  // a mid-engined V6 (STREGA MR): a howl
+    al4: { cyl: 4, w: 'i5', odd: 0.2, rasp: 0.65, lp: 0.95, turbo: 1.2, pops: 1, antiLag: 1 },     // the 80s rally car (BURJA R7): turbo and anti-lag bangs
+    v10: { cyl: 10, w: 'v10', p: 0.85, odd: 0.06, rasp: 0.85, lp: 1.5, turbo: 0, pops: 0.15 },               // the formula (ORKAN): a V10's scream
+    v8: { cyl: 8, w: 'v8', odd: 0.55, rasp: 0.45, lp: 0.7, turbo: 0, pops: 0.45, burble: 0.9 },    // a cross-plane V8 (the police, VIHAR V8): its burble
+    v8t: { cyl: 8, w: 'v8s', odd: 0.5, rasp: 0.35, lp: 0.55, turbo: 0, pops: 0.3, burble: 0.8 },    // the trophy truck's big V8 (SAMUM 4x4): heavier, duller
+    v8r: { cyl: 8, w: 'v8fp', p: 0.9, odd: 0.08, rasp: 0.8, lp: 1.4, turbo: 0, pops: 0.2 },                  // a flat-plane racing V8 (TAIFUN LM): even firing, a hard scream
     ev: { cyl: 1, ev: 1, odd: 0, rasp: 0, lp: 1, turbo: 0, pops: 0 },                     // the electric motors (STRELA EV): no engine, their whine
   };
   const CAR_ENG = { p206: 'i4', pico: 'i4t', vortex: 'b4t', kaze: 'i6t', strega: 'v6', rally: 'al4', formula: 'v10', muscle: 'v8', truck: 'v8t', lm: 'v8r', ev: 'ev' };
@@ -85,19 +128,16 @@ const Sfx = (function () {
   let waves = {};
   function engWave(k) {   // the wave of one engine cycle (cached per type)
     if (waves[k]) return waves[k];
-    const E = ENG[k], H = 48, re = new Float32Array(H + 1), im = new Float32Array(H + 1), R = Core.rng(k.length * 131 + E.cyl * 7);
-    if (E.ev) { im[2] = 1; im[3] = 0.3; im[6] = 0.35; return (waves[k] = ctx.createPeriodicWave(re, im)); }   // (the whine: its note, a fifth over it and near its third harmonic; the oscillator runs at half the note)
-    for (let h = 1; h <= H; h++) {
-      const fire = h % E.cyl === 0, half = E.burble && h % (E.cyl / 2) === 0;
-      const a = (fire ? 1 : half ? E.burble * 0.7 : E.odd * (0.25 + 0.5 * R())) * (h <= E.cyl ? 1 : Math.pow(h / E.cyl, -1.15)), ph = R() * Math.PI * 2;
-      re[h] = a * Math.sin(ph); im[h] = a * Math.cos(ph);
-    }
-    return (waves[k] = ctx.createPeriodicWave(re, im));
+    const E = ENG[k];
+    if (E.ev) { const re = new Float32Array(7), im = new Float32Array(7); im[2] = 1; im[3] = 0.15; im[6] = 0.1; return (waves[k] = ctx.createPeriodicWave(re, im)); }   // (the whine: its note, faintly a fifth over it and its third harmonic; the oscillator runs at half the note)
+    const S = made('spec:' + wkey(E.w, false), specJob(E.w, false));   // (made ahead: createG the first, prep the rest)
+    return (waves[k] = ctx.createPeriodicWave(S.re, S.im));
   }
   function engineVoice(level, pan) {
     const o = ctx.createOscillator(); o.setPeriodicWave(engWave('i4'));
-    const sh = ctx.createWaveShaper(); sh.curve = shaperCurve(1.8);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 1.6;
+    const sh = ctx.createWaveShaper(); sh.curve = shaperCurve(1.8 * T.dr);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 1.6 * T.q;
+    const bd = bodyFilter(ctx), jg = jitTo(ctx, [o]);   // (the pipe's body; the combustion's unsteadiness)
     const out = ctx.createGain(); out.gain.value = 0;
     // the rasp: noise round three times the firing frequency, pulsed at it
     const ns = ctx.createBufferSource(); ns.buffer = noiseBuf; ns.loop = true; ns.playbackRate.value = 0.8 + Math.random() * 0.3;
@@ -109,44 +149,45 @@ const Sfx = (function () {
     // the turbo's whistle
     const tw = ctx.createOscillator(); tw.type = 'sine'; tw.frequency.value = 2600; const tg = ctx.createGain(); tg.gain.value = 0; tw.connect(tg); tg.connect(out);
     const pre = ctx.createGain(); pre.gain.value = 1;   // (into the shaper: the electric motors' whine only lightly)
-    o.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(out);
+    o.connect(pre); pre.connect(sh); sh.connect(lp); lp.connect(bd); bd.connect(out);
     const fx = ctx.createGain(); fx.gain.value = 1;   // (the one-shots of this engine: pops, the blow-off, the gear clack)
     let pn = null;
     if (pan && ctx.createStereoPanner) { pn = ctx.createStereoPanner(); out.connect(pn); fx.connect(pn); pn.connect(bus); } else { out.connect(bus); fx.connect(bus); }
     o.start(); ns.start(0, Math.random()); pm.start(); tw.start();
-    return { o, pre, lp, out, pn, fx, nb, pm, rg, tw, tg, level, kind: 'i4', car: null, boost: 0, thrHi: 9, thrP: 0, popT: 0, pops: 0, dop: 1 };
+    return { o, pre, lp, bd, jg, out, pn, fx, nb, pm, rg, tw, tg, level, kind: 'i4', car: null, boost: 0, thrHi: 9, thrP: 0, popT: 0, pops: 0, dop: 1 };
   }
-  function engKindSet(v, k) { if (v.kind !== k) { v.kind = k; v.o.setPeriodicWave(engWave(k)); v.pre.gain.value = ENG[k].ev ? 0.3 : 1; } }   // (the motors' whine clean: hardly through the shaper)
+  function engKindSet(v, k) { if (v.kind !== k) { v.kind = k; v.o.setPeriodicWave(engWave(k)); v.pre.gain.value = ENG[k].ev ? 0.3 : 1; v.bd.gain.value = ENG[k].ev ? 0 : T.bd[1]; } }   // (the motors' whine clean: hardly through the shaper)
   // one engine this frame: its revs, throttle, pitch (the Doppler factor), level; the turbo's boost, what the throttle shutting does
   function engSet(v, c, rpm, thr, dop, gain, dt, now) {
     const E = ENG[v.kind], R = c.m.redline || 7500, r = clamp(rpm / R, 0.05, 1.08);
     if (E.ev) {   // the electric motors: they turn with the wheels, so the whine rises with the speed (no revving, no gear changes), louder under power
       const sp = c.speed || 0;
-      set(v.o.frequency, (110 + sp * 21) * dop / 2, 0.015); set(v.lp.frequency, 5200, 0.05); set(v.rg.gain, 0, 0.04); set(v.tg.gain, 0, 0.05); v.boost = 0;
-      set(v.out.gain, gain * (0.3 + 0.6 * clamp(sp / 40, 0, 1) + (c.locked ? 0 : 0.5 * thr)), 0.03); v.thrP = thr;   // (on the grid nothing to rev)
+      set(v.o.frequency, (110 + sp * 21) * T.ev[0] * dop / 2, 0.015); set(v.lp.frequency, T.ev[1], 0.05); set(v.rg.gain, 0, 0.04); set(v.jg.gain, 0, 0.05); set(v.tg.gain, 0, 0.05); v.boost = 0;
+      set(v.out.gain, gain * T.ev[2] * (0.3 + 0.6 * clamp(sp / 40, 0, 1) + (c.locked ? 0 : 0.5 * thr)), 0.03); v.thrP = thr;   // (on the grid nothing to rev)
       return;
     }
-    const fc = Math.max(4, rpm / 120) * dop, fire = fc * E.cyl;
+    const fc = Math.max(4, rpm / 120) * T.p * (E.p || 1) * dop, fire = fc * E.cyl, idl = clamp(1 - r * 1.6, 0, 1), slw = slow(fire);
     set(v.o.frequency, fc, 0.012); set(v.pm.frequency, fire, 0.012);
-    set(v.lp.frequency, clamp(fire * (2 + thr * 2.6) * E.lp + 220, 180, 9000), 0.03);
-    set(v.nb.frequency, clamp(fire * 3, 120, 8000), 0.03);
-    set(v.rg.gain, E.rasp * (0.12 + 0.55 * thr) * (0.3 + r) * 0.3, 0.04);
+    set(v.lp.frequency, clamp(lpHold((fire * (2 + thr * 2.6) * E.lp + 220) * T.lp), 180, 9000), 0.03);
+    set(v.pre.gain, 0.66 + 0.34 * thr, 0.04); set(v.jg.gain, T.jit * (0.12 + 0.88 * idl), 0.1); set(v.bd.gain, bodyDb(T.bd, slw), 0.1); set(v.bd.frequency, bodyHz(T.bd, slw), 0.1);   // (softer off the throttle; uneven at idle)
+    set(v.nb.frequency, clamp(fire * 3 * T.nf * 1.2, 120, 1600), 0.03);
+    set(v.rg.gain, E.rasp * T.nk * (0.12 + 0.55 * thr) * (0.3 + r) * 0.3, 0.04);
     const bt = E.turbo ? clamp(thr, 0, 1) * clamp((r - 0.28) / 0.45, 0, 1) : 0;   // (the boost builds with the throttle and the revs, lags behind)
     v.boost += (bt - v.boost) * clamp(dt * (bt > v.boost ? 2.2 : E.antiLag ? 1.5 : 6), 0, 1);
-    set(v.tw.frequency, (2300 + v.boost * 5400) * dop, 0.05); set(v.tg.gain, E.turbo * v.boost * v.boost * 0.045, 0.05);
+    set(v.tw.frequency, (2300 + v.boost * 5400) * 0.7 * dop, 0.05); set(v.tg.gain, T.wh * E.turbo * v.boost * v.boost * 0.045, 0.05);
     // the throttle shut: the blow-off (a boost built up), pops on the overrun for ~0.7 s from high revs; anti-lag: bangs whenever off it
     v.thrHi = thr > 0.55 ? 0 : v.thrHi + dt;
     if (thr < 0.2 && v.thrP >= 0.5 && v.boost > 0.4 && E.turbo) blowOff(v, v.boost, now);
     const over = thr < 0.12 && r > 0.45 && (v.thrHi < 0.75 || E.antiLag);
     if (over && now >= v.popT) { v.popT = now + (E.antiLag ? 0.07 + Math.random() * 0.2 : 0.05 + Math.random() * 0.25); if (Math.random() < (E.antiLag ? 0.8 : E.pops)) crack(v, E.antiLag ? 0.7 + Math.random() * 0.5 : 0.35 + Math.random() * 0.4, now); }
     v.thrP = thr;
-    set(v.out.gain, gain, 0.02);
+    set(v.out.gain, gain * slowVol(slw) * (T.o[v.kind] || 1), 0.02);
   }
   // a pop on the overrun: a crack of noise and a low thump, through the engine's own panner
   function crack(v, vol, now) {
     v.pops++;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = 0.7 + Math.random() * 0.5;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400 + Math.random() * 1800;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800 + Math.random() * 900;
     const g = ctx.createGain(), d = 0.025 + Math.random() * 0.04; g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.32 * vol * v.level, now + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
     src.connect(lp); lp.connect(g); g.connect(v.fx); src.start(now, Math.random() * 1.5); src.stop(now + d + 0.02);
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(95 + Math.random() * 40, now); o.frequency.exponentialRampToValueAtTime(45, now + 0.07);
@@ -157,7 +198,7 @@ const Sfx = (function () {
   function blowOff(v, b, now) {
     if (now - (v.bovT || 0) < 0.6) return; v.bovT = now; v.bov = (v.bov || 0) + 1;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(3600, now); bp.frequency.exponentialRampToValueAtTime(1300, now + 0.35);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(2500, now); bp.frequency.exponentialRampToValueAtTime(800, now + 0.35);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.14 * b * v.level, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
     src.connect(bp); bp.connect(g); g.connect(v.fx); src.start(now, Math.random()); src.stop(now + 0.42);
   }
@@ -241,7 +282,7 @@ const Sfx = (function () {
   // swept down (its Doppler shift), and its engine's low drone falling with it, on its side of the camera
   function passBy(vol, x, z, big, rel) {
     if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(vol) || vol <= 0.02) return;
-    const now = ctx.currentTime, v = clamp(vol, 0, 1), dur = clamp(0.95 - (rel || 0) / 80, 0.45, 0.95), up = dur * 0.4, f0 = big ? 1400 : 2300;
+    const now = ctx.currentTime, v = clamp(vol, 0, 1), dur = clamp(0.95 - (rel || 0) / 80, 0.45, 0.95), up = dur * 0.4, f0 = big ? 900 : 1500;
     const cam = typeof Render !== 'undefined' ? Render.camera : null;
     let pan = 0; if (cam) { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z; pan = clamp((dx * e[0] + dz * e[2]) / Math.max(Math.hypot(dx, dz), 4), -0.85, 0.85); }
     const pn = mkPan(0); if (pn.pan) { pn.pan.setValueAtTime(pan, now); pn.pan.linearRampToValueAtTime(pan * 0.5, now + dur); } pn.connect(bus);
@@ -249,10 +290,10 @@ const Sfx = (function () {
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f0 * 0.32, now + dur);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.22 * v, now + up); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     src.connect(bp); bp.connect(g); g.connect(pn); src.start(now, Math.random() * 1.5); src.stop(now + dur + 0.05);
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; const h = big ? 62 : 105;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; const h = big ? 48 : 78;
     o.frequency.setValueAtTime(h * 1.12, now); o.frequency.setValueAtTime(h * 1.12, now + up * 0.8); o.frequency.exponentialRampToValueAtTime(h * 0.86, now + up * 1.4);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = big ? 380 : 520; lp.Q.value = 0.7;
-    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime((big ? 0.13 : 0.08) * v, now + up); g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = big ? 340 : 420; lp.Q.value = 0.7;
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime((big ? 0.17 : 0.11) * v, now + up); g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     o.connect(lp); lp.connect(g2); g2.connect(pn); o.start(now); o.stop(now + dur + 0.05);
   }
   // the endless drive: seconds on the clock (add s; k 'pass', 'near' or 'vnear'): a bell's chime rising, a note more the more seconds
@@ -829,7 +870,13 @@ const Sfx = (function () {
       }
     }
     const R = new Float32Array(H + 1), I = new Float32Array(H + 1);
-    for (let k = 1; k <= H; k++) { R[k] = re[k] * 2 / KN; I[k] = -im[k] * 2 / KN; }   // (x = sum of R cos + I sin; the mean, k = 0, left out)
+    const N = F.length, hf = N > 2 ? N / 2 : 0;   // (N the firing frequency's order, hf a bank's own)
+    for (let k = 1; k <= H; k++) {   // (x = sum of R cos + I sin; the mean, k = 0, left out; the orders weighed for the tone: T)
+      const u = k / N, g = (hf && k < 2 * N && k % N && k % hf === 0 ? T.half : u < 0.4 ? 1 : u < 1 ? T.sub : 1) * Math.pow(Math.max(1, u), -T.tilt);
+      R[k] = re[k] * 2 / KN * g; I[k] = -im[k] * 2 / KN * g;
+    }
+    const lay = (k, a) => { const m = Math.hypot(R[k], I[k]), w = a * Math.hypot(R[N], I[N]); if (m < w) { const c = m > 1e-9 ? w / m : 0; R[k] *= c; I[k] = c ? I[k] * c : w; } };
+    if (!K.air) { if (N > 1) lay(Math.round(N / 2), T.low); if (N > 7) lay(Math.round(N / 4), T.low * 0.7); }   // (the low layer: an octave, of the many-cylindered two, under the firings; a big diesel is low already)
     return { re: R, im: I };
   }
   const wkey = (kind, off) => kind + (off ? '|1' : '|0'), specJob = (kind, off) => () => kitSpecGen(kind, off);
@@ -862,14 +909,15 @@ const Sfx = (function () {
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 1;
     const pk = ac.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1000; pk.Q.value = 1; pk.gain.value = 0;
     const nf = ac.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 2500; nf.Q.value = 1;
-    oA.connect(gA); oB.connect(gB); gA.connect(sh); gB.connect(sh); sh.connect(lp); lp.connect(pk); pk.connect(out);
+    const bd = bodyFilter(ac), jg = jitTo(ac, [oA, oB]);
+    oA.connect(gA); oB.connect(gB); gA.connect(sh); gB.connect(sh); sh.connect(lp); lp.connect(pk); pk.connect(bd); bd.connect(out); jitter(ac).connect(lopeG);
     oC.connect(gC); gC.connect(out); nf.connect(nG); nG.connect(out); oA.connect(nm); nm.connect(nG.gain);
     wA.connect(wG); wG.connect(out); lope.connect(lopeG); lopeG.connect(out.gain);
     let pn = null;
     if (pan && ac.createStereoPanner) { pn = ac.createStereoPanner(); out.connect(pn); pn.connect(dest); } else out.connect(dest);
     for (const t of taps || []) if (t) out.connect(t);
     const t0 = ac.currentTime; for (const o of [oA, oB, oC, wA, lope]) o.start(t0);
-    const V = { ac, oA, oB, oC, gA, gB, gC, sh, lp, pk, ns: null, nf, nG, nm, wA, wG, lope, lopeG, out, pn, dst: pn || dest, level, kind: '', car: null, on: false, tg: null,
+    const V = { ac, oA, oB, oC, gA, gB, gC, sh, lp, pk, bd, jg, ns: null, nf, nG, nm, wA, wG, lope, lopeG, out, pn, dst: pn || dest, level, kind: '', car: null, on: false, tg: null,
       b: 0, lm: 0, al: 0, hb: 0, mv: 0, stopped: true, tShot: 0, tBov: 0, n: { bov: 0, pop: 0, air: 0, gear: 0, blip: 0 } };
     kitNoiseOn(V); return V;
   }
@@ -881,10 +929,11 @@ const Sfx = (function () {
   function kitKind(V, kind) {   // the voice takes a kind: its waves, clipper, resonance, clatter's band
     if (V.kind === kind) return;
     V.kind = kind; const K = KITS[kind], ac = V.ac;
-    if (K.ev) { V.oA.type = 'sine'; V.oB.type = 'triangle'; V.sh.curve = kitCurve(2.2); V.lp.Q.value = 2.2; V.pk.gain.value = 0; }
-    else { V.oA.setPeriodicWave(kitWave(ac, kind, false)); V.oB.setPeriodicWave(kitWave(ac, kind, true)); V.sh.curve = kitCurve(K.drive); V.lp.Q.value = K.q;
+    if (K.ev) { V.oA.type = 'sine'; V.oB.type = 'triangle'; V.sh.curve = kitCurve(2.2); V.lp.Q.value = 0.9; V.pk.gain.value = 0; V.bd.gain.value = 0; }
+    else { V.oA.setPeriodicWave(kitWave(ac, kind, false)); V.oB.setPeriodicWave(kitWave(ac, kind, true)); V.sh.curve = kitCurve(K.drive * T.dr); V.lp.Q.value = K.q * T.q;
+      const B = K.air ? T.bdD : T.bd; V.bd.frequency.value = B[0]; V.bd.gain.value = B[1]; V.bd.Q.value = B[2];
       if (K.pk) { V.pk.frequency.value = K.pk[0]; V.pk.gain.value = K.pk[1]; V.pk.Q.value = K.pk[2]; } else { V.pk.gain.value = K.pkR[1]; V.pk.Q.value = K.pkR[2]; }
-      V.nf.frequency.value = K.nF; V.nf.Q.value = K.nQ; }
+      V.nf.frequency.value = K.nF * T.nf; V.nf.Q.value = K.nQ; }
     for (const g of [V.nG, V.nm, V.wG, V.lopeG, V.gC]) g.gain.value = 0;
   }
   function kitReset(V, c) { V.car = c; V.b = 0; V.lm = 0; V.al = 0; V.hb = 0; V.mv = 0; V.stopped = true; }
@@ -898,37 +947,40 @@ const Sfx = (function () {
     const load = clamp(num(s.load, 0), 0, 1), sp = Math.max(0, num(s.speed, 0)), dt = clamp(num(s.dt, 0.016), 0, 0.1), tc = s.tc, sstep = Core.sstep, dop = clamp(num(s.dop, 1), 0.5, 2);
     V.dop = dop;
     if (K.ev) {   // the electric motors (as evWhine), at the preset's pitch and loudness
-      const f = (110 + sp * 21) * hz * dop, g = (s.pl ? V.level : num(s.att, 0) ** 2 * V.level * 2.4) * loud * (0.02 + 0.06 * clamp(sp / 40, 0, 1) + 0.05 * load);
+      const f = (110 + sp * 21) * T.ev[0] * hz * dop, g = T.ev[2] * (s.pl ? V.level : num(s.att, 0) ** 2 * V.level * 2.4) * loud * (0.02 + 0.06 * clamp(sp / 40, 0, 1) + 0.05 * load);
       vset(V, V.oA.frequency, f, tc); vset(V, V.oB.frequency, f * 1.5, tc); vset(V, V.oC.frequency, f * 2.98, tc);
-      vset(V, V.gA.gain, 0.34, 0.05); vset(V, V.gB.gain, 0.1, 0.05); vset(V, V.gC.gain, 0.12, 0.05);
-      vset(V, V.lp.frequency, 5200, 0.05); vset(V, V.out.gain, g, 0.03);
-      V.tg = { ff: f, fc: f, lp: 5200, gain: g, lope: 0, dop, fs: [f, f * 1.5, f * 2.98] };
+      vset(V, V.gA.gain, 0.34, 0.05); vset(V, V.gB.gain, 0.07, 0.05); vset(V, V.gC.gain, 0.03, 0.05); vset(V, V.jg.gain, 0, 0.05);
+      vset(V, V.lp.frequency, T.ev[1], 0.05); vset(V, V.out.gain, g, 0.03);
+      V.tg = { ff: f, fc: f, lp: T.ev[1], gain: g, lope: 0, dop, fs: [f, f * 1.5, f * 2.98] };
       return;
     }
     const red = M.redline > 0 ? M.redline : 7000, idle = clamp(num(M.idle, red * 0.12), 0, red * 0.9);
     const rpm = clamp(num(s.rpm, idle), Math.max(300, idle * 0.6), red * 1.08), r = clamp(rpm / red, 0.05, 1.08);
-    const fc = rpm / 60 * 360 / K.deg * hz * dop, ff = fc * K.F.length, sr = V.ac.sampleRate;   // (a rival's: its Doppler factor on every pitch below)
+    const fc = rpm / 60 * 360 / K.deg * hz * T.p * dop, ff = fc * K.F.length, sr = V.ac.sampleRate;   // (a rival's: its Doppler factor on every pitch below)
     // the two waves (one cycle each, locked in step), harder into the clipper under load; the low-pass, the resonance
     const on = sstep(0.04, 0.75, load), pre = 0.62 + 0.36 * load;
     vset(V, V.oA.frequency, fc, tc); vset(V, V.oB.frequency, fc, tc);
     vset(V, V.gA.gain, pre * on, 0.04); vset(V, V.gB.gain, pre * (1 - on), 0.04);
-    const lpf = clamp((K.l0 * dop + K.l1 * ff) * Math.sqrt(hz) * (1 + K.lL * load), 150, sr * 0.45);
+    const lpf = clamp(lpHold((K.l0 * dop + K.l1 * ff) * Math.sqrt(hz) * (1 + K.lL * load) * T.lp), 150, sr * 0.45), idl = clamp(1 - r * 1.6, 0, 1), slw = slow(ff) * (K.air ? T.sd : 1);
+    const B = K.air ? T.bdD : T.bd; vset(V, V.bd.gain, bodyDb(B, slw), 0.1); vset(V, V.bd.frequency, bodyHz(B, slw), 0.1);
+    vset(V, V.jg.gain, T.jit * (0.12 + 0.88 * idl), 0.1);   // (the cycles' unsteadiness: most at idle)
     vset(V, V.lp.frequency, lpf, 0.03);
-    if (K.pk) vset(V, V.pk.frequency, K.pk[0] * Math.sqrt(hz) * dop, 0.1); else vset(V, V.pk.frequency, clamp(K.pkR[0] * ff, 120, sr * 0.4), 0.03);
+    if (K.pk) vset(V, V.pk.frequency, (K.pk[0] > 400 ? K.pk[0] * T.pk : K.pk[0]) * Math.sqrt(hz) * dop, 0.1); else vset(V, V.pk.frequency, clamp(K.pkR[0] * T.pk * 1.4 * ff, 120, sr * 0.4), 0.03);
     // the level (the old voices' formulas: the player's, a rival's by its distance), x the preset's loudness
-    const gq = (s.pl ? (0.1 + 0.1 * r + 0.1 * load) * num(s.cut, 1) * V.level : num(s.att, 0) ** 2 * (0.05 + 0.08 * r + 0.04 * load) * V.level * 3) * loud * (K.vol || 1);
+    const gq = (s.pl ? (0.1 + 0.1 * r + 0.1 * load) * num(s.cut, 1) * V.level : num(s.att, 0) ** 2 * (0.05 + 0.08 * r + 0.04 * load) * V.level * 3) * loud * (K.vol || 1) * (T.v[kind] || 1) * slowVol(slw);
     vset(V, V.out.gain, gq, 0.02);
     // the clatter, pulsed by the firings (wave A drives nm into its gain)
-    const nz = K.nz * 2 * (0.35 + 0.65 * load);
-    vset(V, V.nG.gain, nz * (1 - K.nAm), 0.05); vset(V, V.nm.gain, nz * K.nAm * 1.2, 0.05); vset(V, V.nf.frequency, K.nF * Math.sqrt(hz) * dop, 0.1);
+    const nz = (K.nz * T.nk * (0.35 + 0.65 * load) + T.air * load * (0.4 + 0.6 * r)) * 2;   // (with the intake's growl as the throttle opens)
+    vset(V, V.nG.gain, nz * (1 - K.nAm), 0.05); vset(V, V.nm.gain, nz * K.nAm * 1.2, 0.05); vset(V, V.nf.frequency, K.nF * T.nf * (0.7 + 0.5 * r) * Math.sqrt(hz) * dop, 0.1);
     // a lumpy cam: the loudness beating at the cycle's rate, strongest at idle and off the throttle (the rotary's brap: at idle only)
-    let lg = 0;
-    if (K.lope) { vset(V, V.lope.frequency, fc * K.lope[0], tc); lg = gq * K.lope[1] * (K.lope[2] ? clamp(1 - K.lope[2] * r, 0, 1) : clamp(1 - r * 1.4, 0.15, 1) * (1 - 0.5 * load)); }
+    let lg = gq * T.rough * idl;   // (every engine a little rough at idle)
+    vset(V, V.lope.frequency, fc * (K.lope ? K.lope[0] : 1), tc);
+    if (K.lope) { lg += gq * K.lope[1] * (K.lope[2] ? clamp(1 - K.lope[2] * r, 0, 1) : clamp(1 - r * 1.4, 0.15, 1) * (1 - 0.5 * load)); }
     vset(V, V.lopeG.gain, lg, 0.05);
     // a blower's whine (a multiple of the firing frequency, with the throttle) or a hybrid's motor (with the speed)
     let wf = 0, wg = 0;
-    if (K.blow) { wf = ff * K.blow[0]; wg = K.blow[1] * (0.12 + 0.88 * Math.pow(load, K.blow[2])) * sstep(0.03, 0.4, r); }
-    else if (K.motor) { wf = (260 + sp * 38) * hz * dop; wg = K.motor * (0.3 + 0.7 * load) * clamp(sp / 20, 0.12, 1); }
+    if (K.blow) { wf = ff * K.blow[0]; wg = T.wh * K.blow[1] * (0.12 + 0.88 * Math.pow(load, K.blow[2])) * sstep(0.03, 0.4, r); }
+    else if (K.motor) { wf = (260 + sp * 38) * T.ev[0] * hz * dop; wg = T.wh * K.motor * (0.3 + 0.7 * load) * clamp(sp / 20, 0.12, 1); }
     if (wf) vset(V, V.wA.frequency, clamp(wf, 40, sr * 0.45), tc);
     vset(V, V.wG.gain, wg, 0.06);
     // the turbo: boost builds with the revs under load (lag), falls on a lift; its whistle; the blow-off when the throttle snaps shut on boost
@@ -938,8 +990,8 @@ const Sfx = (function () {
     if (tb > 0) {
       const goal = load * sstep(0.18, 0.7, r);
       V.b = s.probe ? goal : V.b + (goal - V.b) * (1 - Math.exp(-dt / (goal > V.b ? 0.5 : 0.14)));
-      tf = (K.tf || 1) * (1600 + 4200 * V.b) * (0.92 + 0.16 * r) * dop;
-      vset(V, V.oC.frequency, Math.min(tf, sr * 0.45), 0.05); vset(V, V.gC.gain, tb * 0.16 * Math.pow(V.b, 1.5), 0.04);
+      tf = (K.tf || 1) * 0.7 * (1600 + 4200 * V.b) * (0.92 + 0.16 * r) * dop;
+      vset(V, V.oC.frequency, Math.min(tf, sr * 0.45), 0.05); vset(V, V.gC.gain, (K.air ? 1.6 : 1) * T.wh * tb * 0.16 * Math.pow(V.b, 1.5), 0.04);
     } else vset(V, V.gC.gain, 0, 0.05);
     V.lm = Math.max(load, V.lm - dt * 2.5);
     if (!s.probe && !s.locked) {
@@ -1549,6 +1601,8 @@ const Sfx = (function () {
     set(rainV.out.gain, wet * 0.05, 0.4);
     set(hiss.out.gain, onHard ? wet * clamp(spd / 45, 0, 1) * 0.1 : 0, 0.08);
     set(squeal.bp.frequency, 980 + clamp(spd, 0, 50) * 6, 0.1);
+    set(roll.out.gain, onHard && !player.air ? T.roll * (player.m.ev ? 0.09 : 0.03) * clamp(spd / 45, 0, 1.3) * (1 - 0.7 * wet) : 0, 0.08);   // (the tyres rolling on a dry road: what is heard most of an electric car)
+    set(roll.flt.frequency, 170 + clamp(spd, 0, 80) * 4, 0.1);
     // offroad rumble
     let off = 0, cob = 0; if (!fb) for (let k = 0; k < 4; k++) { const w = player.ws[k]; if (w >= 7) cob++; else if (w >= 2) off++; }
     set(rumble.out.gain, off / 4 * clamp(spd / 18, 0, 1) * 0.5, 0.05);
@@ -1697,7 +1751,7 @@ const Sfx = (function () {
       fg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
       f.connect(fb); fb.connect(fg); fg.connect(bus); f.start(now, Math.random()); f.stop(now + 0.18);
     }
-    if (!up) { crack(eng, 0.45, now + 0.04); set(eng.out.gain, 0.34 * eng.level, 0.01); }   // (the blip)
+    if (!up) { crack(eng, 0.45, now + 0.04); set(eng.out.gain, 0.34 * eng.level * (T.o[eng.kind] || 1), 0.01); }   // (the blip)
   }
   // the gearbox's clack: a short knock of noise and a click (seq: a racing sequential's sharper, louder bang); rnd: where in the noise it
   // starts (the old voices' Math.random, as ever; a preset's its own numbers, KR)
@@ -1720,7 +1774,7 @@ const Sfx = (function () {
     gearClack(plM.cat === 'dirkalni' || plM.cat === 'reli', now, KR);
     if (up) { kitShift(); return; }
     if (K.pop > 0) kitShot(V, 'pop' + Math.floor(KR() * 3), loud * Math.min(1, K.pop) * 0.3, 0.8 + 0.3 * KR(), 0.04);
-    vset(V, V.out.gain, 0.34 * V.level * loud * (K.vol || 1), 0.01); V.n.blip++;   // (the blip: back to its level at the next frame, kitPlayer)
+    vset(V, V.out.gain, 0.34 * V.level * loud * (K.vol || 1) * (T.v[V.kind] || 1), 0.01); V.n.blip++;   // (the blip: back to its level at the next frame, kitPlayer)
   }
   // a knocked-over trackside prop: hollow plastic 'tock' for a cone, rubbery thump for tyres, soft thud for straw, woody knock for a crate
   let lastKnock = 0;
@@ -1935,7 +1989,7 @@ const Sfx = (function () {
   function silence() {
     if (!ctx) return;
     for (const v of [eng, ...ai]) { set(v.out.gain, 0, 0.02); set(v.tg.gain, 0, 0.02); v.car = null; }
-    for (const v of [squeal, rumble, wind, curbV, rainV, hiss, heli, gravel, spray, crowd, stands, jet, sirenV, radioV]) set(v.out.gain, 0, 0.02);
+    for (const v of [squeal, rumble, wind, curbV, rainV, hiss, heli, gravel, spray, crowd, stands, jet, sirenV, radioV, roll]) set(v.out.gain, 0, 0.02);
     set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02); set(stEcho.send.gain, 0, 0.02);
     if (samba) { set(samba.out.gain, 0, 0.02); samba.next = 0; }
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.silence();
