@@ -2662,7 +2662,7 @@ const Garage3D = (function () {
         slicks(-11.55, -3.02, 5, 0.27, 0.22, [0.95, 0.78, 0.15], y0); slicks(-10.93, -3.03, 4, 0.27, 0.22, null, y0); slicks(-11.24, -2.59, 4, 0.27, 0.22, [0.86, 0.16, 0.12], y0); }
       bakeOut(q, ql); }
     // (N27: the meadow beyond the open front wall: a few beeches standing alone, spruce woods further out; their own dice and their own
-    // mesh. The confirmed look paints the sky and the woods one flat colour (js/garage-videz.js, Base A): what is seen THROUGH the open wall
+    // mesh. What is seen THROUGH the open wall
     // is drawn once more as it is (the new trees, the woods, the sky with its hills), each pixel only where the eye's ray leaves the room
     // through the front wall's opening: the windows and doors of the other walls show what they showed)
     // (P847, user 16. 12. 2026: »narava zadaj bolj podrobna in 3D: drevesa z več ravnmi krošenj in debli, grmovje, rahlo valovit teren,
@@ -9360,7 +9360,7 @@ const Garage3D = (function () {
       // (cool shade, warm light, but only on the greys: the colours keep their hue, the whites stay white)
       '  float s = (max(max(c.r, c.g), max(c.b, 1e-4)) - min(min(c.r, c.g), c.b)) / max(max(c.r, c.g), max(c.b, 1e-4));',
       '  c *= 1.0 + (mix(vec3(0.995, 1.0, 1.01), vec3(1.02, 1.0, 0.98), smoothstep(0.15, 0.6, l)) - 1.0) * (1.0 - s) * (1.0 - smoothstep(0.7, 0.95, l));',
-      '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0, js/garage-videz.js): its colour exactly as drawn)
+      '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0): its colour exactly as drawn)
       '  c *= 1.0 - uDim * (1.0 - min(1.0, texture2D(tM, vUv).r * 2.0));',   // (the veil over the rest while a menu's things are marked: DIM)
       // (N22, the user 15. 12. 2026: »naj bo veliko bolj detajlen obris elementa saj dobi 3d globino«: the lit part's outline from the mask: its
       // silhouette as seen (what the rest of the car hides is not drawn), inside it a line wherever two faces meet at an angle or one stands
@@ -9838,9 +9838,8 @@ const Garage3D = (function () {
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
     drawer(el) { DRW.want = el ? DRW.els.indexOf(el) : -1; },
-    // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock (js/garage-videz.js puts the
-    // monitors there); they stay things to tap)
-    redraw() { shadowDirty = 2; },   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
+    // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock; they stay things to tap)
+    redraw() { shadowDirty = 2; },   // (a thing changed in the scene from outside, js/garage-klik.js: its shadow and the picture drawn again)
     hideFront(v) { const F = FRONT; F.hide = !!v; for (const sp of F.sprites) { sp.visible = sp.visible && !F.hide; } if (F.lockM) F.lockM.visible = !!F.lock[2] && !F.hide; },
     // (the picture lowered by px (eased): a drawer's menu at the top, the drawer seen under it; 0 back)
     drop(px) { SHIFT.dw = px || 0; /* (below 0: the picture raised, an upright drawer above the menu at the foot) */ }, get dropped() { return SHIFT.dn; },
