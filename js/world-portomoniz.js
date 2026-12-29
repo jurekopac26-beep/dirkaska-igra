@@ -775,12 +775,17 @@
     '  #if NUM_DIR_LIGHTS > 0', '  ' + SUNC, '  vec3 pmL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vPmW.y = clamp( dot( pmNw, pmL ) * 1.6, 0.0, 1.0 ); vPmW.w = 1.12 * min( length( pmL.xz ) / max( pmL.y, 0.2 ), 2.5 );',
     '  vPmB = pmLc * mix( vec3( 0.46, 0.38, 0.12 ), vec3( 2.75, 2.62, 2.2 ), smoothstep( 0.03, 0.36, vPmW.x ) );', '  #endif',
     '  vPmA = mix( mix( vec3( 1.08, 1.07, 1.02 ), vec3( 1.2, 1.1, 0.8 ), smoothstep( 0.2, 0.9, pmLs ) ), vec3( 1.85, 1.75, 1.6 ), smoothstep( 0.08, 0.4, vPmW.x ) ); }'].join('\n');
-  const BANK = (n, y, t, w) => ['    float pmSl = vPmW.x, pmK = ( pmSl - 0.3 ) * 4.0 + ( pmM.b * 0.8 - 0.24 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9; pmSu = vPmW.y; pmAm = vPmA; pmBo = vPmB;',
+  // BANK's place in the rock's picture and how fast it changes from one pixel to the next, both taken before any condition: at a condition's edge the neighbouring pixels
+  // have neither, and the picture's level would be undefined there (the level is worked out here: textureGrad gives the same one for
+  // more. WebGL 1 has no such look-up: the plain one)
+  const GRAD = '#if __VERSION__ >= 300\nfloat pmLv( vec2 s, vec2 x, vec2 y ) { x *= s; y *= s; return 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ); }\n#define pmTg( s, p, x, y ) textureLod( s, p, pmLv( vec2( textureSize( s, 0 ) ), x, y ) )\n#define pmDx( v ) dFdx( v )\n#define pmDy( v ) dFdy( v )\n#else\n#define pmTg( s, p, x, y ) texture2D( s, p )\n#define pmDx( v ) ( v )\n#define pmDy( v ) ( v )\n#endif';
+  const BANKP = (y) => '  vec3 pmP = vec3( vUv, ' + y + ' * 0.0625 + pmQ * 0.3 ), pmPx = pmDx( pmP ), pmPy = pmDy( pmP );';
+  const BANK = (n, t, w) => ['    float pmSl = vPmW.x, pmK = ( pmSl - 0.3 ) * 4.0 + ( pmM.b * 0.8 - 0.24 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9; pmSu = vPmW.y; pmAm = vPmA; pmBo = vPmB;',
     '    float pmG = smoothstep( 0.14, 0.32, pmSl );', '    if ( pmG > 0.0 ) {',
     '      vec3 pmV = ' + t + '.rgb;',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.29, 0.365, 0.185 ), vec3( 0.375, 0.4, 0.235 ), smoothstep( 0.12, 0.42, pmQ + ( pmV.g - 0.5 ) * 0.2 ) ) * ( 0.3 + 1.2 * pmV.r ), pmG * ' + w + ' );', '    }',
     '    if ( pmK > -0.4 ) {',
-    '      float pmY = ' + y + ' * 0.0625 + pmQ * 0.3; vec3 pmF = texture2D( pmRk, vec2( vPmW.z < 0.5 ? vUv.x * 0.625 : vUv.y * 0.625 + 0.37, pmY ) ).rgb;',
+    '      float pmO = step( 0.5, vPmW.z ); vec3 pmF = pmTg( pmRk, vec2( mix( pmP.x * 0.625, pmP.y * 0.625 + 0.37, pmO ), pmP.z ), vec2( mix( pmPx.x, pmPx.y, pmO ) * 0.625, pmPx.z ), vec2( mix( pmPy.x, pmPy.y, pmO ) * 0.625, pmPy.z ) ).rgb;',
     '      vec3 pmC = mix( mix( vec3( 0.36, 0.365, 0.37 ), vec3( 0.42, 0.4, 0.365 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.475, 0.41, 0.32 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.46 + 1.75 * pmF.r );',
     '      pmC = mix( pmC, mix( vec3( 0.225, 0.29, 0.155 ), vec3( 0.315, 0.355, 0.205 ), pmF.g ) * ( 0.42 + 1.45 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + ' + t + '.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ' + w + ' );',
@@ -806,11 +811,11 @@
     };
     m.onBeforeCompile = (sh, r) => {
       first(sh, r); sh.fragmentShader = low(sh.fragmentShader); vlow(sh, 'steep < 1.5'); sh5(sh); sh.uniforms.pmRk = { value: RT };
-      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;').replace('float pkE = 0.0,', 'vec3 pmBo = vec3( 0.0 ); float pmSu = 0.0, pkE = 0.0, ').replace(at, [
+      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\n' + GRAD).replace('float pkE = 0.0,', 'vec3 pmBo = vec3( 0.0 ); float pmSu = 0.0, pkE = 0.0, ').replace(at, [
         '  float pmQ = pmM.b, pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ ); vec3 pmAm = vec3( 1.0 );',   // (the bare patches come in groups: as PATCHY)
         '  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );',
         CLUMP('( 1.0 - pkSt ) * ( 1.0 - pkSc )'), '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
-        '  if ( pkSc < 0.5 ) {', BANK('normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz )', 'vPkY', 'pkT', '( 1.0 - pkW )'),
+        BANKP('vPkY'), '  if ( pkSc < 0.5 ) {', BANK('normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz )', 'pkT', '( 1.0 - pkW )'),
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
@@ -825,11 +830,11 @@
       sh.uniforms.pmRk = { value: RT };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal; vPmY = position.y;');
       vlow(sh, 'true'); sh5(sh);
-      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <map_fragment>', [
+      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;\nvarying float vPmY;\n' + GRAD).replace('#include <map_fragment>', [
         'vec4 pmT = texture2D( map, vUv );' + PMM + ' float pmE = 0.0, pmSu = 0.0, pmQ = pmM.b; vec3 pmAm = vec3( 1.0 ); vec3 pmBo = vec3( 0.0 );',
         'diffuseColor.rgb *= pmT.r * mix( 1.0, pmM.r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
         'float pmS = smoothstep( 0.008, 0.03, vColor.r - vColor.g ) * smoothstep( 0.3, 0.45, vColor.r );', CLUMP('1.0 - 0.7 * pmS'), 'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
-        '{', BANK('normalize( vPmN )', 'vPmY', 'pmT', '1.0'), '}',
+        '{', BANKP('vPmY'), BANK('normalize( vPmN )', 'pmT', '1.0'), '}',
         'pmE = ( pmT.g - 0.43 ) * vPmW.w;'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );')
         .replace('#include <color_fragment>', [   // (the strip on top of a retaining wall is stone-coloured in the shared builder: grass has come up through most of its gravel)
