@@ -774,8 +774,9 @@ vec3 saFarLook( vec3 c ) {
     m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saSn = saSnU; sh.uniforms.saRockT = { value: t.rock }; sh.uniforms.saHz = hz;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP;\nuniform vec2 saHz;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_FOG).replace('vHz = aHz;', '{ float h = saFog( - ( viewMatrix * vec4( aP, 1.0 ) ).z, saHz.x, saHz.y ); vHz = distance( aP.xz, cameraPosition.xz ) > 3000.0 ? max( h, aHz ) : h; }').replace('#include <project_vertex>', `#include <project_vertex>
   { float f = length( mvPosition.xyz ) / max( 1.0, length( ( modelViewMatrix * vec4( aP, 1.0 ) ).xyz ) ); vSaP = vec4( aP * f, f ); vSaNy = normal.y; }`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D saRockT;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_SNOW).replace('#include <color_fragment>', `#include <color_fragment>
-  { vec3 p = vSaP.xyz / vSaP.w, q = texture2D( saRockT, ( p.xz + p.y * vec2( 0.35, -0.2 ) ) / 260.0 ).rgb; float l = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), st = 1.0 - smoothstep( 0.72, 0.95, vSaNy );
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D saRockT;\nuniform vec2 saHz;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_SNOW).replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 q = vec3( 0.5 ); if ( saHz.y >= 165.0 ) { vec3 p = vSaP.xyz / vSaP.w; q = texture2D( saRockT, ( p.xz + p.y * vec2( 0.35, -0.2 ) ) / 260.0 ).rgb; }   // (in the rain four fifths is haze: the hue and the steep's darker rock are all that shows)
+    float l = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), st = 1.0 - smoothstep( 0.72, 0.95, vSaNy );
     vec3 c = mix( diffuseColor.rgb, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * ( 0.42 + 0.92 * q.g ); c = mix( c, l * mix( vec3( 0.62, 0.68, 0.46 ), vec3( 1.24, 0.96, 0.72 ), smoothstep( 0.4, 0.6, q.b ) ), 0.45 ); c = mix( c, vec3( 0.34, 0.31, 0.28 ) * ( 0.5 + q.g ), st * smoothstep( 0.4, 0.6, q.g ) * 0.7 );
     diffuseColor.rgb = saSn > 0.5 ? saSnow( c * 0.7, q.g, q.b, vSaNy + 0.06, 1.0 ) : c; }`); };
     m.customProgramCacheKey = () => 'saFarLo'; m.needsUpdate = true;
