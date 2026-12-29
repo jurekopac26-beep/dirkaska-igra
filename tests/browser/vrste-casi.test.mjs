@@ -9,7 +9,7 @@ const T = checker('The plants\' species in the seasons');
 let lit = 0;   // (pixels that the light through the crowns changes, on the track with the most of them at the start)
 const srv = await serve(), browser = await launch(), ids = process.argv.slice(2).filter(a => !a.startsWith('-'));
 try {
-  for (const id of ids.length ? ids : ['sipka', 'spa']) {
+  for (const id of ids.length ? ids : ['llogara', 'livorno', 'spa']) {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase', season: 'summer' });
     await startTrack(page, id);
     const r = await page.evaluate(() => {
