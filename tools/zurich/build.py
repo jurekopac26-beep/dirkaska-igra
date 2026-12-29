@@ -186,6 +186,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Zürich, Switzerland', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: %(km)s,
     rivals: 11,
+    // the race with traffic on a circuit (Core.ways): both ways round, none by the start line; the city's mix, no bicycles or people on the road
+    ringTf: true, traffic: { mix: [0.62, 0.24, 0.03, 0.05, 0.06], bike: 0, foot: 0 },
     elev: ZH_H.map((h, i) => [i / ZH_H.length, h / 10]),
     widths: %(widths)s,
     // the bridges (s from the start line, m): parapets instead of the barriers' blocks, the deck under the road
