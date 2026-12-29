@@ -349,7 +349,7 @@ vec3 saSnow( vec3 g, float z, float b, float up, float k ) { float s = smoothste
       Object.assign(sh.uniforms, saDez()); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + SA_SNOW)
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );
-  if ( SA_SNEG == 1 ) { vec2 saQ = vec2( vUv.x, -vUv.y ) * 10.0; diffuseColor.rgb = saSnow( diffuseColor.rgb, texture2D( saRockT, saQ / 23.0 ).g, texture2D( saRockT, saQ.yx / 9.0 ).g, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ).y, 1.0 ); }`)
+  if ( SA_SNEG == 1 ) { vec2 saQ = vec2( vUv.x, -vUv.y ) * 10.0; ${lo ? 'vec2 saB = texture2D( saRockT, saQ / 23.0 ).gb;' : 'vec2 saB = vec2( texture2D( saRockT, saQ / 23.0 ).g, texture2D( saRockT, saQ.yx / 9.0 ).g );'} diffuseColor.rgb = saSnow( diffuseColor.rgb, saB.x, saB.y, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ).y, 1.0 ); }`)
         .replace('#include <aomap_fragment>', SA_FILL); };
     saSneg(m); m.customProgramCacheKey = () => key + 'saGround' + (lo ? 'L' : ''); return saHaze(m);
   }
@@ -424,7 +424,7 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
       c = mix( c, mix( vec3( 1.0, 0.985, 0.95 ) * e.r * ( 0.96 + 0.4 * smoothstep( 0.35, 0.95, e.b ) ), ee, 0.08 + 0.34 * spot * md.g ), st * kb );   // (some of them paler: they show the edge in the dusk too)
       float de = dn * smoothstep( - 0.3, 1.15, d ), gr = smoothstep( 1.0 - de - wd, 1.0 - de + wd, tb ), sn = max( pm, st ); saSh = ( 1.0 - gr ) * mix( 0.45 * ( 1.0 - smoothstep( - 0.2, 0.9, d ) ), 1.0, sn );
       g = mix( c * mix( vec3( 1.0 ), saWet, mix( 0.8 - 0.55 * smoothstep( - 0.2, 0.45, d ), 1.0, sn ) ), g0, gr ); }   // (towards the setts tussock after tussock gives up)
-    if ( SA_SNEG == 1 ) g = saSnow( g, md.g * 0.7 + vg.r * 0.3, texture2D( saRockT, p.yx / 9.0 ).g, 1.0 - 0.3 * vSaSt, vUv.x < - 1000.0 && t == 0.0 ? smoothstep( 4.3, 5.3, abs( vUv.y ) + ( md.g - 0.5 ) * 1.4 ) : 1.0 );   // (the road is cleared: the snow begins unevenly beyond the last stones)
+    if ( SA_SNEG == 1 ) g = saSnow( g, md.g * 0.7 + vg.r * 0.3, ${lo ? 'vg.r' : 'texture2D( saRockT, p.yx / 9.0 ).g'}, 1.0 - 0.3 * vSaSt, vUv.x < - 1000.0 && t == 0.0 ? smoothstep( 4.3, 5.3, abs( vUv.y ) + ( md.g - 0.5 ) * 1.4 ) : 1.0 );   // (the road is cleared: the snow begins unevenly beyond the last stones)
     diffuseColor.rgb = g; }`); };
     saSneg(m); m.customProgramCacheKey = () => 'saVerge' + (lo ? 'L' : mid ? 'M' : ''); return saHaze(m);
   }
