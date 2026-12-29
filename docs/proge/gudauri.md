@@ -296,3 +296,22 @@ Mediana 15 izmeničnih parov proti `main` d7b2d5e (844×390, kamera 1,4, stoječ
 Pri polni kakovosti in polnih sencah še 860 m −6,7 / −9,5 %, 1800 m −6,4 / −5,3 %, 4600 m +3,7 / +2,0 % (suho / dež). **Cilj +10 % torej drži pri polnih sencah (razen 4400 m, navadna kakovost, suho), pri cenejših sencah in na SREDNJI ne.** Pribitek je tam v ms podoben (~20–45 ms), `main` pa je hitrejši. Pri 4500 m ga nosijo predvsem šopi trave (~22 ms) in tla s skalami (~22 ms), torej potrjeni videz.
 
 Preizkušeno in zavrženo (prihranek do ~2 %): razvrščanje krošenj in šopov po razdalji, cenejše branje srednjega vzorca tal, senca samo na osvetljenih pikah. Šopi do 85 m namesto 135 m prihranijo 1–3 % in se vidijo (ni vključeno).
+
+### Redkejša trava na najpočasnejših odsekih (29. 12. 2026, K1155)
+
+Po odločitvi uporabnika (»poenostavi travo samo tam, kjer je prepočasno«) stoji na treh odsekih manj gruč trave (`TUFT.redko` v `js/world-gudauri.js`, metri od starta): 840–1060 m četrtina, 1185–1430 m 40 %, 4170–4880 m četrtina, s prehodom ~30 m. Z gručo odpade tudi njena senca. Skupaj 48 289 → 39 899 šopov. Drugje je vsak šop bitno enak kot prej (preverjeno), NIZKA je nespremenjena; pozimi trave ni.
+
+Čas sličice proti `main` 63aa277 (844×390, kamera 1,4, stoječ avto, programski izris; mediana 15 izmeničnih parov, nad +8 % 41 parov; prej → potem v %):
+
+| Nastavitev | 900 m | 1200 m | 1300 m | 4300 m | 4400 m | 4500 m | 4600 m | 4700 m |
+|---|---|---|---|---|---|---|---|---|
+| VISOKA, navadna kakovost, cenejše sence, suho | 23 → **16** | 17 → **14** | 13 → 6 | 22 → **17** | 21 → **15** | 18 → 10 | 20 → **11** | 22 → **15** |
+| enako, dež | 17 → 8 | 14 → 6 | 14 → 6 | 28 → **17** | 21 → **12** | 19 → **10** | 21 → **11** | 21 → **12** |
+| VISOKA, polna kakovost, cenejše sence, suho / dež | 19 → **13** / 13 → 5 | 14 → 8 / – | | | 18 → **12** / 17 → **11** | | | 18 → **12** / 16 → **12** |
+| VISOKA, navadna kakovost, polne sence, suho / dež | 15 → 7 / 10 → 4 | 8 → 5 / – | | | 14 → 8 / 11 → 5 | | | 13 → 10 / 16 → 8 |
+| VISOKA, polna kakovost, polne sence, suho / dež | 9 → 5 / 8 → 0 | 4 → 0 / – | | | 10 → 4 / 6 → 3 | | | 12 → 8 / 9 → 6 |
+| SREDNJA, cenejše sence, suho | 19 → 9 | 16 → 8 | 19 → **11** | | 23 → **15** | 24 → **14** | | 23 → **17** |
+
+Krepko: nad mejo 10 %. Še: 800 m 13 → 10, 4200 m 10 → 5, 4800 m 12 → 9 (prva vrstica). VISOKA pozimi −17 … +3 %, NIZKA s cenejšimi sencami v suhem, dežju in pozimi −11 … −37 %.
+
+**Meja 10 % torej drži pri polnih sencah, pozimi in na NIZKI, pri cenejših sencah na VISOKI in na SREDNJI pa ne povsod.** Trava sama je ne more doseči: tudi povsem brez nje ostane na VISOKI (navadna kakovost, cenejše sence, suho) 900 m +12, 4300 m +14, 4400 m +17 in 4700 m +13 %, četrtina pa je v mejah napake enako hitra kot nič. Preostanek nosi drugi potrjeni videz (tla, skale, krošnje). Raztros posameznih parov je ±5–8 odstotnih točk.
