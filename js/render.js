@@ -5549,7 +5549,9 @@ const Render = (function () {
           .map(m => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.matrixAutoUpdate = false; o.name = 'precompile'; return o; });
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
+        ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)
       }
+      if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
       if (curRace && !pud && pudOk(curRace.track)) pud = buildPuddles(curRace.track);   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
@@ -12825,8 +12827,7 @@ const Render = (function () {
   // under the horizon here: the sun's height taken at most 20 degrees), far out in front of the land, fading in and after a minute away
   const bow = { mesh: null, a: 0, want: 0, t: 0 };
   function rainbow(on) { bow.want = on && todK < 0.6 ? 1 : 0; bow.t = 0; if (!on) bow.a = 0; }
-  function bowStep(dt) {
-    if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
+  function bowMesh() {   // (made with the race, precompile: its shader was compiled in the middle of it, when the rain stopped)
     if (!bow.mesh) {
       const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -12836,8 +12837,12 @@ const Render = (function () {
       bow.mesh = new THREE.Mesh(new THREE.RingGeometry(1, 1.075, 96, 1, 0, Math.PI), m); bow.mesh.frustumCulled = false; bow.mesh.renderOrder = 5; scene.add(bow.mesh);
       const uv = bow.mesh.geometry.attributes.uv, pos = bow.mesh.geometry.attributes.position;   // (uv: x along the arc, y across its band: 0 inside .. 1 outside)
       for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); uv.setXY(i, 1 - Math.atan2(y, x) / Math.PI, (Math.hypot(x, y) - 1) / 0.075); }
-      uv.needsUpdate = true;
+      uv.needsUpdate = true; bow.mesh.visible = false;
     }
+  }
+  function bowStep(dt) {
+    if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
+    bowMesh();
     bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
     bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
     const m = bow.mesh, D = camera.far * 0.7, sl = Math.hypot(sunOff[0], sunOff[2]), el = Math.min(Math.atan2(sunOff[1], sl), 0.35);
@@ -12857,12 +12862,13 @@ const Render = (function () {
     line(0, 0, 14, len / 14, len * 0.004, true);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g;
   }
+  function boltMat() { return storm.boltMat || (storm.boltMat = new THREE.MeshBasicMaterial({ color: 0xeef2ff, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); }
   function strike() {
     storm.n++; storm.t = 0; storm.next = 6 + Math.random() * 16;
     const k = 2 + (Math.random() * 2 | 0); storm.pulses = []; for (let i = 0; i < k; i++) storm.pulses.push(i * (0.07 + Math.random() * 0.1));
     camera.getWorldDirection(_v3a); const a = Math.atan2(_v3a.z, _v3a.x) + (Math.random() - 0.5) * 1.6, far = camera.far * 0.8, dist = 250 + Math.random() * 1800;
     if (dist < far) {   // within sight: its bolt out there over the land
-      if (storm.bolt) { scene.remove(storm.bolt); storm.bolt.geometry.dispose(); } else storm.boltMat = new THREE.MeshBasicMaterial({ color: 0xeef2ff, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+      if (storm.bolt) { scene.remove(storm.bolt); storm.bolt.geometry.dispose(); } else boltMat();
       const H = 260 + Math.random() * 160; storm.bolt = new THREE.Mesh(boltGeo(H), storm.boltMat); storm.bolt.frustumCulled = false;
       const gx = camera.position.x + Math.cos(a) * dist, gz = camera.position.z + Math.sin(a) * dist, gy = world && world.groundH ? world.groundH(gx, gz) : 0;
       storm.bolt.position.set(gx, (Number.isFinite(gy) ? gy : 0) + H, gz); storm.bolt.lookAt(camera.position.x, storm.bolt.position.y, camera.position.z); scene.add(storm.bolt);
