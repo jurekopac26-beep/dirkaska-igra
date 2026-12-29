@@ -188,6 +188,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     rivals: 11,
     // the race with traffic on a circuit (Core.ways): both ways round, none by the start line; the city's mix, no bicycles or people on the road
     ringTf: true, traffic: { mix: [0.62, 0.24, 0.03, 0.05, 0.06], bike: 0, foot: 0 },
+    comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. When a gate in the fence drops, a tram is coming through!'],
+      goTraffic: ["And they're off! Watch the traffic and the trams!", 'Away they go! And remember, a tram never swerves!'] },
     elev: ZH_H.map((h, i) => [i / ZH_H.length, h / 10]),
     widths: %(widths)s,
     // the bridges (s from the start line, m): parapets instead of the barriers' blocks, the deck under the road

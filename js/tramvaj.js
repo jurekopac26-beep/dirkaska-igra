@@ -77,7 +77,7 @@ var Tramvaj = (function () {
       let e = u, lo = r.I[u], hi = lo; const sd = r.O[u] > 0 ? 1 : -1; while (e + 1 < r.len) { const q = r.I[e + 1], wq = r.O[e + 1] > 0 ? T.br[q] : T.bl[q]; if (Math.abs(Math.abs(r.O[e + 1]) - wq) >= HW + 0.35 || (r.O[e + 1] > 0 ? 1 : -1) !== sd) break; e++; lo = Math.min(lo, q); hi = Math.max(hi, q); }
       // across the barrier the body needs its own width along it, more the flatter it goes
       const a = Math.max(0, u - 1), b = Math.min(r.len - 1, e + 1), im = r.I[(u + e) >> 1], l = Math.hypot(r.X[b] - r.X[a], r.Z[b] - r.Z[a]) || 1, sn = Math.max(0.15, Math.abs((r.X[b] - r.X[a]) * T.nx[im] + (r.Z[b] - r.Z[a]) * T.nz[im]) / l), hw = Math.min(12, HW / sn) / T.ds, m = (lo + hi) / 2;
-      lo = Math.min(lo, Math.floor(m - hw)); hi = Math.max(hi, Math.ceil(m + hw)); r.gates.push([{ sd, i0: lo, i1: hi }, u, e]); u = e; } });
+      lo = Math.min(lo, Math.floor(m - hw)) - 1; hi = Math.max(hi, Math.ceil(m + hw)) + 1; r.gates.push([{ sd, i0: lo, i1: hi }, u, e]); u = e; } });
     for (const r of routes) for (const g of r.gates) { let h = gates.find(q => q.sd === g[0].sd && g[0].i0 <= q.i1 + 1 && g[0].i1 >= q.i0 - 1); if (!h) gates.push(h = g[0]); else { h.i0 = Math.min(h.i0, g[0].i0); h.i1 = Math.max(h.i1, g[0].i1); } g[0] = h; }
     // the places where two routes cross, join or run on the same rails (closer than two trams are wide): r.zones: { o: the other route, a..b on this one, c..d on the
     // other, same: the same way along }. On the same rails only the joining is one at a time, then the second follows the first
@@ -220,6 +220,10 @@ var Tramvaj = (function () {
       const nx = t.go ? Math.max(8, t.v * 3) : 0, sweep = (h, far) => { for (let u = Math.max(Math.round(t.u), h.from); u <= Math.min(h.to, t.u + far); u += 2) if (r.K[u] === 2) { any = true; ref = r.I[u]; ext(r.X[u], r.Z[u], ref); } };
       const put = (key, tfOnly) => { s0 -= 2.5; s1 += 2.5; const s = (s0 + s1) / 2, d = (d0 + d1) / 2, i = T.idx(s), w = T.wS(s); if (d0 > w + 0.2 || d1 < -w - 0.2) return;
         const p = t[key] || (t[key] = { st: 'cross', tram: 1, tf: tfOnly, x: 1e7, z: 1e7, dd: 0, h: 0 }); p.s = s; p.d = d; p.wid = d1 - d0; p.len = s1 - s0; this.px.push(p); };   // (x, z far away: Traffic.aeb looks at its bodies, not at this)
+      // (never longer along the road than the stretch it crosses: a body half in its lane already would reach past the car waiting there, which would then drive on)
+      const Z = any ? r.hold.find(q => t.u > q.from - 1 && t.u - LEN < q.to + 8) : null;
+      if (Z) { if (Z.s0 === undefined) { const o = [s0, s1, d0, d1, ref]; s0 = d0 = 1e9; s1 = d1 = -1e9; for (let u = Z.from; u <= Z.to; u++) if (r.K[u] === 2) ext(r.X[u], r.Z[u], r.I[u]); Z.s0 = s0; Z.s1 = s1; [s0, s1, d0, d1, ref] = o; }
+        if (Z.s1 > Z.s0) { s0 = Math.min(Math.max(s0, Z.s0), Z.s1); s1 = Math.max(Math.min(s1, Z.s1), s0); } }
       if (t.go) sweep(t.go, nx); if (any) put('pa', 0);
       const h = t.go || (t.held > 12 ? r.hold.find(q => q.u > t.u - 1) : null); if (!h) return;
       if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (any) put('pt', 1);
