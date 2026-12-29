@@ -9,8 +9,9 @@
 // The old bodies without a kit (js/deli/stara.js): the parts lie over the whole body, its own tail lamps still drawn (js/render.js, oldTail),
 // so the rest is the body of the garage's car with its stock lamps, and every flat piece of the option counts (they have no lamps' parts).
 //  - and OSA, VIDRA, VRAN, SLONMT, MERJASEC (K1270, 29. 12. 2026), the same 3.4 mm
-// And the vehicles of TESNE (K1270): every option wholly inside the lamps' room (the mount's shape, or its w x h), the rim, the round lamps
-// and the lit parts too, both on Normalni and Visoki, each side; the option's calls of the kit (K.face, K.discX, K.tailLamp) are measured.
+// And the vehicles of TESNE (K1270; JEZEK, PANTER, OREL, KAMEN: K1289): every option wholly inside the lamps' room (the mount's shape, or its
+// w x h), the rim, the round lamps and the lit parts too, both on Normalni and Visoki, each side; the option's calls of the kit (K.face, K.discX, K.tailLamp) are measured.
+// Their lit round lamps (options 3, 4) one beside the other, none over another (K1289: KAMEN's were).
 // A surface more than 20 mm behind the glass is another thing in front of the lamp (KAMEN's stakes), not the panel it sits on.
 //   node tests/zadnje-luci-odmik.test.js [vehicle id ...]     (-v: every vehicle's smallest gap)
 // @run fleet
@@ -31,7 +32,8 @@ const STROGO = ['kamen', 'sokol', 'kozorog', 'perun', 'predsednik', 'cisterna', 
   'kaze', 'rally', 'muscle', 'ev', 'truck', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli',
   'pelektricni', 'plimuzina',
   'osa', 'vidra', 'vran', 'slonmt', 'merjasec'];
-const TESNE = ['zrcalni', 'osa', 'modras', 'predsednik', 'vran', 'los4x4', 'perun', 'slonmt', 'merjasec'], ROB = 0.0002;   // (ROB: rounding)
+const TESNE = ['zrcalni', 'osa', 'modras', 'predsednik', 'vran', 'los4x4', 'perun', 'slonmt', 'merjasec',
+  'jezek', 'panter', 'orel', 'kamen'], ROB = 0.0002;   // (ROB: rounding)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const args = process.argv.slice(2), VERB = args.includes('-v'), only = args.filter(a => a !== '-v');
@@ -72,18 +74,19 @@ function gapOf(M, m, k, hi) {
   return { status: 'ok', gap, at, flat };
 }
 
-// how far option k reaches over the lamps' room (m; < 0: inside): { over, n } (n: the pieces measured on both sides)
+// how far option k reaches over the lamps' room (m; < 0: inside): { over, n, lap } (n: the pieces measured on both sides; lap: how far a lit
+// round lamp reaches over another, m)
 function cezOkvir(M, m, k, hi) {
   const s = m.s || 1, S = m.shape || [[-m.w / 2 * s, -m.h / 2 * s], [m.w / 2 * s, -m.h / 2 * s], [m.w / 2 * s, m.h / 2 * s], [-m.w / 2 * s, m.h / 2 * s]];
-  const area = S.reduce((a, p, i) => { const q = S[(i + 1) % 4]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), sg = Math.sign(area), kosov = { L: 0, R: 0 }; let over = -Infinity;
+  const area = S.reduce((a, p, i) => { const q = S[(i + 1) % 4]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), sg = Math.sign(area), kosov = { L: 0, R: 0 }, okrogle = []; let over = -Infinity, lap = -Infinity;
   const see = (y, z) => { const u = Math.abs(z) - m.zc, v = y - m.yc; for (let i = 0; i < 4; i++) { const a = S[i], b = S[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     over = Math.max(over, sg * ((u - a[0]) * (b[1] - a[1]) - (v - a[1]) * (b[0] - a[0])) / l); } };
   const krog = (y, z, r) => { for (let i = 0; i < 48; i++) see(y + r * Math.sin(i * Math.PI / 24), z + r * Math.cos(i * Math.PI / 24)); }, kos = (z) => { kosov[z < 0 ? 'L' : 'R']++; };
   const K = { hi, fitted: {}, part: (p, f) => f(), rect() {},   // (K.rect: the band across the tail, on the tailgate)
     face: (P) => { kos(P[0][2]); for (const p of P) see(p[1], p[2]); }, discX: (x, y, z, r) => { kos(z); krog(y, z, r); },
-    tailLamp: (x, y, z, w, h, o) => { kos(z); if (o.pts) for (const p of o.pts) see(y + p[1], z + p[0]); else if (o.round) krog(y, z, w / 2); else for (const a of [-1, 1]) for (const b of [-1, 1]) see(y + a * h / 2, z + b * w / 2); } };
+    tailLamp: (x, y, z, w, h, o) => { kos(z); if (o.pts) for (const p of o.pts) see(y + p[1], z + p[0]); else if (o.round) { krog(y, z, w / 2); for (const q of okrogle) lap = Math.max(lap, (w + q[2]) / 2 - Math.hypot(y - q[0], z - q[1])); okrogle.push([y, z, w]); } else for (const a of [-1, 1]) for (const b of [-1, 1]) see(y + a * h / 2, z + b * w / 2); } };
   X.DELI.build(K, 'zadnje_luci', k, m, M);
-  return { over, n: Math.min(kosov.L, kosov.R) };
+  return { over, lap, n: Math.min(kosov.L, kosov.R) };
 }
 
 const vozila = C.MODELS.filter(M => M.def && M.def.mounts && M.def.mounts.zadnje_luci && (!only.length || only.includes(M.id)));
@@ -101,7 +104,8 @@ for (const M of vozila) { const m = M.def.mounts.zadnje_luci, lim = STROGO.inclu
 }
 for (const M of vozila.filter(M => TESNE.includes(M.id))) { const fails = []; let worst = -Infinity;
   for (const hi of [false, true]) for (let k = 1; k <= 16; k++) { const G = cezOkvir(M, M.def.mounts.zadnje_luci, k, hi); worst = Math.max(worst, G.over);
-    if (!G.n || !(G.over <= ROB)) fails.push(k + (hi ? ' Visoki' : '') + ' ' + (G.n ? mm(G.over) : 'nothing drawn')); }
+    if (!G.n || !(G.over <= ROB)) fails.push(k + (hi ? ' Visoki' : '') + ' ' + (G.n ? mm(G.over) : 'nothing drawn'));
+    if (G.lap > 0) fails.push(k + (hi ? ' Visoki' : '') + ' round lamps over one another by ' + mm(G.lap)); }
   check(M.id + ': every option inside the lamps\' room', !fails.length, fails.length ? fails.slice(0, 6).join('; ') + (fails.length > 6 ? ' … ' + fails.length : '') : 'over its edge by at most ' + mm(Math.max(0, worst))); }
 if (!only.length) check('the vehicles of TESNE and STROGO are there', [...TESNE, ...STROGO].every(id => vozila.some(M => M.id === id)));
 check('every option has its glass in the lamps\' parts', !brez.length, brez.join(', '));

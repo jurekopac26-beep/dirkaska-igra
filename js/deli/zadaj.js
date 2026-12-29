@@ -48,7 +48,7 @@
   // in the lamps' parts (hosts): a lamp knocked out takes them with it. The band across the tail (bar) in its own part
   // The vehicles whose options are kept wholly inside the room (its shape, or W x H), the rim and the round lamps too: their rooms are low and wide
   // or narrow, and what is drawn at sizes of its own reached up to 5 cm over the body round them (tests/zadnje-luci-odmik.test.js, TESNE)
-  const TESNE = new Set(['zrcalni', 'osa', 'modras', 'predsednik', 'vran', 'los4x4', 'perun', 'slonmt', 'merjasec']);
+  const TESNE = new Set(['zrcalni', 'osa', 'modras', 'predsednik', 'vran', 'los4x4', 'perun', 'slonmt', 'merjasec', 'jezek', 'panter', 'orel', 'kamen']);
   const NAZAJ = { vran: 0.001 };   // (m further back than the mount's x: the glass 3.5 mm proud of the body, no flicker from afar)
   // (VIDRA's room reaches 1 cm over the end of the light bar across her boot lid, 1.5 mm behind the glass: its inner edge ends beside the bar)
   const OBRIS = { vidra: [[-0.102, -0.04], [0.12, -0.04], [0.12, 0.04], [-0.102, 0.04]] };
@@ -96,6 +96,9 @@
             if (ru > rv) { const q = Math.min(s, (rv - 0.006) / 0.052, (2 * ru - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, a = -0.138 * q;
               for (const u of [a + r, a + 3 * r + g]) { discT(u, 0, r, CHR, SP - 0.001); litT(u, 0, 0.08 * q); }
               discT(a + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+            if (0.075 + 0.052 * Math.min(s, (ru - 0.006) / 0.052) > rv) { const q = Math.min(s, (ru - 0.006) / 0.052, (2 * rv - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, a = -0.138 * q;   // (a room too low for them at KOLIBRI's heights, KAMEN's: closer and smaller, not one over the other's edge)
+              for (const v of [a + r, a + 3 * r + g]) { discT(0, v, r, CHR, SP - 0.001); litT(0, v, 0.08 * q); }
+              discT(0, a + 4 * r + 2 * g + 0.022 * q, 0.022 * q, AMB, DP); break; }
             const q = Math.min(s, (ru - 0.006) / 0.052); for (const v of [-0.075, 0.035]) { discT(0, v, 0.052 * q, CHR, SP - 0.001); litT(0, v, 0.08 * q); }
             discT(0, Math.min(0.115, rv - 0.025), 0.022, AMB, DP); break; }
           for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
@@ -104,7 +107,8 @@
           glass(0, 0, W, H, HOUS);
           if (V < 1 && W > H) { const q = Math.min(1, (H / 2 - 0.006) / 0.064, (W - 0.02) / 0.268); for (const u of [-0.07, 0.07]) { disc(u * q, 0, 0.064 * q, CHR, SP - 0.001); litR(u * q, 0, 0.11 * q); } break; }   // (a low wide room: side by side)
           if (T && out(0.064, [-0.07, 0.07])) { const wide = ru > rv, a = Math.max(ru, rv), q = Math.min(s, (Math.min(ru, rv) - 0.006) / 0.064, (2 * a - 0.02) / 0.268);
-            for (const e of [-0.07, 0.07]) { const u = wide ? e * q : 0, v = wide ? 0 : e; discT(u, v, 0.064 * q, CHR, SP - 0.001); litT(u, v, 0.11 * q); } break; }
+            const d = wide || 0.07 + 0.064 * q > rv ? q : 1;   // (their distance: closer in a room too low for KOLIBRI's, KAMEN's)
+            for (const e of [-0.07, 0.07]) { const u = wide ? e * q : 0, v = wide ? 0 : e * d; discT(u, v, 0.064 * q, CHR, SP - 0.001); litT(u, v, 0.11 * q); } break; }
           for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
           glass(0, 0, W, H, n === 6 ? SMK : LENS); ring(0, 0, W - 0.01, H - 0.01, 0.014);
