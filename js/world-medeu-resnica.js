@@ -142,20 +142,24 @@
   const meanR = (t) => { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; return m / 1024 / 255; } catch (e) { return 0.75; } };
   // On the steep (side: the terrain, which knows its height) the picture is seen from the side, so that it is not smeared, and the steepest of it is broken granite with grass on its ledges.
   LK.medeuWarm = (sh, k) => { sh.fragmentShader = sh.fragmentShader.replace(AMB, k ? AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 0.94, 1.0, 1.08 ), vec3( 1.2, 1.07, 0.9 ), ' + k + ' )') : AMW); };   // (the same warm shade for the ways of js/world-medeu-obcestje.js)
+  // A look-up inside an `if` has no reliable derivatives of its own (a neighbouring point may skip it), so its mip level could be wrong: seams and flicker. The level is worked out before the branch
+  // (MD_LV, from the derivatives of the varyings; both pictures are 512 px and without anisotropy, so it is the level the plain look-up takes) and MD_TL reads at it: l is that level + log2 of the
+  // look-up's scale, b the bias. textureGrad would do the same, but cost 45 to 90 % of the frame (software drawing). Without WebGL2 it stays the plain look-up.
+  const MD_TL = '#if __VERSION__ >= 300\n#define MD_TL( s, p, l, b ) textureLod( s, p, ( l ) + ( b ) )\n#define MD_DX( v ) dFdx( v )\n#define MD_DY( v ) dFdy( v )\n#else\n#define MD_TL( s, p, l, b ) texture2D( s, p, b )\n#define MD_DX( v ) ( v )\n#define MD_DY( v ) ( v )\n#endif\n#define MD_LV( x, y ) ( 9.0 + 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ) )\n';
   const TLA_GLSL = (mean, side) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
-    'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = 1.0 - pkSc;',   // (pkW, the snow of the shared shader, is only there in the winter: its colour is worked out below, its glitter stays)
+    'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = 1.0 - pkSc; vec2 mdGx = MD_DX( vUv ), mdGy = MD_DY( vUv ); float mdGl = MD_LV( mdGx, mdGy );' + (side ? ' float mdYx = MD_DX( vPkY ) * 0.1, mdYy = MD_DY( vPkY ) * 0.1;' : ''),   // (pkW, the snow of the shared shader, is only there in the winter: its colour is worked out below, its glitter stays)
     'if ( mdK > 0.01 ) {',
-    (side ? '  vec4 mdA = vec4( 0.0 ), mdB' : '  vec4 mdA = texture2D( mdTla, vUv, -0.5 ), mdB') + ' = texture2D( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ) );',
+    (side ? '  vec4 mdA = vec4( 0.0 ), mdB' : '  vec4 mdA = MD_TL( mdTla, vUv, mdGl, -0.5 ), mdB') + ' = MD_TL( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ), mdGl - 1.692, 0.0 );',
     side ? [
     '  vec3 mdNw = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float mdSt = 1.0 - smoothstep( 0.6, 0.84, mdNw.y ), mdSs = mdSt, mdRo = 0.0; vec3 mdRk = vec3( 0.0 ); vec2 mdU = vec2( vUv.x, vPkY * 0.1 ), mdW = vec2( vUv.y, vPkY * 0.1 );',
-    '#ifdef SV_LOW\n  mdSs = smoothstep( 0.14, 0.86, mdSt );\n#endif\n  if ( mdSs < 1.0 ) mdA = texture2D( mdTla, vUv, -0.5 );',   // (on the steepest only the picture from the side is seen)
+    '#ifdef SV_LOW\n  mdSs = smoothstep( 0.14, 0.86, mdSt );\n#endif\n  if ( mdSs < 1.0 ) mdA = MD_TL( mdTla, vUv, mdGl, -0.5 );',   // (on the steepest only the picture from the side is seen)
     '  if ( mdSs > 0.01 ) {',   // (LOW: less of the ground is looked up twice, the rock from one side only, the lit sides only near the road: on a phone with the cheaper shadows 1500 m was 12 % dearer than before, now 8 %)
-    '    vec4 mdT;\n#ifdef SV_LOW\n    float mdWx = step( abs( mdNw.z ), abs( mdNw.x ) );\n#else\n    float mdWx = smoothstep( 0.35, 0.65, abs( mdNw.x ) / ( abs( mdNw.x ) + abs( mdNw.z ) + 1e-4 ) );\n#endif',
-    '    if ( mdWx < 0.01 ) { mdT = texture2D( mdTla, mdU, -0.5 ); mdRk = texture2D( mdGra, mdU, -0.5 ).rgb; } else if ( mdWx > 0.99 ) { mdT = texture2D( mdTla, mdW, -0.5 ); mdRk = texture2D( mdGra, mdW, -0.5 ).rgb; }',   // (from the side it faces; both only on the corners)
-    '    else { mdT = mix( texture2D( mdTla, mdU, -0.5 ), texture2D( mdTla, mdW, -0.5 ), mdWx ); mdRk = mix( texture2D( mdGra, mdU, -0.5 ), texture2D( mdGra, mdW, -0.5 ), mdWx ).rgb; }',
+    '    vec4 mdT; vec2 mdUx = vec2( mdGx.x, mdYx ), mdUy = vec2( mdGy.x, mdYy ), mdWa = vec2( mdGx.y, mdYx ), mdWb = vec2( mdGy.y, mdYy ); float mdUl = MD_LV( mdUx, mdUy ), mdWl = MD_LV( mdWa, mdWb );\n#ifdef SV_LOW\n    float mdWx = step( abs( mdNw.z ), abs( mdNw.x ) );\n#else\n    float mdWx = smoothstep( 0.35, 0.65, abs( mdNw.x ) / ( abs( mdNw.x ) + abs( mdNw.z ) + 1e-4 ) );\n#endif',
+    '    if ( mdWx < 0.01 ) { mdT = MD_TL( mdTla, mdU, mdUl, -0.5 ); mdRk = MD_TL( mdGra, mdU, mdUl, -0.5 ).rgb; } else if ( mdWx > 0.99 ) { mdT = MD_TL( mdTla, mdW, mdWl, -0.5 ); mdRk = MD_TL( mdGra, mdW, mdWl, -0.5 ).rgb; }',   // (from the side it faces; both only on the corners)
+    '    else { mdT = mix( MD_TL( mdTla, mdU, mdUl, -0.5 ), MD_TL( mdTla, mdW, mdWl, -0.5 ), mdWx ); mdRk = mix( MD_TL( mdGra, mdU, mdUl, -0.5 ), MD_TL( mdGra, mdW, mdWl, -0.5 ), mdWx ).rgb; }',
     '    mdA = mix( mdA, mdT, mdSs );',
     '  }'].join('\n') : '',
-    '  float mdC = texture2D( mdTla, mat2( 0.34, -0.94, 0.94, 0.34 ) * vUv * 0.083 + vec2( 0.4, 0.1 ) ).b, mdN = mdA.b * 0.3 + mdB.b * 0.4 + mdC * 0.3;',
+    '  float mdC = MD_TL( mdTla, mat2( 0.34, -0.94, 0.94, 0.34 ) * vUv * 0.083 + vec2( 0.4, 0.1 ), mdGl - 3.591, 0.0 ).b, mdN = mdA.b * 0.3 + mdB.b * 0.4 + mdC * 0.3;',
     '  float mdG = smoothstep( 0.1, 0.4, 1.0 - 2.0 * vColor.b / mdL ), mdH = smoothstep( -0.12, 0.12, mdG - 0.12 - 0.72 * mdN + ( mdA.r - 0.5 ) * 0.5 );',   // the share of grass, and the same as patches with a ragged edge
     '  vec3 mdV = max( vColor + ( mdH - mdG ) * vec3( -0.11, -0.05, -0.4 ) * mdL * 0.5, vec3( 0.03 ) );',
     '  float mdL2 = clamp( mdA.r * 0.72 + mdB.r * 0.5 - 0.11, 0.0, 1.0 ), mdQ = mix( 1.0 + ( mdA.g - 0.5 ) * 0.95 + ( mdB.g - 0.5 ) * 0.5, 1.0, mdH ); mdV *= mix( vec3( 1.0 ), mix( vec3( 0.6, 0.63, 0.58 ), vec3( 1.38, 1.34, 1.52 ), mdL2 ), mdH );',
@@ -167,7 +171,7 @@
     '  #if NUM_DIR_LIGHTS > 0',
     '#ifdef SV_LOW', '#define MD_REL 25.0, 40.0', '#else', '#define MD_REL 70.0, 110.0', '#endif',
     '    float mdNe = ( 1.0 - smoothstep( MD_REL, fogDepth ) ) * ( 1.0 - mdDez )' + (side ? ' * ( 1.0 - mdSt )' : '') + '; if ( mdNe > 0.0 ) {',   // (no sun, no lit sides: not worked out in the rain, nor where the camera is too far to see them)
-    '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008, -0.5 ).rg;',
+    '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - MD_TL( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008, mdGl, -0.5 ).rg;',
     '    pkE = mix( pkE, mix( mdE.y, mdE.x * 0.7, mdH ) * ( 0.9 - 0.5 * mdSn ) * min( mdM / max( mdS.y, 0.2 ), 2.5 ) * mdNe, mdK ); }',
     '  #endif',
     '} }', '#endif'].join('\n');
@@ -177,10 +181,10 @@
   const PK_MAP = /#ifdef USE_MAP\n  vec4 pkT[\s\S]*?\n  #endif\n\n#endif/;
   function tla({ root, tMat, out }) {
     const t = tlaTex(), dez = out.medeuDez, gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; sh.uniforms.mdDez = dez; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t); out.medeuTla = t;
-    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace(PK_MAP, 'diffuseColor.rgb *= ' + mean + ';'); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), mix( vec3( 1.39, 1.255, 1.08 ), vec3( 1.25, 1.2, 1.14 ), mdDez ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
+    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace(PK_MAP, 'diffuseColor.rgb *= ' + mean + ';'); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdTla, mdGra; uniform float mdDez; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), mix( vec3( 1.39, 1.255, 1.08 ), vec3( 1.25, 1.2, 1.14 ), mdDez ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
     tMat.customProgramCacheKey = () => 'medeuTla9'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
-      q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla; uniform float mdDez; float mdSno = 0.0;')
+      q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdTla; uniform float mdDez; float mdSno = 0.0;')
         .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno )')).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
       q.customProgramCacheKey = () => 'medeuTla7R'; q.needsUpdate = true; });
     return done.size;
@@ -414,30 +418,30 @@
   // The stones, the concrete and the plaster from close by (27. 12.): the scenery's one material (vertex colours only) has a grain within about 100 m of the camera (it hangs some 60 m behind the car). What it is on is told by
   // its colour: the pink cast of the stones gets the granite's picture, the plain greys (walls, dam, houses' plaster) runs of water, blotches and grit; everything more colourful stays.
   const SCEN_GLSL = ['#include <color_fragment>', '#ifdef USE_COLOR', '{ float mdX = max( vColor.r, max( vColor.g, vColor.b ) ), mdS = ( mdX - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( mdX, 1e-3 );',
-    'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX );', 'if ( mdF > 0.01 ) {',
-    'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2; vec2 mdU = mdUp ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
-    'if ( mdS > 0.115 ) { vec3 mdT = texture2D( mdGra, mdU * 0.17, -0.5 ).rgb, mdT2 = texture2D( mdGra, mdU * 0.83, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ) * mix( vec3( 1.0 ), mdT2 * mdT2 * 1.62, mdF * 0.6 );',   // (twice: the big boulders' veins and, five times finer, the grain a stone of half a metre shows too)
+    'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX ); vec3 mdDx = dFdx( vOuW ), mdDy = dFdy( vOuW );', 'if ( mdF > 0.01 ) {',
+    'vec3 mdM = abs( cross( mdDx, mdDy ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2, mdSi = mdM.x > mdM.z; vec2 mdU = mdUp ? vOuW.xz : mdSi ? vOuW.zy : vOuW.xy, mdUx = mdUp ? mdDx.xz : mdSi ? mdDx.zy : mdDx.xy, mdUy = mdUp ? mdDy.xz : mdSi ? mdDy.zy : mdDy.xy; float mdUl = MD_LV( mdUx, mdUy );',
+    'if ( mdS > 0.115 ) { vec3 mdT = MD_TL( mdGra, mdU * 0.17, mdUl - 2.556, -0.5 ).rgb, mdT2 = MD_TL( mdGra, mdU * 0.83, mdUl - 0.269, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ) * mix( vec3( 1.0 ), mdT2 * mdT2 * 1.62, mdF * 0.6 );',   // (twice: the big boulders' veins and, five times finer, the grain a stone of half a metre shows too)
     '  float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.01, 1.0, 0.98 ), 0.8 * mdF ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez * mdF ); }',   // (wet: grey, as the crags)
-    'else { vec4 mdT = texture2D( mdTla, mdU * 0.23, -0.5 ); float mdR = texture2D( mdTla, mdUp ? mdU * 0.09 : mdU * vec2( 0.31, 0.02 ) ).b - 0.5; diffuseColor.rgb *= 1.0 + mdF * ( ( mdT.g - 0.5 ) * 0.3 + ( mdT.b - 0.5 ) * 0.22 + min( mdR, 0.1 ) * vec3( 0.55, 0.6, 0.68 ) ); }',
+    'else { vec4 mdT = MD_TL( mdTla, mdU * 0.23, mdUl - 2.12, -0.5 ); vec2 mdRs = mdUp ? vec2( 0.09 ) : vec2( 0.31, 0.02 ); mdUx *= mdRs; mdUy *= mdRs; float mdR = MD_TL( mdTla, mdU * mdRs, MD_LV( mdUx, mdUy ), 0.0 ).b - 0.5; diffuseColor.rgb *= 1.0 + mdF * ( ( mdT.g - 0.5 ) * 0.3 + ( mdT.b - 0.5 ) * 0.22 + min( mdR, 0.1 ) * vec3( 0.55, 0.6, 0.68 ) ); }',
     '} }', '#endif'].join('\n');
   function scenMat(m, out) {
     const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla }; sh.uniforms.mdDez = out.medeuDez;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez;').replace('#include <color_fragment>', SCEN_GLSL); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdTla, mdGra; uniform float mdDez;').replace('#include <color_fragment>', SCEN_GLSL); };
     m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz2'; }; m.needsUpdate = true;
   }
 
   // The strewn stones and the boulders of the slopes (28. 12., instanced; the shared pasture's, found by their unit stone's grey, a little warm all over): their own copy of that material with the granite's
   // grain, and grey in the rain as the crags. The pasture's cushions of plants, which share the material, keep it as it is.
-  const KAMEN = ['#include <color_fragment>', '{ float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); if ( mdF > 0.01 ) {',
-    'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); vec2 mdU = mdM.y > max( mdM.x, mdM.z ) * 1.2 ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
-    'vec3 mdT = texture2D( mdGra, mdU * 0.71, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }',
+  const KAMEN = ['#include <color_fragment>', '{ float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); vec3 mdDx = dFdx( vOuW ), mdDy = dFdy( vOuW ); if ( mdF > 0.01 ) {',
+    'vec3 mdM = abs( cross( mdDx, mdDy ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2, mdSi = mdM.x > mdM.z; vec2 mdU = mdUp ? vOuW.xz : mdSi ? vOuW.zy : vOuW.xy, mdUx = mdUp ? mdDx.xz : mdSi ? mdDx.zy : mdDx.xy, mdUy = mdUp ? mdDy.xz : mdSi ? mdDy.zy : mdDy.xy; float mdUl = MD_LV( mdUx, mdUy );',
+    'vec3 mdT = MD_TL( mdGra, mdU * 0.71, mdUl - 0.494, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }',
     'float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.01, 1.0, 0.98 ), 0.8 ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez ); }'].join('\n');
   function kamni({ root, out }) {
     const M = new Map(); let n = 0;
     root.traverse((q) => { const m = q.material; if (!q.isInstancedMesh || !m || m.map || !m.vertexColors || !/ouCut$/.test(m.customProgramCacheKey() + '')) return;
       const a = q.geometry.attributes.color, C = a.array, w = a.itemSize; for (let i = 0; i < C.length; i += w) if (C[i] - C[i + 1] < 0.01 || C[i + 1] < C[i + 2] || C[i] - C[i + 2] > 0.075) return;
       let c = M.get(m); if (!c) { c = new THREE.MeshLambertMaterial({ vertexColors: true }); const had = m.onBeforeCompile, key = m.customProgramCacheKey; c.side = m.side;
-        c.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdDez = out.medeuDez; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdGra; uniform float mdDez;').replace('#include <color_fragment>', KAMEN); };
+        c.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdDez = out.medeuDez; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdGra; uniform float mdDez;').replace('#include <color_fragment>', KAMEN); };
         c.customProgramCacheKey = function () { return key.call(this) + '|medeuKamen'; }; M.set(m, c); }
       q.material = c; n++; });
     return n;
