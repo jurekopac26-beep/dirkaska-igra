@@ -2885,13 +2885,12 @@ const Garage3D = (function () {
   // (29. 12. 2026: in the view of the car at rest the hologram hangs behind the camera, yet its picture was painted and sent to the
   // graphics card eight times a second there too (a sphere around it, all that three.js asks about, holds the camera): now only a new
   // car's first one, the others while its wall, or the wall's image in the shining floor (upside down), may be in the picture)
-  const _bv = new THREE.Vector4();
-  function bigSeen() {
-    let back = 0, left = 0, right = 0; if (!WALLS.front.root.visible) return false;
-    for (let i = 0; i < 8; i++) { _bv.set(i & 1 ? 3.6 : -3.6, i & 2 ? 1 : -1, 0, 1).applyMatrix4(big.m.matrixWorld); if (i & 4) _bv.y *= -1;
-      _bv.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix); const e = 1.15 * _bv.w;   // (a little beyond the picture's edge too: the camera of the last frame)
-      if (_bv.w <= 0) back++; if (_bv.x < -e) left++; if (_bv.x > e) right++; }
-    return back < 8 && left < 8 && right < 8;
+  const _bv = new THREE.Vector4(), cutBy = (P, f) => P.flatMap((a, i) => { const b = P[(i + 1) % P.length], u = f(a), v = f(b), o = u > 0 ? [a] : [];
+    if ((u > 0) !== (v > 0)) o.push(a.map((c, j) => c + (b[j] - c) * u / (u - v))); return o; });
+  function bigSeen() {   // (both cut by the four sides of the view: behind a long car the camera stands right at this wall, and a corner of it may lie before the camera and still far outside the picture)
+    if (!WALLS.front.root.visible) return false; const e = 1.15;   // (a little beyond the picture's edge too: the camera is the last frame's)
+    return [1, -1].some(m => { const P = [[-3.6, -1], [3.6, -1], [3.6, 1], [-3.6, 1]].map(([x, y]) => { _bv.set(x, y, 0, 1).applyMatrix4(big.m.matrixWorld); _bv.y *= m; return _bv.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix).toArray(); });
+      return [p => e * p[3] + p[0], p => e * p[3] - p[0], p => e * p[3] + p[1], p => e * p[3] - p[1]].reduce(cutBy, P).length > 0; });
   }
   function drawBig(t) {
     if (!big) return; const cv = cur;
