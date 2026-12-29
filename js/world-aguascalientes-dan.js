@@ -230,7 +230,11 @@
     {
       let k = 0;
       for (const [tx, tz] of (def.turns || [])) {
-        const i = nrNear(tx, tz).i; if (i < 0) continue; const d = ((i * T.ds - sAt(0)) % L + L) % L, p = at(d, PSD * (bar(d, PSD) + 2.6));
+        const i = nrNear(tx, tz).i; if (i < 0) continue; const d0 = ((i * T.ds - sAt(0)) % L + L) % L;
+        // (29 December: not on the asphalt of the infield's road: the nearest place along the wall that is clear of it by a metre)
+        const na = API.rbLook.aguascalientes.link, mesto = (u) => at((d0 + u + L) % L, PSD * (bar((d0 + u + L) % L, PSD) + 2.6)); let p = mesto(0);
+        for (let u = 4; na && na(p.x, p.z, 1) && u <= 80; u += 4) { p = mesto(u); if (na(p.x, p.z, 1)) p = mesto(-u); }
+        if (na && na(p.x, p.z, 1)) continue;
         if (!excluded(p.x, p.z) && staff(p.x, p.z, -PSD * p.nx, -PSD * p.nz, k++ % 2 ? HIO : HIY, 0)) people++;
       }
       for (const d of [def.pit ? def.pit[1] - 10 : null, def.pit ? def.pit[2] + 12 : null]) { if (d == null) continue;
