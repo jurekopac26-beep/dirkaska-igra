@@ -3595,6 +3595,13 @@ Ostalih šest trkov: avto zapelje v drugega sam ali tekmec od zadaj medtem zamen
 - Vožnja brez dotika je do bita enaka v 56 od 56 prizorov, golden v 560 od 560: ta popravek sam ne spremeni nobenega referenčnega posnetka.
 - Brskalnik: `pits`, `pitexit`, `pitreplay`, `replay`, `replay-cilj`, `cisterna`, `haptics`, `hud`, `nova` zeleni.
 - Slika prej in zdaj: veja `slike/trki-avto-avto-2912`, `slike/trki-avto-avto-2912/resevanje/1-reseni-avto-prej-zdaj.jpg` (Spa: prej 1,7 m v belem avtu, zdaj ob njem, 0,8 m prostora).
+- Na današnjem `main` (`4320ac769`, gostejši promet iz #2445; poskusni spoj, ni objavljen), 15 cest s prometom, dve semeni po 90 s: reševanj 57 → 35, pristanek v vozilu 7 (do 1,5 m globoko) → 0, trk v sekundi po reševanju 26 (močnejših 22) → 6 (3).
+
+**Ob spoju 3. stopnje ali te veje z `main`:**
+
+- `tests/lib/sim.js`, vrstica `CRASH_AT`: obdrži tisto z `main`.
+- `tests/shards.test.js`, seznam za `js/core.js`: vrstica veje in zraven `promet-kolone.test.js` z `main`.
+- Git tega ne pokaže: v `tests/celo-zidu.test.js` (del za Novo, seznam prog) mora biti `sosnova-zobje` namesto `sosnova`, ker je #2426 pravi Sosnovi zgladil ograjo. S tem je test na poskusnem spoju zelen (141 od 141).
 
 ### Ostane odprto
 
