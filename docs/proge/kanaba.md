@@ -351,3 +351,38 @@ Najbližja kamera, VISOKA (9 krogov): 2280 m suho ×1,01, dež ×1,04; 3300 m su
 | NIZKA, polne sence | ×1,03 ×1,02 (44 parov) ×0,78 | ×0,96 ×1,02 ×0,86 |
 
 NIZKA suho je s 16 pari dala ×1,10 pri 1700 m in ×1,07 pri 2300 m, zato ponovitev s 44. Slike: veja `slike/kanaba-2712`, `k1093/`.
+
+### Krog 7: deset najšibkejših mest (29. 12. 2026, veja `proge/kanaba-krog7-2912`)
+
+Mesta so izbrana na slikah NIZKA in VISOKA v suhem, dežju in pozimi. Trasa, višine, fizika in golden so nespremenjeni.
+
+1. **Oddaljene krošnje** (VISOKA, SREDNJA; 1700, 2500, 3100, 4350 m): prej gladki osmerokotniki, zdaj jedro s tremi vejami listja v naravni zeleni.
+2. **Zima**: strme brežine in vkopi so zasneženi, zemlja in trava gledata samo ven v krpah. Grmi in bambus pod snegom niso več modri, rožnati in vijolični.
+3. **Sence dreves na NIZKI**: namesto ostrega kvadrata neenakomeren obris krošnje, enako klicev risanja. Sence stavb in oddaljenih skupin so še oglate (skupna koda).
+4. **Oporni zid** pri 4500 m: siv kamen namesto rumenozelene ploskve.
+5. **Poševni ostri rob trave** (2700, 3100, 3300 m): njive in pašnik prehajajo mehko.
+6. **Rjav trikotnik pri 2400 m** (levo ob cesti): ustje stranske poti ima isti material kot tla.
+7. **Stranska cesta pri 2400 m**: prej oranžen progast trak, zdaj rdeča zemlja z raztrganim robom.
+8. **Temen pravokotnik pri 2500 m**: brežina ob hiši je osvetljena in obarvana kot pobočje, na katerem leži.
+9. **Vkopi** (1700, 3100, 3300 m): na koncih se zožijo in iztečejo, prej so bili odrezani.
+10. **Evkalipti in migotanje listja**: ožji, gostejši listi; listje v daljavi manj izginja in se vrača.
+
+Klici risanja (VISOKA, suho, osnova → veja): 1700 m 245 → 237, 2600 m 339 → 314, 3100 m 344 → 314, 3700 m 326 → 297, 3900 m 351 → 324. Preostanek nad 300 je skupen (teren, stavbe, promet, sence).
+
+**Rastline ob cesti** stojijo ponekod drugje kot prej: sadijo se iz enega naključnega zaporedja, zožen vkop pa ga zamakne. Vrste, gostota in pravila (raba tal, odmik od ceste) so ista.
+
+**Samo zapisano:** lom ograje pri 4300–4350 m, 2400 m desno in 1700 m levo je v `js/data/ograje.js` (skupni podatki, tu nespremenjeni).
+
+**Viri** so isti kot v krogih 4 in 5 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2). Barva zidu, oblike krošenj in raztrgan rob poti so približki, ne po viru.
+
+Hitrost proti osnovi 94e161b7 (640 × 360, izmenično, riše ena stran, mediana parov; 0 napak WebGL):
+
+| Nastavitev | 1700 m | 2600 m | 3300 m | 3900 m |
+|---|---|---|---|---|
+| NIZKA suho, polne sence (15 parov) | ×1,02 | ×1,05 | ×1,03 | ×1,00 |
+| NIZKA dež, cenejše sence (16) | ×1,01 | ×1,05 | ×1,07 | ×1,01 (44) |
+| SREDNJA suho, polne sence (16) | ×1,07 | ×1,00 | | ×1,04 (40) |
+| VISOKA suho, polne sence (16) | ×1,04 | ×1,07 | ×1,02 | ×1,04 (30) |
+| VISOKA dež, polne sence (16) | ×1,03 | ×0,99 | | ×1,05 |
+
+Pri 3900 m sta NIZKA dež (×1,09) in SREDNJA suho (×1,11) s 16 pari presegli +8 %, zato ponovitev s 44 in 40. Slike: veja `slike/kanaba-k1194-2912`, `k1194/`. Oddaja: #2406.
