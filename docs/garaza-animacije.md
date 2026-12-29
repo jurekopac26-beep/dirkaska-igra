@@ -180,7 +180,7 @@ Nov modul `js/garage-anim-deli.js` (`GarageAnimDeli`), priklop v `js/garage3d.js
 Odločitev uporabnika 25. 12.: dvigala in pogleda avta od spodaj v garaži ni več. Avto je pri vseh predstavah na tleh; zgornji zapisi o dvigalu (dvigalka, dvig, spust) so samo zgodovina.
 
 - Izbrisani: model in gibanje dvigala, `Garage3D.lift`, `below`, `under`, `js/garaza-dno.js`, zastavica `look.ownBottom`, gumb in napisi.
-- Deli, ki so se videli od spodaj: dotik kolesa odpre gume, iz istega menija gredo povezave (`REL` v `js/garage.js`) na platišča, zavore, čeljusti, vzmeti, amortizerje in stabilizatorje; dotik zadka odpre izpuh. Vsi so tudi v predalih regala.
+- Deli, ki so se videli od spodaj: dotik kolesa odpre gume, iz istega menija gredo povezave (`REL` v `js/garage.js`) na platišča, zavore, čeljusti, vzmeti, amortizerje in stabilizatorje; dotik zadka odpre izpuh. Od 29. 12. 2026 dotik kolesa odpre platišča, vsi našteti deli pa so v meniju »Odpri meni« vsakega vozila, ki jih ima.
 - Menjava gum in platišč pokonci: `overChest` v `js/garage3d.js` dvigne kamero, da omara s predali ne zakrije kolesa.
 - Test: `tests/browser/garage-brez-dvigala.test.mjs`.
 

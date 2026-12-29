@@ -170,7 +170,7 @@ window.GarageKlik = (() => {
     root.innerHTML = '<div class="gk-list"><div class="gk-sk"></div><div class="gk-glava"><b></b><button data-a="zapri">' + ic('zapri') + '</button></div><div class="gk-cip"></div><div class="gk-moz"></div></div>' +
       '<div class="gk-st"></div><div class="gk-vr"><div class="gk-nam">' + ic('prst') + '<span></span></div><button class="gk-gl" data-a="kupi"></button><button class="gk-tog" data-a="meni"></button></div>';
     const q = (s) => root.querySelector(s), el = { list: q('.gk-list'), sk: q('.gk-sk'), glava: q('.gk-glava b'), zap: q('.gk-glava button'), cip: q('.gk-cip'), moz: q('.gk-moz'), nam: q('.gk-nam span'), st: q('.gk-st'), vr: q('.gk-vr'), gl: q('.gk-gl'), tog: q('.gk-tog') }, avti = document.querySelector('.g-cars2');
-    const moji = () => SK.map(g => [g[0], g[1], g[2].filter(e => P.EL[e] && W.shows(e, S.car))]).filter(g => g[2].length).concat(P.car().own ? [['servis', 'Servis', ['servis']]] : []);   // (skupine z deli, ki jih ta avto ima; zadnja je servis)
+    const moji = (id = S.car) => SK.map(g => [g[0], g[1], g[2].filter(e => P.EL[e] && W.shows(e, id))]).filter(g => g[2].length).concat(P.car().own ? [['servis', 'Servis', ['servis']]] : []);   // (skupine z deli, ki jih ta avto ima; zadnja je servis)
     const imeDela = (e) => e === 'servis' ? tr('Servis') : P.ime(e);
     // servis: stanje in cene iz današnjega servisnega lista (js/garage.js); prikaže jih ta meni, plačilo in potek ostaneta garažina
     const servis = () => {
