@@ -331,3 +331,15 @@ Vse v datotekah te proge; trasa, višine, fizika in trava so nespremenjene.
 9. **Galerija pri 5100 m:** čez streho nasip s podlago terena in skalnima čelnima stenama (`nasip()`), prej enobarvna plošča.
 10. **Rob ob cesti pozimi (VISOKA):** umazan posip v snegu namesto zeleno-rumenega pasu; brez sivih ploščic senc ob skalah.
 
+Nasip ima svoj material z varčnim senčilom tal (različica za NIZKO) in se nariše pred terenom, ki ga zakriva: s senčilom terena je bil pribitek pri 5050 m na VISOKI 10–15 %, zdaj 4–7 %, na videz enako.
+
+Čas sličice proti osnovi 12a3fffe0 (844×390, kamera 1,4, stoječ avto, programski izris; mediana 15 izmeničnih parov, v %; suho / dež / zima):
+
+| Nastavitev | 350 m | 1350 m | 1600 m | 4400 m | 4600 m | 5050 m |
+|---|---|---|---|---|---|---|
+| VISOKA, navadna kakovost, cenejše sence | 2 / −1 / 1 | 0 / 0 / 0 | 1 / 2 / 2 | 1 / 1 / 1 | 1 / 1 / 1 | 6 / 6 / 7 |
+| VISOKA, polna kakovost, polne sence | 0 / 1 / 0 | 0 / 1 / 0 | 1 / 1 / 0 | −2 / 0 / −1 | 0 / −1 / 0 | 4 / 7 / 6 |
+| SREDNJA, cenejše sence | −1 / 0 / −5 | 2 / −2 / −6 | −2 / 1 / 4 | 4 / 1 / −1 | 0 / −3 / −4 | 2 / 5 / 3 |
+| NIZKA, cenejše sence | 2 / 2 / 1 | 2 / 1 / 0 | 1 / 2 / 1 | 2 / 0 / −1 | 0 / 0 / 0 | 4 / 7* / 3* |
+
+\* 41 parov (s 15 pari 8,5 in 8,3 %). Vrednosti za 350–4600 m so izmerjene pred pocenitvijo nasipa, ki se tam ne vidi. Raztros na SREDNJI in pri 5050 m je večji (četrtini tudi −17 in +32 %).

@@ -700,8 +700,8 @@
   }
 
   /* ---- the earth heaped on the avalanche gallery past the finish (the shared builder's portal 2: a box with a flat grass colour): the slope goes on over its roof, so
-     the slides run across it. The terrain's own material, so with its turf, stones and snow ---- */
-  function nasip(o) {
+     the slides run across it. The terrain's turf, stones and snow by its cheap shader (low): the roof fills a third of the picture ---- */
+  function nasip(o, G) {
     if (!o.out.marks || !o.out.marks.portal) return 0; const i = T.N - 1, hw = T.w + 1.4, tx = T.tx[i], tz = T.tz[i], nx = T.nx[i], nz = T.nz[i], [eX, eZ] = o.out.marks.portal, y0 = T.hy[i] + 6.4 + 0.8, cg = API.caGround, up = cg(eX + nx * (T.w + 12), eZ + nz * (T.w + 12)) > cg(eX - nx * (T.w + 12), eZ - nz * (T.w + 12)) ? 1 : -1;
     const U = [], W = [-hw - 0.6, -hw - 0.1, -hw + 0.6, -hw + 1.3, -hw + 2.3, -hw / 2, 0, hw / 2, hw, hw + 1.4, hw + 3, hw + 5, hw + 7.5, hw + 10]; for (let u = 0; u <= 40.2; u += u < 2 || u > 37.5 ? 0.45 : 1.6) U.push(u);
     const at = (u, v) => [eX + tx * u + nx * up * v, eZ + tz * u + nz * up * v], H = (u, v) => { const [x, z] = at(u, v), e = Math.min(u, 40.2 - u, Math.max(0, v + hw + 0.6) * 0.62), k = sstep(0, 1.5, e), h = y0 + 0.02 + k * (1.72 + 0.7 * soft(x / 4.1, z / 4.1, 21) + 0.35 * soft(x / 1.7, z / 1.7, 22)); if (v <= hw + 0.8) return h + k * 0.12 * Math.max(0, v); const g = cg(x, z), t = sstep(hw + 0.8, hw + 10, v); return lerp(h + k * 0.12 * hw, g - 0.4 * t, t); };
@@ -713,7 +713,8 @@
       const k = (r * n + c) * 3, x = P[k], z = P[k + 2], b = P.length / 3, q = [0.42, 0.405, 0.385]; for (const y of [P[k + 1], Math.min(P[k + 1], cg(x, z) - 0.4)]) { P.push(x, y, z); N.push(tx * d, 0, tz * d); C.push(...q); uv.push(x / 8, z / 8); }
       if (b0 >= 0) ix.push(b0, b, b0 + 1, b0 + 1, b, b + 1, b0, b0 + 1, b, b0 + 1, b + 1, b); b0 = b; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3), 1)); g.setIndex(ix); g.computeBoundingSphere(); g.attributes.color.noSeason = true;
-    const m = new THREE.Mesh(g, o.tMat); m.name = 'gudauriNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; o.root.add(m); return ix.length / 3;
+    const M = new THREE.MeshLambertMaterial({ map: o.tMat.map, vertexColors: true }); groundShader(M, G, false, true); M.customProgramCacheKey = () => 'gudauriNasip';   // (its own program; drawn before the terrain it hides)
+    const m = new THREE.Mesh(g, M); m.name = 'gudauriNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; o.root.add(m); return ix.length / 3;
   }
 
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
@@ -723,7 +724,7 @@
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
     { let m = null, n = 0; for (const q of o.root.children) if (q.isInstancedMesh && KROSNJE && q.geometry.attributes.position.count < 3000 && KROSNJE.has(obseg(q.geometry.attributes.position))) { m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; } if (m) povrsina(m, G, true, low, o.out.ownTex || []); st.grmi = n; KROSNJE = null; }
-    st.potok = potok(o, G.w); st.skale = skale(o); st.poti = poti(o, G); st.nasip = nasip(o); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
+    st.potok = potok(o, G.w); st.skale = skale(o); st.poti = poti(o, G); st.nasip = nasip(o, G); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
     SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
   }
   World.ext.gudauri = (scene, tex, opts) => {
