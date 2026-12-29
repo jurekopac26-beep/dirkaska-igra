@@ -9,3 +9,5 @@ Kategorija: Promet (vozila v prometu). Skupni dogovor: [`docs/deli.md`](../deli.
 - **Pogled v motor in podvozje**: `filter_zraka`, `akumulator`, `turbo` (en polž, ob bloku), `cip` so ob vzdolžnem motorju med nosilcema; `vzmeti`, `amortizerji`, `stabilizatorji`, `zavore`, `celjusti` pri kolesih; `luc_pod_avtom` pod pragovi.
 
 Pregled (`tests/deli-pregled.test.js`): 15/15; serijsko vozilo (brez delov) je enako kot prej (`tools/deli-odtis.js --check`). Fizika vožnje in imena se ne spremenijo; šipe so ločena naloga.
+
+- Zadnje luči iz garaže (29. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej 1 mm, na daljavo je utripalo); `mounts.zadnje_luci.x` premaknjen za 3 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).
