@@ -69,7 +69,7 @@ try {
     T.check('the options: Rival, Same car or Truck', opt.length === 2 && /opt:zbDrag:0=Same car/.test(opt.join()) && /opt:zbDrag:1=Truck/.test(opt.join()), JSON.stringify(opt));
     await click(page, 'opt:zbDrag:1'); await page.click('.sheet .go[data-act="close-sheet"]');
     await click(page, 'race-single');
-    await page.waitForFunction(() => { const g = window.__game, f = window.Zabava && Zabava.list.find(x => x.id === 'drag'); return g.race && g.race.track.def.id === 'montreal' && g.race.zbMode === 'drag' && f.st && g.phase === 'intro'; }, null, { timeout: 180000 });
+    await page.waitForFunction(() => { const g = window.__game, f = window.Zabava && Zabava.list.find(x => x.id === 'drag'); return g.race && g.race.track.def.id === 'montreal' && g.race.zbMode === 'drag' && f.st && /^(intro|lights)$/.test(g.phase); }, null, { timeout: 180000 });
     const s0 = await page.evaluate(() => { const g = window.__game, f = Zabava.list.find(x => x.id === 'drag'), r = g.race, P = r.player, o = f.st.o;
       return { S: g.S.zbDrag, n: r.cars.length, pm: P.m.id, om: o.m.id, truck: /titan|kamen/.test(o.m.id), hs: f.st.hs, aO: Math.round(f.along(f.st.G, o) * 10) / 10, aP: Math.round(f.along(f.st.G, P) * 10) / 10,
         lanes: [f.across(f.st.G, P), f.across(f.st.G, o)].map(v => Math.round(v * 100) / 100), hud: document.getElementById('hud').classList.contains('zb-drag'), man: !!P.man && !!o.man };
