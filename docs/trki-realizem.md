@@ -3611,6 +3611,8 @@ Ostalih šest trkov: avto zapelje v drugega sam ali tekmec od zadaj medtem zamen
 | reševanj | 55 | 32 | 52 | 28 |
 | vsi avti skupaj stojijo (najdlje eden) | 264 s (79 s) | 217 s (20 s) | 239 s (41 s) | 156 s (17 s) |
 
+Za primerjavo, brez pravila: v Novi ima veja tramvaja sama (stari trki) 18 reševanj in 138 s, z 2. stopnjo (#2434) 22 in 171 s, obakrat brez padlega preverjanja; s 3. stopnjo se avto v eni dirki (seme 29) 17-krat vrne na isto mesto, zato je pravilo potrebno skupaj z njo. V Klasični je izpis na vseh treh do znaka enak (52 reševanj, padejo 4): napaka je že na veji tramvaja (seme 8, 13-krat na isto mesto) in jo odpravi šele to pravilo.
+
 Avto, vsako sekundo postavljen k tramvaju (1719 reševanj): trk v sekundi po reševanju v Novi 174 → 0, v Klasični ostane 166 (tam se mesto spremeni samo, če je že zasedeno).
 
 ### Ostane odprto
