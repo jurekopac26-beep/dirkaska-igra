@@ -101,7 +101,7 @@
           const m = new THREE.Mesh(g, mat); m.name = name; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       } };
   }
-  const softMat = () => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const softMat = (lift) => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: lift, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (only the paths' edges in front of what they lie on: a patch stays under the paved strips laid over it)
 
   // the seven-sided patches: through the shared hook (chaseBt.mehka) and, from js/world-realizem-bt.js's own soil, by their rim's colour
   function layExtra(all, o, S) {
@@ -162,7 +162,7 @@
   }
 
   World.ext.bikernieki = function* (scene, tex, opts, api) {
-    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), all = LK.extra, ground = LK.ground; let avg = [0.35, 0.49, 0.22], pic = null, gCol = null, nStem = 0, out;
+    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), E = soft('robPoti'), all = LK.extra, ground = LK.ground; let avg = [0.35, 0.49, 0.22], pic = null, gCol = null, nStem = 0, out;
     try {
       LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); if (m.map && m.map.avgCol) avg = m.map.avgCol; pic = ownTex(leafTex()); };
       LK.extra = (o) => { gCol = A.NR.G.col; const r = cut ? layExtra(all, o, S) : all.call(LK, o); if (cut) nStem = stems(o.root); return r; };
@@ -170,8 +170,8 @@
     } finally { LK.extra = all; LK.ground = ground; }
     const root = out.root, st = LK.videz7 = { patches: S.n, edges: 0, stems: nStem, crowns: 0, gravel: 0 };
     yield;
-    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, avg, S); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
-    const sm = softMat(); patch(sm, 'bkRob', EDGE, pic); S.done(root, sm);
+    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, avg, E); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
+    for (const [B, lift] of [[S, false], [E, true]]) { const sm = softMat(lift); patch(sm, 'bkRob', EDGE, pic); B.done(root, sm); }
     const low = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(low, 'bkLow' + cut, LOW(cut), pic);
     const trees = new Set(), beds = new Set(), sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
     root.traverse(m => {
