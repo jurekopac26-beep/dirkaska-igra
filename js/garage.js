@@ -724,6 +724,9 @@
   function step(d) { back = d < 0; const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
   // (the button with the car and the truck: the other half's car shown last, at first its first)
   function vrsta(h) { if (h === half(S.car)) return; back = false; S.last = lastOf(S.last); S.last[half(S.car)] = S.car; pickCar(lastOf(S.last)[h] || ROWS[h][0]); }
+  // (the car for rent (the cabinet's second) on the table: the menu's NAJEM tab, js/garage-klik.js; it can be of the other half, where
+  // the arrows do not go: then the button with the car and the truck brings back the one that was there)
+  function toRent() { const id = cabinet()[1]; if (!id || id === S.car) return; back = false; S.last = lastOf(S.last); S.last[half(S.car)] = S.car; pickCar(id); }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -1131,7 +1134,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { COLORS, offer, doStripe, doNum, numOf, raceLocked, imam, denarZa, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, bayOff, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
+    window.__garage = { COLORS, offer, doStripe, doNum, numOf, raceLocked, imam, denarZa, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, bayOff, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, toRent, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); bayRoom(); if (klik()) GarageKlik.step(); } };
     if (window.GarageKlik) { GarageKlik.start(window.__garage); GarageKlik.draw(); }
   }

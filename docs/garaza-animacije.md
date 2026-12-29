@@ -189,3 +189,13 @@ Odločitev uporabnika 25. 12.: dvigala in pogleda avta od spodaj v garaži ni ve
 - **Gumb z avtom in tovornjakom** (`#g-vrsta`, desno zgoraj pod kovanci, vsaka polovica 50 × 44 px): »Osebna vozila« ali »Velika vozila«, izbrana je modra. Tap na drugo polovico pokaže njeno nazadnje izbrano vozilo (`S.last`, shranjeno s profilom), prvič prvo. «  » in vsi sosedje listajo samo po izbrani polovici (`ROWS`, `row(id)` v `js/garage.js`). Velika vozila so vsa, za katera velja `isTruck`; novo vozilo kategorije `tovornjaki` se uvrsti samo.
 - **Slika na gumbu je takoj**: `assets/garaza/avti/<id>.webp` (160 × 72, tovarniška barva, skupaj ~150 KB) se naložijo ob odprtju garaže; ko je narisana prava slika (barva, črte, nadgradnje), jo zamenja (`picOf`). V gumb gre že naložen `<img>`, zato vmes ni praznega gumba.
 - **Novo ali spremenjeno vozilo**: `node tools/garaza-slike.mjs` nariše vse slike z isto funkcijo kot garaža (`Garage3D.thumb`). `tests/garaza-slike.test.js` zahteva sliko za vsako vozilo, `tests/browser/garaza-vrsta.test.mjs` gumb in slike ob vsakem tapu.
+
+## Garaža brez polic: najem in odprto (29. 12. 2026, veja `garaza/brez-polic-igra-2912`)
+
+- **Zavihek NAJEM** na desnem robu vrstice s številkami avta (`najem()` v `js/garage-klik.js`) pove ime in ceno vozila, ki ga lahko najameš; prej sta to povedala napis in maketa RENT A CAR na sprednji polici. Dotik ga postavi na ploščo (`toRent` v `js/garage.js`), pod njim je gumb »Najemi« kot prej. Ko je vozilo za najem na plošči, ima zavihek zlat rob, za najetega piše NAJET.
+- **» in « sta natanko taka kot z regali**: isti vrstni red vseh 64 vozil, samo po izbrani polovici (osebna ali velika). Pri 14 vozilih je vozilo za najem v drugi polovici, zato tja pelje zavihek; nazaj pelje gumb z avtom in tovornjakom, ki pokaže vozilo, ki je bilo na plošči prej.
+
+Odprto (zapisano, ne popravljeno):
+
+- **Ikona namesto slike dela** na ploščici izbire: kjer se za del ne dobi slike (`P.pic` v `js/garage-klik.js`), ploščica pokaže risano ikono dela, izbrati in kupiti pa se da vse. Štetje čez vse možnosti vseh 64 vozil: osem vozil, 43 možnosti. `zamasek`: panter 1 do 4 in 12; `soncni_pas`: tiger in jelen vseh 16; `nalepke`: modras 16, bizon 3, sokol 11, perun 11 in 16, sakal 15.
+- **Krila iz trgovine za vozila los4x4, tur in medved ni**: v `js/cars/<id>.js` nimajo mesta zanj (`mounts.krilo`), zato ga avto ne nariše in izbira ne ponudi (`shows` v `js/garage.js`). Enako je bilo z regali; drugih 61 vozil ga ima.

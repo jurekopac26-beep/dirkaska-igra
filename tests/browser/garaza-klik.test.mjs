@@ -14,9 +14,11 @@
 //  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
 //     The hologram on the wall behind the camera costs nothing while nobody can see it.
 //  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
+//  7. Rent: the tab NAJEM on the strip names the car for rent and its price, whichever car is yours; a tap puts it on the table, out of the
+//     other half (cars / trucks) too; the arrows go through all the cars as before.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
-// @run 240 s
+// @run 330 s
 // @run with ^js\/(garage|garage3d|garage-klik|garage-shop)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -28,7 +30,7 @@ const CARS = ['levs', 'kuna', 'kozorog', 'tiger', 'srsen', 'muscle', 'truck', 'f
 const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
   hauba: /^(own|hood|cover|head[LR]|tail[LR]|part:hauba)$/, prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
   ogledala: /^(own|mirror[LR])$/, maska: /^(own|grille)$/, zatemnitev: /^(own|win:door.*|door.*)$/, platisca: /^(own|wheel)$/, zmigavci: /^(own|head[LR]|tail[LR])$/,
-  streha: /^own$/, stresna_zajemalka: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
+  streha: /^own$/, stresna_zajemalka: /^own$/, zaluzije: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
 // The wing each of them leaves the works with, and the name it has in the body (»own« = a mesh or a cut-out without a name): it must be found by
 // a tap, and be lit alone. The rest have none.
 const WING = { levs: 'spoiler', kuna: 'spoiler', kozorog: 'wing', tiger: 'wing', srsen: 'wing', formula: 'own', kaze: 'own' };
@@ -185,8 +187,45 @@ for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setView
     await page.tap('#g-guide button', { timeout: 15000 }).catch(() => {}); }
   T.check(`guide at ${w}×${h}: every step rings what it is about, beside its own words, and its button can be pressed`, S.every(s => s.rings && s.on && s.press && s.clear) && await page.evaluate(() => !document.querySelector('#g-guide').classList.contains('on')), J(S));
   const M = []; for (const el of [null, 'platisca']) M.push(await page.evaluate(async (el) => { if (el) GarageKlik.open(el); await __adv(0.8); __draw(true); document.querySelector('#g-go').click(); await new Promise(r => setTimeout(r, 400));
-    const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
+    const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-naj, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
     return { on: t.classList.contains('on') && !!t.textContent && b.width > 0, covers: K.length, inside: b.left >= 0 && b.right <= innerWidth }; }, el));
   T.check(`a message at ${w}×${h}: seen whole, never on the menu or the buttons`, M.every(m => m.on && !m.covers && m.inside), J(M)); }
+// 7. Rent. The sign RENT A CAR stood on the front shelf; now a tab on the strip says which car is for rent and for how much, and a tap on it puts
+//    that car on the table: also the one out of the other half (cars / trucks), where the arrows never went.
+const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
+{ await size(412, 915);
+  const r = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, O = g.ORDER, cost = Core.CAREER.car, real = [G.swap, G.sfx], $ = (s) => document.querySelector(s), bad = { order: [], tab: [], tap: [], back: [] }, out = { cars: 0, far: 0 };
+    const seen = (e) => !!e && e.getClientRects().length > 0, num = (s) => +String(s).replace(/\D/g, ''), tab = () => { GarageKlik.draw(); return $('#g-klik .gk-naj'); }, says = () => { const t = tab(); return seen(t) ? t.innerText.trim().split(/\s*\n\s*/) : null; };
+    const put = (id) => { for (const k in S.cars) S.cars[k].own = k === id; S.rent = null; S.money = 5e6; S.car = id; g.render(); };
+    g.hold = true; GarageKlik.back(); GarageKlik.back(); G.swap = () => {}; G.sfx = () => {};   // (a walk through all of them: no car is built for it)
+    for (const R of g.ROWS) for (const [b, want] of [['#g-next', R], ['#g-prev', [R[0], ...R.slice(1).reverse()]]]) { put(R[0]); const got = [S.car]; for (let i = 1; i < R.length; i++) { $(b).click(); got.push(S.car); } $(b).click();
+      if (S.car !== R[0] || got.join() !== want.join() || R.some((id, i) => i && cost[id] < cost[R[i - 1]])) bad.order.push(b + ' ' + got.join(' ').slice(0, 200)); }
+    out.all = new Set(g.ROWS.flat()).size === O.length && g.ROWS.flat().length === O.length;
+    for (const id of O) { put(id); out.cars++; const to = g.cabinet()[1], fee = Math.max(1000, Math.round(cost[to] / 1000) * 50), i = g.ROWS.findIndex(R => R.includes(id)), far = !g.ROWS[i].includes(to), t = tab(), s = says();
+      if (!s || s[0] !== 'NAJEM' || s[1] !== Core.MODELS.find(m => m.id === to).name || num(s[2]) !== fee || t.getAttribute('aria-pressed') !== 'false') bad.tab.push([id, to, fee, s]);
+      if (t) t.click(); const b = $('#g-rent'); if (S.car !== to || !seen(b) || num(b.querySelector('small').textContent) !== fee || tab().getAttribute('aria-pressed') !== 'true') bad.tap.push([id, to, S.car]);
+      if (far) { out.far++; $(`#g-vrsta [data-act="${i ? 'velika' : 'osebna'}"]`).click(); if (S.car !== id) bad.back.push([id, S.car]); } }
+    put('muscle'); S.rent = g.cabinet()[1]; g.render(); out.rented = says(); for (const k in S.cars) S.cars[k].own = k !== O[0]; S.rent = null; g.render(); out.none = says();
+    put('muscle'); GarageKlik.open('platisca'); out.part = says(); GarageKlik.back(); out.shut = !!says(); G.swap = real[0]; G.sfx = real[1]; return { bad, out }; });
+  T.check(`the arrows go through ${r.out.cars} vehicles as before: each half, the cheapest first, every one once and round again, both ways`, r.out.cars > 60 && r.out.all && !r.bad.order.length, J(r.bad.order).slice(0, 400));
+  T.check('whichever car is yours, the tab NAJEM names the one for rent and its price', !r.bad.tab.length, r.bad.tab.length + ' ' + J(r.bad.tab.slice(0, 4)));
+  T.check(`a tap on it puts that car on the table with the button Najemi under it, from the other half too (${r.out.far}); avti / kamioni brings back the one that stood there`, r.out.far > 5 && !r.bad.tap.length && !r.bad.back.length, J([r.bad.tap.slice(0, 4), r.bad.back.slice(0, 4)]));
+  T.check('rented: NAJET and no price; nothing left to rent, or a part open: no tab', (r.out.rented || []).length === 2 && r.out.rented[0] === 'NAJET' && !r.out.none && !r.out.part && r.out.shut, J(r.out));
+  // (a real tap and a real change of the car, from a car to a truck and back)
+  const onTable = (id) => page.waitForFunction((id) => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy && !Garage3D.moving, id, { timeout: 60000 }).then(() => true, () => false), mid = (s) => page.evaluate((s) => { const e = document.querySelector(s), b = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }; return [b.left + b.width / 2, b.top + b.height / 2]; }, s);
+  await page.evaluate(() => { __garage.S.car = Garage3D.cur.M.id; __garage.hold = false; __garage.pickCar('muscle'); }); const was = await onTable('muscle'), to = await page.evaluate(() => __garage.cabinet()[1]);
+  // The tab's place: on the strip's upper edge, whole on the screen, on nothing of the menu, the buttons or the car, with a finger's height.
+  const place = async (w, h) => { await size(w, h); const L = []; for (const lang of ['sl', 'en']) L.push(await page.evaluate(async (lang) => { const g = __garage, G = Garage3D; g.hold = true; if (g.S.lang !== lang) document.querySelector('#g-lang').click(); await __adv(1.2, 0.1); GarageKlik.draw();
+      const t = document.querySelector('#g-klik .gk-naj'); if (!t || !t.getClientRects().length) return { car: G.cur.M.id, none: true }; const b = t.getBoundingClientRect(), c = G.renderer.domElement, r = c.getBoundingClientRect(), k = c.clientWidth / r.width, x0 = b.left + b.width / 2, at = (y) => document.elementFromPoint(x0, y) === t, s = t.querySelector('span'), o = { car: G.cur.M.id, says: t.innerText.replace(/\s+/g, ' ').trim(), under: 0 };
+      let y0 = b.top + 5, y1 = y0; while (at(y0 - 1)) y0--; while (at(y1 + 1)) y1++; o.high = y1 - y0 + 1; o.in = b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; o.cut = s.scrollWidth > s.clientWidth + 1;
+      o.on = [...document.querySelectorAll('#g-klik .gk-st b, #g-klik .gk-vr > *, .g-foot button, .g-vrsta button, #g-prev, #g-next')].filter(e => { const q = e.getBoundingClientRect(); return q.width && q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top; }).map(e => e.className || e.id);
+      for (let y = b.top; y <= b.bottom + 20; y += 4) for (let x = b.left; x <= b.right; x += 6) { const z = G.pick((x - r.left) * k, (y - r.top) * k); if (z && z.kind === 'car') o.under++; } return o; }, lang));
+    await page.evaluate(() => { if (__garage.S.lang !== 'sl') document.querySelector('#g-lang').click(); __garage.hold = false; }); return [`${w}×${h}`, ...L]; };
+  const P = []; for (const [w, h] of [[320, 568], [640, 360], [844, 390], [1280, 800], [412, 915]]) P.push(await place(w, h));
+  await tap(await mid('#g-klik .gk-naj')); const came = await onTable(to); for (const [w, h] of [[640, 360], [412, 915]]) P.push(await place(w, h));
+  await tap(await mid('#g-rent')); const paid = await page.waitForFunction((id) => __garage.S.rent === id && /NAJET/.test((document.querySelector('#g-klik .gk-naj') || {}).innerText), to, { timeout: 20000 }).then(() => true, () => false);
+  await onTable(to); await tap(await mid('#g-vrsta [data-act="osebna"]')); const home = await onTable('muscle');
+  T.check('a real tap: the truck for rent comes to the table, is rented there, and »avti« brings the car back', was && came && paid && home, J({ was, to, came, paid, home }));
+  T.check('the tab is whole on the screen in both languages, over no number, button or car, and as high as a finger needs', P.every(p => p.slice(1).every(o => !o.none && o.in && !o.cut && !o.on.length && !o.under && o.high >= 44)) && P.every(p => /^NAJE[MT]/.test(p[1].says) && /^RENT/.test(p[2].says)), J(P.filter(p => p.slice(1).some(o => o.none || !o.in || o.cut || o.on.length || o.under || o.high < 44))).slice(0, 900) + ' ' + J(P[0])); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();
