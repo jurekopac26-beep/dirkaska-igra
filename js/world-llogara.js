@@ -406,7 +406,7 @@
         if (prev) prev(t, car, cam);
         if (sea !== out.seasonKey) { sea = out.seasonKey; if (sea === 'winter') winterTint(root, st); }
         if (done && cam && !val) { const m = root.children.find(o => o.name === 'dolina'); if (m) { val = true; llValley(m, out.dyn.irFar); } }   // (the valley's mesh, js/world-dolina-bt.js: built after the first frame)
-        if (done || !out.dyn.irFar) return; done = true;
+        farOrder(); if (done || !out.dyn.irFar) return; done = true;
         // (the dry tufts of the shared karst layers, js/world-chase-bt6.js, a bright gold: the straw of the ground they stand on)
         st.tufts = 0; root.traverse((m) => { if (!m.isMesh || !m.userData.rob || !m.geometry.attributes.color) return; const a = m.geometry.attributes.color, c = a.array, w = a.itemSize; let k = 0;
           for (let q = 0; q < c.length; q += w) { const R = c[q], Gr = c[q + 1], B = c[q + 2]; if (B > Gr * 0.72 || Gr < R * 0.8 || Gr > R * 1.02) continue; const l = (R + Gr) / 2 * 0.86; c[q] = l * 1.04; c[q + 1] = l * 0.97; c[q + 2] = l * 0.7; k++; }
@@ -519,7 +519,12 @@
     /* ---- the seventh round: the far slopes' own detail (the far view's cells are 50 to 250 m, the valley's 20: smooth sheets from the road): one small
        picture over them by their place, the maquis' dark spots of 3 to 9 m gathered in patches and the rock's mottle, multiplied into the land's
        colour before the haze; none on the water and on the snow (their blue is no less than their green); no draw call more ---- */
-    let farT = null;
+    let farT = null; const farM = [];
+    // (in the rain, known here by the cloud shadows, js/render.js applyWeather: the far slopes before the near scenery, measured faster there, and the soft
+    // patches, js/world-llogara-obcestje.js, take no shadows: the sun is all but out, the picture stays the same)
+    let farWet = false;
+    function farOrder() { const c = out.dyn.clouds, w = !!c && c.K.value < c.k0; for (const m of farM) m.renderOrder = w ? -1 : 0.5;
+      if (w !== farWet) { farWet = w; root.traverse((m) => { if (m.userData.llSoft) m.receiveShadow = !w; }); } }
     function farPic() {
       if (farT) return farT; const N = 512, R = rng(LOOK.seed + 707), a = new Float32Array(N * N).fill(1), g = new Float32Array(N * N), oct = (n) => { const q = Float32Array.from({ length: n * n }, () => R()); return (x, y) => {
         const fx = x * n / N, fy = y * n / N, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, A = u * u * (3 - 2 * u), B = v * v * (3 - 2 * v), i1 = (i + 1) % n, j1 = (j + 1) % n;
@@ -532,7 +537,7 @@
       const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true; if (out.ownTex) out.ownTex.push(t); return (farT = t);
     }
     function farDetail(mesh, P) {   // (P: the nodes' own places; the picture's side 900 m)
-      const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mesh.renderOrder = 0.5;   // (after the near scenery, so what it hides is not painted twice)
+      const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mesh.renderOrder = 0.5; farM.push(mesh);   // (after the near scenery, so what it hides is not painted twice; in the rain before it: farOrder)
       const m = mesh.material; if (m.userData.llFar) return; m.userData.llFar = true; m.map = farPic(); const obc = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { obc(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.32, smoothstep( 0.0, 0.05, vColor.g - vColor.b ) );'); };
       m.customProgramCacheKey = () => 'llFar'; m.needsUpdate = true;
