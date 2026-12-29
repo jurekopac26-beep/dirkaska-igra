@@ -63,7 +63,7 @@
     let r, g, b;
     if (su) { r = 0.285 + (m - 0.5) * 0.1 + (q - 0.5) * 0.07; g = 0.345 + (m - 0.5) * 0.08 + (q - 0.5) * 0.05; b = 0.155 + (m - 0.5) * 0.04;
       const dry = sstep(0.56, 0.82, P.n5(x * 0.55, z * 0.55)), lush = sstep(0.55, 0.8, P.n7(x * 0.7, z * 0.7));   // (patches of drier, yellower grass and of lusher, darker: the meadows not one green)
-      r += dry * 0.09 - lush * 0.05; g += dry * 0.03 - lush * 0.035; b += dry * 0.02 - lush * 0.02; }
+      r += dry * 0.05 - lush * 0.05; g += dry * 0.012 - lush * 0.035; b += dry * 0.012 - lush * 0.02; }
     else { r = 0.62 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08; g = 0.52 + (m - 0.5) * 0.1; b = 0.27 + (m - 0.5) * 0.05; }
     if (fo > 0) {
       const cn = Math.max(sstep(7, 34, dd), sstep(20, 46, vrDist(x, z))), t = P.n6(x, z), lit = sstep(0.42, 0.66, P.n7(x * 2.3, z * 2.3));   // (the canopy grows out of the floor past the barrier line: there the trees stand close)
@@ -78,12 +78,13 @@
       r = lerp(r, fr, fo); g = lerp(g, fg, fo); b = lerp(b, fb, fo);
     }
     r = lerp(r, 0.26 + m * 0.05, sc * 0.85); g = lerp(g, 0.4 + m * 0.05, sc * 0.85); b = lerp(b, 0.13, sc * 0.85);
-    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.52, 0.34, gs), se * 0.75); g = lerp(g, lerp(0.53, 0.43, gs), se * 0.75); b = lerp(b, lerp(0.53, 0.21, gs), se * 0.75); }
+    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.42, 0.305, gs), se * 0.75); g = lerp(g, lerp(0.42, 0.375, gs), se * 0.75); b = lerp(b, lerp(0.375, 0.18, gs), se * 0.75); }
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
       ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
     r = lerp(r, lerp(lerp(0.46, 0.318, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.282, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.4, 0.228, so), 0.112, ug) + m * 0.04, st);
     if (HKV && dd < 60) { const v = hkBed(x, z), k = v && h > v.y - 1 ? sstep(1.6, 0.7, v.e / Math.max(v.q, 1)) * 0.62 * (1 - 0.6 * st) : 0; if (k > 0) { const s = (su ? 1 : 1.5) * (0.84 + 0.36 * q); r = lerp(r, 0.205 * s, k); g = lerp(g, 0.235 * s, k); b = lerp(b, 0.12 * s, k); } }   // (the river's banks: shrubs and damp earth, darker than the meadows)
     let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
+    if (wr > 0 && !(HKR && Math.abs(h - HKR.lakeY) < 1.5)) { const k = wr * 0.7; r = lerp(r, 0.215, k); g = lerp(g, 0.245, k); b = lerp(b, 0.13, k); wr = 0; }   // (away from Lake Ashi the 16 m cells are a river's: its banks, shrubs and damp earth; the water is laid in it)
     r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - 0.9 * Math.min(1, fo + se)); r = lerp(r, su ? 0.35 : 0.5, t); g = lerp(g, su ? 0.4 : 0.47, t); b = lerp(b, su ? 0.19 : 0.3, t); }   // (mown only where the land is open)
     HKC[0] = r; HKC[1] = g; HKC[2] = b; return HKC;
@@ -382,7 +383,7 @@
   }
   const hkTlaOn = (sh, steep) => { sh.uniforms.hkTl = { value: hkTla() };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hkTl;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float hkF = smoothstep( 0.34, 0.25, vColor.g )' + (steep ? ' * ( 1.0 - hkM )' : '') + '; if ( hkF > 0.01 ) diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( hkTl, vUv * 1.8 ).rgb * 2.3, hkF ); }'); };
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float hkF = smoothstep( 0.34, 0.25, vColor.g )' + (steep ? ' * ( 1.0 - 0.45 * hkM )' : '') + '; if ( hkF > 0.01 ) diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( hkTl, vUv * 1.8 ).rgb * 2.3, hkF ); }'); };
   /* a shared picture's anisotropy a single look-up, unless HK_LEPO */
   const hkAniso = t => { const q = hkFast() ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
@@ -686,7 +687,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
         .replace('if ( pkSt > 0.01 ) {', 'vec3 hkR = vec3( 0.0 ); float hkM = 0.0;\n  if ( pkSt > 0.01 ) {')
         .replace(/pkG = mix\( pkG, mix\( pkR,[^;]*;/, m => m + '\n    hkR = mix( texture2D( hkRk, vec2( vUv.x * 1.6667, vPkY * 0.16667 ) ).rgb, texture2D( hkRk, vec2( vUv.y * 1.6667 + 0.5, vPkY * 0.16667 ) ).rgb, smoothstep( 0.3, 0.7, pkWx ) ); hkM = smoothstep( 0.25, 0.75, pkSt + ( hkR.g - 0.33 ) * 0.9 ) * ( 1.0 - pkW ) * ( 1.0 - pkSc );')
-        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
+        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  hkR = max( hkR * 1.7 - vec3( 0.2, 0.19, 0.17 ), vec3( 0.05 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.3, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
       // (one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
       if (hkFast()) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
         .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
@@ -732,7 +733,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true });   // (the edge strips, pavements and decks: the asphalt's grain, their tones in the vertex colours)
+    const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.plocnikMat = sMat;   // (the edge strips, pavements and decks: the asphalt's grain, their tones in the vertex colours)
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of HK_BR) for (let s = sStart + a; s <= sStart + b; s += ds / 2) onBr[T.idx(s)] = 1;

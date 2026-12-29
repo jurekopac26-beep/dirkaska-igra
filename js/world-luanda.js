@@ -276,6 +276,14 @@
        lanes are parted by broken lines (LD.pas; 3 m and 6 m between: no source for Angola's own sizes), no centre line; the markings across the road where OpenStreetMap has them (World.cesta's precne); the chequered lines at the start
        and at the finish ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
+    /* (the wet road: World.cesta's worn asphalt fills every dip of its pattern with water, on a road this wide dark-rimmed blots over all the lanes.
+       A swept city avenue sheds its water to the kerbs: here the dips in the lanes fill only here and there, in broad soft-edged places, and what runs
+       along the edge stays. Look only; the material is World.cesta's, put on after the build, so it is caught where it is set) */
+    const LU_VODA = ['max( ceC.a * ( 0.72 + 0.4 * uCeX.x ), 0.75 * ceKol', 'max( ceC.a * ( 0.12 + 0.75 * smoothstep( 0.52, 0.74, ceN2.g ) ), 0.5 * ceKol'];
+    let cm = null; const mokra = (m) => { if (!m || m.userData.luVoda) return; m.userData.luVoda = 1; const pB = m.onBeforeCompile, pK = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, re) { if (pB) pB.call(this, sh, re); sh.fragmentShader = sh.fragmentShader.replace(LU_VODA[0], LU_VODA[1]); };
+      m.customProgramCacheKey = function () { return (pK ? pK.call(this) : '') + '|lu-voda'; }; };
+    Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; mokra(m); } });
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40 }) : null;
     const XM = CZ && World.cesta.precne ? World.cesta.precne(T, CZ, (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), { rob: 0.38, sred: 0.08 }) : { kosi: [], brez: [] }, xk = new Map(), wx = [0.9, 0.9, 0.86];
@@ -303,12 +311,51 @@
         for (let j = 1; j <= n; j++) if (seaD(x0 + dx * j / n, z0 + dz * j / n) > -6) { if (j > 1) o.push(x0 + dx * (j - 1) / n, z0 + dz * (j - 1) / n); return c.slice(0, 5).concat([0, o]); }
         o.push(xy[k], xy[k + 1]); }
       return c; };
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske.map(naKopnem), { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, odprta: true, drzava: 'Angola' }) : null;
-    const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
+    // (the unpaved way by the offices, 1406 m: trodden earth with the avenue's dust on it, not clean pale gravel; an estimate, OSM gives no surface)
+    const prasna = (c) => { if (c[0] !== 1406) return c; const q = c.slice(); q[7] = [1.12, 1.03, 0.9]; return q; };
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske.map(naKopnem).map(prasna), { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, odprta: true, drzava: 'Angola' }) : null;
+    const tek0 = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
+    const LOKI = [], lokRez = [[], []];   // (the side roads' rounded corners, see loki below; the spans of the lap's edge they take, per side, in samples)
+    // (the kerb and the edge line, bit 2, stop where a rounded corner begins)
+    const tek = (si, bit, a, b) => { let R = tek0(si, bit, a, b); if (bit !== 2) return R;
+      for (const [u, v] of lokRez[si]) { const O = [];
+        for (const run of R) { const e = run[run.length - 1]; if (v <= run[0] || u >= e) { O.push(run); continue; }
+          const l = run.filter(f => f < u - 0.02), d = run.filter(f => f > v + 0.02); if (l.length) O.push(l.concat([u])); if (d.length) O.push([v].concat(d)); }
+        R = O; }
+      return R; };
     const fr = (f) => { const a = clamp(Math.floor(f), 0, N - 1); return [a, Math.min(N - 1, a + 1), clamp(f - a, 0, 1)]; };
     const PtF = (f, o, y) => { const [i, j, t] = fr(f), p = Pt(i, o, y); if (t < 1e-6) return p; const q = Pt(j, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };
     const wAtF = (f) => { const [i, j, t] = fr(f); return lerp(T.wAt(i), T.wAt(j), t); };
     const barF = (f, side) => { const [i, j, t] = fr(f); return lerp(bar(i, side), bar(j, side), t); };
+    /* ---- the corners of the mouths rounded (look only): between the lap's edge and a side road's edge a piece of asphalt with a curved outer edge,
+       up to 6 m along both, as every avenue's kerb turns into a side street. Read off the strips' own rows, so that it joins them without a step;
+       its triangles go into the strips' own meshes ---- */
+    const vrste0 = [], trk0 = [];
+    if (SC) {
+      class Zapis0 { row(p, c) { vrste0.push({ p, c, n: 1 }); return vrste0.length - 1; } link(a, b) { vrste0[b].n = 0; } }
+      SC.asfalt(Zapis0, () => [0.8, 0.76, 0.7]);
+      for (const v of vrste0) { if (v.n) trk0.push([]); trk0[trk0.length - 1].push(v); }
+      const naCrti = (x, z) => { const n = nrNear(x, z), i = n.i; if (i < 0) return null; const dx = x - T.px[i], dz = z - T.pz[i]; return { f: clamp(i + (dx * T.tx[i] + dz * T.tz[i]) / ds, 0, N - 1), o: dx * T.nx[i] + dz * T.nz[i] }; };
+      const vTr = (a, b, x, z) => { let q = 0; for (const [m, n] of [[a[0], a[4]], [a[4], b[4]], [b[4], b[0]], [b[0], a[0]]]) { const c = (n[0] - m[0]) * (z - m[2]) - (n[2] - m[2]) * (x - m[0]); if (!q) q = Math.sign(c); else if (c * q < 0) return false; } return true; };
+      const naTujem = (t, x, z) => trk0.some((V, j) => j !== t && V.some((a, k) => k && Math.hypot(a.p[2][0] - x, a.p[2][2] - z) < 30 && vTr(V[k - 1].p, a.p, x, z)));
+      const US = trk0.map(V => { const a = naCrti(V[0].p[0][0], V[0].p[0][2]), b = naCrti(V[0].p[4][0], V[0].p[4][2]); return a && b ? { a, b, side: a.o > 0 ? 1 : -1 } : null; });
+      US.forEach((u, t) => { if (!u) return;
+        for (const sg of [0, 4]) { const e = sg ? u.b : u.a, dir = Math.sign(e.f - (sg ? u.a : u.b).f) || 1, V = trk0[t], si = u.side > 0 ? 1 : 0;
+          let R = Math.min(6, barF(e.f, u.side) - wAtF(e.f) + 1.5, (dir > 0 ? N - 1 - e.f : e.f) * ds - 1);
+          US.forEach((q, j) => { if (j === t || !q || q.side !== u.side) return; for (const h of [q.a, q.b]) { const g = (h.f - e.f) * dir * ds; if (g > -1) R = Math.min(R, g / 2 - 0.2); } });
+          if (R < 1.5) continue;
+          const rob = [], M = 6; let k = 1, l0 = 0;   // (the strip's own edge up to R metres from the lap)
+          for (; k < V.length && l0 < R; k++) { const p = V[k - 1].p[sg], q = V[k].p[sg], l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1e-6, h = Math.min(1, (R - l0) / l); if (k === 1) rob.push([p, V[0].c[sg]]);
+            rob.push([[0, 1, 2].map(j => lerp(p[j], q[j], h)), [0, 1, 2].map(j => lerp(V[k - 1].c[sg][j], V[k].c[sg][j], h))]); l0 += l * h; }
+          if (l0 < R - 0.1 || rob.length < 2) continue;
+          const A = rob[0][0], B = rob[rob.length - 1][0], oA = Math.abs(e.o), P = []; if (naTujem(t, B[0], B[2])) continue;
+          for (let m = M; m > 0; m--) { const f = e.f + dir * R * m / M / ds, p = PtF(f, u.side * oA, 0.03); P.push([p, V[0].c[sg]]); }
+          const osn = P.concat(rob), nn = osn.length - 1, p0 = osn[0][0]; let len = 0; const D = [0]; for (let m = 1; m <= nn; m++) D.push(len += Math.hypot(osn[m][0][0] - osn[m - 1][0][0], osn[m][0][2] - osn[m - 1][0][2]));
+          const kriv = osn.map(([b, c], m) => { const v = D[m] / len, w0 = (1 - v) * (1 - v), w1 = 2 * v * (1 - v), w2 = v * v, x = w0 * p0[0] + w1 * A[0] + w2 * B[0], z = w0 * p0[2] + w1 * A[2] + w2 * B[2]; let y = w0 * p0[1] + w1 * A[1] + w2 * B[1];
+            const n = naCrti(x, z); if (n) { const d = Math.abs(n.o), i = Math.round(n.f); if (d < bar(i, u.side) + 0.6) y = Math.max(y, T.hy[i] + vergeAt(i, u.side, d) + 0.03); } return [[x, y, z], c.map(q => q * 0.93)]; });
+          LOKI.push({ t, sg, i0: Math.round((u.a.f + u.b.f) / 2), osn, kriv, D, R }); const f1 = e.f + dir * R / ds; lokRez[si].push([Math.min(e.f, f1), Math.max(e.f, f1)]); } });
+      out.loki = LOKI.length;
+    }
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SC.n; }
     /* ---- the road's other carriageway (one way back, from OSM: LD.nas), to the left of the lap's own: look only, behind the barrier. Where the
        game's road, wider than the real one, comes too near, it is moved out so that a strip of the median stays (NG m from the barrier). It lies
@@ -428,7 +475,7 @@
         for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) { let pk = -1;
           for (const f of run) { const w = wAtF(f), k = red(gl, [PtF(f, side * w, 0.0), PtF(f, side * w, ROB_H), PtF(f, side * (w + 0.2), ROB_H), PtF(f, side * (w + 0.22), -0.06)], [kc, kt, kt, kc]); if (pk >= 0) gl.link(pk, k, 0, 3); pk = k; } } }
       // (the pavement runs on across the side roads' mouths, lowered there, so that their asphalt, 3 cm above the road, cuts it along its own edge)
-      const ust = (i) => { if (!SC) return false; for (let j = i - 1; j <= i + 1; j++) if (SC.rez[1][clamp(j, 0, N - 1)] & 3) return true; return false; };
+      const ust = (i) => { if (!SC) return false; for (let j = i - 1; j <= i + 1; j++) if (SC.rez[1][clamp(j, 0, N - 1)] & 3) return true; return lokRez[1].some(([a, b]) => i > a - 1 && i < b + 1); };
       let pt = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) { if (!naTlak(i, 1)) { pt = -1; continue; }
         const w = T.wAt(i), b = bar(i, 1), h = ust(i) ? 0.016 : ROB_H - 0.015, o = [w + (ust(i) ? -0.04 : 0.12), w + 0.8, Math.max(w + 1.2, b - 0.3), b + 0.15];
@@ -705,24 +752,36 @@
       /* (the offices' walls: a sun ledge at every floor and an upright rib at every second bay, as on the city's concrete blocks of the 1960s; the roof: a coping and the
          parapet's inner face, the joints of the roofing sheets, stair heads, tanks and air conditioners. All of it an estimate: docs/proge/luanda.md, »Približki«) */
       const dolZid = (g, a, c, ox, oz, y0, hh, wc, len) => { if (len < 6) return;
-        const tx = (c[0] - a[0]) / len, tz = (c[1] - a[1]) / len, fl = Math.round(hh / 3.1), rot = Math.atan2(tz, tx), sv = wc.map(v => Math.min(1, v * 1.06)), n = Math.max(1, Math.round(len / 3.4));
-        for (let f = 1; f <= fl; f++) { const Y = y0 + f * hh / fl - 0.12; box(g, a[0] + tx * len / 2 + ox * 0.22, Y, a[1] + tz * len / 2 + oz * 0.22, len + 0.4, 0.16, 0.44, rot, sv, null, true); }
-        for (let k = 0; k <= n; k += 2) { const u = clamp(k / n * len, 0.15, len - 0.15); box(g, a[0] + tx * u + ox * 0.17, y0 + hh / fl, a[1] + tz * u + oz * 0.17, 0.24, hh - hh / fl, 0.34, rot, wc.map(v => v * 0.97), null, true); } };
+        const tx = (c[0] - a[0]) / len, tz = (c[1] - a[1]) / len, fl = Math.round(hh / 3.1), rot = Math.atan2(tz, tx), sv = wc.map(v => v * 0.96), n = Math.max(1, Math.round(len / 3.4));
+        for (let f = 1; f < fl; f++) { const Y = y0 + f * hh / fl - 0.1, q = f === 1 ? 0.4 : 0.26; box(g, a[0] + tx * len / 2 + ox * q / 2, Y, a[1] + tz * len / 2 + oz * q / 2, len + q, f === 1 ? 0.16 : 0.1, q, rot, sv, null, true); }
+        for (let k = 0; k <= n; k += 2) { const u = clamp(k / n * len, 0.15, len - 0.15); box(g, a[0] + tx * u + ox * 0.17, y0 + hh / fl, a[1] + tz * u + oz * 0.17, 0.24, hh - hh / fl - 0.02, 0.34, rot, wc.map(v => v * 0.92), wc.map(v => v * 0.7), true); }
+        // (a canopy over an entrance at every seventh bay, on two brackets)
+        for (let k = 3; k < n - 1; k += 7) { const u = (k + 0.5) / n * len, Y = y0 + 2.62; box(g, a[0] + tx * u + ox * 0.75, Y, a[1] + tz * u + oz * 0.75, 4.2, 0.14, 1.5, rot, wc.map(v => v * 0.86), [0.6, 0.57, 0.52], true); for (const e of [-1.7, 1.7]) box(g, a[0] + tx * (u + e) + ox * 0.5, Y - 0.35, a[1] + tz * (u + e) + oz * 0.5, 0.14, 0.36, 1, rot, wc.map(v => v * 0.8), null, true); } };
       const dolStreha = (g, pts, ar, cl, y1, wc) => { const n = pts.length, y2 = y1 + 0.6, P3 = (p, y) => [p[0], y, p[1]];
         const nr = pts.map((a, k) => { const c = pts[(k + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [(c[1] - a[1]) / l * ar, -(c[0] - a[0]) / l * ar, l]; });
         const J = pts.map((p, k) => { const u = nr[(k + n - 1) % n], v = nr[k], q = 0.28 / Math.max(0.4, 1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * q, p[1] - (u[1] + v[1]) * q]; });
         for (let k = 0; k < n; k++) { const m = (k + 1) % n; g.quadUp(P3(pts[k], y2), P3(pts[m], y2), P3(J[m], y2), P3(J[k], y2), Array(4).fill(wc.map(v => Math.min(1, v * 1.04)))); g.quadO(P3(J[k], y1), P3(J[m], y1), P3(J[m], y2), P3(J[k], y2), wc.map(v => v * 0.8), [(pts[k][0] + pts[m][0]) / 2, y1 + 0.3, (pts[k][1] + pts[m][1]) / 2]); }
         // (the longest wall's direction rules the sheets' joints and all that stands on the roof)
-        let kd = 0; for (let k = 1; k < n; k++) if (nr[k][2] > nr[kd][2]) kd = k; const oz = nr[kd], rot = Math.atan2(oz[0], -oz[1]), c = Math.cos(rot), s = Math.sin(rot), L = pts.map(p => [p[0] * c + p[1] * s, -p[0] * s + p[1] * c]), W = (u, v) => [u * c - v * s, u * s + v * c], yr = y1 + 0.4;
+        let kd = 0; for (let k = 1; k < n; k++) if (nr[k][2] > nr[kd][2]) kd = k; const oz = nr[kd], rot = Math.atan2(oz[0], -oz[1]), c = Math.cos(rot), s = Math.sin(rot), L = pts.map(p => [p[0] * c + p[1] * s, -p[0] * s + p[1] * c]), W = (u, v) => [u * c - v * s, u * s + v * c], yr = y1 + 0.37;
         const prs = (t, i, j) => { const X = []; for (let k = 0; k < n; k++) { const a = L[k], b = L[(k + 1) % n]; if ((a[i] > t) !== (b[i] > t)) X.push(a[j] + (b[j] - a[j]) * (t - a[i]) / (b[i] - a[i])); } return X.sort((a, b) => a - b); };
         const us = L.map(p => p[0]), vs = L.map(p => p[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), T0 = [0.36, 0.34, 0.31];
-        const trak = (i, t, w, col) => { const X = prs(t, i, 1 - i); for (let k = 0; k + 1 < X.length; k += 2) { const A = X[k] + 0.35, B = X[k + 1] - 0.35; if (B - A < 1) continue; const q = i ? [[A, t - w], [B, t - w], [B, t + w], [A, t + w]] : [[t - w, A], [t + w, A], [t + w, B], [t - w, B]]; g.quadUp(...q.map(e => P3(W(e[0], e[1]), yr)), Array(4).fill(col)); } };
-        for (let t = u0 + 5; t < u1 - 2; t += 6) trak(0, t, 0.09, T0); for (let t = v0 + 4; t < v1 - 2; t += 7) trak(1, t, 0.07, T0.map(v => v * 1.15));
-        for (let t = u0 + 9, k = 0; t < u1 - 4; t += 11, k++) { const X = prs(t, 0, 1); if (X.length < 2) continue; const A = X[0], B = X[1], h = crH(t, A, 181); if (B - A < 7) continue;
-          const v = lerp(A + 3.2, B - 3.2, 0.25 + 0.5 * crH(t, B, 182)), q = W(t, v), tc = KOTLI[Math.floor(crH(t, v, 183) * KOTLI.length)]; if (!inPoly(cl, q[0], q[1]) || segD(cl, q[0], q[1]) < 2.6) continue;
-          if (k % 3 === 0) box(g, q[0], y1 + 0.3, q[1], 4.2, 2.6, 3, rot, wc.map(e => e * 0.92), RAVNA, true);
-          else if (h < 0.5) for (const e of [-1, 1]) { const w = W(t + e * 0.95, v); box(g, w[0], y1 + 0.3, w[1], 1.5, 0.6, 1.5, rot, [0.6, 0.58, 0.54], null, true); cyl(g, w[0], y1 + 0.9, w[1], 0.62, 1.25, 7, tc, tc.map(z => Math.min(1, z * 1.25))); }
-          else for (let e = 0; e < 3; e++) { const w = W(t + (e - 1) * 1.7, v); box(g, w[0], y1 + 0.45, w[1], 1.1, 0.85, 0.8, rot, [0.78, 0.78, 0.75], [0.52, 0.53, 0.53], true); } } };
+        /* (the roofing felt in sheets across the building, 3 m wide, laid at different times: each its own tone, some renewed (darker), some
+           silvered against the sun; dirtier toward the parapet where the water runs off; between them the older roof shows as the joints) */
+        const v0s = (t, w) => { const X = [t - w, t, t + w].map(q => prs(q, 0, 1)); return X.every(x => x.length === 2) ? [Math.max(...X.map(x => x[0])) + 0.75, Math.min(...X.map(x => x[1])) - 0.75] : null; };
+        for (let t = u0 + 2.4, k = 0; t < u1 - 1.8; t += 3.06, k++) { const X = v0s(t, 1.48); if (!X || X[1] - X[0] < 2) continue; const m = Math.max(1, Math.round((X[1] - X[0]) / 8)), z0 = crH(k, m, 184) * 0.16;
+          for (let e = 0; e < m; e++) { const h = crH(k, e, 185), a = lerp(X[0], X[1], e ? e / m + z0 / m : 0) + (e ? 0.03 : 0), b = lerp(X[0], X[1], e < m - 1 ? (e + 1 + z0) / m : 1) - 0.03, b0 = h < 0.14 ? [0.45, 0.43, 0.405] : h < 0.34 ? [0.635, 0.62, 0.59] : [0.56, 0.53, 0.485].map(v => v * (0.86 + 0.3 * crH(k, e, 186)));
+            const ka = e ? 1 : 0.8, kb = e < m - 1 ? 1 : 0.8; ravno(g, ...[[t - 1.48, a], [t + 1.48, a], [t + 1.48, b], [t - 1.48, b]].map(q => P3(W(q[0], q[1]), yr)), [ka, ka * 0.95, kb * 0.95, kb].map(q => b0.map(v => v * q))); } }
+        // (what stands on the roof stands on the roof, y1 + 0.35: stair heads with a door and a coping, pairs of tanks on a plinth, rows of air conditioners
+        // on a low base, a vent pipe between; one conduit joins them along the roof)
+        const ys = y1 + 0.3; let zad = null;
+        for (let t = u0 + 7, k = 0; t < u1 - 4; t += 9, k++) { const X = prs(t, 0, 1); if (X.length < 2) continue; const A = X[0], B = X[1], h = crH(t, A, 181); if (B - A < 7) { zad = null; continue; }
+          const v = lerp(A + 3.2, B - 3.2, 0.25 + 0.5 * crH(t, B, 182)), q = W(t, v), tc = KOTLI[Math.floor(crH(t, v, 183) * KOTLI.length)]; if (!inPoly(cl, q[0], q[1]) || segD(cl, q[0], q[1]) < 2.6) { zad = null; continue; }
+          const vc = (A + B) / 2, pt = [t, vc]; if (zad) { const m = W((zad[0] + t) / 2, (zad[1] + vc) / 2), du = t - zad[0], dv = vc - zad[1]; box(g, m[0], ys, m[1], Math.hypot(du, dv), 0.2, 0.14, rot + Math.atan2(dv, du), [0.6, 0.6, 0.58], null, true); } zad = pt;
+          if (k % 4 === 0) { box(g, q[0], ys, q[1], 4.2, 2.45, 3, rot, wc.map(e => e * 0.92), null, true); box(g, q[0], ys + 2.45, q[1], 4.6, 0.16, 3.4, rot, wc.map(e => e * 0.98), RAVNA.map(e => e * 0.95), true);
+            for (const e of [-1, 1]) { const w = W(t + 0.8 * e, v + e * 1.5); box(g, w[0], ys, w[1], 0.95, 2, 0.1, rot, [0.34, 0.38, 0.36], null, true); } }
+          else if (h < 0.5) { box(g, q[0], ys, q[1], 4, 0.35, 1.9, rot, [0.66, 0.64, 0.6], [0.6, 0.57, 0.53], true); for (const e of [-1, 1]) { const w = W(t + e * 0.95, v); cyl(g, w[0], ys + 0.35, w[1], 0.66, 1.3, 9, tc, tc.map(z => Math.min(1, z * 1.25))); cyl(g, w[0], ys + 1.65, w[1], 0.24, 0.1, 6, tc.map(z => z * 0.8), tc); } }
+          else { box(g, q[0], ys, q[1], 5.4, 0.18, 1.1, rot, [0.62, 0.6, 0.57], [0.56, 0.54, 0.5], true); for (let e = 0; e < 3; e++) { const w = W(t + (e - 1) * 1.7, v), f = W(t + (e - 1) * 1.7, v + 0.37); box(g, w[0], ys + 0.18, w[1], 1.15, 0.85, 0.7, rot, [0.78, 0.78, 0.75], [0.7, 0.7, 0.68], true); box(g, f[0], ys + 0.3, f[1], 0.72, 0.6, 0.06, rot, [0.3, 0.31, 0.32], null, true); } }
+          const o = W(t + 4.4, lerp(A, B, 0.3 + 0.4 * h)); if (inPoly(cl, o[0], o[1]) && segD(cl, o[0], o[1]) > 1.5) cyl(g, o[0], ys, o[1], 0.13, 0.75, 6, [0.5, 0.49, 0.47], [0.24, 0.24, 0.24]); } };
       // (how far a point stands outside the barrier's line, and the nearest point of the road)
       const odRoba = (x, z) => { let m = 1e9, mi = 0; for (let i = 0; i < N; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < m) { m = d; mi = i; } } const o = (x - T.px[mi]) * T.nx[mi] + (z - T.pz[mi]) * T.nz[mi]; return { i: mi, o, gap: Math.abs(o) - (o > 0 ? T.br[mi] : T.bl[mi]) }; };
       for (const { B, pts, cl, b } of DOL) {
@@ -1005,7 +1064,12 @@
       }
       if (SC) {   // (the side roads' strips and the posts across their openings; no paint without a row of the country's markings in CRTE)
         const sMat = aMat.clone();
-        for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
+        const trakovi = SC.asfalt(RB, API.nrGCol), kosi = [...new Set(trk0.map((V) => { const p = V[0].p[2]; return nrNear(p[0], p[2]).i >> 8; }))];
+        for (const { i0, osn, kriv, D } of LOKI) { const g = trakovi[Math.max(0, kosi.indexOf(i0 >> 8))]; if (!g) continue; let pr = -1;
+          osn.forEach(([b, c], m) => { const [k, ck] = kriv[m], h = Math.hypot(k[0] - b[0], k[2] - b[2]), r = g.row([b, k], [c, ck], [[0, D[m] / tileL], [h / tileL, D[m] / tileL]]);
+            if (pr >= 0) { const [a, d] = [osn[m - 1][0], kriv[m - 1][0]], T3 = (P, Q, S, i, j, l) => { const n = (Q[2] - P[2]) * (S[0] - P[0]) - (Q[0] - P[0]) * (S[2] - P[2]); if (Math.abs(n) > 1e-5) g.I.push(...(n > 0 ? [i, j, l] : [i, l, j])); }; T3(a, d, k, pr, pr + 1, r + 1); T3(a, k, b, pr, r + 1, r); }
+            pr = r; }); }
+        for (const g of trakovi) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         // (their kerbs from the lap's road to 26 m on: the strips' own rows, read off World.cesta.stranske's drawing into a builder that only notes them)
         const vrste = []; class Zapis { row(p) { vrste.push({ p, n: 1 }); return vrste.length - 1; } link(a, b) { vrste[b].n = 0; } }
         SC.asfalt(Zapis, API.nrGCol);
@@ -1015,11 +1079,19 @@
         const vTrk = (a, b, x, z) => { let s = 0; for (const [p, q] of [[a[0], a[4]], [a[4], b[4]], [b[4], b[0]], [b[0], a[0]]]) { const c = (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0]); if (!s) s = Math.sign(c); else if (c * s < 0) return false; } return true; };
         const naDrugi = (t, x, z) => trk.some((L, j) => j !== t && L.some((a, k) => k && Math.hypot(a[2][0] - x, a[2][2] - z) < 30 && vTrk(L[k - 1], a, x, z)));
         const robY = (x, y, z) => { const i = nrNear(x, z).i; if (i < 0) return y; const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return naTlak(i, o > 0 ? 1 : -1) && Math.abs(o) < bar(i, 1) + 0.4 ? Math.max(y, vergeAt(i, 1, Math.abs(o)) + 0.012) : y; };
+        const robK = (g, a, b, inn) => { g.quadO(a[0], b[0], b[1], a[1], ks, inn); g.quadUp(a[1], b[1], b[2], a[2], [kz, kz, kz, kz]); g.quadO(a[2], b[2], b[3], a[3], ks, inn); };
+        // (nor across the other carriageway)
+        const naNas = (x, z) => NAS.some(Q => Q.some(r => !(r.lift > 0.5) && Math.abs(dotN(r.nz, -r.nx, x - r.x, z - r.z)) < 3.5 && Math.abs(dotN(r.nx, r.nz, x - r.x, z - r.z)) < r.hw + 0.1)), dotN = (a, b, x, z) => a * x + b * z;
         for (const sg of [0, 4]) { let pr = null, s0 = 0;
           for (let j = 0; j < vrste.length; j++) { const { p, n, t } = vrste[j], e = p[sg], q = p[sg ? 3 : 1], a = n ? e : vrste[j - 1].p[sg], b = vrste[j + 1] && !vrste[j + 1].n ? vrste[j + 1].p[sg] : e, l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, sm = (b[2] - a[2]) * (e[0] - q[0]) - (b[0] - a[0]) * (e[2] - q[2]) < 0 ? -1 : 1, dx = sm * (b[2] - a[2]) / l, dz = -sm * (b[0] - a[0]) / l; if (n) { pr = null; s0 = 0; }
             const y = robY(e[0] + dx * 0.2, e[1], e[2] + dz * 0.2) + 0.035, V = [[e[0], e[1] - 0.02, e[2]], [e[0], y, e[2]], [e[0] + dx * 0.2, y, e[2] + dz * 0.2], [e[0] + dx * 0.24, e[1] - 0.16, e[2] + dz * 0.24]];
-            if (pr) { s0 += Math.hypot(e[0] - pr[0][0], e[2] - pr[0][2]); if (s0 < 26 && !naDrugi(t, e[0] + dx * 0.1, e[2] + dz * 0.1) && !naDrugi(t, pr[0][0], pr[0][2])) { const g = robS.get(e[0], e[2]), inn = [e[0] + dx * 0.1, e[1] - 1, e[2] + dz * 0.1]; g.quadO(pr[0], V[0], V[1], pr[1], ks, inn); g.quadUp(pr[1], V[1], V[2], pr[2], [kz, kz, kz, kz]); g.quadO(pr[2], V[2], V[3], pr[3], ks, inn); } }
+            if (pr) { const l0 = s0, lk = LOKI.find(q => q.t === t && q.sg === sg), R0 = lk ? lk.R : 0; s0 += Math.hypot(e[0] - pr[0][0], e[2] - pr[0][2]);   // (behind a rounded corner the kerb runs along the curve)
+              if (s0 < 26 && s0 > R0 + 0.01 && !naDrugi(t, e[0] + dx * 0.1, e[2] + dz * 0.1) && !naDrugi(t, pr[0][0], pr[0][2]) && !naNas(e[0], e[2])) { const h = clamp((R0 - l0) / (s0 - l0 || 1), 0, 1), Z = h > 0 ? pr.map((p, m) => p.map((v, q) => lerp(v, V[m][q], h))) : pr; robK(robS.get(e[0], e[2]), Z, V, [e[0] + dx * 0.1, e[1] - 1, e[2] + dz * 0.1]); } }
             pr = V; } }
+        for (const { osn, kriv } of LOKI) { let pr = null;
+          kriv.forEach(([k], m) => { const a = kriv[Math.max(0, m - 1)][0], b = kriv[Math.min(kriv.length - 1, m + 1)][0], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, c = osn[osn.length >> 1][0]; let dx = (b[2] - a[2]) / l, dz = -(b[0] - a[0]) / l; if (dx * (k[0] - c[0]) + dz * (k[2] - c[2]) < 0) { dx = -dx; dz = -dz; }
+            const y = robY(k[0] + dx * 0.2, k[1], k[2] + dz * 0.2) + 0.035, V = [[k[0], k[1] - 0.02, k[2]], [k[0], y, k[2]], [k[0] + dx * 0.2, y, k[2] + dz * 0.2], [k[0] + dx * 0.24, k[1] - 0.16, k[2] + dz * 0.24]];
+            if (pr) robK(robS.get(k[0], k[2]), pr, V, [k[0] + dx * 0.1, k[1] - 1, k[2] + dz * 0.1]); pr = V; }); }
         robS.addTo(root, matV, false, true);
         nPost = SC.predmeti(World.cesta.CRTE['Angola'] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki;
       }

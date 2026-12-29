@@ -70,18 +70,23 @@
     for (let k = 0; k < 4; k++) for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) { const m = (((k >> 1) * LN + j) * W + (k & 1) * LN + i) * 4; D[m] = D[m + 1] = D[m + 2] = D[m + 3] = 255; }
     const t = new THREE.DataTexture(D, W, W, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = API.LOD.tier === 0 ? 1 : 2; t.needsUpdate = true; return t;
   }
+  /* the winter's share, 0 or 1 (the season key is set by js/render.js when it paints the world): the plants under snow lose the tints of the single plant, else white snow over them turns pink, blue and lilac */
+  let ZW = null; const ZIMA = { get value() { return ZW && ZW.seasonKey === 'winter' ? 1 : 0; } };
+  const zimaMat = (m) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (s, r) { f.call(this, s, r); s.uniforms.kbZ = ZIMA; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float kbZ;').replace('#include <color_fragment>', '#include <color_fragment>\nif ( kbZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, zl * vec3( 0.95, 1.0, 0.97 ), 0.72 ); }'); };
+    m.customProgramCacheKey = () => 'kbZ' + key.call(m); return m; };
   const leafMat = (m, lt) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey; m.map = lt; m.alphaTest = 0.4;
-    m.onBeforeCompile = function (s, r) { f.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1.0 + 0.014 / gl_FragCoord.w;\n#include <alphatest_fragment>'); };   // (the texture's smaller copies thin out with the distance)
+    m.onBeforeCompile = function (s, r) { f.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1.0 + 0.022 / gl_FragCoord.w;\n#include <alphatest_fragment>'); };   // (the texture's smaller copies thin out with the distance)
     m.customProgramCacheKey = () => 'kbLeaf' + key.call(m); return m; };
   /* foliage as sprays of leaves (docs/proge/kanaba.md, »Videz«): a small dark core with leaves sprung from its corners, each a folded kite
      that starts at the corner itself. The clump is so one connected piece, and the low tier's far copy (world-prelaz.js, treeLite) makes one
      plain body of it. o: n the leaves from the top corner and from each side corner, len their length and w their width (of r), sag their droop */
   const OC_V = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]], OC_F = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 1, 2], [5, 2, 3], [5, 3, 4], [5, 4, 1]];
-  let FAR = 0, FAR2 = false;   // (FAR2: the simplest shape, past ~95 m: the cores alone, no leaves)
+  let FAR = 0, FAR2 = false, PLAIN = false;   // (FAR2: the simplest shape, past ~95 m: a core with three sprays from its top; PLAIN: the bushes' and the undergrowth's, a few pixels high there: the core alone)
   // (> 0: the shapes are made for the distance, VISOKA's far copy (farLeaves): each clump a larger core with a few narrower leaves; the full clump's random draws are made all the same, so the limbs and culms stand where they do near by)
   function clump(b, cx, cy, cz, r, sy, col, R, o) {
     if (!FAR) return clumpAt(b, cx, cy, cz, r, sy, col, R, o);
-    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col.map((v, k) => v * (FAR2 ? [1.5, 1.45, 1.35][k] : 0.86)), rng(5500 + FAR++), Object.assign({}, o, FAR2 ? { core: (o.core || 0.6) * (o.far2 || 1.6), n: [0, 0], skew: 0.25 } : { core: (o.core || 0.6) * 1.35, n: [4, 1], len: (o.len || 1.15) * 0.8, w: (o.w || 0.95) * 0.72 }));
+    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col.map((v, k) => v * (FAR2 ? (PLAIN ? [1.35, 1.32, 1.24] : [1.12, 1.1, 1.05])[k] : 0.86)), rng(5500 + FAR++), Object.assign({}, o, FAR2 && PLAIN ? { core: (o.core || 0.6) * (o.far2 || 1.6), n: [0, 0], skew: 0.25 } : FAR2 ? { core: (o.core || 0.6) * (o.far2 || 1.6) * 0.78, n: [3, 0], len: (o.len || 1.15) * 1.05, w: (o.w || 0.95) * 1.3, skew: 0.25 } : o.n ? { core: (o.core || 0.6) * 0.85, n: [4, 1], len: o.len * 1.05, w: o.w * 1.45 } : { core: (o.core || 0.6) * 1.1, n: [4, 1], len: (o.len || 1.15), w: (o.w || 0.95) * 1.05 }));
   }
   function clumpAt(b, cx, cy, cz, r, sy, col, R, o) {
     const core = o.core || 0.6, [n0, n1] = o.n || [4, 2], kd = o.leaf || 0, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], ph = R() * TAU, inn = [cx, cy, cz], low = [cx, cy - r * sy, cz], id = [], A = [];
@@ -106,7 +111,7 @@
     const b = LB(), R = rng(5407), col = [0.31, 0.41, 0.23];
     API.aTrunk(b, 0, -0.02, 0, 0.021, 0.86, 5, [0.74, 0.69, 0.6]);
     for (const [x, y, z, r, sy] of [[0.01, 0.9, 0, 0.14, 0.85], [0.1, 0.77, 0.05, 0.13, 0.85], [-0.09, 0.71, -0.06, 0.13, 0.85], [0.02, 0.61, 0.09, 0.11, 0.85]])
-      clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { leaf: 1, len: 1.4, w: 0.8, sag: 0.62, far2: 2 });
+      clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { leaf: 1, n: [4, 2], len: 1.25, w: 0.74, sag: 0.6, far2: 2 });
     return b.geometry();
   }
   function broadGeo() {   // the broad-crowned hardwood (Macaranga, Hagenia; the black wattle): a short stout trunk forking into two limbs under a wide crown of leaf rosettes at the branch ends
@@ -201,7 +206,7 @@
       const s = m.geometry.boundingSphere, a = m.instanceMatrix.array, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius, off: false, xz: new Float32Array(m.count * 2) };
       for (let k = 0; k < m.count; k++) { o.xz[k * 2] = m.position.x + a[k * 16 + 12]; o.xz[k * 2 + 1] = m.position.z + a[k * 16 + 14]; }
       if (e.at) { o.mat = m.material; o.g = e.ix.map((ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }); m.geometry = o.g[0];
-        let gone = false; const free = () => { if (gone) return; gone = true; for (const g of o.g) if (g !== m.geometry) g.dispose(); for (const q of [o.mat, e.mat]) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shapes go with it)
+        let gone = false; const free = () => { if (gone) return; gone = true; for (const g of o.g) if (g !== m.geometry) g.dispose(); for (const q of [o.mat].concat(e.mat || [])) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shapes go with it)
         for (const g of o.g) g.addEventListener('dispose', free); }
       L.push(o); });
     const near = (o, x, z) => {   // how far the chunk's nearest plant is (beyond 170 m: the chunk's edge, near enough)
@@ -209,7 +214,7 @@
       let b = Infinity; for (let k = 0; k < o.xz.length; k += 2) { const p = o.xz[k] - x, q = o.xz[k + 1] - z, d = p * p + q * q; if (d < b) b = d; } return Math.sqrt(b); };
     const prev = out.dyn.afterCam; out.farLeaves = L.length;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
-      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d / 60 - 97); let f = 0; if (o.g) { while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; } }
+      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d / 60 - 97); let f = 0; if (o.g) { while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? (Array.isArray(e.mat) ? e.mat[f - 1] : e.mat) || o.mat : o.mat; } }
         const off = e.end > 0 && d > e.end; o.m.count = off ? 0 : f > 1 ? Math.ceil(o.n * e.keep) : e.thin ? Math.ceil(o.n * (1 - e.thin * Math.min(1, Math.max(0, (d - 6) / 26)))) : o.n; if (off !== o.off) { o.off = off; if (off) { o.ly = o.m.layers.mask; o.m.layers.mask = 0; } else o.m.layers.mask = o.ly; } } };   // (a chunk left out: off every layer, else the renderer still sets it up for a draw of nothing)
     // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole and in its full shape, whichever way the camera went before; the next picture's afterCam sets them all again
     const pose = out.dyn.ext;
@@ -341,7 +346,7 @@
   }
   function plotBuild(out) {
     const ch = new API.Chunks(512, true), uv = (p) => [p[0] / 10, -p[2] / 10];
-    const RISE = 0.66, MAX = 9, turf = [0.33, 0.345, 0.2];
+    const RISE = 0.66, MAX = 9, turf = [0.36, 0.4, 0.22];
     for (const b of plots) {
       const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], hl = b.L / 2, hw = b.W / 2; let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]]) { const p = at(u, v), y = caGround(p[0], p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
@@ -355,13 +360,17 @@
         if (d > 0.7) for (d = 0; d < MAX; d += 0.5) { const q = at(u + nu * (0.7 + d), v + nv * (0.7 + d)), n = vrNear(q[0], q[1]); if ((n.i >= 0 && n.dd < 1.5) || (API.vrStubAt && API.vrStubAt(q[0], q[1], 0.4)) || taken(q[0], q[1])) break; f = q; if (caGround(q[0], q[1]) >= y - RISE * d) break; }
         return { w: [w[0], y, w[1]], e: [e[0], y, e[1]], f: [f[0], Math.min(y, caGround(f[0], f[1]) - 0.12), f[1]] }; });
       const g = ch.get(b.x, b.z), inn = [b.x, lo - 6, b.z];
-      for (let k = 0; k < R.length; k++) { const A = R[k], B = R[(k + 1) % R.length], m = 0.94 + 0.1 * ((k * 7 % 5) / 4), C = [turf[0] * m, turf[1] * m, turf[2] * m], D = [C[0] * 0.9, C[1] * 0.9, C[2] * 0.9];
+      for (let k = 0; k < R.length; k++) { const A = R[k], B = R[(k + 1) % R.length], m = 0.94 + 0.1 * ((k * 7 % 5) / 4), C = [turf[0] * m, turf[1] * m, turf[2] * m], D = [C[0] * 0.98, C[1] * 0.98, C[2] * 0.98];
         g.quadUp(A.w, B.w, B.e, A.e, [C, C, C, C], [uv(A.w), uv(B.w), uv(B.e), uv(A.e)]); if (y - Math.min(A.f[1], B.f[1]) > 0.15) g.quadO(A.e, B.e, B.f, A.f, D, inn, [uv(A.e), uv(B.e), uv(B.f), uv(A.f)]); }
       st.plots = (st.plots || 0) + 1;
     }
     const mat = out.ground && out.ground.children[0] && out.ground.children[0].material; if (!mat) return;
     for (const g of ch.map.values()) { if (g.empty) continue;
-      const geo = g.geometry(), n = geo.attributes.normal, a = new Float32Array(n.count); for (let k = 0; k < n.count; k++) a[k] = Math.max(0, Math.min(1, (0.8 - n.getY(k)) / 0.3));
+      const geo = g.geometry(), n = geo.attributes.normal, p = geo.attributes.position, C = geo.attributes.color;
+      for (let k = 0; k < n.count; k++) { const x = p.getX(k), z = p.getZ(k), e = 4, up = Math.max(0, Math.min(1, (n.getY(k) - 0.6) / 0.35)), w = 0.8 * (1 - up), q = API.plGCol(x, z), gx = (caGround(x - e, z) - caGround(x + e, z)) / (2 * e), gz = (caGround(x, z - e) - caGround(x, z + e)) / (2 * e), l = Math.hypot(gx, 1, gz);
+        const a = n.getX(k) * (1 - w) + gx / l * w, b = n.getY(k) * (1 - w) + w / l, c = n.getZ(k) * (1 - w) + gz / l * w, L = Math.hypot(a, b, c) || 1; n.setXYZ(k, a / L, b / L, c / L);   // (the bank round the house lit and coloured as the slope it lies on: no dark box)
+        const f = 0.45 + 0.4 * w; C.setXYZ(k, C.getX(k) + (q[0] - C.getX(k)) * f, C.getY(k) + (q[1] - C.getY(k)) * f, C.getZ(k) + (q[2] - C.getZ(k)) * f); }
+      const a = new Float32Array(n.count); for (let k = 0; k < n.count; k++) a[k] = Math.max(0, Math.min(1, (0.8 - n.getY(k)) / 0.3));
       geo.setAttribute('steep', new THREE.BufferAttribute(a, 1));
       const m = new THREE.Mesh(geo, mat); m.name = 'kanabaPlots'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; out.root.add(m); }
   }
@@ -487,17 +496,35 @@
     g.quadO(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), topc || col, inn);
     for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) g.quadO(P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], 1, b[1]), P(a[0], 1, a[1]), col, inn);
   }
+  /* NIZKA: the shadow of a tree is an eight-faced diamond (js/world.js, treeShadow): on the road a sharp square. Here the same stand-in, its waist a ring of ten uneven lobes and its
+     top blunt: the outline of a crown. The draw calls stay, 30 faces for 8 */
+  function senceKros(root) {
+    const by = new Map(), P = KB.slice(0, 3).map((g) => g.attributes.position); let n = 0;
+    root.traverse((m) => { if (m.isInstancedMesh && P.includes(m.geometry.attributes.position)) by.set(m.instanceMatrix, m); });
+    const done = new Set();
+    root.traverse((m) => { const g = m.isInstancedMesh && m.geometry, p = g && g.attributes.position; if (!p || p.count !== 6 || !g.index || g.index.count !== 24 || done.has(g) || !by.has(m.instanceMatrix)) return; done.add(g);
+      const cx = p.getX(0), cz = p.getZ(0), y1 = p.getY(0), y0 = p.getY(1), yw = p.getY(2), rx = p.getX(2) - cx, rz = p.getZ(3) - cz, N = 10, A = [cx, y0, cz], ix = [];
+      for (let k = 0; k < N; k++) { const a = k / N * TAU, q = [1.02, 0.7, 0.94, 0.78, 1.04, 0.66, 0.9, 0.74, 1, 0.8][k]; A.push(cx + Math.cos(a) * rx * q, yw + (y1 - y0) * 0.05 * (k % 3 - 1), cz + Math.sin(a) * rz * q); }
+      for (let k = 0; k < 5; k++) { const a = (k + 0.4) / 5 * TAU; A.push(cx + Math.cos(a) * rx * 0.5, y1 - (y1 - yw) * (0.16 + 0.1 * (k % 2)), cz + Math.sin(a) * rz * 0.5); }
+      for (let k = 0; k < N; k++) { const a = 1 + k, b = 1 + (k + 1) % N, c = 11 + (k >> 1), d = 11 + ((k >> 1) + 1) % 5; ix.push(0, a, b, a, c, b); if (k % 2) ix.push(b, c, d); }
+      ix.push(11, 13, 12, 11, 14, 13, 11, 15, 14);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setIndex(ix); n++; });
+    return n;
+  }
   function robBuild({ root, out, excluded, inLake }) {
+    ZW = out;
     const top = LOOK.topAt || API.vergeTop || caGround, lo = API.LOD.tier === 0, R = rng(5449), wind = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), gr = grassGeo(lo);
     const cut = out.dyn.ouCut ? API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut) : new THREE.MeshLambertMaterial({ vertexColors: true });
     const pg = podrastGeo(), rg = reedGeo(), bg = grmGeo(lo), wg = wallGeo(lo), lt = leafTex(); (out.ownTex || (out.ownTex = [])).push(lt);
+    zimaMat(wind); zimaMat(cut);
     leafSwap = () => {   // the leaf texture on the crowns, bushes and undergrowth: put on after IChunks has made its shadow stand-ins (it makes none for a material with alphaTest)
-      const plain = () => new THREE.MeshLambertMaterial({ vertexColors: true }), leafCut = leafMat(out.dyn.ouCut ? API.ouCutMat(plain(), out.dyn.ouCut) : plain(), lt), leafWind = wind.clone(); leafWind.onBeforeCompile = wind.onBeforeCompile; leafWind.customProgramCacheKey = wind.customProgramCacheKey; leafMat(leafWind, lt);
+      const plain = () => new THREE.MeshLambertMaterial({ vertexColors: true }), leafCut = leafMat(zimaMat(out.dyn.ouCut ? API.ouCutMat(plain(), out.dyn.ouCut) : plain()), lt), leafWind = wind.clone(); leafWind.onBeforeCompile = wind.onBeforeCompile; leafWind.customProgramCacheKey = wind.customProgramCacheKey; leafMat(leafWind, lt);
       const to = new Map([...KB.slice(0, 4), bg, wg].map((g) => [g.attributes.position, leafCut])); to.set(pg.attributes.position, leafWind); let n = 0;
+      if (lo) st.shade = senceKros(root);
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
-      if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
-        const M = API.LOD.tier === 1, q = M ? 0.72 : 0.85;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], (k ? 95 : 150) * q]], cut, k < 3 ? 430 : 260, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 26 * q], [far2[4], 90 * q]], cut, 230], [wg, [[wallGeo(true), 16 * q]], null, 330], [rg, [[reedGeo(true), 18 * q]], cut, 200], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
+      if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo()]; PLAIN = true; g.push(bushGeo(), grmGeo(false)); PLAIN = false; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
+        const M = API.LOD.tier === 1, q = M ? 0.68 : 0.76;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], (k ? 95 : 150) * q]], k < 3 ? leafCut : [leafCut, cut], k < 3 ? 430 : 260, (M ? [0.75, 0.62, 0.48, 0.4] : [0.75, 0.68, 0.55, 0.45])[k]]), [bg, [[far[4], 26 * q], [far2[4], 75 * q]], [leafCut, cut], 230, 0.7], [wg, [[wallGeo(true), 16 * q]], null, 330], [rg, [[reedGeo(true), 18 * q]], cut, 200], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
       else farLeaves({ root, out }, [[pg, null, null, 34], [gr, null, null, 40]]); };   // (NIZKA: only the small plants of the ground, not drawn where they are a few pixels high)
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();
@@ -506,7 +533,7 @@
       else if (n === 297 || n === 207) { drop.add(m); sh.add(m.instanceMatrix); } });
     root.traverse((m) => { if (m.isInstancedMesh && sh.has(m.instanceMatrix)) drop.add(m); });
     for (const m of drop) if (m.parent) m.parent.remove(m);
-    const K = [[gr, wind], [pg, wind], [bg, cut], [rg, cut]].map(([g, m]) => new API.IChunks(g, m, lo ? 40 : 64)), cnt = [0, 0, 0, 0];
+    const K = [[gr, wind], [pg, wind], [bg, cut], [rg, cut]].map(([g, m], k) => new API.IChunks(g, m, lo ? 48 : k < 2 ? 72 : 96)), cnt = [0, 0, 0, 0];
     const n2 = (x, z) => (PP ? PP.n2(x, z) : 0.5), put = (k, x, z, wid, h, y) => { const a = R(); K[k].add(x, (y === undefined ? top(x, z) : y) - 0.03, z, R() * TAU, wid, h, [0.84 + a * 0.3, 0.86 + a * 0.2 + R() * 0.06, 0.8 + R() * 0.26], true); cnt[k]++; };
     for (let i = 4; i < T.N - 4; i++) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], w = T.wAt ? T.wAt(i) : T.w, at = (o, a) => [T.px[i] + T.nx[i] * o * sd + T.tx[i] * a, T.pz[i] + T.nz[i] * o * sd + T.tz[i] * a];
@@ -530,7 +557,7 @@
           else if (kind < 0.8) put(0, x, z, 0.75 + R() * 0.6, 0.28 + R() * 0.36); } }
     }
     // the bamboo belt before the gap: rows on both sides beyond the barrier line where the land cover is forest or shrubs, broken by gaps; on the inside of a bend lower and farther back (the bend stays in sight)
-    const bam = new API.IChunks(wg, cut, lo ? 40 : 64), cr = [new API.IChunks(posevekGeo(true, lo), wind, 48), new API.IChunks(posevekGeo(false, lo), wind, 48)]; let nb = 0, nc = 0, nl = 0;
+    const bam = new API.IChunks(wg, cut, lo ? 40 : 64), cr = [new API.IChunks(posevekGeo(true, lo), wind, lo ? 64 : 104), new API.IChunks(posevekGeo(false, lo), wind, lo ? 64 : 104)]; let nb = 0, nc = 0, nl = 0;
     const clear = (x, z, i, dd) => { const q = vrNear(x, z); return q.i >= 0 && q.dd > dd && Math.abs(q.i - i) < 14 && !crop(x, z) && !excluded(x, z) && !(inLake && inLake(x, z)) && !(LOOK.onFace && LOOK.onFace(x, z)); };
     for (let m = 1480; m < 2330; m += 2.1) for (const sd of [-1, 1]) {
       const i = T.idx(T.startS + m), bar = sd > 0 ? T.br[i] : T.bl[i], i2 = T.idx(T.startS + m + 14), i0 = T.idx(T.startS + m - 14), turn = Math.atan2(T.tx[i0] * T.tz[i2] - T.tz[i0] * T.tx[i2], T.tx[i0] * T.tx[i2] + T.tz[i0] * T.tz[i2]), inner = (T.tx[i] * T.nz[i] - T.tz[i] * T.nx[i]) * sd * turn > 0.12;
