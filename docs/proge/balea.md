@@ -181,12 +181,12 @@ Slike pred delom: 114, na NIZKA in VISOKA, suho, dež in zima. Metri so od start
 7. **Rožnat rob asfalta in rumenkaste pike šopov pozimi** (cela proga): rob je siv sneg, šopi so zasneženi.
 8. **Rumena brežina pozimi pri 2550 m**: sneg jo prekrije, vidna slama je manj nasičena.
 9. **Ploske poti pozimi** (3150, 4350 m): svetlejše, z reliefom.
-10. **Prazna stena stavbe pri 4900 m**: v visokih kamnitih podstavkih so majhna kletna okna v dveh vrstah. **To je predpostavka**, za število in lego oken ni odprtega vira.
+10. **Prazna stena stavbe pri 4900 m**: čelne stene so dobile okna, v visokih kamnitih podstavkih so majhna kletna okna v dveh vrstah. **To je predpostavka**, za število in lego oken ni odprtega vira.
 
 Novih zunanjih podatkov ni; lega in tlorisi so iz OSM kot prej. Oglate temne lise pri 600, 900, 1500 in 3900 m so lastna senca pobočij in ostanejo. Meglice in trava so nespremenjene, stezic ni.
 
 **Hitrost** (844 × 390, polne sence, 15 izmeničnih parov na mesto, riše samo ena stran, proti osnovi): suho pri 630, 2060, 2600, 3468, 3630 in
-4032 m VISOKA od −1,0 do +0,9 %, NIZKA od −1,5 do +2,2 %; zima pri 630, 2550 in 3630 m VISOKA od −1,2 do +0,9 %, NIZKA od +0,8 do +1,5 %.
+4032 m VISOKA od −1,0 do +0,9 %, NIZKA od −1,5 do +2,2 %; zima pri 630, 2550 in 3630 m VISOKA od −1,2 do +0,9 %, NIZKA od +0,8 do +1,5 %; dež pri 630 in 3532 m VISOKA +0,6 in +0,9 %.
 Največ 194 klicev risanja in 809 tisoč oglišč. NIZKA s cenejšimi sencami: cesta je izrisana, 0 napak WebGL.
 
 ## Realizem G: rastje po meritvah
