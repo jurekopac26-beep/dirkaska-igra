@@ -199,8 +199,13 @@ const World = (function () {
       return g;
     }
   }
+  // the chunks of this build, for freeChunks: their triangles' lists (P, N, C, U: plain arrays, up to ~330 MB on a town track, Zürich) are of no
+  // use once the meshes stand, but functions a world keeps for the race (NR.pad, sideAt) hold the builder's whole scope and so them too: with
+  // them alive the browser's own memory cleaning in the race stopped the picture for ~0.2 s on a phone (docs/zatikanje-dirka.md)
+  let CHS = [];
+  function freeChunks() { for (const ch of CHS) for (const g of ch.map.values()) if (g.P) { g.P = []; g.N = []; g.C = []; if (g.U) g.U = []; } CHS = []; }
   class Chunks {
-    constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; }
+    constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; CHS.push(this); }
     get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); this.map.set(k, g); } return g; }
     addTo(group, mat, cast, recv) { for (const g of this.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); } }
   }
@@ -1494,6 +1499,7 @@ const World = (function () {
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
+    CHS = [];      // (its chunks of triangles, let go at its end: freeChunks)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
@@ -3715,8 +3721,8 @@ const World = (function () {
   function build(scene, track, tex, opts) {
     const P = PEND; PEND = null;
     try {
-      if (P && P.scene === scene && P.track === track) { const out = P.done ? P.value : drain(P.g); FRESH = out; return out; }
-      return drain(buildG(scene, track, tex, opts));
+      if (P && P.scene === scene && P.track === track) { const out = P.done ? P.value : drain(P.g); FRESH = out; freeChunks(); return out; }
+      const out = drain(buildG(scene, track, tex, opts)); freeChunks(); return out;
     } finally { if (!FRESH) flush(); }
   }
   function begin(scene, track, tex, opts) { flush(); PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }

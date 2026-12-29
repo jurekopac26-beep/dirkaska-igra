@@ -3072,6 +3072,13 @@ const Render = (function () {
     puffTexC = new THREE.CanvasTexture(cv); puffTexC.minFilter = THREE.LinearFilter; puffTexC.generateMipmaps = false;
     return puffTexC;
   }
+  // a dynamic buffer's changed part only (items lo..hi) to the graphics card, not all of it every frame (docs/zatikanje-dirka.md); a part
+  // not taken up yet (nothing of it drawn since: three.js sets the count back to -1 once it has it) stays in
+  function upRange(a, lo, hi) {
+    const k = a.itemSize, R = a.updateRange; let o = lo * k, e = (hi + 1) * k;
+    if (R.count >= 0) { o = Math.min(o, R.offset); e = Math.max(e, R.offset + R.count); }
+    R.offset = o; R.count = e - o; a.needsUpdate = true;
+  }
   class Particles {
     constructor(max, additive) {
       this.max = max; this.cur = 0; this.n = 0;   // (n: how many were ever emitted: the tests)
@@ -3122,17 +3129,16 @@ const Render = (function () {
       if (this.mute) return;   // (a view's first frame: its old news not emitted again, the random numbers for it drawn all the same: updateCars)
       if (life > this.cap) { s1 = s0 + (s1 - s0) * Math.sqrt(this.cap / life); life = this.cap; }   // (emitFx, FX_FADE: a puff gone by 15 m behind its car; as big at its end as the uncut one at that age)
       const i = this.cur; this.cur = (this.cur + 1) % this.max; this.n++; this.keep[i] = keep ? 1 : 0;
-      if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z;
       this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
       this.life[i] = life; this.ml[i] = life; this.s0[i] = s0; this.s1[i] = s1; this.a0[i] = a; this.grav[i] = grav || 0; this.drag[i] = drag == null ? 1.5 : drag; this.floor[i] = (floor == null ? 0 : floor) + 0.05;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
     update(dt) {
-      const n = this.max, I = this.info; let live = false;
+      const n = this.max, I = this.info; let live = false, lo = n, hi = -1;   // (lo..hi: the slots changed, the live ones and those just gone)
       for (let i = 0; i < n; i++) {
-        if (this.life[i] <= 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; continue; }
-        live = true;
+        if (this.life[i] <= 0) { if (this.size[i] || this.col[i * 4 + 3]) { this.size[i] = 0; this.col[i * 4 + 3] = 0; if (i < lo) lo = i; hi = i; } continue; }
+        live = true; if (i < lo) lo = i; hi = i;
         this.life[i] -= dt;
         const t = 1 - this.life[i] / this.ml[i];
         const dr = Math.max(0, 1 - this.drag[i] * dt);
@@ -3143,7 +3149,7 @@ const Render = (function () {
         this.col[i * 4 + 3] = this.a0[i] * (1 - t) * Math.min(1, t * 8 + 0.2);
         if (I) I[i * 2 + 1] = t;
       }
-      this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
+      if (hi >= 0) { upRange(this.aPos, lo, hi); upRange(this.aCol, lo, hi); upRange(this.aSize, lo, hi); if (I) upRange(this.aInfo, lo, hi); }
       this.points.layers.mask = live || !this.drawn ? 1 : 0;   // (none alive: no draw call; its layers, visible is whoever hides it)
     }
     clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
@@ -3177,7 +3183,7 @@ const Render = (function () {
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.size[i] = sz;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
-    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; this.aRoad.needsUpdate = true; }
+    end() { const n = this.n; this.points.geometry.setDrawRange(0, n); if (n) { upRange(this.aPos, 0, n - 1); upRange(this.aCol, 0, n - 1); upRange(this.aSize, 0, n - 1); upRange(this.aRoad, 0, n - 1); } }
   }
   // the road's plane at (x, y, z) with the up axis (ux, uy, uz), for Glows.add; null: a car tumbling, its up no longer the road's
   const _glR = [0, 0, 0, 0];
@@ -4557,8 +4563,9 @@ const Render = (function () {
     if (!pitAp || pitAp.T !== T) pitAp = { T, ap: pitLook(T).ap };
     const w = q.d * p.sd; return Math.abs(w - p.o) < 3.4 || (p.t > 0.999 && w > p.lout && w < p.lout + pitAp.ap - 1.2 && apronAt(T, q.s));
   }
+  const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world;
   function puddles(R) {
-    const T = R && R.track, on = !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world && wetW > 0.15;
+    const T = R && R.track, on = pudOk(T) && wetW > 0.15;
     if (on && !pud) pud = buildPuddles(T);
     if (!pud) return;
     const k = on ? clamp((wetW - 0.15) / 0.45, 0, 1) : 0, night = atmos.tod === 'night';
@@ -5545,6 +5552,7 @@ const Render = (function () {
       }
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
+      if (curRace && !pud && pudOk(curRace.track)) pud = buildPuddles(curRace.track);   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
     }
     try { renderer.compile(scene, camera); } catch (_) { }
     if (pcDum) for (const o of pcDum) scene.remove(o);

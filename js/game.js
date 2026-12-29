@@ -2291,6 +2291,25 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     };
     setTimeout(next, 40);
   }
+  // the loading's litter (hundreds of MB of plain arrays on a big track) swept in the intro and at the start lights, before anyone drives
+  // (docs/zatikanje-dirka.md): left to itself the browser swept it somewhere in the race, one frame of 150 to 400 ms on a phone. A page cannot
+  // ask for a sweep; but a large buffer held (never written to, so it takes no real memory) counts as memory in use, and enough of them bring
+  // it on. One a frame until an object let go at the start is seen swept, at most SWEEP_MAX; then all are given back. Only where that works
+  // (V8: Chrome, Android)
+  const SWEEP_MB = 64, SWEEP_MAX = 10, sweep = { n: 0, ok: false, on: false, held: [], id: null, reg: null };
+  function sweepGo() {   // (a race made: the old race and what the loading left are litter now)
+    sweepEnd(); sweep.n = 0; sweep.ok = false;
+    if (typeof FinalizationRegistry === 'undefined' || !performance.memory) return;
+    const id = sweep.id = {}; sweep.on = true;
+    sweep.reg = new FinalizationRegistry((q) => { if (q === sweep.id) sweep.ok = true; }); sweep.reg.register(SWEEP_OLD.pop() || {}, id);
+    SWEEP_OLD.push({});
+  }
+  const SWEEP_OLD = [{}];   // (an object kept since the last start: old, so only a full sweep takes it, not one of the young objects alone)
+  function sweepFrame() {   // (each frame of the intro and the lights; of a flying start: while the autopilot drives)
+    if (sweep.ok || (phase !== 'intro' && phase !== 'lights' && !fly.on)) { sweepEnd(); return; }
+    if (sweep.n < SWEEP_MAX) try { sweep.held.push(new ArrayBuffer(SWEEP_MB * 1048576)); sweep.n++; } catch (_) { sweep.n = SWEEP_MAX; }   // (no room for it: enough)
+  }
+  function sweepEnd() { sweep.on = false; for (const b of sweep.held) if (b.transfer) b.transfer(0); sweep.held = []; }   // (given back at once, not at the next sweep)
   let loadMs = 0, ldBusy = false;   // (tests: how long the last track took to load)
   // a track where it never snows (def.noWinter: true, docs/tropi-brez-zime.md): no winter on it. The menu does not offer it
   // (js/menu.js nwT); a winter chosen elsewhere is set aside when such a track is loaded (the summer instead) and comes back with the
@@ -3190,8 +3209,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     Render.resetCam();
+    adaptBreak();   // (before the shaders are made: a change of the shadows makes them all anew)
     Render.precompile(true, race.endu);   // (an endurance race: also the night's lights, js/render.js nightRehearsal) (the cars' shaders and every picture on the GPU now, before the intro: not in the first frames after the green light, docs/zatikanje-start.md)
-    adaptBreak();
+    sweepGo();
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
     introLen = 1.3; endPodium();
     { const air = Render.world && Render.world.air, ok = !on && !tt && !quali && !school;   // the Styria circuit: first the jets over the grid, filmed from the grid (not online, not in a time trial or qualifying)
@@ -3306,7 +3326,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const rb = $('pause-retire'); rb.classList.toggle('off', !canRetire()); rb.textContent = tr('Odstopi'); retireT = 0;   // (a destroyed car: out of the race from here too)
     stratInfo(); pauseInfo();
     showScreen('pause'); pwFit(); $('pause-body').scrollTop = 0;   // (a pause from the top, Nadaljuj in sight: the body keeps where it was scrolled to the last time)
-    adaptBreak();
+    if (adaptBreak()) Render.precompile();   // (the shadows changed: the shaders made anew here, not in the first frames after the pause)
   }
   function resume() {
     paused = false; last = performance.now(); acc = 0;
@@ -5820,7 +5840,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const pi = Math.max(track.startIdx, track.idx(P.q ? P.q.s : track.startS));
     if (pi > track.startIdx) {
       g.save(); g.translate(tx, ty); g.beginPath();
-      for (let i = track.startIdx; i <= pi; i++) { const x = track.px[i] * sc + mm.ox, y = track.pz[i] * sc + mm.oz; if (i === track.startIdx) g.moveTo(x, y); else g.lineTo(x, y); }
+      // (only what is on the little map: the whole climb was thousands of points in every frame, ever more of them)
+      const m = 24 * d, xa = -tx - m, xb = w - tx + m, ya = -ty - m, yb = h - ty + m; let on = false, x0 = 0, y0 = 0, i0 = 0;
+      for (let i = track.startIdx; i <= pi; i++) { const x = track.px[i] * sc + mm.ox, y = track.pz[i] * sc + mm.oz, c = x > xa && x < xb && y > ya && y < yb;
+        if (c) { if (!on) g.moveTo(i0 ? x0 : x, i0 ? y0 : y); g.lineTo(x, y); } else if (on) g.lineTo(x, y);
+        on = c; x0 = x; y0 = y; i0 = 1; }
       g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#ffc629'; g.lineWidth = 2.4 * d; g.stroke(); g.restore();
     }
     // a race up the road: the rivals around (the map moves with the player)
@@ -7585,6 +7609,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const inp = Input.update(dt);
     if (!paused && screen === 'none' || (!paused && (phase === 'finish' || phase === 'done'))) {
       if (phase !== 'done') updatePhase(dt, inp);
+      if (sweep.on) sweepFrame();
       // online, the race keeps up with the clock the phones share (slow frames and hitches up to 0.5 s are caught up), so a slower phone
       // does not lose time. Alone only the catching up is capped, each step the same STEP as ever: 4 steps a frame (1/30 s) whatever they
       // cost, so a slow frame does not pile up more steps and a slower next one (the start with a full field, docs/zatikanje-start.md),
@@ -7678,12 +7703,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // a pause or a race start: carry out what adaptive() decided
   function adaptBreak() {
-    const p = perf.pending; perf.pending = false;
+    const p = perf.pending, r = perf.restore; perf.pending = false;
     if (p === 'lite') { autoShLite = true; applyShadows(); }
     else if (p === 'off') { autoNoShadows = true; perf.check = 2; applyShadows(); }
     else if (p === 'up') { perf.upFrom = autoNoShadows ? 'off' : 'lite'; if (autoNoShadows) autoNoShadows = false; else autoShLite = false; perf.trial = 2; perf.upW = perf.w; applyShadows(); }
     else if (p === 'back') { if (perf.upFrom === 'off') autoNoShadows = true; else autoShLite = true; perf.trial = 0; applyShadows(); }
-    else if (perf.restore) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
+    else if (r) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
+    return !!(p || r);
   }
   function applyShadows() { renderSettings(); refreshSegs(); }
   function updateTiltLive() {
@@ -8360,6 +8386,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       window.__game = { skodaOf, get startCam() { return { v: scV, t: Render.startCam.t, T: Render.startCam.T, k: Render.startCamK() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get detailTier() { return detailTier(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo, hz: Math.round(1000 / vs.ms), k: vs.k }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
+        get sweep() { return { n: sweep.n, ok: sweep.ok }; },
         get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
         get net() { if (!mp) return null; const R = mp.race, F = R && [...R.cars.values()][0];   // (theirs, left, got: the first of the others)
           return { role: mp.role, code: mp.code, open: Net.open, synced: Net.synced, peer: mp.peer, me: mp.me, players: mp.players.map(p => ({ id: p.id, name: p.name, car: p.car, in: p.in !== false })), track: mp.track, laps: mp.laps,
