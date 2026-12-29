@@ -225,6 +225,69 @@ var Tramvaj = (function () {
       if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (any) put('pt', 1);
     }
   }
-  return { NET, Net, lay, END, MID, SUS, LEN, WID, HGT, BOG, NS };
+  // ---- the tram's shape, the same for the ones that drive (js/render.js) and the ones that stand at their stops (js/world-zurich.js) ----
+  // Section k (0 the front one .. 6 the rear one, -1 the far stand-in: a box one metre long) as flat pieces, q(p0, p1, p2, p3, colour, a point
+  // inside); x ahead, y up from the rail's head, z to the right, the section's middle at x = 0. lod 2 near, 1 a standing one. The measures:
+  // docs/proge/zurich.md (seven sections, 42.86 x 2.40 x 3.60 m, four bogies, on the right side six double and two single doors). A plain tram
+  // in the city's white and blue: no lettering, no badge
+  const COL = { WT: [0.9, 0.915, 0.92], BL: [0.05, 0.2, 0.5], GL: [0.13, 0.165, 0.2], DR: [0.17, 0.21, 0.25], RO: [0.62, 0.635, 0.645], EQ: [0.5, 0.515, 0.53], DK: [0.15, 0.155, 0.165], SEAM: [0.3, 0.32, 0.34], HL: [0.97, 0.97, 0.93], TL: [0.62, 0.05, 0.05], AM: [0.85, 0.5, 0.08], ST: [0.55, 0.56, 0.57], MI: [0.2, 0.21, 0.22] };
+  const LOW = 0.2, SILL = 1.02, HEAD = 2.52, EAVE = 3.02, ROOF = 3.3;
+  const lenOf = k => k < 0 ? 1 : k % 2 ? SUS : k === 0 || k === NS - 1 ? END : MID;
+  function shape(k, lod, q) {
+    const L = lenOf(k), m = k === NS - 1 ? -1 : 1, C = COL, near = lod > 1;
+    const side = (x0, x1, y0, w0, y1, w1, sd, col) => q([m * x0, y0, sd * w0], [m * x1, y0, sd * w0], [m * x1, y1, sd * w1], [m * x0, y1, sd * w1], col, [m * (x0 + x1) / 2, (y0 + y1) / 2, 0]);
+    const box = (x, y, z, l, h, w, col, top, bot) => { const X = [m * x - l / 2, m * x + l / 2], Y = [y, y + h], Z = [z - w / 2, z + w / 2], c = [m * x, y + h / 2, z];
+      for (const e of [0, 1]) { q([X[0], Y[0], Z[e]], [X[1], Y[0], Z[e]], [X[1], Y[1], Z[e]], [X[0], Y[1], Z[e]], col, c); q([X[e], Y[0], Z[0]], [X[e], Y[0], Z[1]], [X[e], Y[1], Z[1]], [X[e], Y[1], Z[0]], col, c); }
+      q([X[0], Y[1], Z[0]], [X[1], Y[1], Z[0]], [X[1], Y[1], Z[1]], [X[0], Y[1], Z[1]], top || col, c); if (bot) q([X[0], Y[0], Z[0]], [X[1], Y[0], Z[0]], [X[1], Y[0], Z[1]], [X[0], Y[0], Z[1]], bot, c); };
+    if (k < 0) {   // (far: the bands alone)
+      const R = [[0.06, 1.0, C.DK], [LOW, 1.18, C.BL], [SILL, 1.2, C.GL], [HEAD, 1.2, C.WT], [EAVE, 1.2, C.WT], [3.5, 0.92, C.RO]];
+      for (let i = 0; i < 5; i++) { const a = R[i], b = R[i + 1]; for (const sd of [-1, 1]) side(-0.5, 0.5, a[0], a[1], b[0], b[1], sd, a[2]);
+        for (const e of [-0.5, 0.5]) q([e, a[0], -a[1]], [e, a[0], a[1]], [e, b[0], b[1]], [e, b[0], -b[1]], a[2], [0, 1.7, 0]); }
+      q([-0.5, 3.5, -0.92], [0.5, 3.5, -0.92], [0.5, 3.5, 0.92], [-0.5, 3.5, 0.92], C.RO, [0, 1.7, 0]); return; }
+    const end = k === 0 || k === NS - 1, xa = -L / 2 + 0.24, xb = end ? L / 2 - 1.9 : L / 2 - 0.24, bog = k % 2 === 0;
+    // the doors, on the right side alone (single-ended trams): in each hung section two double ones, a single one behind each cab
+    const doors = k % 2 ? [[-1.72, 0.66], [1.72, 0.66]] : end ? [[L / 2 - 2.55, 0.42]] : [];
+    for (const sd of [-1, 1]) {
+      side(xa, xb, 0.06, 0.98, LOW + 0.06, 0.98, sd, C.DK); side(xa, xb, LOW, 1.17, SILL, 1.2, sd, C.BL);
+      side(xa, xb, SILL, 1.2, SILL + 0.09, 1.2, sd, C.WT); side(xa, xb, SILL + 0.09, 1.2, HEAD, 1.2, sd, C.GL); side(xa, xb, HEAD, 1.2, EAVE, 1.2, sd, C.WT); side(xa, xb, EAVE, 1.2, ROOF, 1.0, sd, C.WT);
+      const D = sd > 0 ? doors : [], free = x => D.every(d => Math.abs(x - d[0]) > d[1] + 0.12);
+      const np = Math.max(2, Math.round((xb - xa) / 1.55)); for (let i = 0; i <= np; i++) { const x = xa + 0.05 + (xb - xa - 0.1) * i / np; if (free(x)) side(x - 0.05, x + 0.05, SILL + 0.09, 1.206, HEAD, 1.206, sd, i % np ? C.SEAM : C.WT); }
+      for (const [x, w] of D) { side(x - w - 0.07, x + w + 0.07, LOW + 0.08, 1.208, HEAD + 0.06, 1.212, sd, C.WT);   // (the frame, the leaves almost all glass, the seam between them)
+        const lv = w > 0.5 ? [[x - w, x - 0.025], [x + 0.025, x + w]] : [[x - w, x + w]]; for (const [a, b] of lv) { side(a, b, LOW + 0.14, 1.214, HEAD, 1.218, sd, C.BL); side(a + 0.06, b - 0.06, 0.52, 1.22, HEAD - 0.07, 1.224, sd, C.DR); } }
+      if (near) { side(xa, xb, LOW + 0.0, 1.176, LOW + 0.05, 1.178, sd, C.DK);   // (the skirt's foot; the vents' line over the windows; the wheels under the bogies' panel)
+        side(xa, xb, HEAD - 0.02, 1.205, HEAD + 0.03, 1.205, sd, C.SEAM);
+        for (let i = 1; i < 3; i++) { const x = xa + (xb - xa) * i / 3; if (free(x)) side(x - 0.012, x + 0.012, LOW + 0.05, 1.182, SILL, 1.205, sd, C.SEAM); } } }
+    if (bog) { const bx = end ? L / 2 - 4.75 : 0; for (const dx of [-0.9, 0.9]) for (const z of [-0.5, 0.5]) box(bx + dx, 0.0, z, 0.42, 0.3, 0.1, C.DK); }
+    // the roof, its equipment behind white shrouds up to 3.60 m
+    q([m * xa, ROOF, -1], [m * xb, ROOF, -1], [m * xb, ROOF, 1], [m * xa, ROOF, 1], C.RO, [0, 1.7, 0]);
+    const ra = xa + 0.25, rb = xb - (end ? 0.5 : 0.25), pant = k === 2;
+    if (!pant) { for (const sd of [-1, 1]) side(ra, rb, ROOF, 0.96, HGT, 0.84, sd, C.WT); q([m * ra, HGT, -0.84], [m * rb, HGT, -0.84], [m * rb, HGT, 0.84], [m * ra, HGT, 0.84], C.EQ, [0, 1.7, 0]);
+      for (const x of [ra, rb]) q([m * x, ROOF, -0.96], [m * x, ROOF, 0.96], [m * x, HGT, 0.84], [m * x, HGT, -0.84], C.WT, [0, 3.4, 0]);
+      if (near) for (let i = 0; i < (end ? 3 : k % 2 ? 4 : 2); i++) { const x = ra + 0.75 + i * 1.35; q([m * (x - 0.42), HGT + 0.006, -0.55], [m * (x + 0.42), HGT + 0.006, -0.55], [m * (x + 0.42), HGT + 0.006, 0.55], [m * (x - 0.42), HGT + 0.006, 0.55], i % 2 ? C.SEAM : C.DK, [0, 1.7, 0]); } }
+    // the bellows behind each section but the last (over the joint), a rib or two on them
+    if (k < NS - 1) { box(-L / 2, 0.3, 0, 0.66, 2.86, 2.2, C.DK, C.SEAM); if (near) for (const dx of [-0.12, 0.12]) box(-L / 2 + dx, 0.34, 0, 0.05, 2.86, 2.27, C.SEAM); }
+    if (end) {   // the nose (and, the same with red lamps and no wiper, the tail): rounded in plan and leaning back, one large pane down to the blue, the dark panel of the line's sign over it
+      // rows: height, how far back, the half width there, colour of what is above it; columns: from the middle to the side
+      const RW = [[LOW, 0.12, 0.95, C.BL], [0.55, 0, 1, C.BL], [1.12, 0.05, 1, C.GL], [2.42, 0.42, 0.985, C.DK], [2.78, 0.56, 0.98, C.WT], [EAVE, 0.7, 0.97, C.WT], [ROOF, 1.0, 0.8, null]];
+      const CW = [[0, 0], [0.62, 0.07], [0.98, 0.36], [1.14, 0.85], [1.2, 1.9]], pt = (r, c, sd) => [m * (L / 2 - Math.min(1.9, Math.max(c[1], 0) + r[1] * (1 - c[1] / 1.9))), r[0], sd * (c[0] === 1.2 ? (r[0] === ROOF ? 1.0 : r[0] === LOW ? 1.17 : 1.2) : c[0] * r[2])], IN = [m * (L / 2 - 1.9), 1.7, 0];
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) for (const sd of [-1, 1]) { const a = RW[i], b = RW[i + 1], c = CW[j], d = CW[j + 1]; q(pt(a, c, sd), pt(a, d, sd), pt(b, d, sd), pt(b, c, sd), i === 3 && j > 1 ? C.WT : a[3], IN); }
+      for (let j = 0; j < 4; j++) { const r = RW[6], c = CW[j], d = CW[j + 1]; q(pt(r, c, -1), pt(r, d, -1), pt(r, d, 1), pt(r, c, 1), C.RO, IN); }
+      const face = (z0, z1, y0, y1, bk, col) => { const X = (z, y) => { const a = Math.abs(z), s = a < 0.62 ? a / 0.62 * 0.07 : 0.07 + (a - 0.62) / 0.36 * 0.29; const f = y < 0.55 ? 0.12 * (0.55 - y) / 0.35 : y < 1.12 ? 0.05 * (y - 0.55) / 0.57 : y < 2.42 ? 0.05 + 0.37 * (y - 1.12) / 1.3 : 0.42 + 0.14 * (y - 2.42) / 0.36; return m * (L / 2 - s - f + bk); };
+        q([X(z0, y0), y0, z0], [X(z1, y0), y0, z1], [X(z1, y1), y1, z1], [X(z0, y1), y1, z0], col, IN); };
+      for (const sd of [-1, 1]) { face(sd * 0.6, sd * 0.9, 0.72, 0.9, 0.02, k ? C.TL : C.HL); if (near) { face(sd * 0.6, sd * 0.93, 0.66, 0.71, 0.018, k ? C.DK : C.AM); face(sd * 0.56, sd * 0.6, 0.66, 0.92, 0.018, C.DK); } }
+      face(-0.6, 0.6, LOW + 0.02, 0.4, 0.02, C.DK); if (near) { face(-0.5, 0.5, 2.5, 2.7, 0.015, k ? C.DK : C.MI); if (!k) face(-0.38, 0.38, 2.55, 2.65, 0.022, C.AM); if (!k) face(-0.05, 0.0, 1.2, 1.95, 0.02, C.DK); }
+      if (!k) for (const sd of [-1, 1]) box(L / 2 - 1.05, 1.75, sd * 1.24, 0.09, 0.42, 0.16, C.DK); }   // (the mirrors' cameras in their housings)
+  }
+  // the raised pantograph (on the third section, its middle x = 0): up to the wire at height w over the rail
+  function pantograph(w, q) {
+    const D = COL.DK, arm = (x0, y0, x1, y1, z0, z1, t) => { for (const s of [-1, 1]) { q([x0, y0 - t, s * z0], [x0, y0 + t, s * z0], [x1, y1 + t, s * z1], [x1, y1 - t, s * z1], D, [(x0 + x1) / 2, (y0 + y1) / 2, 0]); q([x0 - t, y0, s * z0 - 0.02], [x0 + t, y0, s * z0 + 0.02], [x1 + t, y1, s * z1 + 0.02], [x1 - t, y1, s * z1 - 0.02], D, [(x0 + x1) / 2 + 1, (y0 + y1) / 2, 0]); } };
+    const slab = (x, y, l, h, wd, c) => { for (const s of [-1, 1]) { q([x - l / 2, y, s * wd / 2], [x + l / 2, y, s * wd / 2], [x + l / 2, y + h, s * wd / 2], [x - l / 2, y + h, s * wd / 2], c, [x, y + h / 2, 0]); q([x + s * l / 2, y, -wd / 2], [x + s * l / 2, y, wd / 2], [x + s * l / 2, y + h, wd / 2], [x + s * l / 2, y + h, -wd / 2], c, [x, y + h / 2, 0]); } q([x - l / 2, y + h, -wd / 2], [x + l / 2, y + h, -wd / 2], [x + l / 2, y + h, wd / 2], [x - l / 2, y + h, wd / 2], c, [x, y, 0]); };
+    slab(0, ROOF, 1.7, 0.16, 1.2, COL.EQ); arm(0.55, 3.45, -0.75, (3.45 + w) / 2 - 0.05, 0.28, 0.2, 0.035); arm(-0.75, (3.45 + w) / 2 - 0.05, 0.25, w - 0.06, 0.2, 0.3, 0.028); slab(0.1, w - 0.07, 0.07, 0.06, 1.5, D); slab(0.42, w - 0.07, 0.07, 0.06, 1.5, D); }
+  // a standing tram: its eight joints J (the tail first, as the map's points run ahead) at heights hf(x, z), into the world's builder g
+  function stand(g, J, hf, wire) {
+    for (let k = 0; k < NS; k++) { const A = J[NS - k], B = J[NS - 1 - k], ya = hf(A[0], A[1]), yb = hf(B[0], B[1]), l = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1, c = (A[0] - B[0]) / l, s = (A[1] - B[1]) / l, x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, y = (ya + yb) / 2, gr = (ya - yb) / l;
+      const W = p => [x + c * p[0] - s * p[2], y + gr * p[0] + p[1], z + s * p[0] + c * p[2]], q = (a, b, d, e, col, inn) => g.quadO(W(a), W(b), W(d), W(e), col, W(inn));
+      shape(k, 1, q); if (k === 2 && wire) pantograph(wire, q); } }
+  return { NET, Net, lay, shape, pantograph, stand, lenOf, COL, END, MID, SUS, LEN, WID, HGT, BOG, NS };
 })();
 if (typeof module !== 'undefined') module.exports = Tramvaj;
