@@ -848,6 +848,7 @@
         const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; if (UNK) m.renderOrder = 0.5;   // (after the plants and the road: no ground shaded where they stand)
         m.matrixAutoUpdate = false; grp.add(m);
         if (loT && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+          if (UNK) m.userData.klLo = true;   // (its own mesh, not joined by js/telefon-spoj.js: the first swap to the far index split the joined ones again, after winter had painted only those: no snow on the ground on NIZKA)
           farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24343c });
@@ -1177,7 +1178,7 @@
               const o = posts[k - 1], p = posts[k], g = scen.get(p.x, p.z);
               for (let c = 0; c < NC; c++) { const e = mid(o, p, c / NC), f = mid(o, p, (c + 1) / NC);   // (in thirds between the posts: it lies on the rock, none of it under it)
                 for (let w = 0; w < rows; w++) { const A = at2(e, w), B = at2(f, w), C = at2(f, w + 1), D = at2(e, w + 1), v0 = w * 8 / rows / U, v1 = (w + 1) * 8 / rows / U;
-                  gn.quadO(A, B, C, D, [0.84, 0.85, 0.87, 0.6], [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 3, (A[2] + C[2]) / 2], [[e.s / U, v0], [f.s / U, v0], [f.s / U, v1], [e.s / U, v1]]);
+                  gn.quadO(A, B, C, D, [0.84, 0.85, 0.87, opts.season === 'winter' ? 0.2 : 0.6], [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 3, (A[2] + C[2]) / 2], [[e.s / U, v0], [f.s / U, v0], [f.s / U, v1], [e.s / U, v1]]);
                   if (w % 3 === 0) ouRod(g, A, B, 0.018, rope, 3); }
                 ouRod(g, at2(e, rows), at2(f, rows), 0.018, rope, 3); }
               for (const q of k === j1 ? [o, p] : [o]) for (let w = 0; w < rows; w++) ouRod(g, at2(q, w), at2(q, w + 1), 0.018, rope, 3);

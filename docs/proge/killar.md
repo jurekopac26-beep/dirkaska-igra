@@ -155,3 +155,20 @@ Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trik
 Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši. V dežju se zato izpusti, česar se skozi dež ne vidi: relief zemlje in skale na tleh, vsaka druga plast krošenj v dolini, šopi trave dlje od 105 m. Skupine rastlin, ki so že povsem stopljene v zrak, se ne rišejo v nobenem vremenu. Za poln dež imajo dolina in tla svojo, krajšo različico senčilnika (`KL_RAIN`); menja se enkrat, ko dež postane poln ali poneha.
 
 **Prvi polni dež brez zastoja (28. 12. 2026).** Ko je dež sredi suhe dirke prvič postal poln, je ena slika trajala ~1 s: tla, zaplate in dolina so takrat prevedli svoje deževne senčilnike. Zdaj so pripravljeni ob nalaganju (`klPre` v `js/world-killar.js`: za vsakega od treh materialov ena skrita točka z drugo različico, enkrat narisana). Videz in delo na sliko sta enaka.
+
+### Krog 7: deset najšibkejših mest (29. 12. 2026, veja `proge/killar-krog7-2912`)
+
+Spremenjen je samo `js/world-killar.js`; osnova je `grafika/proge-8-2912` (94e161b7f). Novega vira ni. Os, višine, širina, trki, padec čez rob in vožnja so nespremenjeni. Slike (osnova in veja): `slike/killar-k1179-2912`, mapa `k1179/`.
+
+1. **Skrilavec kot opeka** (1470, 2400 m desno, `klCliff`): valovite plošče različnih dolžin, brez ravnih navpičnih stikov.
+2. **Presvetlo drevo** (2900, 4095 m, `klTreeGeo`): iglavci temnejši in bolj sivi, štiri nadstropja (na NIZKI tri).
+3. **Listavci kot baloni**: štiri manjše krošnje namesto ene velike (SREDNJA in VISOKA).
+4. **Mlečna varovalna mreža** (500 m, `ukNetMat`): tanjša in temnejša žica; pozimi je mreža na pobočju skoraj vsa pod snegom.
+5. **Črvičaste črte na tleh** (`klPattern`): odstranjene.
+6. **Rdečkasto pobočje v dežju** (500, 2400, 3300 m): mokra zemlja je sivorjava.
+7. **Zatik ob prvem dežju po preklopu na cenejše sence** (`klPre`): po preklopu se deževni senčilniki pripravijo vnaprej, po eden na sliko. Najdaljša slika ob prvem dežju: NIZKA 503 → 131 ms, VISOKA 719 → 364 ms. Preostanek sta dva skupna programa.
+8. **Vrste pik na strmi steni** (2400, 2900 m levo): vzorec skale je na daljavo petkrat večji.
+9. **Temne razmazane proge** po bankini in betonu mostu (`klRel`, `klFlat`): relief je tam samo za oko šibkejši.
+10. **Zabrisan rob terena** (2100, 2400 m levo, `klValley`): meglica ob robu modela se računa za vsako točko posebej.
+
+**Sneg na NIZKI.** Pozimi so bila tla ob cesti na NIZKI rjava: `js/telefon-spoj.js` je ploščice terena zlepil, zima je pobarvala zlepljene, prva zamenjava oblike (`farLo`) pa jih je razdružila nazaj v nepobarvane. Ploščice, ki jih `farLo` menja, zdaj ostanejo samostojne (`userData.klLo`).
