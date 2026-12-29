@@ -15,7 +15,7 @@
    }
   },
   "buriram/demo/cs": {
-   "digest": "7c599e5ccb1981da7362e4d2",
+   "digest": "f1551ab424851e4ef6f8a565",
    "lead": 2687.7,
    "car0": [
     153.76,
@@ -29,7 +29,7 @@
    }
   },
   "buriram/upg/cs": {
-   "digest": "f93fd7cb0067a5dfd0d088c6",
+   "digest": "873d1987976a1f7d15154ca0",
    "lead": 2688.6,
    "car0": [
     153.81,
@@ -108,27 +108,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d9cc5101c4675db7945d02e9"
+   "digest": "4701f30ab10b9d558252d58f"
   },
   "buriram/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 245.47,
+   "winner": 245.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "30090c8106faff3558c2c61d"
+   "digest": "0fda96e0450becba691f0897"
   },
   "buriram/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.93,
+   "winner": 179.88,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0a7fcb50b3c9d411e9dea309"
+   "digest": "5566062ceeeaabab0b716c36"
   },
   "buriram/cs/lm": {
    "finished": 13,
@@ -143,12 +143,12 @@
   "buriram/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 213.46,
+   "winner": 213.57,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c72dc5d14a044f4afc9390cd"
+   "digest": "40d693c9a8a812bd27cf1a92"
   }
  },
  "world": {

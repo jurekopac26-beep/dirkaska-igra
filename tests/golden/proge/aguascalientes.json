@@ -1,7 +1,7 @@
 {
  "sim": {
   "aguascalientes/race/cs": {
-   "digest": "b0006a6b82e477f2f531f4dd",
+   "digest": "178de1f7ad3b75f121e50d35",
    "lead": 2453.9,
    "car0": [
     -107.55,
@@ -57,11 +57,11 @@
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "44b9550cf329d81e7b19e05a",
-   "lead": 4884.5,
+   "digest": "39b1de601a3edc2168df43ae",
+   "lead": 4884.6,
    "car0": [
-    -96.06,
-    -166.31
+    -96.33,
+    -167.64
    ],
    "cover": {
     "dmg": 1,
@@ -71,7 +71,7 @@
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "028d8ae720f2e79880b5cdee",
+   "digest": "170674b586e020988f267344",
    "lead": 4762.8,
    "car0": [
     21.95,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3ae00afea0d26c6fa0019af4"
+   "digest": "cf99018c8f877769926d7aad"
   },
   "aguascalientes/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3de6cb05f61292e7c1baa995"
+   "digest": "5391388300b456a51e085323"
   },
   "aguascalientes/cs/formula": {
    "finished": 13,

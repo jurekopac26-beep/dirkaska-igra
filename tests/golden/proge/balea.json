@@ -1,7 +1,7 @@
 {
  "sim": {
   "balea/race/cs": {
-   "digest": "4d44a5c91648a8f683ccbc20",
+   "digest": "ec7f1885abed95468b546412",
    "lead": 1806.2,
    "car0": [
     233.78,
@@ -15,7 +15,7 @@
    }
   },
   "balea/demo/cs": {
-   "digest": "180d3fd0ab851ab4e461614f",
+   "digest": "7c48dc5f95e8759207d10142",
    "lead": 1965.2,
    "car0": [
     36.92,
@@ -29,7 +29,7 @@
    }
   },
   "balea/upg/cs": {
-   "digest": "84a13391dd4a0bdc38908b19",
+   "digest": "745d13dedcce66e37b59fd46",
    "lead": 1933.1,
    "car0": [
     43.08,
@@ -43,7 +43,7 @@
    }
   },
   "balea/crash/cs": {
-   "digest": "fd9a7e7169c5f1939c01e7e9",
+   "digest": "33bbca0a9c2cd5af4c28d7c8",
    "lead": 1805.5,
    "car0": [
     254.49,
@@ -57,11 +57,11 @@
    }
   },
   "balea/formula/cs": {
-   "digest": "f05eec36db201bd7ca92ccae",
+   "digest": "77a2b2a3319e3cc470a6a8f8",
    "lead": 2012.7,
    "car0": [
-    222.72,
-    299.65
+    215.69,
+    346.27
    ],
    "cover": {
     "dmg": 0.65,
@@ -71,11 +71,11 @@
    }
   },
   "balea/lm/cs": {
-   "digest": "a55c208ec71116c07ee5e226",
+   "digest": "78744b14771ab2500b01de46",
    "lead": 1991.8,
    "car0": [
-    235.52,
-    247.1
+    236.47,
+    242.62
    ],
    "cover": {
     "dmg": 0.61,
@@ -85,11 +85,11 @@
    }
   },
   "balea/car/cs": {
-   "digest": "d95ee7c5162a3ac5480d8bd1",
-   "lead": 1806.4,
+   "digest": "e5e9de40b162614d13ea3354",
+   "lead": 1806.5,
    "car0": [
-    246.4,
-    160.66
+    246.42,
+    160.81
    ],
    "cover": {
     "dmg": 1,
@@ -103,22 +103,22 @@
   "balea/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 116.3,
+   "winner": 116.04,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "9bdf27dba74fa355190c35ac"
+   "digest": "04ba67e785ed165785853c25"
   },
   "balea/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 139.53,
+   "winner": 139.4,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "18c1bd9a4151f31c6684df6c"
+   "digest": "ea9d4c86e9722cbc3b5e38a2"
   },
   "balea/cs/formula": {
    "finished": 13,
@@ -133,12 +133,12 @@
   "balea/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 106.1,
+   "winner": 105.96,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e425882540fe4d583544807a"
+   "digest": "b9a3dd2ff676ee47cd477fe9"
   },
   "balea/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0a96cdea093fdb7fd7cb1076"
+   "digest": "12e0b013d122bc1d9a2dd088"
   }
  },
  "world": {
