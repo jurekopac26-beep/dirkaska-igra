@@ -136,5 +136,15 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - Mreža terena ima celice 8 m, zato je visok vogal za ograjo dvignil tudi tla pred njo in avto je bil tik ob ograji videti pogreznjen. Vogali do 4 m za ograjo so zdaj pod višino ceste: desno 1100–1132, 1200–1268, 1300–1348, 1412–1448 in 1552–1576 m, levo 1336–1376 m. Kjer je bližje ograja drugega kraka, ostane teren enak.
   - Avto tik ob ograji (1336 točk): nad 0,15 m pogreznjen prej v 45, zdaj v 7 točkah. Ostane 748 m desno 0,21 m, 1264 m desno 0,32 m, 428 m levo 0,18 m; pri 580–592 m desno je to tribuna, ne teren.
   - Zadnje vrstice betona za boksi so dvignjene za 0,5 m, da spuščen teren ob njih ne odpre špranje.
+- **Posodobitev 28. 12. 2026 (krog 8: robovi, robniki, krošnje):** samo izris v `js/world-batangas.js`; os, višine, ograje, trki in oprijem so enaki.
+  - *Prihranek oglišč:* skrite notranje ploskve krošenj (mango, grmi) niso več v mreži, trije kokosi na palmi so ena gruča (`btUnseen`, `btTreeGeo`).
+  - *Robniki:* konci se spustijo v tla (`robKonec`). Rdeče-bele barve vrača skupni popravek (#2413).
+  - *Povezave, izletne cone, servisna dvorišča:* namesto ostrih ravnih robov se prah, zemlja in pesek neenakomerno redčijo v travo (`btLink`, `btRunoff`, `btYard`); zemlja sega pod robnik.
+  - *Boksi:* ob ravno odrezanih koncih betona (3.400 m in za ciljem) je zdrobljen rob s peskom (`btApronEnds`); samo narisan, vozna površina je enaka.
+  - *Asfalt, trava, listje:* prah ob robu ožji in neenakomeren, gola mesta večja in mirnejša, krošnje s svetlejšimi vrhovi in temnejšo notranjostjo (`btLeaf`). Tlakovane poti ob tribunah so sivejše (`paveC`), tribune same enake.
+  - *Barve in vzorci so **ocena**:* slik z odprto licenco ni bilo mogoče pregledati (Wikimedia Commons je zavrnila poizvedbo, napaka 429).
+  - *Ostane:* ozek rjav klin ob koncu robnika desno pri 2.800 m; krošnje mangov so od blizu še vedno gladke krogle.
+  - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej 229 klicev (največ 259) in 789 tisoč oglišč (največ 849); potem 229 (259) in 787 (848).
+  - *Slike pred/po:* veja `slike/batangas-2812`. *Golden:* potreben za `batangas` (`world.test.mjs`: spremenjene samo skupine tega kroga).
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.

@@ -157,5 +157,21 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   check('ways: none drawn twice (Realizem 15, the roadside, the side roads)', mine.length > 0 && other.length === 9 && !dup, `${mine.length} by Realizem 15, ${other.length} elsewhere, ${dup} twice`);
 }
 
+// 10. the fields drawn by the ground's shader (js/world-kanaba-obcestje.js, FLD): WorldCover's cropland as run lengths, in order, inside the grid, within 450 m of the road
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-kanaba-obcestje.js'), 'utf8');
+  const F = new Function('return ' + src.match(/const FLD = (\{.*\});/)[1])(); let cells = 0, wrong = 0, far = 0, pj = -1;
+  for (const [j, ...r] of F.rows) { if (j <= pj || r.length % 2) wrong++; pj = j; let e = -1;
+    for (let q = 0; q < r.length; q += 2) { if (r[q] <= e || r[q + 1] < 1 || r[q] + r[q + 1] > F.nx) wrong++; e = r[q] + r[q + 1] - 1;
+      for (let i = r[q]; i <= e; i++) { cells++; const x = F.x0 + (i + 0.5) * F.cell, z = F.z0 + (j + 0.5) * F.cell; let d = 1e9; for (let k = 0; k < T.N; k += 4) d = Math.min(d, Math.hypot(T.px[k] - x, T.pz[k] - z)); far = Math.max(far, d); } } }
+  check('fields on the slopes: run lengths in order, inside the grid, within 460 m of the road', cells === 729 && !wrong && far < 460, `${cells} cells, ${wrong} wrong, farthest ${far.toFixed(0)} m`);
+}
+
+// 11. the houses by the road drawn once: taken out of the shared builder's list before it builds (LK.pre), not after (LK.hise comes last)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-kanaba-obcestje.js'), 'utf8'), pre = src.slice(src.indexOf('BL = B.slice()')).split('return r; };')[0], hise = src.slice(src.indexOf('LK.hise = '), src.indexOf('BL = B.slice()'));
+  check('houses by the road: out of the shared list before the shared builder draws them', /for \(const b of OWN\) B\.splice\(B\.indexOf\(b\), 1\)/.test(pre) && /own = OWN/.test(hise) && !/splice/.test(hise));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

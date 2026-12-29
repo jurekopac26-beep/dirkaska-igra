@@ -57,7 +57,6 @@ const IZVZETI = {
   'promet-vev.test.mjs': PROMET,
   'promet-zev.test.js': PROMET,
   'rbring.test.js': PREJ + '; stops with a TypeError on main 8c7634f (line 46)',
-  'spa.test.js': PREJ + ' (passes)',
   'tapini.test.js': PREJ + ' (passes)',
 };
 
