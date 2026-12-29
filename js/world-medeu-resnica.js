@@ -146,6 +146,8 @@
   // (MD_LV, from the derivatives of the varyings; both pictures are 512 px and without anisotropy, so it is the level the plain look-up takes) and MD_TL reads at it: l is that level + log2 of the
   // look-up's scale, b the bias. textureGrad would do the same, but cost 45 to 90 % of the frame (software drawing). Without WebGL2 it stays the plain look-up.
   const MD_TL = '#if __VERSION__ >= 300\n#define MD_TL( s, p, l, b ) textureLod( s, p, ( l ) + ( b ) )\n#define MD_DX( v ) dFdx( v )\n#define MD_DY( v ) dFdy( v )\n#else\n#define MD_TL( s, p, l, b ) texture2D( s, p, b )\n#define MD_DX( v ) ( v )\n#define MD_DY( v ) ( v )\n#endif\n#define MD_LV( x, y ) ( 9.0 + 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ) )\n';
+  // The grain of the stones and the walls needs real derivatives: WebGL 1 has them by an extension (m.extensions); without it there is no grain, but the shader still compiles.
+  const MD_OD = '( __VERSION__ >= 300 || defined( GL_OES_standard_derivatives ) )';
   const TLA_GLSL = (mean, side) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
     'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = 1.0 - pkSc; vec2 mdGx = MD_DX( vUv ), mdGy = MD_DY( vUv ); float mdGl = MD_LV( mdGx, mdGy );' + (side ? ' float mdYx = MD_DX( vPkY ) * 0.1, mdYy = MD_DY( vPkY ) * 0.1;' : ''),   // (pkW, the snow of the shared shader, is only there in the winter: its colour is worked out below, its glitter stays)
     'if ( mdK > 0.01 ) {',
@@ -417,7 +419,7 @@
 
   // The stones, the concrete and the plaster from close by (27. 12.): the scenery's one material (vertex colours only) has a grain within about 100 m of the camera (it hangs some 60 m behind the car). What it is on is told by
   // its colour: the pink cast of the stones gets the granite's picture, the plain greys (walls, dam, houses' plaster) runs of water, blotches and grit; everything more colourful stays.
-  const SCEN_GLSL = ['#include <color_fragment>', '#ifdef USE_COLOR', '{ float mdX = max( vColor.r, max( vColor.g, vColor.b ) ), mdS = ( mdX - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( mdX, 1e-3 );',
+  const SCEN_GLSL = ['#include <color_fragment>', '#if defined( USE_COLOR ) && ' + MD_OD, '{ float mdX = max( vColor.r, max( vColor.g, vColor.b ) ), mdS = ( mdX - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( mdX, 1e-3 );',
     'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX ); vec3 mdDx = dFdx( vOuW ), mdDy = dFdy( vOuW );', 'if ( mdF > 0.01 ) {',
     'vec3 mdM = abs( cross( mdDx, mdDy ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2, mdSi = mdM.x > mdM.z; vec2 mdU = mdUp ? vOuW.xz : mdSi ? vOuW.zy : vOuW.xy, mdUx = mdUp ? mdDx.xz : mdSi ? mdDx.zy : mdDx.xy, mdUy = mdUp ? mdDy.xz : mdSi ? mdDy.zy : mdDy.xy; float mdUl = MD_LV( mdUx, mdUy );',
     'if ( mdS > 0.115 ) { vec3 mdT = MD_TL( mdGra, mdU * 0.17, mdUl - 2.556, -0.5 ).rgb, mdT2 = MD_TL( mdGra, mdU * 0.83, mdUl - 0.269, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ) * mix( vec3( 1.0 ), mdT2 * mdT2 * 1.62, mdF * 0.6 );',   // (twice: the big boulders' veins and, five times finer, the grain a stone of half a metre shows too)
@@ -427,14 +429,14 @@
   function scenMat(m, out) {
     const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla }; sh.uniforms.mdDez = out.medeuDez;
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdTla, mdGra; uniform float mdDez;').replace('#include <color_fragment>', SCEN_GLSL); };
-    m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz2'; }; m.needsUpdate = true;
+    m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz2'; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true;
   }
 
   // The strewn stones and the boulders of the slopes (28. 12., instanced; the shared pasture's, found by their unit stone's grey, a little warm all over): their own copy of that material with the granite's
   // grain, and grey in the rain as the crags. The pasture's cushions of plants, which share the material, keep it as it is.
-  const KAMEN = ['#include <color_fragment>', '{ float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); vec3 mdDx = dFdx( vOuW ), mdDy = dFdy( vOuW ); if ( mdF > 0.01 ) {',
+  const KAMEN = ['#include <color_fragment>', '{', '#if ' + MD_OD, 'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); vec3 mdDx = dFdx( vOuW ), mdDy = dFdy( vOuW ); if ( mdF > 0.01 ) {',
     'vec3 mdM = abs( cross( mdDx, mdDy ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2, mdSi = mdM.x > mdM.z; vec2 mdU = mdUp ? vOuW.xz : mdSi ? vOuW.zy : vOuW.xy, mdUx = mdUp ? mdDx.xz : mdSi ? mdDx.zy : mdDx.xy, mdUy = mdUp ? mdDy.xz : mdSi ? mdDy.zy : mdDy.xy; float mdUl = MD_LV( mdUx, mdUy );',
-    'vec3 mdT = MD_TL( mdGra, mdU * 0.71, mdUl - 0.494, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }',
+    'vec3 mdT = MD_TL( mdGra, mdU * 0.71, mdUl - 0.494, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }', '#endif',
     'float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.01, 1.0, 0.98 ), 0.8 ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez ); }'].join('\n');
   function kamni({ root, out }) {
     const M = new Map(); let n = 0;
@@ -442,7 +444,7 @@
       const a = q.geometry.attributes.color, C = a.array, w = a.itemSize; for (let i = 0; i < C.length; i += w) if (C[i] - C[i + 1] < 0.01 || C[i + 1] < C[i + 2] || C[i] - C[i + 2] > 0.075) return;
       let c = M.get(m); if (!c) { c = new THREE.MeshLambertMaterial({ vertexColors: true }); const had = m.onBeforeCompile, key = m.customProgramCacheKey; c.side = m.side;
         c.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdDez = out.medeuDez; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + MD_TL + 'uniform sampler2D mdGra; uniform float mdDez;').replace('#include <color_fragment>', KAMEN); };
-        c.customProgramCacheKey = function () { return key.call(this) + '|medeuKamen'; }; M.set(m, c); }
+        c.customProgramCacheKey = function () { return key.call(this) + '|medeuKamen'; }; c.extensions = { derivatives: true }; M.set(m, c); }
       q.material = c; n++; });
     return n;
   }
