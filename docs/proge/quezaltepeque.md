@@ -177,4 +177,7 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 - **Palme** (400, 2450, 2700–2850, 3000 m): pernati listi s parnimi lističi namesto ravnih trikotnikov.
 - **Sence brez predmeta** (100, 2450, 2950 m): bile so sence prejšnjih palm in dreves; na novih slikah jih ni.
 - **Ostane v skupni kodi (samo zapis):** pregib zelenega pasu ob robniku (750–850, 1450–1550, 2050–2100, 2900 m), temna kvadrata na pobočju pri 1700 m (dve ploskvi tal ena tik nad drugo), odrezani konci asfalta kart steze (1250–1450 m, `js/world-realizem15-quezaltepeque.js`).
+- **Hitrost** (osnova → veja, po 16 parov, računalnik brez grafične kartice): SREDNJA 300 m −0,9 %; NIZKA 1840 m +3,2 %, 2700 m +5,4 % (dež +6,4 %, zima +2,2 %), zima 250 m −2,6 %; VISOKA 2800 m −1,7 %, zima 2700 m −4,1 %. Klici risanja so enaki na ±3, oglišč je enako ali manj (NIZKA 2700 m 296 → 285 tisoč, VISOKA 2800 m 340 → 283 tisoč). Proračun telefona: 202 klicev, 447 tisoč oglišč (meji 236 in 539).
+- **NIZKA s cenejšimi sencami** (250, 1840, 2700, 2850 m; suho, dež, zima): cesta je izrisana, 0 napak WebGL.
+- **Slike** (osnova | veja; suho, dež, zima; NIZKA in VISOKA): veja `slike/quezaltepeque-k1188-2912`, mapa `k1188/`.
 - **Predpostavke:** oblika krošenj in listov je splošna (vrste na mestu iz odprtih virov niso znane); odtenek suhe dobe je iz že uporabljenih satelitskih posnetkov. Novih virov ni. Trasa, višine, ograje in fizika so iste.
