@@ -361,10 +361,10 @@
      they are, the small ones merged on a grid of 1 m (60 of every 100 vertices went into shadows too small to see). A copy is drawn in the shadow
      pass alone: it hangs on the shadow copy of a unit shape (I, an IChunks whose own mesh is never drawn) that js/render.js shows only then. */
   // the shade of a crown: the shared copy's diamond (js/world.js, treeShadow) laid a sharp square on the ground; the same width and height with a lobed waist
-  function eSencaKr(p) {   // (p: top, foot, four corners of the waist) -> the shared position and index, 20 vertices and 36 faces
-    const cx = p.getX(0), cz = p.getZ(0), rx = p.getX(2) - cx, rz = p.getZ(3) - cz, y0 = p.getY(1), h = p.getY(0) - y0, R = rng(5883), M = 9, P = [cx, y0 + h * 0.96, cz, cx, y0 + h * 0.1, cz], I = [];
-    for (const [f, q, o] of [[0.68, 0.72, 0.5], [0.86, 0.36, 0]]) for (let k = 0; k < M; k++) { const a = (k + o + (R() - 0.5) * 0.5) / M * TAU, r = f * (k % 2 ? 0.76 : 1.04) + (R() - 0.5) * 0.16; P.push(cx + Math.cos(a) * rx * r, y0 + h * (q + (R() - 0.5) * 0.16), cz + Math.sin(a) * rz * r); }
-    for (let k = 0; k < M; k++) { const a = 2 + k, b = 2 + (k + 1) % M, c = a + M, d = b + M; I.push(b, a, 0, a, b, d, a, d, c, c, d, 1); }
+  function eSencaKr(p, low) {   // (p: top, foot, four corners of the waist) -> the shared position and index, 20 vertices and 36 faces; NIZKA (low) one ring, 9 and 14: the phone's budget (tests/browser/perf.test.mjs)
+    const cx = p.getX(0), cz = p.getZ(0), rx = p.getX(2) - cx, rz = p.getZ(3) - cz, y0 = p.getY(1), h = p.getY(0) - y0, R = rng(5883), M = low ? 7 : 9, P = [cx, y0 + h * 0.96, cz, cx, y0 + h * 0.1, cz], I = [];
+    for (const [f, q, o] of low ? [[0.88, 0.5, 0]] : [[0.68, 0.72, 0.5], [0.86, 0.36, 0]]) for (let k = 0; k < M; k++) { const a = (k + o + (R() - 0.5) * 0.5) / M * TAU, r = f * (k % 2 ? 0.76 : 1.04) + (R() - 0.5) * 0.16; P.push(cx + Math.cos(a) * rx * r, y0 + h * (q + (R() - 0.5) * 0.16), cz + Math.sin(a) * rz * r); }
+    for (let k = 0; k < M; k++) { const a = 2 + k, b = 2 + (k + 1) % M, c = a + M, d = b + M; if (low) I.push(b, a, 0, a, b, 1); else I.push(b, a, 0, a, b, d, a, d, c, c, d, 1); }
     return { p: new THREE.Float32BufferAttribute(P, 3), i: new THREE.Uint16BufferAttribute(I, 1) };
   }
   function eSence(list, root, I) {
@@ -1322,7 +1322,7 @@
         return e; };
       const nrm = (k) => { const e = col(k); if (e.N) return e.N; const W = e.W, A = (out_[k - 1] ? col(k - 1) : e).W, D = (out_[k + 1] ? col(k + 1) : e).W;   // (the light runs smoothly along the bank, no stripe per station; the ledges stay sharp)
         const n = [0, 1, 2, 3, 4, 5, 6].map((q) => { const t = [0, 1, 2].map((i) => D[q][i] + D[q + 1][i] - A[q][i] - A[q + 1][i]), v = [0, 1, 2].map((i) => W[q + 1][i] - W[q][i]);
-          const c = [t[1] * v[2] - t[2] * v[1], t[2] * v[0] - t[0] * v[2], t[0] * v[1] - t[1] * v[0]], l = Math.hypot(c[0], c[1], c[2]) * (c[1] < 0 ? -1 : 1) || 1, f = q < 5 ? 0.35 + 1.5 * (1 - sstep(1.2, 3, e.h)) : 0, w = c.map((x, i) => x / l + (i === 1 ? f : 0)), lw = Math.hypot(w[0], w[1], w[2]); return w.map((x) => x / lw); });   // (f: a low face takes the light of the slope round it; unlit it was a black line across the grass, 2000 m after the start)
+          const c = [t[1] * v[2] - t[2] * v[1], t[2] * v[0] - t[0] * v[2], t[0] * v[1] - t[1] * v[0]], l = Math.hypot(c[0], c[1], c[2]) * (c[1] < 0 ? -1 : 1) || 1, f = q < 5 ? 0.35 + 1.5 * (1 - sstep(1.2, 3, e.h)) : 0, w = c.map((x, i) => x / l + (i === 1 ? f : 0)), lw = Math.hypot(w[0], w[1], w[2]), r = f && c[1] / l <= 0.8 && w[1] / lw > 0.79 ? 0.613 / Math.hypot(w[0], w[2]) : 0; return w.map((x, i) => r ? (i === 1 ? 0.79 : x * r) : x / lw); });   // (f: a low face takes the light of the slope round it; unlit it was a black line across the grass, 2000 m after the start. r: not over 0.8, where winter takes a vertex for snowed ground, js/render.js: square patches along the foot, 3606 m)
         const [x, , z] = W[7], g = [(caGround(x - VRC, z) - caGround(x + VRC, z)) / (2 * VRC), 1, (caGround(x, z - VRC) - caGround(x, z + VRC)) / (2 * VRC)], l = Math.hypot(g[0], 1, g[2]);
         return e.N = { n, m: n[5].map((x, i) => (x + n[6][i]) / 2), g: g.map((x) => x / l) }; };   // (the top bends over its middle into the ground's own slope)
       for (let k = 0; k + 1 < M2; k++) { if (!out_[k] || !out_[k + 1] || !(out_[k].h + out_[k + 1].h > 0)) continue;
@@ -1340,15 +1340,20 @@
     // the ground still stands out of it: no hard edge. Once per mist made
     { let mg = null; const prev = out.dyn.afterCam, B = [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, 0], [0, 3, 3], [3, 0, 3], [5, 1, 0], [1, 5, 0], [0, 5, 1], [0, 1, 5], [1, 0, 5], [5, 0, 1]].map((q) => { const s = q[0] + q[1] + q[2]; return q.map((v) => v / s); });
       const tlaM = (x, z) => { const n = vrNear(x, z), g = bkGround(x, z); return n.i >= 0 && Math.abs(n.lat) < (n.lat > 0 ? T.br : T.bl)[n.i] + 0.5 ? Math.max(g, T.hy[n.i]) : g; };   // (a bridge's deck too)
-      const dvig = (m) => { const p = m.geometry.attributes.position, a = p.array, A = m.geometry.attributes.aA, ix = m.geometry.index.array, L = new Float32Array(p.count), F = new Float32Array(p.count).fill(1), S = [];
-        const nv = p.count / 3; if (nv % 1 || ix.length % 9) return;
+      // (the sheets are cut into tiles, a mesh each, with their own copies of the nodes on the cut: a node takes the same lift and the same share in every tile,
+      // else the tiles part there, a dark line across the road)
+      const skupno = (Q, get, f) => { const K = new Map(), kl = (o, k) => (Math.round(o.a[3 * k] * 4) * 1e6 + Math.round(o.a[3 * k + 2] * 4)) * 3 + Math.floor(k / o.nv);
+        for (const o of Q) get(o).forEach((v, k) => { const i = kl(o, k), w = K.get(i); K.set(i, w === undefined ? v : f(w, v)); }); for (const o of Q) { const d = get(o); for (let k = 0; k < d.length; k++) d[k] = K.get(kl(o, k)); } };
+      const dvig = (ms) => { const Q = ms.map((m) => { const p = m.geometry.attributes.position, n = p.count; return { p, a: p.array, A: m.geometry.attributes.aA, ix: m.geometry.index.array, nv: n / 3, L: new Float32Array(n), F: new Float32Array(n).fill(1), S: [] }; }).filter((o) => o.nv % 1 === 0 && o.ix.length % 9 === 0);
+        for (const { a, ix, L, S } of Q)
         for (let t = 0; t < ix.length / 3; t += 3) { const v = [ix[t], ix[t + 1], ix[t + 2]], at = (o, w) => a[3 * v[0] + o] * w[0] + a[3 * v[1] + o] * w[1] + a[3 * v[2] + o] * w[2]; if (vrDist(at(0, B[0]), at(2, B[0])) > 60) continue;
           const G = B.map((w) => tlaM(at(0, w), at(2, w)) - at(1, w) + 2); S.push([v, G]); let d = -9; for (const g of G) d = Math.max(d, g); for (const k of v) L[k] = Math.max(L[k], Math.min(2, d - 1.2)); }   // (G: the ground over the ground the sheets were draped on)
-        for (const [v, G] of S) for (let q = 0; q < 3; q++) { let d = -9; B.forEach((w, j) => { d = Math.max(d, G[j] - (2 + 4 * q) - (q ? 0 : L[v[0]] * w[0] + L[v[1]] * w[1] + L[v[2]] * w[2])); }); const f = 1 - sstep(-1.0, 0.1, d); for (const k of v) F[k + q * nv] = Math.min(F[k + q * nv], f); }
-        for (let k = 0; k < nv; k++) a[3 * k + 1] += L[k]; for (let k = 0; k < p.count; k++) A.array[k] *= F[k];
-        p.needsUpdate = A.needsUpdate = true; };
-      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (mg && mg.parent) return; mg = null;
-        for (const o of scene.children) if (o.renderOrder === 3 && o.isMesh && o.geometry.attributes.aA) { mg = o; dvig(o); } }; }
+        skupno(Q, (o) => o.L, Math.max);
+        for (const { nv, L, F, S } of Q) for (const [v, G] of S) for (let q = 0; q < 3; q++) { let d = -9; B.forEach((w, j) => { d = Math.max(d, G[j] - (2 + 4 * q) - (q ? 0 : L[v[0]] * w[0] + L[v[1]] * w[1] + L[v[2]] * w[2])); }); const f = 1 - sstep(-1.0, 0.1, d); for (const k of v) F[k + q * nv] = Math.min(F[k + q * nv], f); }
+        skupno(Q, (o) => o.F, Math.min);
+        for (const { p, a, A, nv, L, F } of Q) { for (let k = 0; k < nv; k++) a[3 * k + 1] += L[k]; for (let k = 0; k < p.count; k++) A.array[k] *= F[k]; p.needsUpdate = A.needsUpdate = true; } };
+      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (mg && mg.parent) return;
+        const ms = scene.children.filter((o) => o.renderOrder === 3 && o.isMesh && o.geometry.attributes.aA); mg = ms[0] || null; if (mg) dvig(ms); }; }
     out.groundH = bkGround;   // (what the shared files put on the ground after this stands on the banks too: the animals, the contact shadows, the mist)
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
@@ -1505,7 +1510,7 @@
         for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { if (L[i + 5] < 3) continue; const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
           l.push(L[i], L[i + 1] + L[i + 5] * (b[1] - v * a[1]), L[i + 2], L[i + 3], L[i + 4] * u, L[i + 5] * v, 1, 1, 1); } });
       const n0 = root.children.length; sh.addTo(root, true, true);   // (what stands under 3 m casts none)
-      let kr = null; for (const m of root.children.slice(n0)) { if (!m.castShadow || m.geometry.attributes.position.count !== 6) continue; const g = m.geometry; if (!kr) kr = eSencaKr(g.attributes.position); g.setAttribute('position', kr.p); g.setIndex(kr.i); }
+      let kr = null; for (const m of root.children.slice(n0)) { if (!m.castShadow || m.geometry.attributes.position.count !== 6) continue; const g = m.geometry; if (!kr) kr = eSencaKr(g.attributes.position, LOD.tier < 1); g.setAttribute('position', kr.p); g.setIndex(kr.i); }
     }
 
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in

@@ -208,6 +208,8 @@ Hitrost po popravku K1130 proti `main` (28. 12. 2026; 17 parov na polje, mesta 1
 9. **Daljna pobočja** (400, 3205 m): zrnatost gozda namesto dolgih potegov; razlika je majhna.
 10. **Betonski odcep** (3205 m) je siv, prej je bil skoraj bel.
 
+**Popravek po neodvisnem pregledu** (K1215): ploščice megle dobijo na skupnem robu isti dvig in isto prosojnost (prej je bila tam v dežju temna črta čez cesto: 400, 3205 m). Na NIZKI ima senca krošnje 9 oglišč in 14 ploskev namesto 20 in 36: test `perf` za progo je bil čez mejo (721 tisoč oglišč, meja 716), zdaj 652 (pred krogom 7: 633). Dvignjena normala nizke brežine ostane pod 0,8: pozimi so bile sicer ob vznožju (3606 m) pravokotne zelene krpe, ker skupna zimska obarvava oglišča nad 0,8 šteje za zasnežena tla. Vrednosti za NIZKO v tabeli in meritvah spodaj so izpred tega popravka.
+
 Vsa drevesa, trava in kamni stojijo na istih mestih kot prej (primerjava vseh 67.552 na VISOKI in 44.151 na NIZKI: 0 razlik).
 
 Meritve (18 parov na nastavitev, isti stroj, osnova proti veji; mediana razmerja časa slike): NIZKA suho +3,1 %, NIZKA dež s cenejšimi sencami +2,9 %, NIZKA zima s cenejšimi sencami +4,8 %, VISOKA suho +2,9 %, VISOKA dež +2,7 %.
