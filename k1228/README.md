@@ -1,0 +1,1 @@
+Vaoala, K1228: levo osnova 94e161b7, desno veja proge/vaoala-krog7-2912 s popravkom hitrosti. Vrstice: 260, 440, 820 in 1300 m od starta. high = VISOKA, low = NIZKA, low-cs = NIZKA s cenejšimi sencami; suho, dez, zima.
