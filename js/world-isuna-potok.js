@@ -65,15 +65,15 @@
       float pO = vPo.x, pS = vPo.y, pF = 1.0 - smoothstep( 24.0, 75.0, vPd );
       vec4 pA = texture2D( poN, vPo / 3.7 ), pB = texture2D( poN, vec2( pO / 1.5 + 0.2, pS / 4.0 - vPt * 24.0 ) + ( pA.rg - 0.5 ) * 0.12 ), pC = texture2D( poN, vec2( 0.31, pS / 31.0 ), 3.0 );
       float pE = 0.46 + 0.5 * pC.r - abs( pO + ( pC.g - 0.5 ) * 0.9 + ( pA.r - 0.5 ) * 0.32 ), pQ = smoothstep( 0.1, 0.34, vColor.r + ( pC.b - 0.5 ) * 0.22 );   // metres inside the water's edge; how quick it runs
-      vec3 pX = mix( vec3( 0.25, 0.225, 0.18 ), vec3( 0.37, 0.34, 0.28 ), pA.b );
+      vec3 pX = mix( vec3( 0.34, 0.315, 0.26 ), vec3( 0.47, 0.44, 0.375 ), pA.b );
       for ( int j = 0; j < 2; j ++ ) {   // gravel, then cobbles on it
         float z = j == 0 ? 0.17 : 0.46, k = 9.0, c = 0.0; vec2 q = vPo / z, i = floor( q ), f = q - i;
         for ( int y = - 1; y <= 1; y ++ ) for ( int x = - 1; x <= 1; x ++ ) { vec2 g = vec2( float( x ), float( y ) ), h = poH( i + g + float( j ) * 37.0 ), d = ( g + 0.5 + ( h - 0.5 ) * 0.7 - f ) * vec2( 0.85 + 0.6 * h.y, 1.45 - 0.6 * h.y );
           float l = length( d ) / ( j == 0 ? 0.3 + 0.24 * h.x : 0.54 * smoothstep( 0.35, 1.0, h.x ) + 0.001 ); if ( l < k ) { k = l; c = fract( h.x * 13.0 + h.y * 7.0 ); } }
         pX = mix( pX, mix( vec3( 0.3, 0.285, 0.25 ), vec3( 0.66, 0.635, 0.57 ), c ) * ( 1.12 - 0.5 * k * k ), ( 1.0 - smoothstep( 0.78, 1.0, k ) ) * pF );
       }
-      pX *= mix( 0.6, 1.0, smoothstep( 0.0, 0.4, - pE ) );
-      vec3 pV = mix( pX * vec3( 0.86, 0.93, 0.84 ), vec3( 0.15, 0.175, 0.145 ), 0.5 * smoothstep( 0.0, 0.55, pE ) );
+      pX *= mix( 0.8, 1.0, smoothstep( 0.0, 0.4, - pE ) );
+      vec3 pV = mix( pX * vec3( 0.86, 0.93, 0.84 ), vec3( 0.21, 0.24, 0.205 ), 0.45 * smoothstep( 0.0, 0.55, pE ) );
       pV += vec3( 0.13, 0.145, 0.15 ) * smoothstep( 0.55, 0.85, pB.r * 0.7 + pB.g * 0.3 );
       pV = mix( pV, vec3( 0.7, 0.74, 0.73 ), smoothstep( 0.8 - 0.42 * pQ, 0.98 - 0.3 * pQ, pB.b * 0.75 + pA.a * 0.25 ) * ( 0.35 + 0.55 * pQ ) );
       diffuseColor.rgb = diffuse * mix( pX, pV, smoothstep( - 0.03, 0.05, pE ) );
