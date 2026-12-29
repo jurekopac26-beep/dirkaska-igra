@@ -3776,7 +3776,7 @@ const Render = (function () {
   function buildWorld(track, density, tier) { const g = buildWorldSteps(track, density, tier); for (;;) { const r = g.next(); if (r.done) return r.value; } }
   function* buildWorldSteps(track, density, tier) {
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
-      scene.remove(world.root);
+      scene.remove(world.root); warmOff();
       const pics = new Set();
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
@@ -5576,6 +5576,8 @@ const Render = (function () {
   const warm = { q: null, near: [], nx: [], pool: [], i: 0, j: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
   const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
   const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
+  const inScene = (o) => { while (o.parent) o = o.parent; return o === scene; };
+  function warmOff() { warm.q = []; warm.near.length = warm.nx.length = 0; warm.i = warm.j = 0; }   // (the world freed: nothing sent till the next race's precompile. What was let go must not go up again: nobody would free it a second time)
   function warmStep() {
     if (!warm.q) { warm.q = []; warm.near.length = warm.nx.length = 0; warm.i = warm.j = 0;
       scene.traverse(o => { const g = o.geometry; if (!g || !g.isBufferGeometry || !(o.isMesh || o.isPoints || o.isLine) || warmed(o, g)) return;
@@ -5585,7 +5587,7 @@ const Render = (function () {
     if (!warm.q.length) return;
     { const q = warm.q, e = Math.min(q.length, warm.i + Math.max(20, Math.ceil(q.length / WARM_EVERY)));   // (a part of the list each frame: the whole of it at once took up to 10 ms on a phone)
       camera.updateMatrixWorld(); _warmF.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      for (; warm.i < e; warm.i++) { const w = q[warm.i], { o, g } = w; let r = o; if (!w.L || o.geometry !== g || warmed(o, g)) continue; while (r.parent) r = r.parent; if (r !== scene) continue;   // (sent, drawn meanwhile, or gone)
+      for (; warm.i < e; warm.i++) { const w = q[warm.i], { o, g } = w; if (!w.L || o.geometry !== g || warmed(o, g) || !inScene(o)) continue;   // (sent, drawn meanwhile, or gone)
         q[warm.j++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
         w.d = 0; if (b) { const R = b.radius * o.matrixWorld.getMaxScaleOnAxis(); _warmV.copy(b.center).applyMatrix4(o.matrixWorld);
           for (const p of _warmF.planes) w.d = Math.max(w.d, -p.distanceToPoint(_warmV) - R);   // (how far outside the view, by three.js's own test: a big sphere passes it at the side of the far plane, well over camera.far away)
@@ -5597,7 +5599,7 @@ const Render = (function () {
       for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } }   // (made once: a new one draws on Math.random, and is litter every frame)
     const C = warm.sc.children, put = (g) => { const m = warm.pool[C.length]; m.geometry = g; C.push(m); }, A = {}; let kb = 0, n = 0;
     while (warm.near.length && kb < WARM_KB && C.length < WARM_N - 1) { const w = warm.near[warm.near.length - 1];
-      if (!w.L || w.o.geometry !== w.g || !w.o.parent) { warm.near.pop(); continue; }   // (sent from the list before this one, or gone)
+      if (!w.L || w.o.geometry !== w.g || !inScene(w.o)) { warm.near.pop(); continue; }   // (sent from the list before this one, or gone)
       while (w.L.length && kb < WARM_KB) { const a = w.L.pop(), d = a.isInterleavedBufferAttribute ? a.data.array : a.array; A['a' + n++] = a; if (d) kb += d.byteLength / 1024; }
       if (!w.L.length) { put(w.g); w.L = null; warm.near.pop(); warm.n++; } }   // (all of it sent: the geometry itself, so three.js knows it and frees it with its disposal)
     if (!n && !C.length) return;
