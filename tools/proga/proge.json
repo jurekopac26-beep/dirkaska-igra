@@ -574,8 +574,8 @@
     ],
     "pot": [
       [
-        45.6116644,
-        24.613546
+        45.618023,
+        24.612529
       ],
       [
         45.6024757,
@@ -583,10 +583,10 @@
       ]
     ],
     "start": [
-      45.6099761,
-      24.614722
+      45.614529,
+      24.612583
     ],
-    "izhodisce": [45.6107785, 24.6144425], "start_opomba": "15. 11. 2026 premaknjen 502 m naprej (na ravnino za 2. serpentino); izhodišče x, z v js/tracks/balea.js je še stari start [45.6107785, 24.6144425], zato je tam start [21.8, 89.18]: po ponovnem zagonu z --zapisi ga nastavi na [0, 0]",
+    "izhodisce": [45.6107794, 24.6144476], "drzi_izhodisce": true, "mreza": [-704, -1344, 52, 87], "start_opomba": "24. 12. 2026 podaljšana na 4,96 km (start 1,43 km nižje na pobočju); izhodišče x, z v js/tracks/balea.js ostane stari start [45.6107785, 24.6144425] (drzi_izhodisce). Ne poganjaj z --zapisi: stari del ceste ostane, kakršen je, spodnji del mu doda tools/balea/podaljsek.py",
     "cilj": [
       45.6042455,
       24.6137231

@@ -139,12 +139,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
-// 9. the far forest lighter on NIZKA (O-3-14, js/world-chamarel.js farLod): only on the phones' tier, the new geometries in World's own numbers
+// 9. the far forest lighter (O-3-14, js/world-chamarel.js farLod): on NIZKA the shared plants and the track's own, on SREDNJA and VISOKA only the track's own; the new geometries in World's own numbers
 // (API.ownRnd: the seeded race as it was), the frame's other afterCam kept, each lump an octahedron with ico()'s 12 draws of R (the same trees
 // after it); the counts per frame: tests/browser/perf.test.mjs, the pictures: tools/shot.mjs --nizka
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-chamarel.js'), 'utf8'), f = src.slice(src.indexOf('function farLod'));
-  check('far forest LOD: NIZKA only, ownRnd, afterCam chained, 12 draws a lump', /LOD\.tier !== 0\) return/.test(f) && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
+  check('far forest LOD: every kind on NIZKA, only the own crowns above it, ownRnd, afterCam chained, 12 draws a lump', (() => { const k = f.match(/hi = LOD\.tier > 0;[\s\S]*?KINDS = hi \? (\[\[[\s\S]*?\]\])\s*: (\[\[[\s\S]*?\]\]);/); return k && !/'[tp]\d'/.test(k[1]) && ['own0', 'own1', 'own2', 'own3'].every(o => k[1].includes(o) && k[2].includes(o)) && /'t0'/.test(k[2]); })() && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
     /if \(prev\) prev\(cam, car\)/.test(f) && /for \(let q = 0; q < 12; q\+\+\) ks\.push/.test(src), `${(f.match(/FAR\.\w+/g) || []).length} kinds`);
 }
 

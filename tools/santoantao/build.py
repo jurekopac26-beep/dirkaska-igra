@@ -184,7 +184,8 @@ def terrain(X, Z, ox, oz, base):
     fi = np.arange(nx) / f; ti = np.minimum(tnx - 2, np.floor(fi).astype(int)); uu = fi - ti
     fj = np.arange(nz) / f; tj = np.minimum(tnz - 2, np.floor(fj).astype(int)); vv = fj - tj
     TB = (trq[tj][:, ti] * (1 - uu) + trq[tj][:, ti + 1] * uu) * (1 - vv)[:, None] + (trq[tj + 1][:, ti] * (1 - uu) + trq[tj + 1][:, ti + 1] * uu) * vv[:, None]
-    GX, GZ = np.meshgrid(x0 - ox + np.arange(nx) * cell, z0 - oz + np.arange(nz) * cell)   # (the game's frame: the cells' corners as nodes, as vrDem reads them)
+    gx0 = x0 - ox + cell / 2; gz0 = z0 - oz + cell / 2   # (the game's frame: vrDem reads the values as nodes, the ground model's are the cells' centres, half a cell on)
+    GX, GZ = np.meshgrid(gx0 + np.arange(nx) * cell, gz0 + np.arange(nz) * cell)
     dr, _ = cKDTree(np.stack([X[::4], Z[::4]], 1)).query(np.stack([GX.ravel(), GZ.ravel()], 1)); dr = dr.reshape(nz, nx)
     rows, res, clip = [], bytearray(), 0
     for j in range(nz):
@@ -193,7 +194,7 @@ def terrain(X, Z, ox, oz, base):
         a, b = int(on[0]), int(on[-1]) + 1; rows.append([a, b - a])
         r = np.round(H[j, a:b] - TB[j, a:b]); clip += int(np.sum(np.abs(r) > 127)); res += bytes((np.clip(r, -128, 127) + 128).astype(np.uint8))
     if clip: log('dem: %d residuals clipped to +-127 m' % clip)
-    return {'x0': round(x0 - ox, 2), 'z0': round(z0 - oz, 2), 'nx': nx, 'nz': nz, 'cell': cell, 'base': round(float(base), 2),
+    return {'x0': round(gx0, 2), 'z0': round(gz0, 2), 'nx': nx, 'nz': nz, 'cell': cell, 'base': round(float(base), 2),
             'tr': {'f': f, 'nx': tnx, 'nz': tnz, 'lo': lo, 'step': 0.1, 'b64': b64(tv.tobytes())}, 'rows': rows, 'res': b64(res)}
 
 def poly_mask(polys, ox, oz, x0, z0, nx, nz, cell):   # the cells (centres) inside any of the outlines [[x, z, ...]] (the data's frame)

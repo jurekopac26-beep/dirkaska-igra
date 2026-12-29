@@ -185,6 +185,11 @@ try {
   T.check('Hiva Oa: the unpaved stretch is road, not land', hi.prehod > 0.4 && hiTla.cesta > 300 && hiTla.pokrita === 0 && hiTla.rob > 500, JSON.stringify([hi.prehod, hiTla]));
 
   console.log('-- Santo Antao: a paving of its own, with a border built beside it');
+  // (the track draws the way from the setts into the grass itself, `prehod: 0` in its file: the shared edge must not draw a second one over it;
+  // the shared edge on a paving of the track's own is still tried here, with that setting taken away)
+  const saSam = await build('santoantao');
+  T.check('Santo Antao draws its edge itself: the shared one stays away', saSam.prehod === null && saSam.lastna === 0 && saSam.tla === 0, JSON.stringify([saSam.prehod, saSam.lastna, saSam.tla]));
+  await page.evaluate(() => { delete TRACK_DEFS.find((d) => d.id === 'santoantao').prehod; });
   const sa = await build('santoantao'), robSa = await diff(0.5, 0, BREZ_ROBA('aPo'));
   T.check('the land comes over its border, too', sa.prehod > 0.4 && sa.lastna > 0 && robSa.same === 0 && robSa.changed > 200 && robSa.back === 0, JSON.stringify([sa.prehod, sa.lastna, robSa]));
 

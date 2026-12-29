@@ -51,7 +51,7 @@
   const CLEAR = [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]];   // [x, z, radius]
   World.ext.isuna = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
-    road: { line: 'white' },
+    road: { line: 'white', shoulder: [0.7, 0.78, 0.88], gravel: [0.66, 0.73, 0.82] },   // (27. 12. 2026: the shoulders' gravel grey-beige as the valley's dust and rock; the shared colour gave an orange strip beside the asphalt)
     trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0, h: [8, 16] },   // (young: none: the shrubs beside the road stand in js/world-isuna-faza3.js, plants)
     skiers: 0, nets: false, snowbanks: false,
     poles: null,   // (25. 12. 2026: no snow poles, the shared default: no source has them on the floor of this dry valley at 2150 m)

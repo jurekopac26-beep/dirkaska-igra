@@ -30,7 +30,7 @@
     const O = option(); if (!O || !T || !scen) return null;
     const M = O === 'B' ? 1 : O === 'C' ? 3 : 2, R = rng(5309), PI = Math.PI;
     const sStart = T.startS, sFin = T.finishS, sMax = (T.px.length - 3) * T.ds, def = T.def || {};
-    const WHITE = [0.94, 0.94, 0.92], RED = [0.84, 0.12, 0.1], STRAW = [0.84, 0.74, 0.44], STRAW2 = [0.9, 0.82, 0.54], TYRE = [0.14, 0.14, 0.15], STAKE = [0.56, 0.44, 0.3];
+    const WHITE = [0.94, 0.94, 0.92], RED = [0.84, 0.12, 0.1], STRAW = [0.6, 0.53, 0.36], STRAW2 = [0.66, 0.595, 0.43], TYRE = [0.14, 0.14, 0.15], STAKE = [0.56, 0.44, 0.3];
     const ORANGE = [0.98, 0.46, 0.08], YELLOW = [0.97, 0.84, 0.12], LEMON = [0.96, 0.9, 0.22], JEANS = [0.22, 0.28, 0.4], SKIN = [0.86, 0.68, 0.54], POLE = [0.52, 0.52, 0.54], BLUE = [0.12, 0.34, 0.74];
     const TENTS = [[0.92, 0.92, 0.9], [0.16, 0.4, 0.72], [0.8, 0.16, 0.14]];   // canopies: one colour each, no print
     const SHIRTS = [[0.84, 0.16, 0.14], [0.2, 0.36, 0.66], [0.95, 0.95, 0.94], [0.3, 0.56, 0.36], [0.95, 0.78, 0.2], [0.55, 0.62, 0.7], [0.62, 0.42, 0.3]];
