@@ -187,7 +187,7 @@
   // a stay's peg: outwards (o), along the road where the ground falls away or rises there (a), else short ones: s, outwards, or t, along the road. The first that is clear
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
   const STAY = { balea: { '5R': 'a' }, canaries: { '0L': 'a' }, chamarel: { '2L': 'a' }, harju: { '0R': 'a' }, hakone: { '0R': 'a' }, izoard: { '2L': 'a-' }, katu: { '1R': '-', '3R': 't' }, killar: { '0L': 'a' }, mombasa: { '0R': 'a' }, ngorongoro: { '0R': '-' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
-  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building
+  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L', savusavu: '5R', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
     const at = { o: () => [a + sd * 2.3, z * 1.8], a: () => [E.out(a + sd * 0.1, z * 3.4, 0.12), z * 3.4], s: () => [a + sd * 0.9, z * 1.2], t: () => [E.out(a + sd * 0.1, z * 2.2, 0.12), z * 2.2] };
