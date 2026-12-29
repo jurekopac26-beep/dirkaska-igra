@@ -40,7 +40,8 @@ module.exports = function stari(X, M) {
   function drawn(deli, id, plus, hi) {
     if ((M.def.mounts[id] || {}).own) { const g = O.geo(M.body, M, 0xc0392b, true, null, deli[id]), h = g.userData.hood; return h ? { P: full(g.attributes.position.array.slice(h[0] * 3, h[1] * 3)), inner: false } : null; }   // (the old body draws it)
     const E = O.entry(M, deli, hi === false, null); if (!E) return null;
-    const B = E.geo.attributes.position.array, rs = (E.deli[id] || []).concat(plus ? E.deli[id + '+'] || [] : []); let P = new Float32Array(0), inner = false;
+    // (a flap with the start number: of its digits' bars only those lit in the car's 7; the others no car draws, one with a kit neither)
+    const B = (E.geo.userData.nums ? O.recolour(E.geo.clone(), 0xc0392b, true, 7) : E.geo).attributes.position.array, rs = (E.deli[id] || []).concat(plus ? E.deli[id + '+'] || [] : []); let P = new Float32Array(0), inner = false;
     for (const [a, b] of rs) { P = join(P, B.subarray(a * 3, b * 3)); if (a >= E.outerN) inner = true; }
     if (id === 'zadnje_luci' && E.tailN) P = join(P, nonIx(E.tail));
     return { P: full(P), inner }; }
