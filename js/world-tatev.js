@@ -382,7 +382,7 @@
     for (const a of A) for (let t = 0; t < 3; t++) { let m = 0; for (let k = 0; k < a.length; k++) m += a[k]; m = 0.8 * a.length / m; for (let k = 0; k < a.length; k++) a[k] = Math.min(1, a[k] * m); }
     const c = document.createElement('canvas'); c.width = c.height = S; const x2 = c.getContext('2d'), im = x2.createImageData(S, S); for (let k = 0; k < S * S; k++) { im.data[k * 4] = gr[k] * 255; im.data[k * 4 + 1] = pr[k] * 255; im.data[k * 4 + 2] = sk[k] * 255; im.data[k * 4 + 3] = 255; } x2.putImageData(im, 0, 0);
     TLA = new THREE.CanvasTexture(c); TLA.wrapS = TLA.wrapT = THREE.RepeatWrapping; TLA.anisotropy = 4; return TLA; }
-  function tlaMat() {   // the ground's material: the vertex colour is its grass and soil; attribute aTla: x how far inside bare gravel (m), y the rock's share. The edges between the
+  function tlaMat(pol) {   // the ground's material (pol: without the steep rock's two readings of the texture, for the shapes tlaPolozno passes: the same picture for less): the vertex colour is its grass and soil; attribute aTla: x how far inside bare gravel (m), y the rock's share. The edges between the
     // three follow the texture (crisp, ragged), the steep rock is drawn from the side, the sun gives the grain its relief; snow (the bright vertex colours of the winter) covers all three
     const m = new THREE.MeshLambertMaterial({ map: tlaTex(), vertexColors: true }), v3 = (c) => ({ value: new THREE.Vector3(c[0], c[1], c[2]) }), U = { tlaP: v3(LK.pal.prod.c), tlaK: v3(LK.pal.rock), tlaK2: v3(LK.pal.rock2) };
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
@@ -391,7 +391,7 @@
         .replace('#include <map_fragment>', `
 	vec3 tT = texture2D( map, vUv ).rgb, tM = texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).rgb, tN = normalize( vTn ), tQ = vTp * 0.16;
 	float tSt = smoothstep( 0.86, 0.62, tN.y ), tX = tN.x * tN.x / max( tN.x * tN.x + tN.z * tN.z, 1e-4 ), tE = 0.0;
-	float tB = mix( tT.b, mix( texture2D( map, vec2( tQ.x + 0.37, tQ.y ) ).b, texture2D( map, vec2( tQ.z, tQ.y ) ).b, smoothstep( 0.3, 0.7, tX ) ), tSt );
+	float tB = ${pol ? 'tT.b' : 'mix( tT.b, mix( texture2D( map, vec2( tQ.x + 0.37, tQ.y ) ).b, texture2D( map, vec2( tQ.z, tQ.y ) ).b, smoothstep( 0.3, 0.7, tX ) ), tSt )'};
 	float tG = smoothstep( -0.4, 0.4, vTla.x + ( tM.g - 0.8 ) * 3.0 + ( tT.g - 0.8 ) * 1.5 );
 	float tR = vTla.y < 0.01 ? 0.0 : smoothstep( 0.32, 0.6, vTla.y + ( tM.b - 0.8 ) * 1.6 + ( tB - 0.8 ) * 0.6 );
 	float tW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );
@@ -403,7 +403,16 @@
 	vec3 tC = mix( vColor * ( 0.12 + 0.85 * tT.r ) * ( 1.01 + 0.3 * tM.r ), mix( tlaP, vColor, tW ) * tT.g * ( 1.01 + 0.3 * tM.g ), tG );
 	diffuseColor.rgb *= mix( tC, mix( mix( tlaK, tlaK2, smoothstep( 0.7, 0.9, tM.r ) ), vColor, tW * 0.85 ) * tB * ( 1.0 + 0.3125 * tM.b ), tR );`)
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + tE, 0.4, 1.7 );'); };
-    m.customProgramCacheKey = () => 'tatevTla'; return m; }
+    m.customProgramCacheKey = () => pol ? 'tatevTlaP' : 'tatevTla'; return m; }
+  // the ground's triangles sorted for tlaMat's two programs: pol where no rock can come out (aTla.y under 0.01 at all three corners) or none of it is steep (the normals above
+  // 0.88; the side drawing begins at 0.86). A shape of both is cut in two along the triangles' edges, each part with its own corners
+  function tlaRazdeli(g) {   // [the flat part or null, the rest or null]
+    const I = g.index, n = I ? I.count : g.attributes.position.count, tl = g.attributes.aTla, no = g.attributes.normal, L = [[], []], at = (k) => I ? I.getX(k) : k;
+    for (let k = 0; k < n; k += 3) { let a = true, b = true; for (let q = 0; q < 3; q++) { const v = at(k + q); if (tl.getY(v) >= 0.0099) a = false; if (no.getY(v) < 0.88) b = false; } L[a || b ? 0 : 1].push(at(k), at(k + 1), at(k + 2)); }
+    if (!L[1].length) return [g, null]; if (L[0].length < 0.12 * n) return [null, g];   // (hardly any flat ones: not worth a draw call)
+    return L.map((J) => { const mp = new Map(), old = [], ix = J.map((v) => { let e = mp.get(v); if (e === undefined) { mp.set(v, e = old.length); old.push(v); } return e; }), o = new THREE.BufferGeometry();
+      for (const nm of Object.keys(g.attributes)) { const A = g.attributes[nm], w = A.itemSize, B = new A.array.constructor(old.length * w); old.forEach((v, k) => { for (let q = 0; q < w; q++) B[k * w + q] = A.array[v * w + q]; }); o.setAttribute(nm, new THREE.BufferAttribute(B, w, A.normalized)); }
+      o.setIndex(old.length > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1)); o.computeBoundingSphere(); return o; }); }
   function skaMat(base) {   // the scenery's material: the base's, and on what is marked a rock (uv.x = 9, uv.y its own shift; 8: the soil and grass on its top) the ground's cracked rock (tlaTex's blue), laid on along the
     // face's strongest axis, the sun giving its cracks their relief (as tlaMat's steep rock); snow (the bright vertex colours of the winter) covers it
     const m = base.clone(), ob = base.onBeforeCompile, U = { skT: { value: tlaTex() } };
@@ -634,7 +643,13 @@
         g.triN(A, B, C, n, n, n, c0, c0, c1, [0, 0], [1, 0], [1, 1]); g.triN(A, C, D, n, n, n, c0, c1, c1, [0, 0], [1, 1], [0, 1]); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry();
+    if (kind === 'tuft') { const n = geo.attributes.position.count / 6, I = [];   // (each card's four corners once)
+      for (let k = 0; k < n; k++) I.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3);
+      for (const a of Object.keys(geo.attributes)) { const A = geo.attributes[a], w = A.itemSize, B = new A.array.constructor(n * 4 * w);
+        for (let k = 0; k < n; k++) [0, 1, 2, 5].forEach((q, e) => { for (let r = 0; r < w; r++) B[(k * 4 + e) * w + r] = A.array[(k * 6 + q) * w + r]; }); geo.setAttribute(a, new THREE.BufferAttribute(B, w, A.normalized)); }
+      geo.setIndex(I); }
+    geo.computeBoundingSphere(); return geo;
   }
   // the knockable roadside posts: white with a red top
   function krProps(out, spots, prof) {
@@ -806,7 +821,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0;
-    const tMat = tlaMat();
+    const tMat = tlaMat(), tMatP = tlaMat(true);
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       const LV = new Uint8Array(G.nx * G.nz), keep = new Uint8Array(G.nx * G.nz), tiles = [];
@@ -818,7 +833,8 @@
         const on = caTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const t = tlaPlosca(ti, tj, on); tlaKvadrati(t, LV, keep); tiles.push(t);
       }
-      for (const t of tiles) { const m = new THREE.Mesh(tlaGeo(t, LV), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }
+      for (const t of tiles) tlaRazdeli(tlaGeo(t, LV)).forEach((g, q) => { if (!g) return; const m = new THREE.Mesh(g, q ? tMat : tMatP); m.receiveShadow = true; m.matrixAutoUpdate = false;
+        if (LOD.tier > 0) m.renderOrder = 0.1; grp.add(m); });   // (above NIZKA after everything that hides it, as Render.ext.red has it on NIZKA)
     }
 
     /* ---- the road: asphalt (tex.asphalt) with the look's lines (LK.lines: a dashed or solid centre line, double or single, the edge lines), a
@@ -831,7 +847,7 @@
     if (LK.lines.concrete) aMat.userData.wear = true;   // (the concrete: darker in the rain, the sun's glint on it, as the asphalt: Render applyRoad, asphaltLook)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), sMat = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const geo = g.geometry();
-      if (mat === tMat) { const n = geo.attributes.position.count, a = new Float32Array(n * 2); if (g.tla) a.set(g.tla); else for (let k = 0; k < n; k++) a[k * 2] = 0.2; geo.setAttribute('aTla', new THREE.BufferAttribute(a, 2)); }   // (without its own: the side roads' shoulders, mostly gravel)
+      if (mat === tMat) { const n = geo.attributes.position.count, a = new Float32Array(n * 2); if (g.tla) a.set(g.tla); else for (let k = 0; k < n; k++) a[k * 2] = 0.2; geo.setAttribute('aTla', new THREE.BufferAttribute(a, 2)); if (!tlaRazdeli(geo)[1]) mat = tMatP; }   // (without its own: the side roads' shoulders, mostly gravel)
       const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, onBr = new Uint8Array(N), deck = [0.64, 0.63, 0.6];
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
@@ -1294,7 +1310,7 @@
     /* ---- the plants (instanced per 96 m chunk). By the road (to 48 m past the barrier) each tree and bush where the canopy map has it (def.videz.rast), as high as measured;
        farther out by the map's cover and height on 24 m cells (kros); the map's tree rows (def.trees); the dry grass in tufts, thickest where the bare gravel by the asphalt ends ---- */
     const tMatT = travMat(cut);
-    const KN = LK.kinds, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'tuft' ? tMatT : listMat(cut, k.startsWith('broad')), (k.endsWith('F') ? 144 : 96) * (LOD.tier === 1 ? 1.5 : 1)));   // (SREDNJA: fewer, larger groups, for its draw calls)
+    const KN = LK.kinds, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'tuft' ? tMatT : listMat(cut, k.startsWith('broad')), (k === 'tuft' ? 48 : k.endsWith('F') ? 144 : 96) * (LOD.tier === 1 ? 1.5 : 1)));   // (SREDNJA: fewer, larger groups, for its draw calls; the tufts, most of the plants' corners, in small ones: fewer of them out of view)
     let nTrees = 0, nShrubs = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens), V = def.videz, RA = VZ.rast, nR = RA.length / 3, raba = new Uint8Array(nR), RH = new Map(), b3 = [0, 0, 0], HK = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 8, 11];

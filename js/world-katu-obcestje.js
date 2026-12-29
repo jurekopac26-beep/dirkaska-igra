@@ -15,7 +15,7 @@
   // the passing places: [m from the start, side: 1 right, -1 left] (their nodes lie 5.6-8 m from the road's axis)
   const LAYBYS = [[1118, 1], [1455, -1], [1879, 1], [2099, -1], [2297, 1], [2678, -1], [2804, 1]];
   const LAY = { w: 4.2, flat: 8, taper: 8 };   // width past the road's edge, half the length at full width, the taper at each end (m)
-  const LAYC = [[1.02, 1, 0.975], [1.02, 1, 0.975], [1, 0.98, 0.955], [1, 0.98, 0.955], [0.98, 0.96, 0.93], [0.97, 0.95, 0.925]], LAYR = [1, 0.5, 0, 0.3, 0.75, 1];   // its colours across, from the road's edge out; how far each is the road's own colour there (its edge's, then its shoulder's)
+  const LAYC = [[1.02, 1, 0.975], [1.02, 1, 0.975], [1, 0.98, 0.955], [1, 0.98, 0.955], [0.98, 0.96, 0.93], [0.97, 0.95, 0.925]], LAYR = [1, 0.5, 0, 0.45, 0.8, 1];   // its colours across, from the road's edge out; how far each is the road's own colour there (its edge's, then its shoulder's)
   // the lines: k t = track, p = footpath, c = the road under construction
   const WAYS = [
     { k: 't', p: [559.8, -48.7, 555.3, -77.4, 535.5, -129.2, 525.7, -160.9, 524.9, -171.5, 526.1, -186.9, 526.1, -196.5, 526.4, -205.6] },   // w232839370
@@ -91,9 +91,9 @@
       const m = Math.round((T.startS + s) / T.ds), h = Math.ceil(len / T.ds); let a = null;
       for (let i = Math.max(0, m - h); i <= Math.min(T.N - 1, m + h); i++) {
         const W = layW(i, side), F = layF(i, side);
-        const row = [0, 0.14, 0.4, 0.7, 0.9, 1].map((f, k) => { const off = w - 0.05 + W * f, q = side * off;
+        const row = [0, 0.14, 0.35, 0.6, 0.82, 1].map((f, k) => { const off = w - 0.05 + W * f, q = side * off;
           const v = 0.98 + 0.03 * Math.sin(i * 0.8 + k * 2.3), R = rob(i, side, off), c = LAYC[k].map((x, j) => lerp((j < 2 ? x : lerp(x, LAYC[k][1] * 1.15, F)) * v, R[j], 1 - F * (1 - LAYR[k])));   // (blue over green: no streaks along the road, ktRoadLook; at its two ends, still narrow, it is all the shoulder's)
-          return { p: [T.px[i] + T.nx[i] * q, T.hy[i] + vergeH(o, i, side, off, false) + (k === 5 ? 0.022 : 0.03), T.pz[i] + T.nz[i] * q], c, u: [(q + w) / tile, i * T.ds / tile] }; });
+          return { p: [T.px[i] + T.nx[i] * q, T.hy[i] + vergeH(o, i, side, off, false) + (k === 5 ? 0.04 : 0.06), T.pz[i] + T.nz[i] * q], c, u: [(q + w) / tile, i * T.ds / tile] }; });
         if (a) for (let k = 0; k + 1 < row.length; k++) g.quadUp(a[k].p, a[k + 1].p, row[k + 1].p, row[k].p, [a[k].c, a[k + 1].c, row[k + 1].c, row[k].c], [a[k].u, a[k + 1].u, row[k + 1].u, row[k].u]);
         a = row;
       }
@@ -107,13 +107,15 @@
     for (let k = 0; k + 3 < p.length; k += 2) { const L = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]), m = Math.max(1, Math.round(L / STEP));
       for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(p[k], p[k + 2], q / m), lerp(p[k + 1], p[k + 3], q / m)]); }
     let a = null, n = 0;
+    // (where a line ends in the open, off every road: over its last metres its colours run out into the ground's, no cut end)
+    const kon = [0, pts.length - 1].map((k) => { const r = roadAt(o, pts[k][0], pts[k][1]); return !nova && o.tl && !(r && r.off < barAt(r.i, r.side) + 3); }), izt = (k) => Math.max(kon[0] ? sstep(6, 0, k * STEP) : 0, kon[1] ? sstep(6, 0, (pts.length - 1 - k) * STEP) : 0);
     for (let k = 0; k < pts.length; k++) {
       const A = pts[Math.max(0, k - 2)], B = pts[Math.min(pts.length - 1, k + 2)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, nz = (B[0] - A[0]) / l, [x, z] = pts[k];
       const e = 1 + 0.08 * Math.sin(k * 0.9) + 0.05 * Math.sin(k * 2.3 + 1); let cut = false, on = 0;
       const row = sec.map(([q, c, up]) => { const f = Math.abs(q) === half ? e : 1, X = x + nx * q * f, Z = z + nz * q * f, r = roadAt(o, X, Z);
         const road = r && r.off < barAt(r.i, r.side) - 0.5; if (road) on++;   // (a corner on the road or its shoulder goes under them: the strip ends where the shoulder's own gravel does)
         if (r && r.off < barAt(r.i, r.side) + 0.9 && o.kind && o.kind(r.i, r.side) === 1) cut = true;
-        const v = 0.95 + 0.1 * Math.abs(Math.sin(k * 0.37 + q)); if (nova) c = c ? [c, c, c * 1.15] : o.gr ? o.gr(X, Z) : LAYC[5];   // (blue over green: the gravel spread evenly, without the wheels' streaks, ktRoadLook in js/world-katu.js)
+        const v = 0.95 + 0.1 * Math.abs(Math.sin(k * 0.37 + q)); if (nova) c = c ? [c, c, c * 1.15] : o.gr ? o.gr(X, Z) : LAYC[5]; else { const f = izt(k); if (f > 0) { const t = o.tl(X, Z); c = c.map((a, j) => lerp(a, t[j] / v, f)); } }   // (blue over green: the gravel spread evenly, without the wheels' streaks, ktRoadLook in js/world-katu.js)
         return { p: [X, road ? r.hy + vergeH(o, r.i, r.side, r.off, false) - 0.06 : ground(o, X, Z, r) + up, Z], c: [c[0] * v, c[1] * v, c[2] * v], u: [X / tile, -Z / tile] }; });
       if (cut || on === row.length) { a = null; continue; }
       if (a) { for (let q = 0; q + 1 < row.length; q++) g.quadUp(a[q].p, a[q + 1].p, row[q + 1].p, row[q].p, [a[q].c, a[q + 1].c, row[q + 1].c, row[q].c], [a[q].u, a[q + 1].u, row[q + 1].u, row[q].u]); n++; }
@@ -135,7 +137,7 @@
 
   function build(ctx, o) {
     const { root, out } = ctx, wet = out.dyn && out.dyn.wet; if (!wet || !wet.road || !wet.ground) return;
-    const O = { gH: o.gH, near: o.near, vp: o.vp, edge: o.edge, gr: o.gr, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
+    const O = { gH: o.gH, near: o.near, vp: o.vp, edge: o.edge, gr: o.gr, tl: o.tl, kind: out.barKind }, gr = new GB(true), gv = new GB(true), st = { laybys: laybys(O, gr), ways: 0, cleared: 0 };
     for (const W of WAYS) if (line(O, KIND[W.k].road ? gr : gv, W)) st.ways++;
     for (const [g, mat, name] of [[gr, wet.road, 'katuLaybys'], [gv, wet.ground, 'katuWays']]) { const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     st.cleared = clearWays(root); out.katuWays = st;   // (read by tests/katu-obcestje.test.js)

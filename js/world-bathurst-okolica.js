@@ -863,7 +863,25 @@
     if (out.ground) out.ground.traverse((o) => { if (o.isMesh && !o.material.transparent && !o.renderOrder) { o.renderOrder = 1; st.tla++; } });
     return st;
   };
+  /* the waves in the sand (js/vzmetenje.js) go on over its torn edge and die out with it: they were drawn on the sand alone, so they ended at the edge's inner side
+     as if cut, in a thin line along the whole sand. The edge keeps its alpha test, so it is still no ground for the wheels; NIZKA draws no waves at all */
+  const valovi = (root) => {
+    const V = typeof Render !== 'undefined' && Render.ext && Render.ext.vzmetenje, T = API.T, F = [1, 0.75, 0.4, 0.15], q = {}, o = {}; let st = 0, mat = null;
+    if (!V || !V.wrap || !V.place || API.LOD.tier === 0) return st;
+    root.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || m.name === 'btPesekCel') return; const g = m.geometry, c = g.attributes.color, p = g.attributes.position;
+      if (!(m.material.alphaTest === 0.5 && m.material.polygonOffset && c && c.itemSize === 4)) return; const w = new Uint8Array(p.count * 4);
+      for (let i = 0; i + 3 < p.count;) { if (Math.abs(c.getW(i) - 3.2) > 0.01) { i++; continue; }   // (four points across the edge, the first on the sand; the whole pieces have 4)
+        const x = p.getX(i), z = p.getZ(i), n = API.nrNear(x, z).i; if (n >= 0) { V.place(T, T.query(x, z, n, q), o, true); const f = clamp((45 - Math.abs(q.d)) / 20, 0, 1);
+          if (o.p >= 0) for (let k = 0; k < 4; k++) { w[(i + k) * 4 + o.p] = Math.round(o.k * f * F[k] * 255); if (o.r > 0) w[(i + k) * 4 + 2] = Math.round(o.r * f * F[k] * 255); } if (o.k > 0) st++; } i += 4; }
+      g.setAttribute('aVz', new THREE.BufferAttribute(w, 4, true)); mat = m.material; });
+    if (!mat) return st; V.wrap(mat);
+    // the sand's own outer points lie right on its border, where half of them count as asphalt and get no waves: those go 2 cm into the sand, under the edge
+    root.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || m.material === mat || m.material.map !== mat.map || m.material.transparent) return; const p = m.geometry.attributes.position, c = m.geometry.attributes.color; if (!c || c.itemSize !== 3) return;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), n = API.nrNear(x, z).i; if (n < 0 || T.surface(T.query(x, z, n, q), 'look') === 3) continue; const a = q.a;
+        for (const d of [0.02, -0.02]) { const X = x + T.nx[a] * d, Z = z + T.nz[a] * d; if (T.surface(T.query(X, Z, n, q), 'look') === 3) { p.setXYZ(i, X, p.getY(i), Z); break; } } } });
+    return st;
+  };
   const base = LK.extra, after = LK.after; let zapis = null;
   LK.extra = function (ctx) { const r = (base ? base.call(this, ctx) : null) || {}; zapis = { out: ctx.out, asf: ctx.tex && ctx.tex.asphalt, vergeAt: ctx.vergeAt, bk: ctx.out.barKind, r }; return r; };
-  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btPodlage = podlage(o.root, z); z.r.btObcestje = obcestje(o.root, z); if (API.LOD) z.r.btNizka = nizka(o.root, z.out); } catch (e) { console.error('bathurst-obcestje:', e); } };
+  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btPodlage = podlage(o.root, z); z.r.btObcestje = obcestje(o.root, z); if (API.LOD) { z.r.btNizka = nizka(o.root, z.out); z.r.btValovi = valovi(o.root); } } catch (e) { console.error('bathurst-obcestje:', e); } };
 })();
