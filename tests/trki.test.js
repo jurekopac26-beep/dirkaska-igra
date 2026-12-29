@@ -283,14 +283,15 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
   // -- the yaw rate after a knock at most 9 rad/s (516 deg/s) in the Nova physics too (trki M4, kTurnN; before: 607 to 1015 deg/s in these scenes): a T into
   // a standing car at its front and rear part, half the width head-on; the same mirrored; the largest rate right after a carCollide
   {
-    const top = (kmh, kind, m) => { const V = kmh / 3.6, wA = [], wB = []; test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); A.phys = B.phys = 'nova';
+    // (both contacts of two cars in Nova: the soft one, js/trki/stik.js, and the knock of one step, KV.real.stk 0, which online play keeps)
+    const top = (kmh, kind, m, stk) => { const V = kmh / 3.6, wA = [], wB = [], s0 = C.KV.real.stk; C.KV.real.stk = stk; try { test(REAL, () => { const { A, B } = pairOf('rally', 'rally', 'PR'); A.phys = B.phys = 'nova';
       if (kind === 'head') { put(B, 0, 0, Math.PI, V); put(A, -(A.m.len + 0.5), m * 0.5 * A.m.wid, 0, V); }
       else { put(B, kind === 'front' ? -0.3 * B.m.len : 0.3 * B.m.len, 0, 0, 0); put(A, 0, -m * (A.m.len / 2 + B.m.wid / 2 + 0.3), m * Math.PI / 2, V); }
-      for (let i = 0; i < 60; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); wA.push(Math.abs(A.w)); wB.push(Math.abs(B.w)); } });
+      for (let i = 0; i < 60; i++) { HC.step(A, idle()); HC.step(B, idle()); C.carCollide(A, B); wA.push(Math.abs(A.w)); wB.push(Math.abs(B.w)); } }); } finally { C.KV.real.stk = s0; }
       return { n: `${kind} ${kmh}`, a: Math.max(...wA), b: Math.max(...wB) }; };
-    const P = []; for (const v of [120, 200]) for (const k of ['front', 'rear', 'head']) for (const m of [1, -1]) P.push(top(v, k, m));
+    const P = [], O = []; for (const v of [120, 200]) for (const k of ['front', 'rear', 'head']) for (const m of [1, -1]) { P.push(top(v, k, m, 1)); O.push(top(v, k, m, 0)); }
     ok('Realistična, Nova: the yaw rate right after a knock at most 9 rad/s, as in the classic physics (a T at the front and rear part and half the width head-on, 120 and 200 km/h, both sides)',
-      P.every(p => p.a <= 9.001 && p.b <= 9.001) && P.some(p => Math.max(p.a, p.b) > 8.9), P.map(p => `${p.n}: ${f(p.a * D, 0)}/${f(p.b * D, 0)}`).join('; ') + ' deg/s');
+      P.concat(O).every(p => p.a <= 9.001 && p.b <= 9.001) && O.some(p => Math.max(p.a, p.b) > 8.9) && P.some(p => Math.max(p.a, p.b) > 6), P.map(p => `${p.n}: ${f(p.a * D, 0)}/${f(p.b * D, 0)}`).join('; ') + ' deg/s; the knock of one step ' + f(Math.max(...O.map(p => Math.max(p.a, p.b))) * D, 0));
   }
 
   // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
