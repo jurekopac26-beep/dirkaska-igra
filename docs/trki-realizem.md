@@ -3559,7 +3559,18 @@ Pari od blizu (levo prej, desno zdaj):
 | `par-7-prava-kamera-celno-60.jpg` | 0,3 s | prava kamera za avtom: avta ostaneta skupaj, nosova zmečkana |
 | `par-8-prava-kamera-v-bok-70.jpg` | 0,3 s | prava kamera za avtom: nos v boku, brez rumenih krogov |
 
-Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 sta iz prave kamere `chase` pri razdalji »blizu«. Pri privzeti razdalji »srednje« je avto na telefonu majhen: vidi se predvsem gibanje, iskre in prah, zmečkanina komaj.
+Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 sta iz prave kamere `chase` pri razdalji »blizu«. Pri privzeti razdalji »srednje« je avto na telefonu majhen: na 2. stopnji se vidi predvsem gibanje, iskre in prah, zmečkanina komaj.
+
+3. stopnja, mapa `3-stopnja/` (levo koda M4, desno zdaj; kamera v igri je ista):
+
+| slika | trenutek | kaj naj se vidi |
+|---|---|---|
+| `1-srednje-v-bok-70.jpg` | 1 s | **prava kamera pri razdalji »srednje«** (izrez sredine zaslona): nos je v boku belega avta, pokrov motorja je naguban; prej se avta le dotikata |
+| `2-srednje-celno-60.jpg` | 1 s | prava kamera pri »srednje« (izrez), čelno 60 in 60: avta ostaneta nos ob nosu, prej se odbijeta za poldrugi meter |
+| `3-zid-60.jpg` | 1 s | od strani: pokrov se je nagubal, številka je na pločevini, ne lebdi več nad motorjem |
+| `4-drevo-60.jpg` | 1 s | od strani: nos ostane ob deblu, pokrov se naguba skupaj s številko |
+| `5-dirkalnika-celno-60.jpg` | 0,5 s | toga dirkalnika ostaneta nos ob nosu, prej se odbijeta |
+| `6-od-zadaj-90-v-45.jpg` | 0,6 s | od blizu: naguban pokrov in zmečkan zadek |
 
 ### Predaja (29. 12.)
 
