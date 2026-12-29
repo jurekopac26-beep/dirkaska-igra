@@ -475,12 +475,15 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // drawn on = the demo drawn in every frame the page draws (n ≥ raf − 1), not once a second as under a covering menu: there it
     // waits a second of frames each at most 0.1 s (js/game.js, demoRest), so it draws at most once in 10 of the page's frames and once
     // a second; with 4 frames or more the two are told apart at any rate. Counted against the page's own frames, not a fixed rate:
-    // software WebGL at 820×1180 (a cloud session, a CI machine) draws only 1–2 frames a second; from the first frames after the track
-    // screen's own drawing (it may hold the page seconds there), 2.6 s, longer (to 10 s) until the page has drawn 4 frames
+    // software WebGL at 820×1180 (a cloud session, a CI machine) draws only 1–2 frames a second. Counted only once the step's car stands
+    // drawn (js/menu-car.js, its own WebGL): its first drawing makes its shaders and holds the page's frames for seconds (one frame of
+    // 5.7–8.3 s on a loaded core, 29. 12.; on GitHub 1 frame in the 10 s). From there 2.6 s, longer (to 30 s: 1.1–2.3 s a frame there)
+    // until the page has drawn 4 frames
+    await page.waitForFunction(() => window.MenuCar && MenuCar.info().drawn && MenuCar.info().frames >= 3, null, { timeout: 60000 });
     const dm = await page.evaluate(async () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(), el = () => (performance.now() - t0) / 1000;
-      while (el() < 2.6 || (el() < 10 && __game.fr.raf - r0 < 4)) await new Promise(r => setTimeout(r, 100));
+      while (el() < 2.6 || (el() < 30 && __game.fr.raf - r0 < 4)) await new Promise(r => setTimeout(r, 100));
       return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: el(), covers: Menu.covers() };
     });
     T.check('a tablet held upright: the menu a column, the demo at its sides drawn on', !dm.covers && dm.raf >= 4 && dm.n >= dm.raf - 1, JSON.stringify(dm));
