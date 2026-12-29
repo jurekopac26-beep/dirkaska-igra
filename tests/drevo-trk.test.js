@@ -52,7 +52,7 @@ function trk(o) {
     const race = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === (o.avto || 'rally')), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: o.phys || 'cs' }); race.start();
     const c = race.player, M = c.m, v = o.kmh / 3.6, kt = (o.kot || 0) * rd, L = Math.abs(Math.cos(kt)) * M.len / 2 + Math.abs(Math.sin(kt)) * M.wid / 2 + 0.6 + (o.faza || 0), zam = o.zam || 0;
     c.place(tx - ux * L + uz * zam, tz - uz * L - ux * zam, h + kt); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0; if (o.pit) c.pitG = true;
-    c.vx = ux * v; c.vz = uz * v; if (o.w) c.w = o.w; if (o.ck) c.ck = true; const rr = o.dirka ? Object.create(race, Object.fromEntries(Object.entries(o.dirka).map(([k, value]) => [k, { value }]))) : race; for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
+    c.vx = ux * v; c.vz = uz * v; if (o.w) c.w = o.w; if (o.ck) c.ck = { m: M.mass + 90, gl: 0, glT: 1 }; const rr = o.dirka ? Object.create(race, Object.fromEntries(Object.entries(o.dirka).map(([k, value]) => [k, { value }]))) : race; for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
     T.query(c.x, c.z, -1, c.q); let k0 = -1, k1 = -1, udarec = 0, naprej = null, skok = 0, not = -9, glob = -9, wmax = 0, sunek = 0; const h0 = c.h, rec = [], P = c.corners;
     for (let k = 0; k < Math.round((o.sek || 1.5) / DT); k++) {
       if (o.nazaj && k0 >= 0) { c.inThr = 0; c.inBrk = 1; } if (o.plin && k0 >= 0) { c.inThr = 1; c.inBrk = 0; } if (o.vnos && k0 >= 0) [c.inSteer, c.inThr, c.inBrk] = o.vnos;
@@ -61,7 +61,7 @@ function trk(o) {
       if (!Number.isNaN(c.wallX)) { if (k0 < 0) k0 = k; k1 = k; udarec = Math.max(udarec, c.hitWall); skok = Math.max(skok, Math.hypot(c.x - x, c.z - z)); }
       const hx = tx - c.x, hz = tz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a = hx * ch + hz * sh, b = -hx * sh + hz * ch, dx = Math.max(P[2][0] - a, a - P[0][0]), dz = Math.abs(b) - Math.abs(P[0][1]);
       if (!o.brez) { const g = r - (dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz)); glob = Math.max(glob, g); not = Math.max(not, g > 0 && meh ? g - kov(c, tx, tz) : g); }
-      wmax = Math.max(wmax, Math.abs(c.w) * D); if (k0 >= 0 && k === k0 + (meh ? 24 : 6)) naprej = (c.vx * ux + c.vz * uz) * 3.6; rec.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.damage]); c.hitWall = 0; c.fxWall = 0;
+      wmax = Math.max(wmax, Math.abs(c.w) * D); if (k0 >= 0 && k === k0 + (meh ? 24 : 6)) naprej = (c.vx * ux + c.vz * uz) * 3.6; rec.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.dmg]); c.hitWall = 0; c.fxWall = 0;
     }
     return { zadet: k0 >= 0, udarec, naprej, skok, sunek, not, glob, zasuk: (c.h - h0) * D, wmax, stik: k0 < 0 ? 0 : (k1 - k0 + 1) * DT, pred: (tx - c.x) * ux + (tz - c.z) * uz, v: Math.hypot(c.vx, c.vz) * 3.6, stanje: JSON.stringify(rec), c };
   } finally { Math.random = R0; KR.stk = S0; C.setTest(null); }
@@ -103,8 +103,8 @@ for (const phys of ['cs', 'nova']) {
       const a = trk({ phys: 'nova', sek: 1.2, ...o }); if (a.zadet) A.push([a.sunek, o.avto]); }
     const V = A.filter(x => !(x[0] < 0.15)), e = A.reduce((x, y) => (y[0] > x[0] ? y : x));
     check(`Nova: v ${A.length} naključnih trkih deblo avta v enem koraku nikoli ne prestavi za več kot 15 cm`, A.length > 180 && V.length === 0, `največ ${(e[0] * 100).toFixed(1)} cm (${e[1]})${V.length ? '; ' + V.length + ' čez mejo' : ''}`); }
-  { const o = { phys: 'nova', kmh: 100, zam: 0.3, sek: 0.6 }, V = [['policija', { ck: true }], ['promet', { dirka: { tf: {} } }], ['splet', { dirka: { remotes: [1] } }]].map(([ime, q]) => [ime, trk({ ...o, ...q }), trk({ ...o, ...q, stk: 0 })]).filter(([, a, b]) => a.stanje !== b.stanje || a.glob > 0.12).map(q => q[0]);
-    check('Nova: pri policiji, v prometu in prek spleta je trk v deblo do zadnje števke s sunkom v enem koraku', V.length === 0 && trk(o).stanje !== trk({ ...o, stk: 0 }).stanje, V.join(', ')); }
+  { const o = { phys: 'nova', kmh: 100, zam: 0.3, sek: 0.6 }, V = [['policija', { ck: true }], ['promet', { dirka: { tf: {} } }], ['splet', { dirka: { remotes: [1] } }]].map(([ime, q]) => [ime, trk({ ...o, ...q }), trk({ ...o, ...q, stk: 0 })]).filter(([, a, b]) => !a.zadet || a.stanje.includes('null') || a.stanje !== b.stanje || a.glob > 0.12).map(q => q[0]);
+    check('Nova: pri policiji, v prometu in prek spleta je trk v deblo do zadnje števke s sunkom v enem koraku, škoda tudi', V.length === 0 && trk(o).stanje !== trk({ ...o, stk: 0 }).stanje, V.join(', ')); }
 }
 // ---- vsako drevo in steber na killarju (VISOKA): avto s ceste pri 100 km/h naravnost vanj, nikoli skoznje ----
 if (proge.killar) {
