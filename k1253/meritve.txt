@@ -1,0 +1,34 @@
+K1253 Ghoufi: osnova accdb0953, programski izris (SwiftShader), 844 x 390, chase
+s = mesto (m), w = dez, sum = razlika dveh zaporednih slik iste razlicice [pike, najvecja razlika, vse pike], d = staro proti novemu, vas = pike vasi v sliki, osn/veja = ms, r = mediana parov v %
+cas1 in cas2 sta se na zacetku cas2 (NIZKA zima) za kratek cas prekrivala
+{"oz":"veja","det":"low","lite":"0","sea":"summer","gl":"WebGL2RenderingContext","winter":false,"len":3152.8466148427997,"shadowType":1,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[0,0,329160],"d":[0,0,329160],"vas":214956},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":174,"ktri":85,"sum":[0,0,329160],"d":[0,0,329160],"vas":8293,"osn":87.4,"veja":87.3,"r":0}
+   {"s":900,"w":0,"calls":151,"ktri":72,"sum":[0,0,329160],"d":[0,0,329160],"vas":3633,"osn":73.9,"veja":74,"r":-0.1}
+   {"s":700,"w":1,"calls":176,"ktri":85,"sum":[0,0,329160],"d":[0,0,329160],"vas":8293,"osn":85.9,"veja":85.8,"r":0.2}
+   {"s":900,"w":1,"calls":149,"ktri":69,"sum":[0,0,329160],"d":[0,0,329160],"vas":3632,"osn":74.2,"veja":73.6,"r":-0.4}
+{"oz":"veja","det":"low","lite":"1","sea":"summer","gl":"WebGL2RenderingContext","winter":false,"len":3152.8466148427997,"shadowType":0,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[0,0,329160],"d":[0,0,329160],"vas":216682},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":174,"ktri":85,"sum":[0,0,329160],"d":[0,0,329160],"vas":8313,"osn":88.6,"veja":88.4,"r":-0.1}
+   {"s":900,"w":0,"calls":151,"ktri":72,"sum":[0,0,329160],"d":[0,0,329160],"vas":3657,"osn":73.5,"veja":73.7,"r":0.7}
+   {"s":700,"w":1,"calls":176,"ktri":85,"sum":[0,0,329160],"d":[0,0,329160],"vas":8313,"osn":85.5,"veja":86.7,"r":0.7}
+   {"s":900,"w":1,"calls":149,"ktri":69,"sum":[0,0,329160],"d":[0,0,329160],"vas":3656,"osn":70.7,"veja":71.7,"r":0.7}
+{"oz":"veja","det":"high","lite":"0","sea":"summer","gl":"WebGL2RenderingContext","winter":false,"len":3152.8466148427997,"shadowType":1,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[2626,31,329160],"d":[5045,67,329160],"vas":219045},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":188,"ktri":88,"sum":[0,0,329160],"d":[0,0,329160],"vas":8767,"osn":143.2,"veja":143.5,"r":0}
+   {"s":900,"w":0,"calls":164,"ktri":77,"sum":[0,0,329160],"d":[0,0,329160],"vas":3805,"osn":132.3,"veja":132.3,"r":0}
+   {"s":700,"w":1,"calls":191,"ktri":88,"sum":[0,0,329160],"d":[0,0,329160],"vas":8653,"osn":143.5,"veja":142.6,"r":-0.1}
+   {"s":900,"w":1,"calls":162,"ktri":74,"sum":[0,0,329160],"d":[0,0,329160],"vas":3731,"osn":141.8,"veja":140.9,"r":-1}
+{"oz":"veja","det":"low","lite":"0","sea":"winter","gl":"WebGL2RenderingContext","winter":true,"len":3152.8466148427997,"shadowType":1,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[0,0,329160],"d":[0,0,329160],"vas":214960},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":160,"ktri":82,"sum":[0,0,329160],"d":[0,0,329160],"vas":8138,"osn":88.2,"veja":89,"r":0.8}
+   {"s":900,"w":0,"calls":151,"ktri":72,"sum":[0,0,329160],"d":[0,0,329160],"vas":3468,"osn":80.6,"veja":84.7,"r":6.6}
+   {"s":700,"w":1,"calls":160,"ktri":82,"sum":[0,0,329160],"d":[0,0,329160],"vas":8357,"osn":90.3,"veja":91.7,"r":1.1}
+   {"s":900,"w":1,"calls":147,"ktri":69,"sum":[0,0,329160],"d":[0,0,329160],"vas":3733,"osn":76,"veja":75.9,"r":0.4}
+{"oz":"veja","det":"low","lite":"1","sea":"winter","gl":"WebGL2RenderingContext","winter":true,"len":3152.8466148427997,"shadowType":0,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[0,0,329160],"d":[0,0,329160],"vas":216707},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":160,"ktri":82,"sum":[0,0,329160],"d":[0,0,329160],"vas":8189,"osn":90.1,"veja":90.6,"r":0.6}
+   {"s":900,"w":0,"calls":151,"ktri":72,"sum":[0,0,329160],"d":[0,0,329160],"vas":3493,"osn":78.8,"veja":78.8,"r":0.9}
+   {"s":700,"w":1,"calls":160,"ktri":82,"sum":[0,0,329160],"d":[0,0,329160],"vas":8401,"osn":85.9,"veja":85.9,"r":-0.2}
+   {"s":900,"w":1,"calls":147,"ktri":69,"sum":[0,0,329160],"d":[0,0,329160],"vas":3747,"osn":75.8,"veja":75.1,"r":-0.3}
+{"oz":"veja","det":"high","lite":"0","sea":"winter","gl":"WebGL2RenderingContext","winter":true,"len":3152.8466148427997,"shadowType":1,"vas":23,"nonFlat":"0 / 15352","rev":1,"blizu":{"sum":[3361,24,329160],"d":[6249,65,329160],"vas":218178},"glerr":0,"errs":0,"e":[]}
+   {"s":700,"w":0,"calls":168,"ktri":84,"sum":[0,0,329160],"d":[0,0,329160],"vas":8873,"osn":147.6,"veja":148.6,"r":0.7}
+   {"s":900,"w":0,"calls":162,"ktri":76,"sum":[0,0,329160],"d":[0,0,329160],"vas":3919,"osn":136.5,"veja":136.2,"r":0.4}
+   {"s":700,"w":1,"calls":169,"ktri":84,"sum":[0,0,329160],"d":[0,0,329160],"vas":8902,"osn":144.2,"veja":144.9,"r":0.5}
+   {"s":900,"w":1,"calls":159,"ktri":73,"sum":[0,0,329160],"d":[0,0,329160],"vas":3926,"osn":134.3,"veja":134.9,"r":0.5}
+VISOKA od blizu, menjava senc. (S staro, N novo; pike, najvecja razlika proti prejsnji sliki): N>N 12595,14; N>S 12072,2; S>N 12315,21; N>S 12336,17; S>S 12085,23; S>N 12039,38; N>N 11832,22 (sum brez menjave je enak)
