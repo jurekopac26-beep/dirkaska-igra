@@ -690,6 +690,7 @@
       // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
       // the verge; the drawing only, the ground the cars drive on is Core's as before; RND 0, every other track: the straight taper)
       const RND = def.id === 'rbring' ? Math.round(26 / ds) : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return 1 - sstep(0, RND, k); return 0; };
+      const KON = Math.max(2, Math.round(9 / ds)), konec = (flag, i) => { let k = 0; while (k < KON && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; return sstep(1, KON, k); };   // (K1299: the green band's width towards its ends, over 9 m as the gravel's, LK.prodKonec)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         if (LK.pasGladek) { pasGladek(rc, gb, side, flag, bar, kerb[side > 0 ? 1 : 0], roC, grn); continue; }
@@ -714,6 +715,7 @@
               rc.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], [roC, roC, roC, roC], P.map(uvp)); }
           } else rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
           if (flag[i] && flag[j] && !LK.gravel && !(side === mouS && inMouth(i))) { const gI = gw ? w + ez(i) : w + (KB[i] ? cwAt(side, i) : 0.05), gJ = gw ? w + ez(j) : w + (KB[j] ? cwAt(side, j) : 0.05), e0 = Math.min(outI, gI + 2.2), e1 = Math.min(outJ, gJ + 2.2);   // the green band just outside the kerb
+            if (RND) { const p = (g, e, k) => g + 0.9 + Math.max(0, e - g - 0.9) * konec(flag, k), u = p(gI, e0, i), v = p(gJ, e1, j); if (u - gI > 0.92 || v - gJ > 0.92) gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * u, 0.034), Pt(j, side * v, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); continue; }   // (Styria: its ends run out to a point)
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }
@@ -1927,7 +1929,7 @@
     if (rbRt || rbLt) out.rastje = { moc: World.rastje.MOC, tla: rbRt, drevesa: rbLt };
     if (WD && WD.done) WD.done();   // (the ground such a world keeps clear from here on)
     for (const [x, z, h] of standNov) exclPush(x, z, h + 6);   // (LK.standKot: the random trees are drawn, so the moved stands' new places are clear from here on too)
-    for (const t of tk) t.addTo(root, true);
+    tk.forEach((t, k) => { if (def.id === 'rbring' && LK.sencaDreves && LK.sencaDreves(t, k, root, LOD.tier)) return; t.addTo(root, true); });   // (Styria: a beech's shadow from a lighter crown, js/world-rbring-kraj.js)
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
 
