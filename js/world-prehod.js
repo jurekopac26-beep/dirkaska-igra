@@ -99,14 +99,14 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || d.prehod === 0 || World.cesta.staro(d) || !o.root) return null;
     const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
     const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
-    // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side)
+    // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side; userData.robnik: a kerb with a picture of its own, the Nordschleife's)
     const rk = 1, KR = [new Float32Array(N), new Float32Array(N)]; let robnik = false;
-    if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || m.material.map !== tex.curb || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
+    if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || (m.material.map !== tex.curb && !m.material.userData.robnik) || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
       for (let q = 0; q < P.count; q++) { v.set(P.getX(q), P.getY(q), P.getZ(q)).applyMatrix4(m.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue; const oo = (v.x - T.px[i]) * T.nx[i] + (v.z - T.pz[i]) * T.nz[i], e = Math.abs(oo) - T.wAt(i); if (e < 0.1 || e > KW + 1) continue;
         robnik = true; for (let h = -rk; h <= rk; h++) { const j = open ? i + h : (i + h + N) % N; if (j >= 0 && j < N) { const K = KR[oo < 0 ? 0 : 1]; if (e > K[j]) K[j] = e; } } } });
     if (!robnik && T.curb) for (let i = 0; i < N; i++) if (T.curb[i]) KR[0][i] = KR[1][i] = KW;
     o.root.traverse((m) => {
-      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.userData.wear || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
+      const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.userData.wear || mt.userData.robnik || mt.transparent || !mt.vertexColors || mt.alphaTest > 0 || mt.side === THREE.DoubleSide || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
       const rama = !!tex.makadam && mt.map === tex.makadam, A = g.attributes; if (!A.position || !A.color || !A.normal || !mt.map || (!rama && (niTla.has(mt.map) || !mt.isMeshLambertMaterial))) return;
       m.updateWorldMatrix(true, false); const E = m.matrixWorld.elements, enota = Math.abs(E[0] - 1) + Math.abs(E[5] - 1) + Math.abs(E[10] - 1) + Math.abs(E[12]) + Math.abs(E[13]) + Math.abs(E[14]) < 1e-6;
       const P = A.position, n = P.count, I = new Int32Array(n), Ev = new Float32Array(n), Fv = new Float32Array(n); let blizu = 0, ravno = 0;
@@ -160,6 +160,29 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     return Object.defineProperty(o, 'prehod', { value: R, enumerable: false, configurable: true, writable: true }).prehod;
   }
 
+  // The two shaders, each made in a function of its own: a track's module may keep such a material (js/world-realizem15-tuzla.js), and a shader
+  // made inside sence or lastna holds their R as well, so the meshes and the whole world of a track long gone (tests/browser/memory3.test.mjs).
+  // (prY: beyond 60 m the verge is a pixel or two high; it narrows to nothing by 90 m, and the far ground costs nothing)
+  const senciloTal = (rama, lite, N0, U, uT) => (s) => {
+    s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
+    VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
+      .replace('#include <alphamap_fragment>', `float prY = vPr.y * min(1., 3. - 1. / (30. * gl_FragCoord.w)); if (prY > .004 && vPr.x < .4 + 3.8 * prY) { prSloj(vPr.x, prY, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
+          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, prY)); ' : ''}}}
+          #include <alphamap_fragment>`);
+  };
+  const senciloCeste = (lite, N0, U) => (s) => {
+    s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U;
+    VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
+      .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
+        if (poW > .004 && poE > -1.2) { vec3 prD = prPrah(vPc); prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
+          float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
+            poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prD, prD), poA); }
+        #include <alphamap_fragment>`);
+  };
+
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
   function sence(o, T, tex) {
     const R = o.prehod; if (!R) return; const lite = !T.open || srednja(), mats = new Map(), U = mokro();
@@ -174,17 +197,9 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const aC = c.g && c.g.attributes.aPc || c.aC, D = aC.array; if (!D) continue; const o = c.o || 0; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[(q + o) * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
-    // (prY: beyond 60 m the verge is a pixel or two high; it narrows to nothing by 90 m, and the far ground costs nothing)
     mats.forEach((rama, mt) => {
       if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++; R.slike.push(() => uT.value.fromArray(sredina(mt)));
-      zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
-        s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
-        VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
-          .replace('#include <alphamap_fragment>', `float prY = vPr.y * min(1., 3. - 1. / (30. * gl_FragCoord.w)); if (prY > .004 && vPr.x < .4 + 3.8 * prY) { prSloj(vPr.x, prY, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
-          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, prY)); ' : ''}}}
-          #include <alphamap_fragment>`);
-      });
+      zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), senciloTal(rama, lite, N0, U, uT));
     });
     if (T.def.prehodCesta || LASTNA.has(T.def.id)) lastna(o, T, R, lite, N0, U);
     for (const c of R.raba) c.Ev = c.Fv = null;   // (only the build needs them)
@@ -207,17 +222,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
       g.setAttribute('aPo', new THREE.BufferAttribute(A, 4, true)); g.setAttribute('aPc', c.aC); R.robovi.push(c); R.info.mrez++;
     });
     if (!kaj) return; R.rame(); R.info.materiali++;
-    zavij(mt, 'prehodC' + (lite ? 'L' : ''), (s) => {
-      s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U;
-      VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
-        .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
-        if (poW > .004 && poE > -1.2) { vec3 prD = prPrah(vPc); prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
-          float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
-            poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
-          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prD, prD), poA); }
-        #include <alphamap_fragment>`);
-    });
+    zavij(mt, 'prehodC' + (lite ? 'L' : ''), senciloCeste(lite, N0, U));
   }
 
   // the season repaints the ground after the build: the shoulder's copy of the land's colour follows (js/render-cesta.js calls it when it changes)

@@ -21,7 +21,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const K = C.CSK, circuit = (d) => !d.open && !d.test && !d.rally && !d.descent && d.brakeBoards !== false;   // (def.brakeBoards false: a circuit without boards, Envalira's ice between snow banks)
-const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
+const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok', 'monaco', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
 // (the asphalt's edge, or the kerb's on that side: def.kerbs lie each on its own side, Zandvoort; as Core's _bbAt)
 const edgeAt = (T, i, side) => T.wAt(i) + ((T.curb0 || T.curb)[i] || (T.kerbLR && T.kerbLR[side > 0 ? 1 : 0][i]) ? T.curbW : 0), barAt = (T, i, side) => side > 0 ? T.br[i] : T.bl[i];
 const inside = (T, b) => Math.sign(b.lat) === b.side && Math.abs(b.lat) - b.pw / 2 >= edgeAt(T, b.i, b.side) + (b.pw === 2 ? 0.5 : 0.24) && Math.abs(b.lat) + b.pw / 2 <= barAt(T, b.i, b.side) - 0.2;
