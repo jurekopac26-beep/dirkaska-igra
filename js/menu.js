@@ -1986,7 +1986,7 @@
 
   const countryOf = (t) => t.country || (window.GEO && GEO.tracks[t.id] ? GEO.tracks[t.id].names.country : '');
   // a race starts (its track is loaded): the menu's moving things rest, nothing stands between the loading and the start's lights
-  function rest() {
+  function restForRace() {
     const under = $('#track-stage .dio.fly video', app); if (under) { under.pause(); under.__stop = 1; }
     cancelAnimationFrame(flyRaf); cancelAnimationFrame(mapRaf); cancelAnimationFrame(graphRaf);
     if (window.MenuCar) MenuCar.rest();   // (the car's canvas: its buffers freed for the race)
@@ -2082,7 +2082,7 @@
       case 'race-single': {
         const t = curTrack(); if (!t) break;
         select(); if (way(t) === 'chase' && chSide === 'cop' && t.modes.includes('lov')) G.select(t.id, 'lov');   // (the police's side, Race options: the same track in the pursuit)
-        G.launch((gameStart) => { if (screen === 'track' && app.isConnected) rest(); gameStart(); });   // (loaded: straight to the start's lights)
+        G.launch((gameStart) => { if (screen === 'track' && app.isConnected) restForRace(); gameStart(); });   // (loaded: straight to the start's lights)
         break;
       }
       default: break;

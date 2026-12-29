@@ -549,7 +549,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await modes(page); await click(page, 'mode:trial');
     await click(page, 'race-single');
     await raceOn(page, 'pikes').catch(() => null);
-    const a = await page.evaluate(() => ({ race: __game.race && __game.race.track.def.id, tt: !!(__game.race && __game.race.timeTrial), phase: __game.phase, menu: getComputedStyle(document.getElementById('menu-host')).display, cam: Render.cam.shot || null }));
+    const a = await page.evaluate(() => ({ race: __game.race && __game.race.track.def.id, tt: !!(__game.race && __game.race.timeTrial), phase: __game.phase, menu: getComputedStyle(document.getElementById('s-menu')).display, cam: Render.cam.shot || null }));
     T.check('Race! on Pikes Peak: no flight, no question, the race at once', a.race === 'pikes' && a.tt && /^(lights|racing)$/.test(a.phase) && a.menu === 'none' && !a.cam, JSON.stringify(a));
     T.check('no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
@@ -579,7 +579,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.evaluate(() => { window.__game.S.weather = 'change'; });
     await click(page, 'race-single');
     await raceOn(page, 'spa').catch(() => null);
-    const r0 = await page.evaluate(() => { const r = __game.race; return r && { quali: !!r.quali, cars: r.cars.length, grid: r.player.grid, phase: __game.phase, menu: getComputedStyle(document.getElementById('menu-host')).display, rain: r.rain, wx: r.wst && r.wst.wx && Object.assign({}, r.wst.wx) }; });
+    const r0 = await page.evaluate(() => { const r = __game.race; return r && { quali: !!r.quali, cars: r.cars.length, grid: r.player.grid, phase: __game.phase, menu: getComputedStyle(document.getElementById('s-menu')).display, rain: r.rain, wx: r.wst && r.wst.wx && Object.assign({}, r.wst.wx) }; });
     T.check('Race! in Circuit race: straight to the race, from the back of the grid (22nd of 22), no qualifying', r0 && !r0.quali && r0.cars === 22 && r0.grid === 22 && /^(lights|racing)$/.test(r0.phase) && r0.menu === 'none', JSON.stringify(r0));
     T.check('Changing weather: the race starts dry or in rain, the change to come (to the other)', r0 && !!r0.wx && (r0.rain === 0 || r0.rain === 1) && r0.wx.r1 === 1 - r0.rain && r0.wx.at > 0, JSON.stringify(r0 && { rain: r0.rain, wx: r0.wx }));
     T.check('no page errors in the race', !real(errors).length, real(errors).join(' | '));
