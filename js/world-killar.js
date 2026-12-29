@@ -214,7 +214,7 @@
       const q = new THREE.Mesh(g, t); q.name = 'klPre'; q.receiveShadow = o.receiveShadow; q.renderOrder = o.renderOrder; q.frustumCulled = q.matrixAutoUpdate = false; q.userData.rob = q.userData.lj = true; q.onAfterRender = () => { q.visible = false; }; L.push(q); });
     if (L.length) root.add(...L);
   }
-  function unSharp(m) {
+  function unSharp(m, krpe) {   // (krpe: the soft patches' own copy)
     klRainMat(m);
     const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
     m.onBeforeCompile = (sh, rr) => {
@@ -233,9 +233,7 @@
         hi ? '    { mat2 kR = mat2( 0.61, -0.47, 0.47, 0.61 ); vec2 kY = kR * kX + vec2( 0.37, 0.11 ), kOy = normalize( kR * kO + 1e-6 ) * 0.0034;   // (two turned copies of the tile by turns; both read only where one goes over into the other)\n' +
           '      vec2 kH = kS < 0.98 && KSUN ? kA.ga - texture2D( uKG, kX + kO ).ga : vec2( 0.0 ); if ( kS > 0.02 ) { vec4 kB = texture2D( uKG, kY ); if ( KSUN ) kH = mix( kH, kB.ga - texture2D( uKG, kY + kOy ).ga, kS ); kA = mix( kA, kB, kS ); } kO = kH * ( 1.0 - uKw ); }' : '    kO = vec2( 0.0 );',
         '    float kGn = texture2D( uKV, ( vec2( vUv.x, -vUv.y ) * 10.0 + ( kP.rb - 0.45 ) * 9.0 - uKVo.xy ) * uKVo.zw ).r;',   // (WorldCover's grass: klTurf; its cells' edges broken up)
-        '#ifdef USE_COLOR_ALPHA',
-        '    kGn *= smoothstep( -0.05, 0.02, kVc.g - kVc.r );',   // (the soft patches: bare where their colour is of earth)
-        '#endif',
+        krpe ? '    kGn *= smoothstep( -0.05, 0.02, kVc.g - kVc.r );' : '',   // (the soft patches: bare where their colour is of earth)
         '    float kGv = smoothstep( -0.17, 0.17, mix( 1.05, 0.22 - 0.24 * kDry, kGn ) + ( kP.r - 0.38 ) * 1.1 * kGn + kEd * 1.5 - 0.12 - kA.a * 0.72 );',   // (1: bare; the clumps stand over the dust)
         '    vec3 kDu = mix( kVc, vec3( 0.47, 0.40, 0.315 ), max( kGn * 0.5, min( kEd * 1.6, 1.0 ) ) ) * kA.r * 2.0;',
         '    float kGb = clamp( 0.5 + ( kA.b - 0.5 ) * 1.6, 0.0, 1.0 );',
@@ -260,7 +258,7 @@
         '#endif',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'pkGround2-killar' + (au ? '|au' : '') + (hi ? '' : '|lo');
+    m.customProgramCacheKey = () => 'pkGround2-killar' + (krpe ? '|krpe' : '') + (au ? '|au' : '') + (hi ? '' : '|lo');
     return m;
   }
   /* ================= KILLAR, the plants and stones by the road (25. 12. 2026) =================
@@ -1815,7 +1813,7 @@
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
     const onDeck = (x, z) => { const n = vrNear(x, z), i = n.i; if (i < 0 || !(onBr[Math.max(0, i - 1)] || onBr[Math.min(N - 1, i + 1)])) return false;   // (the bridge's bare concrete deck and 2 m past its edges: no grit, stones or grass on it)
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
-    const tlaM = UNK ? Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) : null; if (UNK) klWet.push(tlaM);
+    const tlaM = UNK ? Object.assign(unSharp(pkGroundMat(), true), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) : null; if (UNK) klWet.push(tlaM);
     const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
       mat: tlaM }) : null;
     const rob = (i, lat) => { const P = vp[lat > 0 ? 1 : 0][i], o = Math.abs(lat); if (o <= w) return 0; let a = w, b = 0;   // (the verge as drawn, m over the road at i, lat from its middle; null past it: the ground itself)
