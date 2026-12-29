@@ -64,3 +64,12 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
 - **NIZKA**: manj, a večjih listov in drevo brez vej in opor (meja telefona).
 - **Domneve brez vira**: vrste, oblika in gostota rastlin, trata na parcelah, prodnati parkirišči, okna, verande, pole in rja streh, višine velikih stavb.
 - **Meritve** (844 × 390, isti stroj, main → veja): NIZKA klicev risanja največ 136 → 134, oglišč največ 469 → 517 tisoč (meja 537), JS 2,12 → 2,37 ms; čas slike v parih NIZKA +4,4 % suho, +6,3 % dež, +4,5 % zima, VISOKA +8,2 % suho (44 parov), +7,4 % dež, +7,8 % zima (po 20 parov).
+
+**Sedmi krog (29. 12., K1189): deset najšibkejših mest.** Videz po slikah pred in potem (suho, dež, zima; NIZKA in VISOKA); preperele strehe ostanejo.
+- **Okna dveh kril** (440 m): okno je vsaj 1,5 m od stene sosednjega krila; če prostora ni, se premakne za največ 0,9 m ali izpusti.
+- **Sence dreves na NIZKI**: namesto skupnega četverokotnika lastna oblika za grm, palmo (zvezda listov) in visoko drevo (neenakomeren obris), 7–20 trikotnikov na istih primerkih, brez novih klicev risanja (`shadeGeo`, `ownShade`).
+- **Zelene stene pozimi**: odsev tal v `look` (`gnd`) manj nasičen; stene, okvirji in stebri niso več v odtenku, ki ga barvanje letnih časov vzame za list.
+- **Senčnica** (350 m): zamolkla tkanina, povešena med stebri, s šivi. **Pod hišami na stebrih** (60, 160, 1420 m): zid v poljih, spodaj svetlejši, z nosilcem ob robu plošče. **Parkirišče** (820 m): neenakomeren gramoz, razcefran rob.
+- **Rastline**: banane s 5–7 neenakimi listi, temnejše banane in drevesne praproti; kruhovec na SREDNJI in VISOKI iz več manjših krošenj; na prazni travi do cilja (1720–1900 m) posamezni kruhovci, banane in grmi (mesta so predpostavka).
+- **Meritve** (844 × 390, isti stroj, prej → zdaj): NIZKA klicev risanja največ 134 → 135, oglišč največ 517 → 526 tisoč (meja 537); čas slike v parih: glej oddajo v #2406 (vse razlike pod 2 %).
+- **Ostane v skupnih datotekah**: žive meje so ravni kvadri (720 m, `js/world-zivice.js`); širok rjav pas ob asfaltu na NIZKI.

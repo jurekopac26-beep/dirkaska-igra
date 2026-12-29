@@ -91,7 +91,7 @@
   // hanging, one of them dry and torn (seventh round: six equal leaves in one light green stood on every lawn as the same star)
   function banana(g, x, y, z, h, q, wild) {
     cyl(g, x, y - 0.2, z, 0.13, h + 0.2, 4, STEM, null, 0.1);
-    const n = 5 + Math.floor(rpHash(Math.round(q * 977), 3) * 2.99), tone = 0.86 + 0.28 * rpHash(Math.round(q * 977), 5);
+    const n = 5 + Math.floor(rpHash(Math.round(q * 977), 3) * (API.LOD.tier === 0 ? 1.4 : 2.99)), tone = 0.86 + 0.28 * rpHash(Math.round(q * 977), 5);
     for (let k = 0; k < n; k++) { const age = rpHash(k, q * 31), dry = k === n - 1 && (wild || q > 3), cb = dry ? BANDRY : sh(BAN, tone), ct = dry ? BANDRY : sh(mix(BAN, BAN2, 0.3 + 0.7 * age), tone);
       frond(g, x, y + h, z, (k + 0.7 * rpHash(k, q * 57)) / n * 6.283 + q, 1.25 + 0.95 * age, 0.26 + 0.12 * age, 0.85 - 0.5 * age, dry ? 1.5 : -0.35 + 1.35 * age, cb, ct); }
   }
@@ -274,17 +274,17 @@
   const houseBy = (x, z) => { let d = 1e9; if (HG) for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const b of HG.get((Math.floor(x / 32) + a) + ',' + (Math.floor(z / 32) + c)) || []) d = Math.min(d, Math.hypot(b.x - x, b.z - z) - Math.max(b.L, b.W) / 2); return d; };
   L.treeGeo = () => { const G = [bushGeo(), palmGeo(), forestGeo()]; G.forEach((g, i) => { g.userData.vaoala = i; }); G[1].userData.open = true; return G; };   // (open: the palm's single fronds cast whole, without the leaf holes of a closed crown, js/render-senca.js)
   // the plants' shadows on NIZKA (the shared world's coarse copies, js/world.js treeShadow, are one four-sided diamond for every kind: big squares
-  // on the lawns and across the road): a shape of this road's own for each kind, about 20 faces, on the same instances and in the same draw
-  // calls: the bush and the tall tree an uneven many-cornered double cone, the palm a star of narrow fronds
+  // on the lawns and across the road): a shape of this road's own for each kind, 7-20 faces, on the same instances and in the same draw
+  // calls: the bush and the tall tree an uneven many-cornered bowl (the crown's lower half, its outline from above the same), the palm a star of narrow fronds
   const SHADE_GEO = [];
   function shadeGeo(kind) {
     if (SHADE_GEO[kind]) return SHADE_GEO[kind];
     const R = API.rng(8200 + kind), P = [], I = [];
     if (kind === 1) { for (let k = 0; k < 10; k++) { const a = (k + 0.5 * R()) / 10 * 6.283, c = Math.cos(a), w = Math.sin(a), l = 0.4 + 0.14 * R(), i = P.length / 3, y = 0.92 + 0.03 * R(), d = 0.05;
       P.push(0.13, 0.92, 0, 0.13 + c * l * 0.5 - w * d, y, w * l * 0.5 + c * d, 0.13 + c * l * 0.5 + w * d, y, w * l * 0.5 - c * d, 0.13 + c * l, y - 0.1, w * l); I.push(i, i + 1, i + 3, i, i + 3, i + 2); } }
-    else { const n = kind === 2 ? 11 : 7, rm = kind === 2 ? 0.37 : 0.42, y0 = kind === 2 ? 0.58 : 0, y1 = kind === 2 ? 0.98 : 0.85, yw = kind === 2 ? 0.76 : 0.42;
-      P.push(0, y1, 0, 0, y0, 0); for (let k = 0; k < n; k++) { const a = (k + 0.45 * R()) / n * 6.283, r = rm * (k % 2 ? 0.76 + 0.14 * R() : 0.98 + 0.16 * R()); P.push(Math.cos(a) * r, yw + (R() - 0.5) * 0.08, Math.sin(a) * r); }
-      for (let k = 0; k < n; k++) { const a = 2 + k, b = 2 + (k + 1) % n; I.push(b, a, 0, a, b, 1); } }
+    else { const n = kind === 2 ? 11 : 7, rm = kind === 2 ? 0.37 : 0.42, y0 = kind === 2 ? 0.58 : 0, yw = kind === 2 ? 0.8 : 0.5;
+      P.push(0, y0, 0); for (let k = 0; k < n; k++) { const a = (k + 0.45 * R()) / n * 6.283, r = rm * (k % 2 ? 0.76 + 0.14 * R() : 0.98 + 0.16 * R()); P.push(Math.cos(a) * r, yw + (R() - 0.5) * 0.08, Math.sin(a) * r); }
+      for (let k = 0; k < n; k++) { I.push(1 + k, 1 + (k + 1) % n, 0); } }
     return SHADE_GEO[kind] = { P: new THREE.Float32BufferAttribute(P, 3), I: new THREE.BufferAttribute(new Uint16Array(I), 1) };
   }
   function ownShade(root) {
@@ -404,7 +404,7 @@
         const m = vis ? Math.max(2, Math.round(half * 2 / 3.4)) : 1;
         for (let i = 0; i < m; i++) { const t0 = lerp(-half, half, i / m), t1 = lerp(-half, half, (i + 1) / m), f = 0.92 + 0.16 * rpHash(i + 3, Math.round(q * 991) + long * 2 + sg), hiC = sh(pl, 0.26 * f), loC = sh(pl, 0.62 * f);
           g.quadO(p(t0, lo - 0.3), p(t1, lo - 0.3), p(t1, by), p(t0, by), loC, bi, null, [loC, loC, hiC, hiC]);
-          if (vis && i) { const a = sh(pl, 0.72), d = sh(pl, 0.34); g.quadO(p(t0 - 0.2, lo - 0.3, 0.06), p(t0 + 0.2, lo - 0.3, 0.06), p(t0 + 0.2, by, 0.06), p(t0 - 0.2, by, 0.06), a, bi, null, [a, a, d, d]); } }
+          if (vis && i && API.LOD.tier > 0) { const a = sh(pl, 0.72), d = sh(pl, 0.34); g.quadO(p(t0 - 0.2, lo - 0.3, 0.06), p(t0 + 0.2, lo - 0.3, 0.06), p(t0 + 0.2, by, 0.06), p(t0 - 0.2, by, 0.06), a, bi, null, [a, a, d, d]); } }
         if (vis) { const a = sh(pl, 0.7), E = (long ? hz : hx) - 0.04, q4 = (t, y) => long ? P(t, y, sg * E) : P(sg * E, y, t), h2 = (long ? hx : hz) - 0.04; g.quadO(q4(-h2, by - 0.2), q4(h2, by - 0.2), q4(h2, by), q4(-h2, by), a, bi); } }
       const nu = Math.max(2, Math.round(Lb / 3.4)), nv = Math.max(1, Math.round(Wb / 3.4));
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { if (i && i < nu && j && j < nv) continue; const u = lerp(-hx + 0.15, hx - 0.15, i / nu), v = lerp(-hz + 0.15, hz - 0.15, j / nv), y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); if (y < fl - 0.5) bx(u - 0.13, u + 0.13, v - 0.13, v + 0.13, y - 0.4, fl - 0.28, sh(pl, 0.9)); }
@@ -558,12 +558,12 @@
     // the open lawns further in (seventh round: only knee-high bushes stood on them, most of all towards the finish): now and then a breadfruit tree, a
     // clump of banana or a pair of bushes, 9-24 m out (the places an assumption; ESA WorldCover gives grass with single trees)
     st.lawn = 0;
-    for (let s = s0 - 30, step = API.LOD.tier === 0 ? 24 : 15; s < sF + 120; s += step) for (const side of [-1, 1]) {
+    for (let s = s0 - 30, step = API.LOD.tier === 0 ? 32 : 15; s < sF + 120; s += step) for (const side of [-1, 1]) {
       const q = rpHash(Math.round(s * 10) + 611, side + 83), q2 = rpHash(Math.round(s * 7) + 907, side + 97), [x, z] = onSide(s + 6 * q2, side, Math.abs(s - sF) < 40 ? 19 + 7 * q : 9 + 15 * q);   // (by the finish behind its barriers and flags)
       const c = vrLC(x, z); if (c === 1 || c === 2 || Math.abs(s - s0) < 30 || excluded(x, z, 2) || !clearOf(x, z, 5) || caSlope(x, z) > 0.9 || houseBy(x, z) < 5) continue;
       const g = chunk(x, z); if (!g) continue; const y = caGround(x, z);
-      if (q2 < 0.4) { breadfruit(g, x, y, z, q * 0.8, r_); st.bread++; }
-      else if (q2 < 0.75) for (let i = 0; i < 3; i++) { const a = q * 9 + i * 2.3, d = 0.5 + 0.7 * i, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; banana(g, X, caGround(X, Z), Z, 1.5 + 1.3 * rpHash(i, q * 71), q2 * 5 + i * 1.7, 1); st.banana++; }
+      if (q2 < (API.LOD.tier === 0 ? 0.15 : 0.4)) { breadfruit(g, x, y, z, q * 0.8, r_); st.bread++; }
+      else if (q2 < 0.75) for (let i = 0; i < (API.LOD.tier === 0 ? 2 : 3); i++) { const a = q * 9 + i * 2.3, d = 0.5 + 0.7 * i, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; banana(g, X, caGround(X, Z), Z, 1.5 + 1.3 * rpHash(i, q * 71), q2 * 5 + i * 1.7, 1); st.banana++; }
       else { shrub(g, x, y, z, 1.3 + 0.5 * q, r_); shrub(g, x + 1.5, caGround(x + 1.5, z + 0.8), z + 0.8, 0.9, r_); st.bush += 2; }
       st.lawn++;
     }
