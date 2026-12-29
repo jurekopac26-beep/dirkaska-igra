@@ -16,9 +16,11 @@
 //  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
 //  7. Rent: the tab NAJEM on the strip names the car for rent and its price, whichever car is yours; a tap puts it on the table, out of the
 //     other half (cars / trucks) too; the arrows go through all the cars as before.
+//  8. Small screens: on a narrow phone nothing in the menu's row runs off the screen or out of its button; on a low lying one the tiles of a
+//     part are seen whole.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
-// @run 330 s
+// @run 390 s
 // @run with ^js\/(garage|garage3d|garage-klik|garage-shop)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -227,5 +229,34 @@ const size = async (w, h) => { await page.setViewportSize({ width: w, height: h 
   await onTable(to); await tap(await mid('#g-vrsta [data-act="osebna"]')); const home = await onTable('muscle');
   T.check('a real tap: the truck for rent comes to the table, is rented there, and »avti« brings the car back', was && came && paid && home, J({ was, to, came, paid, home }));
   T.check('the tab is whole on the screen in both languages, over no number, button or car, and as high as a finger needs', P.every(p => p.slice(1).every(o => !o.none && o.in && !o.cut && !o.on.length && !o.under && o.high >= 44)) && P.every(p => /^NAJE[MT]/.test(p[1].says) && /^RENT/.test(p[2].says)), J(P.filter(p => p.slice(1).some(o => o.none || !o.in || o.cut || o.on.length || o.under || o.high < 44))).slice(0, 900) + ' ' + J(P[0])); }
+// 8. Small screens. A narrow phone: »Odpri meni« stays on the screen and the words of the button for buying in the button. A low lying one (a phone with the
+//    browser's bar over the page): the tiles are seen whole, what goes with a part (its stripes, the number) stands beside the menu, and the car / truck
+//    switch makes room for all that while a part is open, no longer.
+{ await page.evaluate(() => { const g = __garage, S = g.S; g.hold = true; for (const k in S.cars) S.cars[k].own = k === S.car; S.rent = null; S.money = 5e6; g.render(); GarageKlik.back(); GarageKlik.back(); });
+  const bad = [], low = []; let seen = 0;
+  for (const [w, h] of [[320, 568], [360, 640], [412, 915], [568, 320], [640, 360], [667, 375], [844, 340]]) { await size(w, h);
+    const r = await page.evaluate(async () => { const g = __garage, S = g.S, P = GarageKlik.P, q = (s) => document.querySelector('#g-klik ' + s), box = (e) => e.getBoundingClientRect(), out = []; let n = 0;
+      const look = (what, price) => { n++; const V = box(q('.gk-vr')), t = q('.gk-tog'), T = box(t), B = box(q('.gk-gl')), H = box(q('.gk-nam')), N = [...document.querySelectorAll('#g-klik .gk-st b')].map(box), e = [];
+        if (T.right > Math.min(V.right + 1, innerWidth - 4) || t.scrollWidth > t.clientWidth + 1) e.push('toggle ' + Math.round(T.right) + ' of ' + innerWidth); if (B.width && B.right > T.left + 1) e.push('buttons over each other');
+        if (what !== 'closed' && (!B.width || (price && !q('.gk-gl').innerText.includes(P.num(price))))) e.push('no words or no price in the button'); if (B.width) for (const c of q('.gk-gl').children) { const z = box(c); if (z.left < B.left + 2 || z.right > B.right - 2 || z.top < B.top || z.bottom > B.bottom) e.push('words out of the button: ' + c.textContent); }
+        if (H.width && N.some(b => b.width && b.left < H.right && b.right > H.left && b.top < H.bottom && b.bottom > H.top)) e.push('numbers over the hint'); if (e.length) out.push(`${S.lang} ${what}: ${e.join(', ')}`); };
+      // (the dearest thing the car can get gives the longest words; one that is locked says so instead of its price)
+      let top = [0], shut = null; for (const el in P.EL) for (const o of P.options(el)) if (P.zaklenjen(el, o.k)) shut = [0, el, o.k]; else if (P.price(el, o.k) > top[0]) top = [P.price(el, o.k), el, o.k];
+      for (const lang of ['sl', 'en']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); GarageKlik.draw(); await __adv(0.3, 0.1); look('closed');
+        for (const [what, t, money] of [['to buy', top, 5e6], ['too dear', top, 1], ['locked', shut, 5e6]]) if (t) { S.money = money; GarageKlik.open(t[1]); GarageKlik.M.izberi(t[2]); look(what, t[0]); GarageKlik.back(); } S.money = 5e6; }
+      document.querySelector('#g-lang').click(); return { out, n, top }; });
+    seen += r.n; for (const o of r.out) bad.push(`${w}×${h} ${o}`); if (!r.top[0]) bad.push('nothing to buy'); }
+  T.check('narrow phones, both languages: »Odpri meni« on the screen, the words for buying in their button, the numbers beside the hint', seen >= 42 && !bad.length, `${bad.length} of ${seen} ` + J(bad.slice(0, 5)));
+  for (const [w, h] of [[844, 390], [844, 340], [800, 304], [640, 296], [568, 320]]) { await size(w, h);
+    low.push(await page.evaluate(async () => { const q = (s) => document.querySelector(s), box = (s) => { const b = (typeof s === 'string' ? q(s) : s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }, sw = () => { const e = q('#g-vrsta'); return !!e.getClientRects().length && getComputedStyle(e).visibility === 'visible'; };
+      const hit = (a, b) => a.w && b.w && a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1, o = { at: `${innerWidth}×${innerHeight}`, high: [], whole: true, extra: [], open: [] };
+      const look = () => { const L = box('#g-klik .gk-list'), M = box('#g-klik .gk-moz'), t = q('#g-klik .gk-moz button.on') || q('#g-klik .gk-moz button'), B = box(t), top = Math.max(L.t, M.t, 0), end = Math.min(L.b, M.b, innerHeight); o.high.push(Math.round(Math.min(B.b, end) - Math.max(B.t, top)));
+        for (const e of t.children) { const z = box(e); if (z.h && (z.t < top - 1 || z.b > end + 1 || z.r > B.r + 1)) o.whole = false; } const X = box('#g-klik .gk-vec'), sees = q('#g-klik .gk-vec').firstChild && X.w > 0; o.open.push(sw());
+        if (sees) o.extra.push(X.l >= 0 && X.r <= innerWidth && X.t >= 0 && X.b <= innerHeight && !['#g-klik .gk-moz', '#g-klik .gk-vr', '.g-foot'].some(s => hit(X, box(s))) && (!sw() || !hit(X, box('#g-vrsta')))); };
+      for (const el of ['platisca', 'nalepke']) { GarageKlik.open(el); await __adv(0.3, 0.1); look(); GarageKlik.M.meni(); await __adv(0.3, 0.1); look(); GarageKlik.back(); GarageKlik.back(); } o.shut = sw(); return o; })); }
+  const turned = []; for (const [w, h] of [[640, 360], [412, 915], [640, 360]]) { await size(w, h); turned.push(await page.evaluate(async (first) => { if (first) GarageKlik.open('platisca'); await __adv(0.3, 0.1); const v = document.querySelector('#g-vrsta'); return getComputedStyle(v).visibility === 'visible'; }, !turned.length)); }
+  T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 40) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
+  T.check('… and the car / truck switch stands there whenever no part is open, or there is room for it', low.every(o => o.shut) && low[0].open.every(Boolean) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
+  await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); }); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();

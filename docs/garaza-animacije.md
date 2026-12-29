@@ -194,6 +194,8 @@ Odločitev uporabnika 25. 12.: dvigala in pogleda avta od spodaj v garaži ni ve
 
 - **Zavihek NAJEM** na desnem robu vrstice s številkami avta (`najem()` v `js/garage-klik.js`) pove ime in ceno vozila, ki ga lahko najameš; prej sta to povedala napis in maketa RENT A CAR na sprednji polici. Dotik ga postavi na ploščo (`toRent` v `js/garage.js`), pod njim je gumb »Najemi« kot prej. Ko je vozilo za najem na plošči, ima zavihek zlat rob, za najetega piše NAJET.
 - **» in « sta natanko taka kot z regali**: isti vrstni red vseh 64 vozil, samo po izbrani polovici (osebna ali velika). Pri 14 vozilih je vozilo za najem v drugi polovici, zato tja pelje zavihek; nazaj pelje gumb z avtom in tovornjakom, ki pokaže vozilo, ki je bilo na plošči prej.
+- **Nizek ležeč zaslon** (`velikost()` in `data-p` 1 do 3 v `js/garage-klik.js`): na ležečih zaslonih, nižjih od 390 px, med preklopom avto/tovornjak in spodnjimi gumbi ni dovolj prostora za ploščice delov. Preklop se zato umakne, dokler je odprt del ali meni, ploščice dobijo še njegovo višino, številka in črte dela pa ob odprtem meniju stojijo pod avtom; še nižje stoji slika dela ob imenu in ceni.
+- **Ozek zaslon** (pokonci do 401 px, leže do 700 px): gumb za meni je ožji, cena gre po potrebi pod napis »Kupi in namesti«, zato »Odpri meni« ostane cel na zaslonu. Pri 412 px in več je vrstica taka, kot je bila potrjena.
 
 Odprto (zapisano, ne popravljeno):
 
