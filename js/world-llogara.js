@@ -105,15 +105,14 @@
 
   /* ---- the black pine in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aTrunk): a straight grey trunk bare to two
      thirds of its height under a broad, flat-topped crown in layers of small flat clumps with gaps between them, a dull grey-green (unit
-     height 1; the instances scale and tint it; 197 faces, beyond LITE.d the light shape's few; six clumps, for the light shape and the shadow cost by the clump: the forest is the most of the frame) ---- */
-  // a flat clump of needles (32 faces, 18 vertices): eight tufts, every other one longer, higher and lighter, the ones between drawn in, lower and darker, so it reads as branches and not as one plate; a shallow underside
+     height 1; the instances scale and tint it; 101 faces where the plainer clumps before had 89; six clumps, for the light shape and the shadow cost by the clump: the forest is the most of the frame) ---- */
+  // a flat clump of needles (16 faces, 10 vertices): eight tufts, every other one longer, higher and lighter, the ones between drawn in, lower and darker, so it reads as branches and not as one plate; a shallow underside
   function pinePad(b, cx, cy, cz, r, col, R) {
-    const n = 8, a0 = R() * TAU, inn = [cx, cy + r * 0.05, cz], id = [], mid = [], sh = (k) => { const q = k * (0.85 + 0.3 * R()); return [col[0] * q, col[1] * q, col[2] * q]; };
-    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, c = Math.cos(a), d = Math.sin(a), up = k % 2 === 0, q = r * (up ? 1.0 + 0.3 * R() : 0.66 + 0.2 * R()), m = r * (0.5 + 0.16 * R());
-      id.push(b.v(cx + c * q, cy + (R() - 0.5) * r * 0.22 - r * 0.05, cz + d * q, c * 0.8, 0.6, d * 0.8, sh(up ? 0.95 : 0.6)));
-      mid.push(b.v(cx + c * m, cy + r * (up ? 0.32 + 0.14 * R() : 0.1 + 0.08 * R()), cz + d * m, c * (up ? 0.35 : 0.1), 0.9, d * (up ? 0.35 : 0.1), sh(up ? 1.25 : 0.62))); }
-    const top = b.v(cx + (R() - 0.5) * r * 0.3, cy + r * 0.3, cz + (R() - 0.5) * r * 0.3, 0, 1, 0, sh(0.9)), low = b.v(cx, cy - r * 0.26, cz, 0, -0.6, 0.8, sh(0.55));
-    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(mid[k], mid[j], top, inn); b.t(id[k], id[j], mid[k], inn); b.t(id[j], mid[j], mid[k], inn); b.t(id[k], id[j], low, inn); }
+    const n = 8, a0 = R() * TAU, inn = [cx, cy + r * 0.05, cz], id = [], sh = (k) => { const q = k * (0.85 + 0.3 * R()); return [col[0] * q, col[1] * q, col[2] * q]; };
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, c = Math.cos(a), d = Math.sin(a), up = k % 2 === 0, q = r * (up ? 1.0 + 0.3 * R() : 0.62 + 0.18 * R());
+      id.push(b.v(cx + c * q, cy + (R() - 0.5) * r * 0.2 + (up ? 0.06 : -0.04) * r, cz + d * q, c * (up ? 0.6 : 0.9), up ? 0.8 : 0.4, d * (up ? 0.6 : 0.9), sh(up ? 1.12 : 0.58))); }
+    const top = b.v(cx + (R() - 0.5) * r * 0.35, cy + r * 0.42, cz + (R() - 0.5) * r * 0.35, 0, 1, 0, sh(1.1)), low = b.v(cx, cy - r * 0.26, cz, 0, -0.6, 0.8, sh(0.55));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(id[k], id[j], top, inn); b.t(id[k], id[j], low, inn); }
   }
   function pineGeo() {
     const b = new API.AB(), R = rng(4827), col = [0.175, 0.235, 0.165];
@@ -165,8 +164,8 @@
       for (let q = 0; q < c.length; q += 3) { const r = c[q] / c[q + 1]; if (r < 1.28) continue; const t = TINT[r > 1.6 ? 1 : 0]; for (let j = 0; j < 3; j++) c[q + j] = c[q + j] / t[j]; k++; }
       if (k) { a.needsUpdate = true; n += k; } });
     // (the gravel under the snow: its own summer tone multiplied the snow's picture, a yellow and green lane in the white; the snow's cool grey, as beside it, the ruts' dark kept; the season's repainting gives the summer's back)
-    root.traverse((m) => { const U = m.isMesh && !m.isInstancedMesh && m.material.userData, a = U && U.snowMap && m.material.map === U.snowMap && m.material.color.r < 0.9 && m.geometry.attributes.color; if (!a) return; const c = a.array, w = a.itemSize;
-      for (let q = 0; q < c.length; q += w) { const l = Math.min(0.88, (c[q] + c[q + 1] + c[q + 2]) / 3); c[q] = l * 0.86; c[q + 1] = l * 0.885; c[q + 2] = l * 0.95; } a.needsUpdate = true; });
+    root.traverse((m) => { const U = m.isMesh && !m.isInstancedMesh && m.material.userData, a = U && U.snowMap && m.material.map === U.snowMap && m.material.color.r < 0.9 && m.geometry.attributes.color; if (!a) return; const c = a.array, w = a.itemSize, own = m.name === 'llMakadam';   // (own: this file's tracks, white as the snow beside them)
+      for (let q = 0; q < c.length; q += w) { const v = (c[q] + c[q + 1] + c[q + 2]) / 3, l = own ? 0.7 + 0.35 * Math.min(0.88, v) : Math.min(0.88, v); c[q] = l * (own ? 1 : 0.86); c[q + 1] = l * (own ? 0.99 : 0.885); c[q + 2] = l * (own ? 0.98 : 0.95); } a.needsUpdate = true; });
     st.winterTint = n; }
   LOOK.treeGeo = () => [pineGeo()];
   const FOR = { pine: 0, fir: 0, lone: 0 };   // (what LOOK.tree made of the shared builder's trees: out.llogara.forest, the tests; LOOK.extra resets it)
@@ -530,10 +529,10 @@
       for (let k = 0; k < 5200; k++) { const x = R() * N, y = R() * N, r = 1.4 + R() * R() * 3.4, s = 0.45 + 0.4 * R(); if (big(x, y) * 0.5 + mid(x, y) * 0.5 < 0.36 + R() * 0.24) continue;
         for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { const d = Math.hypot(i - x, j - y); if (d < r) { const q = ((j + N) % N) * N + (i + N) % N; g[q] = Math.max(g[q], s * clamp((r - d) / 1.2, 0, 1)); } } }
       const D = new Uint8Array(N * N * 4); for (let q = 0; q < N * N; q++) { const m = g[q], v = a[q]; D[4 * q] = 255 * v * (1 - 0.6 * m); D[4 * q + 1] = 255 * v * (1 - 0.46 * m); D[4 * q + 2] = 255 * v * (1 - 0.6 * m); D[4 * q + 3] = 255; }
-      const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; if (out.ownTex) out.ownTex.push(t); return (farT = t);
+      const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true; if (out.ownTex) out.ownTex.push(t); return (farT = t);
     }
     function farDetail(mesh, P) {   // (P: the nodes' own places; the picture's side 900 m)
-      const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mesh.renderOrder = 0.5;   // (after the near scenery, so what it hides is not painted twice)
       const m = mesh.material; if (m.userData.llFar) return; m.userData.llFar = true; m.map = farPic(); const obc = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { obc(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.32, smoothstep( 0.0, 0.05, vColor.g - vColor.b ) );'); };
       m.customProgramCacheKey = () => 'llFar'; m.needsUpdate = true;

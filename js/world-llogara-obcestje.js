@@ -164,26 +164,28 @@
      (js/world-llogara-faza3.js) with a soft rim. The patches had hard corners and colours far from the ground they lay on; here each thins out to
      nothing at its rim and goes half way to the ground's own colour (API.chaseBt.mehka, the shared hook of js/world-chase-bt6.js: the same random draws,
      so nothing else moves). The gravel wears the shared gravel picture its side roads have, so the rain darkens it and the snow covers it as theirs ---- */
-  const TILE = 512, MAKADAM = [0.597, 0.496, 0.388], WARM = [0.96, 0.92, 0.8];   // (the mean colour of the shared gravel picture; WARM: from the side roads' tint to the limestone's warm grey)
+  const TILE = [160, 512], MAKADAM = [0.597, 0.496, 0.388], WARM = [0.96, 0.92, 0.8];   // (the mean colour of the shared gravel picture; WARM: from the side roads' tint to the limestone's warm grey)
   function plane(c, P) {   // (least squares, about the centre: the height there and the two slopes)
     let xx = 0, xz = 0, zz = 0, xy = 0, zy = 0, my = 0, mx = 0, mz = 0; const n = P.length; for (const p of P) { mx += p[0] / n; mz += p[2] / n; my += p[1] / n; }
     for (const p of P) { const x = p[0] - mx, z = p[2] - mz, y = p[1] - my; xx += x * x; xz += x * z; zz += z * z; xy += x * y; zy += z * y; }
     const d = xx * zz - xz * xz || 1, a = (xy * zz - zy * xz) / d, b = (zy * xx - xy * xz) / d; return [my + a * (c[0] - mx) + b * (c[2] - mz), a, b]; }
   function softGround(k) {
     const BT = API.chaseBt, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null; L.llMak = null; if (!BT || !k.root) return null;
-    const maps = [new Map(), new Map()], tile = (w, x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let g = maps[w].get(key); if (!g) maps[w].set(key, g = new API.GB(true, true)); return g; };
+    const maps = [new Map(), new Map()], tile = (w, x, z) => { const key = Math.floor(x / TILE[w]) + ',' + Math.floor(z / TILE[w]); let g = maps[w].get(key); if (!g) maps[w].set(key, g = new API.GB(true, true)); return g; };
     const u = k.root.userData, busy = (u.brezSkal || (u.brezSkal = { P: [] })).P, taken = (p) => busy.push(p[0], p[1], p[2]);   // (World.life keeps clear of what lay in the merged scenery: the same places taken, so the animals stay where they were)
-    const uv = (p) => [p[0] / 3, p[2] / 3], scen = k.scen; let last = null;
+    const uv = (p) => [p[0] / 3, p[2] / 3], scen = k.scen, cnt = [0, 0]; let last = null;
     k.scen = Object.create(scen, { get: { value: (x, z) => { last = x; return scen.get(x, z); } } });
     BT.mehka = (ctr, P, col) => {
       const x0 = ctr[0], z0 = ctr[2], own = last === x0; last = null; if (k.llOff && k.llOff(x0, z0)) return;   // (on a new car park or house: not drawn, as before)
       if (own) { taken(ctr); for (const p of P) taken(p); }
-      const g = API.plGCol(x0, z0), c = [0, 1, 2].map(j => lerp(g[j], col[j], 0.5) * 0.98), C = [...c, 0.8], M = [...c, 0.6], E = [...c, 0], n = P.length, b = tile(0, x0, z0);
+      const g = API.plGCol(x0, z0), c = [0, 1, 2].map(j => lerp(g[j], col[j], 0.5) * 0.98), C = [...c, 0.85], M = [...c, 0.65], E = [...c, 0], n = P.length;
+      cnt[0]++; if (Math.max(...c.map((v, j) => Math.abs(v - g[j]))) < 0.05) return; cnt[1]++;   // (next to the ground's own colour: not seen from the road, not drawn)
+      const b = tile(0, x0, z0);
       // (the heights: the drawn ground's; on the road's own verge, laid over the drawn ground, the plane through the patch's corners)
       const off = P.map(p => p[1] - caGround(p[0], p[2])), lo = Math.min(...off), verge = Math.max(...off) - lo > 0.06 || lo > 0.15, pl = verge ? plane(ctr, P) : null, rr = Math.max(...P.map(p => Math.hypot(p[0] - x0, p[2] - z0)));
       const Y = (x, z) => pl ? pl[0] + pl[1] * (x - x0) + pl[2] * (z - z0) + 0.05 : caGround(x, z) + 0.09, ring = (f) => P.map(p => { const x = x0 + (p[0] - x0) * f, z = z0 + (p[2] - z0) * f; return [x, Y(x, z), z]; });
-      const O = ring(1.3), I = rr > 1.1 ? ring(0.6) : null, c1 = [x0, Y(x0, z0) + 0.01, z0];
-      for (let q = 0; q < n; q++) { const r = (q + 1) % n; if (!I) { b.triUp(c1, O[q], O[r], [C, E, E], [uv(c1), uv(O[q]), uv(O[r])]); continue; }   // (a small one without the middle ring)
+      const O = ring(1.12), I = rr > 5 ? ring(0.6) : null, c1 = [x0, Y(x0, z0) + 0.01, z0];
+      for (let q = 0; q < n; q++) { const r = (q + 1) % n; if (!I) { b.triUp(c1, O[q], O[r], [C, E, E], [uv(c1), uv(O[q]), uv(O[r])]); continue; }   // (a small one without the middle ring: 7 faces, not 35; there are some ten thousand of them)
         b.triUp(c1, I[q], I[r], [C, M, M], [uv(c1), uv(I[q]), uv(I[r])]); b.triUp(I[q], O[q], O[r], [M, E, E], [uv(I[q]), uv(O[q]), uv(O[r])]); b.triUp(I[q], O[r], I[r], [M, E, M], [uv(I[q]), uv(O[r]), uv(I[r])]); }
     };
     const mak = L.llTex && L.llTex.makadam; if (mak) L.llMak = { taken,
@@ -192,8 +194,8 @@
     return () => {   // (after the last layer: js/world-llogara-faza3.js, L.pre)
       BT.mehka = null; L.llMak = null; k.scen = scen; let n = 0;
       [grit, mak].forEach((map, w) => { if (!maps[w].size) return; const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 - w, polygonOffsetUnits: -2 - 2 * w });
-        for (const g of maps[w].values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = w ? 'llMakadam' : 'rob'; m.userData.lj = true; if (!w) m.userData.rob = true; m.receiveShadow = true; m.renderOrder = 1 + w; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); n++; } });
-      if (k.out.llogara) k.out.llogara.softGround = n; };
+        for (const g of maps[w].values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = w ? 'llMakadam' : 'rob'; m.userData.lj = m.userData.llSoft = true; if (!w) m.userData.rob = true; m.receiveShadow = true; m.renderOrder = 1 + w; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); n++; } });
+      if (k.out.llogara) { k.out.llogara.softGround = n; k.out.llogara.softPatches = cnt; } };
   }
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);

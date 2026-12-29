@@ -53,7 +53,7 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
   - **Pregled cele proge, 24. 12. 2026** (pogled za avtom, VISOKA, na 50 m v obe smeri, podnevi; dež in noč na šestih mestih): lebdenja, lukenj in predmetov na cesti ni. Temna plošča ob zidu pri 4.400 m so stopnice 1189458327, svetle lise na oddaljenem pobočju pri 6.950 m so daljna obala. Ponoči je snop žarometov na klancu (800 in 3.400 m) vodoravno odrezan; pri 800 m je na osnovi enako, torej iz skupne kode. Tu ni spremenjeno.
   - **Obremenitev nad NIZKO** (`LOOK.lite` v `js/world-llogara.js`, samo ta proga; NIZKA ima skupni `treeLod`): drevesa dlje od 65 m in nizke rastline ter kamni dlje od 60 m od kamere imajo lažjo obliko, v senci je vsaka okrogla gruča krošnje raven šesterokotnik, visoka pa dvojna piramida. Rob krošenj v sencah je zato bolj oglat. Meritev 26. 12. 2026 (`perf.test.mjs --h0`, `main` → ta veja, največ): VISOKA 271 → 262 klicev in 1.530 → 891 tisoč oglišč, SREDNJA 221 → 235 in 917 → 675 tisoč, NIZKA 202 → 203 in 574 → 569 tisoč.
   - **Lise in ustja poti, 24. 12. 2026** (P312, iz pregleda P307). Samo videz: os, širine, višine in rob trka so enaki.
-    - *Lise ob cesti*: robovi poti iz `js/world-llogara-obcestje.js` so mehki (`fadeSoil`). Lise golih tal iz skupnih plasti (`js/world-chase-bt6.js`, `bt28`, `bt69`) ostanejo z ostrim robom; mehke bodo, ko jih skupne datoteke rišejo v mrežo `tlaLlogara`.
+    - *Lise ob cesti*: robovi poti iz `js/world-llogara-obcestje.js` so mehki (`fadeSoil`). Lise golih tal iz skupnih plasti (`bt6`, `bt28`, `bt69`) imajo od sedmega kroga (K1180) mehak rob (`BT.mehka`).
     - *Odrezane poti* (98, 2.184, 2.700, 2.886, 3.284, 3.766, 5.195 in 5.257 m): trak se je končal pravokotno na svojo os, zato je konec ležal poševno na bankini. Zdaj sega pod asfalt in se po vsej širini konča ob njegovem robu, makadam pa se ob straneh prelije v travo.
     - *Živali ob cesti*: `ovira` (`js/world-llogara-obcestje.js`) mehke lise vpiše v `brezSkal`, da bi živali ostale na mestih; deluje šele s skupnimi datotekami.
     - Pri 7.400 m desno poti ni: svetla ploskev za ograjo je skala. Bele plošče pri 300, 600, 900 in 5.300 m ter skala pri 4.600 m so skale (d15-skale) in niso spremenjene.
@@ -74,3 +74,13 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
   - Merilna hišica ob startu (del igre, ne kraja) ima posivel les kot hiše, brez oranžne in modre.
   - Stranske makadamske ceste (OSM `surface`): rob in daljni konec nista več rjava črta, prehod gre naravnost v barvo tal.
   - Pešpoti (OSM `surface=dirt` in `ground`) imajo na golem apnencu do 60 % barve okoliških tal; delež je ocena.
+- **Videz bližje resnici, sedmi krog, 29. 12. 2026** (K1180; `js/world-llogara.js`, `js/world-llogara-faza3.js`, `js/world-llogara-obcestje.js`). Deset najšibkejših mest s slik s kamere za avtom (NIZKA in VISOKA; suho, dež, zima). Os, širine, višine, rob trka in vožnja so enaki.
+  - *Lise golih tal* ob vsej progi so bile oglate in živih barv; zdaj proti robu izginejo in so na pol v barvi tal pod njimi. Lise, ki se od tal komaj ločijo, se ne rišejo.
+  - *Stranske makadamske poti in parkirišča* nosijo skupno sliko makadama z mehkim robom (prej gladki pasovi, pri 5200 in 6450 m modrikasti); v dežju potemnijo, pozimi so pod snegom.
+  - *Zima*: grmi (prej rožnati) in jelke (prej rdečerjave) so beli in zeleni; poletni odtenek primerkov se pozimi odšteje (`winterTint`).
+  - *Bori*: blazine krošnje imajo osem čopov, izmenično daljših in svetlejših ter krajših in temnejših (101 ploskev na drevo, prej 89).
+  - *Daljna pobočja*: ena majhna slika makije in skale čez daljni pogled in dolino, brez dodatnega klica risanja. Rišejo se za bližnjo okolico, zato se skrito ne riše dvakrat.
+  - *Hiše*: temne rege med deskami lesenega nadstropja; *stopnice* ob poti: en odtenek na stopnico; *najtemnejše skale* malo svetlejše.
+  - *Meritev* (programsko risanje, 960×540, 40 parov na mesto, mediana veja/osnova): VISOKA −2,5 do +3,8 %, NIZKA −0,4 do +8,9 %; osnova proti osnovi do ±2,6 %. Klicev risanja 3 do 5 več.
+  - *Viri*: OSM (`surface` poti), Copernicus DEM, Sentinel-2; novih virov ni. *Ocena*: širina desk (0,42 m), odtenki, velikost lis makije, oblika čopov.
+  - *Ostaja v skupnih datotekah*: kremast pas makadama pod snegom za ograjo pri 6450 m (`js/render-cesta.js`), svetel pravokotnik postajališča pri 3950 m (barve mreže tal), odrezan bel nasip pluga pri 5700 in 7100 m ter rožnat pas ob zidu pri 4300 m (`js/world-sneg.js`). *Odprto vprašanje*: barva opečnatih streh hiš.
