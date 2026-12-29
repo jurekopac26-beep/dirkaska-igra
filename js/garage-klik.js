@@ -43,31 +43,17 @@ window.GarageKlik = (() => {
     // (the garage's saved state is another object after a load: always asked for)
     const S = P.S = { get cars() { return W.S.cars; }, get car() { return W.S.car; }, get money() { return W.S.money; } }, car = () => S.cars[S.car], nm = (p) => Lang.L ? Lang.L(p) : p[0]; P.car = car; P.nm = nm;
     const _d = new T.Vector3(), scr = () => { const c = G.renderer.domElement; return [c.clientWidth, c.clientHeight]; };
-    P.carBox = () => { const c = G._dbg.carBox(); return new T.Box3(new T.Vector3(c.x0, c.bot, -c.hw), new T.Vector3(c.x1, c.top, c.hw)); }; P.moving = () => !!G._dbg.rest.tw;
+    P.carBox = () => G.bodyBox(); P.moving = () => G.moving;
     const _v = new T.Vector3();
     P.scr = scr;
     P.toScreen = (p) => { const c = G.renderer.domElement; _v.copy(p).project(G.camera); return [(_v.x * 0.5 + 0.5) * c.clientWidth, (0.5 - _v.y * 0.5) * c.clientHeight, _v.z]; };
 
-    /* ---------------- the points of the parts on the car (the pins): a ray down or from the side onto the car's own shape ---------------- */
-    const _r = new T.Raycaster(), box = new T.Box3();
-    P.points = () => {
-      const cv = G.cur, g = cv.v.grp, o = {}; cv.root.updateMatrixWorld(true); const b = P.carBox(), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3());
-      const ms = []; g.traverseVisible(m => { if (m.isMesh && m.geometry && m.geometry.attributes.position) ms.push(m); });   // (no sprites: their ray needs the camera)
-      const ray = (x, y, z, dx, dy, dz) => { _r.set(new T.Vector3(x, y, z), new T.Vector3(dx, dy, dz)); const h = _r.intersectObjects(ms, false)[0]; return h ? h.point.clone() : null; };
-      const pt = (p, x, y, z, nx, ny, nz) => ({ p: p || new T.Vector3(x, y, z), n: new T.Vector3(nx, ny, nz).normalize() }), X = (k) => c.x + k * s.x;
-      const top = (k, z) => pt(ray(X(k), b.max.y + 3, c.z + (z || 0) * s.z, 0, -1, 0), X(k), b.max.y, c.z, 0, 1, 0);
-      const side = (k, h, q) => pt(ray(X(k), b.max.y * h, c.z + q * 4, 0, 0, -q), X(k), b.max.y * h, c.z + q * s.z / 2, 0, 0, q);
-      o.hauba = top(0.3); o.streha = top(-0.1); o.prtljaznik = top(-0.42); o.krilo = top(-0.47);
-      for (const [k, q] of [['D', 1], ['L', -1]]) { o['vrata' + k] = side(0, 0.5, q); o['steklo' + k] = side(-0.02, 0.84, q); o['prag' + k] = side(0, 0.2, q); }
-      o.spredaj = pt(ray(b.max.x + 4, b.max.y * 0.4, c.z, -1, 0, 0), b.max.x, b.max.y * 0.4, c.z, 1, 0, 0); o.zadaj = pt(ray(b.min.x - 4, b.max.y * 0.45, c.z, 1, 0, 0), b.min.x, b.max.y * 0.45, c.z, -1, 0, 0);
-      o.lucD = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z + s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z + s.z * 0.34, 1, 0, 0.15); o.lucL = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z - s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z - s.z * 0.34, 1, 0, -0.15);
-      o.kolesa = cv.wheels.map(w => { const q = Math.sign(w.z) || 1; return { p: g.localToWorld(new T.Vector3(w.x, w.y, w.z + q * (w.wd || 0.2) / 2)), n: new T.Vector3(0, 0, q), spredaj: w.x > 0, r: w.r }; });
-      // (where the hardest hit landed: the name »repair« hangs there)
-      const ud = cv.spec.skoda && cv.spec.skoda.dirka && cv.spec.skoda.dirka.udarci;
-      if (ud && ud.length) { const u = ud.reduce((a, e) => e.amt > a.amt ? e : a), q = g.localToWorld(new T.Vector3(u.lz, b.max.y * 0.42, u.lx)), bok = Math.abs(u.lz) < 0.34 * s.x, k = Math.sign(bok ? u.lx : u.lz) || 1;
-        o.skoda = bok ? pt(ray(q.x, q.y, c.z + k * 4, 0, 0, -k), q.x, q.y, q.z, 0, 0, k) : pt(ray(c.x + k * 5, q.y, q.z, -k, 0, 0), q.x, q.y, q.z, k, 0, 0); }
-      o.box = b; return o;
-    };
+    // the wheels (the middle of the outer face, where it looks, the radius) and the tail of the car, in the room
+    P.kolesa = () => { const cv = G.cur, g = cv.v.grp; cv.root.updateMatrixWorld(true);
+      return cv.wheels.map(w => { const q = Math.sign(w.z) || 1; return { p: g.localToWorld(new T.Vector3(w.x, w.y, w.z + q * (w.wd || 0.2) / 2)), n: new T.Vector3(0, 0, q), r: w.r }; }); };
+    P.zadaj = () => { const b = P.carBox(); return { p: new T.Vector3(b.min.x, b.max.y * 0.45, (b.min.z + b.max.z) / 2), n: new T.Vector3(-1, 0, 0) }; };
+    // the car's rectangle on the screen [x0, y0, x1, y1]
+    P.okvir = () => { const b = P.carBox(), o = [1e9, 1e9, -1e9, -1e9], q = new T.Vector3(); for (let i = 0; i < 8; i++) { const a = P.toScreen(q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); o[0] = Math.min(o[0], a[0]); o[1] = Math.min(o[1], a[1]); o[2] = Math.max(o[2], a[0]); o[3] = Math.max(o[3], a[1]); } return o; };
     // is the point turned to the camera (and by how much)
     P.faces = (q) => _d.copy(G.camera.position).sub(q.p).normalize().dot(q.n);
 
@@ -123,11 +109,11 @@ window.GarageKlik = (() => {
       const q = zarek.intersectObjects(ms, false)[0]; if (!q || !q.face) return false; const c = q.object.geometry.attributes.color, i = q.face.a, b = P.carBox();
       return q.point.y > b.min.y + (b.max.y - b.min.y) * 0.58 && c.getX(i) * 0.3 + c.getY(i) * 0.6 + c.getZ(i) * 0.1 < 0.17; };
     // (a finger just beside the car: the nearest part within 24 px)
-    const zadetek = (x, y) => { for (const r of [0, 12, 24]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; } return null; };
-    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; let el = h.el || PART[h.key]; const yes = (e) => EL[e] && W.shows(e, S.car);
+    const zadetek = (x, y) => { const o = P.okvir(), m = 40 + 0.12 * (o[2] - o[0]), blizu = x > o[0] - m && x < o[2] + m && y > o[1] - m && y < o[3] + m; for (const r of blizu ? [0, 12, 24] : [0]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; } return null; };
+    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[e] && W.shows(e, S.car);
       if (!el && steklo(x, y)) el = 'zatemnitev';
-      if (MALI[el]) { const k = P.points().kolesa.find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
-        el = k ? 'platisca' : el === 'auspuh' && P.faces(P.points().zadaj) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
+      if (MALI[el]) { const k = P.kolesa().find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
+        el = k ? 'platisca' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
       return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
     const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
     // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
@@ -136,7 +122,7 @@ window.GarageKlik = (() => {
     // (a disc whose face looks away from the camera is hidden; also while the player turns the camera)
     const v0 = new T.Vector3(), v1 = new T.Vector3(); const vidna = () => { let d = false; for (const m of krogi) if (m && m.userData.on) { m.updateWorldMatrix(true, false); v0.set(0, 0, 0).applyMatrix4(m.matrixWorld); v1.set(0, 0, 1).applyMatrix4(m.matrixWorld).sub(v0); const v = v1.dot(v0.multiplyScalar(-1).add(G.camera.position)) > 0; if (m.visible !== v) { m.visible = v; d = true; } } if (d) G.redraw(); };
     P.vidna = vidna;
-    P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = m.userData.on = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.points().kolesa;
+    P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = m.userData.on = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.kolesa();
       // (the wheels on the car's far side, seen under it, are not outlined: vidna)
       if (all && (KAZE[el] || el) === 'platisca') { cv.wheels = all.map((w, i) => Object.assign({}, w, { obj: krog(kol[i], i) })); vidna(); }
       G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
@@ -250,7 +236,7 @@ window.GarageKlik = (() => {
     root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
     // klik na avto: del pod prstom (tudi pri odprtem meniju); klik mimo avta zapre majhno ploskev
     let prst = [0, 0]; document.addEventListener('pointerdown', (e) => { prst = [e.clientX, e.clientY]; }, true);
-    const katero = () => { let d = 1e9, b = 1; P.points().kolesa.forEach((w, i) => { if (w.n.dot(G.camera.position.clone().sub(w.p)) < 0) return; const q = P.toScreen(w.p), r = Math.hypot(q[0] - prst[0], q[1] - prst[1]); if (r < d) { d = r; b = i; } }); return b; };   // kolo, ki ga je igralec kliknil (samo z vidne strani)
+    const katero = () => { let d = 1e9, b = 1; P.kolesa().forEach((w, i) => { if (w.n.dot(G.camera.position.clone().sub(w.p)) < 0) return; const q = P.toScreen(w.p), r = Math.hypot(q[0] - prst[0], q[1] - prst[1]); if (r < d) { d = r; b = i; } }); return b; };   // kolo, ki ga je igralec kliknil (samo z vidne strani)
     // drugi dotik istega dela naredi, kar je prej naredil dotik v garaži: vrata, pokrov in prtljažnik se odprejo ali zaprejo, žarometa se
     // prižgeta ali ugasneta, šipa gre dol ali gor (pod pokrovom motorja pogled na motor, js/garage.js)
     const drugic = (h) => {
@@ -277,7 +263,7 @@ window.GarageKlik = (() => {
     // sličice vnaprej: ko garaža miruje, ena za drugo (najprej prvi del vsake skupine), da so ob odprtju menija že narisane
     let naprej = [], caka = 0, mir = 0; const vnaprej = () => { const M = moji().filter(g => g[0] !== 'servis' && g[0] !== 'barva'), v = []; for (let i = 0; i < 12; i++) for (const g of M) if (g[2][i]) v.push(g[2][i]); naprej = v.flatMap(e => P.options(e).map(o => [e, o.k])); caka = mir = 0; };
     const slicica = () => { const t = performance.now(); if (!naprej.length || G.busy || P.moving()) { mir = t; return; } if (t - mir < 500 || (caka && t - caka < 6000)) return; const [e, k] = naprej.shift(); caka = t; P.pic(e, k, () => { caka = 0; }, 3); };
-    const premeri = () => { const p = nacin; velikost(); if (nacin !== p) risi(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
+    const premeri = () => { if (!G.renderer.domElement.clientHeight) return; const p = nacin; velikost(); if (nacin !== p) risi(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
     const trak = $('g-demo'); if (trak) new MutationObserver(() => premeri()).observe(trak, { attributes: true, attributeFilter: ['class'] });   // (današnji trak na vrhu se zapre z ✕: gumbi pod njim gredo više)
     velikost(); risi(); kam(0); vnaprej();
     return { st, el, root, del, zapri, meni, izberi, kupi, act, kam, risi, moji, tap, zaseden, premeri, prostor: () => okno(st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'), step() { P.vidna(); vsak(); slicica(); }, get nacin() { return nacin; } };

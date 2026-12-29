@@ -1050,7 +1050,7 @@
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
   const BAY_TAGS = false;   // (N20: over the bay no tags and no lines: »ko kliknes haubo zbrisi napise in crte ki povezujejo napise in elemente.«)
   // (the free part of the screen for the camera over the bay: under the top buttons, over the cars' buttons or an open menu's top)
-  function bayRoom() { if (!G.bayFree) return; const o = klik() && GarageKlik.M.prostor(); if (o) { G.bayFree(o[1], o[3]); return; } let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
+  function bayRoom() { if (!G.bayFree) return; if (klik()) { if (hoodView || !UFREE.set) { const o = GarageKlik.M.prostor(); UFREE.set = true; G.bayFree(o[1], o[3]); } return; } let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
   const UFREE = { top: 122, bot: 0 };
   let bayBox = null, baySig = '';
   function bayTags() {
