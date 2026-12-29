@@ -1,6 +1,6 @@
 /* Trams that run on their rails in a race with traffic (the user's wish, 29. 12. 2026, Zürich). No DOM, no three.js in the first part (Tramvaj.Net: the
    simulation; js/core.js, Traffic, calls it: new Net at the end of its constructor, step before its own _order, proxies after it); the second part
-   (Tramvaj.section, .shell) is the shape of the tram, shared by the trams in motion (js/render.js) and the standing ones (js/world-zurich.js).
+   (Tramvaj.shape) is the shape of the tram, shared by the trams in motion (Tramvaj.view, for js/render.js) and the standing ones (js/world-zurich.js).
    Loaded before js/core.js. A track without an entry in Tramvaj.NET has no trams and its traffic draws no number more than before.
 
    The routes are pieces of the city's tram lines within 150 m of the race road (tools/zurich/tram-omrezje.js, OSM: the right track, turnouts, direction
@@ -288,6 +288,68 @@ var Tramvaj = (function () {
     for (let k = 0; k < NS; k++) { const A = J[NS - k], B = J[NS - 1 - k], ya = hf(A[0], A[1]), yb = hf(B[0], B[1]), l = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1, c = (A[0] - B[0]) / l, s = (A[1] - B[1]) / l, x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, y = (ya + yb) / 2, gr = (ya - yb) / l;
       const W = p => [x + c * p[0] - s * p[2], y + gr * p[0] + p[1], z + s * p[0] + c * p[2]], q = (a, b, d, e, col, inn) => g.quadO(W(a), W(b), W(d), W(e), col, W(inn));
       shape(k, 1, q); if (k === 2 && wire) pantograph(wire, q); } }
-  return { NET, Net, lay, shape, pantograph, stand, lenOf, COL, END, MID, SUS, LEN, WID, HGT, BOG, NS };
+  // ---- the picture (js/render.js, setupRoad and updateRoad): the trams of a race's Net and the gates in the barrier. Near trams (up to NEAR of
+  // them) are one skinned mesh each, a bone for each section: one draw call a tram; the others one instanced mesh of plain bodies; the gates one more
+  const NEAR = 3, NEAR_D = 130, FAR_D = 420;
+  // the points of a shape: position, normal, colour, the section it is on, its light (> 0 a window lit from inside at night, < 0 a lamp of its own colour)
+  function points(kinds, lod, wire) {
+    const P = [], N = [], C = [], K = [], L = [];
+    for (const k of kinds) { const l = lenOf(k), q = (a, b, c, d, col, inn) => {
+      let ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const n = Math.hypot(nx, ny, nz); if (n < 1e-9) return;
+      const mx = (a[0] + b[0] + c[0] + d[0]) / 4, out = nx * (mx - inn[0]) + ny * ((a[1] + b[1] + c[1] + d[1]) / 4 - inn[1]) + nz * ((a[2] + b[2] + c[2] + d[2]) / 4 - inn[2]) >= 0, s = (out ? 1 : -1) / n, cab = k === 0 && mx > l / 2 - 1.85;
+      const e = col === COL.GL ? (cab ? 0.1 : k === NS - 1 && mx < 1.85 - l / 2 ? 0.7 : 1) : col === COL.DR ? 0.9 : col === COL.AM && lod > 0 || col === COL.HL || col === COL.TL ? -1 : 0;
+      for (const p of out ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) { P.push(p[0], p[1], p[2]); N.push(nx * s, ny * s, nz * s); C.push(col[0], col[1], col[2]); K.push(Math.max(0, k)); L.push(e); } };
+      shape(k, lod, q); if (k === 2) pantograph(wire, q); }
+    return { P, N, C, K, L };
+  }
+  function view(THREE, race, world) {
+    const net = race.tf.trams, tY = world.tramY, grp = new THREE.Group(), uN = { value: 0 }, T = net.T, geos = [], mats = [];
+    const geo = (D, skin) => { const g = new THREE.BufferGeometry(), at = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); at('position', D.P, 3); at('normal', D.N, 3); at('color', D.C, 3); at('aLit', D.L, 1);
+      if (skin) { const I = new Uint8Array(D.K.length * 4), W = new Float32Array(D.K.length * 4); D.K.forEach((k, i) => { I[i * 4] = k; W[i * 4] = 1; }); g.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); } geos.push(g); return g; };
+    const mat = (skin) => { const m = new THREE.MeshPhongMaterial({ vertexColors: true, skinning: skin, shininess: 45, specular: 0x2c2c2c });
+      m.onBeforeCompile = (sh) => { sh.uniforms.uTmN = uN; sh.vertexShader = 'attribute float aLit; varying float vTmL;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTmL = aLit;');
+        sh.fragmentShader = 'uniform float uTmN; varying float vTmL;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vTmL > 0.0 ? vec3(1.0, 0.86, 0.62) * (vTmL * uTmN * 0.72) : diffuseColor.rgb * (-vTmL * (0.3 + 0.9 * uTmN));'); };
+      m.customProgramCacheKey = () => 'tram-1'; mats.push(m); return m; };
+    // (the wire hangs 6.3 m over the rail)
+    const gN = geo(points([0, 1, 2, 3, 4, 5, 6], 2, 6.3), true), mN = mat(true), mF = mat(false), idn = new THREE.Matrix4(), near = [];
+    for (let i = 0; i < NEAR; i++) { const B = []; for (let k = 0; k < NS; k++) { const b = new THREE.Bone(); b.matrixAutoUpdate = false; B.push(b); }
+      const m = new THREE.SkinnedMesh(gN, mN); m.bindMode = 'detached'; m.bind(new THREE.Skeleton(B, B.map(() => new THREE.Matrix4())), idn); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; grp.add(m); near.push({ m, B, t: null }); }
+    const inst = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.count = 0; o.visible = false; grp.add(o); return o; };
+    const far = inst(geo(points([-1], 0), false), mF, net.trams.length * NS);
+    // the gates: for each 2 m of a gap a red and white board (sunk into the ground when it opens), at both ends a post with a red lamp, blinking while a tram is about to cross
+    const G = { P: [], N: [], C: [], K: [], L: [] }, red = [0.78, 0.07, 0.06], wht = [0.9, 0.9, 0.88], quad = (a, b, c, d, n, col) => { for (const p of [a, b, c, a, c, d]) { G.P.push(...p); G.N.push(...n); G.C.push(...col); G.L.push(0); } };
+    for (let i = 0; i < 4; i++) { const x0 = -0.5 + i / 4, x1 = x0 + 0.25, c = i % 2 ? wht : red; quad([x0, 0, 0.5], [x1, 0, 0.5], [x1, 1, 0.5], [x0, 1, 0.5], [0, 0, 1], c); quad([x1, 0, -0.5], [x0, 0, -0.5], [x0, 1, -0.5], [x1, 1, -0.5], [0, 0, -1], c); quad([x0, 1, 0.5], [x1, 1, 0.5], [x1, 1, -0.5], [x0, 1, -0.5], [0, 1, 0], c); }
+    quad([0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, -0.5], [0.5, 1, 0.5], [1, 0, 0], wht); quad([-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0.5], [-0.5, 1, -0.5], [-1, 0, 0], red);
+    const GL = [], at = (i, o) => { i = (i + T.N) % T.N; return [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o]; };
+    for (const g of net.gates) { const A = [], b = g.sd > 0 ? T.br : T.bl; for (let i = g.i0; i <= g.i1; i++) A.push(at(i, g.sd * (b[(i + T.N) % T.N] + 0.35))); GL.push({ g, A, x: A[A.length >> 1][0], z: A[A.length >> 1][2] }); }
+    const boards = inst(geo(G, false), mF, GL.reduce((n, q) => n + q.A.length + 1, 0));
+    const M = new THREE.Matrix4(), e = M.elements, BK = []; for (let k = 0, u = 0; k < NS; k++) { BK.push(u + lenOf(k) / 2); u += lenOf(k); }   // (the sections' middles, m behind the nose)
+    const V = [], st = { near: 0, far: 0, calls: 0 };
+    // (a section: its middle, its heading, its slope along the rails, its scale)
+    const pose = (el, t, k, lx) => { const S = t.S[k], Y = tY[t.ri], n = Y.length - 1, h = u => { u = clamp(u, 0, n); const i = Math.min(n - 1, Math.floor(u)); return Y[i] + (Y[i + 1] - Y[i]) * (u - i); }, l = S.len, u = t.u - BK[k], ya = h(u + l / 2), yb = h(u - l / 2), sl = Math.atan2(ya - yb, l), cp = Math.cos(sl), sp = Math.sin(sl), c = Math.cos(S.h), s = Math.sin(S.h);
+      el[0] = c * cp * lx; el[1] = sp * lx; el[2] = s * cp * lx; el[3] = 0; el[4] = -c * sp; el[5] = cp; el[6] = -s * sp; el[7] = 0; el[8] = -s; el[9] = 0; el[10] = c; el[11] = 0; el[12] = S.x; el[13] = (ya + yb) / 2; el[14] = S.z; el[15] = 1; };
+    // o: cx, cz the camera; night 0..1; wet 0..1; glows (Render's lamps), rl their strength, time
+    function update(o) {
+      uN.value = o.night; for (const m of [mN, mF]) { m.shininess = o.wet > 0.1 ? 90 : 45; m.specular.setScalar(o.wet > 0.1 ? 0.42 : 0.17); }
+      V.length = 0; for (const t of net.trams) if (t.on) { let d = 1e9; for (const s of t.S) d = Math.min(d, Math.hypot(s.x - o.cx, s.z - o.cz)); if (d < FAR_D) V.push([d, t]); } V.sort((a, b) => a[0] - b[0]);
+      let nf = 0, nn = 0; for (const n of near) n.t = null;
+      for (const [d, t] of V) { const y = pose;
+        if (nn < NEAR && d < NEAR_D) { const n = near[nn++]; n.t = t; for (let k = 0; k < NS; k++) y(n.B[k].matrixWorld.elements, t, k, 1); }
+        else for (let k = 0; k < NS; k++) { y(e, t, k, t.S[k].len + (k < NS - 1 ? 0.5 : 0)); far.setMatrixAt(nf++, M); }
+        // the lamps: two white ones at the front by day too, faint; red at the back, brighter as it brakes
+        if (o.glows && d < 260) for (const [k, m] of [[0, 1], [NS - 1, -1]]) { y(e, t, k, 1); const S = t.S[k]; for (const sd of [-0.75, 0.75]) { const lx = m * (END / 2 - 0.1), wx = e[12] + e[0] * lx + e[4] * 0.81 + e[8] * sd, wy = e[13] + e[1] * lx + e[5] * 0.81, wz = e[14] + e[2] * lx + e[6] * 0.81 + e[10] * sd;
+          if ((o.cx - S.x) * Math.cos(S.h) * m + (o.cz - S.z) * Math.sin(S.h) * m < 0) continue;
+          if (!k) o.glows.add(wx, wy, wz, o.night > 0.05 ? 1.15 : 0.7, 1, 0.95, 0.82, o.night > 0.05 ? 0.42 * o.rl : 0.3); else o.glows.add(wx, wy, wz, t.a < -0.35 || t.v < 0.1 ? 1.2 : 0.85, 1, 0.12, 0.07, t.a < -0.35 || t.v < 0.1 ? 0.75 : o.night > 0.05 ? 0.32 * o.rl : 0); } } }
+      for (const n of near) n.m.visible = !!n.t; far.count = nf; far.visible = nf > 0; if (nf) far.instanceMatrix.needsUpdate = true;
+      let nb = 0; for (const q of GL) { if (Math.hypot(q.x - o.cx, q.z - o.cz) > 300) continue; const op = q.g.o, h = 0.98 * (1 - op * op * (3 - 2 * op)), A = q.A;
+        const put = (ax, ay, az, bx, by, bz, hh, w) => { const l = Math.hypot(bx - ax, bz - az) || 1, c = (bx - ax) / l, s = (bz - az) / l; e[0] = bx - ax; e[1] = by - ay; e[2] = bz - az; e[3] = 0; e[4] = 0; e[5] = hh; e[6] = 0; e[7] = 0; e[8] = -s * w; e[9] = 0; e[10] = c * w; e[11] = 0; e[12] = (ax + bx) / 2; e[13] = (ay + by) / 2; e[14] = (az + bz) / 2; e[15] = 1; boards.setMatrixAt(nb++, M); };
+        if (h > 0.02) for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
+        for (const p of [A[0], A[A.length - 1]]) { put(p[0] - 0.09, p[1], p[2], p[0] + 0.09, p[1], p[2], 1.75, 0.18); if (o.glows && (q.g.w || op > 0) && (o.time * 1.6 + (p === A[0] ? 0 : 0.5)) % 1 < 0.5) o.glows.add(p[0], p[1] + 1.8, p[2], 1.9, 1, 0.1, 0.05, 1); } }
+      boards.count = nb; boards.visible = nb > 0; if (nb) boards.instanceMatrix.needsUpdate = true;
+      st.near = nn; st.far = nf / NS; st.boards = nb;
+    }
+    return { grp, update, st, near, far, boards, dispose() { for (const n of near) n.m.skeleton.dispose(); far.dispose(); boards.dispose(); geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
+  }
+  return { NET, Net, lay, shape, pantograph, stand, view, lenOf, COL, END, MID, SUS, LEN, WID, HGT, BOG, NS };
 })();
 if (typeof module !== 'undefined') module.exports = Tramvaj;
