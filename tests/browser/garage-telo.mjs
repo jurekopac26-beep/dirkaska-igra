@@ -92,9 +92,16 @@ try {
   const fitOf = () => page.evaluate(() => { const D = Garage3D._dbg, L = D.FIT.log, st = (k) => L.find(q => q.step === k) || {}, all = (k) => L.filter(q => q.step === k);
     return { log: L.map(q => q.step).join(), plan: st('plan'), put: st('put').where, puts: all('put').map(q => q.where).sort().join(), swaps: all('swap').length, offs: all('off').length,
       jobs: (st('plan').jobs || []).map(j => j.arm + ':' + j.src + ':' + j.mode + (j.virt ? ':virt' : '')).join(), old: st('swap').old, parked: D.fx.parked, cart: D.cart, cartB: D.cartB, lamp: D.FIT.lamp, chip: document.getElementById('g-chip').textContent }; });
-  // (a part off the trolley by one arm, roka 1's gripper: the trolley in and parked, the new part taken off it and onto the car in the old one's
-  // place, the old one laid onto it, the trolley out, empty; the arms parked; nothing off a shelf nor out of a drawer)
-  const TROLLEY = 'plan,cart.in,cart.parked,grab,swap,put,cart.out', trolley = (f) => f.log === TROLLEY && !f.plan.regal && !f.plan.drawer && f.plan.arm === 0 && f.plan.tool === 'gripper' && f.puts === 'cart' && f.swaps === 1 && f.parked && !f.lamp && !!f.cart && !f.cart.on && f.cart.load === 0;
+  // (a part off the trolley, roka 1's gripper at the car, nothing off a shelf nor out of a drawer, the arms parked, the trolley out empty:
+  // - TROLLEY: a part the car does not draw as an object of its own: the trolley in and parked, the new part (its case) taken off it and
+  //   onto the car in the old one's place, the old one laid onto it, the trolley out;
+  // - realFit: one it does draw so (its lamps, brake discs, callipers, stickers, the light under it): the real part, never the grey case:
+  //   roka 1 takes the old one off, roka 2 the new one off the trolley, they pass each other, the new one goes on, the old one onto the
+  //   trolley; far: the far side's one too (lamps, callipers, the light under the car); lights: the car's lights blink at the end)
+  const offCart = (f) => !f.plan.regal && !f.plan.drawer && f.plan.arm === 0 && f.plan.tool === 'gripper' && f.swaps === 1 && f.parked && !!f.cart && !f.cart.on && f.cart.load === 0;
+  const TROLLEY = 'plan,cart.in,cart.parked,grab,swap,put,cart.out', trolley = (f) => f.log === TROLLEY && offCart(f) && f.puts === 'cart' && !f.plan.lamp;
+  const realFit = (f, far, lights) => f.log === 'plan,cart.in,cart.parked,old.out,pod.out,pass,swap,fit,' + (far ? 'far,' : '') + 'pod.back,' + (lights ? 'lights,' : '') + 'cart.out' && offCart(f)
+    && f.plan.lamp && f.plan.real && f.old === 'real' && !!f.lamp && f.lamp.hood && f.lamp.pass && f.lamp.back && f.lamp.hold2 && f.lamp.far === !!far;
 
   // 0. a fresh garage: the real profile (the career's, odlocitve denarnica-mockup 1): Kariera marked in the MOCKUP row, the career's
   // 10.000 coins and its LEV S, no reset; then the mockup's Polna igra for the rest (its own test money: 11.500, a worn LEV S)
@@ -260,10 +267,10 @@ try {
     await page.evaluate(() => __garage.buy());
     const u2 = await ui();
     T.check('bought: the KOZOROG TC for 140.000 🪙 (the veteran\'s money less 140.000), the go button now chooses it', u2.S.cars.kozorog.own && u2.S.money === vt.vm - 140000 && u2.go === 'Izberi' && u2.info.car === 'kozorog', JSON.stringify({ money: u2.S.money, go: u2.go }));
-    // (the head lamps off the trolley on a car that draws them as parts of their own (the KOZOROG): roka 1 (the near side's) takes the new pair
-    // off the parked trolley and sets it into the lamps' own seats, the old pair laid onto the trolley, out with it; KONČANO, 13 s; the yellow
-    // ones after them the same; ↺ SERIJSKO: the stock ones brought the same way)
-    const lampOk = (l, old) => trolley(l.f) && l.f.plan.hit && l.f.plan.side === 1 && old.test(l.f.old) && /KONČANO/.test(l.f.chip) && l.r.t <= 15;
+    // (the head lamps off the trolley on a car that draws them as parts of their own (the KOZOROG): roka 1 (the near side's) takes the old one
+    // off, roka 2 the new one itself off the parked trolley, it goes into the lamp's own seat, the far one after it, the old pair onto the
+    // trolley and out; they blink; KONČANO, 14 s; the yellow ones after them the same; ↺ SERIJSKO: the stock ones brought the same way)
+    const lampOk = (l) => realFit(l.f, true, true) && l.f.plan.hit && l.f.plan.side === 1 && /KONČANO/.test(l.f.chip) && l.r.t <= 15;
     { const pp = await page.evaluate(async () => { __garage.openMenu({ el: 'zarometi', key: null }); for (let i = 0; i < 80 && __garage.partPics.q; i++) await new Promise(r => setTimeout(r, 50));
         const src = [...document.querySelectorAll('#g-menu [data-tile] .pi img.pt')].map(q => q.src), n0 = __garage.partPics.n; __garage.closeMenu(); __garage.openMenu({ el: 'zarometi', key: null });
         const r = { tiles: document.querySelectorAll('#g-menu [data-tile]').length, pics: src.length, diff: new Set(src).size, again: document.querySelectorAll('#g-menu [data-tile] .pi img.pt').length, drawn: __garage.partPics.n - n0, q: __garage.partPics.q }; __garage.closeMenu(); return r; });
@@ -271,13 +278,13 @@ try {
     const lampBuy = async (n) => { await page.evaluate((n) => { __garage.openMenu({ el: 'zarometi', key: null, sel: n ? __garage.findOpt('zarometi', n) : null }); if (!n) document.querySelector('#g-menu [data-tile="0,-1"]').click(); document.querySelector('#g-menu [data-mact="' + (n ? 'buy' : 'stock') + '"]').click(); }, n);
       const r = await run(), f = await fitOf(), u = await ui(); return { r, f, u: { money: u.S.money, parts: u.S.cars.kozorog.parts } }; };
     const l1 = await lampBuy('LED');
-    T.check(`the LED head lamps on a car that draws its lamps as parts of their own (the KOZOROG): off the trolley by the near arm into their own seats, the old ones onto the trolley and out, KONČANO (${l1.r.t} s)`,
-      lampOk(l1, /^(case|real)$/) && !!l1.u.parts.zarometi, JSON.stringify(l1));
+    T.check(`the LED head lamps on a car that draws its lamps as parts of their own (the KOZOROG): the lamps themselves (no grey case) off the trolley into their own seats, the old ones onto the trolley and out, KONČANO (${l1.r.t} s)`,
+      lampOk(l1) && !!l1.u.parts.zarometi, JSON.stringify(l1));
     const l2 = await lampBuy('Yellow');
-    T.check('the yellow ones the same way: the LED ones themselves taken off and out on the trolley', lampOk(l2, /^real$/) && l2.u.parts.zarometi.join() !== l1.u.parts.zarometi.join(), JSON.stringify(l2));
+    T.check('the yellow ones the same way: the LED ones themselves taken off and out on the trolley', lampOk(l2) && l2.u.parts.zarometi.join() !== l1.u.parts.zarometi.join(), JSON.stringify(l2));
     const l3 = await lampBuy(null);
     T.check('↺ SERIJSKO: the stock ones brought the same way, the yellow ones out on the trolley; no lamp on the car\'s parts any more',
-      lampOk(l3, /^real$/) && /serijsko/i.test(l3.f.chip) && !l3.u.parts.zarometi, JSON.stringify(l3));
+      lampOk(l3) && /serijsko/i.test(l3.f.chip) && !l3.u.parts.zarometi, JSON.stringify(l3));
     // (P861, možnost A: meni luči = 4 vrste dela, brez zavihkov: serijska »✓ imaš«, tri za nakup s sliko,
     // imenom in ceno; že kupljeni (LED, Rally zgoraj) »✓ imaš«; Xenon: kupljen s kovanci, nameščen, shranjen pri tem avtu, ne pri drugih)
     { const d4 = () => page.waitForFunction(() => document.getElementById('g-menu').classList.contains('on'), null, { timeout: 3000 }).catch(() => {}).then(() => page.evaluate(() => { const m = document.getElementById('g-menu'); return { d4: m.classList.contains('d4'), bot: m.classList.contains('bot'), on: m.classList.contains('on'), tabs: m.querySelectorAll('.g-mt button').length,
@@ -298,13 +305,16 @@ try {
         && c.tiles[1].fit && /imaš/i.test(c.tiles[1].p) && /NAMEŠČENO/.test(c.buy) && Object.keys(u1.S.cars).every(id => id === 'kozorog' || !(u1.S.cars[id].parts || {}).zarometi), JSON.stringify({ pk, a, b: b.buy, c: c.tiles[1], paid: u0.S.money - u1.S.money, got, t: r.t }));
       T.check('P861 the other three lamps\' menus: four kinds each, the car\'s own first (✓ imaš), three to buy by their prices',
         new RegExp('^Brez ✓ imaš\\|Enobarvna ' + pk[2000] + '[^|]*\\|Barvna RGB ' + pk[4000] + '[^|]*\\|Tekoča mavrica ' + pk[6000], 'i').test(others[0]) && new RegExp('^Žarnice ✓ imaš\\|LED ' + pk[3000] + '[^|]*\\|LED-trak ' + pk[6000] + '[^|]*\\|OLED ' + pk[9000], 'i').test(others[1]) && new RegExp('^Oranžne žarnice ✓ imaš\\|Prozorni ' + pk[1500] + '[^|]*\\|LED ' + pk[3000] + '[^|]*\\|Tekoči ' + pk[5000], 'i').test(others[2]), JSON.stringify(others)); }
-    // (the rest of the body's and the wheels' parts the same way off the trolley (the first option of its names the shop has): the grille, the
-    // tail lamps, the light under the car, the brake callipers, the stickers, the brake discs)
-    for (const [el, names, what] of [['maska', ['Mesh', 'Honeycomb', 'Carbon', 'Chrome'], 'the grille'], ['zadnje_luci', ['Smoked', 'Clear', 'Round', 'LED strip'], 'the tail lamps'], ['luc_pod_avtom', ['Blue'], 'the light under the car'],
-      ['celjusti', ['Red'], 'the brake callipers'], ['nalepke', ['Flames'], 'the stickers'], ['zavore', ['Racing discs'], 'the brake discs']]) {
+    // (the rest of the body's and the wheels' parts off the trolley too (the first option of its names the shop has): the grille and the tail
+    // lamps, no objects of their own on this car, as a case; the light under the car, the brake callipers, the stickers and the brake discs
+    // themselves (real: [far, lights]). The brake discs bring no KONČANO chip of their own)
+    let chip0 = '';
+    for (const [el, names, what, real] of [['maska', ['Mesh', 'Honeycomb', 'Carbon', 'Chrome'], 'the grille'], ['zadnje_luci', ['Smoked', 'Clear', 'Round', 'LED strip'], 'the tail lamps'], ['luc_pod_avtom', ['Blue'], 'the light under the car', [true, true]],
+      ['celjusti', ['Red'], 'the brake callipers', [true, false]], ['nalepke', ['Flames'], 'the stickers', [false, false]], ['zavore', ['Racing discs'], 'the brake discs', [false, false]]]) {
       await page.evaluate(([el, names]) => { __garage.openMenu({ el, key: null, sel: names.map(n => __garage.findOpt(el, n)).find(Boolean) || null }); const b = document.querySelector('#g-menu [data-mact="buy"]'); if (b) b.click(); }, [el, names]);
       const r = await run(), f = await fitOf(), u = await ui();
-      T.check(`${what} on the KOZOROG: off the trolley by the near arm, the old one onto the trolley and out; bought, KONČANO (${r.t} s)`, trolley(f) && r.t <= 16 && /KONČANO/.test(f.chip) && !!u.S.cars.kozorog.parts[el], JSON.stringify({ r, f, own: u.S.cars.kozorog.parts[el] }));
+      T.check(`${what} on the KOZOROG: ${real ? 'the part itself (no grey case)' : 'its case'} off the trolley onto the car, the old one onto the trolley and out; bought${el === 'zavore' ? '' : ', KONČANO'} (${r.t} s)`,
+        (real ? realFit(f, ...real) : trolley(f) && f.old === 'case') && r.t <= 16 && (el === 'zavore' || (/KONČANO/.test(f.chip) && f.chip !== chip0)) && !!u.S.cars.kozorog.parts[el], JSON.stringify({ r, f, own: u.S.cars.kozorog.parts[el] })); chip0 = f.chip;
     }
     // (the turbo by its plan's plate (an_turbo) on a car built from the kit (the KOZOROG): the trolley in with it; roka 1's gripper lifts the
     // bonnet onto its prop, roka 2 takes the turbo off the parked trolley, sets it down onto the engine, does its four screws with the key and
