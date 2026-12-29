@@ -170,6 +170,7 @@
     for (const p of P) { const x = p[0] - mx, z = p[2] - mz, y = p[1] - my; xx += x * x; xz += x * z; zz += z * z; xy += x * y; zy += z * y; }
     const d = xx * zz - xz * xz || 1, a = (xy * zz - zy * xz) / d, b = (zy * xx - xy * xz) / d; return [my + a * (c[0] - mx) + b * (c[2] - mz), a, b]; }
   function softGround(k) {
+    const LOW = !!API.LOD && API.LOD.tier === 0, SEEN = LOW ? 0.08 : 0.05, RIM = LOW ? 1 : 1.12;   // (quality low: fewer of the faint ones and no wider than the shared builder's; they are painted over the ground, so each costs its area twice)
     const BT = API.chaseBt, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null; L.llMak = null; if (!BT || !k.root) return null;
     const maps = [new Map(), new Map()], tile = (w, x, z) => { const key = Math.floor(x / TILE[w]) + ',' + Math.floor(z / TILE[w]); let g = maps[w].get(key); if (!g) maps[w].set(key, g = new API.GB(true, true)); return g; };
     const u = k.root.userData, busy = (u.brezSkal || (u.brezSkal = { P: [] })).P, taken = (p) => busy.push(p[0], p[1], p[2]);   // (World.life keeps clear of what lay in the merged scenery: the same places taken, so the animals stay where they were)
@@ -179,12 +180,12 @@
       const x0 = ctr[0], z0 = ctr[2], own = last === x0; last = null; if (k.llOff && k.llOff(x0, z0)) return;   // (on a new car park or house: not drawn, as before)
       if (own) { taken(ctr); for (const p of P) taken(p); }
       const g = API.plGCol(x0, z0), c = [0, 1, 2].map(j => lerp(g[j], col[j], 0.5) * 0.98), C = [...c, 0.85], M = [...c, 0.65], E = [...c, 0], n = P.length;
-      cnt[0]++; if (Math.max(...c.map((v, j) => Math.abs(v - g[j]))) < 0.05) return; cnt[1]++;   // (next to the ground's own colour: not seen from the road, not drawn)
+      cnt[0]++; if (Math.max(...c.map((v, j) => Math.abs(v - g[j]))) < SEEN) return; cnt[1]++;   // (next to the ground's own colour: not seen from the road, not drawn)
       const b = tile(0, x0, z0);
       // (the heights: the drawn ground's; on the road's own verge, laid over the drawn ground, the plane through the patch's corners)
       const off = P.map(p => p[1] - caGround(p[0], p[2])), lo = Math.min(...off), verge = Math.max(...off) - lo > 0.06 || lo > 0.15, pl = verge ? plane(ctr, P) : null, rr = Math.max(...P.map(p => Math.hypot(p[0] - x0, p[2] - z0)));
       const Y = (x, z) => pl ? pl[0] + pl[1] * (x - x0) + pl[2] * (z - z0) + 0.05 : caGround(x, z) + 0.09, ring = (f) => P.map(p => { const x = x0 + (p[0] - x0) * f, z = z0 + (p[2] - z0) * f; return [x, Y(x, z), z]; });
-      const O = ring(1.12), I = rr > 5 ? ring(0.6) : null, c1 = [x0, Y(x0, z0) + 0.01, z0];
+      const O = ring(RIM), I = rr > 5 ? ring(0.6) : null, c1 = [x0, Y(x0, z0) + 0.01, z0];
       for (let q = 0; q < n; q++) { const r = (q + 1) % n; if (!I) { b.triUp(c1, O[q], O[r], [C, E, E], [uv(c1), uv(O[q]), uv(O[r])]); continue; }   // (a small one without the middle ring: 7 faces, not 35; there are some ten thousand of them)
         b.triUp(c1, I[q], I[r], [C, M, M], [uv(c1), uv(I[q]), uv(I[r])]); b.triUp(I[q], O[q], O[r], [M, E, E], [uv(I[q]), uv(O[q]), uv(O[r])]); b.triUp(I[q], O[r], I[r], [M, E, M], [uv(I[q]), uv(O[r]), uv(I[r])]); }
     };

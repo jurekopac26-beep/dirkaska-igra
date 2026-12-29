@@ -30,7 +30,7 @@
     shoulder: [0.93, 1.05, 1.18], gravel: [0.58, 0.56, 0.52],
     fans: [[0.86, 0.1, 0.1], [0.1, 0.1, 0.12], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
-    roofs: [[0.44, 0.25, 0.18], [0.38, 0.22, 0.165], [0.36, 0.36, 0.36], [0.33, 0.2, 0.155]],   // (weathered tiles and grey sheet)
+    roofs: [[0.34, 0.245, 0.2], [0.31, 0.225, 0.19], [0.36, 0.36, 0.36], [0.28, 0.205, 0.175]],   // (dull weathered tiles, the user's choice of 29. 12. 2026, and grey sheet)
     sheep: 1, portal: 0,
     // (the far slopes: the dry grass and the maquis low down, the pine forest to ~1,300 m, bare limestone from ~1,300-1,700 m on the ridges;
     // the sea: wet, the far land's water, a deep blue where the shared far view takes a look's own (irFar))
@@ -522,9 +522,11 @@
     let farT = null; const farM = [];
     // (in the rain, known here by the cloud shadows, js/render.js applyWeather: the far slopes before the near scenery, measured faster there, and the soft
     // patches, js/world-llogara-obcestje.js, take no shadows: the sun is all but out, the picture stays the same)
-    let farWet = false;
+    // (on quality low the far slopes' picture is left out in the rain: under the rain's haze little of it is seen, and it cost up to a tenth of the frame)
+    let farWet = false; const LOW = !!API.LOD && API.LOD.tier === 0;
+    function farMap(m) { const t = LOW && farWet ? null : farPic(); if (m.map !== t) { m.map = t; m.needsUpdate = true; } }
     function farOrder() { const c = out.dyn.clouds, w = !!c && c.K.value < c.k0; for (const m of farM) m.renderOrder = w ? -1 : 0.5;
-      if (w !== farWet) { farWet = w; root.traverse((m) => { if (m.userData.llSoft) m.receiveShadow = !w; }); } }
+      if (w !== farWet) { farWet = w; root.traverse((m) => { if (m.userData.llSoft) m.receiveShadow = !w; }); for (const m of farM) farMap(m.material); } }
     function farPic() {
       if (farT) return farT; const N = 512, R = rng(LOOK.seed + 707), a = new Float32Array(N * N).fill(1), g = new Float32Array(N * N), oct = (n) => { const q = Float32Array.from({ length: n * n }, () => R()); return (x, y) => {
         const fx = x * n / N, fy = y * n / N, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, A = u * u * (3 - 2 * u), B = v * v * (3 - 2 * v), i1 = (i + 1) % n, j1 = (j + 1) % n;
@@ -538,9 +540,9 @@
     }
     function farDetail(mesh, P) {   // (P: the nodes' own places; the picture's side 900 m)
       const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); mesh.renderOrder = 0.5; farM.push(mesh);   // (after the near scenery, so what it hides is not painted twice; in the rain before it: farOrder)
-      const m = mesh.material; if (m.userData.llFar) return; m.userData.llFar = true; m.map = farPic(); const obc = m.onBeforeCompile;
-      m.onBeforeCompile = (sh, r) => { obc(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.32, smoothstep( 0.0, 0.05, vColor.g - vColor.b ) );'); };
-      m.customProgramCacheKey = () => 'llFar'; m.needsUpdate = true;
+      const m = mesh.material; if (m.userData.llFar) return; m.userData.llFar = true; const obc = m.onBeforeCompile, key = THREE.Material.prototype.customProgramCacheKey;
+      m.onBeforeCompile = (sh, r) => { obc(sh, r); if (m.map) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.32, smoothstep( 0.0, 0.05, vColor.g - vColor.b ) );'); };
+      m.customProgramCacheKey = () => (m.map ? 'llFar' : 'llFar0') + key.call(m); m.needsUpdate = true; farMap(m);   // (key: with the tier, js/render-svetloba.js)
     }
     const satOver = (p, c, r) => { let n = 0; for (let q = 0; q < c.length; q += 3) { const s = satAt(p[q], p[q + 2], r); if (!s) continue; const k = clamp((s[3] - 0.1) / 0.6, 0, 1); for (let e = 0; e < 3; e++) c[q + e] = lerp(c[q + e], s[e], k); n++; } return n; };
     function llNear(FAR) { if (!T.def.col) return; const a = FAR.mesh.geometry.attributes.color; st.nearFar = satOver(FAR.P0, a.array, 3); a.needsUpdate = true; }
