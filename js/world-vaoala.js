@@ -378,7 +378,8 @@
     if (ver) { const v = front > 0 ? hz - 0.12 : -hz + 0.12, m = Math.max(2, Math.round(Lb / 3.2)); for (let i = 0; i <= m; i++) { const u = lerp(-hx + 0.12, hx - 0.12, i / m); bx(u - 0.07, u + 0.07, v - 0.07, v + 0.07, fl, fl + H, FR); }
       bx(-hx, hx, v - 0.03, v + 0.03, fl + 0.82, fl + 0.9, FR, 1); }
     // the roof: hips at 45 degrees in plan, its sheets ~1 m wide laid down the slope, a tone apart, now and then one rustier; the fascia light
-    const ex = hx + 0.55, ez = hz + 0.55, y = fl + H, m = Math.min(ex, ez);
+    const ov = T.cpS.some(q => { const i = Math.round(q / T.ds); return Math.hypot(T.px[i] - b.x, T.pz[i] - b.z) < 20; }) ? 0.3 : 0.55;   // (short eaves by a checkpoint: its board stands at the house's edge)
+    const ex = hx + ov, ez = hz + ov, y = fl + H, m = Math.min(ex, ez);
     const face = (half, turn, sg) => { const n = Math.max(2, Math.round((half - m) * 2 / 1.1)), k = Math.max(2, Math.round(m / 1.1)), U = []; for (let i = 0; i <= k; i++) U.push(-half + m * i / k); if (half > m + 0.01) for (let i = 1; i <= n; i++) U.push(-half + m + (half - m) * 2 * i / n); for (let i = 1; i <= k; i++) U.push(half - m + m * i / k);
       const pt = (u, t) => { const v = sg * (turn ? ex : ez) - sg * m * t; return turn ? P(v, y + rh * t, u) : P(u, y + rh * t, v); };
       const o = pt(0, 0), nx = (turn ? c : -s) * sg, nz = (turn ? s : c) * sg;
@@ -485,8 +486,9 @@
       if (Math.hypot(b[0] - x, b[1] - z) < d + Math.max(b[2], b[3]) * 0.5) return true; return false; };
     const s0 = T.startS, sF = T.finishS, st = { fern: 0, banana: 0, bread: 0, vine: 0, bush: 0 };
     const clearOf = (x, z, r) => { const n = vrNear(x, z); return n.i >= 0 && Math.abs(n.lat) > (T.bl[n.i] + T.br[n.i]) * 0.5 + r; };
+    const atBoard = (s, m) => T.cpS.some(c => Math.abs(c - s) < m);   // (a checkpoint's posts and board stand there)
     for (let s = s0 - 40; s < sF + 150; s += 2.6) {
-      if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30) continue;   // (the start's and the finish's gantries, the marshals, the crowd)
+      if (Math.abs(s - s0) < 22 || Math.abs(s - sF) < 30 || atBoard(s, 4)) continue;   // (the start's and the finish's gantries, the marshals, the crowd)
       for (const side of [-1, 1]) {
         const q = rpHash(Math.round(s * 10), side + 7);
         const o = 1.2 + q * q * 16, [x, z] = onSide(s, side, o);
@@ -523,7 +525,7 @@
     // the second band, 14-36 m out where the land cover is forest or bush: denser and taller than the edge, so the road runs in a green cut
     st.band = 0;
     for (let s = s0 - 40; s < sF + 150; s += 4) {
-      if (Math.abs(s - s0) < 30 || Math.abs(s - sF) < 40) continue;
+      if (Math.abs(s - s0) < 30 || Math.abs(s - sF) < 40 || atBoard(s, 5)) continue;
       for (const side of [-1, 1]) for (const row of [0, 1]) {   // (two rows: 14-25 m and 25-36 m)
         const q = rpHash(Math.round(s * 10) + row * 7919, side + 31), o = 14 + 11 * row + 11 * q, [x, z] = onSide(s + row * 1.5, side, o);
         if (excluded(x, z) || !clearOf(x, z, 4) || caSlope(x, z) > 1.0) continue;
@@ -541,7 +543,8 @@
     st.shade = 0; st.stall = 0; st.court = 0; st.row = 0;
     for (const p of SHADE) st.shade += shadeHouse(chunk, p, clearOf);
     SHOPS.forEach(([bx, bz], q) => {   // the stall on the shop's road side, its long side along the road
-      const n = vrNear(bx, bz), i = n.i, side = n.lat > 0 ? 1 : -1; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
+      const n = vrNear(bx, bz), side = n.lat > 0 ? 1 : -1; let i = n.i; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
+      const cp = T.cpS.find(c => Math.abs(c - i * T.ds) < 6); if (cp !== undefined) i = Math.round((cp + (i * T.ds < cp ? -6 : 6)) / T.ds);   // (along the road from the checkpoint's board)
       const [x, z] = onSide(i * T.ds, side, 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
       const g = chunk(x, z); if (!g) return;
       stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
