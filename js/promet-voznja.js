@@ -139,8 +139,12 @@ var PROMET_VOZNJA = (function () {
       if (k === Z.length) { C = H; s = x; } }
     v.kol = C; return s;
   }
-  // vozilo je postavljeno drugam (nazaj na začetek ceste, v okno neskončne vožnje)
-  function znova(v) { var o = v.vo; if (!o) return; o.n = 0; o.za = null; o.cs = 0; o.mk = 0; o.Tn = o.T; v.acc = 0; if (v.kol && v.kol !== v && !v.kol.off) v.v = Math.min(v.v, v.kol.v + 1); }
+  // vozilo je postavljeno drugam (nazaj na začetek ceste, v okno neskončne vožnje); tik za drugim ne pride hitreje od njega
+  function znova(tf, v) {
+    var o = v.vo, i, b, g; if (!o) return; o.n = 0; o.za = null; o.cs = 0; o.mk = 0; o.Tn = o.T; v.acc = 0;
+    for (i = 0; i < tf.veh.length; i++) { b = tf.veh[i]; g = (b.s - v.s) * v.dir;
+      if (b !== v && !b.off && b.dir === v.dir && g > 0 && g < 3 * v.v + (b.len + v.len) / 2 && Math.abs(b.d - v.d) < 2.5) v.v = Math.min(v.v, b.v + 1); }
+  }
 
   return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, umakni: umakni, prost: prost, vstop: vstop, okno: okno, znova: znova };
 })();
