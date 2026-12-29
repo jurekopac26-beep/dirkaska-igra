@@ -316,7 +316,8 @@
   /* ---- the grass that stands up: tufts of blades beside the road, two crossed cards each with a picture of blades drawn here, in the ground's own colours and
      patches (tint()), short on the verge and taller farther out. One instanced mesh to CH metres of road, drawn within TUFT.far of the camera only (it sinks into the
      ground before that), so there are two to four draw calls; none on asphalt, side roads, paths, forecourts, bare ground and rock ---- */
-  const TUFT = { ch: 80, far: 135, per: 0.088, reach: 15 };   // stretch (m), sight (m), clumps per m2, how far off the asphalt (m)
+  const TUFT = { ch: 80, far: 135, per: 0.088, reach: 15,   // stretch (m), sight (m), clumps per m2, how far off the asphalt (m)
+    redko: [[840, 1060, 0.25], [1185, 1430, 0.4], [4170, 4880, 0.25]] };   // where the picture is the dearest to draw (from, to in metres from the start line): this share of the clumps stands there (docs/proge/gudauri.md, K1155)
   function bladePic(low) {   // four pictures side by side: short grass, broad-leaved herbs, seeding grass, herbs in flower; light tips, dark feet
     const S = low ? 64 : 128, H = S / 2, c = document.createElement('canvas'), R = API.rng(7433), k = S / 128; c.width = S * 4; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
     const rgb = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(255 * Math.max(0, Math.min(1, v)))).join(',') + ')';
@@ -432,6 +433,9 @@
     }
     return g;
   }
+  function delez(i) {   // the share of the clumps that stand at sample i, over some 30 m at each end of a thinned stretch from all to its own
+    const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len; let d = 1; for (const [a, b, k] of TUFT.redko) d = Math.min(d, lerp(1, k, sstep(a - 25, a + 5, m) * (1 - sstep(b - 5, b + 25, m)))); return d;
+  }
   function tufts(o, G, S) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [], naCrp = out.gudauriRoadside && out.gudauriRoadside.na || (() => false);
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
@@ -453,6 +457,7 @@
           const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.93, 1, 0.93] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
           L.push([x - x0, y - y0, z - z0, a + q1, wd, h, g[0] * k[0] * v * gr[0], g[1] * k[1] * v * gr[1], g[2] * k[2] * v * gr[2], kd / 4]);
         }
+        if (!low && (c * 0.37 + n * 0.618034) % 1 >= delez(f)) L.length = n0;   // (left out only once all its random numbers are drawn: every other clump stays as it was)
         const nt = L.length - n0; if (nt > 1) { let cx = x0, cz = z0, d = 0; for (let j = n0; j < L.length; j++) { cx += L[j][0] / nt; cz += L[j][2] / nt; } for (let j = n0; j < L.length; j++) d = Math.max(d, Math.hypot(L[j][0] + x0 - cx, L[j][2] + z0 - cz)); S.add(cx, cz, d + 0.45, d + 0.45, 0, low ? 0.16 : 0.24, B); }
       }
       if (!L.length) continue;
