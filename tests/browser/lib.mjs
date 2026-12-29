@@ -96,10 +96,11 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // after a race too: it would play before the results)
   // (carDet normal: the cars as a phone draws them, whatever the test browser's pointer: Nastavitve · Detajli avtov picks Visoki on a computer;
   // damage Vklop and the old timing tower under the map, as the tests were written for: the game's defaults are Samo videz and the tower at the top;
-  // the track PROGA, short and quick to load, where the game's own default is the first real track: a test that names no track races there;
+  // the track PROGA, short and quick to load, where the game's own default is the first real track: a test that names no track races there (with the menu, opts.menu,
+  // none is saved: the menu stands on a new player's track, js/game.js firstTrackId);
   // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): since 12. 11. 2026 the game's default
   // is Realistično (crV 5), length normal: the laps the tests were written for (the default is Kratka), phys cs: Klasična (the game's default too), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: PROGA, crV: 0, dmgDet: 0, length: 'normal', phys: 'cs' }, settings));
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: opts.menu ? undefined : PROGA, crV: 0, dmgDet: 0, length: 'normal', phys: 'cs' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)

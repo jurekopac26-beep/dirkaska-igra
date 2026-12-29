@@ -18,9 +18,9 @@ const browser = await launch();
 const TRACKS = (process.env.TRACKS || PROGA + ',toskana').split(',');
 const W = 390, H = 844, DRIVE_S = 20;
 // the floor of the frames a second (requestAnimationFrame callbacks over the 20 s), CPU 4x, software WebGL: measured on main 2. 12. 2026,
-// cloud session, 6 runs: Jezero 10.4-12.8, Toskana 5.9-7.3; the floor about 0.4 of the lowest, as a CI machine can be twice as slow and
+// cloud session, 6 runs: Toskana 5.9-7.3; Sosnová 29. 12. 2026: 7.6 (Toskana the same day 5.2); the floor about 0.4 of the lowest, as a CI machine can be twice as slow and
 // more (TEST_SLOW). A change that halves the frames on a phone fails here; the distance and the race's seconds below are low for the same reason
-const MIN_FPS = { [PROGA]: 4, toskana: 2.5 };
+const MIN_FPS = { [PROGA]: 3, toskana: 2.5 };
 
 for (const id of TRACKS) {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: id }, { width: W, height: H },
