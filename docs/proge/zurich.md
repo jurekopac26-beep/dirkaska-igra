@@ -131,4 +131,4 @@ Smer vožnje iz `oneway`: ob progi v smeri dirke po desnem tiru, nasproti po lev
 | 4300 (tramvaj v sliki) | 80, 129, 520 | 83, 129, 520 | 91, 134, 530 |
 | 5900 (tramvaj v sliki) | 90, 168, 603 | 89, 168, 602 | 95, 182, 639 |
 
-Dirka je enaka kot prej (razlike v časih so šum), promet je do 235 klicev in 793 tisoč oglišč (meji ~300 in ~900 tisoč).
+Dirka je enaka kot prej (razlike v časih so šum), promet je do 235 klicev in 793 tisoč oglišč (meji ~300 in ~900 tisoč). Stolpec »promet« je izmerjen z 12 dirkači, torej zgornja meja. V igri sta v dirki s prometom dva: 5000–5200 m 100–118 ms, do 157 klicev in 688 tisoč oglišč, 1700 m 65 ms, 98 in 436, 4300 m 89 ms, 128 in 541, 5900 m 88 ms, 126 in 564 (brez tramvaja v sliki). Dirkač pri 32 m/s ima tramvaj v okolici 70 m približno 24 s na krog.
