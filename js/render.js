@@ -5570,8 +5570,8 @@ const Render = (function () {
   // is first drawn in, so a grandstand or a wood coming into the view brought a megabyte or more into one frame. Now the ones not there yet, the
   // nearest to the view first and only as far as the camera sees (no more of the card's memory than the drive would take anyway), go a little each
   // frame, list by list: in a small scene with a stand-in whose material is not visible, so three.js sends the points and draws nothing
-  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60;   // (kB a frame, or one list if it is longer; frames between two looks at what is near; m outside the view that still count as near)
-  const warm = { q: null, near: [], at: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
+  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames between two looks at what is near; m outside the view that still count as near; most geometries finished in a frame)
+  const warm = { q: null, near: [], pool: [], at: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
   const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
   const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
   function warmStep() {
@@ -5591,16 +5591,17 @@ const Render = (function () {
         if (!o.visible) w.d += 200; warm.near.push(w); }
       warm.q.length = n; warm.near.sort((a, b) => b.d - a.d); }   // (the nearest last: taken from the end)
     if (!warm.near.length) return;
-    if (!warm.sc) { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry(); }
-    const C = warm.sc.children, put = (g) => { const m = new THREE.Mesh(g, warm.mat); m.frustumCulled = false; C.push(m); }, A = {}; let kb = 0, n = 0;
-    while (warm.near.length && kb < WARM_KB) { const w = warm.near[warm.near.length - 1];
+    if (!warm.sc) { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry();
+      for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } }   // (made once: a new one draws on Math.random, and is litter every frame)
+    const C = warm.sc.children, put = (g) => { const m = warm.pool[C.length]; m.geometry = g; C.push(m); }, A = {}; let kb = 0, n = 0;
+    while (warm.near.length && kb < WARM_KB && C.length < WARM_N - 1) { const w = warm.near[warm.near.length - 1];
       if (w.o.geometry !== w.g || !w.o.parent) { warm.near.pop(); continue; }
       while (w.L.length && kb < WARM_KB) { const a = w.L.pop(), d = a.isInterleavedBufferAttribute ? a.data.array : a.array; A['a' + n++] = a; if (d) kb += d.byteLength / 1024; }
       if (!w.L.length) { put(w.g); w.L = null; warm.near.pop(); warm.n++; } }   // (all of it sent: the geometry itself, so three.js knows it and frees it with its disposal)
     if (!n && !C.length) return;
     warm.pg.attributes = A; put(warm.pg); warm.kb += kb;
     const sm = renderer.shadowMap, r0 = sm.render, ac = renderer.autoClear; sm.render = warmNo; renderer.autoClear = false;
-    try { renderer.render(warm.sc, warm.cam); } finally { sm.render = r0; renderer.autoClear = ac; C.length = 0; warm.pg.attributes = {}; }
+    try { renderer.render(warm.sc, warm.cam); } finally { sm.render = r0; renderer.autoClear = ac; for (const m of C) m.geometry = warm.pg; C.length = 0; warm.pg.attributes = {}; }
   }
 
   /* ---------------- race attach ---------------- */
