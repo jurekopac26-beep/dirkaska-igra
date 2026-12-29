@@ -319,10 +319,13 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
   /* the winter's snow (the season is the player's choice; on the island itself it does not snow: docs/proge/santoantao.md): the ground's, the verge's and
      the far slopes' own, drawn by the place in the world and by the steepness, so that it is one cover from the last setts to the ridges beyond; on
      steep faces it breaks up along the noise and the rock stays bare. z, b: two noises 0..1, up: the normal's y, k: how much of it lies there. */
-  let saOut = null;
-  const saSnU = { get value() { return saOut && saOut.seasonKey === 'winter' ? 1 : 0; } };
+  /* SA_SNEG is a #define, as js/world-tianmen.js's TM_ZIMA: the snow's reads of the picture were paid in summer too (a uniform's branch is not skipped
+     everywhere). Render sets world.seasonKey when it paints the season: when that turns to winter or from it, these materials are compiled again */
+  let saOut = null, saSnL = [];
+  const saSneg = (m) => { m.defines = Object.assign({}, m.defines, { SA_SNEG: saOut && saOut.seasonKey === 'winter' ? 1 : 0 }); saSnL.push(m); };
+  const saSnegOut = (out) => { let key = out.seasonKey; saOut = out; const L = saSnL; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => key,
+    set: (k) => { key = k; const z = k === 'winter' ? 1 : 0; for (const m of L) if (m.defines.SA_SNEG !== z) { m.defines.SA_SNEG = z; m.needsUpdate = true; } } }); };
   const SA_SNOW = `
-uniform float saSn;
 vec3 saSnow( vec3 g, float z, float b, float up, float k ) { float s = smoothstep( 0.0, 0.16, up - 0.72 - ( z - 0.5 ) * 0.62 + ( k - 1.0 ) * 0.8 ); return mix( g * vec3( 0.8, 0.8, 0.84 ), vec3( 0.7, 0.725, 0.765 ) * ( 0.8 + 0.32 * b ), s ); }
 `;
   const SA_FILL = `#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0
@@ -343,12 +346,12 @@ vec3 saSnow( vec3 g, float z, float b, float up, float k ) { float s = smoothste
     m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
       if (lo) sh.fragmentShader = sh.fragmentShader.replace('#ifdef USE_MAP\n  vec4 pkT', '#if 0\n  vec4 pkT');   // (its own grit is not seen under this look)
       else sh.fragmentShader = sh.fragmentShader.replace(/  vec4 pkT = [\s\S]*?(?=  #if NUM_DIR_LIGHTS)/, '  float pkFa = 1.0 - smoothstep( mix( 16.0, 10.0, saRn() ), mix( 23.0, 15.0, saRn() ), length( vPkV ) );\n  if ( pkFa > 0.0 ) { vec4 pkT = texture2D( map, vUv );\n').replace(/(    pkE = \( pkT[^\n]*\n  #endif\n)/, '$1  pkE *= pkFa; }\n');   // (of its own grit only the relief is seen under this look, and only near)
-      sh.uniforms.saSn = saSnU; Object.assign(sh.uniforms, saDez()); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
+      Object.assign(sh.uniforms, saDez()); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + SA_SNOW)
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );
-  if ( saSn > 0.5 ) { vec2 saQ = vec2( vUv.x, -vUv.y ) * 10.0; diffuseColor.rgb = saSnow( diffuseColor.rgb, texture2D( saRockT, saQ / 23.0 ).g, texture2D( saRockT, saQ.yx / 9.0 ).g, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ).y, 1.0 ); }`)
+  if ( SA_SNEG == 1 ) { vec2 saQ = vec2( vUv.x, -vUv.y ) * 10.0; diffuseColor.rgb = saSnow( diffuseColor.rgb, texture2D( saRockT, saQ / 23.0 ).g, texture2D( saRockT, saQ.yx / 9.0 ).g, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ).y, 1.0 ); }`)
         .replace('#include <aomap_fragment>', SA_FILL); };
-    m.customProgramCacheKey = () => key + 'saGround' + (lo ? 'L' : ''); return saHaze(m);
+    saSneg(m); m.customProgramCacheKey = () => key + 'saGround' + (lo ? 'L' : ''); return saHaze(m);
   }
   /* the setts' look by the place on the road (o: metres from its middle) and in the world: a slow change of tone, the joints full of earth and a film
      of dust towards the edges and between the wheels, the stones bare where the wheels run (their place: an assumption). The road's own material and
@@ -390,7 +393,7 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
      lighter stones: the sources; which of them are missing: an assumption) */
   function saVerge(m, wet) {
     const tx = saGroundTex(), lo = LOD.tier === 0, mid = LOD.tier === 1;   // (mid: the patches read from one picture, not four)
-    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, saDez(), { saSn: saSnU, saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, saDez(), { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled, steep;\nvarying float vSled, vSaSt;\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSled = sled; vSaSt = steep; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nvarying float vSled, vSaSt;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + SA_SNOW + saPv()).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saSh = 0.0;
@@ -421,9 +424,9 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
       c = mix( c, mix( vec3( 1.0, 0.985, 0.95 ) * e.r * ( 0.96 + 0.4 * smoothstep( 0.35, 0.95, e.b ) ), ee, 0.08 + 0.34 * spot * md.g ), st * kb );   // (some of them paler: they show the edge in the dusk too)
       float de = dn * smoothstep( - 0.3, 1.15, d ), gr = smoothstep( 1.0 - de - wd, 1.0 - de + wd, tb ), sn = max( pm, st ); saSh = ( 1.0 - gr ) * mix( 0.45 * ( 1.0 - smoothstep( - 0.2, 0.9, d ) ), 1.0, sn );
       g = mix( c * mix( vec3( 1.0 ), saWet, mix( 0.8 - 0.55 * smoothstep( - 0.2, 0.45, d ), 1.0, sn ) ), g0, gr ); }   // (towards the setts tussock after tussock gives up)
-    if ( saSn > 0.5 ) g = saSnow( g, md.g * 0.7 + vg.r * 0.3, texture2D( saRockT, p.yx / 9.0 ).g, 1.0 - 0.3 * vSaSt, vUv.x < - 1000.0 && t == 0.0 ? smoothstep( 4.3, 5.3, abs( vUv.y ) + ( md.g - 0.5 ) * 1.4 ) : 1.0 );   // (the road is cleared: the snow begins unevenly beyond the last stones)
+    if ( SA_SNEG == 1 ) g = saSnow( g, md.g * 0.7 + vg.r * 0.3, texture2D( saRockT, p.yx / 9.0 ).g, 1.0 - 0.3 * vSaSt, vUv.x < - 1000.0 && t == 0.0 ? smoothstep( 4.3, 5.3, abs( vUv.y ) + ( md.g - 0.5 ) * 1.4 ) : 1.0 );   // (the road is cleared: the snow begins unevenly beyond the last stones)
     diffuseColor.rgb = g; }`); };
-    m.customProgramCacheKey = () => 'saVerge' + (lo ? 'L' : mid ? 'M' : ''); return saHaze(m);
+    saSneg(m); m.customProgramCacheKey = () => 'saVerge' + (lo ? 'L' : mid ? 'M' : ''); return saHaze(m);
   }
   // the scenery's one material (out.matV) with a surface told by the uv (v = 64 * kind + 8 + metres of height, u: metres along): 0 plain (all that has
   // no uv), 1 the ground's basalt by the place in the world (the vertex colour: a factor round 1), 2 rubble masonry, 3 the same under worn whitewash,
@@ -684,6 +687,7 @@ float saFog( float d, float n, float f ) {   // the haze d m away: the fog's own
 #ifdef USE_FOG
   vSaFd = fogDepth; if ( fogDepth > fogNear + ( fogFar - fogNear ) * 0.35 ) vSaFd = fogNear + ( fogFar - fogNear ) * ( 0.5 - sin( asin( 1.0 - 2.0 * saFog( fogDepth, fogNear, fogFar ) ) / 3.0 ) );   // (nearer than that the ramp is below every cap: the two are the same. At the vertices: the pieces are small, and the ramp is slow)
 #endif`);
+      if (LOD.tier === 0) { sh.vertexShader = sh.vertexShader.replace('varying float vSaFd;', 'float vSaFd;').replace('( fogDepth, fogNear, fogFar ) ) / 3.0 ) );', '( fogDepth, fogNear, fogFar ) ) / 3.0 ) ); fogDepth = vSaFd;'); return; }   // (low: into the fog's own depth, no value more to carry to every pixel)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef USE_FOG\nvarying float vSaFd;\n#endif').replace('#include <fog_fragment>', `#ifdef USE_FOG
   #define fogDepth vSaFd
 #endif
@@ -741,7 +745,7 @@ vec3 saFarLook( vec3 c ) {
     c = mix( c, l * vec3( 0.5, 0.62, 0.42 ) * ( 0.6 + 0.8 * cl.r ), smoothstep( 0.1, 0.6, li.b + ( cl.g - 0.5 ) * 0.35 * step( 0.05, li.b ) ) * 0.75 );   // (the green, damp bed of a ribeira)
     c = mix( c, vec3( 0.3, 0.275, 0.25 ), li.g * 0.7 );
     c = mix( c, vec3( 0.62, 0.55, 0.45 ), smoothstep( 0.2, 0.8, li.r ) * 0.85 ); }   // (the trodden mule tracks)
-  if ( saSn > 0.5 ) return saSnow( c * 0.6, mid.g * 0.6 + big.g * 0.4, mid.b, N.y + 0.06, 1.0 ) * lit * ao;
+  if ( SA_SNEG == 1 ) return saSnow( c * 0.6, mid.g * 0.6 + big.g * 0.4, mid.b, N.y + 0.06, 1.0 ) * lit * ao;
   return c0 * pow( max( c / c0, 0.05 ), vec3( 1.45 ) ) * lit * ao * mix( vec3( 0.88, 0.98, 1.16 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.62, 1.08, lit * ao ) );   // (stronger than life, for the haze takes half of it)
 }
 `;
@@ -750,7 +754,7 @@ vec3 saFarLook( vec3 c ) {
     mesh.onBeforeRender = function (r, sc) { old.apply(this, arguments); if (sc && sc.fog) hz.value.set(sc.fog.near, sc.fog.far); };
     g.setAttribute('aP', new THREE.BufferAttribute(Float32Array.from(P0), 3));
     m.onBeforeCompile = (sh, r) => { base(sh, r);
-      Object.assign(sh.uniforms, { saSn: saSnU, saRockT: { value: t.rock }, saClumpT: { value: t.clump }, saDemT: { value: tx.dem }, saLcT: { value: tx.lc }, saLnT: { value: tx.ln }, saDemB: { value: tx.demB }, saLcB: { value: tx.lcB }, saFS: { value: k }, saHz: hz });
+      Object.assign(sh.uniforms, { saRockT: { value: t.rock }, saClumpT: { value: t.clump }, saDemT: { value: tx.dem }, saLcT: { value: tx.lc }, saLnT: { value: tx.ln }, saDemB: { value: tx.demB }, saLcB: { value: tx.lcB }, saFS: { value: k }, saHz: hz });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP;\nuniform vec2 saHz;\nuniform float saFS;\nvarying vec4 vSaP;\nvarying vec3 vSaN, vSaL;\n' + SA_FOG)
         .replace('vHz = aHz;', `{ vec3 sc = - vec3( dot( viewMatrix[ 3 ].xyz, viewMatrix[ 0 ].xyz ), dot( viewMatrix[ 3 ].xyz, viewMatrix[ 1 ].xyz ), dot( viewMatrix[ 3 ].xyz, viewMatrix[ 2 ].xyz ) ), sd = aP - sc; float sD = max( 1.0, length( sd ) ), sF = projectionMatrix[ 3 ][ 2 ] / ( projectionMatrix[ 2 ][ 2 ] + 1.0 );
     if ( saFS < 1.5 && sD < 171.0 && length( sd.xz ) > 80.0 ) transformed = sc + sd * ( ( sF - 75.0 ) / sD );   // (only the cells right under the camera stay gathered there: a cell is 69 m across)
@@ -762,7 +766,7 @@ vec3 saFarLook( vec3 c ) {
   #endif
   }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_SNOW + SA_FAR).replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = saFarLook( diffuseColor.rgb );'); };
-    m.customProgramCacheKey = () => 'saFar'; m.needsUpdate = true;
+    saSneg(m); m.customProgramCacheKey = () => 'saFar'; m.needsUpdate = true;
     mesh.renderOrder = k < 1.5 ? 3.5 : 3.6;   // (drawn last of the opaque: what the near world hides costs nothing; its depth, just inside the camera's far end, is the same in any order)
   }
   /* the same slopes on the lowest detail: one read of a picture instead of a dozen, at the true place of every pixel (aP, f: as above): the dry hue of the
@@ -770,16 +774,20 @@ vec3 saFarLook( vec3 c ) {
   function saFarLo(mesh, P0) {
     const m = mesh.material, base = m.onBeforeCompile, t = saGroundTex(), hz = { value: new THREE.Vector2(50, 225) }, old = mesh.onBeforeRender;
     mesh.onBeforeRender = function (r, sc) { old.apply(this, arguments); if (sc && sc.fog) hz.value.set(sc.fog.near, sc.fog.far); };   // (the near ground's haze, as in saFar)
+    mesh.renderOrder = mesh.name === 'dolina' ? 3.5 : 3.6;   // (drawn last of the opaque, as in saFar)
     mesh.geometry.setAttribute('aP', new THREE.BufferAttribute(Float32Array.from(P0), 3));
-    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saSn = saSnU; sh.uniforms.saRockT = { value: t.rock }; sh.uniforms.saHz = hz;
+    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saRockT = { value: t.rock }; sh.uniforms.saHz = hz;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP;\nuniform vec2 saHz;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_FOG).replace('vHz = aHz;', '{ float h = saFog( - ( viewMatrix * vec4( aP, 1.0 ) ).z, saHz.x, saHz.y ); vHz = distance( aP.xz, cameraPosition.xz ) > 3000.0 ? max( h, aHz ) : h; }').replace('#include <project_vertex>', `#include <project_vertex>
-  { float f = length( mvPosition.xyz ) / max( 1.0, length( ( modelViewMatrix * vec4( aP, 1.0 ) ).xyz ) ); vSaP = vec4( aP * f, f ); vSaNy = normal.y; }`);
+  { float f = length( mvPosition.xyz ) / max( 1.0, length( ( modelViewMatrix * vec4( aP, 1.0 ) ).xyz ) ); vSaP = vec4( ( aP.xz + aP.y * vec2( 0.35, -0.2 ) ) / 260.0 * f, 0.0, f ); vSaNy = 0.7 * ( 1.0 - smoothstep( 0.72, 0.95, normal.y ) ); }`).replace('#include <color_vertex>', `#include <color_vertex>
+#ifdef USE_COLOR
+  vColor.rgb = mix( vColor.rgb, dot( vColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.65 );
+#endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D saRockT;\nuniform vec2 saHz;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_SNOW).replace('#include <color_fragment>', `#include <color_fragment>
-  { vec3 q = vec3( 0.5 ); if ( saHz.y >= 165.0 ) { vec3 p = vSaP.xyz / vSaP.w; q = texture2D( saRockT, ( p.xz + p.y * vec2( 0.35, -0.2 ) ) / 260.0 ).rgb; }   // (in the rain four fifths is haze: the hue and the steep's darker rock are all that shows)
-    float l = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), st = 1.0 - smoothstep( 0.72, 0.95, vSaNy );
-    vec3 c = mix( diffuseColor.rgb, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * ( 0.42 + 0.92 * q.g ); c = mix( c, l * mix( vec3( 0.62, 0.68, 0.46 ), vec3( 1.24, 0.96, 0.72 ), smoothstep( 0.4, 0.6, q.b ) ), 0.45 ); c = mix( c, vec3( 0.34, 0.31, 0.28 ) * ( 0.5 + q.g ), st * smoothstep( 0.4, 0.6, q.g ) * 0.7 );
-    diffuseColor.rgb = saSn > 0.5 ? saSnow( c * 0.7, q.g, q.b, vSaNy + 0.06, 1.0 ) : c; }`); };
-    m.customProgramCacheKey = () => 'saFarLo'; m.needsUpdate = true;
+  { vec2 q = vec2( 0.5 ); if ( saHz.y >= 165.0 ) q = texture2D( saRockT, vSaP.xy / vSaP.w ).gb;   // (in the rain four fifths is haze: the hue and the steep's darker rock are all that shows)
+    float s = clamp( q.y * 4.0 - 1.5, 0.0, 1.0 ), k = vSaNy * clamp( q.x * 4.0 - 1.4, 0.0, 1.0 );
+    if ( SA_SNEG == 1 ) diffuseColor.rgb = saSnow( diffuseColor.rgb * 0.6, q.x, q.y, 1.01 - 0.23 * vSaNy, 1.0 );
+    else diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.231 + 0.506 * q.x + mix( vec3( 0.266, 0.309, 0.249 ), vec3( 0.531, 0.437, 0.39 ), s ) ), vec3( 0.34, 0.31, 0.28 ) * ( 0.5 + q.x ), k ); }`); };
+    saSneg(m); m.customProgramCacheKey = () => 'saFarLo'; m.needsUpdate = true;
   }
   function saFarTex(def, groundH) {   // the height model's normals with the light on it (alpha: the sky seen, the ridges' soft shadows towards def.look.sunOff) and the land cover's shares, a texel a node
     const D = def.dem, H = new Float32Array(D.nx * D.nz), a = new Uint8Array(D.nx * D.nz * 4), C = def.lc, b = new Uint8Array(C.nx * C.nz * 4), byte = v => Math.round(clamp(v, 0, 1) * 255);
@@ -935,6 +943,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
   }
 
   function buildSantoAntao(scene, tex, opts) {
+    saOut = null; saSnL = [];
     const R = rng(4811), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: Object.values(saGroundTex()), dust: [0.5, 0.43, 0.34] };   // (ownTex: the pictures only the shaders know, in no material's map: Render frees them with the scenery)
@@ -1447,7 +1456,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
     if (World.ext && World.ext.goreRob) saRoadside(root, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }), saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     saMergeRob(root, hi ? 128 : 256); if (hi) root.traverse(m => { if (m.isMesh && m.name === 'rob') keepSmall(m, 105); });   // (fewer draw calls: the roadside groups' grass in one mesh per 128 m square, 256 m on the phone, the same geometry: docs/optimizacija-santoantao.md)
     out.wearBare = () => true;   // (js/world.js roadWear: no asphalt patches and no sealed cracks on hand-laid setts)
-    saOut = out; root.traverse(o => { const m = o.material, a = o.geometry && o.geometry.attributes.color; if (a && (m === tMat || m === gMat)) a.noSeason = true; });   // (their snow is their own: SA_SNOW)
+    saSnegOut(out); root.traverse(o => { const m = o.material, a = o.geometry && o.geometry.attributes.color; if (a && (m === tMat || m === gMat)) a.noSeason = true; });   // (their snow is their own: SA_SNOW)
     out.stats = { trees: nTrees, shrubs: nShrubs, crowns: nCrowns, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, far: !!FAR };   // (read by the tests)
     return out;
   }
