@@ -196,8 +196,10 @@
     x.fillStyle = '#fff'; x.fillRect(0, 250, 6, 6);   // (the white spot: u, v = 0.01)
     OPEKA = new THREE.CanvasTexture(c); OPEKA.wrapS = OPEKA.wrapT = THREE.RepeatWrapping; OPEKA.anisotropy = 4; return OPEKA;
   }
+  // how far from the road's middle, also where API.vrNear no longer knows it (it reaches some 80 m)
+  const daljava = (x, z) => { const T = API.T; let d = 1e9; for (let i = 0; i < T.N; i += 4) d = Math.min(d, (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2); return Math.sqrt(d); };
   function hise(ctx) {
-    const T = API.T, R = rng(7431), ch = new API.Chunks(128, true), B0 = [0.01, 0.01], BB = [B0, B0, B0, B0], sten = [[0.93, 0.76, 0.58], [0.86, 0.69, 0.51], [1, 0.86, 0.67], [0.97, 0.79, 0.58], [1, 0.9, 0.74]], stresa = [[0.74, 0.42, 0.29], [0.67, 0.37, 0.26], [0.78, 0.48, 0.34], [0.62, 0.37, 0.28]], les = [0.33, 0.21, 0.13], sipa = [0.15, 0.16, 0.17];
+    const T = API.T, R = rng(7431), ch = new API.Chunks(128, true), B0 = [0.01, 0.01], BB = [B0, B0, B0, B0], sten = [[0.93, 0.76, 0.58], [0.86, 0.69, 0.51], [1, 0.86, 0.67], [0.97, 0.79, 0.58], [1, 0.9, 0.74]], stresa = [[0.74, 0.42, 0.29], [0.67, 0.37, 0.26], [0.78, 0.48, 0.34], [0.62, 0.37, 0.28]], les = [0.33, 0.21, 0.13], sipa = [0.15, 0.16, 0.17], PODZID = [0.6, 0.57, 0.5];
     const sen = (c, k) => [c[0] * k, c[1] * k, c[2] * k]; let n = 0;
     // two outlines that are no houses in OSM but ruins: the round tower's foundation (w480267375: historic=castle, ruins=yes) and w480271298 (historic=yes)
     const rusev = (b) => [[-58.3, -191.1], [1.7, -234.3]].some((q) => Math.hypot(b.x - q[0], b.z - q[1]) < 1);
@@ -217,12 +219,17 @@
           const Z = D(z, 0, 0), t = z * l; g.triON(P(t, vm - p, ye), P(t, vm + p, ye), P(t, vm, yr), Z, Z, Z, P(0, vm, y1), wall, wall, wall, B0, B0, B0); }
         const S = [0, -1, 0]; g.quadON(P(-l, vm - p, ye), P(l, vm - p, ye), P(l, vm + p, ye), P(-l, vm + p, ye), S, S, S, S, [b.x, y1 + 9, b.z], les, les, les, les, BB); }
       // doors and windows, where the car comes near enough to see them
-      const nr = API.vrNear(b.x, b.z); if (!(nr.i >= 0 && nr.dd < 75)) continue;
-      HISE.push([b.x, b.z, L, W, A]);
-      for (const z of [-1, 1]) { const N = D(0, z, 0), m = Math.max(1, Math.floor(L / 3.4)), vr = Math.floor(R() * m);
+      const nr = API.vrNear(b.x, b.z); const blizu = nr.i >= 0 && nr.dd < 75; if (!blizu && daljava(b.x, b.z) > 140) continue;
+      if (blizu) HISE.push([b.x, b.z, L, W, A]);
+      for (const z of [-1, 1]) { const N = D(0, z, 0), m = Math.max(1, Math.floor(L / 3.4)), vr = Math.floor((blizu ? R() : API.rpHash(Math.round(b.x), Math.round(b.z) + z)) * m);
         for (let e = 0; e < m; e++) for (let v = 0; v < nad; v++) { const u = (e + 0.5) * L / m - L / 2, dv = v === 0 && e === vr, a = dv ? 0.52 : 0.55, d = y0 + v * 2.6 + (dv ? 0 : 0.95), t = dv ? 2.05 : 1.05;
           const kos = (a, d, t, q, C) => { const y = z * (W / 2 + q); g.quadON(P(u - a, y, d), P(u + a, y, d), P(u + a, y, d + t), P(u - a, y, d + t), N, N, N, N, pod, C, C, C, C, BB); }; kos(a, d, t, 0.03, les); if (!dv) kos(a - 0.12, d + 0.12, t - 0.24, 0.05, sipa);
-          if (!dv) okno(P, D, u, z, W / 2, a - 0.12, d + 0.12, t - 0.24, y0); } }
+          if (!dv && blizu) okno(P, D, u, z, W / 2, a - 0.12, d + 0.12, t - 0.24, y0); } }
+      // the gable ends: a window or two to a storey (not everywhere: by the place), and round the whole house a plinth of stone and the eaves' shade under the roof
+      for (const z of [-1, 1]) { const N = D(z, 0, 0), m = Math.max(1, Math.floor(W / 4.6)), kos = (v, a, d, t, q, C, E = C) => { const u = z * (L / 2 + q); g.quadON(P(u, v - a, d), P(u, v + a, d), P(u, v + a, d + t), P(u, v - a, d + t), N, N, N, N, pod, C, C, E, E, BB); };
+        for (let e = 0; e < m; e++) for (let v = 0; v < nad; v++) { if (API.rpHash(Math.round(b.x * 3) + e * 7 + z, Math.round(b.z * 3) + v * 5) > 0.72) continue; const u = (e + 0.5) * W / m - W / 2, d = y0 + v * 2.6 + 0.95; kos(u, 0.5, d, 1.05, 0.03, les); kos(u, 0.38, d + 0.12, 0.81, 0.05, sipa); kos(u, 0.62, d - 0.12, 0.12, 0.08, sen(wall, 1.08)); }
+        kos(0, W / 2, lo - 0.4, y0 + 0.35 - lo + 0.4, 0.04, sen(PODZID, 0.8), PODZID); kos(0, W / 2, y1 - 0.5, 0.5, 0.02, wall, sen(wall, 0.62)); }
+      for (const z of [-1, 1]) { const N = D(0, z, 0), kos = (d, t, q, C, E) => { const y = z * (W / 2 + q); g.quadON(P(-L / 2, y, d), P(L / 2, y, d), P(L / 2, y, d + t), P(-L / 2, y, d + t), N, N, N, N, pod, C, C, E, E, BB); }; kos(lo - 0.4, y0 + 0.35 - lo + 0.4, 0.02, sen(PODZID, 0.8), PODZID); kos(y1 - 0.45, 0.45, 0.02, wall, sen(wall, 0.62)); }
     }
     ch.addTo(ctx.root, new THREE.MeshLambertMaterial({ map: opekaTex(), vertexColors: true }), true, true); World.ext.cuscoHise = n;
   }
@@ -278,8 +285,8 @@
     if (!B || !ctx.root) return () => {};
     const kos = (x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let g = map.get(key); if (!g) map.set(key, g = new API.GB(true, true)); return g; };
     B.mehka = (ctr, P, col) => {
-      const g = kos(ctr[0], ctr[2]);
-      const m = (col[0] + col[1] + col[2]) / 3, c = [0, 1, 2].map((k) => lerp(col[k], m * [1.04, 1.0, 0.82][k], 0.3) * 0.92), C = [c[0], c[1], c[2], 0.72], E = [c[0], c[1], c[2], 0], uv = (p) => [p[0] / 3, p[2] / 3];
+      const g = kos(ctr[0], ctr[2]), moc = 0.72 * (1 - clamp((API.vrSlope(ctr[0], ctr[2]) - 0.4) / 0.35, 0, 1)); if (moc < 0.05) return;   // (on a steep bank a flat patch is seen as a bright smear down the slope: none there)
+      const m = (col[0] + col[1] + col[2]) / 3, c = [0, 1, 2].map((k) => lerp(col[k], m * [1.04, 1.0, 0.82][k], 0.3) * 0.92), C = [c[0], c[1], c[2], moc], E = [c[0], c[1], c[2], 0], uv = (p) => [p[0] / 3, p[2] / 3];
       const O = P.map((p) => { const x = ctr[0] + (p[0] - ctr[0]) * 1.25, z = ctr[2] + (p[2] - ctr[2]) * 1.25; return [x, vrGround(x, z) + p[1] - vrGround(p[0], p[2]), z]; });
       for (let q = 0; q < O.length; q++) { const a = O[q], b = O[(q + 1) % O.length]; g.triUp(ctr, a, b, [C, E, E], [uv(ctr), uv(a), uv(b)]); }
     };
@@ -359,7 +366,7 @@
   let EVK = null, SENCA = 0; const MESTA = [], RASTE = [];   // (the tree's shape; the places of the build that is running, and those still planted after the world's thinning)
   function evkalipt() {   // unit height; x and z are scaled by the crown's width
     if (EVK) return EVK;
-    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), rod = API.ouRod, groba = [0.7, 0.63, 0.53], skorja = [0.9, 0.86, 0.77], siva = [0.74, 0.73, 0.67], list = [0.4, 0.48, 0.28], sivo = [0.48, 0.55, 0.37];
+    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), rod = API.ouRod, groba = [0.62, 0.58, 0.53], skorja = [0.8, 0.8, 0.79], siva = [0.68, 0.7, 0.7], list = [0.4, 0.48, 0.28], sivo = [0.48, 0.55, 0.37];
     rod(g, [0, -0.03, 0], [0.012, 0.07, 0.006], 0.041, groba, 5); rod(g, [0.012, 0.07, 0.006], [0.04, 0.46, -0.025], 0.034, skorja, 5); rod(g, [0.04, 0.46, -0.025], [0, 0.9, 0.01], 0.021, siva, 3);
     const veja = (a, b, q) => {   // a branch: three sides to a tip, with the bark's picture; not in the shadow
       const t = Math.atan2(b[2] - a[2], b[0] - a[0]), K = [0, 1, 2].map(k => { const u = Math.cos(k * 2.094), v = Math.sin(k * 2.094), n = [-Math.sin(t) * u, v, Math.cos(t) * u]; return [[a[0] + n[0] * q, a[1] + n[1] * q, a[2] + n[2] * q], n]; });
@@ -395,16 +402,16 @@
   // one block of bedded limestone: two beds, the upper one set back, broken edges, the top tilted with the beds; the rock's picture on it (3.5 x 4 m,
   // the beds level), its faces rounded a little by the light, darker at the foot. g: the leaves' and rock's mesh (no shadow); gs: its plain core, which casts it
   function klada(g, gs, x, z, L, W, h, a, k0) {
-    const H = API.rpHash, n = 7, c = Math.cos(a), s = Math.sin(a), nag = 0.24 * (H(k0, 5) - 0.5), t0 = 0.6 + 0.12 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z];
+    const H = API.rpHash, n = 7, c = Math.cos(a), s = Math.sin(a), nag = 0.24 * (H(k0, 5) - 0.5), t0 = 0.63 + 0.12 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z];
     let dno = 1e9; for (let k = 0; k < n; k++) { const t = (k + 1.1 * (H(k0 + k, 7) - 0.5)) * 6.2832 / n, q = 0.68 + 0.55 * H(k0 + k, 8), u = Math.cos(t) * L * q, v = Math.sin(t) * W * q; R0.push([u, v]); dno = Math.min(dno, vrGround(x + c * u - s * v, z + s * u + c * v)); }
     const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.5 * L, mv = (H(k0, 12) - 0.5) * 0.5 * W;   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
     const obroc = (q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.3 * (H(k0 + k, 40 + (y * 10 | 0)) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m; return [x + c * u - s * v, y < 0 ? dno - 0.2 : y0 + h * (y + 0.22 * (H(k0 + k, 60 + (m ? 1 : 0)) - 0.5)) + u * nag, z + s * u + c * v]; });
-    const V = [obroc(1.06, -1, 0), obroc(0.96, 0.45, 0), obroc(0.74, 0.52, 1), obroc(0.62, 1, 1)], ton = [0.6, 0.97, 0.86, 1.04], O = [0, 1, 2].map(j => V[3].reduce((m, p) => m + p[j], 0) / n);
+    const V = [obroc(1.06, -1, 0), obroc(0.96, 0.45, 0), obroc(0.74, 0.52, 1), obroc(0.62, 1, 1)], ton = [0.8, 1, 0.94, 1.04], O = [0, 1, 2].map(j => V[3].reduce((m, p) => m + p[j], 0) / n);
     const [K0, K1] = KAMEN, um = (K0 + K1) / 2, vb = 0.05 + 0.45 * H(k0, 13), uk = (K1 - K0) / 3.5, S = [x, y0 - 0.2 * h, z];
-    const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is)
+    const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is; a sheer face is turned up a little: pale limestone in the shade is lit by the sky, not black)
     const bar = (r, k, lit) => { const q = t0 * ton[r] * (0.92 + 0.16 * H(k0 + k * 3 + r, 9)) * lit; return [q, q * 0.985, q * 0.935]; };
     const ploskev = (A, Q, C, D, r, k, e, m) => { const w = [Q[0] - A[0], Q[1] - A[1], Q[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], f = [w[1] * v[2] - w[2] * v[1], w[2] * v[0] - w[0] * v[2], w[0] * v[1] - w[1] * v[0]], l = (Math.hypot(...f) || 1) * ((f[0] * (A[0] - S[0]) + f[1] * (A[1] - S[1]) + f[2] * (A[2] - S[2])) < 0 ? -1 : 1);
-      const N = [A, Q, C, D].map(p => { const o = nor(p, m), q = [0, 1, 2].map(j => o[j] * 0.45 + f[j] / l * 0.55), i = Math.hypot(...q) || 1; return q.map(t => t / i); });
+      const N = [A, Q, C, D].map(p => { const o = nor(p, m), q = [0, 1, 2].map(j => o[j] * 0.45 + f[j] / l * 0.55 + (j === 1 && !m ? 0.42 : 0)), i = Math.hypot(...q) || 1; return q.map(t => t / i); });
       const us = Math.min(K1 - K0, Math.hypot(w[0], w[2]) * uk), u0 = K0 + H(k0 + k * 5 + r, 14) * (K1 - K0 - us), vy = (p) => clamp(vb + (p[1] - y0) / 4 + (m ? Math.hypot(p[0] - A[0], p[2] - A[2]) / 4 * (p === C || p === D ? 1 : 0) : 0), 0.01, 0.99);
       g.quadON(A, Q, C, D, N[0], N[1], N[2], N[3], noter, bar(r, k, 1), bar(r, e, 1), bar(r + 1, e, 1), bar(r + 1, k, 1), [[u0, vy(A)], [u0 + us, vy(Q)], [u0 + us, vy(C)], [u0, vy(D)]]); };
     for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++) { const e = (k + 1) % n; ploskev(V[r][k], V[r][e], V[r + 1][e], V[r + 1][k], r, k, e, r === 1 ? 0.8 : 0); }
@@ -412,6 +419,22 @@
     for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = V[3][k], Q = V[3][e]; g.triON(O, A, Q, G, nor(A, 0.6), nor(Q, 0.6), noter, bar(3, 9, 1.06), bar(3, k, 1), bar(3, e, 1), plan(O), plan(A), plan(Q)); }
     const T5 = [0, 1, 3, 4, 6].map(k => [V[0][k], V[3][k]].map((p, j) => [lerp(x, p[0], 0.86), p[1] - (j ? 0.08 : 0), lerp(z, p[2], 0.86)])), sr = [0.3, 0.3, 0.28];
     for (let k = 0; k < 5; k++) { const e = (k + 1) % 5; gs.quadO(T5[k][0], T5[e][0], T5[e][1], T5[k][1], sr, noter); if (k > 0 && k < 4) gs.triO(T5[0][1], T5[k][1], T5[k + 1][1], sr, noter); }
+  }
+  // the ruins' foundations near the road: the model's are one plain face (the phone's budget, js/world-cusco.js FOUND), from the car bands of concrete.
+  // Over them single fitted stones, 0.7-1.5 m long, two beds to a side and one stone across the top, each a little higher or lower, further out or in;
+  // the height is the model's (tools/znamenitost/cusco.py: 0.8 m + (the way's number mod 7) x 0.1 m, 0.9 m thick). Seen only: nothing solid
+  function temelji(ch, st) {
+    const H = API.rpHash, [K0, K1] = KAMEN, uk = (K1 - K0) / 3.5, hw = 0.45; st.temelji = 0;
+    for (const [id, L] of FOUND) { if (id === 480267375) continue; const vis = 0.8 + (id % 7) * 0.1;   // (the round one has its stones in the model)
+      for (let q = 0; q + 3 < L.length; q += 2) { const ax = L[q], az = L[q + 1], l = Math.hypot(L[q + 2] - ax, L[q + 3] - az); if (l < 0.4) continue; const ux = (L[q + 2] - ax) / l, uz = (L[q + 3] - az) / l, ya = vrGround(ax, az) + vis, yb = vrGround(L[q + 2], L[q + 3]) + vis;
+        for (let t = -0.42, k = 0; t < l + 0.1; k++) { const a = (id % 1000) * 7 + q * 41 + k; let d = 0.7 + 0.8 * H(a, 3); if (l + 0.42 - t - d < 0.6) d = l + 0.42 - t; const t0 = t, t1 = t + d, tm = t + d / 2, cx = ax + ux * tm, cz = az + uz * tm, n = API.vrNear(cx, cz); t = t1; if (n.i >= 0 ? n.dd < 1.2 : daljava(cx, cz) > 140) continue;
+          const g = ch.get(cx, cz), y = (e) => lerp(ya, yb, clamp(e / l, 0, 1)) + 0.05 + 0.05 * H(a, 4), P = (e, v, h) => [ax + ux * e - uz * v, h, az + uz * e + ux * v], N0 = [cx, Math.min(ya, yb) - 1, cz], z0 = t0 + 0.005, z1 = t1 - 0.005 - 0.02 * H(a, 5), w = hw + 0.05 + 0.07 * H(a, 6), s = 0.6 + 0.14 * H(a, 7), us = Math.min(K1 - K0, d * uk), u0 = K0 + H(a, 8) * (K1 - K0 - us), v0 = 0.05 + 0.6 * H(a, 9), c = (r) => [s * r, s * r * 0.985, s * r * 0.93], yy = [y(z0), y(z1)];
+          for (const sd of [1, -1]) { const S = P(0, sd, 0), N = [(S[0] - ax) * 0.93, 0.36, (S[2] - az) * 0.93], f = [vrGround(...P(z0, sd * w, 0).filter((_, j) => j !== 1)) - 0.25, vrGround(...P(z1, sd * w, 0).filter((_, j) => j !== 1)) - 0.25], B = NIZKA ? [0, 1] : [0, 0.5 + 0.14 * H(a, 10), 1];
+            for (let r = 0; r + 1 < B.length; r++) { const o = w - r * 0.04 * H(a, 11 + sd), h0 = (j) => lerp(f[j], yy[j], B[r]) + (r ? 0.025 : 0), h1 = (j) => lerp(f[j], yy[j], B[r + 1]), sh = r * 0.08 * (H(a, 15) - 0.5), v = [v0 + r * 0.15, v0 + r * 0.15 + (h1(0) - h0(0)) / 4];
+              g.quadON(P(z0 + sh, sd * o, h0(0)), P(z1 + sh, sd * o, h0(1)), P(z1 + sh, sd * (o - 0.03), h1(1)), P(z0 + sh, sd * (o - 0.03), h1(0)), N, N, N, N, N0, c(r ? 0.92 : 0.7), c(r ? 0.92 : 0.7), c(1), c(1), [[u0, v[0]], [u0 + us, v[0]], [u0 + us, v[1]], [u0, v[1]]]); } }
+          const U = [0, 1, 0]; g.quadON(P(z0, -w, yy[0]), P(z1, -w, yy[1]), P(z1, w, yy[1]), P(z0, w, yy[0]), U, U, U, U, N0, c(1.02), c(0.96), c(1.04), c(0.98), [[u0, v0], [u0 + us, v0], [u0 + us, v0 + 0.24], [u0, v0 + 0.24]]);
+          for (const [e, m] of [[z0, -1], [z1, 1]]) if (e < 0 || e > l) { const N = [ux * m, 0.3, uz * m], j = m > 0 ? 1 : 0; g.quadON(P(e, -w, yy[j] - vis - 0.4), P(e, w, yy[j] - vis - 0.4), P(e, w, yy[j]), P(e, -w, yy[j]), N, N, N, N, N0, c(0.7), c(0.7), c(1), c(1), [[u0, v0], [u0 + 0.12, v0], [u0 + 0.12, v0 + 0.3], [u0, v0 + 0.3]]); }
+          st.temelji++; } } }
   }
   function roquedal(ctx, { ch, karta, barva, usta, GRMI, B, st }) {
     const T = API.T, CO = World.cuscoObcestje, RE = World.cuscoRealizem, R = rng(5507); st.kope = st.matoral = st.quenua = st.ichu = 0;
@@ -479,9 +502,9 @@
       if (R() < 0.12) { const [x, z] = at(bar + 2 + R() * 18), n = API.vrNear(x, z); if (!(n.i >= 0 && n.dd < 0.8) && !ctx.excluded(x, z) && API.vrLC(x, z) !== 1 && API.vrSlope(x, z) < 0.9) { const h = 0.55 + R() * 0.35, c = barva(x, z, 1); for (let k = 0; k < 4; k++) karta(x + (R() - 0.5) * 0.35, vrGround(x, z), z + (R() - 0.5) * 0.35, i, h * 1.3, h * (0.8 + R() * 0.3), c, true); } }
       // the banks: runnels washed into the earth, down the steepest way
       if (kos && R() < 0.3) { let [x, z] = at(bar + 2.6 + R() * 15); if (API.vrSlope(x, z) > 0.5 && !ctx.excluded(x, z)) {
-        const g = kos(x, z), sir = 0.35 + R() * 0.5, tn = R() < 0.6 ? [0.4, 0.33, 0.23] : [0.68, 0.61, 0.46], moc = 0.4 + R() * 0.3; let Z = null;
+        const g = kos(x, z), sir = 0.35 + R() * 0.5, tn = mix(ctx.gColAt(x, z), R() < 0.6 ? [0.4, 0.33, 0.23] : [0.56, 0.5, 0.38], 0.6), moc = 0.4 + R() * 0.3; let Z = null;
         for (let k = 0; k < 5; k++) { const hx = vrGround(x + 0.6, z) - vrGround(x - 0.6, z), hz = vrGround(x, z + 0.6) - vrGround(x, z - 0.6), l = Math.hypot(hx, hz) || 1, dx = -hx / l, dz = -hz / l, n = API.vrNear(x, z); if ((n.i >= 0 && n.dd < 1.2) || (k && l < 0.35)) break;
-          const V = [-1, 0, 1].map(q => { const a = x - dz * sir * q, b = z + dx * sir * q; return [a, vrGround(a, b) + 0.05, b]; }), e = k === 0 ? 0 : k === 4 ? 0.2 : moc, C = [0, e, 0].map(q => [tn[0], tn[1], tn[2], q]), uv = V.map(p => [p[0] / 3, p[2] / 3]);
+          const V = [-1, 0, 1].map(q => { const w = sir * (0.35 + 0.28 * k) * (0.7 + 0.6 * API.rpHash(Math.round(x * 5) + q, Math.round(z * 5))) * q, a = x - dz * w, b = z + dx * w; return [a, vrGround(a, b) + 0.05, b]; }), e = [0, moc * 0.7, moc, moc * 0.6, 0][k], C = [0, e, 0].map(q => [tn[0], tn[1], tn[2], q]), uv = V.map(p => [p[0] / 3, p[2] / 3]);
           if (Z) for (let q = 0; q < 2; q++) { g.triUp(Z[0][q], Z[0][q + 1], V[q + 1], [Z[1][q], Z[1][q + 1], C[q + 1]], [Z[2][q], Z[2][q + 1], uv[q + 1]]); g.triUp(Z[0][q], V[q + 1], V[q], [Z[1][q], C[q + 1], C[q]], [Z[2][q], uv[q + 1], uv[q]]); }
           Z = [V, C, uv]; x += dx * 1.7 + (R() - 0.5) * 0.5; z += dz * 1.7 + (R() - 0.5) * 0.5; } } }
       // the ditch along the barrier line and its far edge: the tallest grass stands there, where nobody mows or treads
@@ -494,7 +517,7 @@
         if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; kepa(ch.get(x, z), x, y + r * 0.5, z, r, 0.8, [0.38 * q, 0.45 * q, 0.29 * q], R, 6, true); GRMI.push([x, z, r]); st.grm++; continue; }
         const h = 0.3 + R() * 0.26 + (k === 5 ? 0.16 : 0); karta(x, y, z, i, h * (1.6 + R() * 0.9), h, barva(x, z, 0.6)); }
     }
-    roquedal(ctx, { ch, karta, barva, usta, GRMI, B, st });
+    roquedal(ctx, { ch, karta, barva, usta, GRMI, B, st }); temelji(ch, st);
     if (kos) stiki(ctx, kos, GRMI);
     const mat = evkalipt.listje(), grp = new THREE.Group();
     ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);
