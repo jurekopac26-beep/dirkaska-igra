@@ -1,12 +1,12 @@
 // The brake calipers tapped on every car of the garage (K278, 25. 12. 2026: on SAMUM 4x4, VIHAR V8, KAZE RS, BURJA R7 and STRELA EV their menu
-// opened with no outline): blue round the whole rear wheel they sit in and nothing blue inside it, also where the rear wheels are drawn in the
-// car's body. The wheel's place comes from the car's own wheel put on the screen with the camera, the blue from the page's picture.
+// opened with no outline): blue round the whole rear wheel they sit in and nothing blue inside it, also on the five cars whose rear wheels were
+// drawn in the car's body until 28. 12. 2026 (since then every wheel in the garage is its own, so that a changed rim shows on it). The wheel's place comes from the car's own wheel put on the screen with the camera, the blue from the page's picture.
 //   node tests/browser/garaza-obris-celjusti.test.mjs
 // Since 29. 12. (js/garage-klik.js) what sits in a wheel opens the choices of the wheel and the car turns to the player, the calipers' own are one name
 // further in the same menu: measured there, when the car has turned, against the same view without the outline
 // @run with ^js\/garage-klik\.js$
 // @run 400 s
-// @run with ^js\/(garage|garage3d|garage-odpiranje)\.js$
+// @run with ^js\/(garage|garage3d|garage-odpiranje|deli\/stara)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-obris-celjusti'), srv = await serve(), J = JSON.stringify, N = 2, ONLY = process.argv.slice(2);   // (N: browsers side by side, every N-th car in each; ONLY: the cars named on the command line)
@@ -53,7 +53,8 @@ async function calipers(k) {
 try {
   const P = await Promise.all(Array.from({ length: N }, (_, k) => calipers(k))), cars = P.flatMap(p => p.cars), order = P[0].order;
   T.check('every car of the garage looked at', (ONLY.length || order.length > 40) && order.every(id => cars.some(c => c.id === id && c.now === id)), J([order.length, cars.length]));
-  if (!ONLY.length) T.check('cars with the rear wheels in the body among them', cars.some(c => c.body) && cars.some(c => !c.body), J(cars.filter(c => c.body).map(c => c.id)));
+  // (body: a rear wheel still drawn in the car's body: none may be, on the five that had it so they are all looked at and each has its own)
+  if (!ONLY.length) T.check('KAZE RS, BURJA R7, VIHAR V8, STRELA EV and SAMUM 4x4 (once the rear wheels in the body) among them, no car with them in it', ['kaze', 'rally', 'muscle', 'ev', 'truck'].every(id => cars.some(c => c.id === id && c.body === false)) && cars.every(c => c.at === null || c.body === false), J(cars.filter(c => c.body !== false).map(c => c.id)));
   for (const c of cars) T.check(c.id + ': the caliper tapped: its menu, blue round the whole rear wheel, none inside', c.at !== null && c.menu === 'celjusti' && c.dim && c.seen >= 6 && c.miss.length <= 1 && c.inside <= 12, J(c));
   T.check('a tap on a caliper opens the choices of the wheel, with the outline on', cars.every(c => c.tap === 'platisca' && c.lit), J(cars.filter(c => c.tap !== 'platisca' || !c.lit)).slice(0, 600));
   T.check('no errors on the page', P.every(p => !p.errors.length), J(P.map(p => p.errors)).slice(0, 600));

@@ -84,6 +84,7 @@
   // car, with a mount for them or without: their effect and the garage's own look of the level (js/garage3d.js partsFor))
   // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the rims on the three and the wing on the two that have no mount for it too,
   // as before their mounts; and on every car a part it already has, mount or not: to change it or take it off, owned())
+  // (28. 12. 2026: all of these have mounts now (js/deli/stara.js), but these cars offer them whatever the mounts say)
   // (K278, 25. 12. 2026: a tap on the calipers opens their menu on every car, so the calipers on the three too, as before their mounts)
   const VEDNO = { formula: ['gume', 'zavore', 'celjusti', 'aero', 'platisca', 'krilo'], lm: ['gume', 'zavore', 'celjusti', 'aero', 'platisca', 'krilo'], truck: ['gume', 'zavore', 'celjusti', 'aero', 'platisca'] };
   const owned = (el, id) => { const k = S.cars[id || S.car]; return !!(k && k.parts && k.parts[el]); };

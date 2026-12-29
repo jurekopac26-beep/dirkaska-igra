@@ -361,12 +361,10 @@ try {
     T.check('another tab (DVOJNI TURBO): its four tiles, the last one chosen (13.000 🪙)', d2.tabs[3][2] && d2.tiles[3].sel && /13\.000 🪙/.test(d2.buy), JSON.stringify(d2));
     await page.evaluate(() => document.querySelector('#g-menu [data-mact="buy"]').click()); const r = await run();
     const u = await ui(), mk2 = await page.evaluate(() => ({ marks: Garage3D._dbg.marks, ghost: Garage3D.ghosted, menu: !!__garage.menu, dim: Garage3D._dbg.dim, pipe: !!(__garage.S.cars.muscle.parts.auspuh && Garage3D.cur.v.oldDeli) }));
-    // (own: the VIHAR has garage parts of its own body (js/deli/stara.js): then its engine's level brings only the two vents and the scoop, its
-    // exhaust is the car's own pipe, drawn on the body (v.oldDeli); without them the level's four tips are there too. The parts a car has of its
-    // own are looked at below in the same way: the four wheels, the kit, the straight pipe)
-    const own = await page.evaluate(() => { const d = Core.MODELS.find(m => m.id === 'muscle').def; return !!(d && d.mounts && d.mounts.lupina); });
+    // (its parts on the car: the level's two vents and its scoop. The four generic tips are drawn no more: since 28. 12. 2026 the VIHAR shows its
+    // own exhaust (js/deli/stara.js), so it is the mesh laid on the body, v.oldDeli)
     T.check('bought and fitted: 13.000 🪙 paid, the menu closed (no marks, nothing seen through), the engine\'s level 3 (twin turbo +25 %, the dual exhaust +1,5 %), its show played (its parts on the car), the table still',
-      m0 - u.S.money === 13000 && !mk2.menu && mk2.marks === 0 && !mk2.ghost && !mk2.dim && u.info.upg.motor === 3 && (own ? u.info.parts.motor === 3 && mk2.pipe : u.info.parts.motor >= 6 && !mk2.pipe) && r.ang === 0 && JSON.stringify(u.S.cars.muscle.parts.turbo) === '[3,3]', JSON.stringify({ paid: m0 - u.S.money, upg: u.info.upg, parts: u.info.parts, mk2 }));
+      m0 - u.S.money === 13000 && !mk2.menu && mk2.marks === 0 && !mk2.ghost && !mk2.dim && u.info.upg.motor === 3 && u.info.parts.motor === 3 && mk2.pipe && r.ang === 0 && JSON.stringify(u.S.cars.muscle.parts.turbo) === '[3,3]', JSON.stringify({ paid: m0 - u.S.money, upg: u.info.upg, parts: u.info.parts, mk2 }));
     const ch = await page.evaluate(() => ({ c: __garage.chip, kw: Core.MODELS.find(m => m.id === 'muscle').kw, html: document.getElementById('g-chip').innerHTML }));
     T.check('its chip over the car: MOČ with the bolt before it, both numbers with their unit (stock kW → kW with the twin turbo, +25 %)', ch.c && ch.c.small === 'MOČ' && ch.c.icon === 'power' && /<small><i><svg/.test(ch.html)
       && ch.c.big === Math.round(ch.kw) + ' kW → ' + Math.round(ch.kw * 1.25) + ' kW', JSON.stringify(ch));
@@ -396,14 +394,13 @@ try {
     T.check('the track slicks (on offer: 1.750 🪙 -> 1.400 🪙) bought: the tyres\' level 3 (DIRKALNE, from PREMIUM)', d5.tabs[3][2] && d5.tabs[3][1] === '1.400–6.500 🪙' && d5.tiles[0].old && u2.S.money - u3.S.money === 1400 && u3.info.upg.gume === 3, JSON.stringify({ paid: u2.S.money - u3.S.money, upg: u3.info.upg, r2, d5 }));
     // the arms at the work by the tyres' plate (an_gume; all four wheels): the new ones come on two trolleys, one to each side; the near arm's
     // gripper and the far one's reach put them on, the old ones go onto the trolleys and off with them; KONČANO, the arms parked, within 17 s. A
-    // wheel of its own is taken off first (own: the VIHAR's all four; without them its rear ones, drawn with its body, only get theirs pressed on,
-    // ':virt'). The gravel tyres the same; the slicks again: the car's own (tvoj), NAMESTI, free
+    // wheel of its own is taken off first (since 28. 12. 2026 the VIHAR's all four, so four real changes, none :virt). The gravel tyres the same; the slicks again: the car's own (tvoj), NAMESTI, free
     const two = (f) => /^plan,/.test(f.log) && /,done,cart\.out,cart\.out$/.test(f.log) && !f.plan.regal && f.plan.n === 4 && f.plan.arm === 0 && f.plan.tool === 'gripper' && f.plan.side === 1 && f.swaps === 4 && f.puts === 'cart,cart,cart,cart'
       && f.cart && !f.cart.on && f.cart.load === 0 && f.cartB && !f.cartB.on && f.cartB.load === 0 && f.parked;
-    const tyres = (f) => two(f) && (own ? f.jobs === '1:cart:off,1:cart:off,0:cart:off,0:cart:off' && f.offs === 4 : f.jobs === '1:cart:off,1:cart:press:virt,0:cart:off,0:cart:press:virt' && f.offs === 2);
+    const tyres = (f) => two(f) && f.jobs === '1:cart:off,1:cart:off,0:cart:off,0:cart:off' && f.offs === 4;
     const f1 = await fitOf();
     T.check('the slicks on all four wheels by the plate (' + r2.t + ' s): on two trolleys, one to each side; the near arm\'s gripper and the far one\'s reach put them on, the old ones onto the trolleys and off with them; KONČANO; the arms parked after',
-      tyres(f1) && /KONČANO/.test(f1.chip) && r2.t <= 17, JSON.stringify({ f1, own }));
+      tyres(f1) && /KONČANO/.test(f1.chip) && r2.t <= 17, JSON.stringify(f1));
     // (this one with PRESKOČI: the steps' bar under the picture once its first step runs; a tap on PRESKOČI and the show at its end at once, the same end (below))
     const bar = () => page.evaluate(() => { const e = document.getElementById('g-steps'); return { on: e.classList.contains('on'), l: e.querySelector('.l').textContent, d: e.querySelectorAll('.d i').length }; });
     await page.evaluate(() => { __garage.openMenu({ el: 'gume', key: null, sel: __garage.findOpt('gume', 'Gravel') }); document.querySelector('#g-menu [data-mact="buy"]').click(); __garage.advance(4); });
@@ -423,7 +420,7 @@ try {
     await page.evaluate(() => { __garage.openMenu({ el: 'platisca', key: null, sel: __garage.findOpt('platisca', 'Gold, 5 spokes') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rr = await run();
     const fr = await fitOf(), ur1 = await ui(), nOf = (k) => fr.log.split(',').filter(s => s === k).length, rwhy = await page.evaluate(() => Garage3D._dbg.FIT.why);
     T.check('the gold rims by the plate (' + rr.t + ' s): on two trolleys, one to each side; the near arm\'s gripper and the far one\'s reach press one into each of the four wheels, the old ones onto the trolleys and off with them; the tyres stay; KONČANO; the arms parked',
-      two(fr) && !rwhy && fr.offs === 0 && fr.jobs === (own ? '1:cart:press,1:cart:press,0:cart:press,0:cart:press' : '1:cart:press,1:cart:press:virt,0:cart:press,0:cart:press:virt')
+      two(fr) && !rwhy && fr.offs === 0 && fr.jobs === '1:cart:press,1:cart:press,0:cart:press,0:cart:press'
       && nOf('grab') === 4 && nOf('swap') === 4 && nOf('put') === 4 && /KONČANO/.test(fr.chip) && rr.t <= 17
       && ur0.S.money - ur1.S.money === pr && ur1.S.cars.muscle.parts.platisca.join() === '2,1' && ur1.S.cars.muscle.parts.gume.join() === ur0.S.cars.muscle.parts.gume.join(), JSON.stringify({ fr, rwhy, rr, paid: ur0.S.money - ur1.S.money, pr }));
     // the wing by its plan's plate (krilo): the GT wing by the trolley onto the bare lid: the near arm's gripper brings it, the two caps come
@@ -465,11 +462,11 @@ try {
     // (the kit by its plan's plate (aero): the trolley brings its lip and its wing lying along its deck; the near arm's gripper takes the lip
     // by its front edge and pushes it in under the front bumper exactly where the car draws it (the click: no case, no hop; no old part on
     // a car with none); the trolley on along the car, the wing onto the bare lid as the wing's own show (two caps off, the snap); the
-    // level's parts on with them (no show of the level after), KONČANO: within 17 s. Own: the level's part is the wing alone, the kit's lips and
-    // sills are the VIHAR's own, drawn on the body)
+    // level's parts on with them (no show of the level after), KONČANO: within 17 s. The level's own part is the wing alone: the kit's lips and
+    // sills are the VIHAR's own since 28. 12. 2026, the mesh laid on the body)
     T.check('the SPORT kit by its plan\'s plate: its lip in under the front bumper by the arm (the car\'s own piece, exactly, no hop), then its wing onto the bare lid (two caps off, the snap), the trolley off, KONČANO (' + ra.t + ' s: within 17); the arms parked',
       fa.log === 'plan,cart.in,cart.parked,grab,swap,plan,grab,snap,swap,cart.out' && pa.length === 2 && pa[0].el === 'aero' && pa[0].real && pa[0].exact && !pa[0].hop && pa[1].el === 'krilo' && pa[1].real && pa[1].caps === 2 && !pa[1].hop
-      && fa.old === 'none' && fa.cart && !fa.cart.on && fa.parked && /KONČANO/.test(fa.chip) && (own ? u4.info.parts.aero === 1 && !!u4.S.cars.muscle.parts.aero : u4.info.parts.aero >= 2) && ra.t <= 17, JSON.stringify({ fa, pa, t: ra.t, parts: u4.info.parts }));
+      && fa.old === 'none' && fa.cart && !fa.cart.on && fa.parked && /KONČANO/.test(fa.chip) && u4.info.parts.aero === 1 && u4.S.cars.muscle.parts.aero && ra.t <= 17, JSON.stringify({ fa, pa, t: ra.t, parts: u4.info.parts }));
     await page.evaluate(() => __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Race') })); await page.waitForTimeout(100); const dR2 = await menuDom();
     const up = await page.evaluate(() => { __garage.closeMenu(); GarageKlik.open('aero'); return GarageKlik.M.st.el; }); await run();
     const fl = await page.evaluate(() => { for (let y = Math.round(innerHeight * 0.3); y < innerHeight; y += 20) for (let x = 10; x < innerWidth; x += 20) if (!Garage3D.pick(x, y) && !GarageKlik.P.partAt(x, y)) { __garage.onTap(x, y); return [x, y]; } return null; }); await run();
@@ -497,20 +494,21 @@ try {
     T.check('the yellow headlamps for the LED ones: by the trolley too, the LED ones onto it and off with it, KONČANO', trolley(f6) && f6.plan.hit && f6.plan.el === 'zarometi' && f6.put === 'cart' && /KONČANO/.test(f6.chip), JSON.stringify(f6));
     // (the exhaust by its plate (an_auspuh; the muscle car), the car on its wheels: by the trolley to its near side; the near arm's gripper takes
     // the new pipe off it, the old one out from under the bumper and the new one in, the old one onto the trolley; two revs, KONČANO, the
-    // trolley off with the old one; no part is put on without the arm. Own: the old one is the car's own pipe, else a parts case)
+    // trolley off with the old one; no part is put on without the arm. The old one is the car's own pipe)
     const exOf = () => page.evaluate(() => ({ plain: Garage3D._dbg.FIT.log.find(q => q.step === 'plain') || null }));
-    const exLog = (f) => !f.plan.regal && !f.plan.two && f.plan.arm === 0 && f.plan.tool === 'gripper' && f.plan.side === 1 && f.plan.el === 'auspuh' && f.plan.at[0] < -2.2 && f.swaps === 1 && f.old === (own ? 'real' : 'case') && f.put === 'cart' && f.cart && !f.cart.on && f.cart.load === 0 && f.parked;
+    const exLog = (f) => !f.plan.regal && !f.plan.two && f.plan.arm === 0 && f.plan.tool === 'gripper' && f.plan.side === 1 && f.plan.el === 'auspuh' && f.plan.at[0] < -2.2 && f.swaps === 1 && f.old === 'real' && f.put === 'cart' && f.cart && !f.cart.on && f.cart.load === 0 && f.parked;
     await page.evaluate(() => { __garage.openMenu({ el: 'auspuh', key: null, sel: __garage.findOpt('auspuh', 'Sport') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rx = await run();
     const fx = await fitOf(), ex = await exOf(), ux = ex.plain;
     T.check('the exhaust by its plate (the muscle car), the car on its wheels: by the trolley, the near arm\'s gripper takes the old one out from under the bumper and puts the new one in, the old one onto the trolley; the revs, KONČANO (' + rx.t + ' s: within 14.5); not put on without the arm; the arms parked',
       exLog(fx) && fx.log === 'plan,cart.in,cart.parked,grab,swap,put,revs,cart.out' && !ux && /KONČANO/.test(fx.chip) && rx.t <= 14.5,
       JSON.stringify({ fx, ex, t: rx.t }));
     // (an exhaust that lifts the engine's level: a Stage 1 map in the car's parts (+6 %), the straight pipe (+2,5 %): level 1;
-    // the same fitting, then the engine's short show at the car's rear instead of the two revs: its part on (the pair of tips; a car with an exhaust of its own, js/deli/stara.js, shows that one alone), MOČ with both numbers)
+    // the same fitting, then the engine's short show at the car's rear instead of the two revs: MOČ with both numbers;
+    // level 1's only generic part was the pair of tips: since 28. 12. 2026 the VIHAR shows its own straight pipe instead, v.oldDeli)
     await page.evaluate(() => { const S = __garage.S; S.cars.muscle.parts.cip = __garage.findOpt('cip', 'Stage 1 map'); __garage.openMenu({ el: 'auspuh', key: null, sel: __garage.findOpt('auspuh', 'Straight') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rx2 = await run();
     const fx2 = await fitOf(), ex2 = await exOf(), ux2 = await ui(), svoj2 = await page.evaluate(() => !!Garage3D.cur.v.oldDeli);
-    T.check('an exhaust that lifts the engine\'s level (a Stage 1 map and the straight pipe: +8,5 %, level 1): the same fitting, then the engine\'s short show (its parts on, MOČ with both numbers, no KONČANO) (' + rx2.t + ' s: within 15); the arms parked',
-      exLog(fx2) && fx2.log === 'plan,cart.in,cart.parked,grab,swap,put,revs,cart.out' && !ex2.plain && /MOČ/.test(fx2.chip) && /kW → /.test(fx2.chip) && !/KONČANO/.test(fx2.chip) && ux2.info.upg.motor === 1 && ux2.info.parts.motor === (own ? 0 : 1) && svoj2 === own && rx2.t <= 15,
+    T.check('an exhaust that lifts the engine\'s level (a Stage 1 map and the straight pipe: +8,5 %, level 1): the same fitting, then the engine\'s short show (the car\'s own pipe on, MOČ with both numbers, no KONČANO) (' + rx2.t + ' s: within 15); the arms parked',
+      exLog(fx2) && fx2.log === 'plan,cart.in,cart.parked,grab,swap,put,revs,cart.out' && !ex2.plain && /MOČ/.test(fx2.chip) && /kW → /.test(fx2.chip) && !/KONČANO/.test(fx2.chip) && ux2.info.upg.motor === 1 && ux2.info.parts.motor === 0 && svoj2 && rx2.t <= 15,
       JSON.stringify({ fx2, ex2, t: rx2.t, upg: ux2.info.upg, parts: ux2.info.parts, svoj2 }));
     // (the GT wing again, the car's own now (NAMESTI): the SPORT kit's wing stands on the lid: no caps there, the snap, the old part onto the trolley)
     const wn3a = await wn(); await page.evaluate(() => { __garage.openMenu({ el: 'krilo', key: null, sel: __garage.findOpt('krilo', 'GT wing') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rw3 = await run(); const wn3b = await wn();
