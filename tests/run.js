@@ -190,7 +190,8 @@ const RELATED = [
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['drsenje.test.js']],   // (sliding along a barrier: friction by its material and by the pressure on it in Realistična, every other collision mode and no-contact driving as before; numbers: node tools/trki/drsenje.js)
   [/^js\/core\.js$|^js\/trki\/potisk\.js$|^tools\/trki\/potiskanje\.js$/, ['potiskanje.test.js']],   // (one car pushing another for long: less turn in Realistična, one blow and every other collision mode as before; numbers: node tools/trki/potiskanje.js)
   [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/world-[^/]+\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['browser/ograje.test.mjs']],   // (the file = the track's world, world.barKind: node tools/trki/barkind.mjs --zapisi <id>; js/core.js: _buildEdges fills Track.ogl / ogr, pregled #2153)
-  [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
+  [/^js\/promet-voznja\.js$/, ['net-core.test.js', 'zabava.test.js']],   // (the drivers and the platoons of the traffic: friends' phones build the same traffic from the seed, Zabava's run from the police drives through it)
+  [/^js\/(core|promet-voznja)\.js$/, ['traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
@@ -209,7 +210,7 @@ const RELATED = [
   [/^js\/world-ljudje[23]?\.js$|^js\/tracks\/|^tools\/ljudje\/|^tests\/lib\/ulice\.js$/, ['ljudje-mesta.test.js', 'browser/ljudje.test.mjs']],   // (the people's scenes and their places: the side roads, the streets, the pit lanes)
   [/^js\/core\.js$/, ['ljudje-mesta.test.js']],   // (the places on Core's track: its side roads, its barriers)
   [/^js\/neskoncna\.js$|^css\/neskoncna\.css$|^tests\/browser\/neskoncna\.test\.mjs$|^js\/tracks\/bathurst\.js$/, ['neskoncna.test.js', 'browser/neskoncna.test.mjs', 'lang.test.js']],   // (the endless drive in the traffic, on Bathurst, docs/neskoncna-voznja.md)
-  [/^js\/core\.js$/, ['neskoncna.test.js']],   // (its rules: Endless, the traffic on the loop and its window)
+  [/^js\/(core|promet-voznja)\.js$/, ['neskoncna.test.js']],   // (its rules: Endless, the traffic on the loop and its window)
   [/^js\/(core|game|lestvica)\.js$/, ['kronometer.test.js']],   // (Kronometer na vseh progah: every track's ways, Core.ways; a circuit's time trial, the frozen tracks' race)
   [/^js\/core\.js$/, ['sovoznik.test.js', 'rally.test.js', 'katu.test.js']],   // (the co-driver's notes of every real open road, a rally stage's and a gravel descent's: Track.paceNotes, docs/sovoznik.md)
   [/^js\/world(-prelaz|-katu|-caracoles)?\.js$/, ['browser/realizem4.test.mjs']],   // (what the chase camera sees on Bâlea, Katu-Jaryk, Los Caracoles: their builders and aoWorld under js/world-realizem4.js)
@@ -233,7 +234,7 @@ const RELATED = [
   [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
-  [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
+  [/^js\/net\.js$/, ['net-core.test.js', 'net-hitra.test.js', 'browser/online.test.mjs', 'browser/online-pocasen.test.mjs']],
   [/^js\/trki\/splet\.js$/, ['net-core.test.js', 'splet-sporocilo.test.js', 'browser/online-trk.test.mjs']],
   [/^js\/game\.js$/, ['splet-sporocilo.test.js', 'browser/online.test.mjs', 'browser/online-trk.test.mjs']],   // (the knock's message between two phones: js/game.js netFrame, onNet 'hit' and 'hok', netPlace, read by the test as text; the race's version in the setup)
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],
@@ -314,6 +315,7 @@ const RELATED = [
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)
   [/^js\/game\.js$|^js\/garage\.js$|^js\/missions\.js$/, ['browser/garaza-dirka.test.mjs']],   // (the garage's paint, parts and number on the car in the race, the career off: Matej 5. 12. 2026)
+  [/^server\/test-s-prijatelji\//, ['tester-streznik.test.js']],   // (Test s prijatelji: the counter's Worker in Node against node:sqlite, the clicks, migracija-2.sql, the overview)
   [/^js\/(tester|game)\.js$|^(index|garaza)\.html$/, ['browser/tester.test.mjs']],   // (Test s prijatelji: sends only with ?tester=<code> and consent, never in a test's browser)
   [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-brez-dvigala.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
   [/^js\/(garage|game)\.js$|^garaza\.html$/, ['browser/denarnica.test.mjs']],   // (the garage's real profile: the career's coins, cars and upgrades, shared with the game)   // (the tyre marks of the last runs and a friend's: Render.setOldMarks)

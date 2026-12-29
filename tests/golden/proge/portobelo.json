@@ -153,18 +153,18 @@
  },
  "world": {
   "portobelo": {
-   "meshes": 717,
+   "meshes": 727,
    "verts": 1106379,
    "instances": 2143,
    "props": 0,
    "crowd": 147,
-   "world": "2daded53",
+   "world": "d61a8d32",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
     "-:MeshLambertMaterial": "7f18dcf8",
     "-:MeshPhongMaterial": "59140eec",
-    "rob:MeshLambertMaterial": "bf0aa1f2",
+    "rob:MeshLambertMaterial": "9aa1d7d0",
     "crowd:MeshLambertMaterial": "f526b5e2",
     "flags:MeshLambertMaterial": "d0471bf7",
     "ao:MeshBasicMaterial": "766e02ed",

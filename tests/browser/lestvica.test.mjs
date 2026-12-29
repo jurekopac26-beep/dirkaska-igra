@@ -62,9 +62,12 @@ try {
     a1.link && a1.link.startsWith(srv.base + '/index.html#lestvica=') && /^[\w-]+$/.test(z1) && z1.length <= 16000 && /^[\w-]{12}$/.test(aId || ''), J({ how: a1.how, len: z1.length, aId }));
 
   // 2. a fresh profile opens it; the nickname; the link back; the Friends view upright and on its side
+  // (Lisica's page draws nothing while Tina's is open: two pages share the graphics process, and Tina's first frame, which compiles the menu's
+  // shaders, waited behind Lisica's; the window comes only after it, docs/nestabilni-testi.md, 32)
+  await pa.evaluate(() => { const raf = window.requestAnimationFrame, held = []; window.requestAnimationFrame = (f) => held.push(f); window.__draw = () => { window.requestAnimationFrame = raf; for (const f of held) raf(f); }; });
   const B = await openGame(browser, a1.link, { track: 'spa', mode: 'race', quali: 1 }, { width: 360, height: 640 }, { menu: true, init: recs({ 'spa2@cs': { bestLap: 137.57 } }) });
   const pb = B.page;
-  await pb.waitForFunction(() => window.__game.screen === 'lp', null, { timeout: 60000 });
+  await pb.waitForFunction(() => window.__game.screen === 'lp', null, { timeout: 180000 });   // (its first two frames alone took 65 and 54 s with the processor slowed 4 times)
   const b1 = await lpScreen(pb), f1 = await friends(pb);
   T.check('2. the link opened in a fresh profile: Lisica kept with the time as sent; "Nov prijatelj na lestvici: Lisica. Časov: 1, boljših od tvojih: 1. Pošlješ svoje nazaj?" (Pošlji svoje, Pozneje)',
     b1.msg === 'Nov prijatelj na lestvici: Lisica. Časov: 1, boljših od tvojih: 1. Pošlješ svoje nazaj?' && !b1.nick && b1.go === 'Pošlji svoje' && f1.F.length === 1 && f1.F[0].id === aId && f1.F[0].name === 'Lisica' && J(f1.F[0].t) === J({ 'spa2@cs': [136800, 0, null] }), J({ b1, f1 }));
@@ -97,6 +100,7 @@ try {
     v1.pressed === 'cam:1' && !v1.rows.length && b1m && b1m.tab === 'Friends' && J(b1m.rows) === BEST && b1m.me === 1 && v2.pressed === 'cam:4' && v2.rows.length === 2, J({ v1, b1m, v2 }));
 
   // 3. Lisica opens Tina's link; the Leaderboard; Odstrani; the link again
+  await pa.evaluate(() => window.__draw());
   await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });
   const a3 = await lpScreen(pa), fa3 = await friends(pa);
   const tId = (fa3.F[0] || {}).id;

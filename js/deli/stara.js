@@ -37,7 +37,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     // (the wing: on the rear edge of the cab's roof, within its width, ahead of the cage over the bed (K152: at the bed's tail the cage's
     // legs went through it); front: the roof's parts end ahead of it (streha's and the scoop's back, the fin, the rod beside it))
     krilo: { x: -0.8, w: 0.72, s: 0.85, front: -0.5, part: 'body' },
-    zadnje_luci: { x: -2.61, zc: 0.86, yc: 1.035, w: 0.12, h: 0.26 },
+    zadnje_luci: { x: -2.625, zc: 0.86, yc: 1.035, w: 0.12, h: 0.26 },
     zarometi: { x: 2.645, y0: 0.93, lean: 0, zc: 0.66, yc: 0.93, s: 0.2, depth: 0.04 },
     zaluzije: { x0: -0.884, y0: 1.3, x1: -0.833, y1: 1.62, w: 0.55, part: 'body' },
     vrata: { x: [-0.6, 0.86], y: [0.68, 1.28], handle: [-0.42, 1.2, 1.014, 0.14, 0.025] },
@@ -194,7 +194,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     krilo: { x: -2.22, w: 0.86, s: 1, front: -1.4, part: 'body' },
     maska: { x: 2.318, y0: 0.35, lean: 0, yc: 0.35, w: 0.9, h: 0.1, part: 'body' },
     zarometi: { x: 2.33, y0: 0.459, lean: 0, zc: 0.62, yc: 0.459, s: 0.5, depth: 0.03 },
-    zadnje_luci: { x: -2.337, zc: 0.5, yc: 0.69, ...LEZE(0.28, 0.05, 0.5) },
+    zadnje_luci: { x: -2.339, zc: 0.5, yc: 0.69, ...LEZE(0.28, 0.05, 0.5) },
     zmigavci: { front: { x: 2.315, y: 0.4, z: 0.72, w: 0.14, h: 0.04, part: 'body' }, side: { x: 1.9, y: 0.56, z: 0.96, host: 'body' }, rear: { x: -2.315, y: 0.5, z: 0.76, part: 'body' } },
     relijske_luci: { bumper: [2.309, 0.36, 0.4], nose: [2.3, 0.54], intake: [2.318, 0.34, 0.8, 0.05], roof: [0.24, 0.5], pod: [2.22, 0.56, 0.7, 0.74], foot: 0.55, feet: 0.45, part: 'body' },
     prtljaznik: { x: [-2.14, -1.34], w: 0.74, part: 'body' },
