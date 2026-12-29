@@ -9,7 +9,9 @@
    Kako: stik para ima tri dele. (0) mečkanje: približevanje v stični točki pada kot v pločevini, ki se vda (pojemek A0 + v/TAU), zato traja
    nekaj stotink sekunde in pusti vtis, ki ni globlji od tega, kar udarec te hitrosti naredi sam (p.D); (1) odboj: N_ODB korakov, delež
    odboj(v) hitrosti dotika, nikoli več, kot dovoli sunek mečkanja; (2) naslon: avta drsita ali se porivata, sunek je samo tolikšen, da ne
-   gresta drug v drugega, vtis se počasi razpusti (V_NAZAJ). Kjer se stranici ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se
+   gresta drug v drugega. Zmečkana pločevina ostane zmečkana: kolikor in kje se je stran vdala, si avto zapomni ob svojem seznamu vdrtin
+   (jedro kRec; nov seznam ob popravilu = nova pločevina) in tam ne nosi več, zato nos ostane v vdrtem boku, avta pa zagozdena. Razpusti se
+   (V_NAZAJ) samo prekrivanje čez zmečkano pločevino. Kjer se stranici ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se
    avto ne kotali z vogala na vogal. Globoko zagozdena avta drži pločevina (trenje). Oprijem, ki ga udarec vzame gumam, je izračunan kot pri
    trku v enem koraku (sa, sb) in odvzet sorazmerno s sunkom; nos avta se med dotikom ne suče hitreje, kot ga suče dotik (jedro kTakeS,
    c.nvKs). Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok).
@@ -19,11 +21,13 @@
 var TRKI_STIK = (function () {
   var S = {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
-    DM: 0.6,                  // m: najglobji vtis para
+    DM0: 0.6, DM: 1.1,        // m: toliko se par vda vedno, najgloblji vtis para (kolikor zmoreta strani, kZc)
+    D_NAS: 0.05,              // m: toliko se vda že zmečkana pločevina, ko se avta naslonita
     E0: 0.22, E1: 0.03, EV: 10, ET: 0.5, N_ODB: 4,   // odboj pri lahkem, pri močnem, upad (m/s), brez odboja pod ET (m/s), koraki odboja
     V_NOV: 1.5,               // m/s nad preostankom: nov udarec
     T_RAZMIK: 0.12,           // s brez dotika, po katerih je stika konec
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
+    W_OPR: 0.2,               // rad/s: toliko sme ograja v enem koraku obrniti avto, ki ga drugi tišči vanjo, da to ni udarec
     V_NAZAJ: 0.6, REZA: 0.02,       // m/s, m: kako hitro se vtis razpusti in koliko ga ostane
     T_OPR: 0.03,              // s od udarca, preden se oprijem, ki ga je vzel, začne vračati
     N_RES: 10,                // največ prehodov med sunkoma točk in trenjem (skupaj, natančno; ustavi se prej)
@@ -32,14 +36,19 @@ var TRKI_STIK = (function () {
   };
   var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od udarca, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
                               //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,
-                              //   sa, sb: oprijem, ki ga udarec vzame avtu (G), in v koliko s se vrne (T) }]
+                              //   sa, sb: oprijem, ki ga udarec vzame avtu (G), in v koliko s se vrne (T),
+                              //   nx, nz: stran dotika; ha, hb: zapis zmečkane pločevine avtov (core.js, kRec), ua, ub: njun del vtisa, ja, jb: ta v m, dz: doslej najgloblje, M: najgloblje, kolikor strani zmoreta }]
   function st(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
   S.odboj = function (v) { return v < S.ET ? 0 : (S.E1 + (S.E0 - S.E1) * Math.exp(-(v - S.ET) / S.EV)) * st((v - S.ET) / 0.5); };
   // vtis, ki ga udarec c (m/s) naredi sam: pot do mirovanja pri pojemku A0 + v/TAU
   S.pot = function (c) { var q = S.A0 * S.TAU; return S.TAU * (c - q * Math.log(1 + c / q)); };
   // nov udarec c pri vtisu d: pločevina se vda do globine p.D, ne globlje (tudi če gume avta še stiskajo); udarec, ki bi šel globlje od DM, naleti na
-  // p.s-krat trši avto
-  S.udarec = function (p, c, d) { var g = S.pot(c), r = Math.max(0.1, S.DM - d); p.f = 0; p.j = 0; p.t = 0; p.c0 = c; p.P = p.R = 0; p.s = Math.max(1, g / r); p.D = d + g / p.s; };
+  // p.s-krat trši avto. k: koliko je tam že zmečkanega (m; d se šteje od tam): zmečkana pločevina je trša, energije se seštevajo (vsaj pol poti pa ostane);
+  // m: koliko se strani še lahko vdata (brez tega DM0)
+  S.udarec = function (p, c, d, k, m) {
+    var g = S.pot(c), w = k > 0 ? Math.max(0.5 * g, Math.sqrt(k * k + g * g) - k) : g, M = m === undefined ? S.DM0 : m, r = Math.max(0.1, M - d);
+    p.f = 0; p.j = 0; p.t = 0; p.c0 = c; p.P = p.R = 0; p.M = (k || 0) + M; p.s = g > 1e-9 ? Math.max(1, g / Math.min(w, r)) : 1; p.D = d + g / p.s;
+  };
   // približevanje c (m/s) v točki z vtisom d (m) -> približevanje čez h s (točna rešitev, da izid ni odvisen od tega, kje v koraku je dotik), nikoli
   // toliko, da se do p.D ne bi več ustavilo
   S.cilj = function (p, c, d, h) {
@@ -55,7 +64,7 @@ var TRKI_STIK = (function () {
   };
   S.nov = function (a, b) {
     var L = PARI.get(a), p; if (!L) PARI.set(a, L = []); if (!(a.stkN > 0)) L.length = 0;
-    p = { o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 } };
+    p = { o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 }, nx: 0, nz: 0, ha: null, hb: null, ua: 0, ub: 0, ja: 0, jb: 0, dz: 0, M: 0 };
     L.push(p); a.stkN = L.length; return p;
   };
   // en korak avta (jedro kliče samo pri c.stkN > 0)

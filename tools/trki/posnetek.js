@@ -124,7 +124,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
   try {
     const S = cs.mk(R, ph), cars = S.cars, n = cars.length, mass = cars.map(c => c.m.mass + (c.fuelKg || 0));
     const ke = () => cars.reduce((a, c, k) => a + 0.5 * mass[k] * (c.vx * c.vx + c.vz * c.vz) + 0.5 * c.I * c.w * c.w, 0);
-    let t0 = null, first = null, E0 = 0, gain = 0, gainTot = 0, over = 0, mom = 0, sep = 0, n0 = null, last = -1, pushT = [], dvs = [], stepDv = 0, ovMax = 0, ovEnd = 0, nan = false, pop = 0;
+    let t0 = null, first = null, E0 = 0, gain = 0, gainTot = 0, over = 0, mom = 0, sep = 0, n0 = null, last = -1, pushT = [], dvs = [], stepDv = 0, ovMax = 0, ovEnd = 0, vrMax = 0, vrEnd = 0, nan = false, pop = 0;
     const rec = cars.map(() => ({ blows: 0, hr: [], w: [], hr20: [], v0: null, v1: null, h: 0, hP: 0, h20: 0 })), clos = {}, rows = [];
     let touches = 0, vn0 = 0;
     for (let i = 1; i <= (3 + secs) / DT; i++) {
@@ -146,7 +146,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
       if (t0 == null) continue;
       const tt = t - t0;
       // the deepest overlap of any pair, and the pair's closing speed along its normal
-      let ov = null; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const o = boxOv(cars[a], cars[b]); if (o && (!ov || o.pen > ov.pen)) ov = o; }
+      let ov = null; vrEnd = 0; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const o = boxOv(cars[a], cars[b]); if (!o) continue; if (!ov || o.pen > ov.pen) ov = o; vrEnd = Math.max(vrEnd, C.kVrz ? Math.min(o.pen, C.kVrz(cars[a], cars[b])) : o.pen); } vrMax = Math.max(vrMax, vrEnd);   // (vr: beyond the metal crushed there)
       const near = boxOv(cars[0], cars[1], 1.0), vn = near ? -((cars[0].vx - cars[1].vx) * near.nx + (cars[0].vz - cars[1].vz) * near.nz) : null;
       if (ov) { ovMax = Math.max(ovMax, ov.pen); } ovEnd = ov ? ov.pen : 0;
       if (hit) { const big = Math.max(...dv); if (tt - last > 1.5 * DT || last < 0) { if (big > 0.03) touches++; } last = tt; pushT.push(tt); stepDv = Math.max(stepDv, big); dvs.push([tt, big]); }
@@ -162,7 +162,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
     let tl = 0; for (const x of pushT) { if (x - tl > 0.1) break; tl = x; }
     const inT = (L, a = 0.1) => L.filter(([t]) => t <= tl + a).map(x => x[1]), w06 = (L) => L.filter(([t]) => t <= 0.6).map(x => x[1]), tot1 = dvs.filter(([t]) => t <= 0.1 + 1e-9).reduce((a, x) => a + x[1], 0);
     const out = { hit: true, nan, vn0: vn0 * 3.6, vn1: clos[0.1] == null ? NaN : clos[0.1] * 3.6, vn3: clos[0.3] == null ? NaN : clos[0.3] * 3.6, e: vn0 > 0.1 ? sep / vn0 : 0, over, mom, blows: cars.map((c, k) => rec[k].blows), touch: tl + DT, touches, pushN: pushT.filter(x => x <= tl).length, all: pushT.length * DT,
-      stepShare: tot1 > 0 ? stepDv / tot1 * 100 : 0, stepDv: stepDv * 3.6, gain, lost: (1 - (E0 + gainTot) / E0) * 100, ovMax: ovMax * 100, ovEnd: ovEnd * 100, pop: pop * 100,
+      stepShare: tot1 > 0 ? stepDv / tot1 * 100 : 0, stepDv: stepDv * 3.6, gain, lost: (1 - (E0 + gainTot) / E0) * 100, ovMax: ovMax * 100, ovEnd: ovEnd * 100, vrMax: vrMax * 100, vrEnd: vrEnd * 100, pop: pop * 100,
       car: rec.map((r, k) => ({ dv: r.v1 ? Math.hypot(r.v1[0] - r.vp[0], r.v1[1] - r.vp[1]) * 3.6 : NaN, hr20: mm(w06(r.hr20)), rev20: reversals(inT(r.hr20), 10), rev: reversals(inT(r.hr), 10), hr: mm(w06(r.hr)), w: mm(w06(r.w)), revW: reversals(inT(r.w), 10), rev06: reversals(w06(r.hr), 10), after: Math.max(...r.hr.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), wEnd: Math.max(...r.w.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), L20: inT(r.hr20) })) };
     if (trace) out.rows = rows;
     return out;
@@ -175,7 +175,7 @@ function measure(C, R, cs, cv, n = 8) {
   const H = L.filter(x => x.hit); if (!H.length) return { n: cs.n, hit: 0 };
   const g = (f) => med(H.map(f)), w = (f) => Math.max(...H.map(f)), nc = H[0].car.length;
   return { n: cs.n, rec: cs.rec || '', grp: cs.grp, hit: H.length, nan: H.some(x => x.nan), vn: [g(x => x.vn0), g(x => x.vn1), g(x => x.vn3)], e: g(x => x.e), eMax: w(x => x.e), touch: g(x => x.touch), touches: g(x => x.touches), touchesMax: w(x => x.touches), stepShare: g(x => x.stepShare), stepDv: g(x => x.stepDv),
-    gain: w(x => x.gain), over: w(x => x.over), mom: w(x => x.mom), blows: Array.from({ length: nc }, (_, k) => w(x => x.blows[k])), lost: g(x => x.lost), ovMax: w(x => x.ovMax), ovEnd: g(x => x.ovEnd), pop: w(x => x.pop),
+    gain: w(x => x.gain), over: w(x => x.over), mom: w(x => x.mom), blows: Array.from({ length: nc }, (_, k) => w(x => x.blows[k])), lost: g(x => x.lost), ovMax: w(x => x.ovMax), ovEnd: g(x => x.ovEnd), vrMax: w(x => x.vrMax), vrEnd: w(x => x.vrEnd), pop: w(x => x.pop),
     car: Array.from({ length: nc }, (_, k) => ({ dv: g(x => x.car[k].dv), hr20: [Math.min(...H.map(x => x.car[k].hr20[0])), Math.max(...H.map(x => x.car[k].hr20[1]))], hr: [Math.min(...H.map(x => x.car[k].hr[0])), Math.max(...H.map(x => x.car[k].hr[1]))], w: [Math.min(...H.map(x => x.car[k].w[0])), Math.max(...H.map(x => x.car[k].w[1]))],
       rev20: w(x => x.car[k].rev20), rev: w(x => x.car[k].rev), revW: w(x => x.car[k].revW), rev06: w(x => x.car[k].rev06), after: g(x => x.car[k].after), wEnd: g(x => x.car[k].wEnd) })) };
 }
@@ -214,7 +214,7 @@ if (require.main === module) {
   if (arg('--pari')) {
     const L = pairs(C, R, cv, +arg('--pari'), +(arg('--seme') || 7), argv.includes('--lahki')), one = (g) => (x) => Math.max(...x.car.map(g)), od10 = (g) => (x) => x.vn0 > 10 ? g(x) : NaN;   // (below 10 km/h the drivers' own steering is as big as the knock; the bounce along the normal says something only of cars that go more into than past each other)
     const F = { 'približevanje, km/h': (x) => x.vn0, 'odboj (bolj naravnost kot mimo)': od10((x) => x.vn0 > 0.5 * x.rel ? x.e : NaN), 'ločenih sunkov': (x) => x.touches, 'največji korak (nad 10 km/h), %': od10((x) => Math.min(100, x.stepShare)), 'vidno vrtenje, °/s': one(c => Math.max(-c.hr20[0], c.hr20[1])), 'vrtilna hitrost po stiku, °/s': one(c => c.wEnd),
-      'prekrivanje največ, cm': (x) => x.ovMax, 'prekrivanje po 1,6 s, cm': (x) => x.ovEnd, 'premik v enem koraku, cm': (x) => x.pop, 'energija nad začetno, J': (x) => x.over, 'gibalna količina, kg m/s': (x) => x.mom };
+      'prekrivanje največ, cm': (x) => x.ovMax, 'prekrivanje po 1,6 s, cm': (x) => x.ovEnd, 'od tega čez zmečkano pločevino največ, cm': (x) => x.vrMax, 'in po 1,6 s, cm': (x) => x.vrEnd, 'premik v enem koraku, cm': (x) => x.pop, 'energija nad začetno, J': (x) => x.over, 'gibalna količina, kg m/s': (x) => x.mom };
     console.log(`${phys}, različica ${cv}: ${L.length} dotikov, napačne številke v ${L.filter(x => x.nan).length}`);
     for (const [n, g] of Object.entries(F)) { const S = L.filter(x => Number.isFinite(g(x))).sort((a, b) => g(a) - g(b)), q = (p) => f(g(S[Math.min(S.length - 1, Math.floor(p * S.length))]), 2).padStart(8), z = S[S.length - 1]; console.log(`${n.padEnd(33)}| sredina ${q(0.5)} | 90 % ${q(0.9)} | 99 % ${q(0.99)} | največ ${q(1)} (${z.o}; približevanje ${f(z.vn0)})`); }
     process.exit(0);

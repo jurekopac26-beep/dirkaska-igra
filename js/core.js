@@ -2922,7 +2922,7 @@ const Core = (function () {
   // semi-trailer rear-ended at 120 km/h stays on its lane), 1 the same, but a heavy vehicle (TF_HEAVY: the truck with its semi-trailer) closed on
   // at TF_FAST or more is knocked off its lane as the old touch knocked it, 2 the old touch (as the other versions have it). Only in Realistična
   // (krOn), never online
-  const TX = { aiSpr: null, aiFol: null, aiPush: null, aiSide: null, aiKerb: null, cv: null, cPm: null, cE: null, cMu: null, cYaw: null, cGl: null, cSl: null, cFx: null, deb: null, pull: null, tf: null };
+  const TX = { aiSpr: null, aiFol: null, aiPush: null, aiSide: null, aiKerb: null, cv: null, cPm: null, cE: null, cMu: null, cYaw: null, cGl: null, cSl: null, cFx: null, deb: null, pull: null, tf: null, zk: null };
   const TF_HEAVY = 20000, TF_FAST = 118 / 3.6;   // (kg: over a bus' 12.5 t; m/s: 120 km/h less what a car set to it loses on the last metre before the touch)
   /* Trki med avti: the versions (KV), each the same knock (kCollide) with its own numbers, as racing games do it: the cars' real weights, the
      push at the true contact of two boxes, the bounce, the bodies' rub, the turn by the lever about each car's middle, then each car's tyres.
@@ -5307,7 +5307,7 @@ const Core = (function () {
     const touch = (wx, wz, pen, nx, nz, k, rnd) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
       if (!rnd && !krOn(c)) tch |= 1 << k; c.wallX = c.x + wx; c.wallZ = c.z + wz;
       // positional correction
-      c.x += nx * pen; c.z += nz * pen;
+      c.x += nx * pen; c.z += nz * pen; if (_kN > 0) kWl(c, nx, nz);
       // corner velocity
       const vcx = c.vx - c.w * wz, vcz = c.vz + c.w * wx;
       const vn = vcx * nx + vcz * nz;
@@ -5590,9 +5590,64 @@ const Core = (function () {
   // and the next corner's knock after it. kBear: where two facing sides lie along each other both ends of the common part bear (else the one point of
   // rboxHit), and their pushes are worked out together and exactly, so the order of the two cars and of the points does not matter. The push goes by
   // the cars' own turning, w; what the nose alone turns on top of it (kXw) has no weight
-  const _sP = [0, 1].map(() => ({ x: 0, z: 0, d: 0, na: 0, nb: 0, ta: 0, tb: 0, c: 0, s: 0, q: 0 }));   // (a bearing point: where, how deep; its levers along n and t for a and b; closing, slip and the closing aimed at)
+  const _sP = [0, 1].map(() => ({ x: 0, z: 0, d: 0, r: 0, ka: 0, kb: 0, na: 0, nb: 0, ta: 0, tb: 0, c: 0, s: 0, q: 0 }));   // (a bearing point: where, how deep in the metal that still stands, how deep in the box (r) and how much of each car is crushed away there (ka, kb); its levers along n and t for a and b; closing, slip and the closing aimed at)
   const kSide = (c, sx, sz) => { const ch = Math.cos(c.h), sh = Math.sin(c.h), u = sx * ch + sz * sh, v = sx * sh - sz * ch; return Math.abs(u) >= Math.abs(v) ? (u >= 0 ? 0 : 4) : v >= 0 ? 2 : 6; };   // (the side of the car that faces s: its first corner in rbCore's list, the second is two further)
+  // kVrz: how deep two cars are in each other beyond the metal crushed there (m; for the tests): the least way out over the four sides' normals
+  const kVrz = (a, b) => {
+    const o = rboxHit(a, b); if (!o) return 0; let best = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const h = i < 2 ? a.h : b.h, u = i & 1 ? -Math.sin(h) : Math.cos(h), v = i & 1 ? Math.cos(h) : Math.sin(h), s = u * (a.x - b.x) + v * (a.z - b.z) < 0 ? -1 : 1, nx = u * s, nz = v * s;
+      const f = kSide(a, -nx, -nz), g = kSide(b, nx, nz), n = kBear(a, b, nx, nz, o.px, o.pz, kExt(a, nx, nz) + kExt(b, nx, nz) - (a.x - b.x) * nx - (a.z - b.z) * nz); let m = 0;
+      for (let k = 0; k < n; k++) { const q = _sP[k]; m = Math.max(m, q.d - kZm(a, kZl(a), f, q.x, q.z, null) - kZm(b, kZl(b), g, q.x, q.z, null)); }
+      if (m < best) best = m;
+    }
+    return best;
+  };
   const kXw = (c) => c.nvAr != null && c.nvWo != null && !c.air && !c.rl ? c.nvAr - c.nvWo : 0;
+  // Crushed metal stays crushed: a blow that leaves a dent leaves a record of how deep it went and where: the side zf (kSide), from s0 to s1 m along it
+  // (the car's lz at the ends, lx on the flanks), z0 to z1 m deep. kZl: the car's records, kept beside its list of dents (a new list, new metal: a new
+  // race, the pits; the renderer empties the list as it draws them, so it is not the list itself), the KZ_N deepest; kZm: how much is gone at a place
+  // (the deepest of them, running out over KZ_R), without the one being made (but). The box there bears only from that depth on: two cars stay in each
+  // other's dents, as the drawn metal does, and do not have to be pushed apart
+  const KZ_R = 0.5, KZ_N = 16, _KZ = new WeakMap();
+  const kZl = (c) => (c.dents && _KZ.get(c.dents)) || null;
+  const kZm = (c, L, f, x, z, but) => {
+    if (!L) return 0; const dx = x - c.x, dz = z - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), s = f & 2 ? dx * ch + dz * sh : dz * ch - dx * sh; let m = 0;
+    for (const h of L) {
+      if (h.zf !== f || h === but) continue; const g = s < h.s0 ? h.s0 - s : s > h.s1 ? s - h.s1 : 0; if (g >= KZ_R) continue;
+      const v = (h.z0 + (h.z1 - h.z0) * (h.s1 > h.s0 ? clamp((s - h.s0) / (h.s1 - h.s0), 0, 1) : 0)) * (1 - g / KZ_R); if (v > m) m = v;
+    }
+    return m;
+  };
+  // kZc: how deep a side can go at a blow of v m/s, as render.js draws it (capF, capR, capS; a reworked car's nose, XT_CARS, only dents); nothing where no crushed
+  // metal is drawn (TX.zk 0: »Podrobnosti poškodb: Preproste«, damage off; game.js): there two cars are let out of each other as before. kRec: a record of the
+  // blow; kWr: how deep it is now
+  const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);
+  const kZc = (c, f, v) => {
+    const b = c.m.body; if (TX.zk === 0 || b === 'formula' || b === 'lm' || b === 'moto' || c.tl === true) return 0; const t = XT_CARS.has(c.m.id);
+    return f === 0 ? (t || b === 'van' || b === 'truck' || c.m.mass > 3000 ? 0.3 : 0.7) : f === 4 ? 0.3 + (t ? 0 : 0.25 * sstep(14, 28, v)) : Math.min(0.38, 0.19 * c.m.wid);
+  };
+  const kRec = (c, f, v, j) => {
+    if (!(j > 0) || !(v > 3.5) || !c.dmgMode || !c.dents || !pitDm(c)) return null;   // (as carKnockFx's dent)
+    let L = _KZ.get(c.dents); if (!L) _KZ.set(c.dents, L = []);
+    if (L.length >= KZ_N) { let k = 0, m = Infinity; for (let i = 0; i < L.length; i++) { const z = Math.max(L[i].z0, L[i].z1); if (z < m) { m = z; k = i; } } L.splice(k, 1); }
+    const h = { zf: f, s0: 0, s1: 0, z0: 0, z1: 0 }; L.push(h); return h;
+  };
+  const kWr = (c, h, k, u, n) => {
+    const q = _sP[0], r = _sP[n - 1], ch = Math.cos(c.h), sh = Math.sin(c.h), S = (o) => (h.zf & 2 ? (o.x - c.x) * ch + (o.z - c.z) * sh : (o.z - c.z) * ch - (o.x - c.x) * sh), s = S(q), t = S(r), z = q[k] + u * Math.max(0, q.d), y = r[k] + u * Math.max(0, r.d);
+    if (s <= t) { h.s0 = s; h.s1 = t; h.z0 = z; h.z1 = y; } else { h.s0 = t; h.s1 = s; h.z0 = y; h.z1 = z; }
+  };
+  // kKeep: two boxes deeper in each other than their round corners: the least way out (rboxHit) can lie to another side than the one they came in by. The
+  // side the pair p came in by is kept, turned with the cars
+  const kExt = (c, nx, nz) => { const r = Math.min(RB_R, 0.45 * c.m.wid), ch = Math.cos(c.h), sh = Math.sin(c.h); return r + Math.abs(ch * nx + sh * nz) * (c.m.len * 0.5 - r) + Math.abs(ch * nz - sh * nx) * (c.m.wid * 0.5 - r); };
+  function kKeep(a, b, p, o) {
+    if ((p.nx || p.nz) && p.nx * o.nx + p.nz * o.nz < 0.7 && o.pen > Math.min(RB_R, 0.45 * a.m.wid) + Math.min(RB_R, 0.45 * b.m.wid)) {
+      let m = -2, x = 0, z = 0;
+      for (let i = 0; i < 4; i++) { const h = i < 2 ? a.h : b.h, u = i & 1 ? -Math.sin(h) : Math.cos(h), v = i & 1 ? Math.cos(h) : Math.sin(h), d = u * p.nx + v * p.nz, s = d < 0 ? -1 : 1; if (d * s > m) { m = d * s; x = u * s; z = v * s; } }
+      o.nx = x; o.nz = z; o.pen = kExt(a, x, z) + kExt(b, x, z) - (a.x - b.x) * x - (a.z - b.z) * z;
+    }
+    p.nx = o.nx; p.nz = o.nz;
+  }
   function kBear(a, b, nx, nz, ox, oz, pen) {
     const ra = Math.min(RB_R, 0.45 * a.m.wid), rb = Math.min(RB_R, 0.45 * b.m.wid), tx = -nz, tz = nx, i = kSide(a, -nx, -nz), j = kSide(b, nx, nz), i2 = (i + 2) & 7, j2 = (j + 2) & 7;
     const T = (P, k) => (P[k] - ox) * tx + (P[k + 1] - oz) * tz, N = (P, k) => (P[k] - ox) * nx + (P[k + 1] - oz) * nz;
@@ -5608,6 +5663,23 @@ const Core = (function () {
     if (!n || dm < pen - 0.03) { const q = _sP[0]; q.x = ox; q.z = oz; q.d = pen; return 1; }
     return n;
   }
+  // … less what is crushed there already: that does not bear (u, v: the records of this very touch, left out while they are being made)
+  function kCut(a, b, zA, zB, fA, fB, n, u, v) { for (let i = 0; i < n; i++) { const q = _sP[i]; q.ka = kZm(a, zA, fA, q.x, q.z, u); q.kb = kZm(b, zB, fB, q.x, q.z, v); q.d = q.r - q.ka - q.kb; } }
+  // the places that bear, with the levers of both cars (na, nb along n, ta, tb along t) and how fast they close (c) and slide (s) there: how many
+  function kPts(a, b, p, o, zA, zB, fA, fB) {
+    const nx = o.nx, nz = o.nz, tx = -nz, tz = nx, vx = a.vx - b.vx, vz = a.vz - b.vz, vN = vx * nx + vz * nz, vT = vx * tx + vz * tz; let n = kBear(a, b, nx, nz, o.px, o.pz, o.pen);
+    for (let i = 0; i < n; i++) { const q = _sP[i]; q.r = q.d; q.ka = q.kb = 0; }
+    if (zA || zB) {
+      kCut(a, b, zA, zB, fA, fB, n, p && p.f < 2 ? p.ha : null, p && p.f < 2 ? p.hb : null);
+      let m = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; if (!(q.d > 0)) continue; if (m < i) { _sP[i] = _sP[m]; _sP[m] = q; } m++; } n = m;
+    }
+    for (let i = 0; i < n; i++) {
+      const q = _sP[i], ax = q.x - a.x, az = q.z - a.z, bx = q.x - b.x, bz = q.z - b.z;
+      q.na = ax * nz - az * nx; q.nb = bx * nz - bz * nx; q.ta = ax * tz - az * tx; q.tb = bx * tz - bz * tx;
+      q.c = -(vN + a.w * q.na - b.w * q.nb); q.s = vT + a.w * q.ta - b.w * q.tb;
+    }
+    return n;
+  }
   function kSoft(a, b, K) {
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
@@ -5617,20 +5689,17 @@ const Core = (function () {
     if (!box()) return 0;   KTCH = 1;
     const off = (nx, nz, m) => { a.x += nx * m * ia / tot; a.z += nz * m * ia / tot; b.x -= nx * m * ib / tot; b.z -= nz * m * ib / tot; }, back = STK.V_NAZAJ * KF_DT;
     const o = rboxHit(a, b);
-    if (!o) { const q = box(); if (q && q.pen > RB_SLOP) off(q.nx, q.nz, STK.najdi(a, b) ? Math.min(back, q.pen - RB_SLOP) : (q.pen - RB_SLOP) * RB_PUSH); return 0; }   // (only the drawn corners into each other: no knock; pushed apart as in kCollide, two that lean on each other slowly)
+    const zA = kZl(a), zB = kZl(b); let p = STK.najdi(a, b);
+    if (!o) { const q = box(); if (q) { const m = q.pen - RB_SLOP - kZm(a, zA, kSide(a, -q.nx, -q.nz), q.px, q.pz, null) - kZm(b, zB, kSide(b, q.nx, q.nz), q.px, q.pz, null); if (m > 0) off(q.nx, q.nz, p ? Math.min(back, m) : m * RB_PUSH); } return 0; }   // (only the drawn corners into each other: no knock; pushed apart as in kCollide, two that lean on each other slowly)
     const eqA = a.nvH === a.h, eqB = b.nvH === b.h, t1 = KR_KF ? kFirst(a, b) : 0;   // (nvH: _nova takes a heading it did not set itself as a car set down anew; the way back to the touch and on is none)
-    const nx = o.nx, nz = o.nz, tx = -nz, tz = nx, px = o.px, pz = o.pz, pen = o.pen, n = kBear(a, b, nx, nz, px, pz, pen);
+    if (p) kKeep(a, b, p, o);
+    const nx = o.nx, nz = o.nz, tx = -nz, tz = nx, px = o.px, pz = o.pz, pen = o.pen, fA = kSide(a, -nx, -nz), fB = kSide(b, nx, nz), n = kPts(a, b, p, o, zA, zB, fA, fB);
     const xa = kXw(a), xb = kXw(b), vx = a.vx - b.vx, vz = a.vz - b.vz, vN = vx * nx + vz * nz, vT = vx * tx + vz * tz;   // (xa, xb: what the nose alone turns, nA: it pushes nobody and does not open the touch; where it closes, hold slows it)
-    let cm = -Infinity, dm = 0, im = 0;   // (the fastest closing point, the deepest)
-    for (let i = 0; i < n; i++) {
-      const q = _sP[i], ax = q.x - a.x, az = q.z - a.z, bx = q.x - b.x, bz = q.z - b.z;
-      q.na = ax * nz - az * nx; q.nb = bx * nz - bz * nx; q.ta = ax * tz - az * tx; q.tb = bx * tz - bz * tx;
-      q.c = -(vN + a.w * q.na - b.w * q.nb); q.s = vT + a.w * q.ta - b.w * q.tb;
-      if (q.c > cm) { cm = q.c; im = i; } if (q.d > dm) dm = q.d;
-    }
+    let cm = -Infinity, dm = 0, im = 0, kd = 0;   // (the fastest closing point, the deepest and what was crushed there before)
+    for (let i = 0; i < n; i++) { const q = _sP[i]; if (q.c > cm) { cm = q.c; im = i; } if (q.d > dm) { dm = q.d; kd = q.ka + q.kb; } }
     const end = (m) => { if (m > 0) off(nx, nz, m); if (t1 > 0) { kOn(a, t1); kOn(b, t1); } if (eqA) a.nvH = a.h; if (eqB) b.nvH = b.h; };
-    const deep = Math.max(0, dm - STK.DM), soft = Math.min(back, Math.max(0, dm - STK.REZA));
-    let p = STK.najdi(a, b);
+    if (!n) { if (p) { p.g = Math.min(p.g, STK.T_RAZMIK * 0.5); p.cl = 0; } end(0); return 0; }   // (in each other's dents and no metal in metal: free, but still a pair)
+    const deep = Math.max(0, dm - Math.max(0.1, (p ? p.M : STK.DM0) - kd)), soft = Math.min(back, Math.max(0, dm - STK.REZA));
     // the noses that turn into the other car go no faster than the touch lets them (a car in _nova's »knocked« turns on its own: that is given way to); s: the closing let through
     const hold = (f) => {
       let ha = xa, hb = xb, c = 0; const ka = a.nvAr != null && !(a.nvKt > 0), kb = b.nvAr != null && !(b.nvKt > 0);
@@ -5645,9 +5714,15 @@ const Core = (function () {
     if (!p && !(cm > 0)) { end(deep + soft + hold((q) => q.c)); return 0; }
     const hit = cm > 0 && (!p || cm > p.cl + STK.V_NOV);
     if (!p) p = STK.nov(a, b);
-    if (hit) STK.udarec(p, cm, _sP[im].d); else if (p.f === 1 && p.g > 1.5 * KF_DT) p.f = 2;   // (parted during the rebound: that is over)
-    const f = p.f, e = STK.odboj(p.c0), h = t1 > 0 ? t1 : hit ? Math.min(KF_DT, pen / cm) : KF_DT;   // (h: how long they have been crushing in this step)
-    const mu = Math.max(K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, f === 2 ? Math.max(0, cm) : p.c0)), STK.trenje(dm));
+    if (hit) {   // (how deep it goes: the further the more is crushed there already, no further than the two sides can; each its share by the other's mass)
+      const q = _sP[im]; if (p.f < 2 && p.dz > 0) { kCut(a, b, zA, zB, fA, fB, n, null, null); dm = 0; for (let i = 0; i < n; i++) { const r = _sP[i]; r.d = Math.max(0.001, r.d); dm = Math.max(dm, r.d); } kd = q.ka + q.kb; }
+      const k = q.ka + q.kb, u = Math.max(0, kZc(a, fA, cm) - q.ka), v = Math.max(0, kZc(b, fB, cm) - q.kb), Ma = ma + tlMass(a), Mb = mb + tlMass(b);
+      STK.udarec(p, cm, q.d, k, Math.max(STK.DM0 - k, Math.min(STK.DM - k, u + v)));
+      const W = p.D; let A = W * Mb / (Ma + Mb), B = W - A; if (A > u) { A = u; B = Math.min(v, W - u); } else if (B > v) { B = v; A = Math.min(u, W - v); }
+      p.ua = A / W; p.ub = B / W; p.ja = Math.sqrt(A * (A + 2 * q.ka)); p.jb = Math.sqrt(B * (B + 2 * q.kb)); p.ha = p.hb = null; p.dz = 0; p.nx = nx; p.nz = nz;
+    } else if (p.f === 1 && p.g > 1.5 * KF_DT) p.f = 2;   // (parted during the rebound: that is over)
+    const f = p.f, e = STK.odboj(p.c0), h = t1 > 0 ? t1 : hit ? Math.min(KF_DT, (kd > 0 ? _sP[im].d : pen) / cm) : KF_DT;   // (h: how long they have been crushing in this step)
+    const mu = Math.max(K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, f === 2 ? Math.max(0, cm) : p.c0)), STK.trenje(dm + kd));
     for (let i = 0; i < n; i++) { const q = _sP[i]; q.q = f === 1 ? -e * p.c0 * (p.j + 1) / STK.N_ODB : STK.cilj(p, q.c, q.d, h); }
     let sa = cm > 0 && POT ? POT.sunek(a, b, cm) : 1, sb = cm > 0 && POT ? POT.sunek(b, a, cm) : 1, X = 0, Z = 0, wA = 0, wB = 0;   // (X, Z: the push along n and t; wA, wB: the turns it gives)
     let SJ = 0, k = 1; const q0 = _sP[0], q1 = _sP[1];
@@ -5687,16 +5762,65 @@ const Core = (function () {
     if (cm > 0) {
       let fx = 0;
       if (hit) {
-        fx = imp = carKnockFx(a, b, v0, J0, rna, rnb, Ia, Ib, false, x, z, false, ma, mb, J0 * nx + T0 * tx, J0 * nz + T0 * tz, nx, nz, Math.max(0, p.D - _sP[im].d));
+        fx = imp = carKnockFx(a, b, v0, J0, rna, rnb, Ia, Ib, false, x, z, false, ma, mb, J0 * nx + T0 * tx, J0 * nz + T0 * tz, nx, nz, p.ja, p.jb);
+        if (!(fA & 2 && fB & 2)) { p.ha = kRec(a, fA, imp, p.ja); p.hb = kRec(b, fB, imp, p.jb); }   // (two flanks slide along each other: nothing to lock into, they lean on each other as they are)
       } else if (f === 2) fx = imp = carKnockFx(a, b, cm, J, rna, rnb, Ia, Ib, false, px, pz, false, ma, mb, Px, Pz, nx, nz);
       else { a.contactX = b.contactX = px; a.contactZ = b.contactZ = pz; if (KC && !KC.fx) a.fxQ = b.fxQ = 1; }
       fx = Math.max(fx, Math.abs(vt) * 0.5 * sstep(20, 200, J0)); fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
     }
+    if (f < 2 && dm > p.dz && (p.ha || p.hb)) { p.dz = dm; if (p.ha) kWr(a, p.ha, 'ka', p.ua, n); if (p.hb) kWr(b, p.hb, 'kb', p.ub, n); }
     p.cl = cl; p.g = 0;
     if (f === 0) { if (cl <= 0.05) { p.f = e * p.c0 > 0.05 ? 1 : 2; p.j = 0; } } else if (f === 1 && ++p.j >= STK.N_ODB) p.f = 2;
-    const rest = hold((q) => q.c - k * (X * tot + wA * q.na - wB * q.nb) - Math.max(0, q.q));
-    end(deep + (p.f ? soft : 0) + rest);
+    if (p.f === 2 && f < 2 && p.dz > 0) p.D = STK.D_NAS;   // (from here on the crushed metal itself bears: it gives no more than that)
+    const rest = hold((q) => q.c - k * (X * tot + wA * q.na - wB * q.nb) - Math.max(0, q.q)), out = deep + (p.f ? soft : 0) + rest;
+    end(out);
+    if (_kN >= 0) { let u = 0, v = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; u = Math.max(u, k * (X * ia + wA * q.na)); v = Math.max(v, k * (X * ib - wB * q.nb)); } kNote(a, b, p, K, dm - out, u, v); }
     return imp;
+  }
+  // a car pressed to a barrier by another: kSoft shares every push and every way apart by the masses, and the barrier takes the pressed car's share back in the
+  // same step, so the other one would go on into it. Once the barriers have put the cars back, the outer car takes that share too, as if the pressed one were as
+  // heavy as the barrier across it (along the barrier it still gives way). No knock of its own: where the pressed car has only just struck the barrier, the pair
+  // has a new blow in the next step. _kP: the touches of this step, _wP: the cars a barrier put back in it and which way (nothing is kept on a car); _kN < 0: not in a race's step
+  const _kP = [], _wP = []; let _kN = -1, _wN = 0;
+  function kNote(a, b, p, K, d, ga, gb) {
+    let r = null; for (let i = 0; i < _kN; i++) if (_kP[i].a === a && _kP[i].b === b) { r = _kP[i]; break; }
+    if (!r) r = _kP[_kN] || (_kP[_kN] = { a: null, b: null, p: null, K: null, d: 0, ga: 0, gb: 0 }), _kN++;
+    r.a = a; r.b = b; r.p = p; r.K = K; r.d = d; r.ga = ga; r.gb = gb;
+  }
+  function kWd(c) { for (let i = 0; i < _wN; i++) if (_wP[i].c === c) return _wP[i]; return null; }
+  function kWl(c, x, z) { let w = kWd(c); if (!w) { w = _wP[_wN] || (_wP[_wN] = { c: null, x: 0, z: 0 }); _wN++; w.c = c; w.x = w.z = 0; } w.x += x; w.z += z; }
+  // the barrier's answer to a car leaning on it is no knock: a squeezed car's nose does not swing out with the turn of its path (nvKt without nvKs), it stays as it is held
+  function kMir(c) {
+    if (c.nvWo == null || c.tl) return;
+    const e = c.w - c.nvWo; if (Math.abs(e) > STK.W_OPR) return;   // (a blow on the barrier: as ever)
+    c.nvWo = c.w; if (c.nvAr != null) c.nvAr += e; if (c.nvKt > 0 && !c.nvKs) c.nvKs = STK.V_NOV;
+  }
+  function kPin(r) {   // (true: done with)
+    const a = r.a, b = r.b, p = r.p, K = r.K, wa = kWd(a), wb = kWd(b); if (!wa && !wb) return false;
+    const o = rboxHit(a, b); if (!o) return true;
+    kKeep(a, b, p, o);
+    const nx = o.nx, nz = o.nz, A = wa ? -(nx * wa.x + nz * wa.z) / (Math.hypot(wa.x, wa.z) || 1) : 0, B = wb ? (nx * wb.x + nz * wb.z) / (Math.hypot(wb.x, wb.z) || 1) : 0, H = A > 0.1;
+    if (H === B > 0.1) return false;   // (nobody pressed, or both)
+    const n = kPts(a, b, p, o, kZl(a), kZl(b), kSide(a, -nx, -nz), kSide(b, nx, nz)); if (!n) return true;
+    let g = -Infinity, dm = 0, kd = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; g = Math.max(g, q.c); if (q.d > dm) { dm = q.d; kd = q.ka + q.kb; } }
+    g -= p.cl; if (g > STK.V_NOV + 2.3 * (H ? r.ga : r.gb)) return true;   // (more than the barrier has just taken back: a blow)
+    const c = H ? b : a, h = H ? a : b, w = H ? wa : wb, N = H ? A : B, s = H ? -1 : 1;
+    if (g > 0) {
+      const mc = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer && !h.isPlayer ? K.pm : 1), mh = (h.m.mass + (h.fuelKg || 0)) * (h.isPlayer && !c.isPlayer ? K.pm : 1), Ic = c.I * mc / c.m.mass, ih = (1 - N * N) / mh, t = 1 / mc + ih;
+      const q0 = _sP[0], q1 = _sP[1], l0 = H ? q0.nb : q0.na, l1 = H ? q1.nb : q1.na, k0 = t + l0 * l0 / Ic, r0 = q0.c - p.cl; let j0 = Math.max(0, r0 / k0), j1 = 0;
+      if (n > 1) { const k1 = t + l1 * l1 / Ic, kx = t + l0 * l1 / Ic, D = k0 * k1 - kx * kx, r1 = q1.c - p.cl; if (r1 > kx * j0) { j0 = (r0 * k1 - r1 * kx) / D; if (j0 > 0) j1 = (r1 * k0 - r0 * kx) / D; else { j0 = 0; j1 = Math.max(0, r1 / k1); } } }
+      const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = nx * ux + nz * uz;
+      kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * (nx - u * ux) / mh, -J * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
+    }
+    kMir(h); kMir(c);
+    const x = dm - Math.max(r.d, p.f === 0 ? p.M - kd : 0); if (x > 0) { c.x += s * nx * x; c.z += s * nz * x; }
+    kWl(c, s * nx, s * nz);   // (held in its turn by the pressed one, for a third car beside it)
+    return true;
+  }
+  function kPins() {
+    for (let t = 0, m = 1; t < 3 && m && _wN; t++) { m = 0; for (let i = 0; i < _kN; i++) { const r = _kP[i]; if (r.a && kPin(r)) { r.a = null; m = 1; } } }
+    for (let i = 0; i < _kN; i++) { const r = _kP[i]; r.a = r.b = r.p = r.K = null; } for (let i = 0; i < _wN; i++) _wP[i].c = null;
+    _kN = -1; _wN = 0;
   }
   // kGripS: the grip a blow will cost a car, by the one-step knock at the touch (kGripR, as kTakeN); kTakeS lets it go as the push comes (h: the share of
   // the knock's push already given, t: s from the blow), and it comes back by the same clock as after a one-step knock
@@ -5930,7 +6054,7 @@ const Core = (function () {
   // speed (sh: its share of the closing speed against two cars of the same weight, 2 x the other's weight / both: 1 for two alike), a vehicle's
   // trailers with it (tlMass): a lorry hit by a small car barely marked, the small car more. Two alike, and the other versions, as before
   const tlMass = (c) => (c.tl && c.tl.m ? c.tl.m.mass + (c.tl.next ? c.tl.next.m.mass : 0) : 0);
-  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old, ma, mb, Px, Pz, nx, nz, jam = 0) {
+  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old, ma, mb, Px, Pz, nx, nz, ja = 0, jb = 0) {
     let sa = 1, sb = 1;
     if (ma > 0 && mb > 0 && krOn(a) && krOn(b)) { const Ma = ma + tlMass(a), Mb = mb + tlMass(b); sa = 2 * Mb / (Ma + Mb); sb = 2 * Ma / (Ma + Mb); }
     if (XR.bump && old && imp > 4) for (const [c, rn, sg] of [[a, rna, 1], [b, rnb, -1]]) { if (c.net || c.rl) continue;   // (Razbijanje · nov način: the knock turns it, its grip goes for a moment; with the old knock only: the versions' knock does that itself, kTake)
@@ -5938,7 +6062,7 @@ const Core = (function () {
       const dx = bpx - c.x, dz = bpz - c.z, lx = dx * Math.cos(c.h) + dz * Math.sin(c.h), behind = lx < 0 ? Math.min(1, -lx / (c.m.len * 0.5)) : 0;
       c.xgl = Math.min(0.9, Math.max(c.xgl || 0, clamp((imp - 4) / 10, 0, 0.55) + 0.35 * behind)); }
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
-    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? hitSh(imp, c === a ? sa : sb) : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz), nx, nz, sa * 0.5, sa, sa * 0.5 * jam) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz), nx, nz, sb * 0.5, sb, sb * 0.5 * jam)); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
+    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? hitSh(imp, c === a ? sa : sb) : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz), nx, nz, sa * 0.5, sa, ja) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz), nx, nz, sb * 0.5, sb, jb)); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
     fxSrc(a, b, imp); fxSrc(b, a, imp); a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
     if (KC && !KC.fx) a.fxQ = b.fxQ = 1;   // (Trki med avti: Iskre izklop: the renderer throws no sparks and no dust for it; the scrape marks stay)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;
@@ -6049,7 +6173,7 @@ const Core = (function () {
   // bounce, a little friction along it, the turn from the contact point; returns the speed into it (m/s)
   function boxCollide(c, bx, bz, bh, bl, bw) {
     const o = obbHit(c.x, c.z, c.h, c.m.len, c.m.wid, bx, bz, bh, bl, bw); if (!o) return 0;
-    c.x += o.nx * o.pen; c.z += o.nz * o.pen;
+    c.x += o.nx * o.pen; c.z += o.nz * o.pen; if (_kN > 0) kWl(c, o.nx, o.nz);
     const rx = o.px - c.x, rz = o.pz - c.z, vx = c.vx - c.w * rz, vz = c.vz + c.w * rx, vn = vx * o.nx + vz * o.nz;
     if (vn >= 0) return 0;
     const m = crashMass(c), I = c.I * m / c.m.mass, rn = rx * o.nz - rz * o.nx, J = -vn / (1 / m + rn * rn / I);
@@ -9840,6 +9964,7 @@ const Core = (function () {
       const lv = T.cross.length > 0;
       const pk = T.open && !this.timeTrial;   // (a race up an open road: the cars past the finish pull up in their slots and do not push each other about)
       const pair = (i, j) => { if ((!lv || Math.abs((cars[i].y || 0) - (cars[j].y || 0)) < 3) && !(pk && cars[i].finished && cars[j].finished) && !cars[i].fall && !cars[j].fall && !pGh(cars[i]) && !pGh(cars[j])) carCollide(cars[i], cars[j]); };   // (a car on the pit road: a ghost to every other, Race.pitStep; pGh: but for KR_PITB)
+      _kN = _wN = 0;   // (the touches of this step, for the cars a barrier holds: kPins)
       if (cars.length <= BIG_FIELD) { for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) pair(i, j); }
       else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; KTCH = 0; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); if (KTCH && LD) { LD.tc[i] = LOD.tc; LD.tc[j] = LOD.tc; } }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps; two that touch: the full rate for LOD.tc steps, _lodPlan)
       if (SC) { for (const c of cars) if (!c.net && !pGh(c) && (!lv || Math.abs((c.y || 0) - (SC.y || 0)) < 3)) carCollide(SC, c); wallCollide(SC, T, false, null, dt); }
@@ -9854,6 +9979,7 @@ const Core = (function () {
       }
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt, SD ? SD[ci] : dt); }   // (SD: the time a far rival's step covered, for the time of its slide along a barrier only)
       if (T.solids) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) solidCollide(c, T); }   // (def.solids: a wall inside the barriers)
+      kPins();
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
       this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
       if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
@@ -11320,7 +11446,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, fxSrc, fxKOf, dentHit, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG,
