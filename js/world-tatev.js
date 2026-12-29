@@ -1313,14 +1313,17 @@
     const KN = LK.kinds, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'tuft' ? tMatT : listMat(cut, k.startsWith('broad')), (k === 'tuft' ? 48 : k.endsWith('F') ? 144 : 96) * (LOD.tier === 1 ? 1.5 : 1)));   // (SREDNJA: fewer, larger groups, for its draw calls; the tufts, most of the plants' corners, in small ones: fewer of them out of view)
     let nTrees = 0, nShrubs = 0;
     {
-      const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens), V = def.videz, RA = VZ.rast, nR = RA.length / 3, raba = new Uint8Array(nR), RH = new Map(), b3 = [0, 0, 0], HK = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 8, 11];
+      const G = P.G, Lt = VRC * VRT, maxT = Math.round(80000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens), V = def.videz, RA = VZ.rast, nR = RA.length / 3, raba = new Uint8Array(nR), RH = new Map(), b3 = [0, 0, 0], HK = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 8, 11];
       const kb = KN.indexOf('broad'), ks = KN.indexOf('shrub'), kt = KN.indexOf('tuft'), kbF = KN.indexOf('broadF'), kl = (x, z) => Math.floor(x / 4) * 65536 + Math.floor(z / 4);
       for (let k = 0; k < nR; k++) { const q = kl(RA[k * 3], RA[k * 3 + 1]); if (!RH.has(q)) RH.set(q, []); RH.get(q).push(k); }
       const rsOkoli = (x, z, r, f) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const k of RH.get(kl(x + a * 4, z + b * 4)) || []) { const d = Math.hypot(RA[k * 3] - x, RA[k * 3 + 1] - z); if (d < r) f(k, d); } };   // (r to 4 m)
       const rsKro = (x, z) => { const a = Math.floor((x - V.kx) / V.ks), b = Math.floor((z - V.kz) / V.ks); return a < 0 || b < 0 || a >= V.kn[0] || b >= V.kn[1] ? -1 : VZ.kros[b * V.kn[0] + a]; };   // (the cover in sevenths x 8 + the height class; -1: nothing grows there)
       const rsZel = (x, z) => { VZ.barva(x, z, b3); return clamp((b3[1] - b3[0] + 0.005) / 0.055, 0, 1); };   // (0 the dry grassland, 1 the closed wood)
+      // the crowns touch where the canopy map has the wood closed (the drawn trees covered a quarter of what it shows there: the trees are thinned, World's THIN, and a crown is 0.7 of
+      // its height wide): broader by its cover, the lone ones on the open ground as they were
+      const rsSir = (x, z) => { const c = rsKro(x, z); return c < 24 ? 1 : 1.05 + 0.08 * ((c >> 3) - 2); }, rsMax = LOD.tier === 1 ? 0.026 : 0.02;   // (rsMax: the most plants on 1 m² far from the road)
       const rsProsto = (x, z) => !excluded(x, z) && pathD(x, z) >= 1.2;
-      const rsDrevo = (x, z, hg, h1, h2, h3, keep, F) => { const g = rsZel(x, z), t = 0.86 + 0.26 * h2; tk[F ? kbF : kb].add(x, caGround(x, z) - 0.1, z, h3 * 70, hg * (0.78 + 0.34 * h1), hg, [lerp(1.3, 1.13, g) * t * (0.93 + 0.14 * h3), lerp(1.01, 0.96, g) * t, lerp(1.34, 1.26, g) * t], keep); nTrees++; };
+      const rsDrevo = (x, z, hg, h1, h2, h3, keep, F, wd) => { const g = rsZel(x, z), t = 0.86 + 0.26 * h2; tk[F ? kbF : kb].add(x, caGround(x, z) - 0.1, z, h3 * 70, hg * (0.78 + 0.34 * h1) * (wd || 1), hg, [lerp(1.3, 1.13, g) * t * (0.93 + 0.14 * h3), lerp(1.01, 0.96, g) * t, lerp(1.34, 1.26, g) * t], keep); nTrees++; };
       const rsGrm = (x, z, hg, h1, h2, h3, F) => { const g = rsZel(x, z), t = 0.84 + 0.3 * h2; tk[F ? kbF : ks].add(x, caGround(x, z) - (F ? 0.6 * hg : 0.08), z, h3 * 70, hg * (F ? 1.4 : 1) * (1 + 0.55 * h1), F ? 1.7 * hg : hg, [lerp(1.24, 1.07, g) * t * (0.92 + 0.16 * h3), lerp(1.01, 0.96, g) * t, lerp(1.36, 1.26, g) * t]); nShrubs++; };
       const rsSop = (x, y, z, h1, h2, h3) => { const g = rsZel(x, z), he = h3 < 0.35, t = (0.86 + 0.28 * h2) * (he ? 0.68 : 1); tk[kt].add(x, y - 0.03, z, h3 * 70, (he ? 0.45 : 0.55) + 0.6 * h2, (he ? 0.16 : 0.24) + 0.34 * h1, [lerp(1, 0.72, g) * t * (he ? 0.84 : 1), lerp(0.98, 0.86, g) * t, lerp(0.96, 0.74, g) * t]); nShrubs++; };   // (two in three straw-dry grass, the rest low grey-green herbs)
       (def.trees || []).forEach(([x, z, row], q) => {   // the map's rows and lone trees (row: let nearer the road; 2: planted whatever the thinning by the road, IChunks.add), as high as the canopy map has them there
@@ -1333,7 +1336,7 @@
         const h = (q) => rpHash(k, 820 + q), hg = RA[k * 3 + 2], od = hg >= 3.2 ? 1.6 : 1; let x = RA[k * 3] + h(0) * 0.9, z = RA[k * 3 + 1] + h(1) * 0.9;
         const v = vrNear(x, z); if (v.i >= 0 && v.dd < od) { const i = v.i, sd = v.lat < 0 ? -1 : 1, n = (sd > 0 ? T.br[i] : T.bl[i]) + od - Math.abs(v.lat); x += sd * T.nx[i] * n; z += sd * T.nz[i] * n; if (vrNear(x, z).dd < od - 0.2) continue; }
         if (!rsProsto(x, z) || caSlope(x, z) > 1.5) continue;
-        if (hg >= 3.2) rsDrevo(x, z, hg, h(2), h(3), h(4), rsKro(x, z) < 24, LOD.tier === 0 && v.dd > 18); else rsGrm(x, z, hg, h(2), h(3), h(4)); }   // (NIZKA: the trees' simpler crowns already from 18 m)
+        if (hg >= 3.2) rsDrevo(x, z, hg, h(2), h(3), h(4), rsKro(x, z) < 24, LOD.tier === 0 && v.dd > 18, rsSir(x, z)); else rsGrm(x, z, hg, h(2), h(3), h(4)); }   // (NIZKA: the trees' simpler crowns already from 18 m)
       const rsVis = (q, o) => { let a = w, b = 0.012; for (let k = 0; k < 5; k++) { if (o <= q[k][0]) return lerp(b, q[k][1], (o - a) / Math.max(q[k][0] - a, 0.001)); a = q[k][0]; b = q[k][1]; } return b; }, nt = Math.max(3, Math.round(9 * dens));   // (the verge's own height o m from the axis)
       for (const side of [-1, 1]) for (let i = 0, si = side > 0 ? 1 : 0; i < N - 1; i++) { if (onBr[i]) continue; const bar = side > 0 ? T.br[i] : T.bl[i], q = vp[si][i], zid = q[2][1] < -2.6 && !bk[si][i];   // the grass where the bare gravel ends: thickest at its edge, a few tufts in it
         for (let t = 0; t < nt; t++) { const h = (k) => rpHash(i * 32 + t * 2 + si, 700 + k), u = h(0), o = h(1) < 0.12 ? lerp(4.9, PGR[si][i], u) : PGR[si][i] - 0.3 + 6 * u * u; if (o < 4.85 || Math.abs(o - bar) < 0.4 || (zid && o > bar)) continue;
@@ -1345,10 +1348,12 @@
         for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT(), hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           const nn = vrNear(x, z), blizu = nn.i >= 0 && nn.dd < 48;
-          if (blizu) { if (r1 > 0.45 || nn.dd < 0.6 || hd > LOD.radius(50) || caSlope(x, z) > 0.95 || !rsProsto(x, z) || (SKA(x, z) && r2 < 0.75)) continue; rsSop(x, caGround(x, z), z, r2, r3, r4); continue; }
-          const c = rsKro(x, z); if (c < 8) continue; const hg = HK[c & 7] * (0.95 + 0.45 * r4); if (r1 > Math.min(0.02, -Math.log(1 - 0.128 * (c >> 3)) / (hg * hg)) * SP * SP) continue;   // (at most one plant on 50 m²)
+          if (blizu) { if (r1 > 0.45 || nn.dd < 0.6 || hd > LOD.radius(50) || caSlope(x, z) > 0.95 || !rsProsto(x, z) || (SKA(x, z) && r2 < 0.75)) continue;
+            const c = rsKro(x, z); if (c >= 24 && nn.dd > 4 && r1 < 0.064 * (c >> 3)) { rsGrm(x, z, 1.3 + 1.6 * r2, r3, r4, r2); continue; }   // (the closed wood's bushes under and between the trees, where the open ground has its tufts)
+            rsSop(x, caGround(x, z), z, r2, r3, r4); continue; }
+          const c = rsKro(x, z); if (c < 8) continue; const hg = HK[c & 7] * (0.95 + 0.45 * r4); const go = -Math.log(1 - 0.128 * (c >> 3)) / (hg * hg * (hg >= 3.2 ? 0.37 : 1)), ge = Math.min(rsMax, go); if (r1 > ge * SP * SP) continue;   // (as many as cover the map's share, 0.37 h² a crown; where that is over rsMax, fewer and broader)
           const sl = caSlope(x, z); if (sl > 1.4 || (sl > 0.9 && r2 < (sl - 0.9) * 2) || !rsProsto(x, z)) continue;
-          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false, true); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4, true);
+          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false, true, Math.min(1.5, Math.sqrt(go / ge))); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4, true);
           if (nTrees + nShrubs >= maxT) break grid;
         }
       }
@@ -1420,6 +1425,9 @@
           const nx = nr[q][0] * sd, nz = nr[q][1] * sd, h = (k) => hs(q, k), at = (o) => caGround(x + nx * o, z + nz * o), up = at(-1.8 * w), dn = at(2.4 * w), t = sstep(-0.6, u < 1 ? 1.7 : 3, rob(q));
           const H = clamp(at(-5) - at(5), h0, h1) * (0.5 + 0.5 * h(0)) * sstep(-0.6, u < 1 ? 3 : 6, Math.min(q, M - 1 - q)), top = lerp(at(0.3 * u), Math.max(up, at(0)) + 0.15 * u + 0.42 * H * (0.35 + 0.65 * h(1)), t), lo = Math.min(dn, at(1.2), at(3.4)) - 0.7;
           const V = [[u * (1.9 + h(2) * 0.9), lo], [u * (1.5 + h(3) * 0.9), lerp(lo, top, 0.4 + 0.1 * h(4))], [u * (0.9 + h(5) * 0.9), lerp(lo, top, 0.76 + 0.1 * h(6))], [u * (0.3 + h(7) * 0.7), top], [-u * (0.3 + h(8) * 0.7), Math.max(at(-u * 0.7) + 0.05, lerp(up, top, 0.8))], [-u * (2.6 + h(9) * 1.6), Math.min(at(-u * 2.6), at(-u * 4.2)) - 0.3]];
+          if (u < 1) {   // an outcrop: a low ledge lying in the slope, its broken face downhill, its back running under the grass uphill (no slab standing free of the ground)
+            const Hs = (0.2 + 0.95 * u * (0.25 + 0.75 * h(1)) * (0.6 + 0.8 * rpHash(q * 6 + 5, 61 + ci))) * t, yt = at(0) + lerp(-0.4, Hs, t), of = [1.5 + 0.8 * h(2), 1.1 + 0.6 * h(3), 0.7 + 0.45 * h(5), 0.1 + 0.5 * h(7), -0.8 - 0.9 * h(8), -2.1 - 1.6 * h(9)], yb = at(of[0]) - 0.5;
+            return [yb, lerp(yb, yt, 0.42 + 0.12 * h(4)), lerp(yb, yt, 0.8 + 0.1 * h(6)), yt, lerp(at(of[4]), Math.max(yt, at(of[4])), 0.35) + 0.12 * t, at(of[5]) - 0.35].map((y, k) => { const o = of[k] + (rpHash(q * 6 + k, 53 + ci) - 0.5) * 0.7; return [x + nx * o, niz[q] ? at(o) - 0.35 : y + (k && k < 4 ? (rpHash(q * 6 + k, 59 + ci) - 0.5) * 0.35 * t : 0), z + nz * o]; }); }
           const low = niz[q], jy = 0.4 * Math.min(1, H) * t;
           return V.map(([o, y], k) => { o += (rpHash(q * 6 + k, 53 + ci) - 0.5) * 0.45; return [x + nx * o, low ? at(o) - 0.35 : y + (k && k < 5 ? (rpHash(q * 6 + k, 59 + ci) - 0.5) * jy : 0), z + nz * o]; }); });
         for (let q = 0; q + 1 < M; q++) { const a = rib[q], b = rib[q + 1]; if (!a || !b) continue; const g = scen.get(pts[q][0], pts[q][1]), inn = [(a[3][0] + b[3][0]) / 2 - nr[q][0] * sd * 1.2, Math.min(a[0][1], b[0][1], a[5][1], b[5][1]) - 1, (a[3][2] + b[3][2]) / 2 - nr[q][1] * sd * 1.2];
