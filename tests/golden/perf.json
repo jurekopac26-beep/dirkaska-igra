@@ -49,11 +49,11 @@
   "jsMs": 2.12
  },
  "katu": {
-  "calls": 141,
-  "maxCalls": 167,
-  "kverts": 700,
-  "maxKverts": 864,
-  "jsMs": 1.08
+  "calls": 150,
+  "maxCalls": 184,
+  "kverts": 671,
+  "maxKverts": 883,
+  "jsMs": 1.1
  },
  "harju": {
   "calls": 160,

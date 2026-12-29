@@ -152,10 +152,6 @@ try {
   T.check('ground with colours of four numbers looks the same', stiriN > 0 && stiri.same === 0 && stiri.changed === 0 && errors.length === 0, JSON.stringify([stiriN, stiri, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
 
   console.log('-- gravel and concrete');
-  // (28. 12. 2026: Katu-Yarik draws its own gravel edge, `prehod: 0` in js/tracks/katu.js: the shared one must stay off there; the shared edge on a gravel road is then checked with the switch taken away)
-  const kaSam = await build('katu');
-  T.check('Katu: its own edge of the gravel, the shared one stays off', kaSam.prehod === null && kaSam.tla === 0, JSON.stringify([kaSam.prehod, kaSam.tla]));
-  await page.evaluate(() => { delete TRACK_DEFS.find((d) => d.id === 'katu').prehod; });
   const ka = await build('katu');
   T.check('Katu: the wheels\' tracks, the stones and the potholes on every piece of the road', ka.prod > 0 && ka.prodAt > 20 && /cestaProd/.test(ka.prodKey), JSON.stringify(ka).slice(0, 420));
   const jame = await diff(0.5, 0, PROD('uCgK', 'v.x = 0;')), kol = await diff(0.5, 0, PROD('uCgT', 'v.w = 0;')), luzaKa = await diff(0.5, 1, PROD('uCeV', 'v.x = 0;'), 45), suhaKa = await diff(0.5, 0, PROD('uCeV', 'v.x = 0;'));
