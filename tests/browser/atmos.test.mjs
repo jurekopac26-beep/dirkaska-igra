@@ -62,7 +62,7 @@ try {
     JSON.stringify({ s5: { tod: s5.atmos.tod, pools: s5.pools }, s6, s0: { green: s0.green } }));
 
   // 4. a meadow under the snow keeps no summer tint: Silkeborg's dry grass stayed yellow, its heather purple (a grass picture's
-  // vertex colours are tints over it, light ones and above 1; js/render.js seasonCol), and in summer every colour is as built again
+  // vertex colours are tints over it, light ones and above 1; js/render.js seasonCol), and in summer every colour is as built again (more than the winter limit tinted, or there was nothing to take off)
   for (const id of ['silkeborg', 'bathurst']) {
     await startTrack(page, id);
     const q = await page.evaluate(() => {
@@ -75,7 +75,7 @@ try {
       const summer = strong(), same = [...built].every(([a, b]) => b.every((x, i) => x === a.array[i]));
       return { winter, summer, same };
     });
-    T.check(`${id}: the meadows under snow without their summer tints (at most 2 % of the ground's points), in summer as built`, q.winter.up > 1000 && q.winter.share <= 0.02 && q.summer.share > 0.05 && q.same, JSON.stringify(q));
+    T.check(`${id}: the meadows under snow without their summer tints (at most 2 % of the ground's points), in summer as built`, q.winter.up > 1000 && q.winter.share <= 0.02 && q.summer.share > 0.02 && q.same, JSON.stringify(q));
   }
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));

@@ -15,13 +15,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Ujarrás',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): kept from the 0.7 km road of before (2. 12. 2026: 2.5 km, the whole of the way; 9. 12. 2026: 3.5 km, from 1 km further down)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
+    breg: [[150, 550, 1]],   // (the steep wall right of the road an even, gentler bank up to the real land: js/world-vrsic.js vrBreg; the user's choice of 24. 12. 2026)
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[91,95,103],wet:{cs:[109,115,123]},winter:{cs:[106,111,119],wet:{cs:[132,138,149]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xccd6e0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xbecddb, sun: 0xffecc8, sunI: 1.5, sky: 0xa9caf6, gnd: 0x6a7044, hemiI: 0.66, tint: [1.0, 1.0, 1.0], sat: 1.08, sunOff: [-76, 90, -66], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places on the road (the commentator's lines; js/render.js's sweep over the road slows at def.fly's): the places within 60 m of it in
     // OpenStreetMap (7. 12. 2026): the lookout (its viewpoint), the level crossing of the disused railway to the Atlantic (railway=level_crossing on
     // a disused rail line) and the cemetery of Birrisito just above it (landuse=cemetery, 10 m off the road); the valley, the reservoir (Embalse de Cachí in OSM) and the ruins below it are the lookout's view, not places by the road; checked again 8. 12. 2026: nothing else within 60 m but the street names and a café (a business: not used)

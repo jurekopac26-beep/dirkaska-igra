@@ -59,6 +59,10 @@ try {
       { const E = pt(mine, -20, mine.lane), F = pt(mine, 0, mine.base + 8); Render.setShot({ px: E.x, py: E.y + 3, pz: E.z, tx: F.x, ty: F.y, tz: F.z, fov: 50, fogD: 120, near: 0.5, sky: true, noCut: true }); for (let k = 0; k < 2; k++) Render.frame(0.05, 1, P, 'chase', {}); Render.setShot(null); }
       if (c.gar && c.gar.door && c.gar.door.part === 'jamb') { c.gar.open = 1; Render.frame(0.001, 1, P, 'chase', {}); }   // (a grey roller door before the back wall: up, as during a stop; a closed front in the paint, gar.wall, stays down: it is the panel)
       const meshes = []; W.root.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
+      // (the rods' geometry carries the whole crew's sphere in the world's coordinates, for the renderer's culling of the instanced mesh; the
+      // raycaster would put it through each instance's matrix and miss every rod where the pits lie some 100 m from the world's origin
+      // (Kildare): for the rays the geometry's own sphere, the crew's one back after them)
+      const cull = rod.geometry.boundingSphere; rod.geometry.boundingSphere = null; rod.geometry.computeBoundingSphere();
       const rc = new THREE.Raycaster(), panels = bands.concat([{ bx: mine, p: extra[0], kind: 'wall' }, { bx: mine, p: extra[1], kind: 'pillar' }, { bx: mine, p: extra[2], kind: 'pillar' }].filter(q => q.p));
       out.n = panels.length; out.far = 0; out.ahead = [];
       // (where two neighbouring garages overlap, their fronts crossing in plan: Trois-Rivières' first tents on the bend, 1-6 m apart, one
@@ -87,6 +91,7 @@ try {
         if (!noFace && (gap == null || gap > tol || gap < -0.01)) out.bad.push(`${q.kind} of box ${bx.k}${bx.mine ? ' (the player\'s)' : ''}: the face behind it ${gap == null ? 'missing' : gap.toFixed(3) + ' m away'}`);
         if (!noFace && gap != null) out.far = Math.max(out.far, q.kind === 'wall' ? 0 : gap);
       }
+      rod.geometry.boundingSphere = cull;
       return out;
     }, [GREEN, [...FREE]]));
     const r = res[res.length - 1];
@@ -97,8 +102,8 @@ try {
   T.check('the player\'s crew (every man of it) in the player\'s paint, overalls and all', res.every(r => r.ownCrew), fail('ownCrew'));
   T.check('every AI car stops at a box with a crew (where the world has a garage for it: all of them where it has 13), the crew (every man of it) in the colour of one of the cars stopping there (a field of 22 shares the 12 boxes)', res.every(r => r.aiCrews), fail('aiCrews') || res.map(r => r.id + ' ' + r.aiN).join(', '));
   T.check('a band over each garage\'s door in its crew\'s colour', res.every(r => r.bandsCol), fail('bandsCol'));
-  const GAPS = { silkeborg: 1, batangas: 4 };   // (Batangas: four buildings by OSM's outlines, LK.pitGaps in js/world-batangas.js)
-  T.check('the open space between two pit buildings (Silkeborg one box, without a band; Batangas four, the band on the low wall), and nowhere else such a space', res.every(r => r.gapOk && r.gaps.length === (GAPS[r.id] || 0)), res.filter(r => !r.gapOk || r.gaps.length).map(r => `${r.id}: box ${r.gaps.join(', ')}`).join('; '));
+  const GAPS = { silkeborg: 1, batangas: 4, kildare: 5 };   // (Batangas: four buildings by OSM's outlines, LK.pitGaps in js/world-batangas.js; Kildare: OSM's garage building ends 102 m before the line, the last five of its 13 boxes (the user's choice, docs/odlocitve.md: »Kildare 13«) stand past it, LK.pitGaps with LK.pitOwn in js/world-kildare.js: no garage, no low wall, no band)
+  T.check('the open space between two pit buildings (Silkeborg one box, without a band; Batangas four, the band on the low wall; Kildare five past the end of its garages, without a band), and nowhere else such a space', res.every(r => r.gapOk && r.gaps.length === (GAPS[r.id] || 0)), res.filter(r => !r.gapOk || r.gaps.length).map(r => `${r.id}: box ${r.gaps.join(', ')}`).join('; '));
   T.check('low movable barriers on the other layouts\' asphalt: a row of them at Silkeborg (its four crossings on the left), none elsewhere', res.every(r => (r.id === 'silkeborg' ? r.padBar >= 20 && r.padBar <= 60 : !r.padBar)), res.filter(r => r.padBar).map(r => `${r.id}: ${r.padBar} blocks`).join(', '));
   T.check('the player\'s garage in the player\'s paint: its back wall (or door) and, where it has them, the door\'s pillars; no other garage', res.every(r => r.minePanels), fail('minePanels'));
   T.check('an AI car in the player\'s colour somewhere (the colour alone would not find the box)', res.some(r => r.twin), res.filter(r => r.twin).map(r => r.id).join(', '));
