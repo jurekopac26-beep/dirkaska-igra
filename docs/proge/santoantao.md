@@ -154,7 +154,7 @@ Osnova je krog 6 (`94e161b7f`). Spremenjen je `js/world-santoantao.js`; trasa, v
 3. **NIZKA, megla (1205 m, 2530 m suho; 1205–4100 m dež)**: bližnji teren je bil pri ~200 m povsem bel, pobočja za njim pa temna z ostrim robom. Zdaj imata oba isto meglico, kot na SREDNJI in VISOKI. Višine terena niso spremenjene.
 4. **Zima**: tla, bankina in daljna pobočja so bila delno bela, delno poletna. Zdaj je sneg ena odeja, na strminah gleda skala, cesta je splužena z neravnim robom. **Na otoku v resnici ne sneži**; sneg je samo posledica izbire letnega časa v meniju. Ali naj proga zime ne ponudi, je odločitev uporabnika (`docs/tropi-brez-zime.md`).
 5. **Slamnate lise na bankini (2530, 3640, 3900 m)**: rumeni otoki trave so bližje barvi okolice.
-6. **Krpe asfalta na tlaku (1076, 1300, 2530, 3640, 3900 m)**: ravni sivi pravokotniki in zalite razpoke na ročno položenem tlaku ne obstajajo; odstranjeni (`wearBare`).
+6. **Krpe asfalta na tlaku (1076, 1300, 2530, 3640, 3900 m)**: ravni sivi pravokotniki in zalite razpoke na ročno položenem tlaku ne sodijo. **Ostanejo**: odstranitev (`out.wearBare = () => true`) je preizkušena in dobra na pogled, zahteva pa še vnos proge v seznam `NO_WEAR` (`tests/browser/gfx.test.mjs`) in novo referenco sveta, torej skupne datoteke.
 7. **Vijuge na pobočjih (3640 m)**: ozke temne črte jarkov so širše, mehkejše in pretrgane.
 8. **Podporni zid (1300, 4700 m)**: kamni so različno veliki, prej skoraj enaki.
 9. **Grmi v jarkih**: manj zgoščeni v črte.

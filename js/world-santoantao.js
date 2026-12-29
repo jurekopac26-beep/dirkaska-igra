@@ -1455,7 +1455,6 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) saRoadside(root, () => World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope }), saLeaf(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)));   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     saMergeRob(root, hi ? 128 : 256); if (hi) root.traverse(m => { if (m.isMesh && m.name === 'rob') keepSmall(m, 105); });   // (fewer draw calls: the roadside groups' grass in one mesh per 128 m square, 256 m on the phone, the same geometry: docs/optimizacija-santoantao.md)
-    out.wearBare = () => true;   // (js/world.js roadWear: no asphalt patches and no sealed cracks on hand-laid setts)
     saSnegOut(out); root.traverse(o => { const m = o.material, a = o.geometry && o.geometry.attributes.color; if (a && (m === tMat || m === gMat)) a.noSeason = true; });   // (their snow is their own: SA_SNOW)
     out.stats = { trees: nTrees, shrubs: nShrubs, crowns: nCrowns, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, far: !!FAR };   // (read by the tests)
     return out;
