@@ -64,11 +64,13 @@
       const glass = (u, v, w, h, col, dx) => faceOut(K, quad(u, v, w, h).map(q => P3(SP + (dx || 0), q)), col, [-1, 0, 0], o);
       const det = (u, v, w, h, col, dx) => faceOut(K, quad(u, v, w, h).map(q => P3(DP - (dx || 0), q)), col, [-1, 0, 0], o);
       const disc = (u, v, r, col, x) => { const c = map(u, v); K.discX(x, m.yc + c[1], sd * (m.zc + c[0]), r * s, seg(K, 14), col, -1, o); };
-      const tiles = (cells, w, h) => { for (const [u, v] of cells) lit(u, v, w, h); };
+      const tiles = (cells, w, h) => { for (const [u, v] of cells) lit(u, v * V, w, h * V); };
+      // (a room lower than KOLIBRI's 30 cm, which the tiles 13.4 cm up and down do not fit: what is drawn at heights of its own is squeezed into it, not over the body round the glass)
+      const V = SH || H >= 0.268 ? 1 : H / 0.3;
       switch (n) {
         case 1:   // rdeče, nadomestne: one tall red lens in a thin chrome frame, its ribs across
           glass(0, 0, W, H, CHR, 0.0005); lit(0, 0, W - 0.012, H - 0.012);
-          for (const v of [-0.07, 0, 0.07]) det(0, v, W - 0.014, 0.007, [0.3, 0.03, 0.03]); break;
+          for (const v of [-0.07, 0, 0.07]) det(0, v * V, W - 0.014, 0.007, [0.3, 0.03, 0.03]); break;
         case 2:   // dimljene: smoked glass over all of it, the red lamp and the indicator dim behind it
           // (a room lower than KOLIBRI's 30 cm: the indicator and the lamp inside it, not over the body above the glass)
           glass(0, 0, W, H, SMK); lit(0, Math.max(-0.03, H * 0.275 + 0.004 - H / 2), W - 0.04, H * 0.55); det(0, Math.min(0.105, H / 2 - 0.024), W - 0.04, 0.04, AMBD); break;
@@ -81,29 +83,31 @@
           for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
           disc(0, Math.min(0.115, H / 2 - 0.025), 0.022, AMB, DP); break;   // (the indicator inside a room lower than KOLIBRI's)
         case 4:   // okrogle: four round lamps (two a side) in a black panel, chrome rings
-          glass(0, 0, W, H, HOUS); for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
+          glass(0, 0, W, H, HOUS);
+          if (V < 1 && W > H) { const q = Math.min(1, (H / 2 - 0.006) / 0.064, (W - 0.02) / 0.268); for (const u of [-0.07, 0.07]) { disc(u * q, 0, 0.064 * q, CHR, SP - 0.001); litR(u * q, 0, 0.11 * q); } break; }   // (a low wide room: side by side)
+          for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
           glass(0, 0, W, H, n === 6 ? SMK : LENS); ring(0, 0, W - 0.01, H - 0.01, 0.014);
           if (n === 6) lit(0, 0.02, W - 0.06, 0.012);
-          if (n === 7) for (let i = 0; i < 5; i++) det(0, -0.1 + i * 0.03, 0.06, 0.018, AMB);
+          if (n === 7) for (let i = 0; i < 5; i++) det(0, (-0.1 + i * 0.03) * V, 0.06, 0.018 * V, AMB);
           if (n === 8 && sd > 0) bar(K, m, LENS, 0.02);
           break;
         case 9: case 10:   // tovarniške LED (dimljene): a dark housing in a chrome rim, three blades of light, an amber blade over them
           glass(0, 0, W + 0.008, H + 0.008, n === 10 ? DK : CHR, 0.0005); glass(0, 0, W - 0.004, H - 0.004, n === 10 ? SMK : HOUS);
-          for (const v of [-0.09, -0.03, 0.03]) lit(0, v, W - 0.03, 0.024);
-          det(0, 0.095, W - 0.03, 0.024, n === 10 ? AMBD : AMB); break;
+          for (const v of [-0.09, -0.03, 0.03]) lit(0, v * V, W - 0.03, 0.024 * V);
+          det(0, 0.095 * V, W - 0.03, 0.024 * V, n === 10 ? AMBD : AMB); break;
         case 11:   // 3D LED: three outlines of light one inside the other (a tunnel of light)
           glass(0, 0, W, H, LENS); ring(0, 0, W - 0.01, H - 0.01, 0.012); ring(0, 0, W * 0.66, H * 0.7, 0.01); ring(0, 0, W * 0.34, H * 0.4, 0.01); break;
         case 12:   // tovarniški LED-trak: two blades, the sequential amber under them, the band across the tail
-          glass(0, 0, W, H, HOUS); for (const v of [0.02, 0.08]) lit(0, v, W - 0.02, 0.026);
-          for (let i = 0; i < 4; i++) det(-0.045 + i * 0.03, -0.06, 0.022, 0.05, AMB);
+          glass(0, 0, W, H, HOUS); for (const v of [0.02, 0.08]) lit(0, v * V, W - 0.02, 0.026 * V);
+          for (let i = 0; i < 4; i++) det(-0.045 + i * 0.03, -0.06 * V, 0.022, 0.05 * V, AMB);
           if (sd > 0) bar(K, m, LENS, 0.026, true); break;
         case 13:   // OLED: tiles of light in a black panel
           glass(0, 0, W, H, HOUS); tiles([[-0.032, -0.105], [0.032, -0.105], [-0.032, -0.035], [0.032, -0.035], [-0.032, 0.035], [0.032, 0.035], [-0.032, 0.105], [0.032, 0.105]], 0.054, 0.058); break;
         case 14:   // OLED, dimljene: thin tiles across, smoked
-          glass(0, 0, W, H, SMK); for (let i = 0; i < 6; i++) lit(0, -0.115 + i * 0.046, W - 0.024, 0.026); break;
+          glass(0, 0, W, H, SMK); for (let i = 0; i < 6; i++) lit(0, (-0.115 + i * 0.046) * V, W - 0.024, 0.026 * V); break;
         case 15:   // OLED z animacijo: tiles stepping up and out, a line of light round them
-          glass(0, 0, W, H, HOUS); tiles([[-0.04, -0.1], [-0.04, -0.04], [0, -0.07], [0, -0.01], [0.04, -0.04], [0.04, 0.02]], 0.036, 0.05); lit(0, 0.1, W - 0.02, 0.014); lit(0, 0.07, W - 0.06, 0.008); break;
+          glass(0, 0, W, H, HOUS); tiles([[-0.04, -0.1], [-0.04, -0.04], [0, -0.07], [0, -0.01], [0.04, -0.04], [0.04, 0.02]], 0.036, 0.05); lit(0, 0.1 * V, W - 0.02, 0.014 * V); lit(0, 0.07 * V, W - 0.06, 0.008 * V); break;
         case 16:   // OLED-trak: tiles, the band across the tail in tiles of light colour
           glass(0, 0, W, H, HOUS); tiles([[-0.032, -0.08], [0.032, -0.08], [-0.032, -0.01], [0.032, -0.01], [-0.032, 0.06], [0.032, 0.06]], 0.054, 0.058);
           if (sd > 0) bar(K, m, LENS, 0.03, false, true); break;

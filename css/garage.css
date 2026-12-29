@@ -338,21 +338,10 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik .gk-gl.zk { padding: 0 10px; flex-wrap: nowrap; font-size: 14px; white-space: normal; text-align: left; }
 #g-klik .gk-gl.je { border-color: #5fae7c; background: linear-gradient(#2f6b48, #234f36); box-shadow: 0 4px 0 #12291c; color: #d9f7e4; }
 #g-klik .gk-vr button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #171e2e; }
-#g-klik[data-st="zaprt"] .gk-gl, #g-klik:not([data-st="zaprt"]) .gk-nam, #g-klik:not([data-st="zaprt"]) .gk-pas { display: none; }
+#g-klik[data-st="zaprt"] .gk-gl, #g-klik:not([data-st="zaprt"]) .gk-nam, #g-klik:not([data-st="zaprt"]) .gk-st { display: none; }
 /* številke avta (danes na zaslonih sprednje police): ena tanka vrstica, samo pri zaprtem meniju */
 #g-klik .gk-st { display: flex; justify-content: space-between; align-items: center; height: 26px; padding: 0 14px; border-radius: 9px; background: rgba(12, 14, 19, .8); font-size: 12.5px; font-weight: 600; color: #cdd3de; white-space: nowrap; }
 #g-klik .gk-st b { margin-right: 4px; font-size: 15.5px; font-weight: 900; font-style: italic; color: #fff; }
-/* vozilo za najem: zelen jeziček na desnem robu te vrstice (vrstica ostane, kjer je, in enako visoka); dotik ujame tudi pas pod njim, nad njim je avto */
-#g-klik .gk-pas { position: relative; }
-#g-klik .gk-naj { position: absolute; right: 0; bottom: 100%; display: flex; align-items: center; gap: 6px; max-width: 100%; height: 26px; box-sizing: border-box; padding: 0 6px 0 11px; border: 1.5px solid #5fae7c; border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(#2f6b48, #234f36); color: #fff; font-size: 13.5px; font-weight: 800; white-space: nowrap; pointer-events: auto; }
-#g-klik .gk-naj[hidden] { display: none; }
-#g-klik .gk-naj::before { content: ''; position: absolute; inset: 0 -6px -20px -8px; }
-#g-klik .gk-naj > * { pointer-events: none; }
-#g-klik .gk-naj b { font-weight: 900; font-size: 12.5px; letter-spacing: .4px; color: #9ff0bd; }
-#g-klik .gk-naj span { overflow: hidden; text-overflow: ellipsis; font-style: italic; font-weight: 900; }
-#g-klik .gk-naj small { display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 800; }
-#g-klik .gk-naj svg { width: 14px; height: 14px; stroke-width: 3; }
-#g-klik .gk-naj[aria-pressed="true"] { border-color: #ffd57e; } #g-klik .gk-naj[aria-pressed="true"] svg { display: none; } #g-klik .gk-naj[aria-pressed="true"] { padding-right: 11px; }
 
 /* ploskev */
 #g-klik .gk-list { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 16px; background: rgba(14, 17, 24, .88); box-shadow: 0 0 0 1px rgba(255, 255, 255, .13), 0 10px 26px rgba(0, 0, 0, .4); pointer-events: auto; animation: gk-je .16s ease-out; }
@@ -379,12 +368,12 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 
 #g-klik .gk-moz button { flex: none; width: 92px; height: 100px; padding: 0 4px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
 #g-klik .gk-moz button.on { background: rgba(255, 172, 48, .17); box-shadow: inset 0 0 0 2px #ffac30; }
-#g-klik .gk-moz img { flex: 1; min-height: 0; width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
+#g-klik .gk-moz img { flex: 1; min-height: 0; width: 0; min-width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
 #g-klik .gk-moz img.je { opacity: 1; }
 #g-klik .gk-moz img.iko { padding: 9px 0 5px; box-sizing: border-box; }
 #g-klik .gk-moz img.rez, #g-klik .gk-moz img.rez-s { object-fit: cover; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
-#g-klik .gk-moz b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; }
+#g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste; na nizkem zaslonu ostane v eni in se razširi gumb) */
 #g-klik .gk-moz span { font-size: 12px; font-weight: 800; color: #ffd57e; display: inline-flex; align-items: center; }
 #g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span.zk { color: #b9c2d2; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
 
@@ -406,14 +395,14 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-n="nizko"] .gk-sk { display: none; }
 #g-klik[data-n="nizko"] .gk-list { gap: 6px; padding: 6px; }
 #g-klik[data-n="nizko"] .gk-cip button { height: 34px; padding: 0 11px; font-size: 12.5px; }
-#g-klik[data-n="nizko"] .gk-moz button { width: 84px; height: 78px; padding-bottom: 4px; gap: 1px; }
+#g-klik[data-n="nizko"] .gk-moz button { width: auto; min-width: 84px; height: 78px; padding-bottom: 4px; gap: 1px; } #g-klik[data-n="nizko"] .gk-moz b { white-space: nowrap; } #g-klik[data-n="nizko"] .gk-moz.gk-sv button { flex: 1 0 auto; }
 #g-klik[data-n="nizko"] .gk-moz .krog { width: 32px; height: 32px; }
 #g-klik[data-n="nizko"] .gk-moz.gk-sv button > svg { width: 22px; height: 22px; padding: 3px; }
 #g-klik[data-n="nizko"] .gk-moz em { display: none; }
 #g-klik[data-n="nizko"] .gk-glava { height: 30px; } #g-klik[data-n="nizko"] .gk-glava button { height: 30px; }
 
 /* ležeč telefon: ozka ploskev desno, pod preklopom avto/kamion */
-#g-klik[data-l="1"] { gap: 6px; } #g-klik[data-l="1"] .gk-pas { position: fixed; left: 14px; bottom: var(--bo); } #g-klik[data-l="1"] .gk-st { gap: 14px; }
+#g-klik[data-l="1"] { gap: 6px; } #g-klik[data-l="1"] .gk-st { position: fixed; left: 14px; bottom: var(--bo); gap: 14px; }
 #g-klik[data-l="1"] .gk-vr, #g-klik[data-l="1"] .gk-vr > * { height: 40px; } #g-klik[data-l="1"] .gk-vr { grid-template-columns: minmax(0, 1fr) 136px; gap: 8px; }
 #g-klik[data-l="1"] .gk-list { box-sizing: border-box; max-height: var(--m); }
 #g-klik[data-l="1"] .gk-cip, #g-klik[data-l="1"] .gk-glava { flex: none; } #g-klik[data-l="1"] .gk-moz { flex: 0 1 78px; min-height: 0; } #g-klik[data-l="1"] .gk-moz button { height: auto; max-height: 78px; }
@@ -429,14 +418,16 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-l="1"][data-st="del"] .gk-vec:not(:empty) { position: absolute; top: 8px; left: 92px; right: 60px; height: 34px; }
 #g-klik[data-l="1"][data-st="odprt"] .gk-vec:not(:empty) { position: absolute; bottom: calc(100% + 6px); left: 0; max-width: calc(100% - 118px); box-sizing: border-box; height: 42px; padding: 0 8px; border-radius: 14px; background: rgba(14, 17, 24, .88); }
 /* nizek ležeč zaslon (velikost() v js/garage-klik.js): ploskev dobi še višino preklopa avto/kamion, dodatki stojijo pod avtom, kjer so sicer številke;
-   še nižje je slika ob imenu in ceni, da se oboje prebere */
-#g-klik[data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -46px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
-#g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; max-width: 156px; padding: 2px 9px 2px 5px; text-align: left; }
+   še nižje je slika ob imenu in ceni, da se oboje prebere (tako tudi na nizkem pokončnem; tam preklop in dodatki ostanejo na svojem mestu) */
+#g-klik[data-l="0"][data-p] .gk-moz button { height: 44px; }
+#g-klik[data-l="0"][data-p="3"] .gk-moz button { height: 38px; } #g-klik[data-l="0"][data-p="3"] .gk-vr, #g-klik[data-l="0"][data-p="3"] .gk-vr > * { height: 40px; }
+#g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -46px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
+#g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; padding: 2px 9px 2px 5px; text-align: left; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > :first-child { grid-row: 1 / 3; align-self: center; width: 36px; height: 100%; max-height: 34px; min-height: 0; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > .krog { width: var(--k, 30px); height: var(--k, 30px); justify-self: center; } #g-klik[data-p]:not([data-p="1"]) .gk-moz.gk-sv button { flex: none; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz b { align-self: end; } #g-klik[data-p]:not([data-p="1"]) .gk-moz span { align-self: start; white-space: nowrap; }
 #g-klik[data-p="3"] { --k: 24px; } #g-klik[data-p="3"] .gk-moz button { padding-top: 1px; padding-bottom: 1px; line-height: 1.12; } #g-klik[data-p="3"] .gk-moz b, #g-klik[data-p="3"] .gk-moz span { font-size: 11px; } #g-klik[data-p="3"] .gk-list { gap: 4px; padding: 4px; } #g-klik[data-p="3"] .gk-cip button, #g-klik[data-p="3"] .gk-glava, #g-klik[data-p="3"] .gk-glava button { height: 28px; }
-#g-klik[data-p="3"][data-st="del"] .gk-vec:not(:empty) { top: 4px; height: 28px; } #g-klik[data-p="3"][data-st="del"] .gk-vec button { min-width: 28px; height: 28px; }
+#g-klik[data-l="1"][data-p="3"][data-st="del"] .gk-vec:not(:empty) { top: 4px; height: 28px; } #g-klik[data-p="3"][data-st="del"] .gk-vec button { min-width: 28px; height: 28px; }
 #g-klik[data-n="ob"] .gk-vec { flex-wrap: wrap; overflow: visible; gap: 10px 14px; -webkit-mask-image: none; mask-image: none; } #g-klik[data-n="ob"] .gk-vec > div { flex: 0 1 auto; flex-wrap: wrap; }
 /* ozek zaslon: ožji gumb za meni; namig na ležečem je brez slike prsta, na najožjem (tam bi stal na številkah) ga ni */
 @media (max-width: 401px) { #g-klik .gk-vr { grid-template-columns: minmax(0, 1fr) 132px; } }

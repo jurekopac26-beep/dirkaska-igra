@@ -2662,7 +2662,7 @@ const Garage3D = (function () {
         slicks(-11.55, -3.02, 5, 0.27, 0.22, [0.95, 0.78, 0.15], y0); slicks(-10.93, -3.03, 4, 0.27, 0.22, null, y0); slicks(-11.24, -2.59, 4, 0.27, 0.22, [0.86, 0.16, 0.12], y0); }
       bakeOut(q, ql); }
     // (N27: the meadow beyond the open front wall: a few beeches standing alone, spruce woods further out; their own dice and their own
-    // mesh. The confirmed look paints the sky and the woods one flat colour (js/garage-videz.js, Base A): what is seen THROUGH the open wall
+    // mesh. What is seen THROUGH the open wall
     // is drawn once more as it is (the new trees, the woods, the sky with its hills), each pixel only where the eye's ray leaves the room
     // through the front wall's opening: the windows and doors of the other walls show what they showed)
     // (P847, user 16. 12. 2026: »narava zadaj bolj podrobna in 3D: drevesa z več ravnmi krošenj in debli, grmovje, rahlo valovit teren,
@@ -4538,7 +4538,8 @@ const Garage3D = (function () {
     const wantN = (n) => q.part ? n === q.part : (key && OPEN_KEY[n] === key) || (q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
     const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
     if (q.win) { const W = winOf(cv), S = W && W.s[q.part]; if (S && S.v.length) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(S.v); g.boundingSphere = G.boundingSphere;   // (a door's window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
-      const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; } }
+      const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; }
+      q = Object.assign({}, q, { part: null, key: null, win: false }); }   // (no pane in this door (goljat, levk: an open side): the body's own glass, never the door)
     const names = inBay ? [] : Object.keys(R).filter(n => (want(n) && !cut[n]) || (PT[n] && PT[n].on && want(PT[n].on)));
     if (BAY.g && inBay) for (const c of BAY.g.children) if (c.userData.bayEl === q.el) out.push(c);   // (the bonnet itself: the lid alone outlined (25. 12.), the bay under it bright with the car)
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
@@ -8288,7 +8289,7 @@ const Garage3D = (function () {
     const stkQ = (s) => { const b = stkPart(nw, s); let a = b ? o.from && stkPart(cv, s) : null; if (a && a.top !== b.top) { disposeTree(a.o); a = null; }
       if (b && !a) a = stkPart(cv, s, b); stkTop = !!(b && b.top); return [a, b]; };   // (the decals: the old ones' sheet (a stock car's a blank film), the new ones')
     const tailQ = (c, n, s) => n ? realOr(partObj(cv, el, n, s)) : tailPart(c, s);   // (a tail lamp: an option's as the car draws it, the stock one the car's own)
-    const lampQ = !FRONT.on ? null : !regal && el === 'zarometi' ? [lampPart(cv, sd), lampPart(nw, sd)] : !regal && TAIL.on(el) && (o.from || o.to) ? [tailQ(cv, o.from, sd), tailQ(nw, o.to, sd)] : !regal && GLW.on(el) && (o.from || o.to) && GLW.can(o.to ? nw : cv) ? [glowPart(cv, o.from, sd), glowPart(nw, o.to, sd)] : !regal && el === 'celjusti' ? calQ(sd) : !regal && el === 'nalepke' && o.to ? stkQ(sd) : !regal && el === 'zavore' && o.to ? [brkPart(cv, sd, o.from), brkPart(nw, sd, o.to)] : !regal && POD_EL.includes(el) && o.from && o.to ? [realOr(partObj(cv, el, o.from, sd)), realOr(partObj(cv, el, o.to, sd))] : null, lampO = lampQ && lampQ[0] && lampQ[1] ? lampQ[0] : null, lampN = lampO ? lampQ[1] : null;
+    const lampQ = !regal && el === 'zarometi' ? [lampPart(cv, sd), lampPart(nw, sd)] : !regal && TAIL.on(el) && (o.from || o.to) ? [tailQ(cv, o.from, sd), tailQ(nw, o.to, sd)] : !regal && GLW.on(el) && (o.from || o.to) && GLW.can(o.to ? nw : cv) ? [glowPart(cv, o.from, sd), glowPart(nw, o.to, sd)] : !regal && el === 'celjusti' ? calQ(sd) : !regal && el === 'nalepke' && o.to ? stkQ(sd) : !regal && el === 'zavore' && o.to ? [brkPart(cv, sd, o.from), brkPart(nw, sd, o.to)] : !regal && POD_EL.includes(el) && o.from && o.to ? [realOr(partObj(cv, el, o.from, sd)), realOr(partObj(cv, el, o.to, sd))] : null, lampO = lampQ && lampQ[0] && lampQ[1] ? lampQ[0] : null, lampN = lampO ? lampQ[1] : null;
     if (lampQ && !lampO) for (const q of lampQ) if (q) disposeTree(q.o);
     // (the aero kit by its plan's plate: its lip under the front bumper the car's own, the old one's and the new one's (aeroLip; none: a
     // case as before); its level's wing onto a lid bare till now after it (aeroWing: the wing's own show then, below)
@@ -8646,7 +8647,8 @@ const Garage3D = (function () {
     // it while roka 2 holds it; the far lamp the same; roka 2 then takes the old one off the bonnet into the drawer (its own cell: the
     // STOCK one), the drawer in; then the lights tried, seen from before the car: on, off, on; KONČANO (the plate's PREJ/POTEM)
     if (lampO) {
-      if (cart && !o.cartAt) cart.visible = false;
+      // (without the cabinet: the new one comes on the trolley and the old one leaves on it, both lying where a drawer would have them)
+      const VOZ = !FRONT.on; if (cart && !o.cartAt && !VOZ) cart.visible = false;
       const Fo = inCar(lampO), FN = inCar(np), PL = new V3().setFromMatrixPosition(FN), UP = new V3(0, 1, 0);
       const Tm = (p) => new THREE.Matrix4().makeTranslation(p.x, p.y, p.z), at = (M) => new V3().setFromMatrixPosition(M), inv = (M) => M.clone().invert();
       const screwsAt = (P0, h, O, n) => { for (let j = 0; j < n; j++) { const a = Math.random() * 6.283, p = P0.clone().addScaledVector(ax(0, 1, 0), Math.sin(a) * h.y * 0.9).addScaledVector(ax(0, 0, 1), Math.cos(a) * h.z * 0.9).addScaledVector(O, h.x + 0.01);
@@ -8655,36 +8657,63 @@ const Garage3D = (function () {
       const VL = view(TAIL.view(el, S, K) || GLW.view(el, S, K, sd) || { at: [TTD.x + K.front - 0.2, S.p.y + 0.02, TTD.z], yaw: Math.PI / 2 - 0.36, pitch: 0.08, dist: clamp(3.0 + K.hw * 1.5, 3.9, 5.2), fov: 34 });   // (the lights' try: low before the car, a little to the near side)
       // the drawer (its cell out 35 cm, the plate's): the LED one lying in its cell lens up, across it; the old one back into its own
       // (the one it was bought from; a stock one, which has no cell of its own, the next cell: the STOCK caption on it)
-      const dI = di >= 0 ? di : Math.max(0, DRW.els.indexOf(el)), nK = (DRW.geo[di >= 0 ? di : Math.max(0, DRW.els.indexOf(el))].parts || []).length || 4, kN0 = o.toK != null && o.toK >= 0 ? o.toK : -1, kO0 = o.fromK != null && o.fromK >= 0 && o.fromK !== kN0 ? o.fromK : -1, kN = kN0 >= 0 ? kN0 : kO0 >= 0 ? (kO0 + 1) % nK : 0, out0 = DRW.out, OUT = 0.35; let kO = kO0 >= 0 ? kO0 : (kN + 1) % nK;
-      DRW.out = OUT; const DN = drwSpot(dI, kN); let DO = drwSpot(dI, kO); DRW.out = out0;
+      const PK = VOZ ? [Math.max(TTD.x + K.rear + 0.5, ARM.x0 + 0.2, Math.min(park[0], plan.pre.s.x - ARM.gap - 0.1)), park[1]] : null;   // (the trolley's stop: the arm over it a carriage's gap from the one at the car)
+      const dI = VOZ ? -1 : di >= 0 ? di : Math.max(0, DRW.els.indexOf(el)), nK = VOZ ? 1 : (DRW.geo[dI].parts || []).length || 4, kN0 = o.toK != null && o.toK >= 0 ? o.toK : -1, kO0 = o.fromK != null && o.fromK >= 0 && o.fromK !== kN0 ? o.fromK : -1, kN = kN0 >= 0 ? kN0 : kO0 >= 0 ? (kO0 + 1) % nK : 0, out0 = DRW.out, OUT = 0.35; let kO = kO0 >= 0 ? kO0 : (kN + 1) % nK;
+      if (!VOZ) DRW.out = OUT; const DN = VOZ ? { p: new V3(PK[0], CART.deck + 0.004, PK[1]) } : drwSpot(dI, kN); let DO = VOZ ? DN : drwSpot(dI, kO); DRW.out = out0;
       const bsc = new V3().setFromMatrixScale(BW), Msc = new THREE.Matrix4().makeScale(bsc.x, bsc.y, bsc.z), RZ0 = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
-      const RZ = new THREE.Matrix4().makeRotationY(Math.atan2(DRW.dir.x, DRW.dir.z)).multiply(GLW.rot(el, RZ0)).multiply(Msc);
-      const F_D = Tm(DN.p.clone().addScaledVector(UP, GLW.hv(el, np) + 0.002)).multiply(RZ);
-      let F_C = Tm(DO.p.clone().addScaledVector(UP, GLW.hv(el, lampO) + 0.002)).multiply(RZ);
+      const RG = GLW.rot(el, RZ0), lng = (q, r) => { const e = RG.elements; return Math.abs(e[r]) * q.hs.x + Math.abs(e[4 + r]) * q.hs.y + Math.abs(e[8 + r]) * q.hs.z; };   // (half its length lying: r 0 along x, 2 along z)
+      const RZ = new THREE.Matrix4().makeRotationY(VOZ ? (lng(np, 2) > lng(np, 0) ? Math.PI / 2 : 0) : Math.atan2(DRW.dir.x, DRW.dir.z)).multiply(RG).multiply(Msc);   // (on the trolley: its long side along the deck)
+      // (on the trolley a part lies on the deck itself, by its own points; a lamp as it would by itself: its thinnest way up and the lens up,
+      // its long side along the deck)
+      const LY = el === 'zarometi' || TAIL.on(el), lie = (q) => {
+        const V = [], I = new THREE.Matrix4(), s = TAIL.on(el) ? -1 : 1; q.o.updateMatrixWorld(true); I.copy(q.o.matrixWorld).invert();
+        q.o.traverse((m) => { const A = m.isMesh && m.geometry.attributes.position, W4 = A && I.clone().multiply(m.matrixWorld); for (let i = 0; A && i < A.count; i++) V.push(new V3().fromBufferAttribute(A, i).applyMatrix4(W4)); });
+        const span = (d) => { let a = 1e9, b = -1e9; for (const p of V) { const t = p.dot(d); if (t < a) a = t; if (t > b) b = t; } return [a, b, b - a]; };
+        const at = (R) => { for (const p of V) p.applyMatrix4(R); const X = span(new V3(1, 0, 0)), Yy = span(UP), Z = span(new V3(0, 0, 1)); return { M: Tm(new V3(-(X[0] + X[1]) / 2, -Yy[0], -(Z[0] + Z[1]) / 2)).multiply(R), h: Yy[2] }; };
+        if (!LY) return at(RZ);
+        const dir = (y, p) => new V3(Math.cos(y) * Math.cos(p) * s, Math.sin(p), Math.sin(y) * Math.cos(p)); let bs = 1e9, Y = 0, P = 0.5;
+        for (const [st, n] of [[0.2, 6], [0.05, 3]]) { const y0 = Y, p0 = P; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const y = y0 + i * st, p = p0 + j * st, w = span(dir(y, p))[2]; if (w < bs - 1e-4) { bs = w; Y = y; P = p; } } }
+        const up = new THREE.Quaternion().setFromUnitVectors(dir(Y, P), UP), iu = up.clone().invert();
+        let bz = 1e9, yw = 0; for (let a = 0; a < Math.PI; a += Math.PI / 24) { const w = span(new V3(Math.sin(a), 0, Math.cos(a)).applyQuaternion(iu))[2]; if (w < bz - 1e-4) { bz = w; yw = -a; } }
+        return at(new THREE.Matrix4().makeRotationY(yw).multiply(new THREE.Matrix4().makeRotationFromQuaternion(up)).multiply(Msc));
+      };
+      const lay = (q) => VOZ ? lie(q) : { M: Tm(new V3(0, GLW.hv(el, q), 0)).multiply(RZ), h: 2 * GLW.hv(el, q) }, LN = lay(np), LO = lay(lampO);
+      const F_D = Tm(DN.p.clone().addScaledVector(UP, 0.002)).multiply(LN.M);
+      let F_C = Tm(DO.p.clone().addScaledVector(UP, 0.002)).multiply(LO.M);
+      const onDeck = (q, F) => { if (q.parent) q.parent.remove(q); cart.add(q); q.matrixAutoUpdate = false; q.matrix.copy(F).premultiply(Tm(new V3(-PK[0], 0, -PK[1]))); q.matrixWorldNeedsUpdate = true; };   // (as F with the trolley at its stop)
       const ride = (q, F) => { q.matrix.copy(F).premultiply(Tm(DRW.dir.clone().multiplyScalar(-OUT * (1 - EZ.sine(DRW.k[dI]))))); q.matrixWorldNeedsUpdate = true; };
       // roka 2's reach down into the drawer from over the cabinet's back (the rail's end), the old one's spot on the bonnet (beside the
       // seat, inboard: roka 1 lays it there and roka 2 takes it from there)
-      const dIn = (tip) => tip.clone().sub(new V3(clamp(tip.x, ARM.x0 + 0.1, ARM.x1 - 0.1), 3.15, 2.0 + TTD.z)).normalize();   // (an outer drawer beyond the rail's end: leaning out to it)
+      const dIn = (tip) => tip.clone().sub(new V3(clamp(tip.x, ARM.x0 + 0.1, ARM.x1 - 0.1), 3.15, VOZ ? clamp(tip.z, -ARM.zf + 0.1, ARM.zf + TTD.z - 0.1) : 2.0 + TTD.z)).normalize();   // (an outer drawer beyond the rail's end: leaning out to it)
       BRG.free = true; poseBridge(); BRG.p.copy(BRG.c); POD.on = true;
-      const tN = DN.p.clone().addScaledVector(UP, 2 * GLW.hv(el, np) + 0.007);
-      let tO = DO.p.clone().addScaledVector(UP, 2 * GLW.hv(el, lampO) + 0.007);
+      const tN = DN.p.clone().addScaledVector(UP, LN.h + 0.007);
+      let tO = DO.p.clone().addScaledVector(UP, LO.h + 0.007);
       const reachIn = (tip) => { for (const h of [0, 0.6, 1]) { const p = poseAt(1, 'reach', tip, dIn(tip.clone().addScaledVector(UP, h))); if (p) return p; } return null; };   // (a far cell (the calipers'): a flatter reach)
       const P2 = reachIn(tN); let P2O = reachIn(tO);
       // (a stock one, which has no cell of its own: the nearest cell roka 2 reaches it back into (the brake discs' drawer: its last cell beyond the reach))
-      for (let k = 0; !P2O && kO0 < 0 && k < nK; k++) if (k !== kN && k !== kO) { DRW.out = OUT; const d = drwSpot(dI, k); DRW.out = out0; const t = d.p.clone().addScaledVector(UP, 2 * GLW.hv(el, lampO) + 0.007), p2 = reachIn(t);
+      for (let k = 0; !VOZ && !P2O && kO0 < 0 && k < nK; k++) if (k !== kN && k !== kO) { DRW.out = OUT; const d = drwSpot(dI, k); DRW.out = out0; const t = d.p.clone().addScaledVector(UP, 2 * GLW.hv(el, lampO) + 0.007), p2 = reachIn(t);
         if (p2) { kO = k; DO = d; tO = t; P2O = p2; F_C = Tm(DO.p.clone().addScaledVector(UP, GLW.hv(el, lampO) + 0.002)).multiply(RZ); } }
       const hx = TAIL.hoodX(el, PL, lampO.hs.x), hz = PL.z * 0.55, yb = cv.probe && cv.probe.top ? cv.probe.top(hx, hz) : null, yl = yb != null && isFinite(yb) && yb > 0.2 ? yb : PL.y + lampO.hs.y + 0.12;
       const HOOD = Tm(new V3(hx, yl + GLW.hv(el, lampO) + 0.004, hz)).multiply(new THREE.Matrix4().extractRotation(BW)).multiply(GLW.rot(el, RZ0)).multiply(Msc);
       const tH = at(HOOD).addScaledVector(UP, GLW.hv(el, lampO) + 0.006), PH = poseAt(0, 'gripper', tH, new V3(0, -1, 0), plan.s.yaw), P2B = poseAt(1, 'reach', tH, new V3(0, -1, 0));
       const VC = view(GLW.near(el, PL, sd) || (TAIL.on(el) ? { at: [PL.x + 0.1, PL.y + 0.1, TTD.z + (PL.z - TTD.z) * 0.6], yaw: Math.atan2(-0.68, 0.73 * sd), pitch: 0.28, dist: 3.4, fov: 36 } : { at: [PL.x - 0.1, PL.y + 0.1, TTD.z + (PL.z - TTD.z) * 0.6], yaw: 0.75 * sd, pitch: 0.28, dist: 3.4, fov: 36 }));
-      const VD = view({ at: [(DN.p.x + PL.x) / 2, 0.95, (DN.p.z + PL.z) / 2], yaw: 0.35, pitch: 0.42, dist: 5.6, fov: 42 });
+      const VD = view(VOZ ? { at: [(DN.p.x + PL.x) / 2, 0.75, (DN.p.z + PL.z) / 2], yaw: (TAIL.on(el) ? -0.55 : 0.55) * sd, pitch: 0.3, dist: 4.4, fov: 36 } : { at: [(DN.p.x + PL.x) / 2, 0.95, (DN.p.z + PL.z) / 2], yaw: 0.35, pitch: 0.42, dist: 5.6, fov: 42 });
+      // (the trolley in a view's picture still: its middle in the cone, a deck's half to spare)
+      const cartSeen = (v) => { if (!VOZ || !cart.visible) return false; const c = camAt(v, new V3()), f = new V3(v.tx, v.ty, v.tz).sub(c).normalize(), q = new V3(cart.position.x, CART.deck, cart.position.z).sub(c), d = q.dot(f); return d > -0.5 && q.addScaledVector(f, -d).length() < 0.55 + Math.max(0, d) * Math.tan(v.fov * Math.PI / 360) * Math.max(1, W / H); };
       const tipOf = (i, s, e) => at(tipM(s, TL[RB[i].tool] + (RB[i].tool === 'reach' ? e || 0 : 0)));
       // 1. the arms down: roka 1 before the old lamp, roka 2 (its reach) over the drawer; the drawer out (its cell 35 cm)
+      if (VOZ) {   // (the trolley in with it past the front corner, then the arm before the old one; the other one over the deck, clear of the trolley's post)
+        onDeck(np.o, F_D); fitLog('cart.in'); SFX.click(); const xf = TTD.x + K.front + 0.95;
+        yield* par(camTo(VD, 1.2), (function* () { yield* cartGo([[xf, 0], [xf, PK[1]], PK], 4.2); SFX.ping(1320); fitLog('cart.parked'); })(),
+          (function* () { yield* armTool(0, 'gripper', 2); yield* waitFor(() => Math.abs(cart.position.z - PK[1]) < 0.1, 4); yield* armCarry(0, plan.pre.s, plan.pre.ext, 0.7); })(),
+          (function* () { yield* armTool(1, 'reach', 2); if (P2) yield* armCarry(1, { ...P2.s, y: Math.min(ARM.Y0 - 0.05, P2.s.y + 0.35) }, 0, 0.9); })());
+        yield* camTo(VC, 0.45);
+      } else {
       if (DRW.k[dI] > 0) { DRW.want = -1; yield* waitFor(() => DRW.k[dI] === 0, 1); }
       DRW.out = OUT; DRW.want = dI; scene.add(np.o); np.o.matrixAutoUpdate = false; ride(np.o, F_D);
       yield* par(camTo(VC, 1.0), (function* () { yield* armTool(0, 'gripper', 2); yield* armCarry(0, plan.pre.s, plan.pre.ext, 0.7); })(),
         (function* () { yield* armTool(1, 'reach', 2); if (P2) yield* armCarry(1, Object.assign({}, P2.s), 0, 0.7); })(),
-        (function* () { yield* waitFor(() => { ride(np.o, F_D); return DRW.k[dI] >= 1; }, 1.2); })());
+        (function* () { yield* waitFor(() => { ride(np.o, F_D); return DRW.k[dI] >= 1; }, 1.2); })()); }
       // 2. the old one out (0,8 s): roka 1 to it, its screws out, drawn out of its seat (the seat dark, its light out)
       const STK = el === 'nalepke', mO = STK ? stkMask(cv, sd, lampO.c.x) : null;   // (the decals: no screws, no seat; peeled off the side as the sheet comes away)
       yield* armExt(0, plan.s, plan.ext, 0.3); if (!STK) screws(2); yield* wait(0.12);
@@ -8696,7 +8725,7 @@ const Garage3D = (function () {
         if (PH) { const b = inv(tipM(PH.s, TL.gripper + PH.ext)).multiply(HOOD); yield* par(armCarry(0, PH.s, PH.ext, 0.7), holdTo(0, b, 0.6)); }
         const q = letGo(0); if (q) { q.matrix.copy(HOOD); q.matrixWorldNeedsUpdate = true; } SFX.clunk(0.3);
         yield* armExt(0, ptH, plan.pre.ext, 0.35); })(),
-        (function* () { if (P2) { yield* armExt(1, P2.s, P2.ext, 0.85, EZ.sine); } ride(np.o, F_D); hold(1, np.o, np.o.matrix.clone()); SFX.clunk(0.4); yield* wait(0.1);
+        (function* () { if (P2) { yield* armExt(1, P2.s, P2.ext, 0.85, EZ.sine); } if (!VOZ) ride(np.o, F_D); hold(1, np.o, F_D.clone()); SFX.clunk(0.4); yield* wait(0.1);
           if (P2) yield* armExt(1, { y: P2.s.y + 0.12 }, P2.ext * 0.85, 0.25); })());
       fitLog('pod.out', { i: 1 });
       // 4. handed over (0,8 s): roka 2 brings it over the car to roka 1 (up over its seat, as roka 1 holds it to push it in): roka 1 takes it
@@ -8740,28 +8769,32 @@ const Garage3D = (function () {
       const s1U = FO && okF ? sFp : plan.pre.s;
       yield* par(armExt(0, { ...s1U, y: Math.min(ARM.Y0 - 0.05, s1U.y + 0.35) }, 0, 0.3), (function* () {
         if (P2B) { yield* armExt(1, P2B.s, P2B.ext, 0.3); const q = lampO.o; hold(1, q, q.parent === scene ? q.matrix.clone() : HOOD); SFX.clunk(0.25); }
-        if (P2O) { const b = inv(tipM(P2O.s, TL.reach + P2O.ext)).multiply(F_C); yield* par(armExt(1, P2O.s, P2O.ext, 0.45, EZ.sine), RB[1].held ? holdTo(1, b, 0.4) : wait(0.4)); } })());
-      { const q = letGo(1) || lampO.o; q.matrix.copy(F_C); q.matrixWorldNeedsUpdate = true; }
+        if (P2O) { const b = inv(tipM(P2O.s, TL.reach + P2O.ext)).multiply(F_C), hi = (s) => ({ ...s, y: Math.min(ARM.Y0 - 0.05, s.y + 0.35) });
+          if (VOZ) { yield* armExt(1, hi(RB[1].s), RB[1].ext, 0.2); yield* par(armExt(1, hi(P2O.s), P2O.ext, 0.45, EZ.sine), RB[1].held ? holdTo(1, b, 0.4) : wait(0.4)); yield* armExt(1, P2O.s, P2O.ext, 0.25, EZ.sine); }   // (off the bonnet, over the wing, down onto the deck)
+          else yield* par(armExt(1, P2O.s, P2O.ext, 0.45, EZ.sine), RB[1].held ? holdTo(1, b, 0.4) : wait(0.4)); } })());
+      { const q = letGo(1) || lampO.o; if (VOZ) { onDeck(q, F_C); SFX.clunk(0.25); } else { q.matrix.copy(F_C); q.matrixWorldNeedsUpdate = true; } }
       fitLog('pod.back', { i: 1 });
-      DRW.want = -1;
-      yield* par(P2O ? armExt(1, { y: P2O.s.y + 0.15 }, 0, 0.3) : wait(0.3), waitFor(() => { ride(lampO.o, F_C); return DRW.k[dI] <= 0; }, 0.6));
-      disposeTree(lampO.o); scene.remove(lampO.o); DRW.out = out0;
+      let gone = !VOZ;
+      if (VOZ) { yield* (P2O ? armExt(1, { y: Math.min(ARM.Y0 - 0.05, P2O.s.y + 0.4) }, 0, 0.3) : wait(0.3)); spawn((function* () { yield* cartOff(null); gone = true; })()); }   // (the old one off with it)
+      else { DRW.want = -1;
+        yield* par(P2O ? armExt(1, { y: P2O.s.y + 0.15 }, 0, 0.3) : wait(0.3), waitFor(() => { ride(lampO.o, F_C); return DRW.k[dI] <= 0; }, 0.6));
+        disposeTree(lampO.o); scene.remove(lampO.o); DRW.out = out0; }
       // (the arms home meanwhile: not wanted for the lights; the podaljšek's stages in only when roka 2 is home)
       let parked = false; spawn((function* () { yield* armsPark(2); POD.on = false; parked = true; })());
       // 7. the lights tried (1,5 s): from before the car, on, off, on; KONČANO (the indicators: blinked three times; the grille: none)
-      yield* camTo(VL, 0.6);
+      yield* par(camTo(VL, VOZ ? 1.0 : 0.6), waitFor(() => !cartSeen(VL), 4));
       if (el !== 'zarometi') { if (TAIL.on(el)) yield* TAIL.show(el, PL, FO); if (GLW.on(el)) yield* GLW.show(el, cur); if (el === 'zmigavci') { const fP = PL.clone(); fP.z = 2 * TTD.z - fP.z;
           for (const k of [1, 0, 1, 0, 1]) { if (k) { glint(PL, 0.3, 0xffa020); if (FO) glint(fP, 0.3, 0xffa020); SFX.click(); } yield* wait(k ? 0.28 : 0.2); } fitLog('lights'); }
         SFX.ping(1760); done(); yield* wait(0.5);
         FIT.lamp = { pod: P2 ? +P2.ext.toFixed(2) : -1, kN, kO, hood: !!PH, pass: !!P2H, back: !!(P2B && P2O), far: !!(FO && okF), hold2: !!P2F };
-        yield* par(home(1.1), waitFor(() => parked, 4)); POD.on = false; return; }
+        yield* par(home(1.1), waitFor(() => parked && gone, 4)); POD.on = false; return; }
       const pool = mainOnly(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: TX.glow, color: cur.head[0] ? cur.head[0].material.color.getHex() : 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })));
       pool.material.userData.own = true; pool.rotation.x = -Math.PI / 2; pool.position.set(K.front + 1.25, 0.03, 0); pool.scale.set(3.2, 2.4 + K.hw, 1); pool.renderOrder = 9; pool.userData.floor = true; cur.root.add(pool);
       const lit = (k) => { lamps(cur, k > 0 ? 1 : 0, 0.35); pool.material.opacity = 0.6 * k; for (const q of cur.head) q.scale.setScalar(0.9 * (1 + 0.7 * k)); };
       for (const k of [1, 0, 1]) { lit(k); if (k) SFX.click(); yield* wait(k ? 0.32 : 0.16); }
       fitLog('lights'); SFX.ping(1760); done(); yield* wait(0.5);
       FIT.lamp = { pod: P2 ? +P2.ext.toFixed(2) : -1, kN, kO, hood: !!PH, pass: !!P2H, back: !!(P2B && P2O), far: !!(FO && okF), hold2: !!P2F };
-      yield* par(home(1.1), tween(0.8, (k) => { pool.material.opacity = 0.6 * (1 - k); for (const q of cur.head) q.scale.setScalar(0.9 * (1 + 0.7 * (1 - k))); }), waitFor(() => parked, 4));
+      yield* par(home(1.1), tween(0.8, (k) => { pool.material.opacity = 0.6 * (1 - k); for (const q of cur.head) q.scale.setScalar(0.9 * (1 + 0.7 * (1 - k))); }), waitFor(() => parked && gone, 4));
       POD.on = false;
       disposeTree(pool); return;
     }
@@ -9327,7 +9360,7 @@ const Garage3D = (function () {
       // (cool shade, warm light, but only on the greys: the colours keep their hue, the whites stay white)
       '  float s = (max(max(c.r, c.g), max(c.b, 1e-4)) - min(min(c.r, c.g), c.b)) / max(max(c.r, c.g), max(c.b, 1e-4));',
       '  c *= 1.0 + (mix(vec3(0.995, 1.0, 1.01), vec3(1.02, 1.0, 0.98), smoothstep(0.15, 0.6, l)) - 1.0) * (1.0 - s) * (1.0 - smoothstep(0.7, 0.95, l));',
-      '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0, js/garage-videz.js): its colour exactly as drawn)
+      '  c = mix(c0.rgb, c, clamp(c0.a, 0.0, 1.0));',   // (where the room's alpha is under 1 (a flat backdrop drawn with opacity 0): its colour exactly as drawn)
       '  c *= 1.0 - uDim * (1.0 - min(1.0, texture2D(tM, vUv).r * 2.0));',   // (the veil over the rest while a menu's things are marked: DIM)
       // (N22, the user 15. 12. 2026: »naj bo veliko bolj detajlen obris elementa saj dobi 3d globino«: the lit part's outline from the mask: its
       // silhouette as seen (what the rest of the car hides is not drawn), inside it a line wherever two faces meet at an angle or one stands
@@ -9805,9 +9838,8 @@ const Garage3D = (function () {
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
     drawer(el) { DRW.want = el ? DRW.els.indexOf(el) : -1; },
-    // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock (js/garage-videz.js puts the
-    // monitors there); they stay things to tap)
-    redraw() { shadowDirty = 2; },   // (a thing added to the scene from outside, js/garage-videz.js: its shadow and the picture drawn again)
+    // (the confirmed look, 14. 12. 2026: the cabinet's top without the maquettes, their lamps and the padlock; they stay things to tap)
+    redraw() { shadowDirty = 2; },   // (a thing changed in the scene from outside, js/garage-klik.js: its shadow and the picture drawn again)
     hideFront(v) { const F = FRONT; F.hide = !!v; for (const sp of F.sprites) { sp.visible = sp.visible && !F.hide; } if (F.lockM) F.lockM.visible = !!F.lock[2] && !F.hide; },
     // (the picture lowered by px (eased): a drawer's menu at the top, the drawer seen under it; 0 back)
     drop(px) { SHIFT.dw = px || 0; /* (below 0: the picture raised, an upright drawer above the menu at the foot) */ }, get dropped() { return SHIFT.dn; },

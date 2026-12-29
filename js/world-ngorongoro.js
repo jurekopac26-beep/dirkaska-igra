@@ -481,15 +481,18 @@
   let ngGM = 0; const pkMean = () => { if (!ngGM) { const im = pkGroundMat().map.image, d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; let a = 0, n = 0; for (let o = 0; o < d.length; o += 16) { a += d[o]; n++; } ngGM = a / n / 255; } return ngGM.toFixed(3); };   // (the grit map's mean, as pkGroundMat takes it)
   /* the lava's surface (the scenery's own material; only the rocks, which carry u = 3): pits and grain, dark cracks, pale lichen in patches (an estimate:
      the research has lichens on the mist belt's trees only, ngorongoro-raziskava.md; their size and share too). Vertices and draw calls as before */
+  // (a look-up inside an `if`, or after the camera cut's discard (ouCutMat), has no reliable derivatives of its own, so its mip level could be wrong: the
+  // position's are taken first in main() and handed over; WebGL 1 reads as before. The grain's small shift by ngP is left out of them)
+  const NG_TG = '#if __VERSION__ >= 300\n#define NG_DW vec3 ngDx = dFdx( vOuW ), ngDy = dFdy( vOuW );\n#define NG_T( p, a, k ) textureGrad( uNgV, p, ngDx.a * k, ngDy.a * k )\n#else\n#define NG_DW\n#define NG_T( p, a, k ) texture2D( uNgV, p )\n#endif\n';
   function ngRockMat(m) {
     const was = m.onBeforeCompile, U = { value: ngVzTex() };
     m.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.uNgV = U;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNgK;\nvarying vec3 vNgO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNgK = uv.x; vNgO = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgV;\nvarying float vNgK;\nvarying vec3 vNgO;').replace('#include <color_fragment>', ['#include <color_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgV;\nvarying float vNgK;\nvarying vec3 vNgO;\n' + NG_TG).replace('void main() {', 'void main() {\n  NG_DW').replace('#include <color_fragment>', ['#include <color_fragment>',
         'if ( vNgK > 2.5 ) {',
         '  vec3 ngW = pow( abs( vNgO ), vec3( 4.0 ) ); ngW /= ngW.x + ngW.y + ngW.z;',
-        '  vec3 ngP = texture2D( uNgV, vOuW.zy * 0.31 ).rgb * ngW.x + texture2D( uNgV, vOuW.xz * 0.31 ).rgb * ngW.y + texture2D( uNgV, vOuW.xy * 0.31 ).rgb * ngW.z;',
-        '  vec3 ngQ = texture2D( uNgV, vOuW.zy * 0.83 + ngP.rg * 0.12 ).rgb * ngW.x + texture2D( uNgV, vOuW.xz * 0.83 + ngP.rg * 0.12 ).rgb * ngW.y + texture2D( uNgV, vOuW.xy * 0.83 + ngP.rg * 0.12 ).rgb * ngW.z;',
+        '  vec3 ngP = NG_T( vOuW.zy * 0.31, zy, 0.31 ).rgb * ngW.x + NG_T( vOuW.xz * 0.31, xz, 0.31 ).rgb * ngW.y + NG_T( vOuW.xy * 0.31, xy, 0.31 ).rgb * ngW.z;',
+        '  vec3 ngQ = NG_T( vOuW.zy * 0.83 + ngP.rg * 0.12, zy, 0.83 ).rgb * ngW.x + NG_T( vOuW.xz * 0.83 + ngP.rg * 0.12, xz, 0.83 ).rgb * ngW.y + NG_T( vOuW.xy * 0.83 + ngP.rg * 0.12, xy, 0.83 ).rgb * ngW.z;',
         '  float ngJ = smoothstep( 0.0, 0.035, abs( ngP.r - 0.42 ) ), ngE = smoothstep( 0.6, 0.8, ngP.r * 0.62 + ngQ.r * 0.5 ) * smoothstep( -0.2, 0.5, vNgO.y );',
         '  diffuseColor.rgb *= ( 0.7 + 0.3 * ngJ ) * ( 0.72 + 0.36 * ngQ.r + 0.2 * ngQ.b + 0.12 * ngP.g );',
         '  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.2, 1.24, 1.18 ) * ( 0.85 + 0.3 * ngQ.b ), ngE * 0.5 );',

@@ -41,7 +41,7 @@ window.GarageKlik = (() => {
   function deli(W) {
     const G = Garage3D, T = THREE, EL = GarageShop.EL, P = { G, W, T, EL };
     // (the garage's saved state is another object after a load: always asked for)
-    const S = P.S = { get cars() { return W.S.cars; }, get car() { return W.S.car; }, get money() { return W.S.money; } }, car = () => S.cars[S.car], nm = (p) => Lang.L ? Lang.L(p) : p[0]; P.car = car; P.nm = nm;
+    const S = P.S = { get cars() { return W.S.cars; }, get car() { return W.S.car; }, get money() { return W.S.money; } }, car = () => S.cars[S.car], nm = (p) => p[Lang.cur === 'en' ? 1 : 0]; P.car = car; P.nm = nm;   // (nm: a [Slovenian, English] pair in the page's language)
     const _d = new T.Vector3(), scr = () => { const c = G.renderer.domElement; return [c.clientWidth, c.clientHeight]; };
     P.carBox = () => G.bodyBox(); P.moving = () => G.moving;
     const _v = new T.Vector3();
@@ -69,7 +69,10 @@ window.GarageKlik = (() => {
       return [[Math.round(v), 'km/h'], [Math.max(1, Math.min(100, Math.round(o))), tr('oprijem')], [Math.round(M.kw || 0), 'kW'], [Math.round(M.mass || 0), 'kg']];
     };
     P.owns = (el, k) => k === 0 || el === 'barva' || !!(car().have && car().have[el] && car().have[el].includes(k)) || has(el) === k;
-    P.options = (el) => { if (el === 'barva') return W.offer(car().color).map((k) => ({ k, ime: tr(BARVE[k][1]), cena: 0, barva: barva(k) })); const o = [{ k: 0, ime: tr('Serijsko'), cena: 0 }]; EL[el].c.forEach((tab, t) => tab[1].forEach((x, j) => o.push({ k: t * 4 + j + 1, t, j, vrsta: nm(tab[0]), ime: nm(x[0]), cena: W.price(el, t, j) }))); return o; };
+    // (a light: the four kinds its drawer had, by their own names and prices, the car's own first (P861, js/garage.js: D4), not the game's whole list)
+    P.options = (el) => { if (el === 'barva') return W.offer(car().color).map((k) => ({ k, ime: tr(BARVE[k][1]), cena: 0, barva: barva(k) }));
+      if (W.D4[el]) return W.D4[el].filter((q, i) => !i || q[3]).map((q, i) => i ? { k: q[3][0] * 4 + q[3][1] + 1, t: q[3][0], j: q[3][1], ime: nm(q[0]), cena: W.price(el, q[3][0], q[3][1]) } : { k: 0, ime: nm(q[0]), cena: 0 });
+      const o = [{ k: 0, ime: tr('Serijsko'), cena: 0 }]; EL[el].c.forEach((tab, t) => tab[1].forEach((x, j) => o.push({ k: t * 4 + j + 1, t, j, vrsta: nm(tab[0]), ime: nm(x[0]), cena: W.price(el, t, j) }))); return o; };
     const pics = new Map();
     // (the car's own part: the garage draws it only for a car without a kit, from the whole car; a kit's stock part asked the same way)
     const serijski = (M) => { let x = 0; return new Proxy(M, { get: (t, p) => p === 'kit' && !x++ ? false : t[p] }); };
@@ -174,8 +177,8 @@ window.GarageKlik = (() => {
     const ic = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
     const st = { odprt: false, el: null, k: 0, sk: 0, kolo: 1 }, root = document.createElement('div'); root.id = 'g-klik'; $('g-app').insertBefore(root, $('g-guide'));   // (v isti plasti kakor ostala stran: vodnik in obvestila so nad menijem)
     root.innerHTML = '<div class="gk-list"><div class="gk-sk"></div><div class="gk-glava"><b></b><button data-a="zapri">' + ic('zapri') + '</button></div><div class="gk-cip"></div><div class="gk-moz"></div><div class="gk-vec"></div></div>' +
-      '<div class="gk-pas"><button class="gk-naj" data-a="najem" hidden></button><div class="gk-st"></div></div><div class="gk-vr"><div class="gk-nam">' + ic('prst') + '<span></span></div><button class="gk-gl" data-a="kupi"></button><button class="gk-tog" data-a="meni"></button></div>';
-    const q = (s) => root.querySelector(s), el = { list: q('.gk-list'), sk: q('.gk-sk'), glava: q('.gk-glava b'), zap: q('.gk-glava button'), cip: q('.gk-cip'), moz: q('.gk-moz'), vec: q('.gk-vec'), nam: q('.gk-nam span'), st: q('.gk-st'), naj: q('.gk-naj'), vr: q('.gk-vr'), gl: q('.gk-gl'), tog: q('.gk-tog') }, avti = document.querySelector('.g-cars2');
+      '<div class="gk-st"></div><div class="gk-vr"><div class="gk-nam">' + ic('prst') + '<span></span></div><button class="gk-gl" data-a="kupi"></button><button class="gk-tog" data-a="meni"></button></div>';
+    const q = (s) => root.querySelector(s), el = { list: q('.gk-list'), sk: q('.gk-sk'), glava: q('.gk-glava b'), zap: q('.gk-glava button'), cip: q('.gk-cip'), moz: q('.gk-moz'), vec: q('.gk-vec'), nam: q('.gk-nam span'), st: q('.gk-st'), vr: q('.gk-vr'), gl: q('.gk-gl'), tog: q('.gk-tog') }, avti = document.querySelector('.g-cars2');
     const moji = (id = S.car) => SK.map(g => [g[0], g[1], g[2].filter(e => P.EL[e] && W.shows(e, id))]).filter(g => g[2].length).concat(W.imam(S.cars[id]) ? [['servis', 'Servis', ['servis']]] : []);   // (skupine z deli, ki jih ta avto ima; zadnja je servis: za tvoj avto in za avto iz kariere)
     const imeDela = (e) => e === 'servis' ? tr('Servis') : P.ime(e);
     // servis: stanje in cene iz današnjega servisnega lista (js/garage.js); prikaže jih ta meni, plačilo in potek ostaneta garažina
@@ -189,25 +192,30 @@ window.GarageKlik = (() => {
     // polno: vrstica skupin, vrstica delov, možnosti · nizko (majhen telefon): deli in možnosti · ob: ob širokem oknu je ploskev desno od garaže
     // ležeč telefon: današnji gumbi so v eni vrsti spodaj, zato sta vrstica in ploskev desno pod preklopom avto/kamion, avto pa levo od njiju
     const viden = (id) => { const e = $(id); return !!e && !e.hidden; }, okvir = (id) => viden(id) ? $(id).getBoundingClientRect() : null;
+    const avto = (w, h) => Math.min(w, 2.05 * h);   // (kako širok je avto v prosti sliki w × h)
     let nacin = '', lez = false; const velikost = () => {
-      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { top: r.top + 8, bottom: r.top + 8 }, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
+      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
       lez = !a.width; const sir = Math.min(330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
       nacin = d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = lez ? 1 : 0;
       s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez ? 6 : 9) + 'px';
       s.setProperty('--bo', s.bottom); s.setProperty('--x', r.right + 14 + 'px'); s.setProperty('--w', Math.min(348, d - 28) + 'px'); s.setProperty('--y', v.top + 'px'); s.setProperty('--b', innerHeight - f.bottom + 'px');
       // (nizek ležeč zaslon, npr. telefon z naslovno vrstico brskalnika: pod preklopom avto/kamion ni prostora za ploščice delov, zato se preklop
       // ob odprti ploskvi umakne in ploskev dobi še njegovo višino; 2: slika stoji ob imenu in ceni, 3: nižja je še vrstica z deli)
-      const m = c.top - v.bottom - 58, visoka = c.top - v.top - 52, p = !lez || nacin === 'ob' || m >= 125 ? 0 : visoka >= 120 ? 1 : visoka >= 104 ? 2 : 3;
+      const m = c.top - v.bottom - 58, visoka = c.top - v.top - 52; let p = !lez || nacin === 'ob' || m >= 125 ? 0 : visoka >= 120 ? 1 : visoka >= 104 ? 2 : 3;
+      // (pokonci velja isto za ploščice, preklop pa ostane: avto stoji pod njim ali levo od njega, gl. okno(); nižji meni samo, kjer je avto ozek in s tem
+      // vsaj za sedmino širši; NIZ: kolikor od gumbov za menjavo avta navzgor vzamejo gumba, ploskev in razmiki, 40: še vrstica z dodatki)
+      const sirina = (i) => { const y = c.top - NIZ[i] - (st.el && el.vec.firstChild ? 40 : 0); return Math.max(avto(r.width * (1 - 2 * ROB), y - v.bottom), avto(v.left - 8 - r.left - r.width * ROB, y - t.bottom)); };
+      if (!lez && nacin === 'nizko') for (const i of [2, 3]) if (sirina(p) < 200 && sirina(i) > sirina(p) * 1.15) p = i;
       if (p) root.dataset.p = p; else delete root.dataset.p; s.setProperty('--m', (p ? visoka : m) + 'px'); s.setProperty('--c', c.left + 'px'); preklop();
     };
-    const preklop = () => { const v = $('g-vrsta'); if (v) v.style.visibility = st.el && root.dataset.p ? 'hidden' : ''; };
+    const NIZ = { 0: 208, 2: 174, 3: 152 }, preklop = () => { const v = $('g-vrsta'); if (v) v.style.visibility = st.el && lez && root.dataset.p ? 'hidden' : ''; };
     // prosta slika za avto (piksli platna): med zgornjimi gumbi in vrstico oziroma ploskvijo, da nič ne prekriva avta
     const okno = (ime) => {
       const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = okvir('g-popravi'), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, u = el.vr.getBoundingClientRect(), l = el.list.getBoundingClientRect();
       let x0 = r.left + m, x1 = r.right - m, y0 = Math.max(v.bottom, p ? p.bottom : 0) + 6, y1 = (ime === 'zaprt' && !lez ? el.st.getBoundingClientRect() : nacin === 'ob' || ime === 'zaprt' ? u : l).top - 10;
       if (lez && ime === 'zaprt') { x0 = p ? p.right + 8 : x0; x1 = v.left - 8; y0 = t.bottom + 6; }
       else if (lez) { const w = el.vec.getBoundingClientRect(); x1 = u.left - 10; y0 = (p || t).bottom + 6; y1 = st.odprt && root.dataset.p && w.height ? w.top - 10 : u.bottom; }
-      const j = el.naj.getBoundingClientRect(); if (ime === 'zaprt' && j.height) y1 = Math.min(y1, j.top - 10);   // (jeziček za najem je nad pasom: avto stoji nad njim)
+      else if (nacin === 'nizko' && ime !== 'zaprt') { const x = v.left - 8, y = Math.max(t.bottom, p ? p.bottom : 0) + 6; if (avto(x - x0, y1 - y) > avto(x1 - x0, y1 - y0)) { x1 = x; y0 = y; } }
       return [(x0 - r.left) * k, (y0 - r.top) * k, (x1 - r.left) * k, (y1 - r.top) * k];
     };
 
@@ -241,15 +249,9 @@ window.GarageKlik = (() => {
       el.vec.innerHTML = (nal ? '<div><span>' + tr('Številka') + '</span>' + g('stev:-1', '−') + '<b>' + W.numOf(S.car) + '</b>' + g('stev:1', '+') + '</div>' : '') + (C ? '<div><span>' + tr('Barva črt') + '</span>' + g('crta:-1', tr('Samodejno'), C.k === -1) +
         C.barve.map(x => '<button data-a="crta:' + x.k + '" class="br' + (x.k === C.k ? ' on' : '') + '" style="background:' + x.barva + '" aria-label="' + x.ime + '"></button>').join('') + g('crta:off', tr('Brez črt'), C.k === 'off') + '</div>' : ''); el.vec.scrollLeft = l; rob(el.vec);
     };
-    // vozilo za najem (prej napis in maketa RENT A CAR na sprednji polici): jeziček na pasu s številkami pove, katero je in koliko stane
-    // za eno dirko; dotik ga postavi na ploščo, tudi če je v drugi vrsti (avto ali kamion), kamor « in » ne sežeta
-    const najem = () => {
-      const id = W.cabinet()[1], m = id && Core.MODELS.find(m => m.id === id), je = !!id && W.S.rent === id, n = el.naj; n.hidden = !m; if (!m) return;
-      n.setAttribute('aria-pressed', id === S.car); n.innerHTML = '<b>' + tr(je ? 'NAJET' : 'NAJEM') + '</b><span>' + m.name + '</span>' + (je ? '' : '<small>' + P.num(W.rentOf(id)) + kov + '</small>') + ic('desno');
-    };
     const gumb = () => {
       const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; preklop(); root.classList.toggle('je-del', !!e); root.classList.toggle('je-vse', !!st.odprt);   // (js/sence.js, a phone's forced dark: it looks at what has just come into sight again when a class changes, not at data-*)
-      el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); najem(); return; }
+      el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); return; }
       if (e === 'servis') {
         const x = SV[st.k] || { ok: true }, malo = x.cena > W.denarZa(c), ne = x.ok || malo; el.gl.className = 'gk-gl' + (x.ok ? ' je' : ''); el.gl.disabled = ne;
         el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : malo ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;
@@ -257,28 +259,39 @@ window.GarageKlik = (() => {
       const p = P.price(e, st.k), je = st.k === P.has(e), ne = !c.own && e !== 'barva', zk = !je && !ne && P.zaklenjen(e, st.k), t = tr(je ? 'Vgrajeno' : ne ? 'Najprej kupi avto' : zk ? 'Najprej športni paket' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
       el.gl.className = 'gk-gl' + (je ? ' je' : zk ? ' zk' : ''); el.gl.disabled = je || ne || zk || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : zk ? ic('kljuc') : '') + '<span>' + t + '</span>' + (p && !je && !zk && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');
     };
+    // (tipkovnica: ko se pritisnjeni gumb nariše na novo, skrije ali onemogoči, gre žarišče na isti gumb, sicer na izbrano možnost, sicer na »Odpri meni«)
+    let tipke = false, zar = null; document.addEventListener('keydown', () => { tipke = true; }, true); document.addEventListener('pointerdown', () => { tipke = false; }, true);
+    document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('#g-klik [data-a]'); zar = b ? b.dataset.a : null; });
+    const vrni = () => {
+      if (!tipke || zar === null || G.busy) return;
+      const da = (b) => !!b && b !== document.body && !b.disabled && b.getClientRects().length > 0; if (da(document.activeElement)) return;
+      for (const a of [zar, 'k:' + st.k, 'meni']) { const b = root.querySelector('[data-a="' + a + '"]'); if (da(b)) { b.focus({ preventScroll: true }); return; } }
+    };
     // (zaprta ploskev: samo številke avta in gumb; skupine, deli in možnosti se narišejo, ko se odpre: menjava avta ne čaka nanje)
     const risi = (moz) => {
-      if (!st.el) { gumb(); return; }
+      if (!st.el) { gumb(); vrni(); return; }
       const M = moji(), g = M[st.sk] || M[0], cip = (e) => '<button data-a="del:' + e + '"' + (e === st.el ? ' class="on"' : '') + '>' + imeDela(e) + '</button>'; if (st.el === 'servis' && moz !== false) risiMoz(); gumb();
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + tr(x[1]) + '</span></button>').join(''); el.glava.textContent = st.el ? imeDela(st.el) : ''; el.zap.setAttribute('aria-label', tr('Zapri'));
       el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join(''); for (const e of [el.sk, el.cip]) vSredo(e, e.querySelector('.on'), true);
       if (moz !== false && st.el !== 'servis') risiMoz(); const v = !!el.vec.firstChild; vec(); for (const e of [el.sk, el.cip, el.moz, el.vec]) rob(e);
-      if (root.dataset.p && !G.busy && v !== !!el.vec.firstChild) kam();   // (na nizkem zaslonu so dodatki pod avtom: avto stoji nad njimi)
+      if (v !== !!el.vec.firstChild) { if (!lez) velikost(); if (root.dataset.p && !G.busy) kam(); }   // (na nizkem zaslonu dodatki vzamejo prostor avtu)
+      vrni();
     };
 
     /* ---------------- kaj se zgodi ---------------- */
     // zaprt meni: izbrani del je obrobljen; odprt meni: rob za trenutek pokaže, kje na avtu je del, potem izgine, da se vidi menjava
-    let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
+    // (med prikazom nič: montaža teče na avtu brez roba in brez zatemnitve, tudi ko se predogled dela sestavi šele po nakupu)
+    let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !G.busy && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
     const del = (e) => { if (KJE[e] !== 'hauba') W.bayOff(); if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); kam(); oznaci(true); };
     const zapri = () => { P.unpreview(); W.bayOff(); st.cel = false; st.el = null; st.odprt = false; risi(); kam(); oznaci(); };
     const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); kam(); oznaci(); };
     const izberi = (k) => { st.k = k; izbrana(); gumb(); if (st.cel) { st.cel = false; kam(); } if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
     const kupi = () => { if (st.el === 'servis') { W.openMenu({ el: 'servis', sel: [0, st.k] }); W.buyMenu(); if (W.menu) W.closeMenu(); risi(); return; } if (!P.buy(st.el, st.k)) return; risi(); if (!st.odprt) oznaci(); };
-    const act = (a, v) => { if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi(); else if (a === 'najem') W.toRent(); else if (a === 'stev') { W.doNum(+v); vec(); } else if (a === 'crta') { P.crta(v === 'off' ? v : +v); st.k = P.has(st.el); gumb(); izbrana(); vec(); } };
-    // (prst na avtu: telefon pošlje pozni klik temu, kar je medtem prišlo pod prst; velja samo pritisk, ki se je začel na istem gumbu)
+    const act = (a, v) => { if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi(); else if (a === 'stev') { W.doNum(+v); vec(); } else if (a === 'crta') { P.crta(v === 'off' ? v : +v); st.k = P.has(st.el); gumb(); izbrana(); vec(); } vrni(); };
+    // (prst na avtu: telefon pošlje pozni klik temu, kar je medtem prišlo pod prst; velja samo pritisk, ki se je začel na istem gumbu;
+    // med prikazom gumbi ne delajo: prstu jih zapre slog, tipkovnici ta pogoj)
     let dol = ''; document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('#g-klik [data-a]'); dol = b ? b.dataset.a : ''; }, true);
-    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || root.classList.contains('dela') || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
     // klik na avto: del pod prstom (tudi pri odprtem meniju); klik mimo avta zapre majhno ploskev
     let prst = [0, 0]; document.addEventListener('pointerdown', (e) => { prst = [e.clientX, e.clientY]; }, true);
     const katero = () => { let d = 1e9, b = 1; P.kolesa().forEach((w, i) => { if (w.n.dot(G.camera.position.clone().sub(w.p)) < 0) return; const q = P.toScreen(w.p), r = Math.hypot(q[0] - prst[0], q[1] - prst[1]); if (r < d) { d = r; b = i; } }); return b; };   // kolo, ki ga je igralec kliknil (samo z vidne strani)
@@ -300,7 +313,7 @@ window.GarageKlik = (() => {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.el) { e.preventDefault(); e.stopImmediatePropagation(); zapri(); } }, true);
 
     // drug avto na mizi, denar, popravilo: meni to takoj pokaže
-    const stanje = () => { const b = $('g-popravi'); return S.money + '|' + P.car().own + '|' + W.S.rent + '|' + W.cabinet()[1] + '|' + (b ? b.hidden + b.textContent : '') + '|' + G.busy; };
+    const stanje = () => { const b = $('g-popravi'); return S.money + '|' + P.car().own + '|' + (b ? b.hidden + b.textContent : '') + '|' + G.busy; };
     let zadnji = G.cur && G.cur.M.id, bilo = stanje(), pop = viden('g-popravi'); const vsak = () => {
       if (G.busy) return; if (viden('g-popravi') !== pop) { pop = !pop; kam(0.5); }                                                        // popravljen avto: več prostora
       const m = G.cur && G.cur.M.id; if (m && m !== zadnji) { zadnji = m; bilo = stanje(); vnaprej(); if (st.el) { const M = moji(); if (!M.some(g => g[2].includes(st.el))) { st.el = st.odprt ? (M[st.sk] || M[0])[2][0] : null; } if (st.el) st.k = st.el === 'servis' ? 3 : P.has(st.el); } risi(); kam(0.3); oznaci(); }

@@ -14,10 +14,16 @@
 //  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
 //     The hologram on the wall behind the camera costs nothing while nobody can see it.
 //  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
-//  7. Rent: the tab NAJEM on the strip names the car for rent and its price, whichever car is yours; a tap puts it on the table, out of the
-//     other half (cars / trucks) too; the arrows go through all the cars as before.
+//  7. Vehicles for rent: no tab and no sign; the buttons for changing the car bring the one that can be rented to the table, »Najemi« and its
+//     price under it, whichever car is yours; the arrows go through all the cars as before.
 //  8. Small screens: on a narrow phone nothing in the menu's row runs off the screen or out of its button; on a low lying one the tiles of a
-//     part are seen whole.
+//     part are seen whole; on a low upright one the car beside the open choices is as big as on the old page, and nothing lies on it.
+//  9. In English the names of the parts, their groups and their choices are English. A lamp has the four kinds its drawer had, each with its own
+//     price. When a fitting show begins, the outline and the dimming are gone and stay away until it is over.
+// 10. The show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms
+//     change it for the old one and the trolley takes that away; both lie on its deck, a lamp flat.
+// 11. The windows are outlined as glass, also on the vehicles that have none in the doors. 12. With a keyboard the focus stays on the pressed button, on
+//     the choice or on »Odpri meni«, and a key pressed during a show presses nothing. 13. The name of a choice is never cut.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
 // @run 390 s
@@ -190,46 +196,34 @@ for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setView
     await page.tap('#g-guide button', { timeout: 15000 }).catch(() => {}); }
   T.check(`guide at ${w}×${h}: every step rings what it is about, beside its own words, and its button can be pressed`, S.every(s => s.rings && s.on && s.press && s.clear) && await page.evaluate(() => !document.querySelector('#g-guide').classList.contains('on')), J(S));
   const M = []; for (const el of [null, 'platisca']) M.push(await page.evaluate(async (el) => { if (el) GarageKlik.open(el); await __adv(0.8); __draw(true); document.querySelector('#g-go').click(); await new Promise(r => setTimeout(r, 400));
-    const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-naj, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
+    const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
     return { on: t.classList.contains('on') && !!t.textContent && b.width > 0, covers: K.length, inside: b.left >= 0 && b.right <= innerWidth }; }, el));
   T.check(`a message at ${w}×${h}: seen whole, never on the menu or the buttons`, M.every(m => m.on && !m.covers && m.inside), J(M)); }
-// 7. Rent. The sign RENT A CAR stood on the front shelf; now a tab on the strip says which car is for rent and for how much, and a tap on it puts
-//    that car on the table: also the one out of the other half (cars / trucks), where the arrows never went.
+// 7. Vehicles for rent. The sign RENT A CAR stood on the front shelf; now the car that can be rented is one of those the buttons for changing the car
+//    bring to the table (its half with the car / truck switch, then the arrows), with »Najemi« and the price under it, and nothing else on the page names it.
 const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
 { await size(412, 915);
-  const r = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, O = g.ORDER, cost = Core.CAREER.car, real = [G.swap, G.sfx], $ = (s) => document.querySelector(s), bad = { order: [], tab: [], tap: [], back: [] }, out = { cars: 0, far: 0 };
-    const seen = (e) => !!e && e.getClientRects().length > 0, num = (s) => +String(s).replace(/\D/g, ''), tab = () => { GarageKlik.draw(); return $('#g-klik .gk-naj'); }, says = () => { const t = tab(); return seen(t) ? t.innerText.trim().split(/\s*\n\s*/) : null; };
+  const r = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, O = g.ORDER, cost = Core.CAREER.car, real = [G.swap, G.sfx], $ = (s) => document.querySelector(s), bad = { order: [], rent: [], back: [] }, out = { cars: 0, far: 0, taps: 0 };
+    const seen = (e) => !!e && e.getClientRects().length > 0, num = (s) => +String(s).replace(/\D/g, ''), half = (i) => $(`#g-vrsta [data-act="${i ? 'velika' : 'osebna'}"]`).click(), row = (id) => g.ROWS.findIndex(R => R.includes(id));
     const put = (id) => { for (const k in S.cars) S.cars[k].own = k === id; S.rent = null; S.money = 5e6; S.car = id; g.render(); };
     g.hold = true; GarageKlik.back(); GarageKlik.back(); G.swap = () => {}; G.sfx = () => {};   // (a walk through all of them: no car is built for it)
     for (const R of g.ROWS) for (const [b, want] of [['#g-next', R], ['#g-prev', [R[0], ...R.slice(1).reverse()]]]) { put(R[0]); const got = [S.car]; for (let i = 1; i < R.length; i++) { $(b).click(); got.push(S.car); } $(b).click();
       if (S.car !== R[0] || got.join() !== want.join() || R.some((id, i) => i && cost[id] < cost[R[i - 1]])) bad.order.push(b + ' ' + got.join(' ').slice(0, 200)); }
     out.all = new Set(g.ROWS.flat()).size === O.length && g.ROWS.flat().length === O.length;
-    for (const id of O) { put(id); out.cars++; const to = g.cabinet()[1], fee = Math.max(1000, Math.round(cost[to] / 1000) * 50), i = g.ROWS.findIndex(R => R.includes(id)), far = !g.ROWS[i].includes(to), t = tab(), s = says();
-      if (!s || s[0] !== 'NAJEM' || s[1] !== Core.MODELS.find(m => m.id === to).name || num(s[2]) !== fee || t.getAttribute('aria-pressed') !== 'false') bad.tab.push([id, to, fee, s]);
-      if (t) t.click(); const b = $('#g-rent'); if (S.car !== to || !seen(b) || num(b.querySelector('small').textContent) !== fee || tab().getAttribute('aria-pressed') !== 'true') bad.tap.push([id, to, S.car]);
-      if (far) { out.far++; $(`#g-vrsta [data-act="${i ? 'velika' : 'osebna'}"]`).click(); if (S.car !== id) bad.back.push([id, S.car]); } }
-    put('muscle'); S.rent = g.cabinet()[1]; g.render(); out.rented = says(); for (const k in S.cars) S.cars[k].own = k !== O[0]; S.rent = null; g.render(); out.none = says();
-    put('muscle'); GarageKlik.open('platisca'); out.part = says(); GarageKlik.back(); out.shut = !!says(); G.swap = real[0]; G.sfx = real[1]; return { bad, out }; });
+    for (const id of O) { put(id); out.cars++; const to = g.cabinet()[1], fee = Math.max(1000, Math.round(cost[to] / 1000) * 50), i = row(id), j = row(to);
+      if (i !== j) { out.far++; half(j); } for (let n = 0; S.car !== to && n < g.ROWS[j].length; n++) { $('#g-next').click(); out.taps++; }
+      const b = $('#g-rent'); if (S.car !== to || !seen(b) || num(b.querySelector('small').textContent) !== fee) bad.rent.push([id, to, S.car]);
+      if (i !== j) { half(i); if (S.car !== id) bad.back.push([id, S.car]); } }
+    out.tab = document.querySelectorAll('.gk-naj').length; G.swap = real[0]; G.sfx = real[1]; return { bad, out }; });
   T.check(`the arrows go through ${r.out.cars} vehicles as before: each half, the cheapest first, every one once and round again, both ways`, r.out.cars > 60 && r.out.all && !r.bad.order.length, J(r.bad.order).slice(0, 400));
-  T.check('whichever car is yours, the tab NAJEM names the one for rent and its price', !r.bad.tab.length, r.bad.tab.length + ' ' + J(r.bad.tab.slice(0, 4)));
-  T.check(`a tap on it puts that car on the table with the button Najemi under it, from the other half too (${r.out.far}); avti / kamioni brings back the one that stood there`, r.out.far > 5 && !r.bad.tap.length && !r.bad.back.length, J([r.bad.tap.slice(0, 4), r.bad.back.slice(0, 4)]));
-  T.check('rented: NAJET and no price; nothing left to rent, or a part open: no tab', (r.out.rented || []).length === 2 && r.out.rented[0] === 'NAJET' && !r.out.none && !r.out.part && r.out.shut, J(r.out));
-  // (a real tap and a real change of the car, from a car to a truck and back)
-  const onTable = (id) => page.waitForFunction((id) => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy && !Garage3D.moving, id, { timeout: 60000 }).then(() => true, () => false), mid = (s) => page.evaluate((s) => { const e = document.querySelector(s), b = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }; return [b.left + b.width / 2, b.top + b.height / 2]; }, s);
-  await page.evaluate(() => { __garage.S.car = Garage3D.cur.M.id; __garage.hold = false; __garage.pickCar('muscle'); }); const was = await onTable('muscle'), to = await page.evaluate(() => __garage.cabinet()[1]);
-  // The tab's place: on the strip's upper edge, whole on the screen, on nothing of the menu, the buttons or the car, with a finger's height.
-  const place = async (w, h) => { await size(w, h); const L = []; for (const lang of ['sl', 'en']) L.push(await page.evaluate(async (lang) => { const g = __garage, G = Garage3D; g.hold = true; if (g.S.lang !== lang) document.querySelector('#g-lang').click(); await __adv(1.2, 0.1); GarageKlik.draw();
-      const t = document.querySelector('#g-klik .gk-naj'); if (!t || !t.getClientRects().length) return { car: G.cur.M.id, none: true }; const b = t.getBoundingClientRect(), c = G.renderer.domElement, r = c.getBoundingClientRect(), k = c.clientWidth / r.width, x0 = b.left + b.width / 2, at = (y) => document.elementFromPoint(x0, y) === t, s = t.querySelector('span'), o = { car: G.cur.M.id, says: t.innerText.replace(/\s+/g, ' ').trim(), under: 0 };
-      let y0 = b.top + 5, y1 = y0; while (at(y0 - 1)) y0--; while (at(y1 + 1)) y1++; o.high = y1 - y0 + 1; o.in = b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; o.cut = s.scrollWidth > s.clientWidth + 1;
-      o.on = [...document.querySelectorAll('#g-klik .gk-st b, #g-klik .gk-vr > *, .g-foot button, .g-vrsta button, #g-prev, #g-next')].filter(e => { const q = e.getBoundingClientRect(); return q.width && q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top; }).map(e => e.className || e.id);
-      for (let y = b.top; y <= b.bottom + 20; y += 4) for (let x = b.left; x <= b.right; x += 6) { const z = G.pick((x - r.left) * k, (y - r.top) * k); if (z && z.kind === 'car') o.under++; } return o; }, lang));
-    await page.evaluate(() => { if (__garage.S.lang !== 'sl') document.querySelector('#g-lang').click(); __garage.hold = false; }); return [`${w}×${h}`, ...L]; };
-  const P = []; for (const [w, h] of [[320, 568], [640, 360], [844, 390], [1280, 800], [412, 915]]) P.push(await place(w, h));
-  await tap(await mid('#g-klik .gk-naj')); const came = await onTable(to); for (const [w, h] of [[640, 360], [412, 915]]) P.push(await place(w, h));
-  await tap(await mid('#g-rent')); const paid = await page.waitForFunction((id) => __garage.S.rent === id && /NAJET/.test((document.querySelector('#g-klik .gk-naj') || {}).innerText), to, { timeout: 20000 }).then(() => true, () => false);
+  T.check(`whichever car is yours, the buttons for changing the car bring the one for rent to the table (${r.out.far} times out of the other half), »Najemi« and its price under it; avti / kamioni brings back the one that stood there`, r.out.far > 5 && !r.bad.rent.length && !r.bad.back.length && !r.out.tab, J([r.bad.rent.slice(0, 4), r.bad.back.slice(0, 4), r.out]));
+  // (real taps and real changes of the car, from a car to a truck and back)
+  const onTable = (id) => page.waitForFunction((id) => Garage3D.cur && (id ? Garage3D.cur.M.id === id : Garage3D.cur.M.id === __garage.S.car && __garage.ROWS[1].includes(__garage.S.car)) && !Garage3D.busy && !Garage3D.moving, id, { timeout: 60000 }).then(() => true, () => false), mid = (s) => page.evaluate((s) => { const e = document.querySelector(s), b = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }; return [b.left + b.width / 2, b.top + b.height / 2]; }, s);
+  const to = await page.evaluate(() => { const g = __garage, S = g.S; for (const k in S.cars) S.cars[k].own = k === 'muscle'; S.car = Garage3D.cur.M.id; g.hold = false; g.pickCar('muscle'); return g.cabinet()[1]; }), was = await onTable('muscle');
+  await tap(await mid('#g-vrsta [data-act="velika"]')); const other = await onTable(''); await page.evaluate((to) => { const R = __garage.ROWS[1]; __garage.pickCar(R[(R.indexOf(to) + R.length - 1) % R.length]); }, to); await onTable('');
+  await tap(await mid('#g-next')); const came = await onTable(to); await tap(await mid('#g-rent')); const paid = await page.waitForFunction((id) => __garage.S.rent === id, to, { timeout: 20000 }).then(() => true, () => false);
   await onTable(to); await tap(await mid('#g-vrsta [data-act="osebna"]')); const home = await onTable('muscle');
-  T.check('a real tap: the truck for rent comes to the table, is rented there, and »avti« brings the car back', was && came && paid && home, J({ was, to, came, paid, home }));
-  T.check('the tab is whole on the screen in both languages, over no number, button or car, and as high as a finger needs', P.every(p => p.slice(1).every(o => !o.none && o.in && !o.cut && !o.on.length && !o.under && o.high >= 44)) && P.every(p => /^NAJE[MT]/.test(p[1].says) && /^RENT/.test(p[2].says)), J(P.filter(p => p.slice(1).some(o => o.none || !o.in || o.cut || o.on.length || o.under || o.high < 44))).slice(0, 900) + ' ' + J(P[0])); }
+  T.check('real taps: »kamioni« and the arrow bring the truck for rent to the table, it is rented there, and »avti« brings the car back', was && other && came && paid && home, J({ was, other, to, came, paid, home })); }
 // 8. Small screens. A narrow phone: »Odpri meni« stays on the screen and the words of the button for buying in the button. A low lying one (a phone with the
 //    browser's bar over the page): the tiles are seen whole, what goes with a part (its stripes, the number) stands beside the menu, and the car / truck
 //    switch makes room for all that while a part is open, no longer.
@@ -258,6 +252,88 @@ const size = async (w, h) => { await page.setViewportSize({ width: w, height: h 
   const turned = []; for (const [w, h] of [[640, 360], [412, 915], [640, 360]]) { await size(w, h); turned.push(await page.evaluate(async (first) => { if (first) GarageKlik.open('platisca'); await __adv(0.3, 0.1); const v = document.querySelector('#g-vrsta'); return getComputedStyle(v).visibility === 'visible'; }, !turned.length)); }
   T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 40) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
   T.check('… and the car / truck switch stands there whenever no part is open, or there is room for it', low.every(o => o.shut) && low[0].open.every(Boolean) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
-  await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); }); }
+  await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); });
+  // A low upright phone: the car is not squeezed into a stamp between the switch and the choices (it was 80 px wide there); it stands whole above them,
+  // the choices are seen whole, and the car / truck switch can be pressed all the while.
+  const up = []; for (const [w, h] of [[375, 553], [360, 560], [320, 568]]) { await size(w, h); up.push(await page.evaluate(async () => {
+    const q = (s) => document.querySelector(s), c = Garage3D.renderer.domElement, o = { at: `${innerWidth}×${innerHeight}`, wide: {}, bad: [] };
+    const look = (what) => { const r = c.getBoundingClientRect(), k = r.width / c.clientWidth, b = GarageKlik.P.okvir(), C = { l: r.left + b[0] * k, t: r.top + b[1] * k, r: r.left + b[2] * k, b: r.top + b[3] * k }; o.wide[what] = Math.round(C.r - C.l);
+      const L = q('#g-klik .gk-list').getBoundingClientRect(), X = q('#g-klik .gk-vec').getBoundingClientRect(); if (C.l < 0 || C.r > innerWidth || C.b > (X.height ? Math.min(X.top, L.top) : L.top) + 6 || C.t < q('#g-track').getBoundingClientRect().bottom - 6) o.bad.push(what + ': the car');
+      for (const e of document.querySelectorAll('#g-vrsta button')) { const z = e.getBoundingClientRect(), hit = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); if (!z.width || !e.contains(hit) || (z.left < C.r - 6 && z.right > C.l + 6 && z.top < C.b - 6 && z.bottom > C.t + 6)) o.bad.push(what + ': the switch'); }
+      const M = q('#g-klik .gk-moz').getBoundingClientRect(); for (const e of [q('#g-klik .gk-moz button'), ...q('#g-klik .gk-moz button').children]) { const z = e.getBoundingClientRect(); if (z.height && (z.top < M.top - 1 || z.bottom > Math.min(M.bottom, L.bottom) + 1)) o.bad.push(what + ': a choice'); }
+      if (q('#g-klik .gk-moz button').getBoundingClientRect().height < 38) o.bad.push(what + ': a low choice'); };
+    for (const el of ['platisca', 'zarometi', 'krilo', 'nalepke']) { GarageKlik.open(el); GarageKlik.M.meni(); await __adv(2); look(el); GarageKlik.back(); GarageKlik.back(); await __adv(1); } return o; })); }
+  T.check('low upright phones: the car beside the open choices is as wide as on the old page, whole, and the car / truck switch free', up.every(o => o.wide.platisca >= 150 && o.wide.zarometi >= 140 && o.wide.krilo >= 140 && o.wide.nalepke >= 140 && !o.bad.length), J(up)); }
+// 9. In the player's language, the four kinds of a lamp, and a fitting show without the outline.
+{ await size(412, 915);
+  const r = await page.evaluate(async () => { const g = __garage, S = g.S, K = GarageKlik, P = K.P, out = { parts: 0, bad: [] }, only = { sl: new Map(), en: new Map() }, all = { sl: new Set(), en: new Set() };
+    const walk = (x) => { if (Array.isArray(x) && x.length === 2 && x.every(t => typeof t === 'string')) { all.sl.add(x[0]); all.en.add(x[1]); if (x[0] !== x[1]) { only.sl.set(x[0], x[1]); only.en.set(x[1], x[0]); } } else if (x && typeof x === 'object') for (const k in x) walk(x[k]); };
+    for (const el in P.EL) { walk(P.EL[el].n); walk(P.EL[el].c); } walk(Object.values(g.D4).map(L => L.map(q => q[0])));
+    for (const lang of ['en', 'sl']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); const not = lang === 'en' ? 'sl' : 'en', T = new Set(), own = (e) => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).join('');
+      for (const id of ['muscle', 'truck']) { S.cars[id].own = true; S.car = id; for (const el of K.M.moji(id).flatMap(m => m[2])) if (P.EL[el]) { K.open(el); if (!K.M.st.odprt) K.M.meni(); K.M.izberi(1); out.parts++;
+        const t = [...document.querySelectorAll('#g-klik *')].map(own).filter(Boolean); for (const x of t) { T.add(x); for (const y of x.split(' · ')) if (only[not].has(y) && !all[lang].has(y)) out.bad.push(`${lang} ${el}: ${y}`); }
+        if (!t.includes(P.EL[el].n[lang === 'en' ? 1 : 0])) out.bad.push(`${lang} ${el}: no name`); K.back(); } }
+      out[lang] = T.size; } S.car = 'muscle'; g.render(); return out; });
+  T.check(`the menu speaks the player's language: ${r.parts} times a part open, its name, the names beside it and its choices`, r.parts > 60 && r.en > 100 && r.sl > 100 && !r.bad.length, J([r.parts, r.en, r.sl, r.bad.length, [...new Set(r.bad)].slice(0, 12)]));
+  const L = await page.evaluate(async () => { const g = __garage, S = g.S, G = Garage3D, K = GarageKlik, out = {}; for (const el in g.D4) { const D = g.D4[el], N = D.map((q, i) => [q[0][0], i ? g.price(el, q[3][0], q[3][1]) : 0]), bad = []; S.money = 5e6; g.render(); K.open(el); if (K.M.st.el !== el) { out[el] = ['not on this car']; continue; }
+      const T = [...document.querySelectorAll('#g-klik .gk-moz button')].map(b => b.innerText); if (T.length !== 4 || T.some((t, i) => !t.includes(N[i][0]) || (i && +t.replace(/^[^\n]*\n/, '').replace(/\D/g, '') !== N[i][1]))) bad.push(T);
+      for (const i of [2]) { const q = D[i], k = q[3][0] * 4 + q[3][1] + 1, m = S.money; K.M.izberi(k); K.M.kupi(); await __until(() => !G.busy, 400, 0.25); if (K.P.has(el) !== k || m - S.money !== N[i][1]) bad.push([i, k, K.P.has(el), m - S.money, N[i][1]]); }
+      out[el] = bad; K.back(); } return out; });
+  T.check('every lamp has the four kinds its drawer had, with their names and prices, and the one chosen is the one bought', Object.keys(L).length === 4 && Object.values(L).every(b => !b.length), J(L).slice(0, 900));
+  const F = await page.evaluate(async () => { const S = __garage.S, G = Garage3D, K = GarageKlik, out = []; for (const [el, k, whole] of [['platisca', 6, false], ['krilo', 7, false], ['zavore', 6, true]]) { S.money = 5e6; __garage.render(); K.open(el); if (whole && !K.M.st.odprt) K.M.meni(); await __adv(0.5); const before = !!__lit(); K.M.izberi(k); await __adv(0.3); K.M.kupi();
+      const o = { el, before, busy: G.busy, frames: 0, lit: 0 }; while (G.busy && o.frames < 900) { o.frames++; if (__lit() || G._dbg.dim) o.lit++; await __adv(0.1, 0.1); } o.fits = K.P.has(el) === k; await __adv(0.3); o.after = !!__lit(); out.push(o); K.back(); K.back(); } return out; });
+  T.check('a fitting show: the outline and the dimming go when it begins, stay away all through it and come back after it', F.every(o => o.busy && o.frames > 5 && !o.lit && o.fits) && F[0].before && F[0].after && F[1].after, J(F)); }   // (no wing on the car: nothing to outline before it; with the menu open the outline is only a flash)
+// 10. A show at the brakes, the lamps and what is glued on the body: the trolley brings the very part, the two arms change it for the old one, the trolley takes that
+// away. No grey case in the arms; a part on the trolley lies on its deck, over the deck, a lamp flat.
+{ await size(412, 915); const V = await page.evaluate(async () => { const g = __garage, S = g.S, G = Garage3D, D = G._dbg, K = GarageKlik, out = [], v = new THREE.Vector3(), n2 = (x) => +x.toFixed(3);
+    const deck = () => { const R = D.CART.root; R.updateMatrixWorld(true); return R.children.slice(1).map(o => { const a = [9, 9, 9], b = [-9, -9, -9];
+      o.traverse(m => { const A = m.isMesh && m.geometry.attributes.position; for (let i = 0; A && i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(m.matrixWorld).sub(R.position).toArray().forEach((x, j) => { a[j] = Math.min(a[j], x); b[j] = Math.max(b[j], x); }); } });
+      return { low: n2(a[1] - D.CART.deck), high: n2(b[1] - a[1]), long: n2(Math.max(b[0] - a[0], b[2] - a[2])), off: n2(Math.max(Math.abs(a[0] + b[0]) / D.CART.L, Math.abs(a[2] + b[2]) / D.CART.W)) }; }); };
+    for (const [id, els] of [['levs', ['celjusti', 'nalepke', 'zavore', 'luc_pod_avtom', 'zarometi', 'zadnje_luci']], ['muscle', ['zavore', 'luc_pod_avtom']]]) {
+      K.back(); K.back(); if (S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.25); S.cars[id].own = true;
+      for (const el of els) { S.money = 5e6; g.render(); K.open(el); if (!K.M.st.odprt) K.M.meni(); await __adv(0.3);
+        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k) && !K.P.zaklenjen(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
+        while (G.busy && o.t < 25) { await __adv(0.05, 0.05); o.t = n2(o.t + 0.05); if (!o.new && has('cart.parked') && !has('old.out')) o.new = deck(); if (!o.old && has('pod.back') && D.cart.on) o.old = deck(); }
+        const L = D.FIT.log.map(x => x.step), s = D.FIT.log.find(x => x.step === 'swap') || {}, i = (x) => L.indexOf(x), W = ['cart.in', 'cart.parked', 'old.out', 'swap', 'fit', 'pod.back'].map(i);
+        o.real = s.old === 'real' && !!s.pod; o.log = L.join(); o.order = W.every((x, j) => x >= 0 && (!j || x > W[j - 1])); o.fits = K.P.has(el) === q.k; o.away = !D.cart.on && !G._dbg.bridge.free; out.push(o); K.back(); K.back(); } }
+    return out; });
+  const lies = (L, lamp) => !!L && L.length > 0 && L.every(p => p.low >= 0 && p.low < 0.012 && p.off < 0.5 && (!lamp || p.high < p.long * 0.75));
+  T.check('a show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms change it for the old one', V.length === 8 && V.every(o => o.real && o.order && o.fits && o.away && o.t < 15), J(V.map(o => [o.at, o.t, o.real, o.order, o.fits, o.away])));
+  T.check('… and both lie on the trolley\'s deck, a lamp flat', V.every(o => lies(o.new, /zarometi|zadnje_luci/.test(o.at)) && lies(o.old, /zarometi|zadnje_luci/.test(o.at))), J(V.map(o => [o.at, o.new, o.old])).slice(0, 1800)); }
+// 11. A side window opens the glass and the glass is what is outlined. Five vehicles have no pane in the door the outline looked in (an open side, a slit of
+//     their own kind): there the whole door was outlined.
+{ await size(412, 915);
+  const r = await page.evaluate(async (ids) => { const g = __garage, G = Garage3D, K = GarageKlik, near = (c, i, q) => q.every((v, n) => Math.abs(c[i + n] - v) < 0.02), out = {};
+    for (const id of ids) { K.back(); K.back(); if (g.S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.05); K.open('zatemnitev'); await __adv(0.2, 0.05); const b = G.cur.v.body; let glass = 0, other = 0;
+      G.cur.v.grp.traverse(m => { if (!m.isMesh || m.userData.lit === undefined || m.parent !== b) return; const P = m.geometry.attributes.position.array, C = m.geometry.attributes.color && m.geometry.attributes.color.array, ix = m.geometry.index && m.geometry.index.array, d = m.geometry.drawRange, n = ix ? ix.length : P.length / 3;
+        for (let i = Math.max(0, d.start); i < Math.min(n, isFinite(d.count) ? d.start + d.count : n); i += 3) { const a = (ix ? ix[i] : i) * 3; if (C && (near(C, a, [0.1, 0.13, 0.19]) || near(C, a, [0.04, 0.05, 0.08]))) glass++; else other++; } }); out[id] = [glass, other]; }
+    K.back(); K.back(); return out; }, ['lisica', 'levk', 'sovadirka', 'gad', 'goljat', 'muscle', 'truck']);
+  T.check('the windows are outlined as glass on every vehicle, also where the doors have none', Object.values(r).every(q => q[0] > 0 && !q[1]), J(r)); }
+// 12. With a keyboard. The pressed button is drawn anew, hidden or disabled, and the focus stays where the player was: on the same button, else on the chosen
+//     option, else on »Odpri meni«. A key pressed during a show presses nothing, and a finger is given no focus.
+{ await size(1280, 800);
+  await page.evaluate(async () => { const g = __garage, S = g.S; GarageKlik.back(); GarageKlik.back(); if (S.car !== 'muscle') g.pickCar('muscle'); await __until(() => Garage3D.cur && Garage3D.cur.M.id === 'muscle' && !Garage3D.busy, 400, 0.05); S.cars.muscle.own = true; S.money = 5e6; g.render(); GarageKlik.draw(); });
+  const at = () => page.evaluate(() => { const b = document.activeElement.closest('#g-klik [data-a]'); return b ? b.dataset.a : document.activeElement.tagName; }), now = () => page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el || '', GarageKlik.M.st.k, __garage.S.money, Garage3D.busy].join()), got = [];
+  const press = async (a, want, key = 'Enter') => { if (a) await page.evaluate((a) => document.querySelector('#g-klik [data-a="' + a + '"]').focus(), a); await page.keyboard.press(key); const f = await at(), s = await now(); got.push([a || key, f, s, f === want]); return s; };
+  await press('meni', 'meni'); await page.evaluate(() => GarageKlik.open('platisca'));
+  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.zaklenjen('platisca', k) && !P.owns('platisca', k)); });
+  await press('k:' + k, 'k:' + k); await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.keyboard.press('Enter');
+  const a = await now(); await page.evaluate(() => document.querySelector('#g-klik [data-a="meni"]').focus()); await page.keyboard.press('Enter'); const b = await now(), quiet = a === b && a.endsWith('true') && !a.includes('5000000');
+  await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.evaluate(async () => { await __until(() => !Garage3D.busy, 500, 0.05); await __adv(0.2, 0.05); }); got.push(['after the show', await at(), await now(), ['k:' + k, 'meni'].includes(await at())]);
+  await press('k:' + k, 'k:' + k); await press('', 'meni', 'Escape'); await press('', 'meni'); await press('sk:1', 'sk:1');
+  const chip = await page.evaluate(() => document.querySelector('#g-klik .gk-cip [data-a]:not(.on)').dataset.a); await press(chip, chip); await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); GarageKlik.open('nalepke'); }); await press('stev:1', 'stev:1'); await press('zapri', 'meni');
+  T.check('keyboard: choosing, buying, closing keep the focus on the button, on the choice or on »Odpri meni«', got.length === 10 && got.every(q => q[3]), J(got.filter(q => !q[3]).concat([got.length])));
+  T.check('… and a key pressed during a fitting show presses nothing', quiet, J([a, b]));
+  await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); GarageKlik.open('platisca'); GarageKlik.M.meni(); document.activeElement.blur(); });
+  await tap(await page.evaluate(() => { const r = document.querySelector('#g-klik [data-a="sk:2"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })); const f = await at(), s = await st();
+  T.check('… and a finger is given no focus', f === 'BODY' && s.st === 'odprt' && s.el !== 'platisca', J([f, s])); await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); }); }
+// 13. The name of a choice is never cut: a longer one takes two or three lines, on a low screen it stays in one and its button is wider.
+{ const bad = []; let seen = 0; await page.evaluate(() => { const S = __garage.S; S.cars[S.car].own = true; S.money = 5e6; __garage.render(); });
+  for (const [w, h] of [[412, 915], [320, 568], [844, 390], [1280, 800]]) { await size(w, h);
+    const r = await page.evaluate(async () => { const K = GarageKlik, S = __garage.S, out = []; let n = 0; for (const lang of ['sl', 'en']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); GarageKlik.draw(); await __adv(0.1, 0.05);
+      for (const el of K.M.moji(S.car).flatMap(m => m[2])) { K.open(el); if (!K.M.st.odprt) K.M.meni(); if (K.M.st.el !== el) continue;
+        for (const b of document.querySelectorAll('#g-klik .gk-moz button')) { const t = b.querySelector('b'); if (!t) continue; n++; const B = b.getBoundingClientRect(), N = t.getBoundingClientRect(); if (t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight + 1 || N.left < B.left - 0.5 || N.right > B.right + 0.5 || N.top < B.top - 0.5 || N.bottom > B.bottom + 0.5) out.push(lang + ' ' + el + ': ' + t.textContent); } } }
+      K.back(); K.back(); if (S.lang !== 'sl') document.querySelector('#g-lang').click(); return { out, n }; }); seen += r.n; for (const o of r.out) bad.push(`${w}×${h} ${o}`); }
+  T.check('the names of all the choices are whole, both languages', seen > 2000 && !bad.length, `${bad.length} of ${seen} ` + J(bad.slice(0, 6))); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();

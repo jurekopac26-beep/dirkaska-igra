@@ -154,16 +154,16 @@
  "world": {
   "tianmen": {
    "meshes": 1222,
-   "verts": 1088997,
+   "verts": 1089181,
    "instances": 24552,
    "props": 32,
    "crowd": 12,
-   "world": "2321a088",
+   "world": "78a36f51",
    "propsHash": "f0f26841",
    "floor": "20376fa3/10332",
    "groups": {
-    "-:MeshLambertMaterial": "60601603",
-    "-:MeshPhongMaterial": "d7b8ade9",
+    "-:MeshLambertMaterial": "5090ef55",
+    "-:MeshPhongMaterial": "2bb06965",
     "brook:MeshPhongMaterial": "9d21eb24",
     "-:MeshBasicMaterial": "e5d043f2",
     "crowd:MeshLambertMaterial": "5061532b",

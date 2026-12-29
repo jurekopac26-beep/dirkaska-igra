@@ -246,13 +246,14 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaW;\nvarying vec2 vCaU;\nvarying float vCaD;').replace('#include <project_vertex>', '#include <project_vertex>\nvCaW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vCaU = uv * 10.0; vCaD = - mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaW;\nvarying vec2 vCaU;\nvarying float vCaD;\n' + caNoise)
         .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vCaU.x > 8000.0 ) { vec2 q = vCaU - vec2( 10000.0, 0.0 ); float f = 1.0 - smoothstep( 60.0, 200.0, vCaD );\n' +
-          '  vec2 aw = max( fwidth( q ), vec2( 0.004 ) ), k = vec2( abs( fract( q.x / 5.0 ) - 0.5 ) * 5.0, abs( fract( q.y / 1.25 ) - 0.5 ) * 1.25 ), e = vec2( 2.5, 0.625 ) - k;\n' +
+          '\n#if __VERSION__ >= 300 || defined( GL_OES_standard_derivatives )\n  vec2 aw = max( fwidth( q ), vec2( 0.004 ) );\n#else\n  vec2 aw = vec2( max( vCaD * 0.002, 0.004 ) );\n#endif\n' +   // (WebGL 1 has fwidth by an extension only, asked for below; without it a pixel's width from the distance)
+          '  vec2 k = vec2( abs( fract( q.x / 5.0 ) - 0.5 ) * 5.0, abs( fract( q.y / 1.25 ) - 0.5 ) * 1.25 ), e = vec2( 2.5, 0.625 ) - k;\n' +
           '  float jx = ( 1.0 - smoothstep( 0.02, 0.03 + aw.x, e.x ) ) * min( 1.0, 0.05 / aw.x ), jy = ( 1.0 - smoothstep( 0.01, 0.02 + aw.y, e.y ) ) * min( 1.0, 0.03 / aw.y );\n' +
           '  float pan = cH( vec3( floor( q.x / 5.0 ), floor( q.y / 1.25 ), 3.0 ) ), st = cN( vec3( q.x * 2.3, q.y * 0.16, 1.0 ) ), s2 = cN( vec3( q.x * 7.0, q.y * 0.3, 9.0 ) ), bl = cN( vec3( q * 0.45, 5.0 ) );\n' +
           '  vec2 h = vec2( ( fract( q.x / 5.0 ) - 0.5 ) * 5.0, fract( q.y / 3.75 ) * 3.75 - 2.9 ); float hole = 1.0 - smoothstep( 0.03, 0.06 + aw.x, length( h ) ), run = step( h.y, 0.0 ) * ( 1.0 - smoothstep( 0.04, 0.2, abs( h.x + 0.06 * ( s2 - 0.5 ) ) ) ) * exp( h.y * 1.1 );\n' +
           '  float c = ( 0.88 + 0.2 * pan ) * ( 0.8 + 0.3 * st + 0.06 * s2 ) * ( 0.92 + 0.16 * bl ) * ( 1.0 - 0.45 * jx ) * ( 1.0 - 0.25 * jy ) * ( 1.0 - 0.3 * run ) * ( 1.0 - 0.55 * hole );\n' +
           '  diffuseColor.rgb *= 1.8 * mix( 1.0, c * 1.06, f ); }'); };
-    m.customProgramCacheKey = () => 'caWall2' + k;
+    m.customProgramCacheKey = () => 'caWall3' + k; m.extensions = Object.assign({}, m.extensions, { derivatives: true });
     return m;
   }
   // the streams' water: js/world.js's brookMat, its edge broken up among the stones (the bed's wet gravel shows through). The hue is the river's own,

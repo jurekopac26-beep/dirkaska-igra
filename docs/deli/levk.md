@@ -16,3 +16,4 @@ KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; 
 - Mest: 35 → 35 od 38.
 - Brez sprememb.
 - Ne more biti: `streha`, `stresna_zajemalka`, `zaluzije`. Avto je odprt (kabriolet): nima trdne strehe in nima zadnjega stekla. Predlog namesto njih (čaka na odločitev): platnena streha (zložena, pokrita, v barvah), vetrna zapora, pokrov za sedeži.
+- Zadnje luči iz garaže (24. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej 0,9 mm); `mounts.zadnje_luci.x` premaknjen za 3 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).
