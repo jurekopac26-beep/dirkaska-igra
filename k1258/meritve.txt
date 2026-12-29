@@ -1,0 +1,81 @@
+K1258: neodvisen pregled K1253 (Ghoufi), osnova accdb0953, veja b9581956c
+Programsko risanje, 844x390, kamera chase, stara in nova koda na istih mrezah vasi.
+
+Cas, mediana razmerij parov, veja proti osnovi (700 m suho, 700 m dez, 900 m suho, 900 m dez):
+NIZKA, poletje, 20 parov:        -1.9  -0.3  +3.6  -5.6 %
+NIZKA + cenejse sence, 20 parov: -1.0  -1.6  -1.2  -3.6 %
+NIZKA, zima, 20 parov:           -0.8  -9.0  +3.8   0.0 %
+VISOKA, 20 parov:               +10.8  -1.8  +1.0  -1.2 %
+VISOKA, ponovljeno, 40 parov:    +2.8  +2.4  +0.6  +2.6 %
+
+Slikovne tocke (izpisi po nastavitvah: kakovost, cenejse sence, letni cas, WebGL 1):
+== px-high-0-summer-0
+high-pol-summer-gl2 px {"gl":"WebGL2RenderingContext","winter":false,"season":"summer","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":1,"hit":1,"glerr":0,"diag":0,"programs":52} errs 0  warn 4 [.WebGL-0x2a0402853c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0x2a0402853c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   {"s":460,"dez":0,"calls":122,"kverts":174,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":124,"kverts":181,"sum":[[27,18],[58,25]],"d":[74,18],"vasPik":97}
+   {"s":700,"dez":0,"calls":152,"kverts":231,"sum":[[0,0],[0,0]],"d":[4,1],"vasPik":7683}
+   {"s":700,"dez":1,"calls":154,"kverts":237,"sum":[[49,20],[99,26]],"d":[120,20],"vasPik":7800}
+   {"s":900,"dez":0,"calls":167,"kverts":226,"sum":[[1,1],[1,1]],"d":[1,1],"vasPik":2827}
+   {"s":900,"dez":1,"calls":166,"kverts":223,"sum":[[52,23],[96,17]],"d":[134,23],"vasPik":2939}
+   {"s":1800,"dez":0,"calls":147,"kverts":198,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":1}
+   {"s":1800,"dez":1,"calls":149,"kverts":204,"sum":[[54,14],[33,19]],"d":[81,14],"vasPik":62}
+== px-high-0-summer-1
+high-pol-summer-gl1 px {"gl":"WebGLRenderingContext","winter":false,"season":"summer","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":1,"hit":1,"glerr":0,"diag":0,"programs":52} errs 0  warn 2 [.WebGL-0xcac003c1e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0xcac003c1e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+   {"s":460,"dez":0,"calls":120,"kverts":171,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":122,"kverts":177,"sum":[[15,34],[39,15]],"d":[78,34],"vasPik":75}
+   {"s":700,"dez":0,"calls":150,"kverts":227,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":7682}
+   {"s":700,"dez":1,"calls":152,"kverts":234,"sum":[[27,19],[61,20]],"d":[95,19],"vasPik":7773}
+   {"s":900,"dez":0,"calls":165,"kverts":223,"sum":[[0,0],[0,0]],"d":[1,1],"vasPik":2826}
+   {"s":900,"dez":1,"calls":164,"kverts":220,"sum":[[39,14],[53,26]],"d":[119,15],"vasPik":2915}
+   {"s":1800,"dez":0,"calls":145,"kverts":192,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":147,"kverts":198,"sum":[[47,16],[34,13]],"d":[60,20],"vasPik":48}
+== px-high-0-winter-0
+high-pol-winter-gl2 px {"gl":"WebGL2RenderingContext","winter":true,"season":"winter","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":1,"hit":1,"glerr":0,"diag":0,"programs":52} errs 0  warn 3 [.WebGL-0x9e4003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0x9e4003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   {"s":460,"dez":0,"calls":122,"kverts":174,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":123,"kverts":177,"sum":[[2,13],[3,3]],"d":[0,0],"vasPik":3}
+   {"s":700,"dez":0,"calls":152,"kverts":231,"sum":[[5,1],[0,0]],"d":[5,1],"vasPik":7683}
+   {"s":700,"dez":1,"calls":153,"kverts":233,"sum":[[0,0],[0,0]],"d":[3,2],"vasPik":7683}
+   {"s":900,"dez":0,"calls":167,"kverts":226,"sum":[[0,0],[0,0]],"d":[1,1],"vasPik":2826}
+   {"s":900,"dez":1,"calls":165,"kverts":219,"sum":[[0,0],[4,11]],"d":[1,3],"vasPik":2833}
+   {"s":1800,"dez":0,"calls":147,"kverts":198,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":148,"kverts":200,"sum":[[1,1],[0,0]],"d":[3,12],"vasPik":1}
+== px-low-0-summer-1
+low-pol-summer-gl1 px {"gl":"WebGLRenderingContext","winter":false,"season":"summer","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":1,"hit":1,"glerr":0,"diag":0,"programs":53} errs 0  warn 2 [.WebGL-0x12d400385e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0x12d400385e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+   {"s":460,"dez":0,"calls":109,"kverts":159,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":111,"kverts":166,"sum":[[22,16],[58,17]],"d":[74,18],"vasPik":75}
+   {"s":700,"dez":0,"calls":145,"kverts":221,"sum":[[6,1],[1,1]],"d":[6,1],"vasPik":7683}
+   {"s":700,"dez":1,"calls":147,"kverts":228,"sum":[[34,16],[72,18]],"d":[93,19],"vasPik":7782}
+   {"s":900,"dez":0,"calls":147,"kverts":202,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":2823}
+   {"s":900,"dez":1,"calls":146,"kverts":200,"sum":[[40,19],[82,15]],"d":[98,15],"vasPik":2940}
+   {"s":1800,"dez":0,"calls":130,"kverts":168,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":132,"kverts":175,"sum":[[56,17],[37,15]],"d":[99,17],"vasPik":69}
+== px-low-0-winter-0
+low-pol-winter-gl2 px {"gl":"WebGL2RenderingContext","winter":true,"season":"winter","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":1,"hit":1,"glerr":0,"diag":0,"programs":53} errs 0  warn 4 [.WebGL-0xb4c00399e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0xb4c00399e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   {"s":460,"dez":0,"calls":111,"kverts":162,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":112,"kverts":165,"sum":[[2,3],[8,5]],"d":[14,4],"vasPik":8}
+   {"s":700,"dez":0,"calls":147,"kverts":225,"sum":[[0,0],[0,0]],"d":[3,1],"vasPik":7391}
+   {"s":700,"dez":1,"calls":148,"kverts":227,"sum":[[11,9],[0,0]],"d":[17,21],"vasPik":7683}
+   {"s":900,"dez":0,"calls":149,"kverts":206,"sum":[[3,1],[0,0]],"d":[3,1],"vasPik":2538}
+   {"s":900,"dez":1,"calls":147,"kverts":199,"sum":[[1,1],[0,0]],"d":[1,1],"vasPik":2828}
+   {"s":1800,"dez":0,"calls":132,"kverts":174,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":133,"kverts":176,"sum":[[13,2],[2,3]],"d":[13,2],"vasPik":2}
+== px-low-1-summer-0
+low-cen-summer-gl2 px {"gl":"WebGL2RenderingContext","winter":false,"season":"summer","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":0,"hit":1,"glerr":0,"diag":0,"programs":91} errs 0  warn 4 [.WebGL-0x25fc003ade00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0x25fc003ade00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   {"s":460,"dez":0,"calls":111,"kverts":162,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":113,"kverts":169,"sum":[[26,18],[55,25]],"d":[74,18],"vasPik":86}
+   {"s":700,"dez":0,"calls":147,"kverts":225,"sum":[[0,0],[0,0]],"d":[4,1],"vasPik":7682}
+   {"s":700,"dez":1,"calls":149,"kverts":232,"sum":[[48,22],[101,25]],"d":[113,22],"vasPik":7803}
+   {"s":900,"dez":0,"calls":149,"kverts":206,"sum":[[2,1],[2,1]],"d":[2,1],"vasPik":2827}
+   {"s":900,"dez":1,"calls":148,"kverts":203,"sum":[[53,23],[90,17]],"d":[130,23],"vasPik":2941}
+   {"s":1800,"dez":0,"calls":132,"kverts":174,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":134,"kverts":180,"sum":[[56,15],[34,19]],"d":[80,15],"vasPik":60}
+== px-low-1-winter-0
+low-cen-winter-gl2 px {"gl":"WebGL2RenderingContext","winter":true,"season":"winter","vas":23,"geo":{"nt":15352,"nf":0,"mk":0,"mn":0.00041118144989016336},"shadowType":0,"hit":1,"glerr":0,"diag":0,"programs":90} errs 0  warn 3 [.WebGL-0xec003bde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels|[.WebGL-0xec003bde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+   {"s":460,"dez":0,"calls":111,"kverts":162,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":460,"dez":1,"calls":112,"kverts":165,"sum":[[2,9],[2,1]],"d":[6,9],"vasPik":5}
+   {"s":700,"dez":0,"calls":147,"kverts":225,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":7395}
+   {"s":700,"dez":1,"calls":148,"kverts":227,"sum":[[2,3],[0,0]],"d":[3,13],"vasPik":7682}
+   {"s":900,"dez":0,"calls":149,"kverts":206,"sum":[[0,0],[2,1]],"d":[0,0],"vasPik":2553}
+   {"s":900,"dez":1,"calls":147,"kverts":199,"sum":[[0,0],[2,8]],"d":[3,3],"vasPik":2827}
+   {"s":1800,"dez":0,"calls":132,"kverts":174,"sum":[[0,0],[0,0]],"d":[0,0],"vasPik":0}
+   {"s":1800,"dez":1,"calls":133,"kverts":176,"sum":[[7,10],[7,10]],"d":[7,10],"vasPik":10}
