@@ -1,17 +1,19 @@
 // A whole car as the race, the menu and the garage draw it (Render.garageCar: makeCarMesh), built in node: every mesh of it in the
-// world's metres, so a test can see whether a fitted part changes anything on it and where it sits. Used by tests/deli-vidni.test.js.
+// world's metres, so a test can see whether a fitted part changes anything on it and where it sits. Used by tests/deli-vidni.test.js
+// and, for the seven without a kit, by tests/deli-pregled.test.js (tests/lib/deli-stari.js).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadRender, ROOT } = require('./deli-geo.js');
 
 // (the game's own render.js: the car's paint is made with the renderer, in Render.init, so here a plain one in its place, and none of the
-// particles a lost part throws; Render._raceMesh: the car as the race makes it; the textures
+// particles a lost part throws; Render._raceMesh: the car as the race makes it; Render._old: the old bodies'
+// insides, for tests/lib/deli-stari.js, hi(true): the cars in Visoki; the textures
 // and the canvases empty)
 function loadCars(C) {
   const file = path.join(ROOT, 'js/render.js'), read = fs.readFileSync;
   fs.readFileSync = function (p, ...a) { const s = read.call(fs, p, ...a); if (p !== file) return s;
     const at = /\bfunction dirtyCarMat\([^)]*\) \{/; if (!at.test(s)) throw new Error('js/render.js: dirtyCarMat not found (tests/lib/avto-cel.js)');
-    return s.replace('return { ext: EXT,', 'return { _raceMesh: makeCarMesh, ext: EXT,').replace(at, m => m + ' if (!matCar) matCar = new THREE.MeshPhongMaterial({ vertexColors: true }); if (!particles) particles = sparkP = glows = { emit() {}, add() {}, begin() {}, end() {} };'); };
+    return s.replace('return { ext: EXT,', 'return { _raceMesh: makeCarMesh, _old: { entry: oldDeliEntry, hub: oldHub, rims: oldRims, geo: carGeometry, hi: (h) => { carHi = !!h; } }, ext: EXT,').replace(at, m => m + ' if (!matCar) matCar = new THREE.MeshPhongMaterial({ vertexColors: true }); if (!particles) particles = sparkP = glows = { emit() {}, add() {}, begin() {}, end() {} };'); };
   let X; try { X = loadRender(C); } finally { fs.readFileSync = read; }
   const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(1 << 22) : any(), set: () => true, apply: () => any() });
   X.document.createElement = () => ({ width: 0, height: 0, style: {}, addEventListener() {}, getContext: () => any() });
