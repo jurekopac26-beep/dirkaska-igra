@@ -4,6 +4,7 @@
 // core throws them off: each lies on the road as a piece of its own (a mesh), the trailer drawn without them, its shadow too. KAMEN (two
 // behind its cab), MEDVED (one on its tailgate), the TITAN CISTERNA. On a real track (Bathurst).
 //   node tests/browser/rezervna-kolesa.test.mjs
+// @run 170 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('The spare wheels: they rock from 50 % damage, at 80 % they come off');

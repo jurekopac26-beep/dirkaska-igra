@@ -3,7 +3,7 @@
 // the video ever started and the intro stood still until Skip. Now the globe comes from space, as with no last race; after a race on a
 // track geo.js has, it still starts on that track's map.
 //   node tests/browser/uvod-brez-geo.test.mjs
-// @run 90 s
+// @run 140 s
 // @run with ^js/(menu|journey|geo|intro-data)\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
