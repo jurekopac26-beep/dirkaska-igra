@@ -358,4 +358,18 @@ Mesta so izbrana na slikah iz kamere za avtom, NIZKA in VISOKA. Trasa, višine i
 
 Ostra črta v meglici na 1850 m (`cloudMist`) je zapisana, a ni spremenjena.
 
-Meritve hitrosti tega kroga še tečejo.
+### Meritve
+
+Čas slike, osnova `94e161b7f` proti veji, 844×390, 15 izmeničnih parov na točko, kamera za avtom (zoom 1,4), mediana razmerij v parih. Točke so 410, 1050, 1110, 1660, 2300, 2800 in 3010 m; »NIZKA suho« ima še 250, 700, 1400, 2050 in 2400 m, »Visoko« je brez 410 in 1110 m. Programski WebGL, zato samo za primerjavo.
+
+| Nastavitev | Povprečje | Najslabša točka |
+|---|---|---|
+| NIZKA »Normalno«, suho | +0,4 % | +2,3 % (410 m) |
+| NIZKA »Normalno«, dež | +1,0 % | +3,1 % (410 m) |
+| NIZKA »Normalno« in cenejše sence, suho | +0,5 % | +1,9 % (2300 m) |
+| SREDNJA »Normalno«, suho | +0,7 % | +2,1 % (1660 m) |
+| VISOKA »Normalno«, suho | +1,5 % | +2,7 % (2300 m) |
+| VISOKA »Normalno«, dež | +1,3 % | +6,3 % (1110 m) |
+| VISOKA »Visoko«, suho | −0,4 % | +1,8 % (2300 m) |
+
+Na teh točkah je največ 173 klicev risanja in 577 tisoč oglišč (osnova 172 in 569 tisoč, obe na 1660 m); največje povečanje je 7 klicev in 16 tisoč oglišč na 2300 m.
