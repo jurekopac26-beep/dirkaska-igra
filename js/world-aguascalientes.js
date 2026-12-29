@@ -174,7 +174,7 @@
   // round past the start (its south end without the suites), the small open stand outside Turn 4, tower A in the infield inside Turn 3,
   // tower B outside the start of the front stretch with its gantry over the track. All of it goes into the scenery's chunks (no draw calls
   // of its own); the crowd onto the treads (the shared crowd strips).
-  const AG_STAND = { side: 1, front: 11.4, low: [1275, 1335], suites: [1335, 1570], aisle: 4, fill: 0.82 };   // (s in metres: the track starts at s 0, L 1339.3; the suites end on a whole number of 5 m modules, so that the end stands on the last rows)
+  const AG_STAND = { side: 1, front: 11.4, low: [1275, 1335], suites: [1335, 1574], aisle: 4, fill: 0.82 };   // (s in metres: the track starts at s 0, L 1339.3)
   const AG_BLE = { side: 1, front: 22, s: [1215, 1250], fill: 0.55 };
   const AG_TOWERS = [['towerA', 975, -37], ['towerB', 1259, 11.5]];   // (s, the offset from the centre line: + outside)
   // where the infield's roads meet the inner wall (OSM w677361303, w677361308, w677361309 and w184905704 run on into the oval): closed gates (s in metres)
@@ -272,8 +272,9 @@
           else crowd(s0, A.side, A.front, AG_MOD.rows, 0, 5, A.fill, n);
         }
       }
-      put(M.cap, bent(A.suites[1], A.side, A.front, true), !fl);
-      agBok(scen, nrGround, bent(A.low[0], A.side, A.front, false), false, true); agBok(scen, nrGround, bent(A.suites[0], A.side, A.front, false), true, false); agBok(scen, nrGround, bent(A.suites[1], A.side, A.front, true), true, true);
+      const kon = A.suites[0] + 5 * Math.floor((A.suites[1] - A.suites[0] + 0.01) / 5);   // (the end of the last whole 5 m bay: the end wall and its rail stand on the rows, not metres past them)
+      put(M.cap, bent(kon, A.side, A.front, true), !fl);
+      agBok(scen, nrGround, bent(A.low[0], A.side, A.front, false), false, true); agBok(scen, nrGround, bent(A.suites[0], A.side, A.front, false), true, false); agBok(scen, nrGround, bent(kon, A.side, A.front, true), true, true);
       keepOff(A.low[0], A.suites[1], A.side, A.front, 42);
     }
     { const B = AG_BLE, fl = handed(B.s[0], B.side); let n = 0;
