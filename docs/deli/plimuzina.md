@@ -6,3 +6,5 @@ Kategorija: Promet (vozila v prometu). Skupni dogovor: [`docs/deli.md`](../deli.
 - **Česa ni**: nič; vsa mesta KOLIBRIJA so na limuzini mogoča (pokrov prtljažnika za `krilo` in `prtljaznik`, polna streha za `streha` in `stresna_zajemalka`).
 
 Pregled (`tests/deli-pregled.test.js`): 15/15; serijsko vozilo (brez delov) je enako kot prej (`tools/deli-odtis.js --check`). Fizika vožnje in imena se ne spremenijo; šipe so ločena naloga.
+
+- Zadnje luči iz garaže (29. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej v isti ravnini, se je prebijalo); `mounts.zadnje_luci.x` premaknjen za 4 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).

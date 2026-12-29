@@ -460,6 +460,33 @@
       root.add(grp); };
   }
 
+  /* ---- the road's own shader, softened on this track alone (round 9): the standing water's dark wet rim (js/render-cesta.js LUZE) drew a
+     black outline round every puddle, and the wear's repairs (js/world-cesta.js OBRABA) a black-edged bar across the road at about 1400 and
+     4000 m. The puddles are written into the program after this step, so the texts are changed as they are written
+     (sh.fragmentShader's setter); where a layer is not there (NIZKA) nothing changes. tests/riohondo.test.js holds the texts to their files ---- */
+  const MEHKO = [
+    ['0.42 * cqE )', '0.1 * cqE )'],                                      // the wet rim: a shade, no outline
+    ['( 1.0 - 0.62 * ceZa )', '( 1.0 - 0.26 * ceZa )'],                   // the bitumen round a repair
+    ['mix( 0.56 + uCeA.y *', 'mix( 0.64 + uCeA.y *'],                     // a new repair: an eighth darker than the road, not a fifth
+  ];
+  LK.mehko = MEHKO;
+  function mehkaCesta(m) {   // (after World.cesta.finish: the wear leaves alone a road whose material has a step of its own)
+    const was = m.onBeforeCompile, key = 'rh|' + m.customProgramCacheKey(), S = (v) => { for (const [a, b] of MEHKO) v = v.replace(a, b); return v; };
+    m.onBeforeCompile = function (sh, r) {
+      was.call(this, sh, r); let f = S(sh.fragmentShader);
+      Object.defineProperty(sh, 'fragmentShader', { configurable: true, enumerable: true, get: () => f, set: (v) => { f = S(v); } });
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+  }
+  if (World.cesta && World.cesta.finish) {
+    const F0 = World.cesta.finish;
+    World.cesta.finish = function (o, tex, T) {
+      const r = F0.apply(this, arguments); if (!T || !T.def || T.def.id !== 'riohondo' || !o || !o.root) return r;
+      const M = new Set(); o.root.traverse((q) => { if (q.isMesh && q.material && q.material.userData && q.material.userData.cesta === 'asfalt') M.add(q.material); });
+      for (const m of M) mehkaCesta(m); return r;
+    };
+  }
+
   const prev = LK.extra;
   LK.extra = (o) => {
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;

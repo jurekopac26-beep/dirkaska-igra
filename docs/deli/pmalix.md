@@ -11,3 +11,4 @@ Kategorija: Promet. Skupni dogovor: [`docs/deli.md`](../deli.md); mesta daje sku
 - **Kar ni mogoče**: Nič: bencinski crossover ima vse naštete dele; zaščita spodaj ostane pri vseh možnostih `aero`.
 
 - **Serijsko vozilo** je trikotnik za trikotnikom enako kot prej (`tools/deli-odtis.js --check`); fizika vožnje, imena in vrednosti so nespremenjeni. Šipe so ločena naloga.
+- Zadnje luči iz garaže (29. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej v isti ravnini, se je prebijalo); `mounts.zadnje_luci.x` premaknjen za 4 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).

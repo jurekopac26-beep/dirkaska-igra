@@ -68,7 +68,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the pins would cut the glass sloping under the wing); the tow points on the bumpers' faces (over the stock straps: the hooks clear
       // of the lips, the diffuser's fins and the rally lamps); the mudflaps in their own parts (the front ones the fenders', the rear ones
       // flapL, flapR), the sills' guards along the sills' feet (short of the rear arch's mouth)
-      zadnje_luci: { x: -1.852, zc: 0.715, yc: 0.8, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.1, -0.08], [0.1, -0.08], [0.1, 0.08], [-0.1, 0.08]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -1.862, zc: 0.715, yc: 0.8, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.1, -0.08], [0.1, -0.08], [0.1, 0.08], [-0.1, 0.08]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.854, y: 0.82, w: 0.45, part: 'trunk' } },
       auspuh: { x: -1.995, y: 0.245, z: -0.42, r: 0.055, len: 0.22, part: 'body' },
       prtljaznik: { x: [-1.855, -1.69], w: 0.5, part: 'trunk' },
