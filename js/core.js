@@ -4379,13 +4379,15 @@ const Core = (function () {
   // its friction with it: x forward, z right), nx, nz: the struck face's own normal there (into the car), v: the closing speed (m/s), w: how wide
   // a thing struck it (m; 0: wide, or not known), q: the car's own share of that speed, by the masses (1: a wall; 0.5: two alike), s: a racing
   // car's share against another's, two alike 1 (carKnockFx, Realistična: how far its own nose folds, render.js, xDent; question 700-trki-vdrtina = A,
-  // »Po masi«), 1 too for a wall, a thing, the traffic and the other versions: their noses fold as ever }. Kept
+  // »Po masi«), 1 too for a wall, a thing, the traffic and the other versions: their noses fold as ever, j: how far the metal of this car gives
+  // way in the soft contact of two racing cars (m; kSoft, Trki M5: the depth the blow takes them into each other, shared by the masses), 0: a
+  // knock of one step }. Kept
   // beside the dent (as the garage's log, DLOG), not on it: no recorded state changes. Read by Core.dentHit(d).
   // hitSh: a knock whose way is not told (the run from the police, a friend's push over the net), of two different weights: { v, s } alone, for the
   // nose; the dent itself keeps the shape it has with nothing known (render.js, xDent), as two alike do there
   const _DH = new WeakMap(), dentHit = (d) => (d && _DH.get(d)) || null;
-  const hitOf = (c, px, pz, v, w, nx, nz, q, s1) => { const l = Math.hypot(px, pz); if (!(l > 1e-9)) return undefined; const ch = Math.cos(c.h), sh = Math.sin(c.h), s = nx * px + nz * pz < 0 ? -1 : 1;
-    return { ux: (px * ch + pz * sh) / l, uz: (pz * ch - px * sh) / l, nx: s * (nx * ch + nz * sh), nz: s * (nz * ch - nx * sh), v, w: w || 0, q: q || 1, s: s1 || 1 }; };
+  const hitOf = (c, px, pz, v, w, nx, nz, q, s1, j) => { const l = Math.hypot(px, pz); if (!(l > 1e-9)) return undefined; const ch = Math.cos(c.h), sh = Math.sin(c.h), s = nx * px + nz * pz < 0 ? -1 : 1;
+    return { ux: (px * ch + pz * sh) / l, uz: (pz * ch - px * sh) / l, nx: s * (nx * ch + nz * sh), nz: s * (nz * ch - nx * sh), v, w: w || 0, q: q || 1, s: s1 || 1, j: j || 0 }; };
   const hitSh = (v, s) => (s === 1 ? undefined : { v, s });
   // (the width of the car o where (nx, nz) meets it: its nose or tail its own width, a corner 0.6 m, a flank wide)
   const faceW = (o, nx, nz) => { const ch = Math.cos(o.h), sh = Math.sin(o.h), u = Math.abs(nx * ch + nz * sh), w = Math.abs(nz * ch - nx * sh); return Math.max(u, w) < 0.97 * Math.hypot(u, w) ? 0.6 : u > w ? o.m.wid : 0; };
@@ -5685,7 +5687,7 @@ const Core = (function () {
     if (cm > 0) {
       let fx = 0;
       if (hit) {
-        fx = imp = carKnockFx(a, b, v0, J0, rna, rnb, Ia, Ib, false, x, z, false, ma, mb, J0 * nx + T0 * tx, J0 * nz + T0 * tz, nx, nz);
+        fx = imp = carKnockFx(a, b, v0, J0, rna, rnb, Ia, Ib, false, x, z, false, ma, mb, J0 * nx + T0 * tx, J0 * nz + T0 * tz, nx, nz, Math.max(0, p.D - _sP[im].d));
       } else if (f === 2) fx = imp = carKnockFx(a, b, cm, J, rna, rnb, Ia, Ib, false, px, pz, false, ma, mb, Px, Pz, nx, nz);
       else { a.contactX = b.contactX = px; a.contactZ = b.contactZ = pz; if (KC && !KC.fx) a.fxQ = b.fxQ = 1; }
       fx = Math.max(fx, Math.abs(vt) * 0.5 * sstep(20, 200, J0)); fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
@@ -5928,7 +5930,7 @@ const Core = (function () {
   // speed (sh: its share of the closing speed against two cars of the same weight, 2 x the other's weight / both: 1 for two alike), a vehicle's
   // trailers with it (tlMass): a lorry hit by a small car barely marked, the small car more. Two alike, and the other versions, as before
   const tlMass = (c) => (c.tl && c.tl.m ? c.tl.m.mass + (c.tl.next ? c.tl.next.m.mass : 0) : 0);
-  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old, ma, mb, Px, Pz, nx, nz) {
+  function carKnockFx(a, b, imp, J, rna, rnb, Ia, Ib, nv, bpx, bpz, old, ma, mb, Px, Pz, nx, nz, jam = 0) {
     let sa = 1, sb = 1;
     if (ma > 0 && mb > 0 && krOn(a) && krOn(b)) { const Ma = ma + tlMass(a), Mb = mb + tlMass(b); sa = 2 * Mb / (Ma + Mb); sb = 2 * Ma / (Ma + Mb); }
     if (XR.bump && old && imp > 4) for (const [c, rn, sg] of [[a, rna, 1], [b, rnb, -1]]) { if (c.net || c.rl) continue;   // (Razbijanje · nov način: the knock turns it, its grip goes for a moment; with the old knock only: the versions' knock does that itself, kTake)
@@ -5936,7 +5938,7 @@ const Core = (function () {
       const dx = bpx - c.x, dz = bpz - c.z, lx = dx * Math.cos(c.h) + dz * Math.sin(c.h), behind = lx < 0 ? Math.min(1, -lx / (c.m.len * 0.5)) : 0;
       c.xgl = Math.min(0.9, Math.max(c.xgl || 0, clamp((imp - 4) / 10, 0, 0.55) + 0.35 * behind)); }
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
-    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? hitSh(imp, c === a ? sa : sb) : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz), nx, nz, sa * 0.5, sa) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz), nx, nz, sb * 0.5, sb)); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
+    if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a0 = (imp - 3.5) * 0.016 * (c === a ? sa : sb), amt = tlOne(c, a0, (c === a ? b : a).id); knock(c, amt, dx * ch + dz * sh, -dx * sh + dz * ch, Px === undefined ? hitSh(imp, c === a ? sa : sb) : c === a ? hitOf(c, Px, Pz, imp, faceW(b, nx, nz), nx, nz, sa * 0.5, sa, sa * 0.5 * jam) : hitOf(c, -Px, -Pz, imp, faceW(a, nx, nz), nx, nz, sb * 0.5, sb, sb * 0.5 * jam)); if (amt === a0) puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
     fxSrc(a, b, imp); fxSrc(b, a, imp); a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
     if (KC && !KC.fx) a.fxQ = b.fxQ = 1;   // (Trki med avti: Iskre izklop: the renderer throws no sparks and no dust for it; the scrape marks stay)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;

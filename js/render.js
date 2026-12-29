@@ -10397,7 +10397,10 @@ const Render = (function () {
     // P6: a frontal blow at speed, the crumple zone (not the Kolibri's: its table). How hard it struck this car's own nose (m/s): the frame's knock,
     // _xSp; of two racing cars of different weights each by its own share of it (hi.s; question 700-trki-vdrtina = A, »Po masi«): a lorry's nose
     // hardly folds on a small car, the small car's sooner and deeper, never less than the knock itself. Two alike, a wall, a thing, the traffic: as ever
-    if (K.end && K.dx < 0 && !xc.tab) { const s = (hi && hi.s) || 1, sp = s < 1 ? _xSp * s : s > 1 ? Math.max(_xSp, hi.v * s) : _xSp; if (sp >= 14) xCrush(v, xc, K, sp); }
+    // (Trki M5: two racing cars in the soft contact: by what this car's metal gives way there, hi.j, so what is drawn is as deep as the two are in
+    // each other, neither one's nose in the other's side nor a gap between them)
+    if (K.end && K.dx < 0 && !xc.tab && hi && hi.j) { if (hi.j > 0.05) xCrush(v, xc, K, 0, hi.j); }
+    else if (K.end && K.dx < 0 && !xc.tab) { const s = (hi && hi.s) || 1, sp = s < 1 ? _xSp * s : s > 1 ? Math.max(_xSp, hi.v * s) : _xSp; if (sp >= 14) xCrush(v, xc, K, sp); }
   }
   const X_SOFT = 0.3, X_SOFT_DMG = 0.7, X_REAR = 0.25;
   /* P6 · a frontal blow at speed (sp: the frame's knock against a wall or a car, _xSp, m/s, before emitFx clears it, a car's by the two
@@ -10407,14 +10410,17 @@ const Render = (function () {
      65), its share along the nose (0 at the firewall, 1 at the nose), the end's own crush (xPush: K.d, X_SOFT) counted in; an offset blow
      less on the far side (to half). The bonnet (its range; one of the 11: the front's top) up in an inverted V, 0.5 L in its middle; the
      front wheels back with their arches (xWheels), the lamps' glow points with the nose. Never less than before: each point keeps its
-     deepest (xc.cz.dx, dy; the lamps' xc.cz.lx) */
+     deepest (xc.cz.dx, dy; the lamps' xc.cz.lx).
+     j (two racing cars, Realistic crashes, m): this car's own way in the pair's soft contact (Core.dentHit j): L is that way, blows added as
+     work, so the drawn noses and sides meet where the two bodies stand (the speed's law is a rigid wall's: two cars share the closing). The
+     bonnet, folded in its middle, then rises as its own length asks: 0.6 sqrt(l L / 2), l its length */
   let _xSp = 0, _xHi = null;   // (_xHi: how the knock struck, Core.dentHit: P7, xParams)
   function xcAt(Q, B, x, z) {   // the crush's share at (x, z) of the rest body
     const s = (x - (B.x1 - B.capF)) / B.capF; if (s <= 0) return 0;
     return Q.L * Math.min(1, s) * (1 - 0.5 * Q.off * clamp(Math.abs(z - Q.pz) / (2 * B.hw), 0, 1)) * (1 - 0.6 * Q.nw * clamp((Math.abs(z - Q.pz) - 0.2) / B.hw, 0, 1));   // (Q.nw: P7, a pole, a tree: a V in the nose round it)
   }
-  function xCrush(v, xc, K, sp) {
-    const B = xc.B, Lt = Math.min(0.7 * sstep(8, 18, sp), B.capF); if (!(Lt > 0.05)) return;
+  function xCrush(v, xc, K, sp, j) {
+    const B = xc.B, Lt = Math.min(j ? Math.hypot(xc.cz ? xc.cz.L : 0, j) : 0.7 * sstep(8, 18, sp), 0.7, B.capF); if (!(Lt > 0.05)) return;   // (j: adds up as work, as the dents do)
     const geo = v.body.geometry, U = geo.userData || {}, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd;
     const Q = xc.cz || (xc.cz = { L: 0, Lt: 0, pz: 0, off: 0, nw: 0, dx: new Float32Array(n), dy: new Float32Array(n) });
     if (Lt <= Q.L + 1e-3) return;   // (no deeper than it is)
@@ -10425,11 +10431,12 @@ const Render = (function () {
     if (HR) { for (const q of [HR.o, HR.i]) if (q && q[1] > q[0]) for (let i = q[0]; i < Math.min(q[1], n); i++) { hood[i] = 1; const x = R[i * 3]; if (x < h0) h0 = x; if (x > h1) h1 = x; } }
     // (an older body without a kit: its bonnet is its own flat panel over the skin (buildParts), the skin under it does not bow: it would
     // stand through the panel, and the panes ahead of the firewall with it)
-    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set();
+    // (up: how far the bonnet's middle rises; by j as a sheet of its length folds, 0.6 of a sharp fold, from a light one's nothing: 0.17 m at L 0.16)
+    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set(), up = j ? 0.6 * Math.sqrt(0.5 * Math.max(0, hl) * Lt) * sstep(0.05, 0.15, Lt) : 0.5 * Lt;
     for (let i = 0; i < n; i++) {
       if ((dv && dv[i]) || (nd && nd[i])) continue;
       const j = i * 3, t = xcAt(Q, B, R[j], R[j + 2]);
-      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = 0.5 * Q.Lt * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); }
+      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = up * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); }
       const ddx = Math.max(0, t - Math.max(Q.dx[i], R[j] - a[j])), ddy = Math.max(0, ty - Q.dy[i]); if (ddx < 1e-5 && ddy < 1e-5) continue;
       Q.dx[i] += ddx; Q.dy[i] += ddy; a[j] -= ddx; a[j + 1] += ddy; tris.add((i / 3) | 0);
     }
