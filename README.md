@@ -42,3 +42,11 @@ Veja `garaza/zadnje-luci-vse-2912`. Levo pred popravkom, desno po njem; zgoraj o
 
 ![truck](truck.webp)
 
+
+## pkompaktni, možnosti 1, 4, 7, 9, 12 in 13
+
+![pkompaktni](moznosti-pkompaktni.webp)
+
+## pmestni, možnosti 1, 4, 7, 9, 12 in 13
+
+![pmestni](moznosti-pmestni.webp)
