@@ -9,7 +9,9 @@
    render.js makeCarMesh, in the garage js/garage3d.js oldDeliFit. A car with no parts fitted is as before.
    Of a mount here alone (render.js): drop [[xa, xb, |z|a, |z|b, ymin, ymax] ...] the old body's own piece in that box is not drawn while the
    part is on (a stock wing, a scoop, lamps); own: true, the old body itself draws it (BURJA R7's bonnet); loose [host, x]: the part's
-   pieces ahead of x (none: all of it) fly off with that piece in a crash; lupina.wheels: the wheels before a rim is chosen.
+   pieces ahead of x (none: all of it) fly off with that piece in a crash; lupina.wheels: the wheels before a rim is chosen
+   (flat: [front, rear], the deepest a rim's dish may lie behind the tyre's face, metres: the body's side stands that near, a deeper one showed
+   the paint through the rim, 29. 12. 2026).
    lupina is no element (DELI.has: false): the menus never see it. */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
@@ -108,7 +110,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   const LEZE = (hw, hh, s) => ({ w: 0.2, h: 0.3, s, shape: [[-hw, -hh], [-hw, hh], [hw, hh], [hw, -hh]] });
   // the coupe: bonnet from 0.98 to the nose at 2.18, the roof -0.30 .. 0.30, the rear window down to -1.02, the short lid behind it
   VEHICLE_DEFS.push({ id: 'kaze', patch: true, mounts: {
-    ...KOLESA, ...SKRITI(1.5, 0.6), lupina: { wheels: { style: 'std' } },
+    ...KOLESA, ...SKRITI(1.5, 0.6), lupina: { wheels: { style: 'std', flat: [0.017, 0.017] } },
     hauba: { x0: 1.04, x1: 2.1, w: 0.62, top: [[0.98, 0.80, 0.84, 0.03], [1.75, 0.80, 0.76, 0.03], [2.18, 0.72, 0.62, 0.01]], knees: [1.75], rel: true, slen: 0.36 },
     aero: { xf: 2.18, xr: -2.18, w: 0.8, yf: 0.34, yr: 0.33, sill: [-0.92, 0.87], ws: 0.89, wsF: 0.885, wsR: 0.89, ys: 0.28, canX: 2.09, canY: 0.38, canW: 0.83, exh: [0.45, 0.045], partF: 'body', partR: 'body' },
     krilo: { x: -2.08, w: 0.72, s: 0.9, front: -1.1, part: 'body', drop: [[-2.1, -1.7, 0, 0.9, 0.77]] },
@@ -134,7 +136,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   } });
   // BURJA R7, the hatch: its bonnet is the body's own builder's (own: render.js, oldHood); the roof -1.5 .. 0.36 with the stock wing, scoop and aerial
   VEHICLE_DEFS.push({ id: 'rally', patch: true, mounts: {
-    ...KOLESA, ...SKRITI(1.4, 0.7), lupina: { wheels: { style: 'std', rim: [0.86, 0.87, 0.88] } },
+    ...KOLESA, ...SKRITI(1.4, 0.7), lupina: { wheels: { style: 'std', rim: [0.86, 0.87, 0.88], flat: [0.008, 0.01] } },
     hauba: { own: true },
     aero: { xf: 1.974, xr: -1.974, w: 0.84, yf: 0.34, yr: 0.38, sill: [-0.76, 0.72], ws: 0.9, wsF: 0.92, wsR: 0.905, ys: 0.31, canY: 0.42, exh: [0.36, 0.055], partF: 'body', partR: 'body' },
     krilo: { x: -1.5, w: 0.7, s: 0.9, front: -0.95, part: 'body', drop: [[-1.96, -1.3, 0, 1.1, 1.355]] },
@@ -160,7 +162,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   } });
   // VIHAR V8, the fastback: the long bonnet 0.62 .. 2.36 with its scoop, the roof -1.02 .. -0.12, the louvred window, the ducktail
   VEHICLE_DEFS.push({ id: 'muscle', patch: true, mounts: {
-    ...KOLESA, ...SKRITI(1.5, 0.75), lupina: { wheels: { style: 'std' } }, matice: { k: 5, r: 0.22 },
+    ...KOLESA, ...SKRITI(1.5, 0.75), lupina: { wheels: { style: 'std', flat: [0.022, 0.016] } }, matice: { k: 5, r: 0.22 },
     hauba: { x0: 0.68, x1: 2.3, w: 0.7, top: [[0.62, 0.83, 0.93, 0.03], [1.45, 0.86, 0.91, 0.03], [2.12, 0.84, 0.87, 0.02], [2.36, 0.78, 0.80, 0.01]], knees: [1.45, 2.12], rel: true, slen: 0.5, lift: 0.0095, liftW: 0.27, drop: [[0.95, 1.62, 0, 0.23, 0.9]] },
     aero: { xf: 2.36, xr: -2.36, w: 0.84, yf: 0.37, yr: 0.38, sill: [-0.93, 0.9], ws: 0.93, wsF: 0.94, wsR: 0.93, ys: 0.3, canY: 0.45, canW: 0.9, exh: [0.56, 0.11], partF: 'body', partR: 'body' },
     krilo: { x: -2.28, w: 0.78, s: 1, front: -2.0, part: 'body' },
@@ -186,7 +188,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   } });
   // STRELA EV: the glass canopy -1.28 .. 1.10, the low bonnet, the ducktail; electric: no exhaust (as ELEKTRONSKI's kit)
   VEHICLE_DEFS.push({ id: 'ev', patch: true, mounts: {
-    ...KOLESA, ...SKRITI(1.5, 0.55), lupina: { wheels: { style: 'std' } },
+    ...KOLESA, ...SKRITI(1.5, 0.55), lupina: { wheels: { style: 'std', flat: [0.008, 0.004] } },
     hauba: { x0: 1.14, x1: 2.22, w: 0.62, top: [[1.10, 0.88, 0.772, 0.03], [1.78, 0.88, 0.717, 0.03], [2.31, 0.80, 0.552, 0.01]], knees: [1.78], rel: true, slen: 0.36, drop: [[1.86, 2.18, 0.12, 0.5, 0.55]] },
     aero: { xf: 2.31, xr: -2.31, w: 0.88, yf: 0.28, yr: 0.32, sill: [-0.97, 1.0], ws: 0.98, wsF: 0.975, wsR: 1.0, ys: 0.26, canY: 0.38, canW: 0.9, partF: 'body', partR: 'body' },
     krilo: { x: -2.22, w: 0.86, s: 1, front: -1.4, part: 'body' },

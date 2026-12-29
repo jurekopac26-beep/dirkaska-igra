@@ -4539,6 +4539,7 @@ const Garage3D = (function () {
     if (q.el === 'zavore' || q.el === 'celjusti' || q.el === 'dim_gum') { const mx = (cv.kit.wfx + cv.kit.wrx) / 2, br = cv.parts && cv.parts.zavore;
       for (const w of cv.wheels || []) if ((w.x > mx) === (q.el === 'zavore')) { if (w.obj) out.push(w.obj); else if (w.wr) out.push(litIx(cv, Array.from({ length: w.wr.b - w.wr.a }, (_, i) => w.wr.a + i)));
         if (br) out.push(...br.children.filter(o => Math.abs(o.position.x - w.x) < w.r * 0.5 && o.position.z * w.z > 0)); } }
+    const cal = litCal(cv, (cv.wheels || []).filter(w => w.obj && out.includes(w.obj))); if (cal) out.push(cal);
     if (!out.length && !inBay && !(q.part && /^door2/.test(q.part))) out.push(...litPlace(cv, q, key));
     return out.length ? out : null;
   }
@@ -4547,6 +4548,11 @@ const Garage3D = (function () {
   // pieces of those its edge crosses (U.__cut) in a mesh of their own, set again whenever they move (odpMesh))
   function litCuts(cv) { const U = cv.v.body.geometry.userData; winOf(cv); return U.__vd || {}; }
   function litIx(cv, ix) { const b = cv.v.body, G = b.geometry, g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(ix); g.boundingSphere = G.boundingSphere; return litAdd(b, g); }
+  // (28. 12.: an old body's bought calipers, drawn in the mesh of its parts over the body (oldDeliFit): those standing in the wheels ws go with them,
+  // or each cuts a hole in its wheel's outline)
+  function litCal(cv, ws) { const X = cv.v.oldDeli && cv.v.oldDeli.body, G = X && X.geometry, R = G && G.userData.deli && G.userData.deli.celjusti; if (!R || !ws.length) return null;
+    const pa = G.attributes.position.array, ix = [], g = new THREE.BufferGeometry(); for (const [a, e] of R) for (let i = a; i < e; i += 3) if (ws.some(w => Math.abs(pa[i * 3] - w.x) < w.r && pa[i * 3 + 2] * w.z > 0)) ix.push(i, i + 1, i + 2);
+    if (!ix.length) return null; for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(ix); g.boundingSphere = G.boundingSphere; return litAdd(X, g); }
   function litAdd(b, g) { const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.raycast = () => {}; m.layers.set(DIM_L); m.userData.lit = true; b.add(m); DIM.own.push(m); return m; }
   function litCut(cv, n) {
     const b = cv.v.body, U = b.geometry.userData, V = U.__vd[n], X = U.__cut, out = [], ix = []; for (const r of [V.o].concat(V.x || [], V.i ? [V.i] : [])) for (let i = r[0]; i < r[1]; i++) ix.push(i);

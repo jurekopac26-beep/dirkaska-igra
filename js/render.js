@@ -1702,7 +1702,7 @@ const Render = (function () {
     const one = (zc, outer) => {   // one wheel centred at z = zc; outer: the face that shows (its rim's detail), else a plain twin tyre behind it
       const h = wd / 2, zo = zc + h, zi = zc - h, rr = r * rimK, knob = st === 'knob' || st === 'monster' || !!W.knob, full = hi && outer, out = [0, 0, zc - 5], inn = [0, 0, zc + 5];
       const band = (a0, a1) => { if (!W.band || !outer) return; const b0 = W.bandR ? W.bandR[0] : 0.84, b1 = W.bandR ? W.bandR[1] : 0.88; g.quadO(p(a0, zo + 0.0015, r * b1), p(a0, zo + 0.0015, r * b0), p(a1, zo + 0.0015, r * b0), p(a1, zo + 0.0015, r * b1), W.band, out); };   // (the garage's tyres, DELI.tyreLook: a band round the outer wall)
-      const sh = full && !knob ? r * 0.045 : 0, dish = st === 'deep' || W.deep ? 0.07 : st === 'truck' ? 0.06 : st === 'slick' || st === 'kart' ? 0.035 : 0.024, zd = zo - dish;
+      const sh = full && !knob ? r * 0.045 : 0, dish = Math.min(W.flat ? W.flat[rear ? 1 : 0] : 9, st === 'deep' || W.deep ? 0.07 : st === 'truck' ? 0.06 : st === 'slick' || st === 'kart' ? 0.035 : 0.024), zd = zo - dish;   // (W.flat: an old body's side stands in front of a deeper dish, js/deli/stara.js)
       const zf = (q) => full ? zd : zd + (zo - zd) * Math.min(1, q / (rr * 1.06));   // (the face at radius q: the flat dish (hi), a rival's shallow cone (lo))
       const round = full && !knob && N > S, LIP = W.lip || (st === 'deep' ? [0.88, 0.89, 0.92] : RIM);   // round: the tyre's outside and the rim's lip in N segments (below)
       for (let i = 0; i < S; i++) {
@@ -1749,7 +1749,7 @@ const Render = (function () {
       if (tb != null && !round) { const rb = st === 'retro' ? r * 0.82 : rr * 1.06, ro = sh ? r * 0.955 : knob ? r * 0.93 : r; bandInto(g, 0, 0, zo, 1, rb + (ro - rb) * 0.3, rb + (ro - rb) * 0.78, S, tb); }   // (on the black of the wall: a white wall's outside it; the round tyre's: its shoulder, above)
       // (a detail at radius q, height z: a rival's lies just over its cone, never under it)
       const L = (q, z) => full || z >= zo ? z : Math.max(z, zf(q) + 0.004);
-      const top = full ? zo + 0.002 : zo + 0.006, spokeQ = (a, w, r0, r1, col, z0, z1) => { const c = Math.cos(a), s = Math.sin(a), ox = -s * w, oy = c * w; z0 = L(r0, z0); z1 = L(r1, z1);
+      const top = Math.max(full ? zo + 0.002 : zo + 0.006, W.flat ? zd + 0.018 : -9), spokeQ = (a, w, r0, r1, col, z0, z1) => { const c = Math.cos(a), s = Math.sin(a), ox = -s * w, oy = c * w; z0 = L(r0, z0); z1 = L(r1, z1);
         g.quadO([c * r0 + ox, s * r0 + oy, z0], [c * r1 + ox, s * r1 + oy, z1], [c * r1 - ox, s * r1 - oy, z1], [c * r0 - ox, s * r0 - oy, z0], col, [0, 0, zc - 5]); };
       const capF = (rc, n, col, z, dome) => { z = L(rc, z); for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; g.triO([0, 0, z + (dome || 0)], p(a0, z, rc), p(a1, z, rc), col, [0, 0, zc - 5]); } };
       const r1 = full ? rr * 0.92 : rr * 0.95, z0 = zd + 0.01;   // (the spokes rise from the recessed hub to the rim)
@@ -2435,7 +2435,7 @@ const Render = (function () {
     const key = M.id + '|' + dk + (lo ? '|n' : '') + (own && own.length ? '|-' + own.join('.') : ''); let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
     const L = M.def.mounts.lupina, secs = oldDeliSecs(M), H = oldHub(M);
     const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, axles: [H.fx, H.rx], wz: L.wz != null ? L.wz : M.wid / 2 - H.fz, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
-      wheels: Object.assign({ style: 'std', arch: false, w: H.fw, wR: H.rw }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
+      wheels: Object.assign({ style: 'std', arch: false, w: H.fw, wR: H.rw, zR: H.rz - H.fz }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
       build(K) {
         K.loft(secs, (k, e, kind) => kind === 'gf' || kind === 'gr' ? K.GLASS : K.dark, { arches: false });
         for (const id in K.fitted) { if (own && own.indexOf(id) >= 0 || OLD_LOOK.indexOf(id) >= 0 || (M.def.mounts[id] || {}).own) continue;   // (own: drawn in the old body itself, the rally car's bonnet, oldHood)

@@ -315,9 +315,10 @@
     const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, R = m.r || [0.075, 0.14], A = m.a || [70, 125];
     if (W.dish === 'rim') return;   // (a steel wheel's solid face or a hubcap (platisca 1-4) hides them, as the brakes: js/deli/bok.js FIXED)
     if (K.fitted && K.fitted.zavore) return;   // (a brake kit fitted: its own caliper wears this colour, DELI.calColour; no second one beside it)
-    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zf = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, th = 0.035 / K.sz, q = K.hi ? 4 : 3;
+    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zF = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, FL = W.flat, xM = (K.fx + K.rx) / 2, th = 0.035 / K.sz, q = K.hi ? 4 : 3;
     const lit = n >= 5 ? (n === 12 ? BLK : [0.95, 0.95, 0.93]) : null;   // (a sprayed or a premium caliper: a light flash across its face (no name on it); the two-tone's black half)
     for (const A0 of K.arches) for (const sd of [-1, 1]) {
+      const back = A0.x < xM ? 1 : 0, zf = FL ? (K.hw * K.sz + (back ? (W.zR || 0) + (W.wR || w) / 2 : w / 2) - Math.min(dish, FL[back]) + 0.0075) / K.sz : zF;   // (FL: an old body's shallow dish, each axle on its own hub, js/deli/stara.js)
       const cx = A0.x, cy = K.rw, P = (a, r, z) => [cx + Math.cos(rad(a)) * r / K.sx, cy + Math.sin(rad(a)) * r, sd * z], zo = zf, zi = zf - th;
       K.at(cx, cy + (R[0] + R[1]) / 2, sd * zo, () => {
         for (let i = 0; i < q; i++) { const a0 = A[0] + (A[1] - A[0]) * i / q, a1 = A[0] + (A[1] - A[0]) * (i + 1) / q, cc = n === 12 && i >= q / 2 ? BLK : col;
