@@ -208,10 +208,24 @@
     const b = Math.min(1, API.vrLCf(x, z, 7) * 1.6) * (1 - e), g = [0.27 + 0.1 * m, 0.36 + 0.07 * m, 0.17 + 0.04 * m], w = 0.84 + 0.32 * n, k = e * (1 - 0.65 * smooth(0.55, 0.75, m));
     for (let q = 0; q < 3; q++) { C[q] += (g[q] - C[q]) * Math.max(b, e); C[q] += ([0.4, 0.35, 0.25][q] * w - C[q]) * k; }
   }
+  // how far the wood's floor reaches at (x, z) inside the barrier or just behind it, 0 to 1: none in the first ~1.5 m from the asphalt, whole at the barrier
+  let RP = null;   // (the road's points in squares of 16 m, for one track)
+  function robTla(x, z) {
+    if (!RP || RP.T !== T) { RP = { T, M: new Map() }; for (let i = 0; i < T.N; i++) { const k = Math.floor(T.px[i] / 16) * 4096 + Math.floor(T.pz[i] / 16), a = RP.M.get(k); if (a) a.push(i); else RP.M.set(k, [i]); } }
+    const u = Math.floor(x / 16), v = Math.floor(z / 16); let b = 256, i = -1;
+    for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (const k of RP.M.get((u + p) * 4096 + v + q) || []) { const d = (T.px[k] - x) ** 2 + (T.pz[k] - z) ** 2; if (d < b) { b = d; i = k; } }
+    if (i < 0) return 1;
+    const o = Math.sqrt(b), w = T.w, bar = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] >= 0 ? T.br[i] : T.bl[i], n = PP ? PP.n2(x * 0.45 + 3, z * 0.45) : 0.5;
+    return smooth(0.12, 0.8, (o - w) / Math.max(2, bar - w) + (n - 0.5) * 0.9) * smooth(0.4, 2.2, o - w);
+  }
   LOOK.gcol = (x, z, A, C, dd) => {   // the litter under the trees by the road (farther off the crowns hide it: the ground keeps their green)
     if (LOOK.gozd === false || dd > 150) return;
     siteCol(x, z, C, dd);
-    const f = API.vrLCf(x, z, 1) * smooth(0.8, 5, dd) * smooth(150, 70, dd); if (f <= 0) return;
+    const lc = API.vrLCf(x, z, 1) * smooth(150, 70, dd); if (lc <= 0) return;
+    // (between the asphalt and the barrier, dd 0, and just behind it: the wood's floor comes in from the trees in uneven tongues and thins out into the
+    // grass by the asphalt, so the verge is no even green lawn with a line at its far edge. By the map's own land cover: a meadow's or a yard's verge keeps
+    // its grass. The colour only)
+    const f = LOOK.rob === false || dd >= 5 ? lc * smooth(0.8, 5, dd) : lc * Math.max(smooth(0.8, 5, dd), robTla(x, z)); if (f <= 0) return;
     const n = PP ? PP.n2(x * 1.1 + 9, z * 1.1) : 0.5, m = PP ? PP.n3(x, z) : 0.5, k = f * (0.62 + 0.3 * smooth(0.3, 0.6, n)), w = 0.86 + 0.28 * m;
     const h = 0.55 * smooth(0.45, 0.7, m);   // (h: herbs and moss in the litter)
     C[0] += ((0.35 - 0.12 * h) * w - C[0]) * k; C[1] += ((0.3 + 0.05 * h) * w - C[1]) * k; C[2] += (0.2 * w - C[2]) * k;

@@ -26,6 +26,16 @@
 
   const RED = [0.8, 0.07, 0.1], WHITE = [0.95, 0.95, 0.94], BLACK = [0.07, 0.07, 0.08], BACK = [0.5, 0.52, 0.55], POST = [0.56, 0.58, 0.61];
   const TRAIL = [0.84, 0.86, 0.9], RUT = [0.76, 0.79, 0.85], SHRUB = [[0.2, 0.27, 0.15], [0.24, 0.25, 0.14], [0.17, 0.24, 0.17]], STONE = [0.47, 0.47, 0.5];
+  // a low lump standing in the ground, five-cornered, its edges rounded by smooth normals: five sides from the foot to the shoulder, three faces
+  // over the top (a stone with snow on it, a tuft of heath); shd: the shoulder's colour, half snow already on a stone
+  const CAP = [0.86, 0.9, 1.0], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  const lumpOn = (gy) => (g, x, z, a, b, h, rot, col, shd, top, R, sh) => {
+    const c = Math.cos(rot), s = Math.sin(rot), y = gy(x, z), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5, F = [], S = [], NF = [], NS = [], ins = [x, y - 3, z];
+    for (let k = 0; k < 5; k++) { const t = (k + (R() - 0.5) * 0.55) / 5 * Math.PI * 2, f = 0.82 + R() * 0.36, u = Math.cos(t) * a * f, v = Math.sin(t) * b * f, q = sh * (0.85 + R() * 0.3), wx = u * c - v * s, wz = u * s + v * c, l = Math.hypot(wx, wz) || 1;
+      F.push([x + wx, gy(x + wx, z + wz) - 0.12, z + wz]); S.push([x + wx * q, y + h * (1 + tx * Math.cos(t) + tz * Math.sin(t)), z + wz * q]); NF.push([wx / l * 0.8, 0.6, wz / l * 0.8]); NS.push([wx / l * 0.5, 0.866, wz / l * 0.5]); }
+    for (let k = 0; k < 5; k++) { const n = (k + 1) % 5; g.quadON(F[k], F[n], S[n], S[k], NF[k], NF[n], NS[n], NS[k], ins, col, col, shd, shd); }
+    for (const k of [1, 2, 3]) g.triON(S[0], S[k], S[k + 1], NS[0], NS[k], NS[k + 1], ins, top, top, top);
+  };
   const pairs = (a) => { const P = []; for (let k = 0; k + 1 < a.length; k += 2) P.push([a[k], a[k + 1]]); return P; };
   const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
   const lineD = (x, z, P) => { let b = 1e9; for (let k = 0; k + 1 < P.length; k++) b = Math.min(b, segD(x, z, P[k], P[k + 1])); return b; };
@@ -42,7 +52,7 @@
     const T = API.T, def = T.def, sk = def.sk || {}, R = rng(9133), st = { trail: 0, signs: 0, shrubs: 0, stones: 0, rocks: 0 };
     const dm = def.dem || { x0: -1e4, z0: -1e4, nx: 1e3, nz: 1e3, cell: 20 }, inDem = (x, z) => x > dm.x0 + 8 && z > dm.z0 + 8 && x < dm.x0 + dm.nx * dm.cell - 8 && z < dm.z0 + dm.nz * dm.cell - 8;
     const N = T.N, ringD = (x, z) => { let b = 1e9; for (let i = 0; i < N; i += 2) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < b) b = d; } return Math.sqrt(b); };
-    const gy = (x, z) => nrGround(x, z);
+    const gy = (x, z) => nrGround(x, z); const lump = lumpOn(gy);
     const roads = (sk.road || []).map((r) => ({ hw: r[1] / 20, P: pairs(r.slice(2)) }));
     const roadD = (x, z) => { let b = 1e9; for (const r of roads) b = Math.min(b, lineD(x, z, r.P) - r.hw); return b; };   // (to the nearest road's edge)
 
@@ -97,25 +107,20 @@
         const d = ringD(x, z); if (d < 30 || d > 230 || roadD(x, z) < 6 || lineD(x, z, TR) < 5 || onPiste(x, z) || excluded(x, z)) continue;
         for (let k = 0; k < n; k++) {
           const px = x + (R() - 0.5) * 3.2, pz = z + (R() - 0.5) * 3.2, r = 0.45 + R() * 0.6, h = 0.28 + R() * 0.22, g = scen.get(px, pz);
-          rock(g, px, gy(px, pz) + h * 0.3, pz, r, h, r * (0.7 + R() * 0.5), R() * Math.PI, SHRUB[Math.floor(R() * SHRUB.length)], R, 0.4); st.shrubs++;
+          { const w = r * (0.7 + R() * 0.5), a = R() * Math.PI, c = SHRUB[Math.floor(R() * SHRUB.length)]; lump(g, px, pz, r, w, h * 1.25, a, c, c, c.map((v) => v * 1.18), R, 0.6); } st.shrubs++;
         }
         if (u < 0.09) { const px = x + 1.8, pz = z - 1.2, r = 0.5 + R() * 0.7; rock(scen.get(px, pz), px, gy(px, pz) + r * 0.2, pz, r, r * 0.75, r * 0.9, R() * Math.PI, STONE, R, 0.3); st.stones++; }
       }
       // the outcrops: five cells in six, one to three low angular stones each, most of them under the snow (own random stream)
-      const RR = rng(60201);
-      // one stone: five corners in the snow and a short slanted ridge, seven flat faces (rock() has 28 to 33: too many vertices for the track's limit)
-      const crag = (g, x, z, r, rot, col) => {
-        const c = Math.cos(rot), s = Math.sin(rot), y = gy(x, z), P = (u, v, h) => { const px = x + u * c - v * s, pz = z + u * s + v * c; return [px, h == null ? gy(px, pz) - 0.12 : y + h, pz]; };
-        const B = [0, 1, 2, 3, 4].map((k) => { const t = (k + (RR() - 0.5) * 0.5) / 5 * Math.PI * 2, f = 0.85 + RR() * 0.35; return P(Math.cos(t) * r * 1.35 * f, Math.sin(t) * r * 0.85 * f); });
-        const h = r * (0.42 + RR() * 0.24), E = P(r * 0.55, (RR() - 0.5) * r * 0.4, h * (0.5 + RR() * 0.4)), W = P(-r * 0.4, (RR() - 0.5) * r * 0.4, h), ins = [x, y - 3, z];
-        [[B[0], B[1], E], [B[1], W, E], [B[1], B[2], W], [B[2], B[3], W], [B[3], B[4], W], [B[4], E, W], [B[4], B[0], E]].forEach((q, k) => { const f = [1, 1.1, 0.95, 0.84, 0.92, 1.08, 0.9][k]; g.triO(q[0], q[1], q[2], col.map((w) => w * f), ins); });
-      };
+      const RR = rng(60201), RS = rng(60202);
+      // one stone: a low lump, broad at the foot, broken off level or aslant at its shoulder, snow lying on top (rock() has 28 to 33 faces: too many)
+      const crag = (g, x, z, r, rot, col) => { lump(g, x, z, r * 1.2, r * 0.85, r * (0.36 + RS() * 0.2), rot, col, mix(col, CAP, 0.45), CAP, RS, 0.66); for (let k = 0; k < 14; k++) RR(); };   // (14 numbers of the places' own stream each, as before: the stones stay where they stood)
       for (let k = 0; k + 1 < EVO_ROCK.length; k += 2) {
         const x = EVO_ROCK[k] + (RR() - 0.5) * 9, z = EVO_ROCK[k + 1] + (RR() - 0.5) * 9, u = RR(), n = 1 + Math.floor(RR() * 3), a = RR() * Math.PI;
         if (u > 0.85 || !inDem(x, z)) continue;
         const d = ringD(x, z); if (d < 26 || d > 200 || roadD(x, z) < 6 || lineD(x, z, TR) < 5 || onPiste(x, z) || excluded(x, z)) continue;
         for (let q = 0; q < n; q++) {
-          const px = x + (RR() - 0.5) * 4.4, pz = z + (RR() - 0.5) * 4.4, r = 0.9 + RR() * RR() * 2.1, v = 0.8 + RR() * 0.35;
+          const px = x + (RR() - 0.5) * 4.4, pz = z + (RR() - 0.5) * 4.4, r = 0.8 + RR() * RR() * 1.5, v = 0.8 + RR() * 0.35;
           crag(scen.get(px, pz), px, pz, r, a + (RR() - 0.5) * 0.6, STONE.map((c) => c * v)); st.rocks++;
         }
       }
