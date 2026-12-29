@@ -7,6 +7,8 @@
 // elsewhere; the Eau Rouge brook under the road twice; the scenery data; a whole race on the autopilot (21 AI + the player), in the dry and
 // in the rain: every car to the finish, nobody off the road, nobody standing.
 //   node tests/spa.test.js
+// @run 20 s
+// @run with ^js/core\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');

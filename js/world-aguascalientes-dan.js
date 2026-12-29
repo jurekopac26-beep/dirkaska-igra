@@ -4,7 +4,8 @@
    ambulance with a red band, a red fire engine, an orange civil-protection pick-up, each with its light bar) by the pit exit and at the
    far end; the infield road course shut where it meets the oval (a row of water-filled barriers, cones); on the outside between the
    open stand and the main grandstand and past its end the food canopies, portable toilets and steel crowd fences; marshals in hi-vis
-   behind the inner wall at the four corners. No lettering, no emblems, no names. Everything is static scenery in the builder's chunks
+   behind the inner wall at the four corners; after two corners, behind the outer wall, a flatbed recovery truck and the medical car (28. 12.:
+   the shared builder's plain boxes are left out here, LK.recov). No lettering, no emblems, no names. Everything is static scenery in the builder's chunks
    (no new material, no new draw call) and stands at or beyond the barrier line, off the pads and the landmarks (excluded): out of the
    cars' reach, nothing here collides. The people go into the builder's instanced crowd as staff. Own random stream.
    AG_DAN: 1 all of it (the default: option 1, chosen on the decision page 14. 12.), 2 only the safety cars, the closures and the marshals (B, 9. 12.), 0 none. */
@@ -43,16 +44,44 @@
     const staff = (x, z, fx, fz, col, pose) => crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose == null ? 0 : pose }, 1);
 
     /* ---- the pieces ---- */
+    // (28. 12., the vehicles up close, an estimate:) a side view, a convex outline [[u, h], ...], as wide as 2 hw across; cols: each edge's own colour
+    const prof = (g, F, y, pts, hw, col, cols) => {
+      const n = pts.length, cu = pts.reduce((a, p) => a + p[0], 0) / n, ch = pts.reduce((a, p) => a + p[1], 0) / n, P = (u, h, v) => { const [px, pz] = F(u, v); return [px, y + h, pz]; }, mid = P(cu, ch, 0);
+      pts.forEach((a, i) => { const b = pts[(i + 1) % n], c = cols && cols[i]; if (c === null) return; g.quadO(P(a[0], a[1], -hw), P(b[0], b[1], -hw), P(b[0], b[1], hw), P(a[0], a[1], hw), c || col, mid); });   // (null: an edge nobody sees)
+      for (const v of [-hw, hw]) for (let i = 1; i + 1 < n; i++) g.triO(P(pts[0][0], pts[0][1], v), P(pts[i][0], pts[i][1], v), P(pts[i + 1][0], pts[i + 1][1], v), lite(col, 0.92), mid);
+    };
+    // flat parts just off a body: on its long side (v = +-) from (u0, h0) to (u1, h1), and on its end across (at u, facing e)
+    const onSides = (g, F, y, u0, u1, h0, h1, hv, col) => { for (const v of [-hv, hv]) { const P = (u, h) => { const [px, pz] = F(u, v); return [px, y + h, pz]; }, [ix, iz] = F((u0 + u1) / 2, 0); g.quadO(P(u0, h0), P(u1, h0), P(u1, h1), P(u0, h1), col, [ix, y + (h0 + h1) / 2, iz]); } };
+    const onEnd = (g, F, y, u, e, v0, v1, h0, h1, col) => { const P = (v, h) => { const [px, pz] = F(u, v); return [px, y + h, pz]; }, [ix, iz] = F(u - e, (v0 + v1) / 2); g.quadO(P(v0, h0), P(v1, h0), P(v1, h1), P(v0, h1), col, [ix, y + (h0 + h1) / 2, iz]); };
+    const TYRE = [0.13, 0.13, 0.14], RIM = [0.6, 0.62, 0.65];
+    const axle = (g, F, y, rot, u, r, hv, flat) => {   // an axle's two wheels: round tyres with a rim, their treads as one dark block between them
+      if (!flat) { const [bx, bz] = F(u, 0); box(g, bx, y + r * 0.12, bz, r * 1.5, r * 1.7, hv * 2 - 0.04, rot, TYRE, null, true); }
+      for (const v of [-hv, hv]) for (const [k, q, n, col] of [[1, 0, 8, TYRE], [0.56, 0.012, 6, RIM]]) {
+        const P = (i) => { const a = (i + 0.5) * 2 * PI / n, [px, pz] = F(u + Math.cos(a) * r * k, v + Math.sign(v) * q); return [px, y + r + Math.sin(a) * r * k, pz]; }, [ix, iz] = F(u, 0), p0 = P(0);
+        for (let i = 1; i + 1 < n; i++) g.triO(p0, P(i), P(i + 1), col, [ix, y + r, iz]); }
+    };
     const lightBar = (g, x, y, z, rot, w) => { box(g, x, y, z, 0.24, 0.12, w, rot, [0.9, 0.9, 0.92], RED, true); const F = frame(x, z, rot), [bx, bz] = F(0, w * 0.3); box(g, bx, y + 0.01, bz, 0.22, 0.12, w * 0.32, rot, LBLUE, LBLUE, true); };
-    // a team's hauler: a box trailer on its tandem axles, the tractor's cab ahead of it; front +u along rot, (x, z) the middle
-    const hauler = (x, z, rot, col) => {
-      const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 3) + 0.02, cab = lite(col, 1.04), side = lite(col, 0.9);
-      { const [cx, cz] = F(-1.6, 0); box(g, cx, y + 1.15, cz, 13.6, 2.95, 2.55, rot, side, col); }   // the trailer
-      { const [cx, cz] = F(-1.6, 0); box(g, cx, y + 1.0, cz, 13.4, 0.16, 2.5, rot, lite(col, 0.75), null, true); }   // its chassis rail
-      for (const u of [-7.3, -6.1, 3.6, 5.3]) { const [wx, wz] = F(u, 0); box(g, wx, y, wz, 1.0, 1.0, 2.5, rot, DARK, DARK, true); }   // the wheels
-      { const [cx, cz] = F(5.6, 0); box(g, cx, y + 0.55, cz, 3.0, 1.0, 2.5, rot, lite(col, 0.8), null, true); }   // the tractor's frame under the trailer's nose
-      { const [cx, cz] = F(7.0, 0); box(g, cx, y + 0.95, cz, 2.3, 2.6, 2.5, rot, cab, lite(cab, 1.05)); box(g, cx + Math.cos(rot) * 1.16, y + 2.15, cz + Math.sin(rot) * 1.16, 0.06, 1.05, 2.2, rot, GLASS, null, true); }   // the cab, its windscreen
-      { const [cx, cz] = F(8.4, 0); box(g, cx, y + 0.6, cz, 0.6, 1.0, 2.45, rot, lite(col, 0.85), null, true); }   // the bonnet's nose
+    // a team's hauler: a box trailer (its panels' seams, rails, a plain stripe in the crew's colour, two rear doors, tail lights) on two axles, and a
+    // tractor with a sleeper cab and a bonnet ahead of it, as on Mexican roads; front +u along rot, (x, z) the middle
+    const hauler = (x, z, rot, col, acc) => {
+      const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 3) + 0.02, side = lite(col, 0.9), seam = lite(col, 0.62), cab = lite(col, 1.02), ALU = [0.76, 0.78, 0.8];
+      { const [cx, cz] = F(-2.1, 0); box(g, cx, y + 1.15, cz, 13.6, 2.85, 2.55, rot, side, col); box(g, cx, y + 0.98, cz, 13.5, 0.18, 2.4, rot, DARK, null, true); }   // the trailer, its frame
+      onSides(g, F, y, -8.9, 4.7, 1.15, 1.3, 1.29, ALU); onSides(g, F, y, -8.9, 4.7, 3.88, 4.0, 1.29, ALU);   // its bottom and top rails
+      onSides(g, F, y, -8.8, 4.6, 1.75, 2.12, 1.285, acc);
+      for (let u = -7.2; u < 4; u += 2.4) onSides(g, F, y, u - 0.02, u + 0.02, 1.3, 3.88, 1.295, seam);
+      onEnd(g, F, y, -8.92, -1, -1.22, -0.03, 1.25, 3.9, lite(col, 0.97)); onEnd(g, F, y, -8.92, -1, 0.03, 1.22, 1.25, 3.9, lite(col, 0.97));   // the doors, their lock rods
+      for (const v of [-0.75, -0.22, 0.22, 0.75]) onEnd(g, F, y, -8.94, -1, v - 0.025, v + 0.025, 1.2, 3.95, STEEL);
+      for (const v of [-1, 1]) onEnd(g, F, y, -8.93, -1, v - 0.16, v + 0.16, 1.0, 1.12, [0.75, 0.08, 0.07]);
+      onEnd(g, F, y, -8.85, -1, -1.15, 1.15, 0.5, 0.64, STEEL);   // the bumper bar
+      for (const u of [-7.3, -6.1]) axle(g, F, y, rot, u, 0.5, 1.24, true);   // (flat: no tread, hidden under the trailer)
+      { const [cx, cz] = F(5.6, 0); box(g, cx, y + 0.55, cz, 5.6, 0.4, 1.1, rot, DARK, null, true); }   // the tractor's frame
+      for (const u of [3.2, 4.4, 8.0]) axle(g, F, y, rot, u, 0.5, 1.2, u < 8);
+      prof(g, F, y, [[5.2, 0.75], [7.3, 0.75], [7.3, 1.9], [6.95, 2.75], [6.2, 3.3], [5.2, 3.35]], 1.18, cab, [null, 0, GLASS, 0, lite(cab, 1.05)]);   // the sleeper cab, its windscreen
+      onSides(g, F, y, 6.35, 7.0, 1.85, 2.5, 1.2, GLASS); onSides(g, F, y, 5.2, 7.3, 1.1, 1.32, 1.2, acc);
+      prof(g, F, y, [[7.3, 0.7], [8.85, 0.7], [8.9, 1.55], [7.3, 1.85]], 0.92, cab, [null, [0.3, 0.31, 0.33]]);   // the bonnet, its grille
+      onEnd(g, F, y, 8.96, 1, -1.15, 1.15, 0.42, 0.75, ALU);
+      for (const v of [-0.78, 0.78]) onEnd(g, F, y, 8.92, 1, v - 0.13, v + 0.13, 0.95, 1.2, [0.95, 0.95, 0.88]);
+      for (const v of [-1.05, 1.05]) { const [fx, fz] = F(8.0, v); box(g, fx, y + 1.02, fz, 1.25, 0.12, 0.34, rot, cab, null, true); const [tx, tz] = F(5.9, v); box(g, tx, y + 0.45, tz, 1.3, 0.55, 0.45, rot, ALU, null, true); if (v > 0) { const [ex, ez] = F(5.1, v); box(g, ex, y + 1.0, ez, 0.14, 2.75, 0.14, rot, ALU, null, true); } }   // wings, tanks, the exhaust
     };
     // the hauler's awning: a flat roof off its side on two poles, v on the side
     const awning = (x, z, rot, v) => { const g = G(x, z), F = frame(x, z, rot), y = gy(x, z), s = Math.sign(v);
@@ -72,19 +101,53 @@
       for (const u of [-1.22, 1.22]) { const [px, pz] = F(u, 0); box(g, px, y, pz, 0.05, 1.1, 0.05, rot, STEEL, null, true); const [fx, fz] = F(u * 0.8, 0); box(g, fx, y, fz, 0.06, 0.05, 0.6, rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const [px, pz] = F(k * 0.3, 0); box(g, px, y + 0.2, pz, 0.03, 0.86, 0.03, rot, STEEL, null, true); }
     };
-    const waterBarrier = (x, z, rot, k) => { const g = G(x, z), c = k % 2 ? WHITE : ORANGE, y = lowY(x, z, 0.9) - 0.03, t = gy(x, z);   // water-filled, orange and white in turn
-      box(g, x, y, z, 1.96, 0.55 + t - y, 0.5, rot, c, null, true); box(g, x, t + 0.5, z, 1.96, 0.3, 0.3, rot, c, lite(c, 1.05), true); };
+    // water-filled, orange and white in turn: a wide foot, sloped sides, a narrow top; each put down by hand, a little askew
+    const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+    const waterBarrier = (x0, z0, rot0, k) => { const c = lite(k % 2 ? WHITE : ORANGE, 0.94 + 0.08 * hsh(x0 + k)), j = (hsh(x0 * 3 + k * 7) - 0.5) * 0.18, rot = rot0 + (hsh(z0 + k * 3) - 0.5) * 0.11, x = x0 - Math.sin(rot0) * j, z = z0 + Math.cos(rot0) * j;
+      const g = G(x, z), y = gy(x, z) - 0.02, F = frame(x, z, rot + PI / 2);
+      prof(g, F, y, [[-0.29, -0.06], [0.29, -0.06], [0.29, 0.2], [-0.29, 0.2]], 0.92, c, [null]); prof(g, F, y, [[-0.27, 0.2], [0.27, 0.2], [0.11, 0.46], [0.09, 0.92], [-0.09, 0.92], [-0.11, 0.46]], 0.9, c, [null, 0, lite(c, 0.95), lite(c, 1.08), lite(c, 0.95)]);
+      for (const v of [-0.5, 0.5]) { const [px, pz] = F(0, v); box(g, px, y + 0.05, pz, 0.26, 0.13, 0.6, rot, [0.3, 0.14, 0.05].map((q, i) => k % 2 ? 0.42 : q), null, true); } };   // (the forklift's slots)
     const trafficCone = (x, z) => { const g = G(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
     const ambulance = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 2.4) + 0.02, F = frame(x, z, rot);   // white, a red band, the light bar
-      parkedCar(g, x, y, z, rot, WHITE, 4); box(g, x, y + 0.95, z, 4.62, 0.2, 1.84, rot, RED, null, true); const [lx, lz] = F(1.2, 0); lightBar(g, lx, y + 1.95, lz, rot, 1.3); };
+      parkedCar(g, x, y, z, rot, WHITE, 4); onSides(g, F, y, -2.1, 1.95, 0.74, 0.9, 0.97, RED); onSides(g, F, y, -2.1, 0.9, 1.05, 1.72, 0.9, WHITE); onSides(g, F, y, -2.1, 0.9, 1.6, 1.66, 0.91, RED); for (const u of [-0.75, 0.55]) onSides(g, F, y, u - 0.015, u + 0.015, 0.5, 1.7, 0.975, [0.5, 0.5, 0.5]); const [lx, lz] = F(1.2, 0); lightBar(g, lx, y + 1.95, lz, rot, 1.3); };
     const fireTruck = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 3.5) + 0.02, F = frame(x, z, rot);   // red, the lockers' silver doors, a white band, the light bar
-      for (const u of [-2.4, -1.1, 2.6]) { const [wx, wz] = F(u, 0); box(g, wx, y, wz, 1.05, 1.05, 2.45, rot, DARK, DARK, true); }
+      for (const u of [-2.6, 2.6]) axle(g, F, y, rot, u, 0.52, 1.265);
       { const [bx, bz] = F(-1.1, 0); box(g, bx, y + 0.75, bz, 5.2, 2.35, 2.5, rot, RED, lite(RED, 1.1)); box(g, bx, y + 1.0, bz, 4.6, 1.4, 2.54, rot, [0.72, 0.74, 0.76], null, true); box(g, bx, y + 2.4, bz, 5.0, 0.18, 2.52, rot, WHITE, null, true); }
-      { const [cx, cz] = F(2.75, 0); box(g, cx, y + 0.75, cz, 2.4, 2.25, 2.5, rot, RED, lite(RED, 1.1)); const [wx, wz] = F(3.96, 0); box(g, wx, y + 1.8, wz, 0.06, 0.95, 2.2, rot, GLASS, null, true);
+      for (const u of [-2.6, -1.1, 0.4]) onSides(g, F, y, u - 0.03, u + 0.03, 1.0, 2.4, 1.285, [0.42, 0.43, 0.45]);   // (the lockers' posts, the ladder on the roof)
+      { for (const v of [0.25, 0.75]) { const [px, pz] = F(-1.0, v); box(g, px, y + 3.14, pz, 4.4, 0.07, 0.07, rot, STEEL, null, true); } for (let u = -3; u <= 1; u += 0.5) { const [px, pz] = F(u, 0.5); box(g, px, y + 3.15, pz, 0.05, 0.05, 0.5, rot, STEEL, null, true); } }
+      { prof(g, F, y, [[1.6, 0.7], [3.95, 0.7], [3.95, 1.75], [3.7, 2.8], [3.45, 3.0], [1.6, 3.0]], 1.25, RED, [null, 0, GLASS, 0, lite(RED, 1.1), null]);   // the cab, its windscreen and side windows, bumper and lamps
+        onSides(g, F, y, 2.75, 3.6, 1.8, 2.6, 1.27, GLASS); onSides(g, F, y, 1.75, 2.55, 1.8, 2.6, 1.27, GLASS); onEnd(g, F, y, 3.99, 1, -1.22, 1.22, 0.6, 0.95, WHITE); for (const v of [-0.95, 0.95]) onEnd(g, F, y, 3.98, 1, v - 0.18, v + 0.18, 1.1, 1.3, [0.95, 0.95, 0.88]);
         const [lx, lz] = F(2.6, 0); lightBar(g, lx, y + 3.0, lz, rot, 2.0); }
     };
     const civil = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 2.4) + 0.02, F = frame(x, z, rot), [lx, lz] = F(0.35, 0);   // the civil protection's orange pick-up, its light bar
       parkedCar(g, x, y, z, rot, [0.95, 0.5, 0.12], 5); box(g, lx, y + 1.62, lz, 0.24, 0.12, 1.3, rot, [0.9, 0.9, 0.92], ORANGE, true); };
+
+    // the recovery truck: a flatbed with a white cab, steel deck and bulkhead, the winch, an amber beacon bar; front +u along rot
+    const AMBER = [0.98, 0.6, 0.08], DECK = [0.5, 0.52, 0.55];
+    const flatbed = (x, z, rot) => { const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 3) + 0.02;
+      for (const u of [-2.6, 3.0]) axle(g, F, y, rot, u, 0.48, 1.16);
+      { const [cx, cz] = F(-0.2, 0); box(g, cx, y + 0.5, cz, 7.6, 0.42, 1.0, rot, DARK, null, true); }   // the frame
+      { const [cx, cz] = F(-1.5, 0); box(g, cx, y + 1.02, cz, 5.9, 0.14, 2.4, rot, AMBER, DECK); }   // the deck: its long ribs, the raised edges, the bulkhead with its uprights
+      for (const v of [-0.6, 0, 0.6]) { const [cx, cz] = F(-1.5, v); box(g, cx, y + 1.16, cz, 5.7, 0.025, 0.07, rot, lite(DECK, 0.7), lite(DECK, 0.7), true); }
+      for (const v of [-1.15, 1.15]) { const [cx, cz] = F(-1.5, v); box(g, cx, y + 1.16, cz, 5.9, 0.1, 0.09, rot, AMBER, null, true); }
+      { const [cx, cz] = F(1.38, 0); box(g, cx, y + 1.16, cz, 0.1, 0.28, 2.3, rot, STEEL, null, true); box(g, cx, y + 1.95, cz, 0.1, 0.12, 2.3, rot, STEEL, null, true); for (const v of [-1.08, -0.4, 0.4, 1.08]) { const [px, pz] = F(1.38, v); box(g, px, y + 1.4, pz, 0.08, 0.58, 0.08, rot, STEEL, null, true); } }
+      { const [cx, cz] = F(1.0, 0); box(g, cx, y + 1.16, cz, 0.42, 0.3, 0.8, rot, DARK, [0.34, 0.35, 0.37], true); }   // the winch
+      for (const v of [-0.95, 0.95]) { const [cx, cz] = F(-0.4, v); box(g, cx, y + 0.45, cz, 1.7, 0.5, 0.36, rot, STEEL, null, true); }   // the lockers under the deck
+      for (const v of [-0.95, 0.95]) onEnd(g, F, y, -4.47, -1, v - 0.17, v + 0.17, 0.86, 1.0, [0.78, 0.08, 0.07]);
+      prof(g, F, y, [[1.55, 0.6], [3.35, 0.6], [3.35, 1.5], [2.95, 2.35], [2.75, 2.45], [1.55, 2.45]], 1.08, WHITE, [null, 0, GLASS]);   // the cab, the bonnet
+      onSides(g, F, y, 1.85, 2.85, 1.5, 2.22, 1.1, GLASS); onSides(g, F, y, 1.6, 4.25, 0.98, 1.12, 1.1, AMBER);
+      prof(g, F, y, [[3.35, 0.6], [4.3, 0.6], [4.35, 1.2], [3.35, 1.48]], 1.08, WHITE, [null, [0.3, 0.31, 0.33]]);
+      onEnd(g, F, y, 4.4, 1, -1.1, 1.1, 0.42, 0.66, STEEL); for (const v of [-0.85, 0.85]) onEnd(g, F, y, 4.38, 1, v - 0.16, v + 0.16, 0.85, 1.06, [0.95, 0.95, 0.88]);
+      { const [cx, cz] = F(2.2, 0); box(g, cx, y + 2.47, cz, 0.28, 0.13, 1.5, rot, AMBER, lite(AMBER, 1.1), true); } };
+    const medical = (x, z, rot) => { const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 2) + 0.02;   // the medical car: a white estate on high wheels, a red band and a thin yellow line, the light bar
+      parkedCar(g, x, y, z, rot, WHITE, 3); onSides(g, F, y, -1.95, 1.9, 0.6, 0.76, 0.965, RED); onSides(g, F, y, -1.95, 1.9, 0.79, 0.84, 0.965, [0.95, 0.8, 0.12]); const [lx, lz] = F(-0.1, 0); lightBar(g, lx, y + 1.62, lz, rot, 1.1); };
+
+    /* ---- the recovery truck and the medical car, after Turns 1 and 3 behind the outer wall (the places of the shared builder's, LK.recov) ---- */
+    for (const k of [0, 2]) { const t = (def.turns || [])[k]; if (!t) continue;
+      const i0 = T.nearestIdx(t[0], t[1]), side = T.k[i0] > 0 ? -1 : 1, s2 = i0 * T.ds + 70, i2 = T.idx(s2), [x, z] = atSf(s2, side * ((side > 0 ? T.br[i2] : T.bl[i2]) + 5)), rot = T.hd[i2], c = Math.cos(rot), s = Math.sin(rot);
+      if (excluded(x, z)) continue;
+      flatbed(x, z, rot); if (!excluded(x - c * 9, z - s * 9)) medical(x - c * 9, z - s * 9, rot);
+      exclPush(x - c * 3, z - s * 3, 9); CR.avoid(x - c * 3, z - s * 3, 7); mine.push([x - c * 3, z - s * 3, 8]); }
 
     const full = AG_DAN === 1;
     let people = 0;
@@ -100,7 +163,7 @@
           const v = 3.1 * (k % 2 ? 1 : -1), F = frame(mx, mz, rot), [ax, az] = F(-2, v * 1.1);
           if (!clear(ax, az, 1.6)) continue;
           claim(mx, mz, rot, 18, 2.8); keep(ax, az, 1.8);
-          hauler(mx, mz, rot, HAUL[k % HAUL.length]); awning(mx, mz, rot, v);
+          hauler(mx, mz, rot, HAUL[k % HAUL.length], TENT[(k * 2 + 1) % TENT.length]); awning(mx, mz, rot, v);
           const [cx, cz] = F(-9.5, v * 1.3); if (clear(cx, cz, 1.8)) { keep(cx, cz, 1.8); canopy(cx, cz, rot, TENT[k % TENT.length]); }
           const tc = CREW[k % CREW.length];
           { const [px, pz] = F(-3 + R() * 2, v * 1.2); if (staff(px, pz, -Math.cos(rot), -Math.sin(rot), tc, 0)) people++; }

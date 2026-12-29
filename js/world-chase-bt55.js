@@ -52,7 +52,7 @@
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
     const hV = (i0) => (x, z) => { const q = near(x, z), j = q.i >= 0 && gap(q.i, i0, N) < 12 ? q.i : i0, sd = q.lat >= 0 ? 1 : -1; return hAt(j, sd, Math.abs(q.lat)); };
     const st = { zaplate: 0, sopi: 0, pas: 0 };
-    { const R = rng(L.seed), soft = softScen(root, matV), step = L.step;
+    { const R = rng(L.seed), soft = softScen(root, matV), tla = L.fade && BT.fadeSoil ? BT.fadeSoil(root) : null, step = L.step;
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) { if (L.skipI && L.skipI(i * ds, sd)) continue;
         if (pit(i, sd) || ro(i, sd)) continue;
         const bar = sd > 0 ? T.br[i] : T.bl[i], e0 = w + (T.curb && T.curb[i] ? cw : 0.05) + 0.5, e1 = bar - 0.45, g = hV(i);
@@ -63,14 +63,14 @@
           if (r0 > L.share) continue;
           const Pp = L.verge(R, o, e0, e1, c, x, z); if (!Pp) continue;
           const rr = Math.min(Pp.r, (e1 - e0) * 0.5, o - e0 + 0.4, e1 - o + 0.4);
-          if (rr > 0.3 && own(x, z)) { soil(soft, g, x, z, rr, Pp.col, R, 0.04, L.vergeK); st.zaplate++; }
+          if (rr > 0.3 && own(x, z)) { if (tla) tla.add(g, x, z, rr, Pp.col, R, 0.04, L.vergeK); else soil(soft, g, x, z, rr, Pp.col, R, 0.04, L.vergeK); st.zaplate++; }
         }
         if (R() < L.foot) { const o = bar - 0.35 - R() * 0.35, [x, z] = at(i, sd, o, (R() - 0.5) * 2.6);
           if (own(x, z)) { const h = R(); tuft(soft.get(x, z), x, g(x, z), z, 0.22 + h * 0.16, 0.26 + h * 0.24, T_(R, c === 1 ? L.tuftW : L.tuft), R, 5); st.sopi++; } }
       }
-      soft.done(); }
+      soft.done(); if (tla) tla.done(); }
     // past the fences, L.from to L.to m: wide low patches (larger the farther), so the ground reads as ground out to the horizon
-    { const R = rng(L.seed + 1), soft = softScen(root, matV), step = L.farStep;
+    { const R = rng(L.seed + 1), soft = softScen(root, matV), tla = L.fade && BT.fadeSoil ? BT.fadeSoil(root) : null, step = L.farStep;
       const slope = (x, z) => { const d = 1.0, a = gT(x + d, z) - gT(x - d, z), b = gT(x, z + d) - gT(x, z - d); return Math.hypot(a, b) / (2 * d); };
       for (let i = 0; i < N; i += Math.max(1, Math.round(step / ds))) for (const sd of [-1, 1]) { if (L.skipI && L.skipI(i * ds, sd)) continue;
         const r0 = R(), r1 = R(), r2 = R(); if (r0 > L.farShare) continue;
@@ -80,9 +80,9 @@
         const y = gT(x, z); if (!(y > T.hy[i] - L.drop) || slope(x, z) > 1.0) continue;
         const c = lc ? lc(x, z) : 0; if (skip(c) || (L.wet && L.wet(x, z))) continue;
         const Pp = L.far(R, o - bar, c, 1 + 0.6 * Math.min(1, (o - bar - L.from) / (L.to - L.from)), x, z); if (!Pp) continue;
-        soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06, L.farK); st.pas++;
+        if (tla) tla.add(gT, x, z, Pp.r, Pp.col, R, 0.06, L.farK); else soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06, L.farK); st.pas++;
       }
-      soft.done(); }
+      soft.done(); if (tla) tla.done(); }
     return st;
   };
 
@@ -93,7 +93,7 @@
     palmF: [[0.22, 0.25, 0.13], [0.26, 0.28, 0.15]], frond: [[0.42, 0.34, 0.2], [0.47, 0.38, 0.23]], under: [[0.17, 0.27, 0.12], [0.2, 0.3, 0.14]],
     tuft: [[0.3, 0.46, 0.18], [0.4, 0.52, 0.24]], tuftW: [[0.22, 0.38, 0.14], [0.28, 0.42, 0.18]],
   };
-  const LSP = { seed: 55101, step: 9.0, share: 0.4, foot: 0.05, farStep: 14, farShare: 0.4, from: 16, to: 60, drop: 8,
+  const LSP = { seed: 55101, fade: true, step: 9.0, share: 0.4, foot: 0.05, farStep: 14, farShare: 0.4, from: 16, to: 60, drop: 8,
     verge: (R, o, e0, e1, c) => { const u = R(), lip = o > e1 - 1.2;
       return lip && u < 0.1 ? P(R, SP.worn, 1, 0.45, 0.5) : u < 0.34 ? P(R, SP.lush, 1, 0.8, 1.2) : u < 0.7 ? P(R, SP.mown, 1, 0.8, 1.2) : u < 0.88 ? P(R, SP.wet, 1, 0.7, 1.0) : P(R, SP.lawn, 1, 0.8, 1.0); },
     tuft: SP.tuft, tuftW: SP.tuftW,

@@ -193,6 +193,40 @@ Hitrost pri nizki, različica 7 → krog 9, ista naprava, programsko risanje: po
 
 Slike (dan in dež; `main` proti novemu in različica 7 proti novemu): veja `slike/monaco-2712`.
 
+## Videz 9 (28. 12. 2026): ploščad ob progi
+
+Samo `js/world-monaco.js`; trasa, višine in skupne datoteke so enake. Osnova so OpenStreetMap (tlak, obala, parkirna mesta) in ta dokument. **Kaj stoji na ploščadi, je ocena**: primerjave s fotografijami ni bilo (Wikimedia Commons je zavrnil poizvedbe, Openverse iz tega okolja ni dosegljiv).
+
+Najšibkejša mesta iz kamere za avtom in popravek:
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 0 m, 3000 m desno | enaki beli šotori, razmetana oprema | tri vrste šotorov v vrstah, vsak pas ima svojo barvo zavese |
+| 1200 m levo | ograje in korita vsaksebi | ograje v skupinah, manj korit |
+| 1400 m desno | osem enakih šotorov | progaste tende spredaj, dolgi šotori zadaj |
+| 1400 m levo, 2000 m | raztreseni avti, zeleni in rumeni | vrste parkirnih mest, na asfaltu z belimi črtami |
+| 2200 m, 2400 m levo | gola ploščad ob morju | palme v tlaku z rešetko, klopi proti vodi |
+| 2400 m desno | žive meje na asfaltu | parkirna vrsta; bližnji del je še precej prazen |
+| 2800 m | oprema brez reda | šotori in oprema vzporedno s progo |
+| vsa proga, jesen in zima | zelen kombi lisast | barve avtov so zunaj odtenkov, ki jih letni časi berejo kot rastje |
+
+Avti, ki so od pregrade oddaljeni več kot 9 m, so poenostavljeni; drogovi šotorov so ena ploskev.
+
+**Meritve** (`tests/browser/perf.test.mjs --h0`, povprečje, v oklepaju največ; dirka se od zagona do zagona malo razlikuje):
+
+| | prej | potem |
+|---|---|---|
+| NIZKA, klici na sličico | 173 (206) | 173 (206) |
+| NIZKA, tisoč oglišč | 582 (748) | 591 (759) |
+| VISOKA, klici na sličico | 226 (260) | 227 (262) |
+| VISOKA, tisoč oglišč | 707 (871) | 710 (898) |
+
+Čas JS na sličico (NIZKA, trije izmenični poskusi): prej 2,35–2,63 ms, potem 2,38–2,55 ms, torej enako v mejah šuma. Časa grafičnega čipa na pravem telefonu nismo merili. VISOKA je tik pod mejo 900 tisoč oglišč, zato na ploščadi ni prostora za nove predmete.
+
+**Testi**: povezani testi v Node 7 od 7 zeleni; v brskalniku 13 od 14. Rdeč je `tests/browser/world.test.mjs`: posnetek sveta se zaradi novega videza razlikuje (trkalni predmeti in tla so enaki), osveži se v `golden` ob združitvi. `tests/vzmetenje.test.js` (`PROGE=monaco:asfalt`) ima 6 rdečih od 37, enako kot prej: za robnikom je povsod trd tlak in pregrada na 0,4 m, zato mehke podlage, ki jo test pričakuje, na tej progi ni. Popravek sodi v skupni test.
+
+**Ostane**: rdeče-beli robniki skoraj v vseh ovinkih; bled pas ob robu obale 1660–1700 m; 2400 m desno; povsod enaka ograja; morje ponoči na 2200 m.
+
 ## Običajna proga (28. 12. 2026)
 
 Uporabnik je 28. 12. 2026 odločil: »Monaco gre v igro«. Oznaka `test: true` je odstranjena. Oblika proge, `recId` in enačbe vožnje so enaki; golden prevoženih dirk na drugih progah je nespremenjen.

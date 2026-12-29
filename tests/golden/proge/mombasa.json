@@ -1,21 +1,21 @@
 {
  "sim": {
   "mombasa/race/cs": {
-   "digest": "10932b809d4a755adf1b24e7",
-   "lead": 2203,
+   "digest": "757ff9759fe9095bc1456603",
+   "lead": 2195.8,
    "car0": [
-    1372.28,
-    1068.6
+    1386.03,
+    886.08
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0.06,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "mombasa/demo/cs": {
-   "digest": "a41c96c937a3758f61136f39",
+   "digest": "5ff11fb4ad9c01e66d0c1b35",
    "lead": 2335.5,
    "car0": [
     1216.46,
@@ -29,11 +29,11 @@
    }
   },
   "mombasa/upg/cs": {
-   "digest": "34d434c1a6aee5a3c11e6cc0",
+   "digest": "37098d244b836f082a011248",
    "lead": 2310.1,
    "car0": [
-    1268.31,
-    1156.44
+    1268.19,
+    1156.45
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "mombasa/crash/cs": {
-   "digest": "b16b302dde8136044644c4a1",
-   "lead": 2196.6,
+   "digest": "2700f5cb4ae7d2a4c6a9d3d5",
+   "lead": 2195.8,
    "car0": [
-    1383.26,
-    1018.37
+    1386.77,
+    972.86
    ],
    "cover": {
-    "dmg": 0.47,
-    "loose": 3,
+    "dmg": 0.45,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "mombasa/formula/cs": {
-   "digest": "3f84d7b08376c55a4f2aebe1",
-   "lead": 2495.5,
+   "digest": "2c6c15bf4df707b86c5054b5",
+   "lead": 2490.4,
    "car0": [
-    1168.07,
-    1112.07
+    1170.13,
+    1114.16
    ],
    "cover": {
     "dmg": 1,
-    "loose": 7,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "mombasa/lm/cs": {
-   "digest": "04963a032e248b78183cc3b8",
-   "lead": 2464.7,
+   "digest": "0d990768bb739d080629f8a5",
+   "lead": 2453.2,
    "car0": [
-    1191.4,
-    1131.48
+    1258.09,
+    1156.83
    ],
    "cover": {
-    "dmg": 0.92,
-    "loose": 4,
+    "dmg": 1,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "mombasa/car/cs": {
-   "digest": "43c7ff88567c860502ed7df4",
-   "lead": 2192.7,
+   "digest": "bc1bb82211f3368a5b91949c",
+   "lead": 2191.4,
    "car0": [
-    1380.81,
-    899.46
+    1378.43,
+    862.7
    ],
    "cover": {
-    "dmg": 0.55,
-    "loose": 4,
+    "dmg": 0.57,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "mombasa/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 87.43,
+   "winner": 87.35,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b1bd9f36c689f2ef7d346d51"
+   "digest": "49ca77e6df374ef5ff29d60f"
   },
   "mombasa/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 100.95,
+   "winner": 101.02,
    "spins": 0,
-   "walls": 4,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "79346eac6a1168e0d5ddd447"
+   "digest": "302e7417d3dd18c96cca74bf"
   },
   "mombasa/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 74.86,
+   "winner": 74.3,
    "spins": 0,
-   "walls": 3,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0bb248fd06c9b4f46f1cbdba"
+   "digest": "b024e235e1bae530e2d6ca32"
   },
   "mombasa/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 75.24,
+   "winner": 75.27,
    "spins": 0,
-   "walls": 8,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "2d34e2e2505fe48ee5aadebf"
+   "digest": "c0fa8ae3f9767a8bbc1c7462"
   },
   "mombasa/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 87.5,
-   "spins": 0,
+   "winner": 87.66,
+   "spins": 2,
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "1340e19e4c0d8369cc42db7a"
+   "digest": "cc41660a3a5fe4bb70fd832a"
   }
  },
  "world": {

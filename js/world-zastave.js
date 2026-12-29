@@ -83,7 +83,7 @@
     'float zwG = zwU * (1.6 - 0.6 * zwU), zwW = sin(zwP) + 0.3 * sin(zwQ), zwD = zwA * zwG * zwW;',   // (out of the plane: none at the pole, growing to the free end)
     'float zwS = zwA * ((1.6 - 1.2 * zwU) * zwW - zwG * (8.5 * cos(zwP) + 4.2 * cos(zwQ))) / zwL;',   // (its slope along the cloth, per metre)
     'vec3 zwN = normalize(vec3(objectNormal.x, 0.0, objectNormal.z)), zwF = vec3(zwN.z, 0.0, -zwN.x);',
-    'objectNormal = normalize(zwN - zwF * zwS);'].join('\n');
+    'objectNormal = normalize(zwF * zwS - zwN);'].join('\n');   // (turned round: the cloth's and the emblems' triangles face away from the plane normal the geometry holds, so the material's front was lit as the back: the side in the sun dark, the side in the shade bright)
   const VS_BEGIN = ['#include <begin_vertex>',
     'transformed += zwN * zwD - zwF * (0.5 * zwD * zwD / zwL);',   // (a wave out of the plane pulls the free end in a little)
     'transformed.y -= (0.55 + 0.45 * zwW) * zwA * 0.3 * zwU * zwU;',   // (and it sags as it swings)
@@ -145,7 +145,7 @@
           P.push(x + c * W * u, y - H * fv - u * u * 0.08 * H, z + s * W * u); N.push(-s, 0, c); C.push(col[0], col[1], col[2]); F.push(u, ph, A, W);
           if (UV) { const q = look.uv; UV.push(q[0] + (q[1] - q[0]) * u, q[2] + (q[3] - q[2]) * fv); }   // (look.uv: [u at the pole, u at the free end, v at the top, v at the bottom])
         }
-        for (let j = 0; j < k; j++) { const a = v + j * 2; I.push(a, a + 2, a + 3, a, a + 3, a + 1); }
+        for (let j = 0; j < k; j++) { const a = v + j * 2; if (H < 0) I.push(a, a + 3, a + 2, a, a + 1, a + 3); else I.push(a, a + 2, a + 3, a, a + 3, a + 1); }   // (a cloth given from its bottom edge up, H < 0: its triangles turned, so that they face as every other's)
         v += (k + 1) * 2;
       }
       if (look && look.sym) symbols(look.sym, (gx, gy, sg, col) => {   // (its emblems: gx, gy in the flag's height)
@@ -153,7 +153,7 @@
         P.push(x + c * W * u - s * EMB * sg, y - H * gy - u * u * 0.08 * H, z + s * W * u + c * EMB * sg); N.push(-s, 0, c); C.push(col[0], col[1], col[2]); F.push(u, ph, A, W);
         if (UV) UV.push(0, 0);
         return v++;
-      }, (a, b, d) => I.push(a, b, d), o.tier === 0 ? 8 : 12);
+      }, (a, b, d) => (H < 0 ? I.push(a, d, b) : I.push(a, b, d)), o.tier === 0 ? 8 : 12);
       PC.push({ x: x + c * W / 2, y: y - H / 2, z: z + s * W / 2, r: Math.hypot(W, H) / 2 + 1 + W * AMP, a: i0, n: I.length - i0, on: true });
     }
     if (!v) return null;
