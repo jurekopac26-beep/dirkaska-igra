@@ -1,7 +1,7 @@
 // NIZKA (the phone) on Pikes Peak, Mapileng and Chapman's Peak (docs/hitrost-nizka.md): the slowest roads' own ground takes the cheaper
 // shader there and nowhere else. Pikes Peak and Mapileng on NIZKA: their ground, rocks, leaves and road under keys of their own ('…n'), every replacement of
-// the shader found (a text that is no longer there says so on the console: 'NIZKA: …'), one read of one size of the pictures kept between
-// builds; on SREDNJA right after it the old keys, the old shader and the pictures as they were made. Chapman's Peak, which takes the same
+// the shader found (a text that is no longer there says so on the console: 'NIZKA: …'), one size of the pictures kept between
+// builds, one read of it (up to 4 of the slabs'); on SREDNJA right after it the old keys, the old shader and the pictures as they were made. Chapman's Peak, which takes the same
 // ground: its shader the old one on NIZKA too. No page errors (a shader that does not compile is one).
 //   node tests/browser/tla-nizka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -31,7 +31,7 @@ try {
   for (const d of ['low', 'med']) { await page.evaluate((d) => { __game.S.detail = d; }, d); for (const id of ['pikes', 'mapileng', 'chapman']) at[id + ' ' + d] = await probe(page, id); }
   // [keys, shaders that took the cheaper way, the pictures' reads (n: one size of them, the nearest)]
   const want = {
-    'pikes low': ['pkGround11n pkListjen pkRoad9n pkSkalan', 5, { pkRub: '1n', uSk: '1n' }], 'pikes med': ['pkGround11 pkListje pkRoad9 pkSkala', 0, { pkRub: '8', uSk: '4' }],
+    'pikes low': ['pkGround11n pkListjen pkRoad9n pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikes med': ['pkGround11 pkListje pkRoad9 pkSkala', 0, { pkRub: '8', uSk: '4' }],
     'mapileng low': ['pkGround2n|kp-terasen pkGround2n|kp-tlan', 2, { krDt: '1n', krGt: '1n' }], 'mapileng med': ['pkGround2|kp-terase pkGround2|kp-tla', 0, { krDt: '2', krGt: '4' }],
     'chapman low': ['pkGround2k3', 0, {}], 'chapman med': ['pkGround2k3', 0, {}] };
   for (const k in want) { const [keys, cheap, tex] = want[k], g = at[k], own = {}; for (const u in tex) own[u] = g.tex[u];
