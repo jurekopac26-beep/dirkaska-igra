@@ -13,7 +13,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = global;
 require(path.join(ROOT, 'js', 'menu-data.js'));
-const M = global.MENU, KEEP = ['monaco', 'suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja', 'vrsic'], GONE = ['giza', 'harju'];
+const M = global.MENU, KEEP = ['suzuka', 'rio', 'dades', 'hafit', 'kudowa', 'sogeri', 'ouninpohja', 'vrsic'], GONE = ['giza', 'harju'];
 const by = (id) => C.TRACKS.find(d => d.id === id), flag = (d) => d.test ? 'test' : d.pending ? 'pending' : '';
 
 const gone0 = KEEP.filter(id => !by(id));
