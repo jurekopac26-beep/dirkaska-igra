@@ -161,11 +161,11 @@
   "jsMs": 2.62
  },
  "kotor": {
-  "calls": 169,
-  "maxCalls": 188,
-  "kverts": 401,
-  "maxKverts": 528,
-  "jsMs": 1.39
+  "calls": 168,
+  "maxCalls": 187,
+  "kverts": 353,
+  "maxKverts": 460,
+  "jsMs": 3.94
  },
  "bikernieki": {
   "calls": 190,
@@ -192,8 +192,8 @@
   "calls": 158,
   "maxCalls": 177,
   "kverts": 603,
-  "maxKverts": 732,
-  "jsMs": 1.74
+  "maxKverts": 731,
+  "jsMs": 2.03
  },
  "ngorongoro": {
   "calls": 130,
@@ -224,11 +224,11 @@
   "jsMs": 3.03
  },
  "portomoniz": {
-  "calls": 207,
-  "maxCalls": 241,
-  "kverts": 709,
-  "maxKverts": 893,
-  "jsMs": 1.84
+  "calls": 228,
+  "maxCalls": 266,
+  "kverts": 574,
+  "maxKverts": 690,
+  "jsMs": 1.86
  },
  "seoul": {
   "calls": 124,
@@ -261,9 +261,9 @@
  "buriram": {
   "calls": 176,
   "maxCalls": 222,
-  "kverts": 478,
+  "kverts": 476,
   "maxKverts": 564,
-  "jsMs": 1.78
+  "jsMs": 1.99
  },
  "sakhir": {
   "calls": 167,
@@ -294,11 +294,11 @@
   "jsMs": 7.47
  },
  "killar": {
-  "calls": 142,
-  "maxCalls": 167,
-  "kverts": 347,
-  "maxKverts": 480,
-  "jsMs": 2.34
+  "calls": 135,
+  "maxCalls": 159,
+  "kverts": 371,
+  "maxKverts": 506,
+  "jsMs": 2.49
  },
  "luanda": {
   "calls": 115,
@@ -365,10 +365,10 @@
  },
  "hiva": {
   "calls": 171,
-  "maxCalls": 208,
+  "maxCalls": 207,
   "kverts": 438,
   "maxKverts": 501,
-  "jsMs": 1.12
+  "jsMs": 1.48
  },
  "mapileng": {
   "calls": 132,
@@ -392,18 +392,18 @@
   "jsMs": 1.77
  },
  "aguascalientes": {
-  "calls": 176,
+  "calls": 177,
   "maxCalls": 203,
-  "kverts": 548,
-  "maxKverts": 688,
-  "jsMs": 1.48
+  "kverts": 570,
+  "maxKverts": 718,
+  "jsMs": 2.74
  },
  "koli": {
-  "calls": 146,
+  "calls": 147,
   "maxCalls": 261,
-  "kverts": 547,
+  "kverts": 549,
   "maxKverts": 759,
-  "jsMs": 2.07
+  "jsMs": 2.84
  },
  "kanaba": {
   "calls": 199,
@@ -420,11 +420,11 @@
   "jsMs": 0.42
  },
  "canaries": {
-  "calls": 210,
-  "maxCalls": 230,
-  "kverts": 695,
-  "maxKverts": 844,
-  "jsMs": 1.57
+  "calls": 211,
+  "maxCalls": 233,
+  "kverts": 697,
+  "maxKverts": 846,
+  "jsMs": 1.35
  },
  "savusavu": {
   "calls": 161,
@@ -576,13 +576,13 @@
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 157,
-  "maxCalls": 175,
-  "kverts": 383,
-  "maxKverts": 417,
+  "calls": 152,
+  "maxCalls": 169,
+  "kverts": 401,
+  "maxKverts": 450,
   "seen": 1.3,
   "seenTop": 2.5,
-  "jsMs": 3.46,
+  "jsMs": 3.79,
   "quiet": 49
  },
  "newmap": {
