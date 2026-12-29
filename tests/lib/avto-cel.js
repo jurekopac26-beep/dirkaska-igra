@@ -4,13 +4,14 @@
 const fs = require('fs'), path = require('path');
 const { loadRender, ROOT } = require('./deli-geo.js');
 
-// (the game's own render.js: the car's paint is made with the renderer, in Render.init, so here a plain one in its place; the textures
+// (the game's own render.js: the car's paint is made with the renderer, in Render.init, so here a plain one in its place, and none of the
+// particles a lost part throws; Render._raceMesh: the car as the race makes it; the textures
 // and the canvases empty)
 function loadCars(C) {
   const file = path.join(ROOT, 'js/render.js'), read = fs.readFileSync;
   fs.readFileSync = function (p, ...a) { const s = read.call(fs, p, ...a); if (p !== file) return s;
     const at = /\bfunction dirtyCarMat\([^)]*\) \{/; if (!at.test(s)) throw new Error('js/render.js: dirtyCarMat not found (tests/lib/avto-cel.js)');
-    return s.replace(at, m => m + ' if (!matCar) matCar = new THREE.MeshPhongMaterial({ vertexColors: true });'); };
+    return s.replace('return { ext: EXT,', 'return { _raceMesh: makeCarMesh, ext: EXT,').replace(at, m => m + ' if (!matCar) matCar = new THREE.MeshPhongMaterial({ vertexColors: true }); if (!particles) particles = sparkP = glows = { emit() {}, add() {}, begin() {}, end() {} };'); };
   let X; try { X = loadRender(C); } finally { fs.readFileSync = read; }
   const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(1 << 22) : any(), set: () => true, apply: () => any() });
   X.document.createElement = () => ({ width: 0, height: 0, style: {}, addEventListener() {}, getContext: () => any() });

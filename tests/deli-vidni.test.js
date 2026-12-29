@@ -6,7 +6,7 @@
  *   2. the seven: the wheels change in the garage's car too (the body without the overlay, which the garage lays itself)
  *   3. the seven: nothing a part draws floats (its pieces reach the car, or lie as a skin over it), sits deep in the body, in a tyre's room
  *      or in the ground, or sticks far out of the stock car's outline (deli-pregled.test.js does it for the kits)
- * Not on the list: the parts under the skin (HIDDEN), the glass's tint and some finishes of the paint: the shader's numbers alone, no
+ * Not on the list: the parts under the skin and the tyres' smoke, seen only while they smoke (HIDDEN; the smoke's own check below), the glass's tint and some finishes of the paint: the shader's numbers alone, no
  * triangle and no colour of the car (tools/deli-vidni.mjs looks at the picture itself).
  * This file: the seven; deli-vidni-2.test.js and -3 the vehicles with a kit, half each (~1 min a file).
  * node tests/deli-vidni.test.js [id,id ... | 2 | 3]
@@ -16,7 +16,7 @@ const { loadCore } = require('./lib/core.js'), L = require('./lib/deli-geo.js'),
 const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = A.loadCars(C), R = X.Render, D = X.DELI;
-const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'], SHADER = { zatemnitev: 1, barva: [3, 7, 8, 10, 11] };
+const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], SHADER = { zatemnitev: 1, barva: [3, 7, 8, 10, 11] };
 const SEDEM = ['kaze', 'rally', 'muscle', 'ev', 'truck', 'lm', 'formula'], KOLESA = ['platisca', 'gume', 'zavore', 'matice'];
 // (no brakes and nuts: the stock chrome covers hide the whole wheel, docs/deli/predsednik.md)
 const POKROV = { predsednik: ['zavore', 'matice'] };
@@ -43,6 +43,11 @@ check(`${cars.length} vehicles: every part fitted on a mount changes the car`, !
 check(`${cars.length} vehicles: a part's options differ on the car`, !enake.length, enake.slice(0, 20).join(' | '));
 check('the wheels\' parts are mounted on every vehicle', !kolesa.length, kolesa.slice(0, 20).join(' | '));
 if (arg !== '2' && arg !== '3') check('the seven without a kit: the wheels change in the garage\'s car too', !garaza.length, garaza.join(' | '));
+
+// (the tyres' smoke: nothing on a car that stands; its colour as the race asks for it, each option its own)
+const dim = [], dimV = cars.filter(M => SEDEM.includes(M.id) && M.def && M.def.mounts && M.def.mounts.dim_gum);
+for (const M of dimV) { const seen = new Set(); for (let k = 1; k <= 16; k++) { const v = car(M, { dim_gum: k }, false), q = v.dl && v.dl.smoke && v.dl.smoke(0, 0); if (!q) dim.push(M.id + ' ' + k); else seen.add(JSON.stringify(q)); } if (seen.size < 12) dim.push(`${M.id}: ${seen.size} different`); }
+if (dimV.length) check(`${dimV.map(M => M.id).join()}: the fitted tyre smoke reaches the race`, !dim.length, dim.slice(0, 20).join(' | '));
 
 // ---- 3: the seven, each option's own geometry against the car it is on
 const EPS = 0.006, LAYER = 0.016, DEEP = 0.1, LO = true;   // (LAYER: a bonnet's skin over a painted stripe, 16 mm at most)

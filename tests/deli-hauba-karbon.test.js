@@ -20,7 +20,9 @@ const ofBody = (M, k) => {
   const key = (q, o) => { let s = ''; for (let i = 0; i < 9; i++) s += Math.round(q.P[o + i] * 2000) + ',' + Math.round(q.K[o + i] * 200) + ','; return s; };
   const s0 = all({}), had = new Set(), P = [], K = [], s = all({ hauba: k });
   for (let o = 0; o < s0.P.length; o += 9) had.add(key(s0, o));
-  for (let o = 0; o < s.P.length; o += 9) if (!had.has(key(s, o))) for (let i = 0; i < 9; i++) { P.push(s.P[o + i]); K.push(s.K[o + i]); }
+  // (its underside not: the dark sheet under it, seen only when a crash throws the bonnet off, render.js oldPanel)
+  const dol = (P, o) => (P[o + 5] - P[o + 2]) * (P[o + 6] - P[o]) - (P[o + 3] - P[o]) * (P[o + 8] - P[o + 2]) < 0;
+  for (let o = 0; o < s.P.length; o += 9) if (!had.has(key(s, o)) && !dol(s.P, o)) for (let i = 0; i < 9; i++) { P.push(s.P[o + i]); K.push(s.K[o + i]); }
   return P.length ? { geo: { attributes: { position: { array: P }, color: { array: K } } } } : null;
 };
 const low = [], none = [], mean = [];

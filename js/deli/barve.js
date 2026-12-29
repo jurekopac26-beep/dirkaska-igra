@@ -427,14 +427,14 @@
     if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
     const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
     const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
-    let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    let night = null, night2 = null;
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); if (o.pieceMat) night2 = dressMat(o.pieceMat, fin, sfin, tint, decals); }   // (pieceMat: an old body's bonnet and mirrors, meshes of their own with their aDl)
     let G = null, gl = null;
     if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
     const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;
     let tt = 0, brk = 0;
     out.step = (dt, car, t, nk, braking) => {
-      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
+      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0)); if (night2) night2.value = night.value;   // (the race's time: its lights run with it, paused or stepped)
       if (!gl) return;
       brk += ((braking ? 1 : 0) - brk) * Math.min(1, (dt || 0) * 10);
       const I = (G.k || 1) * (o.show ? 0.9 : 0.42 + 0.7 * Math.max(0, Math.min(1, nk || 0))), A = col.array, s = (car && car.delta) || 0;

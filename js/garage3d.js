@@ -7051,7 +7051,7 @@ const Garage3D = (function () {
   const oldDeliOf = (spec) => { let d = spec && spec.deli; if (!d || !spec.M || spec.M.kit || !Render.oldDeli) return null; return d; };
   function oldDeliFit(v, spec, wreck) {
     const b = v.body, d = oldDeliOf(spec); if (!d || wreck || !b || !b.parent) return null;
-    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe, false, d.hauba && loftDef(spec.M) ? ['hauba'] : null); if (!r) return null;   // (the bonnet: LOFT_HOOD's, on the body's own top)
+    const r = Render.oldDeli(spec.M, d, spec.color, spec.stripe, false, d.hauba && loftDef(spec.M) ? ['hauba'] : null, true); if (!r) return null;   // (the bonnet: LOFT_HOOD's, on the body's own top)
     const add = (g, mat) => { const o = new THREE.Mesh(g, mat); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); o.castShadow = false; o.raycast = () => { }; o.userData.oldDeli = true; b.parent.add(o); return o; };
     const out = { body: r.geo ? add(r.geo, b.material) : null, tail: null, tris: r.tris };
     if (r.tail) { out.tail = add(r.tail, v.tail && v.tail.material ? v.tail.material : b.material); out.tail.name = 'deli:tail'; }
@@ -7069,6 +7069,7 @@ const Garage3D = (function () {
     if (!paint) { const c = spec.color | 0; paint = [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255]; }
     const K = loftKit(paint), L = { D, G, tris, lid: null, tub: null };
     if (fit) {
+      const pc = v.oPiece && v.oPiece.hood; if (pc && pc.parent) pc.parent.remove(pc);   // (the lid below in its place; Render.garageState shows it on a damaged car)
       // (the stock vents: off, the option in their place)
       const V = D.vents; if (V) for (const i of tris) { let ok = true; for (let j = i; j < i + 3; j++) { const x = pa[j * 3], z = Math.abs(pa[j * 3 + 2]); if (x < V[0] || x > V[1] || z < V[2] || z > V[3] || pa[j * 3 + 1] < T.y(x, pa[j * 3 + 2]) + 4e-3) ok = false; }
         if (ok) for (let j = i + 1; j < i + 3; j++) { pa[j * 3] = pa[i * 3]; pa[j * 3 + 1] = pa[i * 3 + 1]; pa[j * 3 + 2] = pa[i * 3 + 2]; } }
@@ -7392,7 +7393,7 @@ const Garage3D = (function () {
       if (!ST.open.size && ST.g) { if (ST.g.parent) ST.g.parent.remove(ST.g); for (const n in ST.m) ST.m[n].geometry.dispose(); ST.mat.dispose(); ST.mi.dispose();
         const cm = U.__cut && U.__cut.mesh; if (cm && cm.userData.stL) { cm.remove(cm.userData.stL); cm.userData.stL = null; } ST.g = null; ST.m = {}; } shadowDirty = 2; };
     // (the race's panel over the bonnet and its under-part turn with it, as loftBonnet's: else the panel stayed over the open bay)
-    const pan = (th) => { const v = cv.v; for (const o of [v.parts && v.parts.hood, v.under && v.under.hood]) { if (!o || !o.isObject3D) continue;
+    const pan = (th) => { const v = cv.v; for (const o of [v.parts && v.parts.hood || v.oPiece && v.oPiece.hood, v.under && v.under.hood]) { if (!o || !o.isObject3D || !o.parent) continue;
       if (th > 0) { const g = o.parent; g.updateMatrixWorld(true); b.updateMatrixWorld(true); const Gp = b.matrixWorld.clone().invert().multiply(g.matrixWorld), [xa, , , hy] = R.box;
         const Lb = new THREE.Matrix4().makeTranslation(xa, hy, 0).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(-xa, -hy, 0));
         o.matrixAutoUpdate = true; o.updateMatrix(); o.matrixAutoUpdate = false; o.matrix.premultiply(Gp.clone().invert().multiply(Lb).multiply(Gp)); o.matrixWorldNeedsUpdate = true; }
@@ -8227,7 +8228,8 @@ const Garage3D = (function () {
     // (a flame). The wrench: beside the bumper's face from the near side (a long car's rear beyond the ring's end: none)
     const exS = ex && plan && grab ? { wr: null, at: false, clear: true, off: true, end: false } : null;
     if (exS && i === 1) { const tip = new V3(TTD.x + K.rear - 0.03, S.p.y + 0.02, TTD.z + clamp(K.hw * 0.25, 0.14, 0.3)), NW = { k: 60 };
-      for (const d of [[0, 0, -1], [0, -0.26, -0.97], [0.26, 0, -0.97], [0.5, 0, -0.87], [0.5, -0.2, -0.84], [0.71, 0, -0.71]]) { const q = poseAt(0, 'wrench', tip, d), q2 = q && poseAt(0, 'wrench', tip.clone().addScaledVector(q.d, -0.25), q.d, q.s.yaw);
+      // (the last three: a low exhaust (a car let down by its kit), the wrist not under the arm's lowest: the wrench tilted down more)
+      for (const d of [[0, 0, -1], [0, -0.26, -0.97], [0.26, 0, -0.97], [0.5, 0, -0.87], [0.5, -0.2, -0.84], [0.71, 0, -0.71], [0, -0.36, -0.93], [0, -0.47, -0.88], [0.4, -0.45, -0.8]]) { const q = poseAt(0, 'wrench', tip, d), q2 = q && poseAt(0, 'wrench', tip.clone().addScaledVector(q.d, -0.25), q.d, q.s.yaw);
         if (q2 && clearOf(G, tip, q.s, NW)) { q.pre = q2; q.tip = tip; exS.wr = q; break; } } }
     // (by the plate's both arms (an_auspuh): roka 1 the old pipe off, roka 2 the new one on, the bridge free (both arms the whole ring),
     // each move ARM.gap from the other's carriage; the new car's own pipes (its tagged triangles: a kit's deli.auspuh, a legacy body's ex) folded till it is on; else as before)

@@ -103,7 +103,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
   // then no part showed on them but the bonnet. Places from the sections and the stock pieces' boxes. drop: [xa, xb, |z|a, |z|b, ymin, ymax] the
   // stock pieces the part takes the place of (render.js, oldBody: dropOf), so a wing never stands in the stock wing
   const SKRITI = (x, y) => ({ filter_zraka: { x, y, z: 0.4 }, akumulator: { x: x - 0.1, y: y - 0.05, z: -0.4 }, turbo: { x: x + 0.1, y: y - 0.1, z: 0.3 }, cip: { x: x - 0.4, y, z: 0.35 },
-    vzmeti: { in: 0.22, top: y + 0.05, seat: 0.3 }, amortizerji: { in: 0.22, top: y + 0.05 }, stabilizatorji: { in: 0.22, floor: 0.3 } });
+    vzmeti: { in: 0.22, top: y + 0.05, seat: 0.3 }, amortizerji: { in: 0.22, top: y + 0.05 }, stabilizatorji: { in: 0.22, floor: 0.3 }, dim_gum: {} });
   // a low wide room for the tail lamps: the options' tall design box laid on its side, its foot towards the car's middle (hw, hh: half the room; s: what stays in metres)
   const LEZE = (hw, hh, s) => ({ w: 0.2, h: 0.3, s, shape: [[-hw, -hh], [-hw, hh], [hw, hh], [hw, -hh]] });
   // the coupe: bonnet from 0.98 to the nose at 2.18, the roof -0.30 .. 0.30, the rear window down to -1.02, the short lid behind it
