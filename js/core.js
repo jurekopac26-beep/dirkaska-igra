@@ -6955,6 +6955,7 @@ const Core = (function () {
           if (s < 0) break;
           const ok = (o) => o.off && o.dir === dir && !this._dead(o), v = (ln > 0 && this.veh.find(o => ok(o) && o.kind !== 2)) || this.veh.find(ok); if (!v) break;
           const l = L3 && v.kind !== 2 ? ln : 0;
+          if (PV && !L3) s = PV.okno(this, v, s, S[0], a0, b0, far);
           this._winPlace(v, s, l); n++; S[l].push(s); S[l].sort((a, b) => a - b);
         }
         W.n[dir > 0 ? 0 : 1] = n;
