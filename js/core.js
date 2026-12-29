@@ -6368,6 +6368,8 @@ const Core = (function () {
   // road smoothly, the nose never more than ~10 degrees off the road), a bus stops at its bus stops; a race car coming up fast behind
   // makes it give a little room, one coming at it on its side of the road makes it move toward its edge and sound the horn; it drives
   // round something standing in its lane when the other side is clear (indicating while it waits; a bus indicates as it leaves its stop).
+  // Some of them drive in platoons, two to six behind a slower one, with free road between, and every driver has their own habits (gap,
+  // speed, braking, reaction, place in the lane): js/promet-voznja.js (PV), docs/promet-po-pravilih.md.
   // The rules of the road (docs/promet-po-pravilih.md): a traffic signal (def.tfSignals) stops it at its stop line on red and on amber when
   // it can still stop gently; meeting a wide vehicle where the road is too narrow for both, both keep to their edges, and where they cannot
   // pass at all the one going downhill waits short of the narrow part (uphill has priority). In the run from the police a patrol car in the chase very close
@@ -6504,7 +6506,8 @@ const Core = (function () {
     // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van, one in 12 a motorbike, one in 25 a box truck, or the road's own
     // mix, def.traffic [car, van, bus, motorbike, truck, box truck (optional)]: Los Caracoles' trucks; the cyclists every ~2.4 km each way (def.traffic.bike: a cyclist every so many metres instead of
     // ~650; 0: none, Ngorongoro's crater), a quarter of them alone, the rest training groups of 3-7 in single file; the first 180 m past the start line
-    // clear of uphill traffic) and the people (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals')
+    // clear of uphill traffic) and the people (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals'). As many vehicles
+    // as that says, but not evenly spread: PV.kolone puts some of them in platoons
     _populate(dens) {
       if (this.win) return this._winPool();   // (the endless drive: its own pool, parked until the window needs it)
       const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5, 6];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck, box truck], no bicycles and nobody on foot)
@@ -6552,7 +6555,7 @@ const Core = (function () {
       if (p == null) p = kind;
       const K = TFK[p], R = this.R;
       const v = { id: ++this.nid, kind, p, dir, s, d: 0, dT: 0, v: 0, v0: lerp(K.v0[0], K.v0[1], R()) * (kind === 4 && this._dn(dir) ? 2.1 : 1), len: K.len, wid: K.wid, mass: K.mass,
-        col: R(), st: 0, t: 0, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, i: 0, k: 0, brake: false, horn: 0, off: false, q: { i: -1 }, stopT: 0, stopS: -1, wait: 0, pass: null, rider: null, lean: 0,
+        col: R(), st: 0, t: 0, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, i: 0, k: 0, brake: false, horn: 0, off: false, q: { i: -1 }, stopT: 0, stopS: -99, wait: 0, pass: null, rider: null, lean: 0,
         sv: 0, acc: 0, gap: 1e9, sdT: 0, sdD: 0, yl: 0, yS: 0, yT: 0, ind: 0, nc: 0, hb: 0, grp: null, gi: 0, ln: 0, pm: null, pc: 0, vo: null, kol: null };   // (hb: hit so hard that it lost a part, but still on its lane (a truck, a bus): s it stands once it has braked to a stop; sv: its sideways speed; sdT, sdD: moving over from one alongside; yl: pulling over for the police (1), back into the lane (2), yS the stop, yT the wait; ind: the indicator, -1 / 1 across the road; nc: no contact for a moment after a knock)
       if (this.loop) { const V = EN.v[p]; v.v0 = lerp(V[0], V[1], R()) / 3.6; v.lane = 0; v.lcT = 1 + 2 * R(); v.lcW = 0; v.lcTo = -1; v.sb = 0; v.sbT = 1 + 2 * R(); }   // (the loop: 60-110 km/h by its kind; lcT, sbT: the next look for a lane change, a sudden braking; lcW: indicating before it moves over to lcTo; sb: braking hard that long)
       else if (this.ow) v.ln = kind === 4 || kind === 2 || R() < 0.75 ? this.sd : -this.sd;
@@ -6907,7 +6910,7 @@ const Core = (function () {
     // player than the density asks for (win.dens x the window's length / the way's spacing, _winSp), a parked one goes in the longest free
     // stretch of a lane between EN.spawn and EN.ahead m ahead (EN.gap m clear of the others in that lane, of one moving over to or from it
     // and of anything standing; on the loop a bus or a truck in the lane on the country's side), out of sight in a straight line too
-    // (EN.spawnR: across the infield, a hairpin)
+    // (EN.spawnR: across the infield, a hairpin); on an open road some of them join the end of a platoon there instead (PV.okno)
     _winSp(dir) { return this.loop ? EN.sp : dir > 0 ? (this.ow ? EN.sp : EN.spUp) : EN.spDn; }
     _winPool() {
       // (no motorbikes, the user, 12. 11. 2026: »zbriši motorje, ljudi in kolesarje«; their share goes to the others in proportion. Nobody on

@@ -4,13 +4,15 @@
 
    Kolone: ob začetku je DELEZ vozil vsake smeri v kolonah (počasnejše vozilo, za njim 2 do 6 vozil), druga vozijo sama, vmes je prosta
    cesta. Vozil je toliko kot prej, samo drugače so razporejena. Nove kolone nastanejo same, ko hitrejši dohiti počasnejšega.
+   Nihče ne začne med kolesarji (umakni) in avtobus s postaje spelje, ko za njim ni nikogar blizu (prost). V neskončni vožnji po odprti
+   cesti gredo nova vozila včasih na konec kolone (okno); na krogu s tremi pasovi so samo navade.
    Vozniki: vsak ima svoje navade (voznik): razmik, pospeševanje, zaviranje, hitrost v ovinku, odziv, speljevanje, lega na pasu.
    Vožnja (pospesek): model pametnega voznika (IDM), manjša od proste in sledilne vrednosti, zato v koloni ostane razmik s0 + T * v;
    sprednjega vozi z zamudo tr, noga ima omejen sunek (NOGA), zato gre val zaviranja z zavornimi lučmi skozi kolono. Kdor je stal, spelje
    šele sp s za tem, ko se prostor pred njim odpre. Težka vozila v klanec ne dajo več od svoje moči. Pred ovinkom upočasni vnaprej
    (pogled). Med seboj na navadni cesti ne prehitevajo (docs/promet-po-pravilih.md: zakaj ne).
-   Naključja so iz svojega niza (tf.RV) in samo ob nastanku: isto seme je isti promet, drugi nizi (vrste, barve, ljudje, kolesarji) pa
-   ostanejo enaki. Vrednosti z virom so v docs/promet-po-pravilih.md, druge so OCENA. */
+   Naključja so iz svojega niza (tf.RV) in samo ob nastanku (v neskončni vožnji še eno ob vsakem novem vozilu): isto seme je isti promet,
+   drugi nizi (vrste, barve, ljudje, kolesarji) pa ostanejo enaki. Vrednosti z virom so v docs/promet-po-pravilih.md, druge so OCENA. */
 var PROMET_VOZNJA = (function () {
   var DELEZ = 0.6;                         // delež vozil vsake smeri, ki so ob začetku v kolonah
   var ZA = [0.30, 0.58, 0.78, 0.92, 1];    // za prvim 2, 3, 4, 5 ali 6 vozil (seštete verjetnosti)
@@ -104,10 +106,10 @@ var PROMET_VOZNJA = (function () {
     // razmiki v koloni (vsak po svoji navadi), prosta cesta med enotami: naključni deleži
     S = 0; W = 0; w = [];
     for (i = 0; i <= enote.length; i++) { W += w[i] = i && i < enote.length ? 0.5 + 1.3 * R() : 0.1 + 0.5 * R(); if (i === enote.length) break;
-      U = enote[i]; U.L = 0; U.g = [0]; for (k = 1; k < U.length; k++) { x = U[k].vo; U.g[k] = (U[k - 1].len + U[k].len) / 2 + x.s0 + x.T * U[0].v0 * (0.9 + 0.3 * R()); U.L += U.g[k]; } S += U.L; }
+      U = enote[i]; U.L = 0; U.g = [0]; U.t = [0]; for (k = 1; k < U.length; k++) { x = U[k].vo; U.g[k] = (U[k - 1].len + U[k].len) / 2 + x.s0; U.t[k] = x.T * (0.9 + 0.3 * R()); U.L += U.g[k] + U.t[k] * U[0].v0; } S += U.L; }
     tf.veh.length = n0; u = Math.max(0, L - S) / W; x = a;
     for (i = 0; i < enote.length; i++) { U = enote[i]; x += u * w[i]; prej = dir > 0 ? x + U.L : x;
-      for (k = 0; k < U.length; k++) { V = U[k]; V.s = prej -= dir * U.g[k]; V.d = V.dT = tf._lane(V); V.v = Math.min(k ? U[k - 1].v + 1 : V.v0 * 0.97, tf._vpAt(V)); tf._pose(V, 0); tf.veh.push(V); }   // (v tf.veh prvi pred drugimi: v tem vrstnem redu tudi znova pridejo na cesto)
+      for (k = 0; k < U.length; k++) { V = U[k]; V.s = prej -= dir * (U.g[k] + (k && U.t[k] * Math.min(U[0].v0, U[k - 1].v))); V.d = V.dT = tf._lane(V); V.v = Math.min(k ? U[k - 1].v + 1 : V.v0 * 0.97, tf._vpAt(V)); tf._pose(V, 0); tf.veh.push(V); }   // (v tf.veh prvi pred drugimi: v tem vrstnem redu tudi znova pridejo na cesto)
       x += U.L; }
   }
   // kolesarji pridejo na cesto za vozili: vozilo, ki bi stalo med njimi ali tik za njimi, gre nazaj za skupino (s prostorom, da mirno zavre), tista za njim po svojem razmiku
