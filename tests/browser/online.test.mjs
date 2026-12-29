@@ -15,7 +15,7 @@
 //   node tests/browser/online.test.mjs
 import net from 'node:net';
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const { PeerServer } = require('peer');
@@ -64,6 +64,8 @@ try {
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
   // (the start's frames: the shared clock's first reading in every drawn frame, the one the lights go by (updatePhase); only read, the
   // readings the same)
+  // (and every frame's own time, the game's, for the seconds the long ones lose: see lag below)
+  for (const p of [A.page, B.page]) await p.evaluate(() => { const ts = window.__ts = [], f = (t) => { if (ts.length < 20000) { ts.push(t); requestAnimationFrame(f); } }; requestAnimationFrame(f); });
   for (const p of [A.page, B.page]) await p.evaluate(() => { const g = window.__game, now0 = Net.now, log = []; let d = -1;
     window.__clk = { log, off: () => { Net.now = now0; } };
     Net.now = function () { const t = now0.apply(this, arguments), f = g.fr.drawn; if (f !== d && log.length < 5000) { d = f; log.push([f, t]); } return t; }; });
@@ -100,10 +102,14 @@ try {
   }
   const moved = await A.page.evaluate(() => window.__game.race.remote.dist);
   // the race keeps up with the shared clock also when frames are slow (here 100-300 ms: without catching up it would run at
-  // 40-80 % of the real time); only a frame over 0.5 s loses time
-  const lag = (p) => p.evaluate(() => { const g = window.__game, n = g.net.race; return { lag: (n.frameT - n.goAt) / 1000 - g.race.time, t: g.race.time }; });
-  const lA = await lag(A.page), lB = await lag(B.page);
-  T.check('race: on both phones the race keeps up with the shared clock', [lA, lB].every(l => l.lag < Math.max(1, l.t * 0.15)), `behind by ${lA.lag.toFixed(2)} s after ${lA.t.toFixed(0)} s (host), ${lB.lag.toFixed(2)} s after ${lB.t.toFixed(0)} s (friend)`);
+  // 40-80 % of the real time); only a frame over 0.5 s loses time, by design (js/game.js dtNet): what those frames of this page lost, measured
+  // from their own times, is not the race's fault (a busy server draws a few of them; docs/nestabilni-testi.md, 34); the rest is
+  const lag = (p) => p.evaluate(() => { const g = window.__game, n = g.net.race, off = performance.now() - g.now(), L = window.__ts, st = n.startT + off;
+    let i = L.length - 1; while (i > 0 && L[i] > st) i--;   // (the frame the lights went out in: it is let go past 0.25 s, on.late)
+    let lost = Math.max(0, n.startT - n.goAt - 250), long = lost > 0 ? 1 : 0; for (i++; i < L.length; i++) { const d = L[i] - L[i - 1] - 500; if (d > 0) { lost += d; long++; } }
+    return { all: (n.frameT - n.goAt) / 1000 - g.race.time, lost: lost / 1000, long, lag: (n.frameT - n.goAt - lost) / 1000 - g.race.time, t: g.race.time }; });
+  const lA = await lag(A.page), lB = await lag(B.page), says = (l) => `${l.lag.toFixed(2)} s after ${l.t.toFixed(0)} s (${l.all.toFixed(2)} s with the ${l.lost.toFixed(2)} s of its ${l.long} frames over 0.5 s)`;
+  T.check('race: on both phones the race keeps up with the shared clock', [lA, lB].every(l => l.lag < Math.max(1, l.t * 0.15) && l.lag > -1), `behind by ${says(lA)}: host, ${says(lB)}: friend`);
   T.check("race: the host sees the friend's car where it is", seen.every(d => d < 12) && moved > 50, `off by ${seen.map(d => d.toFixed(1)).join(', ')} m (after allowing for the delay); friend's distance ${moved.toFixed(0)} m`);
   const [fA, fB] = await Promise.all([until(A.page, () => { const n = window.__game.net; return n && n.race && n.race.mine != null && n.race.theirs != null && document.getElementById('s-results').classList.contains('show') ? n.race : null; }, null, 300000),
     until(B.page, () => { const n = window.__game.net; return n && n.race && n.race.mine != null && n.race.theirs != null && document.getElementById('s-results').classList.contains('show') ? n.race : null; }, null, 300000)]);
@@ -197,6 +203,9 @@ try {
   const leave = (x) => x.page.evaluate(() => window.__game.onAction('to-title'));
   const paired = (x, name) => until(x.page, (n) => { const g = window.__game.net; return g && g.open && g.peer && g.peer.name === n ? g.role : null; }, name, 40000);
   const still = (x) => x.page.evaluate(() => { const g = window.__game.net; return !!(g && !g.open && !g.peer); });
+  // (the three have the track of their race before the room, one page after another: built by all three at once beside two more pages, on a
+  // slow server it is not there within the host's 45 s and the race is called off, rightly; docs/nestabilni-testi.md, 34)
+  for (const x of [C, D, E]) { await startTrack(x.page, 'krasnahorka'); await leave(x); }
   await tap(C);
   const cw = await until(C.page, () => { const t = document.getElementById('on-status').textContent; return /Čakam, da se kdo pridruži/.test(t) ? { t, back: document.getElementById('on-back').textContent, box: document.getElementById('on-codebox').classList.contains('off') } : null; }, null, 30000);
   T.check('quick match: the first waits with a cancel button and no code', cw.back === 'Prekliči' && cw.box, JSON.stringify(cw));

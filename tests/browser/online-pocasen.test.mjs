@@ -8,7 +8,7 @@
 // @run with ^js/net\.js$
 import net from 'node:net';
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const { PeerServer } = require('peer');
@@ -40,6 +40,10 @@ try {
     Render.attachRace = function () { const n = window.__game.net; if (n && n.race && n.race.at !== window.__at) { window.__at = n.race.at; window.__raceT.push(performance.now()); busy(Math.max(performance.now() + window.__slow.race, t0 + window.__slow.past)); } return ar.apply(this, arguments); };
     window.__game.autoDrive = true;
   });
+  // the fast phones have the room's track before the room, the slow one its first race (elsewhere: it must still build the room's track), one page
+  // after another: three pages building, compiling and drawing their first frames at once take a server's cores past the host's 45 s and the 30 s
+  // from the start, and then the race measures the machine, not the slow phone (docs/nestabilni-testi.md, 33)
+  for (const [p, id] of [[A, 'rastro'], [B, 'rastro'], [C, 'jezero']]) { await startTrack(p, id); await p.evaluate(() => window.__game.onAction('to-title')); await p.evaluate(() => { window.__built.length = 0; }); }
   const cut = (p) => p.evaluate(() => window.__toasts.filter(t => /prekinjena|je odšel|zapustil/.test(t)));
   const join = async (p, code, host, n) => {
     await p.evaluate((code) => { window.__game.onAction('to-online'); document.getElementById('on-code').value = code; window.__game.onAction('net-join'); }, code);

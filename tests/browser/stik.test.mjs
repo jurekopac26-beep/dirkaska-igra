@@ -16,6 +16,8 @@ const race = async (page, id, m) => {
     const g = window.__game, R = g.race, Tr = R.track, P = R.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
     const i = Tr.idx((Tr.startS + m) % Tr.len); P.place(Tr.px[i], Tr.pz[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i];
     P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0;
+    // (the others far behind the player: how long the race ran before the pause depends on the computer, and a rival in the picture has a contact shade of its own)
+    R.cars.filter((c) => c !== P).forEach((c, k) => { const j = Tr.idx((Tr.startS + m - 300 - 15 * k + 2 * Tr.len) % Tr.len); c.place(Tr.px[j], Tr.pz[j], Tr.hd[j]); if (Tr.hasElev) c.y = c.py = Tr.hy[j]; c.q = Tr.query(c.x, c.z, j, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; });
     for (let k = 0; k < 60; k++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); }
     Render.resetCam(); for (let k = 0; k < 8; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
   }, m);
@@ -44,17 +46,26 @@ const diff = (a, b) => {
   }
   return { n, dark, far: +far.toFixed(3), ...(away.length ? { away } : {}) };
 };
+// the picture with the shade, without it and with it again, until the first and the third are the same to the bit: what differs between
+// the first two is then the shade alone, not something of the scene that came late or moved meanwhile (docs/nestabilni-testi.md, 36)
+const pair = async (page, tod) => {
+  for (let k = 1, a = await frame(page, tod, 1); ; k++) {
+    const b = await frame(page, tod, 0), c = await frame(page, tod, 1), same = a.px.length === c.px.length && a.px.every((v, i) => v === c.px[i]);
+    if (same || k === 8) return [a, b, same, k];
+    a = c;
+  }
+};
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 640, height: 300 }, { seed: 11 });
   // 1. a real track by day and by night: the new picture while the scene is drawn, the old one after it, the ground round the car darker
   await race(page, 'chapman', 1200);
   await frame(page, 'day', 0);   // (once for nothing: both pictures below then have the same past, day after night)
-  const d1 = await frame(page, 'day', 1), d0 = await frame(page, 'day', 0), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
+  const [d1, d0, still, tries] = await pair(page, 'day'), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
   const n = JSON.stringify([d1.u, d1.after, d0.u, d1.k, d0.k, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs, q]);
   T.check('Chapman: the car\'s contact shade while the scene is drawn, the old picture after it', d1.u.tex && !d1.after.tex && !d0.u.tex && Math.abs(d1.after.op - 0.8) < 1e-9, n);
   T.check('Chapman: its plane wider than the old one, by the car\'s own size', d1.k && Math.abs(d1.k[0] - 1.43 / 1.25) < 1e-6 && Math.abs(d1.k[2] - 2.03 / 1.45) < 1e-6 && d0.k && d0.k[0] === 1 && d0.k[2] === 1, n);
   T.check('Chapman: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
-  T.check('Chapman, day: the ground round the car darker, nothing else changed', q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify(q));
+  T.check('Chapman, day: the ground round the car darker, nothing else changed', still && q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify([q, still, tries]));
   T.check('Chapman: weaker in full sun than at dusk and at night', d1.u.op >= 0.8 && d1.u.op < 0.95 && e1.u.op > 0.98 && n1.u.op > 0.98, JSON.stringify([d1.u, e1.u, n1.u]));
   // 1b. Trees that a track builds without a shadow (Chapman): on SREDNJA and VISOKA the chunks with a tree near the road cast (this page is NIZKA: the
   // rule asked for tier 0, for a frozen track, then for tier 2, and the picture drawn), the low shrubs stay as they are.
@@ -84,8 +95,8 @@ try {
 
   // 3. Jezero (frozen): the old picture and size, the same to the bit
   await race(page, 'jezero', 600);
-  const j1 = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0), j = diff(j1, j0);
-  T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0, JSON.stringify([j1.u, j1.k, j]));
+  const [j1, j0, jStill] = await pair(page, 'day'), j = diff(j1, j0);
+  T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0 && jStill, JSON.stringify([j1.u, j1.k, j, jStill]));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
