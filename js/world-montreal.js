@@ -1037,7 +1037,7 @@
     if (!mtSph) { const p = new THREE.IcosahedronGeometry(1, 1).attributes.position, v = [], f = [], m = new Map(); for (let k = 0; k < p.count; k++) { const q = [p.getX(k), p.getY(k), p.getZ(k)], key = q.map(a => Math.round(a * 1000)).join(); let i = m.get(key); if (i == null) { m.set(key, i = v.length); v.push(q); } f.push(i); } mtSph = { v, f }; }
     const id = [], inn = [cx, cy, cz], cc = cut == null ? -0.8 : cut;
     for (const v of mtSph.v) { const e = R() - 0.5, k = 1.02 + e * 0.46, t = v[1] * 0.5 + 0.5, nx = v[0] + (R() - 0.5) * 1.1, ny = v[1] / sy + 0.25, nz = v[2] + (R() - 0.5) * 1.1, l = Math.hypot(nx, ny, nz) || 1, q = (lo + (hi - lo) * t * t) * (1 + e * 0.9);
-      id.push(b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, nx / l, ny / l, nz / l, col.map(c => c * q))); }
+      id.push(b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, nx / l, ny / l, nz / l, [col[0] * q * (1 + 0.1 * t), col[1] * q, col[2] * q * (1 - 0.18 * t)])); }   // (warmer on top, as aPuff's: the plain crowns behind have the same hue)
     const V = mtSph.v, f = mtSph.f; for (let k = 0; k < f.length; k += 3) if (V[f[k]][1] + V[f[k + 1]][1] + V[f[k + 2]][1] >= cc * 3) b.t(id[f[k]], id[f[k + 1]], id[f[k + 2]], inn);
   }
   function mtTreeGeo(kind, fine) {   // (the soft crowns of docs/drevesa-a.md, no more faces than the lumpy ones had; fine: by the circuit)
