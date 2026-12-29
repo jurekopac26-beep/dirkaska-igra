@@ -72,7 +72,7 @@
         for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, f = 0.75 + R() * 0.5, ri = r * 0.5 * f, rr = r * f * (0.9 + R() * 0.2);
           const xi = x + Math.cos(a) * ri, zi = z + Math.sin(a) * ri * 0.8, xo = x + Math.cos(a) * rr, zo = z + Math.sin(a) * rr * 0.8;
           I.push([xi, gT(xi, zi) + up + 0.01, zi]); O.push([xo, gT(xo, zo) + up, zo]); }
-        if (fade) { const c0 = [...col, 0.75], c1 = [...col, 0.55], c2 = [...rim, 0];   // (L.melt: the same patch see-through, its rim gone into the lawn)
+        if (fade) { const mA = L.meltA || 1, c0 = [...col, 0.75 * mA], c1 = [...col, 0.55 * mA], c2 = [...rim, 0];   // (L.melt: the same patch see-through, its rim gone into the lawn)
           for (let q = 0; q < k; q += 2) { const m = (q + 1) % k, n = q + 2 > k ? m : q + 2; fade.quad(C, I[q], I[m], n === m ? C : I[n % k], c0, c1, c1, n === m ? c0 : c1); }
           for (let q = 0; q < k; q++) { const n = (q + 1) % k; fade.quad(I[q], O[q], O[n], I[n], c1, c2, c2, c1); }
           return; }
@@ -126,7 +126,8 @@
     hay: [[0.5, 0.54, 0.3], [0.54, 0.56, 0.32]], meadow: [0.42, 0.53, 0.25], litter: [[0.34, 0.3, 0.2], [0.38, 0.33, 0.22]], floor: [0.29, 0.34, 0.19],
   };
   const LRB = { seed: 77201, edgeStep: 2, edgeW: [0.15, 0.55], edgeDim: 0.8, dim: 0.68, grit: RB.grit, worn: RB.worn,
-    melt: true, farStep: 9, farN: 2, farShare: 0.7, from: 3.5, to: 60, drop: 6, r: [3.2, 3.6],
+    melt: true, meltA: 0.35, farStep: 9, farN: 2,   // (meltA, K1299: the patches fainter, no dark spots in the mown lawn)
+    farShare: 0.7, from: 3.5, to: 60, drop: 6, r: [3.2, 3.6],
     far: (R, o, c) => { const u = R();
       if (c === 1) return u < 0.7 ? [RB.litter, RB.floor] : [RB.lush, RB.floor];
       if (o > 35) return u < 0.5 ? [RB.hay, RB.meadow] : [RB.lush, RB.meadow];
