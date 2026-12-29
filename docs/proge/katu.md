@@ -121,6 +121,7 @@ Okolica:
 
     Najdražje mesto je dež s cenejšimi sencami: 1800 m +7,4 in +8,8 %, 1840 m +8,3 in +8,1 % (po 40 parov).
   - **Predpostavki brez vira:** koliko trave gleda iz snega, koliko snega leži na grmih med sneženjem in kako so razporejene lise ledu.
+- **Barva ceste** (29. 12. 2026, izbira uporabnika »Topla, peščena kot prej«; samo slika v `js/world-katu.js`): #2409 je na SREDNJI in VISOKI prek `js/render-cesta.js` (`K.prod.tone`) vsem makadamom dodal hladnejši ton, ker je skupna slika makadama oranžna. Slika te proge je že sivo rjava, zato je cesta postala modro siva. Proga ima zdaj na tem mestu svoj ton; kolesnice, luknje in kamenje iz #2409 ostanejo. NIZKE #2409 ni spremenil; zima je enaka kot prej. Povprečna barva ceste na VISOKI, suho, 1800 m po štartu: prej (f928453) 227/204/164, po #2409 207/196/170, zdaj 226/204/164. Varuje jo `tests/katu-cesta.test.js`.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
