@@ -21,11 +21,11 @@
   "jsMs": 3.59
  },
  "nring": {
-  "calls": 166,
-  "maxCalls": 184,
-  "kverts": 427,
+  "calls": 162,
+  "maxCalls": 180,
+  "kverts": 424,
   "maxKverts": 472,
-  "jsMs": 8.52
+  "jsMs": 5.2
  },
  "spa": {
   "calls": 155,
@@ -84,18 +84,18 @@
   "jsMs": 1.41
  },
  "rastro": {
-  "calls": 186,
-  "maxCalls": 224,
-  "kverts": 589,
-  "maxKverts": 740,
-  "jsMs": 2.87
+  "calls": 191,
+  "maxCalls": 235,
+  "kverts": 633,
+  "maxKverts": 814,
+  "jsMs": 3.21
  },
  "montreal": {
-  "calls": 190,
-  "maxCalls": 241,
-  "kverts": 471,
-  "maxKverts": 620,
-  "jsMs": 3.19
+  "calls": 195,
+  "maxCalls": 246,
+  "kverts": 511,
+  "maxKverts": 686,
+  "jsMs": 4.49
  },
  "livorno": {
   "calls": 149,
@@ -121,9 +121,9 @@
  "kagerod": {
   "calls": 205,
   "maxCalls": 233,
-  "kverts": 452,
-  "maxKverts": 546,
-  "jsMs": 1.79
+  "kverts": 462,
+  "maxKverts": 551,
+  "jsMs": 2.61
  },
  "sosnova": {
   "calls": 183,
@@ -168,11 +168,11 @@
   "jsMs": 1.39
  },
  "bikernieki": {
-  "calls": 183,
+  "calls": 190,
   "maxCalls": 220,
-  "kverts": 394,
-  "maxKverts": 501,
-  "jsMs": 3.04
+  "kverts": 446,
+  "maxKverts": 549,
+  "jsMs": 2.27
  },
  "zandvoort": {
   "calls": 169,
@@ -210,11 +210,11 @@
   "jsMs": 1.66
  },
  "ella": {
-  "calls": 167,
-  "maxCalls": 210,
-  "kverts": 524,
-  "maxKverts": 696,
-  "jsMs": 3.03
+  "calls": 171,
+  "maxCalls": 215,
+  "kverts": 504,
+  "maxKverts": 623,
+  "jsMs": 2.05
  },
  "llogara": {
   "calls": 166,
@@ -315,11 +315,11 @@
   "jsMs": 2.27
  },
  "ghoufi": {
-  "calls": 134,
-  "maxCalls": 163,
-  "kverts": 464,
-  "maxKverts": 595,
-  "jsMs": 1.23
+  "calls": 146,
+  "maxCalls": 167,
+  "kverts": 194,
+  "maxKverts": 228,
+  "jsMs": 2.34
  },
  "cusco": {
   "calls": 128,
@@ -350,11 +350,11 @@
   "jsMs": 1.37
  },
  "eljem": {
-  "calls": 129,
-  "maxCalls": 156,
-  "kverts": 266,
-  "maxKverts": 398,
-  "jsMs": 1.54
+  "calls": 114,
+  "maxCalls": 136,
+  "kverts": 228,
+  "maxKverts": 404,
+  "jsMs": 2.07
  },
  "isuna": {
   "calls": 107,
@@ -554,13 +554,13 @@
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 151,
-  "maxCalls": 165,
+  "calls": 148,
+  "maxCalls": 161,
   "kverts": 469,
-  "maxKverts": 487,
+  "maxKverts": 488,
   "seen": 0.05,
   "seenTop": 0.25,
-  "jsMs": 2.43,
+  "jsMs": 2.46,
   "quiet": 89
  },
  "gneca-spa": {
