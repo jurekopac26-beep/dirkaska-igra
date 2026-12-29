@@ -6423,9 +6423,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function fitMsg(el, hi, lo) {
     el.style.removeProperty('text-wrap');   // (balanced lines, as the css has them: msgAt's greedy ones only for a size of the column's)
     const g = document.createRange(), first = () => { g.selectNodeContents(el); const r = g.getClientRects()[0]; return !r || r.top - el.getBoundingClientRect().top < f0 * 0.75; };   // (the first word on the icon's line, not the icon alone on it)
-    let f0 = hi; const fits = (f, n) => { el.style.fontSize = f + 'px'; f0 = f; return el.scrollWidth <= el.clientWidth + 2 && el.clientHeight <= f * 1.05 * n + 9 && (el.dataset.icm === 'no' || first()); };
+    // (each size laid out and measured once: the search in three lines goes over the same sizes as the one in two, and every measure is a layout)
+    let f0 = hi, seen = {}; const at = (f) => { if (seen[f]) return seen[f]; el.style.fontSize = f + 'px'; f0 = f; const w = el.scrollWidth <= el.clientWidth + 2; return seen[f] = [w, el.clientHeight, w && (el.dataset.icm === 'no' || first())]; };
+    const fits = (f, n) => { const m = at(f); return m[0] && m[1] <= f * 1.05 * n + 9 && m[2]; };
     for (const icm of ['', 'no']) {
       if (icm) el.dataset.icm = icm; else delete el.dataset.icm;
+      seen = {};
       for (let f = hi; f >= 16; f--) if (fits(f, 2)) return f;
       let f = hi; while (f > lo && !fits(f, 3)) f--;
       if (icm === 'no' || fits(f, 3)) return f;

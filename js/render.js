@@ -5558,11 +5558,49 @@ const Render = (function () {
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
+    if (tex) warm.q = null;   // (a new race: what is not on the card yet, warmStep)
     if (!tex || !renderer.initTexture) return;
     const seen = new Set(), up = (t) => { if (t && t.isTexture && !t.isCubeTexture && !t.isDataTexture3D && !t.isDataTexture2DArray && t.image && !seen.has(t)) { seen.add(t); try { renderer.initTexture(t); } catch (_) { } } };
     up(mbTex); up(rbTex);
     scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null; if (!ms) return;
       for (const m of ms) { for (const k in m) up(m[k]); if (m.uniforms) for (const k in m.uniforms) up(m.uniforms[k] && m.uniforms[k].value); } });
+  }
+
+  // the geometry sent to the graphics card before it is first seen (docs/zatikanje-dirka.md): three.js sends a mesh's points in the frame it
+  // is first drawn in, so a grandstand or a wood coming into the view brought a megabyte or more into one frame. Now the ones not there yet, the
+  // nearest to the view first and only as far as the camera sees (no more of the card's memory than the drive would take anyway), go a little each
+  // frame, list by list: in a small scene with a stand-in whose material is not visible, so three.js sends the points and draws nothing
+  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60;   // (kB a frame, or one list if it is longer; frames between two looks at what is near; m outside the view that still count as near)
+  const warm = { q: null, near: [], at: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
+  const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
+  const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
+  function warmStep() {
+    if (!warm.q) { warm.q = []; warm.near.length = 0; warm.at = 0;
+      scene.traverse(o => { const g = o.geometry; if (!g || !g.isBufferGeometry || !(o.isMesh || o.isPoints || o.isLine) || warmed(o, g)) return;
+        if (o.frustumCulled && !g.boundingSphere) g.computeBoundingSphere();   // (one hidden so far: three.js would do it in the frame it is shown in)
+        const L = Object.values(g.attributes); if (o.isInstancedMesh) { L.push(o.instanceMatrix); if (o.instanceColor) L.push(o.instanceColor); }
+        warm.q.push({ o, g, L, d: 0 }); }); }   // (L: its lists still to send)
+    if (!warm.q.length) return;
+    if (warm.at-- <= 0) { warm.at = WARM_EVERY; warm.near.length = 0; let n = 0;
+      camera.updateMatrixWorld(); _warmF.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const w of warm.q) { const { o, g } = w; let r = o; if (!w.L || o.geometry !== g || warmed(o, g)) continue; while (r.parent) r = r.parent; if (r !== scene) continue;   // (sent, drawn meanwhile, or gone)
+        warm.q[n++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
+        w.d = 0; if (b) { const R = b.radius * o.matrixWorld.getMaxScaleOnAxis(); _warmV.copy(b.center).applyMatrix4(o.matrixWorld);
+          for (const p of _warmF.planes) w.d = Math.max(w.d, -p.distanceToPoint(_warmV) - R);   // (how far outside the view, by three.js's own test: a big sphere passes it at the side of the far plane, well over camera.far away)
+          if (w.d >= WARM_ON) { w.d = _warmV.distanceTo(camera.position) - R; if (w.d >= camera.far) continue; w.d = WARM_ON + Math.max(0, w.d); } }   // (behind or beside the camera: after a bend, so after the rest)
+        if (!o.visible) w.d += 200; warm.near.push(w); }
+      warm.q.length = n; warm.near.sort((a, b) => b.d - a.d); }   // (the nearest last: taken from the end)
+    if (!warm.near.length) return;
+    if (!warm.sc) { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry(); }
+    const C = warm.sc.children, put = (g) => { const m = new THREE.Mesh(g, warm.mat); m.frustumCulled = false; C.push(m); }, A = {}; let kb = 0, n = 0;
+    while (warm.near.length && kb < WARM_KB) { const w = warm.near[warm.near.length - 1];
+      if (w.o.geometry !== w.g || !w.o.parent) { warm.near.pop(); continue; }
+      while (w.L.length && kb < WARM_KB) { const a = w.L.pop(), d = a.isInterleavedBufferAttribute ? a.data.array : a.array; A['a' + n++] = a; if (d) kb += d.byteLength / 1024; }
+      if (!w.L.length) { put(w.g); w.L = null; warm.near.pop(); warm.n++; } }   // (all of it sent: the geometry itself, so three.js knows it and frees it with its disposal)
+    if (!n && !C.length) return;
+    warm.pg.attributes = A; put(warm.pg); warm.kb += kb;
+    const sm = renderer.shadowMap, r0 = sm.render, ac = renderer.autoClear; sm.render = warmNo; renderer.autoClear = false;
+    try { renderer.render(warm.sc, warm.cam); } finally { sm.render = r0; renderer.autoClear = ac; C.length = 0; warm.pg.attributes = {}; }
   }
 
   /* ---------------- race attach ---------------- */
@@ -13166,10 +13204,10 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      blobBatch(true); worldMats(scene, false); renderer.setRenderTarget(post.rt); renderer.render(scene, camera); blobBatch(false);
+      blobBatch(true); worldMats(scene, false); warmStep(); renderer.setRenderTarget(post.rt); renderer.render(scene, camera); blobBatch(false);
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
+    } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); warmStep(); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
     if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off(); if (EXT.red) EXT.red.off(renderer);   // (the garage, the showroom and the cars' pictures stay as they are)
