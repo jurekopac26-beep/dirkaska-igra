@@ -1351,9 +1351,9 @@
           if (blizu) { if (r1 > 0.45 || nn.dd < 0.6 || hd > LOD.radius(50) || caSlope(x, z) > 0.95 || !rsProsto(x, z) || (SKA(x, z) && r2 < 0.75)) continue;
             const c = rsKro(x, z); if (c >= 24 && nn.dd > 4 && r1 < 0.064 * (c >> 3)) { rsGrm(x, z, 1.3 + 1.6 * r2, r3, r4, r2); continue; }   // (the closed wood's bushes under and between the trees, where the open ground has its tufts)
             rsSop(x, caGround(x, z), z, r2, r3, r4); continue; }
-          const c = rsKro(x, z); if (c < 8) continue; const hg = HK[c & 7] * (0.95 + 0.45 * r4); const go = -Math.log(1 - 0.128 * (c >> 3)) / (hg * hg * (hg >= 3.2 ? 0.37 : 1)), ge = Math.min(rsMax, go); if (r1 > ge * SP * SP) continue;   // (as many as cover the map's share, 0.37 h² a crown; where that is over rsMax, fewer and broader)
+          const c = rsKro(x, z); if (c < 8) continue; const hg = HK[c & 7] * (0.95 + 0.45 * r4); const go = -Math.log(1 - 0.128 * (c >> 3)) / (hg * hg * (hg >= 3.2 ? 0.37 : 1)), dl = LOD.tier === 2 && hd > 110, ge = Math.min(dl ? 0.015 : rsMax, go); if (r1 > ge * SP * SP) continue;   // (as many as cover the map's share, 0.37 h² a crown; where that is over rsMax, fewer and broader; dl: VISOKA over 110 m from the road, fewer and broader still, its frame under 900k vertices)
           const sl = caSlope(x, z); if (sl > 1.4 || (sl > 0.9 && r2 < (sl - 0.9) * 2) || !rsProsto(x, z)) continue;
-          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false, true, Math.min(1.5, Math.sqrt(go / ge))); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4, true);
+          if (hg >= 3.2) rsDrevo(x, z, hg, r2, r3, r4, false, true, Math.min(dl ? 1.7 : 1.5, Math.sqrt(go / ge))); else if (hd < LOD.radius(130)) rsGrm(x, z, hg, r2, r3, r4, true);
           if (nTrees + nShrubs >= maxT) break grid;
         }
       }
