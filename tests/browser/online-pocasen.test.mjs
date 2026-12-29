@@ -32,9 +32,11 @@ try {
     const busy = (till) => { while (performance.now() < till); };
     const bs = Render.buildWorldSteps, ar = Render.attachRace, pc = Render.precompile;
     // (the game builds a track in steps, Render.buildWorldSteps, with precompile() at the end (js/game.js ensureTrack): silent from there till the
-    // freeze is over, whatever the real work takes; __built: how long after the build's start the track was there, the check that the freeze took hold)
+    // freeze is over, whatever the real work takes. Counted from the setup (__from), as the host's 45 s are: from the build's start it came
+    // on top of the wait for the track's files, 10 s and more on a busy server, and the host's 45 s were over (docs/nestabilni-testi.md, 33);
+    // __built: how long after the setup the track was there, the check that the freeze took hold)
     window.__built = [];
-    Render.buildWorldSteps = function () { t0 = performance.now(); return bs.apply(this, arguments); };
+    Render.buildWorldSteps = function () { t0 = window.__from || performance.now(); return bs.apply(this, arguments); };
     Render.precompile = function (race) { const v = pc.apply(this, arguments); if (!race) { busy(t0 + window.__slow.build); window.__built.push(t0 ? Math.round((performance.now() - t0) / 100) / 10 : null); } return v; };
     // (attachRace also comes with the way back to the room: a race counts once, by its start time)
     Render.attachRace = function () { const n = window.__game.net; if (n && n.race && n.race.at !== window.__at) { window.__at = n.race.at; window.__raceT.push(performance.now()); busy(Math.max(performance.now() + window.__slow.race, t0 + window.__slow.past)); } return ar.apply(this, arguments); };
@@ -56,7 +58,7 @@ try {
   await join(B, await makeRoom(A), A, 2); await join(C, await A.evaluate(() => window.__game.net.code), A, 3);
   const cid = await C.evaluate(() => window.__game.net.me);
   await A.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'rastro'; t.dispatchEvent(new Event('change')); });
-  await C.evaluate(([build, race, past]) => { window.__slow = { build, race, past }; }, [BUILD, RACE, PAST]);
+  await C.evaluate(([build, race, past]) => { window.__slow = { build, race, past }; window.__from = performance.now(); }, [BUILD, RACE, PAST]);
   await A.evaluate(() => { window.__setT = performance.now(); window.__game.onAction('net-go'); });
   const s0 = await until(A, () => { const n = window.__game.net; return window.__raceT.length || n.players.length < 3 || !(n.setup || n.race) ? { s: Math.round((performance.now() - window.__setT) / 1000), players: n.players.length, started: window.__raceT.length } : null; }, null, 60000);
   T.check('a phone that has the track only after 33 s is waited for (the host waits 45 s): the race starts with all three', s0.started === 1 && s0.players === 3 && s0.s >= 31, JSON.stringify(s0));
@@ -72,7 +74,7 @@ try {
   T.check('the slow phone keeps its line to the host and sees both others drive; nobody is told of a lost connection', c1.open && c1.others.length === 2 && cuts.every(c => !c.length), JSON.stringify({ c1, cuts }));
 
   const built = await C.evaluate(() => window.__built);
-  T.check('(the simulation itself: the slow phone really had its track only 33 s after it began to build it)', built.length === 1 && built[0] >= BUILD / 1000, JSON.stringify(built));
+  T.check('(the simulation itself: the slow phone really had its track only 33 s after the setup)', built.length === 1 && built[0] >= BUILD / 1000, JSON.stringify(built));
 
   // 2. the race again in the same room; this time the third phone is silent for far too long (its line does not close: only silence)
   for (const p of [A, B, C]) await p.evaluate(() => window.__game.onAction('net-room'));
