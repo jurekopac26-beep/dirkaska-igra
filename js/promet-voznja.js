@@ -20,7 +20,7 @@ var PROMET_VOZNJA = (function () {
   var REP = 6, DALEC = 5;                  // za prvim v koloni jih je največ REP; naslednji ostane DALEC s zadaj (luknja, v katero gre lahko dirkač)
   var KOT = 0.007;                         // kotalni upor težkih vozil (delež teže)
   var MOC = { 2: 13, 5: 7.5, 6: 12 };      // W/kg na kolesih: avtobus, vlačilec (120 kg/kW brez izgub), manjši tovornjak
-  var NOGA = { zavre: 2.5, nujno: 4, popusti: 5, pospesi: 1.6 };   // m/s^3: kako hitro se spreminja pospešek (nujno: več na vsak m/s^2 potrebnega zaviranja)
+  var NOGA = { zavre: 2.5, nujno: 4, popusti: 5, pospesi: 2.2 };   // m/s^3: kako hitro se spreminja pospešek (nujno: več na vsak m/s^2 potrebnega zaviranja)
   var PI2 = 2 * Math.PI;
 
   // navade voznika vozila v (K: številke njegove vrste, jedro TFK)
@@ -41,19 +41,22 @@ var PROMET_VOZNJA = (function () {
       n: 0, vp: 0, wv: 1, Tn: 0, od: 0, gr: 0,       // zadnji pogled: hitrost ceste, nihanje, razmik zdaj, odmik na pasu, klanec
       za: null, vl: 0, cs: 0, mk: 0                  // za kom vozi, njegova hitrost z zamudo, čas do speljevanja, mesto v koloni (0: sam ali prvi)
     };
-    v.vo.Tn = v.vo.T;
+    v.vo.Tn = v.vo.T; lega(tf, v, v.vo);
+  }
+  // lega v pasu: voznikova stalna lega in rahlo nihanje (m od sredine pasu); na ozki cesti niha manj
+  function lega(tf, a, o) {
+    o.od = Math.max(0.25, Math.min(1, (tf.T.wS(a.s) - 2.75) / 1.5)) * (o.d0 + 0.07 * Math.sin(tf.t * o.q2 + o.f2) + 0.05 * Math.sin(tf.t * o.q3 + o.f3));
   }
   // pogled na cesto: hitrost ceste od zadka do TG s naprej, klanec, nihanje, mesto v koloni
   function pogled(tf, a, o) {
-    var T = tf.T, h = a.len / 2, i, i0, i1, n, w, kz;
+    var T = tf.T, h = a.len / 2, i, i0, i1, n, w;
     o.vp = Math.min(tf.vM, o.kV * Math.min(tf._vpAt(a, a.s - a.dir * h), tf._vpAt(a, a.s), tf._vpAt(a, a.s + a.dir * (h + a.v * TG))));
     if (o.kW) { n = Math.max(1, Math.round(12 / T.ds)); i = T.idx(a.s); i0 = Math.max(0, i - n); i1 = Math.min(T.N - 1, i + n);
       o.gr = 9.81 * ((T.hy[i1] - T.hy[i0]) / ((i1 - i0) * T.ds) * a.dir + KOT); }
     n = o.za ? o.za.vo.mk : -1; o.mk = n < 0 || n >= REP || a.gap > 3 * Math.max(a.v, 2) ? 0 : n + 1;
     w = Math.sin(tf.t * o.q1 + o.f1); o.wv = 1 + 0.03 * w;
     o.Tn += Math.max(-0.02, Math.min(0.01, (n >= REP ? DALEC : o.T * (1 - 0.12 * w)) - o.Tn));   // (razmik spremeni počasi, brez zaviranja)
-    kz = Math.max(0.25, Math.min(1, (T.wS(a.s) - 2.75) / 1.5));   // (na ozki cesti niha manj)
-    o.od = kz * (o.d0 + 0.07 * Math.sin(tf.t * o.q2 + o.f2) + 0.05 * Math.sin(tf.t * o.q3 + o.f3));
+    lega(tf, a, o);
   }
   // pospešek vozila a (m/s^2) v tem koraku: gap, lv, lead, still, onc iz jedra (_drive: razmik in hitrost tistega spredaj, kdo je, ali
   // stoji, ali prihaja naproti), vM: najvišja hitrost na ozkem mestu
@@ -67,7 +70,7 @@ var PROMET_VOZNJA = (function () {
       lp = lv;
       if (lead && lead.vo && !still) { if (o.za !== lead) { o.za = lead; o.vl = lv; } else o.vl += (lv - o.vl) * Math.min(1, dt / o.tr); lp = o.vl; } else o.za = null;
       s0 = still || (lead && lead.stopT > 0) ? 6 : lead && (lead.vo || lead.m) ? o.s0 : 2.5;   // (za stoječim ~6 m: prostor, da ga obvozi)
-      dv = v - lp; z = (s0 + Math.max(0, v * o.Tn + v * dv / (2 * Math.sqrt(A * o.b)))) / Math.max(0.3, gap);
+      dv = v - lp; z = (s0 + Math.max(0, v * (still ? 1 : o.Tn) + v * dv / (2 * Math.sqrt(A * o.b)))) / Math.max(0.3, gap);
       x = A * (1 - z * z); if (x < acc) acc = x;
       dv = v - lv; if (dv > 0 && !onc) { nuj = dv * dv / (2 * Math.max(0.3, gap - 1)); lim = Math.max(lim, Math.min(9, 1.2 * nuj)); }
     } else o.za = null;
@@ -75,7 +78,7 @@ var PROMET_VOZNJA = (function () {
     if (acc < p) acc = Math.max(acc, p - (NOGA.zavre + NOGA.nujno * nuj) * dt);
     else { if (v < 0.1 && p < 0) p = 0; acc = Math.min(acc, p + (p < 0 ? NOGA.popusti : NOGA.pospesi) * dt); }
     // stoji: spelje šele sp s za tem, ko se prostor pred njim odpre (v koloni eden za drugim)
-    if (v < 0.1) { if (z > 0.9) o.cs = o.sp; else if (o.cs > 0) o.cs -= dt; if (o.cs > 0 && acc > 0) acc = 0; } else if (v > 1) o.cs = 0;
+    if (a.pass) o.cs = 0; else if (v < 0.1) { if (z > 0.9) o.cs = o.sp; else if (o.cs > 0) o.cs -= dt; if (o.cs > 0 && acc > 0) acc = 0; } else if (v > 1) o.cs = 0;
     return acc;
   }
 
