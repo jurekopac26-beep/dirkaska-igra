@@ -11,6 +11,7 @@
 //     coins: nothing happens.
 //  5. A name chosen in the open menu shows on the car where the part is, for a moment, and the outline goes off, so that the change can be
 //     seen; with the menu shut the outline of the chosen part stays.
+//  6. A tile's picture the garage has begun ahead, while nothing happens: once its part is open it comes first, not after all the others.
 // (Which part a finger on the car opens: garaza-klik.)
 //   node tests/browser/garaza-klik-izbira.test.mjs
 // @run 200 s
@@ -93,6 +94,12 @@ async function open(q, store) {
       document.querySelector('#g-klik [data-a="del:gume"]').click(); o.el = M.el; o.shown = lit(); for (let i = 0; i < 160 && lit(); i++) await wait(50); o.off = !lit(); o.open = M.odprt && M.el === 'gume';
       GarageKlik.back(); o.shut = !lit(); GarageKlik.open('gume'); await wait(2200); o.stays = lit() && !M.odprt; return o; });
     T.check('a name chosen in the open menu: its place outlined for a moment, then the car alone; with the menu shut the outline stays', r.el === 'gume' && r.shown && r.off && r.open && r.shut && r.stays, J(r)); }
+
+  // 6. The pictures begun ahead (the clock runs here, the pictures are made between the frames, as for a player).
+  { const r = await page.evaluate(async () => { const P = GarageKlik.P, o = [], at = performance.now(); GarageKlik.back(); __garage.hold = false;
+      P.pic('ogledala', 0, () => o.push('ahead'), 3); const early = o.length; for (const k of [0, 1, 2]) P.pic('ogledala', k, () => o.push(k));
+      while (o.length < 4 && performance.now() - at < 60000) await new Promise(r => setTimeout(r, 20)); __garage.hold = true; return { early, o }; });
+    T.check('a picture begun ahead comes first once its part is open', !r.early && J(r.o) === '["ahead",0,1,2]', J(r)); }
   T.check('no error on the page', !errors.length, J(errors).slice(0, 600)); await ctx.close(); }
 
 // 4. The service of a career's car.

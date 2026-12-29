@@ -79,7 +79,8 @@ window.GarageKlik = (() => {
     P.pic = (el, k, cb, vrsta) => {
       if (k && RISBE[el]) { cb(RISBE[el]((k - 1) >> 2, (k - 1) & 3, G.cur.spec.color)); return; }
       if (!k && G.cur.M.kit && NA_KOLESU.includes(el)) { el = 'matice'; k = 1; }
-      const cv = G.cur, key = cv.M.id + '|' + el + '|' + k + '|' + cv.spec.color, q = pics.get(key); if (q && q.u) { cb(q.u); return; } if (q) { q.w.push(cb); return; }
+      const cv = G.cur, key = cv.M.id + '|' + el + '|' + k + '|' + cv.spec.color, q = pics.get(key); if (q && q.u) { cb(q.u); return; }
+      if (q) { q.w.push(cb); if (q.j && q.j.rank > (vrsta || 1)) q.j.rank = vrsta || 1; return; }   // (one begun ahead, its part opened now: no longer the last in the queue)
       const it = { u: null, w: [cb] }; pics.set(key, it);
       try { it.j = G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color), vrsta || 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
     };
