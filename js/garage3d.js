@@ -2940,8 +2940,8 @@ const Garage3D = (function () {
 
   // (a car at rest has its body's heights for the robots' plans measured ahead, a little each frame)
   function planAhead(cv) {
-    if (!cv || cv.hgrid || cv.lpG) return; const tk = cv.lpG = {}, gg = gridG(cv, 3);
-    spawn((function* () { yield; while (cv.lpG === tk && cv === cur && !cv.hgrid) { const r = gg.next(); if (r.done) { cv.hgrid = r.value; break; } yield; } if (cv.lpG === tk) cv.lpG = null; })(), true);
+    if (!cv || cv.hgrid || cv.lpG) return; const tk = cv.lpG = {}; let gg = gridG(cv, 3);   // (measured with a lid open that is shut by now: once more)
+    spawn((function* () { yield; while (cv.lpG === tk && cv === cur && !cv.hgrid) { const r = gg.next(); if (r.done) { if (!r.value.lid || lidOpen(cv)) { cv.hgrid = r.value; break; } gg = gridG(cv, 3); } yield; } if (cv.lpG === tk) cv.lpG = null; })(), true);
   }
 
   /* ---------------- the ring over the car and its two arms: nothing of them stands on the floor ----------------
@@ -3861,9 +3861,9 @@ const Garage3D = (function () {
     for (const w of cv.wheels) if (w.obj) w.obj.traverse(o => { if (o.isMesh && o.visible) mesh.push(o); }); return mesh; }
   function* gridG(cv, ms) {
     const v = cv.v, st = CF.st, KM = CF.K, mesh = carMeshes(cv), inv = new THREE.Matrix4(), p = new V3(), tris = [];
-    let t0 = performance.now(), x0 = 9, x1 = -9, z0 = 9, z1 = -9, top = -9, bot = 9;
+    let t0 = performance.now(), x0 = 9, x1 = -9, z0 = 9, z1 = -9, top = -9, bot = 9, lid = false;
     v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert(); const at = mesh.map(m => new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));   // (where each stands in the car, all at once: the car turns on while it is measured a slice a frame)
-    for (const [i, m] of mesh.entries()) { const M = at[i], P = m.geometry.attributes.position, V = new Float32Array(P.count * 3);
+    for (const [i, m] of mesh.entries()) { const M = at[i], P = m.geometry.attributes.position, V = new Float32Array(P.count * 3); lid = lid || lidOpen(cv);
       for (let j = 0; j < P.count; j++) { p.fromBufferAttribute(P, j).applyMatrix4(M); V[j * 3] = p.x; V[j * 3 + 1] = p.y; V[j * 3 + 2] = p.z;
         if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; if (p.y > top) top = p.y; if (p.y < bot) bot = p.y; }
       tris.push([V, m.geometry.index ? m.geometry.index.array : null]); if (performance.now() - t0 > ms) { yield; t0 = performance.now(); } }
@@ -3885,7 +3885,8 @@ const Garage3D = (function () {
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const c = a * nz + b, l = a ? c - nz : c, h = a < nx - 1 ? c + nz : c; ta[c] = Math.max(tp[l], tp[c], tp[h]); ba[c] = Math.min(bp[l], bp[c], bp[h]); }
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const c = a * nz + b, l = b ? c - 1 : c, h = b < nz - 1 ? c + 1 : c; tb[c] = Math.max(ta[l], ta[c], ta[h]); bb[c] = Math.min(ba[l], ba[c], ba[h]); }
       T.push(tb); B.push(bb); if (performance.now() - t0 > ms) { yield; t0 = performance.now(); } }
-    return { T, B, h: T0, nx, nz, st, ox, oz, x0, x1, hw: Math.max(z1, -z0), top, bot };
+    const hw = Math.max(z1, -z0); if (!lid) cv.rbox = { x0, x1, hw, top };   // (its box with every lid shut: the camera at rest, restBox)
+    return { T, B, h: T0, nx, nz, st, ox, oz, x0, x1, hw, top, bot, lid };
   }
   function bodyGrid(cv) { if (cv.hgrid) return cv.hgrid; const g = gridG(cv, 1e9); let r; do r = g.next(); while (!r.done); return (cv.hgrid = r.value); }
   // (how deep a ball (the world's x, y, z, its radius r) goes into the car (C: its field and where the car is now): one look at the cell
@@ -4988,7 +4989,7 @@ const Garage3D = (function () {
   // own camera (rig), as before: REST.mix 0 = at rest, 1 = a show's (camTo; both from one to the other in one eased way)
   const REST = { home: { yaw: 0.12, pitch: 0.2, fov: 52 }, free: null, rect: null, goal: null, v: {}, tw: null, mix: 0, car: null }, REST_K = ['yaw', 'pitch', 'fov', 'dist', 'tx', 'ty', 'tz', 'ox', 'oy'];
   let _eye = null; const _ed = new V3(), _ex = new V3(), _ey = new V3(), _eo = new V3(), _eb = new THREE.Box3();
-  function restBox() { const t = tt.position, g = cur ? bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
+  function restBox() { const t = tt.position, g = cur ? cur.rbox || bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
     _eb.min.set(t.x + g.x0, 0, t.z - g.hw); _eb.max.set(t.x + g.x1, y + g.top, t.z + g.hw); return _eb; }
   // (where the camera stands (yaw, pitch, fov as asked) for the box to fill the rectangle q [x0, y0, x1, y1] of the picture: the box in the
   // middle of the view, the picture moved (ox, oy) to put it into its place, so the camera keeps its height with a menu open too)
@@ -6387,7 +6388,7 @@ const Garage3D = (function () {
   function fitSwap(cv, nw, same) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
     for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake']) nw[k] = cv[k];
-    if (same) nw.hgrid = cv.hgrid; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw);
+    if (same) nw.hgrid = cv.hgrid; if (nw.M === cv.M && !nw.rbox) nw.rbox = cv.rbox; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw);
     if (same) openMove(cv, nw);   // (an open door, boot lid or bonnet stays open on the car built anew: the user 19. 12.)
     freeCar(cv);
   }
@@ -7590,7 +7591,9 @@ const Garage3D = (function () {
   function akuLid(cv, L) { const d = AKU_LID[cv && cv.M && cv.M.id]; if (!(d > 55) || L.akuK) return; const set = L.set; L.akuK = d / 55; L.set = (th) => set(th * L.akuK); }
   function isOpen(name) { const Q = OPN.cv === cur && OPN.P[name]; return !!Q && Q.to > 0; }
   function openDrop(name) { const Q = OPN.P[name]; if (!Q) return; if (name === 'hood') bayDrop();
-    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); else if (Q.L.drop) Q.L.drop(); delete OPN.P[name]; shadowDirty = 2; }
+    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === Q.L.G) Q.L.close(); else if (Q.L.drop) Q.L.drop(); delete OPN.P[name]; shadowDirty = 2;
+    const cv = OPN.cv; if (cv && cv === cur && cv.hgrid && cv.hgrid.lid && !lidOpen(cv)) { cv.hgrid = cv.lpG = null; planAhead(cv); } }   // (measured with it open: again, all shut)
+  function lidOpen(cv) { return OPN.cv === cv && Object.keys(OPN.P).length > 0; }
   function openShut() { for (const n of Object.keys(OPN.P)) openDrop(n); bayDrop(); OPN.cv = null; }
   // (the same car built anew with another option (a part's preview, fitSwap same: another tab or tile in the menu): every open panel open
   // on the new one as far as it was, no swing again (the user 19. 12.: »ko uporabnik klikne drug zavihek/stran, naj odprta vrata ostanejo
