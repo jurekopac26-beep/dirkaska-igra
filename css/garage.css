@@ -317,8 +317,7 @@ svg { display: block; }
 .g-menu.bot, .g-menu.side { left: 0 !important; right: 0 !important; width: auto !important; top: auto !important; bottom: 0 !important; padding-bottom: calc(10px + var(--sb)); border-radius: 18px 18px 0 0; transform-origin: center bottom; transform: translateY(14px); }
 .g-menu.bot.on, .g-menu.side.on { transform: none; }
 
-/* Garaža brez polic (js/garage-klik.js) */
-/* PREDLOG (garaza-brez-polic.html): meni nad današnjimi gumbi garaže. Današnjih gumbov ta datoteka ne spreminja. */
+/* Garaža brez polic (js/garage-klik.js): klik na del avta odpre izbiro zanj; meni stoji nad gumbi garaže, ki so ostali, kakor so bili. */
 html.gk-je #g-menu, html.gk-je #g-pp { display: none !important; }
 
 #g-klik { position: fixed; z-index: 6; display: flex; flex-direction: column; gap: 8px; pointer-events: none; color: #f4f7fc; font-family: inherit; -webkit-user-select: none; user-select: none; }
@@ -368,6 +367,7 @@ html.gk-je #g-menu, html.gk-je #g-pp { display: none !important; }
 #g-klik .gk-moz button.on { background: rgba(255, 172, 48, .17); box-shadow: inset 0 0 0 2px #ffac30; }
 #g-klik .gk-moz img { flex: 1; min-height: 0; width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
 #g-klik .gk-moz img.je { opacity: 1; }
+#g-klik .gk-moz img.iko { padding: 9px 0 5px; box-sizing: border-box; }
 #g-klik .gk-moz img.rez, #g-klik .gk-moz img.rez-s { object-fit: cover; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
 #g-klik .gk-moz b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; }

@@ -8,7 +8,9 @@
 //     after it, each on another part than the one before: whenever the show is not running, the part tapped last is open (a tap in a show's
 //     last frames and the first one after it used to be lost); a short tap on a page that stands still for a second counts too.
 //     (Then every part of a car with a wing and a kit out of the shop: the wing alone, the kit without the wing.)
-//  4. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
+//  4. A part that is small, hidden or not on the car yet lights the place it goes to and not the big thing beside it (the fuel cap used to
+//     light the whole bonnet), and every choice has a picture: its own, or the part's icon where there is nothing to draw.
+//  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
 // @run 240 s
@@ -103,7 +105,21 @@ for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [
   await every(name, wing); T.check(name + ': both on the car', !!on.aero && !!on.krilo === !!fits[0][1], J(on));
 }
 
-// 4. The room and the page round it.
+// 4. Small parts, and the choices' pictures.
+const show = (id, el, fit) => page.evaluate(async ([id, el, fit]) => { GarageKlik.back(); if (__garage.S.car !== id) __garage.pickCar(id); await __until(() => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy, 400, 0.25);
+  if (fit) { __garage.fit(el, fit); await __adv(0.5); Garage3D.skip(); await __until(() => !Garage3D.busy, 200, 0.25); }
+  GarageKlik.open(el); await __until(() => !Garage3D.moving, 60, 0.25); return [Garage3D.cur.M.id, ...(__lit() || ['nothing'])].join(' '); }, [id, el, fit]);
+{ const L = { kolibri: await show('kolibri', 'zamasek'), panter: await show('panter', 'zamasek') }; T.check('the fuel cap: its own place is lit, not the bonnet', L.kolibri === 'kolibri own' && L.panter === 'panter own', J(L)); }
+{ const l = await show('strelica', 'zatemnitev'); T.check('the tint on an open racer without windows: its screen', l === 'strelica own', l); }
+{ const L = [await show('levs', 'lovilci_blata', null), await show('levs', 'lovilci_blata', [1, 1])]; T.check('the mud flaps: the wheels until the car has them, then they alone', /^levs (own|wheel)$/.test(L[0]) && L[1] === 'levs deli:lovilci_blata', J(L)); }
+await page.evaluate(() => { GarageKlik.back(); __draw(true); });
+for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas', 16]]) { await show(id, el);
+  await page.evaluate(() => { __garage.hold = false; }); const all = () => page.evaluate(() => [...document.querySelectorAll('#g-klik .gk-moz button')].map(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete && i.naturalWidth > 20 ? i.classList.contains('iko') ? 'icon' : 'own' : 'none'; }));
+  await page.waitForFunction(() => { const B = [...document.querySelectorAll('#g-klik .gk-moz button')]; return B.length > 1 && B.every(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete; }); }, null, { timeout: 60000 }).catch(() => 0);
+  const A = await all(), n = (k) => A.filter(a => a === k).length; T.check(`${id}: every choice of ${el} has a picture` + (icons ? ', the icon where the car has nothing to draw' : ' of its own'), A.length === 17 && !n('none') && n('icon') === icons, J({ own: n('own'), icon: n('icon'), none: n('none') }));
+  await page.evaluate(() => { __garage.hold = true; }); }
+
+// 5. The room and the page round it.
 { await page.evaluate(async () => { GarageKlik.back(); await __until(() => !Garage3D.moving, 40, 0.25); });
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });

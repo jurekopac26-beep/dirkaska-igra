@@ -4576,6 +4576,7 @@ const Garage3D = (function () {
     if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, L = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y;
     b.updateWorldMatrix(true, false); const w = new V3();
     if (key) { const sd = q.part === 'doorL' ? -1 : q.part === 'doorR' ? 1 : 0; all((i) => { if (K && isGl(K, i)) return false; const z = partZone(b, G, b.localToWorld(w.copy(c))); return !!z && z[0] === key && (!sd || c.z * sd > 0); }); return ix.slice(); }
+    if (q.el === 'zatemnitev') { if (K) all((i) => isGl(K, i)); return ix.slice(); }   // (an open racer has no door's window: its screen)
     if (q.el === 'krilo') { const W = ownWing(G); if (W) all((i) => !!W.tri[i / 9]); return ix.slice(); }   // (the car's own wing on a body whose parts have no names)
     if (q.el === 'streha' || q.el === 'stresna_zajemalka') { const W = ownWing(G); if (!GAD || !GAD.roofEl || !cv.M) return [];   // (the roof: every face of its skin a tap finds as the roof's (GarageAnimDeli.roofEl), the whole of it for either of its two parts)
       all((i) => { if (K && isGl(K, i) || W && W.tri[i / 9] || partAt(cv, i / 3)) return false; const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
@@ -4585,21 +4586,22 @@ const Garage3D = (function () {
     const spot = (sd) => { try { return partSpot(cv, q.el, sd).p.clone(); } catch (_) { return null; } }, S = spotsOf(cv);
     const lampy = q.el === 'zarometi' && !v.noHead && v.lights, at = (lampy ? [v.lights[0], v.lights[1]].map(p => v.bodyG.localToWorld(p.clone())) : [1, -1].map(sd => S[sd][q.el] ? v.grp.localToWorld(S[sd][q.el].clone()) : PLACE_EL[q.el] ? spot(sd) : null)).filter(Boolean).map(p => b.worldToLocal(p)); if (!at.length) return [];
     const near = (r) => at.some(p => c.distanceToSquared(p) < r * r);
+    const zam = q.el === 'zamasek' && cv.M && cv.M.def && cv.M.def.mounts && cv.M.def.mounts.zamasek; if (zam) { const d = litDisc(G, n, [new V3(zam.x, zam.y, zam.z)], zam.top ? 1 : 2, 0.13); if (d[2] > 0.017) return { disc: d }; }   // (the fuel cap: where the car has its own)
     if (lampy && K && all((i) => K[i] > 0.9 && K[i + 1] > 0.85 && K[i + 2] > 0.6 && K[i] - K[i + 2] > 0.1 && near(0.4))) return ix.slice();   // (the lamp's own glass, warm white, no white paint)
-    const ax = q.el === 'nalepke' || !/^(zarometi|maska|zmigavci|zadnje_luci|auspuh|zamasek)$/.test(q.el) ? 2 : 0;
+    const ax = q.el === 'nalepke' || !/^(zarometi|maska|zmigavci|zadnje_luci|auspuh)$/.test(q.el) ? 2 : 0;
     for (const r of [0.2, 0.32, 0.5, 0.8]) { const d = litDisc(G, n, at, ax, r); if (d[2] > (r < 0.5 ? at.length * r * r : 0) || r === 0.8) return { disc: d }; }   // (a third of the round at least, no scrap of an edge)
   }
   // (a part that is only a place on the body (the decals, a lamp with no glass of its own): the body's surface within r of it, cut to a round
-  // patch seen along ax (0 the car's length, 2 its side), so the outline is a clean ring and not the triangles' own jags)
+  // patch seen along ax (0 the car's length, 1 from above, 2 its side), so the outline is a clean ring and not the triangles' own jags)
   function litDisc(G, n, at, ax, r) {
-    let area = 0; const A = G.attributes, P = A.position.array, N = A.normal.array, K = A.color && A.color.array, u = ax === 2 ? 0 : 2, op = [], on = [], SEG = 24;
+    let area = 0; const A = G.attributes, P = A.position.array, N = A.normal.array, K = A.color && A.color.array, u = ax ? 0 : 2, w = ax === 1 ? 2 : 1, op = [], on = [], SEG = 24;
     for (const c of at) { const o = [c.x, c.y, c.z];
       for (let t = 0; t < n; t++) { const i = t * 9; if (K && isGl(K, i)) continue; let far = false; for (let k = 0; k < 3 && !far; k++) far = Math.min(P[i + k], P[i + 3 + k], P[i + 6 + k]) > o[k] + r || Math.max(P[i + k], P[i + 3 + k], P[i + 6 + k]) < o[k] - r; if (far) continue;
         let F = [0, 3, 6].map(j => [P[i + j], P[i + j + 1], P[i + j + 2], N[i + j], N[i + j + 1], N[i + j + 2]]);
         const cut = (f) => { const O = []; for (let j = 0; j < F.length; j++) { const a = F[j], b = F[(j + 1) % F.length], da = f(a), db = f(b); if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const w = da / (da - db); O.push(a.map((x, k) => x + (b[k] - x) * w)); } } F = O; };
-        for (let k = 0; k < SEG && F.length > 2; k++) { const cs = Math.cos(k / SEG * 2 * Math.PI), sn = Math.sin(k / SEG * 2 * Math.PI); cut(p => r - (p[u] - o[u]) * cs - (p[1] - o[1]) * sn); }
+        for (let k = 0; k < SEG && F.length > 2; k++) { const cs = Math.cos(k / SEG * 2 * Math.PI), sn = Math.sin(k / SEG * 2 * Math.PI); cut(p => r - (p[u] - o[u]) * cs - (p[w] - o[w]) * sn); }
         if (F.length > 2) cut(p => r - (p[ax] - o[ax])); if (F.length > 2) cut(p => r + (p[ax] - o[ax]));
-        for (let j = 2; j < F.length; j++) area += Math.abs((F[j - 1][u] - F[0][u]) * (F[j][1] - F[0][1]) - (F[j][u] - F[0][u]) * (F[j - 1][1] - F[0][1])) / 2;
+        for (let j = 2; j < F.length; j++) area += Math.abs((F[j - 1][u] - F[0][u]) * (F[j][w] - F[0][w]) - (F[j][u] - F[0][u]) * (F[j - 1][w] - F[0][w])) / 2;
         for (let j = 2; j < F.length; j++) for (const p of [F[0], F[j - 1], F[j]]) { op.push(p[0], p[1], p[2]); on.push(p[3], p[4], p[5]); } } }
     return [new Float32Array(op), new Float32Array(on), area];
   }
@@ -4990,9 +4992,8 @@ const Garage3D = (function () {
     if (!s || R.v.dist == null || R.mix >= 1) { Object.assign(R.v, b); R.tw = null; } else R.tw = { a: Object.assign({}, R.v), b, t: 0, s }; }
   function restStep(dt) { const R = REST, v = R.v;
     if (R.car !== cur) { const w = R.tw; R.car = cur; if (cur) { const b = restFit(R.goal); if (v.dist == null) Object.assign(v, b); else R.tw = { a: Object.assign({}, v), b, t: 0, s: w ? Math.max(0.3, w.s * (1 - w.t)) : 0.35 }; } }   // (another car, longer or higher: it whole in the picture too)
-    if (R.tw) { const w = R.tw; w.t = Math.min(1, w.t + dt / w.s); const k = w.t < 0.5 ? 4 * w.t * w.t * w.t : 1 - Math.pow(2 - 2 * w.t, 3) / 2; for (const f of REST_K) v[f] = w.a[f] + (w.b[f] - w.a[f]) * k;
-      if (R.mix <= 0) { user.yaw = 0; user.vy = 0; } if (w.t >= 1) R.tw = null; }
-    else if (R.mix <= 0 && user.yaw) { R.goal.yaw += user.yaw; user.yaw = 0; Object.assign(v, restFit(R.goal)); } }   // (turned by the finger: the car whole in its place all the way)
+    if (R.mix <= 0 && user.yaw) { const y = user.yaw, w = R.tw; user.yaw = 0; R.goal.yaw += y; const b = restFit(R.goal); if (w) { w.a.yaw += y; w.b = b; } else Object.assign(v, b); }   // (turned by the finger: the car whole in its place all the way, on the way to another view or another car too)
+    if (R.tw) { const w = R.tw; w.t = Math.min(1, w.t + dt / w.s); const k = w.t < 0.5 ? 4 * w.t * w.t * w.t : 1 - Math.pow(2 - 2 * w.t, 3) / 2; for (const f of REST_K) v[f] = w.a[f] + (w.b[f] - w.a[f]) * k; if (w.t >= 1) R.tw = null; } }
   function fitShift(top, bottom, rect) { REST.free = { top, bottom }; REST.rect = rect || null; REST.car = cur; if (!REST.goal) REST.goal = Object.assign({}, REST.home); Object.assign(REST.v, restFit(REST.goal)); REST.tw = null;
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...(RGL.on ? RGL.bays : REST.bays || (REST.bays = rglBays())).map(b => y(_tv.set(b.x, RGL.TOP, b.z))));   // (with no regal: the shows' picture raised as with it)
@@ -7108,8 +7109,10 @@ const Garage3D = (function () {
   function halfGeo(src, sd) {
     const P = src.attributes.position.array, nt = Math.floor(P.length / 9), cz = (t) => (P[t * 9 + 2] + P[t * 9 + 5] + P[t * 9 + 8]) / 3; if (!nt) return null;
     let mid = 0, l = 0, r = 0; for (let t = 0; t < nt; t++) { const z = cz(t); if (Math.abs(z) < 0.12) mid++; else if (z > 0) r++; else l++; }
-    const pair = mid < nt * 0.02 && l > 0 && r > 0, keep = []; for (let t = 0; t < nt; t++) if (!pair || cz(t) * sd > 0) keep.push(t); if (!keep.length) return null;
-    const geo = new THREE.BufferGeometry();
+    const pair = mid < nt * 0.02 && l > 0 && r > 0, keep = []; for (let t = 0; t < nt; t++) if (!pair || cz(t) * sd > 0) keep.push(t); return keepGeo(src, keep);
+  }
+  function keepGeo(src, keep) {   // (these triangles of it alone, in a geometry of their own)
+    if (!keep.length) return null; const geo = new THREE.BufferGeometry();
     for (const k in src.attributes) { const a = src.attributes[k], s = a.itemSize * 3, arr = new a.array.constructor(keep.length * s); keep.forEach((t, j) => arr.set(a.array.subarray(t * s, t * s + s), j * s)); geo.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
     return geo;
   }
@@ -9671,6 +9674,11 @@ const Garage3D = (function () {
     else if (wheel) { const q = g.children.find(c => c.position.z > 0) || g.children[0]; if (!q) return null; const o = q.clone(); o.position.set(0, 0, 0); o.scale.set(1, 1, 1); w.add(o); b.setFromObject(w); }
     else g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, 1); if (!h) return;
       h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, q.material)); });
+    // (29. 12.: at both ends of the car and nothing between (the tow hooks front and rear): the front end alone, in one picture both would be two specks)
+    if (!whole && !wheel && b.min.x < -1 && b.max.x > 1) {
+      const cx = (P, t) => (P[t * 9] + P[t * 9 + 3] + P[t * 9 + 6]) / 3, L = w.children.map(m => { const P = m.geometry.attributes.position.array, front = [], n3 = P.length / 9; let mid = false; for (let t = 0; t < n3; t++) { const x = cx(P, t); if (Math.abs(x) < 0.6) mid = true; if (x > 0) front.push(t); } return { m, front, mid }; });
+      if (!L.some(q => q.mid)) { b.makeEmpty(); for (const { m, front } of L) { const h = keepGeo(m.geometry, front); if (!h) { w.remove(m); continue; } own.push(h); m.geometry = h; h.computeBoundingBox(); b.union(h.boundingBox); } }
+    }
     if (el === 'vrata' && M.kit) {   // (a door's trim alone says little: the door's own panel with it, from the car built with this option)
       // (24. 12.: only the body with its paint is made, not the whole car: the menu's four doors came late)
       let bd = null; try { bd = yield* bodyOnlyG(M, color, { vrata: n }, X); } catch (_) { bd = null; }

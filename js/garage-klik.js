@@ -83,6 +83,8 @@ window.GarageKlik = (() => {
       const it = { u: null, w: [cb] }; pics.set(key, it);
       try { it.j = G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color), vrsta || 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
     };
+    // (a part this car's model has no shape of its own for (a wing on an off-roader): the drawn icon, as the menu has it)
+    P.ikona = (el, k) => { const s = W.ikona(el, k); return s ? 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" ')) : null; };
     // another car on the table: pictures only of the last three cars; one still being drawn for a car that is gone is let go
     let imam = [];
     P.pozabi = () => {
@@ -121,17 +123,19 @@ window.GarageKlik = (() => {
       if (MALI[el]) { const k = P.kolesa().find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
         el = k ? 'platisca' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
       return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
-    const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
+    const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
     // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
     const KROG = new T.CircleGeometry(1, 56); KROG.attributes.position.setZ(0, 0.36); const NIC = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide }), krogi = [];
     const krog = (k, i) => { const m = krogi[i] || (krogi[i] = new T.Mesh(KROG, NIC)), r = G.cur.root; m.raycast = () => {}; m.visible = m.userData.on = true; m.scale.set(k.r, k.r, k.r * k.n.z); m.position.copy(r.worldToLocal(k.p.clone().addScaledVector(k.n, 0.004))); r.add(m); return m; };
     // (a disc whose face looks away from the camera is hidden; also while the player turns the camera)
     const v0 = new T.Vector3(), v1 = new T.Vector3(); const vidna = () => { let d = false; for (const m of krogi) if (m && m.userData.on) { m.updateWorldMatrix(true, false); v0.set(0, 0, 0).applyMatrix4(m.matrixWorld); v1.set(0, 0, 1).applyMatrix4(m.matrixWorld).sub(v0); const v = v1.dot(v0.multiplyScalar(-1).add(G.camera.position)) > 0; if (m.visible !== v) { m.visible = v; d = true; } } if (d) G.redraw(); };
     P.vidna = vidna;
+    // (mud flaps on the car: they alone, not the wheels in front of them)
+    const kaj = (el) => { const v = el === 'lovilci_blata' && G.cur && G.cur.v, U = v && v.body && v.body.geometry.userData.deli; return U && U[el] ? el : KAZE[el] || el; };
     P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = m.userData.on = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.kolesa();
       // (the wheels on the car's far side, seen under it, are not outlined: vidna)
-      if (all && (KAZE[el] || el) === 'platisca') { cv.wheels = all.map((w, i) => Object.assign({}, w, { obj: krog(kol[i], i) })); vidna(); }
-      G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
+      if (all && kaj(el) === 'platisca') { cv.wheels = all.map((w, i) => Object.assign({}, w, { obj: krog(kol[i], i) })); vidna(); }
+      G.mark('car:el', keys, true, Object.assign({ el: kaj(el), part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
     // (where the car's nose points in the room: the views are said from it)
     { const d = new T.Vector3(); G.cur.root.updateMatrixWorld(true); d.setFromMatrixColumn(G.cur.v.grp.matrixWorld, 0); P.nose = Math.atan2(d.x, d.z); }
     return P;
@@ -146,11 +150,11 @@ window.GarageKlik = (() => {
       ['barva', 'Barva', ['barva', 'crte', 'nalepke', 'antena', 'vlecne_kljuke', 'dim_gum']],
       ['motor', 'Motor', ['auspuh', 'filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek', 'vzmeti', 'amortizerji', 'stabilizatorji']]];
     const REZ = { zatemnitev: 'rez', gume: 'rez-s' };   // (slike, izrezane iz avta: rob se zabriše)
-    const KJE = { hauba: 'hauba', crte: 'hauba', filter_zraka: 'hauba', turbo: 'hauba', cip: 'hauba', akumulator: 'hauba', zamasek: 'hauba', vrata: 'vrataD', nalepke: 'vrataD', barva: 'vrataD', ogledala: 'stekloD',
+    const KJE = { hauba: 'hauba', crte: 'hauba', filter_zraka: 'hauba', turbo: 'hauba', cip: 'hauba', akumulator: 'hauba', zamasek: 'bokD', vrata: 'vrataD', nalepke: 'vrataD', barva: 'vrataD', ogledala: 'stekloD',
       zatemnitev: 'stekloD', soncni_pas: 'streha', zaluzije: 'prtljaznik', aero: 'spredaj', maska: 'spredaj', vlecne_kljuke: 'spredaj', relijske_luci: 'spredaj', zarometi: 'lucD', zmigavci: 'lucD',
       krilo: 'krilo', prtljaznik: 'prtljaznik', auspuh: 'zadaj', zadnje_luci: 'zadaj', streha: 'streha', stresna_zajemalka: 'streha', antena: 'streha', luc_pod_avtom: 'pragD' };
     // od kod se del najbolje vidi: kot kamere od nosa proti desnemu boku, višina, velikost prikazanega v metrih
-    const POGLED = { kolo: [1.02, 0.12, 0.95], hauba: [0.5, 0.36, 1.05], vrataD: [1.3, 0.14, 1.15], stekloD: [1.1, 0.24, 1.0], streha: [0.8, 0.46, 1.05], spredaj: [0.42, 0.12, 1.0], lucD: [0.55, 0.14, 0.9], krilo: [2.5, 0.24, 1.05], prtljaznik: [2.5, 0.34, 1.05], zadaj: [2.62, 0.12, 1.0], pragD: [1.3, 0.1, 1.3] };
+    const POGLED = { kolo: [1.02, 0.12, 0.95], hauba: [0.5, 0.36, 1.05], vrataD: [1.3, 0.14, 1.15], bokD: [1.95, 0.16, 1.05], stekloD: [1.1, 0.24, 1.0], streha: [0.8, 0.46, 1.05], spredaj: [0.42, 0.12, 1.0], lucD: [0.55, 0.14, 0.9], krilo: [2.5, 0.24, 1.05], prtljaznik: [2.5, 0.34, 1.05], zadaj: [2.62, 0.12, 1.0], pragD: [1.3, 0.1, 1.3] };
     const I = {
       servis: '<path d="M15.6 4a5.1 5.1 0 0 0-6.2 6.5L4 15.9a2.3 2.3 0 0 0 0 3.2l.9.9a2.3 2.3 0 0 0 3.2 0l5.4-5.4A5.1 5.1 0 0 0 20 8.4l-3 3-3.2-1.2L12.6 7z"/>',
       kolesa: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6V4.2M14.3 11.3l5.1-1.7M13.4 13.9l3.2 4.4M10.6 13.9l-3.2 4.4M9.7 11.3 4.6 9.6"/>',
@@ -197,7 +201,9 @@ window.GarageKlik = (() => {
 
     /* ---------------- kamera ---------------- */
     // kamera pokaže cel avto, tapnjeni del je obrnjen k igralcu (različica 4)
-    const kadar = (e) => { const g = POGLED[KJE[e] || 'kolo'] || POGLED.kolo; return e === 'barva' || e === 'servis' ? {} : { yaw: n - g[0], pitch: Math.max(DOM.pitch, g[1]) }; };
+    // (the fuel cap is where each car has it: on the left side, ahead of the door, on the nose or on the tail)
+    const pokrovcek = () => { const M = G.cur && G.cur.M, m = M && M.def && M.def.mounts && M.def.mounts.zamasek; return m ? [m.top ? m.x > 0 ? 'hauba' : 'prtljaznik' : m.x > 0.4 ? 'vrataD' : 'bokD', m.z < 0 ? -1 : 1] : ['bokD', 1]; };
+    const kadar = (e) => { const [k, sd] = e === 'zamasek' ? pokrovcek() : [KJE[e], 1], g = POGLED[k || 'kolo'] || POGLED.kolo; return e === 'barva' || e === 'servis' ? {} : { yaw: n - g[0] * sd, pitch: Math.max(DOM.pitch, g[1]) }; };
     // cel: meni je pravkar odprt in kaže cel avto, kamera gre do dela šele, ko ga igralec izbere
     const kam = (s) => { const ime = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'; G.look(Object.assign({ rect: okno(ime) }, st.el && !st.cel ? kadar(st.el) : null), s == null ? 0.6 : s); };
 
@@ -210,10 +216,11 @@ window.GarageKlik = (() => {
     const risiMoz = () => {
       const e = st.el; el.moz.classList.toggle('gk-sv', e === 'servis'); if (e === 'servis') { SV = servis(); el.moz.innerHTML = SV.map(x => '<button data-a="k:' + x.k + '">' + x.svg + '<b>' + x.ime + '</b><em>' + x.stanje + '</em>' + (x.ok ? '<span class="vg">' + ic('kljukica') + tr('V redu') + '</span>' : '<span>' + P.num(x.cena) + kov + '</span>') + '</button>').join(''); izbrana(true); return; }
       const C = e ? P.options(e) : []; el.moz.innerHTML = C.map(x => '<button data-a="k:' + x.k + '">' + (x.barva ? '<i class="krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (REZ[e] || !x.k && KJE[e] ? ' class="' + (REZ[e] || 'rez') + '"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
-      [...el.moz.children].forEach((b, i) => { if (!C[i].barva) P.pic(e, C[i].k, (u) => { if (u) { b.firstChild.src = u; b.firstChild.classList.add('je'); } }); }); izbrana(true);
+      [...el.moz.children].forEach((b, i) => { if (!C[i].barva) P.pic(e, C[i].k, (u) => { const s = b.firstChild; if (!u) { u = P.ikona(e, C[i].k); s.className = 'iko'; } if (u) { s.src = u; s.classList.add('je'); } }); }); izbrana(true);
     };
     const gumb = () => {
-      const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); return; }
+      const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; root.classList.toggle('je-del', !!e); root.classList.toggle('je-vse', !!st.odprt);   // (js/sence.js, a phone's forced dark: it looks at what has just come into sight again when a class changes, not at data-*)
+      el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); return; }
       if (e === 'servis') {
         const x = SV[st.k] || { ok: true }, ne = x.ok || x.cena > S.money; el.gl.className = 'gk-gl' + (x.ok ? ' je' : ''); el.gl.disabled = ne;
         el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : x.cena > S.money ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;

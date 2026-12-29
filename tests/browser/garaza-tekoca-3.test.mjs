@@ -36,12 +36,13 @@ try {
   await page.waitForTimeout(300); await page.evaluate(() => { __s.loaf.length = 0; for (const k in __s.gl) delete __s.gl[k]; }); 
   const leaf = async (n) => { const R = []; let was = await speedNow();
     for (let r = 0; r < n; r++) {
-      const b = await page.locator(r % 4 === 3 ? '#g-prev' : '#g-next').boundingBox(), a = await page.evaluate(() => { __s.kb = 0; return { t: performance.now(), id: Garage3D.cur.M.id, yaw: Garage3D._dbg.user.yaw }; });
+      const b = await page.locator(r % 4 === 3 ? '#g-prev' : '#g-next').boundingBox(), a = await page.evaluate(() => { __s.kb = 0; return { t: performance.now(), id: Garage3D.cur.M.id }; });
       await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout([0, 60, 200, 0, 120][r % 5]);
-      await page.mouse.move(200, 420); await page.mouse.down(); let yaw = 0; for (let i = 0; i < 45; i++) { await page.mouse.move(200 + Math.sin(i / 6) * 130, 420); await page.waitForTimeout(16); if (i === 9) yaw = await page.evaluate(() => Garage3D._dbg.user.yaw); }
+      await page.mouse.move(200, 420); await page.mouse.down(); const aim = () => page.evaluate(() => Garage3D._dbg.rest.goal.yaw + Garage3D._dbg.user.yaw), y0 = await aim(); let yaw = y0; for (let i = 0; i < 45; i++) {   // (where the camera at rest is going, the finger's turn in it: the way there after another car alone turns it too)
+        await page.mouse.move(200 + Math.sin(i / 6) * 130, 420); await page.waitForTimeout(16); if (i === 9) yaw = await aim(); }
       const m = await page.evaluate(() => ({ kb: Math.round(__s.kb), id: Garage3D.cur.M.id })); await page.mouse.up(); await page.waitForTimeout(250);
       const e = await page.evaluate(() => ({ t: performance.now(), id: Garage3D.cur.M.id })), now = await speedNow(), speed = (was + now) / 2; was = now; await page.waitForTimeout(50);
-      e.long = await page.evaluate(([t0, t1]) => __s.long.filter(([s, d]) => s + d > t0 && s < t1).map(x => Math.round(x[1])), [a.t, e.t]); const big = e.long.filter(x => x > 1.6 * speed); R.push({ from: a.id, to: e.id, turned: Math.abs(yaw - a.yaw) > 0.05, kb: m.kb, max: Math.max(0, ...e.long), sum: e.long.reduce((x, y) => x + y, 0), big: big.reduce((x, y) => x + y, 0), speed });
+      e.long = await page.evaluate(([t0, t1]) => __s.long.filter(([s, d]) => s + d > t0 && s < t1).map(x => Math.round(x[1])), [a.t, e.t]); const big = e.long.filter(x => x > 1.6 * speed); R.push({ from: a.id, to: e.id, turned: Math.abs(yaw - y0) > 0.05, kb: m.kb, max: Math.max(0, ...e.long), sum: e.long.reduce((x, y) => x + y, 0), big: big.reduce((x, y) => x + y, 0), speed });
     }
     return R; };
   const R = await leaf(8);
