@@ -7,6 +7,7 @@
 //   node tools/trki/posnetek.js --cv 1                another version of the knocks (the default 6, Realistična)
 //   node tools/trki/posnetek.js --json                every number as JSON
 //   node tools/trki/posnetek.js --trace zadek-50 [--tspan 0.5]   one case step by step
+//   node tools/trki/posnetek.js --pari 1500 [--seme 7] [--lahki]   random pairs instead of the cases (--lahki: nearly side by side, light touches)
 //   GAME_ROOT=<another copy of the game> node tools/trki/posnetek.js   the same cases on another version of the game
 // Every case is run with its first touch at eight places inside a step (1/120 s); a row gives the middle one of the eight and, where a goal
 // is a limit, the worst. Speeds in km/h, turning in deg/s. »pribl.« is the closing speed along the boxes' normal: before the touch, 0.1 s and
@@ -178,7 +179,27 @@ function measure(C, R, cs, cv, n = 8) {
     car: Array.from({ length: nc }, (_, k) => ({ dv: g(x => x.car[k].dv), hr20: [Math.min(...H.map(x => x.car[k].hr20[0])), Math.max(...H.map(x => x.car[k].hr20[1]))], hr: [Math.min(...H.map(x => x.car[k].hr[0])), Math.max(...H.map(x => x.car[k].hr[1]))], w: [Math.min(...H.map(x => x.car[k].w[0])), Math.max(...H.map(x => x.car[k].w[1]))],
       rev20: w(x => x.car[k].rev20), rev: w(x => x.car[k].rev), revW: w(x => x.car[k].revW), rev06: w(x => x.car[k].rev06), after: g(x => x.car[k].after), wEnd: g(x => x.car[k].wEnd) })) };
 }
-module.exports = { CASES, rig, run, measure, boxOv, reversals, DT };
+// random pairs: any two models without a trailer (every other pair two of the recording's car) at any speed and angle, set so that their boxes meet
+// 0.2 s on, each held a little to a side, on the throttle or off it; light: speeds within 8 km/h and at most 14 degrees between them. The same
+// seed gives the same pairs. What comes back are run()'s results of those that did touch (o: who they were, rel: how fast they went past or into
+// each other, km/h)
+function pairs(C, R, cv, n, seed, light) {
+  const rnd = seeded(seed), u = (a, b) => a + (b - a) * rnd(), ids = C.MODELS.filter(m => !m.trailer && !m.tl).map(m => m.id), any = () => ids[Math.floor(rnd() * ids.length)], out = [], T = 0.2;
+  for (let k = 0; k < n; k++) {
+    const same = rnd() < 0.5, ia = same ? ID : any(), ib = same ? ID : any(), vA = u(20, 180) / 3.6;
+    const vB = light ? vA + u(-8, 8) / 3.6 : rnd() < 0.15 ? 0 : u(0, 180) / 3.6, hB = light ? u(-14, 14) / D : (rnd() < 0.5 ? u(-30, 30) : u(-180, 180)) / D;
+    const dir = u(-Math.PI, Math.PI), stA = u(-0.3, 0.3), stB = u(-0.3, 0.3), gA = rnd() < 0.5 ? 'hold' : 0, gB = rnd() < 0.5 ? 'hold' : 0; let clear = false;
+    const r = run(C, R, { n: 'par', mk: () => {
+      const A = R.car(ia, 0, 0, 0, vA, true), B = R.car(ib, 0, 0, hB, vB, false), vx = B.vx, vz = B.vz;
+      let lo = 0, hi = 14; for (let q = 0; q < 40; q++) { const m = (lo + hi) / 2; B.x = m * Math.cos(dir); B.z = m * Math.sin(dir); if (boxOv(A, B)) lo = m; else hi = m; }
+      B.place((hi + 0.02) * Math.cos(dir) - vx * T, (hi + 0.02) * Math.sin(dir) - vz * T, hB); B.vx = vx; B.vz = vz; A.place(-vA * T, 0, 0); A.vx = vA; A.vz = 0;
+      clear = !boxOv(A, B); return { cars: [A, B], I: [() => ({ st: stA, thr: gA }), () => ({ st: stB, thr: gB })] };
+    } }, 0, cv, 1.6);
+    if (r.hit && clear) out.push(Object.assign(r, { rel: Math.hypot(vA - vB * Math.cos(hB), vB * Math.sin(hB)) * 3.6, o: `${ia} ${(vA * 3.6).toFixed(0)}, ${ib} ${(vB * 3.6).toFixed(0)} km/h, ${(hB * D).toFixed(0)}°` }));
+  }
+  return out;
+}
+module.exports = { CASES, rig, run, measure, pairs, boxOv, reversals, DT };
 
 if (require.main === module) {
   const argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
@@ -188,6 +209,14 @@ if (require.main === module) {
     const cs = CASES.find(x => x.n === tr); const r = run(C, R, cs, +(arg('--ph') || 0.3), cv, 2, +(arg('--tspan') || 0.4));
     console.log('t(ms) prekr.cm pribl | A: dv dw w smer/s v xgl | B: dv dw w smer/s v xgl');
     for (const q of r.rows) console.log([f(q[0] * 1000), f(q[1]), f(q[2], 1), '|', f(q[3], 1), f(q[4]), f(q[5]), f(q[6]), f(q[7]), f(q[8], 2), '|', f(q[9], 1), f(q[10]), f(q[11]), f(q[12]), f(q[13]), f(q[14], 2)].join('\t'));
+    process.exit(0);
+  }
+  if (arg('--pari')) {
+    const L = pairs(C, R, cv, +arg('--pari'), +(arg('--seme') || 7), argv.includes('--lahki')), one = (g) => (x) => Math.max(...x.car.map(g)), od10 = (g) => (x) => x.vn0 > 10 ? g(x) : NaN;   // (below 10 km/h the drivers' own steering is as big as the knock; the bounce along the normal says something only of cars that go more into than past each other)
+    const F = { 'približevanje, km/h': (x) => x.vn0, 'odboj (bolj naravnost kot mimo)': od10((x) => x.vn0 > 0.5 * x.rel ? x.e : NaN), 'ločenih sunkov': (x) => x.touches, 'največji korak (nad 10 km/h), %': od10((x) => Math.min(100, x.stepShare)), 'vidno vrtenje, °/s': one(c => Math.max(-c.hr20[0], c.hr20[1])), 'vrtilna hitrost po stiku, °/s': one(c => c.wEnd),
+      'prekrivanje največ, cm': (x) => x.ovMax, 'prekrivanje po 1,6 s, cm': (x) => x.ovEnd, 'premik v enem koraku, cm': (x) => x.pop, 'energija nad začetno, J': (x) => x.over, 'gibalna količina, kg m/s': (x) => x.mom };
+    console.log(`${phys}, različica ${cv}: ${L.length} dotikov, napačne številke v ${L.filter(x => x.nan).length}`);
+    for (const [n, g] of Object.entries(F)) { const S = L.filter(x => Number.isFinite(g(x))).sort((a, b) => g(a) - g(b)), q = (p) => f(g(S[Math.min(S.length - 1, Math.floor(p * S.length))]), 2).padStart(8), z = S[S.length - 1]; console.log(`${n.padEnd(33)}| sredina ${q(0.5)} | 90 % ${q(0.9)} | 99 % ${q(0.99)} | največ ${q(1)} (${z.o}; približevanje ${f(z.vn0)})`); }
     process.exit(0);
   }
   const out = CASES.filter(c => !only || c.n.includes(only)).map(c => measure(C, R, c, cv));

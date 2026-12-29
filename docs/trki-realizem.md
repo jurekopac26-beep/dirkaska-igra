@@ -3258,7 +3258,9 @@ Vrednosti prej → zdaj. Približevanje: ob dotiku, po 0,1 s in po 0,3 s, minus 
 | od zadaj v priklopnik, 80 v 40 | 93–98 % v enem koraku, avto do 142 °/s, z zamikom 231 | 31–32 %, avto 0 °/s, z zamikom 33 |
 | gneča petih in treh avtov, največje vrtenje | 89 in 10 °/s | 26 in 18 °/s |
 
-Povprečje vidnega vrtenja v desetih dotikih s posnetka: 125 → 72 °/s. Vrtilna hitrost po lahkem dotiku je do 21 °/s; nos se v prvem primeru vidno obrača do 55 °/s, ker voznik volan vrne v smer ceste (samo volan brez dotika naredi 41 °/s). Energija ni nikoli nad začetno. Zasuk po močnejšem udarcu z boka (na primer do 239 °/s v sedmem primeru) ostane, ker ga zahtevata ročica in vztrajnostni moment.
+Povprečje vidnega vrtenja v desetih dotikih s posnetka: 125 → 72 °/s. Vrtilna hitrost po lahkem dotiku je do 21 °/s. Med dotikom je v prvem primeru višja: udarec v zadnji del boka drugi avto v 0,2 s zasuka za 8°, z enim gladkim sunkom (do 78 °/s). Igralčev nos se pol sekunde pozneje obrne nazaj z do 56 °/s, ker voznik volan vrne v smer ceste (samo volan brez dotika naredi 41 °/s). Energija ni nikoli nad začetno. Zasuk po močnejšem udarcu z boka ostane, ker ga zahtevata ročica in vztrajnostni moment: v sedmem primeru je počasnejši (do 291 → 239 °/s), a skupaj večji (47 → 56°).
+
+**Naključni pari** (`node tools/trki/posnetek.js --pari 1500`: kateri koli model brez priklopnika s 20–180 km/h v katerega koli drugega, pod katerim koli kotom; 896 dotikov, približevanje do 287 km/h), prej → zdaj: vidno vrtenje v sredini 224 → 102 °/s (v devetih desetinah do 423 → 214, največ 725 → 395), odboj največ 0,39 → 0,19 (pri trkih, ki so bolj naravnost kot mimo), v enem koraku v sredini 94 → 39 % sunka, ločenih sunkov v 99 % do 25 → 8. Lahki dotiki (`--lahki`, 613): vrtenje v sredini 50 → 25 °/s (v devetih desetinah do 171 → 71), sunkov v devetih desetinah do 20 → 5. Energija ni nikoli nad začetno. Prekrivanje je zdaj globlje, ker se pločevina mečka: do 72 cm (prej 20), po 1,6 s v 99 % do 13 cm, največ 33.
 
 Dirka (Nova, M4 → M5):
 
@@ -3267,10 +3269,12 @@ Dirka (Nova, M4 → M5):
 - **Vzdržljivost** (10 prog, 92 ur vožnje vseh avtov): do uničenja v povprečju modelov 118 → 113 trkov, vsi trki skupaj 106 → 97, škoda na uro vožnje 0,40 → 0,35. Odločitev »~100 trkov« drži, umeritev (`HITS`) je nespremenjena.
 - **Dolgo porivanje** (3 s, `tools/trki/potiskanje.js`): v zadnji del boka pri 60 km/h in 8 m/s zasuk 60 → 39°, pri 6 m/s 27 → 40°; v sredino boka pri 100 km/h 11–13 → 7–11°. Avti se ob tem vrtijo počasneje (v zadnji del boka pri 100 km/h in 6 m/s: 88 → 57 °/s).
 - **Odločitev `699-trki-vogal`** (8 m/s v zadnji vogal) drži: 29–32° pri 100–250 km/h, 35° pri 80, 39° pri 60.
+- **Čas procesorja** na korak: štart z 22 avti enak (okoli 0,9 ms), najhujši primer (osem avtov, porinjenih drug v drugega) 1,4 → 1,7 ms, ker dotik traja dlje.
 
 ### Kaj ostane enako
 
 - Vožnja brez dotika: 56 od 56 prizorov do bita (`tools/trki/brez-dotika.mjs --proti <M4>`).
+- Iskre in zvok prvega dotika so enako močni kot prej; ponovljenih je manj, ker ni ponovljenih sunkov. Hitro drgnjenje (130 ob 95 km/h) se še iskri.
 - Klasična in različice trkov 1–5 do bita, tudi pri priklopnikih; stran brez `js/trki/stik.js` tudi.
 - Dirka prek spleta ohrani stari stik (`js/trki/splet.js`: en sunek na dotik, enak na obeh straneh).
 - Promet (`_hitVeh`) in beg pred policijo (`crashCollide`) imata svoj trk; ta je tak kot prej.
@@ -3285,13 +3289,13 @@ Dirka (Nova, M4 → M5):
 
 ### Testi
 
-- **Nov `tests/mehki-stik.test.js`** (47 preverjanj, 7 s): vseh 20 primerov iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka. Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje do 60 cm in na koncu do 10 cm, ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
-- **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test. Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
-- **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4). Brskalniški testi so za CI.
+- **Nov `tests/mehki-stik.test.js`** (50 preverjanj, okoli 10 s): vseh 20 primerov iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka. Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje do 60 cm in na koncu do 10 cm, ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
+- **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
+- **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4; na poskusni združitvi s svežo M4 je zelen). V brskalniku 14 testov, vsi zeleni: `camshake`, `crash`, `crash-2`, `dotik`, `haptics`, `maketa-delov`, `nova`, `online-trk`, `poskodbe`, `poskodbe2`, `repair`, `replay`, `sled-zapah`, `stik`; ostali so za CI.
 
 ### Goldni
 
-Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): na veji se od reference razlikuje 455 odtisov, vsi do zadnje števke enako kot na M4, ker golden za M4 še čaka.
+Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4; od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
 
 ### Slike pred in po
 

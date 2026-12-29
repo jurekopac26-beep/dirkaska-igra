@@ -64,6 +64,13 @@ check('čelni in T-trk: avta se zagozdita (po 0,3 s največ 6 km/h narazen, prej
 { const L = ['gneca-3', 'gneca-5'], w = (Q, n) => Math.max(...Q[n].car.map(c => Math.max(-c.hr20[0], c.hr20[1])));
   check('gneča 3 in 5 avtov: brez prehajanja drug skozi drugega in brez tresenja', L.every(n => M[n].ovMax < 35 && M[n].ovEnd < 6 && w(M, n) < 40), L.map(n => `${n}: ${M[n].ovMax.toFixed(0)}/${M[n].ovEnd.toFixed(0)} cm, vrtenje ${w(P, n).toFixed(0)} -> ${w(M, n).toFixed(0)} °/s`).join('; ')); }
 
+// ---- naključni pari: katera koli modela brez priklopnika, katera koli hitrost in kot (isto seme da iste pare; tabela: posnetek.js --pari 1500)
+{ const V = T.pairs(C, R, 6, 160, 7), L = T.pairs(C, R, 6, 160, 7, true), A = V.concat(L), [PV, PL] = zStk(C, 0, () => [T.pairs(C, R, 6, 160, 7), T.pairs(C, R, 6, 160, 7, true)]);
+  const najv = (f) => Math.max(...A.map(f)), hr = (m) => Math.max(...m.car.map(c => Math.max(-c.hr20[0], c.hr20[1]))), sred = (Q) => Q.map(hr).sort((a, b) => a - b)[Q.length >> 1];
+  check('naključni pari: številke končne, energija nikoli nad začetno, gibalna količina ostane', A.length > 100 && A.every(m => !m.nan && m.over < 1e-3 && m.mom < 1e-6), `${V.length} in ${L.length} lahkih dotikov`);
+  check('naključni pari: nihče ne gre skozi drugega (prekrivanje do 80 cm, po 1,6 s do 40 cm)', A.every(m => m.ovMax <= 80 && m.ovEnd <= 40), `${najv(m => m.ovMax).toFixed(0)} in ${najv(m => m.ovEnd).toFixed(0)} cm`);
+  check('naključni pari: vidno vrtenje v sredini vsaj za tretjino manjše kot s sunki, pri vseh in pri lahkih', PV.length === V.length && sred(V) < 0.67 * sred(PV) && sred(L) < 0.67 * sred(PL), `${sred(PV).toFixed(0)} -> ${sred(V).toFixed(0)}, lahki ${sred(PL).toFixed(0)} -> ${sred(L).toFixed(0)} °/s`); }
+
 // ---- ponovljivost, vrstni red, meje
 const dva = (cs, p, o) => js(T.run(C, R, cs, p, 6, 1.5)) === js(T.run(C, R, cs, p, 6, 1.5));
 check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gneca-5'].every(n => dva(primer(n), 0.35)));
