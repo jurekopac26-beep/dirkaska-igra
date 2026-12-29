@@ -10,7 +10,7 @@
 //   5. the frames a second over those 20 s above the floor (MIN_FPS below, measured on main with a margin)
 // The layout of the driving buttons on small phones and tablets, the brake and the pause: tests/browser/dotik.test.mjs (O-1-31, točka 9).
 //   node tests/browser/telefon.test.mjs   (TRACKS=toskana: only these; FPS=1: only print the frames a second)
-import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA, progaIme } from './lib.mjs';
 
 const T = checker('telefon');
 const srv = await serve();
@@ -48,10 +48,11 @@ for (const id of TRACKS) {
   T.check(`${id}: the menu loaded, no sideways scroll, every button within the screen's width`, M.n > 0 && M.sw <= M.cw + 1 && !M.out.length, JSON.stringify(M));
   let menuOk = true; const why = [];
   // (Toskana is a test track: a player reaches it behind NEUPORABNO, the title's button: its sheet, the track's card, Race!; an ordinary
-  // track by Single race and the quick list behind the flag; then the race weekend over the loaded track, its Race! (from the back, qualifying skipped). The track loads slowly on the slowed processor)
+  // track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first; then the race weekend over the loaded track, its Race! (from the back, qualifying skipped). The track loads slowly on the slowed processor)
   const WK = '.intro.wk button.wk-go:not(.gold) >> visible=true';
   const NU = await page.evaluate((id) => !!window.MENU.stanje(Core.TRACKS.find(d => d.id === id)), id), SH = NU ? '.izb-sheet.nu' : '.izb-sheet';
-  const pot = [...(NU ? ['[data-act="nu"]'] : ['[data-act="single"]', '[data-act="izbor"]']), `${SH} [data-t="${id}"]`, `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
+  const land = progaIme('en', id).split(', ').pop(), n = NU ? 0 : await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
+  const pot = [...(NU ? ['[data-act="nu"]'] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`]), ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
   for (const sel of [...pot, WK]) {
     try {
       await page.waitForSelector(sel, { timeout: sel === WK ? 240000 : 60000 });
@@ -61,7 +62,7 @@ for (const id of TRACKS) {
       await page.tap(sel, { timeout: 60000 }); await page.waitForTimeout(600);
     } catch (e) { menuOk = false; why.push(sel + ': ' + e.message.split('\n')[0]); break; }
   }
-  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list'} · the track's card · Race! · the weekend's Race! tapped, each on the screen`, menuOk, why.join(' | '));
+  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list · the country'} · the track's card · Race! · the weekend's Race! tapped, each on the screen`, menuOk, why.join(' | '));
 
   // 2. the race on this track, in the player's hands
   const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 180000, polling: 500 }).then(() => true, () => false);
