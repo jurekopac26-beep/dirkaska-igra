@@ -2302,12 +2302,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     sweepEnd(); sweep.n = 0; sweep.ok = false;
     if (typeof FinalizationRegistry === 'undefined' || !performance.memory) return;
     const id = sweep.id = {}; sweep.on = true;
-    sweep.reg = new FinalizationRegistry((q) => { if (q === sweep.id) sweep.ok = true; }); sweep.reg.register(SWEEP_OLD.pop() || {}, id);
+    sweep.reg = new FinalizationRegistry((q) => { if (q === sweep.id) { sweep.ok = true; sweepEnd(); } }); sweep.reg.register(SWEEP_OLD.pop() || {}, id);
     SWEEP_OLD.push({});
   }
   const SWEEP_OLD = [{}];   // (an object kept since the last start: old, so only a full sweep takes it, not one of the young objects alone)
-  function sweepFrame() {   // (each frame of the intro and the lights; of a flying start: while the autopilot drives)
-    if (sweep.ok || (phase !== 'intro' && phase !== 'lights' && !fly.on)) { sweepEnd(); return; }
+  function sweepFrame() {   // (each frame of the intro and the lights, paused too; of a flying start: while the autopilot drives)
+    if (sweep.ok || bg !== 'race' || (phase !== 'intro' && phase !== 'lights' && !fly.on)) { sweepEnd(); return; }
     if (sweep.n < SWEEP_MAX) try { sweep.held.push(new ArrayBuffer(SWEEP_MB * 1048576)); sweep.n++; } catch (_) { sweepEnd(); }   // (no room for it: enough, given back at once)
   }
   function sweepEnd() { sweep.on = false; for (const b of sweep.held) if (b.transfer) b.transfer(0); sweep.held = []; }   // (given back at once, not at the next sweep)
@@ -7581,6 +7581,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (saverOn() && now - last < 1000 / 30 - 3) return;   // the battery saver: 30 frames a second (every other one at 60 Hz, every fourth at 120 Hz)
     if (hzCap && vs.k > 1 && now - last < (vs.k - 0.5) * vs.ms) { vs.spare = true; return; }   // (over 60 Hz: too soon, see vs)
     const spare = vs.spare; vs.spare = false;
+    if (sweep.on) sweepFrame();
     fr.drawn++; PH.tick(now); Napake.okvir(now, bg === 'race' && !!race && race.state === 'racing' && screen === 'none' && !paused && !replay);   // (Orodje za napake: a hitch in the race, under 20 frames a second for over 1 s)
     let dt = (now - last) / 1000; last = now;
     if (!(dt > 0)) dt = 0.001;
@@ -7613,7 +7614,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const inp = Input.update(dt);
     if (!paused && screen === 'none' || (!paused && (phase === 'finish' || phase === 'done'))) {
       if (phase !== 'done') updatePhase(dt, inp);
-      if (sweep.on) sweepFrame();
       // online, the race keeps up with the clock the phones share (slow frames and hitches up to 0.5 s are caught up), so a slower phone
       // does not lose time. Alone only the catching up is capped, each step the same STEP as ever: 4 steps a frame (1/30 s) whatever they
       // cost, so a slow frame does not pile up more steps and a slower next one (the start with a full field, docs/zatikanje-start.md),
