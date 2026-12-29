@@ -1,19 +1,20 @@
 // The new look, round two (Posodobi grafiko, drugi krog): the asphalt, the sky, the contact shading, the grass, the rain, the sun, the speed.
-// 1. The test circuit by day (quality 'high', the chase camera): the asphalt catches the sun, the lawn's loud green toned down, soft contact shading
-//    at the foot of the walls and the stands, worn grass past the kerbs where the cars run wide.
+// 1. The flat test circuit (RAVNA) by day (quality 'high', the chase camera): the asphalt catches the sun, the lawn's loud green toned down, soft contact shading
+//    at the foot of the walls and the stands, worn grass past the kerbs where the cars run wide. (Not PROGA: Sosnová lays a ground of its own,
+//    js/world-sosnova.js soGround, and has none of the shared toned-down lawn, World's grassLook.)
 // 2. A view out to the horizon (the replay's TV cameras): the sky drawn with its clouds; at night the moon; in the rain an overcast sky,
 //    and the puddles' water on the road.
 // 3. The old test track in the evening: the sun's rays between the trees.
 // 4. At speed: no streaks; the summer's heat over the asphalt seen from a low camera (the TV cameras).
 // 5. Quality 'normal': none of the costly ones (no clouds, no rays, no streaks), the precomputed ones stay (the contact shading).
 //   node tests/browser/look2.test.mjs
-import { serve, launch, openGame, startTrack, checker, PROGA, SKRITA } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA, RAVNA, SKRITA } from './lib.mjs';
 
 const T = checker('the new look, round two: asphalt, sky, contact shading, grass, rain, sun, speed');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', track: PROGA }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', track: RAVNA }, { width: 390, height: 844 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const pick = (set, v) => page.evaluate(([set, v]) => document.querySelector(`[data-set="${set}"] button[data-v="${v}"]`).click(), [set, v]);
   const frames = (n) => page.evaluate((n) => new Promise(r => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
@@ -22,10 +23,10 @@ try {
   // read straight after them (the game's own next frame draws with its own camera)
   const draw = (n, mode) => page.evaluate(([n, mode]) => { const g = window.__game; g.pause(); for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, g.race.player, mode, {}); return Render.look2Info(); }, [n, mode]);
 
-  // 1. The test circuit by day
-  await startTrack(page, PROGA); await frames(4);
+  // 1. The flat test circuit by day
+  await startTrack(page, RAVNA); await frames(4);
   const j = await look();
-  T.check('The test circuit: the asphalt catches the sun, the lawn toned down, contact shading at the walls\' feet, worn grass past the kerbs', j.sheen > 0.02 && j.asphalt > 0 && j.natGrass > 0 && j.ao > 1000 && j.worn > 8, JSON.stringify(j));
+  T.check('The flat test circuit: the asphalt catches the sun, the lawn toned down, contact shading at the walls\' feet, worn grass past the kerbs', j.sheen > 0.02 && j.asphalt > 0 && j.natGrass > 0 && j.ao > 1000 && j.worn > 8, JSON.stringify(j));
 
   // 2. the TV cameras: the clouds by day, the moon at night
   const c1 = await draw(3, 'tv');

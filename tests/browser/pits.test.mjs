@@ -84,7 +84,7 @@ try {
           if (Math.hypot(m.x - m.gx, m.z - m.gz) < 0.05) { if (c.mode === 'work') o.work = Math.min(o.work, d); o.max = Math.max(o.max, d); if (d < 0) o.lane++; } }   // (each man where he was sent out of the garage: beyond the lane's outer edge; home and ready: everybody in the garage)
         if (P.pitState === 'repair') { const p = Tk.pitAt(P.q.s), hd = Math.atan2(P.q.tz, P.q.tx); let a = P.h - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); o.pose = { dLout: +(P.q.d * p.sd - p.lout).toFixed(2), yaw: +(a * p.sd * 57.3).toFixed(1) }; }
       }
-      if (P.lap === 2 && !P.repairN && !P.inPit) P.pitWant = true;
+      if (P.lap === 2 && !P.repairN && !P.inPit && !Tk.pitAt(P.q.s)) P.pitWant = true;   // (once past the way out, 150 m beyond the line, as at Bathurst below: beside it the car would cut into it at speed)
       if (P.repairN && !P.inPit) P.pitWant = false;
       Render.scene.visible = true;
       return { phase: g.phase, fin: !!P.finished, t: g.race.time, repairN: P.repairN || 0, st, o, finished: g.race.cars.filter(c => c.finished).length, n: g.race.cars.length };
