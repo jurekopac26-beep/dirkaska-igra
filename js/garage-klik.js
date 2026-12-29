@@ -1,0 +1,288 @@
+/* Garaža brez polic (29. 12. 2026): klik ali dotik na del avta ga modro obrobi in odpre majhno ploskev z izbiro zanj; »Odpri meni« pokaže
+   vse dele po skupinah, servis in barvo. Prej so bili deli na policah in v predalih. Cene, denar, vgradnjo in shranjevanje dela
+   js/garage.js (W), sliko in kamero js/garage3d.js (Garage3D); tukaj so samo izbira, ploskev in prostor za avto.
+   RISBE: drawn pictures of the parts the garage has no picture for, or only a few specks. P: the parts on the car (points, tap, outline,
+   options, preview, buying). M: the row above the cars' buttons, the panel and the menu. */
+window.GarageKlik = (() => {
+  const tr = (s, ...a) => Lang.tr(s, ...a); let P = null, M = null;
+  const RISBE = (() => {
+    const D = '<defs><radialGradient id="s"><stop stop-opacity=".36"/><stop offset="1" stop-opacity="0"/></radialGradient><linearGradient id="k" x2="1" y2="1"><stop stop-color="#f1f3f6"/><stop offset=".5" stop-color="#aeb6c1"/><stop offset="1" stop-color="#717a88"/></linearGradient><linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".25"/></linearGradient><linearGradient id="m" x2="1"><stop stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".35"/></linearGradient></defs>';
+    const uri = (s) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="176" height="176">' + D + s + '</svg>');
+    const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0'), tla = (y, r) => '<ellipse cx="44" cy="' + y + '" rx="' + r + '" ry="5" fill="url(#s)"/>';
+    // (a piece of a ring between two angles, degrees from the right, clockwise)
+    const lok = (x, y, r0, r1, a, b) => { const p = (r, t) => (x + r * Math.cos(t * Math.PI / 180)).toFixed(1) + ' ' + (y + r * Math.sin(t * Math.PI / 180)).toFixed(1); return 'M' + p(r0, a) + 'L' + p(r1, a) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, b) + 'L' + p(r0, b) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a) + 'z'; };
+    const krog = (x, y, r, f, o) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (o || '') + '/>';
+    const plosca = krog(42, 43, 32, 'url(#k)', ' stroke="#59616e" stroke-width="1.4"') + Array.from({ length: 12 }, (_, i) => krog((42 + 24 * Math.cos(i * 0.5236)).toFixed(1), (43 + 24 * Math.sin(i * 0.5236)).toFixed(1), 1.7, '#59616e')).join('') + krog(42, 43, 15.5, '#59616e') + krog(42, 43, 13, 'url(#k)')
+      + Array.from({ length: 5 }, (_, i) => krog((42 + 7.6 * Math.cos(i * 1.2566 - 1.57)).toFixed(1), (43 + 7.6 * Math.sin(i * 1.2566 - 1.57)).toFixed(1), 1.6, '#3a414d')).join('');
+    const AVTO = 'M7 55c-1-7 2-10 9-12l9-2 11-9c2-1 4-2 7-2h11c6 0 10 2 14 6l7 6c6 1 8 4 8 9v4z', VZM = ['#c3cad4', '#dc3126', '#c3cad4', '#c3cad4', '#f0b91e', '#f0b91e', '#dc3126', '#8a45d0', '#2f74e0', '#2f74e0', '#2f74e0', '#2fa653', '#dc3126', '#f07f1d', '#f0b91e', '#c99a35'];
+    const AMO = ['#4b5361', '#f0b91e', '#f0b91e', '#dc3126', '#dc3126', '#2f74e0', '#2f74e0', '#c99a35', '#dc3126', '#2f74e0', '#f07f1d', '#2fa653', '#c99a35', '#f0b91e', '#2f74e0', '#dc3126'], STA = ['#2b303a', '#2b303a', '#dc3126', '#dc3126', '#2f74e0', '#2f74e0', '#f0b91e', '#f0b91e', '#dc3126', '#dc3126', '#2f74e0', '#2f74e0', '#c99a35', '#c99a35', '#c3cad4', '#f07f1d'];
+    return {
+      celjusti: (t, j, c) => { const b = [['#d8261d', '#f6bd1b', '#cc9a2c', hex(c)], ['#d8261d', '#f6bd1b', '#cc9a2c', hex(c)], ['#c4271f', '#e6b11d', '#bd8f2d', '#d8261d'], ['#e83a2f', '#2f7fe0', '#dcae3c', '#dfe3ea']][t][j], s = lok(42, 43, 17, 37, -62, 34);
+        return uri(tla(81, 30) + plosca + '<path d="' + s + '" fill="' + b + '" stroke="' + b + '" stroke-width="4" stroke-linejoin="round"/>' + (t === 2 && j === 3 ? '<path d="' + lok(42, 43, 17, 37, -14, 34) + '" fill="#22262e" stroke="#22262e" stroke-width="4" stroke-linejoin="round"/>' : '') + '<path d="' + s + '" fill="url(#l)"/><path d="' + lok(42, 43, 24.5, 26.5, -50, 22) + '" fill="#fff" opacity=".55"/>'); },
+      zmigavci: (t, j) => { const krom = j === 3 && t < 2, b = [['#ffae2b', '#e9edf2', '#59616f', '#ffae2b'], ['#e9edf2', '#59616f', '#ffae2b', '#ffae2b'], ['#ffae2b', '#59616f', '#ffae2b', '#ffae2b'], ['#ffae2b', '#ffae2b', '#ffae2b', '#ffae2b']][t][j];
+        return uri(tla(70, 34) + '<path d="M8 34q1-8 9-8h50q15 0 13 15l-2 13q-1 8-9 8H16q-9 0-9-9z" fill="' + (krom ? 'url(#k)' : '#23272f') + '"/><path d="M13 36q0-5 5-5h48q9 0 8 9l-1.5 12q-.8 5-5.5 5H18q-6 0-6-6z" fill="' + b + '"/><path d="M13 36q0-5 5-5h48q9 0 8 9l-1.5 12q-.8 5-5.5 5H18q-6 0-6-6z" fill="url(#l)"/>'
+          + (t >= 2 ? [0, 1, 2, 3].map((i) => '<path d="M' + (21 + i * 12) + ' 37l7 7-7 7" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="' + (0.4 + i * 0.2) + '"/>').join('') : t === 1 ? [0, 1, 2, 3, 4, 5].map((i) => krog(21 + i * 9, 44, 2.9, '#ff8a14')).join('') : krog(43, 44, 6.5, '#ff8a14') + krog(43, 44, 3, '#fff0c0'))); },
+      luc_pod_avtom: (t, j, c) => { const b = t === 0 ? [['#3d9dff'], ['#22dccb'], ['#a052ff'], ['#ff4334']][j] : t === 1 ? ['#ff4334', '#2fcf5f', '#3d9dff'] : ['#ff4334', '#ffc12e', '#2fcf5f', '#3d9dff', '#a052ff'], n = b.length, w = 76 / n;
+        return uri('<filter id="f" x="-.3" y="-1" width="1.6" height="3"><feGaussianBlur stdDeviation="3.2"/></filter><g filter="url(#f)">' + b.map((q, i) => '<ellipse cx="' + (6 + w * (i + 0.5)) + '" cy="63" rx="' + w * 0.62 + '" ry="8.5" fill="' + q + '"/>').join('') + '</g>' + b.map((q, i) => '<rect x="' + (15 + 58 * i / n) + '" y="57.5" width="' + 58 / n + '" height="3" fill="' + q + '"/>').join('')
+          + '<path d="' + AVTO + '" fill="' + hex(c) + '"/><path d="' + AVTO + '" fill="url(#l)"/><path d="M31 41l9-7q2-1 4-1h4v8zM51 33h4q6 0 10 4l4 4H51z" fill="#27303f"/>' + [22, 66].map((x) => krog(x, 55, 7.5, '#1d2026') + krog(x, 55, 4, '#c3cad4')).join('')); },
+      crte: (t, j, c) => { const b = j === 1 ? [[27, 12], [49, 12]] : j === 2 ? [[29, 9], [50, 9]] : j === 3 ? [[31, 9], [48, 9]] : [[33, 7], [48, 7]], s = 'M18 80q-6-30 2-60 2-9 10-10 14-3 28 0 8 1 10 10 8 30 2 60-26 6-52 0z', q = ['#f6f7f9', '#f6f7f9', '#e8ebf0', '#fdfbf4'][t];
+        return uri('<clipPath id="c"><path d="' + s + '"/></clipPath>' + tla(83, 32) + '<g clip-path="url(#c)"><path d="' + s + '" fill="' + hex(c) + '"/>' + b.map((r, i) => (j === 2 ? '<rect x="' + (r[0] - 3) + '" y="0" width="1.6" height="88" fill="' + q + '"/><rect x="' + (r[0] + r[1] + 1.4) + '" y="0" width="1.6" height="88" fill="' + q + '"/>' : '') + '<rect x="' + r[0] + '" y="0" width="' + r[1] + '" height="88" fill="' + (j === 3 && i ? '#f6bd1b' : q) + '"/>').join('')
+          + '<path d="' + s + '" fill="url(#' + (t > 1 ? 'm' : 'l') + ')"/></g><path d="' + s + '" fill="none" stroke="#10151e" stroke-opacity=".35" stroke-width="1.5"/>'); },
+      vzmeti: (t, j) => { const b = VZM[t * 4 + j], z = [0, 1, 2, 3, 4], y = (i) => 20 + i * 10.5;
+        return uri(tla(81, 24) + z.map((i) => '<path d="M27 ' + (y(i) + 7) + 'L61 ' + y(i) + '" stroke="#000" stroke-opacity=".42" stroke-width="7" stroke-linecap="round"/>').join('') + z.slice(0, 5).map((i) => '<path d="M27 ' + (y(i) + 7) + 'Q44 ' + (y(i) + 15) + ' 61 ' + (y(i) + 10.5) + '" fill="none" stroke="' + b + '" stroke-width="7.5" stroke-linecap="round"/><path d="M29 ' + (y(i) + 6) + 'Q44 ' + (y(i) + 13) + ' 59 ' + (y(i) + 9) + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>').join('')
+          + '<rect x="22" y="13" width="44" height="7" rx="3" fill="#3a414d"/><rect x="22" y="76" width="44" height="6" rx="3" fill="#3a414d"/>'); },
+      amortizerji: (t, j) => { const b = AMO[t * 4 + j], z = [0, 1, 2, 3], y = (i) => 24 + i * 8;
+        return uri(tla(83, 18) + '<rect x="40" y="10" width="8" height="34" fill="url(#k)"/><rect x="34" y="42" width="20" height="36" rx="4" fill="' + b + '"/><rect x="34" y="42" width="20" height="36" rx="4" fill="url(#m)"/>' + (t ? z.map((i) => '<path d="M29 ' + (y(i) + 5) + 'Q44 ' + (y(i) + 11) + ' 59 ' + (y(i) + 6) + '" fill="none" stroke="#2b303a" stroke-width="4.5" stroke-linecap="round"/>').join('') + '<rect x="28" y="56" width="32" height="5" rx="2" fill="#2b303a"/>' : '')
+          + (t > 1 ? '<rect x="60" y="44" width="11" height="28" rx="5" fill="' + b + '"/><rect x="60" y="44" width="11" height="28" rx="5" fill="url(#m)"/><path d="M54 50h7" stroke="#2b303a" stroke-width="4"/>' : '') + krog(44, 10, 6, '#3a414d') + krog(44, 10, 2.6, '#c3cad4') + krog(44, 79, 6, '#3a414d') + krog(44, 79, 2.6, '#c3cad4') + '<rect x="29" y="19" width="30" height="5" rx="2.5" fill="#3a414d"/>'); },
+      stabilizatorji: (t, j) => { const b = STA[t * 4 + j], p = 'M12 24v18q0 12 12 12h40q12 0 12-12V24', w = 5 + t * 1.2;
+        return uri(tla(74, 34) + '<path d="' + p + '" fill="none" stroke="' + b + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + p + '" transform="translate(0 -1.2)" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/>' + [28, 60].map((x) => '<rect x="' + (x - 6) + '" y="46" width="12" height="16" rx="3" fill="#3a414d"/>' + krog(x, 65.5, 2, '#c3cad4')).join('') + [12, 76].map((x) => krog(x, 22, 6, '#3a414d') + krog(x, 22, 2.6, '#c3cad4')).join('')); },
+    };
+  })();
+  function deli(W) {
+    const G = Garage3D, T = THREE, EL = GarageShop.EL, P = { G, W, T, EL };
+    // (the garage's saved state is another object after a load: always asked for)
+    const S = P.S = { get cars() { return W.S.cars; }, get car() { return W.S.car; }, get money() { return W.S.money; } }, car = () => S.cars[S.car], nm = (p) => Lang.L ? Lang.L(p) : p[0]; P.car = car; P.nm = nm;
+    const _d = new T.Vector3(), scr = () => { const c = G.renderer.domElement; return [c.clientWidth, c.clientHeight]; };
+    P.carBox = () => { const c = G._dbg.carBox(); return new T.Box3(new T.Vector3(c.x0, c.bot, -c.hw), new T.Vector3(c.x1, c.top, c.hw)); }; P.moving = () => !!G._dbg.rest.tw;
+    const _v = new T.Vector3();
+    P.scr = scr;
+    P.toScreen = (p) => { const c = G.renderer.domElement; _v.copy(p).project(G.camera); return [(_v.x * 0.5 + 0.5) * c.clientWidth, (0.5 - _v.y * 0.5) * c.clientHeight, _v.z]; };
+
+    /* ---------------- the points of the parts on the car (the pins): a ray down or from the side onto the car's own shape ---------------- */
+    const _r = new T.Raycaster(), box = new T.Box3();
+    P.points = () => {
+      const cv = G.cur, g = cv.v.grp, o = {}; cv.root.updateMatrixWorld(true); const b = P.carBox(), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3());
+      const ms = []; g.traverseVisible(m => { if (m.isMesh && m.geometry && m.geometry.attributes.position) ms.push(m); });   // (no sprites: their ray needs the camera)
+      const ray = (x, y, z, dx, dy, dz) => { _r.set(new T.Vector3(x, y, z), new T.Vector3(dx, dy, dz)); const h = _r.intersectObjects(ms, false)[0]; return h ? h.point.clone() : null; };
+      const pt = (p, x, y, z, nx, ny, nz) => ({ p: p || new T.Vector3(x, y, z), n: new T.Vector3(nx, ny, nz).normalize() }), X = (k) => c.x + k * s.x;
+      const top = (k, z) => pt(ray(X(k), b.max.y + 3, c.z + (z || 0) * s.z, 0, -1, 0), X(k), b.max.y, c.z, 0, 1, 0);
+      const side = (k, h, q) => pt(ray(X(k), b.max.y * h, c.z + q * 4, 0, 0, -q), X(k), b.max.y * h, c.z + q * s.z / 2, 0, 0, q);
+      o.hauba = top(0.3); o.streha = top(-0.1); o.prtljaznik = top(-0.42); o.krilo = top(-0.47);
+      for (const [k, q] of [['D', 1], ['L', -1]]) { o['vrata' + k] = side(0, 0.5, q); o['steklo' + k] = side(-0.02, 0.84, q); o['prag' + k] = side(0, 0.2, q); }
+      o.spredaj = pt(ray(b.max.x + 4, b.max.y * 0.4, c.z, -1, 0, 0), b.max.x, b.max.y * 0.4, c.z, 1, 0, 0); o.zadaj = pt(ray(b.min.x - 4, b.max.y * 0.45, c.z, 1, 0, 0), b.min.x, b.max.y * 0.45, c.z, -1, 0, 0);
+      o.lucD = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z + s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z + s.z * 0.34, 1, 0, 0.15); o.lucL = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z - s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z - s.z * 0.34, 1, 0, -0.15);
+      o.kolesa = cv.wheels.map(w => { const q = Math.sign(w.z) || 1; return { p: g.localToWorld(new T.Vector3(w.x, w.y, w.z + q * (w.wd || 0.2) / 2)), n: new T.Vector3(0, 0, q), spredaj: w.x > 0, r: w.r }; });
+      // (where the hardest hit landed: the name »repair« hangs there)
+      const ud = cv.spec.skoda && cv.spec.skoda.dirka && cv.spec.skoda.dirka.udarci;
+      if (ud && ud.length) { const u = ud.reduce((a, e) => e.amt > a.amt ? e : a), q = g.localToWorld(new T.Vector3(u.lz, b.max.y * 0.42, u.lx)), bok = Math.abs(u.lz) < 0.34 * s.x, k = Math.sign(bok ? u.lx : u.lz) || 1;
+        o.skoda = bok ? pt(ray(q.x, q.y, c.z + k * 4, 0, 0, -k), q.x, q.y, q.z, 0, 0, k) : pt(ray(c.x + k * 5, q.y, q.z, -k, 0, 0), q.x, q.y, q.z, k, 0, 0); }
+      o.box = b; return o;
+    };
+    // is the point turned to the camera (and by how much)
+    P.faces = (q) => _d.copy(G.camera.position).sub(q.p).normalize().dot(q.n);
+
+    /* ---------------- the parts: names, options, prices, pictures ---------------- */
+    const deli = (parts) => { const o = {}; for (const e in parts) o[e] = parts[e][0] * 4 + parts[e][1] + 1; return o; };
+    const BARVE = W.COLORS;   // (the paint: the garage's sixteen colours, free; its number is the colour's)
+    const has = (el) => { if (el === 'barva') return car().color; const v = car().parts[el]; return v ? v[0] * 4 + v[1] + 1 : 0; };   // (0: as it came from the factory)
+    P.has = has; P.ime = (el) => nm(EL[el].n); P.num = (n) => Lang.thou ? Lang.thou(n) : String(n);
+    // številke avta (prej na zaslonih sprednje police): hitrost, oprijem, moč, masa
+    P.stevilke = () => {
+      const M = G.cur && G.cur.M; if (!M) return []; const A = Core.ARC && (Core.ARC[M.id] || Core.ARC.kaze), g = M.gears && M.gears.length ? Math.min(...M.gears) : 0;
+      const v = g && M.final > 0 && M.redline > 0 && M.rw > 0 ? M.redline / (g * M.final) * Math.PI / 30 * M.rw * 3.6 : 0, o = A ? 10 * (6.5 + 17 * (A.amax * (1 + (M.aero || 0) * 1111) - 1.72)) : 50;
+      return [[Math.round(v), 'km/h'], [Math.max(1, Math.min(100, Math.round(o))), tr('oprijem')], [Math.round(M.kw || 0), 'kW'], [Math.round(M.mass || 0), 'kg']];
+    };
+    P.owns = (el, k) => k === 0 || el === 'barva' || !!(car().have && car().have[el] && car().have[el].includes(k)) || has(el) === k;
+    P.options = (el) => { if (el === 'barva') return BARVE.map((b, k) => ({ k, ime: tr(b[1]), cena: 0, barva: '#' + b[0].toString(16).padStart(6, '0') })); const o = [{ k: 0, ime: tr('Serijsko'), cena: 0 }]; EL[el].c.forEach((tab, t) => tab[1].forEach((x, j) => o.push({ k: t * 4 + j + 1, t, j, vrsta: nm(tab[0]), ime: nm(x[0]), cena: W.price(el, t, j) }))); return o; };
+    const pics = new Map();
+    // (the car's own part: the garage draws it only for a car without a kit, from the whole car; a kit's stock part asked the same way)
+    const serijski = (M) => { let x = 0; return new Proxy(M, { get: (t, p) => p === 'kit' && !x++ ? false : t[p] }); };
+    // the part's picture, kept by car, part and colour: the garage's own drawer of pictures; the drawn ones (RISBE) where it has none; a
+    // kit's stock wheel on its own rim (as the nuts' picture has it)
+    const NA_KOLESU = ['platisca', 'celjusti', 'zavore', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji'];
+    P.pic = (el, k, cb, vrsta) => {
+      if (k && RISBE[el]) { cb(RISBE[el]((k - 1) >> 2, (k - 1) & 3, G.cur.spec.color)); return; }
+      if (!k && G.cur.M.kit && NA_KOLESU.includes(el)) { el = 'matice'; k = 1; }
+      const cv = G.cur, key = S.car + '|' + el + '|' + k + '|' + cv.spec.color, q = pics.get(key); if (q && q.u) { cb(q.u); return; } if (q) { q.w.push(cb); return; }
+      const it = { u: null, w: [cb] }; pics.set(key, it);
+      try { G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color), vrsta || 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
+    };
+
+    /* ---------------- the preview on the car and the buying ---------------- */
+    let shown = null;   // ({ el, k }: what the car wears now for show)
+    P.shown = () => shown;
+    P.preview = (el, k, then) => {
+      const c = car(), sp = Object.assign({}, G.cur.spec), pr = Object.assign({}, c.parts); if (el === 'barva') sp.color = BARVE[k][0]; else if (k) pr[el] = [(k - 1) >> 2, (k - 1) & 3]; else delete pr[el];
+      sp.deli = deli(pr); sp.upg = W.levels(pr); shown = k === has(el) ? null : { el, k }; G.partsPreview(shown ? sp : null, el, then); G.redraw();
+    };
+    P.unpreview = () => { if (!shown) return; shown = null; G.partsPreview(null); G.redraw(); };
+    P.price = (el, k) => P.owns(el, k) ? 0 : W.price(el, (k - 1) >> 2, (k - 1) & 3);
+    // bought (or put on, if owned) through the garage's own menu: the money, the parts and what is saved are the game's
+    P.buy = (el, k) => {
+      const p = P.price(el, k); if (p > S.money) return false; shown = null;
+      if (el === 'barva') { W.paintNow(k); return true; } if (!k) { W.fit(el, null); return true; }
+      W.openMenu({ el, sel: [(k - 1) >> 2, (k - 1) & 3] }); if (!W.menu) return false; W.buyMenu(); if (W.menu) { W.closeMenu(); return false; } return true;
+    };
+
+    /* ---------------- the tap on the car ---------------- */
+    const PART = { 'car:win': 'zatemnitev', 'car:wheel': 'platisca', 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' };
+    // a tap opens the big thing under the finger: the whole wheel, the pane, the panel; the small things on it are the chips beside it
+    const MALI = { gume: 1, celjusti: 1, zavore: 1, dim_gum: 1, matice: 1, amortizerji: 1, vzmeti: 1, nalepke: 1, zamasek: 1, luc_pod_avtom: 1, stabilizatorji: 1, auspuh: 1 }, zarek = new T.Raycaster();
+    const steklo = (x, y) => {   // (the panes are part of the body's mesh: told by their dark vertex colour, above the belt line)
+      const [w, h] = scr(), ms = []; zarek.setFromCamera(new T.Vector2(x / w * 2 - 1, 1 - y / h * 2), G.camera); G.cur.root.traverse((o) => { if (o.isMesh && o.visible && (o.layers.mask & 1) && o.renderOrder !== 1e6 && o.geometry.attributes.color) ms.push(o); });
+      const q = zarek.intersectObjects(ms, false)[0]; if (!q || !q.face) return false; const c = q.object.geometry.attributes.color, i = q.face.a, b = P.carBox();
+      return q.point.y > b.min.y + (b.max.y - b.min.y) * 0.58 && c.getX(i) * 0.3 + c.getY(i) * 0.6 + c.getZ(i) * 0.1 < 0.17; };
+    // (a finger just beside the car: the nearest part within 24 px)
+    const zadetek = (x, y) => { for (const r of [0, 12, 24]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; } return null; };
+    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; let el = h.el || PART[h.key]; const yes = (e) => EL[e] && W.shows(e, S.car);
+      if (!el && steklo(x, y)) el = 'zatemnitev';
+      if (MALI[el]) { const k = P.points().kolesa.find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
+        el = k ? 'platisca' : el === 'auspuh' && P.faces(P.points().zadaj) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
+      return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
+    const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
+    // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
+    const KROG = new T.CircleGeometry(1, 56); KROG.attributes.position.setZ(0, 0.36); const NIC = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide }), krogi = [];
+    const krog = (k, i) => { const m = krogi[i] || (krogi[i] = new T.Mesh(KROG, NIC)), r = G.cur.root; m.raycast = () => {}; m.visible = m.userData.on = true; m.scale.set(k.r, k.r, k.r * k.n.z); m.position.copy(r.worldToLocal(k.p.clone().addScaledVector(k.n, 0.004))); r.add(m); return m; };
+    // (a disc whose face looks away from the camera is hidden; also while the player turns the camera)
+    const v0 = new T.Vector3(), v1 = new T.Vector3(); const vidna = () => { let d = false; for (const m of krogi) if (m && m.userData.on) { m.updateWorldMatrix(true, false); v0.set(0, 0, 0).applyMatrix4(m.matrixWorld); v1.set(0, 0, 1).applyMatrix4(m.matrixWorld).sub(v0); const v = v1.dot(v0.multiplyScalar(-1).add(G.camera.position)) > 0; if (m.visible !== v) { m.visible = v; d = true; } } if (d) G.redraw(); };
+    P.vidna = vidna;
+    P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = m.userData.on = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.points().kolesa;
+      // (the wheels on the car's far side, seen under it, are not outlined: vidna)
+      if (all && (KAZE[el] || el) === 'platisca') { cv.wheels = all.map((w, i) => Object.assign({}, w, { obj: krog(kol[i], i) })); vidna(); }
+      G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
+    // (where the car's nose points in the room: the views are said from it)
+    { const d = new T.Vector3(); G.cur.root.updateMatrixWorld(true); d.setFromMatrixColumn(G.cur.v.grp.matrixWorld, 0); P.nose = Math.atan2(d.x, d.z); }
+    return P;
+  }
+  function meni(P) {
+    const { G, W, S } = P, n = P.nose, $ = (id) => document.getElementById(id), DOM = { pitch: 0.2 }, ROB = 0.08;
+    const SK = [
+      ['kolesa', 'Kolesa', ['platisca', 'gume', 'celjusti', 'zavore', 'matice']],
+      ['karoserija', 'Karoserija', ['hauba', 'vrata', 'aero', 'krilo', 'maska', 'ogledala', 'prtljaznik', 'streha', 'stresna_zajemalka', 'lovilci_blata']],
+      ['luci', 'Luči', ['zarometi', 'zmigavci', 'zadnje_luci', 'relijske_luci', 'luc_pod_avtom']],
+      ['stekla', 'Stekla', ['zatemnitev', 'soncni_pas', 'zaluzije']],
+      ['barva', 'Barva', ['barva', 'crte', 'nalepke', 'antena', 'vlecne_kljuke', 'dim_gum']],
+      ['motor', 'Motor', ['auspuh', 'filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek', 'vzmeti', 'amortizerji', 'stabilizatorji']]];
+    const REZ = { zatemnitev: 'rez', gume: 'rez-s' };   // (slike, izrezane iz avta: rob se zabriše)
+    const KJE = { hauba: 'hauba', crte: 'hauba', filter_zraka: 'hauba', turbo: 'hauba', cip: 'hauba', akumulator: 'hauba', zamasek: 'hauba', vrata: 'vrataD', nalepke: 'vrataD', barva: 'vrataD', ogledala: 'stekloD',
+      zatemnitev: 'stekloD', soncni_pas: 'streha', zaluzije: 'prtljaznik', aero: 'spredaj', maska: 'spredaj', vlecne_kljuke: 'spredaj', relijske_luci: 'spredaj', zarometi: 'lucD', zmigavci: 'lucD',
+      krilo: 'krilo', prtljaznik: 'prtljaznik', auspuh: 'zadaj', zadnje_luci: 'zadaj', streha: 'streha', stresna_zajemalka: 'streha', antena: 'streha', luc_pod_avtom: 'pragD' };
+    // od kod se del najbolje vidi: kot kamere od nosa proti desnemu boku, višina, velikost prikazanega v metrih
+    const POGLED = { kolo: [1.02, 0.12, 0.95], hauba: [0.5, 0.36, 1.05], vrataD: [1.3, 0.14, 1.15], stekloD: [1.1, 0.24, 1.0], streha: [0.8, 0.46, 1.05], spredaj: [0.42, 0.12, 1.0], lucD: [0.55, 0.14, 0.9], krilo: [2.5, 0.24, 1.05], prtljaznik: [2.5, 0.34, 1.05], zadaj: [2.62, 0.12, 1.0], pragD: [1.3, 0.1, 1.3] };
+    const I = {
+      servis: '<path d="M15.6 4a5.1 5.1 0 0 0-6.2 6.5L4 15.9a2.3 2.3 0 0 0 0 3.2l.9.9a2.3 2.3 0 0 0 3.2 0l5.4-5.4A5.1 5.1 0 0 0 20 8.4l-3 3-3.2-1.2L12.6 7z"/>',
+      kolesa: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6V4.2M14.3 11.3l5.1-1.7M13.4 13.9l3.2 4.4M10.6 13.9l-3.2 4.4M9.7 11.3 4.6 9.6"/>',
+      karoserija: '<path d="M5 16H2.6v-3.2l3.2-1.2L8.4 8h6.3l3.5 3.6 3.2.9V16H19M14.8 16H9.2"/><circle cx="7.1" cy="16.2" r="2"/><circle cx="16.9" cy="16.2" r="2"/>',
+      luci: '<path d="M10.5 5.5c5 0 8 2.8 8 6.5s-3 6.5-8 6.5c-1.3-4.300-1.300-8.700 0-13z"/><path d="M7 8 2.800 6.800M6.600 12H2.200M7 16l-4.200 1.200"/>',
+      stekla: '<path d="M3.500 17.500 7.500 7H17l3.500 10.500z"/><path d="m9 14.500 3-4.600M13 14.500l1.700-2.600"/>',
+      barva: '<path d="M12 3.200s6 6.400 6 10.600a6 6 0 0 1-12 0c0-4.200 6-10.600 6-10.600z"/><path d="M9 14.200a3 3 0 0 0 2.600 2.800"/>',
+      motor: '<path d="M6 10h2.600l1.600-2.200h5L16.800 10H19v2.600h2v4.200h-2v2H9.800L7.200 16H6zM3 10.500v5M3 13h3M10.800 5h4.200M12.900 5v2.800"/>',
+      meni: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', zapri: '<path d="M6 6l12 12M18 6 6 18"/>', levo: '<path d="M14.500 5 7.500 12l7 7"/>', desno: '<path d="m9.500 5 7 7-7 7"/>', kljukica: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+      prst: '<path d="M9 11.500V5.200a1.700 1.700 0 0 1 3.400 0v5l5 1c1.300.3 2 1.200 1.900 2.500l-.4 3.600c-.2 1.900-1.500 3.200-3.400 3.200h-2.800c-1.300 0-2.300-.5-3.100-1.500l-4-5c-1.100-1.500.6-3.300 2.100-2.200z"/>' };
+    const ic = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
+    const st = { odprt: false, el: null, k: 0, sk: 0, kolo: 1 }, root = document.createElement('div'); root.id = 'g-klik'; document.body.append(root);
+    root.innerHTML = '<div class="gk-list"><div class="gk-sk"></div><div class="gk-glava"><b></b><button data-a="zapri" aria-label="' + tr('Zapri') + '">' + ic('zapri') + '</button></div><div class="gk-cip"></div><div class="gk-moz"></div></div>' +
+      '<div class="gk-st"></div><div class="gk-vr"><div class="gk-nam">' + ic('prst') + '<span></span></div><button class="gk-gl" data-a="kupi"></button><button class="gk-tog" data-a="meni"></button></div>';
+    const q = (s) => root.querySelector(s), el = { list: q('.gk-list'), sk: q('.gk-sk'), glava: q('.gk-glava b'), cip: q('.gk-cip'), moz: q('.gk-moz'), nam: q('.gk-nam span'), st: q('.gk-st'), vr: q('.gk-vr'), gl: q('.gk-gl'), tog: q('.gk-tog') }, avti = document.querySelector('.g-cars2');
+    const moji = () => SK.map(g => [g[0], g[1], g[2].filter(e => P.EL[e] && W.shows(e, S.car))]).filter(g => g[2].length).concat(P.car().own ? [['servis', 'Servis', ['servis']]] : []);   // (skupine z deli, ki jih ta avto ima; zadnja je servis)
+    const imeDela = (e) => e === 'servis' ? tr('Servis') : P.ime(e);
+    // servis: stanje in cene iz današnjega servisnega lista (js/garage.js); prikaže jih ta meni, plačilo in potek ostaneta garažina
+    const servis = () => {
+      W.openMenu({ el: 'servis', sel: [0, 3] }); const m = $('g-menu'), t = (b, q) => b.querySelector(q).textContent, C = [...m.querySelectorAll('.g-tl')].map((b, k) => ({ k, ime: t(b, 'b'), stanje: k < 3 ? t(b, 'small') : tr('Vse troje'), svg: b.querySelector('svg').outerHTML, cena: +t(b, 'i').replace(/\D/g, '') || 0, ok: b.classList.contains('fit') || !/\d/.test(t(b, 'i')) }));
+      C.stanje = t(m, '.g-mh span'); if (W.menu) W.closeMenu(); return C;
+    };
+    let SV = [];
+
+    /* ---------------- prostor: kje je meni in koliko ostane avtu ---------------- */
+    // polno: vrstica skupin, vrstica delov, možnosti · nizko (majhen telefon): deli in možnosti · ob: ob širokem oknu je ploskev desno od garaže
+    // ležeč telefon: današnji gumbi so v eni vrsti spodaj, zato sta vrstica in ploskev desno pod preklopom avto/kamion, avto pa levo od njiju
+    const viden = (id) => { const e = $(id); return !!e && !e.hidden; }, okvir = (id) => viden(id) ? $(id).getBoundingClientRect() : null;
+    let nacin = '', lez = false; const velikost = () => {
+      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta'), n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
+      lez = !a.width; const sir = Math.min(330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
+      nacin = d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = lez ? 1 : 0;
+      s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez ? 6 : 9) + 'px';
+      s.setProperty('--bo', s.bottom); s.setProperty('--x', r.right + 14 + 'px'); s.setProperty('--w', Math.min(348, d - 28) + 'px'); s.setProperty('--y', v.top + 'px'); s.setProperty('--b', innerHeight - f.bottom + 'px'); s.setProperty('--m', c.top - v.bottom - 58 + 'px');
+    };
+    // prosta slika za avto (piksli platna): med zgornjimi gumbi in vrstico oziroma ploskvijo, da nič ne prekriva avta
+    const okno = (ime) => {
+      const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = okvir('g-popravi'), v = okvir('g-vrsta'), t = okvir('g-track') || v, u = el.vr.getBoundingClientRect(), l = el.list.getBoundingClientRect();
+      let x0 = r.left + m, x1 = r.right - m, y0 = Math.max(v.bottom, p ? p.bottom : 0) + 6, y1 = (ime === 'zaprt' && !lez ? el.st.getBoundingClientRect() : nacin === 'ob' || ime === 'zaprt' ? u : l).top - 10;
+      if (lez && ime === 'zaprt') { x0 = p ? p.right + 8 : x0; x1 = v.left - 8; y0 = t.bottom + 6; }
+      else if (lez) { x1 = u.left - 10; y0 = (p || t).bottom + 6; y1 = u.bottom; }
+      return [(x0 - r.left) * k, (y0 - r.top) * k, (x1 - r.left) * k, (y1 - r.top) * k];
+    };
+
+    /* ---------------- kamera ---------------- */
+    // kamera pokaže cel avto, tapnjeni del je obrnjen k igralcu (različica 4)
+    const kadar = (e) => { const g = POGLED[KJE[e] || 'kolo'] || POGLED.kolo; return e === 'barva' || e === 'servis' ? {} : { yaw: n - g[0], pitch: Math.max(DOM.pitch, g[1]) }; };
+    // cel: meni je pravkar odprt in kaže cel avto, kamera gre do dela šele, ko ga igralec izbere
+    const kam = (s) => { const ime = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'; G.look(Object.assign({ rect: okno(ime) }, st.el && !st.cel ? kadar(st.el) : null), s == null ? 0.6 : s); };
+
+    /* ---------------- risanje ---------------- */
+    const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span>' + P.num(P.price(e, k)) + kov + '</span>';
+    const rob = (e) => { e.style.setProperty('--l', e.scrollLeft > 4 ? '30px' : '0px'); e.style.setProperty('--d', e.scrollLeft < e.scrollWidth - e.clientWidth - 4 ? '30px' : '0px'); };   // (vrstica, ki se nadaljuje, se na robu zabriše)
+    for (const e of [el.sk, el.cip, el.moz]) e.addEventListener('scroll', () => rob(e), { passive: true });
+    const vSredo = (l, b, skok) => { if (b) l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: skok ? 'auto' : 'smooth' }); };
+    const izbrana = (skok) => { for (const b of el.moz.children) { const on = b.dataset.a === 'k:' + st.k; b.classList.toggle('on', on); if (on) vSredo(el.moz, b, skok); } };
+    const risiMoz = () => {
+      const e = st.el; el.moz.classList.toggle('gk-sv', e === 'servis'); if (e === 'servis') { SV = servis(); el.moz.innerHTML = SV.map(x => '<button data-a="k:' + x.k + '">' + x.svg + '<b>' + x.ime + '</b><em>' + x.stanje + '</em>' + (x.ok ? '<span class="vg">' + ic('kljukica') + tr('V redu') + '</span>' : '<span>' + P.num(x.cena) + kov + '</span>') + '</button>').join(''); izbrana(true); return; }
+      const C = e ? P.options(e) : []; el.moz.innerHTML = C.map(x => '<button data-a="k:' + x.k + '">' + (x.barva ? '<i class="krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (REZ[e] || !x.k && KJE[e] ? ' class="' + (REZ[e] || 'rez') + '"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
+      [...el.moz.children].forEach((b, i) => { if (!C[i].barva) P.pic(e, C[i].k, (u) => { if (u) { b.firstChild.src = u; b.firstChild.classList.add('je'); } }); }); izbrana(true);
+    };
+    const gumb = () => {
+      const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); return; }
+      if (e === 'servis') {
+        const x = SV[st.k] || { ok: true }, ne = x.ok || x.cena > S.money; el.gl.className = 'gk-gl' + (x.ok ? ' je' : ''); el.gl.disabled = ne;
+        el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : x.cena > S.money ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;
+      }
+      const p = P.price(e, st.k), je = st.k === P.has(e), t = tr(je ? 'Vgrajeno' : !c.own ? 'Najprej kupi avto' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
+      el.gl.className = 'gk-gl' + (je ? ' je' : ''); el.gl.disabled = je || !c.own || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : '') + '<span>' + t + '</span>' + (p && !je && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');
+    };
+    const risi = (moz) => {
+      const M = moji(), g = M[st.sk] || M[0], cip = (e) => '<button data-a="del:' + e + '"' + (e === st.el ? ' class="on"' : '') + '>' + imeDela(e) + '</button>'; if (st.el === 'servis' && moz !== false) risiMoz(); gumb();
+      el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + tr(x[1]) + '</span></button>').join(''); el.glava.textContent = st.el ? imeDela(st.el) : '';
+      el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join(''); for (const e of [el.sk, el.cip]) vSredo(e, e.querySelector('.on'), true);
+      if (moz !== false && st.el !== 'servis') risiMoz(); for (const e of [el.sk, el.cip, el.moz]) rob(e);
+    };
+
+    /* ---------------- kaj se zgodi ---------------- */
+    // zaprt meni: izbrani del je obrobljen; odprt meni: rob za trenutek pokaže, kje na avtu je del, potem izgine, da se vidi menjava
+    let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
+    const del = (e) => { if (KJE[e] !== 'hauba') W.bayOff(); if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); kam(); oznaci(true); };
+    const zapri = () => { P.unpreview(); W.bayOff(); st.cel = false; st.el = null; st.odprt = false; risi(); kam(); oznaci(); };
+    const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); kam(); oznaci(); };
+    const izberi = (k) => { st.k = k; izbrana(); gumb(); if (st.cel) { st.cel = false; kam(); } if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
+    const kupi = () => { if (st.el === 'servis') { W.openMenu({ el: 'servis', sel: [0, st.k] }); W.buyMenu(); if (W.menu) W.closeMenu(); risi(); return; } if (!P.buy(st.el, st.k)) return; risi(); if (!st.odprt) oznaci(); };
+    const act = (a, v) => { if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi(); };
+    // (prst na avtu: telefon pošlje pozni klik temu, kar je medtem prišlo pod prst; velja samo pritisk, ki se je začel na istem gumbu)
+    let dol = ''; document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('#g-klik [data-a]'); dol = b ? b.dataset.a : ''; }, true);
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
+    // klik na avto: del pod prstom (tudi pri odprtem meniju); klik mimo avta zapre majhno ploskev
+    let prst = [0, 0]; document.addEventListener('pointerdown', (e) => { prst = [e.clientX, e.clientY]; }, true);
+    const katero = () => { let d = 1e9, b = 1; P.points().kolesa.forEach((w, i) => { if (w.n.dot(G.camera.position.clone().sub(w.p)) < 0) return; const q = P.toScreen(w.p), r = Math.hypot(q[0] - prst[0], q[1] - prst[1]); if (r < d) { d = r; b = i; } }); return b; };   // kolo, ki ga je igralec kliknil (samo z vidne strani)
+    // drugi dotik istega dela naredi, kar je prej naredil dotik v garaži: vrata, pokrov in prtljažnik se odprejo ali zaprejo, žarometa se
+    // prižgeta ali ugasneta, šipa gre dol ali gor (pod pokrovom motorja pogled na motor, js/garage.js)
+    const drugic = (h) => {
+      if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); return true; }
+      if (h.part && ['hauba', 'vrata', 'prtljaznik'].includes(h.el)) { W.pokrov(h.part); return true; }
+      if (h.el === 'zatemnitev' && h.part) { G.win(h.part); return true; }
+      return false; };
+    const odpri = (h) => { if (W.zaprt()) return; if (!KJE[h.el]) st.kolo = katero(); if (st.el === h.el && !st.cel && drugic(h)) return; del(h.el); };
+    // noben dotik se ne izgubi: med prikazom (montaža, servis, barvanje) se zapomni zadnji tapnjeni del in se odpre takoj po njem (karoserija
+    // med prikazom samo pospeši, po »Vgrajeno« velja tudi ona)
+    let pozneje = null; const tap = (x, y, busy, end) => { const h = P.partAt(x, y); if (busy) { if (h && (end || h.el !== 'barva')) pozneje = h; return; } if (h) odpri(h); else if (st.el && !st.odprt) zapri(); };
+    const zaseden = (d) => { root.classList.toggle('dela', d); if (d) { pozneje = null; clearTimeout(rob1); P.mark(null, false); return; } const h = pozneje; pozneje = null; bilo = stanje(); if (h) { st.cel = true; odpri(h); } else { risi(st.el === 'servis'); kam(0); oznaci(); } };
+    // današnji gumbi: preden naredijo svoje, avto dobi nazaj, kar ima v resnici; »nazaj« najprej zapre meni (kot danes)
+    document.addEventListener('click', (e) => { if (!st.el || !e.target.closest) return; if (e.target.closest('.g-btn-back')) { e.preventDefault(); e.stopImmediatePropagation(); zapri(); } else if (e.target.closest('.g-cars2 button, .g-foot button, #g-vrsta, #g-popravi')) { P.unpreview(); P.mark(null, false); if (st.el !== 'servis') st.k = P.has(st.el); } }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.el) { e.preventDefault(); e.stopImmediatePropagation(); zapri(); } }, true);
+
+    // drug avto na mizi, denar, popravilo: meni to takoj pokaže
+    const stanje = () => { const b = $('g-popravi'); return S.money + '|' + P.car().own + '|' + (b ? b.hidden + b.textContent : '') + '|' + G.busy; };
+    let zadnji = G.cur && G.cur.M.id, bilo = stanje(), pop = viden('g-popravi'); const vsak = () => {
+      if (G.busy) return; if (viden('g-popravi') !== pop) { pop = !pop; kam(0.5); }                                                        // popravljen avto: več prostora
+      const m = G.cur && G.cur.M.id; if (m && m !== zadnji) { zadnji = m; bilo = stanje(); vnaprej(); if (st.el) { const M = moji(); if (!M.some(g => g[2].includes(st.el))) { st.el = st.odprt ? (M[st.sk] || M[0])[2][0] : null; } if (st.el) st.k = st.el === 'servis' ? 3 : P.has(st.el); } risi(); kam(0.3); oznaci(); }
+      else { const z = stanje(); if (z !== bilo) { bilo = z; risi(st.el === 'servis'); } }
+    };
+    // sličice vnaprej: ko garaža miruje, ena za drugo (najprej prvi del vsake skupine), da so ob odprtju menija že narisane
+    let naprej = [], caka = 0, mir = 0; const vnaprej = () => { const M = moji().filter(g => g[0] !== 'servis' && g[0] !== 'barva'), v = []; for (let i = 0; i < 12; i++) for (const g of M) if (g[2][i]) v.push(g[2][i]); naprej = v.flatMap(e => P.options(e).map(o => [e, o.k])); caka = mir = 0; };
+    const slicica = () => { const t = performance.now(); if (!naprej.length || G.busy || P.moving()) { mir = t; return; } if (t - mir < 500 || (caka && t - caka < 6000)) return; const [e, k] = naprej.shift(); caka = t; P.pic(e, k, () => { caka = 0; }, 3); };
+    const premeri = () => { const p = nacin; velikost(); if (nacin !== p) risi(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
+    const trak = $('g-demo'); if (trak) new MutationObserver(() => premeri()).observe(trak, { attributes: true, attributeFilter: ['class'] });   // (današnji trak na vrhu se zapre z ✕: gumbi pod njim gredo više)
+    velikost(); risi(); kam(0); vnaprej();
+    return { st, el, root, del, zapri, meni, izberi, kupi, act, kam, risi, moji, tap, zaseden, premeri, prostor: () => okno(st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'), step() { P.vidna(); vsak(); slicica(); }, get nacin() { return nacin; } };
+  }
+  function start(W) { if (M || !Garage3D.cur) return; P = deli(W); M = meni(P); document.documentElement.classList.add('gk-je'); if (Garage3D.busy) M.zaseden(true); }
+  return { start, get on() { return !!M; }, get P() { return P; }, get M() { return M; }, step() { if (M) M.step(); }, tap(x, y, busy, end) { if (M) M.tap(x, y, busy, end); }, busy(d) { if (M) M.zaseden(!!d); },
+    measure() { if (M) M.premeri(); }, draw() { if (M) M.risi(); }, open(el) { if (M) M.del(el); }, back() { if (!M || !M.st.el) return false; M.zapri(); return true; } };
+})();

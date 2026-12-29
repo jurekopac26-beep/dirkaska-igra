@@ -544,10 +544,7 @@
   function keysOf(el) { return G.items.filter(it => (it.kind !== 'car') && ((it.name && sold(it.name) && REGAL[it.name][0] === el) || (it.kind === 'drw' && it.el === el) || (el === 'servis' && it.kind === 'service'))).map(it => it.key); }
   // (an option's thing: its part on the regal, else its drawer (from: the menu's tapped thing, kept when it holds the option too))
   const inDrawer = (el, t, j) => !!DRAWER[el] && DRAWER[el].some(n => { const o = findOpt(el, n); return !!o && o[0] === t && o[1] === j; });
-  function keyOfOpt(el, t, j, from) {
-    if (from && from.startsWith('drw:') && inDrawer(el, t, j)) return from;
-    for (const n in REGAL) if (REGAL[n][0] === el) { const o = findOpt(el, REGAL[n][1]); if (o && o[0] === t && o[1] === j) return 'rgl:' + n; }
-    return inDrawer(el, t, j) ? 'drw:' + el : null; }
+  const keyOfOpt = () => null;   // (29. 12. 2026, garaža brez polic: no shelf and no drawer to take a part from: the trolley brings it)
   function openMenu(m) {
     if (!m || m.el === 'barva' || !(m.rgl || shows(m.el))) return;   // (a part the car does not draw: no menu (shows); the paint has no menu: a colour circle paints, doPaint; N13, 15. 12.)
     ppOff();
@@ -703,7 +700,7 @@
   function ppTap() { const q = pp; if (!q || q.armed || q.car !== S.car) return; q.before = !q.before; q.tap = true; $('g-pp').textContent = tr(q.before ? 'POTEM' : 'PREJ'); G.reshow(q.before ? q.a : spec(S.car)); }   // (its own show busy meanwhile: not the end of the button)
   function ppOff() { if (!pp) return; const q = pp; pp = null; $('g-pp').classList.remove('on'); if (q.before && q.car === S.car) G.reshow(spec(S.car)); }
   // (an option's place among its drawer's four, -1: not in it)
-  const slotOf = (el, v) => !v || !DRAWER[el] ? -1 : DRAWER[el].findIndex(n => { const o = findOpt(el, n); return !!o && o[0] === v[0] && o[1] === v[1]; });
+  const slotOf = () => -1;   // (the same: no drawer)
   function stock() { if (!menu) return; const el = menu.el; closeMenu(); fit(el, null); }
 
   /* ---------------- what the buttons and the taps do ---------------- */
@@ -800,39 +797,15 @@
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
   // out), a maquette (its car onto the table), the SERVICE button, a colour circle (the paint in that colour), the car (its wheels: the
   // tyres; its body: the aero kits); elsewhere: the menu closed
-  function onTap(x, y) {
-    const h = G.pick(x, y); G.sound(S.sound);
-    if (!h) { closeMenu(); return; }
-    if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
-    // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
-    // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
-    if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
-    // (#1766, 19. 12.: the doors, the boot lid and the bonnet each on its own, any of them open at once; an open one stays open whatever
-    // else is tapped (a menu shut, back), it shuts only when tapped itself; the camera home again)
-    // (N20, 24. 12. again: the bonnet up with the camera over the bay and no menu, tapped: its menu (the car's that has one); tapped again: shut)
-    const hoodMenu = h.key === 'car:hood' && hoodView && !menu && shows('hauba');
-    if (!hoodMenu && (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
-    if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
-      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
-    let m = null;
-    if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
-    if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
-    else if (h.kind === 'service') m = { el: 'servis', key: h.key };
-    else if (h.kind === 'drw' && EL[h.el]) m = { el: h.el, key: h.key, sel: has(C(), h.el) ? null : findOpt(h.el, DRAWER[h.el][0]), stk: D4[h.el] ? !C().parts[h.el] : undefined };   // (a drawer: the part on the car, else its drawer's first)
-    else if (h.kind === 'col') { closeMenu(); doPaint(h.i); return; }   // (a colour circle: no menu, the car painted in the chamber, free; N24, 16. 12.)
-    else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
-    else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
-    else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
-    else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
-    else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en), rgl: true }; }   // (rgl: a shelf's part opens its menu as on main, user 18. 12. 2026)
-    if (!m) { closeMenu(); return; }
-    if (!m.rgl && !shows(m.el)) { closeMenu(); if (m.lit !== undefined || m.panel && m.part && G.openPart(m.part)) return; toast(tr('{0} tega dela nima.', M().name)); return; }   // (a shelf's or a drawer's part the car does not draw: no menu, a word why)   // (24. 12.: a panel the shop sells no other of for this car still opens on its hinge (the boot door of the Kozorog, Vran ...), no word; nor a word for a window, it has moved)
-    if (m.sel) m.tab = m.sel[0];
-    G.markOff(); G.ghostOff(); menu = null; openMenu(m);
-    if (menu && m.part) G.openPart(m.part);
-    G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet moves it; tyres and wing no longer)
-    hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
-  }
+  // (29. 12. 2026, garaža brez polic: a tap is always the car's: the part under it outlined in blue and its choices opened, js/garage-klik.js;
+  // busy: a show is running, the tap waits for its end; end: the show's »Vgrajeno« is already said)
+  const klik = () => window.GarageKlik && GarageKlik.on ? GarageKlik : null;
+  function onTap(x, y, busy, end) { if (!busy) G.sound(S.sound); if (klik()) GarageKlik.tap(x, y, !!busy, !!end); }
+  // (the car not to be changed now, a rented one or one not in the free game: a word why)
+  function zaprt() { const c = C(); if (c.own || !(locked(S.car) || S.rent === S.car)) return false; toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return true; }
+  // (the same bonnet, door or boot lid tapped again: opened or shut; the bonnet with the camera over the bay)
+  function pokrov(part) { const on = !G.isOpen(part); G.openPart(part, on); if (part === 'hood') { hoodView = on && !!G.bayCam(true); if (!on) G.bayCam(false); } }
+  function bayOff() { if (hoodView) { hoodView = false; G.bayCam(false); } }
   /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side (the car »Za to progo« went, Matej 16. 12.) ----------------
      Only the game's own car data (Core.MODELS: kW, kg, the drive, the category, the grip on loose ground; the parts' upgrade levels for
      the power); the driving does not change. */
@@ -849,7 +822,7 @@
       case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
       case 'osebna': vrsta(0); break;
       case 'velika': vrsta(1); break;
-      case 'back': if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
+      case 'back': if (klik() && GarageKlik.back()) break; if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
       case 'track': if (!C().own && S.rent !== S.car) break; if (EMB) { embClose(S.car, 'proga'); break; } location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga'; break;   // (the game's track screen with the car shown, when it is the player's)
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
@@ -859,16 +832,13 @@
       case 'demo-off': $('g-demo').classList.add('off'); resize(); break;   // (the buttons at the top higher: the picture fitted again; hidden only till the garage is opened again, not saved: Matej 27. 11. 2026)
     }
   }
-  function setLang() { Lang.set(S.lang); Lang.apply(document.body); $('g-lang').textContent = S.lang === 'en' ? 'SL' : 'EN'; if (G.relang) G.relang(); posterShow(); render(); }
+  function setLang() { Lang.set(S.lang); Lang.apply(document.body); $('g-lang').textContent = S.lang === 'en' ? 'SL' : 'EN'; if (G.relang) G.relang(); posterShow(); render(); if (klik()) GarageKlik.draw(); }
 
   /* ---------------- the guide on the first visit: what can be tapped, one thing at a time ---------------- */
-  const GUIDE_AT = ['rgl:TURBO', 'mq0,mq1,mq2', 'drw:zarometi,drw:zavore', 'service', 'col0', '#g-prev,#g-next'];   // (what each step rings: things in the picture (one ring round them), or the page's elements, each its own ring)
+  const GUIDE_AT = ['car:wheel', '#g-klik .gk-odpri', '#g-prev,#g-next'];   // (what each step rings: things in the picture or the page's elements, each its own tight frame)
   const GUIDE = [
-    ['Deli na regalu', 'Tapni del na regalu: odpre se meni z možnostmi in cenami. Izbrani del vidiš prosojno na avtu.'],
-    ['Avti na omarici', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto stoji na plošči.'],
-    ['Predali', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.'],
-    ['Servis', 'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.'],
-    ['Barva', 'Tapni barvni krog: avto prebarvamo v stekleni komori.'],
+    ['Deli na avtu', 'Tapni del na avtu: modro se obrobi in odpre se izbira z možnostmi in cenami. Izbrani del vidiš na avtu.'],
+    ['Odpri meni', 'V meniju so vsi deli po skupinah, servis in barva.'],
     ['Drugi avti', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.'],
   ];
   let gStep = -1;
@@ -906,10 +876,10 @@
     });
     document.addEventListener('pointerdown', () => G.sound(S.sound), { once: true });
     window.addEventListener('resize', resize);
-    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') closeMenu(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') { closeMenu(); if (klik()) GarageKlik.back(); } });
     G.onTap = onTap;
     G.onHud = (k, d) => {
-      if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); lampsStock(); } return; }
+      if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); lampsStock(); } if (klik()) GarageKlik.busy(d); return; }
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
         if (!B) B = barNew(null); barSay(s, d); return; }
@@ -1050,7 +1020,7 @@
     // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
     // buttons under it over the regal's top))
     const dm = $('g-demo'), dh = dm && !dm.classList.contains('off') ? dm.getBoundingClientRect().height : 0;
-    let top = a.bottom - r.top - dh; G.fitShift(top, b.top - r.top); UFREE.top = top + dh; UFREE.bot = b.top - r.top;
+    let top = a.bottom - r.top - dh; G.fitShift(top, b.top - r.top); UFREE.top = top + dh; UFREE.bot = b.top - r.top; if (klik()) GarageKlik.measure();
   }
 
 
@@ -1080,7 +1050,7 @@
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
   const BAY_TAGS = false;   // (N20: over the bay no tags and no lines: »ko kliknes haubo zbrisi napise in crte ki povezujejo napise in elemente.«)
   // (the free part of the screen for the camera over the bay: under the top buttons, over the cars' buttons or an open menu's top)
-  function bayRoom() { if (!G.bayFree) return; let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
+  function bayRoom() { if (!G.bayFree) return; const o = klik() && GarageKlik.M.prostor(); if (o) { G.bayFree(o[1], o[3]); return; } let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
   const UFREE = { top: 122, bot: 0 };
   let bayBox = null, baySig = '';
   function bayTags() {
@@ -1133,7 +1103,7 @@
     const step = Math.max(dt, skip); skip = 0;
     if (!mpOn && !hold && G.ready && G.calm) { mpOn = true; G.work(menuPrep(), 1); }
     if (!hold) G.frame(step);
-    if (BAY_TAGS) bayTags(); bayRoom();
+    if (BAY_TAGS) bayTags(); bayRoom(); if (klik()) GarageKlik.step();
     // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait
     // in their queues and come once the turn stops)
     if (!G.turning) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); }
@@ -1174,8 +1144,9 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
-      get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
+    window.__garage = { COLORS, zaprt, pokrov, bayOff, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
+      get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); bayRoom(); if (klik()) GarageKlik.step(); } };
+    if (window.GarageKlik) { GarageKlik.start(window.__garage); GarageKlik.draw(); }
   }
 
   /* ---------------- in the game's page (stran Odločitve, Matej 13. 11. 2026: the garage opens without loading) ---------------- */
@@ -1185,7 +1156,7 @@
   const EMB = window.parent !== window && /[?&]vgrajena=1\b/.test(location.search);
   function ppDrop() { pp = null; $('g-pp').classList.remove('on'); }   // (PREJ/POTEM of the garage shown before: not on this one)
   function embOpen(p) {
-    ppDrop();
+    ppDrop(); if (klik()) GarageKlik.back();
     S = load(); GAME_CAR = null; fromGame(new URLSearchParams(p || {})); Lang.set(S.lang);
     $('g-demo').classList.remove('off'); markMode();
     closeMenu(); G.show(spec(S.car)); setLang(); resize(); G.sound(S.sound);
@@ -1193,7 +1164,7 @@
     if (!S.guide && !hold) setTimeout(() => guide(0), 400);   // (the guide not seen to its end: from its start, as on the page loaded)
   }
   function embClose(car, naprej) {
-    run = false; G.sound(false); closeMenu(); ppDrop();
+    run = false; G.sound(false); closeMenu(); ppDrop(); if (klik()) GarageKlik.back();
     if (G.busy) { G.skip(); for (let i = 0; i < 900 && G.busy; i++) G.frame(1 / 30, true); }
     save();
     try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { }
