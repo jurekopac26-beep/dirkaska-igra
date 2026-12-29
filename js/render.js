@@ -12020,9 +12020,9 @@ const Render = (function () {
   /* ---------------- earth carried back onto the road (the user's, 23. 12. 2026: »sled C«; 29. 12.: in the colour of the very ground, 30 m) ----------------
      The wheels take earth on over 10 m of grass, sand or a gravel verge and lose it over 30 m of road (MUD.off): both sides leave a track in the colour of the
      ground they come from, dense at first, then thinner to nothing, with lumps lying in it, throw clods up behind and raise a little dust. A touch of a metre or
-     two: as much less and shorter. Only the look: Core dirtGrip (the Nova physics) keeps its own 150 m.
+     two: as much less and shorter. Only the look; the metres are Core.DIRT's, so in the Nova physics the tyres hold in full again where the track ends.
      From c.ws, the place and the speed only, so it is the same for a car of the net play; every random number is the renderer's own (rRnd). */
-  const MUD = { on: 10, off: 30, seg: 1.2, cell: 10, rows: [1.2, 3.5, 8, 14] }, MUD0 = { 2: [0.21, 0.27, 0.12], 3: [0.52, 0.4, 0.25], 5: [0.45, 0.42, 0.37] }, MUD_SNOW = [0.86, 0.89, 0.93];
+  const MUD = { on: Core.DIRT.on, off: Core.DIRT.off, seg: 1.2, cell: 10, rows: [1.2, 3.5, 8, 14] }, MUD0 = { 2: [0.21, 0.27, 0.12], 3: [0.52, 0.4, 0.25], 5: [0.45, 0.42, 0.37] }, MUD_SNOW = [0.86, 0.89, 0.93];
   // the ground's colours beside this road as drawn now (the season's too), at the race's start: a table along the road (a cell every 10 m, two sides, four rows
   // past its edge). One pass over the world's triangles seen from above, no ray for a place, so a race asks only the table
   // In pieces of a few ms (the user's: less stutter): a step of the track's loading (js/game.js ensureTrack, mudStep); a season changed on the same world: some

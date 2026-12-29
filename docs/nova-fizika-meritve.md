@@ -592,3 +592,39 @@ Srebrne ostanejo samo na progah Koli in Giza (spodaj).
 **Nova proga ali sprememba Nove.** `node tools/medalje-nova.mjs <id>` izmeri in zapiše vrstico proge, brez imena vse vrstice (nekaj minut), `--check` samo preveri, ali tabela še drži (odstopanje do 0,5 odstotne točke). Če se spremenijo samo časi Klasične v datoteki proge, se Nova prilagodi sama.
 
 Poustvari: `node tools/medalje-nova.mjs --check`, `node tests/medalje-nova.test.js`.
+
+## 16. Umazane gume: oprijem se vrne v 30 m (810 A, 29. 12. 2026)
+
+Odločitev uporabnika: 810 A. Velja samo za Novo, Klasična je do bita enaka. Gume imajo po vožnji po travi ali pesku na cesti malo slabši oprijem. Zdaj se ta enakomerno vrne v 30 m, prej v 150 m. Na istih metrih se konča vidna sled za avtom, zato so gume čiste, ko sledi ni več. Dolžina je določena enkrat, v `DIRT` v `js/core.js`; sled (`MUD` v `js/render.js`) jo bere od tam. Največja izguba (6,3 %) in nabiranje zemlje (10 m z vsemi štirimi kolesi) sta ostala.
+
+Kaze na ravnem in suhem, polno zaviranje s 100 km/h po toliko metrih ceste od roba trave (čiste gume: 23,9 m):
+
+| Metrov po cesti | Izguba oprijema prej | **Zdaj** | Pot ustavljanja prej | **Zdaj** |
+|---|---|---|---|---|
+| 0 | 6,3 % | **6,3 %** | 25,2 m | **24,7 m** |
+| 10 | 5,9 % | **4,2 %** | 25,1 m | **24,2 m** |
+| 20 | 5,5 % | **2,1 %** | 25,0 m | **24,0 m** |
+| 30 | 5,0 % | **0** | 24,9 m | **23,9 m** |
+| 75 | 3,2 % | **0** | 24,5 m | **23,9 m** |
+| 150 | 0 | **0** | 23,9 m | **23,9 m** |
+
+- Pot je tudi pri 0 m krajša kot prej, ker se gume čistijo že med zaviranjem.
+- Ovinek s 100 km/h takoj po travi: 0,7 m širši kot s čistimi gumami, prej 2,0 m.
+- Brez skoka: na korak fizike (1/120 s) se oprijem pri 80 km/h spremeni za manj kot 0,04 %.
+- Oprijem je ena številka na avto, sled teče na vsaki strani posebej. Po vožnji z vsemi kolesi po travi se končata na istem metru; če je bila na travi samo ena stran, je oprijem poln prej (po 10 m trave v 15 m, sled v 30 m). Izjema: 20 m po travi z levimi kolesi, v 20 m čez cesto in takoj na travo z desnimi; takrat se oprijem vrne do 6 m za koncem sledi (izguba do 1,3 %).
+
+Reli avto na avtopilotu, en krog na suhem. »Na izlet« je čas, ki ga stane povsem umazan komplet gum, izmerjen z zemljo na gumah vsakih 500 m:
+
+| Proga | Klasična | Nova prej | **Nova zdaj** | Na izlet prej | **Zdaj** |
+|---|---|---|---|---|---|
+| Spa | 154,21 s | 155,60 s | **155,60 s** | 0,027 s | **0,007 s** |
+| Nürburg | 437,92 s | 444,28 s | **444,28 s** | 0,031 s | **0,006 s** |
+| Sa Calobra | 175,01 s | 179,56 s | **179,51 s** | 0,083 s | **0,017 s** |
+
+**Računalniški vozniki** računajo hitrost z istim oprijemom, zato se jim po izletu prej vrne tudi hitrost. V 150 s dirke so po trdi podlagi z umazanimi gumami prevozili skupaj 631 → 126 m (Toskana, 12 tekmecev), 185 → 26 m (Spa, 12) in 1163 → 215 m (Nürburg, 20); najdaljši tak kos je bil 104 → 21 m.
+
+**Medalje.** Od 168 časov na 45 progah jih je 148 enakih, 20 je krajših za 0,1 s. Tabela `MED_NOVA` ostane.
+
+**Shranjeni odtisi.** Golden vozi samo Klasično in ostane enak, scene Nove v `tests/golden/trki.json` tudi. Spremenita se dva odtisa Nove, oba po vožnji po travi: `toskana nova boksi cv6` v `tests/brez-dotika.odtisi.json` in `kagerod/truck/nova` v `tests/odtisi/neposkodovan-m1.json`.
+
+Poustvari: `node tests/umazane-gume.test.js`, `node tools/medalje-nova.mjs --check`.
