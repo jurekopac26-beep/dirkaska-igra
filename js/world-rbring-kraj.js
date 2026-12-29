@@ -131,6 +131,25 @@
   // (K358: no scrap of a kerb under 10 m drawn, single metres of paint standing by themselves; the drawing only, on Styria alone)
   Object.defineProperty(LK, 'kerbMin', { configurable: true, enumerable: true, get: () => A.THEME === 'rbring' ? 10 : 0 });
 
+  /* The seventh round (K1288), on Styria alone (a track that borrows its look keeps its own):
+       pasOdmik  the green band drawn in front of the asphalt it lies 6 mm over (it broke up along Turns 6, 7 and 10),
+       roCuts    the wide run-offs cut across every 7 m, so on the slope their triangles run as the band's do,
+       robKonec  a kerb's ends run down to the road over 4 m instead of a blunt cut,
+       prodKonec the 2024 gravel strips' ends drawn to a point over 9 m, past the strip that Core knows,
+       prodTex   their gravel: grains of many sizes over 7.5 m (the shared picture repeats every 2.5 m: from the camera a pattern of waves),
+       apron     the boxes' apron as grey weathered concrete, 10 m slab by slab (it was cream) */
+  const moj = (name, v) => Object.defineProperty(LK, name, { configurable: true, enumerable: true, get: () => A.THEME === 'rbring' ? v : undefined });
+  moj('pasOdmik', true); moj('roCuts', 7); moj('robKonec', 4); moj('prodKonec', 9);
+  moj('prodTex', function () {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = seeded(7288);
+    x.fillStyle = '#8b8983'; x.fillRect(0, 0, S, S);
+    const krog = (px, py, r, f) => { x.fillStyle = f; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { if (px + ox < -r || px + ox > S + r || py + oy < -r || py + oy > S + r) continue; x.beginPath(); x.arc(px + ox, py + oy, r, 0, 6.2832); x.fill(); } };
+    for (let k = 0; k < 90; k++) krog(R() * S, R() * S, 18 + R() * 46, R() < 0.5 ? 'rgba(70,66,58,0.05)' : 'rgba(205,200,188,0.05)');   // (damp and dry patches)
+    for (let k = 0; k < 9000; k++) { const px = R() * S, py = R() * S, r = 0.7 + R() * R() * 2.6, v = 104 + Math.floor(R() * 96); krog(px + 0.5, py + 0.6, r, 'rgba(42,39,34,0.4)'); krog(px, py, r, 'rgb(' + v + ',' + (v - 2) + ',' + (v - 7) + ')'); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3, 1 / 3); t.anisotropy = 8; return t;   // (the builder's figures are metres / 2.5)
+  });
+  moj('apron', (q) => { const h = (k) => { const s = Math.sin((Math.floor(q / 10) * 3 + k) * 12.9898) * 43758.5453, v = 0.93 + (s - Math.floor(s)) * 0.14; return [0.33 * v, 0.33 * v, 0.312 * v]; }, a = h(0), b = h(1); return [a, b, b, a]; });
+
   // (K358: the ground as drawn never above the asphalt. The terrain's cells are 8 m wide: at the hairpin's inside edge (1265 m) a corner of
   // one came 6 cm through the road, a green wedge on it; and the verge's rows (its mown bands), lifted onto the rising ground, came through the
   // run-offs. So under the road and the run-offs the cells' corners are let down by what is missing, and those rows under the run-off with

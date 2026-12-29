@@ -561,7 +561,16 @@
     for (let k = 0; k < parks.length; k += 2) exclPush(parks[k], parks[k + 1], 4);
 
     // the bushes on the scrub: a jittered grid, clear of everything above
-    const R = seeded(4318), R2 = seeded(4319), R3 = seeded(4320), S = 5.5;
+    const R = seeded(4318), R2 = seeded(4319), R3 = seeded(4320), R4 = seeded(4321), S = 5.5;
+    // (K1288: sprays of leaves that stand out of a bush, so close by it is no smooth ball: single leaning faces, lighter towards the top)
+    const listi = (g, x, y, z, r, col) => {
+      for (let q = 0; q < 34; q++) {
+        const u = R4() * 1.25 - 0.25, a = R4() * 6.2832, h = Math.sqrt(1 - u * u), d = [Math.cos(a) * h, u, Math.sin(a) * h], k = r * (0.9 + R4() * 0.16), l = r * (0.13 + R4() * 0.12), t = R4() * 6.2832;
+        const e1 = [-Math.sin(a), 0, Math.cos(a)], e2 = [-u * Math.cos(a), h, -u * Math.sin(a)], n = [d[0] * 0.8, u * 0.8 + 0.45, d[2] * 0.8], c = [x + d[0] * k, y + d[1] * k * 0.8, z + d[2] * k], s = (0.62 + 0.55 * (u + 0.25)) * (0.85 + R4() * 0.35), C = col.map(v => v * s), D = col.map(v => v * s * 0.8);
+        const P = [0, 2.3, 3.98].map((v, i) => { const m = i ? l * 0.8 : l * 1.5, X = Math.cos(t + v) * m, Y = Math.sin(t + v) * m, o = i ? -l * 0.4 : l * 0.7; return [c[0] + e1[0] * X + e2[0] * Y + d[0] * o, c[1] + e2[1] * Y + d[1] * o, c[2] + e1[2] * X + e2[2] * Y + d[2] * o]; });
+        g.triON(P[0], P[1], P[2], n, n, n, [x, y, z], C, D, D);
+      }
+    };
     for (const W of SCRUB) {
       const Q = W.slice(1); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
       for (let k = 0; k < Q.length; k += 2) { x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
@@ -570,7 +579,7 @@
         if (!inside(Q, px, pz) || !past(px, pz, 2.5) || !near(px, pz, 60) || excluded(px, pz)) continue;
         // (a soft clump on the finer sphere, K358, the draws of R as before, and a smaller one leaning on it, on draws of its own)
         const g = scen.get(px, pz), a = R2() * 6.28, q = r * (0.5 + R2() * 0.25), bx = px + Math.cos(a) * r * 0.75, bz = pz + Math.sin(a) * r * 0.75;
-        puff(g, px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R3, 0.3, 0.6, 1.2, true); for (let q = 0; q < 12; q++) R(); puff(g, bx, nrGround(bx, bz) + q * 0.4, bz, q, 0.8, col.map(v => v * (0.9 + R2() * 0.25)), R2, 0.35, 0.6, 1.2); st.bushes++;
+        puff(g, px, nrGround(px, pz) + r * 0.45, pz, r, 0.8, col, R3, 0.3, 0.6, 1.2, true); for (let q = 0; q < 12; q++) R(); puff(g, bx, nrGround(bx, bz) + q * 0.4, bz, q, 0.8, col.map(v => v * (0.9 + R2() * 0.25)), R2, 0.35, 0.6, 1.2); listi(g, px, nrGround(px, pz) + r * 0.45, pz, r, col); st.bushes++;
       }
     }
     // the public roads on to the end of the terrain. Nothing gives way to them: no exclPush, no CR.avoid (an exclusion reshuffles every tree

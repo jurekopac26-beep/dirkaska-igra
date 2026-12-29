@@ -62,7 +62,7 @@
      the fence. So from ~34 to ~60 m on the open meadow (land cover 0 and 2, slope under 0.8) loose tussock groups of the unmown grass, its
      colour drifting between the fresh green and the hay; among them low patches of the yellow (buttercup) and the white (daisy, yarrow)
      flowering; at the woods' edge (land cover 1) the brown litter of spruce needles and beech leaves in low patches. */
-  const RB = { seed: 48201, k: 0.75, flower: 0.5, grass: [0.4, 0.52, 0.24], hay: [0.58, 0.58, 0.32], yellow: [0.6, 0.65, 0.31], white: [0.62, 0.68, 0.48], leaf: [0.34, 0.29, 0.18] };
+  const RB = { seed: 48201, k: 0.75, flower: 0.5, grass: [0.4, 0.52, 0.24], hay: [0.58, 0.58, 0.32], yellow: [0.51, 0.58, 0.27], white: [0.52, 0.6, 0.35], leaf: [0.34, 0.29, 0.18] };
   const rbFar = (ctx, env, st) => {
     const { nrGround: gH, nrLC, nrSlope } = API, scen = ctx.scen; if (!scen || !gH || !nrLC || !nrSlope) return;
     st.dalj = 0; st.cvet = 0; st.listje = 0;

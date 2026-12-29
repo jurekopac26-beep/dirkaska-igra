@@ -129,8 +129,9 @@
         { const fm = nrLCf(x, z, 0) * (blag ? 0.2 + 0.5 * P.n5(x * 2.1 + 40, z * 2.1) : 1), yf = sstep(0.55, 0.75, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.75 * fm, wf = sstep(0.6, 0.8, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.5 * fm;   // flowering meadows: buttercup and daisy patches
           c[0] = lerp(c[0], c[0] * 1.3 + 0.08, yf); c[1] = lerp(c[1], c[1] * 1.12 + 0.04, yf); c[2] = lerp(c[2], c[2] * 0.6, yf);
           c[0] = lerp(c[0], c[0] * 1.15 + 0.12, wf); c[1] = lerp(c[1], c[1] * 1.05 + 0.1, wf); c[2] = lerp(c[2], c[2] * 1.2 + 0.14, wf); }
-        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? (blag ? [1.22, 1.02, 0.62] : [1.5, 1.08, 0.5]) : [1.2, 1.0, 0.72];
+        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = blag ? [0, 1, 2].map(k => lerp([0.84, 0.95, 0.6][k], [1.02, 1.0, 0.68][k], sstep(0.3, 0.7, crop))) : crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? [1.5, 1.08, 0.5] : [1.2, 1.0, 0.72];
           c[0] = lerp(c[0], col[0], f * 0.85); c[1] = lerp(c[1], col[1], f * 0.85); c[2] = lerp(c[2], col[2], f * 0.85); }
+        if (blag) { const h = c[0] - c[1] - 0.01; if (h > 0) c[0] -= h * 0.75; }   // (K1288: the meadow stays green: hay only as a paler tone, not orange)
       } },
   };
   Object.assign(RB_LOOK, API.rbLook);   // (the looks of the worlds whose parts are in files of their own: js/world-bathurst.js, js/world-rio.js, js/world-cpalace.js; tools/razdeli-proge.mjs)
@@ -716,7 +717,9 @@
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }
-      rc.addTo(root, roMat, false, true); gb.addTo(root, LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
+      const gbM = LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat;
+      if (def.id === 'rbring' && LK.pasOdmik) gbM.userData.vzm = true;   // (paint on flat asphalt: the open ground's relief is not drawn on it, js/vzmetenje.js, as on Spa's gravel; the wheels stand on it as before)
+      rc.addTo(root, roMat, false, true); gb.addTo(root, gbM, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
     }
     if (T.sand && !T.def.sandOwn) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt (def.sandOwn: drawn by the track's own builder, Sakhir's skProd)
       // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
@@ -778,9 +781,10 @@
       gs.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
     } else if (def.gravelStrips) {
       const gs = new GB(true), gbl = new GB(), blue = [0.1, 0.32, 0.86], gcl = LK.gravel ? (ZI ? [1.12, 1.12, 1.12] : [0.86, 0.82, 0.72]) : [1.05, 1.05, 1.05], uvg = (p) => [p[0] / 2.5, -p[2] / 2.5];
-      for (const [a, b, side, wd] of def.gravelStrips) {
+      const pK = LK.gravel ? 0 : LK.prodKonec || 0;   // (LK.prodKonec, m, Styria: each end drawn on to a point over this length past the strip, no square cut; the grip is Core's as before)
+      for (const [a, b, side, wd] of def.gravelStrips.map(S => [S[0] - pK, S[1] + pK, S[2], S[3]])) {
         for (let d = a; d < b - 0.01; d += ds) {
-          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, lb = (q, o) => (LK.gravelClip ? Math.max(o0 + 0.04, Math.min(o, (side > 0 ? T.br : T.bl)[q] - 0.3)) : o), o1 = lb(i, o0 + wd * e(d)), o1j = lb(j, o0 + wd * e(Math.min(b, d + ds)));   // (Rio: the sand traps' ends rounded off; LK.gravelClip, Sosnová: none drawn past the barrier)
+          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (pK) return Math.max(0.01, sstep(0, 1, Math.min(q - a, b - q) / pK)); if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, lb = (q, o) => (LK.gravelClip ? Math.max(o0 + 0.04, Math.min(o, (side > 0 ? T.br : T.bl)[q] - 0.3)) : o), o1 = lb(i, o0 + wd * e(d)), o1j = lb(j, o0 + wd * e(Math.min(b, d + ds)));   // (Rio: the sand traps' ends rounded off; LK.gravelClip, Sosnová: none drawn past the barrier)
           const A = Pt(i, side * o0, 0.036), B = Pt(i, side * o1, 0.036), C = Pt(j, side * o1j, 0.036), D = Pt(j, side * o0, 0.036);
           if (!LK.gravel) gs.quadUp(A, B, C, D, [gcl, gcl, gcl, gcl], [uvg(A), uvg(B), uvg(C), uvg(D)]);
           else {   // Rio's sand: darker and churned up by the tyres along the kerb, raked patches of lighter and darker sand further out
@@ -790,12 +794,14 @@
             gs.quadUp(M, B, C, Mj, [sc(d, om), sc(d, o1), sc(dj, o1j), sc(dj, omj)], [uvg(M), uvg(B), uvg(C), uvg(Mj)]);
           }
         }
-        if (!LK.gravel) for (let d = a - 30; d < b + 12; d += ds) {   // the blue line: from before the corner to the end of the strip
+        if (!LK.gravel) for (let d = a + pK - 30; d < b - pK + 12; d += ds) {   // the blue line: from before the corner to the end of the strip
           const i = T.idx(sAt(d)), j = T.idx(sAt(d + ds));
           gbl.quadUp(Pt(i, side * (w - 0.2), 0.036), Pt(i, side * w, 0.036), Pt(j, side * w, 0.036), Pt(j, side * (w - 0.2), 0.036), [blue, blue, blue, blue]);
         }
       }
-      addM(gs, new THREE.MeshLambertMaterial({ map: LK.gravel ? (ZI ? tex.makadam : tex.sand) : ownTex(rbGravelTex()), vertexColors: true })); addM(gbl, lMat);   // (Rio: the sand traps of its time)
+      const gsM = new THREE.MeshLambertMaterial({ map: LK.gravel ? (ZI ? tex.makadam : tex.sand) : ownTex(LK.prodTex ? LK.prodTex() : rbGravelTex()), vertexColors: true });
+      if (LK.prodTex) { gsM.userData.vzm = gsM.userData.prehod = true; Object.assign(gsM, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); }   // (Styria: raked level, no waves of the soil's relief (as on Spa); always over the green band it lies on)
+      addM(gs, gsM); addM(gbl, lMat);   // (Rio: the sand traps of its time)
     }
     yield;
     /* ---- on the asphalt: black tyre marks into the slower corners (many: a top-category circuit), a few repair patches and sealed cracks (the
