@@ -133,6 +133,7 @@ Okolica:
   - **Dež:** krošnje in grmi so mokri in temnejši (prej svetlo rumenozeleni v sivi svetlobi).
   - **Skala:** bližnja podrobnost je bila na strmih stenah razpotegnjena v »dlake«, zdaj je lomljen kamen; mirnejše daljno melišče.
   - **Drugo:** brez sivih pravokotnikov, ki so ob skalah viseli nad pobočjem (3100 m); parkirani avti v umirjenih barvah; tla pod drevjem imajo gozdno podlago.
+  - **Meritev** (proti veji kroga 6; 960 × 540, programsko risanje, izmenično po 15 parov, 1000, 1800 in 3100 m): NIZKA suho −0,4 do −0,1 %, dež −1,8 do +0,5 %, sneg −1,3 do +1,8 %; s cenejšimi sencami −6,6 do +0,5 %; VISOKA −4,4 do +1,3 %. Klici risanja NIZKA do +7 (3100 m, dež 114 → 121), oglišča enaka na 3 tisoč.
   - **Predpostavke brez vira:** barve parkiranih avtov, odtenek mokrih krošenj in širina snega na bankini.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
