@@ -9,14 +9,17 @@
              fenders out past its sills), valY: the
              diffuser's valance one across with its foot on that height over the tips, its fins beside them (JASTREB's twin pipes under
              the middle; else the valance split round the tips), lipIn: how far the front lip reaches in under the bumper (0.12; a nose
-             with no floor behind its face, GOZDAR's: less), canY: the lower canard's height on the bumper's corners (0.3; a high nose's) }
+             with no floor behind its face, GOZDAR's: less), canY: the lower canard's height on the bumper's corners (0.3; a high nose's),
+             canX, canW: the canards' own face and half width (xf, w; a nose that rounds back), wr: the tail's half width where it is not w (a
+             single-seater's diffuser), flares: false, no flares over the arches (open wheels) }
      hauba: { x0, x1: the bonnet's top from the cowl to its front edge, w: its half width (its shut lines), bulge: the power bulge's length
        (options 5, 6; 0.7, a short bonnet's less: it stops before the cowl), rel: true (the louvres, bulges and stripe where KOLIBRI's are from
        its front edge, across as wide for its half width), cells: a curved top's (the louvres' panels, their frames and the stripe in that
        many times the cells along it: they follow it; 1), top: [[x, wt, yt, cr] ...] (a bonnet that is a loft of its own, a truck's
        tilting front: its top's rows from the cowl to the nose, in place of the main loft's K.topY), twin: { z, k, vz, vx } (something stands
        through the bonnet's middle, GOLJAT's blower: the scoops and bulges a pair at +-z, k times as wide; vz: the louvres' middle across
-       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint) }: in the bonnet's part
+       in the options that have both, outside the pair; vx: their middle along, where the pair covers their own place: ZRCALNI VLAK's behind its number), knees [x ...]: the top's kinks along x between x0 and x1 (the panels', the louvres' and the stripe's skins cut there: a cell across one would lie under the paint), num [xa, xb, zw]: the field of a start number lying on the bonnet, left open in the panels, paint: K => the painted options' colour on a vehicle that is not in the player's (K.paint),
+       liftW: lift only within this |z| (a painted stripe's width): what lies on the bare paint beside it without it }: in the bonnet's part
      maska: { x, y0, lean: the face between the lamps (x at y0, leaning back lean per metre up), yc: the grille's middle, w, h: its room,
        comb: the honeycomb's cells this many times bigger (1; a wide grille, GOZDAR's, within the room for one car with parts),
        hs: the slim options' (1, 14) opening's height (0.075; less in a slot lower than that, PANTER's over its plate) }
@@ -78,8 +81,9 @@
       if (edge) K.rect(xf + d + 0.0005, y, 0, 2 * (Wz - 0.05), 0.012, edge, oF);
       if (ep) for (const sd of [-1, 1]) K.endplate([[xf - 0.08, y + 0.006], [xf + d - 0.005, y + 0.006], [xf + d - 0.03, y + 0.06], [xf - 0.08, y + 0.1]], sd * (Wz - 0.012), 0.01, ep, oF); };
     // canards on the bumper's corners (k a side, the lower one first)
+    const cX = m.canX != null ? m.canX : xf, cW = m.canW != null ? m.canW : W;   // (canX, canW: the corner's own face and half width where the nose rounds back: the old bodies', stara.js)
     const canards = (col, k) => { for (const sd of [-1, 1]) for (let i = 0; i < k; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.075;   // (canY: the lower one's height on a high nose, GOZDAR's)
-      K.plate([[xf + 0.004, y, sd * (W - 0.05)], [xf + 0.004, y, sd * (W + 0.035)], [xf - 0.13, y + 0.045, sd * (W + 0.01)]], 0.008, col, oF); } };
+      K.plate([[cX + 0.004, y, sd * (cW - 0.05)], [cX + 0.004, y, sd * (cW + 0.035)], [cX - 0.13, y + 0.045, sd * (cW + 0.01)]], 0.008, col, oF); } };
     // the skirts along the sills between the arches: out past the side, h under the sill's foot
     const skirts = (col, out, h, line) => { if (!m.sill) return; for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
       const xs = K.hi ? [s0, s0 + 0.05, s1 - 0.05, s1] : [s0, s1], ks = K.hi ? [0.4, 1, 1, 0.4] : [1, 1];
@@ -87,12 +91,13 @@
       if (line) { const z = sd * (ws + out + 0.0045), xa = s0 + 0.05, xb = s1 - 0.05; fc(K, [[xa, ys + 0.028, z], [xb, ys + 0.028, z], [xb, ys + 0.042, z], [xa, ys + 0.042, z]], line, [0, 0, sd], oS); } } };
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
-    const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
+    const WR = m.wr || W;   // (wr: the tail's half width where it is not the nose's: a single-seater's diffuser)
+    const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = WR * 0.985;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028, yr - 0.02], [xr - 0.02, yr - 0.045], [xr + 0.12, yr - 0.04]].map(([x, y]) => [x, y, sd * z]);
       if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
     // (round a centre exit a gap g in the valance, the plate and the fins: its tips and cut-out between them, fins along its edges)
-    const diffuser = (col, k, fin) => { const D = Math.min(0.36, ez), y = yr - 0.05, g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075;
+    const diffuser = (col, k, fin) => { const D = Math.min(0.36, ez), y = yr - 0.05, g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = WR - 0.075;
       const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02, y + 0.075, z1], [xr - 0.02, y + 0.075, z0]], 0.01, col, oR);
       const fin_ = (z) => K.endplate([[xr + 0.17, y - 0.002], [xr + 0.04, y - 0.03], [xr - 0.026, y - 0.03], [xr - 0.02, y + 0.072]], z, 0.008, fin || col, oR);
       if (!g) { K.box(xr + 0.06, y + 0.035, 0, 0.13, 0.045, 2 * V, 0, BP, null, false, oR);   // (the valance: the diffuser's channel set into it)
@@ -104,7 +109,7 @@
       for (let i = 0; i < k; i++) { const z = -D * 0.82 + 2 * D * 0.82 * i / (k - 1); if (Math.abs(z) > g + 0.04) fin_(z); }
       fin_(-g - 0.004); fin_(g + 0.004); };
     // the arches' flares (bolt-on, rivets on Visoki)
-    const flares = (col, out) => { for (const A of K.arches) for (const sd of [-1, 1]) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws);   // (wsF, wsR: the front, the rear arch's side)
+    const flares = (col, out) => { if (m.flares === false) return; for (const A of K.arches) for (const sd of [-1, 1]) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws);   // (wsF, wsR: the front, the rear arch's side)
       K.flare(A.x, A.r - (m.archIn != null ? m.archIn : 0.012), A.r + 0.07, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' });   // (archIn: its inner edge into the arch; a small arch round its tyre: less)
       if (K.hi) for (let i = 0; i < 5; i++) { const a = 0.35 + (Math.PI - 0.7) * i / 4, r = A.r + 0.035; K.rect(A.x + Math.cos(a) * r / K.sx, A.y + Math.sin(a) * r, sd * (wa + out + 0.001), 0.012, 0.012, [0.8, 0.81, 0.84], { dir: sd < 0 ? '-z' : 'z', part: 'body' }); } } };
     const keepF = () => m.lipF && stock(m.lipF, oF), keepR = () => m.lipR && stock(m.lipR, oR);   // (a car without a stock lip there: none)
@@ -147,7 +152,7 @@
     // they were around 0.08, the dry one's pair wider apart around the same; a car's own tone only where it is lighter still)
     const TN = m.tone || {}, lt = (a, b) => a && a[1] > b[1] ? a : b, HC = [0.195, 0.2, 0.215], CW = lt(TN.w, [0.225, 0.232, 0.25]);
     const DRY = [lt(TN.dry && TN.dry[0], [0.25, 0.257, 0.277]), lt(TN.dry && TN.dry[1], [0.17, 0.175, 0.19])];
-    const L = m.lift || 0;   // (lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
+    let L = m.lift || 0, skinned = false;   // (liftW: that stripe no wider than this |z|: what lies on the bare paint beside it (the louvres, the pins) without the lift; lift: every skin that much higher off the paint: a painted stripe's decal lies on this top, a millimetre under the panel)
     const pt = (x, z, l) => [x, T(x, z) + l + L, z];
     // (ribs [[x, z ...] ...]: the top's kinks across, rows from the back to the front, between them straight; z from the middle, 0 a ridge:
     // a skin's cell would bridge under a ridge or a crown's edge: the skin's cells cut along them, as at the knees along x)
@@ -182,7 +187,7 @@
     // the whole bonnet: carbon's weave (finer on Visoki), a bare metal's in one shade
     // (num [xa, xb, zw, r]: a start number lying on the bonnet: the panel around its field, not over it; r: up to its disc, round,
     // where the bonnet's top comes up to the disc's height)
-    const panel = (c1, c2) => { const NX = K.hi ? 10 : 5, NZ = K.hi ? 8 : 4, N = m.num; if (!N) return top(X0, X1, -W, W, c1, 0.005, NX, NZ, c2);
+    const panel = (c1, c2) => { skinned = true; const NX = K.hi ? 10 : 5, NZ = K.hi ? 8 : 4, N = m.num; if (!N) return top(X0, X1, -W, W, c1, 0.005, NX, NZ, c2);
       const nx = (a, b) => Math.max(1, Math.round(NX * (b - a) / (X1 - X0))), nz = Math.max(1, Math.round(NZ * (W - N[2]) / (2 * W)));
       top(X0, N[0], -W, W, c1, 0.005, nx(X0, N[0]), NZ, c2); top(N[1], X1, -W, W, c1, 0.005, nx(N[1], X1), NZ, c2);
       top(N[0], N[1], -W, -N[2], c1, 0.005, nx(N[0], N[1]), nz, c2); top(N[0], N[1], N[2], W, c1, 0.005, nx(N[0], N[1]), nz, c2);
@@ -190,7 +195,8 @@
           return [pt(xm + N[3] * c, N[3] * s, 0.005), pt(xm + ((N[1] - N[0]) / 2 + 0.008) * c / e, (N[2] + 0.008) * s / e, 0.0042)]; };   // (its outer edge just under the panel's: no gap at the joint)
         for (let i = 0; i < k; i++) { const [a, d] = q(i), [b, e] = q(i + 1); if (c2) { fc(K, [a, b, e], i % 2 ? c1 : c2, up); fc(K, [a, e, d], i % 2 ? c2 : c1, up); } else fc(K, [a, b, e, d], c1, up); } } };
     // louvres: a dark panel, k slats across it stepping up towards the back (xc its middle, len along x, wid across, at z +-zc or 0)
-    const vents = (xc, len, zc, wid, k, col, slat, sc) => { const NC0 = NC; xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
+    const bare = (zi, f) => { const l = L; if (m.liftW != null && !skinned && zi > m.liftW) L = 0; f(); L = l; };   // (zi: its inner edge)
+    const vents = (xc, len, zc, wid, k, col, slat, sc) => bare((sc && TW && TW.vz ? TW.vz : rz(zc)) - rz(wid) / 2, () => { const NC0 = NC; xc = sc && TW && TW.vx != null ? TW.vx : SX != null ? SX - 1.63 + xc : rx(xc); zc = sc && TW && TW.vz ? TW.vz : rz(zc); wid = rz(wid);
       if (m.num && !sc && SX == null) { len = Math.min(len, X1 - m.num[1] - 0.04); xc = (m.num[1] + X1) / 2; }   // (num: ahead of the number's field, not into its edge)
       for (const sd of zc ? [-1, 1] : [0]) { const z = sd * zc;
       // (a top bowed along the panel, its middle over 3 mm above the panel's chord: the panel and its frame in as many cells along it
@@ -199,7 +205,7 @@
       top(xc - len / 2, xc + len / 2, z - wid / 2, z + wid / 2, [0.02, 0.02, 0.022], 0.008, NC, 1);
       for (let i = 0; i < k; i++) { const x = xc - len / 2 + len * (i + 0.5) / k, d = len / k * 0.22;   // (each slat leaning back over its gap)
         fc(K, [pt(x + d, z - wid / 2 + 0.008, 0.009), pt(x - d, z - wid / 2 + 0.008, 0.02), pt(x - d, z + wid / 2 - 0.008, 0.02), pt(x + d, z + wid / 2 - 0.008, 0.009)], slat || col, up); }
-      if (K.hi) for (const e of [-1, 1]) top(xc - len / 2, xc + len / 2, z + e * wid / 2 - 0.006, z + e * wid / 2 + 0.006, slat || col, 0.011, NC, 1); } };   // (its frame's sides)
+      if (K.hi) for (const e of [-1, 1]) top(xc - len / 2, xc + len / 2, z + e * wid / 2 - 0.006, z + e * wid / 2 + 0.006, slat || col, 0.011, NC, 1); } });   // (its frame's sides)
     // a scoop (its black mouth forward, as the stock one) or a closed bulge: xf its front, len back from there, h tall, w its half width
     // (twin: a pair, one either side of what stands through the bonnet's middle)
     const scoop = (xf, len, h, w, col, mouth) => { if (SX != null) xf += SX - X1; if (m.slen) len = Math.min(len, m.slen); w = rz(w) * (TW ? TW.k : 1); for (const zc of TW ? [-TW.z, TW.z] : [0]) { const e = TW ? 0.5 : 1;
@@ -209,12 +215,12 @@
       if (mouth) K.grille(xf + 0.002, T(xf, zc) + h * 0.46, zc, (w - 0.04 * e) * 2, h * 0.62, { slats: K.hi ? 3 : 2, col: BP, slatCol: DK }); } };
     // the quick-release pins at the bonnet's front corners: a chrome disc lying flat, its clip
     // (pin: their z from the middle, on a top narrower than their place; lying on its slope there, not flat)
-    const pins = (clip) => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (m.pin != null ? m.pin : W - 0.1), c = pt(x, z, 0.006);
+    const pins = (clip) => bare((m.pin != null ? m.pin : W - 0.1) - 0.022, () => { for (const sd of [-1, 1]) { const x = X1 - 0.07, z = sd * (m.pin != null ? m.pin : W - 0.1), c = pt(x, z, 0.006);
       if (m.pin != null) { const e = 0.01, gx = (T(x + e, z) - T(x - e, z)) / (2 * e), gz = (T(x, z + sd * 2 * e) - T(x, z)) / (sd * 2 * e), q = Math.hypot(gx, 1, gz), nn = [-gx / q, 1 / q, -gz / q];
         disc(K, c, nn, 0.022, 8, K.chrome); disc(K, add3(c, nn, 0.002), nn, 0.009, 6, DK);
         K.bar(add3(c, nn, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012 + L, z + sd * 0.03], 0.0035, clip, { n: 3 }); continue; }
       disc(K, c, up, 0.022, 8, K.chrome); disc(K, add3(c, up, 0.002), up, 0.009, 6, DK);
-      K.bar(add3(c, up, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012, z + sd * 0.03], 0.0035, clip, { n: 3 }); } };
+      K.bar(add3(c, up, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012, z + sd * 0.03], 0.0035, clip, { n: 3 }); } });
     // a stripe along the middle
     const stripe = (w, col) => { for (const [a, b] of m.num ? [[X0 + 0.02, m.num[0]], [m.num[1], X1 - 0.01]] : [[X0 + 0.02, X1 - 0.01]]) top(a, b, -rz(w), rz(w), col, 0.007, m.num ? NC : 2 * NC, 1); };   // (num: before and behind the number's field)
     switch (n) {
