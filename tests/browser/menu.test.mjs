@@ -346,8 +346,15 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ track: 'pikes', lastTrack: 'pikes', mode: 'race' });
     await ready(page);
     const demoN = (ms) => page.evaluate(async (ms) => { const a = __game.fr.demo, t0 = performance.now(); await new Promise(r => setTimeout(r, ms)); return { n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; }, ms);
-    const dt = await demoN(2600);
-    T.check('a phone, the title: the game\'s scene its background, drawn on', !dt.covers && dt.n >= 2 * Math.ceil(dt.s) + 2, JSON.stringify(dt));
+    // (drawn on: in every frame the page draws, counted as on the tablet below, not at a fixed rate: 6 of a busy machine's 6 frames in
+    // 2.9 s were the demo drawn on too, 29. 12.; resting under a covering menu it draws once in 10 of them or once a second)
+    const dt = await page.evaluate(async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(), el = () => (performance.now() - t0) / 1000;
+      while (el() < 2.6 || (el() < 30 && __game.fr.raf - r0 < 4)) await new Promise(r => setTimeout(r, 100));
+      return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: el(), covers: Menu.covers() };
+    });
+    T.check('a phone, the title: the game\'s scene its background, drawn on', !dt.covers && dt.raf >= 4 && dt.n >= dt.raf - 1, JSON.stringify(dt));
     await click(page, 'single');
     const dm = await demoN(2600);
     T.check('a phone, the track step: the game\'s demo race under it not drawn, one frame a second at most (Menu.covers)', dm.covers && dm.n <= Math.ceil(dm.s) + 1, JSON.stringify(dm));
