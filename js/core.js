@@ -6520,6 +6520,7 @@ const Core = (function () {
           for (let i = 0; i < m; i++) { const v = this._veh(dir, 4, s - dir * i * TF_PACE);
             if (g) { v.grp = g; v.gi = i; if (i) { v.v0 = g.m[0].v0 * 1.08; v.v = g.m[0].v; } g.m.push(v); } }   // (the ones behind a little keener: they keep up)
         }
+        if (PV) PV.umakni(this, dir, n0);   // (no vehicle in among the cyclists)
       }
       if (CO || (M && M.foot === 0)) return;
       // walkers on the sidewalks (alone or in groups, one every ~30 m of each side), walking their stretch up and down
@@ -6691,7 +6692,7 @@ const Core = (function () {
       // a zebra crossing someone waits at or walks over: stop before it; a bus: its bus stops (2 m past, at the edge, 6 s)
       if (!a.alt) for (const z of this.zeb) { if (!(z.want + z.busy)) continue; const g = (z.s - a.s) * dir - 3.5 - a.len / 2; if (g > -0.5 && g < 50) cand(g, 0, z, false); }
       if (a.kind === 2 && a.p === 2) for (const st of this.stops) if (st.side === sd && st.s !== a.stopS) { const g = (st.s - a.s) * dir - a.len / 2; if (g > -1 && g < 70) { cand(Math.max(0, g), 0, st, false); dT = sd * (T.wS(a.s) - hw - 0.2);
-        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6) { a.stopS = st.s; a.stopT = 0; } else if (a.stopT > 4) pre = -sd; } } }   // (its last 2 s at the stop: indicating out into its lane)
+        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6 && (!PV || a.stopT > 25 || PV.prost(a, L, k))) { a.stopS = st.s; a.stopT = 0; } else if (a.stopT > 4) pre = -sd; } } }   // (its last 2 s at the stop: indicating out into its lane)
       const yld = this._yield(a, pol, dt); if (yld) { dT = this._edge(a); a.pass = null; }
       // going round something standing in its lane (a wreck, a car pulled up): when it has waited 2 s and the other half is clear 90 m ahead
       if (a.pass) { const o = a.pass, os = o.m ? this._cs(o) : o.s, od = o.m ? o.q.d : o.d, ow = o.m ? o.m.wid : o.wid || 0.8, ol = o.m ? o.m.len : o.len || 0.6;

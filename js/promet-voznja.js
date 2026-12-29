@@ -31,9 +31,9 @@ var PROMET_VOZNJA = (function () {
       s0: tez ? 3 + R() : 2 + 1.5 * R(),             // m: razmik na mestu
       kA: 0.8 + 0.4 * R(),                           // delež pospeška svoje vrste
       b: K.dec * (0.65 + 0.3 * R()),                 // m/s^2: prijetno zaviranje
-      kV: 0.95 + 0.15 * R(),                         // hitrost v ovinku glede na hitrost ceste
+      kV: 0.98 + 0.2 * R(),                          // hitrost v ovinku glede na hitrost ceste
       tr: 0.5 + 0.5 * R(),                           // s: zamuda, s katero vidi hitrost sprednjega
-      sp: 0.3 + 0.6 * R(),                           // s: odziv pri speljevanju
+      sp: 0.2 + 0.5 * R(),                           // s: odziv pri speljevanju
       d0: (R() - 0.5) * 0.3,                         // m: njegova lega na pasu
       f1: PI2 * R(), f2: PI2 * R(), f3: PI2 * R(),   // nihanje: hitrost in razmik (16-32 s), lega (7-13 s in 3,5-6 s)
       q1: PI2 / (16 + 16 * R()), q2: PI2 / (7 + 6 * R()), q3: PI2 / (3.5 + 2.5 * R()),
@@ -55,7 +55,7 @@ var PROMET_VOZNJA = (function () {
       o.gr = 9.81 * ((T.hy[i1] - T.hy[i0]) / ((i1 - i0) * T.ds) * a.dir + KOT); }
     n = o.za ? o.za.vo.mk : -1; o.mk = n < 0 || n >= REP || a.gap > 3 * Math.max(a.v, 2) ? 0 : n + 1;
     w = Math.sin(tf.t * o.q1 + o.f1); o.wv = 1 + 0.03 * w;
-    o.Tn += Math.max(-0.02, Math.min(0.01, (n >= REP ? DALEC : o.T * (1 - 0.12 * w)) - o.Tn));   // (razmik spremeni počasi, brez zaviranja)
+    o.Tn += Math.max(-0.02, Math.min(n >= REP ? 0.03 : 0.01, (n >= REP ? DALEC : o.T * (1 - 0.12 * w)) - o.Tn));   // (razmik spremeni počasi, brez zaviranja)
     lega(tf, a, o);
   }
   // pospešek vozila a (m/s^2) v tem koraku: gap, lv, lead, still, onc iz jedra (_drive: razmik in hitrost tistega spredaj, kdo je, ali
@@ -66,19 +66,19 @@ var PROMET_VOZNJA = (function () {
     vz = Math.max(0.5, Math.min(a.v0 * o.wv, o.vp, vM)); r = v / vz;
     if (r <= 1) { r *= r; acc = A * (1 - r * r); } else acc = Math.max(-o.b, (vz - v) / TG);
     if (o.kW) { x = o.kW / Math.max(3, v) - o.gr; if (x < acc) acc = x; }
-    if (gap < 1e8) {
+    if (gap < 1e8 && gap > -50) {   // (pod -50: sprednji je šel ta hip na začetek ceste)
       lp = lv;
-      if (lead && lead.vo && !still) { if (o.za !== lead) { o.za = lead; o.vl = lv; } else o.vl += (lv - o.vl) * Math.min(1, dt / o.tr); lp = o.vl; } else o.za = null;
+      if (lead && lead.vo && !still) { if (o.za !== lead) { o.za = lead; o.vl = lv; } else o.vl += (lv - o.vl) * Math.min(1, dt / o.tr); lp = Math.min(o.vl, lv + 1); } else o.za = null;   // (močno zaviranje spredaj opazi prej)
       s0 = still || (lead && lead.stopT > 0) ? 6 : lead && (lead.vo || lead.m) ? o.s0 : 2.5;   // (za stoječim ~6 m: prostor, da ga obvozi)
       dv = v - lp; z = (s0 + Math.max(0, v * (still ? 1 : o.Tn) + v * dv / (2 * Math.sqrt(A * o.b)))) / Math.max(0.3, gap);
       x = A * (1 - z * z); if (x < acc) acc = x;
-      dv = v - lv; if (dv > 0 && !onc) { nuj = dv * dv / (2 * Math.max(0.3, gap - 1)); lim = Math.max(lim, Math.min(9, 1.2 * nuj)); }
+      dv = v - lv; if (dv > 0 && !onc && !(gap < 3 && lead && lead.kind === 4 && Math.abs(lead.d - a.d) > (lead.wid + a.wid) / 2)) { nuj = dv * dv / (2 * Math.max(0.3, gap - 1)); lim = Math.max(lim, Math.min(9, 1.2 * nuj)); }
     } else o.za = null;
     acc = Math.max(-lim, Math.min(A, acc));
     if (acc < p) acc = Math.max(acc, p - (NOGA.zavre + NOGA.nujno * nuj) * dt);
     else { if (v < 0.1 && p < 0) p = 0; acc = Math.min(acc, p + (p < 0 ? NOGA.popusti : NOGA.pospesi) * dt); }
-    // stoji: spelje šele sp s za tem, ko se prostor pred njim odpre (v koloni eden za drugim)
-    if (a.pass) o.cs = 0; else if (v < 0.1) { if (z > 0.9) o.cs = o.sp; else if (o.cs > 0) o.cs -= dt; if (o.cs > 0 && acc > 0) acc = 0; } else if (v > 1) o.cs = 0;
+    // stoji: spelje šele sp s za tem, ko spelje sprednji ali se prostor odpre (v koloni eden za drugim)
+    if (a.pass) o.cs = 0; else if (v < 0.1) { if (z > 0.9 && lv < 0.3) o.cs = o.sp; else if (o.cs > 0) o.cs -= dt; if (o.cs > 0 && acc > 0) acc = 0; } else if (v > 1) o.cs = 0;
     return acc;
   }
 
@@ -107,13 +107,26 @@ var PROMET_VOZNJA = (function () {
       U = enote[i]; U.L = 0; U.g = [0]; for (k = 1; k < U.length; k++) { x = U[k].vo; U.g[k] = (U[k - 1].len + U[k].len) / 2 + x.s0 + x.T * U[0].v0 * (0.9 + 0.3 * R()); U.L += U.g[k]; } S += U.L; }
     tf.veh.length = n0; u = Math.max(0, L - S) / W; x = a;
     for (i = 0; i < enote.length; i++) { U = enote[i]; x += u * w[i]; prej = dir > 0 ? x + U.L : x;
-      for (k = 0; k < U.length; k++) { V = U[k]; V.s = prej -= dir * U.g[k]; V.d = V.dT = tf._lane(V); V.v = Math.min(U[0].v0 * 0.97, tf._vpAt(V)); tf._pose(V, 0); tf.veh.push(V); }   // (v tf.veh prvi pred drugimi: v tem vrstnem redu tudi znova pridejo na cesto)
+      for (k = 0; k < U.length; k++) { V = U[k]; V.s = prej -= dir * U.g[k]; V.d = V.dT = tf._lane(V); V.v = Math.min(k ? U[k - 1].v + 1 : V.v0 * 0.97, tf._vpAt(V)); tf._pose(V, 0); tf.veh.push(V); }   // (v tf.veh prvi pred drugimi: v tem vrstnem redu tudi znova pridejo na cesto)
       x += U.L; }
+  }
+  // kolesarji pridejo na cesto za vozili: vozilo, ki bi stalo med njimi ali tik za njimi, gre nazaj za skupino (s prostorom, da mirno zavre), tista za njim po svojem razmiku
+  function umakni(tf, dir, n0) {
+    var M = tf.veh.slice(n0).sort(function (x, y) { return (y.s - x.s) * dir || x.id - y.id; }), p = null, i, j, V, K, s, x;
+    for (i = 0; i < M.length; i++) { V = M[i]; if (V.kind === 4) continue; s = V.s;
+      if (p && (p.s - s) * dir < (x = (p.len + V.len) / 2 + V.vo.s0 + V.vo.T * V.v)) s = p.s - dir * x;
+      for (j = 0; j < M.length; j++) { K = M[j]; if (K.kind !== 4) continue; x = (V.len + K.len) / 2; if ((K.s - s) * dir < x + 5 + Math.pow(Math.max(0, V.v - K.v), 2) / 2 && (s - K.s) * dir < x + 5) s = K.s - dir * (x + 5 + Math.pow(Math.max(0, V.v - K.v), 2) / 2); }
+      p = V; if (s !== V.s) { V.s = s; V.d = V.dT = tf._lane(V); V.v = Math.min(V.v, tf._vpAt(V)); tf._pose(V, 0); } }
+  }
+  // avtobus (a = L[k]) spelje s postaje, ko za njim ni vozila, ki bi zaradi njega moralo zavreti
+  function prost(a, L, k) {
+    for (var j = k - 1, b, g; j >= 0; j--) { b = L[j]; g = (a.s - b.s) * a.dir - (a.len + b.len) / 2; if (g > 130) break; if (b.v > 2 && g < 6 + 1.5 * b.v + b.v * b.v / 4) return false; }
+    return true;
   }
   // najmanjša razdalja (m, od sredine do sredine), s katero pride v na začetek ceste za vozilom o: iste kolone po svojem razmiku, drugače 45 m
   function vstop(v, o) { return v.kol && v.kol === o.kol ? (v.len + o.len) / 2 + v.vo.s0 + v.vo.T * o.v + 1 : 45; }
   // vozilo je postavljeno drugam (nazaj na začetek ceste, v okno neskončne vožnje)
   function znova(v) { var o = v.vo; if (!o) return; o.n = 0; o.za = null; o.cs = 0; o.mk = 0; o.Tn = o.T; v.acc = 0; if (v.kol && v.kol !== v && !v.kol.off) v.v = Math.min(v.v, v.kol.v + 1); }
 
-  return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, vstop: vstop, znova: znova };
+  return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, umakni: umakni, prost: prost, vstop: vstop, znova: znova };
 })();
