@@ -86,6 +86,18 @@ def runs(P):
     if len(cur) > 1: out.append(rdp(cur, 0.2))
     return out
 
+def gate(P, g, half):
+    """a gate's two ends on its fence's line P: half m along it to each side of the node g"""
+    k = next(i for i, p in enumerate(P) if p == g); out = []
+    for step in (-1, 1):
+        i, left, (x, z) = k, half, g
+        while 0 <= i + step < len(P):
+            bx, bz = P[i + step]; l = math.hypot(bx - x, bz - z)
+            if l >= left: x, z = x + (bx - x) * left / l, z + (bz - z) * left / l; break
+            left -= l; x, z = bx, bz; i += step
+        out += [x, z]
+    return out
+
 GAP = {'path': 1.6, 'footway': 1.6, 'steps': 1.6, 'cycleway': 1.8}   # half an opening's width (m) where a way passes a fence; 3 m for the rest (track, service, streets)
 ROAD = 6.0, 3.5   # the complex's other raceways (js/world-realizem15-bikernieki.js draws them 11 m wide, 6 m with lanes=1): no fence on their asphalt
 def cut(P, gaps, roads):
@@ -115,7 +127,11 @@ def main():
     root = load(sys.argv[1] if len(sys.argv) > 1 else None)
     nd = {n.get('id'): xz(float(n.get('lat')), float(n.get('lon'))) for n in root.iter('node')}
     tags = lambda e: {t.get('k'): t.get('v') for t in e.iter('tag')}
-    line = {'FENCES': [], 'WALLS': [], 'ROWS': []}; pts = {'TREES': [], 'LAMPS': [], 'HYDR': [], 'CABS': []}; poly = {'ROOFS': [], 'BOX': []}
+    # the gates of the fences that js/world-realizem15-bikernieki.js does not have on its ways (its GATE list: drawn there, or left out on purpose)
+    r15 = open(os.path.join(ROOT, 'js', 'world-realizem15-bikernieki.js'), encoding='utf-8').read(); r15 = r15[r15.index('const GATE = ['):]
+    has = {w[0] for w in json.loads(r15[len('const GATE = '):r15.index(';')])}
+    own = {n.get('id') for n in root.iter('node') if tags(n).get('barrier') == 'gate' and int(n.get('id')) not in has and dist(*nd[n.get('id')]) <= REACH}
+    line = {'GATES': [], 'FENCES': [], 'WALLS': [], 'ROWS': []}; pts = {'TREES': [], 'LAMPS': [], 'HYDR': [], 'CABS': []}; poly = {'ROOFS': [], 'BOX': []}
     # the ways that pass the fences (not the ones in a tunnel or on a bridge, not the circuit itself), and the gates on their own
     ways, roads = [], []
     for w in root.iter('way'):
@@ -142,6 +158,9 @@ def main():
         elif b == 'bollard' and t.get('material') == 'concrete': key, c = 'WALLS', 2
         elif b == 'crash_protection': key, c = 'WALLS', 3
         elif t.get('natural') == 'tree_row': key, c = 'ROWS', 1 if t.get('leaf_type') == 'broadleaved' else 0
+        if key == 'FENCES':
+            for x in w.iter('nd'):
+                if x.get('ref') in own: own.discard(x.get('ref')); line['GATES'].append([c] + [round(v, 1) for v in gate(P, nd[x.get('ref')], 2.2)])
         if key: line[key] += [[c] + [round(v, 1) for p in r for v in p] for q in runs(P) for r in (cut(q, gaps(q), roads) if key == 'FENCES' else [q])]
         shape = 'ROOFS' if t.get('building') == 'roof' else 'BOX' if t.get('man_made') == 'shipping_container' else None
         if shape and min(dist(*p) for p in P) <= REACH: poly[shape].append([round(v, 1) for p in P[:-1] for v in p])

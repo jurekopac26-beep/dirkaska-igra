@@ -960,13 +960,18 @@ try {
   // the garage's Izberi progo: grey on a car not the player's (the TITAN: buy or rent it first, answer 3 of 2. 11.); on the player's
   // car the game again, on its track screen with that car
   if (DEL === 4 && VSE) {
-    const t0 = Date.now();
-    await page.evaluate(() => { __game.onAction('car-garage'); });
+    // (the second open: the garage shown at once, no loading: read in the very task of the tap, the built page still the same one. The
+    // clock measured the machine: 5.6 and 5.8 s against 5 on a slow GitHub machine, 28. 12. 2026)
     const fr = page.frame({ url: /garaza\.html\?vgrajena=1/ });
+    await fr.evaluate(() => { window.__isti = 1; });
+    const at = await page.evaluate(() => { const f = document.getElementById('garaza'), F = f.contentWindow, was = f.classList.contains('off'); __game.onAction('car-garage');
+      const W = f.contentWindow; return { was, off: f.classList.contains('off'), same: W === F && W.__isti === 1, shown: W.__garageEmbed.shown, ready: !!W.eval('Garage3D.ready'), done: W.document.getElementById('g-load').classList.contains('done'), car: W.__garage.S.car }; });
+    const fast = at.was && !at.off && at.same && at.shown && at.ready && at.done && at.car === 'titan';
     await fr.waitForFunction(() => __garageEmbed.shown && Garage3D.ready && __garage.S.car === 'titan', null, { timeout: 60000 });
-    const fast = Date.now() - t0;   // (the second open: the garage shown at once, no loading)
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const same = await fr.evaluate(() => window.__isti === 1 && document.getElementById('g-load').classList.contains('done'));   // (two frames later: still that page, nothing loaded anew)
     const g0 = await fr.evaluate(() => { const b = document.getElementById('g-track'), S = __garage.S; return { car: S.car, off: b.disabled, txt: b.textContent, mine: Object.keys(S.cars).find(id => S.cars[id].own) || null }; });
-    T.check('the garage\'s Izberi progo on the TITAN (not the player\'s): grey, "Najprej kupi ali najemi avto"', g0.car === 'titan' && g0.off && g0.txt === 'Najprej kupi ali najemi avto' && !!g0.mine && fast < 5000, JSON.stringify({ g0, fast }));
+    T.check('the garage\'s Izberi progo on the TITAN (not the player\'s): grey, "Najprej kupi ali najemi avto"; the garage there at once, not loaded again', g0.car === 'titan' && g0.off && g0.txt === 'Najprej kupi ali najemi avto' && !!g0.mine && fast && same, JSON.stringify({ g0, at, same }));
     await fr.evaluate((id) => __garage.pickCar(id), g0.mine); await run(fr);
     await tapLate(fr, '#g-track');
     await page.waitForFunction(() => window.__game && __game.screen === 'track', null, { timeout: 180000 });
