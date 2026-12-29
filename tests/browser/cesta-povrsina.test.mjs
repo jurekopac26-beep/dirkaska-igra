@@ -4,8 +4,8 @@
 // puddles (one film of water, not two), as many meshes and vertices as the same world built without the wear; Zandvoort (a circuit without
 // that look): the circuit's wear, this file's own film of water and its puddles, which change the picture in the rain and not on a dry day;
 // the tile of the wear is one for all the tracks; Katu: the whole gravel road takes the gravel's grain and no asphalt wear, and the layer of
-// wheel tracks, stones and potholes with the rain's water in them; the road's edge (js/world-prehod.js): the ground and the shoulder come over it,
-// not on bridges and in galleries, narrow on a circuit and never at the ends of a kerb, in the land's colour of the season; its switches (the
+// wheel tracks, stones and potholes with the rain's water in them, and its edge as its file says (prehod: 0); the road's edge (js/world-prehod.js): the ground and the shoulder come over it,
+// not on bridges and in galleries, narrow on a circuit and never at the ends of a kerb, in the land's colour of the season (Killar, a gravel road); its switches (the
 // address, a track's own width); Santo Antao: over a paving of the track's own; Rastro: the concrete takes the concrete's grain and gets wet; the frozen tracks (Jezero,
 // Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
 // no stones or water on the gravel packed with snow; the wear and the grain leave the placing of the points alone, or js/perf-mesta.js would
@@ -142,7 +142,7 @@ try {
   await build('buriram');
   const tuje = await page.evaluate(() => { const r = { brezBarv: 0, zRobom: 0 }; Render.world.root.traverse((m) => { const t = m.isMesh && m.material; if (!t || !t.isMeshLambertMaterial || t.vertexColors || !t.map || !m.geometry.attributes.color) return; r.brezBarv++; if (/prehod/.test(String(t.customProgramCacheKey()))) r.zRobom++; }); return r; });
   T.check('a mesh whose material doesn\'t use the colours of its vertices keeps its own shader', tuje.brezBarv > 0 && tuje.zRobom === 0 && errors.length === 0, JSON.stringify([tuje, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
-  await build('killar');
+  const kl = await build('killar');
   const drzi = await page.evaluate(() => { const w = Render.world, p = w.prehod, r = { kosov: 0, polja: 0, snete: 0 }; for (const c of p.raba.concat(p.robovi)) { r.kosov++; if (c.Ev || c.Fv) r.polja++; let m = c.m; while (m && m !== w.root) m = m.parent; if (c.m && !m) r.snete++; } return r; });
   T.check('the edge keeps neither the meshes joined away nor its working arrays', drzi.kosov > 0 && drzi.polja === 0 && drzi.snete === 0, JSON.stringify(drzi));
   const stiri = await diff(0.3, 0, `const L = []; W.root.traverse((m) => { const g = m.isMesh && m.geometry, C = g && g.attributes.aPr && g.attributes.color; if (!C || C.itemSize !== 3 || L.some((l) => l[0] === g)) return;
@@ -152,13 +152,17 @@ try {
   T.check('ground with colours of four numbers looks the same', stiriN > 0 && stiri.same === 0 && stiri.changed === 0 && errors.length === 0, JSON.stringify([stiriN, stiri, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
 
   console.log('-- gravel and concrete');
+  // (Killar, a gravel road with the shared edge, built above)
+  const zimaKl = kl.prehod && await rob('winter'), letoKl = kl.prehod && await rob('summer');
+  T.check('Killar: the gravel road\'s edge takes the land\'s colour, in the winter the snow\'s, none on its bridges', kl.prehod > 0.4 && kl.tla > 20 && kl.tlaCesta === 0 && zimaKl.n > 1000 && zimaKl.most0 > 0 && zimaKl.most === 0
+    && zimaKl.barva[0] > 1000 && zimaKl.barva[1] > letoKl.barva[1] + 0.08 && letoKl.barva[1] > 0.1, JSON.stringify([kl.prehod, kl.tla, kl.tlaCesta, zimaKl, letoKl]));
   const ka = await build('katu');
   T.check('Katu: the wheels\' tracks, the stones and the potholes on every piece of the road', ka.prod > 0 && ka.prodAt > 20 && /cestaProd/.test(ka.prodKey), JSON.stringify(ka).slice(0, 420));
   const jame = await diff(0.5, 0, PROD('uCgK', 'v.x = 0;')), kol = await diff(0.5, 0, PROD('uCgT', 'v.w = 0;')), luzaKa = await diff(0.5, 1, PROD('uCeV', 'v.x = 0;'), 45), suhaKa = await diff(0.5, 0, PROD('uCeV', 'v.x = 0;'));
   T.check('they are in the picture: the potholes, and the whole layer', jame.same === 0 && jame.changed > 50 && jame.back === 0 && kol.changed > 2000 && kol.back === 0, JSON.stringify([jame, kol]));
   T.check('in the rain the water stands in them, on a dry day it does not', luzaKa.same === 0 && luzaKa.changed > 200 && luzaKa.back === 0 && suhaKa.changed === 0, JSON.stringify([luzaKa, suhaKa]));
-  const zimaKa = await rob('winter'), letoKa = await rob('summer');
-  T.check('its edge takes the land\'s colour, in the winter the snow\'s', ka.prehod > 0.4 && ka.tlaCesta === 0 && zimaKa.barva[0] > 1000 && zimaKa.barva[1] > letoKa.barva[1] + 0.08 && letoKa.barva[1] > 0.1, JSON.stringify([ka.prehod, ka.tlaCesta, zimaKa, letoKa]));
+  const kaP = await page.evaluate(() => window.__t.def.prehod);
+  T.check('Katu: the edge as its own file says (prehod: 0: none, on no mesh)', kaP === 0 ? ka.prehod === null && ka.tla === 0 : ka.prehod > 0.4 && ka.tla > 20, JSON.stringify([kaP, ka.prehod, ka.tla]));
   T.check('Katu: the whole gravel road takes the gravel\'s grain, no asphalt wear', ka.phong && ka.mak && ka.cesta === null, JSON.stringify(ka).slice(0, 320));
   const ra = await build('rastro');
   T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
