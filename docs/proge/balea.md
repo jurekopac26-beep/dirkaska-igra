@@ -181,7 +181,7 @@ Slike pred delom: 114, na NIZKA in VISOKA, suho, dež in zima. Metri so od start
 7. **Rožnat rob asfalta in rumenkaste pike šopov pozimi** (cela proga): rob je siv sneg, šopi so zasneženi.
 8. **Rumena brežina pozimi pri 2550 m**: sneg jo prekrije, vidna slama je manj nasičena.
 9. **Ploske poti pozimi** (3150, 4350 m): svetlejše, z reliefom.
-10. **Prazna stena stavbe pri 4900 m**: čelne stene so dobile okna, v visokih kamnitih podstavkih so majhna kletna okna v dveh vrstah. **To je predpostavka**, za število in lego oken ni odprtega vira.
+10. **Prazna stena stavbe pri 4900 m**: ostane, kot je bila. OSM nima podatka o oknih teh stavb in odprte fotografije sten nimamo, zato oken ne dodamo (K1227).
 
 Novih zunanjih podatkov ni; lega in tlorisi so iz OSM kot prej. Oglate temne lise pri 600, 900, 1500 in 3900 m so lastna senca pobočij in ostanejo. Meglice in trava so nespremenjene, stezic ni.
 

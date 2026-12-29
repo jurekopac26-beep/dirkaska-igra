@@ -441,13 +441,6 @@
   const WOODG = [0.58, 0.54, 0.48];   // (weathered timber: the snow fences, the tables)
 
   // a row of windows along a wall (u from -L/2 to L/2 at v, the face out at side sd), at y
-  // on the slope's side the schist storey stands metres out of the ground: the cellar's small windows in it, a row a storey, where the wall is that high
-  // (atU(w, v): w along the length, v across; atV(w, u): the end walls)
-  function cellar(g, L, W, ang, y0, atU, atV) {
-    for (const [cl, half, a2, f] of [[L, W / 2, ang, atU], [W, L / 2, ang + Math.PI / 2, atV]]) for (const sd of [-1, 1]) for (let q = 1; q < 3; q++) { const yy = y0 + 1.0 - q * 2.7, n = Math.max(1, Math.floor((cl - 1.5) / 3.4));
-      for (let k = 0; k < n; k++) { const w = (k + 0.5) / n * (cl - 1.5) - (cl - 1.5) / 2, [wx, wz] = f(w, sd * (half + 0.04)), [gx, gz] = f(w, sd * (half + 0.6)); if (yy < Math.max(caGround(wx, wz), caGround(gx, gz)) + 0.7) continue;
-        box(g, wx, yy, wz, 0.9, 0.8, 0.08, a2, WIN, null, true); box(g, wx, yy - 0.14, wz, 1.15, 0.14, 0.2, a2, CONC, null, true); st.cellar = (st.cellar || 0) + 1; } }
-  }
   function windows(g, at, ang, L, v, y, h, w, step, col) {
     const n = Math.max(1, Math.floor(L / step));
     for (let k = 0; k < n; k++) { const [x, z] = at((k + 0.5) / n * L - L / 2, v); box(g, x, y, z, w, h, 0.08, ang, col, null, true); }
@@ -477,7 +470,6 @@
       const atU = (a, b) => at(p.u + a, p.v + b), atV = (a, b) => at(p.u + b, p.v + a);
       for (let k = 0; k <= p.n; k++) { const yy = y0 + (k ? 3.0 + (k - 1) * 2.8 + 0.8 : 1.0), wh = k ? 1.3 : 1.0;
         for (const sd of [-1, 1]) { windows(g, atU, ang, p.L - 1.5, sd * (p.W / 2 + 0.04), yy, wh, 1.1, 2.6, WIN); windows(g, atV, ang + Math.PI / 2, p.W - 1.5, sd * (p.L / 2 + 0.04), yy, wh, 1.1, 2.6, WIN); } }
-      cellar(g, p.L, p.W, ang, y0, atU, atV);
       if (!p.n || rl < 8) continue;
       const sd = along ? Math.sign(lv - p.v) || 1 : Math.sign(lu - p.u) || 1;   // (the balconies: on the eave side to the lake)
       for (let k = 1; k <= p.n; k++) { const yf = y0 + 3.0 + (k - 1) * 2.8;
@@ -560,13 +552,12 @@
       }
       // the plinth: schist, down to the lowest corner
       box(gS, b.x, lo - 0.5, b.z, L, y0 - lo + 1.1, W, b.ang, STONE, null, true);
-      const yT = y0 + 0.6, atE = (w, u) => at(u, w); if (det) cellar(g, L, W, b.ang, y0, at, atE);
+      const yT = y0 + 0.6;
       if (what === 'annex' || what === 'rescue') {   // two storeys of plaster, window bands, a low tin roof
         const nS = 2, H = 2.9 * nS, wall = vary(PLASTER[Math.floor(RL() * PLASTER.length)], RL, 0.03);
         box(g, b.x, yT, b.z, L, H, W, b.ang, wall, null, true);
         if (det) for (let k = 0; k < nS; k++) { const yy = yT + 0.9 + k * 2.9;
           for (const v of [-W / 2 - 0.04, W / 2 + 0.04]) windows(g, at, b.ang, L - 1, v, yy, 1.3, 1.2, 2.6, WIN);
-          for (const u of [-L / 2 - 0.04, L / 2 + 0.04]) windows(g, atE, b.ang + Math.PI / 2, W - 1, u, yy, 1.3, 1.2, 3.4, WIN);   // (the end walls too)
           if (what === 'rescue' && k === 0) { const [x, z] = at(0, W / 2 + 0.05); box(g, x, yT, z, 3.0, 2.8, 0.1, b.ang, [0.62, 0.6, 0.58], null, true); } }   // (the rescue's garage door)
         box(g, b.x, yT + H - 0.35, b.z, L + 0.1, 0.35, W + 0.1, b.ang, vary(TIMBER[0], RL, 0.04), null, true);   // (the eaves' timber band)
         gable(g, b.x, yT + H, b.z, L + 1.0, W + 1.2, Math.min(wl, 14) * 0.22, b.ang, tin, wall);
