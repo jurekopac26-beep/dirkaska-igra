@@ -1,0 +1,37 @@
+low-summer-day nalozeno 24s
+low-summer-day r0 100m -2.4% osnova 141ms klici 130/129 ogl 509/503k n15
+low-summer-day r0 1500m 1.0% osnova 130ms klici 104/104 ogl 481/481k n15
+low-summer-day r1 100m -0.2% osnova 123ms klici 128/127 ogl 505/499k n15
+low-summer-day r1 1500m 0.4% osnova 135ms klici 96/96 ogl 395/395k n15
+osnova senčil proge 1 neprevedenih [] napake 0 
+veja senčil proge 1 neprevedenih [] napake 0 
+low-winter-day nalozeno 24s
+low-winter-day r0 100m 8.1% osnova 145ms klici 128/126 ogl 503/501k n15
+low-winter-day r0 1500m -1.5% osnova 150ms klici 103/103 ogl 488/488k n15
+osnova senčil proge 1 neprevedenih [] napake 0 
+veja senčil proge 1 neprevedenih [] napake 0 
+low-cenejse-summer-day nalozeno 25s
+low-cenejse-summer-day r0 100m 0.1% osnova 118ms klici 129/131 ogl 503/509k n15
+low-cenejse-summer-day r0 1500m 1.1% osnova 119ms klici 105/104 ogl 483/481k n15
+low-cenejse-summer-day r1 100m -0.1% osnova 119ms klici 125/128 ogl 489/505k n15
+low-cenejse-summer-day r1 1500m 0.3% osnova 116ms klici 95/96 ogl 393/395k n15
+osnova senčil proge 2 neprevedenih [] napake 0 
+veja senčil proge 2 neprevedenih [] napake 0 
+low-cenejse-winter-day nalozeno 21s
+low-cenejse-winter-day r0 100m 1.1% osnova 127ms klici 126/126 ogl 501/501k n15
+low-cenejse-winter-day r0 1500m -0.3% osnova 125ms klici 103/103 ogl 488/488k n15
+osnova senčil proge 2 neprevedenih [] napake 0 
+veja senčil proge 2 neprevedenih [] napake 0 
+high-summer-day nalozeno 25s
+high-summer-day r0 100m -0.0% osnova 258ms klici 220/221 ogl 929/929k n15
+high-summer-day r0 1500m 0.1% osnova 273ms klici 168/168 ogl 948/948k n15
+high-summer-day r1 100m -0.2% osnova 239ms klici 195/195 ogl 775/775k n15
+high-summer-day r1 1500m -0.1% osnova 264ms klici 148/148 ogl 783/783k n15
+osnova senčil proge 1 neprevedenih [] napake 0 
+veja senčil proge 1 neprevedenih [] napake 0 
+high-winter-day nalozeno 27s
+high-winter-day r0 100m 0.2% osnova 290ms klici 209/209 ogl 886/886k n15
+high-winter-day r0 1500m -4.1% osnova 318ms klici 162/162 ogl 961/961k n15
+osnova senčil proge 1 neprevedenih [] napake 0 
+veja senčil proge 1 neprevedenih [] napake 0 
+low-winter-day r0 100m 0.0% n40 (ponovitev)

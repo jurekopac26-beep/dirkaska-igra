@@ -1,0 +1,19 @@
+high-summer-r0-100 staro|staro {"rock":1433,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1433,"povp":0.42,"sred":-0.01,"max":6,"nad3":6,"nad8":0,"zunaj":1}
+high-summer-r0-1500 staro|staro {"rock":5520,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":5520,"povp":0.46,"sred":0,"max":10,"nad3":15,"nad8":1,"zunaj":0}
+high-summer-r1-100 staro|staro {"rock":1355,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1355,"povp":0.23,"sred":0,"max":10,"nad3":2,"nad8":1,"zunaj":0}
+high-summer-r1-1500 staro|staro {"rock":5497,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":5497,"povp":0.32,"sred":-0.01,"max":11,"nad3":3,"nad8":2,"zunaj":0}
+napake 0 
+low-summer-r0-100 staro|staro {"rock":1366,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1366,"povp":0.37,"sred":-0.01,"max":3,"nad3":0,"nad8":0,"zunaj":0}
+low-summer-r0-1500 staro|staro {"rock":960,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":960,"povp":0.34,"sred":0.03,"max":3,"nad3":0,"nad8":0,"zunaj":0}
+low-summer-r1-100 staro|staro {"rock":1353,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1353,"povp":0.2,"sred":0,"max":2,"nad3":0,"nad8":0,"zunaj":0}
+low-summer-r1-1500 staro|staro {"rock":952,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":952,"povp":0.19,"sred":0.02,"max":2,"nad3":0,"nad8":0,"zunaj":0}
+napake 0 
+high-winter-r0-100 staro|staro {"rock":1201,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1201,"povp":0.3,"sred":-0.01,"max":9,"nad3":3,"nad8":1,"zunaj":1}
+high-winter-r0-1500 staro|staro {"rock":5782,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":5782,"povp":0.47,"sred":0.01,"max":7,"nad3":16,"nad8":0,"zunaj":0}
+napake 0 
+low-winter-r0-100 staro|staro {"rock":1155,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1155,"povp":0.3,"sred":-0.02,"max":6,"nad3":3,"nad8":0,"zunaj":0}
+low-winter-r0-1500 staro|staro {"rock":934,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":934,"povp":0.32,"sred":-0.01,"max":4,"nad3":2,"nad8":0,"zunaj":0}
+napake 0 
+low-cenejse-summer-r0-100 staro|staro {"rock":1325,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":1325,"povp":0.38,"sred":0.02,"max":3,"nad3":0,"nad8":0,"zunaj":0}
+low-cenejse-summer-r0-1500 staro|staro {"rock":940,"povp":0,"sred":0,"max":0,"nad3":0,"nad8":0,"zunaj":0} staro|novo {"rock":940,"povp":0.31,"sred":0.02,"max":3,"nad3":0,"nad8":0,"zunaj":0}
+napake 0 
