@@ -172,3 +172,5 @@ Spremenjen je samo `js/world-killar.js`; osnova je `grafika/proge-8-2912` (94e16
 10. **Zabrisan rob terena** (2100, 2400 m levo, `klValley`): meglica ob robu modela se računa za vsako točko posebej.
 
 **Sneg na NIZKI.** Pozimi so bila tla ob cesti na NIZKI rjava: `js/telefon-spoj.js` je ploščice terena zlepil, zima je pobarvala zlepljene, prva zamenjava oblike (`farLo`) pa jih je razdružila nazaj v nepobarvane. Ploščice, ki jih `farLo` menja, zdaj ostanejo samostojne (`userData.klLo`).
+
+**Izmerjeno** (29. 12.; 844 × 390, programsko risanje, 15 parov, mesta 500, 1470, 2100, 2400, 2900 in 4095 m; veja proti osnovi, najmanj do največ): NIZKA suho +0,9 do +2,9 %, dež +1,7 do +3,6 %, zima +0,1 do +7,8 % (1470 in 4095 m s 40 pari +7,2 in +7,7 %; toliko stane sneg, ki ga prej ni bilo); NIZKA s cenejšimi sencami suho +0,4 do +2,1 %, zima +1,5 do +7,7 %; VISOKA −0,9 do +1,7 %. Klici risanja na NIZKI: največ 108 (prej 107), trikotniki največ +8 % (2900 m).
