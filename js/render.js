@@ -4566,7 +4566,7 @@ const Render = (function () {
   const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world;
   function puddles(R) {
     const T = R && R.track, on = pudOk(T) && wetW > 0.15;
-    if (on && !pud) pud = buildPuddles(T);
+    if (on && !pud) pud = ownRnd(() => buildPuddles(T));
     if (!pud) return;
     const k = on ? clamp((wetW - 0.15) / 0.45, 0, 1) : 0, night = atmos.tod === 'night';
     pud.visible = k > 0.01; if (!pud.visible) return;
@@ -5554,7 +5554,7 @@ const Render = (function () {
       if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
-      if (curRace && !pud && pudOk(curRace.track)) pud = buildPuddles(curRace.track);   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
+      if (curRace && !pud && pudOk(curRace.track)) pud = ownRnd(() => buildPuddles(curRace.track));   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
     }
     try { renderer.compile(scene, camera); } catch (_) { }
     if (pcDum) for (const o of pcDum) scene.remove(o);
@@ -5570,9 +5570,10 @@ const Render = (function () {
 
   // the geometry sent to the graphics card before it is first seen (docs/zatikanje-dirka.md): three.js sends a mesh's points in the frame it
   // is first drawn in, so a grandstand or a wood coming into the view brought a megabyte or more into one frame. Now the ones not there yet, the
-  // nearest to the view first and only as far as the camera sees (no more of the card's memory than the drive would take anyway), go a little each
-  // frame, list by list: in a small scene with a stand-in whose material is not visible, so three.js sends the points and draws nothing
-  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames in which it looks through all of them once; m outside the view that still count as near; most geometries finished in a frame)
+  // nearest to the view first and only as far as the camera sees, go a little each frame, list by list: in a small scene with a stand-in
+  // whose material is not visible, so three.js sends the points and draws nothing. The price is the card's memory: early in the race it holds
+  // more than the drive alone would have put there (docs/zatikanje-dirka.md, »Pomnilnik grafične kartice«), later on the two come closer
+  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_LOW = 400, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames in which it looks through all of them once; m outside the view that still count as near; NIZKA: nothing outside the view farther than this, m (the card's memory; nearer than 400 more frames got over 300 kB); most geometries finished in a frame)
   const warm = { q: null, near: [], nx: [], pool: [], i: 0, j: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
   const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
   const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
@@ -5591,12 +5592,12 @@ const Render = (function () {
         q[warm.j++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
         w.d = 0; if (b) { const R = b.radius * o.matrixWorld.getMaxScaleOnAxis(); _warmV.copy(b.center).applyMatrix4(o.matrixWorld);
           for (const p of _warmF.planes) w.d = Math.max(w.d, -p.distanceToPoint(_warmV) - R);   // (how far outside the view, by three.js's own test: a big sphere passes it at the side of the far plane, well over camera.far away)
-          if (w.d >= WARM_ON) { w.d = _warmV.distanceTo(camera.position) - R; if (w.d >= camera.far) continue; w.d = WARM_ON + Math.max(0, w.d); } }   // (behind or beside the camera: after a bend, so after the rest)
+          if (w.d >= WARM_ON) { w.d = _warmV.distanceTo(camera.position) - R; if (w.d >= (tierNow ? camera.far : Math.min(camera.far, WARM_LOW))) continue; w.d = WARM_ON + Math.max(0, w.d); } }   // (behind or beside the camera: after a bend, so after the rest)
         if (!o.visible) w.d += 200; warm.nx.push(w); }
       if (e === q.length) { q.length = warm.j; warm.i = warm.j = 0; const a = warm.near; warm.near = warm.nx; warm.nx = a; a.length = 0; warm.near.sort((a, b) => b.d - a.d); } }   // (the nearest last: taken from the end)
     if (!warm.near.length) return;
-    if (!warm.sc) { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry();
-      for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } }   // (made once: a new one draws on Math.random, and is litter every frame)
+    if (!warm.sc) ownRnd(() => { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry();
+      for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } });   // (made once: a new one is litter every frame)
     const C = warm.sc.children, put = (g) => { const m = warm.pool[C.length]; m.geometry = g; C.push(m); }, A = {}; let kb = 0, n = 0;
     while (warm.near.length && kb < WARM_KB && C.length < WARM_N - 1) { const w = warm.near[warm.near.length - 1];
       if (!w.L || w.o.geometry !== w.g || !inScene(w.o)) { warm.near.pop(); continue; }   // (sent from the list before this one, or gone)

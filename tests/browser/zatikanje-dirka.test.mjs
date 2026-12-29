@@ -13,6 +13,7 @@ try {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', rivals: 11, track: id }, { width: 640, height: 300 },
       { seed: 12345, touch: true, adaptive: true, context: { isMobile: true } });
     try {
+      await page.evaluate(() => { const r0 = Math.random; window.__rnd = 0; Math.random = () => { if (/warmStep|buildPuddles/.test(new Error().stack)) window.__rnd++; return r0(); }; });   // (kdo jemlje iz naključja igre)
       await startTrack(page, id);
       const r = await page.evaluate(async () => {
         const g = window.__game, wait = (ms) => new Promise(q => setTimeout(q, ms)), gl = document.querySelector('canvas').getContext('webgl2');
@@ -33,12 +34,13 @@ try {
           for (const p of progs()) if (!zn.has(p.id)) { zn.add(p.id); out.novi.push([+g.race.time.toFixed(1), p.name, p.cacheKey.replace(/\s+/g, ' ').slice(-120)]); }
           if (k % 8 === 0) await wait(0);
         }
-        out.hits = h; return out;
+        out.hits = h; out.rnd = window.__rnd; return out;
       });
       T.check(`${id}: NIZKA na telefonu ima cenejše sence`, r.lite === true, JSON.stringify(r));
       T.check(`${id}: vseh ${r.p0} senčilnikov prevedenih in povezanih brez napake`, r.p0 > 20 && r.bad.length === 0, r.bad.join(', '));
       T.check(`${id}: med dirko z dežjem, nevihto, mavrico in ${r.hits} trki noben nov senčilnik (${r.frames} sličic, ${r.cars} avtov)`, r.green && r.hits === 3 && r.rain > 0.9 && r.novi.length === 0, JSON.stringify([r.rain, r.novi.slice(0, 5)]));
       T.check(`${id}: geometrija gre na grafično kartico pred prvim pogledom (vnaprej ${Math.round(r.kb[0])} kB, ob prvem pogledu ${Math.round(r.kb[1])} kB)`, r.kb[0] > 5000, JSON.stringify(r.kb));   // (samo da pošilja: sličica je tu 0,1 s, zato pošiljanje na cesti zaostaja šestkrat bolj kot v igri in razmerje niha s hitrostjo računalnika; brez warmStep je vnaprej 0 kB)
+      T.check(`${id}: priprava geometrije in luž ne vzame ničesar iz naključja igre (sicer dirka z istim semenom teče drugače)`, r.rnd === 0, String(r.rnd));
       T.check(`${id}: brez napak v konzoli`, errors.length === 0, errors.slice(0, 2).join(' | '));
     } finally { await ctx.close(); }
   }

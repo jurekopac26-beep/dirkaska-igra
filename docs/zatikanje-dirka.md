@@ -36,7 +36,26 @@ Prej → potem; prvi par in za podpičjem par v obrnjenem vrstnem redu. Čišče
 - Najdaljša slika je v 12 parih trikrat krajša, enkrat enaka in osemkrat daljša (povprečno 176 → 197 ms). Isti kodi se med zagonoma razlikujeta podobno (Pikes, nova koda: 183 in 274 ms), zato iz tega ne sledi, da je nova koda slabša, gotovo pa ni boljša.
 - Povprečna slika: 18,3 → 18,4 in 22,5 → 22,9 ms, v mejah šuma (okoli 3 %).
 - Spa, drugi par: v starem zagonu veliko čiščenje v izmerjenih 60 s ni padlo v dirko, zato 82 → 182 ms.
-- Čas nalaganja in vrh pomnilnika sta enaka kot prej: `js/world.js` je nespremenjen.
+- Čas nalaganja in vrh pomnilnika **strani** (kopica) sta enaka kot prej: `js/world.js` je nespremenjen. Pomnilnik **grafične kartice** ni enak, glej spodaj.
+
+**Pomnilnik grafične kartice** je na začetku dirke večji, ker gre geometrija tja prej (in tudi takšna, ki je vožnja pozneje morda ne pokaže). Neodvisni pregled, geometrija v MB, prej → z vnaprejšnjim pošiljanjem:
+
+| Proga | NIZKA po 6 s | NIZKA po 108 s | SREDNJA po 6 s |
+|---|---|---|---|
+| monaco | 37 → 66 | 64,4 → 76,5 | 31 → 50 |
+| zurich | 21 → 31 | – | 19 → 28 |
+| pikes | 25 → 31 | – | – |
+| spa | 17 → 26 | – | 17 → 28 |
+
+Po pregledu je na NIZKI dodana meja `WARM_LOW`: kar je zunaj pogleda in dlje kot 400 m, se ne pošlje vnaprej. Lastno štetje (samo `bufferData`, zato so številke nižje kot zgoraj; NIZKA, 12 avtov, 30 s po 1/60 s):
+
+| Proga | MB po 6 s: brez pošiljanja / prej / z mejo | MB po 30 s | Največ v sliki (kB) | Slik nad 600 kB |
+|---|---|---|---|---|
+| monaco | 10,2 / 44,3 / 38,7 | 28,6 / 47,4 / 46,5 | 2366 / 379 / 379 | 7 / 0 / 0 |
+| zurich | 9,4 / 16,6 / 16,6 | 25,8 / 31,0 / 31,0 | 1364 / 540 / 540 | 8 / 0 / 0 |
+| spa | ni merjeno / 17,8 / 16,9 | ni merjeno / 27,1 / 26,4 | ni merjeno / 543 / 543 | ni merjeno / 0 / 0 |
+
+Zürich se ne spremeni, ker tam kamera ne vidi tako daleč. Nižja meja prihrani malo več, a da več srednjih prenosov (Monaco, 250 m: 36,7 MB, slik nad 300 kB 2 → 6). Meja tudi za to, kar je v pogledu, vrne zatikanje (Monaco, 250 m: 2279 kB v eni sliki, 6 slik nad 600 kB), zato je ni. Začetni skok torej v večjem delu ostane; to je cena za slike brez velikih prenosov.
 
 **SREDNJA** ni izmerjena na končni kodi. En par na različici, ki je imela še izpust seznamov po gradnji: slik nad 50 ms 26 → 23, nad 100 ms 5 → 5 (šest prog), novi senčilniki 1 → 0 na štirih progah, povprečje enako.
 
@@ -46,7 +65,7 @@ Prej → potem; prvi par in za podpičjem par v obrnjenem vrstnem redu. Čišče
 |---|---|---|
 | **Veliko čiščenje pomnilnika** pade v dirko (20.–60. s) | 91–273 ms; na Pikes nastane med gradnjo sveta skupaj 6,3 GB začasnih predmetov, na Zürichu 4,4 GB | ni popravka, glej »Poskusi, ki niso ostali« |
 | **Senčilniki med dirko** | na štirih od šestih prog en nov ob začetku dežja (luže); še strela in mavrica | `Render.precompile` jih prevede med nalaganjem; kakovost, ki jo je izbral prilagodljivi izris, se upošteva že takrat (`adaptBreak`). Med dirko nov ni nobeden (test). |
-| **Geometrija gre na kartico šele ob prvem pogledu** (tribuna, gozd) | do 1,2–1,4 MB v eni sliki | `js/render.js` `warmStep`: najbližje še neposlane pošlje vnaprej, do 200 kB na sliko. Največ v eni sliki prvih 30 s: Zürich 1364 → 519 kB, Pikes 1188 → 473 kB, Spa 1301 → 543 kB; slik nad 600 kB 8, 10 in 6 → 0. Vse naenkrat med nalaganjem ne gre (Pikes 136 MB). |
+| **Geometrija gre na kartico šele ob prvem pogledu** (tribuna, gozd) | do 1,2–1,4 MB v eni sliki | `js/render.js` `warmStep`: najbližje še neposlane pošlje vnaprej, do 200 kB na sliko. Na NIZKI zunaj pogleda samo do 400 m. Največ v eni sliki prvih 30 s: Zürich 1364 → 519 kB, Pikes 1188 → 473 kB, Spa 1301 → 543 kB; slik nad 600 kB 8, 10 in 6 → 0. Vse naenkrat med nalaganjem ne gre (Pikes 136 MB). |
 | **Vsako sliko poln prenos delcev in luči** | cel medpomnilnik tudi za en delec | samo živi in ravno ugasli (`Particles`, `Glows`). |
 | **Mini zemljevid, sporočila** | ves zemljevid na vsak izris; merjenje širine besedila | izriše se samo vidni del; velikost pisave se izmeri enkrat. |
 | **Ločljivost gor in dol** | ni potrjeno: pade na 0,80 v prvih 1–7 s in tam ostane | brez spremembe |
