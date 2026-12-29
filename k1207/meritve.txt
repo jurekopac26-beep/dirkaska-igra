@@ -1,3 +1,6 @@
+lowL dez 560 m: 143 -> 143 ms, 0.7 % (sredina -2.1..2.8), parov 15
+lowL dez 1800 m: 157 -> 159 ms, 3.3 % (sredina -1.1..6.3), parov 15
+lowL dez 4260 m: 150 -> 150 ms, -0.3 % (sredina -2.5..25.5), parov 15
 lowL dez 1000 m: 198 -> 200 ms, -0.2 % (sredina -6.7..12.5), parov 15
 lowL dez 1180 m: 185 -> 186 ms, -1.0 % (sredina -4.1..1.2), parov 15
 lowL dez 2180 m: 160 -> 162 ms, 2.4 % (sredina -1.5..8.0), parov 15
