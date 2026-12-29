@@ -1,0 +1,145 @@
+K1252 Batangas, btWall: osnova accdb0953, veja 21f2226a3 (programski WebGL; mediana parnih razlik; kogl = tisoc oglisc)
+
+== KONCNA RAZLICICA: pet branj pred if
+high-l0-gl1-winter zima 1200 m:  klici 249->249 kogl 2075->2075 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl1-winter GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl1-winter osnova napak strani: 0 
+high-l0-gl1-winter veja napak strani: 0 
+high-l0-gl2-summer suho 60 m: 1.4 % (15 parov; 252 -> 255 ms) klici 249->249 kogl 2103->2103 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer suho 1200 m: 1.9 % (15 parov; 306 -> 312 ms) klici 249->249 kogl 2075->2075 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer suho 2400 m: 0.3 % (15 parov; 249 -> 250 ms) klici 161->161 kogl 1236->1236 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer suho 3400 m: 2.0 % (15 parov; 247 -> 251 ms) klici 219->219 kogl 1594->1594 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer dez 60 m: 1.2 % (15 parov; 249 -> 253 ms) klici 242->242 kogl 2002->2002 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer dez 1200 m: 1.6 % (15 parov; 303 -> 307 ms) klici 247->247 kogl 2087->2087 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer dez 2400 m: 1.5 % (15 parov; 242 -> 248 ms) klici 164->164 kogl 1244->1244 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer dez 3400 m: 3.6 % (15 parov; 236 -> 244 ms) klici 207->207 kogl 1471->1471 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-summer GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl2-summer osnova napak strani: 0 
+high-l0-gl2-summer veja napak strani: 0 
+high-l0-gl2-winter zima 60 m: 0.8 % (15 parov; 250 -> 251 ms) klici 249->249 kogl 2103->2103 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-winter zima 1200 m: 2.2 % (15 parov; 304 -> 311 ms) klici 249->249 kogl 2075->2075 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-winter zima 2400 m: 1.4 % (15 parov; 245 -> 249 ms) klici 161->161 kogl 1236->1236 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-winter zima 3400 m: 2.6 % (15 parov; 243 -> 248 ms) klici 219->219 kogl 1594->1594 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+high-l0-gl2-winter GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl2-winter osnova napak strani: 0 
+high-l0-gl2-winter veja napak strani: 0 
+low-l0-gl1-summer suho 60 m:  klici 158->158 kogl 690->690 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl1-summer suho 1200 m:  klici 163->163 kogl 708->708 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl1-summer dez 60 m:  klici 158->158 kogl 691->691 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl1-summer dez 1200 m:  klici 163->163 kogl 712->712 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl1-summer GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl1-summer osnova napak strani: 0 
+low-l0-gl1-summer veja napak strani: 0 
+low-l1-gl2-summer suho 60 m: 1.8 % (15 parov; 121 -> 123 ms) klici 158->158 kogl 690->690 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer suho 1200 m: 4.1 % (15 parov; 158 -> 165 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer suho 3400 m: 5.1 % (15 parov; 121 -> 126 ms) klici 153->153 kogl 668->668 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer dez 60 m: 2.5 % (15 parov; 128 -> 132 ms) klici 161->161 kogl 691->691 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer dez 1200 m: 3.9 % (15 parov; 158 -> 165 ms) klici 166->166 kogl 712->712 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer dez 3400 m: 5.2 % (15 parov; 125 -> 131 ms) klici 149->149 kogl 631->631 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l1-gl2-summer GL osnova {"err":0,"prog":109,"wall":4,"bad":[]} veja {"err":0,"prog":109,"wall":4,"bad":[]}
+low-l1-gl2-summer osnova napak strani: 0 
+low-l1-gl2-summer veja napak strani: 0 
+low-l0-gl2-summer suho 60 m: 1.0 % (15 parov; 133 -> 135 ms) klici 158->158 kogl 690->690 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer suho 1200 m: 5.2 % (15 parov; 168 -> 178 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer suho 2400 m: 3.0 % (15 parov; 122 -> 124 ms) klici 113->113 kogl 462->462 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer suho 3400 m: 4.8 % (15 parov; 133 -> 140 ms) klici 153->153 kogl 671->671 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer dez 60 m: 1.7 % (15 parov; 130 -> 134 ms) klici 162->162 kogl 691->691 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer dez 1200 m: 3.2 % (15 parov; 168 -> 176 ms) klici 170->170 kogl 723->723 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer dez 2400 m: 1.2 % (15 parov; 122 -> 123 ms) klici 116->116 kogl 469->469 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer dez 3400 m: 4.3 % (15 parov; 127 -> 133 ms) klici 149->149 kogl 634->634 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-summer GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-summer osnova napak strani: 0 
+low-l0-gl2-summer veja napak strani: 0 
+low-l0-gl2-winter zima 60 m: 1.7 % (15 parov; 129 -> 131 ms) klici 158->158 kogl 690->690 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-winter zima 1200 m: 4.2 % (15 parov; 170 -> 177 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-winter zima 2400 m: 0.2 % (15 parov; 120 -> 120 ms) klici 113->113 kogl 462->462 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-winter zima 3400 m: 4.6 % (15 parov; 131 -> 136 ms) klici 153->153 kogl 671->671 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl2-winter GL osnova {"err":0,"prog":65,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-winter osnova napak strani: 0 
+low-l0-gl2-winter veja napak strani: 0 
+
+== OPUSCENO 1: textureGrad (6f493ad7c)
+high-l0-gl2-summer suho 1200 m: 10.0 % (40 parov; 358 -> 391 ms) klici 249->249 kogl 2075->2075 slika: razlicnih 0.023 %, nad 8/255 0.000 %, najvec 11
+high-l0-gl2-summer suho 3400 m: 15.3 % (40 parov; 272 -> 313 ms) klici 219->219 kogl 1594->1594 slika: razlicnih 0.005 %, nad 8/255 0.000 %, najvec 6
+high-l0-gl2-summer dez 1200 m: 10.0 % (40 parov; 335 -> 366 ms) klici 245->245 kogl 2041->2041 slika: razlicnih 0.025 %, nad 8/255 0.000 %, najvec 15
+high-l0-gl2-summer dez 3400 m: 12.4 % (40 parov; 258 -> 287 ms) klici 207->207 kogl 1471->1471 slika: razlicnih 0.006 %, nad 8/255 0.000 %, najvec 8
+high-l0-gl2-summer GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl2-summer osnova napak strani: 0 
+high-l0-gl2-summer veja napak strani: 0 
+low-l0-gl1-winter zima 1200 m:  klici 163->163 kogl 708->708 slika: razlicnih 0.000 %, nad 8/255 0.000 %, najvec 0
+low-l0-gl1-winter GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl1-winter osnova napak strani: 0 
+low-l0-gl1-winter veja napak strani: 0 
+low-l1-gl2-summer suho 1200 m: 21.0 % (40 parov; 154 -> 186 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.017 %, nad 8/255 0.000 %, najvec 11
+low-l1-gl2-summer suho 3400 m: 26.4 % (40 parov; 123 -> 154 ms) klici 153->153 kogl 668->668 slika: razlicnih 0.004 %, nad 8/255 0.000 %, najvec 9
+low-l1-gl2-summer dez 1200 m: 20.3 % (40 parov; 165 -> 197 ms) klici 166->166 kogl 712->712 slika: razlicnih 0.018 %, nad 8/255 0.001 %, najvec 15
+low-l1-gl2-summer dez 3400 m: 26.4 % (40 parov; 128 -> 161 ms) klici 149->149 kogl 631->631 slika: razlicnih 0.006 %, nad 8/255 0.000 %, najvec 5
+low-l1-gl2-summer GL osnova {"err":0,"prog":109,"wall":4,"bad":[]} veja {"err":0,"prog":109,"wall":4,"bad":[]}
+low-l1-gl2-summer osnova napak strani: 0 
+low-l1-gl2-summer veja napak strani: 0 
+low-l0-gl2-summer suho 1200 m: 19.6 % (40 parov; 182 -> 210 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.017 %, nad 8/255 0.000 %, najvec 11
+low-l0-gl2-summer suho 3400 m: 23.9 % (40 parov; 144 -> 176 ms) klici 153->153 kogl 668->668 slika: razlicnih 0.004 %, nad 8/255 0.000 %, najvec 9
+low-l0-gl2-summer dez 1200 m: 18.4 % (40 parov; 181 -> 216 ms) klici 166->166 kogl 712->712 slika: razlicnih 0.018 %, nad 8/255 0.000 %, najvec 15
+low-l0-gl2-summer dez 3400 m: 25.6 % (40 parov; 142 -> 178 ms) klici 149->149 kogl 631->631 slika: razlicnih 0.006 %, nad 8/255 0.000 %, najvec 5
+low-l0-gl2-summer GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-summer osnova napak strani: 0 
+low-l0-gl2-summer veja napak strani: 0 
+low-l0-gl2-winter zima 1200 m: 19.2 % (40 parov; 168 -> 199 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.023 %, nad 8/255 0.003 %, najvec 31
+low-l0-gl2-winter zima 3400 m: 28.0 % (40 parov; 129 -> 166 ms) klici 153->153 kogl 668->668 slika: razlicnih 0.004 %, nad 8/255 0.000 %, najvec 22
+low-l0-gl2-winter GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-winter osnova napak strani: 0 
+low-l0-gl2-winter veja napak strani: 0 
+
+== OPUSCENO 2: eno izbrano mesto branja (ee4724bf5)
+high-l0-gl1-winter zima 1200 m:  klici 249->249 kogl 2075->2075 slika: razlicnih 0.432 %, nad 8/255 0.070 %, najvec 73
+high-l0-gl1-winter GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl1-winter osnova napak strani: 0 
+high-l0-gl1-winter veja napak strani: 0 
+high-l0-gl2-summer suho 60 m: 1.1 % (15 parov; 282 -> 286 ms) klici 249->249 kogl 2103->2103 slika: razlicnih 0.283 %, nad 8/255 0.039 %, najvec 42
+high-l0-gl2-summer suho 1200 m: -0.3 % (15 parov; 319 -> 317 ms) klici 249->249 kogl 2075->2075 slika: razlicnih 0.500 %, nad 8/255 0.049 %, najvec 61
+high-l0-gl2-summer suho 2400 m: -0.1 % (15 parov; 291 -> 274 ms) klici 161->161 kogl 1236->1236 slika: razlicnih 0.118 %, nad 8/255 0.013 %, najvec 52
+high-l0-gl2-summer suho 3400 m: 0.9 % (15 parov; 260 -> 262 ms) klici 219->219 kogl 1594->1594 slika: razlicnih 0.164 %, nad 8/255 0.015 %, najvec 35
+high-l0-gl2-summer dez 60 m: 1.3 % (15 parov; 262 -> 269 ms) klici 242->242 kogl 2002->2002 slika: razlicnih 0.255 %, nad 8/255 0.029 %, najvec 34
+high-l0-gl2-summer dez 1200 m: 2.6 % (15 parov; 331 -> 329 ms) klici 247->247 kogl 2087->2087 slika: razlicnih 0.400 %, nad 8/255 0.040 %, najvec 42
+high-l0-gl2-summer dez 2400 m: 1.7 % (15 parov; 255 -> 255 ms) klici 164->164 kogl 1244->1244 slika: razlicnih 0.108 %, nad 8/255 0.010 %, najvec 33
+high-l0-gl2-summer dez 3400 m: 1.7 % (15 parov; 249 -> 250 ms) klici 207->207 kogl 1471->1471 slika: razlicnih 0.147 %, nad 8/255 0.011 %, najvec 28
+high-l0-gl2-summer GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl2-summer osnova napak strani: 0 
+high-l0-gl2-summer veja napak strani: 0 
+high-l0-gl2-winter zima 1200 m: 0.4 % (15 parov; 312 -> 315 ms) klici 249->249 kogl 2075->2075 slika: razlicnih 0.498 %, nad 8/255 0.064 %, najvec 73
+high-l0-gl2-winter zima 3400 m: 1.5 % (15 parov; 259 -> 267 ms) klici 216->216 kogl 1594->1594 slika: razlicnih 0.168 %, nad 8/255 0.017 %, najvec 47
+high-l0-gl2-winter GL osnova {"err":0,"prog":66,"wall":2,"bad":[]} veja {"err":0,"prog":66,"wall":2,"bad":[]}
+high-l0-gl2-winter osnova napak strani: 0 
+high-l0-gl2-winter veja napak strani: 0 
+low-l0-gl1-summer suho 60 m:  klici 158->158 kogl 690->690 slika: razlicnih 0.155 %, nad 8/255 0.041 %, najvec 56
+low-l0-gl1-summer suho 1200 m:  klici 163->163 kogl 708->708 slika: razlicnih 0.253 %, nad 8/255 0.061 %, najvec 67
+low-l0-gl1-summer dez 60 m:  klici 158->158 kogl 691->691 slika: razlicnih 0.155 %, nad 8/255 0.030 %, najvec 41
+low-l0-gl1-summer dez 1200 m:  klici 163->163 kogl 712->712 slika: razlicnih 0.251 %, nad 8/255 0.048 %, najvec 45
+low-l0-gl1-summer GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl1-summer osnova napak strani: 0 
+low-l0-gl1-summer veja napak strani: 0 
+low-l1-gl2-summer suho 1200 m: 0.7 % (15 parov; 167 -> 168 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.252 %, nad 8/255 0.061 %, najvec 67
+low-l1-gl2-summer suho 3400 m: 0.6 % (15 parov; 127 -> 128 ms) klici 150->150 kogl 668->668 slika: razlicnih 0.093 %, nad 8/255 0.019 %, najvec 47
+low-l1-gl2-summer dez 1200 m: -0.1 % (15 parov; 168 -> 167 ms) klici 166->166 kogl 712->712 slika: razlicnih 0.251 %, nad 8/255 0.048 %, najvec 45
+low-l1-gl2-summer dez 3400 m: 1.0 % (15 parov; 130 -> 133 ms) klici 149->149 kogl 630->630 slika: razlicnih 0.095 %, nad 8/255 0.014 %, najvec 36
+low-l1-gl2-summer GL osnova {"err":0,"prog":109,"wall":4,"bad":[]} veja {"err":0,"prog":109,"wall":4,"bad":[]}
+low-l1-gl2-summer osnova napak strani: 0 
+low-l1-gl2-summer veja napak strani: 0 
+low-l0-gl2-summer suho 60 m: -0.5 % (15 parov; 131 -> 131 ms) klici 158->158 kogl 690->690 slika: razlicnih 0.155 %, nad 8/255 0.041 %, najvec 56
+low-l0-gl2-summer suho 1200 m: 0.6 % (15 parov; 164 -> 167 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.252 %, nad 8/255 0.061 %, najvec 67
+low-l0-gl2-summer suho 2400 m: -1.0 % (15 parov; 123 -> 120 ms) klici 113->113 kogl 462->462 slika: razlicnih 0.074 %, nad 8/255 0.019 %, najvec 56
+low-l0-gl2-summer suho 3400 m: 2.3 % (15 parov; 131 -> 134 ms) klici 153->153 kogl 671->671 slika: razlicnih 0.095 %, nad 8/255 0.019 %, najvec 47
+low-l0-gl2-summer dez 60 m: 2.2 % (15 parov; 133 -> 136 ms) klici 162->162 kogl 691->691 slika: razlicnih 0.155 %, nad 8/255 0.031 %, najvec 40
+low-l0-gl2-summer dez 1200 m: -0.8 % (15 parov; 167 -> 166 ms) klici 170->170 kogl 723->723 slika: razlicnih 0.251 %, nad 8/255 0.048 %, najvec 45
+low-l0-gl2-summer dez 2400 m: 0.8 % (15 parov; 125 -> 125 ms) klici 116->116 kogl 469->469 slika: razlicnih 0.073 %, nad 8/255 0.014 %, najvec 46
+low-l0-gl2-summer dez 3400 m: 1.6 % (15 parov; 131 -> 133 ms) klici 149->149 kogl 634->634 slika: razlicnih 0.094 %, nad 8/255 0.013 %, najvec 36
+low-l0-gl2-summer GL osnova {"err":0,"prog":64,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-summer osnova napak strani: 0 
+low-l0-gl2-summer veja napak strani: 0 
+low-l0-gl2-winter zima 60 m: 0.5 % (15 parov; 145 -> 149 ms) klici 158->158 kogl 690->690 slika: razlicnih 0.154 %, nad 8/255 0.059 %, najvec 92
+low-l0-gl2-winter zima 1200 m: 1.3 % (15 parov; 173 -> 176 ms) klici 163->163 kogl 708->708 slika: razlicnih 0.233 %, nad 8/255 0.087 %, najvec 100
+low-l0-gl2-winter zima 2400 m: 2.1 % (15 parov; 123 -> 126 ms) klici 113->113 kogl 462->462 slika: razlicnih 0.072 %, nad 8/255 0.024 %, najvec 105
+low-l0-gl2-winter zima 3400 m: 0.1 % (15 parov; 134 -> 134 ms) klici 153->153 kogl 671->671 slika: razlicnih 0.094 %, nad 8/255 0.030 %, najvec 79
+low-l0-gl2-winter GL osnova {"err":0,"prog":65,"wall":2,"bad":[]} veja {"err":0,"prog":64,"wall":2,"bad":[]}
+low-l0-gl2-winter osnova napak strani: 0 
+low-l0-gl2-winter veja napak strani: 0 
