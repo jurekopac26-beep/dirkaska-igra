@@ -393,3 +393,30 @@ Skale, ki do 30 m od ceste visijo več kot 1 m (pregledanih 2499 na `pikes` in 2
 | `pikesg` | 42 | 11 | 0 |
 
 Največ, kar še visi, je 0,9 m. Rob trka in `def.hills` sta nespremenjena (`tools/pikes-hribi.mjs --check` zelen). Slike na veji `slike/pikes-2712`, mapa `skale/`: `skale-5640-A.jpg` (prej) in `skale-5640-C.jpg` (zdaj), enako za 5655 m in `skale-pikesg-5640`.
+
+## Nov krog videza: deset najšibkejših mest (28. 12. 2026, veja `proge/pikes-videz9-2812`)
+
+Obe cesti posneti iz kamere za avtom, suho, v dežju in ponoči: prej na vsakih 200 m, po popravkih v suhem na vsakih 200 m, v dežju in ponoči na vsakih 600 m (asfalt v dežju samo od 3100 m). Spremenjen je samo `js/world-pikes.js` (barve in senčilniki); trasa, višine, trki, `def.hills`, oblaki in potok pri 3564 m so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| makadam, vsa proga | bela, prežgana pasova ob robu vozišča | enakomeren rožnato siv granitni drobir |
+| makadam, vsa proga | ravne prečne črte (valovit vzorec) | rahla, neenakomerna valovitost, kolesnice vidne |
+| makadam, greben ob robu | dvojna črta, vijoličen odtenek | zunanje vznožje se zlije s tlemi |
+| 5625–5645 m, sneg | razmazane temne lise ob skalah | šibke sence; na asfaltu pri 5630 m ostane bleda proga |
+| sneg za skalami | koničasti beli klini | jih ni, kjer so tla že zasnežena |
+| 4700, 4900, 5500, 5900 m, robovi snežišč | gladki, koničasti ali zabrisani | nazobčani, kot pri taljenju |
+| 3100 m desno, vrh useka | neonsko rumeno-zelen | peščen |
+| 3100 m desno, gola skala | ploska, siva | topel rožnato oranžen granit z razpokami in preperelimi lisami |
+| 1500 m levo, 2500 m desno, gola pobočja | siva | toplejša; razlika je majhna |
+| 2500 m, bori | krošnje skoraj črne | temno zelene |
+
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfalt 152 → 152 klicev (največ 192), 644 → 642 tisoč oglišč (največ 841); makadam 143 → 143 klicev (največ 168), 678 → 679 tisoč oglišč (največ 897, meja 900). Čas slike v programskem izrisu na 1500, 3100, 4700 in 5630 m: razlike do 3 %, na asfaltu pri 4700 m 8 % hitreje, vse v mejah šuma. Prva meritev na asfaltu pri 3100 m je pokazala 37 % več, ponovljena (54 slik) pa 1,6 % manj.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis se namerno spremeni na obeh cestah (barve tal, sence skal, makadam); predmeti in tla za vožnjo so enaki. Na `pikes` se odtis ni ujemal že na osnovi 3ff5538. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Rjave poševne lise na bankini (5300–5630 m) ob nizkem soncu: riše jih skupni relief tal ob cesti (`js/vzmetenje.js`), zato jih datoteke proge ne morejo popraviti. Možna rešitev je šibkejši narisani relief ob nizkem soncu.
+- Okrogle temne krošnje desno pri 1500 m, vijolični pasovi na bankini levo pri 3100 m, svetel mnogokotnik desno od velike skale pri 5630 m (pregib mreže tal).
+- Kraj je primerjan z dejstvi iz virov, ne s fotografijami: zbirki fotografij z odprto licenco v tej seji nista bili dosegljivi. Odtenki granita in drobirja so ocena.

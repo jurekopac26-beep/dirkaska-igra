@@ -5,7 +5,8 @@
    Drawn: the karting track (OSM area:highway=raceway, sport=karting, its outline within ~60-190 m of the road; no surface tag: asphalt,
      assumed); the walls (OSM barrier=wall, 54, to 140 m from the centre line; no height or material in OSM: 2 m of concrete, 0.25 m thick, assumed; their colour after
      WALL_B, the user's choice in the PR: (a) grey precast concrete, (b) sand-coloured render); the fences (OSM barrier=fence, 7, the four
-     round the karting track among them; no height or build in OSM: 2 m of chain-link mesh on steel posts, assumed); the gates (OSM
+     round the karting track among them; no height or build in OSM: 2 m of chain-link mesh on steel posts, assumed; the two in the open
+     sand by the south service road and the gate between them are not drawn: a lone piece of mesh in the desert); the gates (OSM
      barrier=gate, 5; shut, assumed); the concrete block on a footway (OSM barrier=block); the bleachers (OSM leisure=bleachers, no height)
      by the tight right-hand corner some 700 m before the finish line, in two parts after their outline (the long part facing the braking
      zone, the short south part facing the corner's apex), rows of steps, empty, the rows' depth and rise assumed; the footways (OSM
@@ -253,11 +254,12 @@
     // a steel post every ~5 m; a row within 2 m past the barriers left out
     const FEN_C = [0.8, 0.82, 0.84], POST_C = [0.6, 0.61, 0.64];
     for (const W of FENCES) {
-      const P = walk(W, 2.5);
+      const P = walk(W, 2.5), bare = W === FENCES[0] || W === FENCES[1];   // (round 8: two bits of a site fence of the grid's side, 97 and 32 m, that stood alone at the last corner: their ground kept clear as before, no mesh)
       let prev = null, pi = -1, prb = null, lastPost = -1e9, drawn = false;
       for (let k = 0; k < P.length; k += 3) {
         const x = P[k], z = P[k + 1], acc = P[k + 2];
         if (!past(x, z, 2)) { prev = null; continue; }
+        if (bare) { exclPush(x, z, 1.2); if (near(x, z, 45)) CR.avoid(x, z, 0.8); continue; }
         const g = nrGround(x, z), row = [[x, g - 0.05, z], [x, g + 2, z]], cols = [FEN_C, FEN_C], uvs = [[acc / 3, 0], [acc / 3, 0.76]], rb = rbAt(1, x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
@@ -272,6 +274,7 @@
     // the gates: two steel posts, a rail at the foot and one at the top, the mesh between them where the gate does not stand in a fence's line
     for (const [x, z, ang, w, inF] of GATES) {
       if (!past(x, z, 1.5)) continue;
+      if (x === 241.3) { exclPush(x, z, w / 2 + 1); if (near(x, z, 45)) CR.avoid(x, z, w / 2 + 0.5); continue; }   // (the gate of that bare fence: likewise)
       const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(ang), s = Math.sin(ang);
       for (const f of [-0.5, 0.5]) box(g, x + c * w * f, y - 0.2, z + s * w * f, 0.1, 2.3, 0.1, ang, POST_C, POST_C, true);
       for (const h of [0.1, 1.95]) box(g, x, y + h, z, w, 0.06, 0.06, ang, POST_C, POST_C, true);

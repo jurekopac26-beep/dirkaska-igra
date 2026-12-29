@@ -1,13 +1,14 @@
 // Bâlea: an open road with four ways to drive it on one card, as Beartooth (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the Transfăgărășan's north side up the glacial Bâlea valley (Romania), at full scale and
-// about 3.5 km (since 15. 11. 2026 from the straight past the second hairpin, ~1802 m): up the last four of the six hairpins (def.curves, the
-// game's numbering from the bottom; the first two before the start) to the lake (~2034 m), the hairpins flatter than
+// about 5 km (since 24. 12. 2026 from the slope below the river's bridge, ~1709 m): up nine hairpins (def.curves, the
+// game's numbering from the start) to the lake (~2034 m), the hairpins flatter than
 // the legs between them. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's
 // rows, the land cover's run-length code (8 classes), the satellite colours (one RGB 5-6-5 per terrain cell near the road), the lake by the
 // finish, the cable car's line and pylons, the far view's grid. The open road's traffic is its own mix (def.traffic): a summer tourist road,
 // very many motorbikes, hardly any trucks. A whole race up to the lake (12 AI + the player on autopilot): every car finishes and pulls up in its
 // own slot past the line, before the tunnel; a whole duel in the traffic on autopilot: both reach the lake and the traffic keeps moving. The
-// medal times of the time trial: the stock rally car on the autopilot.
+// medal times of the time trial: the stock rally car on the autopilot. The world built without a browser (tests/lib/svet.js): the look of the
+// place, as docs/proge/balea.md says it (the schist, the turf and its shrubs, the brook's bed, the bridges, the paths), and nothing of it on the asphalt.
 //   node tests/balea.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -20,27 +21,26 @@ const def = C.TRACKS.find(d => d.id === 'balea'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 4 km; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 5 km; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5 && def.name === 'Bâlea, Romunija' && def.en.name === 'Bâlea, Romania',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1802 m (past the second hairpin) up to the lake (~2034 m), 3.4-3.6 km', Math.abs(def.alt[0] - 1802) < 15 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 3400 && T.raceLen <= 3600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~1709 m (below the bridge over the Bâlea) up to the lake (~2034 m), 4.9-5 km', Math.abs(def.alt[0] - 1709) < 10 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 4900 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('balea'));
 
-// 2. the six hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
-// sign's altitude the road's own; the HUD knows the four past the start (3 .. 6), the valley and the lake at the finish
+// 2. the nine hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
+// sign's altitude the road's own; the HUD knows all nine, the valley and the lake at the finish
 {
   const cv = def.curves || [], turn = cv.map(([d]) => { const a = T.idx(T.startS + d - 60), b = T.idx(T.startS + d + 60); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; });
   const alt = cv.map(([d]) => T.altAt(T.hy[T.idx(T.startS + d)]));
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.every((a, k) => Math.abs(a) > 2.55 && Math.sign(a) === cv[k][2]), own = cv.every((c, k) => Math.abs(c[1] - alt[k]) < 3);
-  check('hairpins: 6, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 6 && order && bends && own,
+  check('hairpins: 9, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 9 && order && bends && own,
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
-  check('hairpins: the HUD and the commentator know them (Serpentina 3 .. 6, the Bâlea valley, the lake at the finish)',
-    T.names.filter(q => /^Serpentina [3-6] · \d\.\d{3} m$/.test(q.n)).length === 4 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
+  check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 9, the Bâlea valley, the lake at the finish)',
+    T.names.filter(q => /^Serpentina [1-9] · \d\.\d{3} m$/.test(q.n)).length === 9 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
-  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth: the two flattest
-  // before the start since 15. 11. 2026); nowhere steeper than ~11.5 %
+  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth); nowhere steeper than ~11.5 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45);
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = T.grade[i]; gmax = Math.max(gmax, g); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
@@ -148,6 +148,51 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   check('side roads: the two tracks from OSM, the model unchanged by them', def.stranske.length === 2 && same, `${def.stranske.length} mouths at ${def.stranske.map(r => r[0]).join(', ')} m`);
+}
+
+// 10. the look of the place (js/world-balea.js, its counters out.balea), the best quality; the small ribs by the road only in the browser (docs/proge/balea.md)
+{
+  const orig = Math.random; Math.random = seeded(1);
+  const { scene, out, THREE } = require('./lib/svet.js').buildWorld(C, 'balea'), b = out.balea || {}; Math.random = orig;
+  const least = (o) => Object.entries(o).filter(([k, v]) => !(b[k] >= v)).map(([k, v]) => `${k} ${b[k]} < ${v}`), say = (...k) => k.map(q => `${q} ${Math.round(b[q])}`).join(', ');
+  const few = (name, o) => { const f = least(o); check(name, !f.length, f.join(', ') || say(...Object.keys(o))); };
+  few('look: the schist: outcrops in the cuts and on the slopes, blocks under them, the shared builder\'s blocks as schist too (all of them stay)', { crags: 150, cragsRock: 60, cragsWall: 20, blocks: 1300, sharedBlocks: 236, stones: 250, farRock: 40 });
+  few('look: the turf and what grows in it: tufts, tussocks, the verge; dwarf pine, juniper, rhododendron', { tufts: 20000, tussocks: 25000, verge: 9000, mugo: 1800, juniper: 450, rose: 100 });
+  few('look: the brook on its stony bed, the paths and the two farm tracks', { bedRocks: 1500, brookM: 20, paths: 9000, tracks: 2 });
+  check('look: the bridges as OpenStreetMap has them: 15 decks of concrete', b.decks === 15, `${b.decks} decks, ${b.piers} piers`);
+  const life = out.lifeStats || { groups: 0, animals: 0, at: [] };   // (js/world-zivali.js looks for the places once the outcrops lie: too many stones or a wider path there and a herd is gone)
+  check('look: the herds by the road keep their open glades', life.groups >= 10, `${life.groups} herds, ${life.animals} animals at ${life.at.map(q => q[0]).join(', ')} m`);
+  // nothing of it on the asphalt, from the start's grid to the end of the run-off: every vertex of the track's own meshes (the ground's picture in their
+  // material) and every plant and stone, up to 3 m over the road
+  const v = new THREE.Vector3(), M = new THREE.Matrix4(), on = []; let seen = 0;
+  const at = (what) => { seen++; const q = T.query(v.x, v.z), dy = v.y - T.hy[q.i], m = q.i * T.ds - T.startS; if (Math.abs(q.d) < T.w - 0.05 && dy > 0.02 && dy < 3 && m < T.raceLen + 150) on.push(`${what} ${Math.round(m)} m`); };
+  scene.traverse(o => { if (!o.isMesh) return;
+    if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); v.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld); at('plant or stone'); }
+    else if (/baleaTla1|balea-/.test(String(o.material.customProgramCacheKey()))) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); at(o.name || 'rock or bank'); } } });
+  check('look: nothing of it stands on the asphalt', seen > 300000 && !on.length, on.length ? `${on.length}: ${on.slice(0, 5).join(', ')}` : `${seen} places looked at`);
+  // the light (docs/proge/balea.md, »Krog 3«): each spot of the ground knows how much of its sky is covered (bgA, from the height model): the foot of the
+  // slopes darker, the asphalt's own height open, so no verge falls dark; the uncut grass by the barriers
+  { let n = 0, none = 0, dark = 0, vergeN = 0, vergeDark = 0; scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !/baleaTla0/.test(String(o.material.customProgramCacheKey()))) return;
+      const g = o.geometry.attributes, a = g.bgA; if (!a) { none++; return; }
+      for (let i = 0; i < a.count; i++) { const w = a.array[i] / 127; n++; if (w > 0.2) dark++; v.fromBufferAttribute(g.position, i); const q = T.query(v.x, v.z), off = Math.abs(q.d) - T.w; if (off > 0 && off < 1.5 && Math.abs(v.y - T.hy[q.i]) < 0.5) { vergeN++; if (w > 0.3) vergeDark++; } } });
+    check('look: the shade of the relief: on all of the ground, dark in its hollows, the verge by the asphalt open', !none && dark > 2500 && dark < n * 0.2 && vergeDark < vergeN * 0.02, `${n} places, ${dark} in shade, by the asphalt ${vergeDark} of ${vergeN}, ${none} meshes without it`);
+    few('look: the uncut grass along the barriers', { tall: 3000 }); }
+  // the place's character (docs/proge/balea.md, »Krog 4«): the low cloud in the valley: one mesh, all of it under the road beside it and off every stretch of the road; the terracettes in the ground's material
+  { const o = []; let near = 0, high = 0, seen = 0; scene.traverse(m => { if (m.name === 'cloudlets') o.push(m); });
+    if (o.length === 1) { const p = o[0].geometry.attributes.position, w = o[0].geometry.attributes.ca; for (let i = 0; i < p.count; i++) { if (w.array[i] <= 0) continue; seen++; v.fromBufferAttribute(p, i); const q = T.query(v.x, v.z); if (Math.abs(q.d) < 20) near++; if (w.array[i] < 0 || w.array[i] > 1) high++; } }
+    check('look: the low cloud: one mesh, none of it by the road', o.length === 1 && seen > 200 && !near && !high && o[0].material.transparent && !o[0].material.depthWrite, `${o.length} mesh, ${seen} places, ${near} by the road`); few('look: the low cloud in the valley', { cloudlets: 8 }); }
+  // the buildings: their own few batches, in a material that works out boards, seams and courses from the palette, read from the same one picture
+  const bl = []; scene.traverse(o => { if (o.isMesh && /balea-bld/.test(String(o.material.customProgramCacheKey && o.material.customProgramCacheKey()))) bl.push(o); });
+  const bF = (() => { if (!bl.length) return ''; const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; bl[0].material.onBeforeCompile(sh); return sh.fragmentShader; })();
+  check('look: the buildings have their materials up close, in few batches', bl.length > 0 && bl.length <= 24 && new Set(bl.map(o => o.material)).size === 1 && (bF.match(/texture2D\( bgT/g) || []).length <= 4 && !/#include <color_fragment>/.test(bF), `${bl.length} batches`);
+  // the ground's picture is read for every pixel of the slopes: on NIZKA and SREDNJA at most twice (nine times took a frame on NIZKA 2-2.5 times as long; four took one on SREDNJA by the station 1.12 times), on VISOKA, with its relief, at most four times (nine and the anisotropy: 1.7 times main's frame; six: 1.1)
+  const reads = (root) => { const n = []; n.grit = 0;   // (grit: how many of them still read the shared grit, painted over by this picture)
+    root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;
+    const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(sh); const F = sh.fragmentShader; n.push((F.match(/texture2D\( bgT/g) || []).length);
+    if (m.map && (/baleaTla0/.test(String(m.customProgramCacheKey())) ? !/#if 0\n  vec4 pkT/.test(F) : /#include <map_fragment>|texture2D\( map,|slE/.test(F))) n.grit++; }); return n; };
+  Math.random = seeded(1); const low = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 0 }).scene), mid = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 1 }).scene), high = reads(scene); Math.random = orig;
+  check('look: the ground reads its picture at most twice a pixel on NIZKA and SREDNJA, four times on VISOKA', low.length > 50 && mid.length > 50 && Math.max(...low) <= 2 && Math.max(...mid) <= 2 && Math.min(...high) >= 3 && Math.max(...high) <= 4, `${low.length} meshes: NIZKA ${Math.max(...low)}, SREDNJA ${Math.max(...mid)}, VISOKA ${Math.min(...high)}-${Math.max(...high)}`);
+  check('look: the ground does not read the shared grit under its picture', low.grit === 0 && mid.grit === 0 && high.grit === 0, `meshes that read it: NIZKA ${low.grit}, SREDNJA ${mid.grit}, VISOKA ${high.grit}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
