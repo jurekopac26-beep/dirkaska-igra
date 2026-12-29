@@ -7,11 +7,14 @@
    en dotik je bil 10 do 50 ločenih sunkov (docs/trki-realizem.md, »Trki M5«; meritev tools/trki/posnetek.js).
 
    Kako: stik para ima tri dele. (0) mečkanje: približevanje v stični točki pada kot v pločevini, ki se vda (pojemek A0 + v/TAU), zato traja
-   nekaj stotink sekunde in pusti vtis; (1) odboj: N_ODB korakov, delež odboj(v) hitrosti dotika, nikoli več, kot dovoli sunek mečkanja; (2)
-   naslon: avta drsita ali se porivata, sunek je samo tolikšen, da ne gresta drug v drugega, vtis se počasi razpusti (V_NAZAJ). Kjer se stranici
-   ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se avto ne kotali z vogala na vogal. Globoko zagozdena avta (trenje) drži
-   pločevina. Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok). Stanje je v PARI (ključ je prvi avto
-   para), na avtu je samo c.stkN, število živih parov (0: korak avta ne kliče ničesar). Vrednosti so OCENA, izbrane z meritvijo. */
+   nekaj stotink sekunde in pusti vtis, ki ni globlji od tega, kar udarec te hitrosti naredi sam (p.D); (1) odboj: N_ODB korakov, delež
+   odboj(v) hitrosti dotika, nikoli več, kot dovoli sunek mečkanja; (2) naslon: avta drsita ali se porivata, sunek je samo tolikšen, da ne
+   gresta drug v drugega, vtis se počasi razpusti (V_NAZAJ). Kjer se stranici ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se
+   avto ne kotali z vogala na vogal. Globoko zagozdena avta drži pločevina (trenje). Oprijem, ki ga udarec vzame gumam, je izračunan kot pri
+   trku v enem koraku (sa, sb) in odvzet sorazmerno s sunkom; nos avta se med dotikom ne suče hitreje, kot ga suče dotik (jedro kTakeS,
+   c.nvKs). Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok).
+   Stanje je v PARI (ključ je prvi avto para), na avtu sta samo c.stkN, število živih parov (0: korak avta ne kliče ničesar), in c.nvKs,
+   hitrost zadnjega udarca. Vrednosti so OCENA, izbrane z meritvijo. */
 var TRKI_STIK = (function () {
   var S = {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
@@ -22,7 +25,7 @@ var TRKI_STIK = (function () {
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
     V_NAZAJ: 0.6, REZA: 0.02,       // m/s, m: kako hitro se vtis razpusti in koliko ga ostane
     T_OPR: 0.03,              // s od udarca, preden se oprijem, ki ga je vzel, začne vračati
-    N_RES: 10                 // prehodi reševanja dveh točk
+    N_RES: 10                 // največ prehodov med sunkoma točk in trenjem (skupaj, natančno; ustavi se prej)
   };
   var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od udarca, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
                               //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,

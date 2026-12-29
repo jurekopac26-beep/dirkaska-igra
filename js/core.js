@@ -2969,8 +2969,8 @@ const Core = (function () {
     arc: { pm: 1.7, e0: 0.4, e1: 0.2, eV: 5, eT: 0.5, mu: 0.15, muL: 0, muV: 0.6, yaw: 1, yawP: 0.5, aH: 0.1, aS: 0.06, glP: 0.25, glA: 1.3, glR: 0.5, glT: 0.8, slT: 0.7, wI: 3 },
     soft: { pm: 1, e0: 0.15, e1: 0.06, eV: 4, eT: 0.8, mu: 0.2, muL: 0.2, muV: 0.6, yaw: 0.6, yawP: 1, aH: 0.15, aS: 0.12, glP: 1, glA: 1, glR: 0.5, glT: 0.7, slT: 0.8, wI: 2 },
     stunt: { pm: 1, e0: 0.4, e1: 0.2, eV: 6, eT: 0.5, mu: 0.5, muL: 0.6, muV: 0.3, yaw: 1.5, yawP: 1, aH: 0.06, aS: 0.04, glP: 1, glA: 1, glR: 1, glT: 1.3, slT: 1.2, wI: 4 },
-    real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3, stk: 1,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV), stk: two cars in Nova by the soft contact (kSoft, js/trki/stik.js; 0: the knock of one step),
-      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // then its own)
+    real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3, stk: 1,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV); stk: two cars in Nova touch by kSoft (js/trki/stik.js), 0: by the knock of one step;
+      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // the rest is its own)
   };
   // the versions by their number (TX.cv; the settings' crV + 1): new ones go at the end, a number once given stays (the settings keep it, the
   // tests and the renderer ask for Stara as 5). The order of the choices on the page is its own (index.html: Realistična after Simulacija)
@@ -4259,7 +4259,7 @@ const Core = (function () {
         if (fwd && spd < K.vHi) { const f = Math.min(1, (1 - sstep(K.vLo, K.vHi, spd)) * dt / K.attLo); const d = this.nvAt * f; nLo += d; this.nvAt -= d; this.nvAn -= d; } }   // (at a crawl the travel comes round to the nose, as cs's: the slide shown goes into the heading and the travel, K.attLo)
       if (SL || !grounded) { this.nvAr = this.w; this.nvAn = nA2; }
       else if (this.nvKt > 0) { const aM = Math.max(0, K.knM + 0.2 - ab), aT = fwd ? clamp(K.knA * this.wPath, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (knocked: for K.knT the nose goes where the knock turns the car and slides into the turn of its path, K.knA s x the path rate up to K.knM, as before; a knock is not a turn of the wheel to ease into)
-        let dA = ((this.nvKs ? this.nvAt + (aT - this.nvAt) * sstep(K.ksV[0], K.ksV[1], this.nvKs) : aT) - nA) * Math.min(1, dt / K.attLag); if (this.nvKs) { const r = (K.ksR + Math.abs(this.w) + Math.abs(nA) / K.ksB) * dt; dA = clamp(dA, -r, r); }   // (nvKs: a soft touch, kTakeS: the nose's own turn no faster than the touch turns the car, a little more on its way back)
+        let dA = ((this.nvKs ? this.nvAt + (aT - this.nvAt) * sstep(K.ksV[0], K.ksV[1], this.nvKs) : aT) - nA) * Math.min(1, dt / K.attLag); if (this.nvKs) { const r = (K.ksR + Math.abs(this.w) + Math.abs(nA) / K.ksB) * dt; dA = clamp(dA, -r, r); }   // (nvKs: a soft touch, kTakeS: the nose's own turn no faster than the touch turns the car, a little more on its way back; after a light one, K.ksV, it stays at the slide's own attitude)
         this.nvKt -= dt; nA2 = nA + dA; nLo = 0; this.nvAr = this.w + (nA2 - nA) / dt; this.nvAn = nA2; }
       if (od > 0) { nA2 = nA + (nA2 - nA) * (1 - od); nLo = 0; this.nvAr = this.w + (nA2 - nA) / dt; this.nvAn = nA2; }   // (the run after a knock on the barrier: the nose goes where the knock's yaw takes it)
       this.h += nA2 - nA; this.nvA = nA2 - nLo; this.nvH = this.h; this.nvWo = this.w;
@@ -5585,9 +5585,9 @@ const Core = (function () {
   // kSoft: Realistična, two cars of the physics Nova (Trki M5; js/trki/stik.js has the state of the touch, its law and why; docs/trki-realizem.md,
   // »Trki M5«): a touch is one crush over some steps, a small rebound and then the two lean on each other, not the whole closing speed in one step
   // and the next corner's knock after it. kBear: where two facing sides lie along each other both ends of the common part bear (else the one point of
-  // rboxHit); all of them are worked out together, the push along n and the rub along t (N_RES passes). The body turns as it is drawn: with the
-  // nose's own turn on top of w (kXw), or the point would run ahead of what the push takes of it
-  const _sP = [0, 1].map(() => ({ x: 0, z: 0, d: 0, na: 0, nb: 0, ta: 0, tb: 0, c: 0, s: 0, kn: 0, kt: 0, q: 0, u: 0, J: 0, T: 0 }));
+  // rboxHit), and their pushes are worked out together and exactly, so the order of the two cars and of the points does not matter. The push goes by
+  // the cars' own turning, w; what the nose alone turns on top of it (kXw) has no weight
+  const _sP = [0, 1].map(() => ({ x: 0, z: 0, d: 0, na: 0, nb: 0, ta: 0, tb: 0, c: 0, s: 0, q: 0 }));   // (a bearing point: where, how deep; its levers along n and t for a and b; closing, slip and the closing aimed at)
   const kSide = (c, sx, sz) => { const ch = Math.cos(c.h), sh = Math.sin(c.h), u = sx * ch + sz * sh, v = sx * sh - sz * ch; return Math.abs(u) >= Math.abs(v) ? (u >= 0 ? 0 : 4) : v >= 0 ? 2 : 6; };   // (the side of the car that faces s: its first corner in rbCore's list, the second is two further)
   const kXw = (c) => c.nvAr != null && c.nvWo != null && !c.air && !c.rl ? c.nvAr - c.nvWo : 0;
   function kBear(a, b, nx, nz, ox, oz, pen) {
@@ -5617,7 +5617,7 @@ const Core = (function () {
     if (!o) { const q = box(); if (q && q.pen > RB_SLOP) off(q.nx, q.nz, STK.najdi(a, b) ? Math.min(back, q.pen - RB_SLOP) : (q.pen - RB_SLOP) * RB_PUSH); return 0; }   // (only the drawn corners into each other: no knock; pushed apart as in kCollide, two that lean on each other slowly)
     const eqA = a.nvH === a.h, eqB = b.nvH === b.h, t1 = KR_KF ? kFirst(a, b) : 0;   // (nvH: _nova takes a heading it did not set itself as a car set down anew; the way back to the touch and on is none)
     const nx = o.nx, nz = o.nz, tx = -nz, tz = nx, px = o.px, pz = o.pz, pen = o.pen, n = kBear(a, b, nx, nz, px, pz, pen);
-    const xa = kXw(a), xb = kXw(b), vx = a.vx - b.vx, vz = a.vz - b.vz, vN = vx * nx + vz * nz, vT = vx * tx + vz * tz;   // (xa, xb: what the nose alone turns, nA; it has no weight: it can open the touch, but where it closes it is held below and pushes nobody)
+    const xa = kXw(a), xb = kXw(b), vx = a.vx - b.vx, vz = a.vz - b.vz, vN = vx * nx + vz * nz, vT = vx * tx + vz * tz;   // (xa, xb: what the nose alone turns, nA: it pushes nobody and does not open the touch; where it closes, hold slows it)
     let cm = -Infinity, dm = 0, im = 0;   // (the fastest closing point, the deepest)
     for (let i = 0; i < n; i++) {
       const q = _sP[i], ax = q.x - a.x, az = q.z - a.z, bx = q.x - b.x, bz = q.z - b.z;
@@ -5647,17 +5647,21 @@ const Core = (function () {
     const mu = Math.max(K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, f === 2 ? Math.max(0, cm) : p.c0)), STK.trenje(dm));
     for (let i = 0; i < n; i++) { const q = _sP[i]; q.q = f === 1 ? -e * p.c0 * (p.j + 1) / STK.N_ODB : STK.cilj(p, q.c, q.d, h); }
     let sa = cm > 0 && POT ? POT.sunek(a, b, cm) : 1, sb = cm > 0 && POT ? POT.sunek(b, a, cm) : 1, X = 0, Z = 0, wA = 0, wB = 0;   // (X, Z: the push along n and t; wA, wB: the turns it gives)
+    let SJ = 0, k = 1; const q0 = _sP[0], q1 = _sP[1];
     for (let r = 0; r < 3; r++) {
-      const iA = sa / Ia, iB = sb / Ib; X = Z = wA = wB = 0;
-      for (let i = 0; i < n; i++) { const q = _sP[i]; q.J = q.T = 0; q.kn = tot + q.na * q.na * iA + q.nb * q.nb * iB; q.kt = tot + q.ta * q.ta * iA + q.tb * q.tb * iB; }
-      for (let k = 0; k < STK.N_RES; k++) for (let i = 0; i < n; i++) {
-        const q = _sP[i]; let d = q.J;
-        q.J = Math.max(0, d + (q.c - (X * tot + wA * q.na - wB * q.nb) - q.q) / q.kn); d = q.J - d; X += d; wA += d * q.na * iA; wB -= d * q.nb * iB;
-        d = q.T; q.T = clamp(d - (q.s + Z * tot + wA * q.ta - wB * q.tb) / q.kt, -mu * q.J, mu * q.J); d = q.T - d; Z += d; wA += d * q.ta * iA; wB -= d * q.tb * iB;
+      const iA = sa / Ia, iB = sb / Ib, k0 = tot + q0.na * q0.na * iA + q0.nb * q0.nb * iB, k1 = tot + q1.na * q1.na * iA + q1.nb * q1.nb * iB, kx = tot + q0.na * q1.na * iA + q0.nb * q1.nb * iB, D = k0 * k1 - kx * kx;
+      Z = wA = wB = 0;
+      for (let i = 0; i < STK.N_RES; i++) {   // (the pushes of the two points at once and exactly: both, one or none; then the rub, one for both: each point's share as its push. In turns, for a rub's lever changes the pushes)
+        const r0 = q0.c - q0.q - wA * q0.na + wB * q0.nb, r1 = n > 1 ? q1.c - q1.q - wA * q1.na + wB * q1.nb : -1;
+        let j0 = Math.max(0, r0 / k0), j1 = 0;
+        if (n > 1 && r1 > kx * j0) { j0 = (r0 * k1 - r1 * kx) / D; if (j0 > 0) j1 = (r1 * k0 - r0 * kx) / D; else { j0 = 0; j1 = Math.max(0, r1 / k1); } }
+        SJ = X = j0 + j1; if (!(SJ > 0)) { Z = wA = wB = 0; break; }
+        const ta = (j0 * q0.ta + j1 * q1.ta) / SJ, tb = (j0 * q0.tb + j1 * q1.tb) / SJ, uA = (j0 * q0.na + j1 * q1.na) * iA, uB = -(j0 * q0.nb + j1 * q1.nb) * iB, z = Z;
+        Z = clamp(-((j0 * q0.s + j1 * q1.s) / SJ + uA * ta - uB * tb) / (tot + ta * ta * iA + tb * tb * iB), -mu * SJ, mu * SJ); wA = Z * ta * iA; wB = -Z * tb * iB;
+        if (i === STK.N_RES - 1 || Math.abs(Z - z) < 1e-9 * SJ) { wA += uA; wB += uB; break; }
       }
       const u = sa < 1 && wA * a.w < 0, v = sb < 1 && wB * b.w < 0; if (!u && !v) break; if (u) sa = 1; if (v) sb = 1;   // (a turn that slows the car's own spin is taken whole: the two never leave with more energy)
     }
-    let SJ = 0, k = 1; for (let i = 0; i < n; i++) SJ += _sP[i].J;
     if (f === 1 && SJ > 0) k = clamp((e * p.P - p.R) / SJ, 0, 1);
     let Px = X * nx + Z * tx, Pz = X * nz + Z * tz;
     const L = Px * vx + Pz * vz + Ia * a.w * wA + Ib * b.w * wB, Q = 0.5 * (tot * (X * X + Z * Z) + Ia * wA * wA + Ib * wB * wB), lim = f === 1 ? Math.max(0, -p.E) : 0;   // (the energy the push brings: k L + k² Q; none, in the rebound no more than the touch has eaten)
@@ -5698,7 +5702,8 @@ const Core = (function () {
     s.G = G2 && G2[0] > 0.02 ? G2[0] : 0; s.T = G2 ? NVK.hitT * (1 + K.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)) : 0;
   }
   // kTakeS: a car's share of one step of kSoft's push. The sidestep is no turn of the path for the yaw and the nose to follow (vAngP), and the turn is
-  // in the nose's own turning too (nvWo, nvAr): the look goes on with it at once, not as a car »knocked« (_nova, knT: the nose thrown to a new angle in 50 ms)
+  // in the nose's own turning too (nvWo, nvAr): the look goes on with it at once. nvKs, the closing speed of the blow, tells _nova that the car was
+  // knocked softly: its nose turns no faster than the touch turns the car and follows the path only after a hard blow (NVK.ksV)
   function kTakeS(c, dvx, dvz, dw, K, p, s, h, f) {
     if (!c.air && !c.rl) {
       if (f < 2 && c.nvKt != null) { c.nvKs = Math.max(c.nvKt > 0 ? c.nvKs : 0, p.c0); c.nvKt = NVK.knT; }

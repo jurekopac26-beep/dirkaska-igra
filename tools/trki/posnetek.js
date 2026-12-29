@@ -124,7 +124,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
     const S = cs.mk(R, ph), cars = S.cars, n = cars.length, mass = cars.map(c => c.m.mass + (c.fuelKg || 0));
     const ke = () => cars.reduce((a, c, k) => a + 0.5 * mass[k] * (c.vx * c.vx + c.vz * c.vz) + 0.5 * c.I * c.w * c.w, 0);
     let t0 = null, first = null, E0 = 0, gain = 0, gainTot = 0, over = 0, mom = 0, sep = 0, n0 = null, last = -1, pushT = [], dvs = [], stepDv = 0, ovMax = 0, ovEnd = 0, nan = false, pop = 0;
-    const rec = cars.map(() => ({ blows: 0, hr: [], w: [], hr20: [], v0: null, v1: null, h: 0, hP: 0, h20: 0, roll: [] })), clos = {}, rows = [];
+    const rec = cars.map(() => ({ blows: 0, hr: [], w: [], hr20: [], v0: null, v1: null, h: 0, hP: 0, h20: 0 })), clos = {}, rows = [];
     let touches = 0, vn0 = 0;
     for (let i = 1; i <= (3 + secs) / DT; i++) {
       const t = i * DT, th = t0 == null ? null : t - t0;
@@ -152,7 +152,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
       if (n0 && tt <= 0.15) sep = Math.max(sep, (cars[0].vx - cars[1].vx) * n0.nx + (cars[0].vz - cars[1].vz) * n0.nz);
       for (const m of [0.1, 0.3]) if (clos[m] == null && tt >= m - 1e-9) clos[m] = vn;
       rec.forEach((r, k) => { const c = cars[k], hr = wrap(c.h - r.hP) / DT * D; r.hP = c.h; if (tt > 0) r.hr.push([tt, hr]); r.w.push([tt, c.w * D]); r.hh += wrap(c.h - r.hh); if (Math.round(tt / DT) % 6 === 0 && tt > 0) { r.hr20.push([tt, wrap(c.h - r.h20) / (6 * DT) * D]); r.h20 = c.h; }
-        if (r.v1 == null && tt >= 0.1 - 1e-9) r.v1 = [c.vx, c.vz]; r.roll.push((c.nvR || 0) * D); });
+        if (r.v1 == null && tt >= 0.1 - 1e-9) r.v1 = [c.vx, c.vz]; });
       if (trace && tt <= trace) rows.push([tt, ov ? ov.pen * 100 : 0, vn == null ? NaN : vn * 3.6, ...cars.slice(0, 2).flatMap((c, k) => [dv[k] * 3.6, (c.w - p[k][4]) * D, c.w * D, rec[k].hr.length ? rec[k].hr[rec[k].hr.length - 1][1] : 0, Math.hypot(c.vx, c.vz) * 3.6, (c.xgl || 0)])]);
       if (tt >= secs) break;
     }
@@ -162,7 +162,7 @@ function run(C, R, cs, ph, cv, secs, trace) {
     const inT = (L, a = 0.1) => L.filter(([t]) => t <= tl + a).map(x => x[1]), w06 = (L) => L.filter(([t]) => t <= 0.6).map(x => x[1]), tot1 = dvs.filter(([t]) => t <= 0.1 + 1e-9).reduce((a, x) => a + x[1], 0);
     const out = { hit: true, nan, vn0: vn0 * 3.6, vn1: clos[0.1] == null ? NaN : clos[0.1] * 3.6, vn3: clos[0.3] == null ? NaN : clos[0.3] * 3.6, e: vn0 > 0.1 ? sep / vn0 : 0, over, mom, blows: cars.map((c, k) => rec[k].blows), touch: tl + DT, touches, pushN: pushT.filter(x => x <= tl).length, all: pushT.length * DT,
       stepShare: tot1 > 0 ? stepDv / tot1 * 100 : 0, stepDv: stepDv * 3.6, gain, lost: (1 - (E0 + gainTot) / E0) * 100, ovMax: ovMax * 100, ovEnd: ovEnd * 100, pop: pop * 100,
-      car: rec.map((r, k) => ({ dv: r.v1 ? Math.hypot(r.v1[0] - r.vp[0], r.v1[1] - r.vp[1]) * 3.6 : NaN, hr20: mm(w06(r.hr20)), rev20: reversals(inT(r.hr20), 10), rev: reversals(inT(r.hr), 10), hr: mm(w06(r.hr)), w: mm(w06(r.w)), revW: reversals(inT(r.w), 10), rev06: reversals(w06(r.hr), 10), after: Math.max(...r.hr.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), wEnd: Math.max(...r.w.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), roll: mm(r.roll) })) };
+      car: rec.map((r, k) => ({ dv: r.v1 ? Math.hypot(r.v1[0] - r.vp[0], r.v1[1] - r.vp[1]) * 3.6 : NaN, hr20: mm(w06(r.hr20)), rev20: reversals(inT(r.hr20), 10), rev: reversals(inT(r.hr), 10), hr: mm(w06(r.hr)), w: mm(w06(r.w)), revW: reversals(inT(r.w), 10), rev06: reversals(w06(r.hr), 10), after: Math.max(...r.hr.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), wEnd: Math.max(...r.w.filter(([t]) => t > tl + 0.02 && t <= 0.6).map(x => Math.abs(x[1])), 0), L20: inT(r.hr20) })) };
     if (trace) out.rows = rows;
     return out;
   } finally { Math.random = R0; C.setTest(null); }
@@ -176,7 +176,7 @@ function measure(C, R, cs, cv, n = 8) {
   return { n: cs.n, rec: cs.rec || '', grp: cs.grp, hit: H.length, nan: H.some(x => x.nan), vn: [g(x => x.vn0), g(x => x.vn1), g(x => x.vn3)], e: g(x => x.e), eMax: w(x => x.e), touch: g(x => x.touch), touches: g(x => x.touches), touchesMax: w(x => x.touches), stepShare: g(x => x.stepShare), stepDv: g(x => x.stepDv),
     gain: w(x => x.gain), over: w(x => x.over), mom: w(x => x.mom), blows: Array.from({ length: nc }, (_, k) => w(x => x.blows[k])), lost: g(x => x.lost), ovMax: w(x => x.ovMax), ovEnd: g(x => x.ovEnd), pop: w(x => x.pop),
     car: Array.from({ length: nc }, (_, k) => ({ dv: g(x => x.car[k].dv), hr20: [Math.min(...H.map(x => x.car[k].hr20[0])), Math.max(...H.map(x => x.car[k].hr20[1]))], hr: [Math.min(...H.map(x => x.car[k].hr[0])), Math.max(...H.map(x => x.car[k].hr[1]))], w: [Math.min(...H.map(x => x.car[k].w[0])), Math.max(...H.map(x => x.car[k].w[1]))],
-      rev20: w(x => x.car[k].rev20), rev: w(x => x.car[k].rev), revW: w(x => x.car[k].revW), rev06: w(x => x.car[k].rev06), after: g(x => x.car[k].after), wEnd: g(x => x.car[k].wEnd), roll: [Math.min(...H.map(x => x.car[k].roll[0])), Math.max(...H.map(x => x.car[k].roll[1]))] })) };
+      rev20: w(x => x.car[k].rev20), rev: w(x => x.car[k].rev), revW: w(x => x.car[k].revW), rev06: w(x => x.car[k].rev06), after: g(x => x.car[k].after), wEnd: g(x => x.car[k].wEnd) })) };
 }
 module.exports = { CASES, rig, run, measure, boxOv, reversals, DT };
 
