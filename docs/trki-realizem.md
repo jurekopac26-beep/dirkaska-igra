@@ -3410,8 +3410,8 @@ V trenutku trka je korak za okoli desetino daljši, pozneje krajši. Klicev risa
 
 - Zvok: po ponovni gradnji zvočnega sistema (`rebuild`) je ostal star seznam dotikov, zato je bil dotik nem ali je drsanje igralo brez dotika. Popravljeno, preveri `tests/browser/zvok-trka.test.mjs`.
 - Formula in LM sta ob trku še metala stare rumene krogce in kroglo bliska; ne več.
-- **Namerno**: pri »Podrobnosti poškodb: Preproste« (`TX.zk` 0) in pri izklopljeni škodi se pločevina ne vtisne, ker je na sliki ne bi bilo videti in bi avta ostala drug v drugem. Zato se izid trka po tej nastavitvi razlikuje. Velja samo za krajevno dirko v Novi; posnetek nastavitev nosi s seboj (`tx`), `tools/lestvica-preveri.mjs` jo zdaj pozna.
-- **Vprašanje za uporabnika, ni napaka v računu**: po T-trku s polnim plinom ne prideš naprej, ker nos ostane v boku (80 trkov, 5 s plina: M4 6,1 m, zdaj 0,2 m). Vzvratna vožnja avta loči vedno, prav tako odpeljan zadeti avto.
+- **Namerno**: pri »Podrobnosti poškodb: Preproste« (`TX.zk` 0) in pri izklopljeni škodi se pločevina ne vtisne, ker je na sliki ne bi bilo videti in bi avta ostala drug v drugem. Zato se izid trka po tej nastavitvi razlikuje. Velja samo za krajevno dirko v Novi z Realističnimi trki; v Klasični in pri »Kot zdaj« ostane ključ prazen (`testOf` v `js/game.js`, brskalniški test `nova`). Posnetek nastavitev nosi s seboj (`tx`), `tools/lestvica-preveri.mjs` jo zdaj pozna.
+- **Vprašanje za uporabnika, ni napaka v računu**: po T-trku s polnim plinom ne prideš naprej, ker nos ostane v boku. 140 trkov v stoječi avto (40 do 90 km/h, kot 55 do 125°, zadetek do 0,35 dolžine od sredine), 5 s plina: več kot 20 m naprej pride M4 v 55, zdaj v 29 primerih, srednja pot 7,8 in 2,5 m. Razlika je pri zadetku mimo sredine; v sredini boka je obstal že M4 (52 od 60, zdaj 58 od 60). Vzvratna vožnja avta loči vedno, prav tako odpeljan zadeti avto.
 - Dve meji v `tests/mehki-stik.test.js` sta širši: hitrost 0,3 s po dotiku samo pri `zadek-bok-41` do 12 km/h (27 malo spremenjenih ponovitev: M4 3 do 19, 2. stopnja 1 do 11, zdaj 2 do 12), prekrivanje na koncu samo pri koloni do 6 cm (toliko ima M4).
 
 ### Ostane odprto
