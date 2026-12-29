@@ -58,7 +58,7 @@ const row = (s, name) => (s.rows.find(r => r[0] === name) || []);
 try {
   // 1. the menu, on its side
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'montreal', lastTrack: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, track: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.click('[data-act="nu"] >> visible=true'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click(page, 'mode:drag');   // (the modes behind NEUPORABNO since 14. 12. 2026)
     const m = await page.evaluate(() => Menu.debug().list);

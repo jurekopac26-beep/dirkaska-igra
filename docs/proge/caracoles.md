@@ -32,7 +32,7 @@ Zanimivosti ob cesti (33, vse z vrsticami komentatorja; pod uro se izpišejo z v
 - **Curva 29 · Llano La Calavera** (9,7 km): zadnji ovinek, vstop na planoto.
 - **Portillo · 2.866 m** (cilj, 10,8 km): jezero Laguna del Inca, smučišče in žičnice.
 
-Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): start, Río Juncalillo, 1. ovinek, Mirador, galeriji, Llano La Calavera, cilj.
+Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): start, Río Juncalillo, 1. ovinek, Mirador, galeriji, Llano La Calavera, cilj. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 
 Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten po kraju (`js/sfx.js`, `caEcho`): iz terena (Copernicus DEM) je izračunano, kako strmo se pobočja dvigajo ob cesti do 600 m daleč. Odmev je najmočnejši pod steno nad reko ob štartu, na lestvici in na prečnicah pod goro, na odprtem Llano La Calavera in pri Portillu skoraj potihne.
 

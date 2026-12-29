@@ -30,7 +30,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni (OpenStreetMap, 23. 12. 2026: parkirišči in dovozi nimajo oznake `surface`): narisan je asfalt s teksturo ceste, od 23. 12. 2026 z belimi črtami parkirnih mest (tretja faza), z obrabljenim robom in mehkim prehodom na dovoz.
 - **Živali**: makaki v gozdu, čaplje ob cesti.
 - **Približki**: skale, drevje in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše so preproste oblike po obrisih.
-- **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj.
+- **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 
 ## Druga faza realizma (23. 12. 2026)
 

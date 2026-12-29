@@ -832,77 +832,10 @@ window.MENU = {
    ]
   }
  },
- "intro": {
-  "skip": "Skip",
-  "music": "Music",
-  "summit": "SUMMIT",
-  "top": "HIGHEST POINT",
-  "surface": "Asphalt",
-  "specs": {
-   "lap": "Lap",
-   "length": "Length",
-   "start": "Start",
-   "finish": "Finish",
-   "climb": "Climb",
-   "top": "Highest",
-   "rise": "Rise",
-   "grade": "Steepest",
-   "corners": "Corners",
-   "surface": "Surface",
-   "record": "Record"
-  }
- },
- "weekend": {
-  "kick": "Race weekend",
-  "title": "Weekend calendar",
-  "mode": "Circuit race",
-  "sat": "Saturday",
-  "sun": "Sunday",
-  "quali": "Qualifying",
-  "race": "Race",
-  "grid": "Grid",
-  "skipped": "Skipped",
-  "hint": "Switch Saturday on to fight for pole",
-  "onNote": "Saturday's lap sets your place on Sunday's grid.",
-  "go": "Race!",
-  "goSub": "Start from last place",
-  "goQ": "Start qualifying",
-  "goQSub": "Saturday first",
-  "back": "Back to the tracks",
-  "switch": "Saturday's qualifying",
-  "track": {
-   "dry": "dry track",
-   "wet": "wet track",
-   "change": "may change"
-  },
-  "sky": {
-   "sun": "Sunny",
-   "part": "Mostly sunny",
-   "clear": "Clear",
-   "rain": "Rain",
-   "storm": "Storm",
-   "change": "Changeable"
-  }
- },
  "side": {
-  "kick": "Police chase",
-  "title": "Pick your side",
-  "run": {
-   "name": "Getaway",
-   "role": "You run",
-   "what": "They chase",
-   "goal": "Reach the end of the road",
-   "goSub": "Don't get caught"
-  },
-  "cop": {
-   "name": "Police",
-   "role": "You chase",
-   "what": "They run",
-   "goal": "Stop the getaway car",
-   "goSub": "Catch them in 3:00"
-  },
-  "hint": "Tap a page to pick your side.",
-  "go": "Race!"
+  "title": "Your side",
+  "run": "Getaway",
+  "cop": "Police"
  },
  "credits": [
   [

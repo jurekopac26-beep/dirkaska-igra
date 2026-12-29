@@ -23,7 +23,7 @@ const SLIKE = process.env.SLIKE || '';   // (a folder: the menu's and the race's
 // a fresh browser with that career saved (null: none); its game's colour orange
 async function odpri(car, k) {
   const init = 'if (!localStorage.getItem("b860")) { localStorage.setItem("b860", 1); ' + (k ? 'localStorage.setItem("tdgp-career", ' + JSON.stringify(JSON.stringify(k)) + ');' : '') + ' }';
-  return openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, carV: 3, carId: car, color: ORANZNA }, { width: 412, height: 780 }, { menu: true, init, context: { deviceScaleFactor: SLIKE ? 2 : 1 } });
+  return openGame(browser, srv.base + '/index.html', { quali: 0, carV: 3, carId: car, color: ORANZNA }, { width: 412, height: 780 }, { menu: true, init, context: { deviceScaleFactor: SLIKE ? 2 : 1 } });
 }
 // the menu's car: the yard's (its key: id|colour|...) and the colour the game takes for the race, the garage and the online name card
 async function meni(page, id, slika) {

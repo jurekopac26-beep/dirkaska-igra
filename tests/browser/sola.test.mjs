@@ -23,7 +23,7 @@ try {
 
   // 2. the card starts the drive on the flat world
   await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
-  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && g.phase === 'intro'; }, null, { timeout: 90000 });
+  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights'].includes(g.phase); }, null, { timeout: 90000 });
   const st = await page.evaluate(() => { const g = window.__game, t = g.race.track;
     return { free: Array.isArray(t.free) && t.free.length === 4, cur: Sola.cur === 'sola' || !!Sola.cur, theme: t.def.theme, hidden: !!t.def.hidden,
       laps: g.race.laps, cars: g.race.cars.length, flat: t.ground2 ? t.ground2(t.px[100], t.pz[100]) : null }; });

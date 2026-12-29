@@ -80,13 +80,13 @@ try {
     T.check(`${way}: the timing tower: ` + (w > h ? 'lying, the column\'s last, it stays under the reaction while it shows (fewer rows where the room runs out), no fewer once it is gone' : 'upright, under the map and over the reaction (fewer rows where the room runs out), shown once it is gone'),
       a.towerOn && (w > h ? a.towerShown && a.rows >= 1 && a.tw.t >= a.me.b && a.after.tower && a.after.rows >= a.rows : (!a.towerShown || a.tw.b <= a.me.t + 0.5) && a.after.tower && a.after.rows >= 1) && !a.after.shown,   // (upright the rows by the order round the player, room enough: shown again after it)
       JSON.stringify({ tower: a.towerShown, rows: a.rows, top: a.tw.t, me: a.me.b, after: a.after }));
-    await page.evaluate(() => window.__game.onAction('restart')); await page.waitForFunction(() => window.__game.phase === 'intro', null, { timeout: 60000 });
+    await page.evaluate(() => window.__game.onAction('restart')); await page.waitForFunction(() => ['intro', 'lights'].includes(window.__game.phase), null, { timeout: 60000 });
     const b = await page.evaluate(START, { held: true }), pb = placed(b);
     T.check(`${way}: the gas held through the lights: PREZGODAJ NA PLINU 0,60 s in red, under the map`, b.txt === 'PREZGODAJ NA PLINU 0,60 s' && /\bbad\b/.test(b.cls) && /\bheld\b/.test(b.cls) && b.held === true && b.op > 0.9 && !pb.length,
       JSON.stringify({ txt: b.txt, cls: b.cls, op: b.op, re: b.re, color: b.value }) + (pb.length ? ' ' + pb.join('; ') : ''));
     T.check(`${way}: the gas too early: 0,60 s in big red figures over the car`, bigOk(b, false), JSON.stringify(b.big));
     if (cam === 'chase') {
-      await page.evaluate(() => window.__game.onAction('restart')); await page.waitForFunction(() => window.__game.phase === 'intro', null, { timeout: 60000 });
+      await page.evaluate(() => window.__game.onAction('restart')); await page.waitForFunction(() => ['intro', 'lights'].includes(window.__game.phase), null, { timeout: 60000 });
       const c = await page.evaluate(START, { press: 0.55, en: true }), pc = placed(c);
       T.check(`${way}: a late press (0.55 s), in English: REACTION 0.55 s in red, under the map`, /^REACTION 0\.5[56] s$/.test(c.txt) && /\bbad\b/.test(c.cls) && !/\bheld\b/.test(c.cls) && !pc.length,
         JSON.stringify({ txt: c.txt, cls: c.cls, re: c.re }) + (pc.length ? ' ' + pc.join('; ') : ''));

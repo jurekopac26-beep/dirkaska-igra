@@ -239,8 +239,8 @@
   /* ---- the Styria circuit's air show (rbAir builds it at the end of buildRbring, rbAirStep runs it from World.update):
      - the TV helicopter (tvHeli) crosses the main straight once a race, low in front of the player's car on its second run down the straight
        (not in the start's scramble, not in a corner); then it is gone, it never hangs about in the way
-     - three jets fly down the straight over the grid before the start (game.js asks with air.go and films it with air.shot: a camera on the
-       grid, low, looking back up the straight), trailing red, white and red smoke that hangs over the straight for a while ---- */
+     - three jets fly down the straight over the grid as the race gets under way (game.js asks with air.go; nothing waits for them and no camera
+       leaves the car), trailing red, white and red smoke that hangs over the straight for a while ---- */
   const RB_JET = { v: 70, d0: -470, d1: 700, y: 48, smoke: [-420, 420], dx: 15 };   // the jets: speed, from / to (m from the start line), height, smoke on, spacing
   function rbAir(root, ownTex, nrG, smokeCols) {
     const L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L, W = (d) => T.idx(sAt(d));
@@ -281,7 +281,7 @@
       return { m, col, s: [], P, C };
     });
     return { heli, rotor, tail, X, J, jets, trails, on: false, fly: null, flyDone: false, t: 0, news: null, nNews: 0, v3: new THREE.Vector3(),
-      go: false, t0: -1, shot: { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: 55, fogD: 95, sky: true } };   // (filmed from the grid, looking up: the sky and its clouds)
+      go: false, t0: -1 };
   }
   function rbAirStep(A, t, car) {
     const raw = t - A.t, dt = clamp(raw, 0, 0.25); A.t = t;
@@ -292,8 +292,7 @@
       return;
     }
     const cam = typeof Render !== 'undefined' && Render.camera && Render.camera.isCamera ? Render.camera : null;
-    /* the jets: asked for by game.js (A.go) as the race is set up; while the shot runs (A.shot, the first ~6 s) the camera stands on the grid and
-       follows them in; the smoke hangs on, drifting and spreading, for ~20 s, and never where the camera flies */
+    /* the jets: asked for by game.js (A.go) as the race is set up; the smoke hangs on, drifting and spreading, for ~20 s, and never where the camera flies */
     const J = A.J, R = RB_JET;
     if (A.go) { A.go = false; A.t0 = t; for (const tr of A.trails) tr.s.length = 0; }
     if (A.t0 >= 0) {
@@ -307,11 +306,6 @@
         if (fly && d > R.smoke[0] && d < R.smoke[1] && (!last || t - last[3] >= 0.1)) { tr.s.push([m.position.x - J.ux * 6.3, m.position.y + 0.1, m.position.z - J.uz * 6.3, t]); if (tr.s.length > 120) tr.s.shift(); }
       });
       if (tt > 60) A.t0 = -1;
-      // the shot: on the grid 25 m past the start line, 2.2 m up, looking back up the straight at the formation (up to 48 degrees above the horizon)
-      const S = A.shot, ex = J.x + J.ux * 25, ez = J.z + J.uz * 25, ey = J.y + 2.2, hd = Math.max(8, Math.hypot(cx - ex, cz - ez)), el = Math.min(Math.atan2(cy - ey, hd), 0.84);
-      const lx = cx - ex, lz = cz - ez, ll = Math.hypot(lx, lz) || 1, fwd = (lx * J.ux + lz * J.uz) < 0 ? 1 : -1;   // (while they come: at them; once over: straight up the road)
-      const dx = fwd > 0 ? lx / ll : -J.ux, dz = fwd > 0 ? lz / ll : -J.uz;
-      S.px = ex; S.py = ey; S.pz = ez; S.tx = ex + dx * 60; S.tz = ez + dz * 60; S.ty = ey + Math.tan(fwd > 0 ? el : 0.84) * 60;
     }
     for (const tr of A.trails) {   // the ribbons, turned to the camera
       const n = tr.s.length, g = tr.m.geometry, P = tr.P, C = tr.C;
@@ -2010,7 +2004,7 @@
       P.smoke = rbSmoke(fl, CR.U.uTime, smTex); P.smoke.visible = false; root.add(P.smoke);
     }
     out.crowdPts = Float32Array.from(crowdPts);
-    if (!PER && LK.air !== false) out.dyn.air = out.air = rbAir(root, ownTex, nrGround, LK.jets);   // the helicopter's pass, the jets before the start (game.js: air.go, air.shot); not in the 1930s, nor where the look has none (LK.air false: Sosnová's club circuit)
+    if (!PER && LK.air !== false) out.dyn.air = out.air = rbAir(root, ownTex, nrGround, LK.jets);   // the helicopter's pass, the jets over the start (game.js: air.go); not in the 1930s, nor where the look has none (LK.air false: Sosnová's club circuit)
     if (out.air) out.air.finOnly = !!LK.heliFin;   // (Rio: the helicopter only over the finish, after the race)
     if (!scrG.empty) { const st = ownTex(rbScreenTex(LK)); addM(scrG, new THREE.MeshBasicMaterial({ map: st })); out.dyn.screens = { tex: st, f: -1 }; }
     out.stats = { tiles: nTiles, trees: nTrees, posts: nPosts, stands: nStands, boxes: nBoxes, camp: nCamp, farms: nFarm, cars: nCars, houses: nHouse, tv: nTV, decals: nDecals, smoke: smokeL.length, flags: flagL.length, screens: nScr, photographers: nPh, park: parkSt };   // (read by the tests)

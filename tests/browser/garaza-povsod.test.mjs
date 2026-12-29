@@ -22,7 +22,7 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('garaza-povsod'), BLUE = 0x1c5fd6, GREEN = 0x2fa84f, RED = 0xd81f2a, ORANGE = 6;
 const CAREER = { v: 1, on: false, money: 90000, cars: ['levs', 'ris'], upg: {}, earned: 0, races: 0, wins: 0, garage: { cars: {} } };
-const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: 'levs', color: ORANGE };
+const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, carV: 3, carId: 'levs', color: ORANGE };
 // (once: a page opened again keeps what the game saved, the car chosen too)
 const init = 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + JSON.stringify(JSON.stringify(SET)) + '); localStorage.setItem("tdgp-career", ' + JSON.stringify(JSON.stringify(CAREER)) + '); }';
 const srv = await serve(), browser = await launch();

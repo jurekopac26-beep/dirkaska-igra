@@ -15,7 +15,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 390, height: 844 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const go = async (id) => { await page.evaluate((id) => window.__game.onAction('school-go', document.querySelector(`[data-act="school-go"][data-lesson="${id}"]`)), id);
-    await page.waitForFunction((id) => { const g = window.__game; return g.school && g.school.id === id && g.race && g.phase === 'intro'; }, id, { timeout: 60000 }); };
+    await page.waitForFunction((id) => { const g = window.__game; return g.school && g.school.id === id && g.race && ['intro', 'lights'].includes(g.phase); }, id, { timeout: 60000 }); };
   const res = () => page.evaluate(() => ({ screen: window.__game.screen, title: document.getElementById('res-title').textContent, pos: document.getElementById('res-pos').textContent, sub: document.getElementById('res-sub').textContent,
     rows: [...document.querySelectorAll('#res-table tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), school: !document.getElementById('res-school').classList.contains('off'), replay: !document.getElementById('res-replay').classList.contains('off'),
     again: document.getElementById('res-restart').textContent }));
