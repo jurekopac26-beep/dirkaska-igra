@@ -121,13 +121,13 @@ Smer vožnje iz `oneway`: ob progi v smeri dirke po desnem tiru, nasproti po lev
 - spelje, ko do odhoda zadnjega člena in še 3 s ne more priti noben dirkač (računan z najmanj 36 m/s), pot do konca križanja je brez drugih tramvajev in na tirih nič ne stoji; stoječ promet ob tirih šteje največ 10 s;
 - kjer čaka v svojem pasu na cesti dirke, ima po 6 s prednost pred avtom, ki se še lahko ustavi (4,5 s za odziv in zaviranje 7 m/s²); na postajališču v pasu stoji 8 s, tramvaj ob cesti pa ga spusti naprej;
 - če čez cesto vseeno obstane več kot 12 s, spelje nazaj (1,4 m/s) in poskusi znova; pred očmi ne izgine;
-- dirkač, ki čaka pred tramvajem, 20 s ne šteje za zataknjenega; reševanje ga postavi 12 m pred tramvaj, drugič ali po 20 s za njega (`aside`), ob ponovitvi na istem mestu na prvo prosto mesto 12–200 m naprej. Velja samo na progi s tramvaji.
+- dirkač, ki čaka pred tramvajem, 20 s ne šteje za zataknjenega; reševanje ga postavi 12 m pred tramvaj, drugič ali po 20 s za njega (`aside`), ob ponovitvi na istem mestu za tramvaj, ki stoji spredaj, na prvo prosto mesto do 200 m naprej (s prostimi 20 m pred seboj). Vedno na prosto mesto (ne v tramvaj, avto ali promet) in nikoli čez startno črto; razdalja se premakne za toliko kot avto. Velja samo, ko je tramvaj na cesti do 80 m naprej (ali 10 m nazaj); drugod je reševanje enako kot na drugih progah.
 
 | 16 semen, 3 krogi, dva dirkača | prej | zdaj |
 |---|---|---|
 | dirke brez cilja | 2 | 0 |
-| stanje na dirkača, povprečje / največ | 48,8 s / 292 s | 6,8 s / 21 s |
-| reševanj na dirkača, največ | 95 | 4 |
+| stanje na dirkača, povprečje / največ | 48,8 s / 292 s | 6,5 s / 18 s |
+| reševanj na dirkača, največ | 95 | 3 |
 
 Opozorilo (od speljevanja do trenutka, ko mora dirkač začeti zavirati): najmanj 4,3 s (4550 m), 4,7 s (6150), 4,8 s (5660), 5,5 s (6080), drugje 7,5 s ali več; pri 3110 in 1980 m v meritvi noben dirkač ni več naletel na tramvaj čez cesto.
 
@@ -135,7 +135,7 @@ Opozorilo (od speljevanja do trenutka, ko mora dirkač začeti zavirati): najman
 
 **Namenoma brez vožnje:** Quaibrücke (oba tira sta na polovici dirkača, tramvaj bi 215 m vozil proti njemu) in Poststrasse/Paradeplatz (4952–5088).
 
-**Preverjanje:** `node tests/tramvaj.test.js` (tir, hiše, mere, vrata, trki, ponovljivost), `node tests/tramvaj-dirka.test.js` (16 celih dirk s tramvaji: vsi na cilju, meje za stanje in reševanja; ~80 s na štirih jedrih), `node tools/zurich/tram-prosto.js` (kaj narisanega sega v profil), slike `tools/zurich/tram-slike.mjs`.
+**Preverjanje:** `node tests/tramvaj.test.js` (tir, hiše, mere, vrata, trki, ponovljivost), `node tests/tramvaj-dirka.test.js` (18 celih dirk s tramvaji, dve s petimi tekmeci: vsi na cilju, meje za stanje in reševanja, po reševanju razdalja enaka legi in prosto mesto, konec dirke na ciljni črti; ~110 s na štirih jedrih), `node tools/zurich/tram-prosto.js` (kaj narisanega sega v profil), slike `tools/zurich/tram-slike.mjs`.
 
 **Hitrost** (NIZKA, 844×390, `tools/zurich/tram-hitrost.mjs`, isti stroj, en zagon na vrstico, programsko risanje; veljajo razlike, ne absolutni časi):
 

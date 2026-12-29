@@ -233,22 +233,35 @@ var Tramvaj = (function () {
         for (const p of this.px) { if (p.tf) continue; let g = (p.s - p.len / 2 - s) % L; if (g < -L / 2) g += L; if (g < 0 || g > 30) continue; if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); if ((w.t += dt) < 20 && !w.n) c.stuckT = Math.min(c.stuckT, 1); break; } }
     }
     // Race.rescue: a car put back by a tram across the road goes 12 m before it, to wait there; the second time by the same one, after 20 s there or
-    // with more than half of the stretch behind it: past it. Metres back along the road, null: no tram there
+    // with more than half of the stretch behind it: past it. Always to a free place, never over the start line. Metres back along the road (Race.rescue
+    // takes them off its distance), null: no tram there, put back as anywhere
     aside(c) {
-      const L = this.T.len, T = this.T, s = c.q.s, R = this.rs.get(c), near = R && this.t - R.t < 30 && Math.abs(((s - R.s) % L + L * 1.5) % L - L / 2) < 40; this.rs.set(c, { s, t: this.t });
-      for (const p of this.px) { if (p.tf) continue; let g = (p.s - s) % L; if (g < -L / 2) g += L; if (g > L / 2) g -= L; const h = p.len / 2; if (g > h + 25 || g < -h - 6) continue;
-        let w = this.wt.get(c); if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); const past = w.n > 0 || w.t > 20 || g < 0; w.n++; const at = b => this.race._tlFree(c, s - b, T.rl[T.idx(s - b)] * 0.5);
-        for (let e = 0; e <= 24; e += 3) { const b = past ? -(g + h + 8 + e) : Math.max(0, -g + h + 12) + e; if (at(b)) return b; } return past ? -(g + h + 8) : Math.max(0, h + 12 - g); }
-      // put back twice at one place within 30 s (behind a tram at its stop in the lane, a wreck): past what stands there, to the first free place
-      if (near) for (let b = 12; b <= 200; b += 4) if (this._room(c, s + b)) return -b;
-      return null;
+      const L = this.T.len, s = c.q.s, D = d => ((d % L) + L * 1.5) % L - L / 2, R = this.rs.get(c), near = R && this.t - R.t < 30 && Math.abs(D(s - R.s)) < 40; this.rs.set(c, { s, t: this.t });
+      const lap = Math.floor(c.dist / L), free = b => Math.floor((c.dist - b) / L) === lap && this._room(c, s - b), seek = (a, b, k) => { for (; k > 0 ? a <= b : a >= b; a += k) if (free(a)) return a; return null; };
+      for (const p of this.px) { if (p.tf) continue; const g = D(p.s - s), h = p.len / 2; if (g > h + 25 || g < -h - 6) continue;
+        let w = this.wt.get(c); if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); const past = w.n > 0 || w.t > 20 || g < 0; w.n++;
+        const back = () => seek(Math.max(0, h + 12 - g), Math.max(0, h + 12 - g) + 60, 3), on = () => seek(-(g + h + 9), -(g + h + 200), -3), b = past ? on() : back(); return b !== null ? b : past ? back() : on(); }
+      if (!this._close(s)) return null;
+      // a tram on the road close by: put back twice at one place within 30 s (behind it at its stop in the lane, in the queue before it), past what stands
+      // there, to the first free place with 20 m free before it (not into a gap of the queue); the first time where it stands, or to the nearest free place
+      if (near) {
+        let a = 12; for (const q of this.trams) if (q.on && q.v < 1) { const e = q.B.filter(v => !v.off).map(v => D(v.s - s) + v.len / 2); if (e.some(g => g > 0 && g < 80)) a = Math.max(a, Math.max(...e) + 9); }
+        for (let b = a; b <= 200; b += 4) if (free(-b) && this._room(c, s + b + 10) && this._room(c, s + b + 20)) return -b; return seek(-12, -200, -4);
+      }
+      if (this._room(c, s)) return null; const b = seek(3, 60, 3); return b !== null ? b : seek(-3, -200, -3);
     }
-    // room on the road at s for a car put there: no car, traffic or tram within 9 m along it in its lane
+    // a tram on the road, or a stretch it is about to take, from 10 m behind s to 80 m ahead
+    _close(s) {
+      const L = this.T.len, on = (x, l) => { const g = ((x - s) % L + L * 1.5) % L - L / 2; return g > -10 - l / 2 && g < 80 + l / 2; };
+      return this.px.some(p => on(p.s, p.len)) || this.trams.some(t => t.on && t.B.some(v => !v.off && on(v.s, v.len)));
+    }
+    // room on the road at s for a car put there: no car, traffic or tram within some 3 m of its ends in its lane, no tram across the road within 8 m
     _room(c, s) {
-      const T = this.T, i = T.idx(s), o = T.rl[i] * 0.5, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, hit = (b, l) => { const dx = b.x - x, dz = b.z - z; return Math.abs(dx * T.nx[i] + dz * T.nz[i]) < 2.6 && Math.abs(dx * T.tx[i] + dz * T.tz[i]) < 6 + l / 2; };
+      const T = this.T, i = T.idx(s), o = T.rl[i] * 0.5, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, hl = c.m.len / 2 + 3, hw = c.m.wid / 2 + 0.4;
+      const hit = (b, h, l, w) => { const dx = b.x - x, dz = b.z - z, a = h - T.hd[i], C = Math.abs(Math.cos(a)) / 2, S = Math.abs(Math.sin(a)) / 2; return Math.abs(dx * T.nx[i] + dz * T.nz[i]) < hw + S * l + C * w && Math.abs(dx * T.tx[i] + dz * T.tz[i]) < hl + C * l + S * w; };
       for (const p of this.px) { const g = Math.abs(((s - p.s) % T.len + T.len * 1.5) % T.len - T.len / 2); if (!p.tf && g < p.len / 2 + 8) return false; }
-      for (const k of this.race.cars) if (k !== c && hit(k, 5)) return false; for (const v of this.tf.veh) if (!v.off && !v.tram && hit(v, v.len)) return false;
-      for (const t of this.trams) if (t.on) for (const b of t.S) if (hit(b, b.len)) return false; return true;
+      for (const k of this.race.cars) if (k !== c && hit(k, k.h, k.m.len, k.m.wid)) return false; for (const v of this.tf.veh) if (!v.off && !v.tram && hit(v, v.h, v.len, v.wid)) return false;
+      for (const t of this.trams) if (t.on) for (const b of t.S) if (hit(b, b.h, b.len, WID)) return false; return true;
     }
     step(dt) {
       this.t += dt; const T = this.T, tf = this.tf, PX = this.px; PX.length = 0;
