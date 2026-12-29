@@ -47,7 +47,7 @@
 
   // the roofs' measured colours, three signs a house in the order of def.bld (64 steps each; ... = under 120 m², not measurable at 10 m)
   const ROOF = "MRHNTJ...............ddcQUK.................................kWQ......ZYVUROTRM.........RTP...MSRSUPUXONSIPRM...YZRSSO......WZY......QSRRUN...RSLPQN...UTM...UQM...STSiie......kigTOL......WVQWYXQUNsrs.........PQKQUKWXO......RPK...UUQ...VXWXUQXXVbYWYXW......XUO...bbWXVS......aXUoSPYWS......SPPWUU...aOLTVWYXT...ZVUYXUdcYdWSUTRfcZaXUcZVfggqrq...VTPTTT...YWRbSOWYQRTLeeb............aYU.........QPORQPQPNTQPWUTYVVZUTYTP......ZROYTQ...............sss...PNM......QQJ............TRKUSR...QVP......TSR...ROJ......USM...VSN...XXWNOJ.........YWS...WZZ............QWT.........VRM...TPL..............................TUP......RUP...............QQJSUR...MOgSOMQTLQRO...TPM...dNK............bee......XYV...cee........................WTQ......PPNUTR......WSO...TSNTTPgROhQJUPM.........TUMRQL...UWVVTPaZZ...............TTPWWU......VURYZW......SUM...WRP...cTQ......lPITON...jbc...aVTbYR....................................XZZTXTTQLVXUUWTXaW...VXUWXTaNI......ZZZbWOkkfllh......", AL = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-';
-  const FL = 3, BAY = 3.2, SMALL_A = 62, BIG_A = 400, NEAR = 105;
+  const FL = 3, BAY = 3.2, SHED = [[0.42, 0.4, 0.38], [0.44, 0.3, 0.23], [0.34, 0.36, 0.36]], SMALL_A = 62, BIG_A = 400, NEAR = 105;
   const WALL = [[0.9, 0.87, 0.79], [0.92, 0.92, 0.89], [0.86, 0.77, 0.61], [0.82, 0.69, 0.57], [0.73, 0.73, 0.71], [0.6, 0.6, 0.6]], CANOPY = [0.84, 0.84, 0.82], FLAT = [0.46, 0.46, 0.46], POST = [0.6, 0.61, 0.62],
     GREY = [0.37, 0.38, 0.4], RED = [0.56, 0.27, 0.22], SLAB = [0.8, 0.79, 0.76];
 
@@ -82,9 +82,9 @@
       blds.splice(j, 1); BIG.push({ id, roof, P, A, plan: true, nF: lev || storeys(A, bx, bz), rf: measured(bx, bz, ang), ...sides(P) });
       edges(P, 6, (x, z) => exclPush(x, z, 5));
     }
-    for (let j = blds.length - 1; j >= 0; j--) { const b = blds[j]; if (b.kind === 1) continue;
+    for (let j = blds.length - 1; j >= 0; j--) { const b = blds[j], lopa = b.kind === 1;   // (lopa: a shed of a few metres: boards, a door, a sheet roof; the shared builder gave it a market stall's bright tarpaulin)
       const A = b.L * b.W, c = Math.cos(b.ang), s = Math.sin(b.ang), w = b.L >= b.W, at = (u, v) => [b.x + c * u * b.L - s * v * b.W, b.z + s * u * b.L + c * v * b.W];
-      REST.push({ P: [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)], A, nF: A < SMALL_A ? 1 : b.h > 0 ? Math.min(8, Math.max(2, Math.round(b.h / 3))) : storeys(A, b.x, b.z), rf: measured(b.x, b.z, b.ang),
+      REST.push({ lopa, P: [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)], A, nF: lopa || A < SMALL_A ? 1 : b.h > 0 ? Math.min(8, Math.max(2, Math.round(b.h / 3))) : storeys(A, b.x, b.z), rf: lopa ? null : measured(b.x, b.z, b.ang),
         L: w ? b.L : b.W, W: w ? b.W : b.L, a2: w ? b.ang : b.ang + Math.PI / 2, x: b.x, z: b.z }); blds.splice(j, 1); }
     return r;
   };
@@ -157,6 +157,15 @@
       quad(pt(u0, y, D - 0.06), pt(u1, y, D - 0.06), pt(u1, y + 1, D - 0.06), pt(u0, y + 1, D - 0.06), back, mul(col, 0.6), mul(col, 0.8), BOARD, 0, w, 0, 0.33);
       for (const [u, q] of [[u0, -1], [u1, 1]]) quad(pt(u, y - 0.18, 0), pt(u, y - 0.18, D), pt(u, y + 1, D), pt(u, y + 1, 0), [side[0] * q, 0, side[2] * q], lo, col, BOARD, 0, D / BAY, 0, 0.36);
       st.balconies++; };
+    const shed = (h) => { const R = rng(Math.round(h.x * 10) * 3571 ^ Math.round(h.z * 10) * 6833), c = Math.cos(h.a2), s = Math.sin(h.a2), key = Math.floor(h.x / 220) + ',' + Math.floor(h.z / 220), p = (u, v, y) => [h.x + c * u - s * v, y, h.z + s * u + c * v], dir = (u, v) => [c * u - s * v, 0, s * u + c * v];
+      m = cells.get(key); if (!m) cells.set(key, m = { P: [], N: [], C: [], U: [], I: [], near: false }); m.near = m.near || vrDist(h.x, h.z) < (low ? 60 : NEAR); CR.block(h.x, h.z, h.L + 1, h.W + 1, h.a2);
+      const g = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([u, v]) => caGround(h.x + c * u * h.L - s * v * h.W, h.z + s * u * h.L + c * v * h.W)), hi = Math.max(...g), lo = Math.min(...g), top = hi + 2.3, tm = vary([0.92, 0.86, 0.8], R, 0.14), rf = vary(SHED[Math.floor(R() * 3)], R, 0.08), t1 = Math.min(1, (top - lo + 0.3) / FL);
+      const H = [h.L / 2, h.W / 2];   // (weathered boards down to the ground; the door in the long side that faces down the slope, a small window beside it)
+      for (const q of [-1, 1]) { quad(p(-H[0], q * H[1], lo - 0.3), p(H[0], q * H[1], lo - 0.3), p(H[0], q * H[1], top), p(-H[0], q * H[1], top), dir(0, q), mul(tm, 0.72), mul(tm, 0.95), BOARD, 0, h.L / BAY, 0, t1); quad(p(q * H[0], -H[1], lo - 0.3), p(q * H[0], H[1], lo - 0.3), p(q * H[0], H[1], top), p(q * H[0], -H[1], top), dir(q, 0), mul(tm, 0.72), mul(tm, 0.95), BOARD, 0, h.W / BAY, 0, t1); }
+      const q = g[0] + g[1] < g[2] + g[3] ? -1 : 1, y = (q < 0 ? Math.max(g[0], g[1]) : Math.max(g[2], g[3])) + 0.05, dk = mul(tm, 0.5), pn = (u0, u1, y0, y1, o, col, row) => quad(p(u0, q * (H[1] + o), y0), p(u1, q * (H[1] + o), y0), p(u1, q * (H[1] + o), y1), p(u0, q * (H[1] + o), y1), dir(0, q), mul(col, 0.9), col, row, 0, (u1 - u0) / BAY, 0, 0.8), d0 = -H[0] * 0.55, dH = Math.min(1.95, top - y - 0.12);
+      pn(d0 - 0.09, d0 + 1.09, y, y + dH + 0.08, 0.02, mul(tm, 1.15), PLAIN); pn(d0, d0 + 1, y, y + dH, 0.05, dk, BOARD);
+      if (d0 + 2.3 < H[0] - 0.2) { pn(d0 + 1.45, d0 + 2.25, y + 0.9, y + 1.6, 0.02, mul(tm, 1.15), PLAIN); pn(d0 + 1.52, d0 + 2.18, y + 0.97, y + 1.53, 0.05, [0.12, 0.14, 0.16], PLAIN); }
+      gabled(h, top, rf, BOARD, mul(tm, 0.95)); };
     const house = (h) => { const R = rng(Math.round(h.x * 10) * 3571 ^ Math.round(h.z * 10) * 6833), P = area(h.P) < 0 ? h.P.slice().reverse() : h.P, n = P.length, gr = [], key = Math.floor(h.x / 220) + ',' + Math.floor(h.z / 220);
       const near = vrDist(h.x, h.z) < (low ? 60 : NEAR) + h.L / 2; m = cells.get(key); if (!m) cells.set(key, m = { P: [], N: [], C: [], U: [], I: [], near: false }); m.near = m.near || near; CR.block(h.x, h.z, h.L + 1, h.W + 1, h.a2);
       edges(P, 4, (x, z) => gr.push(caGround(x, z))); gr.sort((a, b) => a - b);
@@ -181,7 +190,7 @@
       box(g, h.x, y, h.z, h.L, 0.7, h.W, h.a2, CANOPY, FLAT);
       for (const u of [-0.36, 0.36]) for (const v of [-0.22, 0.22]) { const x = h.x + c * u * h.L - s * v * h.W, z = h.z + s * u * h.L + c * v * h.W, b = caGround(x, z); box(g, x, b - 0.3, z, 0.4, y - b + 0.3, 0.4, h.a2, POST); }
       st.canopy++; } else { house(h); st.big++; }
-    for (const h of REST) { house(h); st.small++; }
+    for (const h of REST) { if (h.lopa) { shed(h); st.sheds = (st.sheds || 0) + 1; } else { house(h); st.small++; } }
     const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true });
     for (const c of cells.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.U, 2)); g.setIndex(c.I);
       const q = new THREE.Mesh(g, mat); q.name = 'gudauriStavbe'; q.receiveShadow = true; q.castShadow = c.near; q.matrixAutoUpdate = false; root.add(q); st.verts += c.P.length / 3; st.cells++; }
