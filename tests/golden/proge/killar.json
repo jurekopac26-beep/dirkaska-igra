@@ -154,15 +154,15 @@
  "world": {
   "killar": {
    "meshes": 1609,
-   "verts": 1227320,
+   "verts": 1227682,
    "instances": 79219,
    "props": 92,
    "crowd": 143,
-   "world": "a46a9ec4",
+   "world": "ab8b7d61",
    "propsHash": "1497894e",
    "floor": "24231028/9604",
    "groups": {
-    "-:MeshLambertMaterial": "92481704",
+    "-:MeshLambertMaterial": "cd102b19",
     "-:MeshPhongMaterial": "6774a01a",
     "-:MeshBasicMaterial": "55ee6051",
     "klSence:MeshBasicMaterial": "d6e2b650",

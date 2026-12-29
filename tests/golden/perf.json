@@ -50,10 +50,10 @@
  },
  "katu": {
   "calls": 141,
-  "maxCalls": 168,
-  "kverts": 702,
-  "maxKverts": 867,
-  "jsMs": 0.91
+  "maxCalls": 167,
+  "kverts": 708,
+  "maxKverts": 864,
+  "jsMs": 0.87
  },
  "harju": {
   "calls": 160,
@@ -161,11 +161,11 @@
   "jsMs": 2.35
  },
  "kotor": {
-  "calls": 168,
-  "maxCalls": 187,
-  "kverts": 353,
-  "maxKverts": 460,
-  "jsMs": 3.94
+  "calls": 158,
+  "maxCalls": 198,
+  "kverts": 344,
+  "maxKverts": 514,
+  "jsMs": 2.54
  },
  "bikernieki": {
   "calls": 188,
@@ -245,11 +245,11 @@
   "jsMs": 2.67
  },
  "sepang": {
-  "calls": 154,
-  "maxCalls": 193,
-  "kverts": 332,
-  "maxKverts": 459,
-  "jsMs": 2.6
+  "calls": 155,
+  "maxCalls": 197,
+  "kverts": 336,
+  "maxKverts": 472,
+  "jsMs": 2.15
  },
  "lombok": {
   "calls": 176,
@@ -259,11 +259,11 @@
   "jsMs": 2.37
  },
  "buriram": {
-  "calls": 176,
-  "maxCalls": 222,
-  "kverts": 476,
-  "maxKverts": 564,
-  "jsMs": 1.99
+  "calls": 164,
+  "maxCalls": 216,
+  "kverts": 466,
+  "maxKverts": 557,
+  "jsMs": 1.08
  },
  "sakhir": {
   "calls": 168,
@@ -294,11 +294,11 @@
   "jsMs": 10.74
  },
  "killar": {
-  "calls": 135,
-  "maxCalls": 159,
-  "kverts": 371,
-  "maxKverts": 506,
-  "jsMs": 2.49
+  "calls": 136,
+  "maxCalls": 158,
+  "kverts": 373,
+  "maxKverts": 508,
+  "jsMs": 2.42
  },
  "luanda": {
   "calls": 119,
@@ -317,9 +317,9 @@
  "ghoufi": {
   "calls": 147,
   "maxCalls": 167,
-  "kverts": 197,
-  "maxKverts": 229,
-  "jsMs": 0.91
+  "kverts": 196,
+  "maxKverts": 228,
+  "jsMs": 1.61
  },
  "cusco": {
   "calls": 129,
@@ -373,9 +373,9 @@
  "mapileng": {
   "calls": 132,
   "maxCalls": 148,
-  "kverts": 501,
-  "maxKverts": 552,
-  "jsMs": 1.84
+  "kverts": 502,
+  "maxKverts": 558,
+  "jsMs": 1.38
  },
  "batangas": {
   "calls": 229,
@@ -431,14 +431,14 @@
   "maxCalls": 188,
   "kverts": 543,
   "maxKverts": 658,
-  "jsMs": 2.07
+  "jsMs": 1.41
  },
  "koror": {
-  "calls": 156,
-  "maxCalls": 198,
-  "kverts": 481,
-  "maxKverts": 662,
-  "jsMs": 2.46
+  "calls": 160,
+  "maxCalls": 201,
+  "kverts": 496,
+  "maxKverts": 663,
+  "jsMs": 2.28
  },
  "vaoala": {
   "calls": 130,
@@ -576,13 +576,13 @@
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 152,
+  "calls": 151,
   "maxCalls": 169,
   "kverts": 401,
-  "maxKverts": 450,
-  "seen": 1.3,
-  "seenTop": 2.5,
-  "jsMs": 3.79,
+  "maxKverts": 452,
+  "seen": 1.46,
+  "seenTop": 2.55,
+  "jsMs": 2.49,
   "quiet": 49
  },
  "newmap": {
