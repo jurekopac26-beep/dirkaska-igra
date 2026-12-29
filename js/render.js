@@ -8713,7 +8713,7 @@ const Render = (function () {
       m.visible = false; if (v.under[name]) v.under[name].visible = true; v.detDirty = true;
       const ch = Math.cos(h), sh = Math.sin(h), px = m.position.x, pz = m.position.z, wx = x + px * ch - pz * sh, wz = z + px * sh + pz * ch;
       for (let n = 0; n < 10; n++) particles.emit(wx, y + m.position.y, wz, c.vx * 0.6 + (Math.random() - 0.5) * 5, 1 + Math.random() * 3, c.vz * 0.6 + (Math.random() - 0.5) * 5, 0.9 + Math.random() * 0.5, 0.22, 0.16, 0.2, 0.2, 0.22, 0.9, 9, 0.7, y);
-      for (let n = 0; n < 6; n++) sparkP.emit(wx, y + m.position.y, wz, (Math.random() - 0.5) * 7, 1 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.25 + Math.random() * 0.25, 2.2, 3.2, 1, 0.8, 0.4, 0.9, 0, 0, y);
+      if (tearThin(c)) tearSparks(c, wx, y + m.position.y, wz, y, 4); else for (let n = 0; n < 6; n++) sparkP.emit(wx, y + m.position.y, wz, (Math.random() - 0.5) * 7, 1 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.25 + Math.random() * 0.25, 2.2, 3.2, 1, 0.8, 0.4, 0.9, 0, 0, y);
     }
   }
 
@@ -8771,9 +8771,19 @@ const Render = (function () {
   }
   // a part's or a wheel's bits (dark, some in the car's colour) and a spray of small sparks where it came off, a flash with the first of
   // the frame (n parts at once: each its share)
+  // tearThin: in Nova with the realistic crashes no flash and no glowing discs: tearSparks, a few thin streaks (as thinSparks) all round the tear
+  const tearThin = (c) => Core.TX.cv === 6 && c.phys === 'nova';
+  function tearSparks(c, x, y, z, gy, n) {
+    if (sparkP.mute) return;
+    for (let k = 0; k < n; k++) {
+      const a = rRnd() * Math.PI * 2, sp = 2.5 + rRnd() * 5, vx = Math.cos(a) * sp, vz = Math.sin(a) * sp, up = -1 + rRnd() * 4.5, l = 0.06 / Math.hypot(sp, up), T = 0.18 + rRnd() * 0.17, g = 0.78 + rRnd() * 0.14, sz = 0.13 + rRnd() * 0.05;
+      for (let i = 0; i < 4; i++) sparkP.emit(x - vx * l * i, y - up * l * i, z - vz * l * i, c.vx * 0.5 + vx, up, c.vz * 0.5 + vz, T, sz * (1 - 0.13 * i), sz * 0.6, 1, g - 0.1 * i, 0.45 - 0.1 * i, 1 - 0.15 * i, 10, 2, gy);
+    }
+  }
   function kitBits(c, wx, wy, wz, y, n) {
     const k = Math.max(1, Math.abs(n || 1)), nb = Math.max(4, Math.round(14 / Math.sqrt(k))), ns = Math.max(2, Math.round(10 / k)), pc = colArr(c.color);
     for (let i = 0; i < nb; i++) { const q = i < nb * 0.65 ? [0.2, 0.2, 0.22] : pc; particles.emit(wx, wy, wz, c.vx * 0.6 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.6 + (rRnd() - 0.5) * 5, 0.9 + rRnd() * 0.5, 0.22, 0.16, q[0], q[1], q[2], 0.9, 9, 0.7, y); }
+    if (tearThin(c)) { tearSparks(c, wx, wy, wz, y, Math.max(1, Math.round(5 / k))); return; }
     for (let i = 0; i < ns; i++) { const a = rRnd() * Math.PI * 2, sp = 3 + rRnd() * 6; sparkP.emit(wx, wy, wz, c.vx * 0.5 + Math.cos(a) * sp, 1.5 + rRnd() * 3.5, c.vz * 0.5 + Math.sin(a) * sp, 0.25 + rRnd() * 0.3, 0.7, 0.18, 1, 0.8 + rRnd() * 0.15, 0.32, 1, 11, 1.2, y); }
     if (!(n < 0) && !XC.dust) sparkP.emit(wx, wy, wz, c.vx * 0.5, 0.4, c.vz * 0.5, 0.14, 2.6, 3.4, 1, 0.82, 0.45, 0.85, 0, 0, y);   // (a bright flash: not in Razbijanje · nov način, the user's)
   }
@@ -10897,7 +10907,7 @@ const Render = (function () {
     m.position.set(wx - sh * sd * out - c.vx * 0.02, y - lo + 0.005, wz + ch * sd * out - c.vz * 0.02); m.rotation.y = rRnd() * Math.PI * 2;
     if (!v.kit && !c.isPlayer) m.userData.xMc = inner;   // (a rival's of the old model: into one mesh with the others in a pile-up, xMBuild)
     if (m.userData.xMc && xLtOn) { m.userData.xMB = inner; xGround.push(m); xGroundCap(); xMBuild(); } else { scene.add(m); xGround.push(m); xGroundCap(); }
-    for (let k = 0; k < 6; k++) sparkP.emit(wx, y + cen[1], wz, (rRnd() - 0.5) * 5, 1 + rRnd() * 2, (rRnd() - 0.5) * 5, 0.25 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, y);
+    if (tearThin(c)) tearSparks(c, wx, y + cen[1], wz, y, 3); else for (let k = 0; k < 6; k++) sparkP.emit(wx, y + cen[1], wz, (rRnd() - 0.5) * 5, 1 + rRnd() * 2, (rRnd() - 0.5) * 5, 0.25 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, y);
   }
   // a pile-up (xLtCut): a rival's mirror of the old model (its paint's clone, a draw of its own each) put on the road into one mesh with
   // the others (xMB: their triangles where they lie, each one's colour in its vertices, one clone of the paint for them all: the same look)

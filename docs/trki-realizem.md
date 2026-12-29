@@ -3294,6 +3294,8 @@ Presledek (−) ali prekrivanje (+) **narisanih** karoserij v cm:
 | 0,6 s | −75 | **−5** | −61 | narazen |
 | 1,0 s | −93 | **−4** | −96 | narazen |
 
+Pri drugih hitrostih (v bok s 40, 100 in 130 km/h; čelno 60 v 60 naravnost in z zamikom 0,85 m) je največje prekrivanje narisanih karoserij 2 cm (v bok s 130), sicer je med njima vedno vrzel.
+
 **Dolgo porivanje v zadnji del boka** (60 km/h, približevanje 6 m/s; 27 → 40°) je smiselno. Prvi udarec (povprečno 25 kN ali 2,8 g v desetinki sekunde) avto zasuka za 30° in gume ga ujamejo. Nato se zasukani avto spet prime in zapelje pred nos porivajočega, ki v preizkusu ves čas drži plin in volan vanj: drugi pravi udarec doda 9°. En sam udarec da 30° (na M4 27°). Pri 8 m/s je zasuk zdaj manjši (60 → 39°), pri 80–160 km/h je razlika do 6°. Vse je v mejah odločitve `699-trki-vogal` (C).
 
 **Veriga, stoječi avto, razlika v masi** (M4 → zdaj; »korak« je največja sprememba hitrosti v 1/120 s):
@@ -3324,6 +3326,10 @@ Presledek (−) ali prekrivanje (+) **narisanih** karoserij v cm:
 | tovornjak pritiska avto ob ograjo | 28/0 → 3/0 | 32 → 22 | 2 → 2 | 1,0/0 → 0,5/0,6 |
 
 Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prosti pari (20 primerov iz `posnetek.js`) so do zadnje številke enaki kot brez tega popravka.
+
+**Kako se igralec izvleče.** Vzvratno iz vseh petih zagozdenih trkov (v bok s 70 km/h: v 4,5 s 14 m stran, 29 km/h). S polnim plinom naprej pri naletu odpeljeta skupaj, pri čelnem drugega rine nazaj; stoječega avta v bok ne premakne, ker njegove štiri gume držijo toliko, kolikor da pogon.
+
+**Viseči in odpadli deli.** Po enem samem trku ne obvisi in ne odpade noben kos, ne zdaj ne na M4 (20 primerov). Škoda predela je po čelnem trku 60 v 60 km/h 0,12, v bok s 70 km/h 0,07; odbijač obvisi pri 0,30, pokrov pri 0,47, maska in zadek pa sploh šele, ko je avto 70 % poškodovan (odločitev uporabnika 14. 12., `docs/igra.md`, »Luči in maska«). Zato tu ni nič spremenjeno. Nad 70 % se viseči pokrov, odprta vrata in odpadli kosi ujemajo z globljo zmečkanino. Popravljene so samo iskre ob odtrganem kosu (`kitBits`): prej svetle krogle do 0,7 m, zdaj drobne črtice kot pri udarcu (`tearSparks`; samo Nova in Realistična).
 
 **Tekmec po trku** (vozi ga igra; Spa, 8 m/s v zadnji vogal pri 212 km/h): zdrsne za okoli 30°, odvzame plin, v sekundi drsenje ujame, zaniha 5° na drugo stran in pelje naprej (212 → 201 km/h). Pri 4 m/s se zasuka za 8–11° in pelje naprej. To je že bilo dobro in ni spremenjeno.
 
