@@ -250,11 +250,11 @@
         '    kE = ( kO.x * kGv * 1.5 + kO.y * ( 1.0 - kGv ) * 1.1 ) * ( 1.0 - 0.85 * pkW );',
         '    if ( pkSt > 0.01 ) {',
         '      vec3 kN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float kWx = smoothstep( 0.35, 0.65, abs( kN.x ) / ( abs( kN.x ) + abs( kN.z ) + 1e-4 ) );',
-        '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ); vec4 kT = kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',
-        '      float kFa = smoothstep( 35.0, 100.0, 1.0 / gl_FragCoord.w ); if ( kFa > 0.02 ) kT = mix( kT, texture2D( uKC, ( kWx < 0.5 ? kU : kV ) * 0.19 + 0.37 ), kFa * 0.85 );',   // (far off the beds of a whole face, five times as large: the 10 m tile's repeats showed as rows of dots)
+        '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ), kUV = mix( kU, kV, step( 0.5, kWx ) ); vec4 kT = kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',   // (kUV by step, not by a condition: a neighbouring pixel outside the rock must have it too, or the picture's level is undefined at the edge)
+        '      float kFa = smoothstep( 35.0, 100.0, 1.0 / gl_FragCoord.w ); if ( kFa > 0.02 ) kT = mix( kT, texture2D( uKC, kUV * 0.19 + 0.37 ), kFa * 0.85 );',   // (far off the beds of a whole face, five times as large: the 10 m tile's repeats showed as rows of dots)
         '      float kSt = smoothstep( 0.3, 0.62, pkSt + ( kT.g - 0.55 ) * 0.5 + ( kP.g - 0.49 ) * 1.1 ), kEr = 0.0;',   // (the blocks that stand out come through the grass first)
         hi ? '#if NUM_DIR_LIGHTS > 0\n' +
-          '      vec2 kW = kWx < 0.5 ? kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 : kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036; if ( KSUN ) kEr = ( 1.0 - uKw ) * ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kWx < 0.5 ? kU : kV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
+          '      vec2 kW = mix( kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036, kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036, step( 0.5, kWx ) ); if ( KSUN ) kEr = ( 1.0 - uKw ) * ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kUV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
         '      kC = mix( kC, mix( kVc, vec3( 0.49, 0.43, 0.375 ), 0.35 ) * mix( vec3( 0.93, 0.97, 1.04 ), vec3( 1.07, 1.02, 0.94 ), kT.r ) * kT.r * 2.0, kSt ); kC = mix( kC, dot( kC, vec3( 0.3, 0.5, 0.2 ) ) * vec3( 1.03, 1.0, 0.96 ), 0.55 * uKw * kSt ); kE = mix( kE, kEr * ( 1.0 - 0.85 * pkW ), kSt );',
         '    }',
         '    pkE = kE; kC = mix( kC, kVc, pkW );',   // (snow keeps World's look)

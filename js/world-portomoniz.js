@@ -435,8 +435,9 @@
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;').replace('#include <color_fragment>', ['#include <color_fragment>',
         'diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.895, 0.92, 0.94 ), smoothstep( 0.6, 0.8, min( vColor.r, min( vColor.g, vColor.b ) ) ) );',
         '{ float pmL = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.955, 1.0, 1.065 ) * pmL, 0.8 );',
-        '  float pmK = smoothstep( 0.2, 0.42, vPmW.x ); if ( pmK > 0.0 ) {',
-        '    vec2 pmU = vec2( vPmW.z < 0.5 ? vUv.x * 0.625 : vUv.y * 0.625 + 0.37, ' + snow[0] + ' * 0.0625 ); vec3 pmF = texture2D( pmRk, pmU ).rgb; float pmQ = texture2D( pmRk, pmU * vec2( 0.31, 0.17 ) + 0.4, 2.0 ).r;',
+        '  float pmK = smoothstep( 0.2, 0.42, vPmW.x ); vec2 pmU = vec2( vPmW.z < 0.5 ? vUv.x * 0.625 : vUv.y * 0.625 + 0.37, ' + snow[0] + ' * 0.0625 );',   // (before the condition: at its edge the neighbouring pixels must know it too, or the picture's level is undefined)
+        '  if ( pmK > 0.0 ) {',
+        '    vec3 pmF = texture2D( pmRk, pmU ).rgb; float pmQ = texture2D( pmRk, pmU * vec2( 0.31, 0.17 ) + 0.4, 2.0 ).r;',
         '    vec3 pmC = mix( vec3( 0.4, 0.41, 0.425 ), vec3( 0.4, 0.38, 0.35 ), pmF.g ) * ( 0.55 + 1.35 * pmF.r );',
         '    float pmS = smoothstep( 0.3, 0.68, pmF.r + pmF.b * 0.25 + ( pmQ - 0.45 ) * 1.6 - ( vPmW.x - 0.4 ) * 0.5 );',
         '    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pmC, vec3( 0.72, 0.765, 0.83 ) * ( 0.8 + 0.3 * pmF.r ), pmS ), pmK ); } }'].join('\n'))

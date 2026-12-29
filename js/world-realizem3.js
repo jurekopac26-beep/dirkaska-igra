@@ -157,21 +157,25 @@
       '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',
       '  vK3t = vec4( mix( color, vec3( 0.34, 0.36, 0.255 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), d ); }'].join('\n')); };
   const K3_COMMON = [
-    'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0;',
-    // the ground: q metres on the plan, c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants
-    'vec3 k3Soil( vec2 q, float c, float d, vec3 bare, vec3 plant ) {',
-    '  float fr = smoothstep( 26.0, 100.0, d ), t = 1.04 - c * 1.1; vec2 qa = q / 12.0, qb = vec2( - q.y, q.x ) / 47.0 + 0.37, qg = q / 6.0; vec4 a = vec4( 0.5 );',
-    '  if ( fr < 0.99 ) a = texture2D( k3Fy, qa ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, qb ), fr );',
+    'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0; vec2 k3Ua, k3Ub, k3Ug, k3R0, k3R1, k3B0, k3B1;',
+    // where the pictures are read (q metres on the ground, p metres on the rock): called before any condition, for every pixel. A coordinate made inside one has no
+    // value in the pixels beside it that skip the condition, so the picture's level there was anybody's guess: a stray light or dark dot, another one every frame
+    'void k3SoilAt( vec2 q ) { k3Ua = q / 12.0; k3Ub = vec2( - q.y, q.x ) / 47.0 + 0.37; k3Ug = q / 6.0; }',
+    'void k3RockAt( vec2 p ) { k3R1 = p / 16.0; k3R0 = p / 14.0; k3B1 = vec2( p.x + p.y * 0.2, p.y ) / 83.0 + 0.23; k3B0 = vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31; }',
+    // the ground: c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants
+    'vec3 k3Soil( float c, float d, vec3 bare, vec3 plant ) {',
+    '  float fr = smoothstep( 26.0, 100.0, d ), t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
+    '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
-    '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, qg ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
+    '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
     '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g );',   // (the palest plants are silvery, not white; and none is a lawn's green)
     '  return mix( bare, pl, p );',
     '}',
-    // the rock: p metres along the face and up it, warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
-    'vec3 k3Rock( vec2 p, float warm, bool one ) {',
-    '  vec2 a1 = p / 16.0, a0 = p / 14.0, b1 = vec2( p.x + p.y * 0.2, p.y ) / 83.0 + 0.23, b0 = vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31; vec4 a, b = vec4( 0.5 );',
-    '  if ( warm > 0.5 ) a = texture2D( k3Sa, a1 ); else a = texture2D( k3Gr, a0 );',
-    '  if ( ! one ) { if ( warm > 0.5 ) b = texture2D( k3Sa, b1 ); else b = texture2D( k3Gr, b0 ); }',
+    // the rock: warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
+    'vec3 k3Rock( float warm, bool one ) {',
+    '  vec4 a, b = vec4( 0.5 );',
+    '  if ( warm > 0.5 ) a = texture2D( k3Sa, k3R1 ); else a = texture2D( k3Gr, k3R0 );',
+    '  if ( ! one ) { if ( warm > 0.5 ) b = texture2D( k3Sa, k3B1 ); else b = texture2D( k3Gr, k3B0 ); }',
     '  k3Al = a.a; return a.rgb * 2.0 * mix( vec3( 1.0 ), b.rgb * 2.0, 0.5 );',
     '}'].join('\n');
   // in the rain: water running down the face below its joints and ledges, darker: in about half the 2.4 m columns a streak 0.2-1 m wide,
@@ -187,11 +191,12 @@
   const k3Uni = (sh, K3W) => { const t = K3W.maps; sh.uniforms.k3Wet = K3W; ['k3Gr', 'k3Sa', 'k3Fy', 'k3Mz', 'k3Gv'].forEach((n, k) => { sh.uniforms[n] = { value: t[k] }; }); };
   // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 3, uv = metres of rock / 10)
   const K3_GROUND = [
-    'float k3D = vK3t.w, k3S = 0.0; vec2 k3P = vUv * 10.0; k3St = min( vK3a.x, 1.0 ); vec3 k3C;',
-    'if ( vK3a.x > 1.5 ) k3C = vColor * k3Rock( k3P, vK3a.w, true );',
-    'else { vec3 so = vec3( 0.0 ), ro = so; float af = 0.5; vec2 q = k3P; k3P = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - q.y : q.x, vK3a.y );',   // (one face, one projection: two blended draw a lattice; along +x or +z the painted sun falls from the side the real one does)
-    '  if ( k3St < 0.97 ) { if ( vK3n.y < 0.62 ) q = k3P; so = k3Soil( q, vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
-    '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( k3P + vec2( 0.0, 0.5 * sin( k3P.x * 0.045 ) ), vK3a.w, false ); k3St = smoothstep( 0.5, 0.68, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
+    'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = min( vK3a.x, 1.0 ); vec3 k3C;',
+    'k3SoilAt( vK3n.y < 0.62 ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
+    'if ( vK3a.x > 1.5 ) k3C = vColor * k3Rock( vK3a.w, true );',
+    'else { vec3 so = vec3( 0.0 ), ro = so; float af = 0.5;',   // (one face, one projection: two blended draw a lattice; along +x or +z the painted sun falls from the side the real one does)
+    '  if ( k3St < 0.97 ) { so = k3Soil( vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
+    '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( vK3a.w, false ); k3St = smoothstep( 0.5, 0.68, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
     '  k3C = mix( so, ro, k3St ); }',
     '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.66 ), vec3( 1.2, 1.02, 0.72 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
     'if ( k3Wet > 0.0 ) { if ( k3St > 0.03 ) k3S = k3Streak( k3P, k3D ); k3C *= 1.0 - k3Wet * mix( ' + k3f(K3_WET.slope) + ', mix( ' + k3f(K3_WET.granite) + ', ' + k3f(K3_WET.sand) + ', vK3a.w ) + ' + k3f(K3_WET.streak) + ' * k3S, k3St ); }',
@@ -215,9 +220,9 @@
      (userData.k3Wall): masonry along their own uv (metres / 10). */
   const K3_VERGE = [
     'float k3M = 1.0 - smoothstep( 0.35, 0.55, abs( normalize( vK3n.xyz ).y ) ); vec2 q = vUv * 10.0; vec3 k3C = vec3( 0.0 );',
-    'vec2 qs = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - q.y : q.x, vK3a.y );',
-    'if ( k3M < 0.99 ) k3C = k3Soil( abs( vK3n.y ) < 0.62 ? qs : q, vK3a.z, vK3t.w, vColor, vK3t.rgb );',
-    'if ( k3M > 0.01 ) k3C = mix( k3C, vColor * texture2D( k3Mz, qs / 4.0 ).rgb * 2.0, k3M );',
+    'vec2 qs = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - q.y : q.x, vK3a.y ), qz = qs / 4.0; k3SoilAt( abs( vK3n.y ) < 0.62 ? qs : q );',
+    'if ( k3M < 0.99 ) k3C = k3Soil( vK3a.z, vK3t.w, vColor, vK3t.rgb );',
+    'if ( k3M > 0.01 ) k3C = mix( k3C, vColor * texture2D( k3Mz, qz ).rgb * 2.0, k3M );',
     'diffuseColor.rgb *= k3C * ( 1.0 - ' + k3f(K3_WET.verge) + ' * k3Wet );'].join('\n');
   const wetVerge = (out, K3W) => {
     const grit = World.api && World.api.vrGritTex ? World.api.vrGritTex() : null, seen = new Set(); if (!grit || !out.root) return 0;
@@ -247,7 +252,8 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
           .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_COLOR\nvK3n.w = smoothstep( 1.1, 1.24, vColor.g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, vColor.g / max( vColor.r, 0.01 ) );\n#else\nvK3n.w = 0.0;\n#endif');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n; uniform sampler2D k3Fy;')
-          .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( vK3n.w > 0.01 ) { vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0;',
+          .replace('#include <color_fragment>', ['#include <color_fragment>', 'vec3 k3m = abs( vK3n.xyz ); vec2 k3q = k3m.y > max( k3m.x, k3m.z ) * 0.8 ? vOuW.xz : k3m.x > k3m.z ? vOuW.zy : vOuW.xy;',   // (before the condition: at its edge the neighbouring pixels must know it too, or the picture's level is undefined)
+            'if ( vK3n.w > 0.01 ) { vec3 a = texture2D( k3Fy, k3q / 5.2 ).rgb * 2.0;',
             '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) );',
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
             '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); }'].join('\n'));

@@ -404,7 +404,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     {
       if ( vUv.x > 0.75 && vUv.y > 0.5 ) {   // (the stone's cell only: the rest, nearly all of it leaves and grass, needs no face's direction)
         vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
-        vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
+        vec2 isU = mix( vIsK.xz, mix( vIsK.zy, vIsK.xy, step( isN.x, isN.z ) ), step( isN.y, 1.5 * max( isN.x, isN.z ) ) ) * 0.5;   // (by step, not by a condition: a neighbouring pixel outside the cell must have it too, or the picture's level is undefined at the edge)
         vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
     }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
     };
