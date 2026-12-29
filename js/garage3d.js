@@ -8662,19 +8662,21 @@ const Garage3D = (function () {
       const bsc = new V3().setFromMatrixScale(BW), Msc = new THREE.Matrix4().makeScale(bsc.x, bsc.y, bsc.z), RZ0 = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
       const RG = GLW.rot(el, RZ0), lng = (q, r) => { const e = RG.elements; return Math.abs(e[r]) * q.hs.x + Math.abs(e[4 + r]) * q.hs.y + Math.abs(e[8 + r]) * q.hs.z; };   // (half its length lying: r 0 along x, 2 along z)
       const RZ = new THREE.Matrix4().makeRotationY(VOZ ? (lng(np, 2) > lng(np, 0) ? Math.PI / 2 : 0) : Math.atan2(DRW.dir.x, DRW.dir.z)).multiply(RG).multiply(Msc);   // (on the trolley: its long side along the deck)
-      // (a lamp on the trolley lies as it would by itself: its thinnest way up and the lens up, its long side along the deck)
-      const lie = (q) => {
-        const V = [], I = new THREE.Matrix4(), s = TAIL.on(el) ? -1 : 1; q.o.updateMatrixWorld(true); I.copy(q.o.matrixWorld).invert().premultiply(Msc);
+      // (on the trolley a part lies on the deck itself, by its own points; a lamp as it would by itself: its thinnest way up and the lens up,
+      // its long side along the deck)
+      const LY = el === 'zarometi' || TAIL.on(el), lie = (q) => {
+        const V = [], I = new THREE.Matrix4(), s = TAIL.on(el) ? -1 : 1; q.o.updateMatrixWorld(true); I.copy(q.o.matrixWorld).invert();
         q.o.traverse((m) => { const A = m.isMesh && m.geometry.attributes.position, W4 = A && I.clone().multiply(m.matrixWorld); for (let i = 0; A && i < A.count; i++) V.push(new V3().fromBufferAttribute(A, i).applyMatrix4(W4)); });
         const span = (d) => { let a = 1e9, b = -1e9; for (const p of V) { const t = p.dot(d); if (t < a) a = t; if (t > b) b = t; } return [a, b, b - a]; };
+        const at = (R) => { for (const p of V) p.applyMatrix4(R); const X = span(new V3(1, 0, 0)), Yy = span(UP), Z = span(new V3(0, 0, 1)); return { M: Tm(new V3(-(X[0] + X[1]) / 2, -Yy[0], -(Z[0] + Z[1]) / 2)).multiply(R), h: Yy[2] }; };
+        if (!LY) return at(RZ);
         const dir = (y, p) => new V3(Math.cos(y) * Math.cos(p) * s, Math.sin(p), Math.sin(y) * Math.cos(p)); let bs = 1e9, Y = 0, P = 0.5;
         for (const [st, n] of [[0.2, 6], [0.05, 3]]) { const y0 = Y, p0 = P; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const y = y0 + i * st, p = p0 + j * st, w = span(dir(y, p))[2]; if (w < bs - 1e-4) { bs = w; Y = y; P = p; } } }
-        const up = new THREE.Quaternion().setFromUnitVectors(dir(Y, P), UP); for (const p of V) p.applyQuaternion(up);
-        let bz = 1e9, yw = 0; for (let a = 0; a < Math.PI; a += Math.PI / 24) { const w = span(new V3(Math.sin(a), 0, Math.cos(a)))[2]; if (w < bz - 1e-4) { bz = w; yw = -a; } }
-        const Ry = new THREE.Matrix4().makeRotationY(yw); for (const p of V) p.applyMatrix4(Ry); const X = span(new V3(1, 0, 0)), Yy = span(UP), Z = span(new V3(0, 0, 1));
-        return { M: Tm(new V3(-(X[0] + X[1]) / 2, -Yy[0], -(Z[0] + Z[1]) / 2)).multiply(Ry).multiply(new THREE.Matrix4().makeRotationFromQuaternion(up)).multiply(Msc), h: Yy[2] };
+        const up = new THREE.Quaternion().setFromUnitVectors(dir(Y, P), UP), iu = up.clone().invert();
+        let bz = 1e9, yw = 0; for (let a = 0; a < Math.PI; a += Math.PI / 24) { const w = span(new V3(Math.sin(a), 0, Math.cos(a)).applyQuaternion(iu))[2]; if (w < bz - 1e-4) { bz = w; yw = -a; } }
+        return at(new THREE.Matrix4().makeRotationY(yw).multiply(new THREE.Matrix4().makeRotationFromQuaternion(up)).multiply(Msc));
       };
-      const LY = VOZ && (el === 'zarometi' || TAIL.on(el)), lay = (q) => LY && lie(q) || { M: Tm(new V3(0, GLW.hv(el, q), 0)).multiply(RZ), h: 2 * GLW.hv(el, q) }, LN = lay(np), LO = lay(lampO);
+      const lay = (q) => VOZ ? lie(q) : { M: Tm(new V3(0, GLW.hv(el, q), 0)).multiply(RZ), h: 2 * GLW.hv(el, q) }, LN = lay(np), LO = lay(lampO);
       const F_D = Tm(DN.p.clone().addScaledVector(UP, 0.002)).multiply(LN.M);
       let F_C = Tm(DO.p.clone().addScaledVector(UP, 0.002)).multiply(LO.M);
       const onDeck = (q, F) => { if (q.parent) q.parent.remove(q); cart.add(q); q.matrixAutoUpdate = false; q.matrix.copy(F).premultiply(Tm(new V3(-PK[0], 0, -PK[1]))); q.matrixWorldNeedsUpdate = true; };   // (as F with the trolley at its stop)

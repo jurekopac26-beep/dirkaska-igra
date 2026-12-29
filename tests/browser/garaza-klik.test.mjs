@@ -20,6 +20,8 @@
 //     part are seen whole; on a low upright one the car beside the open choices is as big as on the old page, and nothing lies on it.
 //  9. In English the names of the parts, their groups and their choices are English. A lamp has the four kinds its drawer had, each with its own
 //     price. When a fitting show begins, the outline and the dimming are gone and stay away until it is over.
+// 10. The show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms
+//     change it for the old one and the trolley takes that away; both lie on its deck, a lamp flat.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
 // @run 390 s
@@ -278,5 +280,22 @@ const size = async (w, h) => { await page.setViewportSize({ width: w, height: h 
   const F = await page.evaluate(async () => { const S = __garage.S, G = Garage3D, K = GarageKlik, out = []; for (const [el, k, whole] of [['platisca', 6, false], ['krilo', 7, false], ['zavore', 6, true]]) { S.money = 5e6; __garage.render(); K.open(el); if (whole && !K.M.st.odprt) K.M.meni(); await __adv(0.5); const before = !!__lit(); K.M.izberi(k); await __adv(0.3); K.M.kupi();
       const o = { el, before, busy: G.busy, frames: 0, lit: 0 }; while (G.busy && o.frames < 900) { o.frames++; if (__lit() || G._dbg.dim) o.lit++; await __adv(0.1, 0.1); } o.fits = K.P.has(el) === k; await __adv(0.3); o.after = !!__lit(); out.push(o); K.back(); K.back(); } return out; });
   T.check('a fitting show: the outline and the dimming go when it begins, stay away all through it and come back after it', F.every(o => o.busy && o.frames > 5 && !o.lit && o.fits) && F[0].before && F[0].after && F[1].after, J(F)); }   // (no wing on the car: nothing to outline before it; with the menu open the outline is only a flash)
+// 10. A show at the brakes, the lamps and what is glued on the body: the trolley brings the very part, the two arms change it for the old one, the trolley takes that
+// away. No grey case in the arms; a part on the trolley lies on its deck, over the deck, a lamp flat.
+{ await size(412, 915); const V = await page.evaluate(async () => { const g = __garage, S = g.S, G = Garage3D, D = G._dbg, K = GarageKlik, out = [], v = new THREE.Vector3(), n2 = (x) => +x.toFixed(3);
+    const deck = () => { const R = D.CART.root; R.updateMatrixWorld(true); return R.children.slice(1).map(o => { const a = [9, 9, 9], b = [-9, -9, -9];
+      o.traverse(m => { const A = m.isMesh && m.geometry.attributes.position; for (let i = 0; A && i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(m.matrixWorld).sub(R.position).toArray().forEach((x, j) => { a[j] = Math.min(a[j], x); b[j] = Math.max(b[j], x); }); } });
+      return { low: n2(a[1] - D.CART.deck), high: n2(b[1] - a[1]), long: n2(Math.max(b[0] - a[0], b[2] - a[2])), off: n2(Math.max(Math.abs(a[0] + b[0]) / D.CART.L, Math.abs(a[2] + b[2]) / D.CART.W)) }; }); };
+    for (const [id, els] of [['levs', ['celjusti', 'nalepke', 'zavore', 'luc_pod_avtom', 'zarometi', 'zadnje_luci']], ['muscle', ['zavore', 'luc_pod_avtom']]]) {
+      K.back(); K.back(); if (S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.25); S.cars[id].own = true;
+      for (const el of els) { S.money = 5e6; g.render(); K.open(el); if (!K.M.st.odprt) K.M.meni(); await __adv(0.3);
+        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k) && !K.P.zaklenjen(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
+        while (G.busy && o.t < 25) { await __adv(0.05, 0.05); o.t = n2(o.t + 0.05); if (!o.new && has('cart.parked') && !has('old.out')) o.new = deck(); if (!o.old && has('pod.back') && D.cart.on) o.old = deck(); }
+        const L = D.FIT.log.map(x => x.step), s = D.FIT.log.find(x => x.step === 'swap') || {}, i = (x) => L.indexOf(x), W = ['cart.in', 'cart.parked', 'old.out', 'swap', 'fit', 'pod.back'].map(i);
+        o.real = s.old === 'real' && !!s.pod; o.log = L.join(); o.order = W.every((x, j) => x >= 0 && (!j || x > W[j - 1])); o.fits = K.P.has(el) === q.k; o.away = !D.cart.on && !G._dbg.bridge.free; out.push(o); K.back(); K.back(); } }
+    return out; });
+  const lies = (L, lamp) => !!L && L.length > 0 && L.every(p => p.low >= 0 && p.low < 0.012 && p.off < 0.5 && (!lamp || p.high < p.long * 0.75));
+  T.check('a show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms change it for the old one', V.length === 8 && V.every(o => o.real && o.order && o.fits && o.away && o.t < 15), J(V.map(o => [o.at, o.t, o.real, o.order, o.fits, o.away])));
+  T.check('… and both lie on the trolley\'s deck, a lamp flat', V.every(o => lies(o.new, /zarometi|zadnje_luci/.test(o.at)) && lies(o.old, /zarometi|zadnje_luci/.test(o.at))), J(V.map(o => [o.at, o.new, o.old])).slice(0, 1800)); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();
