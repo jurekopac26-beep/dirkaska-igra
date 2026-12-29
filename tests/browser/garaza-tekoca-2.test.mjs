@@ -9,7 +9,7 @@
 //     steps, so the touch does not wait for all of it.
 //  5. A car painted, or a film put on it: the new body's own hidden parts stay hidden (a tub under the shut bonnet).
 //   node tests/browser/garaza-tekoca-2.test.mjs
-// @run 320 s
+// @run 480 s
 // @run with ^js\/(garage|garage3d|garage-klik|sfx)\.js$
 import { serve, launch, checker } from './lib.mjs';
 

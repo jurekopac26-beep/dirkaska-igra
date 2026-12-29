@@ -108,7 +108,7 @@ DESC_EN = ('A short rallycross track at the circuit in County Kildare in the eas
            'walls, a grandstand, a footbridge over the track, the pit garages, the tower by the line, the roads of the circuit\'s other '
            'layouts and a power line.')
 
-# ---- no pits: a rallycross race has no stops (the circuit's pit lane, right of the finish straight, and its garages stand as they are) ----
+# ---- the pits: the circuit's pit lane, right of the finish straight, as OSM maps it (def.pit, def.pitRow: in the template below) ----
 # grandstands [from, to, side, rows, roof, sections, orange, name]: none of the builder's (tiers along the barrier, following the bend). The
 # circuit's grandstand by the gravel right after the start is one straight building askew to the bend (OSM: left of the straight, 31 m
 # from the line): its OSM box goes into sk.stand, and the track's own world draws it where it stands (kdStand in js/world-kildare.js)
@@ -123,7 +123,8 @@ WALL_EASE, WALL_CUT = 48, (128.1, 140)
 def two(a, b, side, off, e): return [[a, round(a + WALL_CUT[1], 1), side, off, WALL_EASE], [round(a + WALL_CUT[0], 1), b, side, off, e]]
 # ... and the barriers on the insides of the tight bends ([from, to, side, metres past the edge, ease], game s: metres after the start line):
 # pulled in so that none folds back on itself (Core's barrier on the inside of a bend tighter than its offset; as js/tracks/sosnova.js)
-IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
+# [528, 566, 1, 11, 6]: the fence in front of the paddock's houses, 1 to 3.5 m clear of them (the user's answer of 25. 12. 2026; before, it ran through them)
+IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [528, 566, 1, 11, 6], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
 SECTORS = [300, 700]
 REAL_KM = 1.2
 LAPS = 8
@@ -366,7 +367,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Kildare, Ireland: the rallycross lap of the circuit in County Kildare, west of Dublin, clockwise, in its layout and scale as OpenStreetMap
   // maps it (the circuit's raceways with the rallycross's gravel): the start line on the finish straight, the double right on the gravel, the
   // fast left, the south straight, the west hairpin, the sharp right at the top of the link, the left onto the gravel, the gravel straight and
-  // the north hairpin onto the finish straight: %(km)s km on our line (1.2 km). No pits: a rallycross race has no stops.
+  // the north hairpin onto the finish straight: %(km)s km on our line (1.2 km). Pits as OpenStreetMap maps them (def.pit).
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/kildare/config.json: the lap's 12 raceways
   // in their one-way direction, clockwise); the three joints where it turns from one raceway onto another rounded to arcs (9-12 m), the
   // corners at its nodes (sigma 5 m); metres, x east, z south, origin = the start line.
@@ -387,9 +388,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const KD_H = [%(kh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xc4ccd2, sun: 0xfff1df, sunI: 0.94, sky: 0xa8bed2, gnd: 0x4b6c33, hemiI: 0.72, tint: [0.98, 1.0, 0.99], sat: 1.0, sunOff: [-62, 60, 76], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // the Irish midlands in summer: a soft, damp light, the sun from the south-west, cloud and haze over the green land
+    look: { fog: 0xc0c7cc, fogK: 0.8, sun: 0xf4eee4, sunI: 0.78, sky: 0xaab6c0, gnd: 0x4a6a34, hemiI: 0.84, tint: [0.98, 1.0, 1.0], sat: 0.96, sunOff: [-62, 60, 76], split: [[0.98, 1.0, 1.03], [1.02, 1.0, 0.97]] },   // the Irish midlands in summer under a low, grey cloud deck (Climate of Ireland: cloudy most days, the most common rain a drizzle): the sun veiled, the light soft and from all round, the shadows faint, a damp haze closing in the view (fogK); docs/realizem-predlogi/skupina-2.md, Kildare 3
     say: 'Kildare', rainP: 0.5,
-    grassNat: 0.35, lawn: [0.95, 1.04, 0.92],
+    cloudTh: 0.2, grassNat: 0.35, lawn: [0.9, 1.02, 0.86],
     zivali: { a: ['fox', 'hare'], t: ['logPile', 'fallenTree'], open: true },   // (wild ones only: every spot of js/world-zivali.js, to ~30 m from the lap, lies inside the circuit's fence, OSM way 86127389; no horses, cattle or sheep in there)
     id: 'kildare', name: 'Kildare, Irska', theme: 'kildare', laps: %(laps)d, halfWidth: 5.5,
     desc: %(desc)s,
@@ -418,6 +419,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: %(stands)s,
     walls: %(walls)s,   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
+    // the pits as OpenStreetMap maps them (13 boxes): the circuit's pit lane behind the pit wall, its centre 10 to 14 m right of the centre line (Core keeps
+    // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
+    // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
+    // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
+    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7, crewShadow: 6,   // (crewShadow: the crews throw their shadows in the pit lane, among them; from the lap they stand behind the pit wall)
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)
