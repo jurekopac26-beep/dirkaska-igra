@@ -59,9 +59,14 @@ try {
   const cid = await C.evaluate(() => window.__game.net.me);
   await A.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'rastro'; t.dispatchEvent(new Event('change')); });
   await C.evaluate(([build, race, past]) => { window.__slow = { build, race, past }; window.__from = performance.now(); }, [BUILD, RACE, PAST]);
+  // (the two fast phones, which have the track already, draw nothing till the race: three pages here share one processor and one software
+  // graphics card. With the two drawing the room the slow one's real building of the track took 46 s, with them still 21 s (the same load), and
+  // the host rightly called the race off after 45 s, on GitHub too (docs/nestabilni-testi.md, 33). The connection does not need the frames)
+  for (const p of [A, B]) await p.evaluate(() => { const raf = window.requestAnimationFrame, held = []; window.requestAnimationFrame = (f) => held.push(f);
+    let on = false; const t = setInterval(() => { const n = window.__game.net; if (n && n.setup) on = true; else if (on || !n) { clearInterval(t); window.requestAnimationFrame = raf; for (const f of held) raf(f); } }, 50); });
   await A.evaluate(() => { window.__setT = performance.now(); window.__game.onAction('net-go'); });
   const s0 = await until(A, () => { const n = window.__game.net; return window.__raceT.length || n.players.length < 3 || !(n.setup || n.race) ? { s: Math.round((performance.now() - window.__setT) / 1000), players: n.players.length, started: window.__raceT.length } : null; }, null, 60000);
-  T.check('a phone that has the track only after 33 s is waited for (the host waits 45 s): the race starts with all three', s0.started === 1 && s0.players === 3 && s0.s >= 31, JSON.stringify(s0));
+  T.check('a phone that has the track only after 33 s is waited for (the host waits 45 s): the race starts with all three', s0.started === 1 && s0.players === 3 && s0.s >= 31, JSON.stringify(s0.started ? s0 : { ...s0, slow: await C.evaluate(() => ({ built: window.__built, work: Math.round(window.__game.loadMs / 1000) + ' s' })) }));
   if (!s0.started) throw new Error('the first race did not start');
   // (the race starts when all have the track: the fast ones drive off, the slow one stands on the grid)
   await Promise.all([racing(A, 1), racing(B, 1)]);
