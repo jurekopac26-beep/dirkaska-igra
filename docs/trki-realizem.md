@@ -3642,6 +3642,7 @@ Ostalih šest trkov: avto zapelje v drugega sam ali tekmec od zadaj medtem zamen
 
 - `tests/lib/sim.js`, vrstica `CRASH_AT`: obdrži tisto z `main`.
 - `tests/shards.test.js`, seznam za `js/core.js`: vrstica veje in zraven `promet-kolone.test.js` z `main`.
+- `js/render.js`, vrstica `return { ext: EXT, …`: vrstica veje (`hitMat`) in zraven `kitMir` z `main` (#2439).
 - `tests/celo-zidu.test.js` (del za Novo, seznam prog): že narejeno, uporablja `sosnova-zobje` namesto `sosnova`, ker je #2426 pravi Sosnovi zgladil ograjo; test je zelen tukaj in z novo Sosnovo z `main` (141 od 141).
 - Tramvaj na Zürichu (#2442): njegovi deli na cesti so v `race.tf.veh`, zato jih pravilo šteje kot vsako vozilo, iskati pa začne na mestu, ki ga izbere tramvajev `aside`. Če ta avto postavi naprej, mimo tramvaja, pravilo išče samo vstran (nikoli nazaj k tramvaju) in te metre prizna; brez tega je bila razdalja v dirki potem do 107 m prekratka. To je na tej veji že narejeno, brez tramvaja se ne spremeni nič. Vrstice 2b v `tests/resevanje-prosto.test.js` se vklopijo same, ko ima Zürich tramvaj (`ringTf`; 46 → 54 preverjanj).
 - Poskusni spoj z vejo tramvaja (`e5fadca1e`, ni objavljen), 18 dirk iz `tests/tramvaj-dirka.test.js` s trki Realistična (test sam vozi samo Klasično brez njih):
