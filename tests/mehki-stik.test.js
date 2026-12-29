@@ -6,7 +6,7 @@
 // Zadnji del: nagib karoserije za sunkom (samo slika; TRKI_STIK.nagib, vsoti stkX in stkZ v jedru, render.js crashLean).
 //   node tests/mehki-stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
 // @run 15 s
-// @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/posnetek\.js$
+// @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/(posnetek|pripet)\.js$
 'use strict';
 const fs = require('fs'), path = require('path');
 const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
@@ -156,6 +156,13 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
   { const v = [30, 60, 120].map(hz => [vrh(slike(Z.L[1], hz), 1), vrh(slike(T70.L[1], hz), 0)]), ok = [0, 1].every(j => v.every(x => Math.abs(x[j] / v[2][j] - 1) < 0.15)); check('nagib: enak pri 30, 60 in 120 slikah na sekundo', ok, v.map(x => x.map(y => y.toFixed(2)).join('/')).join(', ') + '°'); }
   const nic = (A) => A.every(c => c.stkX === undefined && c.stkZ === undefined), Rc = T.rig(C, 'cs'), D = ['zadek-50', 'bok-27'].map(primer);
   check('nagib: Klasična, načini 1–5 in sunek v enem koraku ga nimajo', D.every(cs => nic(sledi(cs, 6, Rc, 0.5).A) && [1, 2, 3, 4, 5].every(cv => nic(sledi(cs, cv, R, 0.5).A)) && nic(zStk(C, 0, () => sledi(cs, 6, R, 0.5).A)))); }
+
+// ---- avto med drugim avtom in ograjo: cela dirka na ravnini z ograjo (core.js kPins in kMir; tabela: node tools/trki/pripet.js)
+{ const O = require('../tools/trki/pripet.js'), Ro = O.rig(C, 'nova'), mer = (n) => O.measure(C, Ro, O.CASES.find(c => c.n === n), 6), cm = (L, f) => L.map(x => f(x).toFixed(0)).join(' ');
+  const imena = ['pritisk-100', 'pritisk-60', 'trije-ob-steni', 'tovornjak-ob-steni', 'nos-v-steno-60', 'bok-ob-steni-70'], Q = imena.map(mer), L = Q.slice(0, 4), L0 = zStk(C, 0, () => imena.slice(0, 4).map(mer));
+  check('ob ograji: nihče ne gre skoznjo, energija brez plina ne zraste, številke končne', Q.every(x => x.hit && !x.nan && x.og < 1 && (x.eng || x.E < 100.1)), 'največ ' + Math.max(...Q.map(x => x.og)).toFixed(1) + ' cm');
+  check('ob ograji: pritisnjena avta sta čez zmečkano pločevino drug v drugem do 7 cm (s sunki več kot dvakrat toliko), na koncu nič', L.every((x, i) => x.vr <= 7 && x.vrE < 1 && L0[i].vr > 2 * x.vr), `${cm(L0, x => x.vr)} -> ${cm(L, x => x.vr)} cm`);
+  check('ob ograji: stisnjeni avto ne niha (največ 2 obrata vrtenja nad 15 °/s), v enem koraku ga ne prestavi za več kot 3 cm', Q.every(x => x.obr <= 2 && x.skok <= 3), `${cm(Q, x => x.obr)}; ${Q.map(x => x.skok.toFixed(1)).join(' ')} cm`); }
 
 const failed = checks.filter(c => !c).length;
 console.log(`\n${checks.length - failed}/${checks.length} ok`);
