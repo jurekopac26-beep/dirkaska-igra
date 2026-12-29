@@ -8,7 +8,10 @@
 //               (Douglas-Peucker, 0.4 % of its size), as x, y pairs in a box whose longer side is 200 (the mockup's shapeOf,
 //               maketa-menija/izbira-proge/orodja/vse-proge.js)
 //   MENU.ncorners the corners of every real track (the game's Track: the row's Corners, the quick list's facts, without building it)
-//   Test tracks have no shape and no corners here (CLAUDE.md »Testne proge«: frozen), but the kept ones the menu shows as real tracks
+//   MENU.mere   what the menus of js/game.js say of every track (the test tracks and the variants too) without building it: [length of its
+//               road or lap (m, to the cm), length of its race (m), checkpoints, corners, then the sample of the upper leg of each
+//               crossing on two levels]
+//   Test tracks have no shape and no corners in those tables (CLAUDE.md »Testne proge«: frozen), but the kept ones the menu shows as real tracks
 //   (MENU.ohranjene in js/menu-data.js, written there by hand)
 // Run after a track is added or its road changed; tests/menu-lens.test.js checks the tables against the game's tracks.
 //   node tools/menu-lens.js
@@ -47,10 +50,12 @@ function shapeOf(T) {
   const out = []; Q.forEach((q, i) => { if (keep[i]) out.push(Math.round(q[0]), Math.round(q[1])); });
   return out;
 }
-const shapes = {}, ncorners = {};
+const shapes = {}, ncorners = {}, mere = {}, cm = (m) => Math.round(m * 100) / 100;
 for (const d of C.TRACKS) {
+  const T = new C.Track(d);
+  mere[d.id] = [cm(T.len), cm(T.raceLen), T.cpS.length, T.corners.length, ...T.cross.map(c => Math.round(c.up))];
   if (d.variantOf) continue;
-  const T = new C.Track(d); lens[d.id] = Math.round(d.open ? T.raceLen : T.len);
+  lens[d.id] = Math.round(d.open ? T.raceLen : T.len);
   if (!RT[d.id]) { const base = BASE[d.id] != null ? BASE[d.id] : d.alt ? d.alt[0] : null; profs[d.id] = Object.assign({ len: lens[d.id] }, base != null ? { base } : {}, { prof: profOf(d, T) }); }
   if (!d.test || KEPT.includes(d.id)) { shapes[d.id] = shapeOf(T); ncorners[d.id] = T.corners.length; }
 }
@@ -69,5 +74,6 @@ put('lens', lens, 'the lengths of the tracks in metres (tools/menu-lens.js): the
 put('profs', profs, 'the heights along the tracks without a route map (tools/menu-lens.js): the height graph');
 put('shapes', shapes, 'the real tracks from above (tools/menu-lens.js): their cards in the quick list');
 put('ncorners', ncorners, 'the corners of the real tracks (tools/menu-lens.js): the row\'s Corners, the quick list');
+put('mere', mere, 'every track\'s length, race length, checkpoints, corners and crossings (tools/menu-lens.js): the old track list, the cups');
 fs.writeFileSync(F, src);
 console.log(Object.keys(lens).length + ' tracks; heights of ' + Object.keys(profs).join(', ') + '; shapes and corners of ' + Object.keys(shapes).length + ' real tracks');
