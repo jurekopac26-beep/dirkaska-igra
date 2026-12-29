@@ -6452,7 +6452,7 @@ const Core = (function () {
       // the traffic-only vehicles of the track's country (prometOf: South America's on its tracks) in place of the cars; pmCars: the hit
       // ones with a full Car of their model (its damage: _dent; PM_FULL at most); RD: their pieces' throws (the race's numbers untouched)
       this.pm = race.opts.promet === false ? [] : prometOf(T); this.pmCars = []; this.RD = rng(((race.opts.seed || 7) * 104729 + 17) >>> 0);
-      this.pv = race.opts.promet === false ? null : PV; this.RV = rng(((race.opts.seed || 7) * 15485863 + 41) >>> 0); this.vM = this.loop ? EN.vTop : TF_VMAX;   // (pv: the platoons and the drivers' habits, off with promet: false too: the traffic as before; RV: their draws, the traffic's own numbers untouched; vM: nobody faster)
+      this.pv = race.opts.promet === false || T.def.test ? null : PV; this.RV = rng(((race.opts.seed || 7) * 15485863 + 41) >>> 0); this.vM = this.loop ? EN.vTop : TF_VMAX;   // (pv: the platoons and the drivers' habits, off with promet: false and on the frozen test tracks as prometOf's: the traffic as before; RV: their draws, the traffic's own numbers untouched; vM: nobody faster)
       this.zeb = (T.def.zebras || []).map(z => ({ s: T.startS + z, want: 0, busy: 0 }));
       this.stops = (T.def.stops || []).map(([d, side]) => ({ s: T.startS + d, side }));
       this.sig = (T.def.tfSignals || []).map(([d, cyc, off, line]) => ({ s: T.startS + d, cyc: cyc || TF_SIG.cyc, off: off || 0, line: line != null ? line : TF_SIG.line }));   // (see TF_SIG)

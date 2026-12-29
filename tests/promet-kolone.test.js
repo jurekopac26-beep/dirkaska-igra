@@ -191,6 +191,11 @@ check('v njej ni naključja mimo semena dirke (Math.random)', !/Math\s*\.\s*rand
   const red = (r) => r.tf.veh.map(v => [v.kind, v.dir, v.s, v.v0, v.kol ? v.kol.id : 0, v.vo ? v.vo.T : 0].join(':')).join(' ');
   Math.random = seeded(3); const h = tel('h', 'g'); Math.random = seeded(8); const g = tel('g', 'h');
   check('prek spleta: oba telefona imata iz istega semena iste kolone in voznike', red(h) === red(g) && h.tf.veh.some(v => v.kol), `${h.tf.veh.length} vozil`);
+  // brez kolon in navad: opts.promet === false (testi policije in vleke, katerih semena so izbrana na tak promet) in zamrznjene testne proge (test: true)
+  const stari = (K, id, o) => { const r = dirka(K, id, 11, o); r.start(); Math.random = seeded(77); return [odtis(r, 15), r.tf.veh.filter(v => v.vo || v.kol).length].join(' / '); };
+  const brez = [['vaoala', { promet: false }]].concat(C.TRACKS.filter(d => d.test && d.traffic).slice(0, 2).map(d => [d.id, {}]));
+  const razl = brez.filter(([id, o]) => { const a = stari(C, id, o); return a !== stari(S.C, id, o) || !/ 0$/.test(a); }).map(([id]) => id);
+  check('s promet: false in na zamrznjenih testnih progah je promet do zadnje decimalke kot prej', !razl.length, razl.join(', ') || brez.map(([id]) => id).join(', '));
 }
 
 // ---------- 7. dirka brez prometa, 9. ena oblika objekta ----------
