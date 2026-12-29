@@ -40,7 +40,7 @@ const vsi = Object.values(M), par = vsi.filter(m => m.grp !== 'gneca'), naj = (L
 const izjema = (ok, f) => ok ? '' : f;
 check(`vseh ${vsi.length} primerov z vseh osmih mest v koraku: dotik je, nobene napačne številke`, vsi.every(m => m.hit === 8 && !m.nan));
 check('energija stika nikoli ne zraste nad tisto ob dotiku, gibalna količina ostane', vsi.every(m => m.over < 1e-3 && m.mom < 1e-6), `največ ${Math.max(...vsi.map(m => m.over)).toFixed(1)} J, ${Math.max(...vsi.map(m => m.mom)).toExponential(0)} kg m/s`);
-check('odboj po normali: lahki in srednji dotiki do 0,25, močni (nad 40 km/h) do 0,12', par.every(m => m.eMax <= (m.vn[0] > 40 ? 0.12 : 0.25)), 'največ ' + naj(par, m => m.eMax));
+check('odboj po normali: lahki in srednji dotiki do 0,25, močni (nad 40 km/h) do 0,1', par.every(m => m.eMax <= (m.vn[0] > 40 ? 0.1 : 0.25)), 'največ ' + naj(par, m => m.eMax));
 check('stik je razlit čez več korakov: najmanj 0,08 s in noben korak nad 40 % (čelni 50 %) spremembe hitrosti', par.every(m => m.touch >= 0.08 && m.stepShare <= (m.n.startsWith('celni') ? 50 : 40)), 'največji korak ' + naj(par, m => m.stepShare) + ' %, s sunki ' + naj(par.map(m => P[m.n]), m => m.stepShare) + ' %');
 { const L = T.CASES.map(cs => [cs.n, obrati(C, R, cs)]), slab = L.filter(x => x[1] > 1), N = zStk(C, 0, () => ['bok-19', 'bok-31', 'drgnjenje-12', 'gneca-5'].map(n => obrati(C, R, primer(n))));
   check('med dotikom največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s)', !slab.length, izjema(!slab.length, slab.map(x => x.join(' ')).join(', ')));
