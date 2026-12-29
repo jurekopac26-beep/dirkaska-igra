@@ -5735,6 +5735,7 @@ const Core = (function () {
   // metal is drawn (TX.zk 0: »Podrobnosti poškodb: Preproste«, damage off; game.js): there two cars are let out of each other as before. kRec: a record of the
   // blow; kWr: how deep it is now
   const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']);
+  const kTog = (c) => c.m.body === 'formula' || c.m.body === 'lm';   // (a racing car's stiff body)
   const kZc = (c, f, v) => {
     const b = c.m.body; if (TX.zk === 0 || b === 'formula' || b === 'lm' || b === 'moto' || c.tl === true) return 0; const t = XT_CARS.has(c.m.id);
     return f === 0 ? (t || b === 'van' || b === 'truck' || c.m.mass > 3000 ? 0.3 : 0.7) : f === 4 ? 0.3 + (t ? 0 : 0.25 * sstep(14, 28, v)) : Math.min(0.38, 0.19 * c.m.wid);
@@ -5845,7 +5846,7 @@ const Core = (function () {
     if (hit) {   // (how deep it goes: the further the more is crushed there already, no further than the two sides can; each its share by the other's mass)
       const q = _sP[im]; if (p.f < 2 && p.dz > 0) { kCut(a, b, zA, zB, fA, fB, n, null, null); dm = 0; for (let i = 0; i < n; i++) { const r = _sP[i]; r.d = Math.max(0.001, r.d); dm = Math.max(dm, r.d); } kd = q.ka + q.kb; }
       const k = q.ka + q.kb, u = Math.max(0, kZc(a, fA, cm) - q.ka), v = Math.max(0, kZc(b, fB, cm) - q.kb), Ma = ma + tlMass(a), Mb = mb + tlMass(b);
-      STK.udarec(p, cm, q.d, k, Math.max(STK.DM0 - k, Math.min(STK.DM - k, u + v)), Math.min(o0, q.d)); p.ex = Math.max(0, q.d - o0 - cm * KF_DT);   // (p.ex: how much of the depth it begins at is not its own)
+      STK.udarec(p, cm, q.d, k, Math.max(STK.DM0 - (kTog(a) ? STK.D_TOG : 0) - (kTog(b) ? STK.D_TOG : 0) - k, Math.min(STK.DM - k, u + v)), Math.min(o0, q.d)); p.ex = Math.max(0, q.d - o0 - cm * KF_DT);   // (p.ex: how much of the depth it begins at is not its own)
       const W = p.D; let A = W * Mb / (Ma + Mb), B = W - A; if (A > u) { A = u; B = Math.min(v, W - u); } else if (B > v) { B = v; A = Math.min(u, W - v); }
       p.ua = A / W; p.ub = B / W; p.ja = Math.sqrt(A * (A + 2 * q.ka)); p.jb = Math.sqrt(B * (B + 2 * q.kb)); p.ha = p.hb = null; p.dz = 0; p.nx = nx; p.nz = nz;
     } else if (p.f === 1 && p.g > 1.5 * KF_DT) p.f = 2;   // (parted during the rebound: that is over)

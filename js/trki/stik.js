@@ -22,6 +22,7 @@ var TRKI_STIK = (function () {
   var S = {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
     DM0: 0.6, DM: 1.1,        // m: toliko se par vda vedno, najgloblji vtis para (kolikor zmoreta strani, kZc)
+    D_TOG: 0.18,              // m: toliko manj se vda toga karoserija dirkalnika (formula, LM), vsaka stran posebej: stisnjene pločevine tam ni
     N_VER: 4,                 // kolikokrat na korak gre sunek naprej skozi avte, ki so ze naslonjeni (core.js, kVer)
     W_NAS: 0.25,              // nov udarec v se stisnjen par gre globlje vsaj za ta delez svoje poti (sicer po vsoti kvadratov)
     D_NAS: 0.05,              // m: toliko se vda že zmečkana pločevina, ko se avta naslonita

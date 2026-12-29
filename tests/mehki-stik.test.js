@@ -92,6 +92,11 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
 { // mehki dotik, medtem ko avto še zanaša sunek v zid (nvKt teče, nvKs še nikoli zapisan)
   let A = null; T.run(C, R, { n: 'po-zidu', mk: (q, p) => { const s = primer('zadek-50').mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => (t) => { if (t == null) A[k].nvKt = 0.3; return f(t); }) }; } }, 0.3, 6, 0.1);
   check('dotik takoj po sunku v zid: hitrost udarca je številka', A.every(c => c.nvKs > 5), A.map(c => (+c.nvKs).toFixed(1)).join(' in ') + ' m/s'); }
+{ // togi karoseriji dirkalnikov (formula, LM): stisnjene pločevine ni, zato zlezeta druga v drugo manj kot običajna avta (D_TOG)
+  const togi = (id, v, w, h) => ({ n: 'togi', mk: (q, p) => { const A = q.car(id, 0, 0, 0, v / 3.6, true), L = h ? (A.m.len + A.m.wid) / 2 : A.m.len, g = (t) => ({ thr: t == null ? 'hold' : 0 });
+    return { cars: [A, q.car(id, L + 0.3 + p * (v - w) / 3.6 * DT, h ? 0 : 0.1 * A.m.wid, h, w / 3.6, false)], I: [g, g] }; } });
+  const L = ['formula', 'lm'].flatMap(id => [[180, 85, 0], [80, 0, Math.PI / 2]].map(o => { const r = [0, 1, 2, 3, 4, 5, 6, 7].map(k => T.run(C, R, togi(id, ...o), k / 8, 6, 2)); return [Math.max(...r.map(x => x.ovMax)), Math.max(...r.map(x => x.ovEnd)), r.every(x => x.hit)]; }));
+  check('dirkalnika (formula, LM) od zadaj pri 95 km/h razlike in v bok pri 80: med trkom do 25 cm drug v drugem, na koncu nič', L.every(x => x[2] && x[0] < 25 && x[1] < 3), L.map(x => `${x[0].toFixed(1)} → ${x[1].toFixed(1)}`).join(', ') + ' cm'); }
 
 // ---- priklopnik (cisterna in cestni vlak z dvema cisternama): njegova karoserija se trči mehko kot avto. Dotike priklopnikov vodi
 // dirka (Race._tlStep), zato tu teče dirka za silo brez zidov; telesa v vrsti: vlačilec, cisterna, druga cisterna, za njimi avto

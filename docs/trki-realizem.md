@@ -3486,6 +3486,21 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 
 **Tresljaj kamere in število zvokov** (samo izmerjeno). Moč tresljaja sledi moči udarca: 0,24 pri lahkem dotiku, 0,5–0,7 pri bočnih, 0,98 pri naletu 90 v 45, 1,2 (zgornja meja) pri čelnem 60. En dotik daje zdaj manj ponovljenih zvokov in tresljajev: `bok-19` 7/2 → 2/1, `bok-27` 5/4 → 3/1 (tresenje 0,65 → 0,20 s), `bok-31` 6/1 → 3/1, `drgnjenje-12` 7/1 → 2/1, `bok-zadaj-20` 3/2 → 2/1. Traja 0,08–0,40 s. Privzeto ostane izklopljen; stikalo v nastavitvah že obstaja.
 
+**Toga karoserija dirkalnikov.** Formula in LM nimata zapisa stisnjene pločevine, meja prekrivanja med trkom pa je bila enaka kot pri običajnih avtih (0,6 m na par). Zdaj se vsak tak avto vda za 18 cm manj (`D_TOG` v `js/trki/stik.js`): dva dirkalnika največ 24 cm, dirkalnik in običajen avto 42 cm. Od zadaj pri 95 km/h razlike 56 → 23 cm (M4 6), v bok pri 80 km/h 58 → 23 cm, na koncu 0–2 cm. Običajni avti in kup avtov ostanejo do zadnje številke enaki. Poskušeno in opuščeno: hitrejše razmikanje nad 18 cm (nad 20 cm je bilo 4,65 → 3,95 s, a za 20–40 % več nenadnih sunkov smeri).
+
+**20 dirk** (20 prog, 13–21 avtov, med njimi formula, LM, tovornjak, cisterna in težka vozila; 120 s vsaka, isto seme; brez avtov v boksih, po koncu dirke in 0,5 s po reševanju):
+
+| Skupaj v 40 minutah | M4 | popravljena 2. stopnja | 3. stopnja |
+|---|---|---|---|
+| dotiki / močnejši sunki | 1078 / 1073 | 1040 / 840 | 1071 / 829 |
+| nenadni sunki smeri avta | 1817 | 495 | 505 |
+| zavrteni avti | 4 | 1 | 1 |
+| prekrivanje nad 10 cm (vsota vseh parov) | 0,1 s | 16,7 s | 16,3 s |
+| prekrivanje nad 20 cm | 0 s | 4,5 s | 2,4 s |
+| največje prekrivanje | 10 cm | 50 cm | 49 cm (en trk, 0,15 s) |
+
+Prekrivanje nad 20 cm je vedno del močnega trka in mine v 0,1–0,2 s.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3496,11 +3511,12 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 - Narisane gume ob progi se ob trku ne vdajo (v resnici 1–2,5 m); računsko se avto v njih ustavi mehkeje.
 - Avto odide od jeklene ograje pod 2,7–3,0° (v resnici 5–20°): plitvo, a verjetno.
 - Startna številka na pokrovu motorja izgine prej kot prej (glej »Gube na pokrovu motorja«).
+- Reševanje tekmeca (`rescue` v `js/core.js`, enako v M4 in na `main`): kadar avto ni zagozden, ga igra postavi na dirkalno črto brez preverjanja, ali je tam prostor. V 20 dirkah po 45 s je bilo 10 reševanj; središče najbližjega avta je bilo enkrat le 0,7 m stran, še dvakrat okoli 2 m, avta sta bila za hip drug v drugem. To je pravilo dirke, ne trk, zato ni spremenjeno; predlog: majhen ločen popravek.
 
 ### Testi
 
 - **Nov `tests/kup-avtov.test.js`** (16 preverjanj, okoli 8 s): 5 in 8 avtov na ozkem, kolona 8 (tudi med zaviranjem) in gneča 12, vsak s tremi semeni; primerja s stikom iz M4 (`stk: 0`): čas nad 10 in 20 cm, največja globina, prekrivanje na koncu, tresenje, ograja. Na `a452601f7` pade 12 od 16.
-- **Nov `tests/mehki-stik.test.js`** (62 preverjanj, okoli 16 s): vsi primeri iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, šest prizorov ob ograji iz `tools/trki/pripet.js` in pet trkov v zid (90°, 60°, 30°). Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
+- **Nov `tests/mehki-stik.test.js`** (63 preverjanj, okoli 16 s): vsi primeri iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, šest prizorov ob ograji iz `tools/trki/pripet.js` in pet trkov v zid (90°, 60°, 30°). Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
 - **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
 - **3. stopnja:** `drevo-trk` meri v Novi mehki stik z deblom (sunek se razlije čez več korakov); meje za Klasično in za sunek v enem koraku so iste kot prej.
 - **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4; na poskusni združitvi s svežo M4 je zelen). V brskalniku 14 testov, vsi zeleni: `camshake`, `crash`, `crash-2`, `dotik`, `haptics`, `maketa-delov`, `nova`, `online-trk`, `poskodbe`, `poskodbe2`, `repair`, `replay`, `sled-zapah`, `stik`; ostali so za CI.
