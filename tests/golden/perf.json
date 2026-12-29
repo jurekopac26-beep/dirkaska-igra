@@ -435,10 +435,10 @@
  },
  "koror": {
   "calls": 156,
-  "maxCalls": 201,
-  "kverts": 480,
-  "maxKverts": 664,
-  "jsMs": 1.61
+  "maxCalls": 198,
+  "kverts": 481,
+  "maxKverts": 662,
+  "jsMs": 2.46
  },
  "vaoala": {
   "calls": 130,
