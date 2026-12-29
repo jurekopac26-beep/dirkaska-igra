@@ -92,6 +92,19 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
 { // mehki dotik, medtem ko avto še zanaša sunek v zid (nvKt teče, nvKs še nikoli zapisan)
   let A = null; T.run(C, R, { n: 'po-zidu', mk: (q, p) => { const s = primer('zadek-50').mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => (t) => { if (t == null) A[k].nvKt = 0.3; return f(t); }) }; } }, 0.3, 6, 0.1);
   check('dotik takoj po sunku v zid: hitrost udarca je številka', A.every(c => c.nvKs > 5), A.map(c => (+c.nvKs).toFixed(1)).join(' in ') + ' m/s'); }
+{ // bok, zmečkan na dveh mestih (trka pri 70 km/h, 36 % dolžine pred sredino in za njo), nato se tretji avto s hitrostjo hoje dotakne boka: v vdrtini gre
+  // do zmečkane pločevine, sredi med njima in ob strani ga ustavi cela (core.js kRec, kZl)
+  const bok = (s3) => { let naj = 0, kon = 0; const ID = 'sovadirka';
+    T.run(C, R, { n: 'dve-vdrtini', secs: 4, mk: (q) => {
+      const B = q.car(ID, 0, 0, Math.PI / 2, 0, false), M = B.m, V = [70, 70, 8], pot = [-0.36, 0.36, s3], A = V.map((_, j) => q.car(ID, -40 - 20 * j, 40, 0, 0, false)); let k = -1, n = 0;
+      const stoj = (c, x, z, h, v) => { c.place(x, z, h); c.vx = v; c.vz = c.r = 0; };
+      return { cars: [B, ...A], I: [() => {
+        const t = n++ / 120; if (t >= (k + 1) * 1.2 && k < 2) { if (k >= 0) stoj(A[k], -200, 40 * k, 0, 0); k++; stoj(B, 0, 0, Math.PI / 2, 0); stoj(A[k], -(M.wid / 2 + M.len / 2 + 0.3), pot[k] * M.len, 0, V[k] / 3.6); }
+        if (k === 2) { const o = T.boxOv(A[2], B); kon = o ? o.pen * 100 : 0; naj = Math.max(naj, kon); } return { thr: 0 }; }, ...A.map(() => () => ({ thr: 0 }))] }; } }, 0, 6, 4.4);
+    return [naj, kon]; };
+  const sr = bok(0), vd = bok(-0.36);
+  check('zmečkan bok: cela pločevina med dvema vdrtinama drži (počasen avto do 8 cm), v vdrtini gre avto globlje (nad 15 cm)', sr[0] > 0 && sr[0] <= 8 && vd[0] > 15 && vd[1] > 15, `sredina ${sr.map(x => x.toFixed(0)).join('/')} cm, vdrtina ${vd.map(x => x.toFixed(0)).join('/')} cm`);
+}
 { // togi karoseriji dirkalnikov (formula, LM): stisnjene pločevine ni, zato zlezeta druga v drugo manj kot običajna avta (D_TOG)
   const togi = (id, v, w, h) => ({ n: 'togi', mk: (q, p) => { const A = q.car(id, 0, 0, 0, v / 3.6, true), L = h ? (A.m.len + A.m.wid) / 2 : A.m.len, g = (t) => ({ thr: t == null ? 'hold' : 0 });
     return { cars: [A, q.car(id, L + 0.3 + p * (v - w) / 3.6 * DT, h ? 0 : 0.1 * A.m.wid, h, w / 3.6, false)], I: [g, g] }; } });
