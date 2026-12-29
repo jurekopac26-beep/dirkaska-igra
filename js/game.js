@@ -4228,6 +4228,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!jmp.n) return ''; let h = tr('Najdaljši skok {0} m', Math.round(jmp.best));
     if (J) h += tr(' · {0} {1} (tvoj rekord {2}, {3} {4} m)', esc(Lang.of(J, 'name')), jmp.rec ? Math.round(jmp.rec) + ' m' : '–', R0.jumpRec ? Math.round(R0.jumpRec) + ' m' : '–', esc(J.by || tr('rekord')), J.m);
     return h + '.'; };
+  // what the knock sounds of (Sfx.crash, the new physics): what the car hit the hardest since the last one, a barrier's material, the
+  // heavier car's mass (the other one carries the same place of the contact)
+  const knHow = { c: null, k: '', mat: -1, m: 0 };
+  function knockHow(P) {
+    const w = P.hitWall, k = P.hitCar, d = (P.hitDebris || 0) * 0.6, H = knHow;
+    H.c = P; H.m = P.m.mass; H.mat = -1; H.k = w >= k && w >= d ? 'wall' : k >= d ? 'car' : 'deb';
+    if (H.k === 'wall') H.mat = Render.hitMat(P);
+    else if (H.k === 'car') for (const c of race.cars) if (c !== P && c.contactX === P.contactX && c.contactZ === P.contactZ) H.m = Math.max(H.m, c.m.mass);
+    return H;
+  }
   // Padec čez rob: the player's car falling as a body (Core fallBody, P.fall.b). Each hard knock on the way down (B.hn counts them, B.hv how
   // fast into the ground) is heard, felt and shaken as a hit into a wall of that speed is; the core keeps them out of hitWall, and the
   // commentator's lines about a wall are not theirs. The step it is on the road again its air ends with no landing: no landing's thump, no
@@ -4389,7 +4399,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     cev.wall = Math.max(cev.wall, P.hitWall); cev.car = Math.max(cev.car, P.hitCar);
     if (imp > 1.5 && fbT <= 0) {
       fbT = 0.16;
-      Sfx.crash(imp);
+      Sfx.crash(imp, P.phys === 'nova' ? knockHow(P) : null);
       if (imp > 3) { vibrate(Math.min(90, 20 + imp * 6)); Render.shake(Math.min(1.2, imp * (+S.xShake ? 0.14 : 0.08)), 'hit'); }
     }
     fallFb(P);   // (falling as a body: its knocks; back on the road: no landing after it)

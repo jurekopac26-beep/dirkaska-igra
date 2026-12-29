@@ -3329,6 +3329,17 @@ Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prost
 
 **Dvig in prevračanje.** Pri stiku avto–avto se noben avto ne dvigne in ne prevrne (20 prizorov, 16.560 korakov: višina ves čas 0), torej ni poskakovanja. Prevračanje je samo v »Razbijanje · nov način« (privzeto izklopljeno), tam po verjetnosti. Prevračanje po geometriji in energiji bi odločalo dirke, zato je samo predlog za uporabnika.
 
+**Iskre in drobci** (`js/render.js`: `knockPal`, `carSparks`, `carBits`, `wallSparks`; samo vožnja Nova in različica Realistična). Prej je trk ob 0,1 s prekrila bela krogla iz velikih svetlih krogov. Zdaj: do 10 tankih isker na avto (pike 0,13–0,18 m, 0,18–0,35 s), ki letijo z avtoma iz obeh koncev stika, več pri hitrejšem drsenju; en snop na udarec, pri drgnjenju le posamezne; do 8 nizkih oblačkov prahu; luske laka v barvi avta in drobci stekla obležijo na cesti 2–3,5 s. Ob jekleni in betonski ograji so iskre enako drobne. Črne plastike ni (odločitev 23. 12.). Delcev na par avtov je manj: v bok 70 km/h 178 → 143, od zadaj 90 v 45 184 → 136, bok ob bok 130 km/h 298 → 108, dotik pri 11 km/h 60 → 22.
+
+**Zvok udarca** (`js/sfx.js`: `carKnock`, `dTouch`; samo vožnja Nova in različica Realistična). Prej: en kratek šum, enak za vse trke. Zdaj je zvok sestavljen (udarec mase, pok pločevine, gubanje, plastika) in odvisen od sile, mase in snovi: jeklena ograja pozvanja (0,56–0,60 s), beton je suh (0,36 s), drevo zamolklo (0,25–0,30 s), tovornjak nižji. Drgnjenje ob avto ali ograjo je zvezen zvok, odvisen od hitrosti drsenja. Slišijo se tudi udarci tekmecev v bližini (tišje). Glasnost je skoraj enaka kot prej:
+
+| Hitrost udarca | vrh prej → zdaj | glasnost v 0,3 s | trajanje |
+|---|---|---|---|
+| 3 m/s | 0,20 → 0,24 | −31,8 → −32,3 dB | 0,10 → 0,08 s |
+| 6 m/s | 0,43 → 0,36 | −25,1 → −24,6 dB | 0,10 → 0,36 s |
+| 12 m/s | 0,88 → 0,76 | −18,1 → −17,0 dB | 0,15 → 0,37 s |
+| 33 m/s | 0,87 → 0,75 | −18,1 → −16,4 dB | 0,16 → 0,45 s |
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
