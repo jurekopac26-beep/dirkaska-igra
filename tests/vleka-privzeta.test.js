@@ -99,11 +99,14 @@ function mont(seed, tx) {
 // own: the player's car gets no pull (c.noPull), so only the patrol cars' pull can part the twins.
 // wreck: the first patrol car chasing at speed gets a bent front corner and full damage: the game takes it out ('out') and it rolls
 // to a stop with nobody steering it (no aiControl: only the police's own mark keeps the pull off it); c.xd is laid only by the pull
+// promet: false: promet, s kakršnim so bila ta tri semena izbrana (kot v tests/police.test.js): tu se meri vleka, ne promet. Od
+// 29. 12. 2026 so v prometu kolone in navade voznikov (js/promet-voznja.js), zato se vsak lov razplete drugače: na istih treh semenih
+// pobegne le eden od treh, na semenih 11–60 pa 34 od 50 (prej 28 od 50), torej lov ni težji, trije lovi so samo premalo za delež
 function police(seed, tx, own, wreck) {
   C.setTest(tx);
   const T = new C.Track(C.TRACKS.find(x => x.id === 'chapman'));
   Math.random = seeded(3);
-  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 0, damage: 2, police: true });
+  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 0, damage: 2, police: true, promet: false });
   const P = r.player, pol = r.pol, sg = [], polPulled = new Set(), evs = {}; if (own) P.noPull = true; r.start();
   let t = 0, k = 0, ev = 0, resc = 0, nan = 0, firstPull = -1, firstPol = -1, wr = null, wrRoll = 0, wrXd = 0, chase = 0, hunt = 0, near = 0, maxCars = 0, maxUc = 0;
   while (t < 600 && !P.finished) {

@@ -75,7 +75,7 @@ try {
       T.check('the switch in the settings: Sovoznik off, the captions, the voice and the captions', row === '0:Izklop | 2:Napis | 1:Glas in napis', row);
     }
     await startTrack(page, 'rastro', 'tt');
-    const r = await drive(page, lang === 'sl' ? 40 : 30, { stop: { shown: 4, nums: 2, gone: 2 } });   // (gone 2: with the voice on the clock the next call can take a caption's place, the calls in a row, docs/nestabilni-testi.md, 6)
+    const r = await drive(page, 120, { stop: { shown: 4, nums: 2, gone: 2 } });   // (gone 2: with the voice on the clock the next call can take a caption's place, the calls in a row, docs/nestabilni-testi.md, 6; so until it has happened: 120 s is only the end of waiting)
     // (ahead of the bend: heard, by the call's length, 60-260 m, later only when the call before is still being said; the captions alone,
     // 2.4 s at the speed and 30 m, 55-170 m)
     const heard = lang === 'sl', lead = r.d.slice(1).every(d => heard ? d >= 20 && d <= 262 : d >= 40 && d <= 175), keep = r.pos.cap.every(p => r.pos.free.includes(p));
