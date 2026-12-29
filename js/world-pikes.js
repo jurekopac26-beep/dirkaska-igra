@@ -351,7 +351,7 @@
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / w, v = j / w, a0 = Math.floor(u), b0 = Math.floor(v), f = sstep(0, 1, u - a0), g = sstep(0, 1, v - b0), P = (p, q) => V[(q % n) * n + p % n]; B[j * S + i] += a * lerp(lerp(P(a0, b0), P(a0 + 1, b0), f), lerp(P(a0, b0 + 1), P(a0 + 1, b0 + 1), f), g); } }
     for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(B[k], 0, 1) * 255; d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 1 : 8;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 4 : 8;
     return (pkRTex = t);
   }
   let pkSTex = null;
@@ -373,10 +373,10 @@
     return (pkSTex = t);
   }
   // NIZKA (the phone; docs/hitrost-nizka.md): how many reads a slanted pixel takes of the pictures kept between builds: one there, as made on the better qualities
-  // (and one size of them, the nearest, instead of a blend of two)
+  // (and one size of them, the nearest, instead of a blend of two); the slabs' picture up to 4, or the stones on the slope blur into the ground
   function pkBranja() {
     const f = pkFilt();
-    for (const [t, n] of [[pkRTex, 8], [pkSTex, 4], [plTx, 4], [pkGTex, 4]]) { if (!t) continue; const an = PK_NIZ ? 1 : n; if (t.anisotropy !== an || t.minFilter !== f) { t.anisotropy = an; t.minFilter = f; t.needsUpdate = true; } }
+    for (const [t, n, nn = 1] of [[pkRTex, 8, 4], [pkSTex, 4], [plTx, 4], [pkGTex, 4]]) { if (!t) continue; const an = PK_NIZ ? nn : n; if (t.anisotropy !== an || t.minFilter !== f) { t.anisotropy = an; t.minFilter = f; t.needsUpdate = true; } }
   }
   // the ground's shader made cheaper for NIZKA, look for look the same: what is finer than a pixel from some distance on is read only nearer than that (pkBl: fades out from 28 to 45 m, pkBd: from 70
   // to 100 m), of two pictures blended into one another only those with a weight, and the shadow once, and only where the sun reaches at all. [what, by what]: each must be there (tests/browser/tla-nizka.test.mjs)
@@ -393,8 +393,8 @@
     ['float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;', 'float pkSh = 0.0, pkSg = 0.0; if ( pkSn > 0.0 ) { pkSg = 0.5; if ( pkBd > 0.0 ) pkSg = mix( pkSg, texture2D( pkRub, pkSv ).b, pkBd ); pkSh = texture2D( pkRub, pkSu ).b * 0.7 + pkSg * 0.3; }'],
     ['float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;',
       'float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - pkSg * 0.3; if ( pkBl > 0.0 ) pkSd += pkBl * 0.3 * ( pkSg - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b );'],
-    ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBl > 0.0 ) {'],
-    ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBl, pkQ ); }'],
+    ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBd > 0.0 ) {'],
+    ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBd, pkQ ); }'],
     ['pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 +', 'float skK = 0.0; if ( pkBd > 0.0 ) skK = pkBd * ( skT.g - texture2D( uSk, skU + skO ).g );\n        pkE = mix( pkE, skK * 2.5 +']],
     // the rocks: a side of them with next to no weight is not read, the joints' relief and the fine grain only near by
     pkNizkaS = [
