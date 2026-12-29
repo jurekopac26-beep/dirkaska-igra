@@ -380,7 +380,7 @@ ${V.hitro ? '\n  vec4 ceHt = 1.0 - abs( fract( vec4( 0.021168, -0.014483, 0.0186
   float ceIz = clamp( 20.0 * ( uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) ), 0.0, 1.0 );
   float ceCr = ceEr.x * min( 1.0, 0.045 / cePx ) * min( 1.0, 7.0 * ceAg ), ceIn = ceEr.y * ceIz, ceZa = ceEr.z * ceIz - ceIn;
   float ceTo = 1.0 - abs( fract( ceC.b * 3.0 + ceH * 7.7 + 0.25 ) * 2.0 - 1.0 );
-  ceK = mix( ceK, ( 0.56 + 0.6 * clamp( 5.0 * ceTo - 2.0, 0.0, 1.0 ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
+  ceK = mix( ceK, mix( 0.56 + uCeA.y * ( 0.36 - 0.9 * uCeX.w ), 1.16 - 0.08 * uCeA.y, clamp( 5.0 * ceTo - 2.0, 0.0, 1.0 ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
   ceK *= ( 1.0 - 0.72 * ceCr * ( 1.0 - 0.85 * ceIn ) ) * ( 1.0 - 0.62 * ceZa );
   float ceSw = 0.014 + 0.0018 * vCeZ;
   ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.022 / ceSw ) * clamp( 1.45 - 0.9 * abs( ceO - 0.14 ) / ceSw, 0.0, 1.0 ) * ( 1.0 - ceIn );
@@ -842,6 +842,8 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
      o: tla(x, z) the ground's height; rob(i, side, d) the verge's height above the road at the sample i, d metres from the centre line;
      ton(i) the main asphalt's tone at its edge; odprta: the track is not a lap; drzava: the lines' rules (CRTE); barva: false leaves
      the mouths without paint (a country whose rules were not found: no stop line and no triangles) */
+  // tracks with a broad gravel shoulder: there a side road's pale strip lies in the shoulder's own dust, darker and without a hard edge (the share, 0..1), its own tone from the fence line on
+  const USTJE_PRAH = { mapileng: 1 };
   function stranske(T, ceste, o) {
     o = o || {};
     const N = T.N, ds = T.ds, L = T.len, px = T.px, pz = T.pz, nx = T.nx, nz = T.nz, hy = T.hy, tla = o.tla, rob = o.rob || null, ton = o.ton || (() => 0.8), odprta = !!o.odprta;
@@ -987,9 +989,10 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
         const kb = r.i0 >> 8; let g = B.get(kb); if (!g) B.set(kb, g = new RBc(true));
         const m = ton(r.i0), k1 = 0.78 * (0.92 + 0.14 * r.hh), own = r.ua ? [0.9, 0.9, 0.92] : r.barva ? r.barva.slice(0, 3).map(v => v * (0.94 + 0.1 * r.hh)) : r.asf ? [k1, k1, k1 * 1.02] : o.dovoz ? o.dovoz : [1.5, 1.42, 1.26].map(v => v * (0.94 + 0.1 * r.hh)); let prev = -1;
         const sr = r.barva && r.barva.length > 3 ? r.barva.slice(3) : null;
+        const pr = r.ua || r.asf ? 0 : USTJE_PRAH[T.def && T.def.id] || 0, prah = (v, p, j) => { mr(p[0], p[2]); const f = pr * (1 - sstep(Q.bar - 0.5, Q.bar + 5, Q.d)) * [1, 0.7, 0.5, 0.7, 1][j], q = [0.85, 0.8, 0.68]; return mix3(v, q, f); };
         for (let k = 0; k < r.nr; k++) {
           const d = r.dr[k], c = mix3([m, m, m * 1.02], own, sstep(0.3, r.razred ? 5 : 3.5, d)), fd = r.konec === 1 || r.ua ? 0 : r.konec ? sstep(r.D - 16, r.D - 5, d) : sstep(r.D - 6, r.D - 0.5, d);
-          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1, v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
+          const cols = r.V[k].map((p, j) => { const q = j === 0 || j === 4 ? 0.95 : 1; let v = sr && j === 2 ? mix3(c, sr, sstep(3, 9, d)) : [c[0] * q, c[1] * q, c[2] * q]; if (pr && d > 0) v = prah(v, p, j); if (!fd) return v; const gc = barva(p[0], p[2]), kg = r.konec ? 2.3 : 1.2; return mix3(v, [gc[0] * kg, gc[1] * kg, gc[2] * kg], fd); });
           const row = g.row(r.V[k], cols, r.V[k].map((p, j) => [(r.OFF[k][j] + r.hw) / TILE, r.UU[k][j] / TILE]));
           if (prev >= 0) g.link(prev, row, 0, 4); prev = row;
         }
