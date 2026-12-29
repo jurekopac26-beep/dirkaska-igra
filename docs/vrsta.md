@@ -244,11 +244,11 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 29. 12. | `zmogljivost/zatikanje-2912`, #2436 | Manj zatikanja med vožnjo | jure.kopac26 | čaka na sveženj 10, nato golden. |
 | 29. 12. | `popravek/nestabilni-testi-2912` (brez PR) | Nestabilni testi in napake spletne dirke | jure.kopac26 | v pregledu. |
 | 29. 12. | `meni/brez-uvoda-2912` (brez PR) | Dirka brez uvoda | jure.kopac26 | v ponovnem pregledu. |
-| 29. 12. | `meni/tester-kliki-2912` (brez PR) | Beleženje klikov testerjev | jure.kopac26 | strežnik objavljen, igra čaka na popravek testa. |
+| 29. 12. | `meni/tester-kliki-2912`, #2437 | Beleženje klikov testerjev (`docs/test-s-prijatelji.md`) | jure.kopac26 | na `main`. |
 | 29. 12. | `proge/brez-zime-2912` (brez PR) | Zima samo tam, kjer sneži | jure.kopac26 | pregledano; čaka na odgovor uporabnika. |
 | 29. 12. | `popravek/ravni-slik-2912` (brez PR) | Slike tal brez napačnih ravni | jure.kopac26 | pregledano; dopolnitev. |
 | 29. 12. | `popravek/zima-nizka-spoj-2912` (brez PR) | Zima na nizki kakovosti | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
-| 29. 12. | `garaza/zadnje-luci-vse-2912` (brez PR) | Zadnje luči vseh vozil | jure.kopac26 | pregledano; čaka na odgovor uporabnika. |
+| 29. 12. | `garaza/zadnje-luci-vse-2912`, #2438 | Zadnje luči vseh vozil | jure.kopac26 | potrjeno; v združevanju. |
 | 29. 12. | `garaza/brez-polic-igra-2912` (brez PR) | Garaža brez polic | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
 | 29. 12. | `proge/zurich-tramvaj-2912` (brez PR) | Zürich: tiri in tramvaj | jure.kopac26 | popravek zagozditve. |
 | 29. 12. | `promet/kolone-2912` (brez PR) | Kolone v prometu | jure.kopac26 | v delu. |
