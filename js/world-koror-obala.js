@@ -77,19 +77,27 @@
     const i1 = [a[0] + dx / 3, a[1] + dy / 3, a[2] + dz / 3], i2 = [a[0] + dx * 2 / 3, a[1] + dy * 2 / 3, a[2] + dz * 2 / 3];
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(bot[k], bot[j], top[j], i1); b.t(bot[k], top[j], top[k], i2); }
   }
-  function frond(b, cx, cy, cz, a, len, lift, droop, wd, col, tip) {   // an arching frond in two lengths, both faces: from the crown out and up, then hanging
-    const ux = Math.cos(a), uz = Math.sin(a), px = -uz * wd, pz = ux * wd, at = (t, y) => [cx + ux * len * t, cy + y, cz + uz * len * t];
-    const m = at(0.5, lift), e = at(1, lift - droop), i0 = b.v(cx, cy, cz, ux * 0.3, 0.95, uz * 0.3, col);
-    const i1 = b.v(m[0] + px, m[1] - wd * 0.55, m[2] + pz, 0, 1, 0, col), i2 = b.v(m[0] - px, m[1] - wd * 0.55, m[2] - pz, 0, 1, 0, col), i4 = b.v(m[0], m[1], m[2], 0, 1, 0, tip), i3 = b.v(e[0], e[1], e[2], ux * 0.4, 0.9, uz * 0.4, tip);
-    for (const y of [2, -2]) { const s = [m[0], m[1] - y, m[2]]; b.t(i0, i1, i4, s); b.t(i0, i4, i2, s); b.t(i1, i3, i4, s); b.t(i4, i3, i2, s); }
+  // a palm's feathered frond from the crown (cx, cy, cz) out in the direction a: it leaves at the angle e0 above the level and bends over by bend on its way
+  // (len the length along it, wd the half breadth of its leaflets). Above NIZKA in three lengths, its two rows of leaflets hanging a little from the midrib
+  // and cut from close by (LM: its number above 100, k7P in materials); on NIZKA a plain kite
+  function feather(b, LM, cx, cy, cz, a, e0, bend, len, wd, col, tip, id) {
+    const ux = Math.cos(a), uz = Math.sin(a), at = (t) => { let x = 0, y = 0; for (let q = 0; q < 6; q++) { const e = e0 - bend * Math.pow((q + 0.5) / 6 * t, 1.25); x += Math.cos(e) * len * t / 6; y += Math.sin(e) * len * t / 6; } return [x, y, e0 - bend * Math.pow(t, 1.25)]; };
+    const S = low() ? [[0, 0], [0.5, 1], [1, 0]] : [[0, 0.3], [0.24, 0.9], [0.62, 1], [1, 0]], rows = S.map(([t, w]) => {
+      const [x, y, e] = at(t), c = [0, 1, 2].map(q => lerp(col[q], tip[q], t)), nx = -Math.sin(e) * 0.7 + 0.3, ny = Math.max(0.25, Math.cos(e)), X = cx + ux * x, Y = cy + y, Z = cz + uz * x, h = w * wd, dn = h * 0.42;
+      const m = LM.m(b.v(X, Y, Z, ux * nx, ny, uz * nx, c), t, 0, id); if (!w) return [m];
+      return [m, LM.m(b.v(X - uz * h, Y - dn, Z + ux * h, ux * nx - uz * 0.35, ny, uz * nx + ux * 0.35, c), t, 1, id), LM.m(b.v(X + uz * h, Y - dn, Z - ux * h, ux * nx + uz * 0.35, ny, uz * nx - ux * 0.35, c), t, -1, id)]; });
+    for (let q = 0; q + 1 < rows.length; q++) { const A = rows[q], B = rows[q + 1], [x, y, e] = at((S[q][0] + S[q + 1][0]) / 2);
+      for (const f of [2, -2]) { const p = [cx + ux * (x + Math.sin(e) * f), cy + y - Math.cos(e) * f, cz + uz * (x + Math.sin(e) * f)];
+        for (const k of [1, 2]) { if (A[k] != null) { b.t(A[0], A[k], B[k] != null ? B[k] : B[0], p); if (B[k] != null) b.t(A[0], B[k], B[0], p); } else b.t(A[0], B[k], B[0], p); } } }
   }
-  function palmGeo(seed, lean) {   // one unit tall: the slim ringed trunk leaning and curving up, ten fronds, the nuts under them
-    const b = new API.AB(), R = rng(seed), bark = [0.62, 0.57, 0.49], P = [[0, -0.02, 0], [lean * 0.35, 0.36, 0], [lean * 0.72, 0.68, 0], [lean, 0.92, 0]];
+  function palmGeo(seed, lean) {   // one unit tall: the slim ringed trunk leaning and curving up, the fronds of every age (the young ones upright, the old ones hanging, two of them dry and brown), the nuts among them
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.55, 0.51, 0.44], P = [[0, -0.02, 0], [lean * 0.35, 0.36, 0], [lean * 0.72, 0.68, 0], [lean, 0.92, 0]], N = low() ? 10 : 22;
     for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.022 - k * 0.004, 0.018 - k * 0.004, 4, bark);
-    API.aPuff(b, lean, 0.89, 0, 0.035, 0.9, [0.42, 0.4, 0.14], R, 0.3, 0.7, 1.0);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + R() * 0.35, low = k % 3 === 0;
-      frond(b, lean, 0.92, 0, a, 0.33 + R() * 0.07, low ? 0.0 : 0.06 + R() * 0.03, low ? 0.16 : 0.1 + R() * 0.05, 0.05, k % 2 ? [0.15, 0.31, 0.09] : [0.2, 0.36, 0.11], [0.3, 0.41, 0.15]); }
-    const g = b.geometry(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
+    API.aPuff(b, lean, 0.89, 0, 0.035, 0.9, [0.36, 0.35, 0.12], R, 0.3, 0.7, 1.0);
+    for (let k = 0; k < N; k++) { const g = (k + 0.5) / N, dry = k >= N - (low() ? 1 : 2), v = (1.08 - 0.34 * g) * (0.9 + 0.2 * R()), o = dry ? 0 : sstep(0.6, 0.88, g);   // (o: the oldest live fronds turn yellow and orange before they dry)
+      feather(b, LM, lean, 0.915, 0, k * 2.39996 + (R() - 0.5) * 0.5, dry ? -0.75 - R() * 0.3 : 1.25 - 1.55 * g + (R() - 0.5) * 0.2, dry ? 0.7 : 1.1 + R() * 0.45, dry ? 0.28 : 0.36 + R() * 0.08, dry ? 0.026 : low() ? 0.05 : 0.042,
+        dry ? [0.34, 0.26, 0.15] : [0.16 * v + 0.2 * o, 0.29 * v + 0.05 * o, 0.085 * v], dry ? [0.42, 0.33, 0.2] : [0.27 * v + 0.2 * o, 0.38 * v + 0.03 * o, 0.13 * v], 100 + k); }
+    const g = LM.geo(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
   }
   /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
   // one unit tall, one unit wide: a low dark heart and leaves over it in rings that lean out, light at the tips. broad: a rounded shrub of broad
@@ -154,10 +162,10 @@
     return b.geometry();
   }
   function betelGeo(seed) {   // a betel palm (Areca), one unit tall: a pole-thin straight ringed trunk, the green sheath, a small head of short stiff fronds
-    const b = new API.AB(), R = rng(seed);
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed);
     tube(b, [0, -0.02, 0], [0.01, 0.76, 0], 0.011, 0.009, 4, [0.58, 0.57, 0.5]); tube(b, [0.01, 0.76, 0], [0.01, 0.86, 0], 0.014, 0.009, 4, [0.3, 0.45, 0.17]);
-    for (let k = 0; k < 7; k++) frond(b, 0.01, 0.86, 0, k / 7 * TAU + R() * 0.4, 0.2 + R() * 0.04, 0.08 + (k % 2) * 0.05, 0.05 + R() * 0.04, 0.045, k % 2 ? [0.14, 0.31, 0.08] : [0.19, 0.37, 0.1], [0.27, 0.42, 0.14]);
-    const g = b.geometry(); g.userData.open = true; return g;
+    for (let k = 0; k < 8; k++) feather(b, LM, 0.01, 0.86, 0, k * 2.39996 + R() * 0.4, 1.3 - 0.13 * k, 0.9 + R() * 0.3, 0.2 + R() * 0.03, 0.044, k % 2 ? [0.13, 0.28, 0.08] : [0.17, 0.33, 0.1], [0.26, 0.4, 0.14], 100 + k);
+    const g = LM.geo(); g.userData.open = true; return g;
   }
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
   L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false), crownGeo(7361, false), crownGeo(7362, true), oakGeo(7363), betelGeo(7364)]); };
@@ -167,9 +175,9 @@
   const scrub = (t, x, z, r2, r3, r4, own) => {   // (the mats' places; the sizes of a shrub, not of a mat: higher and not as wide)
     if (t[0] !== 1 && t[0] !== 2) return t; const b = t[0] === 1, dd = vrDist(x, z), h = b ? 1.2 + r4 * 1.6 : 0.8 + r4 * 0.8, w = b ? 2.2 + r2 * 2.4 : 1.6 + r2 * 1.4;
     // in thickets with open grass between them: high and joined in their middle, low and loose at the edge; each thicket of its own green
-    const P = API.VR, g = P.n3(x * 1.5 + 60, z * 1.5 - 20) * 0.65 + P.n2(x * 1.2 - 15, z * 1.2 + 33) * 0.35, q = sstep(0.4, 0.66, g); if (dd > 9 && r3 * 0.9 > q + 0.12) return null;
-    const f = lerp(0.6, 1.35, q) * (r4 > 0.86 ? 1.35 : 1), v = P.n3(x * 0.6 - 8, z * 0.6 + 12);
-    return [own + first + (b && r2 + q * 0.6 > 0.35 ? 1 : 2), h * f, w * lerp(0.75, 1.3, q), [(0.74 + r3 * 0.3) * lerp(0.86, 1.2, v), 0.8 + r4 * 0.2, 0.8 + r2 * 0.24]]; };
+    const P = API.VR, g = P.n3(x * 1.1 + 60, z * 1.1 - 20) * 0.7 + P.n2(x * 1.2 - 15, z * 1.2 + 33) * 0.3, q = sstep(0.45, 0.6, g); if (dd > 9 && r3 * 0.95 > q + 0.05) return null;
+    const f = lerp(0.45, 1.5, q) * (r4 > 0.86 ? 1.4 : r2 < 0.25 ? 0.7 : 1), v = P.n3(x * 0.6 - 8, z * 0.6 + 12);
+    return [own + first + (b && r2 + q * 0.6 > 0.35 ? 1 : 2), h * f, w * lerp(0.6, 1.5, q) * (r4 > 0.86 ? 1.25 : 1), [(0.74 + r3 * 0.3) * lerp(0.86, 1.2, v), 0.8 + r4 * 0.2, 0.8 + r2 * 0.24]]; };
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
@@ -187,29 +195,33 @@
   L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; L.stavbe5.length = 0; };
 
   /* ---- the sea ---- */
+  // NIZKA (its streaks bent by a sine, the chop only as far as it is seen): the same two noises, the four corners' numbers at once and without a sine (a square of the place in a tile of 71, "FAST32" by B. Sharpe): the sea fills half the picture on the causeways
+  const SUM4 = 'vec4 k4( vec4 P ) { P = P - floor( P * ( 1.0 / 71.0 ) ) * 71.0 + vec4( 26.0, 161.0, 26.0, 161.0 ); P *= P; return fract( P.xzxz * P.yyww * ( 1.0 / 951.135664 ) ); }\n' +
+    'float kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); vec4 h = k4( vec4( i, i + 1.0 ) ); h.xy = mix( h.xy, h.zw, f.y ); return mix( h.x, h.y, f.x ); }\n' +
+    'vec2 kG( vec2 w, vec2 s, float n, float t ) { vec2 p = w * s + vec2( - n * t, 0.0 ), i = floor( p ), f = p - i, u = f * f * ( 3.0 - 2.0 * f ); vec4 h = k4( vec4( mod( i.x, n ), i.y, mod( i.x + 1.0, n ), i.y + 1.0 ) ); return 6.0 * f * ( 1.0 - f ) * ( h.yz - h.x + ( h.x - h.y - h.z + h.w ) * u.yx ); }';
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
   const tone = (q) => { const m = (C[0] + C[1] + C[2]) / 3; return Math.max(0, m + (C[q] - m) * 1.45) * [0.62, 0.72, 0.7][q]; };
   function sea(root, out, P) {
     const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45, svoja: true }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
-        .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }\n' +
-          'vec2 kG( vec2 w, vec2 s, float n, float t ) { vec2 p = w * s + vec2( - n * t, 0.0 ), i = floor( p ), f = p - i, u = f * f * ( 3.0 - 2.0 * f ); float x = mod( i.x, n ), y = mod( i.x + 1.0, n ), a = kH( vec2( x, i.y ) ), b = kH( vec2( y, i.y ) ), c = kH( vec2( x, i.y + 1.0 ) ), d = kH( vec2( y, i.y + 1.0 ) ); return 6.0 * f * ( 1.0 - f ) * ( vec2( b - a, c - a ) + ( a - b - c + d ) * u.yx ); }')
+        .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\n' + (low() ? SUM4 : 'float kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }\n' +
+          'vec2 kG( vec2 w, vec2 s, float n, float t ) { vec2 p = w * s + vec2( - n * t, 0.0 ), i = floor( p ), f = p - i, u = f * f * ( 3.0 - 2.0 * f ); float x = mod( i.x, n ), y = mod( i.x + 1.0, n ), a = kH( vec2( x, i.y ) ), b = kH( vec2( y, i.y ) ), c = kH( vec2( x, i.y + 1.0 ) ), d = kH( vec2( y, i.y + 1.0 ) ); return 6.0 * f * ( 1.0 - f ) * ( vec2( b - a, c - a ) + ( a - b - c + d ) * u.yx ); }'))
         // under a rain sky (grey: hardly any blue left in uWTop, and no warm horizon as in the evening) the sea loses its sunlit colour: a grey green, paler over the deep channel, which else turned to ink
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           // the bed of the shallows: dark beds of seagrass with ragged edges and pale sand between them (none in the deep water: its colour is dark)
           'float kS = smoothstep( 0.1, 0.26, diffuseColor.g ) * ( 1.0 - 0.65 * smoothstep( 120.0, 700.0, length( vWw - k5C() ) ) );',
-          'vec2 kP = vWw.xz + 0.25 * sin( vWw.zx * 1.3 + vWt * 40.0 );',
-          'float kB = 0.58 * kN( kP * 0.045 ) + 0.28 * kN( kP * 0.17 + 5.1 )' + (low() ? ' + 0.07;' : ' + 0.14 * kN( kP * 0.62 + 9.7 );'),
+          low() ? 'float kB = 0.0; if ( kS > 0.004 ) { vec2 kP = vWw.xz + 0.25 * sin( vWw.zx * 1.3 + vWt * 40.0 ); kB = 0.58 * kN( kP * 0.045 ) + 0.28 * kN( kP * 0.17 + 5.1 ) + 0.07; }' :
+            'vec2 kP = vWw.xz + 0.25 * sin( vWw.zx * 1.3 + vWt * 40.0 );\nfloat kB = 0.58 * kN( kP * 0.045 ) + 0.28 * kN( kP * 0.17 + 5.1 ) + 0.14 * kN( kP * 0.62 + 9.7 );',
           'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 1.04, 1.09 ), vec3( 0.46, 0.6, 0.68 ), smoothstep( 0.47, 0.6, kB ) ), kS );',
           // the wind on it and the tide's run through the channel: long uneven streaks and cat's paws, ruffled darker, smooth paler and greener
-          'vec2 kW = vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ); kW += 6.0 * kN( kW * 0.05 + 3.0 ); float kV = 0.5 * kN( kW * vec2( 0.011, 0.06 ) + vWt * vec2( 0.6, 0.0 ) ) + 0.3 * kN( kW * vec2( 0.045, 0.19 ) + 7.0 )' + (low() ? ' + 0.1;' : ' + 0.2 * kN( kW * vec2( 0.3, 1.1 ) + vWt * vec2( 6.0, 0.0 ) );'),
+          'vec2 kW = vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ); kW += ' + (low() ? '3.0 + 2.6 * sin( kW.yx * 0.13 + vec2( 0.045, 0.05 ) * kW )' : '6.0 * kN( kW * 0.05 + 3.0 )') + '; float kV = 0.5 * kN( kW * vec2( 0.011, 0.06 ) + vWt * vec2( 0.6, 0.0 ) ) + 0.3 * kN( kW * vec2( 0.045, 0.19 ) + 7.0 )' + (low() ? ' + 0.1;' : ' + 0.2 * kN( kW * vec2( 0.3, 1.1 ) + vWt * vec2( 6.0, 0.0 ) );'),
           'diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.78, 0.86, 0.95 ), diffuseColor.rgb * vec3( 1.07, 1.07, 1.04 ) + vec3( 0.008, 0.012, 0.012 ), smoothstep( 0.36, 0.64, kV ) );',
           'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n'))
         // the material's four long-crested waves cross in a regular net, seen on the pale shallows: here a short wind chop of uneven wavelets instead (the slope of
         // layers of noise running with the wind, each a whole number of its repeats per turn of the clock: no jump), stronger in the ruffled streaks
-        .replace(/^wG \+= .*$/gm, '').replace('wG *= ( 1.0 -', ['wG = 0.12 * kG( vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ), vec2( 0.42, 0.2 ), 61.0, vWt );',
-          'wG += 0.13 * kG( vec2( 0.99 * vWw.x + 0.14 * vWw.z, 0.99 * vWw.z - 0.14 * vWw.x ), vec2( 1.05, 0.55 ), 97.0, vWt );', low() ? '' : 'wG += 0.13 * kG( vec2( 0.6 * vWw.x + 0.8 * vWw.z, 0.6 * vWw.z - 0.8 * vWw.x ), vec2( 2.6, 1.5 ), 139.0, vWt ) * ( 1.0 - smoothstep( 30.0, 120.0, length( vWw - cameraPosition ) ) );'].join('\n') + '\nwG *= 1.1 - 0.5 * smoothstep( 0.36, 0.64, kV );\nwG *= ( 1.0 -'); };
+        .replace(/^wG \+= .*$/gm, '').replace('wG *= ( 1.0 -', [(low() ? 'if ( length( vWw - cameraPosition ) < 220.0 ) {\n' : '') + 'wG = 0.12 * kG( vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ), vec2( 0.42, 0.2 ), 61.0, vWt );',
+          'wG += 0.13 * kG( vec2( 0.99 * vWw.x + 0.14 * vWw.z, 0.99 * vWw.z - 0.14 * vWw.x ), vec2( 1.05, 0.55 ), 97.0, vWt );', low() ? '}' : 'wG += 0.13 * kG( vec2( 0.6 * vWw.x + 0.8 * vWw.z, 0.6 * vWw.z - 0.8 * vWw.x ), vec2( 2.6, 1.5 ), 139.0, vWt ) * ( 1.0 - smoothstep( 30.0, 120.0, length( vWw - cameraPosition ) ) );'].join('\n') + '\nwG *= 1.1 - 0.5 * smoothstep( 0.36, 0.64, kV );\nwG *= ( 1.0 -'); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
     let old = null; const LK = [];
@@ -293,7 +305,9 @@
 
   /* ---- the palms by the shore ---- */
   function palms(k) {   // groups of coconut palms on low open ground, 7-45 m beyond the road's edge: the trees' own places miss the shore, the lawns and the islet
-    const T = API.T, R = rng(7349), Y = k.out.sea, IC = new API.IChunks(palmGeo(7343, 0.2), k.tMat, 700), put = []; let n = 0;
+    const T = API.T, R = rng(7349), Y = k.out.sea, put = []; let n = 0, mat = null;
+    if (!low()) k.root.traverse(o => { if (!mat && o.isInstancedMesh && o.userData.tb) mat = o.material; });   // (the trees' own material: with the ground's the fronds carried the grass's patches)
+    const IC = new API.IChunks(palmGeo(7343, 0.2), mat || k.tMat, 700);
     for (let s = 20; s < T.len - 20; s += 9) for (const side of [-1, 1]) {
       const i = T.idx(s), a = R(), b = R(), c = R(), d = R(), e = R(), o = side * (T.w + 7 + 36 * a * a), x = T.px[i] + T.nx[i] * o + (b - 0.5) * 8, z = T.pz[i] + T.nz[i] * o + (c - 0.5) * 8, gy = caGround(x, z), y = L.laidGround ? L.laidGround(x, z) : gy, laid = y > gy + 0.05, up = y - Y;
       if (up < 0.7 || up > 9 || vrDist(x, z) < 6 || (laid ? L.laidWay(x, z) < 4 || L.laidTaken(x, z) || Math.hypot(x + 585.2, z - 222.6) < 19 : k.excluded && k.excluded(x, z)) || (!laid && k.inLake && k.inLake(x, z)) || blds.some(q => Math.hypot(x - q.x, z - q.z) < Math.max(q.L, q.W) * 0.6 + 2)) continue;
@@ -484,10 +498,29 @@
     'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
     // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
     'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 32.0, 100.0, d );',
-    '  c *= 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n );',
+    '  c *= ( 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n ) ) * mix( vec3( 0.8, 0.88, 0.86 ), vec3( 1.2, 1.1, 1.06 ), k5N( p * 0.045 + 2.0 ) );',
     '  c = mix( c, dot( c, vec3( 0.3, 0.55, 0.15 ) ) * vec3( 1.2, 1.12, 0.66 ), 0.5 * smoothstep( 0.45, 0.8, 0.5 * t + 0.3 * w + 0.2 * b ) );',
     '  c = mix( c, c * vec3( 0.56, 0.78, 0.5 ), 0.55 * smoothstep( 0.44, 0.8, 0.45 * k5N( p * 0.31 + 23.0 ) + 0.3 * b + 0.25 * a ) );',
-    '  return mix( c, vec3( 0.43, 0.37, 0.26 ) * ( 0.8 + 0.4 * a ), 0.7 * smoothstep( 0.7, 0.8, 0.55 * k5N( p * 0.5 + 41.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * a ) ); }'].join('\n');
+    '  return mix( c, vec3( 0.43, 0.37, 0.26 ) * ( 0.8 + 0.4 * a ), 0.7 * smoothstep( 0.7, 0.8, 0.55 * k5N( p * 0.5 + 41.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * a ) ); }',
+    // the bare yards of sand and coral gravel round the houses: trodden paler ways, damp and dirty patches, and grass coming in from the sides in tufts
+    'vec3 k5S( vec3 c, vec2 p, float d ) { float a = k5N( p * 5.0 ), b = k5N( p * 1.3 + 13.0 ), e = k5N( p * 0.32 + 31.0 ), w = k5N( p * 0.11 + 5.0 ), r = abs( k5N( p * 0.075 + 0.35 * e ) - 0.5 );',
+    '  c *= 0.72 + 0.26 * b + 0.2 * a; c = mix( c, c * vec3( 0.68, 0.64, 0.56 ), 0.75 * smoothstep( 0.45, 0.75, 0.6 * e + 0.4 * b ) ); c = mix( c, c * 1.22, 0.7 * ( 1.0 - smoothstep( 0.02, 0.09, r ) ) );',
+    '  return mix( c, k5G( vec3( 0.23, 0.32, 0.13 ), p, d ), 0.92 * smoothstep( 0.5, 0.6, 0.45 * w + 0.35 * e + 0.2 * b + 0.12 * ( a - 0.5 ) + 0.1 * smoothstep( 0.05, 0.2, r ) - 0.06 ) ); }',
+    // the ground at a place, the same on the verge and beyond it: grass where its own colour is green, sand where it is brown, and between them the one
+    // running into the other in tufts and tongues (it was cut along the terrain's triangles); neither: only a little grain
+    'vec3 k5Z( vec3 c, vec2 p, float d ) { float q = c.g / max( c.r, 0.01 ), l = dot( c, vec3( 0.3, 0.55, 0.15 ) ), s = smoothstep( -0.035, 0.035, q - 1.035 + 0.34 * ( 0.55 * k5N( p * 0.45 + 19.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * k5N( p * 6.0 ) - 0.5 ) ); vec3 g = c, b = c;',
+    '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ), p, d );',
+    '  if ( s < 0.998 ) b = c.r > c.b * 1.12 ? k5S( mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ), p, d ) : c * ( 0.84 + 0.32 * k5N( p * 6.0 ) );',
+    '  return mix( b, g, s ); }',
+    // the slopes under the forest (q: how steep, 0–1): the grass thinner, brown litter and bare red-brown clay between the ferns, darker hollows and little ledges washed out across the fall
+    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec2 u = p + h * vec2( 0.62, 0.48 ); float a = k5N( u * 6.0 ), b = k5N( u * 1.5 + 17.0 ), e = k5N( u * 0.4 + 29.0 ), w = k5N( u * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5N( u * vec2( 15.0, 11.0 ) + 9.0 );',
+    '  vec3 g = c * ( 0.74 + 0.34 * b + 0.3 * n * ( a - 0.5 ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
+    '  vec3 l = mix( vec3( 0.21, 0.19, 0.105 ), vec3( 0.29, 0.225, 0.135 ), w ) * ( 0.62 + 0.5 * a + 0.4 * n * ( f - 0.5 ) );',
+    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * abs( fract( h * 0.55 + 1.6 * e ) - 0.5 ) ) ), q ); }',
+    // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
+    'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 );',
+    '  c = mix( c, vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
+    '  return c * mix( vec3( 0.52, 0.5, 0.46 ), vec3( 1.0 ), smoothstep( 0.03, 0.2, h + 0.1 * ( a - 0.5 ) ) ); }'].join('\n');
   // a leaf (t along it, o across it, i its number) cut into leaflets that sweep towards its tip, each of its own shade; x < 0: between two of them
   const K7 = 'vec2 k7F( float t, float o, float i ) { float e = abs( o ) / max( min( t * 2.0, 2.0 - 2.0 * t ), 0.05 ), q = t * 6.0 - e * 1.3 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = abs( fract( q ) - 0.5 ) * 2.0, w = 1.04 - 0.8 * e * e;' +
     ' return vec2( e < 0.14 ? 1.0 : w - f, ( 0.74 + 0.5 * k5H( vec2( floor( q ), i + step( 0.0, o ) ) ) ) * ( 1.0 - 0.3 * f * e ) * ( 1.0 + 0.2 * ( 1.0 - smoothstep( 0.05, 0.14, e ) ) ) ); }' +
@@ -495,10 +528,13 @@
     ' vec3 k7C( vec3 c, vec3 p, float s ) { vec2 u = ( p.xz + p.y * vec2( 0.8, 0.55 ) ) * s; float m = 0.5; for ( int i = 0; i < 4; i ++ ) { float j = float( i ), a = j * 0.9; vec2 q = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * u + j * 7.3, k = floor( q ), f = q - k - 0.5;' +
     ' float h = k5H( k + j * 31.0 ), b = h * 6.2832, t = dot( f, vec2( cos( b ), sin( b ) ) ) / 0.96 + 0.5, o = dot( f, vec2( - sin( b ), cos( b ) ) ) / 0.27; if ( t > 0.0 && t < 1.0 && abs( o ) < min( t * 2.0, 2.0 - 2.0 * t ) ) { vec2 g = k7F( t, o, h * 40.0 ); if ( g.x > 0.0 ) m = g.y * ( 0.95 + 0.26 * j ) * ( 0.75 + 0.5 * t ); } }' +
     ' return c * m * vec3( 1.0 + 0.12 * m, 1.0, 1.0 ); }';
+  // a palm's frond (feather, above: t along it, o across it, i its number): some thirty narrow leaflets a side swept towards its tip, the bare stalk at its foot, the pale midrib; n 0: far off, no gaps, only narrower
+  const K8 = 'vec2 k7P( float t, float o, float i, float n ) { float e = abs( o ), q = t * 24.0 - e * 2.6 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = mix( 0.42, abs( fract( q ) - 0.5 ) * 2.0, n ), h = k5H( vec2( floor( q ), i + step( 0.0, o ) ) );' +
+    ' return vec2( e < 0.05 ? 1.0 : t < 0.09 ? -1.0 : 1.02 - 0.62 * e * ( 0.8 + 0.4 * h ) - f, e < 0.05 ? 1.45 : mix( 0.95, 0.68 + 0.55 * h, n ) * ( 1.0 - 0.25 * n * f ) ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
@@ -513,8 +549,7 @@
       o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); nv += p.count; G.add(m); });
     const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'c = mix( c, k5T.rgb * clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ),') + ' max( smoothstep( 1.1, 3.9, k5T.w + 3.4 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
     for (const m of G) wrap(m, fine ? 'b' : 'c', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz; k5T = k5E;', '{ vec2 p = k5Q; vec3 c = diffuseColor.rgb; ' + (fine ? [TRAVA + ' float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ); ' + rob,
-      '  if ( c.g > c.r * 1.02 ) c = k5G( c, p, d );',
-      '  else c *= 0.84 + 0.32 * a;',
+      '  c = k5Z( c, p, d );',
       '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob) +
       '  diffuseColor.rgb = c; }', 'attribute vec4 k5E;\nvarying vec4 k5T;\nvarying vec2 k5Q;', 'varying vec4 k5T;\nvarying vec2 k5Q;');
     return nv;
@@ -581,20 +616,14 @@
       '    c *= ( 0.7 + 0.5 * a ) * ( 0.84 + 0.32 * b );',
       '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * b ), 0.88 * ( 1.0 - smoothstep( 0.05, 0.24, t ) ) );',
       '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
-      '  else if ( c.g > c.r * 1.03 ) c = k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ); else c *= 0.8 + 0.4 * k5N( p.xz * 3.0 );',
+      '  else c = k5W( c.g > c.r * 1.03 ? k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ) : c * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true);
     // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes
-    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;', ['if ( vSteep < 1.5 ) { vec3 c = diffuseColor.rgb;',
-      '  if ( c.g > c.r * 1.02 ) { ' + TRAVA + ' diffuseColor.rgb = mix( c, k5G( c, k5Q, d ), 1.0 - vSteep ); }',
-      // the bare yards of sand and coral gravel round the houses: trodden paler ways, damp and dirty patches, and grass coming in from the sides in tufts
-      '  else if ( c.r > c.b * 1.12 ) { ' + TRAVA + ' vec2 p = k5Q; float a = k5N( p * 5.0 ), b = k5N( p * 1.3 + 13.0 ), e = k5N( p * 0.32 + 31.0 ), w = k5N( p * 0.11 + 5.0 ), r = abs( k5N( p * 0.075 + 0.35 * e ) - 0.5 );',
-      '    c *= 0.72 + 0.26 * b + 0.2 * a; c = mix( c, c * vec3( 0.68, 0.64, 0.56 ), 0.75 * smoothstep( 0.45, 0.75, 0.6 * e + 0.4 * b ) ); c = mix( c, c * 1.22, 0.7 * ( 1.0 - smoothstep( 0.02, 0.09, r ) ) );',
-      '    c = mix( c, k5G( vec3( 0.23, 0.32, 0.13 ), p, d ), 0.92 * smoothstep( 0.5, 0.6, 0.45 * w + 0.35 * e + 0.2 * b + 0.12 * ( a - 0.5 ) + 0.1 * smoothstep( 0.05, 0.2, r ) - 0.06 ) );',
-      '    diffuseColor.rgb = mix( c, diffuseColor.rgb, vSteep ); } }'].join('\n'), 'varying vec2 k5Q;', 'varying vec2 k5Q;');
+    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
-    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
       'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb, vOuW, 1.15 ), n ); }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;', 'varying vec3 k7V;');
     n.listi = TM.size;
