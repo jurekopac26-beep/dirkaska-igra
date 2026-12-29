@@ -193,36 +193,36 @@ Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): p
 - izbor se ponovi ob premiku kamere ali sonca za 1,6 m ali zasuku za 0,03 radiana, z enako velikim varnostnim robom; povprečno 1 do 3 ms na sliko, že všteto v tabelo;
 - ob menjavi letnega časa se pobarvajo cele tabele, izbor jih povzame ob naslednji sliki. `?caWhole` v naslovu izklopi vse skupaj (za primerjavo).
 
-Slika je enaka prejšnji: po 24 korakov vožnje na mestih 211 in 2600 m na vseh treh stopnjah brez razlike do pike, razen ene pike v eni od sličic na VISOKI pri 2600 m, ki se ne pojavi vsakič (verjetno rastlini na isti globini). Brez razlike so tudi poletje, jesen in zima na NIZKI, poletje in jesen na SREDNJI ter suho, dež in zima na NIZKI s cenejšimi sencami.
+Slika je enaka prejšnji do pike: 211 in 2600 m, suho, dež in zima, na NIZKI, NIZKI s cenejšimi sencami in VISOKI (18 parov, ob isti uri animacij, avti na cesti), in v 24 korakih vožnje na 211 in 2600 m na vseh treh stopnjah, razen ene pike v eni od sličic na VISOKI pri 2600 m, ki se ne pojavi vsakič (verjetno rastlini na isti globini). Poletje in jesen na SREDNJI brez razlike.
 
 Meritev: 844 × 390, isti računalnik brez grafične kartice, kamera za avtom, riše vedno samo ena stran, 15 izmeničnih parov; prej je `grafika/proge-8-2912` (94e161b7). Razlika je mediana parov. Na pravem telefonu ni merjeno.
 
 | stopnja | vreme | mesto (m) | ms na sliko | razlika | klici | oglišča (tisoč) |
 |---|---|---|---|---|---|---|
-| NIZKA | suho | 211 | 128,1 → 118,3 | −7,1 % | 184 → 187 | 670 → 475 |
-| NIZKA | suho | 1053 | 121,0 → 112,5 | −8,0 % | 128 → 129 | 515 → 338 |
-| NIZKA | suho | 1896 | 129,7 → 115,2 | −11,7 % | 123 → 120 | 647 → 399 |
-| NIZKA | suho | 2600 | 136,5 → 126,4 | −7,2 % | 128 → 126 | 552 → 400 |
-| NIZKA | suho | 4423 | 106,8 → 98,4 | −8,0 % | 93 → 92 | 445 → 319 |
-| NIZKA | dež | 211 | 128,3 → 118,7 | −7,5 % | 183 → 185 | 669 → 473 |
-| NIZKA | dež | 1053 | 121,7 → 109,6 | −9,3 % | 127 → 125 | 522 → 337 |
-| NIZKA | dež | 1896 | 130,1 → 115,6 | −10,2 % | 120 → 114 | 633 → 373 |
-| NIZKA | dež | 2600 | 135,8 → 126,8 | −7,9 % | 127 → 125 | 525 → 369 |
-| NIZKA | dež | 4423 | 105,3 → 100,2 | −5,9 % | 98 → 96 | 453 → 327 |
-| NIZKA, cenejše sence | suho | 211 | 136,5 → 127,0 | −7,6 % | 184 → 187 | 670 → 475 |
-| NIZKA, cenejše sence | suho | 2600 | 137,3 → 128,5 | −6,1 % | 126 → 124 | 550 → 408 |
-| NIZKA, cenejše sence | dež | 211 | 130,1 → 120,5 | −6,8 % | 183 → 185 | 669 → 473 |
-| NIZKA, cenejše sence | dež | 2600 | 136,1 → 127,0 | −6,1 % | 127 → 125 | 525 → 381 |
-| SREDNJA | suho | 211 | 220,6 → 194,9 | −11,4 % | 285 → 278 | 1163 → 586 |
-| SREDNJA | suho | 1053 | 260,7 → 229,4 | −13,9 % | 263 → 255 | 1154 → 578 |
-| SREDNJA | suho | 2600 | 281,7 → 249,6 | −10,9 % | 179 → 171 | 1204 → 697 |
-| SREDNJA | suho | 4423 | 174,2 → 157,6 | −9,5 % | 107 → 101 | 797 → 379 |
-| SREDNJA | dež | 211 | 206,5 → 178,2 | −13,3 % | 286 → 278 | 1167 → 590 |
-| SREDNJA | dež | 1053 | 240,1 → 208,1 | −12,9 % | 200 → 192 | 1101 → 524 |
-| SREDNJA | dež | 2600 | 267,3 → 239,9 | −10,5 % | 161 → 153 | 1109 → 606 |
-| SREDNJA | dež | 4423 | 172,9 → 156,3 | −10,6 % | 108 → 102 | 803 → 386 |
-| VISOKA | suho | 211 | 268,8 → 207,2 | −22,7 % | 339 → 311 | 2225 → 806 |
-| VISOKA | suho | 1053 | 318,3 → 250,5 | −21,3 % | 315 → 287 | 2260 → 853 |
-| VISOKA | suho | 2600 | 354,6 → 276,1 | −22,0 % | 252 → 220 | 2590 → 947 |
+| NIZKA | suho | 211 | 140,9 → 131,1 | −6,4 % | 169 → 172 | 644 → 449 |
+| NIZKA | suho | 1053 | 136,3 → 126,9 | −6,9 % | 170 → 171 | 545 → 368 |
+| NIZKA | suho | 1896 | 151,1 → 138,7 | −7,3 % | 194 → 191 | 705 → 456 |
+| NIZKA | suho | 2600 | 156,2 → 144,5 | −6,5 % | 206 → 204 | 618 → 466 |
+| NIZKA | suho | 4423 | 113,9 → 109,5 | −3,9 % | 164 → 163 | 502 → 376 |
+| NIZKA | dež | 211 | 138,2 → 126,8 | −8,4 % | 169 → 171 | 644 → 448 |
+| NIZKA | dež | 1053 | 139,8 → 130,6 | −6,6 % | 178 → 176 | 562 → 377 |
+| NIZKA | dež | 1896 | 138,4 → 124,7 | −9,2 % | 191 → 185 | 690 → 430 |
+| NIZKA | dež | 2600 | 150,4 → 141,6 | −7,3 % | 205 → 203 | 591 → 435 |
+| NIZKA | dež | 4423 | 121,1 → 114,4 | −4,9 % | 169 → 167 | 510 → 384 |
+| NIZKA, cenejše sence | suho | 211 | 133,8 → 122,8 | −6,3 % | 169 → 172 | 644 → 449 |
+| NIZKA, cenejše sence | suho | 2600 | 142,3 → 134,3 | −5,7 % | 204 → 202 | 616 → 474 |
+| NIZKA, cenejše sence | dež | 211 | 131,4 → 123,8 | −5,6 % | 169 → 171 | 644 → 448 |
+| NIZKA, cenejše sence | dež | 2600 | 143,4 → 134,3 | −7,7 % | 205 → 203 | 591 → 447 |
+| SREDNJA | suho | 211 | 226,8 → 189,9 | −14,4 % | 195 → 188 | 1102 → 526 |
+| SREDNJA | suho | 1053 | 274,2 → 238,0 | −12,8 % | 236 → 228 | 1149 → 573 |
+| SREDNJA | suho | 2600 | 305,1 → 269,2 | −12,0 % | 285 → 277 | 1287 → 780 |
+| SREDNJA | suho | 4423 | 182,6 → 166,7 | −9,5 % | 188 → 182 | 860 → 442 |
+| SREDNJA | dež | 211 | 210,9 → 182,4 | −13,4 % | 196 → 188 | 1106 → 530 |
+| SREDNJA | dež | 1053 | 252,6 → 217,8 | −13,7 % | 227 → 219 | 1130 → 554 |
+| SREDNJA | dež | 2600 | 287,4 → 257,4 | −10,8 % | 267 → 259 | 1192 → 689 |
+| SREDNJA | dež | 4423 | 187,2 → 166,9 | −10,0 % | 189 → 183 | 867 → 449 |
+| VISOKA | suho | 211 | 281,6 → 209,6 | −24,3 % | 249 → 221 | 2165 → 746 |
+| VISOKA | suho | 1053 | 331,3 → 261,4 | −21,7 % | 288 → 260 | 2255 → 848 |
+| VISOKA | suho | 2600 | 392,0 → 307,6 | −21,9 % | 358 → 326 | 2673 → 1030 |
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
