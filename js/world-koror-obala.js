@@ -650,7 +650,7 @@
   /* ---- the wood by distance (above NIZKA): the broadleaves' chunks stay as they are (their places, the trunks to hit, the cull), but on a layer no camera draws;
      each frame's trees come out of them into one mesh a crown and level: the whole crown by the road, plainer ones further off, a light one for the shadows ---- */
   // where a level begins and ends (m from the camera: [in from, in to, out from, out to]): in between both stand there and share the pixels, so nothing jumps
-  const PASOVI = [[0, 0, 21, 33], [21, 33, 58, 76], [58, 76, 160, 190], [160, 190, 0, 0]], SKRITO = 29;
+  const PASOVI = [[0, 0, 38, 52], [38, 52, 58, 76], [58, 76, 160, 190], [160, 190, 0, 0]], SKRITO = 29;
   const FADE = { v: 'float k9D = length( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz - k9C ), k9A = k9L.y > 0.0 ? smoothstep( k9L.x, k9L.y, k9D ) : 1.0; k9F = k9A < 1.0 ? k9A : k9L.z > 0.0 ? 1.0 + smoothstep( k9L.z, k9L.w, k9D ) : 1.0;',
     f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( k9F < 0.999 ? t >= k9F : t < k9F - 1.0 ) discard; }' };
   function gozd(root, out) {
