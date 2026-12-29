@@ -38,6 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.15,   // (a clear summer sky: a few thin clouds, their shadows light on the limestone; rainP: the Tramuntana's summer is dry, its rain falls in autumn and winter)
     zivali: { a: ['goatW', 'sheep'], t: ['trough', 'signPost'], open: true },   // (the Tramuntana's feral goats on the ledges and in the macchia, sheep on the old terraces; a stone trough, the footpaths' signposts)
     id: 'sacalobra', name: 'Sa Calobra, Španija', theme: 'sacalobra', open: true, descent: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    noWinter: true,   // (no winter on this road: the user's choice of 29. 12. 2026, docs/tropi-brez-zime.md)
     recId: 'sacalobra2',   // (the road 1950-4100 m lower, on the height model, since 23. 12. 2026: its records and ghost apart from the old profile's)
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the finish line (~190 m; 95 rivals and the formula cars no longer fit)
     desc: 'Cesta proti morju v Sa Calobri na Mallorci: 5 km navzdol od »kravatnega vozla«, kjer gre cesta pod mostom pod samo sabo, po dvanajstih serpentinah med apnenčastimi stenami gorovja Tramuntana. Od 679 m mimo izvira, suhozidnih teras in skozi skalna vrata do 337 m nad dolino. Dirka s tekmeci, spust proti uri, dvoboj v prometu in beg pred policijo.',

@@ -6,6 +6,7 @@
 // Checked here:
 // - only the winter time trials of these tracks (with their boards) and their ghosts go; the dry, the rain and the race records, every other track's, and
 //   every other key stay the same to the last character: money, the career, the achievements, the counts, the settings, the missions' records
+// - by name, whatever the flags say: the nine tracks added on 29. 12. 2026 lose only their winter times, the six that keep the winter lose nothing
 // - a second start writes nothing; a save with nothing of the kind is not written at all; an old save (no physics in the key) works
 // - a broken save is left exactly as it is, without an error; a storage that refuses to write too
 // - an old copy put back and an old profile's keys are cleared at the next start; neither leaderboard writes the times back into the records
@@ -51,6 +52,19 @@ const diff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filt
   ok(`the winter records of the ${NW.length} tracks without winter gone, everything else the same to the last character`, NW.length > 0 && n === B.length && !d.length, `${n} of ${B.length}; ` + d.slice(0, 5).join(' '));
   const w = S.writes, n2 = run(S);
   ok('a second start: nothing to do, nothing written', n2 === 0 && S.writes === w && !diff(S.all(), want).length, `${n2}, ${S.writes - w} writes`);
+}
+{
+  // by name: the records' keys written out (recId), not built from the flags
+  const nine = ['batangas', 'livorno', 'pembrey', 'sacalobra2', 'santoantao2', 'portomoniz', 'riohondo', 'kanaba2', 'ngorongoro'], six = ['kildare2', 'bathurst2', 'rastro2', 'cusco', 'ghoufi2', 'mapileng2'];
+  const real = nine.concat(six).filter(b => !C.TRACKS.some(d => base(d) === b)), tr = {}, left = {}, gh = {}, ghLeft = {}, put = (k, v, g, keep) => { tr[k] = v; gh['tdgp-ghost-' + k] = g; if (keep) { left[k] = v; ghLeft['tdgp-ghost-' + k] = g; } };
+  for (const b of nine.concat(six, 'vrsic')) {
+    put(b + '@cs', { bestLap: 95.5, bestPos: 1 }, 'r', true); put(b + '-tt@cs', T(100.5), 's', true); put(b + '-tt-wet@cs', T(110.5), 'd', true); put(b + '-traffic@cs', { bestRace: 210.5 }, 't', true);
+    put(b + '-tt-winter@cs', T(120.5), 'z', !nine.includes(b)); put(b + '-tt-winter-wet@nova', T(130.5), 'n', !nine.includes(b));
+  }
+  const S = store({ ...REST, ...gh, 'tdgp-records': J({ tracks: tr }) }), n = run(S), all = S.all(), d = diff(all, { ...REST, ...ghLeft, 'tdgp-records': J({ tracks: left }) }), T1 = JSON.parse(all['tdgp-records']).tracks;
+  ok('the nine tracks of 29. 12.: only their winter and snow times gone, the dry, the rain, the race and the traffic ones the same', !real.length && n === 18 && !d.length && nine.every(b => T1[b + '-tt@cs'] && T1[b + '-tt-wet@cs'] && !T1[b + '-tt-winter@cs'] && !T1[b + '-tt-winter-wet@nova']), `${n}; ${real.concat(d).slice(0, 5).join(' ')}`);
+  ok('Kildare, Bathurst, Rastro, Cusco, Ghoufi, Mã Pí Lèng and Vršič: the winter and the snow times and their ghosts stay', six.concat('vrsic').every(b => J(T1[b + '-tt-winter@cs']) === J(T(120.5)) && J(T1[b + '-tt-winter-wet@nova']) === J(T(130.5)) && all['tdgp-ghost-' + b + '-tt-winter@cs'] === 'z'));
+  ok('the career, the achievements, the counts and the settings the same to the last character', Object.keys(REST).every(k => all[k] === REST[k]));
 }
 {
   const S = store(want); ok('a save without such records: not written', run(S) === 0 && S.writes === 0);

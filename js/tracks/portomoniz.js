@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Porto Moniz',
     zivali: { a: ['goatW', 'cowB', 'hen', 'donkey'], t: ['trough', 'picnic', 'signPost'], open: true, gost: 2.5, stvari: 0.25 },   // (the goats and the cows of the smallholdings on the terraces, the hens by the houses, a donkey)
     id: 'portomoniz', name: 'Porto Moniz, Portugalska', theme: 'portomoniz', open: true, descent: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.75,
+    noWinter: true,   // (no winter on this road: the user's choice of 29. 12. 2026, docs/tropi-brez-zime.md)
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Bâlea's
     sea: { gulls: true },   // (the gulls over the shore: the render's flock)
     desc: 'Porto Moniz na severozahodnem rtu Madeire: zadnji 4 km regionalne ceste ER101 od vasi Santa na 465 m po strmem pobočju nad Atlantikom do mesteca ob morju. Osem serpentin med terasami in nizkim gozdom, nekaj vinogradov v zavetju vetrobranov iz suhe rese in sestoji evkaliptov in lovorja, mimo razgledišča nad mestom in znamenja, drugega razgledišča nad obalo in med belimi hišami do cilja pri krožišču z vodnjakom na 29 m. Pod cesto ves čas ocean, črna lava obale v pljuskanju valov in otoček s svetilnikom. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',

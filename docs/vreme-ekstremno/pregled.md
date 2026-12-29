@@ -4,7 +4,7 @@ Zbir devetih skupin (`1-…md` do `9-…md` v tej mapi) za odločitev V3 (#1343)
 
 - **Obseg**: vseh 36 prog z oceno »ne« (27) ali »redko« (9) iz popisa 2. 12. (`docs/dez-sneg.md`, #1343). Nobena ne manjka.
 - **Izid**: ocena iz popisa se potrdi pri vseh 36. Edini popravek besedila: Aguascalientes »izjemoma (12. 12. 1997)«, za igro ostane »ne«.
-- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi **30 prog** (27 »ne« in Pembrey, Livorno, Sa Calobra), šele po potrditvi številk z oznako »preveri«; 29. 12. 2026 jo ima 21 prog, 9 čaka (`docs/tropi-brez-zime.md`). Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
+- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi **30 prog** (27 »ne« in Pembrey, Livorno, Sa Calobra); 29. 12. 2026 jo ima vseh 30: 21 s potrjeno številko, 9 po uporabnikovi odločitvi brez nje (`docs/tropi-brez-zime.md`). Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
 - **Fizika**: vsi predlogi so videz in obstoječi dežni ali zimski oprijem. Bočni veter, pesek na asfaltu in luže z novim oprijemom bi bili sprememba fizike vožnje: samo z odločitvijo (izjema »Dež in sneg«).
 
 ## Odločitev 4. 12. 2026 (Matej)

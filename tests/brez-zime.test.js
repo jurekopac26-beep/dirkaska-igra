@@ -1,12 +1,12 @@
-// The tracks where it never snows on the road (def.noWinter; docs/tropi-brez-zime.md, decided on 4. 12. 2026), without the browser. The menu, the race and the
+// The tracks without winter (def.noWinter; docs/tropi-brez-zime.md, decided on 4. 12. and 29. 12. 2026), without the browser. The menu, the race and the
 // old winter times on such a track: tests/browser/menu.test.mjs.
 // @run 5 s
 // @run with ^js/tracks/[a-z0-9]+\.js$
 // @run with ^js/missions/m\d+\.js$
 // @run with ^js/lestvica\.js$
 // Checked here:
-// - the flag is on exactly the 21 tracks whose climate was confirmed at its source, and on none of the nine still waiting for theirs, of the six that keep
-//   the winter on purpose, or of the frozen ones
+// - the flag is on exactly the 30 tracks (21 with their climate confirmed at its source, nine by the user's choice of 29. 12. 2026 without that), and on
+//   none of the six that keep the winter on purpose or of the frozen ones
 // - no such track is one of the north (defSeason winter), and no mission that is driven in winter is on one
 // - the friends' leaderboard (js/lestvica.js) has no winter keys for these tracks and does not send a winter time driven there before; every other key and
 //   time as before
@@ -17,16 +17,16 @@ const { loadCore } = require('./lib/core.js');
 
 const C = loadCore(), checks = [], ok = (name, cond, detail) => checks.push({ name, ok: !!cond, detail });
 const BREZ = ['sepang', 'buriram', 'lombok', 'ella', 'sakhir', 'lusail', 'eljem', 'mombasa', 'chapman', 'luanda', 'isalo', 'chamarel', 'ujarras', 'portobelo',
-  'quezaltepeque', 'aguascalientes', 'canaries', 'tapini', 'savusavu', 'koror', 'vaoala'];
-const CAKA = ['batangas', 'livorno', 'pembrey', 'sacalobra', 'santoantao', 'portomoniz', 'riohondo', 'kanaba', 'ngorongoro'];   // (the source closed or silent)
+  'quezaltepeque', 'aguascalientes', 'canaries', 'tapini', 'savusavu', 'koror', 'vaoala',
+  'batangas', 'livorno', 'pembrey', 'sacalobra', 'santoantao', 'portomoniz', 'riohondo', 'kanaba', 'ngorongoro'];   // (these nine: the source closed or silent, the user's choice)
 const ZIMA = ['kildare', 'bathurst', 'rastro', 'cusco', 'ghoufi', 'mapileng'];   // (it does snow there: the winter stays)
 const by = (id) => C.TRACKS.find(d => d.id === id), on = C.TRACKS.filter(d => d.noWinter), names = on.map(d => d.id);
 
-ok(`the flag is on the ${BREZ.length} confirmed tracks and no other`, names.slice().sort().join() === BREZ.slice().sort().join(),
+ok(`the flag is on the ${BREZ.length} tracks without winter and no other`, names.slice().sort().join() === BREZ.slice().sort().join(),
   'more: ' + names.filter(x => !BREZ.includes(x)).join(' ') + ' | missing: ' + BREZ.filter(x => !names.includes(x)).join(' '));
-for (const [what, list] of [['waiting for a source', CAKA], ['with a winter on purpose', ZIMA]]) {
-  const off = list.filter(id => !by(id) || by(id).noWinter);
-  ok(`the ${list.length} tracks ${what}: in the game, without the flag`, !off.length, off.join(' '));
+{
+  const off = ZIMA.filter(id => !by(id) || by(id).noWinter);
+  ok(`the ${ZIMA.length} tracks with a winter on purpose: in the game, without the flag`, !off.length, off.join(' '));
 }
 ok('no frozen track has the flag', !on.some(d => d.test || d.pending), on.filter(d => d.test || d.pending).map(d => d.id).join(' '));
 ok('no track without winter is one of the north', !on.some(d => d.defSeason), on.filter(d => d.defSeason).map(d => d.id).join(' '));
