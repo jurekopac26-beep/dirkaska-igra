@@ -5863,7 +5863,7 @@ const Core = (function () {
       c = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; c = Math.max(c, f(q) + hb * q.nb - ha * q.na); } return c * KF_DT;
     };
     if (!p && !(cm > 0)) { end(deep(2) + soft + hold((q) => q.c)); return 0; }
-    const hit = cm > 0 && (!p || cm > p.cl + STK.V_NOV), o0 = own(p ? p.f : 2, dm) - STK.D_NAS;
+    const hit = cm > 0 && (!p || cm > (p.f ? p.cl : Math.max(p.cl, p.cp)) + STK.V_NOV), o0 = own(p ? p.f : 2, dm) - STK.D_NAS;
     if (!p) { p = STK.nov(a, b); p.st = fA * 8 + fB; }
     if (hit) {   // (how deep it goes: the further the more is crushed there already, no further than the two sides can; each its share by the other's mass)
       const q = _sP[im]; if (p.f < 2 && p.dz > 0) { kCut(a, b, zA, zB, fA, fB, n, null, null); dm = 0; for (let i = 0; i < n; i++) { const r = _sP[i]; r.d = Math.max(0.001, r.d); dm = Math.max(dm, r.d); } kd = q.ka + q.kb; }
@@ -5920,7 +5920,7 @@ const Core = (function () {
       fx = Math.max(fx, Math.abs(vt) * 0.5 * sstep(20, 200, J0)); fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
     }
     if (f < 2 && dm > p.dz && (p.ha || p.hb)) { p.dz = dm; if (p.ha) kWr(a, p.ha, 'ka', p.ua, n); if (p.hb) kWr(b, p.hb, 'kb', p.ub, n); }
-    const dp = deep(f); p.ow = own(f, dm) - STK.D_NAS; p.cl = cl; p.g = 0;
+    const dp = deep(f); p.ow = own(f, dm) - STK.D_NAS; p.cp = hit ? cm : p.cl; p.cl = cl; p.g = 0;
     if (f === 0) { if (cl <= 0.05) { p.f = e * p.c0 > 0.05 ? 1 : 2; p.j = 0; } } else if (f === 1 && ++p.j >= STK.N_ODB) p.f = 2;
     if (f === 2) { p.ow = Math.max(0, p.ow - back(p.ow)); p.D = Math.min(p.D, p.ow + STK.D_NAS); }   // (what was not crushed springs back, whoever presses the two together)
     if (p.f === 2 && f < 2 && p.dz > 0) { p.D = STK.D_NAS; p.ow = 0; }   // (from here on the crushed metal itself bears: it gives no more than that)

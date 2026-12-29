@@ -3519,7 +3519,7 @@ malo manjša (v zadnji vogal 2,5 → 2,0 %), vpliv enak na 1 cm, 0,1 km/h in 0,1
 zamikom (poškodba 7,2 %): 35 cm v stran na 83 m, 0,7 km/h manj po 5 s, 1,7 % slabše v loku. Močnejšega vpliva ne
 predlagam: poškodbe se v dirki seštevajo, avto z več trki že zdaj vleče v stran. Izmerjeno pred novo tabelo
 vzdržljivosti (naslednji odstavek); po njej je poškodba na trk manjša (11 trkov, 22 avtov:
-povprečno 59,0 → 42,9 %, v M4 60,4 %), vlečenje v stran pa 35 → 26 cm; vpliv pri isti poškodbi je enak.
+v povprečju na avto 2,7 → 2,0 %, v M4 2,7 %), vlečenje v stran pa 35 → 26 cm; vpliv pri isti poškodbi je enak.
 
 **Vzdržljivost** (`tools/trki/umeri.js`, vožnja Nova, 10 prog po 120 s, vsi avti; cilj povprečja 104 ± 10 udarcev). Na končnem
 stiku 3. stopnje je avto s staro tabelo zdržal v povprečju šestih semen 92,5 udarca (107,0, 100,3, 82,4, 87,9, 93,5, 83,8), pod

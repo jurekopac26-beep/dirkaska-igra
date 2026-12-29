@@ -59,6 +59,11 @@ check('prekrivanje čez zmečkano pločevino: med mečkanjem do 30 cm, na koncu 
 check('škatli avtov: ob strani in od zadaj do 40 cm, čelni in T-trk do 1 m', vsi.every(m => m.ovMax <= (m.grp === 'mocan' ? 100 : 40)), 'največ ' + naj(vsi, m => m.ovMax) + ' cm');
 check('T-trk 70 km/h: nos in bok ostaneta zmečkana, avta se zagozdita in se ne razrineta (škatli po 2 s še vsaj 40 cm druga v drugi)', M['t-trk-70'].ovEnd >= 40 && M['t-trk-70'].ovEnd <= M['t-trk-70'].ovMax, `${M['t-trk-70'].ovMax.toFixed(0)} -> ${M['t-trk-70'].ovEnd.toFixed(0)} cm`);
 check('ena poškodba na udarec (karoserija jo dobi ob dotiku, naslon je ne ponavlja)', par.every(m => m.blows.every(b => b <= 1)) && ['zadek-50', 'celni-60', 't-trk-70'].every(n => M[n].blows.every(b => b === 1)) && M.porivanje.blows.every(b => b === 0));
+// nos, zasukan za kakšno stopinjo, se boka dotakne najprej z enim vogalom, korak za njim še z drugim (največja globina tam preskoči): do 29. 12. se je tak trk štel dvakrat
+{ const zasukan = (v, st) => ({ n: `t-trk-${v}-zasuk-${st}`, grp: 'mocan', mk: (Rg, p) => { const V = v / 3.6, a = st * Math.PI / 180, m = Rg.H.mkCar('sovadirka', { v: 0 }).m;
+    return { cars: [Rg.car('sovadirka', -((m.wid + m.len + m.wid * Math.sin(a)) / 2 + 0.3 + p * V * T.DT), 0, a, V, true), Rg.car('sovadirka', 0, 0, Math.PI / 2, 0, false)], I: [(t) => ({ thr: t == null ? 'hold' : 0 }), () => ({ thr: 0 })] }; } });
+  const L = []; for (const v of [90, 120]) for (const st of [0.5, 2, 5]) { const cs = zasukan(v, st), n = [0, 0]; for (let k = 0; k < 8; k++) T.run(C, R, cs, k / 8, 6, 0.6).blows.forEach((b, i) => { n[i] = Math.max(n[i], b); }); L.push([v + '/' + st, n.join('+')]); }
+  const slab = L.filter(x => x[1] !== '1+1'); check('T-trk 90 in 120 km/h z malo zasukanim nosom: vogal, ki se dotakne korak za prvim, ni nov udarec', !slab.length, izjema(!slab.length, slab.map(x => x.join(' ')).join(', '))); }
 
 // ---- porivanje, zagozditev, mase, gneča
 { const r = T.run(C, R, primer('porivanje'), 0.3, 6, 2, 2), v = r.rows.map(x => x[2]), pol = v.slice(v.length >> 1);
