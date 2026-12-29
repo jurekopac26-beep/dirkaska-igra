@@ -122,7 +122,7 @@ window.GarageKlik = (() => {
       if (!el && steklo(x, y)) el = 'zatemnitev';
       if (MALI[el]) { const k = P.kolesa().find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
         el = k ? 'platisca' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
-      return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
+      return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null, sam: h.part && h.key !== 'car:wheel' && PART[h.key] ? h : null }; };   // (sam: a lid, a door or a window the shop sells nothing for on this car)
     const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
     // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
     const KROG = new T.CircleGeometry(1, 56); KROG.attributes.position.setZ(0, 0.36); const NIC = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide }), krogi = [];
@@ -261,11 +261,12 @@ window.GarageKlik = (() => {
       if (h.part && ['hauba', 'vrata', 'prtljaznik'].includes(h.el)) { W.pokrov(h.part); return true; }
       if (h.el === 'zatemnitev' && h.part) { G.win(h.part); return true; }
       return false; };
-    const odpri = (h) => { if (W.zaprt()) return; if (!KJE[h.el]) st.kolo = katero(); if (st.el === h.el && !st.cel && drugic(h)) return; del(h.el); };
+    // (pokrov, vrata ali šipa, za katere trgovina na tem avtu nima ničesar: izbir ni, zato se odprejo ali zaprejo že na prvi dotik, kot prej)
+    const odpri = (h) => { if (W.zaprt()) return; if (h.sam) { if (h.sam.key === 'car:win') G.win(h.sam.part); else W.pokrov(h.sam.part); return; } if (!KJE[h.el]) st.kolo = katero(); if (st.el === h.el && !st.cel && drugic(h)) return; del(h.el); };
     // noben dotik se ne izgubi: med prikazom (montaža, servis, barvanje) se zapomni zadnji tapnjeni del in se odpre takoj po njem (karoserija
     // med prikazom samo pospeši, po »Vgrajeno« velja tudi ona)
-    let pozneje = null; const tap = (x, y, busy, end) => { const h = P.partAt(x, y); if (busy) { if (h && (end || h.el !== 'barva')) pozneje = h; return; } if (h) odpri(h); else if (st.el && !st.odprt) zapri(); };
-    const zaseden = (d) => { root.classList.toggle('dela', d); if (d) { pozneje = null; clearTimeout(rob1); P.mark(null, false); return; } const h = pozneje; pozneje = null; if (!h && G.cur && G.cur.M.id !== zadnji) return; bilo = stanje(); if (h) { st.cel = true; odpri(h); } else { risi(st.el === 'servis'); kam(0); oznaci(); } };
+    let pozneje = null; const tap = (x, y, busy, end) => { const h = P.partAt(x, y); if (busy) { if (h && (end || h.sam || h.el !== 'barva')) pozneje = h; return; } if (h) odpri(h); else if (st.el && !st.odprt) zapri(); };
+    const zaseden = (d) => { root.classList.toggle('dela', d); if (d) { pozneje = null; clearTimeout(rob1); P.mark(null, false); return; } const h = pozneje; pozneje = null; if (!h && G.cur && G.cur.M.id !== zadnji) return; bilo = stanje(); if (h && !h.sam) { st.cel = true; odpri(h); } else { risi(st.el === 'servis'); kam(0); oznaci(); if (h) odpri(h); } };
     // današnji gumbi: preden naredijo svoje, avto dobi nazaj, kar ima v resnici; »nazaj« najprej zapre meni (kot danes)
     document.addEventListener('click', (e) => { if (!st.el || !e.target.closest) return; if (e.target.closest('.g-btn-back')) { e.preventDefault(); e.stopImmediatePropagation(); zapri(); } else if (e.target.closest('.g-cars2 button, .g-foot button, #g-vrsta, #g-popravi')) { P.unpreview(); P.mark(null, false); if (st.el !== 'servis') st.k = P.has(st.el); } }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.el) { e.preventDefault(); e.stopImmediatePropagation(); zapri(); } }, true);
