@@ -2,7 +2,9 @@
 // »avtomobili se nenaravno odbijajo, ko se zaletim v njih … da bodo čim bolj realistični«). Primeri so dotiki z uporabnikovega
 // posnetka (tools/trki/posnetek.js: hitrosti, koti, prekrivanje) in ostali cilji: porivanje, čelni, T-trk, različne mase, gneča. Vsak
 // primer teče z osmih mest znotraj koraka fizike. Velja samo v načinu trkov »Realistična«; Klasična, drugi načini in splet ostanejo.
-//   node tests/stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
+//   node tests/mehki-stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
+// @run 15 s
+// @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/posnetek\.js$
 'use strict';
 const fs = require('fs'), path = require('path');
 const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
