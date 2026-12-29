@@ -22,6 +22,8 @@
 //     price. When a fitting show begins, the outline and the dimming are gone and stay away until it is over.
 // 10. The show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms
 //     change it for the old one and the trolley takes that away; both lie on its deck, a lamp flat.
+// 11. The windows are outlined as glass, also on the vehicles that have none in the doors. 12. With a keyboard the focus stays on the pressed button, on
+//     the choice or on »Odpri meni«, and a key pressed during a show presses nothing. 13. The name of a choice is never cut.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
 // @run 390 s
@@ -297,5 +299,40 @@ const size = async (w, h) => { await page.setViewportSize({ width: w, height: h 
   const lies = (L, lamp) => !!L && L.length > 0 && L.every(p => p.low >= 0 && p.low < 0.012 && p.off < 0.5 && (!lamp || p.high < p.long * 0.75));
   T.check('a show at the brakes, the lamps, the light under the car, the calipers and the stickers: the trolley brings the part itself, the arms change it for the old one', V.length === 8 && V.every(o => o.real && o.order && o.fits && o.away && o.t < 15), J(V.map(o => [o.at, o.t, o.real, o.order, o.fits, o.away])));
   T.check('… and both lie on the trolley\'s deck, a lamp flat', V.every(o => lies(o.new, /zarometi|zadnje_luci/.test(o.at)) && lies(o.old, /zarometi|zadnje_luci/.test(o.at))), J(V.map(o => [o.at, o.new, o.old])).slice(0, 1800)); }
+// 11. A side window opens the glass and the glass is what is outlined. Five vehicles have no pane in the door the outline looked in (an open side, a slit of
+//     their own kind): there the whole door was outlined.
+{ await size(412, 915);
+  const r = await page.evaluate(async (ids) => { const g = __garage, G = Garage3D, K = GarageKlik, near = (c, i, q) => q.every((v, n) => Math.abs(c[i + n] - v) < 0.02), out = {};
+    for (const id of ids) { K.back(); K.back(); if (g.S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.05); K.open('zatemnitev'); await __adv(0.2, 0.05); const b = G.cur.v.body; let glass = 0, other = 0;
+      G.cur.v.grp.traverse(m => { if (!m.isMesh || m.userData.lit === undefined || m.parent !== b) return; const P = m.geometry.attributes.position.array, C = m.geometry.attributes.color && m.geometry.attributes.color.array, ix = m.geometry.index && m.geometry.index.array, d = m.geometry.drawRange, n = ix ? ix.length : P.length / 3;
+        for (let i = Math.max(0, d.start); i < Math.min(n, isFinite(d.count) ? d.start + d.count : n); i += 3) { const a = (ix ? ix[i] : i) * 3; if (C && (near(C, a, [0.1, 0.13, 0.19]) || near(C, a, [0.04, 0.05, 0.08]))) glass++; else other++; } }); out[id] = [glass, other]; }
+    K.back(); K.back(); return out; }, ['lisica', 'levk', 'sovadirka', 'gad', 'goljat', 'muscle', 'truck']);
+  T.check('the windows are outlined as glass on every vehicle, also where the doors have none', Object.values(r).every(q => q[0] > 0 && !q[1]), J(r)); }
+// 12. With a keyboard. The pressed button is drawn anew, hidden or disabled, and the focus stays where the player was: on the same button, else on the chosen
+//     option, else on »Odpri meni«. A key pressed during a show presses nothing, and a finger is given no focus.
+{ await size(1280, 800);
+  await page.evaluate(async () => { const g = __garage, S = g.S; GarageKlik.back(); GarageKlik.back(); if (S.car !== 'muscle') g.pickCar('muscle'); await __until(() => Garage3D.cur && Garage3D.cur.M.id === 'muscle' && !Garage3D.busy, 400, 0.05); S.cars.muscle.own = true; S.money = 5e6; g.render(); GarageKlik.draw(); });
+  const at = () => page.evaluate(() => { const b = document.activeElement.closest('#g-klik [data-a]'); return b ? b.dataset.a : document.activeElement.tagName; }), now = () => page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el || '', GarageKlik.M.st.k, __garage.S.money, Garage3D.busy].join()), got = [];
+  const press = async (a, want, key = 'Enter') => { if (a) await page.evaluate((a) => document.querySelector('#g-klik [data-a="' + a + '"]').focus(), a); await page.keyboard.press(key); const f = await at(), s = await now(); got.push([a || key, f, s, f === want]); return s; };
+  await press('meni', 'meni'); await page.evaluate(() => GarageKlik.open('platisca'));
+  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.zaklenjen('platisca', k) && !P.owns('platisca', k)); });
+  await press('k:' + k, 'k:' + k); await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.keyboard.press('Enter');
+  const a = await now(); await page.evaluate(() => document.querySelector('#g-klik [data-a="meni"]').focus()); await page.keyboard.press('Enter'); const b = await now(), quiet = a === b && a.endsWith('true') && !a.includes('5000000');
+  await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.evaluate(async () => { await __until(() => !Garage3D.busy, 500, 0.05); await __adv(0.2, 0.05); }); got.push(['after the show', await at(), await now(), ['k:' + k, 'meni'].includes(await at())]);
+  await press('k:' + k, 'k:' + k); await press('', 'meni', 'Escape'); await press('', 'meni'); await press('sk:1', 'sk:1');
+  const chip = await page.evaluate(() => document.querySelector('#g-klik .gk-cip [data-a]:not(.on)').dataset.a); await press(chip, chip); await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); GarageKlik.open('nalepke'); }); await press('stev:1', 'stev:1'); await press('zapri', 'meni');
+  T.check('keyboard: choosing, buying, closing keep the focus on the button, on the choice or on »Odpri meni«', got.length === 10 && got.every(q => q[3]), J(got.filter(q => !q[3]).concat([got.length])));
+  T.check('… and a key pressed during a fitting show presses nothing', quiet, J([a, b]));
+  await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); GarageKlik.open('platisca'); GarageKlik.M.meni(); document.activeElement.blur(); });
+  await tap(await page.evaluate(() => { const r = document.querySelector('#g-klik [data-a="sk:2"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })); const f = await at(), s = await st();
+  T.check('… and a finger is given no focus', f === 'BODY' && s.st === 'odprt' && s.el !== 'platisca', J([f, s])); await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); }); }
+// 13. The name of a choice is never cut: a longer one takes two or three lines, on a low screen it stays in one and its button is wider.
+{ const bad = []; let seen = 0; await page.evaluate(() => { const S = __garage.S; S.cars[S.car].own = true; S.money = 5e6; __garage.render(); });
+  for (const [w, h] of [[412, 915], [320, 568], [844, 390], [1280, 800]]) { await size(w, h);
+    const r = await page.evaluate(async () => { const K = GarageKlik, S = __garage.S, out = []; let n = 0; for (const lang of ['sl', 'en']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); GarageKlik.draw(); await __adv(0.1, 0.05);
+      for (const el of K.M.moji(S.car).flatMap(m => m[2])) { K.open(el); if (!K.M.st.odprt) K.M.meni(); if (K.M.st.el !== el) continue;
+        for (const b of document.querySelectorAll('#g-klik .gk-moz button')) { const t = b.querySelector('b'); if (!t) continue; n++; const B = b.getBoundingClientRect(), N = t.getBoundingClientRect(); if (t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight + 1 || N.left < B.left - 0.5 || N.right > B.right + 0.5 || N.top < B.top - 0.5 || N.bottom > B.bottom + 0.5) out.push(lang + ' ' + el + ': ' + t.textContent); } } }
+      K.back(); K.back(); if (S.lang !== 'sl') document.querySelector('#g-lang').click(); return { out, n }; }); seen += r.n; for (const o of r.out) bad.push(`${w}×${h} ${o}`); }
+  T.check('the names of all the choices are whole, both languages', seen > 2000 && !bad.length, `${bad.length} of ${seen} ` + J(bad.slice(0, 6))); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();
