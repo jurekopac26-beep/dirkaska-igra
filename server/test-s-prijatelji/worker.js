@@ -89,6 +89,7 @@ const VRSTE = { track: 'proga', t: 'proga', race: 'dirkaj', sel: 'izberi progo',
 const DEJANJA = { start: 'začni', single: 'posamezna dirka', career: 'kariera', resume: 'nadaljuj', restart: 'znova', retire: 'odstopi', garage: 'garaža', replay: 'ponovitev', back: 'nazaj',
   'to-title': 'na naslovnico', 'to-track': 'na izbiro proge', 'to-car': 'na izbiro avta', 'to-settings': 'v nastavitve', 'to-career': 'v kariero', 'to-champ': 'v prvenstvo', 'to-chal': 'v izziv', 'to-online': 'v spletno igro',
   'to-upg': 'v nadgradnje', 'to-school': 'v avtošolo', 'to-board': 'na lestvice', 'settings-done': 'nastavitve končane', 'close-sheet': 'zapri list', fullscreen: 'celoten zaslon', 'rp-exit': 'zapri ponovitev',
+  'champ-quit': 'zapusti prvenstvo', 'car-garage': 'v garažo', 'upg-done': 'nadgradnje končane', modes: 'načini', 'ctrl-done': 'krmiljenje končano',
   'car-next': 'naslednji avto', 'car-prev': 'prejšnji avto', 'btn-pause': 'premor', 'btn-retire': 'odstopi', 'btn-rescue': 'na progo' };
 const ima = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null);
 const zaslonIme = (z) => ima(ZASLONI, z) || String(z);

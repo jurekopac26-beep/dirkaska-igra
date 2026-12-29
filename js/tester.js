@@ -134,11 +134,11 @@ const Tester = (function () {
       const w = document.createElement('div'); w.id = 'tester-ok';
       w.style.cssText = 'position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);font:15px/1.45 system-ui,sans-serif';
       const b = document.createElement('div');
-      b.style.cssText = 'max-width:420px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 18px 14px;border-radius:14px;background:#12161d;color:#eef0f4;border:1px solid #e8b04a;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      b.style.cssText = 'max-width:' + (innerHeight < 480 ? 640 : 420) + 'px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 18px 14px;border-radius:14px;background:#12161d;color:#eef0f4;border:1px solid #e8b04a;box-shadow:0 8px 30px rgba(0,0,0,.5)';
       const h = document.createElement('div'); h.textContent = 'Test s prijatelji (' + k + ')' + (star ? ': novo' : ''); h.style.cssText = 'font-weight:700;font-size:17px;margin-bottom:8px';
       const vrste = [star ? 'Igra bi avtorju poleg dosedanjega štetja pošiljala še klike v menijih.'
         : 'Igra bo avtorju pošiljala, koliko igraš: začetek in konec igranja, čas na progi, v meniju in v garaži, dirke (proga, način, vreme, avto, trajanje, cilj ali odstop, mesto), vrsto naprave in brskalnika ter različico igre.',
-      'Klike: kateri gumb ali izbiro v menijih pritisneš (na primer progo, avto ali nastavitev), na katerem zaslonu in koliko časa po začetku igranja.',
+      'Tudi klike v menijih: kateri gumb ali izbiro pritisneš (na primer progo, avto ali nastavitev), na katerem zaslonu in koliko časa po začetku igranja.',
       'Ne pošilja besedila, ki ga vpišeš, imen igralcev in sob, tipk, mesta dotika in krmiljenja med vožnjo.',
       (star ? 'Če izbereš Ne, ostane vse, kot je bilo.' : 'Če izbereš Ne, igra dela enako in ne pošilja nič.') + ' Brez imen, brez IP in brez piškotkov. Izklop: povezava s ?tester=off.'];
       const p = document.createElement('div');
