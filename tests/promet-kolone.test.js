@@ -3,6 +3,7 @@
 // dirkačev) brez dotikov in sunkovitih zaviranj, nastajanje kolone, val zaviranja in speljevanje eden za drugim, avtobus na postaji,
 // neskončno vožnjo, prehitevanje kolone v dirki, isto seme = isti promet, dirko brez prometa in čas koraka simulacije.
 // »Prej« je ista igra brez js/promet-voznja.js: js/core.js vozi brez nje promet po starem.
+// Na igri brez kolon (ni datoteke, ni je v index.html ali je jedro ne kliče) test javi FAIL in teče do konca, brez izjeme.
 //   node tests/promet-kolone.test.js            (z MERI=1 izpiše še vse izmerjeno)
 // @run 60 s
 // @run with ^js\/(core|promet-voznja)\.js$
@@ -39,7 +40,8 @@ const MERI = !!process.env.MERI, meri = (...a) => { if (MERI) console.log('     
 const zac = Date.now(), ura = (ime) => meri(`(${ime}: ${((Date.now() - zac) / 1000).toFixed(1)} s)`);
 const odst = (x) => Math.round(100 * x) + ' %', sred = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, med = (a) => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : 0;
 
-const Z = zdaj(), S = prej(), C = Z.C, P = Z.P;
+const Z = zdaj(), S = prej(), C = Z.C, P = Z.P;   // (P: null, če stran datoteke ne naloži)
+const DAT = path.join(ROOT, 'js/promet-voznja.js'), koda = fs.existsSync(DAT) ? fs.readFileSync(DAT, 'utf8') : '';
 const proge = new Map(), proga = (K, id) => { const k = (K === C ? 'z' : 'p') + id; if (!proge.has(k)) proge.set(k, new K.Track(K.TRACKS.find(d => d.id === id))); return proge.get(k); };
 const dirka = (K, id, seed, o) => dirkaNa(K, proga(K, id), seed, o);
 const avto = (v) => !v.off && v.st === 0 && v.kind !== 4 && !v.hid;
@@ -66,17 +68,21 @@ const KRATKE = ['vaoala', 'sacalobra', 'kotor', 'isuna', 'ella', 'luanda'], SEME
 // ---------- 0. datoteka ----------
 check('stran naloži js/promet-voznja.js pred js/core.js', kP >= 0 && kP < kJ && !!P, `${kP} / ${kJ}`);
 check('stran brez nje dela naprej (promet kot prej)', !S.P && dirka(S.C, 'vaoala', 11).tf.veh.length > 0);
-check('v njej ni naključja mimo semena dirke (Math.random)', !/Math\s*\.\s*random/.test(fs.readFileSync(path.join(ROOT, 'js/promet-voznja.js'), 'utf8')));
+check('v njej ni naključja mimo semena dirke (Math.random)', !!koda && !/Math\s*\.\s*random/.test(koda), koda ? '' : 'datoteke ni');
 
 // ---------- 1. postavitev ob začetku ----------
 {
-  const A = { ista: [], delez: [], velik: {}, izven: [], vod: [], razm: [], enaki: [], sami: [], prvo: [], pre: [], bliz: [], tesno: [], lukn: [0, 0], cesta: [0, 0], brezK: [], prvaK: [], kol: 0, tov: 0 };
+  const A = { ista: [], delez: [], velik: {}, izven: [], vod: [], razm: [], enaki: [], sami: [], prvo: [], pre: [], bliz: [], tesno: [], lukn: [0, 0], cesta: [0, 0], brezK: [], prvaK: [], kol: 0, tov: 0, koles: 0, medK: [] };
   for (const id of KRATKE) {
     const D = [];
     for (const seed of SEMENA) {
       const r = dirka(C, id, seed), tf = r.tf, r0 = dirka(S.C, id, seed), t0 = r0.tf, T = proga(C, id), kje = id + ' ' + seed;
       const tip = (q) => q.veh.map(v => v.kind + ':' + v.p + ':' + v.dir).sort().join(' '); if (tip(tf) !== tip(t0)) A.ista.push(kje);
       D.push(vKoloni(tf)); if (dotiki(tf)) A.pre.push(kje);
+      // vozila in kolesarji iste smeri (PV.umakni): nobeno ob kolesarju ali manj kot 5 m od njega, nobenemu za njim ni treba zavreti močneje kot 2,5 m/s2
+      for (const k of tf.veh) if (k.kind === 4) { A.koles++; for (const v of tf.veh) if (v.kind !== 4 && v.dir === k.dir) {
+        const g = (k.s - v.s) * v.dir, x = (k.len + v.len) / 2, dv = v.v - k.v; if (Math.abs(g) < x + 4.9 || (g > 0 && dv > 0 && dv * dv / (2 * (g - x - 1)) > 2.5)) A.medK.push(kje);
+      } }
       const K = new Map(); for (const v of tf.veh) if (v.kol) { if (!K.has(v.kol)) K.set(v.kol, []); K.get(v.kol).push(v); }
       for (const [prvi, k] of K) {
         A.kol++; if (prvi.kind === 2) A.tov++; A.velik[k.length] = (A.velik[k.length] || 0) + 1; if (k.length < 3 || k.length > 7) A.izven.push(kje + ' ' + k.length);
@@ -108,12 +114,13 @@ check('v njej ni naključja mimo semena dirke (Math.random)', !/Math\s*\.\s*rand
   check('za počasnejšim se vozi 2–6 vozil, različno veliko', !A.izven.length && Object.keys(A.velik).length >= 4, A.izven.join(', ') || JSON.stringify(A.velik));
   check('kolono vodi počasnejše vozilo, okoli polovice kolon tovornjak ali avtobus', !A.vod.length && A.tov > 0.4 * A.kol, A.vod.join(', ') || `${A.tov} od ${A.kol}`);
   // (daljši od 3 s je razmik samo, kadar je vozilo v ovinku počasnejše od tistega pred seboj ali je vmes kolesar)
-  const razm = A.razm.sort((a, b) => a - b), kv = (p) => razm[Math.floor(p * razm.length)];
+  const razm = A.razm.sort((a, b) => a - b), kv = (p) => razm.length ? razm[Math.floor(p * razm.length)] : NaN;
   check('razmiki v koloni so večinoma 1–2,5 s, noben pod 0,8 s, v isti koloni različni', razm[0] > 0.8 && kv(0.5) > 1.4 && kv(0.5) < 2.3 && kv(0.1) > 1 && kv(0.85) < 2.6 && kv(0.95) < 4 && !A.enaki.length, [0, 0.1, 0.5, 0.85, 0.95].map(p => kv(p).toFixed(2)).join(' / ') + ' s (najmanjši / 10 % / srednji / 85 % / 95 %)');
   check('vmes so tudi posamezna vozila', A.sami.length <= 0.15 * 2 * KRATKE.length * SEMENA.length, `${A.sami.length} smeri brez njih`);
   check('med kolonami je več dolgih lukenj (nad 250 m) kot prej', A.lukn[0] / A.cesta[0] > A.lukn[1] / A.cesta[1], A.lukn.map((x, q) => odst(x / A.cesta[q])).join(' / ') + ' ceste zdaj / prej');
   check('na štartu ni vozil: prvo v smeri dirke je vsaj 180 m za črto', Math.min(...A.prvo) > 180, `${Math.min(...A.prvo).toFixed(0)} m`);
-  check('nobeno vozilo ni postavljeno v drugo ali med kolesarje in nobenemu ni treba takoj močno zavreti', !A.pre.length && !A.tesno.length, A.pre.concat(A.tesno).join(', '));
+  check('nobeno vozilo ni postavljeno v drugo in nobenemu ni treba takoj močno zavreti', !A.pre.length && !A.tesno.length, A.pre.concat(A.tesno).join(', '));
+  check('nobeno vozilo ne začne med kolesarji ali tik za njimi (umakni)', A.koles > 0 && !A.medK.length, A.medK.length ? `${A.medK.length}-krat: ${[...new Set(A.medK)].join(', ')}` : `${A.koles} kolesarjev`);
   check('dirkač kolono dohiti kmalu: med prvima dvema enotama v smeri dirke je kolona', !A.brezK.length, A.brezK.join(', ') || 'vaoala: zadnje vozilo prve kolone ' + A.prvaK.map(x => x.toFixed(0)).join(', ') + ' m za črto');
   ura('postavitev');
 }
@@ -176,10 +183,28 @@ check('v njej ni naključja mimo semena dirke (Math.random)', !/Math\s*\.\s*rand
   ura('val');
 }
 
+// ---------- 4b. odziv pri speljevanju (sp) ----------
+// V koloni se prostor odpira počasneje od odziva, zato ga razmiki pri speljevanju zgoraj ne pokažejo. Tu ovira pred stoječim vozilom izgine
+// naenkrat: voznik začne pospeševati šele po svojem odzivu 0,2–0,7 s (brez njega v istem koraku).
+{
+  const OD = []; let raz = 0, stal = 0;
+  for (const seed of SEMENA) {
+    const tf = sam(dirka(C, 'isuna', seed)), T = proga(C, 'isuna'); tf.veh.length = 0;
+    const L = tf._veh(1, 2, T.startS + 420, 6), v = tf._veh(1, 0, L.s - 30, 0); L.v0 = 8.5; v.v0 = 14;
+    for (let t = 0; t < 25; t += DT) { L.v = 0; L.acc = 0; tf.step(DT); }
+    if (v.v < 0.05) stal++;
+    tf.veh.splice(tf.veh.indexOf(L), 1); let t = 0; while (t < 3 && !(v.acc > 0)) { tf.step(DT); t += DT; }
+    OD.push(t); raz = Math.max(raz, v.vo ? Math.abs(t - v.vo.sp) : 1e9);
+  }
+  meri('odziv s', OD.map(x => x.toFixed(2)).join(' '), 'razlika od sp', raz.toFixed(3));
+  check('ko se cesta pred stoječim odpre, spelje šele po svojem odzivu 0,2–0,7 s (sp), vsak drugače', stal === SEMENA.length && Math.min(...OD) > 0.15 && Math.max(...OD) < 0.75 && Math.max(...OD) - Math.min(...OD) > 0.05 && raz < 0.03, OD.map(x => x.toFixed(2)).join(' / ') + ' s');
+  ura('odziv');
+}
+
 // ---------- 5. avtobus na postaji ----------
 {
   const bus = { s: 500, dir: 1, len: 11.8, v: 0 }, za = (g, v) => ({ s: 500 - (11.8 + 4.3) / 2 - g, dir: 1, len: 4.3, v });
-  check('avtobus spelje s postaje, ko za njim nihče ne pride blizu', P.prost(bus, [bus], 0) && P.prost(bus, [za(60, 10), bus], 1) && !P.prost(bus, [za(12, 10), bus], 1) && !P.prost(bus, [za(1, 6), bus], 1) && P.prost(bus, [za(4, 0), bus], 1));
+  check('avtobus spelje s postaje, ko za njim nihče ne pride blizu', !!P && P.prost(bus, [bus], 0) && P.prost(bus, [za(60, 10), bus], 1) && !P.prost(bus, [za(12, 10), bus], 1) && !P.prost(bus, [za(1, 6), bus], 1) && P.prost(bus, [za(4, 0), bus], 1));
 }
 
 // ---------- 6. isto seme = isti promet ----------
@@ -200,10 +225,10 @@ check('v njej ni naključja mimo semena dirke (Math.random)', !/Math\s*\.\s*rand
 
 // ---------- 7. dirka brez prometa, 9. ena oblika objekta ----------
 {
-  const stare = {}; for (const k of Object.keys(P)) if (typeof P[k] === 'function') { stare[k] = P[k]; P[k] = () => { throw new Error('klic ' + k); }; }
+  const stare = {}; for (const k of Object.keys(P || {})) if (typeof P[k] === 'function') { stare[k] = P[k]; P[k] = () => { throw new Error('klic ' + k); }; }
   let e = '', tf = null; try { const r = dirka(C, 'vaoala', 11, { traffic: false }); tf = r.tf; r.start(); for (let i = 0; i < 600; i++) r.step(DT); } catch (x) { e = x.message; }
-  Object.assign(P, stare);
-  check('dirka brez prometa ne pokliče ničesar iz datoteke', !e && !tf, e);
+  if (P) Object.assign(P, stare);
+  check('dirka brez prometa ne pokliče ničesar iz datoteke', !!P && !e && !tf, e);
   const tf2 = sam(dirka(C, 'kotor', 11)); for (let t = 0; t < 10; t += DT) tf2.step(DT);
   const obl = new Set(tf2.veh.map(v => Object.keys(v).join())), obV = new Set(tf2.veh.filter(v => v.vo).map(v => Object.keys(v.vo).join()));
   check('vsa vozila imajo ista polja v istem vrstnem redu (sicer je korak 2–3× počasnejši)', obl.size === 1 && obV.size === 1, `${obl.size} / ${obV.size}`);
