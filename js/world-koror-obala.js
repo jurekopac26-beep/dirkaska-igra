@@ -125,9 +125,9 @@
   const low = () => !!(API.LOD && API.LOD.tier === 0);
   // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
   // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
-  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again, spray for spray, for further off: 1 a spray is one kite, 2 one kite for every
+  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again, spray for spray, for further off: 1 one kite for every two sprays, 2 one for every
   // LV[2][0] sprays, larger, 3 the hearts alone; 4 what casts its shadow. LV: [every how many sprays, their size, the hearts' size, how much of the leaves' colour they take]
-  const LV = [[1, 1, 0.74, 0], [1, 1, 0.74, 0], [6, 2, 0.86, 0.45], [99, 1, 1, 0.75], [3, 1.6, 0.78, 0]];
+  const LV = [[1, 1, 0.74, 0], [2, 1.36, 0.78, 0.12], [6, 2, 0.86, 0.45], [99, 1, 1, 0.75], [3, 1.6, 0.78, 0]];
   function crownGeo(seed, open, lv = 0) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
     const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
@@ -198,7 +198,7 @@
   };
   L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, x, z, r2, r3, r4, own); };
   const pre0 = L.pre;
-  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; L.stavbe5.length = 0; };
+  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; L.stavbe5.length = 0; cesta7(); };
 
   /* ---- the sea ---- */
   // NIZKA (its streaks bent by a sine, the chop only as far as it is seen): the same two noises, the four corners' numbers at once and without a sine (a square of the place in a tile of 71, "FAST32" by B. Sharpe): the sea fills half the picture on the causeways
@@ -442,6 +442,11 @@
     for (let i = 0; i < n; i++) { const q = API.rpHash(ix + 5 * i, iz - i), p = API.rpHash(iz - 3 * i, ix + i), a = rot + (i + (q - 0.5) * 0.7) / n * TAU, c = Math.cos(a), s = Math.sin(a), l = r1 * (0.75 + 0.5 * p), b = wd * (0.8 + 0.4 * q), f = 0.95 + 0.4 * q, u = [c * 0.45, 0.87, s * 0.45], cut = leaf && !low(), U = cut ? [[c * 120, 150, s * 120], [c * 120, 250, s * 120], [c * 140, 200, s * 140]] : [u, u, u], lo = [col[0] * 0.6, col[1] * 0.64, col[2] * 0.58];
       g.triON([x + c * r0 - s * b, y - 0.03 + up, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.03 + up, z + s * r0 - c * b], [x + c * l, y + h * (1.05 - 0.45 * p), z + s * l], ...U, under, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
   const blades = (g, x, y, z, w, h, col, R) => fan(g, x, y, z, 0, w * 1.15, h, 5, w * 0.24, col, R() * TAU, 0);
+  // a clump of the verge's tall grass: thin blades from one foot, leaning out unevenly, a few of them dry; the place's own hash, no draw of chance
+  const sop = (g, x, y, z, w, h, col) => { const ix = Math.round(x * 9), iz = Math.round(z * 9), k = API.rpHash(ix, iz), n = low() ? 5 : 9, t = API.plGCol(x, z), c0 = col.map((v, i) => lerp(v, t[i] * API.pkGMean, 0.45)), under = [x, y - 3, z], U = [0, 1, 0];
+    for (let i = 0; i < n; i++) { const p = API.rpHash(ix + 5 * i, iz - i), q = API.rpHash(iz - 3 * i, ix + i), a = (i + k + p * 0.8) / n * TAU, c = Math.cos(a), s = Math.sin(a), r0 = w * 0.28 * q, l = w * (0.45 + 0.75 * p), b = low() ? 0.075 : 0.05, H = h * (0.5 + 0.38 * q), dry = p > 0.72, f = 0.85 + 0.35 * q;
+      const lo = c0.map(v => v * 0.6), hi = dry ? [0.5 * f, 0.47 * f, 0.24 * f] : [c0[0] * 1.12 * f, c0[1] * 1.08 * f, c0[2] * f];
+      g.triON([x + c * r0 - s * b, y - 0.1, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.1, z + s * r0 - c * b], [x + c * (r0 + l), y + H, z + s * (r0 + l)], [c * 0.86, 0.5, s * 0.86], U, U, under, lo, lo, hi); } };   // (one foot's normal leans: a blade all of whose normals point up is ground to the wheels, js/vzmetenje.js)
   const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, k = API.rpHash(Math.round(x * 7), Math.round(z * 7)), c = [lerp(col[0], 0.27, 0.55 * k + 0.25), lerp(col[1], 0.45, 0.55 * k + 0.25), lerp(col[2], 0.15, 0.55 * k + 0.25)], m = 0.8 + k * 0.5;
     fan(g, x, y, z, w * 0.12, w * m, h * 0.7, 6, w * 0.3, c.map(v => v * 0.82), rot, 0, true); fan(g, x, y, z, 0, w * m * 0.55, h * 1.25, 4, w * 0.26, c, rot + 0.5, h * 0.25, true); };
   // the verge's own bushes (js/world-realizem8.js: smooth lumps of twenty faces) as bushes of leaves: a darker, smaller heart and broad leaves lying
@@ -451,10 +456,10 @@
     const ix = Math.round(cx * 7), iz = Math.round(cz * 7), k0 = API.rpHash(ix, iz), col = F[0][3], base = [lerp(col[0], 0.19, 0.6), lerp(col[1], 0.33, 0.6), lerp(col[2], 0.11, 0.6)].map(v => v * (0.85 + 0.35 * k0)), dk = base.map(v => v * 0.5), un = [cx, cy - 2, cz];
     const K0 = low() ? 0.78 : 0.62, sm = (p) => [cx + (p[0] - cx) * K0, cy + (p[1] - cy) * (K0 + 0.04), cz + (p[2] - cz) * K0];
     for (const f of F) { if ((f[0][1] + f[1][1] + f[2][1]) / 3 < cy - h * 0.55) continue; if (low()) triO(sm(f[0]), sm(f[1]), sm(f[2]), dk, f[4]); else { const nn = [0, 1, 2].map(q => { const a = [f[q][0] - cx, (f[q][1] - cy) * 1.2 + r * 0.25, f[q][2] - cz], l = 70 / (Math.hypot(...a) || 1); return a.map(e => e * l); }); triON(sm(f[0]), sm(f[1]), sm(f[2]), ...nn, f[4], dk, dk, dk); } }
-    const N = low() ? 5 : 30, fine = !low(), lobe = (a) => fine ? 0.66 + 0.6 * API.rpHash(ix + 3 * Math.floor(((a % TAU) + TAU) / TAU * 5 % 5), iz + 11) : 1;   // (fine: a bush of uneven lobes)
+    const N = low() ? 5 : 21, fine = !low(), lobe = (a) => fine ? 0.66 + 0.6 * API.rpHash(ix + 3 * Math.floor(((a % TAU) + TAU) / TAU * 5 % 5), iz + 11) : 1;   // (fine: a bush of uneven lobes)
     for (let k = 0; k < N; k++) {
       const q = API.rpHash(ix + 7 * k, iz + k), p = API.rpHash(iz + 3 * k, ix - 5 * k), y = 1 - (k + 0.5) / N * 1.2, a = k * 2.39996 + k0 * 6, s = Math.sqrt(Math.max(0, 1 - y * y)), c = Math.cos(a), d = Math.sin(a), T0 = (q - 0.5) * 0.9, nx = c - d * T0, nz = d + c * T0;
-      const e = lobe(a), l = r * (low() ? 1.02 : 0.56) * (0.75 + 0.5 * p), w = l * (fine ? 0.36 : 0.27), X = cx + c * s * r * 0.62 * e, Y = cy + y * h * 0.72 * (0.4 + 0.6 * e), Z = cz + d * s * r * 0.62 * e, up = y > 0.5 ? 0.34 : 0.2, v = (0.8 + 0.45 * q) * (0.92 + 0.22 * y), lt = base.map(e => e * v), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.15], n = [c * 0.45, 0.8, d * 0.45], nr = (t, o) => fine ? [c * (100 + 40 * t), 200 + 50 * o, d * (100 + 40 * t)] : n, n0 = nr(0, 0), n1 = nr(0.5, 1), n2 = nr(0.5, -1), n3 = nr(1, 0);   // (fine: the way along the leaf and across it in its normal's length, for its cut: materials)
+      const e = lobe(a), l = r * (low() ? 1.02 : 0.66) * (0.75 + 0.5 * p), w = l * (fine ? 0.36 : 0.27), X = cx + c * s * r * 0.62 * e, Y = cy + y * h * 0.72 * (0.4 + 0.6 * e), Z = cz + d * s * r * 0.62 * e, up = y > 0.5 ? 0.34 : 0.2, v = (0.8 + 0.45 * q) * (0.92 + 0.22 * y), lt = base.map(e => e * v), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.15], n = [c * 0.45, 0.8, d * 0.45], nr = (t, o) => fine ? [c * (100 + 40 * t), -200 - 50 * o, d * (100 + 40 * t)] : n, n0 = nr(0, 0), n1 = nr(0.5, 1), n2 = nr(0.5, -1), n3 = nr(1, 0);   // (fine: the way along the leaf and across it in its normal's length, for its cut: materials; upside down, turned back there: a normal that points up is ground to the wheels, js/vzmetenje.js)
       const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0), a1 = at(0.45, up, w), a2 = at(0.45, up, -w), a3 = at(1, up - 0.42, 0), l0 = lt.map(e => e * 0.7);
       triON(a0, a1, a2, n0, n1, n2, un, l0, lt, lt); triON(a1, a3, a2, n1, n3, n2, un, lt, tp, lt); }
   };
@@ -467,7 +472,13 @@
     const seen = new Set(), B = new Map(), Ch = API.Chunks, S0 = k.scen;
     const soft = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO, triO1 = (...f) => triO.apply(g, f), triON1 = (...f) => g.triON(...f); let F = [];
       g.izlij = () => { const G = F; F = []; for (const f of G) triO.apply(g, f); };
+      // (the verge's clumps of grass, js/world-realizem8.js, one green cone of five sides each: a spray of blades in the same place, as high and as broad)
+      let sto = null; const stozec = (a, b, col, inn) => { if (inn === sto) return true; const w = Math.hypot(a[0] - b[0], a[2] - b[2]), h = b[1] - a[1];
+        if (!(col[1] > col[0] * 1.15 && col[1] > col[2] * 1.3 && w > 0.3 && w < 0.75 && h > 0.7 && h < 1.7 && Math.abs(inn[0] - b[0]) + Math.abs(inn[2] - b[2]) < 1e-6 && Math.abs(inn[1] - a[1] - h * 0.3) < 1e-6)) return false;
+        sto = inn; sop(g, b[0], a[1] + 0.05, b[2], w, h, col); return true; };
+      const triN = g.triON; g.triON = function (a, b, c, na, nb, nc, inn, ca, cb, cc, ...uv) { if (inn && ca && cb !== ca && cc === ca && stozec(a, b, ca, inn)) return; return triN.call(this, a, b, c, na, nb, nc, inn, ca, cb, cc, ...uv); };
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (inn && cb && cc === col && cb !== col && stozec(a, b, col, inn)) return;
         if (!cb && inn && !uv.length) {   // (a lump of twenty faces round one middle: green, a bush; else as it is)
           if (F.length && F[0][4] !== inn) g.izlij();
           F.push([a, b, c, col, inn]); if (F.length < 20) return;
@@ -482,7 +493,7 @@
     API.Chunks = class extends Ch { get(x, z) { return soft(super.get(x, z)); } };
     k.scen = { __proto__: S0, get: (x, z) => soft(S0.get(x, z)) };
     const BT = API.chaseBt || {}, bu = BT.bush, sn = BT.snop; BT.bush = lowBush; BT.snop = blades;
-    try { build.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; BT.bush = bu; BT.snop = sn; for (const g of seen) { g.izlij(); delete g.triO; delete g.izlij; } }
+    try { build.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; BT.bush = bu; BT.snop = sn; for (const g of seen) { g.izlij(); delete g.triO; delete g.triON; delete g.izlij; } }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (const q of B.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.C, 4)); g.computeVertexNormals();
       const m = new THREE.Mesh(g, mat); m.name = 'rob-mehko'; m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); }
@@ -539,7 +550,7 @@
     ' return vec2( e < 0.05 ? 1.0 : t < 0.09 ? -1.0 : 1.02 - 0.62 * e * ( 0.8 + 0.4 * h ) - f, e < 0.05 ? 1.45 : mix( 0.95, 0.68 + 0.55 * h, n ) * ( 1.0 - 0.25 * n * f ) ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
@@ -590,7 +601,7 @@
       for (const i of I) for (let q = i; q < i + 9; q += 3) { const v = V.get(Math.round(p[q] * 50) + ',' + Math.round(p[q + 1] * 50) + ',' + Math.round(p[q + 2] * 50)), l = Math.hypot(v[0], v[1], v[2]) || 1, l1 = Math.hypot(N[q], N[q + 1], N[q + 2]) || 1;
         const a = N[q] / l1 * 0.3 + v[0] / l * 0.7, b = N[q + 1] / l1 * 0.3 + v[1] / l * 0.7, c = N[q + 2] / l1 * 0.3 + v[2] / l * 0.7, m = 40 / (Math.hypot(a, b, c) || 1); N[q] = a * m; N[q + 1] = b * m; N[q + 2] = c * m; }
       n.skal += I.length; }
-    wrap(k.matV, 's', 'k5V = normal;', ['float k5M = length( k5V );', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
+    wrap(k.matV, 's', 'k5V = dot( normal, normal ) > 8100.0 ? vec3( normal.x, abs( normal.y ), normal.z ) : normal;', ['float k5M = length( k5V );', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n );',
       '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb * 1.5, vOuW, 2.1 ), n );',
       '} else if ( k5M > 1.5 ) {',
@@ -639,7 +650,7 @@
   /* ---- the wood by distance (above NIZKA): the broadleaves' chunks stay as they are (their places, the trunks to hit, the cull), but on a layer no camera draws;
      each frame's trees come out of them into one mesh a crown and level: the whole crown by the road, plainer ones further off, a light one for the shadows ---- */
   // where a level begins and ends (m from the camera: [in from, in to, out from, out to]): in between both stand there and share the pixels, so nothing jumps
-  const PASOVI = [[0, 0, 38, 52], [38, 52, 105, 130], [105, 130, 230, 270], [230, 270, 0, 0]], SKRITO = 29;
+  const PASOVI = [[0, 0, 21, 33], [21, 33, 58, 76], [58, 76, 160, 190], [160, 190, 0, 0]], SKRITO = 29;
   const FADE = { v: 'float k9D = length( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz - k9C ), k9A = k9L.y > 0.0 ? smoothstep( k9L.x, k9L.y, k9D ) : 1.0; k9F = k9A < 1.0 ? k9A : k9L.z > 0.0 ? 1.0 + smoothstep( k9L.z, k9L.w, k9D ) : 1.0;',
     f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( k9F < 0.999 ? t >= k9F : t < k9F - 1.0 ) discard; }' };
   function gozd(root, out) {
@@ -694,11 +705,95 @@
     out.gozd5 = { kinds: Q, fill };
   }
 
+  /* ---- the ninth round (docs/proge/koror.md, »Deveti krog«) ---- */
+  const DARK = [0.14, 0.17, 0.2], inside = (x, z, e) => blds.find(b => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(c * dx + s * dz) < b.L / 2 + e && Math.abs(c * dz - s * dx) < b.W / 2 + e; });
+  // the windows of the game's plain houses and halls, one dark box each (js/world-prelaz.js; the walls that house() dresses have others over them):
+  // the box's own twelve triangles laid anew as a white frame, two panes with the sky in their upper part, a post and a sill; no triangle more
+  function okna(scen) {
+    let n = 0;
+    for (const g of scen.map.values()) { const p = g.P, N = g.N, C = g.C; if (g.A) continue;
+      const dark = (t) => { for (let q = t * 9; q < t * 9 + 9; q += 3) if (C[q] !== DARK[0] || C[q + 1] !== DARK[1] || C[q + 2] !== DARK[2]) return false; return true; };
+      for (let t = 0, m = p.length / 9; t + 12 <= m; t++) { if (C[t * 9] !== DARK[0] || C[t * 9 + 1] !== DARK[1]) continue;
+        let ok = true; for (let q = 0; q < 12 && ok; q++) ok = dark(t + q); if (!ok) continue;
+        const P0 = []; for (let q = 0; q < 108; q += 3) { const v = [p[t * 9 + q], p[t * 9 + q + 1], p[t * 9 + q + 2]]; if (!P0.some(e => Math.hypot(e[0] - v[0], e[1] - v[1], e[2] - v[2]) < 0.01)) P0.push(v); }
+        if (P0.length !== 8) continue;
+        const y0 = Math.min(...P0.map(v => v[1])), y1 = Math.max(...P0.map(v => v[1])), F = P0.filter(v => v[1] < y0 + 0.01); if (F.length !== 4 || y1 - y0 > 1.3) continue;
+        const D = F.slice(1).map(v => [Math.hypot(v[0] - F[0][0], v[2] - F[0][2]), v]).sort((a, b) => a[0] - b[0]), th = D[0][0], w = D[1][0]; if (th > 0.09 || w < 0.7 || w > 1.8) continue;
+        const cx = F.reduce((a, v) => a + v[0], 0) / 4, cz = F.reduce((a, v) => a + v[2], 0) / 4, b = inside(cx, cz, 0.3); if (!b) { t += 11; continue; }
+        let ux = (D[1][1][0] - F[0][0]) / w, uz = (D[1][1][2] - F[0][2]) / w, ox = -uz, oz = ux;   // (along the wall; out of it: the side the house's middle is not on, by the nearer wall)
+        { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = cx - b.x, dz = cz - b.z, u = c * dx + s * dz, v = c * dz - s * dx, e = Math.abs(ux * c + uz * s) > 0.7 ? [-s * Math.sign(v), c * Math.sign(v)] : [c * Math.sign(u), s * Math.sign(u)]; if (ox * e[0] + oz * e[1] < 0) { ox = -ox; oz = -oz; } }
+        let i = t * 9; const h = y1 - y0, k = API.rpHash(Math.round(cx * 5), Math.round(cz * 5 + y0)), quad = (a0, a1, b0, b1, o, lo, hi) => { const V = (a, y) => [cx + ux * a + ox * o, y, cz + uz * a + oz * o], A = V(a0, b0), B = V(a1, b0), E = V(a1, b1), G = V(a0, b1);
+          const up = (uz * ox - ux * oz) < 0;   // (which way round faces out)
+          for (const [T3, K] of up ? [[[A, B, E], [lo, lo, hi]], [[A, E, G], [lo, hi, hi]]] : [[[A, E, B], [lo, hi, lo]], [[A, G, E], [lo, hi, hi]]]) for (let q = 0; q < 3; q++, i += 3) for (let r = 0; r < 3; r++) { p[i + r] = T3[q][r]; N[i + r] = r === 0 ? ox : r === 2 ? oz : 0; C[i + r] = K[q][r]; } };
+        const f = th / 2, sky = [0.34 + 0.12 * k, 0.42 + 0.12 * k, 0.48 + 0.12 * k], d = [0.13, 0.16, 0.18], ym = y0 + h * 0.55;
+        quad(-w / 2 - 0.1, w / 2 + 0.1, y0 - 0.1, y1 + 0.1, f - 0.022, FR, FR); quad(-w / 2, w / 2, y0, ym, f, d, d.map((v, q) => lerp(v, sky[q], 0.35))); quad(-w / 2, w / 2, ym, y1, f, d.map((v, q) => lerp(v, sky[q], 0.35)), sky);
+        quad(-0.035, 0.035, y0, y1, f + 0.02, FR, FR); quad(-w / 2, w / 2, ym - 0.025, ym + 0.025, f + 0.02, FR, FR); quad(-w / 2 - 0.16, w / 2 + 0.16, y0 - 0.19, y0 - 0.09, f + 0.03, CONC, CONC);
+        n++; t += 11; } }
+    API.T.oknaKoror = n;
+  }
+  // what stands inside a house's walls (the backs of the frames, doors and sills laid on them) is never seen: out of the scenery's lists
+  function skrito(scen) {
+    let n = 0; const H = blds.filter(b => b.kind !== 1).map(b => { const big = b.kind === 2; let lo = 1e9, hi = -1e9; const c = Math.cos(b.ang), s = Math.sin(b.ang); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const y = caGround(b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const H1 = big ? 6.2 : 3.2; return { x: b.x, z: b.z, c, s, u: b.L / 2 + 0.004, v: b.W / 2 + 0.004, r: Math.hypot(b.L, b.W) / 2 + 1, y0: lo - 0.4, y1: Math.max(lo, hi - H1 * 0.5) + 0.25 + H1 - 0.3 }; });
+    for (const g of scen.map.values()) { const p = g.P, L0 = p.length; if (!L0 || g.A) continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < L0; i += 9) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]); }
+      const near = H.filter(b => b.x > x0 - b.r && b.x < x1 + b.r && b.z > z0 - b.r && b.z < z1 + b.r); if (!near.length) continue;
+      let w = 0; const U = g.U;
+      for (let i = 0; i < L0; i += 9) { let hid = false;
+        for (const b of near) { if (Math.abs(p[i] - b.x) > b.r || Math.abs(p[i + 2] - b.z) > b.r) continue; hid = true;
+          let wall = 0; for (let q = 0; q < 9 && hid; q += 3) { const dx = p[i + q] - b.x, dz = p[i + q + 2] - b.z, u = Math.abs(b.c * dx + b.s * dz), v = Math.abs(b.c * dz - b.s * dx); if (u > b.u || v > b.v || p[i + q + 1] < b.y0 || p[i + q + 1] > b.y1) hid = false; else if (u > b.u - 0.012 || v > b.v - 0.012) wall++; }
+          if (hid && wall) { const nx = g.N[i], nz = g.N[i + 2], u = b.c * (p[i] - b.x) + b.s * (p[i + 2] - b.z), v = b.c * (p[i + 2] - b.z) - b.s * (p[i] - b.x), nu = b.c * nx + b.s * nz, nv = b.c * nz - b.s * nx; if ((Math.abs(u) > b.u - 0.012 && nu * u > 0) || (Math.abs(v) > b.v - 0.012 && nv * v > 0)) hid = false; }   // (the wall itself faces out: it stays)
+          if (hid) break; }
+        if (hid) { n++; continue; }
+        if (w !== i) { for (let q = 0; q < 9; q++) { p[w + q] = p[i + q]; g.N[w + q] = g.N[i + q]; g.C[w + q] = g.C[i + q]; } if (U) for (let q = 0; q < 6; q++) U[w / 3 * 2 + q] = U[i / 3 * 2 + q]; }
+        w += 9; }
+      if (w < L0) { p.length = w; g.N.length = w; g.C.length = w; if (U) U.length = w / 3 * 2; } }
+    return n;
+  }
+  // the crags of the steep slopes (js/world-prelaz.js: rounds of seven sides, up to 6 m, flat on top): taken over in the same places as outcrops
+  // of limestone, two or three rough blocks each, sunk into the slope, with ledges and broken edges
+  const cr = []; L.noCrag = (x, z, r) => { cr.push([x, z, r / 1.35]); return true; };
+  const OBLA = (() => { const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(v => { const l = Math.hypot(...v); return v.map(e => e / l); });
+    let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    const M = new Map(), mid = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; let i = M.get(k); if (i === undefined) { const m = V[a].map((v, q) => v + V[b][q]), l = Math.hypot(...m); i = V.push(m.map(e => e / l)) - 1; M.set(k, i); } return i; };
+    const out = [{ V: V.slice(), F }]; F = F.flatMap(([a, b, c]) => { const d = mid(a, b), e = mid(b, c), f = mid(c, a); return [[a, d, f], [b, e, d], [c, f, e], [d, e, f]]; }); out.push({ V, F }); return out; })();
+  // the clusters of small stones in the grass (a hundred triangles each, a hand high): the builder's own light ones at the same places
+  function kamencki(root) {
+    let G = null, n = 0; root.traverse((o) => { if (!o.isInstancedMesh || o.castShadow || !o.userData.vb || o.userData.tb || o.geometry.attributes.position.count !== 297) return; const g = o.geometry;
+      if (!G) G = API.ownRnd(() => API.btPlantGeo(3, true)); for (const a of ['position', 'normal', 'color']) if (G.attributes[a]) g.setAttribute(a, G.attributes[a]); if (G.index) g.setIndex(G.index); n++; });
+    return n;
+  }
+  function skale(k) {
+    const n3 = (x, y, z, s) => { const f = (a, b) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, w = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), h = (p, q) => API.rpHash(p + s, q - s); return lerp(lerp(h(i, j), h(i + 1, j), w), lerp(h(i, j + 1), h(i + 1, j + 1), w), t); }; return (f(x + 5, y) + f(y + 9, z) + f(z + 3, x)) / 3 - 0.5; };
+    const { V, F } = OBLA[API.LOD.tier > 0 ? 1 : 0]; let n = 0;
+    for (const [x0, z0, r0] of cr) { const q = vrNear(x0, z0), ix = Math.round(x0 * 3), iz = Math.round(z0 * 3), H = (i) => API.rpHash(ix + 7 * i, iz - 3 * i), m = 2 + Math.floor(H(1) * 2);
+      for (let j = 0; j < m; j++) { const r = Math.min(r0, 3.6) * (j ? 0.34 + 0.24 * H(j + 2) : 0.62), a = H(j + 9) * TAU, d = j ? r0 * (0.45 + 0.35 * H(j + 5)) : 0, x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d; const e = vrNear(x, z); if (e.i >= 0 && e.dd < r + 1.2) continue;
+        const y = caGround(x, z), g = k.scen.get(x, z), A = H(j + 13) * TAU, ca = Math.cos(A), sa = Math.sin(A), sx = 1 + 0.35 * H(j + 17), sz = 0.75 + 0.3 * H(j + 19), sy = (j ? 0.8 : 1.05) + 0.4 * H(j + 23), sd = Math.floor(H(j + 29) * 900), f = 0.66 + 0.3 * H(j + 31), til = (H(j + 37) - 0.5) * 0.7;
+        const W = V.map((v) => { let u = 1 + 0.75 * n3(v[0] * 1.7, v[1] * 1.7, v[2] * 1.7, sd) + 0.35 * n3(v[0] * 4.1, v[1] * 4.1, v[2] * 4.1, sd + 40), vx = v[0] * sx * u, vz = v[2] * sz * u, vy = v[1] * sy * u; vy = lerp(vy, Math.round(vy * 2.6) / 2.6, 0.7) + til * vx * 0.9 + 0.5 * Math.max(0, v[1]) * n3(v[0] * 2.6 + 9, 0.5, v[2] * 2.6, sd + 77);   // (beds: the limestone breaks along them)
+          return [x + (vx * ca - vz * sa) * r, y + (vy - 0.12) * r, z + (vx * sa + vz * ca) * r]; });
+        for (const [a, b, c] of F) { const T3 = [W[a], W[b], W[c]]; if (T3.every(p => p[1] < caGround(p[0], p[2]) - 0.15)) continue; const w = f * (0.8 + 0.3 * clamp(((T3[0][1] + T3[1][1] + T3[2][1]) / 3 - y) / r + 0.3, 0, 1)); g.triO(...T3, KAMEN.map(v => v * w), [x, y - 0.1 * r, z]); n++; } } }
+    cr.length = 0; k.out.skale7 = n;
+  }
+  // the road's patches (js/world-cesta.js): fewer of them, their edges uneven, their tone nearer to the asphalt round them, the bitumen's rim only a trace.
+  // Only this road's own material: its numbers and three lines of its shader
+  let cesta7on = false;
+  function cesta7() {
+    cr.length = 0; if (cesta7on || !World.cesta || !World.cesta.finish) return; cesta7on = true; const f0 = World.cesta.finish;
+    World.cesta.finish = function (o, tex, T) { const r = f0.apply(this, arguments); if (!T || !T.def || T.def.id !== 'koror' || !o || !o.root) return r;
+      const S = new Set(); o.root.traverse((m) => { for (const a of [].concat(m.material || [])) if (a.userData && a.userData.cesta === 'asfalt' && a.userData.ceU && a.userData.ceU.uCeX && !a.userData.krpe7) S.add(a); });
+      for (const m of S) { m.userData.krpe7 = true; const build = m.onBeforeCompile, key = m.customProgramCacheKey; m.userData.ceU.uCeX.value.w *= 0.6;
+        m.onBeforeCompile = function (sh, r1) { build.call(this, sh, r1); const F = sh.fragmentShader, sw = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
+          sw('ceSd = ( ceC.g - 0.5 ) * 0.5;', 'ceSd = ( ceC.g - 0.5 ) * 0.5 - 0.02 + 0.24 * ( ceN3.g - 0.5 ) + 0.3 * ( ceN1.g - 0.5 );');
+          sw('mix( 0.56 + uCeA.y * ( 0.36 - 0.9 * uCeX.w ), 1.16 - 0.08 * uCeA.y,', 'mix( 0.79 + 0.06 * uCeA.y + 0.2 * ( ceN2.r - 0.5 ), 1.07,');
+          sw('( 1.0 - 0.62 * ceZa )', '( 1.0 - 0.2 * ceZa )'); };
+        m.customProgramCacheKey = function () { return key.call(this) + '|krpe7'; }; m.needsUpdate = true; }
+      o.krpe7 = S.size; return r; };
+  }
+
   const extra0 = L.extra;
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
   };
 })();
