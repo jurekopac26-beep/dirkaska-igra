@@ -237,5 +237,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče; #1422 in #1622 zaprta. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | zaprt (25. 12.), brez združitve; poročilo v #1625. |
+| 29. 12. | veja `zmogljivost/meni-prog-2912` (brez PR) | Odprtje menija prog in pokalov brez gradnje vseh prog (`docs/meni-prog.md`) | jure.kopac26 | narejeno, čaka na pregled; vožnja in videz enaka. |
+| 29. 12. | veja `meni/tester-kliki-2912` (brez PR) | Kliki testerjev v menijih: igra, strežnik, pregled (`docs/test-s-prijatelji.md`) | jure.kopac26 | koda in testi narejeni, čaka na neodvisen pregled; objavo naredi koordinacija (migracija, strežnik, igra). |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

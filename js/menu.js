@@ -110,7 +110,7 @@
         test: { get() { return st(d) === 'test'; } }, pending: { get() { return st(d) === 'pending'; } }, group: { get() { return gr(d); } },   // (read as the menu makes a list, as pending: a test may make a test track real for a while)
         tag: { get() { return ({ circuit: 'CIRCUIT', road: 'OPEN ROAD', rally: 'RALLY', test: 'TEST' })[gr(d)]; } },
         km: { get() { if (lenOf(d)) return lenOf(d) / 1000; const T = G.track(d.id); return (d.open ? T.raceLen : T.len) / 1000; } },
-        corners: { get() { const n = (D.ncorners || {})[d.id]; return n != null ? n : G.track(d.id).corners.length; } },   // (the real tracks': MENU.ncorners, tools/menu-lens.js)
+        corners: { get() { const n = (D.ncorners || {})[d.id], m = (D.mere || {})[d.id]; return n != null ? n : m ? m[3] : G.track(d.id).corners.length; } },   // (the real tracks': MENU.ncorners, the test tracks': MENU.mere, tools/menu-lens.js)
         laps: { get() { return d.open ? 1 : G.lapsOf(d); } },
         rec: { get() { return G.record(d); } },
       });
