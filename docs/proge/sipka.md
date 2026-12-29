@@ -202,7 +202,7 @@ Deset najšibkejših mest, potrjenih na slikah pred popravkom (osnova `94e161b7`
 7. **Stopnice in tlakovci pozimi**: brez snega oziroma poletno rjavi; zdaj sneg na stopnicah, tlak siv.
 8. **2450 m, pešpot**: svetel trak, ki ni sprejemal senc; zdaj jih.
 9. **NIZKA, šopi trave**: enobarvni; zdaj spodaj temnejši.
-10. **SREDNJA in VISOKA, 1440–1500 m**: grmi so v globoki senci svetili; njihova posredna svetloba je tam za tretjino manjša.
+10. **SREDNJA in VISOKA, 1440–1500 m**: grmi so v globoki senci svetili; njihova posredna svetloba je za tretjino manjša. Velja za vse grme na progi, zato so v dežju temnejši tudi na odprtem (4250 m).
 
 Viri: isti kot prej (OpenStreetMap, javni višinski model, fotografije z odprto licenco v `docs/zasluge/sipka.md`); novih ni. Barva tlakovcev v virih ni potrjena, zato poletna ostane.
 
@@ -218,3 +218,5 @@ Viri: isti kot prej (OpenStreetMap, javni višinski model, fotografije z odprto 
 | 4250 m | | | −1,9 % |
 
 VISOKA (15 parov): suho 1500 m −2,1 %, 3000 m +2,0 %, 4250 m −2,6 %; zima −0,2, +3,8 in −2,0 %. Klicev risanja je na NIZKI do 6 več (največ 135), v dežju in na VISOKI enako.
+
+Preverjeno: povezani testi, `sipka`, vzmetenje (`PROGE=sipka:grass`) in telefonska meja (144 klicev od 150, 470 tisoč oglišč od 589 tisoč) so zeleni; NIZKA, SREDNJA, VISOKA in cenejše sence brez napak WebGL; po koncu dežja se sence z luknjicami vrnejo. Slike: veja `slike/sipka-k1193-2912`, mapa `k1193/`.
