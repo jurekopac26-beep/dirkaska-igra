@@ -34,7 +34,9 @@ Najdaljše opravilo glavne niti (ms), Pixel 7 ležeče, brskalnik brez zaslona s
 Številke novega menija ×4 so merjene ob drugih testih in zato grobe; razlika pri prvi izbiri prog je šum, ker je ta veja ne spreminja.
 
 - Programsko risanje samo porabi 115–160 ms na sličico že na naslovnici, zato cilja »nobena slika nad 100 ms« tu za celo sličico ni mogoče potrditi.
-  Lastno delo starega seznama brez risanja sveta (×1, ob drugih testih): klic odprtja 99 ms prvič in 24 ms drugič, najdaljši kos risanja zemljevidov 46 ms; prej 7,9–11,3 s.
+  Lastno delo starega seznama brez risanja sveta (×1): klic odprtja 64 ms prvič in 11 ms drugič, najdaljši kos risanja zemljevidov 18 ms; prej 7,9 s ali več.
 - **Prva izbira prog v novem meniju (~500 ms) ostane**: proge ne gradi; večina je risanje prizora in prevajanje senčilnikov. To ni del te spremembe.
 - Zemljevidi in besedila vseh 116 kart (863 × 360 slovensko, 412 × 839 angleško) ter pokalov so enaki do pike in črke.
 - Na pravem telefonu ni merjeno.
+- Preverjeno: golden vožnje vseh prog brez razlik (567 primerov), povezani testi brez brskalnika (22), v brskalniku `meni-prog`, `champ`, `menu`, `menu-2`,
+  `menu-3`, `smoke`, `lang`, `cars-ui`, `flystart`, `prvenstvo-vrstica`, `quick`. Drugi brskalniški testi niso bili pognani.
