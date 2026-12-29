@@ -42,11 +42,11 @@
   "jsMs": 1.3
  },
  "caracoles": {
-  "calls": 163,
-  "maxCalls": 222,
-  "kverts": 431,
-  "maxKverts": 622,
-  "jsMs": 2.08
+  "calls": 166,
+  "maxCalls": 226,
+  "kverts": 448,
+  "maxKverts": 655,
+  "jsMs": 1.33
  },
  "katu": {
   "calls": 150,
@@ -63,11 +63,11 @@
   "jsMs": 0.32
  },
  "bathurst": {
-  "calls": 160,
-  "maxCalls": 221,
-  "kverts": 428,
-  "maxKverts": 528,
-  "jsMs": 4.4
+  "calls": 176,
+  "maxCalls": 233,
+  "kverts": 435,
+  "maxKverts": 575,
+  "jsMs": 2.49
  },
  "chapman": {
   "calls": 160,
@@ -147,11 +147,11 @@
   "jsMs": 1.88
  },
  "kildare": {
-  "calls": 199,
-  "maxCalls": 222,
-  "kverts": 552,
-  "maxKverts": 648,
-  "jsMs": 2.22
+  "calls": 206,
+  "maxCalls": 235,
+  "kverts": 460,
+  "maxKverts": 525,
+  "jsMs": 3.23
  },
  "sacalobra": {
   "calls": 221,
@@ -238,11 +238,11 @@
   "jsMs": 1.06
  },
  "tuzla": {
-  "calls": 162,
-  "maxCalls": 211,
-  "kverts": 512,
-  "maxKverts": 622,
-  "jsMs": 2.31
+  "calls": 165,
+  "maxCalls": 213,
+  "kverts": 521,
+  "maxKverts": 629,
+  "jsMs": 2.11
  },
  "sepang": {
   "calls": 165,
@@ -308,11 +308,11 @@
   "jsMs": 2.48
  },
  "ujarras": {
-  "calls": 142,
-  "maxCalls": 168,
-  "kverts": 443,
-  "maxKverts": 544,
-  "jsMs": 2.24
+  "calls": 156,
+  "maxCalls": 178,
+  "kverts": 411,
+  "maxKverts": 531,
+  "jsMs": 2.27
  },
  "ghoufi": {
   "calls": 134,
@@ -525,11 +525,11 @@
   "jsMs": 2.55
  },
  "london": {
-  "calls": 114,
-  "maxCalls": 145,
-  "kverts": 292,
-  "maxKverts": 352,
-  "jsMs": 0.88
+  "calls": 118,
+  "maxCalls": 149,
+  "kverts": 287,
+  "maxKverts": 343,
+  "jsMs": 1.69
  },
  "dades": {
   "calls": 110,
