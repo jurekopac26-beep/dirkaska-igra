@@ -1,0 +1,3 @@
+high rain 2600 m: 163.6 → 173.4 ms 6.0 %, mediana parov 6.4 %, 40 parov, klici/oglišča 178,743990 → 182,865982
+high rain 2000 m: 148.0 → 154.4 ms 4.3 %, mediana parov 3.5 %, 40 parov, klici/oglišča 166,785270 → 171,830366
+high rain 3300 m: 164.3 → 169.8 ms 3.3 %, mediana parov 3.6 %, 40 parov, klici/oglišča 217,1008110 → 233,1130654
