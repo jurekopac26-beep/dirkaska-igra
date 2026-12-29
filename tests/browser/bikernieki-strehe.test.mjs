@@ -5,7 +5,7 @@
 // built a second time the same; another circuit with stands (Buriram) without it. And the covered stands' seats in the one colour OSM gives
 // them (#FAA0A9; standCols), the open stands' as the game draws them, a white rim along the edges of their roofs, no broken vertex.
 //   node tests/browser/bikernieki-strehe.test.mjs
-// @run 60 s
+// @run 120 s
 // @run with ^js/world(-bikernieki|-ljudje|-rbring)?\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 

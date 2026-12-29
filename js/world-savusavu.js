@@ -556,12 +556,13 @@
       if (I.length) lay(P, U, Q, I, name);
     };
     const green = (x, z) => { const c = API.plGCol ? API.plGCol(x, z) : L.grass; return [c[0] * 0.96, c[1] * 0.98, c[2] * 0.94]; };
-    // the gravel roads' verges: the grit runs out into the grass unevenly on both sides, over the straight edge of the strip and its bank
+    // the gravel roads' verges: the grit runs out into the grass unevenly on both sides, over the straight edge of the strip and its bank (inside the edge it follows the strip's
+    // own cross fall, and lies lower by the mouth: the posts there stand on the strip, their feet not under the grit)
     { const P = [], U = [], Q = [], I = [], us = [[-0.55, 0.5], [0, 1.15], [0.6, 0.75], [1.5, 0]]; let was = false;
       for (const q of ways.gravel) { const n0 = P.length / 3;
-        for (const sg of [1, -1]) { const E = sg > 0 ? q.A : q.B, w = 0.6 + 0.9 * wob(E[0] + 40 * sg, E[2], 1.7), wd = Math.min(3, 0.5 + 1.5 * Math.max(0, E[1] - caGround(E[0], E[2])));
-          for (const [u, a] of us) { const d = u > 0 ? u * w : q.g > 0.3 ? u : u * 0.1, x = E[0] + sg * q.ox * d, z = E[2] + sg * q.oz * d, g = d <= 0 ? E[1] : Math.max(caGround(x, z), lerp(E[1], caGround(x, z) - 0.12, Math.min(1, d / wd))), n = vrNear(x, z);
-            P.push(x, g + (d < 0 ? 0.025 : 0.045), z); U.push(x / 3.4, z / 3.4); const c = mix([0.5, 0.485, 0.41], green(x, z), d > 0 ? 0.35 : 0.1); Q.push(c[0], c[1], c[2], n.i >= 0 && n.dd < 1 ? 0 : a * (0.72 + 0.28 * Math.min(1, q.g * 1.5))); } }
+        for (const sg of [1, -1]) { const E = sg > 0 ? q.A : q.B, hw = Math.hypot(E[0] - q.M[0], E[2] - q.M[2]) || 1, w = 0.6 + 0.9 * wob(E[0] + 40 * sg, E[2], 1.7), wd = Math.min(3, 0.5 + 1.5 * Math.max(0, E[1] - caGround(E[0], E[2])));
+          for (const [u, a] of us) { const d = u > 0 ? u * w : q.g > 0.3 ? u : u * 0.1, x = E[0] + sg * q.ox * d, z = E[2] + sg * q.oz * d, g = d <= 0 ? lerp(E[1], q.M[1], Math.min(1, -d / hw)) : Math.max(caGround(x, z), lerp(E[1], caGround(x, z) - 0.12, Math.min(1, d / wd))), n = vrNear(x, z);
+            P.push(x, g + (n.i >= 0 && n.dd < 12 ? 0.012 : d <= 0 ? 0.025 : 0.045), z); U.push(x / 3.4, z / 3.4); const c = mix([0.5, 0.485, 0.41], green(x, z), d > 0 ? 0.35 : 0.1); Q.push(c[0], c[1], c[2], n.i >= 0 && n.dd < 1 ? 0 : a * (0.72 + 0.28 * Math.min(1, q.g * 1.5))); } }
         if (was && !q.first) for (const o of [0, 4]) for (let j = 0; j < 3; j++) { const m = n0 + o + j; if (o) I.push(m, m + 1, m - 8, m + 1, m - 7, m - 8); else I.push(m, m - 8, m + 1, m + 1, m - 8, m - 7); }
         was = true; }
       if (I.length) lay(P, U, Q, I, 'svMakadam'); }
