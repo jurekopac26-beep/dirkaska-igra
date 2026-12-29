@@ -2941,7 +2941,7 @@ const Garage3D = (function () {
   // (a car at rest has its body's heights for the robots' plans measured ahead, a little each frame)
   function planAhead(cv) {
     if (!cv || cv.hgrid || cv.lpG) return; const tk = cv.lpG = {}, gg = gridG(cv, 3);
-    spawn((function* () { yield; while (cv.lpG === tk && cv === cur) { const r = gg.next(); if (r.done) { cv.hgrid = r.value; break; } yield; } if (cv.lpG === tk) cv.lpG = null; })(), true);
+    spawn((function* () { yield; while (cv.lpG === tk && cv === cur && !cv.hgrid) { const r = gg.next(); if (r.done) { cv.hgrid = r.value; break; } yield; } if (cv.lpG === tk) cv.lpG = null; })(), true);
   }
 
   /* ---------------- the ring over the car and its two arms: nothing of them stands on the floor ----------------
@@ -3860,10 +3860,10 @@ const Garage3D = (function () {
   function carMeshes(cv) { const mesh = [...cv.probe.meshes]; for (const k of ['aero', 'motor']) { const g = cv.parts[k]; if (g) g.traverse(o => { if (o.isMesh && o.visible && o !== g.userData.pool) mesh.push(o); }); }
     for (const w of cv.wheels) if (w.obj) w.obj.traverse(o => { if (o.isMesh && o.visible) mesh.push(o); }); return mesh; }
   function* gridG(cv, ms) {
-    const v = cv.v, st = CF.st, KM = CF.K, mesh = carMeshes(cv), inv = new THREE.Matrix4(), M = new THREE.Matrix4(), p = new V3(), tris = [];
+    const v = cv.v, st = CF.st, KM = CF.K, mesh = carMeshes(cv), inv = new THREE.Matrix4(), p = new V3(), tris = [];
     let t0 = performance.now(), x0 = 9, x1 = -9, z0 = 9, z1 = -9, top = -9, bot = 9;
-    v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert();
-    for (const m of mesh) { M.multiplyMatrices(inv, m.matrixWorld); const P = m.geometry.attributes.position, V = new Float32Array(P.count * 3);
+    v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert(); const at = mesh.map(m => new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));   // (where each stands in the car, all at once: the car turns on while it is measured a slice a frame)
+    for (const [i, m] of mesh.entries()) { const M = at[i], P = m.geometry.attributes.position, V = new Float32Array(P.count * 3);
       for (let j = 0; j < P.count; j++) { p.fromBufferAttribute(P, j).applyMatrix4(M); V[j * 3] = p.x; V[j * 3 + 1] = p.y; V[j * 3 + 2] = p.z;
         if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; if (p.y > top) top = p.y; if (p.y < bot) bot = p.y; }
       tris.push([V, m.geometry.index ? m.geometry.index.array : null]); if (performance.now() - t0 > ms) { yield; t0 = performance.now(); } }

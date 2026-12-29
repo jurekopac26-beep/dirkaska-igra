@@ -183,7 +183,7 @@
     if (Object.keys(sk).length) c.skoda = sk; else delete c.skoda;
     keepItem(CKEY, JSON.stringify(c)); keepItem(VKEY, JSON.stringify(V));
   }
-  const imam = (c) => c.own || !!c.kar;   // (a car to service: the profile's own, or the career's)
+  const imam = (c) => !!c && (c.own || !!c.kar);   // (a car to service: the profile's own, or the career's)
   const denarZa = (c) => { if (!c.kar) return S.money; const m = careerRead().money; return Number.isFinite(m) ? Math.max(0, Math.floor(m)) : 0; };   // (whose coins pay its service)
   const profile = (mode) => karIn(profil0(mode));
   function profil0(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
