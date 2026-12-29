@@ -43,7 +43,7 @@
   const fmtT = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', DOT()) + ' s'; };
   const look = () => { let v = ''; try { v = (new URLSearchParams(g.location && g.location.search || '')).get('solahud') || ''; } catch (e) { /* (no URL) */ } return /^[abc]$/.test(v) ? v : 'a'; };
 
-  let mk = null, mkDrawn = false, V3 = null;
+  let mk = null, mkDrawn = false, mkBox = null, V3 = null;
   let root = null, el = {}, last = {}, acc = 0, macc = 0, map = null, toastT = 0, toastMsg = '';
   const hasDoc = () => typeof document !== 'undefined' && document.body;
 
@@ -270,8 +270,13 @@
     // the diamond with the number (the ring's place in the drive: the locations reached + 1, else the task)
     const far = dist > 60, pb = pr(cl.x, gy + (far ? 4.2 : 5.2), cl.z), pt = pr(cl.x, gy + (far ? 6.0 : 7.1), cl.z);
     const nr = num(V.lokacija) ? V.lokacija + 1 : num(V.naloga) ? V.naloga : '';
+    // (the simple drive's row »Krogi 0 / 32« on top, with its hint: a ring close by has its number up there, on a phone right over the row.
+    // The metres and under them the diamond then stop below the row; mkBox: the two's box and the row's bottom, for the test)
+    const rowB = g.Sola.preprosto && el.vN ? el.vN.parentNode.getBoundingClientRect().bottom - cv.getBoundingClientRect().top + 4 : -1e9;
+    mkBox = null;
     if (pb) {
-      const sz = Math.max(30, Math.min(66, 3 * ppm)), r = sz / 2;
+      const sz = Math.max(30, Math.min(66, 3 * ppm)), r = sz / 2, mh = pt && dist > 0 ? Math.max(12, Math.min(18, 1.1 * ppm + 8)) * 1.3 : 0;   // (mh: the metres' height)
+      pb[1] = Math.max(pb[1], rowB + mh + r); mkBox = { top: pb[1] - r - mh, row: rowB };
       c.save(); c.translate(pb[0], pb[1]);
       c.beginPath(); c.moveTo(0, -r); c.lineTo(r, 0); c.lineTo(0, r); c.lineTo(-r, 0); c.closePath();
       c.lineJoin = 'round'; c.fillStyle = '#0f2e34'; c.strokeStyle = MINT; c.lineWidth = Math.max(2.5, sz * 0.08);
@@ -280,7 +285,7 @@
       c.restore();
     }
     if (pt && dist > 0) {
-      const fs = Math.max(12, Math.min(18, 1.1 * ppm + 8)), y = pb ? Math.min(pt[1], pb[1] - Math.max(30, Math.min(66, 3 * ppm)) / 2 - fs * 0.7) : pt[1];
+      const fs = Math.max(12, Math.min(18, 1.1 * ppm + 8)), y = Math.max(rowB + fs * 0.6, pb ? Math.min(pt[1], pb[1] - Math.max(30, Math.min(66, 3 * ppm)) / 2 - fs * 0.7) : pt[1]);
       c.font = '800 ' + Math.round(fs) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineWidth = 3.5; c.strokeStyle = 'rgba(6,20,24,.85)'; c.lineJoin = 'round'; const tx = Math.round(dist) + ' m';
       c.strokeText(tx, pt[0], y); c.fillStyle = '#fff'; c.fillText(tx, pt[0], y);
@@ -298,6 +303,7 @@
     // (for the tests: draw now, whatever the time since the last; the map's base)
     now(ctx) { update(ctx || g.Sola.ctx, 0, true); return !!root; },
     get map() { return map; },
+    get mark() { return mkBox; },
     en: {
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
       'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', 'Krogi {0} / {1}': 'Rings {0} / {1}', '{0} točk': '{0} pts',

@@ -15,7 +15,7 @@
    }
   },
   "tapini/demo/cs": {
-   "digest": "b0f95a27132f80e910af79fa",
+   "digest": "a4181226368f01fb33414e89",
    "lead": 787.6,
    "car0": [
     152.58,
@@ -153,21 +153,28 @@
  },
  "world": {
   "tapini": {
-   "meshes": 367,
-   "verts": 484297,
-   "instances": 5998,
+   "meshes": 283,
+   "verts": 557708,
+   "instances": 4260,
    "props": 0,
-   "crowd": 67,
-   "world": "7157f82e",
+   "crowd": 54,
+   "world": "489da3c9",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "c6663bb2",
-    "-:MeshPhongMaterial": "b2e1f4d8",
-    "crowd:MeshLambertMaterial": "a7d02032",
-    "flags:MeshLambertMaterial": "e9c1ea95",
-    "ao:MeshBasicMaterial": "6e51e06",
-    "-:MeshBasicMaterial": "9252c2e7"
+    "-:MeshLambertMaterial": "6cbaf519",
+    "-:MeshPhongMaterial": "9ea4fc1d",
+    "tapini-breg:MeshLambertMaterial": "83bdea77",
+    "tapini-hlodi:MeshLambertMaterial": "4b8cd4b3",
+    "tapini-glina:MeshLambertMaterial": "b410b101",
+    "tapini-dalec:MeshLambertMaterial": "ed9bf4d1",
+    "tapini-reka:MeshLambertMaterial": "baff3c5",
+    "tapini-reka-rob:MeshLambertMaterial": "cd16c001",
+    "tapini-oblaki:MeshLambertMaterial": "740df424",
+    "crowd:MeshLambertMaterial": "a29fdfbc",
+    "flags:MeshLambertMaterial": "5dfbc4ae",
+    "ao:MeshBasicMaterial": "c7b202a5",
+    "-:MeshBasicMaterial": "157998ff"
    }
   }
  }
