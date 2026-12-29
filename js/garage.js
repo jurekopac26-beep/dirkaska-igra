@@ -836,9 +836,8 @@
     const k = GUIDE_AT[i], [t, p] = GUIDE[i], app = $('g-app').getBoundingClientRect(), pad = 3;   // (the frame tight round each target, no wide band; user 15. 12.)
     const uni = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
     const rs = k[0] === '#' ? [...document.querySelectorAll(k)].map(e => e.getBoundingClientRect()).filter(b => b.width).map(b => ({ x: b.left - app.left, y: b.top - app.top, w: b.width, h: b.height })) : k.split(',').map(q => G.box(q)).filter(Boolean);
-    // (the parts on the shelf: no frame, they light up as when tapped (G.mark); every other target its own tight frame)
-    const lit = k.startsWith('rgl:'); G.markOff(); if (lit) G.mark(k, [], false, null);
-    const ring = lit ? '' : rs.map(r => '<i class="ring" style="left:' + Math.round(r.x - pad) + 'px;top:' + Math.round(r.y - pad) + 'px;width:' + Math.round(r.w + 2 * pad) + 'px;height:' + Math.round(r.h + 2 * pad) + 'px"></i>').join('');
+    G.markOff();
+    const ring = rs.map(r => '<i class="ring" style="left:' + Math.round(r.x - pad) + 'px;top:' + Math.round(r.y - pad) + 'px;width:' + Math.round(r.w + 2 * pad) + 'px;height:' + Math.round(r.h + 2 * pad) + 'px"></i>').join('');
     const r = rs.length ? rs.reduce(uni) : null;
     const below = !r || r.y < app.height * 0.5, by = below ? (r ? r.y + r.h + pad + 14 : 140) : null;
     // (upright: under or over the ring, the screen's width; lying down: beside it, on the other half, by the ring's height (over it, the
