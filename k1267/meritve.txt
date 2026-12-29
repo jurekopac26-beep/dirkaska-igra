@@ -1,0 +1,138 @@
+K1267 Batangas btWall: osnova ca98ac727, veja 5af438f99. Programski WebGL.
+== SLIKA: ena stran, zamenjano samo sencilo (veja, osnova, spet veja)
+low-l0-gl2-summer-dry gl2,dry,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l0-gl2-summer-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l0-gl2-summer-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18992 | glerr 0
+low-l0-gl2-summer-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22015 | glerr 0
+low-l0-gl2-summer-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l0-gl2-summer-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15159 | glerr 0
+low-l0-gl2-summer-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27846 | glerr 0
+low-l0-gl2-winter-dry gl2,dry,winter,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l0-gl2-winter-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l0-gl2-winter-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l0-gl2-winter-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22016 | glerr 0
+low-l0-gl2-winter-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l0-gl2-winter-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15167 | glerr 0
+low-l0-gl2-winter-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27847 | glerr 0
+low-l0-gl2-summer-rain gl2,rain,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l0-gl2-summer-rain 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l0-gl2-summer-rain 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l0-gl2-summer-rain 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22015 | glerr 0
+low-l0-gl2-summer-rain 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l0-gl2-summer-rain 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15171 | glerr 0
+low-l0-gl2-summer-rain 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27846 | glerr 0
+low-l1-gl2-summer-dry gl2,dry,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l1-gl2-summer-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l1-gl2-summer-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18991 | glerr 0
+low-l1-gl2-summer-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22015 | glerr 0
+low-l1-gl2-summer-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l1-gl2-summer-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15159 | glerr 0
+low-l1-gl2-summer-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27845 | glerr 0
+low-l0-gl1-winter-dry gl1,dry,winter,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l0-gl1-winter-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l0-gl1-winter-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l0-gl1-winter-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22018 | glerr 0
+low-l0-gl1-winter-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l0-gl1-winter-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15167 | glerr 0
+low-l0-gl1-winter-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27847 | glerr 0
+low-l0-gl1-summer-dry gl1,dry,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l0-gl1-summer-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l0-gl1-summer-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18992 | glerr 0
+low-l0-gl1-summer-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22015 | glerr 0
+low-l0-gl1-summer-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l0-gl1-summer-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15159 | glerr 0
+low-l0-gl1-summer-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27846 | glerr 0
+low-l1-gl2-winter-dry gl2,dry,winter,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l1-gl2-winter-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l1-gl2-winter-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l1-gl2-winter-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22016 | glerr 0
+low-l1-gl2-winter-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l1-gl2-winter-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15167 | glerr 0
+low-l1-gl2-winter-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27847 | glerr 0
+low-l1-gl2-summer-rain gl2,rain,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l1-gl2-summer-rain 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l1-gl2-summer-rain 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l1-gl2-summer-rain 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22017 | glerr 0
+low-l1-gl2-summer-rain 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l1-gl2-summer-rain 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15171 | glerr 0
+low-l1-gl2-summer-rain 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27846 | glerr 0
+low-l1-gl1-summer-rain gl1,rain,summer,low,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+low-l1-gl1-summer-rain 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 8678 | glerr 0
+low-l1-gl1-summer-rain 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 18998 | glerr 0
+low-l1-gl1-summer-rain 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22017 | glerr 0
+low-l1-gl1-summer-rain 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6195 | glerr 0
+low-l1-gl1-summer-rain 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15171 | glerr 0
+low-l1-gl1-summer-rain 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 27846 | glerr 0
+high-l0-gl2-summer-dry gl2,dry,summer,high,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+high-l0-gl2-summer-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 11357 | glerr 0
+high-l0-gl2-summer-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22582 | glerr 0
+high-l0-gl2-summer-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 26215 | glerr 0
+high-l0-gl2-summer-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6937 | glerr 0
+high-l0-gl2-summer-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 17456 | glerr 0
+high-l0-gl2-summer-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 30550 | glerr 0
+high-l0-gl2-summer-rain gl2,rain,summer,high,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+high-l0-gl2-summer-rain 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 10373 | glerr 0
+high-l0-gl2-summer-rain 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 20596 | glerr 0
+high-l0-gl2-summer-rain 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 24472 | glerr 0
+high-l0-gl2-summer-rain 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6539 | glerr 0
+high-l0-gl2-summer-rain 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 16155 | glerr 0
+high-l0-gl2-summer-rain 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 29830 | glerr 0
+high-l0-gl2-winter-dry gl2,dry,winter,high,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+high-l0-gl2-winter-dry 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 10962 | glerr 0
+high-l0-gl2-winter-dry 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22095 | glerr 0
+high-l0-gl2-winter-dry 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 25946 | glerr 0
+high-l0-gl2-winter-dry 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6755 | glerr 0
+high-l0-gl2-winter-dry 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 17315 | glerr 0
+high-l0-gl2-winter-dry 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 30292 | glerr 0
+high-l0-gl1-summer-rain gl1,rain,summer,high,chase gradiv 3, brez vzorca 0, prevodov {"new":3,"old":3,"ctl":3}, nepovezanih 0 , napak strani 0 
+high-l0-gl1-summer-rain 60 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 9275 | glerr 0
+high-l0-gl1-summer-rain 600 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 19383 | glerr 0
+high-l0-gl1-summer-rain 1200 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 22945 | glerr 0
+high-l0-gl1-summer-rain 2400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 6119 | glerr 0
+high-l0-gl1-summer-rain 2800 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 15363 | glerr 0
+high-l0-gl1-summer-rain 3400 m: sum(veja-veja) 0,0,0 | osnova-veja razlicnih,nad8,najvec 0,0,0 od 329160 | tock zidov 28546 | glerr 0
+== CAS: dve strani, izmenicno, mediana parnih razlik (razlike slik tu so sum med stranema, glej SUM)
+low-l0-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+low-l0-gl2-summer-dry 60 m: klici 159->159 oglisca 690892->690892 razlicnih 794/329160 nad8 271 najvec 94 glerr 0,0 cas -1.6 % (15 parov, 179 -> 173 ms)
+low-l0-gl2-summer-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 6425/329160 nad8 1040 najvec 109 glerr 0,0 cas 2.4 % (15 parov, 204 -> 207 ms)
+low-l0-gl2-summer-dry 2400 m: klici 109->109 oglisca 449965->449965 razlicnih 4965/329160 nad8 434 najvec 60 glerr 0,0 cas -1.4 % (15 parov, 153 -> 149 ms)
+low-l0-gl2-summer-dry 3400 m: klici 176->176 oglisca 690286->690286 razlicnih 1206/329160 nad8 88 najvec 61 glerr 0,0 cas 3.3 % (15 parov, 159 -> 171 ms)
+low-l0-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+low-l0-gl2-summer-dry veja: nepovezanih [] napak strani 0 
+low-l1-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":1,"det":"low","wh":[844,390],"shadowType":null}
+low-l1-gl2-summer-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 10637/329160 nad8 1513 najvec 167 glerr 0,0 cas 4.5 % (15 parov, 218 -> 221 ms)
+low-l1-gl2-summer-dry 3400 m: klici 176->176 oglisca 690286->690286 razlicnih 2677/329160 nad8 135 najvec 76 glerr 0,0 cas 4.5 % (15 parov, 160 -> 167 ms)
+low-l1-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+low-l1-gl2-summer-dry veja: nepovezanih [] napak strani 0 
+low-l0-gl2-summer-rain info {"gl2":true,"cam":"chase","season":"summer","weather":"rain","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+low-l0-gl2-summer-rain 1200 m: klici 165->165 oglisca 717176->717176 razlicnih 56240/329160 nad8 41624 najvec 159 glerr 0,0 cas 4.1 % (15 parov, 223 -> 223 ms)
+low-l0-gl2-summer-rain 3400 m: klici 174->174 oglisca 657266->657266 razlicnih 63601/329160 nad8 40549 najvec 123 glerr 0,0 cas 3.9 % (15 parov, 165 -> 172 ms)
+low-l0-gl2-summer-rain osnova: nepovezanih [] napak strani 0 
+low-l0-gl2-summer-rain veja: nepovezanih [] napak strani 0 
+low-l0-gl2-winter-dry info {"gl2":true,"cam":"chase","season":"winter","weather":"dry","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+low-l0-gl2-winter-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 0/329160 nad8 0 najvec 0 glerr 0,0 cas 3.7 % (15 parov, 208 -> 212 ms)
+low-l0-gl2-winter-dry 3400 m: klici 176->176 oglisca 690286->690286 razlicnih 0/329160 nad8 0 najvec 0 glerr 0,0 cas 2.5 % (15 parov, 156 -> 170 ms)
+low-l0-gl2-winter-dry osnova: nepovezanih [] napak strani 0 
+low-l0-gl2-winter-dry veja: nepovezanih [] napak strani 0 
+high-l0-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":0,"det":"high","wh":[844,390],"shadowType":null}
+high-l0-gl2-summer-dry 60 m: klici 248->248 oglisca 2108416->2108416 razlicnih 1902/329160 nad8 491 najvec 90 glerr 0,0 cas 1.8 % (15 parov, 324 -> 330 ms)
+high-l0-gl2-summer-dry 1200 m: klici 248->248 oglisca 2059633->2059633 razlicnih 16519/329160 nad8 1750 najvec 165 glerr 0,0 cas 4.0 % (15 parov, 369 -> 380 ms)
+high-l0-gl2-summer-dry 3400 m: klici 269->269 oglisca 1584571->1584571 razlicnih 4121/329160 nad8 139 najvec 38 glerr 0,0 cas 1.6 % (15 parov, 328 -> 328 ms)
+high-l0-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+high-l0-gl2-summer-dry veja: nepovezanih [] napak strani 0 
+SUM(osnova-osnova) low-l0-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+SUM(osnova-osnova) low-l0-gl2-summer-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 0/329160 nad8 0 najvec 0 glerr 0,0 cas 0.6 % (15 parov, 206 -> 205 ms)
+SUM(osnova-osnova) low-l0-gl2-summer-dry 3400 m: klici 176->176 oglisca 690286->690286 razlicnih 0/329160 nad8 0 najvec 0 glerr 0,0 cas 2.6 % (15 parov, 154 -> 156 ms)
+SUM(osnova-osnova) low-l0-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+SUM(osnova-osnova) low-l0-gl2-summer-dry veja: nepovezanih [] napak strani 0 
+== PONOVITVE dveh strani
+low-l0-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+low-l0-gl2-summer-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 0/329160 nad8 0 najvec 0 glerr 0,0 
+low-l0-gl2-summer-dry KONTROLA pokritost btWall: 3 gradiv; 1200 m: stranica 4.51 %, vrh 2.34 %
+low-l0-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+low-l0-gl2-summer-dry veja: nepovezanih [] napak strani 0 
+SUM(osnova-osnova) low-l0-gl2-summer-dry info {"gl2":true,"cam":"chase","season":"summer","weather":"dry","lite":0,"det":"low","wh":[844,390],"shadowType":null}
+SUM(osnova-osnova) low-l0-gl2-summer-dry 1200 m: klici 163->163 oglisca 709348->709348 razlicnih 6386/329160 nad8 1071 najvec 103 glerr 0,0 
+SUM(osnova-osnova) low-l0-gl2-summer-dry KONTROLA pokritost btWall: 3 gradiv; 1200 m: stranica 4.65 %, vrh 0.01 %
+SUM(osnova-osnova) low-l0-gl2-summer-dry osnova: nepovezanih [] napak strani 0 
+SUM(osnova-osnova) low-l0-gl2-summer-dry veja: nepovezanih [] napak strani 0 
