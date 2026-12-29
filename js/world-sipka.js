@@ -140,7 +140,7 @@
     function groundLow(mat, G, verge) {
       const f3 = (v) => v.toFixed(3), m = G.s.mean, V = 'varying vec4 vSkP;\nvarying vec3 vSkN;\nvarying vec3 vSkC;\nvarying vec4 vSkW;\n' + (verge ? 'varying float vSkO;\n' : '');
       mat.onBeforeCompile = (sh) => {
-        sh.uniforms.skS = { value: G.s.t };
+        sh.uniforms.skS = { value: G.s.t }; sh.uniforms.skTop = TOP; sh.vertexShader = 'uniform float skTop;\n' + sh.vertexShader;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V).replace('#include <project_vertex>', ['#include <project_vertex>', 'vSkP = vec4( position, 0.2 ); vSkN = normal;' + (verge ? ' vSkO = gdO;' : ''), '#ifdef USE_COLOR', '{',
           '  float n1 = 0.5 + 0.25 * ( sin( position.x * 0.31 + 1.7 * sin( position.z * 0.23 ) ) + sin( position.z * 0.37 + 1.9 * sin( position.x * 0.19 + 1.0 ) ) ), n2 = 0.5 + 0.25 * ( sin( position.x * 0.061 + 2.0 * sin( position.z * 0.043 ) ) + sin( position.z * 0.071 + 1.3 ) );',
           '  float gN = n1 * 0.55 + n2 * 0.45, gg = max( color.g, 0.05 ), ge = ( color.g - color.b ) / gg, sn = smoothstep( -0.02, 0.03, color.b - color.r ) * smoothstep( 0.45, 0.6, color.b );',
@@ -149,7 +149,8 @@
           '  float gK = max( gk, gl ), gr = 0.84 + 0.32 * n2;',
           '  vec3 gG = color;' + (verge ? ' gG = mix( gG, vec3( 0.6, 0.53, 0.33 ), 0.24 * smoothstep( 2.6, 0.5, gdO ) );' : ''),
           '  vec3 gB = color * vec3( 1.01, 0.97, 0.9 ) * ( 0.8 + 0.4 * n1 ), gE = mix( color, vec3( 0.47, 0.41, 0.33 ), smoothstep( 0.1, 0.3, ge ) ) * ( 0.84 + 0.32 * n1 );',
-          '  vSkP.w = 0.4 * n2; vSkC = mix( mix( gE, mix( gG, gB, gl ), gK ) * gr, color, sn ); vSkW = vec4( vec3( gK * ( 1.0 - gl ) * 1.0 / ' + f3(m[0]) + ', ( 1.0 - gK * ( 1.0 - gl ) ) * 0.77 / ' + f3(m[1]) + ', 0.0 ) * ( 1.0 - sn ), mix( 0.22 - 0.2 * gK * ( 1.0 - gl ), 1.0, sn ) );',
+          '  float sz = ( 1.0 - skTop ) * ( 1.0 - sn ) * ( 0.62 + 0.3 * n1 ); vSkP.w = 0.4 * n2; vSkC = mix( mix( gE, mix( gG, gB, gl ), gK ) * gr, color, sn ); vSkW = vec4( vec3( gK * ( 1.0 - gl ) * 1.0 / ' + f3(m[0]) + ', ( 1.0 - gK * ( 1.0 - gl ) ) * 0.77 / ' + f3(m[1]) + ', 0.0 ) * ( 1.0 - sn ), mix( 0.22 - 0.2 * gK * ( 1.0 - gl ), 1.0, sn ) );',
+          '  vSkC = mix( vSkC, vec3( 0.8, 0.84, 0.89 ), sz ); vSkW = mix( vSkW, vec4( 0.0, 0.0, 0.0, 1.0 ), sz );',   // (the winter: on steep ground in the wood the season leaves no snow at all; a thin one lies there too)
           '}', '#endif'].join('\n'));
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skS;\n' + V).replace('#include <map_fragment>', '').replace('#include <color_fragment>', ['#ifdef USE_COLOR',
           '  vec3 gn = abs( vSkN ); vec2 gp = gn.y > 0.62 * ( gn.x + gn.y + gn.z ) || gn.y > gn.x + gn.z ? vSkP.xz : gn.x > gn.z ? vSkP.zy : vSkP.xy; vec3 gt = texture2D( skS, gp * 0.137 ).rgb;',
@@ -173,10 +174,12 @@
       const tri = b < 0 ? inc : c.slice(0, a) + 'vec2 lt = shadowRadius * 0.75 / shadowMapSize; shadow = ( texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, -0.6 * lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, -0.6 * lt.y ), shadowCoord.z ) ) / 3.0;' + c.slice(b + 6);
       sh.fragmentShader = sh.fragmentShader.replace(inc, () => '#ifdef SHADOWMAP_TYPE_BASIC\n' + (ena1 ? ena : tri) + '\n#else\n#undef SHADOWMAP_TYPE_PCF\n' + (tri3 ? tri : inc) + '\n#endif');
     };
+    // (the winter's dust: the grit and the dust swept from the road, warm and pale in summer, came through as pink patches on the snow; now it is grey slush. After every other hand has coloured the ground)
+    const SIVO = (sh, k) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float sl = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, sl * vec3( 0.98, 1.0, 1.035 ), ( 1.0 - skTop ) * ' + k.toFixed(2) + ' ); }\n#include <alphatest_fragment>'); };
     const NEBO = (r, g, b) => '#if NUM_DIR_LIGHTS > 0\n{ float nbS = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( ' + [r, g, b].map(v => v.toFixed(3)).join(', ') + ' ), nbS ); reflectedLight.directDiffuse *= 1.0 - 0.1 * nbS; }\n#endif\n';
     function nebo(m, r, g, b) {   // onto a shared material of this track
       if (!m || LOD.tier === 0 || m.userData.nebo) return; m.userData.nebo = true; const prev = m.onBeforeCompile, key = m.customProgramCacheKey() + '|sipkaNebo' + r;
-      m.onBeforeCompile = (sh, q) => { prev.call(m, sh, q); top(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(r, g, b) + '#include <aomap_fragment>'); }; m.customProgramCacheKey = () => key; m.needsUpdate = true;
+      m.onBeforeCompile = (sh, q) => { prev.call(m, sh, q); top(sh); SIVO(sh, 1); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(r, g, b) + '#include <aomap_fragment>'); }; m.customProgramCacheKey = () => key; m.needsUpdate = true;
     }
     function groundShader(mat, G, verge) {   // onto a ground material (its map already in): the picture's grey gives way to grass, leaves, gravel or earth, per pixel
       const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mL = G.l.mean[0], mid = LOD.tier === 1;
@@ -214,6 +217,7 @@
           '  gE *= ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.78 + 0.44 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.55, 1.45 ), 0.85 - 0.6 * gs );',
           '  float gK = max( gk, gl ) * ( 1.0 - gs ); vec3 gC = mix( gE, mix( gG, gB, gl ), gK );',
           '  gC = mix( gC, gU * ( 0.9 + 0.12 * gw + 0.08 * g2.b ), sn );',
+          '  gC = mix( gC, mix( vec3( 0.8, 0.84, 0.89 ), vec3( 0.55, 0.57, 0.6 ), gs ), ( 1.0 - skTop ) * ( 1.0 - sn ) * ( 0.6 + 0.35 * g2.b ) );',   // (the winter's thin snow where the season leaves none: steep ground in the wood; grey slush by the asphalt)
           '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
           mid ? '' : ['  #if NUM_DIR_LIGHTS > 0 && ! defined( SHADOWMAP_TYPE_BASIC )',
             '  if ( gl_FragCoord.w > 0.035 ) {',   // (the relief of blades and grit: to 28 m, farther off it is finer than a pixel; not on the middle tier)
@@ -222,7 +226,7 @@
             '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, mix( g1.r - g3.r, l1.r - l3, gl ), gK ) * 1.1 * min( gq / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * sn ) * smoothstep( 0.035, 0.047, gl_FragCoord.w );', '  }',
             '  #endif'].join('\n'),
           '}', '#endif'].join('\n'));
-        top(sh); SENCA5(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(1.5, 1.32, 1.08) + '#include <aomap_fragment>');
+        top(sh); SIVO(sh, 1); SENCA5(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(1.5, 1.32, 1.08) + '#include <aomap_fragment>');
         if (verge) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
       };
       const key = 'sipkaTla|' + (verge ? 1 : 0) + (mid ? 'm' : ''); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
@@ -239,7 +243,19 @@
       const sh = low ? groundLow : groundShader; if (o.out.ownTex) o.out.ownTex.push(...low ? [G.s.t] : [G.a.t, G.l.t]); sh(o.tMat, G, false);
       // (the ground, the dearest of all to paint, after what stands on it: what is hidden is not painted)
       const seen = new Set(); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && (M === o.tMat || M.map === grit && !M.transparent)) q.renderOrder = 1; if (!M || M === o.tMat || M.map !== grit || M.transparent) return; if (!seen.has(M)) { seen.add(M); sh(M, G, true); } vergeOff(q.geometry); n++; });
-      G.n = n; return G;
+      brezine(o); G.n = n; return G;
+    }
+    // a steep bank running slantwise across the ground's 5 m grid is cut by it into steps, and lit step by step it stood in dark and pale teeth (km 4.25, plainest on snow). Its vertices
+    // take the slope of a wider piece of ground, 13 m either way, by their place alone, so that no seam shows between the pieces; only the light on it, not a height is changed
+    function brezine(o) {
+      const cg = tla(), R = [[5, 0.5], [9, 1], [13, 0.6]], seen = new Set();
+      o.root.traverse((q) => { const g = q.isMesh && !q.isInstancedMesh && q.material === o.tMat && q.geometry; if (!g || seen.has(g) || !g.attributes.normal) return; seen.add(g);
+        const P = g.attributes.position.array, N = g.attributes.normal.array; let ch = false;
+        for (let k = 0; k < P.length; k += 3) { if (N[k + 1] > 0.965) continue; const x = P[k], z = P[k + 2]; let u = 0, w = 0, t = 0;
+          for (const [d, m] of R) { const e = d * 0.7071, a = cg(x - d, z) - cg(x + d, z), b = cg(x, z - d) - cg(x, z + d), c = cg(x - e, z - e) - cg(x + e, z + e), f = cg(x - e, z + e) - cg(x + e, z - e); u += m * (a + (c + f) * 0.7071) / (4 * d); w += m * (b + (c - f) * 0.7071) / (4 * d); t += m; }
+          u /= t; w /= t; if (!(Math.abs(u) + Math.abs(w) < 20)) continue; const s1 = sstep(0.965, 0.9, N[k + 1]), l = Math.sqrt(u * u + 1 + w * w), a = lerp(N[k], u / l, s1), b = lerp(N[k + 1], 1 / l, s1), c = lerp(N[k + 2], w / l, s1), h = Math.sqrt(a * a + b * b + c * c) || 1;
+          N[k] = a / h; N[k + 1] = b / h; N[k + 2] = c / h; ch = true; }
+        if (ch) g.attributes.normal.needsUpdate = true; });
     }
 
   // the road samples within r metres of a place, of those the shared vrNear() looks at (every second one and the last): walked in leaps, as long as the road needs at least to come near
@@ -379,7 +395,7 @@
             '  diffuseColor.rgb *= ( 0.62 + 0.62 * bk + 0.3 * bl ) * ( 0.92 + 0.08 * smoothstep( -0.5, 0.2, sin( vLfP.y * 7.0 + 5.0 * bl + bs ) ) );',   // (grey lichen in patches a hand to a metre wide, the faint rings of the old twigs' scars)
             '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.62, 0.72, 0.36 ), 0.85 * lm );', '}'].join('\n'))
           .replace('#include <aomap_fragment>', [   // (a leaf lets the sun through: the side turned away glows a little, yellow-green, and the lit one is no paint in full sun)
-            '#if NUM_DIR_LIGHTS > 0', '{ float ks = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 );', '  if ( abs( vLf.w ) > 0.5 ) { reflectedLight.indirectDiffuse *= mix( vec3( 1.75 ), vec3( 2.35, 2.25, 1.75 ), ks ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.86 ), skTop ); }',
+            '#if NUM_DIR_LIGHTS > 0', '{ float ks = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 );', '  if ( abs( vLf.w ) > 0.5 ) { reflectedLight.indirectDiffuse *= mix( vec3( 1.75 ), vec3( 2.35, 2.25, 1.75 ), ks ) * ( vLf.w > 2.0 ? 0.66 : 1.0 ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.86 ), skTop ); }',
             '  else reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 2.3, 1.95, 1.75 ), ks ); }', '#endif', '#include <aomap_fragment>'].join('\n'));
       };
       const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje' + (mid ? 1 : 0); mat.needsUpdate = true;
@@ -402,8 +418,37 @@
       };
       m.customProgramCacheKey = () => 'sipkaSence'; return m;
     }
+    /* the lowest tier's crowns (29. 12. 2026): there the clumps are few and flat-faced, and without a picture each face stood there as one plain dark plate. The same picture of the leaves
+       lies on them, read once and with no gaps cut (nothing discarded: a phone's chip then still skips what is hidden), and the shade is lifted as on the higher tiers. The beeches'
+       shadows beside the road: the low tier's shadow is an eight-sided body, its outline fell on the asphalt as great pointed teeth; the picture of the leaves opens it towards its waist */
+    function crownsLow(o, P) {
+      const mean = P.mean[0].toFixed(3), seen = new Set(), by = new Map(), mx = new THREE.Matrix4(); let dep = null;
+      const krosnja = (mat) => { const prev = mat.onBeforeCompile, k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+        mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); top(sh); sh.uniforms.skC = { value: P.t };
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLn; varying vec2 vLo;').replace('#include <project_vertex>', ['#include <project_vertex>', '{ vec3 ls = vec3( 1.0 ); vLo = vec2( 0.0 );', '#ifdef USE_INSTANCING',
+            '  ls = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ); vLo = mod( instanceMatrix[ 3 ].xz * vec2( 0.37, 0.61 ), 19.0 );', '#endif',
+            '  float lk = floor( aLf.w / 256.0 ); vLn = aLf.w > 0.0 ? vec4( aLf.xyz * ls, mod( aLf.w, 8.0 ) ) : vec4( position * ls, aLf.w ); if ( aLf.w > 0.0 ) vLo += lk * vec2( 3.7, 6.1 ); }'].join('\n'));
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLn; varying vec2 vLo;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLn.w ) > 0.5 ) {',
+            '  vec3 lw = abs( vLn.xyz ); vec2 lu = lw.y > max( lw.x, lw.z ) ? vLn.xz : lw.x > lw.z ? vLn.zy : vLn.xy; vec2 lt = texture2D( skC, ( lu + vLo ) * 0.27 ).rg;',
+            '  diffuseColor.rgb *= ( 0.44 + 0.56 * lt.r / ' + mean + ' ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( lt.g - 0.35 ) * 0.8 );',
+            '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.35, 0.2 ) * ( diffuseColor.r + 2.0 * diffuseColor.g ), 0.45 * skTop ); }'].join('\n'))
+            .replace('#include <aomap_fragment>', '#if NUM_DIR_LIGHTS > 0\nif ( abs( vLn.w ) > 0.5 ) reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vLn.w > 2.0 ? vec3( 1.35, 1.3, 1.1 ) : vec3( 1.9, 1.8, 1.4 ), skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 ) );\n#endif\n#include <aomap_fragment>'); };
+        mat.customProgramCacheKey = () => k0 + '|sipkaKrosnjeN'; mat.needsUpdate = true; };
+      const senca = () => { if (shade) shade.dispose(); const m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+        m.onBeforeCompile = (sh) => { sh.uniforms.skC = { value: P.t };
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLu;').replace('#include <project_vertex>', ['#include <project_vertex>', '{ vec4 lp = vec4( position, 1.0 );', '#ifdef USE_INSTANCING', '  lp = instanceMatrix * lp;', '#endif',
+            '  lp = modelMatrix * lp; float lw = step( 0.1, length( position.xz ) ); vLu = vec4( ( lp.xz + 0.4 * lp.y ) * 0.07, lw, ( 1.0 - lw ) * step( 0.7, position.y ) ); }'].join('\n'));   // (z: 1 at the waist's corners, w: 1 at the top)
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLu;').replace('#include <map_fragment>', 'if ( texture2D( skC, vLu.xy ).r < ' + mean + ' * ( 0.82 + 0.7 * max( smoothstep( 0.5, 1.0, vLu.z ), smoothstep( 0.35, 0.95, vLu.w ) ) ) ) discard;'); };
+        m.customProgramCacheKey = () => 'sipkaSenceN'; return m; };
+      o.root.traverse((q) => { if (!q.isInstancedMesh) return; let e = by.get(q.instanceMatrix); if (!e) by.set(q.instanceMatrix, e = []); e.push(q); });
+      for (const L of by.values()) { const c = L.find(q => q.geometry.attributes.aLf); if (!c) continue; if (!seen.has(c.material)) { seen.add(c.material); krosnja(c.material); }
+        const k = size(c.geometry); if (NIZKO.has(k) || SMREKE.has(k)) continue; let near = false;
+        for (let i = 0; i < c.count && !near; i++) { c.getMatrixAt(i, mx); near = blizu(mx.elements[12] + c.position.x, mx.elements[14] + c.position.z, 28).length > 0; }
+        if (near) for (const q of L) if (q !== c) q.customDepthMaterial = dep || (dep = senca()); }
+      return seen.size;
+    }
     function crowns(o, P) {
-      if (LOD.tier === 0) return 0;
+      if (LOD.tier === 0) return crownsLow(o, P);
       { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(P.t.image, 0, 0, 128, 128);   // (the shadows' own small picture, read without smoothing: the shadow map's edge is smoothed anyway)
         const t = P.s = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.minFilter = THREE.NearestMipmapNearestFilter; t.magFilter = THREE.NearestFilter; if (o.out && o.out.ownTex) o.out.ownTex.push(t); }
       P.t.minFilter = THREE.LinearMipmapNearestFilter;   // (one size of the picture at a time, not two mixed: half the reading, on leaves its steps are not seen)
@@ -476,7 +521,7 @@
           low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.09 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.06 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
         sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('#include <common>', '#include <common>\nuniform float uCvet;\nvarying float vTfD;')
           .replace('#include <color_fragment>', 'vec3 tfT = diffuseColor.rgb;\n#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, tfT * 0.86, uCvet * max( smoothstep( 0.93, 1.0, tfT.b / max( tfT.g, 0.01 ) ), smoothstep( 1.1, 1.17, tfT.r / max( tfT.g, 0.01 ) ) ) );')
-          .replace('#include <alphatest_fragment>', 'if ( diffuseColor.a < mix( 0.36, 0.16, smoothstep( 10.0, 55.0, vTfD ) ) ) discard;');
+          .replace('#include <alphatest_fragment>', (low ? 'diffuseColor.rgb *= mix( vec3( 0.74, 0.78, 0.74 ), vec3( 0.98, 0.99, 0.92 ), smoothstep( 0.0, 0.7, vUv.y ) );\n' : '') + 'if ( diffuseColor.a < mix( 0.36, 0.16, smoothstep( 10.0, 55.0, vTfD ) ) ) discard;');
         if (!low) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(1.72, 1.6, 1.32) + '#include <aomap_fragment>');   // (in the shade the light thrown back by the ground they stand on, as groundShader(); a little more, thin blades let light through: without it they stood almost black on it)
       };
       const key = 'sipkaTravaN' + (low ? 1 : 0) + far; m.customProgramCacheKey = () => key; return m;
@@ -666,6 +711,8 @@
   const odboj = (mat) => {
     const low = LOD.tier === 0;
     mat.onBeforeCompile = (sh) => { top(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n  \n  #if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse *= mix( vec3( 1.4, 1.22, 1.2 ), mix( vec3( 1.95, 1.7, 1.9 ), vec3( 2.3, 2.0, 1.94 ), skTop ), smoothstep( 0.45, 0.9, directionalLights[ 0 ].color.g ) );\n  #endif');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkZ = normal.y;');   // (in winter snow on every tread and coping)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkZ;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.83, 0.87 ), ( 1.0 - skTop ) * smoothstep( 0.6, 0.9, vSkZ ) * 0.82 );');
       if (!low) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ['#include <map_fragment>',   // (weather: broad paler and darker areas, the wet's streaks down the face, a little moss where it is dark: one wall is not one pattern)
         '{ float zp = texture2D( map, vUv * vec2( 0.17, 0.11 ) + 0.31, 3.0 ).g, zs = texture2D( map, vUv * vec2( 0.83, 0.045 ) + 0.13, 2.0 ).g, zk = clamp( ( 0.6 * zp + 0.4 * zs - 0.36 ) * 5.0, 0.0, 1.0 );',
         '  diffuseColor.rgb *= mix( 0.72, 1.1, zk ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.9, 0.93, 0.74 ), 0.35 * ( 1.0 - smoothstep( 0.05, 0.5, zk ) ) ); }'].join('\n')); };
@@ -705,7 +752,7 @@
     for (let q = 0; q < 260; q++) { const a = R() * S, b = R() * S, m = W[Math.floor(b / S * 64) * 64 + Math.floor(a / S * 64)]; if (m > 0.6) continue; x.fillStyle = R() < 0.4 ? 'rgba(88,92,52,0.2)' : 'rgba(150,136,104,0.18)'; x.beginPath(); x.ellipse(a, b, (3 + 9 * R()) * k, (2 + 4 * R()) * k, 0, 0, TAU); x.fill(); }
     const t = tekstura(c); t.repeat.set(0.5, 0.5); if (out.ownTex) out.ownTex.push(t); const mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     if (!low) { const Z = tex3(128, noiseTile(128, R, [[4, 1], [9, 0.8], [21, 0.6], [47, 0.4]]), noiseTile(128, R, [[6, 1], [17, 0.6], [40, 0.4]]), new Float32Array(16384)).t; if (out.ownTex) out.ownTex.push(Z);   // (30 m to the tile)
-      mat.onBeforeCompile = (sh) => { sh.uniforms.skZ = { value: Z }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skZ;').replace('#include <map_fragment>', ['#include <map_fragment>',
+      mat.onBeforeCompile = (sh) => { top(sh); SIVO(sh, 1); sh.uniforms.skZ = { value: Z }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skZ;').replace('#include <map_fragment>', ['#include <map_fragment>',
         '{ vec2 z = texture2D( skZ, vUv * 0.1333 ).rg; diffuseColor.rgb *= mix( vec3( 0.82, 0.83, 0.79 ), vec3( 1.14, 1.12, 1.07 ), smoothstep( 0.2, 0.75, z.r ) );',   // (damp and paler, worn)
         '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.46, 0.36 ) * ( 0.45 + diffuseColor.g ), 0.6 * smoothstep( 0.6, 0.85, z.g ) ); }'].join('\n')); }; mat.customProgramCacheKey = () => 'sipkaKocka'; }   // (sand blown over it)
     return mat;
@@ -814,7 +861,7 @@
       if (sv.size) { const t = slika(LOD.tier === 0 ? 128 : 256), mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); out.ownTex.push(t);
         for (const b of sv.values()) { if (!b.I.length) continue; const g = new THREE.BufferGeometry(), N = new Float32Array(b.P.length); for (let q = 1; q < N.length; q += 3) N[q] = 1;
           g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4)); g.setIndex(b.I);
-          const q = new THREE.Mesh(g, mat); q.name = 'sipkaPoti'; q.receiveShadow = LOD.tier > 0; q.matrixAutoUpdate = false; X.root.add(q); meshi.push(q); } }
+          const q = new THREE.Mesh(g, mat); q.name = 'sipkaPoti'; q.receiveShadow = true; q.matrixAutoUpdate = false; X.root.add(q); meshi.push(q); } }
       // the map board on two posts under a little roof, its face to the road; past the line where a car is stopped (0.9 m from its place in OpenStreetMap)
       const les = [0.42, 0.33, 0.23], lesS = [0.5, 0.41, 0.3];
       { let [x, z] = TABLA; const L = G.blizu(x, z, 30); let i = L[0], bd = 1e9; for (const j of L) { const d = Math.hypot(T.px[j] - x, T.pz[j] - z); if (d < bd) { bd = d; i = j; } }
@@ -1068,6 +1115,8 @@
       [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
       st.spring++;
     }
+    // (the setts on the road, drawn by the shared builder just before this: its last mesh; in winter grey as the asphalt beside them, not brown with the summer's dust)
+    { const k = X.root.children, q = out.setts && k[k.length - 1]; if (q && q.isMesh && q.material.map && !q.material.transparent) VIDEZ.nebo(q.material, 1.75, 1.5, 1.15); }
     parks(X); st.kerb = VIDEZ.robnik(X);
     POTI.zgradi(X, VIDEZ);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
@@ -1095,15 +1144,26 @@
     // the seasons of this road's own trees and bushes. Spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back.
     // Winter paints them all itself: render.js draws the leaves and the bark nearly to white but leaves each plant's own tint, which then alone gives the hue (turquoise crowns,
     // green trunks, pink bushes). Here a dull grey green and a grey bark under a little snow from above, and the tints nearly grey: a plant is lighter or darker, not another colour
-    const LG = [], IC = new Map(); let sea = 'summer';
+    const LG = [], IC = new Map(), DAL = []; let sea = 'summer';
     out.root.traverse(o => {
       const g = o.geometry, f = o.isInstancedMesh && g.attributes.aLf; if (!f) return; const sm = SMREKE.has(size(g)), c = g.attributes.color, t = o.instanceColor;
-      if (!LG.some(q => q.c === c)) LG.push({ c, v: c.array.slice(), f, n: g.attributes.normal, sm }); if (t && !IC.has(t)) IC.set(t, { v: t.array.slice(), sm });
+      let e = LG.find(q => q.c === c); if (!e) LG.push(e = { c, v: c.array.slice(), f, n: g.attributes.normal, sm }); DAL.push({ m: o, e, c }); if (t && !IC.has(t)) IC.set(t, { v: t.array.slice(), sm });
     });
     const lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const lum = (v, i) => 0.3 * v[i] + 0.59 * v[i + 1] + 0.11 * v[i + 2], NI = API.LOD.tier === 0, JK = NI ? 1.7 : 1, SNEG = NI ? [0.8, 0.84, 0.86] : [0.6, 0.63, 0.66];   // (the low tier has no light through the leaves: lighter paint)
-    const zimaR = () => {
-      for (const { c, v, f, n, sm } of LG) {
+    // the low tier's far shapes (World.treeLod) come onto the meshes only on the way, so no season had painted them: in winter the forest farther off stood there in summer green. Each is
+    // noted when it first shows, and takes the season then
+    const daljni = () => { for (const d of DAL) { const g = d.m.geometry, c = g.attributes.color; if (c === d.c || d.x === c) continue; d.x = c; if (LG.some(q => q.c === c)) continue;
+      const e = { c, v: c.array.slice(), f: g.attributes.aLf, n: g.attributes.normal, sm: d.e.sm, od: d.e }; LG.push(e); if (sea !== 'summer') barvaj(e); } };
+    const barvaj = (e) => {   // (a far shape's vertices are taken from the near one's: in autumn each takes over what its own became there)
+      if (sea === 'winter') return zimaR([e]); const { c, v, od } = e, S = c.itemSize;
+      if (sea === 'summer' || e.sm) c.array.set(v); else {
+        if (!e.iz) { const at = new Map(), k3 = (a, i) => a[i] + ',' + a[i + 1] + ',' + a[i + 2]; for (let i = 0; i < od.v.length; i += S) at.set(k3(od.v, i), i); e.iz = Array.from({ length: c.count }, (_, k) => at.get(k3(v, k * S))); }
+        for (let k = 0; k < c.count; k++) if (e.iz[k] !== undefined) for (let m = 0; m < 3; m++) c.array[k * S + m] = od.c.array[e.iz[k] + m]; }
+      c.needsUpdate = true;
+    };
+    const zimaR = (L) => {
+      for (const { c, v, f, n, sm } of L || LG) {
         const a = c.array, S = c.itemSize;
         for (let k = 0; k < c.count; k++) {
           const i = k * S, list = f.getW(k) !== 0, l = lum(v, i) * (list ? JK : 1), w = list ? (sm ? 0.75 : 0.6) * sstep(0.35, 0.95, n.getY(k)) : 0, T = !list ? [0.9, 0.87, 0.82] : sm ? [0.86, 1, 0.9] : [0.95, 1.02, 0.93];
@@ -1111,10 +1171,10 @@
         }
         c.needsUpdate = true;
       }
-      for (const [t, { v }] of IC) { const a = t.array; for (let i = 0; i < v.length; i += 3) { const l = lum(v, i); for (let m = 0; m < 3; m++) a[i + m] = lerp(l, v[i + m], 0.2); } t.needsUpdate = true; }
+      if (L) return; for (const [t, { v }] of IC) { const a = t.array; for (let i = 0; i < v.length; i += 3) { const l = lum(v, i); for (let m = 0; m < 3; m++) a[i + m] = lerp(l, v[i + m], 0.2); } t.needsUpdate = true; }
     };
     const letni = () => {
-      if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'winter') zimaR(); if (sea !== 'autumn') return;
+      if (NI) daljni(); if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'winter') zimaR(); else for (const e of LG) if (e.od) barvaj(e); if (sea !== 'autumn') return;
       for (const { c, v, sm } of LG) if (sm) { c.array.set(v); c.needsUpdate = true; } for (const [t, { v, sm }] of IC) if (sm) { t.array.set(v); t.needsUpdate = true; }
     };
     if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); letni(); POTI.zima(out); }; }   // (the only call a frame makes into a road's own part: the far view's)
