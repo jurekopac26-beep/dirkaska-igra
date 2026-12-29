@@ -1,0 +1,32 @@
+Osnova 94e161b7 -> veja 152b30b1; low = NIZKA, high = VISOKA; polne/cenejse = sence
+low | suho | polne | 1574 m | 79.5 -> 79.4 ms | +3.8 % | 16 parov | klici 101->104 | ogl 479->472k
+low | suho | polne | 300 m | 78.6 -> 79.9 ms | +1.2 % | 16 parov | klici 94->100 | ogl 437->455k
+low | suho | polne | 1235 m | 99.8 -> 100.4 ms | +0.2 % | 16 parov | klici 199->199 | ogl 681->690k
+low | suho | cenejse | 1574 m | 80.9 -> 79.1 ms | +0.5 % | 16 parov | klici 101->104 | ogl 480->473k
+low | suho | cenejse | 300 m | 80.3 -> 80.7 ms | +1.0 % | 16 parov | klici 94->100 | ogl 438->456k
+low | suho | cenejse | 1235 m | 100.7 -> 101.0 ms | +2.0 % | 16 parov | klici 199->199 | ogl 681->690k
+low | dez | polne | 1574 m | 81.0 -> 77.4 ms | -4.9 % | 16 parov | klici 103->106 | ogl 487->480k
+low | dez | polne | 300 m | 81.5 -> 82.0 ms | +1.6 % | 16 parov | klici 96->102 | ogl 444->463k
+low | dez | polne | 1235 m | 104.3 -> 103.3 ms | +1.8 % | 16 parov | klici 196->196 | ogl 667->676k
+low | dez | cenejse | 1574 m | 82.2 -> 79.8 ms | -3.2 % | 16 parov | klici 103->106 | ogl 487->480k
+low | dez | cenejse | 300 m | 81.8 -> 81.8 ms | +0.6 % | 16 parov | klici 96->102 | ogl 444->463k
+low | dez | cenejse | 1235 m | 102.0 -> 101.4 ms | +0.3 % | 16 parov | klici 196->196 | ogl 667->676k
+GL [0,0] napake strani [[],[]]
+low | zima | polne | 1574 m | 78.0 -> 77.2 ms | -1.8 % | 16 parov | klici 101->104 | ogl 479->472k
+low | zima | polne | 300 m | 77.1 -> 78.9 ms | +3.5 % | 16 parov | klici 94->100 | ogl 437->455k
+low | zima | polne | 1235 m | 98.8 -> 98.3 ms | +0.9 % | 16 parov | klici 199->199 | ogl 681->690k
+low | zima | cenejse | 1574 m | 78.2 -> 78.7 ms | +0.1 % | 16 parov | klici 101->104 | ogl 480->473k
+low | zima | cenejse | 300 m | 77.7 -> 79.2 ms | +2.8 % | 16 parov | klici 94->100 | ogl 438->456k
+low | zima | cenejse | 1235 m | 99.5 -> 98.9 ms | -0.6 % | 16 parov | klici 199->199 | ogl 681->690k
+GL [0,0] napake strani [[],[]]
+high | suho | polne | 1574 m | 200.6 -> 203.4 ms | -0.6 % | 16 parov | klici 136->141 | ogl 931->988k
+high | suho | polne | 300 m | 193.4 -> 198.8 ms | +2.3 % | 16 parov | klici 129->134 | ogl 886->938k
+high | suho | polne | 1235 m | 231.2 -> 231.8 ms | +0.3 % | 16 parov | klici 273->274 | ogl 1223->1232k
+high | dez | polne | 1574 m | 202.0 -> 205.2 ms | +2.2 % | 16 parov | klici 140->145 | ogl 948->1005k
+high | dez | polne | 300 m | 196.9 -> 197.5 ms | +0.6 % | 16 parov | klici 130->135 | ogl 893->945k
+high | dez | polne | 1235 m | 226.9 -> 226.9 ms | +0.2 % | 16 parov | klici 263->263 | ogl 1124->1133k
+GL [0,0] napake strani [[],[]]
+high | zima | polne | 1574 m | 200.2 -> 202.3 ms | +5.1 % | 16 parov | klici 136->141 | ogl 931->988k
+high | zima | polne | 300 m | 199.0 -> 198.5 ms | +2.1 % | 16 parov | klici 129->134 | ogl 886->938k
+high | zima | polne | 1235 m | 226.7 -> 232.6 ms | +6.2 % | 16 parov | klici 273->274 | ogl 1223->1232k
+GL [0,0] napake strani [[],[]]
