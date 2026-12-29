@@ -1,0 +1,26 @@
+K1264: osnova ca98ac727, veja b07848ea0a4fa0e200efc774a9c0de08d09f8813
+Imena slik: low=NIZKA, high=VISOKA, dez=dež, winter=zima, gl1=WebGL 1, gl1x=WebGL 1 brez razširitve, l1=cenejše sence
+
+low l0 suho 550 m: -1.7 % (15 parov; 89 -> 88 ms) klici 98->98 kogl 263->263
+low l0 suho 1000 m: -0.9 % (15 parov; 105 -> 104 ms) klici 136->136 kogl 419->419
+low l0 suho 1700 m: -1.9 % (15 parov; 109 -> 111 ms) klici 117->117 kogl 432->432
+low l0 dez 550 m: -1.1 % (15 parov; 87 -> 87 ms) klici 96->96 kogl 262->262
+low l0 dez 1000 m: -1.7 % (15 parov; 108 -> 108 ms) klici 140->140 kogl 424->424
+low l0 dez 1700 m: 0.6 % (15 parov; 103 -> 104 ms) klici 114->114 kogl 436->436
+low l0 zima 550 m: -1.1 % (15 parov; 89 -> 82 ms) klici 99->99 kogl 267->267
+low l0 zima 1000 m: 0.5 % (15 parov; 98 -> 98 ms) klici 138->138 kogl 424->424
+low l0 zima 1700 m: -0.3 % (15 parov; 94 -> 94 ms) klici 114->114 kogl 450->450
+low l1 zima 550 m: -4.4 % (15 parov; 91 -> 87 ms) klici 100->100 kogl 273->273
+low l1 zima 1000 m: -2.0 % (15 parov; 112 -> 112 ms) klici 139->139 kogl 429->429
+low l1 zima 1700 m: 0.6 % (15 parov; 93 -> 93 ms) klici 114->114 kogl 451->451
+low l1 suho 550 m: 1.6 % (15 parov; 99 -> 98 ms) klici 98->98 kogl 263->263
+low l1 suho 1000 m: -0.1 % (15 parov; 116 -> 113 ms) klici 136->136 kogl 419->419
+low l1 dez 550 m: -1.6 % (15 parov; 106 -> 106 ms) klici 95->95 kogl 257->257
+low l1 dez 1000 m: -0.8 % (15 parov; 122 -> 120 ms) klici 139->139 kogl 422->422
+high l0 suho 550 m: -2.9 % (15 parov; 220 -> 219 ms) klici 126->126 kogl 337->337
+high l0 suho 1000 m: 2.9 % (15 parov; 260 -> 266 ms) klici 173->173 kogl 732->732
+high l0 zima 550 m: 0.9 % (15 parov; 204 -> 198 ms) klici 126->126 kogl 353->353
+high l0 zima 1000 m: -1.5 % (15 parov; 256 -> 247 ms) klici 183->183 kogl 800->800
+high l0 dez 550 m: 4.7 % (15 parov; 224 -> 235 ms) klici 117->117 kogl 315->315
+high l0 dez 1000 m: 1.6 % (15 parov; 251 -> 261 ms) klici 171->171 kogl 732->732
+high l0 suho 1700 m: 1.0 % (15 parov; 232 -> 234 ms) klici 150->150 kogl 501->501
