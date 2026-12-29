@@ -1,0 +1,41 @@
+lowL dez 1000 m: 198 -> 200 ms, -0.2 % (sredina -6.7..12.5), parov 15
+lowL dez 1180 m: 185 -> 186 ms, -1.0 % (sredina -4.1..1.2), parov 15
+lowL dez 2180 m: 160 -> 162 ms, 2.4 % (sredina -1.5..8.0), parov 15
+lowL dez 2700 m: 141 -> 141 ms, 0.8 % (sredina -8.9..3.2), parov 15
+napake lowL dez 0 0
+med dez 560 m: 178 -> 178 ms, 1.2 % (sredina -1.2..2.3), parov 15
+med dez 1180 m: 239 -> 235 ms, -2.2 % (sredina -2.8..0.4), parov 15
+med dez 1800 m: 204 -> 201 ms, -2.1 % (sredina -3.0..-0.0), parov 15
+med dez 2700 m: 217 -> 224 ms, 1.4 % (sredina -4.2..15.2), parov 15
+med dez 4260 m: 182 -> 181 ms, -2.3 % (sredina -5.9..1.2), parov 15
+napake med dez 0 0
+high dez 560 m: 262 -> 252 ms, -1.7 % (sredina -8.0..6.5), parov 15
+high dez 1800 m: 276 -> 276 ms, -0.2 % (sredina -2.2..2.2), parov 15
+high dez 4260 m: 248 -> 242 ms, -5.1 % (sredina -8.3..3.7), parov 15
+napake high dez 0 0
+lowL suho 560 m: 150 -> 151 ms, -3.0 % (sredina -8.8..8.2), parov 15
+lowL suho 1180 m: 199 -> 199 ms, 0.5 % (sredina -4.2..4.0), parov 15
+lowL suho 1800 m: 157 -> 155 ms, 1.4 % (sredina -8.7..3.8), parov 15
+lowL suho 2700 m: 140 -> 138 ms, -2.3 % (sredina -8.3..1.0), parov 15
+napake lowL suho 0 0
+lowL zima 560 m: 169 -> 153 ms, -4.7 % (sredina -13.1..3.7), parov 15
+lowL zima 1800 m: 167 -> 171 ms, 0.7 % (sredina -15.2..12.7), parov 15
+lowL zima 2180 m: 174 -> 169 ms, 1.0 % (sredina -6.5..6.9), parov 15
+lowL zima 4260 m: 156 -> 183 ms, 4.1 % (sredina -3.6..24.6), parov 15
+napake lowL zima 0 0
+high zima 560 m: 284 -> 279 ms, -1.6 % (sredina -4.1..0.3), parov 15
+high zima 1800 m: 298 -> 292 ms, -0.7 % (sredina -3.9..1.3), parov 15
+high zima 2180 m: 293 -> 291 ms, -0.6 % (sredina -3.6..0.7), parov 15
+napake high zima 0 0
+high suho 560 m: 283 -> 281 ms, -0.5 % (sredina -3.3..2.8), parov 15
+high suho 1800 m: 292 -> 293 ms, -0.3 % (sredina -2.5..1.7), parov 15
+high suho 2700 m: 256 -> 261 ms, -0.3 % (sredina -2.0..2.3), parov 15
+napake high suho 0 0
+med suho 560 m: 216 -> 216 ms, -0.5 % (sredina -1.2..1.7), parov 15
+med suho 1800 m: 228 -> 226 ms, -1.3 % (sredina -2.6..0.7), parov 15
+med suho 3100 m: 225 -> 223 ms, -0.8 % (sredina -1.7..1.8), parov 15
+napake med suho 0 0
+lowL zima 4260 m: 148 -> 149 ms, 0.1 % (sredina -1.8..2.1), parov 40
+napake lowL zima 0 0
+medL dez 1800 m: 193 -> 192 ms, -0.3 % (sredina -1.6..1.0), parov 40
+napake medL dez 0 0
