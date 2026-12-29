@@ -1,0 +1,21 @@
+K1248 Caracoles, osnova accdb0953 | veja 921057e98; programsko risanje 640x360; razlika = mediana izmeničnih parov; lite = NIZKA + cenejše sence
+low suho 2684 m: osnova 64.9 ms, veja 64.6 ms, mediana razmerij -0.5 % (16 parov); klici 115/116, tisoč oglišč 317/318
+low suho 5678 m: osnova 57.6 ms, veja 57.7 ms, mediana razmerij -0.7 % (16 parov); klici 101/102, tisoč oglišč 223/230
+low suho 8252 m: osnova 68.5 ms, veja 68.1 ms, mediana razmerij -1.0 % (16 parov); klici 110/110, tisoč oglišč 339/339
+low dez 2684 m: osnova 66.7 ms, veja 65.5 ms, mediana razmerij -1.5 % (16 parov); klici 117/118, tisoč oglišč 324/325
+low dez 5678 m: osnova 58.4 ms, veja 57.3 ms, mediana razmerij -0.7 % (16 parov); klici 98/98, tisoč oglišč 222/222
+low dez 8252 m: osnova 68.4 ms, veja 68.0 ms, mediana razmerij -0.6 % (16 parov); klici 111/111, tisoč oglišč 344/344
+lite suho 2684 m: osnova 65.9 ms, veja 65.9 ms, mediana razmerij -0.5 % (16 parov); klici 114/115, tisoč oglišč 317/317
+lite suho 5678 m: osnova 59.3 ms, veja 58.6 ms, mediana razmerij 0.5 % (16 parov); klici 100/101, tisoč oglišč 223/223
+lite suho 8252 m: osnova 67.3 ms, veja 66.7 ms, mediana razmerij -0.7 % (16 parov); klici 109/110, tisoč oglišč 339/339
+high suho 2684 m: osnova 136.9 ms, veja 137.3 ms, mediana razmerij 0.0 % (16 parov); klici 155/156, tisoč oglišč 417/417
+high suho 5678 m: osnova 131.1 ms, veja 130.9 ms, mediana razmerij -0.8 % (16 parov); klici 155/155, tisoč oglišč 376/376
+high suho 8252 m: osnova 139.0 ms, veja 137.3 ms, mediana razmerij -1.4 % (16 parov); klici 149/149, tisoč oglišč 392/392
+
+Staro | novo senčilo v istem kadru, WebGL 2 (različni bajti; kontrola = isti kader dvakrat):
+low suho 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
+high suho 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
+low dez 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
+high dez 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
+low zima 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
+high zima 8708 m: kontrola 0, staro/novo 0; 8252 m: kontrola 0, staro/novo 0; 2684 m: kontrola 0, staro/novo 0; 5678 m: kontrola 0, staro/novo 0
