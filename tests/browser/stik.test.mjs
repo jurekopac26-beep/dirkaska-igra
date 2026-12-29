@@ -16,6 +16,8 @@ const race = async (page, id, m) => {
     const g = window.__game, R = g.race, Tr = R.track, P = R.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
     const i = Tr.idx((Tr.startS + m) % Tr.len); P.place(Tr.px[i], Tr.pz[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i];
     P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = P.vz = 0;
+    // (the others far behind the player: how long the race ran before the pause depends on the computer, and a rival in the picture has a contact shade of its own)
+    R.cars.filter((c) => c !== P).forEach((c, k) => { const j = Tr.idx((Tr.startS + m - 300 - 15 * k + 2 * Tr.len) % Tr.len); c.place(Tr.px[j], Tr.pz[j], Tr.hd[j]); if (Tr.hasElev) c.y = c.py = Tr.hy[j]; c.q = Tr.query(c.x, c.z, j, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; });
     for (let k = 0; k < 60; k++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); }
     Render.resetCam(); for (let k = 0; k < 8; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
   }, m);
@@ -44,17 +46,82 @@ const diff = (a, b) => {
   }
   return { n, dark, far: +far.toFixed(3), ...(away.length ? { away } : {}) };
 };
+// what the scene is made of right now, kept in the page: which things show, where they are, the numbers in their materials, the camera.
+// The second call says what is no longer the same as at the first one: nothing, when only the drawing itself (the shaders) is unsteady
+const state = (page) => page.evaluate(() => {
+  const now = new Map(), num = (v) => typeof v === 'number' || typeof v === 'boolean' ? String(v) : v && v.isTexture ? 't' + v.id + '.' + v.version : v && v.elements ? Array.from(v.elements).join() : v && v.isColor ? v.getHex() + '' : v && v.toArray && !v.isObject3D ? v.toArray().join() : Array.isArray(v) || ArrayBuffer.isView(v) ? Array.from(v).slice(0, 64).map(num).join() : '';
+  const sum = (a) => { let h = 0; for (let i = 0; i < a.array.length; i++) h = (Math.imul(h, 31) + Math.round(a.array[i] * 1e4)) | 0; return h; };   // (the numbers themselves: some buffers go to the card every frame, unchanged)
+  Render.scene.traverse((o) => { const k = (o.name || o.type) + '#' + o.id; now.set(k + ' visible', String(o.visible)); now.set(k + ' matrix', num(o.matrixWorld)); if (o.isInstancedMesh) now.set(k + ' instances', o.count + ' ' + sum(o.instanceMatrix)); if (o.isLight) now.set(k + ' light', o.intensity + ' ' + num(o.color));
+    if (o.geometry) { now.set(k + ' geometry', o.geometry.id + ' ' + o.geometry.drawRange.start + ' ' + o.geometry.drawRange.count + ' ' + Object.values(o.geometry.attributes).map((a) => a.array ? sum(a) : '').join()); }
+    for (const m of o.material ? [].concat(o.material) : []) { now.set(k + ' material', m.id + ' ' + m.version + ' ' + m.opacity + ' ' + num(m.color) + ' ' + num(m.map)); for (const [n, u] of Object.entries(m.uniforms || {})) now.set(k + ' uniform ' + n, num(u && u.value)); } });
+  now.set('camera', num(Render.camera.matrixWorld) + ' ' + num(Render.camera.projectionMatrix));
+  const was = window.__state, out = []; window.__state = now; if (!was) return null;
+  for (const [k, v] of now) if (was.get(k) !== v) out.push(k); for (const k of was.keys()) if (!now.has(k)) out.push(k + ' gone'); return { n: out.length, first: out.slice(0, 12) };
+});
+// two pictures that should be the same to the bit: how many pixels are not, by how much at most and where (top), in which box, the first few [x, y, by how much]
+const moved = (a, c) => {
+  let n = 0, max = 0, top = null; const box = [1e9, 1e9, -1, -1], first = [];
+  for (let i = 0; i < a.px.length; i += 4) {
+    const d = Math.max(Math.abs(a.px[i] - c.px[i]), Math.abs(a.px[i + 1] - c.px[i + 1]), Math.abs(a.px[i + 2] - c.px[i + 2]), Math.abs(a.px[i + 3] - c.px[i + 3])); if (!d) continue;
+    const x = i / 4 % a.w, y = Math.floor(i / 4 / a.w); n++; if (d > max) { max = d; top = [x, y, d]; } box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); if (first.length < 8) first.push([x, y, d]);
+  }
+  return { size: a.w === c.w && a.h === c.h, n, max, top, box, first };
+};
+// what stands at a pixel of the picture, the nearest first: its name, how far (m), its material and the shader it was given
+const what = (page, at, w, h) => page.evaluate(([at, w, h]) => at.map(([x, y]) => {
+  try {
+    const R = new THREE.Raycaster(), out = []; R.setFromCamera({ x: (x + 0.5) / w * 2 - 1, y: 1 - (y + 0.5) / h * 2 }, Render.camera);
+    for (const t of R.intersectObject(Render.scene, true)) { let o = t.object, v = true; for (let q = o; q; q = q.parent) v = v && q.visible; if (!v) continue; const m = [].concat(o.material)[0]; out.push([o.name || o.type + '#' + o.id, +t.distance.toFixed(1), m.type, String(m.customProgramCacheKey()).slice(0, 60)]); if (out.length === 4) break; }
+    return [x, y, out];
+  } catch (e) { return [x, y, String(e).slice(0, 80)]; }
+}), [at, w, h]);
+// what the card is told in one frame: every number, buffer, picture and draw, in order. Two frames told the same that still look different: then the
+// drawing itself is unsteady (a shader reads what nobody wrote); a difference names the number that moved, also one that no material shows
+const told = (page) => page.evaluate(() => {
+  const P = WebGL2RenderingContext.prototype, was = [], log = [], names = new Map(), ids = new Map(); let prog = 0;
+  for (const p of Render.info().programs) { ids.set(p.program, p.name + ' ' + String(p.cacheKey).slice(-40)); const walk = (u, at) => { if (u.addr) names.set(u.addr, at + u.id); if (u.seq) u.seq.forEach((v) => walk(v, at + u.id + '.')); }; p.getUniforms().seq.forEach((u) => walk(u, '')); }
+  const h = (a) => { if (a == null) return '-'; if (a instanceof WebGLUniformLocation) return names.get(a) || '?'; if (typeof a !== 'object') return String(a); if (a.length !== undefined || a.byteLength !== undefined) { if (a.length <= 16) return Array.from(a).join(); let x = 7; const v = ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : a instanceof ArrayBuffer ? new Uint8Array(a) : a; for (let i = 0; i < v.length; i++) x = (Math.imul(x, 31) + v[i]) | 0; return 'h' + x + '/' + v.length; } return a.constructor.name; };
+  for (const k of Object.getOwnPropertyNames(P)) {
+    if (!/^(useProgram|uniform[1-4]|uniformMatrix|buffer(Sub)?Data|tex(Sub)?Image|draw|viewport|blend|depth|clear|enable|disable|cull|colorMask|vertexAttrib[1-4]|bindFramebuffer|generateMipmap)/.test(k)) continue;
+    const f = Object.getOwnPropertyDescriptor(P, k).value; if (typeof f !== 'function') continue; was.push([k, f]); P[k] = function (...a) { if (k === 'useProgram') prog = ids.get(a[0]) || '?'; log.push(prog + ' | ' + k + ' ' + a.map(h).join(' ')); return f.apply(this, a); };
+  }
+  try { Render.frame(0, 1, window.__game.race.player, 'chase', {}); } finally { for (const [k, f] of was) P[k] = f; }
+  const w = window.__told, out = []; window.__told = log; if (!w) return null; let n = 0;
+  for (let i = 0; i < Math.max(w.length, log.length); i++) if (w[i] !== log[i]) { n++; if (out.length < 6) out.push([String(w[i]).slice(0, 150), String(log[i]).slice(-90)]); }
+  return { calls: [w.length, log.length], n, first: out };
+});
+// and which shader it is: two pictures again without everything drawn with one of them; as many pixels unlike as before: not that one
+const without = async (page, tod, keys) => {
+  const out = {};
+  for (const key of keys) {
+    await page.evaluate((key) => { window.__hid = []; Render.scene.traverse((o) => { if (o.isMesh && o.visible && key && String([].concat(o.material)[0].customProgramCacheKey()).includes(key)) { o.visible = false; window.__hid.push(o); } }); }, key);
+    const a = await frame(page, tod, 1), c = await frame(page, tod, 1), m = moved(a, c); out[key || 'nothing'] = [await page.evaluate(() => { for (const o of window.__hid) o.visible = true; return window.__hid.length; }), m.n, m.max, m.top];
+  }
+  return out;
+};
+// the picture with the shade, without it and with it again, until the first and the third are the same to the bit: what differs between
+// the first two is then the shade alone, not something of the scene that came late or moved meanwhile (docs/nestabilni-testi.md, 36).
+// When they never are, the last item says where the pictures differ, in this pair and in the next one, what of the scene changed between, what stands there,
+// what the card was told and without which shader the pictures are alike
+const pair = async (page, tod) => {
+  for (let k = 1, a = await frame(page, tod, 1); ; k++) {
+    const b = await frame(page, tod, 0), c = await frame(page, tod, 1), same = a.px.length === c.px.length && a.px.every((v, i) => v === c.px[i]);
+    if (same) return [a, b, same, k];
+    if (k === 8) { await page.evaluate(() => { window.__state = null; }); await state(page); const e = await frame(page, tod, 1), s = await state(page), m = moved(a, c); return [a, b, same, k, { moved: [m, moved(c, e)], scene: s, what: await what(page, [m.top, ...m.first.slice(0, 3)].filter(Boolean), a.w, a.h), told: [await told(page), await told(page)][1], without: await without(page, tod, ['', 'ouCutK3', 'k3WetVerge', 'pkGround2k3']) }]; }
+    a = c;
+  }
+};
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 640, height: 300 }, { seed: 11 });
   // 1. a real track by day and by night: the new picture while the scene is drawn, the old one after it, the ground round the car darker
   await race(page, 'chapman', 1200);
   await frame(page, 'day', 0);   // (once for nothing: both pictures below then have the same past, day after night)
-  const d1 = await frame(page, 'day', 1), d0 = await frame(page, 'day', 0), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
+  const [d1, d0, still, tries, why] = await pair(page, 'day'), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
   const n = JSON.stringify([d1.u, d1.after, d0.u, d1.k, d0.k, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs, q]);
   T.check('Chapman: the car\'s contact shade while the scene is drawn, the old picture after it', d1.u.tex && !d1.after.tex && !d0.u.tex && Math.abs(d1.after.op - 0.8) < 1e-9, n);
   T.check('Chapman: its plane wider than the old one, by the car\'s own size', d1.k && Math.abs(d1.k[0] - 1.43 / 1.25) < 1e-6 && Math.abs(d1.k[2] - 2.03 / 1.45) < 1e-6 && d0.k && d0.k[0] === 1 && d0.k[2] === 1, n);
   T.check('Chapman: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
-  T.check('Chapman, day: the ground round the car darker, nothing else changed', q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify(q));
+  T.check('Chapman, day: the ground round the car darker, nothing else changed', still && q.n > 40 && q.dark > q.n * 0.7 && q.far < 0.35, JSON.stringify([q, still, tries, why]));
   T.check('Chapman: weaker in full sun than at dusk and at night', d1.u.op >= 0.8 && d1.u.op < 0.95 && e1.u.op > 0.98 && n1.u.op > 0.98, JSON.stringify([d1.u, e1.u, n1.u]));
   // 1b. Trees that a track builds without a shadow (Chapman): on SREDNJA and VISOKA the chunks with a tree near the road cast (this page is NIZKA: the
   // rule asked for tier 0, for a frozen track, then for tier 2, and the picture drawn), the low shrubs stay as they are.
@@ -84,8 +151,8 @@ try {
 
   // 3. Jezero (frozen): the old picture and size, the same to the bit
   await race(page, 'jezero', 600);
-  const j1 = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0), j = diff(j1, j0);
-  T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0, JSON.stringify([j1.u, j1.k, j]));
+  const [j1, j0, jStill, , jWhy] = await pair(page, 'day'), j = diff(j1, j0);
+  T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0 && jStill, JSON.stringify([j1.u, j1.k, j, jStill, jWhy]));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
