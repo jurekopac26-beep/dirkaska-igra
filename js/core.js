@@ -4872,11 +4872,26 @@ const Core = (function () {
   // pieces, xShardsRun). At most GLASS.n patches (the oldest go first)
   const GLASS = { amt: 0.04, perCar: 6, r: 2, mu: 0.05, pass: 0.75, min: 0.15, n: 40, v: 2 };
   function debrisGone(c, d) { if (d.on) { const j = d.on.indexOf(c); if (j >= 0) d.on.splice(j, 1); } }   // (the car off the piece: a new pass next time)
+  /* Nova (Realistična): a part run over is not glued to the road. The car's nose and wheels shove it on, a light one further than a heavy one, off
+     the car's axis to the side it is on, and it turns with it: k the share of the car's speed, v the most (m/s), both a quarter more for a
+     mirror and a fifth less for a bonnet (a panel under the speed it tumbles at), side the share of that across, w the turn (rad/s). It stays down on the road (d.low): the next car runs over it
+     as well, whatever it still does, where a part that comes flying is a knock. No chance in it (the car, the place, the part's number); the price
+     to the car is DEB_RUN's, as it was */
+  const DEB_SHV = { k: 0.28, v: 6, side: 0.35, w: 5 };
+  function debShove(c, d, sp, la) {
+    const v = Math.min(DEB_SHV.v, sp * DEB_SHV.k) * (1.3 - 0.5 * Math.min(1, d.m / 14)); if (v < 1) return;
+    const s = Math.abs(la) < 0.05 ? (d.id & 1 ? 0.2 : -0.2) : clamp(la / 0.8, -1, 1), ch = Math.cos(c.h), sh = Math.sin(c.h);
+    for (let q = 0; q < 2; q++) {   // (along the car's way, then across it: up to that speed, never slower than it goes)
+      const ux = q ? -sh * s : c.vx / sp, uz = q ? ch * s : c.vz / sp, a = q ? v * DEB_SHV.side - (d.vx * ux + d.vz * uz) / Math.abs(s) : v - (d.vx * ux + d.vz * uz);
+      if (a > 0) { d.vx += a * ux; d.vz += a * uz; }
+    }
+    d.wy += s * DEB_SHV.w * v / DEB_SHV.v; d.rest = false; d.low = 1;
+  }
   function debrisHit(c, d) {
     const dx = d.x - c.x, dz = d.z - c.z, R = c.circles[c.circles.length - 1] + c.rad + d.r * 0.7 + 0.1;   // (beyond the car's reach: nothing to touch)
     if (dx * dx + dz * dz > R * R || d.y - (c.y || 0) > 1.3) { debrisGone(c, d); return; }
     const free = !!d.by && d.by.indexOf(c) >= 0;   // (the car it has just left, DEB.own / DEB.again: no knock, no price)
-    const ch = Math.cos(c.h), sh = Math.sin(c.h), lying = d.ground && Math.hypot(d.vx, d.vz) < DEB_RUN.v;
+    const ch = Math.cos(c.h), sh = Math.sin(c.h), lying = d.ground && (Math.hypot(d.vx, d.vz) < DEB_RUN.v || !!d.low && c.phys === 'nova' && krOn(c));
     for (let i = 0; i < c.circles.length; i++) {
       const ax = c.x + ch * c.circles[i], az = c.z + sh * c.circles[i];
       const ex = d.x - ax, ez = d.z - az, r = c.rad + d.r * 0.7, e2 = ex * ex + ez * ez;
@@ -4889,6 +4904,7 @@ const Core = (function () {
         const k = Math.min(DEB_RUN.kMax, d.m * DEB_RUN.k); c.vx *= 1 - k; c.vz *= 1 - k;
         c.hitDebris = Math.max(c.hitDebris || 0, d.m >= DEB_RUN.m ? 6 : 2.5);
         if (d.m >= DEB_RUN.m) { c.hopN = (c.hopN || 0) + 1; c.hopT = clamp(DEB_RUN.len / sp, 0.12, 0.35); c.hopH = clamp(0.04 + d.m * 0.006, 0.05, 0.14); }   // (the hop: the renderer's, the car's body up and down over the next ~2 m; the physics stays on the road)
+        if (c.phys === 'nova' && krOn(c)) debShove(c, d, sp, dz * ch - dx * sh);
         return;
       }
       const e = Math.sqrt(e2) || 0.01, nx = ex / e, nz = ez / e;

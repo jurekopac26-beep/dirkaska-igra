@@ -10440,6 +10440,14 @@ const Render = (function () {
     const s = (x - (B.x1 - B.capF)) / B.capF; if (s <= 0) return 0;
     return Q.L * Math.min(1, s) * (1 - 0.5 * Q.off * clamp(Math.abs(z - Q.pz) / (2 * B.hw), 0, 1)) * (1 - 0.6 * Q.nw * clamp((Math.abs(z - Q.pz) - 0.2) / B.hw, 0, 1));   // (Q.nw: P7, a pole, a tree: a V in the nose round it)
   }
+  /* Nova (tearThin): that bonnet lies in smaller folds too, across the car, as a sheet pushed end on does: ridges about X_RIP.l apart, none
+     straight nor as high as the next, up to X_RIP.a (m) from a crush of 0.4 m, none at its hinge and its front edge. Seen from the chase
+     camera a plain slope looked like a whole bonnet */
+  const X_RIP = { a: 0.055, l: 0.42 };
+  function xRip(x, z) {   // the height there, 0..1 (x from the bonnet's rear edge)
+    const u = (x + 0.3 * (jitN(z * 1.4, 2.3, 0.7, 51) - 0.5)) / X_RIP.l, k = Math.floor(u);
+    return (1 - Math.abs(2 * (u - k) - 1)) * (0.45 + 0.55 * jitN(k * 1.7, z * 0.9, 4.1, 52));
+  }
   function xCrush(v, xc, K, sp, j) {
     const B = xc.B, Lt = Math.min(j ? Math.hypot(xc.cz ? xc.cz.L : 0, j) : 0.7 * sstep(8, 18, sp), 0.7, B.capF); if (!(Lt > 0.05)) return;   // (j: adds up as work, as the dents do)
     const geo = v.body.geometry, U = geo.userData || {}, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd;
@@ -10453,11 +10461,11 @@ const Render = (function () {
     // (an older body without a kit: its bonnet is its own flat panel over the skin (buildParts), the skin under it does not bow: it would
     // stand through the panel, and the panes ahead of the firewall with it)
     // (up: how far the bonnet's middle rises; by j as a sheet of its length folds, 0.6 of a sharp fold, from a light one's nothing: 0.17 m at L 0.16)
-    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set(), up = j ? 0.6 * Math.sqrt(0.5 * Math.max(0, hl) * Lt) * sstep(0.05, 0.15, Lt) : 0.5 * Lt;
+    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set(), up = j ? 0.6 * Math.sqrt(0.5 * Math.max(0, hl) * Lt) * sstep(0.05, 0.15, Lt) : 0.5 * Lt, rp = tearThin(v.car) ? X_RIP.a * sstep(0.08, 0.4, Lt) : 0;
     for (let i = 0; i < n; i++) {
       if ((dv && dv[i]) || (nd && nd[i])) continue;
       const j = i * 3, t = xcAt(Q, B, R[j], R[j + 2]);
-      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = up * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); }
+      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = up * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); if (rp > 0) ty += rp * xRip(R[j] - h0, R[j + 2]) * Math.min(1, 8 * s, 8 * (1 - s)); }
       const ddx = Math.max(0, t - Math.max(Q.dx[i], R[j] - a[j])), ddy = Math.max(0, ty - Q.dy[i]); if (ddx < 1e-5 && ddy < 1e-5) continue;
       Q.dx[i] += ddx; Q.dy[i] += ddy; a[j] -= ddx; a[j + 1] += ddy; tris.add((i / 3) | 0);
     }

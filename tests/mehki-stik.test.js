@@ -187,6 +187,30 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
     check('stena: lahki, težki in priklopniki s polnim plinom po trku ne gredo skoznjo, številke končne', W.length === 0, W.join('; ') || `okvir do ${mx[1].toFixed(0)} cm, pločevina do ${mx[0].toFixed(0)} cm`); }
 }
 
+// ---- del na cesti: avto ga povozi (Core.debShove) ----
+// lezi: odpadli del pri miru pred avtom (Race.spawnDebris, nato postavljen na cesto); drugi: čez isti del zapelje še en avto
+{ const SM = require('./lib/sim.js');
+  // ravna cesta (oval s 1600 m ravninama)
+  const T0 = []; for (let x = 0; x <= 1600; x += 100) T0.push([x, 0]); for (let k = 1; k < 12; k++) T0.push([1600 + 220 * Math.sin(k / 12 * Math.PI), 220 - 220 * Math.cos(k / 12 * Math.PI)]);
+  for (let x = 1600; x >= 0; x -= 100) T0.push([x, 440]); for (let k = 1; k < 12; k++) T0.push([-220 * Math.sin(k / 12 * Math.PI), 220 + 220 * Math.cos(k / 12 * Math.PI)]);
+  const proga = new C.Track({ id: 'stik-ravnina', name: 'Ravnina, Preizkus', halfWidth: 6, points: T0, startX: 50 });
+  let i0 = 0; for (let i = 0, m = 1e9; i < proga.n; i++) { const e = Math.hypot(proga.px[i] - 600, proga.pz[i]); if (e < m) { m = e; i0 = i; } }
+  const povozi = (del, phys, cv, off) => { const R0 = Math.random; Math.random = SM.seeded(64); C.setTest({ cv });
+    try {
+      const race = new C.Race(proga, { numAI: 0, playerGrid: 1, laps: 9, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2, phys }), c = race.player; race.start();
+      const h = proga.hd[i0], hx = Math.cos(h), hz = Math.sin(h), tla = (x, z) => proga.yAt(proga.query(x, z, i0, {})), v = 120 / 3.6; let d = null;
+      const avto = (x, z) => { c.place(x - hx * 9 + hz * off, z - hz * 9 - hx * off, h); c.y = c.py = c.roadY = tla(c.x, c.z); c.vx = hx * v; c.vz = hz * v; };
+      avto(proga.px[i0], proga.pz[i0]); race.spawnDebris(c, del); d = race.debris[race.debris.length - 1]; d.by = null; d.byT = 0; d.q = null;
+      d.x = proga.px[i0]; d.z = proga.pz[i0]; d.y = tla(d.x, d.z) + d.h * 0.5 + 0.02; d.vx = d.vy = d.vz = d.wx = d.wy = d.wz = d.rx = d.rz = 0; d.ground = d.rest = true;
+      return [0, 1].map(() => { const x0 = d.x, z0 = d.z; avto(x0, z0); let up = 0, n = 0; for (let k = 0; k < 300; k++) { c.hitDebris = 0; race.step(DT); if (c.hitDebris) n++; up = Math.max(up, d.y - tla(d.x, d.z)); }
+        return { m: Math.hypot(d.x - x0, d.z - z0), v: Math.hypot(c.vx, c.vz) * 3.6, up, n, r: !!d.rest }; });
+    } finally { Math.random = R0; C.setTest(null); } };
+  const DEL = ['hood', 'mirrorL', 'bumperF', 'wheelFL'], N = DEL.map(n => povozi(n, 'nova', 6, 0.4)), K = DEL.map(n => povozi(n, 'cs', 6, 0.4)), P = DEL.map(n => povozi(n, 'nova', 5, 0.4));
+  const pot = (L) => L.map(x => x.map(y => y.m.toFixed(1)).join('+')).join(' ');
+  check('del na cesti: povožen se v Novi premakne 1–6 m in ostane na tleh, tudi pod drugim avtom; težji manj', N.every(x => x.every(y => y.m > 0.8 && y.m < 6 && y.n > 0 && y.up < 0.6 && y.r)) && N[1][0].m > N[0][0].m * 1.5, pot(N) + ' m');
+  check('del na cesti: v Klasični in z načinom trkov 5 obleži, kjer je; avto izgubi enako', K.every(x => x.every(y => y.m < 0.05)) && P.every(x => x.every(y => y.m < 0.05)) && N.every((x, k) => Math.abs(x[0].v - P[k][0].v) < 0.1), `${pot(K)} | ${pot(P)} m; ${N.map(x => x[0].v.toFixed(1)).join(' ')} | ${P.map(x => x[0].v.toFixed(1)).join(' ')} km/h`);
+}
+
 const failed = checks.filter(c => !c).length;
 console.log(`\n${checks.length - failed}/${checks.length} ok`);
 process.exit(failed ? 1 : 0);
