@@ -199,5 +199,5 @@ Odločitev uporabnika 25. 12.: dvigala in pogleda avta od spodaj v garaži ni ve
 
 Odprto (zapisano, ne popravljeno):
 
-- **Ikona namesto slike dela** na ploščici izbire: kjer se za del ne dobi slike (`P.pic` v `js/garage-klik.js`), ploščica pokaže risano ikono dela, izbrati in kupiti pa se da vse. Štetje čez vse možnosti vseh 64 vozil: osem vozil, 43 možnosti. `zamasek`: panter 1 do 4 in 12; `soncni_pas`: tiger in jelen vseh 16; `nalepke`: modras 16, bizon 3, sokol 11, perun 11 in 16, sakal 15.
+- **Ikona namesto slike dela** na ploščici izbire: kjer se za del ne dobi slike (`P.pic` v `js/garage-klik.js`), ploščica pokaže risano ikono dela, izbrati in kupiti pa se da vse. Štetje čez vse možnosti vseh 64 vozil: devet vozil, 49 možnosti. `zamasek`: panter 1 do 4 in 12; `soncni_pas`: tiger in jelen vseh 16; `nalepke`: modras 16, bizon 3, sokol 11, perun 11 in 16, sakal 15; ploščica »Serijsko« (0): predsednik pri delih `platisca`, `celjusti`, `vzmeti`, `amortizerji`, `stabilizatorji` in `dim_gum`.
 - **Krila iz trgovine za vozila los4x4, tur in medved ni**: v `js/cars/<id>.js` nimajo mesta zanj (`mounts.krilo`), zato ga avto ne nariše in izbira ne ponudi (`shows` v `js/garage.js`). Enako je bilo z regali; drugih 61 vozil ga ima.
