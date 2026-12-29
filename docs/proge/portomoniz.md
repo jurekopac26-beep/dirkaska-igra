@@ -206,6 +206,16 @@ Pregled cele proge na 100 m (srednje, Normalno, cenejše sence): −16 do +9, ra
 
 **Viri**: novih ni. Fotografij z odprto licenco iz tega okolja ni bilo mogoče odpreti, zato so odtenki trave, bazalta in moč svetlobe domneva; primerjava s fotografijami ostane za naslednji krog.
 
+### Zimski popravek (28. 12. 2026)
+
+Pregled tretjega kroga je pozimi našel presvetel sneg na NIZKI in oranžne grme. Vzrok: slike in senčila tretjega kroga so narejeni za poletno
+travo, skupni program tal pa si je zapomnil poletni ključ in pozimi risal poletno različico. Zdaj tla, bankina in zidovi pozimi dobijo skupno
+snežno sliko in senčilo (sneg na travi te proge malo zatemnjen), listje in grmi izgubijo tople odtenke, rob asfalta je zasnežen. Poletje je
+nespremenjeno po pikslih (NIZKA in VISOKA, 0, 1000 in 2500 m); po menjavi poletje, zima, poletje v isti igri je videz spet enak.
+
+Popolnoma bele točke pozimi na NIZKI (suho, spodnji del slike; `main` / prej / zdaj): start 2,4 / 56,6 / 3,8 %, 1000 m 0 / 21 / 2,2 %,
+2500 m 2,8 / 19,4 / 4,7 %; na VISOKI povsod 0. Oranžnih točk je toliko kot na `main`.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).

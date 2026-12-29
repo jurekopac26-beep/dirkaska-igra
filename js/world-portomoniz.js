@@ -410,6 +410,24 @@
     }
     const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); o.setIndex(I); return g.userData.pmKite = o;
   }
+  /* winter: the pictures and shaders below are made for the summer's grass, on the snow they came out burnt white, green and brown. js/render.js seasonWorld
+     has every material worked out anew when the season changes, so under snow (WIN) the ground, the strip by the road and the walls take the shared
+     builder's own shader and picture back (snowy), the leaves lose their warm tints (FROST). The key gets '-w'; in summer nothing changes */
+  const WIN = (out) => !!out && out.seasonKey === 'winter';
+  function snowy(m, out, snow) {   // (called once m has its own shader; was: what the shared builder gave it, asBuilt)
+    const was = m.userData.pmWas, own = m.onBeforeCompile, key = m.customProgramCacheKey; delete m.userData.pmWas;
+    const w0 = was.map; let sm = m.map, wm = w0; Object.defineProperty(m, 'map', { get: () => WIN(out) ? wm : sm, set: (t) => { if (WIN(out)) { if (t !== sm) wm = t; } else if (t !== w0 && t !== wm) sm = t; }, enumerable: true, configurable: true });   // (js/world-prehod.js takes the land's mean colour from this picture too: from the summer's packed one the road's edge came out orange)
+    m.onBeforeCompile = (sh, r) => {
+      // (three.js keeps the uniforms of the last program it built, also when it goes back to an earlier one: both programs get the pictures of both, else the rough slope was lost in the summer after a winter)
+      const o = { uniforms: {}, vertexShader: sh.vertexShader, fragmentShader: sh.fragmentShader }; Object.assign(o.uniforms, sh.uniforms); (WIN(out) ? own : was.f).call(m, o, r); for (const k in o.uniforms) if (!(k in sh.uniforms)) sh.uniforms[k] = o.uniforms[k];
+      if (!WIN(out)) return own(sh, r); was.f.call(m, sh, r);
+      if (snow) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.895, 0.92, 0.94 ), smoothstep( 0.6, 0.8, min( vColor.r, min( vColor.g, vColor.b ) ) ) );'); };   // (this track's lighter grass turns to a lighter snow: back to the shade it has elsewhere, on NIZKA it was burnt out)
+    m.customProgramCacheKey = () => WIN(out) ? key() + '-w' : key(); winter(m, out);
+  }
+  // (a wrapper of the shared files may have kept the key as it was in summer: a define tells the two programs apart)
+  function winter(m, out) { let d = m.defines; Object.defineProperty(m, 'defines', { get: () => WIN(out) ? Object.assign({ PM_WIN: '' }, d) : d, set: (v) => { d = v; }, enumerable: true, configurable: true }); }
+  const asBuilt = (m) => { m.userData.pmWas = { f: m.onBeforeCompile, map: m.map }; };
+  const FROST = (on) => '{ float pmW = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.905, 0.985, 1.02 ) * pmW / ( 0.6 + pmW ), ' + on + ' ); }';
   /* the material of the cards: js/world-ouni.js ouCutMat first (what stands before the car fades), then the picture. The cut keeps the leaves' share
      as the picture gets smaller with the distance; both sides of a card are lit as its front, and a little of the light comes through from behind */
   function cardMat(out) {
@@ -421,11 +439,11 @@
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           // (the gaps are thrown away at once: a plain edge, no fading)
           'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = fwidth( vPmU ) * ' + AN.toFixed(1) + '; float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), 1e-6 ) ) ); if ( pmT.g * ( 1.0 + 0.28 * pmL ) < 0.5 ) discard;',
-          'diffuseColor.rgb *= clamp( 1.0 + ( pmT.r / ' + AMEAN.toFixed(3) + ' - 1.0 ) * ( 1.0 + 0.24 * pmL ), 0.3, 1.5 ) * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
-        .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.86, 0.84, 0.52 );\n#endif')
+          'diffuseColor.rgb *= clamp( 1.0 + ( pmT.r / ' + AMEAN.toFixed(3) + ' - 1.0 ) * ( 1.0 + 0.24 * pmL ), 0.3, 1.5 ) * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );', WIN(out) ? FROST('1.0') : ''].join('\n'))
+        .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( ' + (WIN(out) ? '0.3, 0.32, 0.365' : '0.86, 0.84, 0.52') + ' );\n#endif')
         .replace('reflectedLight.directDiffuse = ( gl_FrontFacing ) ? vLightFront : vLightBack;', 'reflectedLight.directDiffuse = vLightFront + vLightBack * 0.28;');
     };
-    m.extensions = { derivatives: true }; m.alphaToCoverage = false; m.customProgramCacheKey = () => 'ouCut-pmT5-0'; m.name = 'pmTree'; return m;
+    m.extensions = { derivatives: true }; m.alphaToCoverage = false; m.customProgramCacheKey = () => 'ouCut-pmT5-0' + (WIN(out) ? '-w' : ''); m.name = 'pmTree'; winter(m, out); return m;
   }
   /* the leaves on the crowns' soft clumps: sprays of leaves with dark gaps between them, 2.8 m a tile, laid on each clump from its own side; the
      clump's rim is ragged (what is gap in the picture is left out there). r = tone, b = how solid (this build's own materials only; a trunk or
@@ -458,18 +476,18 @@
   function leafy(m, out) {   // (m: a material of js/world-ouni.js ouCutMat: its shader first, then the leaves)
     const first = m.onBeforeCompile, tex = leafTex(); if (!out.ownTex.includes(tex)) out.ownTex.push(tex);
     m.onBeforeCompile = (sh, r) => {
-      first(sh, r); gate(sh); sh5(sh, 1); sh.uniforms.pmLeaf = { value: tex };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvPmP = position; vPmN = normal;\n#ifdef USE_INSTANCING\nvPmP = mat3( instanceMatrix ) * position + fract( instanceMatrix[ 3 ].xyz * 0.173 ) * 2.78; vPmN = mat3( instanceMatrix ) * normal;\n#endif\nvPmV = - mvPosition.xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmLeaf;\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;')
+      const win = WIN(out); first(sh, r); gate(sh); sh5(sh, 1); sh.uniforms.pmLeaf = { value: tex };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;' + (win ? '\nvarying float vPmG;' : ''))
+        .replace('#include <project_vertex>', '#include <project_vertex>\n' + (win ? 'vPmG = step( color.r * 1.04, color.g ); ' : '') + 'vPmP = position; vPmN = normal;\n#ifdef USE_INSTANCING\nvPmP = mat3( instanceMatrix ) * position + fract( instanceMatrix[ 3 ].xyz * 0.173 ) * 2.78; vPmN = mat3( instanceMatrix ) * normal;\n#endif\nvPmV = - mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmLeaf;\nvarying vec3 vPmP;\nvarying vec3 vPmN;\nvarying vec3 vPmV;' + (win ? '\nvarying float vPmG;' : ''))
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           'vec3 pmN = normalize( vPmN ), pmA = abs( pmN ); vec2 pmU = pmA.y > max( pmA.x, pmA.z ) ? vPmP.xz : ( pmA.x > pmA.z ? vPmP.zy : vPmP.xy );',
-          'vec4 pmL = texture2D( pmLeaf, pmU * 0.36 ); float pmG = step( vColor.r * 1.06, vColor.g ), pmC = texture2D( pmLeaf, pmU * 0.083 + vec2( 0.37, 0.11 ) ).r;',
+          'vec4 pmL = texture2D( pmLeaf, pmU * 0.36 ); float pmG = ' + (win ? 'step( 0.5, vPmG )' : 'step( vColor.r * 1.06, vColor.g )') + ', pmC = texture2D( pmLeaf, pmU * 0.083 + vec2( 0.37, 0.11 ) ).r;',
           'float pmR = abs( dot( normalize( vPmV ), ( viewMatrix * vec4( pmN, 0.0 ) ).xyz ) );',
           'if ( pmG * ( 1.0 - smoothstep( 0.1, 0.55, pmR ) ) * 0.95 > pmL.b ) discard;',
-          'diffuseColor.rgb *= mix( vec3( 1.0 ), pmL.r / ' + LMEAN.toFixed(3) + ' * ( 0.62 + 0.38 * pmC / ' + LMEAN.toFixed(3) + ' ) * mix( vec3( 0.93, 0.98, 1.05 ), vec3( 1.05, 1.02, 0.92 ), pmL.r ), pmG );'].join('\n'));
+          'diffuseColor.rgb *= mix( vec3( 1.0 ), pmL.r / ' + LMEAN.toFixed(3) + ' * ( 0.62 + 0.38 * pmC / ' + LMEAN.toFixed(3) + ' ) * mix( vec3( 0.93, 0.98, 1.05 ), vec3( 1.05, 1.02, 0.92 ), pmL.r ), pmG );', win ? FROST('pmG') : ''].join('\n'));
     };
-    m.customProgramCacheKey = () => 'ouCut-pm-0'; m.needsUpdate = true; return m;
+    m.customProgramCacheKey = () => 'ouCut-pm-0' + (WIN(out) ? '-w' : ''); winter(m, out); m.needsUpdate = true; return m;
   }
   function palmGeo() {   // a Canary palm: a stout ringed trunk, a crown of long fronds arching out and down (both faces), a few dead ones hanging below
     const g = new GB(), tr = [0.48, 0.42, 0.34], fr = [0.2, 0.36, 0.14], dead = [0.55, 0.47, 0.3];
@@ -599,7 +617,7 @@
   // the sun's colour for the light thrown back from the ground (pmLc), paler than the sun's own: an evening sun turned the walls to brick; pmLs: how strong it is
   const SUNC = 'pmLs = dot( directionalLights[ 0 ].color, vec3( 0.3, 0.5, 0.2 ) ); pmLc = mix( vec3( pmLs ), directionalLights[ 0 ].color, 0.35 );';
   function walls(m, out) {
-    m.map = wallTex(out);
+    asBuilt(m); m.map = wallTex(out);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.pmRk = { value: RT };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal;');
@@ -612,7 +630,7 @@
         '#if NUM_DIR_LIGHTS > 0', '  vec3 pmLc; float pmLs; ' + SUNC, '  pmBo = pmLc * vec3( 1.5, 1.52, 1.66 ); pmSu = clamp( dot( normalize( vPmN ), ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz ) * 1.6, 0.0, 1.0 );', '#endif'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F) || !/pmRk, vUv/.test(F)) throw new Error('portomoniz: wall shader');
     };
-    m.customProgramCacheKey = () => 'pmWall3-0'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pmWall3-0'; snowy(m, out); m.needsUpdate = true;
   }
 
   /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
@@ -754,7 +772,7 @@
   function vlow(sh, on) { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VPAR).replace('#include <begin_vertex>', VLOW(on)); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + VPAR); }
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
-    m.map = groundTex(out); rockTex(out);
+    asBuilt(m); m.map = groundTex(out); rockTex(out);
     const low = (f) => {   // (the shared shader's own look-ups too)
       for (const [a, b] of [['vec4 pkT = texture2D( map, vUv );', 'vec4 pkT = texture2D( map, vUv );' + PMM], ['texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r', 'pmM.r'],
         ['mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx )', 'pkT.r'], ['( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pkOl / max( pkL.y, 0.2 ), 2.5 )', '( pkT.g - 0.43 ) * vPmW.w']]) {
@@ -772,13 +790,13 @@
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm13-0'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm13-0'; snowy(m, out, true); m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
-  function verge(m) {
+  function verge(m, out) {
     const g = GMEAN.toFixed(3);
-    m.map = GT;
+    asBuilt(m); m.map = GT;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.pmRk = { value: RT };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal; vPmY = position.y;');
@@ -796,7 +814,7 @@
           '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm13-0'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm13-0'; snowy(m, out, true); m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -958,7 +976,7 @@
   LOOK.farPost = () => {
     const root = ROOT, out = OUT, grit = API.vrGritTex(), done = new Set(), mas = MAS; ROOT = OUT = MAS = null; if (COVER) { COVER[0].set(COVER[1]); COVER = null; } if (!root) return;
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
-      if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
+      if (m.map === grit) { done.add(m); verge(m, out); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
     // (the ground after the road, the walls and the plants, so its pixels behind them are not worked out)
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null, k = m && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; if (o.renderOrder === 0 && (k.startsWith('pkGround3-pm') || k.startsWith('vrGrit-pm'))) o.renderOrder = 0.5; });
     if (EM && out.dyn && out.dyn.wet && out.dyn.wet.ground) EM.color = out.dyn.wet.ground.color;   // (one colour for both: in the rain the strip darkens with the ground)
@@ -1043,6 +1061,8 @@
   }
   function edges(root, out, st) {
     const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(300 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
+    m.onBeforeCompile = (sh) => { if (WIN(out)) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = diffuse * mix( vec3( 0.74, 0.78, 0.83 ), vec3( dot( texelColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), 0.3 ); diffuseColor.a *= vColor.a;'); };   // (snow along the asphalt, not dry grass and earth)
+    m.customProgramCacheKey = () => WIN(out) ? 'pmEdge-w' : 'pmEdge'; winter(m, out);
     const mouth = (i, side) => (T.stubs || []).some(S => (S.side > 0) === (side > 0) && Math.abs(i - S.i0) * T.ds < S.hw + 2.6);   // (a side road runs into the road there)
     const SWK = LOOK.walks ? LOOK.walks() : null, walk = (i, side) => !!SWK && !!(SWK[side > 0 ? 1 : 0][i] && SWK[side > 0 ? 1 : 0][i + 1]);   // (a sidewalk has a kerb there: js/world-portomoniz-obcestje.js)
     const even = (i) => Math.hypot(T.px[i + 1] - (T.px[i] + T.px[i + 2]) / 2, T.pz[i + 1] - (T.pz[i] + T.pz[i + 2]) / 2) < 0.06 && Math.abs(T.hy[i + 1] - (T.hy[i] + T.hy[i + 2]) / 2) < 0.012;   // (the middle sample can be left out)
