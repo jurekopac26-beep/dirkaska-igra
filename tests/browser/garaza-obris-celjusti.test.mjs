@@ -24,7 +24,8 @@ async function calipers(k) {
     if (!tap.at) { cars.push({ id, now: tap.id, at: null }); continue; }
     const st0 = await page.evaluate(async ([x, y]) => { __garage.onTap(x, y); await __adv(1); return { el: GarageKlik.M.st.el, dim: Garage3D.tapState.dim }; }, tap.at);
     await page.click('#g-klik [data-a="meni"]'); const ime = page.locator('#g-klik [data-a="del:celjusti"]'); if (await ime.count()) await ime.click();
-    await page.evaluate(async () => { await __adv(4); for (let i = 0; i < 40 && (Garage3D.moving || Garage3D.busy); i++) await __adv(1); }); const b = await shot();
+    // (with the menu open the outline only shows the place for 1.3 s; with the menu closed, the same part chosen, it stays for the picture)
+    await page.evaluate(async () => { const e = GarageKlik.M.st.el; GarageKlik.back(); GarageKlik.open(e); await __adv(4); for (let i = 0; i < 40 && (Garage3D.moving || Garage3D.busy); i++) await __adv(1); }); const b = await shot();
     const st = await page.evaluate(() => ({ el: GarageKlik.M.st.el, dim: Garage3D.tapState.dim })); await page.evaluate(() => Garage3D.markOff()); const a = await shot();
     cars.push({ id, now: tap.id, at: tap.at, tap: st0.el, lit: st0.dim, menu: st.el, dim: st.dim, ...await page.evaluate(async ([a, b]) => {
       const px = async s => { const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height); };

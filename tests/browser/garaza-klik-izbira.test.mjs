@@ -9,6 +9,8 @@
 //     buy them past the button; with the sport kit on they can be bought.
 //  4. A car of the career that is not the profile's own has its service in the menu, paid from the career's coins and nothing else; too few
 //     coins: nothing happens.
+//  5. A name chosen in the open menu shows on the car where the part is, for a moment, and the outline goes off, so that the change can be
+//     seen; with the menu shut the outline of the chosen part stays.
 // (Which part a finger on the car opens: garaza-klik.)
 //   node tests/browser/garaza-klik-izbira.test.mjs
 // @run 200 s
@@ -84,6 +86,13 @@ async function open(q, store) {
     T.check('… and cannot be bought past the button', past === false && b.money === 50000 && !b.aero, J([past, b.money, b.aero]));
     await page.evaluate(async () => { GarageKlik.back(); __garage.fit('aero', [1, 2]); await __until(() => Garage3D.busy, 40); Garage3D.skip(); await __until(() => !Garage3D.busy && !Garage3D.moving, 900, 0.1); }); await go('aero'); const M = await locks(); await tap('k:9'); const c = await see(), d = await press();
     T.check('with the sport kit on they are open and can be bought', M === '' && !c.dead && /^Kupi in namesti/.test(c.but) && d.show && J(d.aero) === '[2,0]' && d.money < 50000, J([M, c.but, d.show, d.aero, d.money])); }
+
+  // 5. The outline with the menu open and shut.
+  { await car('levs'); await page.evaluate(() => GarageKlik.back()); await tap('meni'); await tap('sk:0');
+    const r = await page.evaluate(async () => { const lit = () => Garage3D.tapState.dim, wait = (ms) => new Promise(r => setTimeout(r, ms)), M = GarageKlik.M.st, o = {};
+      document.querySelector('#g-klik [data-a="del:gume"]').click(); o.el = M.el; o.shown = lit(); for (let i = 0; i < 160 && lit(); i++) await wait(50); o.off = !lit(); o.open = M.odprt && M.el === 'gume';
+      GarageKlik.back(); o.shut = !lit(); GarageKlik.open('gume'); await wait(2200); o.stays = lit() && !M.odprt; return o; });
+    T.check('a name chosen in the open menu: its place outlined for a moment, then the car alone; with the menu shut the outline stays', r.el === 'gume' && r.shown && r.off && r.open && r.shut && r.stays, J(r)); }
   T.check('no error on the page', !errors.length, J(errors).slice(0, 600)); await ctx.close(); }
 
 // 4. The service of a career's car.
