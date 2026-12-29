@@ -74,6 +74,12 @@
   }
   // the gravel 0.2 m above the slope (the way 312064075 runs along the second one, its own gravel up to 0.1 m above: under this one, not flickering through it), its outer points sunk into it; the shade drifts from place to place
   function drawPark(scen, rows, R) {
+    const mak = L.llMak, K0 = rows.length - 1, C0 = rows[0].length - 1;
+    if (mak) {   // (the seventh round: the gravel picture, thinning out into the ground at the outline; the worn, darker lane through the middle)
+      const V = rows.map((r, k) => r.map(([x, z], j) => { const e = k === 0 || k === K0 || j === 0 || j === C0, sh = 0.9 + R() * 0.14, y = caGround(x, z); mak.taken([x, y + (e ? -0.1 : 0.2), z]); return [[x, y + (e ? 0.04 : 0.2), z], [...mak.col(x, z, e ? 0.6 : 0.12, sh), e ? 0 : 1]]; }));
+      for (let k = 0; k < K0; k++) for (let j = 0; j < C0; j++) mak.quad(V[k][j], V[k][j + 1], V[k + 1][j + 1], V[k + 1][j]);
+      return;
+    }
     const gr = L.gravel, ed = gr.map((v, i) => lerp(v, L.grass[i], 0.5)), K = rows.length - 1, C = rows[0].length - 1;
     const S = rows.map((r, k) => r.map(([x, z], j) => { const e = k === 0 || k === K || j === 0 || j === C, sh = 0.92 + R() * 0.14; return [[x, caGround(x, z) + (e ? -0.1 : 0.2), z], (e ? ed : gr).map(v => v * sh)]; }));
     for (let k = 0; k < K; k++) for (let j = 0; j < C; j++) { const a = S[k][j], b = S[k][j + 1], c = S[k + 1][j + 1], d = S[k + 1][j];
@@ -118,6 +124,7 @@
     const ex0 = k.excluded, ex = (x, z, q) => (q !== 2 && GONE.some(([a, b, r]) => (x - a - fx) ** 2 + (z - b - fz) ** 2 < r * r)) || ex0(x, z, q), scen = k.scen, on = (x, z) => own.some(e => (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r), off = () => new API.GB();
     k.excluded = (x, z, q) => { if (!ex(x, z, q)) return false; if (!on(x, z)) return true;
       const r = own.map(e => e.r); for (const e of own) e.r = 0; const v = ex(x, z, q); own.forEach((e, i) => { e.r = r[i]; }); return v; };
+    k.llOff = on;   // (the soft patches, js/world-llogara-obcestje.js: none there either)
     k.scen = Object.create(scen, { get: { value: (x, z) => on(x, z) ? off() : scen.get(x, z) } });
     API.Chunks = class extends API.Chunks { get(x, z) { return on(x, z) ? off() : super.get(x, z); } };
   }
@@ -162,7 +169,7 @@
     keep(GUIDE[0] + fx, GUIDE[1] + fz, 0.8);
     const h = houses(k, room, fx, fz, own);
     cur = { fx, fz, parks, h, own, blds: k.blds };
-    const all = L.extra; L.extra = function (e) { L.extra = all; const C = API.Chunks; try { all.call(this, e); } finally { API.Chunks = C; }
+    const all = L.extra; L.extra = function (e) { L.extra = all; const C = API.Chunks; try { all.call(this, e); } finally { API.Chunks = C; if (e.llSoft) e.llSoft(); }
       if (e.tlaLlogara) e.tlaLlogara.konec();   // (the see-through mesh of the tracks' soft edges into the world, once: js/world-llogara-obcestje.js)
       if (L.lite) L.lite(e.root, e.out); };   // (the lighter plants, when all of them stand: js/world-llogara.js)
   };
@@ -174,7 +181,7 @@
     const steps = stepLine(fx, fz), stone = [0.6, 0.58, 0.53];
     const shade = (a, b) => 0.68 + 0.3 * Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453 % 1);
     steps.forEach(([x, z, hd, y, len], i) => {   // (their side in courses of half a metre, two steps to a stone, as the wall behind)
-      const g = k.scen.get(x, z), g0 = Math.min(caGround(x, z), y) - 0.4, top = stone.map(v => v * (0.94 + R() * 0.12));
+      const g = k.scen.get(x, z), g0 = Math.min(caGround(x, z), y) - 0.4, tone = [R(), R(), R()][0], top = stone.map(v => v * (0.94 + tone * 0.12));   // (one shade a tread; three draws, as before)
       for (let c = Math.floor(g0 / 0.5); c * 0.5 < y; c++) { const a = Math.max(g0, c * 0.5), b = Math.min(y, c * 0.5 + 0.5), sh = shade((i + (c & 1)) >> 1, c); if (b - a > 0.02) box(g, x, a, z, len + 0.02, b - a, STEPS.w, hd, stone.map(v => v * sh), b === y ? top : null, true); }
     });
     const foot = h.own.filter(b => b.wall).map(b => stoneFoot(k.scen.get(b.x, b.z), b)); if (st) { st.stoneFoot = foot; st.footWindows = h.own.filter(b => b.fl).map(b => b.win || 0); }   // (the stones of each; the windows in the first one's storeys)

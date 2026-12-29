@@ -23,11 +23,11 @@
     grass: [0.44, 0.46, 0.27], grassDry: [0.56, 0.52, 0.37], grassLush: [0.34, 0.45, 0.22], shrub: [0.27, 0.29, 0.18],
     rock: [0.62, 0.61, 0.58], rockWarm: [0.66, 0.62, 0.56], lichen: [0.46, 0.46, 0.41], scree: [0.57, 0.56, 0.53],
     sat: 0.45, satV: 1.0, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-    rockCols: [[0.56, 0.55, 0.52], [0.61, 0.6, 0.56], [0.5, 0.49, 0.47], [0.64, 0.62, 0.58], [0.53, 0.51, 0.47], [0.46, 0.46, 0.44]],   // (the limestone: pale grey, a little warm, weathered)
+    rockCols: [[0.56, 0.55, 0.52], [0.61, 0.6, 0.56], [0.54, 0.53, 0.5], [0.64, 0.62, 0.58], [0.56, 0.54, 0.5], [0.53, 0.52, 0.49]],   // (the limestone: pale grey, a little warm, weathered)
     centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 70,
     // (the strip along the asphalt and the side roads wear the shared brown gravel map: a colour that takes its brown out, crushed pale limestone
     // like the verge beside it; gravel: the same stone where there is no map, the tracks and the car park of the other files of this pass)
-    shoulder: [0.87, 1.03, 1.24], gravel: [0.58, 0.56, 0.52],
+    shoulder: [0.93, 1.05, 1.18], gravel: [0.58, 0.56, 0.52],
     fans: [[0.86, 0.1, 0.1], [0.1, 0.1, 0.12], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.12, 0.12, 0.14], [0.16, 0.2, 0.32], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
     roofs: [[0.44, 0.25, 0.18], [0.38, 0.22, 0.165], [0.36, 0.36, 0.36], [0.33, 0.2, 0.155]],   // (weathered tiles and grey sheet)
@@ -105,14 +105,15 @@
 
   /* ---- the black pine in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aTrunk): a straight grey trunk bare to two
      thirds of its height under a broad, flat-topped crown in layers of small flat clumps with gaps between them, a dull grey-green (unit
-     height 1; the instances scale and tint it; 89 faces where the five round clumps before it had 105; six clumps, for the light shape and the shadow cost by the clump: the forest is the most of the frame) ---- */
-  // a flat clump of needles (14 faces, 9 vertices): a ragged rim of seven, a low top over it and a shallow underside; lighter and darker tufts
+     height 1; the instances scale and tint it; 197 faces, beyond LITE.d the light shape's few; six clumps, for the light shape and the shadow cost by the clump: the forest is the most of the frame) ---- */
+  // a flat clump of needles (32 faces, 18 vertices): eight tufts, every other one longer, higher and lighter, the ones between drawn in, lower and darker, so it reads as branches and not as one plate; a shallow underside
   function pinePad(b, cx, cy, cz, r, col, R) {
-    const n = 7, a0 = R() * TAU, inn = [cx, cy + r * 0.05, cz], id = [], sh = (k) => { const q = k * (0.85 + 0.3 * R()); return [col[0] * q, col[1] * q, col[2] * q]; };
-    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, c = Math.cos(a), d = Math.sin(a), q = r * (0.78 + 0.44 * R());
-      id.push(b.v(cx + c * q, cy + (R() - 0.5) * r * 0.22, cz + d * q, c * 0.8, 0.6, d * 0.8, sh(0.85))); }
-    const top = b.v(cx + (R() - 0.5) * r * 0.4, cy + r * 0.42, cz + (R() - 0.5) * r * 0.4, 0, 1, 0, sh(1.2)), low = b.v(cx, cy - r * 0.26, cz, 0, -0.6, 0.8, sh(0.6));
-    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(id[k], id[j], top, inn); b.t(id[k], id[j], low, inn); }
+    const n = 8, a0 = R() * TAU, inn = [cx, cy + r * 0.05, cz], id = [], mid = [], sh = (k) => { const q = k * (0.85 + 0.3 * R()); return [col[0] * q, col[1] * q, col[2] * q]; };
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, c = Math.cos(a), d = Math.sin(a), up = k % 2 === 0, q = r * (up ? 1.0 + 0.3 * R() : 0.66 + 0.2 * R()), m = r * (0.5 + 0.16 * R());
+      id.push(b.v(cx + c * q, cy + (R() - 0.5) * r * 0.22 - r * 0.05, cz + d * q, c * 0.8, 0.6, d * 0.8, sh(up ? 0.95 : 0.6)));
+      mid.push(b.v(cx + c * m, cy + r * (up ? 0.32 + 0.14 * R() : 0.1 + 0.08 * R()), cz + d * m, c * (up ? 0.35 : 0.1), 0.9, d * (up ? 0.35 : 0.1), sh(up ? 1.25 : 0.62))); }
+    const top = b.v(cx + (R() - 0.5) * r * 0.3, cy + r * 0.3, cz + (R() - 0.5) * r * 0.3, 0, 1, 0, sh(0.9)), low = b.v(cx, cy - r * 0.26, cz, 0, -0.6, 0.8, sh(0.55));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(mid[k], mid[j], top, inn); b.t(id[k], id[j], mid[k], inn); b.t(id[j], mid[j], mid[k], inn); b.t(id[k], id[j], low, inn); }
   }
   function pineGeo() {
     const b = new API.AB(), R = rng(4827), col = [0.175, 0.235, 0.165];
@@ -156,10 +157,21 @@
   /* ---- the forest of the national park (the shared builder's trees, buildPrelaz's L.tree): black pine (Pinus nigra) the most of it, the
      Bulgarian fir (Abies borisii-regis) among it in the narrow cone the shared builder draws its spruce in (about a third); the lone tall trees
      of the open grass all black pines. The pine as tall as the roadside ones (13-24 m), its crown 0.55-0.75 of its height ---- */
+  const TINT = [[1.6, 1.08, 1.25], [1.75, 1, 1.25]];   // (the firs', the green shrubs': over their green shapes a duller, greyer green)
+  /* Under the snow the seasons (js/render.js, seasonWorld) paint the shapes white, but the instances keep these tints, so the bushes stood pink and the
+     firs red-brown. In winter the tint comes off again (told by its own proportions); every other season is painted from the colours as built. */
+  function winterTint(root, st) { let n = 0;
+    root.traverse((m) => { const a = m.isInstancedMesh && m.instanceColor; if (!a) return; const c = a.array; let k = 0;
+      for (let q = 0; q < c.length; q += 3) { const r = c[q] / c[q + 1]; if (r < 1.28) continue; const t = TINT[r > 1.6 ? 1 : 0]; for (let j = 0; j < 3; j++) c[q + j] = c[q + j] / t[j]; k++; }
+      if (k) { a.needsUpdate = true; n += k; } });
+    // (the gravel under the snow: its own summer tone multiplied the snow's picture, a yellow and green lane in the white; the snow's grey, as beside it, the ruts' dark kept; the season's repainting gives the summer's back)
+    root.traverse((m) => { const U = m.isMesh && !m.isInstancedMesh && m.material.userData, a = U && U.snowMap && m.material.map === U.snowMap && m.material.color.r < 0.9 && m.geometry.attributes.color; if (!a) return; const c = a.array, w = a.itemSize;
+      for (let q = 0; q < c.length; q += w) { const l = Math.min(0.88, (c[q] + c[q + 1] + c[q + 2]) / 3); c[q] = c[q + 1] = c[q + 2] = l; } a.needsUpdate = true; });
+    st.winterTint = n; }
   LOOK.treeGeo = () => [pineGeo()];
   const FOR = { pine: 0, fir: 0, lone: 0 };   // (what LOOK.tree made of the shared builder's trees: out.llogara.forest, the tests; LOOK.extra resets it)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
-    if (sp !== 0 || (c === 1 && r2 >= 0.66)) { if (sp === 0) FOR.fir++; return [sp, hgt, wid, sp === 0 ? [col[0] * 1.6, col[1] * 1.08, col[2] * 1.25] : sp === 1 ? [col[0] * 1.75, col[1], col[2] * 1.25] : col]; }   // (the firs and the green shrubs a duller, greyer green than the shared builder's)
+    if (sp !== 0 || (c === 1 && r2 >= 0.66)) { if (sp === 0) FOR.fir++; return [sp, hgt, wid, sp === 0 ? TINT[0].map((v, j) => v * col[j]) : sp === 1 ? TINT[1].map((v, j) => v * col[j]) : col]; }   // (the firs and the green shrubs a duller, greyer green than the shared builder's)
     if (c === 1) FOR.pine++; else FOR.lone++;
     const h = (c === 1 ? 13 : 9) + r4 * (c === 1 ? 11 : 8);
     return [own, h, h * (0.55 + 0.2 * clamp(r3 / 0.7, 0, 1)), [0.88 + r2 * 0.22, 0.92 + r4 * 0.16, 0.9 + r3 * 0.14]];
@@ -390,9 +402,10 @@
     // the pass at its own detail (llCoast): once, at the first update (irFar is built after this)
     {
       const WET = new Float32Array([0.18, 0.27, 0.3]), to = LOOK.far.wet, prev = out.dyn.ext;
-      let done = false, val = false;
+      let done = false, val = false, sea = null;
       out.dyn.ext = (t, car, cam) => {
         if (prev) prev(t, car, cam);
+        if (sea !== out.seasonKey) { sea = out.seasonKey; if (sea === 'winter') winterTint(root, st); }
         if (done && cam && !val) { const m = root.children.find(o => o.name === 'dolina'); if (m) { val = true; llValley(m, out.dyn.irFar); } }   // (the valley's mesh, js/world-dolina-bt.js: built after the first frame)
         if (done || !out.dyn.irFar) return; done = true;
         // (the dry tufts of the shared karst layers, js/world-chase-bt6.js, a bright gold: the straw of the ground they stand on)
@@ -419,6 +432,13 @@
       for (let q = 0; q < g.C.length; q += 3) { const dx = g.P[q] - b.x, dz = g.P[q + 2] - b.z; if (Math.abs(dx * c + dz * s) > b.L / 2 + 0.6 || Math.abs(dz * c - dx * s) > b.W / 2 + 0.6) continue;
         const R = g.C[q], Gr = g.C[q + 1], B = g.C[q + 2]; if (R < Gr * 1.2 || R > Gr * 1.7 || Gr < B * 1.3 || Gr > B * 1.85) continue;
         const m = (R + Gr + B) / 3 * 0.86; g.C[q] = lerp(m, R, 0.34); g.C[q + 1] = lerp(m, Gr, 0.34); g.C[q + 2] = lerp(m, B, 0.34); st.timber++; } }
+    /* ---- the seventh round: the joints of the timber storey's boards, thin dark lines around the walls 0.42 m apart, so a house's wall is boards and not
+       one plate (the shared builder's timber storey; the boards' width an estimate); nothing where a window is (its pane stands out farther) ---- */
+    st.boards = 0;
+    for (const b of HOUSES.list || []) { if (b.kind === 1) continue; const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang); let hi = -1e9, lo = 1e9;
+      for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); hi = Math.max(hi, y); lo = Math.min(lo, y); }
+      const H1 = b.kind === 2 ? 6.2 : 3.2, y0 = lo + 0.25 + H1 * 0.45 + 0.38, y1 = Math.max(lo, hi - H1 * 0.5) + 0.25 + H1 - 0.15, Lh = b.L / 2 + 0.015, Wh = b.W / 2 + 0.015, at = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], In = [b.x, hi + 2, b.z], dark = [0.17, 0.155, 0.135];
+      for (let y = y0; y < y1; y += 0.42) for (const [u0, v0, u1, v1] of [[-Lh, -Wh, Lh, -Wh], [Lh, -Wh, Lh, Wh], [Lh, Wh, -Lh, Wh], [-Lh, Wh, -Lh, -Wh]]) { g.quadO(at(u0, v0, y), at(u1, v1, y), at(u1, v1, y + 0.045), at(u0, v0, y + 0.045), dark, In); st.boards++; } }
     /* ---- the third round (25. 12. 2026): the sheds' roofs. The shared builder covers a small building (kind 1) with a bright tarp, red, blue, green or white
        at random; no source has one here. OpenStreetMap and the ML footprints give the building only: a plain weathered sheet, grey or rusted grey (an
        estimate), each its own shade, the shading of its faces kept. And the timing hut at the start line (the game's own): the same weathered
@@ -493,13 +513,36 @@
       const gi = Math.round((x - D.x0) / D.cell), gj = Math.round((z - D.z0) / D.cell); let n = 0, R = 0, Gr = 0, B = 0;
       for (let j = gj - r; j <= gj + r; j++) for (let i = gi - r; i <= gi + r; i++) { const v = i < 0 || j < 0 || i >= D.nx || j >= D.nz ? 0 : sat[j * D.nx + i]; if (!v) continue; n++; R += (v >> 11) / 31; Gr += ((v >> 5) & 63) / 63; B += (v & 31) / 31; }
       if (!n) return null; const k = clamp((R / n - 0.4) / 0.42, -0.2, 1), h = Math.sin(x * 0.0391 + z * 0.0173) * Math.sin(z * 0.0457 - x * 0.0119) * 0.07 * clamp(k * 3, 0, 1);   // (0 = the forest's mean, 1 = the bare rock's; the slope's ribs a little lighter and darker)
-      return [0.2 + 0.25 * k + h, 0.25 + 0.185 * k + h, 0.145 + 0.21 * k + h, n / (2 * r + 1) ** 2];
+      // (the seventh round: the slopes broken up at the size of a mesh's cell, not one smooth sheet: ribs of pale limestone and dark patches of maquis on the open face, a little light and dark in the forest; the mean stays)
+      const u = API.VR.n3(x * 0.55, z * 0.55), v = API.VR.c1(x * 0.21 + 70, z * 0.21), o = clamp(k * 1.6, 0, 1), mq = o * (1 - clamp(k - 0.75, 0, 0.25) * 3) * clamp((u * 0.7 + v * 0.5 - 0.56) * 5, 0, 1) * 0.62, e = (u - 0.5) * (0.05 + 0.13 * o);
+      return [lerp(0.215 + 0.27 * k + h + e, 0.2, mq), lerp(0.265 + 0.2 * k + h + e, 0.235, mq), lerp(0.155 + 0.22 * k + h + e, 0.14, mq), n / (2 * r + 1) ** 2];
+    }
+    /* ---- the seventh round: the far slopes' own detail (the far view's cells are 50 to 250 m, the valley's 20: smooth sheets from the road): one small
+       picture over them by their place, the maquis' dark spots of 3 to 9 m gathered in patches and the rock's mottle, multiplied into the land's
+       colour before the haze; none on the water and on the snow (their blue is no less than their green); no draw call more ---- */
+    let farT = null;
+    function farPic() {
+      if (farT) return farT; const N = 512, R = rng(LOOK.seed + 707), a = new Float32Array(N * N).fill(1), g = new Float32Array(N * N), oct = (n) => { const q = Float32Array.from({ length: n * n }, () => R()); return (x, y) => {
+        const fx = x * n / N, fy = y * n / N, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, A = u * u * (3 - 2 * u), B = v * v * (3 - 2 * v), i1 = (i + 1) % n, j1 = (j + 1) % n;
+        return lerp(lerp(q[j * n + i], q[j * n + i1], A), lerp(q[j1 * n + i], q[j1 * n + i1], A), B); }; };
+      const big = oct(7), mid = oct(23), small = oct(90);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = 0.8 + 0.12 * (big(x, y) - 0.5) + 0.2 * (mid(x, y) - 0.5) + 0.16 * (small(x, y) - 0.5);
+      for (let k = 0; k < 5200; k++) { const x = R() * N, y = R() * N, r = 1.4 + R() * R() * 3.4, s = 0.45 + 0.4 * R(); if (big(x, y) * 0.5 + mid(x, y) * 0.5 < 0.36 + R() * 0.24) continue;
+        for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { const d = Math.hypot(i - x, j - y); if (d < r) { const q = ((j + N) % N) * N + (i + N) % N; g[q] = Math.max(g[q], s * clamp((r - d) / 1.2, 0, 1)); } } }
+      const D = new Uint8Array(N * N * 4); for (let q = 0; q < N * N; q++) { const m = g[q], v = a[q]; D[4 * q] = 255 * v * (1 - 0.6 * m); D[4 * q + 1] = 255 * v * (1 - 0.46 * m); D[4 * q + 2] = 255 * v * (1 - 0.6 * m); D[4 * q + 3] = 255; }
+      const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; if (out.ownTex) out.ownTex.push(t); return (farT = t);
+    }
+    function farDetail(mesh, P) {   // (P: the nodes' own places; the picture's side 900 m)
+      const uv = new Float32Array(P.length / 3 * 2); for (let v = 0; v < uv.length / 2; v++) { uv[2 * v] = P[3 * v] / 900; uv[2 * v + 1] = P[3 * v + 2] / 900; } mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      const m = mesh.material; if (m.userData.llFar) return; m.userData.llFar = true; m.map = farPic(); const obc = m.onBeforeCompile;
+      m.onBeforeCompile = (sh, r) => { obc(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.32, smoothstep( 0.0, 0.05, vColor.g - vColor.b ) );'); };
+      m.customProgramCacheKey = () => 'llFar'; m.needsUpdate = true;
     }
     const satOver = (p, c, r) => { let n = 0; for (let q = 0; q < c.length; q += 3) { const s = satAt(p[q], p[q + 2], r); if (!s) continue; const k = clamp((s[3] - 0.1) / 0.6, 0, 1); for (let e = 0; e < 3; e++) c[q + e] = lerp(c[q + e], s[e], k); n++; } return n; };
     function llNear(FAR) { if (!T.def.col) return; const a = FAR.mesh.geometry.attributes.color; st.nearFar = satOver(FAR.P0, a.array, 3); a.needsUpdate = true; }
     function llValley(m, FAR) {
       if (!T.def.col) return; FAR.upd(FAR, null);   // (no camera: the nodes back at their own places, the next frame moves them again)
-      const a = m.geometry.attributes.color; st.valley = satOver(m.geometry.attributes.position.array, a.array, 1); a.needsUpdate = true;
+      const a = m.geometry.attributes.color; st.valley = satOver(m.geometry.attributes.position.array, a.array, 1); a.needsUpdate = true; farDetail(m, m.geometry.attributes.position.array);
     }
 
     /* ---- the coast below the pass (tools/llogara/obala.py, COAST): the far view's cells along the shore within ~6.5 km of the road's top
@@ -540,12 +583,12 @@
       g.setAttribute('position', new THREE.BufferAttribute(P0.slice(), 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, FAR.mesh.material); mesh.frustumCulled = false; mesh.renderOrder = -50; mesh.matrixAutoUpdate = false; mesh.name = 'llCoast';
-      mesh.visible = FAR.mesh.visible; FAR.mesh.parent.add(mesh);
+      mesh.visible = FAR.mesh.visible; FAR.mesh.parent.add(mesh); farDetail(FAR.mesh, FAR.P0); farDetail(mesh, P0);
       const CO = { mesh, P0, rim, cx: 1e9, cy: 0, cz: 0, cf: 0, hz: FAR.hz }, up = FAR.upd || API.irFarUpdate;
       FAR.upd = (Fv, cam) => { up(Fv, cam); API.irFarUpdate(CO, cam); };
       st.coast = nv; st.coastTris = I.length / 3;
     }
   };
 
-  World.ext.llogara = (scene, tex, opts) => API.buildPrelaz(scene, tex, opts, LOOK);
+  World.ext.llogara = (scene, tex, opts) => { LOOK.llTex = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };   // (llTex: the game's pictures, for the gravel of js/world-llogara-obcestje.js)
 })();

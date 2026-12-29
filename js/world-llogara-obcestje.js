@@ -100,6 +100,7 @@
   // Its first rows (t.pts.inn) lie under the asphalt and are drawn aside to its edge. tla: the see-through mesh of the ground's patches, the gravel
   // thinning out into the grass on both sides (null: none)
   function drawTrack(scen, t, R, tla) {
+    const mak = L.llMak;   // (the seventh round: the track's own gravel picture, soft into the ground on both sides; without the picture as before)
     const { ruts, hw } = t, inn = t.pts.inn || [], m = inn.length, pts = inn.concat(t.pts), sd = m ? sideOf(t.pts[0][0], t.pts[0][1]) : 0;
     const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], gr = L.gravel, ed = mix(gr, L.grass, 0.6), S = [], E = [], n = pts.length;
     for (let q = 0; q < n; q++) { const k = q - m, a = pts[Math.max(0, q - 1)], b = pts[Math.min(n - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
@@ -109,6 +110,15 @@
         return [[x, bed(x, z, side) + (side ? -0.12 : 0.1), z], c.map(q => q * sh)]; }));
       if (tla) E.push([-1, 1].map(u => { const p = S[q][u < 0 ? 1 : 5], [x, z] = at(u * 1.75), c = p[1]; return [[p[0][0], p[0][1] + 0.02, p[0][2]], [x, bed(x, z) + 0.06, z], [c[0], c[1], c[2], 0.85], [c[0], c[1], c[2], 0]]; })); }
     const flat = (a, b, c, d) => Math.abs((c[0] - a[0]) * (d[2] - b[2]) - (c[2] - a[2]) * (d[0] - b[0])) < 0.01;   // (a piece whose corners all came to the asphalt's edge)
+    if (mak) {
+      const lift = (q, j) => { const p = S[q][j][0], out = j === 0 || j === 6, [x, z] = out ? at0(q, j) : [p[0], p[2]]; return [x, out ? bed(x, z) + 0.06 : p[1], z]; };
+      function at0(q, j) { const a = S[q][3][0], b = S[q][j ? 5 : 1][0]; return [a[0] + (b[0] - a[0]) * 1.7, a[2] + (b[2] - a[2]) * 1.7]; }
+      const tone = (q, j) => { const f = j === 3 && ruts && q - m > 5 ? 0.4 : j === 1 || j === 5 ? 0.25 : j === 0 || j === 6 ? 0.55 : 0, s = 0.94 + 0.12 * (((q * 7 + j * 13) % 11) / 10), p = S[q][j][0]; return mak.col(p[0], p[2], f, s); };
+      const V = S.map((r, q) => r.map((_, j) => { const a = j === 0 || j === 6 ? 0 : j === 1 || j === 5 ? 0.8 : 1; return [lift(q, j), [...tone(q, j), q === n - 1 ? 0 : a]]; }));
+      for (const r of S) for (const c of r) mak.taken(c[0]);
+      for (let k = 0; k + 1 < n; k++) for (let j = 0; j < 6; j++) { const a = V[k][j], b = V[k][j + 1], c = V[k + 1][j + 1], d = V[k + 1][j]; if (k >= m || !flat(a[0], b[0], c[0], d[0])) mak.quad(a, b, c, d); }
+      return;
+    }
     for (let k = 0; k + 1 < n; k++) { const A = S[k], B = S[k + 1], g = scen.get((pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2);
       for (let j = 0; j < 6; j++) if (k >= m || !flat(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0])) g.quadUp(A[j][0], A[j + 1][0], B[j + 1][0], B[j][0], [A[j][1], A[j + 1][1], B[j + 1][1], B[j][1]]);
       if (tla) for (const u of [0, 1]) { const P = E[k][u], Q = E[k + 1][u]; if (!flat(P[0], P[1], Q[1], Q[0])) tla.quad(P[0], P[1], Q[1], Q[0], P[2], P[3], Q[3], Q[2]); } }
@@ -150,8 +160,44 @@
     const t = tree0 ? tree0.apply(this, arguments) : [sp, hgt, wid, col];
     return t && t[0] === own && L.flag(x, z, c, t[2], t[1], t[3], r3) ? null : t;
   };
+  /* ---- the seventh round (29. 12. 2026): the bare ground's patches of the four shared layers and the gravel of the tracks and the car parks
+     (js/world-llogara-faza3.js) with a soft rim. The patches had hard corners and colours far from the ground they lay on; here each thins out to
+     nothing at its rim and goes half way to the ground's own colour (API.chaseBt.mehka, the shared hook of js/world-chase-bt6.js: the same random draws,
+     so nothing else moves). The gravel wears the shared gravel picture its side roads have, so the rain darkens it and the snow covers it as theirs ---- */
+  const TILE = 512, MAKADAM = [0.597, 0.496, 0.388], WARM = [0.96, 0.92, 0.8];   // (the mean colour of the shared gravel picture; WARM: from the side roads' tint to the limestone's warm grey)
+  function plane(c, P) {   // (least squares, about the centre: the height there and the two slopes)
+    let xx = 0, xz = 0, zz = 0, xy = 0, zy = 0, my = 0, mx = 0, mz = 0; const n = P.length; for (const p of P) { mx += p[0] / n; mz += p[2] / n; my += p[1] / n; }
+    for (const p of P) { const x = p[0] - mx, z = p[2] - mz, y = p[1] - my; xx += x * x; xz += x * z; zz += z * z; xy += x * y; zy += z * y; }
+    const d = xx * zz - xz * xz || 1, a = (xy * zz - zy * xz) / d, b = (zy * xx - xy * xz) / d; return [my + a * (c[0] - mx) + b * (c[2] - mz), a, b]; }
+  function softGround(k) {
+    const BT = API.chaseBt, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null; L.llMak = null; if (!BT || !k.root) return null;
+    const maps = [new Map(), new Map()], tile = (w, x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let g = maps[w].get(key); if (!g) maps[w].set(key, g = new API.GB(true, true)); return g; };
+    const u = k.root.userData, busy = (u.brezSkal || (u.brezSkal = { P: [] })).P, taken = (p) => busy.push(p[0], p[1], p[2]);   // (World.life keeps clear of what lay in the merged scenery: the same places taken, so the animals stay where they were)
+    const uv = (p) => [p[0] / 3, p[2] / 3], scen = k.scen; let last = null;
+    k.scen = Object.create(scen, { get: { value: (x, z) => { last = x; return scen.get(x, z); } } });
+    BT.mehka = (ctr, P, col) => {
+      const x0 = ctr[0], z0 = ctr[2], own = last === x0; last = null; if (k.llOff && k.llOff(x0, z0)) return;   // (on a new car park or house: not drawn, as before)
+      if (own) { taken(ctr); for (const p of P) taken(p); }
+      const g = API.plGCol(x0, z0), c = [0, 1, 2].map(j => lerp(g[j], col[j], 0.5) * 0.98), C = [...c, 0.8], M = [...c, 0.6], E = [...c, 0], n = P.length, b = tile(0, x0, z0);
+      // (the heights: the drawn ground's; on the road's own verge, laid over the drawn ground, the plane through the patch's corners)
+      const off = P.map(p => p[1] - caGround(p[0], p[2])), lo = Math.min(...off), verge = Math.max(...off) - lo > 0.06 || lo > 0.15, pl = verge ? plane(ctr, P) : null, rr = Math.max(...P.map(p => Math.hypot(p[0] - x0, p[2] - z0)));
+      const Y = (x, z) => pl ? pl[0] + pl[1] * (x - x0) + pl[2] * (z - z0) + 0.05 : caGround(x, z) + 0.09, ring = (f) => P.map(p => { const x = x0 + (p[0] - x0) * f, z = z0 + (p[2] - z0) * f; return [x, Y(x, z), z]; });
+      const O = ring(1.3), I = rr > 1.1 ? ring(0.6) : null, c1 = [x0, Y(x0, z0) + 0.01, z0];
+      for (let q = 0; q < n; q++) { const r = (q + 1) % n; if (!I) { b.triUp(c1, O[q], O[r], [C, E, E], [uv(c1), uv(O[q]), uv(O[r])]); continue; }   // (a small one without the middle ring)
+        b.triUp(c1, I[q], I[r], [C, M, M], [uv(c1), uv(I[q]), uv(I[r])]); b.triUp(I[q], O[q], O[r], [M, E, E], [uv(I[q]), uv(O[q]), uv(O[r])]); b.triUp(I[q], O[r], I[r], [M, E, M], [uv(I[q]), uv(O[r]), uv(I[r])]); }
+    };
+    const mak = L.llTex && L.llTex.makadam; if (mak) L.llMak = { taken,
+      col: (x, z, f, s) => { const g = API.plGCol(x, z), S = L.shoulder; return [0, 1, 2].map(j => lerp(S[j] * WARM[j], g[j] / MAKADAM[j], f) * s); },   // (f: the share of the ground's colour)
+      quad(a, b, c, d) { const g = tile(1, a[0][0], a[0][2]); g.triUp(a[0], b[0], c[0], [a[1], b[1], c[1]], [uv(a[0]), uv(b[0]), uv(c[0])]); g.triUp(a[0], c[0], d[0], [a[1], c[1], d[1]], [uv(a[0]), uv(c[0]), uv(d[0])]); } };
+    return () => {   // (after the last layer: js/world-llogara-faza3.js, L.pre)
+      BT.mehka = null; L.llMak = null; k.scen = scen; let n = 0;
+      [grit, mak].forEach((map, w) => { if (!maps[w].size) return; const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 - w, polygonOffsetUnits: -2 - 2 * w });
+        for (const g of maps[w].values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = w ? 'llMakadam' : 'rob'; m.userData.lj = true; if (!w) m.userData.rob = true; m.receiveShadow = true; m.renderOrder = 1 + w; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); n++; } });
+      if (k.out.llogara) k.out.llogara.softGround = n; };
+  }
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
+    k.llSoft = softGround(k);
     const st = k.out.llogara; let n = 0;
     if (flags.length) {
       const tf = new IChunks(flagGeo(), k.matV, 192);
