@@ -154,15 +154,15 @@
  "world": {
   "chamarel": {
    "meshes": 3104,
-   "verts": 1226833,
+   "verts": 1227367,
    "instances": 164069,
    "props": 122,
    "crowd": 188,
-   "world": "30917edb",
+   "world": "80153656",
    "propsHash": "b7cf0d7e",
    "floor": "d1ac2fd7/10556",
    "groups": {
-    "-:MeshLambertMaterial": "12767feb",
+    "-:MeshLambertMaterial": "a0255900",
     "-:MeshPhongMaterial": "df1ba8c6",
     "-:MeshBasicMaterial": "1e135fbe",
     "irFar:MeshLambertMaterial": "2b925d9c",

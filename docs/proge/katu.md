@@ -126,6 +126,15 @@ Okolica:
   - **Senca:** na NIZKI je senco drevesa metalo telo z osmimi ploskvami brez debla, zato je bila na odprtem pobočju temen štirikotnik. Vsaka od štirih vrst ima zdaj preprost obris (`ktSenLo`): deblo, ozko jedro in 44 vej (dlje od ceste 18). SREDNJA in VISOKA sta nespremenjeni.
   - **Rob bankine:** dež je cesto z bankino potemnil na 0,64, tla ob njej pa na 0,8, zato je na stiku stala temna črta. Porasla bankina se zdaj zmoči enako kot tla ob njej, brez leska in vodnega filma; makadam, kolesnice in luže ostanejo. Svetlost bankine proti tlom na stiku: prej 0,80–0,93, zdaj 0,92–1,04, na suhem 0,83–1,09.
   - **Meritev** (proti `main` 71da28fa6; 960 × 540, programsko risanje, izmenično, po 15 parov, 1000 in 1800 m): NIZKA suho −14 in −24 %, dež −18 in −18 %, sneg −17 in −31 %; s cenejšimi sencami −7 in −21 %, −5 in −9 %, −11 in −25 %. VISOKA suho −1 in −13 %, dež −4 in −6 % (cenejše sence +2 in −2 %), sneg −5 in −17 %. Nova senca sama (NIZKA, suho, proti prejšnji kodi): +0,4 in +0,3 %.
+- **Krog 7: deset najšibkejših mest** (29. 12. 2026; samo slika v `js/world-katu.js` in `js/world-katu-obcestje.js`: potek, višine, širina, relief in vožnja nespremenjeni; slike prej in potem: veja `slike/katu-k1182-2912`, mapa `k1182/`)
+  - **Cesta:** prečne temne zaplate z ravnim robom (1650 in 2180 m) so izginile. Relief makadama zapiše normale, kot da je cesta vodoravna; nagib ceste je zdaj shranjen posebej (`nag`) in ga `ktRoadLook` prišteje.
+  - **Rob makadama na goli sivi zemlji** (`brez`): rob se razcefra v bankino, prej je bil raven; pozimi je na bankini sneg, ki se pred priključkom izteče v 18–28 m.
+  - **Izogibališča, parkirišča, konci stranskih poti:** izogibališče je v isti ravnini in barvi kot rob ceste; parkirišča so makadamska, ne travnata; poti, ki se končajo na odprtem, se v zadnjih metrih zlijejo s tlemi.
+  - **Dež:** krošnje in grmi so mokri in temnejši (prej svetlo rumenozeleni v sivi svetlobi).
+  - **Skala:** bližnja podrobnost je bila na strmih stenah razpotegnjena v »dlake«, zdaj je lomljen kamen; mirnejše daljno melišče.
+  - **Drugo:** brez sivih pravokotnikov, ki so ob skalah viseli nad pobočjem (3100 m); parkirani avti v umirjenih barvah; tla pod drevjem imajo gozdno podlago.
+  - **Meritev** (proti veji kroga 6; 960 × 540, programsko risanje, izmenično po 15 parov, 1000, 1800 in 3100 m): NIZKA suho −0,4 do −0,1 %, dež −1,8 do +0,5 %, sneg −1,3 do +1,8 %; s cenejšimi sencami −6,6 do +0,5 %; VISOKA −4,4 do +1,3 %. Klici risanja NIZKA do +7 (3100 m, dež 114 → 121), oglišča enaka na 3 tisoč.
+  - **Predpostavke brez vira:** barve parkiranih avtov, odtenek mokrih krošenj in širina snega na bankini.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
