@@ -1,0 +1,31 @@
+K1244 Medeu, osnova 0d429ff6 | veja 9dc0e7dc; programsko risanje; razlika = mediana izmenicnih parov
+osn ["WebGL2RenderingContext","medeu",5348.654700609456,false] veja ["WebGL2RenderingContext","medeu",5348.654700609456,false]
+high-l0-gl2 suho 1500 m: -1.0 % (15 parov; 190 -> 190 ms) klici 183->183 kogl 833->833
+high-l0-gl2 suho 2900 m: -0.4 % (15 parov; 225 -> 228 ms) klici 199->199 kogl 666->666
+high-l0-gl2 suho 4760 m: -0.4 % (15 parov; 166 -> 166 ms) klici 120->120 kogl 459->459
+high-l0-gl2 dez 1500 m: -0.4 % (15 parov; 186 -> 186 ms) klici 183->183 kogl 840->840
+high-l0-gl2 dez 2900 m: -0.1 % (15 parov; 216 -> 217 ms) klici 190->190 kogl 642->642
+high-l0-gl2 dez 4760 m: -0.6 % (15 parov; 160 -> 159 ms) klici 122->122 kogl 466->466
+high-l0-gl2 zima 1500 m: 0.1 % (15 parov; 201 -> 201 ms) klici 188->188 kogl 857->857
+high-l0-gl2 zima 2900 m: 0.7 % (15 parov; 244 -> 245 ms) klici 199->199 kogl 666->666
+high-l0-gl2 zima 4760 m: -0.7 % (15 parov; 176 -> 176 ms) klici 120->120 kogl 459->459
+osn ["WebGL2RenderingContext","medeu",5348.654700609456,false] veja ["WebGL2RenderingContext","medeu",5348.654700609456,false]
+low-l0-gl2 suho 1500 m: -1.2 % (15 parov; 93 -> 92 ms) klici 124->124 kogl 426->426
+low-l0-gl2 suho 2900 m: -0.4 % (15 parov; 118 -> 118 ms) klici 135->135 kogl 590->590
+low-l0-gl2 suho 4760 m: -0.8 % (15 parov; 83 -> 83 ms) klici 92->92 kogl 332->332
+low-l0-gl2 dez 1500 m: -2.3 % (15 parov; 90 -> 88 ms) klici 123->123 kogl 409->409
+low-l0-gl2 dez 2900 m: -1.9 % (15 parov; 120 -> 117 ms) klici 126->126 kogl 537->537
+low-l0-gl2 dez 4760 m: -2.0 % (15 parov; 83 -> 82 ms) klici 94->94 kogl 339->339
+low-l0-gl2 zima 1500 m: -0.9 % (15 parov; 96 -> 95 ms) klici 125->125 kogl 426->426
+low-l0-gl2 zima 2900 m: 0.7 % (15 parov; 126 -> 127 ms) klici 135->135 kogl 590->590
+low-l0-gl2 zima 4760 m: -1.6 % (15 parov; 89 -> 89 ms) klici 92->92 kogl 332->332
+osn ["WebGL2RenderingContext","medeu",5348.654700609456,false] veja ["WebGL2RenderingContext","medeu",5348.654700609456,false]
+low-l1-gl2 suho 1500 m: 0.2 % (15 parov; 105 -> 103 ms) klici 124->124 kogl 426->426
+low-l1-gl2 suho 2900 m: 1.3 % (15 parov; 124 -> 127 ms) klici 135->135 kogl 590->590
+low-l1-gl2 suho 4760 m: 1.0 % (15 parov; 86 -> 87 ms) klici 92->92 kogl 332->332
+low-l1-gl2 dez 1500 m: -1.1 % (15 parov; 94 -> 94 ms) klici 123->123 kogl 409->409
+low-l1-gl2 dez 2900 m: -1.9 % (15 parov; 121 -> 119 ms) klici 126->126 kogl 537->537
+low-l1-gl2 dez 4760 m: 1.2 % (15 parov; 86 -> 86 ms) klici 94->94 kogl 339->339
+low-l1-gl2 zima 1500 m: -0.7 % (15 parov; 100 -> 99 ms) klici 125->125 kogl 426->426
+low-l1-gl2 zima 2900 m: 0.7 % (15 parov; 133 -> 134 ms) klici 135->135 kogl 590->590
+low-l1-gl2 zima 4760 m: 0.8 % (15 parov; 92 -> 94 ms) klici 92->92 kogl 332->332
