@@ -21,7 +21,7 @@ function loose(vid, id, k) {
   const fl = new Set(isl.map((_, i) => find(i)).filter(g => !held.has(g))).size, out = mounts(vid)[id].out ? 0 : L.corners(O.P, O.part).filter(p => !DIRS.every(d => G.ray(p, d, 4) < Infinity)).length;
   return fl || out ? `${fl} loose, ${out} corners outside` : '';
 }
-for (const [id, opts, cars] of [['turbo', [13, 14, 16], ['pkompaktni', 'pmalix', 'postri', 'pkupex', 'kolibri']], ['filter_zraka', seq(1, 16), ['pkompaktni', 'postri', 'hudournik', 'srsen']]])
+for (const [id, opts, cars] of [['turbo', [13, 14, 16], ['pkompaktni', 'pmalix', 'postri', 'pkupex', 'kolibri']], ['filter_zraka', seq(1, 16), ['pkompaktni', 'postri', 'hudournik', 'srsen', 'jastreb', 'kuna', 'skobec', 'mamut', 'pescenjak']]])
   for (const vid of cars) { const f = opts.map(k => [id + k, loose(vid, id, k)]).filter(a => a[1]); check(`${vid}: ${id} ${opts.join(', ')} on the car, under the shell`, !f.length, f.map(a => a.join(': ')).join('; ')); }
 
 // how far over the stock shell two parts fitted together cross

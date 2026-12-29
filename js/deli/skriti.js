@@ -42,7 +42,8 @@
       case 6: cone(x, z, RED, 1); duct(z, AL); break;
       case 7: { const [d1, d2] = m.twin || [-0.06, 0.08], zm = m.twin ? z + (d1 + d2) / 2 : z + 0.01; cone(x, z + d1, RED, 0.8); cone(x, z + d2, RED, 0.8); box(K, x + 0.14, y + 0.055, zm, 0.05, 0.09, 0.26, AL); duct(zm, AL); break; }   // (both into one plenum)
       case 8: cone(x, z, BLU, 1); K.box(x - 0.03, y, z + 0.11, 0.24, 0.2, 0.01, 0, AL, AL, false, IN); box(K, x - 0.03, y + 0.09, z + 0.085, 0.03, 0.02, 0.05, AL); duct(z, AL); break;   // (its heat shield, on a bracket)
-      case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 ? x + 0.44 : 0); break;   // (10: from the back of the cone, further ahead)
+      case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + 0.44 : 0);
+        if (n === 10 && !to) cyl(K, [x + 0.28, y + 0.1, z], [x + 0.22, y + 0.11, z * 0.7], 0.025, BLK); break;   // (10: the cone further ahead, on the pipe by a short hose)
       case 11: box(K, x, y, zb(0.2), 0.26, 0.12, 0.2, AL); if (to) pipe(zb(0.2), 0.12, 0.2, 0.035, AL); else cyl(K, [x + 0.13, y + 0.06, zb(0.2)], [x + 0.3, y + 0.08, z * 0.4], 0.035, AL); break;
       case 12: box(K, x, y, zb(0.24), 0.32, 0.15, 0.24, BLK); if (to) pipe(zb(0.24), 0.15, 0.24, 0.04, BLK); else cyl(K, [x + 0.16, y + 0.08, zb(0.24)], [x + 0.32, y + 0.08, z * 0.4], 0.04, BLK); break;
       case 13: cone(x, z, RED, 1); duct(z, CF, 0.04); break;
