@@ -92,6 +92,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - Lega in število grmov sta ista kot prej (iste žrebane številke); ploskev je približno toliko kot prej (krogla 20, zdaj 21; blazina 12 in 12).
   - Skupna `js/world-realizem8.js` ni spremenjena: proga poda svoj grm prek obstoječega `LOOK.grm`, obcestnim datotekam pa prek `chaseBt.bush`, samo med svojo gradnjo.
   - Oblika je **približek** po že navedenih virih; vrste grmov niso določene.
+  - Čas slike proti osnovi (15 parov, 300, 1.200, 2.500, 3.300, 3.700 m): NIZKA suho od −5,1 do +2,1 %, NIZKA dež od −1,4 do +3,3 %, SREDNJA suho od −1,2 do +1,2 %; do 212 klicev risanja in 1,03 milijona oglišč (osnova 1,02). NIZKA s cenejšimi sencami: cesta izrisana, 0 napak WebGL (suho, dež, zima).
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusno zavetišče ob startu, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 
