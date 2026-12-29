@@ -204,3 +204,12 @@
   const prev = LOOK.extra;
   LOOK.extra = (o) => { if (prev) prev(o); if (T) { build(o); if (!option()) mouthPosts(o); else World.ext.kanabaDan.posts = null; } };
 })();
+
+/* The last of the track's own hooks (docs/proge/kanaba.md, »Videz«): the shared roadside passes that chain this look after the track's files
+   (js/world-chase-bt7.js, -bt40, -bt78: ribs of limestone karst, cones of grass, soft round patches) find no free place here: the verge, the ground
+   and the plants by this road are the track's own. The test of a free place comes back in the last wrapper in js/world-kanaba.js. */
+(function () {
+  if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
+  const LK = World.api.PL_LOOK.kanaba, all = LK.extra;
+  LK.extra = function (o) { const r = all ? all.call(this, o) : undefined; if (o && o.excluded) { o.prosto = o.excluded; o.excluded = () => true; } return r; };
+})();

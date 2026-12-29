@@ -1050,5 +1050,5 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   };
 
   World.ext.hiva = (scene, tex, opts) => hvFoot(buildHiva(scene, tex, opts));
-  World.keep('hvClash', 'hiva'); World.keep('hvVerge', 'hiva');   // (both hold the whole built world: World.build frees them when another track is built)
+  World.keep('hvClash', 'hiva'); World.keep('hvVerge', 'hiva'); World.keep('hvZid', 'hiva');   // (all three hold the whole built world: World.build frees them when another track is built)
 })();

@@ -29,7 +29,7 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Stavbe ob cesti:** 203 obrisi OSM do 60 m; nizke pisane hiše z valovito pločevino, v središču zidane kolonialne stavbe.
 - **Zanimivosti do 60 m (OSM, odmik od ceste, L = zaliv, D = pobočje, metri dirke):**
   - trdnjava Santiago de la Gloria (w670927188, leto 1630), D, 42–56 m, ~1630 m (že modelirana);
-  - spodnja baterija (`city_wall`, w945302751 in w945302752), D, ~1580–1650 m dirke, 7–18 m od osi (že kot zid; popravljeno 23. 12.: prej zapisano »L, ~1450–1510 m«, to so bile koordinate x, ne metri dirke);
+  - spodnja baterija (`city_wall`, w945302751 in w945302752), D, ~1580–1650 m dirke, 7–18 m od osi (že kot zid; popravljeno 23. 12.: prej zapisano »L, ~1450–1510 m«, to so bile koordinate x, ne metri dirke; od 24. 12. vsak zid v enem kosu po celi črti OSM, prej ločeni kosi);
   - pomol (w670927178), L, 50 m, ~1550 m; razgledišče, D, 59 m, ~1630 m;
   - kraljeva carinarnica (w670927177, dve nadstropji, tloris 58 × 36 m; zgrajena 1630–34 kot hiša za kraljevo zlato), L, 41–55 m, ~1910 m;
   - osrednji trg in park, 22–24 m, ~1920 m;
@@ -46,9 +46,9 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 ## Dodelava 21. 12. (manjkajoče iz OSM)
 
 - **Hiše ostanejo, kot so bile** (odločitev uporabnika 21. 12.: možnost C, samo dodano iz OSM; nov videz z ločenimi okni, hodniki in pločevino ni sprejet).
-- **Dodano iz OSM** (`js/world-realizem15-portobelo.js`): peščeno parkirišče na zalivski strani prvega ovinka (w668843829, `surface=dirt` po dovozni cesti w668843826), betonske stopnice do trdnjave (w113896860), avtobusno postajališče (n5373764526: samo drog s prazno tablo, ker so nadstrešek, klop in koš označeni z »no«), mreža na igrišču za odbojko (w668708899).
+- **Dodano iz OSM** (`js/world-realizem15-portobelo.js`): peščeno parkirišče na zalivski strani prvega ovinka (w668843829, `surface=dirt` po dovozni cesti w668843826), betonske stopnice do trdnjave (w113896860; od 24. 12. povezane z robom asfalta: ravna betonska pot čez bankino, za ograjo stopnice), avtobusno postajališče (n5373764526: samo drog s prazno tablo, ker so nadstrešek, klop in koš označeni z »no«), mreža na igrišču za odbojko (w668708899).
 - **Ne rišemo:** kamniti most in tlakovana pot (w1258861071, w670927182), klopi in informacijska tabla v parku so znotraj ograje proge; tlakovani most w670927184 je za hišo ob robu obale; telovadnica na prostem nima vrisanih naprav.
-- **Približki:** širina stopnic 1,6 m, velikost in barva table, višina mreže. OSM vodi prvi potok čez parkirišče, zato je tam odprta struga.
+- **Približki:** zidova `city_wall` sta tam, kjer ju črta OSM pelje čez ograjo igre, premaknjena do ~2,6 m ven (1,05 m za ograjo), višina 1,1 m; prvi metri stopnic so ravna pot, ker rob trka ostane enak; širina stopnic 1,6 m, velikost in barva table, višina mreže. OSM vodi prvi potok čez parkirišče, zato je tam odprta struga.
 - Črta proge, ograje, robniki in fizika so nespremenjeni (`gravelAt`, `curbAt` prav tako).
 
 ## Dodelava 23. 12. (odgovori uporabnika)
@@ -101,7 +101,110 @@ Odgovora uporabnika (#1627): `portobelo-dodatne-hise` **2**, `portobelo-travnik`
 - **Testi:** `npm run test:related` 33 od 33. `perf.test.mjs` za progo pade že v drugi fazi: 422 tisoč oglišč (zdaj 423 tisoč) nad dovoljenimi 382 tisoč iz stare reference.
 - **Golden** (ni osvežen, naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
 - **Slike** (kamera za avtom, levo prej, desno zdaj): veja `slike/portobelo-faza-3`, `docs/slike/portobelo-faza-3/`: `hise-1960.webp`, `hise-2080.webp`, `hise-2700.webp`.
-- **Odprto:** stranski cesti pri 2041 in 2526 m sta v `stranske` še skrajšani pred nekdanjima dodatnima hišama; podaljšanje po OSM je mogoče ob naslednjem izvozu iz `tools/cesta/izvoz.py`. Viri: © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
+- **Stranski cesti pri 2041 in 2526 m** (popravljeno 24. 12.): prva se konča skoraj natanko tam kot v OSM (do 7 m razlike), drugo ustavi hiša iz OSM, ki stoji na njeni črti; podaljšati ni kaj. Viri: © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
+
+## Tretja faza, podaljšana proga (24. 12., veja `proge/portobelo-faza-3-2412`)
+
+Vsa proga prevožena s kamero za avtom na 50 m v obe smeri (dan), 1000–3800 m tudi v dežju in ponoči; novi del 2570–3880 m primerjan s svežim izvozom OSM (potoki, hiše, gozd, travnik, stranske ceste).
+
+- **Popravljeno, konci potokov:** voda se je za ograjo odrezala sredi trave (~150, 1140, 1990, 2240, 2605 in 3966 m). Zdaj teče do nizkega betonskega čela prepusta z odprtino. V OSM so tam prepusti (poti 1348398317, 1348398321, 1554289313), pri ~1990 in ~2240 m mostova ceste; čelo je tam poenostavitev, ker potok pod cesto zakriva prevozna bankina. Mera čela (debelina 30 cm, 25 cm nad robom struge) je **ocena**, vir ima samo lego. Čelo stoji na strani potoka, najmanj 0,8 m za ograjo, brez trka (`js/world-realizem15-portobelo.js`).
+- **Brez napake:** ograja pri 3300 in 3800 m, streha pri 1750 m, stranska cesta 3213 m, gozd in travnik na novem delu. V cesti ni ničesar, lukenj in lebdečih delov ni videti.
+- **Odločitvi uporabnika 24. 12.** (slike: `docs/slike/portobelo-faza-3-2412/`):
+  - `portobelo-cesta-2260` = **B, narejeno**: leva stranska cesta teče po OSM do konca (78 m, betonska, prej 16 m), široka 4,8 m (**ocena**, prej 9 m), brez napisa in stop črte. Samo videz (`stranske` v `js/tracks/portobelo.js`); zapora in ograja na ustju ostaneta. Slika pred/po: `cesta-2260.webp`.
+  - `portobelo-napis` = **A**: STOP ostane, dokler ni zanesljivega vira. Posredni viri navajajo, da je v Panami ALTO; besedila pravilnika (Decreto Ejecutivo 640 iz 2006) nisem mogel odpreti. Za ALTO bi bilo treba spremeniti vrstico Paname v `js/data/drzave.js` in dodati črko L v skupni `js/world-cesta.js`.
+- **Vožnja nespremenjena:** v `js/tracks/portobelo.js` je spremenjena samo ena stranska cesta (videz); `T.px`, `T.pz`, `T.hy`, `T.hd`, `T.bl`, `T.br` in normali prej in potem enaki (16 624 vrednosti).
+- **Risanje** (telefon 844×390): prej in potem 119 klicev (največ 134); oglišč prej 326 tisoč (največ 407 tisoč), potem 327 tisoč (408 tisoč). Meji 300 in 900 tisoč.
+- **Testi:** od 36 povezanih jih je 35 zelenih (`gfx`, `menu` in `fleet` vključeni). `world` pade samo na primerjavi z golden, `perf.test.mjs` pa na stari referenci (408 tisoč nad dovoljenimi 387 tisoč oglišči); oba enako padeta že na izhodišču veje.
+- **Golden** ni osvežen (naredi Združevanje): `tests/golden/proge/portobelo.json` (del `world`) in `tests/golden/perf.json` (`portobelo`).
+- **Viri:** © OpenStreetMap contributors (ODbL 1.0); novega vira ni.
+
+## Videz, bližje resničnosti (25. 12., veja `proge/portobelo-videz-2512` iz `popravek/portobelo-p307-2412`)
+
+- **Drevje** (`pbTreeGeo`): krošnje iz več listnatih skupkov neenake velikosti in zelene, osvetljene kot celota (prej ena ali dve veliki oglati grudi); dve vrsti gozdnega drevesa, visoko drevo z bledim deblom in široko ploščato krošnjo, palma s 13 usločenimi, na koncu povešenimi listi, podrast brez debla. Visokih dreves ob cesti je 66 manj (327 → 261): `js/world.js` (`treeGeo`) novo, bolj zeleno obliko šteje za drevo in jo ob cesti redči, stare ni; preostala drevesa imajo ista mesta, višine in širine. Vir: tropski deževni gozd z zaprto krošnjo 20–35 m (javni sloj višine krošenj), okoli 2800 mm dežja na leto.
+- **Strehe hiš ostanejo, kot so** (možnost 3, 23. 12.). Predlog pločevine v pasovih, brez dimnikov, je samo v commitu `7b4a23fd3` te veje in čaka na odločitev uporabnika (21. 12. pločevina ni bila sprejeta).
+- **Carinarnica**: polkrožni loki s svetlim kamnitim robom (prej stopničasti).
+- Meritve (844 × 390, NIZKA, sence): klici risanja 119 → 123 (največ 134 → 138), oglišča 327 → 428 tisoč (največ 408 → 580 tisoč); meja 300 klicev in 900 tisoč oglišč.
+
+## Videz, drugi krog (25. 12., veja `proge/portobelo-videz2-2512` iz `proge/portobelo-videz-2512`)
+
+- **Morje** je temno zelenomodro, brez svetlih vijugastih črt in brez valov, ki se lomijo (prej živo modro s svetlimi črtami skupne slike vode). Barva po jasnih posnetkih Copernicus Sentinel-2 L2A (ploščica 17PPL, 2023–2026): sredina zaliva okoli (13–33, 37–69, 38–78), zelena in modra enako močni, rdeča od tretjine do polovice. Zaliv je zaprt (OSM w671305572, `natural=bay`).
+- **Tla ob cesti**: bankina prehaja iz ozkega zemeljskega pasu ob asfaltu v travo okolice (prej en olivni odtenek do ograje); zaplate zemlje, trave in odpadlega listja imajo mehak rob (prej ostri večkotniki). Ocena videza, ne podatek iz vira.
+- **Igrišče in trga** (OSM): preperel siv beton in rjav tlak s fugami (prej skoraj bela plošča). Odtenek igrišča po Sentinel-2 (okoli 140, 130–150, 107–117); razmik fug je ocena.
+- **Pločniki stranskih ulic** pri 1908, 1947 in 2041 m, samo na straneh, ki jih označuje OSM (w338713122, w624771829, w557131801); širina 1,2 m je ocena. Pri 1803 m (w624771832) je pločnik v OSM, a hiše stojijo tik ob robu narisane ulice, zato zanj ni prostora. Glavna cesta v mestu pločnika nima (w745697233, w338713127: `sidewalk:both=no`), zato ga ni.
+- **Ostaja**: tlakovane ulice starega mesta (OSM `surface=unhewn_cobblestone`; igra jih riše asfaltne, vrsta podlage je v `js/tracks/portobelo.js` in skupni kodi), telovadno orodje na prostem (w668867044, naprave niso označene), klopi in tabla tik ob ograji, strehe in dimniki (odločitev uporabnika), skale (`d15-skale`).
+- Viri: © OpenStreetMap contributors (ODbL 1.0); vsebuje spremenjene podatke Copernicus Sentinel (2023–2026), uporabljene samo za izbiro barv.
+- **Meritve** (844 × 390, NIZKA, sence): klici risanja 123 (največ 138), kot prej; oglišča 428 → 431 tisoč (največ 580 tisoč, kot prej); meja 300 klicev in 900 tisoč oglišč. Potek, širine in fizika so nespremenjeni. Golden (`world`, `perf`) osveži Združevanje.
+
+## Videz, tretji krog (25. 12., veja `proge/portobelo-videz3-2512` iz `proge/portobelo-videz2-2512`)
+
+- **Tlakovane ulice starega mesta** pri 1803, 1908 in 1947 m: kamen namesto asfalta (OSM `surface=unhewn_cobblestone`), od roba glavne ceste do konca narisane ulice; v dežju potemnijo. Tekstura tlaka je skupna (`World.api.saCobble`, narisana v igri); velikost (~16 cm) in odtenek kamnov sta oceni, OSM pove samo vrsto podlage. Napis STOP ostane (`portobelo-napis`, A).
+- **Ulica pri 2260 m** je siv beton (OSM `surface=concrete`), **dovoz pri 222 m** rjava zemlja (OSM `surface=dirt`); prej oba svetel makadam. Odtenka sta oceni. Dovoz pri 1580 m (`compacted`) ostane, kot je; pri 2432, 2462, 2491, 2526 in 3213 m podlaga v OSM ni označena.
+- **Ostaja**: krak obzidja v mestu pri 2300 m (OSM w744925773, veja proti x 2168,8, z −705,1; v podatkih proge ga ni), telovadno orodje (w668867044, naprave niso označene), klopi (n6262245993, n6262245992) in tabla (n13233752536) tik ob ograji ali pred njo, pločnik pri 1803 m (ni prostora). Odločitve uporabnika: drevje, strehe in dimniki, loki carinarnice, skale.
+- Viri: © OpenStreetMap contributors (ODbL 1.0).
+- **Meritve** (844 × 390, NIZKA, sence): šest vzorcev kroga (`tools/obremenitev.mjs`), prej → potem v isti seriji: klici risanja povprečno 130 → 130, največ 148 → 149; oglišča povprečno 455 → 454 tisoč, največ 597 → 597 tisoč; meja 300 klicev in 900 tisoč oglišč. Mejo oglišč v testu `perf` proga presega že od prej (drevje)., širine in fizika so nespremenjeni. Golden (`world`, `perf`) osveži Združevanje.
+
+## Manj oglišč (26. 12., K551, veja `proge/portobelo-zamain-2612` iz `main`; videz iz `proge/portobelo-videz3-2512`, drevje A)
+
+- **Drevje** (`js/world-portobelo.js`): ploskve listnatih skupkov, obrnjene v notranjost krošnje, niso več narisane; gozdna drevesa nad 18 m za ograjo imajo preprostejšo krošnjo (okoli 100 namesto 184–223 ploskev), nad 34 m jih stoji 55 %, vsako 1,32-krat širše (`FAR_T`). Do 18 m od ograje ostanejo vsa drevesa na svojih mestih, enako posamezna drevesa iz OSM.
+- **Meritve** (`perf.test.mjs`, 844 × 390, NIZKA, sence): oglišča povprečno 438 → 372 tisoč, največ 589 → 460 tisoč (meja testa 478 tisoč, referenca ostane); klici največ 138 → 138.
+- **Vidna razlika**: krošnje v daljavi so malo preprostejše, posamezno gozdno drevo dlje od ceste manjka (npr. ob modri hiši pri 93 % kroga). Potek, širine, višine in podlaga so enaki kot na `main`; v datoteki proge se razlikuje samo `stranske` (videz stranskih ulic).
+
+## Videz, peti krog (26. 12., K646, veja `proge/portobelo-videz5-2612`)
+
+Spremenjena sta samo `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js`; novejše pred starejšim.
+
+- **Obala brez peska:** svetel peščen pas (do 22 m) je odstranjen; zelenje sega do vode, ob vodni črti je ozek temen moker rob (do 9 m). Vir: OSM ob progi nima `natural=beach`, `sand` ali `shingle`, samo `natural=coastline` (w862898929, w12413416; © OpenStreetMap contributors, ODbL 1.0); temna vulkanska kamnina polotoka po povzetku EGU General Assembly 2012, EGU2012-7968 (CC BY 3.0). Širina in odtenek roba sta oceni.
+- **Ruševine in zunanji zidovi trdnjave iz blokov:** namesto gladkih enobarvnih kvadrov zidani bloki koralnega kamna v različnih tonih, vrh neraven in razpadel (ruševine) oziroma obrabljen (zidova, 0,95–1,3 m; prej 1,1 m). Vir: OSM `building=ruins` (w995989104, w995991933, w995999566) in `city_wall` (w945302751, w945302752; ODbL 1.0); koralni kamen po javnem opisu UNESCO WHC 135 (samo dejstvo, brez prevzetega besedila ali slik). Višine, velikost blokov in toni so ocena.
+- **Mestni zid pri ~2300 m** (OSM w744925773, © OpenStreetMap contributors, ODbL 1.0): narisan je manjkajoči krak proti vzhodu (61 m, do n6973447948) in odprt vhod (n6973447934, prej zazidan). Širina vhoda (3 m), stebrička in višina (1,5 m) so ocena. Zid stoji za ograjo igre, zato je do 4,8 m od črte na zemljevidu. S tem ne veljata več zapisa zgoraj, da kraka ni v podatkih proge in da ostaja nenarisan (točke zidu so v `js/world-portobelo.js`).
+- **Meritve** (844 × 390, NIZKA): `tools/obremenitev.mjs`, najvišji vzorec: klici 148 → 148, oglišča 467,9 → 474,6 tisoč; `perf`, izmerjeno povprečno / največ: klici 125 / 138, oglišča 377 / 460 tisoč; meja testa za največ je 151 klicev in 478 tisoč oglišč. Meje niso spremenjene.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
+
+## Videz, šesti krog (26. 12., K703, veja `proge/portobelo-videz6-2612` iz `proge/portobelo-videz5-2612`)
+
+Spremenjena sta `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js`. Vir vseh ulic: © OpenStreetMap contributors (ODbL 1.0), izvoz 26. 12. 2026. Hiše starega mesta so prej stale na sami travi; zdaj so med njimi ulice z zemljevida, do 62 m od ceste (`ULICE`).
+
+- **Ulice ob cerkvi in trgu** (1850–2085 m, L): asfalt (w744927422, w624771823, w338542032, w30741516, w624771824, w624771825, w744632081, w744632082, w604025448), tlakovci (w604025449).
+- **Tlakovane ulice starega mesta** (1810–1885 m, L; `unhewn_cobblestone`): w624771832, w624771831, w338713003, w624771830, pešpot w670927185.
+- **Betonska ulica za hišami** (1610–1800 m, L; `concrete`): w338713127, w338713002, w1437021093 in dovoza w744632084, w744632086.
+- **Dovozi**: zemeljska pot ob cerkvi (w744632080, `dirt`), dovozi pri 2405, 2435 in 2460 m (w604025441–w604025443; podlaga ni označena, risani so kot drugi taki dovozi).
+- **Štirje stebri z lučmi** ob igrišču (w668708896, `lit=yes`; 1880 m, D). Število, mesta in višina (9 m) so ocena.
+- **Pločniki** ob novih ulicah samo na straneh iz OSM in kjer je prostor (217 m; širina 1,2 m je ocena).
+- **Približki**: širine v OSM niso označene (ulice 4,8 m, dovozi in poti 2,4–3 m; ob hiši ožje), odtenki so ocena. Ulice stojijo vsaj 0,8 m za ograjo in nimajo trkov. Nekaj grmov ob ograji stoji drugje, ker se je premaknil njihov naključni niz.
+- **Slepi konci za ograjo** (približek): tri poti se v OSM priključijo na glavno cesto, v igri pa se začnejo šele za ograjo, brez priključka; vse levo:
+  - ~2000 m: w744927422 (18 m, skupno vozlišče n6973367079 z glavno cesto w745697233); skoraj vsa leži pred ograjo, zato je konec ulice ob cerkvi vidno prirezan ~2 m za ograjo;
+  - ~1735 m: dovoz w744632084 (n6969191203 na glavni cesti w238396991), začne se ~2–3 m za ograjo. Sosednji w744632086 se v OSM konča na tlakovani ulici w624771832, ne na glavni cesti;
+  - ~2405 m: dovoz w604025441 (n5732396459 na glavni cesti w884885391), začne se ~1–2 m za ograjo.
+- **Vidnost** (neodvisni pregled 26. 12.): pri ~2000 m so kosi pločnika kratki in prekinjeni; pri 1650 in 2450 m je razlika proti petemu krogu komaj vidna.
+- **Ni narisano**: preostanki treh poti, ne cele poti: w744927421 (v OSM 11 m; za ograjo ostanejo ~4 m), w338713001 (15 m; do 62 m od ceste ~7 m) in w604025445 (67 m; prvih ~15 m je narisanih kot stranska cesta pri 2526 m, naprej so v igri na njej hiše); mostiča w670927184 in w1258861071, pot w668843826 pri 135–155 m, ploščad w744632087 (podlaga ni označena).
+- **Meritve** (844 × 390, NIZKA, sence): `tools/obremenitev.mjs`, najvišji vzorec, prej → potem: klici 148 → 150, oglišča 474,6 → 482,9 tisoč. `perf`, izmerjeno povprečno / največ: klici 125 / 140, oglišča 379 / 458 tisoč; meja testa za največ je 151 klicev in 478 tisoč oglišč (referenca 133 in 416 tisoč v `tests/golden/perf.json`; `tests/browser/perf.test.mjs`: × 1,1 + 5 oziroma × 1,1 + 20 tisoč). Meje niso spremenjene.
+- **Preizkus** `tests/portobelo-obzidje.test.js`: trije preizkusi (stopnice, pločniki, tlak) so že prej padali, ker `tests/lib/svet.js` naloži datoteko proge za `js/world-realizem15-portobelo.js`, ki jo ovije. Test jo zdaj naloži sam; dodana sta dva preizkusa novih ulic (9 od 9).
+- **Odprto za uporabnika**: OSM ima na glavni cesti do ~1945 m `lane_markings=no` (w238396991), igra pa po odločitvi 4. 12. dvojno rumeno črto po vsej progi. Nespremenjeno.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
+
+## Videz, sedmi krog (27. 12., K780, veja `proge/portobelo-videz7-2712` iz `proge/portobelo-videz6-2612`)
+
+Spremenjeni so `js/tracks/portobelo.js` (samo `stranske`, za videz), `js/world-portobelo.js`, `js/world-realizem15-portobelo.js` in `tests/portobelo-obzidje.test.js`. Potek, višine, širine in fizika so enaki. Vir poti in potokov: © OpenStreetMap contributors (ODbL 1.0).
+
+- **Priključki na glavno cesto** pri 1737 m (w744632084), 1996 m (w744927422) in 2402 m (w604025441), vsi levo: poti iz šestega kroga se zdaj začnejo na glavni cesti v svojem vozlišču OSM in imajo zaporo kot druge stranske ceste. Prej so se slepo končale za ograjo.
+- **Še slep konec**: betonska ulica w338713127 (~1607 m, L). Po priključku teče kakih 90 m tik ob ograji igre, zato je stranska cesta tam ne more prečkati.
+- **Potoki**: rob vode in brežin je nepravilen, brežine so nižje in zemeljske, s šopi trave in kamni; čelne stene prepustov so nižje, ožje in mahovnate. Potok w1348398312 ima čelno steno tudi na začetku.
+- **Parkirišče** pri ~130 m: dva para kolesnic, pet plitvih luž, trava ob robu; dovoz pri 222 m se konča tik za robom parkirišča.
+- **Popravek po pregledu K799** (K831): dovoza pri 222 m (parkirišče) in 1737 m (betonska ulica) se končata v svoji barvi (`stranske`, konec 1), brez temno zelenega prehoda v travo čez parkirišče oziroma beton.
+- **Pločniki** ob ulicah samo v kosih, dolgih vsaj ~6 m (prej kratki prekinjeni kosi); tlak trgov ima bolj različne plošče.
+- **Trata** ob cesti ima obrabljene in bolj suhe lise.
+- **Cerkev** (w604025451): vrata in okna s polkrožnim vrhom, visoka okna ob straneh. S kamere za avtom pri 1965 in 2125 m se ne vidi.
+- **Ocena, ne podatek**: število, mere in lega oken in vrat cerkve, luže, kolesnice, kamni, šopi in lise (OSM jih ne opisuje).
+- **Meritve** (844 × 390, NIZKA, sence), prej → potem: `tools/obremenitev.mjs`, najvišji vzorec: klici 150 → 150, oglišča 482,9 → 490,5 tisoč; `perf` potem, povprečno / največ: klici 125 / 140, oglišča 383 / 462 tisoč (meja 151 in 478 tisoč, nespremenjena).
+- **Čas sličice** (NIZKA, avto stoji, mediana, programsko risanje v oblaku, dve meritvi v obratnem vrstnem redu), prej → potem: 130 m 85,7 in 86,7 → 88,0 in 86,8 ms; 1975 m 78,3 in 80,1 → 84,2 in 83,1 ms; 2405 m 94,5 in 89,7 → 89,2 in 90,4 ms; 2590 m 69,6 in 68,1 → 71,8 in 68,1 ms. Pri 1975 m je približno 4–7 % več, drugod v okviru raztrosa.
+- **Pohitritev** (28. 12., K1030, `js/world-portobelo.js`): edini vzrok, da je bila proga počasnejša od `main`, so bile finejše krošnje. Drevje je zdaj razdeljeno na kose po 128 m namesto 256 m (NIZKA: samo gozdna drevesa, vrsti 1 in 5), zato se zunaj slike in v sencah riše manj ploskev. Vsa drevesa in sence ostanejo, kot so bila.
+- **Meritve proti `main`** (88f0078; 480 × 270, kamera 1,4, avto stoji, mediana 15 parov, programsko risanje v oblaku; raztros nekaj odstotkov), 2550 / 3050 / 3350 / 3450 m, v odstotkih:
+  - suho: visoko −0,6 / −1,8 / 1,7 / −2,1; normalno 4,8 / 3,7 / 3,5 / 6,0; visoko s cenejšimi sencami 4,9 / 2,5 / 5,1 / 5,7; normalno s cenejšimi sencami 4,7 / 2,8 / 4,8 / 6,7; SREDNJA 3,1 / −0,6 / 2,0 / 3,6; NIZKA 6,1 / 2,6 / 2,0 / 5,0;
+  - dež: visoko −0,6 / −4,5 / 2,6 / −2,1; normalno 2,7 / 4,7 / 4,9 / 1,2; visoko s cenejšimi sencami 3,6 / 5,4 / 4,6 / 8,6; normalno s cenejšimi sencami 6,1 / 7,6 / 2,8 / 8,5; SREDNJA 5,6 / −0,4 / 3,2 / 8,1; NIZKA 5,7 / 3,9 / 1,3 / 5,7;
+  - cela proga na 100 m (suho, samo 5 parov): normalno s cenejšimi sencami do 8,1; SREDNJA do 10,0 (2050 m); NIZKA do 11,4 (2550 m; s 15 pari 6,1).
+- **`perf` po pohitritvi**, povprečno / največ: klici 132 / 146 (meja 151), oglišča 378 / 468 tisoč (meja 486 tisoč). Na VISOKI (normalno, cenejše sence) jih je pri 3350 m 174 (prej 150, `main` 128), največ 256 pri 50 m (prej 249, `main` 242).
+- **Preizkus** `tests/portobelo-obzidje.test.js`: ulic je 14 namesto 15, ker je dovoz w744632084 zdaj v celoti stranska cesta.
+- **Rdeč test do uskladitve skupne datoteke**: `tests/browser/ograje.test.mjs`, 7 vzorcev (od vzorca 927, L): v ustjih novih priključkov ni več ograje, `js/data/ograje.js` pa jo še ima. Datoteka je skupna in ustvarjena; uskladi jo `node tools/trki/barkind.mjs portobelo --zapisi`. Trk se zaradi tega ne spremeni, ker mesto brez ograje v fiziki velja za beton kot doslej.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 

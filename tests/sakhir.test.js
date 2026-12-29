@@ -150,6 +150,7 @@ const boxPast = (x, z, L, W, deg) => Math.min(...corners(x, z, L, W, deg).map(([
   check('scenery: 250 or more street lamps (OSM) by the service roads, nine in ten of them past the barriers', sk.lamp.length / 2 >= 250 && lOut >= 0.9 * sk.lamp.length / 2, `${sk.lamp.length / 2} lamps, ${lOut} past the barriers`);
   // the concrete along the track (wallS of the look in js/world-sakhir.js, read from the source: the world needs a browser)
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-sakhir.js'), 'utf8'), runs = (k) => JSON.parse(new RegExp(k + ': (\\[\\[.*\\]\\]),').exec(src)[1]);
+  check('Bahrain has no snow and no autumn leaves: the world painted for every season itself, rain in winter (noSnow, ownSeason)', /out\.noSnow = true; out\.ownSeason = true;/.test(src));
   const W = runs('wallS'), N = runs('netS'), sum = W.reduce((a, w) => a + w[1] - w[0], 0);
   const apart = (r) => r.every((w, i) => r.every((v, j) => i === j || v[2] !== w[2] || v[1] <= w[0] || v[0] >= w[1]));
   check('scenery: the concrete walls along the track (OSM) 3.5-4 km, each run on the lap, none over another on its side', sum > 3500 && sum < 4000 && [...W, ...N].every(w => w[0] >= 0 && w[1] > w[0] && w[1] < T.len && Math.abs(w[2]) === 1) && apart([...W, ...N]),
