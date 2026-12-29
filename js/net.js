@@ -100,7 +100,10 @@ const Net = (function () {
   // a friend's connection is gone (quiet: the game knows already, the friend said goodbye). The host's room stays open for someone new
   function lost(id, why, quiet) {
     unlink(id);
-    if (!links.size) { clearTimers(); retryT = null; }
+    if (!links.size) {
+      clearTimers(); retryT = null;
+      if (quick && role === 'host' && waiting && !paired && slot) { const p = peer; later(() => relook(p), RELOOK); }   // (alone again on a later place: the look back at the earlier ones went with the timers)
+    }
     if (role === 'host' && !paired && peer && (peer.disconnected || peer.destroyed)) serverLost(peer, 'network');   // (its code back on the server)
     if (!quiet) emit('lost', why, id);
   }

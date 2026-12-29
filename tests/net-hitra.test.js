@@ -10,12 +10,13 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 // the clock: timers in order, moved by run()
 let clock = 0, seq = 0; const jobs = new Map();
-const at = (fn, ms, every) => { const id = ++seq; jobs.set(id, { fn, t: clock + Math.max(0, ms || 0), every, id }); return id; };
+const at = (fn, ms, every, ph) => { const id = ++seq; jobs.set(id, { fn, t: clock + Math.max(0, ms || 0), every, id, ph }); return id; };
 const run = (ms) => {
   const end = clock + ms;
   for (;;) {
     let j = null; for (const x of jobs.values()) if (x.t <= end && (!j || x.t < j.t || (x.t === j.t && x.id < j.id))) j = x;
     if (!j) break;
+    if (j.ph && j.ph.busy > j.t) { j.t = j.ph.busy; continue; }   // (a busy phone's own timers wait too, and come before the words that waited)
     clock = Math.max(clock, j.t); if (j.every) j.t = clock + j.every; else jobs.delete(j.id);
     j.fn();
   }
@@ -74,7 +75,7 @@ function world() {
     }
     const win = { Peer, RTCPeerConnection() { }, addEventListener() { } };
     ph.net = new Function('window', 'document', 'performance', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Peer', src + '\nreturn Net;')(
-      win, { addEventListener() { }, hidden: false }, { now: () => clock }, (f, ms) => at(f, ms), (f, ms) => at(f, ms, ms), (id) => jobs.delete(id), (id) => jobs.delete(id), Peer);
+      win, { addEventListener() { }, hidden: false }, { now: () => clock }, (f, ms) => at(f, ms, 0, ph), (f, ms) => at(f, ms, ms, ph), (id) => jobs.delete(id), (id) => jobs.delete(id), Peer);
     ph.tap = () => ph.net.quickMatch('1', (t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t));
     ph.room = () => ph.net.host((t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t)); ph.join = (c) => ph.net.join(c, (t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t));
     ph.is = () => `${ph.net.role} ${ph.net.ids.length} (${ph.ev.join(', ')})`;
@@ -130,6 +131,28 @@ for (const s of [5, 7, 11, 13]) {
   C.tap(); run(3000); check('... and the next one finds it', met(A, C) && !errs(A, C), `${A.is()} / ${C.is()}`); }
 { const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.room(); run(2000); A.busy = clock + 4000; B.join(A.net.code); run(1000); B.net.close(); run(20000);
   check('the same in a private room: the host is still there, no error', !errs(A) && A.net.role === 'host' && !!A.net.code, A.is()); }
+
+// 8. a friend is there and the phone itself is busy (a track's build; the other one waits for it: hold): after it its own tick comes before
+// the words that waited. It does not hang up on the friend; one who is really gone is still let go
+for (const [who, s] of [['host', 9], ['host', 12], ['host', 25], ['guest', 12]]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.tap(); run(2000); B.tap(); run(5000);
+  const X = who === 'host' ? A : B, Y = X === A ? B : A, before = met(A, B);
+  Y.net.hold((s + 5) * 1000); X.busy = clock + s * 1000; run((s + 20) * 1000);
+  check(`the ${who} busy for ${s} s itself: the friend is still there`, before && met(A, B) && !A.ev.includes('lost') && !B.ev.includes('lost'), `${A.is()} / ${B.is()}`);
+}
+for (const s of [0, 12]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.tap(); run(2000); B.tap(); run(5000);
+  const before = met(A, B); B.busy = Infinity; A.busy = clock + s * 1000; run((s + 14) * 1000);
+  check(`the friend gone without a word${s ? `, the host busy for ${s} s then` : ''}: let go within 14 s`, before && A.ev.includes('lost') && !A.net.ids.length, A.is());
+}
+
+// 9. one waits on the second place (a leftover on the first), a friend comes and goes, the leftover is gone: the next one, on the first
+// place now, and the one who waits still meet
+for (const gap of [1, 8, 30]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'), C = W.phone('C'); W.leftover(0); A.tap(); run(8000); B.tap(); run(8000);
+  const before = met(A, B); B.net.close(); run(gap * 1000); W.ids.delete('apex-racing-dirkaska-q1-0'); C.tap(); run(30000);
+  check(`a friend came to the second place and left, the first is free ${gap} s later: the next one meets the one who waits`, before && met(A, C) && !errs(A, C), `${A.is()} / ${C.is()}`);
+}
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
