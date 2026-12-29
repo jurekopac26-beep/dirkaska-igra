@@ -441,6 +441,13 @@
   const WOODG = [0.58, 0.54, 0.48];   // (weathered timber: the snow fences, the tables)
 
   // a row of windows along a wall (u from -L/2 to L/2 at v, the face out at side sd), at y
+  // on the slope's side the schist storey stands metres out of the ground: the cellar's small windows in it, a row a storey, where the wall is that high
+  // (atU(w, v): w along the length, v across; atV(w, u): the end walls)
+  function cellar(g, L, W, ang, y0, atU, atV) {
+    for (const [cl, half, a2, f] of [[L, W / 2, ang, atU], [W, L / 2, ang + Math.PI / 2, atV]]) for (const sd of [-1, 1]) for (let q = 1; q < 3; q++) { const yy = y0 + 1.0 - q * 2.7, n = Math.max(1, Math.floor((cl - 1.5) / 3.4));
+      for (let k = 0; k < n; k++) { const w = (k + 0.5) / n * (cl - 1.5) - (cl - 1.5) / 2, [wx, wz] = f(w, sd * (half + 0.04)), [gx, gz] = f(w, sd * (half + 0.6)); if (yy < Math.max(caGround(wx, wz), caGround(gx, gz)) + 0.7) continue;
+        box(g, wx, yy, wz, 0.9, 0.8, 0.08, a2, WIN, null, true); box(g, wx, yy - 0.14, wz, 1.15, 0.14, 0.2, a2, CONC, null, true); st.cellar = (st.cellar || 0) + 1; } }
+  }
   function windows(g, at, ang, L, v, y, h, w, step, col) {
     const n = Math.max(1, Math.floor(L / step));
     for (let k = 0; k < n; k++) { const [x, z] = at((k + 0.5) / n * L - L / 2, v); box(g, x, y, z, w, h, 0.08, ang, col, null, true); }
@@ -470,6 +477,7 @@
       const atU = (a, b) => at(p.u + a, p.v + b), atV = (a, b) => at(p.u + b, p.v + a);
       for (let k = 0; k <= p.n; k++) { const yy = y0 + (k ? 3.0 + (k - 1) * 2.8 + 0.8 : 1.0), wh = k ? 1.3 : 1.0;
         for (const sd of [-1, 1]) { windows(g, atU, ang, p.L - 1.5, sd * (p.W / 2 + 0.04), yy, wh, 1.1, 2.6, WIN); windows(g, atV, ang + Math.PI / 2, p.W - 1.5, sd * (p.L / 2 + 0.04), yy, wh, 1.1, 2.6, WIN); } }
+      cellar(g, p.L, p.W, ang, y0, atU, atV);
       if (!p.n || rl < 8) continue;
       const sd = along ? Math.sign(lv - p.v) || 1 : Math.sign(lu - p.u) || 1;   // (the balconies: on the eave side to the lake)
       for (let k = 1; k <= p.n; k++) { const yf = y0 + 3.0 + (k - 1) * 2.8;
@@ -552,12 +560,13 @@
       }
       // the plinth: schist, down to the lowest corner
       box(gS, b.x, lo - 0.5, b.z, L, y0 - lo + 1.1, W, b.ang, STONE, null, true);
-      const yT = y0 + 0.6;
+      const yT = y0 + 0.6, atE = (w, u) => at(u, w); if (det) cellar(g, L, W, b.ang, y0, at, atE);
       if (what === 'annex' || what === 'rescue') {   // two storeys of plaster, window bands, a low tin roof
         const nS = 2, H = 2.9 * nS, wall = vary(PLASTER[Math.floor(RL() * PLASTER.length)], RL, 0.03);
         box(g, b.x, yT, b.z, L, H, W, b.ang, wall, null, true);
         if (det) for (let k = 0; k < nS; k++) { const yy = yT + 0.9 + k * 2.9;
           for (const v of [-W / 2 - 0.04, W / 2 + 0.04]) windows(g, at, b.ang, L - 1, v, yy, 1.3, 1.2, 2.6, WIN);
+          for (const u of [-L / 2 - 0.04, L / 2 + 0.04]) windows(g, atE, b.ang + Math.PI / 2, W - 1, u, yy, 1.3, 1.2, 3.4, WIN);   // (the end walls too)
           if (what === 'rescue' && k === 0) { const [x, z] = at(0, W / 2 + 0.05); box(g, x, yT, z, 3.0, 2.8, 0.1, b.ang, [0.62, 0.6, 0.58], null, true); } }   // (the rescue's garage door)
         box(g, b.x, yT + H - 0.35, b.z, L + 0.1, 0.35, W + 0.1, b.ang, vary(TIMBER[0], RL, 0.04), null, true);   // (the eaves' timber band)
         gable(g, b.x, yT + H, b.z, L + 1.0, W + 1.2, Math.min(wl, 14) * 0.22, b.ang, tin, wall);
@@ -765,7 +774,7 @@ ${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md
 ${mid ? `		vec4 a = texture2D( bgT, mix( q, rk * 0.2, uq ) ), s = a, b = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
 ` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), b = texture2D( bgT, mix( q + sl, rb, uq ) ), S = mix( vec4( 0.35, 0.29, 0.54, 0.5 ), b, uq );
-`}`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.52, 0.74, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.42, 0.385, 0.29 ), 0.8 * bgW * g ); }
+`}`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.4, 0.62, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.4, 0.38, 0.325 ), 0.85 * bgW * g ); }
 		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
 		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
 ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0.5 ? 0.0 : ' : 'step( 0.5, bgS.z ) * '}smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
@@ -780,7 +789,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
 		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn ); `}bgR *= 1.0 - sn;
-		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
+		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
     const key = m.customProgramCacheKey(), prev = /^sled/.test(key) ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
@@ -796,6 +805,9 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
       { const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);
         if (own) { if (!m.transparent && !m.alphaTest) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); }
         else if (mean) sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = /, '\tdiffuseColor.rgb *= ' + mean[1] + ';\n#if 0\n  vec4 pkT = '); }
+      // (winter: the earth and dust that js/world-prehod.js lays along the asphalt's rim, bleached pink by the shared winter: under the snow the plough threw there)
+      if (own) sh.fragmentShader = sh.fragmentShader.replace('#include <specularmap_fragment>', `	if ( bgW > 0.5 && bgD > 0.5 && bgD < 2.6 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.755, 0.8 ) * ( 0.7 + 0.45 * zl ), smoothstep( 0.02, 0.09, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ) * ( 1.0 - smoothstep( 1.8, 2.6, bgD ) ) ); }
+#include <specularmap_fragment>`);
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
       // the light: the sun a little warm (not on the winter's snow), the sky's a little blue and only as much of it as the place sees (shade() below; bgA missing: open)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgA;\nvarying float vBgA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBgA = bgA;');
@@ -901,6 +913,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
      little lighter; along the foot of a cut and under the barrier the narrow dark of the corner. One number per vertex (bgA: the part of the sky
      covered), worked out once when the world is built: nothing more to draw ---- */
   function shade(root, mats) {
+    const BED = new Map(), NIC = new Map();
     const g = API.VR.G, Q = 4, W = Math.ceil(g.nx * API.VRC / Q) + 1, N = Math.ceil(g.nz * API.VRC / Q) + 1, H = new Float32Array(W * N).fill(NaN), S = new Float32Array(W * N).fill(NaN);
     const at = (i, j) => { i = i < 0 ? 0 : i >= W ? W - 1 : i; j = j < 0 ? 0 : j >= N ? N - 1 : j; const k = j * W + i; return H[k] === H[k] ? H[k] : (H[k] = caGround(g.x0 + i * Q, g.z0 + j * Q)); };
     const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], LEN = [0, 1].map(d => [1, 3, 7, 16].map(r => d ? Math.max(1, Math.round(r * 0.71)) : r)), y5 = new Float64Array(8);   // (all of it on the grid's own nodes: each height is read once)
@@ -912,8 +925,12 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     // (between the four nodes round it, those at its own height first: the edge of a wall does not take the dark of its foot, nor does a verge that stands over the terrain)
     const sky = (x, y, z) => { const a = (x - g.x0) / Q, b = (z - g.z0) / Q, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j; let s = 0, w = 0;
       for (let k = 0; k < 4; k++) { const p = k & 1, q = k >> 1, n = node(i + p, j + q), up = y - at(i + p, j + q), e = (0.02 + (p ? u : 1 - u) * (q ? v : 1 - v)) / (0.5 + Math.abs(up)); s += (n > 0 ? n * Math.max(0, Math.min(1, 1.6 - up * 0.6)) : n) * e; w += e; } return s / w; };
-    root.traverse(o => { if (!o.isMesh || !mats.has(o.material) || o.geometry.attributes.bgA) return; const p = o.geometry.attributes.position, a = new Int8Array(p.count);
-      for (let k = 0; k < p.count; k++) { const w = Math.max(-0.12, Math.min(0.45, 1.2 * sky(p.getX(k), p.getY(k), p.getZ(k)))); a[k] = Math.round(w * 127); st.shade = Math.max(st.shade || 0, w); st.shaded = (st.shaded || 0) + (w > 0.25 ? 1 : 0); }
+    // (the gully beside the bridge at 3532 m, in the bridge's and the bank's shadow all day: a black hole in the green slope from the road. Its bed is the
+    // torrent's grey rubble, and the concrete and the rock round it throw some light into it)
+    const bed = (x, y, z) => { const d = Math.hypot(x + 43, z - 487); if (d > 13) return 0; const v = vrNear(x, z); return v.i < 0 ? 0 : Math.max(0, Math.min(1, (T.hy[v.i] - y - 1.2) / 1.6)) * Math.min(1, (13 - d) / 6); };
+    root.traverse(o => { if (!o.isMesh || !mats.has(o.material) || o.geometry.attributes.bgA) return; const p = o.geometry.attributes.position, a = new Int8Array(p.count), C = o.geometry.attributes.color;
+      for (let k = 0; k < p.count; k++) { const q = bed(p.getX(k), p.getY(k), p.getZ(k)); if (q <= 0) continue; BED.set(o.geometry, (BED.get(o.geometry) || new Map()).set(k, q)); st.bed = (st.bed || 0) + 1; if (C) C.setXYZ(k, C.getX(k) + (0.3 - C.getX(k)) * 0.8 * q, C.getY(k) + (0.31 - C.getY(k)) * 0.8 * q, C.getZ(k) + (0.275 - C.getZ(k)) * 0.8 * q); }
+      for (let k = 0; k < p.count; k++) { const q = (BED.get(o.geometry) || NIC).get(k) || 0, w = Math.max(-0.12, Math.min(0.45, 1.2 * sky(p.getX(k), p.getY(k), p.getZ(k)))) * (1 - q) - 0.65 * q; a[k] = Math.round(w * 127); st.shade = Math.max(st.shade || 0, w); st.shaded = (st.shaded || 0) + (w > 0.25 ? 1 : 0); }
       o.geometry.setAttribute('bgA', new THREE.BufferAttribute(a, 1, true)); });
   }
 
@@ -1240,6 +1257,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     const liftOf = (x, z) => { const a = vrDist(x, z); return Math.max(top(x, z), rim && a < 24 ? fill(x, z) : -1e9) + (a > 20 ? 0.08 : a > T.w + 1.5 ? 0.17 : 0.06); };
     const dip = (x, z, u, v) => { const h = liftOf(x, z), a = liftOf(x - u, z - v) - h, b = h - liftOf(x + u, z + v); return Math.abs(a) < Math.abs(b) ? a : b; };   // (the gentler side's slope: at a lip the sheet's own, not the bank's behind it)
     const segs = (L, x, z) => { let best = 1e9; for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-9))); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
+    const segsP = (F, x, z) => { let best = 1e9; for (const q of F) best = Math.min(best, segs(q, x, z)); return best; };
     const cut = (p, k, v, sg) => {   // (Sutherland-Hodgman against one side of a cell)
       const r = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[k] - v) * sg, db = (b[k] - v) * sg; if (da >= 0) r.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
     const sheet = (poly, aisle) => {
@@ -1250,11 +1268,12 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
           p.push([x, z]); } }
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       rim = aisle && vergeAt ? [...p.flat(), ...p[0]] : null;
+      const free = []; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; if (vrDist(a[0], a[1]) > E + 0.35 || vrDist(b[0], b[1]) > E + 0.35) free.push([...a, ...b]); }   // (the outline away from the asphalt: there the gravel runs out into the turf, pathMat's kind 3)
       const C = API.VRC, G = P.G, cell = (ax, az, c) => {
         let q = cut(cut(cut(cut(p, 0, ax, 1), 0, ax + c, -1), 1, az, 1), 1, az + c, -1); q = q.filter((v, i) => { const w = q[(i + 1) % q.length]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-3; });
         if (q.length < 3) return;
         const v0 = B.pos.length / 3;
-        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; B.nor.push([B.pos.length / 3, dip(x, z, 0.8, 0), 0.8, dip(x, z, 0, 0.8)]); B.pos.push(x, liftOf(x, z), z); B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
+        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; B.nor.push([B.pos.length / 3, dip(x, z, 0.8, 0), 0.8, dip(x, z, 0, 0.8)]); B.pu[B.pos.length / 3] = [free ? Math.min(9, segsP(free, x, z)) : 9, 1, 3, 0]; B.pos.push(x, liftOf(x, z), z); B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
         for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(q.map(v => new THREE.Vector2(v[0], v[1])), [])) { const [A, Q, D] = [q[a], q[b], q[d]], up = (Q[1] - A[1]) * (D[0] - A[0]) - (Q[0] - A[0]) * (D[1] - A[1]) > 0; B.idx.push(v0 + a, v0 + (up ? b : d), v0 + (up ? d : b)); } };
       // (by the road a cell in quarters, down to 0.4 m, where the drawn ground still stands through it: the verge's outer lip and the ditch are narrower than a cell)
       const fine = (ax, az, c, lv) => {
@@ -1287,7 +1306,11 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;\nvarying vec4 vPu;\nvarying vec2 vPx;').replace('#include <color_fragment>', `#include <color_fragment>
 	{	vec4 md = texture2D( bgT, vec2( vPx.y, - vPx.x ) * 0.071 ), a = texture2D( bgT, vPx * 0.25 ), h = texture2D( bgT, vPx.yx * 0.61 + 0.37 );
 		vec3 c = vColor * vec3( 0.52, 0.475, 0.405 ); float e = 1.0;
-		if ( vPu.z > 0.5 ) {
+		if ( vPu.z > 2.5 ) {   // (a lay-by's or a car park's gravel: its rim ragged, stones and turf mixed along it)
+			e = vPu.x + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.7 + ( 0.36 - a.r ) * 0.6 - 0.3;
+			if ( e < 0.0 ) discard;
+			c = mix( vec3( 0.3, 0.31, 0.2 ), c * vec3( 1.04, 1.0, 0.93 ), smoothstep( 0.0, 0.7, e + ( h.g - 0.45 ) * 0.5 ) ) * ( 0.8 + 0.4 * md.a );
+		} else if ( vPu.z > 0.5 ) {
 			float n = ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.3 + ( 0.36 - a.r ) * 0.55, u = abs( vPu.x );
 			e = vPu.z > 1.5 ? 0.36 * vPu.y - abs( u - 0.8 * vPu.y ) + n * 0.8 : vPu.y - u + n;
 			e = max( e, 1.55 * vPu.y * smoothstep( 0.15, 0.7, vPu.w ) - u + n * 1.25 );
@@ -1297,7 +1320,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
 		}
 		c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.5 );
 		c *= ( 0.5 + 0.75 * a.g + 0.95 * h.g ) * ( 0.86 + 0.28 * md.a );
-		diffuseColor.rgb = diffuse * mix( c, vec3( 0.655, 0.695, 0.745 ) * ( 0.88 + 0.24 * h.g + 0.1 * md.a ), bgW * ( vPu.z > 0.5 ? 0.97 : 0.86 ) );   // (winter: trodden snow)
+		diffuseColor.rgb = diffuse * mix( c, vec3( 0.7, 0.735, 0.78 ) * ( 0.78 + 0.26 * h.g + 0.22 * md.a ), bgW * ( vPu.z > 0.5 && vPu.z < 2.5 ? 0.7 + 0.25 * smoothstep( 0.0, 0.2, e ) : 0.86 ) );   // (winter: trodden snow)
 	}`);
     };
     m.customProgramCacheKey = () => key + 'baleaPot'; m.needsUpdate = true;
@@ -1400,5 +1423,40 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
   }
 
   let TEX = null;   // (the build's textures: the brook's water)
-  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
+
+  /* ---- the plants and the road's rim in winter, and the shrubs' shadow on NIZKA ----
+     The shared winter (js/render.js seasonWorld) bleaches every plant's colour alike: the shrubs came out mint and pink like corals. Here they
+     keep their own dark green and carry snow on what faces up; the tufts stand lower, their foot in the snow, only the dull tips out of it; the bare
+     earth along the asphalt's rim lies under grey, driven-over snow. */
+  const SNEG = 'vec3( 0.80, 0.835, 0.88 )';
+  function winterize(m, w, key, vert, frag, side) {
+    if (m.userData.bgZima) return m; m.userData.bgZima = true;
+    const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); sh.uniforms.bgZ = w;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float bgZ;\nvarying float vBgZ;').replace('#include <color_vertex>', '#include <color_vertex>\n\tvBgZ = position.y;' + vert);
+      if (frag) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float bgZ;\nvarying float vBgZ;').replace('#include <specularmap_fragment>', frag + '\n#include <specularmap_fragment>'); };
+    m.customProgramCacheKey = () => k0 + '|' + key; m.needsUpdate = true; return m;
+  }
+  // (NIZKA: World's shadow of a green plant is an octahedron as wide as the crown, a square on the snow or the turf, and the low shrub itself stands in it, almost
+  // black; here a low uneven cushion inside the shrub instead: the shadow falls beside it, round, and the shrub is lit)
+  function cushion(B) {   // (B: the octahedron's box, its waist 1.2 times the crown)
+    const cx = (B.min.x + B.max.x) / 2, cz = (B.min.z + B.max.z) / 2, rx = (B.max.x - B.min.x) / 2.4, rz = (B.max.z - B.min.z) / 2.4, H = B.max.y, P = [cx, H * 0.72, cz], I = [], N = 8, R = [0.84, 1.0, 0.78, 0.95, 0.89, 1.05, 0.81, 0.97];
+    for (const [f, y] of [[0.6, 0.55], [0.98, 0.12], [0.85, -0.4]]) for (let k = 0; k < N; k++) { const a = (k + (f > 1 ? 0.3 : 0)) / N * 6.2832; P.push(cx + Math.cos(a) * R[k] * f * rx, y * H, cz + Math.sin(a) * R[k] * f * rz); }
+    for (let k = 0; k < N; k++) { const n = (k + 1) % N; I.push(0, 1 + n, 1 + k); for (let q = 0; q < 2; q++) { const a = 1 + q * N + k, b = 1 + q * N + n; I.push(a, b, a + N, b, b + N, a + N); } }
+    return [new THREE.BufferAttribute(new Float32Array(P), 3), new THREE.BufferAttribute(new Uint16Array(I), 1)];
+  }
+  function winterAndShade(out) {
+    const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), CU = new Map();
+    out.root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const G = o.geometry, m = o.material, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+      if (o.isInstancedMesh && o.castShadow && G.attributes.position.count === 6) { if (!G.boundingBox) G.computeBoundingBox(); const q = G.boundingBox, h = q.max.y, k = [h, q.min.x, q.max.x].map(v => v.toFixed(3)).join(); if (h < 1.6) { let cu = CU.get(k); if (!cu) CU.set(k, cu = cushion(q)); st.blazine = (st.blazine || 0) + 1; G.setAttribute('position', cu[0]); G.setIndex(cu[1]); for (const a in G.attributes) if (a !== 'position') G.deleteAttribute(a); } return; }
+      if (o.isInstancedMesh && /ouCut/.test(key) && G.attributes.color) { if (!G.boundingBox) G.computeBoundingBox(); if (G.boundingBox.max.y > 1.6) return;
+        G.attributes.color.noSeason = true; if (o.instanceColor) o.instanceColor.noSeason = true;
+        if (!SM.has(m)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = {}; SM.set(m, winterize(c, w, 'baleaGrm', `
+	{ float bh = fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor = mix( vColor, mix( vColor * vec3( 0.8, 0.86, 0.86 ), ${SNEG}, 0.92 * smoothstep( 0.72, 1.0, normal.y * 0.8 + ( bh - 0.5 ) * 0.7 + position.y * 0.22 ) ), bgZ ); }`)); }
+        o.material = SM.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
+      if (key === 'tuftWindCut') winterize(m, w, 'baleaSop', '', `	diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.76, 0.79, 0.83 ), vec3( 0.56, 0.52, 0.43 ), smoothstep( 0.3, 0.8, vBgZ ) ), bgZ );`);
+      else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`); });
+  }
+  let TEXA = null;
+  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
 })();
