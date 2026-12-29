@@ -14,7 +14,7 @@ Lastnik: jure.kopac26. Veja `zmogljivost/zatikanje-2912`, nad `zmogljivost/nizka
 - Pixel 7 ležeče (dotik, prilagodljiva kakovost vklopljena, cenejše sence), CPU upočasnjen 4×, kamera `chase`, 12 avtov, prvih 60 s dirke, dež od 25. s, dva močna sunka v bok (12. in 38. s).
 - Čas slike je delo glavne niti: programski WebGL ne riše pik. **Prenos na pravo grafično kartico zato ni izmerjen**, izmerjeno je samo, koliko kB gre nanjo v posamezni sliki.
 - Prej (`zmogljivost/nizka-2812`) in potem sta tekla hkrati, na sicer prostem računalniku. Med zagoni iste kode niha čas do približno tretjine; razlike v številu slik nad 50 ms so zato v šumu, vzrok najdaljše slike (čiščenje pomnilnika) pa je bil v vseh zagonih enak, le njegov trenutek se premika.
-- Pari so izmerjeni na zapisu `4f2f66269`. Pozneje sta dodana dva popravka, ki dirke ne spreminjata: sproščena geometrija ne gre znova na kartico, začasni bloki pometanja se spustijo takoj (tudi med premorom).
+- Pari so izmerjeni na zapisu `4f2f66269`. Pozneje sta dodana dva popravka, ki dirke ne spreminjata: sproščena geometrija ne gre znova na kartico, začasni bloki pometanja se spustijo takoj (tudi med premorom). Kontrola na končni kodi (NIZKA): Zürich 181 ms, 5 slik nad 50 ms; Lombok 125 ms, 9 slik nad 50 ms; novih senčilnikov ni.
 - `--profil` pokaže funkcije v dolgih slikah, `--odpad` kdo pušča odpad, `--v8="--trace-gc"` čiščenja, `--koren=<mapa>` meri drugo kodo.
 
 ## Meritve
