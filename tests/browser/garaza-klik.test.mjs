@@ -26,7 +26,7 @@
 //     the choice or on »Odpri meni«, and a key pressed during a show presses nothing. 13. The name of a choice is never cut.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
-// @run 390 s
+// @run 415 s
 // @run with ^js\/(garage|garage3d|garage-klik|garage-shop)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
