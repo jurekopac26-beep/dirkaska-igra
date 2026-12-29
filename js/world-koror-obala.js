@@ -125,28 +125,33 @@
   const low = () => !!(API.LOD && API.LOD.tier === 0);
   // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
   // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
-  function crownGeo(seed, open) {
+  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again, spray for spray, for further off: 1 a spray is one kite, 2 one kite for every
+  // LV[2][0] sprays, larger, 3 the hearts alone; 4 what casts its shadow. LV: [every how many sprays, their size, the hearts' size, how much of the leaves' colour they take]
+  const LV = [[1, 1, 0.74, 0], [1, 1, 0.74, 0], [6, 2, 0.86, 0.45], [99, 1, 1, 0.75], [3, 1.6, 0.78, 0]];
+  function crownGeo(seed, open, lv = 0) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
     const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
       : [[0, 0.78, 0, 0.22], [0.24, 0.62, 0.1, 0.21], [-0.08, 0.6, 0.26, 0.21], [-0.26, 0.6, -0.04, 0.21], [0.06, 0.61, -0.25, 0.22]];
-    tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, 5, bark);
+    const [EV, EL, HR, HM] = LV[lv];
+    tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, lv > 1 ? 3 : 5, bark);
     const N = low() ? 8 : open ? 42 : 46;
     K.forEach(([x, y, z, r], q) => {
-      tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
-      LM.core(() => API.aPuff(b, x, y, z, r * (low() ? 0.96 : 0.74), 0.76, low() ? [0.16, 0.285, 0.092] : dark, R, 0.3, 0.6, 1.25));
+      if (lv < 2) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
+      LM.core(() => API.aPuff(b, x, y, z, r * (low() ? 0.96 : HR), 0.76, low() ? [0.16, 0.285, 0.092] : dark.map((v, i) => lerp(v, [0.2, 0.31, 0.11][i], HM)), R, 0.3, 0.6, 1.25));
       for (let k = 0; k < N; k++) {   // the sprays, evenly round the clump (a golden spiral), none straight under it
         const h = 1 - (k + 0.5) / N * 1.45, a = k * 2.39996 + q + R() * 0.5, s = Math.sqrt(Math.max(0, 1 - h * h)), dx = Math.cos(a) * s, dz = Math.sin(a) * s, tx = -Math.sin(a), tz = Math.cos(a);
-        const l = r * (low() ? 0.8 : 0.52) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
+        const l = r * (low() ? 0.8 : 0.52 * EL) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
         // each lies along the clump like a shingle, pointing out and down its slope, turned a little to one side, its tip hanging
-        const T0 = (R() - 0.5) * 1.3, nx = dx * 0.75 + tx * T0 * 0.7, nz = dz * 0.75 + tz * T0 * 0.7, dn = h > 0.55 ? 0.1 : -0.35 * s, px = -nz, pz = nx, c1 = [0.185 * v, 0.29 * v, 0.1 * v], c2 = [0.24 * v, 0.345 * v, 0.125 * v], ny = 0.5 + 0.6 * Math.max(0, h);
+        const T0 = (R() - 0.5) * 1.3; if ((k + q) % EV) continue; const nx = dx * 0.75 + tx * T0 * 0.7, nz = dz * 0.75 + tz * T0 * 0.7, dn = h > 0.55 ? 0.1 : -0.35 * s, px = -nz, pz = nx, c1 = [0.185 * v, 0.29 * v, 0.1 * v], c2 = [0.24 * v, 0.345 * v, 0.125 * v], ny = 0.5 + 0.6 * Math.max(0, h);
         const at = (f, u, o, c, q) => b.v(X + nx * l * f + px * o, Y + u, Z + nz * l * f + pz * o, dx * 0.7 + px * q, ny, dz * 0.7 + pz * q, c), under = [x, y - r, z];
-        if (!low()) {   // a spray of three pointed leaves
+        if (!low() && !lv) {   // a spray of three pointed leaves
           const ft = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.66), 0);
           for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.5, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.5, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2), id = k * 3 + q * 7 + e * 10;
             LM.m(ft, 0, 0, id); LM.m(a1, 0.5, 1, id); LM.m(a2, 0.5, -1, id); LM.m(a3, 1, 0, id);
             b.t(ft, a1, a2, under); b.t(a1, a3, a2, under); }
           continue; }
-        const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0);
+        const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0), id = k * 3 + q * 7;
+        LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id);
         b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
     return LM.geo();
   }
@@ -167,8 +172,9 @@
     for (let k = 0; k < 8; k++) feather(b, LM, 0.01, 0.86, 0, k * 2.39996 + R() * 0.4, 1.3 - 0.13 * k, 0.9 + R() * 0.3, 0.2 + R() * 0.03, 0.044, k % 2 ? [0.13, 0.28, 0.08] : [0.17, 0.33, 0.1], [0.26, 0.4, 0.14], 100 + k);
     const g = LM.geo(); g.userData.open = true; return g;
   }
+  const crown = (k) => { const g = crownGeo(7361 + k, k === 1); g.userData.k9 = k; return g; };
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
-  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false), crownGeo(7361, false), crownGeo(7362, true), oakGeo(7363), betelGeo(7364)]); };
+  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false), crown(0), crown(1), oakGeo(7363), betelGeo(7364)]); };
   let blds = [];
   const nearHouse = (x, z) => { for (const b of blds) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz < 26 * 26) return true; } return false; };
   const palm = (r2, r3, r4) => { const h = 7 + r4 * 8; return [h, h * (0.92 + r2 * 0.2), [0.92 + r3 * 0.16, 0.94 + r4 * 0.12, 0.9 + r2 * 0.1]]; };
@@ -630,11 +636,69 @@
     k.out.snovi5 = { ...n, stavbe: all.length };
   }
 
+  /* ---- the wood by distance (above NIZKA): the broadleaves' chunks stay as they are (their places, the trunks to hit, the cull), but on a layer no camera draws;
+     each frame's trees come out of them into one mesh a crown and level: the whole crown by the road, plainer ones further off, a light one for the shadows ---- */
+  // where a level begins and ends (m from the camera: [in from, in to, out from, out to]): in between both stand there and share the pixels, so nothing jumps
+  const PASOVI = [[0, 0, 38, 52], [38, 52, 105, 130], [105, 130, 230, 270], [230, 270, 0, 0]], SKRITO = 29;
+  const FADE = { v: 'float k9D = length( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz - k9C ), k9A = k9L.y > 0.0 ? smoothstep( k9L.x, k9L.y, k9D ) : 1.0; k9F = k9A < 1.0 ? k9A : k9L.z > 0.0 ? 1.0 + smoothstep( k9L.z, k9L.w, k9D ) : 1.0;',
+    f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( k9F < 0.999 ? t >= k9F : t < k9F - 1.0 ) discard; }' };
+  function gozd(root, out) {
+    const own = API.ownRnd, kinds = new Map(), Q = [];
+    root.traverse((o) => { if (o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) { const k = o.userData.tb.userData.k9; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(o); } });
+    if (!kinds.size) return;
+    const uC = { value: new THREE.Vector2(1e9, 1e9) }, mats = new Set();
+    own(() => { for (const [k, src] of kinds) {
+      const m = src[0].material; let n = 0; for (const o of src) { n += o.count; o.layers.set(SKRITO); } mats.add(m);
+      const pool = (lv) => { const g = crownGeo(7361 + k, k === 1, lv), nv = g.attributes.position.count, z = PASOVI[lv];
+        if (z) { const a = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) a.set(z, i * 4); g.setAttribute('k9L', new THREE.BufferAttribute(a, 4)); }
+        const im = new THREE.InstancedMesh(g, m, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const a of [im.instanceMatrix, im.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !!z; im.castShadow = !z; im.count = 0; im.visible = false; im.name = 'gozd' + lv; if (!z) im.userData.th = src[0].userData.th; root.add(im); return im; };
+      const base = src[0].userData.tb; if (!base.boundingSphere) base.computeBoundingSphere(); const bs = base.boundingSphere;
+      Q.push({ src, lv: PASOVI.map((z, i) => pool(i)), sh: pool(4), cy: bs.center.y, r: bs.radius, stamp: [] }); } });
+    for (const m of mats) { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.k9C = uC;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 k9L;\nuniform vec2 k9C;\nvarying float k9F;').replace('#include <project_vertex>', FADE.v + '\n#include <project_vertex>');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float k9F;').replace('#include <color_fragment>', FADE.f + '\n#include <color_fragment>'); };
+      m.customProgramCacheKey = function () { return key.call(this) + '|k9'; }; m.needsUpdate = true; }
+    let sun = null; const fr = new THREE.Frustum(), M = new THREE.Matrix4(), S = new THREE.Sphere(), c0 = new THREE.Vector3(1e9, 0, 0), d0 = new THREE.Vector3(), d = new THREE.Vector3(), t0 = new THREE.Vector3(1e9, 0, 0), D = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), last = [];
+    // (the lists hold for a camera up to MOVE m and TURN on from where they were made: PAD and the turn's share of the distance are added to every tree's reach)
+    const MOVE = 3, TURN = 0.05, PAD = MOVE + 1, put = (im, e, i, x, z, c) => { const n = im.count++, a = im.instanceMatrix.array, o = n * 16; for (let q = 0; q < 16; q++) a[o + q] = e[i * 16 + q]; a[o + 12] += x; a[o + 14] += z; const C = im.instanceColor.array; C[n * 3] = c[i * 3]; C[n * 3 + 1] = c[i * 3 + 1]; C[n * 3 + 2] = c[i * 3 + 2]; };
+    function fill(cam) {
+      fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z;
+      const T = sun && sun.target.position, sc = sun && sun.shadow.camera; if (sun) { D.subVectors(sun.position, T).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); }
+      const sl = P.map(p => -p.normal.dot(D)), tx = sun ? T.dot(X) : 0, ty = sun ? T.dot(Y) : 0;   // (how fast a shadow nears each plane on its way down from the sun)
+      for (const q of Q) { for (const im of q.lv) im.count = 0; q.sh.count = 0;
+        for (const o of q.src) { if (!o.visible && !o.userData.ov) continue;
+          const b = o.geometry.boundingSphere, ox = o.position.x, oz = o.position.z; S.center.copy(b.center).add(o.position); S.radius = b.radius;
+          const dc = Math.hypot(S.center.x - px, S.center.y - py, S.center.z - pz) + S.radius, pc = S.radius + PAD + dc * TURN; let see = true; for (const p of P) if (p.distanceToPoint(S.center) < -pc) { see = false; break; }
+          const box = sun && Math.abs(S.center.dot(X) - tx) < 82 + S.radius + PAD && Math.abs(S.center.dot(Y) - ty) < 82 + S.radius + PAD; if (!see && !box) continue;
+          const e = o.instanceMatrix.array, c = o.instanceColor.array;
+          for (let i = 0, a = 0; i < o.count; i++, a += 16) {
+            const sy = e[a + 5], w = Math.max(sy, Math.hypot(e[a], e[a + 2])), x = e[a + 12] + ox, z = e[a + 14] + oz, y = e[a + 13] + q.cy * sy, r = q.r * w, dh = Math.hypot(x - px, z - pz), pad = r + PAD + dh * TURN;
+            if (see) { let v = true; for (const p of P) if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -pad) { v = false; break; }
+              if (v) for (let l = 0; l < PASOVI.length; l++) { const z4 = PASOVI[l]; if (dh > z4[0] - MOVE && (!z4[2] || dh < z4[3] + MOVE)) put(q.lv[l], e, i, ox, oz, c); } }
+            if (box) { const u = x * X.x + y * X.y + z * X.z - tx, v = x * Y.x + y * Y.y + z * Y.z - ty; if (u < sc.left - pad || u > sc.right + pad || v < sc.bottom - pad || v > sc.top + pad) continue;
+              const far = (sy + 25) / Math.max(D.y, 0.2); let s = true; for (let k = 0; k < 6; k++) { const p = P[k]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant + Math.max(0, sl[k]) * far < -pad) { s = false; break; } }
+              if (s) put(q.sh, e, i, ox, oz, c); } } }
+        for (const im of [...q.lv, q.sh]) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
+    }
+    const prev = out.dyn.afterCam; let tied = false;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
+      if (!tied) { tied = true; for (const q of Q) (out.shadowLo || (out.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]); for (let r = root; r; r = r.parent) if (!r.parent) r.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); }
+      cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); uC.value.set(cam.position.x, cam.position.z); cam.getWorldDirection(d); let n = 0, ch = false;
+      const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; }; for (const v of [cam.projectionMatrix.elements[0], cam.projectionMatrix.elements[5]]) is(v);
+      if (sun) { const s = sun.shadow.camera; is(Math.round(s.left / 2)); is(Math.round(s.right / 2)); is(Math.round(s.top / 2)); is(Math.round(s.bottom / 2)); is(sun.castShadow); }
+      for (const q of Q) for (const o of q.src) { is(o.visible || !!o.userData.ov); is(o.instanceColor.version); }
+      if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
+      c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
+    out.gozd5 = { kinds: Q, fill };
+  }
+
   const extra0 = L.extra;
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) { materials(k); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
+    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
   };
 })();
