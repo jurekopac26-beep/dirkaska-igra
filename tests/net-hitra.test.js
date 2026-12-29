@@ -1,0 +1,118 @@
+// Quick match (js/net.js) without a browser: a PeerJS server of our own in this file, a clock moved by hand, several phones.
+// Two who tap at the same moment and one of them is busy for some seconds; a leftover place; nobody else there; the server gone for a while.
+//   node tests/net-hitra.test.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'net.js'), 'utf8');
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+// the clock: timers in order, moved by run()
+let clock = 0, seq = 0; const jobs = new Map();
+const at = (fn, ms, every) => { const id = ++seq; jobs.set(id, { fn, t: clock + Math.max(0, ms || 0), every, id }); return id; };
+const run = (ms) => {
+  const end = clock + ms;
+  for (;;) {
+    let j = null; for (const x of jobs.values()) if (x.t <= end && (!j || x.t < j.t || (x.t === j.t && x.id < j.id))) j = x;
+    if (!j) break;
+    clock = Math.max(clock, j.t); if (j.every) j.t = clock + j.every; else jobs.delete(j.id);
+    j.fn();
+  }
+  clock = end;
+};
+
+// the server and the lines between the phones: 50 ms each way. phone.busy: until then its page does nothing (what comes waits)
+function world() {
+  const ids = new Map(), W = { ids, down: false };
+  let anon = 0;
+  class Em { constructor() { this.h = {}; } on(k, f) { (this.h[k] = this.h[k] || []).push(f); } fire(k, a) { for (const f of this.h[k] || []) f(a); } }
+  const post = (ph, fn) => { const go = () => (clock < ph.busy ? at(go, ph.busy - clock + 1) : fn()); at(go, 50); };
+  W.phone = (name) => {
+    const ph = { name, busy: 0, ev: [], role: null };
+    class Conn extends Em {
+      constructor(peer) { super(); this.peer = peer; this.open = false; this.dead = false; }
+      send(m) { const o = this.other; if (this.open && o) post(o.ph, () => { if (o.open) o.fire('data', JSON.parse(JSON.stringify(m))); }); }
+      close() { if (this.dead) return; this.dead = true; this.open = false; const o = this.other; if (o) post(o.ph, () => { if (!o.dead) { o.dead = true; o.open = false; o.fire('close'); } }); }
+    }
+    class Peer extends Em {
+      constructor(id) {
+        super(); if (typeof id !== 'string') id = 'x' + ++anon;
+        this.id = id; this.open = this.destroyed = this.disconnected = false; this.conns = []; this.ph = ph;
+        post(ph, () => {
+          if (this.destroyed) return;
+          if (W.down) { this.destroy(); this.fire('error', { type: 'network' }); return; }
+          if (ids.has(id)) { this.fire('error', { type: 'unavailable-id' }); return; }
+          ids.set(id, this); this.open = true; this.fire('open', id);
+        });
+      }
+      connect(id) {
+        const c = new Conn(id); c.ph = ph; this.conns.push(c);
+        const t = ids.get(id);
+        if (!t) { post(ph, () => { if (!this.destroyed) this.fire('error', { type: 'peer-unavailable' }); }); return c; }
+        if (t.leftover) return c;
+        post(t.ph, () => {
+          if (t.destroyed || c.dead) return;
+          const d = new Conn(this.id); d.ph = t.ph; d.other = c; c.other = d; t.conns.push(d); t.fire('connection', d);
+          post(ph, () => { if (c.dead || d.dead) return; c.open = d.open = true; c.fire('open'); post(t.ph, () => { if (!d.dead) d.fire('open'); }); });
+        });
+        return c;
+      }
+      disconnect() { if (this.disconnected) return; this.disconnected = true; this.open = false; if (ids.get(this.id) === this) ids.delete(this.id); this.fire('disconnected'); }
+      reconnect() {   // (as PeerJS: no server is an error and disconnected again; the name taken meanwhile is unavailable-id)
+        this.disconnected = false;
+        post(ph, () => {
+          if (this.destroyed || this.disconnected) return;
+          if (W.down) { this.fire('error', { type: 'network' }); this.disconnect(); return; }
+          if (ids.has(this.id)) { this.fire('error', { type: 'unavailable-id' }); return; }
+          this.open = true; ids.set(this.id, this); this.fire('open', this.id);
+        });
+      }
+      destroy() { if (this.destroyed) return; this.destroyed = true; this.disconnect(); for (const c of this.conns) c.close(); }
+    }
+    const win = { Peer, RTCPeerConnection() { }, addEventListener() { } };
+    ph.net = new Function('window', 'document', 'performance', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Peer', src + '\nreturn Net;')(
+      win, { addEventListener() { }, hidden: false }, { now: () => clock }, (f, ms) => at(f, ms), (f, ms) => at(f, ms, ms), (id) => jobs.delete(id), (id) => jobs.delete(id), Peer);
+    ph.tap = () => ph.net.quickMatch('1', (t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t));
+    ph.is = () => `${ph.net.role} ${ph.net.ids.length} (${ph.ev.join(', ')})`;
+    return ph;
+  };
+  W.leftover = (k) => ids.set('apex-racing-dirkaska-q1-' + k, { leftover: true });
+  return W;
+}
+const met = (a, b) => a.net.ids.length === 1 && b.net.ids.length === 1 && a.net.role !== b.net.role;
+const errs = (...p) => p.some(x => x.ev.some(e => /^error/.test(e)));
+const fresh = () => { jobs.clear(); return world(); };
+
+// 1. both tap at the same moment
+{ const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.tap(); B.tap(); run(2000);
+  check('two who tap at the same moment meet', met(A, B) && !errs(A, B), `${A.is()} / ${B.is()}`); }
+
+// 2. the first one has the place and is then busy for 9 s (a menu on a slow phone): the other gives up on it after 6 s and waits on
+// the next place; they still meet
+for (const busy of [5, 7, 9, 14, 25]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.tap(); run(60); A.busy = clock + busy * 1000; B.tap(); run(busy * 1000 + 18000);
+  check(`the one who waits is busy for ${busy} s: the two still meet`, met(A, B) && !errs(A, B), `${A.is()} / ${B.is()}`);
+}
+
+// 3. a leftover on the first place: the two meet on the next one, and one who comes much later too, whenever it is
+for (const late of [0.5, 3, 11, 14, 17, 19, 22, 40, 61]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); W.leftover(0); A.tap(); run(late * 1000); B.tap(); run(30000);
+  check(`a leftover place, the other comes ${late} s later: they meet`, met(A, B) && !errs(A, B), `${A.is()} / ${B.is()}`);
+}
+
+// 4. alone for ten minutes, with and without a leftover: still waiting, no error
+for (const k of [0, 1, 2]) {
+  const W = fresh(), A = W.phone('A'); for (let i = 0; i < k; i++) W.leftover(i); A.tap(); run(600000);
+  check(`alone for ten minutes, ${k} leftover places: still there, no error`, !errs(A) && A.ev.includes('wait'), `${A.net.role}, ${A.ev.length} events`);
+}
+
+// 5. the server goes away for 20 s whatever the phone is just doing (a leftover on the first place): it waits on, and the next one still finds it
+for (const off of [15.5, 16.2, 16.5, 17, 21, 22.12, 22.2]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); W.leftover(0); A.tap(); run(off * 1000);
+  W.down = true; for (const p of [...W.ids.values()]) if (!p.leftover) { p.fire('error', { type: 'network' }); p.disconnect(); }
+  run(20000); W.down = false; run(12000); B.tap(); run(30000);
+  check(`the server gone for 20 s after ${off} s alone: still there, the next one finds it`, met(A, B) && !errs(A, B), `${A.is()} / ${B.is()}`);
+}
+
+console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
+process.exit(bad ? 1 : 0);

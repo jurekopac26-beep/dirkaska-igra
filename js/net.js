@@ -25,8 +25,9 @@ const Net = (function () {
   const links = new Map();   // the connections: a friend's one to the host ('h'); the host's to its friends ('g1', 'g2', 'g3')
   let offset = 0, bestRtt = Infinity, synced = false, fixed = false, quietTill = 0, pongs = [], timers = [];
   let fails = 0, retryT = null, lastTry = -1e9;
-  let quick = false, paired = false, waiting = false, slot = 0, attempts = 0, qver = '', reopen = null;
+  let quick = false, paired = false, waiting = false, waited = false, slot = 0, attempts = 0, qver = '', reopen = null;
   const QPLACES = 5;
+  const RELOOK = 10000;   // ms alone on a place that is not the first: then the ones before it are asked again
 
   const opts = () => Object.assign({ debug: 0 }, window.__peerOpts || {});   // (the tests point it at their own server)
   const available = () => typeof window.Peer === 'function' && typeof window.RTCPeerConnection === 'function';
@@ -163,27 +164,35 @@ const Net = (function () {
       if (openIds().length) return;   // (the friends in the room do not need the server)
       emit('error', e.type);
     });
+    return p;
   }
 
   // Quick match: no code, a room of up to 22. A few waiting places have fixed names on the public server (with the game's version
   // in them, so that different versions never meet). Whoever comes first takes the first free place and waits; whoever comes next
   // finds it taken (the server allows one peer per name) and connects to whoever is there. The place stays taken until the room is
   // full or its race starts (lock); then it is free again for the next room. A place whose owner is gone without a word does not
-  // answer: after a few seconds the next place is tried.
+  // answer: after a few seconds the next place is tried. It may only have been busy, though (a slow phone building its menu), and then
+  // each would wait in a room of its own for good: whoever is alone on a later place asks the earlier ones again every few seconds.
   function quickMatch(ver, onEvent) {
-    close(); handler = onEvent; quick = true; paired = false; offset = 0; synced = true; fixed = false; fails = 0; lastTry = -1e9; attempts = 0;
+    close(); handler = onEvent; quick = true; paired = false; offset = 0; synced = true; fixed = false; fails = 0; lastTry = -1e9; attempts = 0; waited = false;
     qver = String(ver).replace(/[^A-Za-z0-9]/g, '');
     reopen = () => scan(0, 0);
     scan(0, 0);
-    later(() => { if (quick && role === 'host' && !waiting) emit('error', 'network'); }, 30000);   // (no answer from the server at all)
+    later(() => { if (quick && role === 'host' && !waiting && !waited) emit('error', 'network'); }, 30000);   // (no answer from the server at all)
   }
   const placeId = (n) => PREFIX + 'q' + qver + '-' + n;
-  function forget() { const p = peer; peer = null; for (const k of [...links.keys()]) unlink(k); waiting = false; try { if (p) p.destroy(); } catch (_) { } }
+  // (a try for the old peer goes with it: pending, it kept a server lost by the next one from being tried again, and the phone waited for good)
+  function forget() { const p = peer; peer = null; for (const k of [...links.keys()]) unlink(k); waiting = false; if (retryT) { clearTimeout(retryT); retryT = null; } try { if (p) p.destroy(); } catch (_) { } }
   function scan(n, round) {   // try to take place n and wait there; if it is taken, go to its owner
     if (!quick) return;
     if (n >= QPLACES) { if (round < 1) scan(0, round + 1); else emit('error', 'busy'); return; }
     forget(); role = 'host'; slot = n; synced = true; offset = 0;
-    openHost(placeId(n), () => { if (!waiting) { waiting = true; emit('wait'); } }, () => meet(n, round));   // (once: the server says open again after a reconnect, with the room as it is)
+    const p = openHost(placeId(n), () => { if (!waiting) { waiting = waited = true; emit('wait'); if (n) later(() => relook(p), RELOOK); } }, () => meet(n, round));   // (once: the server says open again after a reconnect, with the room as it is)
+  }
+  function relook(p) {   // still alone on a later place: the earlier ones once more (with a friend here or on the way, or off the server: not now)
+    if (!quick || paired || peer !== p) return;
+    if (links.size || p.disconnected || p.destroyed) { later(() => relook(p), RELOOK); return; }
+    attempts = 0; scan(0, 0);
   }
   function meet(n, round) {   // the place is taken: connect to the one who waits there
     if (!quick || ++attempts > 16) { if (quick) emit('error', 'busy'); return; }
@@ -193,6 +202,7 @@ const Net = (function () {
     p.on('error', (e) => {
       if (peer !== p || openIds().length) return;
       if (e.type === 'peer-unavailable') { later(() => { if (peer === p) scan(n, round); }, 0); return; }   // (it just went: take the place)
+      if (waited && SERVER_ERR.includes(e.type)) { later(() => { if (peer === p) scan(n, round); }, 0); return; }   // (the server is gone while asking again: wait on, as a host that lost it)
       emit('error', e.type);
     });
     later(() => { if (peer === p && !openIds().length) scan(n + 1, round); }, 6000);   // (nobody answers: the place is a leftover)
