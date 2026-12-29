@@ -75,5 +75,7 @@ Kdo dela odpad med gradnjo (vzorčenje kopice, NIZKA): Pikes `plQ` 450 MB, `drap
 
 ## Preverjeno
 
-- Testi na končni kodi (`4a9df507a`) še tečejo.
+- Povezani testi (`npm run test:related`) na končni kodi (`4a9df507a`): 92 od 92.
+- `tests/browser/zatikanje-dirka.test.mjs` (10 od 10, Pikes in Zürich): na NIZKA s cenejšimi sencami so vsi senčilniki prevedeni pred dirko, med dirko (dež, nevihta, mavrica, trki) ni novega, geometrija gre na kartico vnaprej.
+- `memory` 8 od 8, `start` 20 od 20, `flystart`, `weather` in `sledi` po 11 od 11, `telefon` 16 od 16.
 - Vožnja je bitno enaka kot prej (enak zapis vožnje iz istega semena), preverjeno na prvi različici veje; od takrat se je koda v dirki samo vrnila na staro. Slike prej in potem (Pikes, Zürich, Spa ob 4., 8. in 20. sekundi) so enake; razlikuje se le trenutek vetra, vode in kapljic.
