@@ -216,6 +216,25 @@ nespremenjeno po pikslih (NIZKA in VISOKA, 0, 1000 in 2500 m); po menjavi poletj
 Popolnoma bele točke pozimi na NIZKI (suho, spodnji del slike; `main` / prej / zdaj): start 2,4 / 56,6 / 3,8 %, 1000 m 0 / 21 / 2,2 %,
 2500 m 2,8 / 19,4 / 4,7 %; na VISOKI povsod 0. Oranžnih točk je toliko kot na `main`.
 
+## Videz, sedmi krog (29. 12. 2026): deset najšibkejših mest
+
+Popravljeno je samo v datotekah te proge; trasa, višine, vožnja, trki in skupni izris so nespremenjeni.
+
+1. **Svetli grmi na temni steni** (500, 1900, 2500, 3300 m, NIZKA): drevesna resa je bila skoraj rumena; zdaj je sivozelena, rdeči delež odtenkov zelenih rastlin je omejen.
+2. **Nazobčana senca** (1200, 1700 m): krošnje evkaliptov, ki mečejo senco, nimajo več pravilnih konic, obris je nepravilen.
+3. **Rumenozelene rastline na snegu** (vsa proga, VISOKA): sneg leži na listih, ki ujamejo svetlobo, med njimi se vidijo temni listi.
+4. **Presvetla debla evkaliptov** (200, 1200, 1700 m, dež in suho): lubje je sivorjavo namesto skoraj belo.
+5. **Strme brežine pozimi** (500, 1200, 1700, 2500 m): namesto enotne temno zelene ploskve je vidna skala s snegom po policah.
+6. **Oporni zidovi pozimi** (2300, 2700 m): namesto temne mreže enakih kvadrov isti kamni kot poleti, malo snega na policah.
+7. **Rožnat rob ob asfaltu pozimi** (1200, 2300, 3500 m): pas ob cesti je siv.
+8. **Parkirišče ob razgledišču** (1628–1728 m, VISOKA): velike meglene lise so izginile, asfalt ima drobno zrno.
+9. **Krošnje enakega odtenka**: posamezna drevesa se bolj razlikujejo po svetlosti.
+10. **Hitrost**: SREDNJA je izmerjena, glej spodaj.
+
+**Hitrost**: meritve še tečejo.
+
+**Približki**: odtenki lubja, rese in snega so domneva; fotografij z odprto licenco v tem krogu nismo odprli. Novih virov ni.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).
