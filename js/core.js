@@ -6452,7 +6452,7 @@ const Core = (function () {
       // the traffic-only vehicles of the track's country (prometOf: South America's on its tracks) in place of the cars; pmCars: the hit
       // ones with a full Car of their model (its damage: _dent; PM_FULL at most); RD: their pieces' throws (the race's numbers untouched)
       this.pm = race.opts.promet === false ? [] : prometOf(T); this.pmCars = []; this.RD = rng(((race.opts.seed || 7) * 104729 + 17) >>> 0);
-      this.RV = rng(((race.opts.seed || 7) * 15485863 + 41) >>> 0); this.vM = this.loop ? EN.vTop : TF_VMAX;   // (RV: the drivers' habits and the platoons, PV: the traffic's own numbers untouched; vM: nobody faster)
+      this.pv = race.opts.promet === false ? null : PV; this.RV = rng(((race.opts.seed || 7) * 15485863 + 41) >>> 0); this.vM = this.loop ? EN.vTop : TF_VMAX;   // (pv: the platoons and the drivers' habits, off with promet: false too: the traffic as before; RV: their draws, the traffic's own numbers untouched; vM: nobody faster)
       this.zeb = (T.def.zebras || []).map(z => ({ s: T.startS + z, want: 0, busy: 0 }));
       this.stops = (T.def.stops || []).map(([d, side]) => ({ s: T.startS + d, side }));
       this.sig = (T.def.tfSignals || []).map(([d, cyc, off, line]) => ({ s: T.startS + d, cyc: cyc || TF_SIG.cyc, off: off || 0, line: line != null ? line : TF_SIG.line }));   // (see TF_SIG)
@@ -6517,13 +6517,13 @@ const Core = (function () {
         for (let k = 0; k < n; k++) { const u = R();
           if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p >= 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck, a box truck: kind 2 on its own figures)
           else { const p = u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : u < 0.36 ? 6 : 0; this._veh(dir, p === 6 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); } }
-        if (PV) PV.kolone(this, dir, n0, a, L);   // (the same vehicles: some in platoons behind a slower one, free road between)
+        if (this.pv) this.pv.kolone(this, dir, n0, a, L);   // (the same vehicles: some in platoons behind a slower one, free road between)
         for (let k = 0; k < nb && !CO; k++) {
           const s = a + (k + 0.1 + 0.8 * R()) * L / nb, m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5), g = m > 1 ? { m: [] } : null;
           for (let i = 0; i < m; i++) { const v = this._veh(dir, 4, s - dir * i * TF_PACE);
             if (g) { v.grp = g; v.gi = i; if (i) { v.v0 = g.m[0].v0 * 1.08; v.v = g.m[0].v; } g.m.push(v); } }   // (the ones behind a little keener: they keep up)
         }
-        if (PV) PV.umakni(this, dir, n0);   // (no vehicle in among the cyclists)
+        if (this.pv) this.pv.umakni(this, dir, n0);   // (no vehicle in among the cyclists)
       }
       if (CO || (M && M.foot === 0)) return;
       // walkers on the sidewalks (alone or in groups, one every ~30 m of each side), walking their stretch up and down
@@ -6563,7 +6563,7 @@ const Core = (function () {
         const M = v.pm = this.pm[Math.floor(tfHash(v.id) * this.pm.length) % this.pm.length], C = M.colors;
         v.len = M.len; v.wid = M.wid; v.mass = M.mass; v.pc = C[Math.floor(tfHash(v.id + 0.37) * C.length) % C.length];
       }
-      if (PV && kind !== 4) PV.voznik(this, v, K);   // (vo: its driver's habits; kol: its platoon)
+      if (this.pv && kind !== 4) this.pv.voznik(this, v, K);   // (vo: its driver's habits; kol: its platoon)
       v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; this._pose(v, 0);
       this.veh.push(v); return v;
     }
@@ -6648,8 +6648,8 @@ const Core = (function () {
       const T = this.T, K = TFK[a.p], dir = a.dir, L = dir > 0 ? this.up : this.dn, k = L[a.k] === a ? a.k : L.indexOf(a), hw = a.wid / 2, sd = a.ln || dir * this.sd;   // (sd: its own side of the road, -1 / 1 across it; a one-way road: the side of its lane, a.ln)
       let gap = 1e9, lv = 0, lead = null, still = false, pace = false, onc = false;
       const cand = (g, vs, o, st, oc) => { if (g < gap) { gap = g; lv = vs; lead = o; still = st; pace = false; onc = !!oc; } };
-      const od = a.vo ? a.vo.od : 0, over = (d, w) => Math.abs(d - a.d + od) < (w + a.wid) / 2 + 0.25, lp = this.loop, ovT = (d, w) => Math.abs(d - a.dT + od) < (w + a.wid) / 2 + 0.25;   // (od: its driver's place in the lane, not counted here)   // (the loop: one moving over into its lane, or into whose lane it moves, in its way already; so a bus pulling out of its stop)
-      for (let j = k + 1; j < L.length; j++) { const b = L[j], g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g > 160) break; if (g < 0 && a.grp && b.grp === a.grp && a.grp.m.indexOf(b) > a.grp.m.indexOf(a)) continue; if (over(b.d, b.wid) || (lp && ovT(b.d, b.wid)) || ((lp || b.kind === 2) && over(b.dT, b.wid))) { cand(g, b.v, b, false); pace = !!a.grp && b.grp === a.grp; break; } }   // (one of its own group on top of it, behind it in the line (a group bunched up to a stop): not in its way, else each waits for the other for good)
+      const od = a.vo ? a.vo.od : 0, over = (d, w) => Math.abs(d - a.d + od) < (w + a.wid) / 2 + 0.25, lp = this.loop, pv = this.pv, ovT = (d, w) => Math.abs(d - a.dT + od) < (w + a.wid) / 2 + 0.25;   // (od: its driver's place in the lane, not counted here)   // (the loop: one moving over into its lane, or into whose lane it moves, in its way already; so a bus pulling out of its stop)
+      for (let j = k + 1; j < L.length; j++) { const b = L[j], g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g > 160) break; if (g < 0 && a.grp && b.grp === a.grp && a.grp.m.indexOf(b) > a.grp.m.indexOf(a)) continue; if (over(b.d, b.wid) || (lp && ovT(b.d, b.wid)) || ((lp || (pv && b.kind === 2)) && over(b.dT, b.wid))) { cand(g, b.v, b, false); pace = !!a.grp && b.grp === a.grp; break; } }   // (one of its own group on top of it, behind it in the line (a group bunched up to a stop): not in its way, else each waits for the other for good)
       for (const b of this.hz) { const g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g > -1 && g < 160 && over(b.d, b.wid)) cand(g, 0, b, true); }
       if (this.race.pol) { const hs = this.race.pol.holdAt(a, dt); if (hs > -1e8) { const g = (hs - a.s) * dir - a.len / 2; if (g > -2 && g < 160) cand(Math.max(0, g), 0, null, false); } }   // (the traffic checkpoint: stopped at the officer, waved on in turn)
       if (this.race.pol) for (const pc of this.race.pol.cars) if (pc.pol.block && pc.pol.mode === 'park') { const g = (pc.q.s - a.s) * dir - a.len / 2 - 80; if (g > -6 && g < 160) cand(Math.max(0, g), 0, pc, false); }   // (a roadblock ahead: the police hold the traffic ~80 m before it, both ways: room to drive round it)
@@ -6694,8 +6694,8 @@ const Core = (function () {
           if (down) { dT = out(dT); meet = Math.max(meet, 1); cand(Math.max(0, uN - a.len / 2 - 3), 0, b, false, true); } else if (g < 40) meet = 2; } }
       // a zebra crossing someone waits at or walks over: stop before it; a bus: its bus stops (2 m past, at the edge, 6 s; two marked within 30 m are one)
       if (!a.alt) for (const z of this.zeb) { if (!(z.want + z.busy)) continue; const g = (z.s - a.s) * dir - 3.5 - a.len / 2; if (g > -0.5 && g < 50) cand(g, 0, z, false); }
-      if (a.kind === 2 && a.p === 2) for (const st of this.stops) if (st.side === sd && Math.abs(st.s - a.stopS) > 30) { const g = (st.s - a.s) * dir - a.len / 2; if (g > -1 && g < 70) { cand(Math.max(0, g), 0, st, false); dT = sd * (T.wS(a.s) - hw - 0.2);
-        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6 && (!PV || a.stopT > 25 || PV.prost(a, L, k))) { a.stopS = st.s; a.stopT = 0; } else if (a.stopT > 4) pre = -sd; } } }   // (its last 2 s at the stop: indicating out into its lane)
+      if (a.kind === 2 && a.p === 2) for (const st of this.stops) if (st.side === sd && (pv ? Math.abs(st.s - a.stopS) > 30 : st.s !== a.stopS)) { const g = (st.s - a.s) * dir - a.len / 2; if (g > -1 && g < 70) { cand(Math.max(0, g), 0, st, false); dT = sd * (T.wS(a.s) - hw - 0.2);
+        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6 && (!pv || a.stopT > 25 || pv.prost(a, L, k))) { a.stopS = st.s; a.stopT = 0; } else if (a.stopT > 4) pre = -sd; } } }   // (its last 2 s at the stop: indicating out into its lane)
       const yld = this._yield(a, pol, dt); if (yld) { dT = this._edge(a); a.pass = null; }
       // going round something standing in its lane (a wreck, a car pulled up): when it has waited 2 s and the other half is clear 90 m ahead
       if (a.pass) { const o = a.pass, os = o.m ? this._cs(o) : o.s, od = o.m ? o.q.d : o.d, ow = o.m ? o.m.wid : o.wid || 0.8, ol = o.m ? o.m.len : o.len || 0.6;
@@ -6712,7 +6712,7 @@ const Core = (function () {
       // not to hit what is ahead (then up to 9 m/s^2); something standing: it stops ~6 m short (room to drive round it); a group of
       // cyclists: a paceline, ~1 m behind the wheel ahead
       let acc;
-      if (a.vo) acc = PV.pospesek(this, a, K, dt, gap, lv, lead, still, onc, meet === 2 ? 6 : 1e9); else {   // (its driver's own way: js/promet-voznja.js; a cyclist as below)
+      if (a.vo) acc = pv.pospesek(this, a, K, dt, gap, lv, lead, still, onc, meet === 2 ? 6 : 1e9); else {   // (its driver's own way: js/promet-voznja.js; a cyclist as below)
       let vDes = Math.max(0.5, Math.min(a.v0, this._vpAt(a)));
       if (meet === 2) vDes = Math.min(vDes, 6);   // (through a narrow bit with one waiting for it: slowly)
       if (pace) { vDes = Math.max(vDes, Math.min(a.v0 * 1.2, lead.v)); vDes = Math.min(vDes * 1.25, vDes + Math.max(0, gap - 0.4 - 0.15 * a.v) * 0.25); }   // (one of a group: on the wheel ahead, as quick as it (not the bend's own pace); dropped back a little: a little quicker, up to it again)
@@ -6893,11 +6893,11 @@ const Core = (function () {
       v.off = true;
       if (g && g.m.some(o => !o.off)) return;
       for (const c of this.cl) if (Math.abs(c.q.s - s) < 170 + len) return;
-      for (const o of this.veh) if (o !== v && !o.off && o.dir === v.dir && Math.abs(o.s - s) < (PV ? PV.vstop(v, o) : 45) + len) return;
+      for (const o of this.veh) if (o !== v && !o.off && o.dir === v.dir && Math.abs(o.s - s) < (this.pv ? this.pv.vstop(v, o) : 45) + len) return;
       for (const o of g ? g.m : [v]) {
         if (o.rider) { const k = this.ped.indexOf(o.rider); if (k >= 0) this.ped.splice(k, 1); o.rider = null; }
         this._whole(o); o.off = false; o.st = 0; o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
-        o.sv = 0; o.sdT = 0; o.yl = 0; o.ind = 0; if (PV) PV.znova(this, o);
+        o.sv = 0; o.sdT = 0; o.yl = 0; o.ind = 0; if (this.pv) this.pv.znova(this, o);
         this._pose(o, 0);
       }
       if (g) for (const o of g.m) o.v = g.m[0].v;
@@ -6958,7 +6958,7 @@ const Core = (function () {
           if (s < 0) break;
           const ok = (o) => o.off && o.dir === dir && !this._dead(o), v = (ln > 0 && this.veh.find(o => ok(o) && o.kind !== 2)) || this.veh.find(ok); if (!v) break;
           const l = L3 && v.kind !== 2 ? ln : 0;
-          if (PV && !L3) s = PV.okno(this, v, s, S[0], a0, b0, far);
+          if (this.pv && !L3) s = this.pv.okno(this, v, s, S[0], a0, b0, far);
           this._winPlace(v, s, l); n++; S[l].push(s); S[l].sort((a, b) => a - b);
         }
         W.n[dir > 0 ? 0 : 1] = n;
@@ -6968,7 +6968,7 @@ const Core = (function () {
       if (v.rider) { const k = this.ped.indexOf(v.rider); if (k >= 0) this.ped.splice(k, 1); v.rider = null; }
       v.lane = l || 0; v.lcW = 0; v.lcTo = -1; v.sb = 0;
       this._whole(v); v.off = false; v.st = 0; v.s = s; v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; v.w = 0; v.t = 0; v.wait = 0; v.pass = null; v.stopS = -1; v.stopT = 0; v.lean = 0;
-      v.sv = 0; v.sdT = 0; v.yl = 0; v.ind = 0; v.nc = 0; v.horn = 0; v.acc = 0; v.gap = 1e9; v.brake = false; v.enM = null; v.enP = false; v.enH = false; v.q.i = -1; if (PV) PV.znova(this, v);
+      v.sv = 0; v.sdT = 0; v.yl = 0; v.ind = 0; v.nc = 0; v.horn = 0; v.acc = 0; v.gap = 1e9; v.brake = false; v.enM = null; v.enP = false; v.enH = false; v.q.i = -1; if (this.pv) this.pv.znova(this, v);
       this._pose(v, 0);
     }
     // two vehicles touching (a loose one against another): pushed apart, an impulse between them; a driving one knocked hard enough comes loose
