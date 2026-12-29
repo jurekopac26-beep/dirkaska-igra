@@ -1,6 +1,6 @@
 # Garaža: animacije po 8 ploščah načrta
 
-> **Od 29. 12. 2026 v garaži ni več regala z deli za avtom in omarice s predali pred avtom** (uporabnikova izbira A na strani Odločitve). Del izbereš s klikom na avto ali v meniju (`js/garage-klik.js`); vse nove dele pripelje voziček, stare odpelje. Kjer spodaj piše »z regala« ali »iz predala«, velja zdaj »z vozička«; ostali koraki predstav so isti.
+> **Od 29. 12. 2026 v garaži ni več regala z deli za avtom in omarice s predali pred avtom** (uporabnikova izbira A na strani Odločitve). Del izbereš s klikom na avto ali v meniju (`js/garage-klik.js`); vse nove dele pripelje voziček, stare odpelje. Kjer spodaj piše »z regala« ali »iz predala«, velja zdaj »z vozička«; vrstni red korakov je isti. Na vozičku in v roki je pravi kos (zavore, luč pod avtom, pri avtih s svojimi kosi tudi čeljusti, nalepke in luči); sivi zaboj ostaja samo tam, kjer je bil že z regali. Predstave teh majhnih delov so zaradi prihoda in odhoda vozička daljše: 10 do 13 s namesto 7 do 8 s.
 
 Načrt teme (grafika; prednostna tema po odločitvi uporabnika 10. 11. 2026 ob ~23.20, tabla #382, komentarji 6767097408, 6780738042 in 6781094915 t. 2). Nadaljuje prvi pogled garaže po načrtu (#546, na `main` z zbirno A #583). Tema spreminja samo garažo (`js/garage3d.js`, `js/garage.js`, `css/garage.css`, `tests/browser/garage.test.mjs`); **fizike vožnje se ne dotika**. Pred `main` uporabnikov ok na posnetku; z »Dež in sneg« (#647) gre v eno zbirno vejo (en krog testov), sama samo, če ok za Dež in sneg zamuja več kot dan.
 
@@ -192,9 +192,12 @@ Odločitev uporabnika 25. 12.: dvigala in pogleda avta od spodaj v garaži ni ve
 
 ## Garaža brez polic: najem in odprto (29. 12. 2026, veja `garaza/brez-polic-igra-2912`)
 
-- **Zavihek NAJEM** na desnem robu vrstice s številkami avta (`najem()` v `js/garage-klik.js`) pove ime in ceno vozila, ki ga lahko najameš; prej sta to povedala napis in maketa RENT A CAR na sprednji polici. Dotik ga postavi na ploščo (`toRent` v `js/garage.js`), pod njim je gumb »Najemi« kot prej. Ko je vozilo za najem na plošči, ima zavihek zlat rob, za najetega piše NAJET.
-- **» in « sta natanko taka kot z regali**: isti vrstni red vseh 64 vozil, samo po izbrani polovici (osebna ali velika). Pri 14 vozilih je vozilo za najem v drugi polovici, zato tja pelje zavihek; nazaj pelje gumb z avtom in tovornjakom, ki pokaže vozilo, ki je bilo na plošči prej.
+- **Vozilo za najem** nima svoje oznake (napis in maketa RENT A CAR sta bila na sprednji polici): do njega pripeljeta » in «, pod njim je gumb »Najemi« kot prej.
+- **» in « sta natanko taka kot z regali**: isti vrstni red vseh 64 vozil, samo po izbrani polovici (osebna ali velika). Pri 14 vozilih je vozilo za najem v drugi polovici, zato tja najprej pelje gumb z avtom in tovornjakom; nazaj pelje isti gumb, ki pokaže vozilo, ki je bilo na plošči prej.
 - **Nizek ležeč zaslon** (`velikost()` in `data-p` 1 do 3 v `js/garage-klik.js`): na ležečih zaslonih, nižjih od 390 px, med preklopom avto/tovornjak in spodnjimi gumbi ni dovolj prostora za ploščice delov. Preklop se zato umakne, dokler je odprt del ali meni, ploščice dobijo še njegovo višino, številka in črte dela pa ob odprtem meniju stojijo pod avtom; še nižje stoji slika dela ob imenu in ceni.
+- **Nizek pokončen zaslon** (npr. 375 × 553, 360 × 560, 320 × 568): kjer bi bil avto ob odprti izbiri ožji od 200 px, se ploščice delov znižajo po istih korakih (`data-p` 2 in 3), če je avto potem vsaj za sedmino širši. Ob odprti izbiri je širok okoli 150 do 190 px, ob črtah, ki imajo vrstico več, 110 do 130 px; preklop avto/tovornjak ostane viden.
+- **Imena delov** na ploščicah so cela, v obeh jezikih: daljše ime gre v dve ali tri vrstice, na nizkem zaslonu ostane v eni in je ploščica širša.
+- **Tipkovnica**: ko se pritisnjen gumb nariše na novo, skrije ali za čas predstave izklopi, fokus ostane na istem gumbu, po vgradnji gre na izbrani del, po zapiranju na »Odpri meni«.
 - **Ozek zaslon** (pokonci do 401 px, leže do 700 px): gumb za meni je ožji, cena gre po potrebi pod napis »Kupi in namesti«, zato »Odpri meni« ostane cel na zaslonu. Pri 412 px in več je vrstica taka, kot je bila potrjena.
 
 Odprto (zapisano, ne popravljeno):
