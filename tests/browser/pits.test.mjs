@@ -68,8 +68,8 @@ try {
       for (let i = 0; i < 20; i++) {
         const lock = P.inPit && !P.pitDone && P.pitState !== 'stop' && P.pitState !== 'repair', d0 = P.dmg;   // (in the lane on the way to the box: the wheel held at full left lock, no gas: the autopilot drives, gas and all)
         // the brake once in the lane, >70 m before the box: 1.2 s of full brake (the autopilot's throttle off, never into reverse)
-        // (once it rolls straight along the lane: a car still sliding in from the circuit can bounce off the wall, and that is no reverse)
-        if (!window.__brk && g.pitAuto.st === 'lane' && !P.pitState && Math.abs(P.vt) < 0.5 && Tk.boxX(P.q.s, Tk.def.pit[3]) < -70) { const B = window.__brk = { min: 99, vl: 9, rev: false, thr: false }; for (let j = 0; j < 144; j++) { g.sim(1 / 120, false, -1, 0, 1); B.min = Math.min(B.min, P.speed); B.vl = Math.min(B.vl, P.vl); if (P.gear === -1) B.rev = true; if (P.inThr > 0) B.thr = true; } }
+        // (once it rolls forward along the lane: a car knocked on the circuit can come in spinning and bounce off the wall, and that is no reverse)
+        if (!window.__brk && g.pitAuto.st === 'lane' && !P.pitState && P.vl > 5 && P.vx * P.q.tx + P.vz * P.q.tz > 0.95 * P.speed && Math.abs(P.vt) < 2 && Tk.boxX(P.q.s, Tk.def.pit[3]) < -70) { const B = window.__brk = { min: 99, vl: 9, rev: false, thr: false }; for (let j = 0; j < 144; j++) { g.sim(1 / 120, false, -1, 0, 1); B.min = Math.min(B.min, P.speed); B.vl = Math.min(B.vl, P.vl); if (P.gear === -1) B.rev = true; if (P.inThr > 0) B.thr = true; } }
         // (on the circuit the autopilot drives; stuck or the wrong way round it is put back on the road, like a player tapping Na progo: it
         // has no reverse gear and the race rescues only the rivals. Trki med avti, Simulacija: a knock can leave the player's car against the
         // barrier; in CI the player once never reached the second lap, and so its stop, in the whole race)
