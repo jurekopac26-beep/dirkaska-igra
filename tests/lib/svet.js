@@ -20,7 +20,7 @@ function buildWorld(C, id, opts) {
   });
   const canvas = () => ({ width: 300, height: 150, style: {}, getContext() { return this.g || (this.g = g2d()); } });
   const ctx = { THREE, Core: C, TRACK_DEFS: C.TRACKS, console, setTimeout, performance: { now: () => Date.now() }, requestAnimationFrame() {}, atob: b => Buffer.from(b, 'base64').toString('binary'), btoa: b => Buffer.from(b, 'binary').toString('base64'), URLSearchParams, queueMicrotask,
-    document: { createElement: canvas }, window: { innerWidth: 844, innerHeight: 390, addEventListener() {} } };
+    document: { createElement: canvas }, window: { THREE, innerWidth: 844, innerHeight: 390, addEventListener() {} } };
   for (const k of ['Math', 'JSON', 'Date', 'Map', 'Set', 'WeakMap', 'Array', 'Object', 'Number', 'String', 'Error', 'RegExp', 'isFinite', 'parseFloat', 'parseInt', 'Promise', 'ArrayBuffer', 'DataView',
     'Float32Array', 'Float64Array', 'Uint32Array', 'Uint16Array', 'Uint8Array', 'Uint8ClampedArray', 'Int32Array', 'Int16Array', 'Int8Array']) ctx[k] = global[k];
   ctx.globalThis = ctx;
