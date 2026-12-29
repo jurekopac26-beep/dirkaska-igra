@@ -15,7 +15,9 @@
    beds (beds(), one picture made here), the straw pyramids of the verge are blades of grass (clumps(), sop()), the tussocks of càrritx too, the low
    cushions have leaves (grm()); as many triangles as before or fewer. Round 8 (»Videz, krog 8«, against open photographs of the road): no regular beds but
    broken, rounded karst with clefts, runnels and scrub in them (bedTex()), stones and red earth on the gentle ground, the retaining walls and the
-   parapet of irregular grey rubble (rubbleTex()), the shoulder of pale grey grit, the bushes and trees dark olive with leaves (grain()). */
+   parapet of irregular grey rubble (rubbleTex()), the shoulder of pale grey grit, the bushes and trees dark olive with leaves (grain()).
+   Round 9 (»Videz, krog 9 (29. 12. 2026)«): the far views' depth behind the near world (behind()), the steel shelves of the poles over a drop on legs
+   down to the ground (legs()), the low START panels level (level()). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
@@ -145,6 +147,8 @@
         // (the green: dark olive, light leaves over dark hollows)
         'float zrO = dot( diffuseColor.rgb, vec3( 0.35, 0.55, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.02, 1.0, 0.68 ) * zrO, 0.78 ) * ( 0.05 + 1.0 * zrG.z + 0.6 * zrH.z ), zrK.z );\n' +
         'diffuseColor.rgb *= mix( 1.0, mix( zrG.x * ( 0.27 + 0.8 * zrH.x ), zrG.y * ( 0.4 + 0.65 * zrH.y ), zrK.y ) * 1.12, zrK.x ); }');
+      // (round 9: the far plants the valley's ground used to cover. In a triangle smaller than a pixel the light and the haze are read outside it: coloured specks)
+      if (crowns) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0.0, 1.0 );\n#ifdef USE_FOG\nvec4 zrF = clamp( hzV, 0.0, 1.0 );\n#define hzV zrF\n#endif\n#include <fog_fragment>');
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
   }
@@ -261,7 +265,59 @@
     root.traverse((m) => { const q = !m.isInstancedMesh && m.isMesh && m.material; if (q && !Array.isArray(q) && q.isMeshLambertMaterial && q.map === grit && !q.transparent && beds(q)) st.beds++; });   // (the banks under the walls: the verge's own material)
     st.grass = 0; const seen = new Set();
     root.traverse((m) => { if (!m.isInstancedMesh) return; const g = m.geometry, p = g.attributes.position; if (seen.has(p)) { st.grass++; return; } if (isCarritx(g) && carritx(g)) { seen.add(p); st.grass++; } });
-    Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
+    Object.assign(st, edge(o, soft, W, grit)); frames(o, st); out.sacalobraVidez = st; return r; }; })(LK.extra);
+
+  /* the far view and the valley's mesh (js/world-iroha.js, js/world-dolina-bt.js) are drawn on a shell 196-265 m from the camera, so they hid the
+     near ground behind 196 m while the crowns standing on it stuck out in front: trees in the air, a straight edge where the slope was cut. Their
+     depth goes into the last sliver before the far plane (their order among themselves kept): whatever of the near world is drawn, is in front.
+     HAZE: near ground ends white in the fog; land farther off, darker than it, stood out as a hard edge, so its haze starts higher */
+  const FARZ = 0.004, HAZE = 0.86, uZ = { value: FARZ };
+  function behind(mesh) {
+    const m = mesh.material, was = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.scZ = uZ; sh.vertexShader = 'uniform float scZ;\n' + sh.vertexShader.replace('vHz = aHz;', 'vHz = ' + HAZE.toFixed(3) + ' + ' + (1 - HAZE).toFixed(3) + ' * smoothstep( 0.5, 1.0, aHz );')
+      .replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = mix( gl_Position.w, gl_Position.z, scZ );'); };
+    m.customProgramCacheKey = () => key + '-sacalobra'; m.needsUpdate = true; mesh.userData.zadaj = true;
+    mesh.userData.red = [mesh.renderOrder, mesh.name === 'dolina' ? 5 : 6];
+  }
+  LK.farPost = (function (base) { return function (F) {
+    if (base) base.call(this, F);
+    /* last of the solid things, so what the near world covers is not shaded. In the rain (the camera ends at 204 m) the fog is full from 164 m: nothing
+       near shows behind the shell, so there the old depth and order, else the hidden wet ground cost a tenth of the frame */
+    const meshes = [F.mesh], order = (cam) => { const near = !!cam && cam.far < 230; uZ.value = near ? 1 : FARZ; for (const m of meshes) m.renderOrder = m.userData.red[near ? 0 : 1]; };
+    behind(F.mesh); let done = false; const prev = F.upd;
+    F.upd = (F2, cam) => { (prev || API.irFarUpdate)(F2, cam);   // (the valley's mesh is made in the first frame, after this)
+      if (!done && F.mesh.parent) { const D = F.mesh.parent.children.find(m => m.name === 'dolina'); if (D) { done = true; behind(D); meshes.push(D); } } order(cam); }; }; })(LK.farPost);
+
+  // the frames' poles over a drop stand on a steel shelf hung on the wall (js/world-table.js, shelf()): here its legs, from the deck's outer beam
+  // down to the ground on concrete footings, tied across; none where another leg of the road runs below
+  const STEEL = [0.36, 0.38, 0.4], CONC = [0.6, 0.59, 0.56];
+  function legs(o, tb, f, L) {
+    for (const sd of [-1, 1]) { const F = f.p.F, b = f.p.bar(sd, 0); if (tb.ring || f.p.gr(tb.O, sd * (b + 0.95), 0) > -2.5) continue;
+      const off = (n, z) => { while (n < b + 3 && !f.p.clear(tb.O, sd * n, z, -0.1)) n += 0.1; return n; }, br = (z) => off(Math.max(f.p.bar(sd, z - 0.2), f.p.bar(sd, z), f.p.bar(sd, z + 0.2)), z), a1 = Math.max(b + 2.1, br(-2.4) + 0.95, br(2.4) + 0.95) - 0.15;
+      // under the outer beam, or as much nearer to the wall as the leg of the road below needs its own room up to its barrier
+      let a = 0, foot = []; const at = (l, y) => [F.x + F.nx * a + F.tx * l, F.y + y, F.z + F.nz * a + F.tz * l], top = -0.26, g = new API.GB(), ang = Math.atan2(F.tz, F.tx);
+      for (let q = a1; q >= b + 0.6; q -= 0.1) { a = sd * q; foot = [-1.7, 1.7].map(l => { const p = at(l, 0), y = o.out.groundH(p[0], p[2]); let d = 1e9;
+        for (let j = 0; j < T.N; j++) { const dx = p[0] - T.px[j], dz = p[2] - T.pz[j]; if (Math.abs(T.hy[j] - y) < 2.5) d = Math.min(d, Math.hypot(dx, dz) - (dx * T.nx[j] + dz * T.nz[j] < 0 ? T.bl[j] : T.br[j])); }
+        return { l, y: y - F.y, free: d > 0.5 }; }); if (foot.every(q => q.free)) break; }
+      if (!foot.every(q => q.free)) { L.push({ k: f.k, sd, free: false }); continue; }
+      for (const q of foot) { const p = at(q.l, 0); box(g, p[0], F.y + q.y - 0.3, p[2], 0.16, top - q.y + 0.3, 0.16, ang, STEEL); box(g, p[0], F.y + q.y - 0.5, p[2], 0.7, 0.72, 0.7, ang, CONC); }
+      const [q0, q1] = foot, n = Math.max(1, Math.round((top - Math.max(q0.y, q1.y)) / 3)), tie = (u, v) => { const A = at(-1.7, u), B = at(1.7, v), nx = F.nx * 0.045, nz = F.nz * 0.045;   // (a flat bar, both its faces)
+        for (const s of [1, -1]) g.quadO([A[0], A[1] - 0.05, A[2]], [B[0], B[1] - 0.05, B[2]], [B[0], B[1] + 0.05, B[2]], [A[0], A[1] + 0.05, A[2]], STEEL, [A[0] - s * nx, A[1], A[2] - s * nz]); };
+      for (let k = 0; k < n; k++) { const e = (q, t) => lerp(q.y + 0.35, top, t), t0 = k / n, t1 = (k + 1) / n; if (k) tie(e(q0, t0), e(q1, t0)); if (k % 2) tie(e(q0, t1), e(q1, t0)); else tie(e(q0, t0), e(q1, t1)); }
+      L.push({ k: f.k, sd, free: true, a, ground: foot.map(q => q.y), top });
+      const m = new THREE.Mesh(g.geometry(), o.matV); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'nogeOdra'; o.root.add(m); }
+  }
+
+  // the low cloth panels beside the start stood sheared with the slope under them: each on one height, as their frames' feet are set
+  function level(f) {
+    const gr = f.p.gr; f.p.gr = (O, a, l) => { const m = Math.abs(l); return m >= 0.75 && m <= 3.15 && Math.abs(a) < Math.abs(a < 0 ? f.aL : f.aR) - 0.1 ? gr(O, a, Math.sign(l) * 1.95) : gr(O, a, l); };
+  }
+
+  // a frame gets its place (f.p) only when js/world-table.js finishes it, after this: both follow at that moment
+  function frames(o, st) {
+    const tb = o.out.table; st.legs = []; st.level = 0; if (!tb || !tb.fr) return;
+    for (const f of tb.fr) { let p; Object.defineProperty(f, 'p', { configurable: true, enumerable: true, get: () => p, set: (v) => { p = v; if (!v) return; legs(o, tb, f, st.legs); if (f.k === 0) { level(f); st.level++; } } }); }
+  }
 
   function edge(o, soft, W, grit) {
     const { root, out, scen, vergeAt, excluded, P } = o, N = T.N, w = T.w, SEC = 90, R = rng(45127), st = { soft: 0, rows: 0, stones: 0, tufts: 0 };
