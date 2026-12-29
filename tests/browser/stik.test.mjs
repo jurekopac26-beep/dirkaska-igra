@@ -58,14 +58,14 @@ const state = (page) => page.evaluate(() => {
   const was = window.__state, out = []; window.__state = now; if (!was) return null;
   for (const [k, v] of now) if (was.get(k) !== v) out.push(k); for (const k of was.keys()) if (!now.has(k)) out.push(k + ' gone'); return { n: out.length, first: out.slice(0, 12) };
 });
-// two pictures that should be the same to the bit: how many pixels are not, by how much at most, in which box, the first few [x, y, by how much]
+// two pictures that should be the same to the bit: how many pixels are not, by how much at most and where (top), in which box, the first few [x, y, by how much]
 const moved = (a, c) => {
-  let n = 0, max = 0; const box = [1e9, 1e9, -1, -1], first = [];
+  let n = 0, max = 0, top = null; const box = [1e9, 1e9, -1, -1], first = [];
   for (let i = 0; i < a.px.length; i += 4) {
     const d = Math.max(Math.abs(a.px[i] - c.px[i]), Math.abs(a.px[i + 1] - c.px[i + 1]), Math.abs(a.px[i + 2] - c.px[i + 2]), Math.abs(a.px[i + 3] - c.px[i + 3])); if (!d) continue;
-    const x = i / 4 % a.w, y = Math.floor(i / 4 / a.w); n++; max = Math.max(max, d); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); if (first.length < 8) first.push([x, y, d]);
+    const x = i / 4 % a.w, y = Math.floor(i / 4 / a.w); n++; if (d > max) { max = d; top = [x, y, d]; } box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); if (first.length < 8) first.push([x, y, d]);
   }
-  return { size: a.w === c.w && a.h === c.h, n, max, box, first };
+  return { size: a.w === c.w && a.h === c.h, n, max, top, box, first };
 };
 // what stands at a pixel of the picture, the nearest first: its name, how far (m), its material and the shader it was given
 const what = (page, at, w, h) => page.evaluate(([at, w, h]) => at.map(([x, y]) => {
@@ -75,14 +75,39 @@ const what = (page, at, w, h) => page.evaluate(([at, w, h]) => at.map(([x, y]) =
     return [x, y, out];
   } catch (e) { return [x, y, String(e).slice(0, 80)]; }
 }), [at, w, h]);
+// what the card is told in one frame: every number, buffer, picture and draw, in order. Two frames told the same that still look different: then the
+// drawing itself is unsteady (a shader reads what nobody wrote); a difference names the number that moved, also one that no material shows
+const told = (page) => page.evaluate(() => {
+  const P = WebGL2RenderingContext.prototype, was = [], log = [], names = new Map(), ids = new Map(); let prog = 0;
+  for (const p of Render.info().programs) { ids.set(p.program, p.name + ' ' + String(p.cacheKey).slice(-40)); const walk = (u, at) => { if (u.addr) names.set(u.addr, at + u.id); if (u.seq) u.seq.forEach((v) => walk(v, at + u.id + '.')); }; p.getUniforms().seq.forEach((u) => walk(u, '')); }
+  const h = (a) => { if (a == null) return '-'; if (a instanceof WebGLUniformLocation) return names.get(a) || '?'; if (typeof a !== 'object') return String(a); if (a.length !== undefined || a.byteLength !== undefined) { if (a.length <= 16) return Array.from(a).join(); let x = 7; const v = ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : a instanceof ArrayBuffer ? new Uint8Array(a) : a; for (let i = 0; i < v.length; i++) x = (Math.imul(x, 31) + v[i]) | 0; return 'h' + x + '/' + v.length; } return a.constructor.name; };
+  for (const k of Object.getOwnPropertyNames(P)) {
+    if (!/^(useProgram|uniform[1-4]|uniformMatrix|buffer(Sub)?Data|tex(Sub)?Image|draw|viewport|blend|depth|clear|enable|disable|cull|colorMask|vertexAttrib[1-4]|bindFramebuffer|generateMipmap)/.test(k)) continue;
+    const f = Object.getOwnPropertyDescriptor(P, k).value; if (typeof f !== 'function') continue; was.push([k, f]); P[k] = function (...a) { if (k === 'useProgram') prog = ids.get(a[0]) || '?'; log.push(prog + ' | ' + k + ' ' + a.map(h).join(' ')); return f.apply(this, a); };
+  }
+  try { Render.frame(0, 1, window.__game.race.player, 'chase', {}); } finally { for (const [k, f] of was) P[k] = f; }
+  const w = window.__told, out = []; window.__told = log; if (!w) return null; let n = 0;
+  for (let i = 0; i < Math.max(w.length, log.length); i++) if (w[i] !== log[i]) { n++; if (out.length < 6) out.push([String(w[i]).slice(0, 150), String(log[i]).slice(-90)]); }
+  return { calls: [w.length, log.length], n, first: out };
+});
+// and which shader it is: two pictures again without everything drawn with one of them; as many pixels unlike as before: not that one
+const without = async (page, tod, keys) => {
+  const out = {};
+  for (const key of keys) {
+    await page.evaluate((key) => { window.__hid = []; Render.scene.traverse((o) => { if (o.isMesh && o.visible && key && String([].concat(o.material)[0].customProgramCacheKey()).includes(key)) { o.visible = false; window.__hid.push(o); } }); }, key);
+    const a = await frame(page, tod, 1), c = await frame(page, tod, 1), m = moved(a, c); out[key || 'nothing'] = [await page.evaluate(() => { for (const o of window.__hid) o.visible = true; return window.__hid.length; }), m.n, m.max, m.top];
+  }
+  return out;
+};
 // the picture with the shade, without it and with it again, until the first and the third are the same to the bit: what differs between
 // the first two is then the shade alone, not something of the scene that came late or moved meanwhile (docs/nestabilni-testi.md, 36).
-// When they never are, the last item says where the pictures differ, in this pair and in the next one, what of the scene changed between, and what stands there
+// When they never are, the last item says where the pictures differ, in this pair and in the next one, what of the scene changed between, what stands there,
+// what the card was told and without which shader the pictures are alike
 const pair = async (page, tod) => {
   for (let k = 1, a = await frame(page, tod, 1); ; k++) {
     const b = await frame(page, tod, 0), c = await frame(page, tod, 1), same = a.px.length === c.px.length && a.px.every((v, i) => v === c.px[i]);
     if (same) return [a, b, same, k];
-    if (k === 8) { await page.evaluate(() => { window.__state = null; }); await state(page); const e = await frame(page, tod, 1), s = await state(page), m = moved(a, c); return [a, b, same, k, { moved: [m, moved(c, e)], scene: s, what: await what(page, m.first.slice(0, 3), a.w, a.h) }]; }
+    if (k === 8) { await page.evaluate(() => { window.__state = null; }); await state(page); const e = await frame(page, tod, 1), s = await state(page), m = moved(a, c); return [a, b, same, k, { moved: [m, moved(c, e)], scene: s, what: await what(page, [m.top, ...m.first.slice(0, 3)].filter(Boolean), a.w, a.h), told: [await told(page), await told(page)][1], without: await without(page, tod, ['', 'ouCutK3', 'k3WetVerge', 'pkGround2k3']) }]; }
     a = c;
   }
 };
