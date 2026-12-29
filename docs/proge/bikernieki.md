@@ -213,14 +213,14 @@ Varujeta `tests/browser/bikernieki-stavbe.test.mjs` (stene merjene po vsej dolž
 Pregled najšibkejših mest od zadaj, na vsakih 150 m kroga. Vse v `js/world-bikernieki-videz7.js`; potek ceste, širine, trki, vožnja in lega predmetov so nespremenjeni. Fotografij ni bilo mogoče pregledati (Wikimedia Commons iz okolja ni dosegljiv), zato je videz listja, proda in trave **privzet**.
 
 1. **Krošnje in nizko rastje** niso več gladke ploskve: listje in iglice iz ene majhne slike, smreke z vejami v vencih na ~1,4 m, rob krošnje raztrgan. Brez novih oglišč.
-2. **Zelene in rjave krpe na tratah in gozdnih tleh** se proti robu razredčijo; prej so bile sedemkotniki z ostrim robom. Na poteh in servisnih cestah jih ni.
+2. **Zelene in rjave krpe na tratah in gozdnih tleh** se proti robu razredčijo; prej so bile sedemkotniki z ostrim robom. Tlakovani pasovi ležijo nad njimi, kot prej.
 3. **Robovi zemeljskih in makadamskih poti** so neenakomerno zaraščeni.
 4. **Prod v pasteh** je enakomeren, brez poševnih svetlih valov (risala sta jih barva graditelja in peščene sipine iz `js/vzmetenje.js`).
 5. **Nepokošeni travniki** (OSM `natural=grassland`: w554499898, w554499899, w930687803, w1094957610; najbolj vidno ~1.000–1.300 m desno): bolj suh ton in šopi bilk, visoki 0,4–0,8 m. Moč košnje (`BK_MOW = 0.4`) je nespremenjena.
 
 Na nastavitvi NIZKA ostanejo krpe in robovi poti kot prej, bilk in raztrganih robov krošenj ni.
 
-**Meritve:** telefon, NIZKA, najbolj obremenjeno mesto: 188 klicev risanja (meja 220), 437 tisoč oglišč (meja 541). Čas slike v oblaku (programski WebGL, samo za primerjavo), prej → potem: NIZKA suho 83 → 86 ms, dež 85 → 85 ms (povprečje dveh meritev, znotraj raztrosa); SREDNJA suho 142 → 150 ms, dež 147 → 153 ms (po ena meritev), oglišč 654 → 692 tisoč.
+**Meritve:** telefon, NIZKA, najbolj obremenjeno mesto: 188 klicev risanja (meja 220), 437 tisoč oglišč (meja 541). Čas slike v oblaku (programski WebGL, samo za primerjavo), prej → potem: NIZKA suho 83 → 86 ms, dež 85 → 85 ms (povprečje dveh meritev, znotraj raztrosa); SREDNJA suho 142 → 150 ms, dež 147 → 151 ms (po ena meritev), oglišč 654 → 687 tisoč.
 
 **Slike:** `docs/slike/bikernieki/videz7-pred-po.webp` (suho: 450, 600, 1.050, 2.250, 3.450 m) in `videz7-dez-pred-po.webp` (dež: 450, 1.050, 2.250, 3.450 m); levo prej, desno potem.
 
