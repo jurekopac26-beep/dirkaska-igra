@@ -162,7 +162,19 @@ Osnova je krog 6 (`94e161b7f`). Spremenjen je `js/world-santoantao.js`; trasa, v
 
 Viri: brez novih; barve in velikosti kamnov ter meglica so ocene, ne meritve. **Še šibko**: oranžne črte na policah pri 3640 m; svetle sence snega na NIZKI so precej modre; rob splužene ceste je nekoliko pravilen.
 
-**Čas sličice**: meritve še tečejo.
+**Čas sličice** proti osnovi `94e161b7f` (programski izris, stoječ avto; vsak zagon v svežem brskalniku, 6 parov, vrstni red strani se menja; povprečje zagonov ± standardna napaka). Osnova proti osnovi pri 200 m: −0,2 ± 1,6 %.
+
+| Raven | Vreme | Mesto | Zagonov | Razlika |
+|---|---|---|---|---|
+| NIZKA | suho | 200 m | 10 | +9,7 % |
+| NIZKA | suho | 4100 m | 6 | +5,7 ± 2,6 % |
+| NIZKA | dež | −54 m | 6 | +5,2 ± 4,2 % |
+| NIZKA | zima | −54 m | 6 | +7,6 ± 2,0 % |
+| SREDNJA | suho | 4100 m | 6 | +2,6 ± 1,8 % |
+| SREDNJA | dež | −54 m | 6 | +0,1 ± 0,7 % |
+| VISOKA | suho | 3640 m | 6 | −1,1 ± 1,4 % |
+
+Pri 200 m na NIZKI stanejo skoraj vse daljna pobočja (brez njih +3 %). Na pravi grafični kartici ali telefonu ni merjeno.
 
 ## Tretja faza (23. 12. 2026)
 
