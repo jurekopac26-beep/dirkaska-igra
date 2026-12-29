@@ -185,8 +185,9 @@
          roof, the wall under the front. Its first ~8 m lie inside the game's barriers and are left out */
       /* the banks down to the Hayakawa: right ~564-774 m after the start and left behind the car park at ~820-880 m the ground drops 2.1-3.8 m within 2 m and 5.5-8.6 m in all in the public 1 m
          terrain model, steeper than earth stands: battered retaining walls from the road or the terrace to the water (a conclusion from the heights; their plain stone rows are assumed) */
+      const asf = new API.GB(true), ASF = [0.66, 0.66, 0.67];
       for (const w of (out.riverWalls ? out.riverWalls.list : [])) {
-        const V = [], RC = [0.47, 0.47, 0.45], NR = 10, sd = w[2];
+        const V = [], RC = [0.47, 0.47, 0.45], NR = 10, sd = w[2]; let bay = 1;
         for (let i = Math.round(at(w[0] + 2) / ds); i <= Math.round(at(w[1] - 2) / ds); i++) {
           const j = W(i), e = out.riverWalls.edge(w, j), P = (o, y) => [T.px[j] + sd * T.nx[j] * (e + o), y, T.pz[j] + sd * T.nz[j] * (e + o)]; let f = 0, y = 0;
           for (let o = 3.5; o < 14.5; o += 0.5) { const p = P(o, 0), v = out.riverBed(p[0], p[2]); if (v && v.e < 0.2) { f = Math.max(6.7, o + 0.8); y = v.y; break; } }
@@ -196,13 +197,22 @@
         const q = (p, u) => [mx(p.a[0], p.b[0], u), mx(p.a[1], p.b[1], u), mx(p.a[2], p.b[2], u)];
         for (let k = 0; k + 1 < V.length; k++) {
           const a = V[k], b = V[k + 1]; if (!a || !b) continue; const g = scen.get(a.a[0], a.a[2]), ins = [a.a[0] * 2 - a.b[0], a.b[1] - 4, a.a[2] * 2 - a.b[2]];
-          const up = (p) => [p[0], p[1] + 0.2, p[2]], gc = (i, u) => sc(w[3] ? [0.34, 0.345, 0.355] : [0.255, 0.29, 0.145], u * (0.88 + 0.24 * hs(i, 19)));   // (behind the coping the car park's asphalt or grass)
+          const up = (p) => [p[0], p[1] + 0.2, p[2]], gc = (i, u) => sc(w[3] ? [0.33, 0.335, 0.345] : [0.255, 0.29, 0.145], u * (w[3] ? 0.97 + 0.05 * Math.sin(i * 0.31) : 0.88 + 0.24 * hs(i, 19)));   // (behind the coping the car park's asphalt or grass)
           g.quadUp(a.m, b.m, b.n, a.n, [a, b, b, a].map(p => sc([0.255, 0.29, 0.145], 0.88 + 0.24 * hs(p.i, 23))));   // (the grass under the barrier, from the verge's edge: the ground below is cut away)
-          g.quadUp(a.n, b.n, b.k, a.k, [gc(a.i, 1), gc(b.i, 1), gc(b.i, 0.8), gc(a.i, 0.8)]);
+          if (w[3] && out.plocnikMat) asf.quadUp(a.n, b.n, b.k, a.k, [ASF, ASF, ASF, ASF], [a.n, b.n, b.k, a.k].map(p => [p[0] / 7, -p[2] / 7]));   // (the car park: the pavements' asphalt with its grain)
+          else g.quadUp(a.n, b.n, b.k, a.k, [gc(a.i, 1), gc(b.i, 1), gc(b.i, 0.8), gc(a.i, 0.8)]);
           g.quadO(a.k, b.k, up(b.k), up(a.k), CON_D, a.a); g.quadUp(up(a.k), up(b.k), b.a, a.a, [CON, CON, CON, CON]);   // the coping, 0.5 m wide
-          for (let r = 0; r < NR; r++) g.quadO(q(a, r / NR), q(b, r / NR), q(b, (r + 1) / NR), q(a, (r + 1) / NR), sc(RC, 0.82 + 0.3 * hs(a.i + r * 57, r)), ins);
+          if (w[3]) {   // the bays along the car park's river side: 2.5 x 4.7 m (as in js/world-hakone-okolica.js), where the terrace is wide enough for them and a lane
+            const l = Math.hypot(b.k[0] - a.k[0], b.k[2] - a.k[2]);
+            for (; bay < l; bay += 2.5) { const u = bay / l, K = [mx(a.k[0], b.k[0], u), mx(a.k[1], b.k[1], u), mx(a.k[2], b.k[2], u)], M = [mx(a.n[0], b.n[0], u), mx(a.n[1], b.n[1], u), mx(a.n[2], b.n[2], u)], d = Math.hypot(M[0] - K[0], M[2] - K[2]);
+              if (d < 7.5) continue; const e = 4.7 / d, tx = (b.k[0] - a.k[0]) / l * 0.06, tz = (b.k[2] - a.k[2]) / l * 0.06, E = [mx(K[0], M[0], e), mx(K[1], M[1], e), mx(K[2], M[2], e)], Y = 0.03, L = [0.72, 0.72, 0.69];
+              g.quadUp([K[0] - tx, K[1] + Y, K[2] - tz], [K[0] + tx, K[1] + Y, K[2] + tz], [E[0] + tx, E[1] + Y, E[2] + tz], [E[0] - tx, E[1] + Y, E[2] - tz], [L, L, L, L]); st.bays = (st.bays || 0) + 1; }
+            bay -= l;
+          }
+          for (let r = 0; r < NR; r++) g.quadO(q(a, r / NR), q(b, r / NR), q(b, (r + 1) / NR), q(a, (r + 1) / NR), sc(RC, 0.88 + 0.17 * hs(a.i + r * 57, r)), ins);
         }
       }
+      if (!asf.empty) { const m = new THREE.Mesh(asf.geometry(), out.plocnikMat); m.receiveShadow = true; m.matrixAutoUpdate = false; out.root.add(m); }
       if (C.gal) {
         const F = C.gal, NB = 18, J = [], H = 4.9, RR = 1.1, cum = [0]; for (let k = 1; k < F.length; k++) cum.push(cum[k - 1] + Math.hypot(F[k][0] - F[k - 1][0], F[k][1] - F[k - 1][1]));
         const S = cum[F.length - 1], na = (s) => { let k = 0; while (k < F.length - 2 && s > cum[k + 1]) k++; const f = (s - cum[k]) / (cum[k + 1] - cum[k]); return [mx(F[k][0], F[k + 1][0], f), mx(F[k][1], F[k + 1][1], f)]; };
