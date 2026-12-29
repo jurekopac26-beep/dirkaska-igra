@@ -15,7 +15,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Izbris:** pred izidom 1. 2. 2027, načrtovano ob zamrznitvi funkcij 1. 1. 2027 (O-8-1; prej 23. 12. 2026; odločitev uporabnika 9. 11. 2026 ob 11.36, tabla, komentar 6737933880; zamrznitev prestavljena s 15. 12. na 23. 12. z odločitvijo 9. 11. 2026 ob ~18.30). Sklop 8 orodja za napake (orodje skrito v izdaji) ni več vezan na izbris: o času sklopa 8 odloči uporabnik posebej.
 - **Testne proge** (v meniju na koncu pod »Za izbris · samo za testiranje«; seznam v `tests/golden/testne-proge.json`): Jezero Ring, Riviera, Gorski reli, Monte Carlo, Bakreni gozd, Toskana, Gromski rt, Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain, Uncompahgre, Rio de Janeiro, Vršič, Longford, Mount Hotham, Newcastle, Townsville, Santa Monica Mountains, Detroit, Moki Dugway, Riverside, Mauna Kea, Mount Buller, Toronto, Trois-Rivières, Sani Pass, Bang Saen, Ouninpohja in Great Alpine Road (Zürich je bil na seznamu od 7. 11. do 14. 12. 2026, glej spodaj); od 9. 11. 2026 še Suzuka in Irohazaka (»Ena proga na državo«, Japonska). Od 24. 11. 2026 še **Longyearbyen, Norveška** (prošnja uporabnika, tabla #382, komentar 7121179904: »zbrisi progo norveska, proga je prevec ravna prav tako ni na ledu ampak na asfaltu«; `--dovoli longyearbyen`, PR #1057); Norveška nima prave proge.
 - **Resnične poti med testnimi** (misije na njih ostanejo, dokler jih uporabnik ne uredi):
-  - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb.
+  - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb. **Od 28. 12. 2026 ni več testna** (odločitev uporabnika: »Monaco gre v igro«); v novi različici so samo zemljepisna imena.
   - Rio de Janeiro (resnično dirkališče): odločitev 5. 11. 2026 (ena proga na državo).
   - Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain in Uncompahgre: odločitev 5. 11. 2026 (proge iz ZDA razen Pikes Peaka med testne).
   - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01.
@@ -726,3 +726,7 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **716 A:** nova svetloba, sence in stik s tlemi veljajo na vseh nezamrznjenih progah, tudi v Monte Carlu, Londonu in na Koliju.
 - **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani.
 - **715 A:** novi videz Sakhirja gre na `main`.
+
+## Odločitev 28. 12. 2026, Monaco
+
+- **»Monaco gre v igro«**: proga `monaco` je običajna prava proga (brez `test: true`). Druge zamrznjene proge ostanejo zamrznjene.

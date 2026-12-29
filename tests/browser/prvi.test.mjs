@@ -52,12 +52,16 @@ try {
   T.check('Volan chosen: the setting, the card marked', a2.control === 'wheel' && a2.sel.join() === 'wheel', JSON.stringify(a2));
 
   // 2. the test drive: alone on Štajerska, the line, the time left at the top; after 45 s how it went
+  // (every text the big message in the middle gets from here on)
+  await ev(() => { const m = document.getElementById('h-msg'); window.__msgs = []; new MutationObserver(() => window.__msgs.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });
   await ev(() => document.querySelector('#prvi-a [data-act="prvi-test"]').click());
   await pa.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'rbring' && window.__game.school, null, { timeout: 120000 });
   await ev(() => { const g = window.__game; g.pause(); g.sim(6, true); g.resume(); });
   await pa.waitForTimeout(300);
   const d1 = await ev(() => ({ school: window.__game.school, cars: window.__game.race.cars.length, hud: document.getElementById('h-school').textContent, on: document.getElementById('hud').classList.contains('school'), car: window.__game.race.player.m.id, mine: Core.MODELS[window.__game.S.car].id }));
   T.check('Poskusna vožnja: alone on Štajerska in the player\'s own car, POSKUSNA VOŽNJA · še N s at the top', d1.school && d1.school.id === 'prvi' && d1.cars === 1 && d1.on && /^POSKUSNA VOŽNJA · še \d+ s$/.test(d1.hud) && d1.car === d1.mine, JSON.stringify(d1));
+  const msgs = await ev(() => window.__msgs);
+  T.check('… and no »99 KROGOV« over the start: the drive ends by its clock', !msgs.some(t => /\d KROG/.test(t)), JSON.stringify(msgs));
   await ev(() => { const g = window.__game; g.pause(); for (let k = 0; k < 40 && g.screen !== 'prvi'; k++) g.sim(2, true); });
   await pa.waitForTimeout(300);
   const d2 = await ev(() => ({ screen: window.__game.screen, b: !document.getElementById('prvi-b').classList.contains('off'), t: document.getElementById('prvi-b-t').textContent, done: window.__game.school && window.__game.school.done }));

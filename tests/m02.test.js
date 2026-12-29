@@ -1,5 +1,5 @@
 // Special mission 02 · Zlata ura (js/missions/m02.js, the kit js/missions/kit.js: MisKit.ride, hospital), no browser: its race (Newcastle,
-// a real track: the mission moved off Monte Carlo, a test track now; alone, one lap, the ambulance on the van's physics with its own
+// a real track: the mission moved off Monte Carlo; alone, one lap, the ambulance on the van's physics with its own
 // limiter and softer brakes, no damage), the accident on the coast road on the roomier side, stopping by it: NALOŽI, the van held while
 // the crew loads (K.LOAD s); then the pulse from K.HR0 (up with a jolt, a knock; down slowly when smooth; worse with the time), at
 // K.HRMAX failed; over the line with the patient: done; without: failed; the gauges; driven on the road: carefully done, at the racing
@@ -19,7 +19,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const D = Missions.byId('02'), K = D.K;
 const TD = Core.TRACKS.find(t => t.id === 'newcastle'), T = new Core.Track(TD);
-check('02: on Newcastle (a test track since 6. 11. 2026: the mission stays there until the user moves it; not on Monte Carlo, a test track too)', D.track === 'newcastle' && TD.test === true && Core.TRACKS.find(t => t.id === 'monaco').test);
+check('02: on Newcastle (a test track since 6. 11. 2026: the mission stays there until the user moves it; not on Monte Carlo)', D.track === 'newcastle' && TD.test === true);
 const o = D.opts(D);
 check('its race: alone, one lap, the ambulance (the van, its own limiter, softer brakes: a copy), no damage', o.tt && o.laps === 1 && o.damage === 0 && o.playerModel.id === 'superkombi' && o.playerModel.vLim === K.VMAX && o.playerModel.brakeK === K.BRK && Core.MODELS.find(m => m.id === 'superkombi').brakeK !== K.BRK);
 

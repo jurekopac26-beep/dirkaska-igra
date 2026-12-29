@@ -1,0 +1,177 @@
+{
+ "sim": {
+  "monaco/race/cs": {
+   "digest": "f56a4a0f945f6e6f10259c62",
+   "lead": 1970.5,
+   "car0": [
+    668.6,
+    -1.41
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/demo/cs": {
+   "digest": "af3581914c48e393c8dfec96",
+   "lead": 2081.1,
+   "car0": [
+    347.82,
+    61.88
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/upg/cs": {
+   "digest": "0a77d63b81bb0ffec9d5b82f",
+   "lead": 2081.9,
+   "car0": [
+    347.93,
+    61.85
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/crash/cs": {
+   "digest": "a4bbbb3a461c96a5dee503d5",
+   "lead": 1942.8,
+   "car0": [
+    791.13,
+    -144.8
+   ],
+   "cover": {
+    "dmg": 0.51,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/formula/cs": {
+   "digest": "9d135f3ca987c24f14b2a01f",
+   "lead": 2211.9,
+   "car0": [
+    284.58,
+    66.73
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/lm/cs": {
+   "digest": "6e645c0c6bc81100a2559209",
+   "lead": 2162.9,
+   "car0": [
+    367.31,
+    57.3
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "monaco/car/cs": {
+   "digest": "e71b49d6d08115de0ea39ff8",
+   "lead": 1937.5,
+   "car0": [
+    802.55,
+    -182.59
+   ],
+   "cover": {
+    "dmg": 0.57,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "monaco/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 199.7,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "43db572a0e00d867b96ffc46"
+  },
+  "monaco/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 234.17,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "f40d0195702d8de8a9753f74"
+  },
+  "monaco/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 179.36,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "869b72de252580ac78db8ac5"
+  },
+  "monaco/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 179.85,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "335c21ef67bb1bd7915760a5"
+  },
+  "monaco/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 201.41,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "45cb11e8a2841abacf92325c"
+  }
+ },
+ "world": {
+  "monaco": {
+   "meshes": 1099,
+   "verts": 2469224,
+   "instances": 31,
+   "props": 173,
+   "crowd": 31,
+   "world": "530bd161",
+   "propsHash": "7fe60748",
+   "floor": "c9749a4e/6636",
+   "groups": {
+    "-:MeshLambertMaterial": "98f1abe9",
+    "-:MeshBasicMaterial": "895b4344",
+    "rsFar:MeshBasicMaterial": "fe8c3857",
+    "-:MeshPhongMaterial": "69ac0976",
+    "crowd:MeshLambertMaterial": "a87ec4e4",
+    "brakeBoards:MeshLambertMaterial": "2408eced",
+    "ao:MeshBasicMaterial": "aa90b59a",
+    "tyremarks:MeshBasicMaterial": "6b65f8f2",
+    "roadwear:MeshLambertMaterial": "88b17982"
+   }
+  }
+ }
+}
