@@ -1275,7 +1275,7 @@
         if (i < 0 || j < 0 || i >= nx || j >= nz || L[j * nx + i] < -1e8 || e.y < L[j * nx + i] + 1) return hid; for (let q = 0; q < n; q += 3) { const o = (at + q) % n; if (!blocked(i, j, top, Q[o], Q[o + 1], Q[o + 2])) { at = o; return hid; } } return hid = true; }; };
     let nm = 0; const cast = [], add = (m) => { const M = new Map(), g = m.geometry, far = m.onBeforeRender; let keep = 0;
       tris(g, (x0, x1, z0, z1, a, b, c) => { const h = Math.max(a, b, c); for (let j = Math.floor(z0 / C), j1 = Math.floor(z1 / C); j <= j1; j++) for (let i = Math.floor(x0 / C), i1 = Math.floor(x1 / C); i <= i1; i++) put(M, i, j, h); });
-      const Q = list(M), look = behind(Q); if (m.castShadow) cast.push({ m, Q, look: null });
+      const Q = list(M), look = behind(Q); if (m.castShadow) { cast.push({ m, Q, look: null }); m.userData.sencaPoKadru = true; }
       m.onBeforeRender = function (r, sc, cam) { far.apply(this, arguments); keep = g.drawRange.count; if (cam.isPerspectiveCamera && look(cam.position, r.info.render.frame)) g.setDrawRange(0, 0); };
       m.onAfterRender = () => { if (g.drawRange.count !== keep) g.setDrawRange(0, keep); };   // (its shadow is cast as before)
       nm++; };
