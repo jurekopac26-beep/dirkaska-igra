@@ -1,6 +1,6 @@
 # Garaža: animacije po 8 ploščah načrta
 
-> **Od 29. 12. 2026 v garaži ni več regala (spredaj) in omarice s predali (zadaj)** (uporabnikova izbira A na strani Odločitve). Del izbereš s klikom na avto ali v meniju (`js/garage-klik.js`); vse nove dele pripelje voziček, stare odpelje. Kjer spodaj piše »z regala« ali »iz predala«, velja zdaj »z vozička«; ostali koraki predstav so isti.
+> **Od 29. 12. 2026 v garaži ni več regala z deli za avtom in omarice s predali pred avtom** (uporabnikova izbira A na strani Odločitve). Del izbereš s klikom na avto ali v meniju (`js/garage-klik.js`); vse nove dele pripelje voziček, stare odpelje. Kjer spodaj piše »z regala« ali »iz predala«, velja zdaj »z vozička«; ostali koraki predstav so isti.
 
 Načrt teme (grafika; prednostna tema po odločitvi uporabnika 10. 11. 2026 ob ~23.20, tabla #382, komentarji 6767097408, 6780738042 in 6781094915 t. 2). Nadaljuje prvi pogled garaže po načrtu (#546, na `main` z zbirno A #583). Tema spreminja samo garažo (`js/garage3d.js`, `js/garage.js`, `css/garage.css`, `tests/browser/garage.test.mjs`); **fizike vožnje se ne dotika**. Pred `main` uporabnikov ok na posnetku; z »Dež in sneg« (#647) gre v eno zbirno vejo (en krog testov), sama samo, če ok za Dež in sneg zamuja več kot dan.
 
