@@ -1,0 +1,69 @@
+== low 0
+len [
+  5348.654700609456,
+  158.01934231419114,
+  'WebGL2RenderingContext',
+  undefined
+]
+low lite0 suho 1500 m: 1.0 % (15 parov; 135 -> 136 ms) klici 164->164 kogl 512->512
+low lite0 suho 2900 m: 4.6 % (15 parov; 113 -> 118 ms) klici 112->112 kogl 507->507
+low lite0 suho 4760 m: 1.9 % (15 parov; 98 -> 99 ms) klici 91->91 kogl 388->388
+low lite0 dez 1500 m: 2.1 % (15 parov; 121 -> 123 ms) klici 158->158 kogl 486->486
+low lite0 dez 2900 m: 0.1 % (15 parov; 121 -> 120 ms) klici 110->110 kogl 487->487
+low lite0 dez 4760 m: 3.4 % (15 parov; 100 -> 103 ms) klici 92->92 kogl 391->391
+low lite0 zima 1500 m: 2.9 % (15 parov; 136 -> 143 ms) klici 164->164 kogl 512->512
+low lite0 zima 2900 m: 1.0 % (15 parov; 137 -> 138 ms) klici 114->114 kogl 508->508
+low lite0 zima 4760 m: -0.6 % (15 parov; 109 -> 111 ms) klici 93->93 kogl 389->389
+osn napake 0  glError 0
+veja napake 0  glError 0
+
+real	3m39.087s
+user	0m15.418s
+sys	0m5.896s
+izhod 0
+== high 0
+len [
+  5348.654700609456,
+  158.01934231419114,
+  'WebGL2RenderingContext',
+  undefined
+]
+high lite0 suho 1500 m: 1.4 % (15 parov; 285 -> 292 ms) klici 293->293 kogl 1028->1028
+high lite0 suho 2900 m: 1.6 % (15 parov; 245 -> 245 ms) klici 143->143 kogl 669->669
+high lite0 suho 4760 m: 2.2 % (15 parov; 203 -> 210 ms) klici 147->149 kogl 521->521
+high lite0 dez 1500 m: 4.4 % (15 parov; 286 -> 301 ms) klici 235->235 kogl 940->940
+high lite0 dez 2900 m: 1.4 % (15 parov; 274 -> 276 ms) klici 143->143 kogl 669->669
+high lite0 dez 4760 m: 5.0 % (15 parov; 233 -> 244 ms) klici 148->148 kogl 523->523
+high lite0 zima 1500 m: 3.7 % (15 parov; 372 -> 393 ms) klici 293->293 kogl 1028->1028
+high lite0 zima 2900 m: -1.5 % (15 parov; 318 -> 304 ms) klici 145->145 kogl 670->670
+high lite0 zima 4760 m: 1.6 % (15 parov; 257 -> 257 ms) klici 149->149 kogl 522->522
+osn napake 0  glError 0
+veja napake 0  glError 0
+
+real	7m22.227s
+user	0m20.436s
+sys	0m6.814s
+izhod 0
+== low 1
+len [
+  5348.654700609456,
+  158.01934231419114,
+  'WebGL2RenderingContext',
+  undefined
+]
+low lite1 suho 1500 m: 4.3 % (15 parov; 147 -> 153 ms) klici 164->164 kogl 512->512
+low lite1 suho 2900 m: 6.8 % (15 parov; 135 -> 145 ms) klici 112->112 kogl 507->507
+low lite1 suho 4760 m: 0.6 % (15 parov; 131 -> 128 ms) klici 91->91 kogl 388->388
+low lite1 dez 1500 m: 7.4 % (15 parov; 126 -> 135 ms) klici 158->158 kogl 486->486
+low lite1 dez 2900 m: 5.9 % (15 parov; 127 -> 134 ms) klici 110->110 kogl 487->487
+low lite1 dez 4760 m: 4.3 % (15 parov; 102 -> 107 ms) klici 92->92 kogl 391->391
+low lite1 zima 1500 m: 1.1 % (15 parov; 142 -> 145 ms) klici 164->164 kogl 512->512
+low lite1 zima 2900 m: 1.0 % (15 parov; 134 -> 128 ms) klici 114->114 kogl 508->508
+low lite1 zima 4760 m: 1.6 % (15 parov; 112 -> 113 ms) klici 93->93 kogl 389->389
+osn napake 0  glError 0
+veja napake 0  glError 0
+
+real	4m14.246s
+user	0m18.837s
+sys	0m7.080s
+izhod 0
