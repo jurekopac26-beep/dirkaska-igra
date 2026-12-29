@@ -67,7 +67,7 @@
   "maxCalls": 233,
   "kverts": 434,
   "maxKverts": 556,
-  "jsMs": 4.44
+  "jsMs": 4.77
  },
  "chapman": {
   "calls": 160,
@@ -189,11 +189,11 @@
   "jsMs": 3.28
  },
  "gudauri": {
-  "calls": 153,
-  "maxCalls": 175,
-  "kverts": 616,
-  "maxKverts": 734,
-  "jsMs": 2.84
+  "calls": 130,
+  "maxCalls": 145,
+  "kverts": 469,
+  "maxKverts": 571,
+  "jsMs": 3.13
  },
  "ngorongoro": {
   "calls": 133,
@@ -343,11 +343,11 @@
   "jsMs": 1.83
  },
  "portobelo": {
-  "calls": 130,
+  "calls": 132,
   "maxCalls": 146,
-  "kverts": 373,
-  "maxKverts": 451,
-  "jsMs": 0.85
+  "kverts": 343,
+  "maxKverts": 425,
+  "jsMs": 2.16
  },
  "eljem": {
   "calls": 123,
@@ -441,11 +441,11 @@
   "jsMs": 2.4
  },
  "vaoala": {
-  "calls": 130,
+  "calls": 128,
   "maxCalls": 136,
-  "kverts": 382,
-  "maxKverts": 470,
-  "jsMs": 3.11
+  "kverts": 423,
+  "maxKverts": 507,
+  "jsMs": 1.89
  },
  "krasnahorka": {
   "calls": 127,
