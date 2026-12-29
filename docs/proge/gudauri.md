@@ -333,7 +333,7 @@ Vse v datotekah te proge; trasa, višine, fizika in trava so nespremenjene.
 
 Nasip ima svoj material z varčnim senčilom tal (različica za NIZKO) in se nariše pred terenom, ki ga zakriva: s senčilom terena je bil pribitek pri 5050 m na VISOKI 10–15 %, zdaj 4–7 %, na videz enako.
 
-Čas sličice proti osnovi 12a3fffe0 (844×390, kamera 1,4, stoječ avto, programski izris; mediana 15 izmeničnih parov, v %; suho / dež / zima):
+Čas sličice proti osnovi 8a5b5291b (prejšnja veja s skupno osnovo grafike; 844×390, kamera 1,4, stoječ avto, programski izris; mediana 15 izmeničnih parov, v %; suho / dež / zima):
 
 | Nastavitev | 350 m | 1350 m | 1600 m | 4400 m | 4600 m | 5050 m |
 |---|---|---|---|---|---|---|
