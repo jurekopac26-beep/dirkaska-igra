@@ -7356,8 +7356,6 @@ const Garage3D = (function () {
   }
   // (a car without a kit's panel there (no range of it: KOLIBRI, OSA, SOKOL): the part by where on its body the tap is (the body's frame, its front +x): the
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
-  // (THE WING A BODY WAS DRAWN WITH, on a car whose parts have no names (no kit): the pieces of its shell that hang together, and of them a
-  // flat blade across most of the car, at its tail, up in the air, with what touches it (its posts, its end plates): { tri, box } or null, once a shell)
   // GarageAnimDeli.roofEl for this car. An old body has no mounts (js/deli.js draws nothing on it, the garage does): its roof is both of its
   // elements' (which of them the shop offers for it: js/garage-klik.js partAt), its top the skin's, not the aerial's or the wing's
   const OLD_ROOF = { streha: 1, stresna_zajemalka: 1 };
@@ -7372,6 +7370,8 @@ const Garage3D = (function () {
     }
     return GAD.roofEl(U.__roof, q, ny, OLD_ROOF);
   }
+  // (THE WING A BODY WAS DRAWN WITH, on a car whose parts have no names (no kit): the pieces of its shell that hang together, and of them a
+  // flat blade across most of the car, at its tail, up in the air, with what touches it (its posts, its end plates): { tri, box } or null, once a shell)
   function ownWing(G) {
     const U = G.userData, A = G.attributes.position; if (U.kit || G.index || !A) return null; if (U.__own !== undefined) return U.__own; U.__own = null;
     const P = A.array, n = Math.floor(P.length / 9), ids = new Map(), up = [], of = new Int32Array(n), C = new Map(), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
