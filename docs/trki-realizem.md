@@ -3570,6 +3570,32 @@ Pregled na slikah: vseh 20 prog tudi v igri v brskalniku (14 tekmecev, 40 s, igr
 - Klicev risanja je največ 246 (štart, M4 250; meja 300), oglišč 515 tisoč (M4 504; meja 900).
 - Samo fizika v kupu (Node, mediana koraka): 8 na ozkem 45 → 62–64 µs, kolona 8 44 → 51 µs, gneča 12 68 → 94–98 µs; enako kot na 2. stopnji.
 
+### Dodatek: rešeni avto pride na prosto mesto (veja `trki/resevanje-prosto-2912`)
+
+Ločen majhen popravek iz `511a66f46`, samo trki Realistična. Prej je reševanje (gumb Na progo, samodejno, iz zastoja, nova kolesa ob cesti) avto postavilo na običajno mesto, tudi če je tam kdo stal ali ravno pripeljal; stik ju je nato v enem koraku razmaknil. Zdaj (`KR_PR`, `Race._prPlace` in `_prFree` v `js/core.js`):
+
+- **Prosto običajno mesto ostane do bita isto.** V Novi prosto pomeni 0,3 m prostora in sekundo miru (rešeni avto spelje, drugi vozijo naprej), v Klasični samo, da ga ta hip nihče ne zaseda (Klasična brez dotika je zato enaka).
+- **Zasedeno:** najbližje prosto mesto ob njem na asfaltu (po 0,5 m), sicer enako do 30 m nazaj (po 2 m). Nikoli naprej, nikoli čez črto ali pod začetek odprte ceste. Če sekunde miru ni nikjer, zadošča pol sekunde, nato samo prostor; če ni niti prostora, ostane kot prej.
+- **Štejejo** avti in prikolice, promet, policija in varnostni avto; avto na nadvozu, avto, ki pada čez rob, in privid v boksih ne. Tramvaja v jedru na `main` ni; ko pride, se doda na isti seznam v `_prPlace`.
+- **Prevožena pot** na novem mestu nikoli ne zraste: metri nazaj so izgubljeni. Na običajnem mestu ostane dosedanje zaokroževanje na točko ceste (v 79 reševanjih enkrat +0,1 m).
+- Različice trkov 1–5, vožnja brez različice in splet so enaki; avto nima nobenega novega polja, naključja ni. Izbira traja največ 5,6 ms, samo ob reševanju.
+
+| 90 voženj v Novi, ista semena (60 dirk po 120 s, 15 cest s prometom in 15 s policijo po 90 s) | prej | zdaj |
+|---|---|---|
+| reševanj (z gumbom) | 87 (62) | 79 (53) |
+| rešeni avto pristane v drugem vozilu | 30, do 2,3 m globoko | 0 |
+| trk v sekundi po reševanju (močnejši od 2 m/s) | 24 (10) | 6 (2) |
+| v dirkah nazaj po cesti, srednje / največ | 0,7 / 17,5 m | 1,1 / 26 m |
+
+Ostalih šest trkov: avto zapelje v drugega sam ali tekmec od zadaj medtem zamenja smer. Test: `tests/resevanje-prosto.test.js` (46 preverjanj v obeh fizikah).
+
+**Preverjanje proti 3. stopnji (`511a66f46`):**
+
+- Node, 215 testov: rdeči so samo `trki` (en posnetek para, `knock/pit-nova/real`), `odpadli-deli` (dve vrstici za Spa) in `races` (golden še ni osvežen), vsi trije enako že prej. Izpis `races` (400 dirk, v 9 je bil kdo rešen) je do vrstice enak.
+- Vožnja brez dotika je do bita enaka v 56 od 56 prizorov, golden v 560 od 560: ta popravek sam ne spremeni nobenega referenčnega posnetka.
+- Brskalnik: `pits`, `pitexit`, `pitreplay`, `replay`, `replay-cilj`, `cisterna`, `haptics`, `hud`, `nova` zeleni.
+- Slika prej in zdaj: veja `slike/trki-avto-avto-2912`, `slike/trki-avto-avto-2912/resevanje/1-reseni-avto-prej-zdaj.jpg` (Spa: prej 1,7 m v belem avtu, zdaj ob njem, 0,8 m prostora).
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3580,7 +3606,7 @@ Pregled na slikah: vseh 20 prog tudi v igri v brskalniku (14 tekmecev, 40 s, igr
 - Drobci stekla in prah ob trku v ograjo letijo tudi skozi njo (enako v M4); s kamere za avtom se skoraj ne vidi.
 - Narisane gume ob progi se ob trku ne vdajo (v resnici 1–2,5 m); računsko se avto v njih ustavi mehkeje.
 - Avto odide od jeklene ograje pod 2,7–3,0° (v resnici 5–20°): plitvo, a verjetno.
-- Reševanje tekmeca (`rescue` v `js/core.js`, enako v M4 in na `main`): kadar avto ni zagozden, ga igra postavi na dirkalno črto brez preverjanja, ali je tam prostor. V 20 dirkah po 45 s je bilo 10 reševanj; središče najbližjega avta je bilo enkrat le 0,7 m stran, še dvakrat okoli 2 m, avta sta bila za hip drug v drugem. To je pravilo dirke, ne trk, zato ni spremenjeno; predlog: majhen ločen popravek.
+- Reševanje tekmeca (`rescue` v `js/core.js`, enako v M4 in na `main`): kadar avto ni zagozden, ga igra postavi na dirkalno črto brez preverjanja, ali je tam prostor. V 20 dirkah po 45 s je bilo 10 reševanj; središče najbližjega avta je bilo enkrat le 0,7 m stran, še dvakrat okoli 2 m, avta sta bila za hip drug v drugem. Rešeno v ločenem popravku (dodatek zgoraj).
 - Kjer se cesta na notranji strani ostrega ovinka oži, črta ograje v računu ni povsem zvezna. Avto, ki ga kdo potiska ob njej, se zato premika po okoli 4 cm na korak in vsak peti korak za 20–27 cm (brez sunka in zvoka). Enako je v M4; takih odsekov je 0,5 % vseh, zato ni spremenjeno.
 
 ### Testi
@@ -3638,5 +3664,5 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 1. Koda: 1. stopnja `466aa9e66`, 2. stopnja s popravkom `4ae5e19fc` (veja `trki/m5-stopnja2-2912`, v `zbirna/trki-m5-2912`, PR #2434), 3. stopnja na veji `trki/avto-avto-2912`; slike na veji `slike/trki-avto-avto-2912`.
 2. Narejeno v 3. stopnji: mehki stik in zmečkana pločevina tudi ob ograji in deblu, pokrov motorja se zgane skupaj s številko, avti odrinejo dele na cesti, iskre ob drsenju, trši dirkalniki, 20 dirk, vzdržljivost v Novi znova umerjena.
 3. Naslednje: po združitvi #2434 pripelji `main` v `trki/avto-avto-2912` (navadna združitev), nato pregled 3. stopnje in brskalniški testi v CI.
-4. Odprto za uporabnika: videz 3. stopnje (slike v mapi `3-stopnja/`); ali sme odbijač viseti že po enem zelo močnem trku (zdaj šele pri 70 % škode, odločitev 14. 12.); ali naj se avto po trku sme prevrniti (zdaj samo »Razbijanje · nov način«); ali naj igra avta ob vrnitvi na progo ne postavi več na mesto, kjer že stoji drug (ločen majhen popravek, logika je ista kot v M4). Odločeno 29. 12. (kartica 833, sporočila je koordinacijska seja): A, po T-trku s polnim plinom avto obtiči kot v resnici. Koda že dela tako; samodejnega sproščanja ne dodajaj.
+4. Odprto za uporabnika: videz 3. stopnje (slike v mapi `3-stopnja/`); ali sme odbijač viseti že po enem zelo močnem trku (zdaj šele pri 70 % škode, odločitev 14. 12.); ali naj se avto po trku sme prevrniti (zdaj samo »Razbijanje · nov način«). Odločeno 29. 12. (kartica 833, sporočila je koordinacijska seja): A, po T-trku s polnim plinom avto obtiči kot v resnici. Koda že dela tako; samodejnega sproščanja ne dodajaj.
 5. Pred `main`: golden (v `trki` samo `knock/pit-nova/real`), odločitev uporabnika o slikah.
