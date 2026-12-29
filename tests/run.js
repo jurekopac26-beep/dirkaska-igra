@@ -105,7 +105,7 @@ const SECS = {
 // the short round's shares: with one track (Bâlea) measured on 9. 11. 2026, a track's share from SECS (5. 11., 43 real tracks then), on a
 // machine of middle speed (docs/krog-testov.md)
 const PO_PROGAH = ['golden.test.js', 'races.test.js', 'serpentine.test.js', 'lestvica.test.js', 'vrste.test.js', 'browser/smoke.test.mjs', 'browser/world.test.mjs', 'browser/perf.test.mjs', 'browser/gfx.test.mjs', 'browser/memory.test.mjs'];
-const PROGA_SECS = { 'vrste.test.js': [10, 20], 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/world3.test.mjs': [5, 0], 'browser/world4.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'browser/smoke3.test.mjs': [5, 0], 'browser/smoke4.test.mjs': [5, 0], 'browser/smoke5.test.mjs': [5, 0], 'browser/smoke6.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
+const PROGA_SECS = { 'vrste.test.js': [10, 20], 'vrste-2.test.js': [5, 0], 'vrste-3.test.js': [5, 0], 'vrste-4.test.js': [5, 0], 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/world3.test.mjs': [5, 0], 'browser/world4.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'browser/smoke3.test.mjs': [5, 0], 'browser/smoke4.test.mjs': [5, 0], 'browser/smoke5.test.mjs': [5, 0], 'browser/smoke6.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
 let nProg = 0;   // (--kratek: how many tracks)
 // The node and fleet suites' long tests (over 3 min): s on GitHub (the jobs »Fizika, AI in dirke« and »Vozila«, 19. 11. 2026, 68 real
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
@@ -593,7 +593,11 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
 // golden.test.js drives its scenarios on every processor; beside a browser test (software WebGL, the page's one thread) it leaves two of them
 // free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s; every such failure found was in a share with it)
-const ENV = (f) => f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
+// The plants' species (vrste.test.js, vrste-2 … vrste-4) build four worlds at once each, ~2 GB a process; side by side with other tests only
+// their share of the processors (four parts at once would be 16 of them: 29. 12. 2026)
+const ENV = (f) => /^vrste(-\d)?\.test\.js$/.test(f) && JOBS > 1 && !process.env.VRSTE_OTROK
+  ? { ...process.env, VRSTE_OTROK: String(Math.max(1, Math.round(require('os').cpus().length / Math.min(JOBS, list.length)))) }
+  : f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
   ? { ...process.env, GOLDEN_JOBS: String(Math.max(1, require('os').cpus().length - 2)) } : process.env;
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];

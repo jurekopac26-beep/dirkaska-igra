@@ -148,6 +148,19 @@
       M.push(x + dx, y + N[0] * dx + N[1] * dz, z + dz, pw, ph, b * 1.7, E[0], E[1], E[2]);
     }
   }
+  // šop, ki bi segal čez rob asfalta, se zoži do roba; če je do roba manj kot 0,6 njegovega polmera (ali stoji na cesti), ga ni. Na mostu ali pod njim (2,5 m) ostane
+  function obCesti(M, m0) {
+    const T = API.T; let k = m0;
+    for (let q = m0; q < M.length; q += 9) {
+      const x = M[q], z = M[q + 2], w = M[q + 3], c = API.nearest(x, z), i = c.i; let f = 1;
+      if (i >= 0 && c.dist < T.wAt(i) + w + 4 && !(T.hy && Math.abs(M[q + 1] - T.hy[i]) > 2.5)) for (const a of [(i || T.N) - 1, i]) {   // (do odsekov osi, ne le do točk na 2 m)
+        const b = (a + 1) % T.N, u = T.px[b] - T.px[a], v = T.pz[b] - T.pz[a], l = u * u + v * v; if (!(l > 0) || l > 100) continue;
+        const t = Math.min(1, Math.max(0, ((x - T.px[a]) * u + (z - T.pz[a]) * v) / l)); f = Math.min(f, (Math.hypot(x - T.px[a] - t * u, z - T.pz[a] - t * v) - T.wAt(a) * (1 - t) - T.wAt(b) * t) / w);
+      }
+      if (f < 0.6) continue; if (k !== q) for (let e = 0; e < 9; e++) M[k + e] = M[q + e]; M[k + 3] *= f; k += 9;
+    }
+    M.length = k;
+  }
   // v celici so najprej večji šopi, vmes naključno manjši: v gneči se dlje od kamere riše le prvi del celice (del)
   function poVrsti(M, m0) {
     const P = []; for (let q = m0; q < M.length; q += 9) P.push([M[q + 3] * M[q + 4] * (0.3 + crH(M[q], M[q + 2], 29)), M.slice(q, q + 9)]);
@@ -161,7 +174,7 @@
       const L = st.L[vr], K = NAJVEC[st.tier][vr], cel = new Map(), M = [], ce = [], ze = [0];
       for (let i = 0; i < L.length / 9; i++) { const k = Math.floor(L[i * 9] / KV) * 65536 + Math.floor(L[i * 9 + 2] / KV); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
       for (const c of cel.values()) {
-        const m0 = M.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) razsej(M, L, c, i, vr); if (M.length === m0) continue; if (M.length > m0 + 9) poVrsti(M, m0);
+        const m0 = M.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) razsej(M, L, c, i, vr); obCesti(M, m0); if (M.length === m0) continue; if (M.length > m0 + 9) poVrsti(M, m0);
         for (let q = m0; q < M.length; q += 9) { const w = M[q + 3]; lo[0] = Math.min(lo[0], M[q] - w); lo[1] = Math.min(lo[1], M[q + 1]); lo[2] = Math.min(lo[2], M[q + 2] - w); hi[0] = Math.max(hi[0], M[q] + w); hi[1] = Math.max(hi[1], M[q + 1] + M[q + 4] * 1.3); hi[2] = Math.max(hi[2], M[q + 2] + w); }
         ce.push((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.3); ze.push(M.length / 9);
       }

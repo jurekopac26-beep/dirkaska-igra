@@ -1,7 +1,7 @@
 /* WORLD — Vrste rastja: prave vrste dreves in grmov (js/world-vrste-liki.js) na mestih, ki jih je izbral graditelj proge.
      blizu kamere   prava oblika: deblo, veje, listne ploskve (ena instancirana mreža na vrsto, vsako sličico najbližja vidna drevesa),
      dlje           slika iste oblike: ena ploskev na drevo, obrnjena h kameri (štirje pogledi po višini kamere, dve strani, zrcaljeno),
-     vmes           osem metrov prehoda z vzorcem pik, da oblika ne preskoči.
+     vmes           prehod z vzorcem pik, da oblika ne preskoči: zadnja osmina dometa, največ osem metrov (na SREDNJI štiri, da je pikčastih dreves ob avtu malo).
    Razpored, velikosti, barve, sence in trki ostanejo graditeljevi: oblika se zamenja šele v IChunks.addTo (js/world.js). Samo žive proge
    (World.rastje.nova); na NIZKI stopnji podrobnosti samo podrast, drevesa ostanejo stara; ?vrste=0 v naslovu jih izklopi. Katera oblika je katera vrsta: js/data/vrste.js. */
 (function () {
@@ -21,7 +21,7 @@
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
   const GLAVA = '#include <common>\nuniform vec4 uBliz;\nuniform vec4 uMere;\nuniform float uVrW;\nvarying float vVr;\nvec3 vrKam() { return - ( vec4( viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz; }';   // (three r128 pri Lambertovi snovi ne nastavi lege kamere: izračunana iz viewMatrix)
-  const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / 8.0 + 1.0, 0.0, 1.0 );';
+  const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / min( 8.0, uBliz.w * 0.125 ) + 1.0, 0.0, 1.0 );';
   const SENCA = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHTS > 0\nworldPosition.xyz += inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix ) * uMere.w * length( instanceMatrix[ 0 ].xyz );\n#endif\n#include <shadowmap_vertex>';
   const PIKE = 'float vrT = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );\n';
   /* senca na listju: eno rahlo razpršeno branje senčne slike na piko namesto sedemnajstih (mehki rob se med listi ne vidi, ta branja pa so bila največji strošek
@@ -53,7 +53,7 @@
       .replace('#include <begin_vertex>', ['#include <begin_vertex>', 'transformed += vec3( dot( vrK, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrK.y / vrY, dot( vrK, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );',
       'float vrS = position.y * position.y / uMere.y * 0.011, vrP = vrF.x * 0.31 + vrF.z * 0.23, vrO = position.y / uMere.y * 2.5;',
       'transformed.x += vrS * sin( uVrW * 1.7 + vrP + vrO ); transformed.z += vrS * 0.7 * sin( uVrW * 1.31 + vrP * 1.3 );'].join('\n')).replace('#include <shadowmap_vertex>', SENCA);
-    pike(sh, 'vrT < vVr');
+    pike(sh, 'vrT < vVr * 2.0 - 1.0');   // (oblika začne izginjati šele, ko je slika čez njo cela: v prehodu se skozi krošnjo ne vidi)
   }
   function dalec(sh) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <uv_vertex>', [VRF, 'vec3 vrC = vrKam() - vrF;',
@@ -68,7 +68,7 @@
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = vec3( dot( vrP, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrP.y / vrY, dot( vrP, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 vrZ = projectionMatrix * vec4( mvPosition.xy, min( mvPosition.z + 0.7 * uMere.x / uMere.z * vrX, - 1.0 ), 1.0 ); gl_Position.z = vrZ.z / vrZ.w * gl_Position.w;')
       .replace('#include <shadowmap_vertex>', SENCA);
-    pike(sh, 'vrT >= vVr');
+    pike(sh, 'vrT >= vVr * 2.0');
   }
   // luknje v senci krošnje (pike sonca) so iste kot pri starih krošnjah: js/render-senca.js, leaves; slika leži čez sončne žarke od vznožja drevesa, deblo ostane celo, rob krošnje (position.x -1 in 1) prepušča več; na NIZKI ne (pike false)
   // senca drevesa: silhueta krošnje (K višin, poln lik brez slike), obrnjena proti soncu; štirje stolpci so štiri višine sonca, smer sonca je iz matrike kamere sence (kosi dreves niso zasukani)
@@ -117,13 +117,13 @@
   function mere(ic, belo) {   // višina, doseg in začetek krošnje stare oblike, barva lista in lubja (zeleno = list), srednja velikost primerkov
     const P = ic.base.attributes.position, C = ic.base.attributes.color, sx = [], sy = [], l = [0, 0, 0], d = [0, 0, 0]; if (!P || !C) return null;
     for (const L of ic.map.values()) for (let i = 0; i < L.length; i += 9) { sx.push(L[i + 4]); sy.push(L[i + 5]); } if (!sx.length) return null;
-    let H = 0, R = 0, nl = 0, nd = 0, foot = 1e9;
+    let H = 0, dno = 1e9, R = 0, nl = 0, nd = 0, foot = 1e9;
     for (let i = 0; i < P.count; i++) {
-      const y = P.getY(i), r = C.getX(i), g = C.getY(i), q = C.getZ(i); H = Math.max(H, y); R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
+      const y = P.getY(i), r = C.getX(i), g = C.getY(i), q = C.getZ(i); H = Math.max(H, y); dno = Math.min(dno, y); R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
       if (g > r && !(belo && q > r && q > g * 0.8)) { l[0] += r; l[1] += g; l[2] += q; nl++; foot = Math.min(foot, y); } else { d[0] += r; d[1] += g; d[2] += q; nd++; }
     }
     if (H <= 0) return null; if (!nl) foot = 0.2 * H; foot = Math.max(0, foot);
-    const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, R, asp: sredina(sx) / my, h: H * my, foot, delez: nl / P.count,
+    const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, visina: H - dno, R, asp: sredina(sx) / my, h: H * my, foot, delez: nl / P.count,
       list: nl ? l.map(q => q / nl) : d.map(q => q / nd), lub: nl && nd ? [belo ? Math.max(d[0], d[1]) : d[0], d[1], d[2]].map(q => q / nd) : [0.3, 0.24, 0.18] };
   }
   // (število oglišč se med brskalniki loči za kako oglišče: združena so po zaokroženih legah, te pa po Math.sin; zato šteje tudi zapis z istimi trikotniki in do 3 % drugačnim številom oglišč)
@@ -230,7 +230,7 @@
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, zad: { value: 1 }, deblo: { value: new THREE.Vector4(1, 1, 1, 0) }, sv0: 0, nd: 0, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       // (ploskev slike ima pravo višino in širino: po meri mreže štejejo drevesa zvok gozda in živali, World.woods, ter sončni žarki, sunWood; riše jo senčilnik po uv; bližnja kopija se ne šteje še enkrat)
       V.near = geo(g.p, g.n, g.c, g.u, zunajNaprej(g.p, g.i, g.o), g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F(OBR.flatMap(y => [-m.R, m.H * y, 0, m.R, m.H * y, 0])), new F(OBR.flatMap(() => [...no, ...no])), new F(OBR.flatMap(() => [...l, ...l])), new F(OBR.flatMap(y => [0, y, 1, y])), new Uint16Array([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 4, 5, 7, 4, 7, 6]));
-      V.near.attributes.color.noSeason = V.geo.attributes.color.noSeason = true; V.tex = prazna();   // (letni časi: letniCas zgoraj)
+      V.near.attributes.color.noSeason = V.geo.attributes.color.noSeason = true; V.geo.attributes.position.visina = m.visina; /* višina stare oblike z delom pod zemljo: js/world-zivali.js šteje ista drevesa kot prej */ V.tex = prazna();   // (letni časi: letniCas zgoraj)
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier, ZASNEZENE[v]), LK.OJACENJE * LUC, g.dvo ? THREE.DoubleSide : THREE.FrontSide); V.mat.userData.vrste = V.matN.userData.vrste = true;
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; for (let i = 0; i < C.length; i += 3) V.sv0 += sv(C[i], C[i + 1], C[i + 2]); V.nd += C.length / 3; osvetli(C, l); if (!ZASNEZENE[v]) umiri(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.noSeason = true; } V.kosi.push({ im, cx, cz, r }); };
       const pike = S.tier > 0; V.matS = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); V.matS.onBeforeCompile = (sh) => { sh.uniforms.uMere = V.mere; senca(sh, pike); }; V.matS.customProgramCacheKey = () => pike ? 'vrSencaPike' : 'vrSenca';
