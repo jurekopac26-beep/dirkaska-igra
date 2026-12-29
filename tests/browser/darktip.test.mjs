@@ -115,7 +115,7 @@ try {
     await page.addInitScript(() => { try { localStorage.setItem('apex-garage', JSON.stringify({ v: 2, mode: 'full', guide: 1, demo: false, flag: 'ZDA' })); } catch (_) {} });
     await page.goto(srv.base + '/garaza.html');
     await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-    await page.evaluate(() => { const b = Garage3D.box('rgl:TURBO'); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); __garage.advance(1); });   // (the turbo's parts, with prices)
+    await page.evaluate(() => { GarageKlik.open('turbo'); __garage.advance(1); });   // (the turbo's parts, with prices)
     await page.waitForTimeout(500);
     const r = await page.evaluate(() => {
       const j = [...document.querySelectorAll('[data-sdj]')], c = j.find((e) => /\u{1FA99}/u.test(e.textContent));

@@ -14,7 +14,7 @@
 //  7. The first tap on an old car's door: no program linked at the tap, all prepared ahead while nothing is touched.
 //   node tests/browser/garaza-tekoca.test.mjs
 // @run 600 s
-// @run with ^js\/(garage|garage3d|garage-videz|garage-anim-deli)\.js$
+// @run with ^js\/(garage|garage3d|garage-klik|garage-anim-deli)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-tekoca');

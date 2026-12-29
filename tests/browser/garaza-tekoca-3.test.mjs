@@ -6,7 +6,7 @@
 //  3. Each tap changes the car, the car really turns, and after the last one everything is painted and at rest.
 //   node tests/browser/garaza-tekoca-3.test.mjs
 // @run 120 s
-// @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
+// @run with ^js\/(garage|garage3d|garage-klik|sfx)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-tekoca-3');
@@ -57,8 +57,8 @@ try {
   T.check('« / » and a turn at once: each tap changes the car, the finger turns it', R.every(r => r.to !== r.from && r.turned), JSON.stringify(R.map(r => [r.from, r.to, r.turned])));
   T.check('no big pictures sent to the graphics card while the finger turns a new car (under 12 MB a change)', R.every(r => r.kb < 12 * 1024), L);
   T.check('the page does not stand still: its long blocks together, by this machine\'s speed', ratio < 15, 'sum ' + sum + ' ms, speed ' + Math.round(sum && sum / ratio) + ' ms, ratio ' + ratio.toFixed(1) + ' ' + L + (bad && ' ' + why + ' ' + bad));
-  const done = await rest(), st = await page.evaluate(() => ({ car: Garage3D.cur.M.id, screens: GarageVidez.mon.st.carId }));
-  T.check('at rest after it: everything painted, the screens show the last car', done && st.car === st.screens, JSON.stringify(st));
+  const done = await rest(), st = await page.evaluate(() => { const t = () => document.querySelector('#g-klik .gk-st').innerText.replace(/\s+/g, ' ').trim(), strip = t(); GarageKlik.draw(); return { car: Garage3D.cur.M.id, strip, own: t() }; });
+  T.check('at rest after it: everything painted, the strip of numbers is the last car\'s', done && !!st.strip && st.strip === st.own, JSON.stringify(st));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();

@@ -1,12 +1,12 @@
 // The garage's shop has every place of every car (the user 24. 12. 2026: »menjaš vse elemente na vseh vozilih«): each place in a
 // car's `mounts` (js/cars/<id>.js) is an element of the shop (js/garage-shop.js EL) with four classes of four parts, a name, a price
-// and a picture, and the eight with no drawer or shelf of their own (the rally lights, the tow hooks, the mud flaps, the antenna, the
+// and a picture, and the eight that had no drawer or shelf of their own (the rally lights, the tow hooks, the mud flaps, the antenna, the
 // louvres, the wheel nuts, the racing stripes, the sun strip) open by a link out of a neighbour's menu on every car that has them;
 // a car without the place shows no link. The parts no tap finds on a car and the bonnet's own menu too. The phone (412 x 915): the
 // menu from edge to edge, nothing over the window's edge.
 //   node tests/browser/garaza-trgovina-mesta.test.mjs
 // @run 180 s
-// @run with ^js\/(garage-shop|garage|garage3d)\.js$|^js\/data\/deli\.js$|^js\/cars\/|^css\/garage\.css$|^garaza\.html$
+// @run with ^js\/(garage-shop|garage|garage-klik|garage3d)\.js$|^js\/data\/deli\.js$|^js\/cars\/|^css\/garage\.css$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-trgovina-mesta');
@@ -83,17 +83,14 @@ try {
   T.check('the garage never scrolls aside under an open menu', !Z.was.concat(Z.now).some(Boolean), JSON.stringify(Z));
 
   // 4b. FORMULA, LM and TRUCK: the rims (and the first two the wing) in the shop without a mount, and every part the car already has,
-  //     mount or not: its menu by a tap's own way (a tap on the car, a drawer, a shelf: onTap) or by the links, changed and back to stock
+  //     mount or not: in the garage's own menu of parts (js/garage-klik.js), changed and back to stock
   const F = [], VSI = { formula: 'platisca krilo', lm: 'platisca krilo', truck: 'platisca krilo' };
   for (const id in VSI) F.push(await page.evaluate(async ([id, VSI]) => { const g = __garage, G = g.G, S = g.S, EL = GarageShop.EL, o = { id, bad: [], n: 0 };
     const settle = async () => { let i = 0; do { G.skip(); G.frame(0.12, true); for (let q = 0; q < 6; q++) await null; if (i % 10 === 9) await new Promise(r => setTimeout(r)); i++; } while ((G.busy || G.cur.M.id !== S.car) && i < 1500); };
     S.money = 1e9; g.closeMenu(); g.pickCar(id); const c = S.cars[id]; c.own = true; c.parts = {}; await settle();
     const click = (q) => { const b = document.querySelector('#g-menu ' + q); if (!b || b.disabled) return false; b.click(); return true; };
-    // (the ways a player has: a pick's own part, a shelf's, a drawer's, the wheels, a panel; else a link out of a menu that opens so itself)
-    const P = {}; for (const v of [0, 1, 2]) { if (v) { G.view(v); for (let i = 0; i < 36; i++) { G.skip(); G.frame(0.1, true); await null; } }
-      for (let y = 90; y < 830; y += 8) for (let x = 3; x < 412; x += 8) { const h = G.pick(x, y); if (!h || h.kind === 'mq' || h.kind === 'col') continue;
-        const e = h.kind === 'drw' || h.key === 'car:el' ? h.el : h.lamp != null ? 'zarometi' : { 'car:wheel': 'gume', 'car:win': 'zatemnitev', 'car:door': 'vrata', 'car:trunk': 'prtljaznik', 'car:hood': 'hauba' }[h.key] || (h.name && g.REGAL[h.name] ? g.REGAL[h.name][0] : null); if (e) P[e] = 1; } }
-    const way = (e, d = 0) => !!P[e] || d < 2 && Object.keys(EL).some(h => g.relOf(h, id).includes(e) && g.shows(h, id) && way(h, d + 1));
+    // (the way a player has: the menu's groups, js/garage-klik.js; a tap on the car: garaza-klik.test.mjs)
+    const way = (e) => GarageKlik.M.moji().some(q => q[2].includes(e));
     const change = async (e, own) => { o.n++; c.parts = own ? { [e]: [0, 0] } : {}; g.closeMenu();
       if (!g.shows(e, id) || !way(e)) { o.bad.push(e + ': no way'); return; }
       const open = () => { g.closeMenu(); g.openMenu({ el: e, key: null, car: true }); return !!g.menu && g.menu.el === e; };
@@ -107,12 +104,12 @@ try {
   T.check(`FORMULA, LM, TRUCK: the rims and the wing changed and back to stock (${F.map(q => q.id + ' ' + q.n).join(', ')} parts with the owned ones)`, F.length === 3 && F.every(q => !q.bad.some(b => /^(platisca|krilo):/.test(b)) && !q.hid.includes('platisca') && !q.hid.includes('krilo')), JSON.stringify(F.map(q => [q.id, q.bad, q.hid])));
   T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => q.hid.length && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
 
-  // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
+  // 5. the KOLIBRI's bonnet: the first tap opens its choices (still shut), the second raises it with the camera over the bay, the third shuts it
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
     const at = () => { const L = []; for (let y = 90; y < 830; y += 6) for (let x = 3; x < 412; x += 6) { const h = G.pick(x, y); if (h && h.key === 'car:hood' && h.part === 'hood') L.push([x, y]); } return L[L.length >> 1]; };
-    const tap = async () => { const q = at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [g.menu ? g.menu.el : null, !!G.isOpen('hood')].join(); };
+    const tap = async () => { const q = at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [GarageKlik.M.st.el, !!G.isOpen('hood')].join(); };
     g.closeMenu(); g.pickCar('kolibri'); await run(150); g.closeMenu(); await run(10); return [await tap(), await tap(), await tap()]; });
-  T.check('the KOLIBRI\'s bonnet: a tap raises it with no menu, the next opens the bonnet\'s menu, the next shuts it', H.join('|') === ',true|hauba,true|,false', H.join('|'));
+  T.check('the KOLIBRI\'s bonnet: a tap opens the bonnet\'s choices, the next raises it, the next shuts it', H.join('|') === 'hauba,false|hauba,true|hauba,false', H.join('|'));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
