@@ -1289,7 +1289,7 @@
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
-    foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st);
+    foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st); inView(root, out, st);
     for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
     out.chamarel = st;   // (what was built: the tests)
   };
@@ -1426,6 +1426,66 @@
   const flat = (g) => g.index ? g.index.count : g.attributes.position.count;   // (the builder's tree shapes welded in IChunks: indexed; the plants and those made here: not)
   const same = (g, r) => { const a = g.attributes.position.array, b = r.attributes.position.array, I = g.index && g.index.array, n = flat(g); if (n !== flat(r) || r.index) return false;
     for (let k = 0; k < n; k++) { const q = (I ? I[k] : k) * 3; for (let j = 0; j < 3; j++) if (Math.abs(a[q + j] - b[k * 3 + j]) > 1e-6) return false; } return true; };
+  /* ---- the plants of a chunk that are in the picture, and only those (the leaves, the tufts, the shrubs: a chunk is 160 m wide and lies mostly beside or behind the camera, yet
+     every vertex of it was worked out): each mesh gets a table of its own, filled with its plants in the view, the near ones first (what they hide is not coloured), and draws that
+     many. The same for the copies the shadow map draws (out.shadowLo): the plants in the sun's box whose shadow can fall into the view (a side of the view the light leads away from:
+     beyond it nothing does). The same picture to the bit. The tables are filled anew when the camera has moved VIEW.move metres or turned VIEW.turn: every edge is wider by that much.
+     A mesh that casts its shadow itself stays whole. The season paints the whole tables (Render's seasonWorld sets out.seasonKey first): they are put back for it ---- */
+  const VIEW = { move: 1.6, turn: 0.03, least: 3000, rings: [12, 22, 35, 50, 70, 100, 150] };   // (turn: radians; least: vertices of a mesh, fewer are not worth it)
+  function inView(root, out, st) {
+    st.inView = null; if (!root || (typeof location !== 'undefined' && /[?&]caWhole\b/.test(location.search))) return;   // (?caWhole: every chunk whole, for a comparison)
+    let L = null, sun = null, whole = false; const prev = out.dyn.afterCam, was = new Float64Array(24), key = new Float64Array(24), R = new Map(), H = new Int32Array(10);
+    const V = { p: new Float64Array(20), n: 5 }, S = { p: new Float64Array(36), n: 0 }, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], eye = [0, 0, 0];   // (the planes, normals inwards: V the view's, S the shadows')
+    const reach = (g) => { const p = g.attributes.position; if (!R.has(p)) { let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getY(k), p.getZ(k))); R.set(p, r); } return R.get(p); };
+    const own = (v, s) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(v), s); b.setUsage(THREE.DynamicDrawUsage); return b; };
+    const add = (m, sh) => {
+      const n = m.count, A = m.geometry.attributes; if (n < 4 || flat(m.geometry) * n < (sh ? VIEW.least / 3 : VIEW.least)) return; for (const k in A) if (A[k].isInstancedBufferAttribute) return;
+      const M0 = m.instanceMatrix, C0 = m.instanceColor, a = M0.array, e = m.matrixWorld.elements, P = new Float32Array(n * 4), r0 = 1.25 * reach(m.geometry); let cx = 0, cy = 0, cz = 0, rr = 0;
+      for (let k = 0, j = 0; k < n; k++, j += 16) { const x = a[j + 12], y = a[j + 13], z = a[j + 14];   // (0.5 m and a quarter more: the wind, the coarser far shape)
+        P[k * 4] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[k * 4 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[k * 4 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        P[k * 4 + 3] = 0.5 + r0 * Math.max(Math.hypot(a[j], a[j + 1], a[j + 2]), Math.hypot(a[j + 4], a[j + 5], a[j + 6]), Math.hypot(a[j + 8], a[j + 9], a[j + 10])); cx += P[k * 4] / n; cy += P[k * 4 + 1] / n; cz += P[k * 4 + 2] / n; }
+      for (let k = 0; k < n; k++) rr = Math.max(rr, Math.hypot(P[k * 4] - cx, P[k * 4 + 1] - cy, P[k * 4 + 2] - cz) + P[k * 4 + 3]);
+      const c = { m, n, sh, M0, C0, M: own(a, 16), C: C0 && own(C0.array, 3), P, cx, cy, cz, rr, at: new Int32Array(n).fill(-1), now: new Int32Array(n), ring: new Uint8Array(n), k: n }; m.instanceMatrix = c.M; if (C0) m.instanceColor = c.C; L.push(c);
+    };
+    const make = () => {   // (at the first picture: every shadow copy is made by then)
+      L = []; root.updateMatrixWorld(true); const copies = new Map((out.shadowLo || []).filter(([m]) => m.isInstancedMesh)); if (root.parent) root.parent.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; });
+      root.traverse((m) => { if (m.isInstancedMesh && m.instanceMatrix.usage === THREE.StaticDrawUsage) { if (copies.has(m)) { if (sun) add(m, true); } else if (m.userData.vb && !m.castShadow) add(m, false); } });
+      st.inView = L;
+    };
+    const past = (Q, x, y, z, r) => { const p = Q.p; for (let q = 0, e = Q.n * 4; q < e; q += 4) if (p[q] * x + p[q + 1] * y + p[q + 2] * z + p[q + 3] < -r) return true; return false; };
+    const fill = (c, Q) => {   // (the plants whose sphere touches the inside of the planes, ring by ring)
+      const { P, n, now, ring, at } = c, far = VIEW.rings; let k = 0; H.fill(0);
+      for (let i = 0, j = 0; i < n; i++, j += 4) {
+        const x = P[j], y = P[j + 1], z = P[j + 2], d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]); if (past(Q, x, y, z, P[j + 3] + VIEW.move + d * VIEW.turn * 1.5)) { ring[i] = 255; continue; }
+        let b = 0; if (!c.sh) while (b < far.length && d > far[b]) b++; ring[i] = b; H[b + 1]++; k++;
+      }
+      for (let b = 1; b < 9; b++) H[b] += H[b - 1];
+      let lo = -1, hi = 0; for (let i = 0; i < n; i++) if (ring[i] < 255) { const t = H[ring[i]]++; now[t] = i; }
+      c.k = c.m.count = k; const a = c.M0.array, M = c.M.array, C = c.C && c.C.array, a3 = C && c.C0.array;
+      for (let t = 0; t < k; t++) { const i = now[t]; if (at[t] === i) continue; at[t] = i; if (lo < 0) lo = t; hi = t + 1; for (let q = 0; q < 16; q++) M[t * 16 + q] = a[i * 16 + q]; if (C) for (let q = 0; q < 3; q++) C[t * 3 + q] = a3[i * 3 + q]; }
+      if (lo >= 0) for (const [A, w] of [[c.M, 16], [c.C, 3]]) { if (!A) continue; const u = A.updateRange, o = u.count > 0 ? Math.min(u.offset, lo * w) : lo * w, e = u.count > 0 ? Math.max(u.offset + u.count, hi * w) : hi * w; u.offset = o; u.count = e - o; A.needsUpdate = true; }   // (a table not sent yet, its mesh out of the view: both pieces)
+    };
+    { let sk = out.seasonKey; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => sk,
+      set: (v) => { if (v !== sk && L && !whole) { whole = true; for (const c of L) { c.m.instanceMatrix = c.M0; if (c.C0) c.m.instanceColor = c.C0; c.m.count = c.n; } } sk = v; } }); }
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car); if (!L) make();
+      if (whole) { whole = false; was.fill(NaN); for (const c of L) { c.m.instanceMatrix = c.M; if (c.C) c.m.instanceColor = c.C; c.at.fill(-1); } }
+      cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements, sc = sun && sun.shadow.camera, A = sun && sun.position, T = sun && sun.target.position;
+      key.set([e[12], e[13], e[14], A ? A.x : 0, A ? A.y : 0, A ? A.z : 0, T ? T.x : 0, T ? T.y : 0, T ? T.z : 0, e[0], e[1], e[2], e[8], e[9], e[10], p[0], p[5], p[8], p[9], sc ? sc.left : 0, sc ? sc.right : 0, sc ? sc.bottom : 0, sc ? sc.top : 0, 0]);
+      let same = true; for (let k = 0; k < 9 && same; k += 3) same = Math.hypot(key[k] - was[k], key[k + 1] - was[k + 1], key[k + 2] - was[k + 2]) < VIEW.move; for (let k = 9; k < 15 && same; k += 3) same = Math.hypot(key[k] - was[k], key[k + 1] - was[k + 1], key[k + 2] - was[k + 2]) < VIEW.turn;
+      if (same) same = Math.abs(p[0] - was[15]) < 0.01 * p[0] && Math.abs(p[5] - was[16]) < 0.01 * p[5] && p[8] === was[17] && p[9] === was[18]; for (let k = 19; k < 23 && same; k++) same = Math.abs(key[k] - was[k]) < 0.2; if (same) return; was.set(key);
+      for (let j = 0; j < 3; j++) eye[j] = e[12 + j];
+      const put = (Q, q, x, y, z, w) => { Q.p[q * 4] = x; Q.p[q * 4 + 1] = y; Q.p[q * 4 + 2] = z; Q.p[q * 4 + 3] = w; };
+      // the view's four sides and the plane of the eye (no far end: the chunks have it)
+      [[p[0], 0, p[8] - 1], [-p[0], 0, -p[8] - 1], [0, p[5], p[9] - 1], [0, -p[5], -p[9] - 1], [0, 0, -1]].forEach(([x, y, z], q) => { const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l; const a = e[0] * x + e[4] * y + e[8] * z, b = e[1] * x + e[5] * y + e[9] * z, c = e[2] * x + e[6] * y + e[10] * z; put(V, q, a, b, c, -(a * eye[0] + b * eye[1] + c * eye[2])); });
+      if (sun) {   // the sun's box (its axes as the shadow camera's lookAt makes them) and the sides of the view the light goes out by
+        Z[0] = A.x - T.x; Z[1] = A.y - T.y; Z[2] = A.z - T.z; let l = Math.hypot(...Z); for (let j = 0; j < 3; j++) Z[j] /= l; l = Math.hypot(Z[2], Z[0]) || 1; X[0] = Z[2] / l; X[1] = 0; X[2] = -Z[0] / l; Y[0] = Z[1] * X[2] - Z[2] * X[1]; Y[1] = Z[2] * X[0] - Z[0] * X[2]; Y[2] = Z[0] * X[1] - Z[1] * X[0];
+        const ox = X[0] * A.x + X[1] * A.y + X[2] * A.z, oy = Y[0] * A.x + Y[1] * A.y + Y[2] * A.z; put(S, 0, X[0], X[1], X[2], -ox - sc.left); put(S, 1, -X[0], -X[1], -X[2], ox + sc.right); put(S, 2, Y[0], Y[1], Y[2], -oy - sc.bottom); put(S, 3, -Y[0], -Y[1], -Y[2], oy + sc.top); S.n = 4;
+        for (let q = 0; q < 5; q++) { const v = V.p, j = q * 4; if (v[j] * Z[0] + v[j + 1] * Z[1] + v[j + 2] * Z[2] > VIEW.turn * 2) put(S, S.n++, v[j], v[j + 1], v[j + 2], v[j + 3] + 1); }   // (the light goes along -Z; 1 m: a shadow's soft edge)
+      }
+      for (const c of L) { const Q = c.sh ? S : V; if (past(Q, c.cx, c.cy, c.cz, c.rr + VIEW.move + Math.hypot(c.cx - eye[0], c.cy - eye[1], c.cz - eye[2]) * VIEW.turn * 1.5)) c.k = c.m.count = 0; else fill(c, Q); }
+    };
+  }
   function farLod(root, out, st) {
     st.farLod = 0;
     if (!root) return; const hi = LOD.tier > 0;
