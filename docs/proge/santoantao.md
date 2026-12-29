@@ -166,10 +166,10 @@ Viri: brez novih; barve in velikosti kamnov ter meglica so ocene, ne meritve. **
 
 | Raven | Vreme | Mesto | Zagonov | Razlika |
 |---|---|---|---|---|
-| NIZKA | suho | 200 m | 10 | +9,7 % |
+| NIZKA | suho | 200 m | 10 | +7,8 ± 1,1 % |
 | NIZKA | suho | 4100 m | 6 | +5,7 ± 2,6 % |
 | NIZKA | dež | −54 m | 6 | +5,2 ± 4,2 % |
-| NIZKA | zima | −54 m | 6 | +7,6 ± 2,0 % |
+| NIZKA | zima | −54 m | 10 | +4,5 ± 1,8 % |
 | SREDNJA | suho | 4100 m | 6 | +2,6 ± 1,8 % |
 | SREDNJA | dež | −54 m | 6 | +0,1 ± 0,7 % |
 | VISOKA | suho | 3640 m | 6 | −1,1 ± 1,4 % |
