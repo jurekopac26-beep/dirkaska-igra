@@ -3395,6 +3395,40 @@ Deblo se pogrezne v nos natanko toliko, kolikor je pločevina na tistem mestu zm
 
 **Iskre ob drsenju** (`js/render.js`, `dragSparks`, iskre ob ograji): viseči odbijač, golo pesto po izgubljenem kolesu, streha na cesti in bok ob ograji puščajo nizke tanke črtice namesto okroglih pik.
 
+**Gube na pokrovu motorja** (`js/render.js`, `X_RIP`, `xRip` v `xCrush`; samo škoda »Podrobne«). Ko se nos zmečka, se pokrov naguba prek svoje širine; gube so višje in gostejše, kolikor bolj je nos zmečkan, in poševne, če je bil udarec poševen. Pri privzeti razdalji kamere »srednje« so gube na svetlem in modrem avtu jasno vidne po T-trku pri 70 km/h, po naletu pri 90 v 45 km/h pa zmerno. Nespremenjeno: konec avta gre do 70 % škode noter največ 0,3 m in pokrov se ne raztrga (odločitev 14. 12.); kamera je ista; število trikotnikov je isto. Stranski učinek: ravna startna številka na pokrovu izgine prej, ker jo staro pravilo skrije, ko je pregib pod njo globlji od 6 cm.
+
+**Ležeči deli** (`js/core.js`, `DEB_SHV`, `debShove`). Prosto gibanje odpadlih delov je že skladno z navodilom 10. 11. in je ostalo. Del, ki je že ležal, se ob prevozu prej ni premaknil; zdaj ga kolo odrine po masi in po hitrosti. Pri 120 km/h: ogledalo 3,5 m, blatnik 2,9 m, sprednji odbijač 2,5 m, pokrov prtljažnika 1,9 m, pokrov motorja 1,4 m, lahko kolo 4,0 m, težko kolo 2,5 m; obmiruje po 0,6–1,4 s. Izguba hitrosti in poskok avta ob prevozu sta ista kot prej.
+
+| Prosta pot po asfaltu (m) | 60 km/h | 120 km/h | 200 km/h |
+|---|---|---|---|
+| pokrov motorja | 10,9 | 20,2 | 30,3 |
+| vrata | 8,7 | 18,8 | 30,1 |
+| sprednji odbijač | 9,5 | 16,1 | 22,6 |
+| ogledalo | 9,5 | 19,8 | 30,8 |
+| kolo | 13,5 | 30,3 | 56,2 |
+
+Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
+
+**Avto med zidom in drugim avtom** (samo izmerjeno). Nihče ne gre skozi zid (za hip največ 5 cm, na koncu 0), tresenja je manj: `trije-ob-steni` 18 → 4 obrati smeri vrtenja, `tovornjak-ob-steni` 28 → 3, `nos-v-steno-60` vrtenje 80 → 15 °/s; po dotiku ob steni pri 130 km/h je mirno po 0,3 s.
+
+**Ograje po snovi** (samo izmerjeno, Nova):
+
+| Ograja, kot, km/h | ohranjena hitrost | največje vrtenje (°/s) | škoda (%) |
+|---|---|---|---|
+| gume, 15°, 60 | 69 → 70 % | 45 → 47 | 0,3 |
+| gume, 45°, 60 | obstane | 135 → 49 | 1,4 |
+| gume, 90°, 60 | odboj 15 % | 0 | 2,2 |
+| gume, 15°, 100 | 68 → 67 % | 62 → 66 | 0,7 → 0,8 |
+| gume, 45°, 100 | obstane | 187 → 113 | 2,9 → 2,7 |
+| gume, 90°, 100 | odboj 15 % | 0 | 4,1 |
+| jeklo, 45°, 60 | – | 136 → 49 | – |
+| jeklo, 45°, 100 | – | 223 → 139 | – |
+| jeklo, 90° | odboj 12 % | 0 | – |
+| beton, 15°, 60 | 89 → 84 % | 90 → 78 | – |
+| beton, 90° | odboj 5–6 % | 0 | – |
+
+**Tresljaj kamere in število zvokov** (samo izmerjeno). Moč tresljaja sledi moči udarca: 0,24 pri lahkem dotiku, 0,5–0,7 pri bočnih, 0,98 pri naletu 90 v 45, 1,2 (zgornja meja) pri čelnem 60. En dotik daje zdaj manj ponovljenih zvokov in tresljajev: `bok-19` 7/2 → 2/1, `bok-27` 5/4 → 3/1 (tresenje 0,65 → 0,20 s), `bok-31` 6/1 → 3/1, `drgnjenje-12` 7/1 → 2/1, `bok-zadaj-20` 3/2 → 2/1. Traja 0,08–0,40 s. Privzeto ostane izklopljen; stikalo v nastavitvah že obstaja.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3402,6 +3436,9 @@ Deblo se pogrezne v nos natanko toliko, kolikor je pločevina na tistem mestu zm
 - Če voznik po bočnem dotiku še zavija v drugega, se avta za hip ločita in spet dotakneta (`bočno 31` po 0,8 s, `bočno 19` po 1,3 s); nos se ob tem obrne za 3–5° v desetinki sekunde.
 - Mehkega stika še ni v dirki prek spleta, s prometom, v begu pred policijo in v Klasični (O-23-4). V ponovitvi posnetka ni nagiba karoserije ob trku.
 - Po treh bočnih dotikih ostane 2–6 cm prekrivanja, dokler avta ne gresta narazen; na slikah ni vidno.
+- Narisane gume ob progi se ob trku ne vdajo (v resnici 1–2,5 m); računsko se avto v njih ustavi mehkeje.
+- Avto odide od jeklene ograje pod 2,7–3,0° (v resnici 5–20°): plitvo, a verjetno.
+- Startna številka na pokrovu motorja izgine prej kot prej (glej »Gube na pokrovu motorja«).
 
 ### Testi
 
