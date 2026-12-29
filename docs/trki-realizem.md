@@ -3372,7 +3372,7 @@ Neodvisen pregled kode `a452601f7` je našel hudo napako: v koloni, gneči in ve
 | kolona 8, ki zavira | 0 / 0 s / 7 cm | 14,4 / 14,0 s / 82 cm | 0 / 0 s / 2 cm |
 | gneča 12 | 0 / 0 s / 9 cm | 8,6 / 6,6 s / 67 cm | 0 / 0 s / 8 cm |
 
-Tresenja je manj kot na M4 (korakov s sunkom nad 1 m/s po 1,5 s: M4 169, zdaj 16).
+Tresenja je manj kot na M4 (korakov s sunkom nad 1 m/s po 1,5 s: M4 169, zdaj 15).
 
 **20 dirk po 45 s** (20 prog, 12 do 20 avtov, med njimi formula, LM in trije tovornjaki):
 
@@ -3508,7 +3508,7 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 
 ### Goldni
 
-Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4 (preverjeno na 1. in na 2. stopnji, `63d912585`); od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
+Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4 (preverjeno na 1. in na 2. stopnji, `63d912585`, ter na popravku, `1e0b18594`: 560 od 560); od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
 
 ### Slike pred in po
 
