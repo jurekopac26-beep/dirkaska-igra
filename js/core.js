@@ -2989,6 +2989,7 @@ const Core = (function () {
   // a walking pace (c.pitS, Race._pitSolid); at its box, onto the apron and at a crawl a ghost as ever. Only with KR_PIT, only in Realistična
   const KR_PITB = false;
   const KR_KF = true;       // (a fast knock in the pose the cars first touched in, not where the step found them: kFirst)
+  const KR_PR = true;       // (a rescue puts the car down where nothing stands or comes: Race._prPlace)
   const pGh = (c) => c.pitG && !c.pitS;   // (a ghost to the other cars: the pair's loop, the safety car, a semi-trailer)
   const krPit = (c) => KR_PIT && krOn(c);   // (Realistična's rules for this car also in the lane and on the pit road: the renderer's light scratches and grazes there, hitTouch, xtScrape)
   const pitDm = (c) => !c.pitG || krPit(c);   // (damage counts for this car: not on the pit road, except in Realistična with KR_PIT, where its walls dent a car as the circuit's do)
@@ -11142,6 +11143,40 @@ const Core = (function () {
       }
       return 0;
     }
+    // Realistična (KR_PR): where a rescue puts car c down. The usual place (road sample i, `lats(i)[0]` from the middle) while nothing stands
+    // on it and nobody, going on as he goes, meets the car there in the next second; else the nearest free place beside it on the asphalt, else
+    // the same further back, 30 m at most: never forward, never over the line or below an open road's start. A second's peace is found nowhere:
+    // half of it, then just room; no room at all: the usual place. In Klasična only a place that is taken right now is changed (a drive without
+    // a touch stays the same to the bit). Returns [sample, from the middle] or null: the usual one
+    _prPlace(c, s, jb, i, lats, v) {
+      const T = this.track, N = c.phys === 'nova', L = [], lap = (d) => Math.floor(d / T.len), y = T.hasElev ? T.hy[i] : 0, sc = this.fl && this.fl.sc && this.fl.sc.car;
+      const add = (o, l, w) => { if (Math.hypot(o.x - T.px[i], o.z - T.pz[i]) < 180 && !(T.cross.length && Math.abs((o.y || 0) - y) >= 3)) L.push([o, l, w]); };   // (not the ones on the bridge over it)
+      const car = (o) => { if (o === c || o.fall || pGh(o)) return; add(o, o.m.len, o.m.wid); for (let b = o.tl; b; b = b.next) if (!b.fall) add(b, b.m.len, b.m.wid); };
+      this.cars.forEach(car); if (sc) car(sc); if (this.pol) this.pol.cars.forEach(car);
+      if (this.tf) for (const o of this.tf.veh) if (!o.off && !o.hid) add(o, o.len, o.wid);
+      if (!L.length || this._prFree(c, L, i, lats(i)[0], v, N ? 1 : 0, N ? 0.3 : 0)) return null;
+      for (const t of [1, 0.5, 0]) for (let b = jb; b <= jb + 30; b += 2) {
+        if (b > jb && (lap(c.dist - b - 3) !== lap(c.dist) || (T.open && T.idx(s - b) < 4))) break;
+        const j = b > jb ? T.idx(s - b) : i;
+        for (const lat of lats(j)) if (this._prFree(c, L, j, lat, v, t, 0.3)) return [j, lat];
+      }
+      return null;
+    }
+    // is car c clear of the bodies L (by m metres) at road sample i, `lat` from the middle, its trailers behind it, and for t seconds more
+    // when it drives off at v and they go on as they go?
+    _prFree(c, L, i, lat, v, t, m) {
+      const T = this.track, h = T.hd[i], x = T.px[i] + T.nx[i] * lat, z = T.pz[i] + T.nz[i] * lat, vx = Math.cos(h) * v, vz = Math.sin(h) * v, own = [{ x, z, h, m: c.m }];
+      if (c.tl) { tlPlace({ x, z, h, y: 0, vx: 0, vz: 0, q: { i }, tl: c.tl }, T); for (let b = c.tl; b; b = b.next) own.push(b); }   // (rescue lays them out again)
+      for (const [o, l, w] of L) {
+        const dx = ((o.vx || 0) - vx) * t, dz = ((o.vz || 0) - vz) * t, D = Math.hypot(dx, dz), n = Math.ceil(D / 2);
+        for (const a of own) {
+          const px = o.x - a.x, pz = o.z - a.z, f = n ? clamp(-(px * dx + pz * dz) / (D * D), 0, 1) : 0;
+          if (Math.hypot(px + dx * f, pz + dz * f) > (a.m.len + a.m.wid + l + w) * 0.5 + 2 * m) continue;   // (passes too far off)
+          for (let k = 0; k <= n; k++) { const g = n ? k / n : 0; if (obbHit(a.x, a.z, a.h, a.m.len + 2 * m, a.m.wid + 2 * m, o.x + dx * g, o.z + dz * g, o.h, l, w)) return false; }
+        }
+      }
+      return true;
+    }
     rescue(c, jam) {
       const T = this.track; if (this._bp) this._bp.bd = null;
       if (c.ty && !c.isPlayer) c.pitWant = false;   // (an AI car in for tyres: it tries again from the next lap)
@@ -11150,17 +11185,27 @@ const Core = (function () {
       const s = c.q.s, s0d = c.q.d || 0, jb = jam ? this._jamBack(c) : 0;
       let i = T.idx(s - jb);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
-      const off = T.rl[i] * 0.5;
+      const W = c.wreck, fix = !!(W && W.wl && !W.dnf && !W.rule && (!T.def.pit || this.opts.noPlayer));   // (see below; the demo: with pits too; the wheel rule's car: never)
+      let off = T.rl[i] * 0.5, nw = null;
+      if (KR && KR_PR) {
+        const hw = c.m.wid * 0.5, sd = s0d >= 0 ? 1 : -1, still = fix || (W && W.rule && W.nL) || (T.open && T.len - s < 25);
+        nw = this._prPlace(c, s, jb, i, fix ? (j) => [sd * clamp(T.w + 2, T.w * 0.6, Math.max(T.w * 0.6, (sd > 0 ? T.br[j] : T.bl[j]) - hw - 0.4))] : (j) => {
+          const a = T.rl[j] * 0.5, r = [a], w = T.wAt(j);
+          for (let d = 0.5; d < 2 * w; d += 0.5) { if (a + d <= Math.min(w, T.br[j]) - hw - 0.3) r.push(a + d); if (a - d >= hw + 0.3 - Math.min(w, T.bl[j])) r.push(a - d); }
+          return r;
+        }, still ? 0 : 8);
+        if (nw) { i = nw[0]; off = fix ? T.rl[i] * 0.5 : nw[1]; }
+      }
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s;
-      if (T.open && Number.isFinite(s) && Number.isFinite(c.dist)) c.dist += c.q.s - s;   // open road: the distance follows the car back to the sample (checkpoints / finish stay exact)
+      if (nw) { const ds = c.q.s - s; c.dist += Math.min(0, T.open || Math.abs(ds) < T.len * 0.5 ? ds : ds < 0 ? ds + T.len : ds - T.len) || 0; }   // (another place: the metres back are lost, none won)
+      else if (T.open && Number.isFinite(s) && Number.isFinite(c.dist)) c.dist += c.q.s - s;   // open road: the distance follows the car back to the sample (checkpoints / finish stay exact)
       else if (jb) { const ds = c.q.s - s; c.dist += ds > T.len * 0.5 ? ds - T.len : ds < -T.len * 0.5 ? ds + T.len : ds; }   // (put back out of a jam: the metres are lost)
       c.stuckT = 0; c.wrongT = 0; c.rescued = 1.2; this.putBack(c); c.inPit = false; c.pitState = null; c.pitDone = false; if (c.pitG) { c.pitG = false; c.pitGT = 0; }   // (back on the circuit, not in the pit lane)
       // a breakable vehicle on a track without pits: the marshals put its lost wheels back on, beside the road (off its side's edge, clear of
       // the barrier); it stands for the 6 s that takes (Race._wreckStep), then drives back on. W.fix counts the refits (a partial repair:
       // repairN stays, the renderer's and the commentator's lost-wheel latches follow W.fix)
-      const W = c.wreck, fix = !!(W && W.wl && !W.dnf && !W.rule && (!T.def.pit || this.opts.noPlayer));   // (the demo: with pits too; the wheel rule's car: never)
       if (fix) {
         if (c.flt && c.flt.pw >= 0 && W.wl & (1 << c.flt.pw)) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a cut tyre that came off with its wheel: a new one)
         for (const n of WHEELS) delete c.lost[n]; W.wl = 0; W.nL = 0; W.lt = 0; W.hold = 6; W.fix++;
