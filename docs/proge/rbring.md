@@ -180,3 +180,21 @@ Samo risanje, vse v `js/world-rbring-kraj.js`: os, širine, robniki, ograje, tla
 - **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308, nespremenjen); kratki robniki nad 10 m (npr. 2607 m desno) in svetla plošča pred boksi (v virih ni podatka); jedro skrite kose robnika še šteje za robnik in oder z ekipo pri ~3100 m (skupni datoteki).
 - **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): prej 204 klici risanja na sličico (največ 263) in 392 tisoč oglišč (največ 423 tisoč), potem 205 (največ 268) in 401 tisoč (največ 440 tisoč).
 - **Slike** pred in po: veja `slike/rbring-videz3-2512`.
+
+## Sedmi krog videza (K1288, 29. 12. 2026)
+
+Krogi 1–3 so preneseni na svež `main` (s popravki robnikov, tabel ob startu in svežnjev, ki so vmes prišli tja), nato sedmi krog. Samo risanje in samo rbring: nastavitve v `js/world-rbring-kraj.js` veljajo pri `THEME === 'rbring'`, proge s sposojenim videzom jih ne dobijo. Os, širine, robniki, ograje in tla za vožnjo so nespremenjeni.
+
+| Razlika do kraja | Popravek | Vir |
+|---|---|---|
+| Zeleni pas ob asfaltnih izletnih conah v zavojih 6, 7 in 10 razpade v zobce (ploskvi 6 mm narazen) | pas se riše pred asfaltom, asfalt je razrezan na 7 m kot pas | napaka risanja |
+| Prodna pasova na izhodih zavojev 9 in 10 sta videti kot valovit pesek z ravno odrezanima koncema | prod iz zrn različnih velikosti, poravnan (brez reliefa zemlje, kot v Spa), konca se zožita na 9 m | OSM `natural=shingle`; oblika koncev: presoja |
+| Valovi reliefa zemlje na zeleni barvi | na barvi ni reliefa; kolesa stojijo kot prej | napaka risanja |
+| Konci robnikov so topo odrezani | zadnje 4 m se spustijo k cesti | presoja |
+| Travnik za ograjo je rumeno oranžen s temnimi lisami | pašniki ostanejo zeleni, seno je le svetlejši ton, cvetoče lise so bolj blede | ESA WorldCover: trava 42,2 %, njive 2,7 % |
+| Ploščad pred boksi je kremna in enobarvna | siv beton, plošče po 10 m rahlo različne | podatka v virih ni: presoja |
+| Grmi so gladke krogle | listnati šopi po površju, ista mesta in velikosti | OSM `natural=scrub`; oblika: presoja |
+
+- **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308); zeleni pas se pri ~3742 m še konča naravnost; temne lise trave pri ~2300 m desno so blede, a še vidne.
+- **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): `main` 184 klicev risanja na sličico (največ 222) in 323 tisoč oglišč (največ 394 tisoč), JS 2,8 ms; potem 190 (230) in 375 tisoč (406 tisoč), JS 2,9 ms.
+- **Slike** pred (`main` 66460e8b) in po: `docs/slike/rbring-videz7-2912/`.

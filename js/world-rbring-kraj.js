@@ -148,7 +148,7 @@
     for (let k = 0; k < 9000; k++) { const px = R() * S, py = R() * S, r = 0.7 + R() * R() * 2.6, v = 104 + Math.floor(R() * 96); krog(px + 0.5, py + 0.6, r, 'rgba(42,39,34,0.4)'); krog(px, py, r, 'rgb(' + v + ',' + (v - 2) + ',' + (v - 7) + ')'); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3, 1 / 3); t.anisotropy = 8; return t;   // (the builder's figures are metres / 2.5)
   });
-  moj('apron', (q) => { const h = (k) => { const s = Math.sin((Math.floor(q / 10) * 3 + k) * 12.9898) * 43758.5453, v = 0.93 + (s - Math.floor(s)) * 0.14; return [0.33 * v, 0.33 * v, 0.312 * v]; }, a = h(0), b = h(1); return [a, b, b, a]; });
+  moj('apron', (q) => { const h = (k) => { const s = Math.sin((Math.floor(q / 10) * 3 + k) * 12.9898) * 43758.5453, v = 0.93 + (s - Math.floor(s)) * 0.14; return [0.41 * v, 0.41 * v, 0.4 * v]; }, a = h(0), b = h(1); return [a, b, b, a]; });
 
   // (K358: the ground as drawn never above the asphalt. The terrain's cells are 8 m wide: at the hairpin's inside edge (1265 m) a corner of
   // one came 6 cm through the road, a green wedge on it; and the verge's rows (its mown bands), lifted onto the rising ground, came through the
