@@ -700,13 +700,39 @@
       rc.addTo(root, roMat, false, true); gb.addTo(root, LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
     }
     if (T.sand && !T.def.sandOwn) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt (def.sandOwn: drawn by the track's own builder, Sakhir's skProd)
-      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [0.76 * k, 0.72 * k, 0.76 * k]; };
-      for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
+      // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
+      const sV = LK.sandVerge, sC = sV ? [0.84, 0.8, 0.7] : [0.76, 0.72, 0.76], sY = (k, side, o) => { if (!sV) return 0.042; const V = rbVerge(k, side), a = o > V[1][0] ? 1 : 0, b = a + 1; return V[a][1] + (V[b][1] - V[a][1]) * clamp((o - V[a][0]) / (V[b][0] - V[a][0]), 0, 1) + 0.028; };
+      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [sC[0] * k, sC[1] * k, sC[2] * k]; };
+      // (LK.sandProd, Biķernieki: the traps are gravel in OpenStreetMap (natural=shingle), so they are drawn as gravel: the grey pebbles of
+      // rbGravelTex as Sakhir's and Spa's beds, in lighter and darker patches, a darker lip of earth along the grass on both edges, and
+      // tyre ruts running in from the track's side. For the look only: the figures, the heights and the driving are those of the sand)
+      const sP = sV && LK.sandProd, pC = [1.0, 0.99, 0.96], pLip = [0.6, 0.61, 0.5], uvp = (p) => [p[0] / 2.5, -p[2] / 2.5], hsh = (a) => { const v = Math.sin(a * 12.9898) * 43758.5453; return v - Math.floor(v); };
+      const pTone = (p) => 1 + 0.08 * Math.sin(p[0] * 0.23 + 2 * Math.sin(p[2] * 0.19)) + 0.06 * Math.sin(p[2] * 0.61 + p[0] * 0.14) + 0.04 * Math.sin(p[0] * 1.7 - p[2] * 1.3), pCol = (p, f = 1) => { const k = pTone(p) * f; return [pC[0] * k, pC[1] * k, pC[2] * k]; };
+      const pPt = (q, side, o, dy = 0) => Pt(q, side * o, sY(q, side, o) + dy);
+      const prodQuad = (side, i, j, [a0, a1, b0, b1]) => {   // (across: the lip, strips of ~3 m, the lip)
+        const m = Math.max(1, Math.ceil(Math.max(a1 - a0, b1 - b0) / 3)), cuts = (lo, hi) => { const l = Math.min(0.5, (hi - lo) * 0.25), E = [lo]; for (let k = 0; k <= m; k++) E.push(lo + l + (hi - lo - 2 * l) * k / m); E.push(hi); return E; };
+        const A = cuts(a0, a1).map(o => pPt(i, side, o)), B = cuts(b0, b1).map(o => pPt(j, side, o)), e = A.length - 1, c = (P, k) => (k === 0 || k === e ? pLip : pCol(P[k])), g = sg.get(A[0][0], A[0][2]);
+        for (let k = 0; k < e; k++) g.quadUp(A[k], A[k + 1], B[k + 1], B[k], [c(A, k), c(A, k + 1), c(B, k + 1), c(B, k)], [uvp(A[k]), uvp(A[k + 1]), uvp(B[k + 1]), uvp(B[k])]);
+      };
+      const prodRuts = (side, W) => {   // (a pair of ruts every ~20 m of a trap: in from the track's side at a slant, fading out; their places from the row's number, no random numbers drawn)
+        const wd = (q) => (W[q] ? W[q][1] - W[q][0] : 0);
+        for (let i = 0, free = 0; i < N; i++) {
+          if (i < free || wd(i) < 7 || hsh(i * 3.7 + side) > ds / 20) continue;
+          const sl = (0.22 + 0.3 * hsh(i * 1.3 + 5)) * ds, path = []; for (let t = 0; t * ds < 34; t++) { const q = (i + t) % N, o = W[q] ? W[q][0] + 0.7 + sl * t : 0; if (!W[q] || o + 2.2 > W[q][1] - 0.7) break; path.push([q, o]); }
+          if (path.length < 4) continue; free = i + Math.ceil(9 / ds);
+          const n = path.length - 1, dk = (t) => 0.62 + 0.38 * Math.pow(t / n, 1.6);
+          for (const tr of [0, 1.55]) for (let t = 0; t < n; t++) { const [q0, o0] = path[t], [q1, o1] = path[t + 1], row = (q, o) => [-0.24, 0, 0.24].map(d => pPt(q, side, o + tr + d, 0.014)), R0 = row(q0, o0), R1 = row(q1, o1), g = sg.get(R0[0][0], R0[0][2]);
+            for (let k = 0; k < 2; k++) g.quadUp(R0[k], R0[k + 1], R1[k + 1], R1[k], [pCol(R0[k], k ? dk(t) : 1), pCol(R0[k + 1], k ? 1 : dk(t)), pCol(R1[k + 1], k ? 1 : dk(t + 1)), pCol(R1[k], k ? dk(t + 1) : 1)], [uvp(R0[k]), uvp(R0[k + 1]), uvp(R1[k + 1]), uvp(R1[k])]); }
+        }
+      };
+      for (const side of [-1, 1]) { const W = sP ? new Array(N).fill(null) : null, G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
         if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
+        if (sP) { W[i] = [Math.min(i0, i1), i1, Math.min(j0, j1), j1]; prodQuad(side, i, j, W[i]); continue; }
         const n = LK.roCuts ? Math.max(2, Math.ceil(Math.max(i1 - i0, j1 - j0) / LK.roCuts)) : 2;
-        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / n), 0.042), Pt(i, side * at(i0, i1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, k / n), 0.042)];
-          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
-      sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
+        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, pt = (q, o) => Pt(q, side * o, sY(q, side, o)), P = [pt(i, at(i0, i1, k / n)), pt(i, at(i0, i1, (k + 1) / n)), pt(j, at(j0, j1, (k + 1) / n)), pt(j, at(j0, j1, k / n))];
+          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } }
+        if (sP) prodRuts(side, W); }
+      sg.addTo(root, new THREE.MeshLambertMaterial({ map: sP ? ownTex(rbGravelTex()) : tex.sand, vertexColors: true }), false, true);
     }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */
@@ -1137,7 +1163,7 @@
        glazed floor above under a white roof, the race control tower ---- */
     let nBoxes = 0;
     if (LK.pitBox) {
-      const [q0, q1, sd] = LK.pitBox, gq = new GB(true), gl = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], F = 18;   // (F: the garages' front past the pit wall)
+      const [q0, q1, sd] = LK.pitBox, gq = new GB(true), gl = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], F = LK.pitF || 18;   // (F: the garages' front past the pit wall; LK.pitF: Kildare's OSM garages)
       const TC = [[0.86, 0.12, 0.14], [0.12, 0.22, 0.5], [0.05, 0.42, 0.22], [0.98, 0.6, 0.1], [0.14, 0.14, 0.16], [0.95, 0.78, 0.12], [0.16, 0.36, 0.8], [0.94, 0.94, 0.92], [0.55, 0.26, 0.7], [0.1, 0.62, 0.72], [0.7, 0.1, 0.1], [0.4, 0.42, 0.46], [0.2, 0.3, 0.55]];
       const WH = [0.92, 0.92, 0.9], WT = [0.8, 0.81, 0.82], GLS = [0.3, 0.42, 0.55], SH = [0.72, 0.74, 0.77], DK = [0.12, 0.12, 0.13];
       const bar = (s) => { const i = T.idx(s); return sd > 0 ? T.br[i] : T.bl[i]; }, own = (s) => LK.zidOsm && PD && dS(s) < PD[1] + 45;
@@ -1164,11 +1190,11 @@
       if (PD) for (let q = pq0; q <= pq1 && nBoxes < 13; q += 10) {   // the crews' boxes (a box every 10 m: q .. q + 10 m after the start line)
         const s0 = sAt(q), i = T.idx(s0), p = T.pitAt(s0); if (!p || p.t < 0.999) continue;
         const k = nBoxes++, nx = sd * T.nx[i], nz = sd * T.nz[i], tx = T.tx[i], tz = T.tz[i], base = p.o + 3.5, mine = PD[3] != null && Math.abs(q + 5 - PD[3]) < 1, oc = atSf(s0 + 5, 0), tc = TC[k % TC.length];
-        strip(gl, sAt(q - 0.09), sAt(q + 0.09), base, base + 9, base, base + 9, 0.034, wl);   // the box's divider line
+        { const e = LK.pitOwn && noGar(q) ? Math.min(base + 9, bw(s0) + F) : base + 9; strip(gl, sAt(q - 0.09), sAt(q + 0.09), base, e, base, e, 0.034, wl); }   // the box's divider line (LK.pitOwn with LK.pitGaps: no building there, the line ends at the apron's edge, not out on the grass)
         if (mine) { const sb = sAt(q + 5), cx = T.px[i] + nx * (base + 4.2) + tx * 5, cz = T.pz[i] + nz * (base + 4.2) + tz * 5, bp = T.bayPose(PD[3]);   // (the car stops in its box on the apron, parked straight in front of the garage: Core's BAY; turned to the lane's side, sd)
           out.pitBox = { s: sb, x: cx, z: cz, hd: T.hd[i], tx, tz, nx, nz, lane: p.o, wallO: p.wall, apron0: base, garage0: base + 9, stop: atSf(sb, sd * bp.o), stopO: bp.o, stopA: sd * bp.a }; }
         { const im = T.idx(s0 + 5); (out.pitBoxes = out.pitBoxes || []).push({ k, s: s0 + 5, ox: oc[0], oz: oc[1], tx: T.tx[im], tz: T.tz[im], nx: sd * T.nx[im], nz: sd * T.nz[im], hd: T.hd[im], base, lane: p.o, wall: p.wall, team: tc, mine, y: hyS(s0 + 5) }); }   // (its frame at its middle, where the garage's door is: Quezaltepeque's lane on a bend)
-        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : noGar(q + 5) ? { band: [f0 - 0.06, 0.25, 0.85, 4.7] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; if (gaps.has(q)) out.pitBoxes[out.pitBoxes.length - 1].gap = out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (!LK.pitFence && noGar(q + 5)) out.pitBoxes[out.pitBoxes.length - 1].gap = true; }   // (gap: no garage behind it, no lights; LK.pitGap: no band either, LK.pitGaps: the band on its low wall. Its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
+        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : noGar(q + 5) ? { band: [f0 - 0.06, 0.25, 0.85, 4.7] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; if (gaps.has(q)) out.pitBoxes[out.pitBoxes.length - 1].gap = out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (!LK.pitFence && noGar(q + 5)) out.pitBoxes[out.pitBoxes.length - 1].gap = true; if (LK.pitOwn && out.pitBoxes[out.pitBoxes.length - 1].gap) out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (LK.pitGar) LK.pitGar(out.pitBoxes[out.pitBoxes.length - 1]); }   // (gap: no garage behind it, no lights; LK.pitGap: no band either, LK.pitGaps: the band on its low wall; with LK.pitOwn no low wall is built, so no band: Kildare past the end of its OSM garages. LK.pitGar: the track's own measures on its own building, Kildare's askew OSM garages. Its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
         crew.set(q, tc);
       }
       T.pitStands = null;   // (no team stands on the pit wall here)
@@ -1179,7 +1205,7 @@
           { const sm = sAt(q + 1); B(sm, bw(sm) + F, -0.3, 2.04, 0.72, 0.22, KB); }
           if (acc % 6 === 0) B(s0, o0 + 0.05, -0.3, 0.09, 3.0, 0.09, PO);   // (the posts just behind the mesh: the banners hang on its face)
           if (acc % 10 === 0) { const [ex, ez] = atSf(s0, sd * (o0 + 7)); exclPush(ex, ez, 7); CR.exclAdd(ex, ez, 6); } }
-      } else {
+      } else if (!LK.pitOwn) {   // (LK.pitOwn: the track's own garages and tower from OSM, Kildare: none built here)
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
         if (own(s) && Math.max(bar(sAt(q)), bar(s)) > f0 - 0.5) continue;   // (the wall still behind the garage's front: no garage yet)
