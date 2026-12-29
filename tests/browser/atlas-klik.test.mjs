@@ -2,7 +2,7 @@
 // its own; SCHOOL's drive records all 12 tasks; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Balea, one run, no pit)
 // Run: node tests/browser/atlas-klik.test.mjs
 // (its time: 99 s in a session's container on 25. 12. 2026 with the 12 tasks and the drive; 80 s and 54 s on GitHub before them)
-// @run 70 s
+// @run 150 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('atlas-klik');
