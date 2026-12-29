@@ -67,7 +67,7 @@ const opis = (p) => `prej ${f2(p.prej.pen)} m v drugem, zdaj ${f2(p.zdaj.pen)} m
 const dobro = (z) => !z.napaka && !z.nan && z.pen === 0 && z.nazaj > -0.3 && z.nazaj < 33 && z.dd <= 0 && z.krog === 0 && z.rob > 0.2 && z.kot < 0.03;
 const enako = (p) => !p.zdaj.napaka && p.zdaj.stanje === p.prej.stanje;
 
-const IME = { nova: 'Nova', cs: 'Klasična' };
+const IME = { nova: 'Nova', cs: 'Klasična' }, TRAM = !!(C.TRACKS.find(d => d.id === 'zurich') || {}).ringTf;   // (Zürich s prometom in tramvaji; dokler ga ni, ni vrstic 2b)
 for (const phys of ['nova', 'cs']) {
   const N = phys === 'nova', ime = IME[phys], S0 = Math.round(ravnina(proga('jezero')));
   const prizor = (tid, o, f) => () => { const race = dirka(tid, phys, o), P = race.player; race.state = 'racing'; postavi(race, P, S0, 0); const c = f(race, P); return { race, c: c && c.place ? c : P }; };
@@ -93,6 +93,25 @@ for (const phys of ['nova', 'cs']) {
   { const q = par(prizor('jezero', {}, (r, P) => { kolesa(r, P); const X = ai(r)[0]; postavi(r, X, S0, r.track.w + 2); })), z = q.zdaj;
     check(`${ime}: nova kolesa ob cesti, tam že stoji drug avto`, q.prej.pen > 0.5 && !z.napaka && !z.nan && z.pen === 0 && z.dd <= 0 && z.krog === 0 && z.nazaj < 33 && Math.abs(z.lat - q.prej.lat) < 0.3 && z.c.wreck.fix === 1 && z.c.wreck.hold === 6 && z.c.speed < 0.1, opis(q));
     check(`${ime}: nova kolesa ob cesti, mesto prosto: isto kot prej`, enako(par(prizor('jezero', {}, kolesa)))); }
+
+  // 2b. tramvaj (Zürich, js/tramvaj.js): deli tramvaja na cesti so v race.tf.veh, zato šteje kot vsako vozilo. Svoje pravilo (aside) ima
+  // za avto pred njim ali za njim; tu je izklopljeno. Tik pred tramvajem, ki vozi, pa ostane vklopljeno
+  if (TRAM) {
+    const o = { opts: { numAI: 1, playerGrid: 2, traffic: true } };
+    const tram = (r, ok) => { const N = r.tf.trams; for (let k = 0; k < 120 * 240; k++) { N.step(1 / 120); for (const t of N.trams) if (t.on && t.v > 6) for (const v of t.B) if (!v.off && ok(v, t, mesto(r.track, v.s))) return v; } throw new Error('v 240 s ni tramvaja na cesti'); };
+    zaseden('na mestu je tramvaj', 'zurich', o, (r, P) => { const v = tram(r, (v, t, m) => v === t.B[v.dir > 0 ? 6 : 0] && Math.abs(v.d - m) < 0.8); r.tf.trams.aside = () => null; postavi(r, P, v.s, 0); });
+    const p = par(prizor('zurich', o, (r, P) => {   // (čelo tramvaja, ki pelje naravnost proti običajnemu mestu 4 m pred njim)
+      const T = r.track, s = (v) => v.s + v.dir * (v.len / 2 + P.m.len / 2 + 4), v = tram(r, (v, t) => { const i = T.idx(s(v)), m = T.rl[i] * 0.5, x = T.px[i] + T.nx[i] * m - v.x, z = T.pz[i] + T.nz[i] * m - v.z; return v === t.B[0] && !r.tf.trams.px.some(p => !p.tf) && Math.abs(x * Math.sin(v.h) - z * Math.cos(v.h)) < 1.2; });
+      postavi(r, P, s(v), 0); }));
+    const w = `v eni sekundi prej ${f2(p.prej.pen1)} m, zdaj ${f2(p.zdaj.pen1)} m v tramvaju; ${f2(p.zdaj.lat)} m od sredine`;
+    if (N) check('Nova: tramvaj pelje proti mestu: rešeni avto se mu umakne', p.prej.pen === 0 && p.prej.pen1 > 0.3 && dobro(p.zdaj) && p.zdaj.pen1 === 0, w);
+    else check('Klasična: tramvaj pelje proti mestu, mesto je še prosto: enako kot prej', enako(p), w);
+    // aside < 0: mimo tramvaja, naprej. Stoji tam kdo, gre rešeni avto ob njega, nazaj k tramvaju pa nikoli; razdalja v dirki je mesto na cesti
+    const mimo = (lege) => par(prizor('zurich', { opts: { numAI: 6, playerGrid: 2, traffic: true } }, (r, P) => { const s = Math.round(ravnina(r.track)), m = mesto(r.track, s + 60); r.tf.trams.aside = () => -60; postavi(r, P, s, 0); lege(m).forEach((lat, k) => postavi(r, ai(r)[k], s + 60, lat)); }));
+    const q = mimo((m) => [m]), z = mimo((m) => [-5, -2.5, 0, 2.5, 5].map(x => x + m));
+    check(`${ime}: mimo tramvaja stoji avto: rešeni avto gre ob njega, razdalja je mesto na cesti`, q.prej.pen > 1 && q.zdaj.pen === 0 && q.zdaj.rob > 0.2 && Math.abs(q.zdaj.nazaj + 60) < 1.5 && Math.abs(q.zdaj.dd + q.zdaj.nazaj) < 0.1, `${opis(q)}; razdalja ${f2(q.zdaj.dd)} m`);
+    check(`${ime}: mimo tramvaja ni prostora: ne gre nazaj k njemu, enako kot prej`, z.prej.pen > 1 && enako(z), opis(z));
+  }
 
   // 3. kdo se ne šteje: avto na nadvozu, avto, ki pada čez rob, avto, ki je v boksih samo privid
   const brez = (kaj, tid, f) => check(`${ime}: ${kaj} ne zasede mesta`, enako(par(prizor(tid, {}, f))));

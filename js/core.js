@@ -11146,7 +11146,7 @@ const Core = (function () {
     // Realistična (KR_PR): where a rescue puts car c down. The usual place (road sample i, `lats(i)[0]` from the middle) while nothing stands
     // on it and nobody, going on as he goes, meets the car there in the next second; else the nearest free place beside it on the asphalt, else
     // the same further back, 30 m at most: never forward, never over the line or below an open road's start. A second's peace is found nowhere:
-    // half of it, then just room; no room at all: the usual place. In Klasična only a place that is taken right now is changed (a drive without
+    // half of it, then just room; no room at all: the usual place. Put past a tram (jb < 0, js/tramvaj.js): only beside it, not back to the tram. In Klasična only a place that is taken right now is changed (a drive without
     // a touch stays the same to the bit). Returns [sample, from the middle] or null: the usual one
     _prPlace(c, s, jb, i, lats, v) {
       const T = this.track, N = c.phys === 'nova', L = [], lap = (d) => Math.floor(d / T.len), y = T.hasElev ? T.hy[i] : 0, sc = this.fl && this.fl.sc && this.fl.sc.car;
@@ -11155,7 +11155,7 @@ const Core = (function () {
       this.cars.forEach(car); if (sc) car(sc); if (this.pol) this.pol.cars.forEach(car);
       if (this.tf) for (const o of this.tf.veh) if (!o.off && !o.hid) add(o, o.len, o.wid);
       if (!L.length || this._prFree(c, L, i, lats(i)[0], v, N ? 1 : 0, N ? 0.3 : 0)) return null;
-      for (const t of [1, 0.5, 0]) for (let b = jb; b <= jb + 30; b += 2) {
+      for (const t of [1, 0.5, 0]) for (let b = jb; b <= jb + (jb < 0 ? 0 : 30); b += 2) {
         if (b > jb && (lap(c.dist - b - 3) !== lap(c.dist) || (T.open && T.idx(s - b) < 4))) break;
         const j = b > jb ? T.idx(s - b) : i;
         for (const lat of lats(j)) if (this._prFree(c, L, j, lat, v, t, 0.3)) return [j, lat];
@@ -11199,7 +11199,7 @@ const Core = (function () {
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s;
-      if (nw) { const ds = c.q.s - s; c.dist += Math.min(0, T.open || Math.abs(ds) < T.len * 0.5 ? ds : ds < 0 ? ds + T.len : ds - T.len) || 0; }   // (another place: the metres back are lost, none won)
+      if (nw) { const ds = c.q.s - s, d = T.open || Math.abs(ds) < T.len * 0.5 ? ds : ds < 0 ? ds + T.len : ds - T.len; c.dist += (jb < 0 ? d : Math.min(0, d)) || 0; }   // (another place: the metres back are lost, none won; past a tram: those too)
       else if (T.open && Number.isFinite(s) && Number.isFinite(c.dist)) c.dist += c.q.s - s;   // open road: the distance follows the car back to the sample (checkpoints / finish stay exact)
       else if (jb) { const ds = c.q.s - s; c.dist += ds > T.len * 0.5 ? ds - T.len : ds < -T.len * 0.5 ? ds + T.len : ds; }   // (put back out of a jam: the metres are lost)
       c.stuckT = 0; c.wrongT = 0; c.rescued = 1.2; this.putBack(c); c.inPit = false; c.pitState = null; c.pitDone = false; if (c.pitG) { c.pitG = false; c.pitGT = 0; }   // (back on the circuit, not in the pit lane)

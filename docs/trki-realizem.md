@@ -3602,6 +3602,16 @@ Ostalih šest trkov: avto zapelje v drugega sam ali tekmec od zadaj medtem zamen
 - `tests/lib/sim.js`, vrstica `CRASH_AT`: obdrži tisto z `main`.
 - `tests/shards.test.js`, seznam za `js/core.js`: vrstica veje in zraven `promet-kolone.test.js` z `main`.
 - Git tega ne pokaže: v `tests/celo-zidu.test.js` (del za Novo, seznam prog) mora biti `sosnova-zobje` namesto `sosnova`, ker je #2426 pravi Sosnovi zgladil ograjo. S tem je test na poskusnem spoju zelen (141 od 141).
+- Tramvaj na Zürichu (#2442): njegovi deli na cesti so v `race.tf.veh`, zato jih pravilo šteje kot vsako vozilo, iskati pa začne na mestu, ki ga izbere tramvajev `aside`. Če ta avto postavi naprej, mimo tramvaja, pravilo išče samo vstran (nikoli nazaj k tramvaju) in te metre prizna; brez tega je bila razdalja v dirki potem do 107 m prekratka. To je na tej veji že narejeno, brez tramvaja se ne spremeni nič. Vrstice 2b v `tests/resevanje-prosto.test.js` se vklopijo same, ko ima Zürich tramvaj (`ringTf`; 46 → 54 preverjanj).
+- Poskusni spoj z vejo tramvaja (`e5fadca1e`, ni objavljen), 18 dirk iz `tests/tramvaj-dirka.test.js` s trki Realistična (test sam vozi samo Klasično brez njih):
+
+| | Nova brez pravila | Nova s pravilom | Klasična brez pravila | Klasična s pravilom |
+|---|---|---|---|---|
+| preverjanja, ki padejo (od 11) | 5 | 0 | 4 | 0 |
+| reševanj | 55 | 32 | 52 | 28 |
+| vsi avti skupaj stojijo (najdlje eden) | 264 s (79 s) | 217 s (20 s) | 239 s (41 s) | 156 s (17 s) |
+
+Avto, vsako sekundo postavljen k tramvaju (1719 reševanj): trk v sekundi po reševanju v Novi 174 → 0, v Klasični ostane 166 (tam se mesto spremeni samo, če je že zasedeno).
 
 ### Ostane odprto
 
