@@ -43,10 +43,10 @@ check('energija stika nikoli ne zraste nad tisto ob dotiku, gibalna količina os
 check('odboj po normali: lahki in srednji dotiki do 0,25, močni (nad 40 km/h) do 0,12', par.every(m => m.eMax <= (m.vn[0] > 40 ? 0.12 : 0.25)), 'največ ' + naj(par, m => m.eMax));
 check('stik je razlit čez več korakov: najmanj 0,08 s in noben korak nad 40 % (čelni 50 %) spremembe hitrosti', par.every(m => m.touch >= 0.08 && m.stepShare <= (m.n.startsWith('celni') ? 50 : 40)), 'največji korak ' + naj(par, m => m.stepShare) + ' %, s sunki ' + naj(par.map(m => P[m.n]), m => m.stepShare) + ' %');
 { const L = T.CASES.map(cs => [cs.n, obrati(C, R, cs)]), slab = L.filter(x => x[1] > 1), N = zStk(C, 0, () => ['bok-19', 'bok-31', 'drgnjenje-12', 'gneca-5'].map(n => obrati(C, R, primer(n))));
-  check('med dotikom največ en viden obrat smeri vrtenja', !slab.length, izjema(!slab.length, slab.map(x => x.join(' ')).join(', ')));
+  check('med dotikom največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s)', !slab.length, izjema(!slab.length, slab.map(x => x.join(' ')).join(', ')));
   check('nadzor: s sunki v enem koraku je obratov več (meja loči prej in zdaj)', Math.max(...N) >= 2, N.join(' ')); }
 { const L = par.filter(m => m.grp === 'lahek'), ok = L.every(m => m.car.every(c => c.wEnd <= 30));
-  check('po lahkem dotiku (10–25 km/h) se avta ne vrtita več kot 30 °/s', ok, 'največ ' + naj(L, m => Math.max(...m.car.map(c => c.wEnd))) + ' °/s');
+  check('po lahkem dotiku (10–25 km/h) je vrtilna hitrost avtov pod 30 °/s', ok, 'največ ' + naj(L, m => Math.max(...m.car.map(c => c.wEnd))) + ' °/s');
   const sunkov = (Q) => Math.max(...L.map(m => Q[m.n].touchesMax));
   check('lahki dotiki: naslon, ne niz sunkov', sunkov(M) <= 7 && sunkov(P) > 25, `največ ${sunkov(M)} ločenih sunkov v dotiku, prej ${sunkov(P)}`); }
 { const L = par.filter(m => m.rec), v = (Q, f) => L.reduce((s, m) => s + f(Q[m.n]), 0) / L.length, hr = (m) => Math.max(...m.car.map(c => Math.max(-c.hr20[0], c.hr20[1])));

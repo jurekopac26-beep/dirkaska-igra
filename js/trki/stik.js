@@ -13,8 +13,9 @@
    avto ne kotali z vogala na vogal. Globoko zagozdena avta drži pločevina (trenje). Oprijem, ki ga udarec vzame gumam, je izračunan kot pri
    trku v enem koraku (sa, sb) in odvzet sorazmerno s sunkom; nos avta se med dotikom ne suče hitreje, kot ga suče dotik (jedro kTakeS,
    c.nvKs). Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok).
-   Stanje je v PARI (ključ je prvi avto para), na avtu sta samo c.stkN, število živih parov (0: korak avta ne kliče ničesar), in c.nvKs,
-   hitrost zadnjega udarca. Vrednosti so OCENA, izbrane z meritvijo. */
+   Stanje je v PARI (ključ je prvi avto para), na avtu so samo c.stkN, število živih parov (0: korak avta ne kliče ničesar), c.nvKs, hitrost
+   zadnjega udarca, ter c.stkX in c.stkZ, vsota sunkov, ki jo bere samo slika (render.js crashLean, nagib). Trup priklopnika je telo svojega
+   vlačilca: mehki stik ima, kadar vlačilec pelje v fiziki Nova. Vrednosti so OCENA, izbrane z meritvijo. */
 var TRKI_STIK = (function () {
   var S = {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
