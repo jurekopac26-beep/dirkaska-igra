@@ -153,16 +153,16 @@
  },
  "world": {
   "sacalobra": {
-   "meshes": 1785,
-   "verts": 1273067,
+   "meshes": 1788,
+   "verts": 1273631,
    "instances": 37582,
    "props": 14,
    "crowd": 296,
-   "world": "1c9089fa",
+   "world": "9a7e66bb",
    "propsHash": "39b5ae9e",
    "floor": "5d8a0fa8/10556",
    "groups": {
-    "-:MeshLambertMaterial": "6806dd20",
+    "-:MeshLambertMaterial": "342c9686",
     "rob:MeshLambertMaterial": "2528553b",
     "robVidez:MeshLambertMaterial": "4ee88fd8",
     "irFar:MeshLambertMaterial": "e555884",
@@ -170,6 +170,7 @@
     "ao:MeshBasicMaterial": "e7863f22",
     "tyremarks:MeshBasicMaterial": "657931c0",
     "roadwear:MeshLambertMaterial": "294b8d3b",
+    "nogeOdra:MeshLambertMaterial": "d400e211",
     "-:MeshBasicMaterial": "abd930a3",
     "life:MeshLambertMaterial": "40458982",
     "lifeShadow:MeshBasicMaterial": "10cb6698",

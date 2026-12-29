@@ -102,5 +102,16 @@ check('round 8: the crowns\' picture is chosen in the pixel (round shapes would 
 const kb = [...plT][0], ki = kb.image; let hit8 = 0; for (let i = 3; i < ki.data.length; i += 4) if (ki.data[i] > 128) hit8++;
 check('round 8: the karst\'s picture is small, broken, with loose stones only here and there', ki.width * ki.height <= 512 * 256 && kb.generateMipmaps && spread(ki.data, 0) > 0.05 && hit8 > 0 && hit8 < ki.width * ki.height * 0.4, `${ki.width} × ${ki.height}, ${(100 * hit8 / ki.width / ki.height).toFixed(0)} % stones`);
 
+// round 9: the far views never in front of the near world, the poles' shelves over a drop on legs down to the ground, the START panels level
+const FR = out.dyn.irFar, FM = FR && FR.mesh.material, shF = FM && { uniforms: {}, vertexShader: 'attribute float aHz; varying float vHz;\nvoid main() { vHz = aHz;\n#include <project_vertex>\n}', fragmentShader: '#include <common>\n#include <opaque_fragment>' };
+if (FM) FM.onBeforeCompile(shF, {});
+check('round 9: the far view keeps its depth behind the near world', !!FM && FR.mesh.userData.zadaj && shF.vertexShader.split('gl_Position.z = mix( gl_Position.w').length === 2 && FM.customProgramCacheKey().endsWith('-sacalobra') && shF.uniforms.scZ && shF.uniforms.scZ.value === 0.004 && code.includes("m.name === 'dolina'"), FM && FM.customProgramCacheKey());
+if (FR) { const ro = (far) => { const c = new ctx.THREE.PerspectiveCamera(50, 2, 0.5, far); c.updateMatrixWorld(); FR.upd(FR, c); return [shF.uniforms.scZ.value, FR.mesh.renderOrder]; }, dry = ro(271), wet = ro(203.8);
+  check('round 9: in the rain (the fog full before the far view) the old depth and order, else the hidden ground is drawn for nothing', dry[0] === 0.004 && dry[1] > 0 && wet[0] === 1 && wet[1] < 0 && ro(271)[1] === dry[1] && (FR.upd(FR, null), true), JSON.stringify([dry, wet])); }
+const lg = (st.legs || []).filter(q => q.free);
+check('round 9: the three frames over a drop have legs, their feet on the ground', lg.length === 3 && lg.every(q => q.ground.every(y => Number.isFinite(y) && y < -2 && y > -20)), JSON.stringify(st.legs));
+const F0 = out.table && out.table.fr.find(f => f.k === 0), hs = F0 && [-1, 1].map(s => [[-3.1, -0.8], [0.8, 3.1]].map(l => l.map(z => F0.p.gr(out.table.O, s * (F0.p.bar(s, z) + 0.34), z))));
+check('round 9: each START panel stands on one height', st.level === 1 && !!hs && hs.every(s => s.every(([a, b]) => Math.abs(a - b) < 0.12)), JSON.stringify(hs));
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

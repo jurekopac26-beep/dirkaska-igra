@@ -381,7 +381,8 @@
   // 2 to 5 m go to the gravel's grey-brown, uneven, and fade out over 8 m at each end, so the lawn does not start on a line
   // Third round: by the kerbs, where wheels run wide, the turf is worn to dark earth over the first metre or so, in patches; at the barrier's
   // foot the ground lies in its shade (both sides of it), softly over the last band
-  const KD_DUST = [1.62, 1.13, 1.62], KD_WEAR = [1.7, 1.02, 1.45], KD_FOOT = 0.3;
+  // (seventh round: both darker and browner, the earth of the road beside them; before a pale yellow band ran along the gravel, and an ochre strip by the pit wall)
+  const KD_DUST = [1.42, 0.9, 1.5], KD_WEAR = [1.3, 0.84, 1.28], KD_FOOT = 0.3;
   function kdVerge(cols, pr, nb, i, side) {
     const T = API.T, P = API.NR, N = T.N; let q = 0; for (let d = -4; d <= 4; d++) if (T.sf[(i + d + N) % N] === 5) q += 1 / 9;
     let e = 0; if (T.curb) for (let d = -5; d <= 5; d++) if (T.curb[(i + d + N) % N]) e += 1 / 9; e = Math.min(1, e);
@@ -655,6 +656,7 @@
         for (const v of lines(A, B)) CA.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [LINE, LINE, LINE, LINE], v.map(q => uv(q, 8)));
       }
     }
+    aMat.userData.kdRace = 1; gMat.userData.kdRace = 2;   // (kdPoti)
     CA.addTo(root, aMat, false, true); CG.addTo(root, gMat, false, true);
   }
 
@@ -698,18 +700,81 @@
   // (docs/proge/kildare.md), every other one left out by the place alone (its half-metre cell, so the same ones in every build): only on
   // the lap's gravel sections (T.sf 5), between the road's edge and the barrier. The shared packs themselves stay untouched.
   // (The builder keeps its own `excluded` for the crowds and the trees: only the packs chained on LK.extra after this one see this.)
+  /* Seventh round: the ways, the yards and the other raceways (#854's osmWays, kdObcestje, the builder's side roads at the barrier, kdRace) were flat plates with a cut edge, and
+     bare beside a lawn under snow. One small picture of the land (a texel KD_PM metres) holds how far inside them a place lies (0..KD_PD
+     metres), drawn once from their own triangles; by it the grass creeps over the edge of a gravel way, two wheel tracks run along it, and
+     in winter snow lies on all of them, thin in the tracks. No vertex and no draw call more; how much of each is assumed, not from a source. */
+  const KD_PM = 0.5, KD_PD = 3;
+  function kdPoti(o) {
+    const M = []; o.root.traverse(m => { if (!m.isMesh || !m.geometry || !m.material) return;
+      if (m.name === 'osmWays' || m.name === 'kdObcestje' || m.userData.stranska || m.material.userData.kdRace) { M.push(m); return; } });
+    if (!M.length) return 0;
+    const T = API.T; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < T.px.length; i += 8) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
+    x0 -= 90; z0 -= 90; x1 += 90; z1 += 90;
+    const W = Math.min(2048, Math.ceil((x1 - x0) / KD_PM)), H = Math.min(2048, Math.ceil((z1 - z0) / KD_PM)), D = new Float32Array(W * H), F = KD_PD / KD_PM;
+    for (const m of M) { const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count, E = m.position;
+      for (let k = 0; k < n; k += 3) { const q = [0, 1, 2].map(e => { const v = I ? I.getX(k + e) : k + e; return [(P.getX(v) + E.x - x0) / KD_PM - 0.5, (P.getZ(v) + E.z - z0) / KD_PM - 0.5]; }), [a, b, c] = q;
+        const A = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(A) < 1e-6) continue;
+        const i0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))), i1 = Math.min(W - 1, Math.floor(Math.max(a[0], b[0], c[0]))), j0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))), j1 = Math.min(H - 1, Math.floor(Math.max(a[1], b[1], c[1])));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = ((b[0] - i) * (c[1] - j) - (b[1] - j) * (c[0] - i)) / A, v = ((c[0] - i) * (a[1] - j) - (c[1] - j) * (a[0] - i)) / A; if (u >= -1e-3 && v >= -1e-3 && u + v <= 1.001) D[j * W + i] = F; } } }
+    const R2 = Math.SQRT2, at = (k, d, s) => { if (D[k + d] + s < D[k]) D[k] = D[k + d] + s; };   // (the distance to the nearest place outside, in texels: two sweeps)
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (D[k]) { at(k, -1, 1); at(k, -W, 1); at(k, -W - 1, R2); at(k, -W + 1, R2); } }
+    for (let j = H - 2; j > 0; j--) for (let i = W - 2; i > 0; i--) { const k = j * W + i; if (D[k]) { at(k, 1, 1); at(k, W, 1); at(k, W + 1, R2); at(k, W - 1, R2); } }
+    const B = new Uint8Array(W * H); for (let k = 0; k < B.length; k++) B[k] = Math.max(0, D[k] - 0.5) / F * 255;
+    const t = new THREE.DataTexture(B, W, H, THREE.LuminanceFormat); t.unpackAlignment = 1; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    const tn = kdNoiseTex(), g = o.tex.grass, avg = (g && g.avgCol) || [0.345, 0.486, 0.22], U = { uKpT: { value: t }, uKpN: { value: tn }, uKpO: { value: new THREE.Vector4(x0, z0, 1 / (W * KD_PM), 1 / (H * KD_PM)) }, uKpG: { value: new THREE.Vector3(avg[0] * 0.8, avg[1] * 0.76, avg[2] * 0.74) }, uKdZ: kdZima, uKdR: kdDez };
+    if (o.out.ownTex) o.out.ownTex.push(t, tn);
+    for (const mt of new Set(M.map(m => m.material))) {
+      const race = mt.userData.kdRace === 1, gr = mt.userData.kdRace === 2, prev = mt.onBeforeCompile;
+      mt.onBeforeCompile = function (sh, R) { prev.call(this, sh, R); Object.assign(sh.uniforms, U);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKpW;').replace('#include <project_vertex>', '#include <project_vertex>\nvKpW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKpW; uniform sampler2D uKpT, uKpN; uniform vec4 uKpO; uniform vec3 uKpG; uniform float uKdZ, uKdR;')
+          .replace('#include <color_fragment>', `#include <color_fragment>
+          { vec2 kq = (vKpW - uKpO.xy) * uKpO.zw; float ke = min(kq.x, min(kq.y, min(1.0 - kq.x, 1.0 - kq.y))) < 0.0 ? 1.0 : texture2D(uKpT, kq).r, kd = ke * ${KD_PD.toFixed(1)};
+            vec4 ka = texture2D(uKpN, vKpW * 0.0137), kb = texture2D(uKpN, vKpW.yx * 0.0041 + 0.37);
+            float kn = ka.b * 0.6 + kb.b * 0.4, kt = 1.0 - smoothstep(0.12, 0.42, abs(kd - 0.95 - (kb.r - 0.5) * 0.3));
+            ${race ? '' : `float ks = ${gr ? '1.0' : 'smoothstep(0.05, 0.12, max(vColor.r, vColor.g) - vColor.b)'} * (1.0 - uKdZ);   // (gravel and earth, not the asphalt)
+            diffuseColor.rgb *= 1.0 + ks * (0.24 * (kn - 0.5) - 0.13 * kt);
+            diffuseColor.rgb = mix(diffuseColor.rgb, uKpG * (0.75 + 0.5 * ka.b) * mix(1.0, 0.72, uKdR), ks * (1.0 - smoothstep(0.0, 0.22, kd - 0.75 * (kn - 0.18))));`}
+            if (uKdZ > 0.0) { float sn = clamp(0.93 - kt * (0.35 + 0.35 * kb.b) - 0.5 * smoothstep(0.62, 0.85, kn), 0.0, 1.0);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.83, 0.87) * (0.94 + 0.1 * kn), sn * uKdZ); }
+          }`); };
+      const key = mt.customProgramCacheKey; mt.customProgramCacheKey = function () { return 'kdPoti' + (race ? 1 : gr ? 2 : 0) + (key === THREE.Material.prototype.customProgramCacheKey ? '' : key.call(this)); }; mt.needsUpdate = true;
+    }
+    return M.length;
+  }
+  // The shared verge's stones and patches of mud (js/world-chase-bt56.js, the meshes 'rob') were flat pale ovals: here each is broken up
+  // into scattered bits by a fine noise, dark in the rain as the earth beside it, and grey-white under the snow.
+  function kdRobi(o) {
+    const C = new Map(), tn = kdNoiseTex(); if (o.out.ownTex) o.out.ownTex.push(tn);
+    o.root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.name !== 'rob' || !m.userData.rob || !m.material || m.material.map) return;
+      let c = C.get(m.material); if (!c) { c = m.material.clone(); const prev = m.material.onBeforeCompile, key = m.material.customProgramCacheKey; C.set(m.material, c);
+        c.onBeforeCompile = function (sh, R) { prev.call(this, sh, R); sh.uniforms.uKdZ = kdZima; sh.uniforms.uKdR = kdDez; sh.uniforms.uKpN = { value: tn };
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKpW;').replace('#include <project_vertex>', '#include <project_vertex>\nvKpW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKpW; uniform sampler2D uKpN; uniform float uKdZ, uKdR;')
+            .replace('#include <color_fragment>', `#include <color_fragment>
+            { float kn = texture2D(uKpN, vKpW * 0.11).b * 0.55 + texture2D(uKpN, vKpW.yx * 0.29 + 0.3).r * 0.45, kb = max(smoothstep(-0.08, 0.05, vColor.r - vColor.g), 0.85);
+              if (kn < 0.52 * kb) discard;
+              diffuseColor.rgb *= mix(1.0, 0.82 + 0.3 * kn, kb) * mix(1.0, mix(0.7, 0.55, smoothstep(-0.08, 0.05, vColor.r - vColor.g)), uKdR);
+              diffuseColor.rgb = mix(diffuseColor.rgb, min(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.9) * vec3(0.98, 1.0, 1.03), uKdZ); }`); };
+        c.customProgramCacheKey = function () { return 'kdRobi' + (key === THREE.Material.prototype.customProgramCacheKey ? '' : key.call(this)); }; }
+      m.material = c; });
+    return C.size;
+  }
   // Called from the circuit's outermost own wrap of the extra (js/world-kildare-meje.js) with the builder's own object: a wrap between
   // (js/world-realizem15.js) hands kdExtra a copy, which the later packs never see.
   World.ext.kildareList = { kdCard, kdLeafMat, kdUnit, kdLow, KD_LU };   // (the hedges' leaves: js/world-kildare-meje.js)
   // (kildareLise is called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then. Where our own tufts grow, the
   // shared clumps along the verge (js/world.js verge, built later) stay out; the phone sows no tufts of ours and keeps the shared ones)
   World.ext.kildareLise = (o) => { API.T.def.noTufts = !!o.out.kdAtlas && API.LOD.tier > 0; return kdLise(o); };
+  // (seventh round: only where the stones land, KD_LISE_W from the edge; farther out they were pale oval discs on the lawn)
+  const KD_LISE_W = 3.5;
   function kdLise(o) {
     const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
     o.excluded = (x, z, ...r) => {
       if (ex0(x, z, ...r)) return true;
       const q = nrNear(x, z); if (!q || q.i < 0 || T.sf[q.i] !== 5) return true;
-      const a = Math.abs(q.lat); if (!(a >= T.w) || a > (q.lat > 0 ? T.br[q.i] : T.bl[q.i])) return true;
+      const a = Math.abs(q.lat); if (!(a >= T.w) || a > T.w + KD_LISE_W || a > (q.lat > 0 ? T.br[q.i] : T.bl[q.i])) return true;
       const h = Math.sin(Math.floor(x * 2) * 127.1 + Math.floor(z * 2) * 311.7) * 43758.5453;
       return h - Math.floor(h) < 0.5;
     };
@@ -890,6 +955,11 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
         { vec3 gc = diffuse * vColor * uKdAvg;
           float gg = clamp((gc.g - max(gc.r, gc.b)) * 12.0, 0.0, 1.0) * (1.0 - uKdZ);
           ${KD_MAPA}
+          if (gg < 1.0 && uKdR > 0.0) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.56, 0.54, 0.52), uKdR);   // (bare earth in the rain: dark, as the road beside it)
+          if (uKdZ > 0.0) {   // (snow over the bare earth: the earth's own hue times the snow was violet; now grey-white, a little soiled where the earth is)
+            float l0 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), so = clamp((vColor.r - vColor.g) * 5.0, 0.0, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, min(l0, 0.93) * mix(vec3(0.98, 1.0, 1.03), vec3(0.94, 0.92, 0.89), so * 0.6), uKdZ);
+          }
           if (gg > 0.0) {
             vec4 nz = texture2D(uKdN, vKdW*${(1 / (KD_NS * KD_NM)).toFixed(8)}+0.5), tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)});
             gc *= mix(1.0, 0.84 + 0.3*nz.r, uPat); gc = mix(gc, gc*vec3(1.12,1.04,0.7), max(0.0, nz.g*2.0-1.0)*0.6*uPat);
@@ -903,7 +973,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
               float wp = nz.b + bl*0.28 - mix(1.02 - 0.32*mo, 0.86 - 0.30*mo + 0.08*nz.r, uKdR);
               gc = mix(gc, vec3(0.19,0.165,0.10), smoothstep(-0.14, 0.0, wp)*max(mo, uKdR*0.6)*0.6*min(uKdR*4.0, 1.0));
               #ifdef USE_FOG
-                gc = mix(gc, fogColor*mix(0.55, 0.78, uKdR), smoothstep(-0.02, 0.07, wp)*0.88*min(uKdR*4.0, 1.0));
+                gc = mix(gc, fogColor*mix(0.5, 0.72, uKdR)*(0.88 + 0.24*nz.a), smoothstep(0.0, 0.26, wp + (tN.r - 0.5)*0.16)*0.72*min(uKdR*4.0, 1.0));   // (shallow at its rim: the blades stand out of it)
               #endif
             }
             diffuseColor.rgb = mix(diffuseColor.rgb, gc, gg);
@@ -923,6 +993,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKdW; varying float vKdD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvKdW = (modelMatrix * vec4(transformed, 1.0)).xz; vKdD = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KD_GLSL0).replace('#include <map_fragment>', '').replace('#include <color_fragment>', kdColor0(M))
+        .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (uKdZ > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * vec3(0.985, 1.0, 1.025), 0.85 * uKdZ);   // (after the shared band at the road edge: its earth was pink under the snow)')
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + kdE, 0.5, 1.5 );');
     };
     m.customProgramCacheKey = () => 'kdGround';
@@ -1104,16 +1175,16 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   function kdTuftMat(W, map) {
     const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), nat = (API.T.def || {}).grassNat || 0;
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = W; sh.uniforms.uPat = kdPat; sh.uniforms.uKdNat = { value: nat };
+      sh.uniforms.uWind = W; sh.uniforms.uPat = kdPat; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uKdZ = kdZima;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind, uPat, uKdNat; varying float vKdY;\n' + KD_NOISE)
-        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvKdY = position.y;\n#ifdef USE_INSTANCING\nvUv.x += 0.25 * floor(4.0 * fract(sin(dot(floor(instanceMatrix[3].xz * 8.0), vec2(12.9898, 78.233))) * 437.585));\n#endif')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvKdY = position.y;\n#ifdef USE_INSTANCING\nfloat kdK = floor(4.0 * fract(sin(dot(floor(instanceMatrix[3].xz * 8.0), vec2(12.9898, 78.233))) * 437.585));\nvUv.x += 0.25 * (length(instanceMatrix[1].xyz) > 0.34 ? mod(kdK, 2.0) : kdK);\n#endif')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;\nvColor = kdTone(vColor, (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xz, uPat, uKdNat);\n#else\nfloat wPh = 0.0;\n#endif\n' +
           'float wK = position.y * position.y * 0.09;\ntransformed.x += wK * sin(uWind * 2.1 + wPh);\ntransformed.z += wK * 0.7 * sin(uWind * 1.63 + wPh * 1.3);');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKdY;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKdY; uniform float uKdZ;')
         .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront')
         .replace('#include <color_fragment>', `{ float kdF = smoothstep(0.02, 0.06, diffuseColor.r - diffuseColor.g * 0.93);   // (the flowers and the seed heads keep their own colours, the blades take the ground's)
           const vec3 kdL = vec3(0.3, 0.59, 0.11); vec3 kdB = vColor * clamp(dot(diffuseColor.rgb, kdL) / dot(${KD_BLADE}, kdL), 0.74, 1.14) * mix(0.6, 1.03, smoothstep(0.0, 0.8, vKdY));   // the ground's own hue: dark down between the blades, as light as the lawn at their tips
-          diffuseColor.rgb = mix(kdB, diffuseColor.rgb * 0.92, kdF); }`);
+          diffuseColor.rgb = mix(kdB, mix(diffuseColor.rgb * 0.92, vec3(0.66, 0.63, 0.57), uKdZ * 0.85), kdF); }`);
     };
     mat.customProgramCacheKey = () => 'kdTuft';
     return mat;
@@ -1145,14 +1216,15 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       else { if (kdOnRace(x, z, 0.8) || nrLCf(x, z, 3) > 0.25 || ex(x, z)) continue; y = nrGround(x, z); c = nrGCol(x, z); }
       const mo = b > 1.5 ? kdMokro(x, z) : 0, lo = mo > 0.3 && crH(i, j, 79) < 0.75 ? 1 : 0;   // (rushes in the wet hollows: darker, taller, narrower)
       if (lo) c = [c[0] * 0.78, c[1] * 0.72, c[2] * 0.66];
-      const h = (1 + lo * 0.9) * (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.42 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2 + foot * 0.18;
-      L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * (lo ? 0.35 : 0.8)) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
+      const h = (1 + lo * 0.9) * (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.3 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.92 + crH(i, j, 75) * 0.2 - foot * 0.14;
+      L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * (lo ? 0.35 : 0.8 - foot * 0.55)) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
     }
     L.sort((a, b) => a[0] - b[0]); for (const [, x, y, z, r, s, h, c] of L) tu.add(x, y, z, r, s, h, c);
     const grp = new THREE.Group(); grp.name = 'kdTrava'; o.root.add(grp); tu.addTo(grp, false);
     grp.traverse(m => { if (!m.isInstancedMesh) return; if (m.instanceColor) m.instanceColor.ground = true;   // (the seasons paint it as grass)
       const n = m.count, x = m.position.x, z = m.position.z;
-      m.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z), w = 1 - 0.25 * kdDez.value, k = clamp((KD_TR * w - d) / ((KD_TR - KD_TN) * w), 0, 1); m.count = Math.round(n * k * k); };
+      m.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z), w = 1 - 0.25 * kdDez.value, k = clamp((KD_TR * w - d) / ((KD_TR - KD_TN) * w), 0, 1); m.count = Math.round(n * k * k * (kdZima.value ? 0.4 : 1));   // (under the snow only the tallest show)
+        };
     });
     return L.length;
   }
@@ -1229,6 +1301,11 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
         if (a > 0) { const g = 0.52 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.98, a * 0.55); }
       } },
   });
+  // The two that need everything standing (the side roads' mouths and the verge's stones come after this circuit's last own hook)
+  const build0 = World.build;
+  World.build = function (scene, track, tex) { const w = build0.apply(this, arguments);
+    if (w && w.root && track && track.def && track.def.id === 'kildare') { const o = { root: w.root, tex, out: w }; w.kdPoti = kdPoti(o); w.kdRobi = kdRobi(o); }
+    return w; };
   World.keep('NR', 'kildare');   // (its grids kept between its builds; World.build frees the others')
   World.ext.kildare = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
 })();

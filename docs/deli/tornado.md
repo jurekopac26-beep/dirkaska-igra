@@ -16,3 +16,4 @@ KOLIBRI ima 38 mest (`def.mounts`). Imena in vrednosti fizike so nespremenjena; 
 - Mest: 34 → 37 od 38.
 - Dodano: `streha` (ozka plošča med strešnima letvama, pred zavihkoma), `stresna_zajemalka` (na sprednjem robu strehe, do zavihkov), `prtljaznik` (krov zadka; s krilom iz garaže brez spojlerja).
 - Ne more biti: `auspuh` zadaj. Serijski izpuh izstopa iz desnega praga pred zadnjim kolesom, zadek je zaprt z difuzorjem in odbijačem; koncev cevi zadaj ni kam postaviti. Predlog namesto njega (čaka na odločitev): bočni konci izpuha v pragu (16 možnosti na istem mestu).
+- Zadnje luči iz garaže (24. 12. 2026, B717): steklo je 4 mm pred črno ploščo repa (prej 4 do 5 mm za njo); `mounts.zadnje_luci.x` premaknjen za 9 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).

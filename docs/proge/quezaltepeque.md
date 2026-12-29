@@ -165,3 +165,19 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 | NIZKA, Visoko, cenejše sence | +0,6 do +5,3 % | +0,4 do +6,5 % |
 
 - **Slike K1110** (`main` | veja prej | veja zdaj; 300, 900, 2700 m, suho in dež; prej in zdaj 0 % razlike): veja `slike/quezaltepeque-hitrost-2812`, mapa `k1110/`.
+
+## Sedmi krog: deset najšibkejših mest (29. 12. 2026)
+
+- **Kako izbrano.** Slike kamere za avtom na vsakih 100 m (NIZKA in VISOKA; suho, dež, zima) in znana mesta iz prejšnjih krogov.
+- **Zima, zelene krpe** (1840, 2650–2750, 2950 m) in **zelen pas ob ograjah** (250, 1250, 1850, 2550, 2850–3050 m). Prej: gozdna in pozidana tla so bila v suhi dobi živo zelena sredi rjave trave. Zdaj: vsi razredi pokrova dobijo suhi odtenek (`QZ_DRY.tree`, `colMod`, `verge`).
+- **Vijolična lisa ob dovozu** (vidna od 1860 in 2500 m, zima): konec dovoza se preliva v barvo tal, ta pa je množilnik za sliko trave in je na sliki asfalta postal vijoličen. Zdaj se preračuna na sliko asfalta (`qzUvoz`, `LK.stranskaBarva`), zato se dovoz konča v rjavi (zima) oziroma zeleni (poletje).
+- **Kvadratne sence dreves na NIZKI** (2700, 2850 m): obris sence ima devet stranic namesto štirih (`qzSenceLo`), samo v svetu te proge.
+- **Oglati listavci gozda** (250, 1350, 1840, 2650–2850, 3050 m): drevesa do 70 m od proge imajo iste krošnje z listi kot drevesa v goščavi (`qzSam`, `qzTrees`). Mesta so ista, višina največ taka, da kamera vidi cesto. Kjer za krošnjo s polmerom 1,3 m in višino 3,4 m med ograjo in pogledom ni prostora, drevesa ni več (na primer tik za ograjo pri 2850 m, kjer je krošnja prej segala čez ograjo).
+- **Drevo čez cesto pri 1840 m:** zakrivalo je posamezno drevo iz OSM pri 1900 m, 2,9 m za ograjo, narisano 6 m visoko (višine OSM ne pove). Zdaj je visoko toliko, kot dovoli pogled kamere (2,8 m, `qzCeil`), mesto je isto. Pri 1840 m je bilo zakrite 8,4 % ceste 60–130 m naprej, zdaj 0 % (`tools/quezaltepeque/drevesa.mjs`).
+- **Palme** (400, 2450, 2700–2850, 3000 m): pernati listi s parnimi lističi namesto ravnih trikotnikov.
+- **Sence brez predmeta** (100, 2450, 2950 m): bile so sence prejšnjih palm in dreves; na novih slikah jih ni.
+- **Ostane v skupni kodi (samo zapis):** pregib zelenega pasu ob robniku (750–850, 1450–1550, 2050–2100, 2900 m), temna kvadrata na pobočju pri 1700 m (dve ploskvi tal ena tik nad drugo), odrezani konci asfalta kart steze (1250–1450 m, `js/world-realizem15-quezaltepeque.js`).
+- **Hitrost** (osnova → veja, po 16 parov, računalnik brez grafične kartice): SREDNJA 300 m −0,9 %; NIZKA 1840 m +3,2 %, 2700 m +5,4 % (dež +6,4 %, zima +2,2 %), zima 250 m −2,6 %; VISOKA 2800 m −1,7 %, zima 2700 m −4,1 %. Klici risanja so enaki na ±3, oglišč je enako ali manj (NIZKA 2700 m 296 → 285 tisoč, VISOKA 2800 m 340 → 283 tisoč). Proračun telefona: 202 klicev, 447 tisoč oglišč (meji 236 in 539).
+- **NIZKA s cenejšimi sencami** (250, 1840, 2700, 2850 m; suho, dež, zima): cesta je izrisana, 0 napak WebGL.
+- **Slike** (osnova | veja; suho, dež, zima; NIZKA in VISOKA): veja `slike/quezaltepeque-k1188-2912`, mapa `k1188/`.
+- **Predpostavke:** oblika krošenj in listov je splošna (vrste na mestu iz odprtih virov niso znane); odtenek suhe dobe je iz že uporabljenih satelitskih posnetkov. Novih virov ni. Trasa, višine, ograje in fizika so iste.
