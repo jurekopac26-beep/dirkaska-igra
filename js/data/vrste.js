@@ -16,7 +16,7 @@ var VRSTE_DATA = {
     aguascalientes: { f844v2532: 'akacija', f660v1500: 'akacija', f144v232: 'akacija', f110v178: 'akacija', f282v328: null, f80v100: null },
     batangas: { f108v324: 'banana', f20v12: 'grm' }, lombok: { f348v1044: 'palma', f68v204: 'palma', f732v559: 'listavec', f68v52: 'listavec' },
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
-    chamarel: { f80v126: null }, vaoala: { f120v72: 'grm', f80v48: 'grm' },
+    chamarel: { f80v126: null },
     chapman: { f136v132: null },
     giza: { f52v108: 'datlja', f28v84: 'listavec' },
     hiva: { f44v132: null },
