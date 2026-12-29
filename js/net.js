@@ -54,7 +54,13 @@ const Net = (function () {
         for (let i = 0; i < 6; i++) lat(() => sendTo(id, { t: 'ping', a: performance.now() }), i * 120);
         ev(() => sendTo(id, { t: 'ping', a: performance.now() }), 2000);
       }
-      ev(() => { const t = performance.now(); if (mine() && c.open && t - L.lastRx > SILENT && t > quietTill) lost(id, 'silent'); }, 1000);
+      // (the silence is counted on this phone's own ticks, one worth 2 s at most: a phone busy for 10 s itself, with a track's build or its first
+      // frame, has the friend's words of that time still waiting to be read, and the tick can come before them: it hung up on a friend who was there)
+      let was = performance.now(), mute = 0, rx = L.lastRx;
+      ev(() => {
+        const t = performance.now(); mute = L.lastRx === rx ? mute + Math.min(t - was, 2000) : 0; was = t; rx = L.lastRx;
+        if (mine() && c.open && t - L.lastRx > SILENT && mute > SILENT - 1500 && t > quietTill) lost(id, 'silent');
+      }, 1000);
     });
     c.on('data', (m) => {
       if (!mine()) return;
