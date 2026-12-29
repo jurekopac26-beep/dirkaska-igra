@@ -134,7 +134,7 @@
   // (K1299: and the crown itself: a chunk whose nearest beech is over DALEC from the camera draws the coarser clumps and a part of the leaves. One index
   // holds both, [coarse clumps][trunk][leaves, the first part][the other leaves][fine clumps], and the draw range picks one: not a draw more)
   const DALEC = 55, LISTJE_D = 70;
-  let bukev = null;
+  let bukev = null;   // (each build's own: the hue is multiplied into it)
   function bukevLod() {
     const b = new A.AB(), d = []; A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, [0.42, 0.4, 0.36]); const n0 = b.I.length;
     krosnja(b, seeded(7301), [0.2, 0.35, 0.13], d); const n1 = b.I.length - LISTJE * 3, I = b.I;
@@ -146,9 +146,10 @@
     m.onBeforeRender = (r, s, cam) => { const e = cam.matrixWorld.elements, x = e[12] - x0, z = e[14] - z0; let q = 1e12; for (let k = 12; k < a.length; k += 16) q = Math.min(q, (a[k] - x) * (a[k] - x) + (a[k + 2] - z) * (a[k + 2] - z));
       const R = q > DALEC * DALEC ? X.dalec : X.blizu; g.setDrawRange(R[0], R[1]); };
   }
-  LK.sencaDreves = function (t, kind, root, tier) {
+  LK.sencaDreves = function (t, kind, root, tier, lt) {   // (lt: the measured hue's multiplier, World.rastje.listje: on the green corners, as it puts it on the unit trees)
     if (tier < 1 || kind !== 1 || !A.AB || !A.ICO_F) return false;
-    const n0 = root.children.length; t.addTo(root, true, true); senca = senca || A.ownRnd(lahkaSenca); bukev = bukev || A.ownRnd(bukevLod);
+    const n0 = root.children.length; t.addTo(root, true, true); senca = senca || A.ownRnd(lahkaSenca); bukev = A.ownRnd(bukevLod);
+    if (lt) { const c = bukev.g.attributes.color.array; for (let k = 0; k < c.length; k += 3) if (c[k + 1] > c[k]) for (let e = 0; e < 3; e++) c[k + e] *= lt[e]; }
     for (const m of root.children.slice(n0)) if (m.isInstancedMesh && m.visible) lodBukve(m);
     for (const m of root.children.slice(n0)) if (m.isInstancedMesh && m.castShadow && !m.visible) { m.geometry.setAttribute('position', senca.attributes.position); m.geometry.setAttribute('normal', senca.attributes.normal); m.geometry.setIndex(senca.index); }
     return true;

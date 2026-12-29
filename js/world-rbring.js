@@ -1929,7 +1929,7 @@
     if (rbRt || rbLt) out.rastje = { moc: World.rastje.MOC, tla: rbRt, drevesa: rbLt };
     if (WD && WD.done) WD.done();   // (the ground such a world keeps clear from here on)
     for (const [x, z, h] of standNov) exclPush(x, z, h + 6);   // (LK.standKot: the random trees are drawn, so the moved stands' new places are clear from here on too)
-    tk.forEach((t, k) => { if (def.id === 'rbring' && LK.sencaDreves && LK.sencaDreves(t, k, root, LOD.tier)) return; t.addTo(root, true); });   // (Styria: a beech's shadow from a lighter crown, js/world-rbring-kraj.js)
+    tk.forEach((t, k) => { if (def.id === 'rbring' && LK.sencaDreves && LK.sencaDreves(t, k, root, LOD.tier, rbLt)) return; t.addTo(root, true); });   // (Styria: a beech's shadow from a lighter crown, js/world-rbring-kraj.js)
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
 
