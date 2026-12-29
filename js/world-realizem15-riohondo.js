@@ -28,12 +28,12 @@
   // the pit lane's nodes beyond the game's lane, in its driving direction: before it (from the tight right on) and after it (to Turn 1)
   const LANE = [[278.8, 207.5, 268.2, 208.9, 259.2, 207.8, 251.5, 203.9, 244.9, 197.3, 241.1, 190.2, 212, 104.7, 207.3, 95.6, 200.4, 89.2, 187.7, 82.6],
     [-160, -39.4, -285.4, -83.4, -294.5, -87.2, -300.9, -92.2, -307, -99.6]], LANE_HW = 2.5;
-  const ASPHALT = [0.95, 0.95, 0.97], STEP = 3.5, COLS = 4, LIFT = 0.08, MIN = 0.4;   // (COLS: quads across; MIN: the narrowest part drawn, m)
+  const ASPHALT = [0.93, 0.91, 0.87], STEP = 3.5, COLS = 4, LIFT = 0.08, MIN = 0.4;   // (COLS: quads across; MIN: the narrowest part drawn, m)
   const VERGE = 2.9;   // a ribbon ends 0.3 m inside the outer edge of the lap's verge (rbVerge: 3.2 m beyond the barrier)
 
   const prev = lk.extra;
   lk.extra = (o) => {
-    const st = prev(o) || {}, rb = new RB(true);
+    const st = prev(o) || {}, rb = new RB(true, true);
     let runs = 0, metres = 0;
     // a ribbon HW m to either side of the line P [x, z, ...], where it is off the lap's own ground
     const ribbon = (P, HW) => {
@@ -68,12 +68,16 @@
         for (const g of g1 > g0 ? [1, 2] : [2, 1]) if ((g0 >= g) !== (g1 >= g)) ts.push(g1 > g0 ? last(t1, t0, g) : last(t0, t1, g));
         ts.push(t1); g0 = g1;
       }
+      // the old asphalt breaks up into the grass: its sides and its ends thin out (alpha), more here and less there; where the lap's ground cuts it to a sliver it is gone before the point
+      const on = ts.map((t) => { const s = span(t); return s ? s[1] - s[0] : 0; }), ends = []; ts.forEach((t, k) => { if (on[k] && !on[k - 1]) ends.push(t); if (on[k] && !on[k + 1]) ends.push(t); });
+      const n1 = (p, f) => World.api.NR.n1(p[0] * f + 31, p[1] * f - 17), fE = HW > 4 ? 9 : 3, soft = (t, wd) => { const e = Math.min(...ends.map((q) => Math.abs(t - q))); return Math.min(1, e / fE) * Math.min(1, Math.max(0, wd / (2 * HW) - 0.12) / 0.4); };
       let row0 = -1, t0 = 0;
       for (const t of ts) {
         const s = span(t);
         if (!s) { row0 = -1; continue; }
         const P = [], C = [], U = [];
-        for (let j = 0; j <= COLS; j++) { const w = s[0] + (s[1] - s[0]) * j / COLS, p = at(t, w); P.push([p[0], nrGround(p[0], p[1]) + LIFT, p[1]]); C.push(ASPHALT); U.push([(w + HW) / 4, t / 4]); }
+        const wd = s[1] - s[0], al = soft(t, wd), rim = Math.min(wd * 0.3, HW > 4 ? 0.9 : 0.6);
+        for (let j = 0; j <= COLS; j++) { const g = j < 2 ? 1 : -1, pe = at(t, j < 2 ? s[0] : s[1]), w = j === 2 ? (s[0] + s[1]) / 2 : (j < 2 ? s[0] : s[1]) + g * (j % 4 ? rim * (0.5 + n1(pe, 1.7)) : 0), p = at(t, w), k = 0.92 + 0.16 * n1(p, 0.5); P.push([p[0], nrGround(p[0], p[1]) + LIFT, p[1]]); C.push([ASPHALT[0] * k, ASPHALT[1] * k, ASPHALT[2] * k, j % 4 ? al : 0]); U.push([(w + HW) / 4, t / 4]); }
         const row = rb.row(P, C, U);
         if (row0 >= 0) { rb.link(row0, row, 0, COLS); metres += t - t0; } else runs++;
         row0 = row; t0 = t;
@@ -85,7 +89,7 @@
     for (const P of LANE) ribbon(P, LANE_HW);
     st.osmRuns = runs; st.osmMetres = Math.round(metres); st.osmTris = rb.I.length / 3;
     if (rb.empty) return st;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: o.tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: o.tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'osmWays'; o.root.add(m);
     return st;
   };
