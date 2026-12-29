@@ -1340,9 +1340,9 @@
       // which of those meshes there are follows where the camera has been, so the same world was another one at every look. The next picture's afterCam sets them all again
       const pose = out.dyn.ext;
       out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (cam) return;
-        for (const e of sw) { e.L = 0; e.m.geometry = e.g[0]; if (e.on) for (const q of e.cut) q.m.visible = false; e.on = e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; }
-        for (const f of far || []) f.on = f.m.visible = false;
-        root.remove(late); };
+        for (const e of sw) { e.L = 0; e.m.geometry = e.g[0]; for (const q of e.cut || []) q.m.dispose(); e.cut = null; e.on = e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; }
+        for (const f of far || []) f.m.dispose();
+        far = null; late.clear(); root.remove(late); };   // (the quarters let go too, made anew by the next picture: which there were, in what order and in which shape followed the camera's way, 29. 12. 2026; their shapes only borrow the chunks' vertices, so those stay)
       // the world let go (Render's buildWorld frees each mesh of it, with the one shape it has just then): the other shapes too, and the meshes made on the way, whether in the world or not (25 to 31 geometries stayed on the GPU after every visit)
       const freeAll = () => { for (const e of sw) { for (const g of e.g) g.dispose(); for (const q of e.cut || []) for (const g of q.g) g.dispose(); }
         for (const m of late.children) { m.geometry.dispose(); if (late.parent !== root) m.dispose(); } };

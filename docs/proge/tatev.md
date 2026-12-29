@@ -239,3 +239,22 @@ Veja `proge/tatev-videz-2512`, združena v vejo PR #2362. Trasa, širina, višin
 **Zmogljivost** (na sliko, po vsej progi, povprečno in največ): telefon NIZKA 156 klicev (195) in 455 tisoč oglišč (578), prej 151 (194) in 512 (622); VISOKA 214 (294) in 586 tisoč (786). Pod mejo ~300 / ~900 tisoč.
 
 **Golden**: osvežen 26. 12. 2026 (`golden.yml`); spremenjen je ves svet Tateva.
+
+## Hitrost, 29. 12. 2026 (K1166, biketraveler)
+
+Veja `proge/tatev-hitrost-2912`; samo `js/world-tatev.js`. Videz, trasa, višine, trkalni predmeti in fizika so enaki.
+
+- **Tla v dveh programih** (`tlaMat(true)`, `tlaRazdeli`): strmo skalo riše teksturo še od strani (dve branji več). Trikotniki, kjer skale ni ali ni strma, teh branj ne delajo več; slika je enaka, ker sta bili tam odveč. Ploščica z obojim je razrezana po robovih trikotnikov, razen če je položnih manj kot 12 odstotkov.
+- **Vrstni red**: tla se na SREDNJI in VISOKI narišejo za vsem, kar jih zakriva (na NIZKI to že dela skupna koda).
+- **Šopi trave**: vsaka ploskev ima štiri oglišča namesto šestih, skupine so manjše (48 m, prej 96 m), zato jih je zunaj pogleda narisanih manj.
+- **Poskušeno in opuščeno** (videz se spremeni ali ni hitreje): tla brez reliefa, ostrina teksture 1, vejitve v senčilniku, obrezane ploskve šopov, izpust daljnih šopov.
+
+**Meritve** (programsko risanje, isti stroj, samo za primerjavo; povprečje šestih mest, suho in dež):
+
+| | ms na sliko prej → potem | mediana parov | klici risanja | oglišča |
+|---|---|---|---|---|
+| NIZKA | 107,4 → 99,6 | −5,0 % (36 parov) | 91–120 → 97–129 | 289–523 → 269–505 tisoč |
+| SREDNJA | 248,0 → 181,8 | −28,2 % (36 parov) | 95–137 → 102–156 | 319–604 → 308–570 tisoč |
+| VISOKA (štiri mesta) | 249,1 → 178,6 | −25,4 % (16 parov) | 116–180 → 121–207 | 332–736 → 309–708 tisoč |
+
+Na NIZKI je pridobitev od mesta do mesta različna: na 2700 m nobene (40 parov, 0,1 %), na 5000 m −10,4 % (40 parov).
