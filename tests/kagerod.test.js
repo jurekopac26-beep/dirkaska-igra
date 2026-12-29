@@ -89,6 +89,18 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     cross.length === 2 && cross.some(d => Math.abs(d - dxr) < 50) && cross.some(d => Math.abs(d - dxl) < 50) && alongL >= 100 && clear >= 6,
     `under the road at ${cross.map(Math.round).join(' and ')} m, ${alongL} points along the straight, nearest ${clear.toFixed(1)} m past the barrier`);
 }
+// the TV towers placed from this track's own file (js/world-kagerod.js: tvAt, metres past a corner's middle, 7 m past the barrier on its
+// outside): on dry land, at least 8 m from the middle of the Vege å (its banks reach out to 6.2 m). The second number of each pair is only
+// the spot a recovery truck would take: no truck stands at these corners (recov: [0, 5]); the spot is measured all the same
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-kagerod.js'), 'utf8'), at = Object.entries(eval('(' + /tvAt: (\{[^}]*\})/.exec(src)[1] + ')')), rv = def.sk.river;
+  const seg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+  const ds = at.flatMap(([c, m]) => m.map(d => {
+    const [x, z] = def.turns[c], i0 = T.nearestIdx(x, z), side = T.k[i0] > 0 ? -1 : 1, i = T.idx(i0 * T.ds + d), q = side * ((side > 0 ? T.br : T.bl)[i] + 7), X = T.px[i] + T.nx[i] * q, Z = T.pz[i] + T.nz[i] * q;
+    let r = 1e9; for (let k = 0; k + 3 < rv.length; k += 2) r = Math.min(r, seg(X, Z, rv[k], rv[k + 1], rv[k + 2], rv[k + 3])); return r;
+  }));
+  check('TV towers: those by the river stand on dry land, at least 8 m from the middle of the water', ds.length === 4 && Math.min(...ds) >= 8, ds.map(d => d.toFixed(1)).join(', ') + ' m');
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
