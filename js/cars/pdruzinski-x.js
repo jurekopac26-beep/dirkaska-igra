@@ -121,8 +121,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) { const hp = { host: sd < 0 ? 'headL' : 'headR' }, xL = r3(N + 0.0115);
       K.rect(xL, hlY, sd * r3(hlZ + hlW / 2 - 0.04), 0.06, r3(hlH - 0.03), AMB, Object.assign({ dir: 'x' }, hp));
       for (const dz of [-0.02, -0.12]) K.discX(xL, hlY, sd * r3(hlZ + dz), 0.04, 8, REF, 1, hp); }
-    // the tail lamps' insides: the reversing lamp at the inner end, the indicator at the outer
-    for (const sd of [-1, 1]) { const tp = { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }, xL = r3(T - 0.033), hh = r3(tlH - 0.035);
+    // the tail lamps' insides: the reversing lamp at the inner end, the indicator at the outer (the garage's lamps bring their own)
+    if (!fit.zadnje_luci) for (const sd of [-1, 1]) { const tp = { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }, xL = r3(T - 0.033), hh = r3(tlH - 0.035);
       K.rect(xL, tlY, sd * r3(tlZ - 0.12), 0.07, hh, WHT, tp);
       K.rect(xL, tlY, sd * r3(tlZ + 0.12), 0.07, hh, AMB, tp); }
     // the grille's mesh (upright bars between its slats), the front plate's dark frame

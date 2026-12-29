@@ -230,3 +230,18 @@ Veja `proge/lombok-videz7-2712` (izhodišče `proge/lombok-videz6-2612` in svež
 **Testi:** `test:related` (`PROGE=lombok`) 5 od 5, v `lombok.test.js` eno novo preverjanje (mreža, po kateri `lbKonci` najde proste konce); `perf`, `gfx`, `ograje` v redu. `world`: 1 od 4 pade (»as in the reference«), enako tudi na izhodišču: potreben golden, ni osvežen.
 
 **Ostane:** zeleni bregovi potokov (760, 2600 m) so odločitev uporabnika 24. 12. in ostanejo (delež zelene na izrezu pri 2600 m 35 → 33 %); obrabljene lise na mokrem asfaltu so še rahlo modrikaste; rdeče polje 1740–2010 m do 1830 m (fizika); ravni konci rdečih polj (Sentinel-2 10 m). V skupni kodi: stebri na koncih mrež (`world-rbring.js`), stožci v `world-realizem-bt3.js`, trdi robovi lis v datotekah `world-chase-bt*.js`, trd zgornji rob snopa žarometov ponoči pri ~2700 m.
+
+## Hitrost tal (K1167, 29. 12. 2026)
+Naročilo #2406, točka A: igra zatika. Veja `proge/lombok-hitrost-2912` (izhodišče `grafika/proge-8-2912`), slike osnova/veja: veja `slike/lombok-k1167-2912`, mapa `k1167/`. Spremenjen je samo `js/world-lombok.js` (risba); trasa, višine in fizika nespremenjene. Čaka na neodvisen pregled in »ok«.
+
+| Sprememba | Kje | Videz |
+|---|---|---|
+| `lbGround`: široke lise in drobno zrno za 60 m se berejo iz kopije teksture brez anizotropije; dodatni branji za relief samo tam, kjer se relief vidi | NIZKA, SREDNJA (ključ `lbGroundnN`); VISOKA ima isti račun kot prej | v preskusu na istem kadru največ 6/255, nad 2/255 pod 0,1 % točk |
+| `lbKosi`: servisne ceste in poti razrezane na kvadrate 640 m (prej ena mreža po vsej ravnini, narisana vedno) | vse stopnje | enak |
+| `lbVeg`: krogla in razdalja šopov po njihovem pravem dosegu | vse stopnje | enak (dlje so šopi že skrčeni na nič) |
+
+**Meritve** (osnova in veja izmenično v istem brskalniku, 15 parov na mesto, 600, 1500, 2600 in 3700 m; programsko risanje brez grafične kartice, zato štejejo razmerja): NIZKA suho in dež −7,5 % (120 parov; suho 600 m 150,6 → 140,1 ms, 3700 m 127,8 → 113,9), zima −7,3 % (60); SREDNJA suho in dež −6,8 % (120; 600 m 240,0 → 223,2 ms), zima −6,6 % (60); VISOKA −1,4 … +0,5 % na sedmih mestih (brez razlike; osmo ni izmerjeno). Oglišča na sliko −22 do −47 tisoč, klici risanja −2 do +2.
+
+**Preskušeno in opuščeno:** anizotropija 2 namesto 4 da še okoli 4 %, a se spremeni 3–5 % točk; brez anizotropije na drobnem zrnu še okoli 8 %, a 3–12 % točk (tla se zameglijo). Ves lastni del senčilnika je 10–18 % slike, ostalo je skupno (senca, luč, trava).
+
+**Testi:** `test:related` (`PROGE=lombok`) 5 od 5; `ograje`, `gfx`, `tla-nizka` v redu. `world`: 1 od 4 pade (»as in the reference«: mreže servisnih cest in poti), potreben golden. `vzmetenje` (`PROGE=lombok:grass`): 2 od 38 padeta (kolesa −5,3 … 6,1 cm), enako na osnovi.
