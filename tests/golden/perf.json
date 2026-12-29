@@ -107,9 +107,9 @@
  "balea": {
   "calls": 155,
   "maxCalls": 179,
-  "kverts": 540,
-  "maxKverts": 662,
-  "jsMs": 1.37
+  "kverts": 549,
+  "maxKverts": 684,
+  "jsMs": 3.65
  },
  "silkeborg": {
   "calls": 215,
@@ -212,16 +212,16 @@
  "ella": {
   "calls": 171,
   "maxCalls": 213,
-  "kverts": 502,
-  "maxKverts": 633,
-  "jsMs": 1.76
+  "kverts": 515,
+  "maxKverts": 652,
+  "jsMs": 2.25
  },
  "llogara": {
-  "calls": 171,
-  "maxCalls": 228,
-  "kverts": 528,
-  "maxKverts": 649,
-  "jsMs": 2.41
+  "calls": 174,
+  "maxCalls": 231,
+  "kverts": 485,
+  "maxKverts": 594,
+  "jsMs": 3.28
  },
  "portomoniz": {
   "calls": 217,
@@ -308,11 +308,11 @@
   "jsMs": 1.4
  },
  "ujarras": {
-  "calls": 153,
-  "maxCalls": 179,
-  "kverts": 402,
-  "maxKverts": 523,
-  "jsMs": 2.25
+  "calls": 155,
+  "maxCalls": 180,
+  "kverts": 404,
+  "maxKverts": 526,
+  "jsMs": 1.72
  },
  "ghoufi": {
   "calls": 147,
@@ -435,17 +435,17 @@
  },
  "koror": {
   "calls": 160,
-  "maxCalls": 201,
-  "kverts": 497,
-  "maxKverts": 664,
-  "jsMs": 2.01
+  "maxCalls": 197,
+  "kverts": 496,
+  "maxKverts": 662,
+  "jsMs": 1.49
  },
  "vaoala": {
-  "calls": 129,
-  "maxCalls": 135,
-  "kverts": 425,
-  "maxKverts": 516,
-  "jsMs": 0.92
+  "calls": 128,
+  "maxCalls": 137,
+  "kverts": 437,
+  "maxKverts": 517,
+  "jsMs": 1.22
  },
  "krasnahorka": {
   "calls": 127,
