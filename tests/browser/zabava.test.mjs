@@ -23,6 +23,7 @@ try {
     const s = await page.evaluate(async () => {
       const g = window.__game, seen = [g.phase]; let card = false;
       for (let i = 0; i < 80 && g.phase !== 'racing'; i++) { g.sim(0.1, true); if (seen[seen.length - 1] !== g.phase) seen.push(g.phase); card = card || !!document.querySelector('[id^="zb-card"]'); await new Promise(r => requestAnimationFrame(r)); }
+      if (seen[seen.length - 1] !== g.phase) seen.push(g.phase);   // (the lights can go out in the page's own frame, between two readings)
       return { career: !!(g.career && g.career.on), card, seen: seen.join('>'), n: Zabava.list.length };
     });
     T.check(name + ': no card before the start, the lights and START by themselves', !s.card && s.career === (name === 'career') && s.n >= 5 && /^((lights>)?racing)$/.test(s.seen), JSON.stringify(s));
