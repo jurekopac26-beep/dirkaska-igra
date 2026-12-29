@@ -74,7 +74,7 @@
   "maxCalls": 200,
   "kverts": 481,
   "maxKverts": 583,
-  "jsMs": 1.76
+  "jsMs": 1.48
  },
  "tianmen": {
   "calls": 202,
@@ -249,7 +249,7 @@
   "maxCalls": 200,
   "kverts": 355,
   "maxKverts": 469,
-  "jsMs": 1.86
+  "jsMs": 1.48
  },
  "lombok": {
   "calls": 176,
@@ -445,7 +445,7 @@
   "maxCalls": 136,
   "kverts": 382,
   "maxKverts": 470,
-  "jsMs": 2.68
+  "jsMs": 2.05
  },
  "krasnahorka": {
   "calls": 127,
@@ -554,13 +554,13 @@
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 148,
-  "maxCalls": 161,
-  "kverts": 469,
-  "maxKverts": 488,
+  "calls": 151,
+  "maxCalls": 168,
+  "kverts": 468,
+  "maxKverts": 481,
   "seen": 0.05,
   "seenTop": 0.25,
-  "jsMs": 3.17,
+  "jsMs": 2.36,
   "quiet": 89
  },
  "gneca-spa": {
@@ -571,7 +571,7 @@
   "maxKverts": 541,
   "seen": 0.07,
   "seenTop": 0.78,
-  "jsMs": 2.48,
+  "jsMs": 2.88,
   "quiet": 89
  },
  "gneca-killar": {
