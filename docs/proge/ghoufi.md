@@ -61,3 +61,98 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
   | ![prej](../slike/realizem/ghoufi-terasa-zid-pred.webp) | ![potem](../slike/realizem/ghoufi-terasa-zid-po.webp) |
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,8 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+**Videz kot v resnici (26. 12. 2026, čaka uporabnikov »ok«)**: stena kanjona ima plasti skale, hiše so zidane iz lokalnega kamna z ravnimi zemljenimi strehami (opeka za Ghoufi ni potrjena), na dnu je vijugav potok v prodnati strugi, palme in vrtovi stojijo tam, kjer jih kaže satelit Sentinel-2 (z istih posnetkov je umerjena tudi barva tal in skale), ob cesti razpokana skala, nizke police, kamenje, trava alfa in grmi; razgledišče, počivališči in oporni zid so iz kamna oziroma utrjenega proda. Hiš je 108, vklesanih bivališč 11, enako kot tik pred to spremembo (125 in 15 zgoraj sta zastareli). Potek, širina, relief vozišča, ograje in predmeti za trk so isti. Obremenitev (NIZKA, 844 × 390): povprečno 135 klicev in 472 tisoč oglišč (prej 137 in 469 tisoč). Rob pečine drži odločitev 308: vrh ima naklon in barvo tal, svetlega traku ni. Razlike, viri in domneve: [raziskava](ghoufi-raziskava.md), zadnje poglavje.
+
+**Videz, krog 3: svetloba, sence, drobni detajli (27. 12. 2026, čaka uporabnikov »ok«)**: enakomeren rjav trak ob asfaltu je prekrit z nanosom peska in prahu z razgibanim robom, ki sega tudi na asfalt (`edges` v `js/world-ghoufi.js`, ena prosojna mreža na 130 m); pod vsakim grmom do 38 m od osi je mehka temna zaplata; jarek ob ograji ima omehčano osvetlitev (samo normale, višine so iste); v razpokah plošč je pesek, njihov relief je blažji; barva tal ima 14 odstotkov manj nasičenosti (po satelitu je bila za 2–9 previsoka). Trasa, širine, višine in rob trka so nespremenjeni. NIZKA 844×390, 4 mesta: +2 do +6 klicev, +6 do +18 tisoč oglišč proti prejšnjemu krogu. Prvotna navedba časa slike (0 do +4 odstotke) je bila napačna, merilnik je hkrati risal obe strani; pravi čas je v naslednjem odstavku. Širina nanosa peska je domneva, vira ni.
+
+**Videz, krog 7: mirnejši rob ceste in barva tal (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: nanos ob asfaltu ima enakomernejši rob (drobir sega okoli 0,1–0,25 m na asfalt, tanek prah največ do okoli 1 m), bankina nima več velikih temnih lis, drobir ostane. Nasičenost tal in skale je 0,76 (prej 0,86); C tal je 24, prej 26, satelit 18–20 (`ghoufi-raziskava.md`). Spremenjene so samo številke v senčilnikih in širina nanosa v `js/world-ghoufi.js`; ni novih mrež, tekstur ali klicev. Širina nanosa je domneva.
+
+Popravek kroga 7 (28. 12., po neodvisnem pregledu): **rob ob asfaltu velja za vso cesto**, od začetka proge pred startno vrsto do konca za ciljem; prej se je začel 80 m pred startno črto, zato so zadnji avti v vrsti videli stopnico v staro rjavo bankino. **Cenejša slika brez vidne spremembe** (`rockMat`, `vergeMat`, `vasMat`): senca se ne išče na ploskvah, ki so od sonca obrnjene, tekstura zemlje ne tam, kjer je gola skala, tekstura plošč ne na ravni zemlji, relief samo na soncu in ne v dežju (sonca je tam 0,08 proti 1,28); rastje je v kosih po 65 m in hiše po 60 m, da se zunaj slike riše manj trikotnikov. Vzrok pri 660 m: skala in tla čez večino slike, z branji senc in tekstur, ki se na sliki niso videla (približno pol prihranka da vsako). Čas slike proti `main` 7e7b119 (razmerje, 15 parov, 23 avtov, kamera 1,4, izmenično, riše ena stran naenkrat, programski izris; najvišje od vrednosti VISOKA, »Normalno« in obeh s cenejšimi sencami):
+
+| | 400 m | 460 m | 660 m | 1560 m |
+|---|---|---|---|---|
+| NIZKA suho | 1,08 | 1,09 | 1,07 | 1,06 |
+| NIZKA dež | 1,07 | 1,09 | 1,06 | 1,09 |
+| SREDNJA suho | 0,99 | 1,04 | 0,99 | 0,99 |
+| SREDNJA dež | 0,97 | 1,06 | 0,99 | 1,00 |
+| VISOKA suho | 0,98 | 1,04 | 0,99 | 1,00 |
+| VISOKA dež | 0,98 | 1,03 | 1,00 | 0,99 |
+
+Zadnji avto v vrsti: 0,78–0,90 pri vseh. SREDNJA in VISOKA sta na vseh mestih merjeni pred zadnjima dvema pocenitvama, po njiju znova samo na 460 in 660 m s cenejšimi sencami; v tabeli je višja vrednost. Na telefonu ni merjeno.
+
+Hitrost kroga 7 proti `main` 88f007878 (čas slike, 27 mest na 100 m, 23 avtov, kamera 1,4, 3 krogi, riše ena stran naenkrat; razmerje, najvišje mesto): VISOKA suho 1,04, dež 1,07; »Normalno« suho 1,07, dež 1,07; VISOKA + cenejše sence suho 1,09, dež 1,08; »Normalno« + cenejše sence suho 1,09, dež 1,09. V prvem merjenju so v suhem izstopala mesta 1560 m (VISOKA 1,10) ter 660 m (1,33) in 1060 m (1,14, »Normalno«); ponovitev z 9 krogi samo na teh in treh sosednjih mestih je dala 1,04, 1,03 in 1,00, zato veljajo za šum. NIZKA in SREDNJA v krogu 7 nista merjeni.
+
+**Videz, krog 6: druga primerjava z resničnostjo (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: barva plasti in zidov je preverjena s satelitom Sentinel-2 in izvlečki virov (`ghoufi-raziskava.md`, »Druga primerjava z resničnostjo«). Stene kanjona so zdaj malo svetlejše in manj nasičene od tal, rjasto rdeči pasovi na pobočju pod cesto so umirjeni, hiše in kamni imajo barvo okoliške skale namesto oranžne, zidovi hiš so debeli 0,5 m (prej 0,36). Spremenjene so samo barve in ena mera v `js/world-ghoufi.js`, brez novih mrež, tekstur ali klicev. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
+
+Cenejša slika na VISOKI (28. 12., po pregledu, ki je krog 6 zavrnil zaradi časa slike): brez anizotropije; skala in bankina računata sonce na ogliščih in bereta manj tekstur (ena stran plasti namesto dveh, rob asfalta eno branje namesto dveh), relief ugasne med 18 in 36 m; kamni, grmi, šopi in palmovi listi, ki so v daljavi manjši od približno dveh pik slike, se ne rišejo (`bySize`, `byDist` v `js/world-ghoufi.js`). Rob asfalta ima malo drugačen vzorec grušča, drugo je na slikah enako.
+
+Hitrost stanja ac69c13 proti `main` 88f007878 (28. 12., razmerje časa slike pri izmeničnem risanju, 844×390, kamera za avtom, povečava 1,4, programski izris; suho / dež), VISOKA:
+
+| Mesto | polne sence | »Grafika: Normalno« | cenejše sence | »Normalno« in cenejše sence |
+|---|---|---|---|---|
+| 100 m | 1,05 / 1,04 | 1,05 / 1,04 | 1,03 / 1,05 | 1,05 / 1,07 |
+| 200 m | 1,04 / 1,05 | 1,04 / 1,03 | 1,04 / 1,05 | 1,06 / 1,08 |
+| 460 m | 1,03 / 1,03 | 1,05 / 1,03 | 1,06 / 1,06 | 1,08 / 1,09 |
+| 500 m | 1,03 / 1,04 | 1,02 / 1,03 | 1,06 / 1,05 | 1,06 / 1,08 |
+| 660 m | 1,01 / 1,02 | 1,01 / 1,01 | 1,03 / 1,02 | 1,03 / 1,04 |
+| 760 m | 1,00 / 0,99 | 1,01 / 1,00 | 1,00 / 1,00 | 1,01 / 1,04 |
+| 960 m | 0,99 / 0,99 | 1,00 / 0,99 | 1,00 / 1,01 | 1,00 / 1,01 |
+| 1560 m | 1,03 / 1,03 | 1,03 / 1,04 | 1,04 / 1,05 | 1,04 / 1,07 |
+| cela proga na 100 m, najvišje | 1,04 (100 m, dež) | 1,05 (100 m, suho) | 1,06 (200 m, suho) | 1,09 (200 m, dež) |
+
+NIZKA (»Normalno«, polne sence) najvišje 1,03, SREDNJA 0,98 (cela proga na 300 m). Druge nastavitve na 100, 200, 460, 960 in 1560 m: SREDNJA najvišje 1,10 (»Normalno« in cenejše sence, 460 m, dež). **NIZKA s cenejšimi sencami je nad mejo**: 1,12 (460 m), z »Normalno« 1,10–1,14 suho in do 1,17 v dežju (100, 200 in 460 m); popravljeno v popravku kroga 7 (400, 460, 660 in 1560 m: najvišje 1,09). Na telefonu ni merjeno.
+
+**Videz, krog 5: materiali od blizu (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: bankina in nanos ob asfaltu imata zrno drobirja z oglatimi kamni (3–17 cm), osvetljenimi s smeri dnevnega sonca; rob asfalta je kamnit in oster namesto zamegljen. Kamni so narisani v eni novi teksturi 512×512 (`rubble`, `GT.g` v `js/world-ghoufi.js`), ki v senčilniku nadomesti dosedanje branje, zato je branj na piksel enako in ni novih mrež ali klicev. Bankina ob počivališču prehaja v njegov bledi gramoz (barve oglišč), listi grmov na senčni strani niso več črni, sence najmanjših grmičev so svetlejše. Velikost in gostota kamenja sta domneva; novih virov ni. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
+
+Hitrost kroga 5 proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris; suho / dež):
+
+| Mesto | NIZKA | SREDNJA | VISOKA |
+|---|---|---|---|
+| 460 m | 1,02 / 1,02 | 0,98 / 0,96 | 1,07 / 1,06 |
+| 1100 m | 0,97 / 0,97 | 0,94 / 0,96 | 1,03 / 1,02 |
+| 1330 m | 1,00 / 1,00 | 0,95 / 0,94 | 1,04 / 1,04 |
+| 1950 m | 0,93 / 0,93 | 0,88 / 0,89 | 1,00 / 1,00 |
+
+**Videz, krog 4: značaj kraja (28. 12. 2026, čaka uporabnikov »ok«)**: na pobočjih ob cesti se poznajo plasti kamnine, bledejši apnenec in bolj rdečkast lapor. Izpeljane so iz višinskega modela: višina določi plast (isti stolpec plasti kot v skali kanjona, zglajen na 2 m višine), naklon pa, kje se vidi (od 5 do 16 % postopno, na ravnem nič, na strmi skali šibko, ker so tam plasti že narisane). Svetli pas ob asfaltu je proti pobočju do 7,5 % temnejši, zato je rob mehkejši. Vse je samo v barvah oglišč (`kraj`, `krajAll` v `js/world-ghoufi.js`), brez novih mrež. Odsev sonca na potoku je omejen na četrtino, zato se zjutraj pri 460–500 m ne prežge več. Barva in debelina plasti sta domneva; satelitskih barv ta krog ne uporablja. Splošna barva tal (308/309) ostaja odprta.
+
+Hitrost po skrajšanem reliefu na VISOKI (22–44 m) proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris):
+
+| mesto | NIZKA suho / dež | SREDNJA suho / dež | VISOKA suho / dež |
+|---|---|---|---|
+| 460 m | 1,02 / 1,02 | 0,97 / 0,96 | 1,06 / 1,07 |
+| 1100 m | 0,97 / 0,97 | 0,94 / 0,94 | 1,02 / 1,02 |
+| 1330 m | 1,00 / 1,00 | 0,95 / 0,95 | 1,02 / 1,03 |
+| 1950 m | 0,94 / 0,94 | 0,89 / 0,88 | 0,99 / 0,99 |
+
+Pred tem, proti `main` 593f2a6db (28. 12., mediana izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris):
+
+| mesto | NIZKA suho / dež | SREDNJA suho / dež | VISOKA suho / dež |
+|---|---|---|---|
+| 460 m | 1,04 / 1,02 | 0,98 / 0,98 | 1,08 / 1,08 |
+| 1100 m | 0,97 / 0,97 | 0,95 / 0,95 | 1,05 / 1,05 |
+| 1330 m | 1,00 / 1,01 | 0,96 / 0,95 | 1,04 / 1,07 |
+| 1950 m | 0,95 / 0,94 | 0,89 / 0,89 | 1,00 / 1,02 |
+
+**Cenejša tla in skala na vseh ravneh (28. 12. 2026)**: krogi 1–3 so bili brez pocenitve na NIZKI 1,8- do 2,2-krat in na VISOKI 1,9- do 2,1-krat počasnejši od `main`. Zdaj vse ravni rišejo po isti poceni poti v `js/world-ghoufi.js`: manj branj teksture na piksel; široke lise in dnevna svetloba se računajo na ogliščih (atribut `ghVz`, zglajen na 5 in 3 m, da se koža skale in redkejša tla na stiku ujemajo); enaka oglišča skale, rastja, struge in roba se računajo enkrat (`weld`); voda in blato bereta teksturo samo tam, kjer sta; draga tla se rišejo za vsem, kar jih zakriva; rastje ne meče in ne sprejema senc (na VISOKI bi samo metanje senc stalo še 5–9 %), temna lisa pod grmom ostane. VISOKA (`fine()`) ima poleg tega anizotropijo 2 (prej 4) in relief, ki ugasne med 22 in 44 m (do 28. 12. med 30 in 60 m); na NIZKI in SREDNJI je brez anizotropije in ugasne med 18 in 36 m. Razmerje proti `main` 091b87a, mediana izmeničnih zagonov, 844×390, sence, privzeta kamera za avtom, programski izris:
+
+| mesto | NIZKA suho / dež | SREDNJA suho / dež | VISOKA suho / dež | VISOKA suho, ms `main` → zdaj |
+|---|---|---|---|---|
+| 460 m | 0,99 / 1,00 | 0,95 / 0,95 | 1,06 / 1,06 | 118,0 → 124,6 |
+| 1100 m | 1,01 / 1,02 | 0,98 / 0,98 | 1,07 / 1,07 | 107,1 → 115,0 |
+| 1330 m | 0,95 / 0,94 | 0,91 / 0,92 | 1,03 / 1,01 | 118,0 → 121,1 |
+| 1950 m | 0,93 / 0,93 | 0,88 / 0,88 | 1,01 / 1,01 | 117,3 → 118,8 |
+
+Na telefonu ni merjeno.
+
+**Hitrost pri 460 m na NIZKI (28. 12. 2026)**: glavni vzrok niso bili klici risanja, ampak oglišča tal, skale in vasi, ki jih teren zakriva. `hideBehind` v `js/world-ghoufi.js` ne riše tega, kar je v celoti za tlemi (celice 2,5 m, previdna ocena), in ne meče senc, ki v celoti padejo za tla; kosi ob cesti so krajši (skala 32 m, vas 30 m, kamni in rob 65 m). Klicev je zato več (460 m: `main` 66, prej 98, zdaj 120), oglišč manj (395, 389 in 302 tisoč). Videz ostane isti. Razmerje proti `main` a6d1e46, mediana izmeničnih parov (460 m 44, drugje 16), Normalno + cenejše sence:
+
+| mesto | NIZKA suho / dež | SREDNJA suho / dež | VISOKA suho / dež |
+|---|---|---|---|
+| 460 m, sam | 1,07 / 1,05 | 1,00 / 1,00 | 0,99 / 0,98 |
+| 460 m, gneča | 1,05 / 1,06 | 1,00 / 0,96 | 0,97 / 0,98 |
+| 660 m | 1,00 / 0,98 | 0,91 / 0,94 | 0,98 / 0,95 |
+| 1560 m | 1,04 / 1,02 | 0,92 / 0,90 | 0,87 / 0,94 |
+| 2600 m | 1,11 / 1,06 | 0,98 / 1,00 | 0,96 / 0,99 |
+
+Šum je 3–5 %. Ponovitev pri 460 m na NIZKI, sam, 2 × 200 parov: suho 1,06 in 1,09, dež 1,05 in 1,06; suho je torej tik ob cilju 1,08. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
