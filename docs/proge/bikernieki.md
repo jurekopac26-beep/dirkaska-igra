@@ -166,7 +166,7 @@ Odločitev uporabnika (stran Odločitve, kartica »prod«, #2098): cone, ki so p
 | 3.024 m | vrata med dvema ograjama | niso narisana; ograji ob njih na asfaltu v igri nista narisani, vrata bi stala sama |
 | 54 m in 90 m desno | dva stolpa (`man_made=tower`) | nista narisana; vrste in višine v OSM ni |
 | 2.415–2.446 m levo, 2.515–2.524 m desno | zid iz gum in podporni zid | samo del za odbojnikom (prej bi avto peljal skoznje) |
-| 967–1.316 m desno | travnik (`natural=grassland`) | blagi pokošeni pasovi (odločitev 25. 12.; glej »Podlaga ob progi in košnja«) |
+| 967–1.316 m desno | travnik (`natural=grassland`) | višja, bolj suha trava, pod njo blagi pasovi kot prej (odločitev 25. 12.; glej »Podlaga ob progi in košnja« in »Sedmi krog«) |
 | 565 m | oglasni pano (n8584166041), 67 m od osi | ni narisan; velikosti in smeri v OSM ni |
 | 2.520 m; 943 in 1.562 m | stebriček (n11304602038); jarka | stebriček leži tam, kjer vozijo avti; jarka nista narisana; voda jezer ostane, kot je (odločitev 25. 12.) |
 
@@ -207,3 +207,23 @@ Popis samo po OpenStreetMap (ODbL); fotografij s prosto licenco ni bilo mogoče 
 **Ni narisano:** prepusta pod cesto (w928939640 pri ~1.531–1.561 m in w740733993), travniki `natural=grassland` (1.025–1.316 m in 3.222 m desno).
 
 Varujeta `tests/browser/bikernieki-stavbe.test.mjs` (stene merjene po vsej dolžini, jarki, krmilnica) in `tests/browser/bikernieki-strehe.test.mjs` (barva sedežev, rob; druga proga nespremenjena).
+
+## Sedmi krog: krošnje, krpe, prod, travnik (29. 12. 2026)
+
+Pregled najšibkejših mest od zadaj, na vsakih 150 m kroga. Vse v `js/world-bikernieki-videz7.js`; potek ceste, širine, trki, vožnja in lega predmetov so nespremenjeni. Fotografij ni bilo mogoče pregledati (Wikimedia Commons iz okolja ni dosegljiv), zato je videz listja, proda in trave **privzet**.
+
+1. **Krošnje in nizko rastje** niso več gladke ploskve: listje in iglice iz ene majhne slike, smreke z vejami v vencih na ~1,4 m, rob krošnje raztrgan. Brez novih oglišč.
+2. **Zelene in rjave krpe na tratah in gozdnih tleh** se proti robu razredčijo; prej so bile sedemkotniki z ostrim robom. Na poteh in servisnih cestah jih ni.
+3. **Robovi zemeljskih in makadamskih poti** so neenakomerno zaraščeni.
+4. **Prod v pasteh** je enakomeren, brez poševnih svetlih valov (risala sta jih barva graditelja in peščene sipine iz `js/vzmetenje.js`).
+5. **Nepokošeni travniki** (OSM `natural=grassland`: w554499898, w554499899, w930687803, w1094957610; najbolj vidno ~1.000–1.300 m desno): bolj suh ton in šopi bilk, visoki 0,4–0,8 m. Moč košnje (`BK_MOW = 0.4`) je nespremenjena.
+
+Na nastavitvi NIZKA ostanejo krpe in robovi poti kot prej, bilk in raztrganih robov krošenj ni.
+
+**Meritve:** telefon, NIZKA, najbolj obremenjeno mesto: 188 klicev risanja (meja 220), 437 tisoč oglišč (meja 541). Čas slike v oblaku (programski WebGL, samo za primerjavo), prej → potem: NIZKA suho 83 → 86 ms, dež 85 → 85 ms (povprečje dveh meritev, znotraj raztrosa); SREDNJA suho 142 → 150 ms, dež 147 → 153 ms (po ena meritev), oglišč 654 → 692 tisoč.
+
+**Slike:** `docs/slike/bikernieki/videz7-pred-po.webp` (suho: 450, 600, 1.050, 2.250, 3.450 m) in `videz7-dez-pred-po.webp` (dež: 450, 1.050, 2.250, 3.450 m); levo prej, desno potem.
+
+**Ostane:** drobne svetle lise na bankini ob asfaltu (450, 2.250 m; izvor ni najden), nekaj svetlih peščenih krp z ostrim robom (1.050 m; 3.450 m za zidom iz gum), enolične servisne ceste (1.050, 3.450 m), migotanje mreže ograj.
+
+Varujeta `tests/browser/bikernieki-videz7.test.mjs` (vse našteto je narisano, bilk ni bliže kot 3 m od asfalta, druga proga nespremenjena) in vrstni red nalaganja v `tests/bikernieki.test.js`.
