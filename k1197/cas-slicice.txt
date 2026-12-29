@@ -1,0 +1,26 @@
+high dry summer 1000 134.8 → 142.4 ms 5.6 % mediana parov 4.5 % 16 parov
+high dry summer 1600 113.3 → 113.7 ms 0.3 % mediana parov 0.4 % 16 parov
+high dry summer 2000 143.0 → 147.0 ms 2.8 % mediana parov 1.2 % 16 parov
+high dry summer 2600 158.2 → 168.8 ms 6.7 % mediana parov 6.5 % 40 parov (prvih 16: 6.9/6.3)
+high dry summer 3300 156.4 → 159.5 ms 2.0 % mediana parov 0.9 % 16 parov
+high dry summer 3690 142.3 → 148.5 ms 4.3 % mediana parov 4.3 % 16 parov
+  napake 0 0 0 0
+low dry summer 1000 79.3 → 77.2 ms -2.6 % mediana parov -4.8 % 16 parov
+low dry summer 2600 84.3 → 86.6 ms 2.7 % mediana parov -0.5 % 16 parov
+low dry summer 3300 88.3 → 89.3 ms 1.1 % mediana parov 3.9 % 16 parov
+low dry summer 3690 77.1 → 76.8 ms -0.5 % mediana parov -1.0 % 40 parov
+low dry summer 4100 84.8 → 84.2 ms -0.6 % mediana parov -0.8 % 16 parov
+  napake 0 0 0 0
+low rain summer 2600 84.6 → 88.6 ms 4.7 % mediana parov 2.0 % 16 parov
+low rain summer 3690 82.1 → 84.3 ms 2.7 % mediana parov -1.8 % 16 parov
+  napake 0 0 0 0
+high rain summer 2600 160.1 → 173.4 ms 8.3 % mediana parov 8.1 % 40 parov (prvih 16: 6.5/6.6)
+high rain summer 3690 144.8 → 150.3 ms 3.8 % mediana parov 1.6 % 16 parov
+  napake 0 0 0 0
+low dry winter 1000 68.5 → 68.3 ms -0.4 % mediana parov -0.9 % 16 parov
+low dry winter 2600 75.7 → 76.3 ms 0.9 % mediana parov -0.3 % 16 parov
+low dry winter 3690 76.3 → 77.8 ms 1.9 % mediana parov 3.7 % 16 parov
+  napake 0 0 0 0
+high dry winter 2600 151.1 → 145.1 ms -4.0 % mediana parov -2.8 % 16 parov
+high dry winter 3690 131.0 → 138.0 ms 5.4 % mediana parov 3.3 % 16 parov
+  napake 0 0 0 0
