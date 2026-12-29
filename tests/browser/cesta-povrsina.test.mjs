@@ -152,6 +152,10 @@ try {
   T.check('ground with colours of four numbers looks the same', stiriN > 0 && stiri.same === 0 && stiri.changed === 0 && errors.length === 0, JSON.stringify([stiriN, stiri, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
 
   console.log('-- gravel and concrete');
+  // (Katu's own file turns the shared edge off, prehod: 0: first the road as shipped, then with the edge on, where this gravel road measures it)
+  const kaSvoj = await build('katu');
+  T.check('Katu: its own file keeps the shared edge off, the gravel road stays whole', kaSvoj.prehod === null && kaSvoj.tla === 0 && kaSvoj.tlaCesta === 0 && kaSvoj.prod > 0 && kaSvoj.prodAt > 20, JSON.stringify([kaSvoj.prehod, kaSvoj.tla, kaSvoj.prod, kaSvoj.prodAt]));
+  await page.evaluate(() => { const d = Core.TRACKS.find((q) => q.id === 'katu'); window.__katuPrehod = d.prehod; delete d.prehod; });
   const ka = await build('katu');
   T.check('Katu: the wheels\' tracks, the stones and the potholes on every piece of the road', ka.prod > 0 && ka.prodAt > 20 && /cestaProd/.test(ka.prodKey), JSON.stringify(ka).slice(0, 420));
   const jame = await diff(0.5, 0, PROD('uCgK', 'v.x = 0;')), kol = await diff(0.5, 0, PROD('uCgT', 'v.w = 0;')), luzaKa = await diff(0.5, 1, PROD('uCeV', 'v.x = 0;'), 45), suhaKa = await diff(0.5, 0, PROD('uCeV', 'v.x = 0;'));
@@ -160,6 +164,7 @@ try {
   const zimaKa = await rob('winter'), letoKa = await rob('summer');
   T.check('its edge takes the land\'s colour, in the winter the snow\'s', ka.prehod > 0.4 && ka.tlaCesta === 0 && zimaKa.barva[0] > 1000 && zimaKa.barva[1] > letoKa.barva[1] + 0.08 && letoKa.barva[1] > 0.1, JSON.stringify([ka.prehod, ka.tlaCesta, zimaKa, letoKa]));
   T.check('Katu: the whole gravel road takes the gravel\'s grain, no asphalt wear', ka.phong && ka.mak && ka.cesta === null, JSON.stringify(ka).slice(0, 320));
+  await page.evaluate(() => { Core.TRACKS.find((q) => q.id === 'katu').prehod = window.__katuPrehod; });
   const ra = await build('rastro');
   T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));

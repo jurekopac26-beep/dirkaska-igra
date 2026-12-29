@@ -652,7 +652,7 @@
       const pool = (lv) => { const g = crownGeo(7361 + k, k === 1, lv), nv = g.attributes.position.count, z = PASOVI[lv];
         if (z) { const a = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) a.set(z, i * 4); g.setAttribute('k9L', new THREE.BufferAttribute(a, 4)); }
         const im = new THREE.InstancedMesh(g, m, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const a of [im.instanceMatrix, im.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
-        im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !!z; im.castShadow = !z; im.count = 0; im.visible = false; im.name = 'gozd' + lv; if (!z) im.userData.th = src[0].userData.th; root.add(im); return im; };
+        im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !!z; im.castShadow = !z; im.count = 0; im.visible = false; im.name = 'gozd' + lv; im.userData.poKameri = true; if (!z) im.userData.th = src[0].userData.th; root.add(im); return im; };
       const base = src[0].userData.tb; if (!base.boundingSphere) base.computeBoundingSphere(); const bs = base.boundingSphere;
       Q.push({ src, lv: PASOVI.map((z, i) => pool(i)), sh: pool(4), cy: bs.center.y, r: bs.radius, stamp: [] }); } });
     for (const m of mats) { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
