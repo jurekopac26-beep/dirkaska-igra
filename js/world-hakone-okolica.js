@@ -165,6 +165,8 @@
     /* ---- the rivers: level across, falling downstream; the banks of the terrain cut the water off ---- */
     const CLIMB = 3.2;                                 // how far the water may climb the model's ground (m)
     const NB = API.LOD.tier === 0 ? 2 : 3;
+    const lies = [], niti = [];                        // the cells where the water lies on the ground, and the threads that wait for all of them
+    const inCell = (V, x, z) => { let s = 0; for (let j = 0; j < 4; j++) { const p = V[j], q = V[(j + 1) % 4], c = (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0]); if (c * s < 0) return false; s = s || c; } return true; };
     for (const rv of D.river) {
       const dw = rv[0] / 10, S = []; for (let k = 1; k + 3 < rv.length; k += 4) S.push({ x: rv[k] / 10, z: rv[k + 1] / 10, l: rv[k + 2] / 10 || dw, r: rv[k + 3] / 10 || dw });
       const n = S.length; if (n < 2) continue;
@@ -188,7 +190,7 @@
         for (let c = 0; c < 4; c++) {
           const V = [a.p[c], a.p[c + 1], b.p[c + 1], b.p[c]], wet = V.map(v => v[1] - vrGround(v[0], v[2]));
           // the terrain model is too coarse for the river bed: where its ground stands a little above the level, the water lies on it, so that the river keeps its width
-          if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => vodaC([v[0], 0, v[2], 0.6], fo)); st.river++; }
+          if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => vodaC([v[0], 0, v[2], 0.6], fo)); lies.push(V); st.river++; }
           if (V.every(v => v[3] <= 0)) continue;   // (wholly under the ground)
           if (V.some(v => { const q = vrNear(v[0], v[2]); return q.i >= 0 && q.dd < GAP && v[1] > q.hn - 1.5; })) continue;   // (never beside the driver, only under a bridge)
           g.quadUp(...V.map(v => [v[0], v[1], v[2]]), V.map(v => vodaC(v, fo))); st.river++;
@@ -201,10 +203,12 @@
           const L = 2 + r * 4, w = r * 0.32, ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, P = (u, v) => [x + ux * u - uz * v, z + uz * u + ux * v], F = [P(-r * 0.7, -w * 1.3), P(-r * 0.7, w * 1.3), P(L, w * 0.25), P(L, -w * 0.25)], c0 = mix(SHAL, FOAM, 0.34), c1 = mix(DEEP, FOAM, 0.05);
           if (F.some(p => { const d = vrNear(p[0], p[1]); return d.i >= 0 && d.dd < GAP; })) continue;
           if (a.bed && b.bed) { const y1 = a.y + (b.y - a.y) * clamp(L / len, 0, 1); if (F.every(p => vrGround(p[0], p[1]) < y1)) chunkFor(x, z).quadUp(...F.map((p, i) => [p[0], (i < 2 ? a.y : y1) + 0.035, p[1]]), [c0, c0, c1, c1]); }
-          else if (vrGround(x, z) > a.y - 0.1) drape(F, 0.11, p => mix(c0, c1, clamp(((p[0] - x) * ux + (p[2] - z) * uz) / L, 0, 1)));
+          else if (vrGround(x, z) > a.y - 0.1) niti.push([F, p => mix(c0, c1, clamp(((p[0] - x) * ux + (p[2] - z) * uz) / L, 0, 1))]);
         }
       }
     }
+    // (only where water really lies: beside the drawn cells the thread would lie on grass or snow)
+    for (const [F, c] of niti) if (F.every(p => lies.some(V => inCell(V, p[0], p[1])))) drape(F, 0.11, c);
 
     /* ---- streams, and the waterfalls on them ---- */
     const falls = pts(D.pts.fall || [], 0), white = (x, z) => falls.some(f => Math.hypot(f[0] - x, f[1] - z) < 9);
