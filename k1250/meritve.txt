@@ -1,0 +1,121 @@
+high-l0-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+high-l0-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+high-l0-gl2 suho 110 m: -1.5 % (15 parov; 198 -> 163 ms) klici 140->140 kogl 312->312
+high-l0-gl2 suho 550 m: -0.5 % (15 parov; 146 -> 146 ms) klici 142->142 kogl 327->327
+high-l0-gl2 suho 1150 m: -0.4 % (15 parov; 155 -> 155 ms) klici 153->153 kogl 339->339
+high-l0-gl2 dez 110 m: -2.4 % (15 parov; 149 -> 154 ms) klici 139->139 kogl 317->317
+high-l0-gl2 dez 550 m: -3.2 % (15 parov; 173 -> 164 ms) klici 142->142 kogl 331->331
+high-l0-gl2 dez 1150 m: 1.0 % (15 parov; 172 -> 172 ms) klici 155->155 kogl 345->345
+high-l0-gl2 zima 110 m: -0.9 % (15 parov; 146 -> 146 ms) klici 134->134 kogl 300->300
+high-l0-gl2 zima 550 m: 1.6 % (15 parov; 160 -> 181 ms) klici 138->138 kogl 304->304
+high-l0-gl2 zima 1150 m: -1.5 % (15 parov; 170 -> 175 ms) klici 163->163 kogl 374->374
+high-l0-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+high-l0-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+high-l0-gl2 senčila: 138/138, samo osnova 11 (Sosnova 9), samo veja 11 (Sosnova 9)
+low-l0-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+low-l0-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+low-l0-gl2 suho 110 m: 1.1 % (15 parov; 120 -> 102 ms) klici 103->103 kogl 267->267
+low-l0-gl2 suho 550 m: -0.7 % (15 parov; 110 -> 101 ms) klici 115->115 kogl 301->301
+low-l0-gl2 suho 1150 m: 4.5 % (15 parov; 105 -> 107 ms) klici 129->129 kogl 318->318
+low-l0-gl2 dez 110 m: 0.7 % (15 parov; 95 -> 93 ms) klici 103->103 kogl 288->288
+low-l0-gl2 dez 550 m: 4.6 % (40 parov; 100 -> 103 ms) klici 117->117 kogl 308->308
+low-l0-gl2 dez 1150 m: 2.8 % (15 parov; 108 -> 111 ms) klici 131->131 kogl 325->325
+low-l0-gl2 zima 110 m: 2.5 % (15 parov; 84 -> 84 ms) klici 105->105 kogl 273->273
+low-l0-gl2 zima 550 m: 3.3 % (15 parov; 88 -> 91 ms) klici 113->113 kogl 295->295
+low-l0-gl2 zima 1150 m: -2.1 % (15 parov; 100 -> 99 ms) klici 128->128 kogl 340->340
+low-l0-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl2 senčila: 131/131, samo osnova 8 (Sosnova 8), samo veja 8 (Sosnova 8)
+low-l1-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+low-l1-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+low-l1-gl2 suho 110 m: 1.1 % (15 parov; 119 -> 110 ms) klici 103->103 kogl 267->267
+low-l1-gl2 suho 550 m: 0.0 % (15 parov; 100 -> 98 ms) klici 115->115 kogl 301->301
+low-l1-gl2 suho 1150 m: 2.8 % (15 parov; 103 -> 106 ms) klici 129->129 kogl 318->318
+low-l1-gl2 dez 110 m: -0.2 % (15 parov; 91 -> 94 ms) klici 103->103 kogl 288->288
+low-l1-gl2 dez 550 m: 0.7 % (15 parov; 107 -> 124 ms) klici 117->117 kogl 308->308
+low-l1-gl2 dez 1150 m: 1.2 % (15 parov; 105 -> 110 ms) klici 131->131 kogl 325->325
+low-l1-gl2 zima 110 m: 3.0 % (15 parov; 85 -> 85 ms) klici 105->105 kogl 273->273
+low-l1-gl2 zima 550 m: -0.5 % (40 parov; 117 -> 118 ms) klici 113->113 kogl 295->295
+low-l1-gl2 zima 1150 m: -5.9 % (15 parov; 110 -> 102 ms) klici 128->128 kogl 340->340
+low-l1-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l1-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l1-gl2 senčila: 205/205, samo osnova 15 (Sosnova 15), samo veja 15 (Sosnova 15)
+high-l0-gl1 osn ["WebGLRenderingContext","sosnova",1692,""]
+high-l0-gl1 veja ["WebGLRenderingContext","sosnova",1692,""]
+high-l0-gl1 osn: neprevedeni 1 (Sosnova 1), glError 1282, napake strani 1
+   {"log":"ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled\n","so":true,"key":"uSoN,uSoB,uSoZ,uSoG"}
+   console: THREE.WebGLProgram: shader error:  0 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled1:
+high-l0-gl1 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+high-l0-gl1 senčila: 136/138, samo osnova 9 (Sosnova 9), samo veja 11 (Sosnova 9)
+high-l0-gl1n osn ["WebGLRenderingContext","sosnova",1692,""]
+high-l0-gl1n veja ["WebGLRenderingContext","sosnova",1692,""]
+high-l0-gl1n osn: neprevedeni 5 (Sosnova 1), glError 1282, napake strani 5
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"ERROR: 0:997: 'dFdx' : no matching overloaded function found\nERROR: 0:997: '=' : dimension mismatch\nERROR: 0:997: '=' : cannot convert from 'const mediump float' to 'highp 2-component vector of float'\nERROR: 0:997: 'dFdy' : no matching overloaded function found\nERROR: 0:997: '=' : dim
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   console: THREE.WebGLProgram: shader error:  0 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported
+ERROR: 0:1036: 'fwidth' : no matching overloaded function found
+
+   console: THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported
+ERROR: 0:1036: 'fwidth' : no matching overloaded function fou
+   console: THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+ERROR: 0:997: 'dFdx' : no matching overloaded function found
+ERROR: 0:997: '=' : dimension mismatch
+ERROR: 0:997: '=' : cannot convert
+high-l0-gl1n veja: neprevedeni 4 (Sosnova 0), glError 1282, napake strani 4
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   {"log":"WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported\nERROR: 0:1036: 'fwidth' : no matching overloaded function found\nERROR: 0:1038: 'fwidth' : no matching overloaded function found\nERROR: 0:1048: 'fwidth' : no matching overloaded function found\nERROR: 0:1057: 'fwid
+   console: THREE.WebGLProgram: shader error:  0 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported
+ERROR: 0:1036: 'fwidth' : no matching overloaded function found
+
+   console: THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported
+ERROR: 0:1036: 'fwidth' : no matching overloaded function fou
+   console: THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported
+ERROR: 0:1036: 'fwidth' : no matching overloaded function fou
+high-l0-gl1n senčila: 136/138, samo osnova 9 (Sosnova 9), samo veja 11 (Sosnova 9)
+high-l0-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+high-l0-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+high-l0-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+high-l0-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+high-l0-gl2 senčila: 138/138, samo osnova 9 (Sosnova 9), samo veja 9 (Sosnova 9)
+low-l0-gl1 osn ["WebGLRenderingContext","sosnova",1692,""]
+low-l0-gl1 veja ["WebGLRenderingContext","sosnova",1692,""]
+low-l0-gl1 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl1 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl1 senčila: 129/131, samo osnova 8 (Sosnova 8), samo veja 10 (Sosnova 8)
+low-l0-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+low-l0-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+low-l0-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l0-gl2 senčila: 131/131, samo osnova 8 (Sosnova 8), samo veja 8 (Sosnova 8)
+low-l1-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+low-l1-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+low-l1-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l1-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+low-l1-gl2 senčila: 205/205, samo osnova 15 (Sosnova 15), samo veja 15 (Sosnova 15)
+med-l0-gl1 osn ["WebGLRenderingContext","sosnova",1692,""]
+med-l0-gl1 veja ["WebGLRenderingContext","sosnova",1692,""]
+med-l0-gl1 osn: neprevedeni 1 (Sosnova 1), glError 1282, napake strani 1
+   {"log":"ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled\nERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled\n","so":true,"key":"uSoN,uSoB,uSoZ,uSoG"}
+   console: THREE.WebGLProgram: shader error:  0 35715 false gl.getProgramInfoLog Fragment shader is not compiled.  THREE.WebGLShader: gl.getShaderInfoLog() fragment
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled1:
+med-l0-gl1 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+med-l0-gl1 senčila: 138/138, samo osnova 9 (Sosnova 9), samo veja 9 (Sosnova 9)
+med-l0-gl2 osn ["WebGL2RenderingContext","sosnova",1692,""]
+med-l0-gl2 veja ["WebGL2RenderingContext","sosnova",1692,""]
+med-l0-gl2 osn: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+med-l0-gl2 veja: neprevedeni 0 (Sosnova 0), glError 0, napake strani 0
+med-l0-gl2 senčila: 138/138, samo osnova 9 (Sosnova 9), samo veja 9 (Sosnova 9)
+Kontrola osnova proti osnovi (VISOKA, WebGL 2, 9 slik): vsaka slika veje je po tockah enaka eni od obeh slik osnove; razlike so samo faza dreves in dezja.
