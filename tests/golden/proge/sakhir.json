@@ -158,11 +158,11 @@
    "instances": 5393,
    "props": 82,
    "crowd": 56,
-   "world": "8c34079d",
+   "world": "bb60716d",
    "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "52f8dd8",
+    "-:MeshLambertMaterial": "80c9632d",
     "sakhir izletne:MeshLambertMaterial": "e4fbb57c",
     "osmFences:MeshLambertMaterial": "f615f130",
     "sakhir ways:MeshLambertMaterial": "9d653b69",
