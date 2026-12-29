@@ -221,7 +221,7 @@ Popolnoma bele točke pozimi na NIZKI (suho, spodnji del slike; `main` / prej / 
 Popravljeno je samo v datotekah te proge; trasa, višine, vožnja, trki in skupni izris so nespremenjeni.
 
 1. **Svetli grmi na temni steni** (500, 1900, 2500, 3300 m, NIZKA): drevesna resa je bila skoraj rumena; zdaj je sivozelena, rdeči delež odtenkov zelenih rastlin je omejen.
-2. **Nazobčana senca** (1200, 1700 m): krošnje evkaliptov, ki mečejo senco, nimajo več pravilnih konic, obris je nepravilen.
+2. **Nazobčana senca** (1200, 1700 m, SREDNJA in VISOKA): krošnje evkaliptov, ki mečejo senco, nimajo več pravilnih konic, obris je nepravilen.
 3. **Rumenozelene rastline na snegu** (vsa proga, VISOKA): sneg leži na listih, ki ujamejo svetlobo, med njimi se vidijo temni listi.
 4. **Presvetla debla evkaliptov** (200, 1200, 1700 m, dež in suho): lubje je sivorjavo namesto skoraj belo.
 5. **Strme brežine pozimi** (500, 1200, 1700, 2500 m): namesto enotne temno zelene ploskve je vidna skala s snegom po policah.
@@ -231,7 +231,11 @@ Popravljeno je samo v datotekah te proge; trasa, višine, vožnja, trki in skupn
 9. **Krošnje enakega odtenka**: posamezna drevesa se bolj razlikujejo po svetlosti.
 10. **Hitrost**: SREDNJA je izmerjena, glej spodaj.
 
-**Hitrost**: meritve še tečejo.
+**Hitrost** (čas slike ob osnovi, mediana parov, 500, 1200, 1700, 2300 in 3300 m): NIZKA suho +3,5 %, dež +3,8 %, zima +6,4 %; SREDNJA suho −2,1 %;
+VISOKA suho +6,6 % (ponovljeno s 120 pari +1,4 %), zima +3,3 %. Najslabše mesto v ponovitvi s 40 pari: NIZKA pozimi 1700 m +9,6 %.
+Na telefonu (`perf.test.mjs`): povprečno / največ 217 / 267 klicev, 529 / 685 tisoč oglišč.
+
+**Ostane**: na NIZKI je senca krošenj pri 1200 m še nekoliko oglata.
 
 **Približki**: odtenki lubja, rese in snega so domneva; fotografij z odprto licenco v tem krogu nismo odprli. Novih virov ni.
 
