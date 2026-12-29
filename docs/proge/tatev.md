@@ -258,3 +258,25 @@ Veja `proge/tatev-hitrost-2912`; samo `js/world-tatev.js`. Videz, trasa, višine
 | VISOKA (štiri mesta) | 249,1 → 178,6 | −25,4 % (16 parov) | 116–180 → 121–207 | 332–736 → 309–708 tisoč |
 
 Na NIZKI je pridobitev od mesta do mesta različna: na 2700 m nobene (40 parov, 0,1 %), na 5000 m −10,4 % (40 parov).
+
+## Drugi krog videza, 29. 12. 2026 (K1280)
+
+Veja `proge/tatev-videz2-2912`; samo `js/world-tatev.js`. Trasa, višine, trki in fizika se ne spremenijo. Slike (levo prej, desno potem; 1100, 5800, 6400, 6800 m): `docs/slike/tatev-videz2/suho.webp`, `docs/slike/tatev-videz2/dez.webp`.
+
+- **Gozd nad sotesko in ob serpentinah (4000–7000 m)**: zemljevid krošenj (Meta in WRI) kaže sklenjen gozd, narisan je bil redek. Dreves in grmov je zdaj več, v sklenjenem gozdu so krošnje širše (največ 1,5-krat), pod drevesi rastejo grmi. Odprta pobočja pri vasi ostanejo redka, ker je tako tudi na zemljevidu.
+- **Izdanki**: pokončne plošče na pobočju (300–2150 m) so zdaj nizke police, ki ležijo v pobočju.
+
+Pokritost s krošnjami v odstotkih (prej → potem / zemljevid), po oddaljenosti od ceste:
+
+| Odsek od | do 48 m | 48–110 m | 110–170 m |
+|---|---|---|---|
+| 4500 m | 10 → 17 / 46 | 12 → 28 / 46 | 13 → 39 / 51 |
+| 6000 m | 15 → 28 / 65 | 27 → 54 / 71 | 10 → 23 / 26 |
+| 6500 m | 12 → 22 / 54 | 23 → 56 / 84 | 17 → 43 / 80 |
+| 7000 m | 7 → 13 / 44 | 6 → 31 / 47 | 2 → 24 / 40 |
+
+Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.js`), dlje gostoto omejuje meja oglišč.
+
+**Zmogljivost** (`tests/browser/perf.test.mjs`, šest mest, povprečje in največ): NIZKA 142 klicev (210), nespremenjeno, oglišča 439 (595) → 444 (598) tisoč. S povečavo 1,4 (`--h0`): SREDNJA 198 klicev (313), nespremenjeno, oglišča 558 (713) → 632 (778) tisoč; VISOKA 210 (322) → 217 (329) klicev, oglišča 547 (752) → 712 (877) tisoč. Največ klicev je bilo na SREDNJI in VISOKI nad 300 že prej.
+
+**Brez vira (ocena)**: oblika posameznega izdanka in vrsta grma. Primerjave s fotografijami ni bilo, ker zbirka prostih fotografij iz te seje ni dosegljiva.
