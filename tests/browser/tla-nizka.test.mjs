@@ -16,8 +16,8 @@ const probe = async (page, id) => {
     const raf = () => new Promise(res => requestAnimationFrame(res)), W = Render.world, near = THREE.LinearMipmapNearestFilter, keys = new Set(), tex = {}, seen = new Set();
     let cheap = 0; __game.pause(); for (let k = 0; k < 3; k++) await raf();
     W.root.traverse((o) => { for (const m of [].concat(o.material || [])) { if (seen.has(m)) continue; seen.add(m);
-      const key = String(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), own = /pk(Ground|Skala|Grav3|Road9|Listje)\d*n?|k[pr]-\w+/g.exec(key); if (!own) continue;
-      keys.add(key.replace(/^(cloud|g)\|/, ''));
+      const key = String(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), own = key.match(/pk(?:Ground|Skala|Grav|Road|Listje)\d*(?:k\d+)?n?\b|k[pr]-\w+/g); if (!own) continue;
+      own.forEach(k => keys.add(k));   // (only the roads' own parts: what the shared code puts around them, 'vzm|cloud|…', is not theirs)
       const S = m.isMeshPhongMaterial ? THREE.ShaderLib.phong : THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: S.vertexShader, fragmentShader: S.fragmentShader };
       m.onBeforeCompile(sh); if (/pkSj|pkBl|krJ/.test(sh.fragmentShader)) cheap++;
       for (const u of ['krDt', 'krGt', 'pkRub', 'uSk']) { const t = sh.uniforms[u] && sh.uniforms[u].value; if (t) tex[u] = t.anisotropy + (t.minFilter === near ? 'n' : ''); } } });
@@ -27,12 +27,13 @@ const probe = async (page, id) => {
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ detail: 'low' }, SET), { width: 480, height: 270 });
   const said = []; page.on('console', (m) => { if (/NIZKA: /.test(m.text())) said.push(m.text()); });
-  const at = {};   // (a detail for all the three, then the next: the same track started again keeps its world)
-  for (const d of ['low', 'med']) { await page.evaluate((d) => { __game.S.detail = d; }, d); for (const id of ['pikes', 'mapileng', 'chapman']) at[id + ' ' + d] = await probe(page, id); }
+  const at = {};   // (a detail for all the four, then the next: the same track started again keeps its world)
+  for (const d of ['low', 'med']) { await page.evaluate((d) => { __game.S.detail = d; }, d); for (const id of ['pikes', 'pikesg', 'mapileng', 'chapman']) at[id + ' ' + d] = await probe(page, id); }
   // [keys, shaders that took the cheaper way, the pictures' reads (n: one size of them, the nearest)]
   const want = {
     'pikes low': ['pkGround11n pkListjen pkRoad9n pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikes med': ['pkGround11 pkListje pkRoad9 pkSkala', 0, { pkRub: '8', uSk: '4' }],
-    'mapileng low': ['pkGround2n|kp-terasen pkGround2n|kp-tlan', 2, { krDt: '1n', krGt: '1n' }], 'mapileng med': ['pkGround2|kp-terase pkGround2|kp-tla', 0, { krDt: '2', krGt: '4' }],
+    'pikesg low': ['pkGrav3n pkGround11n pkListjen pkSkalan', 4, { pkRub: '4n', uSk: '1n' }], 'pikesg med': ['pkGrav3 pkGround11 pkListje pkSkala', 0, { pkRub: '8', uSk: '4' }],
+    'mapileng low': ['kp-dalec kp-terasen kp-tlan kr-list kr-skala kr-trava kr-trava1 pkGround2n', 2, { krDt: '1n', krGt: '1n' }], 'mapileng med': ['kp-dalec kp-terase kp-tla kr-list kr-skala kr-trava kr-trava1 pkGround2', 0, { krDt: '2', krGt: '4' }],
     'chapman low': ['pkGround2k3', 0, {}], 'chapman med': ['pkGround2k3', 0, {}] };
   for (const k in want) { const [keys, cheap, tex] = want[k], g = at[k], own = {}; for (const u in tex) own[u] = g.tex[u];
     T.check(k + ': its own keys', g.keys === keys, g.keys); T.check(k + ': the cheaper shader in ' + cheap, g.cheap === cheap, g.cheap); T.check(k + ': the reads', JSON.stringify(own) === JSON.stringify(tex), JSON.stringify(g.tex)); }
