@@ -3,6 +3,7 @@
 // heights from the sea at Ardenza up to the ridge at Castellaccio, the places in the order of the lap, the descriptive names with their English,
 // the widths; then the game's Circuit race here: 100 cars from a flying start along the seafront (def.raceRivals 99, def.flyStart, as at Nürburg),
 // the whole lap on the autopilot: no NaN, every car to the flag.
+// The hills by the road (def.hills, tools/livorno-hribi.mjs): no rail there, a car drives into them without a knock; elsewhere the edge as it was.
 //   node tests/livorno.test.js
 'use strict';
 const fs = require('fs');
@@ -87,11 +88,40 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
   } finally { Math.random = orig; }
 }
 
+// ---- the hills (def.hills, tools/livorno-hribi.mjs; the user, 24. 12. 2026: »Tam kjer je hrib ni treba da je ograja saj avto zapelje v hrib«): the
+// middle of each of the 7 driven into at 20 m/s and 20 degrees: past the edge line, no knock, no damage, never past the soft limit, back on the road; at
+// 11255 m on the right, where the ground falls to the leg below, no hill: the rail's knock at the edge as it was ----
+{
+  const H = T.hill, runs = [];
+  for (const si of [0, 1]) for (let i = 0, a = -1; i <= N; i++) { const on = i < N && H && H.on[si][i]; if (on && a < 0) a = i; if (!on && a >= 0) { runs.push([si, a, i - 1]); a = -1; } }
+  const total = runs.reduce((a, r) => a + (r[2] - r[1]) * T.ds, 0);
+  const drive = (i, si) => {
+    const orig = Math.random; Math.random = seeded(7);
+    try {
+      const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true }), P = r.player, sd = si ? 1 : -1;
+      const off = sd * ((si ? T.br : T.bl)[i] - 2.5), h = T.hd[i] + sd * 20 * Math.PI / 180, q2 = {};
+      P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, {}); P.sPrev = P.dist = P.q.s; P.vx = Math.cos(h) * 20; P.vz = Math.sin(h) * 20; r.start();
+      let past = -9, over = -9, wall = 0;
+      for (let t = 0; t < 3 && !(past > 0.1 && Math.abs(P.q.d) < T.w); t += DT) {   // (up to its way back onto the road)
+        P.inThr = 0.3; P.inBrk = P.inSteer = P.inHand = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0);
+        const ch = Math.cos(P.h), sh = Math.sin(P.h);
+        for (const [cx, cz] of P.corners) { const q = T.query(P.x + cx * ch - cz * sh, P.z + cx * sh + cz * ch, P.q.i, q2); if (Math.sign(q.d) !== sd) continue;
+          const o = Math.abs(q.d) - (si ? q.br : q.bl), b = (q.a + 1) % N; past = Math.max(past, o); over = Math.max(over, o - (H.lim[si][q.a] + (H.lim[si][b] - H.lim[si][q.a]) * q.t)); }
+      }
+      return { past, over, wall, dmg: P.dmg || 0 };
+    } finally { Math.random = orig; }
+  };
+  const all = runs.map(([si, a, b]) => Object.assign(drive((a + b) >> 1, si), { at: `${Math.round(a * T.ds)} m ${si ? 'right' : 'left'}` })), rail = H ? drive(T.idx(11255), 1) : {};
+  check('hills: 7 by the road, ~450 m; driven into, a car goes past the edge line without a knock or damage and never past the soft limit',
+    runs.length === 7 && total > 400 && total < 500 && all.every(x => x.past > 0.1 && x.over < 0.05 && x.wall === 0 && x.dmg === 0), `${total.toFixed(0)} m; ` + all.map(x => `${x.at}: ${x.past.toFixed(2)} m`).join(', '));
+  check('hills: at 11255 m on the right, where the ground falls to the leg below, the rail stays at the edge line', rail.wall > 3 && rail.past < 0.05, `knock ${(rail.wall || 0).toFixed(1)} m/s, ${(rail.past || 0).toFixed(2)} m past`);
+}
+
 // ---- the surroundings from OpenStreetMap (tools/livorno/okolica.py, js/world-livorno-okolica.js): real outlines of the houses by the road, paths
 // of a known class and width, streams, the coast, two graveyards and the footbridge; all of it near the road; the script loaded after the world ----
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno-okolica.js'), 'utf8');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { OBRIS, POTI, POTOKI, OBALA, GROB, BRV };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { OBRIS, POTI, POTOKI, OBALA, GROB, BRV, STREHE };')();
   const off = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(T.px[i] - x, T.pz[i] - z); };
   const lenOf = (W, q0) => { let l = 0; for (let q = q0; q + 3 < W.length; q += 2) l += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return l; };
   // the nearest point of each line to the road (a building or a stream may run on away from it)
@@ -103,6 +133,27 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
     D.POTI.every(W => W.length % 2 === 0 && W.length >= 6 && W[0] >= 0 && W[0] <= 4 && W[1] >= 0.6 && W[1] <= 6) && D.POTOKI.length > 20 && D.OBALA.length > 40 &&
     D.GROB.length === 2 && D.BRV.length === 1 && closest(D.BRV[0], 0) < 12 && farP < 90 && farO < 120,
     `${D.OBRIS.length} outlines (nearest corner up to ${farO.toFixed(0)} m away), ${D.POTI.length} paths ${(len / 1000).toFixed(1)} km (up to ${farP.toFixed(0)} m), ${D.POTOKI.length} streams, ${D.OBALA.length} pieces of coast, ${D.GROB.length} graveyards, footbridge ${closest(D.BRV[0], 0).toFixed(1)} m from the centre line`);
+  // the tiled roofs over the outlines: the slopes seen from above cover the whole outline once and end in ridges, not in a level top
+  const W = { api: {} }; new Function('World', src)(W);
+  const ar = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; a += P[i][0] * q[1] - q[0] * P[i][1]; } return a / 2; };
+  let worst = 0, flat = 0, wH = 0;
+  for (const s of W.ext.livornoOkolica.strehe()) {
+    let sum = 0; for (const [P, N] of s.R) for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; sum += Math.abs(ar([P[i], P[j], N[j], N[i]])); }
+    for (const [Q] of s.V) { const a = Math.abs(ar(Q)); sum += a; if (a / s.area > flat) { flat = a / s.area; wH = s.hisa; } }
+    worst = Math.max(worst, Math.abs(sum - s.area) / s.area);
+  }
+  check('roofs: the slopes cover every outline (to 3 %) and meet in ridges (no level piece over an eighth of a roof)', worst < 0.03 && flat < 0.125, `off by up to ${(worst * 100).toFixed(1)} %, largest level piece ${(flat * 100).toFixed(1)} % (building ${wH})`);
+  // the roofs' shapes and the bridges' pavements as OpenStreetMap has them
+  const vir = fs.readFileSync(path.join(__dirname, '..', 'js', 'data', 'livorno.js'), 'utf8');
+  const nB = JSON.parse(vir.match(/"bld":(\[\[.*?\]\])/)[1]).length, SH = D.STREHE, vseh = SH.flat();
+  check('roofs: OSM\'s shapes (gabled, hipped, flat) for over 200 houses, each house once and in the track\'s list',
+    SH.length === 3 && vseh.length > 200 && new Set(vseh).size === vseh.length && vseh.every(k => Number.isInteger(k) && k >= 0 && k < nB), `${SH.map(l => l.length).join(' + ')} of ${nB}`);
+  const svet = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno.js'), 'utf8'), MOST = new Function('return ' + svet.match(/const LV_MOST = (\[\[.*?\]\]);/)[1])(), BR = JSON.parse(vir.match(/"bridges":(\[\[.*?\]\])/)[1]);
+  check('bridges: every pavement (LV_MOST) lies on one of the lap\'s bridges, 4 m past its ends at most',
+    MOST.length === 6 && MOST.every(([a, b, sd]) => b > a && Math.abs(sd) === 1 && BR.some(([p, q]) => a >= p - 4 && b <= q + 4)), MOST.map(m => m.join(' ')).join(', '));
+  // a parapet's foot in the deck: World's aoWorld shades the foot of a wall at most 0.45 m under the ground; on that very limit every other piece was left out
+  const noga = +(svet.match(/PtF\(f, o, k === 1 \? -0\.5 : (-[\d.]+)\)/) || [])[1], meja = +(fs.readFileSync(path.join(__dirname, '..', 'js', 'world.js'), 'utf8').match(/y0 - g0 < (-[\d.]+)\) return;/) || [])[1];
+  check('bridges: the parapet\'s foot is clear of the limit of the shade at a wall\'s foot (no dark squares along it)', noga < 0 && noga > meja + 0.03, `${noga} m, limit ${meja} m`);
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iW = html.indexOf('js/world-livorno.js'), iO = html.indexOf('js/world-livorno-okolica.js');
   check('surroundings: the script comes after js/world-livorno.js in index.html', iW > 0 && iO > iW, `${iW} < ${iO}`);
 }

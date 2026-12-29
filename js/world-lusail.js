@@ -50,8 +50,8 @@
       if (!far) ico(g, 0, top - 0.01, 0, 0.05, 0.6, [0.4, 0.33, 0.22], R, 0.2);   // (the crown's heart, the old leaf bases)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.05, 0.55, far ? 3 : 5, [0.42, 0.36, 0.29], null, 0.04);   // (up into the crown, whose underside is at ~0.43)
-      ico(g, 0, 0.62, 0, 0.46, 0.42, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.24);
-      if (!far) { nrLump(g, 0.26, 0.64, 0.12, 0.26, 0.5, [0.4, 0.45, 0.26], R, 0.2); nrLump(g, -0.22, 0.66, -0.16, 0.24, 0.5, [0.34, 0.39, 0.22], R, 0.2); }
+      ico(g, 0, 0.62, 0, far ? 0.46 : 0.36, far ? 0.42 : 0.5, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.2);
+      if (!far) for (let k = 0; k < 6; k++) { const a = k * 1.05 + R() * 0.5, r = 0.24 + R() * 0.08, c = [[0.4, 0.45, 0.26], [0.34, 0.39, 0.22], [0.43, 0.47, 0.29]][k % 3]; nrLump(g, Math.cos(a) * r, 0.6 + R() * 0.1, Math.sin(a) * r, 0.17 + R() * 0.06, 0.6, c, R, 0.22); }   // (the crown in clumps, not one slab)
     } else if (kind === 2) {
       ico(g, 0, 0.42, 0, 0.5, 0.82, [0.2, 0.34, 0.15], R, 0.26);
       if (!far) { nrLump(g, 0.22, 0.62, 0.14, 0.24, 0.7, [0.76, 0.18, 0.46], R, 0.3); nrLump(g, -0.18, 0.56, -0.2, 0.2, 0.7, [0.86, 0.36, 0.56], R, 0.3); }   // (bougainvillea and oleander in flower)
@@ -88,7 +88,8 @@
   const LU_GLSL = [
     'varying vec2 vLuW; varying float vLuD; uniform vec3 uLuAvg;',
     'float luHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
-    'float luNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(luHash(i), luHash(i + vec2(1.0, 0.0)), u.x), mix(luHash(i + vec2(0.0, 1.0)), luHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n');
+    'float luNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(luHash(i), luHash(i + vec2(1.0, 0.0)), u.x), mix(luHash(i + vec2(0.0, 1.0)), luHash(i + vec2(1.0, 1.0)), u.x), u.y); }',
+    'float luStone(vec2 p) { vec2 i = floor(p), c = 0.25 + 0.5 * vec2(luHash(i + 17.0), luHash(i + 43.0)); float r = 0.24 * luHash(i + 71.0) - 0.04; return r > 0.0 ? smoothstep(r, r * 0.55, length(fract(p) - c)) : 0.0; }'].join('\n');
   function luGround(m) {
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22];
     m.userData.grassLook = true;
@@ -96,18 +97,38 @@
       sh.uniforms.uLuAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nfloat luRel = 1.0;\n#define uVzK (uVzK * luRel)\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           vec3 base = vColor * uLuAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gg = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(35.0, 110.0, vLuD);
-          float n1 = luNoise(vLuW * 0.021) * 0.6 + luNoise(vLuW * 0.067 + 7.1) * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luNoise(vLuW * 2.9 + 1.3);
-          vec3 gc = diffuseColor.rgb;
+          float na = luNoise(vLuW * 0.021), nb = luNoise(vLuW * 0.067 + 7.1), n1 = na * 0.6 + nb * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45;
+          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;   // (tf: the artificial grass, gg: anything green)
+          vec3 gc = diffuseColor.rgb, sc = gc, tc = gc;   // (each ground's noise is worked out only where that ground shows: the picture is the same, the frame shorter)
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
-          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.78) * vec3(1.02, 0.98, 0.9), gg * 0.5);
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.0, 0.92, 0.88), gg * 0.85);
+          if (gg < 1.0) {
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
-          float peb = smoothstep(0.74, 0.92, n3) * -0.13 + smoothstep(0.26, 0.08, n3) * 0.07;   // (pebbles: darker flint, paler limestone)
-          vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12);
-          diffuseColor.rgb = mix(sc, gc, gg);
+          // the plain in two grounds (round 7): pale blown sand and, in broad patches with a ragged edge, a darker pavement of fine gravel, its pebbles closer
+          float dz = smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001)), gp = dz * smoothstep(0.46, 0.6, luNoise(vLuW * 0.0085 + 23.0) * 0.62 + nb * 0.26 + n2 * 0.12);
+          float peb = 0.0; if (near > 0.0) peb = (-0.16 * luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9) + 0.1 * luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3)) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
+          sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
+          // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
+          if (near * dz > 0.0) {
+          vec2 tw = vLuW + 34.0 * vec2(luNoise(vLuW * 0.011 + 3.0), luNoise(vLuW * 0.011 + 41.0));
+          vec2 tq = abs(abs(mod(vec2(dot(tw, vec2(0.86, 0.51)), dot(tw, vec2(-0.34, 0.94))), vec2(43.0, 61.0)) - vec2(21.0, 30.0)) - 0.82);
+          vec2 tm = (1.0 - smoothstep(0.1, 0.3, tq)) * vec2(smoothstep(0.45, 0.62, luNoise(vLuW * 0.017 + 19.0)), smoothstep(0.45, 0.62, luNoise(vLuW * 0.015 + 67.0)));
+          sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * dz;
+          } }
+          // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
+          // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
+          if (tf > 0.0) {
+          float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
+          tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1);
+          if (near > 0.0) tc *= 1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near;
+          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
+          }
+          diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
+          luRel = mix(mix(0.3, 1.0, gg), 0.06, tf);   // (js/vzmetenje.js's relief of the ground: the flat gravel plain has no dunes, the laid artificial grass no waves at all)
         }`);
     };
     m.customProgramCacheKey = () => 'luGround';
@@ -122,6 +143,27 @@
   // along it, LU_GATE m short (the user's choice; nothing within the barriers, no underpass: OSM has them, their depth is not known): by
   // the barrier walked every metre and laid over the lap's verge there (luTop). The trees and the people off them (at every 8 m point)
   const LU_GATE = 0.35;
+  // the sand on the service roads: their edges run out under it, a little further here and there, and a thin dust lies on them, thicker in
+  // places, swept off where the wheels run (round 7: the edges straighter, no more smoke-like patches). The road is let through to the ground drawn under it (its own colour, whatever that is there): no extra draw nor vertex.
+  function luWidth(g) {   // (each point given its row's width in the picture's u, 4 m to one: a row is two points, u 0 and the width)
+    const u = g.attributes.uv, a = new Float32Array(u.count); for (let k = 0; k + 1 < a.length; k += 2) a[k] = a[k + 1] = Math.max(u.getX(k), u.getX(k + 1));
+    g.setAttribute('luU', new THREE.BufferAttribute(a, 1)); return g;
+  }
+  function luDust(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float luU; varying vec2 vLuE, vLuW; varying float vLuD;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuE = vec2(uv.x, luU - uv.x) * 4.0; vLuD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuE;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float n1 = luNoise(vLuW * 0.055 + 13.0), n2 = luNoise(vLuW * 0.45 + 3.1) * 0.5 + luNoise(vLuW * 2.6 + 8.7) * 0.5, d = min(vLuE.x, vLuE.y), c = abs(vLuE.x - vLuE.y) * 0.5;
+          float e = 0.03 + 0.44 * n1 * n1 + (n2 - 0.5) * 0.3, tr = 1.0 - smoothstep(0.12, 0.62, abs(c - 0.8));   // (tr: where the wheels run and sweep it clean)
+          float du = smoothstep(0.4, 0.85, luNoise(vLuW * 0.038 + 51.0) * 0.8 + n2 * 0.2);
+          diffuseColor.a *= smoothstep(e - 0.05, e + 0.34, d) * (1.0 - (0.1 + 0.42 * du) * (1.0 - 0.45 * tr) * (0.75 + 0.5 * n2));
+          diffuseColor.rgb *= 1.0 - 0.04 * tr;
+        }`);
+    };
+    m.customProgramCacheKey = () => 'luDust'; return m;
+  }
   const luTop = (x, z) => {   // the ground as drawn: the terrain, or the lap's verge (rbVerge, to 3.2 m past the barrier) where that is higher
     const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.2) return g;
     const d = Math.abs(n.lat), v = API.rbVerge(n.i, n.lat > 0 ? 1 : -1); let k = 1; while (k < v.length - 1 && d > v[k][0]) k++;
@@ -129,7 +171,7 @@
   };
   const LU_SVC_HW = [1.75, 2.75];   // (half the width of a service road and of an unclassified one)
   function luRoads({ root, tex, exclPush, CR }, st) {
-    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.86, 0.85, 0.85], [0.8, 0.79, 0.8]], HWS = LU_SVC_HW;
+    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.87, 0.86, 0.85], [0.84, 0.83, 0.83]], HWS = LU_SVC_HW;
     let col = COL[0], HW = HWS[0];
     const rowAt = (q, pts, al) => {   // (left to right in the way's direction: (nx, nz) its right)
       const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], la = Math.hypot(x - a[0], z - a[1]) || 1, lb = Math.hypot(b[0] - x, b[1] - z) || 1, even = Math.abs(la - lb) < 2, dx = even ? b[0] - a[0] : (x - a[0]) / la + (b[0] - x) / lb, dz = even ? b[1] - a[1] : (z - a[1]) / la + (b[1] - z) / lb, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
@@ -200,7 +242,7 @@
       done(pts.length - 1);
     }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const m = new THREE.Mesh(luWidth(rb.geometry()), luDust(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail service roads'; root.add(m);
   }
 
@@ -211,9 +253,60 @@
   // instances, its geometry swapped each frame: luLod, World.update's dyn.ext), as those 70 m off the road seen from it; its shadow with it
   // (NIZKA's coarse shadow copy as it was)
   const LU_LOD = 120;
+  // the date palms by the track at night: a green light at the foot of each (a photograph of 2021, docs/proge/lusail.md), strongest low on the
+  // trunk and on the lamp's side of it, fading into the crown, no two alike. Glow of the palm's own surface by its height (told
+  // from the shade trees by the instance's proportions: a palm is taller than wide); no lamp, no mesh, no draw call. By day uLuP is 0 (out.nightK, from Render's litWindows)
+  function luPalmLight(m, out) {
+    const u = { value: 0 }, prev = out.nightK;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLuP = u;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLuP; varying float vLuP;').replace('#include <project_vertex>', `#include <project_vertex>
+        vLuP = 0.0;
+        #ifdef USE_INSTANCING
+          if (uLuP > 0.0 && length(instanceMatrix[1].xyz) > length(instanceMatrix[0].xyz)) {
+            float own = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), up = clamp(position.y, 0.0, 1.0);
+            float side = up > 0.7 ? 0.8 : 0.3 + 0.7 * max(0.0, normal.x * 0.8 + normal.z * 0.6);
+            vLuP = uLuP * (0.4 + 0.6 * own) * side * mix(0.85, 0.2, sqrt(up));
+          }
+        #endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuP;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.02, 0.95, 0.46) * diffuseColor.g * 2.4 * vLuP;');
+    };
+    m.customProgramCacheKey = () => 'luPalm';
+    out.nightK = (k) => { if (prev) prev(k); u.value = k; };
+  }
+  // the night (the user's choice of 27. 12. 2026 on the Odločitve page, 664, B: a bluish white light, the road lit over its whole width, the pools
+  // still to be seen): the pools of js/render.js floodlights in a cool white, two and a half times as wide (8 half widths of the road: 46 m, so
+  // that those every 30 m run into each other) and three quarters as strong; the same poles, no mesh more
+  const LU_NIGHT = { col: 0xdee6ff, w: 8, k: 0.75, off: 0.2 };
+  // in front of the stands the light is their lamps' (js/render-vecer.js stands: narrow pools on the stand's half of the road): there a strip of the
+  // same white over the whole road and its verges, LU_STAND[0] of a pole's pool at its brightest by each pool and [1] between them, so that the main
+  // straight is as light as the rest of the lap. One mesh, one draw call, built when the lights first come on; none by day nor in the morning
+  const LU_STAND = [0.5, 0.36], LU_ACR = [-22, -15, -9.5, -5.7, 0, 5.7, 9.5, 15, 22], LU_ACK = [0, 0.2, 0.62, 0.92, 1, 0.92, 0.62, 0.2, 0];   // (across: metres from the road's middle, its share there)
+  function luStandLight(o) {
+    const T = API.T, prev = o.out.nightK, STEP = 4; let me = null;
+    const build = () => {
+      const V = typeof Render !== 'undefined' && Render.ext && Render.ext.vecer, P = V ? V.stands(o.out, T).pool : [], pos = [], col = [], idx = [], n = Math.round(T.len / STEP), W = LU_ACR.length; let last = -2;
+      const at = P.map(p => p[0] * T.ds);
+      for (let q = 0; q <= n; q++) {
+        const s = q * T.len / n, i = T.idx(s); let d = 1e9; for (const c of at) { const e = Math.abs(s - c) % T.len; d = Math.min(d, e, T.len - e); }
+        if (d > 30) continue;   // (the poles' light from there on)
+        const g = (d < 8 ? lerp(LU_STAND[0], LU_STAND[1], d / 8) : LU_STAND[1] * (1 - Math.min(1, (d - 8) / 22)));
+        for (let c = 0; c < W; c++) { const x = T.px[i] + T.nx[i] * LU_ACR[c], z = T.pz[i] + T.nz[i] * LU_ACR[c], v = g * LU_ACK[c]; pos.push(x, Math.max(T.hy[i], Math.abs(LU_ACR[c]) > T.w ? luTop(x, z) : 0) + 0.1, z); col.push(v, v, v); }
+        const b = pos.length / 3 - W; if (last === q - 1) for (let c = 0; c + 1 < W; c++) idx.push(b - W + c, b - W + c + 1, b + c, b - W + c + 1, b + c + 1, b + c);
+        last = q;
+      }
+      if (!idx.length) return false;
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(idx);
+      const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: LU_NIGHT.col, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.name = 'lusail stand light'; m.renderOrder = 1; o.root.add(m); return m;
+    };
+    o.out.nightK = (k) => { if (prev) prev(k); const e = 0.56 * LU_NIGHT.k * sstep(0.3, 0.4, k) * (0.6 + 0.4 * k); if (e > 0 && me === null) me = API.ownRnd(build); if (me) { me.visible = e > 0; me.material.opacity = e; } };
+  }
   function luLoneTrees({ root, exclPush, excluded, out }, st) {
     const tr = (API.T.def.sk || {}).tr || [], R = rng(9319), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
+    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); luPalmLight(mat, out); out.floodLook = LU_NIGHT;   // (matF: those farther off, not lit)
+    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), far ? matF : mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
     const old = [0, 1].map(() => ({ map: new Set(), gone: new Set() }));   // (the full ones' chunks as they were, 384 m: how many names they took)
     for (let k = 0; k + 1 < tr.length; k += 2) {
       const x = tr[k], z = tr[k + 1], kind = (k >> 1) % 7 === 3 ? 1 : 0, nn = nrNear(x, z), r1 = R(), r2 = R(), r3 = R();
@@ -273,11 +366,10 @@
     st.buildings++;
   }
 
-  // the buildings OSM draws as no rectangle (def.sk.bldo: [height, n, x, z, ...]: an L, wings round a court) by their own outline: its walls
+  // the buildings OSM draws as no rectangle (B, def.sk.bldo and, further out, bldof: [height, n, x, z, ...]: an L, wings round a court) by their own outline: its walls
   // straight up from the lowest ground under it, a flat roof over it (the outline cut into triangles), bands of windows on the walls long
   // enough for them (the taller ones), as the boxes'; the ground kept clear along its walls
-  function luOutlines({ scen, exclPush, CR }, st, fac, R, WALL, ROOF, GLASS) {
-    const B = (API.T.def.sk || {}).bldo || [];
+  function luOutlines({ scen, exclPush, CR }, st, fac, R, WALL, ROOF, GLASS, B) {
     for (let k = 0; k < B.length;) {
       const h = B[k], n = B[k + 1], P = []; for (let q = 0; q < n; q++) P.push([B[k + 2 + q * 2], B[k + 3 + q * 2]]); k += 2 + n * 2;
       let y = 1e9, cx = 0, cz = 0, ar = 0;
@@ -337,32 +429,262 @@
   // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes, those of no rectangle by their own outline: white, sand and stone-coloured
   // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the low roofs over OSM's sculptures (luCanopies), the palms and the lone
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
+  // the kerbs maroon and white, in slanting stripes half a metre wide (the photographs of 2016-2021; the shared ones red and white in 1 m blocks);
+  // one picture is 2 m of the kerb, its slant closing on itself
+  const LU_MAR = '#7d1a35';
+  // and on 16 m of it (LU_CURB pictures' lengths in one, the paint worn: round 5, by eye) the rubber that tyres leave along it, thickest by the
+  // track, scuffs across, chips in the paint down to the concrete and the dust in the outer corner
+  const LU_CURB = 8;
+  function luCurb() {
+    const W = 64, P = 256, H = P * LU_CURB, R = rng(9351), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#f1eee6'; x.fillRect(0, 0, W, H); x.fillStyle = LU_MAR;
+    for (let k = -1; k < 2 * LU_CURB + 1; k++) { const y = k * 128; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 48); x.lineTo(W, y + 112); x.lineTo(0, y + 64); x.fill(); }
+    const wrap = (y, h, f) => { f(y); if (y + h > H) f(y - H); if (y - h < 0) f(y + H); };   // (what runs over the picture's end goes on at its start)
+    for (let k = 0; k < 26 * LU_CURB; k++) {   // chips: bare concrete
+      const y = R() * H, u = R() * W, r = 0.8 + R() * R() * 3.4, h = r * (1.5 + 3 * R()); x.fillStyle = `rgba(150,145,135,${0.25 + 0.4 * R()})`;
+      wrap(y, h, (q) => { x.beginPath(); x.ellipse(u, q, r, h, 0.4 * (R() - 0.5), 0, 7); x.fill(); });
+    }
+    x.lineCap = 'round';
+    for (let k = 0; k < 7 * LU_CURB; k++) {   // rubber: long streaks along the kerb, bent off it at one end
+      const y = R() * H, h = 90 + R() * 330, u = W * (0.04 + 0.8 * R() * R()), v = u + W * (R() - 0.35) * 0.3; x.strokeStyle = `rgba(22,20,22,${0.07 + 0.17 * R()})`; x.lineWidth = 3 + R() * 9;
+      wrap(y, h, (q) => { x.beginPath(); x.moveTo(u, q); x.quadraticCurveTo(u, q + h * 0.6, v, q + h); x.stroke(); });
+    }
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(20,18,20,0.2)'); g.addColorStop(0.35, 'rgba(20,18,20,0.03)'); g.addColorStop(0.7, 'rgba(120,100,70,0.05)'); g.addColorStop(1, 'rgba(110,92,62,0.4)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / LU_CURB); t.anisotropy = 4; t.userData = { luCurb: true }; return t;
+  }
+  // the dust and the sun on all that lies flat and is painted by vertex colours alone (the pit building's and the houses' roofs, the stands' steps,
+  // the walls' tops, the white lines): faint blotches of sand and a fine grain; on what stands upright and is pale and bare (houses, end walls,
+  // the concrete barrier) faint runs of dust from the top down, a grey foot and a joint every 5 m (round 8, by eye). All that is coloured or dark left clean. In the shader, no extra draw
+  function luFlat(m) {
+    if (!m || m.userData.luFlat) return; m.userData.luFlat = true;
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW, vLuU; varying float vLuD, vLuN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvec3 luP = (modelMatrix * vec4(transformed, 1.0)).xyz; vLuW = luP.xz; vLuU = vec2(dot(luP.xz, vec2(-normal.z, normal.x)), luP.y); vLuD = -mvPosition.z; vLuN = normal.y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuN; varying vec2 vLuU;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        if (vLuN > 0.9 && min(diffuseColor.r, diffuseColor.g) > 0.25) {
+          vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
+          float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 1.3 + 1.9);
+          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
+          diffuseColor.rgb = c * (1.0 - pale * 0.05 * near * n2);
+        } else if (abs(vLuN) < 0.2 && vLuD < 260.0) {
+          vec3 c = diffuseColor.rgb; float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), k = smoothstep(0.42, 0.6, lo) * (1.0 - smoothstep(0.16, 0.3, hi - lo)) * (1.0 - smoothstep(120.0, 260.0, vLuD));
+          if (k > 0.0) {
+            float a = luNoise(vec2(vLuU.x * 1.7, vLuU.y * 0.16)), b = luNoise(vLuU * vec2(0.22, 0.4) + 3.0), j = abs(fract(vLuU.x * 0.2) - 0.5) * 5.0;
+            float w = 0.03 + vLuD * 0.0012, line = (1.0 - smoothstep(w, w * 2.0, j)) * (1.0 - smoothstep(50.0, 110.0, vLuD));
+            diffuseColor.rgb = mix(c, c * vec3(0.9, 0.85, 0.75), k * (0.25 * b + 0.75 * smoothstep(0.45, 0.95, a))) * (1.0 - 0.16 * k * line);
+          }
+        }`);
+    };
+    m.customProgramCacheKey = () => 'luFlat'; m.needsUpdate = true;
+  }
+  // the run-offs' asphalt a shade paler and warmer than the track (round 8; the photographs from the air show it so: the track alone was laid anew): the
+  // shared builder's own pieces, their vertex colours in place
+  function luRunoff(root, tex) {
+    let n = 0;
+    root.traverse((o) => { const c = o.isMesh && o.material.map === tex.asphalt && !o.material.transparent && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 1.02) + Math.abs(c.getY(0) - 1.02) + Math.abs(c.getZ(0) - 1.04) > 0.01) return;
+      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.27, c.getY(k) * 1.23, c.getZ(k) * 1.14); c.needsUpdate = true; n++; });
+    return n;
+  }
+  // the camps' cloths (js/world.js campLot, its tents in every full colour there is): white, cream and sand, some in maroon, as a winter camp in the
+  // desert here (by eye); each piece keeps its own light and shade. In the scenery's vertices, before anything of this file stands in them
+  const LU_CLOTH = [[[0.94, 0.48, 0.12], [0.87, 0.78, 0.61]], [[0.18, 0.6, 0.28], [0.85, 0.81, 0.71]], [[0.18, 0.39, 0.79], [0.93, 0.92, 0.88]], [[0.85, 0.15, 0.16], [0.52, 0.15, 0.24]], [[0.94, 0.76, 0.18], [0.92, 0.87, 0.74]], [[0.54, 0.23, 0.55], [0.72, 0.66, 0.57]], [[0.13, 0.52, 0.56], [0.9, 0.89, 0.84]]]
+    .map(([a, b]) => { const m = Math.max(...a); return [a.map(v => v / m), b, m]; });
+  function luCamps({ scen, out }) {
+    let n = 0;
+    for (const [x, z, rot] of out.lots || []) { const c = Math.cos(rot), s = Math.sin(rot);
+      for (const g of scen.map.values()) { const P = g.P, C = g.C; if (C.length !== P.length) continue;
+        for (let k = 0; k < P.length; k += 3) { const dx = P[k] - x, dz = P[k + 2] - z; if (Math.abs(dx * c + dz * s) > 8.6 || Math.abs(dz * c - dx * s) > 8.6) continue;
+          const hi = Math.max(C[k], C[k + 1], C[k + 2]); if (hi - Math.min(C[k], C[k + 1], C[k + 2]) < 0.45 * hi) continue;
+          let q = null, best = 0.2; for (const e of LU_CLOTH) { const d = Math.hypot(C[k] / hi - e[0][0], C[k + 1] / hi - e[0][1], C[k + 2] / hi - e[0][2]); if (d < best) { best = d; q = e; } }
+          if (!q) continue;
+          for (let e = 0; e < 3; e++) C[k + e] = Math.min(1, q[1][e] * hi / q[2]); n++; } } }
+    return n;
+  }
+  // the green band along the run-offs (the shared builder's, 6 mm over the asphalt): its own material, drawn a little nearer (else the asphalt's
+  // wide pieces show through it in stripes), the paint worn to the asphalt in specks and long scuffs and dusted (by eye); same meshes, no extra draw. Where the run-off runs out the band ends cut across
+  // (round 8): its pieces narrower than 1.1 m, a horn a few metres long, drawn no more (their corners in one point)
+  function luGreen(root) {
+    let mat = null;
+    root.traverse((o) => {
+      const c = o.isMesh && !o.material.map && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 0.22) + Math.abs(c.getY(0) - 0.55) + Math.abs(c.getZ(0) - 0.32) > 0.01) return;
+      if (!mat) {
+        mat = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })); mat.userData.wet = mat.userData.luFlat = true;   // (luFlat: its own dust, not the roofs')
+        mat.onBeforeCompile = (sh) => {
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+            {
+              float n1 = luNoise(vLuW * 0.12 + 5.0), n2 = luNoise(vLuW * 1.1 + 2.0), n3 = luNoise(vLuW * 9.0 + 7.0), near = 1.0 - smoothstep(40.0, 110.0, vLuD);
+              float w = smoothstep(0.42, 0.72, n1 * 0.4 + n2 * 0.35 + mix(0.5, n3, near) * 0.25);
+              diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.2 * n2), diffuse * vec3(0.3, 0.3, 0.3), 0.14 + 0.56 * w);
+            }`);
+        };
+        mat.customProgramCacheKey = () => 'luGreen';
+      }
+      o.material = mat;
+      const p = o.geometry.attributes.position, d = (a, b) => Math.hypot(p.getX(a) - p.getX(b), p.getZ(a) - p.getZ(b));
+      for (let k = 0; k + 5 < p.count; k += 6) {   // (GB.quadO: a b c, a c d, or turned over a c b, a d c; a-b and d-c across the band)
+        const t = d(k + 1, k + 5) < 1e-4, b = t ? k + 2 : k + 1, c = t ? k + 1 : k + 2, e = t ? k + 4 : k + 5;
+        if (Math.min(d(k, b), d(c, e)) < 1.1) for (let q = 1; q < 6; q++) p.setXYZ(k + q, p.getX(k), p.getY(k), p.getZ(k));
+      }
+      p.needsUpdate = true;
+    });
+  }
+  // the kerbs' ends (round 7, by eye): bare concrete that runs down to the verge over the next sample and narrows towards the track, not cut square
+  function luKerbEnds({ scen, out }) {
+    const T = API.T, N = T.N, w = T.w, C = [0.62, 0.6, 0.55], D = [0.5, 0.485, 0.44], kerb = [0, 1].map(h => {
+      if (T.kerbLR || T.curbS) return (T.kerbLR || T.curbS)[h];
+      const a = new Uint8Array(N); for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; if ((h ? 1 : -1) * k > 0 || Math.abs(k) > 1 / 70) a[i] = 1; } return a; });
+    let n = 0;
+    for (const side of [-1, 1]) { const K = kerb[side > 0 ? 1 : 0], at = (i, o, y) => { const b = T.bank ? API.nrBankY(i, side * o) : 0; return [T.px[i] + T.nx[i] * side * o, T.hy[i] + y + b, T.pz[i] + T.nz[i] * side * o]; };
+      for (let i = 0; i < N; i++) for (const d of [-1, 1]) { const j = (i + d + N) % N; if (!K[i] || K[j]) continue;
+        const V = API.rbVerge(j, side), vy = (o) => { let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return Math.max(0.03, a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.012); };
+        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], B = [w, w + 0.1, w + 0.42, w + 0.5].map(o => [o, vy(o)]), g = scen.get(T.px[i], T.pz[i]);
+        for (let q = 0; q < 3; q++) { const c = q === 1 ? C : D; g.quadUp(at(i, ...A[q]), at(i, ...A[q + 1]), at(j, ...B[q + 1]), at(j, ...B[q]), [c, c, c, c]); }
+        n++; } }
+    return n;
+  }
+  // what stands on the flat roofs near the track and breaks up the blank end walls (round 7, by eye; OSM gives outlines alone): a parapet round
+  // the roof, a few cooling units with a darker fan side, a door and a window on an end without a band of windows
+  function luRoof(g, x, z, L, W, rot, y0, y1, wall, R, ends) {
+    const c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => [x + a * c - b * s, z + a * s + b * c], P = wall.map(v => Math.min(1, v * 1.02)), IN = wall.map(v => v * 0.8);
+    for (const e of [-1, 1]) { const [ax, az] = at(0, e * (W / 2 - 0.14)), [bx, bz] = at(e * (L / 2 - 0.14), 0); box(g, ax, y1 - 0.05, az, L, 0.5, 0.28, rot, IN, P); box(g, bx, y1 - 0.05, bz, 0.28, 0.5, W - 0.56, rot, IN, P); }
+    const n = Math.min(5, 1 + Math.floor(L * W / 160)), b0 = (R() - 0.5) * (W - 5) * 0.6;
+    for (let k = 0; k < n; k++) { const [ux, uz] = at((k + 0.5) / n * (L - 4) - (L - 4) / 2 + (R() - 0.5) * 1.6, W > 6 ? b0 + (R() - 0.5) * 0.8 : 0), h = 0.8 + R() * 0.5; box(g, ux, y1, uz, 1.5 + R() * 1.3, h, 1.1 + R() * 0.5, rot, [0.6, 0.61, 0.61], [0.74, 0.75, 0.75]); }
+    if (!ends || W < 5) return;
+    for (const e of [-1, 1]) { const q = (b, w, a0, a1, col) => { const o = e * (L / 2 + 0.03), [ax, az] = at(o, b - w / 2), [bx, bz] = at(o, b + w / 2); g.quadO([ax, a0, az], [bx, a0, bz], [bx, a1, bz], [ax, a1, az], col, [x, (a0 + a1) / 2, z]); };
+      q(-W * 0.2, 1.2, y0, y0 + 2.2, [0.4, 0.42, 0.43]); q(W * 0.2, 1.6, y0 + 1, y0 + 2.2, [0.26, 0.31, 0.36]); }
+  }
+  // the paint of the photographs: the concrete walls' tops in maroon and white blocks 4 m long, the length of a board on them; white lines across
+  // the artificial grass on the stand's side of the main straight. All of it in the scenery's own chunks: no draw call of its own
+  function luPaint({ scen, root, out, matV }) {
+    const T = API.T, N = T.N, M = [0.36, 0.06, 0.13], W = [0.93, 0.93, 0.91], at = (i, side, o, y) => { const k = (i + N) % N; return [T.px[k] + T.nx[k] * side * o, T.hy[k] + y, T.pz[k] + T.nz[k] * side * o]; };
+    for (const side of [-1, 1]) { const bar = side > 0 ? T.br : T.bl;
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (out.barKind(i, side) !== 1 || out.barKind(j, side) !== 1) continue;
+        const c = Math.floor(i / 2) % 2 ? W : M, a = at(i, side, bar[i] + 0.11, 1.115);
+        scen.get(a[0], a[2]).quadUp(a, at(i, side, bar[i] + 0.46, 1.115), at(j, side, bar[j] + 0.46, 1.115), at(j, side, bar[j] + 0.11, 1.115), [c, c, c, c]); } }
+    for (let s = -280; s <= 350; s += 16) {   // (every second row of the grid; the spacing by eye from the photographs)
+      const i = T.idx(T.startS + s), k = (i + N) % N, V = API.rbVerge(k, -1), y = (o) => { let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.02; };
+      const tx = T.nz[k] * 0.09, tz = -T.nx[k] * 0.09, O = [T.w + 0.05, T.w + 1.5, T.w + 3.5, T.w + 6.5];
+      for (let q = 0; q < 3; q++) { const a = at(k, -1, O[q], y(O[q])), b = at(k, -1, O[q + 1], y(O[q + 1])), sh = (p, d) => [p[0] + tx * d, p[1], p[2] + tz * d]; scen.get(a[0], a[2]).quadUp(sh(a, -1), sh(b, -1), sh(b, 1), sh(a, 1), [W, W, W, W]); }
+    }
+    root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = true; });   // (Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
+    luFlat(matV); root.traverse((o) => { const m = o.material; if (m && m.isMeshLambertMaterial && !m.map && m.vertexColors && !m.transparent && !o.isInstancedMesh) luFlat(m); });
+  }
+  // the small marks on the verge and the run-offs (round 3): the artificial grass in strips along the track, every second a shade paler; on the
+  // run-offs' asphalt the lanes it was laid in, the tyre marks of cars that ran wide and the sand blown in along the barrier. Soft-edged,
+  // see-through, in a few pieces of the lap (LU_PART m), each a single draw; only the drawing, the grip is Core's. By eye, no photograph
+  // shows them near enough to measure (docs/proge/lusail.md)
+  const LU_PART = 900;
+  function luMarks({ root }) {
+    const T = API.T, N = T.N, ds = T.ds, R = rng(9341), W = (i) => ((i % N) + N) % N, cells = new Map(), st = { marks: 0, sand: 0 };
+    const vt = (c, i, q, y, col, a) => { const k = W(i), b = T.bank ? API.nrBankY(k, q) : 0; c.P.push(T.px[k] + T.nx[k] * q, T.hy[k] + y + b, T.pz[k] + T.nz[k] * q); c.C.push(col[0], col[1], col[2], a); return c.P.length / 3 - 1; };
+    // a ribbon: rows of [sample, [[offset, height, alpha]...]], from the track outwards; a new piece of the lap begins with the last row again
+    const ribbon = (rows, side, col) => {
+      let p = null, pr = null, pc = null;
+      for (const r of rows) {
+        const key = Math.floor(W(r[0]) * ds / LU_PART); let c = cells.get(key); if (!c) cells.set(key, c = { P: [], C: [], I: [] });
+        const put = (e) => e[1].map(([o, y, a]) => vt(c, e[0], side * o, y, col, a));
+        if (pr && pc !== c) p = put(pr);
+        const ids = put(r);
+        if (p) for (let q = 0; q + 1 < ids.length; q++) { const A = p[q], B = p[q + 1], C = ids[q + 1], D = ids[q]; if (side > 0) c.I.push(A, B, C, A, C, D); else c.I.push(A, C, B, A, D, C); }
+        p = ids; pr = r; pc = c;
+      }
+    };
+    const DARK = [0.05, 0.05, 0.055], PALE = [0.62, 0.62, 0.42], LANE = [0.1, 0.1, 0.11], SAND = [0.74, 0.67, 0.52];
+    for (const side of [-1, 1]) {
+      const bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL, inn = T.w + T.curbW, nT = Math.max(1, Math.round(14 / ds));
+      const V = []; for (let i = 0; i < N; i++) V.push(API.rbVerge(i, side));
+      const vy = (i, o) => { const v = V[W(i)]; let q = 1; while (q < v.length - 1 && o > v[q][0]) q++; const a = v[q - 1], b = v[q]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1); };
+      // the run-off's outer edge and its height there, as the shared builder draws them (roTaper)
+      const rob = API.roRob(flag, bar, T.w + 0.15, nT, Math.round(API.rbLook.lusail.roMehko / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028);
+      for (let i = 0; i < N; i++) { if (!flag[i]) continue; out[i] = Math.max(inn + 0.1, rob[i]); hO[i] = Math.max(0.028, vy(i, out[i]) + 0.03); }
+      for (let q = 0; q < 2 * N; q++) { const i = q % N, j = W(i + 1), a = N - 1 - i, b = W(a - 1); if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }
+      const ry = (i, o) => { const k = W(i), a = Math.min(T.w, inn); return 0.04 + (hO[k] - 0.028) * clamp((o - a) / (out[k] - a || 1), 0, 1); };
+      // stretches of samples where ok holds, as lists (the lap's seam cut)
+      const runs = (ok, f) => { let a = -1; for (let i = 0; i <= N; i++) { const y = i < N && ok(i); if (y && a < 0) a = i; if (!y && a >= 0) { if (i - a > 3) f(a, i - 1); a = -1; } } };
+      const every = (a, b) => { const l = []; for (let i = a; i < b; i += 2) l.push(i); l.push(b); return l; };   // (the soft bands and marks on every second sample: half the triangles, the same picture)
+      const band = (ok, o0, o1, y, col, al) => runs(ok, (a, b) => { const rows = []; for (const i of every(a, b)) { const e = Math.min(1, (i - a) / 3, (b - i) / 3) * al; rows.push([i, [[o0, y(i, o0), e], [o1, y(i, o1), e]]]); } ribbon(rows, side, col); });
+      for (const o of [2.2, 10.2, 18.2]) band((i) => !flag[i] && !flag[W(i + 1)] && !flag[W(i - 1)] && bar[i] - 2.4 > T.w + o + 4, T.w + o, T.w + o + 4, (i, q) => vy(i, q) + 0.018, PALE, 0.06);
+      for (const o of [3.4, 11.4, 19.4]) band((i) => flag[i] && out[i] > inn + o + 4.2, inn + o, inn + o + 4, ry, LANE, 0.1);
+      runs((i) => flag[i] && out[i] > inn + 1.5, (a, b) => {
+        const rows = []; for (const i of every(a, b)) { const s = i * ds, w = Math.min(out[i] - inn - 0.4, 0.6 + 4.4 * luWave(s, side) * (0.6 + 0.4 * Math.sin(s * 0.9))), e = Math.min(1, (i - a) / 4, (b - i) / 4), O = out[i]; rows.push([i, [[O - w, ry(i, O - w), 0], [O - w * 0.35, ry(i, O - w * 0.35), 0.42 * e], [O, ry(i, O), 0.85 * e]]]); }
+        ribbon(rows, side, SAND); st.sand++;
+        const len = (b - a) * ds; if (len < 40) return;
+        for (let s = 6 + R() * 14; s < len - 24; s += 16 + R() * 44) {
+          const L = Math.min(len - s - 4, 34 + R() * 44), n = Math.max(4, Math.round(L / ds)), i0 = a + Math.round(s / ds), back = R() < 0.6, deep = Math.min(L * 0.11, 2 + R() * 7), al = 0.25 + R() * 0.3;   // (back: it comes back onto the track; else it runs out and stops)
+          const lat = (t) => back ? inn - 0.4 + deep * Math.sin(Math.PI * t) : inn - 0.4 + deep * t * (0.6 + 0.4 * t);
+          for (const h of [0, 1.55]) { let rows = []; const end = () => { if (rows.length > 3) ribbon(rows, side, DARK); rows = []; };
+            for (const q of every(0, n)) { const i = i0 + q, t = q / n, o = lat(t) + h, e = Math.min(1, t * 5, (1 - t) * (back ? 5 : 9)) * al; if (i > b || o < inn + 0.2 || o > out[i] - 0.5) { end(); continue; }
+              rows.push([i, [[o - 0.2, ry(i, o - 0.2) + 0.004, 0], [o, ry(i, o) + 0.004, 1.3 * e], [o + 0.2, ry(i, o + 0.2) + 0.004, 0]]]); }
+            end(); }
+          st.marks++;
+        }
+      });
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    mat.userData.wet = true;   // (Render: darker in the rain, as the asphalt under it)
+    for (const c of cells.values()) {
+      if (!c.I.length) continue;
+      const g = new THREE.BufferGeometry(), n = new Float32Array(c.P.length); for (let k = 1; k < n.length; k += 3) n[k] = 1;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(c.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.C, 4));
+      g.setIndex(c.I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'lusail marks'; m.receiveShadow = true; m.renderOrder = 0.4; m.matrixAutoUpdate = false; root.add(m); st.verts = (st.verts || 0) + c.P.length / 3;
+    }
+    return st;
+  }
   function luExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
+    out.wearBare = () => true;   // (js/world.js, roadWear: no patches nor sealed cracks on the asphalt of 2023, only the racing line's rubber)
+    out.wearGum = 1.6;   // (and that rubber laid down more strongly where the cars brake and turn, the straights nearly as pale as before: on an even new asphalt it is all there is to see)
+    st.cloth = luCamps(o); st.runoffs = luRunoff(root, tex);
     luRoads(o, st);
     luPaddock(o, st, fac);
-    const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
-    for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)];
+    luGreen(root); luPaint(o); st.kerbEnds = luKerbEnds(o);
+    st.marks = luMarks(o);
+    const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
+    const RR = rng(9371), boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
+      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)], wall = WALL[Math.floor(R() * 3)];
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
+      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wall, ROOF[Math.floor(R() * 2)], true);
+      if (!far) luRoof(scen.get(x, z), x, z, L, W, rot, y, y + h, wall, RR, W < 14 || h < 5);
       if (h >= 5) for (const sg of [-1, 1]) {   // (the long walls; the ends too where they are long enough for windows)
         luBand(fac, x - s * sg * (W / 2 + 0.03), z + c * sg * (W / 2 + 0.03), c, s, L / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
         if (W >= 14) luBand(fac, x + c * sg * (L / 2 + 0.03), z + s * sg * (L / 2 + 0.03), -s, c, W / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
       }
-      exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
-    }
-    luOutlines(o, st, fac, R, WALL, ROOF, GLASS);
+      st.buildings++;
+      if (!far) { exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); continue; }
+      const m = Math.max(1, Math.ceil(L / W)), l = L / m, r = Math.hypot(l, W) / 2 + 1;
+      for (let q = 0; q < m; q++) { const t = (q + 0.5) * l - L / 2; exclPush(x + c * t, z + s * t, r); CR.avoid(x + c * t, z + s * t, r); }
+    } };
+    boxes(sk.bld || [], R);
+    luOutlines(o, st, fac, R, WALL, ROOF, GLASS, sk.bldo || []);
     luCanopies(o, st);
+    const RF = rng(9323);   // (the buildings 60-140 m out: their colours on their own numbers, the others' as they were)
+    boxes(sk.bldf || [], RF, true); luOutlines(o, st, fac, RF, WALL, ROOF, GLASS, sk.bldof || []);
     if (!fac.empty) { const m = new THREE.Mesh(fac.geometry(), new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail glass fronts'; root.add(m); }
-    luLoneTrees(o, st);
+    luLoneTrees(o, st); luStandLight(o);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, luFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 
+  // the artificial grass between the asphalt and the fence (LK.verge: the verge's vertex colours): laid there against the blowing sand, which
+  // gathers on its outer edge, a strip of ~0.4-2.6 m by the fence, wider and narrower along the track
+  const LU_TURF = [0.5, 0.78, 0.8], luWave = (s, side) => 0.5 + 0.22 * Math.sin(s * 0.061 + side) + 0.17 * Math.sin(s * 0.173 + 2.1 * side) + 0.11 * Math.sin(s * 0.41 + 4 * side);
+  function luVerge(cols, pr, nb, i, side) {
+    const T = API.T, bar = side > 0 ? T.br[i] : T.bl[i], g = cols[cols.length - 1], w = 0.4 + 2.2 * luWave(i * T.ds, side);
+    for (let k = 1; k <= nb + 1; k++) {
+      const t = k > nb ? 0.85 : Math.min(1, Math.max(0, (pr[k][0] - (bar - w)) / w)) * 0.8; if (!t) continue;
+      cols[k] = cols[k].map((v, q) => lerp(v, g[q], t));
+    }
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
-      pitBox: [-290, 100, 1], mow: 0.25,   // (the pit building on the right of the main straight; the green verges by the track artificial, no mowing stripes to speak of; no farms in the desert)
+      pitBox: [-290, 100, 1], vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
+      curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.1, 0.32, 0.2], top: 4.2, post: [0.22, 0.35, 0.27] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link and its posts green as in the 2013 photograph, 721 B, 28. 12.)
+      wear: [-1e9, 1e9, 0], roTaper: [14, 10], roMehko: 10, pasOdmik: true,   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       flags: { stand: [{ qa: 0.8, tm: 0.2 }, { qa: 0.7, tm: 0.2, rb: 0.1 }], ga: { qa: 0.75, tm: 0.25 }, camp: { qa: 0.85, tm: 0.15 }, pole: 'qa', podium: 'qa' },
       vid: [], poles: [-280, 115, -1], runoff: ['LUSAIL', 'QATAR', 'DOHA'], gbEase: 12, kerbMin: 8, straight: [-560, -320, -1],

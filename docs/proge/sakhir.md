@@ -9,7 +9,7 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - **Okolica (do ~60 m od ceste):** puščava spomladi: bled pesek, temnejši grušč in kamenje v lisah, svetlejši nanosi peska; zalite zelene trate ob tribunah, stavbah in ob treh ribnikih na notranji strani kroga (OSM), sivo prašna parkirišča in padok. Datljeve palme ob cestah, parkiriščih in stavbah, kjer jih ima OSM (308), mlada drevesa, posajena v pesek dirkališča, in puščavsko grmičevje (po rabi tal in višini krošenj); kamele v puščavi. Osem tribun iz obrisov OSM, vse pod belimi šotorskimi strehami: SAKHIR (glavna, ob ciljni ravnini nasproti boksov), AWALI (pred 1. ovinkom), ZALLAQ, RIFFA in MANAMA (ob 2. in 3. ovinku), MUHARRAQ (za stezo za pospeševanje desno ob ravnini po 10. ovinku), ISA TOWN in HAMAD TOWN (ob dolgi ravnini pred 14. ovinkom). Dolga stavba boksov, okrogel stolp v padoku desno pred 1. ovinkom (preprost, brez podobe pravega), 126 visokih stebrov reflektorjev ob progi (OSM; kjer so naše izletne cone širše od pravih, stojijo za ograjo), servisne ceste in asfalt drugih postavitev dirkališča s stezo za pospeševanje (OSM) kot preproste asfaltne ceste na terenu; stavbe ob progi iz OSM kot preproste ometane hale z ravnimi strehami. Zastave Bahrajna na drogovih in na strehi glavne tribune, TV stolpi, transparenti samo z imeni krajev (SAKHIR, BAHRAIN, MANAMA, AWALI, ZALLAQ, RIFFA, ISA TOWN, HAMAD TOWN, MUHARRAQ, START · FINISH), redarji, snemalci, mehaniki in redke mirne skupine gledalcev, kot na drugih pravih progah. Popoldansko sonce z zahoda v suhi meglici; dežja skoraj ni.
 - **Dlje od ceste** (poceni za telefon): teren iz višin s pustimi griči, puščava s peskom in gruščem po rabi tal, ravno obzorje puščave (najvišji teren v obročih okoli dirkališča: nizki grebeni in hrib na jugu, mesta na severu).
 - **Imena:** samo zemljepisna (kraj, država, glavno mesto in mesta na otoku) in opisna. Imena dirkališča, tribun, stolpa, podjetij, sponzorjev in prireditev v igri ni (tudi ne imen tribun in stavb iz OSM).
-- **Stranske ceste** (Realizem E, `docs/realizem/paket-e.md`, »E, stranske ceste na progah skupine 569e«): 26 servisnih cest iz OpenStreetMap (prenos 17. 11. 2026, `def.stranske`) se priključi na progo, samo za videz do ~60 m: trak asfalta skozi odprtino v ograji (na koncu zbledi v pesek), čez odprtino vrsta oranžnih stebričkov; nevidna ograja, model proge in vožnja ostanejo. Talnih črt ni (servisne ceste jih ne dobijo; Bahrajn nima vrstice v tabeli črt). Druge postavitve dirkališča (`highway=raceway`) niso stranske ceste; servisne ceste dlje od proge ostanejo preproste asfaltne površine na terenu (kjer bi segle na trak stranske ceste, odpadejo). Izpuščene so dve cesti po izletni coni (1816 m desno, 4727 m levo) in ena brez odprtine v ograji (1680 m desno).
+- **Stranske ceste** (Realizem E, `docs/realizem/paket-e.md`, »E, stranske ceste na progah skupine 569e«): 26 servisnih cest iz OpenStreetMap (prenos 17. 11. 2026, `def.stranske`) se priključi na progo, samo za videz do ~60 m: trak asfalta skozi odprtino v ograji (na koncu zbledi v pesek), čez odprtino vrsta oranžnih stebričkov; nevidna ograja, model proge in vožnja ostanejo. Talnih črt ni (servisne ceste jih ne dobijo; Bahrajn ima v tabeli črt od 25. 12. 2026 vrstico brez vira, ki slike ne spremeni). Druge postavitve dirkališča (`highway=raceway`) niso stranske ceste; servisne ceste dlje od proge ostanejo preproste asfaltne površine na terenu (kjer bi segle na trak stranske ceste, odpadejo). Izpuščene so dve cesti po izletni coni (1816 m desno, 4727 m levo) in ena brez odprtine v ograji (1680 m desno).
 - **Približki:** vogali v vozliščih OSM so zaobljeni (Gauss 5 m); v 10. ovinku ima OSM okoli temena le nekaj vozlišč, zato bi bil na naši črti ožji (polmer ~10 m) od lasnice 1. ovinka, ki je v resnici najpočasnejši ovinek kroga: njegova ukrivljenost je zglajena (Gauss 12 m, skupni zavoj in oba konca ostaneta, črta se premakne največ 3,7 m: `smooth_bend` v `tools/sakhir/build.py`, kot pri Tuzli), polmer na sredini ceste je ~15 m. Ciljna ravnina je poravnana, strmine so omejene na 4,5 % (naša zglajena cesta 4,7 %); višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m), grbine ograj, tribun in nasipov ob cesti so odstranjene; višine stavb so ocenjene, kjer jih OSM nima; mlada drevesa in grmi so po rabi tal, palme po OSM. Naše izletne cone so ponekod širše od pravih: tri stavbe iz OSM, ki bi stale v njih, so izpuščene. Zavitost na naši zglajeni črti je ~264 °/km.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/sakhir/config.json`) in `tools/sakhir/build.py`.
 - **Test:** `tests/sakhir.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, lasnica 1. ovinka najožja, zglajeni 10. ovinek, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, stavba boksov in stolp, stavbe, servisne ceste in steza za pospeševanje, stebri reflektorjev, ulične svetilke, betonski zidovi ob progi, palme, ribniki, imena, dirka v suhem in v dežju).
@@ -61,7 +61,7 @@ Samo videz. Os, širina ceste, ograje, trki, podlaga in fizika so enaki. Popis: 
 
 Dež in noč sta pregledana samo na izbranih mestih (noč pri 700, 2400 in 3600 m). Slike, levo prej, desno potem, pri 400, 1000, 3000 in 3200 m: `docs/slike/realizem/sakhir-b316.webp`.
 
-**Odločeno 23. 12. 2026 (`sakhir-prod` B, prod po zemljevidu; najdba 6):** v izteku na zunanji strani ovinka 4 je narisan prod po obrisu iz OSM (w881756724, `natural=shingle`): levo pri 1382–1434 m (izmerjeno na osi igre), od 16,7 m od osi do 0,7 m pred ograjo (`def.sk.prod`, `skProd` v `js/world-sakhir.js`; podatki `tools/sakhir/sakhir.json`). **Samo videz:** iztek se vozi kot prej (asfalt, `runoffTarmac`); os, širina in oprijem so nespremenjeni, kar preverja `tests/sakhir.test.js`. Prej zapisani oznaki (w881756727, w881756726) sta bili napačni: ta dva nasipa sta 93–300 m od te postavitve. Drugega kosa (1440–1470 m L) znotraj ograje v OSM ni; tam je za ograjo pesek (w1487574426), ki je že puščava. Isti obris peska pa pri 1292–1336 m sega znotraj leve ograje (21–32 m od osi; v igri asfalt): vprašanje `sakhir-prod-oprijem` 3.
+**Odločeno 23. 12. 2026 (`sakhir-prod` B, prod po zemljevidu; najdba 6):** v izteku na zunanji strani ovinka 4 je narisan prod po obrisu iz OSM (w881756724, `natural=shingle`): levo pri 1382–1434 m (izmerjeno na osi igre), od 16,7 m od osi do 0,7 m pred ograjo (`def.sk.prod`, `skProd` v `js/world-sakhir.js`; podatki `tools/sakhir/sakhir.json`). Do 24. 12. je bil samo videz (iztek se je vozil kot asfalt, `runoffTarmac`); os in širina sta nespremenjeni. Prej zapisani oznaki (w881756727, w881756726) sta bili napačni: ta dva nasipa sta 93–300 m od te postavitve. Drugega kosa (1440–1470 m L) znotraj ograje v OSM ni; tam je za ograjo pesek (w1487574426), ki je že puščava. Isti obris peska pa pri 1292–1336 m sega znotraj leve ograje (21–32 m od osi; v igri asfalt): vprašanje `sakhir-prod-oprijem` 3.
 
 **Ostane:**
 - Najdba 10 (cesta 5–13 m pod modelom GLO-30 pri 3400–4200 m) ne drži: glej B379 spodaj.
@@ -85,13 +85,155 @@ Samo videz; os, širina ceste, ograje, trki, podlaga in fizika so enaki. Ves kro
 - Črta proge: povprečno 1,3 m od OSM, največ 9,2 m.
 - Višine: na 54 mestih je razlika do GLO-30 največ 1,2 m, razen na ciljni ravnini (do 3,2 m pri 5300–100 m), kjer model šteje tribuni in stavbo boksov. Pri 3400–4200 m je največ 0,7 m, zato najdba 10 iz B316 odpade. (Višine v igri so narejene iz istega modela: primerjava pokaže samo, da pri izdelavi ni nastala napaka.)
 
-**Odprto (vprašanja `sakhir-prod-oprijem` v `docs/vprasanja.md`):** 1. ali naj se prod pri ovinku 4 tudi vozi kot prod (sprememba oprijema v izteku); 2. v OSM je desno pri 2410–2441 m, 18–44 m od osi, pesek (w1359423141, `natural=sand`) znotraj ograje, v igri je asfalt; 3. v OSM je levo pri 1292–1336 m, 21–32 m od osi, pesek (w1487574426, `natural=sand`) znotraj leve ograje, v igri je asfalt.
+**Odločeno 24. 12. 2026 (`sakhir-prod-oprijem` 1, »Vozi se kot po produ«; izrecna izjema od pravila o fiziki, samo za ta pas; B678):** narisani pas se vozi kot prod. Obstoječi mehanizem `def.sand` (kot Bathurst) in obstoječe vrednosti za prod (`CSSURF`, površina 3: oprijem 0,58, pogon 0,85, upor 1,0 + 0,05 v); nič novih vrednosti, enačbe enake; prah, zvok, sledi in tekmeci sledijo površini 3 kot drugje. `def.sand` nosi isti obris kot `def.sk.prod` (levo 1384–1432 m, od 16,7 m od osi do 0,7 m pred ograjo: peto število vnosa); `sandOwn: true` pove, da pas riše proga sama (videz nespremenjen, posnetka pred/po 0 % razlike). Ujemanje z narisanim pasom: rob do 0,10 m; edina sprememba površin na krogu je asfalt izteka → prod znotraj pasu. Skupni datoteki (`js/core.js`, `js/world-rbring.js`) samo z neobveznima poljema: Bathurst, Zandvoort in Spa so bitno enaki (polja proge, mreža površin, dirka).
+- Preverjeno (`tests/sakhir.test.js`): dirki 13 avtov (suho, dež) sta pred in po bitno enaki, noben avto ne stopi na prod; šest tekmecev, postavljenih v pas, pride nazaj na progo v 4–10 s; igralec iz sredine pasu izpelje v 3,7–4,4 s; pri 40 m/s naravnost v iztek ostane znotraj ograje in se vrne v 5,3 s. Čas kroga po idealni liniji je enak (solo krog bitno enak: pas je vsaj 8 m za robnikom).
+- **Rekordi in medalje: nič se ne spremeni, `recId` ostane.** Vožnja po progi in robnikih je bitno enaka, pas kaznuje samo izlet daleč s proge, zato so stari časi in duhovi primerljivi; rekordi niso izbrisani.
 
-Prod, levo prej, desno potem (1390 m): `docs/slike/realizem/sakhir-prod.webp`. Noč in dež pregledana pri 1390 m. Obremenitev s prodom (telefon, NIZKA): 181 klicev risanja (največ 202), 368 tisoč oglišč (največ 429 tisoč); v mejah `tests/golden/perf.json`.
+**Odprto (vprašanja `sakhir-prod-oprijem` v `docs/vprasanja.md`):** 2. v OSM je desno pri 2410–2441 m, 18–44 m od osi, pesek (w1359423141, `natural=sand`) znotraj ograje, v igri je asfalt; 3. v OSM je levo pri 1292–1336 m, 21–32 m od osi, pesek (w1487574426, `natural=sand`) znotraj leve ograje, v igri je asfalt.
+
+Prod, levo prej, desno potem (1390 m): `docs/slike/realizem/sakhir-prod.webp`. Oprijem, pred in po (videz enak): `docs/slike/realizem/sakhir-prod-oprijem-1380m-pred-po.webp`, `sakhir-prod-oprijem-1405m-pred-po.webp`. Noč in dež pregledana pri 1390 m. Obremenitev s prodom (telefon, NIZKA): 181 klicev risanja (največ 202), 368 tisoč oglišč (največ 429 tisoč); v mejah `tests/golden/perf.json`.
 
 Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-b379.webp` (2300, 3000, 3400 in 4300 m). Ploščadi s kamere za avtom ni videti, zato je preverjena s posebnim pogledom: `sakhir-b379-ploscadi.webp`. Noč in dež sta pregledana pri 3000 in 4300 m.
 
 **Obremenitev (telefon, NIZKA):** povprečno 175 klicev risanja (največ 202), 358 tisoč oglišč (največ 438 tisoč).
+
+## Tretja faza (24. 12. 2026, K119)
+
+Samo videz; os, višina, širina ceste, ograje, trki, podlaga in fizika so enaki. Ves krog s kamero za avtom na ~50 m v obe smeri, suho, dež in noč; vsaka najdba primerjana z OSM in Copernicus DEM GLO-30.
+
+| Najdba | Vir | Popravljeno |
+|---|---|---|
+| Servisne ceste so se ob ograji in ob robu podatkov končale na travi ali v pesku (npr. 60–280, 4480, 5220 m) | OSM: iste poti `highway=service` tečejo naprej | dodanih 36 manjkajočih kosov (1791 m); ob ograji se cesta zoži, ne prekine |
+| Druge postavitve steze so bile odrezane | OSM: `highway=raceway` | dodanih 6 kosov (839 m) |
+| Palme, senčnik, dve koči redarjev (1280 in 4520 m), reševalno vozilo pri 4. ovinku in parcele navijačev so stali na servisnih cestah | OSM: tam je cesta | umaknjeni s ceste; parcel je 135 namesto 220 (izpuščene niso nadomeščene drugje) |
+| Pesek je gledal skozi cesto pri (775, −484) | napaka risanja | cesta sledi vrhu tal |
+| Velik zaslon pri 5221 m bi stal v podaljšani servisni cesti | OSM | 5 m bolj nazaj (`zaslon.off` 24,6) in 3 m naprej |
+
+**Preverjeno, brez sprememb (OSM jih ima enako):** predori in portali pri ~320, ~2400 in ~4580 D; slepi konci pri 200–250, 400, 4890 in 5150 D; klin uvoza v bokse pri 4980 D; konci drugih postavitev ob ogradi pri 815, 1450, 1600, 3250 in 3650 m.
+
+**Orodje:** `tools/sakhir/ceste.py` (OSM → `ceste.json`), nato `python3 -I tools/sakhir/build.py`. **Vir:** OpenStreetMap (ODbL 1.0), zasluge so že v `README.md`.
+
+**Obremenitev (računalnik, VISOKA, 844×390, najtežja mesta 0, 2100 in 2800–3000 m):** največ 209 klicev risanja in 908 tisoč oglišč; prej 207 in 901 tisoč.
+
+Slike, levo prej, desno potem: `docs/slike/realizem/sakhir-k119.webp` (280, 1450, 2340, 4480, 5220 m), pokončno `sakhir-k119-pokoncno.webp` (280 in 5140 m). Odprto ostaja `sakhir-prod-oprijem`.
+
+## Posodobitev (25. 12. 2026)
+
+Samo videz; os, širina, nagib, višine, ograje, trki, podlaga (oprijem) in fizika so enaki. Izhodišče: veja `proge/sakhir-prod-oprijem-2412`, commit `c5882873d5084c5a5e359b84d10de0c309fbd3e5`. Posnetki za avtom pri 0, 640, 1390, 2100, 2850, 3520, 4540 in 5150 m, podnevi in ponoči (0, 640, 2100, 4540 m).
+
+| Razlika od resničnosti | Podlaga | Zdaj |
+|---|---|---|
+| Ponoči so bile pod reflektorji ločene lise, vmes temno modro | stalna razsvetljava dirkališča z ~495 stebri, visokimi 10–45 m (Reuters na sbs.com.au; fiawec.com) | enakomeren svetel pas ob vsej progi (`look.night`, `floodLook.band`) |
+| Pesek je bil prerumen | tla »golo« (ESA WorldCover); odtenek je ocena | bled pesek, temnejši grušč, svetlejši nanosi |
+| Asfalt je bil enakomeren in čist | temen asfalt iz sive peščene kamnine, pesek z okolice (Wikipedia, »Bahrain International Circuit«); količina prahu in sledi je ocena | temnejša sled gum, krpe, prah s puščave (`PROGE.sakhir` v `js/world-cesta.js`) |
+| Zelen pas in asfalt izletnih con sta bila živa in gladka | ocena | zbledela, prašna |
+| Trate preživo zelene, palme iz nekaj širokih listov | palme in trate po OSM; oblika je ocena | mirnejši odtenek, 25 ozkih listov |
+| Stavba boksov brez nadstropij | obris po OSM; nadstropja so ocena | dve zastekljeni nadstropji med belimi ploščami |
+| Servisne ceste z ostrim robom v pesku | ocena | pesek čez rob in v lisah čez cesto |
+
+**Brez vira:** barve sedežev, robnikov in izletnih con, podlaga ob zidovih, nadstropja boksov in talne črte v Bahrajnu. Wikimedia Commons (429, sličice 403) in `www.fia.com` iz okolja seje nista bila dosegljiva, zato primerjave s fotografijami ni bilo. Vrstica `Bahrajn` v `js/data/drzave.js` ponovi vrednosti, ki jih je igra tu risala že prej, in je označena z »brez vira«; slika je z njo in brez nje enaka (0 % na 8 točkah).
+
+**Vprašanji za uporabnika (slike na veji `slike/sakhir-2512`; obe odločeni 27. 12.):**
+- sedeži glavne tribune: **odločeno 27. 12.: rdeči in beli** (vprašanje 670, možnost C; glej krog 2);
+- pas med robom ceste in zidom na ravninah: **odločeno 27. 12.: pesek, kot zdaj** (vprašanje 671, možnost A); videz in oprijem ostaneta.
+
+**Obremenitev (844×390):** telefon NIZKA največ 207 klicev risanja in 439,5 tisoč oglišč (prej 207 in 439,2 tisoč); računalnik VISOKA 261 in 811,8 tisoč (prej 261 in 813,3 tisoč).
+
+## Krog 2 videza (27. 12. 2026)
+
+Navodilo: komentar 8121472508 na #2308. Primerjava s fotografijami z odprto licenco **ni bila mogoča**: Wikimedia Commons je prenos slik zavrnil, drugi viri niso med dovoljenimi v nastavitvah seje. Zato so popravljena mesta, ki so bila na posnetkih igre najmanj podobna resničnim, brez trditev o točnih barvah.
+
+- **Izletne cone** (`skIzletne`): asfalt je položen v 4,2 m širokih pasovih s stiki, prečnimi stiki, različnimi toni in obrabljenimi krpami; proti ograji je na njem tanka plast napihanega peska. Prej je bila ena gladka siva ploskev.
+- **Trate** (`skGround`): raztrgan rob namesto širokega preliva, manj živa zelena, slamnate krpe, kjer zalivanje ne seže.
+- **Servisne ceste** (`skWays`, atribut `skTl`): rob preide v barvo tal, prej je bil ob njem svetel obris.
+- **Palme** (`skTreeGeo`): tanjše in bolj sivo deblo, 27 usločenih listov od blizu, 13 od daleč.
+- **Stavbe** (`skHisa`, `skOkna`): prašen spodnji del zidu, rob strehe, klimatske naprave na večjih bližnjih stavbah, plošče za senco nad okni, okna s prelivom.
+- **Sedeži glavne tribune** (`skSedezi`): po odločitvi uporabnika (vprašanje 670, možnost C, 27. 12.) po blokih med stopnicami izmenično rdeči in beli, brez napisov. Druge tribune ostanejo, kot so. Barva v resnici nima vira.
+- Nespremenjeno: pas ob progi (671), trasa, višine, trki in oprijem.
+- Iz spletnih povzetkov, strani niso bile prebrane: večina izletnih con je asfaltnih, pesek ob progi je utrjen z lepilom, pri T7 in T12 naj bi bil rjav beton. Zadnje čaka na boljši vir.
+- Obremenitev (844×390): NIZKA največ 207 klicev in 439,8 tisoč oglišč (prej 207 in 437,0 tisoč), VISOKA 261 in 821,6 tisoč (prej 261 in 809,4 tisoč).
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
+## Krog 3 videza (27. 12. 2026)
+
+Sledi vožnje in vetra (`skSledi`), samo videz: ena nova lastnost oglišč (`skRob1`), brez novih teles in klicev risanja. Razporeditev in moč sta **ocena**; vir pove samo, da veter na progo nosi pesek (spletni povzetek, stran ni bila prebrana).
+
+- **Robniki:** temne sledi gum v pasovih, največ na notranji polovici, stiki med bloki, pesek na zunanjem robu.
+- **Barva na tleh** (zeleni pas, imena na izletnih conah): obrabljena do asfalta v drobnih krpah; bele črte obrabljene precej manj.
+- **Rob ceste:** napihan pesek v krpah na zunanjih 0,35 do 2,25 m; v dežju ga je manj in je temnejši.
+- Nespremenjeno: pas ob progi (671), sedeži (670), trasa, višine, trki in oprijem (pesek na cesti ne vpliva na vožnjo).
+- Obremenitev (844×390): enaka kot po krogu 2, NIZKA največ 207 klicev in 439,8 tisoč oglišč, VISOKA 261 in 821,6 tisoč.
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
+## Krog 4 videza (27. 12. 2026)
+
+Značaj kraja: puščavsko grmičevje in sledi vetra. Samo videz, vse v `js/world-sakhir.js`.
+
+- **Grmi** (`skTreeGeo`, vrsta 2): nizek puščavski grm iz trdih sivo-zelenih vejic v majhnem kupu pihanega peska, potegnjenem po vetru; prej gladka rjavozelena krogla. Po spletnih povzetkih (strani niso bile prebrane) so v notranjosti Bahrajna trajnice pritlikave ali polegle, pogost je *Zygophyllum qatarense*, ki v Kuvajtu raste na majhnih peščenih kupih.
+- **Kje rastejo** (`skGrmi`): v redkih skupinah v pesku do 130 m od ceste, 3628 grmov, visoki od 0,5 do 1,15 m; nič znotraj ograj, na tratah in na servisnih cestah. ESA WorldCover ima tu razred golih tal z redkim rastjem, vrsta in število pri progi sta **ocena**.
+- **Izletne cone** (`skIzletne`): pesek leži v podolgovatih, nepravilnih progah po severozahodnem vetru (šamal).
+- **Popravek kroga 3:** ob boksarski stezi ter njenem uvozu in izvozu (na primer pri 4950 m) na robu ceste ni več peska, ker se tam nadaljuje asfalt.
+- **Rob servisnih cest** (`skNanos`, na primer pri 2290 m): prehod asfalta v pesek ni več enakomerno valovit in nazobčan; pesek se redči mehko, 0,4 do 2,8 m od roba, doseg se spreminja na 10 do 25 m ceste in na vsaki strani posebej (ocena).
+- Nespremenjeno: pas ob progi (671), sedeži (670), trasa, višine, trki in oprijem.
+- Obremenitev (844×390): NIZKA na štirih mestih največ 212 klicev in 441,9 tisoč oglišč (krog 3: 207 in 439,8 tisoč), VISOKA 281 in 834,8 tisoč (krog 3: 261 in 821,6 tisoč).
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
+## Krog 5 videza (27. 12. 2026)
+
+Materiali od blizu; samo videz, brez novih klicev risanja (`skOgraje`, `skTreeGeo` v `js/world-sakhir.js`):
+
+- **Betonski zidovi ob progi:** bloki po 4 m, vsak v svojem odtenku, s stiki, madeži od vrha navzdol, sledmi gume in peskom ob vznožju. **Jeklene ograje:** stiki na 4 m, prah, nekaj rje.
+- **Zidovi za ograjami** (OSM, `js/world-realizem13.js`; vidni pri 3300 in 3700 m): plošče po 4 m v različnih odtenkih, ob tleh v barvi peska. Prej ena gladka ploskev.
+- **Zeleni pas na izletnih conah:** zbledel in obrabljen, s sledmi gum in prahom; bele črte malo obrabljene.
+- **Palme:** obročkasto deblo. **Drevesa na trati:** pet mehkih krogel različnih velikosti (izbira uporabnika za krošnje: »A · mehke krogle«).
+- Delitev na bloke, madeži, rja in obraba so ocena; vira s podrobnostmi ni.
+- Obremenitev (844×390): NIZKA največ 212 klicev in 441,9 tisoč oglišč (kot krog 4), VISOKA 281 in 854,3 tisoč (krog 4: 281 in 834,8 tisoč).
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
+## Kroga 6 in 7 videza (27. 12. 2026)
+
+Druga primerjava z resničnostjo in zadnji pregled najšibkejših mest; samo videz, vse v `js/world-sakhir.js`.
+
+**Primerjava.** Fotografij z odprto licenco ni bilo mogoče odpreti, zato samo povzetki spletnega iskanja (strani niso bile prebrane). Z njimi se ujemajo rdeče-beli robniki, velike asfaltne izletne cone, rjavkast odtenek trdnih površin in stalno nanašanje peska. Za pročelja, palme, trate in obnovljene krpe asfalta vira ni.
+
+**Popravljeno:**
+
+- **Konec izletnih con** (560, 2600, 3500 m): namesto trde poševne črte se asfalt izgublja pod pihanim peskom.
+- **Prehodi ob servisnih cestah:** pas pri vratih je po barvi bližji cesti.
+- **Velike sive površine** (2600, 2850, 4600 m; parkirišča): stiki, krpe obnovljenega asfalta in mehke lise peska.
+- **Betonski zidovi:** plošče nimajo več trikotnih senc (pri veliki povečavi so še komaj vidne).
+- **Zeleni pas:** začetek in konec sta obrabljena, brez ostre konice.
+- **Zaprte garaže** (60, 5200 m): dvojna rolo vrata z letvami in stebričem.
+- **Trate:** slamnate in temnejše krpe. **Palme in svetilke:** svetlejša debla in drogovi.
+
+Razpored krp, peska in obrabe ter videz garažnih vrat so **ocena**.
+
+**Ostaja v skupnih datotekah:** zareza peska ob začetku robnikov (1330, 3300, 3500 m; `js/world-rbring.js`), svetlo sivi pravokotniki na cesti (`js/world-cesta.js`), zelo vzporedne dvojne sledi gum.
+
+- Obremenitev (844×390): NIZKA največ 212 klicev in 443,2 tisoč oglišč (krog 5: 212 in 441,9 tisoč), VISOKA 281 in 855,6 tisoč (krog 5: 281 in 854,3 tisoč); dodatna oglišča so garažna vrata. Čas slike na NIZKI z 22 avti se v meritvi ni podaljšal.
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
+## Krog 8 videza (28. 12. 2026)
+
+Slike vsakih 200 m suho, vsakih 400 m v dežju in ponoči, na dveh mestih jeseni in pozimi; deset najšibkejših mest popravljenih. Samo videz, vse v `js/world-sakhir.js`:
+
+1. **Jesen in zima:** pesek ni več oranžen (jesen) ali rožnat in rumen (zima), trate so zelene, palme niso porjavele; obrabljen rob asfalta se zato vidi v vseh letnih časih. Pozimi pada dež namesto snega (`noSnow`, `ownSeason`, kot Lombok; Sakhir leži na 26° severne širine). Oprijem pozimi ostane tak, kot ga določa igra.
+2. **Trate** (400, 1800, 2600, 4600, 5000 m): brez peščenih valov čez travo.
+3. **Parkirišča in star asfalt** (800, 1800, 2600, 4600 m): brez valov čez asfalt.
+4. **Pesek:** valovi so v krpah in mehkejši, vmes je poravnan; prej enakomerni po vsej progi.
+5. **4600 m desno:** svetlih lis ob robu trate ni več.
+6. **Kraki servisnih cest pri vratih** (800, 1200, 1400, 2600, 3200 m): na robovih napihan pesek namesto ravne črte.
+7. **Stara postavitev pri 1600 m levo:** asfalt je zbledel, z nepravilnim peščenim robom; prej temna ploskev s trdim robom.
+8. **Servisne ceste čez trate in parkirišča** (4600 m): ožji peščeni pas ob robu.
+9. **Parkirišče pri 4600 m levo:** robovi stare postavitve se zlijejo s podlago.
+10. **Ploščad pri 200 m desno:** brez valovitih madežev.
+
+Razpored peska, bledenja in valov je **ocena**; Wikimedia Commons je zavrnil poizvedbe (preveč zahtev), zato fotografije z odprto licenco niso bile pregledane.
+
+- Nespremenjeno: pas ob progi (671), sedeži (670), prod v 4. ovinku, trasa, višine, trki in oprijem. Ponoči in v dežju je razlika majhna.
+- Obremenitev (844×390, povečava 1,4, šest mest kroga; enako prej in potem): NIZKA največ 197 klicev in 474 tisoč oglišč; VISOKA (1600×900) 289 in 880 tisoč. Čas sličice enak na obeh stopnjah (štiri mesta, razlika do 1,2 odstotka v obe smeri).
+- **Ostaja:** pri 4600 m desno se en krak konča s trdim vogalom na trati. V skupnih datotekah poleg že zapisanega (kroga 6 in 7) še `js/vzmetenje.js`: na Sakhirju ima vse zunaj ceste za pesek, tudi trate in parkirišča (tu omiljeno v lastnem senčilniku).
+- Slike prej in potem: veja `slike/sakhir-2812`.
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
@@ -106,9 +248,9 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Lega:** puščava v južnem delu otoka Bahrajn pri Sakhirju, jugozahodno od Maname (OSM). Cilj na 7,8 m nad morjem, krog med 8 in 23 m (Copernicus DEM GLO-30, `SK_H`).
 - **Relief:** nizka, valovita planota; v igri nizki grebeni na obzorju (`def.far`, DEM) in kotanja s klancema 4. in 13. ovinka (DEM).
 - **Tla:** odprta puščava, pesek in kamenje (ESA WorldCover 2021: razred golih tal, razred 2 v `lc`); zelene trate samo ob tribunah, stavbah in ribnikih (WorldCover, OSM).
-- **Vreme:** `rainP` 0,05 in brez snega (že na `main`, nespremenjeno).
-- **Rastje:** zunaj zasajenih površin golo (WorldCover); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
+- **Vreme:** `rainP` 0,05 in brez snega (sneg je v igri pozimi vseeno padal do kroga 8 videza).
+- **Rastje:** zunaj zasajenih površin golo ali redko poraslo (WorldCover; od kroga 4 videza z redkimi nizkimi grmi); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
 - **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
-- **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji (`look`, senčilniki: grafika, ne ta tema); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
+- **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji je urejena 25. 12. 2026 (razdelek »Posodobitev«); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
 - **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).
 - **Slike pred/po** (kamera za avtom): s 4400 m `docs/slike/realizem/sakhir-pred.webp`, `sakhir-po.webp`; s 1050 m `sakhir-b-pred.webp`, `sakhir-b-po.webp`. Popravek stavb (B356), levo prej, desno potem, s 1130 m: `sakhir-b356.webp`; v kadru so drugačne samo velikosti palm (ena stavba manj premakne naključno zaporedje), popravljenih stavb s kamere za avtom ni videti.

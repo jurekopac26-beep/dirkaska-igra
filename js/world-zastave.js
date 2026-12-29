@@ -11,7 +11,7 @@
    +x, as World's box turns a box), the cloth's length W and height H, its look: stripes across, top to bottom ([[r, g, b], ...]),
    { up: [...] } upright bands from the pole out, { chq: [nx, ny, c0, c1] } a chequer, { grid: [u edges, v edges, colours by row] } a
    canton or a cross, { tri: colour } a pennant, { wedge: [top, bottom, colour, a] } two stripes with a wedge at the pole to a of the length (Czechia's), { serr: [band, field, a, b, n] } a band at the pole
-   serrated into the field, n points from a to b of the length (Bahrain's, Qatar's), { uv: [u0, u1, v top, v bottom], tex } a picture from a texture (one mesh for each texture, o.map); any look may carry emblems, look.sym (symbols(): a crescent, a star; Turkey's, Malaysia's); amp: how much it waves (1 = a cloth flag; a banner held at both ends less). o.own: the THREE objects named with World's own generator (World.api.ownRnd), so a seeded race runs as it did before
+   serrated into the field, n points from a to b of the length (Bahrain's, Qatar's), { uv: [u0, u1, v top, v bottom], tex } a picture from a texture (one mesh for each texture, o.map); any look may carry emblems, look.sym (symbols(): a crescent, a star, an outline; Turkey's, Malaysia's, Canada's); amp: how much it waves (1 = a cloth flag; a banner held at both ends less). o.own: the THREE objects named with World's own generator (World.api.ownRnd), so a seeded race runs as it did before
    for a world that had no such mesh (the worlds that had one, rbFlags, make theirs with Math.random as they always did).
    World.api.flags: the flags of the build under way (add as they are put up; World's build makes their mesh at the end), its clock the
    world's wind; canton(): the look of stripes with a canton.
@@ -46,7 +46,7 @@
   // wave with it (the same u, phase and wave as the cloth under them); their sizes in the flag's height G, x from the pole and y down from the
   // top edge. ['moon', colour, x, y, r1, dx, r2]: a crescent between the circle of r1 round (x, y) and the circle of r2 round (x + dx, y), its
   // horns to the free end; ['star', colour, x, y, r1, r2, n, a]: a star of n points, r1 out and r2 in, a point at the angle a (radians: 0 to
-  // the free end, PI to the pole, -PI/2 up). put(gx, gy, side, colour) adds a vertex and answers its index; tri(a, b, c) a triangle
+  // the free end, PI to the pole, -PI/2 up); ['poly', colour, [x, y, x, y, ...]]: a filled outline (a dragon). put(gx, gy, side, colour) adds a vertex and answers its index; tri(a, b, c) a triangle
   const EMB = 0.02;
   function symbols(sym, put, tri, NC) {
     for (const sm of sym) for (const sg of [1, -1]) {
@@ -65,6 +65,9 @@
         const [, , gx, gy, r1, r2, n, a0] = sm, m = put(gx, gy, sg, col), rim = [];
         for (let k = 0; k < 2 * n; k++) { const r = k & 1 ? r2 : r1, an = a0 + k * Math.PI / n; rim.push(put(gx + r * Math.cos(an), gy + r * Math.sin(an), sg, col)); }
         for (let k = 0; k < 2 * n; k++) tri(m, rim[k], rim[(k + 1) % (2 * n)]);
+      } else if (sm[0] === 'poly') {
+        const q = []; for (let k = 0; k < sm[2].length; k += 2) q.push(new THREE.Vector2(sm[2][k], sm[2][k + 1]));
+        const id = q.map(p => put(p.x, p.y, sg, col)); for (const f of THREE.ShapeUtils.triangulateShape(q, [])) tri(id[f[0]], id[f[1]], id[f[2]]);
       }
     }
   }
@@ -80,7 +83,7 @@
     'float zwG = zwU * (1.6 - 0.6 * zwU), zwW = sin(zwP) + 0.3 * sin(zwQ), zwD = zwA * zwG * zwW;',   // (out of the plane: none at the pole, growing to the free end)
     'float zwS = zwA * ((1.6 - 1.2 * zwU) * zwW - zwG * (8.5 * cos(zwP) + 4.2 * cos(zwQ))) / zwL;',   // (its slope along the cloth, per metre)
     'vec3 zwN = normalize(vec3(objectNormal.x, 0.0, objectNormal.z)), zwF = vec3(zwN.z, 0.0, -zwN.x);',
-    'objectNormal = normalize(zwN - zwF * zwS);'].join('\n');
+    'objectNormal = normalize(zwF * zwS - zwN);'].join('\n');   // (turned round: the cloth's and the emblems' triangles face away from the plane normal the geometry holds, so the material's front was lit as the back: the side in the sun dark, the side in the shade bright)
   const VS_BEGIN = ['#include <begin_vertex>',
     'transformed += zwN * zwD - zwF * (0.5 * zwD * zwD / zwL);',   // (a wave out of the plane pulls the free end in a little)
     'transformed.y -= (0.55 + 0.45 * zwW) * zwA * 0.3 * zwU * zwU;',   // (and it sags as it swings)
@@ -142,7 +145,7 @@
           P.push(x + c * W * u, y - H * fv - u * u * 0.08 * H, z + s * W * u); N.push(-s, 0, c); C.push(col[0], col[1], col[2]); F.push(u, ph, A, W);
           if (UV) { const q = look.uv; UV.push(q[0] + (q[1] - q[0]) * u, q[2] + (q[3] - q[2]) * fv); }   // (look.uv: [u at the pole, u at the free end, v at the top, v at the bottom])
         }
-        for (let j = 0; j < k; j++) { const a = v + j * 2; I.push(a, a + 2, a + 3, a, a + 3, a + 1); }
+        for (let j = 0; j < k; j++) { const a = v + j * 2; if (H < 0) I.push(a, a + 3, a + 2, a, a + 1, a + 3); else I.push(a, a + 2, a + 3, a, a + 3, a + 1); }   // (a cloth given from its bottom edge up, H < 0: its triangles turned, so that they face as every other's)
         v += (k + 1) * 2;
       }
       if (look && look.sym) symbols(look.sym, (gx, gy, sg, col) => {   // (its emblems: gx, gy in the flag's height)
@@ -150,7 +153,7 @@
         P.push(x + c * W * u - s * EMB * sg, y - H * gy - u * u * 0.08 * H, z + s * W * u + c * EMB * sg); N.push(-s, 0, c); C.push(col[0], col[1], col[2]); F.push(u, ph, A, W);
         if (UV) UV.push(0, 0);
         return v++;
-      }, (a, b, d) => I.push(a, b, d), o.tier === 0 ? 8 : 12);
+      }, (a, b, d) => (H < 0 ? I.push(a, d, b) : I.push(a, b, d)), o.tier === 0 ? 8 : 12);
       PC.push({ x: x + c * W / 2, y: y - H / 2, z: z + s * W / 2, r: Math.hypot(W, H) / 2 + 1 + W * AMP, a: i0, n: I.length - i0, on: true });
     }
     if (!v) return null;

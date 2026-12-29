@@ -110,6 +110,47 @@ Okolica:
     - **Primerjava slik** (prej/zdaj iz istega trenutka): 16 mest v suhem, 8 v dežju, 8 ponoči: drugačnih je največ 0,14 % pik; med vožnjo (24 slik) največ 0,8 %.
     - **Cena**: izbira, kaj se riše, vzame procesorju približno 1–2 ms na sliko (prej 0,1 ms; izmerjeno v oblaku, zelo niha), ob skoku na drugo mesto enkrat 5–14 ms. Na telefonu ni izmerjeno.
     - Os, širina (13 m), višine, ograje, rob trka in oprijem so enaki (90 polj proge bitno enakih).
+  - **Deveti krog: videz na prvi pogled** (25. 12. 2026; samo risanje; po želji uporabnika, da je prva proga predstavitvene različice videti kot v resnici; 6 parov prej/potem iz kamere za avtom: veja `slike/chapman-demo-7-b-2512`, `docs/slike/chapman-demo-7-b/`: podnevi v obe smeri, dež, noč, deževna noč).
+    1. **Stene**: prej gladka ploskev s tankimi črtami, zdaj relief, na katerega pada svetloba. Granit spodaj ima preperele bloke med razpokami, peščenjak nad njim plasti 0,25–1,6 m s policami in senco pod njimi; dodane so rjaste lise, temni sledovi vode in svetel lišaj. Kamnine in debeline so po razdelku »Skale« spodaj.
+    2. **Fynbos in tla**: gosto grmičevje različnih velikosti z listjem in steljo med njim namesto gladkih zelenih ploskev; grmi in krošnje ob cesti imajo listnato površino in temnejšo sredino.
+       Popravek po pregledu: v pogledu nazaj so bile krošnje raztrgane (vidna so bila skoraj samo debla), ker senčilnik ni dobil lege kamere; zdaj so cele v obe smeri, podnevi in ponoči (preverjeno na 300, 350, 1600, 2250 in 2300 m).
+    3. **Zidki** iz naloženega kamna z vidnimi fugami; betonska ograja mostu in zidki postajališč so siv, preperel beton (prej kremasti).
+    4. **Cesta**: rob asfalta se izteče v tla brez ostre črte, zaplate asfalta so bližje barvi ceste, stranske ceste imajo utrjen siv pesek, les ograj je siv.
+    5. **Morje** (različica B ostane): valovi in pena ob skalah, alge v raztrganih pasovih, ki se izgubijo v barvi vode.
+    6. **Daljna pobočja** so oljčno siva in lisasta (prej enotno rumena). Mreže nad cesto so svetlejše jeklo. V deževni noči je luna šibkejša, zato luči bolj izstopajo.
+    - **Kako**: štiri majhne ponovljive teksture nastanejo v igri enkrat ob nalaganju, brez novih datotek in **brez novih oglišč** (svet ima 1.756.208 oglišč, enako kot prej). Koda v `js/world-realizem3.js` deluje samo na tej progi.
+    - **Meritve** (visoka, en avto, s sencami, na mestih slik; prej → potem): naprej 223 → 225 klicev in 677 → 677 tisoč oglišč, nazaj 247 → 247 in 734 → 733, dež 209 → 208 in 645 → 642, noč 231 → 233 in 678 → 678, deževna noč 211 → 216 in 633 → 632. Drugi progi, ki uporabljata isto datoteko, sta nespremenjeni: slike pred/po so do bajta enake (montreal v suhem, rbring v dežju, po dve mesti).
+    - **Cena**: priprava tekstur doda nalaganju proge približno 0,6 s procesorskega časa (od skupaj 7,3 s; izmerjeno v oblaku), enkrat na zagon igre.
+    - Os, širina, višine, ograje, rob trka in oprijem so bitno enaki kot pred krogom (primerjani vsi podatki proge, poizvedbe in vrste ograj).
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m), valovit konec stranske ceste (2900 m), temne ravne plošče ob tabli EAST FORT (540 m), raztegnjena tekstura grmičevja pod zelo položnim kotom (300 in 4000 m nazaj), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje: 14 novih mrež in novi materiali. Na telefonu ni izmerjeno.
+  - **Deseti vnos: 8. krog videza** (26. in 27. 12. 2026; samo risanje; po odgovoru uporabnika na vprašanje 694 »še bolj v detajle«; pari main/veja iz kamere za avtom, podnevi in v dežju: veja `slike/chapman-2712`).
+    1. **Skalne stene** imajo prave police, bloke, zajede in previse (oblika, ne le slika na ravni ploskvi). Granit je ena groba koža s poševnimi, tankimi razpokami; peščenjak nad njim ima okrušene robove. Vznožje je brez raztegnjene skale, z zlomljenimi kamni.
+    2. **Police**: na njih rastejo grmi in šopi; police, globlje od 0,9 m, imajo zdaj nagnjen prsten nasip (spredaj gola prst, zadaj suha trava) namesto ravne zelene plošče.
+    3. **Bregovi ob cesti**: preproga grmov s prstjo med njimi namesto raztegnjene teksture; jase za vseh 11 skupin živali; obcestni grmi imajo listje tudi na nizki.
+    4. **Pinije** z razvejanim deblom in ploščato krošnjo, podrast pod njimi.
+    5. **Zidovi** počivališč in mostička so zidani, s krovnimi kamni in neravnim vrhom; ruševine East Forta so iz kamna, brez temnih plošč ob vznožju.
+    6. **Mreže** imajo povešeno vrv, trebuh in H-nosilce. Rob asfalta se konča z gramozom, betonski žleb je umazan.
+    - **Kako**: tla, skala, rob, zid in listje imajo lastne teksture, narejene v igri ob nalaganju (prej šum v senčilniku); hribi in brežine se rišejo zadnji; grmi se ne rišejo dvakrat.
+    - **Meritve**, nizka (844×390, najtežje mesto, main → veja): 199 → 195 klicev, 661 → 424 tisoč oglišč; čas slike na istem stroju, izmenično: povprečje šestih mest 270,7 → 278,0 ms (+2,7 %, risanje brez grafične kartice); mesti 4 in 5, ki sta izstopali (+12 in +7 %), ponovljeni s 30 slikami: 242,6 → 235,7 ms (−2,8 %), torej je razlika v mejah šuma (±3 %). Visoka (1600×900, s tekmeci, povprečje / najtežje mesto): `main` 227 / 278 klicev in 577 / 758 tisoč oglišč, prej oddana različica 248 / 303 in 741 / 980, zdaj 244 / 299 in 727 / 950. Klici so pod mejo, oglišča na najtežjem mestu (v sliki, ko se obnovi senca) še vedno 50 tisoč nad 900.
+    - **Rastline brez lege**: nad najvišjo polico je kakšna rastlina dobila neveljavno lego (NaN); njen kos se je zato risal od povsod. Popravljeno, `tests/browser/realizem3.test.mjs` zdaj to preverja za vse ponavljajoče se stvari proge.
+    - Trasa, višine, širina, ograje in fizika so enaki.
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), valovit konec stranske ceste z oranžno rjavim robom (2900 m), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje. Na telefonu ni izmerjeno.
+  - **Enajsti vnos: 9. krog videza** (28. 12. 2026; samo risanje, samo `js/world-chapman.js`; pari prej/potem iz kamere za avtom: veja `slike/chapman-2812`). Pregledana je vsa proga na 200 m podnevi, na 400 m v dežju in ponoči; popravljena najšibkejša mesta:
+    1. **Mostiček** (1605–1615 m): rob vozišča je peščen gramoz kot drugod ob cesti, beton je samo še pod zidcem.
+    2. **Bankina** prehaja v travo mehkeje in neenakomerno.
+    3. **Krpe v asfaltu** so različno sive in manj izstopajo.
+    4. **Stranske ceste** (2900 m) so brez rjave obrobe, konec je neraven in mehkejši.
+    5. **Police peščenjaka** (3400, 4400, 4600 m) so zgoraj kamnite namesto ravno zelene.
+    6. **Granitne police**: rastline samo tu in tam, večinoma trstičje (restio), vkopane v skalo.
+    7. **Preproga grmov** ima manj nasičene barve.
+    8. **Grmi na strmini** (3600 m) so vkopani in bledejši.
+    9. **Lovilne mreže** so sive kot pocinkana žica; **pinije** imajo manj živo zelene krošnje in bolj siva debla.
+    10. **Noč**: mesečina je manj modra in malo šibkejša.
+    - **Kako**: bledejša pinija ni bila več dovolj zelena, da bi jo skupna koda (`treeGeo` v `js/world.js`) štela za drevo, zato bi se pinije ob cesti premaknile; oblika drevesa ima zdaj svojo višino (`userData.treeH`), pinij je enako (5711) in stojijo na istih mestih.
+    - **Meritve**, nizka (`perf.test.mjs`, prej → potem): 160 → 160 klicev, 481 → 478 tisoč oglišč na sliko; JS 1,99–2,93 → 2,03–2,40 ms na sliko (po trije zagoni; razlika je v šumu). Na telefonu ni izmerjeno.
+    - Trasa, višine, širina, ograje in fizika so enaki.
+    - **Viri**: primerjava z opisi v tem dokumentu; fotografij z odprto licenco v tem krogu ni bilo mogoče dobiti, zato barve niso preverjene s sliko kraja.
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m); temno obrobljene zanke razpok v asfaltu in narisane razpoke na granitu so v skupni kodi (`js/world-cesta.js`, `js/world-realizem3.js`).
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).

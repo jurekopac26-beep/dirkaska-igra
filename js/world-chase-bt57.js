@@ -91,6 +91,8 @@
     const out = ctx.out; if (!vrLC || !vrNear || !gH || !API.T || !ctx.root || !out || !out.matV) return st;
     const ex = ctx.excluded || (() => false), bad = o && o.bad ? (x, z) => ex(x, z) || o.bad(x, z) : ex;
     const S = soft(ctx.root, out.matV), env = { near: vrNear, excluded: bad };
+    // (odločitev 24. 12.: the laterite patches' rims fade into the grass, BT.fadeSoil; the same random draws, so nothing else moves)
+    const tla = BT.fadeSoil ? BT.fadeSoil(ctx.root, { cell: 256, en: 1 }) : null, soil = tla ? (s, ...a) => tla.add(...a) : BT.soil;
     const green = (x, z) => { const c = vrLC(x, z); return c === 0 || c === 2; };
     const edge = (x, z) => { let a = 0; for (const [u, v] of [[10, 0], [-10, 0], [0, 10], [0, -10]]) if (vrLC(x + u, z + v) === 1) a++; return a / 4; };
     // the verge between the asphalt and the barrier: tussocks of the wet grass, the red laterite bare between them
@@ -110,7 +112,7 @@
         if (R() < 0.15 + w * 0.6) { cushion(S.get(x, z), x, gH(x, z), z, 0.55 + h * 0.6, 0.42 + h * 0.4, vary(R() < 0.6 ? EL.fern : EL.under, R, 0.03), R); st.praprot++; }
         else { tuft(S.get(x, z), x, gH(x, z), z, 0.42 + h * 0.34, 0.6 + h * 0.6, vary(mix3(EL.gr2, EL.seed, R() * 0.5), R, 0.03), R, 5); st.trava++; }
       } });
-    S.done();
+    S.done(); if (tla) tla.done();
     return st;
   };
   if (World.ext && World.ext.goreRob) {

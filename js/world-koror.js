@@ -69,7 +69,19 @@
   const MANG = [[0.17, 0.27, 0.11], [0.2, 0.3, 0.12], [0.15, 0.24, 0.1]], ROOT = [0.33, 0.3, 0.25];
 
   // a low crown: a flattened dome of 7 + 7 points round a top, smooth normals (42 triangles)
+  // within 90 m of the road (not on NIZKA) the dome is only the dark heart, and sprays of leaves lie over it like shingles, round its sides and in under
+  // it, on four or five boughs of uneven reach (an even dome with its lowest row hanging was an umbrella with a fringe)
   function crown(g, cx, cy, cz, r, ry, col, h) {
+    const near1 = vrNear(cx, cz), leafy = API.LOD.tier !== 0 && near1.i >= 0 && near1.dd < 90;
+    if (leafy) {
+      const n = near1.dd < 45 ? 58 : 26, big = near1.dd < 45 ? 1 : 1.35, un = [cx, cy - ry * 2, cz], bo = 4 + (rpHash(h, 64) > 0.5 ? 1 : 0), ph = rpHash(h, 65) * 6.28;
+      for (let k = 0; k < n; k++) {
+        const q = rpHash(h + 5 * k, 61), p = rpHash(h + 3 * k, 62), y = 1 - (k + 0.5) / n * 1.72, a = k * 2.39996 + rpHash(h, 63) * 6, s = Math.sqrt(1 - y * y), c = Math.cos(a), d = Math.sin(a), t0 = (q - 0.5) * 1.1, nx = c - d * t0, nz = d + c * t0;
+        const m = 0.66 + 0.17 * Math.sin(a * bo + ph) * s + 0.1 * Math.sin(a * 2 + ph * 3), l = r * 0.36 * big * (0.75 + 0.5 * p), w = l * 0.36, X = cx + c * s * r * m, Y = cy + y * ry * (0.7 + 0.32 * m) + (p - 0.5) * ry * 0.16, Z = cz + d * s * r * m, up = y > 0.5 ? 0.24 : y > -0.2 ? 0.16 : 0.1, dn = y > 0 ? 0.36 : 0.24, v = (0.8 + 0.45 * q) * (0.98 + 0.2 * y), nn = [c * 0.45, 0.8, d * 0.45], lt = sh(col, v), tp = [lt[0] * 1.3, lt[1] * 1.2, lt[2] * 1.15], dk = sh(lt, 0.65);
+        const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0);
+        for (const e of [-1, 1]) { const a1 = at(0.5, up, w * (e * 0.55 + 0.45)), a2 = at(0.5, up, w * (e * 0.55 - 0.45)), a3 = at(e > 0 ? 1 : 0.86, up - dn, w * e * 0.95); g.triON(a0, a1, a2, nn, nn, nn, un, dk, lt, lt); g.triON(a1, a3, a2, nn, nn, nn, un, lt, tp, lt); } }
+      r *= 0.7; ry *= 0.84; col = sh(col, 0.62);
+    }
     const N = 7, top = [cx, cy + ry, cz], rows = [];
     for (let q = 0; q < 2; q++) {
       const a0 = rpHash(h, q) * 0.9, y = q ? cy - ry * 0.35 : cy + ry * 0.55, rr = r * (q ? 0.92 : 0.72), row = [];
@@ -112,7 +124,7 @@
       const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = sdist(x, z), cg = caGround(x, z);
       let y = isleY(x, z, sd); if (sd > 2 && cg > SEA + 0.3) y = lerp(y, Math.min(y, cg - 0.5), sstep(2, 7, sd));
       const nn = vrNear(x, z);
-      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway)
+      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(sd < 0 && cg > SEA) && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway; its skirt not over the game's own land)
       const t = sstep(0.5, 9, sd), m = rpHash(i + 9, j + 4);
       V[V.length - 1].c = sd < 0 ? MUDW : sd < 2 ? mix(MUDW, MUD, sd / 2) : mix(sh(MUD, 0.9 + 0.2 * m), sh(FLOOR, 0.85 + 0.3 * m), t);
     }
@@ -171,12 +183,15 @@
     eachStand((x, z, h, k) => {
       const dry = onLand.has(k), gy = caGround(x, z); if ((!dry && gy > SEA + 0.4) || sdist(x, z) > -3) return;   // (dry land: the shared trees stand there; the islet's rim: drawn above)
       const nn = vrNear(x, z), dd = nn.i >= 0 ? nn.dd : 1e9; if (dd < 4 || (!dry && excluded && excluded(x, z))) return;
-      const y0 = dry ? Math.max(gy, SEA) : SEA, tall = clamp(h, 2.5, 9), r = Math.min(clamp(2.5 + tall * 0.3, 2.5, 5), dd - 1), ry = r * 0.42, top = y0 + 0.2 + tall * (0.8 + 0.3 * rpHash(k, 33));
-      const cy = Math.max(top - ry, y0 + 1.4 + ry * 0.5), g = scen.get(x, z);
+      const y0 = dry ? Math.max(gy, SEA) : SEA, tall = clamp(h, 2.5, 9), r = Math.min(clamp(2.5 + tall * 0.3, 2.5, 5) * (0.8 + 0.42 * rpHash(k, 37)), dd - 1), ry = Math.min(r * 0.56, tall * 0.5), top = y0 + 0.2 + tall * (0.8 + 0.3 * rpHash(k, 33));
+      const cy = Math.max(top - ry, y0 + 0.7 + ry * 0.72), g = scen.get(x, z);
       crown(g, x, cy, z, r, ry, sh(MANG[k % 3], 0.92 + 0.16 * rpHash(k, 34)), k + 1000);
-      if (dd < 45) for (let a = 0; a < 4; a++) {   // (the prop roots: only where the chase camera sees them)
-        const an = (a + rpHash(k, 35)) / 4 * 6.28, rr = r * (0.7 + 0.2 * rpHash(k, a + 40));
-        root(g, x + Math.cos(an) * r * 0.2, cy - ry * 0.45, z + Math.sin(an) * r * 0.2, x + Math.cos(an) * rr, y0 - 0.5, z + Math.sin(an) * rr, 0.08, ROOT);
+      if (dd < 90 && API.LOD.tier !== 0 && rpHash(k, 38) > 0.35) {   // (a lower one leaning out of most of them: the stands' places are a 10 m grid's)
+        const an = rpHash(k, 39) * 6.28, r1 = r * (0.5 + 0.25 * rpHash(k, 46)), x1 = x + Math.cos(an) * r * 0.95, z1 = z + Math.sin(an) * r * 0.95, n1 = vrNear(x1, z1);
+        if (n1.i < 0 || n1.dd > r1 + 2) crown(g, x1, y0 + 0.5 + r1 * 0.45, z1, r1, r1 * 0.58, sh(MANG[(k + 1) % 3], 0.95 + 0.2 * rpHash(k, 47)), k + 5000); }
+      if (dd < 45) for (let a = 0, n = API.LOD.tier === 0 ? 4 : 7; a < n; a++) {   // (the prop roots: only where the chase camera sees them)
+        const an = (a + rpHash(k, 35)) / n * 6.28, rr = r * (0.55 + 0.4 * rpHash(k, a + 40));
+        root(g, x + Math.cos(an) * r * 0.16, cy - ry * 0.4, z + Math.sin(an) * r * 0.16, x + Math.cos(an) * rr, y0 - 0.5, z + Math.sin(an) * rr, 0.09, ROOT);
       }
     });
   }
@@ -236,7 +251,7 @@
       const y0 = hi + 0.12, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], rise = b.W * 0.09;
       box(g, b.x, lo - 0.4, b.z, b.L + 0.3, y0 - lo + 0.4, b.W + 0.3, b.ang, S_BASE, S_BASE, true);
       box(g, b.x, y0, b.z, b.L, S_H, b.W, b.ang, wall, wall, true);
-      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall);
+      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall); if (L.stavbe5) L.stavbe5.push({ x: b.x, z: b.z, L: b.L, W: b.W, ang: b.ang, y0, y1: y0 + S_H });
       if (vrDist(b.x, b.z) < 170) {   // (what the chase camera can see: the ribs of the sheet, the doors on the side towards the road, a door in the gable)
         const dv = (sd) => { const [x, z] = at(0, sd * (b.W / 2 + 4)); return vrDist(x, z); }, side = dv(1) < dv(-1) ? 1 : -1;
         const nd = Math.max(1, Math.floor(b.L / 9)), dw = 4.2, dh = 3.6;
@@ -317,7 +332,7 @@
   }
 
   // the scrub on the small islet at 1.04-1.08 km, left (OpenStreetMap 655299343, natural=scrub; heights by 10 m cell from the 1 m canopy map of Meta /
-  // WRI, tools/koror/chm.png moved by the -230, +100 m above; 1.2 m, assumed, where it has none): three to six low crowns a cell, on the ground js/world-realizem15-koror.js lays; none on its service road (655299344) or by the causeway's barrier
+  // WRI, tools/koror/chm.png moved by the -230, +100 m above; 1.2 m, assumed, where it has none): three to ten low crowns a cell in thickets with open grass between them (as the wood's edge has them, js/world-koror-obala.js), closed along the shore, on the ground js/world-realizem15-koror.js lays; none on its service road (655299344) or by the causeway's barrier
   const SCRUB = [-940.5, 496.1, -901.1, 533.7, -881, 552.1, -865.6, 569.4, -842.7, 605.9, -831.8, 602.1, -833.8, 591, -845.5, 576, -854.7, 556, -871.1, 527.1, -919.5, 479.7];
   const TALL = { '-935,495': 2, '-905,525': 4, '-885,545': 2, '-875,545': 2, '-865,545': 2, '-875,555': 7, '-865,555': 10, '-865,565': 6, '-855,565': 2, '-845,595': 3 };
   const inScrub = (x, z) => { let r = false; for (let i = 0, j = SCRUB.length - 2; i < SCRUB.length; j = i, i += 2) if ((SCRUB[i + 1] > z) !== (SCRUB[j + 1] > z) && x < SCRUB[i] + (SCRUB[j] - SCRUB[i]) * (z - SCRUB[i + 1]) / (SCRUB[j + 1] - SCRUB[i + 1])) r = !r; return r; };
@@ -325,10 +340,11 @@
     const ax = -931.6, az = 480.2, dx = 24.6, dz = 23.7, l2 = dx * dx + dz * dz;   // (the service road)
     let k = 900;
     for (let cx = -945; cx <= -825; cx += 10) for (let cz = 475; cz <= 615; cz += 10) {
-      const h = TALL[cx + ',' + cz] || 1.2, m = h > 5 ? 3 : 6;
+      const h = TALL[cx + ',' + cz] || 1.2, m = h > 5 ? 4 : 10;
       for (let q = 0; q < m; q++) {
         k++; const x = cx + (rpHash(k, 31) - 0.5) * 10, z = cz + (rpHash(k, 32) - 0.5) * 10; if (!inScrub(x, z)) continue;
-        const top = h * (0.8 + 0.35 * rpHash(k, 33)), r = clamp(0.9 + top * 0.42, 1.2, 4), ry = Math.min(r * 0.7, top * 0.62);
+        const g0 = API.VR.n3(x * 1.7 + 60, z * 1.7 - 20) * 0.6 + API.VR.n2(x * 1.4 - 15, z * 1.4 + 33) * 0.4, rim = !inScrub(x - 5, z) || !inScrub(x + 5, z) || !inScrub(x, z - 5) || !inScrub(x, z + 5), t0 = Math.max(sstep(0.42, 0.6, g0), rim ? 0.62 : 0); if (rpHash(k, 36) > t0 + 0.06) continue;
+        const top = h * (0.8 + 0.35 * rpHash(k, 33)) * lerp(0.65, 1.45, t0 * rpHash(k, 37)), r = clamp(0.9 + top * 0.42, 1.2, 4), ry = Math.min(r * 0.7, top * 0.62);
         const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
         if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r + 2.8 || near([x, 0, z]) < r + 3) continue;
         const gy = L.laidGround(x, z), cy = gy + top - ry, g = scen.get(x, z); if (gy < SEA + 0.3) continue;

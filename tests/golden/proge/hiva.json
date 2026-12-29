@@ -1,11 +1,11 @@
 {
  "sim": {
   "hiva/race/cs": {
-   "digest": "0ef18dc0e4113047d34fba7d",
-   "lead": 1912.9,
+   "digest": "462d865bbb4d3d84586fd539",
+   "lead": 1903.5,
    "car0": [
-    564.62,
-    -48.6
+    578.3,
+    -79.48
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "hiva/demo/cs": {
-   "digest": "453c53e44ddab216610bc8ea",
+   "digest": "c845f3f6a3dd8e94866d7e07",
    "lead": 2003.7,
    "car0": [
     479.47,
@@ -29,10 +29,10 @@
    }
   },
   "hiva/upg/cs": {
-   "digest": "7d20477b26b296d5f90b5b86",
+   "digest": "105f73abd9027bc6c63225d3",
    "lead": 1995.9,
    "car0": [
-    518.06,
+    518.07,
     39.15
    ],
    "cover": {
@@ -43,56 +43,56 @@
    }
   },
   "hiva/crash/cs": {
-   "digest": "2b318bf1f98e9383ab2806df",
+   "digest": "aba1e3e7857e707b5e2a1f2c",
    "lead": 1887,
    "car0": [
-    621.65,
-    -88
+    624.36,
+    -86.62
    ],
    "cover": {
-    "dmg": 0.93,
+    "dmg": 0.95,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/formula/cs": {
-   "digest": "178a5ab871190a07494744c2",
-   "lead": 2077.8,
+   "digest": "1c1ed9dc6eab2ee3be9db461",
+   "lead": 2080.5,
    "car0": [
-    475.99,
-    50.63
+    478.95,
+    47.38
    ],
    "cover": {
-    "dmg": 0.5,
+    "dmg": 0.51,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/lm/cs": {
-   "digest": "46ed24f7e1ad216985720607",
-   "lead": 2037.9,
+   "digest": "0817732433464ab9eff91223",
+   "lead": 2027.7,
    "car0": [
-    531.23,
-    32.9
+    528.55,
+    32.1
    ],
    "cover": {
-    "dmg": 0.7,
+    "dmg": 0.8,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/car/cs": {
-   "digest": "a6a0d3bbf579a5e86a52df27",
+   "digest": "5ab2d1a15cd945f1ce52ecb9",
    "lead": 1887.3,
    "car0": [
-    622.78,
-    -93.26
+    627.99,
+    -87.8
    ],
    "cover": {
-    "dmg": 0.91,
+    "dmg": 0.88,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
@@ -103,71 +103,72 @@
   "hiva/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 177.14,
+   "winner": 176.25,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "15a0c8866e22cc17699c0a17"
+   "digest": "2f38179470f797f3f4a8d6b3"
   },
   "hiva/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 207.08,
+   "winner": 207.69,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "59778f131b051446113e11e8"
+   "digest": "96aef46328daf4eda1b1f8d7"
   },
   "hiva/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 159.11,
+   "winner": 158.22,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d30eaf68c0ce4870df6a611a"
+   "digest": "b8756b50aa5eeb68581c7fc0"
   },
   "hiva/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 159.82,
+   "winner": 160.84,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1e1b7560ffc6b7d6cc4e63f0"
+   "digest": "0d4bbe5e963c3105e8a8882f"
   },
   "hiva/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 172.5,
+   "winner": 172.62,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "91411ab5cd73b3c7fd5bd5e8"
+   "digest": "e38b01a72eb0839f0825685f"
   }
  },
  "world": {
   "hiva": {
-   "meshes": 328,
-   "verts": 506040,
-   "instances": 2276,
+   "meshes": 953,
+   "verts": 2993655,
+   "instances": 4776,
    "props": 12,
    "crowd": 20,
-   "world": "4d0f103",
+   "world": "2ca232dd",
    "propsHash": "b0f10c5c",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "421bab70",
+    "-:MeshLambertMaterial": "bc7394a2",
+    "-:MeshBasicMaterial": "d6d8ba1d",
     "hiva pond:MeshPhongMaterial": "f5b340ad",
-    "rob:MeshLambertMaterial": "ca2dbda1",
+    "rob:MeshLambertMaterial": "fa5cc445",
     "crowd:MeshLambertMaterial": "409fdfd3",
     "flags:MeshLambertMaterial": "a32e92fa",
-    "ao:MeshBasicMaterial": "38f744e9",
+    "ao:MeshBasicMaterial": "d57e4eaa",
     "tyremarks:MeshBasicMaterial": "122732f3",
     "roadwear:MeshLambertMaterial": "8ee53f7d",
     "zivice2:MeshLambertMaterial": "4eba2d67",

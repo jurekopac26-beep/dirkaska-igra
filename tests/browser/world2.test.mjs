@@ -1,5 +1,5 @@
-// The second half of world.test.mjs's tracks (every other one from the second): each world's fingerprint against the reference, as there
-// (the two parts split for GitHub's time limit: over 30 min with every track in one; tests/run.js SECS)
+// Part 2 of world.test.mjs's tracks (every fourth one from the second, tests/lib/world-deli.js): each world's fingerprint against the
+// reference, as there (in parts for GitHub's time limit: ~35 s a track on a slow machine; tests/run.js SECS)
 //   node tests/browser/world2.test.mjs
 process.env.WORLD_DEL = '2';
 await import('./world.test.mjs');

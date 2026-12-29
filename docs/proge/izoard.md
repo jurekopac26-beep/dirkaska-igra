@@ -100,7 +100,7 @@ Ostaja odprto (samo risanje, majhno): tanke temne ploskve na tleh pri 2616–263
 Samo risanje, vožnja je enaka (os, širina, višine in ograje so primerjane po številkah).
 - **1 B, skala na najstrmejših brežinah** (`bkRockDeg: [55, 60]` v `PL_LOOK.izoard`): pod 55° trava, med 55° in 60° prehod, nad 60° skala. To je ~510 m brežin pod zidovi (najdaljše 482–580 m L, 314–402 m D, 1032–1112 m D, 1202–1244 m L, 4800–4840 m L), najbolj vidnih s spodnjega kraka serpentine. Slike pred | po: `docs/slike/izoard/skala-1365-pred-po.webp`, `skala-4690-pred-po.webp`.
 - **2 B, gozd po BD TOPO** (`VEG` v `js/world-izoard-obcestje.js`, sloj `zone_de_vegetation`, mreža 8 m): sklenjen gozd je gozd, odprt gozd ima drevesa na 42 % površine, resava je grmičje (na melišču nič). Gozd, ki ga ima samo ESA WorldCover, ostane. Prej je v igri 6–30 m od ceste manjkalo 22–45 % gozda iz BD TOPO med 0 in 3500 m; nad 3500 m gozda ni v nobenem viru. Slike: `drevje-2200-pred-po.webp`, `drevje-3250-pred-po.webp`.
-- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) ni bila v vprašanju in ostaja.
+- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) je odstranjena po odločitvi 27. 12. (690 A).
 - **Risanje**: 181 klicev in 436 tisoč oglišč na sličico (prej 180 in 434), največ 252 in 557 tisoč (prej 249 in 550).
 - **4 B, serpentina 1040–1200 m** po BD TOPO: naslednji razdelek.
 
@@ -112,3 +112,70 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 - **Rekordi** začnejo znova (`recId: 'izoard3'`). **Medalje** so izmerjene znova na enak način: avtopilot 182,3 s na suhem in 217,7 s v dežju. Število tekmecev (do 95) in čas trka v testih (`CRASH_AT`) sta enaka.
 - **Zemljevid v meniju** je pri serpentini narisan znova. Prelet, posnetek ovinka in široka slika v meniju so še s staro serpentino.
 - **Risanje**: 171 klicev in 405 tisoč oglišč na sličico (pred serpentino 181 in 436), največ 216 in 486 tisoč (prej 252 in 557).
+
+## Tretja faza: pregled vse proge s kamero za avtom (24. 12. 2026)
+Prenesena 27. 12. z veje `proge/izoard-faza-3-2412` (ni bila na `main`), samo datoteke te proge. Samo risanje: os, višine, širina ceste, trki in vožnja so enaki.
+- **Svetli klini zemlje ob koncih zidov** (`bkEnd`; na tej veji ga nastavi `js/world-izoard-obcestje.js`): kjer se brežina konča ob zidu, je do vrha zidu štrlel 3,2–4,2 m visok svetel trikotnik (npr. 1755, 3708, 3771, 4170, 4702 m). Zdaj gre čez samo venec zidu. Slika: `docs/slike/izoard/zid-klin-4150-pred-po.webp`.
+- **Višine stavb po BD TOPO** (sloj `batiment`, `hauteur` = tla do žleba) so v podatkih proge (`bld`): velika hiša pri ~3930 m 9,2 m (v viru dve nadstropji), njena sosednja 2,7 m, stavbi na prelazu 4,6 in 3,8 m, koča pri (115, 331) 2,8 m. Stavba pri (992, 1906) ostane brez višine: v viru je 1,6 m, kar se ne ujema z njegovo višino strehe. **Narisane še niso**: igra riše 3,2 m (velika hiša 6,2 m), dokler skupna `js/world-prelaz.js` ne dobi `bldH` z veje faze 3. Tako bi bilo videti: `stavbe-visine-4000-pred-po.webp`, `stavbe-visine-4900-pred-po.webp`.
+- **Ni preneseno**: golden.
+- **Odprto, ni popravljeno**:
+  - majhen klin terena pri ograji ~163–170 m D in visoka strma ploskev 20–30 m od ceste pri 160–180 m;
+  - temne strme stene pri 350 in 3850–3900 m, svetlo rumen teren ob zidu pri 2800–2900 m;
+  - vzorec na zgornjem robu prečke vrat START in CP2 (skupna koda);
+  - zidovi so proti OpenStreetMap zamaknjeni za ~4–5 m (cesta v igri je širša, zato ni dokazana napaka);
+  - stavbe nad 200 m od ceste po višini niso primerjane.
+- **Parkirišča ob cesti** ostanejo, kot so (odločitev O-23-33, izbira B).
+- **Prizidek ob veliki hiši** (~3930 m, lahka gradnja, 4,3 × 11,6 m, 8,7 m) ostane del hiše: BD TOPO ima hišo in prizidek ločena, tloris v igri (27,9 m, iz OSM) pa že zajema oba (koordinacija, 27. 12.; vprašanje uporabniku ni odprto). Slike obeh različic: veja `slike/izoard-2712`, mapa `prizidek`.
+
+## Rob ceste (27. 12. 2026, krog videza 1: obcestje)
+Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`.
+- **Prej**: ob asfaltu enakomeren rjav pas z ostrim robom, na bankini ostro izrezane sive, rumene in oranžne lise (skupna datoteka `js/world-chase-bt46.js`; to je izvor lis, ki je bil prej odprto vprašanje) in rumeni stožci trave.
+- **Zdaj**: ob asfaltu apnenčast gramoz z nazobčanim robom, na notranji strani ovinkov in na melišču širši. Od ograje proti cesti raste trava, v gozdu zelena, višje suha, na melišču je skoraj ni. Ob vznožju brežin je plitva vlažna mulda. Lise so mehke in v barvi tal, stožci so šopi bilk.
+- **Kako**: prosojne ploskve ležijo na narisani bankini, ena mreža na 256 m in ena slika, narisana v kodi. Kavlja skupnih datotek (`chaseBt.mehka`, `chaseBt.snop`) sta nastavljena samo med gradnjo te okolice, skupne datoteke niso spremenjene. Drevesa in skale so na istih mestih.
+- **Po virih**: apnenec, melišča, macesnov gozd in suhi pašniki so iz raziskave zgoraj. Širina gramoza, šopi in mulda so približek: OpenStreetMap ob tej cesti nima podatkov o bankini ali jarkih.
+- **Risanje, NIZKA** (`perf.test.mjs`): 163 klicev in 506 tisoč oglišč na sličico (prej 161 in 476), največ 191 in 590 tisoč (prej 189 in 560), JS 2,7 ms (enako). Čas sličice (risanje v programskem izrisovalniku, izmenično prej in potem): 189 in 196 ms, razlika je manjša od razpršenosti med zagoni.
+
+## Rob ceste, krog 3 (27. 12. 2026: svetloba, stiki s tlemi, drobne napake)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog3`. Krog 2 (primerjava s fotografijami) čaka, ker so viri fotografij iz te seje nedosegljivi.
+- **Prej**: v ozkih klinih med krakoma serpentin so se videli zmečkani trikotniki tal, brežine in bankine so se končale z ostrim odrezanim robom, gramoz je bil v dežju svetel kot na suhem.
+- **Zdaj**: v klinih (na primer 1755, 3708 in 4702 m) čez obe bankini leži ena travnata ploskev; na odprtem pobočju je ni. Brežine in bankine se iztečejo v tla (`LK.bkEnd`, `LK.vergeN`). Ob vznožju ograj in zidov je mehka senca. V dežju gramoz in trava potemnita, za 45 % toliko kot asfalt.
+- **Odločitev uporabnika 27. 12. 2026 (690 A), peta stavba brez vira**: majhna lopa (5 × 2,5 m, ~400 m od ceste pri 3741 m; ni je ne v OpenStreetMap ne v BD TOPO) je odstranjena kot prve štiri. Na šestih mestih, kjer cesta gleda proti njej (2290, 2740, 3541, 3681, 3711, 4101 m), je bila slika z njo in brez nje enaka.
+- **Približek**: barva travnate ploskve in moč potemnitve v dežju nista izmerjeni, izbrani sta po videzu.
+- **Risanje, NIZKA** (`perf.test.mjs`): 163 klicev in 511 tisoč oglišč na sličico (krog 1: 163 in 506), največ 191 in 595 tisoč (191 in 590), JS 2,0–2,5 ms. Čas sličice v programskem izrisovalniku, trije zagoni vsake različice izmenično: povprečje 187 ms prej in 192 ms zdaj, posamezni zagoni 170–199 in 175–219 ms, torej razlika ni dokazana.
+
+## Kamnita pokrajina, krog 4 (27. 12. 2026: suhi pašnik, melišče, sence oblakov)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog4`.
+- **Prej**: tla so bila zelena vse do prelaza, melišče pod vrhom je bilo travnik s posameznimi kamni.
+- **Zdaj**: nad ~2180 m zelena preide v suho travo (`LK.gcol`). Kjer satelit vidi gola tla (`SCREE`), je svetlo apnenčasto melišče z rumenkastim cargneulom in sivo skalo, čez njega leži prosojna plast drobirja (mreže `melisce`, slika narisana v kodi), v dežju temnejša. Trava bankin z višino pobledi. Sence popoldanskih oblakov so globlje (`o.out.cloudTh` 0,34).
+- **Drobni napaki**: pred temnimi stopnicami med krakoma serpentin (2616–2630 m) stoji visoka trava. Mulda, krajša od 16 m, se ne riše več (ležala je kot rjava deska), daljša se na koncih izteče. Skalne plošče pri 1010 in 2974 m stojijo na tleh in ne lebdijo; oblika je iz skupne kode in ostane.
+- **Snega ni**: viri ga omenjajo samo v najvišjih žlebovih, satelitska slika 9. 7. 2025 ga ob cesti ne kaže, kamera za avtom pa na nobenem od ~10 preverjenih mest ne pokaže obzorja. Poskus s snegom na daljnih vrhovih se iz vožnje ni videl, zato je odstranjen.
+- **Po virih**: apnenec, cargneule, melišče, suhi pašnik z brinom in gozdna meja so iz raziskave zgoraj, gola tla iz Sentinel-2. **Približek**: barvni odtenki, velikost drobirja, visoka trava in moč senc oblakov.
+- **Risanje, NIZKA** (`perf.test.mjs`): 165 klicev in 514 tisoč oglišč na sličico (krog 3: 163 in 511), največ 192 in 597 tisoč (191 in 595). Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 25 ms prej in 24 ms zdaj, razlike ni.
+
+## Materiali od blizu, krog 5 (27. 12. 2026: plastnate skale, rušje, brin, cemprin)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog5`.
+- **Prej**: skale so bile gladki klini in »šotori« brez slike, grmi gladke krogle, cemprin gladek stožec.
+- **Zdaj**: skalni bloki in nizki pomoli (mreža `skale`) so iz plasti z razpokami in lišajem (slika narisana v kodi, `rockTex`), ob vznožju drobir, suha trava in temen stik s tlemi. Rušje in brin sta bodičasti blazini, cemprin ima nadstropja vej (`LK.treeGeo`). V dežju skala potemni za 40 % toliko kot asfalt.
+- **Pomoli iz skupne kode**: `ribs(o)` v `js/world-izoard-obcestje.js` med izvajanjem dodatkov prestreže njihovih šest ploskev in na istem mestu nariše plastnat pomol; skupne datoteke in zaporedje naključnih števil so enaki.
+- **Ostane iz skupne kode**: svetli kamni v obliki leče (`js/world-prelaz.js`, vrsta 2) in gladke skale ob vznožju vsekov (`rock()`); tu je spremenjena samo barva.
+- **Približek**: debelina plasti, barvni odtenki, oblika blazin in moč potemnitve so izbrani po videzu, ne izmerjeni; primerjava s fotografijami (krog 2) še čaka.
+- **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico (krog 4: 165 in 514), največ 208 in 629 tisoč (192 in 597); referenca proge je 213 in 636 tisoč, zaloge je malo. Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 25 ms prej in 24 ms zdaj, razlike ni.
+
+## Tla od blizu, krog 7 (27. 12. 2026: travni šopi, prod, zaplate)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog7`. Krog 6 (fotografije) čaka na vire.
+- **Prej**: deset najšibkejših mest (1620, 1635, 2380, 2760, 3040, 3420, 3560, 4100, 4450, 4600 m) je imelo isto napako: široka bankina do ograje in pašnik sta bila ena gladka barva s pikami. Skupna slika tal ima 8 cm na točko.
+- **Zdaj**: suhi in temni travni šopi, apnenčast prod in kamni, zaplate izhojenega proda (višje jih je več, v gozdu manj), vlažna in slamnata mesta. Strme brežine kažejo plasti apnenca namesto temne ploskve. Bankina in teren sta ista tla, brez šiva v vzorcu.
+- **Kako** (`js/world-izoard.js`, `turfTex`, `patchTex`, `ground`): dve sliki, narisani v kodi (1 cm na točko na 10 m; mehke zaplate na 31,5 m), v senčilniku obeh materialov tal te proge. Skupni senčilnik in barve oglišč ostanejo, skupne datoteke niso spremenjene. Oddaljena scena je izvzeta; pozimi so trava, vlažna mesta in prod pod snegom (ostane rahlo zrno), strme brežine kažejo apnenec.
+- **NIZKA**: slika 512, branja skupne slike so zamenjana, ne dodana (brez reliefa zrnc in brez skupne slike na bankini). Prva različica je sličico podaljšala s 26 na 35 ms, zato je popravljena.
+- **Približek**: gostota kamenja, velikost zaplat in odtenki so izbrani po videzu, ne izmerjeni.
+- **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico, največ 208 in 629 tisoč, enako kot krog 5 (brez novih oglišč in klicev). Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 27, 27, 28 ms prej in 26, 28, 26 ms zdaj, razlike ni.
+- **Zima in noč**: noč je brez napak (2380 in 4100 m). Pozimi so skozi sneg prosevale blede lise trave (1620, 3420, 4100 m); popravljeno, suho in dež sta do piksla enaka.
+
+## Brežine, macesni in drobir, krog 8 (28. 12. 2026)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2812`. Posneta je cela proga na vsakih 200 m (suho, dež, noč), popravljenih je deset najšibkejših mest.
+- **Prej**: strme brežine ob cesti so bile skoraj črne ploskve (200, 400, 800, 1000, 1200, 1800, 4800 m), macesni neonsko zeleni (1400, 2000–2600 m), drobir temne iveri (4000, 4600 m), rušje in brin svetle zvezde (4600, 4800 m), zgornji pašnik preveč rumen (4400–4800 m).
+- **Zdaj**: brežine so zemlja in plastnat apnenec z zaplatami trave. Senčna stran je svetlejša samo ob soncu, v dežju je skala temnejša, pozimi siva. Macesen je mehkejše zelen, drobir so nizki ploščati kamni, rušje in brin segata do tal, pašnik je manj rumen.
+- **Kako** (`js/world-izoard.js`): `ground` (strmina, `uIzR` je ista slika skale kot pri blokih, moč sonca iz luči scene), `shard`, `matGeo`, `LK.treeGeo`, `LK.tree`, `DRYG`. Skupne datoteke niso spremenjene.
+- **Približek**: odtenki, debelina plasti in dvig svetlobe v senci so izbrani po videzu. Fotografij z odprto licenco v tej seji ni bilo mogoče odpreti, zato primerjava z njimi še čaka; novih virov ni.
+- **Ostane iz skupne kode**: ostri robovi zidov in klini terena med krakoma serpentin (400, 800, 1800 m), svetli kamni v obliki leče, gladke skale ob vznožju vsekov, vzorec na prečki START in CP2.
+- **Risanje, NIZKA** (`perf.test.mjs`): 184 klicev in 542 tisoč oglišč na sličico, največ 207 in 634 tisoč, enako kot pred krogom. Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 31, 30, 29 ms prej in 30, 30, 29 ms zdaj, razlike ni. Na višjih stopnjah ima ves svet proge 1387 tisoč oglišč (prej 1315), ker imajo kamni in listje več ploskev. Na VISOKI (`H0_ONLY=visoka PERF_ONLY=izoard`, 1600×900) je zato na sličico povprečno 269 klicev in 1677 tisoč oglišč, največ 313 in 2134 tisoč (`main`: 268 in 1516, največ 312 in 1912); čas sličice v programskem izrisovalniku je v okviru šuma enak: mediana 709 ms, `main` 703 ms, 6 mest, trije krogi izmenično.

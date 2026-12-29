@@ -2,7 +2,7 @@
    so only on this track). Behind the garages the paddock: one-colour canopies, the teams' pick-ups with open trailers and the race cars on
    them, stacks of tyres, generators; at the pit lane's way in and out cones, water-filled plastic barriers and marshals in hi-vis; an
    ambulance and a fire engine on standby behind the barrier; outside the first corner a short run of steel crowd fences with a few people
-   and sun umbrellas behind it; the spectators' cars on the grass beyond the main grandstand. No lettering, no emblems, no names.
+   and sun umbrellas behind it; the spectators' cars on the grass left of the main straight, where OSM has the car park. No lettering, no emblems, no names.
    Everything is static scenery in the builder's chunks (one material, no new draw call of its own) and stands beyond the barrier line,
    out of the cars' reach: nothing here collides; the trees and the builder's crowds keep clear of it (exclPush, CR.avoid). The people go
    into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from.
@@ -167,16 +167,24 @@
       }
     }
 
-    /* ---- the spectators' cars on the level grass left of the run after the pits (d 330-470), in rows nose to the road ---- */
+    /* ---- the spectators' cars left of the main straight, below the unpaved access road, around the point where OSM has the car park (n1543738870, amenity=parking, parking=surface: a point
+       without an extent, so how many cars and how they stand is an assumption); two rows on the grass, nose to the road, every car tilted with the bank. (They used to stand at d 330-470, on what
+       OSM maps as bare lava.) The second car park (n1543738889) lies behind the main grandstand, out of the camera's sight: no cars there. ---- */
     if (!bare) {
-      const n = full ? 40 : 24, PK = [330, 470]; let m = 0;
-      for (let ex = 24; ex <= 60 && m < n; ex += 6.5) for (let d = PK[0]; d <= PK[1] && m < n; d += 2.9) {
-        const p = pt(d, -1, ex); if (!free(p, 1.4, 20, 0.5) || slope(p.x, p.z) > 0.12) continue; claim(p, 1.4, true);
-        parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.12, pick(CARS), Math.floor(R() * 4)); m++;
+      const n = full ? 40 : 24, PK = [-124, 33], E = 1.5; let m = 0;   // PK: OSM's point, metres from the start line; the first row's distance from the road's axis
+      const at = (d, o) => pt(d, -1, o - crAt(sAt(d)).bl);
+      const lean = (g, p) => { const h = Object.create(g), gx = (gy(p.x + E, p.z) - gy(p.x - E, p.z)) / (2 * E), gz = (gy(p.x, p.z + E) - gy(p.x, p.z - E)) / (2 * E);
+        const t = (q) => [q[0], q[1] + (q[0] - p.x) * gx + (q[2] - p.z) * gz, q[2]];   // a shear along the bank: all four wheels stand on it
+        h.tri = (a, b, c, ...r) => g.tri(t(a), t(b), t(c), ...r); h.triN = (a, b, c, ...r) => g.triN(t(a), t(b), t(c), ...r); return h; };
+      const W = full ? 14 : 12;   // cars in a row
+      for (let r = 0; r < 4 && m < n; r++) for (let k = 0; k < W && m < n; k++) {
+        const p = at(PK[0] + (k - (W - 1) / 2) * 2.9, PK[1] + r * 7.2); if (!free(p, 1.4, 10, 1.1)) continue; claim(p, 1.4, true);
+        parkedCar(lean(G(p.x, p.z), p), p.x, p.y + 0.03, p.z, Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.12, pick(CARS), Math.floor(R() * 4)); m++;
       }
       st.parkirisce = m; st.vozila += m;
-      for (let d = PK[0] + 2; d <= PK[1] - 2; d += 9) { const p = pt(d, -1, 21); if (near(p.x, p.z).dd >= 18 && !hard(p.x, p.z, 1) && !taken(p.x, p.z, 0.6)) marker(p.x, p.z); }   // the row's front: half-buried tyres, yellow tape between them
-      { let a = null; for (let d = PK[0] + 2; d <= PK[1] - 2; d += 4.5) { const p = pt(d, -1, 21); if (near(p.x, p.z).dd < 18 || hard(p.x, p.z, 1) || taken(p.x, p.z, 0.4)) { a = null; continue; }
+      const d0 = PK[0] - W * 1.45 - 1, d1 = PK[0] + W * 1.45 + 1, F0 = PK[1] - 4.2;   // the front: half-buried tyres, yellow tape between posts
+      for (let d = d0; d <= d1; d += 6) { const p = at(d, F0); if (near(p.x, p.z).dd >= 9 && !hard(p.x, p.z, 1) && !taken(p.x, p.z, 0.6)) marker(p.x, p.z); }
+      { let a = null; for (let d = d0; d <= d1 + 0.1; d += 4.5) { const p = at(d, F0); if (near(p.x, p.z).dd < 9 || hard(p.x, p.z, 1) || taken(p.x, p.z, 0.4)) { a = null; continue; }
         const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.05, 0.7, 0.05, 0, POLE, null, true);
         if (a) dq(g, [a.x, a.y + 0.55, a.z], [p.x, p.y + 0.55, p.z], [p.x, p.y + 0.62, p.z], [a.x, a.y + 0.62, a.z], [0.96, 0.84, 0.12], [p.ox, p.oz]);
         a = p; } }

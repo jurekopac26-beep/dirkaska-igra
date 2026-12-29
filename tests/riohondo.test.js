@@ -101,6 +101,15 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   check('scenery: terrain and land cover 300 m and more round the whole track; 2 grandstands (LAS TERMAS, SANTIAGO) on the left (outside) of Turns 1-2, where the barriers are moved out, SANTIAGO roofed',
     inGrid(def.dem) && inGrid(def.lc) && S.map(s => s[7]).join() === 'LAS TERMAS,SANTIAGO' && S.every(s => s[2] === -1 && s[0] >= W[0] && s[1] <= W[1]) && W[2] === -1 && S[1][4] === 1,
     S.map(s => `${s[7]} ${s[0]}-${s[1]} m`).join(', '));
+  // the distance to OSM's service roads
+  const sg = (x, z, a, b, c, d) => { const ex = c - a, ez = d - b, t = Math.max(0, Math.min(1, ((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez))); return Math.hypot(x - a - ex * t, z - b - ez * t); };
+  const svcD = (x, z) => { let m = 1e9; for (let k = 0; k < sk.svc.length;) { const c = sk.svc[k]; for (let q = 0; q + 1 < c; q++) m = Math.min(m, sg(x, z, ...sk.svc.slice(k + 1 + q * 2, k + 5 + q * 2))); k += 1 + c * 2; } return m; };
+  // the marshals' hut at 200 m on the left: off the real pit lane's asphalt (js/world-realizem15-riohondo.js: LANE) and off the service road
+  const js = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), mv = /postMv: \{ 200: \[([-\d.]+), ([-\d.]+)\] \}/.exec(js('world-riohondo.js'));
+  const lane = JSON.parse(/const LANE = (\[\[[\s\S]*?\]\]),/.exec(js('world-realizem15-riohondo.js'))[1]), hi = T.idx(T.startS + 200 + (mv ? +mv[1] : 0)), ho = T.bl[hi] + (mv ? +mv[2] : 2.4);
+  let laneD = 1e9, wayD = 1e9; for (const [a, b] of [[-1.2, -1.1], [1.2, -1.1], [1.2, 1.1], [-1.2, 1.1]]) { const x = T.px[hi] + T.tx[hi] * a - T.nx[hi] * (ho + b), z = T.pz[hi] + T.tz[hi] * a - T.nz[hi] * (ho + b);
+    for (const l of lane) for (let q = 0; q + 3 < l.length; q += 2) laneD = Math.min(laneD, sg(x, z, ...l.slice(q, q + 4)) - 2.5); wayD = Math.min(wayD, svcD(x, z) - 2.5); }
+  check('scenery: the marshals\' hut at 200 m on the left 0.5 m and more clear of the edges of the real pit lane and of the service road (until 24. 12. 2026 it stood in the pit lane)', laneD >= 0.5 && wayD >= 0.5, `pit lane ${laneD.toFixed(1)} m, service road ${wayD.toFixed(1)} m`);
   let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < sk.svc.length;) { const m = sk.svc[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { if (past(sk.svc[k + 1 + q * 2], sk.svc[k + 2 + q * 2]) < 0) inb++; np++; } k += 1 + m * 2; }
   check('scenery: 4 or more service roads (OSM), each of 2 points or more, at most 15 % of their points inside the barriers (where the game\'s run-offs are wider: the world leaves those bits out)',
@@ -114,6 +123,55 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, S.map(s => s[7]), ban]);
   check('names: only places and plain descriptions (no name of the circuit, its stands, races or sponsors), the boards of the world\'s file too',
     ban.includes('RÍO HONDO') && !/aut[oó]dromo|internacional|international|moto ?gp|grand prix|\bgp\b|formula|tc ?2000|turismo carretera|gobierno|provincial|circuito/i.test(words));
+}
+{ // 5 b. the closer look of 25. 12. (js/world-riohondo-realizem.js): loaded after the chase-camera files it encloses, touching only this track's look, no words on it
+  const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = fs.readFileSync(path.join(root, 'js', 'world-riohondo-realizem.js'), 'utf8');
+  const at = (f) => html.indexOf('js/' + f), me = at('world-riohondo-realizem.js');
+  check('closer look: loaded once, after the shared builder, the track\'s world and the chase-camera soil it encloses',
+    me > 0 && html.indexOf('js/world-riohondo-realizem.js', me + 1) < 0 && ['world-rbring.js', 'world-riohondo.js', 'world-chase-bt55.js'].every(f => at(f) > 0 && at(f) < me));
+  check('closer look: only this track\'s look, no text drawn, Core untouched', /LK = API\.rbLook && API\.rbLook\.riohondo;/.test(rs) && !/fillText|\bCore\b\.|rbLook\.(?!riohondo)/.test(rs.replace(/\/\*[\s\S]*?\*\//g, '')));
+  // the dusty edges of 27. 12.: the worn grass is the file's own function, run here on the flat with a smooth stand-in for the noise
+  const src = (/\n  function bankine\(Z, T\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, qs = [];
+  const API = { NR: { n1: (x, y) => 0.5 + 0.5 * Math.sin(x * 1.3 + y) } }, n = src ? new Function('API', 'ss', 'nrGround', src + 'return bankine;')(API, ss, () => -99)({ quad: (...q) => qs.push(q) }, T) : 0;
+  let far = 0, off = 0, bad = 0; for (const q of qs) for (const p of q.slice(0, 4)) { const i = T.nearestIdx(p[0], p[2]), u = (p[0] - T.px[i]) * T.nx[i] + (p[2] - T.pz[i]) * T.nz[i], sd = u > 0 ? 1 : -1, v = Math.abs(u) - T.w;
+    far = Math.max(far, v); if (v < -0.1 || Math.abs(u) > (sd > 0 ? T.br : T.bl)[i] - 0.4) off++; if ((sd > 0 ? T.gravR : T.gravL)[i] && (sd > 0 ? T.gravR : T.gravL)[(i + 4) % T.px.length] && (sd > 0 ? T.gravR : T.gravL)[(i + T.px.length - 4) % T.px.length]) bad++; }
+  check('closer look: the worn grass beside the asphalt in 200 or more pieces, up to 3.3 m wide, inside the barriers, off the road and off the run-offs; the service roads handed over for their dusty edges',
+    n >= 200 && n === qs.length && far > 1 && far <= 3.3 && !off && !bad && /o\.rhWays = ways;/.test(fs.readFileSync(path.join(root, 'js', 'world-riohondo.js'), 'utf8')) && /of o\.rhWays/.test(rs),
+    `${n} pieces, up to ${far.toFixed(1)} m wide, ${off} off the verge, ${bad} on a run-off`);
+  // the light and the small things of 27. 12.: the longer grass under the barriers, run the same way; the crowns green enough for the shared thinning by the road (world.js treeGeo: G over 1.08 R and B, bark counted in)
+  const s2 = (/\n  function podOgrajo\(Z, T\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], q2 = [], n2 = s2 ? new Function('API', 'ss', 'nrGround', s2 + 'return podOgrajo;')(API, ss, () => -99)({ quad: (...q) => q2.push(q) }, T) : 0;
+  let wide = 0, road = 0; for (const q of q2) for (const p of q.slice(0, 4)) { const i = T.nearestIdx(p[0], p[2]), u = (p[0] - T.px[i]) * T.nx[i] + (p[2] - T.pz[i]) * T.nz[i]; wide = Math.max(wide, Math.abs(Math.abs(u) - (u > 0 ? T.br : T.bl)[i])); if (Math.abs(u) < T.w) road++; }
+  check('closer look: the longer grass under the barriers in 200 or more pieces, within 1.6 m of them, none on the road', n2 >= 200 && q2.length >= n2 && wide > 0.5 && wide <= 1.6 && !road, `${n2} pieces, up to ${wide.toFixed(1)} m from the barrier, ${road} on the road`);
+  const wr = fs.readFileSync(path.join(root, 'js', 'world-riohondo.js'), 'utf8'), LF = [...wr.matchAll(/const LF = (\[\[.*?\]\]);/g)].flatMap(m => JSON.parse(m[1])), low = LF.filter(c => c[1] < c[0] * 1.2 || c[1] < c[2] * 1.2);
+  check('trees: every crown colour clearly green (G 1.2 times R and B or more), so the shared thinning by the road knows them for trees', LF.length >= 7 && !low.length, `${LF.length} colours, ${low.length} too yellow${low.length ? ': ' + JSON.stringify(low) : ''}`);
+  // the place (27. 12.): the stock fence's line, run here on its own; every post off the road's side of the barriers, the spans as a real one's, long stretches only
+  const og = /const OG = (\{[^}]*\});/.exec(rs), s3 = (/\n  function ograjaLinija\(T, ok\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], FL = og && s3 ? new Function(`const OG = ${og[1]};` + s3 + 'return ograjaLinija;')()(T, (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(x - T.px[i], z - T.pz[i]) > 12; }) : { out: [] };
+  let posts = 0, near = 1e9, span = 0, shortest = 1e9; for (const run of FL.out) { shortest = Math.min(shortest, run.length); run.forEach(([x, z], q) => { posts++; const i = T.nearestIdx(x, z), u = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; near = Math.min(near, Math.abs(u) - (u > 0 ? T.br : T.bl)[i]); if (q) span = Math.max(span, Math.hypot(x - run[q - 1][0], z - run[q - 1][1])); }); }
+  check('the place: the stock fence outside the circuit 8 m and more behind the barriers, its posts at most 20 m apart (the sources: 10-12 m, up to 20), 8 or more of them in a stretch; the quimil and the cardon drawn, their shade too',
+    posts >= 200 && near >= 8 && span <= 20 && shortest >= 8 && /\(kd \? kardon : kvimil\)\(/.test(rs) && /st\.kraj = kraj\(o, T, g, soft, zice\); st\.blizu = blizu\(o, T, zice\); soft\.done\(\); zice\.done\(\); st\.asfalt/.test(rs), `${posts} posts in ${FL.out.length} stretches, nearest ${near.toFixed(1)} m, widest span ${span.toFixed(1)} m`);
+  // materials up close (27. 12.): the rubber and the dust on the kerbs, run here on their own; never off the painted kerb (its near edge at the half width, 1.5 m wide)
+  const s4 = (/\n  function robniki\(Z, T, P\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], q4 = [], n4 = s4 ? new Function('API', 'ss', s4 + 'return robniki;')(API, ss)({ quad: (...q) => q4.push(q) }, T, (i, u, y) => [i, u, y]) : 0;
+  let k0 = 1e9, k1 = 0, al = 0; for (const q of q4) { for (const p of q.slice(0, 4)) { k0 = Math.min(k0, Math.abs(p[1]) - T.w); k1 = Math.max(k1, Math.abs(p[1]) - T.w); } for (const c of q.slice(4)) al = Math.max(al, c[3]); }
+  check('up close: rubber and dust on the kerbs in 100 or more pieces, all on the kerb itself, never so dense that its colours are lost', n4 >= 100 && q4.length >= 100 && k0 > 0 && k1 < 1.5 && al < 0.8, `${n4} pieces, ${k0.toFixed(2)} to ${k1.toFixed(2)} m past the edge, alpha up to ${al.toFixed(2)}`);
+  // the user's choice (27. 12.): sand in the run-offs and light blue and white kerbs, only drawn: the cars drive on the run-offs as on asphalt before and after; no scrap of a kerb under 12 m drawn; the shrubs with their twigs
+  const cs = ((/const rhCurb = \(\) => \{[\s\S]*?\n  \};/.exec(wr) || [''])[0].match(/fillStyle = '#([0-9a-f]{6})'/g) || []).map(v => [1, 3, 5].map(k => parseInt(v.split('#')[1].substr(k - 1, 2), 16)));
+  const ro = T.gravR.findIndex(v => v > 0), pr = ro >= 0 ? T.surface({ a: ro, t: 0, d: T.w + T.curbW + 1.5, k: -1, s: ro * T.ds }) : -1;
+  check('run-offs of sand and light blue and white kerbs: only drawn, the run-off drives as paved as before; no asphalt seams left in them; no scrap of a kerb under 12 m; the shrubs with their twigs',
+    /gravel: true, curbTex: rhCurb\b/.test(wr) && def.runoffTarmac === true && !def.traps && !def.sand && pr === 4 && cs.length === 2 && cs[0][2] > 1.3 * cs[0][0] && cs[0][2] > cs[0][1] && cs[1].every(v => v > 230) && /st\.brazde\+\+/.test(rs) && !/zelena/.test(rs) && /kerbMin: 12\b/.test(wr) && /LK\.sprays\(/.test(rs), `surface ${pr}, kerbs ${JSON.stringify(cs)}`);
+  // the last look (27. 12.): the shared builder's marks on the asphalt, run here on two made-up strips: a mark's square ends gone, its middle as it was, a patch a third paler; and the camp's colours faded, white left alone
+  const s6 = (/\n  function oznake\(root\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], V = (k, f) => 1 - (k + 1) / 8 + 1 / 1024 + f * (1 / 8 - 2 / 1024);
+  const pas = (uv) => { const A = uv.map(() => 0.5); return { A, isMesh: true, renderOrder: 0.45, material: { transparent: true, map: {} }, geometry: { attributes: { uv: { getX: k => uv[k][0], getY: k => uv[k][1] }, color: { itemSize: 4, count: uv.length, getW: k => A[k], setW: (k, v) => { A[k] = v; } } } } }; };
+  const m6 = pas([0.1, 0.6].flatMap(u => [0, 0.5, 1].map(f => [u, V(6, f)])).concat([[0.3, V(7, 0)], [0.3, V(7, 1)], [0.1, V(2, 0)]])), n6 = pas([[0.6, V(6, 0)]]); n6.renderOrder = 0;
+  const r6 = s6 ? new Function('ss', s6 + 'return oznake;')(ss)({ traverse: f => [m6, n6].forEach(f) }) : {}, a6 = m6.A.map(v => +v.toFixed(3)).join();
+  const dn = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-riohondo-dan.js'), 'utf8'), s7 = /const sonce = (\(c\) => \{.*\});\n/.exec(dn), sonce = s7 ? eval(s7[1]) : (c) => c, red = sonce([0.85, 0.15, 0.16]), wh = sonce([0.94, 0.94, 0.92]);
+  check('the last look: cracks and tyre marks on the asphalt fade out at both ends, patches are a third paler, the rest is left alone; the camp\'s red faded but still red, white as it was',
+    r6.razpoke === 3 && r6.sledi === 3 && r6.krpe === 2 && a6 === '0,0.5,0,0,0.5,0,0.33,0.33,0.5' && n6.A[0] === 0.5 && /const oz = oznake\(o\.root\)/.test(rs) && red[0] < 0.8 && red[0] > 2 * red[1] && wh.every((v, k) => Math.abs(v - [0.94, 0.94, 0.92][k]) < 0.02) && /LK\.sonce\(c\)/.test(rs), `${a6}; red ${red.map(v => v.toFixed(2))}`);
+  // round 8 (28. 12.): the shared bare verge off (it took the blue and white kerbs for ground), the plain's grass in blades that are no ground to the wheels, the sand its own and dark when wet
+  const s8 = (/\n  function bilke\([\s\S]*?\n  \}\n/.exec(rs) || [''])[0], b8 = [], UP = [0, 1, 0];
+  if (s8) new Function('UP', s8 + 'return bilke;')(UP)({ triON: (...q) => b8.push(q) }, 100, 5, -40, 0.5, 0.8, 7, [0.3, 0.3, 0.2], [0.8, 0.7, 0.5], () => 0.5);
+  const lean = b8.every(q => Math.hypot(q[2][0] - 100, q[2][2] + 40) > Math.hypot((q[0][0] + q[1][0]) / 2 - 100, (q[0][2] + q[1][2]) / 2 + 40) && q[2][1] > 5.4 && q[2][1] < 6 && q[0][1] === 5), foots = b8.every(q => q[3] === UP && q[7][0] < q[9][0]);
+  check('round 8: no shared bare verge over the kerbs, their ends run in to the road; tufts of blades leaning outwards, darker at the foot, never ground to the wheels; the run-offs\' own sand is dark when wet, the tyre walls in stacks; the vans in paints of their own',
+    def.prehod === 0 && /robKonec: 3\b/.test(wr) && /LK\.robBt3 = true/.test(rs) && b8.length === 7 && lean && foots && /m\.userData\.noVz = true/.test(rs) && /M\.map = pesekTex\(\); M\.userData\.wet = true/.test(rs) && /M\.map = gumeTex\(\)/.test(rs) && /st\.travnik = travnik\(o, T, soft\)/.test(rs) && (/const LAK = (\[\[.*\]\]);/.exec(dn) || [0, '[]'])[1].split('],').length >= 6, `${b8.length} blades`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

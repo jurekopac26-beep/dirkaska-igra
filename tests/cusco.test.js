@@ -32,11 +32,13 @@ const G = goreTrack('cusco', [2900, 3050]);
   G.check('the valley under the road: cusco in js/world-dolina-bt.js', /const IDS = \[[^\]]*'cusco'/.test(bt));
 }
 {
-  // only Cusco has the soft-edged patches and the boulders sunk in the slope: the shared files' switches, set in js/world-cusco.js alone
+  // the boulders sunk in the slope (rocksIn): Cusco and Ujarrás only. The hook for the soft-edged patches (mehka): Cusco, the Nordschleife and Pikes Peak; each
+  // clears it after its own build, so that it never reaches the next world
   const js = path.join(__dirname, '..', 'js'), rd = f => fs.readFileSync(path.join(js, f), 'utf8');
   const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
-  G.check('the shared switches (rocksIn, mehka) are set by js/world-cusco.js only', users(/rocksIn: true/) === 'world-cusco.js' && users(/\.mehka = /) === 'world-cusco.js' && /B\.mehka = null/.test(rd('world-cusco.js')),
-    users(/rocksIn: true/) + ' | ' + users(/\.mehka = /));
+  const MEHKA = ['world-cusco.js', 'world-isalo.js', 'world-izoard-obcestje.js', 'world-kotor.js', 'world-nring.js', 'world-pikes.js', 'world-quezaltepeque.js', 'world-riohondo-realizem.js', 'world-sacalobra-videz.js', 'world-seoul.js', 'world-sosnova.js', 'world-tianmen.js'], leak = MEHKA.filter(f => { const s = rd(f); return !(Math.max(...['null', 'was', 'old['].map(v => s.lastIndexOf('.mehka = ' + v)), s.lastIndexOf('[B.mehka, B.snop, B.bush] = old;')) > s.lastIndexOf('.mehka = (')); });
+  G.check('the shared switches: rocksIn in js/world-cusco.js and js/world-ujarras.js only; mehka in the known files only, each of which clears it or puts the previous one back', users(/rocksIn: true/) === 'world-cusco.js,world-ujarras.js' && users(/\.mehka = /) === MEHKA.join() && !leak.length,
+    users(/rocksIn: true/) + ' | ' + users(/\.mehka = /) + ' | not cleared: ' + (leak.join() || 'none'));
   G.check('no rock reaches onto a path (rockOff): js/world-cusco-obcestje.js only; the paths stop before the terraces (naTerasi)', users(/rockOff,/) === 'world-cusco-obcestje.js' && /RE\.naTerasi\(x, z, hw\)/.test(rd('world-cusco-obcestje.js')) && users(/stats: null, naTerasi/) === 'world-cusco-realizem.js', users(/rockOff,/));
   G.check('the side roads\' mouths in small triangles (mouthFine): js/world-cusco.js only', users(/mouthFine: true/) === 'world-cusco.js', users(/mouthFine: true/));
   // the earth paths of 23. 12. 2026 (OSM): each that leaves the road begins on it or by its edge
@@ -61,5 +63,15 @@ const G = goreTrack('cusco', [2900, 3050]);
   { const i0 = T.idx(T.startS + 2367), nb = [1e9, 0]; for (let m = 2367; m <= 2423; m += 8) { const i = T.idx(T.startS + m); for (let j = 0; j < T.px.length; j++) if (Math.abs(j - i) > 12) { const d = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]); if (d < nb[0]) { nb[0] = d; nb[1] = T.br[i] + T.bl[j]; } } }
     G.check('the hairpin at 2394 m: the arms\' barrier lines all but meet on the inside (why 7 of the row\'s 21 trees are left out)', i0 >= 0 && nb[0] < nb[1] + 2 && /const ROWIN = 0\.7;/.test(rd('world-cusco-realizem.js')), nb.map(v => v.toFixed(1)).join(' m apart, barriers '));
   }
+  // 27. 12. 2026: the soft dark foot lies only under the trees still planted (RASTE, after the world's thinning), never under all the places (MESTA)
+  { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('function stiki('), c.indexOf('let EVK = null'));
+    G.check('the dark feet of the trees: only under the planted ones', /RASTE\.length/.test(f) && !/MESTA/.test(f) && /tk\.map\.values\(\)/.test(c)); }
+  // 28. 12. 2026: the limestone outcrops, the scrub and the ichu have their own random row (what stood before stays where it was) and start past the barrier line
+  { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('const kope = '), c.indexOf('the roadside, drawn by the track itself')), o = /, ([\d.]+) \+ [\d.]+ \* H\(k, 73\)/.exec(f);
+    G.check('outcrops and ichu: an own random row, the outcrops at least 5 m past the barrier line, fewer pieces on LOW', /R = rng\(5507\)/.test(f) && !!o && +o[1] >= 5 && /kart = NIZKA \? 3 : 5/.test(f) && /!prosto\(x, z, 1\.6 \+ L\)/.test(f)); }
+  // the materials seen from close by: one picture for the leaves, the grass, the bark and the limestone (no draw call more); its parts do not overlap
+  { const c = rd('world-cusco.js'), m = /KAMEN = \[([\d.]+), ([\d.]+)\], LUB = \[([\d.]+), ([\d.]+)\]/.exec(c), a = m ? m.slice(1).map(Number) : [];
+    G.check('one picture: the leaves up to 0.5, then the bark, then the limestone', !!m && a[2] > 0.5 && a[2] < a[3] && a[3] < 576 / 1024 && a[0] > 576 / 1024 && a[0] < a[1] && a[1] < 1, a.join(', '));
+    G.check('the limestone blocks: drawn with the picture, a plain core casts the shadow', /klada\(ch\.get\(x, z\), ctx\.scen\.get\(x, z\)/.test(c)); }
 }
 G.done();

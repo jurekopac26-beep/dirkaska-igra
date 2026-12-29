@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, NRC, NRT, RB, box, clamp, cyl, ico, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, parkedCar, rng, sstep } = API;
+  const { GB, NRC, NRT, RB, box, clamp, lerp, nrGH, nrGround, nrLCf, nrLump, nrNear, nrTileOn, parkedCar, rng, sstep } = API, TAU = Math.PI * 2;
   // the text boards: place names (the town, the city, the country, the villages and the district round the circuit, the region, the province
   // next door), the grandstands' names (def.stands), the start line's, the DRS boards
   const TZ_BAN = [['TUZLA', '#c8102e', '#fff', '#fff'], ['İSTANBUL', '#16213e', '#fff', '#c8102e'], ['BAŞLANGIÇ · BİTİŞ', '#16181c', '#fff', '#c8102e'], ['TÜRKİYE', '#c8102e', '#fff', '#fff'],
@@ -27,32 +27,174 @@
   // circles of 0.25 G round 0.5 G from the pole and of 0.2 G round 0.5625 G, the star of 0.125 G round 0.8208 G, a point to the pole
   const TR = ((r, w) => Object.assign([r], { sym: [['moon', w, 0.5, 0.5, 0.25, 0.0625, 0.2], ['star', w, 0.8208, 0.5, 0.125, 0.0477, 5, Math.PI]] }))([0.86, 0.06, 0.1], [0.97, 0.97, 0.96]);
 
-  // ---- the trees (unit height 1, instanced; LK.woods): 0 an umbrella pine (a bare trunk, a wide flat crown), 1 a Turkish red pine (a long
-  //      trunk, orange high up, an open uneven crown of light green clumps), 2 an oak of the maquis (a short trunk, a round dark olive crown;
-  //      squat: a bush); far from the road (k >= 3) plainer ----
+  // ---- the trees (unit height 1, instanced; LK.woods): 0 an umbrella pine (a bare trunk that forks high up into a few limbs, over them a wide
+  //      flat dome of dense clumps, dark underneath), 1 a Turkish red pine (a long trunk, orange high up, an open uneven crown of light green
+  //      clumps in storeys), 2 an oak of the maquis (a short trunk, a round dark olive crown of clumps; squat: a bush); far from the road
+  //      (k >= 3) plainer; the soft crowns of Drevesa A (docs/drevesa-a.md: API.aPuff, API.aTrunk), so their faces do not show as facets ----
   function tzTreeGeo(kind, far) {
-    const g = new GB(), R = rng(9031 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    const b = new API.AB(); if (!far) { tzOb = { fan: [], ring: [], puff: [], mid: new API.AB() }; tzOb.mid.P = b.P; }   // (mid: the plainer faces on the same vertices, for the trees far from the camera: tzSenceV)
+    const R = rng(9031 + kind * 7 + (far ? 1 : 0)), { aPuff, aTrunk } = API;
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.028, 0.76, far ? 3 : 4, [0.42, 0.32, 0.25], null, 0.02);
-      ico(g, 0, 0.82, 0, 0.46, 0.3, [0.21, 0.33, 0.16], R, far ? 0.1 : 0.16);
-      if (!far) { nrLump(g, 0.16, 0.88, 0.06, 0.26, 0.4, [0.18, 0.29, 0.14], R, 0.15); nrLump(g, -0.18, 0.86, -0.1, 0.22, 0.4, [0.23, 0.35, 0.17], R, 0.15); }
+      const BK = [0.42, 0.32, 0.25], P = [0.23, 0.36, 0.17];
+      aTrunk(b, 0, -0.02, 0, 0.028, far ? 0.78 : 0.66, far ? 3 : 4, BK, far ? 0 : 0.02);
+      if (!far) for (let k = 0; k < 3; k++) {   // the limbs: from the fork out to the crown's underside
+        if (!k) tzOb.mid.I.push(...b.I);
+        const a = 0.5 + k * TAU / 3, c = Math.cos(a), s = Math.sin(a), r = 0.24, y0 = 0.6, y1 = 0.79, w = 0.013, inn = [c * r / 2, (y0 + y1) / 2, s * r / 2];
+        const p = [b.v(-s * w, y0, c * w, -s, 0, c, BK), b.v(s * w, y0, -c * w, s, 0, -c, BK), b.v(0, y0 - 0.03, 0, -c, -0.5, -s, BK), b.v(c * r, y1, s * r, c, 0, s, BK)];
+        b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
+      }
+      const SO = [[b.I.length, [0, 0.85, 0]]], SM = far ? null : [[tzOb.mid.I.length, [0, 0.85, 0]]];   // (the crown's solids: where each one's faces begin, a point inside it)
+      tzDome(b, 0.8, far ? 0.44 : 0.4, 0.17, far ? 7 : 14, P, R);
+      if (!far) for (let k = 0; k < 9; k++) {   // rounded lobes: seven over the dome's rim (no straight edge of it left), two on top
+        const o = k < 7, a = o ? (k + 0.3 * R()) / 7 * TAU : k * 3.3, r = o ? 0.3 + R() * 0.05 : 0.12;
+        const x = Math.cos(a) * r, y = o ? 0.84 + R() * 0.02 : 0.9, z = Math.sin(a) * r; SO.push([b.I.length, [x, y, z]]); SM.push([tzOb.mid.I.length, [x, y, z]]);
+        tzOb.ring.push([x, z, o ? 0.15 : 0.17]);
+        tzClump(b, x, y, z, o ? 0.15 + R() * 0.03 : 0.17, 0.52, P, R, 0.62, 1.32);
+      }
+      if (!far) { tzSkrite(b, SO); tzSkrite(tzOb.mid, SM); }
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.022, 0.42, 3, [0.36, 0.3, 0.25], null, 0.018); cyl(g, 0, 0.4, 0, 0.018, 0.48, 3, [0.64, 0.42, 0.25], null, 0.008);
-      ico(g, 0.03, 0.8, 0, 0.21, 0.75, [0.27, 0.38, 0.17], R, 0.35);
-      if (!far) { ico(g, -0.12, 0.66, 0.07, 0.16, 0.7, [0.24, 0.35, 0.15], R, 0.4); nrLump(g, 0.13, 0.6, -0.08, 0.14, 0.7, [0.26, 0.37, 0.16], R, 0.4); }
+      const P = [0.28, 0.39, 0.18];
+      aTrunk(b, 0, -0.02, 0, 0.022, 0.44, 3, [0.36, 0.3, 0.25], 0.018); aTrunk(b, 0, 0.4, 0, 0.018, 0.5, 3, [0.64, 0.42, 0.25]);
+      if (far) { aPuff(b, 0.03, 0.84, 0, 0.18, 0.75, P, R, 0.3, 0.55, 1.3); aPuff(b, -0.05, 0.64, 0.02, 0.18, 0.55, P, R, 0.3, 0.5, 1.15); }
+      else { tzOb.mid.I.push(...b.I);   // sixteen boughs up the trunk's top half, a golden angle apart, shorter towards the tip, a ragged tuft of needles on each, one on the tip
+        for (let k = 0; k < 16; k++) {
+          const t = k / 15, a = 0.6 + k * 2.4, y = 0.5 + 0.41 * t + (R() - 0.5) * 0.04, d = (0.21 - 0.16 * t * t) * (0.65 + 0.5 * R()), c = Math.cos(a), s = Math.sin(a);
+          tzBough(b, y - 0.05, c * d, y, s * d, 0.009, [0.5, 0.35, 0.23]);
+          tzTuft(b, c * d, y, s * d, 0.128 - 0.043 * t, 0.046, 6, P, R, 0.85 + 0.35 * t);
+        }
+        tzTuft(b, 0, 0.94, 0, 0.08, 0.06, 6, P, R, 1.2);
+      }
     } else {
-      cyl(g, 0, -0.02, 0, 0.05, 0.3, 3, [0.33, 0.28, 0.23], null, 0.035);
-      ico(g, 0, 0.56, 0, 0.42, 0.72, [0.22, 0.28, 0.14], R, 0.28);
-      if (!far) nrLump(g, 0.16, 0.66, 0.1, 0.24, 0.7, [0.25, 0.31, 0.15], R, 0.3);
+      const P = [0.25, 0.31, 0.16];
+      if (!far) { aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]); tzOb.mid.I.push(...b.I); }
+      if (far) aPuff(b, 0, 0.4, 0, 0.42, 1.06, P, R, 0.34, 0.5, 1.28);   // (down to the ground as the near one's low boughs: a crown on a bare stem stood on the hills like a mushroom)
+      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); const i0 = b.I.length; aPuff(b, 0.22, 0.32, 0.14, 0.26, 0.85, P, R, 0.45, 0.5, 1.2, -0.4); aPuff(b, -0.14, 0.28, -0.24, 0.24, 0.85, P, R, 0.45, 0.5, 1.15, -0.4);
+        tzOb.mid.I.push(...b.I.slice(i0)); tzOb.puff.push([-0.05, 0.56, 0, 0.36, 0.8], [0.22, 0.32, 0.14, 0.26, 0.85], [-0.14, 0.28, -0.24, 0.24, 0.85]); }   // (the low ones to the ground: the kermes oak's bush branches from its foot)
     }
-    API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const g = b.geometry(); if (!far) { API.ownRnd(() => tzBliz.push([g, tzSencaGeo(kind, tzOb), tzOb.mid.I])); tzOb = null; }
+    return g;
+  }
+  // the faces that no one can see left out (K1026): those of a crown's solids (SO: [its first index, a point it is seen whole from], to the end
+  // of b) that lie wholly inside another one of them, by ten points of each face. The picture stays the same
+  function tzSkrite(b, SO) {
+    const P = b.P, I = b.I, W = [[0.9, 0.05, 0.05], [0.05, 0.9, 0.05], [0.05, 0.05, 0.9], [0.48, 0.48, 0.04], [0.04, 0.48, 0.48], [0.48, 0.04, 0.48], [0.34, 0.33, 0.33], [0.66, 0.17, 0.17], [0.17, 0.66, 0.17], [0.17, 0.17, 0.66]];
+    const S = SO.map(([a, c], k) => ({ a, z: k + 1 < SO.length ? SO[k + 1][0] : I.length, c, r: 0 }));
+    for (const s of S) for (let q = s.a; q < s.z; q++) s.r = Math.max(s.r, Math.hypot(P[I[q] * 3] - s.c[0], P[I[q] * 3 + 1] - s.c[1], P[I[q] * 3 + 2] - s.c[2]));
+    const in1 = (s, p) => { const d = [p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]]; if (Math.hypot(...d) > s.r) return false;   // (from its middle through p: p is inside where the skin is further out)
+      for (let q = s.a; q < s.z; q += 3) { const v = [0, 1, 2].map(k => [P[I[q + k] * 3] - s.c[0], P[I[q + k] * 3 + 1] - s.c[1], P[I[q + k] * 3 + 2] - s.c[2]]);
+        const e = v[1].map((x, k) => x - v[0][k]), f = v[2].map((x, k) => x - v[0][k]), hx = d[1] * f[2] - d[2] * f[1], hy = d[2] * f[0] - d[0] * f[2], hz = d[0] * f[1] - d[1] * f[0], g = e[0] * hx + e[1] * hy + e[2] * hz; if (Math.abs(g) < 1e-12) continue;
+        const u = -(v[0][0] * hx + v[0][1] * hy + v[0][2] * hz) / g; if (u < 0 || u > 1) continue;
+        const kx = v[0][2] * e[1] - v[0][1] * e[2], ky = v[0][0] * e[2] - v[0][2] * e[0], kz = v[0][1] * e[0] - v[0][0] * e[1], w = (d[0] * kx + d[1] * ky + d[2] * kz) / g; if (w < 0 || u + w > 1) continue;
+        const t = (f[0] * kx + f[1] * ky + f[2] * kz) / g; if (t > 0) return t > 1.001; }
+      return false; };
+    const out = I.slice(0, S[0].a);
+    for (const s of S) for (let q = s.a; q < s.z; q += 3) {
+      const skrita = W.every(w => { const p = [0, 1, 2].map(k => P[I[q] * 3 + k] * w[0] + P[I[q + 1] * 3 + k] * w[1] + P[I[q + 2] * 3 + k] * w[2]); return S.some(o => o !== s && in1(o, p)); });
+      if (!skrita) out.push(I[q], I[q + 1], I[q + 2]);
+    }
+    b.I = out;
+  }
+  // a clump of leaves with a finer, ragged outline (an icosphere, 42 vertices, 80 faces; aPuff's shading, each vertex a little lighter or darker)
+  let tzIco = null;
+  function tzClump(b, cx, cy, cz, r, sy, col, R, lo, hi) {
+    if (!tzIco) {
+      const G = new THREE.IcosahedronGeometry(1, 1).attributes.position, V = [], F = [], at = new Map();
+      for (let k = 0; k < G.count; k++) { const v = [G.getX(k), G.getY(k), G.getZ(k)], q = v.map(x => Math.round(x * 1e3)).join(); if (!at.has(q)) { at.set(q, V.length); V.push(v); } F.push(at.get(q)); }
+      const C = [], g0 = new THREE.IcosahedronGeometry(1, 0).attributes.position; for (let k = 0; k < g0.count; k++) C.push(at.get([g0.getX(k), g0.getY(k), g0.getZ(k)].map(x => Math.round(x * 1e3)).join()));   // (C: the same clump in 20 faces, on 12 of its vertices)
+      tzIco = { V, F, C };
+    }
+    const inn = [cx, cy, cz], id = tzIco.V.map(v => {
+      const k = 0.84 + 0.32 * R(), t = v[1] * 0.5 + 0.5, m = (lo + (hi - lo) * t * t) * (0.86 + 0.28 * R()), ny = v[1] / sy + 0.25, l = Math.hypot(v[0], ny, v[2]) || 1;
+      return b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, v[0] / l, ny / l, v[2] / l, [col[0] * m * (1 + 0.1 * t), col[1] * m, col[2] * m * (1 - 0.18 * t)]);
+    });
+    for (let k = 0; k < tzIco.F.length; k += 3) b.t(id[tzIco.F[k]], id[tzIco.F[k + 1]], id[tzIco.F[k + 2]], inn);
+    if (tzOb) for (let k = 0; k < tzIco.C.length; k += 3) tzOb.mid.t(id[tzIco.C[k]], id[tzIco.C[k + 1]], id[tzIco.C[k + 2]], inn);
+  }
+  // a bough from the trunk (0, y0, 0) out to (x, y, z), w half its thickness at the trunk
+  function tzBough(b, y0, x, y, z, w, col) {
+    const l = Math.hypot(x, z) || 1, c = x / l, s = z / l, inn = [x / 2, (y0 + y) / 2, z / 2];
+    const p = [b.v(-s * w, y0, c * w, -s, 0.3, c, col), b.v(s * w, y0, -c * w, s, 0.3, -c, col), b.v(0, y0 - w * 1.6, 0, 0, -1, 0, col), b.v(x, y, z, c, 0, s, col)];
+    b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
+  }
+  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (3n faces), lit on top, dark in the notches and underneath (the notches shallow: from the chase camera deep ones read as a big maple leaf)
+  function tzTuft(b, cx, cy, cz, r, h, n, col, R, lit) {
+    const sh = (k, t) => [col[0] * k * lit * (1 + 0.1 * t), col[1] * k * lit, col[2] * k * lit * (1 - 0.18 * t)], up = [], un = [], P6 = [], inn = [cx, cy + h * 0.2, cz], a0 = R() * TAU;
+    for (let k = 0; k < 2 * n; k++) {
+      const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, c = Math.cos(a), s = Math.sin(a), out = !(k & 1), q = r * (out ? 0.86 + 0.3 * R() : 0.72 + 0.16 * R()), y = cy + h * (out ? R() * 0.9 - 0.7 : 0.35);
+      if (out) P6.push([cx + c * q, y + h * 0.4, cz + s * q]);
+      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 0.98 : 0.8, 0.5))); if (out) un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
+    }
+    if (tzOb) tzOb.fan.push(P6);
+    const top = b.v(cx, cy + h, cz, 0, 1, 0, sh(1.28, 1)), bot = b.v(cx, cy - h * 0.3, cz, 0, -1, 0, sh(0.4, 0));
+    for (let k = 0; k < 2 * n; k++) b.t(up[k], up[(k + 1) % (2 * n)], top, inn);
+    for (let k = 0; k < n; k++) b.t(un[k], un[(k + 1) % n], bot, inn);   // (the dark underside from point to point: its notches, all but the same dark, cost as much again)
+    if (tzOb) { const M = tzOb.mid; for (let k = 0; k < n; k++) M.t(up[2 * k], up[(2 * k + 2) % (2 * n)], top, inn); for (let k = 1; k + 1 < n; k++) M.t(un[0], un[k], un[k + 1], [cx, cy + h, cz]); }
+  }
+  // the umbrella pine's crown: a flat dome of radius r and height h over its rim at y, n round, its rim wavy; the underside a shallow dark cone
+  function tzDome(b, y, r, h, n, col, R) {
+    const sh = (k, t) => [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)], rim = [], mid = [], und = [], RIM = [], inn = [0, y + h * 0.3, 0];
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), q = r * (0.9 + 0.2 * R()), m = r * (0.56 + 0.12 * R()), dy = h * (R() - 0.5) * 0.3;
+      RIM.push([c * q, y + dy, s * q]);
+      rim.push(b.v(c * q, y + dy, s * q, c * 0.86, 0.5, s * 0.86, sh(0.74, 0.3))); mid.push(b.v(c * m, y + h * 0.76 + dy, s * m, c * 0.42, 0.9, s * 0.42, sh(1.12, 0.8)));
+      und.push(b.v(c * q, y + dy, s * q, c * 0.4, -0.9, s * 0.4, sh(0.46, 0)));
+    }
+    if (tzOb) tzOb.rim = RIM;
+    const top = b.v(0, y + h, 0, 0, 1, 0, sh(1.24, 1)), bot = b.v(0, y - h * 0.25, 0, 0, -1, 0, sh(0.4, 0));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(rim[k], rim[j], mid[j], inn); b.t(rim[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); b.t(und[k], und[j], bot, inn); if (tzOb) { const M = tzOb.mid; M.t(rim[k], rim[j], top, inn); M.t(und[k], und[j], bot, inn); } }
+  }
+  /* what the near trees cost (K1026), each up to 550 faces, drawn twice (the picture, the shadow map) and as far as the eye sees:
+     - their shadows are cast by a plain shape in place of the tree itself, with the same outline from the same draws (tzOb, noted down as the
+       tree is made): the umbrella pine's crown one flat lens round its dome and lobes, every tuft of needles a six-pointed leaf, the oak round
+       puffs; the same trunk; one layer of faces to the sun. Drawn into the shadow map alone, beside NIZKA's (out.shadowLo, js/render.js);
+     - the trees that stand over TZ_ROB m from the road (the chase camera is hardly ever nearer than ~40 m to them), and a whole tile that begins over TZ_MID m from the
+       camera, draw the plainer faces (tzOb.mid) on the same vertices: the same crowns, the lobes of 20 faces in place of 80, a leaf's
+       notches filled in.
+     NIZKA has its own shadow copies, keeps them and the trees as they are. */
+  const TZ_MID = 90, TZ_ROB = 50, _c = new THREE.Vector3();
+  let tzOb = null, tzPot = null; const tzBliz = [];   // (tzPot: the track, for tzSenceV)
+  function tzSencaGeo(kind, O) {
+    const b = new API.AB(), K = [0, 0, 0], v = (p) => b.v(p[0], p[1], p[2], 0, 1, 0, K);
+    if (kind === 0) API.aTrunk(b, 0, -0.02, 0, 0.028, 0.84, 3, K, 0.012); else if (kind === 1) API.aTrunk(b, 0, -0.02, 0, 0.022, 0.92, 3, K, 0.012); else API.aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, K);
+    for (const L of O.fan) { const id = L.map(v); for (let k = 1; k + 1 < id.length; k++) b.I.push(id[0], id[k], id[k + 1], id[0], id[k + 1], id[k]); }   // (a flat leaf: both its sides)
+    if (O.rim) { const n = 28, id = [], up = v([0, 0.98, 0]), un = v([0, 0.76, 0]), c0 = [0, 0.84, 0];   // the crown from above: the furthest of the dome's rim and the lobes, n round
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), q = O.rim[k >> 1]; let r = Math.hypot(q[0], q[2]);
+        for (const [x, z, l] of O.ring) { const d = x * c + z * s, h = l * l - x * x - z * z + d * d; if (d > 0 && h > 0) r = Math.max(r, d + Math.sqrt(h)); }
+        id.push(v([c * r, 0.84, s * r])); }
+      for (let k = 0; k < n; k++) { b.t(id[k], id[(k + 1) % n], up, c0); b.t(id[k], id[(k + 1) % n], un, c0); } }
+    for (const q of O.puff) API.aPuff(b, ...q, K, () => 0.5, 0, 1, 1);
+    const g = b.geometry(), G = new THREE.BufferGeometry(); G.setAttribute('position', g.attributes.position); G.setIndex(g.index); return G;
+  }
+  function tzSence(out) {   // (World hands the list of the stand-ins out only after this builder, finish() in js/world.js: ours are added the moment it does)
+    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined,
+      set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(out.root, L); } });
+  }
+  function tzSenceV(root, L) {
+    const has = new Set(L.map(e => e[1])), at = new Map(tzBliz.map((e) => [e[0].attributes.position, e])), all = []; tzBliz.length = 0; const T = tzPot || API.T; tzPot = null;
+    root.traverse(o => { if (o.isInstancedMesh && o.castShadow && !has.has(o) && at.has(o.geometry.attributes.position)) all.push(o); });
+    if (all.length) API.ownRnd(() => { const mat = new THREE.MeshBasicMaterial(), IX = new Map(), P = new THREE.Vector3();
+      for (const o of all) { const e = at.get(o.geometry.attributes.position), s = e[1], g = new THREE.BufferGeometry(); g.setAttribute('position', s.attributes.position); g.setIndex(s.index); g.boundingSphere = o.geometry.boundingSphere;
+        const m = new THREE.InstancedMesh(g, mat, o.count); m.instanceMatrix = o.instanceMatrix; m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.frustumCulled = m.castShadow = true; m.receiveShadow = m.visible = false;
+        o.castShadow = false; o.parent.add(m); L.push([m, o]);
+        const n = e[0].index.count, S = o.geometry.boundingSphere; let ix = IX.get(e); if (!ix) IX.set(e, ix = new THREE.BufferAttribute(Uint16Array.from([...e[0].index.array, ...e[2]]), 1));
+        o.geometry.setIndex(ix); const nn = tzLoci(o, T); o.geometry.setDrawRange(nn ? 0 : n, nn ? n : e[2].length);
+        if (nn && nn < o.count) { const h = new THREE.BufferGeometry(), k = o.count - nn; for (const a in o.geometry.attributes) h.setAttribute(a, o.geometry.attributes[a]); h.setIndex(ix); h.setDrawRange(n, e[2].length); h.boundingSphere = S;
+          const d = new THREE.InstancedMesh(h, o.material, k); d.instanceMatrix.array.set(o.instanceMatrix.array.subarray(nn * 16)); if (o.instanceColor) d.instanceColor = new THREE.InstancedBufferAttribute(o.instanceColor.array.slice(nn * 3), 3);
+          d.matrixAutoUpdate = false; d.frustumCulled = d.receiveShadow = true; d.castShadow = false; d.name = 'drevje dlje'; o.add(d); o.count = nn; }   // (the tile's child: seen when the tile is)
+        if (!nn) continue;
+        o.onBeforeRender = (r, sc, cam, G) => { const far = P.setFromMatrixPosition(cam.matrixWorld).distanceTo(_c.copy(S.center).add(o.position)) - S.radius > TZ_MID; G.setDrawRange(far ? n : 0, far ? e[2].length : n); }; } });
+  }
+  function tzLoci(o, T) {   // puts the tile's trees near the road first, returns how many they are
+    const M = o.instanceMatrix.array, C = o.instanceColor && o.instanceColor.array, A = [], B = [], x0 = o.position.x, z0 = o.position.z, R2 = TZ_ROB * TZ_ROB;
+    for (let k = 0; k < o.count; k++) { const x = M[k * 16 + 12] + x0, z = M[k * 16 + 14] + z0; let near = false; for (let i = 0; i < T.N && !near; i += 4) near = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2 < R2; (near ? A : B).push(k); }
+    const O = A.concat(B), M0 = M.slice(), C0 = C && C.slice(); O.forEach((k, t) => { M.set(M0.subarray(k * 16, k * 16 + 16), t * 16); if (C) C.set(C0.subarray(k * 3, k * 3 + 3), t * 3); });
+    return A.length;
   }
   // on the land cover (0 the dry grass, 1 the groves, 2 the maquis, 3 the car parks and the town): the groves red pines in blocks of their
   // own (the noise), umbrella pines and oaks among them; the maquis bushes, a pine here and there; lone umbrella pines, pines and oaks on the
   // open hills and by the buildings
   const TZ_WOODS = {
-    n: 3, geo: (k) => tzTreeGeo(k % 3, k >= 3), cr: [0.42, 0.26, 0.4], p: [0.006, 0.8, 0.35, 0.02],
+    n: 3, geo: (k) => tzTreeGeo(k % 3, k >= 3), cr: [0.42, 0.26, 0.4], p: [0.006, 0.8, 0.6, 0.004],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R(); let sp;
       if (cl === 1) sp = r < 0.15 ? 2 : API.NR.n1(x * 0.5 + 410, z * 0.5 - 230) < 0.45 ? 1 : 0;
@@ -247,22 +389,79 @@
     if (u + v <= 1) { const a = nrGH(i, j); return a + u * (b - a) + v * (c - a); }
     const d = nrGH(i + 4, j + 4); return d + (1 - u) * (c - d) + (1 - v) * (b - d);
   }
+  // the height of the shared builder's verge just past the barrier (rbVerge in js/world-rbring.js, to 3.2 m from it), -1e9 elsewhere
+  function tzVergeY(x, z) {
+    const T = API.T, nn = nrNear(x, z), i = nn.i, lat = nn.lat; if (i < 0) return -1e9;
+    const sd = lat > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i], e = Math.abs(lat) - bar; if (e < 0 || e > 3.2) return -1e9;
+    const h = (o, low) => Math.max(low, nrGround(T.px[i] + T.nx[i] * sd * (bar + o), T.pz[i] + T.nz[i] * sd * (bar + o)) + 0.06 - T.hy[i]), a = h(0.8, -0.16);
+    return T.hy[i] + (e < 0.8 ? Math.max(a, h(-0.4, -0.1)) : lerp(a, h(3.2, -99), (e - 0.8) / 2.4));
+  }
+  // the widest part [from, to] (m across, -hw..hw) of a road's row at (x, z), its right (nx, nz), that lies 0.3 m or more past the barrier
+  function tzPast(x, z, nx, nz, hw) {
+    let a0 = 0, a1 = 0, b0 = 0, on = false;
+    for (let k = 0; k <= hw * 8; k++) { const o = -hw + k / 4, nn = nrNear(x + nx * o, z + nz * o), ok = nn.i < 0 || nn.dd >= 0.3; if (ok && !on) b0 = o; if (ok && o - b0 > a1 - a0) { a0 = b0; a1 = o; } on = ok; }
+    return [a0, a1];
+  }
+  /* The service roads' surface (OSM: highway=service, surface=asphalt where it is given; no source for its state): narrow old asphalt on the dry
+     hills, not the circuit's own. A plain grey ribbon before. Paler and warmer than the track, patched and worn: two wheel paths swept
+     clean, the dust and the dry grit between them and toward the edges, cracks across every 9 m or so and one along, a mended piece here
+     and there; the edge crumbled by up to 0.3 m (never wider than the way was). Generic wear, none of it surveyed. The big road, the link and the
+     drift pad (tzRd.w = 1) keep their straight edges (their painted lines lie by them) and take the wear at a third. In the road's own
+     frame (tzRd: metres from the left edge, the width, metres along): no extra draw, no extra vertices. */
+  // (tzRd.w = 1.5: no wear at all: where a way crosses the asphalt before the garages, one surface with it (tzApron), no dusty strip over the boxes)
+  const tzApron = (nn) => { const T = API.T, s = (nn.i * T.ds - T.startS + T.len) % T.len; return nn.i >= 0 && nn.lat < 0 && nn.dd < 45 && (s > T.len - 275 || s < 105); };
+  function tzRoadLook(mat) {
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh, r) => {
+      prev.call(mat, sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRd; varying vec4 vTzRd; varying vec2 vTzRw;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRd = tzRd; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vTzRd; varying vec2 vTzRw;\n' + TZ_FN + '\n' + TZ_LINE).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float dE = min(vTzRd.x, vTzRd.y - vTzRd.x), dX = abs(vTzRd.x - 0.5 * vTzRd.y), dS = vTzRd.z, dW = max(0.0, 1.0 - 0.67 * vTzRd.w);   // (to the nearer edge, from the middle, along, how worn)
+          float dAx = fwidth(vTzRd.x), dAs = fwidth(vTzRd.z), dNr = 1.0 - smoothstep(0.1, 0.35, max(dAx, dAs));
+          if (dW > 0.0) {   // (a road not worn at all is left as it is)
+          float n1 = tzNoise(vTzRw * 0.09 + 41.0), n2 = tzNoise(vTzRw * 0.6 + 7.0), n3 = tzNoise(vTzRw * 2.7);
+          float crumb = (0.05 + 0.25 * n2 * n3 * 1.6) * dNr;
+          if (vTzRd.w < 0.5 && dE < crumb) discard;
+          vec3 rC = mix(vec3(1.12, 1.09, 1.03), vec3(1.34, 1.29, 1.19), n1);   // (aged: paler, warmer, in patches of ~10 m)
+          rC *= 0.95 + 0.1 * n2;
+          float cell = floor(dS / 23.0), ch = tzHash(vec2(cell * 1.7, vTzRd.y * 3.1)), cu = dS - cell * 23.0, cw = 1.6 + 5.0 * tzHash(vec2(cell, 5.0)), c0 = 4.0 + 10.0 * tzHash(vec2(cell, 9.0));
+          float half_ = step(0.5, tzHash(vec2(cell, 3.0))) > 0.5 ? 1.0 : -1.0, wob = (n3 - 0.5) * 0.24, pe = max(0.09, dAs), inP = step(ch, 0.2) * smoothstep(c0 - pe, c0 + pe, cu + wob) * (1.0 - smoothstep(c0 + cw - pe, c0 + cw + pe, cu - wob)) * smoothstep(0.3, 0.48, dE + wob) * smoothstep(-0.09, 0.09, half_ * (vTzRd.x - 0.5 * vTzRd.y) + wob);
+          rC = mix(rC, vec3(0.98, 0.97, 0.95) * (0.95 + 0.1 * n2), inP * (0.5 + 0.25 * tzHash(vec2(cell, 37.0))));   // (a mended piece: newer, a little darker, on one side, its edges crumbled, each of its own age)
+          float ck = floor(dS / 9.0), cp = 9.0 * ck + 1.5 + 6.0 * tzHash(vec2(ck, 17.0)) + (tzNoise(vec2(vTzRd.x * 1.6, ck * 3.0)) - 0.5) * 1.4;
+          float crk = tzLine(abs(dS - cp), 0.03, dAs) * step(tzHash(vec2(ck, 29.0)), 0.6), lng = tzLine(abs(vTzRd.x - 0.5 * vTzRd.y - 0.12 + (tzNoise(vec2(dS * 0.35, 3.0)) - 0.5) * 0.7), 0.025, dAx) * smoothstep(0.45, 0.6, tzNoise(vec2(dS * 0.045, 71.0)));
+          rC *= 1.0 - 0.38 * max(crk, lng) * (1.0 - inP);
+          float path = 1.0 - smoothstep(0.25, 0.7, abs(dX - 0.8));
+          float dust = max((1.0 - smoothstep(0.05, 0.95, dE + (n2 - 0.5) * 0.9)) * (0.55 + 0.45 * n3), 0.42 * (1.0 - path) * smoothstep(0.35, 0.8, n1 * 0.55 + n2 * 0.45));
+          diffuseColor.rgb *= mix(vec3(1.0), rC, dW) * (1.0 - 0.07 * path * dW);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.62, 1.36, 0.92), clamp(dust, 0.0, 1.0) * 0.55 * dW);   // (dust the hills' own straw brown)
+          }
+        }`);
+    };
+    mat.customProgramCacheKey = () => 'tzRoad';
+    mat.extensions = { derivatives: true };
+    return mat;
+  }
+  API.tzRoadLook = tzRoadLook;   // (the pieces of these roads at the underpasses, js/world-realizem15-tuzla.js: the same surface)
   function tzRoads({ root, tex, exclPush, CR }, st) {
-    const T = API.T, rb = new RB(true), eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
+    const T = API.T, rb = new RB(true), rF = [], eb = new RB(true), col = [0.9, 0.9, 0.92], EA = [0.6, 0.47, 0.34], EM = [0.7, 0.57, 0.42];
     const lb = new RB(), LC = [0.94, 0.94, 0.9], BIG = TZ_WAYS.filter(W => W[0] === 3).map(W => tzPts(W.slice(1), false));
     for (const W of TZ_WAYS) {
       const kind = W[0], HW = [2.5, 3, 1.75, 3.75][kind], B = kind === 2 ? eb : rb, C = kind === 2 ? [EA, EM, EA] : [col, col, col];
       const pts = tzPts(W.slice(1), false), ring = W[1] === W[W.length - 2] && W[2] === W[W.length - 1], me = kind === 3 ? BIG.findIndex(P => P[0][0] === W[1] && P[0][1] === W[2] && P.length === pts.length) : -1;
       const rows = [];
       let along = 0, lp = -1;
-      const cut = W[1] === -279.1 && W[2] === 30.9 ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m)
+      const inner = W[1] === -279.1 && W[2] === 30.9, cut = inner ? 1.5 : 4;   // (a way's edge no nearer the barrier than this; the inner road of OSM's w498098082 runs 17 m from the centre line at 4.42-4.61 km, whole: 1.5 m; only at 3.80-3.90 km on the left, where OSM's line crosses the game's wider run-off, its asphalt runs up to the barrier's foot (`foot`), the user's choice)
       const out = W[1] === -250 && W[2] === 76.4;   // (OSM's w691670621, the road round the outside: past the main grandstand, 5040 m - 148 m on the right, its centre line 4-6 m past the barrier: 1.5 m there too, the user's choice)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut; if (nn.i >= 0 && nn.dd < lim + HW) { rows.push(null); lp = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, tzGroundY(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        rows.push({ row, along });
+        const nn = nrNear(x, z), sn = (nn.i * T.ds - T.startS + T.len) % T.len, lim = out && nn.lat > 0 && (sn > 5010 || sn < 150) ? 1.5 : cut, foot = inner && nn.lat < 0 && sn > 3800 && sn < 3900;
+        const nx = -dz / dl, nz = dx / dl; let a0 = -HW, a1 = HW;
+        if (nn.i >= 0 && nn.dd < lim + HW) { if (foot) [a0, a1] = tzPast(x, z, nx, nz, HW); if (!foot || a1 - a0 < 0.75) { rows.push(null); lp = -1; continue; } }
+        const row = [a0, (a0 + a1) / 2, a1].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, (foot ? Math.max(tzGroundY(px, pz), tzVergeY(px, pz)) : tzGroundY(px, pz)) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        rows.push({ row, along, fr: [0, (a1 - a0) / 2, a1 - a0].map(o => [o, a1 - a0, along, tzApron(nn) ? 1.5 : kind === 3 ? 1 : 0]) });
         if (kind === 3) {   // (its lines: 3 cm over the asphalt; none on another of its ways)
           if (BIG.some((P, k) => k !== me && P.some(p => Math.hypot(p[0] - x, p[1] - z) < 2 * HW))) lp = -1;
           else {
@@ -282,6 +481,7 @@
       for (let q = 0; q < rows.length;) {
         if (!rows[q]) { prev = -1; q++; continue; }
         const R = rows[q], r = B.row(R.row, C, R.row.map((e, j) => [j * HW / 4, R.along / 4]));
+        if (B === rb) for (const f of R.fr) rF.push(...f);
         if (prev >= 0) B.link(prev, r, 0, 2); prev = r;
         let j = q + 1; while (kind !== 3 && rows[j] && j + 1 < rows.length && rows[j + 1] && rows[j + 1].along - R.along <= 24 && fits(q, j + 1)) j++;   // (a row left out next to the track ends the strip: nothing is measured across it)
         q = j;
@@ -292,18 +492,22 @@
     const CE = [0.8, 0.8, 0.82], ED = [0.84, 0.84, 0.86];
     for (const [P, hw, cl] of [[TZ_LINK, TZ_LW, false], [TZ_DRIFT, TZ_DW, true]]) {
       const pts = tzPts(P, cl), n = pts.length, O = [-hw, -hw / 2, 0, hw / 2, hw], LO = [-(hw - 0.2), -(hw - 0.5), hw - 0.5, hw - 0.2];
-      let prev = -1, lp = -1, along = 0;
+      let prev = -1, lp = -1, along = 0, pL = false, pR = false;
       for (let q = 0; q < n; q++) {
         const [x, z] = pts[q], a = pts[q ? q - 1 : cl ? n - 2 : 0], b = pts[q < n - 1 ? q + 1 : cl ? 1 : q], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nx = -dz / dl, nz = dx / dl, up = 0.1 + (cl ? 0.04 * q / (n - 1) : 0);
-        const row = O.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + up, pz]; });
-        if (row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; })) { prev = lp = -1; continue; }
-        const r = rb.row(row, [ED, CE, CE, CE, ED], O.map(o => [(o + hw) / 8, along / 8]));
+        // (the link meets the track at a slant: a row by the barrier keeps the part of its width past it, so the asphalt runs up to the barrier's foot, not cut square short of it)
+        const [a0, a1] = cl ? [-hw, hw] : tzPast(x, z, nx, nz, hw);
+        const wd = a1 - a0, U = O.map((o, k) => a0 + wd * k / 4);
+        const row = U.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, Math.max(nrGround(px, pz), tzVergeY(px, pz)) + up, pz]; });
+        if (cl ? row.some(p => { const nn = nrNear(p[0], p[2]); return nn.i >= 0 && nn.dd < 1.5; }) : wd < 0.75) { prev = lp = -1; continue; }
+        const r = rb.row(row, [ED, CE, CE, CE, ED], U.map(o => [(o + hw) / 8, along / 8]));
+        for (const o of U) rF.push(o - a0, wd, along, 1);
         if (prev >= 0) rb.link(prev, r, 0, 4); prev = r;
         if (!cl) {   // (on the asphalt between its points across)
-          const ln = LO.map(o => { const j = Math.min(3, Math.floor((o + hw) / (hw / 2))), t = (o - O[j]) / (hw / 2); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
-          const l = lb.row(ln, [LC, LC, LC, LC]); if (lp >= 0) { lb.link(lp, l, 0, 1); lb.link(lp, l, 2, 3); } lp = l;
+          const ln = LO.map(o => { const j = clamp(Math.floor((o - a0) / (wd / 4)), 0, 3), t = clamp((o - U[j]) / (wd / 4), 0, 1); return [x + nx * o, lerp(row[j][1], row[j + 1][1], t) + 0.03, z + nz * o]; });
+          const l = lb.row(ln, [LC, LC, LC, LC]), eL = a0 < 0.3 - hw, eR = a1 > hw - 0.3; if (lp >= 0) { if (eL && pL) lb.link(lp, l, 0, 1); if (eR && pR) lb.link(lp, l, 2, 3); } lp = l; pL = eL; pR = eR;   // (an edge's line only where the row keeps that edge)
         }
         st[cl ? 'drift' : 'link'] += 4;
       }
@@ -311,7 +515,8 @@
     if (!lb.empty) { const m = new THREE.Mesh(lb.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla link lines'; root.add(m); }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const g = rb.geometry(); g.setAttribute('tzRd', new THREE.Float32BufferAttribute(rF, 4));
+    const m = new THREE.Mesh(g, tzRoadLook(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla service roads'; root.add(m);
   }
 
@@ -418,12 +623,12 @@
       const dry = nrLCf(x, z, 0), mq = nrLCf(x, z, 2);
       if (r1 > (dry + mq) * (1 - 0.35 * u)) continue;
       const nn = nrNear(x, z), dd = nn.i >= 0 ? nn.dd : 99; if (r1 > (dry + mq) * sstep(6, 20, dd)) continue;   // (off the watered lawn by every leg: on the straw, as colMod's)
-      if (excluded(x, z)) continue;
+      if (excluded(x, z) || tzApron(nn)) continue;   // (nor on the asphalt before the garages)
       const y = nrGround(x, z) - 0.03, g = scen.get(x, z);
       if (r2 < mq / (dry + mq + 1e-6) * 0.8 || r2 < 0.2) {   // a low bush of the maquis: one or two soft lumps, dark olive
-        const h = 0.7 + 0.8 * r3, c = [0.22 + 0.04 * r3, 0.28 + 0.03 * r3, 0.14];
-        nrLump(g, x, y + h * 0.35, z, h * 0.75, 0.75, c, R, 0.3);
-        if (r3 > 0.5) nrLump(g, x + 0.5 * h, y + h * 0.2, z - 0.3 * h, h * 0.5, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
+        const h = 0.7 + 0.8 * r3, v = (r3 * 7.31) % 1, c = [0.23 + 0.07 * v, 0.28 + 0.045 * v, 0.14 + 0.05 * v];   // (from dark olive to the dusty grey-green of the thyme and the burnet)
+        nrLump(g, x, y + h * 0.2, z, h * 0.8, 0.8, c, R, 0.62);   // (a cushion: its widest at the ground, uneven: no smooth ball)
+        if (r3 > 0.5) nrLump(g, x + 0.6 * h, y + h * 0.12, z - 0.35 * h, h * 0.55, 0.75, [c[0] * 1.12, c[1] * 1.08, c[2] * 1.04], R, 0.6);
         n[2]++;
       } else if (r2 < 0.36) { tzStalk(g, x, y, z, 1.1 + 0.8 * r3, R); n[1]++; }
       else { tzTussock(g, x, y, z, 0.85 + 0.6 * r3, R); n[0]++; }
@@ -539,7 +744,38 @@
     tzVeg(o, st);   // (after the buildings: they and the roads are kept clear already, tzKeep)
     const F = API.T.def.far;
     if (F && API.rsFar) { out.dyn.far = API.rsFar(root, F, 'summer', 6, tzFarCol(F)); st.far = 1; }   // (World.update: no car, back where it was built)
+    tzLate = [o, st]; tzPot = o.T;
     return st;
+  }
+  let tzLate = null;   // (what tzSoftRob needs once every other file's `extra` has run: World.ext.tuzla, below)
+
+  /* the worn edge along the asphalt and the uncut grass at the fence's foot (js/world-chase-bt59.js, shared with Lombok): there they are solid
+     quads, and from behind the car they lay on the lawn as olive boards with sawn-off ends. Here, once every group's `extra` has run, the same
+     triangles get an opacity per corner in place of the solid colour: full by the asphalt (or the fence), none on the lawn's side, thinned out
+     over ~3 m at a length's ends. No triangle, no draw more. The group is known by its count: bt59 reports how many quads it laid (out.robBt59) */
+  function tzSoftRob({ root, out }, st) {
+    const B = out.robBt59, want = B ? (B.rob + B.ograja) * 6 : 0; if (!want) return;
+    const grp = root.children.find(g => g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.geometry && !m.geometry.index) && g.children.reduce((n, m) => n + m.geometry.attributes.position.count, 0) === want);
+    if (!grp) return;
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    for (const m of grp.children) {
+      const P = m.geometry.attributes.position, C = m.geometry.attributes.color, n = P.count, A = new Float32Array(n * 4), Q = [];
+      const key = (k) => P.getX(k).toFixed(3) + ',' + P.getZ(k).toFixed(3);
+      for (let q = 0; q < n; q += 6) {   // quadUp(before in, before out, now out, now in): (a, b, c) and (a, c, d), either one perhaps turned over
+        const K = [0, 1, 2, 3, 4, 5].map(k => key(q + k)), c = K[1] === K[4] || K[1] === K[5] ? 1 : 2, c2 = K[4] === K[c] ? 4 : 5;
+        Q.push({ q, role: [0, 1, 2, 3, 4, 5].map(k => k % 3 === 0 ? 0 : k < 3 ? (k === c ? 2 : 1) : k === c2 ? 2 : 3), from: K[0], to: K[9 - c2] });   // (role: 0 before in, 1 before out, 2 now out, 3 now in)
+      }
+      for (let a = 0; a < Q.length;) {   // a length: the quads that follow on from one another
+        let b = a + 1; while (b < Q.length && Q[b].from === Q[b - 1].to) b++;
+        const len = b - a, env = (k) => Math.min(1, Math.min(k, len - k) / 2);
+        for (let k = a; k < b; k++) { const { q, role } = Q[k], dust = C.getZ(q) > 0.33;   // (its inner side the pale dust: the asphalt's edge; the lawn's green: the fence's foot)
+          for (let v = 0; v < 6; v++) { const r = role[v], inner = r === 0 || r === 3, e = env(k - a + (r > 1 ? 1 : 0)); A.set([C.getX(q + v), C.getY(q + v), C.getZ(q + v), inner === dust ? 0.8 * e : 0], (q + v) * 4); } }
+        a = b;
+      }
+      const I = []; for (let v = 0; v < n; v += 3) if (A[v * 4 + 3] || A[v * 4 + 7] || A[v * 4 + 11]) I.push(v, v + 1, v + 2);   // (a face clear at all three corners: not drawn)
+      m.geometry.setIndex(I); m.geometry.setAttribute('color', new THREE.BufferAttribute(A, 4)); m.material = mat; m.castShadow = false;
+    }
+    st.softRob = want / 6;
   }
 
   // the shaders' hash and noise (the run-offs', the ground's)
@@ -557,19 +793,38 @@
      The builder's quads carry the track's own frame in one more attribute (tzRo: metres across from the centreline, negative on the left;
      metres along; metres to the sheet's outer and inner edges): no extra draw, no extra vertices. The renderer's asphalt sheen and the rain
      chain on this material's shader after it (render.js, asphaltLook): only the colour changes here. */
+  const TZ_LINE = 'float tzLine(float d, float hw, float aw) { aw = max(aw, 1e-4); return clamp((hw + 0.5 * aw - d) / aw, 0.0, min(1.0, 2.0 * hw / aw)); }';
   const TZ_RO_GLSL = [
-    'varying vec4 vTzRo; varying vec2 vTzRw;', TZ_FN,
+    'varying vec4 vTzRo; varying vec2 vTzRw; varying float vTzRe;', TZ_FN,
     // a line's cover of the pixel: d metres from its middle, hw its half width, aw the pixel's width across it
-    'float tzLine(float d, float hw, float aw) { aw = max(aw, 1e-4); return clamp((hw + 0.5 * aw - d) / aw, 0.0, min(1.0, 2.0 * hw / aw)); }',
+    TZ_LINE,
     // the marks of a car that ran wide: one per 110 m and side at most, a shallow arc out from the track's edge and back (s along, sd the side, di from the inner edge, aw the pixel)
     'float tzMark(float s, float sd, float di, float aw, float fk) {',
     '  float sb = s + fk * 47.0, b = floor(sb / 110.0), u = sb - b * 110.0; vec2 hs = vec2(b * 3.17 + sd * 41.0 + fk * 7.0, b * 1.31 + 5.0 + fk * 3.0);',
+    '  if (tzHash(hs) > 0.62) return 0.0;',   // (no mark on this length: the rest, four hashes and a noise twice in every pixel of the sheet, only where one lies)
     '  float len = 40.0 + 45.0 * tzHash(hs + 19.7), t = (u - (110.0 - len) * tzHash(hs + 43.1)) / len, amp = len * (0.03 + 0.05 * tzHash(hs + 71.3));',
+    '  if (t <= 0.0 || t >= 1.0) return 0.0;',
     '  float dd = abs(abs(di - (amp * 4.0 * t * (1.0 - t) - 0.5)) - 0.8);   // (the two wheels 1.6 m apart)',
-    '  return step(tzHash(hs), 0.62) * step(0.0, t) * step(t, 1.0) * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.7, 1.0, t)) * tzLine(dd, 0.11, aw) * (0.5 + 0.5 * tzNoise(vec2(u * 0.9, b * 13.0 + fk * 5.0)));',
+    '  if (dd >= 0.11 + 0.5 * max(aw, 1e-4)) return 0.0;',   // (tzLine is 0 there)
+    '  return smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.7, 1.0, t)) * tzLine(dd, 0.11, aw) * (0.5 + 0.5 * tzNoise(vec2(u * 0.9, b * 13.0 + fk * 5.0)));',
     '}'].join('\n');
+  /* the painted strips: Sentinel-2 L2A (5. and 13. 9. 2024, 11. and 14. 8. 2025, 6. 8. 2026; 10 m pixels) shows blue along the outside of
+     these run-offs in all five pictures (blue over red 1.1-1.5, on bare asphalt 0.8) and no green on any (1.3 m of green paint would show:
+     green over the mean of red and blue is 0.94-1.0). So the builder's green band goes and the blue strips come: TZ_BLUE [side, from, to]
+     in m along the track (two more, left at 785-960 and 4240-4420 m, lie where the game has no run-off: left out); ~3 m wide and (0.05, 0.2, 0.26) in reflectance, from the excess over the asphalt on both sides */
+  const TZ_BLUE = [[-1, 240, 340], [-1, 3850, 4100], [1, 185, 275], [1, 2480, 2900], [1, 3240, 3315]];
+  function tzNoGreen(root) {   // (the band's meshes: nothing but its one colour in them)
+    const g = [0.22, 0.55, 0.32]; let n = 0;
+    for (const m of root.children.slice()) {
+      const C = m.isMesh && m.geometry.attributes.color, U = m.geometry && m.geometry.attributes.uv; if (!C || U || !C.count) continue;
+      let ok = true; for (let i = 0; ok && i < C.count; i++) ok = Math.abs(C.getX(i) - g[0]) < 0.004 && Math.abs(C.getY(i) - g[1]) < 0.004 && Math.abs(C.getZ(i) - g[2]) < 0.004;
+      if (ok) { root.remove(m); m.geometry.dispose(); n++; }
+    }
+    return n;
+  }
   function tzRunoff({ root, tex, out }, st) {
     const T = API.T, N = T.N, w = T.w, eps = 0.004;
+    st.greenOff = tzNoGreen(root);
     let mat = null;   // the run-offs' material: the asphalt's picture, neither the road's own nor a layer laid over it; told by its first vertex (the builder's colour, its 8 m picture)
     for (const m of root.children) {
       const mm = m.material; if (!m.isMesh || !mm || !mm.isMeshLambertMaterial || mm.map !== tex.asphalt || mm === out.asphaltMat || mm.polygonOffset) continue;
@@ -583,9 +838,10 @@
       for (let i = 0; i < N; i++) { const dx = p[0] - T.px[i], dz = p[2] - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.max(0, Math.abs(dx * T.nx[i] + dz * T.nz[i]) - w - 4), q = al * al + e * e; if (q < bs) { bs = q; bi = i; } }
       return bi;
     };
+    const paved = [new Uint8Array(N), new Uint8Array(N)], ends = [];   // (where a sheet begins and ends along the track: per side the samples with a quad on; each mesh's quads)
     for (const m of root.children) {
       if (m.material !== mat) continue;
-      const P = m.geometry.attributes.position.array, n = P.length / 3, A = new Float32Array(n * 4);
+      const P = m.geometry.attributes.position.array, n = P.length / 3, A = new Float32Array(n * 4), E = new Float32Array(n).fill(20), Q = []; ends.push([m, E, Q]);
       for (let q = 0; q < n; q += 6) {   // a quad of the builder's: (a, b, c) and (a, c, d), either one perhaps turned over: a and b across from sample i (inner, outer), c and d from i + 1 (outer, inner)
         const v = [0, 1, 2, 3, 4, 5].map(k => [P[(q + k) * 3], P[(q + k) * 3 + 1], P[(q + k) * 3 + 2]]), set = (k, x, s, o, i) => A.set([x, s, o, i], (q + k) * 4);
         const c1 = same(v[1], v[4]) || same(v[1], v[5]) ? 1 : same(v[2], v[4]) || same(v[2], v[5]) ? 2 : 0;
@@ -593,15 +849,22 @@
         const b1 = 3 - c1, c2 = same(v[4], v[c1]) ? 4 : 5, d2 = 9 - c2, i = across(v[0]), j = (i + 1) % N, sd = lat(v[0], i) < 0 ? -1 : 1, wi = gap(v[0], v[b1]), wj = gap(v[d2], v[c1]);
         const la = Math.abs(lat(v[0], i)), lb = Math.abs(lat(v[b1], i)), lc = Math.abs(lat(v[c1], j)), ld = Math.abs(lat(v[d2], j)), s0 = i * T.ds, s1 = s0 + T.ds;
         set(0, sd * la, s0, wi, 0); set(3, sd * la, s0, wi, 0); set(b1, sd * lb, s0, 0, wi); set(c1, sd * lc, s1, 0, wj); set(c2, sd * lc, s1, 0, wj); set(d2, sd * ld, s1, wj, 0);
+        paved[sd < 0 ? 0 : 1][i] = 1; Q.push([q, i, sd < 0 ? 0 : 1, c1, c2, d2]);
         st.runoff++;
       }
       m.geometry.setAttribute('tzRo', new THREE.BufferAttribute(A, 4));
     }
+    // metres along from a node to the sheet's nearer end (to 20 m)
+    const endAt = (h, i) => { let a = 0, b = 0; while (a * T.ds < 20 && paved[h][(i - 1 - a + N * 2) % N]) a++; while (b * T.ds < 20 && paved[h][(i + b) % N]) b++; return Math.min(20, a * T.ds, b * T.ds); };
+    for (const [m, E, Q] of ends) {
+      for (const [q, i, h, c1, c2, d2] of Q) { const e0 = endAt(h, i), e1 = endAt(h, (i + 1) % N); for (let k = 0; k < 6; k++) E[q + k] = k === c1 || k === c2 || k === d2 ? e1 : e0; }
+      m.geometry.setAttribute('tzRe', new THREE.BufferAttribute(E, 1));
+    }
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRo; varying vec4 vTzRo; varying vec2 vTzRw;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRo = tzRo; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tzRo; attribute float tzRe; varying vec4 vTzRo; varying vec2 vTzRw; varying float vTzRe;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvTzRo = tzRo; vTzRe = tzRe; vTzRw = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TZ_RO_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float rSd = step(0.0, vTzRo.x), rL = abs(vTzRo.x), rS = vTzRo.y, rAl = fwidth(vTzRo.x), rAs = fwidth(vTzRo.y), rAi = fwidth(vTzRo.w);
@@ -615,8 +878,18 @@
           float rJ = max(tzLine(min(rLf, 5.2 - rLf), 0.035, rAl), tzLine(min(rBf, rLen - rBf), 0.035, rAs));   // the sealed joints: between two lanes, across a lane at a length's end
           rC *= 1.0 - 0.4 * rJ;
           rC *= 1.0 - 0.3 * max(tzMark(rS, rSd, vTzRo.w, rAi, 0.0), tzMark(rS, rSd, vTzRo.w, rAi, 1.0));
-          float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;   // dust and grit toward the outer edge, a strip of it along the edge itself
-          diffuseColor.rgb *= rC * mix(vec3(1.0), vec3(1.3, 1.2, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);
+          float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;
+          rDu = max(rDu, (1.0 - smoothstep(0.0, 5.5, vTzRe + (rN - 0.5) * 5.0)) * (0.45 + 0.55 * rN2));   // (and over a sheet's two ends, where nobody drives: no clean cut of new grey across the lawn)   // dust and grit toward the outer edge, a strip of it along the edge itself
+          diffuseColor.rgb *= rC * vec3(1.29, 1.27, 1.2) * mix(vec3(1.0), vec3(1.18, 1.12, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);   // (1.3: paler than the track, ~1.5 times its reflectance in Sentinel-2)
+          float rBb = clamp((1.5 - abs(rL - ${(w + 2.8).toFixed(2)})) / max(rAl, 0.02) + 0.5, 0.0, 1.0);   // the blue strips (TZ_BLUE), by the distance from the track, not from the sheet's edge: straight past a kerb's end
+          if (rBb > 0.0) {   // (their noises only where they lie)
+          float rBl = 0.0, rBe = (tzNoise(vTzRw * vec2(1.3)) - 0.5) * 5.0;   // (worn away over the last metres, unevenly)
+          ${TZ_BLUE.map(([sd, a, b]) => `rBl = max(rBl, ${sd > 0 ? 'rSd' : '(1.0 - rSd)'} * smoothstep(${(a - 1).toFixed(1)}, ${(a + 5).toFixed(1)}, rS + rBe) * (1.0 - smoothstep(${(b - 5).toFixed(1)}, ${(b + 1).toFixed(1)}, rS - rBe)));`).join('\n          ')}
+          rBl *= rBb;
+          float rWr = clamp(0.55 * smoothstep(0.45, 0.85, tzNoise(vTzRw * 0.23 + 71.0)) + 0.25 * rN + 0.3 * tzNoise(vTzRw * 1.9) + 0.25 * tzNoise(vTzRw * vec2(7.0)) * clamp(0.1 / max(rAi, 1e-4), 0.0, 1.0), 0.0, 0.9);   // (worn: the asphalt through the paint, in places of ~4 m most of it)
+          float rLu = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.47, 0.6) * (0.55 + 1.1 * rLu), rBl * (1.0 - 0.6 * rWr));
+          }
         }`);
     };
     mat.customProgramCacheKey = () => 'tzRunoff';
@@ -721,26 +994,38 @@
       for (const [sa, sb, side, , , , , , front] of T.def.stands || []) for (let s = sa - 4; s <= sb + 4; s++) { const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], f = front || bar + 2.6;
         for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
     return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
+  /* the narrow strip between the end of the pit building (`pitBox`) and the service road, ~24 m to the left of the main straight, 110-130 m past
+     the start: watered lawn as by the track (colMod), 0-1. By the distance from the barrier alone the shared ground's hay and field tones (from
+     5 m) and the straw (from 6 m) came into it, so it stood yellow beside the green lawn. Only this strip: the rest of the paddock is no lawn (OSM:
+     the building w295742112, the car park w1592828639; ESA WorldCover: built-up). From the straight's own line (a: along it from the start, o: to
+     its left), e: colMod's uneven edge, m */
+  const tzBoksi = (x, z, e) => { const T = API.T; if (!T || !T.tx) return 0;
+    const i = T.idx(T.startS), dx = x - T.px[i], dz = z - T.pz[i], a = dx * T.tx[i] + dz * T.tz[i] + e, o = -(dx * T.nx[i] + dz * T.nz[i]) + e * 0.5;
+    return a < 70 || a > 155 || o < 0 || o > 48 ? 0 : sstep(70, 90, a) * sstep(155, 132, a) * sstep(48, 34, o); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
+    tuzla: { tablaZad: true, ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
-      // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
-      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, ground: tzGround, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark; nor on the wide bare and paved ground east of the circuit, whose use no source gives)
+      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, ground: tzGround, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480) && !(x > 816 && z > -1410 && z < -370), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
-      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners)
+      tvSkip: [2, 4, 5, 10, 12], recov: [0, 7, 11], tvAt: { 0: [30, 102] }, photo: [0, 3, 7, 8, 11], jets: [[0.86, 0.06, 0.1], [0.97, 0.97, 0.97], [0.86, 0.06, 0.1]],   // (TV towers at the big corners, not at the kinks and the second parts of the double corners; tvAt: Turn 1's recovery truck 32 m further on: at the shared 70 m the bend put the medical car behind it into the fence)
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
-        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
+        const bx = tzBoksi(x, z, (n - 0.5) * 14); if (bx > 0) { c[0] = lerp(c[0], Math.min(c[0], c[1] * 0.94), bx); c[2] = lerp(c[2], Math.min(c[2], c[1] * 0.92), bx); }   // (the strip by the pit building: no hay meadow, no field of the shared ground in it; the verge's own green, js/world.js nrCol)
+        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(2, 16, (dd == null ? 99 : dd) + (n - 0.5) * 6) * (1 - bx), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 2-16 m past the barrier (dd), the line between them uneven: the user's choice, tuzla-trata-2512 B)   // (the lawns by the track watered: green)
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
         if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
-          c[0] = lerp(c[0], lerp(1.95, 2.3, q) * v, dry); c[1] = lerp(c[1], lerp(1.16, 1.42, q) * v, dry); c[2] = lerp(c[2], lerp(1.45, 2.1, q) * v, dry); }
-        if (sc > 0) { const t = sc * 0.5; c[0] = lerp(c[0], 1.3 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.95 * v, t); }   // (the maquis' ground darker, olive brown)
+          c[0] = lerp(c[0], lerp(1.34, 1.66, q) * v, dry); c[1] = lerp(c[1], lerp(0.86, 1.08, q) * v, dry); c[2] = lerp(c[2], lerp(1.42, 1.9, q) * v, dry); }
+        if (sc > 0) { const t = sc * 0.72 * far; c[0] = lerp(c[0], 1.02 * v, t); c[1] = lerp(c[1], 0.86 * v, t); c[2] = lerp(c[2], 0.82 * v, t); }   // (the maquis' ground darker, olive brown)
         if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }   // (the big car parks round the circuit: paved, dusty grey)
       } },
   });
   World.keep('NR', 'tuzla');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.tuzla = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  /* the ground is drawn after the other solid things (K1026): its shader is over half the frame, and drawn before the trees, the roads and the
+     stands it was worked out for every pixel they then cover. The same picture; under every see-through layer still (those come after all solid ones) */
+  function tzTlaZadnja(root) { root.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.customProgramCacheKey && String(m.customProgramCacheKey()).includes('tzGroundN'))) o.renderOrder = 0.2; }); }
+  World.ext.tuzla = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; tzSence(o); tzTlaZadnja(o.root); return o; });   // (the shared builder: js/world-rbring.js; then the soft edges, the trees' shadows, the ground's turn)
 })();

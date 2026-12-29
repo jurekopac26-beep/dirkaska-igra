@@ -117,3 +117,138 @@ Razdalje so metri dirke od starta (d); L in D sta levo in desno v smeri vožnje.
 - **Meritev:** 155 klicev risanja (največ 235), 350 tisoč oglišč na sliko (največ 422 tisoč); prej 156, 236 in 352 tisoč.
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+## Tretja faza: pregled po vsej progi (23. in 24. 12. 2026, postopek na #2098)
+
+- **Pregled:** posnetki za avtom na ~50 m v obe smeri (136 podnevi, 9 v dežju, 9 ponoči), primerjava stranskih cest z OSM. Višine niso merjene znova (primerjava z GLO-30 je v popisu iz prejšnjih faz).
+- **Popravljeno, pesek v zobcih na asfaltu za ograjo** (očitna napaka v risanju), dva vzroka:
+  1. Bankina je segala do 3,2 m za ograjo in ležala do 8 cm nad asfaltom nasprotnega vozišča, dovozov in parkirišč. Kjer je tam položen asfalt, gre njen zunanji rob zdaj pod tla 1,4 m za ograjo (`vergeRis` v `js/world-mombasa.js`, `polozeno` v `js/world-mombasa-obcestje.js`).
+  2. Rob parkirišč je sledil stopničasti razdalji do ograje (najbolj viden desno pri 1034–1100 m). Zdaj sledi črti ograje, kot nasprotno vozišče (`fBar`). Zapora za rastline ostane po starem robu, sicer se premešajo vse rastline za tem mestom.
+- **Meritev:** bankina nad asfaltom prej v 3332 od 4069 točk, zdaj v 421 od 4180; večji ostanki so ustja stranskih cest (asfalt na asfaltu), drugje do 5 cm. Skoki roba asfalta nad 0,3 m: prej 18, zdaj 4 (258, 942, 1004 in 1302 m, ob ustjih). Os, višine, širina in rob trka so v vseh vzorcih enaki, drevesa, robne rastline in gledalci prav tako.
+- **Preverjeno, ni napaka:** kratka pot s kavljem pri 1162 m L (OSM 1023253389 se tam res konča); balkoni so na pregledanih posnetkih pripeti na stene (v kodi ni preverjeno).
+- **Ostane odprto:** stavbi `LD.bld` 78 in 79; črte in promet na nasprotnem vozišču; raven konec tlaka pri 1350 m (približek).
+- **Risanje** (telefon, prej in zdaj enako): povprečno 136 klicev na sliko (največ 209), 305 tisoč oglišč (največ 360 tisoč).
+- **Posnetki pred/po:** veja `slike/mombasa-faza-3-2412`. Novega vira ni.
+- **Golden:** ta pregled spremeni samo svet (`world` v `tests/golden/proge/mombasa.json`: mreži asfalta in bankine; `world.test.mjs` je bil pri progi rdeč že pred tem, od prejšnjih faz). Os in rob trka sta enaka, zato se vožnja in dirke ne spremenijo (golden dirk tu ni pognan). Osveži ga nočni golden.
+
+## Otoček v kanalu (24. 12. 2026, pregled P307)
+
+- Pri 3156 m levo je iz morja gledal otoček, ki ga v OpenStreetMap ni: dlje kot 25 m od obalne črte je o morju in kopnem odločal višinski model, njegov šum (0,6–1,3 m) pa je dal 46 celic kopnega na morski strani, 25–39 m od obale. Do 48 m od črte na njeni morski strani zdaj šteje kot morje vse pod 2 m (`seaD` v `js/world-mombasa.js`).
+- Samo videz: os, širina, višine, rob trka in tla do 24 m od osi so enaki kot prej. Preverja `tests/mombasa.test.js`. Novega vira ni.
+
+## Videz 25. 12. 2026 (razlike od resničnega kraja, od najbolj vidne)
+
+Fizika, potek ceste in širine so nespremenjeni. Odprto licenciranih fotografij ni bilo mogoče pogledati (omrežje seje jih ne dovoli); podlaga so OSM in dejstva iz javnih opisov (spodaj).
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| hiše v sedmih pastelnih barvah | odredba okrožja 2018: v središču bele stene, modra na robovih in nad okni; veliko hiš prebarvanih, ne vse (sodni spor, izid ni preverjen) | približno tri četrtine sten belih in krem; modra na delu belih hiš do 410 m (delež je ocena) |
+| vse ravne strehe enake, kremne | stari del: plošča ali nizka pločevinasta streha, oboje za zidcem | pločevina na delu manjših hiš; ton betona in delež sta oceni, vira za barvo ni |
+| sivi pločniki | rdeči tlakovci na mestnih pločnikih | rdečkast tlak; obseg po izbiri uporabnika (B) ostane |
+| ob obali gol pesek | s palmami obdano, tlakovano sprehajališče do golf igrišča | tlak na morski strani 2800–3400 m in vrsta palm za ograjo (razmik je ocena) |
+| ob cesti po 1350 m širok pesek | »Tla 3« (večinoma trava) | trava v zaplatah čez bankino do ograje |
+| ribnika z risanimi valovi | OSM: vodna ovira golf igrišča | mirna temna voda brez vzorca |
+
+Ostane: uličnih svetilk, dreves in drogov OSM tu nima, zato niso dodani; pusto zelenje ob obali, oblika krošenj in robnik na koncu tlaka so v drugem krogu (spodaj).
+
+Viri (samo dejstva, brez prenosa besedil ali slik): bele stene z modro v središču ([Nation](https://nation.africa/kenya/counties/mombasa/paint-town-houses-white-orders-mombasa-county-20600), [Standard](https://standardmedia.co.ke/counties/article/2001287784/court-stops-painting-of-buildings-in-mombasa)), rdeči tlakovci na pločnikih ([Nation](https://www.nation.co.ke/counties/mombasa/Artificial-grass-make-Mombasa-green/1954178-4715226-99mxdcz/index.html)), sprehajališče s palmami ob obali ([Kenyans](https://www.kenyans.co.ke/node/58323)), strehe starega dela ([World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html)).
+
+## Videz, drugi krog (25. 12. 2026)
+
+Os, širine, višine tal, rob trka in mesta vseh 1144 dreves in grmov so enaki kot prej (primerjava zgoščenih vrednosti). Strani virov so bile prebrane samo v povzetkih iskanja, ne v celoti.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| palme z osmimi ravnimi listi, krošnja ~5 m | kokosova palma: krošnja 8–9 m, listi 4,5–5,5 m, sivorjavo deblo 30–40 cm | deset lokastih, nazobčanih listov v dveh legah, krošnja ~8 m, vitko ukrivljeno deblo (pravih listov je 30–35; manj zaradi risanja) |
+| baobab z ravno ploščo listja | baobab: močno nabreklo gladko sivo deblo, debele veje | nabreklo deblo, pet debelih vej, šop listja na koncu vsake |
+| senčna drevesa kot ena oglata krogla | vira za vrsto dreves ob tej cesti ni: **ocena** | krošnja iz štirih grud na razvejanem deblu |
+| tlak pri križiščih odrezan brez robnika | posledica igre, ne kraja; oblika robnika je **ocena** | robnik gre tudi čez 32 koncev tlaka |
+| obala gola, skale oranžne | dvignjen koralni apnenec, nizek klif ob kanalu; obiskovalci sedijo na koralni skali | sive skale in 198 nizkih plošč med njimi (gostota je ocena) |
+
+Ostane, od bolj do manj vidnega: velike prazne ravne strehe prvega kilometra (vira za zbiralnike vode ali drugo opremo v Mombasi ni najden); nasprotno vozišče brez črt (OSM 734532813 nima podatka o pasovih); ulične svetilke in drogovi (v OSM jih ob progi ni); raven konec tlaka pri 1350 m; stavbi `LD.bld` 78 in 79.
+
+Ves svet: 899 tisoč oglišč (prej 878 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 201), 373 tisoč oglišč (največ 433 tisoč; meja proge 438 tisoč). Golden (`world`) osveži nočni krog.
+
+Viri (samo dejstva): kokosova palma ([Agroforestry](https://webarchive.library.unt.edu/web/20090116112216/http:/www.agroforestry.net/tti/Cocos-coconut.pdf), [NParks](https://www.nparks.gov.sg/florafaunaweb/flora/5/6/5618)), baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)), koralni apnenec ([VLIZ](https://www.vliz.be/imisdocs/publications/ocrd/246208.pdf), [GSA](https://gsa.confex.com/gsa/inqu/webprogram/Paper52782.html)), klif in koralna skala ob obalni cesti ([Standard](https://www.standardmedia.co.ke/article/2001470553)).
+
+## Videz, tretji krog (25. 12. 2026)
+
+OSM do ~62 m od ceste je bil primerjan znova: stavbe, zidovi, ulice in krožišča so že narisani. Ostala je ena razlika, vidna skoraj ves čas vožnje.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| sredinska črta povsod bela | kenijski priročnik za projektiranje cest, del 5b »Road Markings« (2009): na dvopasovni cesti, široki vsaj 5,5 m, je sredinska črta rumena, robni sta beli; enosmerne ulice po OSM (`oneway`) | rumena na dvosmernih odsekih 576–930, 1002–1212, 1230–1290 in od 1326 m do konca; drugje loči pasova iste smeri in ostane bela (`mombasaCrta` v `js/world-mombasa-mesto.js`); obrabljen ton je **ocena** |
+
+Lega, širina in prekinitve črte, os, širine, tla in drevesa so nespremenjeni. Priročnik je bil prebran samo v povzetku iskanja (omrežje seje strani ne dovoli); nekateri drugi opisi navajajo belo črto, upoštevan je uradni priročnik. Mejo barv na narisani cesti preverja `tests/browser/mombasa-stavbe.test.mjs`.
+
+Ostane: zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); nadstrešek OSM 1482048866 (1224 m, 53 m levo) je narisan kot zaprta hiša; stavba OSM 543451531 (488 m, 36 m desno) ima v viru 12 nadstropij na 4 × 2,5 m, verjetno napaka vira.
+
+Viri (samo dejstva): [Road Design Manual, Part 5b](https://transport.go.ke/sites/default/files/2023-07/Part%205b%20-%20Road%20Markings.pdf), © avtorji OpenStreetMap (ODbL).
+
+## Videz, četrti krog (26. 12. 2026)
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| okna starega mesta brez polken | World Architecture: v starem mestu lesena okna s polkni, apneni omet | lesena polkna na oknih hiš med 410 in 1110 m, na stenah do 70 m od ceste; delež zaprtih oken (~polovica) in barve so **ocena** |
+| stene hiš prečiste | Nation: hiše na obali, tudi v Mombasi, so vlažne in progaste od plesni | temni madeži izpod roba strehe na stenah do 70 m od ceste; gostota, dolžina in temnost so **ocena** |
+| nizke betonske ograje povsod istega, čistega tona | SciDev: alge in plesen na poroznem betonu v tropih (splošno, ne za to cesto) | sivozeleno umazani odseki; dolžina in temnost so **ocena** |
+| tlakovec pločnika kot plošče ~0,6 × 0,9 m | concrete.co.ke, Capital Blocks: v Keniji so v rabi majhni betonski tlakovci (»cabro«) | kocke ~0,2 × 0,3 m; mera je **ocena**, vira za ta pločnik ni |
+
+Os, širine, tla in rob trka so nespremenjeni. Okna so izpuščena na 201 steni, ki je s ceste ni videti.
+
+Ostane: kar je našteto v tretjem krogu, in preostre rožnate in oker krpe v travi (rišejo jih skupne datoteke, zapisano na #2308).
+
+Ves svet: 892 tisoč oglišč (prej 899 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 199), 372 tisoč oglišč (največ 436 tisoč; meja proge 438 tisoč): za naslednji krog skoraj ni rezerve. Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva, prebrana v povzetkih iskanja, ne na celih straneh): [World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html), [Nation](https://nation.africa/kenya/climate/how-modern-renovations-are-turning-coastal-ancient-homes-into-heat-traps-8448428), [SciDev](https://www.scidev.net/global/?p=42340), [concrete.co.ke](https://concrete.co.ke/?p=5355), [Capital Blocks](https://capitalblocks.com/paving-blocks-kenya/).
+
+## Videz, šesti krog (26. 12. 2026)
+
+Številka sledi nalogi; opis petega je zgoraj pod »četrti krog«. OSM do ~62 m od ceste je bil primerjan znova.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| peščen pas med asfaltom in robnikom v mestu in ob sprehajališču | OSM: vozišče je tlakovano (`surface=paved`, `asphalt`) do ~291 m, na ~1190–1239 m in od ~1320 m naprej, tudi ob sprehajališču; na ~291–1190 m in ~1239–1320 m oznake `surface` ni, tam je siv pas **ocena** | siv, prašen pas brez krp zemlje (`mombasaBankina`, `naTlaku`); oznaka velja za vozišče, ne za pas ob njem; ton je **ocena** |
+| peščeni trikotniki, kjer je tlak pri križiščih odrezan | isto | isti sivi ton |
+| bankine zunaj mesta povsod peščene | WorldCover (celice 10 m, vzorci 9 in 12 m od osi): trava prevladuje šele na ~2800–3400 m (približno polovica); na ~1350–2800 m so pretežno pozidano in drevesa, zato je trava tam **ocena** | trava, pesek samo ob robu asfalta in v krpah; delež je **ocena** povsod |
+| debla baobabov pretemna | World Agroforestry, SANBI: gladko sivo deblo | svetlejše sivo deblo |
+| nadstrešek pri 1224 m narisan kot zaprta hiša | OSM 1482048866, `building=roof`, 19,7 × 4,3 m | odprta streha na desetih stebrih (`mombasaNadstresek`); višina 2,8 m in razmik stebrov sta **oceni** |
+
+Os, širine, tla in rob trka so nespremenjeni.
+
+Ostane: rožnate in oker krpe v travi zunaj mesta (rišejo jih skupne datoteke); zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); stavba OSM 543451531.
+
+Ves svet: 861 tisoč oglišč (prej 893 tisoč, isti način štetja). Risanje na telefonu: povprečno 139 klicev na sliko (največ 199), 361 tisoč oglišč (največ 429 tisoč; meja proge 438 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva): © avtorji OpenStreetMap (ODbL), ESA WorldCover, baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)).
+
+## Videz, sedmi krog (27. 12. 2026)
+
+Zadnji pregled iz kamere za avtom (18 mest, vsakih ~150 m in 1200 m). Novih virov ni; vsi toni in vzorci v tem krogu so **ocena** in ne trditev o tem, kakšna je posamezna stavba.
+
+| Najšibkejše mesto | Popravek |
+|---|---|
+| rožnate in oker krpe zemlje z ostrim robom, v mestu in na bankinah | rob krpe ima barvo tal pod njo, sredina je na pol poti do njih (`mehka` v `js/world-mombasa.js`); oglišč ni več |
+| rumena krpa na tlaku pri 1200 m | krpe se tlaku izognejo z 1,9 m rezerve (`naTlaku`) |
+| velike ravne strehe v enem tonu | streha nad 90 m² v 12 poljih (nad 400 m² v 18) z zračenimi lisami in temnejšim robom (`mombasaStreha`) |
+| tlak povsod enako rdeč | prah ob robniku in obledele lise (`mombasaPlocnik`) |
+| baobabi kot gladek stožec s kroglami | nagubano deblo s temnejšim dnom, sploščena in nepravilna krošnja (`moTreeGeo`) |
+| balkoni kot bele police | temnejša plošča in senca na steni (`mombasaBalkoni`) |
+| okna brez globine | preliv v šipi (`mombasaOkna`) |
+| rumena črta preveč živa | obledela rumena |
+| bankine v pasovih | mirnejši pesek ob asfaltu, bolj neenakomerna trava (`mombasaBankina`) |
+
+Preverjen sklep NE pregleda prejšnjega kroga: zadeval je navedbo virov za siv pas in travnate bankine. Tabela šestega kroga zdaj loči, kaj pove OSM (`surface` na delih) in WorldCover (trava šele od ~2800 m) in kaj je **ocena**.
+
+NIZKA, stoječ avto, isti stroj, mediana časa slike (21 slik na mesto, izmenično prej in potem; programsko risanje, zato velja samo primerjava):
+
+| Mesto | prej | potem | klici | oglišča |
+|---|---|---|---|---|
+| 200 m | 88,3 ms | 86,6 ms | 104 → 105 | 343 → 360 tisoč |
+| 650 m | 76,6 ms | 81,5 ms | 118 → 118 | 393 → 395 tisoč |
+| 1250 m | 93,9 ms | 88,8 ms | 114 → 115 | 379 → 382 tisoč |
+| 2000 m | 71,9 ms | 72,8 ms | 103 → 103 | 388 → 393 tisoč |
+
+Vožnja po celi progi na telefonu (`perf`): povprečno 140 klicev na sliko (prej 139), največ 199; 363 tisoč oglišč (prej 361 tisoč), največ 429 tisoč (nespremenjeno; meja proge 438 tisoč). Ves svet: 872 tisoč oglišč (prej 861 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Ostane: sedlo ograje pri ~950 m levo (rob trka, se ne spreminja), oster prehod trave za ograjo pri 2600 m levo. Os, širine, tla in rob trka so nespremenjeni.

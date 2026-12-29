@@ -114,5 +114,69 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     six.map(q => `${q[0]}: ${q[1].toFixed(2)} m`).join(', '));
 }
 
+// ---- the sea just off OSM's coastline (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the height model's noise makes no islets in it ----
+{
+  const { ctx, scene, out } = require('./lib/svet.js').buildWorld(C, 'mombasa'), A = ctx.World.api, LD = require('vm').runInContext('MO_DATA', ctx), CO = [], c = A.NRC;
+  for (const f of LD.coast) for (let k = 0; k + 3 < f.length; k += 2) CO.push([f[k], f[k + 1], f[k + 2], f[k + 3]]);
+  const sea = (x, z) => { let bd = 1e9, bs = 1; for (const [ax, az, bx, bz] of CO) { const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
+    if (d < bd) { bd = d; bs = dx * vz - dz * vx > 0 ? -1 : 1; } } return bd * bs; };   // (+ on the sea, metres off the coastline)
+  let cells = 0; const up = [];
+  for (let x = A.NR.x0; x < A.NR.x1; x += c) for (let z = A.NR.z0; z < A.NR.z1; z += c) { const d = sea(x, z); if (d < 12 || d > 45 || A.nrDem(x, z) >= 2) continue; cells++; if (A.nrGround(x, z) > -0.2) up.push([x, z]); }
+  check('the sea 12-45 m off the coastline lies over its floor everywhere (no islets that OSM does not have, e.g. at 3156 m, left)', cells > 200 && !up.length, `${cells} cells, above the water ${up.length}${up.length ? ': ' + up.slice(0, 3).map(p => p.map(Math.round).join('/')).join(', ') : ''}`);
+
+  // ---- the second round of the look (docs/proge/mombasa.md, »Videz, drugi krog«) in the same built world ----
+  // the trees: a palm's crown 8-9 m wide on a trunk of 10-15 m, a baobab's trunk at least a fifth of its height thick, and cheap enough for the phone
+  const w = out.stats;
+  check('look: the paving ends at the junctions with a kerb, the coral ledge lies along the shore between the rocks', w.plocnik.ends >= 20 && w.rocks > 100 && w.rocksLedge > 60, `kerbed ends ${w.plocnik.ends}, rocks ${w.rocks}, ledge slabs ${w.rocksLedge}`);
+  check('look: wooden shutters on the old town\'s windows, damp streaks under the roofs, no windows on the walls the road never sees',
+    out.hise.polkna > 1500 && out.hise.madezi > 1000 && out.hise.skrita > 50, `leaves ${out.hise.polkna}, streaks ${out.hise.madezi}, bare walls ${out.hise.skrita}`);
+  {
+    const on = ctx.World.ext.mombasaOgrajaTon, t = Array.from({ length: 1800 }, (_, f) => on(f, 1)[0][0]);
+    check('look: the concrete barriers are worn in lengths, not one tone, and without jumps from row to row', Math.min(...t) < 0.7 && Math.max(...t) > 0.95 && t.every((v, k) => !k || Math.abs(v - t[k - 1]) < 0.3), `tone ${Math.min(...t).toFixed(2)}..${Math.max(...t).toFixed(2)}`);
+  }
+  const m4 = new ctx.THREE.Matrix4(), kinds = new Map();
+  scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor) return; const p = o.geometry.attributes.position; let r = 0, lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9;
+    for (let k = 0; k < p.count; k++) { lo = Math.min(lo, p.getY(k)); hi = Math.max(hi, p.getY(k)); }
+    for (let k = 0; k < p.count; k++) if (p.getY(k) > 0.6 * hi) { x0 = Math.min(x0, p.getX(k)); x1 = Math.max(x1, p.getX(k)); }
+    for (let k = 0; k < p.count; k++) if (p.getY(k) < 0.05) r = Math.max(r, Math.hypot(p.getX(k), p.getZ(k)));
+    const n = o.geometry.index ? o.geometry.index.count : p.count, key = [n, r.toFixed(3)].join('/'), q = kinds.get(key) || kinds.set(key, { n, r, hi, w: x1 - x0, num: 0, crowns: [] }).get(key);
+    for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); q.num++; q.crowns.push(Math.hypot(m4.elements[0], m4.elements[2]) * q.w); } });
+  const K = [...kinds.values()].filter(q => q.hi > 0.85 && q.hi < 1.15 && q.num > 50), palm = K.find(q => q.r > 0.015 && q.r < 0.03), bao = K.find(q => q.r > 0.13), med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+  check('look: the palms, the shade trees and the baobabs of the sources, each at most 210 faces', !!palm && !!bao && K.every(q => q.n <= 630) && bao.r * 2 >= 0.2 && med(palm.crowns) > 7.5 && med(palm.crowns) < 10, K.map(q => `${q.num} x ${q.n / 3} faces, foot ${q.r.toFixed(3)}, crown ${med(q.crowns).toFixed(1)} m`).join('; '));
+
+  // ---- the sixth round (docs/proge/mombasa.md, »Videz, šesti krog«) ----
+  const Bk = ctx.World.ext.mombasaBankina, P = { n2: () => 0.7, n3: () => 0.5, n7: () => 0.5 }, vrsta = (d, side, se) => Bk({ d, side, x: 0, z: 0, P, lc: () => se || 0, gc: [null, 1, 1, 1, 1].map(v => v && [0.8, 0.7, 0.6]), p: [0, 1, 2, 3, 4].map(k => [k, 0, 0]) });
+  const siv = (c) => c[2] >= c[0], zelen = (c) => c[1] > c[0] && c[1] > 1.4 * c[2];
+  check('look: grey dust, not sand, between the asphalt and the kerb in the town and along the promenade; grass on the shoulder beyond the town, worn at the asphalt\'s edge, sparser on settled ground',
+    [0, 900, 1340].every(d => vrsta(d, false).slice(0, 3).every(siv)) && vrsta(3100, true).slice(0, 3).every(siv) && [1500, 2300, 2650].every(d => { const c = vrsta(d, false); return !siv(c[0]) && c[0][0] > c[0][1] && zelen(c[2]) && c[1][0] < c[0][0]; }) && vrsta(2300, false, 1)[2][0] > vrsta(2300, false)[2][0], '');
+  // (1094 patches with those on the paved strip of the town and the promenade)
+  check('look: fewer loose patches on the roadside, the paved street has none', w.rob.robBt35.zaplate > 100 && w.rob.robBt35.zaplate < 800, `${w.rob.robBt35.zaplate} patches on the strip`);
+  // ---- the seventh round (»Videz, sedmi krog«) ----
+  check('look: the loose patches of soil melt into the ground they lie on (their rims in its colours)', w.mehkeKrpe >= 7 * 100, `${w.mehkeKrpe} faces`);
+  { const g = { P: [], C: [], N: [] }, st = (L, W) => { g.P = new Array(108).fill(0); g.C = Array.from({ length: 108 }, (_, k) => [0.6, 0.6, 0.6][k % 3]); g.N = new Array(108).fill(0); const n = ctx.World.ext.mombasaStreha(g, 50, 20, L, W, 0.4, 9), T = []; for (let k = 54; k < g.P.length; k += 3) if (k < 72 || k >= 108) T.push([g.P[k], g.P[k + 1], g.P[k + 2], g.C[k]]); return { n, T }; };
+    const v = st(20, 12), m = st(8, 7), ca = Math.cos(0.4), sa = Math.sin(0.4), znotraj = v.T.every(([x, y, z]) => y === 9 && Math.abs((x - 50) * ca + (z - 20) * sa) < 10.001 && Math.abs((z - 20) * ca - (x - 50) * sa) < 6.001), gor = v.T.every((_, k) => k % 3 || (([a, b, c]) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0)(v.T.slice(k, k + 3)));
+    const R = v.T.map(q => q[3]); check('look: a flat roof in several tones of weathered concrete, within its walls, facing up; a small one has no more vertices than before', v.n === 12 && v.T.length === 72 && m.n === 1 && m.T.length === 6 && znotraj && gor && Math.max(...R) > 1.15 * Math.min(...R) && Math.min(...R) > 0.3, `${v.n} fields, ${Math.min(...R).toFixed(2)}-${Math.max(...R).toFixed(2)}`); }
+  const NS = LD.bld[102], bx = []; ctx.World.ext.mombasaNadstresek((...a) => bx.push(a), NS[0], NS[1], NS[2], NS[3], NS[4], 0);
+  check('look: OSM\'s canopy (w1482048866, building=roof, 19.7 by 4.3 m) an open roof on posts within its outline', Math.abs(NS[0] - 1283.6) < 0.1 && bx[0][3] === NS[2] && bx[0][5] === NS[3] && bx.length >= 7 && bx.slice(1).every(q => Math.hypot(q[0] - NS[0], q[2] - NS[1]) < Math.hypot(NS[2], NS[3]) / 2 && q[1] + q[4] >= bx[0][1]), `${bx.length - 1} posts`);
+}
+
+// the look after the sources (docs/proge/mombasa.md, »Videz 25. 12.«): the walls' and the roofs' colours, the blue of the centre only
+{
+  const w = { api: { crH: (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); } }, ext: {} };
+  new Function('World', 'THREE', fs.readFileSync(path.join(__dirname, '../js/world-mombasa-mesto.js'), 'utf8'))(w, {});
+  const B = w.ext.mombasaBarve; let bele = 0, modre = 0, zunaj = 0, slabe = 0; const M = 1000;
+  for (let k = 0; k < M; k++) {
+    const c = B.stena(k, 3, k / M), r = B.streha(k * 7.3, k, [0.72, 0.68, 0.62]);
+    if (Math.min(...c) >= 0.8) bele++; if (B.modra(k * 3.1, k, 200, [0.95, 0.94, 0.9])) modre++; if (B.modra(k * 3.1, k, 600, [0.95, 0.94, 0.9])) zunaj++;
+    if (c.concat(r).some(v => !(v > 0.25 && v <= 1))) slabe++;
+  }
+  check('look: the walls mostly white and cream, the blue on a part of the white houses of the centre and none beyond it, no dark wall or roof', bele > 650 && bele < 850 && modre > 450 && modre < 750 && !zunaj && !slabe, `white ${bele}, blue ${modre}, beyond ${zunaj}, dark ${slabe} of ${M}`);
+  // the line in the middle: yellow where the lap runs on two-way streets, white on the one-way ones (OSM), never a third colour
+  const Cr = w.ext.mombasaCrta, zuta = (d) => { const c = Cr(d); return c[0] > 0.8 && c[2] < 0.3; }, bela = (d) => Math.min(...Cr(d)) > 0.8;
+  check('look: the centre line yellow on the two-way streets, white on the one-way ones', [580, 750, 925, 1005, 1200, 1235, 1285, 1330, 2000, 3300].every(zuta) && [-120, 0, 300, 570, 935, 1000, 1215, 1295, 1320].every(bela), '');
+  // the iron sheets stay within the parapet (0.95 m high)
+  const V = []; for (let k = 0; k < 60; k++) w.ext.mombasaPlocevina({ quadO: (...a) => V.push(...a.slice(0, 4)) }, k * 0.001, 0, 10, 9, 0, 0, 600);
+  check('look: the low iron roofs lie within the walled edge', V.length > 0 && V.every(p => p[1] > 0 && p[1] < 0.95 && Math.abs(p[0]) < 5 && Math.abs(p[2]) < 4.5), `${V.length} points`);
+}
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

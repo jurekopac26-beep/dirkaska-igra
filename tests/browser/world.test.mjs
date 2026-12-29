@@ -10,17 +10,22 @@
 //   node tests/browser/world.test.mjs            check
 //   node tests/browser/world.test.mjs --update   write new reference values (only after an intended change!)
 //   WORLD_ONLY=medvode,spa node tests/browser/world.test.mjs [--update]   only these tracks (--update: the others' values kept)
-//   node tests/browser/world.test.mjs (without --update)   the first half of the tracks (every other one from the first); world2.test.mjs
-//   the other half (WORLD_DEL=2): each part within GitHub's time limit; WORLD_DEL=vse, --update, WORLD_ONLY or PROGE: every track (named)
+//   node tests/browser/world.test.mjs (without --update)   the first part of the tracks (every fourth one, tests/lib/world-deli.js);
+//   world2.test.mjs … world4.test.mjs the others (WORLD_DEL=2 … 4): each part within GitHub's time limit, the four together every track;
+//   WORLD_DEL=vse, --update, WORLD_ONLY or PROGE: every track (named)
 import { serve, launch, openGame, startTrack, trackIds, checker, pwNote } from './lib.mjs';
+import worldDeli from '../lib/world-deli.js';
 import { DL as HILL_DL, probe as hillProbe, hills, line as hillsLine, fileLine as hillsFile } from '../../tools/chapman-hribi.mjs';
 import { probe as saProbe, fileLine as saFile } from '../../tools/sacalobra-hribi.mjs';
+import { read as piRead, both as piBoth, fileLine as piFile } from '../../tools/pikes-hribi.mjs';
 import { probe as siProbe, fileLine as siFile } from '../../tools/sipka-hribi.mjs';
 import G from '../lib/golden.js';
 
 const update = process.argv.includes('--update');
 const only = process.env.WORLD_ONLY ? process.env.WORLD_ONLY.split(',') : null;
+const { DELI, mojDel } = worldDeli;
 const PROGE = !!(process.env.PROGE || '').trim(), DEL = process.env.WORLD_DEL || (update || only || PROGE ? 'vse' : '1');
+if (DEL !== 'vse' && !(/^\d+$/.test(DEL) && +DEL >= 1 && +DEL <= DELI)) throw new Error(`WORLD_DEL=${DEL}: 1 … ${DELI} or vse`);   // (no such part: no track would be checked)
 const golden = G.beri('world');
 const T = checker('world fingerprint');
 const srv = await serve();
@@ -28,9 +33,9 @@ const browser = await launch();
 const out = {};
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 });
-  const all = await trackIds(page), half = DEL === 'vse' ? all : DEL === '2' && PROGE ? [] : all.filter((_, i) => i % 2 === (DEL === '2' ? 1 : 0));   // (the half of this part; PROGE: all in the first)
-  for (const id of half) {
-    if (only && !only.includes(id)) continue;
+  const all = await trackIds(page), del = DEL === 'vse' || (PROGE && DEL === '1') ? all : PROGE ? [] : mojDel(all, +DEL), moje = only ? del.filter(id => only.includes(id)) : del;   // (this part's tracks; PROGE: all in the first)
+  console.log(`   ${DEL === 'vse' ? 'all parts' : `part ${DEL} of ${DELI}`}: ${moje.length} of ${all.length} tracks`);
+  for (const id of moje) {
     await startTrack(page, id);
     if (id === 'sacalobra' && !update) { const h = hills(await page.evaluate(saProbe, HILL_DL)), have = saFile();   // (Sa Calobra: a hill where no rail and no wall is drawn, the user's report of 13. 11. 2026)
       T.check('sacalobra: def.hills as its terrain and walls give them (else node tools/sacalobra-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
@@ -38,6 +43,11 @@ try {
         for (const si of [0, 1]) for (let i = e; i < T.N - e; i++) { const h = T.hill.on[si][i]; if (h && P.rail[si][i]) both++; if (!h && !P.skip(i, si ? 1 : -1)) none++; }
         return { both, none }; });
       T.check('sacalobra: no hill at a drawn wall, no invisible wall where none is drawn (but the closed ends, the knot\'s arch)', r.both === 0 && r.none <= 40, `${r.both} samples of a hill at a wall, ${r.none} without a wall or hill`); }
+    if ((id === 'pikes' || id === 'pikesg') && !update) {   // (Pikes Peak: the hills behind the road, def.hillAt: no rail there, the user's word of 24. 12. 2026; one def.hills for the asphalt and the gravel road)
+      const r = await page.evaluate(() => { const T = window.__game.race.track, W = Render.world, H = T.hill; let both = 0, n = 0, rail = 0;
+        for (const si of [0, 1]) for (let i = 0; i < T.N; i++) { const k = W.barKind(i, si ? 1 : -1) >= 0; if (H && H.on[si][i]) { n++; if (k) both++; } else if (k) rail++; }
+        return { both, n, rail }; });
+      T.check(`${id}: no rail drawn on a hill, the rails above the drops there`, r.n > 700 && r.both === 0 && r.rail > 300, `${r.n} samples of a hill, ${r.both} with a rail; ${r.rail} with a rail elsewhere`); }
     if (id === 'sipka' && !update) { const h = hills(await page.evaluate(siProbe, HILL_DL)), have = siFile();   // (Šipka: the hill at 4446 to 4488 m on the left, def.hillAt: no rail there, the user's word of 24. 12. 2026)
       T.check('sipka: def.hills as its terrain gives them inside def.hillAt (else node tools/sipka-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills');
       const r = await page.evaluate(() => { const T = window.__game.race.track, W = Render.world, k = (m) => W.barKind(T.idx(T.startS + m), -1); let both = 0, n = 0;
@@ -55,6 +65,9 @@ try {
       for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(r));   // (a frame of the new world drawn first: what follows the camera is set, e.g. Pikes Peak's shadow casters and haze, however long its first frame took)
       const W = Render.world, race = window.__game.race, Tr = race.track;
       World.update(W, 0, null);   // animated scenery (boats on the lake, water) to its pose at time 0, so the fingerprint does not depend on timing
+      W.root.traverse(o => { if (o.isLOD) o.levels.forEach((l, q) => { l.object.visible = q === 0; }); });   // (each LOD on its near level: which one is shown depends on how far the car has driven, e.g. Savusavu's bushes)
+      W.root.traverse(o => { if (o.userData.sencaPoKadru) o.castShadow = true; });   // (Ghoufi picks its shadow casters anew in every frame, by the camera: all of them, so the fingerprint does not depend on timing)
+      W.root.traverse(o => { if (o.isInstancedMesh && o.userData.poKameri) { o.count = 0; o.visible = false; } });   // (Koror's forest: lists of the trees near the camera, made anew as it moves; the trees themselves are counted in the meshes they are taken from)
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };
       const u32 = (a) => {   // any array as 32-bit words
@@ -146,6 +159,10 @@ try {
       (same || !pwNote() ? '' : ' (' + pwNote() + ')'));
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+  // (Pikes Peak's hills are read from both its roads, each in a page of its own: after the tracks and with this page closed, whose race would
+  // be drawn beside them all that time; read first, they held the part's first result back for 12 of its 38 min on GitHub, 28. 12. 2026)
+  if (moje.includes('pikes') && !update) { await page.close(); const h = hills(piBoth(await piRead(browser, srv.base))), have = piFile();
+    T.check('pikes: def.hills as the terrain of both roads gives them inside def.hillAt (else node tools/pikes-hribi.mjs)', have === hillsLine(h), have ? `${h.stats.length} hills, ${h.stats.reduce((a, x) => a + x[2], 0)} m` : 'no def.hills'); }
 } finally {
   await browser.close(); await srv.close();
 }

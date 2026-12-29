@@ -1,11 +1,11 @@
 {
  "sim": {
   "zurich/race/cs": {
-   "digest": "60fc10d4009ba909e5db59d3",
-   "lead": 2421.9,
+   "digest": "f2a0b693777002a87ae889d6",
+   "lead": 2430.4,
    "car0": [
-    1342.76,
-    -487.16
+    1371.68,
+    -522.68
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "zurich/demo/cs": {
-   "digest": "7db18bbf86be0300d60d6805",
+   "digest": "598bd7a8f405ab70c8d4f3ac",
    "lead": 2520.7,
    "car0": [
     1308.61,
@@ -29,7 +29,7 @@
    }
   },
   "zurich/upg/cs": {
-   "digest": "0619ee1c446fc3ea44b0aabb",
+   "digest": "2465e3751ce8e19df2b214a6",
    "lead": 2547.8,
    "car0": [
     1291.24,
@@ -43,39 +43,39 @@
    }
   },
   "zurich/crash/cs": {
-   "digest": "38942af8a38e899ff6db7f61",
-   "lead": 2412.4,
+   "digest": "3ea3f640385360cab6bf1771",
+   "lead": 2412.3,
    "car0": [
-    1299.46,
-    -437.44
+    1313.08,
+    -452.51
    ],
    "cover": {
-    "dmg": 0.54,
-    "loose": 2,
+    "dmg": 0.47,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "zurich/formula/cs": {
-   "digest": "4cb45c92d48664fabb278fe5",
-   "lead": 2702.9,
+   "digest": "efe80f5ae3ea7fd69a607a67",
+   "lead": 2707.6,
    "car0": [
-    1236.4,
-    -670.82
+    1232.8,
+    -666.35
    ],
    "cover": {
-    "dmg": 0.26,
+    "dmg": 0.29,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "zurich/lm/cs": {
-   "digest": "c0fe3f444ec6de648c27049b",
-   "lead": 2680.2,
+   "digest": "c268ae25b70a2aae3d352666",
+   "lead": 2687.1,
    "car0": [
-    1266.35,
-    -679.84
+    1246.49,
+    -677.1
    ],
    "cover": {
     "dmg": 0.22,
@@ -85,14 +85,14 @@
    }
   },
   "zurich/car/cs": {
-   "digest": "52a91c6171ed0c77dff33e45",
-   "lead": 2418.1,
+   "digest": "c64e98dc2610b26da760f946",
+   "lead": 2418.3,
    "car0": [
-    1342.38,
-    -488.34
+    1346.25,
+    -491.97
    ],
    "cover": {
-    "dmg": 0.52,
+    "dmg": 0.48,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
@@ -103,72 +103,74 @@
   "zurich/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 359.72,
+   "winner": 359.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b5a5cef572a275789b68b578"
+   "digest": "bb2b8d7ad59f8b11dadd0764"
   },
   "zurich/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 423.89,
+   "winner": 423.19,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "425bb40c4a301eeb0f4447bc"
+   "digest": "b69273ab3ed4539271468a48"
   },
   "zurich/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 320.47,
+   "winner": 319.86,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "be8cde0cf985bb9d7aea3849"
+   "digest": "a0d7c17cf0afd9fe7ec5974a"
   },
   "zurich/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 320.97,
+   "winner": 322.49,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ec667ea91bd003fb84e415d4"
+   "digest": "f118d48c9a8061d430558750"
   },
   "zurich/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 349.64,
+   "winner": 349.67,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d9f12205e50e03517662522c"
+   "digest": "2527fc97336a4de544bfe438"
   }
  },
  "world": {
   "zurich": {
-   "meshes": 957,
-   "verts": 1901263,
-   "instances": 3317,
+   "meshes": 892,
+   "verts": 2737811,
+   "instances": 3300,
    "props": 0,
    "crowd": 7,
-   "world": "531598f3",
+   "world": "be3496aa",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "105abb48",
-    "-:MeshPhongMaterial": "43b8bb29",
-    "zhNight:ShaderMaterial": "ce2a477a",
+    "-:MeshLambertMaterial": "90370522",
+    "-:MeshPhongMaterial": "22f98425",
+    "zhNight:ShaderMaterial": "431d30b2",
+    "zhFar:MeshLambertMaterial": "5c2691a8",
     "crowd:MeshLambertMaterial": "28d67cc1",
-    "ao:MeshBasicMaterial": "d2da32e6",
+    "ao:MeshBasicMaterial": "eafdee6f",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
-    "roadwear:MeshLambertMaterial": "ac1bc5ef",
+    "roadwear:MeshLambertMaterial": "55a2b9a4",
+    "-:MeshBasicMaterial": "c2d5fa55",
     "brakeBoards:MeshLambertMaterial": "313b5e9e"
    }
   }
