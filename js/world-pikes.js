@@ -11,14 +11,14 @@
     Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun: crowdRun0, cyl, gable,
     hex, ico: ico0, lerp, pikesProps, rng, rock: rock0, sstep, valueNoise2, vary, waterMat
   } = API;
-  let T;   // (World's, for the build under way)
+  let T, LOD;   // (World's, for the build under way)
   /* the thinner crowd between 2700 and 3450 m of the race (the user's choice of 24. 12. 2026, docs/proge/pikes.md; the paved road only, the gravel one
      keeps its own): every second fans' camp on the W's is left out (tent, flag, car, group) and every second spot of the other spectators there stays
      empty (hashed by the place); marshals, crews and photographers stay. Every caller goes on as if the fan stood there and the random numbers are
      drawn as before, so the spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
   let pkSkip = false;
   const PK_VRH = 63;   // (spectators at the paved road's summit: as many as stood there in the rows)
-  let PK_REDKO = false, PK_LEPO = false;   // (set for the build under way, below)
+  let PK_REDKO = false, PK_LEPO = false, PK_NIZ = false;   // (set for the build under way, below; PK_NIZ: these two roads on NIZKA, their materials' cheaper way, pkNizka)
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
   const plDd = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 ? q.dd : 1e9; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };   // (how far from the road; the caller's last answer of pkNear stays)
   const pkBliz = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.dd < 15; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };   // (right by the road, where a tree is seen whole and near: its full detail; the caller's last answer of pkNear stays)
@@ -37,7 +37,7 @@
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
   const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
-  API.sync.push(() => { ({ T } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
+  API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
      An open 6.3 km mountain road (s = 0 at the bottom, T.len at the summit) that climbs ~440 m. Only a corridor around the road is built.
@@ -269,7 +269,7 @@
     let sum = 0;
     for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 190; d[o + 2] = r() < 0.03 ? 120 + r() * 135 : 0; d[o + 3] = 255; sum += d[o]; }   // (g kept below r: the season code must not take the map for grass)
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.minFilter = pkFilt();
     pkGMean = sum / (S * S) / 255;   // steep faces fade to this (pkGroundMat)
     return (pkGTex = t);
   }
@@ -351,7 +351,7 @@
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / w, v = j / w, a0 = Math.floor(u), b0 = Math.floor(v), f = sstep(0, 1, u - a0), g = sstep(0, 1, v - b0), P = (p, q) => V[(q % n) * n + p % n]; B[j * S + i] += a * lerp(lerp(P(a0, b0), P(a0 + 1, b0), f), lerp(P(a0, b0 + 1), P(a0 + 1, b0 + 1), f), g); } }
     for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(B[k], 0, 1) * 255; d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 1 : 8;
     return (pkRTex = t);
   }
   let pkSTex = null;
@@ -369,11 +369,49 @@
       const t = 0.74 + (a[1] - 0.5) * 0.2 + (b[1] - 0.5) * 0.12 * sstep(0.2, 0.6, q) + (g > 0.93 ? -0.2 : g < 0.08 ? 0.14 : (g - 0.5) * 0.1) + (ff - 0.5) * 0.12 - ca * (0.1 + 0.24 * sstep(0.35, 0.7, blo)) - cb * 0.15 - sstep(0.55, 0.85, st(u, v)) * 0.12, o = (j * S + i) * 4;
       d[o] = clamp(t, 0, 1) * 255; d[o + 1] = clamp(0.5 + (a[1] - 0.5) * 0.32 + a[2] * 0.55 + (b[1] - 0.5) * 0.14 + b[2] * 0.2 + (ff - 0.5) * 0.16 + (g - 0.5) * 0.05 - ca * 0.34 - cb * 0.18, 0, 1) * 255; d[o + 2] = clamp(blo, 0, 1) * 255; d[o + 3] = 255;
     }
-    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = pkFilt(); t.magFilter = THREE.LinearFilter; t.anisotropy = PK_NIZ ? 1 : 4; t.needsUpdate = true;
     return (pkSTex = t);
   }
+  // NIZKA (the phone; docs/hitrost-nizka.md): how many reads a slanted pixel takes of the pictures kept between builds: one there, as made on the better qualities
+  // (and one size of them, the nearest, instead of a blend of two)
+  function pkBranja() {
+    const f = pkFilt();
+    for (const [t, n] of [[pkRTex, 8], [pkSTex, 4], [plTx, 4], [pkGTex, 4]]) { if (!t) continue; const an = PK_NIZ ? 1 : n; if (t.anisotropy !== an || t.minFilter !== f) { t.anisotropy = an; t.minFilter = f; t.needsUpdate = true; } }
+  }
+  // the ground's shader made cheaper for NIZKA, look for look the same: what is finer than a pixel from some distance on is read only nearer than that (pkBl: fades out from 28 to 45 m, pkBd: from 70
+  // to 100 m), of two pictures blended into one another only those with a weight, and the shadow once, and only where the sun reaches at all. [what, by what]: each must be there (tests/browser/tla-nizka.test.mjs)
+  const PK_SENCA = ['reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()', 'float pkSj = 0.0; if ( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) > 0.0 ) pkSj = getShadowMask();\n\treflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * pkSj'],
+    pkNizkaT = [
+    ['float pkE = 0.0,', 'float pkDl = length( vPkV ), pkBl = 1.0 - smoothstep( 28.0, 45.0, pkDl ), pkBd = 1.0 - smoothstep( 70.0, 100.0, pkDl ), pkE = 0.0,'],
+    ['float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );',
+      'float pkR = 0.0; pkWx = clamp( pkWx * 2.0 - 0.5, 0.0, 1.0 ); if ( pkWx < 1.0 ) pkR += texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r * ( 1.0 - pkWx ); if ( pkWx > 0.0 ) pkR += texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r * pkWx;'],
+    ['pkE = ( pkT.g - texture2D( map,', 'if ( pkBl > 0.0 ) pkE = pkBl * ( pkT.g - texture2D( map,'],
+    PK_SENCA,
+    ['if ( pkW > 0.0 ) {', 'if ( pkW * pkSj * pkBd > 0.0 ) {'], ['* pkW * getShadowMask() );', '* pkW * pkSj * pkBd );']],   // (pkNizkaT: what is common to every road's ground)
+    pkNizkaL = (mean) => [...pkNizkaT,
+    ['pkFi = 0.62 + 0.86 * texture2D( map, vUv * 3.1 ).r * mix( 0.55, 1.0, pkK1.r );', 'pkFi = ' + mean + '; if ( pkBl > 0.0 ) pkFi = mix( pkFi, texture2D( map, vUv * 3.1 ).r, pkBl ); pkFi = 0.62 + 0.86 * pkFi * mix( 0.55, 1.0, pkK1.r );'],
+    ['float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;', 'float pkSh = 0.0, pkSg = 0.0; if ( pkSn > 0.0 ) { pkSg = 0.5; if ( pkBd > 0.0 ) pkSg = mix( pkSg, texture2D( pkRub, pkSv ).b, pkBd ); pkSh = texture2D( pkRub, pkSu ).b * 0.7 + pkSg * 0.3; }'],
+    ['float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;',
+      'float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - pkSg * 0.3; if ( pkBl > 0.0 ) pkSd += pkBl * 0.3 * ( pkSg - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b );'],
+    ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBl > 0.0 ) {'],
+    ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBl, pkQ ); }'],
+    ['pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 +', 'float skK = 0.0; if ( pkBd > 0.0 ) skK = pkBd * ( skT.g - texture2D( uSk, skU + skO ).g );\n        pkE = mix( pkE, skK * 2.5 +']],
+    // the rocks: a side of them with next to no weight is not read, the joints' relief and the fine grain only near by
+    pkNizkaS = [
+      ['skW /= skW.x + skW.y + skW.z;', 'skW = max( skW / ( skW.x + skW.y + skW.z ) - 0.06, 0.0 ); skW /= skW.x + skW.y + skW.z; float skD = length( vSkO ), skB1 = 1.0 - smoothstep( 28.0, 45.0, skD );'],
+      ['vec4 skT = texture2D( uSk, skA ) * skW.x + texture2D( uSk, skB ) * skW.z + texture2D( uSk, skC ) * skW.y; float skF = texture2D( uSk, skW.y > 0.5 ? skC * 3.7 : skW.x > skW.z ? skA * 3.7 : skB * 3.7 ).r;',
+        'vec4 skT = vec4( 0.0 ); if ( skW.x > 0.0 ) skT += texture2D( uSk, skA ) * skW.x; if ( skW.z > 0.0 ) skT += texture2D( uSk, skB ) * skW.z; if ( skW.y > 0.0 ) skT += texture2D( uSk, skC ) * skW.y;\n' +
+        'float skF = 0.706; if ( skB1 > 0.0 ) { float skG = skW.y > 0.5 ? texture2D( uSk, skC * 3.7 ).r : skW.x > skW.z ? texture2D( uSk, skA * 3.7 ).r : texture2D( uSk, skB * 3.7 ).r; skF = mix( skF, skG, skB1 ); }'],
+      ['skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2 * ( 1.0 - skS );',
+        'if ( skB1 > 0.0 ) { skE = skT.g; if ( skW.x > 0.0 ) skE -= texture2D( uSk, skA + skL.zy ).g * skW.x; if ( skW.z > 0.0 ) skE -= texture2D( uSk, skB + skL.xy ).g * skW.z; if ( skW.y > 0.0 ) skE -= texture2D( uSk, skC + skL.xz ).g * skW.y; skE *= 3.2 * ( 1.0 - skS ) * skB1; }'],
+      PK_SENCA],
+    // the paved Highway: the gravel washed in over its edge only where there is any
+    pkNizkaG = [['#include <normal_fragment_maps>', '#ifdef USE_BUMPMAP\n  float pkBg = 1.0 - smoothstep( 28.0, 45.0, length( vViewPosition ) ); if ( pkBg > 0.0 ) normal = perturbNormalArb( -vViewPosition, normal, dHdxy_fwd() * pkBg, faceDirection );\n#endif']],   // (the gravel road: the stones' relief near by)
+    pkNizkaC = [['aF = texture2D( aRub, aP * 0.41 );', 'aF = vec4( 0.45 ); vec2 aQ = aP * 0.41; if ( pkO > 5.0 ) aF = texture2D( aRub, aQ );']];
+  const pkFilt = () => PK_NIZ ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter;
+  const pkZamenjaj = (f, L) => { for (const [a, b] of L) { if (f.indexOf(a) < 0) console.warn('pikes, NIZKA: ' + a.slice(0, 60)); f = f.replace(a, b); } return f; };
   function plSkMat() {   // the rocks: the granite projected on them from three sides (world metres), its joints and blocks lit by the sun, a little of the ground's light thrown back into their shade
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), niz = PK_NIZ;
     m.onBeforeCompile = (s) => { s.uniforms.uSk = { value: pkSkalTex() };
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkP;\nvarying vec3 vSkN;\nvarying vec3 vSkV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position; vSkN = normal;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvSkV = transformedNormal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSk;\nvarying vec3 vSkP;\nvarying vec3 vSkN;\nvarying vec3 vSkV;').replace('#include <map_fragment>', [
@@ -389,8 +427,10 @@
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' +
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 skQ = directionalLights[ 0 ].color; float skK = 1.5 * smoothstep( 0.5, -0.05, dot( normalize( vSkV ), directionalLights[ 0 ].direction ) ) * clamp( max( skQ.r, max( skQ.g, skQ.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + skK * vec3( 1.12, 1.0, 0.84 ); }\n#endif');
+      if (niz) { s.vertexShader = s.vertexShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkO = mvPosition.xyz;');
+        s.fragmentShader = pkZamenjaj(s.fragmentShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;'), pkNizkaS); }
     };
-    m.customProgramCacheKey = () => 'pkSkala'; return m;
+    m.customProgramCacheKey = () => niz ? 'pkSkalan' : 'pkSkala'; return m;
   }
   let plSTx = null;
   function plSenMat() {   // soft dark ground under rocks, trees and shrubs
@@ -437,12 +477,12 @@
       for (let k = 0; k < 3; k++) { const a = k / 3 * TAU, b = a + TAU / 3; g.triO([o[0] + Math.cos(a) * rr, o[1] + rb * 0.3, o[2] + Math.sin(a) * rr], tp, [o[0] + Math.cos(b) * rr, o[1] + rb * 0.3, o[2] + Math.sin(b) * rr], lub, [o[0], o[1] - 1, o[2]], siv, lub); } }
     for (const f of [0.15, 0.5, 0.85]) plSenca(lerp(p0[0], p1[0], f), lerp(p0[2], p1[2], f), Math.max(0.6, l * 0.2), 40);
   }
-  function pkGroundMat() {   // terrain tiles (one material): the grit (map r) times a second, ~58 m copy of it (breaks up the 10 m repeat); on steep faces (attribute 'steep', where the top-down
+  function pkGroundMat(lo) {   // terrain tiles (one material): the grit (map r) times a second, ~58 m copy of it (breaks up the 10 m repeat); on steep faces (attribute 'steep', where the top-down
     // UVs would smear it) the grit projected sideways instead, stretched along the face like the granite's joints; the merged scenery (steep 2) takes the plain mean grey.
     // Relief: the grit's height (map g) against its height a little towards the sun: the stones' sun side lit, their far side dark (strong under the low sun, none in shadow).
     // Glints: bright, near-white ground (snow, ice; the winter's snow too) sparkles where the map's sparse b dots, shifted with the view, face the sun
     const t = pkTex(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), mean = pkGMean.toFixed(3);
-    const lit = PK_LEPO;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
+    const lit = PK_LEPO, niz = lit ? PK_NIZ : !!lo;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
     m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.uSk = { value: pkSkalTex() }; sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; }
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (lit ? 'attribute vec2 cover;\nvarying vec2 vCover;\n' : '') + 'attribute float steep;\nvarying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (lit ? 'vCover = cover; ' : '') + 'vSteep = steep; vPkY = position.y;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPkN = transformedNormal;')
@@ -477,8 +517,9 @@
         '    outgoingLight += directionalLights[ 0 ].color * ( smoothstep( 0.45, 0.9, pkS ) * 2.6 * smoothstep( 0.3, 0.95, dot( pkN, pkH ) ) * step( 0.0, dot( pkN, pkLd ) ) * pkW * getShadowMask() );',
         '  }',
         '#endif'].join('\n'));
+      if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround11' : 'pkGround2';
+    m.customProgramCacheKey = () => (lit ? 'pkGround11' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -499,7 +540,7 @@
   }
   /* ---- leaves (Pikes Peak, both roads): a small atlas drawn here (grey: the colour comes from the vertices) and cards cut out of it - spruce boughs, a whole conifer, pine
      tufts, aspen leaves, shrub, grass, a cushion of herbs, bare twigs. PL: the chunks of the build under way (a: casts shadows, b: far from the road, none), else null ---- */
-  let PL = null, plTx = null;
+  let PL = null, plTx = null, plDx = null;
   function plTex() {
     if (plTx) return plTx;
     const S = 256, W = S * 4, HH = S * 2, L = new Float32Array(W * HH).fill(0.6), A = new Float32Array(W * HH), H = rng(77031);
@@ -553,13 +594,18 @@
       for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) { let A4 = 0, B = 0, C = 0; for (const [p, q] of [[0, 0], [sx, 0], [0, sy], [sx, sy]]) { const o = (j * (1 + sy) + q) * w + i * (1 + sx) + p; A4 += a[o]; B += l[o] * (a[o] + 0.004); C += a[o] + 0.004; } a2[j * W2 + i] = A4 / 4; l2[j * W2 + i] = B / C; }
       l = l2; a = a2; w = W2; h = H2;
     }
-    const t = new THREE.DataTexture(mips[0].data, W, HH, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(mips[0].data, W, HH, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = pkFilt(); t.magFilter = THREE.LinearFilter; t.anisotropy = PK_NIZ ? 1 : 4; t.needsUpdate = true;
     return (plTx = t);
   }
+  function plSTex() {   // (NIZKA) the same leaves for their shadows: from the half-size picture down, one read of it instead of eight (the shadow map's own pixels are coarser than that)
+    if (plDx) return plDx;
+    const M = plTex().mipmaps.slice(1), t = new THREE.DataTexture(M[0].data, M[0].width, M[0].height, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.minFilter = THREE.NearestMipmapNearestFilter; t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
+    return (plDx = t);
+  }
   function plMat() {   // leaves let light through: the side away from the sun is only a little darker
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: plTex(), alphaTest: 0.45, side: THREE.DoubleSide });
-    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); };
-    m.customProgramCacheKey = () => 'pkListje'; return m;
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: plTex(), alphaTest: 0.45, side: THREE.DoubleSide }), niz = PK_NIZ;
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); if (niz) s.fragmentShader = pkZamenjaj(s.fragmentShader, [PK_SENCA]); };
+    m.customProgramCacheKey = () => niz ? 'pkListjen' : 'pkListje'; return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   function plNizko(T, hp) {
@@ -619,7 +665,7 @@
   }
   function plTo(group, T, hp) {   // the finished chunks into the scenery group
     plPodnozja(); plNizko(T, hp);
-    const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: plTex(), alphaTest: 0.45 }), k = group.children.length;
+    const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: PK_NIZ ? plSTex() : plTex(), alphaTest: 0.45 }), k = group.children.length;
     PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
     const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL.r.addTo(group, plSkMat(), true, true); const q = b.children.length; PL.s.addTo(b, plSenMat(), false, false); for (let i = q; i < b.children.length; i++) b.children[i].renderOrder = 1; PL = null; return b;
   }
@@ -4692,7 +4738,7 @@
       for (let k = 1; k + 1 < pts.length; k++) g.triO(pts[0], pts[k], pts[k + 1], cs[0], dn, cs[k], cs[k + 1], us && us[0], us && us[k], us && us[k + 1]);
       return (pts.length - 2) * 3;
     };
-    const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
+    const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), aNiz = PK_NIZ; out.asphaltMat = aMat;
     aMat.onBeforeCompile = (sh) => {   // the paint (attribute paint = 1) takes its vertex colour only, without the asphalt's grain (faded paint 0.5-1: some grain; patches 0.02, asphalt 0);
       // from the raw uv (lateral offset (o + w) / 8, s / 8; the vertex shader is highp): the asphalt polished lighter in the wheel tracks of each lane (the wear varying along the road), a darker edge outside the white line
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float paint;\nvarying float vPaint;\nvarying vec2 vRd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = paint;\n' +
@@ -4711,9 +4757,9 @@
           float aG = smoothstep( 0.0, 0.5, ( pkO - 6.05 - 1.5 * ( 0.62 - aL ) ) * 0.75 + ( aF.g - 0.45 ) * 0.9 ) * smoothstep( 5.0, 6.4, pkO ) * ( 1.0 - 0.5 * step( 0.03, vPaint ) );
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.47, 0.395, 0.345 ) * ( 0.55 + 0.75 * aF.r ) * ( 0.85 + 0.3 * aM.b ) / max( vColor, vec3( 0.05 ) ), aG * 0.85 );
         }`));
-      if (PK_REDKO) { sh.uniforms.aRub = { value: pkRubTex() }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D aRub;'); }
+      if (PK_REDKO) { sh.uniforms.aRub = { value: pkRubTex() }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D aRub;'); if (aNiz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, pkNizkaC); }
     };
-    aMat.customProgramCacheKey = PK_REDKO ? () => 'pkRoad9' : () => 'pkRoad';
+    aMat.customProgramCacheKey = PK_REDKO ? () => aNiz ? 'pkRoad9n' : 'pkRoad9' : () => 'pkRoad';
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     // the historic gravel road (def.roadSurface 'makadam': 'pikesg', the Highway as it was until 2011): the same road mesh, in a material of its own: the gravel
     // picture (an own copy of the texture: the season code keeps it uncovered, like the asphalt, and the rain darkens it: userData.wear) half greyed, the pink of
@@ -4723,7 +4769,7 @@
     let gMat = null;
     if (mk) {
       const gT = tex.makadam.clone(); gT.needsUpdate = true; out.ownTex.push(gT);
-      gMat = new THREE.MeshPhongMaterial({ map: gT, bumpMap: tex.makadamBump, bumpScale: 0.05, shininess: 4, specular: 0x14110d, vertexColors: true }); gMat.userData.wear = true;
+      gMat = new THREE.MeshPhongMaterial({ map: gT, bumpMap: tex.makadamBump, bumpScale: 0.05, shininess: 4, specular: 0x14110d, vertexColors: true }); gMat.userData.wear = true; const gNiz = PK_NIZ;
       gMat.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float paint;\nvarying float vPaint;\nvarying vec2 vRd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint = paint;\nvRd = vec2( uv.x * 8.0 - 7.0, uv.y * 8.0 );');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPaint;\nvarying vec2 vRd;').replace('#include <map_fragment>',
@@ -4741,8 +4787,9 @@
           .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, 0.75 * ( 1.0 - vPaint ) ) );')
           // (the sunlit rim: the light above the dry grit's own is pressed together, so it keeps its grain and its pink and never burns out)
           .replace('#include <envmap_fragment>', '#include <envmap_fragment>\nfloat pkMx = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); if ( pkMx > 0.5 ) outgoingLight *= ( 0.5 + ( pkMx - 0.5 ) / ( 1.0 + 1.6 * ( pkMx - 0.5 ) ) ) / pkMx;');
+        if (gNiz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, pkNizkaG);
       };
-      gMat.customProgramCacheKey = () => 'pkGrav3';
+      gMat.customProgramCacheKey = () => gNiz ? 'pkGrav3n' : 'pkGrav3';
     }
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     {
