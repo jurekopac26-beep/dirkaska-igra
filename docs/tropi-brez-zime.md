@@ -23,10 +23,10 @@ Potrjene številke (Wikipedija v angleščini, podnebne tabele in članki krajev
 
 ## Zimski rekordi in posnetki
 
-- Zimskega časa in medalje na progi z zastavico igra ne pokaže nikjer v meniju (`winRec`), novih ni mogoče doseči; v shrambi ostanejo.
+- Zimskega časa in medalje na progi z zastavico igra ne pokaže nikjer v meniju (`winRec`), novih ni mogoče doseči. Ob zagonu jih igra izbriše tudi iz shrambe (`Shramba.brezZime`, `js/shramba.js`): samo zimske dirke na čas teh prog z njihovimi duhovi; suhi in deževni zapisi, druge proge, denar, stopnje, dosežki, števci medalj in avti ostanejo. **Izbris je nepovraten**; stara kopija ali uvožen profil se počisti ob naslednjem zagonu, proga, ki zastavico dobi pozneje, ob prvem zagonu po tem.
 - Star posnetek zimske dirke na taki progi se predvaja poleti (`rrpOpen`).
 - Stara shranjena izbira »Zima« ostane shranjena za druge proge (`S.seaOwn`), na progi z zastavico velja poletje (`seaOf`, `seaHere`).
 
 ## Testi
 
-`tests/browser/menu.test.mjs`: meni proge z zastavico (brez Snega in Zime, mesto `extreme`) in varovalo v dirki (zima → poletje na označeni progi, zima nazaj na naslednji); zastavica je nastavljena med testom; Sepang ima svojo (skrit zimski zapis, zima na stari strani nastavitev). `tests/brez-zime.test.js`: točen seznam prog z zastavico, čakajočih in tistih z zimo; zimske misije niso na nobeni od njih.
+`tests/browser/menu.test.mjs`: meni proge z zastavico (brez Snega in Zime, mesto `extreme`) in varovalo v dirki (zima → poletje na označeni progi, zima nazaj na naslednji); zastavica je nastavljena med testom; Sepang ima svojo (skrit zimski zapis, zima na stari strani nastavitev). `tests/brez-zime.test.js`: točen seznam prog z zastavico, čakajočih in tistih z zimo; zimske misije niso na nobeni od njih. `tests/brez-zime-izbris.test.js`: izbris (pred in po, stara in pokvarjena shramba, drugi zagon, kopija, lestvici).
