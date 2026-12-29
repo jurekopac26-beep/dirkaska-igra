@@ -194,7 +194,6 @@ const RELATED = [
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
   [/^js\/core\.js$/, ['golden.test.js', 'cilj-odprte-ceste.test.js', 'start.test.js', 'quick.test.js', 'repro.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'serpentine.test.js', 'browser/repro.test.mjs']],
-  [/^js\/core\.js$/, ['browser/aipits.test.mjs', 'browser/newver.test.mjs']],   // (drives the core alone decides: the damaged rivals' way into the pits; the new map's car against its walls and its volcano; left out before 28. 12. 2026: #2374 turned newver red and only the nightly round saw it)
   [/^js\/core\.js$/, ['padec.test.js', 'browser/padec.test.mjs']],   // (the fall over an edge as a body on the ground drawn beyond it, where the track's file has that ground: Killar; docs/trki-realizem.md)
   [/^js\/(render|game|sfx)\.js$|^tools\/posnetek\.mjs$/, ['browser/padec.test.mjs']],   // (that fall drawn, heard, followed by the camera and kept in the replay)
   [/^js\/(core|game|deli)\.js$/, ['videz.test.js']],   // (the car's look without its effects: championship, online, replay file; docs/novosti-e.md Novost 1)
@@ -222,6 +221,7 @@ const RELATED = [
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-svetloba)?\.js$/, ['browser/svetloba.test.mjs', 'browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the light as in reality: js/render-svetloba.js)
+  [/^js\/render(-red|-ostrina)?\.js$/, ['browser/red.test.mjs']],   // (NIZKA: the ground drawn last and its picture read once: js/render-red.js, js/render-ostrina.js)
   [/^js\/render(-stik|-senca)?\.js$/, ['browser/stik.test.mjs']],   // (the contact shade under the cars: js/render-stik.js; the trees' shadows on Chapman)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],

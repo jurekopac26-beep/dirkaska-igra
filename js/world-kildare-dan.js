@@ -90,7 +90,7 @@
         if (a) { const dx = p.x - a.x, dz = p.z - a.z, len = Math.hypot(dx, dz), r = Math.atan2(dz, dx), y0 = (a.y + p.y) / 2 + 0.92;
           for (let k = 0; k < 4; k++) { const t = (k + 0.5) / 4; box(g, a.x + dx * t, y0, a.z + dz * t, len / 4, 0.07, 0.01, r, k % 2 ? WHITE : RED, null, true); } }
         a = p; } };
-    const car = (p, rot, kind) => { parkedCar(G(p), p.x, lowY(p, 1.3) + 0.02, p.z, rot, pick(CARS), kind, true); st.cars++; };
+    const car = (p, rot, kind, far) => { parkedCar(G(p), p.x, lowY(p, 1.3) + 0.02, p.z, rot, pick(CARS), kind, far); st.cars++; };   // (far: the light form, without bumpers and lamps)
     // a team's pitch in the paddock: a van, an open car trailer beside it and an awning (four posts, a flat roof) between them
     const pitch = (p) => {
       const g = G(p), y = lowY(p, 4) + 0.02, rot = p.rot, c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => [p.x + a * c - b * s, p.z + a * s + b * c];
@@ -137,7 +137,7 @@
       for (let s = 610; s <= 790; s += 9) for (const ex of [16, 28, 40, 52]) { const p = pt(s, 1, ex); if (!free(p, 5, 8)) continue; claim(p, 5, 4.5); pitch(p); }
       for (let s = 610, k = 0; s <= 790; s += 30, k++) for (const ex of [42, 64]) { const p = pt(s, 1, ex); if (!free(p, 7.5, 20)) continue; claim(p, 7.5, 7); campLot(G(p), nrGround, p.x, p.z, p.rot, 'avtodomi', 900 + k); st.motor++; }
       for (let s = 250; s <= 390; s += 3.2) for (const ex of [24, 32, 40]) { const p = pt(s, -1, ex); if (R() < 0.25 || !free(p, 1.6, 18)) continue; claim(p, 1.6, 1.6);
-        car(p, Math.atan2(-p.oz, -p.ox) + (ex === 32 ? PI : 0) + (R() - 0.5) * 0.2, R() < 0.4 ? 3 : R() < 0.5 ? 0 : 1); }
+        car(p, Math.atan2(-p.oz, -p.ox) + (ex === 32 ? PI : 0) + (R() - 0.5) * 0.2, R() < 0.4 ? 3 : R() < 0.5 ? 0 : 1, ex > 36); }
     }
     for (const [x, z, r] of av) CR.avoid(x, z, r);
     return st;

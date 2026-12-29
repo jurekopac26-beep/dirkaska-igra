@@ -548,7 +548,7 @@
     const Pt = T.bank ? (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o]   // (a banked corner tilts the road, its kerbs, verges and barriers: Zandvoort)
       : (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true });   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM)
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: LK.curbTex ? ownTex(LK.curbTex()) : tex.curb, vertexColors: true }); if (LK.curbTex) cMat.userData.robnik = true;   // (LK.curbTex: the kerbs' own colours, Pembrey's red and light blue per OSM; robnik: a kerb and no ground, js/world-prehod.js)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     if (T.kerbLR) for (const h of [0, 1]) kerb[h].set(T.kerbLR[h]);   // (def.kerbs: where the map has them)
@@ -1137,7 +1137,7 @@
        glazed floor above under a white roof, the race control tower ---- */
     let nBoxes = 0;
     if (LK.pitBox) {
-      const [q0, q1, sd] = LK.pitBox, gq = new GB(true), gl = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], F = 18;   // (F: the garages' front past the pit wall)
+      const [q0, q1, sd] = LK.pitBox, gq = new GB(true), gl = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], F = LK.pitF || 18;   // (F: the garages' front past the pit wall; LK.pitF: Kildare's OSM garages)
       const TC = [[0.86, 0.12, 0.14], [0.12, 0.22, 0.5], [0.05, 0.42, 0.22], [0.98, 0.6, 0.1], [0.14, 0.14, 0.16], [0.95, 0.78, 0.12], [0.16, 0.36, 0.8], [0.94, 0.94, 0.92], [0.55, 0.26, 0.7], [0.1, 0.62, 0.72], [0.7, 0.1, 0.1], [0.4, 0.42, 0.46], [0.2, 0.3, 0.55]];
       const WH = [0.92, 0.92, 0.9], WT = [0.8, 0.81, 0.82], GLS = [0.3, 0.42, 0.55], SH = [0.72, 0.74, 0.77], DK = [0.12, 0.12, 0.13];
       const bar = (s) => { const i = T.idx(s); return sd > 0 ? T.br[i] : T.bl[i]; }, own = (s) => LK.zidOsm && PD && dS(s) < PD[1] + 45;
@@ -1164,11 +1164,11 @@
       if (PD) for (let q = pq0; q <= pq1 && nBoxes < 13; q += 10) {   // the crews' boxes (a box every 10 m: q .. q + 10 m after the start line)
         const s0 = sAt(q), i = T.idx(s0), p = T.pitAt(s0); if (!p || p.t < 0.999) continue;
         const k = nBoxes++, nx = sd * T.nx[i], nz = sd * T.nz[i], tx = T.tx[i], tz = T.tz[i], base = p.o + 3.5, mine = PD[3] != null && Math.abs(q + 5 - PD[3]) < 1, oc = atSf(s0 + 5, 0), tc = TC[k % TC.length];
-        strip(gl, sAt(q - 0.09), sAt(q + 0.09), base, base + 9, base, base + 9, 0.034, wl);   // the box's divider line
+        { const e = LK.pitOwn && noGar(q) ? Math.min(base + 9, bw(s0) + F) : base + 9; strip(gl, sAt(q - 0.09), sAt(q + 0.09), base, e, base, e, 0.034, wl); }   // the box's divider line (LK.pitOwn with LK.pitGaps: no building there, the line ends at the apron's edge, not out on the grass)
         if (mine) { const sb = sAt(q + 5), cx = T.px[i] + nx * (base + 4.2) + tx * 5, cz = T.pz[i] + nz * (base + 4.2) + tz * 5, bp = T.bayPose(PD[3]);   // (the car stops in its box on the apron, parked straight in front of the garage: Core's BAY; turned to the lane's side, sd)
           out.pitBox = { s: sb, x: cx, z: cz, hd: T.hd[i], tx, tz, nx, nz, lane: p.o, wallO: p.wall, apron0: base, garage0: base + 9, stop: atSf(sb, sd * bp.o), stopO: bp.o, stopA: sd * bp.a }; }
         { const im = T.idx(s0 + 5); (out.pitBoxes = out.pitBoxes || []).push({ k, s: s0 + 5, ox: oc[0], oz: oc[1], tx: T.tx[im], tz: T.tz[im], nx: sd * T.nx[im], nz: sd * T.nz[im], hd: T.hd[im], base, lane: p.o, wall: p.wall, team: tc, mine, y: hyS(s0 + 5) }); }   // (its frame at its middle, where the garage's door is: Quezaltepeque's lane on a bend)
-        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : noGar(q + 5) ? { band: [f0 - 0.06, 0.25, 0.85, 4.7] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; if (gaps.has(q)) out.pitBoxes[out.pitBoxes.length - 1].gap = out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (!LK.pitFence && noGar(q + 5)) out.pitBoxes[out.pitBoxes.length - 1].gap = true; }   // (gap: no garage behind it, no lights; LK.pitGap: no band either, LK.pitGaps: the band on its low wall. Its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
+        { const f0 = bw(sAt(q + 5)) + F; out.pitBoxes[out.pitBoxes.length - 1].gar = LK.pitFence ? { band: [f0, 0.95, 1.75, 4.4] } : noGar(q + 5) ? { band: [f0 - 0.06, 0.25, 0.85, 4.7] } : { band: [f0 - 0.06, 3.4, 3.9, 4.7], wall: [f0, 0.02, 3.38, 4.76], jamb: [f0, 4.9, 0.25, 3.4], road: 'jamb' }; if (gaps.has(q)) out.pitBoxes[out.pitBoxes.length - 1].gap = out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (!LK.pitFence && noGar(q + 5)) out.pitBoxes[out.pitBoxes.length - 1].gap = true; if (LK.pitOwn && out.pitBoxes[out.pitBoxes.length - 1].gap) out.pitBoxes[out.pitBoxes.length - 1].noBand = true; if (LK.pitGar) LK.pitGar(out.pitBoxes[out.pitBoxes.length - 1]); }   // (gap: no garage behind it, no lights; LK.pitGap: no band either, LK.pitGaps: the band on its low wall; with LK.pitOwn no low wall is built, so no band: Kildare past the end of its OSM garages. LK.pitGar: the track's own measures on its own building, Kildare's askew OSM garages. Its garage, below, for the renderer's team colours: the band; a door before the dark inside, between the side walls; their fronts)
         crew.set(q, tc);
       }
       T.pitStands = null;   // (no team stands on the pit wall here)
@@ -1179,7 +1179,7 @@
           { const sm = sAt(q + 1); B(sm, bw(sm) + F, -0.3, 2.04, 0.72, 0.22, KB); }
           if (acc % 6 === 0) B(s0, o0 + 0.05, -0.3, 0.09, 3.0, 0.09, PO);   // (the posts just behind the mesh: the banners hang on its face)
           if (acc % 10 === 0) { const [ex, ez] = atSf(s0, sd * (o0 + 7)); exclPush(ex, ez, 7); CR.exclAdd(ex, ez, 6); } }
-      } else {
+      } else if (!LK.pitOwn) {   // (LK.pitOwn: the track's own garages and tower from OSM, Kildare: none built here)
       for (let q = pq0 - Math.floor((pq0 - q0) / 10) * 10, k = 0; q < q1; q += 10, k++) {   // the garages (F m past the pit wall, 9 m deep) and the floor above, in step with the crews' boxes (def.pitRow: a garage behind each box)
         const s = sAt(q + 5), f0 = bw(s) + F, tc = crew.get(q), open = tc || (!PD && k % 3 === 1);
         if (own(s) && Math.max(bar(sAt(q)), bar(s)) > f0 - 0.5) continue;   // (the wall still behind the garage's front: no garage yet)

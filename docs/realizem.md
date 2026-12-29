@@ -103,7 +103,6 @@ En postopek velja za predelavo 15 prog in za vse nove proge. Je nov korak v `too
    - Longyearbyen in Koli jo dobita ob izdelavi.
 8. **Pravni filter.** Brez imen, logotipov in napisov, brez umetnin in kipov. Znamenitosti so po pravni oceni države (spodaj).
 9. **Obremenitev in slike.** `perf.test.mjs` dovoli do ~300 klicev risanja in ~900 tisoč oglišč. Druge proge ne smejo zrasti. Slike pred in po se posnamejo s kamere za avtom.
-10. **Pomnilnik.** Kar nastane med gradnjo sveta (mreža, skupina, funkcija; tudi material, katerega senčilnik je nastal v funkciji, ki pozna svet) in ostane v spremenljivki modula, drži v pomnilniku ves svet te proge (50–490 MB) tudi na naslednji: tak kazalec izprazni v `API.sync` (začetek naslednje gradnje) ali na koncu gradnje; to na menjavi prog meri `tests/browser/memory3.test.mjs`.
 
 **Nove proge.** Seja nove proge požene isti korak pri pripravi podatkov, kar doda ~0,75 seje na progo (s stranskimi cestami in črtami). Proge, ki se šele začnejo (A12–A19, Koli …), imajo stranske ceste in črte od začetka. Postopek bo nared ~17. 11. pri dveh računih oziroma ~23. 11. pri enem. Proge, ki se začnejo prej, se zgradijo po starem in gredo med predelave (vsaka +~1 seja).
 

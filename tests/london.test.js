@@ -6,7 +6,8 @@
 // above the sea, the Strand ~17 m), the lap turning once clockwise, the tight turn, the sixteen places on the HUD, the streets' widths and the
 // barriers of a street race close to the asphalt. The world's data (js/data/london.js, OpenStreetMap): the Thames on the left of the
 // embankment and never on the lap, Westminster Bridge's line, the buildings, and the landmarks under plain descriptive labels only (no names
-// of buildings, people, companies; the rules for Google Play). The grid on the straight behind the line; whole races on autopilot, dry and in
+// of buildings, people, companies; the rules for Google Play). The built world: the buildings' higher parts, the zebra crossings, the
+// underground's stairs, the cycle stands and the small things on the pavements (counts). The grid on the straight behind the line; whole races on autopilot, dry and in
 // the rain: every car finishes.
 //   node tests/london.test.js
 'use strict';
@@ -109,6 +110,14 @@ check('track: the lap 6.57 km (5-10 km of flowing city streets), within 2 % of t
     labs.join(', '));
   const said = def.names.flatMap(a => a[3] || []).concat([def.desc, def.en.desc]);
   check('data: the commentator\'s lines and the descriptions with no names of people or buildings', !said.some(l => names.test(l)), `${said.length} lines`);
+}
+
+// 4b. the world as built (tests/lib/svet.js): the pieces of the sixth round of looks, js/world-london.js (LN_PARTS, LN_ZEBRA, LN_SMALL)
+{
+  const st = require('./lib/svet.js').buildWorld(C, 'london').out.stats, f = st.furniture;
+  check('world: the higher parts of the buildings mapped in parts (at least 35), the three zebra crossings', st.parts >= 35 && st.zebras === 3, `${st.parts} parts, ${st.zebras} zebras`);
+  check('world: the stairs of the underground (at least 6), the docking posts (200) and the cycle stands (240), the small things on the pavements (30)',
+    f.subway >= 6 && f.docks >= 200 && f.stands >= 240 && f.small >= 30, `${f.subway} stairs, ${f.docks} posts, ${f.stands} stands, ${f.small} small`);
 }
 
 // 5. the grid: 12 cars (11 rivals and the player) on the straight behind the line (Whitehall), on the asphalt, short of Parliament Square

@@ -3982,8 +3982,8 @@ const World = (function () {
         '    gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);',   // lighter and darker patches
         '    gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2) * 0.6 * uPat);',   // drier, yellower ones
         // clumps a metre or two across, lighter and darker (near the camera: far away they would shimmer)
-        '    float cl = gNoise(vGw * 0.55 + 3.7) * 0.6 + gNoise(vGw * 1.7 + 9.1) * 0.4;',
-        '    gc *= 1.0 + gg * (cl - 0.5) * 0.22 * (1.0 - smoothstep(70.0, 160.0, vGd));',
+        '    if (vGd < 160.0) { float cl = gNoise(vGw * 0.55 + 3.7) * 0.6 + gNoise(vGw * 1.7 + 9.1) * 0.4;',   // (beyond that they are gone: not worked out)
+        '      gc *= 1.0 + gg * (cl - 0.5) * 0.22 * (1.0 - smoothstep(70.0, 160.0, vGd)); }',
         '    if (uStr > 0.0) { float f = fract(dot(vGw, uSd) * 0.0909), b = smoothstep(0.03, 0.1, f) - smoothstep(0.53, 0.6, f);',   // the mower's stripes, 5.5 m wide
         '      gc *= 1.0 + gg * uStr * (b - 0.5) * 0.25 * (1.0 - smoothstep(140.0, 300.0, vGd)); }',
         // a natural green where the lawn's is loud (Spa, Suzuka, Jezero, the Nordschleife): less saturated, a touch of olive
