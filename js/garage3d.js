@@ -6455,12 +6455,12 @@ const Garage3D = (function () {
   // (the car built in steps, the one on the table standing meanwhile; previewing at once; then(): once it stands there; back before that:
   // the build let go, nothing changed)
   const PP = { real: null, job: null };
-  function partsPreview(spec, el, then) {
+  function partsPreview(spec, el, then, own) {   // (own: the car's own new look, already saved: nothing to go back to)
     const cv = cur; if (!cv || busy) return false; previewOff(); pvLit(null); if (PP.job) { PP.job.stop(); PP.job = null; }
     const back = !spec;   // (back: PP.real, the car as it is, forgotten only once it stands there again; another part tapped before that: still the car the page comes back to)
-    if (back) { if (!PP.real) return true; spec = PP.real; if (cv.spec === spec) { PP.real = null; return true; } } else if (!PP.real) PP.real = cv.spec;
+    if (back) { if (!PP.real) return true; spec = PP.real; if (cv.spec === spec) { PP.real = null; return true; } } else if (own) PP.real = spec; else if (!PP.real) PP.real = cv.spec;
     const j = work(makeCarG(spec), 0, (nw) => {
-      PP.job = null; if (!nw) return; if (back) PP.real = null; previewOff(); tt.add(nw.root); fitSwap(cur, nw, true); shadowDirty = 2;
+      PP.job = null; if (!nw) return; if (back || own) PP.real = null; previewOff(); tt.add(nw.root); fitSwap(cur, nw, true); shadowDirty = 2;
       if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
       if (PP.real && el && !(DIM.on && DIM.lit && DIM.only)) pvLit(el);
       if (then) then(); });
