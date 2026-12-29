@@ -10,7 +10,7 @@
 // Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
 // no stones or water on the gravel packed with snow; the wear and the grain leave the placing of the points alone, or js/perf-mesta.js would
 // draw such a mesh whole, not only the stretch in view; no shader that fails and no page errors.
-// @run 85 s
+// @run 180 s
 // @run with ^js\/((render|world)-cesta|world-prehod)\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
 // @run with ^js\/render\.js$
@@ -18,7 +18,7 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('the road\'s surface');
 const srv = await serve(), browser = await launch();
-const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
 // a track's world built for the look alone (no race): what each of its materials took (the highest level of detail; `nizka`: the lowest, which keeps the old road)
 const build = (id, brez, nizka) => page.evaluate(async ([id, brez, nizka]) => {
   const C = World.cesta, had = Object.prototype.hasOwnProperty.call(C.PROGE, id), keep = C.PROGE[id];
@@ -180,6 +180,11 @@ try {
   T.check('Hiva Oa: the unpaved stretch is road, not land', hi.prehod > 0.4 && hiTla.cesta > 300 && hiTla.pokrita === 0 && hiTla.rob > 500, JSON.stringify([hi.prehod, hiTla]));
 
   console.log('-- Santo Antao: a paving of its own, with a border built beside it');
+  // (the track draws the way from the setts into the grass itself, `prehod: 0` in its file: the shared edge must not draw a second one over it;
+  // the shared edge on a paving of the track's own is still tried here, with that setting taken away)
+  const saSam = await build('santoantao');
+  T.check('Santo Antao draws its edge itself: the shared one stays away', saSam.prehod === null && saSam.lastna === 0 && saSam.tla === 0, JSON.stringify([saSam.prehod, saSam.lastna, saSam.tla]));
+  await page.evaluate(() => { delete TRACK_DEFS.find((d) => d.id === 'santoantao').prehod; });
   const sa = await build('santoantao'), robSa = await diff(0.5, 0, BREZ_ROBA('aPo'));
   T.check('the land comes over its border, too', sa.prehod > 0.4 && sa.lastna > 0 && robSa.same === 0 && robSa.changed > 200 && robSa.back === 0, JSON.stringify([sa.prehod, sa.lastna, robSa]));
 
@@ -199,6 +204,8 @@ try {
 
   console.log('-- winter: the rain falls as snow (a race on Katu in the rain, its world built in the winter)');
   // (a page of its own: openGame writes the settings anew at every load)
+  // (the first page closed: its game drew on in the background and took the machine's cores, the winter's world was not built within the two minutes)
+  await ctx.close();
   const z = await openGame(browser, srv.base + '/index.html?proga=katu&t=0.5&vreme=dez', { quality: 'normal', detail: 'high', camera: 'chase', season: 'winter' }, { width: 480, height: 270 });
   await z.page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
   // what the layer is told in the frames drawn now: the water on the road, the rain, the gravel's grain and its pools

@@ -97,7 +97,12 @@
     '.................................................',
   ] };
   // ---- END DATA
-  LK.stavbeData = { BLD, BOXES, PLAY, SWAMP, CLEAR, CUTS, POWER, TREEH };
+  // the ditches (OSM waterway=ditch, m from the start line's middle: w740734010 ~20 m right of the road at 1,561 m, w739406712 and w739406775 in
+  // the woods on the left) and the bird feeder by the road at 1,486 m (n11405342797). Their width, what grows on them and the feeder's
+  // look: none in OSM, assumed
+  const DITCH = [[-360.2, -469.7, -414.6, -327.7], [-300.3, 393.3, -280.8, 308.1, -252.3, 271.7, -232.8, 250.7], [-135.7, -782.2, -135, -610.3]];
+  const FEEDER = [1486, -1];
+  LK.stavbeData = { DITCH, FEEDER, BLD, BOXES, PLAY, SWAMP, CLEAR, CUTS, POWER, TREEH };
 
   LK.outlined = BOXES;   // (js/world-bikernieki.js leaves these boxes of def.sk.bld out)
   LK.openRoofs = OPEN;   // (and draws no walls for these: open roofs, js/world-bikernieki-ograje.js)
@@ -114,9 +119,47 @@
 
   const OUT = BLD.map(B => xy(B, 4));
 
+  // an outline's area sign: the outward normal of its edges
+  const sign = (P) => { let ar = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; } return ar > 0 ? 1 : -1; };
+
+  // the openings in a building's walls: a row of windows on each floor (the floors: OSM building:levels), a door in the wall nearest the
+  // road; a hall or the back of a stand (use 'hall'): only its gates. None of them is in OSM: their size and spacing are assumed. Flat
+  // panes 6 cm off the wall, in the building's own chunk (no new draw); none on a wall over FAC_M m from the road, or shorter than a bay;
+  // skip(a, b): walls to leave bare
+  const FAC_M = 130, PANE = [0.2, 0.25, 0.3], FRAME = [0.9, 0.9, 0.88], DOOR = [0.36, 0.37, 0.39], GATE = [0.5, 0.52, 0.54];
+  LK.facade = function (g, P, y, h, lv, use, skip) {
+    const sg = sign(P), E = [], n = { windows: 0, doors: 0 };
+    for (let k = 0; k < P.length; k++) {
+      const a = P[k], b = P[(k + 1) % P.length], el = Math.hypot(b[0] - a[0], b[1] - a[1]), d = A.nrDist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      if (el >= 2.4 && d <= FAC_M && !(skip && skip(a, b))) E.push({ a, el, d, tx: (b[0] - a[0]) / el, tz: (b[1] - a[1]) / el });
+    }
+    if (!E.length) return n;
+    const pane = (e, m, w, y0, y1, col, off) => {
+      const nx = sg * e.tz, nz = -sg * e.tx, at = (t, yy) => [e.a[0] + e.tx * t + nx * off, yy, e.a[1] + e.tz * t + nz * off], c = at(m, (y0 + y1) / 2);
+      g.quadO(at(m - w / 2, y0), at(m + w / 2, y0), at(m + w / 2, y1), at(m - w / 2, y1), col, [c[0] - nx, c[1], c[2] - nz]);
+    };
+    const near = E.filter(e => e.el >= Math.min(6, Math.max(...E.map(q => q.el)))).sort((p, q) => p.d - q.d)[0];   // (the door's wall)
+    if (use === 'hall') {
+      for (const e of E) if (e.el > 8) { const c = Math.max(1, Math.floor(e.el / 14)); for (let k = 0; k < c; k++) { pane(e, e.el * (k + 0.5) / c, 3.6, y, y + 3.8, GATE, 0.07); n.doors++; } }
+      return n;
+    }
+    const fh = h / lv, big = h > 6, bay = big ? 3.6 : 3.2, ww = big ? 2.1 : 1.2, sill = big ? 1.1 : 1.05, wh = big ? Math.min(1.7, fh * 0.45) : 1;
+    for (const e of E) {
+      const c = Math.floor((e.el - 0.8) / bay); if (c < 1) continue;
+      const dk = e === near ? c >> 1 : -1;
+      for (let f = 0; f < lv; f++) for (let k = 0; k < c; k++) {
+        const m = e.el * (k + 0.5) / c, y0 = y + f * fh + sill, gr = f ? -1e9 : A.nrGround(e.a[0] + e.tx * m, e.a[1] + e.tz * m);
+        if (!f && k === dk) { { const yd = Math.min(Math.max(y, gr), y + h - 2.8); pane(e, m, big ? 2 : 1, yd, yd + (big ? 2.5 : 2.1), DOOR, 0.07); } n.doors++; continue; }
+        if (gr > y0 - 0.3) continue;   // (the ground rises to its sill: a slope)
+        pane(e, m, ww + 0.24, y0 - 0.12, y0 + wh + 0.12, FRAME, 0.05); pane(e, m, ww, y0, y0 + wh, PANE, 0.08); n.windows++;
+      }
+    }
+    return n;
+  };
+
   function lay(o) {
     const { root, scen, matV, exclPush, CR } = o, { Chunks, nrGround, nrNear, nrDist, inPoly, polyDist, lerp, cone, rng } = A;
-    const st = { buildings: 0, towers: 0, spans: 0, tufts: 0 };
+    const st = { buildings: 0, towers: 0, spans: 0, tufts: 0, windows: 0, doors: 0 };
     const keep = (x, z, r) => { exclPush(x, z, r); if (nrDist(x, z) < 60) CR.avoid(x, z, r); };
     const each = (P, step, f) => {   // the grid points inside an outline
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -124,8 +167,7 @@
     };
     // an outline's walls between two heights, outward
     const walls = (g, P, y0, y1, col, off) => {
-      let ar = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; }
-      const sg = ar > 0 ? 1 : -1;
+      const sg = sign(P);
       for (let k = 0; k < P.length; k++) {
         const a = P[k], b = P[(k + 1) % P.length], el = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = sg * (b[1] - a[1]) / el, nz = -sg * (b[0] - a[0]) / el, ox = nx * off, oz = nz * off;
         g.quadO([a[0] + ox, y0, a[1] + oz], [b[0] + ox, y0, b[1] + oz], [b[0] + ox, y1, b[1] + oz], [a[0] + ox, y1, a[1] + oz], col, [(a[0] + b[0]) / 2 - nx, (y0 + y1) / 2, (a[1] + b[1]) / 2 - nz]);
@@ -141,6 +183,7 @@
         for (let k = 1; k < lv; k++) walls(g, P, y + hw * k / lv - 0.12, y + hw * k / lv + 0.12, JOINT, 0.04);
         walls(g, P, y + hw - 0.35, y + hw + 0.05, JOINT, 0.06);
       } else walls(g, P, y + hw - 0.2, y + hw + 0.05, ROOF2, 0.12);
+      { const f = LK.facade(g, P, y, hw, lv, h > 12 ? 'hall' : ''); st.windows += f.windows; st.doors += f.doors; }   // (over 12 m: the two halls and the backs of the covered stands)
       if (kind === 1 && P.length === 4) {   // a barrel roof along the longer side
         const L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), Q = L(P[0], P[1]) > L(P[1], P[2]) ? [P[0], P[1], P[2], P[3]] : [P[1], P[2], P[3], P[0]], n = 8, r = h - hw;   // (Q0-Q1 and Q3-Q2 the long eaves)
         const at = (a, b, t) => [lerp(a[0], b[0], t), y + hw + r * Math.sin(Math.PI * t), lerp(a[1], b[1], t)], low = [x, y, z];
@@ -183,8 +226,37 @@
       each(P, 5, (x0, z0) => { const x = x0 + (R() - 0.5) * 4, z = z0 + (R() - 0.5) * 4, r = R(), h = 0.6 + R() * 0.6; if (r < 0.3 || nrDist(x, z) > 80 || !inPoly(P, x, z)) return;
         const y = nrGround(x, z), g = scen.get(x, z), a = R() * 6.28; for (let k = 0; k < 3; k++) { const sx = x + Math.cos(a + k * 2.1) * 0.5, sz = z + Math.sin(a + k * 2.1) * 0.5, sh = h * (0.8 + k * 0.15); if (!(World.podrast && World.podrast.sop(0, sx, y, sz, 0.45, sh, [0.36, 0.39, 0.2], a + k))) cone(g, sx, y - 0.1, sz, 0.45, sh, 4, WET, [0.5, 0.52, 0.28], a + k); } st.tufts++; }); }
 
-    power();
+    ditches(); feeder(); power();
     return st;
+
+    // a ditch: its wet bottom, dark, between two banks of rank grass, laid on the ground (the ground itself is not dug), tufts along them;
+    // only within 80 m of the road and behind the barrier
+    function ditches() {
+      const R = rng(5753), BANK = [0.42, 0.47, 0.22], BED = [0.27, 0.26, 0.17];
+      for (const F of DITCH) { const P = xy(F);
+        for (let k = 0; k + 1 < P.length; k++) {
+          const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 3), nx = -(bz - az) / l, nz = (bx - ax) / l;
+          for (let q = 0; q < n; q++) {
+            const end = (t) => Math.min(1, 0.15 + (k ? 9 : t * l / 4), 0.15 + (k + 2 < P.length ? 9 : (1 - t) * l / 4)), at = (t, u) => { u *= end(t); return [lerp(ax, bx, t) + nx * u, lerp(az, bz, t) + nz * u]; },   // (its ends run out)
+              t0 = q / n, t1 = (q + 1) / n, m = at((t0 + t1) / 2, 0), e = nrNear(m[0], m[1]);
+            if (nrDist(m[0], m[1]) > 80 || (e.i >= 0 && e.dd < 2)) continue;
+            const y = (p, up) => [p[0], nrGround(p[0], p[1]) + up, p[1]], g = scen.get(m[0], m[1]);
+            for (const [u0, u1, c, h0, h1] of [[-1.2, -0.4, BANK, 0.06, 0.12], [-0.4, 0.4, BED, 0.07, 0.07], [0.4, 1.2, BANK, 0.12, 0.06]])
+              { const a = y(at(t0, u0), h0), b = y(at(t1, u0), h0), d = y(at(t0, u1), h1), f = y(at(t1, u1), h1); g.triUp(a, b, f, [c, c, c]); g.triUp(a, f, d, [c, c, c]); }
+            for (const sd of [-1, 1, -1, 1]) { const p = at(t0 + R() * (t1 - t0), sd * (0.8 + R() * 0.5)), h = 0.45 + R() * 0.45; cone(g, p[0], nrGround(p[0], p[1]) - 0.1, p[1], 0.4, h, 4, [0.24, 0.32, 0.13], [0.5, 0.54, 0.28], R() * 6.28); st.tufts++; }
+            keep(m[0], m[1], 2); st.ditch = (st.ditch || 0) + l / n;
+          }
+        } }
+    }
+    // the bird feeder: a post, a tray and a little pitched roof; behind the barrier, as near to its place as that allows
+    function feeder() {
+      const T = A.T, i = T.idx(T.startS + FEEDER[0]), sd = FEEDER[1], off = Math.max(10.6, (sd < 0 ? T.bl : T.br)[i] + 1.2), x = T.px[i] + T.nx[i] * sd * off, z = T.pz[i] + T.nz[i] * sd * off;
+      const y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i], W = [0.46, 0.34, 0.22], c = Math.cos(hd), s = Math.sin(hd), at = (u, h, v) => [x + c * u - s * v, y + h, z + s * u + c * v];
+      A.box(g, x, y - 0.3, z, 0.09, 1.8, 0.09, hd, W); A.box(g, x, y + 1.5, z, 0.5, 0.05, 0.4, hd, W);
+      for (const u of [-0.2, 0.2]) A.box(g, ...at(u, 1.55, 0), 0.04, 0.3, 0.04, hd, W);
+      for (const v of [-1, 1]) for (const col of [[0.3, 0.24, 0.18]]) g.quadO(at(-0.32, 2.05, 0), at(0.32, 2.05, 0), at(0.32, 1.8, v * 0.32), at(-0.32, 1.8, v * 0.32), col, at(0, 1.5, 0));
+      LK.feeder = [x, z, off];
+    }
 
     // the 330 kV line: the towers (a square lattice shaft, its arms across the line) and the wires between them
     function power() {

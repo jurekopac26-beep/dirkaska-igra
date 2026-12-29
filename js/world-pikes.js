@@ -190,18 +190,19 @@
     if (P.s2) {   // both roads ('pikes', 'pikesg', realism package G): the ground's own brightness, in the hue Sentinel-2 sees there (PKS2)
       const l = 0.299 * r + 0.587 * g + 0.114 * b, A = PKS2.mont, B = PKS2.alp, C = PKS2.top, t = tun, u = sstep(287, 378, h) * tun, w = lerp(0.65, 0.75, tun);
       r = lerp(r, l * lerp(lerp(A[0], B[0], t), C[0], u), w); g = lerp(g, l * lerp(lerp(A[1], B[1], t), C[1], u), w); b = lerp(b, l * lerp(lerp(A[2], B[2], t), C[2], u), w); }
+    let sne = 0;   // (how much snow lies here)
     if (h > 322) { const sn = sstep(330, 445, h), ne = P.n4(x * 0.8 + 50, z * 0.8) + (q - 0.5) * SNE[0] + (m - 0.5) * SNE[1];   // (the edge of a snow field: ragged, from the 9 m and 60 m noise, and soft, fading over ~3 cells of the mesh; it was a straight line across them)
       let c = h > 330 ? sstep(SNE[2] - SNE[3] - 0.22 * sn, SNE[2] + SNE[3] - 0.22 * sn, ne) : 0;
       const cv = (pkGround(x + 8, z) + pkGround(x - 8, z) + pkGround(x, z + 8) + pkGround(x, z - 8)) / 4 - h;   // > 0 in a hollow
       c = Math.max(c, sstep(0.3, 1.3, cv) * sstep(322, 365, h) * sstep(0.25, 0.55, q) * sstep(3, 9, dd));
-      c *= 1 - st * 0.7;
+      c *= 1 - st * 0.7; sne = c;
       { const L = PK_LEPO; r = lerp(r, L ? 1.05 : 1.04, c); g = lerp(g, L ? 1.02 : 1.06, c); b = lerp(b, L ? 1.05 : 1.12, c); }   // (PK_LEPO: the snow white; the sky's light turns it blue by itself)
      
       const e = 4 * c * (1 - c) * (0.45 + 0.3 * q); r = lerp(r, 0.76, e); g = lerp(g, 0.73, e); b = lerp(b, 0.7, e); }   // the dirty, wind-packed edge
     if (dd < 3) { const t = sstep(3, 0, dd) * 0.3; r = lerp(r, 0.6, t); g = lerp(g, 0.5, t); b = lerp(b, 0.42, t); }   // dusty verge
     { // soft ambient occlusion: the ground's curvature over 6 and 18 m (opposite pairs, so a plain slope cancels out): darker in gullies, at the foot of slopes and of the road's cut, a touch lighter on the ridges
       const G = pkGround, h0 = G(x, z), c6 = (G(x + 6, z) + G(x - 6, z) + G(x, z + 6) + G(x, z - 6) + G(x + 4.2, z + 4.2) + G(x - 4.2, z - 4.2) + G(x + 4.2, z - 4.2) + G(x - 4.2, z + 4.2)) / 8 - h0;
-      const c18 = (G(x + 18, z) + G(x - 18, z) + G(x, z + 18) + G(x, z - 18)) / 4 - h0, o = sstep(0.1, 1.1, c6) * 0.55 + sstep(0.4, 4, c18) * 0.45, k = 1 - 0.44 * o + 0.06 * sstep(-0.15, -1.2, c6);
+      const c18 = (G(x + 18, z) + G(x - 18, z) + G(x, z + 18) + G(x, z - 18)) / 4 - h0, o = sstep(0.1, 1.1, c6) * 0.55 + sstep(0.4, 4, c18) * 0.45, k = 1 - (PK_LEPO ? lerp(0.44, 0.13, sne) : 0.44) * o + 0.06 * sstep(-0.15, -1.2, c6);   // (snow lights its own hollows: at full strength one vertex of the 5 m mesh made a smeared dark patch in it)
       r *= k; g *= k; b *= k * (1 + 0.04 * o); }   // (the shade a little bluer: skylight)
     PKCOL[0] = r; PKCOL[1] = g; PKCOL[2] = b; return PKCOL;
   }
@@ -279,8 +280,13 @@
   {
     vec4 pkK1 = texture2D( pkRub, vUv * 1.25 ), pkK2 = texture2D( pkRub, vUv * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 );
     float pkB = pkK2.b * 0.6 + pkK1.b * 0.4, pkOn = ( 1.0 - pkSc ) * ( 1.0 - pkSt );
-    float pkSn = smoothstep( 0.46, 0.64, min( vColor.r, min( vColor.g, vColor.b ) ) );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
+    float pkMi = min( vColor.r, min( vColor.g, vColor.b ) ), pkSb = vColor.b / max( vColor.r, 0.05 ), pkSn = smoothstep( 0.46, 0.64, pkMi );
+    // the edge of the snow: between two corners of the ground's mesh it ran straight, into sharp points; it melts out along the hollows instead (snow is bluish, bare ground is not)
+    float pkSw = smoothstep( 0.8, 1.0, pkSb ) * smoothstep( 0.44, 0.52, pkMi ), pkSe = smoothstep( 0.4, 0.6, pkSw + ( pkB - 0.5 ) * 1.5 ), pkSm = min( 1.0, 5.0 * pkSw * ( 1.0 - pkSw ) ) * pkOn;
+    vec3 pkVc = mix( vColor, mix( vec3( 0.55, 0.485, 0.42 ), vec3( 0.9, 0.9, 0.94 ), pkSe ), pkSm );
+    pkSn = mix( pkSn, pkSe, pkSm ); diffuseColor.rgb *= pkVc / max( vColor, vec3( 0.05 ) );
+    float pkSp = pkSn * mix( smoothstep( 0.8, 0.95, pkSb ), 1.0, pkSm );   // (pale dry earth is not snow: no wind ridges on it)
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
     // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
     float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
     if ( pkFl > 0.0 ) {   // (each kind of ground reads its own samples only where it lies: the phone's time)
@@ -293,13 +299,13 @@
     }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
-      diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
-      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.79, 0.82 ), smoothstep( 0.62, 0.95, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * smoothstep( 0.46, 0.64, min( vColor.r, min( vColor.g, vColor.b ) ) ) );   // (a bank of snow facing the low sun keeps its relief too)
+      diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( pkVc, vec3( 0.05 ) ) );
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.79, 0.82 ), smoothstep( 0.62, 0.95, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * pkSn );   // (a bank of snow facing the low sun keeps its relief too)
     #endif
     // wind-packed snow: long low ridges (sastrugi) across it, their sun side lit, and hollows a little greyer with blown grit; the grit's own pebbles do not show through
     vec2 pkSu = vUv * mat2( 0.26, 0.09, -0.2, 0.58 ), pkSv = vUv * mat2( 0.8, 0.28, -0.5, 1.5 ) + 0.23;
     float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSn );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSp );
     float pkHt = max( pkK1.g * 0.62, pkK2.g );
     float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSn * 1.02 - 0.22, pkSn * 1.02 - 0.06, pkHt );
     float pkZ = mix( pkK1.r, pkK2.r, 0.35 + 0.4 * smoothstep( 0.3, 0.5, pkK2.g ) );
@@ -309,7 +315,7 @@
       vec2 pkOd = pkO / max( pkOl, 1e-3 );
       if ( pkSn > 0.0 ) {
       vec2 pkSo = pkOd * 0.03; float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;
-      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSn * 0.9 ); }
+      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSp * 0.9 ); }
       if ( pkQ > 0.0 ) {
       float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
       pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }
@@ -321,11 +327,11 @@
       float skX = smoothstep( 0.35, 0.65, abs( skN.x ) / ( abs( skN.x ) + abs( skN.z ) + 1e-4 ) ); vec2 skU = mix( vec2( vUv.x, vPkY * 0.115 ), vec2( -vUv.y, vPkY * 0.115 ), step( 0.5, skX ) ) * 1.15;
       vec4 skT = texture2D( uSk, skU ), skT2 = texture2D( uSk, skU * 0.31 + 0.4 );
       skM *= smoothstep( 0.0, 0.3, skM + ( skT.g - 0.5 ) * 0.7 );
-      vec3 skc = vec3( 1.13, 0.97, 0.88 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.62 ) * ( 0.68 + 0.44 * skT2.r );
+      vec3 skc = mix( vec3( 1.2, 0.96, 0.8 ), vec3( 0.86, 0.8, 0.74 ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.36 + 0.82 * skT2.r );   // (pinkish-orange granite, weathered darker in patches)
       diffuseColor.rgb = mix( diffuseColor.rgb, skc / max( vColor, vec3( 0.05 ) ), skM );
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
-        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.1 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.3, skM );
+        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 2.4, skM );
       #endif
     }
   }`;
@@ -389,13 +395,16 @@
   let plSTx = null;
   function plSenMat() {   // soft dark ground under rocks, trees and shrubs
     if (!plSTx) { const S = 64, d = new Uint8Array(S * S * 4); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const r = Math.hypot(i - 31.5, j - 31.5) / 31.5; d[(j * S + i) * 4 + 3] = 255 * Math.pow(Math.max(0, 1 - r), 1.5); } plSTx = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); plSTx.generateMipmaps = true; plSTx.minFilter = THREE.LinearMipmapLinearFilter; plSTx.magFilter = THREE.LinearFilter; plSTx.needsUpdate = true; }
-    return new THREE.MeshBasicMaterial({ map: plSTx, color: 0x0a0806, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const m = new THREE.MeshBasicMaterial({ map: plSTx, color: 0x0a0806, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: true });
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.a *= vColor.r;'); };   // (the vertex colour is its strength: plSenca)
+    m.customProgramCacheKey = () => 'pkSenca'; return m;
   }
   function plSenca(x, z, r, max, dr) {   // (laid on the ground; not on the road)
     if (!PL) return; const dd = plDd(x, z); if (dd < r * 0.75 || dd > (max || 60)) return; const g = PL.s.get(x, z), P = (u, v) => [x + u * r, pkGround(x + u * r, z + v * r) + 0.05, z + v * r];
-    if (dr) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (const [k, l] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + k) / 2 - 1, v = (j + l) / 2 - 1, o = P(u, v); g.P.push(o[0], o[1] + 0.03, o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push((u + 1) / 2, (v + 1) / 2); } return; }   // (dr: on a steep bank, a finer grid that follows the ground)
+    const y0 = pkGround(x, z), sn = y0 > 322 ? (() => { const c = pkGCol(x, z); return sstep(0.45, 0.75, Math.min(c[0], c[1], c[2])); })() : 0, K = (1 - 0.72 * sn) * lerp(0.4, 1, sstep(0.55, 0.85, 1 / Math.hypot(1, (pkGround(x + 1, z) - pkGround(x - 1, z)) / 2, (pkGround(x, z + 1) - pkGround(x, z - 1)) / 2)));   // (on snow the light comes back from all around: a dark blotch there looked like a smudge; on a steep bank it is drawn out into a streak: weaker)
+    if (dr) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (const [k, l] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + k) / 2 - 1, v = (j + l) / 2 - 1, o = P(u, v); g.P.push(o[0], o[1] + 0.03, o[2]); g.N.push(0, 1, 0); g.C.push(K, K, K); g.U.push((u + 1) / 2, (v + 1) / 2); } return; }   // (dr: on a steep bank, a finer grid that follows the ground)
     const a = P(-1, -1), b = P(1, -1), c = P(1, 1), d = P(-1, 1), m = [x, pkGround(x, z) + 0.07, z];
-    for (const [p, u, v, q, t, w] of [[a, 0, 0, b, 1, 0], [b, 1, 0, c, 1, 1], [c, 1, 1, d, 0, 1], [d, 0, 1, a, 0, 0]]) for (const [o, e, f] of [[q, t, w], [p, u, v], [m, 0.5, 0.5]]) { g.P.push(o[0], o[1], o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push(e, f); }
+    for (const [p, u, v, q, t, w] of [[a, 0, 0, b, 1, 0], [b, 1, 0, c, 1, 1], [c, 1, 1, d, 0, 1], [d, 0, 1, a, 0, 0]]) for (const [o, e, f] of [[q, t, w], [p, u, v], [m, 0.5, 0.5]]) { g.P.push(o[0], o[1], o[2]); g.N.push(0, 1, 0); g.C.push(K, K, K); g.U.push(e, f); }
   }
   const plH3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, plGry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.09, 0.55), lerp(c[1], m * 0.975, 0.55), lerp(c[2], m * 0.92, 0.55)]; };   // (weathered Pikes Peak granite: grey with a reddish cast)
   const plKapa = (x, y, z) => { const h = plH3(x, z, 5); return h < 0.6 ? sstep(335, 352, y) * (0.65 + 0.55 * h) : 0; },   // old snow on the tops of some of the rocks above ~335 m
@@ -469,7 +478,7 @@
         '  }',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround10' : 'pkGround2';
+    m.customProgramCacheKey = () => lit ? 'pkGround11' : 'pkGround2';
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -838,7 +847,7 @@
     const spike = (g, b, rb, t, a0, cb, ct) => { const inn = [(b[0] * 2 + t[0]) / 3, (b[1] * 2 + t[1]) / 3, (b[2] * 2 + t[2]) / 3];   // 3-sided tapering tip (leans towards t)
       for (let k = 0; k < 3; k++) { const e0 = a0 + k / 3 * TAU, e1 = a0 + (k + 1) / 3 * TAU; g.triO([b[0] + Math.cos(e0) * rb, b[1], b[2] + Math.sin(e0) * rb], t, [b[0] + Math.cos(e1) * rb, b[1], b[2] + Math.sin(e1) * rb], cb, inn, ct, cb); } };
     const blob = (g, x, y, z, r, up, dn, n, col) => {   // rounded crown / needle tuft: a jittered ring with a top and a bottom point (2n faces), lit on top, dark below
-      if (PL && g.P) { plBall(PL.a.get(x, z), 2, x, y, z, r * 1.1, r * up, r * 0.85, col, 5, plH(x, z, 5173), 0); g = { triO() {}, triON() {} }; }   // (the bristlecones' tufts)
+      if (PL && g.P) { plBall(PL.a.get(x, z), 2, x, y, z, r * 1.15, r * up * 1.1, r * 0.95, [col[0] * 1.15, col[1] * 1.5, col[2] * 0.95], 5, plH(x, z, 5173), 0); g = { triO() {}, triON() {} }; }   // (the bristlecones' tufts)
       const a0 = A() * TAU, ps = [], top = [x, y + r * up, z], bot = [x, y - r * dn, z], inn = [x, y, z], cb = sh(col, 0.62), tl = pkTreeline(x, z), sn = sstep(tl - 40, tl + 10, y) * (0.3 + 0.4 * (((Math.round(x * 9) * 73856093) ^ (Math.round(z * 9) * 19349663)) >>> 0) % 997 / 997);
       const ct = [lerp(col[0] * 1.25, 0.9, sn), lerp(col[1] * 1.25, 0.93, sn), lerp(col[2] * 1.25, 0.98, sn)];   // (the top: old snow on the tufts at the treeline; its normal leans up, so winter puts snow there)
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, rr = r * (0.8 + A() * 0.35); ps.push([x + Math.cos(a) * rr, y + (A() - 0.5) * r * 0.3, z + Math.sin(a) * rr]); }
@@ -862,7 +871,7 @@
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
     };
     const bristle = (g, x, y, z, h) => {   // bristlecone pine: a short, leaning, twisted pale trunk (some dead snags), sparse dark blue-green tufts
-      const la = A() * TAU, lx = Math.cos(la), lz = Math.sin(la), lean = 0.18 + A() * 0.3, rb = 0.22 + h * 0.03, a0 = A() * TAU, dead = A() < 0.22, bk = vary(dead ? snagB : barkB, A, 0.1);
+      const la = A() * TAU, lx = Math.cos(la), lz = Math.sin(la), lean = 0.18 + A() * 0.3, rb = 0.22 + h * 0.03, a0 = A() * TAU, dead = A() < 0.22, bk = plK(vary(dead ? snagB : barkB, A, 0.1), PL ? 0.76 : 1);
       const m = [x + lx * h * 0.45 * lean, y + h * 0.45, z + lz * h * 0.45 * lean], ba = la + (A() - 0.5) * 2.4, t = [m[0] + Math.cos(ba) * h * 0.25, y + h * (dead ? 0.95 : 0.85), m[2] + Math.sin(ba) * h * 0.25];
       seg(g, [x, y - 0.4, z], rb, m, rb * 0.6, a0, a0 + 0.9, footB, bk);
       spike(g, m, rb * 0.6, t, a0 + 0.9, bk, sh(bk, 1.08));
@@ -4724,10 +4733,16 @@
           '  vec3 pkT = mix( mix( texelColor.rgb, vec3( pkL ), 0.78 ), vec3( pkL * 0.9 + 0.04 ), 0.4 * pkR );\n' +
           '  pkT = mix( pkT, pkT * pkT * 2.1, 0.45 * pkB );\n' +
           '  float pkWb = clamp( 0.45 + 0.7 * sin( vRd.y * 0.031 + 1.7 ) * sin( vRd.y * 0.0113 + 0.4 ), 0.0, 1.0 );\n' +
-          '  float pkF = 1.3 * ( 1.0 - 0.14 * pkR + 0.06 * pkB ) * ( 1.0 + 0.07 * pkWb * ( 1.0 - pkB ) * sin( vRd.y * 8.98 + pkW * 0.5 ) );\n' +
-          '  diffuseColor.rgb *= mix( pkT * pkF, vec3( 1.0 ), vPaint );\n#endif\n');
+          '  float pkF = 1.3 * ( 1.0 - 0.14 * pkR + 0.06 * pkB ) * ( 1.0 + 0.05 * pkWb * ( 1.0 - pkB ) * ( 1.0 - smoothstep( 0.12, 0.3, fwidth( vRd.y ) ) ) * sin( vRd.y * 8.98 + pkW * 0.5 + 1.6 * sin( vRd.y * 0.71 + pkW * 1.3 ) ) );\n' +   // (washboard: uneven, and gone before its ripples get thinner than the picture's rows)
+          // the relief (js/makadam-relief.js) darkens and lightens the vertex colours by its slopes and leans the normals as well: together near-white bands beside a near-black middle. The colours' part is pressed together
+          // here and the normals' part below; the pink of the granite's grit back in it (the shared road layer cools it)
+          '  float pkVr = clamp( vColor.r / 0.88, 0.4, 1.7 ); pkF *= pow( pkVr, -0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) );\n' +
+          '  diffuseColor.rgb *= mix( pkT * pkF * vec3( 1.045, 0.985, 0.925 ), vec3( 1.0 ), vPaint );\n#endif\n')
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, 0.75 * ( 1.0 - vPaint ) ) );')
+          // (the sunlit rim: the light above the dry grit's own is pressed together, so it keeps its grain and its pink and never burns out)
+          .replace('#include <envmap_fragment>', '#include <envmap_fragment>\nfloat pkMx = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); if ( pkMx > 0.5 ) outgoingLight *= ( 0.5 + ( pkMx - 0.5 ) / ( 1.0 + 1.6 * ( pkMx - 0.5 ) ) ) / pkMx;');
       };
-      gMat.customProgramCacheKey = () => 'pkGrav';
+      gMat.customProgramCacheKey = () => 'pkGrav3';
     }
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     {
@@ -4813,6 +4828,7 @@
       // the gravel road's windrow: 5-10 cm high, its height and tone varying along it, flat across the side roads' mouths
       const wrH = (i, sd) => { const s = i * T.ds; for (const [g, g0, g1] of jGap) if (g === sd && s > g0 - 3 && s < g1 + 3) return 0.012; return 0.05 + 0.05 * nF(s / 6, 90 + sd * 3); };
       const wrC = (i, sd, f) => { const q = f * (0.93 + 0.14 * nF(i * T.ds / 9, 40 + sd)), e = shade(i, sd * w); return [e[0] * q, e[1] * q, e[2] * q]; };
+      const mkG = mk ? pkMean(tex.makadam) : null, wrG = (i, sd, c) => { const e = wrC(i, sd, 0.97), f = 0.6 + 0.35 * nF(i * T.ds / 5, 70 + sd); return e.map((v, m) => lerp(v, c[m] * pkGMean / mkG[m], f)); };   // (its outer foot runs out into the ground's own colour, unevenly: no dark line along the road)
       let gs = null;   // (the gravel strip: few vertices, chunks 4 times as long)
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         if (c0 && (c0 / RC) % Math.ceil(XN / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
@@ -4829,7 +4845,7 @@
             const gR = (n, c) => { const a = gv(n, side); if (!PK_REDKO) return a; const f = 0.8 + 0.2 * nF(n * T.ds / 4, 60 + side); return a.map((v, m) => lerp(v, c[0][m] * pkGMean / mkM[m], f)); }, gK = PK_REDKO ? [0.8, 0.8, 0.8] : gIn.map(v => v * 1.15);   // (the paved road: the strip runs out into the ground, its earth and its snow, not a brown ribbon with a sharp edge)
             const ga = gR(i, ci), gb = gR(j, cj), gai = ga.map((v, m) => v * gK[m]), gbi = gb.map((v, m) => v * gK[m]);   // (coarse: the texture's stones ~5-25 cm)
             if (mk) {   // (the gravel: the grader's light windrow at the roadway's edge, a low ridge of the road's own loose gravel in the road's material, not a flat strip of coarse stones)
-              const oc = w + 0.4, hi = wrH(i, side), hj = wrH(j, side), ei = shade(i, side * w), ej = shade(j, side * w), ti = wrC(i, side, 1.07), tj = wrC(j, side, 1.07), di = wrC(i, side, 0.86), dj = wrC(j, side, 0.86);
+              const oc = w + 0.4, hi = wrH(i, side), hj = wrH(j, side), ei = shade(i, side * w), ej = shade(j, side * w), ti = wrC(i, side, 1), tj = wrC(j, side, 1), di = wrG(i, side, ci[0]), dj = wrG(j, side, cj[0]);
               const ru = (o) => (side * o + w) / tileL;
               gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * oc, hi), Pt(j, side * oc, hj), Pt(j, side * w, 0.012), [ei, ti, tj, ej], [[ru(w), v0], [ru(oc), v0], [ru(oc), v1], [ru(w), v1]]);
               gs.quadUp(Pt(i, side * oc, hi), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * oc, hj), [ti, di, dj, tj], [[ru(oc), v0], [ru(w + sw), v0], [ru(w + sw), v1], [ru(oc), v1]]);
@@ -5173,6 +5189,7 @@
         const L = r * (1.8 + Q() * 1.4), w = r * (0.75 + Q() * 0.3), cx = x + L * 0.45, pts = [], fs = [];
         for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), f = 0.85 + Q() * 0.3; fs.push(f); pts.push([cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]); }   // (a teardrop, tapering downwind)
         if (pts.some(([a, b]) => pkNear(a, b).dd < 1.5 || excluded(a, b))) return;
+        if (PK_LEPO && pts.reduce((q, [a, b]) => q + Math.min(...pkGCol(a, b)), 0) > 8 * 0.66) return;   // (the ground is snow already: a drift on it would only show as a flat pane with a sharp edge)
         if (PK_LEPO) matG(cx, z, Array.from({ length: 20 }, (_, k) => { const u = k / 20 * 8, i = Math.floor(u), t = 0.5 - 0.5 * Math.cos((u - i) * Math.PI), a = k / 20 * TAU, ca = Math.cos(a), f = lerp(fs[i], fs[(i + 1) % 8], t) * (0.8 + 0.14 * h3(k, cx, z));   // (asphalt road: a melting drift with a soft, uneven edge; no draws from Q)
           return [cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.22 * Math.max(0, ca)) * f]; }), 0.06, [1.0, 0.975, 1.0], 0, 0.42); else patch(cx, z, pts, 0.07, [0.97, 0.99, 1.05], 0.5);
         nat.lee++;

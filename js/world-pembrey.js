@@ -75,17 +75,17 @@
       const c = [0.2, 0.33, 0.15];
       API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
       if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
-      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 26, 0.1, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 30, 0.1, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 22, 0.09, c, R); }
+      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R); }
     } else if (kind === 0) {
       const c = [0.19, 0.32, 0.15];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
       if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
       else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R);
     } else {
-      const c = [0.3, 0.45, 0.16];
-      API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.86, 0.86, 0.82], null, 0.005);
+      const c = API.peJesen ? [0.56, 0.47, 0.13] : [0.29, 0.42, 0.16];   // (yellow in October)
+      API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.78, 0.78, 0.74], null, 0.005);
       if (far) peGruda(g, 0, 0.34, 0, 0.16, 0.64, 6, 4, c, R, false);
-      else peKrosnja(g, 0, 0.62, 0, 0.14, 0.33, 40, 0.085, c, R);
+      else { peKrosnja(g, 0.015, 0.5, 0.01, 0.2, 0.25, 34, 0.062, c, R); peKrosnja(g, -0.01, 0.76, -0.01, 0.135, 0.21, 24, 0.056, c, R); }   // (»Videz, 8. krog«: broad below, narrowing to the top, in smaller sprays; one egg on a bare pole before)
     }
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -151,6 +151,25 @@
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // chain link (»Videz, 8. krog«): a 62 mm diamond mesh of thin grey wire, blended: a faint grey veil with the land behind it (the shared picture, cut out at half its
+  // opacity, was a white ladder of 30 cm diamonds beside the car). 512 px = 2.5 m, as the fences' uv; on the perimeter fence and on the one over the barriers (peMreza)
+  let peMr = null;
+  function mrezaTex() {
+    if (peMr) return peMr;
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineWidth = 1.3; x.strokeStyle = '#fff'; x.beginPath();
+    for (let k = -41; k <= 81; k++) { const a = k * n / 40; x.moveTo(a, 0); x.lineTo(a + n, n); x.moveTo(a, n); x.lineTo(a + n, 0); }
+    x.stroke();
+    const I = x.getImageData(0, 0, n, n); for (let k = 0; k < I.data.length; k += 4) I.data[k] = I.data[k + 1] = I.data[k + 2] = 255; x.putImageData(I, 0, 0);   // (white between the wires too: no dark rim in the smaller levels)
+    peMr = new THREE.CanvasTexture(c); peMr.wrapS = peMr.wrapT = THREE.RepeatWrapping; peMr.anisotropy = 8; return peMr;
+  }
+  const mrezaMat = () => new THREE.MeshLambertMaterial({ map: mrezaTex(), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  // the fence over the barriers (js/world-rbring.js, under the shared picture): the same mesh of wire, in the same grey
+  function peMreza(out, tex) {
+    let mt = null; out.root.traverse((m) => {
+      if (!m.isMesh || !m.material || m.material.map !== tex.fence) return; m.material = mt || (mt = mrezaMat());
+      const c = m.geometry.attributes.color; if (c && !c.peSiva) { for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 0.66, c.getY(k) * 0.69, c.getZ(k) * 0.67); c.peSiva = c.needsUpdate = true; }
+    });
+  }
   API.peKrpe = (root) => {
     const map = new Map();
     const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
@@ -179,20 +198,20 @@
     const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
     for (let k = 0; k < 34; k++) {
       const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
-      const b0 = 0.1 + R() * 0.055, l = 0.1 + R() * 0.11, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
-      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.22 * t, 0.33 * t, 0.12 * t], hi = [0.48 * t, 0.64 * t, 0.24 * t];
+      const b0 = 0.055 + R() * 0.045, l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.2 * t, 0.29 * t, 0.11 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.46 * t, 0.86, cv), lerp(0.58 * t, 0.74, cv), lerp(0.24 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
       g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
     }
     for (let k = 0; k < 17; k++) {
-      const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = 0.04 + R() * 0.036, a = R() * TAU, y = 0.9 + R() * 0.4;
+      const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = (0.02 + R() * 0.02) * (API.peJesen ? 0.6 : 1), a = R() * TAU, y = 0.9 + R() * 0.4;
       const [A, B, C] = [0, 1, 2].map((i) => { const h = a + i / 3 * TAU; return [m[0] + Math.cos(h) * r, m[1] - (Math.cos(h) * N[0] + Math.sin(h) * N[2]) * r, m[2] + Math.sin(h) * r]; });
-      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.2 * y, 0.98 * y, 0.12]));
+      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.02 * y, 0.84 * y, 0.12]));
     }
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function peGorse({ root, excluded, exclPush, CR, senca }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
-    const ic = new IChunks(peBushGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
+    const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); mt.userData.noVz = true; const ic = new IChunks(peBushGeo(), mt, 512);   // (noVz: leaves, not ground)
     for (let s = 0; s < T.len; s += 4.5) {
       const i = T.idx(s);
       for (const sd of [-1, 1]) {
@@ -302,26 +321,27 @@
           const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
           if (!keep(x0, z0) || !keep(x1, z1) || (naCesti && (naCesti(x0, z0, 0.3) || naCesti(x1, z1, 0.3) || naCesti((x0 + x1) / 2, (z0 + z1) / 2, 0.3)))) { acc += d; continue; }
           const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
-          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.92, 0.93, 0.92], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
+          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.62, 0.65, 0.63], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
           box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, rot, [0.6, 0.62, 0.63]);
           acc += d; st.fence += d;
         }
       }
     }
-    if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
+    if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), mrezaMat()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
     peGorse(o, st);
     if (T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, T.def.far, 'summer', 6, peFarFn(T.def.far)); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 
+  let peRob = null;   // (the kerbs' texture of the world being built: World.ext.pembrey below)
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
         const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
         x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);
         const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); x.fillStyle = g; x.fillRect(0, 0, 32, 64);
-        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t; },
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; peRob = t; return t; },
       barKind: (f, side) => {   // what the barrier is, as OSM maps it round the circuit (barrier=tyres, barrier=guard_rail; f the share of the lap, m along the OSM line of 2332 m from the start line, OSM 15. 12. 2026):
         // outside (left, the circuit runs clockwise) tyre walls nearly all the way round, steel rail at the left by the paddock and on the long straight by the woods;
         // inside (right) steel rail along the finish straight and into the north hairpin, tyre walls on the fast right and the long left; elsewhere inside as the builder has it
@@ -330,7 +350,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.92, 0.86, 0.75]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
@@ -338,7 +358,7 @@
       tvSkip: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], noPosts: true, recov: [], photo: [0, 5, 9], jets: [[0.83, 0.04, 0.13], [0.95, 0.95, 0.95], [0.0, 0.6, 0.29]],   // (no TV towers and no builder's marshal huts: OSM maps no towers, and its five raceway=marshal_post huts stand where peExtra puts them, 15. 12.)
       colMod: (P) => (x, z, c, dd) => {   // the coastal plain under the dunes of Pembrey Burrows: thin salt-bitten grass on sand, olive and pale, in lighter and darker patches, bare sand and dry bents here and there, rushes in the wet slacks; the old aprons weathered
         const n = P.n5(x * 0.55 - 410, z * 0.55 + 260), m = P.n3(x * 1.6 + 90, z * 1.6), k = 0.93 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
-        c[0] *= k * 1.0; c[1] *= k * 0.94; c[2] *= k * 0.84; { const g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g, 0.25); c[1] = lerp(c[1], g, 0.25); c[2] = lerp(c[2], g, 0.25); }   // (muted, a quarter towards grey)
+        c[0] *= k * 1.04; c[1] *= k * 0.92; c[2] *= k * 0.95; if (API.peJesen) { c[0] *= 1.03; c[1] *= 0.94; c[2] *= 0.86; } { const g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g, 0.25); c[1] = lerp(c[1], g, 0.25); c[2] = lerp(c[2], g, 0.25); }   // (muted, a quarter towards grey)
         { const fm = nrLCf(x, z, 0), dry = sstep(0.52, 0.8, P.n3(x * 0.8 + 340, z * 0.8 - 120)) * 0.6 * fm, wet = sstep(0.64, 0.84, P.n1(x * 1.2 - 60, z * 1.2 + 230)) * 0.4 * fm;
           c[0] = lerp(c[0], c[0] * 1.25 + 0.06, dry); c[1] = lerp(c[1], c[1] * 1.1 + 0.03, dry); c[2] = lerp(c[2], c[2] * 0.85 + 0.02, dry);
           c[0] = lerp(c[0], c[0] * 0.8, wet); c[1] = lerp(c[1], c[1] * 0.9, wet); c[2] = lerp(c[2], c[2] * 0.75, wet); }
@@ -360,5 +380,20 @@
       } },
   });
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.pembrey = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // »Videz, 8. krog«: the autumn is this track's own (as js/world-bigsur.js): the shared one turns every green to straw and the grass picture orange once more, and on this
+  // coast's straw-coloured grass the two together were bright orange, with red gorse and pines, both evergreen. So the builder colours the autumn itself (peJesen: the
+  // grass a shade browner, the birches yellow, little bloom on the gorse) and the render leaves it as built; the winter's snow is the shared one
+  World.ext.pembrey = (scene, tex, opts) => {
+    API.peJesen = !!opts && opts.season === 'autumn';
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
+  };
+  // the kerbs' own texture (curbTex) is not known to the shared worn verge (js/world-prehod.js): it took the kerb itself for ground, with a lilac strip over most of its red and
+  // blue, and, finding no kerbs, left room for one on both sides, a brown strip in the grass opposite each. So: the kerbs' material two-sided, which is never ground there,
+  // and the same shape once more under the shared kerb texture, never drawn, for that file to read where the kerbs lie
+  function peRobnik(out, tex) {
+    if (!peRob || !tex.curb) return; const L = []; out.root.traverse((m) => { if (m.isMesh && m.material && m.material.map === peRob) L.push(m); });
+    const mat = new THREE.MeshLambertMaterial({ map: tex.curb });
+    for (const m of L) { m.material.side = THREE.DoubleSide; const k = new THREE.Mesh(m.geometry, mat); k.name = 'robnik-mera'; k.visible = false; k.matrixAutoUpdate = false; k.matrix.copy(m.matrix); m.parent.add(k); }
+    peRob = null;
+  }
 })();

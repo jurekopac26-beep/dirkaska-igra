@@ -1,8 +1,8 @@
-# Monte Carlo, Monako (dirka; testna proga)
+# Monte Carlo, Monako (dirka)
 
-[← Vse proge](../../README.md#proge) · proga `monaco` (`js/tracks/monaco.js`, `test: true`)
+[← Vse proge](../../README.md#proge) · proga `monaco` (`js/tracks/monaco.js`)
 
-Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na trg Place du Casino, po Avenue des Spélugues navzdol do velike lasnice, mimo Portierja v predor pod pobočjem, na obalo, čez Nouvelle Chicane, po Quai des États-Unis ob pristanišču Port Hercule, mimo bazena (Piscine) in čez ovinek ob pristanišču nazaj na ciljno ravnino. Krog meri 3312 m, cesta je široka 11,6 m, dirka ima 2 kroga. Proga je **zamrznjena** (`test: true`); 24. 12. 2026 je bila po izrecnem naročilu posodobljena okolica, nato še os in višine ceste (vprašanje 1, odločeno B).
+Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na trg Place du Casino, po Avenue des Spélugues navzdol do velike lasnice, mimo Portierja v predor pod pobočjem, na obalo, čez Nouvelle Chicane, po Quai des États-Unis ob pristanišču Port Hercule, mimo bazena (Piscine) in čez ovinek ob pristanišču nazaj na ciljno ravnino. Krog meri 3312 m, cesta je široka 11,6 m, dirka ima 2 kroga. Od 29. 10. do 28. 12. 2026 je bila proga zamrznjena (`test: true`); 24. 12. 2026 je bila po izrecnem naročilu posodobljena okolica, nato še os in višine ceste (vprašanje 1, odločeno B). Od 28. 12. 2026 je običajna proga (odločitev uporabnika: »Monaco gre v igro«).
 
 - **Os in višine**: os je relacija dirkališča iz OpenStreetMap (148194), višine so iz javnega modela IGN RGE ALTI (mediana treh točk čez cesto na vsakih 5 m, v predoru ravna črta med ustjema, nato glajenje). Vrednosti izračuna `tools/monaco/os_igra.py`. Cesta teče od 1,1 do 43,0 m nad morjem, najstrmejši klanec je +10,2 %, spust −8,8 %. Zaradi nove osi so nove še medalje, `recId`, `monaco2`, lega predora, znakov, tabel pred zaviranjem in imen krajev.
 - **Kaj se ni spremenilo**: širina ceste, število krogov in fizika vožnje.
@@ -193,6 +193,63 @@ Hitrost pri nizki, različica 7 → krog 9, ista naprava, programsko risanje: po
 
 Slike (dan in dež; `main` proti novemu in različica 7 proti novemu): veja `slike/monaco-2712`.
 
+## Videz 9 (28. 12. 2026): ploščad ob progi
+
+Samo `js/world-monaco.js`; trasa, višine in skupne datoteke so enake. Osnova so OpenStreetMap (tlak, obala, parkirna mesta) in ta dokument. **Kaj stoji na ploščadi, je ocena**: primerjave s fotografijami ni bilo (Wikimedia Commons je zavrnil poizvedbe, Openverse iz tega okolja ni dosegljiv).
+
+Najšibkejša mesta iz kamere za avtom in popravek:
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 0 m, 3000 m desno | enaki beli šotori, razmetana oprema | tri vrste šotorov v vrstah, vsak pas ima svojo barvo zavese |
+| 1200 m levo | ograje in korita vsaksebi | ograje v skupinah, manj korit |
+| 1400 m desno | osem enakih šotorov | progaste tende spredaj, dolgi šotori zadaj |
+| 1400 m levo, 2000 m | raztreseni avti, zeleni in rumeni | vrste parkirnih mest, na asfaltu z belimi črtami |
+| 2200 m, 2400 m levo | gola ploščad ob morju | palme v tlaku z rešetko, klopi proti vodi |
+| 2400 m desno | žive meje na asfaltu | parkirna vrsta; bližnji del je še precej prazen |
+| 2800 m | oprema brez reda | šotori in oprema vzporedno s progo |
+| vsa proga, jesen in zima | zelen kombi lisast | barve avtov so zunaj odtenkov, ki jih letni časi berejo kot rastje |
+
+Avti, ki so od pregrade oddaljeni več kot 9 m, so poenostavljeni; drogovi šotorov so ena ploskev.
+
+**Meritve** (`tests/browser/perf.test.mjs --h0`, povprečje, v oklepaju največ; dirka se od zagona do zagona malo razlikuje):
+
+| | prej | potem |
+|---|---|---|
+| NIZKA, klici na sličico | 173 (206) | 173 (206) |
+| NIZKA, tisoč oglišč | 582 (748) | 591 (759) |
+| VISOKA, klici na sličico | 226 (260) | 227 (262) |
+| VISOKA, tisoč oglišč | 707 (871) | 710 (898) |
+
+Čas JS na sličico (NIZKA, trije izmenični poskusi): prej 2,35–2,63 ms, potem 2,38–2,55 ms, torej enako v mejah šuma. Časa grafičnega čipa na pravem telefonu nismo merili. VISOKA je tik pod mejo 900 tisoč oglišč, zato na ploščadi ni prostora za nove predmete.
+
+**Testi**: povezani testi v Node 7 od 7 zeleni; v brskalniku 13 od 14. Rdeč je `tests/browser/world.test.mjs`: posnetek sveta se zaradi novega videza razlikuje (trkalni predmeti in tla so enaki), osveži se v `golden` ob združitvi. `tests/vzmetenje.test.js` (`PROGE=monaco:asfalt`) ima 6 rdečih od 37, enako kot prej: za robnikom je povsod trd tlak in pregrada na 0,4 m, zato mehke podlage, ki jo test pričakuje, na tej progi ni. Popravek sodi v skupni test.
+
+**Ostane**: rdeče-beli robniki skoraj v vseh ovinkih; bled pas ob robu obale 1660–1700 m; 2400 m desno; povsod enaka ograja; morje ponoči na 2200 m.
+
+## Običajna proga (28. 12. 2026)
+
+Uporabnik je 28. 12. 2026 odločil: »Monaco gre v igro«. Oznaka `test: true` je odstranjena. Oblika proge, `recId` in enačbe vožnje so enaki; golden prevoženih dirk na drugih progah je nespremenjen.
+
+Kar je s tem drugače:
+
+- **Table za zaviranje**: 12 tabel (150, 100 in 50 m) pred štirimi zavojnimi conami, znotraj ograje (`BB.loose` v `js/core.js`).
+- **Asfalt**: svetlejši in bolj obrabljen, z gumo na liniji; v dežju svetlejši in bolj meglen v daljavi.
+- **Morje**: živa voda z valovi, svetlejša in bolj turkizna; ponoči temnejša, z manj odsevi luči.
+- **Parkirana vozila**: nekatera so svetlejših barv.
+- **Igra**: Monaco šteje v Veliko prvenstvo, kariero, lestvico in najboljše vožnje; ima čase medalj Nova. Boksnega pasu ni.
+- **Meni**: nov kratek posnetek ovinka (Velika lasnica, 1408 m), `assets/maps/corner-monaco.webm`.
+
+Izris (visoka kakovost, suho, 22 avtov): 166 klicev (največ 193) in 569 tisoč oglišč (največ 725 tisoč); prej 165 (192) in 569 (724) tisoč.
+
+Prej, potem in razlika, suho (1935, 2795 in 2035 m):
+
+![Običajna proga, suho](../slike/monaco/prava-suho.webp)
+
+Noč in dež (1985 m):
+
+![Običajna proga, noč in dež](../slike/monaco/prava-noc-dez.webp)
+
 ## Vprašanja
 
 1. **Os proge.** Odločeno 24. 12. 2026: **B**, os in višine po OpenStreetMap in višinskem modelu (narejeno).
@@ -223,7 +280,7 @@ Zgornje tri slike so še s stare osi. Po pravi osi: zemljevid (suho, dež), slik
 
 Pristanišče na zemljevidu je zdaj morje: obala okolice je vzeta iz igre (OSM), ne iz 10-metrske pokrovnosti tal (ESA WorldCover), ki je čolne in pomole štela za pozidano (`SEA_GAME` v `maketa-menija/orodja/wide_map.py`).
 
-Ko se odstrani `test: true`: `node tools/menu-lens.js` (oblika in ovinki proge za hitri seznam; dokler je zamrznjena, ju tabela ne sme imeti).
+Hitri seznam (`node tools/menu-lens.js`): preverjeno 28. 12. 2026, ko je bila oznaka `test: true` odstranjena; tabela ni potrebovala sprememb.
 
 Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 
@@ -236,7 +293,7 @@ Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 ![Helikopter po pravi osi](../slike/monaco/meni-helikopter.webp)
 
 8. **Prelet pred startom** (tema 2.0) za Monako ni narejen. **A**: počaka na 2.0. **B**: naredi se zdaj.
-9. **Stara vrstica o Monaku v zamrznjenem delu `README.md`** opisuje stari svet. **A**: ostane do odmrznitve. **B**: prepiše se zdaj.
+9. **Stara vrstica o Monaku v zamrznjenem delu `README.md`** opisuje stari svet. **A**: ostane do odmrznitve. **B**: prepiše se zdaj. Rešeno 28. 12. 2026: Monaco je običajna proga, vrstica je prepisana.
 
 10. **Stavba boksov.** V resnici stoji samo nekaj tednov na leto. Odločeno 24. 12. 2026: ostane; njena višina je približna.
 

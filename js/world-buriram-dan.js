@@ -84,6 +84,9 @@
       const g = scen.get(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(p, 3) - 0.1, fx = -s, fz = c;
       for (const u of [-3.2, 3.2]) { box(g, p.x + c * u, y, p.z + s * u, 0.35, 6.9 + p.y - y, 0.35, rot, FRAME, null, true); box(g, p.x + c * u - fx * 0.9, y, p.z + s * u - fz * 0.9, 0.2, 0.2, 2.2, rot, FRAME, null, true); }
       box(g, p.x, p.y + 3.1, p.z, 6.8, 3.9, 0.4, rot, FRAME, FRAME, true); box(g, p.x + fx * 0.21, p.y + 3.35, p.z + fz * 0.21, 6.2, 3.4, 0.02, rot, FACE, null, true);
+      // (the race on it, in plain fields of colour: sky, trees, grass, the road and two cars; no lettering. An estimate)
+      const pic = (u, v, w, h, C, e) => box(g, p.x + c * u + fx * (0.22 + e), p.y + 3.35 + v, p.z + s * u + fz * (0.22 + e), w, h, 0.02, rot, C, null, true);
+      pic(0, 2.3, 6.0, 1.0, [0.66, 0.8, 0.95], 0.01); pic(0, 1.95, 6.0, 0.36, [0.2, 0.3, 0.17], 0.02); pic(0, 0.1, 6.0, 1.86, [0.42, 0.56, 0.24], 0.01); pic(0.3, 0.5, 5.4, 0.8, [0.5, 0.5, 0.53], 0.03); pic(-0.9, 0.78, 1.1, 0.36, [0.95, 0.2, 0.15], 0.05); pic(1.5, 0.92, 0.8, 0.27, [0.85, 0.85, 0.83], 0.05);
       st.screens++;
     };
     const umbrella = (x, y, z, col) => { const g = scen.get(x, z); box(g, x, y - 0.05, z, 0.04, 2.0, 0.04, 0, POLE, null, true); cone(g, x, y + 1.78, z, 1.1, 0.34, 8, col, lite(col, 1.1), 0); };

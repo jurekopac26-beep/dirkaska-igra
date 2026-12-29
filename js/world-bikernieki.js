@@ -13,12 +13,13 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, NRC, TAU, addShore, box, clamp, cone, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLCf, nrNear, polyDist, rng, shoreBand, sstep, vary, waterMat, waterline } = API;
+  const { GB, NRC, TAU, box, clamp, cone, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLC, nrLCf, nrNear, polyDist, rng, shoreBand, sstep, vary, waterMat, waterline } = API;
   // the text boards: place names (the forest park, the city, the country, the districts round the park, the lake, the region), the
   // grandstands' names (def.stands) and the start line's
   const BK_BAN = [['BIĶERNIEKI', '#9e3039', '#fff', '#fff'], ['RĪGA', '#1d3f6e', '#fff', '#9e3039'], ['STARTS · FINIŠS', '#16181c', '#fff', '#9e3039'], ['LATVIJA', '#9e3039', '#fff', '#fff'],
     ['MEŽCIEMS', '#245a3a', '#fff', '#fff'], ['PURVCIEMS', '#1d3f6e', '#fff', '#fff'], ['LINEZERS', '#245a3a', '#fff', '#9e3039'], ['VIDZEME', '#3a3f46', '#fff', '#9e3039']];
   const BK_AT = { num: 0, brake: 0, ban: 3, rbr: 3, spielberg: 4 };   // atlas cells: the braking boards (no turn numbers), the banners
+  const BK_MOW = 0.4;   // the mower's stripes, of the shared builder's own strength: mild, just visible from behind the car (docs/proge/bikernieki.md, »Košnja«)
   const BK_SHIRTS = [[0.62, 0.19, 0.22], [0.95, 0.95, 0.93], [0.12, 0.18, 0.36], [0.4, 0.42, 0.46], [0.14, 0.14, 0.16], [0.2, 0.48, 0.3], [0.3, 0.55, 0.85], [0.92, 0.92, 0.9],
     [0.56, 0.44, 0.32], [0.86, 0.32, 0.12], [0.98, 0.8, 0.12], [0.7, 0.12, 0.16]];   // the fans' shirts in summer: carmine and white, navy, grey and black, a few green, blue and bright ones
   const LV = [[0.62, 0.19, 0.22], [0.62, 0.19, 0.22], [0.95, 0.95, 0.94], [0.62, 0.19, 0.22], [0.62, 0.19, 0.22]];   // the Latvian flag: carmine, a white band, carmine (2 : 1 : 2)
@@ -72,8 +73,9 @@
     };
   }
 
-  // the water: flat at each lake's level (World's waterMat: a lake among trees, wavelets, the sky mirrored, darker near the land round
+  // the water: flat at each lake's level (World's waterMat without its picture, whose bright swirls are a shallow sea's: a lake among trees, dark, wavelets, the sky mirrored, darker near the land round
   // it), a shore band round each (the shallows, the foam at the waterline: where the terrain meets the water); nothing stands in it
+  const BK_LAKE = 0x2f3d38;   // (its colour: assumed, docs/proge/bikernieki.md)
   function bkWater({ root, tex, exclPush, CR, out }, st) {
     if (!BKL.length) return;
     const G = API.NR.G, gw = new GB(true), wc = [1, 1, 1], bands = [], gi = (v, o, n) => clamp(Math.floor((v - o) / NRC), 0, n - 1);
@@ -89,9 +91,14 @@
       bands.push(shoreBand(x0 - 6, z0 - 6, x1 + 6, z1 + 6, y + 0.015, sd, 16));
       st.lakes++;
     }
-    const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: 0x56707a }, WO)));
+    const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: BK_LAKE, plain: true }, WO)));
+    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true;
+    const asWater = (m) => { m.map = white; m.userData.noCloud = true; };   // (the animals (js/world-zivali.js) know a water by its having a picture: a white dot; the cloud shadows by the game's own one: kept out here)
+    asWater(wm.material);
     wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm); out.dyn.water = tex.water;
-    addShore(root, mergeBands(bands), wm.material, WO);
+    const sg = mergeBands(bands); if (!sg) return;   // (as API.addShore, which takes the water's picture for its clock: there is none here)
+    const sm = new THREE.Mesh(sg, waterMat(tex, Object.assign({ color: BK_LAKE, plain: true, band: true, vc: !!sg.attributes.color }, WO)));
+    asWater(sm.material); sm.receiveShadow = true; sm.matrixAutoUpdate = false; sm.updateMatrix(); root.add(sm);
   }
 
   // the reeds: tufts of stems (green, the tips paler) on a 3 m grid in the reedbeds (def.sk.reeds: OSM), and along the named lake's shore
@@ -137,19 +144,60 @@
     for (const g of RG.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'reeds'; root.add(m); st.reedMeshes++; }
   }
 
-  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m): only its part
+  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m, the
+  // end of the long building at ~280 m): only its part
   // behind the barrier, in its true place, cut 0.5 m from it. beyond: metres past that line
   const beyond = (p) => { const n = API.nrNear(p[0], p[1]), T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat < 0 ? T.bl : T.br)[n.i] - 0.5; };
-  const HUT = 6;   // (its place in def.sk.bld)
+  const CUT = [6, 11];   // (their places in def.sk.bld)
   function hutCut(g, P, y, h, wc, rc) {
-    const Q = []; P.forEach((a, k) => {
-      const b = P[(k + 1) % P.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
-      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi; Q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    // (its walls in 1 m steps: the barrier curves, so a long wall with both corners behind it can still reach over it in between)
+    const S = []; P.forEach((a, k) => { const b = P[(k + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let q = 0; q < n; q++) S.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]); });
+    let Q = []; const cuts = []; S.forEach((a, k) => {
+      const b = S[(k + 1) % S.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
+      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; Q.push(p); cuts.push([p, va >= 0]); }
     });
-    if (Q.length < 3) return;
+    // (the new wall between two cuts is straight, the barrier may bulge past it: the wall moved back, whole, by as much as it reaches over)
+    for (let k = 0; k < cuts.length; k++) {
+      const [a, out] = cuts[k], [b] = cuts[(k + 1) % cuts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!out || l < 0.5) continue;   // (from where the outline goes over the barrier to where it comes back)
+      let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, back = 0; const side = (p) => (p[0] - a[0]) * nx + (p[1] - a[1]) * nz;
+      if (Q.reduce((s, p) => s + side(p), 0) < 0) { nx = -nx; nz = -nz; }
+      for (let q = 0; q <= l; q += 0.5) back = Math.max(back, -beyond([a[0] + (b[0] - a[0]) * q / l, a[1] + (b[1] - a[1]) * q / l]));
+      if (back < 0.02) continue;
+      const R = []; Q.forEach((p, j) => { const e = Q[(j + 1) % Q.length], u = side(p) - back, v = side(e) - back; if (u >= 0) R.push(p); if (u >= 0 !== v >= 0) R.push([p[0] + (e[0] - p[0]) * u / (u - v), p[1] + (e[1] - p[1]) * u / (u - v)]); }); Q = R;
+    }
+    // (and the points on one straight wall left out again: whole walls for the windows, no more triangles than its shape needs)
+    const off = (a, b, c) => { const l = Math.hypot(c[0] - a[0], c[1] - a[1]); return l < 1e-6 ? 0 : Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / l; };
+    for (let k = 0; k < Q.length && Q.length > 3;) { if (off(Q[(k + Q.length - 1) % Q.length], Q[k], Q[(k + 1) % Q.length]) < 0.01) Q.splice(k, 1); else k++; }
+    if (Q.length < 3) return null;
     let mx = 0, mz = 0; for (const [a, b] of Q) { mx += a / Q.length; mz += b / Q.length; }
     const inn = [mx, y + h / 2, mz];
     Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
+    return Q;
+  }
+
+  // the woods' floor (the ground's colours over the grass picture, colMod below) and what grows on it: low mats of bilberry (fresh green)
+  // and lingonberry (dark green), knee-high at the most, in groups with bare moss and needles between them, 2.5 to 45 m behind the
+  // barriers, denser near them, none on the side roads and paths. In meshes of their own (squares of RD_SQ m, culled) that cast no shadow, as the reeds'
+  const BK_MOSS = [0.86, 0.7, 0.6], BK_NEEDLE = [1.2, 0.72, 0.76], BK_DUNE = [1.3, 1.06, 0.92];
+  function bkFloor({ root, matV, excluded }, st) {
+    const T = API.T, P = API.NR, R = rng(5749), SQ = new Map(), BIL = [0.3, 0.43, 0.17], LIN = [0.2, 0.31, 0.15], ex = excluded || (() => false);
+    const way = API.rbLook.bikernieki.onWay || (() => false);   // (the side roads and paths, laid only after this: js/world-realizem15-bikernieki.js)
+    const sq = (x, z) => { const k = Math.floor(x / RD_SQ) + ',' + Math.floor(z / RD_SQ); let g = SQ.get(k); if (!g) SQ.set(k, g = new GB()); return g; };
+    const step = Math.max(1, Math.round(4 / T.ds));
+    for (let i = 0; i < T.N; i += step) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const o = (sd > 0 ? T.br[i] : T.bl[i]) + 2.5 + Math.pow(R(), 1.5) * 42, a = (R() - 0.5) * 4, r = R();
+      const x = T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, z = T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a;
+      if (nrLCf(x, z, 1) < 0.6 || r > 0.2 + 0.8 * sstep(0.38, 0.6, P.n3(x * 1.1 - 40, z * 1.1 + 70))) continue;
+      const berry = P.n3(x * 0.7 + 90, z * 0.7 + 15) > 0.5 ? BIL : LIN;
+      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) {
+        const b = R() * TAU, d = R() * 1.9, px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d, h = R(), near = nrNear(px, pz);
+        if (near.i < 0 || near.dd < 1.8 || nrLC(px, pz) !== 1 || ex(px, pz)) continue;
+        const c = vary(berry, R, 0.05), rot = R() * TAU, rad = 0.45 + h * 0.4;
+        if (way(px, pz, rad + 0.1)) continue;   // (after the draws: the other plants stay where they are)
+        cone(sq(px, pz), px, nrGround(px, pz) - 0.06, pz, rad, 0.2 + h * 0.16, 5, [c[0] * 0.62, c[1] * 0.64, c[2] * 0.6], c, rot); st.floor++;
+      }
+    }
+    for (const g of SQ.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'woodFloor'; root.add(m); }
   }
 
   // LK.extra: the lakes, the reeds, the buildings by the circuit (OSM outlines as boxes: white or grey render, yellow brick, grey cladding
@@ -167,9 +215,10 @@
   }
 
   function bkExtra(o) {
-    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0 };
+    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0, floor: 0, windows: 0, doors: 0 };
     for (const p of LOT_SKIP) exclPush(p[0], p[1], 11); LOT_SKIP.length = 0; lotN = 0;   // (the camp's lots left out: their cells stay clear)
     bkWater(o, st); bkReeds(o, st);
+    o.out.dust = [0.7, 0.69, 0.66];   // (the traps are gravel, LK.sandProd: the cloud off them grey as the stones, not the game's sandy one; Render: world.dust)
     const b6 = sk.bld || [], WALL = [[0.9, 0.89, 0.85], [0.78, 0.78, 0.76], [0.84, 0.74, 0.52], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.4, 0.41, 0.43], [0.32, 0.3, 0.28]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -178,28 +227,37 @@
       if ((API.rbLook.bikernieki.outlined || []).includes(k / 6)) continue;   // (drawn in its true outline: js/world-bikernieki-stavbe.js)
       if (!(API.rbLook.bikernieki.openRoofs || []).includes(k / 6)) {
         const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]), g = scen.get(x, z);
-        if (k / 6 === HUT) hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+        let Q = P;
+        if (CUT.includes(k / 6)) Q = hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+        const f = Q && API.rbLook.bikernieki.facade;   // (its windows and door: js/world-bikernieki-stavbe.js; none on the face where it is cut)
+        if (f) { const n = f(g, Q, y, h, 1, '', (a, b) => Q !== P && beyond(a) < 0.2 && beyond(b) < 0.2); st.windows += n.windows; st.doors += n.doors; }
       }   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    bkFloor(o, st);   // (after what is built: nothing grows in it)
     return st;
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    bikernieki: { tablaZad: true, ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, noVid: true,
-      pitBox: [-55, 75, -1], mow: 0.6,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
+    bikernieki: { tablaZad: true, ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, sandVerge: true, sandProd: true, noVid: true,
+      pitBox: [-55, 75, -1], mow: BK_MOW,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
       woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
-      roof: [[0.93, 0.94, 0.95], [0.43, 0.41, 0.36], [0.85, 0.86, 0.88]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: white, grey-brown below, over all the seats, falling towards the track: OSM)
+      roof: [[0.43, 0.41, 0.36], [0.43, 0.41, 0.36], [0.4, 0.38, 0.33]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: grey-brown, OSM roof:colour #6E685C, over all the seats, falling towards the track: OSM)
       standFront: false,   // (no paving in front of the stands: grass and a gravel strip there, OSM; js/world-ljudje.js standAround)
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },
       tvSkip: [0, 2, 3, 4, 8, 9, 11], recov: [1, 6], photo: [1, 5, 7, 10], jets: [[0.62, 0.19, 0.22], [0.97, 0.97, 0.97], [0.62, 0.19, 0.22]],   // (TV towers at the hairpin, the left by the lake, the west and the north corners, the right before the straight)
-      colMod: (P) => (x, z, c) => {   // Riga in early summer: the lawns lush, in lighter and darker patches, the sand of the old dunes showing through the thin grass here and there
+      colMod: (P) => (x, z, c, dd) => {   // Riga in early summer: the lawns lush, in lighter and darker patches, the sand of the old dunes showing through the thin grass here and there
         const n = P.n5(x * 0.55 + 300, z * 0.55), m = P.n3(x * 1.6 + 800, z * 1.6), k = 0.93 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
         c[0] *= k * 0.99; c[1] *= k * 1.01; c[2] *= k * 0.94;
         { const fm = nrLCf(x, z, 0), sa = sstep(0.64, 0.84, P.n3(x * 0.8 - 130, z * 0.8 + 60)) * 0.5 * fm;   // (the sand)
           c[0] = lerp(c[0], 1.32 + 0.08 * m, sa); c[1] = lerp(c[1], 1.16 + 0.06 * m, sa); c[2] = lerp(c[2], 0.86 + 0.05 * m, sa); }
+        // the floor of the dry pine woods on the dunes: moss and needles, browner and darker than the lawns, in soft patches, a little sand
+        // on the tops (docs/proge/bikernieki.md, »Gozdna tla«); the mown strip right behind the barriers stays grass (dd: m past them)
+        { const fo = nrLCf(x, z, 1) * sstep(1, 5, dd); if (fo > 0) {
+          const t = sstep(0.36, 0.62, P.n3(x * 1.3 + 210, z * 1.3 - 90)), s1 = sstep(0.7, 0.86, P.n3(x * 0.8 - 130, z * 0.8 + 60)) * 0.45, v = 0.94 + 0.12 * m;
+          for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(lerp(BK_MOSS[q], BK_NEEDLE[q], t) * v, BK_DUNE[q], s1), 0.85 * fo); } }
         const w = nrLCf(x, z, 2);   // (the lakes' margins and the reedbeds: dark, wet, rank grass)
         if (w > 0) { c[0] = lerp(c[0], 0.74, w * 0.7); c[1] = lerp(c[1], 0.86, w * 0.7); c[2] = lerp(c[2], 0.56, w * 0.7); }
       } },
@@ -221,13 +279,62 @@
       M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
     });
   }
-  World.ext.bikernieki = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // the covered stands' own colours (OSM: their three parts roof:colour #FAA0A9 on a slope 5.5 m high under the roof: read as the rows of
+  // seats; the roofs' relations roof:colour white, a rim round the grey-brown sheets): all their seats that one colour, not the game's by
+  // lot, the front of the first row the same, darker (assumed), and the roof's front edge white. Only colours in the stands' own meshes
+  const SEAT = [0xfa / 255, 0xa0 / 255, 0xa9 / 255], RIM = [0.93, 0.93, 0.91];
+  function standCols(root, T) {
+    const K = Tex.STAND_KIT, st = { seats: 0, front: 0, rim: 0, edge: 0 }, R = (T.def.stands || []).filter(q => q[4]);
+    const band = (v, b) => v > 1 - b[1] / K.H - 1e-6 && v < 1 - b[0] / K.H + 1e-6;
+    const covered = (x, z) => {
+      const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; let d = (((i * T.ds - T.startS) % T.len) + T.len) % T.len; d -= d > T.len / 2 ? T.len : 0;
+      return Math.abs(lat) < 60 && R.some(q => q[2] * lat > 0 && d > q[0] - 3 && d < q[1] + 3);
+    };
+    // the rim from above: along the outer edges of the roofs' sheets (an edge of one triangle only) a white strip RIM_W wide, 3 cm over them
+    const E = new Map(), key = (p) => p.map(v => Math.round(v * 20)).join(), RIM_W = 0.5;
+    root.traverse(m => {
+      if (m.name !== 'standSteps' || !m.geometry.attributes.aSeat) return;
+      { const { position: P, normal: N, uv: U } = m.geometry.attributes;
+        for (let k = 0; k + 2 < P.count; k += 3) {
+          if (N.getY(k) < 0.7 || ![0, 1, 2].every(q => band(U.getY(k + q), K.roof)) || !covered(P.getX(k), P.getZ(k))) continue;
+          const t = [0, 1, 2].map(q => [P.getX(k + q), P.getY(k + q), P.getZ(k + q)]);
+          for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], ka = key(a), kb = key(b); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : { m, a, b, c: t[(q + 2) % 3] }); }
+        } }
+      const { position: P, uv: U, aSeat: S, color: C } = m.geometry.attributes;
+      for (let k = 0; k + 2 < P.count; k += 3) {   // (a triangle at a time: not indexed)
+        const v = (U.getY(k) + U.getY(k + 1) + U.getY(k + 2)) / 3, seat = (band(v, K.pan) || band(v, K.back)) && S.getX(k) + S.getY(k) + S.getZ(k) > 0;
+        const front = !seat && band(v, K.riser) && Math.max(C.getX(k), C.getY(k), C.getZ(k)) - Math.min(C.getX(k), C.getY(k), C.getZ(k)) > 0.05, rim = band(v, K.fascia);
+        if (!(seat || front || rim) || !covered(P.getX(k), P.getZ(k))) continue;
+        for (let q = k; q < k + 3; q++) if (seat) S.setXYZ(q, ...SEAT); else if (rim) C.setXYZ(q, ...RIM); else C.setXYZ(q, SEAT[0] * 0.62, SEAT[1] * 0.62, SEAT[2] * 0.62);
+        st[seat ? 'seats' : rim ? 'rim' : 'front']++;
+      }
+      S.needsUpdate = C.needsUpdate = true;
+    });
+    const add = new Map();
+    for (const e of E.values()) {
+      if (!e) continue;
+      const { m, a, b, c } = e, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), u = b.map((v, k) => (v - a[k]) / l), w = c.map((v, k) => v - a[k]), h = w[0] * u[0] + w[1] * u[1] + w[2] * u[2];
+      const n = w.map((v, k) => v - u[k] * h), nl = Math.hypot(...n); if (l < 0.05 || nl < RIM_W) continue;
+      const L = (p, o) => [p[0] + n[0] / nl * o, p[1] + n[1] / nl * o + 0.03, p[2] + n[2] / nl * o], A = L(a, 0), B = L(b, 0), D = L(b, RIM_W), F = L(a, RIM_W);
+      const up = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]) > 0, g = add.get(m) || add.set(m, []).get(m); g.push(...(up ? [A, B, D, A, D, F] : [A, D, B, A, F, D])); st.edge += l;
+    }
+    for (const [m, V] of add) {   // (into the stands' own mesh: no new draw)
+      const g = m.geometry, plain = 1 - (K.plain[0] + K.plain[1]) / 2 / K.H, val = { position: (v) => v, normal: () => [0, 1, 0], color: () => RIM, aSeat: () => [0, 0, 0], uv: () => [0.5, plain] };
+      for (const name of Object.keys(g.attributes)) { const A = g.attributes[name], n = new Float32Array(A.array.length + V.length * A.itemSize); n.set(A.array); V.forEach((v, k) => n.set(val[name](v), A.array.length + k * A.itemSize)); g.setAttribute(name, new THREE.Float32BufferAttribute(n, A.itemSize)); }
+      g.computeBoundingSphere();
+    }
+    API.rbLook.bikernieki.standStats = st;
+  }
+  World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    API.rbLook.bikernieki.mow = BK_MOW;   // (set again as it is built: js/world-chase-bt60.js, loaded later, has them at 1)
+    return World.ext.rbring(scene, tex, opts);
+  };
   // (the stands' meshes come only at the end of the build, World.peopleSteps: the build calls it itself, in slices, and World.people runs it too)
   if (World.peopleSteps) {
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'bikernieki') calmRoofs(o.root);
+      if (o && o.root && T && T.def && T.def.id === 'bikernieki') { calmRoofs(o.root); standCols(o.root, T); }
       return r;
     };
   }

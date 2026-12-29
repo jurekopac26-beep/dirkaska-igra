@@ -125,6 +125,12 @@
     return [L(T.px) + L(T.nx) * o, L(T.hy) + y, L(T.pz) + L(T.nz) * o]; };
   const inPoly = (Q, x, z) => { let c = false; for (let a = 0, b = Q.length - 2; a < Q.length; b = a, a += 2) {
     const za = Q[a + 1], zb = Q[b + 1]; if ((za > z) !== (zb > z) && x < (Q[b] - Q[a]) * (z - za) / (zb - za) + Q[a]) c = !c; } return c; };
+  // the sidewalks' samples: M[side][i] 1 asphalt, 2 concrete (LK.walks: also for the road's worn edge, which stops at a sidewalk's kerb)
+  const walks = LK.walks = () => { const M = [new Uint8Array(T.N), new Uint8Array(T.N)];
+    SIDE.forEach((Q, q) => { for (let k = 0; k + 3 < Q.length; k += 2) { const a = near(Q[k], Q[k + 1]), b = near(Q[k + 2], Q[k + 3]); if (!a || !b || a.sd !== b.sd) continue;
+      const m = M[a.sd > 0 ? 1 : 0]; for (let i = Math.min(a.i, b.i); i <= Math.max(a.i, b.i); i++) m[i] = q === CONCRETE ? 2 : 1; } });
+    for (const sd of [-1, 1]) { const m = M[sd > 0 ? 1 : 0]; for (let i = 0; i < T.N; i++) if (m[i] && Math.min(wAt(i) + WIDE, bar(i, sd) - 0.1) < wAt(i) + 0.6) m[i] = 0; }   // (no room for a sidewalk there)
+    return M; };
   LK.inLot = (x, z) => PARKS.some((Q) => [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([u, v]) => inPoly(Q, x + u, z + v)));   // (on a car park or right at its edge: no tree there)
   // the cells (1 m) of a polygon: those within the road's room (from the shoulder's strip out to its barrier) only where room is true
   const cells = (Q, room, fn) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -193,9 +199,7 @@
 
     // the sidewalks: the samples each way's stretches cover, on their side; a kerb at the asphalt's edge (over the road's gravel strip: a town's
     // street has none), then the walk, its surface a little patchy
-    const M = [new Uint8Array(T.N), new Uint8Array(T.N)];
-    SIDE.forEach((Q, q) => { for (let k = 0; k + 3 < Q.length; k += 2) { const a = near(Q[k], Q[k + 1]), b = near(Q[k + 2], Q[k + 3]); if (!a || !b || a.sd !== b.sd) continue;
-      const m = M[a.sd > 0 ? 1 : 0]; for (let i = Math.min(a.i, b.i); i <= Math.max(a.i, b.i); i++) m[i] = q === CONCRETE ? 2 : 1; } });
+    const M = walks();
     const asph = [0.45, 0.45, 0.46], conc = [0.68, 0.67, 0.64];
     for (const sd of [-1, 1]) { const m = M[sd > 0 ? 1 : 0];
       for (let i = 0; i < T.N - 1; i++) { if (!m[i] || !m[i + 1]) continue; const w0 = wAt(i), w1 = wAt(i + 1);
