@@ -188,3 +188,33 @@ Telefon 844×390, NIZKA, `perf.test.mjs` samo za to progo: klicev risanja povpre
 - Pogled v daljavo: bela megla na bližnjih drevesih se pri 4750 m ostro stika z ravno zeleno oddaljeno strmino; enako kot prej.
 - Cestna površina: stara cesta na vrh (3600 m–cilj) je v OSM `smoothness=bad`, na fotografijah siva in obrabljena; skupna obraba (0,95) je po vsej progi enaka, tudi na novejšem delu.
 - Robnik se lahko prekrije s skupno nalogo »rob ceste«; če ta doda svojega, je treba odstraniti samo klic `VIDEZ.robnik` v `parks()`.
+
+## Krog 7 (29. 12. 2026, #2406)
+
+Deset najšibkejših mest, potrjenih na slikah pred popravkom (osnova `94e161b7`). Spremenjena je samo `js/world-sipka.js`; trasa, višine, ograje, trki in fizika so enaki, oglišč ni več.
+
+1. **NIZKA, krošnje**: ploskve brez vzorca, v senci skoraj črne. Zdaj imajo isto sliko listja kot višji ravni (eno branje, brez izrezov) in svetlejšo senco.
+2. **NIZKA, sence dreves na cesti**: veliki koničasti trikotniki. Bukve do 20 m od ceste mečejo senco z luknjicami med listi; gozd zadaj in dež ohranita staro, cenejšo senco. Odstranjeno ali podrto drevo izgubi tudi senco.
+3. **NIZKA pozimi, oddaljena drevesa**: ostala so poletno zelena (daljna oblika pride na vrsto šele med vožnjo); zdaj dobijo barve letnega časa.
+4. **NIZKA pozimi, gozdna tla**: brez snega na strmini; zdaj tanek sneg.
+5. **4250 m, brežina**: temni in svetli zobje po mreži tal; osvetlitev je zglajena, višine niso spremenjene.
+6. **VISOKA pozimi, rob ceste**: rjave in rožnate lise prahu na snegu; zdaj siva brozga.
+7. **Stopnice in tlakovci pozimi**: brez snega oziroma poletno rjavi; zdaj sneg na stopnicah, tlak siv.
+8. **2450 m, pešpot**: svetel trak, ki ni sprejemal senc; zdaj jih.
+9. **NIZKA, šopi trave**: enobarvni; zdaj spodaj temnejši.
+10. **SREDNJA in VISOKA, 1440–1500 m**: grmi so v globoki senci svetili; njihova posredna svetloba je tam za tretjino manjša.
+
+Viri: isti kot prej (OpenStreetMap, javni višinski model, fotografije z odprto licenco v `docs/zasluge/sipka.md`); novih ni. Barva tlakovcev v virih ni potrjena, zato poletna ostane.
+
+Čas slike proti osnovi, NIZKA, 844×390, mediana izmeničnih parov (15–41 parov). Osnova sama proti sebi niha od −1,8 do +4,7 %.
+
+| Mesto | suho | dež | zima |
+|---|---|---|---|
+| 1450 m | +5,3 % | | |
+| 1500 m | +6,1 % | −1,5 % | +5,3 % |
+| 2150 m | +6,3 % | +7,0 % | +7,9 % |
+| 3000 m | +6,1 % | +7,0 % | +6,9 % |
+| 3500 m | +1,2 % | | |
+| 4250 m | | | −1,9 % |
+
+VISOKA (15 parov): suho 1500 m −2,1 %, 3000 m +2,0 %, 4250 m −2,6 %; zima −0,2, +3,8 in −2,0 %. Klicev risanja je na NIZKI do 6 več (največ 135), v dežju in na VISOKI enako.

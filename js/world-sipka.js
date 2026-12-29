@@ -421,8 +421,17 @@
     /* the lowest tier's crowns (29. 12. 2026): there the clumps are few and flat-faced, and without a picture each face stood there as one plain dark plate. The same picture of the leaves
        lies on them, read once and with no gaps cut (nothing discarded: a phone's chip then still skips what is hidden), and the shade is lifted as on the higher tiers. The beeches'
        shadows beside the road: the low tier's shadow is an eight-sided body, its outline fell on the asphalt as great pointed teeth; the picture of the leaves opens it towards its waist */
+    let senceN = null; const KOPIJE = [], LISTNE = [];
+    // (a tree taken away later, or felled, is gone from its group's own places alone: its shadow follows)
+    // Under the rain's overcast the sun's shade is so faint that no gap between the leaves is seen in it: there the plain copies again (the cheaper ones)
+    let mokro = false;
+    const senceSledi = (out) => { const C = out.dyn.clouds, w = !!C && C.k0 > 0 && C.K.value < 0.5 * C.k0;
+      if (w !== mokro) { mokro = w; for (const m of LISTNE) m.customDepthMaterial = w ? undefined : m.userData.listi;
+        for (const k of KOPIJE) { k.m.count = w ? 0 : k.n.count; k.q.instanceMatrix = w ? k.a : k.d; k.q.count = w ? k.a.count : k.d.count; } }
+      for (const k of KOPIJE) { if (k.a.version === k.v) continue; k.v = k.a.version;
+      k.kam.forEach((j, i) => { const [t, o] = j < 0 ? [k.d, -1 - j] : [k.n, j]; for (let e = 0; e < 16; e++) t.array[o + e] = k.a.array[i * 16 + e]; }); k.n.needsUpdate = k.d.needsUpdate = true; } };
     function crownsLow(o, P) {
-      const mean = P.mean[0].toFixed(3), seen = new Set(), by = new Map(), mx = new THREE.Matrix4(); let dep = null;
+      const mean = P.mean[0].toFixed(3), seen = new Set(); P.t.minFilter = THREE.LinearMipmapNearestFilter;
       const krosnja = (mat) => { const prev = mat.onBeforeCompile, k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
         mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); top(sh); sh.uniforms.skC = { value: P.t };
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLn; varying vec2 vLo;').replace('#include <project_vertex>', ['#include <project_vertex>', '{ vec3 ls = vec3( 1.0 ); vLo = vec2( 0.0 );', '#ifdef USE_INSTANCING',
@@ -434,17 +443,29 @@
             '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.35, 0.2 ) * ( diffuseColor.r + 2.0 * diffuseColor.g ), 0.45 * skTop ); }'].join('\n'))
             .replace('#include <aomap_fragment>', '#if NUM_DIR_LIGHTS > 0\nif ( abs( vLn.w ) > 0.5 ) reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vLn.w > 2.0 ? vec3( 1.35, 1.3, 1.1 ) : vec3( 1.9, 1.8, 1.4 ), skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 ) );\n#endif\n#include <aomap_fragment>'); };
         mat.customProgramCacheKey = () => k0 + '|sipkaKrosnjeN'; mat.needsUpdate = true; };
-      const senca = () => { if (shade) shade.dispose(); const m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-        m.onBeforeCompile = (sh) => { sh.uniforms.skC = { value: P.t };
+      // (its own small picture, one reading without smoothing: a texel of the shadow map is as wide as one of the picture's)
+      const mala = () => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(P.t.image, 0, 0, 64, 64); const t = P.s = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; if (o.out && o.out.ownTex) o.out.ownTex.push(t); return t; };
+      const senca = () => { if (shade) shade.dispose(); const st = mala(), m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+        m.onBeforeCompile = (sh) => { sh.uniforms.skC = { value: st };
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLu;').replace('#include <project_vertex>', ['#include <project_vertex>', '{ vec4 lp = vec4( position, 1.0 );', '#ifdef USE_INSTANCING', '  lp = instanceMatrix * lp;', '#endif',
-            '  lp = modelMatrix * lp; float lw = step( 0.1, length( position.xz ) ); vLu = vec4( ( lp.xz + 0.4 * lp.y ) * 0.07, lw, ( 1.0 - lw ) * step( 0.7, position.y ) ); }'].join('\n'));   // (z: 1 at the waist's corners, w: 1 at the top)
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLu;').replace('#include <map_fragment>', 'if ( texture2D( skC, vLu.xy ).r < ' + mean + ' * ( 0.82 + 0.7 * max( smoothstep( 0.5, 1.0, vLu.z ), smoothstep( 0.35, 0.95, vLu.w ) ) ) ) discard;'); };
+            '  lp = modelMatrix * lp; float lw = step( 0.1, length( position.xz ) ); vLu = vec4( ( lp.xz + 0.4 * lp.y ) * 0.07, lw * 2.0 - 1.0, ( 1.0 - lw ) * step( 0.7, position.y ) * 1.65 - 0.6 ); }'].join('\n'));   // (z: the waist's corners, w: the top; from 0 to 1 only near them)
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLu;').replace('#include <map_fragment>', 'if ( texture2D( skC, vLu.xy ).r < ' + mean + ' * ( 0.82 + 0.7 * clamp( max( vLu.z, vLu.w ), 0.0, 1.0 ) ) ) discard;'); };
         m.customProgramCacheKey = () => 'sipkaSenceN'; return m; };
-      o.root.traverse((q) => { if (!q.isInstancedMesh) return; let e = by.get(q.instanceMatrix); if (!e) by.set(q.instanceMatrix, e = []); e.push(q); });
-      for (const L of by.values()) { const c = L.find(q => q.geometry.attributes.aLf); if (!c) continue; if (!seen.has(c.material)) { seen.add(c.material); krosnja(c.material); }
-        const k = size(c.geometry); if (NIZKO.has(k) || SMREKE.has(k)) continue; let near = false;
-        for (let i = 0; i < c.count && !near; i++) { c.getMatrixAt(i, mx); near = blizu(mx.elements[12] + c.position.x, mx.elements[14] + c.position.z, 28).length > 0; }
-        if (near) for (const q of L) if (q !== c) q.customDepthMaterial = dep || (dep = senca()); }
+      o.root.traverse((q) => { const m = q.isInstancedMesh && q.geometry.attributes.aLf && q.material; if (m && !seen.has(m)) { seen.add(m); krosnja(m); } });
+      // (called once the world stands, World.ext.sipka: only then are the trees that stood in the way of something taken out of their groups)
+      senceN = (out) => { let dep = null; const mx = new THREE.Matrix4(), SL = []; KOPIJE.length = LISTNE.length = 0; mokro = false; const listna = (m) => { m.customDepthMaterial = m.userData.listi = dep; LISTNE.push(m); };
+        for (const [q, c] of out.shadowLo || []) { if (!q.isInstancedMesh || !c.isInstancedMesh || !c.geometry.attributes.aLf || q.instanceMatrix !== c.instanceMatrix) continue;
+          const k = size(c.geometry); if (NIZKO.has(k) || SMREKE.has(k)) continue;
+          // (the leafy shade only from the trees within 20 m of the road, a group of their own in the shadow pass: the leaves' gaps are the dear part, the wood behind keeps its plain shade)
+          const N = [], D = [], kam = []; for (let i = 0; i < c.count; i++) { c.getMatrixAt(i, mx); const b = blizu(mx.elements[12] + c.position.x, mx.elements[14] + c.position.z, 20).length ? N : D; kam.push(b === N ? b.length : -1 - b.length); b.push(...mx.elements); }
+          if (!N.length) continue; const att = (A) => new THREE.InstancedBufferAttribute(new Float32Array(A), 16); if (!dep) dep = senca();
+          if (!D.length) { listna(q); continue; }
+          const g = new THREE.BufferGeometry(), S = q.geometry.boundingSphere; g.setAttribute('position', q.geometry.attributes.position); g.setIndex(q.geometry.index);
+          let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < N.length; i += 16) { x0 = Math.min(x0, N[i + 12]); x1 = Math.max(x1, N[i + 12]); z0 = Math.min(z0, N[i + 14]); z1 = Math.max(z1, N[i + 14]); }
+          g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, S.center.y, (z0 + z1) / 2), Math.min(S.radius, Math.hypot(x1 - x0, z1 - z0) / 2 + 24));
+          const m = new THREE.InstancedMesh(g, q.material, N.length / 16); m.instanceMatrix = att(N); m.position.copy(q.position); m.updateMatrix(); m.matrixAutoUpdate = false;
+          m.frustumCulled = true; m.castShadow = true; m.receiveShadow = false; m.visible = false; listna(m); q.parent.add(m); SL.push([m, c]); q.instanceMatrix = att(D); q.count = D.length / 16; KOPIJE.push({ m, q, a: c.instanceMatrix, v: c.instanceMatrix.version, n: m.instanceMatrix, d: q.instanceMatrix, kam }); }
+        if (SL.length) out.shadowLo.push(...SL); };
       return seen.size;
     }
     function crowns(o, P) {
@@ -788,7 +809,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, skale, sett, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn, tla, blizu, odRoba, vrh };
+    return { gcol, ground, crowns, sence: (out) => { const f = senceN; senceN = null; if (f) API.ownRnd(() => f(out)); }, senceSledi, tufts, grmicje, balvani, bloki, skale, sett, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn, tla, blizu, odRoba, vrh };
   })();
 
   /* ---- the ridge on foot: the paths and the stone stairs that leave the road (OpenStreetMap, ODbL 1.0: highway=path, track with width=1, steps), each cut
@@ -1141,6 +1162,7 @@
 
   World.ext.sipka = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
+    if (API.LOD.tier === 0) { let v = null; Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => v, set(x) { v = x; if (x) VIDEZ.sence(out); } }); }   // (World.finish hands the shadows' plants out only after this file)
     // the seasons of this road's own trees and bushes. Spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back.
     // Winter paints them all itself: render.js draws the leaves and the bark nearly to white but leaves each plant's own tint, which then alone gives the hue (turquoise crowns,
     // green trunks, pink bushes). Here a dull grey green and a grey bark under a little snow from above, and the tints nearly grey: a plant is lighter or darker, not another colour
@@ -1174,7 +1196,7 @@
       if (L) return; for (const [t, { v }] of IC) { const a = t.array; for (let i = 0; i < v.length; i += 3) { const l = lum(v, i); for (let m = 0; m < 3; m++) a[i + m] = lerp(l, v[i + m], 0.2); } t.needsUpdate = true; }
     };
     const letni = () => {
-      if (NI) daljni(); if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'winter') zimaR(); else for (const e of LG) if (e.od) barvaj(e); if (sea !== 'autumn') return;
+      if (NI) { daljni(); VIDEZ.senceSledi(out); } if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'winter') zimaR(); else for (const e of LG) if (e.od) barvaj(e); if (sea !== 'autumn') return;
       for (const { c, v, sm } of LG) if (sm) { c.array.set(v); c.needsUpdate = true; } for (const [t, { v, sm }] of IC) if (sm) { t.array.set(v); t.needsUpdate = true; }
     };
     if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); letni(); POTI.zima(out); }; }   // (the only call a frame makes into a road's own part: the far view's)
