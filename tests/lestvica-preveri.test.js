@@ -118,6 +118,8 @@ for (const k of ['LESTVICA_ZETON', 'LESTVICA_STREZNIK', 'ACTIONS_ID_TOKEN_REQUES
     ['avtopilot', dodaj(R, '!aiControl', 0, mid), c0, Z('avtopilot')],
     ['korak dt', dodaj(R, 'dt', 0.01, mid), c0, Z('dogodki')],
     ['t.cE med vožnjo', dodaj(R, 't.cE', 0.5, mid), c0, SU('preizkus cE')],
+    ['t.zk 0 med vožnjo (podrobnosti poškodb v premoru)', dodaj(R, 't.zk', 0, mid), c0, { izid: 'ok' }],
+    ['t.zk 5', dodaj(R, 't.zk', 5, mid), c0, Z('preizkus')],
     ['t.foo', dodaj(R, 't.foo', 1, mid), c0, Z('preizkus')],
     ['t.cv 9', dodaj(R, 't.cv', 9, mid), c0, Z('preizkus')],
     ['numAI 1', op(o => { o.numAI = 1; }), c0, Z('nastavitve')],

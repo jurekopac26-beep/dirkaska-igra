@@ -70,6 +70,15 @@ function tbone(R, ph, o) {
   const A = R.car(o.id || ID, -(B.m.wid / 2 + M.len / 2 + gap), o.s * B.m.len, 0, V, true);
   return { cars: [A, B], I: [(t) => ({ thr: t == null ? 'hold' : 0 }), (t) => ({ thr: t == null && vB > 0 ? 'hold' : 0 })] };
 }
+// a queue of o.n cars with 0.8 m between them, each 7 km/h faster than the one before it; o.brk: the front half brakes
+function queue(R, ph, o) {
+  const L = R.H.mkCar(ID, { v: 0 }).m.len, cars = [], I = [];
+  for (let k = 0; k < o.n; k++) {
+    const z = (k % 2) * 0.2, brk = k < o.n / 2 ? o.brk || 0 : 0, c = R.car(ID, -k * (L + 0.8) - (k ? ph * 0.2 : 0), z, 0, (o.v + 7 * k) / 3.6, k === o.n - 1);
+    cars.push(c); I.push(() => ({ st: lane(c, z), thr: brk ? 0 : 'hold', brk }));
+  }
+  return { cars, I };
+}
 // a crowd: rows of cars close together, the ones behind faster, each keeping its lane but the player, who leans to one side
 function crowd(R, ph, o) {
   const L = R.H.mkCar(ID, { v: 0 }).m.len, W = R.H.mkCar(ID, { v: 0 }).m.wid, cars = [], I = [];
@@ -100,6 +109,8 @@ const CASES = [
   { n: 'dirkalnik-v-tovornjak', grp: 'mase', mk: (R, p) => flank(R, p, { vA: 110, vB: 90, al: 10, lx: -0.2, id: 'formula', idB: 'titan', st: 0.1, tS: 0.5 }) },
   { n: 'gneca-3', grp: 'gneca', secs: 4, mk: (R, p) => crowd(R, p, { n: 3 }) },
   { n: 'gneca-5', grp: 'gneca', secs: 4, mk: (R, p) => crowd(R, p, { n: 5 }) },
+  { n: 'kolona-8', grp: 'gneca', secs: 4, mk: (R, p) => queue(R, p, { n: 8, v: 60 }) },
+  { n: 'kolona-8-zavira', grp: 'gneca', secs: 4, mk: (R, p) => queue(R, p, { n: 8, v: 90, brk: 0.2 }) },
 ];
 
 // ---- the measuring ----

@@ -1412,7 +1412,8 @@ const Sfx = (function () {
     if (mat === 0) knQ.push(['knr', vol * 0.5, pan, 0.92 + 0.16 * KR()]); else if (mat === 4) knQ.push(['knw', vol * 0.8, pan, 0.9 + 0.2 * KR()]);
     return knQ;
   }
-  const dRubV = [null, null], dRubC = [], dHit = new WeakMap(), dHitL = [];
+  const dRubV = [null, null], dRubC = [], dHitL = [];
+  let dHit = new WeakMap();   // (with times of the context: a new one starts from none, rebuild)
   // the rivals' knocks near the player (quieter than its own, which is crash's, and at most three a frame) and what slides along
   // another car or a barrier: the player and the nearest (fxCar, fxWall: what the car felt since the last frame, core.js; render.js
   // clears them after this). A contact between two cars tells once (both carry its place)
@@ -1625,7 +1626,7 @@ const Sfx = (function () {
     pitFreeAll(); waves = {};
     if (!create('playback')) { ctx = old; return; }
     samba = atmo = kitPl = plM = null; kitAI.fill(null); dFireV.fill(null); dScrV.fill(null); dRubV.fill(null); dLive.length = 0;
-    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet();
+    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet(); dHit = new WeakMap();
     try { const p = old.close(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
     resume();
   }
