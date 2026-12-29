@@ -91,3 +91,9 @@ high | high | zima | cenejse | 300 m | 152.1 -> 152.8 ms | +0.3 % | 16 parov | k
 high | high | zima | cenejse | 1250 m | 179.8 -> 178.5 ms | -0.4 % | 16 parov | klici 178->179 | ogl 1185->1193k
 high | high | zima | cenejse | 1574 m | 158.8 -> 159.2 ms | +0.1 % | 16 parov | klici 136->142 | ogl 945->1002k
 GL [ 0, 0 ] napake strani 0 0
+^ ponovitev 1335 m s 40 pari
+low | normal | suho | polne | 1335 m | 103.5 -> 102.8 ms | -0.1 % | 40 parov | klici 134->134 | ogl 646->658k
+low | normal | dez | polne | 1335 m | 101.8 -> 101.6 ms | +0.3 % | 40 parov | klici 132->132 | ogl 637->649k
+low | normal | suho | cenejse | 1335 m | 101.1 -> 100.7 ms | -0.2 % | 40 parov | klici 134->134 | ogl 646->658k
+low | normal | dez | cenejse | 1335 m | 101.3 -> 101.1 ms | -0.2 % | 40 parov | klici 132->132 | ogl 637->649k
+GL [ 0, 0 ] napake strani 0 0
