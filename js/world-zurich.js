@@ -715,7 +715,7 @@
       if (f & 1) { a += 1.5; ls.push([a, 2]); } if (f & 2) { b -= 1.5; ls.push([b, 2]); }   // (a cycle lane 1.5 m wide from the kerb)
       while (nl + nr > Math.max(1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
       const n = nl + nr; for (let q = 1; q < n; q++) ls.push([a + (b - a) * q / n, q === nl ? (all >= 4 || f & 16 ? 1 : 0) : (f & 4 && q === 1 ? 3 : 0)]);
-      const tc = tracksAt(i); return tc ? ls.filter(([o]) => tc.every(c => Math.abs(o - c) > 1.9)) : ls;
+      const tc = tracksAt(i), oo = tc && ZH7.own[tramI[i] - 1].slice(2); return tc ? ls.filter(([o]) => tc.concat(oo.length ? oo : [-1.5, 1.5]).every(c => Math.abs(o - c) > 1.9)) : ls;   // (the rough offsets too: no short piece of a line where a track swings aside)
     };
     const LS = []; for (let i = 0; i < N; i++) LS.push(lineSet(i));
     const LCOL = [[0.9, 0.9, 0.87], [0.9, 0.9, 0.87], [0.9, 0.76, 0.16], [0.9, 0.76, 0.16]], LDASH = [[9, 3], null, [3, 1.5], null];   // (period, dash: m)

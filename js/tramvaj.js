@@ -36,6 +36,7 @@ var Tramvaj = (function () {
 
   const VMAX = 11.7, ACC = 0.9, DEC = 1.05, EMG = 2.6, ALAT = 0.85;   // m/s, m/s²: a city tram's ordinary driving, its hardest braking, sideways in bends
   const HW = WID / 2 + 0.15;   // half the room it takes
+  const DWELL = 8, VCAR = 36;   // s at a stop on the race road itself; m/s a race car is taken to come at, at least (a lap's average is some 32)
 
   // the routes laid on the race road once per track: every metre u of a route where it is (X, Z), the sample of the road beside it (I) and how far to the
   // right of its middle (O), how fast (V: bends, the end), what it does there (K: 0 beside the road, 1 along it, 2 across it or through its barrier)
@@ -68,7 +69,10 @@ var Tramvaj = (function () {
         const h = r.hold[r.hold.length - 1]; if (h && u - h.to < LEN + 6) h.to = e; else r.hold.push({ u: Math.max(LEN + 1, u - 3), from: u, to: e, a: 0, b: 0 });
         u = e;
       }
-      for (const h of r.hold) { const c = r.I[h.from]; let lo = 0, hi = 0; for (let u = h.from; u <= h.to; u++) { let q = r.I[u] - c; if (q > N / 2) q -= N; if (q < -N / 2) q += N; lo = Math.min(lo, q); hi = Math.max(hi, q); } h.a = ((c + lo + N) % N) * T.ds; h.w = (hi - lo) * T.ds; }
+      for (const h of r.hold) { const c = r.I[h.from]; let lo = 0, hi = 0; for (let u = h.from; u <= h.to; u++) { let q = r.I[u] - c; if (q > N / 2) q -= N; if (q < -N / 2) q += N; lo = Math.min(lo, q); hi = Math.max(hi, q); } h.a = ((c + lo + N) % N) * T.ds; h.w = (hi - lo) * T.ds;
+        // e: where its nose is when its tail is off the road; T: the seconds from the gate till then, the stop on the way with it
+        h.e = Math.min(n - 1, h.to + LEN + 2); let v = 0, u = h.u, t = 1.6; const S = r.st.filter(q => q > h.u + 2 && q < h.e); while (u < h.e - 0.5 && t < 120) { const g = S.length ? S[0] - u : 1e9; if (g < 0.6) { t += DWELL; v = 0; S.shift(); } v = Math.min(v + ACC * 0.1, r.V[Math.floor(u)], Math.sqrt(1.7 * DEC * Math.max(0.1, g))); u += v * 0.1; t += 0.1; } h.T = t;
+        h.rd = r.K[h.u - 6] === 1; }   // (rd: it waits on the road itself, in its lane)
       routes.push(r);
     }
     // the gates in the barrier: { side (-1 left, 1 right), i0, i1 (samples of the road) }, a route's r.gates: [gate, from u, to u]
@@ -100,9 +104,9 @@ var Tramvaj = (function () {
       let l = LAID.get(T.def.id); if (!l || l.N !== T.N || l.T0 !== T.px[7]) { l = lay(T, defs); l.N = T.N; l.T0 = T.px[7]; LAID.set(T.def.id, l); }
       this.routes = l.routes; this.gates = l.gates.map(g => ({ sd: g.sd, i0: g.i0, i1: g.i1, o: 0 })); this.gi = l.routes.map(r => r.gates.map(g => [this.gates[l.gates.indexOf(g[0])], g[1], g[2]]));
       let q = ((tf.race.opts.seed || 7) * 7919 + 40503) >>> 0; this.rnd = () => { q = (q + 0x6D2B79F5) >>> 0; let t = q; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // (its own numbers: the traffic's stay as they are)
-      this.t = 0; this.px = []; this.trams = [];
+      this.t = 0; this.px = []; this.rs = new Map(); this.wt = new Map(); this.trams = [];
       l.routes.forEach((r, ri) => {
-        const t = { ri, r, n: r.n, on: false, wait: 0, u: 0, v: 0, a: 0, stop: 0, k: 0, held: 0, go: null, stuck: 0, shock: 0, bell: 0, S: [], B: [] };
+        const t = { ri, r, n: r.n, on: false, wait: 0, u: 0, v: 0, a: 0, stop: 0, k: 0, held: 0, shut: 0, back: false, go: null, stuck: 0, shock: 0, bell: 0, S: [], B: [] };
         for (let k = 0; k < NS; k++) { t.S.push({ x: 0, z: 0, h: 0, len: k % 2 ? SUS : k === 0 || k === 6 ? END : MID, u: 0 }); t.B.push(this._body(t, k)); }
         this.trams.push(t);
         // at the start some of them are on their way already, not on or across the road
@@ -122,7 +126,7 @@ var Tramvaj = (function () {
       return true;
     }
     _clear(t, u) { for (const h of t.r.hold) if (u > h.u - 1 && u - LEN - 2 < h.to) return false; for (const z of t.r.zones) if (!z.same && u > z.a - 3 && u - LEN - 2 < z.b) return false; for (const b of t.r.K.subarray(Math.max(0, Math.floor(u - LEN - 2)), Math.ceil(u) + 1)) if (b) return false; return true; }
-    _put(t, u) { t.on = true; t.u = u; t.v = t.a = 0; t.stop = 0; t.stuck = 0; t.held = 0; t.go = null; t.shock = 0; t.k = t.r.st.findIndex(q => q > u + 4); if (t.k < 0) t.k = 99; this._pose(t); }
+    _put(t, u) { t.on = true; t.u = u; t.v = t.a = 0; t.stop = 0; t.stuck = 0; t.held = t.shut = 0; t.back = false; t.go = null; t.shock = 0; t.k = t.r.st.findIndex(q => q > u + 4); if (t.k < 0) t.k = 99; this._pose(t); }
     // out of everybody's sight: 230 m away, or 90 m and behind the player's back
     _unseen(x, z) { const p = this.race.player || this.race.cars[0]; for (const c of this.race.cars) { const dx = x - c.x, dz = z - c.z, d2 = dx * dx + dz * dz; if (d2 > 52900) continue; if (c.ai && c !== p ? d2 < 3600 : d2 < 8100 || dx * Math.cos(c.h) + dz * Math.sin(c.h) > -10) return false; } return true; }
     at(r, u, o) { u = clamp(u, 0, r.L); const k = Math.min(r.len - 2, Math.floor(u)), f = u - k; o.x = r.X[k] + (r.X[k + 1] - r.X[k]) * f; o.z = r.Z[k] + (r.Z[k + 1] - r.Z[k]) * f; return o; }
@@ -134,26 +138,52 @@ var Tramvaj = (function () {
         J[k * 4] = mx + cx * g[1]; J[k * 4 + 1] = mz + cz * g[1]; J[k * 4 + 2] = mx - cx * g[2]; J[k * 4 + 3] = mz - cz * g[2]; }
       for (let k = 0; k < NS; k++) { const s = t.S[k], x0 = J[k * 2], z0 = J[k * 2 + 1], x1 = J[k * 2 + 2], z1 = J[k * 2 + 3]; s.x = (x0 + x1) / 2; s.z = (z0 + z1) / 2; s.h = Math.atan2(z0 - z1, x0 - x1); s.L = Math.hypot(x0 - x1, z0 - z1); }
     }
-    // the race's cars on their way to a stretch of the road [a, a + w]: seconds till the first is there
-    _eta(h) {
+    // the race's cars on their way to a stretch of the road [a, a + w]: seconds till the first can be there. One standing on it: 0; one standing well
+    // before it sees the tram go and waits
+    // (see: it has stood in its lane on the road for 6 s and rings: whoever can still stop before it, 4.5 s and 7 m/s2, lets it go)
+    _eta(h, see) {
       const T = this.T, L = T.len; let m = 1e9;
       for (const c of this.tf.cl) { const s = (c.q && c.q.i >= 0 ? c.q.i : 0) * T.ds; let g = (h.a - 4 - s) % L; if (g < 0) g += L; const v = Math.hypot(c.vx || 0, c.vz || 0);
-        if (L - g < h.w + 12) { m = Math.min(m, v < 1 ? 4 : 0); continue; } m = Math.min(m, g / Math.max(v + 3, 8)); }
+        if (L - g < h.w + 12) return 0; if (v < 1 && g > 10 || see && g > 12 + v * 4.5 + v * v / 14) continue; m = Math.min(m, g / Math.max(v + 3, VCAR)); }
       return m;
     }
-    // the traffic that could no longer stop before it
-    _tfNear(h) {
-      for (const v of this.tf.veh) { if (v.off || v.tram) continue; const g = v.dir > 0 ? h.a - v.s : v.s - (h.a + h.w); const m = v.len / 2 + (v.v < 0.3 ? 2 : 3.5); if (v.s > h.a - m && v.s < h.a + h.w + m) return true; if (g > 0 && v.v > 0.3 && g < v.len / 2 + 4 + v.v * v.v / 5) return true; }
+    // the traffic in the way: on the stretch or no longer able to stop before it; what has stood there for 10 s with the road shut (shut: s) only when it
+    // stands on the rails themselves
+    _tfNear(h, shut) {
+      for (const v of this.tf.veh) { if (v.off || v.tram || shut > 10 && v.v < 0.3) continue; const g = v.dir > 0 ? h.a - v.s : v.s - (h.a + h.w); const m = v.len / 2 + (v.v < 0.3 ? 2 : 3.5); if (v.s > h.a - m && v.s < h.a + h.w + m) return true; if (g > 0 && v.v > 0.3 && g < v.len / 2 + 4 + v.v * v.v / 5) return true; }
       return false;
     }
+    // does anything stand on its rails from u to e? (a wreck, a car: then it stays at its gate and does not stop across the road before it)
+    _blocked(t, u, e) {
+      const r = t.r, L = [], m = clamp(Math.round((u + e) / 2), 0, r.len - 1), R = (e - u) / 2 + 12, far = o => (o.x - r.X[m]) ** 2 + (o.z - r.Z[m]) ** 2 > R * R;
+      for (const c of this.tf.cl) if (!far(c)) L.push([c, c.m ? c.m.len : 8, c.m ? c.m.wid : 2.5]); for (const v of this.tf.veh) if (!v.off && !v.tram && (v.v < 0.5 || v.st !== 0) && !far(v)) L.push([v, v.len, v.wid]);
+      if (L.length) for (let w = Math.max(0, Math.round(u)); w <= Math.min(e, r.len - 1); w++) for (const [o, l, b] of L) { const ch = Math.cos(o.h || 0), sh = Math.sin(o.h || 0), dx = r.X[w] - o.x, dz = r.Z[w] - o.z;
+        if (Math.max(Math.abs(dx * ch + dz * sh) - l / 2, 0) ** 2 + Math.max(Math.abs(-dx * sh + dz * ch) - b / 2, 0) ** 2 < (HW + 0.15) ** 2) return true; }
+      return false;
+    }
+    // before it goes across the road: is all of its way free of other trams till its tail is off the road again (h.e)? Whoever goes has its way to
+    // itself till then (_zone: the others wait for it, off the road), so that no two ever stand nose to nose across the road
+    _way(t, h) {
+      for (const z of t.r.zones) { if (z.a - 3 > h.e || t.u - LEN - 1 > z.b) continue; const o = this.trams[z.o]; if (!o.on) continue;
+        const res = o.go && o.go.e > z.c - 3, near = o.u <= z.c - 2.5 && o.v > 0.5 && z.c - 3 - o.u < o.v * o.v / (2 * DEC) + 6;
+        if (!z.same) { if (t.u > z.a - 2.5) continue; if (o.u - LEN - 1 < z.d && (o.u > z.c - 2.5 || res || near)) return false; continue; }
+        const q = z.a + o.u - z.c; if (q > t.u ? o.u > z.c - 2.5 && q - LEN - 3 < h.e : t.u < z.a - 2.5 && (res || near || o.u > z.c - 2.5)) return false;   // (q: where the other is, in its own metres)
+        if (q > t.u && o.u <= z.c - 2.5 && (res || near)) return false; }
+      return true;
+    }
+    // a tram that waits on the race road, in its lane, goes before one that waits off it: does such a one want a place on this one's way?
+    _after(t, h) { for (const z of t.r.zones) { if (z.same || z.a - 3 > h.e || t.u > z.a - 2.5) continue; const o = this.trams[z.o]; if (o.on && !o.go && o.held > 2 && z.c > o.u && o.r.hold.some(q => q.rd && Math.abs(q.u - o.u) < 3 && z.c - 3 < q.e)) return true; } return false; }
+    // does any of it stand in a lane of the race road?
+    _inLane(t) { for (let u = Math.max(0, Math.round(t.u - LEN)); u <= t.u && u < t.r.len; u += 3) if (t.r.K[u] === 1) return true; return false; }
     // may it go into the place shared with another route? (never while the other is in it or going in; on the same rails: once the other's tail is past the joining)
     _zone(t) {
       let lim = 1e9; const brk = t.v * t.v / (2 * DEC) + 6;
       for (const z of t.r.zones) {
         if (t.u - LEN - 1 > z.b || z.a - 3 - t.u > brk + 12) continue; if (t.u > z.a - 2.5) continue;   // (past it; far; in it already)
         const o = this.trams[z.o]; if (!o.on) continue; const oin = o.u > z.c - 2.5 && o.u - LEN - 1 < z.d;
-        let no = false;
-        if (z.same) { const at = z.c + 1; no = oin && o.u - LEN - 3 < at || !oin && o.u <= z.c - 2.5 && z.c - o.u < o.v * o.v / (2 * DEC) + 6 && (z.c - o.u) < (z.a - t.u) + 4 && o.ri < t.ri + 99 && o.v > 0.5 && o.zn !== t.ri; }
+        if (t.go && !oin) continue;   // (its way across the road is its own)
+        let no = !t.go && o.go && o.go.e > z.c - 3 && (z.same ? o.u - LEN - 4 < z.c : o.u - LEN - 1 < z.d);
+        if (no) ; else if (z.same) { const at = z.c + 1; no = oin && o.u - LEN - 3 < at || !oin && o.u <= z.c - 2.5 && z.c - o.u < o.v * o.v / (2 * DEC) + 6 && (z.c - o.u) < (z.a - t.u) + 4 && o.ri < t.ri + 99 && o.v > 0.5 && o.zn !== t.ri; }
         else no = oin || (o.u <= z.c - 2.5 && z.c - 3 - o.u < o.v * o.v / (2 * DEC) + 6 && o.zn !== t.ri && (o.ri < t.ri || t.v < 0.5));
         if (no) { lim = Math.min(lim, z.a - 3 - t.u); t.zn = z.o; }
       }
@@ -176,19 +206,49 @@ var Tramvaj = (function () {
       const to = g => { if (g < 0.35) return 0; return Math.sqrt(2 * DEC * 0.85 * Math.max(0, g - 0.3)); };
       // its stop
       if (t.stop > 0) { t.stop -= dt; vT = 0; if (t.stop <= 0) t.k++; }
-      else if (t.k < r.st.length) { const g = r.st[t.k] - t.u; vT = Math.min(vT, to(g + 0.3)); if (g < 0.6 && t.v < 0.4) { t.stop = 11 + this.rnd() * 7; t.v = 0; } }
+      else if (t.k < r.st.length) { const g = r.st[t.k] - t.u; vT = Math.min(vT, to(g + 0.3)); if (g < 0.6 && t.v < 0.4) { t.stop = t.go || this._inLane(t) ? DWELL : 11 + this.rnd() * 7; t.v = 0; } }
       // the end of the route: it waits there till nobody sees it
       vT = Math.min(vT, to(r.L - t.u));
-      // the race road: the gate shut till the way is free
+      // the race road: the gate shut till no race car can be there before its tail is off the road again (h.T + 3 s), the other trams have left it
+      // the way and the traffic has gone by (shut out as long as it wants to go)
       for (const h of r.hold) { if (t.u > h.u + 0.8 || t.go === h) continue; const g = h.u - t.u; if (g > t.v * t.v / (2 * DEC) + 8) break;
-        if (g < 2.2 && t.v < 1.2 && !(t.stop > 0)) { t.held += dt; if (this._eta(h) > (t.held > 40 ? 3.5 : t.held > 15 ? 6 : 8) && !this._tfNear(h) && this._zone(t) > 1e8) { t.go = h; t.wt = 1.6; t.held = 0; t.bell = 1; } }
+        if (g < 2.2 && t.v < 1.2 && !(t.stop > 0)) { t.held += dt; if (this._eta(h, h.rd && t.held > 6) > h.T + 3 && this._way(t, h) && (h.rd || !this._after(t, h)) && !this._blocked(t, t.u + 1, h.e)) { t.shut += dt; if (t.shut > 1 && !this._tfNear(h, t.shut)) { t.go = h; t.wt = 1.6; t.held = t.shut = 0; t.bell = 1; } } else t.shut = 0; }
         vT = Math.min(vT, to(g)); break; }
       if (t.go) { if (t.wt > 0) { t.wt -= dt; vT = 0; } if (t.u - LEN - 1 > t.go.to) t.go = null; }
       vT = Math.min(vT, to(this._zone(t)));
       const [g, vs] = this._ahead(t); t.gap = g; if (g < 1e8) { const f = Math.sqrt(vs * vs + 2 * DEC * 0.85 * Math.max(0, g - 2.5)); if (f < vT) { vT = g < 2.5 ? Math.min(f, vs * 0.8) : f; if (t.v * t.v / (2 * Math.max(1, g - 1.5)) > DEC) hard = EMG; if (vs < 1 && t.v > 1 && !t.bell) t.bell = 1; } }
       if (t.shock > 0) { t.shock -= dt; vT = 0; hard = EMG; }
+      // held up across the road for 12 s (a wreck, a car on its rails): it backs off the road the way it came, at a walking pace, and on again once the way is free
+      if (t.go && !t.back && t.stuck > 12 && t.u > t.go.u + 1) t.back = true;
+      if (t.back && (!t.go || t.u <= t.go.u + 0.1 || t.v > -0.1 && !(t.shock > 0) && this._way(t, t.go) && !this._blocked(t, t.u + 1, t.go.e))) { if (t.go && t.u <= t.go.u + 0.1) { t.go = null; t.k = t.r.st.findIndex(q => q > t.u + 1); if (t.k < 0) t.k = 99; } t.back = false; t.v = 0; t.stuck = 0; }
+      if (t.back) { t.stop = 0; const w = t.shock > 0 || this._behind(t) ? 0 : -1.4, v1 = t.v; t.v = w < t.v ? Math.max(w, t.v - ACC * dt) : Math.min(w, t.v + EMG * dt); t.a = (t.v - v1) / dt; t.u = Math.max(t.go.u, t.u + t.v * dt); if (!t.bell) t.bell = 1; return; }
       const v0 = t.v; t.v = vT > t.v ? Math.min(vT, t.v + ACC * dt) : Math.max(vT, t.v - hard * dt); t.a = (t.v - v0) / dt; t.u = Math.min(r.L, t.u + t.v * dt);
       t.stuck = t.v < 0.2 && !(t.stop > 0) ? t.stuck + dt : 0;
+    }
+    // anything within 4 m behind its tail
+    _behind(t) { const u = t.u - LEN; if (this._blocked(t, u - 4, u - 0.5)) return true; const k = clamp(Math.round(u - 4), 0, t.r.len - 1); for (const o of this.trams) if (o !== t && o.on) for (const s of o.S) if ((s.x - t.r.X[k]) ** 2 + (s.z - t.r.Z[k]) ** 2 < 36) return true; return false; }
+    // a car waiting before a tram across the road is not stuck: 20 s without a rescue. (wt: by car, how long it has waited and where)
+    _wait(dt) {
+      const L = this.T.len; for (const c of this.race.cars) { if (c.net) continue; let w = this.wt.get(c); const s = c.q.s; if (w && Math.abs(((s - w.s) % L + L * 1.5) % L - L / 2) > 60) { this.wt.delete(c); w = null; } if (c.speed > 1.2) continue;
+        for (const p of this.px) { if (p.tf) continue; let g = (p.s - p.len / 2 - s) % L; if (g < -L / 2) g += L; if (g < 0 || g > 30) continue; if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); if ((w.t += dt) < 20 && !w.n) c.stuckT = Math.min(c.stuckT, 1); break; } }
+    }
+    // Race.rescue: a car put back by a tram across the road goes 12 m before it, to wait there; the second time by the same one, after 20 s there or
+    // with more than half of the stretch behind it: past it. Metres back along the road, null: no tram there
+    aside(c) {
+      const L = this.T.len, T = this.T, s = c.q.s, R = this.rs.get(c), near = R && this.t - R.t < 30 && Math.abs(((s - R.s) % L + L * 1.5) % L - L / 2) < 40; this.rs.set(c, { s, t: this.t });
+      for (const p of this.px) { if (p.tf) continue; let g = (p.s - s) % L; if (g < -L / 2) g += L; if (g > L / 2) g -= L; const h = p.len / 2; if (g > h + 25 || g < -h - 6) continue;
+        let w = this.wt.get(c); if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); const past = w.n > 0 || w.t > 20 || g < 0; w.n++; const at = b => this.race._tlFree(c, s - b, T.rl[T.idx(s - b)] * 0.5);
+        for (let e = 0; e <= 24; e += 3) { const b = past ? -(g + h + 8 + e) : Math.max(0, -g + h + 12) + e; if (at(b)) return b; } return past ? -(g + h + 8) : Math.max(0, h + 12 - g); }
+      // put back twice at one place within 30 s (behind a tram at its stop in the lane, a wreck): past what stands there, to the first free place
+      if (near) for (let b = 12; b <= 110; b += 4) if (this._room(c, s + b)) return -b;
+      return null;
+    }
+    // room on the road at s for a car put there: no car, traffic or tram within 9 m along it in its lane
+    _room(c, s) {
+      const T = this.T, i = T.idx(s), o = T.rl[i] * 0.5, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, hit = (b, l) => { const dx = b.x - x, dz = b.z - z; return Math.abs(dx * T.nx[i] + dz * T.nz[i]) < 2.6 && Math.abs(dx * T.tx[i] + dz * T.tz[i]) < 6 + l / 2; };
+      for (const p of this.px) { const g = Math.abs(((s - p.s) % T.len + T.len * 1.5) % T.len - T.len / 2); if (!p.tf && g < p.len / 2 + 8) return false; }
+      for (const k of this.race.cars) if (k !== c && hit(k, 5)) return false; for (const v of this.tf.veh) if (!v.off && !v.tram && hit(v, v.len)) return false;
+      for (const t of this.trams) if (t.on) for (const b of t.S) if (hit(b, b.len)) return false; return true;
     }
     step(dt) {
       this.t += dt; const T = this.T, tf = this.tf, PX = this.px; PX.length = 0;
@@ -199,6 +259,7 @@ var Tramvaj = (function () {
         if ((t.u >= t.r.L - 1 && !(t.stop > 0) || t.stuck > 90) && t.S.every(s => this._unseen(s.x, s.z))) { t.on = false; t.wait = 12 + this.rnd() * 30; for (const v of t.B) v.off = true; continue; }
         this._write(t);
       }
+      this._wait(dt);
       for (const g of this.gates) g.w = 0;
       for (const t of this.trams) if (t.on) for (const [g, a, b] of this.gi[t.ri]) if (t.u - LEN - 2 < b && (t.u > a - 1 || t.go && t.go.to >= a && t.go.from <= b + 1)) g.w = 1;
       for (const g of this.gates) g.o = clamp(g.o + (g.w ? dt : -dt) / 1.4, 0, 1);
@@ -216,7 +277,7 @@ var Tramvaj = (function () {
         if (cr) { any = true; ref = i; const c = Math.cos(s.h) * s.len / 2, q = Math.sin(s.h) * s.len / 2; ext(s.x + c, s.z + q, i); ext(s.x - c, s.z - q, i); }
       }
       // for the rivals: where it is and where it will be in 3 s; for the traffic (tf: 1): all of the stretch still before it, shut from the moment it goes, or
-      // from when it has waited 12 s, so that the queue on it drains and it does get its turn
+      // as long as it wants to go and no race car is near, so that the queue on it drains and it does get its turn
       const nx = t.go ? Math.max(8, t.v * 3) : 0, sweep = (h, far) => { for (let u = Math.max(Math.round(t.u), h.from); u <= Math.min(h.to, t.u + far); u += 2) if (r.K[u] === 2) { any = true; ref = r.I[u]; ext(r.X[u], r.Z[u], ref); } };
       const put = (key, tfOnly) => { s0 -= 2.5; s1 += 2.5; const s = (s0 + s1) / 2, d = (d0 + d1) / 2, i = T.idx(s), w = T.wS(s); if (d0 > w + 0.2 || d1 < -w - 0.2) return;
         const p = t[key] || (t[key] = { st: 'cross', tram: 1, tf: tfOnly, x: 1e7, z: 1e7, dd: 0, h: 0 }); p.s = s; p.d = d; p.wid = d1 - d0; p.len = s1 - s0; this.px.push(p); };   // (x, z far away: Traffic.aeb looks at its bodies, not at this)
@@ -225,7 +286,7 @@ var Tramvaj = (function () {
       if (Z) { if (Z.s0 === undefined) { const o = [s0, s1, d0, d1, ref]; s0 = d0 = 1e9; s1 = d1 = -1e9; for (let u = Z.from; u <= Z.to; u++) if (r.K[u] === 2) ext(r.X[u], r.Z[u], r.I[u]); Z.s0 = s0; Z.s1 = s1; [s0, s1, d0, d1, ref] = o; }
         if (Z.s1 > Z.s0) { s0 = Math.min(Math.max(s0, Z.s0), Z.s1); s1 = Math.max(Math.min(s1, Z.s1), s0); } }
       if (t.go) sweep(t.go, nx); if (any) put('pa', 0);
-      const h = t.go || (t.held > 12 ? r.hold.find(q => q.u > t.u - 1) : null); if (!h) return;
+      const h = t.go || (t.shut > 0 ? r.hold.find(q => q.u > t.u - 1) : null); if (!h) return;
       if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (any) put('pt', 1);
     }
   }
@@ -279,7 +340,8 @@ var Tramvaj = (function () {
       const face = (z0, z1, y0, y1, bk, col) => { const X = (z, y) => { const a = Math.abs(z), s = a < 0.62 ? a / 0.62 * 0.07 : 0.07 + (a - 0.62) / 0.36 * 0.29; const f = y < 0.55 ? 0.12 * (0.55 - y) / 0.35 : y < 1.12 ? 0.05 * (y - 0.55) / 0.57 : y < 2.42 ? 0.05 + 0.37 * (y - 1.12) / 1.3 : 0.42 + 0.14 * (y - 2.42) / 0.36; return m * (L / 2 - s - f + bk); };
         q([X(z0, y0), y0, z0], [X(z1, y0), y0, z1], [X(z1, y1), y1, z1], [X(z0, y1), y1, z0], col, IN); };
       for (const sd of [-1, 1]) { face(sd * 0.6, sd * 0.9, 0.72, 0.9, 0.02, k ? C.TL : C.HL); if (near) { face(sd * 0.6, sd * 0.93, 0.66, 0.71, 0.018, k ? C.DK : C.AM); face(sd * 0.56, sd * 0.6, 0.66, 0.92, 0.018, C.DK); } }
-      face(-0.6, 0.6, LOW + 0.02, 0.4, 0.02, C.DK); if (near) { face(-0.5, 0.5, 2.5, 2.7, 0.015, k ? C.DK : C.MI); if (!k) face(-0.38, 0.38, 2.55, 2.65, 0.022, C.AM); if (!k) face(-0.05, 0.0, 1.2, 1.95, 0.02, C.DK); }
+      face(-0.6, 0.6, LOW + 0.02, 0.4, 0.02, C.DK); if (near) { face(-0.5, 0.5, 2.5, 2.7, 0.015, k ? C.DK : C.MI); if (!k) face(-0.38, 0.38, 2.55, 2.65, 0.022, C.AM); if (!k) face(-0.05, 0.0, 1.2, 1.95, 0.02, C.DK);
+        if (k) { for (const sd of [-1, 1]) { face(sd * 0.2, sd * 0.58, 1.14, 1.62, 0.012, C.DK); face(sd * 0.27, sd * 0.51, 1.62, 1.78, 0.012, C.DK); face(sd * 0.66, sd * 0.69, 1.14, 2.4, 0.012, C.DK); } face(-0.66, 0.66, 2.08, 2.11, 0.012, C.DK); } }   // (through the rear pane: the backs of the last seats, the poles and the rail; at night dark before the lit car)
       if (!k) for (const sd of [-1, 1]) box(L / 2 - 1.05, 1.75, sd * 1.24, 0.09, 0.42, 0.16, C.DK); }   // (the mirrors' cameras in their housings)
   }
   // the raised pantograph (on the third section, its middle x = 0): up to the wire at height w over the rail
@@ -296,13 +358,15 @@ var Tramvaj = (function () {
   // them) are one skinned mesh each, a bone for each section: one draw call a tram; the others one instanced mesh of plain bodies; the gates one more
   const NEAR = 3, NEAR_D = 130, FAR_D = 420;
   // the points of a shape: position, normal, colour, the section it is on, its light (> 0 a window lit from inside at night, < 0 a lamp of its own colour)
+  // (a window: brightest under the ceiling's lamps, darker down to the seats)
+  const lerpY = (y, lo) => lo + (1 - lo) * clamp((y - SILL) / (HEAD - SILL), 0, 1);
   function points(kinds, lod, wire) {
     const P = [], N = [], C = [], K = [], L = [];
     for (const k of kinds) { const l = lenOf(k), q = (a, b, c, d, col, inn) => {
       let ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const n = Math.hypot(nx, ny, nz); if (n < 1e-9) return;
       const mx = (a[0] + b[0] + c[0] + d[0]) / 4, out = nx * (mx - inn[0]) + ny * ((a[1] + b[1] + c[1] + d[1]) / 4 - inn[1]) + nz * ((a[2] + b[2] + c[2] + d[2]) / 4 - inn[2]) >= 0, s = (out ? 1 : -1) / n, cab = k === 0 && mx > l / 2 - 1.85;
-      const e = col === COL.GL ? (cab ? 0.1 : k === NS - 1 && mx < 1.85 - l / 2 ? 0.7 : 1) : col === COL.DR ? 0.9 : col === COL.AM && lod > 0 || col === COL.HL || col === COL.TL ? -1 : 0;
-      for (const p of out ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) { P.push(p[0], p[1], p[2]); N.push(nx * s, ny * s, nz * s); C.push(col[0], col[1], col[2]); K.push(Math.max(0, k)); L.push(e); } };
+      const back = k === NS - 1 && mx < 1.85 - l / 2, e = col === COL.GL ? (cab ? 0.1 : back ? 0.55 : 1) : col === COL.DR ? 0.9 : col === COL.AM && lod > 0 || col === COL.HL || col === COL.TL ? -1 : 0;
+      for (const p of out ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) { P.push(p[0], p[1], p[2]); N.push(nx * s, ny * s, nz * s); C.push(col[0], col[1], col[2]); K.push(Math.max(0, k)); L.push(col === COL.GL && !cab ? e * lerpY(p[1], back ? 0.25 : 0.55) : e); } };
       shape(k, lod, q); if (k === 2) pantograph(wire, q); }
     return { P, N, C, K, L };
   }
@@ -345,9 +409,9 @@ var Tramvaj = (function () {
           if ((o.cx - S.x) * Math.cos(S.h) * m + (o.cz - S.z) * Math.sin(S.h) * m < 0) continue;
           if (!k) o.glows.add(wx, wy, wz, o.night > 0.05 ? 1.15 : 0.7, 1, 0.95, 0.82, o.night > 0.05 ? 0.42 * o.rl : 0.3); else o.glows.add(wx, wy, wz, t.a < -0.35 || t.v < 0.1 ? 1.2 : 0.85, 1, 0.12, 0.07, t.a < -0.35 || t.v < 0.1 ? 0.75 : o.night > 0.05 ? 0.32 * o.rl : 0); } } }
       for (const n of near) n.m.visible = !!n.t; far.count = nf; far.visible = nf > 0; if (nf) far.instanceMatrix.needsUpdate = true;
-      let nb = 0; for (const q of GL) { if (Math.hypot(q.x - o.cx, q.z - o.cz) > 300) continue; const op = q.g.o, h = 0.98 * (1 - op * op * (3 - 2 * op)), A = q.A;
+      let nb = 0; for (const q of GL) { if (Math.hypot(q.x - o.cx, q.z - o.cz) > 300) continue; const op = q.g.o, h = 0.98 - 0.82 * op * op * (3 - 2 * op), A = q.A;   // (open: 16 cm of it stay in sight, under the tram's floor: the barrier is still there for a car)
         const put = (ax, ay, az, bx, by, bz, hh, w) => { const l = Math.hypot(bx - ax, bz - az) || 1, c = (bx - ax) / l, s = (bz - az) / l; e[0] = bx - ax; e[1] = by - ay; e[2] = bz - az; e[3] = 0; e[4] = 0; e[5] = hh; e[6] = 0; e[7] = 0; e[8] = -s * w; e[9] = 0; e[10] = c * w; e[11] = 0; e[12] = (ax + bx) / 2; e[13] = (ay + by) / 2; e[14] = (az + bz) / 2; e[15] = 1; boards.setMatrixAt(nb++, M); };
-        if (h > 0.02) for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
+        for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
         for (const p of [A[0], A[A.length - 1]]) { put(p[0] - 0.09, p[1], p[2], p[0] + 0.09, p[1], p[2], 1.75, 0.18); if (o.glows && (q.g.w || op > 0) && (o.time * 1.6 + (p === A[0] ? 0 : 0.5)) % 1 < 0.5) o.glows.add(p[0], p[1] + 1.8, p[2], 1.9, 1, 0.1, 0.05, 1); } }
       boards.count = nb; boards.visible = nb > 0; if (nb) boards.instanceMatrix.needsUpdate = true;
       st.near = nn; st.far = nf / NS; st.boards = nb;

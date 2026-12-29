@@ -10715,13 +10715,13 @@ const Core = (function () {
       if (c.ty && !c.isPlayer) c.pitWant = false;   // (an AI car in for tyres: it tries again from the next lap)
       if (c.fall) { c.fall = null; c.air = 0; c.vy = 0; }   // (put back while falling off a drop)
       if (c.rl) c.rl = undefined;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
-      const s = c.q.s, s0d = c.q.d || 0, jb = jam ? this._jamBack(c) : 0;
+      const s = c.q.s, s0d = c.q.d || 0, ta = this.tf && this.tf.trams ? this.tf.trams.aside(c) : null, jb = ta !== null ? ta : jam ? this._jamBack(c) : 0;   // (ta: before or past a tram across the road, js/tramvaj.js)
       let i = T.idx(s - jb);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
       const off = T.rl[i] * 0.5;
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
-      c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s;
+      c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; if (ta !== null) c.dist -= ta;
       if (T.open && Number.isFinite(s) && Number.isFinite(c.dist)) c.dist += c.q.s - s;   // open road: the distance follows the car back to the sample (checkpoints / finish stay exact)
       else if (jb) { const ds = c.q.s - s; c.dist += ds > T.len * 0.5 ? ds - T.len : ds < -T.len * 0.5 ? ds + T.len : ds; }   // (put back out of a jam: the metres are lost)
       c.stuckT = 0; c.wrongT = 0; c.rescued = 1.2; this.putBack(c); c.inPit = false; c.pitState = null; c.pitDone = false; if (c.pitG) { c.pitG = false; c.pitGT = 0; }   // (back on the circuit, not in the pit lane)
