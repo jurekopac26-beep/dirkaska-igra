@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { box, clamp, crAt, crowdPut, cyl, gable, parkedCar, rng, rock, vrGround, vrNear } = API;
+  const API = World.api, { box, clamp, crAt, crowdPut, cyl, gable, lerp, parkedCar, rng, rock, vrGround, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const MOZNOST = 'A';
 
@@ -24,7 +24,7 @@
     const THATCH = [0.62, 0.52, 0.3], ROCK = [0.5, 0.48, 0.44], BLUE = [0.26, 0.46, 0.78], TARP = [0.16, 0.38, 0.8], HIV = [1, 0.5, 0.08];
     const CHAIR = [0.92, 0.92, 0.9], UTES = [[0.92, 0.92, 0.9], [0.78, 0.8, 0.82], [0.86, 0.82, 0.72]];   // light paint only
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
-    const gy = (x, z) => vrGround(x, z), dd = (x, z) => vrNear(x, z).dd;
+    const gy = World.ext.tapini && World.ext.tapini.tla || vrGround, dd = (x, z) => vrNear(x, z).dd;   // (the ground as drawn: the bank over the terrain)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
@@ -58,10 +58,16 @@
       const c = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) box(g, p.x + c * e * (len / 2 + 0.005), lowY(p, len / 2) - t * 0.2, p.z + s * e * (len / 2 + 0.005), 0.01, t * 0.9, t * 0.9, r, CUT, null, true); };
     const boulder = (p) => { const sz = 0.5 + R() * 0.5; rock(scen.get(p.x, p.z), p.x, lowY(p, sz) + sz * 0.2, p.z, sz * 1.2, sz, sz, R() * PI * 2, lite(ROCK, 0.9 + R() * 0.2), R, 0.25); };
     // a 3 m x 3 m shelter on four timber poles: palm thatch on a low gable (A) or a blue tarp pulled flat (B)
-    const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.6) - 0.05;
-      for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) cyl(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE);
+    const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);   // (each pole from under its own ground)
+      for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) { const x = p.x + u * c - v * s, z = p.z + u * s + v * c, y = Math.min(p.y, gy(x, z)) - 0.15; cyl(g, x, y, z, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE); }
       if (tarp) { box(g, p.x, p.y + 2.2, p.z, 3.3, 0.04, 3.3, p.rot, TARP, lite(TARP, 1.1), false); return; }
-      gable(g, p.x, p.y + 2.15, p.z, 3.6, 3.6, 0.9, p.rot, THATCH, lite(THATCH, 0.85)); };
+      gable(g, p.x, p.y + 2.12, p.z, 3.4, 3.4, 0.86, p.rot, lite(THATCH, 0.5), lite(THATCH, 0.42));
+      // the thatch (round 3 of the look): palm fronds folded over battens, course over course from the eaves up, each bundle its own tone and length, the ends ragged; darker, older fronds along the ridge
+      const Q = rng(50917), P = (u, h, v) => [p.x + u * c - v * s, p.y + 2.15 + h, p.z + u * s + v * c], inn = [p.x, p.y + 1.2, p.z], W = 3.7, NB = 15, RED = 6;
+      for (const e of [-1, 1]) for (let k = 0; k < RED; k++) for (let j = 0; j < NB; j++) { const u0 = -W / 2 + W * j / NB - 0.03, u1 = u0 + W / NB + 0.06, t1 = Math.min(1, (k + 1.25) / RED), t0 = k / RED - 0.07 - Q() * 0.09, m = 0.04 + Q() * 0.05, up = 0.05 + k * 0.012;
+        const f = (0.96 + Q() * 0.16) * (k === RED - 1 ? 0.88 : 1), G = THATCH, hi = lite(G, f * 0.62), lo = lite(G, f * 1.12), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
+        const a = q(u0, t0, up + 0.05), b = q((u0 + u1) / 2, t0 - m, up + 0.06), d = q(u1, t0 + m * Q(), up + 0.05), x = q(u1, t1, up), y = q(u0, t1, up); g.triO(y, a, b, hi, inn, lo, lo); g.triO(y, b, x, hi, inn, lo, hi); g.triO(x, b, d, hi, inn, lo, lo); }
+      for (let j = 0; j < 8; j++) box(g, ...P(-1.68 + j * 0.48, 0.9, 0), 0.5, 0.09, 0.34 + Q() * 0.14, p.rot, lite(THATCH, 0.5 + Q() * 0.25), null, false); };
     const chair = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); };
     const man = (x, z, fx, fz, col, pose) => dd(x, z) >= 0.5 && crowdPut(CR, x, gy(x, z), z, fx, fz, col ? { col, staff: true, pose } : { staff: true, pose }, 1) && ++st.people;
     const marshal = (p) => man(p.x, p.z, -p.ox, -p.oz, tarp ? HIV : BLUE, 0);
@@ -71,14 +77,20 @@
     tape(sStart - 30, sStart + 40, -1, 1.9); tape(sStart - 15, sStart + 40, 1, 0.9);
     if (full) {   // the logs and boulders behind the line, by the road's end, where the spectators do not stand; the shelters just past the spectators
       for (let s = 2.5, k = 0; s < 14; s += 3, k++) { const p = pt(s, k % 2 ? 1 : -1, 1.4 + R() * 1.2); if (!free(p, 1.2, 1.0, 1.3)) continue; claim(p, 1.2); k % 3 === 2 ? boulder(p) : log(p, 3.5 + R() * 2); st.logs++; }
-      const sh = spot(sStart + 62, sStart + 92, -1, [3.4, 4.5, 6], 2.2, 2.6, 1.4); if (sh) { claim(sh, 2.2, true); shelter(sh);
+      const sh = spot(sStart + 62, sStart + 92, -1, [3.4, 4.5, 6], 2.2, 2.6, 1.4) || spot(sStart + 62, sStart + 92, 1, [3.4, 4.5, 6], 2.2, 2.6, 1.4);   // (on the left the cut is too steep for it since 24. 12. 2026: on the right, the valley's side)
+      if (sh) { claim(sh, 2.2, true); shelter(sh);
         if (tarp) for (const u of [-0.8, 0, 0.8]) chair({ ...sh, x: sh.x + sh.tx * u, z: sh.z + sh.tz * u, y: gy(sh.x + sh.tx * u, sh.z + sh.tz * u) }); }
     }
     for (const [s, ex] of [[sStart + 3, 1.3], [sStart - 8, 1.3]]) marshal(pt(s, -1, ex));
 
-    /* ---- the corners: a short run of tape on the bank side (left) and one marshal ---- */
+    /* ---- the corners: a short run of tape on the bank side (left) and one marshal, where the bank does not hide them from the road ---- */
+    // (seen from 15 to 50 m before them, the eye 1.2 m over the road: the line to 1 m over their feet clears the ground and, near them, 0.6 m of undergrowth)
+    const seen = (p, s) => [15, 25, 35, 50].every((D) => { const e = crAt(clamp(s - D, 2, sMax)), ey = gy(e.px, e.pz) + 1.2;
+      for (let t = 0.03; t < 0.98; t += 0.02) if (gy(lerp(e.px, p.x, t), lerp(e.pz, p.z, t)) + (t > 0.7 ? 0.6 : 0) > lerp(ey, p.y + 1, t)) return false; return true; });
     for (const [s0, s1] of (T.corners || []).map((c) => [c.s0, c.i1 * T.ds]).filter((c) => c[1] < sFin - 70 && c[0] > sStart + 50 && c[1] - c[0] < 70).filter((c, k) => k % 2 === 0)) {
-      tape(s0, s1, -1, 1.4); marshal(pt((s0 + s1) / 2, -1, 2.4));
+      tape(s0, s1, -1, 1.4);
+      const m = (s0 + s1) / 2, low = (s, ex) => pt(s, -1, ex).y < T.hy[T.idx(s)] + 1;   // (and not up on the cut, among its plants)
+      const at = [[m, 2.4], [m, 1.4], [m, 0.8], [s0 + (s1 - s0) / 4, 0.8]].find(([s, ex]) => low(s, ex) && seen(pt(s, -1, ex), s)) || [m, 0.8]; marshal(pt(at[0], -1, at[1]));
     }
 
     /* ---- the finish: tape both sides, a shelter, a ute where it is flat, three marshals and a few people on the bank ---- */

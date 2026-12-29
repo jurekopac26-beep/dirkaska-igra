@@ -15,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.hakone) return;
   const API = World.api;
   const ASPH = [0.33, 0.34, 0.35], GRAVEL = [0.55, 0.52, 0.45], LINE = [0.8, 0.8, 0.77], DIRT = [0.47, 0.4, 0.3], PAVED = [0.55, 0.54, 0.5];
-  const DEEP = [0.2, 0.31, 0.29], SHAL = [0.34, 0.45, 0.41], FOAM = [0.84, 0.89, 0.89], STONES = [[0.5, 0.5, 0.47], [0.42, 0.42, 0.4], [0.58, 0.57, 0.53], [0.44, 0.46, 0.4]];
+  const DEEP = [0.15, 0.245, 0.215], SHAL = [0.33, 0.375, 0.31], BED = [0.4, 0.385, 0.33], WET = [0.2, 0.19, 0.155], FOAM = [0.84, 0.89, 0.89], STONES = [[0.5, 0.5, 0.47], [0.42, 0.42, 0.4], [0.58, 0.57, 0.53], [0.44, 0.46, 0.4]];
   const STEP = [0.6, 0.59, 0.55], RISER = [0.44, 0.44, 0.41], RAIL = [0.6, 0.62, 0.63], CONC = [0.62, 0.62, 0.59], WOOD = [0.5, 0.38, 0.26], CREAM = [0.88, 0.86, 0.78];
   const PANE = [0.62, 0.74, 0.77], RED = [0.8, 0.18, 0.12], GREY = [0.55, 0.57, 0.6], ROOF = [0.4, 0.34, 0.28], GRAVE = [[0.56, 0.56, 0.55], [0.46, 0.47, 0.48], [0.64, 0.63, 0.6]];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -157,8 +157,13 @@
     // ripples: a noise tied to the place (0-1), so that neighbouring triangles have the same colour where they meet
     const rip = (x, z) => 0.5 + 0.25 * Math.sin(x * 0.9 + 1.7 * Math.sin(z * 0.37)) + 0.25 * Math.sin(z * 1.1 + 2.1 * Math.sin(x * 0.29));
 
+    // the water's colour at v ([x, y, z, depth 0-1]): gravel showing through at the edge, green where it is deep, white threads where it runs over stones
+    const hum = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.31 + 2.3 * Math.sin(z * 0.13 + 0.6)) * Math.sin(z * 0.27 + 1.9 * Math.sin(x * 0.17));
+    const vodaC = (v, fo) => { const d = v[3] || 0, h = hum(v[0], v[2]), c = d < 0.35 ? mix(BED, SHAL, d / 0.35) : mix(SHAL, DEEP, clamp((d - 0.35) / 0.65 * (0.55 + 0.6 * h), 0, 1)); return mix(c, FOAM, clamp(fo + (rip(v[0] * 1.3, v[2] * 1.3) - 0.62) * (0.35 + 0.9 * (1 - h)), 0, 0.62)); };
+
     /* ---- the rivers: level across, falling downstream; the banks of the terrain cut the water off ---- */
     const CLIMB = 3.2;                                 // how far the water may climb the model's ground (m)
+    const NB = API.LOD.tier === 0 ? 2 : 3;
     for (const rv of D.river) {
       const dw = rv[0] / 10, S = []; for (let k = 1; k + 3 < rv.length; k += 4) S.push({ x: rv[k] / 10, z: rv[k + 1] / 10, l: rv[k + 2] / 10 || dw, r: rv[k + 3] / 10 || dw });
       const n = S.length; if (n < 2) continue;
@@ -167,7 +172,7 @@
         const h = []; for (let c = 0; c <= 8; c++) { const o = -s.l + (s.l + s.r) * c / 8; h.push(vrGround(s.x + s.nx * o, s.z + s.nz * o)); }
         const gl = vrGround(s.x - s.nx * (s.l + 2), s.z - s.nz * (s.l + 2)), gr = vrGround(s.x + s.nx * (s.r + 2), s.z + s.nz * (s.r + 2)); h.sort((p, q) => p - q);
         s.lo = h[0] + 0.15; s.hi = Math.max(s.lo, Math.min(h[5] + 0.1, h[0] + 1.6, gl + 0.1, gr + 0.1)); s.y = s.hi;
-        const v = out.riverBed && dw > 4 && out.riverBed(s.x, s.z); if (v && v.e < 0) { s.y = s.lo = s.hi = v.y; s.bed = true; }   // (its bed is dug, js/world-hakone.js hkDig)
+        const v = out.riverBed && dw > 4 && out.riverBed(s.x, s.z); if (v && v.e < 0) { s.y = s.lo = s.hi = v.y; s.bed = true; s.l = v.l; s.r = v.r; }   // (its bed is dug, js/world-hakone.js hkDig)
       }
       const B = []; for (const s of S) { B.push([s.y, 1]); while (B.length > 1 && B[B.length - 2][0] < B[B.length - 1][0]) { const q = B.pop(), p = B[B.length - 1]; p[0] = (p[0] * p[1] + q[0] * q[1]) / (p[1] + q[1]); p[1] += q[1]; } }
       let k = 0; for (const [y, m] of B) for (let j = 0; j < m; j++, k++) S[k].y = clamp(y, S[k].lo, S[k].hi);
@@ -182,27 +187,29 @@
         for (let c = 0; c < 4; c++) {
           const V = [a.p[c], a.p[c + 1], b.p[c + 1], b.p[c]], wet = V.map(v => v[1] - vrGround(v[0], v[2]));
           // the terrain model is too coarse for the river bed: where its ground stands a little above the level, the water lies on it, so that the river keeps its width
-          if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => mix(SHAL, FOAM, clamp(fo + (rip(v[0], v[2]) - 0.7) * 0.5, 0, 0.5))); st.river++; }
+          if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => vodaC([v[0], 0, v[2], 0.3], fo)); st.river++; }
           if (V.every(v => v[3] <= 0)) continue;   // (wholly under the ground)
           if (V.some(v => { const q = vrNear(v[0], v[2]); return q.i >= 0 && q.dd < GAP && v[1] > q.hn - 1.5; })) continue;   // (never beside the driver, only under a bridge)
-          g.quadUp(...V.map(v => [v[0], v[1], v[2]]), V.map(v => mix(mix(SHAL, DEEP, v[3]), FOAM, clamp(fo + (rip(v[0], v[2]) - 0.7) * 0.5, 0, 0.5)))); st.river++;
+          g.quadUp(...V.map(v => [v[0], v[1], v[2]]), V.map(v => vodaC(v, fo))); st.river++;
         }
         keep(a.x, a.z, Math.max(2, Math.min(a.l, a.r))); if (a.l + a.r > 9) for (const f of [-0.55, 0.55]) { const o = f * (f < 0 ? a.l : a.r); keep(a.x + a.nx * o, a.z + a.nz * o, 3); }
-        if (vrDist(a.x, a.z) < 50) for (let m = 0; m < 2; m++) {   // boulders in the bed and on its edge
+        if (vrDist(a.x, a.z) < 50) for (let m = 0; m < NB; m++) {   // boulders in the bed and on its edge
           const o = -a.l + (a.l + a.r) * R(), x = a.x + a.nx * o, z = a.z + a.nz * o, q = vrNear(x, z), r = 0.3 + R() * R() * 1.1; if (q.i >= 0 && q.dd < r + 0.5) continue;
-          ico(chunkFor(x, z), x, vrGround(x, z) + r * 0.2, z, r, 0.62, STONES[Math.floor(R() * 4)], R, 0.35);
+          ico(chunkFor(x, z), x, Math.max(vrGround(x, z), a.bed ? a.y - 0.45 : -1e9) + r * 0.2, z, r, 0.62, STONES[Math.floor(R() * 4)], R, 0.35);
         }
       }
     }
 
     /* ---- streams, and the waterfalls on them ---- */
     const falls = pts(D.pts.fall || [], 0), white = (x, z) => falls.some(f => Math.hypot(f[0] - x, f[1] - z) < 9);
-    const brook = (P, w, foam) => {
+    const brook = (P, w, foam) => {   // a bed of dark wet stone, the water in it now narrow, now wide
       const Q = along(P, 2.5); let n = 0;
+      const wd = Q.map(a => w * (0.42 + 0.75 * hum(a[0] * 1.9, a[1] * 1.9)));
       for (let k = 0; k + 1 < Q.length; k++) {
         const a = Q[k], b = Q[k + 1], q = vrNear(a[0], a[1]); if (inLake(a[0], a[1]) || (q.i >= 0 && q.dd < GAP) || blocked(a[0], a[1], 0)) continue;
+        const wa = wd[k], wb = wd[k + 1], bd = p => w * 0.7 + 0.25 + 0.6 * hum(p[1] * 2.3, p[0] * 2.3); if (!foam) n += drape([side(a, -bd(a)), side(a, bd(a)), side(b, bd(b)), side(b, -bd(b))], 0.05, v => shade(WET, 0.8 + 0.5 * rip(v[0] * 2, v[2] * 2)));
         const sl = Math.abs(vrGround(a[0], a[1]) - vrGround(b[0], b[1])) / 2.5, f = foam || white(a[0], a[1]) ? clamp(0.25 + sl * 0.9, 0, 0.85) : clamp((sl - 0.12) * 1.6, 0, 0.6);
-        n += drape([side(a, -w / 2), side(a, w / 2), side(b, w / 2), side(b, -w / 2)], 0.06, v => mix(SHAL, FOAM, clamp(f + (rip(v[0], v[2]) - 0.6) * 0.4, 0, 0.95)));
+        n += drape([side(a, -wa / 2), side(a, wa / 2), side(b, wb / 2), side(b, -wb / 2)], 0.085, v => mix(shade(SHAL, 0.8), FOAM, clamp(f * 0.75 + (rip(v[0] * 2.2, v[2] * 2.2) - 0.55) * 0.7, 0, 0.9)));
         for (const sd of [-1, 1]) if (R() < 0.6) { const p = side(a, sd * (w / 2 + 0.1 + R() * 0.4)), r = 0.16 + R() * 0.3, d = vrNear(p[0], p[1]); if (d.i < 0 || d.dd > 0.8) ico(chunkFor(p[0], p[1]), p[0], vrGround(p[0], p[1]) + r * 0.2, p[1], r, 0.65, STONES[Math.floor(R() * 4)], R, 0.35); }
       }
       for (const a of Q) keep(a[0], a[1], w / 2 + 0.7);
