@@ -469,7 +469,9 @@
       L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
     }
-    root.add(grp); return { M, sum, upd(cam) { const p = cam.position, sneg = this.zima && this.zima(); this.sence.upd(p, sneg); for (const c of M) { const q = c.m.position; c.m.visible = !sneg && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
+    // no camera (World.update(W, 0, null), the world test's pose): what is in sight from the grid, 80 m before the start line, wherever the camera has been; else the world's fingerprint depended on how far the race had come
+    const i0 = Math.max(0, T.idx(T.startS) - Math.round(80 / T.ds)), p0 = new THREE.Vector3(T.px[i0], T.hy[i0] + 2, T.pz[i0]);
+    root.add(grp); return { M, sum, upd(cam) { const p = cam ? cam.position : p0, sneg = this.zima && this.zima(); this.sence.upd(p, sneg); for (const c of M) { const q = c.m.position; c.m.visible = !sneg && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
   }
 
   /* ---- the stones strewn by the road (the shared builder's: places, sizes and shades stay): its flat-faced gems get the shape of a broken lava block, flat sides
@@ -732,7 +734,7 @@
     const look = Object.assign({}, LK, { verge: [0.45, 0.48, 0.27, 0], shoulderAt: () => 0, satNear: 0.3, blockFar: 0.01, noCrag: () => true, railDown: true, plantR: [120, 45], flowers: 0.02, treeGeo: trees, tree, rockCols: [[0.36, 0.36, 0.36], [0.31, 0.31, 0.315], [0.42, 0.415, 0.405], [0.35, 0.345, 0.34], [0.29, 0.29, 0.3], [0.38, 0.35, 0.33]],
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
-    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; SOP = null; FAR.upd = (F, cam) => { update(F, cam); if (G && cam) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
+    if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; SOP = null; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
     return out;
   };
 })();
