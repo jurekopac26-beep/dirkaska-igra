@@ -275,6 +275,7 @@ try {
     await load(JSON.stringify({ carV: 3, phys: 'cs', carId: 'kaze', car: 0, sound: 0, comm: 0, quali: 0, track: 'pikes', mode: 'tt' }));   // (Pikes Peak's time trial: its board)
     const bd = await page.evaluate(async () => { window.__game.onAction('to-board'); await window.__settled('board');
       return { rows: [...document.querySelectorAll('#board-body tbody tr')].map(tr => tr.textContent).filter(t => /Ana/.test(t)), old: /STARO IME/.test(document.getElementById('board-body').textContent) }; });
+    await page.evaluate(() => { window.__game.S.mode = 'race'; });   // (the circuit raced, not its time trial: that keeps a ghost of its own)
     await startTrack(page, PROGA);
     const gh = await page.evaluate(() => window.__game.ghost);
     T.check('a record and a lap ghost of the retired model: the LEV S\'s (Pikes Peak\'s board and its Time Attack 1 class: "LEV S", never the stored name; the lap ghost of the circuit: the LEV S)',
@@ -292,7 +293,7 @@ try {
     await act('to-champ-nu'); await settle(page, 'champ');   // (Domači pokal: behind NEUPORABNO, a cup of the test tracks)
     const pick0 = await page.evaluate(() => document.getElementById('ch-diff').textContent);
     await page.evaluate(() => document.querySelector('[data-champ="domaci"]').click()); await act('champ-go');
-    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === PROGA); }, null, { timeout: 90000 });
+    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === Core.CHAMPS.find(c => c.id === 'domaci').tracks[0]); }, null, { timeout: 90000 });
     const r1 = await rivals();
     await page.evaluate(async () => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); } });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 60000 });
