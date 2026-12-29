@@ -195,3 +195,6 @@ Pregled slik po 50 m (suho, dež, zima; NIZKA in VISOKA; kamera za avtom). Vse v
 | 10 | gola zemlja v dežju (100, 600 m) | svetla kot v suhem | temna kot cesta ob njej |
 
 - **Kako:** `kdPoti` enkrat ob gradnji nariše sliko razdalj do roba poti (0,5 m na točko) in jo senčilnik bere; `kdPoti` in `kdRobi` se kličeta po koncu gradnje sveta.
+- **Čas sličice** proti osnovi 94e161b7 (640 × 360, kamera za avtom, izmenično, 15 parov na mesto, mediana razmerij, programski izris): NIZKA +1 do +5 % (100, 700, 1000, 1025 m v suhem in dežju; 350 in 700 m pozimi), s cenejšimi sencami +1 do +3 %; SREDNJA 0 do +2 %; VISOKA −3 do +4 %. Pri boksih (1000 in 1025 m) največ +5 %. Na pravem telefonu ni merjeno.
+- **Ostaja:** gola površina pri dvorišču ob 300 m ima še trd rob proti trati (levo pred ograjo).
+- **Slike:** veja `slike/kildare-k1186-2912`, mapa `k1186`. Potreben golden: `kildare` (ni osvežen).
