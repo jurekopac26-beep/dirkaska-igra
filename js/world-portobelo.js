@@ -651,8 +651,8 @@
     };
     tMat.customProgramCacheKey = () => 'pbTreeWind';
     // (28. 12. 2026, K1030, the speed: in chunks of 128 m and not 256: a fifth fewer of the trees' faces are drawn outside the picture and the shadow
-    // map, every tree as it was, for a few more draw calls; on NIZKA, bound by its calls, only the forest trees, by far the most of them)
-    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, API.LOD.tier > 0 || k === 1 || k === 5 ? 128 : 256));
+    // map, every tree as it was, for a few more draw calls; 29. 12. 2026, K1158: every kind of tree on NIZKA too, with the roadside in chunks of its own)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, 128));
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c, dd) => {   // sp: 0 palm, 1 forest tree, 2 tall forest tree, 3 undergrowth (sunk); dd: metres from the barrier
@@ -848,23 +848,41 @@
        colour had sharp edges on the verge and the grass; the same patches, places, sizes and random numbers, but their rim in the drawn
        ground's own colour and the middle 55 % of the way to it (as Hiva Oa's, js/world-hiva.js): no more faces, no more draws */
     const TLA_T = [0.69, 0.72, 0.61];   // (the mean of the ground's texture, pbGroundTex)
-    const tlaBarva = (x, z) => {
-      const q = API.nrNear(x, z), gc = API.nrGCol(x, z); let c = gc;
-      if (q.i >= 0) { const b = q.lat > 0 ? T.br[q.i] : T.bl[q.i], o = Math.abs(q.lat); if (o < b + 3.2) c = robBarva(q.i, o, b, gc); }
-      return [c[0] * TLA_T[0], c[1] * TLA_T[1], c[2] * TLA_T[2]]; };
+    // (29. 12. 2026, K1158: on a slope the patches still stood out, lit by their own flat face over ground with smooth normals, and on the verge
+    // their rim took the colour's formula, not the drawn one, straight between the verge's five lines; now both the colour and the normal of each
+    // corner are those of the ground drawn under it)
+    const tlaNorm = (x, z) => {   // (the terrain's normal: the slope at the grid's vertices, straight between them, as drawn)
+      const gx = clamp((x - G.x0) / NRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / NRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j; let nx = 0, nz = 0;
+      for (const [a, b, w] of [[i, j, (1 - u) * (1 - v)], [i + 1, j, u * (1 - v)], [i, j + 1, (1 - u) * v], [i + 1, j + 1, u * v]]) { nx += (API.nrGH(a - 1, b) - API.nrGH(a + 1, b)) * w; nz += (API.nrGH(a, b - 1) - API.nrGH(a, b + 1)) * w; }
+      const l = Math.hypot(nx, 2 * NRC, nz); return [nx / l, 2 * NRC / l, nz / l]; };
+    const robPas = new Map();   // (the verge's lines at a sample and side: the distance from the axis, the colour, the normal)
+    const pasOb = (i, side) => { const key = i * 2 + (side > 0 ? 1 : 0); let r = robPas.get(key); if (r) return r;
+      const vr = vergeRow(i, side), b = side > 0 ? T.br[i] : T.bl[i], sl = [];
+      for (let k = 1; k < vr.length; k++) { const d = Math.max(0.01, vr[k][0] - vr[k - 1][0]), h = vr[k][1] - vr[k - 1][1], l = Math.hypot(d, h); sl.push([-h / l, d / l, l]); }
+      r = vr.map(([o], k) => { const p = Pt(i, side * o, 0), gc = API.nrGCol(p[0], p[2]); let n = 0, y = 0; for (const q of [sl[k - 1], sl[k]]) if (q) { n += q[0] * q[2]; y += q[1] * q[2]; } const l = Math.hypot(n, y) || 1;
+        return { o, c: k === 4 ? gc : robBarva(i, o, b, gc), n: [n / l * side * T.nx[i], y / l, n / l * side * T.nz[i]] }; });
+      robPas.set(key, r); return r; };
+    const tlaTu = (x, z) => {   // the drawn ground at (x, z): its colour with the texture's mean, its normal
+      const q = API.nrNear(x, z), side = q.lat > 0 ? 1 : -1, o = Math.abs(q.lat); let c, n;
+      const r = q.i >= 0 && o < (side > 0 ? T.br[q.i] : T.bl[q.i]) + 3.2 ? pasOb(q.i, side) : null;
+      if (r) { let k = 1; while (k < 4 && o > r[k].o) k++; const A = r[k - 1], B = r[k], t = clamp((o - A.o) / (B.o - A.o || 1), 0, 1), mix = (u, v) => [0, 1, 2].map((e) => lerp(u[e], v[e], t)); c = mix(A.c, B.c); n = mix(A.n, B.n); }
+      else { c = API.nrGCol(x, z); n = tlaNorm(x, z); }
+      return { c: [c[0] * TLA_T[0], c[1] * TLA_T[1], c[2] * TLA_T[2]], n }; };
     const mehki = new Map(); let nKrp = 0;
+    const jeRob = (r, c, k, d) => Math.abs(r[0] - c[0] * k - d[0]) + Math.abs(r[1] - c[1] * k - d[1]) + Math.abs(r[2] - c[2] * k - d[2]) < 1e-6;
     const mehka = (g) => {
       if (mehki.has(g)) return g; const own = Object.prototype.hasOwnProperty.call(g, 'triO'), triO = g.triO; mehki.set(g, own ? triO : null);
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {   // (a patch's face by its rim's colour, soil's in js/world-chase-bt6.js; every other face as it is)
-        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
-        const t = tlaBarva(a[0], a[2]); nKrp++;
-        return triO.call(this, a, b, c, [lerp(col[0], t[0], 0.55), lerp(col[1], t[1], 0.55), lerp(col[2], t[2], 0.55)], inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+        if (!cb || cb !== cc || !jeRob(cb, col, 0.9, [0.05, 0.07, 0.03])) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaTu(a[0], a[2]), u = tlaTu(b[0], b[2]), v = tlaTu(c[0], c[2]); nKrp++;
+        return this.triON(a, b, c, t.n, u.n, v.n, inn, [lerp(col[0], t.c[0], 0.55), lerp(col[1], t.c[1], 0.55), lerp(col[2], t.c[2], 0.55)], u.c, v.c, ...uv); };
       return g; };
     let rob = null;
     if (World.ext.portobeloRob) {
       const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
       try { rob = World.ext.portobeloRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded, seaD, inFort, inGlade, root, out }); }
       finally { API.Chunks = Ch; for (const [g, f] of mehki) if (f) g.triO = f; else delete g.triO; }
+      robKosi(root, 128);
     }
     G.col = G.cov = P.edge = null;   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
@@ -873,6 +891,33 @@
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: out.rocks, rob, krpe: nKrp, dan, grmi: nBush, ograjaStebri: nRail, mesto: stU };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
+  }
+
+  /* (K1158, the speed) The roadside's grass, stones and patches (the 'rob' meshes) come in several layers of one material, each in 256 m chunks of
+     its own, and a chunk is drawn whole, in the picture and in the shadow map: nine of its faces in ten lay beside or behind the view. Here the
+     layers are one, cut into squares of S metres: the same faces, fewer of them drawn. (Its names from numbers of its own: a seeded race's
+     Math.random goes on as before) */
+  function robKosi(root, S) {
+    const by = new Map(), AT = ['position', 'normal', 'color'], rnd = Math.random; let u = 11581;
+    for (const grp of root.children) if (grp.isGroup) for (const m of grp.children) {
+      if (!m.isMesh || m.name !== 'rob' || !m.visible || m.renderOrder || m.material.transparent || m.geometry.index || Object.keys(m.geometry.attributes).sort().join() !== 'color,normal,position') continue;
+      const k = [m.material.uuid, m.castShadow, m.receiveShadow].join(); (by.get(k) || by.set(k, []).get(k)).push(m);
+    }
+    Math.random = () => { u = (u * 48271) % 2147483647; return u / 2147483647; };
+    try {
+      for (const L of by.values()) {
+        const cells = new Map(), grp = new THREE.Group();
+        L.forEach((m, q) => { const P = m.geometry.attributes.position.array; for (let t = 0; t < P.length; t += 9) {
+          const k = Math.floor((P[t] + P[t + 3] + P[t + 6]) / 3 / S) + ',' + Math.floor((P[t + 2] + P[t + 5] + P[t + 8]) / 3 / S); (cells.get(k) || cells.set(k, []).get(k)).push(q, t); } });
+        for (const F of cells.values()) {
+          const g = new THREE.BufferGeometry();
+          for (const a of AT) { const A = new Float32Array(F.length / 2 * 9); for (let f = 0; f < F.length; f += 2) { const B = L[F[f]].geometry.attributes[a].array, o = F[f + 1]; for (let e = 0; e < 9; e++) A[f / 2 * 9 + e] = B[o + e]; } g.setAttribute(a, new THREE.BufferAttribute(A, 3)); }
+          g.computeBoundingSphere(); const m = new THREE.Mesh(g, L[0].material); m.name = 'rob'; Object.assign(m.userData, L[0].userData); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m);
+        }
+        for (const m of L) { const q = m.parent; q.remove(m); m.geometry.dispose(); if (!q.children.length) root.remove(q); }
+        root.add(grp);
+      }
+    } finally { Math.random = rnd; }
   }
 
   World.ext.portobelo = (scene, tex, opts) => buildPortobelo(scene, tex, opts);
