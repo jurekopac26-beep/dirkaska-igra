@@ -29,8 +29,7 @@
       level ground as light as before, a shadow hardly to be seen. The puddles mirror that same sky: with the road lighter by 3 and 5 and the sky
       in them as it was, they were gone from the asphalt. uW (1 in the dry, at night and where the light is off) is how much lighter the sky in
       the water is: as much as the road round it, WET of the way (js/render.js puddles(), js/world-zurich.js zhMat, js/world-dez.js).
-   Only on the real tracks (not test: true or pending: true, those stay as they are until they are deleted: CLAUDE.md) and on PLUS (Monaco:
-   frozen, but one of the demo tracks of #2308); the menu, the garage and the cars' pictures are drawn outside frame .. off, so they too stay
+   Only on the real tracks (not test: true or pending: true, those stay as they are until they are deleted: CLAUDE.md); the menu, the garage and the cars' pictures are drawn outside frame .. off, so they too stay
    the same to the bit.
    How: three.js r128's Lambert shader (the world's materials; the cars' paint has a roll-off of its own, js/render.js CG_ROLL) is changed
    here once, when the page loads, before any shader is compiled; the two uniforms reach every material as in js/render-senca.js.
@@ -41,7 +40,6 @@
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
   const { clamp, sstep } = Core;
-  const PLUS = new Set(['monaco']);   // (a frozen track that gets the light too: the new light goes on every track, Monte Carlo, London and Koli too: the user, 27. 12. 2026, question 716, A)
   const P = {
     BNC: 0.45, BNC_S: 0.8, LIT: 0.45, PALE: 0.4,   // the root of the ground's albedo (0.2; snow's 0.64), its share in the sun, how much paler than the theme's gnd
     DAY: 1.4, EXP_MAX: 1.22,                       // sunlit level ground at noon (the sky's light + the sun's), the most a track is lifted to it
@@ -55,7 +53,7 @@
   };
   let lowT = false;   // (the world was built at quality low: tier(), below)
   const debug = { on: null, low: null };   // (null: as the track says, as the quality says; 0, 1: the harness and the tests)
-  const real = (def) => !!def && ((!def.test && !def.pending) || PLUS.has(def.id));
+  const real = (def) => !!def && !def.test && !def.pending;
   const on = (def) => debug.on != null ? !!debug.on && !!def : real(def);
   const uK = { value: new THREE.Vector4(0, 0, 0, 0) }, uT = { value: new THREE.Vector4(0, 0, 0, 0) }, uF = { value: 0 }, uF0 = { value: 0 }, uC = { value: 0 }, uW = { value: 1 };
 
