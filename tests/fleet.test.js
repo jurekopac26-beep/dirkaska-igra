@@ -294,7 +294,7 @@ const MEAS = {};
     const raw = heard.reduce((q, w) => q + w, 0);
     check('durability in Nova: ~100 average knocks as well, by its own table (Realistična alone); the classic physics in every version and Nova in 1-5 to the last bit as ever; a knock of a race, a police run\'s',
       kept.every(Boolean) && nova.every(one => Math.abs(one - 1) < 1e-9) && raw > 0.0005 && Math.abs(zd / (raw / (H.rawN.kaze * C.hitsOf(Z))) - 1) < 1e-9 && C.knockK(pn) === 1 &&
-      Object.keys(H.rawN).every(id => C.MODELS.some(M => M.id === id) && H.rawN[id] > 0.01 && H.rawN[id] < 0.2) && C.rawOf({ id: 'ni-ga' }, true) === H.avgN && H.avgN > 0.01 && H.avgN < 0.2,
+      [H.rawN, H.rawN1].every(t => Object.keys(t).every(id => C.MODELS.some(M => M.id === id) && t[id] > 0.01 && t[id] < 0.2)) && C.rawOf({ id: 'ni-ga' }, true) === H.avgN && C.rawOf({ id: 'ni-ga' }, true, true) === H.avgN1 && [H.avgN, H.avgN1].every(x => x > 0.01 && x < 0.2),   // (rawN1: online, in traffic and in the police chase, tests/mehki-stik.test.js)
       `as ever in 1-6: ${kept.map(k => (k ? 'yes' : 'NO')).join(' ')}; ${nova.length} models in Nova, ${Object.keys(H.rawN).length} rows; kaze: a knock of ${raw.toFixed(4)} costs ${zd.toFixed(5)} (by the classic row ${(raw * asEver(Z) * (Z.dmgK || 1)).toFixed(5)}); police ${C.knockK(pn)}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at

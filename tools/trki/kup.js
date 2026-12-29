@@ -99,6 +99,7 @@ const CASES = [
   { n: 'kolona-8', secs: 4, mk: kolona({ n: 8, v: 60 }) },
   { n: 'kolona-8-zavira', secs: 4, mk: kolona({ n: 8, v: 90, brk: 0.2 }) },
   { n: 'gneca-12', secs: 4, mk: gneca({ n: 12 }) },
+  { n: 'gneca-22', secs: 4, mk: gneca({ n: 22 }) },   // (the largest field a race can have)
 ];
 
 function run(C, R, cs, seed, cv) {

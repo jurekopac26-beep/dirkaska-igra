@@ -4349,6 +4349,8 @@ const Core = (function () {
   // with the soft contact of cars, barriers and trunks (js/trki/stik.js): six seeds of the ten tracks, 120 s each, 79 thousand knocks, their mean 7.4 %.
   // One crash is fewer knocks by it, each of them harder: by the rows from before it (6.25 %) a car stood ~92 knocks, their goals' mean is 104. The two
   // longest rigs, cisterna and zrcalni, keep those rows: by a measured one (a quarter lower) one hard hit at a barrier would take over half of the rig.
+  // HITS.rawN1, HITS.avgN1: those rows from before it, all of them, for a car that meets a barrier and a trunk with the push in one step (zNe below: a race with
+  // traffic, the police or friends online): its knocks are as many and as hard as they were, so each costs what it did (by the new rows such a car stood ~122)
   // Only in Nova (O-23-4: the classic physics never changes) and only in Realistična (KR, the game's version unless chosen otherwise; 1-5 to the last
   // bit as they were)
   const HITS = { n: 100, avg: 0.075, lo: 70, hi: 140, exp: 1.4, log: null,
@@ -4370,10 +4372,22 @@ const Core = (function () {
       vran: 0.0869, cisterna: 0.0230, zrcalni: 0.0203, kondor: 0.0747, zlatica: 0.0785, mrmot: 0.0738, skobec: 0.0672, mrozdirka: 0.0727,
       sovadirka: 0.0912, hudournik: 0.0949, srsen: 0.0875, los4x4: 0.1061, mamut: 0.0672, nosorogmt: 0.0631, slonmt: 0.0652, pmestni: 0.0562,
       pobli: 0.0676, pkompaktnix: 0.0560, pdruzinski: 0.0542, pkompaktni: 0.0599, pmalix: 0.0617, postri: 0.0609, pkupex: 0.0639, pterenec: 0.0527,
-      pokrogli: 0.0663, pelektricni: 0.0621, plimuzina: 0.0571 } };
+      pokrogli: 0.0663, pelektricni: 0.0621, plimuzina: 0.0571 },
+    avgN1: 0.0625,
+    rawN1: { kaze: 0.0401, vortex: 0.0592, pico: 0.0526, strega: 0.0488, rally: 0.1000, p206: 0.1095, formula: 0.0771, lm: 0.0730, muscle: 0.0885,
+      ev: 0.0908, truck: 0.0961, miska: 0.0601, kolibri: 0.0530, raketa: 0.0685, jezek: 0.0691, sokol: 0.1075, panter: 0.0876, jelen: 0.0587,
+      lisica: 0.0755, perun: 0.0629, skorpijon: 0.0722, modras: 0.0666, jastreb: 0.0577, gad: 0.0718, blisk: 0.0550, lev: 0.0604, zmaj: 0.0586,
+      pescenjak: 0.0517, medved: 0.0464, hrosc: 0.0525, gozdar: 0.0515, kozorog: 0.0651, tiger: 0.0531, tornado: 0.0721, strelica: 0.0574,
+      mravlja: 0.0610, bizon: 0.0724, titan: 0.0472, kamen: 0.0457, superkombi: 0.0826, predsednik: 0.0507, goljat: 0.0664, levs: 0.0661,
+      levk: 0.0659, osa: 0.0623, sakal: 0.0692, gams: 0.0560, orel: 0.0716, merjasec: 0.0628, kuna: 0.0751, ris: 0.0664, vidra: 0.0704, tur: 0.0687,
+      vran: 0.0712, cisterna: 0.0230, zrcalni: 0.0203, kondor: 0.0620, zlatica: 0.0662, mrmot: 0.0586, skobec: 0.0567, mrozdirka: 0.0657,
+      sovadirka: 0.0660, hudournik: 0.0791, srsen: 0.0691, los4x4: 0.0852, mamut: 0.0606, nosorogmt: 0.0572, slonmt: 0.0570, pmestni: 0.0459,
+      pobli: 0.0575, pkompaktnix: 0.0535, pdruzinski: 0.0394, pkompaktni: 0.0509, pmalix: 0.0564, postri: 0.0552, pkupex: 0.0519, pterenec: 0.0420,
+      pokrogli: 0.0583, pelektricni: 0.0461, plimuzina: 0.0522 } };
   const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
-  const rawOf = (M, nova) => nova ? HITS.rawN[M.id] || HITS.avgN : HITS.raw[M.id] || HITS.avg;
-  const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m, KR && c.phys === 'nova') * hitsOf(c.m) * (c.m.dmgK || 1));
+  const rawOf = (M, nova, ne) => nova ? (ne ? HITS.rawN1[M.id] || HITS.avgN1 : HITS.rawN[M.id] || HITS.avgN) : HITS.raw[M.id] || HITS.avg;
+  const _ne1 = new WeakSet();   // (the cars that meet a barrier in one step now, zNe: wallCollide keeps it. No field on the car: the golden references read those)
+  const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m, KR && c.phys === 'nova', _ne1.has(c)) * hitsOf(c.m) * (c.m.dmgK || 1));
   // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
@@ -5417,6 +5431,7 @@ const Core = (function () {
     let sn = 1, hitS = 1;   // (Trki C2: the material of the side barrier this corner is in, Track.snov, and of the hardest knock; 1 concrete: everything as before)
     let drsN = 0;   // (Trki C4: the corners that leaned on a barrier this step, Realistična: OGDRS.korak below)
     zNe = !!(c.ck || c.ckT || rc && (rc.tf || rc.remotes && rc.remotes.length > 0));
+    if (zNe !== _ne1.has(c)) { if (zNe) _ne1.add(c); else _ne1.delete(c); }   // (what a knock costs it goes by the same: HITS.rawN1)
     const dS = dtC > 0 ? dtC : dt || 1 / 120, zM = c.phys === 'nova' && c.corners.length === 4 && krOn(c) && !zNe; let Z = zM && _zP.get(c) || null, zj = 0;   // (Trki M5: the running push of its crushing metal; one put elsewhere in the meantime has none)
     if (Z) { if (c.fall || Math.abs(c.x - Z.px) + Math.abs(c.z - Z.pz) > 1 + 1.5 * (Math.abs(c.vx) + Math.abs(c.vz)) * dS) { _zP.delete(c); Z = null; } else if (c.air || c.rl) { zDaj(c, Z, 1); _zP.delete(c); Z = null; } else zKor(c, Z, dS); }   // (in the air or over on its roof: the rest of it at once)
     let zS = zM && _zS.get(c) || null; if (zS) { const a = zS.a; zS.a = zS.b; zS.b = a; a[0] = a[1] = a[2] = a[3] = 0; if (!Z && !(zS.a[0] + zS.a[1] + zS.a[2] + zS.a[3] > 0)) { _zS.delete(c); zS = null; } }
