@@ -89,6 +89,7 @@ for (const [name, side, v0] of [['into its side', 1, 18], ['into its nose', 0, 2
 }
 
 // ---- the other races ----
+{ const r = race({}); check('the race with traffic: one rival, not the track\'s own field', r.cars.length === 2, r.cars.length + ' cars'); }
 { const r = race({ traffic: false, numAI: 11 }); check('a race without traffic: no trams on their way', !r.tf);
   const d = C.TRACKS.find(t => t.traffic && !t.ringTf && !t.test && !t.pending), U = new C.Track(d); Math.random = seeded(3); const o = new C.Race(U, opts({})); check(`another track (${d.id}): no trams in its traffic`, !!o.tf && !o.tf.trams && !o.tf.veh.some(v => v.tram)); }
 
