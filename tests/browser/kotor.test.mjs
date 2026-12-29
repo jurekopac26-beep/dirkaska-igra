@@ -3,6 +3,7 @@
 // the game's default 1.4 and 1.7, where the haze stands farther off still (perf.test.mjs drives past: none of its six places is there). The car stands on the ideal line, alone on the road.
 // The factor of the haze (JASNO, js/world-kotor.js) decides it: 1.4 up to 823 thousand, 1.6 904, 2.2 1079 (by night, zoom 1.4, 4000 m);
 // at 1.7 922 before the far small things were left out (farOff there, K567), 815 with it.
+// And the road's shoulder: snow in winter, no blue strip along the edges; its own colour in the other seasons.
 //   node tests/browser/kotor.test.mjs
 // @run 60 s
 // @run with ^js/(world-(kotor|prelaz)|tracks/kotor)\.js$
@@ -42,5 +43,20 @@ try {
     T.check(`${tod}: no errors on the page`, !errors.length, errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
+  // the shoulder in winter (K1151): snow, without the blue that takes the brown out of the gravel's picture in the other seasons (its colour, material × vertices)
+  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer', rivals: 0 }, { width: 844, height: 390 }, { seed: 12345 });
+    await startTrack(page, 'kotor');
+    const r = await page.evaluate(() => {
+      const g = window.__game, W = Render.world, LK = [0.62, 0.74, 0.93], M = new Map(), out = {}; g.pause();
+      W.root.traverse(m => { const c = m.isMesh && m.geometry.attributes.color, mt = m.material; if (!c || !mt.color || !mt.map || !mt.bumpMap) return;
+        const p = [mt.color.r * c.getX(0), mt.color.g * c.getY(0), mt.color.b * c.getZ(0)]; if (p.every((v, k) => Math.abs(v - LK[k]) < 1e-5)) M.set(m, c); });
+      const look = () => { let lo = 9, hi = 0, b = 0, d = 0; for (const [m, c] of M) for (let v = 0; v < c.count; v++) { const q = [m.material.color.r * c.getX(v), m.material.color.g * c.getY(v), m.material.color.b * c.getZ(v)]; lo = Math.min(lo, ...q); hi = Math.max(hi, ...q); b = Math.max(b, q[2] / q[0]); d = Math.max(d, ...q.map((e, k) => Math.abs(e - LK[k]))); } return { lo, hi, b, d }; };
+      for (const s of ['summer', 'winter', 'autumn']) { Render.setAtmos({ season: s, tod: 'day' }); out[s] = look(); }
+      Render.setAtmos({ season: 'summer', tod: 'day' }); out.again = look(); return { n: M.size, out };
+    });
+    const o = r.out, f = (q) => `${q.lo.toFixed(3)}-${q.hi.toFixed(3)}, blue/red ${q.b.toFixed(2)}`;
+    T.check('the shoulder in winter: light and without a tint of its own', r.n > 0 && o.winter.b < 1.1 && o.winter.lo > 0.6, `${r.n} meshes, ${f(o.winter)}`);
+    T.check('the shoulder in summer, autumn and summer after winter: its own colour', r.n > 0 && [o.summer, o.autumn, o.again].every(q => q.d < 1e-5), [o.summer, o.autumn, o.again].map(f).join('; '));
+    T.check('winter: no errors on the page', !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close(); }
 } finally { await browser.close(); await srv.close(); }
 T.done();

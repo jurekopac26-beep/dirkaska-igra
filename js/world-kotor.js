@@ -527,6 +527,19 @@
     return n;
   }
 
+  /* The shoulder's colour on its material, white on its vertices. LK.shoulder is bluish to take the brown out of the gravel's picture; under snow the
+     picture is white (js/render.js seasonWorld) and the blue stayed as a strip along both edges of the road. The season sets the material's colour
+     itself, so in winter the snow's own goes in its place. In the other seasons the product is the same to the bit. */
+  function bankina(root) {
+    const B = LK.shoulder.map(Math.fround), mats = new Map(), seen = new Set(); let n = 0;
+    const own = (c) => { const a = c.array, z = c.itemSize; for (let k = 0; k < a.length; k += z) if (a[k] !== B[0] || a[k + 1] !== B[1] || a[k + 2] !== B[2]) return false; return a.length > 0; };
+    root.traverse(m => { const c = m.isMesh && m.geometry.attributes.color, mt = m.material; if (!c || !mt || !mt.isMaterial || !mt.map || !mt.vertexColors) return; let a = mats.get(mt); if (!a) mats.set(mt, a = []); a.push(c); });
+    for (const [mt, A] of mats) { if (!A.every(own)) continue;   // (the whole material or none of it)
+      mt.color.setRGB(mt.color.r * B[0], mt.color.g * B[1], mt.color.b * B[2]); n++;
+      for (const c of A) if (!seen.has(c)) { seen.add(c); for (let k = 0; k < c.array.length; k += c.itemSize) c.array[k] = c.array[k + 1] = c.array[k + 2] = 1; c.needsUpdate = true; } }
+    return n;
+  }
+
   World.ext.kotor = (scene, tex, opts) => {
     const konec = drobno(opts && opts.tier === 0); let out, dr; try { out = API.buildPrelaz(scene, tex, opts, LK); } finally { dr = API.ownRnd ? API.ownRnd(() => konec(out)) : konec(out); }
     if (out && out.stats) out.stats.drobno = dr;
@@ -535,6 +548,7 @@
     if (out && out.root) { const n = trata(out); if (out.stats) out.stats.trata = n; }
     if (out && out.root && API.ownRnd && API.IChunks) { const g = API.ownRnd(() => grmovje(out, opts ? opts.tier : 2)); if (out.stats) out.stats.grmovje = g; }
     if (out && out.root && out.dyn && API.ownRnd) farOff(out, !!opts && opts.tier === 0);
+    if (out && out.root) { const n = bankina(out.root); if (out.stats) out.stats.bankina = n; }
     if (FAR && BAY && API.T && API.T.def.farDem) {
       const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0);
       FAR.mesh.onAfterRender = (r) => r.clearDepth();   // (drawn right after the sky, before all else: whatever is nearer covers it, it never covers the road)
