@@ -224,7 +224,8 @@ const Lestvica = (function () {
   /* ---------------- the record keys and the player's own times ---------------- */
   // every record key the game's tracks can have (as js/game.js recKey makes them): key -> { id, mode, kind, win, wet, phys }. kind: which time
   // the record's is (the one the menu shows): 'tt' a time trial (bestTime), 'lap' a circuit's lap (bestLap), 'up' a race up an open road,
-  // 'police' the run from the police, 'traffic' the duel in the traffic (bestRace)
+  // 'police' the run from the police, 'traffic' the duel in the traffic (bestRace). A track without winter (noWinter) has no winter keys:
+  // a winter time driven there before stays hidden, out of the player's own times and of the links
   function keyTable(defs) {
     const T = new Map();
     for (const d of defs || []) {
@@ -233,7 +234,7 @@ const Lestvica = (function () {
       for (const m of ways) {
         const tt = d.modes || !d.timeTrial ? m === 'tt' : true, kind = tt ? 'tt' : m === 'police' ? 'police' : m === 'traffic' ? 'traffic' : d.open ? 'up' : 'lap';
         const k0 = base + ((d.modes || m === 'tt') && m !== d0 ? '-' + m : '');
-        for (const win of tt ? [false, true] : [false]) for (const wet of tt ? [false, true] : [false]) for (const phys of PHYS) T.set(k0 + (win ? '-winter' : '') + (wet ? '-wet' : '') + '@' + phys, { id: d.id, mode: m, kind, win, wet, phys });
+        for (const win of tt && !d.noWinter ? [false, true] : [false]) for (const wet of tt ? [false, true] : [false]) for (const phys of PHYS) T.set(k0 + (win ? '-winter' : '') + (wet ? '-wet' : '') + '@' + phys, { id: d.id, mode: m, kind, win, wet, phys });
       }
     }
     return T;
