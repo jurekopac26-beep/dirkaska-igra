@@ -1,0 +1,29 @@
+NIZKA-cenejse-suho-2400 (844, 390) povp 0.000 max 2 nad3 0 nad12 0 svetlost 141.3/141.3
+NIZKA-cenejse-suho-750 (844, 390) povp 0.002 max 2 nad3 0 nad12 0 svetlost 123.8/123.8
+NIZKA-dez-2400 (844, 390) povp 0.000 max 1 nad3 0 nad12 0 svetlost 121.7/121.7
+NIZKA-dez-750 (844, 390) povp 0.002 max 2 nad3 0 nad12 0 svetlost 117.3/117.3
+NIZKA-suho-2400 (844, 390) povp 0.000 max 2 nad3 0 nad12 0 svetlost 141.3/141.3
+NIZKA-suho-750 (844, 390) povp 0.002 max 2 nad3 0 nad12 0 svetlost 123.8/123.8
+NIZKA-zima-2400 (844, 390) povp 0.000 max 3 nad3 0 nad12 0 svetlost 238.7/238.7
+NIZKA-zima-750 (844, 390) povp 0.003 max 6 nad3 5 nad12 0 svetlost 202.8/202.8
+VISOKA-dez-2400 (844, 390) povp 0.000 max 1 nad3 0 nad12 0 svetlost 123.1/123.1
+VISOKA-dez-750 (844, 390) povp 0.002 max 2 nad3 0 nad12 0 svetlost 118.6/118.6
+VISOKA-suho-2400 (844, 390) povp 0.000 max 2 nad3 0 nad12 0 svetlost 146.9/146.9
+VISOKA-suho-750 (844, 390) povp 0.002 max 2 nad3 0 nad12 0 svetlost 125.3/125.3
+VISOKA-zima-2400 (844, 390) povp 0.000 max 2 nad3 0 nad12 0 svetlost 218.3/218.3
+VISOKA-zima-750 (844, 390) povp 0.003 max 4 nad3 1 nad12 0 svetlost 188.5/188.5
+skale-100 (844, 390) povp 0.001 max 3 nad3 0 nad12 0 svetlost 135.3/135.3
+skale-1300 (844, 390) povp 0.001 max 2 nad3 0 nad12 0 svetlost 132.5/132.5
+skale-350 (844, 390) povp 0.001 max 4 nad3 1 nad12 0 svetlost 132.8/132.8
+skale-550 (844, 390) povp 0.001 max 3 nad3 0 nad12 0 svetlost 123.2/123.2
+skale-950 (844, 390) povp 0.001 max 3 nad3 0 nad12 0 svetlost 123.1/123.1
+webgl1-NIZKA-suho-2400 (844, 390) povp 0.000 max 0 nad3 0 nad12 0 svetlost 141.3/141.3
+webgl1-NIZKA-suho-750 (844, 390) povp 0.000 max 0 nad3 0 nad12 0 svetlost 123.8/123.8
+webgl1-VISOKA-suho-2400 (844, 390) povp 0.000 max 0 nad3 0 nad12 0 svetlost 146.9/146.9
+webgl1-VISOKA-suho-750 (844, 390) povp 0.000 max 0 nad3 0 nad12 0 svetlost 125.3/125.3
+
+NIZKA suho 100 m: pik skal 850, na skalah povp 0.29 max 3; drugje max 1 nad3 0
+NIZKA suho 350 m: pik skal 1296, na skalah povp 0.25 max 4; drugje max 1 nad3 0
+NIZKA suho 550 m: pik skal 1049, na skalah povp 0.37 max 3; drugje max 1 nad3 0
+NIZKA suho 950 m: pik skal 678, na skalah povp 0.27 max 3; drugje max 1 nad3 0
+NIZKA suho 1300 m: pik skal 826, na skalah povp 0.33 max 2; drugje max 1 nad3 0
