@@ -275,9 +275,11 @@ Pokritost s krošnjami v odstotkih (prej → potem / zemljevid), po oddaljenosti
 | 6500 m | 12 → 22 / 54 | 23 → 56 / 84 | 17 → 43 / 80 |
 | 7000 m | 7 → 13 / 44 | 6 → 31 / 47 | 2 → 24 / 40 |
 
+(Pokritost je izmerjena pred popravkom K1292, spodaj; po njem ni izmerjena znova.)
+
 Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.js`), dlje gostoto omejuje meja oglišč.
 
-**Zmogljivost** (`tests/browser/perf.test.mjs`, šest mest, povprečje in največ): NIZKA 142 klicev (210), nespremenjeno, oglišča 439 (595) → 444 (598) tisoč. S povečavo 1,4 (`--h0`): SREDNJA 198 klicev (313), nespremenjeno, oglišča 558 (713) → 632 (778) tisoč; VISOKA (izmerjeno znova pri pregledu K1284) 225 (349) → 232 (353) klicev, oglišča 576 (804) → 736 (876) tisoč. Največ klicev je bilo na SREDNJI in VISOKI nad 300 že prej.
+**Zmogljivost pred popravkom K1292** (za SREDNJO in VISOKO veljajo številke na koncu razdelka; `tests/browser/perf.test.mjs`, šest mest, povprečje in največ): NIZKA 142 klicev (210), nespremenjeno, oglišča 439 (595) → 444 (598) tisoč. S povečavo 1,4 (`--h0`): SREDNJA 198 klicev (313), nespremenjeno, oglišča 558 (713) → 632 (778) tisoč; VISOKA (izmerjeno znova pri pregledu K1284) 225 (349) → 232 (353) klicev, oglišča 576 (804) → 736 (876) tisoč. Največ klicev je bilo na SREDNJI in VISOKI nad 300 že prej.
 
 **Brez vira (ocena)**: oblika posameznega izdanka in vrsta grma. Primerjave s fotografijami ni bilo, ker zbirka prostih fotografij iz te seje ni dosegljiva.
 
@@ -286,3 +288,13 @@ Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.
 **Golden**: ni osvežen; `browser/world.test.mjs` na Tatevu zato javi spremenjen svet (na `main` je zelen). Spremenjeni so drevesa, izdanki, sence ob tleh in lege živali (razporejajo se po drevesih; število je enako). Po združitvi je potreben `golden.yml`.
 
 **Pregled K1284, 29. 12. 2026**: na VISOKI je prva različica presegla mejo oglišč (šest mest: 921 tisoč; vsakih 150 m po progi: 934 tisoč na 4050 m). Več kot 110 m od ceste je zato na VISOKI dreves manj, krošnje pa so širše (največ 1,7-krat): 876 in 855 tisoč, slika na 4200 in 6400 m se spremeni za največ 0,03 %. NIZKA in SREDNJA sta enaki. Večje skupine dreves bi prihranile le 1–2 klica, oglišč pa bi bilo do 1039 tisoč.
+
+**Popravek K1292 in pregled K1296, 29. 12. 2026**: šest mest ni zajelo najtežjega odseka (5600–6900 m), kjer je bilo na SREDNJI in VISOKI do 1,2 milijona oglišč. SREDNJA in VISOKA imata zato pod drevesi redkejše in širše grmovje, več kot 60 m od ceste redkejša in širša drevesa (največ 1,95- oziroma 2,45-krat), preprostejše krošnje od 28 oziroma 15 m za ograjo in grobo senco grmovja; VISOKA ima večje skupine rastlin. NIZKA je enaka. Neodvisna meritev pregleda: avto postavljen na vsakih 25 m (287 mest), 21 nasprotnikov v koloni pred njim, kamera za avtom, povečava 1,4, sence; `main` → prej (K1284) → zdaj:
+
+| Stopnja | oglišča povprečno (tisoč) | oglišča največ (tisoč) | klici povprečno | klici največ |
+|---|---|---|---|---|
+| NIZKA | 434 → 442 → 442 | 618 → 622 → 622 | 155 → 155 → 155 | 245 → 244 → 244 |
+| SREDNJA | 541 → 618 → 509 | 961 → 1198 → 897 | 202 → 202 → 204 | 329 → 329 → 328 |
+| VISOKA | 546 → 681 → 542 | 904 → 1208 → 840 | 221 → 227 → 213 | 382 → 381 → 355 |
+
+Nad 900 tisoč oglišč ni nobeno mesto. Na VISOKI je na 9 od 287 mest (4475–4550 in 6850–7025 m) klicev za 11–16 več kot na `main`, skupaj tam največ 207; oddaljenega gozda, ki jih povzroči, na `main` tam ni. Slike: `docs/slike/tatev-videz2-k1292/`.
