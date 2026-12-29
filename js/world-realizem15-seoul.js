@@ -247,13 +247,13 @@
     /* ---- the platforms by the tower: level, at the mean height of the ground under each: they stand out of the slope below and run into it above ---- */
     st.platforms = 0; st.platformWall = 0;   // (platformWall: the highest wall, m)
     for (const [id, kind, pts0] of fr ? PLATFORMS : []) {
-      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.47, 0.41, 0.34], [0.58, 0.57, 0.54], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
+      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.45, 0.375, 0.29], [0.5, 0.49, 0.465], [0.36, 0.36, 0.37]][kind], wall = [0.52, 0.52, 0.51];
       if (pts.some(([x, z]) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 4; })) { st.skipped.push(id); continue; }
       let sum = 0, cnt = 0;
       for (let x = Math.min(...xs); x <= Math.max(...xs); x++) for (let z = Math.min(...zs); z <= Math.max(...zs); z++) if (inPoly(pts, x, z)) { sum += nrGround(x, z); cnt++; exclPush(x, z, 0.9); }
       const y = sum / cnt;
       const mx = xs.reduce((a, b) => a + b) / xs.length, mz = zs.reduce((a, b) => a + b) / zs.length, g = scen.get(mx, mz);
-      for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp(...t.map(k => [pts[k][0], y, pts[k][1]]), [top, top, top]);
+      for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) split(...t.map(k => pts[k]), 7, (...q) => g.triUp(...q.map(p => [p[0], y, p[1]]), q.map(p => { const v = 0.84 + 0.3 * API.NR.n3(p[0], p[1]); return top.map(c => c * v); })));   // (worn, not one flat sheet)
       for (let k = 0; k < pts.length; k++) {
         const a = pts[k], b = pts[(k + 1) % pts.length], l = len(a, b), n = Math.max(1, Math.ceil(l / 4)); if (l < 0.05) continue;
         const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, m = mid(a, b), sg = inPoly(pts, m[0] + nx * 0.05, m[1] + nz * 0.05) ? 20 : -20;   // (sg: towards the inside, which the wall faces away from)

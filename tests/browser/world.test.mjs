@@ -66,6 +66,8 @@ try {
       const W = Render.world, race = window.__game.race, Tr = race.track;
       World.update(W, 0, null);   // animated scenery (boats on the lake, water) to its pose at time 0, so the fingerprint does not depend on timing
       W.root.traverse(o => { if (o.isLOD) o.levels.forEach((l, q) => { l.object.visible = q === 0; }); });   // (each LOD on its near level: which one is shown depends on how far the car has driven, e.g. Savusavu's bushes)
+      W.root.traverse(o => { if (o.userData.sencaPoKadru) o.castShadow = true; });   // (Ghoufi picks its shadow casters anew in every frame, by the camera: all of them, so the fingerprint does not depend on timing)
+      W.root.traverse(o => { if (o.isInstancedMesh && o.userData.poKameri) { o.count = 0; o.visible = false; } });   // (Koror's forest: lists of the trees near the camera, made anew as it moves; the trees themselves are counted in the meshes they are taken from)
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };
       const u32 = (a) => {   // any array as 32-bit words

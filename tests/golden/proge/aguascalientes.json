@@ -1,7 +1,7 @@
 {
  "sim": {
   "aguascalientes/race/cs": {
-   "digest": "b0006a6b82e477f2f531f4dd",
+   "digest": "178de1f7ad3b75f121e50d35",
    "lead": 2453.9,
    "car0": [
     -107.55,
@@ -57,11 +57,11 @@
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "44b9550cf329d81e7b19e05a",
-   "lead": 4884.5,
+   "digest": "39b1de601a3edc2168df43ae",
+   "lead": 4884.6,
    "car0": [
-    -96.06,
-    -166.31
+    -96.33,
+    -167.64
    ],
    "cover": {
     "dmg": 1,
@@ -71,7 +71,7 @@
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "028d8ae720f2e79880b5cdee",
+   "digest": "170674b586e020988f267344",
    "lead": 4762.8,
    "car0": [
     21.95,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3ae00afea0d26c6fa0019af4"
+   "digest": "cf99018c8f877769926d7aad"
   },
   "aguascalientes/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3de6cb05f61292e7c1baa995"
+   "digest": "5391388300b456a51e085323"
   },
   "aguascalientes/cs/formula": {
    "finished": 13,
@@ -154,28 +154,28 @@
  "world": {
   "aguascalientes": {
    "meshes": 321,
-   "verts": 856215,
+   "verts": 869772,
    "instances": 1013,
    "props": 9,
    "crowd": 37,
-   "world": "9f25107a",
+   "world": "3fa80136",
    "propsHash": "28364756",
    "floor": "bbd1c4c5/2688",
    "groups": {
-    "-:MeshLambertMaterial": "1e9ede8f",
-    "agStik:MeshLambertMaterial": "6e882cc",
+    "-:MeshLambertMaterial": "e3447fa7",
+    "agStik:MeshLambertMaterial": "1839ee52",
     "agPas:MeshLambertMaterial": "966bf6ba",
-    "agTlak:MeshLambertMaterial": "ad14c96",
+    "agTlak:MeshLambertMaterial": "ffbac3b",
     "agSence:MeshLambertMaterial": "fe35cf79",
-    "agZaZidom:MeshLambertMaterial": "294bece8",
+    "agZaZidom:MeshLambertMaterial": "5170d66f",
     "agMrezaVrh:MeshLambertMaterial": "71f63258",
-    "rob:MeshLambertMaterial": "ede0a2a4",
+    "rob:MeshLambertMaterial": "bd0cb3f8",
     "agZaplate:MeshLambertMaterial": "23e5beb6",
     "crowd:MeshLambertMaterial": "d3094c34",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "rsFar:MeshBasicMaterial": "9c11f2a2",
     "flags:MeshLambertMaterial": "63e82034",
-    "ao:MeshBasicMaterial": "11325256",
+    "ao:MeshBasicMaterial": "9a21ff1b",
     "roadwear:MeshLambertMaterial": "8db0d3b1",
     "-:MeshBasicMaterial": "79418709",
     "brakeBoards:MeshLambertMaterial": "ddb1fa95",

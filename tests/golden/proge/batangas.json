@@ -15,7 +15,7 @@
    }
   },
   "batangas/demo/cs": {
-   "digest": "eaedd0b07b0e0f3b1bf20ed9",
+   "digest": "4b33f366d6307d5992991a26",
    "lead": 2295.8,
    "car0": [
     -342.54,
@@ -29,7 +29,7 @@
    }
   },
   "batangas/upg/cs": {
-   "digest": "59d13d8007651768275f082f",
+   "digest": "6897f111d0f762204ae751a8",
    "lead": 2279.5,
    "car0": [
     -308.39,
@@ -43,14 +43,14 @@
    }
   },
   "batangas/crash/cs": {
-   "digest": "8b026f0d39a152cab1e17bd1",
+   "digest": "1b4199cd11200ecf483aa230",
    "lead": 4915.1,
    "car0": [
-    -332.88,
-    113.73
+    -329.23,
+    101.37
    ],
    "cover": {
-    "dmg": 0.54,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
@@ -71,11 +71,11 @@
    }
   },
   "batangas/lm/cs": {
-   "digest": "c7f1f49837151fa52dac7a41",
-   "lead": 5985.1,
+   "digest": "25647be7a980e65378b43531",
+   "lead": 5984.7,
    "car0": [
-    -137.63,
-    -4.01
+    -158.37,
+    3.83
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "batangas/car/cs": {
-   "digest": "da552968996d24ab2ef0613a",
-   "lead": 5275.9,
+   "digest": "5855bb8bcd1e427d89c36243",
+   "lead": 5275.6,
    "car0": [
-    27.49,
-    -222.24
+    42.62,
+    -214.39
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 3,
+    "dmg": 0.51,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "fcc36aed027c25f8e8927548"
+   "digest": "2689132c661b31ec3fe0b562"
   },
   "batangas/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2c5d8c72657a00099a686c30"
+   "digest": "90b5db689f6e238fae9d355f"
   },
   "batangas/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ce897f40fbcd6873aae55f14"
+   "digest": "80a197334e174aa6b73604e4"
   },
   "batangas/cs/lm": {
    "finished": 13,
@@ -148,27 +148,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0d216ab836824a265009ece3"
+   "digest": "fb24cf374c46118bef698150"
   }
  },
  "world": {
   "batangas": {
    "meshes": 408,
-   "verts": 769618,
+   "verts": 767241,
    "instances": 8298,
    "props": 64,
    "crowd": 15,
-   "world": "10e0e652",
+   "world": "249be2ae",
    "propsHash": "48eae7a3",
    "floor": "62162e5f/7196",
    "groups": {
-    "-:MeshLambertMaterial": "f4f52b29",
-    "batangas run-off:MeshLambertMaterial": "b3493bd0",
-    "roadside-orchard:MeshLambertMaterial": "693fb56",
-    "batangas tyre tracks:MeshLambertMaterial": "68d8c93b",
-    "batangas service roads:MeshLambertMaterial": "b089c433",
-    "batangas dirt tracks:MeshLambertMaterial": "f5e55c43",
-    "batangas link:MeshLambertMaterial": "5fdfa5a4",
+    "-:MeshLambertMaterial": "b2d475e7",
+    "batangas run-off:MeshLambertMaterial": "1a05b5c5",
+    "roadside-orchard:MeshLambertMaterial": "42d182d4",
+    "batangas tyre tracks:MeshLambertMaterial": "26202e10",
+    "batangas service roads:MeshLambertMaterial": "1632599d",
+    "batangas dirt tracks:MeshLambertMaterial": "1918ae23",
+    "batangas link:MeshLambertMaterial": "eb080c4a",
     "batangas barrier foot:MeshLambertMaterial": "f8785d56",
     "batangas long grass:MeshLambertMaterial": "be8db82",
     "rsFar:MeshBasicMaterial": "f645b73b",
@@ -184,7 +184,7 @@
     "life:MeshLambertMaterial": "bbca675c",
     "people:MeshLambertMaterial": "5449966f",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "b081820d",
+    "standSteps:MeshLambertMaterial": "98a75751",
     "zaslon-okvir:MeshLambertMaterial": "e1e23b75",
     "zaslon-slika:MeshBasicMaterial": "95df7319"
    }

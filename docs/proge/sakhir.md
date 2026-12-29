@@ -213,6 +213,28 @@ Razpored krp, peska in obrabe ter videz garažnih vrat so **ocena**.
 - Obremenitev (844×390): NIZKA največ 212 klicev in 443,2 tisoč oglišč (krog 5: 212 in 441,9 tisoč), VISOKA 281 in 855,6 tisoč (krog 5: 281 in 854,3 tisoč); dodatna oglišča so garažna vrata. Čas slike na NIZKI z 22 avti se v meritvi ni podaljšal.
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
+## Krog 8 videza (28. 12. 2026)
+
+Slike vsakih 200 m suho, vsakih 400 m v dežju in ponoči, na dveh mestih jeseni in pozimi; deset najšibkejših mest popravljenih. Samo videz, vse v `js/world-sakhir.js`:
+
+1. **Jesen in zima:** pesek ni več oranžen (jesen) ali rožnat in rumen (zima), trate so zelene, palme niso porjavele; obrabljen rob asfalta se zato vidi v vseh letnih časih. Pozimi pada dež namesto snega (`noSnow`, `ownSeason`, kot Lombok; Sakhir leži na 26° severne širine). Oprijem pozimi ostane tak, kot ga določa igra.
+2. **Trate** (400, 1800, 2600, 4600, 5000 m): brez peščenih valov čez travo.
+3. **Parkirišča in star asfalt** (800, 1800, 2600, 4600 m): brez valov čez asfalt.
+4. **Pesek:** valovi so v krpah in mehkejši, vmes je poravnan; prej enakomerni po vsej progi.
+5. **4600 m desno:** svetlih lis ob robu trate ni več.
+6. **Kraki servisnih cest pri vratih** (800, 1200, 1400, 2600, 3200 m): na robovih napihan pesek namesto ravne črte.
+7. **Stara postavitev pri 1600 m levo:** asfalt je zbledel, z nepravilnim peščenim robom; prej temna ploskev s trdim robom.
+8. **Servisne ceste čez trate in parkirišča** (4600 m): ožji peščeni pas ob robu.
+9. **Parkirišče pri 4600 m levo:** robovi stare postavitve se zlijejo s podlago.
+10. **Ploščad pri 200 m desno:** brez valovitih madežev.
+
+Razpored peska, bledenja in valov je **ocena**; Wikimedia Commons je zavrnil poizvedbe (preveč zahtev), zato fotografije z odprto licenco niso bile pregledane.
+
+- Nespremenjeno: pas ob progi (671), sedeži (670), prod v 4. ovinku, trasa, višine, trki in oprijem. Ponoči in v dežju je razlika majhna.
+- Obremenitev (844×390, povečava 1,4, šest mest kroga; enako prej in potem): NIZKA največ 197 klicev in 474 tisoč oglišč; VISOKA (1600×900) 289 in 880 tisoč. Čas sličice enak na obeh stopnjah (štiri mesta, razlika do 1,2 odstotka v obe smeri).
+- **Ostaja:** pri 4600 m desno se en krak konča s trdim vogalom na trati. V skupnih datotekah poleg že zapisanega (kroga 6 in 7) še `js/vzmetenje.js`: na Sakhirju ima vse zunaj ceste za pesek, tudi trate in parkirišča (tu omiljeno v lastnem senčilniku).
+- Slike prej in potem: veja `slike/sakhir-2812`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
@@ -226,7 +248,7 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Lega:** puščava v južnem delu otoka Bahrajn pri Sakhirju, jugozahodno od Maname (OSM). Cilj na 7,8 m nad morjem, krog med 8 in 23 m (Copernicus DEM GLO-30, `SK_H`).
 - **Relief:** nizka, valovita planota; v igri nizki grebeni na obzorju (`def.far`, DEM) in kotanja s klancema 4. in 13. ovinka (DEM).
 - **Tla:** odprta puščava, pesek in kamenje (ESA WorldCover 2021: razred golih tal, razred 2 v `lc`); zelene trate samo ob tribunah, stavbah in ribnikih (WorldCover, OSM).
-- **Vreme:** `rainP` 0,05 in brez snega (že na `main`, nespremenjeno).
+- **Vreme:** `rainP` 0,05 in brez snega (sneg je v igri pozimi vseeno padal do kroga 8 videza).
 - **Rastje:** zunaj zasajenih površin golo ali redko poraslo (WorldCover; od kroga 4 videza z redkimi nizkimi grmi); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
 - **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
 - **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji je urejena 25. 12. 2026 (razdelek »Posodobitev«); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).

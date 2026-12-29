@@ -15,7 +15,7 @@
    }
   },
   "sepang/demo/cs": {
-   "digest": "97ca7d639e0e3865e75b64a0",
+   "digest": "af6a113793cfb1de66bc7df7",
    "lead": 2511.5,
    "car0": [
     478.05,
@@ -29,7 +29,7 @@
    }
   },
   "sepang/upg/cs": {
-   "digest": "de53da4436d296d0fd7b5890",
+   "digest": "6aaa2fd1784fa6c32d8e25d4",
    "lead": 2540.5,
    "car0": [
     497.72,
@@ -85,16 +85,16 @@
    }
   },
   "sepang/car/cs": {
-   "digest": "90af2f2c47e97b138d648c3f",
+   "digest": "fafbf9b29d9baca6c07c4016",
    "lead": 8617.1,
    "car0": [
-    -77.41,
-    -430.44
+    -144.34,
+    -464.35
    ],
    "cover": {
-    "dmg": 0.56,
-    "loose": 1,
-    "rescues": 0,
+    "dmg": 0.96,
+    "loose": 3,
+    "rescues": 1,
     "repairs": 1
    }
   }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cc02e9c875f356d2dc6a24bf"
+   "digest": "12b74841efb59dc6487fbcfd"
   },
   "sepang/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d8fd3fd463d0b66e0340b040"
+   "digest": "2fa7fe47b67ee103c8e9c8dd"
   },
   "sepang/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f0dcd7a54ef1a38c6d7a65d7"
+   "digest": "d67ba3c9e905c82e7c9a2792"
   },
   "sepang/cs/lm": {
    "finished": 13,
@@ -148,28 +148,27 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "944a2bf9c68c41831e3d38f5"
+   "digest": "705f7eb011de839b6eea0eb0"
   }
  },
  "world": {
   "sepang": {
-   "meshes": 637,
-   "verts": 1198949,
+   "meshes": 605,
+   "verts": 1128966,
    "instances": 7454,
    "props": 90,
    "crowd": 156,
-   "world": "cd9afe27",
+   "world": "9bcff08a",
    "propsHash": "9ed2cc39",
    "floor": "d6e544bf/11060",
    "groups": {
-    "-:MeshLambertMaterial": "15581874",
+    "-:MeshLambertMaterial": "2ed10a03",
     "sepang service roads:MeshLambertMaterial": "e4504993",
-    "sepang link roads:MeshLambertMaterial": "2f486403",
+    "sepang link roads:MeshLambertMaterial": "cf307f3b",
     "sepang fences:MeshLambertMaterial": "f31ac0a0",
-    "sepang walls:MeshLambertMaterial": "a9d9cb36",
-    "rob:MeshLambertMaterial": "1c7466af",
+    "sepang walls:MeshLambertMaterial": "fef3de6e",
     "sepang pools:ShaderMaterial": "ffe3d6e6",
-    "sepang roadside:MeshLambertMaterial": "eb93cb6d",
+    "sepang roadside:MeshLambertMaterial": "82568d68",
     "crowd:MeshLambertMaterial": "980444a",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "f476e197",
@@ -180,7 +179,7 @@
     "brakeBoards:MeshLambertMaterial": "50a11e8",
     "people:MeshLambertMaterial": "1df06569",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "188580ef",
+    "standSteps:MeshLambertMaterial": "46576ec5",
     "zaslon-okvir:MeshLambertMaterial": "4665a8da",
     "zaslon-slika:MeshBasicMaterial": "4e5cc473"
    }

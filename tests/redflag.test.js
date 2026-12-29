@@ -151,7 +151,7 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
   Math.random = seeded(3);
   const T = track('marrakesh'), r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flags: true, damage: 2 });
   r.start();
-  let k = 0, t = 0; const step = () => { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT); t += DT; };
+  let k = 0, t = 0; const step = () => { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); if (r.player.stuckT > 3) r.rescue(r.player); r.step(DT); t += DT; };   // (the player's autopilot stuck: rescued, as in run() above; the rivals the race itself rescues)
   while (t < 42) step();
   const A = r.order[0], Z = r.order.filter(c => !c.isPlayer).pop(), hw = Z.m.wid / 2;
   let at = null;   // (the first such spot 150 m or more ahead of the leader: its middle under 2.6 m from the racing line, at most 0.7 m of it on the asphalt)
