@@ -60,7 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zasluge: manjkajoči viri prog (`docs/zasluge/`) | partyslo | `docs/zasluge-partyslo-2412` | brez PR | Čaka prevzem v zbirno (24. 12.). |
 | Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | Pregled DA (24. 12.). |
 | Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
-| Demo proge: Monaco, Pikes Peak (prednost, uporabnik 24. 12.) | jure.kopac26 | `osvezi/monaco-2712` | #2395 | Pikes je na `main` (#2396). Novi Monaco je uporabnik potrdil 27. 12. (691 A, 692 A), golden je osvežen, čaka zelen CI. |
+| Monaco kot običajna proga (uporabnik 28. 12.: »Monaco gre v igro«) | jure.kopac26 | `proge/monaco-prava-2812` | brez PR | Oddano; čaka na `golden.yml` z `odmrzni=monaco`. Demo: Pikes (#2396) in novi Monaco (#2395) sta na `main`. |
 | Makadam s 3D reliefom na vseh makadamskih cestah (uporabnik 24. 12.) | jure.kopac26 | `proge/makadam-relief*-2412` | brez PR | V delu (24. 12.). |
 | Skupine gledalcev na gorskih progah (osvežitev #785) | partyslo | `ljudje/skupine-dejavnosti-2412` | brez PR | V delu (24. 12.). |
 | Notranjosti pri odprtih vratih (K176–K178) | biketraveler | `grafika/notranjost-*-2412` | brez PR | V delu (24. 12.); sveženj 3 (K178, 13 vozil) je na `main`. |

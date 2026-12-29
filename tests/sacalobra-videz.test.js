@@ -93,5 +93,14 @@ check('the steep ground\'s beds: every ground material once, its shader whole, o
 const CB = ctx.World.api.chaseBt;
 check('no straw pyramid is left: the clumps and the tussocks are blades, and the hooks of the shared tufts are given back', st.clumps > 100 && st.grass > 0 && (!CB || (!CB.mehka && !CB.snop && !CB.bush)), `${st.clumps} clumps, ${st.grass} tussock meshes`);
 
+// round 8 (open photographs): the walls are irregular rubble, the bushes and crowns leaves, the ground on the slopes broken karst with loose stones
+const wallMats = new Set(own.map(m => m.material)), wallPic = new Set([...wallMats].map(q => q.map)), W8 = [...wallPic][0], img = W8 && W8.image;
+const spread = (d, o) => { let a = 0, b = 0, k = 0; for (let i = o; i < d.length; i += 4) { a += d[i]; b += d[i] * d[i]; k++; } return Math.sqrt(Math.max(0, b / k - (a / k) ** 2)) / 255; };
+check('round 8: every wall and parapet of the road wears the rubble picture, one for all', st.masonry > 0 && wallMats.size >= st.masonry && [...wallMats].filter(q => q.map && q.map.isDataTexture).length === st.masonry && img && img.width <= 512 && W8.generateMipmaps && spread(img.data, 0) > 0.04, `${st.masonry} of ${wallMats.size} materials, ${img && img.width} × ${img && img.height}`);
+const src = [...zr].map(q => { const sh = { uniforms: {}, vertexShader: LB.vertexShader, fragmentShader: LB.fragmentShader }; q.onBeforeCompile(sh, {}); return [q.customProgramCacheKey(), sh]; }), cut = ([, s]) => /zrK\.z \* zrK\.w > [^;]*discard/.test(s.fragmentShader), leafy = src.filter(cut), bare = src.filter(q => !cut(q));
+check('round 8: the crowns\' picture is chosen in the pixel (round shapes would smear it), their cut outline has its own program', leafy.length > 0 && bare.length > 0 && leafy.every(([k, s]) => k.includes('zrno|k|') && s.vertexShader.includes('varying vec3 zrV;') && s.fragmentShader.includes('varying vec3 zrV;')) && bare.every(([k, s]) => !k.includes('zrno|k|') && !s.fragmentShader.includes('zrV')) && spread(D, 2) > 0.08, `${leafy.length} with leaves, ${bare.length} stone`);
+const kb = [...plT][0], ki = kb.image; let hit8 = 0; for (let i = 3; i < ki.data.length; i += 4) if (ki.data[i] > 128) hit8++;
+check('round 8: the karst\'s picture is small, broken, with loose stones only here and there', ki.width * ki.height <= 512 * 256 && kb.generateMipmaps && spread(ki.data, 0) > 0.05 && hit8 > 0 && hit8 < ki.width * ki.height * 0.4, `${ki.width} × ${ki.height}, ${(100 * hit8 / ki.width / ki.height).toFixed(0)} % stones`);
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

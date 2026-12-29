@@ -720,7 +720,7 @@ const World = (function () {
     return res;
   }
   // the circuits of the generic builder (Bakreni gozd already has plenty: a light top-up there). Skipped: excluded spots, uneven ground,
-  // the Monaco tunnel and the inside of the Fairmont hairpin (a planted island), the pit lane
+  // the Monaco tunnel and the inside of the grand hairpin (a planted island), the pit lane
   const RP_THEME = {
     lake:      { post: [64, 80], postEdge: [1.0, 1.6], exits: 3, apexes: 0, wallEdge: [2.5, 3.0], stacks: [5, 7], rows2: 0.4 },
     city:      { post: [80, 100], postEdge: [0.9, 1.4], exits: 2, apexes: 0, wallEdge: [2.3, 2.8], stacks: [5, 7], rows2: 0.3 },
@@ -782,7 +782,7 @@ const World = (function () {
       return { f, on }; };
     let exM = null;
     if (THEME === 'monaco') {   // Monaco: the ground mesh itself (steep where it drops to the harbour and into the terrace cut into the verge of the
-      // Fairmont's high road in, MC_TER), and the planter on the hairpin's island (24-sided, top yr + 0.6, in a kerb ring 0.9 m wide)
+      // the grand hairpin's high road in, MC_TER), and the planter on the hairpin's island (24-sided, top yr + 0.6, in a kerb ring 0.9 m wide)
       const I = island, yr = I && T.hy ? T.hy[I.i] : 0, sg = TAU / 24, c24 = Math.cos(sg / 2);
       const planter = (x, z) => { if (!I) return -1e9; const dx = x - I.cx, dz = z - I.cz, r = Math.hypot(dx, dz); if (r > I.rI + 1) return -1e9;
         let a = Math.atan2(dz, dx); a -= (Math.floor(a / sg) + 0.5) * sg; const re = r * Math.cos(a) / c24;
@@ -911,7 +911,7 @@ const World = (function () {
     return L;
   }
   let MC_V = null;   // Monaco: MC_V(i, side) = how far out the drawn verge reaches at sample i (set per build)
-  let MC_TER = null;   // terrace under the Fairmont hairpin's retaining wall (set per build)
+  let MC_TER = null;   // terrace under the grand hairpin's retaining wall (set per build)
   function inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
   function polyDist(poly, x, z) { let d = 1e9; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const ax = poly[j][0], az = poly[j][1], vx = poly[i][0] - ax, vz = poly[i][1] - az, l2 = vx * vx + vz * vz || 1; const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; }
 
@@ -1078,7 +1078,7 @@ const World = (function () {
       const e = Math.min(x - r.x0, r.x1 - x, z - r.z0, r.z1 - z);
       h = Math.max(h, r.h * sstep(-4, 20, e));
     }
-    // below the Fairmont hairpin's retaining wall: a terrace at the level of the road out, so the high road in stands on a real stone wall
+    // below the grand hairpin's retaining wall: a terrace at the level of the road out, so the high road in stands on a real stone wall
     if (MC_TER && Math.hypot(x - MC_TER.x, z - MC_TER.z) < MC_TER.r) h = Math.min(h, MC_TER.h);
     return h;
   }
@@ -1516,7 +1516,7 @@ const World = (function () {
     const B = { minX: minX - 170, maxX: maxX + 170, minZ: minZ - 170, maxZ: maxZ + 170 };
     out.bounds = B;
     MF = null; MC_TER = null; MC_V = null;
-    if (THEME === 'monaco') {   // the Fairmont hairpin: sharpest bend around lap fraction 0.39 (from the start line)
+    if (THEME === 'monaco') {   // the grand hairpin: sharpest bend around lap fraction 0.39 (from the start line)
       const s0h = (T.startS + (MCD ? 0.3817 : 0.389) * T.len) % T.len, sp = MCD ? 40 : 20; let ia = T.idx(s0h), bk = 0;   // (MCD: the mapped axis, the hairpin's apex 1264 m after the line)
       for (let d = -sp; d <= sp; d += 2) { const i = T.idx(s0h + d); if (Math.abs(T.k[i]) > bk) { bk = Math.abs(T.k[i]); ia = i; } }
       const iIn = T.idx(ia * T.ds - 34), iOut = T.idx(ia * T.ds + 34), mx = (T.px[iIn] + T.px[iOut]) / 2, mz = (T.pz[iIn] + T.pz[iOut]) / 2;
@@ -1823,7 +1823,7 @@ const World = (function () {
           if (side > 0) return !!foPit(i);                                                  // the pit wall is a bare rail
           return (d > -110 && d < -19) || (st2 && d > st2[0] - 4 && d < st2[1] + 4); };      // the stands carry their own catch fence
     }
-    if (THEME === 'monaco') {   // Fairmont hairpin: the inside is a planted island ringed by kerbs, not a barrier
+    if (THEME === 'monaco') {   // the grand hairpin: the inside is a planted island ringed by kerbs, not a barrier
       const bi = MC_TER ? MC_TER.apex : 0;
       const k = T.k[bi], Rr = 1 / Math.max(1e-3, Math.abs(k)), sg = k > 0 ? 1 : -1, cx = T.px[bi] + T.nx[bi] * sg * Rr, cz = T.pz[bi] + T.nz[bi] * sg * Rr;
       const rI = clamp(Rr - w - 0.9, 2.5, 9);
@@ -3467,7 +3467,7 @@ const World = (function () {
         box(g, x, y0 + 24, z, 58.4, 0.8, 32.4, 0.15, [0.85, 0.76, 0.7], [0.45, 0.45, 0.5]); ico(g, x + 10, y0 + 25, z, 6, 0.55, [0.62, 0.76, 0.82], R, 0); excl.push({ x, z, r: 36 }); }
       for (let k = 0; k < 44; k++) { const x = 660 + R() * 163, z = -296 + R() * 62; if (clearance(x, z) > 4 && !excluded(x, z) && !nearStand(x, z, 3.5)) (R() < 0.6 ? palm(x, z, 7 + R() * 4) : ico(scen.get(x, z), x, gH(x, z) + 3, z, 2.6 + R(), 1, vary([0.24, 0.45, 0.2], R, 0.15), R, 0.2)); }   // Boulingrins gardens
       for (const [fx, fz] of [[709.1, -227.4], [758.1, -237.2], [807.1, -247.0], [679.7, -204.5]]) if (clearance(fx, fz) > 3) flag(fx, fz, 9);
-      // ---- the Fairmont hotel above the hairpin, built over the tunnel; fades with the tunnel roof when you are inside ----
+      // ---- the big hotel above the hairpin, built over the tunnel; fades with the tunnel roof when you are inside ----
       { const [x, z] = [973.8, -103.2], rot = Math.atan2(114, -142), L = 150, D = 72, y0 = 16, H = 24, cr = Math.cos(rot), sr = Math.sin(rot);
         box(tun, x, y0, z, L, H, D, rot, [0.94, 0.93, 0.9], [0.8, 0.8, 0.8]);
         for (let f = 1; f < 7; f++) box(tun, x, y0 + f * 3.4 - 1.2, z, L + 0.3, 1.1, D + 0.3, rot, [0.25, 0.3, 0.38]);          // window bands
@@ -3589,7 +3589,7 @@ const World = (function () {
         const tip = at(1); seg(g, tip, [tip[0], tip[1] - 9, tip[2]], 0.08, [0.15, 0.15, 0.15]); box(g, tip[0], tip[1] - 10.3, tip[2], 1.1, 1.2, 1.6, rot, [0.12, 0.12, 0.14]);
         excl.push({ x, z, r: 9 }); };
       const sAt = (x, z) => { let bi = 0, bd = 1e9; for (let i = 0; i < T.N; i++) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < bd) { bd = d; bi = i; } } return bi * T.ds; };
-      // Fairmont hairpin island (from the photo): low stone planter, green shrubs and small palms, red/white kerb ring flush with the road
+      // the grand hairpin island (from the photo): low stone planter, green shrubs and small palms, red/white kerb ring flush with the road
       if (MC_ISLAND) { const { cx, cz, rI } = MC_ISLAND, g = scen.get(cx, cz), y = gH(cx, cz), yr = HYi(MC_ISLAND.i);
         for (let q = 0; q < 24; q++) { const a0 = q / 24 * TAU, a1 = (q + 1) / 24 * TAU, P = (a, r, yy) => [cx + Math.cos(a) * r, yy, cz + Math.sin(a) * r], c2 = q % 2 ? [0.96, 0.96, 0.96] : [0.86, 0.12, 0.14];
           g.quadO(P(a0, rI + 0.9, yr + 0.05), P(a1, rI + 0.9, yr + 0.05), P(a1, rI, yr + 0.16), P(a0, rI, yr + 0.16), c2, [cx, yr - 3, cz]); }
@@ -3861,7 +3861,7 @@ const World = (function () {
   //   multiplied over whatever lies under them) < 2 the live tyre marks (Render's Skids; a road surface over the track's height lifts them:
   //   world.markLift, Detroit) < 4 and up: smoke, dust, particles (Longford's puffs, Spa's smoke, Render's particles), over the road and the
   //   marks behind them. Anything transparent that does not write depth and can stand in front of the road belongs above 2, never at 0.
-  const ROAD_WEAR = { monaco: 0.75, city: 0.75 };   // how worn the road is, per theme (else a modern circuit's: 0.3, an open road's: 0.8; the real tracks' own: roadWear in js/tracks/<id>.js)
+  const ROAD_WEAR = { city: 0.75 };   // how worn the road is, per theme (else a modern circuit's: 0.3, an open road's: 0.8; the real tracks' own: roadWear in js/tracks/<id>.js)
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.roadWear != null && d.theme != null && ROAD_WEAR[d.theme] == null) ROAD_WEAR[d.theme] = d.roadWear;   // (the real tracks' own: def.roadWear in js/tracks/<id>.js, tools/razdeli-proge.mjs)
   function roadWear(o, tex) {
     if ((T.def.roadSurface === 'makadam' && !(T.def.wearPaved && T.pavedAt)) || THEME === 'pikes' || !T.rl || !tex.wear) return;   // (Pikes Peak's road has its own cracks and patches; a gravel road with def.wearPaved: only its asphalt worn)
@@ -4249,7 +4249,7 @@ const World = (function () {
      stack in a board's way goes. A board on the verge is itself knockable (Core 'bboard'): hit, it tips over and lies in the grass, still
      drawn in this mesh (Render moves its vertices). ---- */
   let BB_ATL = null;
-  const BB_NUM = [300, 200, 100, 150, 50], BB_CLASSIC = { monaco: 1 }, BB_BACK = [0.6, 0.62, 0.64];
+  const BB_NUM = [300, 200, 100, 150, 50], BB_CLASSIC = {}, BB_BACK = [0.6, 0.62, 0.64];
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.bbClassic != null && d.theme != null && BB_CLASSIC[d.theme] == null) BB_CLASSIC[d.theme] = d.bbClassic;   // (the real tracks' own: def.bbClassic in js/tracks/<id>.js, tools/razdeli-proge.mjs)
   function bbAtlas() {   // 512 x 256: the plates 96 x 72 (row 0 blue with white numbers, row 1 white with black: 300, 200, 100, 150, 50); a white patch
     if (BB_ATL) return BB_ATL;

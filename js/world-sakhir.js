@@ -131,7 +131,9 @@
       sh.uniforms.uSkAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+      // (skVz: how much of the drawn relief, js/vzmetenje.js's sand waves (its uVzK, on the same place's own light and shade), shows here: next to none on the lawns and the car parks, which are
+      // level, and on the sand in patches some tens of metres across, the rest of it graded smooth. In low detail there is no relief, the word is not used then)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nfloat skVz = 1.0;\n#define uVzK (uVzK * skVz)\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           vec3 base = vColor * uSkAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(60.0, 150.0, vSkD);
@@ -159,6 +161,7 @@
             pa = mix(pa, diffuse * pes * (0.94 + 0.12 * n2), smoothstep(0.42, 0.85, vet * 0.45 + n1 * 0.55) * (0.3 + 0.35 * n2));
             sc = mix(sc, pa, par);
           }
+          skVz = mix(mix(0.22, 0.8, smoothstep(0.42, 0.66, n1)) * (1.0 - 0.85 * par), 0.1, smoothstep(0.02, 0.3, gz));
           diffuseColor.rgb = mix(sc, gc, gg);
         }`.replace(/SK_PES/g, skPes()));
     };
@@ -204,17 +207,19 @@
         {
           float rob = min(vSkR.x, vSkR.y), n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
           // (how far in the sand reaches: from a bare 0.4 m to 2.8 m, over some 10-25 m of the road, each side its own; thinning out evenly, the fine noise only in the thin of it)
-          float p = 0.0;
-          if (rob < 2.8) { float sr = step(vSkR.x, vSkR.y) * 37.0, sir = 0.4 + 2.4 * smoothstep(0.28, 0.66, skNoise(vSkW * 0.05 + 5.0 + sr) * 0.65 + skNoise(vSkW * 0.14 + 31.0 + sr) * 0.35); p = 1.0 - clamp(rob / sir, 0.0, 1.0); }   // (further in there is none: not worked out there)
+          // (on a lawn or a car park less than half of that: no pale sand band between the road and the grass; the other layouts' wide asphalt, no longer driven on, twice as far)
+          float sirok = 1.0 - smoothstep(0.01, 0.05, vColor.r - vColor.b), tr = max(smoothstep(0.0, 0.05, vSkT.g - max(vSkT.r, vSkT.b)), smoothstep(0.84, 0.91, vSkT.b / max(vSkT.r, 0.01)));   // (sirok: that asphalt, by its cooler grey)
+          float p = 0.0, rmx = 2.8 + 3.4 * sirok;
+          if (rob < rmx) { float sr = step(vSkR.x, vSkR.y) * 37.0, sir = 0.4 + 2.4 * smoothstep(0.28, 0.66, skNoise(vSkW * 0.05 + 5.0 + sr) * 0.65 + skNoise(vSkW * 0.14 + 31.0 + sr) * 0.35); sir *= (1.0 - 0.65 * tr) * (1.0 + 1.2 * sirok); p = 1.0 - clamp(rob / sir, 0.0, 1.0); }   // (further in there is none: not worked out there)
           float s = 0.95 * clamp(p * p * (1.6 - 0.6 * p) + (n1 * 0.4 + n2 * 0.6 - 0.5) * 1.3 * p * (1.0 - p), 0.0, 1.0), tl = 0.75 * (1.0 - smoothstep(0.15, 0.9, rob));   // (at the very edge the ground's own colour there, so a lawn or dark grit has no bright rim)
           s = max(s, smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45);
           s = max(s, 0.05 + 0.13 * n1);
           float dn = mix(1.0, 0.9 + 0.2 * skNoise(vSkW * 9.3), 1.0 - smoothstep(20.0, 70.0, vSkD));
-          float sirok = 1.0 - smoothstep(0.01, 0.05, vColor.r - vColor.b);   // (the other layouts' wide asphalt, by its cooler grey: laid in three strips, their joints, bleached and worn patches, sand in long drifts down the wind)
+          // (the other layouts' wide asphalt: laid in three strips, their joints, bleached and worn patches, sand in long drifts down the wind)
           if (sirok > 0.0) {
             float u = vUv.x * 4.0 / 4.33, w = vUv.y * 4.0 / 60.0 + skHash(vec2(floor(u), 7.0)), dj = min(abs(fract(u + 0.5) - 0.5) * 4.33, abs(fract(w + 0.5) - 0.5) * 60.0), sw = 0.03 + 0.0012 * vSkD;
             float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 0.45 + n2 * 0.7, dot(vSkW, vec2(0.83, 0.55)) * 0.07 + n1 * 0.8));
-            vec3 a = diffuseColor.rgb * (0.92 + 0.14 * skHash(vec2(floor(u), floor(w)))) * (0.84 + 0.3 * n3) * (1.0 - 0.12 * smoothstep(0.55, 0.75, n1));
+            vec3 a = diffuseColor.rgb * (0.92 + 0.14 * skHash(vec2(floor(u), floor(w)))) * (0.96 + 0.32 * n3) * vec3(1.05, 1.02, 0.96) * (1.0 - 0.12 * smoothstep(0.55, 0.75, n1));
             a *= 1.0 - 0.24 * (1.0 - smoothstep(sw * 0.5, sw * 1.6, dj)) * (1.0 - smoothstep(35.0, 120.0, vSkD));
             diffuseColor.rgb = mix(diffuseColor.rgb, a, sirok); s = max(s, sirok * smoothstep(0.42, 0.84, vet * 0.45 + n3 * 0.2 + n1 * 0.35) * (0.3 + 0.35 * n2));
           }
@@ -334,13 +339,20 @@
     // the side roads' strips through the gates (World.cesta.stranske's, the smaller of the asphalts found above): the dust and the thin drifts of the service roads they
     // go on into (skNanos), so the one does not change its colour at the other
     for (const [m, l] of by) if (l !== naj) {
+      // (skRb: metres to the strip's left and right edge: World.cesta.stranske lays it in rows of five, from edge to edge; sand blown in over both, ragged, as on the service roads)
+      for (const o of l) {
+        const P = o.geometry.attributes.position, A = new Float32Array(P.count * 2).fill(9);
+        if (P.count % 5 === 0) for (let v = 0; v < P.count; v++) { const a = v - v % 5, x = P.getX(v), z = P.getZ(v); A[v * 2] = Math.hypot(x - P.getX(a), z - P.getZ(a)); A[v * 2 + 1] = Math.hypot(x - P.getX(a + 4), z - P.getZ(a + 4)); }
+        o.geometry.setAttribute('skRb', new THREE.BufferAttribute(A, 2));
+      }
       m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;')
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRb; varying vec2 vSkRb; varying vec2 vSkW; varying float vSkD;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkRb = skRb;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkRb;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
-          float s = max(smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45, 0.05 + 0.13 * n1 + 0.16 * smoothstep(0.45, 0.8, n1 * 0.5 + n2 * 0.5));
+          float s = max(smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45, 0.05 + 0.13 * n1 + 0.16 * smoothstep(0.45, 0.8, n1 * 0.5 + n2 * 0.5)), rob = min(vSkRb.x, vSkRb.y);
+          s = max(s, 0.95 * (1.0 - smoothstep(0.1, 0.5 + 2.2 * n1 * n1 + 0.5 * n3, rob + (n2 - 0.5) * 0.7)));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES), s);
         }`.replace('SK_PES', skPes()));
       };
@@ -885,6 +897,9 @@
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race); }; }
     if (out) { skIzletne(out, tex); skSledi(out, tex); skOgraje(out); }
+    // Bahrain at 26° N, by the sea: no snow and no autumn leaves. As built in every season, in winter the rain (js/render.js: snowy()), as js/world-lombok.js; without it the
+    // season's colours for grass and leaves fell on the sand: orange in autumn, pink and yellow in winter, and the worn edge of the road was lost in them
+    if (out) { out.noSnow = true; out.ownSeason = true; }
     if (out && SK_CROWD.length) out.crowdPts = Float32Array.from([...(out.crowdPts || []), ...SK_CROWD]);
     return out;
   });

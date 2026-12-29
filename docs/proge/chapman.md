@@ -135,6 +135,22 @@ Okolica:
     - **Rastline brez lege**: nad najvišjo polico je kakšna rastlina dobila neveljavno lego (NaN); njen kos se je zato risal od povsod. Popravljeno, `tests/browser/realizem3.test.mjs` zdaj to preverja za vse ponavljajoče se stvari proge.
     - Trasa, višine, širina, ograje in fizika so enaki.
     - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), valovit konec stranske ceste z oranžno rjavim robom (2900 m), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje. Na telefonu ni izmerjeno.
+  - **Enajsti vnos: 9. krog videza** (28. 12. 2026; samo risanje, samo `js/world-chapman.js`; pari prej/potem iz kamere za avtom: veja `slike/chapman-2812`). Pregledana je vsa proga na 200 m podnevi, na 400 m v dežju in ponoči; popravljena najšibkejša mesta:
+    1. **Mostiček** (1605–1615 m): rob vozišča je peščen gramoz kot drugod ob cesti, beton je samo še pod zidcem.
+    2. **Bankina** prehaja v travo mehkeje in neenakomerno.
+    3. **Krpe v asfaltu** so različno sive in manj izstopajo.
+    4. **Stranske ceste** (2900 m) so brez rjave obrobe, konec je neraven in mehkejši.
+    5. **Police peščenjaka** (3400, 4400, 4600 m) so zgoraj kamnite namesto ravno zelene.
+    6. **Granitne police**: rastline samo tu in tam, večinoma trstičje (restio), vkopane v skalo.
+    7. **Preproga grmov** ima manj nasičene barve.
+    8. **Grmi na strmini** (3600 m) so vkopani in bledejši.
+    9. **Lovilne mreže** so sive kot pocinkana žica; **pinije** imajo manj živo zelene krošnje in bolj siva debla.
+    10. **Noč**: mesečina je manj modra in malo šibkejša.
+    - **Kako**: bledejša pinija ni bila več dovolj zelena, da bi jo skupna koda (`treeGeo` v `js/world.js`) štela za drevo, zato bi se pinije ob cesti premaknile; oblika drevesa ima zdaj svojo višino (`userData.treeH`), pinij je enako (5711) in stojijo na istih mestih.
+    - **Meritve**, nizka (`perf.test.mjs`, prej → potem): 160 → 160 klicev, 481 → 478 tisoč oglišč na sliko; JS 1,99–2,93 → 2,03–2,40 ms na sliko (po trije zagoni; razlika je v šumu). Na telefonu ni izmerjeno.
+    - Trasa, višine, širina, ograje in fizika so enaki.
+    - **Viri**: primerjava z opisi v tem dokumentu; fotografij z odprto licenco v tem krogu ni bilo mogoče dobiti, zato barve niso preverjene s sliko kraja.
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m); temno obrobljene zanke razpok v asfaltu in narisane razpoke na granitu so v skupni kodi (`js/world-cesta.js`, `js/world-realizem3.js`).
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
