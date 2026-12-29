@@ -184,9 +184,9 @@
  "santoantao": {
   "calls": 144,
   "maxCalls": 164,
-  "kverts": 467,
+  "kverts": 468,
   "maxKverts": 635,
-  "jsMs": 1.79
+  "jsMs": 2.47
  },
  "gudauri": {
   "calls": 131,
@@ -203,11 +203,11 @@
   "jsMs": 1.12
  },
  "medeu": {
-  "calls": 164,
+  "calls": 162,
   "maxCalls": 223,
-  "kverts": 544,
+  "kverts": 542,
   "maxKverts": 677,
-  "jsMs": 1.75
+  "jsMs": 1.5
  },
  "ella": {
   "calls": 171,
@@ -324,9 +324,9 @@
  "cusco": {
   "calls": 129,
   "maxCalls": 140,
-  "kverts": 496,
+  "kverts": 497,
   "maxKverts": 592,
-  "jsMs": 1.74
+  "jsMs": 1.77
  },
  "mombasa": {
   "calls": 142,
@@ -392,11 +392,11 @@
   "jsMs": 2.03
  },
  "aguascalientes": {
-  "calls": 177,
+  "calls": 179,
   "maxCalls": 203,
-  "kverts": 569,
-  "maxKverts": 719,
-  "jsMs": 1.45
+  "kverts": 578,
+  "maxKverts": 728,
+  "jsMs": 1.88
  },
  "koli": {
   "calls": 146,
