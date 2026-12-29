@@ -22,6 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Vaoala',
     roadWear: 1.2,
     id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     desc: 'Vaoala na otoku Upolu na Samoi: 1,9 km ceste čez otok južno od Apie, od vasi Letava skozi Vaoalo in tropski deževni gozd do Tiapapate, ves čas navkreber (do 12 %) in skozi ostre ovinke. Levi promet.',
     en: { name: 'Vaoala, Samoa', desc: 'Vaoala on the island of Upolu in Samoa: 1.9 km of the cross-island road south of Apia, from the village of Letava through Vaoala and the tropical rain forest up to Tiapapata, uphill all the way (up to 12 %) and through tight bends. Left-hand traffic.', escTo: 'To Tiapapata' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,

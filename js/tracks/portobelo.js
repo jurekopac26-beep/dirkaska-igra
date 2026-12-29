@@ -18,6 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Portobelo', rainP: 0.5,   // (Portobelo: ~2800 mm a year, the wet season May-December: World Bank CCKP, README Zasluge)
     zivali: { a: ['egret', 'coati', 'caiman'], t: ['palmHut', 'waterTank', 'fallenTree'] },   // (the white-nosed coati of the coastal forest, the spectacled caiman of the creeks)
     id: 'portobelo', name: 'Portobelo, Panama', theme: 'portobelo', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     recId: 'portobelo2',   // (the road on toward La Guaira, 3.88 km: its records and ghost apart from the old 2.57 km road's)
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,

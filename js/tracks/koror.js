@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // (no public source for one by this road); no deer, no monkeys (Palau's macaques live on Angaur alone); dry: none in the lagoon
     zivali: { a: ['egret', 'hen'], t: [], open: true, dry: true },
     id: 'koror', name: 'Koror, Palau', theme: 'koror', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     desc: 'Koror na Palauu: 3,8 km glavne ceste od južnega roba otoka Babeldaob čez most na Koror, ob laguni po nasipih, čez gozdnati grič in pod vrhom Tuker v vzhodni del mesta.',
     en: { name: 'Koror, Palau', desc: 'Koror in Palau: 3.8 km of the main road from the southern edge of the island of Babeldaob over the bridge to Koror, along the lagoon on its causeways, over the wooded hill and below the peak of Tuker into the east of the town.', escTo: 'To Koror' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,

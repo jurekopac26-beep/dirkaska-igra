@@ -11,12 +11,22 @@ Odločitev V3 »tropi« (#1343): kjer snega v resnici ni, zime ni v meniju; name
 
 ## Katere proge
 
-Zastavico dobi samo proga, za katero je odsotnost snega potrjena z javnim virom podnebnih podatkov (vir z licenco v `README.md`, »Zasluge«; raziskava po državah: `docs/vreme-ekstremno/`, veja `vreme/ekstremno-raziskava`, #1370). 3. 12. 2026 je nima še nobena: čaka na združitev raziskave in na odločitev `tropi-brez-zime` (videz v meniju, zimski rekordi).
+Zastavico dobi samo proga, za katero je odsotnost snega potrjena z javnim virom podnebnih podatkov (vir z licenco v `README.md`, »Zasluge«; raziskava po državah: `docs/vreme-ekstremno/`, veja `vreme/ekstremno-raziskava`, #1370). Odločitev 4. 12. 2026: 30 prog je brez zime (`docs/vreme-ekstremno/pregled.md`).
 
-Kandidatke po oceni iz popisa (`docs/dez-sneg.md`, stolpec »Sneg v resnici«, vrednost »ne«; ocena, ne vir): Chapman's Peak (zdaj `noSnow`), Santo Antão, Ngorongoro, Ella, Porto Moniz, Sepang, Lombok, Buriram, Sakhir, Lusail, Termas de Río Hondo, Luanda, Ujarrás, Mombasa, Isalo, Portobelo, El Jem, Batangas, Quezaltepeque, Aguascalientes, Kanaba, Tapini, Canaries, Savusavu, Koror, Vaoala, Chamarel.
+**Imajo jo (21, od 29. 12. 2026)**: Sepang, Buriram, Lombok, Ella, Sakhir, Lusail, El Jem, Mombasa, Chapman's Peak, Luanda, Isalo, Chamarel, Ujarrás, Portobelo, Quezaltepeque, Aguascalientes, Canaries, Tapini, Savusavu, Koror, Vaoala.
 
-Ob dodajanju zastavice: zimski rekordi in medalje te proge niso več dosegljivi (odločitev pred prvo zastavico).
+**Čakajo (9, zima je še na voljo)**: številka z oznako »preveri« na izvirni strani ni potrjena, ker je stran v omrežju sej zaprta ali o snegu ne pove nič: Batangas (PAGASA), Livorno (LaMMA), Pembrey (Met Office), Sa Calobra (AEMET), Santo Antão (INMG), Porto Moniz (IPMA), Termas de Río Hondo (SMN), Kanaba, Ngorongoro.
+
+**Zimo obdržijo** (sneg na cesti je redek, a resničen): Kildare, Bathurst, Rio do Rastro, Cusco, Ghoufi, Mã Pí Lèng.
+
+Potrjene številke (Wikipedija v angleščini, podnebne tabele in članki krajev, CC BY-SA 4.0, prebrano 29. 12. 2026): najnižja izmerjena temperatura Badulla (Ella) 8,0 °C, Mombasa 13,6 °C, Luanda 11,0 °C, Ranohira (Isalo) 3,4 °C, Mavricij (Chamarel) 10 °C, Koror 21 °C, Apia (Vaoala) 14,9 °C; povprečna najnižja Mataram (Lombok) 19,4–23,0 °C, Savusavu 21,4–23,9 °C; na Papui Novi Gvineji (Tapini) sneži samo na najvišjih vrhovih.
+
+## Zimski rekordi in posnetki
+
+- Zimskega časa in medalje na progi z zastavico igra ne pokaže nikjer v meniju (`winRec`), novih ni mogoče doseči; v shrambi ostanejo.
+- Star posnetek zimske dirke na taki progi se predvaja poleti (`rrpOpen`).
+- Stara shranjena izbira »Zima« ostane shranjena za druge proge (`S.seaOwn`), na progi z zastavico velja poletje (`seaOf`, `seaHere`).
 
 ## Testi
 
-`tests/browser/menu.test.mjs`: meni proge z zastavico (brez Snega in Zime, mesto `extreme`) in varovalo v dirki (zima → poletje na označeni progi, zima nazaj na naslednji); zastavica je nastavljena med testom.
+`tests/browser/menu.test.mjs`: meni proge z zastavico (brez Snega in Zime, mesto `extreme`) in varovalo v dirki (zima → poletje na označeni progi, zima nazaj na naslednji); zastavica je nastavljena med testom; Sepang ima svojo (skrit zimski zapis, zima na stari strani nastavitev). `tests/brez-zime.test.js`: točen seznam prog z zastavico, čakajočih in tistih z zimo; zimske misije niso na nobeni od njih.
