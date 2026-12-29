@@ -234,7 +234,7 @@ const RELATED = [
   [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
-  [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
+  [/^js\/net\.js$/, ['net-core.test.js', 'net-hitra.test.js', 'browser/online.test.mjs', 'browser/online-pocasen.test.mjs']],
   [/^js\/trki\/splet\.js$/, ['net-core.test.js', 'splet-sporocilo.test.js', 'browser/online-trk.test.mjs']],
   [/^js\/game\.js$/, ['splet-sporocilo.test.js', 'browser/online.test.mjs', 'browser/online-trk.test.mjs']],   // (the knock's message between two phones: js/game.js netFrame, onNet 'hit' and 'hok', netPlace, read by the test as text; the race's version in the setup)
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],

@@ -332,7 +332,7 @@
     sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoB = { value: soBilke }; sh.uniforms.uSoZ = { value: soZemlja }; sh.uniforms.uSoG = { value: soGozdM }; sh.uniforms.uSoM = SO_MOK;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z; vSoV = -mvPosition.xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#if __VERSION__ >= 300\n#define SO_TG(s, p, x, y) textureGrad(s, p, x, y)\n#else\n#define SO_TG(s, p, x, y) texture2D(s, p)\n#endif\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
   /* the ground: the patches, the straw, the worn soil and the woods' floor, of one noise, one sward and the woods' map (NIZKA: niz, the soil without its own picture) */
   /* the mown meadow, the farmed one east of the circuit's fence only: the swaths 3 m wide laid to and fro (the grass bent away from you light, towards you dark), faint and green, as from above in August (Sentinel-2). SO_ROB: sand showing at the woods' edge */
@@ -357,8 +357,15 @@
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
       float bare = smoothstep(0.62, 0.84, n1) * (0.45 + 0.3 * su - 0.3 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
       float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.5, 1.62, 1.88) * (0.16 + 0.66 * gm.b) * (0.8 + 0.4 * nB.g), ut);
-      ${niz ? `cg = mix(cg, mix(vec3(0.43, 0.37, 0.28), vec3(0.67, 0.585, 0.445), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
-      if (so > 0.03) cg = mix(cg, ${soMir('SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb', '1.0')} * ${SO_ZEM} * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
+      ${niz ? `cg = mix(cg, mix(vec3(0.43, 0.37, 0.28), vec3(0.67, 0.585, 0.445), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `   // (the soil's own picture, looked up only where it shows; without WebGL 2 everywhere, before the if: no textureGrad there, nor dFdx without an extension)
+      #if __VERSION__ >= 300
+      vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;
+      #define SO_ZT textureGrad(uSoZ, vSoW * 0.476, dX, dY).rgb
+      #else
+      vec3 zT = texture2D(uSoZ, vSoW * 0.476).rgb;
+      #define SO_ZT zT
+      #endif
+      if (so > 0.03) cg = mix(cg, ${soMir('SO_ZT', '1.0')} * ${SO_ZEM} * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
       float gz = gm.r > 0.004 ? smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg : 0.0;
       diffuseColor.rgb = cg;
       if (gz > 0.004) {

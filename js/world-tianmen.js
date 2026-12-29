@@ -1232,8 +1232,8 @@
       TM_LB(two), 'vec3 lT = texture2D( uLica, tmUv( vLp, vLn, lB ) ).rgb; float lK = vKam + ( lB - 0.5 ) * 1.1' + (two ? '' : ' + 0.1') + ';',
       'diffuseColor.rgb = dot( vLn, vLn ) < 0.67 ? mix( tmTla0( lT, vColor * 0.85, 0.2, lB ), tmStena0( lT, vColor, lK, lB ), step( 0.75, lK ) ) : tmStena0( lT, vColor, lK, lB );'] },
     strme: { c: () => ['#include <color_fragment>',
+      'float lB = vLb; vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn, lB ) : vLp.xz * 1.6 ).rgb;',   // (read before the branch: inside one its level of detail is not sure)
       'if ( vSteep < 1.5 ) {',
-      '  float lB = vLb; vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn, lB ) : vLp.xz * 1.6 ).rgb;',
       '  float lS = max( vColor.r, max( vColor.g, vColor.b ) ), lW = clamp( vSteep * 1.8 - 0.09, 0.0, 1.0 ), fW = clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 );',
       '  vec3 lG = mix( tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3, lB ), tmStena0( lT, mix( vColor, vec3( 0.15, 0.2, 0.105 ), clamp( ( lS - 0.24 ) * 6.0, 0.0, 1.0 ) ), clamp( ( lS - 0.2 ) * 2.4, 0.0, 1.0 ) * 0.75 + ( lB - 0.5 ) * 0.9, lB ), clamp( ( dot( vLn, vLn ) + ( lT.g - 0.5 ) * 0.5 - 0.42 ) * 3.0, 0.0, 1.0 ) );',
       '  diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.55 * lT.g ), lG, max( lW, fW ) );',
@@ -1244,8 +1244,9 @@
       'float gP = clamp( ( gR + 0.075 ) * 28.0, 0.0, 1.0 ) * step( 0.7, gU ) * ( 1.0 - clamp( ( vColor.r - 0.52 ) * 16.0, 0.0, 1.0 ) );',   // (the paving's own grey up to that edge)
       'diffuseColor.rgb = mix( mix( mix( vColor, vec3( 0.485, 0.48, 0.465 ), gP ) * ( 0.62 + 0.58 * gN ), tmTla0( lT, vColor * 0.85, 0.25, lB ), gF ), ' + TM_RAVNO + ', vSled );'] },
     pec: { v: 'attribute float kamen;\nvarying float vKam;\nvarying float vNy;\n', vb: ' vKam = kamen; vNy = normal.y;', f: 'varying float vKam;\nvarying float vNy;\n', c: () => ['#include <color_fragment>',
+      'vec3 lT = texture2D( uLica, tmUv( vLp, vLn, 0.5 ) * 1.7 ).rgb;',   // (before the branch, as above)
       'if ( vKam > 0.5 ) {',
-      '  vec3 lT = texture2D( uLica, tmUv( vLp, vLn, 0.5 ) * 1.7 ).rgb; float lM = clamp( ( vNy * 0.75 + ( lT.b - 0.5 ) * 0.9 + ( lT.g - 0.5 ) * 0.5 - 0.45 ) * 6.0, 0.0, 1.0 );',
+      '  float lM = clamp( ( vNy * 0.75 + ( lT.b - 0.5 ) * 0.9 + ( lT.g - 0.5 ) * 0.5 - 0.45 ) * 6.0, 0.0, 1.0 );',
       '  diffuseColor.rgb = mix( vec3( 0.55, 0.53, 0.48 ) * ( 0.2 + 1.15 * lT.r ), vec3( 0.150, 0.190, 0.105 ) * ( 0.25 + 1.5 * lT.g ), lM * 0.85 * ( 1.0 - TM_ZIMA ) );',
       '  diffuseColor.rgb = tmSneg( diffuseColor.rgb, vNy * 0.8, lT.r, lT.g );',
       '}'] },

@@ -12,8 +12,10 @@ import { serve, launch, openGame, startTrack, driveToResults, checker } from './
 
 const T = checker('garaza-skoda-brez');
 // the car as drawn (a race's view or the garage's): the body's vertices, the lamps, the glass, the wheels, the parts hidden, the dirt and the scratches
-const VI = `(v) => ({ a: Array.from(v.body.geometry.attributes.position.array), luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || []), roof: v.roofStep | 0,
-  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0 })`;
+// (its loose parts at rest, Render.kitMir: at the finish the car still drives and they swing, a lamp 5.6 cm (CI, 29. 12.), a mirror 11 cm, a door
+// half a metre; in the garage it stands still)
+const VI = `(v) => { Render.kitMir(v, true); const a = Array.from(v.body.geometry.attributes.position.array); Render.kitMir(v, false); return { a, luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || []), roof: v.roofStep | 0,
+  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0 }; }`;
 const srv = await serve();
 const browser = await launch();
 try {
