@@ -130,7 +130,7 @@
       cl.forEach(([x, y, z, r, sy], q) => leafy(x, y, z, r, sy, qzLeaf(q % 2 ? [0.17, 0.3, 0.155] : [0.21, 0.35, 0.18], 'shrub'), far ? 10 : 32, far ? 0.56 : 0.34));
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 0 && !far) geo.userData.open = true; return geo;   // (open: single fronds, no holes cut into their shadow, js/render-senca.js)
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 0 && !far) { geo.userData.open = true; geo.userData.treeH = 0; } return geo;   // (open: single fronds, no holes cut into their shadow, js/render-senca.js; treeH: the palms by the road all stand, IChunks thins green shapes there)
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the houses and the car parks): the groves broadleaf trees with
   // palms and bushes; the scrub bushes, a tree here and there; on the old lava only low bushes, few; lone trees, palms and bushes in the open
@@ -167,18 +167,18 @@
     done: () => { if (qzPozno) qzPozno(); qzPozno = null; qzNear(null); }, n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
-      qzKind = x != null && qzLava(x, z) > 0.5 ? 2 : -1;
+      qzKind = x != null && qzLava(x, z) > 0.5 ? 2 : -1; qzMera = null;
       if (x != null && qzPit(x, z)) return [2, 0.02, 0.02];   // (none on the pit lane: a speck under the ground, so the rest of the woods stay where they were)
       if (x != null && qzLava(x, z) > 0.5) { const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, y = far ? 0 : Math.max(0, qzRockH(x, z, dd, qzRockE(x, z, dd) * sstep(ROCK_W, ROCK_W - 8, dd), 0.3)); return [2, y + 0.9 + r2 * 1.2, 1.5 + r3 * 0.9]; }   // (on the lava: low bushes only)
       const sp = cl === 1 ? (r < 0.65 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.5 ? 0 : 1) : r < 0.25 ? 0 : r < 0.6 ? 1 : 2;
-      qzKind = sp; qzMera = null;
+      qzKind = sp;
       let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;
-      const w = h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4); if (!far && sp === 1) qzMera = [h, w];
+      const w = h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4); if (!far && sp === 1) qzMera = [h, w, x, z];
       return [sp, h, w];
     },
     skip(x, z) {   // (no round bush of the woods' among qzScrub's: asked after the draws, so the others stay where they were)
       if (qzKind === 1 && nrLCf(x, z, 2) > 0.5 || qzKind >= 0 && qzTr && qzTr.cov(x, z) > 0.1) return true;   // (the trees in the scrub: qzTrees)
-      if (qzMera) { qzSam(x, z); return true; }   // (drawn with the thickets' trees, qzPozno)
+      if (qzMera && qzMera[2] === x && qzMera[3] === z) { qzSam(x, z); return true; }   // (drawn with the thickets' trees, qzPozno; the place: QZ_WOODS.at's trees come without a pick)
       if (qzKind !== 2) return false;
       const n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd; return dd < 41 && nrLCf(x, z, 2) > 0.5 || dd < 54 && qzLava(x, z) > 0.5;
     },
@@ -608,8 +608,8 @@
     };
     return m;
   };
-  function qzTrees({ root }, st, tr, n0) {   // (n0: the thickets' trees; the squares with the woods' alone are made under World's own random numbers)
-    const parts = new Map(), stari = new Set(tr.list.slice(0, n0).map((t) => Math.floor(t.x / 60) + ',' + Math.floor(t.z / 60))), UV = 1 / 4.2, LF = [[0.62, 0.86, 0.47], [0.53, 0.78, 0.42], [0.67, 0.86, 0.48], [0.48, 0.73, 0.42], [0.68, 0.82, 0.45]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
+  function qzTrees({ root }, st, tr) {   // (the thickets' trees; gives back a function that adds the woods' to the same meshes and fills them)
+    const parts = new Map(), UV = 1 / 4.2, LF = [[0.62, 0.86, 0.47], [0.53, 0.78, 0.42], [0.67, 0.86, 0.48], [0.48, 0.73, 0.42], [0.68, 0.82, 0.45]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
     const limb = (g, A, B, ra, rb, m, c) => {
       const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], l = Math.hypot(ux, uy, uz) || 1, q = Math.hypot(ux, uz), ax = q > 1e-3 ? uz / q : 1, az = q > 1e-3 ? -ux / q : 0, bx = uy * az / l, by = (uz * ax - ux * az) / l, bz = -uy * ax / l, i0 = g.p.length / 3;
       for (let k = 0; k < m; k++) {
@@ -639,7 +639,7 @@
         g.p.push(x + dx * rr - nx * dn, y + dy * rr - ny * dn, z + dz * rr - nz * dn); g.n.push(mx / l, my / l, mz / l); g.c.push(c[0] * k * 0.74, c[1] * k * 0.76, c[2] * k * 0.74, 0.2); g.u.push(ou + s * rr * UV, ov + w * rr * UV); g.i.push(i0, i0 + 1 + j, i0 + 1 + (j + 1) % m);
       }
     };
-    for (const t of tr.list) {
+    const plant = (list) => { for (const t of list) {
       const key = Math.floor(t.x / 60) + ',' + Math.floor(t.z / 60); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, S: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
       const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), gol = qzGol(H(78)), al = gol && lod < 2 ? 0.66 : 1, leaf = qzSuh(LF[Math.floor(H(72) * LF.length)], H(78)), sh = 0.88 + 0.22 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
       const K = QZ_KR[t.sh], two = K.b.length > 1, tw = 0.017 * h + 0.04, F = [x + (H(76) - 0.5) * 0.12 * h, y + lerp(0.26, 0.4, H(75)) * h, z + (H(77) - 0.5) * 0.12 * h]; let id = 80;
@@ -658,20 +658,24 @@
         }
         if (t.e && t.dd < 14) shade(g.S, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
       }
-    }
+    } };
+    plant(tr.list);
     const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), sun = qzShade(), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
     wood.addEventListener('dispose', () => sun.dispose());   // (the world's teardown frees the meshes' own materials only)
-    for (const [key, g] of parts) (stari.has(key) ? (f) => f() : API.ownRnd)(() => { for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.S, wood, 'quezaltepeque sence krosenj'], [g.L, leaves, 'quezaltepeque drevesa']]) {
-      if (!q.i.length) continue;
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
-      const m = qzMesh(new THREE.Mesh(geo, mat), name, root);
-      if (mat === wood) m.castShadow = true;
-      if (q === g.S) {
+    /* the meshes of the thickets' squares are made here and filled when the woods are planted: the builder's random numbers go on as they were
+       (a mesh's and a geometry's names take some); the squares with the woods' trees alone are made under World's own ones */
+    const make = () => { for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.S, wood, 'quezaltepeque sence krosenj'], [g.L, leaves, 'quezaltepeque drevesa']]) if (q.i.length && !q.m) { q.m = new THREE.Mesh(new THREE.BufferGeometry(), mat); q.m.name = name; } };
+    const fill = (q) => {
+      const geo = q.m.geometry; geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
+      const m = qzMesh(q.m, q.m.name, root);
+      if (m.material === wood) m.castShadow = true;
+      if (m.name === 'quezaltepeque sence krosenj') {
         m.customDepthMaterial = sun; geo.computeBoundingSphere(); geo.boundingSphere.radius += 6;   // (the squares reach out from the crowns' middles)
         m.onBeforeRender = () => { geo.drawRange.count = 0; }; m.onAfterRender = () => { geo.drawRange.count = Infinity; };   // (for the map of the shadows alone, which calls neither)
       }
-    } });
-    st.drevesa = tr.list.length;
+    };
+    make();
+    return (list) => API.ownRnd(() => { plant(list); make(); for (const g of parts.values()) for (const q of [g.W, g.S, g.L]) if (q.m) fill(q); tr.list.push(...list); st.drevesa = tr.list.length; });
   }
   /* The ground beside the road for the camera behind the car. The game's shared roadside layers (js/world-chase-bt47.js, -bt68.js,
      js/world-realizem-bt.js) plant their tufts, cushions and patches of bare ground through API.chaseBt's shapes; from close behind the car the
@@ -764,7 +768,8 @@
     if (World.ext && World.ext.quezaltepequeDan) st.dan = World.ext.quezaltepequeDan(o);   // the race day (js/world-quezaltepeque-dan.js)
     if (sk.lava) qzRock(o, st);
     qzTr = qzTreeList(o); qzScrub(o, st, qzTr); out.qzTrees = qzTr.list; qzSami = [];   // (the list: tools/quezaltepeque/drevesa.mjs)
-    qzPozno = () => { const n = qzTr.list.length; qzTr.list.push(...qzSami); qzSami = []; qzTrees(o, st, qzTr, n); st.sence = qzCrownShade(qzTr.list); };   // (when the woods are planted: their broadleaf trees go into the same meshes)
+    const qzDodaj = qzTrees(o, st, qzTr);
+    qzPozno = () => { qzDodaj(qzSami); qzSami = []; st.sence = qzCrownShade(qzTr.list); };   // (when the woods are planted: their broadleaf trees go into the same meshes)
     return st;
   }
 

@@ -165,3 +165,16 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 | NIZKA, Visoko, cenejše sence | +0,6 do +5,3 % | +0,4 do +6,5 % |
 
 - **Slike K1110** (`main` | veja prej | veja zdaj; 300, 900, 2700 m, suho in dež; prej in zdaj 0 % razlike): veja `slike/quezaltepeque-hitrost-2812`, mapa `k1110/`.
+
+## Sedmi krog: deset najšibkejših mest (29. 12. 2026)
+
+- **Kako izbrano.** Slike kamere za avtom na vsakih 100 m (NIZKA in VISOKA; suho, dež, zima) in znana mesta iz prejšnjih krogov.
+- **Zima, zelene krpe** (1840, 2650–2750, 2950 m) in **zelen pas ob ograjah** (250, 1250, 1850, 2550, 2850–3050 m). Prej: gozdna in pozidana tla so bila v suhi dobi živo zelena sredi rjave trave. Zdaj: vsi razredi pokrova dobijo suhi odtenek (`QZ_DRY.tree`, `colMod`, `verge`).
+- **Vijolična lisa** (1860, 2500 m, zima): bila je meja med suho travo in zelenimi tlemi; z enakim odtenkom je ni več.
+- **Kvadratne sence dreves na NIZKI** (2700, 2850 m): obris sence ima devet stranic namesto štirih (`qzSenceLo`), samo v svetu te proge.
+- **Oglati listavci gozda** (250, 1350, 1840, 2650–2850, 3050 m): drevesa do 70 m od proge imajo iste krošnje z listi kot drevesa v goščavi (`qzSam`, `qzTrees`). Mesta in višine so iste.
+- **Drevo čez cesto pri 1840 m:** krošnja ne sega več čez črto ograje proti cesti, višina se ravna po kameri (`qzCeil`).
+- **Palme** (400, 2450, 2700–2850, 3000 m): pernati listi s parnimi lističi namesto ravnih trikotnikov.
+- **Sence brez predmeta** (100, 2450, 2950 m): bile so sence prejšnjih palm in dreves; na novih slikah jih ni.
+- **Ostane v skupni kodi (samo zapis):** pregib zelenega pasu ob robniku (750–850, 1450–1550, 2050–2100, 2900 m), temna kvadrata na pobočju pri 1700 m (dve ploskvi tal ena tik nad drugo), odrezani konci asfalta kart steze (1250–1450 m, `js/world-realizem15-quezaltepeque.js`).
+- **Predpostavke:** oblika krošenj in listov je splošna (vrste na mestu iz odprtih virov niso znane); odtenek suhe dobe je iz že uporabljenih satelitskih posnetkov. Novih virov ni. Trasa, višine, ograje in fizika so iste.
