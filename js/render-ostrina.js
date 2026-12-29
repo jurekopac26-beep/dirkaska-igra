@@ -12,10 +12,11 @@
 (function () {
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
-  const EVERY = 90;   // (frames between two looks round for textures that came to the GPU since)
+  const EVERY = 90;   // (frames between two looks round in any case; at once when a texture came to the GPU or was sent there again, which sets its reads
+                      // back: a look only every so often changed the ground's look a second or two into the race)
   const debug = { on: null };   // (0, 1: the harness and the tests; null as the quality and the track say)
   const stat = { ground: 0, road: 0, set: 0 };
-  let cur = false, wait = 0, done = new Map();   // done: a texture -> [its GPU texture, its version, the reads set on it]
+  let cur = false, wait = 0, had = -1, done = new Map();   // done: a texture -> [its GPU texture, the version there, the reads set on it]
   const on = (def, tier) => debug.on != null ? !!debug.on : tier === 0 && !!(def && Render.ext.svet && Render.ext.svet.on(def));
   const reads = (m) => m.transparent || m.alphaTest > 0 ? 0 : m.userData.asLook ? 2 : 1;   // (0: as made)
   const sign = (t) => t.wrapS !== THREE.RepeatWrapping && t.wrapT !== THREE.RepeatWrapping;
@@ -33,16 +34,18 @@
     for (const [t, n] of want) {
       if (n >= t.anisotropy && !done.has(t)) continue;
       if (n === 1) stat.ground++; else if (n === 2) stat.road++;
-      const w = R.properties.get(t).__webglTexture, d = done.get(t); if (d && d[0] === w && d[1] === t.version && d[2] === n) continue;
-      if (put(R, t, n)) { done.set(t, [w, t.version, n]); stat.set++; any = true; }
+      const p = R.properties.get(t), w = p.__webglTexture, d = done.get(t); if (d && d[0] === w && d[1] === p.__version && d[2] === n) continue;
+      if (put(R, t, n)) { done.set(t, [w, p.__version, n]); stat.set++; any = true; }
     }
+    for (const t of done.keys()) if (!want.has(t) || !R.properties.get(t).__webglTexture) done.delete(t);   // (gone with its track)
     if (any) R.state.unbindTexture();
   }
   function back(R) { let any = false; for (const [t, d] of done) if (R.properties.get(t).__webglTexture === d[0]) any = put(R, t, t.anisotropy) || any; done = new Map(); if (any) R.state.unbindTexture(); }
+  const anew = (R) => { const n = R.info.memory.textures; if (n !== had) { had = n; return true; } for (const [t, d] of done) { const p = R.properties.get(t); if (p.__webglTexture !== d[0] || p.__version !== d[1]) return true; } return false; };
   function frame(R, scene, def, tier) {
     const w = on(def, tier);
     if (w !== cur) { cur = w; wait = 0; if (!w) back(R); }
-    if (w && wait-- <= 0) { wait = EVERY; look(R, scene); }
+    if (w && (anew(R) || wait-- <= 0)) { wait = EVERY; look(R, scene); }
   }
   Render.ext.ostrina = { frame, debug, stat };
 })();
