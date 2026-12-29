@@ -819,24 +819,30 @@
     .replace(/vec4 pkT = texture2D\( map, vUv \);/, '').replace(/pkW = smoothstep\([^;]*;/, 'pkW = 0.0;').replace(/\n\s*diffuseColor\.rgb \*= mix\( mix\( pkG[^;]*;/, '').replace(/\n\s*if \( pkW > 0\.0 \) \{[\s\S]*?\n  \}/, '');   // (no snow here; the grain of bare earth from the turf's picture: turf())
   // NIZKA's rock: the same pictures laid on in the same places, but a single read, from the side (or from above) the face looks to most, and no second read for
   // the sun on its relief (the picture has its own light); a cut's columns, the mat and the ledges' earth as in the full one
-  // (the look-ups are 0.6 of a level sharper: 2^-0.6 = 0.65975. NIZKA's pictures have no anisotropy, so the level is worked out here: textureGrad gives the same one for more)
-  const grad = (aniso) => '\n#if __VERSION__ >= 300\n' + (aniso ? '#define caTg( s, p, x, y ) textureGrad( s, p, ( x ) * 0.65975, ( y ) * 0.65975 )\n' : 'float caLv( vec2 s, vec2 x, vec2 y ) { x *= s; y *= s; return 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ); }\n#define caTg( s, p, x, y ) textureLod( s, p, caLv( vec2( textureSize( s, 0 ) ), x, y ) - 0.6 )\n') + '#define caDx( v ) dFdx( v )\n#define caDy( v ) dFdy( v )\n#else\n#define caTg( s, p, x, y ) texture2D( s, p, -0.6 )\n#define caDx( v ) ( v )\n#define caDy( v ) ( v )\n#endif';
-  const rockLite = (k, y) => ['#include <color_fragment>',
+  // (the look-ups are 0.6 of a level sharper: 2^-0.6 = 0.65975. NIZKA's pictures have no anisotropy, so the level is worked out here: textureGrad gives the same one for more.
+  // SREDNJA's have it (`aniso`), and there textureGrad alone would keep the look, for up to 15 % more of the frame's time: its look-ups stay plain)
+  const GRAD = '\n#if __VERSION__ >= 300\nfloat caLv( vec2 s, vec2 x, vec2 y ) { x *= s; y *= s; return 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ); }\n#define caTg( s, p, x, y ) textureLod( s, p, caLv( vec2( textureSize( s, 0 ) ), x, y ) - 0.6 )\n#define caDx( v ) dFdx( v )\n#define caDy( v ) dFdy( v )\n#else\n#define caTg( s, p, x, y ) texture2D( s, p, -0.6 )\n#define caDx( v ) ( v )\n#define caDy( v ) ( v )\n#endif';
+  const rockLite = (k, y, aniso) => ['#include <color_fragment>',
     'float caK = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt );',
     // (how fast the places in the pictures change from one pixel to the next: taken before the conditions, as at their edges the neighbouring pixels have none, and the picture's level would be undefined there)
-    'vec4 caP = vec4( vUv, vPkY, vCaL.x ), caPx = caDx( caP ), caPy = caDy( caP );',
+    ...(aniso ? [] : ['vec4 caP = vec4( vUv, vPkY, vCaL.x ), caPx = caDx( caP ), caPy = caDy( caP );']),
     'if ( caK > 0.0 ) {',
     '  vec3 caN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz;',
     '  #if __VERSION__ >= 300',
-    '  caN = normalize( caN + 3.0 * normalize( cross( caPx.xzy * vec3( 10.0, 1.0, -10.0 ), caPy.xzy * vec3( 10.0, 1.0, -10.0 ) ) ) );',
+    aniso ? '  vec3 caP = vec3( vUv.x * 10.0, vPkY, vUv.y * -10.0 ); caN = normalize( caN + 3.0 * normalize( cross( dFdx( caP ), dFdy( caP ) ) ) );'
+      : '  caN = normalize( caN + 3.0 * normalize( cross( caPx.xzy * vec3( 10.0, 1.0, -10.0 ), caPy.xzy * vec3( 10.0, 1.0, -10.0 ) ) ) );',
     '  #endif',
     '  float caT = step( 0.25, vCaL.y ) * step( 1.01, vSteep ) * step( vSteep, 1.11 ), caV = 0.6 * caF + 0.4 * caM; vec3 caC;',
-    '  float caS = step( abs( caN.z ), abs( caN.x ) ), caU = step( 0.58, caN.y ); vec4 caQ = vec4( ' + k + ', ' + k + ', ' + y + ', 1.0 ), caQx = caPx * caQ, caQy = caPy * caQ; caQ *= caP;',   // (the side it is laid on from, or from above)
-    '  #define caSide( q, o ) mix( vec2( mix( q.x, q.y + 0.37 * o, caS ), q.z ), q.xy + 0.61 * o, caU )',
-    '  if ( vCaL.y > 0.75 ) { vec2 caE = vec2( 1.0, 1.15 ) / ' + MESH.toFixed(1) + '; caC = caTg( caMat, caP.wz * caE, caPx.wz * caE, caPy.wz * caE ).rgb * 1.7; caK = smoothstep( 0.2, 0.75, caK ); }',
+    aniso ? '  vec2 caA = mix( mix( vec2( vUv.x * ' + k + ', vPkY * ' + y + ' ), vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' ), step( abs( caN.z ), abs( caN.x ) ) ), vUv * ' + k + ' + 0.61, step( 0.58, caN.y ) );'   // (the side it is laid on from: mixed, not chosen, or the points along the conditions' edges take their mip from a neighbour that never chose)
+      : '  float caS = step( abs( caN.z ), abs( caN.x ) ), caU = step( 0.58, caN.y ); vec4 caQ = vec4( ' + k + ', ' + k + ', ' + y + ', 1.0 ), caQx = caPx * caQ, caQy = caPy * caQ; caQ *= caP;' + '\n' +   // (the side it is laid on from, or from above)
+      '  #define caSide( q, o ) mix( vec2( mix( q.x, q.y + 0.37 * o, caS ), q.z ), q.xy + 0.61 * o, caU )',
+    aniso ? '  if ( vCaL.y > 0.75 ) { caC = texture2D( caMat, vec2( vCaL.x, vPkY * 1.15 ) / ' + MESH.toFixed(1) + ', -0.6 ).rgb * 1.7; caK = smoothstep( 0.2, 0.75, caK ); }'
+      : '  if ( vCaL.y > 0.75 ) { vec2 caE = vec2( 1.0, 1.15 ) / ' + MESH.toFixed(1) + '; caC = caTg( caMat, caP.wz * caE, caPx.wz * caE, caPy.wz * caE ).rgb * 1.7; caK = smoothstep( 0.2, 0.75, caK ); }',
     '  else {',
-    '    if ( caT > 0.0 ) { vec2 caE = vec2( 1.0 / ' + COLS.toFixed(1) + ', 1.0 ); caC = caTg( caCols, caQ.wz * caE, caQx.wz * caE, caQy.wz * caE ).rgb * 0.97; caK = smoothstep( 0.2, 0.75, caK ); }',
-    '    else { caC = caTg( caRock, caSide( caQ, 1.0 ), caSide( caQx, 0.0 ), caSide( caQy, 0.0 ) ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }',
+    aniso ? '    if ( caT > 0.0 ) { caC = texture2D( caCols, vec2( vCaL.x / ' + COLS.toFixed(1) + ', vPkY * ' + y + ' ), -0.6 ).rgb * 0.97; caK = smoothstep( 0.2, 0.75, caK ); }'
+      : '    if ( caT > 0.0 ) { vec2 caE = vec2( 1.0 / ' + COLS.toFixed(1) + ', 1.0 ); caC = caTg( caCols, caQ.wz * caE, caQx.wz * caE, caQy.wz * caE ).rgb * 0.97; caK = smoothstep( 0.2, 0.75, caK ); }',
+    aniso ? '    else { caC = texture2D( caRock, caA, -0.6 ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }'
+      : '    else { caC = caTg( caRock, caSide( caQ, 1.0 ), caSide( caQx, 0.0 ), caSide( caQy, 0.0 ) ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }',
     '    float caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 );',
     '    caC = mix( caC, vec3( 0.5, 0.4, 0.27 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
     '    vec3 caO = mix( vec3( 0.46, 0.37, 0.24 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.58, 0.74, 0.45 * caM + 0.55 * caF ) );',
@@ -851,7 +857,7 @@
     tMat.onBeforeCompile = (sh, r) => {
       base.call(tMat, sh, r); sh.fragmentShader = gritLite(sh.fragmentShader); sh.uniforms.caRock = U; sh.uniforms.caCols = cols; sh.uniforms.caMat = mat;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 caL;\nvarying vec2 vCaL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCaL = caL;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caRock, caCols, caMat;\nvarying vec2 vCaL;' + (lite ? grad(LOD.tier) : '')).replace('#include <color_fragment>', (lite ? rockLite(k, y) : ['#include <color_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caRock, caCols, caMat;\nvarying vec2 vCaL;' + (lite && !LOD.tier ? GRAD : '')).replace('#include <color_fragment>', (lite ? rockLite(k, y, LOD.tier > 0) : ['#include <color_fragment>',
         'float caK = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt );',
         'if ( caK > 0.0 ) {',
         '  vec3 caN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz;',
