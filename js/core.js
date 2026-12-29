@@ -3691,7 +3691,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0; if (this.potN) this.potN = 0; if (this.stkN) this.stkN = 0; if (this.nvKs) this.nvKs = 0; this.ogd.t = this.ogd.g = this.ogd.n = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0; if (this.potN) this.potN = 0; if (this.stkN) this.stkN = 0; _zP.delete(this); _zO.delete(this); _zS.delete(this); if (this.nvKs) this.nvKs = 0; this.ogd.t = this.ogd.g = this.ogd.n = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; if (this.xgK) this.xgK = 0;   // (a knock's slide and lost grip gone: kTake; xgK: kTakeN's mark, a field only of a car it marked)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -5234,6 +5234,17 @@ const Core = (function () {
   // given so far; v, e the closing speed and the bounce; q how much stiffer than the law (a nose has only so much to give); d the way in, o the metal
   // gone there before; m the corners that share it; h the record)
   const _zP = new WeakMap();
+  // _zS: the corners a push let in past a barrier's line: a how deep each was left at the last step, b at this one, along the normal x, z. A corner deeper than its
+  // metal gives (its push over, the car turned, the damage switched off) comes out by zPoc, at 1.5 m/s and faster the deeper it is, not in one step. What it went
+  // in since the last step goes out at once, as ever: a corner with nothing here is as before
+  const _zS = new WeakMap(), zMem = (c) => { let S = _zS.get(c); if (!S) _zS.set(c, S = { a: [0, 0, 0, 0], b: [0, 0, 0, 0], x: [0, 0, 0, 0], z: [0, 0, 0, 0] }); return S; };
+  let zNe = false;   // (a race with traffic, the police or friends online: none of this, as between two cars)
+  const zPoc = (A, D, dt) => (D > A ? Math.max(A, D - (1.5 + 5 * (D - A)) * dt) : A);
+  const zRun = (Z, k, x, z) => Z !== null && (Z.m >> k & 1) === 1 && x * Z.nx + z * Z.nz > 0.97;   // (the corner's own push runs)
+  const zDov = (c, Z, S, k, x, z, dt) => {   // (how deep the corner k may be along (x, z))
+    const q = kZk(c, k, x, z), A = zRun(Z, k, x, z) ? Math.max(q, Z.o + Z.d + 0.05) : q;
+    return S !== null && S.a[k] > A && x * S.x[k] + z * S.z[k] > 0.9 ? zPoc(A, S.a[k], dt) : A;
+  };
   // kZk: how far short of the box's corner k the car's crushed metal is, toward a barrier with the normal (nx, nz): of every record on the corner's
   // two sides the point left foremost (the profile's ends, where it runs out, the side's own ends); the records together leave no more than any of them
   const kZk = (c, k, nx, nz) => {
@@ -5258,10 +5269,10 @@ const Core = (function () {
     zDaj(c, P, g); P.px = c.x; P.pz = c.z; if (g === 1) _zP.delete(c);
   };
   const zNov = (c, k, m, nx, nz, v, e, x, z, w, dt) => {   // (a new one; false: at once)
-    if (!STK || !KC.stk || c.phys !== 'nova' || c.net || c.air || c.rl) return false;
+    if (!STK || !KC.stk || zNe || c.phys !== 'nova' || c.net || c.air || c.rl) return false;
     const f = kSide(c, -nx, -nz), h0 = c.h + (f & 2 ? Math.PI / 2 : 0), o = kZk(c, k, nx, nz), a = STK.A0 * STK.TAU, d0 = STK.TAU * (v - a * Math.log(1 + v / a)), r = kZc(c, f, v) * Math.abs(nx * Math.cos(h0) + nz * Math.sin(h0)) - o;
     if (!(r > 0.03) || !(d0 > 0)) return false; const q = Math.min(1, r / d0), h = kRec(c, f, v, d0 * q); if (!h) return false;
-    const P = { nx, nz, x, z, w, v, e, q, d: d0 * q, o, m, h, t: 0, n: 0, g: 0, px: 0, pz: 0 }; _zP.set(c, P); zKor(c, P, dt); return true;
+    const P = { nx, nz, x, z, w, v, e, q, d: d0 * q, o, m, h, t: 0, n: 0, g: 0, px: 0, pz: 0 }; _zP.set(c, P); zMem(c); zKor(c, P, dt); return true;
   };
   const zPis = (c, P, k, nx, nz, pen, ch, sh) => {   // (the record: the box cut off along the barrier's line, its corner k pen deep past it)
     const h = P.h, f = h.zf, p = c.corners[k], o = c.corners[f & 2 ? k ^ 2 : k ^ 1], fx = -(nx * ch + nz * sh), fz = nx * sh - nz * ch, a = f === 0 ? fx : f === 4 ? -fx : f === 2 ? -fz : fz; if (!(a > 0.3)) return;
@@ -5285,29 +5296,29 @@ const Core = (function () {
     const l = zLeg(c, R, f, ch, sh); return l.s >= l.a && l.s <= l.b && l.p > -0.1 ? f : -1;
   };
   const zNovD = (c, R, nx, nz, v, e, x, z, w, dt) => {   // (a new push; false: at once)
-    if (!STK || !KC.stk || c.phys !== 'nova' || c.net || c.air || c.rl) return false;
+    if (!STK || !KC.stk || zNe || c.phys !== 'nova' || c.net || c.air || c.rl) return false;
     const ch = Math.cos(c.h), sh = Math.sin(c.h), f = zSme(c, R, nx, nz, ch, sh); if (f < 0) return false;
     const o = kZm(c, kZl(c), f, R.x, R.z), a = STK.A0 * STK.TAU, d0 = STK.TAU * (v - a * Math.log(1 + v / a)), r = kZc(c, f, v) - o;
     if (!(r > 0.03) || !(d0 > 0)) return false; const q = Math.min(1.3, r / d0), h = kRec(c, f, v, d0 * q); if (!h) return false;
-    const P = { nx, nz, x, z, w, v, e, q, d: d0 * q, o, m: 0, h, t: 0, n: 0, g: 0, px: 0, pz: 0, R }; _zP.set(c, P); _zO.set(c, { R, f }); zKor(c, P, dt); return true;
+    const P = { nx, nz, x, z, w, v, e, q, d: d0 * q, o, m: 0, h, t: 0, n: 0, g: 0, px: 0, pz: 0, R }; _zP.set(c, P); _zO.set(c, { R, f, p: 0 }); zKor(c, P, dt); return true;
   };
   // zDeb: 0 R is not in the car's metal (ovStik), 1 it stands where the metal gave way: no contact, 2 it touches past that (_ov, as from ovStik). Z: the running push
-  const zDeb = (c, R, ch, sh, Z) => {
+  const zDeb = (c, R, ch, sh, Z, dt) => {
     const M = _zO.get(c); if (!M || M.R !== R) return 0; const f = M.f, l = zLeg(c, R, f, ch, sh), r = R.r, p = l.p, s = l.s;
     const nx = f === 0 ? -ch : f === 4 ? ch : f === 2 ? -sh : sh, nz = f === 0 ? -sh : f === 4 ? sh : f === 2 ? ch : -ch;   // (the way out)
     if (Z && Z.R === R) {
-      const h = Z.h, u = Math.max(0, p - Z.o - Z.d - 0.05), y = Math.min(p - u, kZc(c, f, Z.v)), s0 = Math.max(l.a, s - 0.7 * r), s1 = Math.min(l.b, s + 0.7 * r); c.x += nx * u; c.z += nz * u;
-      if (y > h.z0) { if (h.z0 > 0) { h.s0 = Math.min(h.s0, s0); h.s1 = Math.max(h.s1, s1); } else { h.s0 = s0; h.s1 = s1; } h.z0 = h.z1 = y; }
-      c.wallX = R.x + nx * r; c.wallZ = R.z + nz * r; if (_kN > 0) kWl(c, nx, nz); return 1;
+      const h = Z.h, m = Z.o + Z.d + 0.05, u = Math.max(0, p - zPoc(m, M.p, dt)), y = Math.min(p - u, m, kZc(c, f, Z.v)), s0 = Math.max(l.a, s - 0.7 * r), s1 = Math.min(l.b, s + 0.7 * r); c.x += nx * u; c.z += nz * u;
+      if (y > h.z0) { if (h.z0 > 0) { h.s0 = Math.min(h.s0, s0); h.s1 = Math.max(h.s1, s1); } else { h.s0 = s0; h.s1 = s1; } h.z0 = h.z1 = y; } else if (y > 0.5 * h.z0) { h.s0 = Math.min(h.s0, s0); h.s1 = Math.max(h.s1, s1); }   // (slid along the side: a furrow)
+      M.p = Math.max(0, p - u); c.wallX = R.x + nx * r; c.wallZ = R.z + nz * r; if (_kN > 0) kWl(c, nx, nz); return 1;
     }
     if (zVnj(l, r)) { _zO.delete(c); return 0; }
-    const m = kZm(c, kZl(c), f, R.x, R.z); if (p <= m) return 1;
+    const m = zPoc(kZm(c, kZl(c), f, R.x, R.z), M.p, dt); M.p = Math.max(0, Math.min(p, m)); if (p <= m) return 1;
     const P = c.corners, lx = f & 2 ? s : f === 4 ? P[2][0] : P[0][0], lz = f & 2 ? (f === 2 ? -1 : 1) * Math.max(Math.abs(P[0][1]), Math.abs(P[2][1])) : s;
     _ov.lx = lx; _ov.lz = lz; _ov.pen = Math.min(0.25, p - m); _ov.nx = nx; _ov.nz = nz; _ov.wx = R.x - c.x + nx * r; _ov.wz = R.z - c.z + nz * r; _ov.k = (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0);
     return 2;
   };
   // (ovStik found R on the outline: where that side is crushed already it goes on in, as far as the metal has given way)
-  const zNot = (c, R, ch, sh) => { const L = kZl(c), f = L ? zSme(c, R, _ov.nx, _ov.nz, ch, sh) : -1; if (f < 0 || !(kZm(c, L, f, R.x, R.z) > 0.03)) return false; _zO.set(c, { R, f }); return true; };
+  const zNot = (c, R, ch, sh) => { const L = kZl(c), f = L ? zSme(c, R, _ov.nx, _ov.nz, ch, sh) : -1; if (f < 0 || !(kZm(c, L, f, R.x, R.z) > 0.03)) return false; _zO.set(c, { R, f, p: 0 }); return true; };
   function wallR(c, wx, wz, nx, nz, k, trk, sn, dt, R) {
     const W = SNOV && sn !== 1 && sn != null ? SNOV.odziv(sn, KC.wall) : KC.wall; let ax = wx, az = wz, mk = 0;
     if (k >= 0) { const vn0 = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz, cr = clamp(-W.face * vn0, W.cr0, W.cr1), ch = Math.cos(c.h), sh = Math.sin(c.h), P = c.corners, Y = c.phys === 'nova' && kZl(c) ? P.map((p, j) => kZk(c, j, nx, nz)) : null, y = (j) => (Y ? Y[j] : 0), D = wallRoom(c, trk, k, W.cr0 + y(k)); let sw = 0, dm = 0;   // (Y: the metal crushed there before)
@@ -5403,12 +5414,20 @@ const Core = (function () {
     let hitR = 0, rndR = 0.25;   // (P7, for the dent's drawing alone: the radius of the round thing the hardest knock was into, 0 a wall; a wall's start met head-on 0.25 m)
     let sn = 1, hitS = 1;   // (Trki C2: the material of the side barrier this corner is in, Track.snov, and of the hardest knock; 1 concrete: everything as before)
     let drsN = 0;   // (Trki C4: the corners that leaned on a barrier this step, Realistična: OGDRS.korak below)
-    const dS = dtC > 0 ? dtC : dt || 1 / 120, zM = c.phys === 'nova' && c.corners.length === 4 && krOn(c); let Z = zM && _zP.get(c) || null, zj = 0;   // (Trki M5: the running push of its crushing metal; one put elsewhere in the meantime has none)
-    if (Z) { if (Math.abs(c.x - Z.px) + Math.abs(c.z - Z.pz) > 3 + 100 * dS) { _zP.delete(c); Z = null; } else zKor(c, Z, dS); }
-    const touch = (wx, wz, pen, nx, nz, k, rnd) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
+    zNe = !!(c.ck || c.ckT || rc && (rc.tf || rc.remotes && rc.remotes.length > 0));
+    const dS = dtC > 0 ? dtC : dt || 1 / 120, zM = c.phys === 'nova' && c.corners.length === 4 && krOn(c) && !zNe; let Z = zM && _zP.get(c) || null, zj = 0;   // (Trki M5: the running push of its crushing metal; one put elsewhere in the meantime has none)
+    if (Z) { if (c.fall || Math.abs(c.x - Z.px) + Math.abs(c.z - Z.pz) > 1 + 1.5 * (Math.abs(c.vx) + Math.abs(c.vz)) * dS) { _zP.delete(c); Z = null; } else if (c.air || c.rl) { zDaj(c, Z, 1); _zP.delete(c); Z = null; } else zKor(c, Z, dS); }   // (in the air or over on its roof: the rest of it at once)
+    let zS = zM && _zS.get(c) || null; if (zS) { const a = zS.a; zS.a = zS.b; zS.b = a; a[0] = a[1] = a[2] = a[3] = 0; if (!Z && !(zS.a[0] + zS.a[1] + zS.a[2] + zS.a[3] > 0)) { _zS.delete(c); zS = null; } }
+    const touch = (wx, wz, pen, nx, nz, k, rnd, T) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
       if (zM && !rnd) {   // (Trki M5: the corner being crushed goes in as far as its metal gives way; a crushed one touches only past the metal it has lost)
-        if (Z && Z.m >> k & 1 && nx * Z.nx + nz * Z.nz > 0.97) { const u = Math.max(0, pen - Z.o - Z.d - 0.05); c.x += nx * u; c.z += nz * u; zPis(c, Z, k, nx, nz, pen - u, ch, sh); c.wallX = c.x + wx + nx * (pen - u); c.wallZ = c.z + wz + nz * (pen - u); if (_kN > 0) kWl(c, nx, nz); if (OGDRS) OGDRS.stik(c); return; }
-        const q = kZk(c, k, nx, nz); if (q > 0) { if (pen <= q) return; pen -= q; wx += nx * q; wz += nz * q; }
+        let x = nx, z = nz, p = pen; if (T) { x = T[7]; z = T[8]; p = T[9]; }   // (its depth along the line's own normal: a slow corner on a steep line is let out sideways, celo.js)
+        let A = zDov(c, Z, zS, k, x, z, dS);
+        if (T && T[15] > 0 && p > A && (zRun(Z, k, T[13], T[14]) || zS.a[k] > 0 && T[13] * zS.x[k] + T[14] * zS.z[k] > 0.9)) {   // (past the edge of the face it came in by: that face, if it has less to go there)
+          const B = zDov(c, Z, zS, k, T[13], T[14], dS); if (T[15] - B < p - A) { nx = T[10]; nz = T[11]; pen = T[12]; x = T[13]; z = T[14]; p = T[15]; A = B; } }
+        const r = zRun(Z, k, x, z), e = p - A;
+        if (r || A > 0) { if (!zS) zS = zMem(c); zS.x[k] = x; zS.z[k] = z; zS.b[k] = Math.min(p, A); }
+        if (r) { const u = Math.max(0, e); c.x += x * u; c.z += z * u; zPis(c, Z, k, x, z, Math.min(p, Z.o + Z.d + 0.05), ch, sh); c.wallX = c.x + wx + x * (p - u); c.wallZ = c.z + wz + z * (p - u); if (_kN > 0) kWl(c, x, z); if (OGDRS) OGDRS.stik(c); return; }
+        if (A > 0) { if (e <= 0) return; pen = p === pen ? e : pen * e / p; wx += x * A; wz += z * A; }
       }
       if (!rnd && !krOn(c)) tch |= 1 << k; c.wallX = c.x + wx; c.wallZ = c.z + wz;
       // positional correction
@@ -5416,7 +5435,7 @@ const Core = (function () {
       // corner velocity
       let vcx = c.vx - c.w * wz, vcz = c.vz + c.w * wx, vn = vcx * nx + vcz * nz;
       if (Z && vn < 0) { zDaj(c, Z, 1); _zP.delete(c); Z = null; vcx = c.vx - c.w * wz; vcz = c.vz + c.w * wx; vn = vcx * nx + vcz * nz; }   // (Trki M5: another corner meets a wall meanwhile: the rest of the push first)
-      if (krOn(c) && vn < -KC.wall.v0 * (OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod.prag : OGDRS && c.ogrT > 0 ? OGDRS.prag(c) : 1)) { if (wallR(c, wx, wz, nx, nz, rnd ? -1 : k, trk, rnd ? 1 : sn, dS, rnd && rnd !== 1 ? rnd : null)) { if (zM && (Z = _zP.get(c) || null)) zj = Math.sqrt(Z.d * (Z.d + 2 * Z.o)); if (!rnd) tch |= 1 << k; if (-vn > hit) { hit = -vn; hitK = k; hnx = nx; hnz = nz; hitS = rnd ? 1 : sn; hitR = rnd ? rndR : 0; } } }   // (Realistična: a knock, wallR; no push given: no blow either, nor a touched corner (tch); leaning on it, in the run from the police, a semi-trailer and in the pit lane as before)
+      if (krOn(c) && vn < -KC.wall.v0 * (OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod.prag : OGDRS && c.ogrT > 0 ? OGDRS.prag(c) : 1)) { if (wallR(c, wx, wz, nx, nz, rnd ? -1 : k, trk, rnd ? 1 : sn, dS, rnd && rnd !== 1 ? rnd : null)) { if (zM && (Z = _zP.get(c) || null)) { zj = Math.sqrt(Z.d * (Z.d + 2 * Z.o)); zS = _zS.get(c) || null; } if (!rnd) tch |= 1 << k; if (-vn > hit) { hit = -vn; hitK = k; hnx = nx; hnz = nz; hitS = rnd ? 1 : sn; hitR = rnd ? rndR : 0; } } }   // (Realistična: a knock, wallR; no push given: no blow either, nor a touched corner (tch); leaning on it, in the run from the police, a semi-trailer and in the pit lane as before)
       else if (vn < 0) {
         const rn = wx * nz - wz * nx, vx0 = c.vx, vz0 = c.vz, w0 = c.w;
         // (the push with wallYaw of the turn, as ever. Realistična, krOn: where that would leave the car with more energy than it came with (a corner
@@ -5515,7 +5534,8 @@ const Core = (function () {
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
         }
-        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw)) { if (_tw[2] > 0) touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6]); continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        const zV = zS !== null && (zS.a[k] > 0 || Z !== null && (Z.m >> k & 1) === 1);   // (Trki M5: a corner in it already, in its crushed metal)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
       }
       touch(wx, wz, pen, nx, nz, k);
     }
@@ -5536,8 +5556,8 @@ const Core = (function () {
     if (trk.ovr && krOn(c) && c.circles && c.corners.length === 4 && !pGh(c)) {
       const L = trk.ovr.get(Math.floor(c.x / 8) * 65536 + Math.floor(c.z / 8));
       if (L) for (const R of L) {
-        let zd = zM ? zDeb(c, R, ch, sh, Z) : 0; if (zd === 1) continue;   // (Trki M5: it stands in the car's crushed metal)
-        if (zd === 0) { if (!ovStik(c, R, ch, sh, dtC > 0 ? dtC : dt || 1 / 120)) continue; if (zM && zNot(c, R, ch, sh) && zDeb(c, R, ch, sh, Z) === 1) continue; }
+        let zd = zM ? zDeb(c, R, ch, sh, Z, dS) : 0; if (zd === 1) continue;   // (Trki M5: it stands in the car's crushed metal)
+        if (zd === 0) { if (!ovStik(c, R, ch, sh, dtC > 0 ? dtC : dt || 1 / 120)) continue; if (zM && zNot(c, R, ch, sh) && zDeb(c, R, ch, sh, Z, dS) === 1) continue; }
         const h0 = hit, vx = c.vx, vz = c.vz, w = c.w; rndR = R.r; touch(_ov.wx, _ov.wz, _ov.pen, _ov.nx, _ov.nz, _ov.k, zM ? R : 1);
         if (hit > h0) {
           hitO = hit; oX = _ov.lx; oZ = _ov.lz;
@@ -5722,7 +5742,7 @@ const Core = (function () {
   // (the deepest of them; past its ends whole for KZ_F, a corner goes in as one piece, and out at KZ_R), without the one being made (but). The box there bears only from that depth on: two cars stay in each
   // other's dents, as the drawn metal does, and do not have to be pushed apart
   const KZ_R = 0.65, KZ_F = 0.15, KZ_N = 16, _KZ = new WeakMap();
-  const kZl = (c) => (c.dents && _KZ.get(c.dents)) || null;
+  const kZl = (c) => (TX.zk !== 0 && c.dents && _KZ.get(c.dents)) || null;
   const kZm = (c, L, f, x, z, but) => {
     if (!L) return 0; const dx = x - c.x, dz = z - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), s = f & 2 ? dx * ch + dz * sh : dz * ch - dx * sh; let m = 0;
     for (const h of L) {

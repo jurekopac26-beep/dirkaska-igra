@@ -6,7 +6,7 @@
 // Zadnji del: nagib karoserije za sunkom (samo slika; TRKI_STIK.nagib, vsoti stkX in stkZ v jedru, render.js crashLean).
 //   node tests/mehki-stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
 // @run 15 s
-// @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/(posnetek|pripet)\.js$
+// @run with ^js/core\.js$|^js/trki/(stik|potisk|celo)\.js$|^tools/trki/(posnetek|pripet)\.js$
 'use strict';
 const fs = require('fs'), path = require('path');
 const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
@@ -205,6 +205,32 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
   { const W = [], mx = [0, 0]; for (const id of ['rally', 'miska', 'mravlja', 'hudournik', 'cisterna', 'goljat', 'zrcalni']) for (const z of [[90, 120], [60, 90], [15, 120]]) { const x = zid(...z, { id, plin: 1, secs: 2.5 }), e = x.L[x.L.length - 1];
       mx[0] = Math.max(mx[0], x.ploc); mx[1] = Math.max(mx[1], x.box); if (x.L.some(q => q.some(y => !Number.isFinite(y))) || x.ploc > 12 || x.box > 75 || e[9] > 0.02) W.push(`${id} ${z.join('/')}: ${x.ploc.toFixed(1)} cm`); }
     check('stena: lahki, težki in priklopniki s polnim plinom po trku ne gredo skoznjo, številke končne', W.length === 0, W.join('; ') || `okvir do ${mx[1].toFixed(0)} cm, pločevina do ${mx[0].toFixed(0)} cm`); }
+  // 120 naključnih trkov (vsi avti brez priklopnikov in motorjev, ukrivljen volan, plin, zavore, vrtenje): kolikor avto v enem koraku prestavi ograja, brez poti, ki jo naredi hitrost
+  { const Ro = O.rig(C, 'nova'), rnd = SM.seeded(4), avti = C.MODELS.filter(m => !m.semi && m.body !== 'moto').map(m => m.id), L = [], R0 = Math.random; Math.random = SM.seeded(9); C.setTest({ cv: 6 });
+    try { for (let n = 0; n < 120; n++) {
+      const m = Ro.model(avti[Math.floor(rnd() * avti.length)]), va = (8 + 42 * rnd()) / 57.2958, th = va + (rnd() * 2 - 1) * 30 / 57.2958, v = (60 + 120 * rnd()) / 3.6, w = (rnd() * 2 - 1) * 2;
+      const vnos = [rnd() < 0.5 ? rnd() * 2 - 1 : 0, rnd() < 0.3 ? 1 : 0, rnd() < 0.3 ? 1 : 0, rnd() < 0.1 ? 1 : 0], ext = m.len / 2 * Math.abs(Math.sin(th)) + m.wid / 2 * Math.abs(Math.cos(th));
+      const { r, cars: [c] } = Ro.race([{ id: m.id, s: 0, d: Ro.W - 0.4 - ext, th, v: 0 }]), i = Ro.T.idx(c.q.s), tx = Math.cos(Ro.hd), tz = Math.sin(Ro.hd), nx = Ro.T.nx[i], nz = Ro.T.nz[i], x = { id: m.id, t: 0, j: 0 };
+      c.vx = (tx * Math.cos(va) + nx * Math.sin(va)) * v; c.vz = (tz * Math.cos(va) + nz * Math.sin(va)) * v; c.w = w;
+      for (let k = 0; k < 260 && x.t < 170; k++) { [c.inSteer, c.inBrk, c.inThr, c.inHand] = vnos; const o0 = Ro.off(c), v0 = Ro.vn(c); r.step(DT); if (x.t || !Number.isNaN(c.wallX)) x.t++; x.j = Math.max(x.j, o0 - Ro.off(c) - Math.max(0, -v0, -Ro.vn(c)) * DT); }
+      L.push(x); } } finally { Math.random = R0; C.setTest(null); }
+    const V = L.filter(x => !(x.t && x.j < 0.12)), e = L.reduce((a, b) => (b.j > a.j ? b : a));
+    check('stena: v 120 naključnih trkih ograja avta v enem koraku nikoli ne prestavi za več kot 12 cm', V.length === 0, `največ ${(e.j * 100).toFixed(1)} cm (${e.id})${V.length ? '; ' + V.length + ' čez mejo' : ''}`); }
+  // sredi mečkanja: reševanje avta, pavza s »Preproste«, policija, promet in splet
+  { const rob = (c, Ro) => { const x = c.x, z = c.z; let q = -1e9; for (const k of c.corners) { c.x = x + k[0] * Math.cos(c.h) - k[1] * Math.sin(c.h); c.z = z + k[0] * Math.sin(c.h) + k[1] * Math.cos(c.h); q = Math.max(q, Ro.off(c) - Ro.W); } c.x = x; c.z = z; return q; };
+    const sredi = (o) => zStk(C, o.stk != null ? o.stk : 1, () => { const R0 = Math.random; Math.random = SM.seeded(64); C.setTest({ cv: 6 });
+      try { const Ro = O.rig(C, 'nova'), m = Ro.model(o.id || 'gad'), { r, cars: [c] } = Ro.race([{ id: m.id, s: 0, d: Ro.W - 0.3 - m.len / 2, th: Math.PI / 2, v: (o.kmh || 100) / 3.6 }]), L = []; let t = 0;
+        const rr = o.race ? Object.create(r, Object.fromEntries(Object.entries(o.race).map(([k, value]) => [k, { value }]))) : null; if (o.ck) c.ck = true;
+        for (let k = 0; k < 400 && t < (o.n || 60); k++) { c.inSteer = c.inBrk = c.inHand = 0; c.inThr = o.plin && t > o.po ? o.plin : 0; if (rr || o.ck) { c.step(DT, Ro.T); C.wallCollide(c, Ro.T, true, rr || r, DT); } else r.step(DT);
+          if (t || !Number.isNaN(c.wallX)) t++; if (t === o.po) { o.naredi(c, Ro); L.length = 0; } if (t) L.push([c.x, c.z, c.h, c.vx, c.vz, c.w, rob(c, Ro)]); }
+        return L; } finally { Math.random = R0; C.setTest(null); } });
+    const na = (c, Ro, d, v) => { const i = Ro.T.idx(c.q.s), nx = Ro.T.nx[i], nz = Ro.T.nz[i]; c.place(Ro.T.px[i] + nx * d, Ro.T.pz[i] + nz * d, Math.atan2(nz, nx)); c.vx = nx * v; c.vz = nz * v; };
+    const R1 = [2, 4, 8].map(po => { const L = sredi({ po, n: 60 + po, naredi: (c, Ro) => na(c, Ro, Ro.W - 4, 0) }); return Math.max(...L.map(q => Math.hypot(q[0] - L[0][0], q[1] - L[0][1]))) * 100; });
+    check('stena: avto, ki ga reševanje postavi drugam sredi mečkanja, tam miruje', R1.every(x => x < 0.5), R1.map(x => x.toFixed(1)).join(' ') + ' cm');
+    const P1 = ['gad', 'panter', 'truck'].map(id => { const L = sredi({ id, po: 120, n: 420, plin: 0.5, naredi: (c, Ro) => { C.setTest({ cv: 6, zk: 0 }); na(c, Ro, Ro.W - 5, 8 / 3.6); } }); return [Math.max(...L.map(q => q[6])) * 100, L[L.length - 1][6] * 100]; });
+    check('stena: ko igralec v pavzi izbere »Preproste«, se zmečkan nos ustavi na črti ograje', P1.every(x => x[0] < 5 && x[1] < 2), P1.map(x => x.map(y => y.toFixed(1)).join('/')).join(' ') + ' cm');
+    const S1 = [['policija', { ck: true }], ['promet', { race: { tf: {} } }], ['splet', { race: { remotes: [1] } }]].filter(([, o]) => js(sredi(o)) !== js(sredi({ ...o, stk: 0 }))).map(q => q[0]), mehko = js(sredi({ race: {} })) !== js(sredi({ race: {}, stk: 0 }));
+    check('stena: pri policiji, v prometu in prek spleta je trk v ograjo do zadnje števke s sunkom v enem koraku', S1.length === 0 && mehko, S1.join(', ')); }
 }
 
 // ---- del na cesti: avto ga povozi (Core.debShove) ----

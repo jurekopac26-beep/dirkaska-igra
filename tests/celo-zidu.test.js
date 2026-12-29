@@ -3,6 +3,7 @@
 //   A) nos zidu boksov (Spa, Bathurst): avto pripelje po odprtini naravnost v konec zidu. Prej: v enem koraku do 1 m vstran brez udarca
 //      (docs/trki-realizem.md, odstopanje 16). Zdaj: čelni udarec, škoda, brez skoka (premik v koraku največ hitrost krat korak).
 //   B) strm začetek ograje iz robov proge (Montreal, Sosnova): prej zdrs vstran brez udarca, zdaj udarec po pravi normali črte ograje.
+//   E) fizika Nova (Trki M5): pločevina se ob ograji mečka več korakov, avto na strmem začetku ograje in na nosu zidu boksov ne skoči.
 // Od koraka c7 (boksi, stikalo KR_PIT) velja isto za avto, ki ga igra že šteje v bokse (sredina na strani boksov): nos zidu da čelni udarec.
 //   node tests/celo-zidu.test.js
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -27,7 +28,7 @@ const strm = (T, k, q, wx, wz, pen, nx, nz, out) => CELO.strmina({ vx: -20 * nx,
 function tek(K, o) {
   Math.random = SIM.seeded(20261223); K.setTest({ cv: o.cv });
   const T = new K.Track(K.TRACKS.find(d => d.id === o.tid));
-  const race = new K.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: K.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2 });
+  const race = new K.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: K.MODELS.find(m => m.id === 'rally'), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: o.phys });
   race.start();
   const c = race.player, P = o.kje(T, c), v = o.kmh / 3.6, m = c.m;
   c.place(P.x, P.z, P.h); c.locked = false; c.steer = 0; c.inSteer = c.inThr = c.inBrk = c.inHand = 0; c.digitalSteer = true;
@@ -219,6 +220,17 @@ for (const [dir, kmh] of [[1, 200], [1, 250], [-1, 200], [-1, 250]]) {
   check(`${ime}: s togo mejo 1 m se udarec vsaj v enem zamiku izgubi (test loči staro od novega)`, izg > 0, `izgubljenih ${izg} od ${Z.length}, največji skok ${Math.max(...st.map(x => x.skok)).toFixed(2)} m`);
   const o1 = Object.assign(o(0.3), { cv: 1 });
   check(`${ime.replace(', 8 zamikov', '')}: Simulacija enaka kot brez modula`, tek(C, o1).odtis === tek(BREZ.Core, o1).odtis);
+}
+// E) fizika Nova (Trki M5, 3. stopnja): ograja pločevino mečka po korakih, zato je vogal med sunkom za njeno črto in gre ven počasi (zNov, zMem v Core,
+// crta v modulu). Prva različica je avto ob strmem začetku ograje za vso zaostalo globino prestavila v enem koraku (21 do 138 cm, pregled 3. stopnje);
+// zdaj gre takoj ven samo globina, ki je prišla v tem koraku, ostanek po delih (do 3 cm v koraku). Vse zgoraj je Klasična, ki mehkega stika nima.
+for (const [tid, side, dir, kmh] of [['montreal', -1, 1, 60], ['montreal', -1, 1, 120], ['montreal', -1, 1, 200], ['montreal', -1, -1, 120], ['montreal', -1, -1, 200], ['bathurst', 1, 1, 70], ['bathurst', 1, 1, 120], ['sosnova', -1, 1, 120]]) {
+  const r = tek(C, { tid, cv: 6, kmh, phys: 'nova', kje: predStrmino(side, dir) });
+  check(`nova fizika, ${tid}, ${side > 0 ? 'desna' : 'leva'} ograja, vožnja ${dir > 0 ? 'naprej' : 'v obratni smeri'}, ${kmh} km/h: udarec s škodo, brez skoka`, r.hit > 0.35 * kmh / 3.6 && r.dmg > 0.01 && r.skok < 0.04 && r.kmh < 30, f(r));
+}
+for (const [tid, od] of [['spa', -0.6], ['spa', 0.6], ['bathurst', 0]]) {
+  const r = tek(C, { tid, cv: 6, kmh: 120, phys: 'nova', kje: predNosom(od) });
+  check(`nova fizika, ${tid}, nos zidu boksov, sredina avta ${od.toFixed(1)} m od črte zidu: čelni udarec s škodo, brez skoka`, r.hit > 15 && r.dmg > 0.02 && r.skok < 0.02 && r.kmh < 30, f(r));
 }
 { // nosova zidu boksov sta natanko tam, kjer se odprtina konča
   const T = new C.Track(C.TRACKS.find(d => d.id === 'spa')), G = CELO.nosova(T), J = T.pitJ();
