@@ -2281,6 +2281,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
+      () => Render.mudStep(8),   // (the ground's colours for the earth the wheels carry onto the road, some ms per frame: js/render.js)
     ];
     let k = 0; loadMs = 0; ldBusy = true; ldBad = false;
     const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1], q[2]); return !!q; };   // (the newest request, asked during this build)

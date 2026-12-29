@@ -3779,7 +3779,7 @@ const Render = (function () {
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
       const sh = sharedTex(); pics.forEach(t => { if (!sh.has(t)) t.dispose(); });   // the track's pictures off the GPU too (a board atlas a builder keeps for its next build goes up again then)
       if (skids) skids.clear(); if (mud) mud.clear(); if (sandRuts) sandRuts.clear();
-      setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
+      mudMap = mudGen = mudW = null; setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
     }
     clearPropMeshes();
     tierNow = tier == null ? 2 : tier;
@@ -4918,6 +4918,16 @@ const Render = (function () {
     if (!t || !t.image) return null; if (toneOf.has(t)) return toneOf.get(t);
     let tone = null; try { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 4, 4); const d = g.getImageData(0, 0, 4, 4).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } tone = [r / 16, gg / 16, b / 16]; } catch (_) { tone = [0, 0, 0]; }
     toneOf.set(t, tone); return tone;
+  }
+  // the same for a picture made of numbers in memory (THREE.DataTexture: no canvas can draw it, texTone gives black), by its format and type; for the earth off
+  // the wheels only (mudSteps): the seasons' "is it grass" above stays as it was. An unknown format: black, as texTone
+  const dataTone = new WeakMap();
+  function picTone(t) {
+    const D = t && t.isDataTexture && t.image && t.image.data; if (!D) return texTone(t); if (dataTone.has(t)) return dataTone.get(t);
+    const ch = { [THREE.RGBAFormat]: 4, [THREE.RGBFormat]: 3, [THREE.LuminanceAlphaFormat]: 2, [THREE.LuminanceFormat]: 1 }[t.format], k = D instanceof Float32Array ? 255 : D instanceof Uint8Array || D instanceof Uint8ClampedArray ? 1 : 0, tone = [0, 0, 0];
+    if (ch && k) { const n = Math.floor(D.length / ch), st = Math.floor(n / 16384) | 1; let q = 0;   // (a big picture: every st-th point, st odd, so no column of it is read alone)
+      for (let i = 0; i < n; i += st, q++) for (let e = 0; e < 3; e++) tone[e] += D[i * ch + (ch > 2 ? e : 0)]; if (q) for (let e = 0; e < 3; e++) tone[e] *= k / q; }
+    dataTone.set(t, tone); return tone;
   }
   function snowTexture(src) {
     if (!snowTex) {
@@ -6094,7 +6104,7 @@ const Render = (function () {
     setupRoad(race);   // (the open road: its traffic, people and patrol cars)
     setupCrew(race);
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
-    particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudTones(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
+    particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudAsk(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
     if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
   }
@@ -11791,28 +11801,41 @@ const Render = (function () {
   const MUD = { on: 10, off: 30, seg: 1.2, cell: 10, rows: [1.2, 3.5, 8, 14] }, MUD0 = { 2: [0.21, 0.27, 0.12], 3: [0.52, 0.4, 0.25], 5: [0.45, 0.42, 0.37] }, MUD_SNOW = [0.86, 0.89, 0.93];
   // the ground's colours beside this road as drawn now (the season's too), at the race's start: a table along the road (a cell every 10 m, two sides, four rows
   // past its edge). One pass over the world's triangles seen from above, no ray for a place, so a race asks only the table
-  let mudMap = null, mudKey = null, mudW = null;
-  function mudTones() {
-    if (!world || !world.root || !curTrack || !curTrack.px) { mudMap = null; return; }
-    if (mudW === world && mudKey === world.seasonKey && mudMap) return;
-    mudW = world; mudKey = world.seasonKey; const t0 = performance.now(), T = curTrack, R = MUD.rows.length, st = Math.max(1, Math.round(MUD.cell * T.N / T.len), Math.ceil(T.N / 1500)), n = Math.ceil(T.N / st), K = n * 2 * R, q = {};
+  // In pieces of a few ms (the user's: less stutter): a step of the track's loading (js/game.js ensureTrack, mudStep); a season changed on the same world: some
+  // ms of each frame of the race. Until it is done the kinds' own colours (MUD0) hold
+  let mudMap = null, mudKey = null, mudW = null, mudGen = null;
+  const mudMs = { max: 0, n: 0, sum: 0 };   // (tests: the longest piece, their number and time)
+  function mudAsk() {   // the table for the world and the season as they are now: is it there, or being made?
+    if (!world || !world.root || !curTrack || !curTrack.px) { mudMap = mudGen = mudW = null; return; }
+    if (mudW === world && mudKey === world.seasonKey && (mudMap || mudGen)) return;
+    mudW = world; mudKey = world.seasonKey; mudMap = null; mudGen = mudSteps(); mudMs.max = mudMs.n = mudMs.sum = 0;
+  }
+  let mudEnd = 0; const mudLate = () => performance.now() > mudEnd;
+  function mudStep(ms) {   // about ms more of the work; true: there is more
+    mudAsk(); if (!mudGen) return false;
+    const t0 = performance.now(); mudEnd = t0 + ms; const r = mudGen.next(), t = performance.now() - t0; mudMs.max = Math.max(mudMs.max, t); mudMs.n++; mudMs.sum += t;
+    if (!r.done) return true; mudGen = null; mudMap = r.value; return false;
+  }
+  function* mudSteps() {
+    const T = curTrack, root = world.root, R = MUD.rows.length, st = Math.max(1, Math.round(MUD.cell * T.N / T.len), Math.ceil(T.N / 1500)), n = Math.ceil(T.N / st), K = n * 2 * R, q = {};
     const X = new Float32Array(K), Z = new Float32Array(K), Y = new Float32Array(K), H = new Float32Array(K).fill(-1e9), code = new Uint8Array(K), col = new Float32Array(K * 3); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-    for (let j = 0; j < K; j++) {
+    for (let j = 0; j < K; j++) { if (!(j & 31) && mudLate()) yield;
       const i = Math.min(T.N - 1, ((j / (2 * R)) | 0) * st), o = j % (2 * R), d = (o < R ? -1 : 1) * ((T.wa ? T.wa[i] : T.w) + MUD.rows[o % R]), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;
       T.query(x, z, i, q); const sf = T.surface(q); if (sf !== 2 && sf !== 3 && sf !== 5 && sf !== 6) continue;
       code[j] = sf === 6 ? 5 : sf; X[j] = x; Z[j] = z; Y[j] = T.yAt(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
+    yield;
     // the places in boxes of 8 m and, for the big triangles, of 64 m, each box with its lowest and highest ground
     const boxes = (G) => { const w = Math.max(1, Math.floor((x1 - x0) / G) + 1), h = Math.max(1, Math.floor((z1 - z0) / G) + 1), at = new Int32Array(w * h), L = [null];
       for (let j = 0; j < K; j++) { if (!code[j]) continue; const k = Math.floor((X[j] - x0) / G) * h + Math.floor((Z[j] - z0) / G); let l = L[at[k]]; if (!l) { at[k] = L.length; L.push(l = { j: [], lo: 1e9, hi: -1e9 }); } l.j.push(j); l.lo = Math.min(l.lo, Y[j]); l.hi = Math.max(l.hi, Y[j]); }
       return { G, w, h, at, L }; };
-    const fine = boxes(Math.max(8, Math.sqrt(Math.max(0, (x1 - x0) * (z1 - z0)) / 2e6))), wide = boxes(fine.G * 8);
+    const fine = boxes(Math.max(8, Math.sqrt(Math.max(0, (x1 - x0) * (z1 - z0)) / 2e6))); yield; const wide = boxes(fine.G * 8), meshes = []; if (mudLate()) yield;
+    if (x1 >= x0) root.traverse(o => { const m = o.material, g = o.geometry; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && m && !Array.isArray(m) && m.color && !m.transparent && !(m.alphaTest > 0) && g && g.attributes.position) meshes.push(o); });
     let V = new Float32Array(3000);
-    if (x1 >= x0) world.root.traverse(o => { const m = o.material, g = o.geometry; if (!(o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && m && !Array.isArray(m) && m.color && !m.transparent && !(m.alphaTest > 0) && g && g.attributes.position)) return;
-      const P = g.attributes.position, I = g.index, C = m.vertexColors && g.attributes.color, E = o.matrixWorld.elements, N = P.count; if (V.length < N * 3) V = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); V[i * 3] = E[0] * x + E[4] * y + E[8] * z + E[12]; V[i * 3 + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; V[i * 3 + 2] = E[2] * x + E[6] * y + E[10] * z + E[14]; }
-      let tone = null; const two = m.side === THREE.DoubleSide, M = I ? I.count : N;
-      for (let f = 0; f + 2 < M; f += 3) {
+    // one mesh: its points in the world, then its triangles, each in runs; a picture's colour, asked for the first time, is a piece of its own (it may be read back from the GPU)
+    const points = (P, E, i, e) => { for (; i < e; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); V[i * 3] = E[0] * x + E[4] * y + E[8] * z + E[12]; V[i * 3 + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; V[i * 3 + 2] = E[2] * x + E[6] * y + E[10] * z + E[14]; } };
+    const tris = (I, C, two, tone, f, e) => {   // (returns where it stopped: at e, or before it at the first triangle that needs the picture's colour)
+      for (; f < e; f += 3) {
         const a = I ? I.getX(f) : f, b = I ? I.getX(f + 1) : f + 1, c = I ? I.getX(f + 2) : f + 2, ax = V[a * 3], az = V[a * 3 + 2], bx = V[b * 3], bz = V[b * 3 + 2], cx = V[c * 3], cz = V[c * 3 + 2], ar = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
         if (!(two ? Math.abs(ar) > 1e-4 : ar > 1e-4)) continue;   // (seen from below, or upright)
         const lx = Math.min(ax, bx, cx) - x0, hx = Math.max(ax, bx, cx) - x0, lz = Math.min(az, bz, cz) - z0, hz = Math.max(az, bz, cz) - z0, B = Math.max(hx - lx, hz - lz) > fine.G * 8 ? wide : fine, G = B.G;
@@ -11821,21 +11844,31 @@ const Render = (function () {
         for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) { const o = B.at[u * B.h + v], l = o && B.L[o]; if (l && l.hi >= lo && l.lo <= hi) for (const j of l.j) {
           const x = X[j], z = Z[j], wb = ((z - az) * (cx - ax) - (x - ax) * (cz - az)) / ar, wc = ((bz - az) * (x - ax) - (bx - ax) * (z - az)) / ar, wa = 1 - wb - wc; if (wa < 0 || wb < 0 || wc < 0) continue;
           const y = wa * ay + wb * by + wc * cy - Y[j]; if (y > 0.6 || y < -4.5 || y <= H[j]) continue;   // (the uppermost ground, not a wall or a stand over it)
-          if (!tone) { const u = m.userData.tone, t = u ? [u * 255, u * 255, u * 255] : texTone(m.map); tone = [m.color.r, m.color.g, m.color.b]; if (t) for (let e = 0; e < 3; e++) tone[e] *= t[e] / 255; }
+          if (!tone) return f;
           H[j] = y; const o3 = j * 3; col[o3] = tone[0]; col[o3 + 1] = tone[1]; col[o3 + 2] = tone[2];
           if (C) { col[o3] *= wa * C.getX(a) + wb * C.getX(b) + wc * C.getX(c); col[o3 + 1] *= wa * C.getY(a) + wb * C.getY(b) + wc * C.getY(c); col[o3 + 2] *= wa * C.getZ(a) + wb * C.getZ(b) + wc * C.getZ(c); }
         } }
-      } });
+      }
+      return f; };
     const snow = snowy(), med = {}, cnt = {};
+    for (const o of meshes) {
+      const m = o.material, g = o.geometry, P = g.attributes.position, I = g.index, C = m.vertexColors && g.attributes.color, N = P.count, M = I ? I.count : N, two = m.side === THREE.DoubleSide; if (V.length < N * 3) V = new Float32Array(N * 3);
+      for (let i = 0; i < N; i += 2000) { if (mudLate()) yield; points(P, o.matrixWorld.elements, i, Math.min(N, i + 2000)); }
+      let tone = null;
+      for (let f = 0; f + 2 < M;) { if (mudLate()) yield; const e = Math.min(M - 2, f + 1500); f = tris(I, C, two, tone, f, e);
+        if (f < e) { const u = m.userData.tone; if (!u && m.map && !toneOf.has(m.map) && !dataTone.has(m.map)) yield; const t = u ? [u * 255, u * 255, u * 255] : picTone(m.map); tone = [m.color.r, m.color.g, m.color.b]; if (t) for (let k = 0; k < 3; k++) tone[k] *= t[k] / 255 * (m.userData.toneK || 1); } }
+    }
     for (let j = 0; j < K; j++) { if (!code[j]) continue; const o = j * 3; if (H[j] < -1e8 || !(col[o] + col[o + 1] + col[o + 2] > 0.12)) code[j] = 0; }
     { const raw = col.slice(), L = [[], [], []];   // (a kerb's block, a mat or a sign over a cell: far off the middle of its own kind around it, 35 m each way, takes that middle)
-      for (let j = 0; j < K; j++) { if (!code[j]) continue; const i = (j / (2 * R)) | 0, sd = ((j / R) | 0) & 1; for (const l of L) l.length = 0;
+      for (let j = 0; j < K; j++) { if (!(j & 31) && mudLate()) yield; if (!code[j]) continue; const i = (j / (2 * R)) | 0, sd = ((j / R) | 0) & 1; for (const l of L) l.length = 0;
         for (let u = Math.max(0, i - 3); u <= Math.min(n - 1, i + 3); u++) for (let r = 0; r < R; r++) { const k = (u * 2 + sd) * R + r; if (code[k] === code[j]) for (let e = 0; e < 3; e++) L[e].push(raw[k * 3 + e]); }
         if (L[0].length < 4) continue; const m = L.map(l => l.sort((a, b) => a - b)[l.length >> 1]); const o = j * 3, bl = (r, g, b) => !snow && b > r * 1.25 && b > g, blue = bl(raw[o], raw[o + 1], raw[o + 2]); if (blue && bl(...m)) { code[j] = 0; continue; }   // (water)
         if (blue || m.some((v, e) => Math.abs(v - raw[o + e]) > 0.25)) for (let e = 0; e < 3; e++) col[j * 3 + e] = m[e]; } }
-    for (const sf of [2, 3, 5]) { const L = []; for (let j = 0; j < K; j++) if (code[j] === sf) L.push(j); cnt[sf] = L.length;
-      if (L.length) { L.sort((a, b) => col[a * 3] + col[a * 3 + 1] + col[a * 3 + 2] - col[b * 3] - col[b * 3 + 1] - col[b * 3 + 2]); const o = L[L.length >> 1] * 3; med[sf] = [col[o], col[o + 1], col[o + 2]]; } else med[sf] = snow ? MUD_SNOW : MUD0[sf]; }
-    mudMap = { n, st, code, col, med, cnt, ms: performance.now() - t0 };
+    for (const sf of [2, 3, 5]) { if (mudLate()) yield; const L = []; for (let j = 0; j < K; j++) if (code[j] === sf) L.push(j); cnt[sf] = L.length;
+      if (L.length) {   // (the middle one by its brightness, as a stable sort of the places by it: the sums sorted alone are far quicker)
+        const S = Float64Array.from(L, j => col[j * 3] + col[j * 3 + 1] + col[j * 3 + 2]), Q = S.slice().sort(), mid = L.length >> 1, v = Q[mid]; let k = mid - Q.indexOf(v), i = 0; while (S[i] !== v || k-- > 0) i++;
+        const o = L[i] * 3; med[sf] = [col[o], col[o + 1], col[o + 2]]; } else med[sf] = snow ? MUD_SNOW : MUD0[sf]; }
+    return { n, st, code, col, med, cnt };
   }
   // the colour of the ground at a wheel (sf: what it stands on): the nearest place of the table, its own kind before another. Crushed grass is a little darker, with some earth in it
   const _mudQ = { i: -1 }, _mudC = [0, 0, 0];
@@ -11847,7 +11880,7 @@ const Render = (function () {
     if (M) { const i0 = Math.round(q.i / M.st), e = Math.abs(q.d) - (T.wa ? T.wa[q.i] : T.w), sd = q.d > 0 ? R : 0;
       for (let u = -3; u <= 3; u++) { let i = i0 + u; if (T.open) { if (i < 0 || i >= M.n) continue; } else i = (i + M.n) % M.n;
         for (let r = 0; r < R; r++) { const j = i * 2 * R + sd + r; if (!M.code[j]) continue; const w = Math.abs(MUD.rows[r] - e) + Math.abs(u) * 4 + (M.code[j] === sf ? 0 : 7); if (w < bd) { bd = w; bj = j; } } } }
-    if (bj >= 0) for (let e = 0; e < 3; e++) C[e] = M.col[bj * 3 + e]; else { const g = M ? M.med[sf] : MUD0[sf]; C[0] = g[0]; C[1] = g[1]; C[2] = g[2]; }
+    if (bj >= 0) for (let e = 0; e < 3; e++) C[e] = M.col[bj * 3 + e]; else { const g = M ? M.med[sf] : snowy() ? MUD_SNOW : MUD0[sf]; C[0] = g[0]; C[1] = g[1]; C[2] = g[2]; }
     if (sf === 2 && !snowy()) { const g = C[1] > C[0] && C[1] > C[2]; C[0] = C[0] * 0.8 + 0.022; C[1] = C[1] * 0.84 + 0.018; C[2] = C[2] * 0.8 + 0.01; if (g) C[1] = Math.max(C[1], C[0] * 1.12, C[2] * 1.12); }
     return C;
   }
@@ -13134,6 +13167,7 @@ const Render = (function () {
     updateCrew(cdt);   // (first: it sets how far the player's car is up on the jacks)
     updateFlags();
     rdPmViews(); rdHitPose();
+    if (mudGen) mudStep(3);   // (the ground's colours for the earth off the wheels, a season changed on a world already loaded)
     farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
@@ -13565,6 +13599,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, map: mudMap, at: mudAt, pos: mud && mud.pos, col: mud && mud.col }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, map: mudMap, ms: mudMs, at: mudAt, pos: mud && mud.pos, col: mud && mud.col }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, mudStep, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
