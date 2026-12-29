@@ -1,0 +1,94 @@
+K1262 Seoul, pregled a27040df proti ca98ac727; programsko risanje. WebGL 2: staro in novo sencilo na isti strani, isti prizor
+low-l0-gl2 suho 550 klici 135->135 kogl 725->725 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -1.4 % (15 parov, 125->123 ms)
+low-l0-gl2 suho 1300 klici 147->147 kogl 792->792 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -1.4 % (15 parov, 135->135 ms)
+low-l0-gl2 suho 2300 klici 151->151 kogl 680->680 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.8 % (15 parov, 129->126 ms)
+low-l0-gl2 senčil 74, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+low-l0-gl2 dez 550 klici 135->135 kogl 717->717 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -1.8 % (15 parov, 137->137 ms)
+low-l0-gl2 dez 1300 klici 137->137 kogl 707->707 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 0.4 % (15 parov, 145->148 ms)
+low-l0-gl2 dez 2300 klici 153->153 kogl 677->677 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.1 % (15 parov, 151->148 ms)
+low-l0-gl2 senčil 76, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+low-l0-gl2 zima 550 klici 137->137 kogl 748->748 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -2.1 % (15 parov, 132->134 ms)
+low-l0-gl2 zima 1300 klici 144->144 kogl 777->777 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.5 % (15 parov, 127->128 ms)
+low-l0-gl2 zima 2300 klici 155->155 kogl 689->689 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 0.5 % (15 parov, 126->127 ms)
+low-l0-gl2 senčil 76, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+low-l1-gl2 suho 550 klici 137->137 kogl 747->747 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.1 % (15 parov, 120->120 ms)
+low-l1-gl2 suho 1300 klici 144->144 kogl 776->776 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.1 % (15 parov, 127->127 ms)
+low-l1-gl2 suho 2300 klici 156->156 kogl 689->689 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.4 % (15 parov, 135->135 ms)
+low-l1-gl2 senčil 107, krošnje 3, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+low-l1-gl2 dez 550 klici 131->131 kogl 687->687 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 2.1 % (15 parov, 122->126 ms)
+low-l1-gl2 dez 1300 klici 136->136 kogl 708->708 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.4 % (15 parov, 128->126 ms)
+low-l1-gl2 dez 2300 klici 142->142 kogl 621->621 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.2 % (15 parov, 130->128 ms)
+low-l1-gl2 senčil 108, krošnje 3, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+low-l1-gl2 zima 550 klici 136->136 kogl 745->745 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 1.0 % (15 parov, 137->139 ms)
+low-l1-gl2 zima 1300 klici 146->146 kogl 781->781 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.3 % (15 parov, 136->137 ms)
+low-l1-gl2 zima 2300 klici 151->151 kogl 674->674 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 0.4 % (15 parov, 125->126 ms)
+low-l1-gl2 senčil 107, krošnje 3, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+high-l0-gl2 suho 550 klici 168->168 kogl 1388->1388 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 1.1 % (15 parov, 377->381 ms)
+high-l0-gl2 suho 1300 klici 192->192 kogl 1400->1400 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.6 % (15 parov, 312->311 ms)
+high-l0-gl2 suho 2300 klici 238->238 kogl 1177->1177 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.3 % (15 parov, 313->314 ms)
+high-l0-gl2 senčil 80, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+high-l0-gl2 dez 550 klici 158->158 kogl 1247->1247 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.8 % (15 parov, 362->358 ms)
+high-l0-gl2 dez 1300 klici 181->181 kogl 1266->1266 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.4 % (15 parov, 299->299 ms)
+high-l0-gl2 dez 2300 klici 238->238 kogl 1158->1158 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.3 % (15 parov, 314->314 ms)
+high-l0-gl2 senčil 80, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+high-l0-gl2 zima 550 klici 169->169 kogl 1383->1383 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas 0.1 % (15 parov, 360->360 ms)
+high-l0-gl2 zima 1300 klici 192->192 kogl 1361->1361 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.3 % (15 parov, 303->302 ms)
+high-l0-gl2 zima 2300 klici 261->261 kogl 1122->1122 staro|novo 0 vrednosti (največ 0), novo|novo 0 | čas -0.4 % (15 parov, 321->316 ms)
+high-l0-gl2 senčil 79, krošnje 2, neuspešna 0, zamenjav na staro 1, glError 0, napake 0 
+== prisiljen WebGL 1 (gl1), brez obeh razsiritev (gl0), samo odvodi (glD)
+low-l0-gl1 osn ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-gl1 veja ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-gl1 suho 550 klici 98->94 kogl 488->453 krošnje px 0->99668 slika RAZLIČNA
+low-l0-gl1 suho 1300 klici 86->83 kogl 486->480 krošnje px 0->38484 slika RAZLIČNA
+low-l0-gl1 suho 2300 klici 84->84 kogl 430->419 krošnje px 0->90949 slika RAZLIČNA
+low-l0-gl1 dez 550 klici 97->93 kogl 468->430 krošnje px 0->100590 slika RAZLIČNA
+low-l0-gl1 dez 1300 klici 79->80 kogl 417->420 krošnje px 0->38423 slika RAZLIČNA
+low-l0-gl1 dez 2300 klici 82->83 kogl 418->409 krošnje px 0->91371 slika RAZLIČNA
+low-l0-gl1 zima 550 klici 98->94 kogl 488->453 krošnje px 0->100202 slika RAZLIČNA
+low-l0-gl1 zima 1300 klici 86->83 kogl 486->480 krošnje px 0->38269 slika RAZLIČNA
+low-l0-gl1 zima 2300 klici 84->84 kogl 430->419 krošnje px 0->87121 slika RAZLIČNA
+low-l0-gl1 osn senčil 75, krošnje 1 (neuspešno 1), druga neuspešna 0, glError 1282, napake strani 1 console: THREE.WebGLProgram: shader error: 0 35715 false gl.getProgramInfoLog Fragment shader is not compiled. THREE.WebGLShader: gl.getShaderInfoLog() fragment ERROR: 0:953: 'GL_OES_standard_derivati
+   ERROR: 0:953: 'GL_OES_standard_derivatives' : extension is disabled ERROR: 0:954: 'textureLod' : no matching overloaded function found ERROR: 0:954: 'r' : field selection requires structure or vector on left hand side 
+low-l0-gl1 veja senčil 74, krošnje 1 (neuspešno 0), druga neuspešna 0, glError 0, napake strani 0 
+high-l0-gl1 osn ["WebGLRenderingContext","seoul","high",1,149,844,390]
+high-l0-gl1 veja ["WebGLRenderingContext","seoul","high",1,149,844,390]
+high-l0-gl1 suho 550 klici 103->106 kogl 486->501 krošnje px 170209->217761 slika RAZLIČNA
+high-l0-gl1 suho 1300 klici 95->91 kogl 521->496 krošnje px 23700->57040 slika RAZLIČNA
+high-l0-gl1 suho 2300 klici 79->82 kogl 432->417 krošnje px 82713->129265 slika RAZLIČNA
+high-l0-gl1 dez 550 klici 97->105 kogl 444->481 krošnje px 44929->140551 slika RAZLIČNA
+high-l0-gl1 dez 1300 klici 88->86 kogl 485->434 krošnje px 4015->44345 slika RAZLIČNA
+high-l0-gl1 dez 2300 klici 80->84 kogl 433->423 krošnje px 13271->98122 slika RAZLIČNA
+high-l0-gl1 zima 550 klici 102->106 kogl 485->501 krošnje px 168693->216868 slika RAZLIČNA
+high-l0-gl1 zima 1300 klici 96->91 kogl 522->496 krošnje px 24901->57106 slika RAZLIČNA
+high-l0-gl1 zima 2300 klici 79->82 kogl 432->417 krošnje px 83089->127187 slika RAZLIČNA
+high-l0-gl1 osn senčil 79, krošnje 1 (neuspešno 1), druga neuspešna 0, glError 1282, napake strani 1 console: THREE.WebGLProgram: shader error: 0 35715 false gl.getProgramInfoLog Fragment shader is not compiled. THREE.WebGLShader: gl.getShaderInfoLog() fragment ERROR: 0:952: 'GL_OES_standard_derivati
+   ERROR: 0:952: 'GL_OES_standard_derivatives' : extension is disabled ERROR: 0:953: 'textureLod' : no matching overloaded function found ERROR: 0:953: 'r' : field selection requires structure or vector on left hand side 
+high-l0-gl1 veja senčil 82, krošnje 1 (neuspešno 0), druga neuspešna 0, glError 0, napake strani 0 
+low-l0-gl0 osn ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-gl0 veja ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-gl0 suho 550 klici 115->112 kogl 497->469 krošnje px 0->99697 slika RAZLIČNA
+low-l0-gl0 suho 1300 klici 121->118 kogl 515->511 krošnje px 0->38450 slika RAZLIČNA
+low-l0-gl0 suho 2300 klici 142->131 kogl 482->462 krošnje px 0->90847 slika RAZLIČNA
+low-l0-gl0 dez 550 klici 114->111 kogl 477->446 krošnje px 0->100543 slika RAZLIČNA
+low-l0-gl0 dez 1300 klici 117->115 kogl 453->451 krošnje px 0->38411 slika RAZLIČNA
+low-l0-gl0 dez 2300 klici 141->130 kogl 474->451 krošnje px 0->91433 slika RAZLIČNA
+low-l0-gl0 zima 550 klici 115->112 kogl 497->469 krošnje px 0->100246 slika RAZLIČNA
+low-l0-gl0 zima 1300 klici 121->118 kogl 515->511 krošnje px 0->38215 slika RAZLIČNA
+low-l0-gl0 zima 2300 klici 142->131 kogl 482->462 krošnje px 0->87069 slika RAZLIČNA
+low-l0-gl0 osn senčil 74, krošnje 1 (neuspešno 1), druga neuspešna 3, glError 1282, napake strani 4 console: THREE.WebGLProgram: shader error: 0 35715 false gl.getProgramInfoLog Fragment shader is not compiled. THREE.WebGLShader: gl.getShaderInfoLog() fragment WARNING: 0:1: 'GL_OES_standard_derivati | console: THREE.WebGLProgram: shader error: 1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.
+   ERROR: 0:953: 'fwidth' : no matching overloaded function found ERROR: 0:953: '=' : dimension mismatch ERROR: 0:953: '=' : cannot convert from 'const mediump float' to 'highp 3-component vector of float' ERROR: 0:954: 'textureLod' : no matching overlo
+low-l0-gl0 veja senčil 77, krošnje 1 (neuspešno 0), druga neuspešna 4, glError 1282, napake strani 4 console: THREE.WebGLProgram: shader error: 0 35715 false gl.getProgramInfoLog Fragment shader is not compiled. THREE.WebGLShader: gl.getShaderInfoLog() fragment WARNING: 0:1: 'GL_OES_standard_derivati | console: THREE.WebGLProgram: shader error: 1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled
+low-l0-glD osn ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-glD veja ["WebGLRenderingContext","seoul","low",1,149,844,390]
+low-l0-glD suho 550 klici 114->117 kogl 501->502 krošnje px 0->104694 slika RAZLIČNA
+low-l0-glD suho 1300 klici 126->122 kogl 534->515 krošnje px 0->47095 slika RAZLIČNA
+low-l0-glD suho 2300 klici 136->143 kogl 471->469 krošnje px 0->96227 slika RAZLIČNA
+low-l0-glD dez 550 klici 110->115 kogl 466->478 krošnje px 0->104445 slika RAZLIČNA
+low-l0-glD dez 1300 klici 115->118 kogl 448->454 krošnje px 0->47149 slika RAZLIČNA
+low-l0-glD dez 2300 klici 138->142 kogl 477->461 krošnje px 0->95349 slika RAZLIČNA
+low-l0-glD zima 550 klici 115->117 kogl 501->502 krošnje px 0->104680 slika RAZLIČNA
+low-l0-glD zima 1300 klici 127->122 kogl 535->515 krošnje px 0->46908 slika RAZLIČNA
+low-l0-glD zima 2300 klici 137->143 kogl 472->469 krošnje px 0->92144 slika RAZLIČNA
+low-l0-glD osn senčil 74, krošnje 1 (neuspešno 1), druga neuspešna 0, glError 1282, napake strani 1 console: THREE.WebGLProgram: shader error: 0 35715 false gl.getProgramInfoLog Fragment shader is not compiled. THREE.WebGLShader: gl.getShaderInfoLog() fragment ERROR: 0:953: 'GL_OES_standard_derivati
+   ERROR: 0:953: 'GL_OES_standard_derivatives' : extension is disabled ERROR: 0:954: 'textureLod' : no matching overloaded function found ERROR: 0:954: 'r' : field selection requires structure or vector on left hand side 
+low-l0-glD veja senčil 73, krošnje 1 (neuspešno 0), druga neuspešna 0, glError 0, napake strani 0 
