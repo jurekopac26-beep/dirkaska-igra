@@ -153,16 +153,16 @@
  },
  "world": {
   "chapman": {
-   "meshes": 3079,
-   "verts": 2468647,
-   "instances": 173173,
+   "meshes": 3059,
+   "verts": 2466565,
+   "instances": 172680,
    "props": 199,
    "crowd": 26,
-   "world": "16f0b196",
+   "world": "925225ef",
    "propsHash": "72fb11",
    "floor": "3a8b333a/10808",
    "groups": {
-    "-:MeshLambertMaterial": "5e6521d6",
+    "-:MeshLambertMaterial": "17ea34ae",
     "-:MeshPhongMaterial": "723ca4d8",
     "-:MeshBasicMaterial": "d03814f4",
     "chVerge:MeshLambertMaterial": "fcd2e0f2",
