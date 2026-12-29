@@ -26,13 +26,14 @@
 //                           of one frame's making (Render.frame; the draws are not made, so the graphics chip's work is not in it), before the
 //                           touch and after it. Compare two copies of the game only when nothing else runs on the machine, by turns
 //   --root <folder>         the game from another folder (a copy before the change); the default: this one
+//   --phys nova             the driving physics Nova (the default: cs, Klasična); two cars' soft contact (Trki M5) is only in Nova
 // Writes test-results/obremenitev/trk.json (every frame of every scene).
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame } from '../../tests/browser/lib.mjs';
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const dets = (flag('--dmgdet') || '1,0').split(',').map(Number), proga = flag('--proga') || 'spa', secs = +(flag('--s') || 6), detajl = flag('--detajl') || 'low', risi = has('--risi'), razrez = flag('--razrez'), slika = flag('--slika'), slikaT = +(flag('--slika-t') || 0.6), xltk = flag('--xltk'), cas = +(flag('--cas') || 0), root = path.resolve(flag('--root') || REPO);
+const fizika = flag('--phys') || 'cs', dets = (flag('--dmgdet') || '1,0').split(',').map(Number), proga = flag('--proga') || 'spa', secs = +(flag('--s') || 6), detajl = flag('--detajl') || 'low', risi = has('--risi'), razrez = flag('--razrez'), slika = flag('--slika'), slikaT = +(flag('--slika-t') || 0.6), xltk = flag('--xltk'), cas = +(flag('--cas') || 0), root = path.resolve(flag('--root') || REPO);
 // m: metres after the start (the straights tools/trki/slike-scenariji.json uses on Spa); igralec / tekmeci: the road's frame there
 // (naprej along it, desno across it to the right, kot the nose's angle to the road, do_ograje: the nearest corner that far from the barrier)
 const SCENES = {
@@ -45,7 +46,7 @@ const SCENES = {
     rivali: [[30, 0.4, 78, 0], [9.5, 0.3, 0, 110], [8, -3.1, 1, 112], [9, 3.3, -1, 111], [1, -2.9, 0, 113], [-1, 3, 0, 112], [-13, 0.2, 0, 116], [-12, -3.2, 0, 114], [-14, 3.2, 0, 115], [31, -4.9, 62, 0], [34, 4.9, -70, 0]].map(([naprej, desno, kot, kmh]) => ({ naprej, desno, kot, kmh })) },
 };
 const names = args.length ? args : Object.keys(SCENES);
-if (names.some(n => !SCENES[n]) || dets.some(d => d !== 0 && d !== 1)) { console.log('usage: node tools/trki/obremenitev-trk.mjs [' + Object.keys(SCENES).join('|') + ' …] [--dmgdet 1,0] [--proga spa] [--s 6] [--detajl low|high] [--risi]'); process.exit(2); }
+if (!['cs', 'nova'].includes(fizika) || names.some(n => !SCENES[n]) || dets.some(d => d !== 0 && d !== 1)) { console.log('usage: node tools/trki/obremenitev-trk.mjs [' + Object.keys(SCENES).join('|') + ' …] [--dmgdet 1,0] [--proga spa] [--s 6] [--detajl low|high] [--phys cs|nova] [--risi]'); process.exit(2); }
 
 /* ---------------- in the page: stage the scene, step it, count every frame ---------------- */
 // One go, nothing awaited: the page's own loop (paused: it only draws) gets no turn between the steps
@@ -143,7 +144,7 @@ function stageAndCount(o) {
 /* ---------------- one scene with one setting: its own page ---------------- */
 async function run(browser, base, name, det) {
   const S = SCENES[name];
-  const set = { quality: 'normal', detail: detajl, shadows: 1, camera: 'chase', zoom: 1.2, weather: 'dry', tod: 'day', season: 'summer', damage: 2, crV: 5, dmgDet: det };
+  const set = { quality: 'normal', detail: detajl, shadows: 1, camera: 'chase', zoom: 1.2, weather: 'dry', tod: 'day', season: 'summer', damage: 2, crV: 5, dmgDet: det, phys: fizika };
   const q = new URLSearchParams({ proga: proga, t: '0.5', tekmeci: String(S.tekmeci), vreme: 'suho' });
   const { ctx, page, errors } = await openGame(browser, base + '/index.html?' + q, set, { width: 844, height: 390 }, { seed: 12345 });
   try {

@@ -12038,7 +12038,7 @@ const Render = (function () {
       particles.cap = Infinity;
     }
     // sparks
-    const kn = XC.dust && v.xOn && Core.TX.cv === 6, nk = kn && c.phys === 'nova', hm = kn ? hitMat(c) : 1, sm = sparkP.mute;   // (kn: Razbijanje · nov način with the knocks Realistična: by what was hit, KNOCK; no bright flash: the user's)
+    const kn = XC.dust && Core.TX.cv === 6 && (v.xOn || c.phys === 'nova'), nk = kn && c.phys === 'nova', hm = kn ? hitMat(c) : 1, sm = sparkP.mute;   // (kn: Razbijanje · nov način with the knocks Realistična: by what was hit, KNOCK; no bright flash: the user's; in Nova the formula and the prototype too)
     const pal = nk && c.fxCar > 2.5 && !c.fxQ ? knockPal(c) : null, hit = nk && carSparks(v, c, pal, dt);   // (nk, the same in the physics Nova: thin sparks in place of sparks()' discs, and one burst a knock, not one a frame)
     if (c.fxWall > 2.5) { if (hm > 1) sparkP.mute = true; if (nk) wallSparks(c); else sparks(c.wallX, c.wallZ, c.fxWall, yb, !kn); sparkP.mute = sm; }   // (off tyres, bales and timber no sparks: their random numbers drawn all the same)
     if (c.fxCar > 3 && !c.fxQ && !nk) { sparks(c.contactX, c.contactZ, c.fxCar * 0.7, yb, !kn && (c.fxCar > 7 || Core.TX.cv === 5)); }   // (c.fxQ: Trki med avti: Iskre izklop, a knock between cars without sparks or dust; the bright flash only in a hard knock, over 7 m/s: the user's, a touch does not light up; Stara, the old knock: as before, at every knock)
