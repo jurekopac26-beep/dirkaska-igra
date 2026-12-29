@@ -2996,6 +2996,7 @@ const Core = (function () {
   // before, each phone its own knock. Asked only where Realistična is in use (krOn of both cars); online the version is the default one until
   // js/game.js testOf says otherwise, trki/c11)
   const POT = typeof TRKI_POTISK !== 'undefined' ? TRKI_POTISK : null;   // (js/trki/potisk.js: a long push turns a car less than the blow it began with; a page without it: every step's push whole, as before)
+  const STK = typeof TRKI_STIK !== 'undefined' ? TRKI_STIK : null;   // (js/trki/stik.js: the touch of two cars over more steps, kSoft)
   const KR_NET = typeof TRKI_SPLET !== 'undefined';   // (a page that loads the core without js/trki/splet.js, maketa-delov: off)
   // (a trailer's body, tlMake, is exempt with its tractor: the lane's mark is copied onto it (tlStep: inPit) and so is the chase's (ckT: the tractor's
   // c.ck or null, under a name of its own: the body's contacts and mass stay its own, crashMass; an object or null, which the tests' state lines skip))
@@ -3577,7 +3578,7 @@ const Core = (function () {
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
       this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
-      this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.vAngP = 0;
+      this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.stkN = this.vAngP = 0;
       this.eng = this.noPull = this.xd = 0;   // (Trki M3: the engine without its water, the menu cars' no pull, the bent wheel's wobble)
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
@@ -3689,7 +3690,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0; if (this.potN) this.potN = 0; this.ogd.t = this.ogd.g = this.ogd.n = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0; if (this.potN) this.potN = 0; if (this.stkN) this.stkN = 0; this.ogd.t = this.ogd.g = this.ogd.n = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; if (this.xgK) this.xgK = 0;   // (a knock's slide and lost grip gone: kTake; xgK: kTakeN's mark, a field only of a car it marked)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -4310,7 +4311,7 @@ const Core = (function () {
       if (F.brT > BRK_FADE[0] && !F.brH) { F.brH = true; F.ev = 'brakes'; } else if (F.brT < BRK_FADE[0] - 120) F.brH = false;
       if (F.enT > ENG_HOT[0] && !F.enH) { F.enH = true; F.ev = 'engine'; } else if (F.enT < ENG_HOT[0] - 15) F.enH = false;
     }
-    step(dt, trk) { if (this.potN > 0) POT.korak(this, dt); if (this.ogd.g > 0 || this.ogd.t > 0) OGDRS.tek(this, dt); const r = this.phys === 'nova' ? this.stepNova(dt, trk) : this.stepCS(dt, trk); _aiS.delete(this); if (this.tl) tlStep(this, dt, trk); return r; }   // (a semi-trailer behind it: its own step on the kingpin, tlStep)
+    step(dt, trk) { if (this.potN > 0) POT.korak(this, dt); if (this.stkN > 0) STK.korak(this, dt); if (this.ogd.g > 0 || this.ogd.t > 0) OGDRS.tek(this, dt); const r = this.phys === 'nova' ? this.stepNova(dt, trk) : this.stepCS(dt, trk); _aiS.delete(this); if (this.tl) tlStep(this, dt, trk); return r; }   // (a semi-trailer behind it: its own step on the kingpin, tlStep)
   }
   // a breakable vehicle's destruction state as new (Car.wreck; repairCar: all but the retirement and the refit counter)
   const wreck0 = (W) => { if (W.rule) W.rule.burn = 0; return Object.assign(W, { wl: 0, nL: 0, fix: W.fix || 0, seq: null, st: 0, at: null, hold: 0, lt: 0, dnf: !!W.dnf, dnfT: W.dnfT != null ? W.dnfT : null, side: W.side || 0,
@@ -5580,8 +5581,127 @@ const Core = (function () {
     at(lo); return lo;
   }
   const kOn = (c, t) => { c.x += c.vx * t; c.z += c.vz * t; c.h += c.w * t; };
+  // kSoft: Realistična, two cars of the physics Nova (Trki M5; js/trki/stik.js has the state of the touch, its law and why; docs/trki-realizem.md,
+  // »Trki M5«): a touch is one crush over some steps, a small rebound and then the two lean on each other, not the whole closing speed in one step
+  // and the next corner's knock after it. kBear: where two facing sides lie along each other both ends of the common part bear (else the one point of
+  // rboxHit); all of them are worked out together, the push along n and the rub along t (N_RES passes). The body turns as it is drawn: with the
+  // nose's own turn on top of w (kXw), or the point would run ahead of what the push takes of it
+  const _sP = [0, 1].map(() => ({ x: 0, z: 0, d: 0, na: 0, nb: 0, ta: 0, tb: 0, c: 0, s: 0, kn: 0, kt: 0, q: 0, u: 0, J: 0, T: 0 }));
+  const kSide = (c, sx, sz) => { const ch = Math.cos(c.h), sh = Math.sin(c.h), u = sx * ch + sz * sh, v = sx * sh - sz * ch; return Math.abs(u) >= Math.abs(v) ? (u >= 0 ? 0 : 4) : v >= 0 ? 2 : 6; };   // (the side of the car that faces s: its first corner in rbCore's list, the second is two further)
+  const kXw = (c) => c.nvAr != null && c.nvWo != null && !c.air && !c.rl ? c.nvAr - c.nvWo : 0;
+  function kBear(a, b, nx, nz, ox, oz, pen) {
+    const ra = Math.min(RB_R, 0.45 * a.m.wid), rb = Math.min(RB_R, 0.45 * b.m.wid), tx = -nz, tz = nx, i = kSide(a, -nx, -nz), j = kSide(b, nx, nz), i2 = (i + 2) & 7, j2 = (j + 2) & 7;
+    const T = (P, k) => (P[k] - ox) * tx + (P[k + 1] - oz) * tz, N = (P, k) => (P[k] - ox) * nx + (P[k + 1] - oz) * nz;
+    const a1 = T(_rbA, i), a2 = T(_rbA, i2), b1 = T(_rbB, j), b2 = T(_rbB, j2), lo = Math.max(Math.min(a1, a2), Math.min(b1, b2)), hi = Math.min(Math.max(a1, a2), Math.max(b1, b2));
+    let n = 0, dm = 0;
+    if (hi - lo > 0.05) {
+      const n1 = N(_rbA, i), n2 = N(_rbA, i2), m1 = N(_rbB, j), m2 = N(_rbB, j2);
+      for (let k = 0; k < 2; k++) {
+        const s = k ? hi : lo, ga = n1 + (n2 - n1) * (s - a1) / (a2 - a1), gb = m1 + (m2 - m1) * (s - b1) / (b2 - b1), d = ra + rb - (ga - gb); if (!(d > 0)) continue;
+        const m = (ga - ra + gb + rb) * 0.5, q = _sP[n++]; q.x = ox + tx * s + nx * m; q.z = oz + tz * s + nz * m; q.d = d; if (d > dm) dm = d;
+      }
+    }
+    if (!n || dm < pen - 0.03) { const q = _sP[0]; q.x = ox; q.z = oz; q.d = pen; return 1; }
+    return n;
+  }
+  function kSoft(a, b, K) {
+    const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;
+    if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
+    const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
+    const ma = (a.m.mass + (a.fuelKg || 0)) * fa, mb = (b.m.mass + (b.fuelKg || 0)) * fb, Ia = a.I * ma / a.m.mass, Ib = b.I * mb / b.m.mass, ia = 1 / ma, ib = 1 / mb, tot = ia + ib;
+    const box = () => obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid);
+    if (!box()) return 0;   KTCH = 1;
+    const off = (nx, nz, m) => { a.x += nx * m * ia / tot; a.z += nz * m * ia / tot; b.x -= nx * m * ib / tot; b.z -= nz * m * ib / tot; }, back = STK.V_NAZAJ * KF_DT;
+    const o = rboxHit(a, b);
+    if (!o) { const q = box(); if (q && q.pen > RB_SLOP) off(q.nx, q.nz, Math.min(back, q.pen - RB_SLOP)); return 0; }   // (only the drawn corners into each other: pushed apart softly, no knock, as kCollide)
+    const eqA = a.nvH === a.h, eqB = b.nvH === b.h, t1 = KR_KF ? kFirst(a, b) : 0;   // (nvH: _nova takes a heading it did not set itself as a car set down anew; the way back to the touch and on is none)
+    const nx = o.nx, nz = o.nz, tx = -nz, tz = nx, px = o.px, pz = o.pz, pen = o.pen, n = kBear(a, b, nx, nz, px, pz, pen);
+    const xa = kXw(a), xb = kXw(b), vx = a.vx - b.vx, vz = a.vz - b.vz, vN = vx * nx + vz * nz, vT = vx * tx + vz * tz;   // (xa, xb: what the nose alone turns, nA; it has no weight: it can open the touch, but where it closes it is held below and pushes nobody)
+    let cm = -Infinity, dm = 0, im = 0;   // (the fastest closing point, the deepest)
+    for (let i = 0; i < n; i++) {
+      const q = _sP[i], ax = q.x - a.x, az = q.z - a.z, bx = q.x - b.x, bz = q.z - b.z;
+      q.na = ax * nz - az * nx; q.nb = bx * nz - bz * nx; q.ta = ax * tz - az * tx; q.tb = bx * tz - bz * tx;
+      q.c = -(vN + a.w * q.na - b.w * q.nb); q.s = vT + a.w * q.ta - b.w * q.tb;
+      if (q.c > cm) { cm = q.c; im = i; } if (q.d > dm) dm = q.d;
+    }
+    const end = (m) => { if (m > 0) off(nx, nz, m); if (t1 > 0) { kOn(a, t1); kOn(b, t1); } if (eqA) a.nvH = a.h; if (eqB) b.nvH = b.h; };
+    const deep = Math.max(0, dm - STK.DM), soft = Math.min(back, Math.max(0, dm - STK.REZA));
+    let p = STK.najdi(a, b);
+    // the noses that turn into the other car go no faster than the touch lets them (a car in _nova's »knocked« turns on its own: that is given way to); s: the closing let through
+    const hold = (f) => {
+      let ha = xa, hb = xb, c = 0; const ka = a.nvAr != null && !(a.nvKt > 0), kb = b.nvAr != null && !(b.nvKt > 0);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
+        const q = _sP[i]; c = f(q) + hb * q.nb - ha * q.na; if (!(c > 0)) continue;
+        const u = ka ? Math.max(0, -ha * q.na) : 0, v = kb ? Math.max(0, hb * q.nb) : 0; if (!(u + v > 0)) continue;
+        const l = 1 - Math.min(1, c / (u + v)); if (u > 0) ha *= l; if (v > 0) hb *= l;
+      }
+      if (ka) a.nvAr += ha - xa; if (kb) b.nvAr += hb - xb;
+      c = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; c = Math.max(c, f(q) + hb * q.nb - ha * q.na); } return c * KF_DT;
+    };
+    if (!p && !(cm > 0)) { end(deep + soft + hold((q) => q.c)); return 0; }
+    const hit = cm > 0 && (!p || cm > p.cl + STK.V_NOV);
+    if (!p) p = STK.nov(a, b);
+    if (hit) STK.udarec(p, cm, _sP[im].d); else if (p.f === 1 && p.g > 1.5 * KF_DT) p.f = 2;   // (parted during the rebound: that is over)
+    const f = p.f, e = STK.odboj(p.c0), h = t1 > 0 ? t1 : hit ? Math.min(KF_DT, pen / cm) : KF_DT;   // (h: how long they have been crushing in this step)
+    const mu = Math.max(K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, f === 2 ? Math.max(0, cm) : p.c0)), STK.trenje(dm));
+    for (let i = 0; i < n; i++) { const q = _sP[i]; q.q = f === 1 ? -e * p.c0 * (p.j + 1) / STK.N_ODB : STK.cilj(p, q.c, q.d, h); }
+    let sa = cm > 0 && POT ? POT.sunek(a, b, cm) : 1, sb = cm > 0 && POT ? POT.sunek(b, a, cm) : 1, X = 0, Z = 0, wA = 0, wB = 0;   // (X, Z: the push along n and t; wA, wB: the turns it gives)
+    for (let r = 0; r < 3; r++) {
+      const iA = sa / Ia, iB = sb / Ib; X = Z = wA = wB = 0;
+      for (let i = 0; i < n; i++) { const q = _sP[i]; q.J = q.T = 0; q.kn = tot + q.na * q.na * iA + q.nb * q.nb * iB; q.kt = tot + q.ta * q.ta * iA + q.tb * q.tb * iB; }
+      for (let k = 0; k < STK.N_RES; k++) for (let i = 0; i < n; i++) {
+        const q = _sP[i]; let d = q.J;
+        q.J = Math.max(0, d + (q.c - (X * tot + wA * q.na - wB * q.nb) - q.q) / q.kn); d = q.J - d; X += d; wA += d * q.na * iA; wB -= d * q.nb * iB;
+        d = q.T; q.T = clamp(d - (q.s + Z * tot + wA * q.ta - wB * q.tb) / q.kt, -mu * q.J, mu * q.J); d = q.T - d; Z += d; wA += d * q.ta * iA; wB -= d * q.tb * iB;
+      }
+      const u = sa < 1 && wA * a.w < 0, v = sb < 1 && wB * b.w < 0; if (!u && !v) break; if (u) sa = 1; if (v) sb = 1;   // (a turn that slows the car's own spin is taken whole: the two never leave with more energy)
+    }
+    let SJ = 0, k = 1; for (let i = 0; i < n; i++) SJ += _sP[i].J;
+    if (f === 1 && SJ > 0) k = clamp((e * p.P - p.R) / SJ, 0, 1);
+    let Px = X * nx + Z * tx, Pz = X * nz + Z * tz;
+    const L = Px * vx + Pz * vz + Ia * a.w * wA + Ib * b.w * wB, Q = 0.5 * (tot * (X * X + Z * Z) + Ia * wA * wA + Ib * wB * wB), lim = f === 1 ? Math.max(0, -p.E) : 0;   // (the energy the push brings: k L + k² Q; none, in the rebound no more than the touch has eaten)
+    if (Q > 0 && k * L + k * k * Q > lim) k = Math.max(0, (-L + Math.sqrt(Math.max(0, L * L + 4 * Q * lim))) / (2 * Q));
+    p.E += k * L + k * k * Q; if (f === 1) p.R += k * SJ; else p.P += k * SJ;
+    Px *= k; Pz *= k; const J = k * SJ;
+    let cl = 0; for (let i = 0; i < n; i++) { const q = _sP[i]; cl = Math.max(cl, q.c - k * (X * tot + wA * q.na - wB * q.nb)); }
+    // what the knock is reported as (damage, dents, sparks, sound): the one-step knock of kCollide at the touch, before the speeds change
+    let x = px, z = pz, rna = (px - a.x) * nz - (pz - a.z) * nx, rnb = (px - b.x) * nz - (pz - b.z) * nx, v0 = -(vN + a.w * rna - b.w * rnb);
+    if (v0 < 0.5 * cm) { const q = _sP[im]; x = q.x; z = q.z; rna = q.na; rnb = q.nb; v0 = cm; }
+    const rta = (x - a.x) * tz - (z - a.z) * tx, rtb = (x - b.x) * tz - (z - b.z) * tx, vt = vT + a.w * rta - b.w * rtb;
+    let imp = 0, J0 = J;
+    kTakeS(a, Px * ia, Pz * ia, k * wA, K, b, p.sa, p.t); kTakeS(b, -Px * ib, -Pz * ib, k * wB, K, a, p.sb, p.t);
+    if (cm > 0) {
+      let fx = 0;
+      if (hit) {
+        const e6 = v0 < K.eT ? 0 : (K.e1 + (K.e0 - K.e1) * Math.exp(-(v0 - K.eT) / K.eV)) * sstep(K.eT, K.eT + 0.5, v0); J0 = (1 + e6) * v0 / (tot + rna * rna / Ia + rnb * rnb / Ib);
+        const T0 = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -mu * J0, mu * J0);
+        fx = imp = carKnockFx(a, b, v0, J0, rna, rnb, Ia, Ib, false, x, z, false, ma, mb, J0 * nx + T0 * tx, J0 * nz + T0 * tz, nx, nz);
+      } else if (f === 2) fx = imp = carKnockFx(a, b, cm, J, rna, rnb, Ia, Ib, false, px, pz, false, ma, mb, Px, Pz, nx, nz);
+      else { a.contactX = b.contactX = px; a.contactZ = b.contactZ = pz; if (KC && !KC.fx) a.fxQ = b.fxQ = 1; }
+      fx = Math.max(fx, Math.abs(vt) * 0.5 * sstep(20, 200, J0)); fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
+    }
+    p.cl = cl; p.g = 0;
+    if (f === 0) { if (cl <= 0.05) { p.f = e * p.c0 > 0.05 ? 1 : 2; p.j = 0; } } else if (f === 1 && ++p.j >= STK.N_ODB) p.f = 2;
+    const rest = hold((q) => q.c - k * (X * tot + wA * q.na - wB * q.nb) - Math.max(0, q.q));
+    end(deep + (p.f ? soft : 0) + rest);
+    return imp;
+  }
+  // kTakeS: a car's share of one step of kSoft's push; s: the sums of this touch (the grip it costs goes by the whole of it, kGripR, as at one knock:
+  // kTakeN). The sidestep is no turn of the path for the yaw and the nose to follow (vAngP), and the turn is in the nose's own turning too (nvWo, nvAr):
+  // the look goes on with it at once, not as a car »knocked« (_nova, knT: the nose thrown to a new angle in 50 ms)
+  function kTakeS(c, dvx, dvz, dw, K, o, s, t) {
+    if (!c.air && !c.rl) {
+      if (t > STK.T_VS) { const q = 1 - KF_DT / STK.T_VS; s.x *= q; s.z *= q; s.w *= q; }
+      s.x += dvx; s.z += dvz; s.w += dw;
+      const lt = s.z * Math.cos(c.h) - s.x * Math.sin(c.h), G2 = kGripR(c, lt, s.w, s.V, Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (!o.isPlayer && !o.net ? K.glR : 1)), g = G2[0];
+      if (g > 0.02 && g >= (c.xgl || 0)) { c.xgl = g; c.xglT = NVK.hitT * (1 + K.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)); c.xgK = 1; }
+      if (c.vAngP != null && Math.hypot(c.vx, c.vz) > 2) c.vAngP += wrapPi(Math.atan2(c.vz + dvz, c.vx + dvx) - Math.atan2(c.vz, c.vx));
+    }
+    const q = kTurnN(c, dw, K, 1); c.vx += dvx; c.vz += dvz; c.w += q; if (c.nvWo != null) { c.nvWo += q; c.nvAr += q; }
+  }
   function kCollide(a, b, K, S) {
     if (S === undefined && KR_NET && !a.net !== !b.net && a.tl !== true && b.tl !== true && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet; not a trailer's own body (tlMake, tl true): it has no grid number, and the friend's phone knows nothing of it: it takes the whole way apart and its own share, as below)
+    if (STK && !S && a.phys === 'nova' && b.phys === 'nova' && !a.net && !b.net && krOn(a) && krOn(b)) return kSoft(a, b, K);   // (Trki M5)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;   // (the two boxes' reach)
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;

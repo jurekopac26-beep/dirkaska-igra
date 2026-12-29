@@ -1,0 +1,61 @@
+/* Trki M5 (prošnja uporabnika 29. 12. 2026: »avtomobili se nenaravno odbijajo, ko se zaletim v njih«): mehki stik avta z avtom v fiziki Nova.
+   Naložena je pred js/core.js (index.html, garaza.html) kot js/trki/potisk.js; stran brez te datoteke ima trk kot prej (jedro: STK, varovalka
+   typeof). Velja samo za dva avta fizike Nova v načinu trkov »Realistična« (jedro kSoft); Klasična, drugi načini, splet, promet in policija
+   ter vožnja brez dotika ostanejo do zadnje števke enaki.
+
+   Zakaj: prej je trk vso hitrost približevanja vzel v enem koraku (1/120 s) in avta razmaknil, nato je udaril drugi vogal in vrtenje obrnil;
+   en dotik je bil 10 do 50 ločenih sunkov (docs/trki-realizem.md, »Trki M5«; meritev tools/trki/posnetek.js).
+
+   Kako: stik para ima tri dele. (0) mečkanje: približevanje v stični točki pada kot v pločevini, ki se vda (pojemek A0 + v/TAU), zato traja
+   nekaj stotink sekunde in pusti vtis; (1) odboj: N_ODB korakov, delež odboj(v) hitrosti dotika, nikoli več, kot dovoli sunek mečkanja; (2)
+   naslon: avta drsita ali se porivata, sunek je samo tolikšen, da ne gresta drug v drugega, vtis se počasi razpusti (V_NAZAJ). Kjer se stranici
+   ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se avto ne kotali z vogala na vogal. Globoko zagozdena avta (trenje) drži
+   pločevina. Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok). Stanje je v PARI (ključ je prvi avto
+   para), na avtu je samo c.stkN, število živih parov (0: korak avta ne kliče ničesar). Vrednosti so OCENA, izbrane z meritvijo. */
+var TRKI_STIK = (function () {
+  var S = {
+    A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
+    DM: 0.6,                  // m: najglobji vtis para
+    E0: 0.22, E1: 0.03, EV: 10, ET: 0.5, N_ODB: 4,   // odboj pri lahkem, pri močnem, upad (m/s), brez odboja pod ET (m/s), koraki odboja
+    V_NOV: 1.5,               // m/s nad preostankom: nov udarec
+    T_RAZMIK: 0.12,           // s brez dotika, po katerih je stika konec
+    MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
+    V_NAZAJ: 0.6, REZA: 0.02,       // m/s, m: kako hitro se vtis razpusti in koliko ga ostane
+    T_VS: 0.15,               // s: toliko časa se sunki enega udarca seštevajo (oprijem po udarcu)
+    N_RES: 10                 // prehodi reševanja dveh točk
+  };
+  var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od dotika, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
+                              //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, sa, sb: vsota sunkov avtov }]
+  function st(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+  S.odboj = function (v) { return v < S.ET ? 0 : (S.E1 + (S.E0 - S.E1) * Math.exp(-(v - S.ET) / S.EV)) * st((v - S.ET) / 0.5); };
+  // vtis, ki ga udarec c (m/s) naredi sam: pot do mirovanja pri pojemku A0 + v/TAU
+  S.pot = function (c) { var q = S.A0 * S.TAU; return S.TAU * (c - q * Math.log(1 + c / q)); };
+  // nov udarec c pri vtisu d: pločevina se vda do globine p.D, ne globlje (tudi če gume avta še stiskajo); udarec, ki bi šel globlje od DM, naleti na
+  // p.s-krat trši avto
+  S.udarec = function (p, c, d) { var g = S.pot(c), r = Math.max(0.1, S.DM - d); p.f = 0; p.j = 0; p.c0 = c; p.P = p.R = 0; p.s = Math.max(1, g / r); p.D = d + g / p.s; };
+  // približevanje c (m/s) v točki z vtisom d (m) -> približevanje čez h s (točna rešitev, da izid ni odvisen od tega, kje v koraku je dotik), nikoli
+  // toliko, da se do p.D ne bi več ustavilo
+  S.cilj = function (p, c, d, h) {
+    var T = S.TAU / p.s, q = S.A0 * S.TAU, r = p.D - d, v, F, i; if (!(c > 0) || !(r > 0)) return 0;
+    v = (c + q) * Math.exp(-h / T) - q; if (!(v > 0)) return 0;
+    for (i = 0; i < 4 && v > 0; i++) { F = v * h + T * (v - q * Math.log(1 + v / q)) - r; if (!(F > 1e-6)) break; v -= F / (h + T * v / (q + v)); }
+    return v > 0 ? v : 0;
+  };
+  S.trenje = function (d) { return S.MU_Z * st((d - S.G0) / (S.G1 - S.G0)); };
+  S.najdi = function (a, b) {
+    var L = PARI.get(a), i; if (!L) return null; if (!(a.stkN > 0)) { L.length = 0; return null; }
+    for (i = 0; i < L.length; i++) if (L[i].o === b) return L[i]; return null;
+  };
+  S.nov = function (a, b) {
+    var L = PARI.get(a), p; if (!L) PARI.set(a, L = []); if (!(a.stkN > 0)) L.length = 0;
+    p = { o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, sa: { x: 0, z: 0, w: 0, V: Math.hypot(a.vx, a.vz) }, sb: { x: 0, z: 0, w: 0, V: Math.hypot(b.vx, b.vz) } };
+    L.push(p); a.stkN = L.length; return p;
+  };
+  // en korak avta (jedro kliče samo pri c.stkN > 0)
+  S.korak = function (c, dt) {
+    var L = PARI.get(c), n = 0, i, p; if (!L) { c.stkN = 0; return; }
+    for (i = 0; i < L.length; i++) { p = L[i]; p.t += dt; p.g += dt; if (p.g <= S.T_RAZMIK) L[n++] = p; }
+    L.length = n; c.stkN = n;
+  };
+  return S;
+})();
