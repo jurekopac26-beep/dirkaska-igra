@@ -541,7 +541,6 @@
     }
     const g = b.geometry(); if (U.length) { const uv = new Float32Array(b.P.length / 3 * 2); U.forEach((v, i) => { uv[i] = v; }); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
     if (kind === 1 || kind === 7) g.userData.treeH = kind === 1 ? 0.99 : 1.01;   // (a pale trunk: by its mean colour World.treeGeo would not take a gum for a tree)
-    if (kind === 5) { g.sop = 0.4; g.sopB = [0.45, 0.52, 0.23]; }   // (js/world-podrast.js: a clump of tall grass)
     return g;
   }
   function hipRoof(g, cx, cy, cz, L, D, h, rot, col) {   // a hipped roof (its eaves at cy): the long slopes and the two ends, the far slope a shade darker
@@ -1427,8 +1426,7 @@
         const a = fb.v(cx, h, cz, 0, 1, 0, top), e = [[-1.35, -0.2], [0.1, -1], [1.35, 0.25], [-0.15, 1]].map(([x, z]) => fb.v(cx + x * w, 0, cz + z * w, x * 0.5, 0.6, z * 0.8, sd));
         for (let k = 0; k < 4; k++) fb.t(a, e[k], e[(k + 1) % 4], [cx, 0.2, cz]);
       }
-      const fg = fb.geometry();   // (no fg.sop: js/world-podrast.js thins grass by noise, the rows would vanish)
-      const crop = new IChunks(fg, tMatT, 96), L = def.lc, RF = rng(5871), PL = 22, maxC = Math.round(7000 * Math.min(1, dens)), reach = LOD.radius(60), tint = [[1, 1, 1], [0.86, 1, 0.84], [1.2, 1.08, 0.78], [0.82, 0.94, 1.04]];
+      const crop = new IChunks(fb.geometry(), tMatT, 96), L = def.lc, RF = rng(5871), PL = 22, maxC = Math.round(7000 * Math.min(1, dens)), reach = LOD.radius(60), tint = [[1, 1, 1], [0.86, 1, 0.84], [1.2, 1.08, 0.78], [0.82, 0.94, 1.04]];
       plots: for (let pz = L.z0 + PL / 2; pz < L.z0 + L.nz * L.cell; pz += PL) for (let px = L.x0 + PL / 2; px < L.x0 + L.nx * L.cell; px += PL) {
         if (vrDist(px, pz) > reach + PL) continue; const r0 = RF(), r1 = RF(), r2 = RF(); if (r0 < 0.16) continue;
         const gx = caGround(px + 6, pz) - caGround(px - 6, pz), gz = caGround(px, pz + 6) - caGround(px, pz - 6), yaw = Math.hypot(gx, gz) > 0.4 ? Math.atan2(-gx, -gz) : r1 * 3, c = Math.cos(yaw), s = Math.sin(yaw);

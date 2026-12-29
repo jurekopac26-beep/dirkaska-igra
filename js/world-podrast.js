@@ -139,10 +139,10 @@
     if (vr === 1 && K[2] > K[1] * 0.98) for (let e = 0; e < 3; e++) K[e] += (VRESJE[e] - K[e]) * 0.7;   // (vresje je zunaj cvetenja rjavo zeleno, vijolična je le sled)
     if (vr > 1 || h > w * 2.2) { const f = vr > 1 ? 1 : 0.88 + 0.24 * t; M.push(x, y, z, w * (0.9 + 0.25 * u), h * (0.82 + 0.3 * t), a, K[0] * f, K[1] * f, K[2] * f); return; }
     const g = skupina(x, z); if (g < (vr ? 0.06 : 0.1 + 0.16 * u)) return;
-    const m = vr ? (g > 0.5 && u > 0.45 ? 2 : 1) : 1 + Math.floor(g * 2.7 + u * 0.8), N = m > 1 ? naklon(L, c, i) : [0, 0], l = 0.3 * K[0] + 0.56 * K[1] + 0.14 * K[2], k = 0.72 + 0.4 * g, sl = K[0] > K[1];   // (sl: že slama; vrhovi bilk so rumeni sami, zato SLAMA)
+    const maj = !vr && w < 0.3, m = maj ? 1 : vr ? (g > 0.5 && u > 0.45 ? 2 : 1) : 1 + Math.floor(g * 2.7 + u * 0.8), N = m > 1 ? naklon(L, c, i) : [0, 0], l = 0.3 * K[0] + 0.56 * K[1] + 0.14 * K[2], k = 0.72 + 0.4 * g, sl = K[0] > K[1];   // (sl: že slama; vrhovi bilk so rumeni sami, zato SLAMA; maj: že graditeljev šop je droben, npr. Lusail, zato ostane en sam v svoji meri)
     for (let j = 0; j < m; j++) {
       const p = crH(x + j, z, 11), s = crH(x, z + j, 13), b = a + j * ZK;
-      const pw = Math.min(vr ? 0.9 : 0.5, w * k * (vr ? (j ? 0.34 : 0.58) + 0.26 * s : (j ? 0.26 : 0.4) + 0.2 * s)), ph = Math.max(0.5 * pw, Math.min(vr ? 0.8 : 0.6, h * k * (j ? 0.8 : 1) * (vr ? 0.46 + 0.34 * p : 0.34 + 0.4 * p)));
+      const pw = maj ? w * (0.9 + 0.3 * s) : Math.min(vr ? 0.9 : 0.5, w * k * (vr ? (j ? 0.34 : 0.58) + 0.26 * s : (j ? 0.26 : 0.4) + 0.2 * s)), ph = maj ? h * (0.85 + 0.3 * p) : Math.max(0.5 * pw, Math.min(vr ? 0.8 : 0.6, h * k * (j ? 0.8 : 1) * (vr ? 0.46 + 0.34 * p : 0.34 + 0.4 * p)));
       const d = j ? Math.min(w * (0.42 + 0.4 * p), w - 0.8 * pw) : 0, dx = Math.cos(b) * d, dz = Math.sin(b) * d;   // (ne čez stari krog: ob asfaltu trava ne sega na cesto)
       const sv = (vr ? 0.68 : 0.86) + 0.24 * crH(z + j, x, 17), nas = (vr ? 0.58 : 0.74) * (sl ? 0.7 : 1) + 0.2 * s, suh = vr ? 0 : Math.max(0, p - 0.72) * 1.5, E = (sl ? [1.2, 1.07, 0.8] : [1.45, 1.22, 0.72]).map((o, e) => (sl ? SLAMA[e] : 1) * sv * ((l + (K[e] - l) * nas) * (1 - suh) + l * o * suh));   // (manj živo, vsak malo drugačen, tu in tam suh)
       M.push(x + dx, y + N[0] * dx + N[1] * dz, z + dz, pw, ph, b * 1.7, E[0], E[1], E[2]);
