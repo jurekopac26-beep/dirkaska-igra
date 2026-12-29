@@ -68,13 +68,36 @@ Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), 
 | quezaltepeque | 174 / 174 | 109 / 106 | 187 → 121 | 38 % |
 | kotor | 171 / 167 | 113 / 112 | 199 → 121 | 34 % |
 
-Še vedno počasne: **pikesg, pikes, mapileng** (nad 200 ms), nato batangas, sacalobra, isuna.
+Še vedno počasne: **pikesg, pikes, mapileng** (nad 200 ms; njihova lastna tla so pohitrena posebej, spodaj), nato batangas, sacalobra, isuna.
+
+## Pikes, pikesg in mapileng: lastna tla (29. 12. 2026)
+
+Veja `zmogljivost/pikes-mapileng-2912`, nad to in nad videzom 9. Spremenjena je samo NIZKA na teh treh progah.
+
+Stara in nova koda izmenično na istem mestu (NIZKA, suho, 4 mesta, ms; spa v isti seriji 93):
+
+| Proga | prej | potem | hitreje | klici | tisoč oglišč |
+|---|---|---|---|---|---|
+| pikes | 223 | 167 | 25 % | 135 | 538 |
+| pikesg | 234 | 169 | 28 % | 136 | 623 |
+| mapileng | 212 | 130 | 39 % | 140 | 529 |
+
+- **Cilj »tako hitro kot spa« ni dosežen**: mapileng je 1,4-krat, pikes in pikesg 1,8-krat počasnejši od spe. Tla na Pikesu ostanejo najdražja (~75 ms); tudi z navadnim materialom tal je bil Pikes na ~108 ms, ko je bila spa na ~88, zato bi bila za cilj potrebna vidna sprememba videza.
+- Klici, oglišča in prosojne plasti niso vzrok: najdražja prosojna plast (guma na cesti) stane ~5 ms, druge pod 4 ms.
+- `node tools/cas-slike.mjs` (suho / dež, vsaka proga ob svojem času, stroj niha do 20 %): pikes 163 / 152, pikesg 161 / 168, mapileng 145 / 134, spa 91 / 96.
+
+Kaj je cenejše na NIZKI:
+
+- **Tla Pikesa** (`js/world-pikes.js`, `pkNizkaT`, `pkNizkaL`): drobni relief samo do 28–45 m, relief plošč do 70–100 m, drugi pogled na strmino samo, kjer ima težo, senca samo na osončenih pikah.
+- **Skale** (`pkNizkaS`): stranica brez teže se ne bere, relief samo blizu. **Makadam** (`pkNizkaG`): relief do 45 m. **Listje** (`plSTex`): senca iz pol manjše slike z enim branjem.
+- **Mapileng** (`js/world-mapileng.js`, `krPob`): odeja se bere samo, kjer leži, in z ene strani namesto dveh.
+- Teksture tal eno branje na piko; plošče na Pikesu do 4 (z enim so se kamni zlili s tlemi).
+
+Preverjeno: slike prej in potem na 4 mestih na progo, suho in dež, brez vidne razlike; senčilniki na SREDNJI in VISOKI enaki kot prej. Test `tests/browser/tla-nizka.test.mjs`. **Ni preverjeno na pravem telefonu.**
 
 ## Potrebe za druge seje (datotek nismo spreminjali)
 
-- `js/world-mapileng.js` (dodatek tal, ~332–390): 6 dodatnih branj na piko tudi tam, kjer je njihova teža 0 (do 14 m od kamere). Preskok s pogojem slike ne spremeni.
-- `js/world-pikes.js`, `pkGroundMat` (431–480; tla 21 prog): do 6 branj na piko (dve strmini, relief, sneg). Na NIZKI na Koliju (112 ms) brez reliefa 103, brez drugega branja 104 ms.
-- `js/world-pikes.js`, `pkListje`: izrezano listje v prehodu senc; na NIZKI zadošča preprostejša senca.
+- `pkGroundMat` (`js/world-pikes.js`; tla še ~20 prog): cenejša pot `pkNizkaT` je zdaj pripravljena, vključi jo `pkGroundMat( true )` na NIZKI, vsaka proga s svojimi slikami prej in potem (Koli brez reliefa 112 → 103 ms).
 - Lastna tla tatev, lombok, batangas, isuna, lusail, tuzla, sakhir: isti vzorec (več branj in plasti na piko).
 - Skupno rastje: izrezano listje je med petimi najdražjimi snovmi (`ouCut`), brez popravka tu.
 
