@@ -20,8 +20,8 @@ try {
         if (Render.world && Render.world.landmarkLoad) await Render.world.landmarkLoad;
         const progs = () => Render.info().programs, draw = (dt) => Render.frame(dt, 1, g.race.player, g.S.camera, {});
         g.autoDrive = true;
-        for (let k = 0; k < 400 && !g.sweep.ok && g.race.time < 3; k++) await wait(50);   // (prvi štart po nalaganju, prava zanka igre: pometanje je v njej)
-        const sweep = g.sweep, cas = g.race.time;
+        for (let k = 0; k < 400 && !(g.sweep && g.sweep.ok) && g.race.time < 3; k++) await wait(50);   // (prvi štart po nalaganju, prava zanka igre: pometanje je v njej)
+        const sweep = g.sweep || { n: 0, ok: false }, cas = g.race.time;
         g.wxNext = { rain: 0, wx: { at: 6, dur: 8, to: 1 } }; g.onAction('restart'); g.pause();
         for (let k = 0; k < 3600 && g.race.state !== 'racing'; k++) { g.sim(1 / 60, true); if (k % 6 === 0) { draw(1 / 60); await wait(0); } }
         const out = { sweep, cas, lite: g.adapt.lite, green: g.race.state === 'racing', p0: progs().length, bad: [], novi: [], frames: 0, rain: 0, cars: g.race.cars.length };
