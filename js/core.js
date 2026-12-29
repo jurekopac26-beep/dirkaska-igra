@@ -67,7 +67,7 @@ const Core = (function () {
     medeu: [1.5, 1.4, 1.4, 1],
     ella: [3.1, 2.1, 2.2, 1.6],
     llogara: [1.6, 1.1],
-    portomoniz: [2.6, 1.8],
+    portomoniz: [2.5, 1.8, 1.9, 0.9],
     seoul: [2.8, 2.2, 2.4, 1.8],
     killar: [4.8, 2.5],
     luanda: [1.2, 1.2, 1.4, 0.9],
