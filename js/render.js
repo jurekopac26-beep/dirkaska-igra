@@ -5572,32 +5572,32 @@ const Render = (function () {
   // is first drawn in, so a grandstand or a wood coming into the view brought a megabyte or more into one frame. Now the ones not there yet, the
   // nearest to the view first and only as far as the camera sees (no more of the card's memory than the drive would take anyway), go a little each
   // frame, list by list: in a small scene with a stand-in whose material is not visible, so three.js sends the points and draws nothing
-  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames between two looks at what is near; m outside the view that still count as near; most geometries finished in a frame)
-  const warm = { q: null, near: [], pool: [], at: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
+  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames in which it looks through all of them once; m outside the view that still count as near; most geometries finished in a frame)
+  const warm = { q: null, near: [], nx: [], pool: [], i: 0, j: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
   const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
   const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
   function warmStep() {
-    if (!warm.q) { warm.q = []; warm.near.length = 0; warm.at = 0;
+    if (!warm.q) { warm.q = []; warm.near.length = warm.nx.length = 0; warm.i = warm.j = 0;
       scene.traverse(o => { const g = o.geometry; if (!g || !g.isBufferGeometry || !(o.isMesh || o.isPoints || o.isLine) || warmed(o, g)) return;
         if (o.frustumCulled && !g.boundingSphere) g.computeBoundingSphere();   // (one hidden so far: three.js would do it in the frame it is shown in)
         const L = Object.values(g.attributes); if (o.isInstancedMesh) { L.push(o.instanceMatrix); if (o.instanceColor) L.push(o.instanceColor); }
         warm.q.push({ o, g, L, d: 0 }); }); }   // (L: its lists still to send)
     if (!warm.q.length) return;
-    if (warm.at-- <= 0) { warm.at = WARM_EVERY; warm.near.length = 0; let n = 0;
+    { const q = warm.q, e = Math.min(q.length, warm.i + Math.max(20, Math.ceil(q.length / WARM_EVERY)));   // (a part of the list each frame: the whole of it at once took up to 10 ms on a phone)
       camera.updateMatrixWorld(); _warmF.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      for (const w of warm.q) { const { o, g } = w; let r = o; if (!w.L || o.geometry !== g || warmed(o, g)) continue; while (r.parent) r = r.parent; if (r !== scene) continue;   // (sent, drawn meanwhile, or gone)
-        warm.q[n++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
+      for (; warm.i < e; warm.i++) { const w = q[warm.i], { o, g } = w; let r = o; if (!w.L || o.geometry !== g || warmed(o, g)) continue; while (r.parent) r = r.parent; if (r !== scene) continue;   // (sent, drawn meanwhile, or gone)
+        q[warm.j++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
         w.d = 0; if (b) { const R = b.radius * o.matrixWorld.getMaxScaleOnAxis(); _warmV.copy(b.center).applyMatrix4(o.matrixWorld);
           for (const p of _warmF.planes) w.d = Math.max(w.d, -p.distanceToPoint(_warmV) - R);   // (how far outside the view, by three.js's own test: a big sphere passes it at the side of the far plane, well over camera.far away)
           if (w.d >= WARM_ON) { w.d = _warmV.distanceTo(camera.position) - R; if (w.d >= camera.far) continue; w.d = WARM_ON + Math.max(0, w.d); } }   // (behind or beside the camera: after a bend, so after the rest)
-        if (!o.visible) w.d += 200; warm.near.push(w); }
-      warm.q.length = n; warm.near.sort((a, b) => b.d - a.d); }   // (the nearest last: taken from the end)
+        if (!o.visible) w.d += 200; warm.nx.push(w); }
+      if (e === q.length) { q.length = warm.j; warm.i = warm.j = 0; const a = warm.near; warm.near = warm.nx; warm.nx = a; a.length = 0; warm.near.sort((a, b) => b.d - a.d); } }   // (the nearest last: taken from the end)
     if (!warm.near.length) return;
     if (!warm.sc) { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry();
       for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } }   // (made once: a new one draws on Math.random, and is litter every frame)
     const C = warm.sc.children, put = (g) => { const m = warm.pool[C.length]; m.geometry = g; C.push(m); }, A = {}; let kb = 0, n = 0;
     while (warm.near.length && kb < WARM_KB && C.length < WARM_N - 1) { const w = warm.near[warm.near.length - 1];
-      if (w.o.geometry !== w.g || !w.o.parent) { warm.near.pop(); continue; }
+      if (!w.L || w.o.geometry !== w.g || !w.o.parent) { warm.near.pop(); continue; }   // (sent from the list before this one, or gone)
       while (w.L.length && kb < WARM_KB) { const a = w.L.pop(), d = a.isInterleavedBufferAttribute ? a.data.array : a.array; A['a' + n++] = a; if (d) kb += d.byteLength / 1024; }
       if (!w.L.length) { put(w.g); w.L = null; warm.near.pop(); warm.n++; } }   // (all of it sent: the geometry itself, so three.js knows it and frees it with its disposal)
     if (!n && !C.length) return;
