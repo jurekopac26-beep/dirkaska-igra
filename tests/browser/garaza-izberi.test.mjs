@@ -2,7 +2,7 @@
 // every way into the garage (js/garage.js onAct 'go', js/game.js garageOpen and garageBack, js/menu.js 'garage'); a car not the player's is never
 // taken past its purchase; where the race's track is given (a championship, the career's map) the button only chooses the car, as before:
 //  1. the new menu's track step, its car tapped: another car, then the one already chosen; a double tap starts no race; Izberi progo and Nazaj
-//     as before
+//     as before; a double tap on Nazaj presses nothing in the step
 //  2. a car for sale: the button buys it; a double tap buys it once and stays in the garage; then Izberi goes on with it
 //  3. a car for rent: a double tap on Najemi rents it and stays in the garage; then Izberi goes on with the rented car
 //  4. a car of the full game (Začetnik): the button only says so: nothing bought, chosen or left
@@ -45,17 +45,23 @@ try {
   T.check('Izberi on another car: the garage closed, the choice of a track open, that car the game\'s', g1.act === 'go' && g1.go === 'Izberi' && tracks(a1, 'ris'), J({ g1, a1 }));
   await garage(yardCar); const g2 = await gar(); await fr.click('#g-go'); const a2 = await left();
   T.check('Izberi on the car already chosen: the choice of a track too', g2.car === 'ris' && g2.act === 'go' && !g2.done && tracks(a2, 'ris'), J({ g2, a2 }));
-  await garage(yardCar); const xy = await fr.evaluate(() => { const r = document.getElementById('g-go').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const mid = (q) => fr.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q);
+  await garage(yardCar); const xy = await mid('#g-go');
   await page.evaluate(() => { window.__taps = []; document.getElementById('menu-host').shadowRoot.addEventListener('click', (e) => { const b = e.composedPath()[0].closest('[data-act]'); window.__taps.push(b ? b.dataset.act : '-'); }, true); });
-  const step = () => page.evaluate(([x, y]) => { const b = document.getElementById('menu-host').shadowRoot.elementFromPoint(x, y).closest('[data-act]'); return { under: b && b.dataset.act, taps: window.__taps.slice(), diff: window.__game.S.difficulty }; }, xy);
+  const step = (xy) => page.evaluate(([x, y]) => { const b = document.getElementById('menu-host').shadowRoot.elementFromPoint(x, y).closest('[data-act]'); return { under: b && b.dataset.act, taps: window.__taps.slice(), diff: window.__game.S.difficulty }; }, xy);
   // (the four events sent at once: the second tap waits in the page's queue while the first one shuts the garage, as a finger's does)
-  const cdp = await page.context().newCDPSession(page); await Promise.all(['mousePressed', 'mouseReleased', 'mousePressed', 'mouseReleased'].map((type, i) => cdp.send('Input.dispatchMouseEvent', { type, x: xy[0], y: xy[1], button: 'left', clickCount: 1 + (i >> 1) })));
-  const b1 = await left(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900)))));
-  const b2 = await step(); if (!b2.taps.length) await page.click('[data-act="diff-next"] >> visible=true'); const b3 = await step();
+  const cdp = await page.context().newCDPSession(page);
+  const twice = async (xy) => { await Promise.all(['mousePressed', 'mouseReleased', 'mousePressed', 'mouseReleased'].map((type, i) => cdp.send('Input.dispatchMouseEvent', { type, x: xy[0], y: xy[1], button: 'left', clickCount: 1 + (i >> 1) })));
+    const a = await left(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))))); return a; };
+  const b1 = await twice(xy);
+  const b2 = await step(xy); if (!b2.taps.length) await page.click('[data-act="diff-next"] >> visible=true'); const b3 = await step(xy);
   T.check('Izberi tapped twice at once: no race started by the second tap (Race! lies beneath it), a later tap does its work', tracks(b1, 'ris') && b2.under === 'race-single' && !b2.taps.length && b3.taps.length === 1 && b3.diff !== b2.diff, J({ b1, b2, b3 }));
   await garage(yardCar); await pick('levs'); await fr.click('#g-track'); const a3 = await left();
   await garage(yardCar); await fr.click('.g-foot [data-act="back"]'); const a4 = await left();
   T.check('Izberi progo and Nazaj as before: the first with the car shown, the second to the step it was opened from', tracks(a3, 'levs') && a4.off && a4.menu === 'track' && a4.car === 'levs', J({ a3, a4 }));
+  await garage(yardCar); const xz = await mid('.g-foot [data-act="back"]'); await page.evaluate(() => { window.__taps.length = 0; });
+  const c1 = await twice(xz), c2 = await step(xz), c3 = await at();
+  T.check('Nazaj tapped twice at once: the step it was opened from, the button beneath it there not pressed by the second tap', c1.off && c1.menu === 'track' && !!c2.under && !c2.taps.length && c3.menu === 'track' && c3.screen === c1.screen, J({ c1, c2, c3 }));
 
   // 2. a car for sale: the cheapest one not the player's
   await garage(yardCar);

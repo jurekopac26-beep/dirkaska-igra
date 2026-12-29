@@ -1088,10 +1088,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
     careerLoad(); maketaLoad(); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
-    if (r && r.naprej === 'proga') { garTap = performance.now() + 3000; requestAnimationFrame(() => setTimeout(() => { garTap = performance.now() + 400; }, 0)); }
+    garTap = performance.now() + 3000; requestAnimationFrame(() => setTimeout(() => { garTap = performance.now() + 400; }, 0));
   };
-  // (on to the choice of a track, by Izberi or Izberi progo: the second tap of a double tap falls on a button of the screen now there, upright
-  // on Race!: not taken, till 0.4 s after that screen's first picture; by the tap's own time; the keys' and the gamepad's clicks are no taps)
+  // (the garage left by Izberi, Izberi progo or Nazaj: the second tap of a double tap falls on a button of the screen now there, upright on
+  // Race!: not taken, till 0.4 s after that screen's first picture; by the tap's own time; the keys' and the gamepad's clicks are no taps)
   let garTap = 0;
   window.addEventListener('click', (e) => { if (e.isTrusted && e.detail > 0 && e.timeStamp < garTap) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, true);
   // (on the menus, after the screen's first picture, the device idle: loaded then, its scene built when not yet; not in a race)
