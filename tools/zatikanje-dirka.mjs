@@ -78,7 +78,7 @@ try {
       if (tg != null && now - tg >= sek * 1000) break;
       await wait(0);
     }
-    return { pomet: g.sweep || null, fr, adapt, novi, avti: g.race.cars.length, t: g.race.time, dez: g.race.rain, skoda: P0().length };
+    return { fr, adapt, novi, avti: g.race.cars.length, t: g.race.time, dez: g.race.rain, skoda: P0().length };
   }, [SEK]);
   let prof = null; if (PROFIL) { prof = (await cdp.send('Profiler.stop')).profile; }
   let od = null, vel = null; if (ODPAD) { od = (await cdp.send('HeapProfiler.stopSampling')).profile; vel = await page.evaluate(() => window.__zd.vel); }
@@ -92,7 +92,7 @@ try {
   const D = fr.filter(f => f.faza === 'dirka'), U = fr.filter(f => f.faza !== 'dirka');
   const povz = (L) => { const m = L.map(f => f.ms).sort((a, b) => a - b), s = (k) => L.reduce((a, f) => a + (f[k] || 0), 0); return { slik: L.length, povp: { ms: r1(s('ms') / L.length), fizika: r1(s('sim') / L.length), risanje: r1(s('ris') / L.length), zvok: r1(s('zvok') / L.length) }, max: r1(m[m.length - 1] || 0), p99: r1(m[Math.floor(m.length * 0.99)] || 0), p95: r1(m[Math.floor(m.length * 0.95)] || 0), p50: r1(m[m.length >> 1] || 0), nad50: m.filter(x => x > 50).length, nad100: m.filter(x => x > 100).length, sencila: s('sencila'), teksture: s('teksture'), medpom: s('medpom'), medpomMB: r1(s('medpomB') / 1048576), osveziMB: r1(s('osveziB') / 1048576), gcMs: Math.round(s('gc')), major: L.filter(f => f.gcK).length }; };
   const vrst = (f) => `${f.faza === 'dirka' ? 't ' + f.t.toFixed(1) : f.faza} ${r1(f.ms)} ms: fizika ${r1(f.sim)} (${f.n}), risanje ${r1(f.ris)}, zvok ${r1(f.zvok)}, ostalo ${r1(f.ms - f.sim - f.ris - f.zvok)}, GC ${r1(f.gc)}${f.gcK}` + (f.sencila ? `, senčila ${f.sencila} (${r1(f.sencilaMs)})` : '') + (f.teksture ? `, teksture ${f.teksture} (${r1(f.tekstureMs)})` : '') + (f.medpom ? `, medpomnilniki ${f.medpom} (${r1(f.medpomMs)}, ${Math.round(f.medpomB / 1024)} kB)` : '');
-  izpis = { proga: ID, pomet: R.pomet, veliki, podrobnosti: DET, avti: R.avti, dirka: povz(D), uvod: povz(U), alokMBs: r1(alok / 1048576 / SEK), adapt: R.adapt, novi: R.novi, dez: r1(R.dez), najdaljse: [...D].sort((a, b) => b.ms - a.ms).slice(0, 14).map(vrst), uvodNaj: [...U].sort((a, b) => b.ms - a.ms).slice(0, 4).map(vrst), napake: errors.slice(0, 3) };
+  izpis = { proga: ID, veliki, podrobnosti: DET, avti: R.avti, dirka: povz(D), uvod: povz(U), alokMBs: r1(alok / 1048576 / SEK), adapt: R.adapt, novi: R.novi, dez: r1(R.dez), najdaljse: [...D].sort((a, b) => b.ms - a.ms).slice(0, 14).map(vrst), uvodNaj: [...U].sort((a, b) => b.ms - a.ms).slice(0, 4).map(vrst), napake: errors.slice(0, 3) };
   izpis.odseki = Array.from({ length: Math.ceil(SEK / 5) }, (_, i) => { const L = D.filter(f => f.t >= i * 5 && f.t < i * 5 + 5), n = L.length || 1; return [i * 5, r1(L.reduce((s, f) => s + f.ms - f.gc, 0) / n), r1(L.reduce((s, f) => s + f.sim, 0) / n)]; });   // (vsakih 5 s: povprečje brez čiščenja, od tega fizika)
   if (prof) {   // funkcije v dolgih slikah dirke: lastni čas vzorcev, ki padejo vanje
     const nd = new Map(prof.nodes.map(n => [n.id, n])), sum = new Map(), poti = new Map(); let ts = prof.startTime; for (const n of prof.nodes) for (const c of n.children || []) nd.get(c).par = n;
@@ -111,6 +111,6 @@ try {
   await ctx.close();
 } finally { await browser.close(); await srv.close(); }
 const iz = arg('izhod', ''); if (iz) { fs.mkdirSync(path.dirname(path.resolve(iz)), { recursive: true }); fs.writeFileSync(iz, JSON.stringify(izpis, null, 1)); }
-console.log(`${ID} ${DET} (${izpis.avti} avtov): ${JSON.stringify(izpis.dirka)}\n uvod ${JSON.stringify(izpis.uvod)}\n pometanje na štartu ${JSON.stringify(izpis.pomet)}, velika čiščenja [kdaj, ms, MB prej, potem] ${JSON.stringify(izpis.veliki)}\n alokacij ${izpis.alokMBs} MB/s, dež ${izpis.dez}, kakovost ${JSON.stringify(izpis.adapt)}\n ` + izpis.najdaljse.join('\n ') + (izpis.novi.length ? '\n nova senčila: ' + izpis.novi.map(x => x.join(' | ')).join('\n  ') : ''));
+console.log(`${ID} ${DET} (${izpis.avti} avtov): ${JSON.stringify(izpis.dirka)}\n uvod ${JSON.stringify(izpis.uvod)}\n velika čiščenja [kdaj, ms, MB prej, potem] ${JSON.stringify(izpis.veliki)}\n alokacij ${izpis.alokMBs} MB/s, dež ${izpis.dez}, kakovost ${JSON.stringify(izpis.adapt)}\n ` + izpis.najdaljse.join('\n ') + (izpis.novi.length ? '\n nova senčila: ' + izpis.novi.map(x => x.join(' | ')).join('\n  ') : ''));
 if (izpis.lastni) console.log(' lastni čas:\n  ' + izpis.lastni.slice(0, 25).join('\n  ') + '\n skupaj:\n  ' + izpis.skupaj.join('\n  '));
 if (izpis.odpad) console.log(' začasni predmeti (MB):\n  ' + izpis.odpad.join('\n  ') + '\n skupaj:\n  ' + izpis.odpadSkupaj.join('\n  ') + '\n poslani medpomnilniki [bajtov, krat, MB]: ' + JSON.stringify(izpis.vel));

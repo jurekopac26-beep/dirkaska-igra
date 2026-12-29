@@ -2291,26 +2291,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     };
     setTimeout(next, 40);
   }
-  // the loading's litter (hundreds of MB of plain arrays on a big track) swept in the intro and at the start lights, before anyone drives
-  // (docs/zatikanje-dirka.md): left to itself the browser swept it somewhere in the race, one frame of 150 to 400 ms on a phone. A page cannot
-  // ask for a sweep; but a large buffer held (never written to, so it takes no real memory) counts as memory in use, and enough of them bring
-  // it on. One a frame until an object let go at the start is seen swept, at most SWEEP_MAX (a phone: 2.5 GB of addresses, since the browser
-  // lets the heap grow to about 1.7 GB after such a loading; a computer sweeps fast, so there fewer); then all are given back. Only where that works
-  // (V8: Chrome, Android)
-  const SWEEP_MB = 64, SWEEP_MAX = phoneSh ? 40 : 10, sweep = { n: 0, ok: false, on: false, held: [], id: null, reg: null };
-  function sweepGo() {   // (a race made: the old race and what the loading left are litter now)
-    sweepEnd(); sweep.n = 0; sweep.ok = false;
-    if (typeof FinalizationRegistry === 'undefined' || !performance.memory) return;
-    const id = sweep.id = {}; sweep.on = true;
-    sweep.reg = new FinalizationRegistry((q) => { if (q === sweep.id) { sweep.ok = true; sweepEnd(); } }); sweep.reg.register(SWEEP_OLD.pop() || {}, id);
-    SWEEP_OLD.push({});
-  }
-  const SWEEP_OLD = [{}];   // (an object kept since the last start: old, so only a full sweep takes it, not one of the young objects alone)
-  function sweepFrame() {   // (each frame of the intro and the lights, paused too; of a flying start: while the autopilot drives)
-    if (sweep.ok || bg !== 'race' || (phase !== 'intro' && phase !== 'lights' && !fly.on)) { sweepEnd(); return; }
-    if (sweep.n < SWEEP_MAX) try { sweep.held.push(new ArrayBuffer(SWEEP_MB * 1048576)); sweep.n++; } catch (_) { sweepEnd(); }   // (no room for it: enough, given back at once)
-  }
-  function sweepEnd() { sweep.on = false; for (const b of sweep.held) if (b.transfer) b.transfer(0); sweep.held = []; }   // (given back at once, not at the next sweep)
   let loadMs = 0, ldBusy = false;   // (tests: how long the last track took to load)
   // a track where it never snows (def.noWinter: true, docs/tropi-brez-zime.md): no winter on it. The menu does not offer it
   // (js/menu.js nwT); a winter chosen elsewhere is set aside when such a track is loaded (the summer instead) and comes back with the
@@ -3212,7 +3192,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.resetCam();
     adaptBreak();   // (before the shaders are made: a change of the shadows makes them all anew)
     Render.precompile(true, race.endu);   // (an endurance race: also the night's lights, js/render.js nightRehearsal) (the cars' shaders and every picture on the GPU now, before the intro: not in the first frames after the green light, docs/zatikanje-start.md)
-    sweepGo();
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
     introLen = 1.3; endPodium();
     { const air = Render.world && Render.world.air, ok = !on && !tt && !quali && !school;   // the Styria circuit: first the jets over the grid, filmed from the grid (not online, not in a time trial or qualifying)
@@ -7581,7 +7560,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (saverOn() && now - last < 1000 / 30 - 3) return;   // the battery saver: 30 frames a second (every other one at 60 Hz, every fourth at 120 Hz)
     if (hzCap && vs.k > 1 && now - last < (vs.k - 0.5) * vs.ms) { vs.spare = true; return; }   // (over 60 Hz: too soon, see vs)
     const spare = vs.spare; vs.spare = false;
-    if (sweep.on) sweepFrame();
     fr.drawn++; PH.tick(now); Napake.okvir(now, bg === 'race' && !!race && race.state === 'racing' && screen === 'none' && !paused && !replay);   // (Orodje za napake: a hitch in the race, under 20 frames a second for over 1 s)
     let dt = (now - last) / 1000; last = now;
     if (!(dt > 0)) dt = 0.001;
@@ -8390,7 +8368,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       window.__game = { skodaOf, get startCam() { return { v: scV, t: Render.startCam.t, T: Render.startCam.T, k: Render.startCamK() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get detailTier() { return detailTier(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo, hz: Math.round(1000 / vs.ms), k: vs.k }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
-        get sweep() { return { n: sweep.n, ok: sweep.ok }; },
         get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
         get net() { if (!mp) return null; const R = mp.race, F = R && [...R.cars.values()][0];   // (theirs, left, got: the first of the others)
           return { role: mp.role, code: mp.code, open: Net.open, synced: Net.synced, peer: mp.peer, me: mp.me, players: mp.players.map(p => ({ id: p.id, name: p.name, car: p.car, in: p.in !== false })), track: mp.track, laps: mp.laps,
