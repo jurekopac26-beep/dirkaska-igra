@@ -422,7 +422,7 @@
     // which shape of a chunk (or a cell of them) at r metres, and how many of its things
     const pick = (q, r) => { const D = DAL, [n0, n1, n2] = q.part, lod = q.stone ? (n1 && r > D.stone ? 1 : 0) : n2 && n0 < 200 && r > D.mini ? 2 : n1 && r > D.tree ? 1 : 0; q.st = lod === 2 ? n0 + n1 : lod ? n0 : 0; q.len = lod === 2 ? n2 : lod ? n1 : n0; if (!q.size) return 1;
       const s = r * D.dot; let a = 0, b = q.n; if (q.size[b - 1] >= s) a = b; else while (a < b) { const c = (a + b) >> 1; if (q.size[c] >= s) a = c + 1; else b = c; } q.m.count = a; return a; };
-    const h = new THREE.Object3D(); h.name = 'medeu dalec'; h.isLOD = true; h.autoUpdate = true; h.matrixAutoUpdate = false;
+    const h = new THREE.Object3D(); h.name = 'medeu dalec'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of L) q.m.count = q.n; for (const q of Q) q.m.count = q.n; };   // (vse: every thing counted again, for the tests: how many are drawn follows the camera)
     h.update = (cam) => {   // (three.js asks it before what comes after it in the root: it is the root's first)
       if (kids !== root.children.length) { kids = root.children.length; root.traverse((m) => { if (m.isInstancedMesh) take(m); else still(m); }); groups(); kids = root.children.length; }
       if (!sun) { let s = root; while (s.parent) s = s.parent; s.traverse((q) => { if (!sun && q.isDirectionalLight && q.castShadow) sun = q; }); }
