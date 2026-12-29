@@ -240,7 +240,7 @@ var Tramvaj = (function () {
         let w = this.wt.get(c); if (!w) this.wt.set(c, w = { s, t: 0, n: 0 }); const past = w.n > 0 || w.t > 20 || g < 0; w.n++; const at = b => this.race._tlFree(c, s - b, T.rl[T.idx(s - b)] * 0.5);
         for (let e = 0; e <= 24; e += 3) { const b = past ? -(g + h + 8 + e) : Math.max(0, -g + h + 12) + e; if (at(b)) return b; } return past ? -(g + h + 8) : Math.max(0, h + 12 - g); }
       // put back twice at one place within 30 s (behind a tram at its stop in the lane, a wreck): past what stands there, to the first free place
-      if (near) for (let b = 12; b <= 110; b += 4) if (this._room(c, s + b)) return -b;
+      if (near) for (let b = 12; b <= 200; b += 4) if (this._room(c, s + b)) return -b;
       return null;
     }
     // room on the road at s for a car put there: no car, traffic or tram within 9 m along it in its lane

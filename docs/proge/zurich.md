@@ -121,7 +121,7 @@ Smer vožnje iz `oneway`: ob progi v smeri dirke po desnem tiru, nasproti po lev
 - spelje, ko do odhoda zadnjega člena in še 3 s ne more priti noben dirkač (računan z najmanj 36 m/s), pot do konca križanja je brez drugih tramvajev in na tirih nič ne stoji; stoječ promet ob tirih šteje največ 10 s;
 - kjer čaka v svojem pasu na cesti dirke, ima po 6 s prednost pred avtom, ki se še lahko ustavi (4,5 s za odziv in zaviranje 7 m/s²); na postajališču v pasu stoji 8 s, tramvaj ob cesti pa ga spusti naprej;
 - če čez cesto vseeno obstane več kot 12 s, spelje nazaj (1,4 m/s) in poskusi znova; pred očmi ne izgine;
-- dirkač, ki čaka pred tramvajem, 20 s ne šteje za zataknjenega; reševanje ga postavi 12 m pred tramvaj, drugič ali po 20 s za njega (`aside`), ob ponovitvi na istem mestu na prvo prosto mesto 12–110 m naprej. Velja samo na progi s tramvaji.
+- dirkač, ki čaka pred tramvajem, 20 s ne šteje za zataknjenega; reševanje ga postavi 12 m pred tramvaj, drugič ali po 20 s za njega (`aside`), ob ponovitvi na istem mestu na prvo prosto mesto 12–200 m naprej. Velja samo na progi s tramvaji.
 
 | 16 semen, 3 krogi, dva dirkača | prej | zdaj |
 |---|---|---|
