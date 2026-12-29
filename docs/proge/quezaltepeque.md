@@ -173,7 +173,7 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 - **Vijolična lisa** (1860, 2500 m, zima): bila je meja med suho travo in zelenimi tlemi; z enakim odtenkom je ni več.
 - **Kvadratne sence dreves na NIZKI** (2700, 2850 m): obris sence ima devet stranic namesto štirih (`qzSenceLo`), samo v svetu te proge.
 - **Oglati listavci gozda** (250, 1350, 1840, 2650–2850, 3050 m): drevesa do 70 m od proge imajo iste krošnje z listi kot drevesa v goščavi (`qzSam`, `qzTrees`). Mesta in višine so iste.
-- **Drevo čez cesto pri 1840 m:** krošnja ne sega več čez črto ograje proti cesti, višina se ravna po kameri (`qzCeil`).
+- **Drevo čez cesto pri 1840 m:** zakrivalo je posamezno drevo iz OSM pri 1900 m, 2,9 m za ograjo, narisano 6 m visoko (višine OSM ne pove). Zdaj je visoko toliko, kot dovoli pogled kamere (2,8 m, `qzCeil`), mesto je isto. Pri 1840 m je bilo zakrite 8,4 % ceste 60–130 m naprej, zdaj 0 % (`tools/quezaltepeque/drevesa.mjs`).
 - **Palme** (400, 2450, 2700–2850, 3000 m): pernati listi s parnimi lističi namesto ravnih trikotnikov.
 - **Sence brez predmeta** (100, 2450, 2950 m): bile so sence prejšnjih palm in dreves; na novih slikah jih ni.
 - **Ostane v skupni kodi (samo zapis):** pregib zelenega pasu ob robniku (750–850, 1450–1550, 2050–2100, 2900 m), temna kvadrata na pobočju pri 1700 m (dve ploskvi tal ena tik nad drugo), odrezani konci asfalta kart steze (1250–1450 m, `js/world-realizem15-quezaltepeque.js`).

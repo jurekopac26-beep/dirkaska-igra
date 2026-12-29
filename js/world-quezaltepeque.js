@@ -578,9 +578,9 @@
       if (i >= 0) for (const q of [1.3, 3, 4.7]) if (cov(t.x + s * T.nx[i] * (t.r + q), t.z + s * T.nz[i] * (t.r + q)) < 0.35) f++;
       t.e = c >= 3 || f >= 2;
     }
-    // the lone trees OSM maps on the lawns (LK.samo: js/world-realizem15-quezaltepeque.js, 6 m high with a narrow crown): the same crowns as the thickets'
+    // the lone trees OSM maps on the lawns (LK.samo: js/world-realizem15-quezaltepeque.js, 6 m high with a narrow crown, lower where the camera could not look over them: their heights are not mapped): the same crowns as the thickets'
     const LK = API.rbLook.quezaltepeque;
-    (LK.samo ? LK.samo() : []).forEach(([x, z], k) => { const n = nrNear(x, z); list.push({ x, z, y: nrGround(x, z), h: 6, r: 2.3, sh: k % 2 ? 2 : 0, dd: n.i < 0 ? 64 : n.dd, m: 5, a: 9001 + k, b: 77, e: true }); });
+    (LK.samo ? LK.samo() : []).forEach(([x, z], k) => { const n = nrNear(x, z), h = Math.min(6, Math.max(2.6, top(x, z, 2.3))), r = Math.min(2.3, h * 0.55); list.push({ x, z, y: nrGround(x, z), h, r, sh: k % 2 ? 2 : 0, dd: n.i < 0 ? 64 : n.dd, m: 5, a: 9001 + k, b: 77, e: true }); });
     return { list, cov, top };
   }
   /* the trees in three meshes to a square of 60 m (as the scrub: less of what is out of view is drawn than with 80 or 160 m; the third: the crowns' shades). The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
