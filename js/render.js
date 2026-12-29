@@ -6357,18 +6357,19 @@ const Render = (function () {
     const q = c.q, T = curRace && curRace.track;
     if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; the new map's free driving, T.free: no rails at all)
       const nx = q.nx, nz = q.nz, fn = fx * nx + fz * nz, ln = lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
-      const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
+      const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, th = tearThin(c), gb = Math.min(gR, gL), gap = th ? gb + cornerZm(c, sx, sz, -nx * side, -nz * side) : gb;   // (th, Trki M5: Nova with the realistic knocks: the gap of the crushed corner, thin streaks from the barrier's own line)
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
-        const ov = c.fxWall > 0 && ovHit(c), sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = ov ? c.wallX : X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = ov ? c.wallZ : Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);   // (ov: a light knock at a tree or a post, there and not on the barrier's line behind it)
+        const ov = c.fxWall > 0 && ovHit(c), go = side * (th ? gb : Math.max(0, gap)), px = ov ? c.wallX : X + fx * sx + lx * sz + nx * go, pz = ov ? c.wallZ : Z + fz * sx + lz * sz + nz * go;   // (ov: a light knock at a tree or a post, there and not on the barrier's line behind it)
         const nw = XC.dust && v.xOn, mt = nw ? barMat(c) : 1, sm = sparkP.mute, gm = glows.mute;
         if (nw && gap < 0.15 && T && !(q.k >= 0)) {   // (the scrape lies on the barrier's own line beside that corner, at the road's height there: the gap beside the car's middle is another one where the barrier closes in or leads away)
           const N = T.N, B = side > 0 ? T.br : T.bl, u = q.a + q.t + ((px - X) * nz - (pz - Z) * nx) / T.ds, fl = Math.floor(u), t = u - fl, j = ((fl % N) + N) % N, k = (j + 1) % N, oj = side * (B[j] - 0.025), ok = side * (B[k] - 0.025);
           rubWall(v, c, f, (T.px[j] + T.nx[j] * oj) * (1 - t) + (T.px[k] + T.nx[k] * ok) * t, (T.pz[j] + T.nz[j] * oj) * (1 - t) + (T.pz[k] + T.nz[k] * ok) * t, T.hy ? T.hy[j] * (1 - t) + T.hy[k] * t : gy, mt, live);
         }
         if ((nw && ov ? hitMat(c) : mt) > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark, nor does a tree; the numbers drawn all the same)
-        f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
+        if (th) { f.sc += (c.fxWall > 0 && c.fxWall <= 2.5 ? 2 : 0) + clamp(spd / 18, 0.3, 1.6) * 30 * dt; const n = Math.floor(f.sc); f.sc -= n; if (n) { knockWay(c, false, px, pz); thinSparks(c, px, pz, Math.min(6, n)); } }
+        else f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
         while (f.sc >= 1) { f.sc -= 1; sparkP.emit(px, gy + 0.35 + R() * 0.3, pz, c.vx * 0.55 + (R() - 0.5) * 3 - nx * side * R() * 2, 1 + R() * 3, c.vz * 0.55 + (R() - 0.5) * 3 - nz * side * R() * 2, 0.2 + R() * 0.3, 0.85, 0.2, 1, 0.72 + R() * 0.2, 0.3, 1, 11, 1.2, gy); }
-        glows.add(px, gy + 0.5, pz, 1.4, 1, 0.7, 0.3, 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
+        glows.add(px, gy + 0.5, pz, th ? 0.6 : 1.4, 1, 0.7, 0.3, th ? 0.1 + 0.3 * night : 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
       } else { f.sc = 0; if (f.rw) f.rw[3] = false; }
     }
     // a formula's plank on the road at speed (the prototype's too): bursts of sparks from under its floor, trailing behind (more over a kerb; a shower on landing)
@@ -8773,6 +8774,16 @@ const Render = (function () {
   // the frame (n parts at once: each its share)
   // tearThin: in Nova with the realistic crashes no flash and no glowing discs: tearSparks, a few thin streaks (as thinSparks) all round the tear
   const tearThin = (c) => Core.TX.cv === 6 && c.phys === 'nova';
+  // cornerZm: how far short of the box's corner (sx, sz: its signs) the car's crushed metal is, toward a barrier with the normal (nx, nz), m
+  const cornerZm = (c, sx, sz, nx, nz) => { const k = Core.kZk && c.corners ? c.corners.findIndex(p => p[0] * sx > 0 && p[1] * sz > 0) : -1; return k < 0 ? 0 : Core.kZk(c, k, nx, nz); };
+  // dragSparks: the same streaks off a part the car drags on the road (a bare hub, a hanging bumper's bracket, the roof): low, left behind it
+  function dragSparks(c, x, y, z, gy, n) {
+    if (sparkP.mute) return;
+    for (let k = 0; k < n; k++) {
+      const b = 0.35 + rRnd() * 0.35, vx = (rRnd() - 0.5) * 3 - c.vx * b, vz = (rRnd() - 0.5) * 3 - c.vz * b, up = 0.5 + rRnd() * 2.6, l = 0.09 / Math.hypot(vx, vz, up), T = 0.14 + rRnd() * 0.22, g = 0.78 + rRnd() * 0.16, sz = 0.13 + rRnd() * 0.06;
+      for (let i = 0; i < 4; i++) sparkP.emit(x - vx * l * i, Math.max(gy + 0.05, y - up * l * i), z - vz * l * i, c.vx + vx, up, c.vz + vz, T, sz * (1 - 0.13 * i), sz * 0.6, 1, g - 0.1 * i, 0.45 - 0.1 * i, 1 - 0.15 * i, 10, 1.2, gy + 0.03);
+    }
+  }
   function tearSparks(c, x, y, z, gy, n) {
     if (sparkP.mute) return;
     for (let k = 0; k < n; k++) {
@@ -10694,7 +10705,8 @@ const Render = (function () {
       const gy = c.roadY || 0, x = v.grp.position.x, z = v.grp.position.z;
       for (let k = 0; k < 3; k++) { const a = rRnd() * Math.PI * 2, sp = 1.5 + rRnd() * 3;
         particles.emit(x + Math.cos(a) * 1.2, gy + 0.25, z + Math.sin(a) * 1.2, Math.cos(a) * sp + c.vx * 0.3, 0.5 + rRnd() * 0.8, Math.sin(a) * sp + c.vz * 0.3, 0.9 + rRnd() * 0.6, 1.1, 4.5 + rRnd() * 2, 0.78, 0.74, 0.68, 0.5, -0.08, 2.2, gy); }
-      for (let k = 0; k < 4; k++) sparkP.emit(x + (rRnd() - 0.5) * 2, gy + 0.1, z + (rRnd() - 0.5) * 2, (rRnd() - 0.5) * 6 + c.vx * 0.4, 0.5 + rRnd() * 2, (rRnd() - 0.5) * 6 + c.vz * 0.4, 0.2 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, gy);
+      if (tearThin(c)) dragSparks(c, x + (rRnd() - 0.5) * 1.6, gy + 0.08, z + (rRnd() - 0.5) * 1.6, gy, 2);
+      else for (let k = 0; k < 4; k++) sparkP.emit(x + (rRnd() - 0.5) * 2, gy + 0.1, z + (rRnd() - 0.5) * 2, (rRnd() - 0.5) * 6 + c.vx * 0.4, 0.5 + rRnd() * 2, (rRnd() - 0.5) * 6 + c.vz * 0.4, 0.2 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, gy);
     }
   }
   // a car falling down a slope as a rigid body (Core fallBody: c.fall.b, here B; a replay's too, made again from its recording): the pose is the
@@ -12068,7 +12080,8 @@ const Render = (function () {
       D[0] += dt * (wetW > 0.1 ? 2 : 9 + 14 * k) + hit * 4; D[1] += dt * (3 + 7 * k) + hit * 5; D[2] += off ? 0 : dt * (8 + spd * 1.2);
       for (; D[0] >= 1; D[0]--) { const t = rRnd() * dt; particles.emit(px - c.vx * t, gy + 0.06, pz - c.vz * t, c.vx * 0.22 + (rRnd() - 0.5) * 1.2, 0.25 + rRnd() * 0.5, c.vz * 0.22 + (rRnd() - 0.5) * 1.2, 0.5 + rRnd() * 0.5, 0.25, 1 + 1.2 * k + rRnd() * 0.5, off ? 0.56 : 0.62, off ? 0.49 : 0.6, off ? 0.38 : 0.57, 0.16 + 0.16 * k, -0.04, 2.2, gy); }
       for (; D[1] >= 1; D[1]--) { const d = rRnd() < 0.55 ? pc : HANG_GREY; particles.emit(px, gy + 0.05, pz, c.vx * 0.5 + (rRnd() - 0.5) * 3, 0.8 + rRnd() * 1.8, c.vz * 0.5 + (rRnd() - 0.5) * 3, 0.5 + rRnd() * 0.4, 0.09, 0.07, d[0], d[1], d[2], 0.95, 9, 0.8, gy); }
-      for (; D[2] >= 1; D[2]--) { const t = rRnd() * dt; sparkP.emit(px - c.vx * t, gy + 0.04, pz - c.vz * t, c.vx * 0.5 + (rRnd() - 0.5) * 2, 0.2 + rRnd() * 0.8, c.vz * 0.5 + (rRnd() - 0.5) * 2, 0.14 + rRnd() * 0.16, 0.45, 0.12, 1, 0.76 + rRnd() * 0.15, 0.34, 0.9, 9, 2.2, gy); } }
+      if (tearThin(c)) { const n = Math.floor(D[2] / 2); D[2] -= n * 2; if (n) dragSparks(c, px, gy + 0.05, pz, gy, Math.min(4, n)); }
+      else for (; D[2] >= 1; D[2]--) { const t = rRnd() * dt; sparkP.emit(px - c.vx * t, gy + 0.04, pz - c.vz * t, c.vx * 0.5 + (rRnd() - 0.5) * 2, 0.2 + rRnd() * 0.8, c.vz * 0.5 + (rRnd() - 0.5) * 2, 0.14 + rRnd() * 0.16, 0.45, 0.12, 1, 0.76 + rRnd() * 0.15, 0.34, 0.9, 9, 2.2, gy); } }
     c.fxWall = 0; c.fxCar = 0; Core.fxKOf(c, true); if (c.fxQ) c.fxQ = 0;
     // a kit car's wheel off: its hub scrapes the road while the car moves, a trail of sparks off it (the renderer's own random numbers;
     // dragged long enough, they set the car on fire: fireScan)
@@ -12079,6 +12092,7 @@ const Render = (function () {
         const G = v.hubG || (v.hubG = []), L = G[k];
         if (spd > 15 && L && (px - L[0]) ** 2 + (pz - L[1]) ** 2 < 16) { if ((px - L[0]) ** 2 + (pz - L[1]) ** 2 > 0.36) { skids.add(L[0], L[1], px, pz, 0.05, 0.62, 0.61, 0.58, 0.8, 0.8, L[2], yb); G[k] = [px, pz, yb]; } }
         else G[k] = spd > 15 ? [px, pz, yb] : null; }
+      if (tearThin(c)) { const n = Math.floor(v.hubAcc[k]); v.hubAcc[k] -= n; dragSparks(c, px, yb + 0.08, pz, yb, Math.min(5, n)); continue; }
       while (v.hubAcc[k] >= 1) { v.hubAcc[k] -= 1;
         sparkP.emit(px + (rRnd() - 0.5) * 0.2, yb + 0.06, pz + (rRnd() - 0.5) * 0.2, c.vx * 0.45 + (rRnd() - 0.5) * 3.5, 0.4 + rRnd() * 1.8, c.vz * 0.45 + (rRnd() - 0.5) * 3.5, 0.16 + rRnd() * 0.24, 0.55, 0.14, 1, 0.76 + rRnd() * 0.16, 0.32, 1, 11, 1.2, yb); }
     }

@@ -164,6 +164,29 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
   check('ob ograji: pritisnjena avta sta čez zmečkano pločevino drug v drugem do 7 cm (s sunki več kot dvakrat toliko), na koncu nič', L.every((x, i) => x.vr <= 7 && x.vrE < 1 && L0[i].vr > 2 * x.vr), `${cm(L0, x => x.vr)} -> ${cm(L, x => x.vr)} cm`);
   check('ob ograji: stisnjeni avto ne niha (največ 2 obrata vrtenja nad 15 °/s), v enem koraku ga ne prestavi za več kot 3 cm', Q.every(x => x.obr <= 2 && x.skok <= 3), `${cm(Q, x => x.obr)}; ${Q.map(x => x.skok.toFixed(1)).join(' ')} cm`); }
 
+// ---- avto sam v trdo ograjo (core.js zNov, zDaj; ravnina z ograjo iz tools/trki/pripet.js, avto brez vnosov; tabela kotov: node tools/trki/zid.js)
+{ const O = require('../tools/trki/pripet.js'), SM = require('./lib/sim.js'), ro = {};
+  const zid = (kot, kmh, o = {}) => zStk(C, o.stk != null ? o.stk : 1, () => {
+    const R0 = Math.random, f = o.phys || 'nova', a = kot / 57.2958; Math.random = SM.seeded(64); C.setTest({ cv: o.cv || 6, ...(o.zk != null ? { zk: o.zk } : {}) });
+    try {
+      const Ro = ro[f] || (ro[f] = O.rig(C, f)), id = o.id || 'rally', m = Ro.model(id), L = [];
+      const { r, cars: [c] } = Ro.race([{ id, s: 0, d: Ro.W - 0.3 - m.len / 2 * Math.sin(a) - m.wid / 2 * Math.cos(a), th: a, v: kmh / 3.6 }]);
+      const cez = () => { const p = [c.x, c.z]; let q = -1e9; c.corners.forEach((k) => { c.x = p[0] + k[0] * Math.cos(c.h) - k[1] * Math.sin(c.h); c.z = p[1] + k[0] * Math.sin(c.h) + k[1] * Math.cos(c.h); q = Math.max(q, Ro.off(c) - Ro.W); }); c.x = p[0]; c.z = p[1]; return q; };
+      for (let i = 0, t = 0; i < 240 + 120 * (o.secs || 1) && t < 120 * (o.secs || 1); i++) { c.inSteer = c.inBrk = c.inHand = 0; c.inThr = o.plin && t ? 1 : 0; r.step(DT); if (t || !Number.isNaN(c.wallX)) { t++; L.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.dmg, Ro.vn(c), cez(), -Ro.room(c)]); } }
+      const n = L.findIndex(q => q[7] <= 0), e = L[L.length - 1];
+      return { L, n, tc: n / 120 * 1000, v1: L[0][7] * 3.6, vn: Math.min(...L.slice(n, n + 24).map(q => q[7])) * 3.6, v: Math.hypot(e[3], e[4]) * 3.6, w: Math.max(...L.map(q => Math.abs(q[5]))) * 57.3, dmg: e[6] * 100, box: Math.max(...L.map(q => q[8])) * 100, ploc: Math.max(...L.map(q => q[9])) * 100 };
+    } finally { Math.random = R0; C.setTest(null); } });
+  const ZL = [[90, 60], [90, 100], [90, 150], [60, 90], [30, 60], [30, 120], [15, 90]], Q = ZL.map(z => zid(...z)), Q0 = ZL.map(z => zid(...z, { stk: 0 })), cl = (L, f, d = 0) => L.map(x => f(x).toFixed(d)).join(' ');
+  check('stena: naravnost pločevina popušča 0,05–0,15 s (s sunki do dva koraka), odboj do 0,1', Q.slice(0, 3).every((x, k) => x.tc >= 50 && x.tc <= 150 && Q0[k].tc < 20 && -x.vn <= 0.1 * ZL[k][1]), `${cl(Q0.slice(0, 3), x => x.tc)} -> ${cl(Q.slice(0, 3), x => x.tc)} ms, nazaj ${cl(Q.slice(0, 3), x => -x.vn, 1)} km/h`);
+  check('stena: hitrost po trku in škoda kot s sunkom v enem koraku, vrtenje nikoli hitrejše', Q.every((x, k) => Math.abs(x.v - Q0[k].v) < 1 && Math.abs(x.dmg - Q0[k].dmg) < 0.3 && x.w <= Q0[k].w + 1), `${cl(Q0, x => x.v)} -> ${cl(Q, x => x.v)} km/h; ${cl(Q0, x => x.w)} -> ${cl(Q, x => x.w)} °/s`);
+  check('stena: čez črto ograje gre okvir samo za zmečkano pločevino (naravnost 30–60 cm), ta največ 5 cm, na koncu nič', Q.every(x => x.ploc <= 5 && x.L[x.L.length - 1][9] < 0.005) && Q.slice(0, 3).every(x => x.box > 30 && x.box < 60), `okvir ${cl(Q, x => x.box)} cm, pločevina ${cl(Q, x => x.ploc, 1)} cm`);
+  { const V = [], tocno = (o) => [[90, 100], [30, 120]].every(z => js(zid(...z, o).L) === js(zid(...z, { ...o, stk: 0 }).L)); for (const o of [{ phys: 'cs' }, ...[1, 2, 3, 4, 5].map(cv => ({ cv })), { zk: 0 }]) if (!tocno(o)) V.push(js(o));
+    check('stena: Klasična, načini 1–5 in »Podrobnosti poškodb: Preproste« do zadnje števke kot s sunkom v enem koraku', V.length === 0, V.join(' ')); }
+  { const W = [], mx = [0, 0]; for (const id of ['rally', 'miska', 'mravlja', 'hudournik', 'cisterna', 'goljat', 'zrcalni']) for (const z of [[90, 120], [60, 90], [15, 120]]) { const x = zid(...z, { id, plin: 1, secs: 2.5 }), e = x.L[x.L.length - 1];
+      mx[0] = Math.max(mx[0], x.ploc); mx[1] = Math.max(mx[1], x.box); if (x.L.some(q => q.some(y => !Number.isFinite(y))) || x.ploc > 12 || x.box > 75 || e[9] > 0.02) W.push(`${id} ${z.join('/')}: ${x.ploc.toFixed(1)} cm`); }
+    check('stena: lahki, težki in priklopniki s polnim plinom po trku ne gredo skoznjo, številke končne', W.length === 0, W.join('; ') || `okvir do ${mx[1].toFixed(0)} cm, pločevina do ${mx[0].toFixed(0)} cm`); }
+}
+
 const failed = checks.filter(c => !c).length;
 console.log(`\n${checks.length - failed}/${checks.length} ok`);
 process.exit(failed ? 1 : 0);

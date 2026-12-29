@@ -39,26 +39,29 @@ const T = new C.Track({ id: 'drevo-oval', name: 'Ravnina, Preizkus', halfWidth: 
 // kmh, zam: odmik debla od sredine čela (+ levo od smeri vožnje), r: polmer, faza: začetni razmik (m; druga lega v koraku), kot: smer vožnje glede
 // na nos (°), brez: brez debla, pit: duh ob boksih. -> udarec (m/s), naprej: hitrost v prvotni smeri 0,05 s po udarcu (km/h), skok: največji
 // premik lege v enem dotiku (m), v: deblo v obrisu avta (m, + noter), zasuk (°), wmax (°/s), stik (s), pred: kako daleč je sredina avta od debla
+// Nova ima od M5 mehak stik: pločevina se mečka 0,05 do 0,15 s, zato je naprej izmerjen 0,2 s po dotiku; not: deblo čez zmečkano pločevino,
+// glob: deblo v prvotnem obrisu. stk: 0 = cel sunek v enem koraku kot do M4. plin: avto po trku sili v deblo. kot: 180 = z zadkom, 90 = z bokom
+const kov = (c, x, z) => Math.max(...[0, 4, 2, 6].map(f => C.kZm(c, f, x, z)));
 function trk(o) {
-  const R0 = Math.random; C.setTest({ cv: o.cv == null ? 6 : o.cv }); Math.random = SIM.seeded(20261225);
+  const R0 = Math.random, KR = C.KV.real, S0 = KR.stk, meh = o.phys === 'nova' && o.stk !== 0; if (o.stk != null) KR.stk = o.stk; C.setTest({ cv: o.cv == null ? 6 : o.cv }); Math.random = SIM.seeded(20261225);
   try {
     const h = T.hd[i0], r = o.r || 0.25, ux = Math.cos(h), uz = Math.sin(h), tx = Math.round((T.px[i0] + ux * 20) * 100) / 100, tz = Math.round((T.pz[i0] + uz * 20) * 100) / 100;
     V.proge['drevo-oval'] = { n: T.N, o: o.brez ? [] : [[Math.round(tx * 100), Math.round(tz * 100), r * 100]] }; T.ovire('2');
     const race = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === (o.avto || 'rally')), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: o.phys || 'cs' }); race.start();
-    const c = race.player, M = c.m, v = o.kmh / 3.6, L = M.len / 2 + 0.6 + (o.faza || 0), zam = o.zam || 0;
-    c.place(tx - ux * L + uz * zam, tz - uz * L - ux * zam, h); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0; if (o.pit) c.pitG = true;
+    const c = race.player, M = c.m, v = o.kmh / 3.6, kt = (o.kot || 0) * rd, L = Math.abs(Math.cos(kt)) * M.len / 2 + Math.abs(Math.sin(kt)) * M.wid / 2 + 0.6 + (o.faza || 0), zam = o.zam || 0;
+    c.place(tx - ux * L + uz * zam, tz - uz * L - ux * zam, h + kt); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0; if (o.pit) c.pitG = true;
     c.vx = ux * v; c.vz = uz * v; for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
-    T.query(c.x, c.z, -1, c.q); let k0 = -1, k1 = -1, udarec = 0, naprej = null, skok = 0, not = -9, wmax = 0; const h0 = c.h, rec = [], P = c.corners;
+    T.query(c.x, c.z, -1, c.q); let k0 = -1, k1 = -1, udarec = 0, naprej = null, skok = 0, not = -9, glob = -9, wmax = 0; const h0 = c.h, rec = [], P = c.corners;
     for (let k = 0; k < Math.round((o.sek || 1.5) / DT); k++) {
-      if (o.nazaj && k0 >= 0) { c.inThr = 0; c.inBrk = 1; }
+      if (o.nazaj && k0 >= 0) { c.inThr = 0; c.inBrk = 1; } if (o.plin && k0 >= 0) { c.inThr = 1; c.inBrk = 0; }
       c.step(DT, T); const x = c.x, z = c.z; c.wallX = NaN; C.wallCollide(c, T, true, race, DT); T.query(c.x, c.z, c.q.i, c.q);
       if (!Number.isNaN(c.wallX)) { if (k0 < 0) k0 = k; k1 = k; udarec = Math.max(udarec, c.hitWall); skok = Math.max(skok, Math.hypot(c.x - x, c.z - z)); }
       const hx = tx - c.x, hz = tz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h), a = hx * ch + hz * sh, b = -hx * sh + hz * ch, dx = Math.max(P[2][0] - a, a - P[0][0]), dz = Math.abs(b) - Math.abs(P[0][1]);
-      if (!o.brez) not = Math.max(not, r - (dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz)));
-      wmax = Math.max(wmax, Math.abs(c.w) * D); if (k0 >= 0 && k === k0 + 6) naprej = (c.vx * ux + c.vz * uz) * 3.6; rec.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.damage]); c.hitWall = 0; c.fxWall = 0;
+      if (!o.brez) { const g = r - (dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz)); glob = Math.max(glob, g); not = Math.max(not, g > 0 && meh ? g - kov(c, tx, tz) : g); }
+      wmax = Math.max(wmax, Math.abs(c.w) * D); if (k0 >= 0 && k === k0 + (meh ? 24 : 6)) naprej = (c.vx * ux + c.vz * uz) * 3.6; rec.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.damage]); c.hitWall = 0; c.fxWall = 0;
     }
-    return { zadet: k0 >= 0, udarec, naprej, skok, not, zasuk: (c.h - h0) * D, wmax, stik: k0 < 0 ? 0 : (k1 - k0 + 1) * DT, pred: (tx - c.x) * ux + (tz - c.z) * uz, v: Math.hypot(c.vx, c.vz) * 3.6, stanje: JSON.stringify(rec), c };
-  } finally { Math.random = R0; C.setTest(null); }
+    return { zadet: k0 >= 0, udarec, naprej, skok, not, glob, zasuk: (c.h - h0) * D, wmax, stik: k0 < 0 ? 0 : (k1 - k0 + 1) * DT, pred: (tx - c.x) * ux + (tz - c.z) * uz, v: Math.hypot(c.vx, c.vz) * 3.6, stanje: JSON.stringify(rec), c };
+  } finally { Math.random = R0; KR.stk = S0; C.setTest(null); }
 }
 for (const phys of ['cs', 'nova']) {
   const I = IME[phys], a = trk({ phys, kmh: 50 }), b = trk({ phys, kmh: 100 });
@@ -68,7 +71,7 @@ for (const phys of ['cs', 'nova']) {
   check(`${I} 60 km/h, deblo pol metra ob sredini čela: avto se zavrti okoli njega za 12 do 60°, na obe strani enako, bolj kot pri četrt metra`, Math.abs(l.zasuk) > 12 && Math.abs(l.zasuk) < 60 && Math.abs(l.zasuk + d.zasuk) < 0.5 && Math.abs(l.wmax) > Math.abs(m.wmax) + 10 && l.wmax > 60, `${f1(l.zasuk)}° in ${f1(d.zasuk)}°, največ ${f1(l.wmax)} °/s (četrt metra ${f1(m.wmax)} °/s)`);
   const W = l.c.m.wid / 2;
   for (const kmh of [60, 100]) { const o = trk({ phys, kmh, zam: W + 0.25 - 0.08 });
-    check(`${I} ${kmh} km/h, oplaz z 8 cm vogala: avto gre mimo, deblo ga ne ujame`, o.zadet && o.stik <= 0.1 && o.pred < -5 && o.naprej > kmh * 0.45, `po udarcu ${f1(o.naprej)} km/h, stik ${(o.stik * 1000).toFixed(0)} ms, po 1,5 s ${f1(-o.pred)} m za deblom`); }
+    check(`${I} ${kmh} km/h, oplaz z 8 cm vogala: avto gre mimo, deblo ga ne ujame`, o.zadet && o.stik <= (phys === 'nova' ? 0.2 : 0.1) && o.pred < -5 && o.naprej > kmh * 0.45, `po udarcu ${f1(o.naprej)} km/h, stik ${(o.stik * 1000).toFixed(0)} ms, po 1,5 s ${f1(-o.pred)} m za deblom`); }
   let huje = -9, skok = 0, mimo = 0, brezDotika = 0;
   for (const r of [0.11, 0.25]) for (let f = 0; f < 0.47; f += 0.06) for (const zam of [0, 0.6]) { const o = trk({ phys, kmh: 200, r, faza: f, zam, sek: 0.4 }); huje = Math.max(huje, o.not); skok = Math.max(skok, o.skok); if (o.pred < 1) mimo++; if (!o.zadet) brezDotika++; }
   check(`${I} 200 km/h, 32 leg v koraku, polmer 11 in 25 cm: nikoli skozi deblo, premik lege do 47 cm (pot enega koraka)`, mimo === 0 && brezDotika === 0 && huje < 0.12 && skok <= 0.47, `deblo najgloblje v obrisu ${(huje * 100).toFixed(0)} cm, največji premik ${(skok * 100).toFixed(0)} cm`);
@@ -81,6 +84,17 @@ for (const phys of ['cs', 'nova']) {
   check(`${I}: vožnja 35 cm mimo debla do bita enaka vožnji brez debla`, !mi.zadet && mi.stanje === mb.stanje);
   check(`${I}: različice trkov 1 do 5 debla ne poznajo, do bita enako`, [1, 2, 3, 4, 5].every(cv => { const x = trk({ phys, kmh: 60, cv }), y = trk({ phys, kmh: 60, cv, brez: true }); return !x.zadet && x.stanje === y.stanje; }));
   const g = trk({ phys, kmh: 60, pit: true }); check(`${I}: duh ob boksih gre skozi`, !g.zadet);
+}
+// ---- Nova: pločevina se ob deblu mečka (M5); primerjava s stk 0 (cel sunek v enem koraku) ----
+{
+  const S = [['50 km/h naravnost', { kmh: 50 }], ['100 km/h naravnost', { kmh: 100 }], ['60 km/h, deblo pol metra ob sredini', { kmh: 60, zam: 0.5 }], ['60 km/h z zadkom', { kmh: 60, kot: 180 }], ['40 km/h z bokom', { kmh: 40, kot: 90 }]];
+  for (const [ime, o] of S) {
+    const a = trk({ phys: 'nova', ...o }), b = trk({ phys: 'nova', stk: 0, ...o }), bok = o.kot === 90;
+    check(`Nova ${ime}: pločevina se mečka 0,03 do 0,2 s, deblo gre v obris in ne čez zmečkano, konec kot pri sunku v enem koraku`,
+      (o.zam || (a.stik >= 0.03 && a.stik <= 0.2)) && a.glob > (bok ? 0.1 : 0.2) && a.glob < 0.75 && a.not < 0.06 && b.glob < 0.12 && Math.abs(a.naprej - b.naprej) < 1.5 && Math.abs(a.zasuk - b.zasuk) < 5,
+      `stik ${(a.stik * 1000).toFixed(0)} ms, noter ${(a.glob * 100).toFixed(0)} cm (prej ${(b.glob * 100).toFixed(0)}), čez pločevino ${(a.not * 100).toFixed(0)} cm, potem ${f1(a.naprej)} km/h (${f1(b.naprej)}), zasuk ${f1(a.zasuk)}° (${f1(b.zasuk)}°)`);
+  }
+  for (const kmh of [50, 100]) { const a = trk({ phys: 'nova', kmh, plin: true, sek: 4 }); check(`Nova ${kmh} km/h, potem 4 s poln plin v deblo: ne gre skozi, ne pogloblja`, a.pred > 0.8 && a.not < 0.1, `sredina avta ${f1(a.pred)} m pred deblom, čez pločevino ${(a.not * 100).toFixed(0)} cm`); }
 }
 // ---- vsako drevo in steber na killarju (VISOKA): avto s ceste pri 100 km/h naravnost vanj, nikoli skoznje ----
 if (proge.killar) {

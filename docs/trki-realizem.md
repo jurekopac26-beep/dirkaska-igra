@@ -3357,6 +3357,44 @@ Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prost
 
 Razlike so v mejah ponovitve istega prizora.
 
+### 3. stopnja: ograja, deblo, iskre ob drsenju
+
+Samo vožnja Nova in različica Realistična. Klasična ostane do zadnje številke enaka (269 vrstic `zid.js`).
+
+**Ograja in zid.** Prej je avto v enem koraku (8 ms) izgubil vso hitrost proti ograji: 60 km/h pravokotno je bilo po prvem koraku 3 km/h. Zdaj sunek deluje toliko časa, kolikor se pločevina mečka (ista zakonitost kot pri stiku avto–avto). Skupni sunek, škoda in število udarcev so enaki.
+
+| Kot, km/h | po prvem koraku (km/h) | ob odhodu (km/h) | odhodni kot | največje vrtenje (°/s) | stik (s) |
+|---|---|---|---|---|---|
+| 15°, 60 | 54 → 58 | 54 → 51 | −5,0 → 1,8° | 90 → 78 | 0,01 → 0,33 |
+| 15°, 120 | 109 → 117 | 102 → 102 | 2,9 → 3,2° | 168 → 144 | 0,13 → 0,20 |
+| 15°, 200 | 182 → 195 | 171 → 170 | 2,4 → 1,7° | 272 → 204 | 0,12 → 0,19 |
+| 30°, 60 | 44 → 56 | 44 → 39 | −8,0 → 1,3° | 107 → 102 | 0,01 → 0,47 |
+| 30°, 120 | 89 → 109 | 79 → 79 | 4,1 → 4,7° | 205 → 192 | 0,22 → 0,27 |
+| 30°, 200 | 148 → 172 | 132 → 132 | 2,5 → 3,0° | 340 → 277 | 0,21 → 0,26 |
+| 60°, 120 | 27 → 89 | 0 → 22 | – | 351 → 210 | 0,45 → 0,11 |
+| 90°, 60 | 3 → 46 | 3 → 4 | – | 0 | 0,01 → 0,11 |
+| 90°, 120 | 6 → 84 | 6 → 6 | – | 0 | 0,01 → 0,10 |
+| 90°, 200 | 10 → 108 | 10 → 10 | – | 0 | 0,01 → 0,07 |
+
+Obris avta gre pri tem čez črto ograje toliko, kolikor je nos zmečkan (90° in 60 km/h: 37 cm). Zmečkana pločevina sama gre čez črto za hip največ 10 cm, na koncu 0 (80 modelov, 800 trkov).
+
+**Deblo** (proge z drevesi ob cesti, `Track.ovr`):
+
+| km/h, deblo od sredine | hitrost po trku (km/h) | zasuk | največje vrtenje (°/s) | stik (ms) | deblo v obrisu (cm) |
+|---|---|---|---|---|---|
+| 50, 0 | −3,1 → −3,2 | 0 | 0 | 8 → 125 | 0 → 40 |
+| 60, 0 | −3,3 → −3,5 | 0 | 0 | 8 → 133 | 0 → 50 |
+| 100, 0 | −4,9 → −5,1 | 0 | 0 | 8 → 117 | 0 → 59 |
+| 200, 0 | −9,8 → −10,0 | 0 | 0 | 8 → 75 | 0 → 49 |
+| 60, 0,5 m | −0,6 → −0,6 | 18,6 → 16,6° | 107 → 91 | 8 → 350 | 0 → 51 |
+| 100, 0,5 m | −2,1 → −2,2 | 36,0 → 33,6° | 178 → 162 | 8 → 367 | 0 → 59 |
+| 60, 0,8 m | −1,4 → −1,3 | 27,8 → 24,8° | 145 → 126 | 8 → 133 | 4 → 47 |
+| 60, 8 cm od vogala | 37,9 → 38,1 | −24,3 → −21,7° | 97 → 95 | 8 → 108 | 4 → 4 |
+
+Deblo se pogrezne v nos natanko toliko, kolikor je pločevina na tistem mestu zmečkana; čez njo gre za hip največ 5 cm, na koncu 0 (80 modelov, 640 trkov). Drugi in četrti trk v že zmečkan nos sta krajša (133 → 67 → 42 ms), ker je pločevine manj.
+
+**Iskre ob drsenju** (`js/render.js`, `dragSparks`, iskre ob ograji): viseči odbijač, golo pesto po izgubljenem kolesu, streha na cesti in bok ob ograji puščajo nizke tanke črtice namesto okroglih pik.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3367,8 +3405,9 @@ Razlike so v mejah ponovitve istega prizora.
 
 ### Testi
 
-- **Nov `tests/mehki-stik.test.js`** (55 preverjanj, okoli 14 s): vseh 20 primerov iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, in šest prizorov ob ograji iz `tools/trki/pripet.js`. Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
+- **Nov `tests/mehki-stik.test.js`** (60 preverjanj, okoli 16 s): vseh 20 primerov iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, šest prizorov ob ograji iz `tools/trki/pripet.js` in pet trkov v zid (90°, 60°, 30°). Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
 - **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
+- **3. stopnja:** `drevo-trk` meri v Novi mehki stik z deblom (sunek se razlije čez več korakov); meje za Klasično in za sunek v enem koraku so iste kot prej.
 - **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4; na poskusni združitvi s svežo M4 je zelen). V brskalniku 14 testov, vsi zeleni: `camshake`, `crash`, `crash-2`, `dotik`, `haptics`, `maketa-delov`, `nova`, `online-trk`, `poskodbe`, `poskodbe2`, `repair`, `replay`, `sled-zapah`, `stik`; ostali so za CI.
 - **Pognano na 2. stopnji** (`63d912585`): v Node 89 povezanih testov; padeta samo ista dva odtisa kot prej (`knock/pit-nova/real` v `trki`, dve vrstici v `odpadli-deli`). V brskalniku 24 testov (med njimi `poskodbe`, `poskodbe2`, `crash`, `crash-2`, `replay`, `online-trk`, `zvok-trka`); padeta `sound` (1 od 20) in `zvok-izklopljen`, oba enako že brez sprememb zvoka. `brez-dotika.mjs --proti <M4>`: 56 od 56 prizorov do bita.
 
