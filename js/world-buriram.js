@@ -541,6 +541,25 @@
     }
   }
 
+  /* the puddles without a drawn outline: the shared puddles (js/render-cesta.js LUZE) lay a dark wet rim, 10-20 cm, round each: on a lap as flat and
+     as evenly paved as this one it reads, from the chase camera, as cracks in loops. Just before them (their piece is put in after this one, before
+     envmap_fragment) the light of the rim is raised by as much as they take, so that only the water is left, its shore fading out (BR_OB). The same cqD, cqT, cqS and
+     cqE as there. Only the road with the second round's wear has them (uCeX: not on NIZKA, whose rain has no such puddles); the road's material comes from
+     World.cesta.finish later, before js/render.js lays the rain on it: hence the setter (as js/world-sipka.js) */
+  const BR_OB = 0.42, BR_LUZE = `if ( uCqP.x > 0.01 ) {
+  float brS = 0.03 + 0.0022 * length( cqEye() - vAsW ), brT = 0.345 - 0.14 * uCqP.x, brU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );
+  float brD = ceVoda * ( 0.75 + 0.6 * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + 0.18 * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );
+  float brP = smoothstep( brT, brT + brS, brD ) * brU, brE = smoothstep( brT - 0.09 - brS, brT - 0.02, brD ) * brU * ( 1.0 - brP );
+  outgoingLight /= 1.0 - ${BR_OB} * brE * uCqP.x;
+}
+`;
+  function brLuze(m) {
+    const U = m && m.userData.ceU; if (!U || !U.uCeX || m.userData.brLuze) return; m.userData.brLuze = true;
+    const prej = m.onBeforeCompile, kljuc = 'brLuze|' + m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', BR_LUZE + '#include <envmap_fragment>'); };
+    m.customProgramCacheKey = () => kljuc; m.needsUpdate = true;
+  }
+
   // LK.extra: the service roads, the pond and the wetlands, the main grandstand, the building behind the pits (an OSM outline as a box:
   // white render, a grey roof), the horizon; before the crowds and the trees, which keep clear of them
   function brExtra(o) {
@@ -549,6 +568,7 @@
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
     if (o.vergeAt) brGates(o, API.rbLook.buriram.vrata, st);
     brPesek(o, st); brStebri(o, st); if (o.vergeAt) brObraba(o, st);
+    let cm = out.cestaMat; Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; brLuze(m); } });
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
