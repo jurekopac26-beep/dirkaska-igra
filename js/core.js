@@ -48,6 +48,7 @@ const Core = (function () {
   // empty one, has Klasična's times in Nova; a track file's own def.medals.nova goes before the table.
   // MED_NOVA:ZACETEK (writes node tools/medalje-nova.mjs)
   const MED_NOVA = {
+    monaco: [0.9, 0.9],
     pikes: { unl: [1.5, 1.1, 1.1, 0.5], open: [1.5, 0.4, 0.7, 0], ppo: [1.7, 1.1, 1.3, 0.5], ta1: [1.6, 0.8, 1, 0.1] },
     pikesg: { unl: [-4.5, -5.3, -3.9, -3.9], open: [0.4, -0.7, -0.7, -0.7], ppo: [-0.6, 0.8, 0.9, 0.9], ta1: [0, -0.3, 0.2, 0.2] },
     caracoles: [2, 1.7, 1.7, 1.2],
@@ -139,7 +140,7 @@ const Core = (function () {
   // w2, h2: the smaller plate for a narrow verge (1.9 to 3.15 m of it between the kerb and the barrier); loose: the tracks whose boards all stand
   // inside the barriers beside the road, where a car can knock them over (user, 23 Dec 2026), also those of their own builders (Track.looseBoard)
   const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9, w2: 1.4, h2: 1.05, loose: new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok',
-    'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
+    'monaco', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
 
   // the marbles (Race mb, a race with tyres): the bits of rubber the tyres shed, swept off the racing line to the outside of the corners
   // (Track.marbles). The band: gap m beside the line, wd m wide at most, edge m short of the road's edge; in a bend of the line tighter than
