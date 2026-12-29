@@ -194,3 +194,18 @@ Hitrost po popravku K1130 proti `main` (28. 12. 2026; 17 parov na polje, mesta 1
 | VISOKA, Normalno, cenejše sence | −15,5 … −4,8 % | −9,7 … −0,3 % |
 | SREDNJA, Normalno | −14,6 … −4,6 % | −6,4 … +2,1 % |
 | NIZKA, Normalno | −18,1 … −11,1 % | −15,3 … −4,2 % |
+
+**Krog 7, deset najšibkejših mest** (29. 12. 2026, K1183; pregledano s slikami v suhem, dežju in pozimi na NIZKI in VISOKI; barve in svetlosti so **ocena** po slikah igre, zemljevid in višine so nespremenjeni):
+
+1. **Megla ob cesti** (60, 2000, 2350, 2692 m, dež): ravne ploskve megle so se sekale s tlemi in na bankini risale temne kline. Do 60 m od ceste se ploskev dvigne nad tla (največ 2 m), kjer tla še vedno gledajo skoznjo, pa zbledi. Izračun teče enkrat na meglo, ne vsako sliko.
+2. **Sence dreves** (60, 1100, 2692, 3606 m): grobi oblik krošnje za senco je bil kvader in senca kvadrat; zdaj je nepravilna krošnja (20 oglišč namesto 6).
+3. **Krošnje** (400 m): manjši razpon barv listov in svetlejša hrbtna stran, brez črnih lis.
+4. **Vkopi** (2000, 2350 m levo): nizek konec brežine dobi svetlobo pobočja in ni več temna črta. Višine in potek vkopov so ostali.
+5. **Mostna plošča** ob cesti (2692 m) je prekrita z naplavljeno prstjo, ne več siva.
+6. **Gola prst** ima mehkejši rob in manj oranžno barvo.
+7. **Stojnica** (400, 1650 m): streha čez celo stojnico, podstavek, polkni in stebri namesto gole škatle.
+8. **Dež pri 1310 m**: temni klini megle na cestišču in temna lisa na desnem pobočju so izginili (isti popravek kot 1).
+9. **Daljna pobočja** (400, 3205 m): zrnatost gozda namesto dolgih potegov; razlika je majhna.
+10. **Betonski odcep** (3205 m) je siv, prej je bil skoraj bel.
+
+Vsa drevesa, trava in kamni stojijo na istih mestih kot prej (primerjava vseh 67.552 na VISOKI in 44.151 na NIZKI: 0 razlik).
