@@ -529,7 +529,7 @@
 
   /* The shoulder's colour on its material, white on its vertices. LK.shoulder is bluish to take the brown out of the gravel's picture; under snow the
      picture is white (js/render.js seasonWorld) and the blue stayed as a strip along both edges of the road. The season sets the material's colour
-     itself, so in winter the snow's own goes in its place. In the other seasons the product is the same to the bit. */
+     itself, so in winter the snow's own goes in its place. In the other seasons the product of the two is the same. */
   function bankina(root) {
     const B = LK.shoulder.map(Math.fround), mats = new Map(), seen = new Set(); let n = 0;
     const own = (c) => { const a = c.array, z = c.itemSize; for (let k = 0; k < a.length; k += z) if (a[k] !== B[0] || a[k + 1] !== B[1] || a[k + 2] !== B[2]) return false; return a.length > 0; };

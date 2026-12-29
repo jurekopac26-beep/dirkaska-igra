@@ -92,7 +92,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
   - **NIZKA s cenejšimi sencami** (kot telefon, brez `tdgp-noadapt`; suho, dež, zima in sneg; 250, 1300, 3040 in 4440 m): cesta se nariše, vsi senčilniki se prevedejo, napak WebGL in strani 0.
   - Slike `main` proti veji, suho in dež: veja `slike/kotor-2812`.
 - **Zimski rob ceste (29. 12. 2026)**, samo risba (`bankina` v `js/world-kotor.js`): ob obeh robovih ceste pozimi ni več modrega pasu. Modrikast odtenek bankine (`LK.shoulder`), ki v drugih letnih časih izniči rjavo sliko makadama, je zdaj na materialu namesto na ogliščih; pozimi ga `seasonWorld` zamenja z barvo snega. Poleti, jeseni in v dežju je zmnožek barv enak. Test: `tests/browser/kotor.test.mjs`. Virov ta popravek nima novih; belina snega na robu je ocena.
-  - Slike `main` proti veji, zima in sneženje: veja `slike/kotor-k1151-2812`, mapa `k1151/`.
+  - Slike `main` proti veji, zima in sneženje: veja `slike/kotor-k1151-2812`, mapa `k1151/`. Hitrost pozimi proti `main` (22 avtov, 4440 in 4500 m): NIZKA −26 do −22 %, VISOKA −2 %, s cenejšimi sencami +1 do +2 %.
 - **Še ni narejeno, čaka na skupno kodo** (pregledano na veji `proge/kotor-videz3-2512`, v tej različici proge ni; o skupnih datotekah odloča uporabnik):
   - ob visokem podpornem zidu nizki zidec še stoji (`railWall` v `js/world-prelaz.js`; odločitev uporabnika 24. 12. 2026, da ga ne rišemo): levo 580–626, 2750–2788, 3700–3768, 4826–4920 m, desno 868–876, 1022–1084, 1490–1516, 2134–2182 m;
   - table s puščico v serpentinah so še za zidcem (`chevIn`, ista datoteka; odločitev uporabnika 24. 12. 2026: na bankini pred zidcem); opozorilne trikotnike rešuje #2236;
