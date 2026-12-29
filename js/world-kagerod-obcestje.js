@@ -409,18 +409,20 @@
   // yard, each a shade of its own, the seams between them dark with bitumen and here and there open, a crosswise seam where a day's work
   // ended, a few newer, darker patches and oil stains. The yard was one even grey. Where they run is an estimate: the map has the outline alone
   const PAVED = '\nif (abs(vUv.x * 4.0 - vKg.x) + abs(vUv.y * 4.0 - vKg.y) < 0.05) { vec2 p = vec2(dot(vKg, vec2(0.837, 0.547)), dot(vKg, vec2(-0.547, 0.837))); p.y += 0.05 * (kgN(vec2(p.x * 0.7, 3.0)) - 0.5);'
-    + ' float ln = floor(p.y / 4.2), fy = abs(fract(p.y / 4.2 + 0.5) - 0.5) * 4.2, px = p.x + 60.0 * kgH(vec2(ln, 7.0)), fx = abs(fract(px / 60.0 + 0.5) - 0.5) * 60.0, w = max(fwidth(p.y), fwidth(p.x)), k = 0.95 + 0.1 * kgH(vec2(ln, floor(px / 60.0)));'
+    + ' float ln = floor(p.y / 4.2), fy = abs(fract(p.y / 4.2 + 0.5) - 0.5) * 4.2, px = p.x + 60.0 * kgH(vec2(ln, 7.0)), fx = abs(fract(px / 60.0 + 0.5) - 0.5) * 60.0, w = max(KG_FW(p.y), KG_FW(p.x)), k = 0.95 + 0.1 * kgH(vec2(ln, floor(px / 60.0)));'
     + ' float seam = max(1.0 - smoothstep(0.03, 0.05 + w, fy), 0.8 * (1.0 - smoothstep(0.03, 0.05 + w, fx))) * min(1.0, 0.09 / (0.03 + w)) * (0.35 + 0.65 * smoothstep(0.3, 0.6, kgN(p * vec2(0.15, 1.0) + 40.0)));'
     + ' vec2 c = vec2(px / 9.0, p.y / 4.2), ic = floor(c), f = (c - ic) * vec2(9.0, 4.2); float r = kgH(ic + 17.0); vec2 h = vec2(1.0 + 2.6 * kgH(ic + 5.0), 0.7 + 1.1 * kgH(ic + 11.0)), q = h - abs(f - vec2(4.5, 2.1)); float pt = r < 0.07 ? smoothstep(0.0, 0.05 + w, min(q.x, q.y)) : 0.0;'
     + ' float oil = smoothstep(0.8, 0.95, kgN(vKg * 0.9 + 70.0)) * smoothstep(0.45, 0.7, kgN(vKg * 0.09 + 20.0)); diffuseColor.rgb *= k * (1.0 - 0.45 * seam) * (1.0 - 0.2 * pt) * (1.0 - 0.22 * oil); }';
-  const NOISE = ' float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }';
+  // KG_FW: the width of a pixel. WebGL 1 has fwidth only by an extension (mat.extensions); without it 1 m, as from afar: no seams or furrows, but the shader compiles
+  const NOISE = '\n#if __VERSION__ >= 300 || defined(GL_OES_standard_derivatives)\n#define KG_FW(v) fwidth(v)\n#else\n#define KG_FW(v) 1.0\n#endif\n'
+    + ' float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }';
   function raggedEdge(mat, winter, paved) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; ' + NOISE)
         .replace('#include <color_fragment>', '#include <color_fragment>\nif (diffuseColor.a < 0.999) { vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }' + (paved ? PAVED : ''));
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgrobz3' : 'kgrob3') + (paved ? '' : 'm');
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz3' : 'kgrob3') + (paved ? '' : 'm'); if (paved) mat.extensions = Object.assign({}, mat.extensions, { derivatives: true });
   }
 
   LK.ragged = raggedEdge;   // (js/world-kagerod.js: the side roads' strips)
@@ -446,7 +448,7 @@
   // furrows 34 cm apart; here and there the two ploughed lines of a car that went in at a slant, darker damp gravel turned up in them, and
   // earth and rubber dust by the asphalt. vKr: metres along the track, metres from the asphalt's edge. Only a picture (Core's gravel is the
   // same); that such beds are raked is general knowledge, where the marks lie is an estimate: no open source has them
-  const RAKED = '\n{ float nA = kgN(vKg * 0.8), nB = kgN(vKg * 5.0), s = vKr.x, d = vKr.y, dw = d + 0.35 * (kgN(vec2(s * 0.07, 2.0)) - 0.5) + 0.07 * (kgN(vec2(s * 0.9, d * 0.7)) - 0.5), ps = floor(dw / 2.7), w = fwidth(dw);'
+  const RAKED = '\n{ float nA = kgN(vKg * 0.8), nB = kgN(vKg * 5.0), s = vKr.x, d = vKr.y, dw = d + 0.35 * (kgN(vec2(s * 0.07, 2.0)) - 0.5) + 0.07 * (kgN(vec2(s * 0.9, d * 0.7)) - 0.5), ps = floor(dw / 2.7), w = KG_FW(dw);'
     + ' float fur = sin(dw * 18.48) * (1.0 - smoothstep(0.06, 0.2, w)) * (0.15 + 0.85 * kgN(vec2(s * 0.3, d * 1.1))), pe = abs(fract(dw / 2.7 + 0.5) - 0.5) * 2.7;'
     + ' float k = (0.95 + 0.1 * kgH(vec2(ps, 3.0))) * (1.0 + 0.075 * fur) * (1.0 - 0.07 * (1.0 - smoothstep(0.08, 0.2 + w, pe))) * (0.9 + 0.2 * kgN(vec2(s * 0.06, d * 0.22) + 30.0));'
     + ' float c = floor(s / 46.0), r = kgH(vec2(c, 21.0)), u = s - c * 46.0 - 3.0; float rut = 0.0, berm = 0.0;'
@@ -491,7 +493,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kgr;' + VAR).replace('#include <project_vertex>', '#include <project_vertex>\nvKr = kgr; vKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + VAR + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + RAKED.slice(0, -2) + FRAY);
     };
-    mat.customProgramCacheKey = () => 'kgrake4';
+    mat.customProgramCacheKey = () => 'kgrake4'; mat.extensions = Object.assign({}, mat.extensions, { derivatives: true });
   }
   function runoffs({ root, tex, out }, patch, ease, st) {
     const T = A.T, N = T.n || T.px.length, old = root.children.filter(m => m.isMesh && m.material && m.material.map === tex.sand);
