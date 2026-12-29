@@ -3,7 +3,8 @@
    The world's textures are read with anisotropic filtering, 4 to 8 reads for each read the shader asks for, and the ground materials ask for
    four to ten a pixel: on the slowest tracks a quarter of the whole picture's time. Seen from the camera behind the car the difference on
    the ground cannot be made out. On NIZKA: the ground and the solid things once, the asphalt twice. Left as they are: whatever is cut out or
-   see-through (the fences' mesh far away would vanish), so also a texture that such a material shares.
+   see-through (the fences' mesh far away would vanish), so also a texture that such a material shares, and a picture that repeats neither
+   way: a drawn sign (the words on the run-offs, the boards), not a pattern; read once its words cannot be made out from afar.
    Only the reading is set on the GPU's texture; texture.anisotropy stays as it was made, so a better quality gets it back whole.
    On the tracks of js/render-svetloba.js's light (svet.on), on NIZKA alone.
    Render.ext.ostrina: { frame(renderer, scene, def, tier), debug, stat } (js/render.js frame)
@@ -17,6 +18,7 @@
   let cur = false, wait = 0, done = new Map();   // done: a texture -> [its GPU texture, its version, the reads set on it]
   const on = (def, tier) => debug.on != null ? !!debug.on : tier === 0 && !!(def && Render.ext.svet && Render.ext.svet.on(def));
   const reads = (m) => m.transparent || m.alphaTest > 0 ? 0 : m.userData.asLook ? 2 : 1;   // (0: as made)
+  const sign = (t) => t.wrapS !== THREE.RepeatWrapping && t.wrapT !== THREE.RepeatWrapping;
   function put(R, t, n) {
     const p = R.properties.get(t), w = p.__webglTexture; if (!w) return false;
     const ext = R.extensions.get('EXT_texture_filter_anisotropic'); if (!ext) return false;
@@ -26,7 +28,7 @@
   function look(R, scene) {
     const want = new Map();
     scene.traverse((o) => { if (!o.material) return; const L = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of L) { const t = m.map; if (!t || !(t.anisotropy > 1) || t.isCubeTexture) continue; const n = reads(m) || t.anisotropy; want.set(t, Math.max(n, want.get(t) || 0)); } });
+      for (const m of L) { const t = m.map; if (!t || !(t.anisotropy > 1) || t.isCubeTexture) continue; const n = !sign(t) && reads(m) || t.anisotropy; want.set(t, Math.max(n, want.get(t) || 0)); } });
     stat.ground = stat.road = 0; let any = false;
     for (const [t, n] of want) {
       if (n >= t.anisotropy && !done.has(t)) continue;

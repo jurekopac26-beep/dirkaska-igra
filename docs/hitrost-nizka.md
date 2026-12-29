@@ -40,7 +40,7 @@ Na SREDNJI so najpočasnejše: mapileng 340, pikesg 300, chamarel 292, pikes 279
 |---|---|---|
 | Sence: vsaka pika tal bere senčno karto 16× | NIZKA 4 branja: rob sence širok eno polje karte (6–14 cm) namesto 2,4 | `js/render-senca.js` (`getShadowLow`) |
 | Vrstni red: tla so se izračunala, nato so jih pokrili cesta in predmeti | NIZKA: predmeti, nato cesta, nato tla, vsaka skupina od blizu proti daleč; slika je enaka | `js/render-red.js` |
-| Teksture tal: ostro branje pod kotom (do 8 branj na vsako branje v senčilniku) | NIZKA: tla in polne stvari eno, asfalt dve; mreže ograj in vse izrezano kot prej | `js/render-ostrina.js` |
+| Teksture tal: ostro branje pod kotom (do 8 branj na vsako branje v senčilniku) | NIZKA: tla in polne stvari eno, asfalt dve; mreže ograj, vse izrezano in slike z napisi (izletne cone, table) kot prej | `js/render-ostrina.js` |
 | Trava: šum šopov se je računal tudi tam, kjer ga ni več videti (nad 160 m) | vse kakovosti: samo do 160 m; slika je enaka | `js/world.js` (`grassLook`) |
 
 Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), megla (~3 ms), voda in prosojne plasti (med najdražjimi snovmi jih ni).
@@ -98,3 +98,9 @@ Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), 
 - Novih senčilnikov med vožnjo ni na nobeni od desetih prog, nova tekstura samo ena (tatev): ogrevanje pred štartom deluje.
 - Najdaljše slike so veliko čiščenje pomnilnika brskalnika po gradnji sveta (znano: `docs/telefon-zatikanje.md`, #1425), ne risanje.
 - Popravki procesorja ne obremenijo: isti dan zaporedoma prej → potem 95. percentil lombok 50 → 45, spa 57 → 46 ms, najdaljša slika 232 → 203 in 207 → 78 ms (pri Spi naključje: enkrat s čiščenjem, enkrat brez). Med vožnjami iste proge delež nad 50 ms močno niha (lombok 3–21 %), zato je tabela okvirna.
+
+## Preverjanje
+
+- Pari slik prej in potem na NIZKI (pikesg, spa, mapileng, lombok v dežju): videz enak, razlika samo nekoliko ostrejši rob senc (ograja na Spi, sence avtov). Na SREDNJI in VISOKI ista slika do pike (spa, pikesg, katu, hakone).
+- Povezani testi: 34 od 34 brez brskalnika, 52 od 55 brskalniških. Trije padejo z enakim sporočilom tudi na osnovi brez teh sprememb: `world` (mapileng), `atmos` (bathurst, sneg na travnikih), `cesta-povrsina` (Santo Antao, rob).
+- Slike z napisi so dobile nazaj ostro branje po teh meritvah; ponovno izmerjeno: lombok 145 / 146, spa 102 / 102 ms, torej brez vidne razlike v času. Po tem so ponovljeni samo testi, povezani s to spremembo (4 od 4, med njimi `red`).
