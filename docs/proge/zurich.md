@@ -119,3 +119,16 @@ Smer vožnje iz `oneway`: ob progi v smeri dirke po desnem tiru, nasproti po lev
 **Namenoma brez vožnje:** Quaibrücke (oba tira sta na polovici dirkača, tramvaj bi 215 m vozil proti njemu) in Poststrasse/Paradeplatz (4952–5088).
 
 **Preverjanje:** `node tests/tramvaj.test.js` (tir, hiše, mere, vrata, trki, ponovljivost), `node tools/zurich/tram-prosto.js` (kaj narisanega sega v profil), slike `tools/zurich/tram-slike.mjs`.
+
+**Hitrost** (NIZKA, 844×390, `tools/zurich/tram-hitrost.mjs`, isti stroj, en zagon na vrstico, programsko risanje; veljajo razlike, ne absolutni časi):
+
+| Mesto | dirka prej: ms, klici, tisoč oglišč | dirka zdaj | promet zdaj |
+|---|---|---|---|
+| 5000 | 126, 213, 599 | 126, 214, 598 | 110, 235, 640 |
+| 5100 | 112, 210, 689 | 109, 213, 690 | 102, 228, 782 |
+| 5200 | 102, 193, 684 | 91, 194, 694 | 98, 212, 793 |
+| 1700 | 62, 82, 379 | 64, 82, 379 | 68, 87, 398 |
+| 4300 (tramvaj v sliki) | 80, 129, 520 | 83, 129, 520 | 91, 134, 530 |
+| 5900 (tramvaj v sliki) | 90, 168, 603 | 89, 168, 602 | 95, 182, 639 |
+
+Dirka je enaka kot prej (razlike v časih so šum), promet je do 235 klicev in 793 tisoč oglišč (meji ~300 in ~900 tisoč).
