@@ -75,10 +75,11 @@
   const CUTS = [[1, 730, 1130], [1, 1165, 1345], [1, 1390, 1665], [-1, 1790, 1870], [-1, 1940, 2005], [1, 2215, 2392], [-1, 2516, 2752], [-1, 2816, 2965]];
   const MAT = [1, 938, 985];   // [side, from, to] where the cut is an even slope under an erosion mat (photo B104.jpg, see columnTex(): from about 938 m to the camera at ~962 m; how far on it goes is assumed)
   const TALL = [1, 838, 1002];   // [side, from, to] where that photo shows a wall far higher than the ground rises within 14 m of its foot (the public terrain model rounds it off): there the hill's height is taken 22 m from the foot
+  const above = [];   // the slope above the cuts, a place every 2 m of the road (shrubs and trees: topGrowth): [the road's point i, the side, along the cut, its two ends across (p, p), metres from the road's middle of the second]
   const crags = [], green = [];   // the shared crags' places [x, z, r]; the plants' on the cuts [[x, y, z], heading, 0 on the edge, 1 on a ledge, 2 above]
   LOOK.pre = function ({ P, exclPush, blds }) {
     PP = P;
-    marks.length = 0; crags.length = 0; green.length = 0;
+    marks.length = 0; crags.length = 0; green.length = 0; above.length = 0;
     for (const [sd, s0, s1] of CUTS) for (let s = s0 + 4; s < s1 - 2; s += 6) { const p = atS(s, sd, 4.6); exclPush(p[0], p[1], 4.1); }   // (no tree in the rock)
     {   // the village church (OpenStreetMap: the footprint ~25 m off the road by the junction for Plaine Champagne, s ~3667): out of the shared
       // houses, drawn here as a church (generic: white walls, a red iron roof, a small bell tower at the end; no name, no sign)
@@ -509,11 +510,12 @@
           const y = T.hy[i] + gr * f - 0.02 + (yv + 0.02) * clamp((o - w - 0.4) / Math.max(0.6, bar - 1.1 - w), 0, 1);
           const k = 0.45 + 0.55 * (o - o0) / (o1 - o0); tg.add(x, y - 0.05, z, r[q] * 40 % 1 * TAU, 0.9 + r[7 - q] * 0.75, (0.5 + r[7 - q] * 0.55) * k + 0.1, tint()); st.grass++;
         }
-        if (r[3] < 0.8) {   // past it, over the ditch and the foot of the slope
+        const dr = drained.get(sd * i), wet = (o) => dr != null && o > dr - 0.12 && o < dr + DRAIN.w + 0.1;   // (nothing grows in the ditch)
+        if (r[3] < 0.8 && !wet(bar + 0.5 + r[0] * r[0] * (cut ? 1.5 : 3))) {   // past it, over the ditch and the foot of the slope
           const [x, z] = pos(bar + 0.5 + r[0] * r[0] * (cut ? 1.5 : 3), on(r[1])), n = vrNear(x, z), y = G(x, z);
           if (n.dd > 0.3 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.9 && y > T.hy[i] - 1.4) { tg.add(x, y - 0.08, z, r[1] * 53 % 1 * TAU, 0.75 + r[5] * 0.85, 0.4 + r[2] * 0.5, tint()); st.grass++; }
         }
-        if (r[4] < 0.13) {   // the bushes
+        if (r[4] < 0.13 && !wet(bar + 1.1 + r[1] * 0.7)) {   // the bushes
           const [x, z] = pos(bar + (cut ? 1.1 + r[1] * 0.7 : 1.5 + r[1] * 3), on(r[2])), n = vrNear(x, z), y = G(x, z);
           if (n.dd > 1 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.8 && y > T.hy[i] - 1.6) { const k = 0.8 + r[5] * 0.45; tb.add(x, y - 0.1, z, r[0] * TAU, 0.8 + r[2] * 0.7, 0.6 + r[5] * 0.5, [k, k, k * 0.95]); st.bushes++; }
         }
@@ -522,7 +524,7 @@
     const Q = rng(LOOK.seed + 1303);   // what grows on the cuts' edges and ledges (faces below)
     for (const [p, h, ledge] of green) {
       const a = Q(), b = Q(), c = Q(), d = Q(); if (a > [0.8, 0.26, 0.42][ledge] * Math.sqrt(dens)) continue;
-      if (b < [0.2, 0.3, 0.62][ledge]) { const k = 0.8 + d * 0.4, g = ledge > 1 ? 1.6 : 1; tb.add(p[0], p[1] - 0.18, p[2], c * TAU, (0.6 + d * 0.9) * g, (0.5 + c * 0.6) * g, [k, k, k * 0.95]); st.bushes++; }
+      if (b < [0.05, 0.2, 0.03][ledge]) { const k = 0.8 + d * 0.4, g = ledge > 1 ? 1.6 : 1; tb.add(p[0], p[1] - 0.18, p[2], c * TAU, (0.6 + d * 0.9) * g, (0.5 + c * 0.6) * g, [k, k, k * 0.95]); st.bushes++; }
       else { tg.add(p[0], p[1] - 0.1, p[2], h + (c - 0.5) * 1.6, 0.9 + d * 0.7, 0.5 + c * 0.5, tint()); st.grass++; }
     }
     /* the soft edge: grass hangs over the asphalt's edge, where the soil is bare over the soil's; none at the junctions and along the footway */
@@ -537,7 +539,7 @@
           te.add(x, T.hy[i] + gr * f - 0.01, z, hd + (sd > 0 ? 0 : Math.PI) + (r[3] - 0.5) * 0.44, 0.8 + r[4] * 0.5, 0.7 + r[5] * 0.7, [k, k * 0.94 + 0.05, k]); st.edge++;
         }
         for (let q = 0; q < (lo ? 0 : 4); q++) {   // tufts: few and low in the mown grass, more towards the fence, taller where the grass is left to grow and on the slope past it
-          const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o); if (q >= LOD.tier || shut && o < bar || excluded(x, z)) continue;
+          const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o), dr = drained.get(sd * i); if (q >= LOD.tier || shut && o < bar || excluded(x, z) || dr != null && o > dr - 0.12 && o < dr + DRAIN.w + 0.1) continue;
           const n = vrNear(x, z), h = vergeAt(i, sd, o), y = h > -8 ? T.hy[i] + gr * f + h : G(x, z), t = clamp((o - w) / (bar - w), 0.2, 1.3); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30 || y < T.hy[i] - 1.6) continue;
           if (c[2] > (q < 2 ? 0.45 : 0) + 0.6 * t) continue; const j = 0.86 + c[3] * 0.2, up = o > bar + 0.2 || bar - w > 5 && t > 0.8; tg.add(x, y - 0.03, z, c[1] * TAU, 0.45 + c[3] * 0.35 + t * 0.2 + (up ? 0.25 : 0), up ? 0.26 + c[3] * 0.36 : (0.1 + c[3] * 0.1) * (0.6 + t), c[1] < 0.12 ? [j * 1.12, j * 1.04, j * 0.86] : [j * 1.03, j * 1.05, j * 0.97]); st.tufts++;
         }
@@ -1207,6 +1209,7 @@
         row(at(l - 0.01, 0, 0), 1.02); row(at(l + 0.015, ledge, 1), 1.47); if (!lo) row(at((1 + l) / 2, ledge + d2 / 2, 1), 1.25); row(at(1, ledge + d2, 1), 0.75, half);
         for (const q of [0.1, 0.34, 0.66, 1]) { const o = top + (e - top) * q; put(o, q === 1 ? gE - 0.4 : Math.max(g(o) + 0.12, H + (gE - 0.35 - H) * q + (A(u, 0.5 + q * 0.3) - 0.5) * 0.7 * (1 - q)), q < 0.2 ? 0.2 : 0, SOD); }
         M.push(col); D.push([-nx, 1, -nz]);
+        if (lift > 0.4 && H > 0.9 && c % m === 0) above.push([i0 + a, sd, s, col[V].p, col[V + 3].p, e]);
         if (lift > 0.4 && H > 0.9) { const h = Math.atan2(nz * sd, -nx * sd), k = V; if (flat < 0.5) { green.push([col[lo ? 3 : a % 2 ? 6 : 7].p, h, 1]); if (!lo && l < 0.8) green.push([col[7].p, h, 0]); } green.push([col[k - 1].p, h, 0], [col[k].p, h, 0], [col[k + 1].p, h, 2], [col[k + 2].p, h, 2]); if (R() < 0.16) fallen.push([px + nx * (f - 0.2 - R() * 0.9), pz + nz * (f - 0.2 - R() * 0.9), 0.16 + R() * R() * 0.5]);
           if (!lo && RL() < (flat > 0.1 ? 0 : d1 > 0.35 ? 0.3 : 0.06)) { const p = col[6].p; fallen.push([p[0] - nx * RL() * 0.3, p[2] - nz * RL() * 0.3, 0.12 + RL() * RL() * 0.34, p[1] - 0.04]); } }
       }
@@ -1231,6 +1234,91 @@
       const b = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) b.setAttribute(k, new THREE.Float32BufferAttribute(g[k], 3));
       b.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); b.setAttribute('steep', new THREE.Float32BufferAttribute(g.steep, 1)); b.setAttribute('caL', new THREE.Float32BufferAttribute(g.along, 2)); b.computeBoundingSphere();
       const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.castShadow = !lo; o.matrixAutoUpdate = false; root.add(o); st.rock += g.steep.length;
+    });
+  }
+
+  /* ---- the concrete ditch along the foot of the cuts and the low wall across the road from the highest one, both from the photo of ~850 to 962 m (B104.jpg, see columnTex()).
+     Assumed: their sizes (the ditch 0.9 m wide with its lips, the wall 0.88 m high, as high as the rail it takes the place of), the wall's basalt, and that the other
+     cuts have the same ditch. Looks only: the barrier's line, its height and what the cars hit stay; the wall is built round the steel rail, which is no longer seen ---- */
+  const DRAIN = { w: 0.9, lip: 0.14, deep: 0.27, off: 0.85 }, LOW = { sd: -1, s0: 846, s1: 966, h: 0.88 };
+  const drained = new Map();   // side * the road's point i -> how far from the road's middle the ditch begins
+  function strips(root, out, map, name, runs, st) {   // runs of cross-sections [[x, y, z, r, g, b], ...] every 2 m: one flat strip between each two of their points
+    const pos = [], nor = [], col = [], uv = [], idx = [];
+    for (const { K, uvs } of runs) for (let q = 0; q + 1 < K[0].length; q++) {
+      const v0 = pos.length / 3;
+      for (let c = 0; c < K.length; c++) {
+        const A = K[Math.max(0, c - 1)][q], B = K[Math.min(K.length - 1, c + 1)][q], P = K[c][q], Q = K[c][q + 1], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]];
+        const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = (Math.hypot(...n) || 1) * (uvs.sd > 0 ? -1 : 1);
+        for (const [p, t] of [[P, uvs.v[q]], [Q, uvs.v[q + 1]]]) { pos.push(p[0], p[1], p[2]); col.push(p[3], p[4], p[5]); nor.push(n[0] / l, n[1] / l, n[2] / l); uv.push(uvs.u0 + c * T.ds / uvs.tile, t / uvs.tile); }
+        if (c) { const b = v0 + c * 2; if (uvs.sd > 0) idx.push(b - 2, b - 1, b, b, b - 1, b + 1); else idx.push(b - 2, b, b - 1, b, b + 1, b - 1); }
+      }
+    }
+    if (!idx.length) return;
+    API.ownRnd(() => {
+      const g = new THREE.BufferGeometry(); for (const [k, a, w] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, w)); g.setIndex(idx); g.computeBoundingSphere();
+      const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, vertexColors: true })); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o);
+    });
+    st[name] = idx.length / 3;
+  }
+  let concT = null;
+  function concreteTex() {   // 3 m of cast concrete along by 3 m across (seamless): blotches, fine grain, a joint at every 3 m
+    if (concT) return concT;
+    const S = 128, mid = lattice(7954, 9, 9), fine = lattice(7955, 59, 59);
+    return concT = API.ownRnd(() => picture(S, S, (u, v, c) => { const l = (0.5 + (mid(u, v) - 0.5) * 0.24 + (fine(u, v) - 0.5) * 0.2) * (u < 0.012 ? 0.5 : 1); c[0] = l; c[1] = l * 0.985; c[2] = l * 0.95; }));
+  }
+  function drains(root, out, pic, vergeAt, st) {
+    drained.clear(); const mouths = out.cestaRob || [], N1 = lattice(7951, 61, 7), N2 = lattice(7952, 223, 13), D = DRAIN, runs = [];
+    for (const [sd, s0, s1] of CUTS) {
+      const { i0, n, foot, high } = shape(sd, s0, s1), bar = sd > 0 ? T.br : T.bl, O = [], Y = []; let run = null;
+      for (let c = 0; c < n; c++) {   // (its bed level across, on the highest of the drawn ground under it)
+        const i = i0 + c, o = Math.max(bar[i] + 0.42, foot[c] - D.off - D.w), h = (q) => Math.max(vergeAt(i, sd, q), caGround(T.px[i] + T.nx[i] * sd * q, T.pz[i] + T.nz[i] * sd * q) - T.hy[i]);
+        O.push(o); Y.push(Math.max(h(o), h(o + D.w / 2), h(o + D.w - D.lip)) + 0.02);
+      }
+      for (let c = 0; c < n; c++) {
+        const i = i0 + c, s = i * T.ds, end = Math.min(c, n - 1 - c), shut = high[c] < 1.1 || mouths.some(u => u[2] === sd && s > u[0] - 3 && s < u[1] + 3); if (shut) { run = null; continue; }
+        if (!run) runs.push(run = { K: [], uvs: { sd, u0: s / 3, tile: 3, v: [0, 0.4, 0.4 + D.lip, 0.7, 1.15, 1.4, 1.4 + D.lip, 2] } });
+        let y = 0, m = 0; for (let k = Math.max(0, c - 2); k <= Math.min(n - 1, c + 2); k++) { y += Y[k]; m++; } y = Math.max(y / m, Y[c]) - 0.45 * (1 - ramp(0, 3, end));   // (at its ends it runs out into the grass)
+        const a = N1(s / 610, sd * 0.25 + 0.3), b = N2(s / 610, sd * 0.25 + 0.3), k = 0.8 + 0.34 * b, g = 0.55 * ramp(0.5, 0.75, a);   // (weathered concrete, moss on it in places; the bed under washed-down earth and leaves)
+        const lip = [k * (1.02 - 0.2 * g), k * (1 - 0.1 * g), k * (0.93 - 0.3 * g)], wall = lip.map(q => q * 0.62), bed = [0.56, 0.5, 0.41].map(q => q * (0.75 + 0.5 * b));
+        const at = (o, h, cl) => [T.px[i] + T.nx[i] * sd * (O[c] + o), T.hy[i] + y + h, T.pz[i] + T.nz[i] * sd * (O[c] + o), ...cl], t = D.deep;
+        run.K.push([at(-0.03, -0.45, wall), at(0, t, lip), at(D.lip, t, lip), at(D.lip + 0.03, 0.01, bed), at(D.w - D.lip - 0.03, 0.01, bed), at(D.w - D.lip, t, lip), at(D.w, t, lip), at(D.w + 0.03, -0.3, wall)]);
+        if (end > 2) drained.set(sd * i, O[c]);
+      }
+    }
+    strips(root, out, pic, 'drain', runs.filter(r => r.K.length > 3), st);
+  }
+  function lowWall(root, out, pic, st) {
+    const { sd, s0, s1, h } = LOW, bar = sd > 0 ? T.br : T.bl, N1 = lattice(7953, 97, 5), runs = []; let run = null; if (!out.barKind) return;
+    for (let i = T.idx(T.startS + s0); i <= T.idx(T.startS + s1); i++) {
+      if (out.barKind(i, sd) !== 0) { run = null; continue; }   // (only where the builder's rail stands)
+      if (!run) runs.push(run = { K: [], uvs: { sd, u0: i * T.ds / 1.6, tile: 1.6, v: [0, 1.3, 1.33, 1.77, 1.8, 3] } });
+      const b = N1(i * T.ds / 400, 0.4), k = 0.86 + 0.3 * b, body = [k, k * 0.98, k * 0.94], foot = [k * 0.62, k * 0.62, k * 0.52], cap = [k * 1.34, k * 1.31, k * 1.24], a = bar[i] + 0.12, at = (o, y, cl) => [T.px[i] + T.nx[i] * sd * (a + o), T.hy[i] + y, T.pz[i] + T.nz[i] * sd * (a + o), ...cl];
+      run.K.push([at(-0.18, -0.42, foot), at(-0.16, h - 0.03, body), at(-0.13, h, cap), at(0.29, h, cap), at(0.32, h - 0.03, body), at(0.36, -0.75, foot)]);
+    }
+    for (const r of runs) for (const c of [0, r.K.length - 1]) r.K.splice(c ? r.K.length : 0, 0, r.K[c].map((p) => { const m = r.K[c], z = [0, 2].map(q => (m[0][q] + m[5][q]) / 2); return [z[0], p[1], z[1], ...p.slice(3)]; }));   // (its ends closed)
+    strips(root, out, pic, 'lowWall', runs.filter(r => r.K.length > 5), st);
+  }
+
+  /* ---- what grows above the cuts (the same photo: dense shrubs on the edge, over them trees taller and with thinner crowns than the forest's): thickets in clumps with
+     gaps between, and single high trees behind them; where exactly each stands is assumed ---- */
+  function highGeo() {   // a tall tree of the edge (height 1): a long bare stem that forks high up, a flat broken crown one sees the sky through
+    const g = new GB(true), R = rng(7961), lo = LOD.tier === 0, bark = [0.5, 0.47, 0.41]; g.dUV = WHITE;
+    crown(g, R, [[0.03, 0.9, 0.02, 0.105, 0.62], [0.21, 0.81, 0.06, 0.1, 0.6], [-0.17, 0.84, 0.1, 0.1, 0.62], [-0.05, 0.77, -0.2, 0.095, 0.6], [0.13, 0.71, -0.13, 0.08, 0.6]].slice(0, lo ? 4 : 5), [0.43, 0.56, 0.26], lo ? 14 : LOD.tier < 2 ? 30 : 48, lo ? 0.15 : 0.115, 'A', 300);
+    stems(g, [[0, 0, 0.02, 0.9, 0.01, 0.017], [0.01, 0, 0.2, 0.8, 0.05, 0.011], [0, 0.01, -0.16, 0.83, 0.09, 0.011], [0, 0, -0.05, 0.76, -0.19, 0.01]], bark); return done(g);
+  }
+  function topGrowth(root, out, matV, excluded, st) {
+    st.shrubs = 0; st.high = 0; const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), R = rng(7971), W = lattice(7972, 83, 7), W2 = lattice(7973, 29, 5);
+    API.ownRnd(() => {
+      const ts = new IChunks(thicketGeo(false, true), matV, 160), th = new IChunks(highGeo(), matV, 160); let last = -99;
+      for (const [i, sd, s, a, b, e] of above) for (let q = 0; q < 2; q++) {
+        const r = [R(), R(), R(), R(), R(), R()], beyond = q && r[0] > 0.45, thick = 0.6 * W(s / 620, 0.2 + sd * 0.1) + 0.4 * W2(s / 620, 0.6 + sd * 0.1);
+        let t = q ? 0.35 + r[1] * 0.65 : r[1] * 0.3, x = a[0] + (b[0] - a[0]) * t + T.tx[i] * (r[2] - 0.5) * 2, z = a[2] + (b[2] - a[2]) * t + T.tz[i] * (r[2] - 0.5) * 2, y = a[1] + (b[1] + 0.4 - a[1]) * t;
+        if (beyond) { const o = e + r[1] * 5; x = T.px[i] + T.nx[i] * sd * o; z = T.pz[i] + T.nz[i] * sd * o; y = caGround(x, z); }
+        const n = vrNear(x, z), free = n.dd > 3.5 && Math.abs(n.i - i) * T.ds < 25 && (!beyond || !excluded(x, z) && caSlope(x, z) < 1.3); if (!free) continue;
+        if (r[3] < (q ? 0.7 : 0.95) * ramp(0.22, 0.46, thick) * Math.sqrt(dens)) { const k = 0.8 + r[4] * 0.36, w = 1.5 + r[5] * r[5] * 2.3 + (q ? 0.5 : 0); ts.add(x, y - 0.22, z, r[0] * 40 % 1 * TAU, w, 1.3 + r[1] * r[2] * 3.6 + (q ? 0.4 : 0), r[5] < 0.2 ? [k * 1.16, k * 1.04, k * 0.8] : [k, k, k * 0.94], true); st.shrubs++; }
+        else if (q && n.dd > 5 && Math.abs(s - last) > 7 && r[3] > 0.8) { last = s; const h = 9 + r[4] * 4.5, k = 0.86 + r[5] * 0.24; th.add(x, y - 0.25, z, r[2] * TAU, h * 0.92, h, [k, k, k * 0.95], true); st.high++; }
+      }
+      ts.addTo(root, false); th.addTo(root, true);
     });
   }
 
@@ -1284,7 +1372,7 @@
       tc.addTo(root, true);
     }
     village(root, out, st, scen, church);
-    const bare = basaltPic(out); faces(root, tMat, st); verges(root, out, matV, excluded, vergeAt, st); boulders(root, bare, st); grassToWall(root, st);
+    const bare = basaltPic(out); faces(root, tMat, st); drains(root, out, concreteTex(), vergeAt, st); lowWall(root, out, bare, st); topGrowth(root, out, matV, excluded, st); verges(root, out, matV, excluded, vergeAt, st); boulders(root, bare, st); grassToWall(root, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
@@ -1510,8 +1598,9 @@
     st.farLod = 0;
     if (!root) return; const hi = LOD.tier > 0;
     const ref = new Map(), mk = (key, fn) => { if (!ref.has(key)) ref.set(key, API.ownRnd(fn)); return ref.get(key); };   // (World's own numbers: the seeded race as it was)
+    // ('edge': the thickets above the cuts, topGrowth, the lighter shape from near by already)
     // (SREDNJA and VISOKA: only the track's own crowns, beyond FAR.crown in the shape NIZKA has near by: fewer, larger sprays of leaves, the same outline; beyond FAR.last in its far one)
-    const KINDS = hi ? [['own0', () => woodGeo(), () => woodGeo(false, true), FAR.crown, () => woodGeo(true)], ['own1', () => thicketGeo(), () => thicketGeo(false, true), FAR.crown, () => thicketGeo(true)], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree], ['own3', () => fanGeo(), () => fanGeo(true), FAR.tree]]
+    const KINDS = hi ? [['own0', () => woodGeo(), () => woodGeo(false, true), FAR.crown, () => woodGeo(true)], ['own1', () => thicketGeo(), () => thicketGeo(false, true), FAR.crown, () => thicketGeo(true)], ['edge', () => thicketGeo(false, true), () => thicketGeo(true), FAR.crown], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree], ['own3', () => fanGeo(), () => fanGeo(true), FAR.tree]]
       : [['t0', () => plant(0, false), () => plant(0, true), FAR.tree], ['t1', () => plant(1, false), () => plant(1, true), FAR.shrub],
         ['t2', () => plant(2, false), () => plant(2, true), FAR.shrub], ['p1', () => API.btPlantGeo(1), () => API.btPlantGeo(1, true), FAR.low], ['p3', () => API.btPlantGeo(3), () => API.btPlantGeo(3, true), FAR.low],
         ['own0', () => woodGeo(), () => woodGeo(true), FAR.tree], ['own1', () => thicketGeo(), () => thicketGeo(true), FAR.shrub], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree], ['own3', () => fanGeo(), () => fanGeo(true), FAR.tree]];
