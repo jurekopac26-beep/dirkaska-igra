@@ -24,6 +24,8 @@
      the 16 samples of its PCF_SOFT, weighed by the point's place inside its texel: a smooth edge about 2.4 texels wide (6 to 38 cm: a crown
      10 m up blurs its shadow by 13 cm, a house of 20 m by 26). r128's own PCF_SOFT would be a program of its own for every material, on the
      frozen tracks too. Not with the plain shadows of a weak phone (shadowLite: THREE.BasicShadowMap has no such branch);
+     On NIZKA (uShSoft 2; 28. 12.) four samples, not 16: the edge one texel wide (6 to 14 cm) instead of 2.4. Every pixel of the ground paid for
+     the 16 (docs/hitrost-nizka.md);
    - the grid (calm, js/render.js fitShadow): the 160 m square is set on the shadow map's texels in the sun's own axes, as the fitted box is.
      Set in the world's x and z before, it moved by a part of a texel every frame, and every edge of a shadow shimmered at speed;
    - the fitted box keeps its size until it needs one KEEP metres smaller: each new size is a new grid, and the edges jump once;
@@ -53,7 +55,7 @@
   // (the crowns: the picture's side, m; the share of holes inside a crown and at its rim; whole within axis metres of the trunk's middle)
   const LEAF = { tile: 8, inside: 0.24, rim: 0.7, axis: 0.4 };
   const uniform = { value: new THREE.Vector2(0, 0) }, soft = { value: 0 }, holes = { value: new THREE.Vector4(1 / LEAF.tile, 0, 0, LEAF.axis) };
-  const debug = { fit: null, rob: null, soft: null, leaf: null };   // (soft: the filter and the calm grid, leaf: the crowns' holes, 0 or 1 for the harness; null as calm says)
+  const debug = { fit: null, rob: null, soft: null, leaf: null, low: null };   // (soft: the filter and the calm grid, leaf: the crowns' holes, low: the four-texel filter, 0 or 1 for the harness; null as calm and the quality say)
   const real = (def) => !!def && !def.test && !def.pending;
   const calm = (def) => debug.soft != null ? !!debug.soft : !!(def && Render.ext.svet && Render.ext.svet.on(def));   // (js/render-svetloba.js is loaded after this file)
   const on = (def, tier) => debug.rob != null ? !!debug.rob : tier > 0 && (calm(def) || (real(def) && ROB.has(def.id)));   // (not on NIZKA: the user, 26. 11., #382, H6 option 1)
@@ -77,6 +79,13 @@
         'mix( ' + at('0.0', '-1.0') + ', ' + at('0.0', '2.0') + ', f.y )', 'mix( ' + at('1.0', '-1.0') + ', ' + at('1.0', '2.0') + ', f.y )',
         'mix( mix( ' + at('-1.0', '-1.0') + ', ' + at('2.0', '-1.0') + ', f.x ), mix( ' + at('-1.0', '2.0') + ', ' + at('2.0', '2.0') + ', f.x ), f.y )'].join('\n    + ') + ' ) / 9.0;',
       '}',
+      // NIZKA (uShSoft 2): only the map's four texels round the point, blended by its place between them
+      'float getShadowLow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, vec4 shadowCoord ) {',
+      '  vec3 c = shadowCoord.xyz / shadowCoord.w; float z = c.z + shadowBias;',
+      '  if ( c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || z > 1.0 ) return 1.0;',
+      '  vec2 d = 1.0 / shadowMapSize, f = fract( c.xy * shadowMapSize + 0.5 ), uv = c.xy - f * d;',
+      '  return mix( mix( ' + at('0.0', '0.0') + ', ' + at('1.0', '0.0') + ', f.x ), mix( ' + at('0.0', '1.0') + ', ' + at('1.0', '1.0') + ', f.x ), f.y );',
+      '}',
       '#endif', ''].join('\n');
     if (src.split(head).length === 2 && src.split(pt).length === 2) {
       C.shadowmap_pars_fragment = src.replace(head, head.replace('getShadow(', 'getShadowH6(')).replace(pt,
@@ -84,7 +93,8 @@
         '\t' + head + '\n' +
         '\t\tfloat s;\n' +
         '\t\t#if defined( SHADOWMAP_TYPE_PCF )\n' +
-        '\t\tif ( uShSoft > 0.0 ) s = getShadowSoft( shadowMap, shadowMapSize, shadowBias, shadowCoord ); else\n' +
+        '\t\tif ( uShSoft > 1.5 ) s = getShadowLow( shadowMap, shadowMapSize, shadowBias, shadowCoord );\n' +
+        '\t\telse if ( uShSoft > 0.0 ) s = getShadowSoft( shadowMap, shadowMapSize, shadowBias, shadowCoord ); else\n' +
         '\t\t#endif\n' +
         '\t\ts = getShadowH6( shadowMap, shadowMapSize, shadowBias, shadowRadius, shadowCoord );\n' +
         '\t\tif ( uShEdge.x > 0.0 ) {\n' +
@@ -194,7 +204,7 @@
   // phone): the filter, the crowns' holes, and the fade's width on SREDNJA and VISOKA, else 0
   function box(sc, def, tier, lite) {
     const w = sc.right - sc.left, h = sc.top - sc.bottom, m = w > 159.5 && h > 159.5 ? ROB_M : FIT_M, k = (debug.leaf != null ? debug.leaf : calm(def) && !lite) ? 1 : 0;
-    soft.value = calm(def) ? 1 : 0; holes.value.set(1 / LEAF.tile, k * LEAF.inside, k * LEAF.rim, LEAF.axis);
+    soft.value = !calm(def) ? 0 : (debug.low != null ? debug.low : tier === 0) ? 2 : 1; holes.value.set(1 / LEAF.tile, k * LEAF.inside, k * LEAF.rim, LEAF.axis);
     if (on(def, tier) && w > 0 && h > 0) uniform.value.set(Math.min(0.5, m / w), Math.min(0.5, m / h));
     else uniform.value.set(0, 0);
   }
