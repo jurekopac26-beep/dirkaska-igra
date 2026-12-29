@@ -781,7 +781,9 @@
   // the shaders' hash and noise (the run-offs', the ground's)
   const TZ_FN = [
     'float tzHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
-    'float tzNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(tzHash(i), tzHash(i + vec2(1.0, 0.0)), u.x), mix(tzHash(i + vec2(0.0, 1.0)), tzHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n');
+    // the same four tzHash values, mixed: what the corners share (two columns, two rows) worked out once (K1169)
+    'float tzNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); vec4 q = fract(vec4(i, i + 1.0) * vec2(0.1031, 0.1030).xyxy), g = q + 33.33;',
+    '  vec4 x = q.xzxz, y = q.yyww, d = x * g.yyww + y * g.xzxz, a = x + d, h = fract((a + (y + d)) * a); vec2 m = mix(h.xz, h.yw, u.x); return mix(m.x, m.y, u.y); }'].join('\n');
 
   /* ---- the paved run-offs: their own surface on the shared builder's one run-off material ----
      The circuit's run-offs are wide sheets of asphalt, and the chase camera fills the frame with them at every other corner. A sheet that
@@ -903,6 +905,7 @@
      does not show): r the grain (dry stalks lying every way, the gaps between them), g and b the relief's slope (clods, tussocks, stones: lit
      on the sun's side, dark on the far side, none in shadow), a the stones. No extra draw, no extra vertices: the shared builder's one ground
      material (the terrain's tiles, the mown verges). */
+  let tzTier = 2;   // (the graphics tier the world is built at: World.ext.tuzla, below)
   let tzGPix = null, tzGMean = 0.5;
   function tzTex() {
     const S = 256;
@@ -936,7 +939,12 @@
       tzGPix = d; tzGMean = sum / (S * S) / 255;
     }
     const t = new THREE.DataTexture(tzGPix, S, S, THREE.RGBAFormat);   // (a DataTexture: a canvas would premultiply the stones' alpha into the other channels; its rows are the picture's v as they are)
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    /* the ground reads it twice a pixel, half of what its own look costs. Below VISOKA from the nearer of its smaller copies alone instead of a mix of two, and on NIZKA
+       twice, not four times, along the slant (K1169; js/render-ostrina.js does the like for the grass picture) */
+    if (tzTier < 2) t.minFilter = THREE.LinearMipmapNearestFilter;
+    if (tzTier < 1) t.anisotropy = 2;
+    return t;
   }
   const TZ_GLSL = 'varying vec2 vTzW; varying float vTzD; uniform vec3 uTzAvg; uniform sampler2D uTzT; uniform float uNat; uniform float uPat;\n' + TZ_FN;
   function tzGround(m, ownTex) {
@@ -959,8 +967,8 @@
           if (gg > 0.0) {   // the mown lawns (green vertex colours): grassLook's lighter, darker and drier patches, its clumps and its tone; the blades' grain on top
             gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);
             gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2) * 0.6 * uPat);
-            float cl = tzNoise(vTzW * 0.55 + 3.7) * 0.6 + tzNoise(vTzW * 1.7 + 9.1) * 0.4;
-            gc *= 1.0 + gg * (cl - 0.5) * 0.22 * (1.0 - smoothstep(70.0, 160.0, vTzD));
+            if (vTzD < 160.0) { float cl = tzNoise(vTzW * 0.55 + 3.7) * 0.6 + tzNoise(vTzW * 1.7 + 9.1) * 0.4;   // (nothing left of them further out)
+              gc *= 1.0 + gg * (cl - 0.5) * 0.22 * (1.0 - smoothstep(70.0, 160.0, vTzD)); }
             if (uNat > 0.0) { float L = dot(gc, LUM); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.04, 0.96, 0.86), gg * uNat); }
             gc *= 1.0 + grain * vec3(0.44, 0.5, 0.3) + grainC * 0.22;
           }
@@ -1027,5 +1035,5 @@
   /* the ground is drawn after the other solid things (K1026): its shader is over half the frame, and drawn before the trees, the roads and the
      stands it was worked out for every pixel they then cover. The same picture; under every see-through layer still (those come after all solid ones) */
   function tzTlaZadnja(root) { root.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.customProgramCacheKey && String(m.customProgramCacheKey()).includes('tzGroundN'))) o.renderOrder = 0.2; }); }
-  World.ext.tuzla = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; tzSence(o); tzTlaZadnja(o.root); return o; });   // (the shared builder: js/world-rbring.js; then the soft edges, the trees' shadows, the ground's turn)
+  World.ext.tuzla = (scene, tex, opts) => { tzTier = opts && opts.tier != null ? opts.tier : 2; return API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; tzSence(o); tzTlaZadnja(o.root); return o; }); };   // (the shared builder: js/world-rbring.js; then the soft edges, the trees' shadows, the ground's turn)
 })();
