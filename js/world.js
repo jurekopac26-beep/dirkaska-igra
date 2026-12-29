@@ -132,19 +132,59 @@ const World = (function () {
 
   /* ---------------- geometry builder (non-indexed, flat normals) -------- */
   const GB_UV0 = [0, 0];
+  // The growing lists of the triangles (P, N, C, U) are blocks of doubles; an outgrown block goes back to the pool for the next builder. As plain
+  // arrays they left several hundred MB of outgrown copies behind on a town track (docs/zatikanje-dirka.md). A world that reads or changes a
+  // list itself (g.P, g.N, g.C, g.U) gets all four as the plain arrays they used to be, and the builder goes on with those.
+  let BLK = [];   // (free blocks: BLK[k] of 2^k doubles)
+  const blk = (k) => (BLK[k] && BLK[k].length ? BLK[k].pop() : new Float64Array(1 << k)), blkFree = (b) => { const k = 31 - Math.clz32(b.length); (BLK[k] || (BLK[k] = [])).push(b); };
+  const blkGrow = (b, n) => { const c = blk(32 - Math.clz32(b.length)); c.set(n === b.length ? b : b.subarray(0, n)); blkFree(b); return c; };
+  // the pool emptied: its memory given back at once (ArrayBuffer.transfer, where the browser has it), not at the browser's next big cleaning in the race
+  const blkDrop = () => { for (const L of BLK) if (L) for (const b of L) if (b.buffer.transfer) b.buffer.transfer(0); BLK = []; };
   class GB {
-    constructor(uv, alpha) { this.P = []; this.N = []; this.C = []; this.U = uv ? [] : null; this.A = !!alpha; }
+    constructor(uv, alpha) { this._p = this._n = this._c = this._u = null; this._np = this._nc = this._nu = 0; this._uv = !!uv; this._L = null; this.A = !!alpha; }
+    get P() { return (this._L || this._open()).P; } set P(v) { (this._L || this._open()).P = v; }
+    get N() { return (this._L || this._open()).N; } set N(v) { (this._L || this._open()).N = v; }
+    get C() { return (this._L || this._open()).C; } set C(v) { (this._L || this._open()).C = v; }
+    get U() { return !this._L && !this._uv ? null : (this._L || this._open()).U; } set U(v) { (this._L || this._open()).U = v; }
+    // the lists as plain arrays from here on
+    _open() {
+      const a = (b, n) => (n ? Array.from(b.subarray(0, n)) : []);
+      const L = { P: a(this._p, this._np), N: a(this._n, this._np), C: a(this._c, this._nc), U: this._uv ? a(this._u, this._nu) : null };
+      this._free(); return (this._L = L);
+    }
+    _free() { for (const b of [this._p, this._n, this._c, this._u]) if (b) blkFree(b); this._p = this._n = this._c = this._u = null; this._np = this._nc = this._nu = 0; }
+    get _verts() { return (this._L ? this._L.P.length : this._np) / 3; }                                    // (without opening the lists)
+    get _pos() { return this._L ? this._L.P : this._np ? this._p.subarray(0, this._np) : []; }                 // (to read only)
+    // room for one more triangle
+    _room() {
+      if (!this._p) { this._p = blk(8); this._n = blk(8); this._c = blk(8); if (this._uv) this._u = blk(8); return; }
+      if (this._np + 9 > this._p.length) { this._p = blkGrow(this._p, this._np); this._n = blkGrow(this._n, this._np); }
+      if (this._nc + 12 > this._c.length) this._c = blkGrow(this._c, this._nc);
+      if (this._uv && this._nu + 6 > this._u.length) this._u = blkGrow(this._u, this._nu);
+    }
+    _put(a, b, c, na0, na1, na2, nb0, nb1, nb2, nc0, nc1, nc2, ca, cb, cc, ua, ub, uc) {
+      this._room(); cb = cb || ca; cc = cc || ca;
+      const p = this._p, n = this._n, C = this._c, i = this._np, j = this._nc;
+      p[i] = a[0]; p[i + 1] = a[1]; p[i + 2] = a[2]; p[i + 3] = b[0]; p[i + 4] = b[1]; p[i + 5] = b[2]; p[i + 6] = c[0]; p[i + 7] = c[1]; p[i + 8] = c[2];
+      n[i] = na0; n[i + 1] = na1; n[i + 2] = na2; n[i + 3] = nb0; n[i + 4] = nb1; n[i + 5] = nb2; n[i + 6] = nc0; n[i + 7] = nc1; n[i + 8] = nc2;
+      this._np = i + 9;
+      if (this.A) { C[j] = ca[0]; C[j + 1] = ca[1]; C[j + 2] = ca[2]; C[j + 3] = ca[3]; C[j + 4] = cb[0]; C[j + 5] = cb[1]; C[j + 6] = cb[2]; C[j + 7] = cb[3]; C[j + 8] = cc[0]; C[j + 9] = cc[1]; C[j + 10] = cc[2]; C[j + 11] = cc[3]; this._nc = j + 12; }
+      else { C[j] = ca[0]; C[j + 1] = ca[1]; C[j + 2] = ca[2]; C[j + 3] = cb[0]; C[j + 4] = cb[1]; C[j + 5] = cb[2]; C[j + 6] = cc[0]; C[j + 7] = cc[1]; C[j + 8] = cc[2]; this._nc = j + 9; }
+      if (this._uv) { const d = this.dUV || GB_UV0, U = this._u, k = this._nu; ua = ua || d; ub = ub || d; uc = uc || d; U[k] = ua[0]; U[k + 1] = ua[1]; U[k + 2] = ub[0]; U[k + 3] = ub[1]; U[k + 4] = uc[0]; U[k + 5] = uc[1]; this._nu = k + 6; }
+    }
     tri(a, b, c, ca, cb, cc, ua, ub, uc) {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
       const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      this.P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-      this.N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+      if (!this._L) return this._put(a, b, c, nx, ny, nz, nx, ny, nz, nx, ny, nz, ca, cb, cc, ua, ub, uc);
+      const L = this._L;
+      L.P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      L.N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
       cb = cb || ca; cc = cc || ca;
-      if (this.A) this.C.push(ca[0], ca[1], ca[2], ca[3], cb[0], cb[1], cb[2], cb[3], cc[0], cc[1], cc[2], cc[3]);
-      else this.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
-      if (this.U) { const d = this.dUV || GB_UV0; ua = ua || d; ub = ub || d; uc = uc || d; this.U.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); }   // (dUV: where a part without UVs lands in the texture)
+      if (this.A) L.C.push(ca[0], ca[1], ca[2], ca[3], cb[0], cb[1], cb[2], cb[3], cc[0], cc[1], cc[2], cc[3]);
+      else L.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
+      if (L.U) { const d = this.dUV || GB_UV0; ua = ua || d; ub = ub || d; uc = uc || d; L.U.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); }   // (dUV: where a part without UVs lands in the texture)
     }
     // outward-oriented triangle: flips winding if its normal points toward 'inside'
     triO(a, b, c, col, inside, cb, cc, ua, ub, uc) {
@@ -161,12 +201,14 @@ const World = (function () {
     }
     // triangle with its own vertex normals (smooth, rounded shading for boulders, firs, bales); triON orients it outward like triO
     triN(a, b, c, na, nb, nc, ca, cb, cc, ua, ub, uc) {
-      this.P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-      this.N.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+      if (!this._L) return this._put(a, b, c, na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2], ca, cb, cc, ua, ub, uc);
+      const L = this._L;
+      L.P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      L.N.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
       cb = cb || ca; cc = cc || ca;
-      if (this.A) this.C.push(ca[0], ca[1], ca[2], ca[3], cb[0], cb[1], cb[2], cb[3], cc[0], cc[1], cc[2], cc[3]);
-      else this.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
-      if (this.U) { const d = this.dUV || GB_UV0; ua = ua || d; ub = ub || d; uc = uc || d; this.U.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); }
+      if (this.A) L.C.push(ca[0], ca[1], ca[2], ca[3], cb[0], cb[1], cb[2], cb[3], cc[0], cc[1], cc[2], cc[3]);
+      else L.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
+      if (L.U) { const d = this.dUV || GB_UV0; ua = ua || d; ub = ub || d; uc = uc || d; L.U.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); }
     }
     triON(a, b, c, na, nb, nc, inside, ca, cb, cc, ua, ub, uc) {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -188,13 +230,14 @@ const World = (function () {
       const inside = [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2];
       this.quadO(a, b, c, d, cols[0], inside, uvs, cols);
     }
-    get empty() { return this.P.length === 0; }
+    get empty() { return this._verts === 0; }
     geometry() {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, this.A ? 4 : 3));
-      if (this.U) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.U, 2));
+      const L = this._L, a = (l, b, n) => (L ? l : n ? b.subarray(0, n) : []);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(a(L && L.P, this._p, this._np), 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(a(L && L.N, this._n, this._np), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(a(L && L.C, this._c, this._nc), this.A ? 4 : 3));
+      if (L ? L.U : this._uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(a(L && L.U, this._u, this._nu), 2));
       g.computeBoundingSphere();
       return g;
     }
@@ -203,7 +246,7 @@ const World = (function () {
   // use once the meshes stand, but functions a world keeps for the race (NR.pad, sideAt) hold the builder's whole scope and so them too: with
   // them alive the browser's own memory cleaning in the race stopped the picture for ~0.2 s on a phone (docs/zatikanje-dirka.md)
   let CHS = [];
-  function freeChunks() { for (const ch of CHS) for (const g of ch.map.values()) if (g.P) { g.P = []; g.N = []; g.C = []; if (g.U) g.U = []; } CHS = []; }
+  function freeChunks() { for (const ch of CHS) for (const g of ch.map.values()) if (g instanceof GB) { g._uv = g._L ? !!g._L.U : g._uv; g._L = null; g._free(); } CHS = []; blkDrop(); }
   class Chunks {
     constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; CHS.push(this); }
     get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); this.map.set(k, g); } return g; }
@@ -222,12 +265,12 @@ const World = (function () {
     m.customProgramCacheKey = () => 'treeSway';
     return m;
   }
-  function treeMark(g, n0, y0, h) { (g.sw || (g.sw = [])).push(n0, g.P.length / 3, y0, h); }   // (after a tree is added to g: its vertices from n0 sway by their height)
+  function treeMark(g, n0, y0, h) { (g.sw || (g.sw = [])).push(n0, g._verts, y0, h); }   // (after a tree is added to g: its vertices from n0 sway by their height)
   function treesTo(ch, group, mat) {
     for (const g of ch.map.values()) {
       if (g.empty) continue;
-      const geo = g.geometry(), n = g.P.length / 3, A = new Float32Array(n), L = g.sw || [];
-      for (let k = 0; k < L.length; k += 4) { const y0 = L[k + 2], h = L[k + 3]; for (let v = L[k]; v < L[k + 1]; v++) { const f = Math.max(0, Math.min(1, (g.P[v * 3 + 1] - y0) / h - 0.15)); A[v] = f * f; } }
+      const geo = g.geometry(), P = g._pos, n = P.length / 3, A = new Float32Array(n), L = g.sw || [];
+      for (let k = 0; k < L.length; k += 4) { const y0 = L[k + 2], h = L[k + 3]; for (let v = L[k]; v < L[k + 1]; v++) { const f = Math.max(0, Math.min(1, (P[v * 3 + 1] - y0) / h - 0.15)); A[v] = f * f; } }
       geo.setAttribute('aSway', new THREE.BufferAttribute(A, 1));
       const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m);
       const lo = LOD.tier === 0 ? treesLo(g) : null;
@@ -242,7 +285,7 @@ const World = (function () {
   // a chunk of swaying trees, coarser, for its shadow (NIZKA): each tree's vertices merged on a 3 x 4 x 3 grid over its own box (as shadowLo),
   // the rest of the chunk as it is; null where it would not save a third of the triangles
   function treesLo(g) {
-    const P = g.P, n = P.length / 3, L = g.sw || [], key = new Int32Array(n).fill(-1), ids = new Map(), acc = [];
+    const P = g._pos, n = P.length / 3, L = g.sw || [], key = new Int32Array(n).fill(-1), ids = new Map(), acc = [];
     const id = (k) => { let v = ids.get(k); if (v === undefined) { v = acc.length / 4; ids.set(k, v); acc.push(0, 0, 0, 0); } return v; };
     for (let k = 0; k < L.length; k += 4) {
       const a = L[k], b = L[k + 1]; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -1499,7 +1542,7 @@ const World = (function () {
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
-    CHS = [];      // (its chunks of triangles, let go at its end: freeChunks)
+    CHS = []; BLK = [];      // (its chunks of triangles, let go at its end: freeChunks)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
@@ -2346,7 +2389,7 @@ const World = (function () {
           if (c < 10) p *= 0.35;
           if (c > 110) p = Math.max(p, 0.5);
           if (R() > p * LOD.dens) continue;   // (LOD: thin the trees on the lower tiers)
-          const g = treeCh.get(px, pz), n0 = g.P.length / 3;
+          const g = treeCh.get(px, pz), n0 = g._verts;
           const y0 = groundH(px, pz) - 0.2;
           const tn = typeN(px, pz);
           const hgt = 8 + R() * 7;
@@ -2589,7 +2632,7 @@ const World = (function () {
           const y0 = groundH(px, pz);
           if (y0 > 96) p *= sstep(120, 96, y0); // treeline: fewer trees near the peaks
           if (R() > p * LOD.dens) continue;   // (LOD: thin the forest on the lower tiers)
-          const g = treeCh.get(px, pz), n0 = g.P.length / 3;
+          const g = treeCh.get(px, pz), n0 = g._verts;
           const tn = typeN(px, pz);
           const hgt = 9 + R() * 9;
           if (tn < 0.72) { // spruce/fir (tall narrow conifer)
@@ -4275,7 +4318,7 @@ const World = (function () {
     const leg = [0.42, 0.43, 0.46], rims = [[0.16, 0.24, 0.42], [0.86, 0.86, 0.84]], W1 = [1, 1, 1], gh = o.groundH, foot = [], loose = [];
     for (const z of Z) for (const b of z.boards) {
       const k = BB_NUM.indexOf(b.d); if (k < 0) continue;
-      const row = own.includes(b) ? 1 : row0, rim = rims[row], vf = g.P.length / 3;   // (its vertices from here: a board on the verge is a knockable prop, loose)
+      const row = own.includes(b) ? 1 : row0, rim = rims[row], vf = g._verts;   // (its vertices from here: a board on the verge is a knockable prop, loose)
       const hw = b.pw / 2, H = b.ph, tx = Math.cos(b.hd), tz = Math.sin(b.hd), nx = -tz, nz = tx, la = b.kind ? 0.2 : hw - 0.18;   // (la: the legs' distance from the middle; over a barrier in its line)
       const G = (a) => { const y = gh ? gh(b.x + nx * a, b.z + nz * a) : b.y; return Number.isFinite(y) ? y : b.y; }, gl = [G(-la), G(la)];   // (the ground under each leg)
       const y0 = Math.max(b.y, gl[0], gl[1]) + b.py, yF = gl.map(y => Math.max(Math.min(y, b.y) - 0.3, y0 - 5));   // (the plate's lower edge, over the road or the ground if that is higher; the legs' feet, in the ground)
@@ -4287,7 +4330,7 @@ const World = (function () {
       if (!b.kind) for (const s of [-1, 1]) g.quadO(Q(-hw, s * e, y0), Q(hw, s * e, y0), Q(hw, 0, yR), Q(-hw, 0, yR), BB_BACK, Q(0, s * 3, y0));   // (one on the verge can be knocked over: its plates' backs, the A-frame's inside, grey metal, so a board lying on one plate shows the other whichever way it faces)
       [-1, 1].forEach((s, q) => { const [lx, , lz] = Q(s * la, 0, 0); box(g, lx, yF[q], lz, 0.05, yR - 0.02 - yF[q], 0.05, b.hd, leg, leg, true); });   // the legs
       foot.push([b.x, b.z, tx, tz, hw, { d: b.d, kind: b.kind, x: +b.x.toFixed(2), z: +b.z.toFixed(2), y0: +y0.toFixed(2), feet: yF.map(y => +y.toFixed(2)), ground: gl.map(y => +y.toFixed(2)), road: +b.y.toFixed(2) }]);
-      if (!b.kind) loose.push({ b, y: y0 - b.py, v: [vf, g.P.length / 3] });   // (y: the frame's foot as drawn, its plates' lower edge less BB.y0)
+      if (!b.kind) loose.push({ b, y: y0 - b.py, v: [vf, g._verts] });   // (y: the frame's foot as drawn, its plates' lower edge less BB.y0)
     }
     if (g.empty) return;
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: bbAtlas(), vertexColors: true }));
