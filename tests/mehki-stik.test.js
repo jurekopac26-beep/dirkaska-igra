@@ -60,7 +60,7 @@ check('ena poškodba na udarec (karoserija jo dobi ob dotiku, naslon je ne ponav
   check('porivanje od zadaj: avta ostaneta skupaj brez poskakovanja', M.porivanje.touch > 1.95 && Math.max(...pol.map(Math.abs)) < 0.6 && M.porivanje.car[1].dv > 2, `${M.porivanje.touch.toFixed(2)} s v dotiku, razlika hitrosti do ${Math.max(...pol.map(Math.abs)).toFixed(2)} km/h`); }
 check('čelni in T-trk: avta se zagozdita (po 0,3 s največ 6 km/h narazen, prej do 32)', ['celni-60', 'celni-60-zamik', 't-trk-70', 't-trk-70-vozi'].every(n => M[n].vn[2] > -6), ['celni-60', 'celni-60-zamik', 't-trk-70', 't-trk-70-vozi'].map(n => (-M[n].vn[2]).toFixed(0)).join(' ') + ' km/h');
 { const [a, b] = M['cisterna-60'].car.map(c => c.dv), [d, t] = M['dirkalnik-v-tovornjak'].car.map(c => c.dv);
-  check('različne mase: cisterna se komaj premakne, dirkalnik se odbije po masi', a > 20 * b && b > 0 && d > 0 && t > 0, `${a.toFixed(0)} : ${b.toFixed(1)} km/h; ${d.toFixed(0)} : ${t.toFixed(0)}`); }
+  check('različne mase: cisterna in tovornjak se komaj premakneta, lažji avto dobi večino sunka', a > 20 * b && b > 0 && d > 3 * t && t > 0, `${a.toFixed(0)} : ${b.toFixed(1)} km/h; ${d.toFixed(0)} : ${t.toFixed(1)}`); }
 { const L = ['gneca-3', 'gneca-5'], w = (Q, n) => Math.max(...Q[n].car.map(c => Math.max(-c.hr20[0], c.hr20[1])));
   check('gneča 3 in 5 avtov: brez prehajanja drug skozi drugega in brez tresenja', L.every(n => M[n].ovMax < 35 && M[n].ovEnd < 6 && w(M, n) < 40), L.map(n => `${n}: ${M[n].ovMax.toFixed(0)}/${M[n].ovEnd.toFixed(0)} cm, vrtenje ${w(P, n).toFixed(0)} -> ${w(M, n).toFixed(0)} °/s`).join('; ')); }
 

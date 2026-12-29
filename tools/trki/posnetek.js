@@ -96,7 +96,7 @@ const CASES = [
   { n: 't-trk-70', grp: 'mocan', mk: (R, p) => tbone(R, p, { vA: 70, vB: 0, s: 0 }) },
   { n: 't-trk-70-vozi', grp: 'mocan', mk: (R, p) => tbone(R, p, { vA: 70, vB: 50, s: -0.25 }) },
   { n: 'cisterna-60', grp: 'mase', mk: (R, p) => tail(R, p, { vA: 60, vB: 20, off: 0.1, idB: 'cisterna' }) },
-  { n: 'dirkalnik-v-tovornjak', grp: 'mase', mk: (R, p) => flank(R, p, { vA: 110, vB: 90, al: 10, lx: -0.2, idB: 'bizon', st: 0.1, tS: 0.5 }) },
+  { n: 'dirkalnik-v-tovornjak', grp: 'mase', mk: (R, p) => flank(R, p, { vA: 110, vB: 90, al: 10, lx: -0.2, id: 'formula', idB: 'titan', st: 0.1, tS: 0.5 }) },
   { n: 'gneca-3', grp: 'gneca', secs: 4, mk: (R, p) => crowd(R, p, { n: 3 }) },
   { n: 'gneca-5', grp: 'gneca', secs: 4, mk: (R, p) => crowd(R, p, { n: 5 }) },
 ];
