@@ -194,7 +194,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     krilo: { x: -2.22, w: 0.86, s: 1, front: -1.4, part: 'body' },
     maska: { x: 2.318, y0: 0.35, lean: 0, yc: 0.35, w: 0.9, h: 0.1, part: 'body' },
     zarometi: { x: 2.33, y0: 0.459, lean: 0, zc: 0.62, yc: 0.459, s: 0.5, depth: 0.03 },
-    zadnje_luci: { x: -2.34, zc: 0.5, yc: 0.69, ...LEZE(0.28, 0.05, 0.5) },
+    zadnje_luci: { x: -2.339, zc: 0.5, yc: 0.69, ...LEZE(0.28, 0.05, 0.5) },
     zmigavci: { front: { x: 2.315, y: 0.4, z: 0.72, w: 0.14, h: 0.04, part: 'body' }, side: { x: 1.9, y: 0.56, z: 0.96, host: 'body' }, rear: { x: -2.315, y: 0.5, z: 0.76, part: 'body' } },
     relijske_luci: { bumper: [2.309, 0.36, 0.4], nose: [2.3, 0.54], intake: [2.318, 0.34, 0.8, 0.05], roof: [0.24, 0.5], pod: [2.22, 0.56, 0.7, 0.74], foot: 0.55, feet: 0.45, part: 'body' },
     prtljaznik: { x: [-2.14, -1.34], w: 0.74, part: 'body' },
