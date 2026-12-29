@@ -155,14 +155,14 @@
   "kanaba": {
    "meshes": 2377,
    "verts": 1056696,
-   "instances": 136779,
+   "instances": 9541,
    "props": 108,
    "crowd": 134,
-   "world": "a70189e0",
+   "world": "cf24bf70",
    "propsHash": "8aa317c4",
    "floor": "acf62452/10696",
    "groups": {
-    "-:MeshLambertMaterial": "cc3e29e3",
+    "-:MeshLambertMaterial": "91e798de",
     "kanabaZid:MeshLambertMaterial": "cd84c626",
     "kanabaPlots:MeshLambertMaterial": "58632450",
     "kanabaPoti:MeshLambertMaterial": "5a906927",
