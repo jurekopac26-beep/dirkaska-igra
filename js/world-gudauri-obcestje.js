@@ -346,6 +346,9 @@
 
     // the ways: a ribbon of cells across (4 on a street or a service road, 2 on a path), each corner on the ground one sees, a little over it;
     // where an edge stands over the ground (the culvert's fill, the ground's folds) a bank of earth down to it
+    // (gathered in st.poti: world-gudauri.js draws them in a material of their own, with its wheel ruts, ragged edges and snow)
+    const cel = new Map(), pot = (V, U, col) => { const key = Math.floor(V[0][0] / 240) + ',' + Math.floor(V[0][2] / 240); let c = cel.get(key); if (!c) cel.set(key, c = { p: [], c: [], e: [] }); for (const q of [0, 1, 2, 0, 2, 3]) { c.p.push(V[q][0], V[q][1], V[q][2]); c.c.push(col[0], col[1], col[2]); c.e.push(U[q][0], U[q][1], U[q][2]); } };
+    st.poti = cel;
     PATHS.forEach((pa, k) => {
       if (pa.kind === 4) return;
       const M = pa.W >= 3 ? 4 : 2, lift = 0.06 + 0.006 * (k % 4), c0 = pa.surf === 4 || pa.surf === 3 ? SURF[pa.surf] : SURF[pa.surf], Q = pa.P;
@@ -361,10 +364,10 @@
         for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if (a[4] && b[4] && c[4] && d[4]) continue;
           if (inPad((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.pads++; continue; }
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
-          quad([a[0], a[1], a[2]], [b[0], b[1], b[2]], [c[0], c[1], c[2]], [d[0], d[1], d[2]], col); st.cells++; }
+          const o0 = pa.W * (m / M - 0.5), o1 = pa.W * ((m + 1) / M - 0.5), hw = pa.W / 2, sf = pa.surf; pot([a, b, c, d], [[o0, hw, sf], [o1, hw, sf], [o1, hw, sf], [o0, hw, sf]], col); st.cells++; }
         for (const m of [0, M]) { const a = A[m], d = B[m]; if (a[4] || d[4] || Math.max(a[1] - a[3], d[1] - d[3]) <= 0.085) continue;
           if (inPad((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) || inB((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) continue;
-          const c = A[M >> 1]; wall([a[0], a[3] - 0.1, a[2]], [d[0], d[3] - 0.1, d[2]], [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], c[1] - 0.3, c[2]]); st.skirts++; } }
+          const c = A[M >> 1]; if (c) pot([[a[0], a[3] - 0.1, a[2]], [d[0], d[3] - 0.1, d[2]], d, a], [[0, 9, 9], [0, 9, 9], [0, 9, 9], [0, 9, 9]], SKIRT); st.skirts++; } }
     });
     st.ribbon = Math.round(st.ribbon);
 

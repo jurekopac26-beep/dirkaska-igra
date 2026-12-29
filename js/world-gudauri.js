@@ -199,7 +199,7 @@
     }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  const FACE = -1e5;   // (a picture coordinate no terrain has: a rock face, whose second one says how level the place is)
+  const FACE = -1e5;   // (a picture coordinate no terrain has: a rock face, less the way it faces (0 to 2 pi); its second one says how level the place is)
   // NIZKA (low; the frame's time there, docs/proge/gudauri.md): one picture of the grass near and one far instead of three to seven, a steep face from the one side it
   // faces most, the broad patches by the vertex; and the shared material's own readings of its map, whose colour is replaced here, left out
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
@@ -210,8 +210,9 @@
       { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); 
         else sh.fragmentShader = F.replace(/float slR = [^\n]*\n/, '').replace(/diffuseColor\.rgb \*= mix\( slR,[^\n]*\n/, '').replace('#include <map_fragment>', ''); }   // (the ground's own grey: written over below)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) vGdN = vec3( normalize( normal.xz + 1e-5 ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy;') +
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) { float gdF = -1e5 - uv.x; vGdN = vec3( vec2( cos( gdF ), sin( gdF ) ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy; }') +
           (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
+      if (verge) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nif ( gdW > 0.5 ) vColor = vec3( 0.45, 0.5, 0.5 );\n#endif');   // (the shared rim along the asphalt, js/world-prehod.js, takes the land's colour from here: under snow it stayed a green and yellow band; now grit and slush)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
@@ -256,7 +257,8 @@
         '    gC = mix( gC, mix( gR, gT, gl ), gr ); gq = gl * gr * 0.9;',
         '  }',
         '  if ( gdW > 0.5 ) {',   // (snow lies wherever it is level enough and on the ledges of the rock, the rock's edges stay bare; the plough's grit in it by the asphalt)
-        '    gq = max( gq, smoothstep( 0.42, 0.64, gn.y + 0.16 * ( gN - 0.5 ) ) );',
+        '    float gh = gn.y + 0.16 * ( gN - 0.5 ) + ( 1.0 - smoothstep( 0.66, 0.9, gn.y ) ) * ( 0.5 * ( g2.b - 0.5 ) + 0.26 * ( g1.b - 0.5 ) + 0.3 * ( gw - 0.5 ) );',   // (a ragged edge: by the slope alone it ran along the triangles)
+        '    gq = max( gq, smoothstep( 0.4, 0.62, gh ) );',
         '    gC = mix( gC, vec3( 0.655, 0.682, 0.748 ) * ( 0.86 + 0.18 * gw + 0.1 * g2.b ) * ( 1.0 - 0.3 * gs * ( 0.5 + g2.b ) ), gq );',
         '  } else gq = 0.0;',
         '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
@@ -369,17 +371,18 @@
     const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(128) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = list ? '0.4' : '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
     if (list) { OWN.push(pic.t); pic.t.anisotropy = 1; }   // (the crown is ragged where it turns away: nothing there to read finer)
     mat.onBeforeCompile = (sh, r) => {
-      if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t }; if (!low) senca5(sh);
+      if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t }; if (list) sh.uniforms.gdW = G.w; if (!low) senca5(sh);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <begin_vertex>', ['#include <begin_vertex>',
         '#ifdef USE_INSTANCING', '  mat3 gpM = mat3( instanceMatrix ); vGpP = gpM * position + fract( instanceMatrix[ 3 ].xyz * 0.37 ); vGpN = gpM * ( normal / vec3( dot( gpM[ 0 ], gpM[ 0 ] ), dot( gpM[ 1 ], gpM[ 1 ] ), dot( gpM[ 2 ], gpM[ 2 ] ) ) );',
         '#else', '  vGpP = position; vGpN = normal;', '#endif'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gpT;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gpT;\n' + (list ? 'uniform float gdW;\n' : '') + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
         '  vec3 gn = normalize( vGpN ); float gt = smoothstep( 0.45, 0.75, abs( gn.y ) ), gx = step( abs( gn.z ), abs( gn.x ) );',
         '  vec2 gs = mix( vGpP.xy, vGpP.zy, gx );',
         '  vec3 gk = vec3( 0.0 ); if ( gt < 1.0 ) gk += texture2D( gpT, gs * ' + k + ' ).rgb * ( 1.0 - gt ); if ( gt > 0.0 ) gk += texture2D( gpT, vGpP.xz * ' + k + ' ).rgb * gt; float gl = gk.r / ' + mean + ';',
         list && !low ? '  vec3 ge = normalize( ( vec4( 0.0, 0.0, 1.0, 0.0 ) * viewMatrix ).xyz ); if ( gl < 1.0 - 1.7 * abs( dot( gn, ge ) ) ) discard;' : '',
         list ? '  diffuseColor.rgb *= ( 0.27 + 0.73 * gl ) * ( 0.8 + 0.3 * smoothstep( -0.2, 0.8, gn.y ) ) * mix( vec3( 0.84, 0.94, 0.9 ), vec3( 1.24, 1.1, 0.98 ), gk.g );'
           : '  diffuseColor.rgb *= ( 0.35 + 0.65 * gl ) * mix( vec3( 1.0 ), vec3( 1.2, 1.2, 1.08 ), smoothstep( 0.55, 0.75, gk.b ) * gt );',
+        list ? '  if ( gdW > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.2, 0.165, 0.125 ), vec3( 0.13, 0.155, 0.09 ), gk.g ) * ( 0.35 + 0.65 * gl ), vec3( 0.75, 0.775, 0.83 ) * ( 0.8 + 0.2 * gl ), smoothstep( 0.3, 0.75, gn.y + 0.7 * ( gk.g - 0.5 ) + 0.25 * ( gl - 1.0 ) ) );' : '',   // (bare twigs and a few dark leaves, snow on what faces up: the painter's mint green is written over)
         '}'].join('\n'));
     };
     const key = key0 + '|gudauriPov' + (list ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
@@ -507,7 +510,7 @@
       r[q] = lerp(0.1, (0.24 + 0.24 * a[0]) * (0.8 + 0.4 * fine[q]) * (1 + 0.2 * a[1]), k); g[q] = (0.25 + 0.75 * a[0]) * (0.4 + 0.6 * k); }
     return tex3(S, r, g, fine);
   }
-  function potok(o) {
+  function potok(o, W0) {
     const ST = T.def.streams; if (!ST || !API.brookMat || !API.vergeTop) return 0;
     const pic = bedPic(LOD.tier === 0 ? 128 : 256), R = API.rng(7423), top = API.vergeTop, W = new API.GB(true), B = new API.IChunks(stoneGeo(1), o.matV, 260), cD = [0.175, 0.2, 0.18], cS = [0.28, 0.29, 0.26];
     const pos = [], nor = [], uv = [], ed = [], ix = []; let len = 0;
@@ -547,11 +550,12 @@
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('gdE', new THREE.Float32BufferAttribute(ed, 1)); g.setIndex(ix);
     { const A = pos, up = [ix[0], ix[1], ix[2]].map((k) => [A[3 * k], A[3 * k + 2]]), s = (up[1][0] - up[0][0]) * (up[2][1] - up[0][1]) - (up[1][1] - up[0][1]) * (up[2][0] - up[0][0]); if (s > 0) for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.setIndex(ix); }   // (facing up)
     const bm = new THREE.MeshLambertMaterial({ map: pic.t, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); o.out.ownTex.push(pic.t);
-    bm.onBeforeCompile = (sh) => {
+    bm.onBeforeCompile = (sh) => { sh.uniforms.gdW = W0;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gdE; varying float vGdE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdE = gdE;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGdE;').replace('#include <map_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gdW; varying float vGdE;').replace('#include <map_fragment>',
         'vec4 pB = texture2D( map, vUv ); float pE = abs( vGdE );\n' +
-        'diffuseColor.rgb = pB.r * vec3( 1.02, 1.0, 0.96 ) * mix( 0.62, 1.25, smoothstep( 0.3, 0.6, pE + 0.2 * ( pB.b - 0.5 ) ) ); diffuseColor.a = step( smoothstep( 0.55, 1.02, pE ), pB.g );');
+        'diffuseColor.rgb = pB.r * vec3( 1.02, 1.0, 0.96 ) * mix( 0.62, 1.25, smoothstep( 0.3, 0.6, pE + 0.2 * ( pB.b - 0.5 ) ) ); float pR = pE + 0.34 * ( pB.b - 0.5 ) + 0.1 * sin( vUv.y * 5.3 ) * sin( vUv.y * 2.1 + 1.0 ); diffuseColor.a = step( smoothstep( 0.42, 0.98, pR ), pB.g * 0.98 );\n' +
+        'if ( gdW > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.68, 0.705, 0.77 ), smoothstep( 0.34, 0.62, pE + 0.75 * ( pB.b - 0.5 ) ) );');
     };
     bm.customProgramCacheKey = () => 'gudauriPotok';
     const bed = new THREE.Mesh(g, bm); bed.name = 'gudauriStruga'; bed.receiveShadow = true; bed.matrixAutoUpdate = false; g.computeBoundingSphere(); o.root.add(bed);
@@ -586,7 +590,7 @@
     const flush = (B) => {
       if (!B.p.length) return; const g = new THREE.BufferGeometry(), n = B.p.length / 3; sum += n / 3;
       g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1)); g.computeBoundingSphere(); g.attributes.color.noSeason = true;
-      const m = new THREE.Mesh(g, o.tMat); m.name = 'gudauriSkala'; m.castShadow = !low; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m);
+      const m = new THREE.Mesh(g, o.tMat); m.name = 'gudauriSkala'; m.userData.noAO = true; /* (the strip of shade at the foot of a wall lay as a grey square on the rock's snow) */ m.castShadow = !low; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m);
     };
     for (const s of [-1, 1]) {
       const at = (f, e) => { const i = Math.floor(f), t = f - i; return [lerp(T.px[i], T.px[i + 1], t) + lerp(T.nx[i], T.nx[i + 1], t) * s * e, lerp(T.pz[i], T.pz[i + 1], t) + lerp(T.nz[i], T.nz[i + 1], t) * s * e]; };
@@ -599,7 +603,7 @@
           const strm = g >= 0.72, y = strm || fall ? vrh(o.vp, cg(x, z), x, z) : NaN; let k = -1, h = -0.35, sh = 0.7, rd = 0, c = 0;   // (on the gentle ground nothing stands: its height is asked for only where a face ends on it, in P())
           if (strm && !excluded(x, z) && !(inLake && inLake(x, z))) { const lc = API.vrLC(x, z); c = sstep(0.78, 1.65, g); if (lc !== 3 && lc !== 5) k = c * 1.3 + (fall ? 1.7 * (soft(u / 13, 0.5, 13) - 0.5) - 1.33 : 0.75 * (soft(u / 11, y / 7, 11) - 0.5) - 0.57) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); }
           if (k > 0) { const b = blok(u / 1.9 + 0.3 * soft(u / 2, y / 2, 5), y / 2.9), b2 = blok(u / 0.95 + 40, y / 1.3), j = sstep(0, 0.22, b[1]); h = Math.min(1, k / 0.3) * (0.1 + (0.35 + 0.75 * c) * (1.15 * b[0] + 0.3 * b[2] * (hs(b[0] * 99, 1, 4) - 0.5) * 2 + 0.28 * b2[0]) * (0.55 + 0.45 * j)); sh = (0.8 + 0.34 * hs(b[0] * 97, 2, 4)) * (0.74 + 0.26 * j); rd = sstep(0.56, 0.74, soft(u / 19, y / 9, 13)) * (0.5 + 0.5 * hs(b[0] * 89, 3, 4)); }
-          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx: NaN, jy: k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0, u, r }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
+          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, az: (Math.atan2(-gz, -gx) + 6.2832) % 6.2832, jx: NaN, jy: k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0, u, r }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
           e += D / Math.sqrt(1 + up * up);
         }
         return L;
@@ -608,14 +612,15 @@
         const n = Math.min(A.length, C.length); if (n < 3) return;
         const tx = T.tx[Math.floor(f)], tz = T.tz[Math.floor(f)];
         const P = (Q, r) => { const v = Q[r]; if (v.jx !== v.jx) { v.jx = (hs(v.u, v.r, 6) - 0.5) * 0.5 * D; if (v.y !== v.y) v.y = top(v.x, v.z); } const ends = r === 0 || r >= n - 1 || M && r >= M.length - 1, h = ends ? -0.35 : v.h; return { q: [v.x + v.N[0] * h + tx * v.jx, v.y + v.N[1] * h + v.jy, v.z + v.N[2] * h + tz * v.jx], h, v }; };
+        const ny = (Q, r) => { const a = Q[Math.max(0, r - 1)], b = Q[Math.min(Q.length - 1, r + 1)], g = Math.sqrt(1 / (Q[r].N[1] * Q[r].N[1]) - 1), l = Math.max(0.2, Math.hypot(b.x - a.x, b.z - a.z)), t = g + (b.h - a.h) * Q[r].N[1] / l; return 1 / Math.sqrt(1 + t * t); }, lev = (Q, r) => Math.min(0.7, 0.3 + 0.2 * Q[r].N[1] + 0.3 * ny(Q, r));   // (a corner's own slope, from the rows below and above it)
         for (let r = 0; r < n - 1; r++) {
           if (!(A[r].k > 0 || C[r].k > 0 || C[r + 1].k > 0 || A[r + 1].k > 0)) continue;
-          const a = P(A, r), b = P(C, r), c = P(C, r + 1), d = P(A, r + 1); if (Math.max(a.h, b.h, c.h, d.h) <= 0) continue;
+          const a = P(A, r), b = P(C, r), c = P(C, r + 1), d = P(A, r + 1); a.lev = lev(A, r); b.lev = lev(C, r); c.lev = lev(C, r + 1); d.lev = lev(A, r + 1); if (Math.max(a.h, b.h, c.h, d.h) <= 0) continue;
           const dia = Math.abs(a.h - c.h) < Math.abs(b.h - d.h);
           for (const t of dia ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) {
             if (Math.max(t[0].h, t[1].h, t[2].h) <= 0) continue; const [p, q, w] = t.map((v) => v.q), A1 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], A2 = [w[0] - p[0], w[1] - p[1], w[2] - p[2]]; let m = [A1[1] * A2[2] - A1[2] * A2[1], A1[2] * A2[0] - A1[0] * A2[2], A1[0] * A2[1] - A1[1] * A2[0]]; const l = Math.hypot(m[0], m[1], m[2]); if (l < 1e-6) continue; m = m.map((v) => v / l);
             const N0 = t[0].v.N, flip = m[0] * N0[0] + m[1] * N0[1] + m[2] * N0[2] < 0; if (flip) m = m.map((v) => -v);
-            for (const v of flip ? [t[0], t[2], t[1]] : t) { const E = v.v, k = E.sh * (v.h <= 0 ? 0.72 : 1), nn = [0, 1, 2].map((j) => m[j] * 0.7 + E.N[j] * 0.3), nl = Math.hypot(nn[0], nn[1], nn[2]) || 1; B.p.push(v.q[0], v.q[1], v.q[2]); B.n.push(nn[0] / nl, nn[1] / nl, nn[2] / nl); B.u.push(FACE, Math.min(0.7, 0.3 + 0.2 * E.N[1] + 0.3 * m[1]));   // (the ground's shader reads how level the place is from here: by the facet alone the turf came in triangles)
+            for (const v of flip ? [t[0], t[2], t[1]] : t) { const E = v.v, k = E.sh * (v.h <= 0 ? 0.72 : 1), nn = [0, 1, 2].map((j) => m[j] * 0.6 + E.N[j] * 0.4), nl = Math.hypot(nn[0], nn[1], nn[2]) || 1; B.p.push(v.q[0], v.q[1], v.q[2]); B.n.push(nn[0] / nl, nn[1] / nl, nn[2] / nl); B.u.push(FACE - E.az, v.lev);   // (the ground's shader reads how level the place is and which way it faces from here, the same at a corner for all its facets: by the facet the turf and the snow came in triangles)
               B.c.push(lerp(0.4, 0.45, E.rd) * k, lerp(0.388, 0.385, E.rd) * k, lerp(0.372, 0.345, E.rd) * k); }
           }
         }
@@ -663,7 +668,52 @@
   }
 
   function zima(o, w) {   // the season as seasonWorld() (js/render.js) has it, for groundShader(): 1 under snow, -1 in the autumn, 0 in summer; true under snow
-    return () => { const k = o.out.seasonKey; w.value = k === 'winter' ? 1 : k === 'autumn' ? -1 : 0; return w.value > 0; };
+    return () => { const k = o.out.seasonKey; w.value = k === 'winter' ? 1 : k === 'autumn' ? -1 : 0;
+      const R = o.out.prehod; if (R && !R.gudauri) { const b = R.barve; R.gudauri = true; R.sea = null; R.barve = () => { b(); if (o.out.seasonKey === 'winter') for (let q = 0; q < R.G.length; q++) R.G[q] = [0.31, 0.34, 0.34][q % 3]; }; }   // (the asphalt's own rim likewise: js/world-prehod.js reads the land's summer colour, kept in every season)
+      return w.value > 0; };
+  }
+
+  /* ---- the ways of world-gudauri-obcestje.js: gravel and earth with two wheel ruts and the grass coming back between them, a trodden line down a footpath, an edge
+     eaten by the turf; in winter trodden or ploughed snow. e: metres off the middle, half the width, the surface (0 asphalt, 1 concrete, 2-4 gravel to earth, 9 the bank) ---- */
+  function poti(o, G) {
+    const C = o.out.gudauriRoadside && o.out.gudauriRoadside.poti; if (!C || !C.size) return 0; const f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean; let n = 0;
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    mat.onBeforeCompile = (sh) => { sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdW = G.w; const V = 'varying vec3 vGtE;\nvarying vec2 vGtP;\n';
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 gtE;\n' + V).replace('#include <begin_vertex>', '#include <begin_vertex>\nvGtE = gtE; vGtP = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform float gdW;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
+        '  vec3 g1 = texture2D( gdA, vGtP * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( vGtP.y, - vGtP.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
+        '  float sf = vGtE.z, tr = step( 1.5, sf ) * step( sf, 8.0 ), a = abs( vGtE.x ), ed = vGtE.y - a, nz = g2.b - 0.5 + 0.45 * ( g1.b - 0.5 );',
+        '  if ( sf < 8.0 && ed + mix( 0.12, 0.9, tr ) * nz < mix( 0.05, 0.26, tr ) ) discard;',
+        '  float wide = step( 1.4, vGtE.y ), rut = mix( smoothstep( 0.55, 0.1, a + 0.3 * nz ), smoothstep( 0.42, 0.12, abs( a - 0.8 ) + 0.3 * nz ), wide );',
+        '  vec3 c = diffuseColor.rgb * mix( 1.0, ( 0.4 + 0.6 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ), mix( 0.45, 1.0, tr ) );',
+        '  if ( tr > 0.5 ) { c = mix( c * vec3( 0.86, 0.87, 0.9 ), c * vec3( 1.1, 1.1, 1.12 ), rut );',
+        '    float gr = ( 1.0 - rut ) * smoothstep( 0.42, 0.62, g2.b + 0.35 * ( g1.r - 0.4 ) + 0.3 * smoothstep( 0.7, 0.1, ed ) );',
+        '    c = mix( c, vec3( 0.36, 0.385, 0.2 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), 0.75 * gr ); }',
+        '  if ( gdW > 0.5 ) { float sn = mix( 0.5 * smoothstep( 0.4, 0.62, g2.b + 0.4 * smoothstep( 0.9, 0.1, ed ) ), 1.0 - 0.32 * rut * smoothstep( 0.4, 0.6, g2.b ), tr ); if ( sf > 8.0 ) sn = 0.85;',   // (a street is ploughed, a track keeps its snow, trodden in the ruts)
+        '    c = mix( c * 0.8, vec3( 0.655, 0.682, 0.748 ) * mix( 1.0, 0.86, rut * tr ) * ( 0.9 + 0.16 * g2.b ), sn ); }',
+        '  diffuseColor.rgb = c;', '}'].join('\n')); };
+    mat.customProgramCacheKey = () => 'gudauriPoti';
+    for (const c of C.values()) { const g = new THREE.BufferGeometry(), col = new THREE.Float32BufferAttribute(c.c, 3); col.noSeason = true;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(c.p.length).map((_, k) => k % 3 === 1 ? 1 : 0), 3)); g.setAttribute('color', col); g.setAttribute('gtE', new THREE.Float32BufferAttribute(c.e, 3)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'gudauriPoti'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; o.root.add(m); n += c.p.length / 9; }
+    C.clear(); return n;
+  }
+
+  /* ---- the earth heaped on the avalanche gallery past the finish (the shared builder's portal 2: a box with a flat grass colour): the slope goes on over its roof, so
+     the slides run across it. The terrain's own material, so with its turf, stones and snow ---- */
+  function nasip(o) {
+    if (!o.out.marks || !o.out.marks.portal) return 0; const i = T.N - 1, hw = T.w + 1.4, tx = T.tx[i], tz = T.tz[i], nx = T.nx[i], nz = T.nz[i], [eX, eZ] = o.out.marks.portal, y0 = T.hy[i] + 6.4 + 0.8, cg = API.caGround, up = cg(eX + nx * (T.w + 12), eZ + nz * (T.w + 12)) > cg(eX - nx * (T.w + 12), eZ - nz * (T.w + 12)) ? 1 : -1;
+    const U = [], W = [-hw - 0.6, -hw - 0.1, -hw + 0.6, -hw + 1.3, -hw + 2.3, -hw / 2, 0, hw / 2, hw, hw + 1.4, hw + 3, hw + 5, hw + 7.5, hw + 10]; for (let u = 0; u <= 40.2; u += u < 2 || u > 37.5 ? 0.45 : 1.6) U.push(u);
+    const at = (u, v) => [eX + tx * u + nx * up * v, eZ + tz * u + nz * up * v], H = (u, v) => { const [x, z] = at(u, v), e = Math.min(u, 40.2 - u, Math.max(0, v + hw + 0.6) * 0.62), k = sstep(0, 1.5, e), h = y0 + 0.02 + k * (1.72 + 0.7 * soft(x / 4.1, z / 4.1, 21) + 0.35 * soft(x / 1.7, z / 1.7, 22)); if (v <= hw + 0.8) return h + k * 0.12 * Math.max(0, v); const g = cg(x, z), t = sstep(hw + 0.8, hw + 10, v); return lerp(h + k * 0.12 * hw, g - 0.4 * t, t); };
+    const P = [], N = [], C = [], uv = [], ix = [], n = W.length;
+    for (const u of U) for (const v of W) { const [x, z] = at(u, v), y = H(u, v), a = (H(u + 0.4, v) - H(u - 0.4, v)) / 0.8, b = (H(u, v + 0.4) - H(u, v - 0.4)) / 0.8, gx = tx * a + nx * up * b, gz = tz * a + nz * up * b, l = Math.hypot(gx, 1, gz), q = API.plGCol(x, z), s = 0.9 + 0.2 * soft(x / 3, z / 3, 23); P.push(x, y, z); N.push(-gx / l, 1 / l, -gz / l); C.push(q[0] * s, q[1] * s, q[2] * s); uv.push(x / 8, z / 8); }
+    for (let r = 0; r + 1 < U.length; r++) for (let c = 0; c + 1 < n; c++) { const a = r * n + c, b = a + n; if (up > 0) ix.push(a, a + 1, b, a + 1, b + 1, b); else ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    { const A = (k) => [P[3 * ix[k]], P[3 * ix[k] + 2]], p = A(0), q = A(1), w = A(2); if ((q[0] - p[0]) * (w[1] - p[1]) - (q[1] - p[1]) * (w[0] - p[0]) > 0) for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }   // (facing up)
+    for (const [r, d] of [[0, -1], [U.length - 1, 1]]) for (let c = 0, b0 = -1; c < n; c++) { if (W[c] < hw) continue;   // (its two ends beside the portal, closed down to the ground: broken rock)
+      const k = (r * n + c) * 3, x = P[k], z = P[k + 2], b = P.length / 3, q = [0.42, 0.405, 0.385]; for (const y of [P[k + 1], Math.min(P[k + 1], cg(x, z) - 0.4)]) { P.push(x, y, z); N.push(tx * d, 0, tz * d); C.push(...q); uv.push(x / 8, z / 8); }
+      if (b0 >= 0) ix.push(b0, b, b0 + 1, b0 + 1, b, b + 1, b0, b0 + 1, b, b0 + 1, b + 1, b); b0 = b; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3), 1)); g.setIndex(ix); g.computeBoundingSphere(); g.attributes.color.noSeason = true;
+    const m = new THREE.Mesh(g, o.tMat); m.name = 'gudauriNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; o.root.add(m); return ix.length / 3;
   }
 
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
@@ -673,7 +723,7 @@
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
     { let m = null, n = 0; for (const q of o.root.children) if (q.isInstancedMesh && KROSNJE && q.geometry.attributes.position.count < 3000 && KROSNJE.has(obseg(q.geometry.attributes.position))) { m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; } if (m) povrsina(m, G, true, low, o.out.ownTex || []); st.grmi = n; KROSNJE = null; }
-    st.potok = potok(o); st.skale = skale(o); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
+    st.potok = potok(o, G.w); st.skale = skale(o); st.poti = poti(o, G); st.nasip = nasip(o); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
     SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
   }
   World.ext.gudauri = (scene, tex, opts) => {
