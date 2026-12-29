@@ -35,7 +35,8 @@ check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min); World 
 check('the rule at 2 km/min: 2 km 5 laps, 1 km 10, 3,1 km 3, 13 km 1, 16 km (8 min) 1', [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join() === '5,10,3,1,1',
   [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join());
 check('the mandatory pit: every track with a pit lane', R.pokali.every(c => c.tracks.every((t, j) => c.boks[j] === !!byId.get(t).pit)));
-check('no pit lane on Sosnova, Kildare, Envalira', ['sosnova', 'kildare', 'envalira'].every(id => { const c = R.pokali.find(x => x.id === 'k-world'), j = c.tracks.indexOf(id); return c.brezBoksov[j] && !c.boks[j]; }));
+// (Kildare has its pit lane since the user's answer O-23-19, 13 boxes: def.pit in js/tracks/kildare.js)
+check('World: no pit lane on Sosnova, Envalira; Kildare has one, the mandatory pit there too', ['sosnova', 'envalira', 'kildare'].every(id => { const c = R.pokali.find(x => x.id === 'k-world'), j = c.tracks.indexOf(id), brez = id !== 'kildare'; return j >= 0 && !!c.brezBoksov[j] === brez && !!c.boks[j] === !brez; }));
 check('a cup\'s km: its rounds', R.pokali.every(c => Math.abs(c.km - c.kmKrog.reduce((a, b) => a + b, 0)) < 0.011));
 check('the prize: (6000 + 55 km) × 1,6 for World, by 500', R.pokali.every(c => c.nagrada === Math.round((6000 + 55 * c.km) * (c.id === 'k-world' ? 1.6 : 1) / 500) * 500));
 check('a card per track: race or time trial', R.kartice.length === 22 && R.kartice.every(k => k.id === (K.KROG_TT.includes(k.tracks[0]) ? 'k-cas-' : 'k-dirka-') + k.tracks[0]));
