@@ -209,3 +209,16 @@ Hitrost po popravku K1130 proti `main` (28. 12. 2026; 17 parov na polje, mesta 1
 10. **Betonski odcep** (3205 m) je siv, prej je bil skoraj bel.
 
 Vsa drevesa, trava in kamni stojijo na istih mestih kot prej (primerjava vseh 67.552 na VISOKI in 44.151 na NIZKI: 0 razlik).
+
+Meritve (18 parov na nastavitev, isti stroj, osnova proti veji; mediana razmerja časa slike): NIZKA suho +3,1 %, NIZKA dež s cenejšimi sencami +2,9 %, NIZKA zima s cenejšimi sencami +4,8 %, VISOKA suho +2,9 %, VISOKA dež +2,7 %.
+
+Klici risanja / tisoč oglišč na sliko (suho); klicev je povsod enako, oglišča dodajo okroglejše sence dreves in stojnica:
+
+| Mesto | NIZKA, cenejše sence: prej | potem | VISOKA: prej | potem |
+|---|---|---|---|---|
+| 60 m | 149 / 456 | 149 / 506 | 230 / 556 | 230 / 604 |
+| 400 m | 149 / 521 | 149 / 575 | 242 / 641 | 242 / 697 |
+| 1100 m | 156 / 499 | 156 / 515 | 227 / 585 | 227 / 601 |
+| 2000 m | 127 / 429 | 127 / 490 | 210 / 597 | 210 / 665 |
+| 2692 m | 110 / 366 | 110 / 427 | 157 / 439 | 157 / 514 |
+| 3205 m | 151 / 487 | 151 / 560 | 223 / 576 | 223 / 662 |
