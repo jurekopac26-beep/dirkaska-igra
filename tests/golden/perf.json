@@ -554,13 +554,13 @@
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 151,
-  "maxCalls": 165,
+  "calls": 148,
+  "maxCalls": 161,
   "kverts": 469,
-  "maxKverts": 487,
+  "maxKverts": 488,
   "seen": 0.05,
   "seenTop": 0.25,
-  "jsMs": 2.43,
+  "jsMs": 2.46,
   "quiet": 89
  },
  "gneca-spa": {

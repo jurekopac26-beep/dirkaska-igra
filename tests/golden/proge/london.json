@@ -153,19 +153,19 @@
  },
  "world": {
   "london": {
-   "meshes": 568,
-   "verts": 758375,
+   "meshes": 603,
+   "verts": 839547,
    "instances": 562,
    "props": 0,
    "crowd": 14,
-   "world": "4f103430",
+   "world": "c773eff8",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "5c412122",
+    "-:MeshLambertMaterial": "83954c8",
     "-:MeshPhongMaterial": "b338f2f3",
     "crowd:MeshLambertMaterial": "681d31ad",
-    "ao:MeshBasicMaterial": "b96306b9",
+    "ao:MeshBasicMaterial": "e45ebfd2",
     "tyremarks:MeshBasicMaterial": "afe0fe5e",
     "roadwear:MeshLambertMaterial": "b2455531",
     "brakeBoards:MeshLambertMaterial": "c912a085"
