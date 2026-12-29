@@ -319,7 +319,7 @@
   "maxCalls": 167,
   "kverts": 194,
   "maxKverts": 228,
-  "jsMs": 2.34
+  "jsMs": 2.78
  },
  "cusco": {
   "calls": 128,
@@ -431,7 +431,7 @@
   "maxCalls": 176,
   "kverts": 535,
   "maxKverts": 610,
-  "jsMs": 2.58
+  "jsMs": 2.41
  },
  "koror": {
   "calls": 157,
