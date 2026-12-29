@@ -153,29 +153,30 @@
  },
  "world": {
   "hakone": {
-   "meshes": 5165,
-   "verts": 5430038,
-   "instances": 18540,
+   "meshes": 6904,
+   "verts": 5920134,
+   "instances": 38563,
    "props": 15,
-   "crowd": 56,
-   "world": "5569310b",
+   "crowd": 55,
+   "world": "fcc6fc1",
    "propsHash": "360ab95",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "c1ca7a60",
-    "-:MeshPhongMaterial": "1f6d2643",
+    "-:MeshLambertMaterial": "81369658",
+    "-:MeshPhongMaterial": "c94ab222",
+    "-:MeshBasicMaterial": "300660a1",
+    "-:PointsMaterial": "9f1f5fe5",
     "hkFar:MeshLambertMaterial": "980fbef5",
-    "hkWires:LineBasicMaterial": "292ec702",
-    "crowd:MeshLambertMaterial": "5445bf09",
-    "rob:MeshLambertMaterial": "20e4a21d",
-    "ao:MeshBasicMaterial": "49589364",
+    "hkWires:LineBasicMaterial": "432833a8",
+    "crowd:MeshLambertMaterial": "8582a268",
+    "rob:MeshLambertMaterial": "27f83034",
+    "ao:MeshBasicMaterial": "d1221c06",
     "tyremarks:MeshBasicMaterial": "d266eb89",
     "roadwear:MeshLambertMaterial": "7432d4dc",
-    "-:MeshBasicMaterial": "1e8dff9b",
     "brakeBoards:MeshLambertMaterial": "301496a6",
-    "life:MeshLambertMaterial": "39cf7e89",
-    "lifeShadow:MeshBasicMaterial": "1a01cf10",
-    "life:MeshBasicMaterial": "b1dba0ed"
+    "life:MeshLambertMaterial": "4c361d29",
+    "lifeShadow:MeshBasicMaterial": "286db9d2",
+    "life:MeshBasicMaterial": "e82eaf64"
    }
   }
  }
