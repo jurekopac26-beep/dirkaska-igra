@@ -724,6 +724,11 @@
     const off = qzOff = () => { B.snop = B.bush = B.mehka = null; if (own) scen.get = get; else delete scen.get; for (const g of seen) delete g.triON; };
     Promise.resolve().then(() => { if (qzOff === off) { off(); qzOff = null; } });   // (a build given up on between two of its steps leaves nothing behind for the next track's)
   }
+  /* the ground's colour a side road's far end fades into (def.stranske, LK.stranskaBarva): nrGCol is a multiplier over the grass picture, the
+     strip wears the asphalt's, so each channel is turned over by the two pictures' averages (the dry season's came out violet);
+     0.6: the asphalt's material is drawn that much lighter than the grass (measured on NIZKA and VISOKA pictures at 2500 m) */
+  const QZ_UVOZ = [0.343 / 0.402, 0.479 / 0.413, 0.219 / 0.432].map((v) => v * 0.6);
+  const qzUvoz = (x, z, gc) => gc(x, z).map((v, i) => v * QZ_UVOZ[i]);
   /* the patches: the ground's own grain and colour, a little barer (or, under the crowns, darker), thinning out to nothing at the rim: no
      outline on the grass. After the ground is coloured (LK.after); one see-through mesh to a square of 512 m */
   function qzPatches({ root, gMat }) {
@@ -776,7 +781,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     quezaltepeque: { ban: QZ_BAN, at: QZ_AT, nums: 11, numC: ['#0047ab', '#fff', '#fff'], shirts: QZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
       pitBox: [-72, 72, 1], mow: 0.1,   // (the pit building on the right of the main straight, its garages; no mowing stripes, their mean kept in verge and colMod; no farms by the circuit)
-      woods: QZ_WOODS, extra: qzExtra, after: qzPatches, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: QZ_WOODS, extra: qzExtra, after: qzPatches, stranskaBarva: qzUvoz, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       /* the level pit ground (pitBox: up to 70 m right of the main straight) reached the leg after Turn 4, 55-70 m from the straight and some
          6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
          behind its right barrier (950-1030 m) it stays level for 8 m and climbs to the pit's level by 18 m,
