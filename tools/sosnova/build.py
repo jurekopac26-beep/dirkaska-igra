@@ -255,7 +255,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
   // ESA WorldCover 2021 (CC BY 4.0); the canopy: Meta and World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
   const SO_H = [%(ssh)s];
-  TRACK_DEFS.push({
+%(ograja)s  TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d2da, sun: 0xfff0d8, sunI: 1.0, sky: 0xb4cce6, gnd: 0x566a36, hemiI: 0.68, tint: [1.0, 1.0, 0.97], sat: 1.0, sunOff: [-58, 72, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.95]] },   // northern Bohemia in late summer: a soft light, the sun from the south-west, a little haze over the meadows
     say: 'Sosnová', rainP: 0.35,   // rain at about one race in three: the summer months by Česká Lípa, ~8 days of rain in July (the town) to ~15 (Liberec, wetter, by the mountains)
@@ -277,7 +277,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 %(names)s
     ],
     turns: %(turns)s,   // the corners' apexes: the left past the line, the lower hairpin, the chicane (2), the long left (2), the west hairpin, the fast right, the esses (2), the east hairpin, the double left (2), the last hairpin
-    walls: %(walls)s,   // the barriers this side of the paddock's buildings by the finish straight and of the stream left of the long right
+    walls: %(walls)s.concat(OGRAJA),   // the barriers this side of the paddock's buildings by the finish straight and of the stream left of the long right
     noGravel: true,   // grass past the kerbs, but for:
     gravelStrips: %(gravel)s,   // the sand [from, to, side, width past the kerb], after the orthophoto: the west hairpin, the long right over the stream, the fast right, the last hairpin
     verge: %(verge)s,   // the wide asphalt right of the finish straight
@@ -292,7 +292,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), ssh=ssh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
-           walls=json.dumps(WALLS), gravel=json.dumps(GRAVEL), verge=json.dumps(VERGE).replace('"', "'"), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
+           ograja=open(os.path.join(HERE, 'ograja.txt')).read(), walls=json.dumps(WALLS),   # (ograja.txt: tools/sosnova/ograja.js)
+           gravel=json.dumps(GRAVEL), verge=json.dumps(VERGE).replace('"', "'"), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'sosnova.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; brooks', [len(c[1]) // 2 for c in SK['brooks']], 'points; buildings', len(SK['bld']) // 7, '; power', len(SK['power']))

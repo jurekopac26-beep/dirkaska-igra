@@ -15,6 +15,9 @@ if (BREZ.CELO) BREZ.CELO.celo = () => 0;
 // tretja naložitev s togo prečno mejo globine 1 m (stanje 4d12944, pregled #2169 jo je zavrnil): z njo test loči staro mejo od nove
 const MEJA = 'pen > K.glob * Math.max(1, Math.abs(kk))', imaMejo = coreSource().split(MEJA).length === 2, TOGA = nalozi((s) => s.replace(MEJA, 'pen > K.glob'));
 const DT = 1 / 120;
+// Sosnova je dobila zglajeno ograjo (28. 12., tools/sosnova/ograja.js) in nima več kratkih strmih zob. Zobje so tu ohranjeni kot preizkusna črta: ista proga samo s
+// prvimi devetimi vnosi def.walls (pred OGRAJA), da test modul še naprej preverja na istih strmih odsekih desne in leve ograje. Prava Sosnova je pri geometriji spodaj.
+for (const K of [C, BREZ.Core, TOGA.Core]) { const d = K.TRACKS.find(t => t.id === 'sosnova'); K.TRACKS.push(Object.assign({}, d, { id: 'sosnova-zobje', walls: d.walls.slice(0, 9) })); }
 
 const checks = [];
 function check(name, cond, detail) { checks.push(!!cond); console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`); }
@@ -102,7 +105,7 @@ for (const od of [0.2, 0.6]) {   // sredina avta že na strani boksov (igra ga �
 }
 
 // B) strm začetek ograje iz robov proge
-for (const [tid, side, kmh] of [['montreal', -1, 60], ['montreal', -1, 120], ['sosnova', -1, 120]]) {
+for (const [tid, side, kmh] of [['montreal', -1, 60], ['montreal', -1, 120], ['sosnova-zobje', -1, 120]]) {
   const ime = `${tid}, najstrmejši začetek ${side > 0 ? 'desne' : 'leve'} ograje, ${kmh} km/h`;
   const T = new C.Track(C.TRACKS.find(d => d.id === tid)), n = najstrmejsi(T, side);
   check(`${ime}: odsek je strm (nad K.s1)`, n.i >= 0 && -n.k > CELO.K.s1, `vzorec ${n.i}, naklon ${n.k.toFixed(2)}`);
@@ -126,7 +129,7 @@ for (const [tid, side, kmh] of [['montreal', -1, 60], ['montreal', -1, 120], ['s
 }
 // C) dodatek po pregledu #2169: desna stran, vožnja v obratni smeri, končna točka zidu
 // (Bathurst 70 in ne 60 km/h: pred ograjo je trava namesto peska, ki avto bolj ustavi; ob dotiku je hitrost taka kot prej s 60)
-for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1, 70], ['sosnova', 1, -1, 120], ['montreal', -1, -1, 120], ['montreal', -1, -1, 60]]) {
+for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1, 70], ['sosnova-zobje', 1, -1, 120], ['montreal', -1, -1, 120], ['montreal', -1, -1, 60]]) {
   const ime = `${tid}, ${side > 0 ? 'desna' : 'leva'} ograja, vožnja ${dir > 0 ? 'naprej' : 'v obratni smeri'}, ${kmh} km/h`;
   const T = new C.Track(C.TRACKS.find(d => d.id === tid)), n = najstrmejsi(T, side, dir);
   check(`${ime}: odsek je strm (nad K.s1)`, n.i >= 0 && -n.k > CELO.K.s1, `vzorec ${n.i}, naklon ${n.k.toFixed(2)}`);
@@ -137,7 +140,7 @@ for (const [tid, side, dir, kmh] of [['bathurst', 1, 1, 120], ['bathurst', 1, 1,
 }
 for (const kmh of [60, 120]) {   // (60 km/h s krajšim zaletom: ob ograji je trava, s 40 m avto v 3 s do nje ne pride) končna točka: bok avta zadene zadnjih 5 cm poševnega dela, tik pred vzorcem, kjer se zid poravna
   const ime = `sosnova, desna ograja v obratni smeri, končna točka poševnega dela, ${kmh} km/h`;
-  const o = { tid: 'sosnova', cv: 6, kmh, kje: predKoncem(1, -1, 0.05, kmh < 100 ? 12 : 20) }, r = tek(C, o), s = tek(BREZ.Core, o), o1 = Object.assign({}, o, { cv: 1 });
+  const o = { tid: 'sosnova-zobje', cv: 6, kmh, kje: predKoncem(1, -1, 0.05, kmh < 100 ? 12 : 20) }, r = tek(C, o), s = tek(BREZ.Core, o), o1 = Object.assign({}, o, { cv: 1 });
   check(`${ime}: Realistična, udarec, skok manjši kot brez modula`, r.hit > 0.4 * kmh / 3.6 && r.dmg > 0.01 && r.skok < 0.06 && r.skok < s.skok, f(r));
   check(`${ime}: brez modula zdrs vstran brez škode`, s.skok > 0.08 && s.prva.hit < 3 && s.prva.dmg === 0, `ob tej ograji udarec ${s.prva.hit.toFixed(1)} m/s; vse 3 s: ${f(s)}`);
   check(`${ime}: Simulacija enaka kot brez modula`, tek(C, o1).odtis === tek(BREZ.Core, o1).odtis);
@@ -146,7 +149,7 @@ for (const kmh of [60, 120]) {   // (60 km/h s krajšim zaletom: ob ograji je tr
   // na črti (ostanek pod 3 % globine); ob končni točki odseka (sosednji odsek, ovinek) vogal nikoli ni globlje kot pred odrivom in hkrati globlje kot s
   // prečnim odrivom.
   const pen1 = (q, rt) => rt ? q.d - q.br : -q.bl - q.d;
-  for (const tid of ['kildare', 'sosnova', 'montreal', 'bathurst']) {
+  for (const tid of ['kildare', 'sosnova', 'sosnova-zobje', 'montreal', 'bathurst']) {
     const T = new C.Track(C.TRACKS.find(d => d.id === tid)); let n = 0, sred = 0, naj = 0, slabse = 0, robni = 0;
     for (const side of [1, -1]) { const B = side > 0 ? T.br : T.bl;
       for (let a = 0; a < T.N - 1; a++) { const kk = (B[a + 1] - B[a]) / T.ds; if (Math.abs(kk) <= CELO.K.s0) continue;
@@ -225,7 +228,7 @@ for (const [dir, kmh] of [[1, 200], [1, 250], [-1, 200], [-1, 250]]) {
   const gap = (d) => { const p = T.pitAt(T.startS + d); return !p || !!p.gap; };
   check('nosova (Spa): na vhodu in izhodu, do pol metra od pitJ', !!G && Math.abs(G[0] - J.ga) <= 0.5 && Math.abs(G[1] - J.gb) <= 0.5, G ? `${G[0].toFixed(3)} (${J.ga}), ${G[1].toFixed(3)} (${J.gb})` : '');
   check('nosova (Spa): tik pred nosom odprtina, tik za njim zid', !!G && gap(G[0] - 0.001) && !gap(G[0] + 0.001) && gap(G[1] + 0.001) && !gap(G[1] - 0.001));
-  check('nosova: proga brez boksov nima nosu', CELO.nosova(new C.Track(C.TRACKS.find(d => d.id === 'sosnova'))) === null);
+  check('nosova: proga brez boksov nima nosu', CELO.nosova(new C.Track(C.TRACKS.find(d => d.id === 'sosnova-zobje'))) === null);
 }
 
 // zagozdenje ob strmem začetku ograje (pregled #2169/#2171): avto, ki na strmi črti sloni, ni udarec. Z mesta, poln plin in volan v ograjo 6 s,

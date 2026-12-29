@@ -113,6 +113,10 @@ Napake, opažene ob tretji fazi okolice (površina je del te naloge), odpravljen
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedmi krog videza«). Na makadamu je najbolj viden grušč s kamni namesto gladkih zelenkastih tal nad gozdno mejo (3700 m), sneg brez belih trikotnikov (5200 m) in pešpot v snovi tal. Viseče skale ob cesti so vsajene v breg (odločitev 27. 12., »Viseče skale« v `docs/proge/pikes.md`).
 
+## Nov krog videza (28. 12. 2026, veja `proge/pikes-videz9-2812`)
+
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Nov krog videza: deset najšibkejših mest«). Na makadamu je razlika največja: belih pasov ob robu in ravnih prečnih črt ni več, vozišče je po vsej progi rožnato siv granitni drobir z vidnimi kolesnicami, greben ob robu se zlije s tlemi. Oblika ceste (`cross`, `js/makadam-relief.js`) in s tem vožnja sta enaki. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
