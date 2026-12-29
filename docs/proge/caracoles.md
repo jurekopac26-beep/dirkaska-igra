@@ -139,3 +139,8 @@ Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev
 - **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
 
 ![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)
+
+## Senčilo opornih zidov brez WebGL 2 (29. 12. 2026)
+
+- **Kaj je bilo narobe** (`js/world-caracoles.js`, `caWallMat`; samo grafika): beton opornih zidov ob cesti uporablja `fwidth`; WebGL 1 ga ima samo z razširitvijo, ki je material ni zahteval, zato se senčilo ni prevedlo in zidov ni bilo na sliki (videlo se je golo pobočje). Material zdaj zahteva `extensions.derivatives`; naprava brez razširitve dobi širino točke iz razdalje.
+- **Pri WebGL 2 je slika enaka:** staro in novo senčilo v istem kadru, 0 različnih bajtov (suho, dež, zima; NIZKA in VISOKA; štiri mesta).

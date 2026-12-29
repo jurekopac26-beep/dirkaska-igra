@@ -190,7 +190,8 @@ const RELATED = [
   [/^js\/core\.js$|^js\/trki\/|^js\/data\/ograje\.js$/, ['drsenje.test.js']],   // (sliding along a barrier: friction by its material and by the pressure on it in Realistična, every other collision mode and no-contact driving as before; numbers: node tools/trki/drsenje.js)
   [/^js\/core\.js$|^js\/trki\/potisk\.js$|^tools\/trki\/potiskanje\.js$/, ['potiskanje.test.js']],   // (one car pushing another for long: less turn in Realistična, one blow and every other collision mode as before; numbers: node tools/trki/potiskanje.js)
   [/^js\/core\.js$|^js\/data\/ograje\.js$|^js\/world-[^/]+\.js$|^js\/tracks\/|^tools\/trki\/barkind\.mjs$/, ['browser/ograje.test.mjs']],   // (the file = the track's world, world.barKind: node tools/trki/barkind.mjs --zapisi <id>; js/core.js: _buildEdges fills Track.ogl / ogr, pregled #2153)
-  [/^js\/core\.js$/, ['traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
+  [/^js\/promet-voznja\.js$/, ['net-core.test.js', 'zabava.test.js']],   // (the drivers and the platoons of the traffic: friends' phones build the same traffic from the seed, Zabava's run from the police drives through it)
+  [/^js\/(core|promet-voznja)\.js$/, ['traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the traffic on the open road: its lanes, its people, what a knock with it costs the car; the run from the police, its patrol cars driven by the rivals' own aiDrive; left out before 22. 12. 2026, so #1794's red checks were not seen)
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
@@ -209,7 +210,7 @@ const RELATED = [
   [/^js\/world-ljudje[23]?\.js$|^js\/tracks\/|^tools\/ljudje\/|^tests\/lib\/ulice\.js$/, ['ljudje-mesta.test.js', 'browser/ljudje.test.mjs']],   // (the people's scenes and their places: the side roads, the streets, the pit lanes)
   [/^js\/core\.js$/, ['ljudje-mesta.test.js']],   // (the places on Core's track: its side roads, its barriers)
   [/^js\/neskoncna\.js$|^css\/neskoncna\.css$|^tests\/browser\/neskoncna\.test\.mjs$|^js\/tracks\/bathurst\.js$/, ['neskoncna.test.js', 'browser/neskoncna.test.mjs', 'lang.test.js']],   // (the endless drive in the traffic, on Bathurst, docs/neskoncna-voznja.md)
-  [/^js\/core\.js$/, ['neskoncna.test.js']],   // (its rules: Endless, the traffic on the loop and its window)
+  [/^js\/(core|promet-voznja)\.js$/, ['neskoncna.test.js']],   // (its rules: Endless, the traffic on the loop and its window)
   [/^js\/(core|game|lestvica)\.js$/, ['kronometer.test.js']],   // (Kronometer na vseh progah: every track's ways, Core.ways; a circuit's time trial, the frozen tracks' race)
   [/^js\/core\.js$/, ['sovoznik.test.js', 'rally.test.js', 'katu.test.js']],   // (the co-driver's notes of every real open road, a rally stage's and a gravel descent's: Track.paceNotes, docs/sovoznik.md)
   [/^js\/world(-prelaz|-katu|-caracoles)?\.js$/, ['browser/realizem4.test.mjs']],   // (what the chase camera sees on Bâlea, Katu-Jaryk, Los Caracoles: their builders and aoWorld under js/world-realizem4.js)
@@ -233,7 +234,7 @@ const RELATED = [
   [/^js\/menu\.js$/, ['browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
-  [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
+  [/^js\/net\.js$/, ['net-core.test.js', 'net-hitra.test.js', 'browser/online.test.mjs', 'browser/online-pocasen.test.mjs']],
   [/^js\/trki\/splet\.js$/, ['net-core.test.js', 'splet-sporocilo.test.js', 'browser/online-trk.test.mjs']],
   [/^js\/game\.js$/, ['splet-sporocilo.test.js', 'browser/online.test.mjs', 'browser/online-trk.test.mjs']],   // (the knock's message between two phones: js/game.js netFrame, onNet 'hit' and 'hok', netPlace, read by the test as text; the race's version in the setup)
   [/^sw\.js$/, ['browser/posodobitev-zvok.test.mjs', 'browser/app.test.mjs']],

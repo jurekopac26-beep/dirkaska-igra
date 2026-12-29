@@ -325,7 +325,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 	}` : `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
 		bool hu = hw.y > 0.5; vec2 hq = hw.x > hw.z ? hvP.zy : hvP.xy;
-		vec3 hx = texture2D( hvT, hu ? hvP.xz : hq ).rgb; float hy = hu ? 0.5 * ( hx.b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b ) : 0.93;   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
+		float h2 = texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b;   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one; read on the walls too, unused there: inside the condition the read's mip level is undefined)
+		vec3 hx = texture2D( hvT, hu ? hvP.xz : hq ).rgb; float hy = hu ? 0.5 * ( hx.b + h2 ) : 0.93;
 		if ( hu ) hy = 0.88 + 2.4 * ( hy - 0.93 );   // (its cracks and mended places, seen from the chase camera)
 		vec2 hs = hu ? vec2( hy ) : mix( hx.rg, vec2( hy ), hw.y );
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
