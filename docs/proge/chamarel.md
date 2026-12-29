@@ -185,4 +185,44 @@ NIZKA:
 
 Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): povprečno 164 in največ 225 klicev risanja, povprečno 602 in največ 800 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše. Daljna rastlina ima tam lažjo obliko; ob menjavi proge se obe obliki sprostita skupaj, zato število oblik na grafični kartici ob ponovnih obiskih ne raste (prej približno 160 na obisk).
 
+**Samo kar je v kadru (29. 12. 2026, veja `proge/chamarel-hitrost-2912`).** Uporabnik je povedal, da igra zatika. Kos rastlin ali tal se je doslej narisal cel, čim je bil en njegov vogal v kadru; pri tleh je bilo v kadru le 4 do 13 od 147 do 225 tisoč oglišč. Zdaj (`inView` v `js/world-chamarel.js`):
+
+- rastline: v vsakem kosu se narišejo samo tiste, ki se dotikajo kadra, bližnje prej;
+- sence rastlin: samo iz rastlin, katerih senca lahko pade v kadar;
+- tla, bankine, cesta in daljna pokrajina: samo trikotniki v kadru (po 16 skupaj, v starem vrstnem redu), pri mrežah s senco tudi tisti, katerih senca pade v kadar;
+- izbor se ponovi ob premiku kamere ali sonca za 1,6 m ali zasuku za 0,03 radiana, z enako velikim varnostnim robom; povprečno 1 do 3 ms na sliko, že všteto v tabelo;
+- ob menjavi letnega časa se pobarvajo cele tabele, izbor jih povzame ob naslednji sliki. `?caWhole` v naslovu izklopi vse skupaj (za primerjavo).
+
+Slika je enaka prejšnji: po 24 korakov vožnje na mestih 211 in 2600 m na vseh treh stopnjah brez razlike do pike, razen ene pike v eni od sličic na VISOKI pri 2600 m, ki se ne pojavi vsakič (verjetno rastlini na isti globini). Brez razlike so tudi poletje, jesen in zima na NIZKI, poletje in jesen na SREDNJI ter suho, dež in zima na NIZKI s cenejšimi sencami.
+
+Meritev: 844 × 390, isti računalnik brez grafične kartice, kamera za avtom, riše vedno samo ena stran, 15 izmeničnih parov; prej je `grafika/proge-8-2912` (94e161b7). Razlika je mediana parov. Na pravem telefonu ni merjeno.
+
+| stopnja | vreme | mesto (m) | ms na sliko | razlika | klici | oglišča (tisoč) |
+|---|---|---|---|---|---|---|
+| NIZKA | suho | 211 | 128,1 → 118,3 | −7,1 % | 184 → 187 | 670 → 475 |
+| NIZKA | suho | 1053 | 121,0 → 112,5 | −8,0 % | 128 → 129 | 515 → 338 |
+| NIZKA | suho | 1896 | 129,7 → 115,2 | −11,7 % | 123 → 120 | 647 → 399 |
+| NIZKA | suho | 2600 | 136,5 → 126,4 | −7,2 % | 128 → 126 | 552 → 400 |
+| NIZKA | suho | 4423 | 106,8 → 98,4 | −8,0 % | 93 → 92 | 445 → 319 |
+| NIZKA | dež | 211 | 128,3 → 118,7 | −7,5 % | 183 → 185 | 669 → 473 |
+| NIZKA | dež | 1053 | 121,7 → 109,6 | −9,3 % | 127 → 125 | 522 → 337 |
+| NIZKA | dež | 1896 | 130,1 → 115,6 | −10,2 % | 120 → 114 | 633 → 373 |
+| NIZKA | dež | 2600 | 135,8 → 126,8 | −7,9 % | 127 → 125 | 525 → 369 |
+| NIZKA | dež | 4423 | 105,3 → 100,2 | −5,9 % | 98 → 96 | 453 → 327 |
+| NIZKA, cenejše sence | suho | 211 | 136,5 → 127,0 | −7,6 % | 184 → 187 | 670 → 475 |
+| NIZKA, cenejše sence | suho | 2600 | 137,3 → 128,5 | −6,1 % | 126 → 124 | 550 → 408 |
+| NIZKA, cenejše sence | dež | 211 | 130,1 → 120,5 | −6,8 % | 183 → 185 | 669 → 473 |
+| NIZKA, cenejše sence | dež | 2600 | 136,1 → 127,0 | −6,1 % | 127 → 125 | 525 → 381 |
+| SREDNJA | suho | 211 | 220,6 → 194,9 | −11,4 % | 285 → 278 | 1163 → 586 |
+| SREDNJA | suho | 1053 | 260,7 → 229,4 | −13,9 % | 263 → 255 | 1154 → 578 |
+| SREDNJA | suho | 2600 | 281,7 → 249,6 | −10,9 % | 179 → 171 | 1204 → 697 |
+| SREDNJA | suho | 4423 | 174,2 → 157,6 | −9,5 % | 107 → 101 | 797 → 379 |
+| SREDNJA | dež | 211 | 206,5 → 178,2 | −13,3 % | 286 → 278 | 1167 → 590 |
+| SREDNJA | dež | 1053 | 240,1 → 208,1 | −12,9 % | 200 → 192 | 1101 → 524 |
+| SREDNJA | dež | 2600 | 267,3 → 239,9 | −10,5 % | 161 → 153 | 1109 → 606 |
+| SREDNJA | dež | 4423 | 172,9 → 156,3 | −10,6 % | 108 → 102 | 803 → 386 |
+| VISOKA | suho | 211 | 268,8 → 207,2 | −22,7 % | 339 → 311 | 2225 → 806 |
+| VISOKA | suho | 1053 | 318,3 → 250,5 | −21,3 % | 315 → 287 | 2260 → 853 |
+| VISOKA | suho | 2600 | 354,6 → 276,1 | −22,0 % | 252 → 220 | 2590 → 947 |
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
