@@ -89,10 +89,10 @@
       n: 0, put, cell,
       patch(ctr, P, col) {
         if (LK.onWay && LK.onWay(ctr[0], ctr[2], 0.9)) return;   // (not over a path or a service road)
-        const B = cell(ctr[0], ctr[2]), v0 = put(B, ctr, col, 0.8), k = P.length;
-        for (const p of P) { put(B, ctr.map((v, q) => (v + p[q]) / 2), col, 0.62); put(B, ctr.map((v, q) => v + (p[q] - v) * (q === 1 ? 1 : 1.18)), col, 0); }
+        const B = cell(ctr[0], ctr[2]), v0 = put(B, ctr, col, 1.6), k = P.length;   // (over 1 in the middle: solid out to about three quarters, without a second ring)
+        for (const p of P) put(B, ctr.map((v, q) => v + (p[q] - v) * (q === 1 ? 1 : 1.18)), col, 0);
         const [p0, p1] = P, up = (p0[2] - ctr[2]) * (p1[0] - ctr[0]) - (p0[0] - ctr[0]) * (p1[2] - ctr[2]) > 0;
-        for (let q = 0; q < k; q++) { let a = v0 + 1 + q * 2, b = v0 + 1 + (q + 1) % k * 2; if (!up) [a, b] = [b, a]; B.i.push(v0, a, b, a, a + 1, b + 1, a, b + 1, b); }
+        for (let q = 0; q < k; q++) { let a = v0 + 1 + q, b = v0 + 1 + (q + 1) % k; if (!up) [a, b] = [b, a]; B.i.push(v0, a, b); }
         this.n++;
       },
       done(root, mat) {
@@ -101,7 +101,7 @@
           const m = new THREE.Mesh(g, mat); m.name = name; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       } };
   }
-  const softMat = () => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -6 });
+  const softMat = () => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 
   // the seven-sided patches: through the shared hook (chaseBt.mehka) and, from js/world-realizem-bt.js's own soil, by their rim's colour
   function layExtra(all, o, S) {
@@ -165,12 +165,12 @@
     const cut = !opts || opts.tier !== 0, S = soft('robMehki'), all = LK.extra, ground = LK.ground; let avg = [0.35, 0.49, 0.22], pic = null, gCol = null, nStem = 0, out;
     try {
       LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); if (m.map && m.map.avgCol) avg = m.map.avgCol; pic = ownTex(leafTex()); };
-      LK.extra = (o) => { gCol = A.NR.G.col; const r = layExtra(all, o, S); if (cut) nStem = stems(o.root); return r; };
+      LK.extra = (o) => { gCol = A.NR.G.col; const r = cut ? layExtra(all, o, S) : all.call(LK, o); if (cut) nStem = stems(o.root); return r; };
       const it = inner(scene, tex, opts, api); out = it && typeof it.next === 'function' ? yield* it : it;
     } finally { LK.extra = all; LK.ground = ground; }
     const root = out.root, st = LK.videz7 = { patches: S.n, edges: 0, stems: nStem, crowns: 0, gravel: 0 };
     yield;
-    const G = A.NR.G; G.col = gCol; st.edges = edges(root, avg, S); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
+    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, avg, S); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
     const sm = softMat(); patch(sm, 'bkRob', EDGE, pic); S.done(root, sm);
     const low = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(low, 'bkLow' + cut, LOW(cut), pic);
     const trees = new Set(), beds = new Set(), sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
