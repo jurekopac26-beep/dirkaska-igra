@@ -173,14 +173,14 @@
   const SO_ASF = `
     vec4 nB = texture2D(uSoN, vSoW * 0.034);
     float soF = step(3000.0, vSoQ.x), soE = 9.0;
+    float li = floor(vSoQ.x / 3.75), fx = fract(vSoQ.x / 3.75), h1 = soH(li, 1.7), lb = vSoQ.y / 15.0 + soH(li, 5.3) * 7.0, h3 = soH(li, floor(lb) + 0.5), h4 = fract(h3 * 17.31);
+    vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);   // (looked up before the discard: after it the derivatives, so the level of the picture, are not sure)
   #ifdef SO_ROB
     vec2 soP = vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290), soB = abs(soP - 0.5);
     if (max(soB.x, soB.y) < 0.4985) soE = texture2D(uSoR, soP).r * 7.96875 - 4.0 - (0.2 + 0.75 * nB.g * nB.g) * (1.0 - 0.8 * soF);
     if (soE < 0.0) discard;
   #endif
-    float li = floor(vSoQ.x / 3.75), fx = fract(vSoQ.x / 3.75), h1 = soH(li, 1.7), lb = vSoQ.y / 15.0 + soH(li, 5.3) * 7.0, h3 = soH(li, floor(lb) + 0.5), h4 = fract(h3 * 17.31);
     float age = clamp(0.4 + 1.6 * (nB.r - 0.48), 0.0, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
-    vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);
     float y15 = fract(lb) * 15.0, p0 = 0.8 + h4 * 7.0, pt = step(h3, 0.17 * (1.0 - 0.5 * soF)) * smoothstep(-px, px, min(y15 - p0, p0 + 4.0 - y15));
     vec3 c0 = diffuseColor.rgb, c = c0 * (0.96 + 0.13 * h1) * (1.0 + 1.05 * (cr.r - 0.5));
     float du = smoothstep(0.40, 0.68, nB.r * 0.55 + nB.b * 0.45);

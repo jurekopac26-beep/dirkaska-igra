@@ -252,11 +252,10 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
           .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_COLOR\nvK3n.w = smoothstep( 1.1, 1.24, vColor.g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, vColor.g / max( vColor.r, 0.01 ) );\n#else\nvK3n.w = 0.0;\n#endif');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n; uniform sampler2D k3Fy;')
-          .replace('#include <color_fragment>', ['#include <color_fragment>', 'vec3 k3m = abs( vK3n.xyz ); vec2 k3q = k3m.y > max( k3m.x, k3m.z ) * 0.8 ? vOuW.xz : k3m.x > k3m.z ? vOuW.zy : vOuW.xy;',   // (before the condition: at its edge the neighbouring pixels must know it too, or the picture's level is undefined)
-            'if ( vK3n.w > 0.01 ) { vec3 a = texture2D( k3Fy, k3q / 5.2 ).rgb * 2.0;',
+          .replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
             '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) );',
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); }'].join('\n'));
+            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); } }'].join('\n'));
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });

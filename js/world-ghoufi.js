@@ -1140,10 +1140,13 @@
   {
     vec3 n = normalize( vVn );
     vec2 q = vec2( dot( vVp.xz, normalize( vec2( -n.z, n.x ) + 1e-4 ) ), vVp.y ) / 4.0;
-    vec3 k;   // (one look-up, the wall's or the roof's, whichever way the face looks)
+    // one look-up, the wall's or the roof's, whichever way the face looks: read before the branches, so that its level of detail is a sure one (a face has one
+    // normal and one kind, so the place read does not jump within it)
+    vec4 t = texture2D( vsT, n.y < 0.72 ? q : vVp.xz / 4.0 );
+    vec3 k;
     if ( vVk > 1.5 && vVk < 2.5 ) k = vec3( 1.0 );
-    else if ( n.y < 0.72 ) { vec4 w = texture2D( vsT, q ); k = mix( vec3( 1.12, 0.99, 0.86 ), vec3( 0.98, 1.02, 1.05 ), w.g ) * ( 0.38 + 1.16 * w.r ) * 1.02; }
-    else { vec4 t = texture2D( vsT, vVp.xz / 4.0 ); vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ), loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.36 + 1.2 * t.a ); k = vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.34 ); }
+    else if ( n.y < 0.72 ) k = mix( vec3( 1.12, 0.99, 0.86 ), vec3( 0.98, 1.02, 1.05 ), t.g ) * ( 0.38 + 1.16 * t.r ) * 1.02;
+    else { vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ), loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.36 + 1.2 * t.a ); k = vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.34 ); }
     diffuseColor.rgb *= k;
   if ( vVk < 1.5 || vVk > 2.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.8 );   // (the valley's own stone: the rock's calm colour, js: GSAT)
   }`);

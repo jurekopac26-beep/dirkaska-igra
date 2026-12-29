@@ -319,3 +319,12 @@ Na SREDNJI v suhem je izmerjenih še dvajset mest: 100 m −2,7 %, 200 m +4,0 %,
 Cela proga na 100 m (VISOKA, kombinacija, 7 krogov): v dežju največ +9,2 % (2500 m; z 41 krogi +4,2 %). V suhem so bila nad +10 % tri mesta, z 41 krogi pa: 300 m +13,5 → +4,0 %, 600 m +10,5 → −0,7 %, 2100 m +12,9 → −3,6 %; ponovljena še 200 m +2,2 % in 1600 m +2,1 %. Drugje največ +8,2 % (1300 m).
 
 **Testi po pocenitvi:** povezani 27/27, `tests/hiva.test.js` 10/10, `tests/table.test.js`, `perf` (171 klicev, 438 tisoč oglišč), `cesta`, `ograje`, `znamenitost-asfalt` in `nalozi-podatke` zeleni. `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
+
+### Senčilo zidov hiš: branje teksture pred pogojem (K1254, 29. 12. 2026)
+
+V senčilu `hvWall` (SREDNJA in VISOKA, `js/world-hiva.js`) je bilo drugo branje teksture strehe znotraj pogoja `hu` (streha ali zid). Pogoj se spreminja znotraj trikotnika (7089 od 58.609 trikotnikov ima med oglišči različno vrednost), zato raven pomanjšane slike tam ni določena. Branje je zdaj pred pogojem, izračun je isti. NIZKA ima svoje senčilo in je nespremenjena.
+
+- **Videz** (600, 1650, 2500 in 2900 m, suho in dež, poletje in zima, WebGL 2 in prisiljen WebGL 1): enako do točke, razen VISOKA pri 2500 m, kjer se razlikuje do 72 od 518.400 barvnih vrednosti, največ za 11 od 255. Napak WebGL in prevajanja senčil ni.
+- **Čas sličice** (480 × 270, 15 parov, mediana): SREDNJA −3,6 do +2,3 %, VISOKA −0,6 do +2,4 %, SREDNJA s cenejšimi sencami −15,5 do +3,3 % (−15,5 % je šum). Največ 282 klicev in 485 tisoč oglišč.
+- **Ostaja:** prvo branje izbere koordinato s pogojem (`hu ? hvP.xz : hq`), zato je raven na meji med streho in zidom še lahko napačna. Podobno je na NIZKI.
+- **Vzmetenje** (`PROGE=hiva:sand`): 31 od 37, enako na osnovi in na veji. Preizkus vožnje ob cesti na Hivi ne najde dovolj dolgega odseka mehkih tal.
