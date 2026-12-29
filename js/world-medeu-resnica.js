@@ -369,11 +369,11 @@
         for (const i of j) { O.position.push(q[0] + (P.array[i * 3] - q[0]) * 2.4, P.array[i * 3 + 1], q[2] + (P.array[i * 3 + 2] - q[2]) * 2.4); for (let k = 0; k < 3; k++) O.normal.push(b.attributes.normal.array[i * 3 + k]); for (let c = 0; c < w; c++) O.color.push(C.array[i * w + c]); } } }
     return O;
   }
-  const mdG = new Map();   // (a small thing's shape -> the two in one)
+  const mdG = new Map();   // (a small thing's shape -> the two in one; a coarse one that would save less than a third is left out: the shrubs keep their leaves)
   function joined(b, gx, gy) {
     let g = mdG.get(b); if (g) return g; const O = coarse(b, gx, gy), n0 = b.attributes.position.count, m = O.position.length / 3; g = API.ownRnd(() => new THREE.BufferGeometry());
     for (const k in b.attributes) { const a = b.attributes[k], w = a.itemSize, A = new a.array.constructor((n0 + m) * w); A.set(a.array); if (O[k]) A.set(O[k], n0 * w); g.setAttribute(k, new THREE.BufferAttribute(A, w, a.normalized)); }
-    const full = b.index ? b.index.count : n0; if (b.index) g.setIndex([...b.index.array, ...O.position.slice(0, m).map((_, i) => n0 + i)]); g.userData.mdPart = [full, m, 0]; mdG.set(b, g); return g;
+    const full = b.index ? b.index.count : n0; if (b.index) g.setIndex([...b.index.array, ...O.position.slice(0, m).map((_, i) => n0 + i)]); g.userData.mdPart = [full, m < full * 0.7 ? m : 0, 0]; mdG.set(b, g); return g;
   }
   // VISOKA draws to the haze's end whatever it is (nothing is hidden by distance there), up to 1.9 million vertices where the road shows the whole valley (29. 12.). Before each picture, for each chunk of plants and stones:
   // is any of its boxes in the view (three.js asks only the ball round it), which of its shapes is large enough on the screen, how many of its things (the largest first) are more than a dot, and does its shadow fall into the view.
@@ -408,7 +408,8 @@
     const run = (q, see) => { const B = q.b; let i = 0, j = B.length - 1; while (i <= j && !see(B[i])) i++; if (i > j) return [0, 0]; while (!see(B[j])) j--; return [i * q.W, Math.min(q.n, (j + 1) * q.W) - i * q.W]; }, inF = (b) => F.intersectsBox(b), inS = (b) => { if (!S.intersectsBox(b)) return false; for (const p of pl) if (past(b, p)) return false; return true; };
     // a few things in each chunk are many draws for little: far away a cell's chunks of one shape are drawn as one, where few of them are out of the view: DAL.waste vertices for each draw saved (near by each has its own shape), and so are its shadows
     function groups() {
-      const M = new Map(); for (const q of L) { if (q.gr || q.solo) continue; const m = q.m, k = [Math.floor(m.position.x / DAL.cell), Math.floor(m.position.z / DAL.cell), q.g.attributes.position.uuid, m.material.id, !!m.instanceColor, m.renderOrder, m.castShadow].join(); let e = M.get(k); if (!e) M.set(k, e = []); e.push(q); }
+      const M = new Map(), id = new Map(); for (const q of L) { if (q.gr || q.solo) continue; const m = q.m, s = q.g.attributes.position; if (!id.has(s)) id.set(s, id.size);   // (an attribute has no uuid of its own: its number keeps the kinds apart)
+        const k = [Math.floor(m.position.x / DAL.cell), Math.floor(m.position.z / DAL.cell), id.get(s), m.material.id, !!m.instanceColor, m.renderOrder, m.castShadow].join(); let e = M.get(k); if (!e) M.set(k, e = []); e.push(q); }
       const v = new THREE.Vector3();
       for (const e of M.values()) { const N = e.reduce((t, q) => t + q.n, 0); if (e.length < 2 || N / e.length > DAL.most && !e[0].m.castShadow) { for (const q of e) q.solo = 1; continue; } const a = e[0].m, G = a.geometry, c = !!a.instanceColor, all = [];
         for (const q of e) for (let i = 0; i < q.n; i++) { const A = q.m.instanceMatrix.array; all.push([q, i, Math.max(Math.hypot(A[i * 16], A[i * 16 + 2]), A[i * 16 + 5])]); } if (e[0].size) all.sort((p, q) => q[2] - p[2]);
