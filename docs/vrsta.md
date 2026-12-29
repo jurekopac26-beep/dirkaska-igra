@@ -237,5 +237,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče; #1422 in #1622 zaprta. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | zaprt (25. 12.), brez združitve; poročilo v #1625. |
 | 29. 12. | veja `zmogljivost/meni-prog-2912` (brez PR) | Odprtje menija prog in pokalov brez gradnje vseh prog (`docs/meni-prog.md`) | jure.kopac26 | narejeno, čaka na pregled; vožnja in videz enaka. |
+| 29. 12. | `zbirna/sledi-oprijem-2912` | Sledi zemlje v barvi tal in oprijem Nove po 30 m (O-29-1, O-29-2) | jure.kopac26 | v CI. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
