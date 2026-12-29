@@ -4345,10 +4345,12 @@ const Core = (function () {
   // the same way (three seeds of ten tracks, 120 s each; a light, slow car's knocks are harder than a limousine's by the formulas' own
   // speeds and masses: 3.4-11.5 %, 260 to 6200 knocks a model), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
   // HITS.rawN, HITS.avgN (the user's, 27. 12. 2026, question 701-trki-vzdrzljivost = A: ~100 knocks in the driving physics Nova as well): the same
-  // for Nova, measured the same way in Realistična (FIZ=nova tools/trki/umeri.js: four seeds of the ten tracks, 120 s each, 65 thousand knocks).
-  // Its cars brake, slide and meet a wall at other speeds and their mean knock is softer (6.25 % by classic's 7.5 %): by the classic rows they stood
-  // ~123 knocks on average, their goals' mean is 104. Only in Nova (O-23-4: the classic physics never changes) and only in Realistična (KR, the game's
-  // version unless chosen otherwise; 1-5 to the last bit as they were)
+  // for Nova, measured the same way in Realistična (FIZ=nova tools/trki/umeri.js): its cars brake, slide and meet a wall at other speeds. Measured again
+  // with the soft contact of cars, barriers and trunks (js/trki/stik.js): six seeds of the ten tracks, 120 s each, 79 thousand knocks, their mean 7.4 %.
+  // One crash is fewer knocks by it, each of them harder: by the rows from before it (6.25 %) a car stood ~92 knocks, their goals' mean is 104. The two
+  // longest rigs, cisterna and zrcalni, keep those rows: by a measured one (a quarter lower) one hard hit at a barrier would take over half of the rig.
+  // Only in Nova (O-23-4: the classic physics never changes) and only in Realistična (KR, the game's version unless chosen otherwise; 1-5 to the last
+  // bit as they were)
   const HITS = { n: 100, avg: 0.075, lo: 70, hi: 140, exp: 1.4, log: null,
     raw: { kaze: 0.049, vortex: 0.052, pico: 0.053, strega: 0.052, rally: 0.109, p206: 0.088, formula: 0.075, lm: 0.081, muscle: 0.097, ev: 0.095,
       truck: 0.093, miska: 0.065, kolibri: 0.066, raketa: 0.083, jezek: 0.073, sokol: 0.115, panter: 0.103, jelen: 0.067, lisica: 0.083,
@@ -4358,17 +4360,17 @@ const Core = (function () {
       gams: 0.077, orel: 0.081, merjasec: 0.085, kuna: 0.093, ris: 0.085, vidra: 0.090, tur: 0.089, vran: 0.081, cisterna: 0.034, zrcalni: 0.040,
       kondor: 0.080, pmestni: 0.054, pobli: 0.062, pkompaktnix: 0.063, pdruzinski: 0.050, pkompaktni: 0.056, pmalix: 0.058, postri: 0.065,
       pkupex: 0.060, pterenec: 0.056, pokrogli: 0.067, pelektricni: 0.057, plimuzina: 0.050 },
-    avgN: 0.0625,
-    rawN: { kaze: 0.0401, vortex: 0.0592, pico: 0.0526, strega: 0.0488, rally: 0.1000, p206: 0.1095, formula: 0.0771, lm: 0.0730, muscle: 0.0885,
-      ev: 0.0908, truck: 0.0961, miska: 0.0601, kolibri: 0.0530, raketa: 0.0685, jezek: 0.0691, sokol: 0.1075, panter: 0.0876, jelen: 0.0587,
-      lisica: 0.0755, perun: 0.0629, skorpijon: 0.0722, modras: 0.0666, jastreb: 0.0577, gad: 0.0718, blisk: 0.0550, lev: 0.0604, zmaj: 0.0586,
-      pescenjak: 0.0517, medved: 0.0464, hrosc: 0.0525, gozdar: 0.0515, kozorog: 0.0651, tiger: 0.0531, tornado: 0.0721, strelica: 0.0574,
-      mravlja: 0.0610, bizon: 0.0724, titan: 0.0472, kamen: 0.0457, superkombi: 0.0826, predsednik: 0.0507, goljat: 0.0664, levs: 0.0661,
-      levk: 0.0659, osa: 0.0623, sakal: 0.0692, gams: 0.0560, orel: 0.0716, merjasec: 0.0628, kuna: 0.0751, ris: 0.0664, vidra: 0.0704, tur: 0.0687,
-      vran: 0.0712, cisterna: 0.0230, zrcalni: 0.0203, kondor: 0.0620, zlatica: 0.0662, mrmot: 0.0586, skobec: 0.0567, mrozdirka: 0.0657,
-      sovadirka: 0.0660, hudournik: 0.0791, srsen: 0.0691, los4x4: 0.0852, mamut: 0.0606, nosorogmt: 0.0572, slonmt: 0.0570, pmestni: 0.0459,
-      pobli: 0.0575, pkompaktnix: 0.0535, pdruzinski: 0.0394, pkompaktni: 0.0509, pmalix: 0.0564, postri: 0.0552, pkupex: 0.0519, pterenec: 0.0420,
-      pokrogli: 0.0583, pelektricni: 0.0461, plimuzina: 0.0522 } };
+    avgN: 0.0743,
+    rawN: { kaze: 0.0540, vortex: 0.0694, pico: 0.0671, strega: 0.0544, rally: 0.1103, p206: 0.1059, formula: 0.0891, lm: 0.0920, muscle: 0.1143,
+      ev: 0.1068, truck: 0.1111, miska: 0.0665, kolibri: 0.0583, raketa: 0.0839, jezek: 0.0835, sokol: 0.1192, panter: 0.1093, jelen: 0.0714,
+      lisica: 0.0774, perun: 0.0737, skorpijon: 0.0814, modras: 0.0787, jastreb: 0.0721, gad: 0.0814, blisk: 0.0641, lev: 0.0754, zmaj: 0.0721,
+      pescenjak: 0.0551, medved: 0.0548, hrosc: 0.0727, gozdar: 0.0708, kozorog: 0.0725, tiger: 0.0664, tornado: 0.0750, strelica: 0.0720,
+      mravlja: 0.0797, bizon: 0.0874, titan: 0.0481, kamen: 0.0512, superkombi: 0.0837, predsednik: 0.0551, goljat: 0.0701, levs: 0.0821,
+      levk: 0.0800, osa: 0.0681, sakal: 0.0777, gams: 0.0685, orel: 0.0815, merjasec: 0.0816, kuna: 0.0899, ris: 0.0760, vidra: 0.0808, tur: 0.0910,
+      vran: 0.0869, cisterna: 0.0230, zrcalni: 0.0203, kondor: 0.0747, zlatica: 0.0785, mrmot: 0.0738, skobec: 0.0672, mrozdirka: 0.0727,
+      sovadirka: 0.0912, hudournik: 0.0949, srsen: 0.0875, los4x4: 0.1061, mamut: 0.0672, nosorogmt: 0.0631, slonmt: 0.0652, pmestni: 0.0562,
+      pobli: 0.0676, pkompaktnix: 0.0560, pdruzinski: 0.0542, pkompaktni: 0.0599, pmalix: 0.0617, postri: 0.0609, pkupex: 0.0639, pterenec: 0.0527,
+      pokrogli: 0.0663, pelektricni: 0.0621, plimuzina: 0.0571 } };
   const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
   const rawOf = (M, nova) => nova ? HITS.rawN[M.id] || HITS.avgN : HITS.raw[M.id] || HITS.avg;
   const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m, KR && c.phys === 'nova') * hitsOf(c.m) * (c.m.dmgK || 1));
