@@ -3296,7 +3296,7 @@ const Core = (function () {
     const h = tlPlaceH(T, kx, kz, c.h, trk, c.q && c.q.i >= 0 ? c.q.i : -1);
     T.h = T.ph = h; T.rel = wrapPi(h - c.h); T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx;
     const v = (c.vx || 0) * Math.cos(h) + (c.vz || 0) * Math.sin(h); T.vx = Math.cos(h) * v; T.vz = Math.sin(h) * v; T.w = 0;
-    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.nv.gz = T.nv.sd = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
+    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.nv.gz = T.nv.sd = 0; T.fold = 0; T.slide = 0; T.xgl = 0; if (T.stkN > 0) T.stkN = 0; if (T.next && T.next.stkN > 0) T.next.stkN = 0;
     T.yK = (c.y || 0) + D.kp[1]; T.yA = c.y || 0; T.y = T.py = c.y || 0; T.pit = 0; T.q.i = -1; T.qa.i = -1;
     if (T.next) tl2Place(c, T, T.next, trk);
   }
@@ -3409,7 +3409,8 @@ const Core = (function () {
   function tlStep(c, dt, trk) {
     const T = c.tl, D = T.D, T2 = T.next; T.one.c += dt;
     T.px = T.x; T.pz = T.z; T.ph = T.h; T.py = T.y; T.isPlayer = c.isPlayer; T.inPit = c.inPit; T.ckT = c.ck || null; T.pitWant = c.pitWant; T.pitG = c.pitG; T.boxD = c.boxD;
-    if (T2) { T2.px = T2.x; T2.pz = T2.z; T2.ph = T2.h; T2.py = T2.y; T2.isPlayer = c.isPlayer; T2.inPit = c.inPit; T2.ckT = c.ck || null; T2.pitWant = c.pitWant; T2.pitG = c.pitG; T2.boxD = c.boxD; }
+    T.nv.on = c.phys === 'nova'; if (T.stkN > 0) STK.korak(T, dt);   // (Trki M5: which physics its tractor drives, kNv (in an object, as one), and the clock of its body's soft touches, as Car.step's)
+    if (T2) { T2.px = T2.x; T2.pz = T2.z; T2.ph = T2.h; T2.py = T2.y; T2.isPlayer = c.isPlayer; T2.inPit = c.inPit; T2.ckT = c.ck || null; T2.pitWant = c.pitWant; T2.pitG = c.pitG; T2.boxD = c.boxD; T2.nv.on = T.nv.on; if (T2.stkN > 0) STK.korak(T2, dt); }
     if (T.fall) { tlFly(T, dt, trk); if (T2) { if (!T2.fall) { T2.fall = { t: 0 }; T2.vy = T.vy; } tlFly(T2, dt, trk); } return; }
     const fresh = T.q.i < 0;   // (just put on the kingpin (tlPlace): moving with the tractor and on the road at its height, whatever set its speed and height since)
     if (fresh) { const v = c.vx * Math.cos(T.h) + c.vz * Math.sin(T.h); T.vx = Math.cos(T.h) * v; T.vz = Math.sin(T.h) * v; T.w = c.w; T.yA = T.y = T.py = c.y || 0; T.vyA = 0; }
@@ -5713,9 +5714,10 @@ const Core = (function () {
     const q = kTurnN(c, dw, K, 1); c.vx += dvx; c.vz += dvz; c.w += q; if (c.nvWo != null) { c.nvWo += q; c.nvAr += q; }
     c.stkX = (c.stkX || 0) + dvx; c.stkZ = (c.stkZ || 0) + dvz;   // (what the soft touches have given the car so far, m/s, undefined before the first: only the picture reads it, render.js crashLean, by its change from frame to frame; never cleared, a clear would look like a push)
   }
+  const kNv = (c) => c.phys === 'nova' && (c.tl !== true || c.nv.on === true);   // (a car of Nova; a trailer's body, tlMake, always says 'nova': its tractor's physics counts, tlStep)
   function kCollide(a, b, K, S) {
     if (S === undefined && KR_NET && !a.net !== !b.net && a.tl !== true && b.tl !== true && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet; not a trailer's own body (tlMake, tl true): it has no grid number, and the friend's phone knows nothing of it: it takes the whole way apart and its own share, as below)
-    if (STK && K.stk && !S && a.phys === 'nova' && b.phys === 'nova' && !a.net && !b.net && krOn(a) && krOn(b)) return kSoft(a, b, K);   // (Trki M5)
+    if (STK && K.stk && !S && kNv(a) && kNv(b) && !a.net && !b.net && krOn(a) && krOn(b)) return kSoft(a, b, K);   // (Trki M5)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = (Math.hypot(a.m.len, a.m.wid) + Math.hypot(b.m.len, b.m.wid)) * 0.5 + 0.05;   // (the two boxes' reach)
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
