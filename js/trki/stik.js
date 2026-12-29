@@ -21,18 +21,19 @@ var TRKI_STIK = (function () {
     T_RAZMIK: 0.12,           // s brez dotika, po katerih je stika konec
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
     V_NAZAJ: 0.6, REZA: 0.02,       // m/s, m: kako hitro se vtis razpusti in koliko ga ostane
-    T_VS: 0.15,               // s: toliko časa se sunki enega udarca seštevajo (oprijem po udarcu)
+    T_OPR: 0.03,              // s od udarca, preden se oprijem, ki ga je vzel, začne vračati
     N_RES: 10                 // prehodi reševanja dveh točk
   };
-  var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od dotika, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
-                              //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, sa, sb: vsota sunkov avtov }]
+  var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od udarca, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
+                              //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,
+                              //   sa, sb: oprijem, ki ga udarec vzame avtu (G), in v koliko s se vrne (T) }]
   function st(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
   S.odboj = function (v) { return v < S.ET ? 0 : (S.E1 + (S.E0 - S.E1) * Math.exp(-(v - S.ET) / S.EV)) * st((v - S.ET) / 0.5); };
   // vtis, ki ga udarec c (m/s) naredi sam: pot do mirovanja pri pojemku A0 + v/TAU
   S.pot = function (c) { var q = S.A0 * S.TAU; return S.TAU * (c - q * Math.log(1 + c / q)); };
   // nov udarec c pri vtisu d: pločevina se vda do globine p.D, ne globlje (tudi če gume avta še stiskajo); udarec, ki bi šel globlje od DM, naleti na
   // p.s-krat trši avto
-  S.udarec = function (p, c, d) { var g = S.pot(c), r = Math.max(0.1, S.DM - d); p.f = 0; p.j = 0; p.c0 = c; p.P = p.R = 0; p.s = Math.max(1, g / r); p.D = d + g / p.s; };
+  S.udarec = function (p, c, d) { var g = S.pot(c), r = Math.max(0.1, S.DM - d); p.f = 0; p.j = 0; p.t = 0; p.c0 = c; p.P = p.R = 0; p.s = Math.max(1, g / r); p.D = d + g / p.s; };
   // približevanje c (m/s) v točki z vtisom d (m) -> približevanje čez h s (točna rešitev, da izid ni odvisen od tega, kje v koraku je dotik), nikoli
   // toliko, da se do p.D ne bi več ustavilo
   S.cilj = function (p, c, d, h) {
@@ -48,7 +49,7 @@ var TRKI_STIK = (function () {
   };
   S.nov = function (a, b) {
     var L = PARI.get(a), p; if (!L) PARI.set(a, L = []); if (!(a.stkN > 0)) L.length = 0;
-    p = { o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, sa: { x: 0, z: 0, w: 0, V: Math.hypot(a.vx, a.vz) }, sb: { x: 0, z: 0, w: 0, V: Math.hypot(b.vx, b.vz) } };
+    p = { o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 } };
     L.push(p); a.stkN = L.length; return p;
   };
   // en korak avta (jedro kliče samo pri c.stkN > 0)
