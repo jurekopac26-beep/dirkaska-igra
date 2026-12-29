@@ -26,9 +26,10 @@ try {
         const step = () => { for (const c of R.cars) { c.vx = c.vz = c.w = 0; } P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); };
         for (let n = 0; n < 60; n++) step();
         let hit = null, t = 0;
-        if (net && j.tram) for (; t < (j.max || 400) && !hit; t += 1 / 120) { step(); if (Math.round(t * 120) % 12) continue;
-          for (const a of net.trams) if (a.on && (j.ri == null || a.ri === j.ri) && (!j.mov || a.v > 2)) for (const s of j.k != null ? [a.S[j.k]] : a.S) { const dx = s.x - P.x, dz = s.z - P.z, f = dx * Math.cos(P.h) + dz * Math.sin(P.h), l = Math.abs(dz * Math.cos(P.h) - dx * Math.sin(P.h)); if (f > j.tram[0] && f < j.tram[1] && l < (j.wide || 0.45) * f) hit = a; } }
-        if (R.tf && !j.vsi) for (const v of R.tf.veh) if (!v.tram && !v.off && (v.x - P.x) * Math.cos(P.h) + (v.z - P.z) * Math.sin(P.h) < 4 && Math.hypot(v.x - P.x, v.z - P.z) < 40) v.off = true;   // (nothing behind the car, over which the camera would climb)
+        if (net && j.tram) for (; t < (j.max || 400) && !hit; t += 1 / 120) { step(); if (Math.round(t * 120) % 12) continue; put();
+          for (const a of net.trams) if (a.on && (j.ri == null || a.ri === j.ri) && (!j.mov || a.v > 2)) for (const s of j.k != null ? [a.S[j.k]] : a.S) { const dx = s.x - P.x, dz = s.z - P.z, f = dx * Math.cos(P.h) + dz * Math.sin(P.h), l = Math.abs(dz * Math.cos(P.h) - dx * Math.sin(P.h)); if (f > j.tram[0] && f < j.tram[1] && l < (j.wide || 0.45) * f) hit = a; }
+          if (hit && net.trams.some(a => a.on && a.S.some(s => Math.hypot(s.x - P.x, s.z - P.z) < 45 && (s.x - P.x) * Math.cos(P.h) + (s.z - P.z) * Math.sin(P.h) < (j.blizu ?? 8)))) hit = null; }   // (none beside or behind the car)
+        if (R.tf) for (const v of R.tf.veh) if (!v.tram && !v.off && (v.x - P.x) * Math.cos(P.h) + (v.z - P.z) * Math.sin(P.h) < 4 && Math.hypot(v.x - P.x, v.z - P.z) < 40) v.off = true;   // (nothing behind the car, over which the camera would climb)
         put(); Render.resetCam(); for (let n = 0; n < 6; n++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
         let C = j.cam || null, at, to; const tr = hit || (net && net.trams.find(a => a.on));
         if (C && C.up) { const y = T.hy[i]; at = [C.x != null ? C.x : T.px[i], y + C.up, C.z != null ? C.z : T.pz[i]]; to = [at[0] + 0.01 * T.tx[i], y, at[2] + 0.01 * T.tz[i]]; }

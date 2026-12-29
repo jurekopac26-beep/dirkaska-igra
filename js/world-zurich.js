@@ -835,6 +835,8 @@
     for (const [hw, lanes, wd, , fl, , pf] of (ZD.side || { ways: [] }).ways) if (fl & 2) { const pts = flat2(pf); if (wet(pts)) dkSeg(pts, streetW(hw, lanes, wd) + 0.6); }
     const TRG = new Map(), trNear = (x, z, d) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of TRG.get(Math.floor(x / 8) + a + ',' + (Math.floor(z / 8) + b)) || []) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < d * d) return true; return false; };   // (is a point within d < 8 m of a tram track)
     for (const f of ZD.trams || []) { const P = flat2(f); for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az)) || 1; for (let j = 0; j < n; j++) { const x = ax + (bx - ax) * j / n, z = az + (bz - az) * j / n, c = Math.floor(x / 8) + ',' + Math.floor(z / 8), l = TRG.get(c); if (l) l.push([x, z]); else TRG.set(c, [[x, z]]); } } }
+    // (the tops of the side streets' decks as built: the highest slab over a point, null off them)
+    const DKT = [], onDk = (x, z) => { let y = null; for (const [ax, az, bx, bz, w, h] of DKT) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, t = (x - ax) * ux + (z - az) * uz; if (t > -0.3 && t < l + 0.3 && Math.abs((z - az) * ux - (x - ax) * uz) < w + 0.1 && (y === null || h > y)) y = h; } return y; };
     const TRB = []; for (const f of ZD.trams || []) { const P = flat2(f); for (let k = 0; k + 1 < P.length; k++) { const q = [...P[k], ...P[k + 1]], mx = (q[0] + q[2]) / 2, mz = (q[1] + q[3]) / 2; if (DKS.some(d => segD(mx, mz, d) < d[4] + 12 + Math.hypot(q[2] - q[0], q[3] - q[1]) / 2)) TRB.push(q); } }
     /* ---- the quays: stone walls along the Limmat and the lake within ~110 m of the road, a paved strip behind them over the terrain's slope ---- */
     let nQuay = 0; const quayE = [], quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
@@ -850,7 +852,8 @@
         const ux = v[0] / l, uz = v[1] / l, c = Math.max(0.6, ux * nx + uz * nz); return [ux / c, uz / c, ux, uz, v[2] < 2]; };   // (.., the mean itself; an open end)
       for (const [ex, ez, fx, fz, ls] of ED) {
         if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 110 + Math.hypot(fx - ex, fz - ez) / 2) continue;
-        const EL = Math.hypot(fx - ex, fz - ez), np = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2) || DKS.some(d => segD((ex + fx) / 2, (ez + fz) / 2, d) < d[4] + EL / 2) ? Math.max(1, Math.ceil(Math.hypot(fx - ex, fz - ez) / 4)) : 1;
+        const EL = Math.hypot(fx - ex, fz - ez), nb = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2), dks = !nb && DKS.some(d => segD((ex + fx) / 2, (ez + fz) / 2, d) < d[4] + EL / 2), np = nb || dks ? Math.max(1, Math.ceil(EL / 4)) : 1;
+        let RQ = R; if (dks) { const m = nrNear((ex + fx) / 2, (ez + fz) / 2); if (nrDist((ex + fx) / 2, (ez + fz) / 2) <= 110 && !(underBridge(m) && m.dd < 2)) R(); RQ = rng(1218 ^ Math.round(ex * 10) * 73856093 ^ Math.round(ez * 10) * 19349663); }   // (an edge cut by a side street's bridge takes one number of R, as an uncut one: the houses' colours follow from it)
         for (let q = 0; q < np; q++) {
         const ax = ex + (fx - ex) * q / np, az = ez + (fz - ez) * q / np, bx = ex + (fx - ex) * (q + 1) / np, bz = ez + (fz - ez) * (q + 1) / np;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 110) continue;
@@ -864,7 +867,7 @@
         const [nax, naz, uax, uaz, oa] = q === 0 ? jn(ax, az, nx, nz) : [nx, nz, nx, nz, false], [nbx, nbz, ubx, ubz, ob] = q === np - 1 ? jn(bx, bz, nx, nz) : [nx, nz, nx, nz, false];
         const ya = yl(ax, az, uax, uaz), yb = yl(bx, bz, ubx, ubz), g = gq.get(mx, mz);
         const ia = [ax - nax * 0.4, az - naz * 0.4], ib = [bx - nbx * 0.4, bz - nbz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
-        g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
+        g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, RQ, 0.04), inside, null, [stD, stD, st, st]);
         // (the strip stops short of the road, unless it lies well under it: by a bridge's end the road climbs to its deck, and the strip runs on
         // under the verges to the deck, with no gap down to the water between them; nrNear's answer is one shared object: read it at once)
         const wOf = (x, z, ux, uz, y) => { let n = nrNear(x, z); const dd = n.dd, low = n.i >= 0 && y < n.hn - 0.25; n = nrNear(x + ux * 9, z + uz * 9); return low && (n.i < 0 || y < n.hn - 0.25) ? 9 : clamp(Math.min(9, dd - 0.8), 0, 9); };
@@ -927,7 +930,7 @@
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); acc += len; if (nn.i >= 0 && nn.dd < 1) continue;
         const y = lerp(y0, y1, (acc - len / 2) / (tot || 1)), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         box(g, mx, y - 1.2, mz, len + 0.3, 1.2, W, ang, [0.56, 0.55, 0.53], [0.44, 0.43, 0.42]);
-        parapets(g, ax, az, bx, bz, W / 2, y, ang);
+        parapets(g, ax, az, bx, bz, W / 2, y, ang); DKT.push([ax, az, bx, bz, W / 2, y]);
         if (isWater(mx, mz) && crH(mx, mz, 3) < 0.5) box(g, mx, -2.4, mz, 2, y + 1.2, W * 0.8, ang, [0.52, 0.51, 0.49], null, true);
       }
     });
@@ -1938,7 +1941,7 @@
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1) continue;
           const y = r.deckY(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
           box(g, mx, y - 1.2, mz, len + 0.3, 1.2, W * 2, ang, [0.56, 0.55, 0.53], [0.44, 0.43, 0.42]);
-          parapets(g, ax, az, bx, bz, W, y, ang); }
+          parapets(g, ax, az, bx, bz, W, y, ang); DKT.push([ax, az, bx, bz, W, y]); }
       }
       // a 16 m grid of the streets' segments: is a point on some other street (its kerb not drawn there: the street meets it)
       const GC = 16, grid = new Map(), key = (i, j) => i * 100003 + j;
@@ -1980,7 +1983,8 @@
           const oj = dx * T.nx[j] + dz * T.nz[j], ao = Math.abs(oj), bj = oj > 0 ? T.br[j] : T.bl[j]; if (ao < T.wAt(j) || ao > bj + 4.4) continue;
           vy = Math.max(vy, T.hy[j] + (ao <= bj + 0.8 ? 0 : -0.12 * (ao - bj - 0.8) / 2.2)); }
         return Math.max(gy, vy + 0.03 + y - 0.05); };
-      const yOf = (r) => (r && r.deckY ? (x, z, y) => (isWater(x, z) || r.deckY(x, z) > nrGround(x, z) + 0.3 ? r.deckY(x, z) + 0.02 + y - 0.05 : Math.max(surfY(x, z, y), r.deckY(x, z) + y - 0.03)) : surfY);
+      const yOf = (r) => (r && r.deckY ? (x, z, y) => (isWater(x, z) || r.deckY(x, z) > nrGround(x, z) + 0.3 ? r.deckY(x, z) + 0.02 + y - 0.05 : Math.max(surfY(x, z, y), r.deckY(x, z) + y - 0.03)) : (x, z, y) => { const g = surfY(x, z, y), d = onDk(x, z); return d !== null && d > g - y && d < g + 0.6 ? Math.max(g, d + y - 0.03) : g; });   // (another street's paving over a bridge's end: on the deck, not under it)
+      
       // bands along the piece (x0, z0)-(x1, z1) between the lateral offsets O[k] and O[k + 1] (+ along N), at y above the ground (or the verge, or the deck)
       // (N: the way's normals at the two ends [x, z, x, z], mitred at its bends, so the edges run on without teeth; each point's height once)
       const band = (g, x0, z0, x1, z1, N, O, y, cols, us, hf) => {
@@ -2090,7 +2094,7 @@
             const nr = nrNear(mx, mz), dk = nr.i >= 0 && inDeck(nr);
             if (nr.i >= 0 && (dk ? Math.abs(nr.lat) < (nr.lat > 0 ? T.br : T.bl)[nr.i] - 0.75 : Math.abs(nr.lat) <= T.wAt(nr.i) + 0.05 && !isWater(mx, mz))) {   // (across the race road: on its asphalt, where it has no rails of its own; on a bridge as far as the barriers)
               if (over || !tramI[nr.i]) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, RAIL.map(q => q[0]), over && tramI[nr.i] ? 0.05 : 0.046, RAIL.map(q => q[1]), 0, (x, z, y) => nrNear(x, z).hn + y); nTramS++; } continue; }
-            const dl = nrDist(mx, mz); if (dl > FD) continue; const sa = streetAt(mx, mz, -1, 0.5); if (isWater(mx, mz) && !(sa && sa[0].deckY)) continue; const y = sa ? sa[0].lift + 0.055 : 0.1, RL = dl > FS ? RAILF : RAIL;
+            const dl = nrDist(mx, mz); if (dl > FD) continue; const sa = streetAt(mx, mz, -1, 0.5); if (isWater(mx, mz) && !(sa && sa[0].deckY)) continue; const y = sa ? sa[0].lift + 0.055 : 0.1, RL = dl > FS && onDk(mx, mz) === null ? RAILF : RAIL;
             band(gk.get(mx, mz), x0, z0, x1, z1, NN, RL.map(q => q[0]), y, RL.map(q => q[1]), 0, yOf(sa && sa[0])); nTramS++; }
         }
         if (over) return;
