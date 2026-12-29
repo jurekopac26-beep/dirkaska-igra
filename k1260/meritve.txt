@@ -1,0 +1,364 @@
+K1260: pregled dfad3a45332ef047eb7c8659b20494804670630f, osnova accdb0953222ee14ef315012fce76be49aa64c2d. Listi: levo osnova, desno veja.
+
+== t-high-0-summer-day-gl2.txt
+high-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl2 suho 110 m: -0.8 % [15 parov; 202 -> 200 ms] {"calls":116,"kogl":274,"asf":7,"y":-0.8} {"calls":116,"kogl":274,"asf":7,"y":-0.8}
+high-ps-summer-day-gl2 suho 550 m: 0.5 % [15 parov; 201 -> 202 ms] {"calls":133,"kogl":299,"asf":6,"y":-2.8} {"calls":133,"kogl":299,"asf":6,"y":-2.8}
+high-ps-summer-day-gl2 suho 1150 m: -2.1 % [15 parov; 224 -> 219 ms] {"calls":165,"kogl":348,"asf":6,"y":-0.7} {"calls":165,"kogl":348,"asf":6,"y":-0.7}
+high-ps-summer-day-gl2 dež 110 m: 0.9 % [15 parov; 207 -> 209 ms] {"calls":118,"kogl":294,"asf":6,"y":-0.8} {"calls":118,"kogl":294,"asf":6,"y":-0.8}
+high-ps-summer-day-gl2 dež 550 m: -1.7 % [15 parov; 198 -> 196 ms] {"calls":133,"kogl":303,"asf":6,"y":-2.8} {"calls":133,"kogl":303,"asf":6,"y":-2.8}
+high-ps-summer-day-gl2 dež 1150 m: 0.2 % [15 parov; 214 -> 213 ms] {"calls":167,"kogl":353,"asf":6,"y":-0.7} {"calls":167,"kogl":353,"asf":6,"y":-0.7}
+high-ps-summer-day-gl2 osn programov 84, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-summer-day-gl2 veja programov 84, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-high-0-summer-night-gl2.txt
+high-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","high","summer","night",1692,"844x390"]
+high-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","high","summer","night",1692,"844x390"]
+high-ps-summer-night-gl2 suho 110 m: -2.6 % [15 parov; 226 -> 220 ms] {"calls":122,"kogl":283,"asf":7,"y":-0.8} {"calls":122,"kogl":283,"asf":7,"y":-0.8}
+high-ps-summer-night-gl2 suho 550 m: -0.4 % [15 parov; 208 -> 205 ms] {"calls":139,"kogl":306,"asf":6,"y":-2.8} {"calls":139,"kogl":306,"asf":6,"y":-2.8}
+high-ps-summer-night-gl2 suho 1150 m: 0.6 % [15 parov; 227 -> 228 ms] {"calls":215,"kogl":402,"asf":6,"y":-0.7} {"calls":215,"kogl":402,"asf":6,"y":-0.7}
+high-ps-summer-night-gl2 dež 110 m: 0.9 % [15 parov; 212 -> 210 ms] {"calls":121,"kogl":288,"asf":6,"y":-0.8} {"calls":121,"kogl":288,"asf":6,"y":-0.8}
+high-ps-summer-night-gl2 dež 550 m: -0.2 % [15 parov; 201 -> 201 ms] {"calls":139,"kogl":311,"asf":6,"y":-2.8} {"calls":139,"kogl":311,"asf":6,"y":-2.8}
+high-ps-summer-night-gl2 dež 1150 m: -0.5 % [15 parov; 228 -> 226 ms] {"calls":217,"kogl":408,"asf":6,"y":-0.7} {"calls":217,"kogl":408,"asf":6,"y":-0.7}
+high-ps-summer-night-gl2 osn programov 87, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-summer-night-gl2 veja programov 86, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-high-0-winter-day-gl2.txt
+high-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl2 suho 110 m: -0.6 % [15 parov; 239 -> 228 ms] {"calls":118,"kogl":277,"asf":7,"y":-0.8} {"calls":118,"kogl":277,"asf":7,"y":-0.8}
+high-ps-winter-day-gl2 suho 550 m: -3.7 % [15 parov; 232 -> 225 ms] {"calls":129,"kogl":292,"asf":6,"y":-2.8} {"calls":129,"kogl":292,"asf":6,"y":-2.8}
+high-ps-winter-day-gl2 suho 1150 m: 5.9 % [15 parov; 250 -> 256 ms] {"calls":163,"kogl":364,"asf":6,"y":-0.7} {"calls":163,"kogl":364,"asf":6,"y":-0.7}
+high-ps-winter-day-gl2 dež 110 m: 4.8 % [15 parov; 235 -> 249 ms] {"calls":122,"kogl":295,"asf":6,"y":-0.8} {"calls":122,"kogl":295,"asf":6,"y":-0.8}
+high-ps-winter-day-gl2 dež 550 m: -0.1 % [15 parov; 220 -> 223 ms] {"calls":130,"kogl":293,"asf":6,"y":-2.8} {"calls":130,"kogl":293,"asf":6,"y":-2.8}
+high-ps-winter-day-gl2 dež 1150 m: 2.1 % [15 parov; 230 -> 231 ms] {"calls":164,"kogl":366,"asf":6,"y":-0.7} {"calls":164,"kogl":366,"asf":6,"y":-0.7}
+high-ps-winter-day-gl2 osn programov 83, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-winter-day-gl2 veja programov 83, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-low-0-summer-day-gl2.txt
+low-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl2 suho 110 m: -0.7 % [15 parov; 100 -> 100 ms] {"calls":103,"kogl":267,"asf":5,"y":-0.8} {"calls":103,"kogl":267,"asf":5,"y":-0.8}
+low-ps-summer-day-gl2 suho 550 m: -0.3 % [15 parov; 101 -> 101 ms] {"calls":115,"kogl":301,"asf":5,"y":-2.8} {"calls":115,"kogl":301,"asf":5,"y":-2.8}
+low-ps-summer-day-gl2 suho 1150 m: -2.4 % [15 parov; 114 -> 114 ms] {"calls":129,"kogl":318,"asf":5,"y":-0.7} {"calls":129,"kogl":318,"asf":5,"y":-0.7}
+low-ps-summer-day-gl2 dež 110 m: -0.3 % [15 parov; 106 -> 106 ms] {"calls":103,"kogl":288,"asf":4,"y":-0.8} {"calls":103,"kogl":288,"asf":4,"y":-0.8}
+low-ps-summer-day-gl2 dež 550 m: 2.0 % [15 parov; 105 -> 108 ms] {"calls":117,"kogl":308,"asf":5,"y":-2.8} {"calls":117,"kogl":308,"asf":5,"y":-2.8}
+low-ps-summer-day-gl2 dež 1150 m: -1.3 % [15 parov; 119 -> 117 ms] {"calls":131,"kogl":325,"asf":5,"y":-0.7} {"calls":131,"kogl":325,"asf":5,"y":-0.7}
+low-ps-summer-day-gl2 osn programov 76, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-day-gl2 veja programov 76, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-low-0-summer-night-gl2.txt
+low-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","night",1692,"844x390"]
+low-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","night",1692,"844x390"]
+low-ps-summer-night-gl2 suho 110 m: 0.1 % [15 parov; 97 -> 97 ms] {"calls":103,"kogl":275,"asf":5,"y":-0.8} {"calls":103,"kogl":275,"asf":5,"y":-0.8}
+low-ps-summer-night-gl2 suho 550 m: -0.8 % [15 parov; 102 -> 101 ms] {"calls":118,"kogl":310,"asf":5,"y":-2.8} {"calls":118,"kogl":310,"asf":5,"y":-2.8}
+low-ps-summer-night-gl2 suho 1150 m: -1.3 % [15 parov; 115 -> 114 ms] {"calls":144,"kogl":360,"asf":5,"y":-0.7} {"calls":144,"kogl":360,"asf":5,"y":-0.7}
+low-ps-summer-night-gl2 dež 110 m: -0.2 % [15 parov; 96 -> 95 ms] {"calls":102,"kogl":281,"asf":4,"y":-0.8} {"calls":102,"kogl":281,"asf":4,"y":-0.8}
+low-ps-summer-night-gl2 dež 550 m: -0.6 % [15 parov; 101 -> 101 ms] {"calls":118,"kogl":315,"asf":5,"y":-2.8} {"calls":118,"kogl":315,"asf":5,"y":-2.8}
+low-ps-summer-night-gl2 dež 1150 m: -0.4 % [15 parov; 115 -> 114 ms] {"calls":146,"kogl":366,"asf":5,"y":-0.7} {"calls":146,"kogl":366,"asf":5,"y":-0.7}
+low-ps-summer-night-gl2 osn programov 79, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-night-gl2 veja programov 79, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-low-0-winter-day-gl2.txt
+low-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-ps-winter-day-gl2 suho 110 m: -0.7 % [40 parov; 112 -> 111 ms] (po 15: 10.4 %) {"calls":104,"kogl":270,"asf":5,"y":-0.8} {"calls":104,"kogl":270,"asf":5,"y":-0.8}
+low-ps-winter-day-gl2 suho 550 m: 1.1 % [15 parov; 113 -> 115 ms] {"calls":113,"kogl":295,"asf":5,"y":-2.8} {"calls":113,"kogl":295,"asf":5,"y":-2.8}
+low-ps-winter-day-gl2 suho 1150 m: -0.6 % [15 parov; 139 -> 135 ms] {"calls":128,"kogl":340,"asf":5,"y":-0.7} {"calls":128,"kogl":340,"asf":5,"y":-0.7}
+low-ps-winter-day-gl2 dež 110 m: 4.6 % [15 parov; 109 -> 136 ms] {"calls":107,"kogl":289,"asf":4,"y":-0.8} {"calls":107,"kogl":289,"asf":4,"y":-0.8}
+low-ps-winter-day-gl2 dež 550 m: -1.1 % [15 parov; 125 -> 133 ms] {"calls":113,"kogl":297,"asf":5,"y":-2.8} {"calls":113,"kogl":297,"asf":5,"y":-2.8}
+low-ps-winter-day-gl2 dež 1150 m: -7.6 % [15 parov; 168 -> 163 ms] {"calls":129,"kogl":342,"asf":5,"y":-0.7} {"calls":129,"kogl":342,"asf":5,"y":-0.7}
+low-ps-winter-day-gl2 osn programov 80, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-winter-day-gl2 veja programov 76, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-low-1-summer-day-gl2.txt
+low-cs-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-cs-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-cs-summer-day-gl2 suho 110 m: -7.9 % [15 parov; 111 -> 107 ms] {"calls":103,"kogl":267,"asf":5,"y":-0.8} {"calls":103,"kogl":267,"asf":5,"y":-0.8}
+low-cs-summer-day-gl2 suho 550 m: -2.8 % [15 parov; 110 -> 108 ms] {"calls":115,"kogl":301,"asf":5,"y":-2.8} {"calls":115,"kogl":301,"asf":5,"y":-2.8}
+low-cs-summer-day-gl2 suho 1150 m: 0.4 % [15 parov; 122 -> 120 ms] {"calls":129,"kogl":318,"asf":5,"y":-0.7} {"calls":129,"kogl":318,"asf":5,"y":-0.7}
+low-cs-summer-day-gl2 dež 110 m: 0.2 % [15 parov; 107 -> 106 ms] {"calls":103,"kogl":288,"asf":4,"y":-0.8} {"calls":103,"kogl":288,"asf":4,"y":-0.8}
+low-cs-summer-day-gl2 dež 550 m: 0.4 % [15 parov; 112 -> 113 ms] {"calls":117,"kogl":308,"asf":5,"y":-2.8} {"calls":117,"kogl":308,"asf":5,"y":-2.8}
+low-cs-summer-day-gl2 dež 1150 m: 2.2 % [15 parov; 126 -> 126 ms] {"calls":131,"kogl":325,"asf":5,"y":-0.7} {"calls":131,"kogl":325,"asf":5,"y":-0.7}
+low-cs-summer-day-gl2 osn programov 107, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-cs-summer-day-gl2 veja programov 108, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-low-1-winter-day-gl2.txt
+low-cs-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-cs-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-cs-winter-day-gl2 suho 110 m: -0.6 % [15 parov; 113 -> 119 ms] {"calls":104,"kogl":270,"asf":5,"y":-0.8} {"calls":104,"kogl":270,"asf":5,"y":-0.8}
+low-cs-winter-day-gl2 suho 550 m: -3.6 % [15 parov; 112 -> 112 ms] {"calls":113,"kogl":295,"asf":5,"y":-2.8} {"calls":113,"kogl":295,"asf":5,"y":-2.8}
+low-cs-winter-day-gl2 suho 1150 m: 2.2 % [15 parov; 128 -> 126 ms] {"calls":128,"kogl":340,"asf":5,"y":-0.7} {"calls":128,"kogl":340,"asf":5,"y":-0.7}
+low-cs-winter-day-gl2 dež 110 m: -4.4 % [15 parov; 122 -> 111 ms] {"calls":107,"kogl":289,"asf":4,"y":-0.8} {"calls":107,"kogl":289,"asf":4,"y":-0.8}
+low-cs-winter-day-gl2 dež 550 m: 6.0 % [15 parov; 118 -> 132 ms] {"calls":113,"kogl":297,"asf":5,"y":-2.8} {"calls":113,"kogl":297,"asf":5,"y":-2.8}
+low-cs-winter-day-gl2 dež 1150 m: 4.0 % [15 parov; 137 -> 148 ms] {"calls":129,"kogl":342,"asf":5,"y":-0.7} {"calls":129,"kogl":342,"asf":5,"y":-0.7}
+low-cs-winter-day-gl2 osn programov 107, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-cs-winter-day-gl2 veja programov 107, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-med-0-summer-day-gl1.txt
+med-ps-summer-day-gl1 osn ["WebGLRenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl1 veja ["WebGLRenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl1 suho 110 m: 60.8 % [40 parov; 102 -> 160 ms] (po 15: 52.1 %) {"calls":131,"kogl":298,"asf":7,"y":-0.8} {"calls":131,"kogl":298,"asf":7,"y":-0.8}
+med-ps-summer-day-gl1 suho 550 m: 44.5 % [40 parov; 121 -> 170 ms] (po 15: 45.4 %) {"calls":130,"kogl":305,"asf":6,"y":-2.8} {"calls":130,"kogl":305,"asf":6,"y":-2.8}
+med-ps-summer-day-gl1 suho 1150 m: 32.9 % [40 parov; 132 -> 177 ms] (po 15: 29.1 %) {"calls":143,"kogl":322,"asf":6,"y":-0.7} {"calls":143,"kogl":322,"asf":6,"y":-0.7}
+med-ps-summer-day-gl1 dež 110 m: 58.0 % [40 parov; 103 -> 163 ms] (po 15: 55.9 %) {"calls":130,"kogl":303,"asf":6,"y":-0.8} {"calls":130,"kogl":303,"asf":6,"y":-0.8}
+med-ps-summer-day-gl1 dež 550 m: 41.4 % [40 parov; 120 -> 170 ms] (po 15: 40.1 %) {"calls":130,"kogl":310,"asf":6,"y":-2.8} {"calls":130,"kogl":310,"asf":6,"y":-2.8}
+med-ps-summer-day-gl1 dež 1150 m: 31.1 % [40 parov; 133 -> 173 ms] (po 15: 25.6 %) {"calls":145,"kogl":328,"asf":6,"y":-0.7} {"calls":145,"kogl":328,"asf":6,"y":-0.7}
+med-ps-summer-day-gl1 osn programov 84, neprevedenih 1 (Sosnova 1), glError 1282, napake strani 1 |ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ 
+med-ps-summer-day-gl1 veja programov 81, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-med-0-summer-day-gl2.txt
+med-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl2 suho 110 m: 0.2 % [15 parov; 167 -> 169 ms] {"calls":136,"kogl":306,"asf":7,"y":-0.8} {"calls":136,"kogl":306,"asf":7,"y":-0.8}
+med-ps-summer-day-gl2 suho 550 m: -0.1 % [15 parov; 173 -> 172 ms] {"calls":136,"kogl":320,"asf":6,"y":-2.8} {"calls":136,"kogl":320,"asf":6,"y":-2.8}
+med-ps-summer-day-gl2 suho 1150 m: 0.2 % [15 parov; 172 -> 174 ms] {"calls":150,"kogl":334,"asf":6,"y":-0.7} {"calls":150,"kogl":334,"asf":6,"y":-0.7}
+med-ps-summer-day-gl2 dež 110 m: 0.9 % [15 parov; 168 -> 168 ms] {"calls":135,"kogl":311,"asf":6,"y":-0.8} {"calls":135,"kogl":311,"asf":6,"y":-0.8}
+med-ps-summer-day-gl2 dež 550 m: 2.4 % [15 parov; 166 -> 176 ms] {"calls":136,"kogl":324,"asf":6,"y":-2.8} {"calls":136,"kogl":324,"asf":6,"y":-2.8}
+med-ps-summer-day-gl2 dež 1150 m: 0.1 % [15 parov; 174 -> 176 ms] {"calls":152,"kogl":340,"asf":6,"y":-0.7} {"calls":152,"kogl":340,"asf":6,"y":-0.7}
+med-ps-summer-day-gl2 osn programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-summer-day-gl2 veja programov 81, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-med-0-summer-night-gl2.txt
+med-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl2 suho 110 m: 0.0 % [15 parov; 178 -> 180 ms] {"calls":128,"kogl":299,"asf":7,"y":-0.8} {"calls":128,"kogl":299,"asf":7,"y":-0.8}
+med-ps-summer-night-gl2 suho 550 m: -5.8 % [15 parov; 188 -> 178 ms] {"calls":131,"kogl":304,"asf":6,"y":-2.8} {"calls":131,"kogl":304,"asf":6,"y":-2.8}
+med-ps-summer-night-gl2 suho 1150 m: -0.6 % [15 parov; 189 -> 188 ms] {"calls":174,"kogl":373,"asf":6,"y":-0.7} {"calls":174,"kogl":373,"asf":6,"y":-0.7}
+med-ps-summer-night-gl2 dež 110 m: -4.5 % [15 parov; 176 -> 172 ms] {"calls":127,"kogl":304,"asf":6,"y":-0.8} {"calls":127,"kogl":304,"asf":6,"y":-0.8}
+med-ps-summer-night-gl2 dež 550 m: 3.4 % [15 parov; 171 -> 176 ms] {"calls":131,"kogl":308,"asf":6,"y":-2.8} {"calls":131,"kogl":308,"asf":6,"y":-2.8}
+med-ps-summer-night-gl2 dež 1150 m: 0.7 % [15 parov; 190 -> 186 ms] {"calls":176,"kogl":379,"asf":6,"y":-0.7} {"calls":176,"kogl":379,"asf":6,"y":-0.7}
+med-ps-summer-night-gl2 osn programov 86, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-summer-night-gl2 veja programov 86, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== t-med-0-winter-day-gl2.txt
+med-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","med","winter","day",1692,"844x390"]
+med-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","med","winter","day",1692,"844x390"]
+med-ps-winter-day-gl2 suho 110 m: 0.7 % [15 parov; 152 -> 151 ms] {"calls":129,"kogl":294,"asf":7,"y":-0.8} {"calls":129,"kogl":294,"asf":7,"y":-0.8}
+med-ps-winter-day-gl2 suho 550 m: 0.3 % [15 parov; 152 -> 152 ms] {"calls":133,"kogl":297,"asf":6,"y":-2.8} {"calls":133,"kogl":297,"asf":6,"y":-2.8}
+med-ps-winter-day-gl2 suho 1150 m: -1.0 % [15 parov; 163 -> 162 ms] {"calls":159,"kogl":369,"asf":6,"y":-0.7} {"calls":159,"kogl":369,"asf":6,"y":-0.7}
+med-ps-winter-day-gl2 dež 110 m: -0.1 % [15 parov; 149 -> 149 ms] {"calls":127,"kogl":295,"asf":6,"y":-0.8} {"calls":127,"kogl":295,"asf":6,"y":-0.8}
+med-ps-winter-day-gl2 dež 550 m: 0.3 % [15 parov; 149 -> 150 ms] {"calls":132,"kogl":298,"asf":6,"y":-2.8} {"calls":132,"kogl":298,"asf":6,"y":-2.8}
+med-ps-winter-day-gl2 dež 1150 m: 0.1 % [15 parov; 163 -> 162 ms] {"calls":160,"kogl":371,"asf":6,"y":-0.7} {"calls":160,"kogl":371,"asf":6,"y":-0.7}
+med-ps-winter-day-gl2 osn programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-winter-day-gl2 veja programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== gl1-high.txt
+high-ps-summer-day-gl1 osn ["WebGLRenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl1 veja ["WebGLRenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl1 suho 110 m: {"calls":107,"kogl":263,"asf":0,"y":-0.8} {"calls":107,"kogl":263,"asf":0,"y":-0.8}
+high-ps-summer-day-gl1 suho 550 m: {"calls":122,"kogl":282,"asf":0,"y":-2.8} {"calls":122,"kogl":282,"asf":0,"y":-2.8}
+high-ps-summer-day-gl1 suho 1150 m: {"calls":154,"kogl":334,"asf":0,"y":-0.7} {"calls":154,"kogl":334,"asf":0,"y":-0.7}
+high-ps-summer-day-gl1 dež 110 m: {"calls":109,"kogl":284,"asf":0,"y":-0.8} {"calls":109,"kogl":284,"asf":0,"y":-0.8}
+high-ps-summer-day-gl1 dež 550 m: {"calls":122,"kogl":286,"asf":0,"y":-2.8} {"calls":122,"kogl":286,"asf":0,"y":-2.8}
+high-ps-summer-day-gl1 dež 1150 m: {"calls":156,"kogl":340,"asf":0,"y":-0.7} {"calls":156,"kogl":340,"asf":0,"y":-0.7}
+high-ps-summer-day-gl1 osn programov 84, neprevedenih 1 (Sosnova 1), glError 1282, napake strani 1 |ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ 
+high-ps-summer-day-gl1 veja programov 87, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== c-low.txt
+low-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+osn {"vseh":20,"L":[[8,104.23054504394531,-0.8901593685150146,-70.83232116699219,6909,true,false],[14,24,-1.0105676651000977,-132,2698,true,false],[15,131.48594665527344,-0.4244639277458191,-52.21953582763672,553,true,false],[25,-63,-1.3603644371032715,-89,7118,true,false],[37,-48,-1.3543767929077148,-111.22981262207031,325,true,false]]}
+veja {"vseh":20,"L":[[8,104.23054504394531,-0.8901593685150146,-70.83232116699219,6909,true,false],[14,24,-1.0105676651000977,-132,2698,true,false],[15,131.48594665527344,-0.4244639277458191,-52.21953582763672,553,true,false],[25,-63,-1.3603644371032715,-89,7118,true,false],[37,-48,-1.3543767929077148,-111.22981262207031,325,true,false]]}
+osn 0 izrisanih mrež asfalta 3 [8,104.23054504394531,-0.8901593685150146,-70.83232116699219,6909,true,false]
+veja 0 izrisanih mrež asfalta 3 [8,104.23054504394531,-0.8901593685150146,-70.83232116699219,6909,true,false]
+osn 1 izrisanih mrež asfalta 8 [25,-63,-1.3603644371032715,-89,7118,true,false]
+veja 1 izrisanih mrež asfalta 8 [25,-63,-1.3603644371032715,-89,7118,true,false]
+osn 2 izrisanih mrež asfalta 5 [77,-340.26617431640625,1.285095453262329,-29.08005142211914,2630,true,false]
+veja 2 izrisanih mrež asfalta 5 [77,-340.26617431640625,1.285095453262329,-29.08005142211914,2630,true,false]
+osn 3 izrisanih mrež asfalta 6 [169,-334.3779296875,3.1126179695129395,144.4899139404297,682,true,false]
+veja 3 izrisanih mrež asfalta 6 [169,-334.3779296875,3.1126179695129395,144.4899139404297,682,true,false]
+low-ps-summer-day-gl2 osn programov 79, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-day-gl2 veja programov 78, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+K
+
+== o-high-0-summer-day-gl2.txt
+high-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","high","summer","day",1692,"844x390"]
+high-ps-summer-day-gl2 suho 110 m: {"calls":116,"kogl":274,"asf":7,"y":-0.8} {"calls":116,"kogl":274,"asf":7,"y":-0.8}
+high-ps-summer-day-gl2 suho 550 m: {"calls":133,"kogl":299,"asf":6,"y":-2.8} {"calls":133,"kogl":299,"asf":6,"y":-2.8}
+high-ps-summer-day-gl2 suho 1150 m: {"calls":165,"kogl":348,"asf":6,"y":-0.7} {"calls":165,"kogl":348,"asf":6,"y":-0.7}
+high-ps-summer-day-gl2 dež 110 m: {"calls":118,"kogl":294,"asf":6,"y":-0.8} {"calls":118,"kogl":294,"asf":6,"y":-0.8}
+high-ps-summer-day-gl2 dež 550 m: {"calls":133,"kogl":303,"asf":6,"y":-2.8} {"calls":133,"kogl":303,"asf":6,"y":-2.8}
+high-ps-summer-day-gl2 dež 1150 m: {"calls":167,"kogl":353,"asf":6,"y":-0.7} {"calls":167,"kogl":353,"asf":6,"y":-0.7}
+high-ps-summer-day-gl2 osn programov 84, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-summer-day-gl2 veja programov 84, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-high-0-summer-night-gl2.txt
+high-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","high","summer","night",1692,"844x390"]
+high-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","high","summer","night",1692,"844x390"]
+high-ps-summer-night-gl2 suho 110 m: {"calls":122,"kogl":283,"asf":7,"y":-0.8} {"calls":122,"kogl":283,"asf":7,"y":-0.8}
+high-ps-summer-night-gl2 suho 550 m: {"calls":139,"kogl":306,"asf":6,"y":-2.8} {"calls":139,"kogl":306,"asf":6,"y":-2.8}
+high-ps-summer-night-gl2 suho 1150 m: {"calls":215,"kogl":402,"asf":6,"y":-0.7} {"calls":215,"kogl":402,"asf":6,"y":-0.7}
+high-ps-summer-night-gl2 dež 110 m: {"calls":121,"kogl":288,"asf":6,"y":-0.8} {"calls":121,"kogl":288,"asf":6,"y":-0.8}
+high-ps-summer-night-gl2 dež 550 m: {"calls":139,"kogl":311,"asf":6,"y":-2.8} {"calls":139,"kogl":311,"asf":6,"y":-2.8}
+high-ps-summer-night-gl2 dež 1150 m: {"calls":217,"kogl":408,"asf":6,"y":-0.7} {"calls":217,"kogl":408,"asf":6,"y":-0.7}
+high-ps-summer-night-gl2 osn programov 87, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-summer-night-gl2 veja programov 87, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-high-0-winter-day-gl1.txt
+high-ps-winter-day-gl1 osn ["WebGLRenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl1 veja ["WebGLRenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl1 suho 110 m: {"calls":109,"kogl":267,"asf":7,"y":-0.8} {"calls":109,"kogl":267,"asf":7,"y":-0.8}
+high-ps-winter-day-gl1 suho 550 m: {"calls":118,"kogl":275,"asf":6,"y":-2.8} {"calls":118,"kogl":275,"asf":6,"y":-2.8}
+high-ps-winter-day-gl1 suho 1150 m: {"calls":152,"kogl":350,"asf":6,"y":-0.7} {"calls":152,"kogl":350,"asf":6,"y":-0.7}
+high-ps-winter-day-gl1 dež 110 m: {"calls":113,"kogl":285,"asf":6,"y":-0.8} {"calls":113,"kogl":285,"asf":6,"y":-0.8}
+high-ps-winter-day-gl1 dež 550 m: {"calls":119,"kogl":276,"asf":6,"y":-2.8} {"calls":119,"kogl":276,"asf":6,"y":-2.8}
+high-ps-winter-day-gl1 dež 1150 m: {"calls":153,"kogl":352,"asf":6,"y":-0.7} {"calls":153,"kogl":352,"asf":6,"y":-0.7}
+high-ps-winter-day-gl1 osn programov 84, neprevedenih 1 (Sosnova 1), glError 1282, napake strani 1 |ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ 
+high-ps-winter-day-gl1 veja programov 84, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-high-0-winter-day-gl2.txt
+high-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","high","winter","day",1692,"844x390"]
+high-ps-winter-day-gl2 suho 110 m: {"calls":118,"kogl":277,"asf":7,"y":-0.8} {"calls":118,"kogl":277,"asf":7,"y":-0.8}
+high-ps-winter-day-gl2 suho 550 m: {"calls":129,"kogl":292,"asf":6,"y":-2.8} {"calls":129,"kogl":292,"asf":6,"y":-2.8}
+high-ps-winter-day-gl2 suho 1150 m: {"calls":163,"kogl":364,"asf":6,"y":-0.7} {"calls":163,"kogl":364,"asf":6,"y":-0.7}
+high-ps-winter-day-gl2 dež 110 m: {"calls":122,"kogl":295,"asf":6,"y":-0.8} {"calls":122,"kogl":295,"asf":6,"y":-0.8}
+high-ps-winter-day-gl2 dež 550 m: {"calls":130,"kogl":293,"asf":6,"y":-2.8} {"calls":130,"kogl":293,"asf":6,"y":-2.8}
+high-ps-winter-day-gl2 dež 1150 m: {"calls":164,"kogl":366,"asf":6,"y":-0.7} {"calls":164,"kogl":366,"asf":6,"y":-0.7}
+high-ps-winter-day-gl2 osn programov 83, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+high-ps-winter-day-gl2 veja programov 88, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-0-summer-day-gl1.txt
+low-ps-summer-day-gl1 osn ["WebGLRenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl1 veja ["WebGLRenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl1 suho 110 m: {"calls":98,"kogl":259,"asf":5,"y":-0.8} {"calls":98,"kogl":259,"asf":5,"y":-0.8}
+low-ps-summer-day-gl1 suho 550 m: {"calls":109,"kogl":287,"asf":5,"y":-2.8} {"calls":109,"kogl":287,"asf":5,"y":-2.8}
+low-ps-summer-day-gl1 suho 1150 m: {"calls":122,"kogl":306,"asf":5,"y":-0.7} {"calls":122,"kogl":306,"asf":5,"y":-0.7}
+low-ps-summer-day-gl1 dež 110 m: {"calls":98,"kogl":280,"asf":4,"y":-0.8} {"calls":98,"kogl":280,"asf":4,"y":-0.8}
+low-ps-summer-day-gl1 dež 550 m: {"calls":111,"kogl":293,"asf":5,"y":-2.8} {"calls":111,"kogl":293,"asf":5,"y":-2.8}
+low-ps-summer-day-gl1 dež 1150 m: {"calls":124,"kogl":313,"asf":5,"y":-0.7} {"calls":124,"kogl":313,"asf":5,"y":-0.7}
+low-ps-summer-day-gl1 osn programov 77, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-day-gl1 veja programov 81, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-0-summer-day-gl2.txt
+low-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-ps-summer-day-gl2 suho 110 m: {"calls":103,"kogl":267,"asf":5,"y":-0.8} {"calls":103,"kogl":267,"asf":5,"y":-0.8}
+low-ps-summer-day-gl2 suho 550 m: {"calls":115,"kogl":301,"asf":5,"y":-2.8} {"calls":115,"kogl":301,"asf":5,"y":-2.8}
+low-ps-summer-day-gl2 suho 1150 m: {"calls":129,"kogl":318,"asf":5,"y":-0.7} {"calls":129,"kogl":318,"asf":5,"y":-0.7}
+low-ps-summer-day-gl2 dež 110 m: {"calls":103,"kogl":288,"asf":4,"y":-0.8} {"calls":103,"kogl":288,"asf":4,"y":-0.8}
+low-ps-summer-day-gl2 dež 550 m: {"calls":117,"kogl":308,"asf":5,"y":-2.8} {"calls":117,"kogl":308,"asf":5,"y":-2.8}
+low-ps-summer-day-gl2 dež 1150 m: {"calls":131,"kogl":325,"asf":5,"y":-0.7} {"calls":131,"kogl":325,"asf":5,"y":-0.7}
+low-ps-summer-day-gl2 osn programov 78, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-day-gl2 veja programov 78, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-0-summer-night-gl2.txt
+low-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","night",1692,"844x390"]
+low-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","night",1692,"844x390"]
+low-ps-summer-night-gl2 suho 110 m: {"calls":103,"kogl":275,"asf":5,"y":-0.8} {"calls":103,"kogl":275,"asf":5,"y":-0.8}
+low-ps-summer-night-gl2 suho 550 m: {"calls":118,"kogl":310,"asf":5,"y":-2.8} {"calls":118,"kogl":310,"asf":5,"y":-2.8}
+low-ps-summer-night-gl2 suho 1150 m: {"calls":144,"kogl":360,"asf":5,"y":-0.7} {"calls":144,"kogl":360,"asf":5,"y":-0.7}
+low-ps-summer-night-gl2 dež 110 m: {"calls":102,"kogl":281,"asf":4,"y":-0.8} {"calls":102,"kogl":281,"asf":4,"y":-0.8}
+low-ps-summer-night-gl2 dež 550 m: {"calls":118,"kogl":315,"asf":5,"y":-2.8} {"calls":118,"kogl":315,"asf":5,"y":-2.8}
+low-ps-summer-night-gl2 dež 1150 m: {"calls":146,"kogl":366,"asf":5,"y":-0.7} {"calls":146,"kogl":366,"asf":5,"y":-0.7}
+low-ps-summer-night-gl2 osn programov 83, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-summer-night-gl2 veja programov 80, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-0-winter-day-gl2.txt
+low-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-ps-winter-day-gl2 suho 110 m: {"calls":104,"kogl":270,"asf":5,"y":-0.8} {"calls":104,"kogl":270,"asf":5,"y":-0.8}
+low-ps-winter-day-gl2 suho 550 m: {"calls":113,"kogl":295,"asf":5,"y":-2.8} {"calls":113,"kogl":295,"asf":5,"y":-2.8}
+low-ps-winter-day-gl2 suho 1150 m: {"calls":128,"kogl":340,"asf":5,"y":-0.7} {"calls":128,"kogl":340,"asf":5,"y":-0.7}
+low-ps-winter-day-gl2 dež 110 m: {"calls":107,"kogl":289,"asf":4,"y":-0.8} {"calls":107,"kogl":289,"asf":4,"y":-0.8}
+low-ps-winter-day-gl2 dež 550 m: {"calls":113,"kogl":297,"asf":5,"y":-2.8} {"calls":113,"kogl":297,"asf":5,"y":-2.8}
+low-ps-winter-day-gl2 dež 1150 m: {"calls":129,"kogl":342,"asf":5,"y":-0.7} {"calls":129,"kogl":342,"asf":5,"y":-0.7}
+low-ps-winter-day-gl2 osn programov 77, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-ps-winter-day-gl2 veja programov 79, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-1-summer-day-gl2.txt
+low-cs-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-cs-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","summer","day",1692,"844x390"]
+low-cs-summer-day-gl2 suho 110 m: {"calls":103,"kogl":267,"asf":5,"y":-0.8} {"calls":103,"kogl":267,"asf":5,"y":-0.8}
+low-cs-summer-day-gl2 suho 550 m: {"calls":115,"kogl":301,"asf":5,"y":-2.8} {"calls":115,"kogl":301,"asf":5,"y":-2.8}
+low-cs-summer-day-gl2 suho 1150 m: {"calls":129,"kogl":318,"asf":5,"y":-0.7} {"calls":129,"kogl":318,"asf":5,"y":-0.7}
+low-cs-summer-day-gl2 dež 110 m: {"calls":103,"kogl":288,"asf":4,"y":-0.8} {"calls":103,"kogl":288,"asf":4,"y":-0.8}
+low-cs-summer-day-gl2 dež 550 m: {"calls":117,"kogl":308,"asf":5,"y":-2.8} {"calls":117,"kogl":308,"asf":5,"y":-2.8}
+low-cs-summer-day-gl2 dež 1150 m: {"calls":131,"kogl":325,"asf":5,"y":-0.7} {"calls":131,"kogl":325,"asf":5,"y":-0.7}
+low-cs-summer-day-gl2 osn programov 109, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-cs-summer-day-gl2 veja programov 109, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-low-1-winter-day-gl2.txt
+low-cs-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-cs-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","low","winter","day",1692,"844x390"]
+low-cs-winter-day-gl2 suho 110 m: {"calls":104,"kogl":270,"asf":5,"y":-0.8} {"calls":104,"kogl":270,"asf":5,"y":-0.8}
+low-cs-winter-day-gl2 suho 550 m: {"calls":113,"kogl":295,"asf":5,"y":-2.8} {"calls":113,"kogl":295,"asf":5,"y":-2.8}
+low-cs-winter-day-gl2 suho 1150 m: {"calls":128,"kogl":340,"asf":5,"y":-0.7} {"calls":128,"kogl":340,"asf":5,"y":-0.7}
+low-cs-winter-day-gl2 dež 110 m: {"calls":107,"kogl":289,"asf":4,"y":-0.8} {"calls":107,"kogl":289,"asf":4,"y":-0.8}
+low-cs-winter-day-gl2 dež 550 m: {"calls":113,"kogl":297,"asf":5,"y":-2.8} {"calls":113,"kogl":297,"asf":5,"y":-2.8}
+low-cs-winter-day-gl2 dež 1150 m: {"calls":129,"kogl":342,"asf":5,"y":-0.7} {"calls":129,"kogl":342,"asf":5,"y":-0.7}
+low-cs-winter-day-gl2 osn programov 111, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+low-cs-winter-day-gl2 veja programov 110, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-med-0-summer-day-gl1.txt
+med-ps-summer-day-gl1 osn ["WebGLRenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl1 veja ["WebGLRenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl1 suho 110 m: {"calls":131,"kogl":298,"asf":7,"y":-0.8} {"calls":131,"kogl":298,"asf":7,"y":-0.8}
+med-ps-summer-day-gl1 suho 550 m: {"calls":130,"kogl":305,"asf":6,"y":-2.8} {"calls":130,"kogl":305,"asf":6,"y":-2.8}
+med-ps-summer-day-gl1 suho 1150 m: {"calls":143,"kogl":322,"asf":6,"y":-0.7} {"calls":143,"kogl":322,"asf":6,"y":-0.7}
+med-ps-summer-day-gl1 dež 110 m: {"calls":130,"kogl":303,"asf":6,"y":-0.8} {"calls":130,"kogl":303,"asf":6,"y":-0.8}
+med-ps-summer-day-gl1 dež 550 m: {"calls":130,"kogl":310,"asf":6,"y":-2.8} {"calls":130,"kogl":310,"asf":6,"y":-2.8}
+med-ps-summer-day-gl1 dež 1150 m: {"calls":145,"kogl":328,"asf":6,"y":-0.7} {"calls":145,"kogl":328,"asf":6,"y":-0.7}
+med-ps-summer-day-gl1 osn programov 82, neprevedenih 1 (Sosnova 1), glError 1282, napake strani 1 |ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ 
+med-ps-summer-day-gl1 veja programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-med-0-summer-day-gl2.txt
+med-ps-summer-day-gl2 osn ["WebGL2RenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl2 veja ["WebGL2RenderingContext","sosnova","med","summer","day",1692,"844x390"]
+med-ps-summer-day-gl2 suho 110 m: {"calls":136,"kogl":306,"asf":7,"y":-0.8} {"calls":136,"kogl":306,"asf":7,"y":-0.8}
+med-ps-summer-day-gl2 suho 550 m: {"calls":136,"kogl":320,"asf":6,"y":-2.8} {"calls":136,"kogl":320,"asf":6,"y":-2.8}
+med-ps-summer-day-gl2 suho 1150 m: {"calls":150,"kogl":334,"asf":6,"y":-0.7} {"calls":150,"kogl":334,"asf":6,"y":-0.7}
+med-ps-summer-day-gl2 dež 110 m: {"calls":135,"kogl":311,"asf":6,"y":-0.8} {"calls":135,"kogl":311,"asf":6,"y":-0.8}
+med-ps-summer-day-gl2 dež 550 m: {"calls":136,"kogl":324,"asf":6,"y":-2.8} {"calls":136,"kogl":324,"asf":6,"y":-2.8}
+med-ps-summer-day-gl2 dež 1150 m: {"calls":152,"kogl":340,"asf":6,"y":-0.7} {"calls":152,"kogl":340,"asf":6,"y":-0.7}
+med-ps-summer-day-gl2 osn programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-summer-day-gl2 veja programov 83, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-med-0-summer-night-gl1.txt
+med-ps-summer-night-gl1 osn ["WebGLRenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl1 veja ["WebGLRenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl1 suho 110 m: {"calls":121,"kogl":285,"asf":7,"y":-0.8} {"calls":121,"kogl":285,"asf":7,"y":-0.8}
+med-ps-summer-night-gl1 suho 550 m: {"calls":123,"kogl":284,"asf":6,"y":-2.8} {"calls":123,"kogl":284,"asf":6,"y":-2.8}
+med-ps-summer-night-gl1 suho 1150 m: {"calls":165,"kogl":356,"asf":6,"y":-0.7} {"calls":165,"kogl":356,"asf":6,"y":-0.7}
+med-ps-summer-night-gl1 dež 110 m: {"calls":120,"kogl":290,"asf":6,"y":-0.8} {"calls":120,"kogl":290,"asf":6,"y":-0.8}
+med-ps-summer-night-gl1 dež 550 m: {"calls":123,"kogl":288,"asf":6,"y":-2.8} {"calls":123,"kogl":288,"asf":6,"y":-2.8}
+med-ps-summer-night-gl1 dež 1150 m: {"calls":167,"kogl":362,"asf":6,"y":-0.7} {"calls":167,"kogl":362,"asf":6,"y":-0.7}
+med-ps-summer-night-gl1 osn programov 86, neprevedenih 1 (Sosnova 1), glError 1282, napake strani 1 |ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ERROR: 0:997: 'GL_OES_standard_derivatives' : extension is disabled
+ 
+med-ps-summer-night-gl1 veja programov 86, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-med-0-summer-night-gl2.txt
+med-ps-summer-night-gl2 osn ["WebGL2RenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl2 veja ["WebGL2RenderingContext","sosnova","med","summer","night",1692,"844x390"]
+med-ps-summer-night-gl2 suho 110 m: {"calls":128,"kogl":299,"asf":7,"y":-0.8} {"calls":128,"kogl":299,"asf":7,"y":-0.8}
+med-ps-summer-night-gl2 suho 550 m: {"calls":131,"kogl":304,"asf":6,"y":-2.8} {"calls":131,"kogl":304,"asf":6,"y":-2.8}
+med-ps-summer-night-gl2 suho 1150 m: {"calls":174,"kogl":373,"asf":6,"y":-0.7} {"calls":174,"kogl":373,"asf":6,"y":-0.7}
+med-ps-summer-night-gl2 dež 110 m: {"calls":127,"kogl":304,"asf":6,"y":-0.8} {"calls":127,"kogl":304,"asf":6,"y":-0.8}
+med-ps-summer-night-gl2 dež 550 m: {"calls":131,"kogl":308,"asf":6,"y":-2.8} {"calls":131,"kogl":308,"asf":6,"y":-2.8}
+med-ps-summer-night-gl2 dež 1150 m: {"calls":176,"kogl":379,"asf":6,"y":-0.7} {"calls":176,"kogl":379,"asf":6,"y":-0.7}
+med-ps-summer-night-gl2 osn programov 86, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-summer-night-gl2 veja programov 85, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+
+== o-med-0-winter-day-gl2.txt
+med-ps-winter-day-gl2 osn ["WebGL2RenderingContext","sosnova","med","winter","day",1692,"844x390"]
+med-ps-winter-day-gl2 veja ["WebGL2RenderingContext","sosnova","med","winter","day",1692,"844x390"]
+med-ps-winter-day-gl2 suho 110 m: {"calls":129,"kogl":294,"asf":7,"y":-0.8} {"calls":129,"kogl":294,"asf":7,"y":-0.8}
+med-ps-winter-day-gl2 suho 550 m: {"calls":133,"kogl":297,"asf":6,"y":-2.8} {"calls":133,"kogl":297,"asf":6,"y":-2.8}
+med-ps-winter-day-gl2 suho 1150 m: {"calls":159,"kogl":369,"asf":6,"y":-0.7} {"calls":159,"kogl":369,"asf":6,"y":-0.7}
+med-ps-winter-day-gl2 dež 110 m: {"calls":127,"kogl":295,"asf":6,"y":-0.8} {"calls":127,"kogl":295,"asf":6,"y":-0.8}
+med-ps-winter-day-gl2 dež 550 m: {"calls":132,"kogl":298,"asf":6,"y":-2.8} {"calls":132,"kogl":298,"asf":6,"y":-2.8}
+med-ps-winter-day-gl2 dež 1150 m: {"calls":160,"kogl":371,"asf":6,"y":-0.7} {"calls":160,"kogl":371,"asf":6,"y":-0.7}
+med-ps-winter-day-gl2 osn programov 85, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
+med-ps-winter-day-gl2 veja programov 82, neprevedenih 0 (Sosnova 0), glError 0, napake strani 0  
