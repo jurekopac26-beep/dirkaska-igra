@@ -3452,7 +3452,7 @@ Deblo se pogrezne v nos natanko toliko, kolikor je pločevina na tistem mestu zm
 
 **Iskre ob drsenju** (`js/render.js`, `dragSparks`, iskre ob ograji): viseči odbijač, golo pesto po izgubljenem kolesu, streha na cesti in bok ob ograji puščajo nizke tanke črtice namesto okroglih pik.
 
-**Gube na pokrovu motorja** (`js/render.js`, `X_RIP`, `xRip` v `xCrush`; samo škoda »Podrobne«). Ko se nos zmečka, se pokrov naguba prek svoje širine; gube so višje in gostejše, kolikor bolj je nos zmečkan, in poševne, če je bil udarec poševen. Pri privzeti razdalji kamere »srednje« so gube na svetlem in modrem avtu jasno vidne po T-trku pri 70 km/h, po naletu pri 90 v 45 km/h pa zmerno. Nespremenjeno: konec avta gre do 70 % škode noter največ 0,3 m in pokrov se ne raztrga (odločitev 14. 12.); kamera je ista; število trikotnikov je isto. Stranski učinek: ravna startna številka na pokrovu izgine prej, ker jo staro pravilo skrije, ko je pregib pod njo globlji od 6 cm.
+**Gube na pokrovu motorja** (`js/render.js`, `X_RIP`, `xRip` v `xCrush`; samo škoda »Podrobne«). Ko se nos zmečka, se pokrov naguba prek svoje širine; gube so višje in gostejše, kolikor bolj je nos zmečkan, in poševne, če je bil udarec poševen. Pri privzeti razdalji kamere »srednje« so gube na svetlem in modrem avtu jasno vidne po T-trku pri 70 km/h, po naletu pri 90 v 45 km/h pa zmerno. Nespremenjeno: konec avta gre do 70 % škode noter največ 0,3 m in pokrov se ne raztrga (odločitev 14. 12.); kamera je ista; število trikotnikov je isto. Startna številka na pokrovu je nalepka in se naguba z njim (`numLay`): prej je bila ravna ploščica 12 mm nad pločevino, ki se je potopila pod gube ali jo je staro pravilo skrilo (GAD po naletu s 25 m/s: vidnih 6 od 49 točk številke, zdaj 49). Ob popravilu se zravna s pločevino; risanje je še vedno en klic, do okoli 160 trikotnikov na zmečkan avto.
 
 **Ležeči deli** (`js/core.js`, `DEB_SHV`, `debShove`). Prosto gibanje odpadlih delov je že skladno z navodilom 10. 11. in je ostalo. Del, ki je že ležal, se ob prevozu prej ni premaknil; zdaj ga kolo odrine po masi in po hitrosti. Pri 120 km/h: ogledalo 3,5 m, blatnik 2,9 m, sprednji odbijač 2,5 m, pokrov prtljažnika 1,9 m, pokrov motorja 1,4 m, lahko kolo 4,0 m, težko kolo 2,5 m; obmiruje po 0,6–1,4 s. Izguba hitrosti in poskok avta ob prevozu sta ista kot prej.
 
@@ -3486,7 +3486,14 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 
 **Tresljaj kamere in število zvokov** (samo izmerjeno). Moč tresljaja sledi moči udarca: 0,24 pri lahkem dotiku, 0,5–0,7 pri bočnih, 0,98 pri naletu 90 v 45, 1,2 (zgornja meja) pri čelnem 60. En dotik daje zdaj manj ponovljenih zvokov in tresljajev: `bok-19` 7/2 → 2/1, `bok-27` 5/4 → 3/1 (tresenje 0,65 → 0,20 s), `bok-31` 6/1 → 3/1, `drgnjenje-12` 7/1 → 2/1, `bok-zadaj-20` 3/2 → 2/1. Traja 0,08–0,40 s. Privzeto ostane izklopljen; stikalo v nastavitvah že obstaja.
 
-**Toga karoserija dirkalnikov.** Formula in LM nimata zapisa stisnjene pločevine, meja prekrivanja med trkom pa je bila enaka kot pri običajnih avtih (0,6 m na par). Zdaj se vsak tak avto vda za 18 cm manj (`D_TOG` v `js/trki/stik.js`): dva dirkalnika največ 24 cm, dirkalnik in običajen avto 42 cm. Od zadaj pri 95 km/h razlike 56 → 23 cm (M4 6), v bok pri 80 km/h 58 → 23 cm, na koncu 0–2 cm. Običajni avti in kup avtov ostanejo do zadnje številke enaki. Poskušeno in opuščeno: hitrejše razmikanje nad 18 cm (nad 20 cm je bilo 4,65 → 3,95 s, a za 20–40 % več nenadnih sunkov smeri).
+**Toga karoserija dirkalnikov.** Formula in LM nimata zapisa stisnjene pločevine, meja prekrivanja med trkom pa je bila enaka kot pri običajnih avtih (0,6 m na par). Zdaj se vsak tak avto vda za 18 cm manj (`D_TOG` v `js/trki/stik.js`): dva dirkalnika največ 24 cm, dirkalnik in običajen avto 42 cm. Od zadaj pri 95 km/h razlike 56 → 23 cm (M4 0), v bok pri 80 km/h 58 → 23 cm, na koncu 0–2 cm. Običajni avti in kup avtov ostanejo do zadnje številke enaki. Poskušeno in opuščeno: hitrejše razmikanje nad 18 cm (nekaj manj prekrivanja, a za 20–40 % več nenadnih sunkov smeri).
+
+**Poškodbe in vožnja** (samo izmerjeno; koda vpliva – vlečenje v stran, moč, oprijem, opletanje kolesa – je ista kot
+v M4). Isti trk v M4 in M5, nato vsak od obeh avtov s svojo poškodbo sam po ravnem: 3 s pri 100 km/h brez krmila, 5 s
+polnega plina od 60 km/h in lok pri 100 km/h, vse v primerjavi z nepoškodovanim. 11 trkov, 22 avtov: poškodba enaka ali
+malo manjša (v zadnji vogal 2,5 → 2,0 %), vpliv enak na 1 cm, 0,1 km/h in 0,1 %. Najmočnejši je čelni trk 60/60 z
+zamikom (poškodba 7,2 %): 35 cm v stran na 83 m, 0,7 km/h manj po 5 s, 1,7 % slabše v loku. Močnejšega vpliva ne
+predlagam: poškodbe se v dirki seštevajo, avto z več trki že zdaj vleče v stran.
 
 **20 dirk** (20 prog, 13–21 avtov, med njimi formula, LM, tovornjak, cisterna in težka vozila; 120 s vsaka, isto seme; brez avtov v boksih, po koncu dirke in 0,5 s po reševanju):
 
@@ -3501,6 +3508,8 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 
 Prekrivanje nad 20 cm je vedno del močnega trka in mine v 0,1–0,2 s.
 
+Pregled na slikah: vseh 20 prog tudi v igri v brskalniku (14 tekmecev, 40 s, igralčev avto vozi sam; do pet dotikov na progo, skupaj 63, najmočnejši 42 m/s, vsak na štirih slikah 0,05–1,2 s po dotiku). Avti ne tičijo drug v drugem, ne odskočijo in se ne zavrtijo brez razloga; po močnem trku gresta oba nekaj časa skupaj, pogosto naravnost z ovinka. Cisterne in vlečna vozila se naslonijo in peljejo naprej.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3510,7 +3519,6 @@ Prekrivanje nad 20 cm je vedno del močnega trka in mine v 0,1–0,2 s.
 - Po treh bočnih dotikih ostane 2–6 cm prekrivanja, dokler avta ne gresta narazen; na slikah ni vidno.
 - Narisane gume ob progi se ob trku ne vdajo (v resnici 1–2,5 m); računsko se avto v njih ustavi mehkeje.
 - Avto odide od jeklene ograje pod 2,7–3,0° (v resnici 5–20°): plitvo, a verjetno.
-- Startna številka na pokrovu motorja izgine prej kot prej (glej »Gube na pokrovu motorja«).
 - Reševanje tekmeca (`rescue` v `js/core.js`, enako v M4 in na `main`): kadar avto ni zagozden, ga igra postavi na dirkalno črto brez preverjanja, ali je tam prostor. V 20 dirkah po 45 s je bilo 10 reševanj; središče najbližjega avta je bilo enkrat le 0,7 m stran, še dvakrat okoli 2 m, avta sta bila za hip drug v drugem. To je pravilo dirke, ne trk, zato ni spremenjeno; predlog: majhen ločen popravek.
 
 ### Testi

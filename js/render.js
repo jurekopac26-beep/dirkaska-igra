@@ -9060,7 +9060,8 @@ const Render = (function () {
     for (const Q of K.hang || []) if (Q !== H && H.on.includes(Q.n)) bowPts(Q.A, null, 0, 1, F, B, dq);
     if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) bowPts(T.position.array, T.normal.array, H.tl[j], H.tl[j + 1], F, B, dq); T.position.needsUpdate = T.normal.needsUpdate = true; }
     for (const k of H.gl) { const G = v.lights[k]; _hp[0] = G.x; _hp[1] = G.y; _hp[2] = G.z; bowPts(_hp, null, 0, 1, F, B, dq); G.set(_hp[0], _hp[1], _hp[2]); }
-    if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
+    if (H.dec && v.decL && B[0]) numLay(v, v.xc);   // (folded with the bonnet: numLay)
+    else if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
       const p = v.dec.position, hs = 0.43 * v.dec.scale.x, t = ((p.x - A[0]) * F.e[0] + (p.y - A[1]) * F.e[1] + (p.z - A[2]) * F.e[2]) / F.L, f = (x) => x > 0.5 ? 0.25 - 0.9 * (Math.min(1, x) - 0.5) : 0.5 * Math.max(0, x);
       const a = f(t - hs / F.L), b = f(t + hs / F.L), w = Math.max(f(t), (a + b) / 2) * B[0] * F.L * dq; p.x += w * F.n[0]; p.y += w * F.n[1]; p.z += w * F.n[2];
       v.dec.quaternion.premultiply(_hq.setFromAxisAngle(_hv.set(u[0], u[1], u[2]), Math.atan((b - a) * F.L / (2 * hs) * B[0] * dq)));
@@ -9526,6 +9527,7 @@ const Render = (function () {
     if ((K || v.oNose) && v.lights0) v.lights.forEach((L, i) => L.lerpVectors(R.L[i], v.lights0[i], k));   // (the glow points a loose part turned, or that went in with the metal)
     if (K) { if (R.T) repLerp(v.tail.geometry.attributes, R.T.D, R.T.P, R.T.idx, k, null);
       if (R.dec && v.dec0) { v.dec.position.lerpVectors(R.dec[0], v.dec0[0], k); v.dec.quaternion.slerpQuaternions(R.dec[1], v.dec0[1], k); }
+      if (v.decL) { if (k >= 1) numBack(v); else numLay(v, v.xc); }
       K.ver++; }
     if (v.oNose) repNose(v, R, k);   // (an older body's panels, lenses and tail lamps back from where the metal took them: oldNose)
     if (k >= 1) { v.roofStep = 0; if (v.xtR) v.xtR = undefined; }   // (the Kolibri's default roof field: afresh, xtRoof)
@@ -9547,7 +9549,7 @@ const Render = (function () {
       for (const [key, pk] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) { if (!A[key] || !R.P[pk]) continue; const s = R.P[pk].subarray(a * 3, b * 3); A[key].array.set(s, a * 3); R.D[pk].set(s, a * 3); A[key].needsUpdate = true; }
       if (R.bk) for (let j = 0; j < R.bk.i.length; j++) if (R.bk.i[j] >= a && R.bk.i[j] < b) R.bk.u[j] = -1;   // (as built now: no way to walk back)
       if (K.deadV) K.deadV.fill(0, a, b); }
-    if (v.dec && v.dec0 && K.E.body.decalPart === name) { R.dec = null; v.dec.position.copy(v.dec0[0]); v.dec.quaternion.copy(v.dec0[1]); if (v.dec.userData.dmgHid) { v.dec.visible = true; v.dec.userData.dmgHid = 0; } }   // (its panel back as new: repBody leaves the number where it is now)
+    if (v.dec && v.dec0 && K.E.body.decalPart === name) { R.dec = null; v.dec.position.copy(v.dec0[0]); v.dec.quaternion.copy(v.dec0[1]); numBack(v); if (v.dec.userData.dmgHid) { v.dec.visible = true; v.dec.userData.dmgHid = 0; } }   // (its panel back as new: repBody leaves the number where it is now)
     if (R.lamps) kitLampsBack(v);   // (the lamps on it)
   }
   function repLamps(v) {
@@ -10203,6 +10205,7 @@ const Render = (function () {
   // the body moved (xApply, the roof field): drawn again, its touched facets flat and painted, a broken pane's crack decal laid again on it
   function xTouched(v, xc, geo, tris) {
     geo.attributes.position.needsUpdate = true; xc.ver = (xc.ver || 0) + 1; refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; } if (xc.dk) xtCrease(v, xc); else xPaint(v, xc, tris);   // (the Kolibri's default body: its creases, xtCrease)
+    if (xc.cz && v.dec && tearThin(v.car)) numLay(v, xc);   // (the start number on a folded bonnet)
     if (v.winBroken) for (let k = 0; k < 4; k++) if (v.winBroken[k] && !(v.xGl && v.xGl[k]) && v.glassTris[k].some(t => tris.has(t))) (v.crackDirty || (v.crackDirty = [0, 0, 0, 0]))[k] = 1;   // (a frosted pane's crack decal laid again on it)
   }
   // for the tests (crashInfo): the points of the roof's own top as built (within 4 cm of it, its middle 60 %, over its footprint; what lies
@@ -10447,6 +10450,38 @@ const Render = (function () {
   function xRip(x, z) {   // the height there, 0..1 (x from the bonnet's rear edge)
     const u = (x + 0.3 * (jitN(z * 1.4, 2.3, 0.7, 51) - 0.5)) / X_RIP.l, k = Math.floor(u);
     return (1 - Math.abs(2 * (u - k) - 1)) * (0.45 + 0.55 * jitN(k * 1.7, z * 0.9, 4.1, 52));
+  }
+  /* Nova (tearThin): the start number on that bonnet (the part it lies on: the kit body's decalPart) is a sticker and folds with it. Every car's
+     number is a flat plate 12 mm over the metal (makeCarMesh), and the folds rose through it: the number was gone. From the first fold on its mesh
+     is the panel's own outer facets under the plate, as they lie now and X_NUM (m) up, the plate's picture on them where it lay as built: one draw
+     as before, a few dozen facets. In the plate's own frame, so a loose bonnet swings it as ever; walked back with the metal by a repair (repBody),
+     then the plate again (numBack) */
+  const X_NUM = 0.012, _nq = new THREE.Quaternion(), _nv = new THREE.Vector3();
+  function numBack(v) {
+    if (!v.decL) return; v.decL = null; const g = new THREE.PlaneGeometry(0.86, 0.86); g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2);
+    v.dec.geometry.dispose(); v.dec.geometry = g;
+  }
+  function numLay(v, xc) {
+    const D = v.dec, geo = v.body.geometry, a = geo.attributes.position.array, nr = geo.attributes.normal.array; if (v.decL && v.decL.geo !== geo) numBack(v);
+    if (!v.decL) {   // the facets under the plate as built, facing up, and where its picture lies on them
+      const nm = v.kit && v.kit.E.body.decalPart, RG = nm && geo.userData.ranges && geo.userData.ranges[nm], R = xc && xc.rest; if (!D || !D.visible || !v.dec0 || !RG || !RG.o || !R) return;
+      const p = v.dec0[0], h = 0.43 * D.scale.x, t = [], uv = [];
+      for (let i = RG.o[0]; i + 2 < RG.o[1]; i += 3) {
+        const a = i * 3, x0 = R[a] - p.x, z0 = R[a + 2] - p.z, x1 = R[a + 3] - p.x, z1 = R[a + 5] - p.z, x2 = R[a + 6] - p.x, z2 = R[a + 8] - p.z;
+        if (Math.min(x0, x1, x2) > h || Math.max(x0, x1, x2) < -h || Math.min(z0, z1, z2) > h || Math.max(z0, z1, z2) < -h || !((z1 - z0) * (x2 - x0) - (x1 - x0) * (z2 - z0) > 1e-6)) continue;
+        t.push(i, i + 1, i + 2); uv.push(z0 / h / 2 + 0.5, x0 / h / 2 + 0.5, z1 / h / 2 + 0.5, x1 / h / 2 + 0.5, z2 / h / 2 + 0.5, x2 / h / 2 + 0.5);
+      }
+      if (!t.length) return;
+      const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(t.length * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+      D.geometry.dispose(); D.geometry = g; v.decL = { t, geo };
+    }
+    const t = v.decL.t, A = D.geometry.attributes, P = A.position.array, N = A.normal.array, p = D.position, s = D.scale; _nq.copy(D.quaternion).conjugate();
+    for (let k = 0; k < t.length; k++) {
+      const i = t[k] * 3, o = k * 3;
+      _nv.set(a[i] - p.x, a[i + 1] - p.y, a[i + 2] - p.z).applyQuaternion(_nq); P[o] = _nv.x / s.x; P[o + 1] = _nv.y / s.y + X_NUM; P[o + 2] = _nv.z / s.z;
+      _nv.set(nr[i], nr[i + 1], nr[i + 2]).applyQuaternion(_nq); N[o] = _nv.x * s.x; N[o + 1] = _nv.y * s.y; N[o + 2] = _nv.z * s.z;
+    }
+    A.position.needsUpdate = A.normal.needsUpdate = true; D.geometry.computeBoundingSphere();
   }
   function xCrush(v, xc, K, sp, j) {
     const B = xc.B, Lt = Math.min(j ? Math.hypot(xc.cz ? xc.cz.L : 0, j) : 0.7 * sstep(8, 18, sp), 0.7, B.capF); if (!(Lt > 0.05)) return;   // (j: adds up as work, as the dents do)
