@@ -829,28 +829,17 @@
       g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
       diffuseColor.rgb = g;`); };
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
-  // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong along the edge: the steps are
-  // taken before it, from the place in the world, and the picture read by them, its anisotropy kept; WebGL 1 has no such read: as before)
-  const BT_TG = `
-#if __VERSION__ >= 300
-#define btTG(p, x, y) textureGrad(uBtN, p, x, y)
-#define btDX(v) dFdx(v)
-#define btDY(v) dFdy(v)
-#else
-#define btTG(p, x, y) texture2D(uBtN, p)
-#define btDX(v) (v)
-#define btDY(v) (v)
-#endif
-`;
-  const btWall = (m) => btLook(m, 'btWall', BT_VW + ' varying vec3 vBtN;', 'vBtN = mat3(modelMatrix) * normal;', `${BT_TG}
-      vec3 n = abs(normalize(vBtN)), dx = btDX(vBtW), dy = btDY(vBtW); float near = 1.0 - smoothstep(40.0, 130.0, vBtD); bool sx = n.x > n.z;
-      if (n.y < 0.5) {
-        vec2 p = sx ? vBtW.zy : vBtW.xy, px = sx ? dx.zy : dx.xy, py = sx ? dy.zy : dy.xy, ka = vec2(0.043, 0.021), kb = vec2(0.37, 0.031);
-        vec4 a = btTG(p * ka, px * ka, py * ka), b = btTG(p * kb + vec2(0.0, 0.3), px * kb, py * kb), c = btTG(p * 0.29, px * 0.29, py * 0.29);
+  // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: only the place to read is
+  // chosen by the side, the three reads stand before the if. On a flat face the choice is the same all over it, so the steps are right to its edge;
+  // steps handed over by textureGrad looked the same and cost a fifth of the frame)
+  const btWall = (m) => btLook(m, 'btWall', BT_VW + ' varying vec3 vBtN;', 'vBtN = mat3(modelMatrix) * normal;', `
+      vec3 n = abs(normalize(vBtN)); float near = 1.0 - smoothstep(40.0, 130.0, vBtD); bool up = n.y < 0.5;
+      vec2 p = up ? vec2(n.x > n.z ? vBtW.z : vBtW.x, vBtW.y) : vBtW.xz;
+      vec4 a = texture2D(uBtN, p * (up ? vec2(0.043, 0.021) : vec2(0.06))), b = texture2D(uBtN, p * vec2(0.37, 0.031) + vec2(0.0, 0.3)), c = texture2D(uBtN, p * (up ? 0.29 : 0.37));
+      if (up) {
         float run = smoothstep(0.5, 0.82, b.r * 0.65 + a.g * 0.35), dirt = smoothstep(0.45, 0.8, a.r * 0.6 + c.g * 0.4);
         diffuseColor.rgb *= mix(vec3(1.05), vec3(0.6, 0.55, 0.48), run * 0.75 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
       } else {
-        vec4 a = btTG(vBtW.xz * 0.06, dx.xz * 0.06, dy.xz * 0.06), c = btTG(vBtW.xz * 0.37, dx.xz * 0.37, dy.xz * 0.37);
         diffuseColor.rgb *= (0.86 + 0.26 * a.r) * mix(vec3(1.0), vec3(0.9, 0.76, 0.62), smoothstep(0.55, 0.8, a.g * 0.6 + c.r * 0.4) * 0.6) * (1.0 + (c.g - 0.5) * 0.16 * near);
       }`);
   // the leaves (not the bark: only what is green): clumps with dark gaps between them, 0.3-1.5 m across, and the paler tips of the leaves close by, on
