@@ -164,9 +164,9 @@
     root.traverse((m) => { const a = m.isInstancedMesh && m.instanceColor; if (!a) return; const c = a.array; let k = 0;
       for (let q = 0; q < c.length; q += 3) { const r = c[q] / c[q + 1]; if (r < 1.28) continue; const t = TINT[r > 1.6 ? 1 : 0]; for (let j = 0; j < 3; j++) c[q + j] = c[q + j] / t[j]; k++; }
       if (k) { a.needsUpdate = true; n += k; } });
-    // (the gravel under the snow: its own summer tone multiplied the snow's picture, a yellow and green lane in the white; the snow's grey, as beside it, the ruts' dark kept; the season's repainting gives the summer's back)
+    // (the gravel under the snow: its own summer tone multiplied the snow's picture, a yellow and green lane in the white; the snow's cool grey, as beside it, the ruts' dark kept; the season's repainting gives the summer's back)
     root.traverse((m) => { const U = m.isMesh && !m.isInstancedMesh && m.material.userData, a = U && U.snowMap && m.material.map === U.snowMap && m.material.color.r < 0.9 && m.geometry.attributes.color; if (!a) return; const c = a.array, w = a.itemSize;
-      for (let q = 0; q < c.length; q += w) { const l = Math.min(0.88, (c[q] + c[q + 1] + c[q + 2]) / 3); c[q] = c[q + 1] = c[q + 2] = l; } a.needsUpdate = true; });
+      for (let q = 0; q < c.length; q += w) { const l = Math.min(0.88, (c[q] + c[q + 1] + c[q + 2]) / 3); c[q] = l * 0.86; c[q + 1] = l * 0.885; c[q + 2] = l * 0.95; } a.needsUpdate = true; });
     st.winterTint = n; }
   LOOK.treeGeo = () => [pineGeo()];
   const FOR = { pine: 0, fir: 0, lone: 0 };   // (what LOOK.tree made of the shared builder's trees: out.llogara.forest, the tests; LOOK.extra resets it)
