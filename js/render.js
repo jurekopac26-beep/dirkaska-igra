@@ -4957,8 +4957,10 @@ const Render = (function () {
     }
     for (const [a, [nrm, mat]] of cols) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
-      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m));
-      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
+      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m)), slama = sea === 'autumn' && mat && mat.userData && mat.userData.slama || 0;
+      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn);
+        if (slama) { const k = slama * sstep(0.95, 1.2, _c2.r / Math.max(_c2.g, 1e-3)); _c2.r *= 1 - 0.05 * k; _c2.g *= 1 + 0.02 * k; _c2.b *= 1 + 0.7 * k; }   // (the picture is brown already: the dry patches pale straw, not orange)
+        dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
       a.needsUpdate = true;
     }
     for (const a of inst) {
