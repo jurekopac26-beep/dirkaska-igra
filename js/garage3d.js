@@ -8826,7 +8826,10 @@ const Garage3D = (function () {
     if (!op) { /* (nothing to take back) */ }
     else if (regal) { const ways = [[grab.d, null]]; for (const a of [0.08, -0.08, 0.16, -0.16, 0.24, -0.24]) for (const th of [0, 0.06, 0.12]) ways.push([turnDir(grab.d, a, th), null]);
       put = framePlan(1, 'reach', RB[1].held.a, pc.M, ways, grab.d.clone().negate(), 0.5); }
-    else put = framePlan(i, tool, RB[i].held.a, deckAt(op, park[0], park[1]), [[[0, -1, 0], -Math.PI / 2], [[0, -1, 0], Math.PI / 2]], new V3(0, 1, 0), 0.35);
+    else {
+      const F = deckAt(op, park[0], park[1]), down = [[[0, -1, 0], -Math.PI / 2], [[0, -1, 0], Math.PI / 2]], A = RB[i].held.a; put = framePlan(i, tool, A, F, down, new V3(0, 1, 0), 0.35);
+      if (!put) {   // (the car's own part held beyond its end (a pipe from under the car): on the way it comes into the hand by the nearest of its box)
+        const q = new V3().setFromMatrixPosition(A.clone().invert()), c = q.clone().clamp(op.hs.clone().negate(), op.hs); put = framePlan(i, tool, A.clone().multiply(new THREE.Matrix4().makeTranslation(q.x - c.x, q.y - c.y, q.z - c.z)), F, down, new V3(0, 1, 0), 0.35); } }
     if (put) {
       yield* par(armCarry(i, put.pre.s, put.pre.ext, 1.4), holdTo(i, put.off, 1.3), wing ? camTo(VH, 1.0) : exS ? null : camTo(V1, 1.4));
       yield* armExt(i, put.s, put.ext, regal ? 0.5 : 0.4); SFX.clunk(0.3);
