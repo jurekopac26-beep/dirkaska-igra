@@ -7,7 +7,8 @@
 //   2. the race starts on that track and the player drives (after the flying start)
 //   3. touch steering moves the car: left and right held (with the gas, two fingers) turn it each way (its heading)
 //   4. 20 s of driving (the wall clock's) with the gas held and the steering tapped: the race goes on, the car moves, no page errors
-//   5. the frames a second over those 20 s above the floor (MIN_FPS below, measured on main with a margin)
+//   5. the frames a second over those 20 s above the floor (MIN_FPS below, measured on main with a margin, lower on a slower machine: its speed
+//      is measured in the same page right before and after the drive)
 // The layout of the driving buttons on small phones and tablets, the brake and the pause: tests/browser/dotik.test.mjs (O-1-31, točka 9).
 //   node tests/browser/telefon.test.mjs   (TRACKS=toskana: only these; FPS=1: only print the frames a second)
 import { serve, launch, openGame, checker, PROGA, progaIme } from './lib.mjs';
@@ -21,6 +22,27 @@ const W = 390, H = 844, DRIVE_S = 20;
 // cloud session, 6 runs: Toskana 5.9-7.3; Sosnová 29. 12. 2026: 7.6 (Toskana the same day 5.2); the floor about 0.4 of the lowest, as a CI machine can be twice as slow and
 // more (TEST_SLOW). A change that halves the frames on a phone fails here; the distance and the race's seconds below are low for the same reason
 const MIN_FPS = { [PROGA]: 3, toskana: 2.5 };
+// The machine's speed (28. 12. 2026, docs/nestabilni-testi.md 30): the same commit had Jezero at 3.8 fps on one CI machine and 5.5 on another, so
+// the floor goes by the machine and not only by the clock. Two fixed pieces of work that the game's code has no part in, ms (the mean, so that
+// other programs' work counts too): a loop on the slowed processor and a drawing by the software WebGL. REF: a cloud session's machine,
+// 28. 12. 2026 (Jezero 7-10 fps, Toskana 6-7 there); one slower on average lowers the floor by as much, at most to half (SLOWEST); a faster
+// one leaves it. The game burning 200 ms more in every frame on that machine (Jezero 3.4 fps) fails, as it did with the fixed floor
+const REF = { cpu: 32, gl: 29 }, SLOWEST = 0.5;
+const speed = (page) => page.evaluate(() => {
+  const mean = (n, f) => { f(); const t = performance.now(); for (let i = 0; i < n; i++) f(); return (performance.now() - t) / n; };   // (the first not counted: the game's own drawing still waits)
+  let x = 0; const cpu = mean(24, () => { let a = 1; for (let i = 0; i < 5e6; i++) a = Math.imul(a ^ i, 16777619); x ^= a; });
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const gl = c.getContext('webgl2'), p = gl.createProgram(), px = new Uint8Array(4);
+  for (const [t, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}'],
+    [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;out vec4 o;void main(){float a=gl_FragCoord.x;for(int i=0;i<40;i++)a=sin(a+gl_FragCoord.y);o=vec4(a);}']]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); gl.useProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('speed: ' + gl.getProgramInfoLog(p));
+  const draw = mean(24, () => { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
+  gl.getExtension('WEBGL_lose_context').loseContext();
+  return { cpu: +cpu.toFixed(1), gl: +draw.toFixed(1), x: x & 1 };
+});
 
 for (const id of TRACKS) {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: id }, { width: W, height: H },
@@ -86,7 +108,7 @@ for (const id of TRACKS) {
       JSON.stringify({ l0, l1, r0, r1, dl: +dl.toFixed(3), dr: +dr.toFixed(3) }));
 
     // 4.-5. 20 s of driving: the gas held, a tap of left or right every 2 s; the frames counted in the page
-    const e0 = errors.length, s0 = await car(), t0 = await page.evaluate(() => { window.__tf = 0; const f = () => { window.__tf++; window.__tfId = requestAnimationFrame(f); }; window.__tfId = requestAnimationFrame(f); return window.__game.race.time; });
+    const m0 = await speed(page), e0 = errors.length, s0 = await car(), t0 = await page.evaluate(() => { window.__tf = 0; const f = () => { window.__tf++; window.__tfId = requestAnimationFrame(f); }; window.__tfId = requestAnimationFrame(f); return window.__game.race.time; });
     const w0 = Date.now(); let dist = 0, last = s0;
     await touch('touchStart', [gas]);
     for (let k = 0; Date.now() - w0 < DRIVE_S * 1000; k++) {
@@ -96,11 +118,13 @@ for (const id of TRACKS) {
     }
     await touch('touchEnd', []);
     const wall = (Date.now() - w0) / 1000, st = await page.evaluate(() => { cancelAnimationFrame(window.__tfId); const g = window.__game; return { frames: window.__tf, t: g.race.time, phase: g.phase, screen: g.screen, fin: [g.race.player.x, g.race.player.z, g.race.player.speed].every(Number.isFinite) }; });
-    const fps = st.frames / wall, gameS = st.t - t0;
+    const m1 = await speed(page), slow = (m0.cpu + m1.cpu) / REF.cpu / 4 + (m0.gl + m1.gl) / REF.gl / 4;   // (1: as REF's machine; 2: half its speed)
+    const fps = st.frames / wall, gameS = st.t - t0, floor = (MIN_FPS[id] || 3) * Math.max(SLOWEST, Math.min(1, 1 / slow));
+    console.log(`  ${id}: the machine ${slow.toFixed(2)}x slower than the reference (cpu ${m0.cpu}, ${m1.cpu} ms; gl ${m0.gl}, ${m1.gl} ms), the floor ${floor.toFixed(1)} fps`);
     console.log(`  ${id}: ${fps.toFixed(1)} fps over ${wall.toFixed(1)} s, ${gameS.toFixed(1)} s of the race, ${dist.toFixed(0)} m`);
     T.check(`${id}: ${DRIVE_S} s of driving by touch: the race goes on, the car moves, no page errors meanwhile`,
       st.fin && st.phase !== 'grid' && gameS > 1.5 && dist > 10 && errors.length === e0, JSON.stringify({ st, gameS: +gameS.toFixed(1), dist: Math.round(dist), errors: errors.slice(e0, e0 + 3) }));
-    if (!process.env.FPS) T.check(`${id}: frames a second over the drive at least ${MIN_FPS[id] || 3} (CPU 4x, ${W}x${H} @3x)`, fps >= (MIN_FPS[id] || 3), fps.toFixed(1) + ' fps');
+    if (!process.env.FPS) T.check(`${id}: frames a second over the drive at least ${MIN_FPS[id] || 3}, less on a slower machine (CPU 4x, ${W}x${H} @3x)`, fps >= floor, `${fps.toFixed(1)} fps, the floor here ${floor.toFixed(2)}`);
   }
   T.check(`${id}: no page errors`, !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();

@@ -1,7 +1,7 @@
 {
  "sim": {
   "lusail/race/cs": {
-   "digest": "c61e61d27f06fa6941d02c87",
+   "digest": "f3bdcb31287051d189271063",
    "lead": 2317.5,
    "car0": [
     651.61,
@@ -15,7 +15,7 @@
    }
   },
   "lusail/demo/cs": {
-   "digest": "e88c09a27ec5c17bd9fbe261",
+   "digest": "eff5062ab36053afe2ffa32b",
    "lead": 2442.9,
    "car0": [
     696.9,
@@ -29,7 +29,7 @@
    }
   },
   "lusail/upg/cs": {
-   "digest": "c4065558392dbb6a95f2b7ee",
+   "digest": "626095ad1b9f30d3b1aa31de",
    "lead": 2449.7,
    "car0": [
     691.73,
@@ -57,15 +57,15 @@
    }
   },
   "lusail/formula/cs": {
-   "digest": "e2dd50cbc4b4ba15b5c5eff5",
+   "digest": "a4ebfda1ee452ab144f7242f",
    "lead": 10159.8,
    "car0": [
-    603.12,
-    -369.1
+    615,
+    -402.16
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 8,
     "rescues": 0,
     "repairs": 1
    }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b15590cf392ee62ac38b9073"
+   "digest": "3709c6384d0886cd2de1a695"
   },
   "lusail/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "dad7deb7874a3c934f17fd5c"
+   "digest": "5ab00d8539a82676a7465675"
   },
   "lusail/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "58c1a19e926e781beabe7ba2"
+   "digest": "b03f88e4bd52e41d154c1478"
   },
   "lusail/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4b8390ffda36960a8d962af1"
+   "digest": "7d489e2e1a8f2f7b043c9781"
   },
   "lusail/cs/car": {
    "finished": 13,
@@ -153,20 +153,20 @@
  },
  "world": {
   "lusail": {
-   "meshes": 825,
-   "verts": 1392758,
+   "meshes": 822,
+   "verts": 1392154,
    "instances": 3351,
    "props": 68,
    "crowd": 40,
-   "world": "2157d4d2",
+   "world": "b9a3d137",
    "propsHash": "8f5bf53f",
    "floor": "ff6b0776/10836",
    "groups": {
-    "-:MeshLambertMaterial": "4cb5c074",
+    "-:MeshLambertMaterial": "a2674073",
     "roadside-asphalt:MeshLambertMaterial": "bcc1b59b",
-    "roadside-fence:MeshLambertMaterial": "877fac31",
+    "roadside-fence:MeshLambertMaterial": "5faafaff",
     "roadside-paving:MeshLambertMaterial": "c89f8e82",
-    "lusail service roads:MeshLambertMaterial": "38e9f49c",
+    "lusail service roads:MeshLambertMaterial": "14a54aec",
     "lusail marks:MeshLambertMaterial": "a12be26a",
     "lusail glass fronts:MeshLambertMaterial": "9302b2fa",
     "rsFar:MeshBasicMaterial": "de679eb9",

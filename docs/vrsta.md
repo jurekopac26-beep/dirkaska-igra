@@ -13,6 +13,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Garaža: lebdeči deli (K167): zadnje luči 2 in 3, krilo 3 in 4, pokrov 14 | biketraveler | `garaza/deli-lebdeci-2412` | brez PR | Končano (24. 12.); nosilec krila za OSTRI čaka na `garaza/deli-promet-2-b-2412`. |
+| Hitrost na šibkih napravah: skupni vzroki na NIZKI (sence, vrstni red risanja, branje tekstur, trava), `docs/hitrost-nizka.md` | jure.kopac26 | `zmogljivost/nizka-2812` | brez PR | Koda in meritve narejene (29. 12.), nad `grafika/proge-3-2812`; NIZKA na najpočasnejših 18 progah 20–40 % hitrejša. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
@@ -59,7 +60,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zasluge: manjkajoči viri prog (`docs/zasluge/`) | partyslo | `docs/zasluge-partyslo-2412` | brez PR | Čaka prevzem v zbirno (24. 12.). |
 | Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | Pregled DA (24. 12.). |
 | Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
-| Demo proge: Monaco, Pikes Peak (prednost, uporabnik 24. 12.) | jure.kopac26 | `osvezi/monaco-2712` | #2395 | Pikes je na `main` (#2396). Novi Monaco je uporabnik potrdil 27. 12. (691 A, 692 A), golden je osvežen, čaka zelen CI. |
+| Monaco kot običajna proga (uporabnik 28. 12.: »Monaco gre v igro«) | jure.kopac26 | `proge/monaco-prava-2812` | brez PR | Oddano; čaka na `golden.yml` z `odmrzni=monaco`. Demo: Pikes (#2396) in novi Monaco (#2395) sta na `main`. |
 | Makadam s 3D reliefom na vseh makadamskih cestah (uporabnik 24. 12.) | jure.kopac26 | `proge/makadam-relief*-2412` | brez PR | V delu (24. 12.). |
 | Skupine gledalcev na gorskih progah (osvežitev #785) | partyslo | `ljudje/skupine-dejavnosti-2412` | brez PR | V delu (24. 12.). |
 | Notranjosti pri odprtih vratih (K176–K178) | biketraveler | `grafika/notranjost-*-2412` | brez PR | V delu (24. 12.); sveženj 3 (K178, 13 vozil) je na `main`. |

@@ -2,10 +2,10 @@
 // The layout at its real length, clockwise, flat; its corners by plain descriptions in their order round the lap, each turning its way;
 // the heights (within 4 m all round); the pits on the right of the finish straight past the start line; the run-offs (wider than 3 m past
 // the asphalt along most of the lap); the scenery data (terrain, land cover, the grandstands, the buildings and the marshals' huts, the
-// hills on the horizon); a whole AI race in the dry and in the rain.
+// hills on the horizon); a whole AI race in the dry and in the rain; what its own look does after the shared build (autumn, kerbs, fences).
 //   node tests/pembrey.test.js
 'use strict';
-const { loadCore } = require('./lib/core.js');
+const { loadCore, pageScripts, ROOT } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -103,6 +103,29 @@ const race = (rain) => {
   const d = race(0), w = race(1);
   check('race: 13 cars, 2 laps, all to the finish, no rescue; the winner in 1.5-3 min', d.fin === 13 && d.cars === 13 && !d.resc && d.win > 90 && d.win < 180, `${d.fin}/${d.cars}, winner ${d.win && d.win.toFixed(2)} s, ${d.resc} rescues`);
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
+}
+
+// 8. »Videz, 8. krog« (28. 12. 2026): what the track's own look does after the shared build (World.ext.pembrey on a stand-in for js/world-rbring.js, with a
+// stand-in canvas). Its autumn is its own (the shared one turned the straw-coloured grass bright orange at ~1070 and ~1280 m); the kerbs lie where
+// js/world-prehod.js can read them (it knows only the shared picture of a kerb: brown strips opposite each, a lilac one over them); the fences' mesh is fine and see-through
+{
+  const fs = require('fs'), path = require('path');
+  const THREE = require(path.join(ROOT, 'js', 'vendor', 'three.r128.min.js')), all = pageScripts(path.join(ROOT, 'index.html')), k = all.findIndex(s => /(^|\/)core\.js$/.test(s));
+  const src = all.filter((s, i) => i <= k || /^js\/world(-harju|-pembrey|-pembrey-obcestje|-pembrey-dan|-rbring)?\.js$/.test(s)).map(s => fs.readFileSync(path.join(ROOT, s), 'utf8')).join('\n;\n');
+  const ctx = new Proxy({}, { get: (o, q) => q in o ? o[q] : q === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => ({ addColorStop() {} }), set: (o, q, v) => { o[q] = v; return true; } });
+  const doc = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) };
+  const W = new Function('THREE', 'module', 'exports', src + '\n;return { Core, World };')(THREE, { exports: {} }, {}), A = W.World.api, X = W.World.ext, rb = X.rbring;
+  const tex = { curb: new THREE.Texture(), fence: new THREE.Texture() };
+  const run = (season) => { let robnik, ograja, jesen; const root = new THREE.Group(), geo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 0, 1], 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(9).fill(1), 3)); return g; };
+    X.rbring = () => { jesen = A.peJesen; robnik = new THREE.Mesh(geo(), new THREE.MeshLambertMaterial({ map: A.rbLook.pembrey.curbTex() })); ograja = new THREE.Mesh(geo(), new THREE.MeshLambertMaterial({ map: tex.fence, alphaTest: 0.5 })); root.add(robnik, ograja); return { root }; };
+    globalThis.document = doc;
+    try { const out = X.pembrey(new THREE.Scene(), tex, { season }); let mera = null; root.traverse(m => { if (m.isMesh && m.material.map === tex.curb) mera = m; }); return { out, robnik, ograja, mera, jesen }; } finally { X.rbring = rb; delete globalThis.document; } };
+  const L = run('summer'), J = run('autumn'), Z = run('winter');
+  check('autumn: painted by the track itself (the render leaves it as built); summer and winter from the summer build, the winter\'s snow the shared one',
+    J.jesen === true && J.out.season === 'autumn' && !L.jesen && L.out.season === 'summer' && !Z.jesen && Z.out.season === 'summer' && L.out.paintFor('autumn') === 'autumn' && L.out.paintFor('winter') === 'summer' && L.out.paintFor('summer') === 'summer');
+  check('kerbs: the same shape once more under the shared picture of a kerb, never drawn; their own material is never taken for ground',
+    !!L.mera && L.mera.visible === false && L.mera.geometry === L.robnik.geometry && L.robnik.visible && L.robnik.material.side === THREE.DoubleSide);
+  check('fences: a fine see-through mesh instead of the shared cut-out one, its colour turned grey', L.ograja.material.map !== tex.fence && L.ograja.material.transparent && !L.ograja.material.alphaTest && L.ograja.geometry.attributes.color.getX(0) < 0.7);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

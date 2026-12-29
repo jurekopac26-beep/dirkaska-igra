@@ -3,7 +3,7 @@
 // Zandvoort's Hugenholtz (830 m) and in its last bend (3750 m). Measured against the road as Core has it (the height the wheels stand on),
 // weighted with the light's texture; the beam's sides fade to nothing before the mesh ends, as wide and as long as before.
 // Two groups of the tracks with test / pending: those being brought up to date for the menu (THAWED in js/render.js) have the night of every
-// other track (on a slope their beam was a stiff plane, all of it under the road), the rest keep theirs: flat pools, a stiff 9 m beam, no far light.
+// other track (on a slope their beam was a stiff plane, all of it under the road), the rest keep theirs: flat pools, a stiff 9 m beam, no far light. (monaco: a real track since 28. 12. 2026, measured here as before.)
 //   node tests/browser/soj.test.mjs
 import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 

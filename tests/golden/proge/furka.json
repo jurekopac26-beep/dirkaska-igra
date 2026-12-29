@@ -1,11 +1,11 @@
 {
  "sim": {
   "furka/race/cs": {
-   "digest": "c7ab81e1e8c9cc6f82e535bb",
+   "digest": "0b9455e3b2312fe53805f142",
    "lead": 2065.6,
    "car0": [
-    -614.7,
-    -501.22
+    -614.78,
+    -505.11
    ],
    "cover": {
     "dmg": 0.01,
@@ -15,7 +15,7 @@
    }
   },
   "furka/demo/cs": {
-   "digest": "07e5abe2fcf4409ea60f414d",
+   "digest": "3de4d8cd7f67edac6d30debf",
    "lead": 2165.6,
    "car0": [
     -727.64,
@@ -29,7 +29,7 @@
    }
   },
   "furka/upg/cs": {
-   "digest": "ded17d2667d6a1ecbfb01333",
+   "digest": "a3107f8912e711446ead0d76",
    "lead": 2157.8,
    "car0": [
     -736.69,
@@ -43,11 +43,11 @@
    }
   },
   "furka/crash/cs": {
-   "digest": "e9fefba995de93ed334ffe54",
+   "digest": "5745aec9e510995fa285eb2d",
    "lead": 2065.9,
    "car0": [
-    -611.05,
-    -474.46
+    -610.11,
+    -479.21
    ],
    "cover": {
     "dmg": 0.8,
@@ -57,7 +57,7 @@
    }
   },
   "furka/formula/cs": {
-   "digest": "07b7b52ee2a3284f21b6e6ff",
+   "digest": "24c83dbfed850afe7b090f16",
    "lead": 2270.7,
    "car0": [
     -611.85,
@@ -71,11 +71,11 @@
    }
   },
   "furka/lm/cs": {
-   "digest": "ebaebe66836e2f59697a0c5e",
+   "digest": "250e70a3dd238af657e2b7ab",
    "lead": 2228.9,
    "car0": [
-    -621.57,
-    -524.15
+    -617.54,
+    -504.48
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "furka/car/cs": {
-   "digest": "eac4b10e55255e24c0cd0ae4",
+   "digest": "ab09d8b6cc846e7a136ded71",
    "lead": 2065.4,
    "car0": [
-    -593.62,
-    -441.61
+    -588.29,
+    -434.66
    ],
    "cover": {
     "dmg": 0.94,
-    "loose": 2,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "furka/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 145.03,
+   "winner": 144.85,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "25f41190cd397f3fe211fa02"
+   "digest": "f1acdf90f52e7b8655a25edc"
   },
   "furka/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 169.44,
+   "winner": 171.02,
    "spins": 0,
-   "walls": 0,
+   "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "447661ded015dd6984969e7e"
+   "digest": "a4fc88064b9431c474a8fa99"
   },
   "furka/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 126.25,
+   "winner": 126.32,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e20b5aadaf63f90b26346a6f"
+   "digest": "406132f40f481bc3b91908fb"
   },
   "furka/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 128.02,
+   "winner": 128.29,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "be58049fd6d02d2bda0c164f"
+   "digest": "83ccb2161f0f4cb4ae465b82"
   },
   "furka/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 144.83,
+   "winner": 145.02,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8971a8f653966030ea5f23fe"
+   "digest": "03801d68f034c0819fc89d1c"
   }
  },
  "world": {

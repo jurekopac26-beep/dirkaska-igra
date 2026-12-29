@@ -21,7 +21,9 @@
   const LOOK = API.PL_LOOK.medeu = {
     seed: 4730, bkSmooth: 1, cragSit: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
+    flowers: 0.1,   // (a late, dry summer: hardly a cushion of flowers left in the grass)
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
+    noCrag: () => true, noRockLC: [0, 1, 2, 3, 4, 5, 6], shoulderAt: () => 0, vergeN: 1,
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.55, 0.52, 0.5], [0.6, 0.55, 0.52], [0.48, 0.47, 0.46], [0.64, 0.6, 0.57], [0.52, 0.48, 0.46], [0.45, 0.45, 0.43]],   // (the granite: grey, a little pink, lichened)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
@@ -42,7 +44,7 @@
      LOOK.tree draws no random numbers of its own, so nothing else moves ---- */
   const WOOD = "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";
   let wood = null, nT = null;
-  const woodAt = (x, z) => { const L = T.def.lc, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : wood[j * L.nx + i]; };
+  const woodAt = (x, z) => { if (!wood) woodRead(); const L = T.def.lc, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : wood[j * L.nx + i]; };
   function woodRead() {
     const L = T.def.lc, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; wood = new Uint8Array(L.nx * L.nz);
     for (let p = 0, k = 0; p < WOOD.length;) { const v = A.indexOf(WOOD[p++]); let n = (v & 7) + 1; if ((v & 7) === 7) { let e; do { e = A.indexOf(WOOD[p++]); n += e; } while (e === 63); } wood.fill(v >> 3, k, k + n); k += n; }
@@ -53,18 +55,36 @@
     for (const [x, y, z, r, sy] of [[0.02, 0.74, 0, 0.25, 1.0], [0.13, 0.53, 0.08, 0.22, 0.95], [-0.13, 0.5, -0.07, 0.22, 0.95]]) API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.15);
     return b.geometry();
   }
-  LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0 }; return [leafGeo()]; };
+  LOOK.treeGeo = () => { woodRead(); nT = { spruce: 0, leaf: 0, scrub: 0, mix: 0 }; return [leafGeo()]; };
+  // scrub mapped by OpenStreetMap (WOOD 4) where the land cover's 16 m cell says grass: shrubs, as on the other mapped scrub (the canopy height map
+  // does not see bushes under ~2 m). Only the plants' class; the ground's colour, the draws and every other plant stay as they were
+  // (none by the race day's things, js/world-medeu-dan.js, x, z, r: the three parked cars after the second hairpin, a spectator, the tow truck past the line)
+  const DAY = [[638.8, 1939.5, 5], [644.4, 1941.7, 5], [649.4, 1943.8, 5], [503.4, 1953.9, 2.5], [1087.7, 2401.6, 6.5]];
+  // mixed wood mapped by OpenStreetMap (WOOD 3: relation 3427782) where the land cover's cell says grass, in the cells within MIX_D of the road:
+  // forest (the user's choice of 24. 12. 2026), its trees as in the other mixed wood (LOOK.tree). None within MIX_B past the barrier line (the
+  // trunk at least that far behind the barrier, a broadleaved crown made narrower until it ends CROWN before the line: nothing of a tree reaches
+  // where a car can get to; the trees are drawn only, they have no part in the collisions), there the grass stays as it was. None on a mapped way
+  // or lane, nor within WAY_T of one (a shrub: its own reach; LOOK.medeuOffWays, js/world-medeu-obcestje.js). Only the plants' class again
+  const MIX_D = 120, MIX_B = 4, CROWN = 1, WAY_T = 1.5, LEAF_R = 0.36, SHRUB_R = 0.67;   // (LEAF_R, SHRUB_R: the unit crowns' reach, of their width)
+  const mixAt = (x, z) => { const L = T.def.lc; return vrDist(L.x0 + (Math.floor((x - L.x0) / L.cell) + 0.5) * L.cell, L.z0 + (Math.floor((z - L.z0) / L.cell) + 0.5) * L.cell) <= MIX_D; };
+  LOOK.vegLC = (x, z, c) => {
+    if (c !== 0) return c; const w = woodAt(x, z); if ((w !== 3 && w !== 4) || DAY.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2])) return c;
+    return w === 4 ? 2 : mixAt(x, z) && vrNear(x, z).dd >= MIX_B ? 1 : c;
+  };
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (inWater(x, z)) return null;   // (nothing grows in the water: WATER)
+    const mix = c === 1 && API.vrLC(x, z) === 0;   // (a plant of the mixed wood on the grass's cells: LOOK.vegLC)
+    if (mix) { const m = sp === 0 ? WAY_T : Math.max(0.5, wid * SHRUB_R); if ((LOOK.medeuOffWays && !LOOK.medeuOffWays(x, z, m)) || (LOOK.medeuOnLane && LOOK.medeuOnLane(x, z, m))) return null; nT.mix++; }
     if (sp !== 0) return [sp, hgt, wid, col];
     const w = woodAt(x, z), n = vrNear(x, z), s = n.i >= 0 ? n.i * T.ds : -1, u = r3 / 0.7, low = s > 600 && s < 800 && n.lat > 0 ? 0.5 : 1;   // (u: the forest's trees have r3 < 0.7)
     if (w === 4) { nT.scrub++; const h = 1.8 + r4 * 2.4; return [own, h, h * (0.95 + r2 * 0.3), [0.8 + r2 * 0.16, 0.86 + u * 0.14, 0.8]]; }
-    if (w === 2 || (w === 3 && u < 0.5)) { nT.leaf++; const h = (4 + 6 * Math.pow(r4, 1.4)) * low; return [own, h, h * (0.85 + r2 * 0.25), [0.88 + r2 * 0.24, 0.92 + r4 * 0.14, 0.84 + u * 0.16]]; }
+    if (w === 2 || (w === 3 && u < 0.5)) { nT.leaf++; const h = (4 + 6 * Math.pow(r4, 1.4)) * low, wd = h * (0.85 + r2 * 0.25);
+      return [own, h, mix && n.i >= 0 ? Math.min(wd, (n.dd - CROWN) / LEAF_R) : wd, [0.88 + r2 * 0.24, 0.92 + r4 * 0.14, 0.84 + u * 0.16]]; }
     nT.spruce++; const h = (6 + 8 * Math.pow(r4, 1.6)) * low; return [0, h, h * (0.3 + r2 * 0.08), col];
   };
 
   /* ---- the green areas of the square and the junctions (OpenStreetMap: landuse=grass, natural=grassland): their outlines x,z,x,z... (game metres).
-     Only what lies outside the road's room is drawn (LOOK.extra): nothing on the asphalt ---- */
+     The ground itself is greener there (LK.gcol in world-medeu-resnica.js) ---- */
   const GREEN = [
     [86.8,77, 86.7,89.4, 85.6,99.8, 82.7,107, 79.6,111, 87.6,110.5, 96,113.4, 102.2,118.5, 100.2,111.3, 97.4,101.5, 95.6,94.5, 91.8,85.5],
     [20.3,150.8, 61.9,108.5, 63.4,109.5, 22.1,152.2],
@@ -78,10 +98,37 @@
     [458.8,1986.9, 430.3,1973, 444.2,1985.4],
   ];
 
+  LOOK.medeuGreen = GREEN;
+
   /* the running water by the road: [the line in def.streams (OpenStreetMap), half its width]: the Kishi Almaty by the square 8.5 m (its weirs there are mapped 17-23 m
      wide); above the dam, and the side streams, no width is mapped: 4 m and 2 m are estimates. Left out: the culverts and tunnels (3, 8, 9, 19, 22), the intermittent stream (21, 24) */
   const WATER = [[25, 8.5], [26, 8.5], [18, 8.5], [20, 8.5], [5, 2], [15, 2], [6, 1.5], [16, 1.5], [1, 1], [2, 1], [7, 1], [12, 1]];
   const inWater = (x, z) => WATER.some(([k, hw]) => { const q = T.def.streams[k].p; for (let j = 0; j + 3 < q.length; j += 2) { const dx = q[j + 2] - q[j], dz = q[j + 3] - q[j + 1], t = clamp(((x - q[j]) * dx + (z - q[j + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - q[j] - dx * t, z - q[j + 1] - dz * t) < hw + 0.8) return true; } return false; });
+
+  /* the mountain stream (its ribbon: 'brook'): shallow grey-green water over a stony bed, deeper in the middle, drawn out ripples and white water running down it (more
+     where it is steep), wet gravel with a ragged rim along the banks. aBr: metres across, metres along (downstream, as the map's lines run), steepness, half the ribbon's
+     width. The picture stays the shared water's (the sound of water and the clouds' pass know water by it: map), unseen: only its drift is read, the clock (one wrap 83 s
+     = 100 m of water; the noises repeat every 100 m along, so nothing jumps at the wrap) */
+  const POTOK = ['float pH( vec2 p ) { return fract( sin( dot( p, vec2( 12.71, 31.17 ) ) ) * 4375.85 ); }',
+    'float pN( vec2 p, float n ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); float a = mod( i.y, n ), b = mod( i.y + 1.0, n ); return mix( mix( pH( vec2( i.x, a ) ), pH( vec2( i.x + 1.0, a ) ), f.x ), mix( pH( vec2( i.x, b ) ), pH( vec2( i.x + 1.0, b ) ), f.x ), f.y ); }'].join('\n');
+  const POTOK_M = ['float pA = mod( vBr.y, 100.0 ), pF = mod( vBr.y - vPt * 100.0, 100.0 ), pS = vBr.z, pE = vBr.w - abs( vBr.x );',
+    'float pB = pN( vec2( vBr.x * 4.0, pA * 4.0 ), 400.0 ), pC = pN( vec2( vBr.x * 0.9 + 7.0, pA * 0.5 ), 50.0 );',
+    'float pW = pE - 0.35 - 0.8 * pC - 0.3 * pB;',   // (metres in from the waterline)
+    'if ( pE < 0.62 * pB * ( 0.35 + pC ) ) discard;',
+    'float p1 = pN( vec2( vBr.x * 2.6, pF * 0.5 ), 50.0 ), p2 = pN( vec2( vBr.x * 7.0 + 3.0, pF * 1.7 ), 170.0 ), pR = 0.55 * p1 + 0.45 * p2;',
+    'float pQ = 0.12 + 0.88 * smoothstep( 0.42, 0.74, pN( vec2( vBr.x * 0.35 + 21.0, pA * 0.14 ), 14.0 ) + 0.25 * pS );',   // (27. 12.: riffles and pools: the white water in stretches, not all along)
+    'vec3 pG = mix( vec3( 0.36, 0.335, 0.285 ), vec3( 0.64, 0.61, 0.54 ), pB * pB );',   // the bed's stones, and the bank's
+    'float pD = smoothstep( 0.0, 2.2, pW ), pU = smoothstep( -0.06, 0.1, pW );',
+    'vec3 pV = mix( pG * vec3( 0.7, 0.78, 0.72 ), vec3( 0.17, 0.245, 0.235 ), 0.35 + 0.5 * pD ) * ( 0.8 + 0.45 * pR );',
+    'float pO = smoothstep( 0.56 - 0.24 * pS, 0.92 - 0.12 * pS, pR + 0.1 * pC ) * ( 0.5 + 0.4 * pS ) * pQ + 0.2 * smoothstep( 0.5, 0.8, p2 ) * ( 1.0 - smoothstep( 0.0, 0.3, pW ) );',
+    'diffuseColor.rgb = mix( pG * mix( 0.95, 0.68, smoothstep( -0.5, 0.0, pW ) ), mix( pV, vec3( 0.76, 0.79, 0.78 ), clamp( pO, 0.0, 0.85 - 0.25 * pS ) ), pU );'].join('\n');
+  function potokMat() {
+    const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x1c2428, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBr; varying vec4 vBr; varying float vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBr = aBr; vPt = uvTransform[ 2 ].x;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vBr; varying float vPt;\n' + POTOK).replace('#include <map_fragment>', POTOK_M); };
+    m.customProgramCacheKey = () => 'medeuPotok3'; return m;
+  }
 
   /* ---- the road's bridge over the Kishi Almaty (LOOK.mostovi, metres after the start line; OpenStreetMap way 227761244, bridge=yes, ODbL 1.0: its
      length and place; the deck, the piers and the depth of the bed are ours). The stream's bed is dug under it for the look: the road, its width
@@ -376,6 +423,12 @@
           g.triO([cx, cy, cz], [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cz + Math.cos(a0) * r / 6], [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, cz + Math.cos(a1) * r / 6], sun, [cx, cy, cz - s]); } }
       out.marks.rink = RINK_C.slice(); out.marks.masts = MASTS.length;
     }
+    const kapa = (x, z, v) => { const k = v * (0.86 + 0.16 * rpHash(Math.round(x), Math.round(z))); return [k * 1.02, k, k * 0.95]; };   // (each cast piece of a wall's top a little its own: old concrete)
+    // one step of a stepped spillway (27. 12.): cast in panels some 4 m wide and 1.5 m high, each a little its own shade, dark and damp towards the ground, a lip with its shadow line round the top
+    const tier = (g, x, y0, z, L, H, W, ang, col) => { const c = Math.cos(ang), s = Math.sin(ang), n = Math.max(1, Math.round(W / 4)), m = Math.max(1, Math.round((H - 0.5) / 1.5)), h = (H - 0.5) / m, w = W / n;
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const v = (i + 0.5) * w - W / 2, k = (0.74 + 0.36 * rpHash(Math.round(x) + i, Math.round(z) + j * 7)) * (0.72 + 0.28 * Math.min(1, (j + 0.5) * h / 3.5));
+        box(g, x - s * v, y0 + j * h, z + c * v, L - ((i + j) % 2 ? 0.08 : 0), h, w, ang, [col[0] * k, col[1] * k, col[2] * k * 0.98], [0.3, 0.3, 0.28], true); }
+      box(g, x, y0 + H - 0.5, z, L - 0.3, 0.14, W - 0.3, ang, [0.25, 0.25, 0.24], null, true); box(g, x, y0 + H - 0.36, z, L + 0.16, 0.36, W + 0.24, ang, col, kapa(x, z, 0.6)); };
     // the open pavilions (building=roof: the viewing shelters by the road below the dam and on its crest, the bus shelter in the gorge): a
     // concrete floor, steel posts, a low gable roof of painted sheet metal
     for (const b of own) {
@@ -398,7 +451,7 @@
         st.spillways++;
       } else if (b.what === 'tiers') {   // the stepped spillways: three concrete steps along their length, the highest uphill
         const n = 3; for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, [x, z] = at(u, 0), y = G(x, z), [x1, z1] = at(-b.L / 2, 0), up = G(x1, z1) > G(...at(b.L / 2, 0)) ? n - 1 - q : q;
-          box(g, x, Math.min(y, lo) - 1, z, b.L / n + 0.05, 2.2 + up * 2.6 + (y - Math.min(y, lo)), b.W, b.ang, vary(con, RL, 0.03), [0.6, 0.59, 0.56]); }
+          tier(g, x, Math.min(y, lo) - 1, z, b.L / n + 0.05, 2.2 + up * 2.6 + (y - Math.min(y, lo)), b.W, b.ang, vary(con, RL, 0.03)); }
         st.spillways++;
       } else if (b.what === 'chute') {   // the sloping spillway: a concrete channel down the slope between two walls
         const [x0, z0] = at(-b.L / 2, 0), [x1, z1] = at(b.L / 2, 0), y0 = G(x0, z0), y1 = G(x1, z1);
@@ -438,6 +491,15 @@
     // ~70 m where they are in sight of the road: a small red cabin with its window band, its hanger up to the grip on the rope
     {
       const red = [0.78, 0.15, 0.13], glass = [0.16, 0.2, 0.25], grey = [0.5, 0.52, 0.54];
+      // near the road (27. 12.): a rounded shell of rings [below the rope, half its length, half its width, the colour up to the next ring], cut corners, window posts, a door's leaves on either side, a bent arm and its grip
+      const RG = [[4.98, 0.72, 0.62, [0.3, 0.31, 0.33]], [4.8, 0.95, 0.84, red], [4.12, 1.03, 0.92, glass], [3.2, 0.97, 0.86, red], [2.92, 0.86, 0.76, [0.82, 0.82, 0.8]], [2.66, 0.5, 0.42, null]], tint = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+      const kabina = (g, x, y, z, ang) => { const c = Math.cos(ang), s = Math.sin(ang), at = (u, v, h) => [x + c * u - s * v, y - h, z + s * u + c * v], In = at(0, 0, 3.9);
+        const ring = ([h, a, b], o) => { const e = 0.24, A = a + o, B = b + o; return [[A, -B + e], [A, B - e], [A - e, B], [-A + e, B], [-A, B - e], [-A, -B + e], [-A + e, -B], [A - e, -B]].map(([u, v]) => at(u, v, h)); };
+        RG.forEach((r, k) => { const P = ring(r, 0); if (!r[3]) { for (let j = 1; j < 7; j++) g.triO(P[0], P[j], P[j + 1], [0.74, 0.74, 0.72], In); return; } const Q = ring(RG[k + 1], 0);
+          for (let j = 0; j < 8; j++) g.quadO(P[j], P[(j + 1) % 8], Q[(j + 1) % 8], Q[j], j % 2 && r[3] === glass ? red : r[3], In); });   // (the cut corners by the windows: the shell's own posts)
+        for (const f of [-1, 1]) { for (const u of [-0.34, 0, 0.34]) { const w = u ? 0.035 : 0.02, h1 = u ? 4.12 : 4.78, b1 = u ? 0.93 : 0.86; g.quadO(at(u - w, f * b1, h1), at(u + w, f * b1, h1), at(u + w, f * 0.875, 3.2), at(u - w, f * 0.875, 3.2), u ? red : tint(red, 0.45), In); }
+          g.quadO(at(f * 1.035, -0.03, 4.12), at(f * 1.035, 0.03, 4.12), at(f * 0.98, 0.03, 3.2), at(f * 0.98, -0.03, 3.2), red, In); }
+        ouRod(g, at(0, 0, 2.7), at(0, 0.34, 1.9), 0.06, grey, 5); ouRod(g, at(0, 0.34, 1.9), at(0, 0.34, 0.5), 0.06, grey, 5); ouRod(g, at(0, 0.34, 0.5), at(0, 0, 0.06), 0.06, grey, 5); box(g, x, y - 0.14, z, 0.75, 0.24, 0.2, ang, [0.36, 0.37, 0.39]); };
       for (const cb of T.def.cables || []) {
         const p = cb.p, n = p.length / 2, pts = []; for (let k = 0; k < n; k++) pts.push([p[2 * k], p[2 * k + 1]]);
         const dir = (k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
@@ -450,9 +512,8 @@
             const t = (q + 0.3 + 0.4 * rpHash(k * 7 + q, f > 0 ? 3 : 5)) / m, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = lerp(A[1], B[1], t) - span * 0.035 * 4 * t * (1 - t);
             if (vrDist(x, z) > LOD.cap(700) || y - G(x, z) < 6) continue;
             const g = scen.get(x, z);
-            ouRod(g, [x, y, z], [x, y - 2.6, z], 0.06, grey, 4);
-            box(g, x, y - 4.9, z, 2.0, 2.3, 1.8, ang, red, [0.86, 0.86, 0.84]);
-            box(g, x, y - 4.15, z, 2.04, 0.9, 1.84, ang, glass, null, true);
+            if (vrDist(x, z) < 220) kabina(g, x, y, z, ang);
+            else { ouRod(g, [x, y, z], [x, y - 2.6, z], 0.06, grey, 4); box(g, x, y - 4.9, z, 2.0, 2.3, 1.8, ang, red, [0.86, 0.86, 0.84]); box(g, x, y - 4.15, z, 2.04, 0.9, 1.84, ang, glass, null, true); }
             st.cabins++;
           }
         }
@@ -493,14 +554,19 @@
       }
       // the street lamp by the stair: a slim grey pole, its lantern
       for (const [x, z] of LAMP) { const g = scen.get(x, z), y = G(x, z); ouRod(g, [x, y, z], [x, y + 5.5, z], 0.07, [0.42, 0.43, 0.45], 5); box(g, x, y + 5.4, z, 0.5, 0.25, 0.3, 0, [0.42, 0.43, 0.45], [0.9, 0.88, 0.78]); }
+      // a piece of a wall th thick between two points, its foot and its top at each of them from at(x, z): the next piece goes on where it ends (a level box to a piece made steps)
+      const zid = (g, x0, z0, x1, z1, L, th, c, top, at) => { const nx = -(z1 - z0) / L * th / 2, nz = (x1 - x0) / L * th / 2, ex = (x1 - x0) / L * 0.03, ez = (z1 - z0) / L * 0.03, A = at(x0, z0), B = at(x1, z1), mid = [(x0 + x1) / 2, (A[0] + A[1] + B[0] + B[1]) / 4, (z0 + z1) / 2];
+        const P = (e, k, y) => e ? [x1 + ex + nx * k, y, z1 + ez + nz * k] : [x0 - ex + nx * k, y, z0 - ez + nz * k];
+        for (const k of [-1, 1]) g.quadO(P(0, k, A[0]), P(1, k, B[0]), P(1, k, B[1]), P(0, k, A[1]), c, mid);
+        g.quadO(P(0, -1, A[1]), P(1, -1, B[1]), P(1, 1, B[1]), P(0, 1, A[1]), top, mid);
+        g.quadO(P(0, -1, A[0]), P(0, 1, A[0]), P(0, 1, A[1]), P(0, -1, A[1]), c, mid); g.quadO(P(1, -1, B[0]), P(1, 1, B[0]), P(1, 1, B[1]), P(1, -1, B[1]), c, mid); };
       // the terraces at the dam's foot: the retaining walls of concrete, 0.5 m thick, from below the low side's ground to above the high side's
       // (the map gives no heights: at least 1.4 m over the low side, docs/proge/medeu.md), cut in pieces of up to 4 m that follow the ground
       st.walls = 0;
       for (const w of RWALL) for (const [x0, z0, x1, z1, L, a] of pieces(w, 4)) {
         const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
         if (onRoad(x, z, 0.5)) continue;
-        const lo = G(x + nx * 1.5, z + nz * 1.5), hi = G(x - nx * 1.5, z - nz * 1.5), y0 = Math.min(lo, hi) - 0.3, y1 = Math.max(hi + 0.4, lo + 1.4);
-        box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.03), [0.64, 0.63, 0.6], true); st.walls++;
+        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.03), kapa(x, z, 0.61), (px, pz) => { const lo = G(px + nx * 1.5, pz + nz * 1.5), hi = G(px - nx * 1.5, pz - nz * 1.5); return [Math.min(lo, hi) - 0.3, Math.max(hi + 0.4, lo + 1.4)]; }); st.walls++;
       }
       // the dam's crest: a parapet of concrete along its downstream edge (0.5 m thick, 1.0 m over the crest: the map gives no heights, a guess,
       // docs/proge/medeu.md), round the notches of the balconies; none in the pavilions, at the stair's head or where the road crosses the edge
@@ -511,8 +577,7 @@
       for (const [x0, z0, x1, z1, L, a] of pieces(DAM_N, 4)) {
         const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
         if (onRoad(x0, z0, 2.5) || onRoad(x1, z1, 2.5) || inOwn(x, z) || atStair(x, z)) continue;
-        const lo = G(x + nx * 1.2, z + nz * 1.2), hi = G(x - nx * 1.2, z - nz * 1.2), y0 = Math.min(lo, hi, G(x, z)) - 0.3, y1 = Math.max(hi, G(x, z)) + 1.0;   // (the normal to the left of east to west: downstream)
-        box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.02), [0.7, 0.69, 0.66], true); st.parapet++;
+        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.02), kapa(x, z, 0.66), (px, pz) => { const lo = G(px + nx * 1.2, pz + nz * 1.2), hi = G(px - nx * 1.2, pz - nz * 1.2), g0 = G(px, pz); return [Math.min(lo, hi, g0) - 0.3, Math.max(hi, g0) + 1.0]; }); st.parapet++;   // (the normal to the left of east to west: downstream)
       }
       out.marks.dam = st.parapet;
       // the two asphalt footways along the terraces (4 m, as the map has them): a ribbon on the ground
@@ -529,37 +594,46 @@
     st.plaster = 0; for (const b of houses) { if (b.kind === 1) continue; const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), PV = g.P, CV = g.C;
       for (let k = 0; k < PV.length; k += 3) { const dx = PV[k] - b.x, dz = PV[k + 2] - b.z; if (Math.abs(c * dx + s * dz) > b.L / 2 + 0.01 || Math.abs(c * dz - s * dx) > b.W / 2 + 0.01) continue;
         const q = CV[k + 2] / CV[k]; if (!(q > 0.42 && q < 0.8)) continue; const v = (0.3 * CV[k] + 0.6 * CV[k + 1] + 0.1 * CV[k + 2]) * (q < 0.58 ? 1.95 : 1.18); CV[k] = v * 1.02; CV[k + 1] = v; CV[k + 2] = v * 0.93; st.plaster++; } }
-    // the green areas: each outline in triangles, split until their sides are under 3 m, on the ground; a triangle within the road's room left out
-    { st.green = 0; const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); }, M = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], Y = (p) => [p[0], caGround(p[0], p[1]) + 0.045, p[1]];
-      const split = (a, b, c) => { const ab = Math.hypot(a[0] - b[0], a[1] - b[1]), bc = Math.hypot(b[0] - c[0], b[1] - c[1]), ca = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.max(ab, bc, ca);
-        if (m > 3) { if (m === ab) { const p = M(a, b); split(a, p, c); split(p, b, c); } else if (m === bc) { const p = M(b, c); split(a, b, p); split(a, p, c); } else { const p = M(c, a); split(a, b, p); split(p, b, c); } return; }
-        if ([a, b, c].some((p) => past(p[0], p[1]) < 1.95)) return; const C = [a, b, c].map((p) => { const w = 0.9 + 0.2 * rpHash(Math.round(p[0] * 2), Math.round(p[1] * 2)); return [0.31 * w, 0.41 * w, 0.2 * w]; });
-        G3((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3).triUp(Y(a), Y(b), Y(c), C); st.green++; };
-      const G3 = (x, z) => scen.get(x, z);
-      for (const Q of GREEN) { const V = []; for (let j = 0; j < Q.length; j += 2) V.push(new THREE.Vector2(Q[j], Q[j + 1])); for (const f of THREE.ShapeUtils.triangulateShape(V, [])) split(...f.map((k) => [V[k].x, V[k].y])); } }
     deck(scen, st);
-    // the water (WATER): a ribbon on the ground along the map's lines in def.streams, only what lies wholly past the road's room (or under the bridge, the bed dug
-    // there: BED) and within 260 m of it; elsewhere the ground is not dug (the shared builder puts rails by the drop beside the road: they stay as they are); a culvert's or the dam's tunnel's line not drawn
-    if (T.def.streams && TEX && TEX.water) { const pos = [], col = [], uv = [], idx = []; st.water = 0;   // (the colours take the blue out of the lakes' texture: a grey-blue mountain stream)
+    // the water (WATER): a ribbon on the ground along the map's lines in def.streams (their corners rounded: under ~2 m off the map's line), only what lies wholly past the
+    // road's room (or under the bridge, the bed dug there: BED) and within 260 m of it; elsewhere the ground is not dug (the shared builder puts rails by the drop beside the
+    // road: they stay as they are); a culvert's or the dam's tunnel's line not drawn. A strip of wet stones along either bank; where the road's room cuts it off, the
+    // concrete head of a pipe (ours: the map has the culverts, not their shape); boulders in the bed (ours)
+    if (T.def.streams && TEX && TEX.water) { const pos = [], br = [], uv = [], idx = [], BANK = 0.9; st.water = 0; st.heads = 0; st.boulders = 0;
       const past = (x, z) => { const n = vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]); };
-      for (const [k, hw] of WATER) { const q = T.def.streams[k].p, pts = [], m = Math.max(2, Math.ceil(hw / 1.5)); let prev = -1;
+      for (const [k, hw] of WATER) { const q = T.def.streams[k].p, m = Math.max(2, Math.ceil(hw / 1.5)), tw = hw + BANK; let pts = [], prev = -1, al = 0;
         for (let j = 0; j + 3 < q.length; j += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / 3)); for (let i = j ? 1 : 0; i <= n; i++) pts.push([q[j] + (q[j + 2] - q[j]) * i / n, q[j + 1] + (q[j + 3] - q[j + 1]) * i / n]); }
-        const rows = pts.map(([x, z], i) => { if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
+        for (let t = 0; t < 2; t++) pts = pts.map((c, i) => { const r = Math.min(2, i, pts.length - 1 - i); let x = 0, z = 0; for (let j = -r; j <= r; j++) { x += pts[i + j][0]; z += pts[i + j][1]; } return [x / (2 * r + 1), z / (2 * r + 1)]; });
+        // (where the ground falls over an edge, five rows for one: a 3 m long piece would cut through the edge and the water would be lost in the ground)
+        pts = pts.flatMap((c, i) => { const e = pts[i + 1]; if (!e || Math.abs(G(e[0], e[1]) - G(c[0], c[1])) < 2 || vrDist(c[0], c[1]) > 260) return [c]; return [0, 1, 2, 3, 4].map((j) => { const o = [c[0] + (e[0] - c[0]) * j / 5, c[1] + (e[1] - c[1]) * j / 5]; o.vmes = j > 0; return o; }); });
+        const rows = pts.map(([x, z], i) => { if (i) al += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
           const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
           for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95 && !naMostu(x, z)) return null;
-          return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1)]; });   // (its last: whiter where it falls steeply)
-        const cut = (i) => { let d = 5; for (let j = 0; j < 5; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length && !rows[i + j])) { d = j; break; } return 0.12 + 0.88 * sstep(0, 5, d); };   // (narrowing out where it goes under the road)
-        rows.forEach((r, i) => { if (!r) { prev = -1; return; } const [x, z, nx, nz, f] = r, h = hw * cut(i), v0 = pos.length / 3;
-          for (let u = -m; u <= m; u++) { const ex = x + nx * h * u / m, ez = z + nz * h * u / m, w = Math.abs(u) === m ? 0.8 : 1; pos.push(ex, G(ex, ez) + 0.12, ez); col.push((0.75 + 0.5 * f) * w, (0.42 + 0.3 * f) * w, (0.34 + 0.22 * f) * w); uv.push(ex / 14, -ez / 14); }
+          return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1), al]; });   // (steepness: whiter where it falls; the metres along)
+        // (a line that no other river's line runs on from: it ends in the open; and the ribbon a little higher where the ground rises between its rows)
+        const prost = (c) => !WATER.some(([k2, h2]) => k2 !== k && h2 > 3 && T.def.streams[k2].p.some((v, i, p) => i % 2 === 0 && Math.hypot(v - c[0], p[i + 1] - c[1]) < 12)), open0 = prost(pts[0]), open1 = prost(pts[pts.length - 1]);
+        const vis = (i, ex, ez) => { let up = 0; for (const j of [i - 1, i + 1]) if (rows[j]) { const dx = (rows[j][0] - rows[i][0]), dz = (rows[j][1] - rows[i][1]), a = G(ex, ez), b = G(ex + dx, ez + dz); for (const t of [0.25, 0.5, 0.75]) up = Math.max(up, G(ex + dx * t, ez + dz * t) - a - (b - a) * t); } return Math.min(up, 0.45); };
+        const cut = (i) => { const n = hw > 3 ? 6 : 3; let d = n; for (let j = 0; j < n; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length ? !rows[i + j] : hw > 3 && open1) || (i - j < 0 && hw > 3 && open0)) { d = j; break; } return hw > 3 ? Math.max(0.12, Math.sqrt(1 - ((n - d) / (n - 1)) ** 2)) : 0.7 + 0.3 * sstep(0, 3, d); };   // (a river's end round, not a straight edge 17 m wide)
+        const head = (r, o, w) => { if (hw > 3 || !r || past(o[0], o[1]) > 6) return; const [x, z, nx, nz] = r, L = 2 * w + 1.6, sx = x - o[0], sz = z - o[1], sl = Math.hypot(sx, sz) || 1, ux = sx / sl, uz = sz / sl;
+          for (const e of [-1, 1]) if (past(x + nx * e * L / 2, z + nz * e * L / 2) < 1.6) return;
+          const y = Math.min(G(x + nx * w, z + nz * w), G(x - nx * w, z - nz * w), G(x, z)), g = scen.get(x, z), an = Math.atan2(nz, nx), y1 = Math.max(G(x, z), G(x - ux, z - uz)) + 0.75, c = vary([0.55, 0.54, 0.51], RL, 0.03);
+          box(g, x, y - 0.5, z, L, y1 - y + 0.5, 0.4, an, c, [0.66, 0.65, 0.61], true);
+          const rr = Math.min(0.42, w * 0.7), cx = x + ux * 0.215, cz = z + uz * 0.215, cy = y + 0.12 + rr * 0.6, P0 = (a, r0) => [cx + nx * Math.cos(a) * r0, cy + Math.sin(a) * r0, cz + nz * Math.cos(a) * r0], inn = [x, cy, z], DK = [0.09, 0.1, 0.1], RI = [0.5, 0.5, 0.47];
+          for (let j = 0; j < 10; j++) { const a0 = j / 10 * Math.PI * 2, a1 = (j + 1) / 10 * Math.PI * 2; g.triO([cx, cy, cz], P0(a0, rr), P0(a1, rr), DK, inn); g.quadO(P0(a0, rr), P0(a1, rr), P0(a1, rr + 0.1), P0(a0, rr + 0.1), RI, inn); } st.heads++; };
+        rows.forEach((r, i) => { if (!r) { if (i && rows[i - 1]) head(rows[i - 1], pts[i], hw * cut(i - 1)); prev = -1; return; } if (i && !rows[i - 1]) head(r, pts[i - 1], hw * cut(i));
+          const [x, z, nx, nz, f, s] = r, h = tw * cut(i), v0 = pos.length / 3;
+          for (let u = -m; u <= m; u++) { const e = h * u / m, ex = x + nx * e, ez = z + nz * e; pos.push(ex, G(ex, ez) + (Math.abs(u) === m ? 0.04 : 0.12) + vis(i, ex, ez), ez); br.push(e, s, f, h); uv.push(ex / 14, -ez / 14); }
           if (prev >= 0) { for (let u = 0; u < 2 * m; u++) idx.push(prev + u, v0 + u + 1, prev + u + 1, prev + u, v0 + u, v0 + u + 1); st.water += 3; }
-          prev = v0; }); }
-      if (idx.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-        const w = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
-        w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
+          prev = v0;
+          if (!pts[i].vmes && vrDist(x, z) < 90 && RL() < 0.5) { const e = (RL() * 2 - 1) * (h - 0.5), ex = x + nx * e, ez = z + nz * e, rr = Math.min(0.2 + 0.4 * RL() * RL() + 0.12 * Math.min(1, hw / 4), hw * 0.45), t = 0.5 + 0.14 * RL(); API.ico(scen.get(ex, ez), ex, G(ex, ez) + 0.1 + rr * 0.12, ez, rr, 0.62, [t, t * 0.97, t * 0.91], RL, 0.4); st.boulders++; } }); }
+      if (idx.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aBr', new THREE.Float32BufferAttribute(br, 4)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+        const w = new THREE.Mesh(geo, potokMat()); w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
     st.trees = nT;
     if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; on: decision C)
     out.medeu = st;   // (what was built: the tests)
   };
 
-  World.ext.medeu = (scene, tex, opts) => { TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
+  World.ext.medeu = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK);
+    if (out) out.fogAt = () => { const D = World.dez && World.dez.S, r = D && D.o === out ? D.r : 0; if (out.medeuDez) out.medeuDez.value = r; return 2.4 - 1.2 * r; };   // (the dry, clear air of the late summer: the valley floor, the river and the other side seen from the road, where a grey haze was; in the rain the haze stays close; how much it rains goes to the ground and the granite too: js/world-medeu-resnica.js)
+    return out; };
 })();

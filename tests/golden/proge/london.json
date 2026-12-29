@@ -15,7 +15,7 @@
    }
   },
   "london/demo/cs": {
-   "digest": "3cd1979feb1b087ec100c1ca",
+   "digest": "6170fef0d9ec508d550433da",
    "lead": 2300.5,
    "car0": [
     716.73,
@@ -29,7 +29,7 @@
    }
   },
   "london/upg/cs": {
-   "digest": "2d2d5adc1e22ba31eab9c209",
+   "digest": "89ea7971e3692cf1a1ac59be",
    "lead": 2302.8,
    "car0": [
     715.48,
@@ -43,25 +43,25 @@
    }
   },
   "london/crash/cs": {
-   "digest": "cb174692282fcbca0f80e8b7",
-   "lead": 2202.2,
+   "digest": "582dff7c07f4d01105dc0687",
+   "lead": 2203,
    "car0": [
-    855.66,
-    -883.68
+    854.27,
+    -883.31
    ],
    "cover": {
-    "dmg": 0.29,
+    "dmg": 0.3,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "london/formula/cs": {
-   "digest": "73279cbd300e3c182e41d180",
+   "digest": "fedbf5469ccf7d78fe55a3bc",
    "lead": 2538.2,
    "car0": [
-    624.23,
-    -759.16
+    628.37,
+    -761.23
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "london/lm/cs": {
-   "digest": "2d087b87176602b3f1695d2e",
+   "digest": "85566938b6c7815ad1ef34da",
    "lead": 2498.7,
    "car0": [
-    700.5,
-    -792.48
+    699.89,
+    -793.14
    ],
    "cover": {
     "dmg": 0.63,
@@ -85,11 +85,11 @@
    }
   },
   "london/car/cs": {
-   "digest": "174b789747879279e642100d",
+   "digest": "f9ae629ec29d2c63e81b77ac",
    "lead": 2185,
    "car0": [
-    817.65,
-    -1029.69
+    817.78,
+    -1029.32
    ],
    "cover": {
     "dmg": 0.67,
@@ -108,17 +108,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "028a826060c936c5916585a9"
+   "digest": "1d7949d18be460e361a64e83"
   },
   "london/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 411.95,
+   "winner": 412.47,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d104be816cc4029702dc1fb1"
+   "digest": "82d2da8bbd67e776dc1d7403"
   },
   "london/cs/formula": {
    "finished": 13,
@@ -128,44 +128,44 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "50d118246627405a35beb6a6"
+   "digest": "8e96a23a1378a20b67d001d7"
   },
   "london/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 308.67,
+   "winner": 310.14,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b2ca7e490555c44cdf04c13f"
+   "digest": "65ba8824bb4b7f59a35f3dd3"
   },
   "london/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 357.54,
+   "winner": 357.52,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "feca816f3f8086cfa0e588bf"
+   "digest": "8d10d789ff8b3d7b644fc408"
   }
  },
  "world": {
   "london": {
-   "meshes": 568,
-   "verts": 758375,
+   "meshes": 603,
+   "verts": 839547,
    "instances": 562,
    "props": 0,
    "crowd": 14,
-   "world": "4f103430",
+   "world": "c773eff8",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "5c412122",
+    "-:MeshLambertMaterial": "83954c8",
     "-:MeshPhongMaterial": "b338f2f3",
     "crowd:MeshLambertMaterial": "681d31ad",
-    "ao:MeshBasicMaterial": "b96306b9",
+    "ao:MeshBasicMaterial": "e45ebfd2",
     "tyremarks:MeshBasicMaterial": "afe0fe5e",
     "roadwear:MeshLambertMaterial": "b2455531",
     "brakeBoards:MeshLambertMaterial": "c912a085"

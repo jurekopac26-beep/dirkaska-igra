@@ -19,7 +19,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d3dc, sun: 0xffe3b8, sunI: 1.75, sky: 0xa6c4ea, gnd: 0x6a6a48, hemiI: 0.8, tint: [1.02, 1.0, 0.98], sat: 1.06, sunOff: [-97, 62, 53], split: [[0.94, 0.99, 1.07], [1.05, 1.01, 0.94]] },   // Seoul: a clear late spring afternoon, the city's haze in the distance, a warm sun 30 degrees up in the west-south-west, long shadows of the trees, a blue shade
     say: 'Seoul', rainP: 0.22,
-    zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
+    zivali: { a: ['magpie'], t: ['signPost', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     roadWear: 1.2,   // (a worn city road: the grey asphalt's patches and cracks; none on the red one, js/world-seoul.js, wearBare)
     recId: 'seoul2',   // (the road made longer, 2.98 km: its records and ghost apart from the old 2.48 km road's)

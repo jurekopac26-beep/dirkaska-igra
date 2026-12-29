@@ -118,12 +118,18 @@ try {
 
   // 4. the soft, calm shadows: on a real track by themselves (Killar above, NIZKA: the fade still 0), 0 after the frame, not on a frozen
   // one; the shadows' edges stand still while the car drives, in the 160 m square (SREDNJA, a phone) as in the fitted box (NIZKA)
-  T.check('the soft filter: on for Killar, off for Jezero (frozen), both uniforms 0 again after the frame', nat.soft === 1 && j.soft === 0 && [nat, on, j].every((q) => q.after.every((v) => v === 0)), JSON.stringify([nat.soft, j.soft, on.after]));
+  T.check('the soft filter: on for Killar (2: the four look-ups of NIZKA), off for Jezero (frozen), both uniforms 0 again after the frame', nat.soft === 2 && j.soft === 0 && [nat, on, j].every((q) => q.after.every((v) => v === 0)), JSON.stringify([nat.soft, j.soft, on.after]));
   const j2 = await frame(page, null, 0), jd = anyPx(j.px, j2.px);
   T.check('Jezero (frozen): the picture to the bit as with the soft shadows off', jd === 0, String(jd));
+  // NIZKA's cheaper filter against the one of SREDNJA and VISOKA (debug.low 0): the shadows as soft, a hardly visible difference; the tiers' own
+  const lw = await page.evaluate(() => { const S = Render.ext.senca, sc = { left: -80, right: 80, bottom: -80, top: 80 }, r = [0, 1, 2].map((t) => { S.box(sc, { id: 'killar' }, t); return S.soft.value; }); S.off(); return r; });
+  T.check('the soft filter by the quality: NIZKA 2 (four look-ups), SREDNJA and VISOKA 1 (sixteen)', lw.join() === '2,1,1', lw.join());
   await race(page, 'chapman', 1200);
+  const hf = await page.evaluate(() => { const D = Render.ext.senca.debug, P = window.__game.race.player, c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), shot = (low) => { D.low = low; Render.frame(0, 1, P, 'chase', {}); const g = document.querySelector('canvas'); c.canvas.width = g.width; c.canvas.height = g.height; c.drawImage(g, 0, 0); D.low = null; return c.getImageData(0, 0, g.width, g.height).data; };
+    shot(1); const a = shot(1), b = shot(0); let n = 0, sum = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); sum += d; if (d > 24) n++; } return { mean: sum / a.length, big: n / a.length }; });
+  T.check('Chapman on NIZKA: the four look-ups give the same picture as the sixteen but for the shadows\' very edges', hf.mean > 0 && hf.mean < 1 && hf.big < 0.01, JSON.stringify(hf));
   const s1 = await frame(page, 0, 1), s0 = await frame(page, 0, 0), sd = diff(s1.px, s0.px);
-  T.check('Chapman: the soft filter changes the shadows\' edges only (a little of the picture), no program more', s1.soft === 1 && s0.soft === 0 && sd > 0 && sd < 12 && s1.progs === s0.progs, JSON.stringify([sd, s1.calls, s0.calls, s1.progs, s0.progs]));
+  T.check('Chapman: the soft filter changes the shadows\' edges only (a little of the picture), no program more', s1.soft === 2 && s0.soft === 0 && sd > 0 && sd < 12 && s1.progs === s0.progs, JSON.stringify([sd, s1.calls, s0.calls, s1.progs, s0.progs]));
   const f1 = await grid(page, null, null);
   T.check('Chapman, the car at 25 m/s: a road point keeps its place in the shadow map\'s texel (NIZKA, the fitted box), the box its size', f1.w < 0.1 && f1.sizes.length === 1, JSON.stringify(f1));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));

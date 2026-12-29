@@ -1,7 +1,7 @@
 {
  "sim": {
   "pembrey/race/cs": {
-   "digest": "007b300d77c1d80c2c954009",
+   "digest": "521d90d7f0d2966e930c9386",
    "lead": 2196.9,
    "car0": [
     -88.52,
@@ -15,7 +15,7 @@
    }
   },
   "pembrey/demo/cs": {
-   "digest": "eae29fabdcc6bcf6e70ae0f2",
+   "digest": "5dfef3f9a0938e353cd876c7",
    "lead": 2372.4,
    "car0": [
     23.12,
@@ -29,7 +29,7 @@
    }
   },
   "pembrey/upg/cs": {
-   "digest": "3097a169a06a4ac86401b079",
+   "digest": "e8a18b3251d2a50bec442551",
    "lead": 2353.3,
    "car0": [
     2.96,
@@ -57,15 +57,15 @@
    }
   },
   "pembrey/formula/cs": {
-   "digest": "8481d9578d8da1a8850c0e57",
-   "lead": 4807.8,
+   "digest": "f47b80398e2df7d88aed246a",
+   "lead": 4809.5,
    "car0": [
-    485.71,
-    162.85
+    491.56,
+    173.93
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6d91577a94e164c14a0ea933"
+   "digest": "141393f7b5e1d9946cf82b19"
   },
   "pembrey/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "dff3871c2d88d15999a99c3b"
+   "digest": "8cc05d63e79421983c7d17c9"
   },
   "pembrey/cs/formula": {
    "finished": 13,
@@ -133,12 +133,12 @@
   "pembrey/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 105.18,
+   "winner": 105.19,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4031b5660a171a6f8236c7e9"
+   "digest": "7ab7db99b817188300cd6379"
   },
   "pembrey/cs/car": {
    "finished": 13,
@@ -153,27 +153,28 @@
  },
  "world": {
   "pembrey": {
-   "meshes": 414,
-   "verts": 661928,
+   "meshes": 421,
+   "verts": 670284,
    "instances": 5684,
    "props": 67,
    "crowd": 63,
-   "world": "846c4a41",
+   "world": "4eb6361",
    "propsHash": "21cda307",
    "floor": "cb4f29c2/4676",
    "groups": {
-    "-:MeshLambertMaterial": "355d8f20",
-    "osmFences:MeshLambertMaterial": "9930be04",
+    "-:MeshLambertMaterial": "5486ac96",
+    "osmFences:MeshLambertMaterial": "42178615",
     "roadside-asphalt:MeshLambertMaterial": "f72b7001",
     "roadside-sand:MeshLambertMaterial": "25a4b5ba",
-    "roadside-edge:MeshLambertMaterial": "cfdcaf60",
-    "fences:MeshLambertMaterial": "363c08c4",
+    "roadside-edge:MeshLambertMaterial": "d1991e36",
+    "fences:MeshLambertMaterial": "673ab5d5",
     "rsFar:MeshBasicMaterial": "75f31e4",
-    "roadside-soft:MeshLambertMaterial": "124134a4",
+    "roadside-soft:MeshLambertMaterial": "1c53d3c1",
     "rob:MeshLambertMaterial": "6010542",
     "krpe:MeshLambertMaterial": "930d8c38",
     "crowd:MeshLambertMaterial": "87d86115",
     "flags:MeshLambertMaterial": "d66919a2",
+    "robnik-mera:MeshLambertMaterial": "d18115cc",
     "ao:MeshBasicMaterial": "9d2952e7",
     "roadwear:MeshLambertMaterial": "213e55fa",
     "-:MeshBasicMaterial": "916bef51",

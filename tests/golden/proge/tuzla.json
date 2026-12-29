@@ -1,21 +1,21 @@
 {
  "sim": {
   "tuzla/race/cs": {
-   "digest": "0eff00938638631dce44efed",
+   "digest": "25623268a91e0271a7324f83",
    "lead": 2271.7,
    "car0": [
-    725.36,
-    -929.89
+    725.08,
+    -929.95
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tuzla/demo/cs": {
-   "digest": "39f5811157f6d14f0715d314",
+   "digest": "e15071468361e117260b8500",
    "lead": 2409.2,
    "car0": [
     909.67,
@@ -29,7 +29,7 @@
    }
   },
   "tuzla/upg/cs": {
-   "digest": "7321022ae270a772817b6d18",
+   "digest": "3290a9eb0b9e8a646d64894f",
    "lead": 2422.2,
    "car0": [
     914.52,
@@ -57,11 +57,11 @@
    }
   },
   "tuzla/formula/cs": {
-   "digest": "a4ff9836f4fc5d770bbbf6bd",
-   "lead": 10072.8,
+   "digest": "77e47e978edbf7bf21f7ccdd",
+   "lead": 10072.6,
    "car0": [
-    340.49,
-    -1059.83
+    379.78,
+    -1071.55
    ],
    "cover": {
     "dmg": 1,
@@ -71,29 +71,29 @@
    }
   },
   "tuzla/lm/cs": {
-   "digest": "0e109fe39f9523adddc73984",
-   "lead": 9996.1,
+   "digest": "7906f0a3cb27b808e2be3a02",
+   "lead": 10016.6,
    "car0": [
-    651.97,
-    -1151.77
+    286.7,
+    -1043.75
    ],
    "cover": {
     "dmg": 1,
-    "loose": 10,
-    "rescues": 1,
+    "loose": 7,
+    "rescues": 0,
     "repairs": 1
    }
   },
   "tuzla/car/cs": {
-   "digest": "552610ab8cd3606f85e2ec2d",
-   "lead": 8449.4,
+   "digest": "ced4bb5d4b8830ea8d10bada",
+   "lead": 8450.7,
    "car0": [
-    619.85,
-    -790.09
+    501.27,
+    -853.08
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 9,
+    "dmg": 0.71,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a4c079d106673bfb69e6b86b"
+   "digest": "b90c139871fbab41b4d5c0c9"
   },
   "tuzla/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0ef841a8085754cb94a73c21"
+   "digest": "c5ea384bc2ff4f9ddb6c0db7"
   },
   "tuzla/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a950894a161ab9361fb43680"
+   "digest": "75b7fd2350f5432945e1e17e"
   },
   "tuzla/cs/lm": {
    "finished": 13,
@@ -143,45 +143,47 @@
   "tuzla/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 259.83,
+   "winner": 259.82,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7bd7e6a6ad6ee0eb46530831"
+   "digest": "03507e52275648a20f896c27"
   }
  },
  "world": {
   "tuzla": {
-   "meshes": 707,
-   "verts": 1060952,
-   "instances": 6195,
+   "meshes": 989,
+   "verts": 1094309,
+   "instances": 10069,
    "props": 110,
    "crowd": 52,
-   "world": "6c627c42",
+   "world": "570e1b0",
    "propsHash": "9854d0bc",
    "floor": "c42aa074/10696",
    "groups": {
-    "-:MeshLambertMaterial": "2fc8a1cf",
+    "-:MeshLambertMaterial": "adfbc58c",
     "tuzla tracks:MeshLambertMaterial": "f3d6b7f6",
-    "tuzla link lines:MeshLambertMaterial": "8dae2758",
-    "tuzla service roads:MeshLambertMaterial": "2c006635",
+    "tuzla link lines:MeshLambertMaterial": "68b43784",
+    "tuzla service roads:MeshLambertMaterial": "1ed7bffa",
     "tuzla car parks:MeshLambertMaterial": "f1075b27",
     "rsFar:MeshBasicMaterial": "b9d6f15",
-    "tuzla underpass land:MeshLambertMaterial": "7f7e3ecc",
-    "tuzla underpass road:MeshLambertMaterial": "a94950c4",
-    "rob:MeshLambertMaterial": "6450cbd",
+    "tuzla underpass land:MeshLambertMaterial": "447bc166",
+    "tuzla underpass road:MeshLambertMaterial": "1d2c9740",
+    "rob:MeshLambertMaterial": "3872eb9d",
+    "drevje dlje:MeshLambertMaterial": "336b8e2c",
     "crowd:MeshLambertMaterial": "82f9839b",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "45f9e0c7",
-    "ao:MeshBasicMaterial": "dbe8048a",
+    "flags:MeshLambertMaterial": "1bdf4451",
+    "-:MeshBasicMaterial": "5e493be",
+    "ao:MeshBasicMaterial": "f57a4efd",
     "roadwear:MeshLambertMaterial": "e6f6f454",
-    "-:MeshBasicMaterial": "ecd90c9",
     "worn:MeshLambertMaterial": "77538913",
     "brakeBoards:MeshLambertMaterial": "4074193a",
+    "life:MeshLambertMaterial": "c8dd9073",
     "people:MeshLambertMaterial": "404869cc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "e4a147d7",
+    "standSteps:MeshLambertMaterial": "67317316",
     "zaslon-okvir:MeshLambertMaterial": "4503c7e7",
     "zaslon-slika:MeshBasicMaterial": "8f78e66f"
    }

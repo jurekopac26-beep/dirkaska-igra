@@ -17,7 +17,7 @@
   const API = World.api, LK = API.PL_LOOK.medeu;
   if (!LK) return;
   const { box, cyl, caGround, vrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); SATC = null; PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
+  let T; API.sync.push(() => { ({ T } = API); SATC = null; PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; HIS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   // the ways from the road: [OSM way, kind (0 street, 1 service road or drive, 2 footway, 3 path or track, 4 steps, 5 boardwalk or footbridge),
   // surface (0 asphalt, 1 paving or concrete, 3 gravel, 4 dirt, 5 wood, 6 metal), width (dm), x, z, ...], out to ~60 m from the road (the rest
@@ -113,6 +113,12 @@
   ];
   // the sidewalks (footway=sidewalk, their lines within the road's room on the game's wider road): [OSM way, x, z of one end's place on the
   // road and of the other's, x, z of a point of the map's line (its side)]; drawn as a strip of paving 1.5 m wide just past the asphalt
+  // the parking areas by the road (amenity=parking: [OSM way, outline x, z, ...]; the map gives no surface: old asphalt is an assumption)
+  const AREAS = [
+    [1317807550, 64, 108, 48, 90, 52, 78, 51, 69, 39, 56, 15, 37, 0, 30, 3, 20, 30, 34, 48, 49, 54, 49, 63, 59, 69, 80, 64, 98],   // s 16-160
+    [1326226216, 139, 1061, 132, 1061, 130, 1043, 148, 1043],   // s 2960
+    [1239565123, 749, 2039, 727, 2030, 729, 2024, 726, 2021, 724, 2019, 724, 2011, 726, 2010, 734, 2019],   // s 4520
+  ];
   // the benches (amenity=bench: [x, z, backrest: 0 where the map has backrest=no]; their direction not on the map: facing the road, a group of
   // four or more facing its middle), the litter bins (amenity=waste_basket), the guideposts (information=guidepost) and the boards
   // (information=board), all blank, the lift gates (barrier=lift_gate, each on the drive nearest it) and the bicycle stand
@@ -125,7 +131,7 @@
   const LIFT = [[-135.8, -70.8], [65.9, 49.2]];
   const BIKE = [[16.1, -11.9]];
 
-  const SURF = [[0.33, 0.335, 0.35], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
+  const SURF = [[0.4, 0.395, 0.385], [0.6, 0.595, 0.58], [0.55, 0.53, 0.5], [0.57, 0.535, 0.46], [0.53, 0.47, 0.385], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
   const SKIRT = [0.45, 0.41, 0.35], GRIT = 0.85, WOOD = [0.5, 0.36, 0.22], WOOD_D = [0.4, 0.29, 0.18], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
   const PALE = [0.86, 0.82, 0.64], RED = [0.78, 0.16, 0.13], WHITE = [0.93, 0.92, 0.9], METAL = [0.55, 0.57, 0.58], BINC = [0.55, 0.58, 0.55], POST = [0.62, 0.6, 0.56];
   const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs at bar + 0.9 and 1.2, the pennants at 1.3, the finish's at 1.4)
@@ -138,10 +144,17 @@
   // a point at the distance s along the road, o across it, y over the road's height
   const at = (s, o, y) => { const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i, j = i + 1, L = (a) => a[i] + (a[j] - a[i]) * f;
     return [L(T.px) + L(T.nx) * o, L(T.hy) + y, L(T.pz) + L(T.nz) * o]; };
-  // the distance from a point to a way's middle line
-  const dWay = (pa, x, z) => { let m = 1e9; const Q = pa.P; for (let j = 0; j + 1 < Q.length; j++) { const ax = Q[j][0], az = Q[j][1], dx = Q[j + 1][0] - ax, dz = Q[j + 1][1] - az, L2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
-  const clearOfWays = (x, z, m) => { for (const pa of PATHS) if (dWay(pa, x, z) < pa.W / 2 + m) return false; return true; };
+  // the distance from a point to a way's middle line, far at the most: the line in pieces of 12 segments, each with its box, and a piece farther
+  // off than the nearest one so far is passed over (the ways are sampled every 0.3-1.2 m, and this is asked some hundred thousand times a build)
+  const PC = 12, pieces = (pa) => { const P = pa.P, n = P.length, F = new Float64Array(2 * n), B = []; for (let j = 0; j < n; j++) { F[2 * j] = P[j][0]; F[2 * j + 1] = P[j][1]; }
+    for (let a = 0; a + 1 < n; a += PC) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let j = a; j <= Math.min(n - 1, a + PC); j++) { const x = F[2 * j], z = F[2 * j + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } B.push(x0, z0, x1, z1); }
+    pa.F = F; pa.B = Float64Array.from(B); };
+  const dWay = (pa, x, z, far = 1e9) => { if (!pa.F) pieces(pa); const F = pa.F, B = pa.B, e = F.length - 2; let m = far * far;
+    for (let b = 0, a = 0; b < B.length; b += 4, a += 2 * PC) { const u = x < B[b] ? B[b] - x : x > B[b + 2] ? x - B[b + 2] : 0, v = z < B[b + 1] ? B[b + 1] - z : z > B[b + 3] ? z - B[b + 3] : 0; if (u * u + v * v >= m) continue;
+      for (let j = a, k = Math.min(e, a + 2 * PC); j < k; j += 2) { const px = x - F[j], pz = z - F[j + 1], dx = F[j + 2] - F[j], dz = F[j + 3] - F[j + 1]; let t = (px * dx + pz * dz) / (dx * dx + dz * dz || 1); t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const gx = px - dx * t, gz = pz - dz * t, d = gx * gx + gz * gz; if (d < m) m = d; } }
+    return m < far * far ? Math.sqrt(m) : far; };
+  const clearOfWays = (x, z, m) => { for (const pa of PATHS) { const e = pa.W / 2 + m; if (e > 0 && dWay(pa, x, z, e) < e) return false; } return true; };
 
   let PATHS = [], SPOT = null, BLD = [], BLDS = [], MOVED = [], PF = null, PADS = [];
   // on one of the builder's level plots (the stadium's, the pull-offs': P.pads)
@@ -196,8 +209,7 @@
   const MOVE = 8;
   function spots() {
     const S = { bench: [], bin: [], guide: [], board: [], gate: [], bike: [], left: [] }, off = (x, z) => inPadPt(x, z) || inMapBld(x, z, 0.3);
-    const BB = PATHS.map((pa) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of pa.P) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a, b, c, d]; });
-    const clear = (x, z, m) => PATHS.every((pa, k) => { const e = pa.W / 2 + m, B = BB[k]; return x < B[0] - e || x > B[2] + e || z < B[1] - e || z > B[3] + e || dWay(pa, x, z) >= e; });
+    const clear = clearOfWays;
     const ok = (x, z, m, h) => { const n = near(x, z); return !(n && Math.abs(n.lat) < bar(n.i, n.sd) + 1.9) && !inPadPt(x, z) && !inHouse(x, z, h) && clear(x, z, m); };
     // the nearest good place: on rings 0.5 m apart, each searched from the side away from the road
     const place = (kind, x0, z0, m, h) => { if (ok(x0, z0, m, h)) return { x: x0, z: z0, n: near(x0, z0), moved: 0 };
@@ -214,7 +226,7 @@
       for (const k of M) { const p = place('bench', BENCH[k][0], BENCH[k][1], 0.2, 0.3); if (p) S.bench.push(Object.assign(p, { back: !!BENCH[k][2], mid })); } }
     const put = (kind, pts) => { for (const [x, z] of pts) { if (off(x, z)) continue; const p = place(kind, x, z, 0.3, 0.3); if (p) S[kind].push(p); } };
     put('bin', BIN); put('guide', GUIDE); put('board', BOARD); put('bike', BIKE);
-    for (const [x, z] of LIFT) { let pa = null, db = 8; for (const q of PATHS) { if (q.walk || q.kind > 1) continue; const d = dWay(q, x, z); if (d < db) { db = d; pa = q; } }
+    for (const [x, z] of LIFT) { let pa = null, db = 8; for (const q of PATHS) { if (q.walk || q.kind > 1) continue; const d = dWay(q, x, z, db); if (d < db) { db = d; pa = q; } }
       if (!pa) { S.left.push('gate'); continue; }
       let jb = 0, dj = 1e9; pa.P.forEach((q, j) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < dj) { dj = d; jb = j; } });
       const outOf = (j) => { const n = near(pa.P[j][0], pa.P[j][1]); return !n || Math.abs(n.lat) - pa.W / 2 - 0.3 >= bar(n.i, n.sd) + SIGN_LINE; };
@@ -235,6 +247,13 @@
   const inBld = (b, x, z) => { const c = Math.cos(b.ang || 0), s = Math.sin(b.ang || 0), dx = x - b.x, dz = z - b.z, u = dx * c + dz * s, v = -dx * s + dz * c;
     return Math.abs(u) < (b.L || 0) / 2 && Math.abs(v) < (b.W || 0) / 2; };
 
+  // the signed distance of a point to an outline [x, z, ...] (inside it above 0)
+  const dPoly = (Q, x, z) => { let m = 1e9, ins = false; const n = Q.length;
+    for (let a = 0, b = n - 2; a < n; b = a, a += 2) { const ax = Q[a], az = Q[a + 1], dx = Q[b] - ax, dz = Q[b + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); if ((az > z) !== (Q[b + 1] > z) && x < dx * (z - az) / dz + ax) ins = !ins; }
+    return ins ? m : -m; };
+  const LOTS = AREAS.map((q) => q.slice(1));
+
   /* ---- before the terrain: the shared builder's trees, plants and rocks kept off the ways and the furniture's places ---- */
   const basePre = LK.pre;
   // a small house the builder moved back from the road onto a mapped way (L.hotels; on the map it stands beside the way): slid on along the road, up
@@ -242,7 +261,7 @@
   function offWay(b, exclPush) {
     const foot = (B, m) => { const o = [], c = Math.cos(B.ang || 0), s = Math.sin(B.ang || 0), n = Math.ceil(B.L), k = Math.ceil(B.W);
       for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const u = (B.L + 2 * m) * (i / n - 0.5), v = (B.W + 2 * m) * (j / k - 0.5); o.push([B.x + c * u - s * v, B.z + s * u + c * v]); } return o; };
-    const onAny = (B, m) => foot(B, m).some(([x, z]) => PATHS.some((pa) => dWay(pa, x, z) < pa.W / 2));
+    const onAny = (B, m) => foot(B, m).some(([x, z]) => PATHS.some((pa) => dWay(pa, x, z, pa.W / 2) < pa.W / 2));
     const cut = (B) => foot(B, 0.5).some(([x, z]) => { const e = near(x, z); return !!e && Math.abs(e.lat) < bar(e.i, e.sd) + 1.2; });
     if (b.L > 12 || !onAny(b, 0)) return;
     let q = null; for (const p of T.def.bld || []) if (p[4] === b.ang && p[6] === b.kind) { const d = Math.hypot(p[0] - b.x, p[1] - b.z); if (d < 11 && (!q || d < q.d)) q = { d, x: p[0], z: p[1], L: b.L, W: b.W, ang: b.ang }; }
@@ -254,13 +273,15 @@
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T) return r;
     const { exclPush, blds } = o;
-    BLDS = blds || []; PADS = (o.P && o.P.pads) || []; PATHS = paths(); MOVED = []; for (const b of BLDS) offWay(b, exclPush); SPOT = spots(); BLD = [];
+    BLDS = (blds || []).slice(); PADS = (o.P && o.P.pads) || []; PATHS = paths(); MOVED = []; for (const b of BLDS) offWay(b, exclPush); takeHouses(blds, exclPush); SPOT = spots(); BLD = [];
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
         const [x, z] = Q[j], rr = keep(exclPush, x, z, pa.W / 2 + 0.8);
         if (rr < pa.W / 2 + 0.5) { const a = Q[j - 1], L = Math.hypot(x - a[0], z - a[1]) || 1, cx = -(z - a[1]) / L, cz = (x - a[0]) / L;
           for (const sg of [-1, 1]) keep(exclPush, x + cx * sg * pa.W / 2, z + cz * sg * pa.W / 2, 1.1); } }
-      if (blds && pa.P.some((p) => blds.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
+      if (pa.P.some((p) => BLDS.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
+    for (const Q of LOTS) { const X = Q.filter((_, k) => k % 2 === 0), Z = Q.filter((_, k) => k % 2 === 1);
+      for (let x = Math.min(...X); x <= Math.max(...X); x += 2.6) for (let z = Math.min(...Z); z <= Math.max(...Z); z += 2.6) if (dPoly(Q, x, z) > 0.3) keep(exclPush, x, z, 2); }
     const R = { bench: 1.3, bin: 0.6, guide: 1, board: 1.2, gate: 3.5, bike: 2 };
     for (const k in R) for (const q of SPOT[k]) keep(exclPush, q.x, q.z, R[k]);
     return r;
@@ -268,7 +289,7 @@
 
   /* ---- the furniture: laid after the road's own landmarks (out.medeuRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length) return r; PF = o.out.propFloor || null; o.out.medeuRoadside = lay(o); return r; };
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length) return r; PF = o.out.propFloor || null; HIS.forEach(level); o.out.medeuRoadside = lay(o); o.out.medeuHis = hise(o); return r; };
 
   // the verge's own top at a point within the road's room (between the two samples about it, as its mesh is drawn: the ditch and its rim follow the
   // barrier's line from sample to sample, so from the barrier's foot on each sample is asked at the same distance past its own barrier)
@@ -295,7 +316,7 @@
     if (a > oE) return { y: g + lift, b: g, hid: false };
     const s = along(i, x, z), ry = at(s, 0, 0)[1];
     if (a <= w - 0.3) return { y: ry - 0.06, b: ry, hid: true };
-    if (a <= w) return { y: ry + 0.02, b: ry, hid: false };
+    if (a <= w) return { y: ry + 0.02, b: ry, hid: false, on: true };
     const top = Math.max(ry + verge(lat, s), g), E = at(s, sd * oE, 0), gE = Math.max(caGround(E[0], E[2]), ry + verge(sd * oE, s));
     const d = ry + (gE - ry) * (a - w) / (oE - w) - top, f = Math.max(0, d);
     return { y: top + f + lift, b: top, hid: false };
@@ -312,7 +333,7 @@
       const ku = Math.max(1, Math.ceil(Math.hypot(C[1][0] - C[0][0], C[1][2] - C[0][2]) / 0.35)), kv = Math.max(1, Math.ceil(Math.hypot(C[3][0] - C[0][0], C[3][2] - C[0][2]) / 0.35)), Z = [];
       for (let a = 0; a <= ku; a++) for (let b = 0; b <= kv; b++) { const u = a / ku, v = b / kv;   // (the cell's two triangles, 0-1-2 and 0-2-3)
         const W = u >= v ? [1 - u, u - v, v, 0] : [1 - v, 0, u, v - u]; let x = 0, z = 0; for (let k = 0; k < 4; k++) { x += W[k] * C[k][0]; z += W[k] * C[k][2]; }
-        const h = hAt(x, z, 0), e = near(x, z); if (!h.hid && !(e && Math.abs(e.lat) <= wAt(e.i))) Z.push([W, h.b + CLEAR]); }
+        const h = hAt(x, z, 0); if (!h.hid && !h.on) Z.push([W, h.b + CLEAR]); }
       for (let p = 0; p < 3; p++) for (const [W, y] of Z) { let q = 0, s = 0; for (let k = 0; k < 4; k++) { q += W[k] * C[k][1]; if (!C[k][hid]) s += W[k] * W[k]; }
         if (y - q > 1e-3 && s > 0.05) { for (let k = 0; k < 4; k++) if (!C[k][hid]) C[k][1] += (y - q) * W[k] / s; n++; } }
     }
@@ -334,10 +355,12 @@
     for (const R of all) for (const r of R) for (const c of r) { if (c[hid]) continue; const e = near(c[0], c[2]); if (!e) continue;
       const a = Math.abs(e.lat), w = wAt(e.i), b = bar(e.i, e.sd); if (a <= w || a > b + 14) continue;
       V.push([c, c[1], roomTop(c[0], c[2], e) + 0.05 + GRADE * Math.max(0, a - b), Math.min(1, (b + 12 - a) / 9)]); }
-    const cap = V.map((p) => { let y = p[2]; for (const q of V) { const dx = q[0][0] - p[0][0], dz = q[0][2] - p[0][2]; if (dx * dx + dz * dz < 50) y = Math.max(y, q[2] - 0.2 * Math.sqrt(dx * dx + dz * dz)); } return y; });
+    const CE = 15, cells = new Map(); for (const p of V) { const k = Math.floor(p[0][0] / CE) * 65536 + Math.floor(p[0][2] / CE); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
+    const about = (c, f) => { const a = Math.floor(c[0] / CE), b = Math.floor(c[2] / CE); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of cells.get((a + i) * 65536 + b + j) || []) f(q); };   // (every corner within 15 m)
+    const cap = V.map((p) => { let y = p[2]; about(p[0], (q) => { const dx = q[0][0] - p[0][0], dz = q[0][2] - p[0][2]; if (dx * dx + dz * dz < 50) y = Math.max(y, q[2] - 0.2 * Math.sqrt(dx * dx + dz * dz)); }); return y; });
     V.forEach((p, k) => { p[2] = cap[k]; });   // (no step in it either, where the nearest point of the road jumps across a bend)
     for (const p of V) { const c = p[0]; if (p[2] <= p[1] || p[3] <= 0) continue; let y = p[1];
-      for (const q of V) { const dx = q[0][0] - c[0], dz = q[0][2] - c[2]; if (dx * dx + dz * dz < 200) y = Math.max(y, q[1] - GRADE * Math.sqrt(dx * dx + dz * dz)); }
+      about(c, (q) => { const dx = q[0][0] - c[0], dz = q[0][2] - c[2]; if (dx * dx + dz * dz < 200) y = Math.max(y, q[1] - GRADE * Math.sqrt(dx * dx + dz * dz)); });
       y = p[1] + (Math.min(y, p[2]) - p[1]) * p[3]; if (y > p[1] + 1e-3) { c[1] = y; n++; } }
     return n;
   }
@@ -366,8 +389,9 @@
     return n;
   }
   // a mapped way (not the pavement along the road) runs within m metres of the point: no post or rail there (world-medeu-resnica.js)
-  const onWay = (x, z, m) => PATHS.some((pa) => { if (pa.walk || pa.kind > 3) return false; const Q = pa.P, r = pa.W / 2 + m;
+  const onWay = (x, z, m) => PATHS.some((pa) => { const Q = pa.P, r = pa.W / 2 + m; if (pa.walk || pa.kind > 3 || dWay(pa, x, z, r + 0.1) >= r + 0.1) return false;
     for (let j = 0; j < Q.length; j++) if (Math.abs(Q[j][0] - x) < r + 0.7 && Math.abs(Q[j][1] - z) < r + 0.7 && Math.hypot(Q[j][0] - x, Q[j][1] - z) < r + 0.1) return true; return false; });
+  LK.medeuOffWays = clearOfWays;   // (no mapped way, of any kind, within m metres of the point: the wood's plants, js/world-medeu.js)
   LK.medeuDrape = drape; LK.medeuOnWay = onWay; LK.medeuRowN = (rows) => rowN(rows);
 
   // where the road has its rails (world-prelaz.js's own rule, as there: the corners from sev 2 on, the drops beside the road; not at the start's
@@ -451,7 +475,7 @@
     const G = E.map((e, j) => { const [x, z] = at(j, q[j] * MB); return sink([x, e[1] - Math.max(0.02, MB * dep[j] - up[j]), z]); });
     // (lit mostly as the ground about it, a little by its own slope: a bank as bright as the grass it stands in)
     const Nm = E.map((e, j) => { const k = 0.35 * Math.min(1, H[j]), l = Math.hypot(k, 1); return [n[j][0] * k / l, 1 / l, n[j][1] * k / l]; }), cE = [], cF = [];
-    const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.75 + SKIRT[i] * 0.25); } };
+    const cols = (j) => { if (!cE[j]) { cF[j] = groundCol(F[j][0], F[j][2]); cE[j] = cF[j].map((c, i) => c * 0.5 + SKIRT[i] * 0.5); } };
     const show = (j) => { const a = E[j], d = E[j + 1]; if (a[4] || d[4] || Math.max(H[j], H[j + 1]) <= 0.085) return false; if (off((a[0] + d[0]) / 2, (a[2] + d[2]) / 2)) return false; return !(on(a) && on(d) && on(F[j]) && on(F[j + 1])); };
     const cap = (j, s) => { if (H[j] <= 0.085) return; cols(j); const e = E[j], i = rows[Math.max(0, Math.min(N - 1, j + s))][m], u = [e[0], F[j][1], e[2]], c = [i[0], e[1], i[2]]; scen.get(e[0], e[2]).triON(e, F[j], u, Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); if (up[j] > 0.01) scen.get(e[0], e[2]).triON(e, G[j], F[j], Nm[j], Nm[j], Nm[j], c, cE[j], cF[j], cF[j]); st.caps++; };
     let open = false;
@@ -466,7 +490,62 @@
     if (open) cap(N - 1, -1);
   }
 
-  function lay({ scen, P, pulls, padF }) {
+  /* ---- the ways' own surface (25. 12.): old asphalt, slabs, gravel and trodden earth instead of plain ribbons ---- */
+  // One own material for all of them. Each corner carries (aWy) how far across from the way's middle it lies, how far along the way, the way's half width and the kind of
+  // surface with, after the point, how far the edge stands over the ground (from 0 on it to 0.49 where a bank begins: there the edge is kept whole). One picture for 8 m of
+  // ground: r = old asphalt (grain, cracks, sealed cracks, patches), g = grit and small stones in trodden earth, b = soft blotches, a = slabs of half a metre with their
+  // joints; all with the mean 0.5. A track (wider than 2.8 m) has two ruts and grass between them; the slabs and their kerbs are an assumption (no source has them)
+  class WB extends API.AB {
+    constructor() { super(); this.W = []; }
+    w(p, n, c, a) { this.W.push(a[0], a[1], a[2], a[3]); return this.v(p[0], p[1], p[2], n[0], n[1], n[2], c); }
+    geometry() { const g = super.geometry(); g.setAttribute('aWy', new THREE.Float32BufferAttribute(this.W, 4)); return g; }
+  }
+  function wayTex() {
+    const S = 512, R = API.rng(8857), D = new Uint8Array(S * S * 4), grey = (v, a) => 'rgba(' + (v | 0) + ',' + (v | 0) + ',' + (v | 0) + ',' + a + ')';
+    const cv = () => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = grey(128, 1); x.fillRect(0, 0, S, S); return x; };
+    const all = (f) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) f(i * S, j * S); };
+    const noise = (n) => { const L = new Float32Array(n * n).map(() => R()); return (u, v) => { const x = u * n / S, y = v * n / S, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g);
+      const q = (a, b) => L[(b % n) * n + a % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }; };
+    const crack = (c, w, v, a, step, n, turn, an) => { let x = R() * S, y = R() * S; const V = [[x, y]]; for (let k = 0; k < n; k++) { const q = an + (R() - 0.5) * turn; x += Math.cos(q) * step; y += Math.sin(q) * step; V.push([x, y]); }
+      c.strokeStyle = grey(v, a); c.lineWidth = w; c.lineJoin = 'round'; all((i, j) => { c.beginPath(); V.forEach((q, k) => (k ? c.lineTo(q[0] + i, q[1] + j) : c.moveTo(q[0] + i, q[1] + j))); c.stroke(); }); };
+    // old asphalt: patches, then cracks (some of them sealed with tar)
+    const a = cv(); for (let k = 0; k < 3; k++) { const w = 60 + R() * 110, h = 45 + R() * 90, x = R() * S, y = R() * S, v = R() < 0.6 ? 104 + R() * 12 : 142 + R() * 8; all((i, j) => { a.fillStyle = grey(v, 0.85); a.fillRect(x + i, y + j, w, h); a.strokeStyle = grey(102, 0.5); a.lineWidth = 3; a.strokeRect(x + i, y + j, w, h); }); }
+    for (let k = 0; k < 2; k++) crack(a, 5, 96, 0.7, 26, 8, 1.5, R() * 6.28); for (let k = 0; k < 4; k++) crack(a, 2.6, 78, 0.75, 13, 14, 2.4, R() * 6.28); for (let k = 0; k < 8; k++) crack(a, 2, 88, 0.6, 9, 7, 3, R() * 6.28);
+    // grit and stones in trodden earth
+    const g = cv(); for (let k = 0; k < 9000; k++) { const r = 0.8 + 1.6 * R() * R(), x = R() * S, y = R() * S; g.fillStyle = grey(70, 0.4); g.fillRect(x - r * 0.6, y - r * 0.6, r * 2.3, r * 2.3); g.fillStyle = grey(92 + R() * 90, 0.9); g.fillRect(x - r, y - r, r * 2, r * 1.8); }
+    for (let k = 0; k < 620; k++) { const q = R(), r = 2.4 + 6 * q ** 4, x = R() * S, y = R() * S, v = 128 + R() * 74, e = 0.6 + 0.4 * R(), t = R() * 3.14; all((i, j) => { if (x + i < -20 || y + j < -20 || x + i > S + 20 || y + j > S + 20) return; g.fillStyle = grey(52, 0.55); g.beginPath(); g.ellipse(x + i + r * 0.35, y + j + r * 0.35, r * 1.1, r * e * 1.1, t, 0, 6.29); g.fill(); g.fillStyle = grey(v, 1); g.beginPath(); g.ellipse(x + i, y + j, r, r * e, t, 0, 6.29); g.fill(); }); }
+    // slabs: each a little different, some of them darker with damp or broken across
+    const s = cv(), n = 16, u = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 136 + (R() - 0.5) * 40 - (R() < 0.1 ? 26 : 0); s.fillStyle = grey(v, 1); s.fillRect(i * u, j * u, u, u); if (R() < 0.09) { s.strokeStyle = grey(74, 0.8); s.lineWidth = 2.5; s.beginPath(); s.moveTo(i * u + R() * u, j * u); s.lineTo(i * u + R() * u, j * u + u); s.stroke(); } }
+    s.fillStyle = grey(70, 0.85); for (let i = 0; i < n; i++) { s.fillRect(i * u - 1.5, 0, 3, S); s.fillRect(0, i * u - 1.5, S, 3); } s.fillRect(S - 1.5, 0, 1.5, S); s.fillRect(0, S - 1.5, S, 1.5);
+    const da = a.getImageData(0, 0, S, S).data, dg = g.getImageData(0, 0, S, S).data, ds = s.getImageData(0, 0, S, S).data, n1 = noise(5), n2 = noise(11), n3 = noise(27), n4 = noise(128), m = [0, 0, 0, 0], u8 = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, b = n1(i, j) * 0.4 + n2(i, j) * 0.36 + n3(i, j) * 0.24, w = n4(i, j) - 0.5, q = [da[k] + w * 34 + (R() - 0.5) * 26 + (b - 0.5) * 16, dg[k] + (b - 0.5) * 50, 128 + (b - 0.5) * 420, ds[k] + w * 22 + (R() - 0.5) * 12];
+      for (let c = 0; c < 4; c++) { D[k + c] = u8(q[c]); m[c] += D[k + c]; } }
+    for (let c = 0; c < 4; c++) { m[c] = 127.5 - m[c] / (S * S); for (let k = c; k < D.length; k += 4) D[k] = u8(D[k] + m[c]); }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  const WAY_GLSL = ['#include <color_fragment>', 'float wS = 1.0 - smoothstep( 0.62, 0.8, min( vColor.r, min( vColor.g, vColor.b ) ) );', '{',
+    'float wK = floor( vWy.w + 0.25 ), wU = clamp( ( vWy.w - wK ) * 2.1, 0.0, 1.0 ), wE = vWy.z - abs( vWy.x );',   // the kind, how far the edge stands over the ground, metres to the edge
+    'vec4 wA = texture2D( mdWay, vWy.xy * 0.125, -0.5 ), wB = texture2D( mdWay, vec2( vWy.x * 0.83 + vWy.y * 0.56, vWy.y * 0.83 - vWy.x * 0.56 ) * 0.047 + 0.37 );',
+    'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9;',   // the blotches (wS: 0 under snow)
+    'vec3 wC = diffuseColor.rgb, wG = vec3( 0.57, 0.53, 0.44 ) * ( 1.0 + ( wA.g - 0.5 ) * 1.5 );',
+    'if ( wK < 0.5 ) {', 'if ( wE < ( 0.1 + wN * 0.55 ) * ( 1.0 - wU ) ) discard;',
+    'wC *= 1.0 + ( wA.r - 0.5 ) * 1.5 + ( wB.b - 0.5 ) * 0.14; wC = mix( wC, wG * 0.86, 0.5 * ( 1.0 - smoothstep( 0.02, 0.75, wE + wN * 0.8 ) ) );',
+    '} else if ( wK < 1.5 ) {', 'float wJ = abs( fract( vWy.y ) - 0.5 ), wR = step( wE, 0.15 );',
+    'wC *= mix( 1.0 + ( wA.a - 0.5 ) * 1.35 + ( wB.b - 0.5 ) * 0.35, ( 1.14 - 0.4 * step( 0.475, wJ ) ) * ( 1.0 + ( wA.r - 0.5 ) * 0.5 ), wR ); wC *= 1.0 - 0.36 * step( 0.15, wE ) * step( wE, 0.2 );',
+    'wC = mix( wC, wG, 0.55 * smoothstep( 0.12, 0.4, wN - wE * 0.25 ) * ( 1.0 - wR ) );',
+    '} else {', 'float wM = abs( vWy.x ), wT = step( 1.4, vWy.z );',
+    'if ( wE < ( 0.16 + wN * 0.75 ) * ( 1.0 - wU ) * mix( 0.8, 1.0, wT ) ) discard; if ( wT * ( 1.0 - wU ) > 0.5 && wM < 0.3 + wN * 0.7 ) discard;',
+    'wC *= 1.0 + ( wA.g - 0.5 ) * 1.55 + ( wB.b - 0.5 ) * 0.35; wC *= 1.0 + 0.13 * mix( 1.0 - smoothstep( 0.15, 0.75, wM / vWy.z ), 1.0 - smoothstep( 0.1, 0.38, abs( wM - 0.85 ) ), wT );', '}',
+    'diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.74, 0.745, 0.76 ) * ( 1.0 + ( wA.g - 0.5 ) * 0.35 + ( wB.b - 0.5 ) * 0.3 ), wC, wS );', '}'].join('\n');
+  function wayMat(out) {
+    const t = wayTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true }); (out.ownTex = out.ownTex || []).push(t);
+    m.onBeforeCompile = (sh) => { sh.uniforms.mdWay = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWy; varying vec4 vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = aWy;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh, 'wS'); };
+    m.customProgramCacheKey = () => 'medeuPoti4'; return m;
+  }
+
+  function lay({ scen, root, out, P, pulls, padF }) {
     const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, lifted: 0, graded: 0, skirts: 0, caps: 0, cut: [], pads: 0, bld: BLD.slice(), moved: MOVED.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
       benches: 0, bins: 0, guides: 0, boards: 0, gates: 0, bikes: 0, verts: 0, at: {}, left: [] };
     for (const k of ['bench', 'bin', 'guide', 'board', 'gate', 'bike']) st.at[k] = SPOT[k].map((q) => +q.moved.toFixed(2)); st.left = SPOT.left.slice();
@@ -501,16 +580,30 @@
     st.graded = grade(RW.filter((rows, k) => rows && PATHS[k].kind <= 1), 4);
     const RD = RW.map((rows, k) => (rows && PATHS[k].kind <= 1 ? rows : null)), top = surfaces(RD); st.welded = weld(RD, top, 4);
     const overAt = (k, x, z) => { let y = null; if (PATHS[k].kind <= 1) for (let i = 0; i < RD.length; i++) { const v = RD[i] && i !== k ? top(i, x, z) : null; if (v != null && (y == null || v < y)) y = v; } return y; };   // (another road's surface there: no bank on it)
+    const WC = new Map(), wayAt = (x, z) => { const q = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = WC.get(q); if (!b) WC.set(q, b = new WB()); return b; };
+    // (the ways' banks go into the same mesh: the grain of trodden earth, plain colours look like plastic beside the ground)
+    const bank = { get: (x, z) => { const W = wayAt(x, z), q = (p, n, c) => W.w(p, n, c, [p[0] + 4000, p[2] + 4000, p[0] + 4050, 4]);
+      const triON = (a, b, c, na, nb, nc, ins, ca, cb, cc) => W.t(q(a, na, ca), q(b, nb, cb), q(c, nc, cc), ins);
+      return { triON, quadON: (a, b, c, d, na, nb, nc, nd, ins, ca, cb, cc, cd) => { const i = q(a, na, ca), j = q(b, nb, cb), k = q(c, nc, cc), l = q(d, nd, cd); W.t(i, j, k, ins); W.t(i, k, l, ins); } }; } };
     PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
       const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), over = (x, z) => overAt(k, x, z), on = (v) => over(v[0], v[2]) != null;
       if (pa.walk) st.walks++; else st.ways++;
+      const AL = [k * 3.7], earth = pa.surf === 3 || pa.surf === 4; for (let j = 1; j < rows.length; j++) AL[j] = AL[j - 1] + Math.hypot(rows[j][M >> 1][0] - rows[j - 1][M >> 1][0], rows[j][M >> 1][2] - rows[j - 1][M >> 1][2]);
+      // (27. 12.: an earthen way runs out in a ragged tongue where its drawn part ends, not in a straight edge: FD the part of its width left at each row)
+      const FD = AL.map(() => 1); if (earth) { const gone = rows.map((r) => r.every((v) => v[4] || v[5]) || inPad(r[M >> 1][0], r[M >> 1][2]) || inB(r[M >> 1][0], r[M >> 1][2]));
+        for (let j = 0, i; j < rows.length; j = i + 1) { for (i = j; i < rows.length && !gone[i]; i++); if (i > j && AL[i - 1] - AL[j] < 9) for (let l = j; l < i; l++) { gone[l] = true; for (const v of rows[l]) v[4] = true; } }   // (a scrap of it between two hidden stretches: not drawn)
+        for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows.length; i++) if (gone[i] || i === 0 || i === rows.length - 1) FD[j] = Math.min(FD[j], 0.1 + Math.abs(AL[j] - AL[i]) / 3.5); }
+      // (a corner of the surface; an earthen way's edges halfway to the ground's own colour)
+      const put = (b, j) => rows[j].map((v, m) => { let c = col; if (earth && (m === 0 || m === M)) { const q = API.plGCol(v[0], v[2]); c = col.map((e, i) => e * 0.55 + q[i] * 0.45); } return b.w(v, NR[j], c, [pa.W * (m / M - 0.5), AL[j], pa.W / 2 * FD[j], pa.surf + (FD[j] < 1 ? 0 : Math.max(0, Math.min(0.49, (v[1] - v[3] - 0.07) * 2)))]); });
+      let wb = null, wj = -1, wi = null;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
         for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if ((a[4] || a[5]) && (b[4] || b[5]) && (c[4] || c[5]) && (d[4] || d[5])) continue;
           if (inPad((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.pads++; continue; }
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
-          scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadON(a, b, c, d, NR[j], NR[j], NR[j + 1], NR[j + 1], [a[0], a[1] - 9, a[2]], col, col, col, col); st.cells++; } }
-      for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
+          const B0 = wayAt((A[0][0] + B[M][0]) / 2, (A[0][2] + B[M][2]) / 2); if (wb !== B0 || wj !== j) { wi = [wb === B0 && wj === j - 1 && wi ? wi[1] : put(B0, j), put(B0, j + 1)]; wb = B0; wj = j; }
+          const dn = [a[0], a[1] - 9, a[2]], [p, q] = wi; B0.t(p[m], p[m + 1], q[m + 1], dn); B0.t(p[m], q[m + 1], q[m], dn); st.cells++; } }
+      for (const m of [0, M]) skirts(bank, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
     });
     st.ribbon = Math.round(st.ribbon);
 
@@ -526,7 +619,7 @@
     // the boardwalks and footbridges: a deck of planks (of metal where the map has it) over the ground (a short one, under 70 m, straight from end
     // to end over its gully; a long one over the highest ground within 3 m along it), its edges' boards down to 0.12 m under it, a post every
     // 2.5 m or so on each side (a stout one where it stands over 3 m) and a handrail along them; none of it within the road's room (bar + 1.6 m)
-    for (const pa of PATHS) { if (pa.kind !== 5) continue; const Q = pa.P, col = pa.surf === 6 ? METAL : WOOD, colP = pa.surf === 6 ? STEEL : WOOD_D, hw = pa.W / 2;
+    for (const pa of PATHS) { if (pa.kind !== 5) continue; const Q = pa.P, col = pa.surf === 6 ? METAL : [0.45, 0.39, 0.305], colP = pa.surf === 6 ? STEEL : [0.36, 0.31, 0.245], hw = pa.W / 2;
       const S = [0]; for (let j = 1; j < Q.length; j++) S.push(S[j - 1] + Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1])); const len = S[S.length - 1]; if (len < 1) continue;
       // a point at the distance d along the way: x, z and the way's left hand
       const ptAt = (d) => { let j = 0; while (j < Q.length - 2 && S[j + 1] < d) j++; const L = S[j + 1] - S[j] || 1, f = Math.max(0, Math.min(1, (d - S[j]) / L));
@@ -540,7 +633,9 @@
       for (let k = 0; k < nP; k++) { const A = D[k], B = D[k + 1]; if (!A.ok || !B.ok || !out((A.d + B.d) / 2)) continue;
         const a = A.p, b = B.p, g = scen.get((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), E = (q, y, sg, h) => [q[0] + q[2] * sg * hw, y + h, q[1] + q[3] * sg * hw];
         const ins = [(a[0] + b[0]) / 2, (A.y + B.y) / 2 - 0.06, (a[1] + b[1]) / 2];
-        quad(E(a, A.y, -1, 0), E(a, A.y, 1, 0), E(b, B.y, 1, 0), E(b, B.y, -1, 0), col);
+        // (27. 12.: planks laid across, about half a metre to a strip, weathered grey, each its own shade)
+        const nb = pa.surf === 6 ? 1 : 5, L4 = [E(a, A.y, -1, 0), E(a, A.y, 1, 0), E(b, B.y, 1, 0), E(b, B.y, -1, 0)], mx = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+        for (let i = 0; i < nb; i++) { const t = i / nb, u = (i + 1) / nb, h = API.rpHash(k * 5 + i, 811), v = nb === 1 ? 1 : 0.94 + 0.11 * h - (h < 0.08 ? 0.08 : 0); quad(mx(L4[0], L4[3], t), mx(L4[1], L4[2], t), mx(L4[1], L4[2], u), mx(L4[0], L4[3], u), [col[0] * v, col[1] * v, col[2] * v * (0.96 + 0.08 * API.rpHash(i, k))]); }
         for (const sg of [-1, 1]) wall(E(a, A.y, sg, -0.12), E(b, B.y, sg, -0.12), E(b, B.y, sg, 0), E(a, A.y, sg, 0), col, ins);
         st.deck += B.d - A.d; drawn++;
         for (const [q, y, last] of [[a, A.y, false], [b, B.y, true]]) { if (last && k + 1 < nP && D[k + 2] && D[k + 2].ok) continue;
@@ -567,7 +662,7 @@
 
     // the guideposts: a post with two blank boards, one along the road, one along the way nearest it
     for (const p of SPOT.guide) { const g = scen.get(p.x, p.z), y = hAt(p.x, p.z, 0).b, n = p.n; let hs = n ? Math.atan2(T.tz[n.i], T.tx[n.i]) : 0, hw = hs + Math.PI / 2;
-      let bw = null, bd = 1e9; for (const pa of PATHS) { const d = dWay(pa, p.x, p.z); if (d < bd) { bd = d; bw = pa; } }
+      let bw = null, bd = 1e9; for (const pa of PATHS) { const d = dWay(pa, p.x, p.z, bd); if (d < bd) { bd = d; bw = pa; } }
       if (bw && bd < 30) { const a = bw.P[0], b = bw.P[Math.min(bw.P.length - 1, 40)]; hw = Math.atan2(b[1] - a[1], b[0] - a[0]); }
       box(g, p.x, y - 0.2, p.z, 0.11, 2.8, 0.11, hs, POST);
       box(g, p.x + Math.cos(hs) * 0.38, y + 2.2, p.z + Math.sin(hs) * 0.38, 0.85, 0.2, 0.03, hs, PALE);
@@ -596,8 +691,232 @@
         box(g, hx, y + 0.75, hz, 0.05, 0.05, 0.85, hd, STEEL); }
       st.bikes++; }
 
+    // the mapped areas (the pedestrian square by the start, the parking places): a grid along the outline's longest side on the ground, cut at the
+    // outline, at the road's room and at the ways across it
+    const PL = LOTS.map((Q) => [Q, 0]); if (LK.medeuSquare) PL.push([LK.medeuSquare, 1]); st.areas = 0;
+    const area = (Q, kd) => { let L = 0, A = 0; for (let a = 0, b = Q.length - 2; a < Q.length; b = a, a += 2) { const d = Math.hypot(Q[a] - Q[b], Q[a + 1] - Q[b + 1]); if (d > L) { L = d; A = Math.atan2(Q[a + 1] - Q[b + 1], Q[a] - Q[b]); } }
+      const c = Math.cos(A), s = Math.sin(A), U = [], Y = []; let mx = 0, mz = 0; for (let a = 0; a < Q.length; a += 2) { U.push(Q[a] * c + Q[a + 1] * s); Y.push(Q[a + 1] * c - Q[a] * s); mx += Q[a] * 2 / Q.length; mz += Q[a + 1] * 2 / Q.length; }
+      const u0 = Math.min(...U) - 0.4, v0 = Math.min(...Y) - 0.4, lu = Math.max(...U) + 0.4 - u0, lv = Math.max(...Y) + 0.4 - v0, nu = Math.ceil(lu / 1.7), nv = Math.ceil(lv / 1.7), W = wayAt(mx, mz), rows = [];
+      for (let j = 0; j <= nv; j++) { const R = []; for (let i = 0; i <= nu; i++) { const u = u0 + lu * i / nu, v = v0 + lv * j / nv, x = u * c - v * s, z = u * s + v * c; let d = dPoly(Q, x, z);
+        if (d > -2.6) { const e = near(x, z); if (e) d = Math.min(d, Math.abs(e.lat) - bar(e.i, e.sd) - 1.95); for (const pa of PATHS) { const f = d + pa.W / 2; if (f > 0) d = Math.min(d, dWay(pa, x, z, f) - pa.W / 2); } for (const p of own) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r + 0.5); }
+        const h = hAt(x, z, 0.05); if (d <= -2.6) h.hid = true; R.push([x, h.y, z, h.b, h.hid, false, d, u - u0, v - v0]); } rows.push(R); }
+      st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
+      const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd === 1 ? 2 : kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
+        if (C.some((r) => r[4]) || C.every((r) => r[6] <= 0) || inB(x, z)) continue;
+        const dn = [x, C[0][1] - 9, z], a = V(j, i), b = V(j, i + 1), d = V(j + 1, i + 1), g = V(j + 1, i); W.t(a, b, d, dn); W.t(a, d, g, dn); st.areas++; } };
+    for (const q of PL) area(q[0], q[1]);
+
+    // about each house along the road: paving a stride wide (trodden earth about the sheds) on the ground, the flat roofs' and the bath's own surface
+    const yard = (b) => { const p = b.pl; if (!p) return; const e = p.shed ? 1.3 : p.big ? 2.4 : 1.6, kd = p.wood && !b.bath ? 4 : 1, W = wayAt(b.x, b.z);
+      const tick = (l) => { const a = [-l - e - 0.5, -l - e * 0.55, -l], n = Math.max(1, Math.ceil((2 * l - 1.2) / 1.6)); for (let i = 0; i <= n; i++) a.push(-l + 0.6 + (2 * l - 1.2) * i / n); a.push(l, l + e * 0.55, l + e + 0.5); return a; }, A = tick(p.l), Z = tick(p.w);
+      const rows = Z.map((v) => A.map((u) => { const q = p.pt(u, v, 0), h = hAt(q[0], q[2], 0.05); return [q[0], h.y, q[2], h.b, h.hid, false, e - Math.hypot(Math.max(0, Math.abs(u) - p.l), Math.max(0, Math.abs(v) - p.w)), u, v]; }));
+      st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
+      const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
+      for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i + 1 < A.length; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
+        if (C.every((r) => r[6] <= 0) || C.every((r) => Math.abs(r[7]) < p.l - 0.3 && Math.abs(r[8]) < p.w - 0.3)) continue;
+        if (C.some((r) => r[4]) || inPad(x, z) || inRoom(x, z) || !clearOfWays(x, z, 0.05) || PL.some((q) => dPoly(q[0], x, z) > 0) || BLDS.some((h) => h !== b && inBld(h, x, z))) continue;
+        const dn = [x, C[0][1] - 9, z], a = V(j, i), c = V(j, i + 1), d = V(j + 1, i + 1), g = V(j + 1, i); W.t(a, c, d, dn); W.t(a, d, g, dn); }
+      const slab = (u0, u1, v0, v1, y, k, col) => { const q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => W.w(p.pt(u, v, y), [0, 1, 0], col, [u + 96, v + 96, u + 105, k])), dn = [b.x, y - 9, b.z]; W.t(q[0], q[1], q[2], dn); W.t(q[0], q[2], q[3], dn); };
+      if (p.flat) slab(0.25 - p.l, p.l - 0.25, 0.25 - p.w, p.w - 0.25, p.yT + 0.07, 0, [0.37, 0.36, 0.345]); for (const q of p.cells || []) slab(q[0], q[1], q[2], q[3], q[4] + 0.02, 1, SURF[1]); };
+    for (const b of HIS) yard(b);
+    if (WC.size) { const wm = wayMat(out); for (const b of WC.values()) { if (!b.I.length) continue; const q = new THREE.Mesh(b.geometry(), wm); q.receiveShadow = true; q.matrixAutoUpdate = false; root.add(q); st.verts += b.P.length / 3; } }
     st.inHouse = ['bench', 'bin', 'guide', 'board', 'gate', 'bike'].flatMap((k) => SPOT[k].filter((q) => inB(q.x, q.z)).map(() => k));
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
+    return st;
+  }
+
+  /* ---- the houses along the road (25. 12. 2026) ----
+     Within HR m of the road the map's houses are drawn here and not by the builder: rendered or boarded walls with framed windows, a door with steps
+     on the road's side, a plinth, roofs of ribbed sheet or tile with eaves, flat roofs with a parapet on the deep ones, paving or trodden earth about them.
+     From the map (OpenStreetMap): place, outline, the storeys where given, the open-air hot-spring bath. The look of walls and roofs is an assumption
+     (docs/proge/medeu.md). */
+  const HR = 95, BATH = [730, 2038.7], HV = (r, f) => (r * 128 + 3 + f * 122) / 1024;   // HV: the atlas' v in row r, f 0 at its top .. 1 at its foot (3 m)
+  let HIS = [];
+  LK.medeuHouses = () => HIS;
+
+  // before the ground is laid: the houses near the road out of the builder's list, with the map's own outline as far as the road, the ways and the neighbours leave room
+  function takeHouses(blds, exclPush) {
+    HIS = []; if (!blds) return;
+    for (let i = blds.length - 1; i >= 0; i--) if (API.vrDist(blds[i].x, blds[i].z) < HR) HIS.unshift(blds.splice(i, 1)[0]);
+    for (const b of HIS) {
+      let q = null, dq = 40;
+      for (const r of (T.def && T.def.bld) || []) if (r[4] === b.ang && r[6] === b.kind && Math.abs(Math.min(r[2], 34) - b.L) < 0.01) { const d = Math.hypot(b.x - r[0], b.z - r[1]); if (d < dq) { dq = d; q = r; } }
+      const L0 = b.L, W0 = b.W, L1 = q ? q[2] : L0, W1 = q ? q[3] : W0, c = Math.cos(b.ang), s = Math.sin(b.ang);
+      b.fl = q && q[5] > 0 ? Math.max(1, Math.round(q[5] / 3)) : 0; b.bath = !!q && Math.hypot(q[0] - BATH[0], q[1] - BATH[1]) < 0.5;
+      const ok = (L, W) => { const n = Math.ceil(L / 2), m = Math.ceil(W / 2);
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { if (i > 0 && j > 0 && i < n && j < m) continue;
+          const u = L * (i / n - 0.5), v = W * (j / m - 0.5), x = b.x + c * u - s * v, z = b.z + s * u + c * v, e = near(x, z);
+          if ((e && Math.abs(e.lat) < bar(e.i, e.sd) + 3) || !clearOfWays(x, z, 0.4) || BLDS.some((h) => h !== b && inBld(h, x, z))) return false; }
+        return true; };
+      if (L1 > L0 || W1 > W0) {
+        let f = 1; while (f > 0 && !ok(L0 + (L1 - L0) * f, W0 + (W1 - W0) * f)) f -= 0.125;
+        f = Math.max(0, f); b.L = L0 + (L1 - L0) * f; b.W = W0 + (W1 - W0) * f;
+        const R0 = Math.hypot(L0, W0) / 2, n = Math.ceil(b.L / 5), m = Math.ceil(b.W / 5);
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = b.L * (i / n - 0.5), v = b.W * (j / m - 0.5); if (Math.hypot(u, v) > R0) keep(exclPush, b.x + c * u - s * v, b.z + s * u + c * v, 4.5); }
+      }
+    }
+  }
+
+  // on the finished ground: the floor's level, the storeys, what kind of house it is
+  function level(b) {
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), l = b.L / 2, w = b.W / 2, pt = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], gr = (u, v) => caGround(b.x + c * u - s * v, b.z + s * u + c * v);
+    let lo = gr(0, 0), hi = lo; const n = Math.max(1, Math.ceil(b.L / 6)), m = Math.max(1, Math.ceil(b.W / 6));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) if (!i || !j || i === n || j === m) { const g = gr(b.L * (i / n - 0.5), b.W * (j / m - 0.5)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+    const q = API.rpHash(Math.round(b.x), Math.round(b.z)), q2 = API.rpHash(Math.round(b.z) + 7, Math.round(b.x) + 3), area = b.L * b.W, shed = !b.bath && (b.kind === 1 || area < 24);
+    const y0 = shed || b.bath ? hi + 0.12 : Math.max(lo, hi - 0.75) + 0.25, nF = shed ? 1 : b.fl || (area < 70 ? 1 : 2), fh = shed ? 2.5 : 3;
+    b.pl = { c, s, l, w, pt, gr, lo, hi, q, q2, area, shed, y0, nF, fh, yT: y0 + fh * nF, flat: !shed && !b.bath && b.W > 14, big: area > 330, wood: shed || (area < 120 && q < 0.35) };
+    if (b.bath) { const C = b.pl.cells = []; for (let k = 0; k < 6; k++) { const u0 = -l + 2 * l * (k >> 1) / 3, v0 = k & 1 ? 0 : -w; let y = -1e9;   // (its terraces: each on the highest ground under it)
+      for (let i = 0; i < 16; i++) y = Math.max(y, gr(u0 + 2 * l / 9 * (i % 4), v0 + w / 3 * (i >> 2))); C.push([u0, u0 + 2 * l / 3, v0, v0 + w, y + 0.14]); } }
+  }
+
+  class HB extends API.AB {
+    constructor() { super(); this.U = []; }
+    // a flat polygon seen from the side of n: corners V, one colour or one per corner, the atlas' u (12 m) and v
+    q(V, n, c, u) {
+      const k = this.P.length / 3, [A, B, C] = V, e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], one = typeof c[0] === 'number';
+      const d = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2];
+      V.forEach((p, i) => { this.v(p[0], p[1], p[2], n[0], n[1], n[2], one ? c : c[i]); this.U.push(u[i][0], u[i][1]); });
+      for (let i = 1; i + 1 < V.length; i++) if (d > 0) this.I.push(k, k + i, k + i + 1); else this.I.push(k, k + i + 1, k + i);
+    }
+    geometry() { const g = super.geometry(); g.setAttribute('aHi', new THREE.Float32BufferAttribute(this.U, 2)); return g; }
+  }
+
+  // the atlas: 128 px = 3 m, four bays a row; alpha = how far the vertex colour tints it (walls and roofs wholly, frames in part, glass not at all).
+  // Rows: 0 plaster, 1 plaster with windows, 2 the same with a door in bay 1, 3 wide windows, 4 boards with windows, 5 boards, 6 ribbed sheet, 7 tiles
+  function hisTex() {
+    const W = API.LOD.tier === 0 ? 256 : 512, H = W * 2, R = API.rng(4417), mk = (f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.scale(W / 512, W / 512); g.fillStyle = f; g.fillRect(0, 0, 512, 1024); return g; };
+    const C = mk('#f0f0f0'), A = mk('#fff'), G = (v) => { const k = Math.max(0, Math.min(255, Math.round(v))); return 'rgb(' + k + ',' + k + ',' + k + ')'; }, ink = (v, a) => 'rgba(' + v + ',' + a.toFixed(3) + ')';
+    const re = (g, f, x, y, w, h) => { g.fillStyle = f; g.fillRect(x, y, w, h); }, bo = (f, a, x, y, w, h) => { re(C, f, x, y, w, h); re(A, G(a), x, y, w, h); };
+    const plaster = (r) => { const y = r * 128; C.save(); C.beginPath(); C.rect(0, y, 512, 128); C.clip();
+      for (let i = 0; i < 50; i++) { const x = R() * 512, z = y + R() * 128, q = 12 + R() * 34, v = R() < 0.55 ? '60,52,40' : '255,255,255', a = 0.05 + R() * 0.07;
+        for (const d of [-512, 0, 512]) { const g = C.createRadialGradient(x + d, z, 0, x + d, z, q); g.addColorStop(0, ink(v, a)); g.addColorStop(1, ink(v, 0)); re(C, g, x + d - q, z - q, 2 * q, 2 * q); } }
+      for (let i = 0; i < 800; i++) re(C, ink(R() < 0.55 ? '50,44,36' : '255,255,255', 0.04 + R() * 0.07), R() * 512, y + R() * 128, 1.5 + R() * 3, 1.5 + R() * 2);
+      for (let i = 0; i < 22; i++) { const h = 24 + R() * 80, g = C.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, ink('70,60,46', 0.07 + R() * 0.1)); g.addColorStop(1, ink('70,60,46', 0)); re(C, g, R() * 512, y, 2 + R() * 7, h); }
+      C.restore(); };
+    const boards = (r) => { const y = r * 128, w = 512 / 48; for (let i = 0; i < 48; i++) { re(C, G(196 + R() * 56), i * w, y, w + 0.5, 128); re(C, ink('24,15,8', 0.6), i * w, y, 1.7, 128); for (let j = 0; j < 4; j++) re(C, ink('40,24,10', 0.05 + R() * 0.12), i * w + 2 + R() * 6, y + R() * 100, 1 + R(), 14 + R() * 40); } };
+    const win = (x, y, w, h, n, frame) => { const g = (w - 4 * (n + 1)) / n;
+      re(C, ink('36,30,24', 0.4), x - 3, y - 4, w + 6, 5); bo(frame, 120, x, y, w, h);
+      for (let i = 0; i < n; i++) { const a = x + 4 + i * (g + 4), b = y + 4, d = h - 8, k = C.createLinearGradient(a, b, a + g * 0.4, b + d); k.addColorStop(0, '#93a6b4'); k.addColorStop(0.4, '#515f6b'); k.addColorStop(1, '#2b343c');
+        re(C, k, a, b, g, d); re(A, G(0), a, b, g, d); if (R() < 0.65) re(C, ink('208,198,180', 0.6), i % 2 ? a + g * 0.62 : a, b, g * 0.38, d); re(C, ink('10,14,18', 0.55), a, b, g, 5); }
+      bo('#dad6cc', 150, x - 5, y + h, w + 10, 5); re(C, ink('46,40,32', 0.42), x - 4, y + h + 5, w + 8, 3);
+      for (const k of [x - 3, x + w - 1]) { const s = C.createLinearGradient(0, y + h + 8, 0, y + h + 34); s.addColorStop(0, ink('70,60,46', 0.26)); s.addColorStop(1, ink('70,60,46', 0)); re(C, s, k, y + h + 8, 4, 26); } };
+    for (const r of [0, 1, 2, 3]) plaster(r);
+    for (const r of [4, 5]) boards(r);
+    for (let i = 0; i < 4; i++) { const x = i * 128; win(x + 36, 128 + 28, 56, 60, 2, '#ecebe6'); if (i !== 1) win(x + 36, 256 + 28, 56, 60, 2, '#ecebe6'); win(x + 13, 384 + 26, 102, 66, 3, '#e4e4e0'); win(x + 40, 512 + 34, 48, 52, 2, '#e6dcc4'); }
+    re(C, ink('36,30,24', 0.4), 164, 256 + 29, 56, 5); bo('#e2ded4', 130, 166, 256 + 32, 52, 96); bo('#6d4b35', 95, 171, 256 + 37, 42, 91); bo('#4a5762', 95, 178, 256 + 44, 28, 28); re(C, ink('30,18,10', 0.5), 178, 256 + 80, 28, 36); re(C, '#d8d2c4', 206, 256 + 82, 4, 6);   // the door: frame, leaf, pane, panel, handle
+    for (let i = 0; i < 24; i++) { const x = i * 512 / 24, y = 768; re(C, G(222 + R() * 26), x, y, 22, 128); re(C, G(255), x + 1, y, 3.4, 128); re(C, ink('0,0,0', 0.42), x + 4.4, y, 3.6, 128); }
+    for (let i = 0; i < 60; i++) re(C, ink(R() < 0.6 ? '60,42,26' : '255,255,255', 0.04 + R() * 0.09), R() * 512, 768 + R() * 40, 3 + R() * 9, 40 + R() * 80);
+    re(C, ink('0,0,0', 0.3), 0, 768 + 124, 512, 3);
+    for (let j = 0; j < 8; j++) for (let i = -1; i < 48; i++) { const w = 512 / 48, x = (i + (j % 2) * 0.5) * w, y = 896 + j * 16; re(C, G(196 + R() * 58), x, y, w + 0.4, 16); re(C, ink('0,0,0', 0.2), x, y, 1.4, 16); re(C, ink('0,0,0', 0.4), x, y + 12.6, w + 0.4, 3.4); }
+    const a = C.getImageData(0, 0, W, H).data, m = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = a[i]; D[i + 1] = a[i + 1]; D[i + 2] = a[i + 2]; D[i + 3] = m[i]; }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  function hisMat(out) {
+    const t = hisTex(), N = { value: 0 }, m = new THREE.MeshLambertMaterial({ vertexColors: true }), nk = out.nightK;
+    (out.ownTex = out.ownTex || []).push(t); out.nightK = (k) => { N.value = k; if (nk) nk(k); };   // (the evening's windows: js/render.js, litWindows)
+    m.onBeforeCompile = (sh) => { sh.uniforms.mdHis = { value: t }; sh.uniforms.mdHin = N;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aHi; varying vec2 vHi;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHi = aHi;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdHis; uniform float mdHin; varying vec2 vHi;')
+        .replace('#include <color_fragment>', 'vec4 hT = texture2D( mdHis, vHi );\ndiffuseColor.rgb *= hT.rgb * mix( vec3( 1.0 ), vColor, hT.a );')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat hH = fract( sin( floor( vHi.x * 4.0 ) * 12.9898 + floor( vHi.y * 8.0 ) * 78.233 ) * 43758.5453 );\ntotalEmissiveRadiance += mdHin * step( 0.45, hH ) * ( 1.0 - smoothstep( 0.05, 0.3, hT.a ) ) * vec3( 1.0, 0.7, 0.36 ) * ( 0.35 + 0.9 * hT.r );');
+      if (LK.medeuWarm) LK.medeuWarm(sh); };
+    m.customProgramCacheKey = () => 'medeuHise'; return m;
+  }
+
+  function hise({ root, out, CR }) {
+    const st = { n: 0, doors: 0, flat: 0, gable: 0, sheds: 0, bath: 0, verts: 0 }, BS = new Map(); if (!HIS.length) return st;
+    const tn = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mx = (a, b, k) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k), pick = (a, q) => a[Math.min(a.length - 1, Math.floor(q * a.length))];
+    const WALL = [[0.86, 0.83, 0.77], [0.83, 0.78, 0.67], [0.79, 0.79, 0.77], [0.85, 0.77, 0.63], [0.77, 0.69, 0.61]], TIMB = [[0.56, 0.42, 0.29], [0.47, 0.35, 0.25], [0.6, 0.49, 0.36]], FOOT = [0.5, 0.48, 0.45], STONE = [[0.62, 0.57, 0.52], [0.55, 0.54, 0.52], [0.66, 0.58, 0.52], [0.5, 0.49, 0.47], [0.58, 0.54, 0.5]], COPE = [0.7, 0.69, 0.66], EAVE = [0.42, 0.33, 0.25];
+    const ROOF = (LK.roofs || [[0.3, 0.33, 0.36]]).map((c) => mx(c, [0.36, 0.36, 0.36], c[2] > c[0] + 0.2 ? 0.6 : 0.35));
+    HIS.forEach((b, id) => {
+      const p = b.pl; if (!p) return; st.n++;
+      const { c, s, l, w, pt, gr, y0, yT, nF, fh } = p, U0 = 1 + (id * 7) % 40, key = Math.floor(b.x / 220) + ':' + Math.floor(b.z / 220); if (!BS.has(key)) BS.set(key, new HB());
+      const B = BS.get(key), dir = (u, v, y) => [c * u - s * v, y || 0, s * u + c * v], wall = p.wood ? pick(TIMB, p.q2) : pick(WALL, p.q2), roof = pick(ROOF, (p.q * 7.3) % 1), plain = p.wood ? 5 : 0, wins = p.wood ? 4 : p.big ? 3 : 1;
+      const SD = [[-l, -w, l, -w, 0, -1], [l, w, -l, w, 0, 1], [-l, w, -l, -w, -1, 0], [l, -w, l, w, 1, 0]], on = (S, t) => [S[0] + (S[2] - S[0]) * t, S[1] + (S[3] - S[1]) * t], len = (S) => Math.hypot(S[2] - S[0], S[3] - S[1]);
+      const bx = (u0, u1, v0, v1, ya, yb, col, top, R) => { const r = R || 0, h = Math.min(1, (yb - ya) / 3);   // a closed box in the house's axes
+        for (const [ua, va, ub, vb, nu, nv] of [[u0, v0, u1, v0, 0, -1], [u1, v1, u0, v1, 0, 1], [u0, v1, u0, v0, -1, 0], [u1, v0, u1, v1, 1, 0]]) { const n = Math.hypot(ub - ua, vb - va) / 12;
+          B.q([pt(ua, va, ya), pt(ub, vb, ya), pt(ub, vb, yb), pt(ua, va, yb)], dir(nu, nv), col, [[U0, HV(r, 1)], [U0 + n, HV(r, 1)], [U0 + n, HV(r, 1 - h)], [U0, HV(r, 1 - h)]]); }
+        const uv = [[U0, HV(0, 0)], [U0 + 0.1, HV(0, 0)], [U0 + 0.1, HV(0, 0.5)], [U0, HV(0, 0.5)]], Q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+        B.q(Q.map((a) => pt(a[0], a[1], yb)), [0, 1, 0], top || col, uv); B.q(Q.map((a) => pt(a[0], a[1], ya)), [0, -1, 0], tn(col, 0.7), uv); };
+      const by = (S, t, h, d0, d1, ya, yb, col, top, R) => { const a = on(S, t), f = S[5] ? [a[1] + S[5] * d0, a[1] + S[5] * d1] : [a[0] + S[4] * d0, a[0] + S[4] * d1], m = Math.min(f[0], f[1]), M = Math.max(f[0], f[1]);   // a box on a side: its middle at t, half its length h, from d0 to d1 m before the wall
+        if (S[5]) bx(a[0] - h, a[0] + h, m, M, ya, yb, col, top, R); else bx(m, M, a[1] - h, a[1] + h, ya, yb, col, top, R); };
+      const SUV = [[U0, HV(0, 0.3)], [U0 + 0.1, HV(0, 0.3)], [U0 + 0.1, HV(0, 0.2)], [U0, HV(0, 0.2)]];
+      const stones = (ua, va, ub, vb, nu, nv, ya, yb, off) => {   // granite blocks in courses on a wall's face
+        const LN = Math.hypot(ub - ua, vb - va), H = yb - ya, nR = Math.max(1, Math.round(H / (LN > 22 ? 0.62 : 0.48))), L0 = LN > 22 ? 1.5 : 0.95, o = dir(nu, nv); if (LN < 0.6 || H < 0.35) return;
+        const at = (t, y) => pt(ua + (ub - ua) * t + nu * off, va + (vb - va) * t + nv * off, y), g = 0.025 / LN;
+        for (let j = 0; j < nR; j++) { const a = ya + H * j / nR + 0.025, d = ya + H * (j + 1) / nR - 0.025;
+          for (let t = 0, i = 0; t < 1 && i < 90; i++) { let t1 = t + L0 * (0.65 + 0.9 * API.rpHash(i * 7 + j * 13 + id, j * 5 + Math.round(ua * 3 + va) + 90)) / LN; if (t1 > 1 - 0.35 / LN) t1 = 1;
+            const m = (t + t1) / 2; if (d > gr(ua + (ub - ua) * m + nu * 0.3, va + (vb - va) * m + nv * 0.3) - 0.2) { const c = tn(STONE[(i * 3 + j * 5 + id) % STONE.length], 0.84 + 0.3 * API.rpHash(i + 3, j * 11 + id)); B.q([at(t + g, a), at(t1 - g, a), at(t1 - g, d), at(t + g, d)], o, [tn(c, 0.86), tn(c, 0.86), c, c], SUV); }
+            t = t1; } } };
+      const e = near(b.x, b.z), tr = e ? [T.px[e.i] - b.x, T.pz[e.i] - b.z] : [0, 0], tl = Math.hypot(tr[0], tr[1]) || 1;
+      CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang);
+      if (b.bath) { bath(); st.bath++; return; }
+      // the door: on the side that looks at the road best, where the ground is near the floor's level
+      const bay = (S) => { const N = Math.max(1, Math.round(len(S) / 3)); return { N, m: Math.floor((N - 1) / 2) }; }, mid = (S) => { const { N, m } = bay(S); return (m + 0.5) / N; };
+      let dS = null, dB = -9;
+      for (const S of SD) { if (len(S) < 2.4) continue; const a = on(S, mid(S)), g = gr(a[0] + S[4] * 1.2, a[1] + S[5] * 1.2); if (Math.abs(g - y0) > 0.95) continue; const n = dir(S[4], S[5]), k = (n[0] * tr[0] + n[2] * tr[1]) / tl + (S[5] ? 0.3 : 0); if (k > dB) { dB = k; dS = S; } }
+      for (const S of SD) {
+        const LN = len(S), { N, m } = bay(S), n = dir(S[4], S[5]), gs = [0, 0.25, 0.5, 0.75, 1].map((t) => { const a = on(S, t); return gr(a[0] + S[4] * 0.2, a[1] + S[5] * 0.2); }), gx = Math.max(...gs), gm = Math.min(...gs, p.lo);
+        const dn = p.shed ? 0 : Math.max(0, Math.min(2, Math.floor((y0 - gx - 0.3) / 3)));   // (storeys below the floor where the ground falls away)
+        for (let f = -dn; f < nF; f++) {
+          const ya = y0 + f * fh, R = LN < 2.2 || p.shed || gx > ya + 0.85 ? plain : wins, lowest = f === -dn, last = f === nF - 1, hs = [[0, lowest ? 0.78 : 1], ...(lowest ? [[0.18, 1]] : []), ...(last ? [[0.83, 1]] : []), [1, last ? 0.72 : 1]];
+          const quad = (t0, t1, r, u0) => { if (t1 - t0 < 0.001) return; const a = on(S, t0), d = on(S, t1), u1 = u0 + (t1 - t0) * N / 4;
+            for (let h = 0; h + 1 < hs.length; h++) { const [f0, k0] = hs[h], [f1, k1] = hs[h + 1], v0 = HV(r, 1 - fh / 3 * f0), v1 = HV(r, 1 - fh / 3 * f1), c0 = tn(wall, k0), c1 = tn(wall, k1);
+              B.q([pt(a[0], a[1], ya + fh * f0), pt(d[0], d[1], ya + fh * f0), pt(d[0], d[1], ya + fh * f1), pt(a[0], a[1], ya + fh * f1)], n, [c0, c0, c1, c1], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); } };
+          if (S === dS && !f) { quad(0, m / N, R, U0); quad(m / N, (m + 1) / N, p.wood ? 5 : 2, U0 + 0.25); quad((m + 1) / N, 1, R, U0 + (m + 1) / 4); }
+          else quad(0, 1, R, U0 + (f + 2) * 4);
+        }
+        const yb = y0 - dn * fh, high = !p.shed && yb - gm > 1.1; by(S, 0.5, LN / 2 + 0.07, -0.05, 0.07, gm - 0.5, yb + 0.02, high ? tn(FOOT, 0.7) : FOOT);
+        if (high) { stones(...S, gm - 0.1, yb, 0.1);   // (on a slope: granite blocks, and a storey with windows in the bays where the ground lies a storey lower)
+          for (let i = 0; i < N; i++) { const a = on(S, (i + 0.5) / N), A = on(S, i / N), D = on(S, (i + 1) / N), u0 = U0 + 9 + i / 4, o = 0.14; if (LN < 2.2 || yb - gr(a[0] + S[4] * 0.4, a[1] + S[5] * 0.4) < 3.2) continue;
+            B.q([pt(A[0] + S[4] * o, A[1] + S[5] * o, yb - 3), pt(D[0] + S[4] * o, D[1] + S[5] * o, yb - 3), pt(D[0] + S[4] * o, D[1] + S[5] * o, yb), pt(A[0] + S[4] * o, A[1] + S[5] * o, yb)], n, tn(wall, 0.9), [[u0, HV(wins, 1)], [u0 + 0.25, HV(wins, 1)], [u0 + 0.25, HV(wins, 0)], [u0, HV(wins, 0)]]); } }
+      }
+      if (dS) { st.doors++;
+        const t = mid(dS), a = on(dS, t), g = gr(a[0] + dS[4] * 1.2, a[1] + dS[5] * 1.2), up = y0 - g, LN = len(dS);
+        if (p.wood) by(dS, t, 0.52, 0, 0.08, y0, y0 + 2.1, [0.4, 0.27, 0.18]);
+        if (p.big) { by(dS, t, 3, -0.05, 2.6, y0 + 2.72, y0 + 2.98, COPE); for (const k of [-2.6, 2.6]) by(dS, t + k / LN, 0.13, 2.2, 2.46, g - 0.4, y0 + 2.72, STEEL); by(dS, t, 3.2, 0, 2.7, g - 0.5, y0 - 0.02, CONC, CONC_T); }
+        else if (!p.shed) by(dS, t, 1.1, -0.05, 1.15, y0 + 2.42, y0 + 2.55, tn(roof, 0.8), roof);
+        if (up > 0.1) { const nS = Math.min(6, Math.ceil(up / 0.17)), d0 = p.big ? 2.7 : 0.9, h = p.big ? 3.2 : p.shed ? 0.7 : 1; if (!p.big) by(dS, t, h, 0, d0, g - 0.4, y0 - 0.02, CONC, CONC_T); for (let i = 1; i < nS; i++) by(dS, t, h, d0 + 0.32 * (i - 1), d0 + 0.32 * i, g - 0.4, y0 - 0.02 - up * i / nS, CONC, CONC_T); }
+      }
+      if (p.flat) { st.flat++; const y1 = yT + 0.55, o = 0.12, i = 0.22;
+        bx(-l - o, l + o, -w - o, -w + i, yT - 0.12, y1, wall, COPE); bx(-l - o, l + o, w - i, w + o, yT - 0.12, y1, wall, COPE); bx(-l - o, -l + i, -w + i, w - i, yT - 0.12, y1, wall, COPE); bx(l - i, l + o, -w + i, w - i, yT - 0.12, y1, wall, COPE);
+        const su = l * 0.35 * (p.q < 0.5 ? 1 : -1), sv = w * 0.2 * (p.q2 < 0.5 ? 1 : -1); bx(su - 1.9, su + 1.9, sv - 1.4, sv + 1.4, yT, yT + 2.4, wall, [0.4, 0.39, 0.375]); bx(su - 2.05, su + 2.05, sv - 1.55, sv + 1.55, yT + 2.4, yT + 2.55, COPE);
+        const nU = Math.max(1, Math.min(6, Math.round(p.area / 260))), rg = API.rng(977 + id * 31);
+        for (let k = 0; k < nU; k++) { const u = (rg() - 0.5) * (2 * l - 5), v = (rg() - 0.5) * (2 * w - 4); if (Math.abs(u - su) < 3.4 && Math.abs(v - sv) < 2.9) continue; const a = 0.6 + rg() * 0.5, d = 0.45 + rg() * 0.35, h = 0.8 + rg() * 0.6; bx(u - a, u + a, v - d, v + d, yT + 0.2, yT + 0.2 + h, [0.62, 0.63, 0.62], [0.7, 0.71, 0.7]); bx(u - a + 0.1, u + a - 0.1, v - 0.1, v + 0.1, yT, yT + 0.2, [0.35, 0.35, 0.35]); }
+      } else { if (p.shed) st.sheds++; else st.gable++;
+        const ov = p.shed ? 0.4 : 0.6, og = p.shed ? 0.3 : 0.45, rise = p.shed ? w * 0.56 : Math.min(b.W, 12) * 0.32, k = rise / w, yR = yT + rise + 0.12, yE = yT - k * ov + 0.12, q1 = Math.hypot(1, k), W1 = w + ov, L1 = l + og, sl = W1 * q1, n = Math.max(1, Math.ceil(sl / 3)), R = p.wood || p.q2 < 0.6 ? 6 : 7;
+        for (const g of [-1, 1]) {
+          for (let i = 0; i < n; i++) { const a = i / n, d = (i + 1) / n, c0 = tn(roof, 1.05 - 0.13 * a), c1 = tn(roof, 1.05 - 0.13 * d), h = sl / n / 3, ya = yR + (yE - yR) * a, yb = yR + (yE - yR) * d;
+            B.q([pt(-L1, g * W1 * a, ya), pt(L1, g * W1 * a, ya), pt(L1, g * W1 * d, yb), pt(-L1, g * W1 * d, yb)], dir(0, g * k / q1, 1 / q1), [c0, c0, c1, c1], [[U0, HV(R, 0)], [U0 + L1 / 6, HV(R, 0)], [U0 + L1 / 6, HV(R, h)], [U0, HV(R, h)]]); }
+          B.q([pt(-L1, g * W1, yE - 0.18), pt(L1, g * W1, yE - 0.18), pt(L1, g * W1, yE), pt(-L1, g * W1, yE)], dir(0, g), EAVE, [[U0, HV(0, 0.1)], [U0 + 1, HV(0, 0.1)], [U0 + 1, HV(0, 0)], [U0, HV(0, 0)]]);
+          for (const h of [-1, 1]) B.q([pt(h * L1, 0, yR), pt(h * L1, 0, yR - 0.24), pt(h * L1, g * W1, yE - 0.22), pt(h * L1, g * W1, yE)], dir(h, 0), EAVE, [[U0, HV(0, 0)], [U0, HV(0, 0.1)], [U0 + 0.4, HV(0, 0.1)], [U0 + 0.4, HV(0, 0)]]);
+          B.q([pt(g * l, -w, yT), pt(g * l, w, yT), pt(g * l, 0, yT + rise)], dir(g, 0), [tn(wall, 0.98), tn(wall, 0.98), tn(wall, 0.8)], [[U0, HV(plain, 1)], [U0 + w / 6, HV(plain, 1)], [U0 + w / 12, HV(plain, Math.max(0, 1 - rise / 3))]]);
+        }
+        B.q([pt(-L1, -W1, yE - 0.12), pt(L1, -W1, yE - 0.12), pt(L1, W1, yE - 0.12), pt(-L1, W1, yE - 0.12)], [0, -1, 0], tn(EAVE, 0.9), [[U0, HV(5, 0)], [U0 + 1, HV(5, 0)], [U0 + 1, HV(5, 1)], [U0, HV(5, 1)]]);   // (the ceiling under the eaves: it also casts the roof's shadow)
+        bx(-L1 - 0.02, L1 + 0.02, -0.17, 0.17, yR - 0.09, yR + 0.05, tn(roof, 0.8));
+        if (!p.shed && p.q < 0.8) { const u = l * 0.4 * (p.q2 < 0.5 ? 1 : -1), v = w * 0.35 * (p.q < 0.4 ? 1 : -1); bx(u - 0.38, u + 0.38, v - 0.38, v + 0.38, yR - k * Math.abs(v) - 0.7, yR + 0.65, [0.56, 0.4, 0.32], [0.3, 0.28, 0.27]); bx(u - 0.46, u + 0.46, v - 0.46, v + 0.46, yR + 0.52, yR + 0.64, COPE, [0.32, 0.3, 0.29]); }
+      }
+
+      // the open-air hot-spring bath: stone terraces up the slope, a stone-edged pool on each of the three lower ones, a timber cabin on the top one, steps beside them (their layout is an assumption)
+      function bath() {
+        const C = p.cells, EDGE = [0.64, 0.61, 0.56], WAT = [0.5, 0.64, 0.61], n = 20, uv = [[U0, HV(0, 0.1)], [U0 + 0.05, HV(0, 0.1)], [U0 + 0.05, HV(0, 0.25)], [U0, HV(0, 0.25)]];
+        C.forEach((q, k) => { const [u0, u1, v0, v1, y] = q; bx(u0, u1, v0, v1, p.lo - 0.5, y, tn(FOOT, 0.65), CONC_T);
+          for (const [ua, va, ub, vb, nu, nv, o] of [[u0, v0, u1, v0, 0, -1, k & 1 ? k - 1 : -1], [u1, v1, u0, v1, 0, 1, k & 1 ? -1 : k + 1], [u0, v1, u0, v0, -1, 0, k - 2], [u1, v0, u1, v1, 1, 0, k + 2 < 6 ? k + 2 : -1]]) {
+            const g = o >= 0 ? C[o][4] : gr((ua + ub) / 2 + nu * 0.4, (va + vb) / 2 + nv * 0.4); if (g > y - 0.1) continue; stones(ua, va, ub, vb, nu, nv, o >= 0 ? g : p.lo - 0.2, y, 0.03);
+            const e0 = nu ? [Math.min(ua - nu * 0.3, ua + nu * 0.08), Math.max(ua - nu * 0.3, ua + nu * 0.08), v0, v1] : [u0, u1, Math.min(va - nv * 0.3, va + nv * 0.08), Math.max(va - nv * 0.3, va + nv * 0.08)]; bx(e0[0], e0[1], e0[2], e0[3], y - 0.06, y + 0.12, EDGE);
+            if (y - g < 0.9) continue; const LN = Math.hypot(ub - ua, vb - va), m = Math.round(LN / 1.6), S = [ua, va, ub, vb, nu, nv]; for (let i = 0; i <= m; i++) by(S, i / m, 0.06, -0.2, -0.08, y, y + 1, TIMB[1]); for (const h of [0.5, 0.94]) by(S, 0.5, LN / 2, -0.18, -0.1, y + h, y + h + 0.09, TIMB[2]); } });
+        for (const k of [0, 1, 2]) { const q = C[k], u = (q[0] + q[1]) / 2 + 0.15, v = (q[2] + q[3]) / 2 + (k === 1 ? 0.1 : 0.05), a = l / 3 - 0.95, d = w / 2 - 0.9, y = q[4], yE = y + 0.36, yW = y + 0.2;
+          const P = (i, r, h) => { const t = i / n * Math.PI * 2; return pt(u + Math.cos(t) * (a + r), v + Math.sin(t) * (d + r), h); };
+          for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI * 2, o = dir(Math.cos(t), Math.sin(t)), j = i + 1, col = tn(EDGE, 0.86 + 0.24 * API.rpHash(i, k * 9 + 50)), wa = tn(WAT, 0.94 + 0.1 * API.rpHash(i, 91 + k));
+            B.q([P(i, 0.4, y - 0.05), P(j, 0.4, y - 0.05), P(j, 0.4, yE), P(i, 0.4, yE)], o, tn(col, 0.85), uv); B.q([P(i, 0.4, yE), P(j, 0.4, yE), P(j, 0, yE), P(i, 0, yE)], [0, 1, 0], col, uv);
+            B.q([P(i, 0, yE), P(j, 0, yE), P(j, 0, y), P(i, 0, y)], [-o[0], 0, -o[2]], tn(col, 0.6), uv); B.q([P(i, 0, yW), P(j, 0, yW), pt(u, v, yW)], [0, 1, 0], [tn(wa, 0.86), tn(wa, 0.86), tn(wa, 1.12)], uv.slice(0, 3)); } }
+        { const q = C[5], u0 = q[1] - 3.7, u1 = q[1] - 0.5, v0 = q[3] - 3.9, v1 = q[3] - 0.5, y = q[4]; bx(u0, u1, v0, v1, y, y + 2.4, TIMB[0], TIMB[1], 5); bx(u0 - 0.4, u1 + 0.3, v0 - 0.4, v1 + 0.3, y + 2.4, y + 2.58, tn(ROOF[2] || roof, 0.9), ROOF[2] || roof); bx(u0 - 0.06, u0 + 0.04, (v0 + v1) / 2 - 0.45, (v0 + v1) / 2 + 0.45, y, y + 2, [0.38, 0.26, 0.18]); }
+        for (const k of [3, 4]) { const q = C[k], u = (q[0] + q[1]) / 2, v = (q[2] + q[3]) / 2, y = q[4]; bx(u - 0.9, u + 0.9, v - 0.4, v + 0.4, y + 0.68, y + 0.76, TIMB[2]); bx(u - 0.7, u + 0.7, v - 0.08, v + 0.08, y, y + 0.68, TIMB[1]); for (const g of [-0.95, 0.95]) bx(u - 0.9, u + 0.9, v + g - 0.17, v + g + 0.17, y + 0.1, y + 0.46, TIMB[2]); }
+        for (let i = 0, m = 24; i < m; i++) { const u0 = -l + 2 * l * i / m, u1 = u0 + 2 * l / m, g = Math.max(gr(u0, -w - 0.2), gr(u1, -w - 0.2), gr(u0, -w - 1.6), gr(u1, -w - 1.6)); bx(u0, u1, -w - 1.6, -w - 0.1, g - 0.7, g + 0.1, tn(EDGE, 0.86), tn(EDGE, i % 2 ? 1 : 0.92)); }
+      }
+    });
+    const mat = hisMat(out); for (const B of BS.values()) { if (!B.I.length) continue; const q = new THREE.Mesh(B.geometry(), mat); q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; root.add(q); st.verts += B.P.length / 3; }
     return st;
   }
 })();

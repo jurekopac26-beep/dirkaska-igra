@@ -220,7 +220,7 @@ try {
   const fAlone = await still(F), fRole = await F.page.evaluate(() => window.__game.net.role);
   T.check('quick match: the host starts early: the race is for the three in the room, which takes nobody more; the next one waits in a new room', lockC.locked && lockC.grid && lockC.grid.length === 3 && fAlone && fRole === 'host',
     `host ${JSON.stringify(lockC)}, Fani alone ${fAlone} (${fRole})`);
-  await Promise.all([C, D, E].map(x => until(x.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing' && g.net && g.net.race); }, null, 90000)));
+  await Promise.all([C, D, E].map(x => until(x.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing' && g.net && g.net.race); }, null, 240000)));   // (three worlds built at once: over 90 s on a slow machine)
   await wait(7000);
   const look = () => Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, own: r.player.dist, v: +r.player.speed.toFixed(1), t: Date.now(), cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
   // (the pages are read one after another: where each car is when the other page is read, from its own speed; then off by at most 40 m and
