@@ -1463,7 +1463,7 @@ const Garage3D = (function () {
     { const c = document.createElement('canvas'); c.width = 1440; c.height = 400; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
       big = { c, g: c.getContext('2d'), t, key: '', want: '', at: 0, F: null }; use(WALLS.front);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.0), new THREE.MeshBasicMaterial({ map: t, color: emi(0xffffff, EMI.screen) })); m.material.userData.noCube = true;
-      m.position.set(0.95, 1.75, z1 - 0.14); m.rotation.y = Math.PI; WALLS.front.root.add(m);
+      m.position.set(0.95, 1.75, z1 - 0.14); m.rotation.y = Math.PI; WALLS.front.root.add(m); big.m = m;
       box(0.95, 0.7, z1 - 0.095, 7.3, 2.1, 0.08, [0.05, 0.05, 0.06]);
       drawBig(0); }
     // a light line along the walls at the top of the tread plate (the menu's cyan, a pale one): an LED strip in an aluminium channel
@@ -2882,6 +2882,17 @@ const Garage3D = (function () {
     g.restore(); g.fillStyle = C.cy; g.fillRect(0, h - 10, w, 10);
     return { S, fr, path, W, ox, oy, K };
   }
+  // (29. 12. 2026: in the view of the car at rest the hologram hangs behind the camera, yet its picture was painted and sent to the
+  // graphics card eight times a second there too (a sphere around it, all that three.js asks about, holds the camera): now only a new
+  // car's first one, the others while its wall, or the wall's image in the shining floor (upside down), may be in the picture)
+  const _bv = new THREE.Vector4();
+  function bigSeen() {
+    let back = 0, left = 0, right = 0; if (!WALLS.front.root.visible) return false;
+    for (let i = 0; i < 8; i++) { _bv.set(i & 1 ? 3.6 : -3.6, i & 2 ? 1 : -1, 0, 1).applyMatrix4(big.m.matrixWorld); if (i & 4) _bv.y *= -1;
+      _bv.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix); const e = 1.15 * _bv.w;   // (a little beyond the picture's edge too: the camera of the last frame)
+      if (_bv.w <= 0) back++; if (_bv.x < -e) left++; if (_bv.x > e) right++; }
+    return back < 8 && left < 8 && right < 8;
+  }
   function drawBig(t) {
     if (!big) return; const cv = cur;
     if (cv && cv.M && cv.spec) { const k = carKey(cv.spec); if (k !== big.key) { if (k !== big.want || touching()) { big.want = k; big.at = t; }
@@ -2889,6 +2900,7 @@ const Garage3D = (function () {
       else if (t - big.at > 0.6 && !big.job && !touching()) { const j = work(bigG(cv), 3, (F) => { big.job = null; big.key = k; if (F) big.F = F; }); if (!j.done) { j.k = k; big.job = j; } } } }   // (made once the car on the table stays a moment)
     const g = big.g, F = big.F, C = BIG.C;
     if (!F) { g.fillStyle = '#081530'; g.fillRect(0, 0, 1440, 400); big.t.needsUpdate = true; return; }
+    if (F === big.sent && !bigSeen()) return; big.sent = F;
     g.drawImage(F.S, 0, 0); g.save(); g.scale(0.5, 0.5); const hx = BIG.hx, hy = BIG.hy;
     for (let k = 0; k < 3; k++) { const rx = 520 + k * 60 + 10 * Math.sin(t * 4 + k), ry = 90 + k * 14;
       g.strokeStyle = 'rgba(56,189,248,' + (0.25 - k * 0.07) + ')'; g.lineWidth = 30 - k * 6; g.beginPath(); g.ellipse(hx + 600, hy + 560, rx, ry, 0, 0, TAU); g.stroke();   // (its glow)
