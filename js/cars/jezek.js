@@ -63,7 +63,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // glass (not the glass: it rounds over into the roof, the lid's flat pieces and pins would dip into it), the garnish across the panel
       // under the band; the tow points on the fascia beside the intake's end (between the splitter under it and the lamps' bar over it),
       // on the rear bumper's dark strip; the mudflaps behind the wheels, the sills' guards between the arches
-      zadnje_luci: { x: -1.968, zc: 0.31, yc: 0.76, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.31, -0.075], [0.25, -0.075], [0.35, 0.075], [-0.31, 0.075]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -1.971, zc: 0.31, yc: 0.76, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.31, -0.075], [0.25, -0.075], [0.35, 0.075], [-0.31, 0.075]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.971, y: 0.645, w: 0.55, part: 'trunk' } },
       prtljaznik: { x: [-1.97, -1.94], w: 0.6, part: 'trunk', garnish: [-1.973, 0.585, 1.1, 0.05] },
       vlecne_kljuke: { f: [1.983, 0.43, -0.47], r: [-1.973, 0.36, 0.42] },

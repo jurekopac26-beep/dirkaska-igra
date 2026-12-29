@@ -153,16 +153,16 @@
  },
  "world": {
   "tatev": {
-   "meshes": 1380,
-   "verts": 1119844,
+   "meshes": 1823,
+   "verts": 1129612,
    "instances": 66376,
    "props": 146,
    "crowd": 99,
-   "world": "bd8395a7",
+   "world": "5d02990a",
    "propsHash": "10ea91c3",
    "floor": "2a9c31c0/15260",
    "groups": {
-    "-:MeshLambertMaterial": "8b8c1058",
+    "-:MeshLambertMaterial": "5bf11d9b",
     "rapids:MeshPhongMaterial": "c388a127",
     "-:MeshBasicMaterial": "179848cf",
     "irFar:MeshLambertMaterial": "9668507e",
