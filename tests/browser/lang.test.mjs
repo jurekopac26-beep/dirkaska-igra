@@ -18,7 +18,7 @@ try {
   // drivers, the tracks and the places; and Slovenian words
   const slovene = (extra) => page.evaluate((extra) => {
     const names = new Set(['Vršič', 'Slovenščina']);   // (the language switch names Slovenian in Slovenian)
-    for (let k = 0; k < 20; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) names.add(w);
+    for (let k = 0; k < 20; k++) for (const w of Core.aiDriver(k).name.split(/\s+/)) { names.add(w); names.add(w.slice(0, 3).toUpperCase()); }   // (and their three letters on the HUD's order: ŠVI)
     for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);   // (the names of the vehicles stay as they are: MIŠKA, JEŽEK E ...)
     const parts = [...document.querySelectorAll('.screen.show')].map(e => e.innerText);
     if (extra) for (const id of extra) { const e = document.getElementById(id); if (e) parts.push(e.innerText); }

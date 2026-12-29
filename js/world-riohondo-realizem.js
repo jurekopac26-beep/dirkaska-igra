@@ -226,7 +226,7 @@
         m.onBeforeRender = (R, S, cam) => {
           const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, on = cells.filter((c) => { const x = c.x - e[12], z = c.z - e[14], d = Math.hypot(x, z) - c.r; return d >= a && d < b && (x * e[8] + z * e[10]) / l < OKNO.back + c.r; }), key = on.map((c) => c.a).join(); if (key === was) return; was = key;
           let q = 0; for (const c of on) { ix.array.set(all.subarray(c.a, c.a + c.n), q); q += c.n; } ix.updateRange.count = q; ix.needsUpdate = true; part.setDrawRange(0, q); };
-        m.name = 'rob'; m.userData.rob = m.userData.lj = m.userData.noVz = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
+        m.name = 'rob'; m.userData.rob = m.userData.lj = m.userData.noVz = m.userData.indeksPoKameri = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
       if (shade) { add(true, -1e9, OKNO.sun); add(false, OKNO.sun, OKNO.far); } else add(false, -1e9, OKNO.thin); o.root.add(grp); } };
   }
 
