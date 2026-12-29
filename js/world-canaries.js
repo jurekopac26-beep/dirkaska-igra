@@ -145,7 +145,8 @@
       return g; };
     API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
     k.scen = { __proto__: S0, get: (x, z) => mehka(S0.get(x, z)) };
-    try { return extra.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
+    const BT = API.chaseBt, bush0 = BT && BT.bush; if (BT) BT.bush = blazina;   // (round 9: the roadside files' low shrubs)
+    try { return extra.call(this, k); } finally { if (BT) BT.bush = bush0; API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
   };
 
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
@@ -284,7 +285,7 @@
     P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
     for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
-    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
+    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, shrubs: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
   };
   LOOK.treeGeo = () => [rainGeo(), palmGeo(), bananaGeo(), mountainPalmGeo(), cecropiaGeo(), underGeo()];   // (the kinds own, own + 1 ... own + 5 of LOOK.tree)
 
@@ -426,6 +427,32 @@
     crown1(g, x, y + 0.1, z, 6, 1.3 * sz, 0.75 * sz, 0.15 * sz, 0.55 * sz, BUSH, c2, q * 9);
     crown1(g, x, y + 0.75 * sz, z, 4, 0.9 * sz, 0.55 * sz, 0.45 * sz, 0.5 * sz, c2, BUSH, q * 9 + 0.6);
     st.bush++;
+  }
+  /* ---- (round 9) the bushes by the road, in place of the shared twenty-faced balls and six-sided cones (LOOK.grm: js/world-realizem8.js; chaseBt.bush: the
+     roadside files, js/world-chase-bt6.js). A shrub grown of uneven boughs: a tall one off the middle and lower ones about it, each a fan of leaves
+     over its own top, leaning out, its outline in and out and up and down, cut leaf by leaf at the rim, dark there and in the hollows between, lighter
+     on top, no two boughs of one green; the whole lies along the slope. About as many faces as before (a ball had 20, a cone 12) ---- */
+  function grm9(g, x, y0, z, r, h, col, q, nb) {   // y0: the ground at x, z; r, h: the radius and the height; q: twelve numbers of the place, 0 to 1; nb: the lower boughs
+    const cl = (v) => Math.max(-1.2, Math.min(1.2, v)), sx = cl((caGround(x + 1, z) - caGround(x - 1, z)) / 2), sz = cl((caGround(x, z + 1) - caGround(x, z - 1)) / 2);
+    const n0 = g.P.length / 3, a0 = q[0] * TAU, tops = [], C = (t, w) => [col[0] * t * (1 + w * 0.5), col[1] * t, col[2] * t * (1 - w * 0.3)];
+    const bough = (ox, oz, dir, w, y1, y2, n, k) => {   // its top's place, the way it leans, its reach, the heights of its top and rim, its faces, its number
+      const T0 = [x + ox, y0 + y1 + sx * ox + sz * oz, z + oz], tone = 0.82 + 0.4 * q[(k * 5 + 1) % 12], warm = q[(k * 7 + 2) % 12] * 0.5, pt = [];
+      for (let m = 0; m < n; m++) { const j = q[(k * 3 + m * 5 + 4) % 12], a = dir + (m + 0.5 + (j - 0.5) * 0.7) / n * TAU, out = 0.62 + 0.38 * Math.cos(a - dir), l = w * (0.55 + 0.6 * out) * (0.75 + 0.5 * q[(k + m * 7) % 12]), dx = Math.cos(a) * l, dz = Math.sin(a) * l, up = m % 2;
+        pt.push([[T0[0] + dx, y0 + y2 * (up ? 1.5 : 0.45) * (0.6 + 0.8 * j) + sx * (ox + dx) + sz * (oz + dz), T0[2] + dz], [Math.cos(a) * 0.88, 0.47, Math.sin(a) * 0.88], C(tone * (up ? 0.7 : 0.36), up ? warm : 0)]); }
+      for (let m = 0; m < n; m++) { const A = pt[m], B = pt[(m + 1) % n]; g.triON(T0, A[0], B[0], [0, 1, 0], A[1], B[1], [T0[0], y0 - 4 * w - 4, T0[2]], C(tone * 1.12, warm), A[2], B[2]); }
+      tops.push(T0);
+    };
+    bough(Math.cos(a0) * r * 0.2, Math.sin(a0) * r * 0.2, a0, r * (nb > 2 ? 0.76 : 0.92), h * (0.95 + 0.4 * q[3]), h * 0.5, nb > 2 ? 5 : 4, 0);
+    for (let k = 1; k <= nb; k++) { const u = q[(k * 4 + 1) % 12], a = a0 + (k + (u - 0.5) * 0.7) / nb * TAU + 0.5, l = r * (nb > 2 ? 0.4 + 0.24 * q[(k * 5) % 12] : 0.34); bough(Math.cos(a) * l, Math.sin(a) * l, a, r * (0.5 + 0.22 * u), h * (0.5 + 0.38 * q[(k * 7 + 5) % 12]), h * 0.16, 4, k); }
+    rim(g, n0, (px, py, pz) => tops.some(t => t[0] === px && t[1] === py && t[2] === pz) ? 0 : 0.95);
+    st.shrubs++;
+  }
+  LOOK.grm = (g, x, y, z, r, sy, col, R) => { const q = []; for (let k = 0; k < 12; k++) q.push(R());   // (the ball's twelve draws: all that is sown after it stays where it was)
+    grm9(g, x, y - r * sy * 0.45, z, r * 1.1, r * sy * 1.8, col, q, 4); };
+  function blazina(g, x, y, z, w, h, col, R) {   // chaseBt.bush while this track is built; the cone's one draw. The stones among them stay stones
+    const r = R(); if (col[1] < col[0] * 1.1) return API.cone(g, x, y - 0.1, z, w, h, 6, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], r * TAU);
+    const q = [r]; for (let k = 1; k < 12; k++) q.push(hh(Math.round(x * 50) + k * 31, Math.round(z * 50) - k * 17));
+    grm9(g, x, y, z, w * 1.15, h * 1.45, col, q, 2);
   }
   /* ---- the verge's own surface (round 1 of the appearance, docs/proge/canaries.md): the shared builder draws the band between the asphalt and the
      barrier as one face across, one green right to the asphalt. Over its first metres, 2 cm up, a strip in the verge's own grit picture that fades out

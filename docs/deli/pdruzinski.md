@@ -7,3 +7,5 @@ ENOPROSTOREC (prometno vozilo `pdruzinski`): mest prej 0, zdaj vseh 38 kot KOLIB
 Posebnosti: kratek nos (pokrov 0,7 m): zajemalke skrajšane (`slen`), turbo 12 cm bolj nazaj in 3 cm bolj ven, da stoji ob steni motornega prostora; okno v sprednjih vratih za fiksnim trikotnim oknom; zadnje luči 2,5 cm nižje; pokrovček goriva na mestu serijske lopute nad zadnjim kolesom; plavut antene 38 cm pred koncem strehe; polje nalepk na boku se začne 10 cm bolj spredaj (plameni po bokih ostanejo v meji 300 trikotnikov); garažna vrata so sprednja (drsna zadnja ostanejo serijska).
 
 Nemogočih delov ni: dizelski motor spredaj (turbo, filter, akumulator, čip), izpuh zadaj, dvižna zadnja vrata s steklom.
+
+- Zadnje luči iz garaže (29. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej v isti ravnini, se je prebijalo); `mounts.zadnje_luci.x` premaknjen za 4 mm nazaj, serijske podrobnosti luči (vzvratna in smernik) pod lučjo iz garaže odpadejo (luč ima svoje), serijski videz enak (`tests/zadnje-luci-odmik.test.js`).
