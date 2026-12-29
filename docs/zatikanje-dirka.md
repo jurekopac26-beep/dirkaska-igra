@@ -94,9 +94,11 @@ Kdo dela odpad med gradnjo (vzorčenje kopice, NIZKA): Pikes `plQ` 450 MB, `drap
 
 ## Preverjeno
 
-- Povezani testi (`npm run test:related`) na končni kodi (`4a9df507a`): 92 od 92.
+- Povezani testi (`npm run test:related`) pred združitvijo z main (`4a9df507a`): 92 od 92.
+- Po združitvi z main (`f1c209888`): `zatikanje-dirka` 12 od 12, `start` 20 od 20, `memory` 8 od 8, `memory3` 11 od 11, `memory4` in `memory5` po 5 od 5, `red` 9 od 9; `stamp`, `shards`, `ci-zascite` in `start.test.js` zeleni.
+- `memory2` pade (4 od 5): ena tekstura več na krog. **Enako pade na čistem main** (173 → 175): bela tekstura 1×1 v `js/world-bikernieki.js:95` se po dirki ne sprosti. Tu ni popravljeno, ker ni del te veje.
 - `tests/browser/zatikanje-dirka.test.mjs` (12 od 12, Pikes in Zürich): na NIZKA s cenejšimi sencami so vsi senčilniki prevedeni pred dirko, med dirko (dež, nevihta, mavrica, trki) ni novega, geometrija gre na kartico vnaprej, priprava ne vzame ničesar iz naključja igre.
-- `memory` 8 od 8, `start` 20 od 20, `flystart`, `weather` in `sledi` po 11 od 11, `telefon` 16 od 16.
+- Pred združitvijo še `flystart`, `weather` in `sledi` po 11 od 11, `telefon` 16 od 16.
 - Vožnja iz istega semena (Zürich, NIZKA): suha dirka je po 0,7, 4 in 10 s enaka kot na osnovi. Priprava geometrije je prej vzela 160 števil iz `Math.random` in test s semenom je vozil drugo dirko; zdaj jih vzame 0 (`ownRnd`, preverjanje v testu).
 - Dirka z dežjem se od osnove rahlo loči (po 10 s 90,27 namesto 90,32 m): osnova je sredi dirke za luže vzela 16 števil iz naključja igre, zdaj jih ne. Fizika je ista, drugo je samo zaporedje naključnih števil.
 - Slike prej in potem (Pikes, Zürich, Spa ob 4., 8. in 20. sekundi) so enake; razlikuje se le trenutek vetra, vode in kapljic.
