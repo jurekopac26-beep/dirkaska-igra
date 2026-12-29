@@ -5067,7 +5067,7 @@ const Garage3D = (function () {
     const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
-      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = performance.now(); user.drag = true; user.mv = false; user.vy = 0; });
+      if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = e.timeStamp; user.drag = true; user.mv = false; user.vy = 0; });
     el.addEventListener('pointermove', (e) => {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size >= 2) { user.vy = 0; return; }   // (a pinch: the camera stays where it is)
@@ -5078,7 +5078,7 @@ const Garage3D = (function () {
     });
     // (let go: it swings on as it was flicked; held still first (no moves for a while), it stays; a pinch over: the finger left turns on)
     const up = (e) => { pts.delete(e.pointerId); if (pts.size === 1 && id !== null && pts.has(id)) { lastX = pts.get(id).x; return; }
-      if (e.pointerId !== id) return; id = null; user.drag = false; if (performance.now() - tm > 80) user.vy = 0; if (moved < 8 && performance.now() - t0 < 300) { const r = el.getBoundingClientRect(), b = !!busy; if (b) speed = Math.max(speed, fitEnd ? 14 : 3); onTap(e.clientX - r.left, e.clientY - r.top, b, fitEnd); } };   // (in a show: it faster, from its part fitted on to its end at once; the page keeps the part tapped and opens it then (29. 12.: no tap is lost))
+      if (e.pointerId !== id) return; id = null; user.drag = false; if (performance.now() - tm > 80) user.vy = 0; if (moved < 8 && e.timeStamp - t0 < 500) { const r = el.getBoundingClientRect(), b = !!busy; if (b) speed = Math.max(speed, fitEnd ? 14 : 3); onTap(e.clientX - r.left, e.clientY - r.top, b, fitEnd); } };   // (in a show: it faster, from its part fitted on to its end at once; the page keeps the part tapped and opens it then (29. 12.: no tap is lost; how long it was held is read off the events themselves, a slow picture in between doesn't count))
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     // (the wheel: up and down nothing (no zoom; the page doesn't scroll either), sideways round)
     el.addEventListener('wheel', (e) => { e.preventDefault(); const m = e.deltaMode ? 16 : 1;
