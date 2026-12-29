@@ -280,3 +280,7 @@ Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.
 **Zmogljivost** (`tests/browser/perf.test.mjs`, šest mest, povprečje in največ): NIZKA 142 klicev (210), nespremenjeno, oglišča 439 (595) → 444 (598) tisoč. S povečavo 1,4 (`--h0`): SREDNJA 198 klicev (313), nespremenjeno, oglišča 558 (713) → 632 (778) tisoč; VISOKA 210 (322) → 217 (329) klicev, oglišča 547 (752) → 712 (877) tisoč. Največ klicev je bilo na SREDNJI in VISOKI nad 300 že prej.
 
 **Brez vira (ocena)**: oblika posameznega izdanka in vrsta grma. Primerjave s fotografijami ni bilo, ker zbirka prostih fotografij iz te seje ni dosegljiva.
+
+Čas na sliko na NIZKI (`tools/cas-slike.mjs`, programsko risanje, isti stroj, dva kroga): suho 104,4 in 100,8 → 98,0 in 105,8 ms, dež 105,0 in 100,3 → 103,6 in 105,3 ms; razlika je v šumu meritve.
+
+**Golden**: ni osvežen; `browser/world.test.mjs` na Tatevu zato javi spremenjen svet (na `main` je zelen). Spremenjeni so drevesa, izdanki, sence ob tleh in lege živali (razporejajo se po drevesih; število je enako). Po združitvi je potreben `golden.yml`.
