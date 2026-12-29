@@ -237,6 +237,20 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče; #1422 in #1622 zaprta. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | zaprt (25. 12.), brez združitve; poročilo v #1625. |
 | 29. 12. | veja `zmogljivost/meni-prog-2912` (brez PR) | Odprtje menija prog in pokalov brez gradnje vseh prog (`docs/meni-prog.md`) | jure.kopac26 | narejeno, čaka na pregled; vožnja in videz enaka. |
-| 29. 12. | `zbirna/sledi-oprijem-2912` | Sledi zemlje v barvi tal in oprijem Nove po 30 m (O-29-1, O-29-2) | jure.kopac26 | v CI. |
+| 29. 12. | `grafika/proge-10-2912`, #2431 | Sveženj 10: nov videz 16 prog in hitrejše risanje štirih | jure.kopac26 | v združevanju. |
+| 29. 12. | `zbirna/trki-m5-2912`, #2434 | Novi trki, 1. in 2. stopnja | jure.kopac26 | pregledano; čaka na sveženj 10. |
+| 29. 12. | `zbirna/sledi-oprijem-2912`, #2433 | Sledi zemlje v barvi tal in oprijem Nove po 30 m | jure.kopac26 | pregledano; čaka na sveženj 10. |
+| 29. 12. | `kariera/pokali-brez-zamrznjenih-2912`, #2435 | Pokali in kariera na izbranih progah | jure.kopac26 | popravek dokončanih pokalov v pregledu. |
+| 29. 12. | `zmogljivost/zatikanje-2912`, #2436 | Manj zatikanja med vožnjo | jure.kopac26 | čaka na sveženj 10, nato golden. |
+| 29. 12. | `popravek/nestabilni-testi-2912` (brez PR) | Nestabilni testi in napake spletne dirke | jure.kopac26 | v pregledu. |
+| 29. 12. | `meni/brez-uvoda-2912` (brez PR) | Dirka brez uvoda | jure.kopac26 | v ponovnem pregledu. |
+| 29. 12. | `meni/tester-kliki-2912`, #2437 | Beleženje klikov testerjev (`docs/test-s-prijatelji.md`) | jure.kopac26 | na `main`. |
+| 29. 12. | `proge/brez-zime-2912` (brez PR) | Zima samo tam, kjer sneži | jure.kopac26 | pregledano; čaka na odgovor uporabnika. |
+| 29. 12. | `popravek/ravni-slik-2912` (brez PR) | Slike tal brez napačnih ravni | jure.kopac26 | pregledano; dopolnitev. |
+| 29. 12. | `popravek/zima-nizka-spoj-2912` (brez PR) | Zima na nizki kakovosti | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
+| 29. 12. | `garaza/zadnje-luci-vse-2912`, #2438 | Zadnje luči vseh vozil | jure.kopac26 | potrjeno; v združevanju. |
+| 29. 12. | `garaza/brez-polic-igra-2912` (brez PR) | Garaža brez polic | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
+| 29. 12. | `proge/zurich-tramvaj-2912` (brez PR) | Zürich: tiri in tramvaj | jure.kopac26 | popravek zagozditve. |
+| 29. 12. | `promet/kolone-2912` (brez PR) | Kolone v prometu | jure.kopac26 | v delu. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

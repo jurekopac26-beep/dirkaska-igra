@@ -12,3 +12,5 @@ Kategorija: Promet (vozila v prometu). Skupni dogovor: [`docs/deli.md`](../deli.
 Pregled (`tests/deli-pregled.test.js`): 15/15; serijsko vozilo (brez delov) je enako kot prej (`tools/deli-odtis.js --check`). Fizika vožnje in imena se ne spremenijo; šipe so ločena naloga.
 
 Popravek po pregledu (24. 12. 2026, K159): serijski jantarni trak in rdeča trakova v zadnji luči se umaknejo, ko so izbrane zadnje luči iz garaže (`fit` se bere iz skupne gradnje, `K2.deliOn`); loputa polnilnega priključka ostane pod pokrovčkom iz garaže, ker ta stoji na njej.
+
+- Zadnje luči iz garaže (29. 12. 2026, B717): steklo je 4 mm pred dimljenim ohišjem luči (prej 1,5 mm za njim); `mounts.zadnje_luci.x` premaknjen za 6 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).
