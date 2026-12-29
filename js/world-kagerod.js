@@ -122,6 +122,7 @@
         const [cx, cz] = ua ? [bx, bz] : [ax, az], hd = Math.atan2(bz - az, bx - ax), y = Math.min(nrGround(cx, cz), lv[ua ? k + 1 : k]), c = Math.cos(hd), s = Math.sin(hd), g = scen.get(cx, cz);
         box(g, cx, y - 0.8, cz, 0.5, 2.6, HW * 2 + 1.6, hd, conc, [0.68, 0.68, 0.66]);
         for (const sd of [-1, 1]) box(g, cx - s * sd * (HW + 0.6) + c * (ua ? 1.4 : -1.4), y - 0.8, cz + c * sd * (HW + 0.6) + s * (ua ? 1.4 : -1.4), 2.6, 2.0, 0.4, hd, conc, [0.68, 0.68, 0.66]);
+        kgMouth(g, cx, y, cz, c, s, ua ? 1 : -1, HW, conc);
         exclPush(cx, cz, 5); CR.avoid(cx, cz, 4); st.culverts++; }
       if (ua || ub) continue;
       const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
@@ -140,8 +141,57 @@
     const bm = new THREE.MeshLambertMaterial({ map: kgBankPic(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     if (out.ownTex) out.ownTex.push(bm.map);
     for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'river-bank'; root.add(m); }
+    kgSedge(root, pts, nrm, lv, (k, o) => far(pts[k][0], pts[k][1]) || under(pts[k][0] + nrm[k][0] * o, pts[k][1] + nrm[k][1] * o), mouth, st, scen);
     st.river = Math.round(st.river);
     // (the alders on its banks: kgTrees, where the canopy map has them)
+  }
+
+  // a culvert's mouth, on its plain headwall: a coping over it, the dark opening to the water under a lintel, a railing of galvanised tube
+  // on top (a drop into the water by a road) and stones tipped in the water's edge at the wing walls against the current. (cx, y, cz): the wall's middle
+  // at the water, (c, s): along the stream, out: +1 or -1 to the water's side. The map (OSM) has only that the river goes under the road:
+  // its size and shape are an estimate (docs/proge/kagerod-raziskava.md)
+  function kgMouth(g, cx, y, cz, c, s, out, HW, conc) {
+    const hd = Math.atan2(s, c), W = HW * 2 + 1.6, at = (d, e) => [cx + c * out * d - s * e, cz + s * out * d + c * e], put = (d, e, y0, sx, sy, sz, col, top) => { const [x, z] = at(d, e); box(g, x, y + y0, z, sx, sy, sz, hd, col, top || col); };
+    const GALV = [0.6, 0.63, 0.65], DARK = [0.04, 0.045, 0.045], T = 1.8;
+    put(0, 0, T, 0.74, 0.16, W + 0.3, [0.66, 0.66, 0.63], [0.74, 0.74, 0.71]);
+    put(0.26, 0, -0.2, 0.06, 1.45, HW * 1.5, DARK); put(0.3, 0, 1.25, 0.14, 0.2, HW * 1.5 + 0.5, conc.map(v => v * 0.86));
+    const n = 5; for (let k = 0; k < n; k++) put(0, (k / (n - 1) - 0.5) * (W - 0.4), T + 0.16, 0.07, 1.05, 0.07, GALV);
+    for (const h of [0.6, 1.13]) put(0, 0, T + 0.1 + h, 0.06, 0.06, W - 0.33, GALV);
+    const R = rng(4421 + Math.round(cx * 7 + cz * 13));
+    for (const sd of [-1, 1]) for (let k = 0; k < 13; k++) { const [x, z] = at(1.6 + 4.6 * R(), sd * (HW - 1.9 + 0.7 * R())); kgStone(g, x, y - 0.05, z, 0.24 + 0.34 * R(), R); }
+  }
+
+  // a stone of the moraine, half in the ground: a six-sided, uneven dome
+  function kgStone(g, x, y, z, r, R) {
+    const n = 6, a0 = R() * TAU, h = r * (0.55 + 0.4 * R()), v = 0.34 + 0.2 * R(), col = [v, v * 0.98, v * 0.92], top = col.map(q => q * 1.18), P = [], Q = [], inn = [x, y - r, z];
+    for (let k = 0; k < n; k++) { const a = a0 + k * TAU / n, q = r * (0.8 + 0.4 * R()); P.push([x + Math.cos(a) * q, y - 0.15, z + Math.sin(a) * q]); Q.push([x + Math.cos(a) * q * 0.62, y + h * (0.75 + 0.3 * R()), z + Math.sin(a) * q * 0.62]); }
+    for (let k = 0; k < n; k++) { const m = (k + 1) % n; g.quadO(P[k], P[m], Q[m], Q[k], col, inn); }
+    g.quadO(Q[0], Q[1], Q[2], Q[3], top, inn); g.quadO(Q[0], Q[3], Q[4], Q[5], top, inn);
+  }
+
+  // the sedge and reed standing at the water's edge in uneven clumps, with gaps between (summer: green, winter: the dead straw), and single
+  // stones in the edge: the banks were a flat picture, so from behind the car the stream read as a dark strip. Nowhere under the road
+  // (skip) or in a culvert's mouth. Streams of random numbers of their own; the sedge a mesh without the winter's tint (its straw shows)
+  function kgSedge(root, pts, nrm, lv, skip, mouth, st, scen) {
+    const R = rng(6607), win = KGS === 'winter', sg = new Chunks(512, false), COL = win ? [[0.6, 0.5, 0.32], [0.5, 0.41, 0.27], [0.68, 0.59, 0.41]] : [[0.2, 0.32, 0.09], [0.27, 0.4, 0.13], [0.36, 0.43, 0.18]];
+    st.sedge = 0; st.stones = 0;
+    for (let k = 1; k < pts.length - 1; k++) for (const sd of [-1, 1]) {
+      const thick = 0.5 + 0.5 * Math.sin(k * 0.37 + sd * 1.9) * Math.sin(k * 0.113 + sd), m = thick > 0.62 ? 3 : thick > 0.4 ? 1 : 0;
+      for (let q = 0; q < m + 1; q++) {
+        const r1 = R(), r2 = R(), r3 = R(), stone = q === m, o = sd * (stone ? 1.9 + 0.8 * r1 : 2.15 + 0.75 * r1), al = (r2 - 0.5) * 3, x = pts[k][0] + nrm[k][0] * o + nrm[k][1] * al, z = pts[k][1] + nrm[k][1] * o - nrm[k][0] * al;
+        if (skip(k, o) || (stone && r3 > 0.2) || mouth.some(c => (c[0] - x) ** 2 + (c[1] - z) ** 2 < 20)) continue;
+        const y = Math.max(lv[k], nrGround(x, z));
+        if (stone) { kgStone(scen.get(x, z), x, y, z, 0.2 + 0.3 * R(), R); st.stones++; continue; }
+        const g = sg.get(x, z), nb = 9, H = (win ? 0.75 : 1.0) * (0.75 + 0.6 * r3); st.sedge++;
+        for (let b = 0; b < nb; b++) {   // (a blade: a thin leaning spike, seen from both sides)
+          const a = R() * TAU, e = 0.32 * R(), lean = (win ? 0.6 : 0.42) * R() * H + 0.08, h = H * (0.65 + 0.35 * R()), w = 0.05, cs = Math.cos(a), sn = Math.sin(a), bx = x + cs * e, bz = z + sn * e, c = COL[Math.floor(R() * 3)], lo = c.map(v => v * 0.55);
+          const A = [bx - sn * w, y - 0.1, bz + cs * w], B = [bx + sn * w, y - 0.1, bz - cs * w], C = [bx + cs * lean, y + h, bz + sn * lean];
+          g.tri(A, B, C, lo, lo, c); g.tri(B, A, C, lo, lo, c);
+        }
+      }
+    }
+    const n0 = root.children.length; sg.addTo(root, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true);
+    for (const m of root.children.slice(n0)) { m.name = 'river-sedge'; m.geometry.attributes.color.noSeason = true; }
   }
 
   // the river's banks seen from above, across (the picture's width: 1.9 to 6.2 m past the middle of the stream) and 15 m along, closing on
@@ -269,9 +319,9 @@
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
       farms: 0, farm: { wall: [0.94, 0.93, 0.88], roof: [0.55, 0.22, 0.15], end: [0.93, 0.92, 0.87], barn: [0.62, 0.3, 0.22], barnRoof: [0.52, 0.22, 0.15], barnEnd: [0.6, 0.29, 0.21] },   // a Skåne farm: the white limewashed house and a red-brick barn, both under red tiles (docs/proge/kagerod-raziskava.md)
-      tvSkip: [1, 3, 4, 6, 8, 9, 10], tvAt: { 7: [42, 70] }, recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
+      tvSkip: [1, 3, 4, 6, 8, 9, 10], tvAt: { 7: [42, 70], 11: [-60, -80] }, recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
       colMod: (P) => (x, z, c) => {   // Skåne in summer: the meadows lush, in lighter and darker patches, buttercups and cow parsley; the farmland's crops
-        const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
+        const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.32 + (m - 0.5) * 0.18;
         c[0] *= k * 0.98; c[1] *= k * 1.01; c[2] *= k * 0.95;
         { const fm = nrLCf(x, z, 0), yf = sstep(0.58, 0.78, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.6 * fm, wf = sstep(0.62, 0.82, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.4 * fm;
           c[0] = lerp(c[0], c[0] * 1.3 + 0.08, yf); c[1] = lerp(c[1], c[1] * 1.12 + 0.04, yf); c[2] = lerp(c[2], c[2] * 0.6, yf);
@@ -385,13 +435,22 @@
     const snowAs = (src) => { const t = kgSnowPic().clone(); t.needsUpdate = true; t.repeat.copy(src.repeat); t.offset.copy(src.offset); t.anisotropy = src.anisotropy; out.ownTex.push(t); return t; };
     // (the ground's own materials take it for render.js's seasonWorld, which lays its own picture only where none is set)
     { const gm = out.ground && out.ground.children[0] && out.ground.children[0].material, S = new Map(); if (gm && gm.map) out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [])
-      if (m.map === gm.map && !m.userData.snowMap) { if (!S.has(m.map)) S.set(m.map, snowAs(m.map)); m.userData.snowMap = S.get(m.map); } }); }
+      // (the gravel ways' too: render.js's two sine waves stood on them as a herringbone)
+      if (m.map && (m.map === gm.map || m.map === tex.makadam) && !m.userData.snowMap) {  if (!S.has(m.map)) S.set(m.map, snowAs(m.map)); m.userData.snowMap = S.get(m.map); } }); }
+    // the verges' green tint under the snow off (render.js leaves an eighth of it: the strip by the asphalt lay pale green beside the white
+    // meadow and run-offs); their mown stripes only just to be seen. The meadows' ground in the same tone by the same rule: the verge ends 6 m past
+    // the barrier in the ground's own colour, and snowed by two rules it showed there as a pale strip with a straight edge. The ploughed soil stays dark
+    { const gm = out.ground && out.ground.children[0] && out.ground.children[0].material; if (gm) out.root.traverse(o => { const ca = o.isMesh && o.material === gm && o.geometry && o.geometry.attributes.color; if (!ca || ca.noSeason) return;
+      for (let v = 0; v < ca.count; v++) { const r = ca.getX(v), g = ca.getY(v), b = ca.getZ(v), L = (r + g + b) / 3, f = 0.86 + 0.1 * clamp(L, 0, 1.2), w = Math.max(r, g, b) - Math.min(r, g, b) > 0.24 * L ? 0.9 : sstep(0.2, 0.6, L);
+        ca.setXYZ(v, lerp(r, 0.93 * f, w), lerp(g, 0.95 * f, w), lerp(b, 0.98 * f, w)); }
+      ca.noSeason = true; ca.needsUpdate = true; }); }
     const done = new Set();
     out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
       if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
-      const t = snowAs(m.map);
+      const bed = o.name === 'runoff-gravel', t = bed ? API.rbLook.kagerod.snowedBed(kgSnowPic().image).clone() : snowAs(m.map); if (bed) { t.needsUpdate = true; t.anisotropy = m.map.anisotropy; out.ownTex.push(t); }   // (the run-offs' own: furrows, ruts, stones through the snow)
       const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
-      m.map = t; m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b)); m.needsUpdate = true; } });
+      m.map = t; if (bed) m.color.setRGB(0.88 / 0.84 / 0.8, 0.9 / 0.84 / 0.8, 0.928 / 0.84 / 0.8); else m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b));   // (the run-offs in the verges' own tone: a lighter one showed their ends as a straight line across the snow)
+      m.needsUpdate = true; } });
     // the flags keep their dyes: the season's snow turned the Swedish yellow cross pale, and the low sun burnt it white
     out.root.traverse(o => { if (o.name === 'flags' && o.geometry && o.geometry.attributes.color) o.geometry.attributes.color.noSeason = true; });
     if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.multiply(new THREE.Color(1.05, 1.06, 1.09));
@@ -561,35 +620,40 @@
 
   // the snowdrifts of the winter: the wind's low banks at the foot of the barriers on both sides, 0.1-0.5 m high, rising, falling and dying out
   // along them (thin snow on the ground, SMHI; drifts where a fence stops it). Drawn only: the barriers and the ground the cars drive on are
-  // as they were. None along the pits, in the side roads' mouths (def.stranske) nor where the barrier stands close to the road. One mesh
-  function kgDrifts(out) {
-    const T = API.T, def = T.def, N = T.N, ds = T.ds, st = Math.max(1, Math.round(3 / ds)), pitS = def.pit[0] < 0 ? -1 : 1, P = [], C = [], I = [];
-    const FOOT = [0.83, 0.86, 0.91], TOP = [0.85, 0.875, 0.92], roads = (def.stranske || []).map(q => q[6]);
+  // as they were. They run out into the flat snow, at the foot and at both ends, and take its picture (they were hard white
+  // tongues, cut off blunt). None along the pits, in the side roads' mouths (def.stranske) nor where the barrier stands close to the road. One mesh
+  function kgDrifts(out, tex) {
+    const T = API.T, def = T.def, N = T.N, ds = T.ds, st = Math.max(1, Math.round(3 / ds)), pitS = def.pit[0] < 0 ? -1 : 1, P = [], C = [], U = [], I = [], n = Math.ceil(N / st);
+    const FOOT = [0.9, 0.915, 0.945], TOP = [0.98, 0.985, 1], roads = (def.stranske || []).map(q => q[6]);
     const byRoad = (x, z) => roads.some(L => { for (let k = 0; k + 3 < L.length; k += 2) { const ax = L[k], az = L[k + 1], bx = L[k + 2] - ax, bz = L[k + 3] - az, f = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1); if (Math.hypot(x - ax - bx * f, z - az - bz * f) < 5) return true; } return false; });
     const wave = (s, a) => 0.5 + 0.5 * Math.sin(s * TAU * Math.round(T.len / a) / T.len + a), pitBy = (s) => T.pitAt(s) || T.pitAt(s + 25) || T.pitAt(s - 25);   // (whole waves in a lap: no step at the start line)
     for (const side of [-1, 1]) {
-      const sec = (i) => {
-        const s = i * ds, bar = side > 0 ? T.br[i] : T.bl[i]; if (bar - T.w < 3.2 || (side === pitS && pitBy(s))) return null;
-        const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], [mx, mz] = at(bar); if (byRoad(mx, mz)) return null;
-        const u = 0.5 * wave(s, side > 0 ? 97 : 83) + 0.4 * wave(s, side > 0 ? 41 : 53) + 0.1 * wave(s, 23), H = 0.5 * sstep(0.22, 0.85, u); if (H < 0.05) return null;
+      const barAt = (i) => (side > 0 ? T.br[i] : T.bl[i]), free = [], end = new Array(n).fill(1e9);
+      for (let k = 0; k < n; k++) { const i = k * st, b = barAt(i) * side; free[k] = !(barAt(i) - T.w < 3.2 || (side === pitS && pitBy(i * ds)) || byRoad(T.px[i] + T.nx[i] * b, T.pz[i] + T.nz[i] * b)); if (!free[k]) end[k] = 0; }
+      for (let q = 0; q < 2 * n; q++) { const k = q % n, j = n - 1 - k; end[k] = Math.min(end[k], end[(k + n - 1) % n] + st * ds); end[j] = Math.min(end[j], end[(j + 1) % n] + st * ds); }   // (m to where there can be none: it dies out before)
+      const sec = (k) => {
+        if (!free[k]) return null;
+        const i = k * st, s = i * ds, bar = barAt(i), at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
+        const u = 0.5 * wave(s, side > 0 ? 97 : 83) + 0.4 * wave(s, side > 0 ? 41 : 53) + 0.1 * wave(s, 23), H = 0.5 * sstep(0.22, 0.85, u) * sstep(2, 20, end[k]); if (H < 0.004) return null;
         const vr = API.rbVerge(i, side), vh = (o) => { let k = 1; while (k < vr.length - 1 && o > vr[k][0]) k++; const a = vr[k - 1], b = vr[k]; return T.hy[i] + lerp(a[1], b[1], clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1)); };
         const wd = Math.min(0.5 + H * 3, bar - T.w - 1.6), o1 = bar - 0.12;   // (its long slope towards the road, its crest close to the barrier)
-        return [[o1 - wd, -0.03], [o1 - wd * 0.62, H * 0.42], [o1 - wd * 0.25, H * 0.95], [o1, H]].map(([o, h]) => { const [x, z] = at(o); return [x, vh(o) + h, z]; });
+        return [[o1 - wd, -0.03], [o1 - wd * 0.62, H * 0.42], [o1 - wd * 0.25, H * 0.95], [o1, H]].map(([o, h], j) => { const [x, z] = at(o); return [x, vh(o) + h, z, j ? [0.6, 0.9, 1][j - 1] * sstep(0.004, 0.14, H) : 0]; });
       };
-      let a = null; const n = Math.ceil(N / st);
+      let a = null;
       for (let k = 0; k <= n; k++) {
-        const b = sec(k === n ? 0 : k * st), r = P.length / 3;
-        if (b) b.forEach((v, j) => { P.push(v[0], v[1], v[2]); C.push(...(j ? TOP : FOOT)); });
+        const b = sec(k % n), r = P.length / 3;
+        if (b) b.forEach((v, j) => { P.push(v[0], v[1], v[2]); C.push(...(j ? TOP : FOOT), v[3]); U.push(v[0] / 8, -v[2] / 8); });
         if (a != null && b) for (let j = 0; j < 3; j++) { const p = a + j, q = r + j; if (side > 0) I.push(p, p + 1, q + 1, p, q + 1, q); else I.push(p, q + 1, p + 1, p, q, q + 1); }
         a = b ? r : null;
       }
     }
     if (!I.length) return;
-    const g = new THREE.BufferGeometry(), col = new THREE.Float32BufferAttribute(C, 3); col.noSeason = true;   // (snow already: render.js seasonWorld leaves it)
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', col); g.setIndex(I); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry(), col = new THREE.Float32BufferAttribute(C, 4); col.noSeason = true;   // (snow already: render.js seasonWorld leaves it)
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', col); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
     const nv = g.attributes.normal, n0 = new THREE.Vector3(), down = nv.getY(0) < 0;   // (soft snow: its foot lit as the flat snow it runs out into, its slope half-way, or the low sun drew it as a hard white strip)
     for (let v = 0; v < nv.count; v++) { const k = [1, 0.7, 0.55, 0.6][v % 4]; n0.set(nv.getX(v) * (1 - k), lerp(nv.getY(v), 1, k), nv.getZ(v) * (1 - k)).normalize(); nv.setXYZ(v, n0.x, n0.y, n0.z); }
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; m.name = 'zameti'; out.root.add(m);
+    const pic = kgSnowPic().clone(); pic.needsUpdate = true; pic.repeat.copy(tex.sand.repeat); pic.anisotropy = tex.sand.anisotropy; out.ownTex.push(pic);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: pic, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.name = 'zameti'; m.userData.rob = 1; out.root.add(m);   // (rob: a layer with soft edges, js/vzmetenje.js: the wheels stand on it, they sank into it)
     if (down) console.warn('kagerod: drifts face down');
   }
 
@@ -600,11 +664,16 @@
     if (out) {
       // the side roads' strips (def.stranske) are gravel here: the gravel's own picture, not the asphalt's (in winter packed snow: render.js seasonWorld)
       let sm = null;
-      out.root.traverse(o => { if (!o.userData.stranska) return; sm = sm || o.material.clone(); sm.map = tex.makadam; o.material = sm; const c = o.geometry.attributes.color, a = c.array; for (let k = 0; k < a.length; k++) a[k] *= [0.5, 0.56, 0.62][k % c.itemSize] || 1; c.needsUpdate = true; });
+      out.root.traverse(o => { if (!o.userData.stranska) return; if (!sm) { sm = o.material.clone(); sm.map = tex.makadam; sm.transparent = true; sm.depthWrite = false; const rag = API.rbLook.kagerod.ragged; if (rag) rag(sm, KGS === 'winter', false); }   // (as dig below: from js/world-kagerod-obcestje.js, not there in a world built without it)
+        // (five points across a strip, js/world-cesta.js asfalt: its two outer ones see-through and broken up by noise, as the other ways by the track; it was cut off as with a knife. Drawn before the run-offs' gravel, -1, which lies over it)
+        o.material = sm; o.renderOrder = -2; const g = o.geometry, c = g.attributes.color, s = c.itemSize, five = c.count % 5 === 0, a = new Float32Array(c.count * 4);
+        for (let v = 0; v < c.count; v++) { for (let k = 0; k < 3; k++) a[4 * v + k] = c.array[s * v + k] * [0.5, 0.56, 0.62][k]; a[4 * v + 3] = five && (v % 5 === 0 || v % 5 === 4) ? 0 : 1; }
+        g.setAttribute('color', new THREE.BufferAttribute(a, 4)); });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
       kgBeds(out);
-      if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
+      if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out, tex); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
+      out.root.traverse(o => { if (o.userData.stranska) o.userData.rob = 1; });   // (rob: the wheels stand on the strips, js/vzmetenje.js; only after kgWinterAfter, which whitens and sinks every layer so marked)
       kgNoMow(out); kgGrass(out);
       kgFoot(out);
       if (API.rbLook.kagerod.dig) API.rbLook.kagerod.dig(out);   // (the underpass's cuttings: js/world-kagerod-obcestje.js)

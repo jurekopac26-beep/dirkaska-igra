@@ -127,5 +127,25 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
   } finally { Math.random = orig; }
 }
 
+// the ground's colour from the satellite images (js/world-bathurst.js, docs/proge/bathurst.md): the map whole, and dry and green where the images have them
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-bathurst.js'), 'utf8'), a = src.indexOf('  const TLA ='), b = src.indexOf('\n\n', a), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const [TLA, btTla] = new Function('clamp', src.slice(a, b) + '\nreturn [TLA, btTla];')(clamp);
+  const ton = (m, sd) => { let q = 0; for (const d of [20, 30, 40]) { const i = T.idx(T.startS + m), t = btTla(T.px[i] + sd * T.nx[i] * d, T.pz[i] + sd * T.nz[i] * d); q += t[0] / t[1] / 3; } return q; };
+  const suho = [[300, 1], [1950, 1], [3000, 1]].map(([m, s]) => ton(m, s)), zeleno = [[1100, -1], [900, 1], [4300, 1], [4500, 1]].map(([m, s]) => ton(m, s));
+  let ok = true; for (let x = -2000; x < 1600; x += 37) for (let z = -1200; z < 3200; z += 41) if (!btTla(x, z).every(v => v > 0.6 && v < 1.8)) ok = false;
+  check('the ground: the satellite map is whole (84 x 105), its factors within bounds also outside it, the fields by the main straight, the summit and the campground drier than the paddocks of the climb and the descent', TLA.length === 84 * 105 && ok && Math.min(...suho) > Math.max(...zeleno) + 0.03,
+    `dry ${suho.map(v => v.toFixed(2)).join(' ')}, green ${zeleno.map(v => v.toFixed(2)).join(' ')}`);
+}
+
+// the houses' picture (js/world-bathurst-steza.js) finds the builder's faces by their colours and places: a colour or a building with levels changed there and not here would stay plain
+{
+  const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, '../js/' + f), 'utf8'), A = rd('world-realizem14.js'), B = rd('world-bathurst-steza.js'), lit = (s, i) => { const a = s.indexOf('[', i); let k = a, n = 0; do { if (s[k] === '[') n++; if (s[k] === ']') n--; k++; } while (n); return new Function('return ' + s.slice(a, k))(); };
+  const vz = (s, ime) => { const m = new RegExp('\\b' + ime + ' = \\[').exec(s); return m ? lit(s, m.index) : null; }, plosk = (l) => l.flatMap(c => (Array.isArray(c[0]) ? c : [c])).map(c => c.join());
+  const iz = plosk(['HW', 'HR', 'WALL', 'GLASS', 'ROOF', 'PLAIN'].map(k => vz(A, k))), zn = new Set(plosk(['LES', 'ZID', 'LOPA', 'BELA', 'STEKLO', 'RAVNA', 'STREHE'].map(k => vz(B, k)))), manjka = iz.filter(c => !zn.has(c));
+  const stavbe = lit(A, A.indexOf('block:', A.indexOf('const BT14 ='))).filter(b => b[0]), NAD = vz(B, 'NADSTROPJA'), brez = stavbe.filter(([f, h, P]) => { for (const [x, z, r, nf, nh] of NAD) if (nf === f && nh === h && P.every((v, i) => i % 2 || Math.hypot(v - x, P[i + 1] - z) < r)) return false; return true; });
+  check('the houses: every wall and roof colour of the builder has its picture, and so has every building with levels, whole and with the same levels and height', iz.length >= 14 && !manjka.length && stavbe.length === NAD.length && !brez.length, `${iz.length} colours, ${stavbe.length} buildings with levels; missing: ${manjka.join(' ') || 'none'}, ${brez.length}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

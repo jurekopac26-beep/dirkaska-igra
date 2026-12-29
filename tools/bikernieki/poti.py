@@ -11,9 +11,10 @@ between the markers »// ---- DATA (tools/bikernieki/poti.py)« and »// ---- EN
     2 a forest track (highway=track, surface ground or none)
     3 an asphalt footway or cycle path (surface=asphalt)
     4 the compacted forest track the cross-country ski trail runs on in winter (surface=compacted, piste:type=nordic)
-    5 steps (highway=steps): drawn as a short path (no step geometry: OSM has their count only)
+    5 steps (highway=steps): the trodden ground under them; the steps themselves are STEPS:
+  The steps again, whole (not cut to REACH), as [step_count or 0, 1 with a handrail, 1 of concrete, x0, z0, x1, z1, ...], 0 = no such tag;
   The furniture (nodes): benches with a backrest (amenity=bench, backrest=yes), waste baskets (amenity=waste_basket), logs across a path
-  (barrier=log), the fitness station's horizontal bar (leisure=fitness_station, fitness_station=horizontal_bar): [x, z, ...] each.
+  (barrier=log), the fitness station's horizontal bar (leisure=fitness_station, fitness_station=horizontal_bar), the fallen concrete utility pole (barrier=yes, its note says what it is) and the blocks on the ways (barrier=block): [x, z, ...] each.
 Metres, origin = the start line, x east, z south (the same frame as tools/proga-podatki.py: WGS84 radii at lat0).
 No names are kept (OSM name tags are dropped).
 
@@ -89,7 +90,7 @@ def main():
     nodes = {}
     for n in r.iter('node'):
         nodes[n.get('id')] = (float(n.get('lat')), float(n.get('lon')), {t.get('k'): t.get('v') for t in n.iter('tag')})
-    ways, seen = [], set()
+    ways, seen, steps = [], set(), []
     for w in r.iter('way'):
         t = {x.get('k'): x.get('v') for x in w.iter('tag')}
         if t.get('highway') not in ('path', 'footway', 'track', 'steps', 'cycleway', 'bridleway') or t.get('tunnel') or t.get('bridge') or t.get('area') == 'yes': continue
@@ -97,6 +98,8 @@ def main():
         if k is None or w.get('id') in seen: continue
         seen.add(w.get('id'))
         P = [xz(*nodes[nd.get('ref')][:2]) for nd in w.iter('nd') if nd.get('ref') in nodes]
+        if k == 5 and len(P) > 1 and min(dist(*p) for p in P) < REACH:
+            steps.append([int(t.get('step_count', 0)), int(t.get('handrail') == 'yes'), int(t.get('surface') == 'concrete')] + [round(v, 1) for p in P for v in p])
         # densify to 2 m, keep the runs within REACH m (a run's last point just past it, so it fades out there)
         Q = []
         for i in range(len(P) - 1):
@@ -115,16 +118,19 @@ def main():
         if l < 4: continue
         S = rdp(run, 0.3)
         out.append([k] + [round(v, 1) for p in S for v in p])
-    furn = {'bench': [], 'bins': [], 'logs': [], 'bars': []}
+    furn = {'bench': [], 'bins': [], 'logs': [], 'bars': [], 'poles': [], 'blocks': []}
     for la, lo, t in nodes.values():
         if not t: continue
         x, z = xz(la, lo)
         if dist(x, z) >= REACH: continue
         key = ('bench' if t.get('amenity') == 'bench' and t.get('backrest') == 'yes' else 'bins' if t.get('amenity') == 'waste_basket' else
-               'logs' if t.get('barrier') == 'log' else 'bars' if t.get('fitness_station') == 'horizontal_bar' else None)
+               'logs' if t.get('barrier') == 'log' else 'bars' if t.get('fitness_station') == 'horizontal_bar' else
+               'poles' if t.get('barrier') == 'yes' and 'fallen' in t.get('note', '') and 'pole' in t.get('note', '') else 'blocks' if t.get('barrier') == 'block' else None)
         if key: furn[key] += [round(x, 1), round(z, 1)]
     out.sort(key=lambda w: (w[0], w[1], w[2]))
+    steps.sort(key=lambda w: (w[3], w[4], w[5]))
     body = ('  const WAYS = [\n' + ',\n'.join('    ' + json.dumps(w, separators=(',', ':')) for w in out) + '\n  ];\n'
+            + '  const STEPS = [\n' + ',\n'.join('    ' + json.dumps(w, separators=(',', ':')) for w in steps) + '\n  ];\n'
             + ''.join('  const %s = %s;\n' % (k.upper(), json.dumps(sorted_pairs(v), separators=(',', ':'))) for k, v in furn.items()))
     src = open(JS, encoding='utf-8').read()
     a, b = '  // ---- DATA (tools/bikernieki/poti.py)\n', '  // ---- END DATA\n'
