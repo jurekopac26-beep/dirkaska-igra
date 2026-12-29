@@ -774,7 +774,7 @@ vec3 saFarLook( vec3 c ) {
   function saFarLo(mesh, P0) {
     const m = mesh.material, base = m.onBeforeCompile, t = saGroundTex(), hz = { value: new THREE.Vector2(50, 225) }, old = mesh.onBeforeRender;
     mesh.onBeforeRender = function (r, sc) { old.apply(this, arguments); if (sc && sc.fog) hz.value.set(sc.fog.near, sc.fog.far); };   // (the near ground's haze, as in saFar)
-    mesh.renderOrder = mesh.name === 'dolina' ? 3.5 : 3.6;   // (drawn last of the opaque, as in saFar)
+    // (drawn first, as the far view's mesh is: drawn last, as in saFar, it cost a tenth more here, the sky being painted under it)
     mesh.geometry.setAttribute('aP', new THREE.BufferAttribute(Float32Array.from(P0), 3));
     m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saRockT = { value: t.rock }; sh.uniforms.saHz = hz;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP;\nuniform vec2 saHz;\nvarying vec4 vSaP;\nvarying float vSaNy;' + SA_FOG).replace('vHz = aHz;', '{ float h = saFog( - ( viewMatrix * vec4( aP, 1.0 ) ).z, saHz.x, saHz.y ); vHz = distance( aP.xz, cameraPosition.xz ) > 3000.0 ? max( h, aHz ) : h; }').replace('#include <project_vertex>', `#include <project_vertex>
