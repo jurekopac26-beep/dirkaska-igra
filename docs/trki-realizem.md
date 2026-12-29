@@ -3593,6 +3593,9 @@ Splet, promet in beg pred policijo niso bili povsem enaki 2. stopnji, čeprav ta
    z deli na cesti in brez) je v vsakem koraku do zadnje števke enakih 2. stopnji; s staro tabelo se ločijo pri 7,3 s.
 2. Po trku v tekmeca je ročica sunka ob ograji poznala zmečkano pločevino (`wallR`). Zdaj je tam ne pozna.
 
+Preverjanji za policijo v `mehki-stik` in `drevo-trk` sta bili prej prazni: napačen zapis policije v testu je dal na obeh
+straneh NaN. Zdaj uporabljata pravi zapis, zahtevata končne vrednosti in primerjata tudi škodo; oba testa sta zelena.
+
 Udarcev do uničenja v prometu (10 avtov po 100 s, s tekmeci):
 
 | proga | 2. stopnja | pred popravkom | zdaj |
