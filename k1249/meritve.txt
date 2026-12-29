@@ -1,0 +1,85 @@
+K1249 Seoul, osnova ca98ac727 | veja a27040df; programsko risanje; razlika = mediana izmenicnih parov
+osn ["WebGL2RenderingContext","seoul",3473.007209485048,0,844,390]
+veja ["WebGL2RenderingContext","seoul",3473.007209485048,0,844,390]
+low-l0-gl2 suho 550 m: -0.6 % (15 parov; 84 -> 83 ms) klici 100->100 kogl 690->690
+low-l0-gl2 suho 1300 m: -0.7 % (15 parov; 85 -> 85 ms) klici 109->109 kogl 765->765
+low-l0-gl2 suho 2300 m: -0.1 % (15 parov; 80 -> 81 ms) klici 94->94 kogl 637->637
+low-l0-gl2 dez 550 m: 0.4 % (15 parov; 80 -> 81 ms) klici 95->95 kogl 649->649
+low-l0-gl2 dez 1300 m: -0.4 % (15 parov; 82 -> 82 ms) klici 100->100 kogl 674->674
+low-l0-gl2 dez 2300 m: -0.8 % (15 parov; 84 -> 84 ms) klici 94->94 kogl 636->636
+low-l0-gl2 zima 550 m: -1.0 % (15 parov; 81 -> 81 ms) klici 100->100 kogl 690->690
+low-l0-gl2 zima 1300 m: -0.1 % (15 parov; 85 -> 85 ms) klici 109->109 kogl 765->765
+low-l0-gl2 zima 2300 m: -0.8 % (15 parov; 83 -> 83 ms) klici 94->94 kogl 637->637
+low-l0-gl2 osn: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l0-gl2 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+osn ["WebGL2RenderingContext","seoul",3473.007209485048,0,844,390]
+veja ["WebGL2RenderingContext","seoul",3473.007209485048,0,844,390]
+low-l1-gl2 suho 550 m: -0.4 % (15 parov; 80 -> 80 ms) klici 100->100 kogl 690->690
+low-l1-gl2 suho 1300 m: -0.4 % (15 parov; 85 -> 84 ms) klici 109->109 kogl 765->765
+low-l1-gl2 suho 2300 m: -1.1 % (15 parov; 83 -> 82 ms) klici 94->94 kogl 637->637
+low-l1-gl2 dez 550 m: -1.1 % (15 parov; 82 -> 81 ms) klici 95->95 kogl 649->649
+low-l1-gl2 dez 1300 m: -1.1 % (15 parov; 82 -> 81 ms) klici 100->100 kogl 674->674
+low-l1-gl2 dez 2300 m: 1.1 % (15 parov; 83 -> 83 ms) klici 94->94 kogl 636->636
+low-l1-gl2 zima 550 m: 0.3 % (15 parov; 79 -> 78 ms) klici 100->100 kogl 690->690
+low-l1-gl2 zima 1300 m: -1.1 % (15 parov; 87 -> 86 ms) klici 109->109 kogl 765->765
+low-l1-gl2 zima 2300 m: -0.2 % (15 parov; 80 -> 79 ms) klici 94->94 kogl 637->637
+low-l1-gl2 osn: senčilo krošenj 2x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l1-gl2 veja: senčilo krošenj 2x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+osn ["WebGL2RenderingContext","seoul",3473.007209485048,2,844,390]
+veja ["WebGL2RenderingContext","seoul",3473.007209485048,2,844,390]
+high-l0-gl2 suho 550 m: -0.3 % (15 parov; 165 -> 166 ms) klici 123->123 kogl 1313->1313
+high-l0-gl2 suho 1300 m: -0.1 % (15 parov; 157 -> 157 ms) klici 133->133 kogl 1344->1344
+high-l0-gl2 suho 2300 m: -0.5 % (15 parov; 159 -> 159 ms) klici 114->114 kogl 1102->1102
+high-l0-gl2 dez 550 m: 0.1 % (15 parov; 167 -> 167 ms) klici 114->114 kogl 1180->1180
+high-l0-gl2 dez 1300 m: -0.4 % (15 parov; 155 -> 153 ms) klici 121->121 kogl 1210->1210
+high-l0-gl2 dez 2300 m: -0.8 % (15 parov; 162 -> 162 ms) klici 111->111 kogl 1079->1079
+high-l0-gl2 zima 550 m: -0.7 % (15 parov; 170 -> 169 ms) klici 123->123 kogl 1313->1313
+high-l0-gl2 zima 1300 m: -0.0 % (15 parov; 160 -> 159 ms) klici 133->133 kogl 1344->1344
+high-l0-gl2 zima 2300 m: -0.1 % (15 parov; 160 -> 159 ms) klici 114->114 kogl 1102->1102
+high-l0-gl2 osn: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+high-l0-gl2 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+
+== prevajanje sencil (tudi prisiljen WebGL 1: gl1; gl0 = se brez razsiritev)
+high-l0-gl1 osn: senčilo krošenj 1x, neuspešno 1; druga neuspešna 0; gl.getError 1282; napake strani 1
+   SEOUL MeshLambertMaterial: ERROR: 0:952: 'GL_OES_standard_derivatives' : extension is disabled ERROR: 0:953: 'textureLod' : no matching overloaded function found ERROR: 0:953: 'r' : field selection requires structure or vector on left hand side 
+high-l0-gl1 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+high-l0-gl2 osn: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+high-l0-gl2 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l0-gl0 osn: senčilo krošenj 1x, neuspešno 1; druga neuspešna 3; gl.getError 1282; napake strani 4
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+   SEOUL MeshLambertMaterial: ERROR: 0:953: 'fwidth' : no matching overloaded function found ERROR: 0:953: '=' : dimension mismatch ERROR: 0:953: '=' : cannot convert from 'const mediump float' to 'highp 3-component vector of float' ERROR: 0:954: 'te
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+low-l0-gl0 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 3; gl.getError 1282; napake strani 3
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+   drugo MeshPhongMaterial: WARNING: 0:1: 'GL_OES_standard_derivatives' : extension is not supported ERROR: 0:1034: 'fwidth' : no matching overloaded function found ERROR: 0:1036: 'fwidth' : no matching overloaded function found ERROR: 0:1046: 'fwi
+low-l0-gl1 osn: senčilo krošenj 1x, neuspešno 1; druga neuspešna 0; gl.getError 1282; napake strani 1
+   SEOUL MeshLambertMaterial: ERROR: 0:953: 'GL_OES_standard_derivatives' : extension is disabled ERROR: 0:954: 'textureLod' : no matching overloaded function found ERROR: 0:954: 'r' : field selection requires structure or vector on left hand side 
+low-l0-gl1 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l0-gl2 osn: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l0-gl2 veja: senčilo krošenj 1x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l1-gl2 osn: senčilo krošenj 2x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+low-l1-gl2 veja: senčilo krošenj 2x, neuspešno 0; druga neuspešna 0; gl.getError 0; napake strani 0
+
+== ista slika, staro in novo sencilo, WebGL 2
+high
+suho 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 229981 px (največ 200)
+suho 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 64569 px (največ 198)
+suho 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 136251 px (največ 226)
+dez 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 224668 px (največ 173)
+dez 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 60209 px (največ 155)
+dez 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 132096 px (največ 152)
+zima 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 229855 px (največ 192)
+zima 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 64658 px (največ 178)
+zima 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 136334 px (največ 188)
+low
+suho 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 101076 px (največ 204)
+suho 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 44658 px (največ 206)
+suho 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 91524 px (največ 242)
+dez 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 100964 px (največ 183)
+dez 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 44661 px (največ 164)
+dez 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 91398 px (največ 155)
+zima 550 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 100981 px (največ 208)
+zima 1300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 44538 px (največ 200)
+zima 2300 m: veja|veja 0 px (največ 0), veja|osnova 0 px (največ 0), veja|veja enako; pik krošenj 89356 px (največ 217)
