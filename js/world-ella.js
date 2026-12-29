@@ -1304,7 +1304,6 @@
       { const L = H.slice(); for (let k = 0; k < M2; k++) { let m = 0; for (let q = Math.max(0, k - 8); q <= Math.min(M2 - 1, k + 8); q++) m = Math.max(m, L[q]); if (m < 2.6) H[k] = 0; } }
       even();
       for (let k = 0; k < M2;) { if (!(H[k] > 0)) { k++; continue; } let j = k, m = 0; while (j < M2 && H[j] > 0) m = Math.max(m, H[j++]); if (m < 0.9) H.fill(0, k, j); k = j; }   // (no short low humps)
-      for (let t = 0; t < 2; t++) { const L = H.slice(); for (let k = 0; k < M2; k++) { if (!(L[k] > 0)) continue; let q = 0, n = 0; for (let d = -5; d <= 5; d++) { q += L[clamp(k + d, 0, M2 - 1)]; n++; } H[k] = q / n; } }   // (its top in a long even line: by half stations it stood as a row of teeth)
       for (let k = 0; k < M2; k++) if (H[k] > 0) E[k] = end(k, H[k]) || foot[k] + 6;
       for (let k = 0; k < M2; k++) { if (!(H[k] > 0) && !(H[k - 1] > 0) && !(H[k + 1] > 0)) continue;
         const b = foot[k], y = H[k] > 0 ? yF[k] : gF(k, b), s = k * T.ds / 2, h = H[k] * sstep(0, 1.1, H[k]), w = Math.max(0.3, H[k]), u = Math.min(1, h), nb = (q) => nzB(s, z0 + q) - 0.5;
