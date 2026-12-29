@@ -3488,6 +3488,8 @@ Na travi so poti za ~13 %, na makadamu za 20–30 % krajše.
 
 **Toga karoserija dirkalnikov.** Formula in LM nimata zapisa stisnjene pločevine, meja prekrivanja med trkom pa je bila enaka kot pri običajnih avtih (0,6 m na par). Zdaj se vsak tak avto vda za 18 cm manj (`D_TOG` v `js/trki/stik.js`): dva dirkalnika največ 24 cm, dirkalnik in običajen avto 42 cm. Od zadaj pri 95 km/h razlike 56 → 23 cm (M4 0), v bok pri 80 km/h 58 → 23 cm, na koncu 0–2 cm. Običajni avti in kup avtov ostanejo do zadnje številke enaki. Poskušeno in opuščeno: hitrejše razmikanje nad 18 cm (nekaj manj prekrivanja, a za 20–40 % več nenadnih sunkov smeri).
 
+**Menjava fizike v pavzi.** Dirka obdrži fiziko, s katero se je začela (»Fizika velja od naslednje dirke«). Pri »Podrobnosti poškodb: Preproste« globoke zmečkanine ni (`Core.TX.zk` 0). Ta nastavitev se zdaj ravna po fiziki dirke, ki teče, in ne po tisti, ki jo igralec v pavzi izbere za naslednjo (`zkOf` v `js/game.js`; najdba pregleda 2. stopnje, preverja jo `tests/browser/nova.test.mjs`).
+
 **Poškodbe in vožnja** (samo izmerjeno; koda vpliva – vlečenje v stran, moč, oprijem, opletanje kolesa – je ista kot
 v M4). Isti trk v M4 in M5, nato vsak od obeh avtov s svojo poškodbo sam po ravnem: 3 s pri 100 km/h brez krmila, 5 s
 polnega plina od 60 km/h in lok pri 100 km/h, vse v primerjavi z nepoškodovanim. 11 trkov, 22 avtov: poškodba enaka ali
