@@ -80,6 +80,8 @@ Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), 
 
 ## Zatikanje: prvih 20 sekund dirke
 
+Vzroki dolgih slik so odpravljeni posebej: `docs/zatikanje-dirka.md` (29. 12.).
+
 `node tools/telefon-zatikanje.mjs --sek=20` (Pixel 7, CPU ×4, čas brez grafične kartice), nova koda:
 
 | Proga | najdaljša slika (ms) | 95. percentil | slik nad 50 ms | vzrok najdaljše |
