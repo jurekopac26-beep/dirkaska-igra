@@ -176,3 +176,25 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 - **Hitrost v dežju** (`kdTrava`): travni šopi se v dežju rišejo četrtino bliže (do ~46 m namesto 62 m); na slikah pri 100 in 950 m razlike ni videti.
 - **Čas sličice** proti `main` 88f0078 (480 × 270, 100, 1000 in 1025 m, kamera za avtom 1,4, štiri nastavitve, suho in dež, izmenično, 7 krogov, mediana, programski izris): NIZKA −17 do −4 %, SREDNJA −3 do +7 %, VISOKA −1 do +9 %. Pri 100 m na VISOKI v dežju z obema cenejšima nastavitvama +4 % (prej +7 do +11 %). Na pravem telefonu ni merjeno.
 - **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-mlake`. Potreben golden: `kildare` (ni osvežen).
+
+### Sedmi krog (29. 12. 2026): deset najšibkejših mest
+
+Pregled slik po 50 m (suho, dež, zima; NIZKA in VISOKA; kamera za avtom). Vse v `js/world-kildare.js`; os, višine, širina, vožnja, ograje in kamere so enaki, brez nove mreže in klica risanja. Kje so poti, dvorišča in sosednje steze, je iz OSM (kot prej); kako so obrabljene in kaj je na njih, je domneva, ne podatek iz vira.
+
+| | Mesto | Prej | Zdaj |
+|---|---|---|---|
+| 1 | rob makadama (100, 600, 700 m) | bled, rumenkast pas | temnejša, rjava zemlja (`KD_DUST`, `KD_WEAR`) |
+| 2 | trata ob makadamu (600, 700 m) | bledi ploski ovali | zaplate samo do 3,5 m od roba (`KD_LISE_W`), razdrobljene na kepe (`kdRobi`); polovica zaplat ostane kot 23. 12. |
+| 3 | zemlja v zimi (100, 550, 700 m) | vijoličast in rožnat rob | sivobel, rahlo umazan sneg |
+| 4 | poti, dvorišča in sosednje steze v zimi (350, 600 m) | gole sredi snega | zasnežene, tanjše v kolesnicah (`kdPoti`) |
+| 5 | makadamske poti v suhem (50, 300, 1100 m) | ploske plošče z ostrim robom | trava leze čez rob, dve kolesnici (`kdPoti`) |
+| 6 | šopi v zimi (600, 700 m) | živo slamnati | zamolkli, redkejši |
+| 7 | vznožje ograj (50, 300 m) | svetlo zelen, listnat plevel | nižji, ožji, temnejši šopi |
+| 8 | mlake v travi v dežju (950 m) | ploske, z ostrim robom | plitev rob, iz katerega gleda trava |
+| 9 | trava ob zidu boksov (950 m) | oker pas | temno rjava in zelena |
+| 10 | gola zemlja v dežju (100, 600 m) | svetla kot v suhem | temna kot cesta ob njej |
+
+- **Kako:** `kdPoti` enkrat ob gradnji nariše sliko razdalj do roba poti (0,5 m na točko) in jo senčilnik bere; `kdPoti` in `kdRobi` se kličeta po koncu gradnje sveta.
+- **Čas sličice** proti osnovi 94e161b7 (640 × 360, kamera za avtom, izmenično, 15 parov na mesto, mediana razmerij, programski izris): NIZKA +1 do +5 % (100, 700, 1000, 1025 m v suhem in dežju; 350 in 700 m pozimi), s cenejšimi sencami +1 do +3 %; SREDNJA 0 do +2 %; VISOKA −3 do +4 %. Pri boksih (1000 in 1025 m) največ +5 %. Na pravem telefonu ni merjeno.
+- **Ostaja:** gola površina pri dvorišču ob 300 m ima še trd rob proti trati (levo pred ograjo).
+- **Slike:** veja `slike/kildare-k1186-2912`, mapa `k1186`. Potreben golden: `kildare` (ni osvežen).
