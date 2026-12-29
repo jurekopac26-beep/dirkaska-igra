@@ -1103,6 +1103,13 @@
     G.frame(0.016); if (!G.thumbed) { if (!thumbQ.length) return; thumbStep(true); }
     const go = () => warm(n - 1); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200);
   }
+  // (the coin of the prices laid out once behind the loading sign, unseen, in each style that shows it (under the name, on the buttons):
+  // the browser looks for an emoji's font at its first use in a style, which held up the first change of car)
+  function coins() {
+    const c = '<small>1 🪙</small>', b = (k) => '<b class="g-btn ' + k + '">1 🪙' + c + '</b>', f = (k) => '<div class="g-foot' + k + '">' + b('g-btn-rent') + b('g-btn-go buy') + '</div>', d = document.createElement('div');
+    d.style.cssText = 'position:absolute;visibility:hidden'; d.innerHTML = '<div class="g-namerow">' + c + '</div>' + f('') + f(' two') + '<b class="g-popravi">' + c + '</b>';
+    $('g-go').parentElement.parentElement.appendChild(d); void d.offsetWidth; d.remove();
+  }
   let built = false;   // (the scene: in the game's frame on a weak phone or in a race only on the tap or back on the menus, boot)
   // (in steps, startG: all at once on the page and on the tap, start; in the game's frame beforehand a step at a time in the device's
   // idle time, startSoon, the game's picture behind its menus not frozen by one long step (prijava 16. 12. 2026); a tap meanwhile: the
@@ -1125,6 +1132,7 @@
     yield* G.initG($('g-gl')); stUp = true; resize();
     yield 1; G.show(spec(S.car));
     yield 1; setLang(); for (const id of ORDER) pic(id);   // (the neighbours' ready-made pictures first, then all the others)
+    yield 1; coins();
     yield 1; built = true;
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
