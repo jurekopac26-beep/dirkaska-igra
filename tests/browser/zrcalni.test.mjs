@@ -5,6 +5,7 @@
 // them (ch 9) and draws its second tank (v.tlG2) on the dolly's fifth wheel at its angle; the menu's yard draws the train inside the car's
 // button. On a real track (Bathurst).
 //   node tests/browser/zrcalni.test.mjs
+// @run 110 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('ZRCALNI VLAK: the chase camera, the replay, the ghost, the menu');
