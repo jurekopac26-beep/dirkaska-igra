@@ -72,11 +72,14 @@ try {
   await fr.click('#g-go'); const a5 = await left();
   T.check('... then Izberi goes on to the tracks with it', tracks(a5, sale[0]), J(a5));
 
-  // 3. the car for rent: the strip's tab NAJEM puts it on the table
-  await garage(yardCar); await fr.click('#g-klik .gk-naj'); await fr.evaluate(() => window.__garage.advance(6));
+  // 3. the car for rent: the button for the next car brings it to the table (avti / kamioni first, if it stands in the other half)
+  await garage(yardCar);
+  const hire = await fr.evaluate(() => { const g = window.__garage, $ = (s) => document.querySelector(s), here = () => g.cabinet()[1] === g.S.car;
+    for (const half of ['', 'velika', 'osebna']) { if (half && !here()) $(`#g-vrsta [data-act="${half}"]`).click(); for (let n = 0; !here() && n < 40; n++) $('#g-next').click(); }
+    g.advance(6); return here() && $('#g-rent').getClientRects().length ? g.S.car : ''; });
   const r0 = await gar(), fee = await fr.evaluate(() => Math.max(1000, Math.round(Core.CAREER.car[window.__garage.S.car] * 0.05 / 50) * 50));
   await fr.dblclick('#g-rent'); const r1 = await gar(); await fr.waitForTimeout(800); const r2 = await gar();
-  T.check('a car for rent, Najemi tapped twice at once: rented once, the garage stays open with it', r0.act === 'buy' && !r0.own && !r0.rent && r1.rent === r0.car && r1.money === r0.money - fee && r1.n === r0.n && r2.shown && r2.money === r1.money && r2.rent === r0.car && r2.act === 'go', J({ fee, r0, r1, r2 }));
+  T.check('a car for rent, Najemi tapped twice at once: rented once, the garage stays open with it', !!hire && r0.car === hire && r0.act === 'buy' && !r0.own && !r0.rent && r1.rent === r0.car && r1.money === r0.money - fee && r1.n === r0.n && r2.shown && r2.money === r1.money && r2.rent === r0.car && r2.act === 'go', J({ hire, fee, r0, r1, r2 }));
   await fr.click('#g-go'); const a6 = await left();
   T.check('... then Izberi goes on to the tracks with the rented car', tracks(a6, r0.car), J(a6));
 
