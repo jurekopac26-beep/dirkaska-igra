@@ -287,7 +287,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Termas de Rio Hondo', rainP: 0.2,
     grassNat: 0.8, lawn: [1.0, 1.02, 0.84],
     zivali: { a: ['cowK', 'horse', 'egret', 'hare'], t: ['windpump', 'waterTank', 'fallenTree'], open: true },
-    id: 'riohondo', name: 'Termas de Río Hondo, Argentina', theme: 'riohondo', laps: 2, halfWidth: 7,
+    id: 'riohondo', name: 'Termas de Río Hondo, Argentina', theme: 'riohondo', laps: 2, halfWidth: 7, prehod: 0,   // (prehod: the shared bare verge took this track's own kerbs for ground, dust over their outer half and brown strips where there is none; the worn edge is the track's own: js/world-riohondo-realizem.js, bankine)
     desc: %(desc)s,
     en: { name: 'Termas de Río Hondo, Argentina', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,

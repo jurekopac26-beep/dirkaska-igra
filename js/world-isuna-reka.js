@@ -64,13 +64,13 @@
       vec4 rA = texture2D( rvN, vec2( rO / 13.0, rS / 34.0 - vRt * 5.0 ) ), rB = texture2D( rvN, vec2( rO / 5.0 + 0.37, rS / 11.0 - vRt * 17.0 ) + ( rA.rg - 0.5 ) * 0.1 );   // two layers drifting down at about 2 m/s (whole turns of the clock)
       vec4 rC = texture2D( rvN, vec2( rO / ${QU[0].toFixed(1)}, rS / ${QU[1].toFixed(1)} ) ), rE = texture2D( rvN, vec2( rO, rS ) / 7.0 + ( rA.rg - 0.5 ) * 0.03 );
       float rQ = smoothstep( 0.56, 0.78, rC.r ), rF, rK = smoothstep( 0.05, 0.9, rD * 1.1 - 0.35 * rQ - ( rC.g - 0.5 ) * 0.5 );
-      vec3 rX = mix( mix( vec3( 0.2, 0.225, 0.18 ), vec3( 0.37, 0.38, 0.31 ), smoothstep( 0.3, 0.9, rE.b * 0.6 + rE.a * 0.4 ) ), vec3( 0.125, 0.185, 0.165 ), rK );
+      vec3 rX = mix( mix( vec3( 0.2, 0.225, 0.18 ), vec3( 0.37, 0.38, 0.31 ), smoothstep( 0.3, 0.9, rE.b * 0.6 + rE.a * 0.4 ) ), vec3( 0.14, 0.182, 0.16 ), rK );
       rX *= 0.8 + 0.4 * ( rA.g * 0.4 + rB.g * 0.6 ); rX += vec3( 0.15, 0.19, 0.21 ) * smoothstep( 0.55, 0.95, rA.r * 0.4 + rB.r * 0.6 );   // (the sky on the small waves)
-      rF = smoothstep( 0.72 - 0.3 * rQ, 0.92 - 0.2 * rQ, rA.b * 0.42 + rB.b * 0.58 ) * ( 0.12 + 0.88 * rQ );
+      rF = smoothstep( 0.7 - 0.3 * rQ, 0.96 - 0.12 * rQ, rA.b * 0.42 + rB.b * 0.58 ) * ( 0.12 + 0.88 * rQ ) * ( 0.3 + 0.7 * smoothstep( 0.3, 0.7, rB.g * 0.6 + rE.b * 0.4 ) );   // (broken white water, not white patches)
       diffuseColor.a *= smoothstep( 0.0, 0.3, rD + ( rE.r - 0.5 ) * 0.3 );
       if ( vRw.z > 0.5 ) {   // the white water about a boulder: a collar and a tail downstream
         float rT = vRw.y * 0.5 + 0.5, rN = abs( vRw.x ) / mix( 0.95, 0.35, rT ); rF = smoothstep( 0.35, 0.75, ( 1.0 - rN * rN ) * ( 1.15 - rT ) * smoothstep( 0.0, 0.12, rT ) + ( rB.b - 0.5 ) * 0.9 );
-        diffuseColor.a = rF * 0.85 * smoothstep( 1.0, 0.75, abs( vRw.x ) ) * smoothstep( 1.0, 0.7, rT ); rF = 1.0;
+        diffuseColor.a = rF * 0.6 * smoothstep( 1.0, 0.75, abs( vRw.x ) ) * smoothstep( 1.0, 0.7, rT ); rF = 1.0;
       }
       diffuseColor.rgb = diffuse * mix( rX, vec3( 0.74, 0.78, 0.77 ), rF * ( 0.5 + 0.45 * rE.a ) );
     }`;

@@ -17,6 +17,7 @@ Mount Buller, Avstralija, Sani Pass, Južna Afrika, Toronto in Trois-Rivières, 
 - [Fizika vožnje](#fizika-vožnje)
 - [Trki med avti](#trki-med-avti)
 - [Preizkus: tekmeci in trki](#preizkus-tekmeci-in-trki)
+- [Zanos proti robu ceste](#zanos-proti-robu-ceste)
 - [Zelo veliko polje (avti daleč od tebe)](#zelo-veliko-polje-avti-daleč-od-tebe)
 - [Število tekmecev (meni: Opponents)](#število-tekmecev-meni-opponents)
 - [Reakcija na štartu](#reakcija-na-štartu)
@@ -252,6 +253,39 @@ Meritev `node tools/trki/naleti.js <proga> <krogov> <semena>` (12 tekmecev; nale
 | Bathurst brez porabe goriva, 3 krogi | 0,0 → 0,0 | 13,3 → 10,5 | 0,04 → 0,05 | 47,8 (+4,3) → 46,0 (+4,5) | 414,3 → 412,3 s |
 
 Največja zapiralna hitrost naleta na Bathurstu 48,1 → 15,8 m/s; odstopov ni (prej tudi ne, a povprečne poškodbe avta na koncu 29,4 % → 0,4 %); vsi v cilju. Na Bathurstu je prehitevanj manj, ker jih je bilo prej veliko med avti, ki so se po naletih vrteli; kjer počasnih avtov ni (brez goriva, Jezero, Monako), je dirkanje enako kot prej. Manj prehitevanj je po odločitvi uporabnika (14. 12. 2026) sprejemljivo, brez nove naloge.
+
+## Zanos proti robu ceste
+
+Tekmec, ki ga je udarec v ovinku ali zanos iz prejšnjega ovinka nesel proti robu ceste, je držal plin naprej: njegov plin je poznal samo hitrost idealne linije, ne tega, kam avto drsi. Na Spa je enega po stiku na izhodu iz prvega ovinka odneslo 3,3 m čez rob, na ozkih gorskih cestah pa je bil v tretjini dirk ali več kdo dlje kot 2 m od asfalta. Od 28. 12. 2026 (spremenjeno je samo odločanje tekmecev v `aiDrive`, fizika vožnje, trki in avto igralca ne; številke v `AIE`, `js/core.js`):
+
+- **Napoved:** tekmec vsak korak oceni, koliko čez rob ga še zanese, če od zdaj zavija proč od roba z vsem oprijemom, ki ga ima (`aiRunOff`: pot naprej po resnični cesti s celotno hitrostjo avta, 1,5 s v korakih po 0,1 s; prvo desetinko naravnost, ker porinjen avto ne prime takoj). Klasična fizika vleče avto, ki mu je udarec nos zasukal proti robu, tja ne glede na volan, dokler se nos ne vrne (največ 1,6 rad/s); napoved ta čas prišteje. V S-ovinku, kjer se cesta pod njim zavije nazaj, tekmec ne popusti po nepotrebnem.
+- **Mehak prehod:** ko bi ga zaneslo od 0,5 m pred robom do 0,5 m čez rob, plin zvezno pada na nič, zavora pa raste do 0,7 (več tekmec pri polnem zavoju tudi sicer ne zavira).
+- **Kje ne velja:** pod 6 m/s in prvih 8 s po semaforju (v gneči na štartu se je porinjen avto z nosom ob zidu ustavil, namesto da bi zdrsnil ob njem naprej); za avtopilota igralca, varnostni avto, policijo, avto na poti v bokse ali že v cilju in za tekmeca, ki te namenoma lovi.
+- **Sam na progi** (120 s, vseh 80 prog) vozi tekmec skoraj enako kot prej: v klasični fiziki na 69 progah v suhem in na 74 v dežju do številke enako, drugje je razlika največ 14 m poti; v Novi, kjer gre idealna linija bliže robu, enako na 48 in 52 progah, drugje največ 10 m.
+
+Meritev `node tools/trki/zanos.js <proga> <semena> <dež> <fizika>` (cele dirke, na progo 60: semena 0–29 suho in v dežju; `AIE='{"vd":1e9}'` = brez pravila), klasična fizika, prej → potem:
+
+| Proga | Dirk z avtom več kot 2 m od asfalta | Najdlje | Dirk z obstalim avtom | Reševanj | Čas tekmecev |
+|---|---|---|---|---|---|
+| Spa (21 tekmecev) | 9 → 1 | 15,9 → 2,4 m | 0 → 0 | 0 → 0 | 353,5 → 353,5 s |
+| Štajerska | 3 → 1 | 2,9 → 2,9 m | 1 → 1 | 1 → 1 | 219,4 → 219,4 s |
+| Zandvoort | 1 → 0 | 11,9 → 1,6 m | 10 → 10 | 11 → 11 | 235,6 → 235,7 s |
+| Hiva | 4 → 0 | 6,7 → 1,8 m | 6 → 5 | 6 → 5 | 298,9 → 298,9 s |
+| Sa Calobra | 20 → 1 | 9,6 → 2,2 m | 0 → 1 | 0 → 1 | 213,3 → 213,5 s |
+| Kotor | 32 → 4 | 6,9 → 3,5 m | 2 → 1 | 2 → 1 | 210,8 → 210,9 s |
+| Izoard | 28 → 2 | 10,6 → 5,2 m | 0 → 0 | 0 → 0 | 224,0 → 223,9 s |
+| Trebević | 59 → 26 | 9,6 → 8,2 m | 4 → 1 | 5 → 1 | 177,2 → 177,6 s |
+| Killar | 34 → 4 | 26,8 → 9,6 m | 0 → 0 | 43 → 2 | 155,4 → 155,3 s |
+| Pikes Peak (makadam) | 18 → 5 | 11,9 → 3,0 m | 4 → 0 | 5 → 0 | 247,5 → 247,5 s |
+| Livorno | 58 → 43 | 8,1 → 7,7 m | 31 → 20 | 56 → 26 | 568,5 → 569,1 s |
+
+- **Skupaj:** 266 → 87 od 660 dirk z avtom več kot 2 m od asfalta (avtov 598 → 119), reševanj 129 → 48, čas tekmecev +0,04 % (največ na Trebeviću v suhem: +0,5 %); v Novi 21 → 2 od 660 dirk, čas +0,01 %.
+- **Druge stopnje tekmecev** (zgoraj je srednja; Spa, Kotor, Trebević, Izoard, Hiva, Sa Calobra, po 16 dirk na progo): pri težki 59 → 19 od 96 dirk z avtom več kot 2 m od asfalta, čas +0,09 %, v Novi 6 → 0 in +0,06 %; pri lahki 23 → 6 in +0,05 %.
+- **Obstali avti:** dirk z obstalim ali reševanim avtom je brez Killarja (tam avto pade čez rob) 59 → 39; 18 se jih začne v prvih 10 s po semaforju (Zandvoort 10, Hiva 5: porinjen avto z nosom ob zidu) in so iste kot prej, poznejših je 41 → 21. Štart posebej (70 prog, po 20 semen, suho, prvih 30 s): dirk z obstalim avtom 65 → 61, reševanj 72 → 67, dirk z avtom več kot 2 m od asfalta 137 → 78, prevožena pot −0,07 %.
+- **Vrtenja in zidovi:** v 260 dirkah (11 prog, semena 0–9, Livorno do 29, suho in dež) se zavrti 42 → 24 avtov, vsak v sekundi po sunku drugega avta; stikov z zidom je 379 → 65. V 400 dirkah iz `tests/races.test.js` (80 prog, 5 postavitev, eno seme) je stikov z zidom 232 → 91, čas zmagovalca povprečno +0,03 %, vrtenj pa 18 → 24 in reševanj avtopilota igralca 4 → 9 (v 660 dirkah zgornje meritve jih je 20 → 10, njegov čas je isti); šest vrtenj je v eni sami dirki (Livorno, postavitev `car`), ki jih ima pri drugih semenih tudi brez pravila do pet (18 semen: skupaj 22 brez pravila, 29 z njim).
+- **Najslabši ostaneta Livorno in Trebević:** s ceste jih večinoma porine gneča, ne lasten zanos; od 20 avtov, ki so tam v 32 dirkah še prišli več kot 2 m od asfalta, se jih je 19 največ 1,6 s pred tem dotaknil drug avto.
+
+Zavrnjeno po meritvi (Spa, Sa Calobra, Izoard, Trebević, Killar, 80 dirk, klasična fizika): meja po zasuku avta, »brez plina nad 25° od smeri ceste«, 41 → 33 dirk z avtom več kot 2 m od asfalta in čas +0,8 %, z mehkim prehodom 20–35° 36 dirk in +0,2 %, 25–40° 38 dirk in +0,1 % (s tem pravilom 9 in +0,03 %): zasuk sam ne pove, ali avto res nese čez rob, v ozkih zavojih je nos tudi brez trka do 30° zasukan. Isto pravilo samo kratek čas po stiku z drugim avtom (1,5, 3 ali 5 s) pusti 31, 31 in 25 dirk: avto pogosto nese s ceste tudi brez svežega stika. Blažje oblike tega pravila (zavora 0,35, samo popuščen plin, brez zavore, ko je drug avto tik zadaj) pustijo več avtov s ceste, vrtenj pa ni manj.
 
 ## Zelo veliko polje (avti daleč od tebe)
 

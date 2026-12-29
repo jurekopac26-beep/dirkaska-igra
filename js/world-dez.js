@@ -65,6 +65,9 @@
     tuzla    a lodos front over the hills above the Sea of Marmara (Istanbul's rain falls mostly from November to February, December
              and January the wettest; the warm, wet south-wester or the poyraz off the Black Sea bring it): a low grey cloud, the
              town on the coast and the far shore greyed, the sea slate grey
+    sepang   a tropical downpour over the plain south of Kuala Lumpur (about 3,000 mm a year, a storm possible in any month, most in
+             April and May and from October to December, on a hot afternoon or in the evening, out of clouds built up over the
+             land): a dark grey-green cloud over the oil palms, the far stands half gone in it
      In winter's snow (render.js's snowy(): the season winter, a world without noSnow) none of this: the snow is no rain.
      (Medvode, pending, and Suzuka, a test track, are frozen: no entry.)
    Hooks (no change to render.js or the worlds' files): World.build (the patch, once per world), World.update (the race: its rain and
@@ -110,6 +113,7 @@
     furka:   { fog: 0xa8b2b8, fogK: 0.56, near: 0.62, far: 0.62, sun: 0.3, hemi: 1.12, sheen: 0.75 },
     izoard:  { fog: 0x8a939b, fogK: 0.5, near: 0.86, far: 0.8, sun: 0.34, hemi: 0.95, sheen: 0.8 },
     tuzla:   { fog: 0x86909a, fogK: 0.5, near: 0.88, far: 0.8, sun: 0.32, hemi: 1.05, sheen: 0.85, sea: [0x4e5f68, 0.7] },
+    sepang:  { fog: 0x7b8788, fogK: 0.52, near: 0.8, far: 0.74, sun: 0.28, hemi: 0.93, sheen: 0.85 },
   };
 
   // the sheen: shared uniforms (the patched programs are the same on every rebuild)
