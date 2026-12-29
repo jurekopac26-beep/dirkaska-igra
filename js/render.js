@@ -4981,6 +4981,7 @@ const Render = (function () {
       a.needsUpdate = true;
     }
     wetW = -1;   // (the road's wet colour again)
+    if (mudW === world) mudAsk();   // (a season changed on a world already loaded, the menus' demo: the ground's colours for the earth off the wheels again)
   }
   function radialTex(stops) {   // a soft round spot (the floodlights' pools): [radius 0..1, alpha] stops
     const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);

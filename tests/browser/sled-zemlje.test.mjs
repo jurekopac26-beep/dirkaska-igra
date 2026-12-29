@@ -49,6 +49,10 @@ const race = async (id) => {
 const table = (page) => page.evaluate(() => { const T = window.__game.race.track, m = Render.mudInfo().map, q = {}; if (!m) return null; let soft = 0, have = 0;
   for (let j = 0; j < m.code.length; j++) { const i = Math.min(T.N - 1, ((j / 8) | 0) * m.st), o = j % 8, d = (o < 4 ? -1 : 1) * ((T.wa ? T.wa[i] : T.w) + [1.2, 3.5, 8, 14][o % 4]); T.query(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, i, q); const f = T.surface(q); if (f !== 2 && f !== 3 && f !== 5 && f !== 6) continue; soft++; if (m.code[j]) have++; }
   return { soft, have }; });
+// the season changed as the menus do it (Render.setAtmos alone, no race set up again), then a few frames: the table's grass before, in winter, in summer again
+const seasons = (page) => page.evaluate(() => { const P = window.__game.race.player, med = () => { const m = Render.mudInfo().map; return m ? m.med[2].map(v => +v.toFixed(3)) : null; };
+  const to = (season) => { Render.setAtmos({ season, tod: 'day' }); for (let i = 0; i < 600; i++) { Render.frame(1 / 60, 1, P, 'chase', {}); if (Render.mudInfo().map) break; } return med() || [0, 0, 0]; };
+  return { a: med(), w: to('winter'), s: to('summer') }; });
 const shape = (name, r) => {
   C.check(`${name}: the trail is 25-35 m long`, !!r && r.far >= 25 && r.far <= 35, JSON.stringify(r));
   C.check(`${name}: thinner and thinner, weak at its end`, !!r && r.a[0] > r.a[1] && r.a[1] > r.a[2] && r.a[2] > r.a[3] && r.a[3] < 0.5 * r.a[0], r && r.a.join(' '));
@@ -58,6 +62,7 @@ try {
     (async () => { const o = await race('silkeborg'), r = await lead(o.page, 2, 28), t = await lead(o.page, 2, 1.5); shape('Silkeborg, grass', r);
       C.check('Silkeborg, grass: the trail is green', !!r && r.rgb[1] > r.rgb[0] && r.rgb[1] > r.rgb[2], r && r.rgb.join(' '));
       C.check('Silkeborg: after 1.5 m of grass much shorter and weaker', !!r && !!t && t.far > 0 && t.far < 0.4 * r.far && t.sum < 0.25 * r.sum, JSON.stringify(t));
+      const S = await seasons(o.page); C.check('Silkeborg: the season changed on the loaded world: snow, then the summer green again', S.w[1] > 0.6 && S.w[2] >= S.w[0] && S.s[1] > S.s[0] && S.s[1] > S.s[2] && S.s.every((v, k) => Math.abs(v - S.a[k]) < 0.02), JSON.stringify(S));
       C.check('Silkeborg: no errors', !o.errors.length, o.errors.slice(0, 3).join(' | ')); await o.ctx.close(); })(),
     (async () => { const o = await race('pikes'), t = await table(o.page), r = await lead(o.page, 3, 28); shape('Pikes Peak, sand', r);
       C.check('Pikes Peak: the colours were made in pieces, whole at the start', !!t && !!r && r.pieces >= 3, JSON.stringify([t, r && r.pieces, r && r.ms]));
