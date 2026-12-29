@@ -63,7 +63,8 @@ async function open(q) {
   return { page, errors, ctx, st: () => page.evaluate(() => __st()), tap: async (p) => { await page.touchscreen.tap(p[0], p[1]); } };
 }
 
-const { page, errors, ctx, st, tap } = await open('');
+// (progaDana: the race's track is given, so Izberi says its word and stays, section 6; where it goes on to the tracks: garaza-izberi.test.mjs)
+const { page, errors, ctx, st, tap } = await open('?progaDana=1');
 await page.evaluate(() => __draw(false));
 
 // (every part a finger can reach on the car that stands there, one after another; wing = the names of its wing's pieces, all of them and nothing else, if it has one)
