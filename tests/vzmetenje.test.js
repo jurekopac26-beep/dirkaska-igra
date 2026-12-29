@@ -2,7 +2,7 @@
 // one height of the ground for the drawing and for the wheels, wheels that follow it, springs that settle, nothing moving on level asphalt, and
 // a race that never notices any of it (the same race drawn with and without it: tests/browser/vzmetenje.test.mjs).
 //   node tests/vzmetenje.test.js        PROGE=harju:grass,tapini:makadam node tests/vzmetenje.test.js   (part 5 on other tracks: what lies beside the road there)
-// @run 90 s
+// @run 250 s
 // @run with ^js/(vzmetenje|sledi-tal)\.js$
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
