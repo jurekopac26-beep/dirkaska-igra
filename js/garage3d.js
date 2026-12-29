@@ -43,7 +43,7 @@ const Garage3D = (function () {
   // the backs (unlit) x this (the concept's sheet base 236 / 255, and the brighter blue its pictures show in today's light); wz: the wings
   // on the top this far toward the car from a bay's middle (the concept's 0.2 reached 0.3 m out over the top board's front: the far
   // robot's arm passes there reaching the far rear corner of a car)
-  const RGL = { on: false, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
+  const RGL = { on: false, left: 'flat', L: 1.7034, D: 0.66, ty: 0.36, LV: [0.06, 0.705, 1.35, 1.995], TOP: 2.66, R: 4.75, A: 0.352, clear: [-4.94, 4.8, 4.25, 1.1], backK: 1.35, wz: 0.04, P: null, bays: [], pcs: {}, ret: [], body: [], names: [], col: -1, mesh: null, wall: null, atlas: null };
   // (N27, user 16. 12. 2026: the front wall (z1, behind the first view's camera) is not there: the meadow and the woods seen through it;
   // its lockers, desk and the rest on the floor stay)
   const OPENF = false, CUBEL = 3;   // (user 18. 12. 2026: the front wall back as on main, with what hangs on it)
@@ -4988,7 +4988,7 @@ const Garage3D = (function () {
     else if (R.mix <= 0 && user.yaw) { R.goal.yaw += user.yaw; user.yaw = 0; Object.assign(v, restFit(R.goal)); } }   // (turned by the finger: the car whole in its place all the way)
   function fitShift(top, bottom, rect) { REST.free = { top, bottom }; REST.rect = rect || null; REST.car = cur; if (!REST.goal) REST.goal = Object.assign({}, REST.home); Object.assign(REST.v, restFit(REST.goal)); REST.tw = null;
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
-    const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...RGL.bays.map(b => y(_tv.set(b.x, RGL.TOP, b.z))));
+    const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...(RGL.on ? RGL.bays : REST.bays || (REST.bays = rglBays())).map(b => y(_tv.set(b.x, RGL.TOP, b.z))));   // (with no regal: the shows' picture raised as with it)
     let lo = y(_tv.set(0, PC.y0 - 11 * PC.P, PC.face + PC.pulls[3]).applyMatrix4(MF));
     lo = wide ? lo + 12 : lo;   // (lying down: the chest's foot ~5 px clear of the cars' buttons, the camera not quite home yet too)
     const rl = wide ? rt - FIT_WIDE * H : rt - FIT_RGL * W, zm = SHIFT.zm = clamp((lo - rl) / Math.max(1, bottom - top), 1, wide ? 2.2 : 1.8), Y = (v) => H / 2 + (v - H / 2) / zm;
