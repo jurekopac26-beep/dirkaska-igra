@@ -7,14 +7,15 @@
 //  2. A part on the car's far side stays hidden.   3. The choices closed: no outline, the garage bright again.
 //  4. The same with ?gfx=low (no picture effects there).
 //  5. The cars whose panels are no range of the body (the doors cut out of the shell, a bonnet of the loft or the kit's 'cover'): VIHAR V8,
-//     SAMUM 4x4 and HUDOURNIK; every run says which car it looked at (the career opens LEV S, whatever car is saved).
+//     SAMUM 4x4 and HUDOURNIK. And the wing alone (29. 12.: »klik na spojler obrobi SAMO spojler«) on a car with a splitter, sills and a
+//     diffuser of the same material (TIGER) and on one whose wing has no name of its own (KAZE); every run says which car it looked at (the career opens LEV S, whatever car is saved).
 //   node tests/browser/garaza-obris-dela.test.mjs
 // @run 400 s
 // @run with ^js\/(garage|garage3d|garage-klik|garage-odpiranje)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-obris-dela'), srv = await serve(), browser = await launch(), J = JSON.stringify;
-const PARTS = [['door', '^car:door:doorR', 'vrata'], ['wing', '^car:el:krilo', 'krilo'], ['wheel', '^car:wheel', 'platisca']], HOOD = ['hood', '^car:hood:hood', 'hauba'];
+const PARTS = [['door', '^car:door:doorR', 'vrata', '^car:(door|win):doorR'], ['wing', '^car:el:krilo', 'krilo'], ['wheel', '^car:wheel', 'platisca']], HOOD = ['hood', '^car:hood:hood', 'hauba'];
 async function run(q, parts, car) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && /shader|program|GL_INVALID/i.test(m.text())) errors.push(m.text().slice(0, 300)); });
@@ -40,11 +41,11 @@ async function run(q, parts, car) {
   const pair = async () => { const on = await look(), st = await page.evaluate(() => ({ tap: Garage3D.tapState, calls: (Garage3D.frame(0), Garage3D.renderer.info.render.calls) })); await page.evaluate(() => Garage3D.markOff()); await adv(3); const off = await look(), old = new Set(off.blue.map(String)); return { on, off, nb: on.blue.filter(p => !old.has(String(p))), ...st }; };
   if (car) { await page.evaluate(id => __garage.pickCar(id), car); for (let i = 0; i < 40 && !(await page.evaluate(id => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy, car)); i++) await adv(4); }
   await adv(20); const id = await page.evaluate(() => Garage3D.cur.M.id), before = await look(), R = { id, errors, blue0: before.blue.length };
-  for (const [name, re, el] of parts) {
+  for (const [name, re, el, all = re] of parts) {   // (all: the whole part, the door with its window; re: where it is tapped)
     const mid = () => page.evaluate((re) => { const L = __find(re); if (!L.length) return null; const m = [0, 1].map(k => L.reduce((a, p) => a + p[k], 0) / L.length); return L.sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1]))[0]; }, re);
     const at = await mid(); if (!at) { R[name] = { at }; continue; }
     await page.mouse.click(at[0], at[1]); await adv(12);
-    const st = await page.evaluate((re) => ({ menu: GarageKlik.M.root.dataset.st === 'del' ? GarageKlik.M.st.el : null, free: GarageKlik.M.prostor(), pts: __find(re) }), re), p = await pair(), nb = p.nb;
+    const st = await page.evaluate((re) => ({ menu: GarageKlik.M.root.dataset.st === 'del' ? GarageKlik.M.st.el : null, free: GarageKlik.M.prostor(), pts: __find(re) }), all), p = await pair(), nb = p.nb;
     // (the part's leftmost, rightmost, top and lowest points: blue near each. The rays know the door only down to its sill's panel and miss
     // a wing's end thinner than a pixel: up to 32 px from them)
     const B = box(st.pts), N = box(nb), ends = B ? [0, 1].flatMap(k => [st.pts.find(p => p[k] === B[k * 2]), st.pts.find(p => p[k] === B[k * 2 + 1])]) : [], F = st.free;
@@ -64,16 +65,16 @@ async function run(q, parts, car) {
 }
 try {
   // (one page after the other: with software drawing a second garage being built keeps the first one's picture waiting past its time)
-  const A = await run('', PARTS), L = await run('?gfx=low', PARTS.filter(p => p[0] !== 'wing'));
+  const A = await run('', PARTS), L = await run('?gfx=low', PARTS);
   const good = (R, name, how) => { const r = R[name] || {}, o = r.off || {};
     T.check(how + 'the ' + name + ' tapped: blue all round it and nowhere else, a white line along it, its choices', r.ok && r.dim && r.line > 0.6, J(r));
     T.check(how + 'the ' + name + ': the whole outline in the free room beside the choices', r.free, J([r.blue, r.room]));
     T.check(how + 'the ' + name + ': the garage round it 58 % darker, at most 300 draw calls', r.dark > 0.36 && r.dark < 0.48 && r.calls <= 300, J([r.dark, r.calls]));
     T.check(how + 'the ' + name + ': the choices closed: no outline, the garage bright again', Math.abs(o.n) < 15 && !o.dim && o.st === 'zaprt' && Math.abs(o.room - 1) < 0.06, J(o)); };
-  for (const [R, name, how] of [[A, 'door', ''], [A, 'wing', ''], [A, 'wheel', ''], [L, 'door', '?gfx=low, '], [L, 'wheel', '?gfx=low, ']]) good(R, name, how);
+  for (const [R, name, how] of [[A, 'door', ''], [A, 'wing', ''], [A, 'wheel', ''], [L, 'door', '?gfx=low, '], [L, 'wing', '?gfx=low, '], [L, 'wheel', '?gfx=low, ']]) good(R, name, how);
   T.check('the door tapped again swings open, its outline goes with it', A.swung && A.swung.open > 0.95 && A.swung.n >= 60 && A.swung.near >= A.swung.n * 0.9, J(A.swung));
   T.check('the first car is the career\'s', A.id === 'levs' && L.id === A.id, J([A.id, L.id]));
-  for (const [car, parts] of [['muscle', [PARTS[0], HOOD]], ['truck', [PARTS[0], HOOD]], ['hudournik', [HOOD]]]) { const R = await run('', parts, car);
+  for (const [car, parts] of [['muscle', [PARTS[0], HOOD]], ['truck', [PARTS[0], HOOD]], ['hudournik', [HOOD]], ['tiger', [PARTS[1]]], ['kaze', [PARTS[1]]]]) { const R = await run('', parts, car);
     T.check(car + ': this very car on the table, no errors', R.id === car && !R.errors.length, J([R.id, R.errors]).slice(0, 600));
     for (const [name] of parts) good(R, name, car + ', '); }
   T.check('the far door, hidden behind the car: hardly any outline', A.far.dim && A.far.n < A.door.n * 0.15, J([A.far, A.door.n]));

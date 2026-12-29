@@ -4577,9 +4577,9 @@ const Garage3D = (function () {
     b.updateWorldMatrix(true, false); const w = new V3();
     if (key) { const sd = q.part === 'doorL' ? -1 : q.part === 'doorR' ? 1 : 0; all((i) => { if (K && isGl(K, i)) return false; const z = partZone(b, G, b.localToWorld(w.copy(c))); return !!z && z[0] === key && (!sd || c.z * sd > 0); }); return ix.slice(); }
     if (q.el === 'krilo') { const W = ownWing(G); if (W) all((i) => !!W.tri[i / 9]); return ix.slice(); }   // (the car's own wing on a body whose parts have no names)
-    if (q.el === 'streha' || q.el === 'stresna_zajemalka') { const W = ownWing(G), mt = cv.M && cv.M.def && cv.M.def.mounts; if (!GAD || !GAD.roofEl || !mt) return [];   // (the roof: every face of its skin a tap finds as the roof's (GarageAnimDeli.roofEl), the whole of it for either of its two parts)
+    if (q.el === 'streha' || q.el === 'stresna_zajemalka') { const W = ownWing(G); if (!GAD || !GAD.roofEl || !cv.M) return [];   // (the roof: every face of its skin a tap finds as the roof's (GarageAnimDeli.roofEl), the whole of it for either of its two parts)
       all((i) => { if (K && isGl(K, i) || W && W.tri[i / 9] || partAt(cv, i / 3)) return false; const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-        const up = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1); return up > 0.6 && !!GAD.roofEl(cv.kit, v.grp.worldToLocal(b.localToWorld(w.copy(c))), up, mt); }); return ix.slice(); }
+        const up = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1); return up > 0.6 && !!roofAt(cv, v.grp.worldToLocal(b.localToWorld(w.copy(c))), up); }); return ix.slice(); }
     if (q.el === 'aero') { all((i) => { const fx = (c.x - bb.min.x) / L, fy = (Math.max(P[i + 1], P[i + 4], P[i + 7]) - bb.min.y) / H; if (!((fx > 0.93 || fx < 0.07) && fy < 0.45)) return false;
       const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; return Math.abs(ny) < 0.7 * Math.hypot(nx, ny, nz); }); return ix.slice(); }
     const spot = (sd) => { try { return partSpot(cv, q.el, sd).p.clone(); } catch (_) { return null; } }, S = spotsOf(cv);
@@ -4778,7 +4778,7 @@ const Garage3D = (function () {
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
-        const re = GAD && GAD.roofEl && hit.face ? GAD.roofEl(cv.kit, cv.v.grp.worldToLocal(_pk.copy(p)), hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y, cv.M && cv.M.def && cv.M.def.mounts) : null; if (re) return { key: 'car:el', kind: 'car', el: re };   // (K154: the roof's front the scoop's, the rest the sunroof's, js/garage-anim-deli.js)
+        const re = GAD && GAD.roofEl && hit.face ? roofAt(cv, cv.v.grp.worldToLocal(_pk.copy(p)), hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y) : null; if (re) return { key: 'car:el', kind: 'car', el: re };   // (K154: the roof's front the scoop's, the rest the sunroof's, js/garage-anim-deli.js)
         return { key: 'car:body', kind: 'car' }; } }
   // (the parts with no panel of their own, each at its place on the car's near side (the car's frame, kept with the car): a tap within
   // its few px on the body's paint (or just under the sill, behind the rear tyre) is that part's; the nearest wins)
@@ -7355,6 +7355,20 @@ const Garage3D = (function () {
   // front fifth's top the hood, the rear sixth's the boot lid, the middle's side under the windows a door; the panel stays shut, the menu shows)
   // (THE WING A BODY WAS DRAWN WITH, on a car whose parts have no names (no kit): the pieces of its shell that hang together, and of them a
   // flat blade across most of the car, at its tail, up in the air, with what touches it (its posts, its end plates): { tri, box } or null, once a shell)
+  // GarageAnimDeli.roofEl for this car. An old body has no mounts (js/deli.js draws nothing on it, the garage does): its roof is both of its
+  // elements' (which of them the shop offers for it: js/garage-klik.js partAt), its top the skin's, not the aerial's or the wing's
+  const OLD_ROOF = { streha: 1, stresna_zajemalka: 1 };
+  function roofAt(cv, q, ny) {
+    const K = cv.kit, mt = cv.M && cv.M.def && cv.M.def.mounts; if (mt || !K) return GAD.roofEl(K, q, ny, mt);
+    const b = cv.v.body, G = b.geometry, U = G.userData;
+    if (!U.__roof) {
+      const A = G.attributes.position, W = ownWing(G), n = G.index ? 0 : Math.floor(A.count / 3), t = [0, 1, 2].map(() => new V3()), l = [], u = new V3(); let sum = 0, top = K.top; b.updateWorldMatrix(true, false);
+      for (let i = 0; i < n; i++) { if (W && W.tri[i]) continue; t.forEach((v, k) => cv.v.grp.worldToLocal(b.localToWorld(v.fromBufferAttribute(A, i * 3 + k)))); u.copy(t[1]).sub(t[0]).cross(t[2].clone().sub(t[0])); const a = u.length() / 2; if (a > 1e-5 && Math.abs(u.y) > 1.2 * a) l.push([(t[0].y + t[1].y + t[2].y) / 3, a]); }
+      l.sort((x, y) => y[0] - x[0]); for (const [y, a] of l) if ((sum += a) > 0.3) { top = y; break; }
+      U.__roof = Object.assign({}, K, { top });
+    }
+    return GAD.roofEl(U.__roof, q, ny, OLD_ROOF);
+  }
   function ownWing(G) {
     const U = G.userData, A = G.attributes.position; if (U.kit || G.index || !A) return null; if (U.__own !== undefined) return U.__own; U.__own = null;
     const P = A.array, n = Math.floor(P.length / 9), ids = new Map(), up = [], of = new Int32Array(n), C = new Map(), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
