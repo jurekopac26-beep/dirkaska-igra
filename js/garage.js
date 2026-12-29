@@ -824,7 +824,7 @@
   function setLang() { Lang.set(S.lang); Lang.apply(document.body); $('g-lang').textContent = S.lang === 'en' ? 'SL' : 'EN'; if (G.relang) G.relang(); posterShow(); render(); if (klik()) GarageKlik.draw(); }
 
   /* ---------------- the guide on the first visit: what can be tapped, one thing at a time ---------------- */
-  const GUIDE_AT = ['car:wheel', '#g-klik .gk-odpri', '#g-prev,#g-next'];   // (what each step rings: things in the picture or the page's elements, each its own tight frame)
+  const GUIDE_AT = ['car:wheel', '#g-klik .gk-tog', '#g-prev,#g-next'];   // (what each step rings: things in the picture or the page's elements, each its own tight frame)
   const GUIDE = [
     ['Deli na avtu', 'Tapni del na avtu: modro se obrobi in odpre se izbira z možnostmi in cenami. Izbrani del vidiš na avtu.'],
     ['Odpri meni', 'V meniju so vsi deli po skupinah, servis in barva.'],

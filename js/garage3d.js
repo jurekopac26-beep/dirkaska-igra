@@ -9774,7 +9774,11 @@ const Garage3D = (function () {
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices)
     shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
-    box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
+    box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; }
+      if (key === 'car:wheel') { const cv = cur; if (!cv || !cv.wheels || !cv.wheels.length) return null;   // (the wheel nearest to the player: the guide rings it)
+        const [r, p] = cv.wheels.map(w => [w.r, cv.v.grp.localToWorld(new V3(w.x, w.y, w.z))]).sort((a, b) => a[1].distanceToSquared(camera.position) - b[1].distanceToSquared(camera.position))[0];
+        return screenBox({ box: new THREE.Box3(new V3(p.x - r, p.y - r, p.z - 0.05), new V3(p.x + r, p.y + r, p.z + 0.05)) }); }
+      const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
     drawer(el) { DRW.want = el ? DRW.els.indexOf(el) : -1; },

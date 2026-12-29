@@ -166,7 +166,7 @@ window.GarageKlik = (() => {
       meni: '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>', zapri: '<path d="M6 6l12 12M18 6 6 18"/>', levo: '<path d="M14.500 5 7.500 12l7 7"/>', desno: '<path d="m9.500 5 7 7-7 7"/>', kljukica: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
       prst: '<path d="M9 11.500V5.200a1.700 1.700 0 0 1 3.400 0v5l5 1c1.300.3 2 1.200 1.900 2.500l-.4 3.600c-.2 1.900-1.500 3.200-3.400 3.200h-2.800c-1.300 0-2.300-.5-3.100-1.500l-4-5c-1.100-1.500.6-3.300 2.100-2.200z"/>' };
     const ic = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
-    const st = { odprt: false, el: null, k: 0, sk: 0, kolo: 1 }, root = document.createElement('div'); root.id = 'g-klik'; document.body.append(root);
+    const st = { odprt: false, el: null, k: 0, sk: 0, kolo: 1 }, root = document.createElement('div'); root.id = 'g-klik'; $('g-app').insertBefore(root, $('g-guide'));   // (v isti plasti kakor ostala stran: vodnik in obvestila so nad menijem)
     root.innerHTML = '<div class="gk-list"><div class="gk-sk"></div><div class="gk-glava"><b></b><button data-a="zapri">' + ic('zapri') + '</button></div><div class="gk-cip"></div><div class="gk-moz"></div></div>' +
       '<div class="gk-st"></div><div class="gk-vr"><div class="gk-nam">' + ic('prst') + '<span></span></div><button class="gk-gl" data-a="kupi"></button><button class="gk-tog" data-a="meni"></button></div>';
     const q = (s) => root.querySelector(s), el = { list: q('.gk-list'), sk: q('.gk-sk'), glava: q('.gk-glava b'), zap: q('.gk-glava button'), cip: q('.gk-cip'), moz: q('.gk-moz'), nam: q('.gk-nam span'), st: q('.gk-st'), vr: q('.gk-vr'), gl: q('.gk-gl'), tog: q('.gk-tog') }, avti = document.querySelector('.g-cars2');
@@ -205,7 +205,9 @@ window.GarageKlik = (() => {
     const pokrovcek = () => { const M = G.cur && G.cur.M, m = M && M.def && M.def.mounts && M.def.mounts.zamasek; return m ? [m.top ? m.x > 0 ? 'hauba' : 'prtljaznik' : m.x > 0.4 ? 'vrataD' : 'bokD', m.z < 0 ? -1 : 1] : ['bokD', 1]; };
     const kadar = (e) => { const [k, sd] = e === 'zamasek' ? pokrovcek() : [KJE[e], 1], g = POGLED[k || 'kolo'] || POGLED.kolo; return e === 'barva' || e === 'servis' ? {} : { yaw: n - g[0] * sd, pitch: Math.max(DOM.pitch, g[1]) }; };
     // cel: meni je pravkar odprt in kaže cel avto, kamera gre do dela šele, ko ga igralec izbere
-    const kam = (s) => { const ime = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'; G.look(Object.assign({ rect: okno(ime) }, st.el && !st.cel ? kadar(st.el) : null), s == null ? 0.6 : s); };
+    const kam = (s) => { const ime = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt', o = okno(ime), c = G.renderer.domElement, r = c.getBoundingClientRect(), a = $('g-app'), k = r.height / c.clientHeight, px = (n, x) => a.style.setProperty(n, Math.round(x) + 'px');
+      px('--gk-t', innerHeight - r.top - o[3] * k); px('--gk-x', r.left - a.getBoundingClientRect().left + (o[0] + o[2]) / 2 * k); px('--gk-w', (o[2] - o[0]) * k);   // (obvestilo stoji v prosti sliki, ne na meniju)
+      G.look(Object.assign({ rect: o }, st.el && !st.cel ? kadar(st.el) : null), s == null ? 0.6 : s); };
 
     /* ---------------- risanje ---------------- */
     const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span>' + P.num(P.price(e, k)) + kov + '</span>';

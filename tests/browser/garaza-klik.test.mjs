@@ -11,6 +11,7 @@
 //  4. A part that is small, hidden or not on the car yet lights the place it goes to and not the big thing beside it (the fuel cap used to
 //     light the whole bonnet), and every choice has a picture: its own, or the part's icon where there is nothing to draw.
 //  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
+//  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
 // (The outline itself, read off the picture: garaza-obris-dela.)
 //   node tests/browser/garaza-klik.test.mjs
 // @run 240 s
@@ -127,5 +128,20 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const from = await page.evaluate(() => Garage3D.cur.M.id), p = await page.evaluate(() => { const b = document.querySelector('#g-next').getBoundingClientRect(); __garage.hold = false; return [b.left + b.width / 2, b.top + b.height / 2]; }); await tap(p);
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
+// 6. The guide of the first visit and the messages stand above the menu (it once hung over both: a ring was missing, »Naprej« could not be pressed).
+const GUIDE = ['a wheel of the car', '#g-klik .gk-tog', '#g-prev'];
+for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setViewportSize({ width: w, height: h });
+  const S = []; await page.evaluate(async () => { __garage.hold = true; GarageKlik.back(); await __adv(0.8); __draw(true); __garage.guide(0); });
+  for (const at of GUIDE) { S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      const R = [...document.querySelectorAll('#g-guide .ring')].map(box), B = document.querySelector('#g-guide .bub'), g = B.querySelector('button').getBoundingClientRect(), cv = Garage3D.renderer.domElement.getBoundingClientRect();
+      let t; if (at[0] === '#') t = box(document.querySelector(at)); else { const q = Garage3D.box('car:wheel') || { x: 0, y: 0, w: 0, h: 0 }; t = [cv.left + q.x, cv.top + q.y, cv.left + q.x + q.w, cv.top + q.y + q.h]; }
+      const m = [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2], hit = at[0] === '#' || (GarageKlik.P.partAt(m[0] - cv.left, m[1] - cv.top) || {}).el === 'platisca';
+      return { rings: R.length, on: hit && R.some(r => r[0] <= m[0] && r[2] >= m[0] && r[1] <= m[1] && r[3] >= m[1] && r[2] - r[0] < t[2] - t[0] + 40), press: document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === B.querySelector('button'), clear: !R.some(r => over(r, box(B))) }; }, at));
+    await page.tap('#g-guide button', { timeout: 15000 }).catch(() => {}); }
+  T.check(`guide at ${w}×${h}: every step rings what it is about, beside its own words, and its button can be pressed`, S.every(s => s.rings && s.on && s.press && s.clear) && await page.evaluate(() => !document.querySelector('#g-guide').classList.contains('on')), J(S));
+  const M = []; for (const el of [null, 'platisca']) M.push(await page.evaluate(async (el) => { if (el) GarageKlik.open(el); await __adv(0.8); __draw(true); document.querySelector('#g-go').click(); await new Promise(r => setTimeout(r, 400));
+    const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
+    return { on: t.classList.contains('on') && !!t.textContent && b.width > 0, covers: K.length, inside: b.left >= 0 && b.right <= innerWidth }; }, el));
+  T.check(`a message at ${w}×${h}: seen whole, never on the menu or the buttons`, M.every(m => m.on && !m.covers && m.inside), J(M)); }
 T.check('no error on the page', !errors.length, J(errors).slice(0, 600));
 await srv.close(); await browser.close(); T.done();
