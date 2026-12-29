@@ -84,9 +84,9 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Točkuje se kot v F1. Vozi 20 avtov, pred vsako dirko so kvalifikacije, med dirkami lahko zamenjaš avto.
   - Shramba je `tdgp-champ`, rekordi `records.champ`, dosežka `champ` in `legend`.
   - Pokali:
-    - Domači pokal (Jezero, Gora, Riviera) in Kratke proge (Gozd, Toskana, Grom, Monaco) sta v celoti na testnih progah. Zato gresta za NEUPORABNO (`nu`, `nuTrack`).
+    - Domači pokal (Jezero, Gora, Riviera) je v celoti na testnih progah, v Kratkih progah (Gozd, Toskana, Grom, Monaco) je od 28. 12. 2026 prava samo Monaco. Pokal z manj kot dvema pravima progama gre za NEUPORABNO (`nu`, `nuTrack`), zato sta tam oba.
     - Legende so Bathurst, Spa, Štajerska in Nürburg; Suzuka je testna in izpade.
-    - Veliko prvenstvo obsega vse krožne proge (`!timeTrial && !open`), zdaj 24 pravih.
+    - Veliko prvenstvo obsega vse krožne proge (`!timeTrial && !open`), zdaj 29 pravih (tudi Monaco).
   - Prvenstev na cestah (`open`) zdaj ni.
 - **Garaža** (`garaza.html`, `js/garage.js`) ima isto denarnico kot kariera (`fromCareer`, `toCareer`). Preizkusni denar daje `js/denar.js` (`?denar=`).
 - **Meni** (`js/menu.js` ~220):

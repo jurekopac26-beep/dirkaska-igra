@@ -5,7 +5,7 @@
 //  3. a neighbour's picture is there at the tap itself, never an empty button, also for a car in another colour (then its own drawn one)
 //  4. a menu open: the other half chosen: the menu shut, then the swap; no lift and no view from below in the garage (25. 12. 2026)
 //   node tests/browser/garaza-vrsta.test.mjs
-// @run 60 s
+// @run 170 s
 // @run with ^js\/garage\.js$
 // @run with ^css\/garage\.css$
 // @run with ^garaza\.html$

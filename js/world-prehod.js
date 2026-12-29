@@ -160,6 +160,29 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     return Object.defineProperty(o, 'prehod', { value: R, enumerable: false, configurable: true, writable: true }).prehod;
   }
 
+  // The two shaders, each made in a function of its own: a track's module may keep such a material (js/world-realizem15-tuzla.js), and a shader
+  // made inside sence or lastna holds their R as well, so the meshes and the whole world of a track long gone (tests/browser/memory3.test.mjs).
+  // (prY: beyond 60 m the verge is a pixel or two high; it narrows to nothing by 90 m, and the far ground costs nothing)
+  const senciloTal = (rama, lite, N0, U, uT) => (s) => {
+    s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
+    VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
+      .replace('#include <alphamap_fragment>', `float prY = vPr.y * min(1., 3. - 1. / (30. * gl_FragCoord.w)); if (prY > .004 && vPr.x < .4 + 3.8 * prY) { prSloj(vPr.x, prY, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
+          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, prY)); ' : ''}}}
+          #include <alphamap_fragment>`);
+  };
+  const senciloCeste = (lite, N0, U) => (s) => {
+    s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U;
+    VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
+      .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
+        if (poW > .004 && poE > -1.2) { vec3 prD = prPrah(vPc); prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
+          float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
+            poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prD, prD), poA); }
+        #include <alphamap_fragment>`);
+  };
+
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
   function sence(o, T, tex) {
     const R = o.prehod; if (!R) return; const lite = !T.open || srednja(), mats = new Map(), U = mokro();
@@ -174,17 +197,9 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const aC = c.g && c.g.attributes.aPc || c.aC, D = aC.array; if (!D) continue; const o = c.o || 0; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[(q + o) * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
-    // (prY: beyond 60 m the verge is a pixel or two high; it narrows to nothing by 90 m, and the far ground costs nothing)
     mats.forEach((rama, mt) => {
       if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++; R.slike.push(() => uT.value.fromArray(sredina(mt)));
-      zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
-        s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
-        VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
-          .replace('#include <alphamap_fragment>', `float prY = vPr.y * min(1., 3. - 1. / (30. * gl_FragCoord.w)); if (prY > .004 && vPr.x < .4 + 3.8 * prY) { prSloj(vPr.x, prY, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
-          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, prY)); ' : ''}}}
-          #include <alphamap_fragment>`);
-      });
+      zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), senciloTal(rama, lite, N0, U, uT));
     });
     if (T.def.prehodCesta || LASTNA.has(T.def.id)) lastna(o, T, R, lite, N0, U);
     for (const c of R.raba) c.Ev = c.Fv = null;   // (only the build needs them)
@@ -207,17 +222,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
       g.setAttribute('aPo', new THREE.BufferAttribute(A, 4, true)); g.setAttribute('aPc', c.aC); R.robovi.push(c); R.info.mrez++;
     });
     if (!kaj) return; R.rame(); R.info.materiali++;
-    zavij(mt, 'prehodC' + (lite ? 'L' : ''), (s) => {
-      s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U;
-      VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
-        .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
-        if (poW > .004 && poE > -1.2) { vec3 prD = prPrah(vPc); prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
-          float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
-            poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
-          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prD, prD), poA); }
-        #include <alphamap_fragment>`);
-    });
+    zavij(mt, 'prehodC' + (lite ? 'L' : ''), senciloCeste(lite, N0, U));
   }
 
   // the season repaints the ground after the build: the shoulder's copy of the land's colour follows (js/render-cesta.js calls it when it changes)

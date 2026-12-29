@@ -118,7 +118,7 @@
         const nC = busy ? 3 : 2; for (let k = 0; k < nC; k++) { const p = spot(s0 + k * 12, s1, -side, [3.6, 5.0], 2.0, 2.6, 0.7); if (p) canopy(p, k % 2 ? SKY : BLUE); }
         const pl = spot(s0, s1, side, [3.2, 5.5, 8], 1.9, 2.6, 0.6); if (pl) loos(pl, busy ? 3 : 2);
         const pa = spot(sAt - 30, sAt + 30, side, [4.5, 7, 9.5], 3.0, 3.2, 0.7); if (pa) ambulance(pa);
-        const pv = spot(sAt - 40, sAt + 30, -side, [4.5, 7], 2.8, 3.2, 0.7); if (pv) { parkedCar(G(pv.x, pv.z), pv.x, lowY(pv, 2.4), pv.z, pv.rot + (R() < 0.5 ? 0 : PI), [0.86, 0.86, 0.84], 4); st.vans++; }
+        const pv = spot(sAt - 40, sAt + 30, -side, [4.5, 7], 2.8, 3.2, 0.7); if (pv) { parkedCar(G(pv.x, pv.z), pv.x, lowY(pv, 2.4), pv.z, pv.rot + (R() < 0.5 ? 0 : PI), [0.5, 0.53, 0.57], 4); st.vans++; }
       }
       if (busy) for (let k = 0; k < 6; k++) { const p = spot(s0 + k * 9, s1, k % 2 ? side : -side, [1.6, 2.0], 0.5, 1.4, 1.2); if (p) feather(p, FLAGS[k % FLAGS.length]); }
       for (const [ds, sd] of [[-8, side], [6, -side], [-20, -side]]) { const p = pt(sAt + ds, sd, 1.6); if (p && !inBld(p.x, p.z)) man(p.x, p.z, -p.ox, -p.oz, VESTO, 0); }

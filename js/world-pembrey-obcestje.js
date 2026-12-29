@@ -154,7 +154,7 @@
   let GROUND = null, LSEGS = [], ENDS = [], WROWS = [];   // (from lay)
   function soft(o) {
     const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, moss: 0, shades: 0 };
-    const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
+    const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], MOSS = [0.34, 0.46, 0.2], TAR = [0.34, 0.35, 0.38];
     const onHard = (x, z) => inPad(x, z) || LK.link(x, z, 0.05) || WSEG.some((S, k) => segD(S, x, z) < WAYS[k][1] + 0.3);
     const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, onPit = (q) => { if (q.i < 0) return false; const s = q.i * T.ds, p = T.pitAt && T.pitAt(s); if (p) return q.d < p.o + 5.5; const u = T.pitLead ? T.pitLead(s) : -1; return u >= 0 && q.lat * PSD > 0 && q.d < T.w + 1.4 + 7 * u; };   // (the pit lane beside the straight, its way in and out)
     const put = (x, z, up, c, a) => { P.push(x, GROUND(x, z) + up, z); C.push(c[0], c[1], c[2], a); U.push(x / 3, z / 3); return P.length / 3 - 1; };
@@ -190,13 +190,35 @@
         R1.push(put(x + ex * 0.6 + dx * 0.4, z + ez * 0.6 + dz * 0.4, up, c, a * 0.66)); R2.push(put(x + ex * 1.15 + dx, z + ez * 1.15 + dz, up, c, 0)); }
       for (let q = 0; q < k; q++) { const n = (q + 1) % k; tri(m, R1[q], R1[n]); tri(R1[q], R2[q], R2[n]); tri(R1[q], R2[n], R1[n]); }
     };
+    // a small patch of moss with one ring, darkest in the middle: a third of a spot's corners
+    const tuft = (x, z, rl, rw, rot, c, a, up, k) => { const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x, z, up, c, a), R = []; for (let q = 0; q < k; q++) { const g = q / k * Math.PI * 2, f = 1.4 - 0.6 * hash(Math.round(x * 9) + q, Math.round(z * 9)), u = Math.cos(g) * rl * f, v = Math.sin(g) * rw * f; R.push(put(x + u * cs - v * sn, z + u * sn + v * cs, up, c, 0)); } for (let q = 0; q < k; q++) tri(m, R[q], R[(q + 1) % k]); };
     for (const [x, z, hw, dx, dz] of ENDS) { if (inPad(x + dx * 1.5, z + dz * 1.5) || LK.link(x + dx * 1.5, z + dz * 1.5, 0.3) || WSEG.some((S, k) => segD(S, x + dx * 2.5, z + dz * 2.5) < WAYS[k][1])) continue;   // (the end meets other tarmac)
-      spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, Math.atan2(dz, dx), EARTH, 1, 0.16, 12, 0.4); st.ends++; }
+      const G0 = [0.4, 0.5, 0.23], g = Math.atan2(dz, dx); spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, g, mix(EARTH, G0, 0.6), 1, 0.16, 12, 0.4); st.ends++;
+      // (»Videz, 8. krog«) the last 9 m under grass and moss, thicker towards the end: the road is lost in the field, not cut off
+      for (let k = 0; k < 15; k++) { const h1 = hash(Math.round(x) + k * 7, Math.round(z) + 301), h2 = hash(Math.round(x) + k * 7, Math.round(z) + 302), h3 = hash(Math.round(x) + k * 7, Math.round(z) + 303), b = 0.4 + 8.6 * h1 * h1, d = (h2 * 2 - 1) * hw * 1.05;
+        (k % 2 ? tuft : spot)(x - dx * b - dz * d, z - dz * b + dx * d, 1 + 1.5 * h3, 0.55 + 0.6 * h2, g, mix(G0, EARTH, 0.35 * h3), 1 - 0.05 * b, 0.165, 7, 0.45); } }
+    // the paddock's tarmac towards the lap (»Videz, 8. krog«): it met the grass along a ruler; moss and earth over the edge, in long uneven patches
+    POLY.forEach((Q, me) => { for (let k = 0; k < Q.length; k++) { const [ax, az] = Q[k], [bx, bz] = Q[(k + 1) % Q.length], l = Math.hypot(bx - ax, bz - az); if (l < 1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
+      for (let t = 0.8 * hash(me + 61, k); t < l; t += 1.5 + 1.4 * hash(k + 67, Math.round(t * 3))) { const x = ax + ux * t, z = az + uz * t, q = A.nrNear(x, z); if (q.i < 0 || q.d > 55 || q.dd < 2 || onPit(q)) continue;
+        const out = inPad(x - uz * 0.8, z + ux * 0.8) ? (inPad(x + uz * 0.8, z - ux * 0.8) ? 0 : 1) : -1, ox = x + uz * 0.8 * out, oz = z - ux * 0.8 * out; if (!out || LK.link(ox, oz, 0.2) || WSEG.some((S, j) => segD(S, ox, oz) < WAYS[j][1] + 0.3) || (naCesti && naCesti(ox, oz, 0.2))) continue;
+        const h1 = hash(Math.round(x * 3) + 5, Math.round(z * 3)), h2 = hash(Math.round(x * 3) + 9, Math.round(z * 3)), d = -0.25 + 0.4 * h1;
+        tuft(x + uz * d * out, z - ux * d * out, 1.4 + 1.5 * h2, 0.5 + 1.1 * h1 * h1, Math.atan2(uz, ux), mix(MOSS, EARTH, 0.45 * h2), 1, 0.165, 7, 0.4); st.pads = (st.pads || 0) + 1; } } });
+    // the builder's apron before the garages (LK.pitBox: its two ends, from the pit lane's outer line to the garages' foot): the same moss over the ruler-straight cuts
+    if (LK.pitBox && T.pitAt) [LK.pitBox[0] - 20, LK.pitBox[1] + 20].forEach((q, e) => { const i = Math.round(((T.startS + q) % T.len + T.len) % T.len / T.ds) % T.N, p = T.pitAt(i * T.ds), g = Math.atan2(T.nz[i] * PSD, T.nx[i] * PSD); if (!p) return;
+      for (let d = p.o + 4.2, n = 0; d < T.br[i] + 18.2; n++, d += 0.7 + 0.6 * hash(n + 79, e)) { const h1 = hash(n + 71, e), h2 = hash(n + 73, e), f = (e ? 1 : -1) * 0.1 + 0.7 * hash(n + 75, e) - 0.35, x = T.px[i] + T.nx[i] * PSD * d + T.tx[i] * f, z = T.pz[i] + T.nz[i] * PSD * d + T.tz[i] * f;
+        tuft(x, z, 1 + 1.1 * h2, 0.45 + 0.9 * h1 * h1, g, mix(MOSS, EARTH, 0.5 * h2), 0.95, 0.24, 8, 0.45); st.pads = (st.pads || 0) + 1; } });
+    if (LK.pitBox) for (let q = LK.pitBox[1] + 19.5, n = 0; q > LK.pitBox[0] - 20; n++, q -= 1 + 0.9 * hash(n + 81, 3)) { const at = (q, m) => { const i = Math.round(((T.startS + q) % T.len + T.len) % T.len / T.ds) % T.N, d = T.br[i] + 18 + m; return [T.px[i] + T.nx[i] * PSD * d, T.pz[i] + T.nz[i] * PSD * d]; };   // (its outer edge, where grass and not the paddock lies beyond)
+      const [ox, oz] = at(q, 1.2); if (inPad(ox, oz) || LK.link(ox, oz, 0.3) || (naCesti && naCesti(ox, oz, 0.3))) continue; const h1 = hash(n + 83, 3), h2 = hash(n + 85, 3), [x, z] = at(q, 0.2 - 0.5 * h1), [ax, az] = at(q - 2, 0), [bx, bz] = at(q + 2, 0);
+      tuft(x, z, 1.1 + 1.3 * h2, 0.45 + 0.9 * h1 * h1, Math.atan2(bz - az, bx - ax), mix(MOSS, EARTH, 0.5 * h2), 0.95, 0.24, 8, 0.45); st.pads = (st.pads || 0) + 1; }
+    // where a trap ends against the circuit's other tarmac (»Videz, 8. krog«): the sand ended along a straight cut; carried out over the seam in tongues, thinner further on
+    for (const sd of [-1, 1]) { const gr = sd > 0 ? T.gravR : T.gravL, br = sd > 0 ? T.br : T.bl; for (let i = 0; i < T.N; i++) for (const w of [-1, 1]) { const at = (k) => (i + w * k + 2 * T.N) % T.N; if (!gr[i] || gr[at(1)]) continue;
+      const P0 = (k, d) => [T.px[at(k)] + T.nx[at(k)] * sd * d, T.pz[at(k)] + T.nz[at(k)] * sd * d], b = br[i]; let tar = false; for (let d = T.w + 1; d < b; d += 1.5) { const [x, z] = P0(3, d); if (LK.link(x, z, 0)) tar = true; } if (!tar) continue;
+      for (let d = T.w + 1.2, k = 0; d < b - 1; k++, d += 0.55 + 0.6 * hash(i, k + 401)) { const h1 = hash(i + 11, k + 402), h2 = hash(i + 13, k + 403), u = Math.round((0.6 + 4.4 * h1 * h1) / T.ds), [x, z] = P0(u, d); spot(x, z, 1.8 + 2.4 * h2, 0.6 + 0.8 * h1, Math.atan2(T.tz[i], T.tx[i]), [0.86, 0.82, 0.7], 0.95 - 0.35 * h1, 0.17, 8, 0.45); st.spill = (st.spill || 0) + 1; } } }
     // a small one (a bush, a man): six corners, darkest in the middle, one ring
     const dot = (x, z, rl, rw, rot, c, a, up, dx, dz) => { const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x + dx * 0.3, z + dz * 0.3, up, c, a), R = []; for (let q = 0; q < 6; q++) { const u = Math.cos(q * Math.PI / 3) * rl * 1.2, v = Math.sin(q * Math.PI / 3) * rw * 1.2; R.push(put(x + u * cs - v * sn + dx, z + u * sn + v * cs + dz, up, c, 0)); } for (let q = 0; q < 6; q++) tri(m, R[q], R[(q + 1) % 6]); };
     // the old tarmac grown over (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): grass and moss creeping in from the edges of the links and along
     // the middle of the service roads, in long ragged patches; none within 4 m of the barriers, in the paddock or beyond 45 m
-    const MOSS = [0.34, 0.46, 0.2], grown = (x, z, ux, uz, rl, rw, a) => { const q = A.nrNear(x, z); if (q.i < 0 || q.dd < 4 || q.d > 45 || inPad(x, z) || onPit(q)) return; 
+    const grown = (x, z, ux, uz, rl, rw, a) => { const q = A.nrNear(x, z); if (q.i < 0 || q.dd < 4 || q.d > 45 || inPad(x, z) || onPit(q)) return; 
       const c = mix(MOSS, EARTH, 0.3 * hash(Math.round(x), Math.round(z) + 3)), m = put(x, z, 0.16, c, a), R = [];   // (one ring, darkest in the middle: a third of a spot's corners)
       for (let k = 0; k < 7; k++) { const g = k / 7 * Math.PI * 2, f = 1.3 - 0.7 * hash(Math.round(x * 9) + k, Math.round(z * 9)), u = Math.cos(g) * rl * f, v = Math.sin(g) * rw * f; R.push(put(x + u * ux - v * uz, z + u * uz + v * ux, 0.16, c, 0)); }
       for (let k = 0; k < 7; k++) tri(m, R[k], R[(k + 1) % 7]); st.moss++; };
@@ -228,10 +250,16 @@
     // the shades: on the grass close to the ground, on the paddock's tarmac over it
     for (const [x, z, rl, rw, rot, h, a] of o.senca) { const q = A.nrNear(x, z); if (q.i < 0 || q.d > 70) continue; const s = Math.min(h, 2.2) * 0.42; const up = onHard(x, z) ? 0.17 : 0.05; if (a > 0.65 && rl > 1.2) spot(x, z, rl, rw, rot, SHADE, a, up, 8, 0, SX * s, SZ * s); else dot(x, z, rl, rw, rot, SHADE, Math.min(0.85, a * 1.35), up, SX * s, SZ * s); st.shades++; }
     st.tris = I.length / 3; if (!st.tris) return st;
-    const G = new THREE.BufferGeometry(), nm = new Float32Array(P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
-    G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setIndex(I);
-    const m = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ map: o.tla.zemlja, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
-    m.material.userData.wet = true; m.name = 'roadside-soft'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return st;
+// in four parts round the middle of the lap (»Videz, 8. krog«), each with its own corners: what is not in the picture is not drawn (as one mesh the whole lap's was, always)
+    const mt = new THREE.MeshLambertMaterial({ map: o.tla.zemlja, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); mt.userData.wet = true;
+    let mx = 0, mz = 0; for (let k = 0; k < T.N; k++) { mx += T.px[k] / T.N; mz += T.pz[k] / T.N; }
+    const parts = [0, 1, 2, 3].map(() => ({ P: [], C: [], U: [], I: [], at: new Map() }));
+    for (let t = 0; t < I.length; t += 3) { const D = parts[(P[3 * I[t]] > mx ? 1 : 0) + (P[3 * I[t] + 2] > mz ? 2 : 0)];
+      for (let e = 0; e < 3; e++) { const v = I[t + e]; let n = D.at.get(v); if (n === undefined) { D.at.set(v, n = D.P.length / 3); D.P.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); D.C.push(C[4 * v], C[4 * v + 1], C[4 * v + 2], C[4 * v + 3]); D.U.push(U[2 * v], U[2 * v + 1]); } D.I.push(n); } }
+    for (const D of parts) { if (!D.I.length) continue; const G = new THREE.BufferGeometry(), nm = new Float32Array(D.P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
+      G.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 4)); G.setAttribute('uv', new THREE.Float32BufferAttribute(D.U, 2)); G.setIndex(D.I);
+      const m = new THREE.Mesh(G, mt); m.name = 'roadside-soft'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    return st;
   }
 
   // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
@@ -251,7 +279,7 @@
   // over the lap's edge; where the mower does not reach, at the barrier's foot, a strip of longer dry grass with tufts. See-through strips
   // on the verge's own rows (rbVerge), one mesh per EDGE_M of the lap; the tufts in the builder's scenery (no new draw call). From the place alone, no draw from the
   // world's random numbers; none by the pit lane, on the links' and side roads' mouths or in the traps
-  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], DAMP = [0.64, 0.59, 0.48], RUT = [0.42, 0.37, 0.29];
+  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.74, 0.73, 0.5], DAMP = [0.64, 0.59, 0.48], RUT = [0.42, 0.37, 0.29];
   function edge(o) {
     const { root, scen, tex, naCesti, excluded } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, rushes: 0, ruts: 0, meshes: 0 };
     const wr = (i) => ((i % N) + N) % N, PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, S01 = (sd) => sd > 0 ? 1 : 0;
@@ -313,7 +341,7 @@
       const long = ease([open[h].map((o, i) => o && !isTrap(i) && bar(i, sd) - lapEdge(i, sd) >= 2.2 ? 1 : 0)], 6)[0];   // (fading in and out over 12 m, no end like a cut)
       strip(sd, 0, N, (i) => {
         const o = open[h][i], b = bar(i, sd); if (!o || !long[i] && !long[wr(i - 2)] && !long[wr(i + 2)]) return null;
-        const n = noise(i, sd, 11, 3), m = noise(i, sd, 29, 4), g = sstep(0.24, 0.62, 0.5 * n + 0.5 * m), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.04 + 0.78 * g), wd = 0.25 + 1.15 * g * (0.4 + 0.6 * n) + 0.5 * hash(i, sd + 61);
+        const n = noise(i, sd, 11, 3), m = noise(i, sd, 29, 4), g = sstep(0.24, 0.62, 0.5 * n + 0.5 * m), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.04 + 0.6 * g), wd = 0.25 + 1.0 * g * (0.4 + 0.6 * n) + 0.75 * hash(i, sd + 61);
         return [[b - wd, 0.02, STRAW, 0], [b - wd * 0.5, 0.02, STRAW, a], [b + 0.35, 0.03, STRAW, a]];
       }, 3, 2);
       // 3: the sand: out of the traps past their ends, thinning over 9 m, and as dust over the lap's edge beside them
@@ -380,9 +408,9 @@
     // not a lawn): close together in drifts, a dark foot under dry bents, turned towards the cars as they come; one instanced shape in three sizes and colours, without a shadow
     {
       const G = new A.GB(), R = A.rng(6143), ic0 = [-4, 0.2, 0], up = [0, 1, 0];
-      for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = R(), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.24 : 0.055 + 0.035 * R(), X = e * 1.6 + (v < 2 ? -0.1 : v % 2 ? 0.16 : -0.12), Z = t * 0.4, l = t * (0.1 + 0.32 * R()), hh = v < 2 ? 0.5 : (1 - 0.3 * t * t) * (0.75 + 0.4 * R()), q = 0.85 + 0.3 * R(), hi = v < 2 ? [0.52, 0.5, 0.25] : [0.88 * q, 0.78 * q, 0.44 * q], lo = v < 2 ? [0.17, 0.2, 0.08] : [0.27, 0.28, 0.12];
+      for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = R(), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.24 : 0.055 + 0.035 * R(), X = e * 1.6 + (v < 2 ? -0.1 : v % 2 ? 0.16 : -0.12), Z = t * 0.46, l = t * (0.05 + 0.2 * R()), hh = v < 2 ? 0.58 : (1 - 0.3 * t * t) * (0.75 + 0.4 * R()), q = 0.85 + 0.3 * R(), hi = v < 2 ? [0.52, 0.5, 0.25] : [0.88 * q, 0.78 * q, 0.44 * q], lo = v < 2 ? [0.17, 0.2, 0.08] : [0.27, 0.28, 0.12];
         G.triON([X, -0.06, Z + bw], [X, -0.06, Z - bw], [X + (u - 0.5) * 0.3, hh, Z + l], up, up, up, ic0, lo, lo, hi); }
-      const geo = G.geometry(); geo.computeBoundingSphere(); const ic = new A.IChunks(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
+      const geo = G.geometry(); geo.computeBoundingSphere(); const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); mt.userData.noVz = true; const ic = new A.IChunks(geo, mt, 256);   // (noVz: leaves, not ground; the blades upright rather than spread like a star, »Videz, 8. krog«)
       for (let s = 0; s < T.len; s += 1) for (const sd of [-1, 1]) {
         const i = T.idx(s), q = R(), o = bar(i, sd) + 3.8 + 30 * q * (0.4 + 0.6 * q), c1 = R(), c2 = R(), c3 = R(), [x, z] = xz(i, sd, o); if (sd === PSD && T.pitAt && (T.pitAt(s) || T.pitLead && T.pitLead(s) >= 0)) continue;
         const cl = A.sstep(0.42, 0.56, A.NR.n4(x * 1.6 + 30, z * 1.6 - 12) * 0.55 + A.NR.n7(x + 7, z) * 0.45); if (c1 > cl) continue;

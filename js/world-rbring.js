@@ -17,6 +17,24 @@
   let LOD, T, THEME;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T, THEME } = API); });
 
+  // ground whose own colours already hold hay and bents: in autumn these go to straw, not once more through the brown of the grass picture (orange); the share, 0..1
+  const SLAMA = { pembrey: 1 };
+  // what stands on the flat roof of the garages (generic plant: no sources show which): low upstands at the joints, skylights, air units on
+  // their feet with a dark grille, vent cowls. Per track and in a fixed rota (k), so nothing here draws from the track's own random row.
+  // `low`: the roof runs on under a grandstand (Buriram): nothing over 0.7 m, and only by the front edge
+  const ROOF_KIT = { sepang: {}, buriram: { low: true } };
+  const roofKit = (RK, B, sAt, q, k, f0, tower) => {
+    const y = 8.25, UN = [0.62, 0.64, 0.66], UT = [0.74, 0.75, 0.76], DG = [0.24, 0.26, 0.28], SK = [0.5, 0.6, 0.66];
+    B(sAt(q), f0 + 4.4, y, 0.22, 0.14, 10.3, UN, UT);                                            // the joint between two bays
+    B(sAt(q + 5), f0 - 0.62, y, 9.8, 0.22, 0.2, UN, UT);                                         // the edge towards the pit lane
+    if (tower < 13) return;
+    if (k % 2 === 0) B(sAt(q + 3), f0 + 1.9, y, 3.2, 0.3, 1.3, UN, SK);                          // a skylight on its upstand
+    if (RK.low) { if (k % 3 === 1) B(sAt(q + 6), f0 + 2.2, y, 1.5, 0.65, 1.1, UN, DG); return; }
+    if (k % 3 !== 1) { const o = f0 + 5.4 + (k % 2) * 0.9; B(sAt(q + 6.4), o, y + 0.2, 2.5, 1.05, 1.7, UN, UT); B(sAt(q + 6.4), o, y + 1.25, 1.5, 0.12, 1.1, DG); }   // an air unit
+    if (k % 4 === 1) B(sAt(q + 2.2), f0 + 6.6, y, 4.2, 0.55, 0.7, UN, UT);                       // a run of duct
+    if (k % 3 === 1) for (let j = 0; j < 2; j++) { B(sAt(q + 6 + j * 1.7), f0 + 4.6, y, 0.3, 0.7, 0.3, UN); B(sAt(q + 6 + j * 1.7), f0 + 4.6, y + 0.7, 0.55, 0.16, 0.55, DG, UT); }   // cowls
+  };
+
   // a ribbon (RB) whose rows run along the track, thinned when it is built: a row that lies on the straight line between the rows kept round
   // it (each point within 3 cm across and 1 cm in height, under a pixel from the chase camera on a phone; each colour within 3/255, each uv
   // within 1/250) and is linked once in and once out the same way is left out,
@@ -540,6 +558,7 @@
     yield;
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex((LK.grass === 'bt' ? btGrassTex : nrGrassTex)(tex.grass.anisotropy)), vertexColors: true }), tiles = [];   // (the Nordschleife's meadow grass: no mowing stripes; the vertex colours make it Styrian; Bathurst: its own pasture)
+    if (SLAMA[def.id]) gMat.userData.slama = SLAMA[def.id];   // (Render seasonCol: dry ground in autumn)
     if (LK.ground) LK.ground(gMat, ownTex);   // (Rio: its own patches in the ground's shader)
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -700,13 +719,39 @@
       rc.addTo(root, roMat, false, true); gb.addTo(root, LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
     }
     if (T.sand && !T.def.sandOwn) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt (def.sandOwn: drawn by the track's own builder, Sakhir's skProd)
-      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [0.76 * k, 0.72 * k, 0.76 * k]; };
-      for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
+      // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
+      const sV = LK.sandVerge, sC = sV ? [0.84, 0.8, 0.7] : [0.76, 0.72, 0.76], sY = (k, side, o) => { if (!sV) return 0.042; const V = rbVerge(k, side), a = o > V[1][0] ? 1 : 0, b = a + 1; return V[a][1] + (V[b][1] - V[a][1]) * clamp((o - V[a][0]) / (V[b][0] - V[a][0]), 0, 1) + 0.028; };
+      const sg = new Chunks(128 * CKF, true), uvs = (p) => [p[0] / 5, -p[2] / 5], tone = (p) => { const k = 1 + 0.06 * Math.sin(p[0] * 0.31 + 2 * Math.sin(p[2] * 0.17)) + 0.05 * Math.sin(p[2] * 0.53 + p[0] * 0.12); return [sC[0] * k, sC[1] * k, sC[2] * k]; };
+      // (LK.sandProd, Biķernieki: the traps are gravel in OpenStreetMap (natural=shingle), so they are drawn as gravel: the grey pebbles of
+      // rbGravelTex as Sakhir's and Spa's beds, in lighter and darker patches, a darker lip of earth along the grass on both edges, and
+      // tyre ruts running in from the track's side. For the look only: the figures, the heights and the driving are those of the sand)
+      const sP = sV && LK.sandProd, pC = [1.0, 0.99, 0.96], pLip = [0.6, 0.61, 0.5], uvp = (p) => [p[0] / 2.5, -p[2] / 2.5], hsh = (a) => { const v = Math.sin(a * 12.9898) * 43758.5453; return v - Math.floor(v); };
+      const pTone = (p) => 1 + 0.08 * Math.sin(p[0] * 0.23 + 2 * Math.sin(p[2] * 0.19)) + 0.06 * Math.sin(p[2] * 0.61 + p[0] * 0.14) + 0.04 * Math.sin(p[0] * 1.7 - p[2] * 1.3), pCol = (p, f = 1) => { const k = pTone(p) * f; return [pC[0] * k, pC[1] * k, pC[2] * k]; };
+      const pPt = (q, side, o, dy = 0) => Pt(q, side * o, sY(q, side, o) + dy);
+      const prodQuad = (side, i, j, [a0, a1, b0, b1]) => {   // (across: the lip, strips of ~3 m, the lip)
+        const m = Math.max(1, Math.ceil(Math.max(a1 - a0, b1 - b0) / 3)), cuts = (lo, hi) => { const l = Math.min(0.5, (hi - lo) * 0.25), E = [lo]; for (let k = 0; k <= m; k++) E.push(lo + l + (hi - lo - 2 * l) * k / m); E.push(hi); return E; };
+        const A = cuts(a0, a1).map(o => pPt(i, side, o)), B = cuts(b0, b1).map(o => pPt(j, side, o)), e = A.length - 1, c = (P, k) => (k === 0 || k === e ? pLip : pCol(P[k])), g = sg.get(A[0][0], A[0][2]);
+        for (let k = 0; k < e; k++) g.quadUp(A[k], A[k + 1], B[k + 1], B[k], [c(A, k), c(A, k + 1), c(B, k + 1), c(B, k)], [uvp(A[k]), uvp(A[k + 1]), uvp(B[k + 1]), uvp(B[k])]);
+      };
+      const prodRuts = (side, W) => {   // (a pair of ruts every ~20 m of a trap: in from the track's side at a slant, fading out; their places from the row's number, no random numbers drawn)
+        const wd = (q) => (W[q] ? W[q][1] - W[q][0] : 0);
+        for (let i = 0, free = 0; i < N; i++) {
+          if (i < free || wd(i) < 7 || hsh(i * 3.7 + side) > ds / 20) continue;
+          const sl = (0.22 + 0.3 * hsh(i * 1.3 + 5)) * ds, path = []; for (let t = 0; t * ds < 34; t++) { const q = (i + t) % N, o = W[q] ? W[q][0] + 0.7 + sl * t : 0; if (!W[q] || o + 2.2 > W[q][1] - 0.7) break; path.push([q, o]); }
+          if (path.length < 4) continue; free = i + Math.ceil(9 / ds);
+          const n = path.length - 1, dk = (t) => 0.62 + 0.38 * Math.pow(t / n, 1.6);
+          for (const tr of [0, 1.55]) for (let t = 0; t < n; t++) { const [q0, o0] = path[t], [q1, o1] = path[t + 1], row = (q, o) => [-0.24, 0, 0.24].map(d => pPt(q, side, o + tr + d, 0.014)), R0 = row(q0, o0), R1 = row(q1, o1), g = sg.get(R0[0][0], R0[0][2]);
+            for (let k = 0; k < 2; k++) g.quadUp(R0[k], R0[k + 1], R1[k + 1], R1[k], [pCol(R0[k], k ? dk(t) : 1), pCol(R0[k + 1], k ? 1 : dk(t)), pCol(R1[k + 1], k ? 1 : dk(t + 1)), pCol(R1[k], k ? dk(t + 1) : 1)], [uvp(R0[k]), uvp(R0[k + 1]), uvp(R1[k + 1]), uvp(R1[k])]); }
+        }
+      };
+      for (const side of [-1, 1]) { const W = sP ? new Array(N).fill(null) : null, G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl; for (let i = 0; i < N; i++) { const j = (i + 1) % N, i0 = G[2 * i], i1 = Math.min(G[2 * i + 1], br[i] - 0.1), j0 = G[2 * j], j1 = Math.min(G[2 * j + 1], br[j] - 0.1);
         if (!i1 || !j1 || (i1 <= i0 && j1 <= j0) || i1 < 0 || j1 < 0) continue;
+        if (sP) { W[i] = [Math.min(i0, i1), i1, Math.min(j0, j1), j1]; prodQuad(side, i, j, W[i]); continue; }
         const n = LK.roCuts ? Math.max(2, Math.ceil(Math.max(i1 - i0, j1 - j0) / LK.roCuts)) : 2;
-        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, P = [Pt(i, side * at(i0, i1, k / n), 0.042), Pt(i, side * at(i0, i1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, (k + 1) / n), 0.042), Pt(j, side * at(j0, j1, k / n), 0.042)];
-          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } } }
-      sg.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
+        for (let k = 0; k < n; k++) { const at = (a, b, t) => a + (b - a) * t, pt = (q, o) => Pt(q, side * o, sY(q, side, o)), P = [pt(i, at(i0, i1, k / n)), pt(i, at(i0, i1, (k + 1) / n)), pt(j, at(j0, j1, (k + 1) / n)), pt(j, at(j0, j1, k / n))];
+          sg.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], P.map(tone), P.map(uvs)); } }
+        if (sP) prodRuts(side, W); }
+      sg.addTo(root, new THREE.MeshLambertMaterial({ map: sP ? ownTex(rbGravelTex()) : tex.sand, vertexColors: true }), false, true);
     }
     /* ---- 2024: the gravel strips just past the kerbs at the exits of Turns 9 and 10 (def.gravelStrips; Core: gravel there), and a blue
        line along the white track limit beside them (a contrast for the stewards' cameras) ---- */
@@ -1198,7 +1243,9 @@
         }
         else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, LK.garVrata || SH);                                     // a shutter
         B(s, f0 + 5.2, 4.4, 10.02, 3.4, 7.8, GLS, WH); glass(s, f0 + 1.28, 5, 4.4, 7.8);           // the glazed floor, set back
-        B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
+        const RK = ROOF_KIT[def.id], rt = RK ? 0.8 + 0.018 * (k * 7 % 4) : 0;   // (RK: the roof's sheets each a tone of their own)
+        B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, RK ? [rt, rt + 0.01, rt + 0.02] : [0.84, 0.85, 0.87]);   // the roof, overhanging the apron
+        if (RK) roofKit(RK, B, sAt, q, k, f0, LK.noTower ? 1e9 : Math.abs(q + 5 - (LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20)));
         const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez);
       }
       { const qm = LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20, s = sAt(qm), f0 = bw(s) + F, i = T.idx(s);   // race control: a glazed tower over the middle, its name to the straight

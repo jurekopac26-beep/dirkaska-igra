@@ -81,9 +81,22 @@ Mestna proga čez hrib Namsan sredi Seula, ceste zaprte za dirko (odločitev upo
   10. **Travnata brežina nad mestom in druge ulice** (2850, 2950 m): manj rumena trava, ulice z razliko v tonu.
   Slike pred in po: veja `slike/seoul-2712`, `docs/slike/seoul-2712/krog7/`. `perf` (NIZKA, isti stroj): klici 124, največ 134 (prej 126 in 137), oglišča 696 tisoč, največ 808 tisoč (prej 700 in 814). Golden za `seoul` (`world`, `perf`) še ni osvežen.
   Jesen in zima sta pregledani na vseh štirih glavnih mestih (240, 1500, 2690, 2950 m); robne črte ostanejo rumene tudi pozimi (prej jih je sneg pobelil).
+- **Krog videza 8** (28. 12.; cela proga na 200 m iz kamere za avtom, suho, dež in noč; deset najšibkejših mest):
+  1. **Avtobusi na parkirišču pod vrhom** (1400 m): zelen spodnji del, temen pas stekel, svetla streha z napravami, luči in kolesa po odprti fotografiji (prej škatle z zeleno streho); brez napisov, številk in znakov.
+  2. **Noč** (cela proga): glave svetilk svetijo, pod njimi so topli krogi svetlobe. Mreža nastane šele ob prvi temi. **Domneva:** barva in polmer kroga.
+  3. **Dovozi in stranske ceste** (1400, 2600, 2800 m): siva obrabljena površina namesto krem ploskev (`dovoz` v tej progi). **Domneva:** OSM snovi ne pove.
+  4. **Tla v redkem gozdu in na odprtih pobočjih** (600, 1000, 1200, 2200, 2600, 2950 m): zelena podrast z zaplatami zemlje namesto enotno rjave ploskve, več nizkih grmov 8–42 m od ograje.
+  5. **Velika ravna streha** (2800 m): siva s spoji, nadzidkom in napravami; zelene so le še strehe pod 260 m².
+  6. **Druge ulice** (2600–2950 m): temnejši asfalt s svetlim robnikom, gladko odrezane ob ograji dirke. **Domneva:** širina robnika.
+  7. **Tlakovana tla** (2690–2950 m): temnejša, manj enotna.
+  8. **Leseni in tlakovani podesti** (1400, 2600 m): les in kamen z razliko v tonu.
+  9. **Luže na bankini v dežju** (400, 1400, 2600 m): temne in mehke, manj jih je (prej svetlo modre lise).
+  10. **Predmeti**: rdeči avtomat za pijačo sredi trave (2400, 2600 m) je odstranjen, kombi ob cilju je siv.
+  Slike pred in po: veja `slike/seoul-2812`. Obremenitev (NIZKA, šest mest, isti stroj): klici največ 145 (prej 144), oglišča največ 841 tisoč (prej 815). Golden za `seoul` še ni osvežen.
+  Potrebe v skupnih datotekah (tu niso spremenjene): svetle kvadratne krpe na asfaltu (1000, 1400, 2000 m) in na bankini (2800–2950 m).
 - **Pešpoti, lesene brvi in stopnice** (21. 12., `js/world-realizem15-seoul.js`, črte iz `SE_DATA.roads`, do 60 m od ceste): ~5,1 km poti, ~1,5 km lesenih brvi na stebrih (OSM `bridge=boardwalk`) z ograjo na strani doline in ~300 m stopnic. Pešpot ob levem robu parkovne ceste (OSM, 2,4 km) je v resnici tik ob vozišču; v igri teče takoj za ograjo dirke, zato se cesta, ograje in vožnja ne spremenijo. Približki: širine, kjer jih OSM nima (pločnik 2 m, pot 1,6 m, stopnice 1,8 m, brv 2 m), barve in ograja brvi. Slike prej in potem: `docs/slike/seoul-pespoti/`.
 - **Znamenitosti samo kot generične oblike** (brez napisov, logotipov in imen): **stolp na vrhu** (betonski jašek, razgledna kabina, rdeče-beli antenski drog; ime stolpa je ime podjetja, zato ga v igri ni), ploščad ob njem, **osmerokotni paviljon** (rdeči stebri, poslikani tramovi, streha iz temnih strešnikov), parkirišče avtobusov z zelenimi avtobusi. Oznake v podatkih so opisne (»Stolp«, »Mestno obzidje«, »Osmerokotni paviljon« …; seznam preverja test).
-- **Prelet pred kronometrom** (`def.fly`): start, razgledišče, obzidje, vrh, pod stolpom, zahodno pobočje, v mesto, cilj. **Živali in stvari ob cesti** (`def.zivali`): srake, kažipoti, avtomati za pijačo, mize za piknik (mestna proga).
+- **Prelet pred kronometrom** (`def.fly`): start, razgledišče, obzidje, vrh, pod stolpom, zahodno pobočje, v mesto, cilj. **Živali in stvari ob cesti** (`def.zivali`): srake, kažipoti, mize za piknik (mestna proga).
 - **Obzorje** (dodelava 9. 12.): gore okoli mesta iz Copernicus DEM v 14 obročih 3–30 km (sever Bukhansan ~780 m, jug Gwanaksan ~610 m), mesto v nižini sivo, hribi zeleni, vrhovi nad 560 m skalnati, pozimi zasneženi; meglica nad kotlino (možnost B, `docs/slike/seoul-merilo/`). Iz kamere za avtom se ne vidi, v preletu in pogledih menija da. En klic risanja.
 - **Gledalci:** samo redke mirne skupine ob startu in cilju (`CLAUDE.md`: gledalcev ob cesti čim manj).
 - **Dlje od ceste** (poceni za telefon): teren iz višin, mesto v daljavi kot bloki (333 stolpnic 0,3–1,5 km od ceste) na tleh do 4 km, reka Han kot vodna ploskev.

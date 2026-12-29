@@ -40,7 +40,7 @@ Na SREDNJI so najpočasnejše: mapileng 340, pikesg 300, chamarel 292, pikes 279
 |---|---|---|
 | Sence: vsaka pika tal bere senčno karto 16× | NIZKA 4 branja: rob sence širok eno polje karte (6–14 cm) namesto 2,4 | `js/render-senca.js` (`getShadowLow`) |
 | Vrstni red: tla so se izračunala, nato so jih pokrili cesta in predmeti | NIZKA: predmeti, nato cesta, nato tla, vsaka skupina od blizu proti daleč; slika je enaka | `js/render-red.js` |
-| Teksture tal: ostro branje pod kotom (do 8 branj na vsako branje v senčilniku) | NIZKA: tla in polne stvari eno, asfalt dve; mreže ograj in vse izrezano kot prej | `js/render-ostrina.js` |
+| Teksture tal: ostro branje pod kotom (do 8 branj na vsako branje v senčilniku) | NIZKA: tla in polne stvari eno, asfalt dve; mreže ograj, vse izrezano in slike z napisi (izletne cone, table) kot prej | `js/render-ostrina.js` |
 | Trava: šum šopov se je računal tudi tam, kjer ga ni več videti (nad 160 m) | vse kakovosti: samo do 160 m; slika je enaka | `js/world.js` (`grassLook`) |
 
 Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), megla (~3 ms), voda in prosojne plasti (med najdražjimi snovmi jih ni).
@@ -68,7 +68,32 @@ Pregledano in puščeno: lak avtov in platišča (v gneči na Spa ~9 od 95 ms), 
 | quezaltepeque | 174 / 174 | 109 / 106 | 187 → 121 | 38 % |
 | kotor | 171 / 167 | 113 / 112 | 199 → 121 | 34 % |
 
-Še vedno počasne: **pikesg, pikes, mapileng** (nad 200 ms), nato batangas, sacalobra, isuna.
+Še vedno počasne: **pikesg, pikes, mapileng** (nad 200 ms; njihova lastna tla so pohitrena posebej, spodaj), nato batangas, sacalobra, isuna.
+
+## Pikes, pikesg in mapileng: lastna tla (29. 12. 2026)
+
+Veja `zmogljivost/pikes-mapileng-2912`, nad to in nad videzom 9. Spremenjena je samo NIZKA na teh treh progah.
+
+Stara in nova koda izmenično na istem mestu (NIZKA, suho, 4 mesta, ms; spa v isti seriji 93):
+
+| Proga | prej | potem | hitreje | klici | tisoč oglišč |
+|---|---|---|---|---|---|
+| pikes | 223 | 167 | 25 % | 135 | 538 |
+| pikesg | 234 | 169 | 28 % | 136 | 623 |
+| mapileng | 212 | 130 | 39 % | 140 | 529 |
+
+- **Cilj »tako hitro kot spa« ni dosežen**: mapileng je 1,4-krat, pikes in pikesg 1,8-krat počasnejši od spe. Tla na Pikesu ostanejo najdražja (~75 ms); tudi z navadnim materialom tal je bil Pikes na ~108 ms, ko je bila spa na ~88, zato bi bila za cilj potrebna vidna sprememba videza.
+- Klici, oglišča in prosojne plasti niso vzrok: najdražja prosojna plast (guma na cesti) stane ~5 ms, druge pod 4 ms.
+- `node tools/cas-slike.mjs` (suho / dež, vsaka proga ob svojem času, stroj niha do 20 %): pikes 163 / 152, pikesg 161 / 168, mapileng 145 / 134, spa 91 / 96.
+
+Kaj je cenejše na NIZKI:
+
+- **Tla Pikesa** (`js/world-pikes.js`, `pkNizkaT`, `pkNizkaL`): drobni relief samo do 28–45 m, relief plošč do 70–100 m, drugi pogled na strmino samo, kjer ima težo, senca samo na osončenih pikah.
+- **Skale** (`pkNizkaS`): stranica brez teže se ne bere, relief samo blizu. **Makadam** (`pkNizkaG`): relief do 45 m. **Listje** (`plSTex`): senca iz pol manjše slike z enim branjem.
+- **Mapileng** (`js/world-mapileng.js`, `krPob`): odeja se bere samo, kjer leži, in z ene strani namesto dveh.
+- Teksture tal eno branje na piko; plošče na Pikesu do 4 (z enim so se kamni zlili s tlemi).
+
+Preverjeno: slike prej in potem na 4 mestih na progo, suho in dež, brez vidne razlike; senčilniki na SREDNJI in VISOKI enaki kot prej. Test `tests/browser/tla-nizka.test.mjs`. **Ni preverjeno na pravem telefonu.**
 
 ## Potrebe za druge seje (datotek nismo spreminjali)
 
@@ -100,3 +125,12 @@ Vzroki dolgih slik so odpravljeni posebej: `docs/zatikanje-dirka.md` (29. 12.).
 - Novih senčilnikov med vožnjo ni na nobeni od desetih prog, nova tekstura samo ena (tatev): ogrevanje pred štartom deluje.
 - Najdaljše slike so veliko čiščenje pomnilnika brskalnika po gradnji sveta (znano: `docs/telefon-zatikanje.md`, #1425), ne risanje.
 - Popravki procesorja ne obremenijo: isti dan zaporedoma prej → potem 95. percentil lombok 50 → 45, spa 57 → 46 ms, najdaljša slika 232 → 203 in 207 → 78 ms (pri Spi naključje: enkrat s čiščenjem, enkrat brez). Med vožnjami iste proge delež nad 50 ms močno niha (lombok 3–21 %), zato je tabela okvirna.
+
+## Preverjanje
+
+- Pari slik prej in potem na NIZKI (pikesg, spa, mapileng, lombok v dežju): videz enak, razlika samo nekoliko ostrejši rob senc (ograja na Spi, sence avtov). Na SREDNJI in VISOKI ista slika do pike (spa, pikesg, katu, hakone).
+- Povezani testi: 34 od 34 brez brskalnika, 52 od 55 brskalniških. Trije padejo z enakim sporočilom tudi na osnovi brez teh sprememb: `world` (mapileng), `atmos` (bathurst, sneg na travnikih), `cesta-povrsina` (Santo Antao, rob).
+- Slike z napisi so dobile nazaj ostro branje po teh meritvah; ponovno izmerjeno: lombok 145 / 146, spa 102 / 102 ms, torej brez vidne razlike v času. Po tem so ponovljeni samo testi, povezani s to spremembo (4 od 4, med njimi `red`).
+- **Ostrina tal, popravek 29. 12.** CI je v `red.test.mjs` našel različni sliki na Hakoneju (12.325 točk) in Spi (236). Vzrok ni vrstni red risanja: `js/render-ostrina.js` je pregledal teksture samo vsakih 90 sličic, zato je slika, ki je prišla na kartico pozneje, dobila zmanjšano branje z zamudo in tla so enkrat vidno preskočila. Zdaj jo nastavi že v naslednji sličici. Test je sliki obeh vrstnih redov naredil v ločenih klicih in vmesni preskok pripisal vrstnemu redu; zdaj ju naredi v istem trenutku, s kontrolo (isti red dvakrat: 0 točk), prag je isti.
+- **Vrstni red na vseh progah, 29. 12.** 73 nezamrznjenih prog (`sola` nima kartice v igri), suho, 2–3 mesta na progo, dva programska izrisovalnika (SwiftShader in Mesa llvmpipe): med vrstnima redoma največ 9 od 192.000 točk (prag testa 19), klici in trikotniki enaki. Pregledano na Batangasu: posamične točke na stiku ceste in tal z enako globino; nobenega predmeta ni treba izvzeti. Na startu Tuzle in Zandvoorta se slika spreminja tudi pri istem redu, ker ugaša plamen iz izpuhov. Čas po popravku: spa 100, lombok 141 ms, kot prej. Prave grafične kartice nismo preverili.
+- **Mehkejši robovi senc, 29. 12., ni prevzeto.** Rob sence na NIZKI je s 4 branji nekoliko bolj stopničast (na računalniku s polnimi sencami; preproste sence telefona tega filtra ne uporabljajo). Poskus z 9 branji (rob širok dve polji karte): spa 91 → 101, lombok 118 → 130, hakone 66 → 75 ms, torej 10–13 % počasneje; s prejšnjimi 16 branji 117, 149 in 90 ms. Na posnetkih se 4 in 9 branj komaj ločita, zato ostanejo 4.
