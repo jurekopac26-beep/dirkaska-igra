@@ -230,19 +230,23 @@
       far.quadO(V(a, 0, -1), V(a, 0, 1), V(a, 1, 1), V(a, 1, -1), col, in0, Q(W, 2.7 - H, 2.7)); far.quadO(V(-1, 0, b), V(1, 0, b), V(1, 1, b), V(-1, 1, b), col, in0, Q(L, 2.7 - H, 2.7));
     };
     const WH = [[0.8, 0.8, 0.77], [0.74, 0.74, 0.71], [0.67, 0.72, 0.74], [0.73, 0.71, 0.64]];   // (white in the sun; brighter colours burn out)
+    // some are painted or tiled in a pale colour, and on about a third lie flowers, by the cross (the shares and the colours: assumption; the graves' shapes, number and places stay)
+    const TINT = [[0.55, 0.68, 0.76], [0.6, 0.72, 0.62], [0.78, 0.66, 0.6], [0.5, 0.49, 0.47], [0.78, 0.72, 0.52]], FLOW = [[0.84, 0.16, 0.2], [0.9, 0.42, 0.6], [0.94, 0.78, 0.2], [0.93, 0.92, 0.88], [0.62, 0.3, 0.68]], LEAFG = [0.18, 0.32, 0.12];
     for (let a = -40; a < 60; a++) for (let b = -40; b < 60; b++) {
       if ((a % 8 + 8) % 8 === 0 || (b % 10 + 10) % 10 === 0 || hash(a, b) < 0.24) continue;
       const u = a * 3.1 + (hash(a, b + 200) - 0.5) * 0.3, v = b * 1.75 + (hash(a + 200, b) - 0.5) * 0.25, x = ox + c * u - s * v, z = oz + s * u + c * v;
       if (!inPoly(P, x, z) || edgeD(P, x, z) < 1.9 || !clear(x, z, 2.9) || ctx.blds.some(b => inB(b, x, z, 1.3))) continue;
-      const y = vrGround(x, z), yb = Math.min(y, vrGround(x + c, z + s), vrGround(x - c, z - s)) - 0.15, h = 0.35 + 0.5 * hash(a + 9, b + 5), col = mul(WH[Math.floor(hash(a + 31, b) * hash(a, b + 77) * 4)], 0.9 + 0.12 * hash(b, a)), g = SX(x, z);
+      const y = vrGround(x, z), yb = Math.min(y, vrGround(x + c, z + s), vrGround(x - c, z - s)) - 0.15, h = 0.35 + 0.5 * hash(a + 9, b + 5), tq = hash(a + 13, b + 141), col = mul(tq < 0.34 ? TINT[Math.floor(tq / 0.34 * 5)] : WH[Math.floor(hash(a + 31, b) * hash(a, b + 77) * 4)], 0.9 + 0.12 * hash(b, a)), g = SX(x, z), fq = hash(a + 171, b + 19), fc = fq < 0.36 ? FLOW[Math.floor(fq / 0.36 * 5)] : null;
       const cross = hash(a + 60, b + 60) < 0.55; st.graves++;
       if (!near(x, z, 24)) {
         slab(x, yb, z, 2.0, y - yb + h, 0.95, col); st.far++;
+        if (fc && API.LOD.tier > 0) { const w = 0.22, fx = x - c * 0.55, fz = z - s * 0.55, V = (o, q, e) => [fx + c * e - s * o, y + h + q, fz + s * e + c * o], uv = SN ? [SV(1, 1), SV(1.2, 1), SV(1.2, 1.4), SV(1, 1.4)] : undefined; far.quadUp(V(-w, 0.14, -w * 0.7), V(w, 0.14, -w * 0.7), V(w, 0.14, w * 0.7), V(-w, 0.14, w * 0.7), [lit(fc), lit(fc), lit(fc), lit(fc)], uv); st.flowers = (st.flowers || 0) + 1; }
         if (cross) { const hx = x - c * 0.85, hz = z - s * 0.85, W = (o, q) => [hx - s * o, y + h + q, hz + c * o];   // the cross flat: the face towards the road
           const v = toRoad(hx, hz), sd = v[0] * c + v[1] * s > 0 ? 1 : -1; for (const [w, q0, q1] of [[0.055, 0, 0.85], [0.25, 0.5, 0.61]]) far.quadO(W(-w, q0), W(w, q0), W(w, q1), W(-w, q1), lit(col), [hx - c * sd, y + h + 0.5, hz - s * sd], SN ? [SV(1, 1), SV(1.2, 1), SV(1.2, 1.4), SV(1, 1.4)] : undefined);
         }
         continue;
       }
+      if (fc) { const fx = x - c * 0.52, fz = z - s * 0.52; box(g, fx, y + h, fz, 0.3, 0.1, 0.5, r, LEAFG, null, true); for (const e of [-0.15, 0.02, 0.17]) box(g, fx - s * e, y + h + 0.07, fz + c * e, 0.17, 0.12, 0.13, r + e * 3, mul(fc, 0.8), fc, true); st.flowers = (st.flowers || 0) + 1; }
       const H = y - yb + h; box(g, x, yb, z, 2.14, y - yb + 0.13, 1.1, r, mix(col, DAMP, 0.45), mix(col, SOOT, 0.3), true); worn(g, x, yb, z, 1.9, H - 0.08, 0.86, r, col, 1); lid(g, x, yb + H - 0.08, z, 2.02, 0.08, 0.97, r, col, 0.7);   // a low plinth, the body, the plate
       if (cross) { const hx = x - c * 0.85, hz = z - s * 0.85, t = y + h; box(g, hx, t, hz, 0.09, 0.85, 0.11, r, col, null, true); box(g, hx, t + 0.5, hz, 0.09, 0.11, 0.5, r, col); }
     }
