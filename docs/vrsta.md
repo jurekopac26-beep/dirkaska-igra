@@ -113,7 +113,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Manjši popravki iz pregledov | partyslo | `popravki/manjsi-skupni-2512` | brez PR | Oddano (25. 12.), neodvisen pregled teče. |
 | Nestabilna garažna testa (`garaza-tekoca-2`, `garaza-skoda-vozila`) | partyslo | `popravek/garaza-testi-stabilni-2512` | brez PR | V delu (25. 12.); oddaja in pregled še sledita. |
 | Garaža: obris delov (K275, prednost uporabnika) | biketraveler | `garaza/obris-dela-2512` | brez PR | Pregled DA (`fa1d9a47f`); čaka spoj z `main` (spor v `js/garage3d.js`) in nov sha, nato PR (25. 12.). |
-| Garaža brez polic: klik na del avta (uporabnikova izbira A, različica 4) | jure.kopac26 | `garaza/brez-polic-igra-2912` | brez PR | V delu, vgrajeno, tečejo testi (29. 12.). Kolesa in deli sedmih avtov gredo posebej (`garaza/kolesa-sedem-2812`). |
+| Garaža brez polic: klik na del avta (uporabnikova izbira A, različica 4) | jure.kopac26 | `garaza/brez-polic-igra-2912` | brez PR | Oddano (29. 12.), testi zeleni, slike na `slike/garaza-brez-polic-igra-2912`; čaka pregled in združitev. `main` s kolesi (#2427) je že vključen. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
