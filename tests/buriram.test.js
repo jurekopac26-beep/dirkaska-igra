@@ -125,5 +125,19 @@ const race = (rain) => {
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
 }
 
+// 9. the puddles without a drawn outline: the piece the road gets in js/world-buriram.js (BR_LUZE) takes back exactly the dark rim the shared
+// puddles lay (js/render-cesta.js LUZE): the same field, threshold, width and strength; if they change there, they must change here
+{
+  const fs = require('fs'), path = require('path'), read = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+  const L = read('render-cesta.js'), B = read('world-buriram.js'), P = (B.match(/BR_LUZE = `([\s\S]*?)`;/) || [])[1] || '';
+  const luze = (L.match(/const LUZE = \(film, bla\) =>([\s\S]*?)\n\n/) || [])[1] || '';
+  // (the asphalt's branch of the shared text: every "(bla ? a : b)" is b; the strings joined; only the lines of the field, the threshold and the rim)
+  const flat = luze.replace(/\(bla \? '[^']*' : '([^']*)'\)/g, "'$1'").replace(/' \+ '/g, '').replace(/' \+ '/g, '');
+  const eq = (re, src) => ((src.match(re) || [])[1] || '?').replace(/\s+/g, '').replace(/\bbr([DTSUPE])\b/g, 'cq$1');
+  const pairs = [['field', /float cqD = ([^;]+);/, /float brD = ([^;]+);/], ['threshold', /cqT = ([^;]+?), cqS/, /brT = ([^;]+?), brU/], ['rim', /cqE = ([^;]+?), cqZ/, /brE = ([^;]+);/]].map(([k, a, b]) => [k, eq(a, flat), eq(b, P)]);
+  const off = pairs.filter(([, a, b]) => a !== b || a === '?'), ob = (B.match(/BR_OB = ([\d.]+)/) || [])[1];
+  check('puddles: the rim taken back is the one the shared puddles lay (field, threshold, rim, strength)', !off.length && flat.includes(`+ ${ob} * cqE`), off.map(([k, a, b]) => `${k}: ${a} / ${b}`).join('; ') || `strength ${ob}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);

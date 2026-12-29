@@ -379,3 +379,9 @@ Odločitev uporabnika: popoldanska luč in bale ostanejo, ograja je preveč viju
   Najslabše posamezno mesto: SREDNJA, cenejše sence, 1.150 m: +10,1 do +10,7 %. Na 110 in 550 m (VISOKA, suho) +1,1 do +4,7 %. Pred pohitritvijo je bilo pri 1.150 m do +11,4 %.
 
 - Slike pred in po: veja `slike/sosnova-2712`, mapa `sosnova-2712/ograja-2812`.
+
+## Senčila brez WebGL 2 in branje slik pred `discard` (29. 12. 2026)
+
+- **Tla** (`js/world-sosnova.js`, VISOKA in SREDNJA): brez WebGL 2 se senčilo tal ni prevedlo (`dFdx` brez razširitve), zato tal ni bilo. Zdaj z WebGL 2 ostane `textureGrad`, brez njega se slika zemlje prebere pred pogojem in razširitve ne potrebuje.
+- **Stranske ceste in parkirišča** (`js/world-sosnova-obcestje.js`): slika asfalta se prebere pred `discard`.
+- Videz z WebGL 2 je enak. Slike in meritve: veja `slike/sosnova-k1250-2912`, mapa `k1250`.

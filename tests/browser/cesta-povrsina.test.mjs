@@ -77,8 +77,10 @@ const diff = (i0, wet, code, lim = 9) => page.evaluate(([i0, wet, code, lim]) =>
   const X = Render.ext.cesta, step = () => X.step(wet, wet, 100, new THREE.Color(0.55, 0.6, 0.66), 1, (o) => o.setRGB(0.42, 0.5, 0.6), new THREE.Vector3(0.3, 0.8, 0.5));
   const shot = (set) => { step(); const undo = set && set(Render.world, X); gl.render(Render.scene, c); undo && undo(); cx.drawImage(gl.domElement, 0, 0, size[0], size[1]); return cx.getImageData(0, 0, size[0], size[1]).data; };
   const cmp = (a, b) => { let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > lim) n++; return n; };
+  // (where two pictures differ, when only a few points do: [x, y, the one colour, the other], so that a failure tells the place)
+  const kje = (a, b) => { const L = []; for (let k = 0; k < a.length && L.length < 13; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > lim) L.push([k / 4 % size[0], Math.floor(k / 4 / size[0]), Array.from(a.slice(k, k + 3)).join(), Array.from(b.slice(k, k + 3)).join()]); return L.length && L.length < 13 ? L : undefined; };
   shot(); shot(); const a = shot(), b = shot(), d = shot(new Function('W', 'X', code)), e = shot();   // (the change after the step: the step sets the frame's wetness anew)
-  return { same: cmp(a, b), changed: cmp(a, d), back: cmp(a, e), of: size[0] * size[1] };
+  return { same: cmp(a, b), changed: cmp(a, d), back: cmp(a, e), of: size[0] * size[1], kjeSame: kje(a, b), kjeChanged: kje(a, d), kjeBack: kje(a, e) };
 }, [i0, wet, code, lim]);
 // how the programs with the wear and with the grain place their points, from the position to gl_Position, against three.js's own of that kind
 const places = () => page.evaluate(() => {

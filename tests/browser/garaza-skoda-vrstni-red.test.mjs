@@ -14,8 +14,12 @@
 //  4. a broken save's `lost` (a number, not a list), straight into garageState: no error, the car as with no part lost
 //     and an old body (KAZE, its panels and lenses v.det shown only with damage) with every list of a wrong type: as without damage
 //  5. a part loose right at the limit of its way out: it turns in the garage the way it turned in the race (bits 4, 8 of its entry)
+//  6. always the same eight knocks, a fixed number of frames between them, on the move, so the loose parts are in mid-swing when hit (garaza-skoda-
+//     vozila*.test.mjs drive into a wall, other knocks every run, and were often green with these faults in): the garage's and the car screen's
+//     body within 2 mm of the race's; the rear wheels drawn in the body stay round. Seen: a knock on a part in mid-swing (kitMir: 1.2 cm on
+//     PERUN, 1.5 on KOLIBRI), the KOLIBRI's roof drawn once instead of after each knock (21 cm), a stock rear wheel dented (12 cm)
 //   node tests/browser/garaza-skoda-vrstni-red.test.mjs
-// @run 120 s
+// @run 190 s
 // @run with ^js\/garaza-detajl\/|^js\/(game|render)\.js$
 import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
@@ -99,6 +103,31 @@ try {
       return { visi: !!v.kit.ajar[n], e, zdaj: razl(d), prej: razl(Object.assign({}, d, { red: d.red.map(q => [q[0], q[1], q[2] & 3]) })) };
     }, [kdaj, trki]);
     T.check('5. PERUN ' + (k + 1) + ': the headlight right at the limit of its way out turns in the garage as in the race (within 2 cm); an older save opens it too', !!q.e && q.visi && (q.e[2] & 4) === 4 && q.zdaj.visi && q.zdaj.mx < 0.02 && q.prej.visi && q.prej.del > 0.02, s(q));
+  }
+  // 6. the same knocks every time. WL: the wheels off (bits) after the last one. In the race a loose bumper may lean on the road, by the body's
+  // pose there (hangRoad: a wheel off, a slope); the garage's car stands level, so a bumper leaning at the end is left out, with all it carries
+  for (const [id, WL] of [['kolibri', 0], ['kolibri', 8], ['perun', 0], ['truck', 0], ['kaze', 0]]) {
+    const q = await page.evaluate(async ([id, WL]) => {
+      const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === id), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar;
+      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
+      const v = Render.viewOf(P), a0 = pos(v), U = v.body.geometry.userData, rn = U.ranges || {}, wr = U.wr || [], fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, g.S.camera, { noFx: true }); };
+      const viseci = () => ((v.kit && v.kit.hang) || []), kot = () => viseci().map(H => H.n + H.s).join(' '); let nihali = 0;
+      P.dmg = 0.75; P.dz.fill(0.55); P.speed = 12; fr(1);
+      const TRKI = [[0.98, 0.5, 0.3], [0.2, 0.98, 0.35], [-0.98, -0.6, 0.3], [-0.55, -0.98, 0.35], [-0.6, 0.98, 0.3], [0.1, -0.98, 0.35], [-0.98, 0.7, 0.3], [0.7, 0.98, 0.3]];
+      for (const [k, [x, z, amt]] of TRKI.entries()) { P.speed = P.vx = k % 2 ? 2 : 14; fr(4); if (viseci().some(H => Math.abs(H.s) > 0.02)) nihali++;
+        P.dents.push({ lx: x * M.len / 2, lz: z * M.wid / 2, amt }); for (let i = 0; i < 4; i++) P.dz[i] += 0.03; fr(1); }
+      P.wreck.wl = WL; P.speed = P.vx = P.vz = 0; for (let k = 0, n = 0, s = kot(); k < 1500 && n < 30; k++) { fr(1); const z = kot(); n = z === s ? n + 1 : 0; s = z; }
+      const a1 = pos(v), d = JSON.parse(JSON.stringify(g.skodaOf(P, null, Render.stanjeOf(P)).dirka)), kos = (i) => Object.keys(rn).find(n => ['o', 'i'].some(w => rn[n][w] && i >= rn[n][w][0] && i < rn[n][w][1])) || '-';
+      const vKolesu = (i) => wr.some(e => i >= e.a && i < e.b), sloni = viseci().filter(H => H.road && H.s), brez = (i) => sloni.some(H => H.on.includes(kos(i)));
+      const razl = (w0, w1, kolesa) => { let mx = a0.length === w0.length ? 0 : 9, j = 0; for (let i = 0; i < a0.length && mx < 9; i++) { const x = Math.abs((w1[i] - w0[i]) - (a1[i] - a0[i])); if (x > mx && !brez(i / 3 | 0) && (kolesa || !vKolesu(i / 3 | 0))) { mx = x; j = i; } } return [+mx.toFixed(4), kos(j / 3 | 0)]; };
+      SC(M, 0, 1, null); const w0 = pos(SC.car); SC(M, 0, 1, null, d); const meni = razl(w0, pos(SC.car), true);
+      const G = Render.garageCar(M, 0, 1, true, null), g0 = pos(G); Render.garageState(G, d, { m: M, color: 0, num: 1, stripe: true }); const gar = razl(g0, pos(G), false);   // (the garage's rear wheels are meshes of their own, those in its body folded away)
+      let velik = 0, kolo = 0; for (let i = 0; i < a0.length; i++) { const x = Math.abs(a1[i] - a0[i]); velik = Math.max(velik, x); if (vKolesu(i / 3 | 0)) kolo = Math.max(kolo, x); }
+      return { meni, gar, velik: +velik.toFixed(3), kolo: +kolo.toFixed(4), wr: wr.length, nihali, sloni: sloni.map(H => H.n + ' ' + H.s.toFixed(3)), n: d.udarci.length, wl: d.wl | 0 };
+    }, [id, WL]);
+    const kit = id === 'kolibri' || id === 'perun', ime = id.toUpperCase() + (WL ? ', a wheel off' : '');
+    T.check('6. ' + ime + ': eight set knocks on the move, the car screen\'s and the garage\'s body within 2 mm of the race\'s', !q.err && q.n === 8 && q.velik > 0.05 && q.wl === WL && (!kit || q.nihali > 2) && q.meni[0] < 0.002 && q.gar[0] < 0.002, s(q));
+    if (!kit) T.check('6. ' + ime + ': the rear wheels drawn in the body not dented', q.wr > 0 && q.kolo < 1e-4, s({ wr: q.wr, kolo: q.kolo }));
   }
   T.check('4. a broken `lost` (7) laid on: no error, the car as with no part lost', typeof r.pokv === 'number' && r.pokv >= 0 && r.pokv < 1e-4, s(r.pokv));
   T.check('4. an old body, every list of a wrong type: no error, the car as without damage, its panels and lenses hidden', typeof r.pokvK === 'number' && r.pokvK >= 0 && r.pokvK < 1e-4, s(r.pokvK));

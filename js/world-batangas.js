@@ -829,15 +829,18 @@
       g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
       diffuseColor.rgb = g;`); };
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
+  // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
+  // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
+  // the top edge; steps handed over by textureGrad looked right but cost a fifth of the frame)
   const btWall = (m) => btLook(m, 'btWall', BT_VW + ' varying vec3 vBtN;', 'vBtN = mat3(modelMatrix) * normal;', `
       vec3 n = abs(normalize(vBtN)); float near = 1.0 - smoothstep(40.0, 130.0, vBtD), s = n.x > n.z ? vBtW.z : vBtW.x;
+      vec4 a = texture2D(uBtN, vec2(s * 0.043, vBtW.y * 0.021)), b = texture2D(uBtN, vec2(s * 0.37, vBtW.y * 0.031 + 0.3)), c = texture2D(uBtN, vec2(s, vBtW.y) * 0.29),
+        ta = texture2D(uBtN, vBtW.xz * 0.06), tc = texture2D(uBtN, vBtW.xz * 0.37);
       if (n.y < 0.5) {
-        vec4 a = texture2D(uBtN, vec2(s * 0.043, vBtW.y * 0.021)), b = texture2D(uBtN, vec2(s * 0.37, vBtW.y * 0.031 + 0.3)), c = texture2D(uBtN, vec2(s, vBtW.y) * 0.29);
         float run = smoothstep(0.5, 0.82, b.r * 0.65 + a.g * 0.35), dirt = smoothstep(0.45, 0.8, a.r * 0.6 + c.g * 0.4);
         diffuseColor.rgb *= mix(vec3(1.05), vec3(0.6, 0.55, 0.48), run * 0.75 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
       } else {
-        vec4 a = texture2D(uBtN, vBtW.xz * 0.06), c = texture2D(uBtN, vBtW.xz * 0.37);
-        diffuseColor.rgb *= (0.86 + 0.26 * a.r) * mix(vec3(1.0), vec3(0.9, 0.76, 0.62), smoothstep(0.55, 0.8, a.g * 0.6 + c.r * 0.4) * 0.6) * (1.0 + (c.g - 0.5) * 0.16 * near);
+        diffuseColor.rgb *= (0.86 + 0.26 * ta.r) * mix(vec3(1.0), vec3(0.9, 0.76, 0.62), smoothstep(0.55, 0.8, ta.g * 0.6 + tc.r * 0.4) * 0.6) * (1.0 + (tc.g - 0.5) * 0.16 * near);
       }`);
   // the leaves (not the bark: only what is green): clumps with dark gaps between them, 0.3-1.5 m across, and the paler tips of the leaves close by, on
   // the crowns' plain round shapes (their shape is the user's choice and stays); by the place in the world, so no two crowns alike
