@@ -1,0 +1,57 @@
+K1245: pregled 9dc0e7dc nad 0d429ff6, programsko risanje, 844x390
+
+HITROST (15 parov; osnova -> veja)
+low-l0-gl2-summer suho 1500 m: pari 0.7 %, mediani 2.0 % (15 parov; 112 -> 114 ms) klici 167->168 kogl 541->544 glErr 0->0
+low-l0-gl2-summer suho 2900 m: pari -1.6 %, mediani -0.7 % (15 parov; 102 -> 102 ms) klici 113->113 kogl 507->507 glErr 0->0
+low-l0-gl2-summer suho 4760 m: pari -2.1 %, mediani -0.1 % (15 parov; 87 -> 87 ms) klici 92->92 kogl 388->388 glErr 0->0
+low-l0-gl2-summer dez 1500 m: pari -0.5 %, mediani -0.5 % (15 parov; 97 -> 96 ms) klici 160->160 kogl 511->511 glErr 0->0
+low-l0-gl2-summer dez 2900 m: pari 0.6 %, mediani 1.1 % (15 parov; 106 -> 107 ms) klici 111->111 kogl 487->487 glErr 0->0
+low-l0-gl2-summer dez 4760 m: pari -0.5 %, mediani -1.4 % (15 parov; 85 -> 84 ms) klici 93->93 kogl 391->391 glErr 0->0
+low-l0-gl2-winter zima 1500 m: pari -2.6 %, mediani -2.0 % (15 parov; 119 -> 116 ms) klici 168->168 kogl 544->544 glErr 0->0
+low-l0-gl2-winter zima 2900 m: pari -1.0 %, mediani -0.4 % (15 parov; 109 -> 109 ms) klici 113->114 kogl 507->513 glErr 0->0
+low-l0-gl2-winter zima 4760 m: pari -0.2 %, mediani -1.5 % (15 parov; 95 -> 94 ms) klici 92->92 kogl 389->389 glErr 0->0
+low-l1-gl2-summer suho 1500 m: pari 3.1 %, mediani 2.6 % (15 parov; 117 -> 120 ms) klici 167->168 kogl 541->544 glErr 0->0
+low-l1-gl2-summer suho 2900 m: pari 0.4 %, mediani 6.4 % (15 parov; 103 -> 110 ms) klici 113->113 kogl 507->507 glErr 0->0
+low-l1-gl2-summer suho 4760 m: pari 0.2 %, mediani 7.4 % (15 parov; 88 -> 95 ms) klici 92->92 kogl 388->388 glErr 0->0
+low-l1-gl2-summer dez 1500 m: pari 2.2 %, mediani 0.8 % (15 parov; 104 -> 104 ms) klici 160->160 kogl 511->511 glErr 0->0
+low-l1-gl2-summer dez 2900 m: pari 5.4 %, mediani 10.0 % (15 parov; 109 -> 120 ms) klici 111->111 kogl 487->487 glErr 0->0
+low-l1-gl2-summer dez 4760 m: pari -1.2 %, mediani -4.3 % (15 parov; 101 -> 97 ms) klici 93->93 kogl 391->391 glErr 0->0
+low-l1-gl2-winter zima 1500 m: pari 0.5 %, mediani -5.3 % (15 parov; 130 -> 123 ms) klici 168->168 kogl 544->544 glErr 0->0
+low-l1-gl2-winter zima 2900 m: pari -3.3 %, mediani -1.1 % (15 parov; 113 -> 112 ms) klici 113->114 kogl 507->513 glErr 0->0
+low-l1-gl2-winter zima 4760 m: pari -5.0 %, mediani -2.8 % (15 parov; 95 -> 92 ms) klici 92->92 kogl 389->389 glErr 0->0
+high-l0-gl2-summer suho 1500 m: pari 3.0 %, mediani -5.0 % (15 parov; 266 -> 253 ms) klici 298->299 kogl 1068->1070 glErr 0->0
+high-l0-gl2-summer suho 2900 m: pari -3.6 %, mediani -5.8 % (15 parov; 226 -> 213 ms) klici 145->145 kogl 679->679 glErr 0->0
+high-l0-gl2-summer suho 4760 m: pari -2.2 %, mediani -1.0 % (15 parov; 196 -> 194 ms) klici 148->148 kogl 521->521 glErr 0->0
+high-l0-gl2-summer dez 1500 m: pari -7.0 %, mediani -3.7 % (15 parov; 232 -> 223 ms) klici 239->239 kogl 975->975 glErr 0->0
+high-l0-gl2-summer dez 2900 m: pari 0.2 %, mediani -0.7 % (15 parov; 210 -> 208 ms) klici 145->145 kogl 678->679 glErr 0->0
+high-l0-gl2-summer dez 4760 m: pari 3.7 %, mediani 3.1 % (15 parov; 180 -> 186 ms) klici 149->149 kogl 523->524 glErr 0->0
+high-l0-gl2-winter zima 1500 m: pari 0.0 %, mediani 1.1 % (15 parov; 252 -> 255 ms) klici 299->299 kogl 1070->1070 glErr 0->0
+high-l0-gl2-winter zima 2900 m: pari -10.1 %, mediani -13.4 % (15 parov; 231 -> 200 ms) klici 145->145 kogl 679->679 glErr 0->0
+high-l0-gl2-winter zima 4760 m: pari -4.1 %, mediani -6.1 % (15 parov; 193 -> 181 ms) klici 148->148 kogl 521->521 glErr 0->0
+
+PONOVITEV S 40 PARI
+low-l1-gl2-summer dez 2900 m: pari -1.9 %, mediani 0.0 % (40 parov; 113 -> 113 ms) klici 111->111 kogl 487->487 glErr 0->0
+
+ZAMENJAVA SENCILNIKOV NA ISTI STRANI, WebGL 2 ([razlicnih pik, najvecja razlika])
+low normal suho 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[23410,219],"px":329160}
+low normal suho 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[6406,184],"px":329160}
+low normal suho 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[3343,183],"px":329160}
+low normal dez 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[6166,134],"px":329160}
+low normal dez 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[6177,112],"px":329160}
+low normal dez 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[3163,108],"px":329160}
+napake 0
+low normal zima 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[22479,215],"px":329160}
+low normal zima 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[6328,236],"px":329160}
+low normal zima 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[3304,159],"px":329160}
+napake 0
+high high suho 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[26859,173],"px":329160}
+high high suho 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[10529,173],"px":329160}
+high high suho 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[5286,142],"px":329160}
+high high dez 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[8147,114],"px":329160}
+high high dez 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[8585,118],"px":329160}
+high high dez 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[3981,94],"px":329160}
+napake 0
+high high zima 1500 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[25322,155],"px":329160}
+high high zima 2900 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[8967,188],"px":329160}
+high high zima 4760 {"materialov":2,"zamenjanih":2,"ostanek":0,"kontrola":[0,0],"osnova_veja":[0,0],"brez_njih":[4441,111],"px":329160}
+napake 0
