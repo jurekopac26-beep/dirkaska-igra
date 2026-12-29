@@ -2,6 +2,18 @@
 
 Veja s kodo: `garaza/brez-polic-igra-2912`. Vse slike so iz prave igre (`garaza.html`).
 
+## Popravki po pregledu, zdaj in potem (11–15)
+
+Stolpci na slikah 11–14: »igra zdaj« je `main`, »prej« je veja pred popravkom (`b279d86a7`), »po popravku« je veja po pregledu. Avto je LEV S.
+
+| Slika | Kaj kaže | Zaslon |
+| --- | --- | --- |
+| `11-krilo.jpg` | nakup spojlerja: dotik spojlerja, odprte izbire, slika 0,8 s po namestitvi. Prej sta obroba in zatemnitev med vgradnjo ostali, zdaj ob nakupu ugasneta; dolga imena niso več odrezana | telefon 412 × 915 |
+| `12-vgradnja-zavor.jpg` | vgradnja zavor: prej je roka nosila siv zaboj, zdaj nosi pravi kolut z vozička. Na `main` je kamera v tem trenutku za pultom, zato je spodnja leva slika skoraj vsa črna (tako je v igri danes) | telefon 412 × 915 |
+| `13-nizek-telefon.jpg` | odprta izbira delov na nizkem pokončnem telefonu: avto je spet dovolj velik | telefon 375 × 553 |
+| `14-anglescina.jpg` | angleščina: imena delov so bila prej slovenska, zdaj so angleška | telefon 412 × 915 |
+| `15-odsev-v-steklu.jpg` | vidna razlika, ki ni napaka: brez polic se v steklu in laku avta zrcali mreža stropnih svetilk (levo `main`, desno veja). Enak odsev je na potrjeni sliki različice 4 | izrez |
+
 ## Klik na spojler (1–6)
 
 Spojler je izbran s klikom oziroma dotikom na avto in modro obrobljen.
@@ -17,15 +29,8 @@ Spojler je izbran s klikom oziroma dotikom na avto in modro obrobljen.
 
 Obrobljen je samo spojler, prag in deli pod odbijačem ne. Trak »MOCKUP« na vrhu je v garaži že danes in ostane (odločitev »Trak ostane«).
 
-## Zavihek NAJEM (7–10)
+Slike 1–6 so posnete pred popravki po pregledu: ploščice z imeni so zdaj širše, imena pa cela (glej sliko 11).
 
-Napisa »RENT A CAR« v prostoru ni več. Vozilo za najem in njegovo ceno zato pove zelen zavihek na desnem robu vrstice s številkami; dotik ga postavi na ploščo.
+## Zavihek NAJEM: ne velja več
 
-| Slika | Kaj kaže | Zaslon |
-| --- | --- | --- |
-| `7-najem-racunalnik.jpg` | SAMUM 4x4 na plošči, zavihek »NAJEM SOVA 55 2.000« | računalnik 1280 × 800 |
-| `8-najem-telefon.jpg` | isto | telefon 412 × 915 |
-| `9-najem-telefon-lezece.jpg` | isto | telefon, ležeče 844 × 390 |
-| `10-najem-na-plosci-telefon.jpg` | po dotiku zavihka: SOVA 55 na plošči, gumba »Najemi« in »Kupi« | telefon 412 × 915 |
-
-SAMUM 4x4 je eno od 14 vozil, pri katerih je vozilo za najem v drugi polovici (osebna / velika), kamor puščici » in « ne sežeta.
+Slike `7-najem-racunalnik.jpg`, `8-najem-telefon.jpg`, `9-najem-telefon-lezece.jpg` in `10-najem-na-plosci-telefon.jpg` kažejo zavihek, ki je po pregledu odstranjen; ostanejo samo za primerjavo. Vozila za najem so dosegljiva z gumboma » in «, ki gresta skozi vseh 64 vozil.
