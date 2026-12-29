@@ -1,0 +1,64 @@
+// The garage's tail lamps (zadnje_luci, js/deli/zadaj.js) stand clear of the body behind them, on EVERY vehicle with a mount for them:
+// the lamp's glass is a flat sheet facing back; a body panel in its plane (or a hair behind it) flickers through it from afar, a panel
+// behind it hides the lamp. Every option 1-16, Normalni and Visoki, every flat piece of the option in the lamps' parts (its glass, frame
+// and details), sampled densely; along the car (x) through each sample the nearest surface of the rest of the shell:
+//  - none behind the glass (further back than it) within 20 mm: the glass is not sunk in the body
+//  - none in front of it nearer than MIN (1.4 mm; the options with a chrome frame sit 0.5 mm nearer than the others)
+//  - the vehicles put right on 24. 12. 2026 (K190, B717: STROGO): the glass 4 mm proud, so none nearer than 3.4 mm
+// A surface more than 20 mm behind the glass is another thing in front of the lamp (KAMEN's stakes), not the panel it sits on.
+//   node tests/zadnje-luci-odmik.test.js [vehicle id ...]     (-v: every vehicle's smallest gap)
+// @run fleet
+// @run 150 s
+// @run with ^js/cars/
+// @run with ^js/deli/zadaj\.js$
+// @run with ^js/deli\.js$
+'use strict';
+const { loadCore } = require('./lib/core.js');
+const L = require('./lib/deli-geo.js');
+
+const MIN = 0.0014, MIN4 = 0.0034, BACK = 0.02, FRONT = 0.06, STEP = 6;
+const STROGO = ['kamen', 'sokol', 'kozorog', 'perun', 'predsednik', 'cisterna', 'titan', 'los4x4', 'jastreb', 'zrcalni', 'hrosc', 'levs', 'tornado',
+  'miska', 'jezek', 'modras', 'lev', 'superkombi', 'levk', 'orel', 'zlatica'];
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const args = process.argv.slice(2), VERB = args.includes('-v'), only = args.filter(a => a !== '-v');
+const C = loadCore(), R = L.loadRender(C).Render;
+const mm = (v) => (v * 1000).toFixed(1) + ' mm';
+
+// the smallest gap between the option's flat pieces in the lamps' parts and the rest of the shell: { gap, at, k } (gap < 0: sunk)
+function gapOf(vid, m, k, hi) {
+  const O = L.optionGeo(R, vid, { zadnje_luci: k }, 'zadnje_luci', hi); if (O.status !== 'ok') return { status: O.status };
+  const P = O.P, rg = O.U.ranges, hosts = m.hosts || [];
+  const inHost = (t) => { const v = t * 3; return hosts.some(q => { const r = rg[q]; return r && ((v >= r.o[0] && v < r.o[1]) || (v >= r.i[0] && v < r.i[1])); }); };
+  // the rest of the shell near the lamps, by side
+  const x0 = m.x - 0.02 - 0.02 - FRONT, x1 = m.x + FRONT, near = [];
+  for (const r of O.rest) { const q = r * 9, xa = Math.min(P[q], P[q + 3], P[q + 6]), xb = Math.max(P[q], P[q + 3], P[q + 6]); if (xb >= x0 && xa <= x1) near.push(q); }
+  let gap = Infinity, at = null, flat = 0;
+  for (const t of O.part) { if (t >= O.outerN || (hosts.length && !inHost(t))) continue;
+    const o = t * 9, a = [P[o], P[o + 1], P[o + 2]], b = [P[o + 3], P[o + 4], P[o + 5]], c = [P[o + 6], P[o + 7], P[o + 8]];
+    if (Math.abs(a[0] - b[0]) > 1e-5 || Math.abs(a[0] - c[0]) > 1e-5) continue; flat++;
+    for (let i = 0; i <= STEP; i++) for (let j = 0; j <= STEP - i; j++) {
+      const u = (i + 0.02) / (STEP + 0.06), w = (j + 0.02) / (STEP + 0.06), v = 1 - u - w, y = a[1] * v + b[1] * u + c[1] * w, z = a[2] * v + b[2] * u + c[2] * w, x = a[0];
+      for (const q of near) { const A1 = P[q + 1], A2 = P[q + 2], B1 = P[q + 4] - A1, B2 = P[q + 5] - A2, C1 = P[q + 7] - A1, C2 = P[q + 8] - A2, d = B1 * C2 - C1 * B2; if (Math.abs(d) < 1e-12) continue;
+        const s = ((y - A1) * C2 - C1 * (z - A2)) / d, e = (B1 * (z - A2) - (y - A1) * B2) / d; if (s < 0 || e < 0 || s + e > 1) continue;
+        const g = P[q] + s * (P[q + 3] - P[q]) + e * (P[q + 6] - P[q]) - x;   // (> 0: the body in front of the glass, the glass proud of it)
+        if (g >= -BACK && g <= FRONT && g < gap) { gap = g; at = [x, y, z]; } } } }
+  return { status: 'ok', gap, at, flat };
+}
+
+const vozila = C.MODELS.filter(M => M.def && M.def.mounts && M.def.mounts.zadnje_luci && (!only.length || only.includes(M.id)));
+check('vehicles with a mount for the tail lamps', vozila.length > (only.length ? 0 : 50), vozila.length + (only.length ? '' : ' of ' + C.MODELS.length));
+const brez = [];
+for (const M of vozila) { const m = M.def.mounts.zadnje_luci, lim = STROGO.includes(M.id) ? MIN4 : MIN; let worst = Infinity, w = null, none = 0; const fails = [];
+  for (const hi of M.def.look && M.def.look.hi ? [false, true] : [false]) for (let k = 1; k <= 16; k++) { const G = gapOf(M.id, m, k, hi);
+    if (G.status !== 'ok') { fails.push(k + (hi ? ' Visoki' : '') + ' ' + G.status); continue; }
+    if (!G.flat) { none++; continue; }
+    if (G.gap < worst) { worst = G.gap; w = [k, hi, G.at]; }
+    if (G.gap < lim) fails.push(k + (hi ? ' Visoki' : '') + ' ' + mm(G.gap) + ' at ' + G.at.map(v => v.toFixed(3)).join(', ')); }
+  if (none) brez.push(M.id + ' ' + none);
+  const d = fails.length ? fails.slice(0, 4).join('; ') + (fails.length > 4 ? ' … ' + fails.length : '') : worst === Infinity ? 'no panel behind' : 'smallest ' + mm(worst) + ' (option ' + w[0] + ')';
+  if (fails.length || VERB) check(M.id + ': the glass clear of the body by ' + mm(lim), !fails.length, d); else { n++; }
+}
+check('every option has its glass in the lamps\' parts', !brez.length, brez.join(', '));
+console.log(`\n${n - bad}/${n} checks passed (${vozila.length} vehicles)`);
+process.exit(bad ? 1 : 0);
