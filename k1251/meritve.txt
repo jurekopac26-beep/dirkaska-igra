@@ -1,0 +1,22 @@
+Kagerod K1251: osnova | veja (osnova ca98ac727, časi v parih, 844x390, programski izris)
+low-l0-gl2 suho 550 m: -1.1 % (15 parov; 143 -> 142 ms) klici 99->99 kogl 256->256
+low-l0-gl2 suho 1000 m: -1.2 % (15 parov; 183 -> 181 ms) klici 142->142 kogl 463->463
+low-l0-gl2 suho 1700 m: -2.7 % (15 parov; 169 -> 163 ms) klici 119->119 kogl 437->437
+low-l0-gl2 dez 550 m: 0.3 % (15 parov; 150 -> 148 ms) klici 97->97 kogl 252->252
+low-l0-gl2 dez 1000 m: -0.8 % (15 parov; 181 -> 184 ms) klici 146->146 kogl 471->471
+low-l0-gl2 dez 1700 m: -0.2 % (15 parov; 172 -> 173 ms) klici 115->115 kogl 438->438
+low-l0-gl2 zima 550 m: -0.6 % (15 parov; 125 -> 125 ms) klici 100->100 kogl 258->258
+low-l0-gl2 zima 1000 m: -0.7 % (15 parov; 154 -> 154 ms) klici 145->145 kogl 476->476
+low-l0-gl2 zima 1700 m: 0.4 % (15 parov; 137 -> 139 ms) klici 119->119 kogl 465->465
+low-l1-gl2 suho 550 m: -1.1 % (15 parov; 143 -> 142 ms) klici 99->99 kogl 256->256
+low-l1-gl2 suho 1000 m: 0.6 % (15 parov; 171 -> 172 ms) klici 142->142 kogl 463->463
+low-l1-gl2 dez 550 m: 0.6 % (15 parov; 145 -> 145 ms) klici 96->96 kogl 249->249
+low-l1-gl2 dez 1000 m: -0.8 % (15 parov; 178 -> 177 ms) klici 146->146 kogl 469->469
+low-l1-gl2 zima 550 m: -0.2 % (15 parov; 127 -> 127 ms) klici 100->100 kogl 258->258
+low-l1-gl2 zima 1000 m: -0.2 % (15 parov; 154 -> 154 ms) klici 145->145 kogl 476->476
+high-l0-gl2 suho 550 m: -0.0 % (15 parov; 262 -> 261 ms) klici 133->133 kogl 365->365
+high-l0-gl2 suho 1000 m: -1.2 % (15 parov; 326 -> 325 ms) klici 184->184 kogl 812->812
+high-l0-gl2 dez 550 m: 0.1 % (15 parov; 275 -> 279 ms) klici 124->124 kogl 343->343
+high-l0-gl2 dez 1000 m: 2.1 % (15 parov; 346 -> 348 ms) klici 187->187 kogl 817->817
+high-l0-gl2 zima 550 m: -2.2 % (15 parov; 243 -> 239 ms) klici 133->133 kogl 357->357
+high-l0-gl2 zima 1000 m: -0.1 % (15 parov; 313 -> 311 ms) klici 193->193 kogl 876->876
