@@ -250,17 +250,24 @@
   // roots, forking under an uneven, layered crown of clumps with their undersides in shade, and over them sprays of leaves standing out of the
   // outline (ESA WorldCover gives the forest, not its species: the form of an evergreen broadleaf, an assumption). Unit height; one kind, so
   // it takes the shared tree's place in the same draw calls
+  // farther off, above NIZKA, two lighter shapes of the same tree (K1228: 1008 indices at every distance were too slow at 820 m): the trunk and the
+  // clumps as they are, each corner's three sprays one broad one (past FAR_D[1] on every other corner), without the buttresses and, past
+  // FAR_D[1], the branches the crown hides. Their vertices stand behind the full shape's in the same attributes, only the index differs (farForest)
+  const FAR_D = [60, 110];   // (m)
   function forestGeo() {   // (every spray starts at a corner of its clump, so the shared far shape on NIZKA, treeLod, takes a clump and its sprays as one)
     const b = new API.AB(), R = API.rng(8123), low = API.LOD.tier === 0, bark = [0.45, 0.41, 0.34], C = [[0.02, 0.86, -0.02, 0.22], [0.2, 0.74, 0.08, 0.2], [-0.18, 0.76, 0.12, 0.2], [-0.02, 0.69, -0.2, 0.2]];
     tube(b, [0, -0.02, 0], [0, 0.56, 0], 0.026, 0.015, low ? 4 : 5, bark);
+    const F = [b.I.slice(), b.I.slice()], late = [];   // (the lighter shapes' faces: the trunk)
     if (!low) for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.4, c = Math.cos(a), w = Math.sin(a), i0 = b.v(c * 0.075, -0.02, w * 0.075, -w, 0.2, c, sh(bark, 0.8)), i1 = b.v(0, -0.02, 0, -w, 0.2, c, sh(bark, 0.7)), i2 = b.v(c * 0.015, 0.11, w * 0.015, -w, 0.2, c, bark); for (const e of [1, -1]) b.t(i0, i1, i2, [w * e, 0.03, -c * e]); }
+    const i1 = b.I.length;
     for (const k of low ? [] : [1, 2, 3]) tube(b, [0, 0.46, 0], [C[k][0] * 0.8, C[k][1] - 0.06, C[k][2] * 0.8], 0.013, 0.008, 3, bark);
+    F[0].push(...b.I.slice(i1));
     C.forEach(([x, y, z, r], k) => {
-      const c0 = [0.12 + 0.02 * (k % 3), 0.255 + 0.025 * (k % 3), 0.09], c1 = [0.24, 0.41, 0.14], sy = 0.62, v0 = b.P.length / 3;
-      API.aPuff(b, x, y, z, r, sy, c0, R, 0.3, 0.5, 1.05);
+      const c0 = [0.12 + 0.02 * (k % 3), 0.255 + 0.025 * (k % 3), 0.09], c1 = [0.24, 0.41, 0.14], sy = 0.62, v0 = b.P.length / 3, i2 = b.I.length;
+      API.aPuff(b, x, y, z, r, sy, c0, R, 0.3, 0.5, 1.05); for (const f of F) f.push(...b.I.slice(i2));
       for (let i = 0; i < 12; i++) {   // (from a corner two or three leafy sprays fan out over the clump and past its outline)
         const V = API.ICO_V[i], P = b.P.slice((v0 + i) * 3, (v0 + i) * 3 + 3); if (V[1] < -0.6 || Math.hypot(P[0], P[2]) < 0.09 && V[1] < 0.5) continue;
-        const a = Math.atan2(V[2], V[0]), m = low ? 1 : 3;
+        const a = Math.atan2(V[2], V[0]), m = low ? 1 : 3; if (!low) late.push([P, V, a, c0, c1, [x, y - r * sy * 2, z], (i + k) % 2]);
         for (let j = 0; j < m; j++) {
           const t = a + (j - (m - 1) / 2) * 1.5 + (R() - 0.5) * 0.9, l = 0.1 * (0.75 + 0.5 * R()) * (low ? 1.25 : 1), wd = l * 0.36, c = Math.cos(t), d = Math.sin(t), w = Math.hypot(V[0], V[2]), dy = l * (0.35 - 0.75 * w), col = mix(c0, c1, 0.25 + 0.75 * R()), n = [V[0] * 0.6, 0.75, V[2] * 0.6];
           const B = b.v(P[0], P[1], P[2], ...n, sh(col, 0.75)), M = b.v(P[0] + c * l * 0.5 - d * wd, P[1] + dy * 0.3 + 0.008, P[2] + d * l * 0.5 + c * wd, ...n, col), N = b.v(P[0] + c * l * 0.5 + d * wd, P[1] + dy * 0.3 + 0.008, P[2] + d * l * 0.5 - c * wd, ...n, col), E = b.v(P[0] + c * l, P[1] + dy, P[2] + d * l, ...n, sh(col, 1.15)), inn = [x, y - r * sy * 2, z];
@@ -268,7 +275,37 @@
         }
       }
     });
-    return b.geometry();
+    if (low) return b.geometry();
+    const nF = b.I.length;
+    for (const [P, V, a, c0, c1, inn, odd] of late) {
+      const i = b.I.length, l = 0.128, wd = l * 0.62, c = Math.cos(a), d = Math.sin(a), w = Math.hypot(V[0], V[2]), dy = l * (0.35 - 0.75 * w), col = mix(c0, c1, 0.62), n = [V[0] * 0.6, 0.75, V[2] * 0.6];
+      const B = b.v(P[0], P[1], P[2], ...n, sh(col, 0.75)), M = b.v(P[0] + c * l * 0.5 - d * wd, P[1] + dy * 0.3 + 0.008, P[2] + d * l * 0.5 + c * wd, ...n, col), N = b.v(P[0] + c * l * 0.5 + d * wd, P[1] + dy * 0.3 + 0.008, P[2] + d * l * 0.5 - c * wd, ...n, col), E = b.v(P[0] + c * l, P[1] + dy, P[2] + d * l, ...n, sh(col, 1.15));
+      b.t(B, M, E, inn); b.t(B, N, E, inn); const f = b.I.slice(i); F[0].push(...f); if (odd) F[1].push(...f);
+    }
+    b.I.length = nF; const g = b.geometry(); g.userData.far = F; return g;
+  }
+  // the forest tree's chunks in their lighter shapes, by the distance of the chunk's nearest tree, swapped in place before each picture as the low
+  // tier's treeLod does (js/world-prelaz.js): no new draw calls. No camera (World.update(W, 0, null), the world test's pose): every chunk as built
+  function farForest(root, out) {
+    if (!root || !out || !out.dyn || API.LOD.tier === 0) return 0;
+    const L = [], ix = new Map();
+    for (const m of root.children) {
+      const F = m.isInstancedMesh && m.count && m.userData.tb && m.userData.tb.userData.far, g = m.geometry; if (!F || g.attributes.position !== m.userData.tb.attributes.position) continue;
+      if (!ix.has(F)) ix.set(F, F.map((f) => new THREE.BufferAttribute(new Uint16Array(f), 1)));
+      const G = [g, ...ix.get(F).map((q) => API.ownRnd(() => { const h = new THREE.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(q); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; return h; }))];
+      let gone = false; const free = () => { if (gone) return; gone = true; for (const h of G) h.dispose(); gone = false; }; for (const h of G) h.addEventListener('dispose', free);   // (Render frees what hangs in the scenery: the other shapes go with it)
+      const a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
+      for (let k = 0; k < m.count; k++) { cx += xz[k * 2] = m.position.x + a[k * 16 + 12]; cz += xz[k * 2 + 1] = m.position.z + a[k * 16 + 14]; }
+      cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
+      L.push({ m, G, xz, cx, cz, rr });
+    }
+    const nearer = (c, d, x, z) => { const e = Math.hypot(c.cx - x, c.cz - z); if (e < d - c.rr) return true; if (e >= d + c.rr) return false;
+      for (let k = 0; k < c.xz.length; k += 2) { const p = c.xz[k] - x, q = c.xz[k + 1] - z; if (p * p + q * q < d * d) return true; } return false; };
+    const prev = out.dyn.afterCam, pose = out.dyn.ext;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
+      for (const c of L) { const g = c.G[nearer(c, FAR_D[0], x, z) ? 0 : nearer(c, FAR_D[1], x, z) ? 1 : 2]; if (c.m.geometry !== g) c.m.geometry = g; } };
+    out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (!cam) for (const c of L) c.m.geometry = c.G[0]; };
+    return L.length;
   }
   let HG = null;   // (the houses in a 32 m grid: made in L.pre)
   const houseBy = (x, z) => { let d = 1e9; if (HG) for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const b of HG.get((Math.floor(x / 32) + a) + ',' + (Math.floor(z / 32) + c)) || []) d = Math.min(d, Math.hypot(b.x - x, b.z - z) - Math.max(b.L, b.W) / 2); return d; };
@@ -615,7 +652,7 @@
       for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (excluded(x, z, 2) || inHouse(x, z) || !clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
         breadfruit(g, x, caGround(x, z), z, rpHash(i, j + 5) * 0.6, r_); st.row++; }
     }
-    st.shadow = API.LOD.tier === 0 ? ownShade(k.root) : 0;
+    st.shadow = API.LOD.tier === 0 ? ownShade(k.root) : 0; st.far = farForest(k.root, k.out);
     st.house = nHouse; if (k.out) k.out.vaoala = st;
   };
 })();
