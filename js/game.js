@@ -2294,9 +2294,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the loading's litter (hundreds of MB of plain arrays on a big track) swept in the intro and at the start lights, before anyone drives
   // (docs/zatikanje-dirka.md): left to itself the browser swept it somewhere in the race, one frame of 150 to 400 ms on a phone. A page cannot
   // ask for a sweep; but a large buffer held (never written to, so it takes no real memory) counts as memory in use, and enough of them bring
-  // it on. One a frame until an object let go at the start is seen swept, at most SWEEP_MAX; then all are given back. Only where that works
+  // it on. One a frame until an object let go at the start is seen swept, at most SWEEP_MAX (a phone: 2.5 GB of addresses, since the browser
+  // lets the heap grow to about 1.7 GB after such a loading; a computer sweeps fast, so there fewer); then all are given back. Only where that works
   // (V8: Chrome, Android)
-  const SWEEP_MB = 64, SWEEP_MAX = 10, sweep = { n: 0, ok: false, on: false, held: [], id: null, reg: null };
+  const SWEEP_MB = 64, SWEEP_MAX = phoneSh ? 40 : 10, sweep = { n: 0, ok: false, on: false, held: [], id: null, reg: null };
   function sweepGo() {   // (a race made: the old race and what the loading left are litter now)
     sweepEnd(); sweep.n = 0; sweep.ok = false;
     if (typeof FinalizationRegistry === 'undefined' || !performance.memory) return;
@@ -2307,7 +2308,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const SWEEP_OLD = [{}];   // (an object kept since the last start: old, so only a full sweep takes it, not one of the young objects alone)
   function sweepFrame() {   // (each frame of the intro and the lights; of a flying start: while the autopilot drives)
     if (sweep.ok || (phase !== 'intro' && phase !== 'lights' && !fly.on)) { sweepEnd(); return; }
-    if (sweep.n < SWEEP_MAX) try { sweep.held.push(new ArrayBuffer(SWEEP_MB * 1048576)); sweep.n++; } catch (_) { sweep.n = SWEEP_MAX; }   // (no room for it: enough)
+    if (sweep.n < SWEEP_MAX) try { sweep.held.push(new ArrayBuffer(SWEEP_MB * 1048576)); sweep.n++; } catch (_) { sweepEnd(); }   // (no room for it: enough, given back at once)
   }
   function sweepEnd() { sweep.on = false; for (const b of sweep.held) if (b.transfer) b.transfer(0); sweep.held = []; }   // (given back at once, not at the next sweep)
   let loadMs = 0, ldBusy = false;   // (tests: how long the last track took to load)
