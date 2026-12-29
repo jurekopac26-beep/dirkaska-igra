@@ -4534,7 +4534,8 @@ const Garage3D = (function () {
     const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
       g.setDrawRange(a, e - a); const m = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
     if (!inBay) for (const n in cut) if (want(n)) out.push(...litCut(cv, n));
-    if ((q.el === 'krilo' || q.el === 'aero') && cv.parts && cv.parts.aero) for (const t of cv.parts.aero.userData.items) if (kitEl(t) === q.el) out.push(t.o);   // (the wing alone, or the kit alone: not both (29. 12.))
+    if ((q.el === 'krilo' || q.el === 'aero') && cv.parts && cv.parts.aero) for (const t of cv.parts.aero.userData.items) if (kitEl(cv, t) === q.el) out.push(t.o);   // (the wing alone, or the kit alone: not both (29. 12.))
+    if (!inBay && q.el && q.el !== 'celjusti') { const n0 = out.length, o = litOld(cv, q.el); if (o.length) { out.push(...o); if (key ? !n0 : q.el === 'aero' && !names.length) out.push(...litPlace(cv, q, key)); } }   // (an old body's bought part; a panel and the kit with the car's own)
     if (q.el === 'platisca' || q.key === 'car:wheel') for (const w of cv.wheels || []) if (w.obj) out.push(w.obj);
     // (N2: the brakes the front wheels, the calipers and the smoke the rear ones; a rear wheel drawn in the body (w.wr): its triangles there; the
     // disc and caliper standing in the wheel with it, or a big wheel's disc cuts a hole in the outline)
@@ -4567,6 +4568,8 @@ const Garage3D = (function () {
     const v = cv.v, b = v.body, G = b.geometry, U = G.userData, F = v.fp && v.fp.parts, seen = (l) => l.filter(o => o && o.visible && o.parent), at = key || q.el; if (!at || !cv.kit) return [];
     if (key === 'car:hood' && v.loft && v.loft.D.open && v.loft.tub && G === v.loft.G) { const ix = []; for (const i of v.loft.tris) ix.push(i, i + 1, i + 2); return [litIx(cv, ix), ...seen([v.loft.lid, !F && v.parts && v.parts.hood])]; }
     if (F) { const l = seen(key === 'car:hood' ? [q.part || !F.hood ? F.trunk : F.hood] : key === 'car:trunk' ? [F.trunk] : at === 'krilo' ? [F.bumperR] : at === 'aero' ? [F.bumperF] : at === 'ogledala' ? [F.mirrorL, F.mirrorR] : at === 'maska' || at === 'zmigavci' ? [F.bumperF] : at === 'auspuh' ? [F.bumperR] : at === 'nalepke' ? [F.fenderL, F.fenderR] : []); if (l.length) return l; }
+    if (!key && at === 'auspuh') { const m = cv.parts && cv.parts.motor && cv.parts.motor.userData, l = [], t = m && m.tips && m.tips.length ? m.items.filter(t => t.from === 'back').map(t => t.o) : [];   // (the car's own exhaust as it is drawn (userData.stock, an old body's ex), with the engine's own tips)
+      for (const [a, e] of (U.stock && U.stock.auspuh) || U.ex || []) for (let i = a; i < e; i++) l.push(i); if (l.length) t.push(litIx(cv, l)); if (t.length) return t; }
     const C = U.__lit || (U.__lit = {}), id = at + (q.part || ''); let ix = C[id]; if (!ix) { ix = litNear(cv, q, key); if (!(OPN.cv === cv && Object.keys(OPN.P).length)) C[id] = ix; }
     if (ix.disc) return ix.disc[0].length ? [litAdd(b, litGeo(ix.disc))] : []; return ix.length ? [litIx(cv, ix)] : [];
   }
@@ -4577,6 +4580,7 @@ const Garage3D = (function () {
     b.updateWorldMatrix(true, false); const w = new V3();
     if (key) { const sd = q.part === 'doorL' ? -1 : q.part === 'doorR' ? 1 : 0; all((i) => { if (K && isGl(K, i)) return false; const z = partZone(b, G, b.localToWorld(w.copy(c))); return !!z && z[0] === key && (!sd || c.z * sd > 0); }); return ix.slice(); }
     if (q.el === 'zatemnitev') { if (K) all((i) => isGl(K, i)); return ix.slice(); }   // (an open racer has no door's window: its screen)
+    { const m = ((cv.M.def || {}).mounts || {})[q.el]; if (m && m.drop && all((i) => inDrop(cv, q.el, i / 3))) return ix.slice(); }   // (an old body's own piece, all of it and nothing else)
     if (q.el === 'krilo') { const W = ownWing(G); if (W) all((i) => !!W.tri[i / 9]); return ix.slice(); }   // (the car's own wing on a body whose parts have no names)
     if (q.el === 'streha' || q.el === 'stresna_zajemalka') { const W = ownWing(G); if (!GAD || !GAD.roofEl || !cv.M) return [];   // (the roof: every face of its skin a tap finds as the roof's (GarageAnimDeli.roofEl), the whole of it for either of its two parts)
       all((i) => { if (K && isGl(K, i) || W && W.tri[i / 9] || partAt(cv, i / 3)) return false; const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
@@ -4759,6 +4763,7 @@ const Garage3D = (function () {
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, d: b.getCenter(_pk).distanceTo(camera.position) }; }
   const _rc = new THREE.Raycaster(), _rv2 = new THREE.Vector2();
   function pick(x, y) {
+    const od = oldTap(cur, x, y); if (od && od.own) return od;   // (a bought part of an old body: a mesh the ray goes through)
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
     let best = null, ba = 1e12, bd = 1e9, near = null, nd = 1e9; for (const it of tapAll()) { if (it.bay != null && rglAway()) continue; const r = screenBox(it); if (!r) continue; const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
@@ -4766,7 +4771,7 @@ const Garage3D = (function () {
     if (!best && near) { best = near; bd = screenBox(near).d; }
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
       const ch = hit && hit.distance < bd - 0.3;
-      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
+      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? od || spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
       if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
@@ -4777,6 +4782,7 @@ const Garage3D = (function () {
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2, px = 2 * Math.tan(camera.fov * Math.PI / 360) * hit.distance / H;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2; at least 13 px about it for a finger, never over 0.42 of the wheel: with no view from below it is their place on the car, 25. 12. 2026)
           return rr < Math.max(w.r * 0.27, Math.min(w.r * 0.42, 13 * px)) ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
+        { const ow = ownAt(cv, hit) || pipeNear(cv, hit, x, y); if (ow) return ow; }   // (a bought part's piece, or the exhaust's end: it, not the bumper or the paint it sits in)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
@@ -5452,9 +5458,11 @@ const Garage3D = (function () {
   // the tap hit the car, within 20 cm; -1 none)
   const _lw = new V3();
   // (or, P828 15. 12.: the far lamp is a few pixels on the screen: the lamp whose glow is within 22 px of the tap (half a finger's 44 px))
+  // (29. 12.: only a lamp that is seen: from behind, a tap on the boot's lid opened the lamps at the car's other end)
   function lampAt(cv, p, x, y) { let bi = -1, bd = 0.2; (cv.head || []).forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } });
-    if (bi < 0 && x != null) { let bs = 22; (cv.head || []).forEach((s, i) => { s.getWorldPosition(_lw).project(camera); if (_lw.z > 1) return; const e = Math.hypot((_lw.x + 1) / 2 * W - x, (1 - _lw.y) / 2 * H - y); if (e < bs) { bs = e; bi = i; } }); }
+    if (bi < 0 && x != null) { let bs = 22; (cv.head || []).forEach((s, i) => { const far = s.getWorldPosition(_lw).distanceTo(camera.position); _lw.project(camera); if (_lw.z > 1) return; const e = Math.hypot((_lw.x + 1) / 2 * W - x, (1 - _lw.y) / 2 * H - y); if (e < bs && lampSeen(cv, far)) { bs = e; bi = i; } }); }
     return bi; }
+  function lampSeen(cv, far) { _rv2.set(_lw.x, _lw.y); _rc.setFromCamera(_rv2, camera); const h = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible); return !h || h.distance > far - 0.3; }
   // (one lamp lit by a tap: full and its glow 1,7 times as wide as idling, as in the lamps' test after fitting them; out: no glow)
   // (the lamps tapped on and off, kept for the car (its id: the car rebuilt for a part's preview keeps them) till another car comes)
   const LT = { id: null, v: [] };
@@ -7345,12 +7353,75 @@ const Garage3D = (function () {
     [/^(bumper|splitter|lip|diffuser|sill|skirt)/, 'aero'], [/^mirror/, 'ogledala'], [/^grille/, 'maska']];
   function rangeEl(n) { for (const [re, e] of RANGE_EL) if (re.test(n)) return e; return null; }
   // (a mesh of the car's parts groups (garage3d partsFor) tapped: the aero group's wing (at the back) or lip (at the front), the motor's tips)
-  // (an item of the drawn aero kit (partsFor): the wing, the lip on the lid and the fin on the spine are the spoiler, the rest is the kit)
-  const kitEl = (t) => t.from === 'drop' || t.from === 'up' ? 'krilo' : 'aero';
+  // (an item of the drawn aero kit (partsFor): its wing is the spoiler; the lip on the lid and the fin on the spine are it only on a car without
+  // any other, the shop's as drawn on it (its grip brings that lip), the kit's or its own (an open racer's: the panel litPlace lights for it):
+  // a tap on the wing outlines the wing alone; the rest is the kit)
+  const kitEl = (cv, t) => t.from === 'drop' || (t.from === 'up' && !hasWing(cv)) ? 'krilo' : 'aero';
+  function hasWing(cv) {
+    const G = cv.v.body.geometry, U = G.userData, R = U.ranges || {}, F = cv.v.fp && cv.v.fp.parts, full = (r) => !!r && r[1] > r[0];
+    return !!(U.deli && U.deli.krilo) || !!(F && F.bumperR) || cv.parts.aero.userData.items.some(t => t.from === 'drop') || Object.keys(R).some(n => rangeEl(n) === 'krilo' && (full(R[n].o) || full(R[n].i))) || !!oldR(cv, 'krilo') || !!ownWing(G);
+  }
+  // (a bought part as it is drawn on the car, tapped or outlined by itself. An old body's parts are one mesh over it (oldDeliFit), element
+  // after element (tris): oldR: where el's vertices are in it, [[from, to], …], null: none; litOld: its outline; oldTap: the element whose
+  // piece the ray meets first (that mesh has no raycast, a tap goes through it), or the small piece of the drawn kit it meets (the ray's layer has none of them, carDiet). ownAt: the same in a kit's body (userData.deli). What only
+  // lies on a panel (LIES) opens the panel; the head lamps and the calipers are told by carHit's own rules, an old body's bought panel and
+  // lamps too, themselves only where those rules see the paint alone. oldPc: the car's own pieces that carry a bought part of an old body
+  // (Render's oPiece: the mirrors and a bonnet, with no raycast here either; an open racer's wing: its mount's loose): its triangles in the
+  // mesh over the body are points there. inDrop: is the body's triangle from vertex i one of the stock piece el takes the place of (its
+  // mount's drop: boxes [x0, x1, |z|0, |z|1, y0, y1], old bodies only): stock mirrors, a wing, louvres, a roof scoop)
+  const LIES = { hauba: 1, vrata: 1, prtljaznik: 1, crte: 1, nalepke: 1, zarometi: 1, celjusti: 1 }, ownEl = (el) => LIES[el] ? null : { key: 'car:el', kind: 'car', el, own: 1 };
+  function oldR(cv, el) {
+    const X = cv.v.oldDeli, out = []; if (!X || !X.body) return null;
+    let n = 0; for (const id in X.tris) { const e = n + X.tris[id] * 3; if ((id === el || id === el + '+') && e > n) out.push([n, e]); n = e; }
+    return out.length ? out : null;
+  }
+  function oldPc(cv, el) { const v = cv.v, P = v.oPiece || {}, F = v.fp && v.fp.parts, lo = (((cv.M.def || {}).mounts || {})[el] || {}).loose;
+    return (el === 'ogledala' ? [P.mirrorL, P.mirrorR] : el === 'hauba' ? [P.hood] : F && lo && lo[1] == null ? [F[lo[0]]] : []).filter(o => o && o.parent); }
+  function inDrop(cv, el, i) {
+    const G = cv.v.body.geometry, m = !G.userData.kit && !LIES[el] && el !== 'streha' && ((cv.M.def || {}).mounts || {})[el], A = G.attributes.position.array; if (!m || !m.drop) return false;
+    return m.drop.some(d => [0, 3, 6].every(k => { const x = A[i * 3 + k], y = A[i * 3 + k + 1], z = Math.abs(A[i * 3 + k + 2]); return x >= d[0] && x <= d[1] && z >= d[2] && z <= d[3] && y >= d[4] && y <= (d[5] || 9); }));
+  }
+  function litOld(cv, el) {
+    const X = cv.v.oldDeli, L = oldR(cv, el), out = []; if (!X) return out;
+    const add = (o, ix) => { const G = o.geometry, g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); if (ix || G.index) g.setIndex(ix || G.index);
+      if (!G.boundingSphere) G.computeBoundingSphere(); g.boundingSphere = G.boundingSphere; const m = litAdd(o, g); m.userData.lit = 'old'; out.push(m); };
+    if (L) { const ix = []; for (const [a, e] of L) for (let i = a; i < e; i++) ix.push(i); add(X.body, ix); for (const o of oldPc(cv, el)) add(o); }
+    if (el === 'zadnje_luci' && X.tail) add(X.tail);
+    return out;
+  }
+  function oldTap(cv, x, y) {
+    const X = cv && cv.v.oldDeli, m = X && X.body && X.body.visible ? X.body : null, A = cv && cv.parts && cv.parts.aero, h = [], cast = (o) => THREE.Mesh.prototype.raycast.call(o, _rc, h); if (!m && !A) return null; _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera);
+    if (A) A.traverseVisible(o => { if (o.isMesh && !(o.layers.mask & 1) && !o.userData.lit) cast(o); });
+    if (m) { cast(m); for (const el of ['ogledala', 'hauba']) for (const o of cv.v.oPiece ? oldPc(cv, el) : []) if (o.visible) cast(o); } if (!h.length) return null; h.sort((a, b) => a.distance - b.distance);
+    const q = _rc.intersectObject(cv.v.grp, true).find(o => o.object.visible); if (q && q.distance < h[0].distance - 0.02) return null;
+    if (A) for (let o = h[0].object; o && o !== cv.v.grp; o = o.parent) { const t = A.userData.items.find(t => t.o === o); if (t) return pipeNear(cv, h[0], x, y) || ownEl(kitEl(cv, t)); }
+    if (h[0].object !== m && !cv.v.oPiece) return null;
+    let el = h[0].object === m ? '' : h[0].object === cv.v.oPiece.hood ? 'hauba' : 'ogledala', n = 0; if (!el) for (const id in X.tris) { n += X.tris[id]; if (h[0].faceIndex < n) { el = id.replace('+', ''); break; } }
+    return !el || el === 'crte' || el === 'nalepke' ? null : ownEl(el) || { key: 'car:el', kind: 'car', el };
+  }
+  function ownAt(cv, hit) {
+    const b = cv.v.body, U = b.geometry.userData, i = hit.object === b && hit.faceIndex != null ? hit.faceIndex * 3 : -1, on = (L) => (L || []).some(([a, e]) => i >= a && i < e); if (i < 0) return null;
+    for (const id in U.deli || {}) if (on(U.deli[id])) { const o = ownEl(id.replace('+', '')); if (o) return o; }
+    if (on(U.stock && U.stock.auspuh) || on(U.ex)) return ownEl('auspuh');   // (the stock exhaust: where K.deli drew it, or an old body's own)
+    for (const el in (cv.M.def || {}).mounts || {}) if (inDrop(cv, el, i)) return ownEl(el); return null;
+  }
+  // (a finger's width about the exhaust's ends, small on a phone: each pipe's rearmost ring (kept with its geometry) and the engine's own tips;
+  // seen from behind, a side pipe from its side, nothing of the car well before it)
+  function pipeNear(cv, hit, x, y) {
+    const o = oldR(cv, 'auspuh'), b = o ? cv.v.oldDeli.body : cv.v.body, G = b.geometry, U = G.userData, L = o || (U.deli && U.deli.auspuh) || (U.stock && U.stock.auspuh) || U.ex || []; let E = U.__cev;
+    if (!E) { const A = G.attributes.position.array, P = [], mid = (l, k) => (Math.min(...l.map(p => p[k])) + Math.max(...l.map(p => p[k]))) / 2; E = U.__cev = [];
+      for (const [a, e] of L) for (let i = a * 3; i < e * 3; i += 3) P.push([A[i], A[i + 1], A[i + 2]]);
+      P.sort((p, q) => p[2] - q[2]); for (let i = 0, j = 0; i < P.length; i = j) { for (j = i + 1; j < P.length && P[j][2] - P[j - 1][2] < 0.06; j++); const c = P.slice(i, j), x0 = Math.min(...c.map(p => p[0])), r = c.filter(p => p[0] < x0 + 0.03); E.push(new V3(x0, mid(r, 1), mid(r, 2))); } }
+    const T = (cv.parts && cv.parts.motor && cv.parts.motor.userData.tips) || [];
+    for (const [e, f] of [...E.map(e => [e, b]), ...T.map(e => [e, cv.v.bodyG])]) {
+      const c = f.worldToLocal(_pk.copy(camera.position)), side = e.x > cv.kit.wrx; if (side ? c.z * e.z <= 0 : c.x > e.x) continue;
+      const p = f.localToWorld(_pk.copy(e)), d = p.distanceTo(camera.position); p.project(camera); if (p.z < 1 && Math.hypot((p.x + 1) / 2 * W - x, (1 - p.y) / 2 * H - y) < 12 && hit.distance > d - 0.25) return ownEl('auspuh'); }
+    return null;
+  }
   function grpEl(cv, o, P) {
     const P2 = cv.parts || {}; let k = null; for (let q = o; q && q !== cv.v.grp; q = q.parent) for (const n in P2) if (P2[n] === q) k = n;
     if (!k) return null; const G = cv.v.body.geometry; if (!G.boundingBox) G.computeBoundingBox(); const b = G.boundingBox, fx = (cv.v.body.worldToLocal(_pk.copy(P)).x - b.min.x) / Math.max(0.5, b.max.x - b.min.x);
-    if (k === 'aero') { for (let q = o; q && q !== P2.aero; q = q.parent) { const t = P2.aero.userData.items.find(i => i.o === q); if (t) return kitEl(t); } return fx < 0.5 ? 'krilo' : 'aero'; }
+    if (k === 'aero') { for (let q = o; q && q !== P2.aero; q = q.parent) { const t = P2.aero.userData.items.find(i => i.o === q); if (t) return kitEl(cv, t); } return fx < 0.5 ? 'krilo' : 'aero'; }
     if (k === 'motor') return fx < 0.3 ? 'auspuh' : null;
     return null;
   }
