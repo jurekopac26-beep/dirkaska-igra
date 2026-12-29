@@ -99,7 +99,7 @@ Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
 - Jezero Ring (opis še ni napisan)
 - Riviera, Francija (opis še ni napisan)
-- [Monte Carlo, Monako](docs/proge/monaco.md) (od 29. 10. 2026 testna; 24. 12. 2026 posodobljena okolica)
+- [Monte Carlo, Monako](docs/proge/monaco.md) (24. 12. 2026 posodobljena okolica; od 28. 12. 2026 spet običajna proga)
 - Gorski reli (opis še ni napisan)
 - Bakreni gozd (opis še ni napisan)
 - [Toskana, Italija](docs/proge/toskana.md)

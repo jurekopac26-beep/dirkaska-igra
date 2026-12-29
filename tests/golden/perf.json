@@ -628,5 +628,12 @@
   "kverts": 538,
   "maxKverts": 631,
   "jsMs": 1.38
+ },
+ "monaco": {
+  "calls": 166,
+  "maxCalls": 193,
+  "kverts": 569,
+  "maxKverts": 725,
+  "jsMs": 3.68
  }
 }
