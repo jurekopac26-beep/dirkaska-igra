@@ -3346,6 +3346,17 @@ Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prost
 | 12 m/s | 0,88 → 0,76 | −18,1 → −17,0 dB | 0,15 → 0,37 s |
 | 33 m/s | 0,87 → 0,75 | −18,1 → −16,4 dB | 0,16 → 0,45 s |
 
+**Vzdržljivost** (`umeri.js`, vožnja Nova; koliko udarcev avto povprečno zdrži, cilj 104 ± 10). Seme 5: M4 106 → 1. stopnja 97 → 2. stopnja 95; seme 6: 95 → 86 → 85. Povprečje 101 → 91 → 90, malo pod spodnjim robom (94). Pri istem semenu (6) je škoda na trk enaka (10,0 % → 10,0 %), v enem trku pa je zdaj manj ponovljenih udarcev (1,48 → 1,30): avto zdrži enako število trkov in manj štetih udarcev. Tabela `HITS` je nespremenjena; na končni kodi 3. stopnje se izmeri znova (štiri semena in kontrolno) in po potrebi umeri samo Nova.
+
+**Hitrost** (procesor, telefonski pogled 844 × 390, »Podrobne«, `obremenitev-trk.mjs`; M4 → zdaj, z mehkim stikom ob ograji):
+
+| Prizor | korak, prve 0,5 s | sličica, prve 0,5 s | korak pozneje | sličica pozneje |
+|---|---|---|---|---|
+| gneča 12 avtov (povprečje 4 voženj) | 1070 → 1063 µs | 8,2 → 8,3 ms | 708 → 733 µs | 3,8 → 4,0 ms |
+| start 20 avtov, 44 m/s, 11 zadetih | 1252 → 1276 µs | 15,4 → 14,9 ms | 862 → 876 µs | 4,0 → 4,2 ms |
+
+Razlike so v mejah ponovitve istega prizora.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3363,11 +3374,11 @@ Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prost
 
 ### Goldni
 
-Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4; od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
+Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4 (preverjeno na 1. in na 2. stopnji, `63d912585`); od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
 
 ### Slike pred in po
 
-Spa, dva enaka avta (`sovadirka`; modri je igralec), vožnja Nova, trki Realistična, kamera rahlo od zgoraj samo za sliko; po dotiku brez plina in volana. Vsak trak ima sličice ob dotiku in po 0,1, 0,3, 0,6 in 1,0 s, zgoraj prej, spodaj zdaj; pod sličico sta hitrosti in zasuk od dotika. Mapa `slike/trki-avto-avto-2912/` na veji `slike/trki-avto-avto-2912` (`b33cee052`). Vse slike so posnete s privzeto nastavitvijo »Podrobnosti poškodb: Podrobne« (prvi trakovi 1. stopnje so bili pomotoma s »Preproste« in so zamenjani); prej = M4 (`cbb68c80e`), zdaj = `63d912585`.
+Spa, dva enaka avta (`sovadirka`; modri je igralec), vožnja Nova, trki Realistična, kamera rahlo od zgoraj samo za sliko; po dotiku brez plina in volana. Vsak trak ima sličice ob dotiku in po 0,1, 0,3, 0,6 in 1,0 s, zgoraj prej, spodaj zdaj; pod sličico sta hitrosti in zasuk od dotika. Mapa `slike/trki-avto-avto-2912/` na veji `slike/trki-avto-avto-2912` (`6cd918b41`). Vse slike so posnete s privzeto nastavitvijo »Podrobnosti poškodb: Podrobne« (prvi trakovi 1. stopnje so bili pomotoma s »Preproste« in so zamenjani); prej = M4 (`cbb68c80e`), zdaj = `63d912585`.
 
 | slika | kaj kaže | +0,30 s prej → zdaj (modri, beli) |
 |---|---|---|
@@ -3385,3 +3396,15 @@ Pari od blizu (levo prej, desno zdaj):
 | `par-4-v-bok-100-iskre.jpg` | 0,1 s | drobne iskre in prah namesto bele krogle |
 | `par-5-bok-ob-bok-130.jpg` | 0,1 s | iskre samo na mestu drgnjenja |
 | `par-6-veriga-70.jpg` | 0,3 s | trije avti v verigi, zmečkani na obeh stikih |
+| `par-7-prava-kamera-celno-60.jpg` | 0,3 s | prava kamera za avtom: avta ostaneta skupaj, nosova zmečkana |
+| `par-8-prava-kamera-v-bok-70.jpg` | 0,3 s | prava kamera za avtom: nos v boku, brez rumenih krogov |
+
+Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 sta iz prave kamere `chase` pri razdalji »blizu«. Pri privzeti razdalji »srednje« je avto na telefonu majhen: vidi se predvsem gibanje, iskre in prah, zmečkanina komaj.
+
+### Predaja (29. 12.)
+
+1. Veja `trki/avto-avto-2912`; koda 1. stopnje `466aa9e66`, koda 2. stopnje `63d912585`; slike na veji `slike/trki-avto-avto-2912`.
+2. Narejeno: mehki stik avto–avto, škoda v obeh avtih na mestu stika, drobne iskre in prah, zvok po moči in vrsti, avto med ograjo in drugim avtom.
+3. Naslednje (3. stopnja): mehki stik ob ograji in deblu, deli na cesti, gume, tresljaj kamere, 20 dirk, umerjanje vzdržljivosti v Novi.
+4. Odprto za uporabnika: videz (pari slik in zvok); ali sme odbijač viseti že po enem zelo močnem trku (zdaj šele pri 70 % škode, odločitev 14. 12.); ali naj se avto po trku sme prevrniti (zdaj samo »Razbijanje · nov način«).
+5. Pred `main`: združitev s svežim `main` po M4 (#2418), golden, odločitev uporabnika.
