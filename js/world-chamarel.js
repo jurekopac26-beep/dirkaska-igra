@@ -1434,7 +1434,7 @@
   const VIEW = { move: 1.6, turn: 0.03, least: 3000, rings: [12, 22, 35, 50, 70, 100, 150], run: 16 };   // (turn: radians; least: vertices of a mesh, fewer are not worth it; run: triangles of a ground's piece chosen together)
   function inView(root, out, st) {
     st.inView = null; if (!root || (typeof location !== 'undefined' && /[?&]caWhole\b/.test(location.search))) return;   // (?caWhole: every chunk whole, for a comparison)
-    let L = null, sun = null, whole = false; const prev = out.dyn.afterCam, was = new Float64Array(24), key = new Float64Array(24), R = new Map(), H = new Int32Array(10);
+    let L = null, sun = null, whole = false; const own4 = new THREE.Matrix4(), prev = out.dyn.afterCam, was = new Float64Array(24), key = new Float64Array(24), R = new Map(), H = new Int32Array(10);
     const V = { p: new Float64Array(20), n: 5 }, S = { p: new Float64Array(36), n: 0 }, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], eye = [0, 0, 0];   // (the planes, normals inwards: V the view's, S the shadows')
     const reach = (g) => { const p = g.attributes.position; if (!R.has(p)) { let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getY(k), p.getZ(k))); R.set(p, r); } return R.get(p); };
     const own = (v, s) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(v), s); b.setUsage(THREE.DynamicDrawUsage); return b; };
@@ -1489,7 +1489,7 @@
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car); if (!L) make();
       if (whole) { whole = false; was.fill(NaN); for (const c of L) { c.m.instanceMatrix = c.M; if (c.C) c.m.instanceColor = c.C; c.at.fill(-1); } for (const c of G) if (c.m.geometry === c.g0) c.m.geometry = c.g; }
-      cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements, sc = sun && sun.shadow.camera, A = sun && sun.position, T = sun && sun.target.position;
+      const e = own4.compose(cam.position, cam.quaternion, cam.scale).elements, p = cam.projectionMatrix.elements, sc = sun && sun.shadow.camera, A = sun && sun.position, T = sun && sun.target.position;
       key.set([e[12], e[13], e[14], A ? A.x : 0, A ? A.y : 0, A ? A.z : 0, T ? T.x : 0, T ? T.y : 0, T ? T.z : 0, e[0], e[1], e[2], e[8], e[9], e[10], p[0], p[5], p[8], p[9], sc ? sc.left : 0, sc ? sc.right : 0, sc ? sc.bottom : 0, sc ? sc.top : 0, 0]);
       let same = true; for (let k = 0; k < 9 && same; k += 3) same = Math.hypot(key[k] - was[k], key[k + 1] - was[k + 1], key[k + 2] - was[k + 2]) < VIEW.move; for (let k = 9; k < 15 && same; k += 3) same = Math.hypot(key[k] - was[k], key[k + 1] - was[k + 1], key[k + 2] - was[k + 2]) < VIEW.turn;
       if (same) same = Math.abs(p[0] - was[15]) < 0.01 * p[0] && Math.abs(p[5] - was[16]) < 0.01 * p[5] && p[8] === was[17] && p[9] === was[18]; for (let k = 19; k < 23 && same; k++) same = Math.abs(key[k] - was[k]) < 0.2; if (same) return; was.set(key);
