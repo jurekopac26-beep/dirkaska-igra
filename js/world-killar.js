@@ -178,15 +178,15 @@
       return (x, y) => { x *= nx; y *= ny; let i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); i = ((i % nx) + nx) % nx; j = ((j % ny) + ny) % ny; const i1 = (i + 1) % nx, j1 = (j + 1) % ny;
         return (g[j * nx + i] * (1 - u) + g[j * nx + i1] * u) * (1 - v) + (g[j1 * nx + i] * (1 - u) + g[j1 * nx + i1] * u) * v; }; };
     const w1 = noise(4, 5), w2 = noise(11, 17), w3 = noise(3, 4), big = noise(5, 9), f1 = noise(6, 80), f2 = noise(14, 170), rag = noise(60, 90), BD = [], LY = new Uint16Array(4096);
-    for (let y = 0; y < 1;) { let t = 0.011 + 0.075 * Math.pow(r(), 1.8); if (1 - y - t < 0.014) t = 1 - y; const b = { y, t, h: r(), c: r(), o: r(), P: [] };   // the beds, 11-83 cm, each broken into plates 2-7 times as long as it is thick
-      for (let x = 0; x < 1;) { let w = clamp(t * (1.8 + 5 * r() * r()), 0.03, 0.3); if (1 - x - w < 0.03) w = 1 - x; const p = b.P[b.P.length - 1], on = p && r() < 0.25; b.P.push({ x, w, h: on ? p.h : r(), c: on ? p.c : r(), q: r() - 0.4, l: on ? 0.15 : 0.55 + r() * 0.45, m: 1 }); if (p) p.m = b.P[b.P.length - 1].l; x += w; }   // (l, m: how open the crack at its left and right)
+    for (let y = 0; y < 1;) { let t = 0.011 + 0.075 * Math.pow(r(), 1.8); if (1 - y - t < 0.014) t = 1 - y; const b = { y, t, h: r(), c: r(), o: r(), s: (r() - 0.5) * 3, P: [] };   // the beds, 11-83 cm, each broken into plates 3-13 times as long as it is thick
+      for (let x = 0; x < 1;) { let w = clamp(t * (3 + 10 * r() * r()), 0.09, 0.5); if (1 - x - w < 0.07) w = 1 - x; const p = b.P[b.P.length - 1], on = p && r() < 0.45; b.P.push({ x, w, h: on ? p.h : r(), c: on ? p.c : r(), q: r() - 0.4, l: on ? 0 : 0.25 + r() * 0.75, m: 1 }); if (p) p.m = b.P[b.P.length - 1].l; x += w; }   // (l, m: how open the crack at its left and right)
       BD.push(b); y += t; }
     for (let i = 0, k = 0; i < 4096; i++) { while (k < BD.length - 1 && (i + 0.5) / 4096 >= BD[k].y + BD[k].t) k++; LY[i] = k; }
     const fr = (v) => v - Math.floor(v);
-    let lo = 9, hi = -9; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x0 = i / S, y0 = j / S, rg = rag(x0, y0), y = fr(y0 + w1(x0, y0) * 0.05 + w2(x0, y0) * 0.014 + rg * 0.006), b = BD[LY[Math.min(4095, Math.floor(y * 4096))]], x = fr(x0 + b.o + w3(x0, y0) * 0.05 + rag(y0, x0) * 0.008);
-      let n = 0; while (n < b.P.length - 1 && x >= b.P[n].x + b.P[n].w) n++; const p = b.P[n], v = (y - b.y) / b.t, jt = Math.max(Math.max(0, 1 - (x - p.x) * S / 3) * p.l, Math.max(0, 1 - (p.x + p.w - x) * S / 3) * p.m), ft = Math.max(0, 1 - (y - b.y) * S / 3.4), up = Math.max(0, 1 - (b.y + b.t - y) * S / 2), m = clamp(0.5 + big(x0, y0) * 1.5, 0, 1), fo = f1(x0, y) * 0.6 + f2(x0, y) * 0.4, k = j * S + i;
-      B[k] = b.h * 0.35 + p.h * 0.6 + p.q * (v - 0.5) * 0.7 + fo * 0.1 - jt * 0.3 - ft * 0.24;
-      A[k] = 120 + (b.c - 0.5) * 26 + (p.c - 0.5) * 50 + (p.h - 0.5) * 40 + fo * (16 + 26 * m) - jt * 60 - ft * 62 + up * 22 + (r() - 0.5) * 16; if (B[k] < lo) lo = B[k]; if (B[k] > hi) hi = B[k]; }
+    let lo = 9, hi = -9; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x0 = i / S, y0 = j / S, rg = rag(x0, y0), y = fr(y0 + w1(x0, y0) * 0.05 + w2(x0, y0) * 0.014 + rg * 0.006), b = BD[LY[Math.min(4095, Math.floor(y * 4096))]], x = fr(x0 + b.o + (y - b.y) * b.s + w3(x0, y0) * 0.05 + (rag(y0, x0) + rag(x0 * 2, y0 * 2)) * 0.013);   // (s: the joints slant, each bed's its own way; ragged, no bricks)
+      let n = 0; while (n < b.P.length - 1 && x >= b.P[n].x + b.P[n].w) n++; const p = b.P[n], v = (y - b.y) / b.t, jt = Math.max(Math.max(0, 1 - (x - p.x) * S / 3) * p.l, Math.max(0, 1 - (p.x + p.w - x) * S / 3) * p.m), ft = Math.max(0, 1 - (y - b.y) * S / 3.4), up = Math.max(0, 1 - (b.y + b.t - y) * S / 2), m = clamp(0.5 + big(x0, y0) * 1.5, 0, 1), cl = clamp(0.5 + w2(y0, x0) * 2.4, 0, 1), fo = f1(x0, y) * 0.6 + f2(x0, y) * 0.4, k = j * S + i;   // (cl: where the bedding is open and where it closes up again)
+      B[k] = b.h * 0.5 + p.h * 0.36 + p.q * (v - 0.5) * 0.6 + fo * 0.24 - jt * 0.16 - ft * 0.24 * cl;
+      A[k] = 117 + (b.c - 0.5) * 34 + (p.c - 0.5) * 15 + (p.h - 0.5) * 15 + (m - 0.5) * 26 + fo * (44 + 44 * m) - jt * 30 - ft * (14 + 54 * cl) + up * 18 * cl + (r() - 0.5) * 16; if (B[k] < lo) lo = B[k]; if (B[k] > hi) hi = B[k]; }
     for (let i = 0; i < B.length; i++) { B[i] = (B[i] - lo) / (hi - lo) * 255; O[i] = 255; }
     return (klCT = klPack(S, [A, B, A, O]));
   }
@@ -213,14 +213,20 @@
       const t = Object.create(m, { _listeners: { value: undefined, writable: true }, defines: { get: () => { const d = Object.assign({}, m.defines); if (d.KL_RAIN) delete d.KL_RAIN; else d.KL_RAIN = 1; return d; } } });
       const q = new THREE.Mesh(g, t); q.name = 'klPre'; q.receiveShadow = o.receiveShadow; q.renderOrder = o.renderOrder; q.frustumCulled = q.matrixAutoUpdate = false; q.userData.rob = q.userData.lj = true; q.onAfterRender = () => { q.visible = false; }; L.push(q); });
     if (L.length) root.add(...L);
+    let k0 = null, n = 0; return (r) => { const s = r.shadowMap, k = s.enabled + '|' + s.type;   // (the cheaper shadows switched on in a race: every program is built anew, so the twins are drawn once more, one a frame; else the first rain would build its own three in one frame)
+      if (k0 !== null && k !== k0) n = L.length; k0 = k; if (n > 0) L[--n].visible = true; };
   }
+  // the shade of the ground's own relief (js/vzmetenje.js draws its slopes three times steeper than they are, over a tile of 48 m): k of it is left. On this track's hard, trodden
+  // ground it read as smeared dark stripes across the verge, and over the bridge's concrete too. For the eye alone: the wheels feel what they felt
+  const klRel = (k) => '\n#define uVzK ( uVzK * ' + k.toFixed(2) + ' )';
+  function klFlat(m) { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + klRel(0)); }; m.customProgramCacheKey = () => 'klFlat'; return m; }   // (concrete: none)
   function unSharp(m, krpe) {   // (krpe: the soft patches' own copy)
     klRainMat(m);
     const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
     m.onBeforeCompile = (sh, rr) => {
       f0(sh, rr); sh.uniforms.uKw = klRain; sh.uniforms.uKG = { value: klGround() }; sh.uniforms.uKC = { value: klCliff() }; sh.uniforms.uKP = { value: klPat() }; sh.uniforms.uKV = { value: klTurf() }; sh.uniforms.uKVo = { value: klTurf().o }; const mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader)[1];
       sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = [\s\S]*?\n  #endif\n[\s\S]*?#endif/, '#ifdef USE_MAP\n  diffuseColor.rgb *= ' + mean.toFixed(3) + ';\n  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );\n  #endif\n#endif');   // (World's grit is not even read: its own below; up to five texture reads a pixel less)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef KL_RAIN\n#define KSUN false\n#else\n#define KSUN ( uKw < 0.99 )\n#endif\nuniform float uKw;\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + (hi ? klRel(0.35) : '') + '\n#ifdef KL_RAIN\n#define KSUN false\n#else\n#define KSUN ( uKw < 0.99 )\n#endif\nuniform float uKw;\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
         '#ifdef USE_MAP',
         '  vec3 kVc = vColor.rgb, kC = kVc;',
         '  if ( pkSc < 0.5 ) {',
@@ -245,10 +251,11 @@
         '    if ( pkSt > 0.01 ) {',
         '      vec3 kN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz; float kWx = smoothstep( 0.35, 0.65, abs( kN.x ) / ( abs( kN.x ) + abs( kN.z ) + 1e-4 ) );',
         '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ); vec4 kT = kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',
+        '      float kFa = smoothstep( 35.0, 100.0, 1.0 / gl_FragCoord.w ); if ( kFa > 0.02 ) kT = mix( kT, texture2D( uKC, ( kWx < 0.5 ? kU : kV ) * 0.19 + 0.37 ), kFa * 0.85 );',   // (far off the beds of a whole face, five times as large: the 10 m tile's repeats showed as rows of dots)
         '      float kSt = smoothstep( 0.3, 0.62, pkSt + ( kT.g - 0.55 ) * 0.5 + ( kP.g - 0.49 ) * 1.1 ), kEr = 0.0;',   // (the blocks that stand out come through the grass first)
         hi ? '#if NUM_DIR_LIGHTS > 0\n' +
           '      vec2 kW = kWx < 0.5 ? kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 : kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036; if ( KSUN ) kEr = ( 1.0 - uKw ) * ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kWx < 0.5 ? kU : kV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
-        '      kC = mix( kC, mix( kVc, vec3( 0.49, 0.43, 0.375 ), 0.35 ) * mix( vec3( 0.93, 0.97, 1.04 ), vec3( 1.07, 1.02, 0.94 ), kT.r ) * kT.r * 2.0, kSt ); kE = mix( kE, kEr * ( 1.0 - 0.85 * pkW ), kSt );',
+        '      kC = mix( kC, mix( kVc, vec3( 0.49, 0.43, 0.375 ), 0.35 ) * mix( vec3( 0.93, 0.97, 1.04 ), vec3( 1.07, 1.02, 0.94 ), kT.r ) * kT.r * 2.0, kSt ); kC = mix( kC, dot( kC, vec3( 0.3, 0.5, 0.2 ) ) * vec3( 1.03, 1.0, 0.96 ), 0.55 * uKw * kSt ); kE = mix( kE, kEr * ( 1.0 - 0.85 * pkW ), kSt );',
         '    }',
         '    pkE = kE; kC = mix( kC, kVc, pkW );',   // (snow keeps World's look)
         '  }',
@@ -333,9 +340,9 @@
         const i0 = ((i % fu) + fu) % fu, i1 = (i0 + 1) % fu, j0 = (((j % fv) + fv) % fv) * fu, j1 = ((((j + 1) % fv) + fv) % fv) * fu;
         return lerp(lerp(a[j0 + i0], a[j0 + i1], s), lerp(a[j1 + i0], a[j1 + i1], s), w); }; };
     const C = new Float32Array(N).fill(0.72), H = new Float32Array(N), M = new Float32Array(N), G = new Float32Array(N);
-    const warp = noise(3, 3), beds = noise(3, 11), thin = noise(9, 31), joint = noise(17, 5), block = noise(11, 13), fine = noise(83, 89), m1 = noise(9, 11), m2 = noise(31, 27), m3 = noise(93, 89), g1 = noise(6, 2), g2 = noise(15, 4);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, k = j * n + i, w = v + (warp(u, v) - 0.5) * 0.11, jo = Math.abs(joint(u + (block(u, v) - 0.5) * 0.02, v) * 2 - 1);
-      H[k] = 0.5 * beds(u, w) + 0.13 * thin(u, w) + 0.42 * block(u, w) + 0.15 * fine(u, v) - 0.3 * sstep(0.13, 0, jo);   // (the rock stands out: beds, thin layers, blocks between the joints)
+    const warp = noise(3, 3), beds = noise(3, 11), thin = noise(9, 31), block = noise(11, 13), fine = noise(83, 89), m1 = noise(9, 11), m2 = noise(31, 27), m3 = noise(93, 89), g1 = noise(6, 2), g2 = noise(15, 4);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, k = j * n + i, w = v + (warp(u, v) - 0.5) * 0.11;
+      H[k] = 0.5 * beds(u, w) + 0.26 * thin(u, w) + 0.34 * block(u, w) + 0.22 * fine(u, v) - 0.06;   // (the rock stands out: beds, thin layers, ledges; no drawn joints: their lines closed into loops like worms)
       M[k] = 0.86 + 0.2 * m1(u, v) + 0.2 * m2(u, v) + 0.24 * (m3(u, v) - 0.5);
       G[k] = Math.pow(Math.abs(g1(u + (m2(u, v) - 0.5) * 0.03, v) * 2 - 1), 0.8) + 0.45 * Math.pow(Math.abs(g2(u, v) * 2 - 1), 0.8); }
     const dots = (num, r0, r1, dark, top) => { for (let q = 0; q < num; q++) { const x = R() * n, y = R() * n, r = (r0 + R() * R() * (r1 - r0)) * m, c = dark * (0.85 + R() * 0.3), rr = Math.ceil(r);   // (shrubs dark, stones pale, both lit from above)
@@ -441,23 +448,25 @@
           '}',
           ...(au ? ['kc = mix( kc, vec3( 0.86, 0.9, 0.95 ), kT * clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) * 0.3 );'] : []),
           'kM = normalize( kM );',
+          'kc = mix( kc, dot( kc, vec3( 0.3, 0.5, 0.2 ) ) * vec3( 1.02, 1.0, 0.97 ), 0.62 * uFg.z * kr * ( 1.0 - kT ) );   // (wet schist: dark grey, its rust-brown gone)',
           'diffuseColor.rgb = kc * ( 1.0 - 0.36 * uFg.z * ( 1.0 - kwa )' + (au ? ' * ( 1.0 - clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) )' : '') + ' );   // (wet in the rain)',
           'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.5 * kf * ( 1.0 - kT ) ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (the floor in the trees\' shade; and the sunlit slope opposite shines back)',
           '#if NUM_HEMI_LIGHTS > 0', 'kInd += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, 0.5 * kM.y + 0.5 );', '#endif',
           'kInd = kAo * mix( kInd, dot( kInd, vec3( 0.3333 ) ) * vec3( 1.12, 1.0, 0.88 ), 0.8 * kr * ( 1.0 - kT ) );   // (the rock stays warm in the shade too, like the rocks by the road)'].join('\n'))
         .replace(/reflectedLight\.directDiffuse \*= BRDF_Diffuse_Lambert\( diffuseColor\.rgb \) \* getShadowMask\(\);/, 'reflectedLight.directDiffuse = kDir * diffuseColor.rgb; reflectedLight.indirectDiffuse = kInd * diffuseColor.rgb;')
         .replace('#include <dithering_fragment>', ['#include <dithering_fragment>', 'float kDist = distance( vKW, uCam ), kHz = min( smoothstep( uFg.x, uFg.y, kDist ), 1.0 - exp( -kDist * 0.001 * uAir.x ) );   // (as klAir)',
-          'kHz = max( kHz, vKr ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uHz * mix( vec3( 0.74, 0.88, 1.04 ), vec3( 1.0 ), kHz ), kHz );   // (thin air blue, thick air pale)'].join('\n')); };
+          'vec2 kEu = ( vKW.xz - uDem.xy ) * uDem.zw, kEm = min( kEu, 1.0 - kEu ) / uDem.zw; kHz = max( max( kHz, vKr ), smoothstep( 520.0, 40.0, min( kEm.x, kEm.y ) + ( kl.a - 0.5 ) * 260.0 ) );   // (the model\'s end in thickening air, worked out for every pixel: over the large triangles of the rim it was drawn out into a comb)',
+          ' gl_FragColor.rgb = mix( gl_FragColor.rgb, uHz * mix( vec3( 0.74, 0.88, 1.04 ), vec3( 1.0 ), kHz ), kHz );   // (thin air blue, thick air pale)'].join('\n')); };
     m.customProgramCacheKey = () => 'klValley' + (au ? '-au' : '') + (lo ? '-lo' : '');
-    g.attributes.position.array.set(V.P0); g.attributes.position.needsUpdate = true; { const X1 = Q.x0 + (nx - 1) * Q.cell, Z1 = Q.z0 + (nz - 1) * Q.cell, F = new Float32Array(V.rim);   // (the model's end hidden in 420 m of thickening air)
-      for (let k = 0; k < F.length; k++) { const x = V.P0[k * 3], z = V.P0[k * 3 + 2], e = Math.min(x - Q.x0, X1 - x, z - Q.z0, Z1 - z); F[k] = Math.max(F[k], Math.pow(sstep(420, 0, e), 1.5));
+    g.attributes.position.array.set(V.P0); g.attributes.position.needsUpdate = true; { const F = new Float32Array(V.rim);   // (the model's end hidden in 520 m of thickening air: in the fragment shader)
+      for (let k = 0; k < F.length; k++) { const x = V.P0[k * 3], z = V.P0[k * 3 + 2];
         const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
         g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
     klRainMat(m); mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
     mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const C = dyn && dyn.clouds, w = C && C.k0 > 0 ? clamp(1 - C.K.value / C.k0, 0, 1) : 0; U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; if (w > 0.99) klRainOn(true); else if (w < 0.9) klRainOn(false); air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); if (air.low) air.low.value.set(air.value.x, lerp(air.value.y, 70, w), lerp(air.value.z, 105, w)); } };   // (w: how much it rains, read from the clouds' shadows, which Render takes away with the rain; the air is then clear to 2.2 km)
-    klPre(mesh.parent);
+    const twins = klPre(mesh.parent), before = mesh.onBeforeRender; mesh.onBeforeRender = (r, sc) => { before(r, sc); twins(r); };
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
@@ -536,13 +545,13 @@
     // everywhere, the alpha only where the wire is (RGBA data, so that the mipmaps far off grey the net to a veil and darken no edge)
     if (!ukNetT) {
       const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-      x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 2;
+      x.strokeStyle = 'rgba(255,255,255,0.42)'; x.lineWidth = 1.6;
       for (let k = -S; k <= 2 * S; k += 16) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + S, S); x.stroke(); x.beginPath(); x.moveTo(k, S); x.lineTo(k + S, 0); x.stroke(); }   // (the fine mesh behind)
-      x.strokeStyle = '#fff'; x.lineWidth = 9;
+      x.strokeStyle = '#fff'; x.lineWidth = 6;
       for (const [cx, cy] of [[0, 0], [128, 0], [0, 128], [128, 128], [64, 64], [192, 64], [64, 192], [192, 192]]) for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { x.beginPath(); x.arc(cx + ox, cy + oy, 52, 0, Math.PI * 2); x.stroke(); }
       const a = x.getImageData(0, 0, S, S).data, d = new Uint8Array(S * S * 4), R = rng(4471);
-      for (let p = 0; p < S * S; p++) { const ru = R() < 0.04 ? 0.6 : 0.12 * R(), g = 168 + Math.round((R() - 0.5) * 18);
-        d[p * 4] = Math.round(g * (1 - ru) + 132 * ru); d[p * 4 + 1] = Math.round((g + 3) * (1 - ru) + 96 * ru); d[p * 4 + 2] = Math.round((g + 7) * (1 - ru) + 70 * ru); d[p * 4 + 3] = a[p * 4 + 3]; }
+      for (let p = 0; p < S * S; p++) { const ru = R() < 0.04 ? 0.6 : 0.12 * R(), g = 124 + Math.round((R() - 0.5) * 18);
+        d[p * 4] = Math.round(g * (1 - ru) + 118 * ru); d[p * 4 + 1] = Math.round((g + 2) * (1 - ru) + 86 * ru); d[p * 4 + 2] = Math.round((g + 4) * (1 - ru) + 64 * ru); d[p * 4 + 3] = a[p * 4 + 3]; }
       const t = ukNetT = new THREE.DataTexture(d, S, S, THREE.RGBAFormat);
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true;
     }
@@ -618,7 +627,7 @@
         const kk = k % 2 ? 1.12 : 1, m = n > 4 && k > 1 ? 4 : n; if (kind === 4) starCone(g, 0, y, 0, r, h, m, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr);
         else klTier(g, y, r, h, m, col, tip, k * 0.7, dr, k / (L.length - 1), k === L.length - 1); });
     } else if (kind === 5) {
-      const col = [0.17, 0.27, 0.13], tip = [0.24, 0.37, 0.2], n = 3;
+      const col = [0.15, 0.228, 0.15], tip = [0.225, 0.318, 0.222], n = lo ? 3 : 4;
       if (!lo) cyl(g, 0, -0.02, 0, 0.032, 0.6, 3, [0.36, 0.28, 0.22], null, 0.02);
       (lo ? [[0.42, 0.37, 0.3, 0.02], [0.64, 0.27, 0.36, 0.015]] : [[0.4, 0.38, 0.2, 0.05], [0.55, 0.35, 0.2, 0.04], [0.69, 0.27, 0.31, 0.03]]).forEach(([y, r, h, dr], k, L) => klTier(g, y, r, h, n, col, tip, k * 0.9, dr, k / (L.length - 1), k === L.length - 1));
     } else if (kind === 6) {
@@ -630,7 +639,7 @@
       if (!lo) cyl(g, 0, -0.02, 0, 0.05, 0.42, 3, [0.45, 0.4, 0.34], null, 0.035);
       API.ROCK_SMOOTH = true;
       if (lo) puff(g, 0, 0.6, 0, 0.68, 0.56, leaf, R, 0.22, 0.55, 1.12);
-      else { puff(g, 0.1, 0.65, 0.06, 0.58, 0.6, leaf, R, 0.3, 0.6, 1.14); puff(g, -0.34, 0.53, -0.2, 0.42, 0.62, leaf, R, 0.3, 0.55, 1.08); }
+      else for (const [x, y, z, r, sy, k] of [[0.06, 0.79, 0.02, 0.36, 0.52, 1.05], [0.36, 0.6, 0.16, 0.36, 0.56, 0.96], [-0.3, 0.56, 0.26, 0.38, 0.54, 1], [-0.12, 0.62, -0.36, 0.37, 0.56, 0.9]]) puff(g, x, y, z, r, sy, leaf.map(v => v * k), R, 0.42, 0.5, 1.12);   // (four boughs of leaves with dark hollows between them, no one ball)
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -839,6 +848,7 @@
         const m = new THREE.Mesh(unTileGeo(ti, tj, on, sink), tMat); m.receiveShadow = true; if (UNK) m.renderOrder = 0.5;   // (after the plants and the road: no ground shaded where they stand)
         m.matrixAutoUpdate = false; grp.add(m);
         if (loT && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+          if (UNK) m.userData.klLo = true;   // (its own mesh, not joined by js/telefon-spoj.js: the first swap to the far index split the joined ones again, after winter had painted only those: no snow on the ground on NIZKA)
           farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24343c });
@@ -862,6 +872,7 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    if (UNK) { klFlat(gMat); klFlat(sMat); }   // (Killar: only the bridge's bare concrete)
     const rMat = UNK ? new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.05, shininess: 4, specular: 0x14110d, vertexColors: true }) : null;   // (Killar: the gravel road, on the asphalt's uvs)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.5;
@@ -900,10 +911,10 @@
         if (rk) for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (ub(b) - ub(a)) / ((b - a) * T.ds), lit = (su[0] * T.nx[i] + su[2] * T.nz[i]) / sh, sg = lit < 0 ? Math.min(-0.5, lit) : Math.max(0.5, lit);
           for (let c = 0; c < NO; c++) rk[i * NO + c] = clamp(1 - 7 * (g + (ry[b * NO + c] - ry[a * NO + c]) / ((b - a) * T.ds)) - 4.5 * rs[i * NO + c] * sg + 0.2 * ub(i) + 0.7 * ry[i * NO + c], 0.45, 1.4); } }
       const PtR = RLF ? (i, c) => [T.px[i] + T.nx[i] * offs[c], T.hy[i] + 0.02 + ry[i * NO + c], T.pz[i] + T.nz[i] * offs[c]] : (i, c) => Pt(i, offs[c], 0.02);
-      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.7, 0.65, 0.58], deck = [0.62, 0.61, 0.58], conc = [0.6, 0.59, 0.56], rockL = [0.5, 0.46, 0.42];
+      const wht = [0.95, 0.95, 0.92], ylw = [0.95, 0.74, 0.14], gc = [0.7, 0.65, 0.58], deck = UNK ? [0.5, 0.49, 0.465] : [0.62, 0.61, 0.58], conc = [0.6, 0.59, 0.56], rockL = [0.5, 0.46, 0.42];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (UNK && onBr[i] && k < 3) { const u = k ? 0.12 * (2 - k) : 0.62 + 0.38 * rpHash(i, 61 + si), q = k === 2 ? 0.86 + 0.1 * rpHash(i, 63 + si) : 1; return [lerp(deck[0], 0.66, u) * q, lerp(deck[1], 0.55, u) * q, lerp(deck[2], 0.43, u) * q]; }   // (Killar's bare deck: the gravel's dust by the road, thinning out to the concrete at its edge)
+          if (UNK && onBr[i] && k < 3) { const u = k ? 0.12 * (2 - k) : 0.62 + 0.38 * rpHash(i, 61 + si), q = k === 2 ? 0.86 + 0.1 * rpHash(i, 63 + si) : 1; return [lerp(deck[0], 0.55, u) * q, lerp(deck[1], 0.46, u) * q, lerp(deck[2], 0.365, u) * q]; }   // (Killar's bare deck: the gravel's dust by the road, thinning out to the concrete at its edge)
           if (onBr[i]) return k < 3 ? deck : [0.5, 0.49, 0.47];
           if (galAt[i]) return k < 2 ? [0.55, 0.54, 0.51] : conc;
           const lip = UNW && UNW[si][i] > 0.5; if (lip && (k === 1 || k === 2)) { const q = 0.9 + 0.16 * rpHash(i >> 1, 51 + si); return k === 1 ? [rockL[0] * q * 1.1, rockL[1] * q * 1.08, rockL[2] * q * 1.05] : [rockL[0] * q, rockL[1] * q * 0.94, rockL[2] * q * 0.9]; }   // (the rock lip of a drop)
@@ -956,7 +967,7 @@
           if (!UNK) for (const [o0, o1] of [[-0.21, -0.09], [0.09, 0.21]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ylw, ylw, ylw, ylw]);
           for (const side of [-1, 1]) {
             const ie = UNK && onBr[i] && !onBr[j] ? j : i, je = UNK && onBr[j] && !onBr[i] ? i : j;   // (Killar: the piece between the bridge's end and the ground is ground, the concrete ends at its edge)
-            const si = side > 0 ? 1 : 0, ci = vc[si][ie], cj = vc[si][je], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? (UNK ? [0.8, 0.76, 0.72] : deck) : galAt[i] ? [0.55, 0.54, 0.51] : gc;
+            const si = side > 0 ? 1 : 0, ci = vc[si][ie], cj = vc[si][je], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? (UNK ? [0.68, 0.64, 0.6] : deck) : galAt[i] ? [0.55, 0.54, 0.51] : gc;
             const soil = UNK && !(onBr[i] && onBr[j]) && !galAt[i] && !galAt[j], ni = soil && vn[si][ie], nj = soil && vn[si][je], ki = soil && ks[si][ie], kj = soil && ks[si][je];
             if (soil) gq([[Pt(i, side * w, 0.012), gravK, UP, -1], [Pt(i, side * ES, -0.02), gravK, UP, -1], [Pt(j, side * ES, -0.02), gravK, UP, -1], [Pt(j, side * w, 0.012), gravK, UP, -1]], UP);
             else gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
@@ -1167,7 +1178,7 @@
               const o = posts[k - 1], p = posts[k], g = scen.get(p.x, p.z);
               for (let c = 0; c < NC; c++) { const e = mid(o, p, c / NC), f = mid(o, p, (c + 1) / NC);   // (in thirds between the posts: it lies on the rock, none of it under it)
                 for (let w = 0; w < rows; w++) { const A = at2(e, w), B = at2(f, w), C = at2(f, w + 1), D = at2(e, w + 1), v0 = w * 8 / rows / U, v1 = (w + 1) * 8 / rows / U;
-                  gn.quadO(A, B, C, D, [0.84, 0.85, 0.87, 0.6], [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 3, (A[2] + C[2]) / 2], [[e.s / U, v0], [f.s / U, v0], [f.s / U, v1], [e.s / U, v1]]);
+                  gn.quadO(A, B, C, D, [0.84, 0.85, 0.87, opts.season === 'winter' ? 0.2 : 0.6], [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 3, (A[2] + C[2]) / 2], [[e.s / U, v0], [f.s / U, v0], [f.s / U, v1], [e.s / U, v1]]);
                   if (w % 3 === 0) ouRod(g, A, B, 0.018, rope, 3); }
                 ouRod(g, at2(e, rows), at2(f, rows), 0.018, rope, 3); }
               for (const q of k === j1 ? [o, p] : [o]) for (let w = 0; w < rows; w++) ouRod(g, at2(q, w), at2(q, w + 1), 0.018, rope, 3);
@@ -1454,7 +1465,7 @@
               rk(null, cx, unGround(cx, cz), cz, r0 * 1.25, r0 * 0.95, r0, RE() * TAU, vary(cob[Math.floor(RE() * cob.length)], RE, 0.12), RE, 0.3); } }
           if (dry1[j0] || dry1[j0 + SUB]) continue;
           const nx = D.nx[j0], nz = D.nz[j0], st = clamp((D.y[Math.max(0, j0 - 4)] - D.y[Math.min(m - 1, j0 + 6)]) / 15 / 0.14, 0, W >= 6 ? 0.45 : 0.9), g = wcr.get(ax, az), gd = det.get(ax, az);
-          const rip = (j) => { const q = st * (0.45 + 0.55 * rpHash(j * 5 + (j & 1), 77 + n)); return [lerp(shal[0], white[0], q), lerp(shal[1], white[1], q), lerp(shal[2], white[2], q)]; }, mid = [lerp(deep[0], white[0], st * 0.6), lerp(deep[1], white[1], st * 0.6), lerp(deep[2], white[2], st * 0.6)];   // (riffles of white where it runs steep)
+          const rip = (j) => { const q = st * (UNK ? 0.62 + 0.18 * rpHash(j * 5 + (j & 1), 77 + n) : 0.45 + 0.55 * rpHash(j * 5 + (j & 1), 77 + n)); return [lerp(shal[0], white[0], q), lerp(shal[1], white[1], q), lerp(shal[2], white[2], q)]; }, mid = [lerp(deep[0], white[0], st * 0.6), lerp(deep[1], white[1], st * 0.6), lerp(deep[2], white[2], st * 0.6)];   // (riffles of white where it runs steep)
           const Pw = (j, o) => [D.x[j] + D.nx[j] * o, D.y[j], D.z[j] + D.nz[j] * o], uvw = (p) => [p[0] / 9, -p[2] / 9];   // the water: level across
           const Pb = (j, o, lo, hi) => { const X = D.x[j] + D.nx[j] * o, Z = D.z[j] + D.nz[j] * o; return [X, clamp(unGround(X, Z) + 0.06, D.y[j] + lo, D.y[j] + hi), Z]; };   // the bank: on the ground, but never a wall (where the slope beside it rises, it runs under it)
           for (let j = j0; j < j0 + SUB; j++) {
@@ -1501,7 +1512,7 @@
       }
       out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, brookMat(out.dyn.brook), false, true);
       const cM = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 60, specular: 0x2a3a44 });
-      if (UNK) { cM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor.rgb *= 0.86 + 0.7 * smoothstep( 0.2, 0.42, texture2D( map, vUv ).r );\n#endif'); }; cM.customProgramCacheKey = () => 'klCreek'; }   // (Killar: no rust in the water; the water map only as its ripples)
+      if (UNK) { cM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\nfloat kq = smoothstep( 0.2, 0.42, texture2D( map, vUv ).r ), kw = smoothstep( 0.22, 0.4, texture2D( map, vUv * vec2( 5.3, 4.1 ) + 0.31 ).r ); diffuseColor.rgb *= 0.55 + 0.45 * kq + 0.75 * kw * ( 0.4 + 0.6 * kq );\n#endif'); }; cM.customProgramCacheKey = () => 'klCreek'; }   // (Killar: no rust in the water; the water map only as its ripples)
       wcr.addTo(root, cM, false, true); out.dyn.water = tex.water;   // (the water map drifts: World.update)
     }
 
