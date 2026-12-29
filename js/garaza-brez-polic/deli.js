@@ -157,7 +157,7 @@ const POSKUS = {};
   const f0 = G.frame;
   G.frame = function (dt, nd) { if (P.ready) { for (const h of P.before) h(dt); } const r = f0.call(G, dt, nd); if (P.ready) for (const h of P.after) h(dt); return r; };
   // (the garage's bluish film over a marked part is not drawn: the new part shows its own colour)
-  P.before.push(() => { const r = G.cur && G.cur.root; if (r) r.traverse((o) => { if (o.renderOrder === 1e6 && o.userData.lit === true && o.material && o.material.visible) o.material.visible = false; }); });
+  P.before.push(() => { const r = G.cur && G.cur.root; if (r && !P.room.danes) r.traverse((o) => { if (o.renderOrder === 1e6 && o.userData.lit === true && o.material && o.material.visible) o.material.visible = false; }); });
   // the marked part in the look's own way (js/garage3d.js, obrisPass): the ring's colour and width, its glow, the thin white line inside it,
   // how dark the rest of the picture gets
   function marking(m) {
@@ -172,8 +172,8 @@ const POSKUS = {};
   function start() {
     const tt = table(); P.mid = new T.Vector3(tt.position.x, 0, tt.position.z); P.nose = nose(); P.tt = tt;
     G.shift(0, 1); G.shift = G.drop = () => {};   // (slika se za stari meni ne premika)
-    P.room = B.soba(P); (window.__materiali || []).forEach(marking); window.__naMaterial = marking;
-    lights(P.room.luci); if (P.room.ozadje != null) G.scene.background = new T.Color(P.room.ozadje);
+    P.room = B.soba(P); if (!P.room.danes) { (window.__materiali || []).forEach(marking); window.__naMaterial = marking; }
+    if (P.room.luci) lights(P.room.luci); if (P.room.ozadje != null) G.scene.background = new T.Color(P.room.ozadje);
     // (zadnji prehod slike: vinjeta, svetlost in sij različice)
     const po = D.post; if (po && po.vol && po.vol.k) po.vol.k.set(0, 0); const u = po && po.comp && po.comp.uniforms;
     if (u) {

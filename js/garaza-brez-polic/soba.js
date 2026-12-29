@@ -5,8 +5,8 @@
   'use strict';
   const B = window.BREZPOLIC, V = B.v, TOPLA = [1.0, 0.66, 0.34], HLADNA = [0.36, 0.5, 1.0];
   // kamera: smer (0 = naravnost na zadnjo steno, + proti nosu avta), višina, kot objektiva; del: kaj naredi, ko je del izbran (glej meni.js)
-  B.POGLED = { 1: { yaw: 0.62, pitch: 0.1, fov: 30, rob: 0.04 }, 2: { yaw: 0.12, pitch: 0.2, fov: 52, rob: 0.08 }, 3: { yaw: 0.98, pitch: 0.32, fov: 34, rob: 0.05 } }[V];
-  B.DEL = { 1: 'mirno', 2: 'okrog', 3: 'blizu' }[V];
+  B.POGLED = { 1: { yaw: 0.62, pitch: 0.1, fov: 30, rob: 0.04 }, 2: { yaw: 0.12, pitch: 0.2, fov: 52, rob: 0.08 }, 3: { yaw: 0.98, pitch: 0.32, fov: 34, rob: 0.05 }, 4: { yaw: 0.12, pitch: 0.2, fov: 52, rob: 0.08 } }[V];
+  B.DEL = { 1: 'mirno', 2: 'okrog', 3: 'blizu', 4: 'okrog' }[V];
 
   /* ---------------- luč v sobi: večer ---------------- */
   // svetilke: p kje, c barva, m moč, s mehkoba, k stožec navzdol (kosinusa roba in sredine)
@@ -28,6 +28,8 @@
   /* ---------------- stene in kosi ---------------- */
   B.pohistvo = (K, W) => { const vrh = (x, y, z) => y > 3.38; for (const k of V === '1' ? ['back', 'left', 'right'] : ['back']) if (W[k]) W[k].keep = vrh; };   // (na zadnji steni ni napisa, zaslona in orodja; zgoraj ostanejo okna, svetilke in cevi)
 
+  if (V === '4') B.svetloba = B.pohistvo = null;   // (4: današnja soba in njena luč, samo brez polic)
+
   /* ---------------- ko je garaža pripravljena ---------------- */
   const skrij = (o) => o && o.traverse(q => q.layers.set(31));   // (plasti 31 ne riše nobena kamera, tudi senca in zrcalo ne)
   B.soba = (P) => {
@@ -41,6 +43,7 @@
       for (const o of sc.children) { if (['svc', 'wash', 'videz-tla', 'videz-noga'].includes(o.name)) skrij(o); if (o.isGroup && !o.name && !kos(o) && o !== N.tt && o.layers.mask === 1) { okvir(o); if (!b.isEmpty()) { b.getCenter(c); if (c.z > 5 && c.x > 0 && c.x < 3) skrij(o); } } }
     };
     pospravi(); P.before.push(pospravi);
+    if (V === '4') return { danes: true };   // vse drugo ostane, kot je v današnji garaži
     N.pieces.forEach((q, i) => { if (i > 3) skrij(q.root); });   // vse, kar stoji po sobi
     // svetla črta na steni (1 m od tal) bi tekla čez avto
     for (const o of N.WALLS.back.root.children) if (o.isMesh) { okvir(o); if (b.max.y < 1.2 && b.min.y > 0.8) skrij(o); }
