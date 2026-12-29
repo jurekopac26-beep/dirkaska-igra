@@ -3359,6 +3359,7 @@ Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prost
 - **Nov `tests/mehki-stik.test.js`** (55 preverjanj, okoli 14 s): vseh 20 primerov iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, in šest prizorov ob ograji iz `tools/trki/pripet.js`. Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
 - **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
 - **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4; na poskusni združitvi s svežo M4 je zelen). V brskalniku 14 testov, vsi zeleni: `camshake`, `crash`, `crash-2`, `dotik`, `haptics`, `maketa-delov`, `nova`, `online-trk`, `poskodbe`, `poskodbe2`, `repair`, `replay`, `sled-zapah`, `stik`; ostali so za CI.
+- **Pognano na 2. stopnji** (`63d912585`): v Node 89 povezanih testov; padeta samo ista dva odtisa kot prej (`knock/pit-nova/real` v `trki`, dve vrstici v `odpadli-deli`). V brskalniku 24 testov (med njimi `poskodbe`, `poskodbe2`, `crash`, `crash-2`, `replay`, `online-trk`, `zvok-trka`); padeta `sound` (1 od 20) in `zvok-izklopljen`, oba enako že brez sprememb zvoka. `brez-dotika.mjs --proti <M4>`: 56 od 56 prizorov do bita.
 
 ### Goldni
 
@@ -3366,10 +3367,21 @@ Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-
 
 ### Slike pred in po
 
-Spa, dva enaka avta (`sovadirka`; modri je igralec), vožnja Nova, trki Realistična, kamera rahlo od zgoraj samo za sliko; po dotiku brez plina in volana. Vsak trak ima sličice ob dotiku in po 0,1, 0,3, 0,6 in 1,0 s, zgoraj prej, spodaj zdaj; pod sličico sta hitrosti in zasuk od dotika. Mapa `slike/trki-avto-avto-2912/` na veji `slike/trki-avto-avto-2912` (`5e260c6d`).
+Spa, dva enaka avta (`sovadirka`; modri je igralec), vožnja Nova, trki Realistična, kamera rahlo od zgoraj samo za sliko; po dotiku brez plina in volana. Vsak trak ima sličice ob dotiku in po 0,1, 0,3, 0,6 in 1,0 s, zgoraj prej, spodaj zdaj; pod sličico sta hitrosti in zasuk od dotika. Mapa `slike/trki-avto-avto-2912/` na veji `slike/trki-avto-avto-2912` (`b33cee052`). Vse slike so posnete s privzeto nastavitvijo »Podrobnosti poškodb: Podrobne« (prvi trakovi 1. stopnje so bili pomotoma s »Preproste« in so zamenjani); prej = M4 (`cbb68c80e`), zdaj = `63d912585`.
 
 | slika | kaj kaže | +0,30 s prej → zdaj (modri, beli) |
 |---|---|---|
 | `1-od-zadaj-90-v-45.jpg` | od zadaj, 90 v 45 km/h | 65/67 → 64/68 km/h; zasuk 4° in 4° → 1° in 0° |
 | `2-bok-ob-bok-130.jpg` | bok ob bok, 130 in 95 km/h | 120/98 → 116/101 km/h; zasuk 14° in 6° → 10° in 8°, avta ostaneta ob sebi |
 | `3-v-bok-70.jpg` | v bok stoječega avta, 70 km/h | 27/27 km/h na obeh; nos je zdaj 37 cm v pločevini, avta zdrsneta skupaj |
+
+Pari od blizu (levo prej, desno zdaj):
+
+| slika | trenutek | kaj naj se vidi |
+|---|---|---|
+| `par-1-v-bok-70.jpg` | 0,3 s | vdrt bok in zmečkan nos, avta zagozdena, brez prekrivanja |
+| `par-2-od-zadaj-90-v-45.jpg` | 0,3 s | udrtina na nosu in zadku, privzdignjen pokrov |
+| `par-3-celno-60-in-60.jpg` | 0,6 s | oba nosova zmečkana drug ob drugem |
+| `par-4-v-bok-100-iskre.jpg` | 0,1 s | drobne iskre in prah namesto bele krogle |
+| `par-5-bok-ob-bok-130.jpg` | 0,1 s | iskre samo na mestu drgnjenja |
+| `par-6-veriga-70.jpg` | 0,3 s | trije avti v verigi, zmečkani na obeh stikih |
