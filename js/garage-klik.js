@@ -215,10 +215,12 @@ window.GarageKlik = (() => {
     for (const e of [el.sk, el.cip, el.moz]) e.addEventListener('scroll', () => rob(e), { passive: true });
     const vSredo = (l, b, skok) => { if (b) l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: skok ? 'auto' : 'smooth' }); };
     const izbrana = (skok) => { for (const b of el.moz.children) { const on = b.dataset.a === 'k:' + st.k; b.classList.toggle('on', on); if (on) vSredo(el.moz, b, skok); } };
+    // (slike najprej za ploščice, ki se vidijo: ob vgrajenem delu, potem vse dlje od njega)
+    const blizu = (e, C) => { const h = P.has(e); return C.map((o, i) => [o.k, i]).sort((a, b) => Math.abs(a[0] - h) - Math.abs(b[0] - h)); };
     const risiMoz = () => {
       const e = st.el; el.moz.classList.toggle('gk-sv', e === 'servis'); if (e === 'servis') { SV = servis(); el.moz.innerHTML = SV.map(x => '<button data-a="k:' + x.k + '">' + x.svg + '<b>' + x.ime + '</b><em>' + x.stanje + '</em>' + (x.ok ? '<span class="vg">' + ic('kljukica') + tr('V redu') + '</span>' : '<span>' + P.num(x.cena) + kov + '</span>') + '</button>').join(''); izbrana(true); return; }
       const C = e ? P.options(e) : []; el.moz.innerHTML = C.map(x => '<button data-a="k:' + x.k + '">' + (x.barva ? '<i class="krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (REZ[e] || !x.k && KJE[e] ? ' class="' + (REZ[e] || 'rez') + '"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
-      [...el.moz.children].forEach((b, i) => { if (!C[i].barva) P.pic(e, C[i].k, (u) => { const s = b.firstChild; if (!u) { u = P.ikona(e, C[i].k); s.className = 'iko'; } if (u) { s.src = u; s.classList.add('je'); } }); }); izbrana(true);
+      const B = [...el.moz.children]; blizu(e, C).forEach(([k, i]) => { const b = B[i]; if (!C[i].barva) P.pic(e, k, (u) => { const s = b.firstChild; if (!u) { u = P.ikona(e, k); s.className = 'iko'; } if (u) { s.src = u; s.classList.add('je'); } }); }); izbrana(true);
     };
     const gumb = () => {
       const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; root.classList.toggle('je-del', !!e); root.classList.toggle('je-vse', !!st.odprt);   // (js/sence.js, a phone's forced dark: it looks at what has just come into sight again when a class changes, not at data-*)
@@ -283,7 +285,7 @@ window.GarageKlik = (() => {
     const MIR = 1500; let naprej = null, caka = 0, mir = 0; const vnaprej = () => { naprej = null; caka = 0; mir = performance.now(); P.pozabi(); };
     const PRVI = ['platisca', 'hauba', 'krilo', 'zarometi', 'zatemnitev', 'auspuh'], vrsta = () => { const M = moji().flatMap(g => g[2]); return PRVI.filter(e => M.includes(e)); };
     const slicica = () => { const t = performance.now(); if (!G.calm) { mir = t; return; } if (t - mir < MIR || (caka && t - caka < 6000) || (naprej && !naprej.length)) return;
-      if (!naprej) naprej = vrsta(); if (typeof naprej[0] === 'string') { const e = naprej.shift(); naprej = P.options(e).map(o => [e, o.k]).concat(naprej); return; }   // (del za delom: tudi njegove možnosti šele zdaj)
+      if (!naprej) naprej = vrsta(); if (typeof naprej[0] === 'string') { const e = naprej.shift(); naprej = blizu(e, P.options(e)).map(([k]) => [e, k]).concat(naprej); return; }   // (del za delom: tudi njegove možnosti šele zdaj)
       const [e, k] = naprej.shift(); caka = t; P.pic(e, k, () => { caka = 0; }, 3); };
     const premeri = () => { if (!G.renderer.domElement.clientHeight) return; const p = nacin; velikost(); if (nacin !== p) risi(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
     const trak = $('g-demo'); if (trak) new MutationObserver(() => premeri()).observe(trak, { attributes: true, attributeFilter: ['class'] });   // (današnji trak na vrhu se zapre z ✕: gumbi pod njim gredo više)
