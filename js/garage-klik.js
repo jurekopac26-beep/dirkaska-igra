@@ -259,14 +259,23 @@ window.GarageKlik = (() => {
       const p = P.price(e, st.k), je = st.k === P.has(e), ne = !c.own && e !== 'barva', zk = !je && !ne && P.zaklenjen(e, st.k), t = tr(je ? 'Vgrajeno' : ne ? 'Najprej kupi avto' : zk ? 'Najprej športni paket' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
       el.gl.className = 'gk-gl' + (je ? ' je' : zk ? ' zk' : ''); el.gl.disabled = je || ne || zk || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : zk ? ic('kljuc') : '') + '<span>' + t + '</span>' + (p && !je && !zk && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');
     };
+    // (tipkovnica: ko se pritisnjeni gumb nariše na novo, skrije ali onemogoči, gre žarišče na isti gumb, sicer na izbrano možnost, sicer na »Odpri meni«)
+    let tipke = false, zar = null; document.addEventListener('keydown', () => { tipke = true; }, true); document.addEventListener('pointerdown', () => { tipke = false; }, true);
+    document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('#g-klik [data-a]'); zar = b ? b.dataset.a : null; });
+    const vrni = () => {
+      if (!tipke || zar === null || G.busy) return;
+      const da = (b) => !!b && b !== document.body && !b.disabled && b.getClientRects().length > 0; if (da(document.activeElement)) return;
+      for (const a of [zar, 'k:' + st.k, 'meni']) { const b = root.querySelector('[data-a="' + a + '"]'); if (da(b)) { b.focus({ preventScroll: true }); return; } }
+    };
     // (zaprta ploskev: samo številke avta in gumb; skupine, deli in možnosti se narišejo, ko se odpre: menjava avta ne čaka nanje)
     const risi = (moz) => {
-      if (!st.el) { gumb(); return; }
+      if (!st.el) { gumb(); vrni(); return; }
       const M = moji(), g = M[st.sk] || M[0], cip = (e) => '<button data-a="del:' + e + '"' + (e === st.el ? ' class="on"' : '') + '>' + imeDela(e) + '</button>'; if (st.el === 'servis' && moz !== false) risiMoz(); gumb();
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + tr(x[1]) + '</span></button>').join(''); el.glava.textContent = st.el ? imeDela(st.el) : ''; el.zap.setAttribute('aria-label', tr('Zapri'));
       el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join(''); for (const e of [el.sk, el.cip]) vSredo(e, e.querySelector('.on'), true);
       if (moz !== false && st.el !== 'servis') risiMoz(); const v = !!el.vec.firstChild; vec(); for (const e of [el.sk, el.cip, el.moz, el.vec]) rob(e);
       if (v !== !!el.vec.firstChild) { if (!lez) velikost(); if (root.dataset.p && !G.busy) kam(); }   // (na nizkem zaslonu dodatki vzamejo prostor avtu)
+      vrni();
     };
 
     /* ---------------- kaj se zgodi ---------------- */
@@ -278,10 +287,11 @@ window.GarageKlik = (() => {
     const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); kam(); oznaci(); };
     const izberi = (k) => { st.k = k; izbrana(); gumb(); if (st.cel) { st.cel = false; kam(); } if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
     const kupi = () => { if (st.el === 'servis') { W.openMenu({ el: 'servis', sel: [0, st.k] }); W.buyMenu(); if (W.menu) W.closeMenu(); risi(); return; } if (!P.buy(st.el, st.k)) return; risi(); if (!st.odprt) oznaci(); };
-    const act = (a, v) => { if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi(); else if (a === 'stev') { W.doNum(+v); vec(); } else if (a === 'crta') { P.crta(v === 'off' ? v : +v); st.k = P.has(st.el); gumb(); izbrana(); vec(); } };
-    // (prst na avtu: telefon pošlje pozni klik temu, kar je medtem prišlo pod prst; velja samo pritisk, ki se je začel na istem gumbu)
+    const act = (a, v) => { if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi(); else if (a === 'stev') { W.doNum(+v); vec(); } else if (a === 'crta') { P.crta(v === 'off' ? v : +v); st.k = P.has(st.el); gumb(); izbrana(); vec(); } vrni(); };
+    // (prst na avtu: telefon pošlje pozni klik temu, kar je medtem prišlo pod prst; velja samo pritisk, ki se je začel na istem gumbu;
+    // med prikazom gumbi ne delajo: prstu jih zapre slog, tipkovnici ta pogoj)
     let dol = ''; document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('#g-klik [data-a]'); dol = b ? b.dataset.a : ''; }, true);
-    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || root.classList.contains('dela') || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
     // klik na avto: del pod prstom (tudi pri odprtem meniju); klik mimo avta zapre majhno ploskev
     let prst = [0, 0]; document.addEventListener('pointerdown', (e) => { prst = [e.clientX, e.clientY]; }, true);
     const katero = () => { let d = 1e9, b = 1; P.kolesa().forEach((w, i) => { if (w.n.dot(G.camera.position.clone().sub(w.p)) < 0) return; const q = P.toScreen(w.p), r = Math.hypot(q[0] - prst[0], q[1] - prst[1]); if (r < d) { d = r; b = i; } }); return b; };   // kolo, ki ga je igralec kliknil (samo z vidne strani)

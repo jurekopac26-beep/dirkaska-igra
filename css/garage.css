@@ -368,12 +368,12 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 
 #g-klik .gk-moz button { flex: none; width: 92px; height: 100px; padding: 0 4px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
 #g-klik .gk-moz button.on { background: rgba(255, 172, 48, .17); box-shadow: inset 0 0 0 2px #ffac30; }
-#g-klik .gk-moz img { flex: 1; min-height: 0; width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
+#g-klik .gk-moz img { flex: 1; min-height: 0; width: 0; min-width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
 #g-klik .gk-moz img.je { opacity: 1; }
 #g-klik .gk-moz img.iko { padding: 9px 0 5px; box-sizing: border-box; }
 #g-klik .gk-moz img.rez, #g-klik .gk-moz img.rez-s { object-fit: cover; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
-#g-klik .gk-moz b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; }
+#g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste; na nizkem zaslonu ostane v eni in se razširi gumb) */
 #g-klik .gk-moz span { font-size: 12px; font-weight: 800; color: #ffd57e; display: inline-flex; align-items: center; }
 #g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span.zk { color: #b9c2d2; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
 
@@ -395,7 +395,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-n="nizko"] .gk-sk { display: none; }
 #g-klik[data-n="nizko"] .gk-list { gap: 6px; padding: 6px; }
 #g-klik[data-n="nizko"] .gk-cip button { height: 34px; padding: 0 11px; font-size: 12.5px; }
-#g-klik[data-n="nizko"] .gk-moz button { width: 84px; height: 78px; padding-bottom: 4px; gap: 1px; }
+#g-klik[data-n="nizko"] .gk-moz button { width: auto; min-width: 84px; height: 78px; padding-bottom: 4px; gap: 1px; } #g-klik[data-n="nizko"] .gk-moz b { white-space: nowrap; } #g-klik[data-n="nizko"] .gk-moz.gk-sv button { flex: 1 0 auto; }
 #g-klik[data-n="nizko"] .gk-moz .krog { width: 32px; height: 32px; }
 #g-klik[data-n="nizko"] .gk-moz.gk-sv button > svg { width: 22px; height: 22px; padding: 3px; }
 #g-klik[data-n="nizko"] .gk-moz em { display: none; }
@@ -422,7 +422,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-l="0"][data-p] .gk-moz button { height: 44px; }
 #g-klik[data-l="0"][data-p="3"] .gk-moz button { height: 38px; } #g-klik[data-l="0"][data-p="3"] .gk-vr, #g-klik[data-l="0"][data-p="3"] .gk-vr > * { height: 40px; }
 #g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -46px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
-#g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; max-width: 156px; padding: 2px 9px 2px 5px; text-align: left; }
+#g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; padding: 2px 9px 2px 5px; text-align: left; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > :first-child { grid-row: 1 / 3; align-self: center; width: 36px; height: 100%; max-height: 34px; min-height: 0; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > .krog { width: var(--k, 30px); height: var(--k, 30px); justify-self: center; } #g-klik[data-p]:not([data-p="1"]) .gk-moz.gk-sv button { flex: none; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz b { align-self: end; } #g-klik[data-p]:not([data-p="1"]) .gk-moz span { align-self: start; white-space: nowrap; }
