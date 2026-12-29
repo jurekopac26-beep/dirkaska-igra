@@ -192,7 +192,9 @@
     // happened (excluded(x, z, true)), so the trees that stand are the ones that stood)
     const exclPush = (x, z, r, t) => { const e = { x, z, r, t: t || 0 }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
     const excluded = (x, z, was) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)), skip = was ? 1 : 2; if (!Lc) return false; for (const e of Lc) if (e.t !== skip && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
-    const ctx = { T, D, def, N, w, ds, L, sStart, R, root, out, tex, opts, ownTex, matV, dS, sAt, Pt, atSf, addM, scen, exclPush, excluded };
+    // the winter has its own trees, car parks, courts and roofs: the world is built again when it comes or goes (render.js worldStale)
+    const zima = opts && opts.season === 'winter'; out.season = zima ? 'winter' : 'summer'; out.paintFor = (q) => (q === 'winter' ? 'winter' : 'summer');
+    const ctx = { zima, T, D, def, N, w, ds, L, sStart, R, root, out, tex, opts, ownTex, matV, dS, sAt, Pt, atSf, addM, scen, exclPush, excluded };
     ctx.near = mtNear(T);
     const tag = (f, nm) => { const n0 = root.children.length; f(); for (let k = n0; k < root.children.length; k++) if (!root.children[k].name) root.children[k].name = nm; };   // (each part's meshes named after it)
     tag(() => mtGroundMesh(ctx), 'mtGroundMesh');
@@ -263,6 +265,10 @@
       for (const e of comp.values()) {
         // (the cushions and tufts behind the barrier: drawn towards the lawn's colour, darker at the foot, so that they grow out of it)
         if (e.hi > 0.12 && e.hi < 1.7 && e.g > 1.05 * e.r && Math.hypot(e.x1 - e.x0, e.z1 - e.z0) < 4) {
+          const wd = Math.max(e.x1 - e.x0, e.z1 - e.z0), kh = Math.min(1, 0.3 * wd / e.hi), Nn = g.attributes.normal;   // (the steep ones stood on the lawn as dark cones: no taller than a third of their width, lit more like the lawn)
+          if (C.zima) { const x = e.sx / e.n, z = e.sz / e.n, y = mtGround(x, z) - 0.05; for (const i of e.v) { pa[i * 3] = x; pa[i * 3 + 1] = y; pa[i * 3 + 2] = z; } st.blazine = (st.blazine || 0) + 1; ch = true; continue; }   // (under the snow)
+          if (Nn) { for (const i of e.v) { const x = Nn.getX(i), y = Nn.getY(i) + 1, z = Nn.getZ(i), l = Math.hypot(x, y, z) || 1; Nn.setXYZ(i, x / l, y / l, z / l); } Nn.needsUpdate = true; }
+          if (kh < 1) { for (const i of e.v) { const y = mtGround(pa[i * 3], pa[i * 3 + 2]); pa[i * 3 + 1] = y + (pa[i * 3 + 1] - y) * kh; } e.hi *= kh; }
           const lawn = C.gcol(e.sx / e.n, e.sz / e.n).map((v, q) => v * avg[q]), lm = (lawn[0] + lawn[1] + lawn[2]) / 3;
           for (const i of e.v) { const t = clamp((pa[i * 3 + 1] - mtGround(pa[i * 3], pa[i * 3 + 2])) / Math.max(0.1, e.hi), 0, 1), k = 0.84 + 0.42 * t, cm = (ca[i * 3] + ca[i * 3 + 1] + ca[i * 3 + 2]) / 3 || 1;
             for (let c = 0; c < 3; c++) ca[i * 3 + c] = lerp(ca[i * 3 + c] * Math.min(1.1, lm / cm), lawn[c], 0.55) * k; }
@@ -270,7 +276,7 @@
         if (e.hi > 0.3 || e.lo < -0.3 || Math.hypot(e.x1 - e.x0, e.z1 - e.z0) < 2) continue;
         const cx = e.sx / e.n, cz = e.sz / e.n, green = e.g > 1.25 * e.r;
         if (!green && near(cx, cz).d < 0.3) continue;   // (the dust and the rubber by the asphalt, inside the walls)
-        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = MT_PATCH.k;
+        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = C.zima ? 0 : MT_PATCH.k;   // (in the winter they lie under the snow: drawn in to nothing)
         for (const i of e.v) { const x = pa[i * 3], z = pa[i * 3 + 2], l = pa[i * 3 + 1] - mtGround(x, z), X = cx + (x - cx) * ks, Z = cz + (z - cz) * ks;
           pa[i * 3] = X; pa[i * 3 + 2] = Z; pa[i * 3 + 1] = mtGround(X, Z) + l;
           const lawn = C.gcol(X, Z).map((v, q) => v * avg[q]);
@@ -352,6 +358,7 @@
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
     const OV = { parking: [C.tex.asphalt, [0.8, 0.8, 0.82], 8], gravel: [C.tex.makadam, [0.79, 0.9, 1.08], 5], pedestrian: [C.tex.paving, [0.95, 0.93, 0.88], 3], plaza: [C.tex.paving, [0.95, 0.93, 0.88], 3], sand: [C.tex.sand, [0.88, 0.88, 0.96], 6], beach: [C.tex.sand, [1.0, 0.95, 0.8], 6] };
+    if (C.zima) { OV.gravel[1] = [0.97, 0.97, 0.97]; for (const k of ['sand', 'beach']) { OV[k][0] = C.tex.grass; OV[k][1] = [0.7, 0.72, 0.66]; } }   // (under snow: a picture that render.js's winter turns to snow, a neutral tone on the gravel, whose blue one is there against the brown picture)
     const ov = {}, near = C.near;
     for (const [lu, ring] of C.D.lu) { const cl = lu === 'parking' && mtIs(MT_GRAVEL, ring) ? 'gravel' : lu === 'pitch' && mtIs(MT_COURTS, ring) ? 'sand' : lu, o = OV[cl]; if (!o || ring.length < 3) continue;
       const pts = ring.map(p => new THREE.Vector2(p[0], p[1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
@@ -678,6 +685,10 @@
       // the roof: its edge a band of white panels, inside it the deck's underside and the beams in triangles, of wood
       belt(F0 - 0.1, BK - 2.7, 12.6, 14.0, WH, [0.86, 0.87, 0.88]); back(g, s0, s1, F0 + 0.1, 12.6, 13.5, WT); flat(g, s0 + (e0 ? 0.2 : 0), s1 - (e1 ? 0.2 : 0), F0 + 0.1, F0 + 9, 13.5, WDU, -1); face(g, s0, s1, F0 + 9, 12.6, 13.5, GLD);
       if (e0) end(g, s0 + 0.2, F0 + 0.1, F0 + 9, 12.6, 13.5, WT, -1); if (e1) end(g, s1 - 0.2, F0 + 0.1, F0 + 9, 12.6, 13.5, WT, 1);
+      // the deck's top: the joints of its sheets (5 m apart, one along the middle) and a drain on every third bay. An estimate: no picture shows it
+      for (const u of [2.5, 7.5]) flat(g, s0 + u - 0.05, s0 + u + 0.05, F0 + 0.35, BK - 3.1, 14.03, [0.66, 0.67, 0.69], 1);
+      for (const o of [F0 + 0.3, (F0 + BK) / 2 - 1.4, BK - 3.1]) flat(g, s0, s1, o - 0.06, o + 0.06, 14.03, [0.66, 0.67, 0.69], 1);
+      if (Math.round((q - pq0) / 10) % 3 === 0) slab(g, s0 + 4.3, s0 + 5.7, BK - 7.2, BK - 5.4, 14, 14.7, [0.74, 0.76, 0.78], [0.66, 0.68, 0.7]);
       for (const [u, v] of [[0, 5], [10, 5]]) bar(g, at(s0 + (e0 && !u ? 0.35 : e1 && u ? 9.65 : u), F0 + 0.1, 12.6), at(s0 + v, F0 + 8.9, 12.6), 0.26, 0.9, WD, WDB);
       exclPush(mid[0], mid[1], 16);
     }
@@ -965,6 +976,7 @@
       // the roof: a fan from the centre (the outlines are near enough convex; a darker rim)
       for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; g.triO([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], rf, [cx, y1 - 5, cz], rfE, rfE);
         if (area > 60) { const rk = (p) => { const f = Math.min(0.4, 0.45 / (Math.hypot(p[0] - cx, p[1] - cz) || 1)); return [p[0] + (cx - p[0]) * f, y1 + 0.05, p[1] + (cz - p[1]) * f]; }; g.quadO([a[0], y1 + 0.05, a[1]], [b[0], y1 + 0.05, b[1]], rk(b), rk(a), [0.8, 0.8, 0.78], [cx, y1 - 5, cz]); } }   // (the light metal edge of the roof)
+      if (area > 300) mtRoofKit(g, ring, cx, cz, y1, area, rf, hv);
       let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, late ? 1 : 0); if (C.CR) C.CR.exclAdd(cx, cz, r);
     }
     /* narrow steel towers right behind the barrier (def.towers [metres after the start, side, from, to (metres from the axis), length along
@@ -1018,8 +1030,18 @@
   /* ---- trees: from the land cover (ESA WorldCover's tree cells, 10 m), a few on the lawns too: broad open crowns (the park's forestry plan names
      Siberian elm, green ash and hackberry as its three commonest trees), taller narrow ones, willows by the water; instanced per 192 m chunk,
      kept off the road's corridor, the buildings, the roads ---- */
-  function mtTreeGeo(kind) {   // (the soft crowns of docs/drevesa-a.md, no more faces than the lumpy ones had)
-    const { AB, aPuff, aTrunk } = World.api, b = new AB(), R = rng(900 + kind), bk = [0.36, 0.31, 0.26], sh = (c, k) => c.map(v => v * k);
+  /* a clump of leaves for the trees by the circuit: aPuff's shape and arguments on 80 faces instead of 20, its surface in small bosses, lighter on the
+     bosses and darker between them (the plain clump's few big faces showed as a cut stone from behind the car) */
+  let mtSph = null;
+  function mtPuffFine(b, cx, cy, cz, r, sy, col, R, jit, lo, hi, cut) {
+    if (!mtSph) { const p = new THREE.IcosahedronGeometry(1, 1).attributes.position, v = [], f = [], m = new Map(); for (let k = 0; k < p.count; k++) { const q = [p.getX(k), p.getY(k), p.getZ(k)], key = q.map(a => Math.round(a * 1000)).join(); let i = m.get(key); if (i == null) { m.set(key, i = v.length); v.push(q); } f.push(i); } mtSph = { v, f }; }
+    const id = [], inn = [cx, cy, cz], cc = cut == null ? -0.8 : cut;
+    for (const v of mtSph.v) { const e = R() - 0.5, k = 1.02 + e * 0.46, t = v[1] * 0.5 + 0.5, nx = v[0] + (R() - 0.5) * 1.1, ny = v[1] / sy + 0.25, nz = v[2] + (R() - 0.5) * 1.1, l = Math.hypot(nx, ny, nz) || 1, q = (lo + (hi - lo) * t * t) * (1 + e * 0.9);
+      id.push(b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, nx / l, ny / l, nz / l, col.map(c => c * q))); }
+    const V = mtSph.v, f = mtSph.f; for (let k = 0; k < f.length; k += 3) if (V[f[k]][1] + V[f[k + 1]][1] + V[f[k + 2]][1] >= cc * 3) b.t(id[f[k]], id[f[k + 1]], id[f[k + 2]], inn);
+  }
+  function mtTreeGeo(kind, fine) {   // (the soft crowns of docs/drevesa-a.md, no more faces than the lumpy ones had; fine: by the circuit)
+    const { AB, aTrunk } = World.api, aPuff = fine ? mtPuffFine : World.api.aPuff, b = new AB(), R = rng(900 + kind), bk = [0.36, 0.31, 0.26], sh = (c, k) => c.map(v => v * k);
     if (kind === 0) {   // a broad, open crown (108 faces)
       const lf = [0.3, 0.45, 0.21]; aTrunk(b, 0, -0.02, 0, 0.026, 0.48, 4, bk, 0.017);
       aPuff(b, 0.02, 0.67, 0, 0.25, 1.1, lf, R, 0.2, 0.5, 1.2); aPuff(b, 0.2, 0.58, 0.07, 0.17, 0.95, sh(lf, 0.96), R, 0.2, 0.5, 1.15);
@@ -1043,17 +1065,47 @@
       const k = (0.62 + 0.42 * sstep(0.25, 1, d)) * (0.8 + 0.32 * sstep(-0.8, 0.7, ey)), w = sstep(0.1, 0.9, ey); c.setXYZ(v, c.getX(v) * k * (1 + 0.1 * w), c.getY(v) * k * (1 + 0.03 * w), c.getZ(v) * k); }
     return g;
   }
+  /* what lies on a big flat roof (over 300 m²; what stands on each one is on no open map: an estimate): the joints of its sheets every 5 m across
+     its longest side, and ventilation boxes with a dark grille, all inside the outline */
+  function mtRoofKit(g, ring, cx, cz, y1, area, col, hv) {
+    let L = 0, ux = 1, uz = 0; for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > L) { L = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; } }
+    const loc = ring.map(([x, z]) => [(x - cx) * ux + (z - cz) * uz, (z - cz) * ux - (x - cx) * uz]), at = (u, v, y) => [cx + u * ux - v * uz, y, cz + u * uz + v * ux];
+    const cut = (u) => { const r = []; for (let k = 0; k < loc.length; k++) { const a = loc[k], b = loc[(k + 1) % loc.length]; if ((a[0] <= u) !== (b[0] <= u)) r.push(a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])); } return r.sort((p, q) => p - q); };
+    const u0 = Math.min(...loc.map(p => p[0])), u1 = Math.max(...loc.map(p => p[0])), jc = col.map(v => v * 0.72), dn = [cx, y1 - 5, cz], n = Math.min(60, Math.floor((u1 - u0) / 5));
+    for (let k = 1; k < n; k++) { const u = u0 + (u1 - u0) * k / n, c = cut(u); for (let i = 0; i + 1 < c.length; i += 2) if (c[i + 1] - c[i] > 2) g.quadO(at(u - 0.06, c[i] + 0.6, y1 + 0.04), at(u + 0.06, c[i] + 0.6, y1 + 0.04), at(u + 0.06, c[i + 1] - 0.6, y1 + 0.04), at(u - 0.06, c[i + 1] - 0.6, y1 + 0.04), jc, dn); }
+    const m = Math.min(8, 1 + Math.floor(area / 450)), rot = Math.atan2(uz, ux);
+    for (let k = 0; k < m; k++) { const h1 = hash(cx + k * 7.3, cz - k * 3.1), h2 = hash(cz + k * 5.7, cx + k * 2.9), u = u0 + (u1 - u0) * (k + 0.3 + 0.4 * h1) / m, sx = 2 + 1.6 * h2, sz = 1.6 + h1, c0 = cut(u - sx / 2), c1 = cut(u + sx / 2); if (c0.length !== 2 || c1.length !== 2) continue;
+      const a = Math.max(c0[0], c1[0]) + sz / 2 + 1.5, b = Math.min(c0[1], c1[1]) - sz / 2 - 1.5; if (b <= a) continue;
+      const v = a + (b - a) * (0.2 + 0.6 * h2), hh = 1 + 0.7 * h1, p = at(u, v, 0); box(g, p[0], y1, p[2], sx, hh, sz, -rot, [0.72, 0.74, 0.75], [0.62, 0.64, 0.66]);
+      g.quadO(at(u - sx * 0.32, v - sz * 0.32, y1 + hh + 0.03), at(u + sx * 0.32, v - sz * 0.32, y1 + hh + 0.03), at(u + sx * 0.32, v + sz * 0.32, y1 + hh + 0.03), at(u - sx * 0.32, v + sz * 0.32, y1 + hh + 0.03), [0.26, 0.28, 0.3], dn); }
+  }
+  /* the same trees in the winter: elms, ashes and hackberries stand bare in Montréal from November to April (the willows' twigs yellowish). A trunk,
+     limbs fanning up and out, twigs off each: an open lace instead of a closed crown; its colours are its own (noSeason) */
+  function mtBareGeo(kind) {
+    const { AB, aTrunk } = World.api, b = new AB(), R = rng(930 + kind), lo = World.api.LOD && World.api.LOD.tier === 0;
+    const [rT, top, fork, reach, nl, bark, twig] = [[0.026, 0.62, 0.26, 0.36, 7, [0.36, 0.32, 0.29], [0.43, 0.38, 0.35]], [0.022, 0.78, 0.24, 0.2, 7, [0.38, 0.34, 0.3], [0.46, 0.41, 0.36]], [0.034, 0.55, 0.24, 0.36, 7, [0.38, 0.34, 0.27], [0.58, 0.5, 0.3]]][kind];
+    const limb = (p, q, r, col) => { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], L = Math.hypot(...d) || 1, u = d.map(v => v / L), h = Math.hypot(u[0], u[2]) || 1, e1 = [u[2] / h, 0, -u[0] / h], e2 = [u[1] * e1[2], u[2] * e1[0] - u[0] * e1[2], -u[1] * e1[0]], id = [], dk = col.map(v => v * 0.8);
+      for (let k = 0; k < 3; k++) { const c = Math.cos(k / 3 * TAU), s = Math.sin(k / 3 * TAU), n = [0, 1, 2].map(i => e1[i] * c + e2[i] * s); id.push(b.v(p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r, n[0], n[1] + 0.3, n[2], dk)); }
+      const tip = b.v(q[0], q[1], q[2], u[0], u[1], u[2], col), inn = p.map((v, i) => v + d[i] * 0.3); for (let k = 0; k < 3; k++) b.t(id[k], id[(k + 1) % 3], tip, inn); };
+    aTrunk(b, 0, -0.02, 0, rT, top, 4, bark); const a0 = R() * TAU;
+    for (let k = 0; k < nl; k++) { const a = a0 + (k * 0.382 + R() * 0.08) * TAU, f = k / (nl - 1), rr = reach * (0.7 + 0.35 * R()) * (1 - 0.45 * f), y0 = fork + (top - fork) * f * 0.85, y1 = (kind === 2 ? 0.72 : 0.7) + 0.27 * f + 0.05 * R(), p = [0, y0, 0], q = [Math.cos(a) * rr, y1, Math.sin(a) * rr]; limb(p, q, rT * 0.5, bark);
+      for (const sd of lo ? [-1, 1] : [-1, 1, 0]) { const t = 0.35 + 0.3 * R(), m = p.map((v, i) => v + (q[i] - v) * t), a2 = a + sd * (0.55 + 0.4 * R()), r2 = rr * (sd ? 0.75 + 0.3 * R() : 0.55);
+        limb(m, [Math.cos(a2) * r2, y1 + (kind === 2 ? -0.16 : 0.03) + 0.08 * R(), Math.sin(a2) * r2], rT * 0.26, twig); } }
+    const g = b.geometry(); g.attributes.color.noSeason = true; return g;
+  }
+  const MT_FINE = 26;
   const MT_WOODS = 0.5;   // (the chance of a tree in each further 4 m cell of the woods)
   function mtTrees(C) {
     const { root, near } = C, G = MG, R = rng(1967), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const IC = [0, 1, 2].map(k => new K.IChunks(mtTreeGeo(k), mat, 128));   // (128 m chunks: the view from behind the car reaches ~60 m, 256 m ones drew 156k of trees off the picture at 2280 m)
+    const fine = !C.zima && !(World.api.LOD && World.api.LOD.tier === 0), IC = (fine ? [0, 1, 2, 3, 4, 5] : [0, 1, 2]).map(k => new K.IChunks(C.zima ? mtBareGeo(k) : mtTreeGeo(k % 3, k > 2), mat, 128)), icAt = (k, d) => IC[fine && d < MT_FINE ? k + 3 : k];   // (MT_FINE m from the asphalt the finer crowns, not on NIZKA)
+      // (128 m chunks: the view from behind the car reaches ~60 m, 256 m ones drew 156k of trees off the picture at 2280 m)
     const roadM = C.roadMask; let n = 0;
     // the single trees OSM has, each on its own spot, before the scattered ones (which keep off them)
     const Ro = rng(1976);
     for (const [x, z] of C.D.trees || []) {
       const q = near(x, z); if (q.d < 1.5 || C.excluded(x, z, true)) continue;
       const h = 8 + Ro() * 6, tone = 0.85 + 0.3 * Ro(), yaw = Ro() * TAU, now = !C.excluded(x, z);   // (now: nothing put up there since)
-      if (now) { IC[0].add(x, mtGround(x, z) - 0.1, z, yaw, h, h, [tone, tone, tone * 0.95]); mtShadeAt(C, x, z, 0.5 * h + 1.5, MT_SHADE.tree); n++; } C.exclPush(x, z, 4, now ? 0 : 2);
+      if (now) { icAt(0, q.d).add(x, mtGround(x, z) - 0.1, z, yaw, h, h, [tone, tone, tone * 0.95]); mtShadeAt(C, x, z, 0.5 * h + 1.5, MT_SHADE.tree); n++; } C.exclPush(x, z, 4, now ? 0 : 2);
     }
     for (let j = 1; j < G.nz - 1; j += 2) for (let i = 1; i < G.nx - 1; i += 2) {
       const k = j * G.nx + i, kd = G.kind[k]; if (G.wet[k] || kd === 4 || kd === 5 || kd === 7) continue;
@@ -1063,7 +1115,7 @@
       const sd = G.SD[k], sp = sd < 14 && R() < 0.6 ? 2 : R() < 0.12 ? 1 : 0, h = sp === 1 ? 14 + R() * 7 : sp === 2 ? 9 + R() * 5 : 9 + R() * 8;   // (the broad crowns; the narrow ones; willows by the water)
       const tone = 0.85 + 0.3 * R(), col = [tone * (0.95 + 0.1 * R()), tone, tone * (0.9 + 0.1 * R())];
       const yaw = R() * TAU; if (C.excluded(x, z)) continue;
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++;
+      icAt(sp, q.d).add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++;
     }
     // the woods four times as dense (the chosen "gozd 1"): the cells the loop above leaves out, woods only, with their own random
     // numbers, so every tree above stays where it was
@@ -1076,9 +1128,9 @@
       const sd = G.SD[k], sp = sd < 14 && Rw() < 0.6 ? 2 : Rw() < 0.12 ? 1 : 0, h = sp === 1 ? 13 + Rw() * 7 : sp === 2 ? 8 + Rw() * 5 : 7.5 + Rw() * 8;
       const tone = 0.8 + 0.32 * Rw(), col = [tone * (0.95 + 0.1 * Rw()), tone, tone * (0.9 + 0.1 * Rw())];
       const yaw = Rw() * TAU; if (C.excluded(x, z)) continue;
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++; nw++;
+      icAt(sp, q.d).add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++; nw++;
     }
-    const LT = World.rastje ? World.rastje.listje(C.def, IC) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
+    const LT = World.rastje && !C.zima ? World.rastje.listje(C.def, IC) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const ic of IC) ic.addTo(root, true);
     C.out.treeN = n; C.out.woodsN = nw;
     if (C.rastjeTla || LT) C.out.rastje = { moc: World.rastje.MOC, tla: C.rastjeTla, drevesa: LT };
@@ -1389,15 +1441,22 @@
   }
   function mtKraj(C) {
     const { root, near } = C, G = MG, R = rng(2712), lo = World.api && World.api.LOD && World.api.LOD.tier === 0, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), st = C.out.kraj = { kamni: 0, rogoz: 0, cvet: 0 };
-    const Q = MT_KRAJ.quays, inQuay = (x, z, m) => Q.some(q => K.inPoly(q, x, z) || K.polyDist(q, x, z) < m), dry = (x, z) => near(x, z).d > 1.2 && !(C.roadMask && C.roadMask(x, z)), free = (x, z) => dry(x, z) && !C.excluded(x, z);   // (the stones lie on the bank itself: no house stands there, only the wide circles that keep the trees off one)
+    const Q = MT_KRAJ.quays, inQuay = (x, z, m) => Q.some(q => K.inPoly(q, x, z) || K.polyDist(q, x, z) < m), dry = (x, z) => near(x, z).d > 1.2 && !(C.roadMask && C.roadMask(x, z)), free = (x, z) => dry(x, z) && !C.excluded(x, z);
+    // the rowing basin's service road runs 5 m from the water: its coarse mask (4 m cells) kept every stone off the bank, so there the road's
+    // own edge counts (its segments near the circuit, by 16 m cells)
+    const segs = new Map(); for (const [cls, hw, lv, pts] of C.D.roads) { if (lv) continue; const e = (/^(footway|path|cycleway|steps|pedestrian|track)$/.test(cls.split('.')[0]) ? Math.min(hw, 1.1) : hw) + 0.45;
+      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1]; if (Math.min(gAt(G.dT, ax, az), gAt(G.dT, bx, bz), gAt(G.dT, (ax + bx) / 2, (az + bz) / 2)) > 200) continue;
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)), sg = [ax, az, bx - ax, bz - az, e], was = new Set(); for (let q = 0; q <= n; q++) { const cx = Math.floor((ax + (bx - ax) * q / n) / 16), cz = Math.floor((az + (bz - az) * q / n) / 16); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const key = (cx + i) + ',' + (cz + j); if (was.has(key)) continue; was.add(key); let L = segs.get(key); if (!L) segs.set(key, L = []); L.push(sg); } } } }
+    const offRoad = (x, z) => { const L = segs.get(Math.floor(x / 16) + ',' + Math.floor(z / 16)); if (L) for (const [ax, az, dx, dz, e] of L) { const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if ((x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2 < e * e) return false; } return true; };
+    const bank = (x, z) => near(x, z).d > 1.2 && offRoad(x, z);   // (the stones lie on the bank itself: no house stands there, only the wide circles that keep the trees off one)
     const stone = new K.IChunks(mtStoneGeo(), C.matV, 64), reed = new K.IChunks(mtReedGeo(), mat, 64), bloom = new K.IChunks(mtBloomGeo(), C.matV, 64);
     const cattail = (x, z, y) => { const h = 1.5 + 0.9 * R(), k = 0.85 + 0.3 * R(); reed.add(x, y, z, R() * TAU, h * 0.95, h, [k * 1.06, k, k * 0.9]); st.rogoz++; };
     // along the water's outline: q metres from it onto the land (+) or into the water
-    for (const [cl, rings] of C.D.water) for (const ring of rings) { const soft = cl === 'lagoon' || cl === 'pond' || cl === 'lake';
+    for (const [cl, rings] of C.D.water) for (const ring of rings) { const soft = cl === 'lagoon' || cl === 'pond' || cl === 'lake', ok = soft ? free : cl === 'basin' ? bank : dry;
       for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) { const ax = ring[b][0], az = ring[b][1], dx = ring[a][0] - ax, dz = ring[a][1] - az, l = Math.hypot(dx, dz); if (l < 0.3) continue;
         let nx = -dz / l, nz = dx / l; const mid = [ax + dx / 2, az + dz / 2]; if (gAt(G.SD, mid[0] + nx * 3, mid[1] + nz * 3) < gAt(G.SD, mid[0] - nx * 3, mid[1] - nz * 3)) { nx = -nx; nz = -nz; }
         const step = soft ? (lo ? 1.4 : 1.15) : lo ? 1.5 : 1.05; for (let u = R() * step; u < l; u += step) { const x0 = ax + dx * u / l, z0 = az + dz * u / l; if (gAt(G.dT, x0, z0) > MT_KRAJ.r) continue;
-          const put = (q, r) => { const j = (R() - 0.5) * step, x = x0 + nx * q + dx / l * j, z = z0 + nz * q + dz / l * j; return mtKind(x, z) === 4 || inQuay(x, z, 0.6) || K.inPoly(MT_DECK, x, z) || !(soft ? free : dry)(x, z) || Math.abs(gAt(G.SD, x, z) - q) > 1.2 ? null : [x, mtGround(x, z) + r, z]; };
+          const put = (q, r) => { const j = (R() - 0.5) * step, x = x0 + nx * q + dx / l * j, z = z0 + nz * q + dz / l * j; return mtKind(x, z) === 4 || inQuay(x, z, 0.6) || K.inPoly(MT_DECK, x, z) || !ok(x, z) || Math.abs(gAt(G.SD, x, z) - q) > 1.2 ? null : [x, mtGround(x, z) + r, z]; };
           if (soft) { const thick = Math.sin(x0 * 0.09 + Math.sin(z0 * 0.07) * 2) + Math.sin(z0 * 0.13); if (thick < -0.35) continue;
             for (const q of [-0.7 + R() * 0.6, 0.5 + R() * 0.7]) { if (R() < 0.2) continue; const p = put(q, 0); if (p) cattail(p[0], p[2], Math.max(p[1], WL - 0.25)); } continue; }
           for (const q0 of lo ? [0.9, 3.1] : [0.2, 1.6, 2.8, 3.8]) { const q = q0 + (R() - 0.5) * 1.1, p = put(q, -0.12); if (!p || R() < (q0 > 3.5 ? 0.45 : 0.08)) continue;
