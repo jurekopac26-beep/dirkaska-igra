@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { REPO, ROOT, serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
+import { REPO, ROOT, serve, launch, openGame, startTrack, checker, PROGA, SKRITA } from './lib.mjs';
 
 const T = checker('app');
 const srv = await serve();
@@ -128,7 +128,8 @@ try {
     const stamped = stamp() && /js\/sfx\.js\?v=[0-9a-f]{8}/.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'));
     T.check('the copy stamped as on GitHub Pages (tools/stamp.js with GAME_ROOT): its links carry content stamps', stamped);
     try {
-      const { ctx, page, errors } = await openGame(browser, home);
+      // (behind the title the kept hidden track SKRITA, quick to load: the checks measure how soon the saved game starts, not how long a track loads)
+      const { ctx, page, errors } = await openGame(browser, home, { track: SKRITA });
       // the saved game: the saved page's title, whether every file it links is saved too, and the saved files
       const saved = () => page.evaluate(async () => {
         const name = (await caches.keys()).find(k => k.startsWith('apex-racing')); if (!name) return { page: null, complete: false, keys: [] };
