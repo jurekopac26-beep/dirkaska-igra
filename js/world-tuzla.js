@@ -940,10 +940,9 @@
     }
     const t = new THREE.DataTexture(tzGPix, S, S, THREE.RGBAFormat);   // (a DataTexture: a canvas would premultiply the stones' alpha into the other channels; its rows are the picture's v as they are)
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-    /* the ground reads it twice a pixel, half of what its own look costs. Below VISOKA from the nearer of its smaller copies alone instead of a mix of two, and on NIZKA
-       twice, not four times, along the slant (K1169; js/render-ostrina.js does the like for the grass picture) */
+    /* the ground reads it twice a pixel, half of what its own look costs. Below VISOKA from the nearer of its smaller copies alone instead of a mix of two (K1169);
+       the four reads along the slant stay on NIZKA too: with two, a line between sharp and blurred ground ran ahead of the car (K1205) */
     if (tzTier < 2) t.minFilter = THREE.LinearMipmapNearestFilter;
-    if (tzTier < 1) t.anisotropy = 2;
     return t;
   }
   const TZ_GLSL = 'varying vec2 vTzW; varying float vTzD; uniform vec3 uTzAvg; uniform sampler2D uTzT; uniform float uNat; uniform float uPat;\n' + TZ_FN;
