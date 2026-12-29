@@ -66,11 +66,13 @@ try {
     await page.mouse.move(bx[0] + 121, bx[1]); await page.waitForTimeout(400); await page.mouse.up();
     T.check('turning the car: it turns, no ray cast, no shadow pass, no program made', turning && Math.abs(dy) > 0.05 && b.ray === a.ray && b.link === a.link && sh === 0 && steps < 3, JSON.stringify({ a, b, dy, sh, steps, turning })); }
   // a finger's tap on the car itself (the door, the lamp), not only the page's own functions: its choice opens (js/garage-klik.js), a turn just before it or not
-  { await frames(4); await still(); const r = {};
-    for (const [nm, key] of [['door', 'car:door'], ['lamp', 'zarometi']]) {
+  // (the lamp from the car's front: one that the car itself hides takes no tap, js/garage3d.js lampSeen)
+  { await frames(4); await still(); const r = {}, face = async (yaw) => { for (let i = 0; i < 4; i++) { await page.evaluate((yaw) => { const p = Garage3D.camera.position, d = yaw - Math.atan2(p.x, p.z); Garage3D._dbg.user.yaw = Math.atan2(Math.sin(d), Math.cos(d)); }, yaw); await frames(2); } await frames(4); await still(); };
+    await face(-1.2); r.hidden = await page.evaluate(() => { let n = 0; for (let y = 200; y < 600; y += 8) for (let x = 8; x < 404; x += 8) { const h = Garage3D.pick(x, y); if (h && (h.key === 'zarometi' || h.el === 'zarometi')) n++; } return n; });
+    for (const [nm, key] of [['door', 'car:door'], ['lamp', 'zarometi']]) { await face(nm === 'lamp' ? 0.8 : 0.12);
       const at = await page.evaluate((key) => { const b = document.getElementById('g-gl').getBoundingClientRect(); for (let y = 270; y < 440; y += 8) for (let x = 40; x < 380; x += 8) { const hit = (dx, dy) => { const h = Garage3D.pick(x + dx, y + dy); return h && (h.key === key || h.el === key); }; if (hit(0, 0) && hit(6, 0) && hit(-6, 0)) return [b.left + x, b.top + y]; } return null; }, key);
       if (at) await page.mouse.click(at[0], at[1]); await frames(3); r[nm] = await page.evaluate(() => GarageKlik.M.st.el); await page.evaluate(() => GarageKlik.back()); await frames(4); await still(); }
-    T.check('a finger\'s tap on the car: the door opens the doors\' choice, a head lamp the lamps\'', r.door === 'vrata' && r.lamp === 'zarometi', JSON.stringify(r)); }
+    T.check('a finger\'s tap on the car: the door opens the doors\' choice, a head lamp the lamps\', none from behind', r.door === 'vrata' && r.lamp === 'zarometi' && r.hidden === 0, JSON.stringify(r)); }
   // (24. 12. 2026: up to 10 minutes for a hologram, not 900 frames: on a slow GitHub machine 25 of its 28 pictures were there by then, five minutes; here under a minute)
   // the car changed just before the turn: the hologram's and the maquettes' cars wait for the turn's end too
   { const r = await page.evaluate(() => new Promise(res => { const g = __garage, u = Garage3D._dbg.user; g.openMenu({ el: 'gume', key: null, car: true });

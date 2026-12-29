@@ -100,6 +100,13 @@ await page.evaluate(async () => { GarageKlik.back(); __garage.hold = false; __ga
   const up = cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }), [ms] = await Promise.all([still, up]), r = await st();
   T.check('a short tap on a page that stands still for a second counts', ms >= 900 && r.st === 'del' && r.el === el, J({ ms, el, r })); }
 
+// The camera at rest stands as far as the car is long and high with its lids shut, also where the car is measured with them open (after a level or a
+// part fitted under an open bonnet; it used to stay too far away), and once they are shut the car is measured again.
+{ const r = await page.evaluate(async () => { const G = Garage3D, o = {}, far = async () => { GarageKlik.back(); GarageKlik.M.kam(0); await __adv(0.25); return +G._dbg.rest.v.dist.toFixed(3); }; await __until(() => !G.busy && !G.moving && G.cur.hgrid, 80, 0.25); o.shut = await far();
+    for (const n of ['doorL', 'doorR', 'hood', 'trunk']) G.openPart(n); await __adv(1.5); o.lids = Object.keys(G.openAll); G.cur.hgrid = G.cur.lpG = null; G.box('car'); o.lid = G.cur.hgrid.lid; o.open = await far();
+    G.openPart(null); await __until(() => !Object.keys(G.openAll).length && G.cur.hgrid && !G.cur.hgrid.lid, 80, 0.25); o.again = !!G.cur.hgrid && !G.cur.hgrid.lid; o.after = await far(); return o; });
+  T.check('a car measured with its lids open: the camera at rest does not stand further away', r.lids.length > 2 && r.lid && r.again && Math.abs(r.open - r.shut) < 0.03 && Math.abs(r.after - r.shut) < 0.03, J(r)); }
+
 // The same once more with parts out of the shop (a finger on the wing used to outline the kit's sills, splitter and diffuser too): a wing beside
 // a kit, the dearest kit, which brings a wing of its own, and a wing alone, whose grip brings the game's plain kit with a lip on the lid.
 for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [['krilo', [1, 0]], ['aero', [2, 0]]], 'deli:krilo,spoiler'], ['levs with the kit that has a wing', [['krilo', null], ['aero', [3, 0]]], 'aero:krilo,spoiler'], ['levs with a wing alone', [['aero', null], ['krilo', [2, 1]]], 'deli:krilo,spoiler']]) {
