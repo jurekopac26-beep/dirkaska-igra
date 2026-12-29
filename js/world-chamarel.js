@@ -827,9 +827,9 @@
     '  vec3 caP = vec3( vUv.x * 10.0, vPkY, vUv.y * -10.0 ); caN = normalize( caN + 3.0 * normalize( cross( dFdx( caP ), dFdy( caP ) ) ) );',
     '  #endif',
     '  float caT = step( 0.25, vCaL.y ) * step( 1.01, vSteep ) * step( vSteep, 1.11 ), caV = 0.6 * caF + 0.4 * caM; vec3 caC;',
+    '  vec2 caA = mix( mix( vec2( vUv.x * ' + k + ', vPkY * ' + y + ' ), vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' ), step( abs( caN.z ), abs( caN.x ) ) ), vUv * ' + k + ' + 0.61, step( 0.58, caN.y ) );',   // (the side it is laid on from: mixed, not chosen, or the points along the conditions' edges take their mip from a neighbour that never chose)
     '  if ( vCaL.y > 0.75 ) { caC = texture2D( caMat, vec2( vCaL.x, vPkY * 1.15 ) / ' + MESH.toFixed(1) + ', -0.6 ).rgb * 1.7; caK = smoothstep( 0.2, 0.75, caK ); }',
     '  else {',
-    '    vec2 caA = caN.y > 0.58 ? vUv * ' + k + ' + 0.61 : abs( caN.x ) > abs( caN.z ) ? vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' ) : vec2( vUv.x * ' + k + ', vPkY * ' + y + ' );',
     '    if ( caT > 0.0 ) { caC = texture2D( caCols, vec2( vCaL.x / ' + COLS.toFixed(1) + ', vPkY * ' + y + ' ), -0.6 ).rgb * 0.97; caK = smoothstep( 0.2, 0.75, caK ); }',
     '    else { caC = texture2D( caRock, caA, -0.6 ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }',
     '    float caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 );',
