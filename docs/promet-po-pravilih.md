@@ -60,9 +60,10 @@ avtobus v klanec ne dasta več od svoje moči (na Los Caracoles vlačilec v klan
 | Najmanjši razmik (m) | 15,6 → 7,6 | 6,9 → 5,8 | 6,5 → 4,1 | 5,9 → 4,3 | 7,2 → 7,9 |
 | Trki vozil med seboj | 0 | 0 | 0 | 0 | 0 |
 
-Vseh 61 prog s prometom, 75 s: vozil 2651 prej in zdaj, trkov 0, korakov z zaviranjem nad 4 m/s² 321 → 0, med vožnjo v koloni na
+Vseh 44 prog s kolonami, 75 s: vozil 1872 prej in zdaj, trkov 0, korakov z zaviranjem nad 4 m/s² 288 → 0, med vožnjo v koloni na
 srednji progi 2 → 43 %. Korak dirke traja ~0,8 prejšnjega časa. V dvoboju avtopilot prehiti 4–10 vozil (3–4 iz kolon) in jih skupaj ne
-zadene večkrat kot prej. Posnetek prometa ne shrani in po spletu se ne pošilja (vsak telefon ga sestavi iz istega semena), kot prej.
+zadene večkrat kot prej. Beg pred policijo ni težji: na petih progah avtopilot uide 77 → 85-krat od 146 (Vaoala 15 → 23 od 24).
+Posnetek prometa ne shrani in po spletu se ne pošilja (vsak telefon ga sestavi iz istega semena), kot prej.
 
 **Popravljeno zraven.** Avtobus je na dveh postajah tik skupaj (Ella) obstal; zdaj sta to ena postaja. S postaje spelje, ko za njim ni
 nikogar blizu. Nihče ne začne dirke med kolesarji. Vozilo, ki pride znova na začetek ceste, tam ne zavira več sunkovito.
@@ -71,6 +72,7 @@ nikogar blizu. Nihče ne začne dirke med kolesarji. Vozilo, ki pride znova na z
 - Vozila se na navadni cesti med seboj ne prehitevajo: luknje v koloni in na nasprotnem pasu rabi dirkač, vozilo, ki bi mu prišlo nasproti
   na njegovem pasu, je za dirko tveganje, pregleda pa je na teh cestah večinoma premalo (vir 7: 168 m že pri 56 km/h).
 - Bathurst v neskončni vožnji: samo navade voznikov. Menjave pasov in nenadna zaviranja (`_whim`) so kot prej, dodanih kolon ni.
+- Zamrznjene testne proge (`test: true`, 17 prog) in dirke s `promet: false` (testi policije in vleke): promet kot prej, do bita enak.
 
 **Viri.** Seja dokumentov samih ni mogla odpreti (omrežje), vrednosti so iz izvlečkov iskalnika. Kar tu ni navedeno, je OCENA: deleži in
 dolžine kolon, navade posameznih voznikov, nihanje hitrosti in lege, meje sunka, moč avtobusa in manjšega tovornjaka.
