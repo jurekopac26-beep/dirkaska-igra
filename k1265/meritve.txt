@@ -1,0 +1,27 @@
+K1265: pregled K1247 (Medeu, VISOKA). osnova 9dc0e7dc5, pregledano ca33f783f, s popravkom 4c08df099. 22 avtov, SwiftShader.
+"tekmeci blizu" = 21 tekmecev tik pred kamero.
+
+OGLISCA / KLICI, VISOKA, s popravkom, vsa proga na 20 m
+  suho                 1120 m 999k/292, 1240 m 981k/278, 1060 m 901k/274, 1040 m 842k/255, 1280 m 820k/239; drugje najvec 751k (4400 m); klicev najvec 317 (1080 m)
+  suho, tekmeci blizu  1120 m 1044k/341, 1240 m 1019k/326; drugje najvec 825k (4360 m); klicev najvec 367 (1080 m)
+  dez, tekmeci blizu (na 60 m)  najvec 798k/342 (4320 m); klicev najvec 358 (4260 m)
+  zima, tekmeci blizu (na 100 m in okrog vrha)  najvec 1041k/338 (1120 m); klicev najvec 363 (1080 m)
+  osnova: do 1932k/463, s tekmeci blizu do 1973k/514
+OGLISCA / KLICI, suho, tekmeci blizu, na 60 m: osnova | veja
+  SREDNJA  1291k/345 | 1291k/345 (1140 m), klicev 377 | 377 (1080 m)
+  NIZKA    898k/259 | 898k/259 (1140 m)
+
+CAS SLIKE, osnova -> veja, 15 izmenicnih parov, mediana razmerij, 1100 | 1500 | 2700 | 4300 m
+  VISOKA suho  -17,2 | -12,7 | -15,0 | -21,8 %
+  VISOKA dez   -11,2 | -15,0 |  -7,9 | -10,0 %
+  VISOKA zima  -14,0 | -12,7 | -17,5 | -13,0 %
+  SREDNJA suho  -3,6 |  +2,0 |  -4,7 |  +5,5 %   (narise enako, razlika je sum)
+  NIZKA suho    -0,2 |  +0,2 |  -8,8 |  +4,0 %   (narise enako, razlika je sum)
+  NIZKA + cenejse sence  -0,8 | -0,4 | -1,7 | -0,8 %
+  Nobena ni nad +8 %, zato 40 parov ni bilo treba.
+
+PRESKOKI OBLIK, VISOKA suho, 140 leg (1000-1300, 2550-2850, 4200-4440 m), meje razdalj premaknjene za 1,2 m:
+  delez pik, ki se vidno spremenijo: mediana 0 %, najvec 0,22 % (4386 m); pri mejah osnove najvec 0,10 %
+
+TESTI na popravljeni kodi: test:related 5/5, vzmetenje medeu:makadam 37/37, stamp --check OK.
+SLIKE: VISOKA in NIZKA s cenejsimi sencami na popravljeni kodi; SREDNJA in NIZKA na ca33f783f (popravek velja samo za VISOKO). 0 napak strani in 0 napak WebGL, tudi v prisiljenem WebGL 1.
