@@ -1,0 +1,116 @@
+/* Promet vozi kot v resnici (naročilo uporabnika 29. 12.: »Naredi da vozila v prometu vozijo bolj podobno kot v resnici. Ponekod naj vec
+   avtov vozi za enem pocasnejsem avtom.«). Naložena je pred js/core.js (index.html); stran brez te datoteke ima promet kot prej (jedro:
+   PV, varovalka typeof). Dirka brez prometa ne kliče ničesar; kolesarji, pešci, policija in trki so v jedru in ostanejo, kot so bili.
+
+   Kolone: ob začetku je DELEZ vozil vsake smeri v kolonah (počasnejše vozilo, za njim 2 do 6 vozil), druga vozijo sama, vmes je prosta
+   cesta. Vozil je toliko kot prej, samo drugače so razporejena. Nove kolone nastanejo same, ko hitrejši dohiti počasnejšega.
+   Vozniki: vsak ima svoje navade (voznik): razmik, pospeševanje, zaviranje, hitrost v ovinku, odziv, speljevanje, lega na pasu.
+   Vožnja (pospesek): model pametnega voznika (IDM), manjša od proste in sledilne vrednosti, zato v koloni ostane razmik s0 + T * v;
+   sprednjega vozi z zamudo tr, noga ima omejen sunek (NOGA), zato gre val zaviranja z zavornimi lučmi skozi kolono. Kdor je stal, spelje
+   šele sp s za tem, ko se prostor pred njim odpre. Težka vozila v klanec ne dajo več od svoje moči. Pred ovinkom upočasni vnaprej
+   (pogled). Med seboj na navadni cesti ne prehitevajo (docs/promet-po-pravilih.md: zakaj ne).
+   Naključja so iz svojega niza (tf.RV) in samo ob nastanku: isto seme je isti promet, drugi nizi (vrste, barve, ljudje, kolesarji) pa
+   ostanejo enaki. Vrednosti z virom so v docs/promet-po-pravilih.md, druge so OCENA. */
+var PROMET_VOZNJA = (function () {
+  var DELEZ = 0.6;                         // delež vozil vsake smeri, ki so ob začetku v kolonah
+  var ZA = [0.30, 0.58, 0.78, 0.92, 1];    // za prvim 2, 3, 4, 5 ali 6 vozil (seštete verjetnosti)
+  var POCASEN = 0.8;                       // avto ali kombi na čelu kolone: počasen voznik, delež svoje hitrosti
+  var TG = 1;                              // s: tako daleč naprej gleda ovinke in v tem času ujame njihovo hitrost
+  var N = 12;                              // pogled na cesto vsak 12. korak (10-krat na sekundo)
+  var REP = 6, DALEC = 5;                  // za prvim v koloni jih je največ REP; naslednji ostane DALEC s zadaj (luknja, v katero gre lahko dirkač)
+  var KOT = 0.007;                         // kotalni upor težkih vozil (delež teže)
+  var MOC = { 2: 13, 5: 7.5, 6: 12 };      // W/kg na kolesih: avtobus, vlačilec (120 kg/kW brez izgub), manjši tovornjak
+  var NOGA = { zavre: 2.5, nujno: 4, popusti: 5, pospesi: 1.6 };   // m/s^3: kako hitro se spreminja pospešek (nujno: več na vsak m/s^2 potrebnega zaviranja)
+  var PI2 = 2 * Math.PI;
+
+  // navade voznika vozila v (K: številke njegove vrste, jedro TFK)
+  function voznik(tf, v, K) {
+    var R = tf.RV, tez = v.kind === 2, tri = (R() + R()) / 2;
+    v.vo = {
+      T: 0.8 + 1.4 * tri + (tez ? 0.2 : 0),          // s: razmik v vožnji (največ jih je okrog 1,5 s)
+      s0: tez ? 3 + R() : 2 + 1.5 * R(),             // m: razmik na mestu
+      kA: 0.8 + 0.4 * R(),                           // delež pospeška svoje vrste
+      b: K.dec * (0.65 + 0.3 * R()),                 // m/s^2: prijetno zaviranje
+      kV: 0.95 + 0.15 * R(),                         // hitrost v ovinku glede na hitrost ceste
+      tr: 0.5 + 0.5 * R(),                           // s: zamuda, s katero vidi hitrost sprednjega
+      sp: 0.3 + 0.6 * R(),                           // s: odziv pri speljevanju
+      d0: (R() - 0.5) * 0.3,                         // m: njegova lega na pasu
+      f1: PI2 * R(), f2: PI2 * R(), f3: PI2 * R(),   // nihanje: hitrost in razmik (16-32 s), lega (7-13 s in 3,5-6 s)
+      q1: PI2 / (16 + 16 * R()), q2: PI2 / (7 + 6 * R()), q3: PI2 / (3.5 + 2.5 * R()),
+      kW: MOC[v.p] || 0,
+      n: 0, vp: 0, wv: 1, Tn: 0, od: 0, gr: 0,       // zadnji pogled: hitrost ceste, nihanje, razmik zdaj, odmik na pasu, klanec
+      za: null, vl: 0, cs: 0, mk: 0                  // za kom vozi, njegova hitrost z zamudo, čas do speljevanja, mesto v koloni (0: sam ali prvi)
+    };
+    v.vo.Tn = v.vo.T;
+  }
+  // pogled na cesto: hitrost ceste od zadka do TG s naprej, klanec, nihanje, mesto v koloni
+  function pogled(tf, a, o) {
+    var T = tf.T, h = a.len / 2, i, i0, i1, n, w, kz;
+    o.vp = Math.min(tf.vM, o.kV * Math.min(tf._vpAt(a, a.s - a.dir * h), tf._vpAt(a, a.s), tf._vpAt(a, a.s + a.dir * (h + a.v * TG))));
+    if (o.kW) { n = Math.max(1, Math.round(12 / T.ds)); i = T.idx(a.s); i0 = Math.max(0, i - n); i1 = Math.min(T.N - 1, i + n);
+      o.gr = 9.81 * ((T.hy[i1] - T.hy[i0]) / ((i1 - i0) * T.ds) * a.dir + KOT); }
+    n = o.za ? o.za.vo.mk : -1; o.mk = n < 0 || n >= REP || a.gap > 3 * Math.max(a.v, 2) ? 0 : n + 1;
+    w = Math.sin(tf.t * o.q1 + o.f1); o.wv = 1 + 0.03 * w;
+    o.Tn += Math.max(-0.02, Math.min(0.01, (n >= REP ? DALEC : o.T * (1 - 0.12 * w)) - o.Tn));   // (razmik spremeni počasi, brez zaviranja)
+    kz = Math.max(0.25, Math.min(1, (T.wS(a.s) - 2.75) / 1.5));   // (na ozki cesti niha manj)
+    o.od = kz * (o.d0 + 0.07 * Math.sin(tf.t * o.q2 + o.f2) + 0.05 * Math.sin(tf.t * o.q3 + o.f3));
+  }
+  // pospešek vozila a (m/s^2) v tem koraku: gap, lv, lead, still, onc iz jedra (_drive: razmik in hitrost tistega spredaj, kdo je, ali
+  // stoji, ali prihaja naproti), vM: najvišja hitrost na ozkem mestu
+  function pospesek(tf, a, K, dt, gap, lv, lead, still, onc, vM) {
+    var o = a.vo, v = a.v, p = a.acc, A = K.acc * o.kA, lim = K.dec, nuj = 0, z = 0, vz, r, acc, x, lp, dv, s0;
+    if (--o.n <= 0) { o.n = o.n < 0 ? 1 + a.id % N : N; pogled(tf, a, o); }   // (prvi pogled takoj, potem vsako vozilo ob svojem koraku)
+    vz = Math.max(0.5, Math.min(a.v0 * o.wv, o.vp, vM)); r = v / vz;
+    if (r <= 1) { r *= r; acc = A * (1 - r * r); } else acc = Math.max(-o.b, (vz - v) / TG);
+    if (o.kW) { x = o.kW / Math.max(3, v) - o.gr; if (x < acc) acc = x; }
+    if (gap < 1e8) {
+      lp = lv;
+      if (lead && lead.vo && !still) { if (o.za !== lead) { o.za = lead; o.vl = lv; } else o.vl += (lv - o.vl) * Math.min(1, dt / o.tr); lp = o.vl; } else o.za = null;
+      s0 = still || (lead && lead.stopT > 0) ? 6 : lead && (lead.vo || lead.m) ? o.s0 : 2.5;   // (za stoječim ~6 m: prostor, da ga obvozi)
+      dv = v - lp; z = (s0 + Math.max(0, v * o.Tn + v * dv / (2 * Math.sqrt(A * o.b)))) / Math.max(0.3, gap);
+      x = A * (1 - z * z); if (x < acc) acc = x;
+      dv = v - lv; if (dv > 0 && !onc) { nuj = dv * dv / (2 * Math.max(0.3, gap - 1)); lim = Math.max(lim, Math.min(9, 1.2 * nuj)); }
+    } else o.za = null;
+    acc = Math.max(-lim, Math.min(A, acc));
+    if (acc < p) acc = Math.max(acc, p - (NOGA.zavre + NOGA.nujno * nuj) * dt);
+    else { if (v < 0.1 && p < 0) p = 0; acc = Math.min(acc, p + (p < 0 ? NOGA.popusti : NOGA.pospesi) * dt); }
+    // stoji: spelje šele sp s za tem, ko se prostor pred njim odpre (v koloni eden za drugim)
+    if (v < 0.1) { if (z > 0.9) o.cs = o.sp; else if (o.cs > 0) o.cs -= dt; if (o.cs > 0 && acc > 0) acc = 0; } else if (v > 1) o.cs = 0;
+    return acc;
+  }
+
+  // vozila smeri dir (v tf.veh od n0 naprej, na cesti od a do a + L) razporedi v kolone in posamezna vozila
+  function kolone(tf, dir, n0, a, L) {
+    var R = tf.RV, po = tf.veh.slice(n0), n = po.length, enote = [], B, f, i, j, k, u, x, V, U, w, W, S, prej;
+    if (n < 4) return;
+    po.sort(function (x, y) { return x.v0 - y.v0 || x.id - y.id; });   // (od najpočasnejšega)
+    for (B = Math.max(3, Math.round(n * DELEZ)); B >= 3; B -= f + 1) {
+      u = R(); for (f = 2; u >= ZA[f - 2]; f++); f = Math.min(f, B - 1);
+      // na čelu najpočasnejše (tovornjak, avtobus), včasih počasen avto ali kombi; nikoli motor
+      u = R() < 0.3; for (i = 0; i < po.length && (po[i].kind === 3 || (u && po[i].kind === 2)); i++);
+      if (i === po.length) for (i = 0; i < po.length - 1 && po[i].kind === 3; i++);
+      V = po.splice(i, 1)[0]; if (V.kind !== 2) V.v0 *= POCASEN; V.vo.kV *= 0.92;
+      U = [V]; for (k = 0; k < f; k++) { for (i = 0; i < po.length && po[i].v0 < V.v0 * 1.04; i++); if (i < po.length) U.push(po.splice(i + Math.floor(R() * (po.length - i)), 1)[0]); }   // (za njim samo hitrejši)
+      if (U.length > 2) for (k = 0; k < U.length; k++) { U[k].kol = V; U[k].ln = V.ln; }
+      else { for (k = 1; k < U.length; k++) po.push(U[k]); U.length = 1; po.sort(function (x, y) { return x.v0 - y.v0 || x.id - y.id; }); }
+      enote.push(U);
+    }
+    for (i = 0; i < po.length; i++) enote.push([po[i]]);
+    for (i = enote.length - 1; i > 0; i--) { j = Math.floor(R() * (i + 1)); U = enote[i]; enote[i] = enote[j]; enote[j] = U; }
+    if (dir > 0) { for (i = 0; i < enote.length && !enote[i][0].kol; i++); if (i > 1 && i < enote.length) { j = R() < 0.5 ? 0 : 1; U = enote[i]; enote[i] = enote[j]; enote[j] = U; } }   // (v smeri dirke je kolona med prvima dvema: da jo dohiti tudi na kratki progi)
+    // razmiki v koloni (vsak po svoji navadi), prosta cesta med enotami: naključni deleži
+    S = 0; W = 0; w = [];
+    for (i = 0; i <= enote.length; i++) { W += w[i] = i && i < enote.length ? 0.5 + 1.3 * R() : 0.1 + 0.5 * R(); if (i === enote.length) break;
+      U = enote[i]; U.L = 0; U.g = [0]; for (k = 1; k < U.length; k++) { x = U[k].vo; U.g[k] = (U[k - 1].len + U[k].len) / 2 + x.s0 + x.T * U[0].v0 * (0.9 + 0.3 * R()); U.L += U.g[k]; } S += U.L; }
+    tf.veh.length = n0; u = Math.max(0, L - S) / W; x = a;
+    for (i = 0; i < enote.length; i++) { U = enote[i]; x += u * w[i]; prej = dir > 0 ? x + U.L : x;
+      for (k = 0; k < U.length; k++) { V = U[k]; V.s = prej -= dir * U.g[k]; V.d = V.dT = tf._lane(V); V.v = Math.min(U[0].v0 * 0.97, tf._vpAt(V)); tf._pose(V, 0); tf.veh.push(V); }   // (v tf.veh prvi pred drugimi: v tem vrstnem redu tudi znova pridejo na cesto)
+      x += U.L; }
+  }
+  // najmanjša razdalja (m, od sredine do sredine), s katero pride v na začetek ceste za vozilom o: iste kolone po svojem razmiku, drugače 45 m
+  function vstop(v, o) { return v.kol && v.kol === o.kol ? (v.len + o.len) / 2 + v.vo.s0 + v.vo.T * o.v + 1 : 45; }
+  // vozilo je postavljeno drugam (nazaj na začetek ceste, v okno neskončne vožnje)
+  function znova(v) { var o = v.vo; if (!o) return; o.n = 0; o.za = null; o.cs = 0; o.mk = 0; o.Tn = o.T; v.acc = 0; if (v.kol && v.kol !== v && !v.kol.off) v.v = Math.min(v.v, v.kol.v + 1); }
+
+  return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, vstop: vstop, znova: znova };
+})();
