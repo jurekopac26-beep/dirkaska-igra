@@ -119,7 +119,7 @@
   const rimske = ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII'];
 
   /* ---- the tracks ---- */
-  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden;
+  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden && !d.izbris;   // (izbris: about to be deleted, Core.IZBRIS)
   // the kind: 'tt' a time trial, 'cesta' an open road, 'krog' a circuit
   const vrsta = (d) => d.timeTrial ? 'tt' : d.open ? 'cesta' : 'krog';
   // the laps of a circuit of `L` km in stage `s` (KROGI)
@@ -351,7 +351,7 @@
     { id: 'o-asia', name: 'Asia Cup', ai: 0, tracks: ['medeu', 'hakone', 'tianmen', 'mapileng', 'isuna', 'ella', 'killar'] },
     { id: 'o-oceania', name: 'Oceania Cup', ai: 0, tracks: ['koror', 'savusavu', 'vaoala'] },
     { id: 'o-america', name: 'Americas Cup', ai: 0.2, tracks: ['pikes', 'caracoles', 'cusco', 'rastro', 'portobelo', 'ujarras', 'canaries'] },
-    { id: 'o-africa', name: 'Africa Cup', ai: 0.2, tracks: ['chapman', 'kanaba', 'ngorongoro', 'isalo', 'chamarel', 'santoantao', 'ghoufi', 'giza'] },
+    { id: 'o-africa', name: 'Africa Cup', ai: 0.2, tracks: ['chapman', 'kanaba', 'ngorongoro', 'isalo', 'chamarel', 'santoantao', 'ghoufi', 'eljem'] },
   ];
   const CESTA_POKALI = CESTA_CELINE.concat([{ id: 'o-world', name: 'World Cup', svet: true, need: CESTA_CELINE.map(c => c.id), tracks: [].concat(...CESTA_CELINE.map(c => c.tracks)) }]);
   const CESTA_PROGE = [...new Set([].concat(...CESTA_POKALI.map(c => c.tracks)))];
@@ -427,7 +427,7 @@
 
   // OPEN ROADS: the same shape as CIRCUIT's (krogPot), its cups only (kat 'open'); a track not in the game (or frozen) left out
   function cestaPot(T, L) {
-    const byId = new Map(T.filter(d => !d.test && !d.pending).map(d => [d.id, d]));
+    const byId = new Map(T.filter(d => !d.test && !d.pending && !d.izbris).map(d => [d.id, d]));
     const pokali = CESTA_POKALI.map(c => {
       // 17. 12.: an open road (def.open) one run from start to finish; a closed one (Nürburg, Hakone, Livorno) 3–7 min by pokalKrogi; World 1
       const tr = c.tracks.filter(id => byId.has(id)), W = !!c.svet, krogi = tr.map(id => W || byId.get(id).open ? 1 : pokalKrogi(L.get(id), KROG_HITROST.def / 60, false));
@@ -477,6 +477,26 @@
     const c = isObj(car) ? car : {}, p = cistaPot(c.pot); if (!Number.isInteger(i) || i < 0 || i >= SOLA.length || !(place >= 1 && place <= 4)) return c;
     const v = SOLA_PLACE[(place | 0) - 1]; if (!(num(p.sola[i]) >= v)) p.sola[i] = v;
     return Object.assign({}, c, { pot: p });
+  }
+  // the single events whose track was replaced when the tracks to be deleted left the career (uporabnik 29. 12. 2026, vprašanje 811 → A; the
+  // last three: the longer stage 5 of the same day): the old event's id → the new one's. The old one's best place counts at the new one (its
+  // stars stay, no coins again), only while the path P has the new event and not the old one; the old id is kept in the save too
+  const ZAMENJANI = { 'e4-dvoboj-giza': 'e4-dvoboj-caracoles', 'e4-kronometer-caracoles': 'e4-kronometer-tapini', 'e5-dirka-koror': 'e5-dirka-portobelo',
+    'e5-dvoboj-killar': 'e5-dvoboj-eljem', 'e5-kronometer-rastro': 'e5-kronometer-tianmen', 'e5-dirka-izoard': 'e5-dirka-sacalobra', 'e5-kronometer-kotor': 'e5-kronometer-kanaba' };
+  function zamenjane(p, P) {
+    const o = Object.assign({}, p, { pokali: Object.assign({}, p.pokali) });
+    for (const k in ZAMENJANI) { const v = o.pokali[k], n = ZAMENJANI[k]; if (v && !cupOf(P, k) && cupOf(P, n) && !(o.pokali[n] <= v)) o.pokali[n] = v; }
+    return o;
+  }
+  // the saved rounds of a cup whose tracks changed that day: those on its old tracks fall away (a track about to be deleted or gone from
+  // the game, or one of STARI_POKALI), the rest goes on as long as it is the cup's order; a cup with nothing gone: the rounds as they are
+  const STARI_POKALI = { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'] };
+  function krogiZdaj(rounds, cup, tracks) {
+    const old = STARI_POKALI[cup.id] || [], ni = (id) => { const d = tracks.find(t => t.id === id); return !d || !!d.izbris; };
+    const stran = (r) => isObj(r) && typeof r.track === 'string' && !cup.tracks.includes(r.track) && (old.includes(r.track) || ni(r.track));
+    if (!rounds.some(stran)) return rounds;
+    const o = rounds.filter(r => !stran(r)), i = o.findIndex((r, k) => !isObj(r) || r.track !== cup.tracks[k]);
+    return i < 0 ? o : o.slice(0, i);
   }
   function cistaPot(p) {
     if (!isObj(p)) return novaPot();
@@ -643,7 +663,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

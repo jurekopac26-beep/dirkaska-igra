@@ -411,6 +411,34 @@ function velikost(Q, st, i) {
   check('migrate and novo only read the save (frozen)', !(fz instanceof Error) && fz.pot.stopnja === 2 && !(nv instanceof Error) && nv.money === 1 && nv.v === 2, String(fz) + ' ' + String(nv));
 }
 
+/* ---- the saves of before the 36 deleted tracks (29. 12. 2026): the replaced events' stars and a championship's rounds ---- */
+{
+  const Z = Object.entries(K.ZAMENJANI);
+  const stari = { 'e4-dvoboj-giza': 1, 'e4-kronometer-caracoles': 2, 'e5-dirka-koror': 1, 'e5-dvoboj-killar': 1, 'e5-kronometer-rastro': 3, 'e5-dirka-izoard': 2, 'e5-kronometer-kotor': 1 };
+  const nalozi = (pokali) => { const x = K.migrate(freeze({ v: 2, money: 5, pot: { stopnja: 3, pokali } })); return Object.assign(x, { pot: K.zamenjane(freeze(x.pot), P) }); };
+  const c = nalozi(stari), zv = (x) => P.vse.reduce((z, e) => z + K.zvezdice(e, x.pot.pokali[e.id] || 0), 0);
+  const zvStari = Z.reduce((z, [a, b]) => z + K.zvezdice(cupIn(P, b), stari[a]), 0);
+  check('the seven replaced events: the old id in no path, the new one in it, of the same stage and kind', Z.length === 7 && Z.every(([a, b]) => !cupIn(P, a) && !!cupIn(P, b) && a.split('-').slice(0, 2).join() === b.split('-').slice(0, 2).join()), J(Z));
+  check('an old career keeps their stars (3 + 2 + 3 + 3 + 1 + 2 + 3) at the new events, the old places kept, the money and the stage too', zvStari === 17 && zv(c) === 17 && c.money === 5 && c.pot.stopnja === 3
+    && Z.every(([a, b]) => c.pot.pokali[a] === stari[a] && c.pot.pokali[b] === stari[a]), zv(c) + ' ' + J(c.pot.pokali));
+  const m = nalozi({ 'e4-dvoboj-giza': 2, 'e4-dvoboj-caracoles': 1, 'e5-dirka-koror': 1, 'e5-dirka-portobelo': 3 });
+  check('the better of the two places counts; cleaned again: the same', m.pot.pokali['e4-dvoboj-caracoles'] === 1 && m.pot.pokali['e5-dirka-portobelo'] === 1 && J(nalozi(m.pot.pokali).pot) === J(m.pot), J(m.pot.pokali));
+  check('a path that has the old event itself: its place counts only there', !K.zamenjane({ pokali: { 'e5-dirka-koror': 1 } }, { vse: [{ id: 'e5-dirka-koror' }, { id: 'e5-dirka-portobelo' }] }).pokali['e5-dirka-portobelo']);
+  // a cup whose tracks were replaced keeps its id, so also its place: every old cup with one of the deleted tracks
+  const cupZ = (id) => cupIn(P, id) || P.cesta.vse.find(c => c.id === id), cups = nalozi({ 's4-dolge': 1, 'o-africa': 1, 'o-world': 2 }).pot.pokali;
+  check('a cup with a replaced track is the same cup: its place kept', ['s4-dolge', 'o-africa', 'o-world'].every(id => cupZ(id) && cups[id] >= 1), J(cups));
+  const same = K.poPokalu(c, 'e4-dvoboj-caracoles', 1, P), more = K.poPokalu(c, 'e4-kronometer-tapini', 1, P);
+  check('the new event won again: nothing paid for the stars it has; a better place: the difference alone', !same.nagrade.some(n => n.id.startsWith('pokal:')) && same.zvezdice.prej === 3 && more.zvezdice.prej === 2 && more.zvezdice.zdaj === 3
+    && more.nagrade.filter(n => n.id.startsWith('pokal:')).length === 1, J([same.nagrade, more.nagrade]));
+  // a championship under way: the rounds on the tracks of the new cup, in its order; nothing deleted: as they are
+  const po = (ids, cup) => K.krogiZdaj(freeze(ids.map(track => ({ track }))), cup, C.TRACKS).map(r => r.track).join();
+  const [dom, sup] = ['domaci', 'superstars'].map(id => C.CHAMPS.find(c => c.id === id)), dolge = cupZ('s4-dolge'), afr = cupZ('o-africa');
+  const kr = [[['jezero', 'gora'], dom, ''], [['jezero'], dom, ''], [['gozd', 'toskana', 'grom'], sup, ''], [['gozd'], sup, ''], [['giza', 'caracoles'], dolge, 'caracoles'], [['caracoles', 'livorno'], dolge, 'caracoles,livorno'],
+    [afr.tracks.slice(0, -1).concat('giza'), afr, afr.tracks.slice(0, -1).join()], [['sosnova', 'kildare'], dom, 'sosnova,kildare'], [['spa'], sup, 'spa']];
+  const nk = kr.filter(([ids, cup, want]) => po(ids, cup) !== want).map(([ids, cup]) => ids.join() + ' → ' + po(ids, cup));
+  check('a championship under way: the rounds of the deleted tracks dropped, the others in the new cup\'s order, wrong ones left to the loader', !nk.length, nk.join('; '));
+}
+
 /* ---- the other answers of the decisions (Kariera.ODLOCITVE: the plan's session switches them in one place) ---- */
 {
   const before = J(K.ODLOCITVE);

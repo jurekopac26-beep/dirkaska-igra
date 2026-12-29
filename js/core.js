@@ -36,6 +36,15 @@ const Core = (function () {
   // Each adds itself to TRACK_DEFS; index.html loads them before this file, in the order of the track menu. (In Node, load
   // Core with tests/lib/core.js, which reads the track files first; a plain require of this file gives a Core without tracks.)
   const TRACKS = (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : []).slice();
+  // The 36 tracks to be deleted (uporabnik 29. 12., vprašanje 811 → A; PR #1756): while their files are still here, on no list of the game
+  // (the career, the championships, the missions; the menu by js/menu-data.js), only behind a link (?track=<id>) and in the tests. THE ONE
+  // list; with a track's file gone its id here does nothing.
+  const IZBRIS = [
+    'baldy', 'bangsaen', 'beartooth', 'bigsur', 'cpalace', 'detroit', 'espinazo', 'furka', 'giza', 'gora', 'gozd', 'greatalpine',
+    'grom', 'haivan', 'harju', 'hotham', 'irishtown', 'iroha', 'longford', 'longyearbyen', 'marrakesh', 'maunakea', 'medvode', 'moki',
+    'monterey', 'mountbuller', 'mulholland', 'newcastle', 'palomar', 'riverside', 'riviera', 'sani', 'toronto', 'townsville', 'troisrivieres', 'uncompahgre',
+  ];
+  for (const d of TRACKS) if (IZBRIS.includes(d.id)) d.izbris = true;
   const TRACK_DEF = TRACKS.find(d => d.id === 'jezero'), PIKES_DEF = TRACKS.find(d => d.id === 'pikes');   // (exported by name)
   // the ways a track is driven: its def.modes; a time trial (def.timeTrial) only as one; every other track, a circuit too, its race (the
   // first, as ever) and its time trial alone against the clock (Kronometer na vseh progah)
@@ -10878,13 +10887,13 @@ const Core = (function () {
      --------------------------------------------------------------------- */
   const CHAMP_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], PLAYER_KEY = 'TI';
   const CHAMPS = [
-    { id: 'domaci', name: 'Domači pokal', desc: 'Tri kratke proge za začetek: jezero, mesto in makadam.', tracks: ['jezero', 'gora', 'riviera'],
-      en: { name: 'Home Cup', desc: 'Three short tracks to begin with: a lake, a town and gravel.' } },
-    { id: 'superstars', name: 'Kratke proge', desc: 'Kratke proge z boksi in Monako.', tracks: ['gozd', 'toskana', 'grom', 'monaco'],
-      en: { name: 'Short tracks', desc: 'Short tracks with pits, and Monaco.' } },
+    { id: 'domaci', name: 'Domači pokal', desc: 'Tri kratke proge za začetek: travniki, makadam in resava.', tracks: ['sosnova', 'kildare', 'silkeborg'],
+      en: { name: 'Home Cup', desc: 'Three short tracks to begin with: meadows, gravel and a heath.' } },
+    { id: 'superstars', name: 'Kratke proge', desc: 'Štiri kratka dirkališča, med njimi Monako.', tracks: ['pembrey', 'kagerod', 'silkeborg', 'monaco'],
+      en: { name: 'Short tracks', desc: 'Four short circuits, Monaco among them.' } },
     { id: 'legende', name: 'Legende', desc: 'Štiri slavne proge v pravem merilu: Bathurst, Spa, Štajerska in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
       en: { name: 'Legends', desc: 'Four famous tracks at full scale: Bathurst, Spa, Styria and Nürburg.' } },
-    { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),
+    { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open && !d.izbris).map(d => d.id),
       en: { name: 'Grand Championship', desc: 'All the circuits of the game, one after another.' } },
   ];
   const champPoints = (pos) => CHAMP_PTS[pos - 1] || 0;   // (pos 1 = the winner)
@@ -11184,7 +11193,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, IZBRIS, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,

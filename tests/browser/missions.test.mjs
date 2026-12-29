@@ -2,7 +2,8 @@
 // track (alone, one run), the mission's panel in the HUD (its card, its clock counting down, its gauges, the hint) and the intro card over
 // the start; driven on the autopilot to the top: done, the result (the stars, the time, a new best), the record kept; Ponovi: the mission
 // again; its damage gauge: failed at half damage, why; Misije: the list (the practice one under Za izbris), back to the title with no
-// mission left; on its side (640 x 360) the panel and the result fit the screen; an unknown mission: a toast. No errors on the page.
+// mission left; on its side (640 x 360) the panel and the result fit the screen; an unknown mission
+// and one on a track about to be deleted: a toast. No errors on the page.
 //   node tests/browser/missions.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -19,10 +20,10 @@ const st = (page) => page.evaluate(() => { const g = window.__game, r = g.race, 
 const inView = (b, s) => b && b.x >= 0 && b.y >= 0 && b.r <= s.W + 0.5 && b.b <= s.H + 0.5;
 try {
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=vaja', {}, { width: 360, height: 640 }, { touch: true });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=vaja', {}, { width: 360, height: 640 }, { touch: true, misijeIgre: true });
     await ready(page); await page.waitForTimeout(400);
     let s = await st(page);
-    T.check('?misija=vaja: the mission\'s race in the Santa Monica Mountains, alone, one run', s.track === 'mulholland' && s.cars === 1 && s.tt && s.cur === 'vaja' && s.screen === 'none', JSON.stringify({ track: s.track, cars: s.cars, cur: s.cur, screen: s.screen }));
+    T.check('?misija=vaja: the mission\'s race on Bâlea, alone, one run', s.track === 'balea' && s.cars === 1 && s.tt && s.cur === 'vaja' && s.screen === 'none', JSON.stringify({ track: s.track, cars: s.cars, cur: s.cur, screen: s.screen }));
     T.check('the panel: the card, the clock at 03:00, the gauges, the hint; the intro card over the start', s.hudMis && s.card === 'Vaja: na vrh' && s.clock === '03:00' && s.rows.length === 2 && /^DO CILJA/.test(s.rows[0]) && /Vozi hitro/.test(s.hint) && s.intro, JSON.stringify(s));
     await page.evaluate(() => window.__game.sim(20, true));
     s = await st(page);
@@ -53,7 +54,7 @@ try {
   }
   // on its side: the panel and the result fit
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=vaja', {}, { width: 640, height: 360 }, { touch: true });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=vaja', {}, { width: 640, height: 360 }, { touch: true, misijeIgre: true });
     await ready(page); await page.evaluate(() => window.__game.sim(12, true));
     let s = await st(page);
     T.check('on its side: the card and the gauges on the screen, apart', inView(s.rCard, s) && inView(s.rRows, s) && s.rCard.r <= s.rRows.x, JSON.stringify({ c: s.rCard, r: s.rRows }));
@@ -67,13 +68,13 @@ try {
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  // an unknown mission: a toast, the title
-  {
+  // an unknown mission, and one whose track is about to be deleted (Core.IZBRIS): a toast, the title
+  for (const m of ['nikoli', '17']) {
     const init = () => document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('toast'); window.__toasts = []; new MutationObserver(() => window.__toasts.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); });
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=nikoli', {}, { width: 640, height: 360 }, { init });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=' + m, {}, { width: 640, height: 360 }, { init, misijeIgre: true });
     await page.waitForTimeout(2500);
     const s = await page.evaluate(() => ({ toasts: window.__toasts, cur: Missions.cur, race: !!window.__game.race }));
-    T.check('?misija=nikoli: no mission, a toast names it', !s.cur && !s.race && s.toasts.some(t => /misija=nikoli/.test(t)), JSON.stringify(s));
+    T.check('?misija=' + m + ': no mission, a toast names it', !s.cur && !s.race && s.toasts.some(t => t.includes('misija=' + m)), JSON.stringify(s));
     T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }

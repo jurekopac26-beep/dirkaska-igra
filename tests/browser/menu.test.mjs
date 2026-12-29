@@ -429,7 +429,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('no page errors in a big field\'s flying start', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
-  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, MENU.izbris) is replaced at every start,
+  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, Core.IZBRIS) is replaced at every start,
   // the once-only key set already (an old player's; openGame sets it) or not
   for (const id of ['giza', 'harju']) {
     const { ctx, page, errors } = await open({ track: id, lastTrack: id });

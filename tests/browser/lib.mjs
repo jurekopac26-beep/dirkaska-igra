@@ -118,6 +118,9 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   if (opts.seed) await page.addInitScript((seed) => { let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }, opts.seed);
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
+  // (the missions on the tracks about to be deleted are not listed or started (js/missions.js, Core.IZBRIS); their own tests, opened with
+  // ?misija=, still drive them while the tracks are here; opts.misijeIgre: as in the game, missions.test.mjs)
+  if (!opts.misijeIgre) await page.addInitScript(() => { if (/[?&]misija=/.test(location.search)) document.addEventListener('DOMContentLoaded', () => { if (typeof Missions !== 'undefined') Missions.vse = true; }); });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
   const opening = watchOpening(page, errors);
   await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
