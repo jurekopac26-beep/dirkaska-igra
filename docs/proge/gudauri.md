@@ -315,3 +315,19 @@ Po odločitvi uporabnika (»poenostavi travo samo tam, kjer je prepočasno«) st
 Krepko: nad mejo 10 %. Še: 800 m 13 → 10, 4200 m 10 → 5, 4800 m 12 → 9 (prva vrstica). VISOKA pozimi −17 … +3 %, NIZKA s cenejšimi sencami v suhem, dežju in pozimi −11 … −37 %.
 
 **Meja 10 % torej drži pri polnih sencah, pozimi in na NIZKI, pri cenejših sencah na VISOKI in na SREDNJI pa ne povsod.** Trava sama je ne more doseči: tudi povsem brez nje ostane na VISOKI (navadna kakovost, cenejše sence, suho) 900 m +12, 4300 m +14, 4400 m +17 in 4700 m +13 %, četrtina pa je v mejah napake enako hitra kot nič. Preostanek nosi drugi potrjeni videz (tla, skale, krošnje). Raztros posameznih parov je ±5–8 odstotnih točk.
+
+### Krog 7: deset najšibkejših mest (29. 12. 2026, K1184)
+
+Vse v datotekah te proge; trasa, višine, fizika in trava so nespremenjene.
+
+1. **Skale 4300–4700 m pozimi:** prej oglati trikotniki, zdaj gladka smer ploskve po ogliščih in sneg po naklonu z raztrganim robom (`skale()`, `groundShader`).
+2. **Skale 1350, 1600, 2100 in 3100 m pozimi:** enako.
+3. **Rob snega na pobočjih:** prej cikcak po mreži tal, zdaj raztrgan po vzorcu.
+4. **Pešpoti poleti:** prej svetli ravni trakovi, zdaj kolesnici, trava med njima in raztrgan rob (`poti()`).
+5. **Pešpoti pozimi:** poteptan sneg namesto kremastega traku.
+6. **Lopi pri 350 in ~4100 m:** lesene deske, vrata, okence in pločevinasta streha namesto gole škatle z modro streho.
+7. **Potok pri 4600 m:** pozimi zasnežen rob struge.
+8. **Grmi pozimi:** zasneženi, prej zelenkasto rumeni.
+9. **Galerija pri 5100 m:** čez streho nasip s podlago terena in skalnima čelnima stenama (`nasip()`), prej enobarvna plošča.
+10. **Rob ob cesti pozimi (VISOKA):** umazan posip v snegu namesto zeleno-rumenega pasu; brez sivih ploščic senc ob skalah.
+
