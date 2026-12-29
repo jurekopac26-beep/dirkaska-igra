@@ -176,6 +176,14 @@ Viri: brez novih; barve in velikosti kamnov ter meglica so ocene, ne meritve. **
 
 Pri 200 m na NIZKI stanejo skoraj vse daljna pobočja (brez njih +3 %). Na pravi grafični kartici ali telefonu ni merjeno.
 
+## Popravek: branje slik v pogojih (29. 12. 2026)
+
+Osnova je sveženj 11 (`5ae43fed5`). Spremenjen je samo `js/world-santoantao.js`, videz naj bi ostal enak. Slika, prebrana v pogoju, ki ne velja za vse štiri točke bloka, ima lahko ob robu pogoja napačno raven podrobnosti.
+
+- **Drobno zrno skal** (SREDNJA in VISOKA): koraki do sosednjih točk se izračunajo pred pogojem (`textureGrad`; WebGL 1 bere kot prej).
+- **Pobočja** (SREDNJA in VISOKA) in **bankina v dežju** (VISOKA, meja 18 m): sliki se na prehodu prekrivata, zato rob pogoja nikoli ne pade tja, kjer se slika vidi v celoti.
+- **Ostaja**: trde menjave smeri slike (bankina na NIZKI, strma daljna pobočja), kjer je rob že v sami sliki; popravek bi NIZKO upočasnil, ta pa nima rezerve.
+
 ## Tretja faza (23. 12. 2026)
 
 Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).
