@@ -56,7 +56,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the tail's middle (the silencer up under the floor: drum, pipe); the deck lid on the tail's deck behind the fastback, six cells
       // along its curve; the tow points beside the mouth (over a lip) and over the tail's foot (between a diffuser's fins; none behind
       // rally lamps); the flaps behind the wheels, the guards on the sills
-      zadnje_luci: { x: -2.201, zc: 0.37, yc: 0.545, w: 0.14, h: 0.3, s: 0.45, shape: [[-0.062, -0.062], [0.062, -0.062], [0.062, 0.062], [-0.062, 0.062]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.204, zc: 0.37, yc: 0.551, w: 0.14, h: 0.3, s: 0.45, shape: [[-0.062, -0.062], [0.062, -0.062], [0.062, 0.062], [-0.062, 0.062]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.22, y: 0.545, w: 0.25, h: 0.03, part: 'body' } },
       auspuh: { x: -2.25, y: 0.262, z: 0.07, r: 0.028, len: 0.3, part: 'body', drum: 0.235, pipe: 0.26 },
       prtljaznik: { x: [-2.2, -1.5], w: 0.4, cells: 6, part: 'body' },

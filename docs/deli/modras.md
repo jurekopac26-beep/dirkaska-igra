@@ -13,3 +13,4 @@ Kategorija: Superšportni. Skupni dogovor: [`docs/deli.md`](../deli.md); kar vel
 
 - **K114, 24. 12. 2026 (mesta do KOLIBRIJA, 38):** 37 → 38. Dodan `prtljaznik`: plošča na sredini steklenega pokrova motorja med okvirjema; žaluzije ostanejo na istem mestu.
 - **K146, 24. 12. 2026 (popravek po pregledu K114):** plošča `prtljaznik` je zožena na čisto sredino steklenega pokrova (`w` 0,5 → 0,22), da ne seka steklenih naklonov; pod njo se vrh motorja ne riše; račji rep plošče odpade, ko so nameščene žaluzije (`under: 'zaluzije'`).
+- Zadnje luči iz garaže (24. 12. 2026, B717): steklo je 4 mm pred zadnjo steno (prej 1 mm pri možnosti 4); `mounts.zadnje_luci.x` premaknjen za 3 mm nazaj, serijski videz enak (`tests/zadnje-luci-odmik.test.js`).
