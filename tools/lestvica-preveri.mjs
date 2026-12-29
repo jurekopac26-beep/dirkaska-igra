@@ -125,7 +125,7 @@ const STROGO = /^(V8( tel)?|node)$/, PRIBLIZNO = 0.002, MAX_N = 1e6, MAX_E = 900
 // sumljivo; AI_NAJ the quickest rival's skill (js/core.js's DIFF, težka: the cars' own limit on the autopilot), AI_KORAKI the longest run
 const PRAG_HITRO = 0.10, AI_NAJ = 1.12, AI_KORAKI = 144000;
 const IME_KLIC = /^![A-Za-z]{1,32}$/, IME_POLJE = /^(r|o|x|l|fl|t|c\d{1,3})\.(.{1,64})$/, DG_RE = /^[0-9a-z]{1,8}$/;
-const TX_MIRNI = /^(ai(Spr|Fol|Push|Side|Kerb)|cPm|cE|cMu|cYaw|cGl|cFx)$/;   // (not read in a solo run; cv and cSl only by a trailer)
+const TX_MIRNI = /^(ai(Spr|Fol|Push|Side|Kerb)|cPm|cE|cMu|cYaw|cGl|cFx)$/;   // (not read in a solo run; cv and cSl only by a trailer; zk is no test but the detail of the damage, which the driver may pick in the pause)
 const RAZLOGI = [['cilja ni', 'cilja-ni'], ['cilj v koraku', 'cilj-korak'], ['čas cilja', 'cas'], ['pot več', 'pot'], ['v zapisu ostanejo', 'dogodki'], ['ni proge', 'proga']];
 export function razlogIz(why) { const w = String(why || ''); for (const [a, k] of RAZLOGI) if (w.startsWith(a)) return k; return 'zapis'; }
 const upgOk = (x) => nic(x) || int(x, 0, 3) || (typeof x === 'string' && /^[0-3]$/.test(x));
@@ -211,7 +211,7 @@ function dogodki(R, op, K) {
       continue;
     }
     const p = nm.indexOf('.'), key = nm.slice(0, p), f = nm.slice(p + 1);
-    if (key === 't') { if ((f === 'cv' && int(val, 1, 5)) || (TX_MIRNI.test(f) && (val === null || fin(val)))) { sum('preizkus ' + f); continue; } return { zavrnjeno: 'preizkus' }; }
+    if (key === 't') { if (f === 'zk' && (val === null || val === 0)) continue; if ((f === 'cv' && int(val, 1, 5)) || (TX_MIRNI.test(f) && (val === null || fin(val)))) { sum('preizkus ' + f); continue; } return { zavrnjeno: 'preizkus' }; }
     if (key === 'r' && /^zb/.test(f)) return { zavrnjeno: 'nastavitve' };
     const pr = own(POLJA, nm) ? POLJA[nm] : null;
     if (!pr || (isObj(val) && own(val, 'x'))) { sum('polje ' + nm); continue; }
