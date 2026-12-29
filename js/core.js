@@ -3578,7 +3578,7 @@ const Core = (function () {
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
       this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
-      this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.stkN = this.nvKs = this.vAngP = 0;
+      this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.stkN = this.stkX = this.stkZ = this.nvKs = this.vAngP = 0;
       this.eng = this.noPull = this.xd = 0;   // (Trki M3: the engine without its water, the menu cars' no pull, the bent wheel's wobble)
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
@@ -5706,11 +5706,12 @@ const Core = (function () {
   // knocked softly: its nose turns no faster than the touch turns the car and follows the path only after a hard blow (NVK.ksV)
   function kTakeS(c, dvx, dvz, dw, K, p, s, h, f) {
     if (!c.air && !c.rl) {
-      if (f < 2 && c.nvKt != null) { c.nvKs = Math.max(c.nvKt > 0 ? c.nvKs : 0, p.c0); c.nvKt = NVK.knT; }
+      if (f < 2 && c.nvKt != null) { c.nvKs = Math.max(c.nvKt > 0 && c.nvKs || 0, p.c0); c.nvKt = NVK.knT; }
       const g = s.G > 0 ? s.G * h - Math.max(0, p.t - STK.T_OPR) / s.T : 0; if (g > 0.02 && g >= (c.xgl || 0)) { c.xgl = g; c.xglT = s.T; c.xgK = 1; }
       if (c.vAngP != null && Math.hypot(c.vx, c.vz) > 2) c.vAngP += wrapPi(Math.atan2(c.vz + dvz, c.vx + dvx) - Math.atan2(c.vz, c.vx));
     }
     const q = kTurnN(c, dw, K, 1); c.vx += dvx; c.vz += dvz; c.w += q; if (c.nvWo != null) { c.nvWo += q; c.nvAr += q; }
+    c.stkX = (c.stkX || 0) + dvx; c.stkZ = (c.stkZ || 0) + dvz;   // (what the soft touches have given the car so far, m/s, undefined before the first: only the picture reads it, render.js crashLean, by its change from frame to frame; never cleared, a clear would look like a push)
   }
   function kCollide(a, b, K, S) {
     if (S === undefined && KR_NET && !a.net !== !b.net && a.tl !== true && b.tl !== true && krOn(a) && krOn(b)) return kNet(a, b, K);   // (Realistična, a friend's car online: kNet; not a trailer's own body (tlMake, tl true): it has no grid number, and the friend's phone knows nothing of it: it takes the whole way apart and its own share, as below)

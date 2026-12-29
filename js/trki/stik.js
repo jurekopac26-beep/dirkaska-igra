@@ -25,7 +25,9 @@ var TRKI_STIK = (function () {
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
     V_NAZAJ: 0.6, REZA: 0.02,       // m/s, m: kako hitro se vtis razpusti in koliko ga ostane
     T_OPR: 0.03,              // s od udarca, preden se oprijem, ki ga je vzel, začne vračati
-    N_RES: 10                 // največ prehodov med sunkoma točk in trenjem (skupaj, natančno; ustavi se prej)
+    N_RES: 10,                // največ prehodov med sunkoma točk in trenjem (skupaj, natančno; ustavi se prej)
+    NW: 11, NZ: 0.35, NKR: 0.0019, NKP: 0.0016,   // nagib karoserije (samo slika): nihanje (rad/s), dušenje, rad na m/s² sunka vstran in naprej
+    NR: 0.06, NP: 0.045       // rad: največji nagib vstran in naprej (kot v zavoju in pri zaviranju, render.js)
   };
   var PARI = new WeakMap();   // prvi avto -> [{ o: drugi avto, t: s od udarca, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
                               //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,
@@ -60,6 +62,19 @@ var TRKI_STIK = (function () {
     var L = PARI.get(c), n = 0, i, p; if (!L) { c.stkN = 0; return; }
     for (i = 0; i < L.length; i++) { p = L[i]; p.t += dt; p.g += dt; if (p.g <= S.T_RAZMIK) L[n++] = p; }
     L.length = n; c.stkN = n;
+  };
+  // nagib karoserije od sunkov dotika (samo slika, fizika ga ne bere). Karoserija stoji na vzmeteh in za sunkom zaostane: udarjeni od zadaj dvigne nos,
+  // tisti, ki je zadel, ga pobesi, udarjeni v bok nagne streho proti tistemu, ki ga je zadel; potem zaniha nazaj in se umiri. N { r, rw, p, pw }: nagib vstran
+  // in naprej s hitrostjo (rad, rad/s; r > 0 streha na stran +, p > 0 nos gor); dL, dS: koliko hitrosti (m/s) je sunek avtu dal od zadnje slike, naprej in
+  // na stran +; dt: s; sw: mehkoba vzmeti (M.sway). Točna rešitev dušene vzmeti, da je pri 30 in pri 120 slikah na sekundo enako. N.R, N.P: nagib za
+  // sliko, mehko ustavljen pri NR in NP
+  S.nagib = function (N, dL, dS, dt, sw) {
+    var W = S.NW, z = S.NZ * W, wd = W * Math.sqrt(1 - S.NZ * S.NZ), e = Math.exp(-z * dt), co = Math.cos(wd * dt), si = Math.sin(wd * dt) / wd, r = N.r, p = N.p,
+      v = N.rw - W * W * S.NKR * sw * dS, u = N.pw + W * W * S.NKP * sw * dL;
+    N.r = e * (r * co + (v + z * r) * si); N.rw = e * (v * co - (z * v + W * W * r) * si);
+    N.p = e * (p * co + (u + z * p) * si); N.pw = e * (u * co - (z * u + W * W * p) * si);
+    N.R = S.NR * sw * Math.tanh(N.r / (S.NR * sw)); N.P = S.NP * sw * Math.tanh(N.p / (S.NP * sw));
+    return N;
   };
   return S;
 })();

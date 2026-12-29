@@ -2,6 +2,7 @@
 // »avtomobili se nenaravno odbijajo, ko se zaletim v njih … da bodo čim bolj realistični«). Primeri so dotiki z uporabnikovega
 // posnetka (tools/trki/posnetek.js: hitrosti, koti, prekrivanje) in ostali cilji: porivanje, čelni, T-trk, različne mase, gneča. Vsak
 // primer teče z osmih mest znotraj koraka fizike. Velja samo v načinu trkov »Realistična«; Klasična, drugi načini in splet ostanejo.
+// Zadnji del: nagib karoserije za sunkom (samo slika; TRKI_STIK.nagib, vsoti stkX in stkZ v jedru, render.js crashLean).
 //   node tests/mehki-stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
 // @run 15 s
 // @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/posnetek\.js$
@@ -75,6 +76,28 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
   check('Klasična: do zadnje števke kot brez modula', L.every(cs => js(T.run(C, Rc, cs, 0.4, 6, 1.5)) === js(T.run(brez.C, Rbc, cs, 0.4, 6, 1.5))));
   for (const cv of [1, 2, 3, 4, 5]) check(`način trkov ${cv}: Nova in Klasična do zadnje števke kot brez modula`, L.every(cs => js(T.run(C, R, cs, 0.4, cv, 1)) === js(T.run(brez.C, Rb, cs, 0.4, cv, 1)) && js(T.run(C, Rc, cs, 0.4, cv, 1)) === js(T.run(brez.C, Rbc, cs, 0.4, cv, 1)))); }
 { const c = R.H.mkCar('sovadirka', { v: 100 }); c.stkN = 2; c.nvKs = 5; c.place(0, 0, 0); check('place() pobriše stik', c.stkN === 0 && c.nvKs === 0); }
+{ // mehki dotik, medtem ko avto še zanaša sunek v zid (nvKt teče, nvKs še nikoli zapisan)
+  let A = null; T.run(C, R, { n: 'po-zidu', mk: (q, p) => { const s = primer('zadek-50').mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => (t) => { if (t == null) A[k].nvKt = 0.3; return f(t); }) }; } }, 0.3, 6, 0.1);
+  check('dotik takoj po sunku v zid: hitrost udarca je številka', A.every(c => c.nvKs > 5), A.map(c => (+c.nvKs).toFixed(1)).join(' in ') + ' m/s'); }
+
+// ---- nagib karoserije ob trku (samo slika: jedro sešteva, kar so avtu dali sunki, stkX in stkZ; render.js crashLean jih poda TRKI_STIK.nagib)
+{ const sledi = (cs, cv, rg, o) => { let A = null; const L = [];
+    T.run(C, rg || R, { n: cs.n, mk: (q, p) => { const s = cs.mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => { L[k] = []; return (t) => { const c = A[k]; if (t != null || !L[k].length) L[k].push([c.stkX || 0, c.stkZ || 0, c.h]); return f(t); }; }) }; } }, 0.3, cv, o || 1.5);
+    return { A, L }; };
+  // nagib pri toliko slikah na sekundo: [r, p] v stopinjah (r > 0 streha na +stran, p > 0 nos gor)
+  const slike = (L, hz, sw = 1) => { const N = { r: 0, rw: 0, p: 0, pw: 0 }, n = 120 / hz, out = []; let P = L[0];
+    for (let i = n; i < L.length; i += n) { const q = L[i], x = q[0] - P[0], z = q[1] - P[1], c = Math.cos(q[2]), s = Math.sin(q[2]); S.nagib(N, x * c + z * s, z * c - x * s, 1 / hz, sw); out.push([N.R * 57.3, N.P * 57.3]); P = q; } return out; };
+  const vrh = (O, k) => O.reduce((m, x) => Math.abs(x[k]) > Math.abs(m) ? x[k] : m, 0), bok = (L) => { const q = L[L.length - 1], h = L[1][2]; return q[1] * Math.cos(h) - q[0] * Math.sin(h); };
+  const Z = sledi(primer('zadek-50'), 6), T70 = sledi(primer('t-trk-70'), 6), LB = sledi(primer('bok-27'), 6), zO = Z.L.map(l => slike(l, 60)), tO = slike(T70.L[1], 60), lO = LB.L.map(l => slike(l, 60));
+  check('nagib: kar sunki dajo enemu, vzamejo drugemu', Z.A[0].stkX < -3 && Math.hypot(Z.A[0].m.mass * Z.A[0].stkX + Z.A[1].m.mass * Z.A[1].stkX, Z.A[0].m.mass * Z.A[0].stkZ + Z.A[1].m.mass * Z.A[1].stkZ) < 40, `${Z.A.map(c => c.stkX.toFixed(2)).join(' in ')} m/s`);
+  check('nagib: trk od zadaj, zadetemu gre nos gor, tistemu, ki zadene, dol', vrh(zO[1], 1) > 1 && vrh(zO[0], 1) < -1, zO.map(o => vrh(o, 1).toFixed(1)).join(' in ') + '°');
+  check('nagib: trk v bok, streha gre proti tistemu, ki zadene (karoserija zaostane za sunkom)', Math.abs(vrh(tO, 0)) > 1 && vrh(tO, 0) * bok(T70.L[1]) < 0 && lO.every((o, k) => vrh(o, 0) * bok(LB.L[k]) < 0), [tO, ...lO].map(o => vrh(o, 0).toFixed(1)).join(', ') + '°');
+  const vse = T.CASES.filter(cs => cs.grp !== 'gneca').flatMap(cs => sledi(cs, 6).L), meja = (sw) => vse.every(l => slike(l, 60, sw).every(x => Math.abs(x[0]) <= S.NR * 57.31 * sw && Math.abs(x[1]) <= S.NP * 57.31 * sw));
+  check('nagib: v vseh primerih v mejah karoserije, tudi pri mehkem tovornjaku', meja(1) && meja(1.6));
+  { const l = Z.L[1], k = slike(l, 60), do1 = k.slice(66).every(x => Math.abs(x[1]) < 0.1 * vrh(k, 1)); check('nagib: karoserija se umiri v približno sekundi', do1, k.filter((_, i) => i % 6 === 5).slice(0, 14).map(x => x[1].toFixed(1)).join(' ')); }
+  { const v = [30, 60, 120].map(hz => [vrh(slike(Z.L[1], hz), 1), vrh(slike(T70.L[1], hz), 0)]), ok = [0, 1].every(j => v.every(x => Math.abs(x[j] / v[2][j] - 1) < 0.15)); check('nagib: enak pri 30, 60 in 120 slikah na sekundo', ok, v.map(x => x.map(y => y.toFixed(2)).join('/')).join(', ') + '°'); }
+  const nic = (A) => A.every(c => c.stkX === undefined && c.stkZ === undefined), Rc = T.rig(C, 'cs'), D = ['zadek-50', 'bok-27'].map(primer);
+  check('nagib: Klasična, načini 1–5 in sunek v enem koraku ga nimajo', D.every(cs => nic(sledi(cs, 6, Rc, 0.5).A) && [1, 2, 3, 4, 5].every(cv => nic(sledi(cs, cv, R, 0.5).A)) && nic(zStk(C, 0, () => sledi(cs, 6, R, 0.5).A)))); }
 
 const failed = checks.filter(c => !c).length;
 console.log(`\n${checks.length - failed}/${checks.length} ok`);

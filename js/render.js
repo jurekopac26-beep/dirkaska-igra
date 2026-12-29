@@ -5882,7 +5882,7 @@ const Render = (function () {
     v.ownGeo = true; v.smokeAcc = 0; v.fresh = true;   // own copy: dents stay on this car (fresh: its first frame to come)
     v.lights0 = v.lights.map(L => L.clone()); v.dec0 = v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null;   // (as built: what a kit part hanging loose turns with it, a pit repair puts back)
     if (v.dirtU && c.dirt0 > 0) v.dirtU.value = Math.min(1, c.dirt0);   // (the career: a car not washed since its last race starts with that race's dirt, game.js careerCond)
-    v.car = c; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = c.repairN || 0; v.wheelFix = c.wreck ? c.wreck.fix : 0;
+    v.car = c; v.roll = 0; v.pitch = 0; v.lean = v.stkX = null; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = c.repairN || 0; v.wheelFix = c.wreck ? c.wreck.fix : 0;
     v.grp.rotation.order = 'YXZ';   // yaw first, then pitch about the car's own lateral axis (slopes/jumps)
     buildParts(v);
     if (atmos.tod !== 'day') beams(v);
@@ -8371,7 +8371,7 @@ const Render = (function () {
       let hy = 0; if (v.hop) { const H = v.hop; H.t += dt; if (H.t >= H.T) v.hop = null; else hy = H.h * Math.sin(Math.PI * H.t / H.T); }
       v.grp.position.set(x, y + hy + (jk ? crew.lift : 0) + (c.nvY || 0), z);   // (nvY, nvR, nvP: the new physics' kerbs lift the car a little, Car.stepNova)
       if (v.far) farStep(v, x, y, z);
-      const lat = clamp(c.w * c.speed, -16, 16), sw = M.sway || 1;   // (sway: the truck's soft, tall body rolls and pitches more)
+      const sw = M.sway || 1, N = crashLean(v, c, dt, sw), lat = clamp(N ? lerp(c.w * c.speed, c.csAn || 0, N.u) : c.w * c.speed, -16, 16);   // (sway: the truck's soft, tall body rolls and pitches more)
       v.roll += (clamp(-lat * 0.0042 * sw, -0.06 * sw, 0.06 * sw) - v.roll) * Math.min(1, dt * 7);
       v.pitch += (clamp(c.axF * 0.0035 * sw, -0.045 * sw, 0.04 * sw) - v.pitch) * Math.min(1, dt * 7);
       // pitch with the road slope (nose up on climbs), or follow the arc while airborne
@@ -8382,10 +8382,11 @@ const Render = (function () {
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
-      const lowB = v.dl ? v.dl.low : 0, pf = c.rl || fb ? 1 : poseFit(v, v.roll, v.pitch, lowB), rollB = v.roll * pf;   // (pf: a low body leans and dives only as far as the road lets it, poseFit)
+      const roll = N ? clamp(v.roll + N.R, -0.06 * sw, 0.06 * sw) : v.roll, pitch = N ? clamp(v.pitch + N.P, -0.045 * sw, 0.045 * sw) : v.pitch;   // (another car's push: the body lags behind it, crashLean)
+      const lowB = v.dl ? v.dl.low : 0, pf = c.rl || fb ? 1 : poseFit(v, roll, pitch, lowB), rollB = roll * pf;   // (pf: a low body leans and dives only as far as the road lets it, poseFit)
       const by = Math.abs(rollB) * 0.4 + (c.onCurb && !(v.vz && v.vz.on) ? Math.sin(time * 60) * 0.015 : 0) - lowB;
-      if (lazy) { v.lazy = true; v.poseY = by; v.poseF = pf; }   // (poseF: the share of its lean and dive the road lets it, kept for carPose)
-      else { v.lazy = false; v.bodyG.rotation.set(rollB, 0, v.pitch * pf); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
+      if (lazy) { v.lazy = true; v.poseY = by; v.poseR = rollB; v.poseP = pitch * pf; }   // (poseR, poseP: its lean and dive, kept for carPose)
+      else { v.lazy = false; v.bodyG.rotation.set(rollB, 0, pitch * pf); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
       if (c.rl && !fb) xRollPose(v, c, h, dt); else { if (v.xRB) { v.xRB = false; if (v.blob) v.blob.visible = true; } if (v.xUnd && v.xUnd.visible) v.xUnd.visible = false; }   // (Razbijanje · nov način: rolling over, the core's c.rl; its black underside only then)
       if (v.blob) v.blob.position.y = (c.roadY - c.y) + 0.05 - (jk ? crew.lift : 0); // shadow stays on the ground during jumps (and on the jacks)
       v.landed = !!(v.wasAir && !c.air);   // landing this frame (dust ring is emitted in emitFx)
@@ -10692,7 +10693,7 @@ const Render = (function () {
     const ux = 2 * (qx * qy - qw * qz), uy = 1 - 2 * (qx * qx + qz * qz), uz = 2 * (qy * qz + qw * qx);   // (its up, in the world)
     v.grp.quaternion.set(qx, qy, qz, qw);
     v.grp.position.set(lerp(B.px, B.x, u) - hc * ux, lerp(B.py, B.y, u) - hc * uy, lerp(B.pz, B.z, u) - hc * uz);
-    v.roll = v.pitch = 0; v.bodyG.rotation.set(0, 0, 0); v.bodyG.position.set(0, -(v.dl ? v.dl.low : 0), 0);
+    v.roll = v.pitch = 0; v.lean = null; v.bodyG.rotation.set(0, 0, 0); v.bodyG.position.set(0, -(v.dl ? v.dl.low : 0), 0);
     if (v.fb !== 1) { v.fb = 1; v.fbW = 1; v.fbB = null; }   // (the first frame of it)
     if (v.fbB !== B) { v.fbB = B; v.fbN = B.hn; }   // (the first frame of this body: the fall's own, or another body on a car still falling (a replay's own in place of the race's, and the race's again after Posnetek do sem); the knocks it has had already are no news: fallFx)
     v.fbW *= Math.exp(-dt / 1.5); v.spin -= (1 - v.fbW) * c.vl * dt / c.m.rw;   // (the wheels in the air: from the speed it went over at down to a stop)
@@ -10705,7 +10706,7 @@ const Render = (function () {
   // the frame it is back on the road (Core Race.rescue): a car standing there, at the road's grade and bank at once (not eased out of the pose its
   // fall ended in), and no landing of it either (wasAir: no ring of dust, no shake). For three frames in all (v.fb: 1 falling, then 2, 3, 0): the
   // car's bank is the edge's it went over, none, until its first step on the road, and the roll would lean into the road's over 0.3 s
-  function fallBack(v, pitch, bank, dt) { if (dt > 0) v.fb = v.fb < 3 ? v.fb + 1 : 0; v.fbB = null; v.gpitch = pitch; v.broll = bank; v.roll = v.pitch = 0; v.wasAir = false; if (v.tag && v.tagY) v.tag.position.set(0, v.tagY, 0); }
+  function fallBack(v, pitch, bank, dt) { if (dt > 0) v.fb = v.fb < 3 ? v.fb + 1 : 0; v.fbB = null; v.gpitch = pitch; v.broll = bank; v.roll = v.pitch = 0; v.lean = null; v.wasAir = false; if (v.tag && v.tagY) v.tag.position.set(0, v.tagY, 0); }
   // a falling body's effects, in place of a car on the road's (emitFx: no wheel of it on a road, no exhaust flame, no hub or bumper dragging;
   // the sparks of the fence it broke on its way over still): at each hard knock on the ground (B.hn counts them; where: B.hx, hy, hz; how
   // hard: B.hv, m/s) a burst of the ground's dust from the place, stones with it off a harder one (the renderer's own random numbers); the
@@ -12981,10 +12982,22 @@ const Render = (function () {
   }
 
   const viewOf = (c) => { for (const v of views) if (v.car === c) { carPose(v); return v; } return null; };   // (carPose: whoever asks for a car's view gets it posed)
+  // the body's lean from another car's soft pushes (js/trki/stik.js nagib; Core kTakeS: stkX, stkZ, the speed they have given the car so far): null as long
+  // as there are none and it stands still again, so a car nobody touches is drawn as ever. u, 1 at the push and 0 again 0.6 s after the last one: meanwhile
+  // the lean of a bend goes by what its tyres hold it with (csAn), not by its turning, which is the knock's own: a car shoved aside leans the way it slides
+  function crashLean(v, c, dt, sw) {
+    const X = c.stkX || 0, Z = c.stkZ || 0; if (v.stkX == null) { v.stkX = X; v.stkZ = Z; }   // (a view built afresh: none of the old ones)
+    const dx = X - v.stkX, dz = Z - v.stkZ, on = dx !== 0 || dz !== 0; let N = v.lean; if (!on && !N) return null;
+    if (!N) N = v.lean = { r: 0, rw: 0, p: 0, pw: 0, R: 0, P: 0, u: 0 };
+    v.stkX = X; v.stkZ = Z; N.u = on ? 1 : Math.max(0, N.u - dt / 0.6);
+    const ch = Math.cos(c.h), sh = Math.sin(c.h); TRKI_STIK.nagib(N, dx * ch + dz * sh, dz * ch - dx * sh, dt, sw);
+    if (!(N.u > 0) && Math.abs(N.r) + Math.abs(N.p) < 1e-4 && Math.abs(N.rw) + Math.abs(N.pw) < 1e-3) N = v.lean = null;
+    return N;
+  }
   // a car out of the view had its body's lean and its wheels' turn left as they were (updateCars, lazy): set now, to what updateCars would have set
   function carPose(v) {
     if (!v.lazy) return; v.lazy = false;
-    const pf = v.poseF == null ? 1 : v.poseF, rollB = v.roll * pf; v.bodyG.rotation.set(rollB, 0, v.pitch * pf); v.bodyG.position.set(0, v.poseY, 0);   // (poseF: poseFit's share, as updateCars found it)
+    v.bodyG.rotation.set(v.poseR, 0, v.poseP); v.bodyG.position.set(0, v.poseY, 0);
     wheelPose(v, v.poseD, v.bend || [0, 0, 0, 0]);
   }
   // the wheels' turn: the front ones steered, all spun; a bent one (P3, v.bend: wheelBend) leaning out, toed out, its rim wobbling
