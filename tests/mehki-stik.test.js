@@ -225,7 +225,7 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
   { const rob = (c, Ro) => { const x = c.x, z = c.z; let q = -1e9; for (const k of c.corners) { c.x = x + k[0] * Math.cos(c.h) - k[1] * Math.sin(c.h); c.z = z + k[0] * Math.sin(c.h) + k[1] * Math.cos(c.h); q = Math.max(q, Ro.off(c) - Ro.W); } c.x = x; c.z = z; return q; };
     const sredi = (o) => zStk(C, o.stk != null ? o.stk : 1, () => { const R0 = Math.random; Math.random = SM.seeded(64); C.setTest({ cv: 6 });
       try { const Ro = O.rig(C, 'nova'), m = Ro.model(o.id || 'gad'), { r, cars: [c] } = Ro.race([{ id: m.id, s: 0, d: Ro.W - 0.3 - m.len / 2, th: Math.PI / 2, v: (o.kmh || 100) / 3.6 }]), L = []; let t = 0;
-        const rr = o.race ? Object.create(r, Object.fromEntries(Object.entries(o.race).map(([k, value]) => [k, { value }]))) : null; if (o.ck) c.ck = true;
+        const rr = o.race ? Object.create(r, Object.fromEntries(Object.entries(o.race).map(([k, value]) => [k, { value }]))) : null; if (o.ck) c.ck = { m: c.m.mass + 90, gl: 0, glT: 1 };
         for (let k = 0; k < 400 && t < (o.n || 60); k++) { c.inSteer = c.inBrk = c.inHand = 0; c.inThr = o.plin && t > o.po ? o.plin : 0; if (rr || o.ck) { c.step(DT, Ro.T); C.wallCollide(c, Ro.T, true, rr || r, DT); } else r.step(DT);
           if (t || !Number.isNaN(c.wallX)) t++; if (t === o.po) { o.naredi(c, Ro); L.length = 0; } if (t) L.push([c.x, c.z, c.h, c.vx, c.vz, c.w, rob(c, Ro), c.dmg]); }
         return L; } finally { Math.random = R0; C.setTest(null); } });
@@ -234,8 +234,17 @@ check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gn
     check('stena: avto, ki ga reševanje postavi drugam sredi mečkanja, tam miruje', R1.every(x => x < 0.5), R1.map(x => x.toFixed(1)).join(' ') + ' cm');
     const P1 = ['gad', 'panter', 'truck'].map(id => { const L = sredi({ id, po: 120, n: 420, plin: 0.5, naredi: (c, Ro) => { C.setTest({ cv: 6, zk: 0 }); na(c, Ro, Ro.W - 5, 8 / 3.6); } }); return [Math.max(...L.map(q => q[6])) * 100, L[L.length - 1][6] * 100]; });
     check('stena: ko igralec v pavzi izbere »Preproste«, se zmečkan nos ustavi na črti ograje', P1.every(x => x[0] < 5 && x[1] < 2), P1.map(x => x.map(y => y.toFixed(1)).join('/')).join(' ') + ' cm');
-    const S1 = [['policija', { ck: true }], ['promet', { race: { tf: {} } }], ['splet', { race: { remotes: [1] } }]].filter(([, o]) => js(sredi(o)) !== js(sredi({ ...o, stk: 0 }))).map(q => q[0]), mehko = js(sredi({ race: {} })) !== js(sredi({ race: {}, stk: 0 }));
-    check('stena: pri policiji, v prometu in prek spleta je trk v ograjo do zadnje števke s sunkom v enem koraku, škoda tudi', S1.length === 0 && mehko, S1.join(', ')); }
+    const S1 = [['policija', { ck: true }], ['promet', { race: { tf: {} } }], ['splet', { race: { remotes: [1] } }]].filter(([, o]) => { const L = sredi(o); return !(L.length > 50 && L.every(q => q.every(Number.isFinite))) || js(L) !== js(sredi({ ...o, stk: 0 })); }).map(q => q[0]), mehko = js(sredi({ race: {} })) !== js(sredi({ race: {}, stk: 0 }));
+    check('stena: pri policiji, v prometu in prek spleta je trk v ograjo do zadnje števke s sunkom v enem koraku, škoda tudi', S1.length === 0 && mehko, S1.join(', '));
+    // nos, zmečkan v tekmeca (mehki stik je tudi tam), nato ograja: v enem koraku ga ta ne pozna (zk 0: zmečkana pločevina ne velja), sicer trči po njej (core.js wallR)
+    const zmeckan = (zk, o) => zStk(C, 1, () => { const R0 = Math.random; Math.random = SM.seeded(64); C.setTest({ cv: 6 });
+      try { const Ro = O.rig(C, 'nova'), { r, cars: [c] } = Ro.race([{ id: 'gad', s: 0, d: 0, th: 0, v: 25 }, { id: 'truck', s: 9, d: 1.2, th: Math.PI, v: 5 }]), rr = Object.create(r, Object.fromEntries(Object.entries(o.race || {}).map(([k, value]) => [k, { value }]))), L = [];
+        for (let k = 0; k < 90; k++) r.step(DT); const n = c.corners.filter((q, j) => C.kZk(c, j, -Math.cos(c.h), -Math.sin(c.h)) > 0.05).length; if (o.ck) c.ck = { m: c.m.mass + 90, gl: 0, glT: 1 }; C.setTest({ cv: 6, zk });
+        let t = 0; for (const kot of [-0.5, -0.1, 0.1, 0.5]) { na(c, Ro, Ro.W - 4, 0); c.h += kot; c.vx = Math.cos(c.h) * 14; c.vz = Math.sin(c.h) * 14; c.w = 0;
+          for (let k = 0; k < 60; k++) { c.inSteer = c.inBrk = c.inHand = c.inThr = 0; c.step(DT, Ro.T); C.wallCollide(c, Ro.T, true, rr, DT); L.push([c.x, c.z, c.h, c.vx, c.vz, c.w, c.dmg]); } if (Math.hypot(c.vx, c.vz) < 7) t++; }
+        return { n, t, L: js(L) }; } finally { Math.random = R0; C.setTest(null); } });
+    const Z1 = [['policija', { ck: true }], ['promet', { race: { tf: {} } }], ['splet', { race: { remotes: [1] } }], ['dirka', {}]].map(([ime, o]) => { const x = zmeckan(1, o), y = zmeckan(0, o); return [ime, x.n > 0 && x.t === 4, x.L === y.L]; });
+    check('stena: v prometu, prek spleta in pri policiji trk v ograjo ne pozna pločevine, zmečkane v tekmeca, v dirki jo', Z1.every(q => q[1] && q[2] === (q[0] !== 'dirka')), Z1.map(q => `${q[0]} ${q[1] ? (q[2] ? 'enako' : 'drugače') : 'ni zmečkan'}`).join(', ')); }
   // cena udarca po istem pogoju (Core.knockK): z ograjo v enem koraku po HITS.rawN1 (tabela 2. stopnje), z mehkim stikom po HITS.rawN; ko prijatelj ali promet odide, spet po njej
   { const H = C.HITS; C.setTest({ cv: 6 });
     try { const Ro = O.rig(C, 'nova'), V = []; for (const id of ['gad', 'truck', 'kaze']) {
