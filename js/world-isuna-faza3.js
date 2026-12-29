@@ -184,7 +184,7 @@
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
   let pix = null;
-  function detail() {
+  function detail(an) {
     if (!pix) {
       const R = rng(2512), A = new Float32Array(S * S), B = new Float32Array(S * S).fill(0.5), H = new Float32Array(S * S), C = new Float32Array(S * S);
       const val = (n, seed) => {   // value noise that wraps, n cells across
@@ -214,7 +214,7 @@
       pix = new Uint8Array(S * S * 4); const b8 = (v) => Math.round(clamp(v, 0, 1) * 255);
       for (let k = 0; k < S * S; k++) { pix[k * 4] = b8(A[k]); pix[k * 4 + 1] = b8(B[k]); pix[k * 4 + 2] = b8(H[k]); pix[k * 4 + 3] = b8(C[k]); }
     }
-    const t = new THREE.DataTexture(pix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(pix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = an; t.needsUpdate = true; return t;
   }
   // ---- the ground's real hue and brightness (28. 12. 2026): Sentinel-2's median of three clear November days, a 40 m grid along the road; the slopes over
   // the river are a reddish brown, the gullies left of the road greener and darker. r and b: red and blue over the luminance, k: brighter or darker ----
@@ -233,7 +233,7 @@
     const g = (F) => (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + HU.nx] * (1 - u) + F[k + HU.nx + 1] * u) * v; o[0] = g(HF.r); o[1] = g(HF.b); o[2] = g(HF.k); return o;
   }
   const f = (v) => v.toFixed(4);
-  const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT;';
+  const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT; uniform vec4 isFd;';
   const HUE = ' varying vec4 vIsR;';   // (x: the river's gravel, yzw: hue(), the slopes' and the verge's)
   // (vColor: the land's own colour. What of it is grass: its saturation; the rock and the trodden strip by the road are grey, so mostly soil and stones)
   // (isT4: the ground's four tints. In winter the ground is painted with snow (js/render.js, seasonWorld): the satellite's hue and brightness are the bare
@@ -271,28 +271,33 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
-        if ( vIsD < 80.0 ) isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
+        if ( vIsD < isFd.y ) isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( isFd.x, isFd.y, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
       #endif
     }`;
+  // NIZKA and SREDNJA (29. 12. 2026, docs/proge/isuna.md): the same ground for less. Its picture is read without anisotropy (up to four look-ups for each of the five), the two
+  // reliefs of light and shade, already flat from the driver's distance, end sooner (isFd: ours from x to y, the shared ground's from z to w metres; VISOKA: as before), and
+  // the land is drawn after everything that stands before it (renderOrder), so what the road, the cars and the plants cover is not shaded at all
+  const FADE = [[20, 50, 35, 60], [20, 50, 35, 60], [30, 80, 1e6, 2e6]], PKE = 'pkE = ( pkT.g -';
   const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
-  function ground(ctx, st) {
-    const isT4 = { value: TINT.map((c) => new THREE.Vector3(...c)) }, isSn = { value: 0 }, grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
+  function ground(ctx, st, tier) {
+    const isT4 = { value: TINT.map((c) => new THREE.Vector3(...c)) }, isSn = { value: 0 }, grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null }, isFd = { value: new THREE.Vector4(...FADE[tier]) };
     // the river's gravel: how much of it each corner of the land (a 5 m grid) has, all of it at the water, none 8 m past the bank line
     const bank = (o, steep) => { const g = o.geometry, X0 = steep ? 0 : o.position.x, Z0 = steep ? 0 : o.position.z, p = g.attributes.position; if (!p || g.attributes.isR) return; const a = new Float32Array(p.count * 4), q = [0, 0, 0];
       for (let k = 0; k < p.count; k++) { const x = p.getX(k) + X0, z = p.getZ(k) + Z0, e = steep ? API.vrWater(x, z).e : -9; hue(x, z, q); if (e > -8) a[k * 4] = clamp((e + 8) / 7, 0, 1); a[k * 4 + 1] = q[0]; a[k * 4 + 2] = q[1]; a[k * 4 + 3] = q[2]; } g.setAttribute('isR', new THREE.BufferAttribute(a, 4)); };
     ctx.root.traverse((o) => {
       const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.map) return;
-      const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o, true); else if (pk === 'isunaTla') bank(o); if (seen.has(m)) return;
+      const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o, true); else if (pk === 'isunaTla') bank(o); if (tier < 2 && !m.transparent && (steep || seen.has(m) || /^isunaTla/.test(pk))) o.renderOrder = 1; if (seen.has(m)) return;
       const rows = !!m.userData.njive; if (!steep && !rows && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
-      if (!steep && !rows) bank(o); seen.add(m); if (!T.value) ctx.out.ownTex.push(T.value = detail());   // (freed with the track: js/render.js)
+      if (!steep && !rows) bank(o); if (tier < 2 && !m.transparent) o.renderOrder = 1; seen.add(m); if (!T.value) ctx.out.ownTex.push(T.value = detail(tier < 2 ? 1 : 4));   // (freed with the track: js/render.js)
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
-        sh.uniforms.isT = T; if (!rows) { sh.uniforms.isT4 = isT4; sh.uniforms.isSn = isSn; }
+        sh.uniforms.isT = T; sh.uniforms.isFd = isFd; if (!rows) { sh.uniforms.isT4 = isT4; sh.uniforms.isSn = isSn; }
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (rows ? '' : '\nattribute vec4 isR; uniform float isSn;' + HUE))
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
           .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (rows ? '' : ' vIsR = vec4( isR.x, mix( isR.yzw, vec3( 1.0 ), isSn ) );'));
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (rows ? '' : HUE + ' uniform vec3 isT4[ 4 ];')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
+          .replace(PKE, 'if ( vIsD < isFd.w ) pkE = ( 1.0 - smoothstep( isFd.z, isFd.w, vIsD ) ) * ( pkT.g -')
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
       };
       m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : rows ? 'N' : ''); m.needsUpdate = true; st.ground++;
@@ -384,8 +389,8 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     }
     const t = new THREE.DataTexture(rockPix, RS, RS, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
-  function plantMat(own) {
-    const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+  function plantMat(own, tier) {
+    const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = tier < 2 ? 2 : 4; t.needsUpdate = true;
     const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide });
     const RT = { value: rockTex() }; if (own) own.push(RT.value);
     m.onBeforeCompile = (sh) => {
@@ -397,9 +402,10 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK; uniform sampler2D isK;').replace('#include <color_fragment>', `#include <color_fragment>
     float isE = 0.0;
     {
-      vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
-      vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
-      if ( vUv.x > 0.75 && vUv.y > 0.5 ) { vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
+      if ( vUv.x > 0.75 && vUv.y > 0.5 ) {   // (the stone's cell only: the rest, nearly all of it leaves and grass, needs no face's direction)
+        vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
+        vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
+        vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
     }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
     };
     m.customProgramCacheKey = () => 'isunaRastje'; return m;
@@ -625,7 +631,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   function extra(ctx, tier, gravel) {
     const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, crags: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(ctx.out.ownTex); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
+    own(() => { if (VI.ground) ground(ctx, st, tier); const mat = plantMat(ctx.out.ownTex, tier); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
