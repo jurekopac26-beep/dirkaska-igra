@@ -4,6 +4,7 @@ Kategorija: Promet. Skupni dogovor: [`docs/deli.md`](../deli.md); mesta daje sku
 
 - **OSTRI na ravni KOLIBRIJA** (24. 12. 2026, K112): mest 0 → 38; vseh 38 elementov.
 - `krilo`: na repu, kjer stoji njegovo serijsko krilo (ne na robu strehe), v delu `trunk`; serijsko krilo je možnost brez dela (`deliOwn`, vrstica `wing: 0`, riše ga `postri-x.js`).
+- `krilo` in `zaluzije` skupaj (29. 12. 2026, K1301): nogi kril 5, 6 in 9–16 stojita ob žaluzijah (`legs` 0,52), ne skoznje; noga žaluzij je 5 cm bolj spredaj in 3 cm više, da je prosta pod krili 7 in 8. Krilo 16 ima zato dve nogi namesto sredinske plavuti. Križanje prej do 47 mm, zdaj do 9 mm (`docs/slike/postri-krila-zaluzije-k1301.webp`).
 - `aero`: ustnica pod svojim nosom (`lipF`); svoj cepilnik, pragovi in difuzor z rebri se umaknejo; `archIn` 0.
 - `hauba`: svoje reže se umaknejo; `zamasek` na mestu svoje lopute; `auspuh`: druga cev se umakne.
 - `antena`: plavut na strehi, palica 30 cm iz sredine; notranjost luči, letve maske in smerniki na ogledalih se umaknejo vgrajenim delom.
