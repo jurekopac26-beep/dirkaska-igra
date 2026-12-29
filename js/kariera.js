@@ -489,12 +489,14 @@
     return o;
   }
   // the saved rounds of a cup whose tracks changed that day: those on its old tracks fall away (a track about to be deleted or gone from
-  // the game, or one of STARI_POKALI), the rest goes on as long as it is the cup's order; a cup with nothing gone: the rounds as they are
-  const STARI_POKALI = { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'] };
+  // the game, or one of STARI_POKALI), the rest goes on as long as it is the cup's order; a cup with nothing gone: the rounds as they are. A cup driven to its old end
+  // (STARI_KROGI: how many rounds the cups with a replaced track had) is over, its title and reward given then: null, no championship under way
+  const STARI_POKALI = { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'] }, STARI_KROGI = { domaci: 3, superstars: 4, 'o-africa': 8, 'o-world': 39 };
   function krogiZdaj(rounds, cup, tracks) {
     const old = STARI_POKALI[cup.id] || [], ni = (id) => { const d = tracks.find(t => t.id === id); return !d || !!d.izbris; };
     const stran = (r) => isObj(r) && typeof r.track === 'string' && !cup.tracks.includes(r.track) && (old.includes(r.track) || ni(r.track));
     if (!rounds.some(stran)) return rounds;
+    if (rounds.length >= STARI_KROGI[cup.id]) return null;
     const o = rounds.filter(r => !stran(r)), i = o.findIndex((r, k) => !isObj(r) || r.track !== cup.tracks[k]);
     return i < 0 ? o : o.slice(0, i);
   }

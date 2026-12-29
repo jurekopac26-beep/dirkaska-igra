@@ -522,7 +522,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   try {
     const j = JSON.parse(localStorage.getItem(champKey()) || 'null'), d = isObj(j) && champCup(j.id);
     // (one kept with the drivers' names before the nicknames: the same drivers by their names now)
-    if (d && Array.isArray(j.rounds)) j.rounds = Kariera.krogiZdaj(j.rounds, d, Core.TRACKS);   // (a cup whose tracks changed: its old ones' rounds fall away)
+    if (d && Array.isArray(j.rounds)) j.rounds = Kariera.krogiZdaj(j.rounds, d, Core.TRACKS);   // (a cup whose tracks changed: its old ones' rounds fall away; null: driven to its old end)
     if (d && Array.isArray(j.rounds)) for (const r of j.rounds) if (isObj(r)) for (const k of ['order', 'dnf']) if (Array.isArray(r[k])) r[k] = r[k].map(Core.nameNow);
     if (d && j.v === 1 && [0, 1, 2].concat(d.pot ? [3] : []).includes(j.diff) && Array.isArray(j.rounds) && j.rounds.length <= d.tracks.length && j.rounds.every((r, i) => roundOk(r, d.tracks[i])))
       champ = { v: 1, id: d.id, diff: j.diff, car: typeof j.car === 'string' && Core.MODELS.some(m => m.id === j.car) ? heirId(j.car) : Core.MODELS[S.car].id,   // (one kept before the car was: the car chosen now; a retired one: its heir)

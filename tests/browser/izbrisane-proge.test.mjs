@@ -1,6 +1,7 @@
 // The saves of a game from before the 36 tracks to be deleted (Core.IZBRIS, 29. 12. 2026), in a real page:
 //   1. a championship in the middle, with rounds on those tracks: kept with its car, difficulty and rivals, the rounds left in the new cup's order,
 //      the next round the first track not driven yet, and it starts (the menu's cups, one of the career's path)
+//   1b. one driven to its old end (domaci, superstars, o-africa, o-world): over, another event starts, its title and places neither lost nor given again
 //   2. a championship with a round on a track that never was in the cup: still refused (the loader's check as before)
 //   3. a career with the best places of the seven events whose track was replaced: their stars counted at the new events; the money, the cars, the
 //      open stage, a cup's title and the track records as they were
@@ -41,6 +42,21 @@ try {
     const r = await next();
     T.check(name + ': the championship goes on with ' + then + ', its other rounds as driven',
       !!r.c && r.c.id === id && r.c.diff === 1 && r.c.car === 'levs' && r.c.n === 19 && r.c.rounds.join() === keep.join() && r.c.first.join() === keep.map(t => keys[driven.indexOf(t)]).join() && r.track === then, JSON.stringify(r));
+  }
+  // 1b. the same cups driven to the end before the change: over, so another event starts at once (not "Najprej končaj ali opusti prvenstvo"), and what the
+  // end gave (the title, the best place, the career's place and money) is there once, as it was. Only one round short of the end: still being driven
+  const old = await page.evaluate(() => { const g = (id) => Kariera.pot(Core.TRACKS, Core.CATS).cesta.vse.find(c => c.id === id).tracks.slice(0, -1).concat('giza');
+    return { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'], 'o-africa': g('o-africa'), 'o-world': g('o-world') }; });
+  const pot1 = { stopnja: 4, pokali: { 'o-africa': 1, 'o-world': 1 } };
+  await page.evaluate((ids) => { const r = JSON.parse(localStorage.getItem('tdgp-records') || '{}'); r.champ = Object.fromEntries(ids.map(id => [id, { best: 1, titles: 1 }])); localStorage.setItem('tdgp-records', JSON.stringify(r)); }, Object.keys(old));
+  for (const [id, ids] of Object.entries(old)) for (const short of [0, 1]) {
+    await load({ v: 1, id, diff: 1, car: 'levs', n: 19, rounds: rounds(ids.slice(0, ids.length - short)) }, { v: 2, on: true, money: 5000, cars: ['levs', 'rally'], pot: pot1 });
+    const r = await page.evaluate((id) => { const g = window.__game, c = g.career, R = JSON.parse(localStorage.getItem('tdgp-records') || '{}').champ[id];
+      const o = { champ: g.champ && g.champ.rounds.length, title: R.best + '/' + R.titles, money: c.money, place: c.pot.pokali['o-africa'] + '/' + c.pot.pokali['o-world'] };
+      o.start = g.karieraStart('s1-krog', 1, ['levs']); o.toast = document.getElementById('toast').textContent; o.now = g.champ && g.champ.id; return o; }, id);
+    const kept = r.title === '1/1' && r.money === 5000 && r.place === '1/1';
+    if (short) T.check(id + ' one round before its old end: still being driven, no other event starts; the rest as it was', r.champ === (id.startsWith('o-') ? ids.length - 1 : 0) && r.start === false && r.now === id && kept, JSON.stringify(r));
+    else T.check(id + ' driven to its old end: over, another event starts; its title, place and money as they were', r.champ === null && r.start === true && r.now === 's1-krog' && kept, JSON.stringify(r));
   }
   // 2. a wrong round is no deleted one
   await load({ v: 1, id: 'superstars', diff: 1, car: 'levs', n: 19, rounds: rounds(['spa']) }, null);

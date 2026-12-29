@@ -434,8 +434,15 @@ function velikost(Q, st, i) {
   const po = (ids, cup) => K.krogiZdaj(freeze(ids.map(track => ({ track }))), cup, C.TRACKS).map(r => r.track).join();
   const [dom, sup] = ['domaci', 'superstars'].map(id => C.CHAMPS.find(c => c.id === id)), dolge = cupZ('s4-dolge'), afr = cupZ('o-africa');
   const kr = [[['jezero', 'gora'], dom, ''], [['jezero'], dom, ''], [['gozd', 'toskana', 'grom'], sup, ''], [['gozd'], sup, ''], [['giza', 'caracoles'], dolge, 'caracoles'], [['caracoles', 'livorno'], dolge, 'caracoles,livorno'],
-    [afr.tracks.slice(0, -1).concat('giza'), afr, afr.tracks.slice(0, -1).join()], [['sosnova', 'kildare'], dom, 'sosnova,kildare'], [['spa'], sup, 'spa']];
+    [afr.tracks.slice(0, -1), afr, afr.tracks.slice(0, -1).join()], [['sosnova', 'kildare'], dom, 'sosnova,kildare'], [['spa'], sup, 'spa']];
   const nk = kr.filter(([ids, cup, want]) => po(ids, cup) !== want).map(([ids, cup]) => ids.join() + ' → ' + po(ids, cup));
+  // one driven to its old end is over (null); a round short of it, or a class cup that only lost a track: not
+  const svet = cupZ('o-world'), giza = (c) => c.tracks.slice(0, -1).concat('giza'), kz = (ids, cup) => K.krogiZdaj(freeze(ids.map(track => ({ track }))), cup, C.TRACKS);
+  const konec = [[['jezero', 'gora', 'riviera'], dom], [['gozd', 'toskana', 'grom', 'monaco'], sup], [giza(afr), afr], [giza(svet), svet]];
+  const nkonec = konec.filter(([ids, cup]) => kz(ids, cup) !== null || kz(ids.slice(0, -1), cup) === null).map(([, cup]) => cup.id);
+  check('a cup driven to its old end is over, one round short of it goes on; the new cup driven to its end: its rounds as they are', !nkonec.length && konec.every(([, cup]) => po(cup.tracks, cup) === cup.tracks.join()), nkonec.join());
+  check('s4-dolge and s4-tt, a track shorter: all the old rounds driven are all the new ones, one short of it one short', [[dolge, ['giza', 'caracoles', 'livorno', 'hakone']], [cupZ('s4-tt'), ['tapini', 'harju', 'katu', 'pikes', 'pikesg']]]
+    .every(([cup, ids]) => po(ids, cup) === cup.tracks.join() && po(ids.slice(0, -1), cup) === cup.tracks.slice(0, -1).join()));
   check('a championship under way: the rounds of the deleted tracks dropped, the others in the new cup\'s order, wrong ones left to the loader', !nk.length, nk.join('; '));
 }
 
