@@ -1,5 +1,6 @@
 // Quick match (js/net.js) without a browser: a PeerJS server of our own in this file, a clock moved by hand, several phones.
 // Two who tap at the same moment and one of them is busy for some seconds; a leftover place; nobody else there; the server gone for a while.
+// A line that takes long after the owner has answered; one who asks and is gone before the answer.
 //   node tests/net-hitra.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -28,9 +29,9 @@ function world() {
   class Em { constructor() { this.h = {}; } on(k, f) { (this.h[k] = this.h[k] || []).push(f); } fire(k, a) { for (const f of this.h[k] || []) f(a); } }
   const post = (ph, fn) => { const go = () => (clock < ph.busy ? at(go, ph.busy - clock + 1) : fn()); at(go, 50); };
   W.phone = (name) => {
-    const ph = { name, busy: 0, ev: [], role: null };
+    const ph = { name, busy: 0, line: 0, ev: [], role: null };
     class Conn extends Em {
-      constructor(peer) { super(); this.peer = peer; this.open = false; this.dead = false; }
+      constructor(peer) { super(); this.peer = peer; this.peerConnection = { remoteDescription: null }; this.open = false; this.dead = false; }
       send(m) { const o = this.other; if (this.open && o) post(o.ph, () => { if (o.open) o.fire('data', JSON.parse(JSON.stringify(m))); }); }
       close() { if (this.dead) return; this.dead = true; this.open = false; const o = this.other; if (o) post(o.ph, () => { if (!o.dead) { o.dead = true; o.open = false; o.fire('close'); } }); }
     }
@@ -51,9 +52,11 @@ function world() {
         if (!t) { post(ph, () => { if (!this.destroyed) this.fire('error', { type: 'peer-unavailable' }); }); return c; }
         if (t.leftover) return c;
         post(t.ph, () => {
-          if (t.destroyed || c.dead) return;
+          if (t.destroyed) return;
+          if (c.dead) at(() => { if (!t.destroyed) t.fire('error', { type: 'peer-unavailable' }); }, 5000);   // (the answer to one who is gone: the server says so 5 s later)
           const d = new Conn(this.id); d.ph = t.ph; d.other = c; c.other = d; t.conns.push(d); t.fire('connection', d);
-          post(ph, () => { if (c.dead || d.dead) return; c.open = d.open = true; c.fire('open'); post(t.ph, () => { if (!d.dead) d.fire('open'); }); });
+          post(ph, () => { c.peerConnection.remoteDescription = {}; });   // (the owner's answer; the line itself is there ph.line ms later)
+          at(() => post(ph, () => { if (c.dead || d.dead) return; c.open = d.open = true; c.fire('open'); post(t.ph, () => { if (!d.dead) d.fire('open'); }); }), ph.line);
         });
         return c;
       }
@@ -73,6 +76,7 @@ function world() {
     ph.net = new Function('window', 'document', 'performance', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Peer', src + '\nreturn Net;')(
       win, { addEventListener() { }, hidden: false }, { now: () => clock }, (f, ms) => at(f, ms), (f, ms) => at(f, ms, ms), (id) => jobs.delete(id), (id) => jobs.delete(id), Peer);
     ph.tap = () => ph.net.quickMatch('1', (t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t));
+    ph.room = () => ph.net.host((t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t)); ph.join = (c) => ph.net.join(c, (t, d) => ph.ev.push(t === 'error' ? 'error ' + d : t));
     ph.is = () => `${ph.net.role} ${ph.net.ids.length} (${ph.ev.join(', ')})`;
     return ph;
   };
@@ -113,6 +117,19 @@ for (const off of [15.5, 16.2, 16.5, 17, 21, 22.12, 22.2]) {
   run(20000); W.down = false; run(12000); B.tap(); run(30000);
   check(`the server gone for 20 s after ${off} s alone: still there, the next one finds it`, met(A, B) && !errs(A, B), `${A.is()} / ${B.is()}`);
 }
+
+// 6. the owner answers at once, but the line takes a busy phone longer than the 6 s a leftover place gets: still the first place
+for (const s of [5, 7, 11, 13]) {
+  const W = fresh(), A = W.phone('A'), B = W.phone('B'); B.line = s * 1000; A.tap(); run(2000); B.tap(); run((s + 1) * 1000);
+  check(`the line takes ${s} s after the answer: they meet on it`, met(A, B) && A.net.role === 'host' && !errs(A, B), `${A.is()} / ${B.is()}`);
+}
+
+// 7. somebody asks a busy phone and leaves before it answers: the one who waits stays in the room, and so does the host of a private room
+{ const W = fresh(), A = W.phone('A'), B = W.phone('B'), C = W.phone('C'); A.tap(); run(2000); A.busy = clock + 4000; B.tap(); run(1000); B.net.close(); run(20000);
+  check('one who asked is gone before the answer: the one who waits is still there, no error', !errs(A) && A.net.role === 'host', A.is());
+  C.tap(); run(3000); check('... and the next one finds it', met(A, C) && !errs(A, C), `${A.is()} / ${C.is()}`); }
+{ const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.room(); run(2000); A.busy = clock + 4000; B.join(A.net.code); run(1000); B.net.close(); run(20000);
+  check('the same in a private room: the host is still there, no error', !errs(A) && A.net.role === 'host' && !!A.net.code, A.is()); }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);

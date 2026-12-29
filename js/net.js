@@ -162,6 +162,7 @@ const Net = (function () {
       if (e.type === 'unavailable-id') { p.destroy(); taken(); return; }
       if (SERVER_ERR.includes(e.type)) { setTimeout(() => serverLost(p, e.type), 0); return; }   // (once PeerJS has disconnected or destroyed it)
       if (openIds().length) return;   // (the friends in the room do not need the server)
+      if (e.type === 'peer-unavailable') return;   // (a friend who asked and is already gone: the room waits on; it sent the one who waits out with "there is no such room")
       emit('error', e.type);
     });
     return p;
@@ -198,14 +199,20 @@ const Net = (function () {
     if (!quick || ++attempts > 16) { if (quick) emit('error', 'busy'); return; }
     forget(); role = 'guest'; slot = n; bestRtt = Infinity; synced = false; pongs = [];
     const p = peer = new Peer(opts());
-    p.on('open', () => { if (peer === p && !links.size) attach(p.connect(placeId(n), { serialization: 'json', reliable: true }), 'h'); });
+    const next = () => { if (peer === p && !openIds().length) scan(n + 1, round); };
+    const answered = () => { const L = links.get('h'), pc = L && L.c.peerConnection; return !!(pc && pc.remoteDescription); };
+    p.on('open', () => {   // (the 6 s are the owner's, not the server's. Whoever has answered is there: the line itself may take busy phones longer)
+      if (peer !== p || links.size) return;
+      attach(p.connect(placeId(n), { serialization: 'json', reliable: true }), 'h');
+      later(() => { if (answered()) later(next, 12000); else next(); }, 6000);   // (nobody answers: the place is a leftover)
+    });
     p.on('error', (e) => {
       if (peer !== p || openIds().length) return;
       if (e.type === 'peer-unavailable') { later(() => { if (peer === p) scan(n, round); }, 0); return; }   // (it just went: take the place)
       if (waited && SERVER_ERR.includes(e.type)) { later(() => { if (peer === p) scan(n, round); }, 0); return; }   // (the server is gone while asking again: wait on, as a host that lost it)
       emit('error', e.type);
     });
-    later(() => { if (peer === p && !openIds().length) scan(n + 1, round); }, 6000);   // (nobody answers: the place is a leftover)
+    later(() => { if (!links.size) next(); }, 15000);   // (no answer from the server)
   }
   // join a friend's room by its code
   function join(roomCode, onEvent) {
