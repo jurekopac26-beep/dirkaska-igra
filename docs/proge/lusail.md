@@ -72,3 +72,4 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - servisne ceste, izletne cone in zeleni pas: mirnejša zrna, ravnejši rob, obledela barva;
   - grmički in kamenčki v barvi puščave namesto svetlo rumenih pik; krošnje akacij malo bolj sive (zelena mora ostati več kot 8 % nad rdečo, sicer jih `js/world.js` ne redči ob cesti);
   - strehe: garaže imajo stike, svetlobnike in hladilne naprave, stavba za njimi venec, stike in naprave; nadstreški na parkiriščih stike in rob; stene manj prašne.
+  - popravek po pregledu: v dežju potemnijo samo tla in rastje ob cesti; stavbe, tribune in zidovi ostanejo, kot so bili (rastje ima svojo kopijo skupnega materiala).

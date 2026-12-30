@@ -67,7 +67,10 @@
         const T = API.T, pd = T && T.def.pit, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0, { nrGround, nrSlope, nrLC, nrNear } = API;
         const bad = (x, z) => { if (!ps) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === ps && !!T.pitAt(q.i * T.ds); };
         const st = World.ext.goreRob({ excluded: ctx.excluded, root: ctx.root, out: ctx.out }, 'lusail', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad });
-        ctx.root.traverse((o) => { if (o.isMesh && o.material.isMeshLambertMaterial && (o.name === 'rob' || o.parent && o.parent.name === 'rob')) o.material.userData.wet = true; });   // (dark in the rain with the ground of world-lusail.js luGround: dry patches shone on it)
+        // (dark in the rain with the ground of world-lusail.js luGround: dry patches shone on it; on a copy of the material: the scenery's own
+        // is the buildings', the stands' and the walls' too, and those stay as they are)
+        const own = new Map(), wetOf = (m0) => { let m = own.get(m0); if (!m) { m = API.ownRnd(() => m0.clone()); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.userData = Object.assign({}, m0.userData, { wet: true }); own.set(m0, m); } return m; };
+        ctx.root.traverse((o) => { if (o.isMesh && o.material.isMeshLambertMaterial && (o.name === 'rob' || o.parent && o.parent.name === 'rob')) o.material = wetOf(o.material); });
         if (r) r.robBt = st;
       } catch (e) { console.error('chase-bt16:', e); }
       return r;
