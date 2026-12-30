@@ -133,6 +133,26 @@
     let a = 0, b = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { a += chGH(i + u - 1, j + v) - chGH(i + u + 1, j + v); b += chGH(i + u, j + v - 1) - chGH(i + u, j + v + 1); }
     return [lerp(nx, a / (50 * VRC), w), lerp(nz, b / (50 * VRC), w)];
   }
+  // the ground's picture lies on it by its uv, and uv = x, z drew it out down every slope (1.6 times at 52 degrees). So the uv are moved along the fall line until a metre of the picture is a metre
+  // of the slope: at each point of the grid the wanted stretch is (1/ny - 1) along the fall line, and the shift that comes nearest to it everywhere at once is found for the whole ground together
+  // (least squares, conjugate gradients), so there is no seam between tiles. Steeper than 52 degrees, where the picture is laid on from the side, and on the rock nothing is asked for
+  let CHUV = null;
+  function chUvMake() {
+    const G = API.VR.G, w = G.nx, h = G.nz, on = new Uint8Array(w * h), ax = [new Float32Array(w * h), new Float32Array(w * h)], az = [new Float32Array(w * h), new Float32Array(w * h)], N = [];
+    for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) if (chTileOn(ti, tj)) for (let b = 0; b <= VRT; b++) for (let a = 0; a <= VRT; a++) { const i = ti * VRT + a, j = tj * VRT + b; if (i < w && j < h) on[j * w + i] = 1; }
+    for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; if (!on[k]) continue; N.push(k);
+      const gx = (chGH(i + 1, j) - chGH(i - 1, j)) / (2 * VRC), gz = (chGH(i, j + 1) - chGH(i, j - 1)) / (2 * VRC), q = gx * gx + gz * gz, l = Math.sqrt(1 + q); if (q < 0.01) continue;
+      const f = (l - 1) / q * sstep(0.5, 0.64, 1 / l) * VRC; ax[0][k] = f * gx * gx; az[0][k] = ax[1][k] = f * gx * gz; az[1][k] = f * gz * gz; }
+    CHUV = [0, 1].map(c => { const X = ax[c], Z = az[c], u = new Float32Array(w * h), g = new Float32Array(w * h), d = new Float32Array(w * h), A = new Float32Array(w * h); let rr = 0;
+      for (const k of N) { let b = 0; if (on[k + 1]) b -= (X[k] + X[k + 1]) / 2; if (on[k - 1]) b += (X[k] + X[k - 1]) / 2; if (on[k + w]) b -= (Z[k] + Z[k + w]) / 2; if (on[k - w]) b += (Z[k] + Z[k - w]) / 2; g[k] = d[k] = b; rr += b * b; }
+      for (let t = 0; t < 30 && rr > 1e-3; t++) { let e = 0; for (const k of N) { const v = d[k]; let q = 1e-4 * v; if (on[k + 1]) q += v - d[k + 1]; if (on[k - 1]) q += v - d[k - 1]; if (on[k + w]) q += v - d[k + w]; if (on[k - w]) q += v - d[k - w]; A[k] = q; e += v * q; }
+        const s = rr / e; let r1 = 0; for (const k of N) { u[k] += s * d[k]; const v = g[k] -= s * A[k]; r1 += v * v; } const f = r1 / rr; rr = r1; for (const k of N) d[k] = g[k] + f * d[k]; }
+      return u; });
+  }
+  function chUv(x, z) {   // -> the ground's uv at (x, z), between the grid's points as the ground itself is
+    const G = API.VR.G, w = G.nx, gx = clamp((x - G.x0) / VRC, 0, w - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * w + i, f = (U) => (U[k] * (1 - u) + U[k + 1] * u) * (1 - v) + (U[k + w] * (1 - u) + U[k + w + 1] * u) * v;
+    return [(x + f(CHUV[0])) / 10, -(z + f(CHUV[1])) / 10];
+  }
   function chTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by chCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
@@ -142,7 +162,7 @@
       const l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
       const c = chCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
-      uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = sstep(0.78, 0.5, ny);
+      { const q = chUv(x, z); uv[k * 2] = q[0]; uv[k * 2 + 1] = q[1]; } stp[k] = sstep(0.78, 0.5, ny);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
       const nb = (a, b) => (a >= 0 && b >= 0 && a < G.ntx && b < G.ntz ? chTileOn(a, b) : 0);
@@ -191,7 +211,7 @@
       for (const q of at) { const c = Math.floor((q.x - B.min.x) / 16) * 64 + Math.floor((q.z - B.min.z) / 16), o = S.get(c); if (!o || q.y > o.y) S.set(c, q); }
       if (at.length) E.push({ m, p: e, s: Float32Array.from([].concat(...[...S.values()].sort((a, b) => b.y - a.y).map(q => [q.x, q.y, q.z]))), b: B, near: m.castShadow ? 190 : 60, on: false, last: 0 }); }
     for (const e of E) e.w = new Uint16Array(e.s.length / 3);
-    const set = (e, on) => { const p = e.p; e.on = on; if (p) { p.h = on; e.m.layers.mask = on || p.on || p.j ? 0 : p.ly; } else e.m.layers.mask = on ? 0 : 1; };
+    const set = (e, on) => { const p = e.p; e.on = on; if (p) { p.h = on; e.m.layers.mask = on || p.j ? 0 : p.ly; } else e.m.layers.mask = on ? 0 : 1; };
     const hid = (e, x, y, z) => { const b = e.b; if (Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)) < e.near) return false; const s = e.s, n = s.length;
       for (let k = 0, q = e.last; k < n; k += 3, q = q + 3 >= n ? 0 : q + 3) if (!under(x, y, z, s[q], s[q + 1] + 0.3 + 0.003 * Math.hypot(s[q] - x, s[q + 2] - z), s[q + 2], e.w, q / 3)) { e.last = q; return false; } return true; };
     const old = new THREE.Vector3(1e9, 0, 0), mv = new THREE.Vector3(), prev = out.dyn.afterCam; let at = 0, all = true;
@@ -354,7 +374,8 @@
     // two of the three stones; very: beyond ~170 m, where a bush is a few points high, a ridge of six faces
     if (kind === 5 && !very) return chPineFar();
     const g = new GB(), R = rng(790 + kind);
-    if (kind === 0) { const base = [0.38, 0.4, 0.25], tip = [0.56, 0.48, 0.31];
+    if (kind === 3) { const rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.53, 0.515, 0.47], R, 0.2, null, 5); API.ROCK_SMOOTH = rs; }   // (a boulder of five sides, not seven)
+    else if (kind === 0) { const base = [0.38, 0.4, 0.25], tip = [0.56, 0.48, 0.31];
       const nS = very ? 2 : 4; for (let k = 0; k < nS; k++) { const a = k / nS * TAU + R() * 0.6, lean = 0.14 + R() * 0.14, hh = 0.78 + R() * 0.2, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * (very ? 0.13 : 0.075), oz = Math.cos(a) * (very ? 0.13 : 0.075);
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
     } else if (kind === 4) {   // the two bigger stones, at the places of the full shape's: five uneven sides, a small tilted face on top (a flat top read as a cube)
@@ -428,13 +449,13 @@
     let nFar = 0, nOver = 0; const tileM = new Map(), tileS = [];
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
-      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp; chUvMake();
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = chTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(chTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); tileM.set(ti + ',' + tj, m); tileS.push([ti + ',' + tj + ',' + on, m]);
       }
       const wMat = waterMat(tex, { vc: true, len: 2.4, amp: 1.25, refl: 0.42, shal: 0 });   // (the game's own water: the sky mirrored at a grazing look, wavelets, the sun's glints; the ocean swell, the wind's patches and the white crests are added below)
-      const sc = new Chunks(LOD.tier > 1 ? 960 : 480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.2, 0.46, 0.47], foam = [0.42, 0.6, 0.59];   // (480 m chunks, on VISOKA 960: culled out of view)
+      const sc = new Chunks(LOD.tier > 1 ? 1920 : 480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.2, 0.46, 0.47], foam = [0.42, 0.6, 0.59];   // (480 m chunks, on VISOKA 1920: culled out of view)
       const wc = (x, z) => { const dpt = seaY - chFar(x, z), dr = vrDist(x, z) < 470 ? seaY - chGround(x, z) : dpt, k = Math.max(0, Math.min(dpt, dr));
         const c = k < 0.6 ? foam : k < 3 ? [0, 1, 2].map(q => lerp(foam[q], shal[q], sstep(0.6, 3, k))) : k < 10 ? [0, 1, 2].map(q => lerp(shal[q], mid[q], sstep(3, 10, k))) : [0, 1, 2].map(q => lerp(mid[q], deep[q], sstep(10, 30, k)));
         const ks = 0.12 * sstep(0.55, 0.85, P.n2(x * 2.4, z * 2.4)); return [0, 1, 2].map(q => lerp(c[q], 0.8, ks)); };
@@ -476,8 +497,8 @@
       // ended in a pale grey void); a constant over the whole drive, the camera's place is not needed (x, z of the camera; js/render.js, the fog)
       out.fogAt = () => 4;
       // the surf: a band of white foam along the shore within 420 m of the road (4 m cells where the water line runs, a fainter one a cell out to sea),
-      // in the water's own moving picture (dyn.water scrolls it); 480 m chunks, on VISOKA 960
-      { const fc = new Chunks(LOD.tier > 1 ? 960 : 480, true), fm = new THREE.MeshBasicMaterial({ map: tex.water, vertexColors: true, transparent: true, depthWrite: false }), cs = 4;
+      // in the water's own moving picture (dyn.water scrolls it); 480 m chunks, on VISOKA 1920
+      { const fc = new Chunks(LOD.tier > 1 ? 1920 : 480, true), fm = new THREE.MeshBasicMaterial({ map: tex.water, vertexColors: true, transparent: true, depthWrite: false }), cs = 4;
         const wet = (a, b) => chGround(a, b) < seaY + 0.15, F = (al) => [0.97, 0.99, 1, al];
         // (each corner's own strength, by how much dry land lies within 10 m of it, thinning out to sea: whole cells of one strength drew a sawtooth 4 m high along the beach)
         const sm = new Map(), surf = (a, b) => { const key = a + ',' + b; let v = sm.get(key); if (v !== undefined) return v; let n = 0, W = 0; for (let p = -2; p <= 2; p++) for (let q = -2; q <= 2; q++) { const h = p * p + q * q; if (h > 6) continue; const k = 1 / (1 + h * 0.5); W += k; if (!wet(a + p * cs, b + q * cs)) n += k; }
@@ -1194,7 +1215,7 @@
         if (A && B && C && D) { const mix = (f) => (f(A) * (1 - q) + f(B) * q) * (1 - w) + (f(C) * (1 - q) + f(D) * q) * w; m = mix(o => o.m) * sstep(0.15, 1.5, mix(o => o.e)); if (m > 0.02) m *= excluded(x, z) ? 0 : glade(x, z); col = [0, 1, 2].map(j => mix(o => o.c[j])); }
         if (m > 0.02) { const i = Math.floor(dx / DC), j = Math.floor(dz / DC); for (let o = -1; o < 2; o++) for (let p = -1; p < 2; p++) { const U = bush(i + o, j + p); if (!U) continue; const d = ((dx - U.x) * (dx - U.x) + (dz - U.z) * (dz - U.z)) / U.r; if (d < 1) { const y = U.h * Math.sqrt(1 - d); if (y > h) { h = y; t = Math.sqrt(1 - d); hue = U.c; } } } }
         h *= m; const sh = 0.58 + 0.5 * t; if (hue) col = col.map((c, j) => (c * 0.35 + hue[j] * 0.65) * sh);
-        const y = chGround(x, z) + h - 0.07 - 0.35 * (1 - sstep(0, 0.3, m)); k = M.p.length / 3; M.p.push(x, y, z); M.c.push(col[0], col[1], col[2]); M.t.push(x / 10, -z / 10); M.h.push(h); M.of.set(key, k); return k; };
+        const y = chGround(x, z) + h - 0.07 - 0.35 * (1 - sstep(0, 0.3, m)); k = M.p.length / 3; M.p.push(x, y, z); M.c.push(col[0], col[1], col[2]); M.t.push(...chUv(x, z)); M.h.push(h); M.of.set(key, k); return k; };
       const tri = (M, a, b, c) => { if (Math.max(M.h[a], M.h[b], M.h[c]) > 0.1) M.i.push(a, b, c); };
       for (let b = 0; b < G.nz - 1; b++) for (let a = 0; a < G.nx - 1; a++) {
         if (G.on && !G.on[Math.min(G.ntz - 1, Math.floor(b / VRT)) * G.ntx + Math.min(G.ntx - 1, Math.floor(a / VRT))]) { a += VRT - 1 - a % VRT; continue; }
@@ -1327,59 +1348,56 @@
     }
     { // the chunks farther than LOD.radius(70) m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
       const sw = [], D = LOD.tier > 1 ? [40, 105] : [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
-      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask, cut: null }); });
-      // (the pines beyond 170 m in the least shape, chunk or joined mesh, by the nearest edge; 6 m nearer before it goes back)
+      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3 || LOD.tier > 1) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask }); });
+      // (the pines beyond 170 m in the least shape)
       const pine = LOD.tier > 1 ? API.ownRnd(() => chPlantFar(5, true, true)) : null, leastOf = (b, bs) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = bs; return f; };
-      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? null : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
+      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? (LOD.tier > 1 ? [chPlantFar(3)] : []) : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } if (LOD.tier > 1) for (const e of sw) if (e.k === 5) e.least = leastOf(pine, e.g[0].boundingSphere); });
-      const late = new THREE.Group(); late.matrixAutoUpdate = false;   // (the meshes made on the way, below: the quarters and the joined far chunks)
-      // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture; a chunk of pines so up to D[1]: beyond it a tree
-      // is a fifth of the triangles, and most of the trees of a chunk whose nearest edge is at 60 m are beyond it)
-      // only the restios (0), the bushes without flowers (1) and the pines (5): the light shapes of 2, 6 and 7 have the flowers' colour averaged, from 40 to 100 m they paled in plain sight
-      // (and only the chunks of over 26000 points: the light ones cost more calls in quarters than they save)
-      const CUT = LOD.tier > 1 ? [0, 1, 5, 6] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
-        for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
-        for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
-          const g = e.g.slice(0, e.k === 5 ? 3 : 2).map(b => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = s; return f; });
-          const m = new THREE.InstancedMesh(g[0], e.m.material, L.length); m.instanceMatrix.array.set(M); m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); m.position.copy(e.m.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; late.add(m); m.updateMatrixWorld(true);
-          res.push({ m, g, L: 0, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius }); }
-        return res; };
-      // (VISOKA alone: where all the chunks of a 240 m square stand in their farthest shape, one mesh of the same instances draws them instead, a quarter of the draw calls; made at the first
-      // picture, when the world is finished. The lower tiers hide the far chunks one by one: Render's cull)
-      let far = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
-      const farSets = (sw) => { const by = new Map(), res = []; for (const e of sw) { const q = e.k + ',' + Math.floor(e.m.position.x / 240) + ',' + Math.floor(e.m.position.z / 240); (by.get(q) || by.set(q, []).get(q)).push(e); }
-        for (const of of by.values()) { if (of.length < 3) continue;
-          const n = of.reduce((a, e) => a + e.m.count, 0), x = of.reduce((a, e) => a + e.m.position.x, 0) / of.length, z = of.reduce((a, e) => a + e.m.position.z, 0) / of.length, b = of[0].g[of[0].g.length - 1], g = new THREE.BufferGeometry();
-          for (const a in b.attributes) g.setAttribute(a, b.attributes[a]); if (b.index) g.setIndex(b.index);
-          const m = new THREE.InstancedMesh(g, of[0].m.material, n), M = m.instanceMatrix.array, C = new Float32Array(n * 3).fill(1); let o = 0, r = 0, y0 = 1e9, y1 = -1e9;
-          for (const e of of) { const c = e.m.count, s = e.g[0].boundingSphere, dx = e.m.position.x - x, dz = e.m.position.z - z; M.set(e.m.instanceMatrix.array.subarray(0, c * 16), o * 16); if (e.m.instanceColor) C.set(e.m.instanceColor.array.subarray(0, c * 3), o * 3);
-            for (let k = o; k < o + c; k++) { M[k * 16 + 12] += dx; M[k * 16 + 14] += dz; } o += c; y0 = Math.min(y0, s.center.y - s.radius); y1 = Math.max(y1, s.center.y + s.radius); }
-          for (const e of of) { const s = e.g[0].boundingSphere; r = Math.max(r, Math.hypot(e.m.position.x - x, s.center.y - (y0 + y1) / 2, e.m.position.z - z) + s.radius); }
-          m.instanceColor = new THREE.InstancedBufferAttribute(C, 3); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), r);
-          m.position.set(x, 0, z); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = true; m.visible = false; late.add(m); m.updateMatrixWorld(true); res.push({ m, of, on: false, g, least: of[0].least && leastOf(pine, g.boundingSphere) }); }
-        return res; };
+      const late = new THREE.Group(); late.matrixAutoUpdate = false;   // (the meshes made on the way, below: one for each shape of each kind)
+      // (VISOKA alone: the plants are drawn not chunk by chunk but shape by shape: one mesh for each shape of each kind, holding the plants of all the 40 m patches that stand in that shape and in
+      // the picture. Twenty meshes at most instead of fifty to sixty, and a patch of 40 m takes the shape of its own distance, where a chunk of 120 m took it by its nearest edge. A mesh is filled
+      // anew when a patch it lacks comes into the picture (with a rim of 10 m round it, so that this is not every picture) or when a sixth of it is no longer seen. The lower tiers draw the chunks:
+      // Render's cull hides the far ones one by one)
+      const CELL = 40, RIM = 10, BD = [D, D, D, [130], [D[0]], [D[0], 85, 170], D, D];   // (BD: where each kind goes over to its next shape; a pine 85 m from its patch's edge, the least one at 170; a boulder at 130)
+      let sets = null, cells = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
+      const share = (b) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); return f; };
+      const patches = () => { const u = new THREE.Sphere(), m4 = new THREE.Matrix4(); sets = []; cells = [0, 1, 2, 3, 4, 5, 6, 7].map(() => []);
+        for (const e of sw) { const A = e.m.instanceMatrix.array, X = e.m.position, by = new Map(), bs = pk[e.k].base.boundingSphere || (pk[e.k].base.computeBoundingSphere(), pk[e.k].base.boundingSphere), G = e.k === 5 ? [...e.g, e.least] : e.g;
+          if (!sets[e.k]) sets[e.k] = G.map(b => { const g = share(b), m = new THREE.InstancedMesh(g, e.m.material, 1); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.count = 0; late.add(m); return { m, nv: (b.index || b.attributes.position).count, n: 0, use: 0, dirty: false, has: [] }; });
+          for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + X.x) / CELL) + ',' + Math.floor((A[i * 16 + 14] + X.z) / CELL); (by.get(q) || by.set(q, []).get(q)).push(i); }
+          const c = e.g[0].boundingSphere, E = { e, s: new THREE.Sphere(c.center.clone().add(X), c.radius), q: [] };
+          for (const I of by.values()) { const M = new Float32Array(I.length * 16), s = new THREE.Sphere(); I.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); M[o * 16 + 12] += X.x; M[o * 16 + 13] += X.y; M[o * 16 + 14] += X.z; u.copy(bs).applyMatrix4(m4.fromArray(M, o * 16)); if (o) s.union(u); else s.copy(u); });
+            E.q.push({ I, M, s, L: 0, at: -1, d: 0 }); }
+          cells[e.k].push(E); } };
+      const shape = (k, q) => { const B = BD[k], d = q.d = Math.hypot(v.x - q.s.center.x, v.z - q.s.center.z) - q.s.radius; let l = 0; while (l < B.length && d > B[l] - (q.L > l ? 6 : 0)) l++; q.L = l; };   // (6 m nearer before it goes back: no flicker at the border)
+      const fill = (k, L) => { const S = sets[k][L], has = []; let n = 0; S.dirty = false;
+        for (const E of cells[k]) { if (E.e.h) continue; sp.copy(E.s).radius += RIM; if (!fr.intersectsSphere(sp)) continue;
+          for (const q of E.q) { if (q.at >= 0) continue; sp.copy(q.s).radius += RIM; if (!fr.intersectsSphere(sp)) continue; shape(k, q); if (q.L === L) { q.at = L; has.push([q, E.e]); n += q.I.length; } } }
+        has.sort((a, b) => a[0].d - b[0].d); const m = S.m; S.n = n; S.has = has.map(h => h[0]); m.count = n; m.visible = n > 0; if (!n) return;   // (the nearest first: they hide the ones behind them)
+        if (n > m.instanceMatrix.count || !m.instanceColor) { m.dispose(); const c = Math.ceil(n * 1.3); m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(c * 16), 16); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c * 3), 3); for (const a of [m.instanceMatrix, m.instanceColor]) { a.setUsage(THREE.DynamicDrawUsage); a.noSeason = true; } }
+        const M = m.instanceMatrix, C = m.instanceColor, W = C.array; let o = 0;
+        for (const [q, e] of has) { M.array.set(q.M, o * 16); const K = e.m.instanceColor && e.m.instanceColor.array; for (const i of q.I) { for (let j = 0; j < 3; j++) W[o * 3 + j] = K ? K[i * 3 + j] : 1; o++; } }
+        M.updateRange.offset = C.updateRange.offset = 0; M.updateRange.count = n * 16; C.updateRange.count = n * 3; M.needsUpdate = C.needsUpdate = true; };
+      const drawPlants = () => { for (const T of sets) if (T) for (const S of T) S.use = 0;
+        cells.forEach((Q, k) => { const T = sets[k]; for (const E of Q) { if (E.e.h || !fr.intersectsSphere(E.s)) continue; for (const q of E.q) { if (!fr.intersectsSphere(q.s)) continue; shape(k, q); T[q.L].use += q.I.length; if (q.at !== q.L) { T[q.L].dirty = true; if (q.at >= 0) T[q.at].dirty = true; } } } });
+        sets.forEach((T, k) => { if (!T) return; for (const S of T) if ((S.n - S.use) * S.nv > Math.max(1500, S.n * S.nv / 6)) S.dirty = true; for (const S of T) if (S.dirty) for (const q of S.has) q.at = -1; T.forEach((S, L) => { if (S.dirty) fill(k, L); }); }); };
+      const chunks = (own) => { for (const e of sw) { e.j = !own; e.m.layers.mask = own && !e.h ? e.ly : 0; } }; let own = true;   // (own: every chunk draws itself)
       const prev = out.dyn.afterCam;
-      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld); if (late.parent !== root) root.add(late);
+      out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld);
+        if (LOD.tier > 1) { if (late.parent !== root) root.add(late); if (!sets) API.ownRnd(patches); if (own) { chunks(own = false); late.visible = true; }
+          fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix)); drawPlants(); return; }
+        if (!own) { chunks(own = true); late.visible = false; }
         for (const e of sw) { const m = e.m, d = Math.hypot(v.x - m.position.x, v.z - m.position.z) - e.g[0].boundingSphere.radius; let L = 0;
-          while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
-          const U = !!e.least && L === e.g.length - 1 && d > (e.U ? 164 : 170);
-          if (L !== e.L || U !== !!e.U) { e.L = L; e.U = U; m.geometry = U ? e.least : e.g[L]; }
-          if (CUT.includes(e.k) && (e.tv || (e.tv = e.m.count * (e.g[0].index || e.g[0].attributes.position).count)) > 26000) { const on = L < (e.k === 5 ? 2 : 1) && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
-            // (B: a quarter's own borders; the bushes change shape at 40 m like all the other plants, a pine at 85 m from the quarter's edge)
-            if (on) for (const q of e.cut) { const B = e.k === 5 ? [D[0], 85] : D, d = Math.hypot(v.x - q.x, v.z - q.z) - q.r; let l = 0; q.m.visible = !e.h; while (l < q.g.length - 1 && d > B[l] - (q.L > l ? 6 : 0)) l++; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
-        if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) { e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; } } return; }
-        if (!far) far = API.ownRnd(() => farSets(sw));
-        fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
-        for (const f of far) { let q = 0; const on = f.of.every(e => e.L === e.g.length - 1 && e.m.visible) && (f.of.forEach(e => { sp.copy(e.g[0].boundingSphere); sp.center.add(e.m.position); if (!e.h && fr.intersectsSphere(sp)) q++; }), q > 2); if (on && f.least) { const w = f.of.every(e => e.U) ? f.least : f.g; if (f.m.geometry !== w) f.m.geometry = w; } if (on === f.on) continue; f.on = f.m.visible = on; for (const e of f.of) { e.j = on; e.m.layers.mask = on || e.on || e.h ? 0 : e.ly; } } };   // (e.on: a chunk that went from the joined mesh straight to its quarters was drawn twice)
-      // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole in its full shape and none of the meshes made on the way in the world; which shapes and
-      // which of those meshes there are follows where the camera has been, so the same world was another one at every look. The next picture's afterCam sets them all again
+          while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;
+          if (L !== e.L) { e.L = L; m.geometry = e.g[L]; } } };
+      // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole in its full shape and none of the meshes made on the way in the world; what is in those meshes
+      // follows where the camera has been, so the same world was another one at every look. The next picture's afterCam sets them all again
       const pose = out.dyn.ext;
       out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (cam) return;
-        for (const e of sw) { e.L = 0; e.m.geometry = e.g[0]; for (const q of e.cut || []) q.m.dispose(); e.cut = null; e.on = e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; }
-        for (const f of far || []) f.m.dispose();
-        far = null; late.clear(); root.remove(late); };   // (the quarters let go too, made anew by the next picture: which there were, in what order and in which shape followed the camera's way, 29. 12. 2026; their shapes only borrow the chunks' vertices, so those stay)
+        for (const e of sw) { e.L = 0; e.m.geometry = e.g[0]; } chunks(own = true);
+        for (const m of late.children) m.dispose(); sets = cells = null; late.clear(); root.remove(late); };   // (their shapes only borrow the chunks' vertices, so those stay)
       // the world let go (Render's buildWorld frees each mesh of it, with the one shape it has just then): the other shapes too, and the meshes made on the way, whether in the world or not (25 to 31 geometries stayed on the GPU after every visit)
-      const freeAll = () => { for (const e of sw) { for (const g of e.g) g.dispose(); for (const q of e.cut || []) for (const g of q.g) g.dispose(); }
+      const freeAll = () => { for (const e of sw) for (const g of e.g) g.dispose();
         for (const m of late.children) { m.geometry.dispose(); if (late.parent !== root) m.dispose(); } };
       if (sw.length) sw[0].m.addEventListener('dispose', freeAll);
       out.plantLod = sw;
@@ -1592,8 +1610,9 @@
     root.traverse(m => { if (m.isMesh && m.userData.rob && m.material.vertexColors && !m.material.transparent) m.material = pMat; });   // (the bands' plants with the leaves of this track's own: theirs is the same material without them)
     if (opts.tier > 1) API.ownRnd(() => {
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
-      chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
-    API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [2, 3] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
+      chRecut(root, 700, m => m === farLand); chRecut(root, 240, m => m.material === lMat || m.material === sMat);   // (the edge lines and the shoulders, 120 m each)
+      chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
+    API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [3, 6] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
     root.traverse(m => { if (m.isMesh && m.name === 'chVerge') m.renderOrder = 1; }); for (const m of out.ground.children) if (m.isMesh) m.renderOrder = 2;
     SK.C = [[], []]; SK.of = [[], []];
