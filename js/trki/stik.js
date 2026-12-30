@@ -14,7 +14,8 @@
    (V_NAZAJ) samo prekrivanje čez zmečkano pločevino. Kjer se stranici ploskoma dotikata, nosita obe krajišči (jedro kBear), zato se
    avto ne kotali z vogala na vogal. Globoko zagozdena avta drži pločevina (trenje). Oprijem, ki ga udarec vzame gumam, je izračunan kot pri
    trku v enem koraku (sa, sb) in odvzet sorazmerno s sunkom; nos avta se med dotikom ne suče hitreje, kot ga suče dotik (jedro kTakeS,
-   c.nvKs). Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok).
+   c.nvKs). Udarec, ki je za V_NOV trši od tega, kar je v stiku še ostalo, je nov udarec (škoda, zvok); med mečkanjem šele, če je trši
+   od tega, kar je bilo korak prej: vogal, ki se dotakne korak za prvim, je isti trk.
    Stanje je v PARI (ključ je prvi avto para), na avtu so samo c.stkN, število živih parov (0: korak avta ne kliče ničesar), c.nvKs, hitrost
    zadnjega udarca, ter c.stkX in c.stkZ, vsota sunkov, ki jo bere samo slika (render.js crashLean, nagib). Trup priklopnika je telo svojega
    vlačilca: mehki stik ima, kadar vlačilec pelje v fiziki Nova. Vrednosti so OCENA, izbrane z meritvijo. */
@@ -22,11 +23,12 @@ var TRKI_STIK = (function () {
   var S = {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
     DM0: 0.6, DM: 1.1,        // m: toliko se par vda vedno, najgloblji vtis para (kolikor zmoreta strani, kZc)
+    D_TOG: 0.18,              // m: toliko manj se vda toga karoserija dirkalnika (formula, LM), vsaka stran posebej: stisnjene pločevine tam ni
     N_VER: 4,                 // kolikokrat na korak gre sunek naprej skozi avte, ki so ze naslonjeni (core.js, kVer)
     W_NAS: 0.25,              // nov udarec v se stisnjen par gre globlje vsaj za ta delez svoje poti (sicer po vsoti kvadratov)
     D_NAS: 0.05,              // m: toliko se vda že zmečkana pločevina, ko se avta naslonita
     E0: 0.22, E1: 0.03, EV: 10, ET: 0.5, N_ODB: 4,   // odboj pri lahkem, pri močnem, upad (m/s), brez odboja pod ET (m/s), koraki odboja
-    V_NOV: 1.5,               // m/s nad preostankom: nov udarec
+    V_NOV: 1.5,               // m/s nad preostankom (med mečkanjem: nad približevanjem korak prej): nov udarec
     T_RAZMIK: 0.12,           // s brez dotika, po katerih je stika konec
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
     W_OPR: 0.2,               // rad/s: toliko sme ograja v enem koraku obrniti avto, ki ga drugi tišči vanjo, da to ni udarec
@@ -37,7 +39,7 @@ var TRKI_STIK = (function () {
     NR: 0.06, NP: 0.045       // rad: največji nagib vstran in naprej (kot v zavoju in pri zaviranju, render.js)
   };
   var PARI = new WeakMap(), DRUGI = new WeakMap();   // prvi avto -> [{ a: prvi, o: drugi avto (DRUGI: isti pari po drugem avtu), t: s od udarca, g: s brez dotika, f: del stika, j: korak odboja, c0: hitrost udarca,
-                              //   cl: preostalo približevanje, P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,
+                              //   cl: preostalo približevanje (cp: korak prej), P: sunek mečkanja, R: sunek odboja, E: sprememba energije, J0: sunek enega koraka ob udarcu,
                               //   sa, sb: oprijem, ki ga udarec vzame avtu (G), in v koliko s se vrne (T),
                               //   nx, nz: stran dotika; ha, hb: zapis zmečkane pločevine avtov (core.js, kRec), ua, ub: njun del vtisa, ja, jb: ta v m, dz: doslej najgloblje, M: najgloblje, kolikor strani zmoreta,
                               //   ex: globina, v kateri sta bila že pred udarcem (ni njegova), ow: globina, ki jo je dotik naredil sam in še ni spuščena,
@@ -69,7 +71,7 @@ var TRKI_STIK = (function () {
   };
   S.nov = function (a, b) {
     var L = PARI.get(a), N, i, p; if (!L) PARI.set(a, L = []); if (!(a.stkN > 0)) L.length = 0;
-    p = { a: a, o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 }, nx: 0, nz: 0, ha: null, hb: null, ua: 0, ub: 0, ja: 0, jb: 0, dz: 0, M: 0, ow: 0, ex: 0, st: -1 };
+    p = { a: a, o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, cp: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 }, nx: 0, nz: 0, ha: null, hb: null, ua: 0, ub: 0, ja: 0, jb: 0, dz: 0, M: 0, ow: 0, ex: 0, st: -1 };
     L.push(p); a.stkN = L.length;
     N = DRUGI.get(b); if (!N) DRUGI.set(b, N = []); for (i = N.length - 1; i >= 0; i--) if (!ziv(N[i])) N.splice(i, 1);
     N.push(p); return p;

@@ -817,7 +817,7 @@
      OpenStreetMap's; how worn they are, the width of the stairs (2.4 m) and the look of the board and the post are ESTIMATES. No text, no name on either;
      on the post the mark of the route Kom - Emine that runs here (osmc:symbol, a red bar on white). Only a look: nothing here stops a car ---- */
   const POTI = (() => {
-    let T = null, LOD = null; API.sync.push(() => { ({ LOD, T } = API); });
+    let T = null, LOD = null; API.sync.push(() => { ({ LOD, T } = API); meshi = []; });   // (meshi holds the whole world it is from: not through the other tracks)
     const POT = [
       [844356105, [[1229.3, 2308.5], [1218, 2316.5], [1208.6, 2319.6], [1174.7, 2340.5], [1147.1, 2364.5], [1135.6, 2375.4], [1118, 2392.4], [1095.7, 2413.2], [1076.5, 2431.1], [1066, 2440.3], [1053.6, 2450.1], [1044.8, 2454.4], [1012.1, 2459.9], [996.6, 2464.8], [967.3, 2479.3], [952.8, 2483.9]]],
       [30089946, [[1234.9, 2301], [1243.9, 2301.1], [1251.9, 2298.3], [1259, 2291.3], [1263.4, 2290.8], [1307.1, 2300.7]]],

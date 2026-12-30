@@ -6694,18 +6694,19 @@ const Render = (function () {
     const q = c.q, T = curRace && curRace.track;
     if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; the new map's free driving, T.free: no rails at all)
       const nx = q.nx, nz = q.nz, fn = fx * nx + fz * nz, ln = lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
-      const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
+      const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, th = tearThin(c), gb = Math.min(gR, gL), gap = th ? gb + cornerZm(c, sx, sz, -nx * side, -nz * side) : gb;   // (th, Trki M5: Nova with the realistic knocks: the gap of the crushed corner, thin streaks from the barrier's own line)
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
-        const ov = c.fxWall > 0 && ovHit(c), sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = ov ? c.wallX : X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = ov ? c.wallZ : Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);   // (ov: a light knock at a tree or a post, there and not on the barrier's line behind it)
+        const ov = c.fxWall > 0 && ovHit(c), go = side * (th ? gb : Math.max(0, gap)), px = ov ? c.wallX : X + fx * sx + lx * sz + nx * go, pz = ov ? c.wallZ : Z + fz * sx + lz * sz + nz * go;   // (ov: a light knock at a tree or a post, there and not on the barrier's line behind it)
         const nw = XC.dust && v.xOn, mt = nw ? barMat(c) : 1, sm = sparkP.mute, gm = glows.mute;
         if (nw && gap < 0.15 && T && !(q.k >= 0)) {   // (the scrape lies on the barrier's own line beside that corner, at the road's height there: the gap beside the car's middle is another one where the barrier closes in or leads away)
           const N = T.N, B = side > 0 ? T.br : T.bl, u = q.a + q.t + ((px - X) * nz - (pz - Z) * nx) / T.ds, fl = Math.floor(u), t = u - fl, j = ((fl % N) + N) % N, k = (j + 1) % N, oj = side * (B[j] - 0.025), ok = side * (B[k] - 0.025);
           rubWall(v, c, f, (T.px[j] + T.nx[j] * oj) * (1 - t) + (T.px[k] + T.nx[k] * ok) * t, (T.pz[j] + T.nz[j] * oj) * (1 - t) + (T.pz[k] + T.nz[k] * ok) * t, T.hy ? T.hy[j] * (1 - t) + T.hy[k] * t : gy, mt, live);
         }
         if ((nw && ov ? hitMat(c) : mt) > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark, nor does a tree; the numbers drawn all the same)
-        f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
+        if (th) { f.sc += (c.fxWall > 0 && c.fxWall <= 2.5 ? 2 : 0) + clamp(spd / 18, 0.3, 1.6) * 30 * dt; const n = Math.floor(f.sc); f.sc -= n; if (n) { knockWay(c, false, px, pz); thinSparks(c, px, pz, Math.min(6, n)); } }
+        else f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
         while (f.sc >= 1) { f.sc -= 1; sparkP.emit(px, gy + 0.35 + R() * 0.3, pz, c.vx * 0.55 + (R() - 0.5) * 3 - nx * side * R() * 2, 1 + R() * 3, c.vz * 0.55 + (R() - 0.5) * 3 - nz * side * R() * 2, 0.2 + R() * 0.3, 0.85, 0.2, 1, 0.72 + R() * 0.2, 0.3, 1, 11, 1.2, gy); }
-        glows.add(px, gy + 0.5, pz, 1.4, 1, 0.7, 0.3, 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
+        glows.add(px, gy + 0.5, pz, th ? 0.6 : 1.4, 1, 0.7, 0.3, th ? 0.1 + 0.3 * night : 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
       } else { f.sc = 0; if (f.rw) f.rw[3] = false; }
     }
     // a formula's plank on the road at speed (the prototype's too): bursts of sparks from under its floor, trailing behind (more over a kerb; a shower on landing)
@@ -9115,6 +9116,16 @@ const Render = (function () {
   // the frame (n parts at once: each its share)
   // tearThin: in Nova with the realistic crashes no flash and no glowing discs: tearSparks, a few thin streaks (as thinSparks) all round the tear
   const tearThin = (c) => Core.TX.cv === 6 && c.phys === 'nova';
+  // cornerZm: how far short of the box's corner (sx, sz: its signs) the car's crushed metal is, toward a barrier with the normal (nx, nz), m
+  const cornerZm = (c, sx, sz, nx, nz) => { const k = Core.kZk && c.corners ? c.corners.findIndex(p => p[0] * sx > 0 && p[1] * sz > 0) : -1; return k < 0 ? 0 : Core.kZk(c, k, nx, nz); };
+  // dragSparks: the same streaks off a part the car drags on the road (a bare hub, a hanging bumper's bracket, the roof): low, left behind it
+  function dragSparks(c, x, y, z, gy, n) {
+    if (sparkP.mute) return;
+    for (let k = 0; k < n; k++) {
+      const b = 0.35 + rRnd() * 0.35, vx = (rRnd() - 0.5) * 3 - c.vx * b, vz = (rRnd() - 0.5) * 3 - c.vz * b, up = 0.5 + rRnd() * 2.6, l = 0.09 / Math.hypot(vx, vz, up), T = 0.14 + rRnd() * 0.22, g = 0.78 + rRnd() * 0.16, sz = 0.13 + rRnd() * 0.06;
+      for (let i = 0; i < 4; i++) sparkP.emit(x - vx * l * i, Math.max(gy + 0.05, y - up * l * i), z - vz * l * i, c.vx + vx, up, c.vz + vz, T, sz * (1 - 0.13 * i), sz * 0.6, 1, g - 0.1 * i, 0.45 - 0.1 * i, 1 - 0.15 * i, 10, 1.2, gy + 0.03);
+    }
+  }
   function tearSparks(c, x, y, z, gy, n) {
     if (sparkP.mute) return;
     for (let k = 0; k < n; k++) {
@@ -9397,7 +9408,8 @@ const Render = (function () {
     for (const Q of K.hang || []) if (Q !== H && H.on.includes(Q.n)) bowPts(Q.A, null, 0, 1, F, B, dq);
     if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) bowPts(T.position.array, T.normal.array, H.tl[j], H.tl[j + 1], F, B, dq); T.position.needsUpdate = T.normal.needsUpdate = true; }
     for (const k of H.gl) { const G = v.lights[k]; _hp[0] = G.x; _hp[1] = G.y; _hp[2] = G.z; bowPts(_hp, null, 0, 1, F, B, dq); G.set(_hp[0], _hp[1], _hp[2]); }
-    if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
+    if (H.dec && v.decL && B[0]) numLay(v, v.xc);   // (folded with the bonnet: numLay)
+    else if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
       const p = v.dec.position, hs = 0.43 * v.dec.scale.x, t = ((p.x - A[0]) * F.e[0] + (p.y - A[1]) * F.e[1] + (p.z - A[2]) * F.e[2]) / F.L, f = (x) => x > 0.5 ? 0.25 - 0.9 * (Math.min(1, x) - 0.5) : 0.5 * Math.max(0, x);
       const a = f(t - hs / F.L), b = f(t + hs / F.L), w = Math.max(f(t), (a + b) / 2) * B[0] * F.L * dq; p.x += w * F.n[0]; p.y += w * F.n[1]; p.z += w * F.n[2];
       v.dec.quaternion.premultiply(_hq.setFromAxisAngle(_hv.set(u[0], u[1], u[2]), Math.atan((b - a) * F.L / (2 * hs) * B[0] * dq)));
@@ -9863,6 +9875,7 @@ const Render = (function () {
     if ((K || v.oNose) && v.lights0) v.lights.forEach((L, i) => L.lerpVectors(R.L[i], v.lights0[i], k));   // (the glow points a loose part turned, or that went in with the metal)
     if (K) { if (R.T) repLerp(v.tail.geometry.attributes, R.T.D, R.T.P, R.T.idx, k, null);
       if (R.dec && v.dec0) { v.dec.position.lerpVectors(R.dec[0], v.dec0[0], k); v.dec.quaternion.slerpQuaternions(R.dec[1], v.dec0[1], k); }
+      if (v.decL) { if (k >= 1) numBack(v); else numLay(v, v.xc); }
       K.ver++; }
     if (v.oNose) repNose(v, R, k);   // (an older body's panels, lenses and tail lamps back from where the metal took them: oldNose)
     if (k >= 1) { v.roofStep = 0; if (v.xtR) v.xtR = undefined; }   // (the Kolibri's default roof field: afresh, xtRoof)
@@ -9884,7 +9897,7 @@ const Render = (function () {
       for (const [key, pk] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) { if (!A[key] || !R.P[pk]) continue; const s = R.P[pk].subarray(a * 3, b * 3); A[key].array.set(s, a * 3); R.D[pk].set(s, a * 3); A[key].needsUpdate = true; }
       if (R.bk) for (let j = 0; j < R.bk.i.length; j++) if (R.bk.i[j] >= a && R.bk.i[j] < b) R.bk.u[j] = -1;   // (as built now: no way to walk back)
       if (K.deadV) K.deadV.fill(0, a, b); }
-    if (v.dec && v.dec0 && K.E.body.decalPart === name) { R.dec = null; v.dec.position.copy(v.dec0[0]); v.dec.quaternion.copy(v.dec0[1]); if (v.dec.userData.dmgHid) { v.dec.visible = true; v.dec.userData.dmgHid = 0; } }   // (its panel back as new: repBody leaves the number where it is now)
+    if (v.dec && v.dec0 && K.E.body.decalPart === name) { R.dec = null; v.dec.position.copy(v.dec0[0]); v.dec.quaternion.copy(v.dec0[1]); numBack(v); if (v.dec.userData.dmgHid) { v.dec.visible = true; v.dec.userData.dmgHid = 0; } }   // (its panel back as new: repBody leaves the number where it is now)
     if (R.lamps) kitLampsBack(v);   // (the lamps on it)
   }
   function repLamps(v) {
@@ -10543,6 +10556,7 @@ const Render = (function () {
   // the body moved (xApply, the roof field): drawn again, its touched facets flat and painted, a broken pane's crack decal laid again on it
   function xTouched(v, xc, geo, tris) {
     geo.attributes.position.needsUpdate = true; xc.ver = (xc.ver || 0) + 1; refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; } if (xc.dk) xtCrease(v, xc); else xPaint(v, xc, tris);   // (the Kolibri's default body: its creases, xtCrease)
+    if (xc.cz && v.dec && tearThin(v.car)) numLay(v, xc);   // (the start number on a folded bonnet)
     if (v.winBroken) for (let k = 0; k < 4; k++) if (v.winBroken[k] && !(v.xGl && v.xGl[k]) && v.glassTris[k].some(t => tris.has(t))) (v.crackDirty || (v.crackDirty = [0, 0, 0, 0]))[k] = 1;   // (a frosted pane's crack decal laid again on it)
   }
   // for the tests (crashInfo): the points of the roof's own top as built (within 4 cm of it, its middle 60 %, over its footprint; what lies
@@ -10780,6 +10794,46 @@ const Render = (function () {
     const s = (x - (B.x1 - B.capF)) / B.capF; if (s <= 0) return 0;
     return Q.L * Math.min(1, s) * (1 - 0.5 * Q.off * clamp(Math.abs(z - Q.pz) / (2 * B.hw), 0, 1)) * (1 - 0.6 * Q.nw * clamp((Math.abs(z - Q.pz) - 0.2) / B.hw, 0, 1));   // (Q.nw: P7, a pole, a tree: a V in the nose round it)
   }
+  /* Nova (tearThin): that bonnet lies in smaller folds too, across the car, as a sheet pushed end on does: ridges about X_RIP.l apart, none
+     straight nor as high as the next, up to X_RIP.a (m) from a crush of 0.4 m, none at its hinge and its front edge. Seen from the chase
+     camera a plain slope looked like a whole bonnet */
+  const X_RIP = { a: 0.055, l: 0.42 };
+  function xRip(x, z) {   // the height there, 0..1 (x from the bonnet's rear edge)
+    const u = (x + 0.3 * (jitN(z * 1.4, 2.3, 0.7, 51) - 0.5)) / X_RIP.l, k = Math.floor(u);
+    return (1 - Math.abs(2 * (u - k) - 1)) * (0.45 + 0.55 * jitN(k * 1.7, z * 0.9, 4.1, 52));
+  }
+  /* Nova (tearThin): the start number on that bonnet (the part it lies on: the kit body's decalPart) is a sticker and folds with it. Every car's
+     number is a flat plate 12 mm over the metal (makeCarMesh), and the folds rose through it: the number was gone. From the first fold on its mesh
+     is the panel's own outer facets under the plate, as they lie now and X_NUM (m) up, the plate's picture on them where it lay as built: one draw
+     as before, a few dozen facets. In the plate's own frame, so a loose bonnet swings it as ever; walked back with the metal by a repair (repBody),
+     then the plate again (numBack) */
+  const X_NUM = 0.012, _nq = new THREE.Quaternion(), _nv = new THREE.Vector3();
+  function numBack(v) {
+    if (!v.decL) return; v.decL = null; const g = new THREE.PlaneGeometry(0.86, 0.86); g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2);
+    v.dec.geometry.dispose(); v.dec.geometry = g;
+  }
+  function numLay(v, xc) {
+    const D = v.dec, geo = v.body.geometry, a = geo.attributes.position.array, nr = geo.attributes.normal.array; if (v.decL && v.decL.geo !== geo) numBack(v);
+    if (!v.decL) {   // the facets under the plate as built, facing up, and where its picture lies on them
+      const nm = v.kit && v.kit.E.body.decalPart, RG = nm && geo.userData.ranges && geo.userData.ranges[nm], R = xc && xc.rest; if (!D || !D.visible || !v.dec0 || !RG || !RG.o || !R) return;
+      const p = v.dec0[0], h = 0.43 * D.scale.x, t = [], uv = [];
+      for (let i = RG.o[0]; i + 2 < RG.o[1]; i += 3) {
+        const a = i * 3, x0 = R[a] - p.x, z0 = R[a + 2] - p.z, x1 = R[a + 3] - p.x, z1 = R[a + 5] - p.z, x2 = R[a + 6] - p.x, z2 = R[a + 8] - p.z;
+        if (Math.min(x0, x1, x2) > h || Math.max(x0, x1, x2) < -h || Math.min(z0, z1, z2) > h || Math.max(z0, z1, z2) < -h || !((z1 - z0) * (x2 - x0) - (x1 - x0) * (z2 - z0) > 1e-6)) continue;
+        t.push(i, i + 1, i + 2); uv.push(z0 / h / 2 + 0.5, x0 / h / 2 + 0.5, z1 / h / 2 + 0.5, x1 / h / 2 + 0.5, z2 / h / 2 + 0.5, x2 / h / 2 + 0.5);
+      }
+      if (!t.length) return;
+      const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(t.length * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+      D.geometry.dispose(); D.geometry = g; v.decL = { t, geo };
+    }
+    const t = v.decL.t, A = D.geometry.attributes, P = A.position.array, N = A.normal.array, p = D.position, s = D.scale; _nq.copy(D.quaternion).conjugate();
+    for (let k = 0; k < t.length; k++) {
+      const i = t[k] * 3, o = k * 3;
+      _nv.set(a[i] - p.x, a[i + 1] - p.y, a[i + 2] - p.z).applyQuaternion(_nq); P[o] = _nv.x / s.x; P[o + 1] = _nv.y / s.y + X_NUM; P[o + 2] = _nv.z / s.z;
+      _nv.set(nr[i], nr[i + 1], nr[i + 2]).applyQuaternion(_nq); N[o] = _nv.x * s.x; N[o + 1] = _nv.y * s.y; N[o + 2] = _nv.z * s.z;
+    }
+    A.position.needsUpdate = A.normal.needsUpdate = true; D.geometry.computeBoundingSphere();
+  }
   function xCrush(v, xc, K, sp, j) {
     const B = xc.B, Lt = Math.min(j ? Math.hypot(xc.cz ? xc.cz.L : 0, j) : 0.7 * sstep(8, 18, sp), 0.7, B.capF); if (!(Lt > 0.05)) return;   // (j: adds up as work, as the dents do)
     const geo = v.body.geometry, U = geo.userData || {}, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd;
@@ -10793,11 +10847,11 @@ const Render = (function () {
     // (an older body without a kit: its bonnet is its own flat panel over the skin (buildParts), the skin under it does not bow: it would
     // stand through the panel, and the panes ahead of the firewall with it)
     // (up: how far the bonnet's middle rises; by j as a sheet of its length folds, 0.6 of a sharp fold, from a light one's nothing: 0.17 m at L 0.16)
-    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set(), up = j ? 0.6 * Math.sqrt(0.5 * Math.max(0, hl) * Lt) * sstep(0.05, 0.15, Lt) : 0.5 * Lt;
+    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set(), up = j ? 0.6 * Math.sqrt(0.5 * Math.max(0, hl) * Lt) * sstep(0.05, 0.15, Lt) : 0.5 * Lt, rp = tearThin(v.car) ? X_RIP.a * sstep(0.08, 0.4, Lt) : 0;
     for (let i = 0; i < n; i++) {
       if ((dv && dv[i]) || (nd && nd[i])) continue;
       const j = i * 3, t = xcAt(Q, B, R[j], R[j + 2]);
-      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = up * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); }
+      let ty = 0; if (hood[i] && hl > 0.2) { const s = (R[j] - h0) / hl, lat = clamp(Math.abs(R[j + 2]) / B.hw, 0, 1); ty = up * Math.max(0, 1 - Math.abs(2 * s - 1)) * (1 - 0.35 * lat * lat); if (rp > 0) ty += rp * xRip(R[j] - h0, R[j + 2]) * Math.min(1, 8 * s, 8 * (1 - s)); }
       const ddx = Math.max(0, t - Math.max(Q.dx[i], R[j] - a[j])), ddy = Math.max(0, ty - Q.dy[i]); if (ddx < 1e-5 && ddy < 1e-5) continue;
       Q.dx[i] += ddx; Q.dy[i] += ddy; a[j] -= ddx; a[j + 1] += ddy; tris.add((i / 3) | 0);
     }
@@ -11045,7 +11099,8 @@ const Render = (function () {
       const gy = c.roadY || 0, x = v.grp.position.x, z = v.grp.position.z;
       for (let k = 0; k < 3; k++) { const a = rRnd() * Math.PI * 2, sp = 1.5 + rRnd() * 3;
         particles.emit(x + Math.cos(a) * 1.2, gy + 0.25, z + Math.sin(a) * 1.2, Math.cos(a) * sp + c.vx * 0.3, 0.5 + rRnd() * 0.8, Math.sin(a) * sp + c.vz * 0.3, 0.9 + rRnd() * 0.6, 1.1, 4.5 + rRnd() * 2, 0.78, 0.74, 0.68, 0.5, -0.08, 2.2, gy); }
-      for (let k = 0; k < 4; k++) sparkP.emit(x + (rRnd() - 0.5) * 2, gy + 0.1, z + (rRnd() - 0.5) * 2, (rRnd() - 0.5) * 6 + c.vx * 0.4, 0.5 + rRnd() * 2, (rRnd() - 0.5) * 6 + c.vz * 0.4, 0.2 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, gy);
+      if (tearThin(c)) dragSparks(c, x + (rRnd() - 0.5) * 1.6, gy + 0.08, z + (rRnd() - 0.5) * 1.6, gy, 2);
+      else for (let k = 0; k < 4; k++) sparkP.emit(x + (rRnd() - 0.5) * 2, gy + 0.1, z + (rRnd() - 0.5) * 2, (rRnd() - 0.5) * 6 + c.vx * 0.4, 0.5 + rRnd() * 2, (rRnd() - 0.5) * 6 + c.vz * 0.4, 0.2 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, gy);
     }
   }
   // a car falling down a slope as a rigid body (Core fallBody: c.fall.b, here B; a replay's too, made again from its recording): the pose is the
@@ -12487,7 +12542,8 @@ const Render = (function () {
       D[0] += dt * (wetW > 0.1 ? 2 : 9 + 14 * k) + hit * 4; D[1] += dt * (3 + 7 * k) + hit * 5; D[2] += off ? 0 : dt * (8 + spd * 1.2);
       for (; D[0] >= 1; D[0]--) { const t = rRnd() * dt; particles.emit(px - c.vx * t, gy + 0.06, pz - c.vz * t, c.vx * 0.22 + (rRnd() - 0.5) * 1.2, 0.25 + rRnd() * 0.5, c.vz * 0.22 + (rRnd() - 0.5) * 1.2, 0.5 + rRnd() * 0.5, 0.25, 1 + 1.2 * k + rRnd() * 0.5, off ? 0.56 : 0.62, off ? 0.49 : 0.6, off ? 0.38 : 0.57, 0.16 + 0.16 * k, -0.04, 2.2, gy); }
       for (; D[1] >= 1; D[1]--) { const d = rRnd() < 0.55 ? pc : HANG_GREY; particles.emit(px, gy + 0.05, pz, c.vx * 0.5 + (rRnd() - 0.5) * 3, 0.8 + rRnd() * 1.8, c.vz * 0.5 + (rRnd() - 0.5) * 3, 0.5 + rRnd() * 0.4, 0.09, 0.07, d[0], d[1], d[2], 0.95, 9, 0.8, gy); }
-      for (; D[2] >= 1; D[2]--) { const t = rRnd() * dt; sparkP.emit(px - c.vx * t, gy + 0.04, pz - c.vz * t, c.vx * 0.5 + (rRnd() - 0.5) * 2, 0.2 + rRnd() * 0.8, c.vz * 0.5 + (rRnd() - 0.5) * 2, 0.14 + rRnd() * 0.16, 0.45, 0.12, 1, 0.76 + rRnd() * 0.15, 0.34, 0.9, 9, 2.2, gy); } }
+      if (tearThin(c)) { const n = Math.floor(D[2] / 2); D[2] -= n * 2; if (n) dragSparks(c, px, gy + 0.05, pz, gy, Math.min(4, n)); }
+      else for (; D[2] >= 1; D[2]--) { const t = rRnd() * dt; sparkP.emit(px - c.vx * t, gy + 0.04, pz - c.vz * t, c.vx * 0.5 + (rRnd() - 0.5) * 2, 0.2 + rRnd() * 0.8, c.vz * 0.5 + (rRnd() - 0.5) * 2, 0.14 + rRnd() * 0.16, 0.45, 0.12, 1, 0.76 + rRnd() * 0.15, 0.34, 0.9, 9, 2.2, gy); } }
     c.fxWall = 0; c.fxCar = 0; Core.fxKOf(c, true); if (c.fxQ) c.fxQ = 0;
     // a kit car's wheel off: its hub scrapes the road while the car moves, a trail of sparks off it (the renderer's own random numbers;
     // dragged long enough, they set the car on fire: fireScan)
@@ -12498,6 +12554,7 @@ const Render = (function () {
         const G = v.hubG || (v.hubG = []), L = G[k];
         if (spd > 15 && L && (px - L[0]) ** 2 + (pz - L[1]) ** 2 < 16) { if ((px - L[0]) ** 2 + (pz - L[1]) ** 2 > 0.36) { skids.add(L[0], L[1], px, pz, 0.05, 0.62, 0.61, 0.58, 0.8, 0.8, L[2], yb); G[k] = [px, pz, yb]; } }
         else G[k] = spd > 15 ? [px, pz, yb] : null; }
+      if (tearThin(c)) { const n = Math.floor(v.hubAcc[k]); v.hubAcc[k] -= n; dragSparks(c, px, yb + 0.08, pz, yb, Math.min(5, n)); continue; }
       while (v.hubAcc[k] >= 1) { v.hubAcc[k] -= 1;
         sparkP.emit(px + (rRnd() - 0.5) * 0.2, yb + 0.06, pz + (rRnd() - 0.5) * 0.2, c.vx * 0.45 + (rRnd() - 0.5) * 3.5, 0.4 + rRnd() * 1.8, c.vz * 0.45 + (rRnd() - 0.5) * 3.5, 0.16 + rRnd() * 0.24, 0.55, 0.14, 1, 0.76 + rRnd() * 0.16, 0.32, 1, 11, 1.2, yb); }
     }
