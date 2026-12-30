@@ -277,7 +277,7 @@
     'Več moči: hitrejši pospešek in višja končna hitrost.': 'More power: quicker acceleration and a higher top speed.', 'Več oprijema v ovinkih in boljše speljevanje.': 'More grip in corners and better starts.',
     'Močnejše zaviranje, krajša zavorna pot.': 'Stronger braking, shorter stopping distances.', 'Pritisk na cesto: več oprijema v hitrih ovinkih, a malo več zračnega upora.': 'Downforce: more grip in fast corners, but a little more drag.',
     'serijsko': 'stock', '{0} moči': '{0} power', '{0} oprijema': '{0} grip', '{0} zavorne moči': '{0} braking power', '+{0}\u00a0% oprijema pri 150\u00a0km/h, {1}\u00a0upora': '+{0}\u00a0% grip at 150\u00a0km/h, {1}\u00a0drag',
-    ' (serijsko {0} KM)': ' (stock {0} hp)', 'Motor': 'Engine', 'Zavore': 'Brakes', 'Aerodinamika': 'Aerodynamics',
+    ' (serijsko {0} KM)': ' (stock {0} hp)', 'Motor': 'Engine', 'Kolesa': 'Wheels', 'Zavore': 'Brakes', 'Aerodinamika': 'Aerodynamics',
     'Serijski': 'Stock', 'Stopnja 1': 'Stage 1', 'Stopnja 2': 'Stage 2', 'Dirkalni': 'Racing', 'Serijske': 'Stock', 'Športne': 'Sport', 'Polslick': 'Semi-slick',
     'Dirkalne': 'Racing', 'Keramične': 'Ceramic', 'Serijska': 'Stock', 'Spojler': 'Spoiler', 'Paket GT': 'GT pack',
     'V karieri kupljenih delov ne moreš prodati.': 'In the career you cannot sell the parts you bought.', 'Premalo denarja: {0} {1} stane {2}, imaš {3}.': 'Not enough money: {0} {1} costs {2}, you have {3}.',
