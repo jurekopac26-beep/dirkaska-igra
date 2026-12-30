@@ -334,14 +334,14 @@
     tile.rbs = rbs; const n1 = (x, z, f, o) => NR.n3(x * f + o, z * f - o), mixC = (t, a) => [lerp(SP_ZEM[0], SP_ZEM2[0], t), lerp(SP_ZEM[1], SP_ZEM2[1], t), lerp(SP_ZEM[2], SP_ZEM2[2], t), a];
     const pt = (i, side, o, h) => [T.px[i] + T.nx[i] * side * o, T.hy[i] + vergeAt(i, side, o) + h, T.pz[i] + T.nz[i] * side * o];
     // a strip along the track: sec(i) gives [[offset, colour], ...] across it at sample i, or null where there is none
-    const pas = (side, n, h, sec, redko) => {   // (redko: 4 m pieces in the bends too)
+    const pas = (side, n, h, sec, redko, uvO) => {   // (redko: 4 m pieces in the bends too; uvO: the picture's coordinates are metres along and across the track)
       let g = null, prev = -1; const Q = []; for (let i = 0; i < N; i++) Q.push(sec(i));
       const near = (a, b) => a && b && Math.abs(a[0][0] - b[0][0]) < 0.35 && Math.abs(a[n - 1][0] - b[n - 1][0]) < 1.6;
       for (let ii = 0; ii <= N; ii++) {
         const i = ii % N, q = Q[i]; if (!q) { prev = -1; continue; }
         if (i & 1 && (redko ? Q[i - 1] && Q[(i + 1) % N] : Math.abs(T.k[i]) < 1 / 90 && near(Q[i - 1], q) && near(q, Q[(i + 1) % N]))) continue;   // (4 m pieces where the road is nearly straight: half the vertices)
-        const P = q.map(([o]) => pt(i, side, o, h)), C = q.map(e => e[1]); if (side < 0) { P.reverse(); C.reverse(); }
-        const add = (G) => G.row(P, C, P.map(uv)), t = tile(P[0][0], P[0][2]);
+        const P = q.map(([o]) => pt(i, side, o, h)), C = q.map(e => e[1]), U = uvO ? q.map(([o]) => [i * ds, o]) : P.map(uv); if (side < 0) { P.reverse(); C.reverse(); if (uvO) U.reverse(); }
+        const add = (G) => G.row(P, C, U), t = tile(P[0][0], P[0][2]);
         if (prev >= 0) { const r = add(g); g.link(prev, r, 0, n - 1); prev = r; }
         if (prev < 0 || t !== g) { g = t; prev = add(g); }
       }
@@ -373,22 +373,20 @@
         let m = 4; for (let q = 1; q < 4; q++) if (!on(i - q) || !on(i + q)) { m = q; break; }
         const a = o0 + (T.gstrip0 ? mean(T.gstrip0, i) : 0), b = Math.min(o0 + mean(T.gstrip, i), bar[i] - 0.7), c = (a + b) / 2, h = Math.max(0, b - a) / 2 * [0, 0.45, 0.75, 0.92, 1][m]; return [c - h, c + h, m]; };
       const E = []; for (let i = 0; i < N; i++) E.push(edge(i));
-      // past a trap's ends, which the builder cuts straight: a tongue of stones drawing in and thinning out over 5 samples (10 m); it comes in over the trap's last 3 samples already, so that no line runs across where the trap ends
+      // past a trap's ends, which the builder cuts straight: the stones close in a round end over 4 samples (8 m), as the areas are drawn on the map. The same stones lie over the whole trap, one tone from end to end
       const Z = new Array(N).fill(null);
-      for (let i = 0; i < N; i++) if (E[i]) for (const dir of [-1, 1]) if (!E[(i + dir + N) % N]) for (let q = -3; q <= 5; q++) { const u = (i + dir * q + N * 2) % N; if (q > 0 && E[u]) break; if (q < 0) { if (!E[u]) continue; Z[u] = [(E[u][0] + E[u][1]) / 2, (E[u][1] - E[u][0]) / 2, 1 + q * 0.27, 0.75]; continue; } const b = n1(T.px[u], T.pz[u], 0.6, 700), t = q / 5, c = (E[i][0] + E[i][1]) / 2 + (b - 0.5) * 1.2 * t; Z[u] = [c, (E[i][1] - E[i][0]) / 2 * (1 - t * t * 0.75), Math.min(1, (1 - t) * (1.1 + 0.4 * b)), 0.75 + 0.5 * t]; }
-      pas(side, 5, 0.06, (i) => { const z = Z[i]; if (!z) return null; const [c, h, v, m] = z, lo = w + (kerb[si][i] ? T.curbW : 0) + 0.1, hi = bar[i] - 0.3, a = v, co = (k, q) => [SP_PESEK[0] * k, SP_PESEK[1] * k, SP_PESEK[2] * k, q];
-        return [[c - h - m, co(0.95, 0)], [c - h, co(0.98, a * a)], [c, co(1, a)], [c + h, co(0.98, a * a)], [c + h + m, co(0.95, 0)]].map(([o, k]) => [clamp(o, lo, hi), k]); });
-      pas(side, 9, 0.058, (i) => {   // raked along the circuit: soft furrows, lighter and darker lengths (drawn before the edges and the wheel marks, which lie over them)
-        const f = E[i]; if (!f) return null; const x = T.px[i] + T.nx[i] * side * f[0], z = T.pz[i] + T.nz[i] * side * f[0], fe = [0, 0.4, 0.7, 0.9, 1][f[2]], q = [];
-        for (let k = 0; k < 9; k++) { const u = k / 8, a = n1(x + 9 * k, z, 0.14, 820), b = n1(x + 5 * k, z, 0.8, 870); q.push([lerp(f[0], f[1], u) + (b - 0.5) * 0.25, k & 1 ? [0.66, 0.62, 0.54, fe * (0.03 + 0.1 * a)] : [0.95, 0.92, 0.85, k % 8 ? fe * 0.12 * b : 0]]); }
-        return q;
-      }, true);
-      for (const s of [-1, 1]) pas(side, 4, 0.062, (i) => {   // (over the trap's own sand, 5 cm up)
-        const f = E[i]; if (!f) return null; const e = s < 0 ? f[0] : f[1], x = T.px[i] + T.nx[i] * side * e, z = T.pz[i] + T.nz[i] * side * e, a = n1(x, z, 0.5, 510 + 60 * s), b = n1(x, z, 1.7, 620);
-        const half = (f[1] - f[0]) / 2, fe = [0, 0.4, 0.7, 0.9, 1][f[2]], lim = s < 0 ? e - (w + (kerb[si][i] ? T.curbW : 0)) - 0.1 : bar[i] - 0.2 - e, j = (b - 0.5) * 0.9, W = Math.min(Math.max(0.3, lim), (0.7 + 2.1 * a * a + 0.9 * b) * (0.3 + 0.7 * fe)), P = (q) => clamp(q, -half, Math.max(0.1, lim));
-        const sa = (q) => [SP_PESEK[0] * (0.9 + 0.16 * b), SP_PESEK[1] * (0.88 + 0.16 * b), SP_PESEK[2] * (0.86 + 0.16 * b), q * fe], r = [-0.7, 0.05 + j * 0.5, 0.4 + j * 0.6 + W * 0.3, W + 0.25].map(P);
-        for (let q = 1; q < 4; q++) r[q] = Math.max(r[q], r[q - 1]);
-        const c = [sa(0), sa(0.9), sa(0.45), sa(0)], q = r.map((o, k) => [e + s * o, c[k]]); return s < 0 ? q.reverse() : q;
+      for (let i = 0; i < N; i++) if (E[i]) for (const dir of [-1, 1]) if (!E[(i + dir + N) % N]) { const c0 = E[(i - dir * 4 + N) % N] || E[i], c = (c0[0] + c0[1]) / 2, h = (c0[1] - c0[0]) / 2;
+        for (let q = -3; q <= 4; q++) { const u = (i + dir * q + N * 2) % N; if (q > 0 ? E[u] : !E[u]) { if (q > 0) break; continue; } const t = (q + 4) / 8; Z[u] = [c, h * Math.sqrt(1 - t * t * t)]; } }
+      const meje = (i) => { const f = E[i], z = Z[i]; return z ? [z[0] - z[1], z[0] + z[1]] : f; };
+      pas(side, 4, 0.06, (i) => { const z = meje(i); if (!z) return null; const c = (z[0] + z[1]) / 2, h = (z[1] - z[0]) / 2, lo = w + (kerb[si][i] ? T.curbW : 0) + 0.1, hi = bar[i] - 0.3, co = (q) => [...SP_PESEK, q];
+        return [[c - h - 0.12, co(0)], [c - h, co(1)], [c + h, co(1)], [c + h + 0.12, co(0)]].map(([o, k]) => [clamp(o, lo, hi), k]); });
+      // raked along the circuit (round 15): even furrows 0.7 m apart, drawn in spTla's shader from the metres across the track (white: the shader's sign for them), deeper and shallower in lengths
+      pas(side, 4, 0.064, (i) => { const f = meje(i); if (!f) return null; const m = (f[0] + f[1]) / 2, a = 0.75 + 0.25 * n1(T.px[i] + T.nx[i] * side * f[0], T.pz[i] + T.nz[i] * side * f[0], 0.08, 820), c = (q) => [1, 1, 1, q * a];
+        return [[f[0] + 0.15, c(0)], [f[0] + 0.45, c(1)], [f[1] - 0.45, c(1)], [f[1] - 0.15, c(0)]].map(([o, k], n) => [n < 2 ? Math.min(o, m) : Math.max(o, m), k]); }, false, true);
+      // the cut edge of the turf round the stones: a narrow lip of bare earth, a clean line instead of stones strewn over the lawn
+      for (const s of [-1, 1]) pas(side, 4, 0.062, (i) => {
+        const f = meje(i); if (!f) return null; const e = s < 0 ? f[0] : f[1], b = n1(T.px[i] + T.nx[i] * side * e, T.pz[i] + T.nz[i] * side * e, 0.6, 620), lim = s < 0 ? e - (w + (kerb[si][i] ? T.curbW : 0)) - 0.1 : bar[i] - 0.2 - e;
+        const q = [[-0.12, 0], [0.02, 1], [0.22 + 0.16 * b, 0.9], [0.5 + 0.4 * b, 0]].map(([o, k]) => [e + s * Math.min(o, Math.max(0.1, lim)), mixC(0.25 + 0.3 * b, k)]); return s < 0 ? q.reverse() : q;
       });
       spSledi({ side, w, wide: wide[si], kerb: kerb[si], bar, E, paved }, tile, pt, uv, st);
     }
@@ -479,10 +477,14 @@
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `{
       float spV = texture2D( map, vUv * 0.19 + 0.37 ).a, spH = clamp( diffuseColor.a * 0.7 + spV * 0.75 - 0.22, 0.03, 0.97 ), spG = step( 0.2, vColor.r ), spB = smoothstep( 90.0, 35.0, 1.0 / gl_FragCoord.w ) * ( 0.45 + 0.55 * smoothstep( 0.44, 0.5, vColor.r ) );   // (the wheel marks: half and half)
       vec3 spC = mix( vec3( 0.72 ), diffuseColor.rgb * ( 0.82 + 0.36 * spV ), spG );
-      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.72, 0.71, 0.68' : '0.98, 0.98, 0.97'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
+      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.66, 0.65, 0.62' : '0.86, 0.85, 0.82'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
       float spA = mix( vColor.a, mix( vColor.a, smoothstep( spH - 0.1, spH + 0.16, vColor.a * 1.12 ) * min( 1.0, 0.55 + vColor.a * 0.6 ), spB ), spG );
-      diffuseColor = vec4( spC * vColor.rgb, spA ); }`); };
-    mat.customProgramCacheKey = () => 'sepang-tla' + (spNizka() ? '-n' : '');
+      diffuseColor = vec4( spC * vColor.rgb, spA );
+      // the rake's furrows in the traps (white, spObcestje; vUv: metres along and across): shade in the troughs, the pale stones on the crests, gone where they would shimmer far off
+      float spR = step( 0.98, vColor.r ) * step( 0.98, vColor.b ), spW = sin( vUv.y * 8.976 + 0.5 * sin( vUv.x * 0.21 ) + 0.35 * sin( vUv.x * 0.9 + vUv.y ) );
+      float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w );
+      diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.55 : 0.3 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
+    mat.customProgramCacheKey = () => 'sepang-tla15' + (spNizka() ? '-n' : '');
     st.obcestje = { pieces: 0, vertices: 0 };
     for (const g of st.tla.tile.rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
     delete st.tla;
@@ -1141,12 +1143,12 @@
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
     // darkens by less than the others' (js/render.js), which are pale to begin with
     if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.68, 0.675, 0.66); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; }
-    // the kerbs: no longer fresh from the pot: dust and the red soil in lengths, the tyres' rubber along the edge they climb
+    // the kerbs: painted anew (the coating of 2023 on the kerbs along the whole circuit, a public notice): clean red and white with a little dust in lengths, the tyres' rubber along the edge they climb
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || !m.material || m.material.map !== tex.curb) return;
       const g = m.geometry.attributes, c = g.color, p = g.position, u = g.uv; if (!c || !u) return;
-      for (let i = 0; i < c.count; i++) { const x = p.getX(i), z = p.getZ(i), a = API.NR.n3(x * 0.09 + 930, z * 0.09), b = API.NR.n3(x * 0.55 + 77, z * 0.55), gum = (1 - sstep(0.1, 0.75, u.getX(i))) * sstep(0.35, 0.8, a * 0.6 + b * 0.5), k = 0.86 - 0.24 * b - 0.34 * gum, d = 0.5 + 0.5 * a;
-        c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (1 - 0.05 * d), c.getZ(i) * k * (1 - 0.14 * d)); }
+      for (let i = 0; i < c.count; i++) { const x = p.getX(i), z = p.getZ(i), a = API.NR.n3(x * 0.09 + 930, z * 0.09), b = API.NR.n3(x * 0.55 + 77, z * 0.55), gum = (1 - sstep(0.1, 0.75, u.getX(i))) * sstep(0.35, 0.8, a * 0.6 + b * 0.5), k = 1.06 - 0.12 * b - 0.36 * gum, d = 0.5 + 0.5 * a;
+        c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (1 - 0.02 * d), c.getZ(i) * k * (1.03 - 0.05 * d)); }
       c.needsUpdate = true; });
     // the tyre walls: rubber greyed by the sun and the dust of the traps, not a black band along them
     (out && out.root || scene).traverse(m => {
