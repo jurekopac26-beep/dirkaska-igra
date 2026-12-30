@@ -1484,7 +1484,7 @@
           const hg = (S.h[0] + r1 * S.h[1]) * (p[2] < 0.34 ? 0.62 : 0.95); L.push(x, tFloor(x, z) - 0.08, z, r2 * 70, hg * S.w[0] + r1 * S.w[2], hg, (S.c[0] + r2 * S.c[1]) * tn[0], (S.c[2] + r1 * S.c[3]) * tn[1], S.c[4] * tn[2]); nVrst++; } } }
     out.vrste = nVrst;
     // (round 16: the kinds with few plants by the road (not the shrubs) in chunks of 192 m: half their draw calls; their names drawn as with those of 96 m, IChunks.gone)
-    tk.forEach((t, k) => { if (KN[k] === 'shrub') return; const B = API.ownRnd(() => new IChunks(krTreeGeo(KN[k]), t.mat, 192)); B.gone = null;
+    tk.forEach((t, k) => { if (KN[k] === 'shrub') return; const B = API.ownRnd(() => new IChunks(t.base, t.mat, 192)); B.th = t.th; B.tf = t.tf; B.gone = null;
       for (const [key, L] of t.map) { const kk = key.split(',').map(v => Math.floor(v / 2)).join(','); let D = B.map.get(kk); if (!D) B.map.set(kk, D = []); for (const v of L) D.push(v); (t.gone || (t.gone = new Set())).add(key); }
       t.map.clear(); const S = KS[KN[k]]; API.ownRnd(() => B.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), false)); });
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), k === kSh); });   // (round 12: the shrubs' shadows from their coarser copy on every tier)
