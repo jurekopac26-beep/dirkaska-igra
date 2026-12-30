@@ -30,13 +30,13 @@ try {
   await act('to-car'); await page.waitForTimeout(300);
   const car = () => page.evaluate(() => ({ name: document.getElementById('car-name').textContent, price: document.getElementById('car-price').textContent, cls: document.getElementById('car-price').className, next: document.getElementById('car-next').textContent, act: document.getElementById('car-next').dataset.act, poor: document.getElementById('car-next').classList.contains('poor'), upg: !document.getElementById('btn-upg').classList.contains('off') }));
   const k0 = await car();
-  T.check('car screen: the LEV S in the garage, "Naprej"', k0.name === 'LEV S' && /^V tvoji garaži · imaš 10\.000/.test(k0.price) && k0.act === 'to-track' && k0.next === 'Naprej' && k0.upg, JSON.stringify(k0));
+  T.check('Single race\'s car screen: the LEV S, no price, "Naprej", its upgrades', k0.name === 'LEV S' && k0.price === '' && k0.act === 'to-track' && k0.next === 'Naprej' && k0.upg, JSON.stringify(k0));
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'kaze') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } });
   const k1 = await car();
   await act('car-buy'); await page.waitForTimeout(150);
   const t1 = await txt('toast'), c2 = await cr();
   await act('champ-car'); await page.waitForTimeout(200); const k1c = await car(); await act('to-car'); await page.waitForTimeout(200);
-  T.check('another car in Single race: no price, "Naprej", no upgrades', k1.name === 'KAZE RS' && !/Cena|Kupi/.test(k1.price + k1.next) && k1.act === 'to-track' && k1.next === 'Naprej' && !k1.poor && !k1.upg, JSON.stringify(k1));
+  T.check('another car in Single race: no price, "Naprej", its upgrades free', k1.name === 'KAZE RS' && !/Cena|Kupi/.test(k1.price + k1.next) && k1.act === 'to-track' && k1.next === 'Naprej' && !k1.poor && k1.upg, JSON.stringify(k1));
   T.check('for a championship: its price and "Kupi · 62.000 🪙" (too little money: greyed, a message, nothing bought), no upgrades', k1c.name === 'KAZE RS' && /^Cena 62\.000 🪙 · imaš 10\.000/.test(k1c.price) && k1c.act === 'car-buy' && k1c.next === 'Kupi · 62.000 🪙' && k1c.poor && !k1c.upg && /Premalo denarja/.test(t1) && c2.cars.join() === 'levs' && c2.money === 10000,
     JSON.stringify({ k1c, t1 }));
   const free = await page.evaluate(async () => { const g = window.__game; g.onAction('to-track'); await new Promise(r => setTimeout(r, 200)); g.onAction('start'); for (let i = 0; i < 600 && !(g.race && g.race.player && g.race.player.m.id === 'kaze'); i++) await new Promise(r => setTimeout(r, 100)); return { race: !!(g.race && g.race.player && g.race.player.m.id === 'kaze') }; });

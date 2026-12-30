@@ -41,6 +41,8 @@ const garaza = async (page) => { await page.goto(srv.base + '/garaza.html?prosto
 const gst = (page) => page.evaluate((id) => { const g = __garage, c = g.G.cur, v = c.v, k = g.S.cars[id], b = document.getElementById('g-popravi'), st = c.gd && c.gd.stanje;
   return { id: c.M.id, mode: g.S.mode, own: !!k.own, money: g.S.money, cars: g.ORDER.filter(x => g.S.cars[x].own).length, sk: !!k.skoda, spec: !!c.spec.skoda, pop: !b.hidden, txt: b.textContent.trim(),
     cel: !st || (!st.udarci && !st.skriti.length && !st.kolesa.some(Boolean)), luc: Array.from(v.lightBroken || []).filter(Boolean).length, dirt: v.dirtU ? v.dirtU.value : 0, a: Array.from(v.body.geometry.attributes.position.array) }; }, ID);
+// (the player's car: Popravi and Pranje are animated, the button away meanwhile; the garage's clock is held, so stepped here to the end)
+const klik = async (page) => { await page.click('#g-popravi'); await page.evaluate(async () => { const g = __garage; for (let i = 0; i < 400 && (i < 2 || g.G.busy); i++) { g.advance(0.25); await new Promise(r => setTimeout(r, 10)); } }); };
 const diff = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return a.length === b.length ? m : -1; };
 const seen = (page) => page.evaluate(() => { let a = null; try { a = JSON.parse(localStorage.getItem('apex-garage')); } catch (e) { /* none */ }   // (the garage's guide seen)
   localStorage.setItem('apex-garage', JSON.stringify(Object.assign(a || { v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, demo: false, flag: '' }, { guide: 1 }))); });
@@ -69,13 +71,12 @@ try {
     const g0 = await gst(page);
     T.check('1. the garage from Single race: every car the player\'s, drawn damaged, Popravi offered', g0.id === ID && g0.mode === 'game' && g0.own && g0.sk && g0.spec && g0.pop && g0.cel === false, JSON.stringify(Object.assign({}, g0, { a: 0 })));
     T.check('1. Popravi: free (no price on it), the race\'s dust on the car', !/\d/.test(g0.txt) && Math.abs(g0.dirt - 0.3) < 1e-6, JSON.stringify([g0.txt, g0.dirt]));
-    await page.click('#g-popravi');   // (the player's car: the service's animation first, the button away meanwhile)
-    await page.waitForFunction(() => { const b = document.getElementById('g-popravi'); return b && !b.hidden && b.textContent !== 'Popravi'; }, null, { timeout: 60000 }).catch(() => null);
+    await klik(page);
     const g1 = await gst(page), r1 = await kept(page);
     T.check('1. Popravi: the car whole, the dust stays, Pranje offered (free)', g1.cel && g1.luc === 0 && diff(g0.a, g1.a) > 0.001 && Math.abs(g1.dirt - 0.3) < 1e-6 && g1.pop && !/\d/.test(g1.txt) && g1.txt !== g0.txt, JSON.stringify(Object.assign({}, g1, { a: diff(g0.a, g1.a) })));
     T.check('1. Popravi: the money, the cars and the career as they were', g1.money === g0.money && g1.cars === g0.cars && (!r1.kar || (!(r1.kar.cars || []).includes(ID) && !r1.kar.sk)), JSON.stringify([g0.money, g1.money, g0.cars, g1.cars, r1.kar]));
     T.check('1. Popravi: kept so (the record without damage, the dust in it)', r1.vid && r1.n === 0 && !(r1.vid.dmg > 0) && r1.vid.dirka.k === 0.3, r1.raw);
-    await page.click('#g-popravi'); await page.waitForTimeout(300);
+    await klik(page);
     const g2 = await gst(page), r2 = await kept(page);
     T.check('1. Pranje: the car clean, nothing more offered, nothing kept, the money as it was', g2.dirt === 0 && !g2.pop && !g2.sk && !r2.vid && g2.money === g0.money && g2.cars === g0.cars, JSON.stringify(Object.assign({}, g2, { a: 0, vid: r2.raw })));
     await garaza(page);

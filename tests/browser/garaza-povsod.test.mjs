@@ -135,7 +135,7 @@ try {
   // 6. the garage on Kariera
   await open(() => 0); await yard('kaze');
   const g6 = await garaza('game', 'muscle'), m8 = await dvor('muscle'), p6 = await page.evaluate(() => Core.MODELS[window.__game.S.car].id);
-  T.check('6. the garage on Kariera: opened from Single race, a car not bought is free there and comes', g6.mode === 'game' && !g6.own && g6.act === 'go' && p6 === 'muscle' && m8.startsWith('muscle|'), S({ g6, p6, m8 }));
+  T.check('6. the garage on Kariera: opened from Single race, a car not bought is free there and comes', g6.mode === 'game' && g6.own && g6.act === 'go' && p6 === 'muscle' && m8.startsWith('muscle|'), S({ g6, p6, m8 }));
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'kaze'; delete s.car; localStorage.setItem('tdgp-settings', JSON.stringify(s)); });
   const p7 = await poskus(), v = await page.waitForFunction(() => { const r = window.__game.race; return r && r.player && r.player.m.id === 'kaze'; }, null, { timeout: 90000 }).then(() => true, () => false);
   T.check('6. ... and Single race with a car not bought', p7.car === 'kaze' && v, S([p7, v]));

@@ -126,6 +126,8 @@ try {
 
   // 7. a car stopped on the road behind another, far from its place in the queue: the bar says the km to the pits, not "V vrsti" yet (it came up
   // there once the car stood for a moment behind one ahead, 2/22 at 49.9 s, and stayed so all the way in; part 2 failed on it, GitHub 30. 12.)
+  // (a new race: in the one above the field may be over the line by now)
+  await startTrack(page, 'bathurst'); await page.evaluate(() => { window.__game.autoDrive = false; }); await sim(20);
   const g7 = await page.evaluate(() => new Promise(res => {
     const g = window.__game, r = g.race, P = r.player, Tr = r.track, o = r.cars.find(c => c !== P && c.fl && !c.finished && !c.inPit && !(c.wreck && c.wreck.dnf)), lap = r.order[0].lap;
     const put = (c, s) => { const i = Tr.idx(s); c.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) c.y = c.py = Tr.hy[i]; c.roadY = c.y;
