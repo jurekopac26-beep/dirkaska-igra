@@ -254,7 +254,7 @@
       this.st = st;
       if (!map.size) return;
       const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
-      for (const g of map.values()) { for (const q of g.nad || []) g.I.push(q); const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      for (const g of map.values()) { for (const q of g.nad || []) g.I.push(q); const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); poCesti(m); }
       root.add(grp); return mat;
     } };
   }
@@ -445,7 +445,12 @@
     const STONE = [0.74, 0.72, 0.66], STONED = [0.62, 0.6, 0.55], TILE = [0.27, 0.28, 0.3], WOOD = [0.42, 0.355, 0.28], WOODT = [0.5, 0.445, 0.37], SIVLES = [0.47, 0.41, 0.34], POST = [0.62, 0.16, 0.12];
     const DARK = [0.14, 0.14, 0.15], BRONZE = [0.36, 0.3, 0.22], GLASS = [0.32, 0.4, 0.44];
 
-    const facC = new Chunks(512, true), gplain = new Chunks(512), roofs = gplain;   // (the walls with windows, the plain ground floors, the roofs)
+    // (the plain faces go into the walls' own mesh: every corner on one clean spot of the windows' picture, the colour made up for that spot's off-white, so the two looks
+    //  are one draw and one shadow instead of two)
+    const ZID = [242 / 255, 240 / 255, 234 / 255], brezMap = new Map(), brezOken = (g) => { let h = brezMap.get(g); if (h) return h; brezMap.set(g, h = Object.create(g)); h.dUV = [4.5 / 64, 1 - 58.5 / 64];
+      const c1 = (c) => c && c.map((v, k) => k < 3 ? v / ZID[k] : v), pr = Object.getPrototypeOf(g);
+      h.tri = (a, b, c, ca, cb, cc) => pr.tri.call(h, a, b, c, c1(ca), c1(cb), c1(cc)); h.triN = (a, b, c, na, nb, nc, ca, cb, cc) => pr.triN.call(h, a, b, c, na, nb, nc, c1(ca), c1(cb), c1(cc)); return h; };
+    const facC = new Chunks(512, true), gplain = { get: (x, z) => brezOken(facC.get(x, z)) }, roofs = gplain;   // (the walls with windows, the plain ground floors and the roofs in the same mesh)
     /* ---- the buildings' walls: rows of windows (tex.facade), a plainer ground floor on the shops' fronts ---- */
     function wallsOf(g, pts, y0, H, col, bay, shop) {
       const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length, inside = [cx, y0 + H / 2, cz], G0 = shop ? 4.2 : 0;
@@ -768,8 +773,8 @@
       if (!low && area > 200 && nrDist(bx, bz) < 110) strehaOprema(rg, pts, o, y0 + H);
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
-    const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true);
+    const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut);
+    facC.addTo(root, facMat, true, true);
 
     /* ---- the other streets within 70 m: asphalt ribbons on the ground (not the tunnels under the hill, nor its paths and steps; cut away
        inside the race's barriers) ---- */
@@ -861,14 +866,15 @@
         'float ll = log2( max( max( lw.x, max( lw.y, lw.z ) ) * ' + (256 / LIST_M).toFixed(1) + ', 1.0 ) ), lk = texture2DLodEXT( uList, lq / ' + LIST_M.toFixed(1) + ', ll ).r;\n' +
         '#else\nfloat lk = texture2D( uList, lq / ' + LIST_M.toFixed(1) + ' ).r;\n#endif\n' +
         // (the outline in leaves, not in the crown's few straight edges: near it the dark gaps between the clumps are let through)
-        'if ( vColor.g > vColor.r * 0.92 ) {\nif ( vRob < ( 0.82 - lk ) * 0.95 ) discard;\n\n' +
+        // (green from a ratio of 1.1 on: the leaves of every tint have 1.25 or more; the oaks' brown trunk times the deep tint reached 0.99 and was torn to black shreds)
+        'if ( vColor.g > vColor.r * 1.1 ) {\nif ( vRob < ( 0.82 - lk ) * 0.95 ) discard;\n\n' +
         // (the boughs: the same picture three times as big, so that a crown is made of lit clumps and shaded hollows, not one smooth ball; the lit ones a little warmer)
         'float lg = sstepSe( texture2D( uList, lq / ' + (LIST_M * 3.1).toFixed(1) + ' + 0.37, 1.0 ).r );\ndiffuseColor.rgb *= ( 0.4 + lk * 1.2 ) * ( 0.74 + 0.5 * lg ) * vec3( 0.96 + 0.1 * lg, 1.0, 1.04 - 0.14 * lg );\n}\n}');
     };
     tMat.extensions = { derivatives: true, shaderTextureLOD: true };
-    tMat.customProgramCacheKey = () => 'seTreeListje3';
+    tMat.customProgramCacheKey = () => 'seTreeListje4';
     const TK = [new IChunks(seTreeGeo(0), tMat, 384), new IChunks(seTreeGeo(1), tMat, 192)];
-    const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 256), new IChunks(seTreeGeo(5), tMat, 256)];   // (the third: the crowns beyond 45 m and the shrubs)
+    const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 384), new IChunks(seTreeGeo(5), tMat, 320)];   // (the third: the crowns beyond 45 m and the shrubs)
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.32, 0.32, 0, 0.29, 0.36, 0.36];   // (each kind's crown radius in its width; no kind 2)
@@ -882,12 +888,27 @@
     const onStreet = (x, z) => { if (naCesti(x, z, 0.8)) return true; for (const [ax, az, bx, bz, W] of STR) { const m = W + 0.8; if (x < Math.min(ax, bx) - m || x > Math.max(ax, bx) + m || z < Math.min(az, bz) - m || z > Math.max(az, bz) + m) continue;
       const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
       const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
+    const GINKO = [], obGinku = (x, z) => GINKO.some(e => Math.hypot(e[0] - x, e[1] - z) < 5);   // (the wood's trees keep off the row)
     const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
     // the glades of the animals and the things (World.life, js/world-zivali.js, finds them after the build): [metres after the start, side, metres beyond the
     // barrier]. The slopes' shrubs stay off them and the trees round them are the full ones: with shrubs there the magpies and the picnic tables found no room
     const JASE = [[96, 1, 8], [304, -1, 14], [822, -1, 12], [944, -1, 18], [1050, -1, 12], [1312, 1, 19], [1404, 1, 19], [1486, -1, 12], [1602, 1, 12], [1873, -1, 9], [1995, -1, 14], [2117, -1, 18], [2441, -1, 18], [2517, -1, 10], [2595, -1, 9]]
       .map(([m, side, b]) => { const i = clamp(Math.round((m + sStart) / ds), 0, N - 1), o = side * ((side > 0 ? T.br : T.bl)[i] + b); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; });
     const jasa = (x, z, r) => JASE.some(e => Math.hypot(e[0] - x, e[1] - z) < r);
+    {   // the town street's ginkgoes, a row on each side where there is room between the paths, the streets and the houses (from the street's beginning at 2677 m to the end), upright and of a lighter, yellower green than the hill's oaks. By the city's statistics the ginkgo
+      // is Seoul's commonest street tree; that they stand on this very street, their 9 m apart and their height are assumed. Behind the pavement, the crown on its own side of the barrier
+      const nGinko0 = nTrees;
+      for (const side of [-1, 1]) for (let s = sStart + 2681; s < (N - 1) * ds - 4; s += 9) {
+        const f = s / ds, i = Math.floor(f); if (nearCross(s, 7)) continue;
+        const b = side > 0 ? T.br[i] : T.bl[i], h = 9 + crH(i, side, 431) * 1.8, w = 6 + crH(i, side, 432) * 1.4, v = 0.94 + crH(i, side, 433) * 0.14;
+        for (const d of [3, 4, 5, 6]) {   // (the first free place: on the left the pavement runs behind the barrier)
+          const o = side * (b + d), x = lerp(T.px[i], T.px[Math.min(N - 1, i + 1)], f - i) + T.nx[i] * o, z = lerp(T.pz[i], T.pz[Math.min(N - 1, i + 1)], f - i) + T.nz[i] * o;
+          if (nrDist(x, z) < 2.4 || noTree(x, z) || onStreet(x, z) || danFit(x, z, 9) < w * CRW[1]) continue;
+          plant(1, x, z, h, w, [1.3 * v, 1.22 * v, 0.72 * v]); GINKO.push([x, z]); break;
+        }
+      }
+      out.ginko = nTrees - nGinko0;
+    }
     {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
       const Lt = NRC * NRT, seen = new Set(), CH = SD.chm, chb = CH ? atob(CH.b64) : '';
       const canopy = (x, z) => { const i = Math.floor((x - CH.x0) / CH.cell), j = Math.floor((z - CH.z0) / CH.cell); return i < 0 || j < 0 || i >= CH.nx || j >= CH.nz ? 0 : chb.charCodeAt(j * CH.nx + i); };
@@ -904,7 +925,7 @@
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
           let capH = 99, capW = 99, low = false;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
           if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; const s = nn.i * ds - sStart; low = nn.lat > 0 && s > 2180 && s < 2420; } }   // (low: the low wood on the right at ~2200-2400 m, its crowns wider: the user's choice)
-          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
+          const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && (onStreet(x, z) || obGinku(x, z))) continue; seen.add(k);
           const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, tn = KROSNJA[pine ? 4 : crH(xx, zz, 88) < 0.42 ? 0 : 1 + Math.floor(crH(xx, zz, 89) * 2.999)], c = [cv * tn[0], cv * tn[1], cv * tn[2]];
           if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
           const sir = rd > 130 ? 1.4 : far ? 1.18 : 1;   // (beyond 70 m fewer and broader crowns, beyond 130 m half as many: as closed a wood, fewer vertices; a pine there a round crown in its own green; what they save pays for the shrubs)
@@ -1037,7 +1058,7 @@
         }
         for (const [u, v, c] of drobno.get(c0)) gv.link(gv.row(u, c, u.map(uvG)), gv.row(v, c, v.map(uvG)), 0, u.length - 1);
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
-        addM(gv, gMat);
+        poCesti(addM(gv, gMat));
       }
       out.grmovje = nGrm; root.userData.brezSkal = { P: grmP }; { const n0 = root.children.length; TF[1].addTo(root, false); TF[2].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light oaks with the shrubs among them; brezSkal: the shrubs' ground is taken, so that World.life puts no animal or thing into one)
       if (SC) {   // (the side roads' strips and the orange posts across their openings; no paint without a row of the country's markings in CRTE)
@@ -1081,12 +1102,66 @@
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), wallHigh: Math.round(nWallHi), shelters: nShelter, walks: out.walkQuads, lamps: nLamp, stops: nStop, znaki: nZnak, kazipoti: nKazipot, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
+    zdruzi([root, sceneryGroup], 3200, 190); zdruzi([out.ground], 1600, 370); senceNoc(root, out);
     nocneLuci(root, out, luci, (x, z) => {   // (the ground one sees at x, z: the asphalt, the verge up to the barrier, the terrain)
       const n = nrNear(x, z), i = n.i; if (i < 0) return nrGround(x, z) + 0.12;
       const o = Math.abs(n.lat), sd = n.lat >= 0 ? 1 : -1, f = clamp(i + ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / ds, 0, N - 1); if (o > bar(i, sd) + 0.4) return nrGround(x, z) + 0.12;
       return PtF(f, sd * o, o <= T.wAt(i) ? 0.07 : Math.max(0, vergeAt(i, sd, o)) + 0.09)[1];
     });
     return out;
+  }
+
+  /* a big mesh along the road whose sphere holds the camera is drawn whole, also what lies behind it. Its faces are put in the order of the road (stretches
+     of 24 m, in each the order they had), and of the row only the part from the first to the last stretch in the picture is drawn: no draw more, the picture the same */
+  function poCesti(m) {
+    const g = m.geometry, I = g.index.array, P = g.attributes.position.array, n = I.length / 3, B = new Map(), F = new THREE.Frustum(), M4 = new THREE.Matrix4(), S = [], O = new (I.constructor)(I.length); let o = 0;
+    for (let t = 0; t < n; t++) { const a = I[t * 3] * 3, q = nrNear(P[a], P[a + 2]).i, k = q < 0 ? 1e6 : Math.floor(q * T.ds / 24); let L = B.get(k); if (!L) B.set(k, L = []); L.push(t); }
+    for (const k of [...B.keys()].sort((a, b) => a - b)) {
+      const b = new THREE.Box3(), v = new THREE.Vector3(), o0 = o; for (const t of B.get(k)) for (let j = 0; j < 3; j++) { const i = I[t * 3 + j]; O[o++] = i; b.expandByPoint(v.fromArray(P, i * 3)); }
+      S.push([b.getBoundingSphere(new THREE.Sphere()), o0, o]);
+    }
+    if (S.length < 2) return;
+    I.set(O);
+    m.onBeforeRender = (r, s, cam) => { F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let a = -1, b = 0; for (const e of S) if (F.intersectsSphere(e[0])) { if (a < 0) a = e[1]; b = e[2]; } g.setDrawRange(Math.max(a, 0), a < 0 ? 0 : b - a); };
+  }
+
+  /* the small still meshes of one look joined to a neighbour: a piece of a few hundred corners costs a whole draw (and another one in the shadow pass).
+     A piece with at most max drawn corners goes to the one with which it takes the least room, if the two together reach no farther than R metres round
+     their middle or hardly farther than the bigger one did. Nothing in the picture changes, only the number of draws; what is out of sight is still left out */
+  function zdruzi(kje, max, R) {
+    const M = new Map(), E = new THREE.Matrix4(), nOf = (g) => g.index ? g.index.count : g.attributes.position.count;
+    for (const p of kje) for (const m of p.children) {
+      const g = m.geometry, t = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !t || Array.isArray(t) || t.transparent || m.name || m.renderOrder || m.children.length || !m.visible || !m.frustumCulled || Object.keys(m.userData).length || g.groups.length || g.drawRange.count !== Infinity) continue;
+      m.updateMatrix(); if (!nOf(g) || !m.matrix.equals(E) || Object.keys(g.attributes).some(a => g.attributes[a].noSeason)) continue;
+      const k = [p.id, t.uuid, m.castShadow, m.receiveShadow, !!g.index, Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize)].join('|');
+      let L = M.get(k); if (!L) M.set(k, L = []); L.push({ n: nOf(g), b: (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).clone(), L: [m] });
+    }
+    const skupaj = (a, b) => { const d = a.center.distanceTo(b.center); return d + b.radius <= a.radius ? a.radius : d + a.radius <= b.radius ? b.radius : (d + a.radius + b.radius) / 2; };
+    for (const Q of M.values()) {
+      for (let k = 0; k < Q.length;) {   // (the smallest first; one joined goes back into the row)
+        Q.sort((a, b) => a.n - b.n); const a = Q[k]; if (a.n > max) break;
+        let bi = -1, br = 1e9; for (let q = 0; q < Q.length; q++) if (q !== k) { const r = skupaj(a.b, Q[q].b); if (r < br && r <= Math.max(R, 1.08 * Math.max(a.b.radius, Q[q].b.radius))) { br = r; bi = q; } }
+        if (bi < 0) { k++; continue; }
+        const b = Q[bi], d = b.b.center.clone().sub(a.b.center), l = d.length(); if (br > a.b.radius && br > b.b.radius) a.b.center.addScaledVector(d, (br - a.b.radius) / (l || 1)); else if (b.b.radius >= br) a.b.center.copy(b.b.center);
+        a.b.radius = br; a.n += b.n; a.L.push(...b.L); Q.splice(bi, 1); k = 0;
+      }
+      for (const { L } of Q) {
+        if (L.length < 2) continue;
+        const g = new THREE.BufferGeometry(), a0 = L[0].geometry.attributes, nv = L.reduce((s, m) => s + m.geometry.attributes.position.count, 0);
+        for (const a in a0) { const z = a0[a].itemSize, A = new Float32Array(nv * z); let o = 0; for (const m of L) { const q = m.geometry.attributes[a]; A.set(q.array, o); o += q.count * z; } g.setAttribute(a, new THREE.BufferAttribute(A, z)); }
+        if (L[0].geometry.index) { const I = []; let o = 0; for (const m of L) { for (const i of m.geometry.index.array) I.push(i + o); o += m.geometry.attributes.position.count; } g.setIndex(I); }
+        g.computeBoundingSphere(); const v = L[0], par = v.parent; for (const m of L) { par.remove(m); m.geometry.dispose(); }
+        const m = new THREE.Mesh(g, v.material); m.castShadow = v.castShadow; m.receiveShadow = v.receiveShadow; m.matrixAutoUpdate = false; par.add(m);
+      }
+    }
+  }
+
+  /* at night the moon is a fifth of a light: the shadows of the hill's trees, walls and houses cannot be told from the dark ground (the shade under the crowns
+     is in the ground's own colours), yet each is drawn once more for them. From full night on only the cars cast theirs; at dusk and by day all of them do */
+  function senceNoc(root, out) {
+    const prev = out.nightK; let L = null;
+    out.nightK = (k) => { if (prev) prev(k); const n = k > 0.95; if (n === !!L) return;
+      if (n) { L = []; root.traverse(m => { if (m.isMesh && m.castShadow) { L.push(m); m.castShadow = false; } }); } else { for (const m of L) m.castShadow = true; L = null; } };
   }
 
   /* the lamps in the evening: a warm pool on the ground under each head and the lit head itself, one additive mesh for the whole road (one
@@ -1107,6 +1182,10 @@
       mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uK }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
         vertexShader: 'attribute vec3 color; attribute vec2 off; varying vec3 vC; void main(){ vec4 q = modelViewMatrix * vec4( position, 1.0 ); q.xy += off; vC = color * ( 1.0 - smoothstep( 120.0, 480.0, -q.z ) ); gl_Position = projectionMatrix * q; }',
         fragmentShader: 'uniform float uK; varying vec3 vC; void main(){ gl_FragColor = vec4( vC * uK, 1.0 ); }' }));
+      // of the lamps, which stand in the order of the road, only the row from the first to the last one that can be seen is drawn: not farther than 480 m (there
+      // the shader has let them fade out) and not behind the camera
+      const nI = I.length / luci.length, IZ = 14, q = new THREE.Vector3();
+      mesh.onBeforeRender = (r, s, cam) => { const e = cam.matrixWorldInverse; let a = -1, b = -1; for (let k = 0; k < luci.length; k++) { const L = luci[k]; q.set(L[0] + L[3] * 3.4, L[1], L[2] + L[4] * 3.4).applyMatrix4(e); if (q.z < IZ && q.z > -480 - IZ) { if (a < 0) a = k; b = k; } } g.setDrawRange(a < 0 ? 0 : a * nI, a < 0 ? 0 : (b + 1 - a) * nI); };
       mesh.name = 'nocneLuci'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = 2; root.add(mesh); mesh.updateMatrixWorld(true);
     };
     out.nightK = (k) => { if (prev) prev(k); uK.value = k; if (k > 0.02 && !mesh) build(); if (mesh) mesh.visible = k > 0.02; };
