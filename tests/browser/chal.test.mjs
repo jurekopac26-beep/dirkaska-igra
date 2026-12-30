@@ -95,6 +95,16 @@ try {
   T.check('a circuit\'s time trial challenge (rbring, 2 laps): opened (Kronometer, no lap), taken as a time trial of 2 laps alone',
     /Kronometer/.test(h1.card) && h1.chal && !h1.chal.lap && h1.chal.laps === 2 && h2.tt && h2.laps === 2 && h2.cars === 1 && h2.track === 'rbring', JSON.stringify({ h1, h2 }));
 
+  // 7c. a challenge kept from before with the winter on a track without it (noWinter, Sepang): read again at the start, its season the summer, on the card too;
+  // on a track with a winter (Pikes Peak) it stays
+  for (const [id, sea, w] of [['sepang', 'summer', 'Poletje'], ['pikes', 'winter', 'Zima']]) {
+    const K = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0 }, { width: 390, height: 844 },
+      { init: `localStorage.setItem('tdgp-chal', ${JSON.stringify(JSON.stringify({ app: 'apex-racing', kind: 'challenge', v: 1, track: id, name: 'Eva', time: 612.25, lap: 0, laps: 2, car: 'rally', color: 3381759, cond: { rain: 0, tod: 'day', season: 'winter' } }))})` });
+    const k1 = await K.page.evaluate(() => { window.__game.onAction('to-chal'); return { season: window.__game.chal && window.__game.chal.cond.season, card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' ') }; });
+    errs.push(...K.errors); await K.ctx.close();
+    T.check(`a winter challenge kept from before (${id}): ${sea}, on the card ${w}`, k1.season === sea && k1.card.includes(w) && (w === 'Zima' || !/Zima/.test(k1.card)), JSON.stringify(k1));
+  }
+
   // 8. a broken link: told, nothing kept
   const D = await openGame(browser, srv.base + '/index.html#izziv=AAAAbroken', { quality: 'normal', shadows: 0 }, { width: 390, height: 844 });
   await D.page.waitForFunction(() => /Povezava do izziva ni veljavna/.test(document.getElementById('toast').textContent), null, { timeout: 90000 });

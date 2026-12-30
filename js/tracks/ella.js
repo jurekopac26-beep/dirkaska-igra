@@ -33,6 +33,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.22,   // the cloud shadows over the hills: the north-east monsoon's cumulus over the Uva hills most afternoons (the default 0.2, as Spa and the Nürburgring a little darker)
     zivali: { a: ['macaque', 'buffalo', 'egret'], t: ['shrine'], gost: 2 },
     id: 'ella', name: 'Ella, Šrilanka', theme: 'ella', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~260 m)
     desc: 'Cesta A23 v gričevju na jugovzhodu Šrilanke: 4 km od zaselka Pattiyakumbura na 681 m skozi gozd pod goro Ella Rock, čez potok s slapa Kital Ella in po treh serpentinah do mesta Ella na 992 m. Travnata pobočja, polja, vrtovi s palmami in bananovci, čajni vrtovi na pobočjih. Vozi se po levi. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Ella, Sri Lanka', desc: 'Road A23 in the hill country of south-eastern Sri Lanka: 4 km from the hamlet of Pattiyakumbura at 681 m through the forest under Ella Rock, over the stream from the Kital Ella falls and up three hairpins to the town of Ella at 992 m. Grassy slopes, fields, gardens with palms and bananas, tea gardens on the slopes. Drive on the left. A race against rivals, a time trial, a duel in traffic and an escape from the police.', escTo: 'To Ella' },
