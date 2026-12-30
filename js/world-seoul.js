@@ -918,7 +918,7 @@
          and a dense low row of shrubs right behind the fence or the walkers' path. listje: how much of a wood stands behind the barrier, 0..1 ---- */
       const listje = [new Float32Array(N), new Float32Array(N)];
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const p = Pt(i, side * (bar(i, side) + 7), 0); listje[side > 0 ? 1 : 0][i] = nrLCf(p[0], p[2], 1) * (1 - nrLCf(p[0], p[2], 3)); }
-      const SUHA = [0.5, 0.445, 0.31], GRM = [[0.165, 0.25, 0.125], [0.2, 0.285, 0.135], [0.235, 0.3, 0.15], [0.18, 0.24, 0.14]]; const GRM2 = [...GRM, [0.2, 0.205, 0.135], [0.165, 0.158, 0.125]]; let nGrm = 0; const grmP = [], OAK = [0.185, 0.27, 0.142];   // (GRM2: the slopes' growth: also dry grass and brown brushwood)
+      const SUHA = [0.5, 0.445, 0.31], GRM = [[0.165, 0.25, 0.125], [0.2, 0.285, 0.135], [0.235, 0.3, 0.15], [0.18, 0.24, 0.14]]; const GRM2 = [...GRM, [0.215, 0.24, 0.135], [0.205, 0.215, 0.13]]; let nGrm = 0; const grmP = [], OAK = [0.185, 0.27, 0.142];   // (GRM2: the slopes' growth: also dry grass and brown brushwood)
       // a shrub: a light oak's crown of its own size sunk into the ground, among the light trees (their leaves, their outline, no draws of its own)
       const grm = (x, z, r, h, rot, col) => { TF[1].add(x, nrGround(x, z) - 0.86 * h, z, rot, r / 0.36, 2.05 * h, col.map((v, k) => v / OAK[k])); nGrm++;
         for (let k = 0; k < 3; k++) { const a = rot + (k + 0.25) / 3 * TAU; grmP.push(x + Math.cos(a) * r * 0.53, nrGround(x, z) + h * 0.85, z + Math.sin(a) * r * 0.53); } };
@@ -967,7 +967,7 @@
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
         addM(gv, gMat);
       }
-      out.grmovje = nGrm; root.userData.brezSkal = { P: grmP }; TF[1].addTo(root, false);   // (the light oaks with the shrubs among them; brezSkal: the shrubs' ground is taken, so that World.life puts no animal or thing into one)
+      out.grmovje = nGrm; root.userData.brezSkal = { P: grmP }; { const n0 = root.children.length; TF[1].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light oaks with the shrubs among them; brezSkal: the shrubs' ground is taken, so that World.life puts no animal or thing into one)
       if (SC) {   // (the side roads' strips and the orange posts across their openings; no paint without a row of the country's markings in CRTE)
         const sMat = aMat.clone();
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
