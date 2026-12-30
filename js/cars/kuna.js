@@ -20,6 +20,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.22, coast: -0.045, thr: 0, liftP: 0.24, pwr: 0.06, out: 1.4, turn: 1.05, w: 1.02, tv: 1.45 },
     stats: { power: 7, grip: 8, weight: 7, drift: 8 },
     price: 30000, pk: 'ta1', field: ['kuna'],
+    sipe: [{ id: 'W', g: 0, lx: 0.25, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.8, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.01, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.01, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.28, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.28, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i4', hz: 1.1, turbo: 0.8, loud: 1.05 },
     expect: { t100: [3.08, 3.48], vmax: [220, 236], latG: [2.18, 2.28], d100: [23.0, 24.8] },   // (measured 3.28 / 228 / 2.23 / 23.9)
     partNames: { spoiler: 'rear wing', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps' },
