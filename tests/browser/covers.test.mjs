@@ -1,12 +1,14 @@
-// Tyre marks over the road's repair patches: a live tyre mark (Render's Skids) laid across a patch of the road's wear (world.js roadWear) on Spa
+// Tyre marks over the road's repair patches: a live tyre mark (Render's Skids) laid across a patch of the road's wear (world.js roadWear) on Zandvoort
 // and on Jezero is seen ON it from the chase camera, on a phone on its side (640 x 360, 10 and 35 m behind) and upright (360 x 640, the tilt
 // 30 %, 10, 35 and 70 m behind), at the quality 'high' (the post target: 16-bit depth) and 'normal' (the canvas: 24-bit depth): the same frame
 // drawn with the marks shown and hidden must differ on the patch (once the patches were drawn over the marks and the mark was cut where it
 // crossed them). The same mark laid under the car's body stays hidden by the car. The cloud shadows are off while measuring. The road decals'
 // order (world.js ROAD DECAL ORDER): the road's wear 0.5, transparent, not written to the depth buffer, still depth-tested < the baked tyre
 // marks 1 < the crowds' shade strips 1.5 < the live marks 2; nothing else transparent without a depth write drawn before the wear.
+// Zandvoort (since 30. 12. 2026 in Spa's place, whose road no longer has repair patches) has no baked marks and no shade strips and lays its own
+// sand, dust and grass edges under the wear: there those layers may be missing, and what is drawn before the wear must have an order below 0.5.
 // (Until 30. 12. 2026 also the manholes, grates and tar patches of three tracks no longer in the game.)
-//   node tests/browser/covers.test.mjs              (COVERS_ONLY=spa: only these tracks)
+//   node tests/browser/covers.test.mjs              (COVERS_ONLY=zandvoort: only these tracks)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('tyre marks over the road\'s repair patches');
@@ -74,14 +76,14 @@ try {
   for (const [orient, vp, dists] of [['on its side', { width: 640, height: 360 }, [10, 35]], ['upright', { width: 360, height: 640 }, [10, 35, 70]]]) {
     const set = { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.1, weather: 'dry', tod: 'day', season: 'summer' }; if (orient === 'upright') set.camTilt = 2;
     const s = await openGame(browser, srv.base + '/index.html', set, vp, { seed: 4242 });
-    for (const id of ['spa', 'jezero'].filter(id => !process.env.COVERS_ONLY || process.env.COVERS_ONLY.split(',').includes(id))) {
+    for (const id of ['zandvoort', 'jezero'].filter(id => !process.env.COVERS_ONLY || process.env.COVERS_ONLY.split(',').includes(id))) {
       await startTrack(s.page, id);
       const r = await s.page.evaluate(MEASURE, dists);
       console.log(JSON.stringify({ id, orient, ...r }));
       if (orient === 'on its side') {
-        const o = r.order;
-        T.check(`${id}: the road's decals in order (wear 0.5 < baked marks 1 < crowds' shade 1.5 < live marks 2), the wear transparent, no depth write, still depth-tested; nothing else transparent drawn before it`,
-          o.skids === 2 && o.wear.length === 1 && o.wear[0] === 0.5 && o.flags && o.baked.length === 1 && o.baked[0] === 1 && o.strips.every(v => v === 1.5) && !o.early.length, JSON.stringify(o));
+        const o = r.order, own = id === 'zandvoort', below = o.early.every(e => +e.slice(e.lastIndexOf(' ') + 1) < 0.5);
+        T.check(`${id}: the road's decals in order (wear 0.5 < baked marks 1 < crowds' shade 1.5 < live marks 2), the wear transparent, no depth write, still depth-tested; ${own ? 'the track\'s own ground layers before it below 0.5' : 'nothing else transparent drawn before it'}`,
+          o.skids === 2 && o.wear.length === 1 && o.wear[0] === 0.5 && o.flags && (own && !o.baked.length || o.baked.length === 1 && o.baked[0] === 1) && o.strips.every(v => v === 1.5) && (own ? below : !o.early.length), JSON.stringify(o));
         T.check(`${id}: the live marks not lifted, polygon offset -1/-2`, o.lift === 0 && o.skPo[0] === -1 && o.skPo[1] === -2, JSON.stringify({ lift: o.lift, po: o.skPo }));
       }
       T.check(`${id} ${orient}: repair patches found`, r.shots.length > 0 && r.shots.every(sh => sh.kind === 'repair patch'), `${r.shots.length} shots`);
