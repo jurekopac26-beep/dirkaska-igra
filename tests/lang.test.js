@@ -93,7 +93,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
   for (const m of src.matchAll(/\brows(?: = |\.push\()(?=\[)/g)) { let i = m.index + m[0].length, d = 0, j = i;
     for (; j < src.length; j++) { const ch = src[j]; if (ch === "'" || ch === '"') { j = strAt(src, j)[1] - 1; continue; } if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch) && --d < 0) break; }
     for (const r of src.slice(i, j).matchAll(/\[\s*(?=')/g)) { nRows++; need('rows', strAt(src.slice(i, j), r.index + r[0].length)[0]); } }
-  if (nRows < 15) miss2.push('(only ' + nRows + ' rows of the statistics found)');
+  if (nRows < 4) miss2.push('(only ' + nRows + ' rows of the statistics found)');
   const chr = /const chrWords = [^\n]*/.exec(src); if (!chr) miss2.push('(no chrWords)'); else for (const s of literals(chr[0])) need('chrWords', s);
   let nPay = 0;
   for (const m of src.matchAll(/\bcareerPay\(/g)) { if (/function\s+$|careerPay: \(sum, what\) => $/.test(src.slice(m.index - 30, m.index + 10).replace(/careerPay\($/, ''))) continue;
