@@ -875,7 +875,7 @@
   }
 
   let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
-  API.sync.push(() => { onSlopeT = () => false; });   // (the last build's holds that whole world)
+  API.sync.push(() => { onSlopeT = () => false; delete tlaT[0]; delete tlaT[1]; kroT = null; });   // (the last build's holds that whole world; the soil and the crowns, 3 MB, are quickly painted again)
 
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 505, snow: 'none',
