@@ -715,8 +715,8 @@
       g.setIndex(c.I); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'lusail marks'; m.receiveShadow = true; m.renderOrder = 0.4; m.matrixAutoUpdate = false; root.add(m); st.verts = (st.verts || 0) + c.P.length / 3;
     }
-    if (st.prod) {   // (opaque and drawn over the green band and the tyre marks; the relief of js/vzmetenje.js not drawn, as on Styria's gravel)
-      const map = API.rbGravelTex(), m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); own.push(map);   // (both sides: js/world-prehod.js leaves such alone, else it takes the strip for ground and lays its dust and grass over the gravel and the edging)
+    if (st.prod) {   // (opaque and drawn over the green band and the tyre marks; its offset stays under that of the night's pools of light, -2 / -2 in js/render.js, else the gravel hides them and is a black patch at night; the relief of js/vzmetenje.js not drawn, as on Styria's gravel)
+      const map = API.rbGravelTex(), m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.6, polygonOffsetUnits: -3 }); own.push(map);   // (both sides: js/world-prehod.js leaves such alone, else it takes the strip for ground and lays its dust and grass over the gravel and the edging)
       m.userData.vzm = m.userData.wet = true; const o = new THREE.Mesh(prod.geometry(), m); o.name = 'lusail gravel'; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o);
     }
     return st;
