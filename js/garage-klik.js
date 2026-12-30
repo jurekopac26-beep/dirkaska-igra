@@ -333,10 +333,12 @@ window.GarageKlik = (() => {
       else { const z = stanje(); if (z !== bilo) { bilo = z; risi(st.el === 'servis'); } }
     };
     // sličice vnaprej: šele ko garaža nekaj časa res miruje (brez prsta, vrtenja in prikaza), ena za drugo: deli, ki jih igralec tapne
-    // najprej, da so ob odprtju že narisane; vse druge nastanejo, ko se del odpre
-    const MIR = 1500; let naprej = null, caka = 0, mir = 0; const vnaprej = () => { naprej = null; caka = 0; mir = performance.now(); P.pozabi(); };
+    // najprej, da so ob odprtju že narisane; vse druge nastanejo, ko se del odpre. Vsak dotik in vsako drugo delo po korakih (zvok, sličice
+    // gumbov) začne štetje miru znova: začeta sličica se dokonča, naslednja počaka
+    const MIR = 1500; let naprej = null, caka = 0, mir = 0, dotik = false; const vnaprej = () => { naprej = null; caka = 0; mir = performance.now(); P.pozabi(); }; document.addEventListener('pointerdown', () => { dotik = true; mir = performance.now(); }, true);
     const PRVI = ['platisca', 'hauba', 'krilo', 'zarometi', 'zatemnitev', 'auspuh'], vrsta = () => { const M = moji().flatMap(g => g[2]); return PRVI.filter(e => M.includes(e)); };
-    const slicica = () => { const t = performance.now(); if (!G.calm) { mir = t; return; } if (t - mir < MIR || (caka && t - caka < 6000) || (naprej && !naprej.length)) return;
+    const slicica = () => { const t = performance.now(); if (caka && t - caka > 6000) caka = 0;
+      if (!G.calm || (caka ? dotik : !G.idle)) { mir = t; return; } dotik = false; if (caka || t - mir < MIR || (naprej && !naprej.length)) return;
       if (!naprej) naprej = vrsta(); if (typeof naprej[0] === 'string') { const e = naprej.shift(); naprej = blizu(e, P.options(e)).map(([k]) => [e, k]).concat(naprej); return; }   // (del za delom: tudi njegove možnosti šele zdaj)
       const [e, k] = naprej.shift(); caka = t; P.pic(e, k, () => { caka = 0; }, 3); };
     const premeri = () => { if (!G.renderer.domElement.clientHeight) return; const p = nacin; velikost(); if (nacin !== p) risi(); else vrni(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
