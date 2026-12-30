@@ -22,7 +22,7 @@ const SH = 'const root = document.getElementById("menu-host").shadowRoot;';
 const ev = (page, body) => page.evaluate(new Function(SH + body));
 const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
 const state = (page) => ev(page, 'const s = root.querySelector(".sheet.dtip"); return { sheet: !!s, link: !!root.querySelector("[data-act=\\"dark-tip\\"]"), text: s ? s.textContent : "", chrome: !!root.querySelector(".sheet.dtip [data-act=\\"chrome\\"]") };');
-const open = (browser, scheme, vp, ua, rest) => openGame(browser, PAGE + (rest || ''), { intro: 2 }, vp || { width: 412, height: 915 }, { menu: true, context: Object.assign({ colorScheme: scheme }, ua ? { userAgent: ua } : {}) });
+const open = (browser, scheme, vp, ua, rest) => openGame(browser, PAGE + (rest || ''), {}, vp || { width: 412, height: 915 }, { menu: true, context: Object.assign({ colorScheme: scheme }, ua ? { userAgent: ua } : {}) });
 // (the notice slides up when it opens: measured once its animation is over, which on a busy machine starts late)
 const settled = (page) => page.waitForFunction(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.dtip'); return !!s && s.getAnimations().length === 0; }, null, { timeout: 20000 });
 const reload = async (page) => { await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); await ready(page); await page.waitForTimeout(300); };

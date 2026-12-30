@@ -78,6 +78,7 @@ try {
       W.root.traverse(o => { if (o.userData.vse) o.userData.vse(); });   // (Medeu draws as many of its plants and stones as are more than a dot from the camera: all of them counted, so the fingerprint does not depend on timing)
       W.root.traverse(o => { if (o.userData.sencaPoKadru) o.castShadow = true; });   // (Ghoufi picks its shadow casters anew in every frame, by the camera: all of them, so the fingerprint does not depend on timing)
       W.root.traverse(o => { if (o.isInstancedMesh && o.userData.poKameri) { o.count = 0; o.visible = false; } });   // (Koror's forest: lists of the trees near the camera, made anew as it moves; the trees themselves are counted in the meshes they are taken from)
+      W.root.traverse(o => { if (o.userData.indeksPoKameri) { const a = o.geometry.index.array; for (let q = 0; q < a.length; q++) a[q] = q; } });   // (Río Hondo's shrubs and fences: an index of the cells near the camera, written anew as it looks another way; whole again here, so the fingerprint holds the same world whatever the camera has seen)
       { const k = W.seasonKey; W.seasonKey = 'odtis'; W.seasonKey = k; }   // (Chamarel draws only the plants and the runs of ground in the view, chosen anew as the camera moves; a new season's key puts the whole ones back until the next frame, js/world-chamarel.js)
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };

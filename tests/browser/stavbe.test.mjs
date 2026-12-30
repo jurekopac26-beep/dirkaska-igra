@@ -13,7 +13,7 @@
 // reach it); what a track may ask for (yards, balconies, a fence of the map) adds to the plain houses, the railings in their own cut-out
 // material with the same atlas; a track not in PROGE is built as before (Jezero), and Spa built again is the same to the vertex; on
 // NIZKA the same houses; no errors.
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, SKRITA, PROGA } from './lib.mjs';
 
 const T = checker('the houses\' builder');
 const srv = await serve();
@@ -64,7 +64,7 @@ try {
   T.check('the table: every track that takes the houses is a real one in the game with its country\'s kit, the realism\'s real tracks have their countries\' kits, every kit is of a style the atlas has (weights, colours, finishes, roofs); a country without a kit takes the plain one',
     tab.proge.includes('spa') && !tab.bad.length && tab.kits >= 10 && tab.kompleti >= tab.kits && tab.slogi >= 5 && tab.none, JSON.stringify(tab));
 
-  await startTrack(page, 'jezero');
+  await startTrack(page, SKRITA);
   const jez = await look(page);
   const jezNull = await page.evaluate(() => World.stavbe.setup({ Chunks: World.api.Chunks, list: [], T: window.__game.race.track, near: World.api.nrNear, gH: World.api.nrGround }) === null);
   T.check('a track not in the table is built as before (Jezero: no houses of the builder, the builder gives none)', !jez.st && jez.hisa === 0 && jez.ograja === 0 && jezNull, JSON.stringify({ st: jez.st, hisa: jez.hisa, ograja: jez.ograja, jezNull }));
@@ -188,7 +188,7 @@ try {
     sum(opt.balc) && opt.balc.ograja >= 1 && opt.balc.st > opt.plain.st, JSON.stringify(opt));
 
   // Spa built again (after another track): the same to the vertex
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   await startTrack(page, 'spa');
   const spa2 = await look(page);
   T.check('Spa built again is the same (the builder\'s count, the meshes, the vertices)', JSON.stringify(spa2.st) === JSON.stringify(spa.st) && spa2.hisa === spa.hisa && spa2.hisaV === spa.hisaV && spa2.ograja === spa.ograja && spa2.ograjaV === spa.ograjaV,

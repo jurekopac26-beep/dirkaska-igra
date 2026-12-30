@@ -9,7 +9,7 @@ const T = checker('atlas-klik');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, quality: 'normal' }, { width: 390, height: 845 }, { menu: true, touch: true });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, quality: 'normal' }, { width: 390, height: 845 }, { menu: true, touch: true });
   const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 120000 });
   await ready();
   await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 4200, cars: window.__game.carOrder, upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));

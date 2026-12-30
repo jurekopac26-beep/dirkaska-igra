@@ -1,4 +1,4 @@
-/* Real Roads Atlas — the special missions (Posebne misije): the list of the missions, the run of one (its intro card, the clock, the
+/* Real Roads Atlas — the special missions (Posebne misije): the list of the missions, the run of one (its card with the goal, the clock, the
    panel of its gauges at the top, the hint at the bottom, the end: done or failed, and why), the result (the time, the stars, the best),
    the records (localStorage rra-misije). Each mission is a def given to Missions.add (the missions themselves in js/missions/<nn>.js, or
    here for the practice one); the game (js/game.js) only calls it at a few places: Missions.init (its bridge), opts and begin in newRace,
@@ -30,6 +30,10 @@ const Missions = (function () {
   }
   const numOf = (d) => String(d.id).toUpperCase();   // (what the screens say: MISIJA 06, MISIJA VAJA)
   const byId = (id) => DEFS.find(d => d.id === String(id)) || null;
+  // a mission whose track is in the game: those on the tracks about to be deleted (Core.IZBRIS) or gone are kept with their records, not
+  // listed and not started (uporabnik 29. 12. 2026; docs/misije.md). All of them (the tests, while the tracks are here): Missions.vse = true
+  let vse = false;
+  const inGame = (d) => !!d && (typeof Core === 'undefined' || !Core.TRACKS || Core.TRACKS.some(t => t.id === d.track && (vse || !t.izbris)));
   // the track's name as the game shows it ("Kraj, Država"; the English page: def.en.name)
   function placeOf(d) {
     const T = typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.find(t => t.id === d.track) : null;
@@ -86,7 +90,7 @@ const Missions = (function () {
   function init(bridge) { G = bridge; if (typeof document !== 'undefined') quick(); }
   // a mission from its id: the track loaded, the race made (newRace asks opts, then begin)
   function start(id) {
-    const d = byId(id); if (!d || !G) return false;
+    const d = byId(id); if (!d || !G || !inGame(d)) return false;
     cur = d; closeList(); G.start(d.track);
     return true;
   }
@@ -112,13 +116,12 @@ const Missions = (function () {
     if (!cur || !race) { run = null; hud(false); return; }
     run = new Run(cur, race);
     if (cur.begin) cur.begin(run);
-    hud(true); intro(true);
+    hud(true);
   }
   // every step of the race
   function step(dt) {
     if (!run || !G) return;
-    const ph = G.phase;
-    if (ph === 'racing') { if (intro.on) intro(false); run.step(dt); }
+    if (G.phase === 'racing') run.step(dt);
     draw();
   }
   // the racing phase asks: is the mission over (done or failed)? The game then stops the race; the result is shown here
@@ -134,7 +137,8 @@ const Missions = (function () {
   const on = () => !!cur;
 
   /* ---------------- the screens (a document only; their look in css/missions.css) ---------------- */
-  // the panel in the HUD: the mission's card (left, under the speed), the clock (top middle, for the game's own), the gauges (right, under
+  const GOAL_S = 10;   // s of driving: until then the goal stands on an upright phone's card too, then the title only (css/missions.css)
+  // the panel in the HUD: the mission's card (left, under the speed: the title, the goal), the clock (top middle, for the game's own), the gauges (right, under
   // the map), the hint (bottom)
   function hud(show) {
     if (typeof document === 'undefined') return;
@@ -146,7 +150,7 @@ const Missions = (function () {
     el.innerHTML = '<div class="mis-card"><small><b>' + esc(tr('MISIJA {0}', numOf(d))) + '</b> ' + esc(placeOf(d)) + '</small><h2>' + esc(tr(d.title)) + '</h2><p>' + esc(tr(d.goal)) + '</p></div>' +
       '<div class="mis-clock">--:--</div>' +
       '<div class="mis-rows">' + d.rows.map(r => '<div class="mis-row" data-k="' + esc(r.k) + '"><span>' + esc(tr(r.label)) + '</span><b></b>' + (r.bar ? '<i><u' + (r.col ? ' style="background:' + r.col + '"' : '') + '></u></i>' : '') + '</div>').join('') + '</div>' +
-      '<div class="mis-hint"></div><div class="mis-intro"></div>';
+      '<div class="mis-hint"></div>';
     draw();
   }
   function clock(t) { t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t - m * 60); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
@@ -155,6 +159,7 @@ const Missions = (function () {
     const c = el.querySelector('.mis-clock'), left = run.left;
     c.textContent = clock(left != null ? Math.ceil(left - 1e-9) : run.t);
     c.classList.toggle('low', left != null && left < 30);
+    el.classList.toggle('mis-go', run.t > GOAL_S);
     for (const r of el.querySelectorAll('.mis-row')) {
       const v = run.vals[r.dataset.k]; if (!v) continue;
       r.querySelector('b').textContent = v.text;
@@ -163,16 +168,6 @@ const Missions = (function () {
     const h = el.querySelector('.mis-hint'), ht = run.hint ? tr(run.hint) : '';
     if (h.textContent !== ht) h.textContent = ht;
     h.classList.toggle('off', !ht);
-  }
-  // the intro card over the start (the intro and the lights): the story, the goal
-  function intro(show) {
-    intro.on = !!show;
-    const box = el && el.querySelector('.mis-intro'); if (!box) return;
-    if (!show) { box.classList.remove('on'); return; }
-    const d = run.def;
-    box.innerHTML = '<small>' + esc(tr('MISIJA {0}', numOf(d))) + ' · ' + esc(placeOf(d)) + '</small><h1>' + esc(tr(d.title)) + '</h1><p>' + esc(tr(d.story)) + '</p><p class="g"><b>' + esc(tr('Cilj')) + ':</b> ' + esc(tr(d.goal)) + '</p>' +
-      (d.limit > 0 ? '<p class="g"><b>' + esc(tr('Čas')) + ':</b> ' + clock(d.limit) + '</p>' : '');
-    box.classList.add('on');
   }
   const STAR = (n) => '<span class="mis-st">' + [0, 1, 2].map(i => '<i class="' + (i < n ? 'on' : '') + '">★</i>').join('') + '</span>';
   // the result: done (the stars, the time, a new best) or failed (why); Ponovi, Misije, Glavni meni
@@ -214,7 +209,7 @@ const Missions = (function () {
   ];
   const garageOf = (id) => GARAGES.find(g => g.ids.includes(String(id))) || null;
   // a garage's missions that are in the game, in its order (easiest first)
-  const inGarage = (g) => g.ids.map(byId).filter(Boolean);
+  const inGarage = (g) => g.ids.map(byId).filter(inGame);
 
   // the list of the missions: a card each (the number, the name, the track, the goal, the stars won); a tap starts it;
   // by garage (a heading each), or only one garage's (garage: its id)
@@ -226,7 +221,7 @@ const Missions = (function () {
     const card = (d) => { const r = recOf(d.id); return '<button class="mis-c' + (d.test ? ' test' : '') + '" data-mis="go" data-id="' + esc(d.id) + '"><span class="n">' + esc(d.id) + '</span><span class="tx"><b>' + esc(tr(d.title)) + '</b><small>' + esc(placeOf(d)) + (d.limit > 0 ? ' · ' + clock(d.limit) : '') + '</small><small class="g">' + esc(tr(d.goal)) + '</small></span>' + (r.stars ? STAR(r.stars) : '<em>' + esc(tr('NOVA')) + '</em>') + '</button>'; };
     const one = garage ? GARAGES.find(g => g.id === garage) : null;
     const gs = (one ? [one] : GARAGES).map(g => [g, inGarage(g)]).filter(x => x[1].length);
-    const rest = one ? [] : DEFS.filter(d => !d.test && !garageOf(d.id)), test = one ? [] : DEFS.filter(d => d.test);
+    const rest = one ? [] : DEFS.filter(d => !d.test && !garageOf(d.id) && inGame(d)), test = one ? [] : DEFS.filter(d => d.test && inGame(d));
     const body = gs.map(([g, L]) => '<h3 class="mis-gar" data-gar="' + g.id + '">' + esc(tr(g.name)) + '</h3>' + L.map(card).join('')).join('') +
       (rest.length ? '<h3>' + esc(tr('Druge misije')) + '</h3>' + rest.map(card).join('') : '');
     listEl.innerHTML = '<div class="mis-lb"><div class="mis-hd"><h1>' + esc(one ? tr(one.name) : tr('Posebne misije')) + '</h1><button data-mis="close" aria-label="' + esc(tr('Zapri')) + '">✕</button></div>' +
@@ -241,13 +236,13 @@ const Missions = (function () {
   function quick() {
     const id = new URLSearchParams(location.search).get('misija'); if (id == null) return;
     const d = byId(id.trim().toLowerCase().padStart(2, '0')) || byId(id.trim().toLowerCase());
-    if (!d) { if (G.toast) G.toast(tr('Hitri vstop: neveljavno {0}.', 'misija=' + id), 4000); return; }
+    if (!inGame(d)) { if (G.toast) G.toast(tr('Hitri vstop: neveljavno {0}.', 'misija=' + id), 4000); return; }
     start(d.id);
   }
 
   /* ---------------- the practice mission (the system's own test; last in the list, under Za izbris) ---------------- */
   add({
-    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'mulholland', limit: 180, stars: [150, 165],
+    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'balea', limit: 180, stars: [150, 165],
     story: 'Preizkus sistema misij: pripelji avto na vrh ceste, preden se izteče čas.',
     goal: 'Pripelji avto na vrh v treh minutah, ne da ga preveč poškoduješ.',
     hint: 'Vozi hitro, a pazi na avto: pri polovični škodi je misija izgubljena.',
@@ -261,7 +256,7 @@ const Missions = (function () {
     },
   });
 
-  return { add, DEFS, byId, init, start, opts, made, begin, step, over, stop, on, openList, closeList, Run, recOf, starsOf, placeOf, clock, GARAGES, garageOf,
+  return { add, DEFS, byId, inGame, get vse() { return vse; }, set vse(v) { vse = !!v; }, init, start, opts, made, begin, step, over, stop, on, openList, closeList, Run, recOf, starsOf, placeOf, clock, GARAGES, garageOf,
     get run() { return run; }, get cur() { return cur; } };
 })();
 if (typeof module !== 'undefined') module.exports = Missions;

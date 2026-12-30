@@ -25,13 +25,12 @@ const results = (page, lv) => page.evaluate((lv) => {
 }, lv);
 
 try {
-  // 0. the start as on a phone (upright 360 x 800, a touch screen, the camera before the start on, as the game has it), from the quick
-  // entry and from the menu (Single race > Endless traffic > RACE), the game left to run in real time (no stepping): after the intro the
-  // drive starts, the HUD on show and the game's camera following the car. (Bathurst's world films three jets over the grid before a
-  // standing start, the HUD hidden, and only the lights end that shot; the endless drive's flying start goes from the intro straight to the
-  // race, so the camera stood on the grid while the car drove off: the user's report of 10. 11. 2026, »the intro stays, the game never starts«)
+  // 0. the start as on a phone (upright 360 x 800, a touch screen), from the quick
+  // entry and from the menu (Single race > Endless traffic > RACE), the game left to run in real time (no stepping): the
+  // drive starts at once, the HUD on show and the game's camera following the car. (Until 29. 12. 2026 Bathurst filmed three jets over the grid before a
+  // standing start and the camera stayed on the grid while the car drove off: the user's report of 10. 11. 2026, »the intro stays, the game never starts«)
   for (const how of ['quick', 'menu']) {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html' + (how === 'quick' ? '?proga=bathurst&nacin=neskoncno' : ''), { difficulty: 1 }, { width: 360, height: 800 }, { menu: true, touch: true, startCam: true });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html' + (how === 'quick' ? '?proga=bathurst&nacin=neskoncno' : ''), { difficulty: 1 }, { width: 360, height: 800 }, { menu: true, touch: true });
     if (how === 'menu') for (const act of ['nu', 'modes', 'mode:endless', 'race-single'])   // (the modes behind NEUPORABNO since 14. 12. 2026)
       { await page.click(`[data-act="${act}"] >> visible=true`, { timeout: 60000 }); await page.waitForTimeout(400); }
     // (the time driven counts from the line on: the flying start's run up to it first)
