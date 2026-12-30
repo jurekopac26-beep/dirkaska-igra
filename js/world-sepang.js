@@ -1127,7 +1127,7 @@
       }
       g.setAttribute('aSpR', new THREE.BufferAttribute(A, 3));
     });
-    const niz = spNizka(), F = (v) => v.toFixed(2), P = SP_NOVO.map(([a, b]) => `spJ(s, ${F(a)}, ${F(b)}, nw, jo);`).join(' ');
+    const niz = spNizka(), F = (v) => v.toFixed(2), P = SP_NOVO.map(([a, b]) => `spJ(s, ${F(a)}, ${F(b)}, nw, jo, pd);`).join(' ');
     // (on a prototype of its own, not on the material: js/world-cesta.js wears only an asphalt without a shader of its own, and takes this one in)
     Object.setPrototypeOf(mat, Object.assign(Object.create(Object.getPrototypeOf(mat)), {
       onBeforeCompile(sh) {
@@ -1137,18 +1137,18 @@
           varying vec3 vSpR; varying vec3 vSpU;
           float spAh(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
           float spAn(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(spAh(i), spAh(i + vec2(1.0, 0.0)), u.x), mix(spAh(i + vec2(0.0, 1.0)), spAh(i + vec2(1.0, 1.0)), u.x), u.y); }
-          void spJ(float s, float a, float b, inout float nw, inout float jo) { float i = step(a, s) * step(s, b); nw = max(nw, i); jo = max(jo, 1.0 - smoothstep(0.12, 0.2, min(abs(s - a), abs(s - b)))); }`)
+          void spJ(float s, float a, float b, inout float nw, inout float jo, inout float pd) { float i = step(a, s) * step(s, b); nw = max(nw, i); pd = min(pd, 0.4 + 0.6 * smoothstep(0.0, 40.0, max(a - s, s - b))); jo = max(jo, 1.0 - smoothstep(0.12, 0.2, min(abs(s - a), abs(s - b)))); }`)
           .replace('#include <color_fragment>', `#include <color_fragment>
           if (vSpR.z > 0.5) {
             float s = vSpU.x, o = vSpU.y, d = o - vSpR.x, nr = 1.0 - smoothstep(35.0, 110.0, vSpU.z), e = smoothstep(0.0, 25.0, min(s, ${F(T.len)} - s));   // (e: the noise fades out at the finish line, where the lap's metres start again)
             float a = 0.5 + (spAn(vec2(o * 3.1 + 40.0, s * 0.045)) - 0.5) * nr * e, b = 0.5 + (spAn(vec2(o * 0.35 + 9.0, s * 0.06)) - 0.5) * e;
-            float nw = 0.0, jo = 0.0; ${P}
+            float nw = 0.0, jo = 0.0, pd = 1.0; ${P}   // (pd: the dust, thinner on the new asphalt and thinning out over the 40 m before it, so the joint is no hard step from pale to dark)
             jo = max(jo, nw * (1.0 - smoothstep(0.05, 0.11, abs(o + 0.4))) * nr) * step(abs(o), ${F(w - 0.5)});
             float gu = exp(-d * d / 7.0) * (${niz ? '0.14 + 0.16' : '0.24 + 0.24'} * vSpR.y) * (0.45 + 1.1 * a), pr = smoothstep(2.6, 7.5, abs(d) + (b - 0.5) * 3.4);
-            diffuseColor.rgb *= mix(vec3(1.0), vec3(${niz ? '1.3, 1.27, 1.2' : '1.46, 1.42, 1.32'}), pr * (1.0 - 0.6 * nw)) * (1.0 - gu * (1.0 - 0.35 * nw)) * (1.0 - 0.27 * nw) * (1.0 - 0.5 * jo);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(${niz ? '1.3, 1.27, 1.2' : '1.46, 1.42, 1.32'}), pr * pd) * (1.0 - gu * (1.0 - 0.35 * nw)) * (1.0 - 0.27 * nw) * (1.0 - 0.5 * jo);
           }`);
       },
-      customProgramCacheKey() { return 'spAsfalt16' + (niz ? 'N' : ''); },
+      customProgramCacheKey() { return 'spAsfalt16b' + (niz ? 'N' : ''); },
     }));
   }
 
