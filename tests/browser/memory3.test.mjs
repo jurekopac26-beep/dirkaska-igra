@@ -40,6 +40,14 @@ try {
   const PHONE = devices['Pixel 7 landscape'];
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', length: 'short' }, PHONE.viewport,
     { seed: 777, touch: true, context: { isMobile: true, deviceScaleFactor: PHONE.deviceScaleFactor, userAgent: PHONE.userAgent, screen: PHONE.screen } });
+  // (the geometries on the GPU counted by three.js's own listener, put on each as it is sent and taken off as it is let go. Its counter,
+  // info.memory.geometries, goes down twice for one of a group that lets the others go with it (vaoala's farForest: 30 too few after every
+  // race there), so it could hide a leak of as many; those sent before this, by the opening page, are not counted: the bound is on the growth)
+  await page.evaluate(() => {
+    const P = THREE.BufferGeometry.prototype, on = P.addEventListener, off = P.removeEventListener, sent = window.__sent = new Set(), three = (t, f) => t === 'dispose' && String(f).includes('memory.geometries--');
+    P.addEventListener = function (t, f) { if (three(t, f)) sent.add(this.id); return on.call(this, t, f); };
+    P.removeEventListener = function (t, f) { if (three(t, f)) sent.delete(this.id); return off.call(this, t, f); };
+  });
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const load = async (id) => {   // a fresh race, paused after a frame with every object on the GPU
     await startTrack(page, id); await simulate(page, 2);
@@ -65,7 +73,7 @@ try {
       for (const q of ['#res-table tbody', '#res-laps']) document.querySelector(q).innerHTML = '';
       for (let i = 0; i < 3; i++) { if (window.gc) window.gc(); await new Promise(r => setTimeout(r, 150)); }
       const inf = Render.info(); g.resume();
-      return { geometries: inf.memory.geometries, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
+      return { geometries: window.__sent.size, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
         kept: window.__worlds.filter(([, w]) => w.deref()).map(([id]) => id) };
     });
     const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
