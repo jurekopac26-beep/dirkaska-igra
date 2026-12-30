@@ -15,6 +15,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.07, thr: -0.012, liftP: 0, pwr: 0.03, out: 0.88, turn: 0.95, w: 1 },
     stats: { power: 7, grip: 8, weight: 7, drift: 4 },
     price: 600000, pk: 'open', field: ['skobec'],
+    // (its six panes (core.js PANE): the windscreen, the rear window, each side's front door window and its rear door's (D2: the renderer's second side pane); a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.6, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -0.85, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 0.85, k: 'DR' },
+      { id: 'D2L', g: 2, lx: -0.4, lz: -0.85, k: 'QL' }, { id: 'D2R', g: 3, lx: -0.4, lz: 0.85, k: 'QR' }],
     snd: { kind: 'i4', hz: 0.95, turbo: 1, loud: 1.1 },
     expect: { t100: [2.65, 3.1], vmax: [238, 256], latG: [2.3, 2.42], d100: [22.3, 24.3] },   // (measured: 2.87 s, 247 km/h, 2.35 g, 23.3 m)
     partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'rear wing', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

@@ -161,7 +161,8 @@
     // lastni prikaz avta (neobvezno): userData.skoda(stanje) na vrnjenem objektu, ob vsaki spremembi (dirka, Popravi, pranje)
     for (const root of gd.obj) if (typeof root.userData.skoda === 'function') { try { root.userData.skoda(stanje(cv.spec.skoda)); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ' skoda: ' + e.message); } }
     const zgorel = !!(vse && d && Array.isArray(d.char) && d.char[3] >= 0.6);   // (izgorel avto: stekla ni več v okvirjih, kot v dirki; brez razpok)
-    if (stek && !zgorel) for (const cona of ['spredaj', 'zadaj', 'levo', 'desno']) { const a = Math.max(c && c[cona] || 0, lost.indexOf('steklo-' + cona) >= 0 ? 0.7 : 0);
+    const brezS = !!(typeof Core !== 'undefined' && Core.panesOf && !Core.panesOf(cv.M).length);   // (vozilo brez stekla, Core.PANE: razpok ni kam risati; K219)
+    if (stek && !zgorel && !brezS) for (const cona of ['spredaj', 'zadaj', 'levo', 'desno']) { const a = Math.max(c && c[cona] || 0, lost.indexOf('steklo-' + cona) >= 0 ? 0.7 : 0);
       if (a >= 0.45) { const l = razpoke(THREE, cv, cona, a); if (l) { v.bodyG.add(l); gd.crte.push(l); } } }
     gd.stanje = s || d ? { nacin: vse ? 'dirka' : nacin, udrtine: !!s, skriti: lost.slice(), kolesa: kol.map(Boolean), razpoke: gd.crte.length, udarci: d ? (d.udarci || []).length : 0, umazanija: d ? d.k : null } : null;
   }

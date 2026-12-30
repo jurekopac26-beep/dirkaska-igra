@@ -23,6 +23,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.07, out: 1.1, turn: 1.2, w: 0.98, tv: 0.74 },   // (the MR layer: quick turn-in, lift rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 10, grip: 10, weight: 7, drift: 6 },
     price: 550000, pk: 'ppo', field: ['orel', 'tiger'],
+    // (its six panes (core.js PANE): the canopy's windscreen, the small upright rear window, each door's window and the quarter light behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.35, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -0.75, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 0.75, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.2, lz: -0.75, k: 'QL' }, { id: 'QR', g: 3, lx: -0.2, lz: 0.75, k: 'QR' }],
     snd: { kind: 'v10', hz: 1.2, loud: 1.3 },
     expect: { t100: [2.7, 3.12], vmax: [258, 272], latG: [2.42, 2.53], d100: [19, 21.1] },   // (measured 2.91 / 265 / 2.47 / 20.0; the TIGER GT 2.92 / 256 / 2.61 / 21.1)
     partNames: { trunk: 'engine cover', splitter: 'front splitter', diffuser: 'diffuser', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
@@ -78,7 +81,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { side: [[-0.2, 0.12], [0.52, 0.86]], y: [0.62, 0.8], hood: { x: [1.05, 1.55], z: [0.2, 0.56] }, roof: { x: [-0.7, -0.35] } },
       soncni_pas: { x: [0.21, 0.36] }, zamasek: { x: -1.76, y: 0.72, z: 1.0165, r: 0.045 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
-      filter_zraka: { x: -1.2, y: 0.715, z: -0.1 }, akumulator: { x: -0.55, y: 0.31, z: -0.3 }, turbo: { x: -1.8, y: 0.528, z: 0.3, twin: [-0.06, 0.05], ic: [-2.08, 0.5, 0] }, cip: { x: -0.86, y: 0.74, z: -0.3 },
+      filter_zraka: { x: -1.2, y: 0.715, z: -0.1 }, akumulator: { x: 0.6, y: 0.2, z: 0.42 }, turbo: { x: -1.8, y: 0.528, z: 0.3, twin: [-0.06, 0.05], ic: [-2.08, 0.5, 0] }, cip: { x: -0.86, y: 0.74, z: -0.3 },
       vzmeti: { in: 0.2, top: 0.62 }, amortizerji: { in: 0.2, top: 0.62 }, stabilizatorji: { in: 0.2, floor: [0.25, 0.29] }, dim_gum: { w: 0.33 },
     },
     // the look (KIT API v1, render.js; look units = metres: the centre of mass at x 0, the axles at 1.5 / -1.18): one loft, the standard
@@ -341,8 +344,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([-0.85, 0.55, 0.33], [-0.85, 0.84, 0.33], 0.07, TANK, inn(6, { capA: null }));                 // (the dry sump's oil tank on the firewall)
           K.box(-0.82, 0.58, -0.32, 0.1, 0.13, 0.16, 0, TANK, null, true, IN);                                 // (the coolant's header tank)
           K.box(2.2, 0.19, 0, 0.014, 0.27, 1.0, 0, [0.33, 0.34, 0.36], null, true, IN);                        // (the radiator's core, behind its frame)
-          K.deli('akumulator', () => { K.box(1.22, 0.2, -0.3, 0.24, 0.17, 0.16, 0, [0.16, 0.16, 0.18], [0.22, 0.22, 0.24], true, IN);   // (the battery in the nose, low)
-            if (hi) for (const z of [-0.35, -0.25]) K.box(1.22, 0.37, z, 0.03, 0.02, 0.03, 0, z < -0.3 ? RED : BLUE, null, true, IN); });   // (its terminals)
+          K.deli('akumulator', () => { K.box(0.6, 0.2, 0.42, 0.24, 0.17, 0.16, 0, [0.16, 0.16, 0.18], [0.22, 0.22, 0.24], true, IN);   // (the battery on the cockpit's floor, on the right where no seat is, ahead of the control unit)
+            if (hi) for (const z of [0.37, 0.47]) K.box(0.6, 0.37, z, 0.03, 0.02, 0.03, 0, z < 0.42 ? RED : BLUE, null, true, IN); });   // (its terminals)
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           if (hi) {
             for (const s of [-1, 1]) {

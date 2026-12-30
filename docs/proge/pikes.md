@@ -420,3 +420,30 @@ Obe cesti posneti iz kamere za avtom, suho, v dežju in ponoči: prej na vsakih 
 - Rjave poševne lise na bankini (5300–5630 m) ob nizkem soncu: riše jih skupni relief tal ob cesti (`js/vzmetenje.js`), zato jih datoteke proge ne morejo popraviti. Možna rešitev je šibkejši narisani relief ob nizkem soncu.
 - Okrogle temne krošnje desno pri 1500 m, vijolični pasovi na bankini levo pri 3100 m, svetel mnogokotnik desno od velike skale pri 5630 m (pregib mreže tal).
 - Kraj je primerjan z dejstvi iz virov, ne s fotografijami: zbirki fotografij z odprto licenco v tej seji nista bili dosegljivi. Odtenki granita in drobirja so ocena.
+
+## Deseti krog videza: deset najšibkejših mest (30. 12. 2026, veja `proge/pikes-videz10-k1325-3012`)
+
+Obe cesti posneti iz kamere za avtom, prej v suhem na vsakih 200 m, v dežju in ponoči na vsakih 400 m; po popravkih v suhem popravljena mesta, v dežju makadam pri 900, 2500, 3700 in 5300 m, ponoči asfalt pri 2500, 3700 in 5300 m. Spremenjen je samo `js/world-pikes.js` (barve, senčilniki in prosojnost vode); os, širina, višine, ograje in trki so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 3560–3620 m desno, potok | enakomerno svetlo moder trak | ozka temna, prozorna voda nad mokrimi kamni, malo bele na padcih |
+| skale nad gozdno mejo | gladke, vijolične, enako obarvane kape | rožnato siv granit, bele kape z nazobčanim robom ali gola skala |
+| počivališča ob cesti | temno siva ploskev | svetel granitni drobir z neravnim robom |
+| 200 m, breg zbiralnika na makadamu | gladek olivno rjav pas | travnat breg z neravnim prehodom, kot na asfaltu |
+| odcepi na makadamu | oster rob | rob iz drobirja kot na asfaltu |
+| 2600 m desno, gola skala v gozdu | gladka, vijolična | peščena in siva, z razpokami, mahom in travo na policah |
+| spodnji rob snega (okoli 5000 m) | strnjene, gladke lise | nekoliko manjše in bolj nazobčane; razlika je majhna |
+| makadam v dežju | temen moker film po vsem vozišču | šibkejši film, širši curki v kolesnicah |
+| gozdna tla | močno oranžna | sivo rjav granitni drobir in iglice |
+| makadam, rob vozišča | raven rob enake širine | neenakomeren, svetlejši drobir |
+
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfalt 152 → 152 klicev (največ 201 → 201), 644 → 643 tisoč oglišč (največ 837 → 837); makadam 144 → 143 klicev (največ 168 → 168), 684 → 683 tisoč oglišč (največ 897 → 897, meja 900). Časa slike na telefonu nismo merili.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza se namerno spremeni na obeh cestah; podatki proge v igri (os, širina, višine, ograje, trki) so v primerjavi z `main` enaki. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Rjave poševne lise na bankini (5300–5630 m): skupni relief `js/vzmetenje.js`, izven datotek proge.
+- Okrogle temne krošnje pri 1500 m, vijolični pasovi na bankini levo pri 3100 m, svetel mnogokotnik desno od velike skale pri 5630 m, svetel breg na makadamu pri 5900 m, ponavljajoč se vzorec valov na zbiralniku pri 200 m.
+- Potoka pri 3564 m v OSM ni (odločitev 24. 12.: ostane); odtenki vode, granita in drobirja so ocena, ne meritev s fotografij.

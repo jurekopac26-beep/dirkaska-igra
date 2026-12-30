@@ -212,3 +212,22 @@ Popravek po pregledu K1297. Samo risanje in samo rbring; os, širine, robniki, o
 - **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308).
 - **Meritev** (šest mest na krogu in obhod 14 mest, 844 × 390, VISOKA; tisoč oglišč): 3360 m prej 1219, zdaj 797; 3420 m prej 1292, zdaj 874 (`main` 415 in 458); največ na vseh merjenih mestih 880.
 - **Slike** pred (e6063d97) in po: `docs/slike/rbring-visoka-k1299-2912/`.
+
+## Startna ravnina: skok oglišč (K1310, 30. 12. 2026)
+
+Samo meritev, brez spremembe kode. VISOKA, 844 × 390, kamera za avtom, 21 tekmecev, tisoč oglišč.
+
+- **Vzrok**: velik zaslon ob tribuni (`js/world-zaslon.js`, 147 m za startno črto) 20-krat na sekundo nariše živo sliko, torej pri 60 sličicah na sekundo v vsaki tretji. To je še en prehod čez sceno: med 80 in 160 m +375 do 430 (na `main` +345 do 365) in ~100 klicev. Z izklopljeno živo sliko skoka ni.
+- **Kje**: 80 m 690 in v tretji sličici 1112; 120 m 674 in 1050; 160 m 660 in 1042; do 72 m in od 168 m naprej skoka ni. Enako na `main` (abc27043): 80 m 662 in 1009, 120 m 658 in 1021. Povprečje čez tri sličice je pod 900.
+- **V živi sliki pri 80 m**: posadke boksov 151, drevesa 86, okolica 34, drugo ~150. Posadk se na sliki zaslona pri 120 m ne vidi.
+- **Ostane**: popravek je v skupni kodi (posadke zunaj žive slike: 961 pri 80 m, drugje do 900), ne v datotekah te proge.
+
+## Velik zaslon brez posadk, sence posadk blizu (K1320, 30. 12. 2026)
+
+Isto merjenje kot pri K1310 (VISOKA, 844 × 390, kamera za avtom, 21 tekmecev, tisoč oglišč). S tem je vrstica »Ostane« pri K1310 rešena.
+
+- **A** (`zaslonFeed` v `js/render.js`, velja za vse proge z velikim zaslonom): posadke boksov z orodjem, gumami in zastavicami se med risanjem žive slike skrijejo. **B** (`crewShadow: 30` v `pitRow`): posadke mečejo sence samo, ko je najbližji član do 30 m od kamere.
+- **Sličice z živo sliko**: 80 m 1082 → 808 (največ), 90 m 1071 → 798, 120 m 999 → 725, 160 m 994 → 720. Klicev pri 80 m 316 → 296.
+- **Sličice brez žive slike**: 80 m 655 → 531, −170 m 716 → 592; od −140 do 20 m enako (702 do 761), ker so posadke blizu.
+- **Posledica**: med postankom živa slika na zaslonu ne kaže posadke; pri dovozu v bokse se sence posadk vklopijo šele pri 30 m.
+- Slike (zgoraj prej, spodaj zdaj): `docs/slike/rbring-zaslon-k1320-3012/`.
