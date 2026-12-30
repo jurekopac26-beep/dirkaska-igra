@@ -2150,10 +2150,10 @@
             } else band(g, x0, z0, x1, z1, NN, [r.W, -r.W], r.lift, [col], us, hf);
             nStreet++;
             if (!r.kerb || dl > FD) continue;
-            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
+            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in (over the footways' 10 cm: a pavement mapped along the street reaches past its edge)
               if (inFront(x0 + NN[0] * sd * r.W, z0 + NN[1] * sd * r.W) || inFront(x1 + NN[2] * sd * r.W, z1 + NN[3] * sd * r.W)) continue;   // (none on the run-off: the paving alone goes on under the barrier)
-              if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15)], r.lift + 0.014, [GRAN], 0, hf);
-              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15), sd * (r.W - 0.2), sd * (r.W - 0.46)].concat(r.edge ? [sd * (r.W - 0.58), sd * (r.W - 0.73)] : []), r.lift + 0.014, r.edge ? [GRAN, FACE, SETT, null, WHITE] : [GRAN, FACE, SETT], 0, hf);
+              if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15)], r.lift + 0.055, [GRAN], 0, hf);
+              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15), sd * (r.W - 0.2), sd * (r.W - 0.46)].concat(r.edge ? [sd * (r.W - 0.58), sd * (r.W - 0.73)] : []), r.lift + 0.055, r.edge ? [GRAN, FACE, SETT, null, WHITE] : [GRAN, FACE, SETT], 0, hf);
               nKerbS++; }
           }
         }

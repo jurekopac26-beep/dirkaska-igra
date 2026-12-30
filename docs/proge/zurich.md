@@ -135,6 +135,7 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
   - **Meritev** (22 avtov, suho, podnevi; VISOKA vsakih 100 m od 0 do 6900 m, NIZKA 14 mest): VISOKA največ 291 klicev in 777 tisoč oglišč (2500 m; krog 14 na istem mestu 291 in 775 tisoč), NIZKA največ 211 klicev (3100 m) in 604 tisoč oglišč (2500 m; krog 14 211 in 602 tisoč).
   - **Vidnost:** črte so jasne podnevi, v suhem in v dežju; ponoči so zunaj luči svetilk in avta šibke.
   - **Viri:** pasovi, kolesarski pasovi, tiri in širine ulic iz OSM kot doslej; novih virov krog ne uporablja.
+  - **Neodvisen pregled (30. 12. 2026):** pešpoti, od kroga 13 dvignjene na 10 cm, so ob stranskih ulicah ponekod prekrile robnik in robno črto (pri 4300 m desno); robnik in robna črta stranskih ulic sta zato 4 cm višje, nad pešpotmi.
   - **Približki (ocena, ne po viru):** da imajo vse ceste robni in sredinski črti, je odločitev uporabnika in ne posnetek stanja v mestu; širina, odmik in ritem robne črte so ocenjeni.
   - **Ostaja:** vogalni stolpiči in ograje na strehah, tira ±1,5 m od osi pri 1714–1839 m, robnik je v ravnini vozišča.
 - **Dlje od ceste:** jezero do obzorja, teren in oddaljeni griči okoli jezera iz višinskega modela.
