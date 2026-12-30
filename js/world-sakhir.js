@@ -1001,11 +1001,69 @@
     });
     return n;
   }
+  // fewer draws and vertices for the same picture (the busiest places were over ~300 draws and ~900 thousand vertices in high detail): the thin
+  // layers on the ground (the road's lines, the run-offs' green band, the escape ways' asphalt, the shade at the walls' foot) — a few
+  // hundred vertices a piece — joined where it pays; and the still scenery and the barriers throw their shadows from copies in small
+  // cells (SK_SEN m) drawn into the shadow map alone (o.shadowLo, as NIZKA's plants): the sun's box is 160 m wide, their own cells 512 m
+  function skManjKlicev(o) {
+    const SK_C = 250, SK_KL = 3000, SK_SEN = 160;
+    const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
+    const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
+    const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
+    zbral(root);
+    const mir = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !!m.parent && !Array.isArray(m.material) && !m.children.length && !m.matrixAutoUpdate && m.visible && m.frustumCulled && m.layers.mask === 1 && !drz.has(m) && !m.customDepthMaterial && m.onBeforeRender === THREE.Object3D.prototype.onBeforeRender;
+    const skupaj = (L) => {   // one mesh of the meshes L (the same material, attributes and flags)
+      const a = L[0], g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ix = !!a.geometry.index;
+      for (const k in a.geometry.attributes) { const s = a.geometry.attributes[k].itemSize, A0 = a.geometry.attributes[k], F = new A0.array.constructor(nv * s); let q = 0; for (const m of L) { F.set(m.geometry.attributes[k].array, q); q += m.geometry.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(F, s, A0.normalized)); }
+      if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index.array; for (let k = 0; k < J.length; k++) I.push(J[k] + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
+      g.computeBoundingSphere();
+      const n = new THREE.Mesh(g, a.material); n.name = a.name; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; Object.assign(n.userData, a.userData); n.matrixAutoUpdate = false; root.add(n);
+      for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++;
+    };
+    const S = new Map();
+    for (const m of L0) {
+      if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
+      if (nv > 9000 || m.name === 'roadwear' || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name !== 'ao') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
+      m.geometry.computeBoundingSphere();
+      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, !!m.geometry.index, Object.keys(A).map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
+      let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
+    }
+    // joined two by two, the best gain first, while the draws spared outweigh the vertices drawn for nothing: a piece is in view about as often as
+    // its radius and SK_C m more are long, a draw is worth SK_KL vertices (the limits' own ratio: 900 thousand to 300)
+    for (const L of S.values()) {
+      const K = L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() }));
+      const cena = (n, r) => (SK_KL + n) * (r + SK_C), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
+      for (;;) {
+        let g = 0, A = -1, B = -1; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const q = zveza(K[i], K[j]); if (q > g) { g = q; A = i; B = j; } }
+        if (A < 0) break; const a = K[A], b = K[B], d = a.s.center.distanceTo(b.s.center), R = (d + a.s.radius + b.s.radius) / 2;
+        if (R > a.s.radius && R > b.s.radius) { a.s.center.lerp(b.s.center, (R - a.s.radius) / d); a.s.radius = R; } else if (b.s.radius > a.s.radius) a.s.copy(b.s);
+        a.L.push(...b.L); a.n += b.n; K.splice(B, 1);
+      }
+      for (const k of K) if (k.L.length > 1) skupaj(k.L);
+    }
+    const C = new Map(), lo = o.shadowLo || (o.shadowLo = []);
+    for (const m of L0) {
+      if (!mir(m) || !m.castShadow || m.name === 'people' || m.name === 'standSteps' || !m.matrix.equals(enota) || m.material.transparent || m.material.alphaTest > 0 || m.material.shadowSide != null) continue;
+      const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3;
+      for (let q = 0; q < n; q += 3) {
+        const a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, k = m.material.side + ',' + Math.floor((P[a] + P[b] + P[c]) / 3 / SK_SEN) + ',' + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / SK_SEN);
+        let L = C.get(k); if (!L) C.set(k, L = []); L.push(P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]);
+      }
+      m.castShadow = false;
+    }
+    const sm = {};
+    for (const [k, L] of C) {
+      const side = +k.split(',')[0], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); lo.push([m, { visible: true, userData: { vb: [g.boundingBox], vbw: [g.boundingBox] } }]); st.senc++;   // (vb: only where its box is in the sun's: Render's boxesIn)
+    }
+    if (o.st) o.st.manjKlicev = st;
+    return st;
+  }
   if (World.peopleSteps) {   // (as js/world-bikernieki.js does for its stands' roofs)
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); if (o.st) o.st.sedezi = n; }
+      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o)); }   // (ownRnd: no seeded draws taken for the new objects' names)
       return r;
     };
   }

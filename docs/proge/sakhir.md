@@ -289,6 +289,15 @@ Samo videz (`js/world-sakhir.js`); trasa, višine, širina, ograje, trki, oprije
 
 **Ostaja:** ravni robovi krakov pri 2600 in 4000 m ter bled pravokotnik ob trati pri 4600 m desno. Slike prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
 
+## Pregled kroga 11 in klici risanja (30. 12. 2026)
+
+Neodvisen pregled (K1382). Krog 11 spreminja samo videz te proge; trasa, ograje, trki in fizika so enaki.
+
+- **Odtenki (ocena).** Barve tal pri Sakhirju ni v nobenem najdenem javnem viru; javni opisi potrjujejo samo trdo, peščeno in prodnato površino. Moker pesek proti suhemu: v igri 0,40–0,49 svetlosti (izmerjeno na slikah prej in potem pri 3700 in 4900 m), objavljena meritev 0,182 suho in 0,091 mokro (razmerje 0,5; Ångström, povzeto po Lekner in Dorf; prebran samo povzetek iskanja). Odtenek je zato razumen.
+- **Manj klicev in oglišč, slika enaka** (`skManjKlicev` v `js/world-sakhir.js`): tanke plasti na tleh so združene, kjer se to splača; mirna okolica in ograje mečejo sence iz kopij v celicah po 160 m namesto 512 m (sončna škatla je široka 160 m). V suhem se razlikuje največ 0,02 % točk, v dežju samo kaplje (naključne).
+- **Izmerjeno** (gneča 22 avtov, 844 × 390, klici / tisoč oglišč, prej → potem), VISOKA v suhem: 600 m 349/648 → 326/631; 1200 m 319/580 → 303/552; 2880 m 324/939 → 298/895; 3000 m 316/852 → 285/790; 5200 m 320/831 → 319/845; 5250 m 316/810 → 315/823. NIZKA v suhem: 600 m 286/483 → 263/461; 2880 m 267/605 → 241/564; 5200 m 195/289 → 196/294. Klici nihajo za nekaj enot od teka do teka.
+- **Ostaja nad ~300 klici** (VISOKA): 600, 1200, 5200 in 5250 m. Vzrok je skupna koda: avti z moštvi pri 600 m okoli 198 klicev, pri 5200 m okoli 155 in še okoli 50 za sliko velikega zaslona. V datotekah te proge tega ni mogoče znižati brez vidne spremembe.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
