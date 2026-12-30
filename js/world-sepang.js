@@ -45,7 +45,7 @@
         const a = (k + R() * 0.4) / n * TAU, up = k % 3 === 0, ca = Math.cos(a), sa = Math.sin(a), L = (up ? 0.36 : 0.5) * (0.9 + R() * 0.15), w = 0.075 + R() * 0.015;
         const b = [ca * 0.025, top, sa * 0.025], m = [ca * L * 0.48, top + (up ? 0.24 : 0.13), sa * L * 0.48], t = [ca * L, top + (up ? 0.36 : -0.1 - R() * 0.12), sa * L];
         const pl = [m[0] - sa * w, m[1] - 0.05, m[2] + ca * w], pr = [m[0] + sa * w, m[1] - 0.05, m[2] - ca * w];   // (the leaflets either side, lower: the frond folded along its rib)
-        const old = !up && k === n - 1, cU = old ? [0.47, 0.39, 0.18] : vary(up ? [0.25, 0.42, 0.13] : [0.19, 0.34, 0.1], R, 0.08), cD = old ? [0.42, 0.36, 0.18] : [cU[0] * 1.15 + 0.03, cU[1] * 1.1 + 0.02, cU[2] * 1.05];
+        const old = !up && k === n - 1, cU = old ? [0.47, 0.39, 0.18] : vary(up ? [0.26, 0.37, 0.16] : [0.2, 0.3, 0.13], R, 0.08), cD = old ? [0.42, 0.36, 0.18] : [cU[0] * 1.15 + 0.03, cU[1] * 1.1 + 0.02, cU[2] * 1.05];
         const below = [m[0], m[1] - 1, m[2]], above = [m[0], m[1] + 1, m[2]], tris = far ? [[b, pl, t], [b, t, pr]] : [[b, pl, m], [b, m, pr], [pl, t, pr]];
         for (const [p, q, r] of tris) { g.triO(p, q, r, cU, below); g.triO(p, q, r, cD, above); }
       }
@@ -88,11 +88,11 @@
     if (kind === 0) {
       const top = 0.6, BR = [0.33, 0.28, 0.19], n = 13;
       cyl(g, 0, -0.02, 0, 0.034, top + 0.04, 6, BR, null, 0.03);
-      for (let k = 0; k < 16; k++) { const a = k * 2.4, y = 0.05 + k * 0.034, c = Math.cos(a), s = Math.sin(a), w = 0.018; g.triO([c * 0.026 - s * w, y, s * 0.026 + c * w], [c * 0.026 + s * w, y, s * 0.026 - c * w], [c * 0.062, y + 0.05, s * 0.062], k % 4 === 1 ? [0.2, 0.32, 0.11] : [0.41, 0.34, 0.22], [0, y - 0.1, 0]); }   // (the stubs, a fern growing on some)
+      for (let k = 0; k < 11; k++) { const a = k * 2.4, y = 0.05 + k * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.018; g.triO([c * 0.026 - s * w, y, s * 0.026 + c * w], [c * 0.026 + s * w, y, s * 0.026 - c * w], [c * 0.062, y + 0.05, s * 0.062], k % 4 === 1 ? [0.2, 0.32, 0.11] : [0.41, 0.34, 0.22], [0, y - 0.1, 0]); }   // (the stubs, a fern growing on some)
       for (let k = 0; k < n; k++) {
         const lay = k % 3, a = k * 2.4 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = [0.34, 0.47, 0.52][lay] * (0.9 + R() * 0.18), w = 0.062 + R() * 0.014, ym = [0.25, 0.17, 0.08][lay], yt = [0.3, 0.08, -0.13][lay] - R() * 0.06;
         const at = (t, y, o, d) => [ca * L * t - sa * o, top + y - d, sa * L * t + ca * o], b = at(0.04, 0, 0, 0), m = at(0.45, ym, 0, 0), q = at(0.8, lerp(ym, yt, 0.5) + 0.02, 0, 0), t = at(1, yt, 0, 0);
-        const old = k === 5 || k === 11, cU = old ? [0.36, 0.29, 0.17] : vary([[0.32, 0.43, 0.2], [0.28, 0.385, 0.18], [0.25, 0.35, 0.165]][lay], R, 0.08), cT = [cU[0] * 1.16, cU[1] * 1.12, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
+        const old = k === 5 || k === 11, cU = old ? [0.36, 0.29, 0.17] : vary((spNizka() ? [[0.3, 0.355, 0.21], [0.26, 0.315, 0.185], [0.23, 0.285, 0.165]] : [[0.32, 0.43, 0.2], [0.28, 0.385, 0.18], [0.25, 0.35, 0.165]])[lay], R, 0.08), cT = [cU[0] * 1.16, cU[1] * 1.12, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
         for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); g.sen.push(...b, ...p, ...r, ...b, ...r, ...t); }
         g.triO(b, at(0.4, ym, -w, 0.055), at(0.4, ym, w, 0.055), [cU[0] * 0.7, cU[1] * 0.7, cU[2] * 0.7], [m[0], m[1] + 1, m[2]]);
       }
@@ -103,7 +103,7 @@
       const gr = [[0.23, 0.335, 0.125], [0.27, 0.375, 0.145], [0.195, 0.3, 0.115], [0.3, 0.39, 0.165]];   // (a dusty, olive green: a fresh one shone out of the lawns)
       for (let k = 0; k < 7; k++) { const a = (k + (R() - 0.5) * 0.35) / 7 * TAU, d = 0.31 + R() * 0.07; spClump(g, Math.cos(a) * d, 0.64 + R() * 0.06, Math.sin(a) * d, 0.165 + R() * 0.04, 0.62, vary(gr[k % 4], R, 0.06), R); }
       for (let k = 0; k < 4; k++) { const a = (k + R() * 0.5) / 4 * TAU + 0.4, d = 0.13 + R() * 0.04; spClump(g, Math.cos(a) * d, 0.75 + R() * 0.05, Math.sin(a) * d, 0.17 + R() * 0.03, 0.68, vary(gr[(k + 1) % 4], R, 0.06), R); }
-      for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + R() * 0.25, d = 0.43 + R() * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.03 + R() * 0.02, y = 0.6 + R() * 0.07; g.triO([c * d - s * w, y + 0.03, s * d + c * w], [c * d + s * w, y + 0.03, s * d - c * w], [c * (d + 0.09), y - 0.03, s * (d + 0.09)], vary(gr[k % 4], R, 0.1), [c * d, y - 1, s * d]); g.sen.push(c * d - s * w, y + 0.03, s * d + c * w, c * d + s * w, y + 0.03, s * d - c * w, c * (d + 0.09), y - 0.03, s * (d + 0.09)); }   // (the rim's sprays)
+      for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + R() * 0.25, d = 0.43 + R() * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.03 + R() * 0.02, y = 0.6 + R() * 0.07; g.triO([c * d - s * w, y + 0.03, s * d + c * w], [c * d + s * w, y + 0.03, s * d - c * w], [c * (d + 0.09), y - 0.03, s * (d + 0.09)], vary(gr[k % 4], R, 0.1), [c * d, y - 1, s * d]); g.sen.push(c * d - s * w, y + 0.03, s * d + c * w, c * d + s * w, y + 0.03, s * d - c * w, c * (d + 0.09), y - 0.03, s * (d + 0.09)); }   // (the rim's sprays)
     }
     const geo = g.geometry(); geo.computeBoundingSphere(); geo.userData.senca = new Float32Array(g.sen); return geo;
   }
@@ -479,7 +479,7 @@
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `{
       float spV = texture2D( map, vUv * 0.19 + 0.37 ).a, spH = clamp( diffuseColor.a * 0.7 + spV * 0.75 - 0.22, 0.03, 0.97 ), spG = step( 0.2, vColor.r ), spB = smoothstep( 90.0, 35.0, 1.0 / gl_FragCoord.w ) * ( 0.45 + 0.55 * smoothstep( 0.44, 0.5, vColor.r ) );   // (the wheel marks: half and half)
       vec3 spC = mix( vec3( 0.72 ), diffuseColor.rgb * ( 0.82 + 0.36 * spV ), spG );
-      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.86, 0.83, 0.74' : '1.17, 1.15, 1.11'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
+      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.72, 0.71, 0.68' : '0.98, 0.98, 0.97'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
       float spA = mix( vColor.a, mix( vColor.a, smoothstep( spH - 0.1, spH + 0.16, vColor.a * 1.12 ) * min( 1.0, 0.55 + vColor.a * 0.6 ), spB ), spG );
       diffuseColor = vec4( spC * vColor.rgb, spA ); }`); };
     mat.customProgramCacheKey = () => 'sepang-tla' + (spNizka() ? '-n' : '');
@@ -1073,13 +1073,13 @@
             float a = spN(q * 0.024) * 0.6 + spN(vSpG.xy * 0.071 + 13.1) * 0.4, b = spN(q * 0.31 + 3.7), c = spN(vSpG.xy * 1.9 + 9.1);
             float e = spN(q * 5.7 + 21.0) - 0.5, nb = 1.0 - smoothstep(18.0, 48.0, vSpG.z);   // (e: the single tufts, close by only)
             float d = 0.5 + (a - 0.5) * 0.48 + (b - 0.5) * 0.34 + (c - 0.5) * 0.3 * nr;
-            vec3 s = mix(vec3(L), gc, 0.42) * vec3(1.1, 0.98, 0.8);   // (olive)
-            s = mix(s, L * vec3(1.3, 1.06, 0.62), smoothstep(0.42, 0.7, d) * 0.6 * uPat);   // (the drier parts, straw)
-            s = mix(s, L * vec3(1.13, 0.96, 0.7), smoothstep(0.58, 0.74, d) * 0.55 * uPat);   // (worn thin)
+            vec3 s = mix(vec3(L), gc, 0.42) * vec3(0.96, 0.95, 0.75);   // (olive green: rain falls here all the year round)
+            s = mix(s, L * vec3(1.16, 1.06, 0.62), smoothstep(0.46, 0.74, d) * 0.42 * uPat);   // (the drier parts, straw)
+            s = mix(s, L * vec3(1.1, 0.97, 0.7), smoothstep(0.6, 0.78, d) * 0.36 * uPat);   // (worn thin)
             diffuseColor.rgb = mix(gc, s * (1.0 + (a - 0.5) * 0.24 + ((b - 0.5) * 0.16 + (c - 0.5) * 0.26) * nr + e * 0.26 * nb), gg);
           } }`);
     };
-    m.customProgramCacheKey = () => 'spTravaN';
+    m.customProgramCacheKey = () => 'spTravaN14';
     m.needsUpdate = true;
   }
   function spExtra(o) {
@@ -1109,7 +1109,9 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
-      pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.12, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
+      pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],
+      tyres: [[670, 712, -1], [724, 806, -1], [1548, 1646, -1], [1786, 1908, 1], [2530, 2618, -1], [3118, 3224, 1], [3936, 4090, -1], [4246, 4434, -1], [5260, 5372, 1]],   // (the tyre walls: where OpenStreetMap has one, barrier=wall + material=tyres, on the barriers' line here (670, 724, 1786, 3936, 4246, 5260), and at the three corners where its own stands farther back, on our nearer barrier; the rule's one on the right at 734-866 is not on the map. Look only)
+      // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, get ck() { return spNizka() ? 2 : 1; }, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big on NIZKA, fewer draws; above it the start drew ~100k more vertices with them for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
       // (its keep-out circles in js/world-rbring.js; here its old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js)
@@ -1135,8 +1137,8 @@
     const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod); const pesek = [];
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand || !m.material.color) return;
-      m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(1.18, 1.19, 1.22);   // (the traps' stones: a pale cream, not a rippled yellow sand)
-      const c = m.geometry.attributes.color; if (c) { const M = [0.84, 0.8, 0.7]; for (let i = 0; i < c.array.length; i++) { const q = i % c.itemSize; if (q < 3) c.array[i] = M[q] + (c.array[i] - M[q]) * 0.3; } c.needsUpdate = true; }   // (raked even: no waves over the stones)
+      m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(0.98, 1.0, 1.05);   // (the traps' stones, natural=shingle on the map: grey, not a cream sand)
+      const c = m.geometry.attributes.color; if (c) { const M = [0.8, 0.78, 0.73]; for (let i = 0; i < c.array.length; i++) { const q = i % c.itemSize; if (q < 3) c.array[i] = M[q] + (c.array[i] - M[q]) * 0.3; } c.needsUpdate = true; }   // (raked even: no waves over the stones)
     });
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
     // darkens by less than the others' (js/render.js), which are pale to begin with
@@ -1165,7 +1167,7 @@
           const p = g.attributes.position, I = g.index && g.index.array, n = I ? I.length : p.count, D = (i, j) => Math.hypot(p.getX(i) - p.getX(j), p.getZ(i) - p.getZ(j));
           for (let q = 0; q + 2 < n; q += 3) { const i = I ? I[q] : q, j = I ? I[q + 1] : q + 1, l = I ? I[q + 2] : q + 2; if (Math.max(D(i, j), D(j, l), D(l, i)) > 4.8) a.array[i * 2 + 1] = a.array[j * 2 + 1] = a.array[l * 2 + 1] = 0; } a.needsUpdate = true; });   // (the soil strip along the lawns' rims, js/world-prehod.js: on the open land's 8 m grid and the verge's big corners it was a dark heart in the middle of a lawn; it stays on the narrow triangles, where the rims are)
         worn = null; }   // the traps' stones darker when wet; the lawns' pools with the water on the road (race.water), the rings while it rains
-      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05, w = 1 - 0.17 * k; for (const m of pesek) m.color.setRGB(1.18 * w, 1.19 * w, 1.22 * w * (1 - 0.05 * k)); if (!v) return; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
+      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05, w = 1 - 0.17 * k; for (const m of pesek) m.color.setRGB(0.98 * w, 1 * w, 1.05 * w * (1 - 0.05 * k)); if (!v) return; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
     return out;
   });   // (the shared builder: js/world-rbring.js)
 })();
