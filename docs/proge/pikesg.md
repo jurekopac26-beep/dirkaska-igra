@@ -139,7 +139,7 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Šestnajsti krog videza«): na
 
 ## Sedemnajsti krog videza (30. 12. 2026, veja `proge/pikes-videz17-k1537-3012`)
 
-Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedemnajsti krog videza«): junijsko zelene trepetlike, tanjši travni šopi, razpokana skala in drobnejši grušč. Makadam sam je enak in ostane brez talnih črt. Videz čaka na potrditev uporabnika.
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedemnajsti krog videza«): junijsko zelene trepetlike, tanjši travni šopi, razpokana skala in drobnejši grušč, nad 4000 m manj snega (približno 4 % tal). Makadam sam je enak in ostane brez talnih črt. Videz čaka na potrditev uporabnika.
 
 ## Vir
 

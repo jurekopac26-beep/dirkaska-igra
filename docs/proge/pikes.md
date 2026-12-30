@@ -642,9 +642,21 @@ Naloga K1537, izhodišče krog 16. Os, širina, trki, ograje in vožnja so enaki
 | travni šopi, vsa proga | svetleče rumeni ali skoraj črni trikraki listi | tanke bilke v pahljači, slamnato olivne, brez bleščanja | barva tal in rastja po Sentinel-2 kot do zdaj; oblika je ocena |
 | gola skala in balvani | mreža celic kot tlak | dolge, skoraj vzporedne razpoke v treh smereh, vmes sklenjena skala | granit s tremi družinami razpok (navadna razpokanost granita); razmiki in smeri so ocena |
 | grušč na pobočjih in ob bankini | kamni v tlakovani mreži, preveliki | drobnejši in podolgovati, veliki redki; razpored tundre je enak kot v krogu 16 | ocena |
+| sneg nad 4000 m, obe cesti (ločen commit `53afe43a`) | 15,6 % tal | 4,1 % tal: krpe v kotanjah in ob vznožju sten | odločitev uporabnika 30. 12. (stran Odločitve, 3–5 %), sporočila jo je koordinacija |
 
-Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 16. Sneg je v tem delu enak.
+Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 16.
 
-**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč): suho, VISOKA, asfalt 238 → 238 klicev in 771 → 771 tisoč oglišč, makadam 241 → 241 in 841 → 841; pot igralčevega avta je v vseh vzorcih enaka. Dež, noč in NIZKA se še merijo.
+**Kako je merjen sneg:** delež točk mreže tal 8–60 m od ceste, kjer sneg pokriva več kot polovico barve (izračun po istih enačbah kot v igri, asfaltna cesta). 4000–4200 m: 12,0 → 4,1 %; nad 4200 m: 19,0 → 4,0 %. Pregled kroga 16 je z drugačnim štetjem dobil 17 % nad 4000 m. Sneg na skalah in odrinjeni sneg tik ob cesti v delež nista všteta. Sneg se vrne s preklicem samo tega commita.
+
+**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč, s snegom vred):
+
+| | Asfalt: klici | Asfalt: tisoč oglišč | Makadam: klici | Makadam: tisoč oglišč |
+|---|---|---|---|---|
+| VISOKA, suho | 238 → 238 | 771 → 771 | 241 → 241 | 841 → 841 |
+| VISOKA, dež | 237 → 237 | 752 → 752 | 247 → 247 | 773 → 786 |
+| VISOKA, noč | 262 → 262 | 750 → 764 | 243 → 243 | 768 → 768 |
+| NIZKA, suho | 216 → 216 | 802 → 802 | 206 → 206 | 838 → 838 |
+
+Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
 
 **Ostaja:** pri 900 m so nizki poganjki ob cesti še zelo svetlo zeleni; bori vrste *Pinus flexilis* imajo še gladko krošnjo; ograje, bankina, noč in dež so bili pregledani na slikah in niso spremenjeni. Časa slike na telefonu nismo merili.
