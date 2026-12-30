@@ -84,3 +84,9 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - V dežju so cesta, izletne cone in pas mirnejši, brez lis pod vodo; luže ostanejo.
   - Ni popravljeno: valovita pregrada pri 6700 m (je tudi v trkih).
   - Neodvisen pregled (30. 12. 2026): pas boksov z uvozom in izvozom, pas pomožnih boksov, pas ob zidu in dovozne ceste so z mirnim zrnom izgubili topli ton in bili ob progi modrikasti (200, 5200 m); ton imajo zdaj v barvi oglišč, enak kot pred krogom 11.
+- **Krog videza 12: modrikaste ploskve, črta čez pas boksov, krošnje** (30. 12. 2026; samo videz v `js/world-spa.js`; os, višine, širina, ograje, trki, vožnja ter število in mesta rastja so nespremenjeni).
+  - Dvorišča, parkirišča in servisne ceste (200, 5200 m) so v istem mirnem, toplo sivem asfaltu kot cesta. Prej so imeli modrikast ton in grobo zrno. Trdih temnih kvadratov na dvorišču pri 200 m ni več: svetlobo računamo po naklonu na 14 m, ne po posamezni celici terena.
+  - Tanke zelene črte čez pas boksov pri 200 m ni več: skozi stik med koncem pasu in izvozom je gledala trava, zdaj je pod stikom asfalt.
+  - Krošnje smrek, bukev in brez ob cesti niso več gladke ploskve: senčilnik doda šope listja in plasti vej, brez novih oglišč in klicev; do 90 m zbledi. Vzorec je približek, ne meritev.
+  - Zeleni pas pred ograjo je po barvi bližje travi za njo.
+  - Ni popravljeno: praprot ob cesti (1500 m) je iz nekaj velikih ploskev.
