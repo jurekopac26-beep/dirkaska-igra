@@ -1273,7 +1273,7 @@
         const sk = 0.07 + 0.35 * (1 - sstep(0, 0.3, m)), N = M.si && h > 0.02 ? chGNor(x, z) : UP; k = M.p.length / 3; M.p.push(x + N[0] * h, chGround(x, z) + N[1] * h - sk, z + N[2] * h); M.c.push(col[0], col[1], col[2]); M.t.push(uv[0], uv[1]); M.h.push(h); M.of.set(key, k); return k; };
       // the bushes of a steep slope, each a shape of its own: a low crown on the slope, dark at its foot and light on top, its outline uneven
       const crown = (M, x, z, r, h, c, far, q0) => {
-        const n = far ? 5 : 7 - (r < 0.7), N = chGNor(x, z), y = chGround(x, z), ax = [N[0] * 0.55, 0.45 + N[1] * 0.55, N[2] * 0.55], uv = chUv(x, z), at = M.p.length / 3, L = far > 1 ? [[1, 0, 0.82]] : far ? [[1, 0, 0.7], [0.8, 0.62, 1.05]] : [[1, 0, 0.62], [1, 0.42, 0.92], [0.6, 0.82, 1.14]];
+        if (far > 1) h *= 0.72; const n = far ? 5 + (far > 1) : 7 - (r < 0.7), N = chGNor(x, z), y = chGround(x, z), ax = [N[0] * 0.55, 0.45 + N[1] * 0.55, N[2] * 0.55], uv = chUv(x, z), at = M.p.length / 3, L = far > 1 ? [[1, 0, 0.82]] : far ? [[1, 0, 0.7], [0.8, 0.62, 1.05]] : [[1, 0, 0.62], [1, 0.42, 0.92], [0.6, 0.82, 1.14]];
         for (let i = L.length * n; i >= 0; i--) M.n.set(at + i, N);
         L.forEach(([w, u, k], l) => { for (let i = 0; i < n; i++) { const q = hs(i + l * 9, q0, 11), a = (i + (l & 1) * 0.5 + (q - 0.5) * 0.5) / n * TAU, d = r * w * (0.66 + 0.6 * hs(i, q0 + l, 12)), px = x + Math.cos(a) * d + ax[0] * h * u, pz = z + Math.sin(a) * d + ax[2] * h * u;
           const g = chGround(x + Math.cos(a) * d, z + Math.sin(a) * d), v = l ? Math.max(y + (g - y) * 0.75 + h * u * ax[1] * (0.7 + 0.6 * q), chGround(px, pz) + 0.05) : g - 0.12, f = k * (0.84 + 0.32 * q); M.p.push(px, v, pz); M.c.push(c[0] * f, c[1] * f, c[2] * f); M.t.push(uv[0] + Math.cos(a) * r * (1.6 - u) / 10, uv[1] + Math.sin(a) * r * (1.6 - u) / 10); M.h.push(1); } });
@@ -1289,13 +1289,13 @@
         for (let v = Math.ceil(b * VRC / SZ); v * SZ < (b + 1) * VRC; v++) { const o = (v & 1) * 0.5; for (let u = Math.ceil(a * VRC / S - o); (u + o) * S < (a + 1) * VRC; u++) {
           const p = vert(M, u, v), q = vert(M, u + 1, v), r = vert(M, u, v + 1), s = vert(M, u + 1, v + 1); if (v & 1) { tri(M, p, s, q); tri(M, p, r, s); } else { tri(M, p, r, q); tri(M, q, r, s); } } }
       }
-      const CB = hi ? 1.7 : 2.3, LEAF = [[0.31, 0.35, 0.225], [0.235, 0.285, 0.17], [0.35, 0.37, 0.26], [0.27, 0.315, 0.215], [0.36, 0.32, 0.225], [0.37, 0.39, 0.335]]; let nCrown = 0;   // (olive, dark green, light olive, grey-green, a rusty restio, silvery)
+      const CB = hi ? 1.7 : 1.9, LEAF = [[0.31, 0.35, 0.225], [0.235, 0.285, 0.17], [0.35, 0.37, 0.26], [0.27, 0.315, 0.215], [0.36, 0.32, 0.225], [0.37, 0.39, 0.335]]; let nCrown = 0;   // (olive, dark green, light olive, grey-green, a rusty restio, silvery)
       for (let b = 0; b < G.nz - 1; b++) for (let a = 0; a < G.nx - 1; a++) {
         const A = nodes.get(b * 8192 + a), B = nodes.get(b * 8192 + a + 1), C = nodes.get(b * 8192 + a + 8192), D = nodes.get(b * 8192 + a + 8193); if (!A || !B || !C || !D || Math.max(A.m, B.m, C.m, D.m) < 0.1 || Math.max(A.sl, B.sl, C.sl, D.sl) < 0.4) continue;
         const M = pieces.get(Math.floor(A.i / LEN) * 2 + A.si); if (!M) continue;
         for (let v = Math.ceil(b * VRC / CB); v * CB < (b + 1) * VRC; v++) for (let u = Math.ceil(a * VRC / CB); u * CB < (a + 1) * VRC; u++) for (let e = 0; e < 2; e++) {
           const q = clamp((u + 0.9 * hs(u, v, 21 + e)) * CB / VRC - a, 0, 1), w = clamp((v + 0.9 * hs(u, v, 23 + e)) * CB / VRC - b, 0, 1), mix = (f) => (f(A) * (1 - q) + f(B) * q) * (1 - w) + (f(C) * (1 - q) + f(D) * q) * w, sl = mix(o => o.sl), x = G.x0 + (a + q) * VRC, z = G.z0 + (b + w) * VRC;
-          const m = mix(o => o.m) * steepAt(sl) * sstep(0.3, 1.8, mix(o => o.e)) * (excluded(x, z) ? 0 : glade(x, z)); const E = mix(o => o.e), far = E > (hi ? 14 : 11) ? 2 : !hi || E > 6 ? 1 : 0; if (hs(u, v, 25 + e) > (far > 1 ? 0.58 : 1) * m * (e ? (Math.hypot(1, sl) - 1) * 1.3 : 0.95)) continue;
+          const m = mix(o => o.m) * steepAt(sl) * sstep(0.3, 1.8, mix(o => o.e)) * (excluded(x, z) ? 0 : glade(x, z)); const E = mix(o => o.e), far = E > 14 ? 2 : E > (hi ? 6 : 9) ? 1 : 0; if (hs(u, v, 25 + e) > (far > 1 ? 0.58 : 1) * m * (e ? (Math.hypot(1, sl) - 1) * 1.3 : 0.95)) continue;
           const s = hs(u, v, 27 + e), rr = (0.45 + 0.75 * s * s) * (CB / 1.7) * (0.7 + 0.3 * m) * (far > 1 ? 1.28 : 1), H = LEAF[Math.floor(hs(u, v, 29 + e) * 5.999)], c = [0, 1, 2].map(j => mix(o => o.c[j]) * 0.3 + H[j] * 0.7);
           crown(M, x, z, rr, rr * (0.75 + 0.5 * hs(u, v, 31 + e)), c, far, u * 3 + v * 7 + e); nCrown++; }
       }
