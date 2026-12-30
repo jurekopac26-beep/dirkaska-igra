@@ -94,11 +94,18 @@
       const l = w * (up ? 0.62 + 0.3 * v : 0.85 + 0.4 * v), q = l * (up ? 0.24 : 0.2), b = l * -0.05, yb = y + h * (up ? 0.72 : 0.46), t = 0.88 + 0.24 * u;
       const P1 = [x + c * b - s * q, yb, z + s * b + c * q], P2 = [x + c * b + s * q, yb, z + s * b - c * q], T = [x + c * l, y + h * (up ? 0.5 + 0.3 * u : 0.06) + 0.03, z + s * l];
       const nv = (o) => { const m = Math.hypot(1, o); return [c * o / m, 1 / m, s * o / m]; }, N0 = nv(0.15), N1 = nv(0.6);
-      const d = [col[0] * (up ? 0.95 : 0.66) * t, col[1] * (up ? 1.08 : 0.75) * t, col[2] * (up ? 0.95 : 0.66) * t], e = [col[0] * 1.25 * t, col[1] * 1.42 * t, col[2] * 1.2 * t];
+      const d = [col[0] * (up ? 0.95 : 0.66) * t, col[1] * (up ? 1.08 : 0.75) * t, col[2] * (up ? 0.95 : 0.66) * t], e = [col[0] * 1.1 * t, col[1] * 1.12 * t, col[2] * 1.05 * t];
       g.triN(P1, T, P2, N0, N1, N0, d, e, d);   // (P1, T, P2: wound to face up)
     }
   }
   let spaATex = null;
+  function spaMrezaTex() {   // the catch fences: a net of thin zinc-coated wire (cells of 15 cm; one picture is 2.5 m) with a horizontal cable every 1.25 m, seen through; far off it fades into a light grey veil instead of a white lattice
+    const W = 512, n = 16, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d'), a = W / n;
+    x.fillStyle = 'rgba(160,165,170,0.07)'; x.fillRect(0, 0, W, W); x.strokeStyle = 'rgba(176,181,186,0.9)'; x.lineWidth = 3.6;
+    x.beginPath(); for (let k = -n; k <= n; k++) { x.moveTo(k * a, 0); x.lineTo(k * a + W, W); x.moveTo(k * a + W, 0); x.lineTo(k * a, W); } x.stroke();
+    x.fillStyle = 'rgba(128,133,138,0.95)'; x.fillRect(0, 2, W, 6); x.fillRect(0, W / 2 + 2, W, 6);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   function spaPregradaTex() {   // the barriers' faces, 4 m along the road by one face up (upper half: the steel beam, lower half: the concrete wall). Pale: the vertex colours give the tone
     const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4511);
     x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, W, 128); x.fillStyle = '#efefef'; x.fillRect(0, 128, W, 128);
@@ -256,7 +263,9 @@
     const CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -70; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-70, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
-    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.8 - (0.13 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k * 1.045, k * 1.03, k * 0.985]; };   // (a neutral grey, a touch warm: Sentinel-2 sees no blue in it)
+    // the lengths laid anew in 2022 (Eau Rouge to Raidillon, Bruxelles to the short left; public reports of a visible difference between the new and the old asphalt): a touch darker, a seam of one sample at each end
+    const nov = new Float32Array(N).fill(1); for (const [a, b] of [[860, 1240], [2820, 3180]]) for (let i = T.idx(a), e = T.idx(b); i !== e; i = (i + 1) % N) nov[i] = 0.87;
+    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.8 * nov[i] - (0.13 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k * 1.045, k * 1.03, k * 0.985]; };   // (a neutral grey, a touch warm: Sentinel-2 sees no blue in it)
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = new RB(), gk = new RB(true);
       let pr = -1, pl = -1; const pk = [-1, -1];
@@ -461,7 +470,7 @@
     out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; P4)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const rMat = new THREE.MeshLambertMaterial({ map: ownTex(spaPregradaTex()), vertexColors: true, side: THREE.DoubleSide });
-    const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+    const fMat = new THREE.MeshLambertMaterial({ map: ownTex(spaMrezaTex()), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     const tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
     const postGeo = (() => { const g = new GB(); box(g, 0, 0, 0, 0.13, 1, 0.13, 0, [0.42, 0.43, 0.46], null, true); return g.geometry(); })();
     const posts = new IChunks(postGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
@@ -469,7 +478,7 @@
     const steel = [0.8, 0.82, 0.85], steelD = [0.5, 0.52, 0.56], conc = [0.78, 0.78, 0.76], concD = [0.64, 0.64, 0.62], W1 = [1, 1, 1];
     // the armco: two W beams one above the other (docs/proge/spa.md: double steel rails), 31 cm high and 8 cm deep, the upper one a row of five points
     // (lip, crest, valley, crest, lip), the lower one, half hidden from above, of three with the picture's shading, with the gap and the posts behind it open between them. [height, depth behind the face, tone, up the picture]
-    const JV = [0.86, 0.87, 0.9], TRAM = [[0.29, 0.06, 0.6, 0.52], [0.5, 0, 1, 0.84], [0.6, 0.06, 0.8, 0.98], [0.64, 0.06, 0.6, 0.52], [0.715, 0, 0.96, 0.64], [0.795, 0.08, 0.62, 0.75], [0.875, 0, 1.06, 0.86], [0.95, 0.06, 0.8, 0.98], [0.955, 0.19, 1.12, 0.98]];   // (and the folded top edge over the posts: the rail shows from above too)
+    const JV = [0.64, 0.655, 0.675], TRAM = [[0.29, 0.06, 0.6, 0.52], [0.5, 0, 1, 0.84], [0.6, 0.06, 0.8, 0.98], [0.64, 0.06, 0.6, 0.52], [0.715, 0, 0.96, 0.64], [0.795, 0.08, 0.62, 0.75], [0.875, 0, 1.06, 0.86], [0.95, 0.06, 0.8, 0.98], [0.955, 0.19, 1.12, 0.98]];   // (and the folded top edge over the posts: the rail shows from above too)
     const railRow = (gr, i, side, k, m) => {   // armco / wall cross-section at station i, m metres along (a fractional one beside an access road's mouth; rows run so that the faces look at the road)
       const bar = barF(i, side), o = side * (bar + 0.12), h = 1.1, o2 = side * (bar + 0.45), Pt = PtF, u = m / 4;
       let p = k === 0 ? TRAM.map(q => Pt(i, o + side * q[1], q[0])) : [Pt(i, o, -0.4), Pt(i, o, 0), Pt(i, o, h - 0.06), Pt(i, o + side * 0.04, h), Pt(i, o2, h)];
