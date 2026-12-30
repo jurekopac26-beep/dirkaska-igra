@@ -14,6 +14,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.04, thr: 0.01, liftP: 0.16, pwr: 0.04, out: 1.25, turn: 1.1, w: 1 },   // (the RR layer: the engine behind the rear axle, a pendulum on a lift; its own turn, liftP, pwr)
     stats: { power: 1, grip: 5, weight: 10, drift: 7 },
     price: 6000, pk: 'ta1', field: ['miska'],
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the rear window (its three pieces one pane), each door's glass and the small quarter window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.53, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.09, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.09, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.32, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.32, lz: 1, k: 'QR' }],
     snd: { kind: 'i2', hz: 1.3, loud: 0.8 },
     expect: { t100: [4.94, 5.8], vmax: [144, 153], latG: [2.05, 2.15], d100: [22.7, 25] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper' },

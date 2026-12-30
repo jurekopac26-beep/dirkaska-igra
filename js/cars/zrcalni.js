@@ -131,6 +131,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 10, grip: 1, weight: 1, drift: 10 },
     expect: { t100: [13.32, 14.72], vmax: [133, 141], latG: [1.18, 1.31], d100: [42.0, 46.4] },   // (the train: tests/fleet.test.js, its envelope 'vlak')
     price: 90000, pk: 'open', field: ['zrcalni'], fieldN: 3,   // (3 of its own, no others: a 28 m train each, the phone's budget)
+    // (its three panes (the cab's windscreen and its two door windows; no rear window, the tanks have none); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.34, lz: 0, k: 'W' }, { id: 'DL', g: 2, lx: 0.18, lz: -0.9, k: 'DL' }, { id: 'DR', g: 3, lx: 0.18, lz: 0.9, k: 'DR' }],
     snd: { kind: 'diesel', hz: 0.8, turbo: 0.75, loud: 1.4 },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps', wiperFront: 'windscreen wipers' },
     parts: { set: 'truck', ht: 3.3, y0: 0.75,
