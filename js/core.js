@@ -5865,7 +5865,10 @@ const Core = (function () {
     const o = rboxHit(a, b);
     const zA = kZl(a), zB = kZl(b); let p = STK.najdi(a, b);
     // own: how deep the two may be in each other by what this touch has done so far (its blow, or what of it is not let out yet); others can shove them deeper in a pile-up
-    const kup = STK.kup(a, b), own = (f, d) => STK.D_NAS + (!p ? 0 : f < 2 ? p.D - p.ex : Math.min(p.ow, d));
+    // tow: a trailer's body and a car that no barrier holds (p.zd: held in one of the last two steps, kPin). The joint carries the trailer into the car with hardly any closing speed,
+    // so they are let out as in a pile-up, and the car has STK.D_PRI less room: a tank or a box body gives nothing
+    const tow = (a.tl === true || b.tl === true) && !(p && p.zd > 0), kup = tow || STK.kup(a, b); if (p && p.zd > 0) p.zd--;
+    const own = (f, d) => STK.D_NAS + (!p ? 0 : f < 2 ? p.D - p.ex : Math.min(p.ow, d));
     if (!o) { const q = box(); if (q) { const m = q.pen - RB_SLOP - kZm(a, zA, kSide(a, -q.nx, -q.nz), q.px, q.pz, null) - kZm(b, zB, kSide(b, q.nx, q.nz), q.px, q.pz, null); if (m > 0) off(q.nx, q.nz, p ? Math.max(Math.min(back(m), m), kup ? RB_PUSH * (m - own(p.f, m)) : 0) : m * RB_PUSH); } return 0; }   // (only the drawn corners into each other: no knock; pushed apart as in kCollide, two that lean on each other slowly)
     const eqA = a.nvH === a.h, eqB = b.nvH === b.h, t1 = KR_KF ? kFirst(a, b) : 0;   // (nvH: _nova takes a heading it did not set itself as a car set down anew; the way back to the touch and on is none)
     if (p) kKeep(a, b, p, o);
@@ -5877,7 +5880,7 @@ const Core = (function () {
     const end = (m) => { if (m > 0) off(nx, nz, m); if (t1 > 0) { kOn(a, t1); kOn(b, t1); } if (eqA) a.nvH = a.h; if (eqB) b.nvH = b.h; };
     if (!n) { if (p) { p.g = Math.min(p.g, STK.T_RAZMIK * 0.5); p.cl = 0; } end(0); return 0; }   // (in each other's dents and no metal in metal: free, but still a pair)
     // deep: what has to go back at once: all that is deeper than the two sides can give, and of what this touch has not earned (own) as much as in kCollide
-    const deep = (f) => { const l = Math.max(0.1, (p ? p.M : STK.DM0) - kd); return Math.max(0, dm - l) + (kup ? RB_PUSH * Math.max(0, Math.min(dm, l) - own(f, dm)) : 0); }, soft = Math.min(back(dm), Math.max(0, dm - STK.REZA));
+    const deep = (f) => { const l = Math.max(0.1, (p ? p.M : STK.DM0) - (tow ? STK.D_PRI : 0) - kd); return Math.max(0, dm - l) + (kup ? RB_PUSH * Math.max(0, Math.min(dm, l) - own(f, dm)) : 0); }, soft = Math.min(back(dm), Math.max(0, dm - STK.REZA));
     // the noses that turn into the other car go no faster than the touch lets them (a car in _nova's »knocked« turns on its own: that is given way to); s: the closing let through
     const hold = (f) => {
       let ha = xa, hb = xb, c = 0; const ka = a.nvAr != null && !(a.nvKt > 0), kb = b.nvAr != null && !(b.nvKt > 0);
@@ -6011,7 +6014,7 @@ const Core = (function () {
       const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = nx * ux + nz * uz;
       kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * (nx - u * ux) / mh, -J * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
     }
-    kMir(h); kMir(c);
+    kMir(h); kMir(c); p.zd = 2;   // (zd: the car has nowhere to go, kSoft)
     const x = dm - Math.max(r.d, p.f === 0 ? p.M - kd : 0); if (x > 0) { c.x += s * nx * x; c.z += s * nz * x; }
     kWl(c, s * nx, s * nz);   // (held in its turn by the pressed one, for a third car beside it)
     return true;
