@@ -160,6 +160,8 @@
   "assets/maps/fly-jezero.webp": "604588e69469cde9",
   "assets/maps/fly-ouninpohja.webm": "f006080933c05d60",
   "assets/maps/fly-ouninpohja.webp": "f7f31ef8dcad7b44",
+  "assets/maps/fly-rio.webm": "e1056f0fb7c2c51c",
+  "assets/maps/fly-rio.webp": "67a6d7f66fe93d69",
   "assets/maps/fly-riviera.webm": "aa90ea3072cbd37a",
   "assets/maps/fly-riviera.webp": "e0c5b7003b19bc54",
   "assets/maps/fly-suzuka.webm": "53152655a29165c9",
@@ -216,6 +218,8 @@
   "assets/maps/isle-ouninpohja.webp": "2fddeee7fc148d2e",
   "assets/maps/isle-palomar-rain.webp": "b15931d6c4bda1eb",
   "assets/maps/isle-palomar.webp": "5c5a004657a75e48",
+  "assets/maps/isle-rio-rain.webp": "20493210fae693ed",
+  "assets/maps/isle-rio.webp": "79e655b8d00a3cf0",
   "assets/maps/isle-riverside-rain.webp": "39053e33043e7316",
   "assets/maps/isle-riverside.webp": "2b8852946ee3d650",
   "assets/maps/isle-riviera-rain.webp": "655fa0c6293fb318",
@@ -270,6 +274,8 @@
   "assets/maps/top-ouninpohja.webp": "7683b1a2d8a2cadd",
   "assets/maps/top-palomar-rain.webp": "480fc79ca05d34bc",
   "assets/maps/top-palomar.webp": "89d29652257bfb91",
+  "assets/maps/top-rio-rain.webp": "71075f83be04a44c",
+  "assets/maps/top-rio.webp": "908a83ddc7e3afa4",
   "assets/maps/top-riverside-rain.webp": "39f2954b1b5d9b47",
   "assets/maps/top-riverside.webp": "68b031a52bb4f750",
   "assets/maps/top-riviera-rain.webp": "d5cfe1dc0b0dda9e",
@@ -320,6 +326,8 @@
   "assets/maps/wide-ouninpohja.webp": "9408fe12fe1097ff",
   "assets/maps/wide-palomar-rain.webp": "c6bcdf26f9186bfa",
   "assets/maps/wide-palomar.webp": "95cdd438f9785e79",
+  "assets/maps/wide-rio-rain.webp": "52920e274585e3b6",
+  "assets/maps/wide-rio.webp": "9764209e63b15e4a",
   "assets/maps/wide-riverside-rain.webp": "90394523cb63fe9c",
   "assets/maps/wide-riverside.webp": "1ce7156a21f8f969",
   "assets/maps/wide-riviera-rain.webp": "19d9a6bdd8407c28",
@@ -1031,6 +1039,11 @@
    "datum": "2026-12-28",
    "proga": "monaco",
    "razlog": "uporabnik 28. 12. 2026: »Monaco gre v igro«"
+  },
+  {
+   "datum": "2026-12-30",
+   "proga": "rio",
+   "razlog": "uporabnik 30. 12. 2026: klik A »Da, dodaj preleta za Rio in Sogeri«"
   }
  ]
 }
