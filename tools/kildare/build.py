@@ -424,6 +424,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
     // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
     pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7, crewShadow: 6,   // (crewShadow: the crews throw their shadows in the pit lane, among them; from the lap they stand behind the pit wall)
+    zaslon: { d: 16, side: -1, off: 25, cars: 2 },   // the big screen (js/world-zaslon.js) on the left just past the line (across from the pits), between the start and the grandstand, turned towards the cars coming (node tools/zaslon-mesto.mjs kildare --span 20:26); cars: the cheap live picture, the phone's budget
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)
