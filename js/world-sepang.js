@@ -268,8 +268,9 @@
     const o = l > 0 ? b : -b; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 1];
   }
 
+  const spNizka = () => !!API.LOD && API.LOD.tier < 1;   // (NIZKA: bigger chunks, fewer draws; above it smaller ones, fewer vertices)
   function spRoads({ root, out, exclPush, CR, naCesti }, st) {
-    const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rbs = new Map(), of = (x, z) => { const k = Math.floor(x / CK) + ',' + Math.floor(z / CK); return rbs.get(k) || rbs.set(k, new RB(true)).get(k); }, col = [1, 1, 1], HW = 2.5, CK = 1100, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rbs = new Map(), of = (x, z) => { const k = Math.floor(x / CK + C0) + ',' + Math.floor(z / CK + C0); return rbs.get(k) || rbs.set(k, new RB(true)).get(k); }, col = [1, 1, 1], HW = 2.5, CK = spNizka() ? 6000 : 1100, C0 = spNizka() ? 0.5 : 0, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     const spobi = [], dodaj = (Q, r, mine) => { for (let k = 0; Q && k < Q.length;) { const n = Q[k]; for (let q = 0; q + 1 < n; q++) spobi.push({ ax: Q[k + 1 + q * 2], az: Q[k + 2 + q * 2], bx: Q[k + 3 + q * 2], bz: Q[k + 4 + q * 2], r, p: mine ? k : -1, q }); k += 1 + n * 2; } };
     const o4 = (p, b) => p.every(q => Math.hypot(q[0] - b[0], q[1] - b[1]) > 0.8); dodaj(S, 4.5, true); dodaj((API.T.def.okolica || {}).link, 8); st.konci = [];
     for (let k = 0; k < S.length;) {
@@ -671,7 +672,7 @@
   // the lone trees (def.sk.tr: [x, z, kind]: OSM natural=tree): the palms in the courtyard of the big grandstand, the broadleaved trees along
   // the service roads; not where the builder put a stand, a building or a road (excluded), nor by the track; one instanced draw a kind
   function spLoneTrees({ root, exclPush, excluded }, st) {
-    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096)), listje = spListje(), bl = [0, 1].map(k => { const g = spNearGeo(k); return Object.assign(new IChunks(g, listje, 300), { senca: g.userData.senca }); });
+    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096)), listje = spListje(), bl = [0, 1].map(k => { const g = spNearGeo(k); return Object.assign(new IChunks(g, listje, spNizka() ? 768 : 300), { senca: g.userData.senca }); });
     st.blizu = 0;
     for (let k = 0; k + 2 < tr.length; k += 3) {
       const x = tr[k], z = tr[k + 1], kind = tr[k + 2], nn = nrNear(x, z);
@@ -1065,7 +1066,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.12, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, ck: 1, tableEnkrat: true, tierCast: false,   // (ck 1: with chunks twice as big the start drew ~100k more vertices for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
+      woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, get ck() { return spNizka() ? 2 : 1; }, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big on NIZKA, fewer draws; above it the start drew ~100k more vertices with them for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
       // (its keep-out circles in js/world-rbring.js; here its old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js)
       // (read by those two shared files only once they have phase 3's changes; without them it does nothing)
