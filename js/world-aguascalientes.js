@@ -789,8 +789,120 @@
     const f = (1 - Math.exp(-d / 30000)) * 0.85;   // (the high plain's dry air: the hills stand out, a little haze)
     return c.map((v, k) => lerp(v, [0.76, 0.8, 0.86][k], f));
   }
+  /* Lighter drawing on SREDNJA and VISOKA (NIZKA is as it was), the picture unchanged: the whole lap of ~1.4 km lies in few big meshes, so
+     the camera drew most of the oval wherever it looked. The plants' 256 m chunks are cut into smaller ones, each in or out of the view (and
+     of the sun's shadow box) by itself: the same instances, shapes, materials and matrices. The big plain meshes (this file's stains, cracks and
+     patches, their triangles laid in order by squares of 24 m; the scenery, the stands' steps) are marked for js/perf-mesta.js, which draws of
+     each only the stretch in view. Called by js/perf-mesta.js once the world is whole. */
+  const AG_KOS = 5000, AG_KRAJ = 10;   // (a chunk is cut while it holds more vertices than this and is wider than this many metres)
+  function agRazrezi(w) {
+    const L = [], cull = w.cull || [], lo = new Set(), m4 = new THREE.Matrix4(), v = new THREE.Vector3(); let cut = 0, into = 0;
+    for (const p of w.shadowLo || []) { lo.add(p[0]); lo.add(p[1]); }
+    w.root.traverse((m) => { if (m.isInstancedMesh && m.userData.vb && !lo.has(m) && !m.children.length && !Object.values(m.geometry.attributes).some(a => a.isInstancedBufferAttribute)) L.push(m); });
+    for (const m of L) {
+      const g = m.geometry, n = (g.index || g.attributes.position).count, A = m.instanceMatrix.array, parts = [];
+      const deli = (I) => {
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of I) { const x = A[i * 16 + 12], z = A[i * 16 + 14]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+        if (I.length < 2 || I.length * n <= AG_KOS || Math.max(x1 - x0, z1 - z0) <= AG_KRAJ) { parts.push(I); return; }
+        const o = x1 - x0 > z1 - z0 ? 12 : 14, S = I.slice().sort((a, b) => A[a * 16 + o] - A[b * 16 + o] || a - b), h = S.length >> 1;
+        deli(S.slice(0, h).sort((a, b) => a - b)); deli(S.slice(h).sort((a, b) => a - b));
+      };
+      deli(Array.from({ length: m.count }, (_, i) => i)); if (parts.length < 2) continue;
+      if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, P = m.parent, at = P.children.indexOf(m), ce = cull.findIndex(c => c.m === m), nov = [], C = m.instanceColor && m.instanceColor.array;
+      for (const I of parts) {
+        const bg = new THREE.BufferGeometry(); for (const a in g.attributes) bg.setAttribute(a, g.attributes[a]); if (g.index) bg.setIndex(g.index); Object.assign(bg.userData, g.userData);
+        const im = new THREE.InstancedMesh(bg, m.material, I.length), B = new THREE.Box3();
+        I.forEach((i, k) => {
+          m4.fromArray(A, i * 16); im.setMatrixAt(k, m4);
+          for (let c = 0; c < 8; c++) B.expandByPoint(v.set(c & 1 ? bb.max.x : bb.min.x, c & 2 ? bb.max.y : bb.min.y, c & 4 ? bb.max.z : bb.min.z).applyMatrix4(m4));
+        });
+        if (C) { const c = new Float32Array(I.length * 3); I.forEach((i, k) => { for (let q = 0; q < 3; q++) c[k * 3 + q] = C[i * 3 + q]; }); im.instanceColor = new THREE.InstancedBufferAttribute(c, 3); if (m.instanceColor.noSeason) im.instanceColor.noSeason = true; }
+        B.expandByScalar(0.6);   // (the wind's sway)
+        bg.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); im.position.copy(m.position); im.updateMatrix(); im.matrixAutoUpdate = false;
+        im.frustumCulled = true; im.castShadow = m.castShadow; im.receiveShadow = m.receiveShadow; im.renderOrder = m.renderOrder; im.name = m.name; im.customDepthMaterial = m.customDepthMaterial;
+        Object.assign(im.userData, m.userData, { vb: [B] }); im.parent = P; nov.push(im);
+      }
+      P.children.splice(at, 1, ...nov); m.parent = null; m.dispose(); cut++; into += nov.length;
+      if (ce >= 0) cull.splice(ce, 1, ...nov.map((im) => { const s = im.geometry.boundingSphere; return Object.assign({}, cull[ce], { m: im, x: im.position.x + s.center.x, z: im.position.z + s.center.z, r: s.radius }); }));
+    }
+    return { cut, into };
+  }
+  // a mesh's triangles by squares of 24 m, the squares in their order round the oval's middle. (cel: whole things only: triangles made one after
+  // another that touch stay together and in their order, for a stripe lies on its wall and a bush on its soft shadow by the order they are drawn in)
+  function agUredi(m, cel) {
+    const g = m.geometry, p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I || { length: p.length / 3 }).length / 3, K = new Float64Array(n), O = new Uint32Array(n);
+    g.computeBoundingBox(); const cx = (g.boundingBox.min.x + g.boundingBox.max.x) / 2, cz = (g.boundingBox.min.z + g.boundingBox.max.z) / 2;
+    const kljuc = (X, Z) => { const x = Math.floor(X / 24) * 24 + 12 - cx, z = Math.floor(Z / 24) * 24 + 12 - cz; return Math.atan2(z, x) + 1e-6 * Math.hypot(x, z); };
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const konec = (t) => { const k = kljuc((x0 + x1) / 2, (z0 + z1) / 2); for (let i = od; i < t; i++) K[i] = k; od = t; };
+    for (let t = 0; t < n; t++) {
+      O[t] = t; const q = [0, 1, 2].map(k => (I ? I[t * 3 + k] : t * 3 + k) * 3);
+      if (!cel) { K[t] = kljuc(p[q[0]], p[q[0] + 2]); continue; }
+      const X = q.map(j => p[j]), Z = q.map(j => p[j + 2]), a0 = Math.min(...X), a1 = Math.max(...X), b0 = Math.min(...Z), b1 = Math.max(...Z);
+      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }
+      x0 = Math.min(x0, a0); x1 = Math.max(x1, a1); z0 = Math.min(z0, b0); z1 = Math.max(z1, b1);
+    }
+    if (cel) konec(n);
+    O.sort((a, b) => K[a] - K[b] || a - b);
+    const J = p.length / 3 > 65535 ? new Uint32Array(n * 3) : new Uint16Array(n * 3); for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) J[t * 3 + k] = I ? I[O[t] * 3 + k] : O[t] * 3 + k;
+    g.setIndex(new THREE.BufferAttribute(J, 1));
+  }
+  function agKulise(m) {   // the same order for a mesh without an index (the scenery: opaque, one material): its triangles moved in its own arrays
+    const g = m.geometry, n = g.attributes.position.count / 3; agUredi(m, true); const J = g.index.array; g.setIndex(null);
+    for (const k in g.attributes) { const a = g.attributes[k], w = a.itemSize, A = a.array, B = A.slice(); for (let i = 0; i < n * 3; i++) for (let c = 0; c < w; c++) A[i * w + c] = B[J[i] * w + c]; a.needsUpdate = true; }
+  }
+  // the stands' steps (their material adds a value to the stock vertex shader, so js/perf-mesta.js leaves them whole; they cast no shadow): of
+  // each mesh only the stretch between the first and the last run of triangles in the camera's view is drawn
+  function agOkno(m) {
+    agUredi(m, true); const g = m.geometry, p = g.attributes.position.array, I = g.index.array, seg = Math.max(48, Math.ceil(I.length / 768)) * 3, B = [], F = new THREE.Frustum(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    for (let a = 0; a < I.length; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(I.length, a + seg); j++) b.expandByPoint(v.fromArray(p, I[j] * 3)); B.push(b.expandByScalar(0.5)); }
+    m.onBeforeRender = (r, sc, cam) => {
+      F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, m.modelViewMatrix));
+      let a = 0, b = B.length; while (a < b && !F.intersectsBox(B[a])) a++; while (b > a && !F.intersectsBox(B[b - 1])) b--;
+      g.setDrawRange(a * seg, Math.min(I.length, b * seg) - a * seg);
+    };
+    m.onAfterRender = () => g.setDrawRange(0, Infinity);
+  }
+  // the pit crews (js/render.js, setupCrew): their meshes were drawn within ~270 m of the pit lane also when all of them were out of the view
+  // (frustumCulled false); before each picture their bounding sphere is laid round the men and tools that stand there now, and they are culled by it
+  // (hung on the scene once, however often the track is loaded: agSvet is its world now, let go once it is taken off the scene)
+  let agSvet = null, agBil = false; const agObes = new WeakSet();
+  function agEkipe(world, scene) {
+    if (!scene || !scene.isScene) return; agSvet = world; agBil = false; if (agObes.has(scene)) return; agObes.add(scene); const R = new WeakMap(), pre = scene.onBeforeRender, crew = (o) => o.children.some(c => c.isInstancedMesh && c.geometry.attributes.crewSkin); let grp = null;
+    const cel = [], F = new THREE.Frustum(), M4 = new THREE.Matrix4(), one = new THREE.Sphere();
+    scene.onBeforeRender = function (r, sc, cam) {
+      while (cel.length) cel.pop().count = cel.pop();
+      const w = agSvet; if (w && !w.root.parent && agBil) { agSvet = null; grp = null; }
+      if (w && w.root.parent) { agBil = true;
+        if (!grp || !grp.parent) { grp = null; for (const o of scene.children) if (o.isGroup && crew(o)) grp = o; }
+        const Z = w.dyn && w.dyn.zaslon, tv = !!Z && cam === Z.cam; if (tv) F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        if (grp && grp.visible) for (const im of grp.children) { if (!im.isInstancedMesh || !im.geometry.boundingSphere) continue;
+          const g = im.geometry, A = im.instanceMatrix.array, s = g.boundingSphere; let q = R.get(g), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+          if (q === undefined) { q = 0; const p = g.attributes.position; for (let i = 0; i < p.count; i++) q = Math.max(q, Math.hypot(p.getX(i), p.getY(i), p.getZ(i))); R.set(g, q); }
+          for (let i = 0; i < im.count; i++) { const o = i * 16, e = Math.hypot(A[o], A[o + 1], A[o + 2], A[o + 4], A[o + 5], A[o + 6], A[o + 8], A[o + 9], A[o + 10]) * q; if (!e) continue;
+            const x = A[o + 12], y = A[o + 13], z = A[o + 14]; x0 = Math.min(x0, x - e); x1 = Math.max(x1, x + e); y0 = Math.min(y0, y - e); y1 = Math.max(y1, y + e); z0 = Math.min(z0, z - e); z1 = Math.max(z1, z + e); }
+          if (x1 < x0) { s.radius = -1e9; continue; }   // (none stands there: not drawn)
+          s.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); s.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 0.2; im.frustumCulled = true;
+          // the big screen's camera (a view 5 degrees wide; it draws no shadows): only as far as the last one it sees
+          if (tv) { let k = im.count; for (; k > 0; k--) { const o = k * 16 - 16, e = Math.hypot(A[o], A[o + 1], A[o + 2], A[o + 4], A[o + 5], A[o + 6], A[o + 8], A[o + 9], A[o + 10]) * q; if (!e) continue;
+            one.center.set(A[o + 12], A[o + 13], A[o + 14]); one.radius = e + 0.1; if (F.intersectsSphere(one)) break; }
+            if (k < im.count) { cel.push(im.count, im); im.count = k; } } }
+      }
+      return pre.apply(this, arguments);
+    };
+  }
+  function agLahko(w, track, opts, scene) {
+    if (!(opts.tier > 0)) return null;
+    return API.ownRnd(() => {
+      // (agStik and agZaplate keep their order: see-through layers of different colours lie on one another there, a road's asphalt under its cracks)
+      const r = agRazrezi(w); w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
+        else if (m.isMesh && !m.isInstancedMesh && m.castShadow && !m.name && !m.children.length && m.material.type === 'MeshLambertMaterial' && !m.material.transparent && !m.geometry.index && !m.geometry.groups.length && m.geometry.attributes.position.count > 6000) agKulise(m); });
+      agEkipe(w, scene);
+      return Object.assign(r, World.perfMesta.mark(w, track, opts, scene, 1500));
+    });
+  }
   World.keep('NR', 'aguascalientes');   // (its grids kept between its builds, as the other worlds on the shared builder)
   World.ext.aguascalientes = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // the shared builder (js/world-rbring.js, a generator), and the horizon on top
+    if (World.perfMesta) World.perfMesta.BY.aguascalientes = agLahko;
     const F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
     // (the shared sealed cracks are drawn as thick scribbles from a picture: this oval has its own, agTlak; let through: the arrows into the pits, and nine plain repair patches, at the places where the shared builder lays a patch and no crack)
