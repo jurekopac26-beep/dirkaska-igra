@@ -5064,7 +5064,9 @@ const Garage3D = (function () {
     let s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); }
     // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel)
     s = restSpan(hx, -hy, hy, hz, pitch, f, d); const y = Math.min(Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[1] + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[3] - s[2]));
-    return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: TTD.x, ty: hy, tz: TTD.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - y };
+    // (x: the middle of the room; with the menu beside it (a window lying down) as far to the left as the longest truck, seen from its side, keeps out from under the menu, as far as it stays in the picture)
+    const x = q[2] < S[0][2] - 1 ? Math.min(cx, Math.max(q[2] - hx * f / (d - hz), 8 + s[0])) : cx;
+    return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: TTD.x, ty: hy, tz: TTD.z, ox: W / 2 - x, oy: H / 2 - y };
   }
   // (the room for the car in the picture (rect, rects, tla: js/garage-klik.js), new only with another screen: the camera stays turned as the player left it; s seconds, 0 at once)
   function restLook(v, s) { const R = REST, g = R.goal = Object.assign({}, R.home, v || {}, R.v.dist != null ? { yaw: R.v.yaw } : null), b = restFit(g);

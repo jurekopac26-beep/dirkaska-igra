@@ -40,9 +40,10 @@ try {
   const still = () => page.evaluate(async () => { const cv = Garage3D.renderer.domElement, end = performance.now() + 30000; let was = null, n = 0;
     while (n < 3) { if (performance.now() > end) throw new Error('the picture never came to rest'); await new Promise(r => requestAnimationFrame(r));
       const q = cv.getBoundingClientRect(), now = [q.x, q.y, q.width, q.height].join(); n = now === was ? n + 1 : 0; was = now; } });
-  // (a point of the free picture whose tap is a wheel's: the middle one of them)
+  // (a point of the free picture whose tap is a wheel's: the middle one of them; the kart's wheel is ~14 px wide at the camera's one
+  // distance, K1388: looked for closer where the wide grid passes it by)
   const wheelAt = () => still().then(() => page.evaluate(() => { const G = Garage3D, cv = G.renderer.domElement, q = cv.getBoundingClientRect(), l = [];
-    for (let y = 10; y < q.height; y += 12) for (let x = 10; x < q.width; x += 12) { if (document.elementFromPoint(q.x + x, q.y + y) !== cv) continue; const h = G.pick(x, y); if (h && h.key === 'car:wheel') l.push({ x: q.x + x, y: q.y + y }); }
+    for (const d of [12, 4]) if (!l.length) for (let y = 10; y < q.height; y += d) for (let x = 10; x < q.width; x += d) { if (document.elementFromPoint(q.x + x, q.y + y) !== cv) continue; const h = G.pick(x, y); if (h && h.key === 'car:wheel') l.push({ x: q.x + x, y: q.y + y }); }
     return l.length ? l[l.length >> 1] : null; }));
 
   // 1. no lift, no way under the car

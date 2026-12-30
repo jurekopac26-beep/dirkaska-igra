@@ -66,8 +66,9 @@ async function layout({ page, size }, SIZES, big) {
       __garage.guide(9); await __adv(0.25); return o; });
     const S = ['closed', 'menu', 'part', 'guide 1', 'guide 2', 'guide 3', 'guide 4'], bad = S.filter(k => !good(R[k]) || (R[k].bub && !R[k].in)); own[name] = R.closed;
     T.check(`${name}: the room is the whole window, closed, with the menu or a part open and in the guide; the whole car in it, nothing on it`, !bad.length, J(bad.length ? Object.fromEntries(bad.map(k => [k, R[k]])) : { closed: R.closed.car, menu: R.menu.car, part: R.part.car }));
+    // (the box is in whole pixels: on a phone one of them is more than 0.5 % of the car)
     const k = wide(R.menu) / wide(R.closed), n = wide(R.closed) / w;
-    T.check(`${name}: a car as big as the one distance for every vehicle lets it be, the same beside the open menu, in the same place`, n > (w < 1000 ? 0.17 : 0.26) && Math.abs(k - 1) < 0.005 && R.menu.car.every((x, i) => Math.abs(x - R.closed.car[i]) < 1.5), J({ ofWindow: +n.toFixed(2), besideMenu: +k.toFixed(3) }));
+    T.check(`${name}: a car as big as the one distance for every vehicle lets it be, the same beside the open menu, in the same place`, n > (w < 1000 ? 0.17 : 0.26) && (Math.abs(k - 1) < 0.005 || Math.abs(wide(R.menu) - wide(R.closed)) <= 1) && R.menu.car.every((x, i) => Math.abs(x - R.closed.car[i]) < 1.5), J({ ofWindow: +n.toFixed(2), besideMenu: +k.toFixed(3) }));
     if (!big) continue;
     const a = +(R.back.match(/^rgba\(.*,\s*([\d.]+)\)$/) || [0, 1])[1];
     T.check(`${name}: the panel can be seen through, the MOCKUP's row is no bigger than it was, the bubble stands by its ring`, a > 0.5 && a < 0.95 && R.demo[2] - R.demo[0] <= 560.5 && R.demo[3] - R.demo[1] <= 52 && [1, 2, 3, 4].every(i => R['guide ' + i].far <= 20),
