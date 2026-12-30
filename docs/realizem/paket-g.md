@@ -9,7 +9,7 @@ Del `docs/realizem.md` (razdeljen po paketih 11. 11. 2026, ukrep 5 »Manj sklopo
   - Barve tal so iz Sentinel-2, svetloba in ton po državi.
   - Kjer višinski model zgladi pečine (Chapman's Peak, Tianmen), je teren po meri.
   - **Mehak prehod med travo ob cesti in pobočjem** (odločitev uporabnika 12. 11. 2026 ob ~14.25 prek Mateja, opomba z orodja za napake na Chapman's Peaku, 128 m od starta: »Popravi prehode iz trave v hrib da izgledajo bolj realisticno«): brez ostrega roba med barvama; prelivanje tal, grmičevje in kamni na robu, na vseh pravih progah v G0, Chapman's Peak preveri v svoji skupini (slike zdaj in potem).
-  - Oblika dreves (»mehke krogle«) ostane.
+  - Oblika dreves: do 25. 12. »mehke krogle«, nato prepoznavne vrste (»Vrste rastja« na koncu).
 - **Koraki:**
   - G0: WorldCover in Sentinel-2, kompleti rastja po podnebju, svetloba po državah, mehak prehod trava–pobočje.
   - G1–G4: skupine 1–4.
@@ -148,3 +148,28 @@ jure.kopac26, PR #1582; koda je na `main`, **odtenek je vklopljen** od 25. 12. 2
 - **Odtenek (izbira A, 8. 12. 2026, brez stikala):** tal ×1,113 / 0,967 / 1,293 (`QZ_TLA`) in listja ×1,045 / 0,979 / 1,355 (vrednost s 6. 12.); lava in tla ob hišah izvzeta.
 - **Možnost B** (drevesa po višini krošenj) ni izbrana; 9. 12. odstranjena.
 - **Potrjeno** 25. 12. 2026 na slikah (`docs/vprasanja.md`, `realizem-g-quezaltepeque-ok`).
+
+## Vrste rastja (25. 12. 2026, veja `grafika/rastje-2512`)
+
+Naročilo uporabnika 25. 12.: grafika čim bolj kot v resnici. Drevesa niso več krogle in stožci, ampak vrste z deblom, vejami in listnimi ploskvami.
+
+- **Kaj se zamenja:** samo oblika pri risanju. Graditelji prog delajo kot prej (ista mesta, velikosti, naključna števila, trki, sence); `IChunks.addTo` (`js/world.js`) na koncu vpraša `World.vrste.za(skupina)` in dobi novo obliko. Iste meje kot stara oblika (višina, polmer krošnje, deblo).
+- **Katera vrsta:** `js/data/vrste.js`. Ključ je podpis stare oblike (`f` trikotniki, `v` oglišča), najprej za progo (`proge.<id>`), nato `skupno`. Vrednost je ime vrste, `null` (ostane staro) ali `[ 'h' | 'a', meja, pod, nad ]` (izbira po višini ali razmerju). Vrsto določa resnični kraj proge.
+- **Vrste** (`js/world-vrste-liki.js`): smreka, jelka, macesen, cedra, bor, cemprin, alepski bor, pinija, listavec, bukev, hrast, oljka, tropsko drevo, velikan, topol, breza, evkalipt, cipresa, palma, datlja, pahljača, banana, baobab, akacija, bambus, grm, makija, rušje, agava, aloja, praprot, araukarija, kandelaber, trst in blazina.
+- **Stopnje po razdalji** (`js/world-vrste.js`): blizu mreža z listnimi ploskvami (do 55, 75 ali 95 m; največ 60, 120 ali 240 dreves pri nizki, srednji in visoki podrobnosti), dlje slika iste vrste na eni ploskvi. Slika nastane ob nalaganju iz iste mreže. Prehod je zrnat, brez preskoka.
+- **Krogle in stožci v tleh** (`ico`, `puff`, `cone` v mreži kosov): zelene krogle postanejo grmi, nizki petstrani stožci šopi trave, šest- in sedemstrani blazine. Senčniki, strehe in vitki stožci ostanejo.
+- **Podrast ob cesti** (`js/world-podrast.js`): šopi trave, nizki grmi in mehke lise tal na mestih starih piramid (`World.podrast.kos`, `.sop`), do 58, 74 ali 92 m.
+- **Letni časi:** pozimi sneg na krošnjah kot prej; jeseni ima vsaka listopadna vrsta svojo barvo, zimzelene ostanejo zelene (`jesen`, kliče jo `seasonWorld` v `js/render.js`).
+- **Zamrznjene proge** ostanejo, kot so (`World.rastje.prava`).
+- **Dopolnitev 26. 12.** (manjši in naravnejši šopi): na nezamrznjenih progah ni več stožcev, zvezdastih šopov in petstranih kupol, tudi na nizki grafiki ne. Trava je visoka do 0,6 m, grmi do 0,8 m; rastejo v skupinah po 1–4, gostota se spreminja po terenu (`skupina`), barva sledi tlom, del bilk je suhih. Vrste v `js/world-podrast.js`: trava, grmi, smrečice, snežne kope, praproti, agave (zadnji parameter `BT.tuft` in `BT.cushion`). Posamezno višjo rastlino graditelj posadi z `World.vrste.posadi(vrsta, x, y, z, r, h, barva)`; `false` pomeni staro obliko. Zasneženi gozd na Koliju ima svoje vrste (`zasnezena`, `zasnezenbor`, `tykky`) s sivo različico slike listja, da sneg na vejah ni rožnat. Stari stožci ostanejo samo na zamrznjenih progah (gora, furka, ouninpohja, vrsic, medvode).
+  Z daljavo se šopi redčijo, zato ni vidnega roba. Na roko sestavljene rastline so zdaj prave vrste: drevesa in grmi na Pikes Peaku, macesni (Izoard, Katu), evkalipti (Cusco), palme, banane in drevesaste praproti (Canaries, Savusavu, Vaoala, Ghoufi), praproti (Tapini). Zelo temne krošnje posvetli `osvetli` (`js/world-vrste.js`). Obris listov v sencah dreves naredi `js/render-senca.js` (veja `grafika/svetloba-2512`); brez nje so sence polne.
+- **Dopolnitev 27. 12.** (NIZKA: stara drevesa, nova podrast): na nizki stopnji podrobnosti (`LOD.tier === 0`) drevesa in grmi ostanejo stare oblike (`brez` v `js/world-vrste.js`); šopi trave in nizka podrast so novi tudi tam. Razlog je čas slike na istem stroju: z novimi drevesi je bila NIZKA 20–30 % počasnejša (Nürburgring, Kanarski otoki, Koli), samo s slikami dreves še 5–15 %; s starimi drevesi in novo podrastjo je razlika 0–3 % (v šumu meritve), klicev risanja in oglišč je manj. Navedbe zgoraj o drevesih pri nizki podrobnosti veljajo samo, če se ta izklop odstrani.
+- **Dopolnitev 28. 12.** (proge z novim videzom, veja `grafika/rastje-main-2812`): kjer ima proga v potrjenem novem videzu svoje rastje ob cesti, ostane njeno. V `js/data/vrste.js`: `staro` (Aguascalientes, Biķernieki, Canaries, Ella, Hakone, Katu, Killar, Koli, Koror, Llogara, London, Pikes Peak, Porto Moniz, Sa Calobra, Spielberg, Tatev, Vaoala; šest od teh od 30. 12., po svežnjih 11 in 12) pusti celo progo tako, kot jo je naredil nov videz, `lastnaPodrast` (Balea, Caracoles, Hiva Oa, Luanda, Lusail, Montréal, Portobelo, Quezaltepeque, Santo Antão, Zandvoort) pusti vse šope, grme in lise proge, `lastnaTla` (Bathurst, Lombok) samo lise golih tal. Rastline na tleh nosijo `material.userData.noVz`, da jih vzmetenje ne šteje za tla. Seznam vrst je v `tests/podatki/vrste.json` (`node tests/vrste.test.js --zapisi <id,id>`, prej poglej slike).
+- **Dopolnitev 29. 12.** (popravki po pregledu):
+  - Šop, ki bi segel čez rob asfalta, se zoži do roba; če bi od njega ostalo manj kot 60 %, ga ni (`obCesti` v `js/world-podrast.js`). Mostovi in nadvozi (več kot 2,5 m višinske razlike) ne štejejo.
+  - Pikčasti prehod drevesa je na SREDNJI dolg 4 m (prej 8), na VISOKI 8 m; najprej se čez obliko izriše cela slika, šele nato oblika izgine, zato skozi krošnjo ne vidiš. Klicev risanja in oglišč je enako.
+  - Zrnat rob na oddaljenem grmu v senci (Vaoala, levo od štarta) je šum sence, ne prehod; ostane.
+  - Živali in stvari ob cesti (`js/world-zivali.js`): gozd zanje štejejo drevesa po višini stare oblike (`position.visina`), sicer jih je bilo na Tatevu nekaj sto premalo in dve živali manj. Zdaj jih na SREDNJI ni nikjer manj kot brez rastja: Llogara 62 in 62, Portobelo 8 in 14, Tatev 9 in 9, stvari na Bikernieki 17 in 19; najbližje robu so 4 m. Višja števila (94, 29, 25) je dal stari `tests/lib/svet.js`, ki je datoteko proge naložil zadnjo.
+- **Primerjava:** `?vrste=0` pokaže staro obliko, `?podrast=0` samo staro podrast.
+- **Nova proga ali nova oblika:** podpis je `f<trikotniki>v<oglišča>` stare oblike (`mere` v `js/world-vrste.js`); vpiši ga z vrsto v `js/data/vrste.js`. Brez vpisa ostane stara oblika.
+- **Testi:** `props`, `propsHash` (trki), `floor` in `crowd` se ne spremenijo; prstni odtisi `world` (mreže, oglišča, skupine) se, zato je ob združitvi potreben nov golden.
