@@ -13,6 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const { GB, IChunks, TAU, box, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village in English and in Welsh, the country in both, the town and the harbour village by it, the
   // county in Welsh), the grandstands' names (def.stands) and the start line's
@@ -63,7 +64,7 @@
       const N = [Math.cos(a) * h, v, Math.sin(a) * h], C = [cx + N[0] * r * e, cy + v * up * e, cz + N[2] * r * e];
       const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (0.72 + 0.3 * v + (R() - 0.5) * 0.34), nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
       const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d0 = q * (0.75 + R() * 0.55), o0 = (R() - 0.6) * q * 0.7, tip = igl && !i, d = igl ? d0 * (tip ? 1.75 : 0.72) : d0, o = tip ? q * 0.75 : o0, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
-      const c = [0.8, 1, 1.2].map((f) => [col[0] * sh * f, col[1] * sh * f, col[2] * sh * f]);
+      const wm = 0.5 + 0.5 * Math.sin(k * 7.31 + n), c = [0, 1, 2].map((i) => { const y = clamp01((P[i][1] - cy) / up * 0.5 + 0.5), f = 0.62 + 0.85 * y + (i ? 0 : 0.5); return [col[0] * sh * f * (1 + 0.16 * wm + 0.1 * y), col[1] * sh * f, col[2] * sh * f * (1 - 0.14 * wm)]; });   // (»Videz, 11. krog«: each vertex by its height in the crown, the needles' tips lit, some sprays olive, others bluer; one flat tone to a spray before, which read as big dark triangles)
       g.triON(P[0], P[1], P[2], nn, nn, nn, inn, c[0], c[1], c[2]);
     }
   }
@@ -195,18 +196,18 @@
   // pit lane, the buildings, the stands
   function peBushGeo() {
     const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
-    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.17, 0.24, 0.12], R, false);
+    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.21, 0.27, 0.13], R, false);
     const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
     for (let k = 0; k < 34; k++) {
       const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
       const b0 = 0.055 + R() * 0.045, l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
-      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.18 * t, 0.25 * t, 0.12 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.42 * t, 0.86, cv), lerp(0.5 * t, 0.74, cv), lerp(0.25 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
-      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.21 * t, 0.27 * t, 0.12 * t], cv = (k % 3 ? 0.92 : 0.3) * sstep(-0.05, 0.42, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.5 * t, 1.0, cv), lerp(0.56 * t, 0.82, cv), lerp(0.26 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
+      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, k & 1 ? dk : [lerp(dk[0], 0.8, cv * 0.7), lerp(dk[1], 0.66, cv * 0.7), dk[2]], hi);
     }
     for (let k = 0; k < 17; k++) {
       const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = (0.02 + R() * 0.02) * (API.peJesen ? 0.6 : 1), a = R() * TAU, y = 0.9 + R() * 0.4;
       const [A, B, C] = [0, 1, 2].map((i) => { const h = a + i / 3 * TAU; return [m[0] + Math.cos(h) * r, m[1] - (Math.cos(h) * N[0] + Math.sin(h) * N[2]) * r, m[2] + Math.sin(h) * r]; });
-      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.02 * y, 0.84 * y, 0.12]));
+      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.12 * y, 0.92 * y, 0.12]));
     }
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -356,7 +357,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.98, 0.84, 0.83]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [1.16, 0.8, 0.7] : [1.14, 0.83, 0.86]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
@@ -382,7 +383,7 @@
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
         { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
-        { const fm = 0.55 * Math.max(nrLCf(x, z, 0), nrLCf(x, z, 2)), g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g * 1.1, fm); c[1] = lerp(c[1], g * 0.92, fm); c[2] = lerp(c[2], g * 1.05, fm); }   // (»Videz, 10. krog«: salt-bitten olive, was lime green in the sun)
+        { const fm = 0.8 * lerp(1, Math.max(nrLCf(x, z, 0), nrLCf(x, z, 2)), sstep(2, 10, dd)), g = (c[0] + c[1] + c[2]) / 3; const dr = (sstep(0.4, 0.68, P.n2(x * 1.4 - 210, z * 1.4 + 95) * 0.55 + P.n4(x * 1.2 + 31, z * 1.2) * 0.45) - 0.4) * sstep(5, 16, dd); c[0] = lerp(c[0], g * (1.26 + 0.2 * dr), fm); c[1] = lerp(c[1], g * (0.89 + 0.03 * dr), fm); c[2] = lerp(c[2], g * (1.02 + 0.06 * dr), fm); }   // (»Videz, 10. in 11. krog«: salt-bitten olive with drifts of straw (dr), from 5 m past the barrier on, so the thinned verge ribbons keep their count)
         c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });
@@ -527,8 +528,19 @@
   World.ext.pembrey = (scene, tex, opts) => {
     API.peJesen = !!opts && opts.season === 'autumn';
     if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
-    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peBoksi(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
+  // the pit lane and its apron (»Videz, 11. krog«) in the old tarmac of the links and the paddock (js/world-pembrey-obcestje.js asfaltTex), not in the road's own: the
+  // builder lays them in the road's material, their uv the place in the world / 8 m, which the road's never is. The same mesh, only its picture changes
+  function peBoksi(out, tex) {
+    const t = API.peAsfalt; API.peAsfalt = null; if (!t || !out.asphaltMat) return; let mt = null;
+    out.root.traverse((m) => {
+      if (!m.isMesh || m.material !== out.asphaltMat) return; const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; if (!P || !U) return;
+      for (let k = 0; k < P.count; k += 7) if (Math.abs(U.getX(k) - P.getX(k) / 8) > 0.01 || Math.abs(U.getY(k) + P.getZ(k) / 8) > 0.01) return;
+      for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * 8 / 3, U.getY(k) * 8 / 3);   // (3 m to the unit, as the links)
+      U.needsUpdate = true; if (!mt) { mt = out.asphaltMat.clone(); mt.map = t; mt.userData.wear = true; } m.material = mt;   // (wear: darker in the rain, with the links)
+    });
+  }
   // the kerbs' own texture (curbTex) is not known to the shared worn verge (js/world-prehod.js): it took the kerb itself for ground, with a lilac strip over most of its red and
   // blue, and, finding no kerbs, left room for one on both sides, a brown strip in the grass opposite each. So: the kerbs' material two-sided, which is never ground there,
   // and the same shape once more under the shared kerb texture, never drawn, for that file to read where the kerbs lie

@@ -136,7 +136,7 @@
   // tla: the three pictures, and the traps the builder has laid already (its sand) given theirs, the furrows along the lap, round its bends (uv: metres along the lap, metres beside it)
   function tla(o) {
     const { root, tex, out } = o, T = A.T, own = (t) => { if (out && out.ownTex) out.ownTex.push(t); return t; };
-    const pesek = own(pesekTex()), asfalt = own(asfaltTex()), zemlja = own(zemljaTex()); asfalt.repeat.set(1 / 3, 1 / 3);   // (the links' and roads' uv: 3 m to the unit)
+    const pesek = own(pesekTex()), asfalt = own(asfaltTex()), zemlja = own(zemljaTex()); asfalt.repeat.set(1 / 3, 1 / 3); A.peAsfalt = asfalt;   // (the links' and roads' uv: 3 m to the unit)
     const done = new Set(), mats = new Set();
     root.traverse(m => { if (!m.isMesh || !m.material || m.material.map !== tex.sand) return; mats.add(m.material);
       const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; if (!P || !U || done.has(U)) return; done.add(U);
