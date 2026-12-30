@@ -5695,7 +5695,7 @@ const Render = (function () {
     if (!world.cull) return;
     const cx = camera.position.x, cz = camera.position.z, cast1 = castOn();   // (SREDNJA and VISOKA: the casting ones too, castCut)
     if (detailDist === Infinity) {   // (VISOKA: nothing hidden for its distance, only what is not in this frame's view)
-      if (!dbg.allCast) for (const c of world.cull) { const m = c.m; if (m.visible && m.userData.vb && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }
+      if (!dbg.allCast) for (const c of world.cull) { const m = c.m; if (m.visible && m.userData.vb && m.frustumCulled && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }
       return; }
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
       if (m.visible && m.userData.vb && (!m.castShadow || cast1) && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
