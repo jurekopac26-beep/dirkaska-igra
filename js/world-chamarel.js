@@ -13,7 +13,7 @@
   const API = World.api;
   const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, ico, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); PP = shapes = shapesOf = null; });   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)
 
   /* ---- the look: the south-west of Mauritius in the dry season's end (Sentinel-2, 4 September 2025): the dense, dark-green forest of the
      slopes, the brighter green of the cane and the grass round the village, the red-brown volcanic earth in the banks and the cuttings, dark
