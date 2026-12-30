@@ -168,7 +168,7 @@
   }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function pkTreeline(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }   // ~45 % of the climb, ragged
-  const SNE = [0.3, 0.1, 0.83, 0.12, 0.16];   // the snow fields' edge (pkCol): how far the 9 m and the 60 m noise push it, the middle and the half width of its band (it was 0, 0, 0.76, 0.04: as much snow, +1.1 %); krog 16: the last, how much more of it lies towards the summit (it was 0.36: closed sheets; Sentinel-2 sees scattered patches there)
+  const SNE = [0.3, 0.1, 0.91, 0.12, 0.09];   // the snow fields' edge (pkCol): how far the 9 m and the 60 m noise push it, the middle and the half width of its band (it was 0, 0, 0.76, 0.04: as much snow, +1.1 %); krog 16: the last, how much more of it lies towards the summit (it was 0.36: closed sheets; Sentinel-2 sees scattered patches there; krog 17: 0.83, 0.16 before: about 4 % of the ground above 4000 m, 8-60 m from the road, it was 16)
   function pkCol(x, z, h, ny, dd, plants) {   // ground colour: forest floor (rust needle litter in patches), then pinkish granite gravel with olive grass and green-brown tundra, bare granite on steep slopes,
     // snow fields near the top (old snow lying on in the hollows, dirty wind-packed edges)
     const P = PK, m = P.n3(x, z), tl = pkTreeline(x, z), tun = sstep(tl - 14, tl + 22, h), n5 = P.n5 || (P.n5 = valueNoise2(9431, 9)), n6 = P.n6 || (P.n6 = valueNoise2(9432, 34)), q = n5(x, z), q2 = n6(x, z);
@@ -194,8 +194,8 @@
     if (h > 322) { const sn = sstep(330, 445, h), ne = P.n4((x * 0.8 + z * 0.6) * 0.42 + 50, (z * 0.8 - x * 0.6) * 1.5) + (q - 0.5) * SNE[0] + (m - 0.5) * SNE[1];   // (the edge of a snow field: ragged, from the 9 m and 60 m noise, and soft, fading over ~3 cells of the mesh; it was a straight line across them; krog 13: the fields lie in long drifts across the wind, 3.5 times as long as wide, not in round sheets: the same noise, so as much snow)
       let c = h > 330 ? sstep(SNE[2] - SNE[3] - SNE[4] * sn, SNE[2] + SNE[3] - SNE[4] * sn, ne) : 0;
       const cv = (pkGround(x + 8, z) + pkGround(x - 8, z) + pkGround(x, z + 8) + pkGround(x, z - 8)) / 4 - h;   // > 0 in a hollow
-      c = Math.max(c, sstep(0.4, 1.5, cv) * sstep(322, 365, h) * sstep(0.5, 0.72, q) * sstep(3, 9, dd));   // (krog 16: patches melting out of the hollows, not the whole hollow full)
-      c = Math.max(c, sstep(350, 380, h) * sstep(1.2, 4, dd) * sstep(11, 6, dd) * sstep(0.56, 0.7, P.n4(x * 0.8 + 17, z * 0.8 - 9)));   // (krog 14: the banks the plough left beside the road near the top, broken by bare stretches)
+      c = Math.max(c, sstep(0.8, 1.9, cv) * sstep(322, 365, h) * sstep(0.57, 0.79, q) * sstep(3, 9, dd));   // (krog 16: patches melting out of the hollows, not the whole hollow full)
+      c = Math.max(c, sstep(350, 380, h) * sstep(1.2, 4, dd) * sstep(11, 6, dd) * sstep(0.64, 0.78, P.n4(x * 0.8 + 17, z * 0.8 - 9)));   // (krog 14: the banks the plough left beside the road near the top, broken by bare stretches)
       c *= 1 - st * 0.7; sne = c;
       { const L = PK_LEPO; r = lerp(r, L ? 1.05 : 1.04, c); g = lerp(g, L ? 1.02 : 1.06, c); b = lerp(b, L ? 1.05 : 1.12, c); }   // (PK_LEPO: the snow white; the sky's light turns it blue by itself)
      
