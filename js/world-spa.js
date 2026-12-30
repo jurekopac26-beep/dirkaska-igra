@@ -160,6 +160,118 @@
     return out.propStats = roadsideProps(out.props, { exits: 12, apexes: 4, wallEdge: [2.2, 3.0], stacks: [5, 7], rows2: 0.3, floor: out.propFloor, skip });
   }
 
+  /* ---- fewer draw calls (round 15; the look stays as it is, every triangle is where it was) ---- */
+  // a wood's chunk with only a few trees goes into the nearest one of its kind: one draw and one shadow draw less. (gone: its names are still drawn, IChunks)
+  function spaSkupineDreves(t) {
+    const FEW = 25, R = 130, sr = new Map(), mid = (L) => { let x = 0, z = 0; for (let k = 0; k < L.length; k += 9) { x += L[k]; z += L[k + 2]; } const n = L.length / 9; return [x / n, z / n]; };
+    const reach = (A, B) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const L of [A, B]) for (let k = 0; k < L.length; k += 9) { x0 = Math.min(x0, L[k]); x1 = Math.max(x1, L[k]); z0 = Math.min(z0, L[k + 2]); z1 = Math.max(z1, L[k + 2]); } return Math.hypot(x1 - x0, z1 - z0) / 2; };
+    for (const [k, L] of t.map) sr.set(k, mid(L));
+    for (const k of [...t.map.keys()].sort((a, b) => t.map.get(a).length - t.map.get(b).length)) {
+      const L = t.map.get(k); if (L.length / 9 >= FEW) continue;
+      let best = null, bd = Infinity; const m = sr.get(k);
+      for (const [q, M] of t.map) { if (q === k) continue; const n = sr.get(q), d = Math.hypot(n[0] - m[0], n[1] - m[1]); if (d < bd && d < 2 * R && reach(L, M) <= R) { bd = d; best = q; } }
+      if (!best) continue;
+      const M = t.map.get(best); for (const v of L) M.push(v); sr.set(best, mid(M)); t.map.delete(k); (t.gone || (t.gone = new Set())).add(k);
+    }
+  }
+  // the trees' shadow copies (M: each with its trees' mesh, by out.shadowLo's pairs) of neighbouring chunks, whatever the kind, in one mesh: a few faces a tree, but each chunk was a draw of its own.
+  // A copy takes the shape of the first chunk's, narrowed or widened to its own kind
+  function spaSenceDreves(out, root, M) {
+    const FEWT = 90, R = 150, own = World.api.ownRnd;
+    const zdruzi = (L) => {
+      const P = L.filter(([m]) => M.has(m)), G = [], wide = (g) => { const p = g.attributes.position; let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getZ(k))); return r; };
+      for (const p of P.sort((a, b) => b[0].count - a[0].count)) {
+        const m = p[0], r = m.geometry.boundingSphere.radius; let best = null, bd = Infinity;
+        for (const g of G) { if (g.n + m.count > FEWT) continue; const d = Math.hypot(g.x - m.position.x, g.z - m.position.z), q = Math.max(g.r, d + r); if (q <= Math.max(R, g.r) && d < bd) { bd = d; best = g; } }
+        if (best) { best.l.push(p); best.n += m.count; best.r = Math.max(best.r, bd + r); } else G.push({ l: [p], n: m.count, x: m.position.x, z: m.position.z, r });
+      }
+      const m4 = new THREE.Matrix4(), t = new THREE.Matrix4(), s = new THREE.Matrix4();
+      for (const g of G) {
+        if (g.l.length < 2) continue;
+        const [m0] = g.l[0], w0 = wide(m0.geometry), geo = own(() => new THREE.BufferGeometry()); geo.setAttribute('position', m0.geometry.attributes.position); geo.setIndex(m0.geometry.index);
+        const sm = own(() => new THREE.InstancedMesh(geo, m0.material, g.n)), vbw = [], B = new THREE.Box3(); let k = 0;
+        for (const [m, of] of g.l) {
+          of.updateWorldMatrix(true, false); for (const b of of.userData.vb) { const q = b.clone().applyMatrix4(of.matrixWorld); vbw.push(q); B.union(q); }
+          const w = wide(m.geometry) / w0; s.makeScale(w, 1, w); t.makeTranslation(m.position.x - m0.position.x, 0, m.position.z - m0.position.z);
+          for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); sm.setMatrixAt(k++, m4.premultiply(t).multiply(s)); }
+          root.remove(m); L.splice(L.findIndex(q => q[0] === m), 1);
+        }
+        geo.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); geo.boundingSphere.center.sub(m0.position);
+        sm.position.copy(m0.position); sm.updateMatrix(); sm.matrixAutoUpdate = false; sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; root.add(sm);
+        const O = g.l.map(p => p[1]); for (const o of O) L.push([sm, o]);   // (each tree mesh keeps its copy, or js/render-senca.js would let it cast itself; the last entry decides)
+        L.push([sm, { get visible() { return O.some(o => o.visible || o.userData.ov); }, userData: { vb: vbw, vbw } }]);
+      }
+    };
+    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) zdruzi(L); } });   // (World.finish hands the list out after this builder)
+  }
+  // the faces of a still mesh that turn their backs on every place a camera can be at (the road and 25 m to each side of it, up to 15 m over it): never drawn
+  // anyway (one-sided), so they go. Only what casts no shadow
+  function spaSkrite(m, T) {
+    const g = m.geometry, A = g.attributes, P = A.position && A.position.array, NC = T.px.length; if (m.castShadow || m.material.side !== THREE.FrontSide || !P || A.position.itemSize !== 3 || A.position.isInterleavedBufferAttribute || g.groups.length) return 0;
+    if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, C = [], step = 3;
+    for (let i = 0; i < NC; i += step) for (const q of [-25, 0, 25]) { const x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q; if (Math.hypot(Math.max(bb.min.x - x, x - bb.max.x, 0), Math.max(bb.min.z - z, z - bb.max.z, 0)) < 800) C.push(x, T.hy[i] - 0.5, z, x, T.hy[i] + 15, z); }
+    const ix = g.index ? g.index.array : null, cnt = ix ? ix.length : P.length / 3, keep = []; let last = 0;
+    for (let k = 0; k < cnt; k += 3) {
+      const a = (ix ? ix[k] : k) * 3, b = (ix ? ix[k + 1] : k + 1) * 3, c = (ix ? ix[k + 2] : k + 2) * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, d = nx * P[a] + ny * P[a + 1] + nz * P[a + 2]; let on = false;
+      for (let j = 0; j < C.length; j += 3) { const o = (last + j) % C.length; if (nx * C[o] + ny * C[o + 1] + nz * C[o + 2] > d) { on = true; last = o; break; } }   // (the place that saw the one before first)
+      if (on) keep.push(k);
+    }
+    const gone = cnt - keep.length * 3; if (!gone) return 0;
+    if (ix) { const I = new ix.constructor(keep.length * 3); keep.forEach((k, j) => { for (let e = 0; e < 3; e++) I[j * 3 + e] = ix[k + e]; }); g.setIndex(new THREE.BufferAttribute(I, 1)); return gone; }
+    for (const n in A) { const q = A[n], w = q.itemSize * 3, arr = new q.array.constructor(keep.length * w); keep.forEach((k, j) => arr.set(q.array.subarray(k * q.itemSize, k * q.itemSize + w), j * w)); g.setAttribute(n, new THREE.BufferAttribute(arr, q.itemSize, q.normalized)); }
+    return gone;
+  }
+  // a long still mesh in n pieces along its longer side, the same corners in all: what is out of the picture is not drawn
+  function spaRazrezi(m, n) {
+    const g = m.geometry, P = g.attributes.position, ix = g.index ? g.index.array : null, cnt = ix ? ix.length : P.count, at = (k) => ix ? ix[k] : k, B = new THREE.Box3().setFromBufferAttribute(P), x = B.max.x - B.min.x > B.max.z - B.min.z;
+    const lo = x ? B.min.x : B.min.z, w = (x ? B.max.x : B.max.z) - lo, get = x ? (i) => P.getX(i) : (i) => P.getZ(i), L = Array.from({ length: n }, () => []);
+    for (let k = 0; k < cnt; k += 3) { const a = at(k), b = at(k + 1), c = at(k + 2); L[Math.min(n - 1, Math.floor(((get(a) + get(b) + get(c)) / 3 - lo) / w * n))].push(a, b, c); }
+    const v = new THREE.Vector3(), rnd = Math.random; let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
+    try {
+      L.filter(I => I.length).forEach((I, j) => {
+        const q = new THREE.BufferGeometry(), b = new THREE.Box3(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(I);
+        for (const i of I) b.expandByPoint(v.fromBufferAttribute(P, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+        if (!j) { m.geometry = q; return; }
+        const t = new THREE.Mesh(q, m.material); t.castShadow = m.castShadow; t.receiveShadow = m.receiveShadow; t.matrixAutoUpdate = false; m.parent.add(t);
+      });
+    } finally { Math.random = rnd; }
+  }
+  // small still meshes of one material, near one another, in one mesh (those with a shadow more: each is two draws). Not the road (cesta), what is moved, named, marked or kept by out, and nothing see-through
+  // (drawn in its order). to: only the first so many of the group's
+  function spaZdruzi(group, out, cesta, to) {
+    const VMAX = 4500, VS = 7500, RMAX = 170, FEWV = 1800, RFEW = 300, kept = new Set(Object.values(out)), G = new Map(), nal = THREE.Object3D.prototype.onBeforeRender, I = new THREE.Matrix4();
+    for (const m of group.children.slice(0, to)) {
+      if (!m.isMesh || m.isInstancedMesh || m.name || !m.visible || kept.has(m) || Array.isArray(m.material) || m.material.transparent || m.children.length || m.renderOrder || Object.keys(m.userData).length || m.onBeforeRender !== nal || m.customDepthMaterial) continue;
+      m.updateMatrix(); const g = m.geometry, p = g.attributes.position; if (!m.matrix.equals(I) || !p || g.groups.length || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute)) continue;
+      const n = g.index ? g.index.count : p.count; if (n > (m.castShadow ? VS : VMAX) || p.count > 3 * n || m.material === cesta && n === 4608) continue;   // (4608: a whole piece of the road)
+      const key = m.material.uuid + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + !!g.index + Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].array.constructor.name + g.attributes[a].normalized).join();
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (!G.has(key)) G.set(key, []); G.get(key).push({ max: m.castShadow ? VS : VMAX, l: [m], n, b: g.boundingBox.clone() });
+    }
+    const v = new THREE.Vector3(), rnd = Math.random; let s = 1, fewer = 0;
+    for (const L of G.values()) {
+      for (;;) {   // (the pair with the smallest box first)
+        let bi = -1, bj = -1, br = RFEW;
+        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { if (L[i].n + L[j].n > L[i].max) continue; const r = L[i].b.clone().union(L[j].b).getSize(v).length() / 2; if (r < br && (r < RMAX || L[i].n + L[j].n < FEWV)) { br = r; bi = i; bj = j; } }
+        if (bi < 0) break;
+        const [q] = L.splice(bj, 1); L[bi].l.push(...q.l); L[bi].n += q.n; L[bi].b.union(q.b);
+      }
+      for (const { l } of L) {
+        if (l.length < 2) continue;
+        Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;   // (their names from numbers of their own: the seeded race draws what it drew)
+        try {
+          const g = new THREE.BufferGeometry(), g0 = l[0].geometry, nv = l.reduce((a, m) => a + m.geometry.attributes.position.count, 0);
+          for (const a in g0.attributes) { const A = g0.attributes[a], arr = new A.array.constructor(nv * A.itemSize); let o = 0; for (const m of l) { const q = m.geometry.attributes[a]; arr.set(q.array.subarray(0, q.count * q.itemSize), o); o += q.count * q.itemSize; } g.setAttribute(a, new THREE.BufferAttribute(arr, A.itemSize, A.normalized)); }
+          if (g0.index) { const ix = new (nv > 65535 ? Uint32Array : Uint16Array)(l.reduce((a, m) => a + m.geometry.index.count, 0)); let o = 0, b = 0; for (const m of l) { const q = m.geometry.index; for (let k = 0; k < q.count; k++) ix[o++] = q.array[k] + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(ix, 1)); }
+          g.computeBoundingSphere(); const m = new THREE.Mesh(g, l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.matrixAutoUpdate = false;
+          group.children[group.children.indexOf(l[0])] = m; m.parent = group; l[0].parent = null;   // (in the place of the first one: the order of drawing stays)
+          for (const q of l.slice(1)) { group.remove(q); } for (const q of l) q.geometry.dispose(); fewer += l.length - 1;
+        } finally { Math.random = rnd; }
+      }
+    }
+    return fewer;
+  }
   function buildSpa(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def, L = T.len;
     const root = new THREE.Group(); scene.add(root);
@@ -212,7 +324,7 @@
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
-      const hay = sstep(0.58, 0.74, P.n5(x, z)) * 0.8; r += hay * 0.24; g += hay * 0.06; b -= hay * 0.12;   // a few hay meadows
+      const hay = sstep(0.54, 0.62, P.n5(x, z)) * (0.75 + 0.5 * q); r += hay * 0.34 - 0.05; g += hay * 0.1 - 0.012; b -= hay * 0.08 - 0.012;   // the hay meadows, in ripe grass: straw over the green, with an edge where the mown pasture begins (mountain hay meadows, habitat 6520, are listed for the valley of the Eau Rouge); the rest a little greener, so that the mean stays Sentinel-2's (below)
       const lu = sstep(0.55, 0.8, P.n2(x, z)) * 0.6; r -= lu * 0.22; g -= lu * 0.12; b -= lu * 0.08;   // lush, darker patches
       const rb = sstep(0.02, 0.2, fo) * sstep(0.85, 0.5, fo) * (0.6 + 0.4 * sstep(0.35, 0.65, q)); r = lerp(r, 1.14, rb); g = lerp(g, 0.88, rb); b = lerp(b, 0.7, rb);   // the wood's edge: tall, dry grass and bracken nobody mows
       const kd = fo > 0.5 ? comp(x, z).kind : -1, av = gMat.map.avgCol, tlo = kd === 3 ? [0.285, 0.27, 0.155] : [0.215, 0.215, 0.125], ton = 0.84 + m * 0.3;   // the forest floor's own colour, in the grass picture's terms (multiplied over the green it came out olive): the measured grass colour, World.rastje.barve below, still lays about 1.18 on the red and 0.96 on the green: with less red here it does not come out brick red; needles under the spruce, last year's leaves under the beech
@@ -686,7 +798,10 @@
         const n = nrNear(bx, bz), i = n.i >= 0 ? n.i : T.nearestIdx(bx, bz), fa = ((T.px[i] - bx) * -sa + (T.pz[i] - bz) * ca) > 0 ? 1 : -1;   // +1: the lane side is the local +b side
         const hh = H || 9.2, fb = fa * (Wb / 2 + 0.05), fx = bx - sa * fb, fz = bz + ca * fb;
         box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, [0.88, 0.89, 0.9], [0.6, 0.61, 0.64]);
-        for (let a = -Lb / 2 + 2.3; a < Lb / 2 - 1.8; a += 4.6) box(g, fx + ca * a, y0, fz + sa * a, 3.6, 3.7, 0.14, ang, [0.16, 0.17, 0.2], null, true);   // garage openings
+        for (let a = -Lb / 2 + 2.3, k = 0; a < Lb / 2 - 1.8; a += 4.6, k++) {   // the garages: most with their roller door down (light grey, each its own tone), every third one open a good half (an estimate: no public source gives their colour)
+          const gx = fx + ca * a, gz = fz + sa * a, odp = (k + Math.round(Math.abs(bx))) % 3 === 0, t = 0.7 + crH(k, Math.round(bz), 91) * 0.1, vr = [t, t * 1.01, t * 1.03];
+          if (odp) { box(g, gx, y0, gz, 3.6, 2.4, 0.14, ang, [0.3, 0.31, 0.33], null, true); box(g, gx, y0 + 2.4, gz, 3.6, 1.3, 0.2, ang, vr, null, true); }
+          else { box(g, gx, y0, gz, 3.6, 0.22, 0.2, ang, [0.42, 0.43, 0.45], null, true); box(g, gx, y0 + 0.22, gz, 3.6, 3.48, 0.14, ang, vr, null, true); } }
         box(g, fx, y0 + 5.0, fz, Lb - 0.5, 2.8, 0.14, ang, [0.22, 0.3, 0.4], [0.3, 0.37, 0.46], true);   // the glass front of the first floor
         box(g, bx, y0 + hh, bz, Lb + 0.3, 0.35, Wb + 0.3, ang, [0.72, 0.73, 0.75], [0.66, 0.67, 0.7]);   // roof edge
         krovP(g, bx, y0 + hh + 0.37, bz, Lb - 0.5, Wb - 0.5, ang, STREHA3);
@@ -719,7 +834,7 @@
 
     /* ---- the pit lane right of the pit straight, the crews' boxes and the pit building's garages (on the road's height) ---- */
     if (def.pit) { const prej = root.children.length; pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y: (s) => T.elevAt(s).y, spa: true, lightGarages: true });
-      for (const m of root.children.slice(prej)) if (m.material === aMat) toplo(m);
+      for (const m of root.children.slice(prej)) if (m.material === aMat) toplo(m); else if (m.isMesh && !m.material.map && m.geometry.attributes.position.count > 9000) { spaSkrite(m, T); spaRazrezi(m, 3); }
       // (where the pit lane meets the lanes out of and into the circuit: asphalt a hair under both, else the grass shows as a thin green line through the seam)
       { const gz = new GB(true); for (const d of [def.pit[1], def.pit[2]]) { const p = T.pitAt(sStart + d + (d < 0 ? 1 : -1)); if (!p) continue;
           for (let q = d - 3; q < d + 3; q += 1.5) { const at = (e, o) => { const s = sStart + e, i = T.idx(s); return [T.px[i] + T.nx[i] * o * p.sd, T.hy[i] + 0.012, T.pz[i] + T.nz[i] * o * p.sd]; }, A = at(q, p.o - 3.45), B = at(q, p.o + 3.45), C = at(q + 1.5, p.o + 3.45), D = at(q + 1.5, p.o - 3.45), uv = (e) => [e[0] / 8, -e[2] / 8];
@@ -1092,12 +1207,15 @@
     if (World.rastje) out.rastje = World.rastje.barve(def, { tla: gMat, drevesa: tMat, chunks: tk.concat(tf), trava: { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol,
       x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT } });   // (Realizem G0: the measured colours, js/world-rastje.js)
     if (out.rastje && out.rastje.drevesa) for (const t of tk) { const m = out.rastje.drevesa, a = t.base.attributes.color, q = a.array; for (let k = 0; k < q.length; k += a.itemSize) if (q[k + 1] <= q[k]) for (let e = 0; e < 3; e++) q[k + e] /= m[e]; a.needsUpdate = true; }   // (the measured colour is the leaves': the bark keeps its own, not a pink one)
+    for (const t of tk) spaSkupineDreves(t);
+    const senceDr = new Set();
     for (const t of tk) {   // (their shadows from the coarse copy on every tier, fewer vertices; drawn in to three quarters of its width: inside the crown, so it does not put the tree's own sunny side in the shade)
-      const n0 = root.children.length; t.addTo(root, true, true);
+      const n0 = root.children.length; t.addTo(root, true, true); for (const m of root.children.slice(n0)) if (!m.visible && m.castShadow) senceDr.add(m);
       const sm = root.children.slice(n0).find(m => !m.visible && m.castShadow), sp = sm && sm.geometry.attributes.position; if (!sp || sp.array === t.base.attributes.position.array) continue;
       for (let k = 0; k < sp.count; k++) sp.setXYZ(k, sp.getX(k) * 0.74, sp.getY(k), sp.getZ(k) * 0.74); sp.needsUpdate = true;
     }
     for (const t of tf) t.addTo(root, false);
+    spaSenceDreves(out, root, senceDr);
 
     /* ---- terrain tiles and the grass verges inside the barriers (256 m chunks), coloured now; the verge in one mown green (the map and the
        sources have no mower's bands, so none are drawn) ---- */
@@ -1152,13 +1270,15 @@
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    const nScen = sceneryGroup.children.length;   // (the builder's own chunks: spaZdruzi)
     if (HS) HS.addTo(sceneryGroup);
     if (OK) { const prej = sceneryGroup.children.length; OK.addTo(sceneryGroup, tex); for (const m of sceneryGroup.children.slice(prej)) if (m.isMesh && m.material.map === tex.asphalt) sivo(m); }
-    { const dodaj = root.add; root.add = function (...l) { for (const m of l) if (m.isMesh && !m.name && m.material.map === tex.asphalt && m.geometry.attributes.color) { const c = m.geometry.attributes.color; if (Math.abs(c.getX(0) - 0.9) + Math.abs(c.getZ(0) - 0.92) < 0.01 || Math.abs(c.getX(0) - 1.16) + Math.abs(c.getZ(0) - 1.1) < 0.01) sivo(m); } return dodaj.apply(this, l); }; }   // (yardWorld lays the service roads after this builder)
+    { const dodaj = root.add; root.add = function (...l) { for (const m of l) if (m.isMesh && m.name === 'standSteps') spaSkrite(m, T); else if (m.isMesh && !m.name && m.material.map === tex.asphalt && m.geometry.attributes.color) { const c = m.geometry.attributes.color; if (Math.abs(c.getX(0) - 0.9) + Math.abs(c.getZ(0) - 0.92) < 0.01 || Math.abs(c.getX(0) - 1.16) + Math.abs(c.getZ(0) - 1.1) < 0.01) sivo(m); } return dodaj.apply(this, l); }; }   // (yardWorld lays the service roads after this builder)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
     fenceC.addTo(root, fMat, false, true);
+    spaZdruzi(root, out, aMat); spaZdruzi(sceneryGroup, out, null, nScen);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;
