@@ -1340,6 +1340,7 @@
       const k = [t.uuid, m.renderOrder, m.receiveShadow, Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].normalized + g.attributes[a].array.constructor.name)].join(); let L = by.get(k); if (!L) by.set(k, L = []); L.push(m);
     });
     for (const L of by.values()) if (L.length > 1 && new Set(L.map(m => m.geometry)).size === L.length && new Set(L.map(m => m.geometry.attributes.position)).size === L.length) S.push(skSkupina(L, root));
+    const w = Render.world, Z = new Set(S.flatMap(s => s.K.map(p => p.m))); if (w && w.still) w.still = w.still.filter(e => !Z.has(e.m));   // (js/render.js, stillList: its entry kept each piece's old points in memory; it passes over a mesh with other points than listed)
     return S;
   }
   function skEkipe(root) {
