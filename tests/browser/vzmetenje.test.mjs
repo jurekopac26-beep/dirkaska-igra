@@ -114,7 +114,7 @@ try {
   // the driving school: a free world with ground of its own (Track.free, surf2, ground2), nothing of this touches it
   {
     const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'kagerod' }, { width: 480, height: 270 });
-    await page.evaluate(() => window.__game.onAction('to-school')); await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+    await page.evaluate(() => window.__game.onAction('sola-go'));
     await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.free && ['intro', 'lights'].includes(g.phase); }, null, { timeout: 90000 });
     const r = await page.evaluate(() => {
       const g = window.__game, R = g.race, P = R.player, F = R.track.free, X = Render.ext, codes = new Set(); let moved = 0, laid = 0; g.sim(1, false, 0, 0, 0);

@@ -1,10 +1,10 @@
-// The career (Kariera) through the menus: started from the title screen (10 000 EUR, the LEV S in the garage, the money on the
-// title button); the car screen (a car in the garage, a car with its price and "Kupi", too little money); upgrades bought (their
+// The career (Kariera) through the menus: started from the menu's new-career window (the bridge; the window itself: kariera-takoj.test.mjs) with 10 000 coins
+// and the LEV S in the garage; the car screen (a car in the garage, a car with its price and "Kupi", too little money); upgrades bought (their
 // prices, the money taken, bought parts cannot be sold); a race on autopilot pays the prize (the place, the distance, the difficulty,
 // the fastest lap) on the results screen; a car bought with the money; a car not bought cannot race; the career off: the free game
-// again (every car, its own free upgrades), on again: the money and the garage kept; a career saved with the retired model at index 5
-// in its garage loads with the LEV S in its place (once, with its upgrades; both owned: the better level of each part), the garage
-// listing the LEV S once and never the retired model; the path of 1.0 (Kariera.pot): its view, a locked cup refused, a cup's last round
+// again (every car, its own free upgrades), started again from the menu: the money and the garage kept; a career saved with the retired model at index 5
+// in its garage loads with the LEV S in its place (once, with its upgrades; both owned: the better level of each part),
+// the LEV S once and never the retired model; the path of 1.0 (Kariera.pot): its view, a locked cup refused, a cup's last round
 // driven from the bridge (its place, its reward).
 //   node tests/browser/career.test.mjs
 import { serve, launch, openGame, startTrack, driveToResults, checker, PROGA } from './lib.mjs';
@@ -19,18 +19,12 @@ try {
   const cr = () => page.evaluate(() => { const c = window.__game.career; return c && { on: c.on, money: c.money, cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), races: c.races, wins: c.wins }; });
   const carIdx = (id) => page.evaluate((id) => Core.MODELS.findIndex(m => m.id === id), id);
 
-  // 1. the title screen, the career screen, the start
-  const b0 = await txt('btn-career');
-  await act('to-career'); await page.waitForTimeout(200);
-  const scr0 = await page.evaluate(() => ({ screen: window.__game.screen, toggle: document.getElementById('career-toggle').textContent, reset: document.getElementById('career-reset').classList.contains('off'), cars: document.querySelectorAll('#career-garage .gcar').length }));
-  await act('career-toggle'); await page.waitForTimeout(200);
-  const c1 = await cr(), scr1 = await page.evaluate(() => ({ toggle: document.getElementById('career-toggle').textContent, money: document.getElementById('career-money').textContent, own: [...document.querySelectorAll('#career-garage .gcar.own b')].map(b => b.textContent), car: window.__game.S.car }));
-  T.check('career: started from its screen with 10.000 coins and the LEV S (the car chosen), the title button shows the money',
-    b0 === 'Kariera' && scr0.screen === 'career' && scr0.toggle === 'Začni kariero' && scr0.reset && scr0.cars >= 6 && c1.on && c1.money === 10000 && c1.cars.join() === 'levs' && scr1.own.join() === 'LEV S' && scr1.money === '10.000 🪙' && scr1.toggle === 'Izklopi kariero' && scr1.car === await carIdx('levs'),
-    JSON.stringify({ b0, scr0, c1, scr1 }));
-  await act('to-title'); await page.waitForTimeout(200);
-  const b1 = await txt('btn-career');
-  T.check('the title button: "Kariera · 10.000 🪙"', b1 === 'Kariera · 10.000 🪙', b1);
+  // 1. the start, as the menu's window does it
+  const st0 = await page.evaluate(() => window.__game.karieraStanje());
+  const on1 = await page.evaluate(() => window.__game.karieraZacni(1)); await page.waitForTimeout(200);
+  const c1 = await cr(), s1 = await page.evaluate(() => ({ car: window.__game.S.car, state: window.__game.karieraStanje() }));
+  T.check('career: a new one asked for, started with 10.000 coins and the LEV S (the car chosen), then an open one',
+    st0 === 'nova' && on1 === true && c1.on && c1.money === 10000 && c1.cars.join() === 'levs' && s1.car === await carIdx('levs') && s1.state === 'odprta', JSON.stringify({ st0, on1, c1, s1 }));
 
   // 2. the car screen: the car in the garage; another one with its price, too little money
   await act('to-car'); await page.waitForTimeout(300);
@@ -81,35 +75,32 @@ try {
   T.check('the career kept in the browser', stored && stored.v === 1 && stored.money === 5000 && stored.cars.includes('levk') && stored.upg.levs.motor === 1, JSON.stringify(stored));
 
   // 6. the career off: the free game (every car, free upgrades of its own); on again: all kept
-  await act('to-title'); await page.waitForTimeout(150); await act('to-career'); await page.waitForTimeout(150); await act('career-toggle'); await page.waitForTimeout(150);
-  await act('to-title'); await page.waitForTimeout(150);
-  const b6 = await txt('btn-career');
+  await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.on = false; localStorage.setItem('tdgp-career', JSON.stringify(c)); });   // (switched off long ago, with the game's old switch)
+  await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
+  const st6 = await page.evaluate(() => ({ state: window.__game.karieraStanje(), kariera: window.__game.kariera() }));
   await act('to-car'); await page.waitForTimeout(200);
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'kaze') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } });
   const k6 = await car();
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'levs') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } g.onAction('to-upg'); await new Promise(r => setTimeout(r, 150)); });
   const u6 = await page.evaluate(() => [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent + (b.classList.contains('sel') ? '*' : '')).join(','));
-  T.check('career off: every car raced freely (no price), the free game\'s own upgrades (stock)', b6 === 'Kariera' && k6.act === 'to-track' && k6.cls.includes('off') && /Serijski\*/.test(u6) && !/🪙|€/.test(u6), JSON.stringify({ b6, k6, u6 }));
-  await act('upg-done'); await act('to-title'); await page.waitForTimeout(150); await act('to-career'); await page.waitForTimeout(150); await act('career-toggle'); await page.waitForTimeout(150);
+  T.check('career off: every car raced freely (no price), the free game\'s own upgrades (stock)', st6.state === 'odprta' && st6.kariera === null && k6.act === 'to-track' && k6.cls.includes('off') && /Serijski\*/.test(u6) && !/🪙|€/.test(u6), JSON.stringify({ st6, k6, u6 }));
+  await act('upg-done'); await act('to-title'); await page.waitForTimeout(150); await page.evaluate(() => window.__game.karieraZacni()); await page.waitForTimeout(150);
   const c7 = await cr();
   T.check('career on again: the money, the garage and the upgrades kept', c7.on && c7.money === 5000 && c7.cars.join() === 'levs,levk' && c7.upg.levs.motor === 1, JSON.stringify(c7));
 
   // 7. a career saved by an older build with the retired model at index 5 in the garage (bought, upgraded): it loads with the LEV S in
-  //    its place, its upgrades kept; one with both: the LEV S once, the better level of each part; the garage lists the LEV S once
+  //    its place, its upgrades kept; one with both: the LEV S once, the better level of each part
   const reload = async (saved) => {
     await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), saved); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
-    await act('to-career'); await page.waitForTimeout(200);
-    return page.evaluate(() => { const c = window.__game.career, cars = [...document.querySelectorAll('#career-garage .gcar')];
-      return { cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), money: c.money, lev: cars.filter(e => e.querySelector('b').textContent === 'LEV S').map(e => e.classList.contains('own')), n: cars.length,
-        all: Core.MODELS.filter(m => !m.retired).length }; });
+    return page.evaluate(() => { const c = window.__game.career; return { cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), money: c.money }; });
   };
   const U = (motor, gume, zavore, aero) => ({ motor, gume, zavore, aero });
   const m1 = await reload({ v: 1, on: true, money: 1234, earned: 0, races: 0, wins: 0, cars: ['kaze', 'p206'], upg: { kaze: U(1, 0, 0, 0), p206: U(2, 1, 0, 3) } });
-  T.check('a saved career owning the retired model: the LEV S in its place, its upgrades kept (Motor 2, Gume 1, Aero 3), no trace of the old id; the garage lists the LEV S once (in it) and every car in use once',
-    m1.cars.join() === 'kaze,levs' && JSON.stringify(m1.upg.levs) === JSON.stringify(U(2, 1, 0, 3)) && !('p206' in m1.upg) && m1.upg.kaze.motor === 1 && m1.money === 1234 && m1.lev.join() === 'true' && m1.n === m1.all, JSON.stringify(m1));
+  T.check('a saved career owning the retired model: the LEV S in its place, its upgrades kept (Motor 2, Gume 1, Aero 3), no trace of the old id',
+    m1.cars.join() === 'kaze,levs' && JSON.stringify(m1.upg.levs) === JSON.stringify(U(2, 1, 0, 3)) && !('p206' in m1.upg) && m1.upg.kaze.motor === 1 && m1.money === 1234, JSON.stringify(m1));
   const m2 = await reload({ v: 1, on: true, money: 50, earned: 0, races: 0, wins: 0, cars: ['kaze', 'levs', 'p206'], upg: { kaze: U(0, 0, 0, 0), levs: U(1, 3, 0, 0), p206: U(2, 1, 2, 0) } });
   T.check('a saved career owning both the LEV S and the retired model: the LEV S once, the better level of each part (Motor 2, Gume 3, Zavore 2)',
-    m2.cars.join() === 'kaze,levs' && JSON.stringify(m2.upg.levs) === JSON.stringify(U(2, 3, 2, 0)) && !('p206' in m2.upg) && m2.lev.join() === 'true', JSON.stringify(m2));
+    m2.cars.join() === 'kaze,levs' && JSON.stringify(m2.upg.levs) === JSON.stringify(U(2, 3, 2, 0)) && !('p206' in m2.upg), JSON.stringify(m2));
 
   // 8. the path of 1.0 (js/kariera.js; part B): the view (stage 1 open, stage 2 locked); a cup of stage 2 refused; the stage 1 circuit
   //    cup kept with all but its last round (the player first in each), continued from the bridge: its last track on the championship's

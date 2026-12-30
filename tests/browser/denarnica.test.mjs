@@ -78,13 +78,13 @@ try {
   await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
   await page.waitForTimeout(500);
   const lv = (id, part) => page.evaluate(([id, part]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); const b = document.querySelector('#upg-list .upg-seg[data-upg="' + part + '"] button.sel'); return b ? +b.dataset.lv : -1; }, [id, part]);
-  const m0 = await page.evaluate(() => ({ career: __game.S && document.getElementById('btn-career').textContent.replace(/\s+/g, ' ') }));
+  const m0 = await page.evaluate(() => ({ career: __game.career.money }));
   const pm = await lv('levs', 'motor');
   await lv('kaze', 'aero');
   await page.evaluate(() => document.querySelector('#upg-list .upg-seg[data-upg="aero"] button[data-lv="2"]').click());
   const c4 = await career();
-  T.check('the game: the career\'s 27.500 (Kariera · 27.500), the LEV S\'s engine at level 1 on its upgrade screen; the KAZE\'s aero level 2 bought there (its price taken)',
-    /27\.500/.test(m0.career) && pm === 1 && c4.upg.kaze.aero === 2 && c4.money < 27500 && c4.money > 0 && c4.cars.join() === 'levs,kaze', JSON.stringify({ m0, pm, c4 }));
+  T.check('the game: the career\'s 27.500, the LEV S\'s engine at level 1 on its upgrade screen; the KAZE\'s aero level 2 bought there (its price taken)',
+    m0.career === 27500 && pm === 1 && c4.upg.kaze.aero === 2 && c4.money < 27500 && c4.money > 0 && c4.cars.join() === 'levs,kaze', JSON.stringify({ m0, pm, c4 }));
 
   // 6. the garage again: the career's coins, the KAZE with the parts of aero level 2: a wing worth no more than was paid (B665)
   await garage();

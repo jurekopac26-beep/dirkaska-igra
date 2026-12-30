@@ -1,6 +1,6 @@
 /* Šola vožnje · vožnja skozi šolo (T1: ogrodje). One drive, no laps: the parking lot → the circuit → the town, on the hidden fictional
-   track 'sola' (js/tracks/sola.js, SOLA_DEF). Started from its own card on the existing »Šola vožnje« screen (#school-list, after the four
-   lessons); the exit (to-title) returns to the title screen and to the track that was there before.
+   track 'sola' (js/tracks/sola.js, SOLA_DEF). Started from the career's map (SCHOOL, js/kariera-atlas-zemljevid.js);
+   the exit (to-title, to-school) returns to that map, or to the title, and to the track that was there before.
 
    HIDDEN TRACK (def.hidden): SOLA_DEF is not in TRACK_DEFS, so it is on no list (menu, career, random choice, the tests' "all tracks", golden,
    the counts in docs). Sola.go puts it into Core.TRACKS for the drive only; Sola.drop takes it out again once the title's track is loaded back.
@@ -70,7 +70,6 @@
   let B = null, cur = null, back = null, mask = null;
   const ctx = { race: null, track: null, def: DEF, zone: null, t: 0, parts: byId, state: {} };
   const tr = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const each = (fn, ...a) => { for (const p of parts) if (typeof p[fn] === 'function') { try { p[fn](...a); } catch (e) { if (g.console) console.error('Sola.' + fn + ' (' + p.id + '):', e); } } };
 
   function add(del) {
@@ -195,13 +194,7 @@
     geom(T) { return buildMask(T); },   // (js/world-sola.js: the plate and the raster for the world's asphalt, without a drive)
     bodies(list) { if (Array.isArray(list)) bodies = bodies.concat(list); return bodies; },
     init(bridge) { B = bridge; },
-    card() {   // the card on the »Šola vožnje« screen (after the four lessons)
-      return '<div class="sola-card"><img class="sola-pic" src="assets/tracks/sola.webp" alt="" loading="lazy" decoding="async"><div class="sola-h"><b>' + esc(tr('Vožnja skozi šolo')) + '</b></div>' +
-        '<p>' + esc(tr('Zapelji skozi vse kroge do cilja: parkirišče, dirkališče in mesto.')) + '</p>' +
-        '<p class="sola-t">' + esc(tr('Parkirišče · steza · mesto')) + '</p>' +
-        '<button class="btn mini primary" data-act="sola-go">' + esc(tr('Začni')) + '</button></div>';
-    },
-    go(prevId) {   // the card's button: the hidden track into Core.TRACKS for this drive, then the drive
+    go(prevId) {   // the start (the map's SCHOOL, Ponovi): the hidden track into Core.TRACKS for this drive, then the drive
       if (!B || !DEF || typeof Core === 'undefined') return false;
       if (!Core.TRACKS.some((d) => d.id === DEF.id)) Core.TRACKS.push(DEF);
       if (!cur && prevId && prevId !== DEF.id) back = prevId;

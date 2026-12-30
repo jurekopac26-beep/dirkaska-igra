@@ -1,5 +1,5 @@
-// The rivals' characters in the game: the career's standing rival (not chosen yet on the career screen; after the first race the driver
-// just ahead of the player, with its character in words, on the results and the career screen); in the next race that driver's car
+// The rivals' characters in the game: the career's standing rival (none before the first race; after it the driver
+// just ahead of the player, with its character in words, on the results); in the next race that driver's car
 // carries its name, and at the line the head-to-head is counted. A duel (the commentator only, no words on the screen) and a mistake under pressure near the player on
 // the HUD.
 //   node tests/browser/rivals.test.mjs
@@ -14,9 +14,9 @@ try {
   await page.evaluate(() => { window.__msgs = []; new MutationObserver(() => { const t = document.getElementById('h-msg').textContent; if (t) window.__msgs.push(t); }).observe(document.getElementById('h-msg'), { childList: true, characterData: true, subtree: true }); });
 
   // 1. the career: no rival yet
-  await act('to-career'); await page.waitForTimeout(150); await act('career-toggle'); await page.waitForTimeout(150);
-  const r0 = await page.evaluate(() => document.getElementById('career-rival').textContent);
-  T.check('the career screen: the standing rival chosen after the first race', r0 === 'Stalni tekmec: izbran bo po prvi dirki v karieri.', r0);
+  await page.evaluate(() => window.__game.karieraZacni(1)); await page.waitForTimeout(150);
+  const r0 = await page.evaluate(() => window.__game.career.rival || null);
+  T.check('a new career: no standing rival before the first race', r0 === null, JSON.stringify(r0));
 
   // 2. the first race: the driver nearest ahead becomes the rival (one of the 19 every field has: a championship's too)
   await startTrack(page, PROGA);
@@ -27,9 +27,7 @@ try {
     return { sub: document.getElementById('res-sub').textContent, rival: g.career.rival, name: g.career.rival && Core.DRIVER_NAMES[g.career.rival.k], rows, me, want: rows.slice(0, me).reverse().find(ok) || rows.slice(me + 1).find(ok) }; });
   T.check('in a race every rival has its character; after the first race of the career the driver nearest ahead (of the first 19) is the standing rival (on the results, with its character)', chars.length === 21 &&
     f1.rival && f1.rival.me === 0 && f1.rival.him === 0 && f1.rival.k < 19 && f1.want === f1.name && new RegExp(f1.name.replace('.', '\\.') + ' \\((agresivna|previdna|uravnotežena) vožnja(, (popušča pod pritiskom|mirna kri))?\\) je zdaj tvoj stalni tekmec\\.').test(f1.sub), JSON.stringify({ f1, chars: chars.slice(0, 3) }));
-  await act('to-title'); await act('to-career'); await page.waitForTimeout(150);
-  const r1 = await page.evaluate(() => document.getElementById('career-rival').textContent);
-  T.check('the career screen: the rival, its character, the head-to-head (ti 0, tekmec 0)', r1.startsWith('Stalni tekmec: ' + f1.name + ' (') && r1.endsWith(' · ti 0, tekmec 0.'), r1);
+  await act('to-title'); await page.waitForTimeout(150);
 
   // 3. the next race: the rival's car carries its name; the duel and a mistake on the HUD; the head-to-head at the line
   await startTrack(page, PROGA);

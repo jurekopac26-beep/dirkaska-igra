@@ -1,6 +1,6 @@
 /* Šola vožnje · izid (T12): the results at the end of the drive: each task's points (T6's ctx.state.vodenje.opravljene; without it every part's tasks, score(ctx) → { pts, max, txt }),
    the total, the grade (1..5, as at school: the share of the points), the drive's time, the knocked posts, and two buttons: Ponovi (the
-   drive again: sola-go) and Nazaj (back to the »Šola vožnje« screen: to-school). Its own DOM (#sola-izid on body, css/sola.css).
+   drive again: sola-go) and Nazaj (back to the career's map: to-school). Its own DOM (#sola-izid on body, css/sola.css).
 
    When: Sola.over() calls each part's end(ctx) once the drive is over; this part has holds: true, so Sola shows no message and does not
    leave to the title by itself after 2.6 s (js/sola.js over): the player leaves by one of the buttons. A task's name on the list:

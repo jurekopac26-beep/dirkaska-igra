@@ -14,7 +14,7 @@
 //    the box and every button in it (40 px tall at least), nothing cut off or wider than it; on its side the row in the left column over the
 //    buttons, the box right.
 // 5. In English: Lap N, Swipe for all N laps →, the stop in English, Stops.
-// 6. P1A: a race's toast (a new achievement) is not shown while paused; it is held (still not there after its own time in the pause) and
+// 6. P1A: a race's toast is not shown while paused; it is held (still not there after its own time in the pause) and
 //    shown when the race goes on, for 1.5 s at least.
 // 7. A steady weather (dry all the race, rain all the race: Race.forecast is null): the row all the same, an icon for every lap after the one
 //    under way, all alike (the sun, rain), »Krog N« under each, no P and no words under it (nothing changes), the same swipe in a long race,
@@ -94,15 +94,15 @@ try {
       const wx = document.getElementById('pause-wx'), o = { p: wx.querySelectorAll('.pw-c > i').length, tip: !!wx.querySelector('.pf-tip'), B: window.__game.pauseInfo.wx.B }; P.ty.k = k0; window.__game.resume(); window.__game.pause(); document.getElementById('s-pause').style.display = ''; return o; });
     T.check('4B: already on the tyres for what comes: no P, no stop in words', s0.p === 0 && !s0.tip && s0.B == null, JSON.stringify(s0)); }
   // P1A: a race's toast while paused
-  { const t0 = await page.evaluate(() => { const g = window.__game; g.resume(); g.toast('Nov dosežek: Čist krog', 3000); const el = document.getElementById('toast'), a = el.classList.contains('show'); g.pause(); document.getElementById('s-pause').style.display = '';
+  { const t0 = await page.evaluate(() => { const g = window.__game; g.resume(); g.toast('Naslednji krog v bokse', 3000); const el = document.getElementById('toast'), a = el.classList.contains('show'); g.pause(); document.getElementById('s-pause').style.display = '';
       return { before: a, paused: el.classList.contains('show'), op: getComputedStyle(el).opacity, txt: el.textContent }; });
     await page.waitForTimeout(3600);
     const t1 = await page.evaluate(() => { const el = document.getElementById('toast'); return { show: el.classList.contains('show') }; });
     const t2 = await page.evaluate(() => { const g = window.__game, el = document.getElementById('toast'); g.resume(); const o = { show: el.classList.contains('show'), txt: el.textContent }; return o; });
     await page.waitForTimeout(1200);
     const t3 = await page.evaluate(() => { const g = window.__game, el = document.getElementById('toast'), o = { show: el.classList.contains('show') }; g.pause(); document.getElementById('s-pause').style.display = ''; return o; });
-    T.check('P1A: a race\'s toast (a new achievement) hidden while paused, held (still not there after its own 3 s), shown as the race goes on (still there 1.2 s later)',
-      t0.before && !t0.paused && !t1.show && t2.show && t2.txt === 'Nov dosežek: Čist krog' && t3.show, JSON.stringify({ t0, t1, t2, t3 }));
+    T.check('P1A: a race\'s toast hidden while paused, held (still not there after its own 3 s), shown as the race goes on (still there 1.2 s later)',
+      t0.before && !t0.paused && !t1.show && t2.show && t2.txt === 'Naslednji krog v bokse' && t3.show, JSON.stringify({ t0, t1, t2, t3 }));
     await page.evaluate(() => { const g = window.__game; g.resume(); document.getElementById('toast').classList.remove('show'); g.pause(); document.getElementById('s-pause').style.display = ''; }); }
   // the layouts with a few laps left
   for (const [w, h] of sizes) {

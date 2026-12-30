@@ -75,16 +75,14 @@ check('the difficulty: 4 (lahka … super težka), no pick in CIRCUIT any more (
   check('SCHOOL stage 1 (one at 4th, 0 %): CIRCUIT still locked, 1 task missing', !w.sola.krog && w.sola.manjka.krog.length === 1 && w.sola.manjka.krog[0].i === 0);
   c = K.solaZapis(c, 0, 3); c = K.solaZapis(c, 0, 1); c = K.solaZapis(c, 0, 2); w = K.view(c, P, ['mali']);
   check('SCHOOL stage 1 done: CIRCUIT open, OPEN ROADS not; the best kept (1st, then 2nd)', w.sola.krog && !w.sola.cesta && w.sola.naloge[0].best === 100);
-  check('the difficulty not offered before the first race', !w.tezavnost.ponudi && w.tezavnost.izbire.length === 4);
-  c = Object.assign({}, c, { races: 1 }); w = K.view(c, P, ['mali']);
-  check('the difficulty offered after SCHOOL stage 1 and the first race', w.tezavnost.ponudi);
+  c = Object.assign({}, c, { races: 1 });
   c = K.diffIzbran(c); w = K.view(c, P, ['mali']);
-  check('the difficulty picked once: not offered again', !w.tezavnost.ponudi && w.tezavnost.izbrana);
+  check('the difficulty is asked before the career (the menu\'s window for a new career): the pick is kept in the save, the map asks nothing', c.pot.diffIzbran && !w.tezavnost);
   for (const t of K.SOLA.filter(t => t.stopnja === 2)) c = K.solaZapis(c, t.i, 1);
   w = K.view(c, P, ['mali']);
   check('SCHOOL stage 2 done: OPEN ROADS open', w.sola.cesta && w.sola.manjka.cesta.length === 0);
   const m = K.migrate(Object.assign(JSON.parse(JSON.stringify(c)), { v: 2 }));
-  check('SCHOOL kept in the save (migrate), the pick too', K.view(m, P, ['mali']).sola.zvezdice === w.sola.zvezdice && !K.view(m, P, ['mali']).tezavnost.ponudi);
+  check('SCHOOL kept in the save (migrate), the pick too', K.view(m, P, ['mali']).sola.zvezdice === w.sola.zvezdice && !!m.pot.diffIzbran);
 }
 const am = R.pokali.find(c => c.id === 'k-america');
 v = K.view(car, P, ['mali'], { id: 'k-america', done: 2, diff: 3 }).krog;

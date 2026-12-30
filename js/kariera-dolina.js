@@ -192,7 +192,7 @@
     if (R && R.road) { const vis = 2 * CAM_D * Math.tan(FOV / 2 * D2R); R.ku = vis / CAM_SIN / R.road.zspan; R.kl = vis * (W / H) / 10; }   // (a drag: the ground follows the finger)
     if (R) { const t = el.querySelector('.dol-stars'); R.topZ = t ? t.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 34 : 100; }   // (the badges fade out under the head)
   }
-  function aim(e, oo) {   // (the circle it opens from and closes into: the career's strip)
+  function aim(e, oo) {   // (the circle it opens from and closes into: the title's CAREER)
     const f = oo && (typeof oo.from === 'function' ? oo.from() : oo.from), h = oo && oo.root, hb = h && (h.getBoundingClientRect ? h : h.host);
     const rr = (hb || e).getBoundingClientRect(), g = f && f.isConnected ? f.getBoundingClientRect() : null;
     if (g && g.width) { e.style.setProperty('--zx', (g.left + g.width / 2 - rr.left).toFixed(1) + 'px'); e.style.setProperty('--zy', (g.top + g.height / 2 - rr.top).toFixed(1) + 'px'); e.style.setProperty('--zr', (Math.min(g.width, g.height) / 2).toFixed(1) + 'px'); }
@@ -550,7 +550,7 @@
       if (e) e.remove();
     };
   }
-  // o: { root, view (MenuBridge.kariera(): its atlas), izid (the event just raced, or null), from (the strip it opens from), start(id) (true:
+  // o: { root, view (MenuBridge.kariera(): its atlas), izid (the event just raced, or null), from (the title's CAREER it opens from), start(id) (true:
   // started), close() (once, however it closes) }. False: not opened (no 3D, no atlas, or the build failed; nothing left behind)
   // the Atlas map (js/kariera-atlas-zemljevid.js, MenuAtlas; #1554): the career's top when its files are there; the valley stays for an
   // event's result (izid) and as the map's fallback (no AtlasSvet). One line: false, the valley as before

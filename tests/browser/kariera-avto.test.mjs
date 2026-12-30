@@ -15,7 +15,8 @@ try {
   await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs', 'kaze'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
   await page.reload(); await ready();
   const open = async () => {
-    await page.click('[data-act="kkrog"] >> visible=true');
+    await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas.root().querySelector('[data-cap="circuit"]'), null, { timeout: 30000 });
+    await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click());   // (CAREER opens the map: CIRCUIT there)
     await page.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.kv-card'), null, { timeout: 15000 });
     await page.waitForTimeout(800);
     return page.evaluate(() => [...document.getElementById('menu-host').shadowRoot.querySelectorAll('.kv-card')].map(c => ({ id: c.dataset.id,
@@ -67,7 +68,7 @@ try {
   const en = await page.evaluate(async () => {
     Lang.set('en'); window.MenuDolina = undefined;   // (the hub: the path without the valley, e.g. no WebGL)
     const rt = document.getElementById('menu-host').shadowRoot, b = document.createElement('button');
-    b.dataset.act = 'kpot'; rt.getElementById('mn').appendChild(b); b.click(); await new Promise(q => setTimeout(q, 500));
+    b.dataset.act = 'career'; rt.getElementById('mn').appendChild(b); b.click(); await new Promise(q => setTimeout(q, 500));
     return [...rt.querySelectorAll('.kp-leg, .kcc-avt')].map(e => e.textContent);
   });
   T.check('the class cups\' words of the cars in the English game', en.length > 1 && en.every(t => !/avt/i.test(t)), [...new Set(en)].join(' | '));

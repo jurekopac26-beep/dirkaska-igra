@@ -1,6 +1,6 @@
 // The driving physics changed in the pause menu (Nastavitve → Fizika vožnje: "Fizika velja od naslednje dirke"): the race under way keeps
 // the physics it started with, so its record and its ghost belong to that physics too (records.tracks 'jezero@cs', js/game.js recKey), and
-// the next race on the track goes to the new one's ('jezero@nova'). The driving school the same: a lesson's result under the physics it began with.
+// the next race on the track goes to the new one's ('jezero@nova').
 //   node tests/browser/fizika-rekord.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -25,12 +25,6 @@ try {
   const b = await drive();
   T.check('the next race: Nova, its best lap under Nova, Klasična\'s left alone', b.race === 'nova' && Math.abs(b['jezero@nova'] - b.best) < 0.01 && b['jezero@cs'] === a['jezero@cs'], JSON.stringify(b));
 
-  // the school's lesson (the drift, half a minute): begun in Nova, Klasična chosen on the way
-  await page.evaluate(() => { window.__game.onAction('to-school'); document.querySelector('#school-list [data-lesson="drift"], #school-list [data-id="drift"], #school-list [data-v="drift"]').click(); });
-  await page.waitForFunction(() => window.__game.school && window.__game.school.id === 'drift' && window.__game.phase === 'racing', null, { timeout: 120000 });
-  const d = await clickSet('cs');
-  const s = await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 90 && !(g.school && g.school.done); i++) g.sim(1, true); return { done: g.school && g.school.done, race: g.race.player.phys, keys: Object.keys(JSON.parse(localStorage.getItem('tdgp-school') || '{}')) }; });
-  T.check('a lesson begun in Nova, Klasična chosen in its pause: the result under Nova', d.race === 'nova' && s.done && s.race === 'nova' && s.keys.join() === 'drift@nova', JSON.stringify([d, s]));
   T.check('no errors on the page', !errors.length, errors.join(' | '));
 } finally { await browser.close(); srv.close(); }
 T.done();

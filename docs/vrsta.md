@@ -14,6 +14,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Pokali in kariera na izbranih progah (811) | jure.kopac26 | `kariera/pokali-brez-zamrznjenih-2912` | #2435 | V pregledu (29. 12.). |
 | Dirka brez uvoda | jure.kopac26 | `meni/brez-uvoda-2912` | brez PR | V pregledu (29. 12.). |
 | Promet kot v resnici (kolone) in tramvaj v Zürichu | jure.kopac26 | `promet/kolone-2912`, `proge/zurich-tramvaj-2912` | brez PR | V delu (29. 12.). |
+| Career takoj odpre zemljevid, prvič okno za novo kariero; brez podmenija, prvenstev, stare šole in dosežkov (uporabnik 30. 12.) | jure.kopac26 | `kariera/takoj-zemljevid-3012` | brez PR | Končano (30. 12.), nad #2454; PR odpre koordinacija. |
 | Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (24. 12.). Misija 10 je z #2295 na progi Tatev, na `main`. |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |

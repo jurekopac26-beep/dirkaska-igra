@@ -659,8 +659,6 @@
       krog: krogView(p, P, own, tek, wx),
       cesta: krogView(p, P, own, tek, wx, 'open'),
       sola: solaView(p),
-      // the difficulty picked once (17. 12.): offered after SCHOOL's stage 1 and the first race, until picked
-      tezavnost: { izbrana: !!p.diffIzbran, ponudi: !p.diffIzbran && solaView(p).krog && num(c.races) >= 1, izbire: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)) },
     };
   }
 

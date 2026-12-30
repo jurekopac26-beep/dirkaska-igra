@@ -1,7 +1,7 @@
 // Šola vožnje T12 (the HUD, the map, the results): the drive's own HUD (js/sola/hud.js, css/sola.css) shows in the school's drive and
 // goes on its exit; a normal race (the test circuit) has no school element. A mock part (8 tasks with their points, the state ctx.state.vodenje /
 // stebricki / dirka) stands for T6, T8 and T10. The map draws the path and the player (its red arrow); the results (js/sola/izid.js) show
-// the 8 tasks' points, the total and the grade; Nazaj goes to the Šola vožnje screen, Ponovi starts the drive again.
+// the 8 tasks' points, the total and the grade; Nazaj goes to the career's map or the title, Ponovi starts the drive again.
 //   node tests/browser/sola-hud.test.mjs
 import { serve, launch, openGame, startTrack, simulate, checker, PROGA } from './lib.mjs';
 
@@ -38,13 +38,6 @@ try {
   });
 
   // 3. the school's drive: the HUD with the task, the chips, the race bar and the map
-  await act('to-school');
-  const card = await page.evaluate(() => new Promise((res) => { const im = document.querySelector('#school-list .sola-card .sola-pic'); if (!im) return res({ none: true });
-    const t0 = performance.now(), out = (end) => res({ src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.getBoundingClientRect().width, end, ms: Math.round(performance.now() - t0) });
-    // (the picture is loading="lazy" and under the screen's edge: the browser asks for it only after it has drawn a frame, on a loaded
-    // CI machine that can be over 5 s later. So wait for its real load; one that is missing or broken ends at once with its error and fails the check)
-    if (im.complete) out('complete'); else { im.onload = () => out('load'); im.onerror = () => out('error'); setTimeout(() => out('timeout'), 120000); } }));
-  T.check('T13: the school card shows its thumbnail (assets/tracks/sola.webp, 820×690)', card.src === 'assets/tracks/sola.webp' && card.w === 820 && card.h === 690 && card.shown > 40, JSON.stringify(card));
   // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 32« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
   // it to its end. The full HUD of the 8 tasks is still there for a school with tasks: this test turns it on)
   const simple = await page.evaluate(() => { const v = Sola.preprosto; Sola.preprosto = false; return v; });
@@ -131,15 +124,15 @@ try {
   const p = await school();
   T.check('Ponovi starts the drive again: the HUD back, no results', p.hud && p.body && !p.izid, JSON.stringify(p));
 
-  // 7. the end again, then Nazaj: the Šola vožnje screen, no school element
+  // 7. the end again, then Nazaj: the title (no career going on; the career's map: sola-nazaj.test.mjs), no school element
   await page.evaluate(() => { window.__end = true; });
   await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 60000 }).catch(() => {});
   await simulate(page, 0.5);
   await page.waitForSelector('#sola-izid', { timeout: 10000 });
   await page.click('#sola-izid [data-act="to-school"]');
-  await page.waitForFunction(() => window.__game.screen === 'school' && !document.getElementById('sola-izid'), null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__game.screen === 'title' && !document.getElementById('sola-izid'), null, { timeout: 60000 });
   const b = await school();
-  T.check('Nazaj: the Šola vožnje screen, the HUD and the results gone', !b.hud && !b.body && !b.izid, JSON.stringify(b));
+  T.check('Nazaj: the title, the HUD and the results gone', !b.hud && !b.body && !b.izid, JSON.stringify(b));
 
   // 8. Izhod during the drive (to-title) removes the HUD
   await page.evaluate(() => { window.__end = false; });

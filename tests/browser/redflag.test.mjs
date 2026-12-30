@@ -3,7 +3,7 @@
 // HUD, the autopilot's bar (AVTOPILOT · RDEČA ZASTAVA: the km to the pits, the place in the queue once standing in it, the count to the
 // restart, behind the safety car; its line only ever filling within each part) and the autopilot's sign on the touch controls; slowly in
 // (RED.v), into the pit lane and standing in the queue, the crew staying in the garage (no stop), the pit exit's light red; meanwhile no
-// duels, places, gaps, other cars' pit stops nor the places' racing lines told, and the lap on the autopilot no clean lap (an achievement).
+// duels, places, gaps, other cars' pit stops nor the places' racing lines told, and the lap on the autopilot no clean lap.
 // Posnetek do sem in the queue: the replay has the red flag where it was out and none before it, and the race goes on with the red flag
 // as it was (and the race's own pit state for the crew, not the replay's). The hold (PONOVNI ŠTART ČEZ 7 s), the restart
 // (PONOVNI ŠTART, the radio, the commentator 'redGo', the safety car's board, the exit's light green), the hand-back once out of the lane

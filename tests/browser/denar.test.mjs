@@ -35,11 +35,11 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.goto(srv.base + '/index.html?denar');
   await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
-  const g = await page.evaluate(() => ({ money: __game.career && __game.career.money, on: __game.career && __game.career.on, btn: document.getElementById('btn-career').textContent.replace(/\s+/g, ' ') }));
+  const g = await page.evaluate(() => ({ money: __game.career && __game.career.money, on: __game.career && __game.career.on }));
   const a = await store();
-  T.check('index.html?denar with no career: a new one as the game makes it (on, the LEV S, stock) with 50.000.000, the game has it at once (Kariera · 50.000.000)',
+  T.check('index.html?denar with no career: a new one as the game makes it (on, the LEV S, stock) with 50.000.000, the game has it at once',
     a.career && a.career.v === 1 && a.career.on === true && a.career.money === 50000000 && a.career.cars.join() === 'levs' && JSON.stringify(a.career.upg) === '{"levs":{"motor":0,"gume":0,"zavore":0,"aero":0}}'
-    && a.career.races === 0 && g.money === 50000000 && g.on === true && /50\.000\.000/.test(g.btn), JSON.stringify({ g, career: a.career }));
+    && a.career.races === 0 && g.money === 50000000 && g.on === true, JSON.stringify({ g, career: a.career }));
   T.check('the game: no money before (rra-denar-prej money null), the parameter gone from the address, the toast says it', a.prej && a.prej.money === null && a.search === '' && /50\.000\.000/.test(a.toast) && /nova kariera/.test(a.toast) && a.shown === a.toast && !a.bad, JSON.stringify(a));
 
   // 2. the garage on a career of 92.000: ?denar=50000000&car=cisterna

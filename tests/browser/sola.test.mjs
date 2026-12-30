@@ -1,5 +1,5 @@
-// Šola vožnje T1 (the frame): the school's own drive, a hidden track (js/tracks/sola.js, hidden: true, on no list) started from its card
-// on the Šola vožnje screen. The card under the four lessons starts the drive on the flat world (World.ext.sola, the track's free map);
+// Šola vožnje T1 (the frame): the school's own drive, a hidden track (js/tracks/sola.js, hidden: true, on no list) started from the
+// career's map (sola-nazaj.test.mjs; here by its action). It starts the drive on the flat world (World.ext.sola, the track's free map);
 // the player drives it with the keys (no key: the car stays; the autopilot is the tests' only); the world's per-frame hook counts the
 // frame (Sola.info); 14 s on the autopilot keep the car on finite ground; Izhod (to-title) goes back to the title, the track the test circuit again and
 // sola out of Core.TRACKS; sola on none of the track menu's cards; Jezero and Toskana still start and run.
@@ -13,21 +13,16 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
 
-  // 1. the school's screen: the four lessons as before and the drive's own card
-  await act('to-school');
-  const sc = await page.evaluate(() => ({ screen: window.__game.screen, lessons: document.querySelectorAll('#school-list .sch').length,
-    card: document.querySelectorAll('#school-list .sola-card').length, btn: !!document.querySelector('#school-list [data-act="sola-go"]'),
-    inTracks: Core.TRACKS.some(d => d.id === 'sola') }));
-  T.check('the Šola vožnje screen: the four lessons and one card of the drive with its button; sola not in Core.TRACKS before the drive',
-    sc.screen === 'school' && sc.lessons === 4 && sc.card === 1 && sc.btn && !sc.inTracks, JSON.stringify(sc));
+  // 1. before the drive the hidden track is on no list
+  T.check('sola not in Core.TRACKS before the drive', await page.evaluate(() => !Core.TRACKS.some(d => d.id === 'sola')));
 
-  // 2. the card starts the drive on the flat world
-  await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+  // 2. the drive starts on the flat world
+  await page.evaluate(() => window.__game.onAction('sola-go'));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights'].includes(g.phase); }, null, { timeout: 90000 });
   const st = await page.evaluate(() => { const g = window.__game, t = g.race.track;
     return { free: Array.isArray(t.free) && t.free.length === 4, cur: Sola.cur === 'sola' || !!Sola.cur, theme: t.def.theme, hidden: !!t.def.hidden,
       laps: g.race.laps, cars: g.race.cars.length, flat: t.ground2 ? t.ground2(t.px[100], t.pz[100]) : null }; });
-  T.check('the card starts the drive: the track sola (theme sola, hidden), its free map, one lap, flat ground',
+  T.check('the drive starts: the track sola (theme sola, hidden), its free map, one lap, flat ground',
     st.free && st.cur && st.theme === 'sola' && st.hidden && st.laps === 1 && st.cars >= 1 && st.flat === 0, JSON.stringify(st));
   // 2b. the player drives (Input: the keyboard here), by the race's own clock: nothing moves the car without a key; the gas key moves it.
   //     (a slow machine drops a part of the time: in the night's run 3 s of the wall clock were about 1 s of the race, 2.2 m of road)

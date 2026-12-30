@@ -13,8 +13,7 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 412, height: 800 }, SHOTS ? { context: { deviceScaleFactor: 2 } } : {});
-  await page.evaluate(() => window.__game.onAction('to-school'));
-  await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+  await page.evaluate(() => window.__game.onAction('sola-go'));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: 90000 });
 
   // 1. the worlds and the vehicles in them

@@ -18,7 +18,7 @@ try {
     return { atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), sheet: s ? (s.classList.contains('cesta') ? 'cesta' : 'krog') : null, h: h ? h.textContent.replace(/[\d,.\s]+$/, '').replace('‹', '').trim() : '',
       sub: s ? (s.querySelector('.kp-prog b') || {}).textContent || '' : '', cards: s ? s.querySelectorAll('.kk-list .kk-card').length : 0 }; });
   const menuClick = (sel) => page.evaluate((q) => document.getElementById('menu-host').shadowRoot.querySelector(q).click(), sel);
-  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
+  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
   // SCHOOL (17. 12.): its list (12 tasks, 4 stages, a START each); CIRCUIT before its stage 1 locked (3 tasks missing, TO SCHOOL)
   const lst = () => page.evaluate(() => { const l = MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-list'); return l ? { cls: l.className, rows: l.querySelectorAll('[data-sola]').length,
     st: l.querySelectorAll('li.st').length, off: l.querySelectorAll('li.off').length, cta: !!l.querySelector('[data-solaopen]'), sub: (l.querySelector('header small') || {}).textContent } : null; });

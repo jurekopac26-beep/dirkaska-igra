@@ -9,7 +9,7 @@ const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', line: 0, autoGas: 0 }, { width: 844, height: 390 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a, document.querySelector('[data-act="' + a + '"]')), a);
-  await act('to-school'); await page.waitForTimeout(500); await act('sola-go');
+  await act('sola-go');
   await page.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'sola' && window.__game.phase === 'racing', null, { timeout: 120000 });
   for (const [w, h] of [[844, 390], [667, 375], [1366, 768], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1200);
