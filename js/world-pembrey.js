@@ -392,6 +392,24 @@
     bx(0, 0, 3.55, L + 0.06, 0.16, W + 0.06, [0.68, 0.68, 0.65]);
     bx(0, 0, 7.0, L + 0.06, 0.16, W + 0.06, [0.68, 0.68, 0.65]); bx(0, 0, 10.05, L + 0.24, 0.45, W + 0.24, [0.72, 0.72, 0.69], [0.47, 0.47, 0.45]);
     bx(-2.6, -q * 1.4, 10.5, 1.3, 0.5, 1.0, [0.62, 0.64, 0.64]); bx(3.6, -q * 2.4, 10.5, 0.07, 2.2, 0.07, SI);
+    // »Videz, 17. krog«: the render weathered, by eye (one flat colour on every face before): damp and green over the plinth, darker under the ledges and the eaves, streaks run down
+    // from the ends of the sills, the sky in the panes and a blind let down here and there, the felt of the roof in strips; in the same mesh, no draw call more
+    const mid = [x, y + 5, z], pt = (e, k, u, h, o) => { const [X, Z] = k ? at(e * (L / 2 + o), u) : at(u, e * (W / 2 + o)); return [X, y + h, Z]; };   // (k: the short sides)
+    const pl = (e, k, u0, u1, h0, h1, o, c0, c1) => g.quadO(pt(e, k, u0, h0, o), pt(e, k, u1, h0, o), pt(e, k, u1, h1, o), pt(e, k, u0, h1, o), c0, mid, null, [c0, c0, c1, c1]);
+    // (a streak: narrow at its foot, where it dries out)
+    const curek = (e, k, u, w, h0, h1, o, c) => g.quadO(pt(e, k, u - w * 0.3, h0, o), pt(e, k, u + w * 0.3, h0, o), pt(e, k, u + w, h1, o), pt(e, k, u - w, h1, o), BE, mid, null, [BE, BE, c, c]);
+    const t = (v, m) => [BE[0] * v, BE[1] * v * (1 + (m || 0)), BE[2] * v * (1 - (m || 0) * 2)];
+    for (const e of [1, -1]) {
+      for (const k of [0, 1]) { const H = (k ? W : L) / 2, n = k ? 4 : 5;
+        for (let j = 0; j < n; j++) { const u0 = -H + 2 * H * j / n, u1 = u0 + 2 * H / n, r = peH(j + 7 * k, e + 3); pl(e, k, u0, u1, 0.35, 0.75 + 0.5 * r, 0.02, t(0.62 + 0.1 * r, 0.03), BE); }   // (uneven: the damp climbs higher here than there)
+        for (const h of [3.55, 7.0, 10.05]) pl(e, k, -H, H, h - 0.55, h, 0.02, BE, t(0.8));
+        for (let j = 0; j < 7; j++) { const h = [3.55, 7.0, 10.05][j % 3], u = (peH(j, 11 + k + 2 * e) - 0.5) * 2 * (H - 0.4), w = 0.05 + 0.08 * peH(j, 5 + k); curek(e, k, u, w, h - 0.6 - 1.3 * peH(j, 17 + e), h, 0.026, t(0.8, 0.01)); } }
+      for (const a of [-3.3, 0, 3.3]) for (const h of [1.15, 4.55, 7.95]) { if (h < 2 && e < 0 && a === 0) continue; const hh = h < 2 ? 1.25 : 1.35, r = peH(a + 5, h * e);
+        for (const m of [-1, 1]) { const w = 0.05 + 0.04 * peH(a * m, h + e), l = 0.35 + 0.6 * peH(a - m, h * e); curek(e, 0, a + m * 1.08, w, h - 0.09 - l, h - 0.09, 0.03, t(0.72, 0.01)); }
+        for (const m of [-1, 1]) { const u = a + m * 0.525, q = 0.9 + 0.25 * peH(m + a, h * 3 + e); pl(e, 0, u - 0.48, u + 0.48, h + 0.04, h + hh - 0.04, 0.058, [0.13 * q, 0.17 * q, 0.21 * q], [0.36 * q, 0.44 * q, 0.5 * q]);
+          if (r > 0.55) { const d = hh * (0.25 + 0.5 * peH(m + 3, a + h)); pl(e, 0, u - 0.47, u + 0.47, h + hh - d, h + hh - 0.05, 0.066, [0.62, 0.61, 0.56], [0.7, 0.69, 0.64]); } } }
+    }
+    for (let k = 0; k < 7; k++) { const a0 = -L / 2 + k * L / 7, a1 = a0 + L / 7, v = 0.43 + 0.05 * peH(k, 2), P = (a, d) => { const [X, Z] = at(a, d); return [X, y + 10.53, Z]; }; g.quadO(P(a0 + 0.03, -W / 2), P(a1 - 0.03, -W / 2), P(a1 - 0.03, W / 2), P(a0 + 0.03, W / 2), [v, v, v * 0.96], mid, null, [v, v, v * 1.12, v * 1.12].map((c) => [c, c, c * 0.96])); }
     exclPush(x, z, Math.hypot(L, W) / 2 + 2); if (senca) senca.push([x, z, L / 2 + 0.6, W / 2 + 0.6, rot, 2.2, 0.8]); st.stolp = 1;
   }
   // the garages' long roof (one pale sheet before): the seams of the sheeting, sooty streaks, light panels, the vents of the workshops and an edge with a gutter, by eye; laid on
@@ -754,8 +772,22 @@
     for (let i = 0; i < ljudje.length; i++) for (let j = i + 1; j < ljudje.length; j++) { const a = ljudje[i], b = ljudje[j], A = a.geometry, B = b.geometry; if (a.material !== b.material || A.index || B.index) continue; A.computeBoundingSphere(); B.computeBoundingSphere(); if (A.boundingSphere.center.distanceTo(B.boundingSphere.center) > 45) continue;
       for (const n in A.attributes) { const p = A.attributes[n], q = B.attributes[n], C = new p.array.constructor(p.array.length + q.array.length); C.set(p.array); C.set(q.array, p.array.length); A.setAttribute(n, new THREE.BufferAttribute(C, p.itemSize, p.normalized)); } A.computeBoundingSphere(); A.boundingBox = null; proc(b); ljudje.splice(j--, 1); }
   }
+  // NIZKA (»Videz, 17. krog«): the shadow of a tree there is a diamond of eight faces over its crown (js/world.js, treeShadow), which laid a sharp dark square on the grass, away
+  // from the trunk. The same width with ragged lobes and a thin trunk under it: the outline of a crown on its stem. The trees and the draw calls stay
+  function peSenceDreves(w) {
+    const K = new Map(); let n = 0;
+    for (const [m] of w.shadowLo || []) { const g = m.geometry, p = g.attributes.position; if (!m.isInstancedMesh || p.count !== 6 || !g.index || g.index.count !== 24) continue;
+      let q = K.get(p); if (!q) { const cx = p.getX(0), cz = p.getZ(0), y1 = p.getY(0), y0 = p.getY(1), yw = p.getY(2), rx = p.getX(2) - cx, rz = p.getZ(3) - cz, A = [], I = [], h = y1 - y0;
+        // (two ragged leaf storeys, each a flat cone with uneven lobes, the upper one smaller and to the side: a closed body from foot to top is a plain polygon again on the ground)
+        for (const [N, yb, dy, r, ox, oz, e] of [[11, yw - h * 0.08, 0.2, 1, 0, 0, 3], [8, yw + (y1 - yw) * 0.42, 0.16, 0.66, 0.16, -0.12, 5]]) { const b = A.length / 3; A.push(cx + rx * ox, yb + h * dy, cz + rz * oz);
+          for (let k = 0; k < N; k++) { const a = (k + 0.5 * (peH(k, e) - 0.5)) / N * TAU, f = r * (k % 2 ? 0.62 + 0.14 * peH(k, 9) : 0.86 + 0.16 * peH(k, 6)); A.push(cx + rx * (ox + Math.cos(a) * f), yb + h * 0.1 * (peH(k, 8) - 0.5), cz + rz * (oz + Math.sin(a) * f)); I.push(b, b + 1 + (k + 1) % N, b + 1 + k); } }
+        const b = A.length / 3; A.push(0.022, 0, 0, -0.022, 0, 0, 0, 0, 0.022, 0, 0, -0.022, cx, yw, cz); I.push(b, b + 1, b + 4, b + 2, b + 3, b + 4);
+        K.set(p, q = [new THREE.Float32BufferAttribute(A, 3), new THREE.Uint16BufferAttribute(I, 1)]); }
+      g.setAttribute('position', q[0]); g.setIndex(q[1]); n++; }
+    return n;
+  }
   function peLahko(w, track, opts, scene) {
-    peMera(opts); return API.ownRnd(() => { peCvet(w); peCesta(w); if (opts.tier > 1) { peIste(w); peStopnice(w); peMali(w); } const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); peNoc(w); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
+    peMera(opts); return API.ownRnd(() => { if (!opts.tier) peSenceDreves(w); peCvet(w); peCesta(w); if (opts.tier > 1) { peIste(w); peStopnice(w); peMali(w); } const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); peNoc(w); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
   }
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
   // »Videz, 8. krog«: the autumn is this track's own (as js/world-bigsur.js): the shared one turns every green to straw and the grass picture orange once more, and on this
