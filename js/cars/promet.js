@@ -274,7 +274,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           rear: { x: T - 0.004, y: r3(ybE + 0.14), z: r3(w - 0.3), part: 'bumperR' }, mirror: { x: r3(xM + 0.05), y: r3(yM - 0.028), z: r3(w + 0.06), w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
         relijske_luci: { bumper: [r3(N - 0.008), r3(ybE + 0.08), 0.36], nose: [r3(N - 0.012), hlY], intake: [N + 0.003, r3(yI), r3(w * 1.1), 0.1], roof: [r3(xScr - 0.06), r3(wt - 0.1)],
           pod: [r3(N - 0.012), r3(hlY - 0.1), r3(hlY + 0.12), r3(2 * (w - 0.33))], part: 'bumperF' },
-        zadnje_luci: { x: r3(T + 0.016), zc: tlZ, yc: tlY, w: 0.34, h: s.tlH, hosts: ['tailL', 'tailR'], bar: { x: T - 0.006, y: tlY, w: r3(tlZ - 0.19), part: 'trunk' } },
+        zadnje_luci: { x: r3(T + 0.012), zc: tlZ, yc: tlY, w: 0.34, h: s.tlH, hosts: ['tailL', 'tailR'], bar: { x: T - 0.006, y: tlY, w: r3(tlZ - 0.19), part: 'trunk' } },
         ...(s.snd !== 'ev' ? { auspuh: { x: T - 0.01, y: r3(ybE - 0.02), z: r3(-(w - 0.35)), r: 0.03, len: 0.12, part: 'bumperR', drum: r3(yF - 0.055), pipe: r3(yF - 0.055) } } : {}),
         prtljaznik: { x: [r3(T + 0.01), g0x], ...(sedan ? {} : { glass: xRoofR }), w: r3(w - 0.22), part: 'trunk' },
         vlecne_kljuke: { f: [N + 0.004, r3(ybE + 0.08), r3(w - 0.25)], r: [T - 0.004, r3(ybE + 0.13), r3(w - 0.45)] },
@@ -321,18 +321,20 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     m.zadnje_luci.bar.x = r3(m.zadnje_luci.bar.x - 0.003); };   // (the garage's lit band 3 mm behind the chrome strip over the plate, not in its plane)
   const dLimuzina = (m, v) => { dSkupno(m, v); Object.assign(m.antena, { fin: [-1.15, 0], part: 'aerial' }); };   // (its fin aerial is a part of its own: plimuzina-x.js)
   const dElektricni = (m, v) => { const { N, w, wt, xScr, xRoofR } = v; dSkupno(m, v);
+    m.zadnje_luci.x = r3(m.zadnje_luci.x - 0.002);   // (the glass 4 mm clear of its smoked housing, pelektricni-x.js)
     for (const id of ['turbo', 'filter_zraka', 'auspuh', 'streha', 'stresna_zajemalka', 'prtljaznik', 'antena', 'zaluzije']) delete m[id];   // (no engine; the glass roof and the glass hatch: no rack, no scoop, no lid, its aerial the fin)
     m.zarometi.s = 0.33; delete m.nalepke.roof; m.nalepke.side[0][0] = r3(m.nalepke.side[0][0] + 0.45);   // (no stickers on the glass roof)
     m.relijske_luci.roof[0] = r3(xScr + 0.006);   // (the bar's feet on the header before the glass roof)
     m.zamasek = { x: r3(-v.b - 0.05), y: 0.92, z: r3(-(w + 0.002)), r: 0.05 }; };
   const dMestni = (m, v) => { const { N, w, ybE } = v;
     m.aero.lipF = [N - 0.04, r3(ybE - 0.07), 0.1, 0.05, r3(2 * (w - 0.24))]; m.zmigavci.front.z = r3(w - 0.17);  m.antena.fin = [-1.5, 0];
+    m.zadnje_luci.x = r3(m.zadnje_luci.x - 0.001);   // (the glass 4 mm clear of the chrome strip between the lamps too)
     m.zamasek = { x: -1.52, y: 0.84, z: r3(w + 0.002), r: 0.05 }; };
   // OBLI's own body (js/cars/pobli-x.js: the roof's end further forward, the raked tailgate, the rounded nose): the mounts for it
   const dObli = (m, v) => { const { T, w, r3 } = v, xR = -1.47;
     m.krilo.x = xR; m.prtljaznik.x = [r3(T + 0.01), r3(T + 0.05)]; m.prtljaznik.glass = xR;
     Object.assign(m.zaluzije, { x0: r3(T + 0.111), y0: 1.02, x1: xR }); m.streha.x0 = -1.35; m.antena.x = -1.17; m.antena.fin = [-1.27, 0];
-    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
+    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.akumulator.x = r3(m.akumulator.x + 0.012); m.akumulator.z = r3(m.akumulator.z + 0.052); m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
   const xMestni = (K, v) => {
     const { N, T, H, w, wt, x0, xB, xCowl, xRoofR, hd, ybE, rw, P, CLAD, LINE, hlY, hlZ, hlW, tlY, tlZ } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
     const XA = K.arches[1].x + K.arches[1].half;
@@ -371,8 +373,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', zh = sd * (hlZ + hlW * 0.18);
         K.cyl([N + 0.004, hlY + 0.01, zh], [N + 0.013, hlY + 0.01, zh], 0.04, CH, { n: 8, capA: null, host: hp });
         K.rect(N + 0.012, hlY - v.hlH / 2 + 0.018, sd * hlZ, hlW * 0.8, 0.012, AM, { host: hp });
-        K.rect(T - 0.034, tlY - 0.05, sd * (tlZ - 0.1), 0.1, 0.05, [0.92, 0.93, 0.94], { dir: '-x', host: tp });
-        K.rect(T - 0.034, tlY + 0.05, sd * (tlZ - 0.1), 0.1, 0.04, AM, { dir: '-x', host: tp });
+        if (!v.fit.zadnje_luci) { K.rect(T - 0.034, tlY - 0.05, sd * (tlZ - 0.1), 0.1, 0.05, [0.92, 0.93, 0.94], { dir: '-x', host: tp });   // (the garage's lamps bring their own)
+          K.rect(T - 0.034, tlY + 0.05, sd * (tlZ - 0.1), 0.1, 0.04, AM, { dir: '-x', host: tp }); }
         const dz = sd < 0 ? '-z' : 'z';
         K.rect(xB + 0.24, v.B - 0.1, sd * (w + 0.005), 0.2, 0.055, K.shade(P, 0.62), { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
         K.rect(v.xRD + 0.22, v.B - 0.1, sd * (w + 0.005), 0.2, 0.055, K.shade(P, 0.62), { dir: dz, host: 'body' });
@@ -405,7 +407,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // KARAVAN's places for the garage's parts where its own pieces are (its row's x): the battery on the right of the bay, the air
   // filter's drum on the left, the fin aerial at the roof's rear (ahead of the spoiler over the tailgate)
   const dKaravan = (m, v) => { const { xRoofR } = v;
-    m.akumulator = { x: 1.45, y: 0.41, z: 0.52 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
+    m.akumulator = { x: 1.45, y: 0.41, z: 0.562 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
     m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
     m.nalepke.side = [[r3(v.xB + 0.186), r3(v.x0 - 0.1)]];   // (the door's decals a little forward: the flames along the side, 9, within the room for one car's parts)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)
@@ -517,7 +519,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.discX(N + 0.012, hlY, zi, 0.026, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, zi, 0.017, 8, [0.97, 0.97, 0.95], 1, { host: hp });
           K.rect(N + 0.011, hlY, sd * (hlZ + hlW / 2 - 0.035), 0.05, hlH - 0.014, K.rgb(0xff9a1e), { dir: 'x', host: hp });
           K.rect(N + 0.009, hlY - hlH / 2 - 0.009, sd * hlZ, hlW, 0.008, K.lampHead, { dir: 'x', host: hp });
-          K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp });
+          if (!c.fit.zadnje_luci) K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp });   // (the garage's lamps bring their own)
           // the lamps' sockets, dark (on the body: seen once a lamp is knocked out)
           K.rect(N + 0.0015, hlY, sd * hlZ, hlW + 0.03, hlH + 0.02, [0.05, 0.05, 0.055], { part: 'body' });
           K.rect(T - 0.002, tlY, sd * tlZ, 0.36, 0.14, [0.05, 0.05, 0.055], { dir: '-x', part: 'body' }); }
@@ -547,8 +549,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             // the head lamp's high beam's reflector; the tail lamp's amber indicator and its bars
             const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
             K.discX(N + 0.012, hlY, sd * hlZ + sd * 0.01, 0.024, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, sd * hlZ + sd * 0.01, 0.014, 6, [0.88, 0.9, 0.94], 1, { host: hp });
-            K.rect(T - 0.011, tlY + 0.01, sd * (tlZ + 0.1), 0.08, 0.05, AMB, { dir: '-x', host: tp });
-            for (const y of [tlY - 0.035, tlY + 0.04]) K.rect(T - 0.0105, y, sd * (tlZ - 0.02), 0.2, 0.006, K.rgb(0x6e1410), { dir: '-x', host: tp });
+            if (!c.fit.zadnje_luci) { K.rect(T - 0.011, tlY + 0.01, sd * (tlZ + 0.1), 0.08, 0.05, AMB, { dir: '-x', host: tp });
+              for (const y of [tlY - 0.035, tlY + 0.04]) K.rect(T - 0.0105, y, sd * (tlZ - 0.02), 0.2, 0.006, K.rgb(0x6e1410), { dir: '-x', host: tp }); }
             // the tailgate's gaps beside the lamps (on the body round it)
             K.rect(T - 0.003, 0.62, sd * (tlZ - 0.19), 0.008, 0.42, LINE, { dir: '-x', part: 'body' });
           }

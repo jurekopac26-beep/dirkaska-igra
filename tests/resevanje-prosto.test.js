@@ -142,9 +142,9 @@ for (const phys of ['nova', 'cs']) {
     }
     check(`${ime}: gneča, ${n} reševanj: nihče ne pristane v drugem, pot nikoli ne zraste`, prej > n / 4 && zdaj === 0 && slabo === 0 && gor === 0 && enk === n / 8, `prej ${prej}, zdaj ${zdaj}; največ ${f2(max)} m nazaj`); }
 
-  // 7. različice trkov 1–5 in dirka brez nastavitve trkov (splet): vedno običajno mesto
+  // 7. različice trkov 1–5 in dirka brez nastavitve trkov: vedno običajno mesto
   { const sl = []; for (const cv of [1, 2, 3, 4, 5, null]) { const q = par(prizor('jezero', { cv }, (r) => { postavi(r, ai(r)[0], S0 - 1, na(r)); })); if (!(q.prej.pen > 0.5 && enako(q))) sl.push(cv); }
-    check(`${ime}: različice trkov 1–5 in splet: mesto ostane kot prej, tudi če je zasedeno`, !sl.length, sl.join()); }
+    check(`${ime}: različice trkov 1–5 in brez nastavitve: mesto ostane kot prej, tudi če je zasedeno`, !sl.length, sl.join()); }
 }
 
 const failed = checks.filter(c => !c).length;

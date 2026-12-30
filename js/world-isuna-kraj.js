@@ -44,16 +44,17 @@
   const DEEP = 18.4;
 
   // ---- colours ----
-  const WHITE = [0.9, 0.88, 0.82], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
+  const WHITE = [0.93, 0.895, 0.85], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
   const KEMAR = [0.62, 0.24, 0.12], GOLD = [0.86, 0.66, 0.22], LOFT = [0.18, 0.14, 0.11];
-  const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.3, 0.44, 0.32], [0.55, 0.2, 0.16], [0.4, 0.46, 0.54]];
+  const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.33, 0.405, 0.335], [0.45, 0.235, 0.2], [0.4, 0.46, 0.54]];
+  const CHILLI = [0.17, 0.082, 0.062], CHILLI2 = [0.21, 0.125, 0.08];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
-  const FIELDS = [[0.7, 0.58, 0.35], [0.64, 0.56, 0.39], [0.58, 0.52, 0.4], [0.5, 0.42, 0.35], [0.44, 0.365, 0.3], [0.44, 0.47, 0.27]];
+  const FIELDS = [[0.66, 0.605, 0.525], [0.625, 0.565, 0.485], [0.59, 0.54, 0.475], [0.45, 0.38, 0.32], [0.4, 0.335, 0.28], [0.4, 0.45, 0.255]];
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0, mouths: 0 };
+  const st = { houses: 0, chilli: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0, mouths: 0 };
 
   // the footprint's lowest and highest ground
   const lowHigh = (x, z, L, W, ang) => { const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -66,7 +67,7 @@
   // The buildings stand in meshes of their own (a piece every 250 m) under one material that paints what a wall is made of. A vertex's uv says what:
   // uv.x = kind * 64 + u, uv.y = v. On a panel (a window, a rabsel) u and v are the place on it; on a box u is a seed and v the height its courses are
   // counted from.
-  const K = { PLAIN: 0, PLASTER: 1, STONE: 2, WOOD: 3, METAL: 4, CORNICE: 5, WINDOW: 6, RABSEL: 7, LOFT: 8 }, PIECE = 250;
+  const K = { PLAIN: 0, PLASTER: 1, STONE: 2, WOOD: 3, METAL: 4, CORNICE: 5, WINDOW: 6, RABSEL: 7, LOFT: 8, CHILLI: 9 }, PIECE = 250;
   const kind = (g, k, base, seed) => { g.dUV = [k * 64 + 1 + 60 * (seed || 0), base || 0]; return g; };
   const hiseOf = (ctx, x, z) => { const m = ctx.isunaHise || (ctx.isunaHise = new Map()), k = Math.floor(x / PIECE) + ',' + Math.floor(z / PIECE); let g = m.get(k); if (!g) { g = new API.GB(true); m.set(k, g); } return kind(g, K.PLAIN); };
   const HISE_HEAD = `
@@ -86,8 +87,8 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     if ( hiK > 0.5 && hiK < 1.5 ) {                                                           // whitewashed rammed earth: mottled, washed by the rain, earth splashed up its foot
       float a = hiV( vec2( hiA * 0.8, vHiP.y * 0.9 ) + hiS * 31.0 ), b = hiV( vec2( hiA * 4.3, vHiP.y * 3.7 ) ), r = hiV( vec2( hiA * 3.9, vHiP.y * 0.3 ) );
       hiC *= 0.84 + 0.15 * a + 0.08 * b;
-      hiC *= mix( vec3( 1.0 ), vec3( 0.86, 0.81, 0.72 ), smoothstep( 0.45, 0.95, r ) * 0.7 );
-      hiC *= 1.0 - 0.10 * hiF * smoothstep( 0.44, 0.5, abs( fract( vHiP.y / 0.72 ) - 0.5 ) );
+      hiC *= mix( vec3( 1.0 ), vec3( 0.88, 0.81, 0.72 ), smoothstep( 0.45, 0.95, r ) * 0.5 );
+      hiC *= 1.0 - 0.045 * hiF * smoothstep( 0.44, 0.5, abs( fract( vHiP.y / 0.72 ) - 0.5 ) );
       hiC = mix( hiC, vec3( 0.47, 0.38, 0.28 ), ( 1.0 - smoothstep( 0.0, 0.8, hiY + 0.55 * a - 0.25 ) ) * 0.62 * step( 0.5, hiW ) );
     } else if ( hiK > 1.5 && hiK < 2.5 ) {                                                    // field stones in mud, in rough courses
       float y = hiY / 0.25 + 0.18 * hiV( vec2( hiA * 1.3, 2.0 ) ), i = floor( y ), f = fract( y ), w = 0.34 + 0.26 * hiH( vec2( i, 3.0 ) ), x = hiA / w + 9.0 * hiH( vec2( i, 7.0 ) ), k = floor( x ), e = fract( x );
@@ -101,7 +102,7 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
       float x = hiA / 0.82, i = floor( x ), e = fract( x ), l = hiY / max( 0.12, sqrt( 1.0 - hiN.y * hiN.y ) ), y = l / 2.4, k = floor( y );
       float q = hiH( vec2( i, k ) + hiS * 17.0 ), r = hiV( vec2( hiA * 2.1, l * 0.33 ) + hiS * 53.0 ), b = hiV( vec2( hiA * 0.35, l * 0.5 ) + hiS * 11.0 );
       hiC *= 0.8 + 0.2 * q + 0.16 * b;
-      hiC = mix( hiC, vec3( 0.4, 0.27, 0.19 ), smoothstep( 0.55, 0.95, r ) * ( 0.22 + 0.4 * hiS ) );
+      hiC = mix( hiC, vec3( 0.42, 0.33, 0.26 ), smoothstep( 0.55, 0.95, r ) * ( 0.12 + 0.2 * hiS ) );   // (28. 12. 2026: half as strong, browner)
       hiC *= 1.0 - 0.3 * hiF * ( 1.0 - smoothstep( 0.03, 0.09, e ) );
       hiC *= 1.0 - 0.24 * hiF * ( 1.0 - smoothstep( 0.01, 0.05, fract( y ) ) );
       hiC *= 1.0 + 0.17 * sin( hiA * 41.3 ) * ( 1.0 - smoothstep( 12.0, 34.0, vHiD ) );
@@ -128,21 +129,31 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     hiL += hiW * vec3( 0.72, 0.64, 0.54 );
   }
 `;
+  // the chillies are taken in before the rain: Render tells the world how wet the road is through out.dyn.wet (js/render.js applyRoad:
+  // ground.color.setScalar(1 - 0.2 w)); lying out only on a dry road. The rest of the hook is stand-ins, nothing else of the world changes
+  const CHILLI_ON = { value: 1 };
+  function chilliWet(ctx) {
+    CHILLI_ON.value = 1; const D = ctx.out && ctx.out.dyn; if (!D) return;
+    const prev = D.wet, nop = { setScalar() {}, setHex() {} }, w = prev || { puddles: {}, road: { color: nop, specular: nop }, ground: { color: nop }, base: { sh: 0, sp: 0 } }, was = w.ground.color;
+    D.wet = Object.assign({}, w, { ground: { color: { setScalar: (v) => { was.setScalar(v); CHILLI_ON.value = v > 0.999 ? 1 : 0; } } } });
+  }
   function buildingMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvHiP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vHiN = normal; vHiK = uv; vHiD = - mvPosition.z;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD; uniform float uChilli;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvHiP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vHiN = normal; vHiK = uv; vHiD = - mvPosition.z;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif ( uChilli < 0.5 && uv.x > 576.0 ) transformed = vec3( 0.0 );');   // (K.CHILLI: 9 * 64; folded to a point in the rain)
+      sh.uniforms.uChilli = CHILLI_ON;
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HISE_HEAD)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + HISE_LOOK)
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= hiL;');
     };
-    m.customProgramCacheKey = () => 'isunaHise';
+    m.customProgramCacheKey = () => 'isunaHise2';
     return m;
   }
   function buildings(ctx) {
     if (!ctx.isunaHise) return;
-    const m = buildingMat();
+    const m = buildingMat(); chilliWet(ctx);
     for (const g of ctx.isunaHise.values()) { if (g.empty) continue;
       const o = new THREE.Mesh(g.geometry(), m); o.name = 'hise'; o.castShadow = true; o.receiveShadow = true; o.matrixAutoUpdate = false; o.updateMatrix(); ctx.root.add(o); }
     gatehouses(ctx, m);
@@ -218,6 +229,16 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     // the roof: low, wide eaves, the ridge along the longer side
     const along = L >= W, rL = along ? b.L : b.W, rD = along ? b.W : b.L, rh = 0.2 * rD + 0.25, sh = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
     roof(g, x, top + lf, z, rL, rD, rh, ra, sh, r(13), ev);
+    // (28. 12. 2026) chillies drying on the sheet metal, in autumn like the fields and the river: several travel sources tell of it, none which houses, so which ones and how much is an estimate; taken in when it rains (chilliWet)
+    // (on a green roof they read as bright red rust from the chase camera: fewer patches there, their colour half-way to the sheet's)
+    if (fl > 1 && r(14) < 0.6) { const green = sh[1] > sh[0] && sh[1] > sh[2], c = Math.cos(ra), s = Math.sin(ra), nr = Math.min(5, Math.floor((rL - 1.6) / 1.7)), at = (a, q, sd) => { const o = sd * rD / 2 * (1 - q); return [x + a * c - o * s, top + lf + rh * q + 0.05, z + a * s + o * c]; };
+      kind(g, K.CHILLI);
+      for (const sd of [-1, 1]) for (let k = 0; k < nr; k++) { const j = (sd > 0 ? 40 : 20) + k * 3; if (r(j) < (green ? 0.6 : 0.3)) continue;
+        const a0 = (k - nr / 2) * 1.7 + 0.1, a1 = a0 + 1.3 + 0.25 * r(j + 1), q0 = 0.12 + 0.12 * r(j + 2), q1 = 0.55 + 0.3 * r(j + 0.5);
+        const c0 = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, cc = green ? c0.map((v, e) => (v + sh[e]) / 2) : c0, am = (a0 + a1) / 2, qm = (q0 + q1) / 2;   // (strewn by hand: small pieces, the edge thinner, the metal showing through)
+        for (let n = 0; n < 64; n++) { const q = (m) => r(j + 0.017 * n + 0.31 * m + 0.003), f = q(1) * Math.PI * 2, w = Math.pow(q(2), 0.62), u = am + clamp(Math.cos(f) * 1.25, -1, 1) * w * (a1 - a0) / 2, v = qm + clamp(Math.sin(f) * 1.25, -1, 1) * w * (q1 - q0) / 2, t = q(3) * 6.3, z0 = (0.3 - 0.14 * w) * (0.8 + 0.5 * q(4)), sl = z0 / Math.hypot(rD / 2, rh);
+          const c3 = [0, 2.1, 4.2].map((d) => { const o = at(u + Math.cos(t + d) * z0, v + Math.sin(t + d) * sl, sd); o[1] += 0.0006 * n; return o; }); g.triO(c3[0], c3[1], c3[2], tint(cc, 0.65 + 0.7 * q(5)), [x, top + lf - 20, z]); }
+        st.chilli++; } }
     if (r(8) < 0.5) { const c = Math.cos(ra), s = Math.sin(ra), o = rL * 0.3 * (r(9) < 0.5 ? 1 : -1), px = x + c * o, pz = z + s * o, py = top + lf + rh; kind(g, K.PLAIN);
       cyl(g, px, py - 0.2, pz, 0.04, 2.6, 4, TIMBER);
       flag2(g, [px, py + 2.3, pz], [px + 0.55 * s, py + 2.3, pz - 0.55 * c], 0.4, r(10) < 0.6 ? LUNGTA[1] : LUNGTA[Math.floor(r(11) * 5)]); }
@@ -365,8 +386,8 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
       if (kind[n] === 1) {
         const id = plot(c, c[3]), f = colOf(hash(id, 3.7), hash(id, 9.1)), th = hash(id, 5.3) * Math.PI, ca = Math.cos(th), sa = Math.sin(th), flat = part(c[3], c[4]).f;
         const P = q.map(p => [p.x, p.y + 0.05, p.z]), C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b], m) => {
-          for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) if (on.get((b + db) * G.nx + a + da) !== id) return [f[0], f[1], f[2], 0];
-          return [f[0], f[1], f[2], 1]; }), U = P.map(p => [hash(id, 1.9), p[0] * ca + p[2] * sa]);   // (uv: a shift of its own, the metres across its rows)
+          let e = 1; for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) { const o = on.get((b + db) * G.nx + a + da); if (o === undefined) e = Math.min(e, 0.12); else if (o !== id) e = Math.min(e, 0.34); }   // (a grass balk between two plots)
+          return [f[0], f[1], f[2], e]; }), U = P.map(p => [hash(id, 1.9), p[0] * ca + p[2] * sa]);   // (uv: a shift of its own, the metres across its rows)
         flat.triUp(P[0], P[1], P[3], [C[0], C[1], C[3]], [U[0], U[1], U[3]]); flat.triUp(P[1], P[2], P[3], [C[1], C[2], C[3]], [U[1], U[2], U[3]]);   // (the terrain's own two triangles)
         st.fields++; return;
       }
@@ -386,7 +407,7 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     // a strip: its crop runs out into the grass along the bank's edge, at the uphill side and where the strip ends
     for (const [A, B, k, top] of segs) {
       if (A.n < 2 && B.n < 2) continue;   // (a lone square's bit)
-      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), bk = ctx.gColAt(mx, mz), sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
+      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), g0 = ctx.gColAt(mx, mz), bk = [g0[0] * 0.86, g0[1] * 0.91, g0[2] * 0.9], sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
       const row = (P) => { const l = Math.hypot(P.u[0] - P.t[0], P.u[2] - P.t[2]) || 1, a = P.n < 2 ? 0 : 1;
         return [[0, 0], [Math.min(0.3, 0.6 / l), a], [1 - Math.min(0.35, 1.2 / l), a], [1, 0]].map(([f, q]) => [[P.t[0] + (P.u[0] - P.t[0]) * f, P.t[1] + (P.u[1] - P.t[1]) * f, P.t[2] + (P.u[2] - P.t[2]) * f], [col[0], col[1], col[2], q], [sh, l * f]]); };
       const a = row(A), b = row(B);

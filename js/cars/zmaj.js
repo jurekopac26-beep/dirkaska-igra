@@ -103,7 +103,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 3 · skriti deli, js/deli/skriti.js: round the five ahead of the front axle; the filter against the block's left side, its
       // duct on the cam cover; the turbo on the block's front under the intercooler; the battery against the right inner wing; the ECU
       // against the bulkhead under the cowl)
-      filter_zraka: { x: 1.2, y: 0.5, z: -0.32 }, akumulator: { x: 1.0, y: 0.42, z: 0.535 }, turbo: { x: 1.72, y: 0.34, z: 0.1 }, cip: { x: 0.53, y: 0.62, z: 0.15 },
+      filter_zraka: { x: 1.2, y: 0.5, z: -0.32 }, akumulator: { x: 1.0, y: 0.42, z: 0.532 }, turbo: { x: 1.72, y: 0.34, z: 0.1 }, cip: { x: 0.53, y: 0.62, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.26 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): a three-box coupé loft, its sides stepped out over both axles (the box flares:
@@ -356,7 +356,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.cyl([0.74, 0.34, -0.56], [0.74, 0.65, -0.56], 0.075, AL, ob(5, { capA: null, capB: AL2 }));
           // the battery on its tray (the terminals, the live lead to the fuse box), the coolant's bottle on its shelf ahead of the right wheel
           up(0.89, 1.11, 0.42, 0.42, 0.615, ST);
-          K.deli('akumulator', () => { K.box(1.0, 0.42, 0.535, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
+          K.deli('akumulator', () => { K.box(1.0, 0.42, 0.532, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
             up(0.925, 0.955, 0.592, 0.52, 0.55, RD); up(1.045, 1.075, 0.592, 0.52, 0.55, AL);
             K.bar([0.94, 0.6, 0.535], [0.72, 0.72, 0.48], 0.01, RD, ob(3)); });
           up(1.725, 1.955, 0.45, 0.53, 0.67, WS); K.box(1.74, 0.45, 0.6, 0.13, 0.18, 0.12, 0, TK, [0.74, 0.74, 0.68], true, o); }

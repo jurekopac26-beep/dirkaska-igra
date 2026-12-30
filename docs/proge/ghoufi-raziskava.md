@@ -1,6 +1,6 @@
 # Ghoufi, Alžirija: raziskava kraja (dodelava, 28. 11. 2026)
 
-[← Ghoufi](ghoufi.md) · proga `ghoufi` · dodelava po `docs/dodelava-prog.md` (ocena vrzeli 4). Obcestje (skalni rob, police, grmi, zidovi, steza do razgledišča) je v odprtem PR #1078 (partyslo, `js/world-ghoufi-obcestje.js`), zato ga ta dodelava ne spreminja.
+[← Ghoufi](ghoufi.md) · proga `ghoufi` · dodelava po `docs/dodelava-prog.md` (ocena vrzeli 4). Obcestje (skalni rob, police, grmi, zidovi, steza do razgledišča) je v odprtem PR #1078 (partyslo, `js/world-ghoufi-obcestje.js`), zato ga ta dodelava ne spreminja. *(26. 12. 2026: #1078 je zaprt brez združitve; obcestje je zdaj v `js/world-ghoufi.js`, glej zadnje poglavje.)*
 
 ## Lega in višina
 - Gorovje Aurès, pokrajina Batna, Alžirija; kanjon reke Oued Labiod (OSM pot 335697911: `name:fr` Ighzer Amellal, `alt_name` Oued Labiod), dolg 3–4 km [1][2].
@@ -104,3 +104,60 @@ Nobena od teh poti nima višine ali podlage. Nižja stran pečine in opornega zi
 | 2400–2800 m | 3 | 4 | 4 (jih ni) | 4 |
 
 Razlogi za ocene pod 4: **cesta**, za širino in podlago ni vira (OSM ju nima); **stavbe** 400–800 m, čaka uporabnika; **teren** do 2400 m, položni pas za ograjo odpravi #2102.
+
+## Videz kot v resnici (25. in 26. 12. 2026)
+Sprememba je samo v `js/world-ghoufi.js`; potek, širina ceste, relief vozišča, podlage, ograje in predmeti za trk so isti. Številke v oglatih oklepajih so viri zgoraj in spodaj; spletne strani so bile prebrane samo kot izvlečki iskalnika, fotografij kraja iz seje ni bilo mogoče odpreti.
+
+| | V resnici, po virih | V igri prej | Zdaj |
+|---|---|---|---|
+| Stena kanjona | plasti peščenjaka in laporja v vodoravnih pasovih [12], plasti so vidne tudi na pobočjih kanjona [1], skoraj navpične stene iz apnenca in mehkega peščenjaka [2][4]; v zgornji dolini konglomerati, peski in peščenjaki z glinami [13] | gladko pobočje kot sipina, pečini iz OSM dva temna trakova | trše plasti s spodrezanim robom, vmes mehkejši lapor z žlebiči; iste plasti so na isti višini na obeh straneh kanjona; nizke zlomljene police so tudi ob cesti |
+| Rob kanjona | OSM: pečini 1130863921 in 1130863922 [3] | mehak pas v barvi tal | skalni rob po istih črtah OSM: vrh sledi naklonu tal in ima njihovo barvo, gola skala je samo zadnji meter, pod njim se stena lomi v treh plasteh (odločitev 308, brez svetlega traku) |
+| Hiše | lokalni kamen, vezan z zemljo, tramovi in veje palm, ravne strehe [7][8][14][16]; veliko jih je v ruševinah [16]; v sredini vasi skupna stavba v več nadstropjih (taqliath) [7][15] | enobarvni kvadri | zidovi v vrstah kamnov, ravne zemljene strehe na deblih in vejah, okna in vrata z leseno preklado; 44 od 108 je ruševin, 19 ima sobo na strehi, ena je večja skupna stavba |
+| Dno kanjona | ozek pas dateljnovih palm in vrtov ob reki [3][5]; v vrtovih granatno jabolko, figa in oljka [7]; reka je napol suha [5][7]; zelen je samo pas v prvem ovinku, največja oaza je na njegovem koncu (ujema se z nasadom v OSM), v drugem ovinku je dno golo in svetlo [19] | gola ploskev, voda kot rumen kolovoz, 93 palm posamič | prodnata struga z vijugavim potokom in sipinami; 214 palm, 130 sadnih dreves, 220 grmov in gredice stojijo tam, kjer jih kaže satelit; v drugem ovinku široko golo prodišče |
+| Barva tal in skale [19] | tla ob cesti L 59–62, C 18–20, h 78–80; strma stena L 57, C 20, h 81; dno L 55, C 20, h 82 | tla L 66–68, C 31–33, h 77–79; stena L 41, C 17, h 82; dno L 32, C 13, h 81 | tla L 61–67, C 23–27, h 80; stena L 61, C 22, h 82; dno L 55, C 22, h 77; svetlost se razlikuje največ za 6, odtenek največ za 5 stopinj, nasičenost je še za 2–9 previsoka (delno zaradi toplega sonca v igri, ki je skupna nastavitev); 27. 12. je nasičenost tal in skale v kodi množena z 0,86, 28. 12. z 0,76; na šestih slikah s kamere za avtom (dan, suho, zoom 1,4) so tla zdaj L 69, C 24, h 81, prej C 26, `main` C 35; satelit je še vedno nižji (C 18–20). Izrezi slik niso iste točke tal kot prej, zato je primerjava s satelitom okvirna |
+| Tla ob cesti | gola okrasta skala z redkim grmičevjem (ESA WorldCover 2021; [1][4][5]) | zamegljena tekstura, oglate zaplate kot izrezane iz papirja, gladki rožnati balvani | razpokane skalne plošče, grušč in drobir pod policami, oglati kamni v štirih okrih (odločitev 309), nagnjeni s pobočjem in s senco ob vznožju |
+| Rastje | step južnega Auresa: trava alfa na suhih kamnitih tleh, beli pelin, feničanski brin [17] | majhni temni stožci | šopi trave, pelin, suhi grmi in brinu podobni grmi, v skupinah |
+| Razgledišče in počivališči | OSM: točka 3135560243, parkirišči 1130863924 in 1130863920, oporni zid 1130863923 [3] | bledi plošči brez podrobnosti, zid kot tanka oranžna letev | tlak iz kamnitih plošč z zidom iz lomljenca, utrjen prod s sledmi koles, kamnit oporni zid z robom iz posameznih kamnov |
+| Cesta, obzorje | za podlago in širino ni vira | skupna cestna površina; teren se konča ~200 m od ceste | nespremenjeno (skupne datoteke) |
+
+**Domneve (vira ni)**: debelina plasti (0,5–5,8 m), njihovo ponavljanje po višini in mesta nizkih polic; oblika in višina skale na robu kanjona; velikost kamnov; zgornje sobe, oblika ruševin, katera hiša je skupna stavba in njena velikost; potek potoka v strugi, širina 8 m, sipine in rokavi; oblika gredic, število in točna mesta posameznih palm, sadnih dreves in grmov (gostota sledi satelitu; 0,11 za gola tla in 0,55 za poln pokrov sta domnevi); oleander in tamariša ob vodi (opisana sta za oaze te pokrajine, ne za Ghoufi); vzorec razpok; prod na počivališčih in sledi koles. Barva vode ostaja rjavkasta od mulja.
+
+**Domneve kroga 3 (27. 12., vira ni)**: širina nanosa peska in prahu ob asfaltu (sega 0,5–1,5 m na asfalt in do okoli 2,3 m čez rob), njegova oblika in gostota; temna zaplata pod grmom; pesek v razpokah plošč. Vse je samo slika na tleh: širina ceste, višine in rob trka so nespremenjeni.
+
+**Meritev s satelita [19]**: mediana sedmih jasnih poletnih posnetkov, celica 10 m. Barva je preračunana v vidno barvo zaslona in primerjana s sliko igre s kamere za avtom (dan, suho) na istih točkah tal; L je svetlost, C nasičenost, h odtenek v stopinjah. Zelenje je NDVI (delež zelenih rastlin): na celicah z NDVI nad 0,2 stoji zdaj 90 % palm, 85 % sadnih dreves in 94 % grmov, v prvi različici te veje (enakomerno ob potoku) 52, 56 in 75 %. Od 153 zelenih celic do 200 m od ceste jih 64 nima rastline do 25 m: ležijo na zahodnem bregu, na robu terena ali stran od dna, ker višinski model ozki kanjon zgladi in dno v igri ne leži povsem na istem mestu.
+
+**Druga primerjava z resničnostjo, krog 6 (28. 12. 2026)**: fotografij iz seje ni bilo mogoče odpreti, zato je barva plasti in zidov preverjena po satelitu [19] in po izvlečkih virov [20]–[23]. Satelit je preračunan neposredno iz odbojnosti, zato so vrednosti primerljive samo med seboj, ne s tabelo zgoraj (tam je bila stena 26. 12. malo temnejša od tal; drug izbor točk in drug preračun).
+
+| Gola tla (NDVI < 0,15) | celic 8 m | L | C | h (10.–90. centil) |
+|---|---|---|---|---|
+| ravno, naklon < 0,25, do 400 m od ceste | 21.995 | 58 | 16 | 71 (68–76) |
+| pobočje, 0,25–0,7 | 11.208 | 59 | 16 | 71 |
+| stena, > 0,7 | 1.900 | 62 | 14 | 73 (69–79) |
+
+Stena kanjona je torej za 1–6 L svetlejša, za 2 C manj nasičena in nič bolj rdeča od tal; to velja pri 120, 200, 400 in 900 m od ceste ter za osončene in senčne lege. V igri je bila pred krogom 6 stena temnejša od tal (L 68 proti 72), hiše so bile oranžne (h 77–78), 4 % tal je bilo rdečih (h pod 74). Zdaj je stena L 73 proti 72, C 25 proti 27, rdečih tal je manj kot 1 %. **Še vedno drugače kot v resnici**: vsa tla v igri so svetlejša in bolj nasičena od satelitskih; to je odprta odločitev uporabnika (308/309).
+
+- **Potrjeno z viri** (izvlečki): skala pri Ghoufiju je svetlo rumena, zidovi hiš so iz lokalnega kamna, debeli 50–55 cm [20]; v Auresu so zidovi debeli do 60 cm [21]; vodoravni pasovi v steni [22].
+- **Ni potrjeno**: rjasto rdeče stene omenja en sam vodnik, satelit jih ne pokaže; barva posamezne plasti (celica 10 m jih povpreči); vrstni red in debelina plasti; velikost kamnov. Zidove z vodoravnimi lesenimi vezmi vir opisuje za pokrajino [23], za Ghoufi ne, zato jih v igri ni.
+
+**Neskladje virov**: strani se ne ujemajo o vrsti kamnine (apnenec in peščenjak ali usedline z metamorfnimi kamninami) in o globini kanjona (okoli 60 m [18], do okoli 200 m [5]). V igri je globina iz GLO-30 (70–80 m).
+
+**Ni potrjeno, zato ni uporabljeno**: žgana opeka ali ilovnati zidaki za Ghoufi; »dolina v eocenskem apnencu«.
+
+**Štetje**: v igri je 108 hiš in 11 vklesanih bivališč, toliko jih je bilo že pred to spremembo (cesta je od 25. 12. širša); 125 in 15 v starejših vnosih sta zastareli. Na novo so dodani 5387 kamnov, 44 ruševin, 19 zgornjih sob in ena skupna stavba.
+
+**Skupni prehod obcestja** (`World.ext.goreRob`) se za to progo ne kliče več, ker je risal oglate zaplate in stožce; nadomešča ga lastno rastje in kamenje. Izboljšav tega prehoda proga zato ne dobi več sama.
+
+**Dodatni viri** (12–18 samo izvlečki iskalnika, 19 lastna meritev; 25. in 26. 12. 2026):
+
+12. tourismealgerie.com, »Algérie, Batna : gorges et balcons de Ghoufi dans l'Aurès«: https://tourismealgerie.com/algerie-batna-ghoufi-gorges-balcons-panoramas.html
+13. Članek o izvirih v zgornjem delu doline Oued Labiod (konglomerati, peski in peščenjaki z glinami): https://www.tandfonline.com/doi/full/10.1080/27678490.2021.1974285
+14. Univerza Constantine, »Les facettes de l'architecture traditionnelle …«: https://revue.umc.edu.dz/d/article/download/2956/3103/5970
+15. photosetbalades.fr, »L'Aurès, Rhoufi«: https://www.photosetbalades.fr/galerie-de-toujours/afrique-du-nord/dz-l-aures-rhoufi-1/
+16. Dzeriet Magazine, »Timgad, Balcons du Rhoufi, Medracen«: https://dzerietmag.com/timgad-balcons-du-rhoufi-medracen-et-si-on-faisait-une-balade-dans-les-aures/
+17. Encyclopédie berbère, »Aurès«: https://journals.openedition.org/encyclopedieberbere/1226
+18. Taylor & Francis, poglavje b17393-33 (naslova izvleček ne navaja; dolina dolga okoli 4 km, široka 0,35 km, globoka 60 m): https://www.taylorfrancis.com/books/9780429226793/chapters/10.1201/b17393-33
+19. Copernicus Sentinel-2 L2A, ploščica 32SKD, posnetki 4. 7., 24. 7. in 23. 8. 2024, 30. 5. in 19. 7. 2025, 9. 7. in 29. 7. 2026 (prosto dostopni podatki programa Copernicus, javna zbirka Sentinel-2 COG na AWS). Contains modified Copernicus Sentinel data (2024, 2025, 2026).
+20. Študija v zbirki alžirskih tez o hišah v Ghoufiju (naslova izvleček ne navaja; 28. 12. 2026, samo izvleček iskalnika, kot tudi 21–23): https://bucket.theses-algerie.com/files/repositories-dz/1209953943062912.pdf
+21. »Terre, pierre et bois dans l'architecture vernaculaire des Aurès et des Ziban«: https://www.researchgate.net/publication/309286151
+22. Tourism Algeria, »Ghoufi Canyons«: https://tourismalgeria.com/ghoufi-canyons/
+23. Journal of Materials and Environmental Science 7 (10), članek o tradicionalnih zidovih Auresa: http://www.jmaterenvironsci.com/Document/vol7/vol7_N10/384-JMES-Haoui.pdf

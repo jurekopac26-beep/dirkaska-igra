@@ -35,6 +35,11 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 });
   const all = await trackIds(page), del = DEL === 'vse' || (PROGE && DEL === '1') ? all : PROGE ? [] : mojDel(all, +DEL), moje = only ? del.filter(id => only.includes(id)) : del;   // (this part's tracks; PROGE: all in the first)
   console.log(`   ${DEL === 'vse' ? 'all parts' : `part ${DEL} of ${DELI}`}: ${moje.length} of ${all.length} tracks`);
+  // (js/world-prehod.js takes a ground picture's mean colour from the picture drawn 8 x 8, js/world-pikes.js and js/world-medeu-resnica.js 32 x 32, js/world-ujarras-obcestje.js the plants' colours from its drawn leaves, and the browser scales a picture one step brighter or
+  // darker by the computer's processor: the hash would change from one runner to the next, 29. 12. 2026. A fixed colour here; what is on a
+  // picture is not in the fingerprint anyway, only its size)
+  await page.evaluate(() => { const P = CanvasRenderingContext2D.prototype, beri = P.getImageData;
+    P.getImageData = function (...a) { const r = beri.apply(this, a); if (this.canvas.width === this.canvas.height && (this.canvas.width === 8 || this.canvas.width === 32 || (this.canvas.width === 1024 && /world-ujarras-obcestje/.test(new Error().stack)))) r.data.fill(153); return r; }; });
   for (const id of moje) {
     await startTrack(page, id);
     if (id === 'sacalobra' && !update) { const h = hills(await page.evaluate(saProbe, HILL_DL)), have = saFile();   // (Sa Calobra: a hill where no rail and no wall is drawn, the user's report of 13. 11. 2026)
@@ -65,7 +70,16 @@ try {
       for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(r));   // (a frame of the new world drawn first: what follows the camera is set, e.g. Pikes Peak's shadow casters and haze, however long its first frame took)
       const W = Render.world, race = window.__game.race, Tr = race.track;
       World.update(W, 0, null);   // animated scenery (boats on the lake, water) to its pose at time 0, so the fingerprint does not depend on timing
+      if (W.dyn.afterCam) { const c = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 6000), i = Tr.idx(Tr.startS);   // (what a world picks by the camera of the frame, js/render.js: Chamarel's, Killar's and Kotor's far shapes, drawing order. How far the
+        // camera has come when this line runs depends on the computer's speed, 29. 12. 2026: so once from far away, then from above the start line, always the same)
+        for (const [x, y, z, ry] of [[1e6, 1e6, 1e6, 0], [1e6, 1e6, 1e6, Math.PI], [Tr.px[i], Tr.hy[i] + 5, Tr.pz[i], 0]]) { c.position.set(x, y, z); c.rotation.set(0, ry, 0);   // (turned round too: Killar passes over what is not drawn at that moment)
+          c.updateMatrixWorld(true); W.dyn.afterCam(c, race.player || race.cars[0]); } }
       W.root.traverse(o => { if (o.isLOD) o.levels.forEach((l, q) => { l.object.visible = q === 0; }); });   // (each LOD on its near level: which one is shown depends on how far the car has driven, e.g. Savusavu's bushes)
+      W.root.traverse(o => { if (o.userData.vse) o.userData.vse(); });   // (Medeu draws as many of its plants and stones as are more than a dot from the camera: all of them counted, so the fingerprint does not depend on timing)
+      W.root.traverse(o => { if (o.userData.sencaPoKadru) o.castShadow = true; });   // (Ghoufi picks its shadow casters anew in every frame, by the camera: all of them, so the fingerprint does not depend on timing)
+      W.root.traverse(o => { if (o.isInstancedMesh && o.userData.poKameri) { o.count = 0; o.visible = false; } });   // (Koror's forest: lists of the trees near the camera, made anew as it moves; the trees themselves are counted in the meshes they are taken from)
+      W.root.traverse(o => { if (o.userData.indeksPoKameri) { const a = o.geometry.index.array; for (let q = 0; q < a.length; q++) a[q] = q; } });   // (Río Hondo's shrubs and fences: an index of the cells near the camera, written anew as it looks another way; whole again here, so the fingerprint holds the same world whatever the camera has seen)
+      { const k = W.seasonKey; W.seasonKey = 'odtis'; W.seasonKey = k; }   // (Chamarel draws only the plants and the runs of ground in the view, chosen anew as the camera moves; a new season's key puts the whole ones back until the next frame, js/world-chamarel.js)
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };
       const u32 = (a) => {   // any array as 32-bit words

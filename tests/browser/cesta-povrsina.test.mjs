@@ -10,15 +10,15 @@
 // Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
 // no stones or water on the gravel packed with snow; the wear and the grain leave the placing of the points alone, or js/perf-mesta.js would
 // draw such a mesh whole, not only the stretch in view; no shader that fails and no page errors.
-// @run 85 s
+// @run 180 s
 // @run with ^js\/((render|world)-cesta|world-prehod)\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
 // @run with ^js\/render\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the road\'s surface');
 const srv = await serve(), browser = await launch();
-const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
 // a track's world built for the look alone (no race): what each of its materials took (the highest level of detail; `nizka`: the lowest, which keeps the old road)
 const build = (id, brez, nizka) => page.evaluate(async ([id, brez, nizka]) => {
   const C = World.cesta, had = Object.prototype.hasOwnProperty.call(C.PROGE, id), keep = C.PROGE[id];
@@ -77,8 +77,10 @@ const diff = (i0, wet, code, lim = 9) => page.evaluate(([i0, wet, code, lim]) =>
   const X = Render.ext.cesta, step = () => X.step(wet, wet, 100, new THREE.Color(0.55, 0.6, 0.66), 1, (o) => o.setRGB(0.42, 0.5, 0.6), new THREE.Vector3(0.3, 0.8, 0.5));
   const shot = (set) => { step(); const undo = set && set(Render.world, X); gl.render(Render.scene, c); undo && undo(); cx.drawImage(gl.domElement, 0, 0, size[0], size[1]); return cx.getImageData(0, 0, size[0], size[1]).data; };
   const cmp = (a, b) => { let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > lim) n++; return n; };
+  // (where two pictures differ, when only a few points do: [x, y, the one colour, the other], so that a failure tells the place)
+  const kje = (a, b) => { const L = []; for (let k = 0; k < a.length && L.length < 13; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > lim) L.push([k / 4 % size[0], Math.floor(k / 4 / size[0]), Array.from(a.slice(k, k + 3)).join(), Array.from(b.slice(k, k + 3)).join()]); return L.length && L.length < 13 ? L : undefined; };
   shot(); shot(); const a = shot(), b = shot(), d = shot(new Function('W', 'X', code)), e = shot();   // (the change after the step: the step sets the frame's wetness anew)
-  return { same: cmp(a, b), changed: cmp(a, d), back: cmp(a, e), of: size[0] * size[1] };
+  return { same: cmp(a, b), changed: cmp(a, d), back: cmp(a, e), of: size[0] * size[1], kjeSame: kje(a, b), kjeChanged: kje(a, d), kjeBack: kje(a, e) };
 }, [i0, wet, code, lim]);
 // how the programs with the wear and with the grain place their points, from the position to gl_Position, against three.js's own of that kind
 const places = () => page.evaluate(() => {
@@ -152,6 +154,10 @@ try {
   T.check('ground with colours of four numbers looks the same', stiriN > 0 && stiri.same === 0 && stiri.changed === 0 && errors.length === 0, JSON.stringify([stiriN, stiri, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
 
   console.log('-- gravel and concrete');
+  // (Katu's own file turns the shared edge off, prehod: 0: first the road as shipped, then with the edge on, where this gravel road measures it)
+  const kaSvoj = await build('katu');
+  T.check('Katu: its own file keeps the shared edge off, the gravel road stays whole', kaSvoj.prehod === null && kaSvoj.tla === 0 && kaSvoj.tlaCesta === 0 && kaSvoj.prod > 0 && kaSvoj.prodAt > 20, JSON.stringify([kaSvoj.prehod, kaSvoj.tla, kaSvoj.prod, kaSvoj.prodAt]));
+  await page.evaluate(() => { const d = Core.TRACKS.find((q) => q.id === 'katu'); window.__katuPrehod = d.prehod; delete d.prehod; });
   const ka = await build('katu');
   T.check('Katu: the wheels\' tracks, the stones and the potholes on every piece of the road', ka.prod > 0 && ka.prodAt > 20 && /cestaProd/.test(ka.prodKey), JSON.stringify(ka).slice(0, 420));
   const jame = await diff(0.5, 0, PROD('uCgK', 'v.x = 0;')), kol = await diff(0.5, 0, PROD('uCgT', 'v.w = 0;')), luzaKa = await diff(0.5, 1, PROD('uCeV', 'v.x = 0;'), 45), suhaKa = await diff(0.5, 0, PROD('uCeV', 'v.x = 0;'));
@@ -160,6 +166,7 @@ try {
   const zimaKa = await rob('winter'), letoKa = await rob('summer');
   T.check('its edge takes the land\'s colour, in the winter the snow\'s', ka.prehod > 0.4 && ka.tlaCesta === 0 && zimaKa.barva[0] > 1000 && zimaKa.barva[1] > letoKa.barva[1] + 0.08 && letoKa.barva[1] > 0.1, JSON.stringify([ka.prehod, ka.tlaCesta, zimaKa, letoKa]));
   T.check('Katu: the whole gravel road takes the gravel\'s grain, no asphalt wear', ka.phong && ka.mak && ka.cesta === null, JSON.stringify(ka).slice(0, 320));
+  await page.evaluate(() => { Core.TRACKS.find((q) => q.id === 'katu').prehod = window.__katuPrehod; });
   const ra = await build('rastro');
   T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));
@@ -180,11 +187,16 @@ try {
   T.check('Hiva Oa: the unpaved stretch is road, not land', hi.prehod > 0.4 && hiTla.cesta > 300 && hiTla.pokrita === 0 && hiTla.rob > 500, JSON.stringify([hi.prehod, hiTla]));
 
   console.log('-- Santo Antao: a paving of its own, with a border built beside it');
+  // (the track draws the way from the setts into the grass itself, `prehod: 0` in its file: the shared edge must not draw a second one over it;
+  // the shared edge on a paving of the track's own is still tried here, with that setting taken away)
+  const saSam = await build('santoantao');
+  T.check('Santo Antao draws its edge itself: the shared one stays away', saSam.prehod === null && saSam.lastna === 0 && saSam.tla === 0, JSON.stringify([saSam.prehod, saSam.lastna, saSam.tla]));
+  await page.evaluate(() => { delete TRACK_DEFS.find((d) => d.id === 'santoantao').prehod; });
   const sa = await build('santoantao'), robSa = await diff(0.5, 0, BREZ_ROBA('aPo'));
   T.check('the land comes over its border, too', sa.prehod > 0.4 && sa.lastna > 0 && robSa.same === 0 && robSa.changed > 200 && robSa.back === 0, JSON.stringify([sa.prehod, sa.lastna, robSa]));
 
   console.log('-- the frozen tracks');
-  for (const id of ['jezero', 'toskana', 'sogeri', 'london']) {
+  for (const id of [SKRITA, 'toskana', 'sogeri', 'london']) {
     const r = await build(id);
     T.check(id + ': none of the new grain, film, cracks, gravel layer or edge', r.cq === 0 && r.cqLook === 0 && r.raz === null && r.prod === 0 && r.prodAt === 0 && r.prehod === null && r.tla === 0 && r.lastna === 0, JSON.stringify(r).slice(0, 320));
   }
@@ -199,6 +211,8 @@ try {
 
   console.log('-- winter: the rain falls as snow (a race on Katu in the rain, its world built in the winter)');
   // (a page of its own: openGame writes the settings anew at every load)
+  // (the first page closed: its game drew on in the background and took the machine's cores, the winter's world was not built within the two minutes)
+  await ctx.close();
   const z = await openGame(browser, srv.base + '/index.html?proga=katu&t=0.5&vreme=dez', { quality: 'normal', detail: 'high', camera: 'chase', season: 'winter' }, { width: 480, height: 270 });
   await z.page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
   // what the layer is told in the frames drawn now: the water on the road, the rain, the gravel's grain and its pools

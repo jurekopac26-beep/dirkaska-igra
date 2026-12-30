@@ -1,6 +1,6 @@
 // The race's damage in the garage, every vehicle (user 24. 12. 2026: »da je avto poškodovan po koncu dirke«, pri vseh vozilih): the car the
 // player crashed in a race is the same damaged car at the finish and then in the garage, until it is repaired.
-//  1. the game, the career with every vehicle the player's own, Jezero alone (short: two laps): each vehicle of this part in a real race with a
+//  1. the game, the career with every vehicle the player's own, the test circuit alone (short: two laps): each vehicle of this part in a real race with a
 //     real crash (the barrier, in the second half of the last lap), to the results (a race ended by the wreck: through its Rezultati): the car
 //     damaged, its state kept (tdgp-career skoda[id], with the race's knocks); the race stands still from the moment it is kept
 //  2. the car screen's turntable (the first and the last of them): the car with the race's damage on it, not the whole one
@@ -11,13 +11,15 @@
 //  4. the garage opened again after the first repair: the repaired one whole, the next one still damaged
 // In parts (tests/lib/fleet-deli.js): every vehicle in exactly one part.
 //   node tests/browser/garaza-skoda-vozila.test.mjs, -2, -3   (SKODA_ONLY=titan,mravlja: only those, each of them in part 1; SKODA_SHOTS=dir: its pictures; SKODA_T=1: the time of each step)
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 import deliLib from '../lib/fleet-deli.js';
 
 // the car as drawn (a race's view, the turntable's or the garage's): the lamps, the glass, the wheels, the parts hidden, the dirt, the scratches, the soot
 const VI = `(v) => ({ luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || [], x => x ? 1 : 0), roof: v.roofStep | 0,
   deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0, ajar: Object.keys((v.kit && v.kit.ajar) || {}).sort().join(' '),
-  wvis: [...(v.wf || []), ...(v.wr || [])].map(w => w.visible ? 1 : 0) })`;
+  wvis: [0, 1].flatMap(i => [(v.wf || [])[i], (v.wr || [])[i]]).map(w => !w || w.visible ? 1 : 0) })`;
+// (wvis: front and rear, each side; a wheel with no mesh of its own is drawn by the body, so it is on: since 28. 12. 2026 the garage's seven cars without
+// a kit have all four wheels of their own (the arm takes them off), a race draws their stock rear pair with the body)
 const POS = `(v) => Array.from(v.body.geometry.attributes.position.array)`;
 // what the damage moved: b - a, the vertices it moved by a millimetre or more only ([index, d] pairs)
 const premik = (a, b) => { const d = []; if (a.length !== b.length) return null; for (let i = 0; i < a.length; i++) { const x = b[i] - a[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); } return d; };
@@ -50,7 +52,7 @@ export async function vozila(del) {
     const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0, length: 'short' }, VP, { init: init.replace('"__VSA__"', JSON.stringify(vsa)) });
 
     // 1. the races
-    ura('game open'); await startTrack(page, 'jezero'); ura('track');
+    ura('game open'); await startTrack(page, PROGA); ura('track');
     // (the last knock not drawn yet when the state is kept, and it hangs a part loose: the part is in what is kept (red), as the next frame
     // hangs it. A part that carries downforce goes by its own zones, not kept: it hung loose in the race and not in the garage)
     if (del === 1) { const z = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), M = Core.MODELS.find(q => q.id === 'skorpijon'), PT = Core.partsOf(M);

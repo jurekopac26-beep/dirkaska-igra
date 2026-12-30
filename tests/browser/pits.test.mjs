@@ -1,4 +1,4 @@
-// Bakreni gozd (gozd): a full race on autopilot with one pit stop on lap 2. The car must stop in its box, the crew
+// Pembrey: a full race on autopilot with one pit stop on lap 2. The car must stop in its box, the crew
 // must go out, work (car up on the jacks) and clear, the repair must finish, and all 22 cars must finish the race.
 // In the pit lane the player cannot steer (held at full left lock, no gas: the autopilot drives, gas and all, keeps to the lane and takes an S onto the apron to the box);
 // the box is on the apron in front of the garage (the car stops there parked straight, parallel to the lane), the crew works there and never stands on the lane.
@@ -21,9 +21,9 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 // from the menu with their own dice and real time stepping them till the test paused them, a race was a different one each run: on 11. 11.
 // a safety car and yellow flags took the first stop's toasts and the hints never came up. docs/nestabilni-testi.md. PITS_SEME: another race,
 // to try the test on)
-const SEME = +process.env.PITS_SEME || 7;
+const SEME = +process.env.PITS_SEME || 11;   // (7 at Pembrey: one rival still behind the player at the results)
 
-const T = checker('pits (gozd, bathurst)');
+const T = checker('pits (pembrey, bathurst)');
 const srv = await serve();
 const browser = await launch();
 try {
@@ -33,7 +33,8 @@ try {
   // (the first clean lap's achievement, its toast at the line where the pit entry is, would hold the first hint back: it is given already)
   const blocked = () => { localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1, x: 1 })); localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, ach: { cleanLap: 1 } })); const get = Storage.prototype.getItem; window.__lsGet = (k) => get.call(localStorage, k);
     Storage.prototype.getItem = function (k) { if (k === 'tdgp-tips') throw new DOMException('The operation is insecure.', 'SecurityError'); return get.call(this, k); }; };
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=gozd&t=1&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
+  // (the short race, 3 of Pembrey's 6 laps: the player, 20-30 s in its box, comes in last, so the whole field finishes before the results, 4.2 s after it)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=pembrey&t=1&seme=' + SEME, { length: 'short', quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the race 1 s after the start, paused there)
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   // the big messages (#h-msg) and the toasts, each in its own log (two observers deliver their records in observer order, not in time order)
@@ -68,7 +69,8 @@ try {
       for (let i = 0; i < 20; i++) {
         const lock = P.inPit && !P.pitDone && P.pitState !== 'stop' && P.pitState !== 'repair', d0 = P.dmg;   // (in the lane on the way to the box: the wheel held at full left lock, no gas: the autopilot drives, gas and all)
         // the brake once in the lane, >70 m before the box: 1.2 s of full brake (the autopilot's throttle off, never into reverse)
-        if (!window.__brk && g.pitAuto.st === 'lane' && !P.pitState && Tk.boxX(P.q.s, Tk.def.pit[3]) < -70) { const B = window.__brk = { min: 99, vl: 9, rev: false, thr: false }; for (let j = 0; j < 144; j++) { g.sim(1 / 120, false, -1, 0, 1); B.min = Math.min(B.min, P.speed); B.vl = Math.min(B.vl, P.vl); if (P.gear === -1) B.rev = true; if (P.inThr > 0) B.thr = true; } }
+        // (once it rolls forward along the lane: a car knocked on the circuit can come in spinning and bounce off the wall, and that is no reverse)
+        if (!window.__brk && g.pitAuto.st === 'lane' && !P.pitState && P.vl > 5 && P.vx * P.q.tx + P.vz * P.q.tz > 0.95 * P.speed && Math.abs(P.vt) < 2 && Tk.boxX(P.q.s, Tk.def.pit[3]) < -70) { const B = window.__brk = { min: 99, vl: 9, rev: false, thr: false }; for (let j = 0; j < 144; j++) { g.sim(1 / 120, false, -1, 0, 1); B.min = Math.min(B.min, P.speed); B.vl = Math.min(B.vl, P.vl); if (P.gear === -1) B.rev = true; if (P.inThr > 0) B.thr = true; } }
         // (on the circuit the autopilot drives; stuck or the wrong way round it is put back on the road, like a player tapping Na progo: it
         // has no reverse gear and the race rescues only the rivals. Trki med avti, Simulacija: a knock can leave the player's car against the
         // barrier; in CI the player once never reached the second lap, and so its stop, in the whole race)
@@ -83,7 +85,7 @@ try {
           if (Math.hypot(m.x - m.gx, m.z - m.gz) < 0.05) { if (c.mode === 'work') o.work = Math.min(o.work, d); o.max = Math.max(o.max, d); if (d < 0) o.lane++; } }   // (each man where he was sent out of the garage: beyond the lane's outer edge; home and ready: everybody in the garage)
         if (P.pitState === 'repair') { const p = Tk.pitAt(P.q.s), hd = Math.atan2(P.q.tz, P.q.tx); let a = P.h - hd; a = Math.atan2(Math.sin(a), Math.cos(a)); o.pose = { dLout: +(P.q.d * p.sd - p.lout).toFixed(2), yaw: +(a * p.sd * 57.3).toFixed(1) }; }
       }
-      if (P.lap === 2 && !P.repairN && !P.inPit) P.pitWant = true;
+      if (P.lap === 2 && !P.repairN && !P.inPit && !Tk.pitAt(P.q.s)) P.pitWant = true;   // (once past the way out, 150 m beyond the line, as at Bathurst below: beside it the car would cut into it at speed)
       if (P.repairN && !P.inPit) P.pitWant = false;
       Render.scene.visible = true;
       return { phase: g.phase, fin: !!P.finished, t: g.race.time, repairN: P.repairN || 0, st, o, finished: g.race.cars.filter(c => c.finished).length, n: g.race.cars.length };
@@ -219,6 +221,7 @@ try {
           !!k && Object.keys(k).sort().join() === 'box,in,out', JSON.stringify({ ts: en.ts, log: L, key: en.key })); }
     T.check('no page errors (' + NM + ')', !errors.length, errors.slice(0, 5).join(' | '));
   };
+  await page.evaluate(() => { window.__game.S.length = 'normal'; });   // (Bathurst's own 2 laps)
   await leftLane('bathurst', 'Bathurst', true);
 } finally {
   await browser.close(); await srv.close();

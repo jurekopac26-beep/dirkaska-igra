@@ -68,7 +68,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the pins would cut the glass sloping under the wing); the tow points on the bumpers' faces (over the stock straps: the hooks clear
       // of the lips, the diffuser's fins and the rally lamps); the mudflaps in their own parts (the front ones the fenders', the rear ones
       // flapL, flapR), the sills' guards along the sills' feet (short of the rear arch's mouth)
-      zadnje_luci: { x: -1.852, zc: 0.715, yc: 0.8, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.1, -0.08], [0.1, -0.08], [0.1, 0.08], [-0.1, 0.08]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -1.862, zc: 0.715, yc: 0.8, w: 0.14, h: 0.3, s: 0.55, shape: [[-0.1, -0.08], [0.1, -0.08], [0.1, 0.08], [-0.1, 0.08]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.854, y: 0.82, w: 0.45, part: 'trunk' } },
       auspuh: { x: -1.995, y: 0.245, z: -0.42, r: 0.055, len: 0.22, part: 'body' },
       prtljaznik: { x: [-1.855, -1.69], w: 0.5, part: 'trunk' },
@@ -102,7 +102,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 3 · skriti deli, js/deli/skriti.js: round the transverse four in the bay, the wheel arches; the filter against the block's
       // side, its duct on the cam cover; the turbo on the block's front (the exhaust's side), twin ones side by side; the battery against
       // the inner wing; the ECU against the bulkhead)
-      filter_zraka: { x: 1.15, y: 0.585, z: -0.425 }, akumulator: { x: 1.05, y: 0.4, z: 0.535 }, turbo: { x: 1.66, y: 0.45, z: 0.05 }, cip: { x: 0.79, y: 0.6, z: 0.15 },
+      filter_zraka: { x: 1.15, y: 0.585, z: -0.425 }, akumulator: { x: 1.05, y: 0.4, z: 0.532 }, turbo: { x: 1.66, y: 0.45, z: 0.05 }, cip: { x: 0.79, y: 0.6, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.23 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, the LEV family's three-door body (the

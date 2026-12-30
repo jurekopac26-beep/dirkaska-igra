@@ -190,6 +190,35 @@ Krog 2 (primerjava s fotografijami) čaka na vir odprtih fotografij, ki je iz te
 - **Skala v zanki vozla** (120 m) je razgibana in nima več bleščečega roba.
 - **Obremenitev** (NIZKA, pred → po): klici 219 → 218 (največ 243), oglišča 763k → 756k (največ 895k → 889k), JS brez razlike zunaj nihanja (2,9–3,7 ms). Cel izris slike brez grafičnega čipa, mediana štirih parov: 240 m 224 → 226 ms, 900 m 153 → 165, 1850 m 110 → 115, 2600 m 49 → 51 (1–8 %). Na telefonu ni izmerjeno.
 
-Kroga 2 in 6 (primerjava s fotografijami) nista narejena: v tem okolju ni dosegljivega vira odprtih fotografij.
+### Videz, krog 8 (28. 12. 2026): primerjava s fotografijami
 
-Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (240 in 600 m levo, 1360 in 2590 m desno); plasti se na nagubanem terenu lomijo (1360 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo) in raven odrez (560 m desno); reža pri 636 m desno; stebri portalov ne segajo do tal (1026, 2006 in 2954 m, skupna datoteka).
+Kroga 2 in 6 sta čakala na odprte fotografije; na Wikimedia Commons so zdaj dosegljive. Cela proga je posneta na vsakih 200 m (suho, dež, noč) in primerjana s sedmimi fotografijami ceste (seznam z licencami: `docs/zasluge/sacalobra.md`). Prevzeti so samo barve in značaj, fotografije niso v igri. Deset najšibkejših mest:
+
+1. **Strma pobočja:** ravne plasti kot stopnice so zdaj razbit siv apnenec: zaobljeni bloki, temne špranje, žlebiči od dežja, v vdolbinah grmičje in zemlja.
+2. **Bankina:** rumenorjav pas je svetel siv droben pesek.
+3. **Zidec:** prej kremast in črtkast, zdaj enakomerno bled siv lomljen kamen.
+4. **Grmi in krošnje:** žive zelene gladke krogle so temno olivne, z listjem in razčlenjenim robom (do 80 m od kamere).
+5. **Breskove skale** ob cesti so sive.
+6. **Podporni zidovi:** opečni videz je zamenjal nepravilen suhozid z ozkimi stiki.
+7. **Gladka brežina pod zidovi** (700, 1700, 2200, 2800, 2900, 3600 m) ni več kot beton: enak kras kot zgoraj.
+8. **Položna tla:** posamezni kamni, grmičje in rdečkasta zemlja namesto ene ploskve.
+9. **Velike pečine** (4500 m desno) in nasip ob startu imajo zrno in špranje.
+10. **Daljni hribi in drevesa v zraku:** skupne datoteke, ni popravljeno (spodaj).
+
+- Potek, višine, ograje, trki in fizika so enaki; brez novih oglišč in klicev, tri majhne slike naredi igra sama.
+- **Slabše kot prej:** kras v senci je temnejši (1000, 2000, 3600 m); tla na nagibih so ponekod progasta (3800 m levo, 4300 m desno).
+- **Obremenitev** (NIZKA, pred → po): klici 222 → 222 (največ 245), oglišča 763k → 763k (največ 898k), JS 3,4 → 3,1 ms (v mejah nihanja). Cel izris slike brez grafičnega čipa, mediana štirih parov: 240 m 150 → 153 ms, 900 m 113 → 113, 1850 m 75 → 75, 2600 m 33 → 33 (0–2 %). Na telefonu ni izmerjeno.
+- **Slike:** veja `slike/sacalobra-2812`.
+
+### Videz, krog 9 (29. 12. 2026): drevesa v zraku, daljni pogled, odri (naročilo #2406, točka C)
+
+- **Drevesa v zraku in raven rob** (200, 400, 1400, 2000, 2300, 3800, 4300 m): daljni pogled in mreža doline se rišeta na lupini 196–265 m od kamere in sta zakrila bližnja tla, krošnje na njih pa so štrlele ven. Zdaj sta vedno za bližnjim svetom, zato drevesa stojijo na vidnih tleh. Daljna pobočja so bolj v megli, da rob bližnjih tal ne izstopa. V dežju, kjer je megla polna že pri 164 m, ostane stari vrstni red.
+- **Barvne pike** na daljnih grmih v megli (trikotniki, manjši od pike) so odpravljene.
+- **Odri portalov** nad prepadom (1026 m levo, 2006 in 2954 m desno) imajo jeklene noge do tal, prečke in betonske temelje. Kjer spodaj teče cesta, so pomaknjene k zidu, da ne segajo vanjo. Vidne so predvsem s spodnje ceste (1100, 2065, 3040 m).
+- **Table START** ob strani stojijo vodoravno; prej so sledile nagibu tal. Stebra ob startu sta navpična, nagnjena sta videti zaradi pogleda kamere od zgoraj.
+- Potek, višine, ograje, trki in fizika so enaki. Vir: samo dosedanji višinski model in OSM; noge in table so splošna oprema, ne posnetek resničnih.
+- **Obremenitev** (NIZKA, osnova → veja, 15 parov): suho +1,9 % (200, 1400, 2000, 4300 m; največ +3,9 % na 4300 m), dež +1,8 % (največ +7,5 % na 4300 m); SREDNJA suho +4,5 % (1400, 4300 m). Cel krog NIZKA: klici največ 265 → 268, oglišča povprečno 637 458 → 637 573; 0 napak WebGL, tudi s cenejšimi sencami.
+- Vzmetenje `PROGE=sacalobra:makadam`: 37 od 37, enako kot prej (trave ob progi ni).
+- **Slike:** veja `slike/sacalobra-k1171-2912`, mapa `k1171/`.
+
+Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (240 in 600 m levo, 1360 in 2590 m desno); gola bankina ob brežini (1800 m levo) in ravne rumenkaste plošče (4700 m levo); grmi skozi zidec (3600 m desno); raven odrez (560 m desno); reža pri 636 m desno. V skupni datoteki: svetlo rumeni grmi v snopu žarometov ponoči.

@@ -1,21 +1,21 @@
 {
  "sim": {
   "quezaltepeque/race/cs": {
-   "digest": "7151f595ef306c66824e599a",
-   "lead": 1985,
+   "digest": "decb9e716059f63a0bd79d1b",
+   "lead": 1984.1,
    "car0": [
-    -117.58,
-    226.44
+    -120.52,
+    226.55
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "quezaltepeque/demo/cs": {
-   "digest": "b67e60e8ca0af3ba46f590c3",
+   "digest": "4fa409543a570ae913c61de5",
    "lead": 2167.8,
    "car0": [
     168.21,
@@ -29,7 +29,7 @@
    }
   },
   "quezaltepeque/upg/cs": {
-   "digest": "80be70c9e5433ded353eed7e",
+   "digest": "41bc4974475770c3197aec72",
    "lead": 2151.5,
    "car0": [
     152.02,
@@ -71,29 +71,29 @@
    }
   },
   "quezaltepeque/lm/cs": {
-   "digest": "c0468edf8b41394b65a6f531",
+   "digest": "932128123f70c37b8006830e",
    "lead": 5460.7,
    "car0": [
-    177.59,
-    86.98
+    159.66,
+    86.41
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 8,
     "rescues": 0,
     "repairs": 1
    }
   },
   "quezaltepeque/car/cs": {
-   "digest": "abb52d8d623772b4e36fc13a",
+   "digest": "abc4b96a11aeca63586f6a46",
    "lead": 4837,
    "car0": [
-    460.02,
-    -103.76
+    449.48,
+    -119.62
    ],
    "cover": {
-    "dmg": 0.93,
-    "loose": 5,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,12 +103,12 @@
   "quezaltepeque/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 176.63,
+   "winner": 176.2,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c300d4200173d1eef6149416"
+   "digest": "8cc76caac88bdb51b2b083f4"
   },
   "quezaltepeque/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b1789afc1793e30e4a9d0d34"
+   "digest": "cf08d680922ca6ee01e3c330"
   },
   "quezaltepeque/cs/formula": {
    "finished": 13,
@@ -143,46 +143,49 @@
   "quezaltepeque/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.38,
+   "winner": 179.35,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2622c26086fc611020d0d49e"
+   "digest": "5d8b9973e3387e68bf71943c"
   }
  },
  "world": {
   "quezaltepeque": {
-   "meshes": 405,
-   "verts": 557632,
-   "instances": 5549,
+   "meshes": 575,
+   "verts": 786294,
+   "instances": 4687,
    "props": 51,
    "crowd": 38,
-   "world": "829e597d",
+   "world": "bce1ed8f",
    "propsHash": "f08c4af7",
    "floor": "1c399604/6440",
    "groups": {
-    "-:MeshLambertMaterial": "2906b0f5",
+    "-:MeshLambertMaterial": "25e88fd6",
     "osmFences:MeshLambertMaterial": "4a81e2f5",
     "quezaltepeque service roads:MeshLambertMaterial": "13cb90e3",
     "quezaltepeque dirt tracks:MeshLambertMaterial": "b07c2444",
     "quezaltepeque paved service roads:MeshLambertMaterial": "e258c2d7",
     "rsFar:MeshBasicMaterial": "e2500142",
-    "quezaltepeque kart track:MeshLambertMaterial": "8b37fbe",
-    "quezaltepeque lone trees:MeshLambertMaterial": "8fa37412",
-    "rob:MeshLambertMaterial": "8c8296f1",
+    "quezaltepeque lava:MeshLambertMaterial": "290e5ca3",
+    "quezaltepeque grmovje:MeshLambertMaterial": "cb4981fa",
+    "quezaltepeque kart track:MeshLambertMaterial": "1c11e666",
+    "rob:MeshLambertMaterial": "a7a8be38",
+    "quezaltepeque drevesa les:MeshLambertMaterial": "cf4ca7e1",
+    "quezaltepeque sence krosenj:MeshLambertMaterial": "1298ce4d",
+    "quezaltepeque drevesa:MeshLambertMaterial": "ba6d3524",
     "crowd:MeshLambertMaterial": "43aa2d39",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "b87a2d8",
-    "ao:MeshBasicMaterial": "72a3cdbe",
+    "ao:MeshBasicMaterial": "c9276d48",
     "roadwear:MeshLambertMaterial": "88bc4247",
     "-:MeshBasicMaterial": "9e7b5a41",
     "worn:MeshLambertMaterial": "349f06b4",
     "brakeBoards:MeshLambertMaterial": "ca248260",
-    "life:MeshLambertMaterial": "113a349c",
     "people:MeshLambertMaterial": "fe2676bc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "2edf7732",
+    "standSteps:MeshLambertMaterial": "c2330013",
     "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
     "zaslon-slika:MeshBasicMaterial": "2b45a683"
    }

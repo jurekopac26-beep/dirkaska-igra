@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const ROOT = path.resolve(__dirname, '..');
 
 let bad = 0, n = 0;
@@ -33,7 +34,7 @@ check('every Slovenian text has its English (del.en → Lang)', strings.every(s 
 // the drive: the stand-in car on the centreline (d to the right), v m/s, no stop; f(P, t) may steer it off
 function drive(opts) {
   const o = Object.assign({ v: 12, dt: 1 / 30, s0: 0, d: () => 0, max: 400, until: null, world: null }, opts);
-  S.stop(); S.go('jezero');
+  S.stop(); S.go(PROGA);
   if (o.world) o.world();   // (the world is built at the track's load, before made())
   const P = { x: 0, z: 0, speed: o.v, q: { s: o.s0 }, finished: false };
   const place = (s) => { const f = Math.max(0, Math.min(T.N - 1, s / T.ds)), i = Math.min(T.N - 2, Math.floor(f)), u = f - i, dd = o.d(s);

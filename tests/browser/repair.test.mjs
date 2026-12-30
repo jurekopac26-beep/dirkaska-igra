@@ -1,4 +1,4 @@
-// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Bakreni gozd (gozd: Core.wreckCar), then the
+// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Pembrey (Core.wreckCar), then the
 // crew's repair stepped through by hand (c.pitState 'repair', pitT over pitDur, one frame at each step). The car's view goes back to the
 // car as new: the bodywork's points down to none off, the lost panels back one by one (some still off half-way), the panes' cracks off
 // early, the soot off with the bodywork, the lamps, a kit car's wheels with the crew's tyre men; the same view all through (nothing built
@@ -25,7 +25,7 @@ try {
     // wheel rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns
     // and is repaired in the pits is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
     const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
-    await startTrack(page, 'gozd');
+    await startTrack(page, 'pembrey');
     const r = await page.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -77,7 +77,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, xBody: 1, xPaint: 1, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -108,7 +108,7 @@ try {
   // frame, but not in the crew's hands (updateCars, xGo): the repair starts from all the damage
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, dmgDet: 1, carDet: 'normal' }, undefined, { seed: 777 });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate(() => {
       const g = window.__game, P = g.race.player, CS = [P].concat(g.race.cars.filter(c => !c.isPlayer).slice(0, 3)); g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -148,7 +148,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate(() => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});

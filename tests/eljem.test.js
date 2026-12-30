@@ -26,11 +26,12 @@ check('track: 4.4-4.6 km of race in the real scale (gold ~1:30), on the plain (~
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('eljem'));
 {
   // Realizem E: the side roads from OpenStreetMap (def.stranske, World.cesta.stranske) only for the look: the track's model the same
-  // without them (the line, the heights, the barriers' lines), each road from its mouth at most ~60 m into the land
+  // without them (the line, the heights, the barriers' lines), each road from its mouth at most ~160 m into the land
+  // (24. 12. 2026: on the open plain the old cut at 64 m lay in view; tools/cesta/izvoz.py, PROGE eljem, docs/proge/eljem.md »Tretja faza«)
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   const len = def.stranske.map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
-  check('road: the 42 side roads from OpenStreetMap (Realizem E) only for the look (the mouths with the posts; the town has no separate obcestje): the model the same without them, at most ~60 m from the road',
-    def.stranske.length === 42 && same && len.every(l => l > 5 && l < 70), `${def.stranske.length} roads, ${Math.min(...len).toFixed(0)}-${Math.max(...len).toFixed(0)} m`);
+  check('road: the 43 side roads from OpenStreetMap (Realizem E) only for the look (the mouths with the posts; the town has no separate obcestje): the model the same without them, at most ~160 m from the road',
+    def.stranske.length === 43 && same && len.every(l => l > 5 && l < 165), `${def.stranske.length} roads, ${Math.min(...len).toFixed(0)}-${Math.max(...len).toFixed(0)} m`);
 }
 {
   const ws = (def.widths || []).map(w => w[1]);

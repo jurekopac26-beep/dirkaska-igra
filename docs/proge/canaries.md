@@ -9,7 +9,7 @@ Obalna cesta na zahodni obali Svete Lucije od vasi Canaries proti severu (proti 
 - **Promet**: dvoboj z enim tekmecem po odprti cesti: avtomobili, kombiji in poltovornjaki, nekaj tovornjakov in motoristov, redki kolesarji.
 - **Policija**: beg pred policijo do cilja (generičen napis POLICE, brez imena ali znaka službe), v rezultatih »Do Anse La Raye v …«.
 - **Imena pod uro**: Canaries (60 m za startom, vas ob zalivu), Nad zalivom (575 m, hiše na pobočju 90 m nad zalivom), Deževni gozd (950 m), Greben · 177 m (1.780 m), Razgledišče (1.940 m, OSM `tourism=viewpoint` 2 m levo od ceste), Čez potok (2.259 m), Anse La Verdue (2.734 m, OSM `place=hamlet` 17 m levo), Dolina · 82 m (4.040 m) in Serpentina (4.200 m, zavije za ~170°); komentator ima ob vsakem 2–3 svoje stavke.
-- **Prelet proge**: pred novim kronometrom kamera preleti progo od starta do cilja (kot na Katu-Jaryku, `def.fly`) z napisi Nad zalivom, Deževni gozd, Razgledišče, Anse La Verdue in Serpentina ter višino; tipka ga preskoči.
+- **Prelet proge**: pred novim kronometrom kamera preleti progo od starta do cilja (kot na Katu-Jaryku, `def.fly`) z napisi Nad zalivom, Deževni gozd, Razgledišče, Anse La Verdue in Serpentina ter višino; tipka ga preskoči. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena), višine iz Copernicus DEM GLO-30 (očiščene; ob cesti, kjer model zaradi gozda leži previsoko, so spuščene na model terena: `do_modela` v `tools/proga/proge.json`). OSM nima širine ceste; v igri je cesta široka 9 m.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten svet `js/world-canaries.js`, videz `PL_LOOK.canaries`; raziskava: [canaries-raziskava.md](canaries-raziskava.md)):
@@ -77,8 +77,22 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - Gola pobočja za oviro (300, 1.350, 1.600, 2.100, 2.300, 2.900, 3.700, 4.800 m) imajo vzorec nizkega rastja kot zaplate na njih, zato zaplate ne štrlijo več.
   - Strehe (1.850, 2.500, 2.700 m): pločevine ležijo vzporedno po naklonu, greben jih odreže; prej so se vse stekale v konec slemena.
   - Široke bankine (najbolj 2.500 m): zaplate nizkih šopov trave in listnatega plevela. Pri 4.500 m in ob vratih kontrolnih točk je razlika majhna. Količina in lega sta **približek** brez vira.
-  - Ostane: okrogli gladki grmi (300, 2.500, 3.700 m) so iz skupne `js/world-realizem8.js` (`SPEC.canaries`), spremenijo se samo po dogovoru.
+  - Ostane: okrogli gladki grmi (300, 2.500, 3.700 m) so iz skupne `js/world-realizem8.js` (`SPEC.canaries`); urejeno v krogu 9.
   - Poraba pri NIZKA, prej → potem: klici 210 → 210 (največ 231 → 231), oglišča 673 → 704 tisoč (največ 822 → 865 tisoč); čas sličice +1 do +3 % (mediana, programski izris).
+- **Videz, krog 8: krošnje, pobočja, vmesni cilji** (28. 12. 2026). Samo videz v `js/world-canaries.js`; cesta, višine, ovira in fizika nespremenjene. Slike: veja `slike/canaries-2812`.
+  - Krošnje, palme in obcestne rastline (najbolj 800, 1.000, 1.200, 3.400, 4.600 m) imajo listnat, nazobčan rob; prej so bile videti kot ravne papirnate zvezde.
+  - Pobočja za oviro (0, 800, 2.000, 3.600, 3.800, 4.400 m) in dvorišča (600, 3.200 m) so gosto zelena z zaplatami rastja; prej bledo olivna.
+  - Pod vmesnimi cilji raste ista nizka trava in plevel kot drugod ob cesti; prej je bila tam gola trata.
+  - Živo rumenozeleni listi in oranžni cvetovi so umirjeni.
+  - Barve in gostota so **približek** po že navedenih virih; novih fotografij v tem krogu ni bilo mogoče odpreti.
+  - Ostane: gladki okrogli grmi (300, 2.500, 3.700 m; urejeno v krogu 9), bankine ob stranskih cestah (2.600, 2.800 m), senčna pobočja (1.200, 1.400, 4.600 m) so nekoliko temnejša kot prej.
+  - Poraba pri NIZKA, prej → potem: klici 210 → 211 (največ 230 → 233), oglišča 695 → 697 tisoč (največ 844 → 846 tisoč); čas sličice v mejah šuma (povprečje treh meritev 62,5 → 62,4 ms, programski izris).
+- **Videz, krog 9: okrogli grmi** (29. 12. 2026). Samo videz v `js/world-canaries.js`; skupne datoteke, cesta, višine, ovira in fizika nespremenjene. Slike: veja `slike/canaries-k1177-2912`, mapa `k1177/`.
+  - Gladke krogle ob cesti (300, 2.500, 3.700 m) in šestrobe blazine ob njih (3.300 m) so zdaj nepravilni grmi: en višji šop iz sredine in dva do štirje nižji okoli njega, vsak svojega odtenka, z listnatim robom in naklonom pobočja. Vsak grm je drugačen.
+  - Lega in število grmov sta ista kot prej (iste žrebane številke); ploskev je približno toliko kot prej (krogla 20, zdaj 21; blazina 12 in 12).
+  - Skupna `js/world-realizem8.js` ni spremenjena: proga poda svoj grm prek obstoječega `LOOK.grm`, obcestnim datotekam pa prek `chaseBt.bush`, samo med svojo gradnjo.
+  - Oblika je **približek** po že navedenih virih; vrste grmov niso določene.
+  - Čas slike proti osnovi (15 parov, 300, 1.200, 2.500, 3.300, 3.700 m): NIZKA suho od −5,1 do +2,1 %, NIZKA dež od −1,4 do +3,3 %, SREDNJA suho od −1,2 do +1,2 %; do 212 klicev risanja in 1,03 milijona oglišč (osnova 1,02). NIZKA s cenejšimi sencami: cesta izrisana, 0 napak WebGL (suho, dež, zima).
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusno zavetišče ob startu, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 

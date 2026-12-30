@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const ROOT = path.resolve(__dirname, '..');
 
 let bad = 0, n = 0;
@@ -44,7 +45,7 @@ check('the instructions along each task\'s own stretch (from 0, then before its 
 const DT = 1 / 120;
 function realDrive(o) {
   o = Object.assign({ vmax: 25 / 3.6, maxT: 200, until: (st) => st.naloga >= 6 && st.id !== 'p5', hook: null }, o);
-  S.stop(); S.go('jezero');
+  S.stop(); S.go(PROGA);
   const T = new C.Track(DEF);
   const race = new C.Race(T, Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(m => m.id === 'kaze'), playerSetup: { wing: 1, gear: 1 }, playerColor: '#e8452c' },
     { fuel: false, tyres: false, flags: false, chars: false, radio: false }, S.opts()));
@@ -91,7 +92,7 @@ const FAST = (s) => (s > 286 ? 10 : 7);
 // 3. the scoring with a stand-in car on the centreline (as in tests/sola-vodenje.test.js): the time, a missed ring, the posts
 function standIn(o) {
   o = Object.assign({ v: FAST, dt: 1 / 30, d: () => 0, max: 200, posts: null }, o);
-  S.stop(); S.go('jezero');
+  S.stop(); S.go(PROGA);
   const T = T0, P = { x: 0, z: 0, speed: o.v, q: { s: 0 }, finished: false };
   const place = (s) => { const f = Math.max(0, Math.min(T.N - 1, s / T.ds)), i = Math.min(T.N - 2, Math.floor(f)), u = f - i, dd = o.d(s);
     P.x = T.px[i] + (T.px[i + 1] - T.px[i]) * u + dd * T.nx[i]; P.z = T.pz[i] + (T.pz[i + 1] - T.pz[i]) * u + dd * T.nz[i]; P.q.s = s; };

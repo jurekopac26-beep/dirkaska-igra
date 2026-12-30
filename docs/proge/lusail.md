@@ -58,3 +58,11 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
 - **Končni pregled najšibkejših mest** (27. 12. 2026, krog 7; samo slika, vožnja enaka; vse na oko, brez posebnega vira; `js/world-lusail.js`):
   zeleni pas ob izletnih conah ima svoj material (`luGreen`): asfalt ne proseva več skozenj v progah, barva je obrabljena in prašna; servisne ceste (`luDust`) imajo ravnejše robove, tanek prah in čisti kolesnici namesto lis kot dim; robniki se končajo z betonsko klančino (`luKerbEnds`, samo slika); strehe (`luFlat`) so brez drobnih pik; puščava (`luGround`) ima temnejše krpe drobnega proda in svetlejši pesek; bližnje stavbe (`luRoof`) imajo strešni venec, hladilne naprave ter vrata in okno na kratkih stenah.
   Ostane za skupno `js/world-rbring.js`: oster rogelj in pregib na koncih izletnih con in zelenega pasu (1000, 1800, 3600 m), pas samo 6 mm nad asfaltom, barva cone, osamljen kos mrežne ograje na pesku (4900 m), živobarvni šotori (200, 800 m).
+- **Deset najšibkejših mest** (28. 12. 2026, krog 8; samo slika, vožnja enaka; vse na oko, brez novega vira; `js/world-lusail.js`, `js/world-lusail-obcestje.js`):
+  - tla (`luGround`): zelenice in umetna trava so ravne (prej valovite kot sipine), pesek ima šibkejše valove;
+  - servisne ceste (`luRoads`, `luDust`): svetlejši, s soncem obledel asfalt, mehkejši prehod v pesek in širši, manj izraziti kolesnici;
+  - izletne cone (`luRunoff`): svetlejše in toplejše od steze, da se ločijo od nje; zeleni pas (`luGreen`) se konča z ravnim robom namesto z ostrim rogljem;
+  - robniki so spet bordo in beli (skupni prehod jih je prebarval v sivo);
+  - šotori na parkiriščih (`luCamps`) so beli, smetanasti, peščeni in bordo namesto pisanih; stebri mrežne ograje so mirnejši, mreža ostane zelena;
+  - betonski zidovi in stene (`luFlat`) imajo stike vsakih 5 m in rahle prašne sledi od dežja;
+  - osamljena kosa ograje in vrata na pesku pri 4900 m (OSM, brez zveze z drugimi ograjami) se ne rišeta več; izogibanje predmetov na tem mestu ostane, zato se drugo ne premakne.

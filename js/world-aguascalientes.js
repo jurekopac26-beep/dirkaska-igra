@@ -47,19 +47,19 @@
     }
     Object.defineProperty(p, 'gl', { value: out }); return out;
   }
-  function agKrosnja(g, cl, LF, R, n, size, far) {
+  function agKrosnja(g, cl, LF, R, n, size, far, drobno) {   // (drobno: by the road, the leaves narrower as well as smaller)
     cl.forEach(([x, y, z, r, sy], q) => {
-      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : 0.72), sy * 1.05, L.map((v) => v * 0.8), R, 0.42, 0.62, 1.0, false);
+      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : drobno ? 0.52 : 0.72), sy * 1.05, L.map((v) => v * (drobno ? 0.62 : 0.8)), R, drobno ? 0.6 : 0.42, 0.62, 1.0, false);
       for (let i = 0; i < n; i++) {
-        const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (0.55 + R() * 0.62);   // (from the top down to a little under the middle)
-        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (far ? 0.42 + R() * 0.2 : 0.32 + R() * 0.16), dip = (R() - 0.62) * l * 0.8;
+        const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (drobno ? 0.5 + (i % 3) * 0.2 + R() * 0.26 : 0.55 + R() * 0.62);   // (from the top down to a little under the middle)
+        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (far ? 0.42 + R() * 0.2 : drobno ? 0.24 + R() * 0.12 : 0.32 + R() * 0.16), dip = (R() - 0.62) * l * 0.8;
         const f = [Math.cos(b) * l, dip, Math.sin(b) * l], s = [-Math.sin(b) * w, (R() - 0.5) * w * 0.9, Math.cos(b) * w];
         const nn = [d[0] * 0.55, 0.75 + e * 0.25, d[2] * 0.55], ln = Math.hypot(nn[0], nn[1], nn[2]), N = [nn[0] / ln, nn[1] / ln, nn[2] / ln], k = (0.8 + 0.3 * Math.max(0, e)) * (0.84 + R() * 0.32), C = [L[0] * k * 1.06, L[1] * k * 1.06, L[2] * k], D = [L[0] * k * 0.72, L[1] * k * 0.74, L[2] * k * 0.72];
         g.triON([c[0] - f[0] * 0.7 + s[0], c[1] - f[1] * 0.7 + s[1], c[2] - f[2] * 0.7 + s[2]], [c[0] - f[0] * 0.7 - s[0], c[1] - f[1] * 0.7 - s[1], c[2] - f[2] * 0.7 - s[2]], [c[0] + f[0], c[1] + f[1], c[2] + f[2]], N, N, N, [c[0], c[1] - 1, c[2]], D, C, C);
       }
     });
   }
-  function agTreeGeo(kind, far) {
+  function agTreeGeo(kind, far, drobno) {
     const g = new GB(), R = rng(8641 + kind * 7 + (far ? 1 : 0));
     if (kind === 0) {   // a mesquite: the trunk forks at a quarter of the height, the limbs bend out to a crown wider than the tree is tall
       const bark = [0.62, 0.52, 0.42], LF = [[0.37, 0.42, 0.22], [0.33, 0.39, 0.2], [0.4, 0.44, 0.24], [0.35, 0.41, 0.22]], cl = [];
@@ -75,7 +75,7 @@
         if (!far && q % 2) cl.push([Math.cos(a + 0.8) * 0.21, 0.8 + R() * 0.05, Math.sin(a + 0.8) * 0.2, 0.18, 0.62]);
       }
       cl.push([0.03, 0.88, -0.02, far ? 0.27 : 0.22, 0.58]);
-      agKrosnja(g, cl, LF, R, far ? 14 : 50, far ? 0.085 : 0.051, far);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 118 : 50, far ? 0.085 : drobno ? 0.035 : 0.051, far, drobno);
     } else if (kind === 1) {   // a huizache: a few thin stems from the ground spread under a flat umbrella
       const bark = [0.58, 0.49, 0.4], LF = [[0.29, 0.37, 0.18], [0.25, 0.34, 0.16], [0.32, 0.39, 0.19], [0.27, 0.35, 0.17]];
       if (far) cyl(g, 0, -0.02, 0, 0.04, 0.64, 4, bark, null, 0.02);
@@ -86,7 +86,7 @@
       const cl = far ? [[0, 0.8, 0, 0.36, 0.34], [0.2, 0.68, 0.06, 0.24, 0.4], [-0.16, 0.68, -0.12, 0.24, 0.4]]
         : [[0.02, 0.86, 0, 0.18, 0.4], [0.24, 0.8, 0.07, 0.16, 0.45], [-0.19, 0.83, 0.15, 0.17, 0.42], [-0.08, 0.77, -0.24, 0.16, 0.45], [0.15, 0.82, -0.19, 0.14, 0.45], [0.07, 0.76, 0.25, 0.14, 0.45],
           [0.33, 0.66, -0.11, 0.12, 0.5], [-0.33, 0.68, 0.0, 0.13, 0.5], [-0.24, 0.62, -0.2, 0.1, 0.55]];   // (the top flat, a lower tier round its edge)
-      agKrosnja(g, cl, LF, R, far ? 14 : 48, far ? 0.08 : 0.049, far);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 104 : 48, far ? 0.08 : drobno ? 0.035 : 0.049, far, drobno);
     } else {   // a nopal: the old pads at the bottom grown into a woody trunk, the young ones in chains on their rims, each in a plane of its own
       const PD = [[0.47, 0.57, 0.41], [0.51, 0.6, 0.43], [0.44, 0.54, 0.4], [0.54, 0.6, 0.41]], m = far ? 6 : 8;   // (the pads grey-green, glaucous)
       cyl(g, 0, -0.02, 0, 0.06, 0.3, far ? 4 : 5, [0.44, 0.4, 0.33], null, 0.045);
@@ -120,13 +120,16 @@
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the few groves mesquites; the
   // scrub huizaches and nopal with a mesquite here and there; on the grassland lone huizaches and mesquites, a nopal; round the houses mesquites
+  const AG_DROBNO = 26;
   const AG_WOODS = {
-    n: 3, geo: (k) => agTreeGeo(k % 3, k >= 3), cr: [0.4, 0.42, 0.3], p: [0.06, 0.6, 0.5, 0.04],   // (denser than the sources' lone trees, ~2.7x on the grass: the user's b of 23. 11.)
-    pick(cl, R, far) {
+    // (kinds 0-2 as before; 4 and 5 the mesquite and the huizache within AG_DROBNO m of the barrier, their leaves finer, 29 December: from the camera
+    // behind the car a leaf there was up to a metre long. 3 is never planted: the shared builder keeps it for Rio's trees in bloom)
+    n: 6, geo: (k) => agTreeGeo(k % 6 % 4 % 3, k >= 6, k % 6 > 3), cr: [0.4, 0.42, 0.3, 0.3, 0.4, 0.42], blizu: null, p: [0.06, 0.6, 0.5, 0.04],   // (denser than the sources' lone trees, ~2.7x on the grass: the user's b of 23. 11.)
+    pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       const sp = cl === 1 ? (r < 0.7 ? 0 : r < 0.95 ? 1 : 2) : cl === 2 ? (r < 0.45 ? 1 : r < 0.8 ? 2 : 0) : cl === 3 ? (r < 0.6 ? 0 : 1) : r < 0.5 ? 1 : r < 0.85 ? 0 : 2;
       let h = sp === 0 ? 4 + r2 * 4 : sp === 1 ? 2.2 + r2 * 2.8 : 1.8 + r2 * 2.2; if (far) h *= 1.05;
-      return [sp, h, h * (sp === 0 ? 1.25 + r3 * 0.3 : sp === 1 ? 1.4 + r3 * 0.5 : 0.95 + r3 * 0.3)];
+      return [!far && sp < 2 && this.blizu && this.blizu(x, z) ? sp + 4 : sp, h, h * (sp === 0 ? 1.25 + r3 * 0.3 : sp === 1 ? 1.4 + r3 * 0.5 : 0.95 + r3 * 0.3)];
     },
   };
   API.rbLook = Object.assign(API.rbLook || {}, {
@@ -136,7 +139,7 @@
       vid: [], noVid: true, poles: [0, 0, -1],   // (no flag poles along the pits: no source for them, 23 December)
       runoff: ['AGUASCALIENTES', 'CALVILLO', 'MÉXICO'], straight: [-230, 170, 1],
       farm: { wall: [0.82, 0.66, 0.5], roof: [0.66, 0.34, 0.22], end: [0.78, 0.62, 0.46], barn: [0.7, 0.6, 0.48], barnRoof: [0.62, 0.62, 0.6], barnEnd: [0.66, 0.56, 0.44] },   // adobe walls under clay tiles, a shed of corrugated iron
-      tvSkip: [1, 3], recov: [0, 2], photo: [0, 2], jets: [[0.04, 0.42, 0.28], [0.95, 0.95, 0.93], [0.81, 0.1, 0.12]],   // (the jets' smoke; their flight is off, World.ext.aguascalientes)
+      tvSkip: [1, 3], recov: [], photo: [0, 2], jets: [[0.04, 0.42, 0.28], [0.95, 0.95, 0.93], [0.81, 0.1, 0.12]],   // (the jets' smoke; their flight is off, World.ext.aguascalientes)
       screen: { name: ['AGUASCALIENTES', ''], km: '1,34 km', sub: '1860 m', fans: ['#0b5e3a', '#f4f4f0', '#ce1126', '#16181c', '#2f5fb0', '#e8c23a', '#0b5e3a'], glow: '206,17,38' },
       // the asphalt: the oval's old surface pale and sun-bleached, grey-white (its own colour on the real track); the infield's road course
       // (its loops off the oval, def.pads from OSM) newer and darker, as are the service roads
@@ -187,7 +190,53 @@
     for (const k of Object.keys(AG_MOD)) { const m = AG_MOD[k]; if (m && m.v) agDecoded[k] = { v: new Int16Array(b(m.v)), i: new Uint16Array(b(m.i)), c: new Uint8Array(b(m.c)) }; }
     return agDecoded;
   }
+  // the ends of the grandstand (29 December; an estimate, no openly licensed photograph shows them): a frame of concrete columns and the raker that
+  // carries the rows, between them panels in courses, open to the dark under the stand on the ground, a green foot as on the front wall, a tube
+  // rail up the edge of the rows, a window in the suites' end. f: the end's map (bent: X into the stand, Y out from the front line, Z up)
+  function agBok(scen, nrGround, f, suites, rows) {
+    const o = f(0, 18, 3), g = scen.get(o[0], o[2]), CO = [0.78, 0.78, 0.76], ST = [0.86, 0.86, 0.83], FG = [0.5, 0.5, 0.48], DK = [0.07, 0.075, 0.085], GR = [0.05, 0.42, 0.29], CV = [0.66, 0.68, 0.7], WT = [0.93, 0.93, 0.91];
+    const top = (Y) => Y < 0.4 ? 3.2 : Y < 15.7 ? 2.3 + (Y - 0.4) / 0.85 * 0.45 - 0.45 : Y < 17.5 ? 9.95 : Math.min(20.95, 11.45 + (Y - 17.5) / 0.85 * 0.5 - 0.5);   // (just under the treads)
+    const pl = (x, a, b, c, d, col) => g.quadO(f(x, ...a), f(x, ...b), f(x, ...c), f(x, ...d), col, f(x + 1, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2));   // (a flat piece x before the end's face, facing out)
+    const rob = (x, y0, y1, z0, z1a, z1b, col) => { const kr = col.map((v) => v * 0.8);   // (a piece standing out from the face: its front and both sides)
+      pl(x, [y0, z0], [y1, z0], [y1, z1b], [y0, z1a], col); for (const [y, z, s] of [[y0, z1a, 1], [y1, z1b, -1]]) g.quadO(f(x, y, z0), f(0, y, z0), f(0, y, z), f(x, y, z), kr, f(x / 2, y + s, (z0 + z) / 2)); };
+    if (rows) {
+      const ST_Y = [0.3, 6, 11.7, 17.2, 23, 28.8, suites ? 39.8 : 34.4];
+      for (let q = 0; q + 1 < ST_Y.length; q++) {
+        const a = ST_Y[q] + 0.35, b = ST_Y[q + 1] - 0.35, w = b - a;
+        for (let z = 0, k = 0; z < top(a) - 0.3 || z < top(b) - 0.3; z += 2.6, k++) {   // the courses, each panel its own shade; cut along the raker
+          const n = Math.max(1, Math.round(w / 2.9)), h = agSum(q * 5.3 + k * 2.1);
+          for (let i = 0; i < n; i++) { const y0 = a + w * i / n + 0.04, y1 = a + w * (i + 1) / n - 0.04, t0 = Math.min(z + 2.52, top(y0) - 0.5), t1 = Math.min(z + 2.52, top(y1) - 0.5); if (t1 < z + 0.15) continue;
+            const t = 0.84 + 0.2 * agSum(q * 3.1 + k * 7.7 + i * 1.9) - (k ? 0 : 0.05); pl(-0.07, [y0, z + 0.04], [y1, z + 0.04], [y1, t1], [y0, Math.max(z + 0.05, t0)], [CO[0] * t, CO[1] * t, CO[2] * t * 0.97]); }
+          if (k && z < top(a) - 0.5) pl(-0.09, [a, z - 0.05], [b, z - 0.05], [b, z + 0.05], [a, z + 0.05], FG);
+        }
+        { const vz = (y) => { const p = f(0, y, 0); return Math.max(0, nrGround(p[0], p[2]) - p[1]) + 0.9; }; pl(-0.1, [a, -1.5], [b, -1.5], [b, vz(b)], [a, vz(a)], GR); }
+        // the openings under the stand: a wide one on the ground (the one under the walkway is the way in), a lower light over it where the end is high enough
+        if (q > 0) { const m = (a + b) / 2, vh = q === 2, u = vh ? 1.5 : 1.9, G0 = f(0, m, 0), tl = Math.max(0, nrGround(G0[0], G0[2]) - G0[1]), z1 = tl + (vh ? 3.1 : 2.9), z0 = vh ? -1.4 : tl + 1.1;   // (tl: the ground climbs along the stand's end)
+          pl(-0.13, [m - u, z0], [m + u, z0], [m + u, z1], [m - u, z1], DK);
+          rob(-0.3, m - u - 0.25, m + u + 0.25, z1, z1 + 0.35, z1 + 0.35, ST);
+          for (let z = 5.9; z + 2.1 < top(a) - 0.8; z += 5.2) { if (z < z1 + 0.8) continue; pl(-0.13, [m - 1.9, z], [m + 1.9, z], [m + 1.9, z + 1.2], [m - 1.9, z + 1.2], DK); pl(-0.2, [m - 2.1, z - 0.2], [m + 2.1, z - 0.2], [m + 2.1, z], [m - 2.1, z], ST); }
+        }
+      }
+      for (const y of ST_Y) { const t = top(Math.min(y, 34)) - 0.1; rob(-0.32, y - 0.35, y + 0.35, -1.5, t, t, ST); }
+      for (const [y0, y1] of [[0.4, 15.7], [17.5, 34.4]]) g.quadO(f(-0.38, y0, top(y0) - 0.75), f(-0.38, y1, top(y1) - 0.75), f(-0.38, y1, top(y1)), f(-0.38, y0, top(y0)), ST, f(1, (y0 + y1) / 2, top((y0 + y1) / 2))),
+        g.quadO(f(-0.38, y0, top(y0)), f(-0.38, y1, top(y1)), f(0, y1, top(y1)), f(0, y0, top(y0)), WT, f(0, (y0 + y1) / 2, 0));   // the raker: its face and its top
+      let P = null; for (let y = 0.5; y < 34.6; y += y > 15 && y < 17 ? 2.1 : 1.9) { const z = top(y) + (y > 15.7 && y < 17.5 ? 0 : 0.45), A = f(-0.15, y, z - 0.4), B = f(-0.15, y, z + 1.05), C = f(-0.15, y, z + 0.55); agLimb(g, A, B, 0.045, 0.045, 4, CV); if (P) { agLimb(g, P[0], B, 0.05, 0.05, 4, CV); agLimb(g, P[1], C, 0.03, 0.03, 4, CV); } P = [B, C]; }   // the rail
+    }
+    if (suites) { const z0 = 21.85; pl(-0.1, [35.4, z0 + 0.9], [39.6, z0 + 0.9], [39.6, z0 + 4.4], [35.4, z0 + 4.4], [0.1, 0.13, 0.17]);
+      for (const y of [35.3, 37.4, 39.5]) rob(-0.2, y - 0.1, y + 0.1, z0 + 0.8, z0 + 4.5, z0 + 4.5, WT.map((v) => v * 0.92)); rob(-0.25, 35.1, 39.9, z0 + 0.6, z0 + 0.85, z0 + 0.85, FG); }
+  }
+  // the small stand's ends: the frame under the rows braced crosswise, a guard rail of tubes with its posts up the side, the planks' ends closed
+  function agBokMali(scen, f) {
+    const o = f(0, 5, 2), g = scen.get(o[0], o[2]), S = [0.42, 0.43, 0.45], A = [0.66, 0.68, 0.7], T = (x, a, b, w, c) => agLimb(g, f(x, ...a), f(x, ...b), w, w, 4, c);
+    T(-0.05, [0.6, 0.75], [10.3, 5.6], 0.09, A);
+    for (const [y, z] of [[3, 1.9], [5.5, 3.2], [8, 4.4], [10.3, 5.6]]) T(-0.05, [y, -0.5], [y, z], 0.06, S);
+    for (const [a, b] of [[[3, 0], [5.5, 3]], [[5.5, 0.1], [8, 4.2]], [[8, 0.1], [10.3, 5.3]], [[5.5, 3], [8, 0.1]], [[8, 4.2], [10.3, 0.1]], [[3, 1.5], [10.3, 1.5]]]) T(-0.05, a, b, 0.035, S);
+    for (let k = 0; k < 6; k++) { const y = 0.9 + k * 1.84, z = 0.9 + (y - 0.6) / 2; T(-0.05, [y, z - 0.3], [y, z + 1.1], 0.035, A); if (k < 5) for (const h of [0.4, 0.75]) T(-0.05, [y, z + h], [y + 1.84, z + h + 0.92], 0.025, A); }
+  }
   function agBuild(K) {
+    { const seg = agSeg(K); API.rbLook.aguascalientes.link = (x, z, m) => agNa(seg, x, z, m, -1);   // (the infield's roads: the shared builder puts no photographer on them)
+      for (const [ax, az, dx, dz, hw] of seg) { const l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) { const x = ax + dx * (k + 0.5) / n, z = az + dz * (k + 0.5) / n; if (K.nrNear(x, z).dd < 14) K.CR.avoid(x, z, Math.hypot(hw + 0.5, l / n / 2)); } } }   // (nor anyone of the crowd along the fence, where a road runs behind it)
+    AG_WOODS.blizu = (x, z) => { const q = K.nrNear(x, z); return q.i >= 0 && q.dd < AG_DROBNO; };
     if (!AG_MOD) return;
     const { T, atSf, hyS, nrGround, scen, exclPush, CR, crowdG, crowdPts, W1 } = K, M = agDec(), Q = AG_MOD.q, PAL = AG_MOD.pal;
     // one model through a map (X, Y, Z) -> [x, y, z]; flip: the map turns the winding round (a mirror)
@@ -223,11 +272,14 @@
           else crowd(s0, A.side, A.front, AG_MOD.rows, 0, 5, A.fill, n);
         }
       }
-      put(M.cap, bent(A.suites[1], A.side, A.front, true), !fl);
+      const kon = A.suites[0] + 5 * Math.floor((A.suites[1] - A.suites[0] + 0.01) / 5);   // (the end of the last whole 5 m bay: the end wall and its rail stand on the rows, not metres past them)
+      put(M.cap, bent(kon, A.side, A.front, true), !fl);
+      agBok(scen, nrGround, bent(A.low[0], A.side, A.front, false), false, true); agBok(scen, nrGround, bent(A.suites[0], A.side, A.front, false), true, false); agBok(scen, nrGround, bent(kon, A.side, A.front, true), true, true);
       keepOff(A.low[0], A.suites[1], A.side, A.front, 42);
     }
     { const B = AG_BLE, fl = handed(B.s[0], B.side); let n = 0;
       put(M.bleCap, bent(B.s[0], B.side, B.front, false), fl); put(M.bleCap, bent(B.s[1], B.side, B.front, true), !fl);
+      agBokMali(scen, bent(B.s[0], B.side, B.front, false)); agBokMali(scen, bent(B.s[1], B.side, B.front, true));
       for (let s0 = B.s[0]; s0 + 4.99 < B.s[1]; s0 += 5, n++) { put(M.ble, bent(s0, B.side, B.front, false), fl); crowd(s0, B.side, B.front, AG_MOD.bleRows, 0.2, 4.8, B.fill, 100 + n); }
       keepOff(B.s[0], B.s[1], B.side, B.front, 14, -7);   // (from the apron before it, 15 m from the axis: no tufts out of its concrete)
     }
@@ -309,9 +361,15 @@
   // the infield's roads up to the inner wall: the shared ribbons (LK.pads) are cut square 1.2 m before it and end in a hard edge on the grass.
   // Here the same asphalt on a 1 m grid as far as the wall, its edges breaking off into a pale dusty shoulder that runs into the grass (27 December), and a
   // closed gate of grey tubes in the wall where they meet it (AG_VRATA). Only to be seen: the strip before the wall stays grass (one draw call)
+  // the infield's roads as segments, and whether a point lies on one of them or closer than m to it (bz: but for this one)
+  const agSeg = (K) => (K.def.pads || []).flatMap(([ov, p0], k) => { const S = []; for (let p = agGladko(p0), j = 0; j + 3 < p.length; j += 2) S.push([p[j], p[j + 1], p[j + 2] - p[j], p[j + 3] - p[j + 1], ov ? 7 : 5, k]); return S; });
+  const agNa = (seg, x, z, m, bz) => seg.some(([ax, az, dx, dz, hw, k]) => {
+    if (k === bz) return false;
+    const r = hw + m, u = x - ax, v = z - az; if (u < Math.min(0, dx) - r || u > Math.max(0, dx) + r || v < Math.min(0, dz) - r || v > Math.max(0, dz) + r) return false;
+    const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
   function agStik(K) {
-    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas');
-    for (const [ov, p0] of K.def.pads || []) {
+    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas'), seg = agSeg(K);
+    for (const [np, [ov, p0]] of (K.def.pads || []).entries()) {
       const p = agGladko(p0), hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
       const O = [-hw - 1.3, -hw - 0.3]; for (let o = -hw; o <= hw + 0.01; o += 2) O.push(o); O.push(hw + 0.3, hw + 1.3);
@@ -331,12 +389,13 @@
           if (!cel && kr > 3) return -1;
           if (n.i >= 0 && n.dd < 0.05) return -1;
           const w = 0.93 + 0.07 * Math.min(1, Math.abs(o) / hw), kk = k * w;
-          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(1.42, 1.28, 1.06, e ? 0 : 0.7 * end); else col.push(kk, kk, kk * 1.02, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
+          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(1.42, 1.28, 1.06, e || agNa(seg, px, pz, -0.2, np) ? 0 : 0.7 * end);   // (none where it runs over another road's asphalt)
+          else col.push(kk, kk, kk * 1.02, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
         if (pr) for (let q = 0; q + 1 < O.length; q++) { const A = pr.at[q], B = pr.at[q + 1], C = row.at[q], D = row.at[q + 1]; if (A < 0 || B < 0 || C < 0 || D < 0) continue; idx.push(A, B, C, B, D, C); }
         pr = row;
       });
     }
-    agObraba(K, pos, col, uv, idx);
+    agObraba(K, pos, col, uv, idx); agBoksiRob(K, pos, col, uv, idx);
     if (src && idx.length) {
       const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
@@ -350,6 +409,22 @@
         for (const [a, b, d, e] of [[-w, -w, w, -w], [w, -w, w, w], [w, w, -w, w], [-w, w, -w, -w]]) g.quadO(Q(s + a, b, 0.1), Q(s + d, e, 0.1), Q(s + d, e, h), Q(s + a, b, h), h > 1.3 ? ZD : Z, c); }
       for (let q = 0; q < n; q++) for (const y of [0.98, 1.17]) { const a = s0 + (s1 - s0) * q / n, b = s0 + (s1 - s0) * (q + 1) / n, c = Q((a + b) / 2, 0, y), g = scen.get(c[0], c[2]);
         for (const o of [-0.03, 0.03]) g.quadO(Q(a, o, y - 0.03), Q(b, o, y - 0.03), Q(b, o, y + 0.03), Q(a, o, y + 0.03), Z, c); }
+    }
+  }
+  // the pits' paving against the grass (28 December): where it narrows at its two ends and along the lane that joins the circuit its edge was one straight cut
+  // line; the same wandering dusty shoulder as the infield's roads have runs along it, over its last half metre and into the grass
+  function agBoksiRob(K, pos, col, uv, idx) {
+    const { nrGround, nrNear, T, def } = K, L = T.len, LK = API.rbLook.aguascalientes; if (!def.pit || !def.pitPave || !LK.pitBox) return;
+    const [q0, q1] = LK.pitBox, sg = def.pit[0] < 0 ? -1 : 1;
+    let pr = -1, u = 0;
+    for (let q = def.pit[1]; q <= def.pit[2]; q += 2, u += 2) {
+      const s = (((T.startS + q) % L) + L) % L, p = T.pitAt(s), i = T.idx(s), bar = (sg > 0 ? T.br : T.bl)[i], full = bar + 18; if (!p) { pr = -1; continue; }
+      const e = Math.max(p.lout, q >= q0 - 20 && q <= q1 + 20 ? T.pitPaveEnd(q, p.lout, full) : 0), k = 1 - sstep(full - 1.5, full - 0.2, e), w = agSum(u / 3.1 + 610) - 0.5, w2 = agSum(u / 7.3 + 640), r = pos.length / 3;   // (not before the fence with its kerb)
+      [[-0.45 - 0.5 * w2, 0], [-0.05 + 0.35 * w, 0.75], [0.5 + 0.7 * w, 0.55], [1.3 + 1.3 * w2, 0]].forEach(([d, a]) => {
+        const o = sg * (e + d), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = nrNear(x, z), f = n.i < 0 ? 1 : sstep(0.3, 3, n.dd);
+        pos.push(x, Math.max(nrGround(x, z) + 0.1, d < 0.2 ? T.hy[i] + 0.06 : -1e9), z); col.push(1.42, 1.28, 1.06, a * k * f); uv.push((e + d) / 8, s / 8); });
+      if (pr >= 0) for (let h = 0; h < 3; h++) for (const [a, b, c] of [[pr + h, pr + h + 1, r + h], [pr + h + 1, r + h + 1, r + h]]) { const A = a * 3, B = b * 3, C = c * 3; idx.push(a, ...((pos[B + 2] - pos[A + 2]) * (pos[C] - pos[A]) - (pos[B] - pos[A]) * (pos[C + 2] - pos[A + 2]) < 0 ? [c, b] : [b, c])); }   // (facing up)
+      pr = r;
     }
   }
   // the infield's asphalt up close (27 December, an estimate; OSM says only that these are asphalt raceways): the middle seam between the two
@@ -367,8 +442,8 @@
       const quad = (a, b, c, d) => { if (a >= 0 && b >= 0 && c >= 0 && d >= 0) idx.push(a, b, c, b, d, c); };
       { let pl = -1, pr = -1; for (let q = 0, n = Math.ceil(len / 6); q <= n; q++) { const d = len * q / n, o = 0.12 * Math.sin(d * 0.13 + np), a = 0.25 + 0.6 * agSum(d / 19 + np * 30), l = v(d, o - 0.06, TAR, a), r = v(d, o + 0.06, TAR, a); if (q) quad(pl, pr, l, r); pl = l; pr = r; } }
       for (let d = 7 + 8 * R(np), n = np * 100; d < len - 7; d += 11 + 19 * R(n + 300), n++) {
-        const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, m = Math.max(2, Math.ceil((b - a) / 2.4)), w = 0.05 + 0.04 * R(n + 5); let pl = -1, pr = -1;
-        for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, e = 1.3 * (agSum(o * 0.5 + n * 9) - 0.5) + 0.35 * (R(n * 31 + q) - 0.5), l = v(d + e - w, o, TAR, 0.7), r = v(d + e + w, o, TAR, 0.7); if (q) quad(pr, pl, r, l); pl = l; pr = r; }
+        const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, fa = a < -hw + 0.3, fb = b > hw - 0.3;
+        for (const P of agRazpoka(n, a, b, R, fa, fb, 0.05 + 0.03 * R(n + 5), 0.62)) { let pl = -1, pr = -1; P.forEach(([o, e, w, al], q) => { const l = v(d + e - w, o, TAR, al), r = v(d + e + w, o, TAR, al); if (q) quad(pr, pl, r, l); pl = l; pr = r; }); }
         if (R(n + 140) < 0.3) {   // a mended square
           const l = 2.5 + 6 * R(n + 160), o0 = R(n + 180) < 0.5 ? -hw + 0.35 : 0.1, o1 = o0 + hw - 0.5, k = R(n + 200) < 0.6 ? 0.52 : 0.98, c = [k, k, k * 1.02], d1 = Math.min(len - 1, d + 2 + l); let pa = -1, pb = -1;
           for (let q = 0; q <= 1; q++) { const e = d + 2 + (d1 - d - 2) * q, x = v(e, o0, c, 0.62), y = v(e, o1, c, 0.62); if (q) quad(pa, pb, x, y); pa = x; pb = y; } }
@@ -377,6 +452,15 @@
           for (const t of [-0.75, 0.75]) { let pa = -1, pb = -1; for (let q = 0; q <= 5; q++) { const u = l * q / 5, o = Math.max(-hw + 0.2, Math.min(hw - 0.2, o0 + t + bend * u * u)), al = 0.5 * Math.sin(Math.PI * Math.min(1, q / 5 + 0.1)), x = v(d + u, o - 0.12, TAR, al), y = v(d + u, o + 0.12, TAR, al); if (q) quad(pa, pb, x, y); pa = x; pb = y; } } }
       }
     });
+  }
+  // a crack across the asphalt, sealed with tar (28 December, an estimate): a point every ~1.1 m along it, running a little askew and wandering softly in
+  // two scales, now thicker, now thinner, thinning out where it ends on the asphalt; every third splits. fa, fb: that end runs to the edge. Each: [o, d along, half width, opacity]
+  function agRazpoka(n, a, b, R, fa, fb, w0, al) {
+    const mid = (a + b) / 2, sk = 0.34 * (R(n + 1500) - 0.5), W = (o) => sk * (o - mid) + 1.5 * (agSum(o * 0.3 + n * 9) - 0.5) + 0.32 * (agSum(o * 1.15 + n * 5 + 400) - 0.5);
+    const crta = (o0, o1, y, f0, f1, w1, a1) => { const m = Math.max(3, Math.ceil((o1 - o0) / 1.1)), P = []; for (let q = 0; q <= m; q++) { const o = o0 + (o1 - o0) * q / m, k = Math.min(f0 ? 1 : q / 2, f1 ? 1 : (m - q) / 2, 1), u = agSum(o * 0.8 + n * 13 + 800); P.push([o, y(o), w1 * (0.55 + 0.9 * u) * (0.35 + 0.65 * k), a1 * (0.65 + 0.5 * u) * k]); } return P; };
+    const out = [crta(a, b, W, fa, fb, w0, al)];
+    if (b - a > 4 && R(n + 1540) < 0.34) { const o0 = a + (b - a) * (0.25 + 0.35 * R(n + 1580)), l = 1.6 + 1.8 * R(n + 1620), sg = R(n + 1660) < 0.5 ? -1 : 1; out.push(crta(o0, Math.min(b, o0 + l), (o) => W(o) + sg * (0.75 * (o - o0) - 0.09 * (o - o0) ** 2), true, false, w0 * 0.75, al * 0.85)); }
+    return out;
   }
   // the oval's edge (25 December): no grass between the asphalt and the walls. Inside a flat pale apron from the white line to the low wall,
   // outside the last strip up to the concrete wall, dusty with rubber crumbs. It lies on the shared verge (rbVerge's rows, 3 cm over
@@ -456,8 +540,8 @@
     }
     ROB.slice(1, 4).forEach((o, k) => trak(0, L, 4, (s) => o + 0.03 * Math.sin(s * 0.9 + k), 0.09, TAR, (s) => 0.28 + 0.5 * agSum(((s % L) + L) % L / 23 + k * 60)));   // the seams between the lanes, sealed in stretches
     for (let s = 9, n = 0; s < L - 9; s += 11 + 17 * R(n + 300), n++) {   // the cracks across, filled with tar
-      const a = -6.7 + (R(n + 20) < 0.4 ? 6 * R(n + 70) : 0), b = R(n + 120) < 0.4 ? a + 3 + 4 * R(n + 170) : 6.7, m = Math.ceil((b - a) / 1.4); let p = -1;
-      for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, d = 0.9 * (agSum(o * 0.6 + n * 9) - 0.5) + 0.3 * (R(n * 31 + q) - 0.5), w = 0.035 + 0.03 * R(n * 17 + q), l = v(s + d - w, o, TAR, 0.62), r = v(s + d + w, o, TAR, 0.62); if (p >= 0) quad(p, p + 1, l, r); p = l; }
+      const a = -6.7 + (R(n + 20) < 0.4 ? 6 * R(n + 70) : 0), b = R(n + 120) < 0.4 ? Math.min(6.7, a + 3 + 4 * R(n + 170)) : 6.7;
+      for (const P of agRazpoka(n, a, b, R, a < -6.6, b > 6.6, 0.045, 0.56)) { let p = -1; for (const [o, d, w, al] of P) { const l = v(s + d - w, o, TAR, al), r = v(s + d + w, o, TAR, al); if (p >= 0) quad(p, p + 1, l, r); p = l; } }
     }
     { let p = -1; for (let q = 0; q <= 446; q++) { const s = L * q / 446, a = 0.3 * agSum(s / 7) + 0.12, l = v(s, 5.2 + 0.5 * agSum(s / 17), DARK, 0), r = v(s, 6.68, DARK, a); if (p >= 0) quad(p, p + 1, l, r); p = l; } }   // the crumbs
     agBoksi(K, { pos, col, idx, at, quad, R });
@@ -478,8 +562,8 @@
     trak(s0, s1, 7, (s) => 0.04 * Math.sin(s * 0.7), 0.09, TAR, (s) => 0.35 + 0.45 * agSum(s / 17 + 200));   // the seam
     for (const t of [-0.78, 0.78]) trak(s0, s1, 7, (s) => 0.5 * (agSum(s / 40 + 330) - 0.2) + t, 0.5, RUB, (s) => 0.2 * (0.6 + 0.8 * agSum(s / 21 + 260 + t)));   // the wheels' two tracks
     for (let s = s0 + 6, n = 0; s < s1 - 5; s += 8 + 15 * R(n + 820), n++) {   // the cracks
-      const a = R(n + 840) < 0.35 ? -3.1 * R(n + 860) : -3.15, b = R(n + 880) < 0.35 ? 0.4 + 2.6 * R(n + 900) : 3.15, m = Math.ceil((b - a) / 1.6); let l = -1, r = -1;
-      for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, d = 0.8 * (agSum(o * 0.7 + n * 7 + 50) - 0.5) + 0.25 * (R(n * 37 + q + 950) - 0.5), x = v(s + d - 0.045, o, TAR, 0.62), y = v(s + d + 0.045, o, TAR, 0.62); if (q) Q(l, r, x, y); l = x; r = y; }
+      const a = R(n + 840) < 0.35 ? -3.1 * R(n + 860) : -3.15, b = R(n + 880) < 0.35 ? 0.4 + 2.6 * R(n + 900) : 3.15;
+      for (const P of agRazpoka(n + 700, a, b, R, a < -3.1, b > 3.1, 0.042, 0.56)) { let l = -1, r = -1; P.forEach(([o, d, w, al], q) => { const x = v(s + d - w, o, TAR, al), y = v(s + d + w, o, TAR, al); if (q) Q(l, r, x, y); l = x; r = y; }); }
       if (R(n + 920) < 0.3) { const o = -2.9 + 3.2 * R(n + 940), k = R(n + 960) < 0.65 ? 0.12 : 0.75, w = 1.5 + 1.2 * R(n + 980), c = [k, k, k * 1.03], h = 1.6 + 3 * R(n + 990), A = k < 0.5 ? 0.24 : 0.2; Q(v(s + 1.5, o, c, A), v(s + 1.5, o + w, c, A), v(s + 1.5 + h, o, c, A), v(s + 1.5 + h, o + w, c, A)); }   // (mended)
     }
     const [q0, q1] = def.pitRow || [0, 0], nb = 13;
@@ -540,10 +624,7 @@
   function agZaplate(K) {
     const L = API.rbLook.aguascalientes, base = L.extra; if (!base || L.mehko) return;
     L.mehko = true;
-    const seg = []; for (const [ov, p0] of K.def.pads || []) for (let p = agGladko(p0), j = 0; j + 3 < p.length; j += 2) seg.push([p[j], p[j + 1], p[j + 2] - p[j], p[j + 3] - p[j + 1], ov ? 7 : 5]);
-    const near = (x, z, m) => seg.some(([ax, az, dx, dz, hw]) => {   // (on the asphalt or closer than m to it)
-      const r = hw + m, u = x - ax, v = z - az; if (u < Math.min(0, dx) - r || u > Math.max(0, dx) + r || v < Math.min(0, dz) - r || v > Math.max(0, dz) + r) return false;
-      const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
+    const seg = agSeg(K), near = (x, z, m) => agNa(seg, x, z, m, -1);
     L.extra = function (ctx0) {
       const ctx = Object.assign({}, ctx0, { excluded: (x, z) => ctx0.excluded(x, z) || near(x, z, 1.8) });
       const own = GB.prototype.triO, ownN = GB.prototype.triON, F = [], up = [0, 1, 0];
@@ -682,18 +763,18 @@
   API.rbLook.aguascalientes.build = agBuild; API.rbLook.aguascalientes.ground = agTla;
   // behind the outer wall by the grandstands: worn concrete from the wall's back to the stands' feet, on the ground as drawn (the verge lies up to
   // 7 cm over the terrain there, and its grass came through the shared builder's flat paving in a ragged edge); and the catch fence's leaning top
-  const AG_ZA = [[1206, 1276, (s) => 22.4 - 10.7 * sstep(1251, 1275, s) - 13 * (1 - sstep(1200, 1215, s))], [1276, 1582, () => 11.7]];   // (s from, to; how far out)
+  const AG_ZA = [[1200, 1276, (s) => 22.4 - 10.7 * sstep(1251, 1275, s) - 12 * (1 - sstep(1198, 1226, s))], [1276, 1582, () => 11.7]];   // (s from, to; how far out)
   API.rbLook.aguascalientes.extra = ({ out, root, tex, vergeAt }) => {
     const T = API.T, N = T.N, mesh = (pos, nor, col, uv, idx, mat, name) => {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, col.length / pos.length * 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); };
     const map = out.asphaltMat && out.asphaltMat.map;
     if (map) { const pos = [], nor = [], col = [], uv = [], idx = [];
       for (const [sa, sb, to] of AG_ZA) { const i0 = Math.round(sa / T.ds), i1 = Math.round(sb / T.ds), w = T.br[((i0 % N) + N) % N] + 0.35, m = sb < 1300 ? 10 : 3;
         for (let ii = i0; ii <= i1; ii++) { const i = ii % N, s = ii * T.ds, k = 1.3 + 0.14 * (agSum(Math.floor(ii / 2) + 900) - 0.5), e = to(s) + (m > 3 ? 1.6 * (agSum(s / 7) - 0.5) + 0.8 * (agSum(s / 2.3 + 40) - 0.5) : 0);
-          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.03, 1.5, zm), lerp(d, 1.24, zm), lerp(d * 0.94, 0.88, zm)); uv.push(o / 8, s / 8);   // (its free end trodden into the earth)
+          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.03, 1.5, zm), lerp(d, 1.24, zm), lerp(d * 0.94, 0.88, zm), m > 3 ? (1 - sstep(0.72, 1, q / m + 0.22 * (agSum(s / 3.1 + q * 1.7 + 70) - 0.5))) * (q === m ? 0 : 1) * sstep(1201, 1219, s + 9 * (agSum(o / 2.6 + 30) - 0.5)) : 1); uv.push(o / 8, s / 8);   // (its free end trodden into the earth and thinning out over it, 28 December)
             if (ii > i0 && q) { const n = pos.length / 3 - 1; idx.push(n - m - 2, n - m - 1, n - 1, n - m - 1, n, n - 1); } } } }
-      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
+      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
     if (tex && tex.fence) { const pos = [], nor = [], col = [], uv = [], idx = [], c = API.rbLook.aguascalientes.fence.col;
       for (let i = 0; i <= N; i++) { const j = i % N; AG_VRH.forEach(([e, y], q) => { const o = T.br[j] + e; pos.push(T.px[j] + T.nx[j] * o, T.hy[j] + y, T.pz[j] + T.nz[j] * o); nor.push(-T.nx[j] * 0.7, 0.7, -T.nz[j] * 0.7); col.push(...c); uv.push(i * T.ds / 2.5, q * 0.52); });
         if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } }

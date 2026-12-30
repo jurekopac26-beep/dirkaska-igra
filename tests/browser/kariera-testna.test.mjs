@@ -10,7 +10,7 @@ const T = checker('kariera-testna');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0 }, { width: 412, height: 915 }, { menu: true });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0 }, { width: 412, height: 915 }, { menu: true });
   const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   const get = (k) => page.evaluate((k) => localStorage.getItem(k), k), obj = async (k) => JSON.parse(await get(k) || 'null');
   const race = (id) => page.waitForFunction((t) => { const g = window.__game; return g.race && g.race.champ && g.race.track.def.id === t; }, id, { timeout: 40000 });
@@ -35,7 +35,7 @@ try {
   T.check('the test career opens with its own coins', t0.ok && t0.test && t0.money !== 5300, JSON.stringify(t0));
   const gar = await page.evaluate(async () => {
     const f = document.createElement('iframe'); f.src = 'garaza.html?vgrajena=1&lahka=1'; f.style.cssText = 'position:fixed;left:0;top:0;width:412px;height:700px;'; document.body.appendChild(f);
-    const until = async (fn) => { for (let i = 0; i < 300; i++) { try { const v = fn(); if (v) return v; } catch (_) { /* not there yet */ } await new Promise(r => setTimeout(r, 100)); } return null; };
+    const until = async (fn) => { for (let i = 0; i < 900; i++) { try { const v = fn(); if (v) return v; } catch (_) { /* not there yet */ } await new Promise(r => setTimeout(r, 100)); } return null; };
     await until(() => f.contentWindow.__garageEmbed); f.contentWindow.__garageEmbed.open({ car: 'levs' });
     const G = await until(() => f.contentWindow.__garage && f.contentWindow.__garageEmbed.shown && f.contentWindow.__garage); if (!G) { f.remove(); return null; }
     await new Promise(r => setTimeout(r, 300)); const shown = G.S.money; G.S.money -= 100; f.contentWindow.__garageEmbed.back();

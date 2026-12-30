@@ -179,12 +179,12 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function' || !World.isunaObcestje || !World.isunaObcestje.kit) return;
   const API = World.api, { clamp, rng } = API;
-  const VI = World.isunaVidez = { ground: true, plants: true, pines: true, stats: null };
+  const VI = World.isunaVidez = { ground: true, plants: true, pines: true, litter: true, dust: true, stats: null };
 
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
   let pix = null;
-  function detail() {
+  function detail(an) {
     if (!pix) {
       const R = rng(2512), A = new Float32Array(S * S), B = new Float32Array(S * S).fill(0.5), H = new Float32Array(S * S), C = new Float32Array(S * S);
       const val = (n, seed) => {   // value noise that wraps, n cells across
@@ -214,11 +214,33 @@
       pix = new Uint8Array(S * S * 4); const b8 = (v) => Math.round(clamp(v, 0, 1) * 255);
       for (let k = 0; k < S * S; k++) { pix[k * 4] = b8(A[k]); pix[k * 4 + 1] = b8(B[k]); pix[k * 4 + 2] = b8(H[k]); pix[k * 4 + 3] = b8(C[k]); }
     }
-    const t = new THREE.DataTexture(pix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(pix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = an; t.needsUpdate = true; return t;
+  }
+  // ---- the ground's real hue and brightness (28. 12. 2026): Sentinel-2's median of three clear November days, a 40 m grid along the road; the slopes over
+  // the river are a reddish brown, the gullies left of the road greener and darker. r and b: red and blue over the luminance, k: brighter or darker ----
+  // ---- barve tal: začetek (tools/isuna/barve.py: ne urejaj ročno)
+  const HU = { x0: -3972, z0: -380, nx: 112, nz: 32, cell: 40,
+    r: 'glqqppqqrqmjjlllmnnmnnnnnnnnmmmmmmmmmmmmnnnnnnooooooooooopppponlllllkkjjklnpsvwvuspoqsssrqrssrsttstsrrssrkhijklmbhnppqpppmjiklmmnnmlmnnnnnnnnmmmmmmmmnnnnnnnnnooooooooooopppponmllmmllkkllmoquvvspnoqrrqqqsssrsuvutrqrrrojiiiilnXbhnqrpnkiiklnoonmlmnnnnnnnnnnmmmnnnnnnonnnnnnooooooppooopppppomjilmnmmllmmnosvurooqpppqqrssqqrtuutrqrqokiiiijnqaZZhopomkmoppqrpnmmnnnnnoonnnnnnnnnoooooooonnnnnooooppooopqqqpolggjmnnlklnnopstspoqrpprssssqopssssrrrrokhhijilqsdcYakooopqsssssqmmnnnnnooonnnnnnnoooooooooooonnnoooopoooopqrqpomhfhkllkjkmpqrsspnnrrqrsttsrqoqssrrsssrmhhikmlorsffYXelopqrttttspmmnnmnoppponnnnnnooooooooooooonnoooooonnopqrrqpokhijllkiilpqrrqolmpqqrsrssrpoqssrrtutqkhkmnppqrrffZWagloqrstsssqoooonnopppommnnnooooppopponnnnnooonnoonnnoprrrqpmjjjlmmkjmoqqqpnllooorropqponprrnmqssoklprqqrrqpefcXYbfjmorrssssrrrqonoooomklnoooooopoppponnonnoonmmnoooopqrrrqpnkjklmmmmmopppomllnnnqpmmoonnpqjbcgjlmlpsttsrqoniifaXZacefjnpqrttttsqooopolklnooopopppopponnooooommnooooopqqqqrrokkmmmmmmmnoponmlllmmnonmoonmlgYYbcbbfknoprsrqonjigdYYabcaZehjmqsttsrqpppnklmoooopoppppoponnooooomllnnnoooqqqrssqmnpnmlmmmnnonmlljghihilmmlkmldRVcfeYWbeefjoppopihhfbYZZYVVaaadhlpqrrqponkklnoooopopppppooooooopolhgghjlnoqqpqrrqoppnmlklmnnmljijgdccaadiihhkleSWdhhaUTVYadghjnpgghheYWXWXZbaZYZcgknpponkikmnonnooopppppooooonnonhbcdbadimpqpqqoppppomlklmmmmlgfgebcbZYZfhgghifaeijfYUSUacbaZZehdehihcZabceghhdaZZchmnmljjlnnnnnooopppoonoooonnnldYfjhZWbinppqrpomlnlheglmnppnjhhdbcdaXXfhjhghhhkkhbVTSTYbZZaYWWZbfghfdddgjjigdccbZafjlmmmnnnnopoopqqponnnppppomjcZehifZZdlnoorrpkhjeZYcllnppomkkgcdgdYXciljiihhjhcYUVUTYaYYYYYWUXbegedeehjhffdcdcaWXbfjlnnnnoppooqrqpooooppqpnlibZdgjmjedjmmlmlmkhfZYZjnlnoonljigccffabdhjgeffehfZWVWWUXZZZXYbbUWbghgfffggeefdddcaZYYYZdilmnoqpooqrqqpponmlljhffcZehknnnomkljgfijieYZhoponnnjfdddcbcfdefgebZbdhkjecZYXVXZbaZbedWZfklkihfeeefffdbZYabaYWZdghiknpqppqqqpnkieccZYYadcghhjlmnmiggfegiheafmpsrpolgaYYbbbaZbfgcZWXcgkkfbhjgebcfgedfhiceklljhgfeedcffdcZXabddccddbZbflpqqppomhfcZbbYVVXcefdbbdfijgcccccfgfgkmqssrokgbYWYZYXVXcdYWVZfjjdYbjnmjhikjhhikkegkigfeefefdbeebbbbceffggggfaXYdjnppnkgcbbcefebYZeebYYYXZfjhdbbaabgggjmpqqpmjheaYZYXWVWabZXXbhjeXYekmmjghijkkkkkfghfdddfgffefgfddcbcfghhhijhcZaYYdilhdZYZdgffecdfgeaYYYYZhmkfbZXWXggfhkjkmnkihgdbbZXWWXabbaadigZWaeikjfdfhikmlkjfggfedeggghiigggfecbfhhiijjgdccaWYbecZVXbfhhgffhkjdZaaccbgnnjebYWXfffggefillhfeedcaZYYZaabccdedXXadghgecehijlmljgggggffgggiihfghghfeghiiijjhgggfbbcdedYadeghhiknpogZcffdYaimmkhdZaeeeeffegjjgdbbddcbaZZZabcddddcbbceffecehjjklkjggggggggghhhedeffhiiiihhhiiijiihfffefecfgghhfimprpjacgebYWYglmkhfdcbbceedehjifdbddcbaZZaabcddddddeefgfedehjjjjjkgggggggffghfcabcdgjkkjihgijjihiiheddaYadfhiigjnqrpkececbaVSbikigfebZXXabaafjkigefedcbaabbcdddddddefggggfghiijjkkggggggfffffdbbdegiklkjiffghgffgjicYYUUXZbffgghlnoomjgdccaVTZgiifcaZUSTTUVWcikkigffedcbccdeeedddddeffggggghhijjkkgggggffffeeedehijkllkjhffggeddegfcYYVUZabddefaXgjkljgdccZWXchigcWSTSSTUSRSXeijhggffeddeefffeeddddefffffggghiijjkggggggfffeeffgijjkmmkjhffgfdcbYVUVWZaXZaabbbcZRXfhiigdccaYZfkjfaWTSSSUWUQRTZfffgggfffffggggffeeeeeffffffgghiijjjggggggfffeeffghjjkmljigcegecdbSLJINVZXXYYbcaaYRTcefggedccbcimjeaYWUSTUWVRRTYceffgggggggggggggfffefffffffgghhhiiigggggggfffffghhijklkiieadfbbcbQMJEGOQORYaddZXVPRbddfffedccdfjidbZXVSTUVVUUXacdefggggggggggggggffffffffffgggghhhgggggggggfffgghijjjjjihcZcZYZbaVRMECLMIRbedcXVTOQadefgfedccdeefdcaXWUTTUVVWYZacdefggggggggggggggggfffffffgggggggggggggggggggghiijjjjjihecYWXZfheXNGCJMHPZdbYURRRVZbdffffeddeeeedcaYXVUUUVVWXYabdefgggggggggggggggggggggggggggggggggggggggggghhijjjjjihgfdYXYbjllfVPKJLFJTZYURONUXYacefffeddeeeedcaYXVVUUVVVWXZacefggggggggggggggggggggggggggggggg',
+    b: 'kljjjihhhiigddgihgghhhhhhhhhhhiiiiiiiiiijjjjkkkkkkkjjkkkkkjjjihhghhhiikloponkihghjmmjiiijkjjigfeefghhggghiihhiiiikkjjihiiihgefhhggijihhhhhgghhhiiiiiiiiiijjjkkkkkkkkkkkkkkjjjihhggfghiknpppoljhgilnmjijkkkihhhgfefghhgfghihhijiifjlkjiiihhhhggggghjjihhhhgggghhhhiiiiiiiijjjkkkkkkkjjjjkkkjjjiihgeeefhknppppnkhhknljjjkkkihhiihgfgghhggghgghijiggijlkjiiiiihghgggijiihihggggghhhhhhhhhiiiijjkkkkkkkjijjkkjjjjjihfeeefikmnmmnmjhjmmjijjjjihhhjjhhghhgggghgffgjjhgjjijlkjjjihhhhhhiiihhiihfgggghhhhhhhhhhiiijjkkkkkkkjjjkkkjjjjjjigfefhjkmmkkkjiilomihiiihggghiihiiihgffghffghjjhgijjillkkjiihhhhhiihghihfeefghhhhhhhhhhhhiijjkkkkjkkjjkllkjkjjjihhggijkmoomkkjhhkmlihihhggfgghhhhiihffghigghhihhgfgiikmlkkkjiiiihhgghhhgffffghhhggghhhhhhhhijklkkjjklkklllkkjjiihhhijkmnppnkkkighijiiihhihffghhhhhhggghjihhhhihhhefiijlkklmkjjiiihhhhhhgffffhihgggghhhhhhhhijklkjjkllkkklllkjiihhhhiklnooonkjkhffghiiihillhfghhhhhihghijiihhhijjjghkkjjiimoljjjiiiihhhhggffgiihggggghhiihhhijjkkkkkllkjjkkkjiihhgghikmnnnnmkijhefhhiiihikkihhhigefhhijkjjjihhhjlmiikkkjjkmmkkkjkjiihhhhggghijiggggghghhihhhijkjjjjkkkjjijkjjihhggghjlmmmmnmkjjihhhhiiiihhhhhhhigaZcgjmqnlmljhgikkhijjllnonkilmlnmljiiihhiiiiihgggghhgghhhhhijkjiijjkkkjijjjihgghhhiklllkkmmkkjiiggghhhhhhjiiihigcbdghhkllllkihiihfhhhjnppmkklonpponlkjjiiiiiigfggghhgghhhhhijjiiijkmlkjikkihgfefhijkjjkkklkjjijjhgghhhgggmiijjihgghgeaXVWcfhijjiiffgghlnlllmnmkloqqokjjjiiiihgffggghgghhghiijjihijmnkighlnkgfecdgilnjijkjkjjiijjihhhiigffifjjkkjjiigbWTUVYbcfhijjeegjkopnmllmmllorqokiklkkjihgggggggggggghiiijihikmmkighkmmhfebbdhmokkmkijjjihiiiiijjjhffjikjjjjjiheaUWZbddcdddgiddgjlpsokklmnnorssnlmonmmkjiihhgfggghghhijjjkjiklnnlihjjijhfdbcgikllooljijiihhiiiijjhhgilljiiihhihebXZcefeedZXacccehimqnjknnopqstusooppqrnllkjhgfggghhijkkkllklnnnnjghijiihggfilljjlqqlihhhhhhiiiiggffgkmkgeeefijjhdbcdeeegfbZaacceffillklnnoprsuwysomnrspmnnljhggggijklmmnnlknqqolhhhhhhhgggiknmigionkhggghhhhgffdeeegkmfbZadhjigdfffggggihgfffedeeegilmmmnoqtuuxytpopponlnomkihhhijklmonmkihmrrnjiiihfffgggklkjifhkkjhfffghihfbcffeefhiaXWbhiifbcggghiiiiiijjjffddfhjmoooppquwvsnmkmpomlklnnliiiijknooomligdflnkjjjhfddfghhjlkjiqtqjigggfhiiihddggffffeaXXdhhfeefggggfghijjjkjfgfgikmoqqppnkotsmhiijmnlkkkmqokmonlnqqqomlkhedeijjkjhfddfhiijkjiiwwtlhhhhghhhiigfgggfffedbbfgfefhggfecbdfhjjkkkfghilmnopqmjjjjmpkgikkllkjkkkmommpplklonlkjkihhiiijkjiiigfgijjkjjjvwtkihhiihiijjigggggfeedeeffeeghgfeaYYacfhjkjjgghijlmnomhikkjkljgikllkijlljjkmkkkgddfgijihhijjijjkjjkjigfhijkkkjnrniiiiiiiiiijjhggfffeedeeffffgggfeZXXZbegijiighhijjlmnihjklkjjihhjkljhjmmjiijkkjhedggghggfhiihijjjijkjheghijjkjjkjihhiiiihiiiihhggfffedeefffgffffebYYabeghiiihhiijkklkiikllkjjjihijihhjmljiiiihjkjhihgfeeeghhhijjjjkkjgbeghijjjjkjihhhhhiihhiihhhggffeeeefffffffeedcccdfghhiiiiijjkkkkkklljjjjjighhhghkmmkjiihffhffggffgfeffhijjjjkkkjfbcgijkjjklljihhiijkiiiiihhhgggffffffggfffedcccddefghiijjjjkkkkkkkkjiijjjhghhgghklllkkjhgggefhhfhihhgdhjkkkkkkkjgdfijkkjhkmmkjjiiijlkiiiiihhhgggggfggggffeedccccdefghhijjjjkkkkkkkjjjijjihghhggijjklkjheeghffklijiiihdfjkkkkkkkjgfhjjjjjjlnmlkjjjiikjiiiiiihhhhhgggggggffeedccccdefgghhjjjjkkkkkkkjjjjjjihgghgghiijkkhfcZcgffknjjiiihdeiklkkkkjihhijjjklkknmlkkjjjiiiiiiiiihhhhhhgggggggffedccccdeffgghjjjjjjkkkkjjjjjiiiighhgeggghjjhgdYYefdehiiiihgcdiklkjkkjiihijjjlllknmlkkjjjjijjiiiiihhhhhhggggggggffeedddeeffgggjjjjjjjjjjjjjjiiihhhhhfeeddghjjheYXddbeikighhgcdhijjjkjjiiiiijjlllkmmlkkjjjjjjjjiiiihhhhhhggggggggffffffffffffggjjjjjjjjjjjjjjiiihhhhggfcbcfillifaXbdadhlkhgggfghiijjkjjiiiiijjkkkllllkkkjjjjjjiiiihhhhhhhgggggggggggffffffffgggjjjjjjjjjjjjjiiihhhhggggdcegjllkheabdabgllihfegghhijjkkjjiiijjjkkkllllkkkjjjjjjiiiihhhhhhhgggggggggggggggggggggg',
+    k: 'fjhZQQVaaWSJEFHLRSONPPPPPPQRSTUVWWWWWWWWWWVVUUUUUVVWXYYZZaaZZXVSQNMKJHDFJORSRQRRRQQPLJLOPPOOQROLNMMORRRTWYbffdaaWegbUTXaWNHFHMQSSOLLOPPPPPPQRSTUVVWVVVUUUVVVUUUUVVWWXYZZaaaaZYWTRSSNIGDIOSUUUTTSSSSQLIKNPPQRTSPMMMMPRQQUZXaghhaWPVbecabWKEFJPUVTQMLNQQPPPPPPQQRSTUUUTSSTTUVVVVVVUUVVWXYYZaaaaYWUUaXQIEFNUWXYYWUTUUSPJJMOQRRUWVQOOOPSTSTYaVZegfTOTUTafdWOLNRTVXVSPNMPRQNOPPPPPQQRSTTSRRRSTUVVVVUSQRUUVXXYYZaaZXWUVZYQHDJQUWWXXWVUVUSPLMPRSTTWaXQRSRSUVVXaWVZXbZRTegUSdaUUXZbYWWURNMORQNLMOPQQPQQRSSSRQQRRTUVVWVTRPQTUWXYZYZaaZXWWSSRLGHLOQTVVVVVWWUTURQSTUUVYaWUXXVUVWWYXQVcUZaZcjoWNYccdddcZWVUQOPSTOLMNONPQQQQRSSSRRQQRSUVVWXUSRSUVWZaaaabaZXXYUMHHLPQRSUVWWWUTSRVYWTUUTSTVWVZbZXVWYYYTNXfZabbbeiWNZmmhedaYXWVSRTWUQPOPNNQQOQRRSTTSRQQQQTUUSVVUVXYXZddddcbbaZabWKELRTUWYZYYZWRNLLTZXVWWTPPRSVbcZWXZaaWQSYcaYWTSfhdVbsvojfZZaZWVWXXTRRRQNPRMLPQPSTTTRPPOPSUWUTUVZcbadghhfeddddedXKIPSVXabcbZaVONLKRXWVYcaRNPRVaYUVWXYWUWaaZZXWUUoopgcoxxuodXYXWZaYUTUVURSSPKNQPOQTUSOMMNORTXaZYXaddefhjjhgfffgfcTJMPRWZbdecYZUPRSQSSSTUZZUTUYfcSRWbaWSTXbcaZZaZYwtsnejx1ynbTRUYaXVWXYXVXaUNMPRPPRVWROMLMORUYcdcaabeeefhiihfggfcXNJOQSUWZdebWWUSTceZTRPPSTTUZlofTORemeZUUYaaabdcbqsqnjj09yfWWUUaZUVXXVWZdaSNNPRRSVYXURPNNQUXacccddbaYWWYdhighjfaVMMRTVUTUYZYXVTQUeeYUPLJKNQVYfjdQORaiYTQRZfcXWZbbkrojghtxmfijgaXTQRSSTXZVQOMORQRUYZZYURRRUXZbcbbefZUSQNNXgkklokdZRRVUVWUTXYYXXVOOUVRRRNKIBEWVVXVNMQUVNKKLUcbUOPTVahlheejotxxumdYWSONMQTSNMORVVRTWYZZYVSTUXYacbbbcbYWZYUQailmnmhddYZaTRRPSYZgkfaSPQNLOSSPLAAWVRPPOOQROJLNMNPNONLMOQXflu3z11urqoidfkfUKLRUVXZacZWYZYYYXWVUWYYaddbcbYabeaXXbgkllfXXcefcSQQOQdckohaSOPMKNTVRJAFYWSQOMNPOLKOQMNOMMMLLNLPVeq11wonppsqhlsoYMOUVYaXXYYacaYXXWWWXYbcaefedbYcgjeceaZciiZSYgjdTOVXTgndcfaSLJKMMNTWRAAHXUPNKJPTQORTQKKJKMLIKNMNNSZmvohkposvnppldWVVSVWSTUXabYXYXWWYabefbbbadfbbhfYYcglqkbZXhpnbOLZeisrfWSOIDEHKLKOUOAAJXSLGFQfhbRRQLGEEIKIJLLQMNTXennjjmorteaWakqjZUSSPQSWXYYZaYXacccedXTQQeqsgcSOORYinjWTWcklXLIWmttskaSLDACFGGHKONAAOVQHCKbgYNQSOKHHKNJHKMLTORUVYgooimvzofijfryttynYXVSROOTacaZcdZafbVUQNanshXQKLMPVYWPMSabdXMJUsxxxoeVNEBGIHIKNTULHQQMHKUZRJKSXUQNPSRLIJLMVUSRUagooms34nmu0wnibr86uoidXQLLTZaZbffhgZYdYOLVbYVOMRTPMQTNKQYZZYGACex31lYQLGFKMJJNSXYPOMKIJSXOHIMTXWQLOQOMKKLNVWUUbjolpuy5tjn13rgYWgy1uqnkhibPPYZXfllolceiYMJMUVSKLQUOKQTQKKQSQOAAANhquqdPHFILMIJPVZVOONKJNVQFGLPRTRLKNONNNMLMVWYbkqoekuskgfgpytgZfovtomnhdjneYcZVZbagjgeeUOOQXXNHJNTUMLSVOJNQOMAAAQcejslTHFILMJJMQROOOOOOOPLFKPRQOJIIJNQSRNLLWXZbglffjnkhbaflw3qkv2wqlnpihlnrokbUVUTXejhaTUVYffSHJPVUKGMRQORUTPJBITVbfnlTJHIKMKKKLMNOOOOOOOONORRQNHIHHNSUSOMMXYabdfghkklgXUbgn1552wqljprkkqrrtsmjdYRTbjjgXXagkgVJKSTOLLKMOPTWVPNNPNPTWdmfRLKKMLKLLMNOOOOOOOOOOPPPOLJIINRSPNNMZZbcefgggileVSVXap8_1qkhjnmdeow0yssxpaRTWbfiaVciicULJONOTRLIJMPSSNLKLKKMNPcmaPMNOMLLMNOPPOOOOOOOOOOOONMLMNONNNNNbccdfggfeegaTUekr4__xlecjpjUUfv__zhhbWWWWXXZbZZZXVRPLJLQSROLJMNNKJIHHIGGGHUpoZQRQONMNNPPPPOOONNOOOOONNMMMNNNOOONfeffgggedddcYhx3___9wkbZglbORaiv61lmibhjeaXaikRMNNOONJJOPTRPLJLJEDDDEFHEDEMgwmWUSQPOOOPQQPPPOOOOOOOONMMMMMNOOOOOhhhhhgfedddfiq29___5ulcZbbTNVbXWdggqtkpvjaWVahSIIIKNOLIKNUSRNIIGEEBAADGFDEHRicWVUTRQPPQQQQPPPOOOOOONNMMMMNNOOOOOiiiihhgeddfhlpv478-ypkcWVTOQYaQPTSTbkhhoaVXQPVOFFGJMOOKKNPRROJHHHGDAACGFEEGNUWXXWUTRQQQQQQQPPPPPPOOONMMMMNNOPPPPiiiiiihfefgkoswz145smiZSPLLPVWMRWSOQWUTXUVXNIKGCDFILNONNOONNNJIJKIDAACFFGIMQTVWXXVTSRQQQQQQPPPPPPPPOONNNNNOOPPPPiiiiiihhghjmqvy110xqlhWOJHLOQOMTWQOTVQTZVSTKEECBFKKLMMNNNNNMLKJKLIEBACFFHKMPRUWXWVTRQQQQQQQPPPPPPPPPOOOOOOOPPPPPiiiiiiiiiikosx011zvqlgaSKKKLNOPQOOPUWNOTRMLGCDFIKLLLMMNNNNNMLKJIIGFEDEEFGIKNQSUVVTSRQQQQQQPPPPPPPPPPPPPPPPPPPPPPiiiiiiiiijlptx010yupjeaVNLKJLPSTSUUTVIHKLJHECDIKKKKLLMNNONNMKJJIHGFEDEEFGHJLORTUTSRQQQQQQQPPPPPPPPPPPPPPPPPPPOOO' };
+  // ---- barve tal: konec
+  const HF = {}, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  for (const [n, lo, hi] of [['r', 0.9, 1.25], ['b', 0.6, 1], ['k', 0.7, 1.2]]) HF[n] = Float32Array.from(HU[n], (c) => lo + (hi - lo) * A64.indexOf(c) / 63);
+  // (the last look: the game's low sun is itself warm, a grey ground shows at R/G 1.06, so the reddest slopes came out redder than measured: the red over 1.05 is taken by half)
+  for (let k = 0; k < HF.r.length; k++) { const d = Math.max(0, HF.r[k] - 1.05) * 0.5; HF.r[k] -= d; HF.b[k] += 0.8 * d; }
+  function hue(x, z, o) {   // [r, b, k] at (x, z), bilinear, the edge's own beyond the grid
+    const fx = clamp((x - HU.x0) / HU.cell - 0.5, 0, HU.nx - 1.001), fz = clamp((z - HU.z0) / HU.cell - 0.5, 0, HU.nz - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * HU.nx + i;
+    const g = (F) => (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + HU.nx] * (1 - u) + F[k + HU.nx + 1] * u) * v; o[0] = g(HF.r); o[1] = g(HF.b); o[2] = g(HF.k); return o;
   }
   const f = (v) => v.toFixed(4);
-  const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT;';
+  const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT; uniform vec4 isFd;';
+  const HUE = ' varying vec4 vIsR;';   // (x: the river's gravel, yzw: hue(), the slopes' and the verge's)
   // (vColor: the land's own colour. What of it is grass: its saturation; the rock and the trodden strip by the road are grey, so mostly soil and stones)
+  // (isT4: the ground's four tints. In winter the ground is painted with snow (js/render.js, seasonWorld): the satellite's hue and brightness are the bare
+  // November ground's, not the snow's, and all four tints are the snow's. Uniforms, not another program: the program's key is fixed where the clouds' shadows wrap it, js/world.js)
+  const TINT = [[0.985, 1, 1.04], [1.03, 1.02, 0.99], [0.98, 1.02, 0.94], [1.05, 1.02, 0.95]], SNOW = [0.995, 1, 1.01];
+  // fn(winter) at the first frame and at each change of the season
+  function onSeason(out, fn) { const d = out.dyn, prev = d.afterCam; let was = null; d.afterCam = (cam, car) => { if (prev) prev(cam, car); if (out.seasonKey !== was) fn((was = out.seasonKey) === 'winter'); }; }
   const LOOK = (steep, rows) => `
     float isE = 0.0;
     {
@@ -232,42 +254,55 @@
       float isM = max( isV.r, max( isV.g, isV.b ) ), isL = dot( isV, vec3( 0.3, 0.59, 0.11 ) ), isS = ( isM - min( isV.r, min( isV.g, isV.b ) ) ) / max( isM, 0.01 );
       float isH = mix( 1.0, 0.2, smoothstep( 0.14, 0.46, isS ) ) + ( 0.42 - isC.b ) * 1.3;
       float isG = smoothstep( isH - 0.1, isH + 0.14, isA.a * 0.72 + isB.a * 0.42 );
-      vec3 isO = mix( isV, isL * vec3( 1.09, 1.0, 0.87 ), 0.85 );
-      isO = mix( isO, isL * vec3( 1.03, 1.02, 0.99 ), smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
-      vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, ${rows ? 0.8 : 0.42} ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
+${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
+      isL *= vIsR.w; vec3 isK3 = vec3( vIsR.y, ( 1.0 - 0.3 * vIsR.y - 0.11 * vIsR.z ) / 0.59, vIsR.z ), isO = isL * isK3 * isT4[ 0 ];`}
+      isO = mix( isO, isL * ${rows ? 'vec3( 1.03, 1.02, 0.99 )' : 'isT4[ 1 ]'}, smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
+      vec3 isF = ${rows ? 'mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, 0.8 )' : 'isL * isK3 * isT4[ 2 ]'}; isF = mix( isF, isL * ${rows ? 'vec3( 1.13, 1.05, 0.87 )' : 'isK3 * isT4[ 3 ]'}, smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
       vec3 isJ = mix( isO, isF, isG );${steep ? `
-      isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}${rows ? `
-      isJ *= 0.5 + 1.08 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r;   // (the stubble's rows)
-      diffuseColor.a = smoothstep( 0.2, 0.75, diffuseColor.a + ( isA.a - 0.35 ) * 0.5 + ( isB.r - 0.46 ) * 0.7 ) * step( 0.004, diffuseColor.a );` : ''}
+      isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR.x + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR.x ) );` : ''}${rows ? `
+      isJ = mix( isJ, isV * ( 0.4 + 0.95 * isA.g ), 0.5 ) * ( 0.62 + 0.82 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r );
+      // a harvested field from near (28. 12. 2026): the stubble in its planted lines, 0.24 m apart, bare soil and lying straw between them; a turned one has clods
+      float isY = smoothstep( 0.46, 0.52, isV.r ), isZ = 1.0 - smoothstep( 9.0, 30.0, vIsD ), isI = 0.5 + 0.5 * sin( vUv.y * 26.0 + ( isB.r - 0.46 ) * 3.0 );
+      float isK = smoothstep( 0.4, 0.62, isB.b * 0.6 + isC.r * 0.5 + ( isA.r - 0.46 ) * 0.5 );
+      isJ = mix( isJ, vec3( 0.42, 0.385, 0.325 ) * ( 0.4 + 1.1 * isA.r ), isY * ( 0.2 + 0.62 * isK ) * ( 1.0 - 0.55 * isI * isZ ) );
+      isJ *= mix( 1.0, mix( 0.78 + 0.5 * smoothstep( 0.36, 0.62, isB.r ), 0.8 + 0.36 * isI, isY ), mix( 0.35 * ( 1.0 - isY ), 1.0, isZ ) );
+      isJ *= 1.0 + mix( 0.1, 0.12 * isB.g, isY ) * sin( vUv.y * 5.0 + ( isB.r - 0.46 ) * 5.0 ) * ( 1.0 - smoothstep( 60.0, 150.0, vIsD ) );   // (the rows, 1.26 m apart)
+      diffuseColor.a = smoothstep( 0.36, 0.52, diffuseColor.a + ( isA.a - 0.35 ) * 0.16 + ( isB.r - 0.46 ) * 0.3 ) * step( 0.004, diffuseColor.a );` : ''}
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
-        isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
+        if ( vIsD < isFd.y ) isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( isFd.x, isFd.y, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
       #endif
     }`;
+  // NIZKA and SREDNJA (29. 12. 2026, docs/proge/isuna.md): the same ground for less. Its picture is read without anisotropy (up to four look-ups for each of the five), the two
+  // reliefs of light and shade, already flat from the driver's distance, end sooner (isFd: ours from x to y, the shared ground's from z to w metres; VISOKA: as before), and
+  // the land is drawn after everything that stands before it (renderOrder), so what the road, the cars and the plants cover is not shaded at all
+  const FADE = [[20, 50, 35, 60], [20, 50, 35, 60], [30, 80, 1e6, 2e6]], PKE = 'pkE = ( pkT.g -';
   const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
-  function ground(ctx, st) {
-    const grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
+  function ground(ctx, st, tier) {
+    const isT4 = { value: TINT.map((c) => new THREE.Vector3(...c)) }, isSn = { value: 0 }, grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null }, isFd = { value: new THREE.Vector4(...FADE[tier]) };
     // the river's gravel: how much of it each corner of the land (a 5 m grid) has, all of it at the water, none 8 m past the bank line
-    const bank = (g) => { const p = g.attributes.position; if (!p || g.attributes.isR) return; const a = new Float32Array(p.count); let any = false;
-      for (let k = 0; k < p.count; k++) { const e = API.vrWater(p.getX(k), p.getZ(k)).e; if (e > -8) { a[k] = clamp((e + 8) / 7, 0, 1); any = true; } } if (any) g.setAttribute('isR', new THREE.BufferAttribute(a, 1)); };
+    const bank = (o, steep) => { const g = o.geometry, X0 = steep ? 0 : o.position.x, Z0 = steep ? 0 : o.position.z, p = g.attributes.position; if (!p || g.attributes.isR) return; const a = new Float32Array(p.count * 4), q = [0, 0, 0];
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k) + X0, z = p.getZ(k) + Z0, e = steep ? API.vrWater(x, z).e : -9; hue(x, z, q); if (e > -8) a[k * 4] = clamp((e + 8) / 7, 0, 1); a[k * 4 + 1] = q[0]; a[k * 4 + 2] = q[1]; a[k * 4 + 3] = q[2]; } g.setAttribute('isR', new THREE.BufferAttribute(a, 4)); };
     ctx.root.traverse((o) => {
       const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.map) return;
-      const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o.geometry); if (seen.has(m)) return;
+      const pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', steep = pk === 'pkGround2'; if (steep || pk === 'isunaTlaS') bank(o, true); else if (pk === 'isunaTla') bank(o); if (tier < 2 && !m.transparent && (steep || seen.has(m) || /^isunaTla/.test(pk))) o.renderOrder = 1; if (seen.has(m)) return;
       const rows = !!m.userData.njive; if (!steep && !rows && (m.map !== grit || m.polygonOffset || m.transparent)) return;   // (the grit on the service roads' ribbons stays: js/world-isuna-obcestje.js)
-      seen.add(m); if (!T.value) ctx.out.ownTex.push(T.value = detail());   // (freed with the track: js/render.js)
+      if (!steep && !rows) bank(o); if (tier < 2 && !m.transparent) o.renderOrder = 1; seen.add(m); if (!T.value) ctx.out.ownTex.push(T.value = detail(tier < 2 ? 1 : 4));   // (freed with the track: js/render.js)
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
-        sh.uniforms.isT = T;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (steep ? '\nattribute float isR; varying float vIsR;' : ''))
+        sh.uniforms.isT = T; sh.uniforms.isFd = isFd; if (!rows) { sh.uniforms.isT4 = isT4; sh.uniforms.isSn = isSn; }
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (rows ? '' : '\nattribute vec4 isR; uniform float isSn;' + HUE))
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (steep ? ' vIsR = isR;' : ''));
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (steep ? ' varying float vIsR;' : '')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (rows ? '' : ' vIsR = vec4( isR.x, mix( isR.yzw, vec3( 1.0 ), isSn ) );'));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (rows ? '' : HUE + ' uniform vec3 isT4[ 4 ];')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
+          .replace(PKE, 'if ( vIsD < isFd.w ) pkE = ( 1.0 - smoothstep( isFd.z, isFd.w, vIsD ) ) * ( pkT.g -')
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
       };
       m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : rows ? 'N' : ''); m.needsUpdate = true; st.ground++;
     });
+    onSeason(ctx.out, (w) => { isSn.value = w ? 1 : 0; isT4.value.forEach((v, k) => v.set(...(w ? SNOW : TINT[k]))); });
   }
 
   // ---- the plants' picture, 4 x 2 cells of 256 texels: two thorny shrubs from the side and from above; a tussock, a row of small tufts, a tussock from above, stone ----
@@ -284,8 +319,8 @@
       for (let u = -w; u <= w; u += 0.7) put(x + nx * u, y + ny * u, c, k * (u > 0 ? 1.06 : 0.92)); if (each) each(x, y, a, t, d); } };
     const leaf = (x, y, a, len, wid, c, k) => { const ca = Math.cos(a), sa = Math.sin(a); for (let t = 0; t <= len; t += 0.7) { const w = wid * Math.sin(Math.PI * Math.min(1, (t + 0.5) / (len + 0.7)));
       for (let u = -w; u <= w; u += 0.7) put(x + ca * t - sa * u, y + sa * t + ca * u, c, k * (u > 0 ? 1.1 : 0.88) * (0.84 + 0.24 * t / len)); } };
-    const BARK = [0.42, 0.35, 0.28], LEAF = [[0.38, 0.42, 0.23], [0.45, 0.46, 0.25], [0.32, 0.37, 0.21], [0.53, 0.48, 0.27], [0.52, 0.36, 0.22]];
-    const STRAW = [[0.64, 0.57, 0.41], [0.57, 0.51, 0.35], [0.7, 0.64, 0.48], [0.51, 0.49, 0.32], [0.47, 0.41, 0.29]];
+    const BARK = [0.42, 0.35, 0.28], LEAF = [[0.38, 0.41, 0.27], [0.44, 0.45, 0.29], [0.33, 0.37, 0.25], [0.52, 0.47, 0.32], [0.5, 0.36, 0.25]];
+    const STRAW = [[0.63, 0.57, 0.46], [0.57, 0.505, 0.4], [0.69, 0.635, 0.53], [0.51, 0.48, 0.37], [0.47, 0.41, 0.33]];
     const leaves = (x, y, a, n, size, k, dry) => { for (let q = 0; q < n; q++) leaf(x, y, a + (R() - 0.5) * 3.4, size * (0.7 + R() * 0.6), size * 0.3, R() < dry ? LEAF[3 + (R() * 2 | 0)] : LEAF[R() * 3 | 0], k * (0.8 + R() * 0.4)); };
     const shrub = (stems, tall, gap, size, dry, twigs) => { for (let n = 0; n < stems; n++) {   // the far stems first, and darker
       const lean = (R() - 0.5) * 2, dim = 0.5 + 0.5 * n / stems; let last = 10 + R() * 14;
@@ -330,10 +365,51 @@
     }
     return (levels = out);
   }
-  function plantMat() {
-    const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+  // ---- the rock's own sharp picture (28. 12. 2026): r its tone, g its height; 4 mm a texel, 2 m a tile, it wraps: thin beds that run across, broken by joints into
+  // blocks of their own tone, dark open cracks, a little pale lichen. Why so: the bedded quartzite and schist of the Paro Formation (USGS OFR 2010-1099); the size of
+  // the blocks is an estimate ----
+  const RS = 512; let rockPix = null;
+  function rockTex() {
+    if (!rockPix) {
+      const R = rng(5281), n = RS, A = new Float32Array(n * n), H = new Float32Array(n * n), wave = (seed) => { const r = rng(seed), P = [1, 2, 3, 5, 8].map((k) => [k, r() * TAU, (r() - 0.5) * 2 / Math.sqrt(k)]); return (i) => { let v = 0; for (const [k, p, a] of P) v += a * Math.sin(i / n * TAU * k + p); return v; }; };
+      const cells = (nx, ny, seed) => { const r = rng(seed), g = new Float32Array(nx * ny).map(() => r()); return (i, j) => { const x = i / n * nx, y = j / n * ny, a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), q = (c, d) => g[(d % ny) * nx + c % nx], t = q(a, b) + (q(a + 1, b) - q(a, b)) * su; return t + (q(a, b + 1) + (q(a + 1, b + 1) - q(a, b + 1)) * su - t) * sv; }; };
+      const big = cells(6, 9, 1), mid = cells(26, 40, 2), fine = cells(120, 170, 3), lam = cells(7, 128, 4), lich = cells(17, 17, 5);
+      const beds = []; for (let y = 0; y < n;) { const t = Math.min(n - y, 9 + R() * R() * 96); if (n - y - t < 9) { beds.push([y, n - y]); break; } beds.push([y, t]); y += t; }
+      const B = beds.map(([y, t], k) => { const J = []; for (let x = R() * 40; x < n - 12; x += t * (1.2 + R() * 3.4) + 30) J.push([x, (R() - 0.5) * 2.4, R(), R(), R() * R() * 2.6]); return { y, t, w: wave(60 + k), tone: R(), J }; });
+      const w0 = wave(50);
+      for (let i = 0; i < n; i++) { const sh = w0(i) * 11; for (let j = 0; j < n; j++) {
+        const y = (j + sh + (mid(i, j) - 0.5) * 16 + (big(i, j) - 0.5) * 22 + n * 2) % n; let k = 0; while (k + 1 < B.length && y >= B[k + 1].y) k++;
+        const b = B[k], f = y - b.y, e = Math.min(f, b.t - f), x = i + b.w(j) * 2 + (mid(i, j) - 0.5) * 20 + (fine(i, j) - 0.5) * 4; let q = b.J.length - 1, near = 99, wd = 1; const op = clamp((mid(j, i) - 0.22) * 4, 0.3, 1);
+        b.J.forEach((J, m) => { let d = x - (J[0] + J[1] * f); if (d > n / 2) d -= n; if (d < -n / 2) d += n; if (Math.abs(d) < near) { near = Math.abs(d); wd = J[4]; } }); for (let m = 0; m < b.J.length; m++) if (x >= b.J[m][0] + b.J[m][1] * f) q = m;
+        const J = b.J[q], c = Math.max(1 - clamp((e - 0.9) / 2.2, 0, 1), (1 - clamp((near - wd * 0.5) / 1.6, 0, 1)) * 0.9) * op, rim = clamp(1 - f / 7, 0, 1), o = j * n + i;   // (a crack; the lit upper lip of a bed)
+        H[o] = 0.42 + J[2] * 0.3 + (f / b.t) * 0.12 + (mid(i, j) - 0.5) * 0.14 + (fine(i, j) - 0.5) * 0.12 + (lam(i, j) - 0.5) * 0.12 - c * 0.42;
+        A[o] = (0.6 + (b.tone - 0.5) * 0.24 + (J[3] - 0.5) * 0.12 + (big(i, j) - 0.5) * 0.24 + (mid(i, j) - 0.5) * 0.13 + (lam(i, j) - 0.5) * 0.26 + (fine(i, j) - 0.5) * 0.18 + (R() - 0.5) * 0.06 + (lich(i, j) > 0.78 && fine(i, j) > 0.45 ? 0.13 : 0)) * (1 - c * 0.78) - rim * 0.03;
+      } }
+      rockPix = new Uint8Array(n * n * 4); for (let k = 0; k < n * n; k++) { rockPix[k * 4] = clamp(A[k], 0, 1) * 255; rockPix[k * 4 + 1] = clamp(H[k], 0, 1) * 255; rockPix[k * 4 + 3] = 255; }
+    }
+    const t = new THREE.DataTexture(rockPix, RS, RS, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  function plantMat(own, tier) {
+    const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = tier < 2 ? 2 : 4; t.needsUpdate = true;
     const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide });
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); };   // (a leaf is lit as the ground under it, from whichever side it is seen)
+    const RT = { value: rockTex() }; if (own) own.push(RT.value);
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )');   // (a leaf is lit as the ground under it, from whichever side it is seen)
+      if (!sh.fragmentShader.includes(SUN)) return;
+      // the stone's cell of the picture: on it the rock's sharp one, laid on by the world's metres and the face's own direction
+      sh.uniforms.isK = RT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK;').replace('#include <project_vertex>', '#include <project_vertex>\nvIsK = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK; uniform sampler2D isK;\n#if __VERSION__ >= 300\n#define isTg( s, p, x, y ) textureGrad( s, p, x, y )\n#else\n#define isTg( s, p, x, y ) texture2D( s, p )\n#endif').replace('#include <color_fragment>', `#include <color_fragment>
+    float isE = 0.0;
+    {
+      vec3 isX = dFdx( vIsK ) * 0.5, isY = dFdy( vIsK ) * 0.5;   // (before the condition: at the cell's edge the neighbouring pixels must have them too, or the picture's level is undefined)
+      if ( vUv.x > 0.75 && vUv.y > 0.5 ) {   // (the stone's cell only: the rest, nearly all of it leaves and grass, needs no face's direction)
+        vec3 isN = abs( cross( isX, isY ) ), isP = vIsK * 0.5; float isA = step( isN.x, isN.z ), isC = step( isN.y, 1.5 * max( isN.x, isN.z ) );
+        #define isSide( q ) mix( q.xz, mix( q.zy, q.xy, isA ), isC )
+        vec2 isU = isSide( isP ), isUx = isSide( isX ), isUy = isSide( isY );
+        vec4 isR = isTg( isK, isU, isUx, isUy ); float isB = isTg( isK, isU + vec2( 0.006, 0.01 ), isUx, isUy ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
+    }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
+    };
     m.customProgramCacheKey = () => 'isunaRastje'; return m;
   }
 
@@ -358,6 +434,32 @@
         const s = 0.44 / r, u = ay >= ax && ay >= az ? v[0] : ax >= az ? v[2] : v[0], t = ay >= ax && ay >= az ? v[2] : v[1];
         B.p.push(x + v[0], y + v[1] + lift, z + v[2]); B.n.push(nx / nl, ny / nl, nz2 / nl); B.c.push(col[0] * k * 1.14, col[1] * k * 1.14, col[2] * k * 1.14); B.u.push((3 + clamp(0.5 + u * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + t * s, 0.02, 0.98)) / 2); }
       B.i.push(q0, q0 + 1, q0 + 2); });
+  }
+
+  // ---- an outcrop (28. 12. 2026): one bank of the bedded rock (Paro Formation: quartzite, schist, marble; USGS OFR 2010-1099): two to four beds as steps up the slope,
+  // each a broken face with a ledge on it, running out into the ground at both ends. Where the rock shows no open source tells: the steepest ground by the height
+  // model, an estimate; the beds' tilt is assumed too ----
+  const BEDS = [[0.7, 0.68, 0.63], [0.58, 0.575, 0.56], [0.62, 0.585, 0.525]];
+  function crag(B, x, z, r, surf, h, light) {
+    const col = BEDS[h() * 3 | 0].slice(), M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g;
+    const cnt = (light || r < 1.1 ? 2 : 3) + (h() * 2 | 0), L = r * (1.4 + 0.25 * h()), D = r * (1.2 + 0.4 * h()), dip = (h() - 0.5) * 0.5, sk = (h() - 0.5) * 0.7, y0 = surf(x, z), W = [0];
+    for (let k = 0; k < cnt; k++) W.push(W[k] + 0.55 + 0.9 * h());   // (thick and thin beds)
+    { const q = hue(x, z, [0, 0, 0]), s = 0.84 * (0.55 + 0.45 * Math.min(1, q[2])), g3 = (1 - 0.3 * q[0] - 0.11 * q[1]) / 0.59; [q[0], g3, q[1]].forEach((v, i) => { col[i] *= s * (0.45 + 0.55 * v); }); }   // (weathered, the slope's own dust on it: not a pale patch on a dark slope)
+    const tri = (a, b, c, k) => {   // (its face up and out of the slope)
+      let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return;
+      if (ny * 0.6 < nx * ux + nz * uz) { nx = -nx; ny = -ny; nz = -nz; const s = b; b = c; c = s; const q = k[1]; k = [k[0], k[2], q]; }
+      const q0 = B.p.length / 3, flat = Math.abs(ny) > 0.7 * l, e2 = 0.5, m = Math.hypot(nx, ny + e2 * l, nz) || 1; [a, b, c].forEach((p, i) => { B.p.push(p[0], p[1], p[2]); B.n.push(nx / m, (ny + e2 * l) / m, nz / m); B.c.push(col[0] * k[i], col[1] * k[i], col[2] * k[i]);
+        const s = 0.24 / r, U = (p[0] - x) * -uz + (p[2] - z) * ux, V = flat ? (p[0] - x) * ux + (p[2] - z) * uz : p[1] - y0; B.u.push((3 + clamp(0.5 + U * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + V * s, 0.02, 0.98)) / 2); }); B.i.push(q0, q0 + 1, q0 + 2); };
+    // the lines along the slope: for every bed its foot and its edge, then the line where the last ledge meets the ground
+    const at = (s, d, up) => { const X = x - uz * s + ux * d, Z = z + ux * s + uz * d; return [X, surf(X, Z) + up, Z]; }, rows = [], S = [];
+    for (let j = 0; j <= M; j++) S.push(((j / M) * 2 - 1 + (j && j < M ? (h() - 0.5) * 0.7 / M : 0)) * L);
+    const line = (k) => { const c = (h() - 0.5) * 0.5 * L, a = 0.6 + 0.45 * h(), o = []; let v = 0; for (let j = 0; j <= M; j++) { if (h() < 0.4) v = (h() - 0.5) * 0.3; o.push([(W[k] / W[cnt] - 0.5) * D + v * D / cnt + (S[j] / L) * sk * r * 0.5, clamp(1.15 - Math.pow(Math.abs((S[j] - c) / (L * a)), 3), 0, 1)]); } return o; };
+    for (let k = 0; k < cnt; k++) { const o = line(k), t = Math.max(0.16 * r, Math.min(g, 0.95) * D * (W[k + 1] - W[k]) / W[cnt] * (0.75 + 0.25 * h())), F = [], E = [];
+      o.forEach(([d, f], j) => { const up = f <= 0.02 ? -0.12 * r : t * f * (0.95 + 0.1 * h()) + dip * S[j] * t / r * 0.6 * f; F.push(at(S[j], d - 0.05 * r, k && f > 0.02 ? 0.12 * r * f : -0.12 * r)); E.push(at(S[j], d + 0.07 * r, up)); }); rows.push([F, E]); }
+    const end = line(cnt).map(([d], j) => at(S[j], d, -0.1 * r));
+    rows.forEach(([F, E], k) => { const N = k + 1 < cnt ? rows[k + 1][0] : end, tone = 0.86 + 0.22 * h();
+      for (let j = 0; j < M; j++) { const s = tone * (0.78 + 0.1 * h()), d = tone * (0.88 + 0.08 * h()), lo = s * 0.8, bk = d * 0.9;
+        tri(F[j], F[j + 1], E[j + 1], [lo, lo, s]); tri(F[j], E[j + 1], E[j], [lo, s, s]); tri(E[j], E[j + 1], N[j + 1], [d, d, bk]); tri(E[j], N[j + 1], N[j], [d, bk, bk]); } });
   }
 
   // ---- a cut-out: its foot in the middle at P = { x, y, z, gx, gz } (gx, gz: the ground's fall there), w wide along (ax, az), h high, its top out by (lx, lz); only the lower `part` of the cell ----
@@ -397,7 +499,7 @@
     const spot = (i, side, o, along) => { const off = side * o, x = T.px[i] + T.nx[i] * off + T.tx[i] * along, z = T.pz[i] + T.nz[i] * off + T.tz[i] * along; return [x, z]; };
     const place = (x, z, sink) => { const y = surf(x, z), gx = clamp((surf(x + 0.35, z) - y) / 0.35, -1.2, 1.2), gz = clamp((surf(x, z + 0.35) - y) / 0.35, -1.2, 1.2); return { x, y: y - sink, z, gx, gz }; };
     const steep = (x, z) => { const P = place(x, z, 0); return Math.hypot(P.gx, P.gz) > 0.35; };
-    const tone = (x, z) => { const c = ctx.gColAt ? ctx.gColAt(x, z) : null; if (!c) return [1, 1, 1]; const l = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) || 1; return [0.7 + 0.3 * c[0] / l, 0.7 + 0.3 * c[1] / l, 0.7 + 0.3 * c[2] / l]; };
+    const Q3 = [0, 0, 0], tone = (x, z) => { hue(x, z, Q3); return [0.65 + 0.35 * Q3[0], 0.65 + 0.35 * (1 - 0.3 * Q3[0] - 0.11 * Q3[1]) / 0.59, 0.65 + 0.35 * Q3[1]]; };
     const own = (i, j) => { let a = Math.imul(i + 11, 0x9E3779B1) ^ Math.imul(j + 7, 0x85EBCA77); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
     const s0 = Math.max(4, T.startS - 90), s1 = Math.min(T.len - 4, T.finishS + 260), wave = (x, z) => patch(x * 0.55 + 300, z * 0.55 - 120);
     ROWS.forEach(([a, b, step, pg, ps], row) => { for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
@@ -405,7 +507,7 @@
       const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), h5 = h(), h6 = h(), [x, z] = spot(i, side, bar + a + (b - a) * h2, s - i * T.ds + (h3 - 0.5) * step * 1.6), o = bar + a + (b - a) * h2, low = a < 0;
       const near = vrNear(x, z); if (near.i >= 0 && near.dd < (low ? a : 0.05)) continue;
       const lc = vrLC(x, z), wood = lc === 1, w = wave(x, z), shrub = h1 < ps * dens * (w > 0.5 ? 1.5 : 0.35) * (lc === 2 ? 1.5 : wood ? 0.8 : 1);
-      if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.1, 1) * (wood ? 0.6 : 1)) continue;
+      if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.05, 1) * (wood ? 0.6 : 1) * (row > 1 && row < 7 ? 0.72 : 1)) continue;   // (in patches, not an even row along the verge)
       if (shut(x, z, shrub ? 1 : 0.2)) continue;
       const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {
@@ -428,6 +530,17 @@
         if (near.i >= 0 && near.dd < r + 0.1) continue; if (row === 3 && vrLC(x, z) !== 4 && vrSlope(x, z) < 0.35) continue; if (shut(x, z, r)) continue;
         let y = surf(x, z); if (r > 0.25) for (let k = 0; k < 4; k++) y = Math.min(y, surf(x + Math.cos(k * TAU / 4) * r * 0.8, z + Math.sin(k * TAU / 4) * r * 0.8) + r * 0.1);
         stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, h()); st.stones++; }
+    // outcrops on the steep slopes, in groups, with a few stones fallen below them
+    const done = [];
+    for (const [a, b, step, p, r0, r1, row] of [[2.6, 9, 5, 0.8, 0.7, 0.8, 0], [9, 20, 5, 0.85, 1.0, 1.5, 1], [20, 38, 6, 0.85, 1.4, 2.0, 2]])
+      for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
+        const h = own(n * 2 + (side > 0 ? 1 : 0), row + 500), h1 = h(), i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], r = r0 + r1 * h() * h(), o = bar + a + r * 1.3 + (b - a) * h(), [x, z] = spot(i, side, o, (h() - 0.5) * step), near = vrNear(x, z), lc = vrLC(x, z), sl = vrSlope(x, z);
+        if (h1 > p * (lc === 4 && sl > 0.3 ? 1.4 : clamp((sl - 0.42) / 0.2, 0, 1)) * clamp(3 * patch(x * 0.6 - 210, z * 0.6 + 70) - 0.95, 0, 1.2)) continue;
+        if (near.i >= 0 && near.dd < r * 1.6 + 1) continue; if (shut(x, z, r * 1.5) || done.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r)) continue;
+        done.push([x, z, r]); crag(at(x, z), x, z, r, surf, h, tier === 0); st.crags++;
+        const P = place(x, z, 0), g = Math.hypot(P.gx, P.gz) || 1;
+        for (let k = 0; k < (tier === 0 ? 2 : 4); k++) { const d = r * (1.3 + 1.6 * h()), e = (h() - 0.5) * r * 2.4, q = r * (0.08 + 0.14 * h()), X = x - P.gx / g * d - P.gz / g * e, Z = z - P.gz / g * d + P.gx / g * e, m = vrNear(X, Z); if ((m.i >= 0 && m.dd < q + 0.3) || shut(X, Z, q)) { h(); h(); continue; } stoneAt(at(X, Z), X, surf(X, Z), Z, q, false, h(), h()); st.stones++; }
+      }
     if (World.isunaReka && World.isunaReka.boulders) for (const b of World.isunaReka.boulders(ctx)) { if (tier < 2 && b.h > (tier ? 0.75 : 0.45)) continue; stoneAt(at(b.x, b.z), b.x, b.y, b.z, b.r, b.r > 0.55, b.h, b.h2); st.stones++; }   // (the river's own: js/world-isuna-reka.js)
     const grp = new THREE.Group();
     for (const B of M.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
@@ -457,11 +570,16 @@
     for (let k = 0; k < 3; k++) bough(tall * 0.93, turn + k * TAU / 3, tall * 0.07, 1.15, tall * 0.024, 0, 0.7, 1.1);
     const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~500 indices (the balls: ~570)
   }
+  // the plants' picture for the pines' shadow (28. 12. 2026): the same texels read without anisotropy and between no two levels. The shadow's texel is ~0.12 m, so
+  // the shadow is the same; the four slanted look-ups for every bough were a tenth of the whole frame at 2400-2600 m, where the most pines stand toward the sun
+  function shTex(tex) { const t = new THREE.DataTexture(tex.image.data, tex.image.width, tex.image.height, THREE.RGBAFormat); t.mipmaps = tex.mipmaps; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.anisotropy = 1; t.needsUpdate = true; return t; }
   function pines(ctx, st, tier, tex) {
     const key = (g) => size(g).map((v) => v.toFixed(3)).join(), ref = new Map(), got = new Map(), L = [], all = [], { vrNear } = API, M = new THREE.Vector3();
     for (const k of ['fir', 'pine']) { const g = World.gore.treeGeo(k, false); ref.set(key(g), [k, size(g)]); }
     ctx.root.traverse((o) => { if (!o.isInstancedMesh) return; all.push(o); if (o.geometry.attributes.color && ref.has(key(o.geometry))) L.push(o); }); if (!L.length) return;
-    const was = L[0].material, k0 = was.customProgramCacheKey(), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.4 });
+    const was = L[0].material, k0 = was.customProgramCacheKey(), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: shTex(tex), alphaTest: 0.4 }); ctx.out.ownTex.push(dep.map);
+    // (28. 12. 2026, the sun in the south: more of the pines stand between it and the road; their shadow is drawn from every other bough, 4 corners each after the trunk's 12: pineGeo; NIZKA has its own light shape)
+    if (tier !== 0) { dep.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#if __VERSION__ >= 300\nif ( gl_VertexID >= 12 && ( gl_VertexID / 4 ) % 2 == 1 ) transformed = vec3( 0.0 );\n#endif'); }; dep.customProgramCacheKey = () => 'isunaBorS'; }
     mat.onBeforeCompile = (sh, r) => { was.onBeforeCompile(sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); }; mat.customProgramCacheKey = () => 'isunaBor' + k0;
     const like = (G, ball) => { const g = new THREE.BufferGeometry(); for (const n in G.attributes) g.setAttribute(n, G.attributes[n]); g.setIndex(G.index); g.boundingSphere = ball; return g; }, swap = [];
     for (const o of L) { const [k, e] = ref.get(key(o.geometry)); if (!got.has(k)) { const G = pineGeo(k, e[1], false); got.set(k, { G, lo: tier === 0 ? pineGeo(k, e[1], true) : null, r: size(G)[0], r0: e[0] }); }
@@ -474,14 +592,48 @@
       for (let i = 0; i < o.count; i++) { cx += a[i * 16 + 12] / o.count; cz += a[i * 16 + 14] / o.count; } for (let i = 0; i < o.count; i++) rr = Math.max(rr, Math.hypot(a[i * 16 + 12] - cx, a[i * 16 + 14] - cz));
       const lo = like(w.lo, ball); swap.push([o, o.geometry, lo, o.position.x + cx, o.position.z + cz, rr]); for (const s of all) if (s !== o && s.instanceMatrix === o.instanceMatrix) { s.geometry = lo; s.customDepthMaterial = dep; } }   // (NIZKA's shadow copies: the light one)
     if (swap.length) { const d = ctx.out.dyn, prev = d.afterCam;   // (the lowest tier: the light tree past 50 m, as the shared treeLod does it for the balls, js/world-prelaz.js; ours after it)
-      d.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z; for (const [m, hi, lo, cx, cz, rr] of swap) m.geometry = Math.hypot(cx - x, cz - z) < 50 + rr ? hi : lo; }; }
+      d.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z; for (const [m, hi, lo, cx, cz, rr] of swap) m.geometry = Math.hypot(cx - x, cz - z) < 50 + rr ? hi : lo; };
+      // (js/render.js frees with a world the shape each mesh wears at that moment only: the other shape of each stand, and the shadow's material, go with the first mesh freed)
+      swap[0][0].addEventListener('dispose', () => { for (const [, hi, lo] of swap) { hi.dispose(); lo.dispose(); } dep.dispose(); }); }
+    return L;
+  }
+
+  // ---- the ground's own small marks, laid into the colours the meshes already have (no draw, no vertex, no picture more; 27. 12. 2026): dry needles under the
+  // pines; the shoulder's gravel lighter and darker by patches, with grass coming into it; dust and grit blown onto the asphalt's edge, most where the shoulder is dusty ----
+  const NEEDLE = [0.36, 0.265, 0.16], DUST = [1.12, 1.04, 0.9];
+  function litter(ctx, st, trees) {
+    const C = 6, M = new Map(), key = (i, j) => i * 65536 + j;
+    for (const o of trees) { const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const j = i * 16, x = o.position.x + a[j + 12], z = o.position.z + a[j + 14], r = clamp(Math.hypot(a[j + 4], a[j + 5], a[j + 6]) * 0.28, 2.6, 4.6), k = key(Math.floor(x / C), Math.floor(z / C)); if (!M.has(k)) M.set(k, []); M.get(k).push([x, z, r]); } }
+    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'isunaTlaS' || !g.attributes.color) return;
+      const p = g.attributes.position, c = g.attributes.color; let any = false;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k) + o.position.x, z = p.getZ(k) + o.position.z, i = Math.floor(x / C), j = Math.floor(z / C); let w = 0;
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = M.get(key(i + a, j + b)); if (q) for (const [tx, tz, r] of q) { const d = ((x - tx) ** 2 + (z - tz) ** 2) / (r * r); if (d < 4) w += Math.exp(-d); } }
+        if (w < 0.03) continue; w = Math.min(0.78, w * 0.85); c.setXYZ(k, c.getX(k) + (NEEDLE[0] - c.getX(k)) * w, c.getY(k) + (NEEDLE[1] - c.getY(k)) * w, c.getZ(k) + (NEEDLE[2] - c.getZ(k)) * w); any = true; st.litter++; }
+      if (any) c.needsUpdate = true; });
+  }
+  function dust(ctx, st, gravel) {
+    const T = API.T, { vrNear } = API, H3 = [0, 0, 0], snow = []; if (!T || !ctx.out.asphaltMat) return; const road = ctx.out.asphaltMat;
+    const how = (x, z) => clamp(patch(x * 0.9 + 70, z * 0.9 - 30) * 1.5 - 0.35, 0, 1) * 0.75 + 0.25 * patch(x * 4 + 9, z * 4 + 5);   // (0: worn clean, 1: dusty)
+    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !g || !g.attributes.color) return; const tar = m === road, gr = !tar && gravel && m.map === gravel && m.vertexColors; if (!tar && !gr) return; if (gr && !snow.includes(g.attributes.color)) snow.push(g.attributes.color);
+      const p = g.attributes.position, c = g.attributes.color; let any = false;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k) + o.position.x, z = p.getZ(k) + o.position.z, n = vrNear(x, z); if (n.i < 0) continue; const d = how(x, z);
+        if (tar) { const e = Math.abs(n.lat) - (T.wAt ? T.wAt(n.i) : T.def.halfWidth); if (Math.abs(e) > 0.12) continue; const w = 0.5 * d, l = c.getY(k) * 1.18; c.setXYZ(k, c.getX(k) + (l * DUST[0] - c.getX(k)) * w, c.getY(k) + (l * DUST[1] - c.getY(k)) * w, c.getZ(k) + (l * DUST[2] - c.getZ(k)) * w); }
+        else {   // (its picture is brown and the shared builder mixes the land's brown into the side roads' shoulders: the hue goes back to the main shoulder's, js/world-isuna.js, road)
+          const w = (0.8 + 0.34 * d) * (c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11) / 0.767; hue(x, z, H3); const l = w * Math.min(1.04, 0.32 + 0.68 * H3[2]), a = 1 + 0.75 * (H3[0] / 1.12 - 1), b = 1 + 0.75 * (H3[1] / 0.8 - 1);   // (and the slope's own hue and brightness, most of it: no pale ribbon beside a dark slope)
+            c.setXYZ(k, 0.7 * l * a, 0.78 * l * (1.03 - 0.03 * d) * (1.51 - 0.51 * a), 0.88 * l * (0.93 + 0.07 * d) * b); }
+        any = true; st.dust++; }
+      if (any) c.needsUpdate = true; });
+    // in winter the gravel's brown picture gives way to a white one of packed snow (js/render.js, seasonWorld), and the blue that greys the brown one would
+    // turn the snow turquoise: the colours are then a grey as bright as before (once at each change; seasonWorld itself puts back the ones as built)
+    if (snow.length) onSeason(ctx.out, (w) => { if (!w) return;
+      for (const c of snow) { for (let k = 0; k < c.count; k++) { const l = c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11; c.setXYZ(k, l * 0.99, l, l * 1.03); } c.needsUpdate = true; } });
   }
 
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
-  function extra(ctx, tier) {
-    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); if (VI.pines) pines(ctx, st, tier, mat.map); }); st.ms = Date.now() - t0;
+  function extra(ctx, tier, gravel) {
+    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, crags: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
+    own(() => { if (VI.ground) ground(ctx, st, tier); const mat = plantMat(ctx.out.ownTex, tier); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
@@ -490,7 +642,114 @@
     const gore = World.gore, build = gore.build;
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
-      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2); return r; } }));
+      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2, tx && tx.makadam); return r; } }));
+    };
+    try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
+  };
+})();
+/* ===================================================================================================================================
+   WORLD — Isuna, Bhutan: the forest left of the road over the first 1700 m of the race, thinned to what the sources show (task B716,
+   the user's answer of 24. 12. 2026 »Razredči po virih«; docs/proge/isuna.md), laid over the third phase (above)
+   -----------------------------------------------------------------------------------------------------------------------------------
+   OpenStreetMap has the whole slope as natural=wood (w1110361445, w1110361446: a coarse outline, no density), and the third phase drew
+   it as a closed forest from 12 m off the road. The canopy height model (High Resolution Canopy Height Maps, Meta and World Resources
+   Institute, 2024, CC BY 4.0: about 1.2 m pixels) has crowns of 5 m and more on 0-4 percent of the ground within 60 m of the road and
+   on 0-9 percent from 60 to 120 m, and shrubs of 2-5 m on 0-29 percent: single trees and shrubs on a grassy slope. So, left of the
+   road from 0 to 1700 m:
+   1. The trees stand by the model's shares in each 16 m cell of the land cover grid (CH below, tools/isuna/krosnje.py; bilinear
+      between the cells' middles): a tree's crown covers about what one place of the builder's 5 m grid does, so the chance of a
+      tree at a place is the cell's share of crowns of 5 m and more (doubled past 90 m, where the builder keeps every other place).
+      The builder's own trees are only left out (S.trees.omit), none is added; the low shrubs are plants' (above).
+   2. The ground: a cell of OSM's wood is forest only where the model has crowns on half of it, shrubland where trees and shrubs
+      cover 30 percent (SCRUB), else what ESA WorldCover 2021 had before the third phase (grass; its own »trees« as shrubland).
+      Built-up land, rock and water stay (the rocks by the road depend on the rock cells: they stand where they stood).
+   The change is full from 100 to 1600 m of the race and to 120 m from the road's middle, and fades out to 0 and 1700 m and to 200 m
+   from the road (W; the cells' classes change where a fixed hash of the cell is under the weight, so the edge is ragged, not a line).
+   The builder draws the same random numbers as before (S.trees.omit is asked after them), so the trees that stay, the
+   other sections, the buildings, the rocks and the people are where they were. Scenery only: no driving, physics, road nor barrier.
+   Data: © Meta and World Resources Institute, CC BY 4.0; © OpenStreetMap contributors, ODbL 1.0; ESA WorldCover 2021, CC BY 4.0
+   (README.md, »Zasluge«), 24. 12. 2026
+   =================================================================================================================================== */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function') return;
+  const API = World.api, { clamp } = API;
+  const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  // ---- krošnje: začetek (tools/isuna/krosnje.py: ne urejaj ročno)
+  const CH = { x0: -1616, z0: -96, nx: 108, nz: 40, cell: 16,
+    a: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAIAALkRk5_v91lYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAdaBIZSmm2-dAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHABGAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGJJFAAAAAAAAAAAAAAHCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnFAAAAAAAAAAAAAAFFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAEPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFAAAAAAAAAAAAAAAAAAAAAAAHiZIAAAAAAAAAAAAAAAAAAAAAAAAFDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAACc-TAAAAAAACAQCHAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAbCDPAAAAAAAANDAABAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAAAAAALuWAAAAAGPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOhQAAAHwoDGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcMAACl_kmBAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAADa50WHAAAAAAAAAAABAAAAAAAAAAAAAAAAAGdAAAAAAAAAAAAbLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFpmBAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAALAAAAAAAAAAAHHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmoRAAAAAAAAAAAAAAAAAAAAAAAAAAABxwBAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdIAAAAAAABFOAAAAAAAAAAAAAAAAAAAAAAAAAAAhtMBAAAAAAABAAAAAAAAAMLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAEkJAAAAAAAAAAAAAAAAAAEAAAAAAAAEVAAAAAGmDAABAHAAAAAAAGBCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACz0AAAAAAAAAAAAACEAAABCDAAAAAAAAAAAAAARKRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQfAAAAAAAAAAAALpuOTABAAAAAAAAAAAAAYHAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAABAAAAAAAAAAAAAADADaSGOZbAAAAAAAAAAAALeFAAAAAAAAAAAAAAAAAAAAAAAALBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCGABAAAAADJfmFDGAAAAAAAAAAAGUUAOndzDAAAAAAAAJKBADAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAINAAAAAAAAAAAAAAAAAAAAAPgVCOABDAAGYyvhATAAAAAAAAAAAAAgdjWLQAAAAAFJAApuwKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAggDASZaUDVMngv4FcDCAAAAAAAAAAABmhcHAAAAAAVjHAJCLAAAAAAAAAAAAAAAAAAAAAAAKAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBRS9dqKIFAO8_eGOWQAAAAFGAAAATr1HFGBAAAAADIDAAAAAAAAAAAAAAAAAAAAAAAAAACgCKAGBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeXl__xQeiDAQs_1ScEBAIADBAAAAECUFCAAAAAAAAAALZKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUVCJ2_kSV4zViruyU7_wNKADJLAELGFAAAAAAAAAAAAAIGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANBAAAMimyRgaXPcbdreysjAAFQEBAFQKJBAAAAGSAAAAMWAKCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVEQCAAAATkbaPpQAAAAAAADAAAQdMAAAQHBDAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChADXBGB4RMBAAEAAAAAAAAACDgAAAGKMBAAHBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAJUXRBk-1JHtDKRCOlSAAAAAAAAAMWAAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQwwBAAAAAAAAAAAAAAHDAAAAABpxpMdarj2iDBDNZougCBAAAAAQJEAZyAAJBAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHl82MAAAAAAAAAAAAAAAAAAAAAG6__tdAMO0WZZ24IAGgAGAAAAAJVBX-iAAAEAAAAAOFMAKEPFaYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ5_aJAAAAAAAAAAAAAAAAAAAAJ467vSFCOKkz1ooKBAAAAAAAAAAj00OHAAAAAAAAAAFMEBZJIhCAAAAAAAAAAAAABAAAAAARAAAAAAAAAAAZzmAZAAAAAAAAAAAAZDAAAAAACU03iAAHAPf0iYCTZMKRAGAAAAHFPLehAAAAAAAAAAJQMAAAIAGAAAAAAAAAAAAAVFAAAAAAAAAAAAAAAAAEBAADhAAAAAAAAAAABAAAAAAAF0_QNGEFCFIjvHABTKCAAEAAAAGACsFwsVDAAAAAAAAAAAAAAARAAAAAAAAAAAAADAAAAAADAXPAAAAAAAAGAAAiqBAAAAAAAAJABAAAAAAADRvdJOLFAFvsPDCOAAAAAAAOAAKXg_9_z1-JDIxoDAZAAARKAAAAAAAAAAAAAAAAAAAFAAABABEAAAAABAAAAAAn_ZAAAAAAAALhKGAHHAAAi0Oofh6NABq0BAD5lHAAAAARNBm________OAItrILJUKe5sIAAAAAAAAAAAAAAAAAAKAAALFASoeAAACAAAAEAY_5FAAAAAAAAEDEDMSAAAauNn9udLBAiwFhLNZrOAABAqpEv8__-4t0xgkPnMMX6____6HFAAAAAAAAAAAAAAAAAEAAAPAAdnJGUBAAAAAaIP9vxLAAAAAAAAAAAAAAAAAb2d1FMXbo8u4_0I3paBBHAAAAYc08_z3x__1_2hM6906_9SAAA',
+    b: 'AAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAAAAAAAABSGAKSMUGAQCILMGAEAAAAAAAAAAEAAGCJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGNIAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAALdWdOiZXJBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAADthIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABXAAAAAAAACKEKEGVFGGBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAARmAAAAAAAAAAAAAAAAAAAAAAAAAAAABBALBPHGHACHKaAAABBTKAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANSAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAADKVITKHAAAEJQCCGAAALGeiEHACBAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAOFAAAAAAAAAAAAAAQXAAAAAAAAAAAAAAAAAAAAAAAAAAGDAAAACfSBAAAAAAAAAAAAPDCAEBEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBDDAAAAAAAAAAAAEOAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFABEOAAAAAAAAAAAAAAAAAAAAAKJjLLEAAAAAAAAGeAAAAAAAAAAAAAAGEAEAAAAAAAAAAUDAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAKAAAFAAAAKBAAAAAAAAAAAAADHAAAAAAKY0jBOAAAAAAAFBMFMAAAAAAAAIAAACAAPBAAAAAAAAAAAAAAAJHAAAAAAAECGQAADAASGAAAAAAdPUfFAABMfBAAAAAAACAAAAABUAAAAAAUk1hPBAAAAAAAJLAAFAAAAAAAASARADAAAAAAAAAAAAAAAAAAABAAAAAJNACFqQAAAAAAAAAAAAAAYNHABACCADACAAAAAABNAAAACAAAAAAIitDAAAAAAAAMAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABADAAAAAAABAAANFAAAAAAAAAAAAAAJNWLBDADGaaHAAAAABCPAAAAGAAAAAAAtfAAAAAAAAAFAAAAAAAAAAAAAADMAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAANeQAAIRLUTSAAAAAACPAAAAAAAAAAAAAAAAAAAAAAECAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAABAAAAAAAAAAAAAAAABMTAKZVAbKKAAAAAAAAAAQJBAAAAAAAAAAAAAAAAAGDAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAEHABIYFLKIAAAAAAAAAAAEAaiCAAAAAAAAAAAAAEHAAAADPAAAAAHZIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAJOWTDDAAAEAAAAAAABGKHBAAAAAAAAAAACHBGAAAAKcAAAAANjMAAAAAACBAAAAAAAAAADCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAADKAAAAAARWMWBAAAAAAAAAAAAAAAAAAAAAAAAAAILPcAAACBqjAAAAAKLJeOAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQhuTAAAAACinpDAAAAAAAAAAAAAAAAAAAAAAAAAAMSnHAABh2qGDAAAAAAAGAPYBAAAAAAAAAAAAAAAAEAFCLAAAAAAAAAAAAAAAAAAAAAAABICHAAAADGtbmLADADAAAAAAAAAAAADNOMIAAAAALmPAAAetZlQADCMCFAAAAAETXIAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIWBAAAJpLLGABBAAAAAAAABFTAAANfLRBAAAAAHFAAAcyflUAAAAAABBAAAAAADAAAAAAAAAAABAAAAABJAAAAAAAAAAAAABAAAAAEBAADHAAIVAAAAlWYJAAAAAAAAAADSORUURhbKAAAAAAAAAASefQHPEAAAAAAAAABAABAAAAAAAADBAAEDAAAAAAAAAAAAAAAAAAAAAAAAAJTHYRFJAADULGAXIJFAAAAAAAAAAAIFHZIVpmibLAAAAADCAHDdUeZNFAAAAAAAAAAAAAAAAAAACAOEAAWKAAAAcVAAAAAAAAAAAAAAAAAMWWbcSdXhMAAACSQfZgUWABAAAAAAAAEMQNSrYZM4NAAAAENFRNODRAAABACFHAAAAAAAAAAAAAAAASAAAAAMAAAAQWAAAAAAAAAAAAAAAAAGCNUicqtTBESSeVbNNcMnvCAAAAAAABAQLPWcpyvsAAAAOdDLWRNKAAAAAAAcjDIAFAAAAAAAGAAAAAAAAAACAAAASVAAAAAAABAAAAAAAAAAAAKccWDQgkptYlVeKGXj5OAAAABLETDjOcZejsqHAAEJXakOeHKBFAAAAAATdZTXjeGMAAACQFWAABQQAAAAAAAAIiAAAAAAAAAAAAAAAAAAAGMPGLbCiVVefqsDAKWxSVAAAAWPAAOnfOGgpZXAAAUaS3yEACAAAAAAAAAZ0a6cnOOAACVIADKbZCONAAAAAAAAAHAAAAAAAAAAAAAAAAAAABEHUaAAOgUYKYpLAGhfcWFMPGiWACFcRQOLAAAAAGDCFJXRFLACCAAAAABMyy4xwcHAAAAptYJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQldZsJAPKWFMVZLMIrEAKTJAEKPAGNEPAGLAAABDACAADQOAAAAAAAAAAWQLR2pbUOAAAAABIJFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZalJMQrbZJOMRccUigQcKNJDAEPLMAHKPWIBAAAWksHAAKJAJDAAAAAAAADBAE5TFFAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAACRWJTOIGNUgXciXOKLBDCAAPQeBCiYeAAAdSGHAABEAGAAAAAAAAAAAAAAQFAAAAAAAAAAAAAAAAAAAAAAAAb1WGCAAAAAAAAAAAAAAAAAAAADXAHLOQWag2HOUJFNQAAAAALAAAdnZDAIbguQaBNJAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAACWj-__7gAAAAAAAAAAAAAAABDHAAAfcMcZSBKogFQUNjaOJNEEAAAAAQXcCAdWFJHEOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCACKAo9__vPP-KAAAAAAAAAAAAANQNPAAAPWJMQQLLYJQMLCFRNLSNDAAADFTQPWNLBNaeNGAACdTAAAAAAAFAAAAAAAAAAAAAACCAAAAOBDAAGGMy0_4aDJz3JAAAAAAAAAAAATHBAAAAQFAANYMUSLIQHGHLJNRIIBAABGVTFeBICKVqBAAAANkRAIJLFKHAAAAAAAAAAAAAAWZAAAN_0TCAYFAq4gr2GAl2bAAAAAAABAACDDCAAAAAZHFELJLWaVLKGKUaCCgDACNRCIFMILbYAAAAAAAAAEJptwdneRKAAAAAAAAAAAAALFXEAAVu7KaeHAADRNQmMZ_m2JAAAAAAAAAAOEAAAAAAToKHOFDTfgMGJNOLPJieMFAAALSOKTgQAEAAAAABABPWXUGEkHtKAAAAAAAAAAACeUGEAAN5__0mTBABM031fN-8e1GAAAAABDWAHAAACAAAYJAbPILhdOJOJLBGUPNDAWNMAAJCPQZKIhgEBDAGAISVPDAAMZQAAAAAAAAAAACCJXQAAABf_oeAMJAACVHRBACWV-lIAAAAAHgUfHBCTGAATOMVPOqkvlNKNHGJGDAAAARwSAUeLACAMKBuzRIMFRghFFkmeAEAAAAAAAAAAAAFAFALDAA0_iaRIHCDGCMAAAZUAm7RAAAAACPYeTnelMAAUKcNcRFbLXUFXegFJVKAAAFOSOXAAAAAAAAvYlQJmIgq1hGSOAEFAAAAAAAAAAAAAAKPQABtXMPKWb0gjKAAASmnAG2MAAAAAACVaIdfiBAAVNWKBKXMTccJVevPcRkABDJOJPMDAABFLLMOQmYxtaFAAAAFlJAgGEAAAAAAAAEAACQSHaDTSAQTdrjwSNAAAVgpCPOpHAAAAAABMALFDEAAKWGaGNgjXVDMGAKTGMaZITUZAAJPJDAHGMAAKAFWmFCKEACqQDA' };
+  // ---- krošnje: konec
+  const M0 = 0, M1 = 1700, FADE = 100;      // the section, metres of the race; the fade inside its ends
+  const NEAR = 10, FULL = 120, WIDE = 200;  // left of the road's middle: from the verge, full to 120 m, none past 200 m
+  const WOODS = 0.5, SCRUB = 0.3;           // a cell's ground: forest from this share of crowns, shrubland from this share of crowns and shrubs
+  const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const CO = World.isunaRedek = { stats: null };
+  const n = CH.nx * CH.nz, A = new Float32Array(n), B = new Float32Array(n), W = new Float32Array(n);
+  for (let k = 0; k < n; k++) { A[k] = A64.indexOf(CH.a[k]) / 63; B[k] = A64.indexOf(CH.b[k]) / 63; }
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453; return s - Math.floor(s); };
+  // bilinear over the cells' middles; nothing outside the window
+  function at(F, x, z) {
+    const fx = (x - CH.x0) / CH.cell - 0.5, fz = (z - CH.z0) / CH.cell - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    const f = (a, b) => (a < 0 || b < 0 || a >= CH.nx || b >= CH.nz ? 0 : F[b * CH.nx + a]);
+    return (f(i, j) * (1 - u) + f(i + 1, j) * u) * (1 - v) + (f(i, j + 1) * (1 - u) + f(i + 1, j + 1) * u) * v;
+  }
+  // the weight of the thinning in each cell: by the metres of the race and the distance left of the road's middle at the nearest sample
+  function weights() {
+    const T = API.T, i0 = Math.max(0, Math.floor((T.startS + M0 - 40) / T.ds)), i1 = Math.min(T.N - 1, Math.ceil((T.startS + M1 + 40) / T.ds));
+    for (let j = 0; j < CH.nz; j++) for (let i = 0; i < CH.nx; i++) {
+      const x = CH.x0 + (i + 0.5) * CH.cell, z = CH.z0 + (j + 0.5) * CH.cell; let bd = 1e18, bi = -1;
+      for (let q = i0; q <= i1; q += 2) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = q; } }
+      const m = bi * T.ds - T.startS, left = -((x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi]);   // (T.nx points to the right of the road)
+      W[j * CH.nx + i] = bi <= i0 || bi >= i1 ? 0 : sst(M0, M0 + FADE, m) * sst(M1, M1 - FADE, m) * sst(0, NEAR, left) * sst(WIDE, FULL, left);
+    }
+  }
+  // 2. the ground: lc0 is the land cover before the third phase made OSM's wood of it
+  function ground(P, lc0, st) {
+    const L = P.L, lc = P.lc; if (L.cell !== CH.cell) return;
+    const di = Math.round((CH.x0 - L.x0) / L.cell), dj = Math.round((CH.z0 - L.z0) / L.cell);
+    for (let j = 0; j < CH.nz; j++) for (let i = 0; i < CH.nx; i++) {
+      const q = j * CH.nx + i, a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= L.nx || b >= L.nz) continue;
+      const k = b * L.nx + a; if (lc[k] !== 1) continue;
+      if (W[q] <= 0 || hash(i, j) >= W[q] || A[q] >= WOODS) continue;
+      lc[k] = A[q] + B[q] >= SCRUB || lc0[k] !== 0 ? 2 : 0; st[lc[k] ? 'scrub' : 'grass']++;
+    }
+  }
+  // 1. the trees: which of the builder's own are left out. Their chance now is the changed class's, the wanted one goes from what the third phase had (back) to the model's
+  let back = null;
+  const share = (c) => (c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0); let TR = null;
+  function omit(x, z) {
+    const w = at(W, x, z); if (w <= 0 || !back) return false;
+    const P = API.VR, L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); if (i < 0 || j < 0 || i >= L.nx || j >= L.nz) return false;
+    const k = j * L.nx + i, p = share(P.lc[k]); if (p <= 0) return false;
+    const t = share(back[k]) * (1 - w) + Math.min(1, at(A, x, z) * (API.vrDist(x, z) > 90 ? 2 : 1)) * w;
+    if (hash(x * 3.1, z * 3.1) <= t / p) return false; CO.stats.out++; return true;
+  }
+
+  // ---- the hook (after the plants' own, so the ground is made of the third phase's) ----
+  const ext = World.ext, baseExt = ext.isuna;
+  ext.isuna = function () {
+    const gore = World.gore, build = gore.build;
+    gore.build = function (sc, tx, op, S) {
+      gore.build = build;
+      back = null; TR = S.trees;
+      const S2 = Object.assign({}, S, {
+        trees: Object.assign({}, S.trees, { omit: (x, z) => (S.trees.omit ? S.trees.omit(x, z) : false) || omit(x, z) }),
+        keepOut: (push) => {
+          const P = API.VR, st = CO.stats = { grass: 0, scrub: 0, out: 0 }, lc0 = P && P.lc ? P.lc.slice() : null;
+          if (typeof S.keepOut === 'function') S.keepOut(push);
+          if (lc0 && API.T) { back = P.lc.slice(); weights(); ground(P, lc0, st); } else W.fill(0);
+        },
+        // (the track's own things and the roadside's small ones, drawn last, read the land cover as it was: one changed cell would move
+        // every one of them after it along the whole road, as they share one random sequence: js/world-chase-bt11.js)
+        extra: (ctx) => {
+          const P = API.VR; let now = null;
+          if (back && P && P.lc) { now = P.lc.slice(); for (let i = 0; i < back.length; i++) P.lc[i] = back[i]; }
+          try { if (typeof S.extra === 'function') return S.extra(ctx); } finally { if (now) { CO.lc = now; } }
+        },
+      });
+      return build.call(this, sc, tx, op, S2);
     };
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };

@@ -33,7 +33,7 @@
   const BIRCH = [0.9, 0.89, 0.85], BIRCH2 = [0.84, 0.83, 0.79], FOOT = [0.3, 0.27, 0.25], MARK = [0.2, 0.19, 0.18], TWIG = [0.34, 0.25, 0.24];   // (the winter crown of the birch: a red-brown haze)
   const SUMMIT = [1209.7, 2455.2];   // Ukko-Koli's top in the game's DEM (x east, z south)
   let PLAN = null;   // (the positions keepOut chose, drawn by extra)
-  World.api.sync.push(() => { PLAN = null; if (World.ext.koli) World.ext.koli.plan = null; });   // (its wireOff and offSide hold the whole world they are from: not through the other tracks)
+  World.api.sync.push(() => { PLAN = null; if (World.ext.koli) World.ext.koli.plan = World.ext.koli.face = null; });   // (the plan's wireOff and offSide and the face's yAt hold the whole world they are from: not through the other tracks)
 
   /* ---- the survey per 200 m from the start (docs/proge/koli.md, 23. 12. 2026): the crowns' share in % within 60 m of the road by the sources
      [left, right], and within 5-15 m by the sources and in the game before this [left: sources, game; right: sources, game]. Sources: ESA

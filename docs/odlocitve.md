@@ -15,7 +15,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Izbris:** pred izidom 1. 2. 2027, načrtovano ob zamrznitvi funkcij 1. 1. 2027 (O-8-1; prej 23. 12. 2026; odločitev uporabnika 9. 11. 2026 ob 11.36, tabla, komentar 6737933880; zamrznitev prestavljena s 15. 12. na 23. 12. z odločitvijo 9. 11. 2026 ob ~18.30). Sklop 8 orodja za napake (orodje skrito v izdaji) ni več vezan na izbris: o času sklopa 8 odloči uporabnik posebej.
 - **Testne proge** (v meniju na koncu pod »Za izbris · samo za testiranje«; seznam v `tests/golden/testne-proge.json`): Jezero Ring, Riviera, Gorski reli, Monte Carlo, Bakreni gozd, Toskana, Gromski rt, Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain, Uncompahgre, Rio de Janeiro, Vršič, Longford, Mount Hotham, Newcastle, Townsville, Santa Monica Mountains, Detroit, Moki Dugway, Riverside, Mauna Kea, Mount Buller, Toronto, Trois-Rivières, Sani Pass, Bang Saen, Ouninpohja in Great Alpine Road (Zürich je bil na seznamu od 7. 11. do 14. 12. 2026, glej spodaj); od 9. 11. 2026 še Suzuka in Irohazaka (»Ena proga na državo«, Japonska). Od 24. 11. 2026 še **Longyearbyen, Norveška** (prošnja uporabnika, tabla #382, komentar 7121179904: »zbrisi progo norveska, proga je prevec ravna prav tako ni na ledu ampak na asfaltu«; `--dovoli longyearbyen`, PR #1057); Norveška nima prave proge.
 - **Resnične poti med testnimi** (misije na njih ostanejo, dokler jih uporabnik ne uredi):
-  - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb.
+  - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb. **Od 28. 12. 2026 ni več testna** (odločitev uporabnika: »Monaco gre v igro«); v novi različici so samo zemljepisna imena.
   - Rio de Janeiro (resnično dirkališče): odločitev 5. 11. 2026 (ena proga na državo).
   - Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain in Uncompahgre: odločitev 5. 11. 2026 (proge iz ZDA razen Pikes Peaka med testne).
   - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01.
@@ -591,6 +591,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
   - Buriram: vseh enajst ustij servisnih cest v enaki sivi kot asfalt.
 - **O-23-16 Imena tekmecev: vzdevki.** Vseh 100 tekmecev AI ima izmišljen vzdevek iz ene besede (npr. Plazma, Kometar, Bliskavec), brez priimkov, dobro berljiv v rezultatih in stolpcu časov (po odločitvi uporabnika, 23. 12. 2026 ob 23.24, možnost A). Prve tri črke so pri vsakem druge. Vrstni red voznikov, značaji, avti in potek dirk ostanejo; začeto prvenstvo s starimi imeni se nadaljuje (`Core.nameNow`).
 - **O-23-17 Table ob širokih asfaltnih conah.** Po odločitvi uporabnika (23. 12. 2026, možnost B: »Tik ob stezo, na rob asfaltne cone, 2 do 3,5 m od steze; avto, ki tam zapelje široko, jo lahko zadene in zbije«): table 100, 200 in 300 m, ki jih postavi gradnja okolice, stojijo tudi ob asfaltni izletni coni tik ob stezi in ne več pri ograji (prej 14–23 m od steze). Notranji rob table je 1,9 do 3,4 m od asfalta. Velja za Batangas, Lombok, Sakhir, rbring in Quezaltepeque; na Tuzli `tableEnkrat` obe taki tabli izpusti. Koda: `Track.looseBoard` v `js/core.js`.
+- **O-23-19 Kildare dobi bokse za postanke** (uporabnik, 26. 11. 2026, #1163, in znova 23. 12. 2026 ob 23.41, stran Odločitve, kartica `boksi-kildare`, možnost B »Z boksi«): 13 boksov, steza ob garažah, ekipe in postanki. Ograja `ograja-916` ostane na izbranem mestu, odpre se samo na uvozu (potrjeno 24. 12. 2026, kartica `kildare-uvoz-boksi`, možnost A »Kot prej«: poskus z odmaknjeno ograjo in krajšim uvozom je razveljavljen). Podrobnosti: `docs/proge/kildare.md`.
 
 ## Odločitev 24. 12. 2026: ohranjene proge v meniju (po prošnji uporabnika)
 
@@ -726,3 +727,12 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **716 A:** nova svetloba, sence in stik s tlemi veljajo na vseh nezamrznjenih progah, tudi v Monte Carlu, Londonu in na Koliju.
 - **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani.
 - **715 A:** novi videz Sakhirja gre na `main`.
+
+## Odločitev 28. 12. 2026, Monaco
+
+- **»Monaco gre v igro«**: proga `monaco` je običajna prava proga (brez `test: true`). Druge zamrznjene proge ostanejo zamrznjene.
+
+## Odločitve 29. 12. 2026, sledi zemlje in oprijem
+
+- **O-29-1 (809 A):** zemlja, ki jo avto odnese na cesto, ima barvo tal, po katerih je vozil (trava zelena, pesek rjav), in zbledi v približno 30 m.
+- **O-29-2 (810 A):** v fiziki **Nova** se oprijem po vožnji po zemlji vrne po 30 m ceste (prej 150 m). To je potrjena izjema od pravila »fizika vožnje se ne spreminja«; Klasična ostane enaka.

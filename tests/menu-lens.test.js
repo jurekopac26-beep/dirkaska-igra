@@ -5,6 +5,8 @@
 // the game's road (121 heights from the start line, to 0.1 m), a real track's with its start line's height above the sea. MENU.shapes and
 // MENU.ncorners, the quick list's cards and facts (js/menu-izbor.js): every real track's shape from above (from its start line to its
 // finish, a circuit round to its start again; the longer side 200) and its corners as the game counts them; none for a test track.
+// MENU.mere, what the menus of js/game.js say of every track, variants too: its lengths (to the cm, and the same written in km to one and
+// two decimals), its checkpoints, its corners and its crossings on two levels, as the game's road.
 // The flyovers (camera 2; js/routes.js fly, maketa-menija/orodja/routes.py --fly): a track with a flyover has its video and its first
 // picture (assets/maps/fly-<id>.webm, .webp), and no flyover's file is left there without its flyover (a track need not have one).
 // After a new track or a changed road: node tools/menu-lens.js
@@ -68,8 +70,19 @@ check(`every real track (${reals.length}) has its shape from above and its corne
 const sextra = [...Object.keys(SH), ...Object.keys(NC)].filter(id => !reals.some(d => d.id === id));
 check('no shape or corners for a test track or a track that is not in the game (the test tracks are frozen)', !sextra.length, [...new Set(sextra)].join(', '));
 
+// every track's measures (node tools/menu-lens.js): the old track list's lines and the cups' lengths, without building a track
+const ME = window.MENU.mere || {}, moff = [];
+for (const d of C.TRACKS) {
+  const T = built.get(d.id) || new C.Track(d), m = ME[d.id], km = (v, dec) => (v / 1000).toFixed(dec); built.set(d.id, T);
+  const want = [T.len, T.raceLen, T.cpS.length, T.corners.length, ...T.cross.map(c => Math.round(c.up))];
+  if (!Array.isArray(m) || m.length !== want.length || Math.abs(m[0] - T.len) > 0.006 || Math.abs(m[1] - T.raceLen) > 0.006 || want.slice(2).some((v, i) => v !== m[i + 2]) ||
+    km(m[0], 2) !== km(T.len, 2) || km(m[1], 1) !== km(T.raceLen, 1)) moff.push(d.id + ': ' + JSON.stringify(m) + ' (the game: ' + JSON.stringify(want) + ')');
+}
+for (const id of Object.keys(ME)) if (!C.TRACKS.some(d => d.id === id)) moff.push(id + ': not in the game');
+check(`every track (${C.TRACKS.length}, the test tracks and the variants too) has its measures for the menus, as the game's road (node tools/menu-lens.js)`, !moff.length, moff.join(', '));
+
 // the flyovers: the menu offers camera 2 where the route has a flyover and plays assets/maps/fly-<id>.webm over its first picture
-const maps = fs.readdirSync(path.join(ROOT, 'assets', 'maps')), flown = ids.filter(id => RT[id] && RT[id].fly), foff = [];
+const maps = fs.readdirSync(path.join(ROOT, 'assets', 'maps')), flown = C.TRACKS.map(d => d.id).filter(id => RT[id] && RT[id].fly), foff = [];   // (a variant with its own flyover too: pikesg)
 for (const id of flown) {
   const F = RT[id].fly;
   for (const e of ['webm', 'webp']) if (!maps.includes('fly-' + id + '.' + e)) foff.push('fly-' + id + '.' + e + ' is missing');

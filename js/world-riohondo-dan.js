@@ -30,8 +30,10 @@
   const MOZNOST = 'C';   // default C (Matej, 9. 12.): 'A' the service and three small camps, 'B' the service only, 'C' the service and a big camp
 
   // the camp's cloths after a summer in this sun: the shared camp's full colours (js/world.js campLot) a third of the way to their own grey, a little lighter; white and grey as they were
-  const sonce = (c) => { const l = 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2], m = Math.max(...c), q = m > 0 ? (m - Math.min(...c)) / m : 0, k = 0.36 * Math.min(1, q * 1.6); return c.map((v) => v + (l * 1.12 + 0.04 - v) * k); };
+  const sonce = (c) => { const l = 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2], m = Math.max(...c), q = m > 0 ? (m - Math.min(...c)) / m : 0, k = 0.5 * Math.min(1, q * 1.6); return c.map((v) => v + (l * 1.12 + 0.04 - v) * k); };
   if (API.rbLook && API.rbLook.riohondo) API.rbLook.riohondo.sonce = sonce;   // (js/world-riohondo-realizem.js: the tents' seams by the same colours)
+
+  const LAK = [[0.96, 0.93, 0.84], [0.84, 0.86, 0.87], [0.93, 0.86, 0.72], [0.78, 0.86, 0.92], [1, 1, 0.98], [0.8, 0.88, 0.8], [0.9, 0.78, 0.68]];   // the vans' paints over the shared white
 
   World.ext.riohondoDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(5207), T = API.T, L = T.len, PI = Math.PI, st = { amb: 0, fire: 0, police: 0, camp: 0, cars: 0, people: 0 };
@@ -140,6 +142,9 @@
           const kind = big && ex > e0 + 10 && R() < 0.6 ? 'avtodomi' : R() < 0.7 ? 'kamp' : 'navijaci';
           { const kosi = [], g = G(p), c0 = g.C.length; campLot(g, (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s));
             for (let k = c0, e = g.A ? 4 : 3; k < g.C.length; k += e) { const c = sonce([g.C[k], g.C[k + 1], g.C[k + 2]]); g.C[k] = c[0]; g.C[k + 1] = c[1]; g.C[k + 2] = c[2]; }
+            // the vans: not one white row, each its own paint (cream, sand, pale grey, pale blue and green, a white one gone yellow), by where it stands
+            if (kind === 'avtodomi') for (let k = c0, e = g.A ? 4 : 3, q = c0; k < g.C.length; k += e) { q = k / e * 3; let b = 0, bd = 1e9; for (let v = 0; v < 4 && v < kosi.length; v++) { const d = Math.hypot(kosi[v][0] - g.P[q], kosi[v][1] - g.P[q + 2]); if (d < bd) { bd = d; b = v; } }
+              const c = [g.C[k], g.C[k + 1], g.C[k + 2]]; if (Math.min(...c) < 0.7 || Math.max(...c) - Math.min(...c) > 0.12) continue; const f = LAK[(b * 5 + Math.floor(Math.abs(kosi[b][0] * 3 + kosi[b][1] * 7))) % LAK.length]; g.C[k] *= f[0]; g.C[k + 1] *= f[1]; g.C[k + 2] *= f[2]; }
             tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi, h: Math.floor(s) }); }   // (it asks for the ground under each of its things, in its own order)
           claim(p, 7.5, 7); n++; st.camp++;
           if (R() < 0.45) { const q = pt(s + (R() - 0.5) * 8, sd, e0 + 0.6), nm = 2;   // two between the camp and the fence, watching

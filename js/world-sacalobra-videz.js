@@ -13,14 +13,18 @@
    bushes is the dry garrigue of the summer instead of a lawn, with grey ribs of bare rock down the steep slopes. Colours only again. Round 5 (»Videz, krog 5«):
    the grey stones have the grain of weathered limestone when seen close up (grain() below), the orange banks go toward the stone. Round 7 (»Videz, krog 7«): the steep ground is limestone in its
    beds (beds(), one picture made here), the straw pyramids of the verge are blades of grass (clumps(), sop()), the tussocks of càrritx too, the low
-   cushions have leaves (grm()); as many triangles as before or fewer. */
+   cushions have leaves (grm()); as many triangles as before or fewer. Round 8 (»Videz, krog 8«, against open photographs of the road): no regular beds but
+   broken, rounded karst with clefts, runnels and scrub in them (bedTex()), stones and red earth on the gentle ground, the retaining walls and the
+   parapet of irregular grey rubble (rubbleTex()), the shoulder of pale grey grit, the bushes and trees dark olive with leaves (grain()).
+   Round 9 (»Videz, krog 9 (29. 12. 2026)«): the far views' depth behind the near world (behind()), the steel shelves of the poles over a drop on legs
+   down to the ground (legs()), the low START panels level (level()). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
   const API = World.api, LK = API.PL_LOOK.sacalobra, { lerp, sstep, clamp, rng, vary, box, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const GRIT = [0.62, 0.595, 0.53], EARTH = [0.47, 0.39, 0.3], STRAW = [0.6, 0.56, 0.42], STONE = [0.6, 0.59, 0.55];
+  const GRIT = [0.585, 0.585, 0.57], EARTH = [0.46, 0.39, 0.31], STRAW = [0.55, 0.52, 0.42], STONE = [0.6, 0.59, 0.55];
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const barAt = (i, sd) => (sd > 0 ? T.br[i] : T.bl[i]);
   // 0..1 along the road, by its metres (k: another line of it)
@@ -32,8 +36,9 @@
   // round 4: the limestone and the ground, for everything the shared builder makes of them
   LK.noCentre = [[61, 215]];   // (phase 3: no centre line round the knot's loop, past the bridge and back to it: OpenStreetMap way 453466724, lane_markings=no)
   LK.rockCols = [[0.47, 0.475, 0.465], [0.53, 0.53, 0.51], [0.42, 0.425, 0.42], [0.53, 0.5, 0.455], [0.49, 0.48, 0.45], [0.51, 0.515, 0.505]]; LK.rock = [0.52, 0.52, 0.505];
-  const GARIGA = [0.48, 0.44, 0.315], KAMEN = [0.53, 0.545, 0.55];
+  const GARIGA = [0.46, 0.43, 0.33], KAMEN = [0.53, 0.545, 0.55];
   const field = (x, z, k) => 0.5 + 0.25 * Math.sin(x * 0.11 + k + 1.7 * Math.sin(z * 0.07 + k)) + 0.25 * Math.sin(z * 0.13 - k + 1.7 * Math.sin(x * 0.09 - k));
+  LK.rockWarm = [0.63, 0.575, 0.51];
   LK.gcol = (function (base) { return (x, z, A, c, dd) => {
     if (base) base(x, z, A, c, dd);
     const l = (c[0] + c[1] + c[2]) / 3, green = sstep(-0.03, 0.02, c[1] - c[0]) * sstep(0.03, 0.08, c[1] - c[2]), t = (0.6 + 0.35 * field(x, z, 2)) * green, lt = lerp(l, 0.42, 0.6 * sstep(0.45, 0.3, l)),   // (greener than dry grass: toward the garrigue, the darkest of it lighter)
@@ -49,8 +54,8 @@
     let n = 0; for (let v = 0, m = P.length / 3; v < m; v++) { const p = v * 3, c = v * W, h = Math.max(C[c], C[c + 1], C[c + 2]);
       if (h > 0.18 && h <= 0.335 && h - Math.min(C[c], C[c + 1], C[c + 2]) < 0.08) { const f = (0.335 + 0.45 * (h - 0.18)) / h; for (let q = 0; q < 3; q++) C[c + q] *= f; }   // (the clefts of the cliffs: dark, not black)
       if (!isRock(C[c], C[c + 1], C[c + 2])) continue;
-      const up = Nr[p + 1], x = P[p], y = P[p + 1], z = P[p + 2], s = hash(Math.round(x * 2), Math.round(z * 2)), k = lerp(0.9 + 0.3 * s, 0.84 + 0.14 * s, sstep(0.35, 0.85, up)) * bounce(Nr[p], up, Nr[p + 2], 1.35), w = up < 0.5 && hash(Math.round(x / 5), Math.round(z / 5)) > 0.8 ? [1.04, 0.99, 0.91] : [1, 1, 0.985];
-      for (let q = 0; q < 3; q++) C[c + q] *= k * w[q]; n++; }
+      const up = Nr[p + 1], x = P[p], y = P[p + 1], z = P[p + 2], s = hash(Math.round(x * 2), Math.round(z * 2)), k = lerp(0.9 + 0.3 * s, 0.84 + 0.14 * s, sstep(0.35, 0.85, up)) * bounce(Nr[p], up, Nr[p + 2], 1.35), w = up < 0.5 && hash(Math.round(x / 5), Math.round(z / 5)) > 0.8 ? [1.02, 0.99, 0.94] : [0.99, 1, 1.005], g = (C[c] + C[c + 1] + C[c + 2]) / 3, warm = 0.6 * sstep(0.05, 0.11, C[c] - C[c + 2]);   // (warm: the peach of the shared rock colours, most of it out)
+      for (let q = 0; q < 3; q++) C[c + q] = lerp(C[c + q], g, warm) * k * w[q]; n++; }
     return n;
   }
 
@@ -75,7 +80,7 @@
     let n = 0;
     for (const m of meshes) { const find = finder(60), Nr = normals(m); if (Nr) each(m, (P, p, C, c) => {
       const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, y = P[p + 1] - T.hy[i]; if (y > -0.41 || Math.abs(Nr[p + 1]) > 0.7) return;
-      const sd = o > 0 ? 1 : -1, h = hash(i >> 1, sd + 21), g = hash(i >> 1, sd + 27), low = sstep(-1, -5, y), k = bounce(Nr[p], Nr[p + 1], Nr[p + 2], 1.9) * (0.84 + 0.3 * h) * (g > 0.86 ? 0.74 : 1), t = g < 0.2 ? [1.08, 0.97, 0.8] : [1.03, 1, 0.94];
+      const sd = o > 0 ? 1 : -1, h = hash(i >> 1, sd + 21), g = hash(i >> 1, sd + 27), low = sstep(-1, -5, y), k = bounce(Nr[p], Nr[p + 1], Nr[p + 2], 1.9) * (0.84 + 0.3 * h) * (g > 0.86 ? 0.74 : 1), t = g < 0.14 ? [1.06, 0.98, 0.86] : [1, 1, 0.985];
       for (let v = 0; v < 3; v++) C[c + v] *= k * lerp(1, t[v], 0.4 + 0.6 * low); n++; }); }
     return n;
   }
@@ -85,8 +90,8 @@
     const find = finder(); let n = 0;
     for (const m of meshes) { const Nr = normals(m); each(m, (P, p, C, c) => {
       const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, sd = o > 0 ? 1 : -1, d = Math.abs(o), bar = barAt(i, sd), s = i * T.ds, a = wave(s, sd * 3), b = N3(P[p] * 0.9, P[p + 2] * 0.9); let col = [C[c], C[c + 1], C[c + 2]];
-      if (d < T.w + 0.6) col = mix(col, GRIT, 0.22 + 0.3 * a);
-      else if (d < bar + 0.06) col = mix(col, a > 0.5 ? STRAW : EARTH, 0.35 + 0.35 * b);
+      if (d < T.w + 0.6) col = mix(col, GRIT, 0.6 + 0.2 * a);
+      else if (d < bar + 0.06) col = mix(col, mix(GRIT, a > 0.5 ? STRAW : EARTH, (0.25 + 0.45 * b) * sstep(bar - 2.4, bar - 0.4, d)), 0.6 + 0.2 * b);   // (grit right to the wall, a little earth or straw only at its foot)
       else { const k = (0.8 + 0.36 * b) * (Nr ? bounce(Nr[p], Nr[p + 1], Nr[p + 2], 1.7) : 1); col = mix(col, STONE, 0.3 * sstep(0.45, 0.8, wave(s * 1.7, sd + 7))).map((v) => v * k); }
       C[c] = col[0]; C[c + 1] = col[1]; C[c + 2] = col[2]; n++; }); }
     return n;
@@ -100,8 +105,8 @@
     // (how many sections to the wall's free end: 0 at it)
     const far = (i, si) => { let k = 0; for (; k < 3; k++) if (!top[si][i - k - 1] || !top[si][i + k + 1]) break; return k; }, ends = [];
     for (const [P, p, C, c, i, sd, up, e] of hit) { const si = sd > 0 ? 1 : 0, r = hash(i, sd + 5), r2 = hash(i >> 2, sd + 9), w = wave(i * T.ds, sd * 5);
-      let f = up ? 0.6 + 0.2 * r + 0.08 * r2 : 0.46 + 0.14 * w; const t = up ? [1, 0.985, 0.94] : [1, 0.94, 0.83];   // (up: weathered grey, stone by stone; down: the earth's stain)
-      if (up) { const k = far(i, si); P[p + 1] += k < 3 ? [-0.5, -0.3, -0.12][k] : (r - 0.55) * 0.13 - (r2 > 0.9 ? 0.16 : 0); if (e > 0.2) P[p + 1] -= 0.05 * hash(i, 31); if (r2 > 0.72) t[2] = 0.86; }
+      let f = up ? 0.66 + 0.09 * r + 0.06 * r2 : 0.5 + 0.12 * w; const t = up ? [0.985, 1, 1.01] : [1, 0.97, 0.91];   // (up: weathered grey, stone by stone; down: the earth's stain)
+      if (up) { const k = far(i, si); P[p + 1] += k < 3 ? [-0.5, -0.3, -0.12][k] : (r - 0.55) * 0.13 - (r2 > 0.9 ? 0.16 : 0); if (e > 0.2) P[p + 1] -= 0.05 * hash(i, 31); if (r2 > 0.8) t[2] = 0.94; }
       for (let q = 0; q < 3; q++) C[c + q] *= f * t[q] * (up ? 1.12 : 1); }
     for (const si of [0, 1]) for (let i = 1; i < T.N - 1; i++) if (top[si][i] && (!top[si][i - 1] || !top[si][i + 1])) ends.push([i, si ? 1 : -1, top[si][i - 1] ? 1 : -1]);
     return { top, ends };
@@ -114,67 +119,104 @@
   let grainT = null;
   function grainTex() {
     if (grainT) return grainT;
-    const n = 256, D = new Uint8Array(n * n * 4), R = rng(8815), L = Array.from({ length: 6 }, () => Float32Array.from({ length: 4096 }, () => R()));
+    const n = 256, D = new Uint8Array(n * n * 4), R = rng(8815), blk = stones(5, 4, rng(8816), 0.9), L = Array.from({ length: 6 }, () => Float32Array.from({ length: 4096 }, () => R()));
     const vn = (q, x, y, a, b) => { const u = x / n * a, v = y / n * b, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), h = (p, r) => L[q][((r % b) * 64 + (p % a)) & 4095];   // (repeats without a seam: a, b cells across, 64 at most)
       return lerp(lerp(h(i, j), h(i + 1, j), F), lerp(h(i, j + 1), h(i + 1, j + 1), F), G); };
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const w = 14 * (vn(0, x, y, 5, 5) - 0.5), X = (x + w + n) % n, Y = (y + 2 * w + 2 * n) % n, fine = vn(1, x, y, 64, 64), mid = vn(2, x, y, 20, 20), big = vn(3, x, y, 7, 7);
-      const run = vn(4, X, y, 24, 11), crack = 1 - sstep(0.02, 0.09, Math.abs(vn(5, X, Y, 11, 4) - 0.5)), pit = sstep(0.68, 0.86, mid);
-      const face = 0.86 + 0.16 * run + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.16 * pit - 0.26 * crack * sstep(0.5, 0.72, big), top = 0.93 + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.24 * pit, o = (y * n + x) * 4;
-      D[o] = clamp(face, 0, 1.25) * 204; D[o + 1] = clamp(top, 0, 1.25) * 204; D[o + 2] = 204; D[o + 3] = 255;
+      const run = vn(4, X, y, 24, 11), crack = 1 - sstep(0.02, 0.09, Math.abs(vn(5, X, Y, 11, 4) - 0.5)), pit = sstep(0.68, 0.86, mid), K = blk(x / n + 0.09 * (vn(2, x, y, 9, 9) - 0.5) + 0.03 * (mid - 0.5), y / n + 0.09 * (vn(4, x, y, 9, 9) - 0.5) + 0.03 * (vn(0, x, y, 20, 20) - 0.5), 1), cleft = 0.42 * (1 - sstep(0.02, 0.06 + 0.12 * mid, K.d)) * sstep(0.3, 0.55, vn(1, x, y, 6, 6));
+      const face = 0.93 + 0.16 * run + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.16 * pit - 0.26 * crack * sstep(0.5, 0.72, big) - cleft + 0.13 * clamp(K.v * 1.3, -0.6, 0.6), top = 0.93 + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.24 * pit, o = (y * n + x) * 4;
+      D[o] = clamp(face, 0, 1.25) * 204; D[o + 1] = clamp(top, 0, 1.25) * 204; D[o + 2] = 255 * clamp(0.5 + 0.5 * (vn(5, x, y, 64, 64) - 0.5) + 0.8 * (vn(0, x, y, 30, 30) - 0.5) + 0.9 * (vn(1, x, y, 15, 15) - 0.5), 0, 1); D[o + 3] = 255;   // (B: leaves, for the bushes and crowns)
     }
     const t = grainT = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true;
     return t;
   }
-  function grain(m) {
+  function grain(m, crowns) {   // (crowns: the instanced trees' and bushes' materials: their outline broken into leaves too)
     if (!m || m.userData.zrno || !m.isMeshLambertMaterial || !m.vertexColors || m.map) return false; m.userData.zrno = true;
-    const prev = m.onBeforeCompile, key = 'zrno|' + m.customProgramCacheKey(), tex = { value: grainTex() };
+    const prev = m.onBeforeCompile, key = 'zrno|' + (crowns ? 'k|' : '') + m.customProgramCacheKey(), tex = { value: grainTex() };
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r); sh.uniforms.zrT = tex;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 zrU;\nvarying vec2 zrK;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 zrP = vec4( transformed, 1.0 ); vec3 zrN = objectNormal; vec3 zrC = vec3( 1.0 );\n' +
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 zrU;\nvarying vec4 zrK;' + (crowns ? '\nvarying vec3 zrV;\nvarying vec3 zrM;' : '')).replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 zrP = vec4( transformed, 1.0 ); vec3 zrN = objectNormal; vec3 zrC = vec3( 1.0 );\n' +
         '#ifdef USE_INSTANCING\nzrP = instanceMatrix * zrP; zrN = mat3( instanceMatrix ) * zrN;\n#endif\n#ifdef USE_COLOR\nzrC = vColor.rgb;\n#endif\n' +
         'zrP = modelMatrix * zrP; zrN = abs( normalize( mat3( modelMatrix ) * zrN ) ); float zrA = max( zrC.r, max( zrC.g, zrC.b ) ), zrB = min( zrC.r, min( zrC.g, zrC.b ) );\n' +
-        'zrK = vec2( ( 1.0 - smoothstep( 0.11, 0.17, zrA - zrB ) ) * ( 1.0 - smoothstep( 0.015, 0.04, zrC.g - max( zrC.r, zrC.b ) ) ) * smoothstep( 0.2, 0.32, zrA ) * ( 1.0 - smoothstep( 0.8, 0.95, zrA ) ), step( 0.72, zrN.y ) );\n' +
-        'zrU = ( zrN.y > 0.72 ? zrP.xz : zrN.x > zrN.z ? zrP.zy : zrP.xy ) / 4.2; }');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D zrT;\nvarying vec2 zrU;\nvarying vec2 zrK;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
-        '{ vec2 zrG = texture2D( zrT, zrU ).rg * 1.25, zrH = texture2D( zrT, zrU * 0.27 + 0.37 ).rg * 1.25; diffuseColor.rgb *= mix( 1.0, mix( zrG.x * ( 0.45 + 0.6 * zrH.x ), zrG.y * ( 0.4 + 0.65 * zrH.y ), zrK.y ) * 1.12, zrK.x ); }');
+        'zrK = vec4( ( 1.0 - smoothstep( 0.11, 0.17, zrA - zrB ) ) * ( 1.0 - smoothstep( 0.015, 0.04, zrC.g - max( zrC.r, zrC.b ) ) ) * smoothstep( 0.2, 0.32, zrA ) * ( 1.0 - smoothstep( 0.8, 0.95, zrA ) ), step( 0.72, zrN.y ), smoothstep( 0.012, 0.045, zrC.g - max( zrC.r, zrC.b ) ) * ( 1.0 - smoothstep( 0.42, 0.55, zrC.g ) ), 0.0 );\n' +
+        (crowns ? 'zrK.w = ( 1.0 - smoothstep( 0.05, 0.75, abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ) ) ) * ( 1.0 - smoothstep( 35.0, 80.0, -mvPosition.z ) );\n' : '') + '\n' +
+        'zrU = ( zrN.y > 0.72 ? zrP.xz : zrN.x > zrN.z ? zrP.zy : zrP.xy ) / 4.2;' + (crowns ? ' zrV = zrP.xyz / 4.2; zrM = zrN;' : '') + ' }');   // (the crowns are round: which way the picture lies is chosen in the pixel, between two corners it would smear into one tone)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D zrT;\nvarying vec2 zrU;\nvarying vec4 zrK;' + (crowns ? '\nvarying vec3 zrV;\nvarying vec3 zrM;' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        '{ vec2 zrQ = ' + (crowns ? 'zrM.y > 0.72 ? zrV.xz : zrM.x > zrM.z ? zrV.zy : zrV.xy' : 'zrU') + ';\nvec3 zrG = texture2D( zrT, zrQ ).rgb * 1.25, zrH = texture2D( zrT, zrQ * 0.27 + 0.37 ).rgb * 1.25;\n' + (crowns ? 'if ( zrK.z * zrK.w > zrG.z * 1.05 + 0.1 ) discard;\n' : '') +
+        // (the green: dark olive, light leaves over dark hollows)
+        'float zrO = dot( diffuseColor.rgb, vec3( 0.35, 0.55, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.02, 1.0, 0.68 ) * zrO, 0.78 ) * ( 0.05 + 1.0 * zrG.z + 0.6 * zrH.z ), zrK.z );\n' +
+        'diffuseColor.rgb *= mix( 1.0, mix( zrG.x * ( 0.27 + 0.8 * zrH.x ), zrG.y * ( 0.4 + 0.65 * zrH.y ), zrK.y ) * 1.12, zrK.x ); }');
+      // (round 9: the far plants the valley's ground used to cover. In a triangle smaller than a pixel the light and the haze are read outside it: coloured specks)
+      if (crowns) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0.0, 1.0 );\n#ifdef USE_FOG\nvec4 zrF = clamp( hzV, 0.0, 1.0 );\n#define hzV zrF\n#endif\n#include <fog_fragment>');
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
   }
 
-  /* round 7 (»Videz, krog 7«): the steep ground between the legs was one smooth grey sheet. Here it is limestone in its beds: each a little paler or
-     darker, dark at the joint under it, broken across every few metres, the ground's own colour (earth, dry grass) left lying on the ledges.
-     Laid on by the terrain tiles' own material (tMat: made for this world alone) from the world's metres; the gentle ground stays as it was, not
-     a vertex or a draw call more. The beds are worked out once, into one picture that repeats every 48 m along and 13.6 m up (worked out for every
-     pixel it cost a fifth of the frame); its mipmaps and the fading with the distance keep it from shimmering */
+  // a picture of n x n (or W x H) stones: the nearest and second nearest of nx * ny points strewn over the tile (it repeats without a seam);
+  // d: how far a point is from the joint, id: the stone's number, u, v: where in the stone (from its middle)
+  function stones(nx, ny, R, jit = 0.8) {
+    const px = [], py = []; for (let k = 0; k < nx * ny; k++) { px.push((k % nx) + 0.5 + jit * (R() - 0.5) + ((k / nx | 0) % 2) * 0.5); py.push((k / nx | 0) + 0.5 + jit * (R() - 0.5)); }
+    const o = { d: 0, id: 0, u: 0, v: 0 };
+    return (U, V, asp = 1) => { const X = U * nx, Y = V * ny, i = Math.floor(X), j = Math.floor(Y); let a = 99, b = 99;
+      for (let q = j - 1; q <= j + 1; q++) for (let p = i - 2; p <= i + 1; p++) { const m = ((p % nx) + nx) % nx, n = ((q % ny) + ny) % ny, k = n * nx + m, dx = (X - (px[k] + p - m)) * asp, dy = Y - (py[k] + q - n), d = Math.sqrt(dx * dx + dy * dy);
+        if (d < a) { b = a; a = d; o.id = k; o.u = dx; o.v = dy; } else if (d < b) b = d; }
+      o.d = b - a; return o; };
+  }
+  // noise that repeats over the tile: cx, cy cells (64 at most)
+  const noise = (seed) => { const R = rng(seed), L = Float32Array.from({ length: 4096 }, () => R()); return (u, v, cx, cy) => { const x = (u - Math.floor(u)) * cx, y = (v - Math.floor(v)) * cy, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), h = (p, q) => L[(q % cy) * 64 + (p % cx)]; return lerp(lerp(h(i, j), h(i + 1, j), F), lerp(h(i, j + 1), h(i + 1, j + 1), F), G); }; };
+  const picture = (D, W, H) => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
+
+  /* round 8: the dry-stone walls. The shared masonry's courses with thick black joints read as bricks; the photographs show irregular grey and
+     brown-grey rubble fitted close, the joints thin. One picture on the same 3.5 m, in the same material */
+  let rubblePic = null;
+  function rubbleTex() {
+    if (rubblePic) return rubblePic; const S = 256, D = new Uint8Array(S * S * 4), R = rng(3318), big = stones(8, 11, R, 0.85), n = noise(77), n2 = noise(78), tone = Array.from({ length: 88 }, () => [0.8 + 0.34 * R(), R()]);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, w = 0.014 * (n(u, v, 24, 24) - 0.5), q = big(u + w, v - w, 1), [t, h] = tone[q.id], fine = n2(u, v, 64, 64), mid = n(u, v, 16, 16);
+      const j = 1 - sstep(0.03, 0.15, q.d + 0.05 * (fine - 0.5)), l = t * (0.86 + 0.2 * fine + 0.14 * mid) * (1 + 0.17 * clamp(q.v * 1.4, -0.6, 0.6)) * (1 - 0.5 * j), k = (y * S + x) * 4, c = h > 0.78 ? [1.05, 0.98, 0.87] : h < 0.25 ? [0.97, 1, 1.03] : [1.01, 1, 0.965];
+      for (let e = 0; e < 3; e++) D[k + e] = clamp(142 * l * c[e], 0, 255); D[k + 3] = 255; }
+    rubblePic = picture(D, S, S); rubblePic.anisotropy = 4; return rubblePic;
+  }
+
+  /* rounds 7 and 8: the steep ground between the legs was one smooth grey sheet, then beds as regular as stairs. The photographs show broken,
+     rounded blocks of grey limestone, dark clefts between them, runnels the rain cut down their faces, scrub and earth in the hollows; on
+     gentler ground single stones and red earth among the bushes. Laid on by the terrain tiles' own material (tMat: made for this world alone)
+     from the world's metres; not a vertex or a draw call more. Worked out once, into one picture that repeats every 32 m along and 13.6 m up (for
+     every pixel it cost a fifth of the frame): R the rock's light and dark, G the ground's own colour left in the hollows, B the scrub, A the
+     single stones of the gentle ground. Its mipmaps and the fading with the distance keep it from shimmering */
   let bedPic = null;
   function bedTex() {
     if (bedPic) return bedPic;
-    const W = 512, H = 256, D = new Uint8Array(W * H * 4), G = grainTex().image, gr = (u, v, k) => { let q = 0; for (let j = 0; j < 4; j++) q += G.data[((Math.floor(v * G.height + (j >> 1) * 2) % G.height) * G.width + Math.floor(u * G.width + (j & 1) * 2) % G.width) * 4 + k]; return q * 1.25 / 1020; };
-    const h = (a) => { const q = Math.sin(a * 12.9898) * 4375.85; return q - Math.floor(q); }, n = 8, top = [0]; for (let k = 0; k < n; k++) top.push(top[k] + 0.6 + 0.9 * h(k + 31)); let sum = 0;
+    const W = 512, H = 256, D = new Uint8Array(W * H * 4), R = rng(5521), n = [1, 2, 3, 4].map((k) => noise(900 + k)), big = stones(8, 4, R, 0.95), small = stones(26, 11, R, 0.95), loose = stones(28, 14, R, 0.95);
+    const tone = (m) => Array.from({ length: m }, () => [R(), R(), R()]), tb = tone(32), ts = tone(286), tl = tone(392), R2 = Float32Array.from({ length: W * H }, () => R()); let sum = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = y / H, u = x / W, a = gr(u * 9 % 1, v * 3 % 1, 0), b = gr(u * 9 % 1, v * 3 % 1, 1), c = gr(u * 2 % 1, v, 0);
-      const Y = v * top[n]; let k = 0; while (k < n - 1 && Y >= top[k + 1]) k++;
-      const F = Y - top[k], m = Math.round(48 / (3 + 6 * h(k + 9))), C = u * m + h(k) * 7 + 0.35 * (b - 0.9), J = Math.floor(C), g = C - J, tone = 0.89 + 0.2 * h(k + 17 * ((J % m + m) % m) + 3);
-      const K = Math.max((1 - sstep(0, 0.2, F)) * (0.2 + 0.75 * sstep(0.75, 1.1, b)), (0.25 + 0.4 * c) * (1 - sstep(0, 0.035, Math.min(g, 1 - g))));
-      const l = tone * (0.3 + 0.8 * a) * 1.12 * (1 - 0.5 * K), q = (y * W + x) * 4; sum += l;
-      D[q] = Math.min(255, l * 160); D[q + 1] = 255 * sstep(0.62, 0.95, F / (top[k + 1] - top[k]) + 0.5 * (c - 0.9)); D[q + 3] = 255;
+      const u = x / W, v = y / H, wx = n[0](u, v, 14, 6) - 0.5 + 0.6 * (n[1](u, v, 56, 24) - 0.5), wy = n[1](u, v, 14, 6) - 0.5 + 0.6 * (n[0](u, v, 56, 24) - 0.5), fine = R2[y * W + x] * 0.45 + 0.55 * n[2](u, v, 64, 64), mid = n[3](u, v, 40, 16), wide = n[2](u, v, 7, 4);
+      let q = big(u + 0.05 * wx, v + 0.12 * wy, 1.1); const B = tb[q.id], up = clamp(q.v * 1.3, -0.7, 0.7), side = clamp(q.u, -0.7, 0.7) * (B[1] - 0.5) * 0.7, cb = (1 - sstep(0.02, 0.05 + 0.2 * mid, q.d)) * sstep(0.22, 0.6, wide + 0.3 * (B[2] - 0.5) + 0.12);
+      q = small(u + 0.012 * wx, v + 0.04 * wy, 1.1); const S = ts[q.id], us = clamp(q.v * 1.2, -0.6, 0.6), cs = (1 - sstep(0.02, 0.16, q.d)) * sstep(0.42, 0.7, mid * 0.6 + wide * 0.4 + 0.25 * (S[2] - 0.5));
+      const run = n[3](u + 0.006 * wx, v, 48, 3), rill = sstep(0.55, 0.2, run) * sstep(0.35, 0.65, n[0](u, v, 10, 5));
+      const l = (0.97 + 0.2 * (B[0] - 0.5) + 0.2 * (S[0] - 0.5) * sstep(0.3, 0.6, mid) + 0.3 * up + side + 0.15 * us + 0.42 * (fine - 0.5) + 0.26 * (mid - 0.5)) * (1 - 0.24 * rill) * (1 - 0.6 * cb) * (1 - 0.42 * cs) * 1.16, k = (y * W + x) * 4;
+      q = loose(u + 0.008 * wx, v + 0.03 * wy, 1.05); const L = tl[q.id]; sum += clamp(l, 0.12, 1.59);
+      D[k] = clamp(l * 160, 20, 255); D[k + 1] = 255 * sstep(0.45, 0.75, 0.55 * wide + 0.45 * n[1](u, v, 20, 9) + 0.16 * up + 0.1 * cb);
+      D[k + 2] = 255 * sstep(0.6, 0.74, 0.5 * n[0](u, v, 54, 23) + 0.26 * n[3](u, v, 13, 6) + 0.24 * fine + 0.1 * cb + 0.06 * cs); D[k + 3] = 255 * sstep(0.12, 0.3, q.d - (L[0] < 0.2 + 0.35 * sstep(0.45, 0.75, wide) ? 0 : 9) + 0.2 * (fine - 0.5));
     }
-    const t = bedPic = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; t.mean = sum / (W * H); return t;
+    const t = bedPic = picture(D, W, H); t.mean = sum / (W * H); return t;
   }
-  function beds(m) {
+  function beds(m, tla) {   // (tla: gentle ground too, with its single stones and red earth; not the verge's material, the shoulder is gravel)
     if (!m || m.userData.plasti || !m.isMeshLambertMaterial || !m.map) return false; m.userData.plasti = true;
-    const prev = m.onBeforeCompile, key = 'plasti|' + m.customProgramCacheKey(), pic = bedTex(), tex = { value: pic };
+    const prev = m.onBeforeCompile, key = 'plasti|' + (tla ? 't|' : '') + m.customProgramCacheKey(), pic = bedTex(), tex = { value: pic };
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r); sh.uniforms.plT = tex;
       // plP: along x, along z, up (they dip and swell), and how near; plN: which way it faces, how much of a rock it is, how much stays on the ledges
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 plP;\nvarying vec4 plN;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 p = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, n = normalize( mat3( modelMatrix ) * objectNormal );'
-        + ' plP = vec4( p.x / 48.0, p.z / 48.0, p.y / 13.6 + 0.0035 * ( p.x + p.z ) + 0.03 * sin( 0.22 * ( p.x + p.z ) + 0.4 * p.y ), 0.4 + 0.6 * ( 1.0 - smoothstep( 60.0, 190.0, -mvPosition.z ) ) );'
+        + ' plP = vec4( p.x / 32.0, p.z / 32.0, p.y / 13.6 + 0.03 * sin( 0.13 * ( p.x + p.z ) ), 0.4 + 0.6 * ( 1.0 - smoothstep( 60.0, 190.0, -mvPosition.z ) ) );'
         + ' plN = vec4( abs( n.x ), abs( n.z ), n.y, 0.8 * smoothstep( 0.45, 0.75, n.y ) ); }');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D plT;\nvarying vec4 plP;\nvarying vec4 plN;').replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ vec2 plA = texture2D( plT, vec2( plN.x > plN.y ? plP.y : plP.x, plP.z ) ).rg;',
-        '  vec3 plR = mix( diffuseColor.rgb, vec3( 1.02, 1.0, 0.95 ) * dot( diffuseColor.rgb, vec3( 0.333 ) ), 0.75 ) * mix( ' + pic.mean.toFixed(3) + ', plA.r * 1.594, plP.w );',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, mix( plR, diffuseColor.rgb * 1.05, plN.w * plA.g ), 1.0 - smoothstep( 0.72, 0.9, plN.z ) ); }'].join('\n'));   // (from about 26 degrees on, all of it from 44)
+        '{ float plF = step( 0.75, plN.z ); vec4 plA = texture2D( plT, mix( vec2( plN.x > plN.y ? plP.y : plP.x, plP.z ), vec2( plP.x, plP.y * 2.353 ), plF ) );',
+        '  float plG = dot( diffuseColor.rgb, vec3( 0.333 ) ), plM = ' + pic.mean.toFixed(3) + ';',
+        '  vec3 plR = mix( diffuseColor.rgb, vec3( 1.095, 1.1, 1.1 ) * plG, 0.82 ) * mix( plM, plA.r * 1.594, plP.w );',
+        '  plR = mix( mix( plR, diffuseColor.rgb * 1.02, plN.w * plA.g ), vec3( 0.55, 0.55, 0.38 ) * plG, 0.72 * plA.b * plP.w );',   // (the scrub in the clefts)
+        tla ? '  vec3 plE = mix( mix( diffuseColor.rgb, vec3( 1.12, 0.93, 0.7 ) * plG, 0.55 * ( 1.0 - plA.g ) * plA.r ), vec3( 0.56, 0.57, 0.36 ) * plG, 0.6 * plA.b * plP.w ); plE = mix( plE, vec3( 1.0, 1.01, 1.0 ) * plG * ( 0.62 + 0.75 * plA.r ), 0.85 * plA.a * plP.w );' : '  vec3 plE = diffuseColor.rgb;',
+        '  diffuseColor.rgb = mix( plE, plR, 1.0 - smoothstep( 0.72, 0.9, plN.z ) ); }'].join('\n'));   // (from about 26 degrees on, all of it from 44)
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
   }
@@ -208,21 +250,74 @@
   LK.extra = (function (base) { return function (o) {
     if (!T) T = API.T; const { root, out } = o, B = API.chaseBt, grit = API.vrGritTex(), soft = [];
     if (!T || !root || !out) return base ? base.call(this, o) : undefined;
-    const ground = [], stone = [];
+    const ground = [], stone = [], masonry = new Set();
     for (const m of root.children) if (m.isMesh && m.geometry.attributes.color && !m.geometry.index && m.material.map) { if (m.material.map === grit && !m.material.transparent) ground.push(m); else if ((out.ownTex || []).includes(m.material.map)) stone.push(m); }
     const was = B && [B.mehka, B.snop, B.bush]; if (B) { B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); }; B.snop = sop; B.bush = grm; }
+    for (const m of stone) masonry.add(m.material);
     let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) { B.mehka = was[0] || null; B.snop = was[1] || null; B.bush = was[2] || null; } }
-    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length; st.rock = 0; st.clumps = 0;
+    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.masonry = masonry.size; for (const m of masonry) { m.map = rubbleTex(); if (!out.ownTex.includes(m.map)) out.ownTex.push(m.map); } st.ends = W.ends.length; st.rock = 0; st.clumps = 0;
     for (const g of o.scen.map.values()) st.clumps += clumps(g);
     for (const g of o.scen.map.values()) st.rock += limestone(g.P, g.N, g.C, g.A ? 4 : 3);
     root.traverse((m) => { if (!m.isMesh || !m.userData.rob || m.material.transparent) return; const { position: p, normal: q, color: c } = m.geometry.attributes; if (p && q && c) { st.rock += limestone(p.array, q.array, c.array, c.itemSize); c.needsUpdate = true; } });
     const done = new Set([o.matV]); st.grain = grain(o.matV) ? 1 : 0;
-    root.traverse((m) => { const q = m.isInstancedMesh && m.material; if (!q || Array.isArray(q) || done.has(q) || q.side !== THREE.FrontSide || q.transparent) return; done.add(q); if (grain(q)) st.grain++; });
-    st.beds = beds(o.tMat) ? 1 : 0;
+    root.traverse((m) => { const q = m.isInstancedMesh && m.material; if (!q || Array.isArray(q) || done.has(q) || q.side !== THREE.FrontSide || q.transparent) return; done.add(q); if (grain(q, true)) st.grain++; });
+    st.beds = beds(o.tMat, true) ? 1 : 0;
     root.traverse((m) => { const q = !m.isInstancedMesh && m.isMesh && m.material; if (q && !Array.isArray(q) && q.isMeshLambertMaterial && q.map === grit && !q.transparent && beds(q)) st.beds++; });   // (the banks under the walls: the verge's own material)
     st.grass = 0; const seen = new Set();
     root.traverse((m) => { if (!m.isInstancedMesh) return; const g = m.geometry, p = g.attributes.position; if (seen.has(p)) { st.grass++; return; } if (isCarritx(g) && carritx(g)) { seen.add(p); st.grass++; } });
-    Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
+    Object.assign(st, edge(o, soft, W, grit)); frames(o, st); out.sacalobraVidez = st; return r; }; })(LK.extra);
+
+  /* the far view and the valley's mesh (js/world-iroha.js, js/world-dolina-bt.js) are drawn on a shell 196-265 m from the camera, so they hid the
+     near ground behind 196 m while the crowns standing on it stuck out in front: trees in the air, a straight edge where the slope was cut. Their
+     depth goes into the last sliver before the far plane (their order among themselves kept): whatever of the near world is drawn, is in front.
+     HAZE: near ground ends white in the fog; land farther off, darker than it, stood out as a hard edge, so its haze starts higher */
+  const FARZ = 0.004, HAZE = 0.86, uZ = { value: FARZ };
+  function behind(mesh) {
+    const m = mesh.material, was = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.scZ = uZ; sh.vertexShader = 'uniform float scZ;\n' + sh.vertexShader.replace('vHz = aHz;', 'vHz = ' + HAZE.toFixed(3) + ' + ' + (1 - HAZE).toFixed(3) + ' * smoothstep( 0.5, 1.0, aHz );')
+      .replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = mix( gl_Position.w, gl_Position.z, scZ );'); };
+    m.customProgramCacheKey = () => key + '-sacalobra'; m.needsUpdate = true; mesh.userData.zadaj = true;
+    mesh.userData.red = [mesh.renderOrder, mesh.name === 'dolina' ? 5 : 6];
+  }
+  LK.farPost = (function (base) { return function (F) {
+    if (base) base.call(this, F);
+    /* last of the solid things, so what the near world covers is not shaded. In the rain (the camera ends at 204 m) the fog is full from 164 m: nothing
+       near shows behind the shell, so there the old depth and order, else the hidden wet ground cost a tenth of the frame */
+    const meshes = [F.mesh], order = (cam) => { const near = !!cam && cam.far < 230; uZ.value = near ? 1 : FARZ; for (const m of meshes) m.renderOrder = m.userData.red[near ? 0 : 1]; };
+    behind(F.mesh); let done = false; const prev = F.upd;
+    F.upd = (F2, cam) => { (prev || API.irFarUpdate)(F2, cam);   // (the valley's mesh is made in the first frame, after this)
+      if (!done && F.mesh.parent) { const D = F.mesh.parent.children.find(m => m.name === 'dolina'); if (D) { done = true; behind(D); meshes.push(D); } } order(cam); }; }; })(LK.farPost);
+
+  // the frames' poles over a drop stand on a steel shelf hung on the wall (js/world-table.js, shelf()): here its legs, from the deck's outer beam
+  // down to the ground on concrete footings, tied across; none where another leg of the road runs below
+  const STEEL = [0.36, 0.38, 0.4], CONC = [0.6, 0.59, 0.56];
+  function legs(o, tb, f, L) {
+    for (const sd of [-1, 1]) { const F = f.p.F, b = f.p.bar(sd, 0); if (tb.ring || f.p.gr(tb.O, sd * (b + 0.95), 0) > -2.5) continue;
+      const off = (n, z) => { while (n < b + 3 && !f.p.clear(tb.O, sd * n, z, -0.1)) n += 0.1; return n; }, br = (z) => off(Math.max(f.p.bar(sd, z - 0.2), f.p.bar(sd, z), f.p.bar(sd, z + 0.2)), z), a1 = Math.max(b + 2.1, br(-2.4) + 0.95, br(2.4) + 0.95) - 0.15;
+      // under the outer beam, or as much nearer to the wall as the leg of the road below needs its own room up to its barrier
+      let a = 0, foot = []; const at = (l, y) => [F.x + F.nx * a + F.tx * l, F.y + y, F.z + F.nz * a + F.tz * l], top = -0.26, g = new API.GB(), ang = Math.atan2(F.tz, F.tx);
+      for (let q = a1; q >= b + 0.6; q -= 0.1) { a = sd * q; foot = [-1.7, 1.7].map(l => { const p = at(l, 0), y = o.out.groundH(p[0], p[2]); let d = 1e9;
+        for (let j = 0; j < T.N; j++) { const dx = p[0] - T.px[j], dz = p[2] - T.pz[j]; if (Math.abs(T.hy[j] - y) < 2.5) d = Math.min(d, Math.hypot(dx, dz) - (dx * T.nx[j] + dz * T.nz[j] < 0 ? T.bl[j] : T.br[j])); }
+        return { l, y: y - F.y, free: d > 0.5 }; }); if (foot.every(q => q.free)) break; }
+      if (!foot.every(q => q.free)) { L.push({ k: f.k, sd, free: false }); continue; }
+      for (const q of foot) { const p = at(q.l, 0); box(g, p[0], F.y + q.y - 0.3, p[2], 0.16, top - q.y + 0.3, 0.16, ang, STEEL); box(g, p[0], F.y + q.y - 0.5, p[2], 0.7, 0.72, 0.7, ang, CONC); }
+      const [q0, q1] = foot, n = Math.max(1, Math.round((top - Math.max(q0.y, q1.y)) / 3)), tie = (u, v) => { const A = at(-1.7, u), B = at(1.7, v), nx = F.nx * 0.045, nz = F.nz * 0.045;   // (a flat bar, both its faces)
+        for (const s of [1, -1]) g.quadO([A[0], A[1] - 0.05, A[2]], [B[0], B[1] - 0.05, B[2]], [B[0], B[1] + 0.05, B[2]], [A[0], A[1] + 0.05, A[2]], STEEL, [A[0] - s * nx, A[1], A[2] - s * nz]); };
+      for (let k = 0; k < n; k++) { const e = (q, t) => lerp(q.y + 0.35, top, t), t0 = k / n, t1 = (k + 1) / n; if (k) tie(e(q0, t0), e(q1, t0)); if (k % 2) tie(e(q0, t1), e(q1, t0)); else tie(e(q0, t0), e(q1, t1)); }
+      L.push({ k: f.k, sd, free: true, a, ground: foot.map(q => q.y), top });
+      const m = new THREE.Mesh(g.geometry(), o.matV); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'nogeOdra'; o.root.add(m); }
+  }
+
+  // the low cloth panels beside the start stood sheared with the slope under them: each on one height, as their frames' feet are set
+  function level(f) {
+    const gr = f.p.gr; f.p.gr = (O, a, l) => { const m = Math.abs(l); return m >= 0.75 && m <= 3.15 && Math.abs(a) < Math.abs(a < 0 ? f.aL : f.aR) - 0.1 ? gr(O, a, Math.sign(l) * 1.95) : gr(O, a, l); };
+  }
+
+  // a frame gets its place (f.p) only when js/world-table.js finishes it, after this: both follow at that moment
+  function frames(o, st) {
+    const tb = o.out.table; st.legs = []; st.level = 0; if (!tb || !tb.fr) return;
+    for (const f of tb.fr) { let p; Object.defineProperty(f, 'p', { configurable: true, enumerable: true, get: () => p, set: (v) => { p = v; if (!v) return; legs(o, tb, f, st.legs); if (f.k === 0) { level(f); st.level++; } } }); }
+  }
 
   function edge(o, soft, W, grit) {
     const { root, out, scen, vergeAt, excluded, P } = o, N = T.N, w = T.w, SEC = 90, R = rng(45127), st = { soft: 0, rows: 0, stones: 0, tufts: 0 };

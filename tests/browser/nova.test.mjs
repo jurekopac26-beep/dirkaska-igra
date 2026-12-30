@@ -46,7 +46,7 @@
 //   board in the menu with Klasična's times, with Nova chosen its own; a run in Nova on the autopilot, the row switched to Klasična on the
 //   way: the medal on the results by Nova's times (Klasična's would give a lower one)
 //   node tests/browser/nova.test.mjs
-import { serve, launch, openGame, startTrack, simulate, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, driveToResults, checker, PROGA } from './lib.mjs';
 
 const T = checker('nova');
 const srv = await serve();
@@ -388,7 +388,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     await page.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1'); localStorage.setItem('tdgp-menu', 'old');
-      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, wheelOver: 0, phys: 'cs', sound: 0, track: 'jezero' })); } });
+      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, wheelOver: 0, phys: 'cs', sound: 0, track: PROGA })); } });
     const load = async (again) => { if (again) await page.reload({ timeout: 180000 }); else await page.goto(srv.base + '/index.html', { timeout: 180000 }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
       await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300); };
     const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.wheelOver, o.damage].join(), ph = [S.phys, s.phys].join();
@@ -407,14 +407,14 @@ try {
   }
   {
     // the medals by the physics driven: the menu's board by the row, a run by its own physics, whatever the row says by the end of it
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'harju' }, { width: 640, height: 360 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'katu' }, { width: 640, height: 360 });
     const board = () => page.evaluate(() => { window.__game.onAction('to-board'); const e = [...document.querySelectorAll('#board-body .ltab-h')].find(e => /Medalje/.test(e.textContent));
       return e ? [...e.textContent.matchAll(/(\d+):(\d\d)/g)].map(m => +m[1] * 60 + +m[2]).join() : ''; });
     const pick = async (v) => { await settings(page); await page.click(`#s-settings [data-set="phys"] [data-v="${v}"]`); await page.waitForTimeout(150); };
-    const own = await page.evaluate(() => ['cs', 'nova'].map(p => Core.medalTimes(Core.TRACKS.find(d => d.id === 'harju'), p, false, false).join()));
+    const own = await page.evaluate(() => ['cs', 'nova'].map(p => Core.medalTimes(Core.TRACKS.find(d => d.id === 'katu'), p, false, false).join()));
     const cs = await board(); await pick('nova'); const nv = await board();
-    T.check(`Harju's medals on its board: Klasična's times (${own[0]} s), with Nova chosen its own (${own[1]} s)`, cs === own[0] && nv === own[1] && cs !== nv, JSON.stringify({ cs, nv }));
-    await startTrack(page, 'harju'); await simulate(page, 5); await pick('cs');
+    T.check(`Katu-Jaryk's medals on its board: Klasična's times (${own[0]} s), with Nova chosen its own (${own[1]} s)`, cs === own[0] && nv === own[1] && cs !== nv, JSON.stringify({ cs, nv }));
+    await startTrack(page, 'katu'); await simulate(page, 5); await pick('cs');
     await driveToResults(page);
     const r = await page.evaluate(() => { const g = window.__game, t = g.race.player.finishTime, by = (p) => Core.medalTimes(g.race.track.def, p, false, false).findIndex(m => t <= m);
       return { t, phys: g.race.player.phys, set: g.S.phys, cs: by('cs'), nova: by('nova'), sub: document.getElementById('res-sub').textContent }; });

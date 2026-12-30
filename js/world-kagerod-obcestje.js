@@ -214,8 +214,8 @@
     // meets no other road drawn here, the edge of the data) fades out over FADE m, one at a building over 3 m: none ends with a hard edge
     const FADE = 20, BAR = 8;
     const SEC = [   // [across (m from the edge when below 0, else from the middle), shade, alpha]
-      [[0.45, 0.9, 0], [-0.2, 0.93, 0.92], [1.0, 1.05, 1], [0.6, 1.05, 1], [0, 0.93, 0.96]],   // a gravel service road
-      [[0.3, 0.92, 0], [-0.1, 0.96, 0.85], [0.95, 1.04, 0.95], [0.5, 1.0, 0.85], [0.28, 0.9, 0.22], [0, 0.9, 0.12]],   // a track
+      [[0.45, 0.72, 0], [-0.2, 0.78, 0.7], [1.05, 1.1, 1], [0.62, 1.08, 1], [0, 0.74, 0.46]],   // a gravel service road: two pale wheel lines, loose and grown in between them and along its edges
+      [[0.3, 0.8, 0], [-0.1, 0.84, 0.72], [0.95, 1.06, 1], [0.5, 1.02, 0.95], [0.28, 0.8, 0.22], [0, 0.8, 0.1]],   // a track
       [[0.12, 0.9, 0], [-0.05, 0.94, 1], [0.8, 0.98, 1], [0, 1.03, 1]]];   // asphalt
     const across = (k, hw) => { const H = SEC[k].map(([d, f, a], j) => [j < 2 ? hw + d : d, f, a]); return H.map(([d, f, a]) => [-d, f, a]).concat(H.slice(0, -1).reverse()); };
     const joined = (W, x, z) => { for (const V of WAYS) if (V !== W) for (let q = 2; q + 3 < V.length; q += 2) if (segD(x, z, V[q], V[q + 1], V[q + 2], V[q + 3]) < 1.5) return true; return false; };
@@ -385,7 +385,7 @@
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
     tiles.forEach((T, s) => {
       const mat = new THREE.MeshLambertMaterial({ map: s ? tex.asphalt : tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-      if (s) raggedEdge(mat, winter);
+      raggedEdge(mat, winter, !!s);   // (the gravel's too: the grass comes through it in tufts, not as a smooth fade)
       for (const rb of T.values()) { if (rb.empty) continue; const g = rb.geometry(); if (s) evenLight(g, nrGround); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; m.renderOrder = 1; root.add(m); st.meshes++; }
     });
     return st;
@@ -405,14 +405,27 @@
   // the asphalt's see-through edges and, in winter, the thin snow on it: not a smooth fade between the 4 m squares' corners (it read as a
   // smear) but broken up by noise in the world's metres: tufts and earth over the edge, the snow in wind-drawn patches with an edge of
   // their own. Whole asphalt (alpha 1) and none (0) stay as they are
-  function raggedEdge(mat, winter) {
+  // PAVED: on the paddocks only (their picture lies in the world's metres: vUv * 4) the asphalt as it is laid: lanes 4.2 m wide along the
+  // yard, each a shade of its own, the seams between them dark with bitumen and here and there open, a crosswise seam where a day's work
+  // ended, a few newer, darker patches and oil stains. The yard was one even grey. Where they run is an estimate: the map has the outline alone
+  const PAVED = '\nif (abs(vUv.x * 4.0 - vKg.x) + abs(vUv.y * 4.0 - vKg.y) < 0.05) { vec2 p = vec2(dot(vKg, vec2(0.837, 0.547)), dot(vKg, vec2(-0.547, 0.837))); p.y += 0.05 * (kgN(vec2(p.x * 0.7, 3.0)) - 0.5);'
+    + ' float ln = floor(p.y / 4.2), fy = abs(fract(p.y / 4.2 + 0.5) - 0.5) * 4.2, px = p.x + 60.0 * kgH(vec2(ln, 7.0)), fx = abs(fract(px / 60.0 + 0.5) - 0.5) * 60.0, w = max(KG_FW(p.y), KG_FW(p.x)), k = 0.95 + 0.1 * kgH(vec2(ln, floor(px / 60.0)));'
+    + ' float seam = max(1.0 - smoothstep(0.03, 0.05 + w, fy), 0.8 * (1.0 - smoothstep(0.03, 0.05 + w, fx))) * min(1.0, 0.09 / (0.03 + w)) * (0.35 + 0.65 * smoothstep(0.3, 0.6, kgN(p * vec2(0.15, 1.0) + 40.0)));'
+    + ' vec2 c = vec2(px / 9.0, p.y / 4.2), ic = floor(c), f = (c - ic) * vec2(9.0, 4.2); float r = kgH(ic + 17.0); vec2 h = vec2(1.0 + 2.6 * kgH(ic + 5.0), 0.7 + 1.1 * kgH(ic + 11.0)), q = h - abs(f - vec2(4.5, 2.1)); float pt = r < 0.07 ? smoothstep(0.0, 0.05 + w, min(q.x, q.y)) : 0.0;'
+    + ' float oil = smoothstep(0.8, 0.95, kgN(vKg * 0.9 + 70.0)) * smoothstep(0.45, 0.7, kgN(vKg * 0.09 + 20.0)); diffuseColor.rgb *= k * (1.0 - 0.45 * seam) * (1.0 - 0.2 * pt) * (1.0 - 0.22 * oil); }';
+  // KG_FW: the width of a pixel. WebGL 1 has fwidth only by an extension (mat.extensions); without it 1 m, as from afar: no seams or furrows, but the shader compiles
+  const NOISE = '\n#if __VERSION__ >= 300 || defined(GL_OES_standard_derivatives)\n#define KG_FW(v) fwidth(v)\n#else\n#define KG_FW(v) 1.0\n#endif\n'
+    + ' float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }';
+  function raggedEdge(mat, winter, paved) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; ' + NOISE)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif (diffuseColor.a < 0.999) { vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }' + (paved ? PAVED : ''));
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgrobz' : 'kgrob');
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz3' : 'kgrob3') + (paved ? '' : 'm'); if (paved) mat.extensions = Object.assign({}, mat.extensions, { derivatives: true });
   }
+
+  LK.ragged = raggedEdge;   // (js/world-kagerod.js: the side roads' strips)
 
   // the run-offs' gravel (Core: T.gravL / gravR, where the cars dig in: the same ground, only drawn anew) in place of the shared builder's
   // one flat sand sheet cut off square: pebbles instead of blotches, lighter and darker fields, a ragged edge where the grass grows in along
@@ -431,31 +444,83 @@
     }
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // RAKED: the gravel as it lies in a run-off: levelled along the track with a harrow, pass by pass (2.7 m wide, each a shade of its own), its
+  // furrows 34 cm apart; here and there the two ploughed lines of a car that went in at a slant, darker damp gravel turned up in them, and
+  // earth and rubber dust by the asphalt. vKr: metres along the track, metres from the asphalt's edge. Only a picture (Core's gravel is the
+  // same); that such beds are raked is general knowledge, where the marks lie is an estimate: no open source has them
+  const RAKED = '\n{ float nA = kgN(vKg * 0.8), nB = kgN(vKg * 5.0), s = vKr.x, d = vKr.y, dw = d + 0.35 * (kgN(vec2(s * 0.07, 2.0)) - 0.5) + 0.07 * (kgN(vec2(s * 0.9, d * 0.7)) - 0.5), ps = floor(dw / 2.7), w = KG_FW(dw);'
+    + ' float fur = sin(dw * 18.48) * (1.0 - smoothstep(0.06, 0.2, w)) * (0.15 + 0.85 * kgN(vec2(s * 0.3, d * 1.1))), pe = abs(fract(dw / 2.7 + 0.5) - 0.5) * 2.7;'
+    + ' float k = (0.95 + 0.1 * kgH(vec2(ps, 3.0))) * (1.0 + 0.075 * fur) * (1.0 - 0.07 * (1.0 - smoothstep(0.08, 0.2 + w, pe))) * (0.9 + 0.2 * kgN(vec2(s * 0.06, d * 0.22) + 30.0));'
+    + ' float c = floor(s / 46.0), r = kgH(vec2(c, 21.0)), u = s - c * 46.0 - 3.0; float rut = 0.0, berm = 0.0;'
+    + ' if (r < 0.62) { float len = 16.0 + 20.0 * kgH(vec2(c, 5.0)), sl = 0.16 + 0.3 * kgH(vec2(c, 9.0)), e = d - u * sl + 0.004 * u * u, a = abs(abs(e) - 0.78), on = smoothstep(0.0, 1.5, u) * (1.0 - smoothstep(len - 4.0, len, u)); rut = on * (1.0 - smoothstep(0.1, 0.2 + w, a)); berm = on * smoothstep(0.14, 0.24, a) * (1.0 - smoothstep(0.3, 0.46 + w, a)); }'
+    + ' k = mix(k, 0.66 + 0.1 * nB, rut) * (1.0 + 0.12 * berm); float ed = (1.0 - smoothstep(0.15, 1.5, d + 0.7 * (nA - 0.5)));'
+    + ' diffuseColor.rgb *= k * mix(vec3(1.0), vec3(0.76, 0.73, 0.68), ed * 0.75); }';
+  // its edge towards the grass and its ends: not a fade between two rows of corners (a straight smear) but broken up by noise, tufts and stones
+  // (the two noises RAKED has already: a noise more in every pixel of the bed cost NIZKA a twentieth of its frame)
+  const FRAY = ' float n = 0.62 * nA + 0.38 * nB; diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }';
+  // In winter the same bed under the few cm of snow of a Skåne winter (SMHI): the harrow's furrows and passes still show as a soft relief, the
+  // wind has blown it thin in long patches where the stones come through, the cars' ruts lie dark, and by the asphalt it is grey with dirt.
+  // It was a large white area with nothing on it
+  // Drawn once into the bed's own picture, which runs along it (its uv: runoffs), not worked out in every pixel: that cost NIZKA up to 7 % of its
+  // frame, and even two more reads of a ready picture 4 %; so it costs what plain snow does. snow: the snow's own picture (js/world-kagerod.js
+  // kgSnowPic, 8 m), its lumps and grain under it all. 0.8: room for the lighter ridges (put back by the material's colour, kgWinterAfter)
+  const PL = 276, PD = 21.6;   // the picture's metres along the track (six places of 46 m for a pair of ruts) and from the asphalt's edge
+  let snowed = null;
+  LK.snowedBed = (snow) => {
+    if (snowed) return snowed;
+    const W = 2048, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    for (let x = 0; x < W; x += 64) for (let y = 0; y < H; y += 96) g.drawImage(snow, x, y, 64, 96);
+    const img = g.getImageData(0, 0, W, H), px = img.data;
+    // value noise, n cells along the picture (seamless), f cells per metre across
+    const noise = (n, f, c) => (s, d) => { const x = s * n / PL, y = d * f, i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j), i0 = i % n + 1009 * c, i1 = (i + 1) % n + 1009 * c, a = hash(i0, j), b = hash(i0, j + 1); return (a + (hash(i1, j) - a) * u) * (1 - v) + (b + (hash(i1, j + 1) - b) * u) * v; };
+    const slow = noise(19, 0, 1), fine = noise(248, 0.7, 2), len = noise(83, 1.1, 3), shade = noise(17, 0.22, 4), big = noise(221, 0.8, 5), st1 = noise(856, 3.1, 6), st2 = noise(1380, 5, 7), th1 = noise(14, 0.3, 8), th2 = noise(83, 0.9, 9);
+    for (let x = 0; x < W; x++) {
+      const s = (x + 0.5) / W * PL, sw = 0.35 * (slow(s, 0) - 0.5), c = Math.floor(s / 46), u = s - c * 46 - 3, L = 16 + 20 * hash(c, 5), sl = 0.16 + 0.3 * hash(c, 9), on = c % 3 < 2 ? ss(0, 1.5, u) * (1 - ss(L - 4, L, u)) : 0;
+      for (let y = 0; y < H; y++) {
+        const d = (y + 0.5) / H * PD, dw = d + sw + 0.07 * (fine(s, d) - 0.5), pass = dw / 2.7, pe = Math.abs(pass + 0.5 - Math.floor(pass + 0.5) - 0.5) * 2.7;
+        const fur = Math.sin(dw * 18.48) * (0.15 + 0.85 * len(s, d)), a = Math.abs(Math.abs(d - u * sl + 0.004 * u * u) - 0.78), rut = on * (1 - ss(0.1, 0.23, a)), berm = on * ss(0.14, 0.24, a) * (1 - ss(0.3, 0.49, a));
+        const k = (0.95 + 0.1 * hash(Math.floor(pass), 3)) * (1 + 0.075 * fur) * (1 - 0.07 * (1 - ss(0.08, 0.23, pe))) * (0.9 + 0.2 * shade(s, d));
+        const ed = 1 - ss(0.15, 1.5, d + 0.7 * (big(s, d) - 0.5)), st = 0.55 * st1(s, d) + 0.45 * st2(s, d), thin = ss(0.5, 0.8, 0.7 * th1(s, d) + 0.3 * th2(s, d));
+        const bare = Math.min(0.8, thin * ss(0.42 - 0.12 * fur, 0.72, st) * 0.6 + rut * (0.35 + 0.4 * st) + ed * (0.15 + 0.45 * ss(0.35, 0.7, st))), q = 0.8 * (k + (0.92 - k) * rut) * (1 + 0.12 * berm), i = (y * W + x) * 4;
+        px[i] *= q * (1 - 0.44 * bare); px[i + 1] *= q * (1 - 0.47 * bare); px[i + 2] *= q * (1 - 0.51 * bare);
+      }
+    }
+    g.putImageData(img, 0, 0); snowed = new THREE.CanvasTexture(cv); snowed.wrapS = THREE.RepeatWrapping; snowed.flipY = false; return snowed;
+  };
+  function raked(mat) {
+    mat.onBeforeCompile = (sh) => {
+      const VAR = '\nvarying vec2 vKr; varying vec2 vKg;';
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kgr;' + VAR).replace('#include <project_vertex>', '#include <project_vertex>\nvKr = kgr; vKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + VAR + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + RAKED.slice(0, -2) + FRAY);
+    };
+    mat.customProgramCacheKey = () => 'kgrake4'; mat.extensions = Object.assign({}, mat.extensions, { derivatives: true });
+  }
   function runoffs({ root, tex, out }, patch, ease, st) {
     const T = A.T, N = T.n || T.px.length, old = root.children.filter(m => m.isMesh && m.material && m.material.map === tex.sand);
     if (!old.length) return;
     for (const m of old) { root.remove(m); m.geometry.dispose(); }
     const winter = !!LK.winter, map = winter ? tex.sand : gravelTex(); if (!winter && out && out.ownTex) out.ownTex.push(map);
-    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const U = winter ? 8 : 3.2, CH = 128, TINT = winter ? [0.84, 0.8, 0.7] : [1.08, 1.06, 1.01], w = T.def.halfWidth || T.w;
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); if (!winter) raked(mat);
+    const U = 3.2, CH = 128, TINT = winter ? [0.84, 0.84, 0.84] : [1.08, 1.06, 1.01], w = T.def.halfWidth || T.w;
     for (const side of [-1, 1]) {
       const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, kerb = i => T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70), to = new Float64Array(N).fill(1e9);   // (how far along to the bed's nearer end, m)
       for (let p = 0; p < 2; p++) for (let k = 0; k < N * 2; k++) { const i = p ? N - 1 - k % N : k % N, h = p ? (i + 1) % N : (i + N - 1) % N; to[i] = !flag[i] ? 0 : Math.min(to[i], to[h] + T.ds); }
       let rb = null, prev = null, pi = -1, c0 = -1;
       for (let k = 0; k <= N; k++) {
         const i = k % N; if (!flag[i]) { prev = null; continue; }
-        const c = Math.floor(i / CH); if (c !== c0 || !rb) { if (rb) put(rb); rb = new RB(true, true); c0 = c; if (prev) pi = rb.row(prev[0], prev[1], prev[2]); }
-        const a0 = w + (kerb(i) && kerb((i + 1) % N) && kerb((i + N - 1) % N) ? T.curbW : 0.05), a1 = Math.max(a0 + 0.6, bar[i] - 0.35), D = a1 - a0, row = [], cols = [], uvs = []; let d = 0;
+        const c = Math.floor(i / CH); if (c !== c0 || !rb) { if (rb) put(rb); rb = new RB(true, true); rb.kgr = []; c0 = c; if (prev) { pi = rb.row(prev[0], prev[1], prev[2]); rb.kgr.push(...prev[3]); } }
+        const a0 = w + (kerb(i) && kerb((i + 1) % N) && kerb((i + N - 1) % N) ? T.curbW : 0.05), a1 = Math.max(a0 + 0.6, bar[i] - 0.35), D = a1 - a0, row = [], cols = [], uvs = [], al2 = []; let d = 0;
         for (const [f, e, al] of [[0, 0, 1], [0.3, 0, 1], [0.6, 0, 1], [1, -1.5, 1], [1, -0.7, 0.8], [1, 0, 0]]) {
           d = Math.max(d, D * f + (f === 1 ? e - 0.9 * patch(i * T.ds * 3.1 + side * 700, 40) : 0)); const q = side * (a0 + d), x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q;
           const s = 0.93 + 0.14 * patch(x * 0.7, z * 0.7) + 0.08 * (patch(x * 2.3 + 60, z * 2.3) - 0.5), end = ease(to[i] - 0.35 * d - 2.6 * patch(x * 4, z * 4), 2.2);
-          row.push([x, T.hy[i] + 0.03, z]); cols.push([TINT[0] * s, TINT[1] * s, TINT[2] * s, al * end]); uvs.push([x / U, -z / U]);
+          row.push([x, T.hy[i] + 0.03, z]); cols.push([TINT[0] * s, TINT[1] * s, TINT[2] * s, al * end]); uvs.push([x / U, -z / U]); al2.push([k * T.ds + (side > 0 ? 0 : 4600), a0 - w + d]); if (winter) uvs[uvs.length - 1] = [al2[al2.length - 1][0] / PL, al2[al2.length - 1][1] / PD];   // (from the asphalt's edge, not the kerb's: the furrows run on past a kerb's end)
         }
-        if (side < 0) { row.reverse(); cols.reverse(); uvs.reverse(); }
-        const r = rb.row(row, cols, uvs); if (prev) rb.link(pi, r, 0, 5); prev = [row, cols, uvs]; pi = r;
+        if (side < 0) { al2.reverse(); row.reverse(); cols.reverse(); uvs.reverse(); }
+        const r = rb.row(row, cols, uvs); if (prev) rb.link(pi, r, 0, 5); const kr = al2.flat(); rb.kgr.push(...kr); prev = [row, cols, uvs, kr]; pi = r;
       }
       if (rb) put(rb);
     }
-    function put(rb) { if (rb.empty) return; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'runoff-gravel'; m.renderOrder = -1; root.add(m); st.runoff = (st.runoff || 0) + 1; }
+    function put(rb) { if (rb.empty) return; const g = rb.geometry(); if (winter) g.attributes.color.noSeason = true; else g.setAttribute('kgr', new THREE.Float32BufferAttribute(rb.kgr, 2));   // (winter: grey already. Render.js's season whitened only the points under a threshold of lightness: a few left alone glowed as a pale blue spot in the snow)
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'runoff-gravel'; m.renderOrder = -1; root.add(m); st.runoff = (st.runoff || 0) + 1; }
   }
 })();

@@ -1,9 +1,11 @@
-// Umazane gume (the user's, 23. 12. 2026, »oprijem B, malce«): a car that comes back onto the road from grass or sand holds a little less
-// for at most 150 m, and the grip comes back evenly (js/core.js, dirtGrip). On the flat plane of tests/lib/handling.js, in the Nova physics:
-// 100-0 km/h right after the grass in ~25.2 m instead of 23.9 m, a corner a few metres wider at most; without grass or sand not one bit of
-// the run differs from a car that cannot take any earth on. The cs physics has none of it: the same stop and corner, bit for bit.
+// Umazane gume (the user's, 23. 12. 2026, »oprijem B, malce«; 29. 12. 2026: 30 m instead of 150 m): a car that comes back onto the road from
+// grass or sand holds a little less (6.3 % at most) for as long as it leaves a track of earth behind it, at most 30 m, and the grip comes
+// back evenly, without a jump (js/core.js, DIRT, dirtGrip; the track: js/render.js, MUD). On the flat plane of tests/lib/handling.js, in the
+// Nova physics: 100-0 km/h right after the grass in ~24.7 m instead of 23.9 m, a corner a metre wider at most; without grass or sand not one
+// bit of the run differs from a car that cannot take any earth on. The cs physics has none of it: the same stop and corner, bit for bit.
 //   node tests/umazane-gume.test.js
 'use strict';
+const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const C = loadCore(), DT = 1 / 120;
 let bad = 0, n = 0;
@@ -18,17 +20,25 @@ const dist = (c, x, z) => Math.hypot(c.x - x, c.z - z);
   const stop = (id, k) => { H.wear(dirty(k)); const c = H.mkCar(id, { v: 100 }); for (let i = 0; i < 1200 && c._v > 0.05; i++) H.step(c, { brk: 1 }); H.wear(); return dist(c, 0, 0); };
   const bend = (id, k) => { H.wear(dirty(k)); const c = H.mkCar(id, { v: 100 }); for (let i = 0; i < 1800 && Math.abs(Math.atan2(c.vz, c.vx)) < Math.PI / 2; i++) H.step(c, { st: 1, thr: 'hold' }); H.wear(); return c.x; };
   const a = stop(CAR, 0), b = stop(CAR, 1);
-  check(`${phys}: zaustavitev s 100 km/h po travi ~25,2 m namesto 23,9 m`, Math.abs(a - 23.9) < 0.25 && Math.abs(b - 25.2) < 0.25, `${f(a)} -> ${f(b)} m`);
-  for (const id of ['rally', 'jastreb']) { const p = stop(id, 1) / stop(id, 0); check(`${phys}: ${id}, zavorna pot daljša za 4-7 %`, p > 1.04 && p < 1.07, f(p, 3)); }
+  check(`${phys}: zaustavitev s 100 km/h po travi ~24,7 m namesto 23,9 m`, Math.abs(a - 23.9) < 0.25 && Math.abs(b - 24.7) < 0.25, `${f(a)} -> ${f(b)} m`);
+  for (const id of ['rally', 'jastreb']) { const p = stop(id, 1) / stop(id, 0); check(`${phys}: ${id}, zavorna pot daljša za 2-4,5 %`, p > 1.02 && p < 1.045, f(p, 3)); }
   const w = bend(CAR, 1) - bend(CAR, 0);
-  check(`${phys}: ovinek pri 100 km/h malo širši (1,5-4 m)`, w > 1.5 && w < 4, `+${f(w)} m`);
+  check(`${phys}: ovinek pri 100 km/h komaj širši (0,3-1,5 m)`, w > 0.3 && w < 1.5, `+${f(w)} m`);
+  // the most it takes is 6.3 % of the grip: tyres held dirty all the way (the number reads 1 and cannot be written down) stop in at most 1 / (1 - 0.063) of the way
+  { H.wear((c) => Object.defineProperty(c, 'dg', { value: { get k() { return 1; }, set k(v) { } } })); const c = H.mkCar(CAR, { v: 100 }); for (let i = 0; i < 1200 && c._v > 0.05; i++) H.step(c, { brk: 1 }); H.wear();
+    const p = dist(c, 0, 0) / a; check(`${phys}: največja izguba oprijema ostane 6,3 %`, C.DIRT.k === 0.063 && p > 1.05 && p < 1 / (1 - 0.063), `ves čas umazane: zavorna pot × ${f(p, 3)}`); }
 
-  // the earth: taken on over 10 m of grass (2) or sand (3), then off evenly, gone by 150 m
+  // the earth: taken on over 10 m of grass (2) or sand (3), then off evenly over 30 m of road: half of it left after 15 m, every step takes only the share
+  // of its own metres (no jump, at the end neither), nothing from 30 m on
   for (const sf of [2, 3]) {
     const c = H.mkCar(CAR, { v: 80 }); H.surf(sf); let x0 = c.x; while (c.x - x0 < 12) H.step(c, { thr: 'hold' });
-    const on = c.dg.k; H.surf(0); x0 = c.x; let half = null, mono = true, last = on;
-    while (c.x - x0 < 152) { H.step(c, { thr: 'hold' }); if (c.dg.k > last) mono = false; last = c.dg.k; if (half == null && c.x - x0 >= 75) half = c.dg.k; }
-    check(`${phys}: podlaga ${sf}: umazane po 12 m, na pol po 75 m, čiste po 150 m`, on === 1 && Math.abs(half - 0.5) < 0.02 && mono && c.dg.k === 0, `${f(on)}, ${f(half)}, ${f(c.dg.k)}`);
+    const on = c.dg.k; H.surf(0); x0 = c.x; let half = null, clean = null, odd = 0, last = on;
+    while (c.x - x0 < 40) {
+      const x = c.x; H.step(c, { thr: 'hold' }); const k = c.dg.k; odd = Math.max(odd, Math.abs(last - k - Math.min(last, (c.x - x) / 30))); last = k;
+      if (half == null && c.x - x0 >= 15) half = k; if (clean == null && k === 0) clean = c.x - x0;
+    }
+    check(`${phys}: podlaga ${sf}: umazane po 12 m, na pol po 15 m, čiste po 30 m`, on === 1 && Math.abs(half - 0.5) < 0.02 && Math.abs(clean - 30) < 0.5 && last === 0, `${f(on)}, ${f(half)}, čiste po ${f(clean)} m`);
+    check(`${phys}: podlaga ${sf}: oprijem se vrača enakomerno, brez skoka`, odd < 1e-4, `odmik na korak do ${odd.toExponential(1)}`);
   }
   { const c = H.mkCar(CAR, { v: 80 }); for (const sf of [0, 1, 4, 5, 6, 7, 8]) { H.surf(sf); for (let i = 0; i < 60; i++) H.step(c, { thr: 'hold', st: 0.2 }); }
     check(`${phys}: asfalt, robnik, tlak, makadam, luža in kocke gum ne umažejo`, c.dg.k === 0); }
@@ -41,6 +51,9 @@ const dist = (c, x, z) => Math.hypot(c.x - x, c.z - z);
       H.surf(0); return new Float64Array(out); };
     const p = run(false), q = run(true); check(`${phys}: brez trave in peska vožnja bitno enaka`, Buffer.from(p.buffer).equals(Buffer.from(q.buffer)), `${p.length} števil`); }
 }
+// the track of earth behind the car (both physics) is taken on and lost over the very same metres: js/render.js has no numbers of its own
+{ const m = /const MUD = \{ on: ([\w.]+), off: ([\w.]+),/.exec(fs.readFileSync(path.join(__dirname, '../js/render.js'), 'utf8')) || [];
+  check('sled za avtom in oprijem: iste dolžine (10 m, 30 m)', m[1] === 'Core.DIRT.on' && m[2] === 'Core.DIRT.off' && C.DIRT.on === 10 && C.DIRT.off === 30, `${m[1]} ${C.DIRT.on} m, ${m[2]} ${C.DIRT.off} m`); }
 // cs (Klasična): grass and sand leave nothing on its tyres, and it does not even read them
 { const H = require('./lib/handling.js')(C, 'cs');
   const run = (k, o) => { const c = H.mkCar('kaze', { v: 100 }), out = []; c.dg.k = k; for (let i = 0; i < 600 && c._v !== 0 && !(i && c._v < 0.05); i++) { H.step(c, o); out.push(c.x, c.z, c.h, c.vx, c.vz, c.w); } return { c, out: Buffer.from(new Float64Array(out).buffer) }; };

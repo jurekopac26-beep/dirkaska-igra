@@ -15,7 +15,7 @@
    }
   },
   "bathurst/demo/cs": {
-   "digest": "76038ee177f9add8b624c0fb",
+   "digest": "b0671fd27802e3b4b2bdf373",
    "lead": 2620.5,
    "car0": [
     -1070.41,
@@ -29,7 +29,7 @@
    }
   },
   "bathurst/upg/cs": {
-   "digest": "d0323f54982fdee00bafef68",
+   "digest": "a7e48e6b5fb6cc50264b955f",
    "lead": 2663.3,
    "car0": [
     -1048.62,
@@ -85,11 +85,11 @@
    }
   },
   "bathurst/car/cs": {
-   "digest": "f7a4312ec6f03fedc2162ae3",
+   "digest": "48e67dcd409b644f562216a3",
    "lead": 9968.2,
    "car0": [
-    -955.76,
-    1780.03
+    -981.92,
+    1744.84
    ],
    "cover": {
     "dmg": 0.57,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "413ef456fb4606bb07c156be"
+   "digest": "aee130cd0bae4de57ebd39d5"
   },
   "bathurst/cs/formula": {
    "finished": 13,
@@ -138,49 +138,57 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d64ed36dea52d3384879d0fa"
+   "digest": "05a95040b135cd2899be8078"
   },
   "bathurst/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 283.02,
+   "winner": 283.08,
    "spins": 0,
    "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "8cd25d703691a4fa39dd5a36"
+   "digest": "c30b89d341c2323eb09e8aeb"
   }
  },
  "world": {
   "bathurst": {
-   "meshes": 1112,
-   "verts": 1656297,
-   "instances": 8677,
+   "meshes": 1280,
+   "verts": 1419556,
+   "instances": 8907,
    "props": 103,
-   "crowd": 147,
-   "world": "7cc8c16d",
+   "crowd": 140,
+   "world": "5474c0a9",
    "propsHash": "132d2f21",
    "floor": "7d33a137/12404",
    "groups": {
-    "-:MeshLambertMaterial": "bf389958",
-    "osmFences:MeshLambertMaterial": "4971274c",
-    "rob:MeshLambertMaterial": "a2b73828",
-    "crowd:MeshLambertMaterial": "408185ca",
+    "-:MeshLambertMaterial": "8bca4a7e",
+    "osmFences:MeshLambertMaterial": "6ee365ad",
+    "bt-mreza:MeshLambertMaterial": "91abe4bc",
+    "bt-brv:MeshLambertMaterial": "eb6d6312",
+    "bt-streha:MeshLambertMaterial": "8ba59ed8",
+    "bt-hise:MeshLambertMaterial": "81d1f627",
+    "poti:MeshLambertMaterial": "df8ac86b",
+    "btPrah:MeshLambertMaterial": "449758cf",
+    "rob:MeshLambertMaterial": "81196dee",
+    "btObcestje:MeshLambertMaterial": "3e13c54c",
+    "btPesekCel:MeshLambertMaterial": "2d7e7ab9",
+    "crowd:MeshLambertMaterial": "28371cc3",
     "smoke:ShaderMaterial": "8e91b43",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "-:MeshBasicMaterial": "8ac5fd28",
-    "flags:MeshLambertMaterial": "31d51abb",
-    "ao:MeshBasicMaterial": "28a128c7",
+    "flags:MeshLambertMaterial": "a86546f6",
+    "ao:MeshBasicMaterial": "af920f8e",
     "roadwear:MeshLambertMaterial": "d6f4ca62",
     "worn:MeshLambertMaterial": "c284c641",
     "brakeBoards:MeshLambertMaterial": "ce614036",
-    "life:MeshLambertMaterial": "82a16a52",
+    "life:MeshLambertMaterial": "c29d63bd",
     "sceneThings:MeshLambertMaterial": "a8ebe1c9",
     "sceneLamps:MeshBasicMaterial": "d3425fd2",
-    "people:MeshLambertMaterial": "5549f68e",
+    "people:MeshLambertMaterial": "44abd9ce",
     "sceneSmoke:MeshLambertMaterial": "eb0ab87a",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "dc3fa959",
+    "standSteps:MeshLambertMaterial": "93266dbf",
     "zaslon-okvir:MeshLambertMaterial": "112ad926",
     "zaslon-slika:MeshBasicMaterial": "4a81c771"
    }

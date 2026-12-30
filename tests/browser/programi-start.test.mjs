@@ -1,13 +1,13 @@
 // Zatikanje na startu (docs/zatikanje-start.md): od zelene luči do cilja se število programov senčilnikov (renderer.info.programs) ne spremeni:
-// nov senčilnik sredi dirke = prevajanje = zatikanje. Jezero, Toskana in Spa; povprečje: igra v pavzi, korak za korakom, vsaka sličica narisana.
+// nov senčilnik sredi dirke = prevajanje = zatikanje. Testna proga, Toskana in Spa; povprečje: igra v pavzi, korak za korakom, vsaka sličica narisana.
 //   node tests/browser/programi-start.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('programi senčilnikov med dirko');
 const srv = await serve();
 const browser = await launch();
 try {
-  for (const id of ['jezero', 'toskana', 'spa']) {
+  for (const id of [PROGA, 'toskana', 'spa']) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', rivals: 8, track: id }, { width: 480, height: 270 }, { seed: 12345 });
     try {
       await startTrack(page, id);

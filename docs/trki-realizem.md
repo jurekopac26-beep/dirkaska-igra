@@ -3628,9 +3628,9 @@ Ločen majhen popravek iz `511a66f46`, samo trki Realistična. Prej je reševanj
 
 - **Prosto običajno mesto ostane do bita isto.** V Novi prosto pomeni 0,3 m prostora in sekundo miru (rešeni avto spelje, drugi vozijo naprej), v Klasični samo, da ga ta hip nihče ne zaseda (Klasična brez dotika je zato enaka).
 - **Zasedeno:** najbližje prosto mesto ob njem na asfaltu (po 0,5 m), sicer enako do 30 m nazaj (po 2 m). Nikoli naprej, nikoli čez črto ali pod začetek odprte ceste. Če sekunde miru ni nikjer, zadošča pol sekunde, nato samo prostor; če ni niti prostora, ostane kot prej.
-- **Štejejo** avti in prikolice, promet, policija in varnostni avto; avto na nadvozu, avto, ki pada čez rob, in privid v boksih ne. Tramvaja v jedru na `main` ni; ko pride, se doda na isti seznam v `_prPlace`.
+- **Štejejo** avti in prikolice, promet, policija in varnostni avto; avto na nadvozu, avto, ki pada čez rob, in privid v boksih ne. Tramvaj je med vozili prometa na istem seznamu; mesto pred njim ali za njim izbere `aside` v `js/tramvaj.js`.
 - **Prevožena pot** na novem mestu nikoli ne zraste: metri nazaj so izgubljeni. Na običajnem mestu ostane dosedanje zaokroževanje na točko ceste (v 79 reševanjih enkrat +0,1 m).
-- Različice trkov 1–5, vožnja brez različice in splet so enaki; avto nima nobenega novega polja, naključja ni. Izbira traja največ 5,6 ms, samo ob reševanju.
+- Različice trkov 1–5 in vožnja brez različice so enake; na spletu velja isto pravilo, kadar vsi telefoni vozijo različico 6. Avto nima nobenega novega polja, naključja ni. Izbira traja do 9 ms pri 22 avtih in do 19 ms pri 100 avtih, samo ob reševanju.
 
 | 90 voženj v Novi, ista semena (60 dirk po 120 s, 15 cest s prometom in 15 s policijo po 90 s) | prej | zdaj |
 |---|---|---|

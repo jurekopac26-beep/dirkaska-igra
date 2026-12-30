@@ -37,6 +37,8 @@ try {
   T.check('summit: one stone tower, its 9 steps, one flagpole', s.towers === 1 && s.steps === 9 && s.flag === 1, `towers ${s.towers}, steps ${s.steps}, flag ${s.flag}`);
   T.check('places: 6 cannons (2 on the summit, 4 in the battery), 2 memorial stones, the spring by the road', s.cannons === 6 && s.memorials === 2 && s.spring === 1,
     `cannons ${s.cannons}, memorials ${s.memorials}, spring ${s.spring}`);
+  T.check('paths (OpenStreetMap): the trodden paths over the pass and the ridge, the long stairs, one map board, one guidepost', s.poti > 700 && s.stopnice > 40 && Array.isArray(s.tabla) && s.kazipot === 1,
+    `paths ${Math.round(s.poti)} m, built steps ${s.stopnice}, board ${s.tabla}, guidepost ${s.kazipot}`);
   T.check('cost: the frame at the start under ~300 draw calls', r.start.calls > 0 && r.start.calls <= 300, `${r.start.calls} calls, ${r.start.tris} triangles`);
   T.check('cost: the frame at the start under ~900 thousand vertices', r.start.verts > 0 && r.start.verts <= 900e3, `${Math.round(r.start.verts / 1000)} thousand vertices`);
   T.check('cost: the frame by the finish under ~300 draw calls', r.finish.calls > 0 && r.finish.calls <= 300, `${r.finish.calls} calls, ${r.finish.tris} triangles`);

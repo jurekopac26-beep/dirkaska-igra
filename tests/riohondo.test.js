@@ -166,6 +166,17 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   const dn = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-riohondo-dan.js'), 'utf8'), s7 = /const sonce = (\(c\) => \{.*\});\n/.exec(dn), sonce = s7 ? eval(s7[1]) : (c) => c, red = sonce([0.85, 0.15, 0.16]), wh = sonce([0.94, 0.94, 0.92]);
   check('the last look: cracks and tyre marks on the asphalt fade out at both ends, patches are a third paler, the rest is left alone; the camp\'s red faded but still red, white as it was',
     r6.razpoke === 3 && r6.sledi === 3 && r6.krpe === 2 && a6 === '0,0.5,0,0,0.5,0,0.33,0.33,0.5' && n6.A[0] === 0.5 && /const oz = oznake\(o\.root\)/.test(rs) && red[0] < 0.8 && red[0] > 2 * red[1] && wh.every((v, k) => Math.abs(v - [0.94, 0.94, 0.92][k]) < 0.02) && /LK\.sonce\(c\)/.test(rs), `${a6}; red ${red.map(v => v.toFixed(2))}`);
+  // round 8 (28. 12.): the shared bare verge off (it took the blue and white kerbs for ground), the plain's grass in blades that are no ground to the wheels, the sand its own and dark when wet
+  const s8 = (/\n  function bilke\([\s\S]*?\n  \}\n/.exec(rs) || [''])[0], b8 = [], UP = [0, 1, 0];
+  if (s8) new Function('UP', s8 + 'return bilke;')(UP)({ triON: (...q) => b8.push(q) }, 100, 5, -40, 0.5, 0.8, 7, [0.3, 0.3, 0.2], [0.8, 0.7, 0.5], () => 0.5);
+  const lean = b8.every(q => Math.hypot(q[2][0] - 100, q[2][2] + 40) > Math.hypot((q[0][0] + q[1][0]) / 2 - 100, (q[0][2] + q[1][2]) / 2 + 40) && q[2][1] > 5.4 && q[2][1] < 6 && q[0][1] === 5), foots = b8.every(q => q[3] === UP && q[7][0] < q[9][0]);
+  check('round 8: no shared bare verge over the kerbs, their ends run in to the road; tufts of blades leaning outwards, darker at the foot, never ground to the wheels; the run-offs\' own sand is dark when wet, the tyre walls in stacks; the vans in paints of their own',
+    def.prehod === 0 && /robKonec: 3\b/.test(wr) && /LK\.robBt3 = true/.test(rs) && b8.length === 7 && lean && foots && /m\.userData\.noVz = true/.test(rs) && /M\.map = pesekTex\(\); M\.userData\.wet = true/.test(rs) && /M\.map = gumeTex\(\)/.test(rs) && /st\.travnik = travnik\(o, T, soft\)/.test(rs) && (/const LAK = (\[\[.*\]\]);/.exec(dn) || [0, '[]'])[1].split('],').length >= 6, `${b8.length} blades`);
+  // round 9 (29. 12.): the road's shader softened on this track alone; the texts it changes must stand in the shared files, once each, or the softening would fail without a word
+  const J = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), rc = J('render-cesta.js'), wc = J('world-cesta.js'), s9 = /const MEHKO = (\[[\s\S]*?\n  \]);/.exec(rs), M9 = s9 ? eval(s9[1]) : [];
+  const once = (t, v) => t.split(v).length === 2;
+  check('round 9: the puddles\' dark rim, the repairs\' bitumen edge and their own dark softened: the texts are in the shared shaders, the road\'s step comes after the shared wear',
+    M9.length === 3 && M9[0][0] === '0.42 * cqE )' && (once(rc, M9[0][0]) || /'0\.42'\) \+ ' \* cqE \)/.test(rc)) && once(wc, M9[1][0]) && once(wc, M9[2][0]) && M9.every(([a, b]) => a !== b) && /const r = F0\.apply\(this, arguments\); if \(!T \|\| !T\.def \|\| T\.def\.id !== 'riohondo'/.test(rs));
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

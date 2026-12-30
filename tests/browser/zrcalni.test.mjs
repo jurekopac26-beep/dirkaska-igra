@@ -5,6 +5,7 @@
 // them (ch 9) and draws its second tank (v.tlG2) on the dolly's fifth wheel at its angle; the menu's yard draws the train inside the car's
 // button. On a real track (Bathurst).
 //   node tests/browser/zrcalni.test.mjs
+// @run 110 s
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('ZRCALNI VLAK: the chase camera, the replay, the ghost, the menu');
@@ -115,7 +116,7 @@ try {
 
   // 4. the menu's yard (js/menu-car.js): the rig drawn inside the car's button, on its side and upright, a few draws, light
   for (const [w, h] of [[844, 390], [390, 844]]) {
-    const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'bathurst', lastTrack: 'bathurst' }, { width: w, height: h }, { menu: true });
+    const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, track: 'bathurst' }, { width: w, height: h }, { menu: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'zrcalni'); });
     await page.click('[data-act="single"]');   // (Single race: straight to Circuit race's tracks; the modes behind NEUPORABNO since 14. 12. 2026)

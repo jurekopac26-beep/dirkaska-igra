@@ -87,7 +87,7 @@ const Render = (function () {
   function rearWheel(g, w, fn) { const a = g.P.length / 3; fn(); (g.wr || (g.wr = [])).push(Object.assign(w, { a, b: g.P.length / 3 })); }
   // an exhaust drawn in the body: the geometry's userData.ex keeps where its triangles are ([a, b]: its vertices), so the garage's arm can draw it out
   function exIn(g, fn) { const a = g.P.length / 3; fn(); (g.ex || (g.ex = [])).push([a, g.P.length / 3]); }
-  const withWr = (g) => { const geo = g.geometry(); if (g.wr) geo.userData.wr = g.wr; if (g.ex) geo.userData.ex = g.ex; return geo; };
+  const withWr = (g) => { const geo = g.geometry(); if (g.wr) geo.userData.wr = g.wr; if (g.ex) geo.userData.ex = g.ex; if (g.hood) geo.userData.hood = g.hood; return geo; };
 
   // (band: the compound's band on the sidewalls (tyreBand), the outer one only for a wheel in the body (cz off the car's middle), else both)
   function wheelInto(g, cx, cy, cz, r, wd, tire, rim, band) {
@@ -235,7 +235,7 @@ const Render = (function () {
     if (!bare) topD([[1.86, 0.50], [1.86, 0.74], [0.76, 0.40], [0.76, 0.18]], B);
     if (!bare) topD([[1.86, -0.50], [1.86, -0.74], [0.76, -0.40], [0.76, -0.18]], B);
     if (!hood) topD([[1.28, -0.24], [1.28, 0.24], [1.02, 0.24], [1.02, -0.24]], K);
-    else rallyHood(g, secs, sx, sz, hood, carHi, W, bare ? 0 : 0.014);   // (a painted one's vents, stripe and pins just over the stripes' decals)
+    else { const a = g.P.length / 3; rallyHood(g, secs, sx, sz, hood, carHi, W, bare ? 0 : 0.014); g.hood = [a, g.P.length / 3]; }   // (a painted one's vents, stripe and pins just over the stripes' decals)
     // roof: blue band at the back and diagonal side flashes
     topD([[-1.44, -0.62], [-1.44, 0.62], [-0.98, 0.62], [-0.98, -0.62]], B);
     topD([[0.30, 0.44], [0.30, 0.62], [-0.30, 0.62], [-0.05, 0.44]], B);
@@ -1702,7 +1702,7 @@ const Render = (function () {
     const one = (zc, outer) => {   // one wheel centred at z = zc; outer: the face that shows (its rim's detail), else a plain twin tyre behind it
       const h = wd / 2, zo = zc + h, zi = zc - h, rr = r * rimK, knob = st === 'knob' || st === 'monster' || !!W.knob, full = hi && outer, out = [0, 0, zc - 5], inn = [0, 0, zc + 5];
       const band = (a0, a1) => { if (!W.band || !outer) return; const b0 = W.bandR ? W.bandR[0] : 0.84, b1 = W.bandR ? W.bandR[1] : 0.88; g.quadO(p(a0, zo + 0.0015, r * b1), p(a0, zo + 0.0015, r * b0), p(a1, zo + 0.0015, r * b0), p(a1, zo + 0.0015, r * b1), W.band, out); };   // (the garage's tyres, DELI.tyreLook: a band round the outer wall)
-      const sh = full && !knob ? r * 0.045 : 0, dish = st === 'deep' || W.deep ? 0.07 : st === 'truck' ? 0.06 : st === 'slick' || st === 'kart' ? 0.035 : 0.024, zd = zo - dish;
+      const sh = full && !knob ? r * 0.045 : 0, dish = Math.min(W.flat ? W.flat[rear ? 1 : 0] : 9, st === 'deep' || W.deep ? 0.07 : st === 'truck' ? 0.06 : st === 'slick' || st === 'kart' ? 0.035 : 0.024), zd = zo - dish;   // (W.flat: an old body's side stands in front of a deeper dish, js/deli/stara.js)
       const zf = (q) => full ? zd : zd + (zo - zd) * Math.min(1, q / (rr * 1.06));   // (the face at radius q: the flat dish (hi), a rival's shallow cone (lo))
       const round = full && !knob && N > S, LIP = W.lip || (st === 'deep' ? [0.88, 0.89, 0.92] : RIM);   // round: the tyre's outside and the rim's lip in N segments (below)
       for (let i = 0; i < S; i++) {
@@ -1749,7 +1749,7 @@ const Render = (function () {
       if (tb != null && !round) { const rb = st === 'retro' ? r * 0.82 : rr * 1.06, ro = sh ? r * 0.955 : knob ? r * 0.93 : r; bandInto(g, 0, 0, zo, 1, rb + (ro - rb) * 0.3, rb + (ro - rb) * 0.78, S, tb); }   // (on the black of the wall: a white wall's outside it; the round tyre's: its shoulder, above)
       // (a detail at radius q, height z: a rival's lies just over its cone, never under it)
       const L = (q, z) => full || z >= zo ? z : Math.max(z, zf(q) + 0.004);
-      const top = full ? zo + 0.002 : zo + 0.006, spokeQ = (a, w, r0, r1, col, z0, z1) => { const c = Math.cos(a), s = Math.sin(a), ox = -s * w, oy = c * w; z0 = L(r0, z0); z1 = L(r1, z1);
+      const top = Math.max(full ? zo + 0.002 : zo + 0.006, W.flat ? zd + 0.018 : -9), spokeQ = (a, w, r0, r1, col, z0, z1) => { const c = Math.cos(a), s = Math.sin(a), ox = -s * w, oy = c * w; z0 = L(r0, z0); z1 = L(r1, z1);
         g.quadO([c * r0 + ox, s * r0 + oy, z0], [c * r1 + ox, s * r1 + oy, z1], [c * r1 - ox, s * r1 - oy, z1], [c * r0 - ox, s * r0 - oy, z0], col, [0, 0, zc - 5]); };
       const capF = (rc, n, col, z, dome) => { z = L(rc, z); for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; g.triO([0, 0, z + (dome || 0)], p(a0, z, rc), p(a1, z, rc), col, [0, 0, zc - 5]); } };
       const r1 = full ? rr * 0.92 : rr * 0.95, z0 = zd + 0.01;   // (the spokes rise from the recessed hub to the rim)
@@ -1798,8 +1798,8 @@ const Render = (function () {
   // ---- K: the toolkit the look's build(K) draws with (the KIT API v1 above) ----
   function kitMakeK(kx) {
     const M = kx.M, sx = kx.sx, sz = kx.sz, g = kx.g, W = kx.wheels, body = kx.body, open = body.eye.style !== 'closed';
-    const K = { M, def: M.def, look: kx.look, body, g, sx, sz, fx: M.a / sx, rx: -M.b / sx, rw: M.rw, hw: (M.wid / 2 - body.wz) / sz, wheels: W, parts: Object.keys(kx.PT).filter(k => kx.PT[k].wh == null) };
-    K.arches = [M.a, -M.b].concat(W.xm != null ? [W.xm] : []).map(x => { const s = kitSecAt(kx.S, x), r = M.rw + W.gap, dy = s.yb + s.tk - M.rw, half = dy >= r ? 0 : dy > 0 ? Math.sqrt(r * r - dy * dy) : r; return { x: x / sx, r, y: M.rw, half: half / sx }; });   // (the openings the main loft cuts: x, its half length, the circle; [2]: wheels.mid's)
+    const K = { M, def: M.def, look: kx.look, body, g, sx, sz, fx: (body.axles ? body.axles[0] : M.a) / sx, rx: (body.axles ? body.axles[1] : -M.b) / sx, rw: M.rw, hw: (M.wid / 2 - body.wz) / sz, wheels: W, parts: Object.keys(kx.PT).filter(k => kx.PT[k].wh == null) };
+    K.arches = (body.axles || [M.a, -M.b]).concat(W.xm != null ? [W.xm] : []).map(x => { const s = kitSecAt(kx.S, x), r = M.rw + W.gap, dy = s.yb + s.tk - M.rw, half = dy >= r ? 0 : dy > 0 ? Math.sqrt(r * r - dy * dy) : r; return { x: x / sx, r, y: M.rw, half: half / sx }; });   // (the openings the main loft cuts: x, its half length, the circle; [2]: wheels.mid's)
     K.paint = kitTagged('p', 1); K.strp = kitTagged('s', 1);
     K.dark = [0.17, 0.17, 0.18]; K.black = [0.02, 0.02, 0.022]; K.chrome = [0.8, 0.81, 0.84]; K.GLASS = GLASS; K.lampHead = [1, 0.97, 0.86]; K.lampTail = [0.55, 0.05, 0.04]; K.lining = KIT_LINE;
     K.rgb = (hex) => colArr(hex);
@@ -2421,22 +2421,25 @@ const Render = (function () {
   }
   // ---- an old body's garage parts (K110: FORMULA ORKAN, TAIFUN LM, SAMUM 4x4; no kit, js/deli/stara.js gives each its mounts) ----
   // The parts are the kit's own builders (DELI.build) run on a ghost: a look whose main loft (the old body's outline: BODIES' sections, or mounts.lupina.secs, metres) is built and thrown away, so K.topY, K.mainDecal and the arches answer as on a kit car;
-  // only what K.deli drew is kept (geo.userData.deli). The garage alone draws them (js/garage3d.js, makeCar: one mesh over the body, a
-  // second for tail lamps); the race draws the old body as ever. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
-  // the caller draws itself (the garage's bonnet on the body's own top): fitted for the others (K.fitted), not drawn here)
-  const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map();
+  // only what K.deli drew is kept (geo.userData.deli). The garage draws them as one mesh over the body, a second for tail lamps
+  // (js/garage3d.js, makeCar); the race, the menu and the pictures as one body with the old one (oldBody, below), so a part looks the same
+  // everywhere. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts the caller draws itself (the
+  // garage's bonnet on the body's own top): fitted for the others (K.fitted), not drawn here)
+  // OLD_LOOK: no shape on the body: the wheels' (oldRims) and the paint's, the glass's and the underglow's (DELI.dress)
+  const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map(), OLD_LOOK = ['platisca', 'gume', 'zavore', 'matice', 'barva', 'zatemnitev', 'luc_pod_avtom'];
   const oldDeliSecs = (M) => { const L = M.def.mounts.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
   const oldDeliHas = (M) => !!(M && !M.kit && M.def && M.def.mounts && M.def.mounts.lupina && oldDeliSecs(M));
   function oldDeliEntry(M, deli, lo, own) {
     if (!oldDeliHas(M) || typeof DELI === 'undefined') return null;
     const cl = DELI.clean(deli, M), dk = DELI.key(cl, M); if (!dk || !Object.keys(cl).some(id => !own || own.indexOf(id) < 0)) return null;
     const key = M.id + '|' + dk + (lo ? '|n' : '') + (own && own.length ? '|-' + own.join('.') : ''); let E = oldDeliCache.get(key); if (E !== undefined) { oldDeliCache.delete(key); oldDeliCache.set(key, E); return E; }
-    const L = M.def.mounts.lupina, secs = oldDeliSecs(M);
-    const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, wz: L.wz != null ? L.wz : 0.1, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
-      wheels: Object.assign({ style: 'std', arch: false }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
+    const L = M.def.mounts.lupina, secs = oldDeliSecs(M), H = oldHub(M);
+    const look = { ghost: true, body: { len: M.len, wid: M.wid, secs, axles: [H.fx, H.rx], wz: L.wz != null ? L.wz : M.wid / 2 - H.fz, eye: { x: 0, y: 1, style: 'closed' }, decalX: 0, decalY: 1, crush: { x0: 0, x1: 0, z: 0 }, lamps: [[1, 0.6, 0.5], [-1, 0.6, 0.5]], engine: [0, 0.5] },
+      wheels: Object.assign({ style: 'std', arch: false, w: H.fw, wR: H.rw, zR: H.rz - H.fz }, L.wheels || {}), regions: 'none', budget: { outer: 99999, inner: 99999 }, budgetHi: { outer: 99999, inner: 99999 },
       build(K) {
         K.loft(secs, (k, e, kind) => kind === 'gf' || kind === 'gr' ? K.GLASS : K.dark, { arches: false });
-        for (const id in K.fitted) { if (own && own.indexOf(id) >= 0) continue; if (OLD_HIDDEN.indexOf(id) >= 0) K.part('body', () => K.deli(id, () => { }), { inner: true }); else K.deli(id, () => { }); }
+        for (const id in K.fitted) { if (own && own.indexOf(id) >= 0 || OLD_LOOK.indexOf(id) >= 0 || (M.def.mounts[id] || {}).own) continue;   // (own: drawn in the old body itself, the rally car's bonnet, oldHood)
+          if (OLD_HIDDEN.indexOf(id) >= 0) K.part('body', () => K.deli(id, () => { }), { inner: true }); else K.deli(id, () => { }); }
       } };
     E = null;
     try { const r = kitBuild(M, look, false, !lo, cl), U = r.geo.userData, D = U.deli || {}, ids = Object.keys(D), tl = r.tail.userData;
@@ -2454,24 +2457,223 @@ const Render = (function () {
     for (const at of ['position', 'normal', 'color']) { const A = g.attributes[at], s = A.itemSize, arr = new Float32Array(N * s); let k = 0;
       for (const [a, b] of keep) { arr.set(A.array.subarray(a * s, b * s), k); k += (b - a) * s; }
       out.setAttribute(at, new THREE.BufferAttribute(arr, s)); }
+    // (its paint and stripe vertices, as a kit body's, and where the finish goes (aDl, js/deli/barve.js): the paint 1, the stripes 0.66)
+    const U = E.geo.userData, at = new Int32Array(U.N || E.geo.attributes.position.count).fill(-1), L = { paint: { i: [], k: [] }, strp: { i: [], k: [] } }, al = new Float32Array(N); let k = 0;
+    for (const [a, b] of keep) for (let i = a; i < b; i++) at[i] = k++;
+    for (const q of ['paint', 'strp']) for (let j = 0; j < U[q].i.length; j++) { const i = at[U[q].i[j]]; if (i >= 0) { L[q].i.push(i); L[q].k.push(U[q].k[j]); al[i] = q === 'paint' ? 1 : 0.66; } }
+    out.setAttribute('aDl', new THREE.BufferAttribute(al, 1)); Object.assign(out.userData, L);
     g.dispose(); out.computeBoundingSphere(); out.computeBoundingBox(); return out;
   }
   // (the garage's car: every fitted part's outer triangles as one geometry (the hidden parts' none: under the skin), the tail lamps' lit
   // faces as a second; the caller owns both)
-  // (lo: at the Normal detail, the phone's (the tests' count); the garage draws its one car at the High)
-  function oldDeli(M, deli, color, stripe, lo, own) {
+  // (lo: at the Normal detail, the phone's (the tests' count); the garage draws its one car at the High; cut: without what the car's own
+  // pieces carry, oldPieces: the bonnet, the mirrors, a wing)
+  function oldDeli(M, deli, color, stripe, lo, own, cut) {
     if (typeof M === 'string') M = Core.MODELS.find(m => m.id === M);
     const E = oldDeliEntry(M, deli, lo, own); if (!E) return null;
-    const keep = []; for (const id in E.deli) for (const [a, b] of E.deli[id]) { const a1 = Math.min(a, E.outerN), b1 = Math.min(b, E.outerN); if (b1 > a1) keep.push([a1, b1]); }
-    const geo = oldDeliCut(E, keep, color, stripe), tail = E.tailN ? E.tail.clone() : null; if (!geo && !tail) return null;
+    const keep = [], at = {}; let n = 0;
+    for (const id in E.deli) for (const [a, b] of E.deli[id]) { const a1 = Math.min(a, E.outerN), b1 = Math.min(b, E.outerN); if (b1 > a1) { keep.push([a1, b1]); (at[id] || (at[id] = [])).push([n, n + b1 - a1]); n += b1 - a1; } }
+    const geo = oldDeliCut(E, keep, color, stripe); if (geo) { geo.userData.deli = at; const c = DELI.clean(deli, M); if (c.soncni_pas === 13 || c.soncni_pas === 16) for (const [a, b] of at.soncni_pas || []) geo.attributes.aDl.array.fill(0.33, a, b); }   // (as DELI.dress's decals)
+    if (geo && cut) for (const id in at) { const f = oldPick(M, id); if (f) oldSplit(geo, at[id], f, null, null, true); }
+    const tail = E.tailN ? E.tail.clone() : null; if (!geo && !tail) return null;
     return { geo, tail, tris: Object.assign({}, E.tris), tailTris: E.tailN };
   }
   function oldDeliMesh(M, id, n, color, own) {
+    if (OLD_WHEEL.indexOf(id) >= 0) return oldWheelsMesh(M, { [id]: n });
     const E = oldDeliEntry(M, { [id]: n }); if (!E) return null;
     const keep = (E.deli[id] || []).concat(own ? [] : E.deli[id + '+'] || []), out = oldDeliCut(E, keep, color), grp = new THREE.Group(); grp.name = 'deli:' + id + n;
     if (out) grp.add(new THREE.Mesh(out, matCar || new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x505050 })));
     if (E.tailN) grp.add(new THREE.Mesh(E.tail.clone(), matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 })));
     return grp.children.length ? grp : null;
+  }
+  // ---- an old body's wheels, and the body with its parts in one (the race, the menu, the pictures, the garage) ----
+  // As built, five of the old bodies have their rear wheels in the body's own geometry (rearWheel) and the front ones one shared shape, so no rim,
+  // disc, nut or tyre from the garage had a place on them. A car with parts (and the garage's car always) gets all four wheels separate:
+  // the stock ones as they were (the rear ones cut out of the body, oldRear), or the garage's (oldRims: the kit's own wheels, kitWheelGeo, on these hubs).
+  const OLD_WHEEL = ['platisca', 'gume', 'zavore', 'matice'], OLD_RIMS = OLD_WHEEL.concat('celjusti'), oldHubs = new Map(), oldRearCache = new Map(), oldRimsCache = new Map(), oldBodyCache = new Map(), oldTailCache = new Map(), oldPaintCache = new Map();
+  const oldFit = (M, deli) => { if (!deli || typeof DELI === 'undefined' || !oldDeliHas(M)) return null; const D = DELI.clean(deli, M); return Object.keys(D).length ? D : null; };   // (its parts, null: none)
+  // where its wheels are drawn, metres: the axles x, the hubs' height y, the wheels' middle z, radius r, width w (f front, r rear)
+  function oldHub(M) {
+    let H = oldHubs.get(M); if (H) return H;
+    const h = M.body === 'formula' ? F_HUB : M.body === 'lm' ? LM_HUB : null, def = BODIES[M.body];
+    if (h) H = { fx: M.a, rx: -M.b, fz: h.fz, rz: h.rz, fr: h.fr, rr: h.rr, fw: h.fw, rw: h.rw };
+    else { const q = (carGeometry(M.body, M, 0x808080, true, null, 0).userData.wr || [])[0], z = M.wid / 2 - (def.wz != null ? def.wz : 0.1);
+      H = { fx: M.a * (M.len / 4.4) * 0.98 + 0.05, rx: q ? q.x : -M.b, fz: z, rz: q ? Math.abs(q.z) : z, fr: M.rw, rr: q ? q.r : M.rw, fw: q ? q.wd : 0.24, rw: q ? q.wd : 0.24, wr: !!q }; }
+    oldHubs.set(M, H); return H;
+  }
+  // a stock rear wheel out of the body, on its own hub (the right side's: the left one the same, both faces drawn)
+  function oldRear(M, band) {
+    const key = M.id + '|' + (band != null ? band : ''); let g = oldRearCache.get(key); if (g) return g;
+    const B = carGeometry(M.body, M, 0x808080, true, band, 0), q = B.userData.wr.find(w => w.sd > 0) || B.userData.wr[0]; g = new THREE.BufferGeometry();
+    for (const at of ['position', 'normal', 'color']) g.setAttribute(at, new THREE.BufferAttribute(B.attributes[at].array.slice(q.a * 3, q.b * 3), 3));
+    g.translate(-q.x, -q.y, -q.z); g.computeBoundingSphere(); g.computeBoundingBox(); oldRearCache.set(key, g); return g;
+  }
+  // the wheels with the garage's parts (mounts.lupina.wheels: the stock look, the rim's option over it, the tyre's), { f, r }: kitWheelGeo's, the left ones mirrored
+  function oldRims(M, D, hi, band) {
+    const key = M.id + (hi ? '|hi|' : '|lo|') + OLD_RIMS.map(id => D[id] || 0).join('.') + (band != null ? '|' + band : ''); let w = oldRimsCache.get(key); if (w) { oldRimsCache.delete(key); oldRimsCache.set(key, w); return w; }
+    const H = oldHub(M), W = Object.assign({ style: 'std', w: H.fw, wR: H.rw }, M.def.mounts.lupina.wheels || {});
+    if (D.platisca) Object.assign(W, DELI.wheel(D.platisca));
+    if (D.gume && DELI.tyreLook) Object.assign(W, DELI.tyreLook(D.gume));
+    if (hi && W.segHi) W.seg = W.segHi;
+    const wd = KIT_WHEEL_DELI.filter(id => D[id] && DELI.has(id)); if (wd.length) W.deliW = wd.map(id => [id, D[id], M.def.mounts[id], M, !!hi, D]);
+    w = { f: kitWheelGeo(W, H.fr, W.w, hi, false, false, band), r: kitWheelGeo(W, H.rr, W.wR, hi, false, true, band) };
+    oldRimsCache.set(key, w); while (oldRimsCache.size > 24) { const k0 = oldRimsCache.keys().next().value, o = oldRimsCache.get(k0); oldRimsCache.delete(k0); for (const g of [o.f, o.r]) oldGone(g); }
+    return w;
+  }
+  // the cars showing a cached geometry of an old body (its body, its rims): one that falls out of its cache while a car still shows it is not
+  // freed under it, but with the last of those cars (freeOwn); one no car shows, at once (a rim's still copy with it)
+  const oldUsers = new WeakMap(), oldOf = new WeakMap();
+  function oldUse(m, g) { let u = oldUsers.get(g); if (!u) oldUsers.set(g, u = new Set()); u.add(m); oldOf.set(m, g); }
+  function oldFree(g) { if (g.userData.still) g.userData.still.dispose(); g.dispose(); }
+  function oldGone(g) { const u = oldUsers.get(g); if (u) for (const m of [...u]) if (m.geometry !== g && m.geometry !== g.userData.still) u.delete(m); if (!u || !u.size) oldFree(g); }
+  // (a freed car's mesh: true: its geometry stays, others show it)
+  function oldLeave(m, shared) { const g = oldOf.get(m); if (!g) return false; const u = oldUsers.get(g), on = m.geometry === g || m.geometry === g.userData.still; oldOf.delete(m); u.delete(m); if (!on) return false; if (u.size) return true; if (!shared.has(g)) oldFree(g); return false; }
+  const oldHasRims = (D) => !!D && OLD_RIMS.some(id => D[id]);
+  // the four on their hubs in grp ([front], [rear]): W from oldRims (left ones mirrored) or stock geometries (kit false: the same both sides)
+  function oldWheelsOn(M, W, kit, mat, grp, shadow) {
+    const H = oldHub(M), wf = [], wr = [];
+    for (const sd of [-1, 1]) { const f = kit ? kitWheelMesh(W.f, mat) : new THREE.Mesh(W.f, mat), r = kit ? kitWheelMesh(W.r, mat) : new THREE.Mesh(W.r, mat);
+      f.position.set(H.fx, H.fr, sd * H.fz); r.position.set(H.rx, H.rr, sd * H.rz); if (kit && sd < 0) f.scale.z = r.scale.z = -1;
+      f.castShadow = r.castShadow = shadow; grp.add(f, r); wf.push(f); wr.push(r); }
+    return [wf, wr];
+  }
+  function oldWheelsMesh(M, deli) {   // (a part's picture: Render.deliMesh)
+    const D = oldFit(M, deli); if (!D) return null;
+    const grp = new THREE.Group(); for (const id in D) grp.name = 'deli:' + id + D[id];
+    oldWheelsOn(M, oldRims(M, D, true), true, matWheel || new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x8c8c8c, shininess: 60 }), grp, false); return grp;
+  }
+  // which of the old body's vertices are its paint and its stripes, { paint: { i, k }, strp }: those that change with the colour, and with the stripes
+  // (the builders lay the vertices the same whatever the colour; if one does not, no finish rather than a wrong one)
+  function oldPaint(M, hood) {
+    const key = M.id + '|' + hood; let L = oldPaintCache.get(key); if (L) return L;
+    const had = new Set(geoCache.keys()), C = [[0xd01020, false], [0x10d020, false], [0xd01020, true]].map(([c, s]) => carGeometry(M.body, M, c, s, null, hood).attributes.color.array);
+    L = { paint: { i: [], k: [] }, strp: { i: [], k: [] } }; const n = C[0].length / 3, dif = (a, b, i) => Math.abs(a[i * 3] - b[i * 3]) + Math.abs(a[i * 3 + 1] - b[i * 3 + 1]) + Math.abs(a[i * 3 + 2] - b[i * 3 + 2]) > 0.004;
+    if (C[1].length === C[0].length) for (let i = 0; i < n; i++) if (dif(C[0], C[1], i)) { const q = C[2].length === C[0].length && dif(C[0], C[2], i) ? L.strp : L.paint; q.i.push(i); q.k.push(1); }
+    for (const k of [...geoCache.keys()]) if (!had.has(k)) { geoCache.get(k).dispose(); geoCache.delete(k); }
+    oldPaintCache.set(key, L); return L;
+  }
+  const dropOf = (M, D) => D ? Object.keys(D).filter(id => (+D[id] || 0) > 0 && (M.def.mounts[id] || {}).drop).sort() : [];
+  // (a mount's drop: the boxes [xa, xb, |z|a, |z|b, ymin, ymax] of the stock pieces a part of the shop takes the place of, a bonnet's vents or scoop, the
+  // stock wing or mirrors: the triangles wholly inside one go)
+  function oldDrop(P0, n0, M, D) {
+    for (const id of dropOf(M, D)) for (const V of M.def.mounts[id].drop) for (let i = 0; i + 2 < n0; i += 3) {
+      let on = true; for (let k = 0; k < 3 && on; k++) { const o = (i + k) * 3, x = P0[o], y = P0[o + 1], z = Math.abs(P0[o + 2]); on = x >= V[0] && x <= V[1] && z >= V[2] && z <= V[3] && y >= V[4] && y <= (V[5] || 9); }
+      if (on) for (let k = 3; k < 9; k++) P0[i * 3 + k] = P0[i * 3 + k % 3]; }
+  }
+  // the body without its rear wheels (each drawn into its hub's point: the vertices stay where they were, userData.ex with them) and, unless the
+  // garage draws them itself (over), with its parts: position, normal, colour; userData.oldN: the old body's own vertices, paint / strp / deli as a kit body's.
+  // Shared, kept for the last ones (the race's cars copy it for their dents, the garage for its cuts)
+  function oldBody(M, color, stripe, D, over) {
+    const hood = oldHood(M, D), kd = D && !over ? DELI.key(D, M) : 'h' + hood + (D ? [D.soncni_pas, D.barva, D.crte, D.zatemnitev].join('.') + '.' + dropOf(M, D).join() : ''), lo = !carHi, key = M.id + '|' + color + '|' + stripe + '|' + kd + (over ? '|o' : '') + (lo ? '|n' : '');
+    let geo = oldBodyCache.get(key); if (geo) { oldBodyCache.delete(key); oldBodyCache.set(key, geo); return geo; }
+    const B = carGeometry(M.body, M, color, stripe, null, hood), n0 = B.attributes.position.count, P0 = B.attributes.position.array.slice();
+    for (const q of B.userData.wr || []) for (let i = q.a; i < q.b; i++) { P0[i * 3] = q.x; P0[i * 3 + 1] = q.y; P0[i * 3 + 2] = q.z * 0.5; }
+    oldDrop(P0, n0, M, D);
+    const R = D && !over ? oldDeli(M, D, color, stripe, lo, null) : null, G = R && R.geo, n = n0 + (G ? G.attributes.position.count : 0), U = {}, L = oldPaint(M, hood);
+    geo = new THREE.BufferGeometry();
+    const put = (at, a) => { const o = new Float32Array(n * 3); o.set(a); if (G) o.set(G.attributes[at].array, n0 * 3); geo.setAttribute(at, new THREE.BufferAttribute(o, 3)); };
+    put('position', P0); put('normal', B.attributes.normal.array); put('color', B.attributes.color.array);
+    if (B.userData.ex) U.ex = B.userData.ex; U.oldN = n0; U.deli = {};
+    for (const q of ['paint', 'strp']) U[q] = { i: L[q].i.concat(G ? G.userData[q].i.map(i => i + n0) : []), k: L[q].k.concat(G ? G.userData[q].k : []) };
+    if (G) for (const id in G.userData.deli) U.deli[id] = G.userData.deli[id].map(([a, b]) => [a + n0, b + n0]);
+    for (const id in U.deli) { const f = oldPick(M, id); if (f) oldSplit(geo, U.deli[id], f, null, null, true); }   // (the car's own pieces carry them: oldPieces)
+    if (B.userData.hood) oldSplit(geo, [B.userData.hood], () => 'hood', null, null, true);
+    geo.userData = U; if (B.userData.ao) { U.ao = new Float32Array(n).fill(1); U.ao.set(B.userData.ao); }
+    if (R) { if (G) G.dispose(); if (R.tail) R.tail.dispose(); }
+    // (its box: the stock body's, before the rear wheels went into their hubs and without the parts: the dents are measured by it, so a knock
+    // lies as deep on the garage's car as on the race's)
+    geo.computeBoundingSphere(); if (!B.boundingBox) B.computeBoundingBox(); geo.boundingBox = B.boundingBox.clone();
+    oldBodyCache.set(key, geo); while (oldBodyCache.size > 12) { const k0 = oldBodyCache.keys().next().value, g0 = oldBodyCache.get(k0); oldBodyCache.delete(k0); oldGone(g0); }
+    return geo;
+  }
+  // THE CAR'S OWN PIECES CARRY THE GARAGE'S PARTS (28. 12.): a bonnet, the mirrors and (a mount's loose: [the piece, x: only what lies ahead of
+  // it]) the formula's and the prototype's wing or lip are no part of the body: they sit on the piece the race knocks off (v.parts: hood,
+  // mirrorL, mirrorR, bumperF, bumperR), in place of the stock plate there, and leave with it; the same in the garage, the menu and the race
+  const oldFp = (M) => M.body === 'formula' || M.body === 'lm';
+  function oldPick(M, id) {   // (a part's triangle i of P: whose it is; null: the body's)
+    const Lo = (M.def.mounts[id] || {}).loose;
+    if (Lo) return (P, i) => Lo[1] != null && Math.min(P[i], P[i + 3], P[i + 6]) < Lo[1] ? null : Lo[0];
+    if (oldFp(M)) return null;
+    if (id === 'hauba') return () => 'hood';
+    return id === 'ogledala' ? (P, i) => P[i + 2] + P[i + 5] + P[i + 8] < 0 ? 'mirrorL' : 'mirrorR' : null;
+  }
+  // (those triangles of the ranges into X[piece] = [positions, normals, colours, finish (aDl, by fin)], and, cut, out of the geometry: each into a point)
+  function oldSplit(geo, ranges, pick, X, fin, cut) {
+    const A = ['position', 'normal', 'color'].map(at => geo.attributes[at].array), P = A[0];
+    for (const [a, b] of ranges) for (let i = a * 3; i < b * 3; i += 9) { const n = pick(P, i); if (!n) continue;
+      if (X) { const o = X[n] || (X[n] = [[], [], [], []]); for (let q = 0; q < 3; q++) for (let k = 0; k < 9; k++) o[q].push(A[q][i + k]); for (let k = 0; k < 3; k++) o[3].push(fin ? fin[i / 3 + k] : 0); }
+      if (cut) for (let k = 3; k < 9; k++) P[i + k] = P[i + k % 3]; }
+  }
+  const secAt = (S, x) => { const L = S[S.length - 1]; if (x <= S[0][0]) return S[0]; if (x >= L[0]) return L; for (let k = 0; k < S.length - 1; k++) if (x <= S[k + 1][0]) { const t = (x - S[k][0]) / (S[k + 1][0] - S[k][0]); return S[k].map((q, i) => typeof q === 'number' ? q + (S[k + 1][i] - q) * t : q); } return L; };
+  // where the stock plates of the bonnet and the mirrors stand on an old body, and their boxes (buildParts makes them there)
+  function oldPlates(M) {
+    const dB = BODIES[M.body] || BODIES.coupe, S = dB.secs, sx = M.len / dB.len, sz = M.wid / dB.wid, out = {}, nose = S[S.length - 1][0], iGF = S.findIndex(q => q[7] === 'gf');
+    const x0 = (iGF >= 0 && iGF + 1 < S.length ? S[iGF + 1][0] : nose * 0.4) + 0.06, x1 = nose - 0.14, a = secAt(S, x0), b = secAt(S, x1), L = (x1 - x0) * sx;
+    out.hood = { L, H: 0.045, W: 2 * Math.min(a[4], b[4]) * sz * 0.88, x: (x0 + x1) / 2 * sx, y: (a[5] + b[5]) / 2 + 0.028, z: 0, rz: Math.atan2(b[5] - a[5], L) };
+    if (iGF >= 0) { const m = secAt(S, S[iGF][0]); for (const [n, sd] of [['mirrorL', -1], ['mirrorR', 1]]) out[n] = { L: 0.15, H: 0.1, W: 0.2, x: S[iGF][0] * sx + 0.05, y: m[3] + 0.1, z: sd * (m[1] * sz + 0.1), rz: 0 }; }
+    return out;
+  }
+  // (the panel a fitted bonnet sits on, 8 mm under the body's own top: unseen while it is on, the bonnet's sheet once it flies: the top of the
+  // body's first n vertices (P, colours C, finish fin) on a grid over the plate's place)
+  function oldPanel(o, P, C, fin, n, q, under) {   // (under: its dark underside alone, a bonnet that is a whole sheet itself)
+    const nx = 8, nz = 6, c = Math.cos(q.rz), T = [], x0 = q.x - q.L / 2 * c, x1 = q.x + q.L / 2 * c, V = [];
+    for (let i = 0; i + 2 < n; i += 3) { const k = i * 3; if (Math.max(P[k], P[k + 3], P[k + 6]) < x0 || Math.min(P[k], P[k + 3], P[k + 6]) > x1 || Math.max(P[k + 1], P[k + 4], P[k + 7]) < q.y - 0.3) continue;
+      const d = (P[k + 5] - P[k + 2]) * (P[k + 6] - P[k]) - (P[k + 3] - P[k]) * (P[k + 8] - P[k + 2]); if (Math.abs(d) > 1e-7) T.push([k, d]); }
+    for (let a = 0; a <= nx; a++) for (let b = 0; b <= nz; b++) { const x = x0 + (x1 - x0) * a / nx, z = q.z - q.W / 2 + q.W * b / nz; let y = -1, at = -1;
+      for (const [k, d] of T) { const u = ((z - P[k + 2]) * (P[k + 6] - P[k]) - (x - P[k]) * (P[k + 8] - P[k + 2])) / d, w = ((P[k + 5] - P[k + 2]) * (x - P[k]) - (P[k + 3] - P[k]) * (z - P[k + 2])) / d;
+        if (u < -1e-4 || w < -1e-4 || u + w > 1.0002) continue; const h = P[k + 1] + u * (P[k + 4] - P[k + 1]) + w * (P[k + 7] - P[k + 1]); if (h > y && h < q.y + 0.16) { y = h; at = k; } }
+      V.push(at < 0 ? null : [x, y - 0.008, z, at]); }
+    const face = (p, r, s, up) => { const e = [r[0] - p[0], r[1] - p[1], r[2] - p[2]], f = [s[0] - p[0], s[1] - p[1], s[2] - p[2]], N = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...N) || 1;
+      if ((N[1] > 0) !== up) { [r, s] = [s, r]; for (let k = 0; k < 3; k++) N[k] = -N[k]; }
+      const dn = up ? 0 : 0.012, k = p[3]; for (const v of [p, r, s]) { o[0].push(v[0], v[1] - dn, v[2]); o[1].push(N[0] / l, N[1] / l, N[2] / l); if (up) o[2].push(C[k], C[k + 1], C[k + 2]); else o[2].push(0.05, 0.052, 0.058); o[3].push(up ? fin[k / 3] : 0); } };
+    for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const A = V[a * (nz + 1) + b], B = V[a * (nz + 1) + b + 1], D = V[(a + 1) * (nz + 1) + b], E = V[(a + 1) * (nz + 1) + b + 1]; if (!A || !B || !D || !E) continue;
+      for (const up of under ? [false] : [true, false]) { face(A, B, D, up); face(B, E, D, up); } }
+  }
+  // what the pieces of this car carry: { piece: [positions, normals, colours, finish] }, metres, the body's frame; plain arrays, kept for the last cars
+  const oldPieceCache = new Map();
+  function oldPieces(M, color, stripe, D, lo) {
+    const ids = Object.keys(D).filter(id => +D[id] > 0 && oldPick(M, id)).sort(); if (!ids.length) return {};
+    const key = [M.id, color, stripe, lo ? 'n' : '', ids.map(id => id + D[id]).join()].join('|'); let X = oldPieceCache.get(key); if (X) { oldPieceCache.delete(key); oldPieceCache.set(key, X); return X; }
+    X = {}; const R = oldDeli(M, D, color, stripe, lo, null), G = R && R.geo;
+    if (G) for (const id of ids) if (G.userData.deli[id]) oldSplit(G, G.userData.deli[id], oldPick(M, id), X, G.attributes.aDl.array, false);
+    if (R) { if (G) G.dispose(); if (R.tail) R.tail.dispose(); }
+    if (!oldFp(M) && D.hauba) { const hood = oldHood(M, D), B = carGeometry(M.body, M, color, stripe, null, hood), n = B.attributes.position.count, F = new Float32Array(n), L = oldPaint(M, hood), h = B.userData.hood;
+      for (const i of L.paint.i) F[i] = 1; for (const i of L.strp.i) F[i] = 0.66;
+      if (h) oldSplit(B, [h], () => 'hood', X, F, false);   // (the rally car's own bonnets: drawn with its body)
+      const P = B.attributes.position.array.slice(), q = oldPlates(M).hood; oldDrop(P, n, M, D); if (h) P.fill(0, h[0] * 3, h[1] * 3);
+      oldPanel(X.hood || (X.hood = [[], [], [], []]), P, B.attributes.color.array, F, n, q, !!h); }
+    oldPieceCache.set(key, X); while (oldPieceCache.size > 12) oldPieceCache.delete(oldPieceCache.keys().next().value);
+    return X;
+  }
+  // the formula's, the prototype's pieces with their parts (fp: fPartMeshes, lmPartMeshes): a wing in place of the stock one and its flap, a lip laid onto it
+  function oldLooseOn(M, fp, D, X) {
+    for (const id in D) { const Lo = (M.def.mounts[id] || {}).loose, m = Lo && fp.parts[Lo[0]], x = Lo && X[Lo[0]]; if (!m || !x || !(+D[id] > 0)) continue;
+      const own = Lo[1] != null, o = m.position, a = [[], [], []], g = new THREE.BufferGeometry();
+      if (!own && fp.flap) fp.flap.visible = false;
+      if (own) { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; ['position', 'normal', 'color'].forEach((at, i) => { for (const v of q.attributes[at].array) a[i].push(v); }); }
+      for (let i = 0; i < x[0].length; i++) { a[0].push(x[0][i] - (i % 3 === 0 ? o.x : i % 3 === 1 ? o.y : o.z)); a[1].push(x[1][i]); a[2].push(x[2][i]); }
+      ['position', 'normal', 'color'].forEach((at, i) => g.setAttribute(at, new THREE.Float32BufferAttribute(a[i], 3)));
+      g.parameters = m.geometry.parameters; g.computeBoundingSphere(); m.geometry.dispose(); m.geometry = g; }
+  }
+  // the other five's bonnet and mirrors: meshes where the stock plates stand (buildParts takes them for its v.parts), in the plate's frame
+  function oldPieceOn(M, X, mat, bodyG) {
+    const Q = oldPlates(M), out = {};
+    for (const n in X) { const q = Q[n], x = X[n]; if (!q || !x[0].length) continue;
+      const c = Math.cos(q.rz), s = Math.sin(q.rz), g = new THREE.BufferGeometry(), P = new Float32Array(x[0].length), N = new Float32Array(x[1].length);
+      for (let i = 0; i < P.length; i += 3) { const dx = x[0][i] - q.x, dy = x[0][i + 1] - q.y; P[i] = c * dx + s * dy; P[i + 1] = c * dy - s * dx; P[i + 2] = x[0][i + 2] - q.z;
+        N[i] = c * x[1][i] + s * x[1][i + 1]; N[i + 1] = c * x[1][i + 1] - s * x[1][i]; N[i + 2] = x[1][i + 2]; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(x[2], 3)); g.setAttribute('aDl', new THREE.Float32BufferAttribute(x[3], 1));
+      g.parameters = { width: q.L, height: q.H, depth: q.W }; g.computeBoundingSphere(); g.computeBoundingBox();
+      const m = new THREE.Mesh(g, mat); m.position.set(q.x, q.y, q.z); m.rotation.z = q.rz; m.name = 'deli:' + n; bodyG.add(m); out[n] = m; }
+    return out;
+  }
+  // its tail lamps with the garage's lit part (the brake's red on both), shared
+  function oldTail(M, D) {
+    const T = tailGeo(M.body, M), E = D && D.zadnje_luci ? oldDeliEntry(M, D, !carHi, null) : null; if (!E || !E.tailN) return T;
+    const key = M.id + '|' + D.zadnje_luci + (carHi ? '' : '|n'); let g = oldTailCache.get(key); if (g) return g;
+    g = new THREE.BufferGeometry(); const flat = (q) => q.index ? q.toNonIndexed() : q, A = flat(T), B = flat(E.tail);
+    for (const at of Object.keys(A.attributes)) { const a = A.attributes[at], b = B.attributes[at]; if (!b || b.itemSize !== a.itemSize) continue; const o = new Float32Array(a.array.length + b.array.length); o.set(a.array); o.set(b.array, a.array.length); g.setAttribute(at, new THREE.BufferAttribute(o, a.itemSize)); }
+    g.computeBoundingSphere(); g.computeBoundingBox(); oldTailCache.set(key, g); return g;
   }
   // (tests, trying a look out) a look built on vehicle id's model as the build would (not cached, not registered: its status, the colour-
   // neutral geometry (the caller disposes it), the completed body, the triangles, the openings, the tubs); look null: the model's own; deli:
@@ -2778,7 +2980,7 @@ const Render = (function () {
     if (!geo.boundingBox) geo.computeBoundingBox();
     const bb = geo.boundingBox, H = bb.max.y - bb.min.y, y0 = bb.min.y + H * 0.58, hz = Math.max(-bb.min.z, bb.max.z), tris = new Set();
     const n = kit ? U.outerN : pos.count;   // (a kit body: the outer shell; its lining follows below)
-    const C = crushOf(v); if (!C) return;
+    const C = crushOf(v); if (!C) return; kitMir(v, true);
     const nc = kit ? kitMask(U, 'noCrush') : null, D = kit ? new Float32Array(n * 3) : null, moved = kit ? new Uint8Array(n) : null, dv = kit && v.kit ? v.kit.deadV : null;   // (dv: the parts this car has lost, collapsed: never moved again)
     for (let k = 0; k < n; k++) {
       const x = a[k * 3], y = a[k * 3 + 1], z = a[k * 3 + 2];
@@ -2805,7 +3007,7 @@ const Render = (function () {
         a[k * 3] += D[t * 3]; a[k * 3 + 1] += D[t * 3 + 1]; a[k * 3 + 2] += D[t * 3 + 2]; tris.add((k / 3) | 0); }
     }
     pos.needsUpdate = true; if (ca) geo.attributes.color.needsUpdate = true;
-    refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
+    refacet(geo, tris); kitMir(v, false); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
   }
   // glass panes of this car's body, grouped: 0 windscreen, 1 rear window, 2 left, 3 right (found by the glass colours)
   function findGlass(v) {
@@ -2922,9 +3124,11 @@ const Render = (function () {
     const KE = M.kit ? kitEntry(M, carHi && (!!car.isPlayer || !!(opts && opts.show)), car.deli) : null;   // a registered vehicle: its kit body (Visoki: the player's and the showroom's in their small details) (a copy of its own, in this car's colours; the showroom's from its two kept ones)
     const xd = opts && opts.xd || 0;   // (Razbijanje · nov način: the body dense, xDense)
     const band = opts && opts.show ? null : tyreBand(car);   // (the compound's band on the tyres: the wheels' variants with it, the stock rear wheels' body)
-    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), xd) : carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), bodyMat);
-    body.castShadow = true; body.receiveShadow = false; bodyG.add(body);
-    const tail = new THREE.Mesh(KE ? KE.tail : tailGeo(M.body, M), matTailOff); bodyG.add(tail);
+    const oD = KE ? null : oldFit(M, car.deli), oS = !KE && !!(oD || opts && opts.sepR && oldDeliHas(M));   // (an old body with the garage's parts, or in the garage: its four wheels separate, its parts on it, oldBody)
+    const oB = KE ? null : oS ? oldBody(M, car.color, car.stripe !== false, oD, !!(opts && opts.noOld)) : carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli));
+    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(oB, xd) : oB, bodyMat);
+    body.castShadow = true; body.receiveShadow = false; bodyG.add(body); if (oS && body.geometry === oB) oldUse(body, oB);
+    const tail = new THREE.Mesh(KE ? KE.tail : oD && !(opts && opts.noOld) ? oldTail(M, oD) : tailGeo(M.body, M), matTailOff); bodyG.add(tail);
     const def = BODIES[M.body];
     const dec = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshLambertMaterial({ map: numTex(car.num || 0), transparent: true }));
     dec.geometry.rotateX(-Math.PI / 2); dec.geometry.rotateY(-Math.PI / 2);
@@ -2932,7 +3136,7 @@ const Render = (function () {
     bodyG.add(dec);
     if (M.body === 'formula') { dec.scale.set(0.36, 1, 0.36); dec.rotation.z = -0.075; }   // (on the chassis in front of the cockpit)
     if (def.decalY != null) dec.position.y = def.decalY + 0.012; if (def.decalRz) dec.rotation.z = def.decalRz; if (def.decalS) dec.scale.set(def.decalS, 1, def.decalS);   // (the new bodies: on a sloping bonnet or nose)
-    if (car.tfv || KE && KE.deli && DELI.clean(car.deli, M).streha) dec.visible = false;   // (a vehicle of the traffic: no start number; a sunroof fitted, js/deli/streha.js: none over its glass, the user's)
+    if (car.tfv || KE && KE.deli && DELI.clean(car.deli, M).streha || oD && oD.streha) dec.visible = false;   // (a vehicle of the traffic: no start number; a sunroof fitted, js/deli/streha.js: none over its glass, the user's)
     if (M.body === 'rally') {
       const sxr = M.len / def.len, szr = M.wid / def.wid;
       for (const sd of [-1, 1]) {
@@ -2944,8 +3148,21 @@ const Render = (function () {
     }
     const wf = [], wr = [], wm = [];
     const fx = M.a * (M.len / 4.4) * 0.98 + 0.05;
-    let fp = null, bandGeo;   // (bandGeo(col): the separate wheels' geometry, front and rear, with that band: the new set the crew pushes home, crewTyres)
-    if (M.body === 'formula') {
+    let fp = null, oPiece = null, pieceMat = null, bandGeo;   // (bandGeo(col): the separate wheels' geometry, front and rear, with that band: the new set the crew pushes home, crewTyres)
+    if (oS) {   // (the band of the compound on the garage's rims as on the stock wheels; the formula's and the prototype's always one)
+      const F = M.body === 'formula', LM = M.body === 'lm', H = oldHub(M), hi = !!car.isPlayer || !!(opts && opts.show), rims = oldHasRims(oD), b0 = F || LM ? tyreCol(car) : band;
+      if (F) fp = fPartMeshes(car, bodyG); else if (LM) fp = lmPartMeshes(car, bodyG);
+      if (oD) { const gar = !!(opts && opts.noOld), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
+        if (fp) oldLooseOn(M, fp, oD, X);
+        else if (Object.keys(X).length) { pieceMat = bodyMat === matCar ? matCar : cgMat(matCar.clone(), false, 'carCg'); oPiece = oldPieceOn(M, X, pieceMat, bodyG);
+          for (const n in oPiece) { const m = oPiece[n]; m.castShadow = !gar && (!!car.isPlayer || tierNow > 0); if (gar) { m.raycast = () => {}; m.userData.oldDeli = true; } } } }   // (in the garage a tap goes through to the body, as with the parts over it)
+      const wg = F ? fWheelGeo : lmWheelGeo;
+      bandGeo = (col) => { if (F || LM) col = col != null ? col : F_SOFT; if (rims) return oldRims(M, oD, hi, col);
+        if (F || LM) return { f: wg(H.fr, H.fw, col), r: wg(H.rr, H.rw, col) };
+        const f = NEW_BODY[M.body] ? newWheelGeo(M, col) : getWheelGeo(M.body === 'rally', col); return { f, r: H.wr ? oldRear(M, col) : f }; };
+      const wG = bandGeo(b0), [f4, r4] = oldWheelsOn(M, wG, rims, matWheel, grp, !!car.isPlayer); wf.push(...f4); wr.push(...r4);
+      if (rims) for (const w of [...f4, ...r4]) if (w.geometry === wG.f || w.geometry === wG.r) oldUse(w, w.geometry);
+    } else if (M.body === 'formula') {
       fp = fPartMeshes(car, bodyG); bandGeo = (col) => ({ f: fWheelGeo(F_HUB.fr, F_HUB.fw, col != null ? col : F_SOFT), r: fWheelGeo(F_HUB.rr, F_HUB.rw, col != null ? col : F_SOFT) });
       for (const sd of [-1, 1]) {   // open wheels: all four separate (they steer and spin; the pit crew changes them)
         const f = new THREE.Mesh(fWheelGeo(F_HUB.fr, F_HUB.fw, tyreCol(car)), matWheel), r = new THREE.Mesh(fWheelGeo(F_HUB.rr, F_HUB.rw, tyreCol(car)), matWheel);
@@ -2994,8 +3211,8 @@ const Render = (function () {
     // the garage's parts that are no shape of the body's (js/deli/barve.js, skriti.js: DELI.dress): the paint's finish and the glass's tint
     // (this car's material), the stripes' and decals' sheen, the underglow (a mesh of its own), the calipers, the body lowered on its
     // springs, the tyre smoke's colour; null: none fitted. dl.step(dt, car, t, night, braking) each frame, dl.low the body's drop (m)
-    const dl = car.deli && KE && KE.deli && typeof DELI !== 'undefined' && DELI.dress ? DELI.dress({ car, M, E: KE, grp, bodyG, body, mat: bodyMat, dec, wf, wr, wm, show: !!(opts && opts.show) }) : null;
-    return { dl, grp, bodyG, body, tail, dec, wf, wr, wm, fp, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
+    const dl = car.deli && (KE ? KE.deli : oD) && typeof DELI !== 'undefined' && DELI.dress ? DELI.dress({ car, M, E: KE || { W: { w: oldHub(M).fw } }, grp, bodyG, body, mat: bodyMat, pieceMat: pieceMat !== matCar ? pieceMat : null, dec, wf, wr, wm, show: !!(opts && opts.show) }) : null;
+    return { dl, grp, bodyG, body, tail, dec, wf, wr, wm, fp, oPiece, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
       dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, hitU: bodyMat.userData && bodyMat.userData.hit || null, hitN: bodyMat.userData && bodyMat.userData.hitN || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, scrX: bodyMat.userData && bodyMat.userData.scrX || null, scrL: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrL || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
   }
 
@@ -3072,6 +3289,13 @@ const Render = (function () {
     puffTexC = new THREE.CanvasTexture(cv); puffTexC.minFilter = THREE.LinearFilter; puffTexC.generateMipmaps = false;
     return puffTexC;
   }
+  // a dynamic buffer's changed part only (items lo..hi) to the graphics card, not all of it every frame (docs/zatikanje-dirka.md); a part
+  // not taken up yet (nothing of it drawn since: three.js sets the count back to -1 once it has it) stays in
+  function upRange(a, lo, hi) {
+    const k = a.itemSize, R = a.updateRange; let o = lo * k, e = (hi + 1) * k;
+    if (R.count >= 0) { o = Math.min(o, R.offset); e = Math.max(e, R.offset + R.count); }
+    R.offset = o; R.count = e - o; a.needsUpdate = true;
+  }
   class Particles {
     constructor(max, additive) {
       this.max = max; this.cur = 0; this.n = 0;   // (n: how many were ever emitted: the tests)
@@ -3122,17 +3346,16 @@ const Render = (function () {
       if (this.mute) return;   // (a view's first frame: its old news not emitted again, the random numbers for it drawn all the same: updateCars)
       if (life > this.cap) { s1 = s0 + (s1 - s0) * Math.sqrt(this.cap / life); life = this.cap; }   // (emitFx, FX_FADE: a puff gone by 15 m behind its car; as big at its end as the uncut one at that age)
       const i = this.cur; this.cur = (this.cur + 1) % this.max; this.n++; this.keep[i] = keep ? 1 : 0;
-      if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z;
       this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
       this.life[i] = life; this.ml[i] = life; this.s0[i] = s0; this.s1[i] = s1; this.a0[i] = a; this.grav[i] = grav || 0; this.drag[i] = drag == null ? 1.5 : drag; this.floor[i] = (floor == null ? 0 : floor) + 0.05;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
     update(dt) {
-      const n = this.max, I = this.info; let live = false;
+      const n = this.max, I = this.info; let live = false, lo = n, hi = -1;   // (lo..hi: the slots changed, the live ones and those just gone)
       for (let i = 0; i < n; i++) {
-        if (this.life[i] <= 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; continue; }
-        live = true;
+        if (this.life[i] <= 0) { if (this.size[i] || this.col[i * 4 + 3]) { this.size[i] = 0; this.col[i * 4 + 3] = 0; if (i < lo) lo = i; hi = i; } continue; }
+        live = true; if (i < lo) lo = i; hi = i;
         this.life[i] -= dt;
         const t = 1 - this.life[i] / this.ml[i];
         const dr = Math.max(0, 1 - this.drag[i] * dt);
@@ -3143,7 +3366,7 @@ const Render = (function () {
         this.col[i * 4 + 3] = this.a0[i] * (1 - t) * Math.min(1, t * 8 + 0.2);
         if (I) I[i * 2 + 1] = t;
       }
-      this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
+      if (hi >= 0) { upRange(this.aPos, lo, hi); upRange(this.aCol, lo, hi); upRange(this.aSize, lo, hi); if (I) upRange(this.aInfo, lo, hi); }
       this.points.layers.mask = live || !this.drawn ? 1 : 0;   // (none alive: no draw call; its layers, visible is whoever hides it)
     }
     clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
@@ -3177,7 +3400,7 @@ const Render = (function () {
       this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.size[i] = sz;
       this.col[i * 4] = r; this.col[i * 4 + 1] = g; this.col[i * 4 + 2] = b; this.col[i * 4 + 3] = a;
     }
-    end() { this.points.geometry.setDrawRange(0, this.n); this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; this.aRoad.needsUpdate = true; }
+    end() { const n = this.n; this.points.geometry.setDrawRange(0, n); if (n) { upRange(this.aPos, 0, n - 1); upRange(this.aCol, 0, n - 1); upRange(this.aSize, 0, n - 1); upRange(this.aRoad, 0, n - 1); } }
   }
   // the road's plane at (x, y, z) with the up axis (ux, uy, uz), for Glows.add; null: a car tumbling, its up no longer the road's
   const _glR = [0, 0, 0, 0];
@@ -3744,6 +3967,9 @@ const Render = (function () {
     glows = new Glows(10 * 16 + 240 + 96 + 200); scene.add(glows.points);   // (the race's cars, up to three points a lamp at night; the open road's traffic and patrol cars, its reversing, fog and bus-window lamps; the pits' lamps)
     skids = new Skids(8000); scene.add(skids.mesh);
     mud = ownRnd(() => new Skids(6000)); mud.pkIn = true; mud.mesh.name = 'mud'; mud.mesh.visible = false; scene.add(mud.mesh);   // (its own set: the earth trails never push the rubber out; not drawn while there is none)
+    { const o = mud.mesh, m = o.material, N = new Int8Array(6000 * 16); for (let i = 1; i < N.length; i += 4) N[i] = -127;   // (lit and in the shadows as the ground it comes from, else it glows in a stand's shadow; the quads are wound downwards, so are the normals)
+      o.geometry.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); o.receiveShadow = true;
+      o.material = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.dispose(); }
     rain = new Rain(3200); scene.add(rain.mesh);
     streaks = new Streaks(420); scene.add(streaks.mesh); splash = new Splashes(360); scene.add(splash.mesh);   // (the wet road: the lights' reflections, the drops' splashes)
     snow = new Snow(2600); scene.add(snow.mesh);
@@ -3770,13 +3996,13 @@ const Render = (function () {
   function buildWorld(track, density, tier) { const g = buildWorldSteps(track, density, tier); for (;;) { const r = g.next(); if (r.done) return r.value; } }
   function* buildWorldSteps(track, density, tier) {
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
-      scene.remove(world.root);
+      scene.remove(world.root); warmOff();
       const pics = new Set();
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
       const sh = sharedTex(); pics.forEach(t => { if (!sh.has(t)) t.dispose(); });   // the track's pictures off the GPU too (a board atlas a builder keeps for its next build goes up again then)
       if (skids) skids.clear(); if (mud) mud.clear(); if (sandRuts) sandRuts.clear();
-      setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
+      mudMap = mudGen = mudW = null; setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
     }
     clearPropMeshes();
     tierNow = tier == null ? 2 : tier;
@@ -4161,14 +4387,13 @@ const Render = (function () {
     forest:   { fog: 0x9a90c6, sun: 0xff9e5e, sunI: 2.26, sky: 0x6d8cec, gnd: 0x1c357f, hemiI: 0.7, tint: [1.0, 0.95, 1.04], sat: 1.06, sunOff: [-55, 64, -106] },   // low sun in the NNW, in front of the kino camera: back-lit, long shadows falling towards the lower right (measured from the reference)   // warm key light, navy-blue shadows (as in the reference)   // warm evening: peach sun, lavender haze
     italia:   { fog: 0xa4a6d0, sun: 0xffb47c, sunI: 2.2, sky: 0x7090ea, gnd: 0x6e5a78, hemiI: 0.7, tint: [1.0, 0.96, 1.03], sat: 1.06, sunOff: [-100, 70, -58] },   // Toskana: the forest's warm key light and navy shadows, a little less orange, the sun in the west-north-west (measured from the reference)
     kamp:     { fog: 0xa4a8d0, sun: 0xff9468, sunI: 1.33, sky: 0xc6ceff, gnd: 0x7a7338, hemiI: 1.0, tint: [1.0, 0.96, 1.03], sat: 1.06, sunOff: [-100, 80, 30] },   // Gromski rt: sun in the west-south-west, a warm bright ambient: softer shadows, as in the reference
-    monaco:   { fog: 0xcfe2f1, sun: 0xfff0d6, sunI: 1.08, sky: 0xd8ebff, gnd: 0x8a7c62, hemiI: 0.6, tint: [1.03, 1.0, 0.95], sat: 1.14 },
     mountain: { fog: 0xb4cadf, sun: 0xfff2e0, sunI: 1.0, sky: 0xc8dcff, gnd: 0x4d5c33, hemiI: 0.6, tint: [0.98, 1.0, 1.03], sat: 1.12 },
   };
   // each track's own grade on top (high quality, the post pass): its shadows and its highlights tinted apart, a little (split toning:
   // [shadows], [highlights]); cool shade and a warm sun mostly, the Riviera's teal and gold, Toskana's golden light (the real tracks': look.split in js/tracks/<id>.js)
   const SPLIT = {
     lake: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]], city: [[0.95, 1.0, 1.05], [1.05, 1.0, 0.93]], forest: [[0.98, 1.0, 1.03], [1.02, 1.0, 0.98]],
-    italia: [[1.0, 0.98, 1.02], [1.05, 1.01, 0.92]], kamp: [[0.98, 1.0, 1.03], [1.03, 1.0, 0.96]], monaco: [[0.95, 1.0, 1.05], [1.05, 1.0, 0.93]], mountain: [[0.95, 0.99, 1.06], [1.02, 1.0, 0.97]],
+    italia: [[1.0, 0.98, 1.02], [1.05, 1.01, 0.92]], kamp: [[0.98, 1.0, 1.03], [1.03, 1.0, 0.96]], mountain: [[0.95, 0.99, 1.06], [1.02, 1.0, 0.97]],
   };
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; }   // (the real tracks' own: def.look in js/tracks/<id>.js, tools/razdeli-proge.mjs; and at the build, below, as before)
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
@@ -4557,9 +4782,10 @@ const Render = (function () {
     if (!pitAp || pitAp.T !== T) pitAp = { T, ap: pitLook(T).ap };
     const w = q.d * p.sd; return Math.abs(w - p.o) < 3.4 || (p.t > 0.999 && w > p.lout && w < p.lout + pitAp.ap - 1.2 && apronAt(T, q.s));
   }
+  const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world;
   function puddles(R) {
-    const T = R && R.track, on = !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world && wetW > 0.15;
-    if (on && !pud) pud = buildPuddles(T);
+    const T = R && R.track, on = pudOk(T) && wetW > 0.15;
+    if (on && !pud) pud = ownRnd(() => buildPuddles(T));
     if (!pud) return;
     const k = on ? clamp((wetW - 0.15) / 0.45, 0, 1) : 0, night = atmos.tod === 'night';
     pud.visible = k > 0.01; if (!pud.visible) return;
@@ -4815,7 +5041,7 @@ const Render = (function () {
   // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
   // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit). THAWED: the frozen tracks that are
   // being brought up to date for the menu; they get the night of every other track (MENU.ohranjene is no such list: suzuka, dades, kudowa, sogeri stay as they were)
-  const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio', 'monaco'];
+  const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio'];
   const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending) && !THAWED.includes(curTrack.def.id);
   function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
   function farBeam(car) {
@@ -4917,6 +5143,16 @@ const Render = (function () {
     let tone = null; try { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 4, 4); const d = g.getImageData(0, 0, 4, 4).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } tone = [r / 16, gg / 16, b / 16]; } catch (_) { tone = [0, 0, 0]; }
     toneOf.set(t, tone); return tone;
   }
+  // the same for a picture made of numbers in memory (THREE.DataTexture: no canvas can draw it, texTone gives black), by its format and type; for the earth off
+  // the wheels only (mudSteps): the seasons' "is it grass" above stays as it was. An unknown format: black, as texTone
+  const dataTone = new WeakMap();
+  function picTone(t) {
+    const D = t && t.isDataTexture && t.image && t.image.data; if (!D) return texTone(t); if (dataTone.has(t)) return dataTone.get(t);
+    const ch = { [THREE.RGBAFormat]: 4, [THREE.RGBFormat]: 3, [THREE.LuminanceAlphaFormat]: 2, [THREE.LuminanceFormat]: 1 }[t.format], k = D instanceof Float32Array ? 255 : D instanceof Uint8Array || D instanceof Uint8ClampedArray ? 1 : 0, tone = [0, 0, 0];
+    if (ch && k) { const n = Math.floor(D.length / ch), st = Math.floor(n / 16384) | 1; let q = 0;   // (a big picture: every st-th point, st odd, so no column of it is read alone)
+      for (let i = 0; i < n; i += st, q++) for (let e = 0; e < 3; e++) tone[e] += D[i * ch + (ch > 2 ? e : 0)]; if (q) for (let e = 0; e < 3; e++) tone[e] *= k / q; }
+    dataTone.set(t, tone); return tone;
+  }
   function snowTexture(src) {
     if (!snowTex) {
       const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data;
@@ -4931,15 +5167,18 @@ const Render = (function () {
     if (!world || !world.root || world.seasonKey === sea) return;
     if (!world.seasonKey && sea === 'summer') {   // (a new world in summer: as built; but what it shares with an earlier world (js/world-zivali.js's materials
       // by colour, its baked colours) that world may have painted (Envalira's winter in every season, world.forceSeason): those back as built)
-      world.seasonKey = 'summer';
+      world.seasonKey = 'summer'; const spoj = new Set();
       world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { const U = m.userData; if (U && U.c0 && m.color && (!m.color.equals(U.c0) || m.map !== U.map0)) { m.color.copy(U.c0); if (m.map !== U.map0) m.map = U.map0; if (U.dry && U.dry0) U.dry.copy(U.dry0); m.needsUpdate = true; } }
-        const a = o.geometry && o.geometry.attributes && o.geometry.attributes.color, b = o.isInstancedMesh && o.instanceColor;
-        for (const c of [a, b]) if (c && colOrig.has(c)) { c.array.set(colOrig.get(c)); c.needsUpdate = true; } });
+        for (const q of o.spoj ? o.spoj.ms : [o]) { const a = q.geometry && q.geometry.attributes && q.geometry.attributes.color, b = q.isInstancedMesh && q.instanceColor;
+          for (const c of [a, b]) if (c && colOrig.has(c)) { c.array.set(colOrig.get(c)); c.needsUpdate = true; if (o.spoj) spoj.add(o.spoj); } } });
+      for (const J of spoj) J.paint();
       return;
     }
     world.seasonKey = seaW = sea;
-    const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set(), lawns = new Set();   // (colour attributes: some are shared by several meshes, each is changed once)
-    world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); const g = o.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
+    const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set(), lawns = new Set(), spoj = [];   // (colour attributes: some are shared by several meshes, each is changed once)
+    world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); if (o.spoj) spoj.push(o.spoj);
+      for (const q of o.spoj ? o.spoj.ms : [o]) { const g = q.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); }   // (o.spoj: NIZKA's still meshes joined into one, js/telefon-spoj.js: the meshes it was made of are painted, below brought over to it, so that a cell split back is painted too)
+      if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
     let n = 0;
     for (const m of mats) {
       if (!m.color || roads.has(m.map)) continue;
@@ -4958,10 +5197,13 @@ const Render = (function () {
     }
     for (const [a, [nrm, mat]] of cols) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
-      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m));
-      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
+      const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m)), slama = sea === 'autumn' && mat && mat.userData && mat.userData.slama || 0;
+      for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn);
+        if (slama) { const k = slama * sstep(0.95, 1.2, _c2.r / Math.max(_c2.g, 1e-3)); _c2.r *= 1 - 0.05 * k; _c2.g *= 1 + 0.02 * k; _c2.b *= 1 + 0.7 * k; }   // (the picture is brown already: the dry patches pale straw, not orange)
+        dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
       a.needsUpdate = true;
     }
+    for (const J of spoj) J.paint();
     for (const a of inst) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
       const src = colOrig.get(a), dst = a.array;
@@ -4969,6 +5211,7 @@ const Render = (function () {
       a.needsUpdate = true;
     }
     wetW = -1;   // (the road's wet colour again)
+    if (mudW === world) mudAsk();   // (a season changed on a world already loaded, the menus' demo: the ground's colours for the earth off the wheels again)
   }
   function radialTex(stops) {   // a soft round spot (the floodlights' pools): [radius 0..1, alpha] stops
     const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
@@ -5542,19 +5785,64 @@ const Render = (function () {
           .map(m => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.matrixAutoUpdate = false; o.name = 'precompile'; return o; });
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
+        ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)
       }
+      if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
+      if (curRace && !pud && pudOk(curRace.track)) pud = ownRnd(() => buildPuddles(curRace.track));   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
     }
     try { renderer.compile(scene, camera); } catch (_) { }
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
+    if (tex) warm.q = null;   // (a new race: what is not on the card yet, warmStep)
     if (!tex || !renderer.initTexture) return;
     const seen = new Set(), up = (t) => { if (t && t.isTexture && !t.isCubeTexture && !t.isDataTexture3D && !t.isDataTexture2DArray && t.image && !seen.has(t)) { seen.add(t); try { renderer.initTexture(t); } catch (_) { } } };
     up(mbTex); up(rbTex);
     scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null; if (!ms) return;
       for (const m of ms) { for (const k in m) up(m[k]); if (m.uniforms) for (const k in m.uniforms) up(m.uniforms[k] && m.uniforms[k].value); } });
+  }
+
+  // the geometry sent to the graphics card before it is first seen (docs/zatikanje-dirka.md): three.js sends a mesh's points in the frame it
+  // is first drawn in, so a grandstand or a wood coming into the view brought a megabyte or more into one frame. Now the ones not there yet, the
+  // nearest to the view first and only as far as the camera sees, go a little each frame, list by list: in a small scene with a stand-in
+  // whose material is not visible, so three.js sends the points and draws nothing. The price is the card's memory: early in the race it holds
+  // more than the drive alone would have put there (docs/zatikanje-dirka.md, »Pomnilnik grafične kartice«), later on the two come closer
+  const WARM_KB = 200, WARM_EVERY = 8, WARM_ON = 60, WARM_LOW = 400, WARM_N = 32;   // (kB a frame, or one list if it is longer; frames in which it looks through all of them once; m outside the view that still count as near; NIZKA: nothing outside the view farther than this, m (the card's memory; nearer than 400 more frames got over 300 kB); most geometries finished in a frame)
+  const warm = { q: null, near: [], nx: [], pool: [], i: 0, j: 0, sc: null, cam: null, mat: null, pg: null, n: 0, kb: 0 }, _warmV = new THREE.Vector3(), _warmF = new THREE.Frustum(), warmNo = () => { };
+  const onCard = (o) => { const l = o._listeners; return !!(l && l.dispose && l.dispose.length); };   // (three.js listens for the disposal of what it has sent)
+  const warmed = (o, g) => onCard(g) && (!o.isInstancedMesh || onCard(o));
+  const inScene = (o) => { while (o.parent) o = o.parent; return o === scene; };
+  function warmOff() { warm.q = []; warm.near.length = warm.nx.length = 0; warm.i = warm.j = 0; }   // (the world freed: nothing sent till the next race's precompile. What was let go must not go up again: nobody would free it a second time)
+  function warmStep() {
+    if (!warm.q) { warm.q = []; warm.near.length = warm.nx.length = 0; warm.i = warm.j = 0;
+      scene.traverse(o => { const g = o.geometry; if (!g || !g.isBufferGeometry || !(o.isMesh || o.isPoints || o.isLine) || warmed(o, g)) return;
+        if (o.frustumCulled && !g.boundingSphere) g.computeBoundingSphere();   // (one hidden so far: three.js would do it in the frame it is shown in)
+        const L = Object.values(g.attributes); if (o.isInstancedMesh) { L.push(o.instanceMatrix); if (o.instanceColor) L.push(o.instanceColor); }
+        warm.q.push({ o, g, L, d: 0 }); }); }   // (L: its lists still to send)
+    if (!warm.q.length) return;
+    { const q = warm.q, e = Math.min(q.length, warm.i + Math.max(20, Math.ceil(q.length / WARM_EVERY)));   // (a part of the list each frame: the whole of it at once took up to 10 ms on a phone)
+      camera.updateMatrixWorld(); _warmF.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (; warm.i < e; warm.i++) { const w = q[warm.i], { o, g } = w; if (!w.L || o.geometry !== g || warmed(o, g) || !inScene(o)) continue;   // (sent, drawn meanwhile, or gone)
+        q[warm.j++] = w; const b = o.frustumCulled ? g.boundingSphere : null;
+        w.d = 0; if (b) { const R = b.radius * o.matrixWorld.getMaxScaleOnAxis(); _warmV.copy(b.center).applyMatrix4(o.matrixWorld);
+          for (const p of _warmF.planes) w.d = Math.max(w.d, -p.distanceToPoint(_warmV) - R);   // (how far outside the view, by three.js's own test: a big sphere passes it at the side of the far plane, well over camera.far away)
+          if (w.d >= WARM_ON) { w.d = _warmV.distanceTo(camera.position) - R; if (w.d >= (tierNow ? camera.far : Math.min(camera.far, WARM_LOW))) continue; w.d = WARM_ON + Math.max(0, w.d); } }   // (behind or beside the camera: after a bend, so after the rest)
+        if (!o.visible) w.d += 200; warm.nx.push(w); }
+      if (e === q.length) { q.length = warm.j; warm.i = warm.j = 0; const a = warm.near; warm.near = warm.nx; warm.nx = a; a.length = 0; warm.near.sort((a, b) => b.d - a.d); } }   // (the nearest last: taken from the end)
+    if (!warm.near.length) return;
+    if (!warm.sc) ownRnd(() => { warm.sc = new THREE.Scene(); warm.sc.autoUpdate = false; warm.cam = new THREE.Camera(); warm.mat = new THREE.MeshBasicMaterial({ visible: false }); warm.pg = new THREE.BufferGeometry();
+      for (let i = 0; i < WARM_N; i++) { const m = new THREE.Mesh(warm.pg, warm.mat); m.frustumCulled = false; warm.pool.push(m); } });   // (made once: a new one is litter every frame)
+    const C = warm.sc.children, put = (g) => { const m = warm.pool[C.length]; m.geometry = g; C.push(m); }, A = {}; let kb = 0, n = 0;
+    while (warm.near.length && kb < WARM_KB && C.length < WARM_N - 1) { const w = warm.near[warm.near.length - 1];
+      if (!w.L || w.o.geometry !== w.g || !inScene(w.o)) { warm.near.pop(); continue; }   // (sent from the list before this one, or gone)
+      while (w.L.length && kb < WARM_KB) { const a = w.L.pop(), d = a.isInterleavedBufferAttribute ? a.data.array : a.array; A['a' + n++] = a; if (d) kb += d.byteLength / 1024; }
+      if (!w.L.length) { put(w.g); w.L = null; warm.near.pop(); warm.n++; } }   // (all of it sent: the geometry itself, so three.js knows it and frees it with its disposal)
+    if (!n && !C.length) return;
+    warm.pg.attributes = A; put(warm.pg); warm.kb += kb;
+    const sm = renderer.shadowMap, r0 = sm.render, ac = renderer.autoClear; sm.render = warmNo; renderer.autoClear = false;
+    try { renderer.render(warm.sc, warm.cam); } finally { sm.render = r0; renderer.autoClear = ac; for (const m of C) m.geometry = warm.pg; C.length = 0; warm.pg.attributes = {}; }
   }
 
   /* ---------------- race attach ---------------- */
@@ -5563,6 +5851,8 @@ const Render = (function () {
     const g = new Set([wheelGeo, wheelGeoW, ...geoCache.values(), ...tailGeoCache.values(), ...fWheelCache.values(), ...newWheelCache.values(), ...lmWheelCache.values(), ...bandWheelCache.values()]);
     for (const E of [...kitCache.values(), ...kitCacheHi.values()]) { g.add(E.geo); g.add(E.tail); if (E.hub) g.add(E.hub); if (E.hull) g.add(E.hull); }   // (the kit: each model's colour-neutral body and tail, its bare hub, its wheels, the showroom's two kept bodies)
     for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); }
+    for (const C of [oldRearCache, oldBodyCache, oldTailCache]) for (const q of C.values()) g.add(q);   // (the old bodies' with the garage's parts, oldBody)
+    for (const w of oldRimsCache.values()) for (const q of [w.f, w.r]) { g.add(q); if (q.userData.still) g.add(q.userData.still); }
     for (const q of kitShowLRU) g.add(q.geo);
     const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matScOn, matScOff, matCrack, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
     for (const R of tlLooks.values()) if (R) { g.add(R.geo); g.add(R.lgeo); g.add(R.lo); g.add(R.sh); g.add(R.blob); m.add(R.mat); if (R.cut) for (const q of R.cut) if (q) { g.add(q.no); if (q.sp) g.add(q.sp); } }   // (a semi-trailer's look: the model's, a preview's trailer in its tractor's group, tlShow)
@@ -5572,7 +5862,7 @@ const Render = (function () {
   function freeOwn(root, keep) {
     const sh = sharedCarRes();
     root.traverse(o => {
-      if (o.geometry && !sh.g.has(o.geometry) && !(keep && keep.has(o.geometry))) o.geometry.dispose();
+      if (o.geometry && !(oldLeave(o, sh.g)) && !sh.g.has(o.geometry) && !(keep && keep.has(o.geometry))) o.geometry.dispose();
       for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) if (!sh.m.has(m) && !(keep && keep.has(m))) m.dispose();
     });
   }
@@ -5960,13 +6250,13 @@ const Render = (function () {
   // the far mesh's reach only the CROWD_K nearest the camera are drawn in full, the others as their far mesh (a start grid in view, a pack:
   // a bounded cost however big the field; on NIZKA, whose cars have one), never one within CROWD_R m. crowd2: the squared distance of the
   // CROWD_K-th this frame, Infinity when fewer are near or the field is smaller (every race of 22 or fewer as ever); a car swaps only 10 %
-  // past it (no flicker). A shot (no far meshes in it: a TV lens brings a far car close) only when it asks for the rule (shot.crowd: the
-  // jets' shot over the grid before the start, game.js), then every rival in front of the camera counts
+  // past it (no flicker). Never in a shot (no far meshes in it: a TV lens
+  // brings a far car close)
   const CROWD_N = 22, CROWD_K = 10, CROWD_R = 30, _crowd = [], _crD = new THREE.Vector3();
   let crowd2 = Infinity;
   function crowdCut() {
-    crowd2 = Infinity; if (!curRace || !curRace.cars || curRace.cars.length <= CROWD_N || lastMode === 'tv' || (cam.shot && !cam.shot.crowd)) return;   // (the race's own cars: the safety car's view does not count)
-    const cp = camera.position, R = (cam.vd || 40) + 35, R2 = cam.shot ? Infinity : R * R; _crowd.length = 0; camera.getWorldDirection(_crD);
+    crowd2 = Infinity; if (!curRace || !curRace.cars || curRace.cars.length <= CROWD_N || lastMode === 'tv' || cam.shot) return;   // (the race's own cars: the safety car's view does not count)
+    const cp = camera.position, R = (cam.vd || 40) + 35, R2 = R * R; _crowd.length = 0; camera.getWorldDirection(_crD);
     for (const v of views) { const c = v.car; if (c.isPlayer || !v.far || !v.far.ok || v.cull) continue; const dx = c.x - cp.x, dy = (c.y || 0) - cp.y, dz = c.z - cp.z, d = dx * dx + dy * dy + dz * dz; if (d <= R2 && dx * _crD.x + dy * _crD.y + dz * _crD.z > 0) _crowd.push(d); }
     const K = dbg.crowdK != null ? dbg.crowdK : CROWD_K;   // (dbg.crowdK: the tests, the rule measured off and on)
     if (_crowd.length <= K) return;
@@ -6025,7 +6315,7 @@ const Render = (function () {
     if (F.ok && ((c.dmg || 0) >= FAR_DMG || (c.detach && c.detach.length) || (c.lost && Object.keys(c.lost).length) || (v.kit && v.kit.ver - v.kit.dk !== F.pv) || (v.wheelOff && v.wheelOff.some(Boolean)))) F.ok = false;   // (a kit car: its pieces changed, not only knocked: pv)
     if (F.ok && !F.dirty && ((c.dents && c.dents.length) || farSig(v) !== F.sig || (v.kit && v.kit.ver !== F.ver))) F.dirty = true;   // (c.dents: taken into the body later this frame; a kit car's dent or roof: kit.dk)
     const cp = camera.position, R = (cam.vd || 40) + 35, d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
-    let far = F.ok && lastMode !== 'tv' && (!cam.shot || cam.shot.crowd) && ((!cam.shot && d2 > R * R) || d2 > crowd2 * (F.on ? 0.81 : 1.21));   // (a big field: past the CROWD_K nearest, crowdCut; a shot only by that rule)
+    let far = F.ok && lastMode !== 'tv' && !cam.shot && (d2 > R * R || d2 > crowd2 * (F.on ? 0.81 : 1.21));   // (a big field: past the CROWD_K nearest, crowdCut)
     if (far && F.dirty && farRb < 1 && !v.cull && !(c.dents && c.dents.length)) { farRebuild(v); if (!v.far) return; return farStep(v, x, y, z); }   // (v.cull: out of the view, carCull: built again once back in it; the frame's one rebuild for a car that is seen)
     if (far === F.on) return;
     F.on = far; F.mesh.visible = far; if (F.hs) v.hull.castShadow = !far;   // (hs: the far mesh casts the shadow, not the hull)
@@ -6092,7 +6382,7 @@ const Render = (function () {
     setupRoad(race);   // (the open road: its traffic, people and patrol cars)
     setupCrew(race);
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
-    particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudTones(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
+    particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudAsk(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
     if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
   }
@@ -6182,7 +6472,7 @@ const Render = (function () {
       x: { value: new THREE.Vector4(A[1], A[2], 0, v.fp ? 199 : v.wr.length ? 99 : M.wid * 0.5 - 0.24) } };   // (mud, snow, the tyres' wetness, the inner face of the stock rear wheels drawn with the body; 199: the formula)
     if (v.wf.length && v.wr.length) u.w.value.set(v.wf[0].position.x, v.wr[0].position.x, v.wf[0].position.y, M.len / 2);   // (the formula, the prototype, the kit: real wheels of their own)
     pkCarMat(v.body.material, u, 0, 'pkCarB'); v.dirtU = null;   // the stock dirt stays off: this layer replaces it here
-    if (v.partMats) { pkCarMat(v.partMats[0], u, 0, 'pkCarP');
+    if (v.partMats) { pkCarMat(v.partMats[0], u, 0, 'pkCarP'); if (v.partMats[2]) pkCarMat(v.partMats[2], u, 0, 'pkCarP');
       const t0 = v.partMats[1], tm = v.partMats[1] = pkCarMat(new THREE.MeshPhongMaterial({ color: t0.color, shininess: 12, specular: 0x141518 }), u, 0, 'pkCarT', 0);   // the bumpers (dark trim): an own Phong copy, so the snow and the dirt settle on them too
       v.bodyG.traverse(o => { if (o.isMesh && o.material === t0) o.material = tm; }); t0.dispose(); }
     else if (v.fp) {   // the formula: its parts share the stock paint (an own patched copy for this car) and the side fenders have their own
@@ -7071,7 +7361,7 @@ const Render = (function () {
     const T = curTrack, k = T.idx(bx.s), wc = (bx.nx * T.nx[k] + bx.nz * T.nz[k] < 0 ? -1 : 1) * (w - 0.014), road = !!(bx.gar && bx.gar.road && bx.gar.road.includes(part));
     let y = (bx.y || 0) + (y0 + y1) / 2, x0, z0, x1, z1;
     if (road) { [x0, z0] = crRoadAt(T, bx.s + a0, wc); [x1, z1] = crRoadAt(T, bx.s + a1, wc); y += T.elevAt(bx.s + (a0 + a1) / 2).y - T.elevAt(bx.s).y; }
-    else { const c = Math.cos(T.hd[k]), s = Math.sin(T.hd[k]), [x, z] = crRoadAt(T, bx.s, wc); x0 = x + c * a0; z0 = z + s * a0; x1 = x + c * a1; z1 = z + s * a1; }
+    else { const hd = bx.gar && bx.gar.dir != null ? bx.gar.dir : T.hd[k], c = Math.cos(hd), s = Math.sin(hd), [x, z] = crRoadAt(T, bx.s, wc); x0 = x + c * a0; z0 = z + s * a0; x1 = x + c * a1; z1 = z + s * a1; }   // (gar.dir: along the building's own front where it stands askew to the road, Kildare)
     crSetRod(im, i, x0, y, z0, x1, y, z1, 0.02, y1 - y0); im.setColorAt(i, col);
   }
   function crTyreMat(t, out) {   // where a tyre is: on the floor, in its man's hands, on the hub, or on the way between
@@ -7855,7 +8145,8 @@ const Render = (function () {
     return out;
   }
   function setupRoad(race) {
-    if (road) { scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+    const trm = !!(race && race.tf && race.tf.trams && world && world.tramShow); if (world && world.tramShow) world.tramShow(trm);
+    if (road) { if (road.trams) road.trams.dispose(); scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
       if (road.heli) road.heli.heli.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       for (const o of road.extra) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
       road = null; }
@@ -7926,6 +8217,7 @@ const Render = (function () {
     const bits = ownRnd(() => ({ L: [], m: [mk(rdBitGeo(), RD_BIT_N, matP, true), mk(rdBitWheelGeo(), RD_BIT_N, matP, true)] })); for (const im of bits.m) im.visible = false;   // (the pieces of the vehicles drawn on their shells: rdBits)
     scene.add(grp);
     road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, VH, KT, PM, pmFar, bits, pmV: new Map(), pmW: new Set(), tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), hit: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
+    if (trm) { road.trams = Tramvaj.view(THREE, race, world); grp.add(road.trams.grp); }
     rdWarm();
   }
   function rdPoolTex() {   // the searchlight's pool of light: a soft disc
@@ -8051,8 +8343,9 @@ const Render = (function () {
       return _rdSh.x > sc.left - m && _rdSh.x < sc.right + m && _rdSh.y > sc.bottom - m && _rdSh.y < sc.top + m ? im : TW.get(im); };
     const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc);   // (a traffic-only vehicle: near its shell, far the shared box at its size)
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
+    if (Q.trams) Q.trams.update({ cx, cz, night: winU.value, wet: wetW, glows, rl, time });   // (the trams on their rails and their gates)
     for (const v of tf.veh) {
-      if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
+      if (v.off || v.hid || v.tram) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
       if (v.ud && rdGone(v.ud)) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
       if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
@@ -8400,8 +8693,8 @@ const Render = (function () {
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls
-        const col = tyreCol(c), lm = !v.noHead, [W, H] = lm ? [lmWheelGeo, LM_HUB] : [fWheelGeo, F_HUB]; v.tyreK = tk;   // (the formula's wheels, the prototype's)
-        for (const w of v.wf) w.geometry = W(H.fr, H.fw, col); for (const w of v.wr) w.geometry = W(H.rr, H.rw, col); } }
+        const W = v.bandGeo(tyreCol(c)); v.tyreK = tk;   // (the formula's wheels, the prototype's; with the garage's rims those)
+        for (const w of v.wf) w.geometry = W.f; for (const w of v.wr) w.geometry = W.r; } }
       const braking = (c.inBrk > 0.08 && c.vl > 0.5 && c.gear !== -1) || c.gear === -1 || c.inHand > 0.5;
       const rainL = v.noHead && (wet > 0 || (braking && time % 0.25 < 0.125));   // the formula's rain light: on in the rain, blinking while it brakes (harvesting)
       if (v.dl && v.dl.step) v.dl.step(dt, c, now, todK, braking);   // (the garage's parts: the underglow's light)
@@ -8490,7 +8783,7 @@ const Render = (function () {
       for (let k = 0; k < F.length; k += 3) { const dx = F[k] - cx, dz = F[k + 2] - cz; if (dx * dx + dz * dz < 160 * 160) streaks.add(F[k], F[k + 1], F[k + 2], 1.0, 0.8, 0.52, a, 1.8, 12, k * 0.13); }
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)
-    skids.flush(); mud.flush(); mud.mesh.visible = mud.n > 0; if (mud.n) mud.mesh.material.color.setScalar(1 - 0.72 * todK);   // (unlit, as the marks: at dusk and at night as dark as the road round it)
+    skids.flush(); mud.flush(); mud.mesh.visible = mud.n > 0;
     if (sandRuts) sandRuts.frame(_sunN, lumC(hemi.color) * hemi.intensity, lumC(sun.color) * sun.intensity);
   }
 
@@ -8501,7 +8794,7 @@ const Render = (function () {
   function buildParts(v) {
     const c = v.car, M = c.m, dB = BODIES[M.body] || BODIES.coupe, S = dB.secs, sx = M.len / dB.len, sz = M.wid / dB.wid;
     if (!matUnder) { matUnder = new THREE.MeshLambertMaterial({ color: 0x1b1d22 }); matEngine = new THREE.MeshLambertMaterial({ color: 0x5b5f66 }); matLens = new THREE.MeshBasicMaterial({ color: 0xfff1c8 }); matLensBroken = new THREE.MeshLambertMaterial({ color: 0x24272c }); }
-    const at = (x) => { const L = S[S.length - 1]; if (x <= S[0][0]) return S[0]; if (x >= L[0]) return L; for (let k = 0; k < S.length - 1; k++) if (x <= S[k + 1][0]) { const t = (x - S[k][0]) / (S[k + 1][0] - S[k][0]); return S[k].map((q, i) => typeof q === 'number' ? q + (S[k + 1][i] - q) * t : q); } return L; };
+    const at = (x) => secAt(S, x);
     const parts = {}, under = {};
     if (v.fp) { (v.fp.lm ? lmParts : fParts)(v, parts, under);   // the formula, the prototype: their own parts (built with the mesh)
       if (!c.isPlayer) { v.det = ownRnd(() => new THREE.Group()); v.bodyG.add(v.det);   // (a rival's: drawn as one mesh, remerge; the rear wing, its DRS flap turning, a mesh of its own)
@@ -8514,8 +8807,10 @@ const Render = (function () {
         : new THREE.MeshLambertMaterial({ color: 0x2b2e34 });
       v.partMats = [paint, trim];
       v.det = ownRnd(() => new THREE.Group()); v.bodyG.add(v.det);   // (the panels, their under-parts, the lenses and the smashed tail lamps' covers in one group: a rival's drawn as one mesh, remerge)
+      const oP = v.oPiece || {}; for (const n in oP) if (oP[n].material !== matCar) { v.partMats[2] = oP[n].material; break; }
       const add = (name, geo, mat, x, y, z, rz, uGeo, uMat, extra) => {
-        const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz || 0; m.castShadow = !!c.isPlayer || tierNow > 0; (M.chrome && mat === trim && !c.isPlayer ? v.bodyG : v.det).add(m); parts[name] = m;   // (NIZKA: a rival's panels cast none, its body's shadow has their outline: 8 draws less each in the shadow pass; a rival V8's chrome bumpers drawn on their own: as one mesh with the paint they would lose their shine)
+        const pc = oP[name], m = pc || new THREE.Mesh(geo, mat); if (pc) { geo.dispose(); if (!c.isPlayer || !pc.parent) v.det.add(pc); }   // (a bonnet, a mirror of the garage's in the plate's place: oldPieceOn; the player's stays where it is, whole or not)
+        else { m.position.set(x, y, z); m.rotation.z = rz || 0; m.castShadow = !!c.isPlayer || tierNow > 0; (M.chrome && mat === trim && !c.isPlayer ? v.bodyG : v.det).add(m); } parts[name] = m;   // (NIZKA: a rival's panels cast none, its body's shadow has their outline: 8 draws less each in the shadow pass; a rival V8's chrome bumpers drawn on their own: as one mesh with the paint they would lose their shine)
         if (uGeo) { const u = new THREE.Group(); const um = new THREE.Mesh(uGeo, uMat || matUnder); u.add(um); if (extra) u.add(extra); u.position.set(x, y - 0.012, z); u.rotation.z = rz || 0; u.visible = false; v.det.add(u); under[name] = u; }
       };
       const nose = S[S.length - 1][0], tail = S[0][0];
@@ -8967,6 +9262,12 @@ const Render = (function () {
     const F = dt > 0 ? hangAcc(v, c, dt) : null, sp = Math.abs(c.speed || 0), sk = hangShake(c, sp);
     for (let j = 0; j < L.length; j++) { const H = L[j]; if (H.road) hangRoad(v, H); if (F) hangStep(H, dt, F.ax, F.ay, F.az, sp, sk, time);
       const d = H.a - H.s; if (Math.abs(d) >= 4e-4 || (H.a === 0 && H.s !== 0)) { kitTurn(v, H, d); H.s = H.a; } }
+  }
+  // the hanging parts put at rest (on: true) for a knock and back in their swing after it (false): the garage lays the same knocks on a car that
+  // stands still (garageState), so a knock (or the roof's caving in) in mid-swing dented a door up to 7 cm otherwise than the car then shown there (29. 12. 2026)
+  function kitMir(v, on) {   // (a part that carries another first, a boot lid with its spoiler; back in the reverse order)
+    const L = v.kit && v.kit.hang; if (!L) return;
+    for (let q = 0; q < 2; q++) for (let j = 0; j < L.length; j++) { const H = L[j]; if (H.s && (H.on.length > 1) === (on === (q === 0)) && !v.kit.dead[H.n]) kitTurn(v, H, on ? -H.s : H.s); }
   }
   // the loose stage: part `name` turned once about its hinge (both its ranges, the points and their normals); what lies on it turns with it
   function kitLoosen(v, c, name, deg, smer) {   // (smer: which way it turned in the race, 1 or -1 (udRed); returns the way it took)
@@ -9588,6 +9889,7 @@ const Render = (function () {
   // vehicle's (x clamp(len / 4.4, 0.45, 1.5): a kart's small, a truck's big)
   function applyDent(v, d) {
     const geo = v.body.geometry, pos = geo.attributes.position, col = geo.attributes.color, M = v.car.m, nd = geo.userData.kit ? kitMask(geo.userData, 'noDent') : null, dv = v.kit ? v.kit.deadV : null;   // (a kit body: never its noDent ranges, nor the parts it has lost)
+    const wr = geo.userData.wr || [];   // (the stock rear wheels drawn in the body: a wheel stays round under a knock, as the front ones and the garage's own rear ones (meshes of their own) do; dented here, the car in the garage was not the one of the finish)
     if (!geo.boundingBox) geo.computeBoundingBox();
     const bb = geo.boundingBox, hx = Math.max(-bb.min.x, bb.max.x), hz = Math.max(-bb.min.z, bb.max.z);
     const cx = d.lx / (M.len * 0.5) * hx, cz = d.lz / (M.wid * 0.5) * hz, cy = bb.min.y + (bb.max.y - bb.min.y) * 0.42, ks = clamp(M.len / 4.4, 0.45, 1.5);
@@ -9595,8 +9897,10 @@ const Render = (function () {
     let ix = -cx, iz = -cz; const il = Math.hypot(ix, iz) || 1; ix /= il; iz /= il;
     const a = pos.array, ca = col ? col.array : null, scr = Math.min(1, d.amt * 3 + 0.3 * sm);
     const dentTris = new Set();
+    kitMir(v, true);
     for (let k = 0; k < pos.count; k++) {
       if ((nd && nd[k]) || (dv && dv[k])) continue;
+      const w = wr.find(e => k >= e.a && k < e.b); if (w) { k = w.b - 1; continue; }
       const x = a[k * 3], y = a[k * 3 + 1], z = a[k * 3 + 2];
       const dx = x - cx, dy = (y - cy) * 0.6, dz = z - cz, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist >= R) continue;
@@ -9608,7 +9912,7 @@ const Render = (function () {
       dentTris.add((k / 3) | 0);
     }
     pos.needsUpdate = true; if (col) col.needsUpdate = true;
-    refacet(geo, dentTris); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
+    refacet(geo, dentTris); kitMir(v, false); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
     if (v.winBroken) for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].some(t => dentTris.has(t))) (v.crackDirty || (v.crackDirty = [0, 0, 0, 0]))[k] = 1;   // (a broken pane under it: its crack decal laid again, updateParts)
   }
 
@@ -9804,6 +10108,13 @@ const Render = (function () {
     yield;   // the user data: every vertex range (whole triangles) moved to where its triangles went, the lining's by the outer block's growth
     const rv = (s) => s >= outerN ? s + dO : pre[(s / 3) | 0] * 3, rr = (q) => q ? [rv(q[0]), rv(q[1])] : q;
     const U = {}; for (const k in U0) if (k[0] !== '_' && k !== 'ao') U[k] = U0[k];
+    const list = (L) => { const w = new Float32Array(nV).fill(NaN); for (let j = 0; j < L.i.length; j++) w[L.i[j]] = L.k[j];
+      const I = [], K = [];
+      for (let v = 0; v < nO; v++) { const A = src[v] * 3, a = bar[v * 3], b = bar[v * 3 + 1], c = bar[v * 3 + 2], ka = w[A], kb = w[A + 1], kc = w[A + 2];
+        let k = ka === ka && kb === kb && kc === kc ? (ka === kb && kb === kc ? ka : Math.round((a * ka + b * kb + c * kc) * 64) / 64) : a >= b && a >= c ? ka : b >= c ? kb : kc;
+        if (k === k) { I.push(v); K.push(k); } }
+      for (let v = outerN; v < nV; v++) if (w[v] === w[v]) { I.push(v + dO); K.push(w[v]); }
+      return { i: Uint32Array.from(I), k: Float32Array.from(K) }; };
     if (kit) {
       U.outerN = nO; U.N = total; U.tris = { outer: nO / 3, inner: (nV - outerN) / 3 };
       U.ranges = {}; for (const n in U0.ranges) { const R = U0.ranges[n]; U.ranges[n] = Object.assign({}, R, { o: rr(R.o), i: rr(R.i), subs: R.subs.map(q => Object.assign({}, q, { o: rr(q.o), i: rr(q.i) })) }); }
@@ -9811,15 +10122,8 @@ const Render = (function () {
       U.noCrush = (U0.noCrush || []).map(rr); U.noDent = (U0.noDent || []).map(rr);
       if (U0.nums) U.nums = U0.nums.map(Q => Object.assign({}, Q, { slots: Q.slots.map(sl => sl.map(rr)) }));
       if (U0.twin) { U.twin = new Int32Array(U0.twin.length); for (let j = 0; j < U0.twin.length; j++) { const o = U0.twin[j]; U.twin[j] = o < 0 ? -1 : vmap[o]; } }
-      const list = (L) => { const w = new Float32Array(nV).fill(NaN); for (let j = 0; j < L.i.length; j++) w[L.i[j]] = L.k[j];
-        const I = [], K = [];
-        for (let v = 0; v < nO; v++) { const A = src[v] * 3, a = bar[v * 3], b = bar[v * 3 + 1], c = bar[v * 3 + 2], ka = w[A], kb = w[A + 1], kc = w[A + 2];
-          let k = ka === ka && kb === kb && kc === kc ? (ka === kb && kb === kc ? ka : Math.round((a * ka + b * kb + c * kc) * 64) / 64) : a >= b && a >= c ? ka : b >= c ? kb : kc;
-          if (k === k) { I.push(v); K.push(k); } }
-        for (let v = outerN; v < nV; v++) if (w[v] === w[v]) { I.push(v + dO); K.push(w[v]); }
-        return { i: Uint32Array.from(I), k: Float32Array.from(K) }; };
       U.paint = list(U0.paint); U.strp = list(U0.strp);
-    } else if (U0.tris != null) U.tris = total / 3;
+    } else { if (U0.tris != null) U.tris = total / 3; if (U0.paint) { U.paint = list(U0.paint); U.strp = list(U0.strp); } if (U0.deli) { U.deli = {}; for (const id in U0.deli) U.deli[id] = U0.deli[id].map(rr); } }   // (an old body with the garage's parts, oldBody)
     if (U0.wr) U.wr = U0.wr.map(e => Object.assign({}, e, { a: rv(e.a), b: rv(e.b) })); if (U0.ex) U.ex = U0.ex.map(rr);   // (one of the 11: its rear wheels, its exhaust drawn in the body, oldWheelOff)
     U.xd = h; U.xst = st; U.xBase = base; geo.userData = U;   // (xBase: the body as built, the shadow's: makeView)
     geo.computeBoundingBox(); geo.computeBoundingSphere(); if (kit) geo.setDrawRange(0, nO);
@@ -10160,7 +10464,7 @@ const Render = (function () {
   }
   // the field onto the body: each point's move now less what it last put on (its own take-back, apart from the clusters')
   function xRoofApply(v, xc) {
-    const rf = xc.rf, G = rf.G, geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set();
+    const rf = xc.rf, G = rf.G, geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set(), mir = v.xtR === xc; if (mir) kitMir(v, true);
     const dead = (i) => (dv && dv[i]) || (nd && nd[i]);   // (as xApply: torn, lost, a gone pane never moved again)
     for (let e = 0; e < G.nS; e++) {   // the shell: down by L Φ W (Φ rises with the field: dΦ/dP >= 0.6), pulled in at the rails by half of it (of lp Φ W: smooth; the Kolibri's by XT_PULL of it, G.pk)
       const P = xRoofP(rf, G.ss[e], G.st[e]), ph = clamp(P * (0.85 + 0.3 * G.g1[e]) + 0.25 * P * P * (G.kc[e] - 0.5), 0, 1), d = G.L[e] * (G.jg ? clamp(ph * (0.55 + 0.9 * G.jg[e]), 0, 1) : ph) * G.W[e]; rf.d[e] = d;   // (the Kolibri's down crumpled, G.jg: never past its limit; drawn in smooth)
@@ -10188,7 +10492,7 @@ const Render = (function () {
       for (const [s0, s1] of Q.ranges) for (let i = s0; i < s1; i++) if (!dead(i)) a[i * 3 + 1] -= da + db * R[i * 3];   // (rigid: no refacet)
       rf.ra[r] = A; rf.rb[r] = Bt; }
     xRoofDec(v, rf);
-    xTouched(v, xc, geo, tris); rf.due = 0;
+    xTouched(v, xc, geo, tris); if (mir) kitMir(v, false); rf.due = 0;
   }
   // the height of triangle t (positions a) over (x, z) in plan; null: not over it
   function xTriH(a, t, x, z) {
@@ -11854,36 +12158,96 @@ const Render = (function () {
   // see-through puffs over each other, the game runs as in a time trial). The puff's life is cut to 15 m at the car's speed; no random number
   // more or less is drawn
   const FX_FADE = 15;
-  /* ---------------- earth carried back onto the road (the user's, 23. 12. 2026: »sled C«) ----------------
-     The wheels take earth on over 10 m of grass or sand and lose it over 150 m of road (as Core dirtGrip, which in the Nova physics softens their grip meanwhile; the look is the same in both):
-     both sides leave a track in the colour of the ground they come from, with lumps lying in it, throw clods up behind and raise a little dust.
-     From c.ws and the speed only, so it is the same for a car of the net play; every random number is the renderer's own (rRnd). */
-  const MUD = { on: 10, off: 150, seg: 1.8 }, MUD0 = { 2: [0.25, 0.22, 0.12], 3: [0.52, 0.4, 0.25] };
-  let mudCol = MUD0;
-  // the ground's colours beside this road as drawn now (the season's too): rays straight down on a few places on the grass and on the sand; at the race's start
-  let mudKey = null, mudW = null;
-  function mudTones() {
-    if (!world || !world.root || !curTrack || !curTrack.px) { mudCol = MUD0; return; }
-    if (mudW === world && mudKey === world.seasonKey) return;
-    mudW = world; mudKey = world.seasonKey; const t0 = performance.now(), T = curTrack, got = { 2: [], 3: [] }, tried = { 2: 0, 3: 0 }, q = {}, snow = snowy();
-    const L = []; world.root.traverse(o => { const m = o.material; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && m && !Array.isArray(m) && m.color && !m.transparent && !(m.alphaTest > 0) && o.geometry && o.geometry.attributes.position) L.push(o); });
-    const rc = new THREE.Raycaster(), o = new THREE.Vector3(), dn = new THREE.Vector3(0, -1, 0);
-    for (let j = 0; j < 400 && (tried[2] < 5 || tried[3] < 5); j++) {   // (by number, not by time: the same colour on every machine)
-      const i = Math.floor(((j * 0.618034) % 1) * (T.N - 1)), sd = j & 1 ? 1 : -1, d = sd * ((T.wa ? T.wa[i] : T.w) + 2.2 + (j % 3)), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;
-      T.query(x, z, i, q); const sf = T.surface(q), G = got[sf]; if (!G || tried[sf] >= 5) continue; tried[sf]++;
-      const y = T.yAt(q); o.set(x, y + 1.5, z); rc.set(o, dn); rc.near = 0; rc.far = 6;
-      const h = rc.intersectObjects(L, false)[0]; if (!h) continue;
-      const m = h.object.material, t = texTone(m.map), C = h.object.geometry.attributes.color, f = h.face, k = [m.color.r, m.color.g, m.color.b];
-      if (t) for (let e = 0; e < 3; e++) k[e] *= t[e] / 255;
-      if (C && m.vertexColors && f) for (let e = 0; e < 3; e++) { const g = e ? e === 1 ? 'getY' : 'getZ' : 'getX'; k[e] *= (C[g](f.a) + C[g](f.b) + C[g](f.c)) / 3; }
-      G.push(k);
+  /* ---------------- earth carried back onto the road (the user's, 23. 12. 2026: »sled C«; 29. 12.: in the colour of the very ground, 30 m) ----------------
+     The wheels take earth on over 10 m of grass, sand or a gravel verge and lose it over 30 m of road (MUD.off): both sides leave a track in the colour of the
+     ground they come from, dense at first, then thinner to nothing, with lumps lying in it, throw clods up behind and raise a little dust. A touch of a metre or
+     two: as much less and shorter. Only the look; the metres are Core.DIRT's, so in the Nova physics the tyres hold in full again where the track ends.
+     From c.ws, the place and the speed only, so it is the same for a car of the net play; every random number is the renderer's own (rRnd). */
+  const MUD = { on: Core.DIRT.on, off: Core.DIRT.off, seg: 1.2, cell: 10, rows: [1.2, 3.5, 8, 14] }, MUD0 = { 2: [0.21, 0.27, 0.12], 3: [0.52, 0.4, 0.25], 5: [0.45, 0.42, 0.37] }, MUD_SNOW = [0.86, 0.89, 0.93];
+  // the ground's colours beside this road as drawn now (the season's too), at the race's start: a table along the road (a cell every 10 m, two sides, four rows
+  // past its edge). One pass over the world's triangles seen from above, no ray for a place, so a race asks only the table
+  // In pieces of a few ms (the user's: less stutter): a step of the track's loading (js/game.js ensureTrack, mudStep); a season changed on the same world: some
+  // ms of each frame of the race. Until it is done the kinds' own colours (MUD0) hold
+  let mudMap = null, mudKey = null, mudW = null, mudGen = null;
+  const mudMs = { max: 0, n: 0, sum: 0 };   // (tests: the longest piece, their number and time)
+  function mudAsk() {   // the table for the world and the season as they are now: is it there, or being made?
+    if (!world || !world.root || !curTrack || !curTrack.px) { mudMap = mudGen = mudW = null; return; }
+    if (mudW === world && mudKey === world.seasonKey && (mudMap || mudGen)) return;
+    mudW = world; mudKey = world.seasonKey; mudMap = null; mudGen = mudSteps(); mudMs.max = mudMs.n = mudMs.sum = 0;
+  }
+  let mudEnd = 0; const mudLate = () => performance.now() > mudEnd;
+  function mudStep(ms) {   // about ms more of the work; true: there is more
+    mudAsk(); if (!mudGen) return false;
+    const t0 = performance.now(); mudEnd = t0 + ms; const r = mudGen.next(), t = performance.now() - t0; mudMs.max = Math.max(mudMs.max, t); mudMs.n++; mudMs.sum += t;
+    if (!r.done) return true; mudGen = null; mudMap = r.value; return false;
+  }
+  function* mudSteps() {
+    const T = curTrack, root = world.root, R = MUD.rows.length, st = Math.max(1, Math.round(MUD.cell * T.N / T.len), Math.ceil(T.N / 1500)), n = Math.ceil(T.N / st), K = n * 2 * R, q = {};
+    const X = new Float32Array(K), Z = new Float32Array(K), Y = new Float32Array(K), H = new Float32Array(K).fill(-1e9), code = new Uint8Array(K), col = new Float32Array(K * 3); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    for (let j = 0; j < K; j++) { if (!(j & 31) && mudLate()) yield;
+      const i = Math.min(T.N - 1, ((j / (2 * R)) | 0) * st), o = j % (2 * R), d = (o < R ? -1 : 1) * ((T.wa ? T.wa[i] : T.w) + MUD.rows[o % R]), x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d;
+      T.query(x, z, i, q); const sf = T.surface(q); if (sf !== 2 && sf !== 3 && sf !== 5 && sf !== 6) continue;
+      code[j] = sf === 6 ? 5 : sf; X[j] = x; Z[j] = z; Y[j] = T.yAt(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
-    mudCol = {};
-    for (const sf of [2, 3]) { const G = got[sf]; let k = snow ? [0.86, 0.89, 0.93] : MUD0[sf];
-      if (G.length) { G.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); k = G[G.length >> 1]; const s = k[0] + k[1] + k[2]; if (!(s > 0.12)) k = MUD0[sf];
-        else if (!snow && sf === 2) k = [k[0] * 0.45 + 0.24, k[1] * 0.3 + 0.17, k[2] * 0.3 + 0.07]; }   // (off the grass: the earth under it with the grass torn out)
-      mudCol[sf] = k.slice(); }
-    mudCol.ms = performance.now() - t0; mudCol.n = [got[2].length, got[3].length];
+    yield;
+    // the places in boxes of 8 m and, for the big triangles, of 64 m, each box with its lowest and highest ground
+    const boxes = (G) => { const w = Math.max(1, Math.floor((x1 - x0) / G) + 1), h = Math.max(1, Math.floor((z1 - z0) / G) + 1), at = new Int32Array(w * h), L = [null];
+      for (let j = 0; j < K; j++) { if (!code[j]) continue; const k = Math.floor((X[j] - x0) / G) * h + Math.floor((Z[j] - z0) / G); let l = L[at[k]]; if (!l) { at[k] = L.length; L.push(l = { j: [], lo: 1e9, hi: -1e9 }); } l.j.push(j); l.lo = Math.min(l.lo, Y[j]); l.hi = Math.max(l.hi, Y[j]); }
+      return { G, w, h, at, L }; };
+    const fine = boxes(Math.max(8, Math.sqrt(Math.max(0, (x1 - x0) * (z1 - z0)) / 2e6))); yield; const wide = boxes(fine.G * 8), meshes = []; if (mudLate()) yield;
+    if (x1 >= x0) root.traverse(o => { const m = o.material, g = o.geometry; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && m && !Array.isArray(m) && m.color && !m.transparent && !(m.alphaTest > 0) && g && g.attributes.position) meshes.push(o); });
+    let V = new Float32Array(3000);
+    // one mesh: its points in the world, then its triangles, each in runs; a picture's colour, asked for the first time, is a piece of its own (it may be read back from the GPU)
+    const points = (P, E, i, e) => { for (; i < e; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); V[i * 3] = E[0] * x + E[4] * y + E[8] * z + E[12]; V[i * 3 + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; V[i * 3 + 2] = E[2] * x + E[6] * y + E[10] * z + E[14]; } };
+    const tris = (I, C, two, tone, f, e) => {   // (returns where it stopped: at e, or before it at the first triangle that needs the picture's colour)
+      for (; f < e; f += 3) {
+        const a = I ? I.getX(f) : f, b = I ? I.getX(f + 1) : f + 1, c = I ? I.getX(f + 2) : f + 2, ax = V[a * 3], az = V[a * 3 + 2], bx = V[b * 3], bz = V[b * 3 + 2], cx = V[c * 3], cz = V[c * 3 + 2], ar = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+        if (!(two ? Math.abs(ar) > 1e-4 : ar > 1e-4)) continue;   // (seen from below, or upright)
+        const lx = Math.min(ax, bx, cx) - x0, hx = Math.max(ax, bx, cx) - x0, lz = Math.min(az, bz, cz) - z0, hz = Math.max(az, bz, cz) - z0, B = Math.max(hx - lx, hz - lz) > fine.G * 8 ? wide : fine, G = B.G;
+        const u0 = Math.max(0, Math.floor(lx / G)), u1 = Math.min(B.w - 1, Math.floor(hx / G)), v0 = Math.max(0, Math.floor(lz / G)), v1 = Math.min(B.h - 1, Math.floor(hz / G)); if (u0 > u1 || v0 > v1) continue;
+        const ay = V[a * 3 + 1], by = V[b * 3 + 1], cy = V[c * 3 + 1], lo = Math.min(ay, by, cy) - 0.6, hi = Math.max(ay, by, cy) + 4.5;
+        for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) { const o = B.at[u * B.h + v], l = o && B.L[o]; if (l && l.hi >= lo && l.lo <= hi) for (const j of l.j) {
+          const x = X[j], z = Z[j], wb = ((z - az) * (cx - ax) - (x - ax) * (cz - az)) / ar, wc = ((bz - az) * (x - ax) - (bx - ax) * (z - az)) / ar, wa = 1 - wb - wc; if (wa < 0 || wb < 0 || wc < 0) continue;
+          const y = wa * ay + wb * by + wc * cy - Y[j]; if (y > 0.6 || y < -4.5 || y <= H[j]) continue;   // (the uppermost ground, not a wall or a stand over it)
+          if (!tone) return f;
+          H[j] = y; const o3 = j * 3; col[o3] = tone[0]; col[o3 + 1] = tone[1]; col[o3 + 2] = tone[2];
+          if (C) { col[o3] *= wa * C.getX(a) + wb * C.getX(b) + wc * C.getX(c); col[o3 + 1] *= wa * C.getY(a) + wb * C.getY(b) + wc * C.getY(c); col[o3 + 2] *= wa * C.getZ(a) + wb * C.getZ(b) + wc * C.getZ(c); }
+        } }
+      }
+      return f; };
+    const snow = snowy(), med = {}, cnt = {};
+    for (const o of meshes) {
+      const m = o.material, g = o.geometry, P = g.attributes.position, I = g.index, C = m.vertexColors && g.attributes.color, N = P.count, M = I ? I.count : N, two = m.side === THREE.DoubleSide; if (V.length < N * 3) V = new Float32Array(N * 3);
+      for (let i = 0; i < N; i += 2000) { if (mudLate()) yield; points(P, o.matrixWorld.elements, i, Math.min(N, i + 2000)); }
+      let tone = null;
+      for (let f = 0; f + 2 < M;) { if (mudLate()) yield; const e = Math.min(M - 2, f + 1500); f = tris(I, C, two, tone, f, e);
+        if (f < e) { const u = m.userData.tone; if (!u && m.map && !toneOf.has(m.map) && !dataTone.has(m.map)) yield; const t = u ? [u * 255, u * 255, u * 255] : picTone(m.map); tone = [m.color.r, m.color.g, m.color.b]; if (t) for (let k = 0; k < 3; k++) tone[k] *= t[k] / 255 * (m.userData.toneK || 1); } }
+    }
+    for (let j = 0; j < K; j++) { if (!code[j]) continue; const o = j * 3; if (H[j] < -1e8 || !(col[o] + col[o + 1] + col[o + 2] > 0.12)) code[j] = 0; }
+    { const raw = col.slice(), L = [[], [], []];   // (a kerb's block, a mat or a sign over a cell: far off the middle of its own kind around it, 35 m each way, takes that middle)
+      for (let j = 0; j < K; j++) { if (!(j & 31) && mudLate()) yield; if (!code[j]) continue; const i = (j / (2 * R)) | 0, sd = ((j / R) | 0) & 1; for (const l of L) l.length = 0;
+        for (let u = Math.max(0, i - 3); u <= Math.min(n - 1, i + 3); u++) for (let r = 0; r < R; r++) { const k = (u * 2 + sd) * R + r; if (code[k] === code[j]) for (let e = 0; e < 3; e++) L[e].push(raw[k * 3 + e]); }
+        if (L[0].length < 4) continue; const m = L.map(l => l.sort((a, b) => a - b)[l.length >> 1]); const o = j * 3, bl = (r, g, b) => !snow && b > r * 1.25 && b > g, blue = bl(raw[o], raw[o + 1], raw[o + 2]); if (blue && bl(...m)) { code[j] = 0; continue; }   // (water)
+        if (blue || m.some((v, e) => Math.abs(v - raw[o + e]) > 0.25)) for (let e = 0; e < 3; e++) col[j * 3 + e] = m[e]; } }
+    for (const sf of [2, 3, 5]) { if (mudLate()) yield; const L = []; for (let j = 0; j < K; j++) if (code[j] === sf) L.push(j); cnt[sf] = L.length;
+      if (L.length) {   // (the middle one by its brightness, as a stable sort of the places by it: the sums sorted alone are far quicker)
+        const S = Float64Array.from(L, j => col[j * 3] + col[j * 3 + 1] + col[j * 3 + 2]), Q = S.slice().sort(), mid = L.length >> 1, v = Q[mid]; let k = mid - Q.indexOf(v), i = 0; while (S[i] !== v || k-- > 0) i++;
+        const o = L[i] * 3; med[sf] = [col[o], col[o + 1], col[o + 2]]; } else med[sf] = snow ? MUD_SNOW : MUD0[sf]; }
+    return { n, st, code, col, med, cnt };
+  }
+  // the colour of the ground at a wheel (sf: what it stands on): the nearest place of the table, its own kind before another. Crushed grass is a little darker, with some earth in it
+  const _mudQ = { i: -1 }, _mudC = [0, 0, 0];
+  function mudAt(x, z, c, sf) {
+    const T = curTrack, M = mudMap, R = MUD.rows.length, C = _mudC; if (sf === 6) sf = 5;
+    T.query(x, z, c.q ? c.q.i : -1, _mudQ); const q = _mudQ;
+    if (sf === 5 && (q.k >= 0 || Math.abs(q.d) <= (T.wa ? T.wa[q.a] : T.w) + 0.3)) return null;   // (a gravel road itself, not its verge)
+    let bj = -1, bd = 1e9;
+    if (M) { const i0 = Math.round(q.i / M.st), e = Math.abs(q.d) - (T.wa ? T.wa[q.i] : T.w), sd = q.d > 0 ? R : 0;
+      for (let u = -3; u <= 3; u++) { let i = i0 + u; if (T.open) { if (i < 0 || i >= M.n) continue; } else i = (i + M.n) % M.n;
+        for (let r = 0; r < R; r++) { const j = i * 2 * R + sd + r; if (!M.code[j]) continue; const w = Math.abs(MUD.rows[r] - e) + Math.abs(u) * 4 + (M.code[j] === sf ? 0 : 7); if (w < bd) { bd = w; bj = j; } } } }
+    if (bj >= 0) for (let e = 0; e < 3; e++) C[e] = M.col[bj * 3 + e]; else { const g = M ? M.med[sf] : snowy() ? MUD_SNOW : MUD0[sf]; C[0] = g[0]; C[1] = g[1]; C[2] = g[2]; }
+    if (sf === 2 && !snowy()) { const g = C[1] > C[0] && C[1] > C[2]; C[0] = C[0] * 0.8 + 0.022; C[1] = C[1] * 0.84 + 0.018; C[2] = C[2] * 0.8 + 0.01; if (g) C[1] = Math.max(C[1], C[0] * 1.12, C[2] * 1.12); }
+    return C;
   }
   // how much higher (lower) the road lies under a rear wheel than under the car's middle: on a slope a track at the car's own height would be under the road
   const _mb = {};
@@ -11892,41 +12256,48 @@ const Render = (function () {
     let d = T.yAt(q) - T.yAt(o); if (T.bank) d += T.bankAt(q.s, q.d, _mb).dy - T.bankAt(o.s, o.d, _mb).dy;
     return Math.abs(d) < 0.6 ? d : 0;
   }
+  const mudSoft = (f) => f === 2 || f === 3 || f === 5 || f === 6, mudFade = (k) => k * (1.5 - 0.5 * k);   // (how thick the track is with k of its earth left: to nothing without an edge)
   function mudTrail(v, c, dt, x, z, h) {
     const S = c.ws, spd = c.speed; let T = v.mudT;
-    if (!T) { if (S[0] !== 2 && S[1] !== 2 && S[2] !== 2 && S[3] !== 2 && S[0] !== 3 && S[1] !== 3 && S[2] !== 3 && S[3] !== 3) return;
-      T = v.mudT = { k: [0, 0], l: [null, null], c: [[0, 0, 0], [0, 0, 0]], q: [0, 0], w: 0 }; }
+    if (!T) { if (!mudSoft(S[0]) && !mudSoft(S[1]) && !mudSoft(S[2]) && !mudSoft(S[3])) return;
+      T = v.mudT = { k: [0, 0], l: [null, null], c: [[0, 0, 0], [0, 0, 0]], g: [[0, 0, 0], [0, 0, 0]], f: [0, 0], n: [false, false], d: [0, 0], q: [0, 0] }; }   // (a side's earth left, its line's last point, its colour, the ground's under it, that ground's kind (0: none) and whether earth comes off it, metres to the next look, clods due)
     if (!(dt > 0)) return;
     const M = c.m, tw = M.wid * 0.43, ds = spd * dt, rainy = wetW > 0.1, wk = rainy ? 0.72 : 1;   // (wet earth: darker)
     for (let s = 0; s < 2; s++) {
-      const sr = S[2 + s], sf = S[s], soft = sr === 2 || sr === 3 ? sr : sf === 2 || sf === 3 ? sf : 0;
+      const sr = S[2 + s], sf = S[s], on = mudSoft(sr) ? 2 : mudSoft(sf) ? 0 : -1;
       if (c.air) { T.l[s] = null; continue; }
-      if (soft && !c.inPit) { const C = T.c[s], g = mudCol[soft], u = T.k[s] <= 0 ? 1 : Math.min(1, ds / 5); for (let e = 0; e < 3; e++) C[e] += (g[e] - C[e]) * u; T.k[s] = Math.min(1, T.k[s] + ds / MUD.on); }
-      else if (T.k[s] > 0) T.k[s] = Math.max(0, T.k[s] - ds / MUD.off);
-      const k = T.k[s]; if (k <= 0) { T.l[s] = null; continue; }
-      const p = wheelWorld(c, -M.b, s ? tw : -tw, x, z, h), px = p.x, pz = p.z, yb = (c.y || 0) + mudLift(c, 2 + s), C = T.c[s], r = C[0] * wk, g = C[1] * wk, b = C[2] * wk;
-      if (!(sr <= 1 || sr === 4 || sr >= 7)) { T.l[s] = [px, pz, yb, 0.85 * k]; continue; }   // (still off the road: the track starts at its edge)
-      const last = T.l[s];
+      let soft = false;
+      if (on >= 0 && !c.inPit) {   // (the ground looked up again every 1.5 m)
+        const f = on ? sr : sf; T.d[s] -= ds;
+        if (T.d[s] <= 0 || T.f[s] !== f) { T.d[s] = 1.5; T.f[s] = f; const p = wheelWorld(c, on ? -M.b : M.a, s ? tw : -tw, x, z, h), C = mudAt(p.x, p.z, c, f); T.n[s] = !!C; if (C) { const g = T.g[s]; g[0] = C[0]; g[1] = C[1]; g[2] = C[2]; } }
+        soft = T.n[s];
+      } else T.f[s] = 0;
+      const k0 = T.k[s];
+      if (soft) { const C = T.c[s], g = T.g[s], u = k0 <= 0 ? 1 : Math.min(1, ds / 3); for (let e = 0; e < 3; e++) C[e] += (g[e] - C[e]) * u; T.k[s] = Math.min(1, k0 + ds / MUD.on); }
+      else if (k0 > 0) T.k[s] = Math.max(0, k0 - ds / MUD.off);
+      const k = T.k[s], last = T.l[s]; if (k <= 0 && !last) continue;
+      const p = wheelWorld(c, -M.b, s ? tw : -tw, x, z, h), px = p.x, pz = p.z, yb = (c.y || 0) + mudLift(c, 2 + s), C = T.c[s], r = C[0] * wk, g = C[1] * wk, b = C[2] * wk, w = mudFade(k);
+      if (!(sr <= 1 || sr === 4 || sr >= 7)) { T.l[s] = k > 0 ? [px, pz, yb, 0.95 * w] : null; continue; }   // (still off the road: the track starts at its edge)
       if (!last) T.l[s] = [px, pz, yb, 0];
       else { const dx = px - last[0], dz = pz - last[1], d = Math.hypot(dx, dz);
         if (d > 12) T.l[s] = [px, pz, yb, 0];   // (put elsewhere)
-        else if (d >= MUD.seg) {
-          const a = Math.min(0.96, Math.pow(k, 0.7) * (0.78 + 0.34 * rRnd())), nx = -dz / d, nz = dx / d, o = (rRnd() - 0.5) * 0.08, f = 0.9 + rRnd() * 0.2;
-          mud.add(last[0], last[1], px, pz, 0.25 + 0.11 * k, r * f, g * f, b * f, last[3] * 0.7, a * 0.7, last[2], yb);   // (the smear)
+        else if (d >= MUD.seg || k <= 0) {
+          const a = Math.min(0.96, w * (1 - (0.2 + 0.45 * (1 - k)) * rRnd())), nx = -dz / (d || 1), nz = dx / (d || 1), o = (rRnd() - 0.5) * 0.08, f = 0.9 + rRnd() * 0.2;   // (the less is left, the more broken)
+          mud.add(last[0], last[1], px, pz, 0.2 + 0.16 * k, r * f, g * f, b * f, last[3] * 0.7, a * 0.7, last[2], yb);   // (the smear)
           mud.add(last[0] + nx * o, last[1] + nz * o, px + nx * o, pz + nz * o, 0.14, r * 0.92 * f, g * 0.92 * f, b * 0.92 * f, last[3], a, last[2], yb);   // (the tyre's line in it)
-          for (let j = rRnd() * 3.6 * k + 0.1; j > rRnd(); j--) {   // (the lumps lying on the road)
-            const u = rRnd(), w = (rRnd() - 0.5) * 1.5, e = 0.06 + rRnd() * 0.16, an = rRnd() * 6.28, cx = last[0] + dx * u + nx * w, cz = last[1] + dz * u + nz * w, ca = Math.cos(an) * e, sa = Math.sin(an) * e;
-            mud.add(cx - ca, cz - sa, cx + ca, cz + sa, 0.05 + rRnd() * 0.1, r * 0.8, g * 0.8, b * 0.8, 0.95, 0.95, last[2] + (yb - last[2]) * u); }
-          T.l[s] = [px, pz, yb, a];
+          for (let j = 2.3 * d * k * k; j > rRnd(); j--) {   // (the lumps lying on the road)
+            const u = rRnd(), e = 0.05 + rRnd() * (0.05 + 0.12 * k), n = (rRnd() - 0.5) * 1.5, an = rRnd() * 6.28, cx = last[0] + dx * u + nx * n, cz = last[1] + dz * u + nz * n, ca = Math.cos(an) * e, sa = Math.sin(an) * e, al = Math.min(0.95, 0.35 + k);
+            mud.add(cx - ca, cz - sa, cx + ca, cz + sa, 0.04 + rRnd() * (0.03 + 0.08 * k), r * 0.8, g * 0.8, b * 0.8, al, al, last[2] + (yb - last[2]) * u); }
+          T.l[s] = k > 0 ? [px, pz, yb, a] : null;
         } }
-      if (spd < 4) continue;
-      // clods off the rear tyre, the first tens of metres thick, then fewer; a little dust (none in the rain)
+      if (spd < 4 || k <= 0) continue;
+      // clods off the rear tyre, thick at first, then fewer; a little dust (none in the rain), both in the ground's colour
       T.q[s] += k * (0.35 + 0.65 * k) * clamp(spd / 20, 0.25, 1.4) * 55 * dt;
       while (T.q[s] >= 1) { T.q[s] -= 1;
         const f = 0.7 + rRnd() * 0.25;
         particles.emit(px + (rRnd() - 0.5) * 0.3, 0.18 + yb, pz + (rRnd() - 0.5) * 0.3, c.vx * (0.25 + rRnd() * 0.35) + (rRnd() - 0.5) * 2.2, 1.4 + rRnd() * 2.8, c.vz * (0.25 + rRnd() * 0.35) + (rRnd() - 0.5) * 2.2, 0.4 + rRnd() * 0.4, 0.24 + rRnd() * 0.34, 0.24, r * f, g * f, b * f, 1, 12, 0.4, yb);
         if (!rainy && rRnd() < 0.3) { particles.cap = FX_FL[fxLvl] / Math.max(1, spd * 0.75);
-          particles.emit(px, 0.3 + yb, pz, c.vx * 0.25 + (rRnd() - 0.5) * 2, 0.4 + rRnd() * 0.6, c.vz * 0.25 + (rRnd() - 0.5) * 2, 0.9 + rRnd() * 0.6, 0.7, 2.8 + rRnd() * 1.4, 0.4 + r * 0.6, 0.38 + g * 0.55, 0.34 + b * 0.55, 0.38, -0.03, 1.4, yb); particles.cap = Infinity; } }
+          particles.emit(px, 0.3 + yb, pz, c.vx * 0.25 + (rRnd() - 0.5) * 2, 0.4 + rRnd() * 0.6, c.vz * 0.25 + (rRnd() - 0.5) * 2, 0.9 + rRnd() * 0.6, 0.7, 2.8 + rRnd() * 1.4, 0.16 + r * 0.84, 0.16 + g * 0.84, 0.16 + b * 0.84, 0.38, -0.03, 1.4, yb); particles.cap = Infinity; } }
     }
   }
   // ---- loose sand under the wheels (Track.sandAt): the ruts and the sand thrown up. Only looks, in both physics; its draws are the renderer's own (rRnd) ----
@@ -12397,28 +12768,6 @@ const Render = (function () {
     return [R[0], R[1], R[2], R[3], R[4], R[5], R[6], w, near0(w)];
   }
   function near0(w) { return 4 + (0.5 - 4) * clamp(w, 0, 1); }   // (the near plane: the camera behind the car's 4 m, the side view's 0.5 m)
-  /* ---------------- the camera before the start (game.js startCamPick: a race from the grid with the lights, not online; the user, 13. 12. 2026):
-     no intro, the three amber lights on at once, one out at each step, then green (game.js SC_STEP, SC_N). All the while the camera is
-     the chase view's own, on its axis behind the car, only farther and higher: at the three lights SC_BACK times as far back and SC_UP
-     times as high, looking SC_AHEAD m further along the road (the track ahead in sight), then closing in on the car ever slower (an
-     ease-out, 1 - (1 - x)^3) until it stops at the green light, in the chase view itself: the hand-back has nothing to jump, nor to slow
-     down from. sc.t: s from the first light (game.js: the lights phase's clock), sc.T: when the green light comes on. Never under the
-     ground (12 m over it while far). What is drawn in detail is as for the chase view (cam.vd its reach; the sun's shadow box at most 80 m),
-     the haze as for a camera this far away, nothing drawn past it: the phone's budget ---------------- */
-  const SC_BACK = 3.2, SC_UP = 3.0, SC_AHEAD = 30;
-  const sc = { v: 0, t: 0, T: 3, race: null };
-  function startCamGo(T) { sc.v = 1; sc.t = 0; sc.T = T > 0 ? T : 3; sc.race = curRace; }
-  function startCamStop() { sc.v = 0; sc.race = null; }
-  function scK(t) { const x = clamp(t / sc.T, 0, 1); return (1 - x) * (1 - x) * (1 - x); }   // (1 far at the three lights, 0 the chase view at the green one; its rate 0 there)
-  function startCine(c, px, py, pz, tx, ty, tz, fov) {
-    if (!sc.v || !curTrack) return null;
-    if (sc.race !== curRace) { startCamStop(); return null; }   // (another race attached: the menu's, a new one)
-    if (sc.t >= sc.T) return null;   // (the chase view itself)
-    const k = scK(sc.t), dx = px - tx, dy = py - ty, dz = pz - tz, hd = Math.hypot(dx, dz) || 1, kb = 1 + (SC_BACK - 1) * k, ku = 1 + (SC_UP - 1) * k, ah = SC_AHEAD * k;
-    const P = [tx + dx * kb, ty + dy * ku, tz + dz * kb], Q = [tx - dx / hd * ah, ty, tz - dz / hd * ah];   // (on the chase view's axis behind the car; it looks ahead along it)
-    if (k > 0 && world && world.groundH) { const g = world.groundH(P[0], P[2]); if (Number.isFinite(g) && P[1] < g + 12 * k) P[1] = g + 12 * k; }
-    return { P, Q, fov, r: 0 };
-  }
   /* ---------------- camera ---------------- */
   // the camera behind the car: its heading and zoom eased each frame (chaseStep), its pose from them (chasePose: [px, py, pz, tx, ty, tz, fov];
   // also the pit stop's camera's view behind the car over the replay's TV cameras, pitCine)
@@ -12488,7 +12837,7 @@ const Render = (function () {
     const spd = c.speed, pitZ = crew && c === crew.P && !pitOn(c) && (crew.mode === 'work' || (crew.mode === 'out' && (c.rpPit || c).pitState === 'stop')) ? 0.62 : 1;   // pitZ: closer while the car pulls into its box and the crew works on it (not under the pit stop's camera, pitCine: its view behind the car as ever)
     fallCam(c, x, z);   // (the followed car over the edge, or just back on the road)
     if (!cam.init) { cam.zoom = 1; cam.hs = h; cam.gy = c.roadY || 0; cam.init = true; }
-    if (cam.shot && cam.shot.gy != null) cam.gy = cam.shot.gy; else cam.gy += ((c.roadY || 0) - cam.gy) * (1 - Math.exp(-dt * 5));   // (a shot may say how high its view is: Pikes Peak's flyover, for the altitude's light and the sun's shadow box)
+    cam.gy += ((c.roadY || 0) - cam.gy) * (1 - Math.exp(-dt * 5));
     const baseY = cam.gy;
     const k2 = 1 - Math.exp(-dt * 1.4);
     let px, py, pz, tx, ty, tz;
@@ -12528,17 +12877,15 @@ const Render = (function () {
     if (!shot && mode === 'tv' && c.rpPit && pitOn(c)) { if (!cam.pitTv) { cam.pitTv = true; cam.hs = h; cam.zoom = 1; } chaseStep(c, dt, h, spd, 1, k2, x, z); }   // (over a TV camera the pit stop's camera has the view from the way in: a view behind the car of its own, kept up as behind the car, from the car's heading as it comes in)
     else cam.pitTv = false;
     if (!shot && (mode !== 'tv' || c.rpPit)) { const vc = mode === 'tv' ? chasePose(c, x, z, baseY) : null, o = vc ? pitCine(c, cdt != null ? cdt : dt, vc[0], vc[1], vc[2], vc[3], vc[4], vc[5], vc[6], true, x, z, baseY) : pitCine(c, cdt != null ? cdt : dt, px, py, pz, tx, ty, tz, camera.fov, false, x, z, baseY); if (o) { px = o[0]; py = o[1]; pz = o[2]; tx = o[3]; ty = o[4]; tz = o[5]; pw = o[7]; near = o[8]; if (camera.fov !== o[6]) { camera.fov = o[6]; camera.updateProjectionMatrix(); updatePointScale(); } } }   // (the replay's stop: over its TV cameras too)
-    let roll = 0, fogCap = Infinity, vd = 0;
-    if (!shot && mode !== 'tv' && sc.v) { const o = startCine(c, px, py, pz, tx, ty, tz, camera.fov); if (o) { vd = Math.hypot(px - tx, py - ty, pz - tz); [px, py, pz] = o.P; [tx, ty, tz] = o.Q; roll = o.r * Math.PI / 180; fogCap = Math.hypot(px - tx, py - ty, pz - tz); } }   // the camera before the start
     if (world && world.camFloor && !shot) { const gf = world.camFloor(px, pz) + 4 - 3.4 * pw; if (py < gf) py = gf; }   // mountain worlds: never under the slope behind the car
     if (cam.shake > 0) { px += (Math.random() - 0.5) * cam.shake; py += (Math.random() - 0.5) * cam.shake; pz += (Math.random() - 0.5) * cam.shake; cam.shake = Math.max(0, cam.shake - dt * 3); }
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
-    camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (roll) camera.rotateZ(roll); cam.vcx = tx; cam.vcz = tz; cam.vd = vd || Math.hypot(px - tx, py - ty, pz - tz);   // (the camera before the start: the chase view's own reach, vd, for what is drawn in detail: the props round the view, the rivals near the camera)
-    { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
+    camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); cam.vcx = tx; cam.vcz = tz; cam.vd = Math.hypot(px - tx, py - ty, pz - tz);   // (cam.vd: how far off what it looks at is, for what is drawn in detail: the props round the view, the rivals near the camera)
+    { let dC = shot ? shot.fogD : Math.hypot(px - tx, py - ty, pz - tz); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; pw: the pit stop's side view, a 30 m view's haze)
     if (EXT.vzmetenje) EXT.vzmetenje.light(sunOff, atmos.tod === 'night' || wetW > 0.1 ? 0.8 : 1);   // (the light on the uneven ground beside the road)
     if (EXT.megla) EXT.megla.frame(curTrack, sunOff, sun.color, scene.fog, atmos.season === 'winter', Math.max(0, wet), world && world.root);   // (a real track's height fog, on top of this one, and the air's blue: js/render-megla.js)
-    if (world && (world.farClip || fogCap < Infinity)) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds (and the camera before the start, on every world): nothing past the fog is drawn
-    else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the flight over: the world's own far plane again)
+    if (world && world.farClip) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds: nothing past the fog is drawn
+    else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the world's own far plane again)
     // sun/shadow follows view center
     lastMode = mode === 'tv' ? 'tv' : 'chase';
     const sx = tx, sz = lastMode === 'chase' ? tz : tz - 8;
@@ -12548,7 +12895,7 @@ const Render = (function () {
     const thm = THEMES[themeId], sd = thm && thm.sunDist ? thm.sunDist / Math.hypot(sunOff[0], sunOff[1], sunOff[2]) : 1;   // (theme.sunDist: a low sun placed further up its ray, so the long shadows of casters far up-sun reach the view)
     sun.position.set(cx + sunOff[0] * sd, baseY + sunOff[1] * sd, cz + sunOff[2] * sd);
     sun.target.updateMatrixWorld();
-    fitShadow((tierNow === 0 || (EXT.senca && EXT.senca.debug.fit != null ? !!EXT.senca.debug.fit : (SH_PC && settings.quality === 'high' && !pkL.on) || !!(EXT.senca && EXT.senca.fit(tierNow, curTrack && curTrack.def)))) && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, vd ? 80 : 160);   // (the camera before the start: a smaller box round what it looks at; EXT.senca.fit: H7, js/render-senca.js, its debug.fit before both)
+    fitShadow((tierNow === 0 || (EXT.senca && EXT.senca.debug.fit != null ? !!EXT.senca.debug.fit : (SH_PC && settings.quality === 'high' && !pkL.on) || !!(EXT.senca && EXT.senca.fit(tierNow, curTrack && curTrack.def)))) && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, 160);   // (EXT.senca.fit: H7, js/render-senca.js, its debug.fit before both)
   }
   // NIZKA (the phone budget) and VISOKA on a computer (SH_PC), behind the car: the sun's shadow box only round the ground the camera sees (the view's corners and the middles
   // of its top and bottom edges on the road's plane, at most 80 m past the point it looks at, 12 m more round them for the slopes), in steps
@@ -12696,82 +13043,6 @@ const Render = (function () {
     else { const k = e(1.3); st.hx += (hx - x - st.hx) * k; st.hz += (hz - z - st.hz) * k; st.hy += (hy - cy - st.hy) * e(hy - cy > st.hy ? 2.5 : 1); }
     o.px = x + st.hx; o.pz = z + st.hz; o.py = Math.max(cy + st.hy, G(o.px, o.pz) + 24) + 0.6 * Math.sin(time * 0.7); o.half = 9.5; o.key = -1; return o;
   }
-  /* ---------------- the course flyover (prelet proge) before a fresh time trial on Pikes Peak (up the mountain to the summit) and on Katu-Jaryk
-     (down from the plateau to the valley, def.fly: its places): a TV sweep from the start line to the finish, a camera high over the road looking
-     down at it (the course's middle line: the road's points averaged over +-150 m, so the view follows the climb or the descent, not every
-     hairpin), slowing at the famous places (their captions) and at the two ends. The path is made once per
-     track (points every 40 m: over the ground as the TV cameras keep it, world.groundH, with the ground and the trees clear between the
-     camera and the road; the heights smoothed), then a Catmull-Rom spline through them. game.js asks for it (pkFly.at(t): the shot for
-     Render.setShot, filled in place, and the caption on screen) during the race's intro, before the lights: the race is not touched.
-     The view is kept short (fogD: the far clip ~600 m), so it draws not much more than the camera behind the car does and streams the world in gently ---------------- */
-  const pkFly = (() => {
-    const DUR = 11.5, STEP = 40, PL = [[0, 'START'], [578, "Engineer's Corner"], [1000, 'Halfway Picnic Grounds'], [2688, 'Glen Cove'], [2918, "The W's"], [4050, "Devil's Playground"], [4466, 'Bottomless Pit'], [5360, 'Boulder Park'], [-1, 'CILJ']];
-    const places = (T) => (T && T.def.fly) || (themeId === 'pikes' ? PL : null);   // ([metres after the start line (-1: the finish), caption]: Pikes Peak's above, a track's own def.fly)
-    const shot = { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: 50, fogD: 80, near: 2, gy: 0 }, res = { shot, k: -1, a: 0 };
-    function build(T) {
-      const PL = places(T), TL = themeId === 'pikes' ? 196 : (T && T.def.flyTL != null ? T.hy[T.idx(T.startS)] + T.def.flyTL : Infinity);   // TL: the tree line, metres above the start (Pikes Peak's, a track's own def.flyTL; elsewhere trees all the way)
-      const G = world.groundH, loop = T.finishS <= T.startS, s0 = T.startS, s1 = loop ? T.startS + T.len : T.finishS, n = Math.ceil((s1 - s0) / STEP) + 1, sAt = (j) => Math.min(s1, s0 + j * STEP);   // (a circuit: one lap from the start line round to it)
-      const road = (s) => { const f = (loop ? ((s % T.len) + T.len) % T.len : clamp(s, 0, T.len - 1)) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), u = f - i; return [lerp(T.px[i], T.px[i + 1], u), lerp(T.hy[i], T.hy[i + 1], u), lerp(T.pz[i], T.pz[i + 1], u)]; };
-      const mid = (s) => {   // the course's middle line: the road averaged over +-150 m (less towards the ends: there the start line, the finish itself)
-        const W = 150 * Math.min(Core.sstep(s0, s0 + 450, s), Core.sstep(s1, s1 - 450, s)); if (W < 2) return road(s);
-        let x = 0, y = 0, z = 0, w = 0; for (let d = -2 * W; d <= 2 * W; d += 10) { const p = road(s + d), q = Math.exp(-(d * d) / (W * W)); x += p[0] * q; y += p[1] * q; z += p[2] * q; w += q; }
-        return [x / w, y / w, z / w]; };
-      const Tg = [], C = [], dirAt = (s) => { const a = mid(Math.max(s0, s - 220)), b = mid(Math.min(s1, s + 220)); let dx = b[0] - a[0], dz = b[2] - a[2]; const dl = Math.hypot(dx, dz) || 1; return [dx / dl, dz / dl]; };
-      // a descent (def.descent): the camera out over the slope below the road (down the fall line of the ground there, smoothed along the course,
-      // the farther out the steeper the face), a little behind and above, looking back across and up at the road: the face, its hairpins and
-      // the depth of the valley in one view (on the flat ends behind the road as on a climb)
-      const desc = !!T.def.descent, fall = [];
-      if (desc) {
-        const raw = []; for (let j = 0; j < n; j++) { const t = mid(sAt(j)), gx = (G(t[0] + 40, t[2]) - G(t[0] - 40, t[2])) / 80, gz = (G(t[0], t[2] + 40) - G(t[0], t[2] - 40)) / 80; raw.push(Number.isFinite(gx) && Number.isFinite(gz) ? [-gx, -gz] : [0, 0]); }
-        for (let j = 0; j < n; j++) { let fx = 0, fz = 0, q = 0; for (let d = -5; d <= 5; d++) { const k = clamp(j + d, 0, n - 1), f = Math.exp(-(d * d) / 10); fx += raw[k][0] * f; fz += raw[k][1] * f; q += f; }
-          fx /= q; fz /= q; const sl = Math.hypot(fx, fz); fall.push(sl > 1e-4 ? [fx / sl, fz / sl, sl] : [0, 0, 0]); }
-      }
-      for (let j = 0; j < n; j++) {
-        const s = sAt(j), t = mid(s), [dx, dz] = dirAt(s);
-        const e = Math.min(Core.sstep(s0, s0 + 600, s), Core.sstep(s1, s1 - 700, s));
-        let x, z, y;
-        if (desc) { const F = fall[j], f = e * clamp(F[2] / 0.3, 0, 1), D = 135 * f, B = lerp(j ? 50 : 40, 25, f), H = lerp(j ? 30 : 24, 46, e); x = t[0] + F[0] * D - dx * B; z = t[2] + F[1] * D - dz * B; y = t[1] + H; }
-        else { const B = lerp(j ? 55 : 42, 80, e), H = lerp(j ? 34 : 26, 112, e); x = t[0] - dx * B; z = t[2] - dz * B; y = t[1] + H; }   // (low over the start line and the finish, high between, ~55 deg down: the view ends on the ground, not far off in the haze)
-        const g = G(x, z); if (Number.isFinite(g)) y = Math.max(y, g + (g < TL ? 38 : 24));   // (over the trees below the tree line)
-        for (let it = 0; it < 12; it++) {   // the ground (and the trees) clear between the camera and the road it looks at
-          let ok = true; for (let q = 1; q < 12 && ok; q++) { const u = q / 12, px = x + (t[0] - x) * u, pz = z + (t[2] - z) * u, gh = G(px, pz), ly = y + (t[1] - y) * u; if (Number.isFinite(gh) && ly < gh + (u > 0.85 ? 2 : desc && u > 0.6 ? 8 : gh < TL ? 16 : 6)) ok = false; }   // (a descent: the road's verges clear near it)
-          if (ok) break; y += 12; }
-        Tg.push(t); C.push([x, y, z]);
-      }
-      for (let r = 0; r < 3; r++) for (let j = 1; j < n - 1; j++) C[j][1] = Math.max(C[j][1], (C[j - 1][1] + C[j][1] * 2 + C[j + 1][1]) / 4);   // (the heights smoothed, only ever up: no dips into a ridge)
-      // the time along the road: slower at the places (a bump each) and at the two ends
-      const ps = PL.map(([d]) => d < 0 ? s1 : s0 + d), M = 400, cum = new Float32Array(M + 1);
-      const w = (s) => { let v = 1 + 14 * Math.exp(-(((s - s0) / 80) ** 2)) + 5.5 * Math.exp(-(((s - s1) / 140) ** 2)); for (let k = 1; k < PL.length - 1; k++) v += 0.9 * Math.exp(-(((s - ps[k]) / 150) ** 2)); return v; };
-      for (let m = 1; m <= M; m++) cum[m] = cum[m - 1] + w(s0 + (s1 - s0) * (m - 0.5) / M);
-      for (let m = 0; m <= M; m++) cum[m] *= DUR / cum[M];
-      const tOf = (s) => { const f = clamp((s - s0) / (s1 - s0), 0, 1) * M, m = Math.min(M - 1, Math.floor(f)); return lerp(cum[m], cum[m + 1], f - m); };
-      // the captions: from a little before each place, at least 1.1 s each (the next waits), at most 1.6 s; the finish's to the end
-      const cap = []; for (let k = 0; k < PL.length; k++) { const t0 = k ? Math.max(tOf(ps[k] - (k === PL.length - 1 ? 260 : 150)), cap[k - 1][0] + 1.1) : 0.15; cap.push([t0, 0]); }
-      for (let k = 0; k < cap.length; k++) cap[k][1] = k < cap.length - 1 ? Math.min(cap[k + 1][0] - 0.05, cap[k][0] + 1.6) : DUR + 1;
-      return { T, s0, s1, n, Tg, C, cum, M, cap, ps };
-    }
-    const cr = (a, b, c, d, u) => { const u2 = u * u, u3 = u2 * u; return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (3 * b - a - 3 * c + d) * u3); };   // (Catmull-Rom)
-    function at(t) {   // the shot at t s into the flyover (null: a track without one)
-      const T = curTrack; if (!T || !world || !world.groundH || !T.hy || !places(T)) return null;
-      const F = T._pkFly || (T._pkFly = build(T)), M = F.M, tt = clamp(t, 0, DUR);
-      let lo = 0, hi = M; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (F.cum[m] <= tt) lo = m; else hi = m; }
-      const s = F.s0 + (F.s1 - F.s0) * (lo + clamp((tt - F.cum[lo]) / Math.max(1e-6, F.cum[hi] - F.cum[lo]), 0, 1)) / M;
-      const f = clamp((s - F.s0) / STEP, 0, F.n - 1.0001), j = Math.floor(f), u = f - j, P = (A, k) => A[clamp(k, 0, F.n - 1)], sp = (A, c) => cr(P(A, j - 1)[c], P(A, j)[c], P(A, j + 1)[c], P(A, j + 2)[c], u);
-      shot.px = sp(F.C, 0); shot.py = sp(F.C, 1); shot.pz = sp(F.C, 2); shot.tx = sp(F.Tg, 0); shot.ty = sp(F.Tg, 1); shot.tz = sp(F.Tg, 2); shot.gy = shot.ty;
-      const g = world.groundH(shot.px, shot.pz); if (Number.isFinite(g) && shot.py < g + 12) shot.py = g + 12;   // (never low over the ground, whatever the spline does)
-      res.k = -1; res.a = 0; for (let k = 0; k < F.cap.length; k++) { const [t0, t1] = F.cap[k]; if (t >= t0 && t < t1) { res.k = k; res.a = Math.min(1, (t - t0) / 0.25, (t1 - t) / 0.25); } }
-      cull(true); res.s = s; return res;
-    }
-    let crowd = null;
-    function cull(on) {   // the spectators' 40 m cells (one draw call each) far from the view's centre out of the picture (the camera's layer: nothing else changes): ~30 calls less over the W's
-      if (!crowd || crowd.W !== world) { crowd = { W: world, list: [] }; const g = world && world.root.getObjectByName('crowds'); if (g) g.traverse(o => { if (o.name === 'crowd') crowd.list.push(o); }); }
-      for (const o of crowd.list) o.layers.mask = !on || Math.hypot(o.position.x - shot.tx, o.position.z - shot.tz) < 100 ? 1 : 2;
-    }
-    function end() { if (crowd) cull(false); crowd = null; }
-    function warm() {   // the world's shaders compiled in one go (game.js: before the first frame of the flyover), not one by one as it flies over new ground
-      const t0 = performance.now(), n0 = renderer.info.programs.length; renderer.compile(scene, camera); return [Math.round(performance.now() - t0), n0, renderer.info.programs.length]; }
-    return { at, end, DUR, warm, get caps() { const T = curTrack, F = T && T._pkFly; return (places(T) || PL).map(([d, n], k) => ({ n, s: F ? F.ps[k] : 0 })); } };
-  })();
   function shake(a, k) { if (k && !cam.shOn[k]) return; cam.shake = Math.max(cam.shake, Math.min(1.2, a)); }   // (k: the kind of shake, switched off in Nastavitve: cam.shOn)
   function resetCam() { cam.init = false; pcam.snap = true; }   // (the camera there at once; the pit stop's film camera too: where it is then, pitCine)
   function crewSnap() { if (crew) crew.snap = true; }   // (the replay jumped in time: the player's crew where it is then, at the next frame: crewJump)
@@ -12895,8 +13166,7 @@ const Render = (function () {
   // under the horizon here: the sun's height taken at most 20 degrees), far out in front of the land, fading in and after a minute away
   const bow = { mesh: null, a: 0, want: 0, t: 0 };
   function rainbow(on) { bow.want = on && todK < 0.6 ? 1 : 0; bow.t = 0; if (!on) bow.a = 0; }
-  function bowStep(dt) {
-    if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
+  function bowMesh() {   // (made with the race, precompile: its shader was compiled in the middle of it, when the rain stopped)
     if (!bow.mesh) {
       const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -12906,8 +13176,12 @@ const Render = (function () {
       bow.mesh = new THREE.Mesh(new THREE.RingGeometry(1, 1.075, 96, 1, 0, Math.PI), m); bow.mesh.frustumCulled = false; bow.mesh.renderOrder = 5; scene.add(bow.mesh);
       const uv = bow.mesh.geometry.attributes.uv, pos = bow.mesh.geometry.attributes.position;   // (uv: x along the arc, y across its band: 0 inside .. 1 outside)
       for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); uv.setXY(i, 1 - Math.atan2(y, x) / Math.PI, (Math.hypot(x, y) - 1) / 0.075); }
-      uv.needsUpdate = true;
+      uv.needsUpdate = true; bow.mesh.visible = false;
     }
+  }
+  function bowStep(dt) {
+    if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
+    bowMesh();
     bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
     bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
     const m = bow.mesh, D = camera.far * 0.7, sl = Math.hypot(sunOff[0], sunOff[2]), el = Math.min(Math.atan2(sunOff[1], sl), 0.35);
@@ -12927,12 +13201,13 @@ const Render = (function () {
     line(0, 0, 14, len / 14, len * 0.004, true);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g;
   }
+  function boltMat() { return storm.boltMat || (storm.boltMat = new THREE.MeshBasicMaterial({ color: 0xeef2ff, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); }
   function strike() {
     storm.n++; storm.t = 0; storm.next = 6 + Math.random() * 16;
     const k = 2 + (Math.random() * 2 | 0); storm.pulses = []; for (let i = 0; i < k; i++) storm.pulses.push(i * (0.07 + Math.random() * 0.1));
     camera.getWorldDirection(_v3a); const a = Math.atan2(_v3a.z, _v3a.x) + (Math.random() - 0.5) * 1.6, far = camera.far * 0.8, dist = 250 + Math.random() * 1800;
     if (dist < far) {   // within sight: its bolt out there over the land
-      if (storm.bolt) { scene.remove(storm.bolt); storm.bolt.geometry.dispose(); } else storm.boltMat = new THREE.MeshBasicMaterial({ color: 0xeef2ff, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+      if (storm.bolt) { scene.remove(storm.bolt); storm.bolt.geometry.dispose(); } else boltMat();
       const H = 260 + Math.random() * 160; storm.bolt = new THREE.Mesh(boltGeo(H), storm.boltMat); storm.bolt.frustumCulled = false;
       const gx = camera.position.x + Math.cos(a) * dist, gz = camera.position.z + Math.sin(a) * dist, gy = world && world.groundH ? world.groundH(gx, gz) : 0;
       storm.bolt.position.set(gx, (Number.isFinite(gy) ? gy : 0) + H, gz); storm.bolt.lookAt(camera.position.x, storm.bolt.position.y, camera.position.z); scene.add(storm.bolt);
@@ -13217,6 +13492,7 @@ const Render = (function () {
     updateCrew(cdt);   // (first: it sets how far the player's car is up on the jacks)
     updateFlags();
     rdPmViews(); rdHitPose();
+    if (mudGen) mudStep(3);   // (the ground's colours for the earth off the wheels, a season changed on a world already loaded)
     farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
@@ -13267,6 +13543,8 @@ const Render = (function () {
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
     if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
     if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
+    if (EXT.red) EXT.red.frame(renderer, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground drawn last: js/render-red.js)
+    if (EXT.ostrina) EXT.ostrina.frame(renderer, scene, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground's picture read once a read: js/render-ostrina.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -13285,13 +13563,13 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      blobBatch(true); worldMats(scene, false); renderer.setRenderTarget(post.rt); renderer.render(scene, camera); blobBatch(false);
+      blobBatch(true); worldMats(scene, false); warmStep(); renderer.setRenderTarget(post.rt); renderer.render(scene, camera); blobBatch(false);
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
+    } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); warmStep(); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
-    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off();   // (the garage, the showroom and the cars' pictures stay as they are)
+    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off(); if (EXT.red) EXT.red.off(renderer);   // (the garage, the showroom and the cars' pictures stay as they are)
   }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)
@@ -13559,6 +13837,7 @@ const Render = (function () {
     if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v);
     const M = base.m, lost = {}, wl = s.wl | 0, a4 = (a) => Array.isArray(a) ? a.slice() : null; for (const n of Array.isArray(s.lost) ? s.lost : []) if (typeof n === 'string') lost[n] = 1;   // (a broken save's field of a wrong type: as none, Shramba.skodaCista)
     if (v.det) v.det.visible = s.dmg > 0.005 || s.roof > 0 || wl > 0 || [s.lost, s.udarci, s.char].some(L => Array.isArray(L) && L.length > 0) || [s.luc, s.okna].some(L => Array.isArray(L) && L.some(Boolean));
+    if (v.loft && v.loft.lid && v.oPiece && v.oPiece.hood && v.det) v.loft.lid.visible = !v.det.visible;   // (a bought bonnet: the garage's lid, or the piece the race left)
     const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: a4(s.dz) || [0, 0, 0, 0], cd: a4(s.cd) || a4(s.dz) || [0, 0, 0, 0], roofDmg: s.roof || 0,
       lost, lightOut: a4(s.luc) || [0, 0, 0, 0], lamp1: s.lamp1 | 0, winOut: a4(s.okna) || [0, 0, 0, 0], wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
     const car0 = v.car; v.car = c;
@@ -13568,9 +13847,8 @@ const Render = (function () {
       const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
         if (n === UD_STREHA) { if (!XT_MIN.has(M.id) && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9 && v.roofStep < 1 / ROOF_RS - 1e-6) { v.roofStep++; crumpleRoof(v, ROOF_RS); } }
         else if (v.kit && rn[n] && !v.kit.ajar[n]) { c.cd = [b & 1 ? 0 : 1, b & 1 ? 1 : 0, b & 2 ? 0 : 1, b & 2 ? 1 : 0]; kitLoosen(v, c, n, null, b & 4 ? (b & 8 ? -1 : 1) : 0); c.cd = cd; } } };
-      (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) xtRoofKnock(v, d); });
+      (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) { xtRoofKnock(v, d); if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); } });   // (its roof field drawn after each knock, as the race's frame does)
       doRed(Infinity);
-      if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR);   // (the Kolibri's default body: its knocks into the roof drawn, as the race's frame does after them)
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
       ownRnd(() => updateParts(v, c, 0, 0, 0, 0));
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
@@ -13603,7 +13881,7 @@ const Render = (function () {
   }
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck
   function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
-  function garageCar(model, color, num, stripe, deli) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf }), sf); }   // (deli: the garage's parts fitted, car.deli)
+  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
   function* garagePrep(M, deli, pic) { if (!M || !M.kit) return; kitDeliMax = 24; const E = yield* kitEntryG(M, pic || carHi, deli); yield; kitWheels(E, true); yield; }
@@ -13648,6 +13926,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, hitMat, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, kitMir, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, map: mudMap, ms: mudMs, at: mudAt, pos: mud && mud.pos, col: mud && mud.col }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, hitMat, setStartLights, shake, resetCam, crewSnap, setShot, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, mudStep, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 

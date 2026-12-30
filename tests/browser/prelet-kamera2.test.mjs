@@ -19,7 +19,7 @@ fs.createReadStream = (file, o) => {
 };
 
 await menuTest('the camera 2 (flyover) on a slow line', async ({ T, open, ready, ev, click, real }) => {
-  const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, { width: 360, height: 780 });
+  const { ctx, page, errors } = await open({ track: 'spa' }, { width: 360, height: 780 });
   await ready(page);
   await page.evaluate(() => {
     const V = window.__fly = { refused: 0, seeks: [], early: [] }, P = HTMLMediaElement.prototype, is = (v) => /fly-[^/]*\.webm$/.test(v.getAttribute('src') || '');

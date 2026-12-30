@@ -32,9 +32,43 @@ Zanimivosti ob cesti (33, vse z vrsticami komentatorja; pod uro se izpišejo z v
 - **Curva 29 · Llano La Calavera** (9,7 km): zadnji ovinek, vstop na planoto.
 - **Portillo · 2.866 m** (cilj, 10,8 km): jezero Laguna del Inca, smučišče in žičnice.
 
-Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): start, Río Juncalillo, 1. ovinek, Mirador, galeriji, Llano La Calavera, cilj.
+Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): start, Río Juncalillo, 1. ovinek, Mirador, galeriji, Llano La Calavera, cilj. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 
 Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten po kraju (`js/sfx.js`, `caEcho`): iz terena (Copernicus DEM) je izračunano, kako strmo se pobočja dvigajo ob cesti do 600 m daleč. Odmev je najmočnejši pod steno nad reko ob štartu, na lestvici in na prečnicah pod goro, na odprtem Llano La Calavera in pri Portillu skoraj potihne.
+
+**Videz ob cesti (25. 12.)**: skale in kamenje so prepereli, rahlo zaobljeni bloki v sivo rjavih tonih izmerjenega pasu (Sentinel-2: golo `#645e54`) namesto oranžnih mnogokotnikov, oporni zidovi nimajo več navpičnih reber, Juncalillo in ribnika ob njem so mlečno sivozelena voda (odtenek izmerjen 28. 12., spodaj) namesto modre slike vode. Oblika blokov je ocena, ne meritev; odtenek vode je izmerjen (28. 12., spodaj).
+
+**Struge ob cesti (25. 12.)**: Río Juncalillo in potoki v pasu 70 m od sredinske črte tečejo po svojih črtah iz OpenStreetMap (`waterway=river` in `stream`, seznam `STRUGE` v `js/world-caracoles.js`): mlečno sivozelena voda na prodnati strugi, na strminah bela. Potoki z `intermittent=yes` so suhe prodnate struge brez vode. Kjer je del potoka `tunnel=yes` (prepust pod cesto), stoji na njegovem koncu nizko betonsko čelo s temno cevjo. Reka teče pod mostom po sredi grape in se nato priključi svoji črti (prej raven trak 56 m na vsako stran mostu). Širin OpenStreetMap nima: reka ~4 m, potok ~1,4 m in mere prepustov so ocena. Teren, višine, ograje in predmeti ob cesti so nespremenjeni.
+- **Rastje in lise ob cesti (25. 12., tretji krog)**: skupni pasovi ob cesti (`goreRob`) so na tej progi popravljeni na mestu, brez dodanega oglišča (`caRobPopravi` v `js/world-caracoles.js`; druge proge ostanejo enake).
+  - *Lise* so bile rjaste in okraste; zdaj imajo tri četrtine odtenka izmerjenih tal na svojem mestu (Sentinel-2, spodaj »Meritev«: golo `#645e54`, trava `#60584d`), svetlost ostane.
+  - *Šopi trave* so bili rumeni petstrani stožci; iz istih trikotnikov je zdaj pet ločenih bilk v sivo rjavem odtenku izmerjene trave. Oblika bilk je po presoji (šopasta trava), merjen je odtenek.
+  - *Zelene blazine* ostanejo samo nad 2600 m, bolj ploske in olivne; nižje so na istih mestih suhi sivo rjavi grmiči. Vir za višino: zapis Zenodo 5008070, »Data from: Facilitation consequences for reproduction of the benefactor cushion plant *Laretia acaulis* along an elevational gradient: costs or benefits?« (podatki k članku v reviji Oikos, 2015, DOI 10.1111/oik.02592; nabor DOI 10.5061/dryad.22pr0; licenca ni preverjena): ploskve *Laretia acaulis* v Andih osrednjega Čila so na 2600, 2800, 3000 in 3150 m. Spodnja meja vrste je sušna; *Azorella monantha* raste od 3200 do 3600 m, torej nad progo (članek v reviji Arctic, Antarctic, and Alpine Research 39/2, 2007, prosto dostopno). Prebrani so povzetki, ne celotna besedila; 2600 m je najnižja raziskana ploskev, ne izmerjena meja vrste. Zelenina blazin in velikost sta približni.
+  - Brez vira in zato nespremenjeno: barva in širina bankine ob mostu (318 m), višina zidu ob mostu.
+- **Površine od blizu (26. 12., šesti krog videza)**: samo barva in senčilnik v `js/world-caracoles.js`; nobenega novega oglišča ali klica risanja, cesta, širine in fizika enake.
+  - *Popis po virih*: izsek OpenStreetMap z 26. 12. 2026 (−70,158 do −70,123; −32,867 do −32,833) se z igro ujema v poteku, treh pasovih, betonskem vozišču, galerijah, prepustih in potokih. Zasilne izvozne pasove (16 × `highway=escape`, makadam) prinese #2062. O širini vode, robu bankine na mostu, skalah in zidovih OSM nima podatka. Največje preostale razlike so zato gladke površine; njihove oblike in mere so **ocena**, odtenki ostanejo izmerjeni (Sentinel-2, spodaj »Meritev«).
+  - *Most (318 m)*: ostra ravna črta med betonom mostu in bankino je zdaj zabrisana s prodom na koncih in ob ograji (ocena).
+  - *Reka in potoki*: vodni trak z ravnim robom ima zdaj nazobčan rob med kamni in motnejši tok; dno ob vodi je mokro, za 26 % temnejše (ocena).
+  - *Oporni zidovi ob cesti*: prej enobarvna ploskev, zdaj lit beton s stiki na 5 m, delovnimi stiki na 1,25 m, odtočnimi luknjami in sledmi vode (mere so ocena, OSM teh zidov nima).
+  - *Balvani in skalni čoki*: prej gladki, zdaj s plastmi, razpokami in zrnom, osvetljenimi po smeri sonca; učinek z razdaljo izgine (od 28. 12. 50–130 m, prej 60–190 m) (ocena).
+  - *Meritev* (`PERF_ONLY=caracoles`, telefon): 166 klicev na okvir (največ 222) in 479 tisoč oglišč (največ 716 tisoč), enako kot pred krogom.
+  - *Ostane za skupne datoteke*: hribi v ozadju, zobat teren ob zidovih (1800, 9200 m; #2102), izvozni pasovi in odcep (#2062). Prstni odtis sveta potrebuje nov golden (`golden.yml`).
+
+- **Ob zidovih in cesti (27. 12., sedmi krog videza)**: samo `js/world-caracoles.js`; potek, višine za vožnjo, širine in fizika enaki. Viri kot v šestem krogu; oblike in mere so **ocena**.
+  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`) in bankina do ograje so nespremenjene. Tla za podrte predmete se od prejšnjih razlikujejo samo ob vznožju zidov: v 29 od 22.736 točk, do 0,52 m nižje (največ pri 2470 m); na vožnjo to ne vpliva.
+  - *Zidovi*: beton svetlejši, da se stiki in sledi vode vidijo tudi v senci; vzorec betona nima več tal ob zidu (prej 89 trikotnikov). Krona zidu ima barvo bankine s prodom namesto svetlih stopnic.
+  - *Skale*: razpoke tanjše in neenakomerne; relief imajo tudi napol zakopani balvani.
+  - *Reka*: rob vode brez zobcev, prehod v moker prod.
+  - *Barve*: stranske makadamske ceste kot bankina; manj okre na pobočjih; mehkejše svetle lise ob cesti; blazinaste rastline bliže izmerjenemu odtenku trave `#60584d`; streha galerij pri tleh v barvi melišča.
+  - *Čas sličice* (NIZKA, avto stoji, mediana 20 sličic, isti računalnik z risanjem v procesorju, prej → potem): 1900 m 114,1 → 107,6 ms; 2900 m 166,1 → 161,7 ms; 8100 m 123,7 → 127,2 ms; 9200 m 156,6 → 155,1 ms; razlike so v okviru šuma. Klici 166 (največ 222), oglišča 480 tisoč (največ 716 tisoč).
+  - *Ostane za skupne datoteke*: gladki hribi v ozadju (`js/core.js`); prstni odtis sveta potrebuje nov golden (`golden.yml`).
+
+- **Voda potoka (28. 12.)**: samo `caWater` in barve vode v `js/world-caracoles.js`; potek, širine, oglišča in fizika enaki.
+  - *Napaka*: potok pod mostom (318 m) je bil siv in raven kot beton. Material Lambert v three.js r128 ne dobi položaja kamere, zato je voda povsod odsevala celo nebo, kot bi jo gledali povsem od strani. Senčilnik kamero zdaj izračuna iz `viewMatrix`.
+  - *Odtenek* je izmerjen na Sentinel-2 L2A (ploščica 19HCD, 8 poletnih prizorov 2023 in 2024, celice 10 m ob črti reke iz OpenStreetMap): 2024 je ob reki odbojnost R 0,18, G 0,18–0,19, B 0,16–0,17, na bregovih 0,13 / 0,115 / 0,097. Reka je ožja od celice; pri **predpostavljenem** polovičnem deležu vode je voda okoli R 0,23, G 0,26, B 0,24, torej mlečno sivozelena in svetlejša od tal. Leta 2023 je znak vode šibkejši.
+  - *Ocena, brez vira*: proge toka, bela voda za kamni, mokri kamni v strugi in temnejša sredina. Ribnika ob reki imata isti odtenek. V dežju voda potemni z oblačnim nebom kot okolica.
+  - Prej je tu pisalo »ledeniška reka«; vira, ki bi to potrdil, ni.
+  - *Hitrost*: relief skal porabi manj računanja (10 namesto 18 vzorcev šuma na piksel, nad 130 m nič), ker je bil odsek 7800–8200 m do 14 % počasnejši od `main`; po tem je bil +5 do +11 %, slika je na pogled enaka.
+  - *Skale* (`blok`): preostali čas pri 7800 m je bila gosta mreža skal (z mrežo skal z `main` se razlika +5,5 do +6,8 % zmanjša na +1 %). Polno mrežo imajo zdaj samo skale do 16 m od roba ceste, oddaljene redkejšo; ploskve, ki so v celoti več kot 0,3 m pod narisanimi tlemi, se ne rišejo. Oglišča pri 7800 m na suhem 649 → 578 tisoč (`main` 563 tisoč). Slike na suhem se pri 2470, 7600, 7800 in 8200 m razlikujejo v največ 0,11 % slikovnih točk. Čas proti `main` (7800 in 8200 m, suho in dež, po 15 parov): VISOKA (štiri nastavitve) −4 do +3 %, SREDNJA +5 do +8 %, NIZKA −5 do +6 %.
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
@@ -105,3 +139,8 @@ Odgovori 23. 12. 2026 (popravek po neodvisnem pregledu tretje faze in odločitev
 - **Golden:** nov posnetek proge `caracoles` (`tests/golden/proge/caracoles.json`) iz `golden.yml` je še potreben (most in zid); v tej veji ni osvežen.
 
 ![Pred (levo) in potem (desno): 10.880 in 10.930 m, oporni zid levo zgoraj](../slike/caracoles-odgovori-2312/pred-po.webp)
+
+## Senčilo opornih zidov brez WebGL 2 (29. 12. 2026)
+
+- **Kaj je bilo narobe** (`js/world-caracoles.js`, `caWallMat`; samo grafika): beton opornih zidov ob cesti uporablja `fwidth`; WebGL 1 ga ima samo z razširitvijo, ki je material ni zahteval, zato se senčilo ni prevedlo in zidov ni bilo na sliki (videlo se je golo pobočje). Material zdaj zahteva `extensions.derivatives`; naprava brez razširitve dobi širino točke iz razdalje.
+- **Pri WebGL 2 je slika enaka:** staro in novo senčilo v istem kadru, 0 različnih bajtov (suho, dež, zima; NIZKA in VISOKA; štiri mesta).

@@ -127,6 +127,24 @@ Peti krog; lege, trasa, višine in širine so nespremenjene. Koda: `listTex`, `k
 - **Trava in ichu**: bilke so ožje, s konico in temnejšim dnom; ichu ima svoje šope s svetlimi klasi.
 - **Domneve**: odtenek kamna, delež lišaja, razmik plasti in razpok ter velikost listov; viri jih za mesta ob cesti ne navajajo.
 
+## Deset najšibkejših mest (29. 12. 2026, `proge/cusco-krog7-2912`)
+
+Sedmi krog; lege, trasa, višine, širine in vožnja so nespremenjene. Koda: `js/world-cusco.js`, `js/world-cusco-obcestje.js`, `js/world-cusco-realizem.js`. Podatki: samo OSM (© sodelavci OpenStreetMap, ODbL 1.0), nobenega novega vira.
+
+1. **Skale v senci (1600–2395 m)**: spodnje ploskve klad so bile skoraj črne; barva sence je svetlejša in stranske ploskve ujamejo nekaj neba.
+2. **Lise na strmih brežinah (300, 1100, 2200, 2380 m)**: raztegnjene krpe zemlje na strmini zbledijo ali jih ni.
+3. **Jarki od vode v brežinah**: ton po tleh ob njih, širijo se od vrha, na obeh koncih se izgubijo.
+4. **Temelji najdišča (1300 m)**: namesto gladkih pasov posamezni prilegajoči se kamni različnih dolžin, do 140 m od ceste.
+5. **Igrišča za odbojko (2800 m)**: znotraj črt shojena zemlja z neenakim robom; črte niso več utopljene v tla.
+6. **Betonska pešpot (800 m)**: ovinki so zaobljeni, križišče nima več konice, konec pri parkirišču je mehak.
+7. **Zemeljske poti (2100 m)**: rob vijuga, proti prostemu koncu se pot zoži in izgubi.
+8. **Žive meje**: višina in širina nihata, konca sta nižja in zaobljena, nekaj višjih poganjkov in vrzeli.
+9. **Hiše (1700, 3200 m)**: okna tudi na čelih, kamnit podzidek in senca pod napuščem; hiše dlje od ceste (do 140 m) imajo zdaj okna in vrata, prej gole stene.
+10. **Debla evkaliptov**: lubje je bolj sivo in manj rumeno.
+
+- **Domneve**: podlaga igrišč (OSM je ne navaja), velikost kamnov v temeljih, okna na čelih, podzidek, odtenki in nihanje žive meje.
+- **Že popravljeno v osnovi**: raztrgan rob ustja pri 1475–1500 m levo na slikah ni več viden.
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.

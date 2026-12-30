@@ -37,9 +37,9 @@ const menu = fs.readFileSync(path.join(REPO, 'js', 'menu.js'), 'utf8'), data = f
 const def = (menu.match(/^\s*const vidSrc = .*$/m) || [''])[0];
 {
   // (.webm' in the code: a video's name in a string; the comments name them as <id>.webm)
-  const plain = (menu.match(/\.webm['"`]/g) || []).length, through = (menu.match(/vidSrc\('(?:fly|corner|heli)-' \+ t\.id \+ '\.webm'\)/g) || []).length;
-  check('js/menu.js: the flyover, the corner\'s video and the helicopter\'s flight take their address from vidSrc, no video beside them',
-    through === 3 && plain === 3 && ['fly', 'corner', 'heli'].every(k => menu.includes(`vidSrc('${k}-' + t.id + '.webm')`)), `${through} through vidSrc of ${plain} names of a video`);
+  const plain = (menu.match(/\.webm['"`]/g) || []).length, through = (menu.match(/vidSrc\('(?:fly|corner)-' \+ t\.id \+ '\.webm'\)/g) || []).length;
+  check('js/menu.js: the flyover and the corner\'s video take their address from vidSrc, no video beside them',
+    through === 2 && plain === 2 && ['fly', 'corner'].every(k => menu.includes(`vidSrc('${k}-' + t.id + '.webm')`)), `${through} through vidSrc of ${plain} names of a video`);
   check('js/menu.js knows the list (' + KNOWS + '), the repository\'s js/menu-data.js carries none', menu.includes(KNOWS) && !data.includes(KNOWS));
   // nowhere else in the game: a video's address built past vidSrc would be missing only in a preview (the recording's own file name is
   // no address: '.mp4' : '.webm' in js/game.js)
@@ -49,7 +49,7 @@ const def = (menu.match(/^\s*const vidSrc = .*$/m) || [''])[0];
   const pages = game.filter(f => /\.(html|js)$/.test(f));
   const code = [...walk('js'), ...walk('css'), ...pages], past = [];
   for (const f of code) {
-    const t = fs.readFileSync(path.join(REPO, f), 'utf8').replace(/vidSrc\('(?:fly|corner|heli)-' \+ t\.id \+ '\.webm'\)/g, '').replace(/'\.mp4' : '\.webm'/g, '');
+    const t = fs.readFileSync(path.join(REPO, f), 'utf8').replace(/vidSrc\('(?:fly|corner)-' \+ t\.id \+ '\.webm'\)/g, '').replace(/'\.mp4' : '\.webm'/g, '');
     if (/\.webm['"`]/.test(t)) past.push(f);
   }
   check('no other file of the game names a video (js/, css/, sw.js, the pages)', past.length === 0 && code.length > 50 && pages.includes('index.html') && pages.includes('sw.js'), past.join(', ') || code.length + ' files, ' + pages.join(' '));

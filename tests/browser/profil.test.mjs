@@ -89,7 +89,7 @@ try {
     await reloaded();
   }
   const i1 = await pa.evaluate(async () => { const o = {}; for (const k of Object.keys(localStorage)) o[k] = localStorage.getItem(k); return { o, stats: window.__game.stats, list: (await Shramba.list()).map(r => r.why + ':' + r.sum.races) }; });
-  const HARNESS = /^tdgp-(settings|menu|defaults-v\d|nu1|noadapt|nostartcam)$/;   // (written again on every load by tests/browser/lib.mjs, not by the game)
+  const HARNESS = /^tdgp-(settings|menu|defaults-v\d|nu1|noadapt)$/;   // (written again on every load by tests/browser/lib.mjs, not by the game)
   const diff = Object.keys(file.data).filter(k => !HARNESS.test(k) && i1.o[k] !== file.data[k]);
   T.check('imported back (after the restart): every key of the file as it was in it, the missions\' records too; the stats the file\'s, not the 77 races',
     diff.length === 0 && i1.o['rra-misije'] === file.extra['rra-misije'] && i1.stats.races === s1.races && JSON.stringify(prog(i1.o)) === JSON.stringify(prog(file.data)), JSON.stringify({ diff, races: i1.stats.races }));

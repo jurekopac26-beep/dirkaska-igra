@@ -2,17 +2,25 @@
 
 Skupna vrsta PR za `main` vseh računov (`CLAUDE.md`, Postopek). Naenkrat gre na `main` en PR. Citati, datumi in dolgi opisi: `docs/vrsta-arhiv.md` (12. 11. 2026) in `docs/arhiv/vrsta-zgodovina.md`.
 
-**Od 25. 12.** združevanje, »Ready«, odpiranje PR, `golden.yml` in razporeditev dela vodi **partyslo** (rezerva biketraveler; #2308, komentarji 8053632847, 8053677655, 8055376575).
+**Od 25. 12.** združevanje, »Ready«, odpiranje PR, `golden.yml` in razporeditev dela vodi **jure.kopac26** (od 27. 12.; prej partyslo; #2308, komentarji 8053632847, 8053677655, 8055376575).
 
 ## Lastništvo tem (edini vir, O-2-17, 5. 12.)
 Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden začne** (osnutek PR in vpis v isti commit); po združitvi na `main` jo izbriše. **Največ 4 vrstice na račun**; nova tema šele, ko je prejšnja na `main`. `docs/lastniki.md` in `docs/zaloga.md` ne veljata več kot vir; stare vrstice iz razdelka »Načrtovano« se selijo sem, ko se jih dotakne seja.
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Novi trki, 1. in 2. stopnja (kartica 812); 3. stopnja na `trki/avto-avto-2912` | jure.kopac26 | `zbirna/trki-m5-2912` | #2434 | Pregled DA, golden narejen, čaka CI (29. 12.). |
+| Sledi zemlje v barvi tal in oprijem Nove po 30 m (809, 810) | jure.kopac26 | `zbirna/sledi-oprijem-2912` | #2433 | V pregledu (29. 12.). |
+| Pokali in kariera na izbranih progah (811) | jure.kopac26 | `kariera/pokali-brez-zamrznjenih-2912` | #2435 | V pregledu (29. 12.). |
+| Dirka brez uvoda | jure.kopac26 | `meni/brez-uvoda-2912` | brez PR | V pregledu (29. 12.). |
+| Promet kot v resnici (kolone) in tramvaj v Zürichu | jure.kopac26 | `promet/kolone-2912`, `proge/zurich-tramvaj-2912` | brez PR | V delu (29. 12.). |
 | Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (24. 12.). Misija 10 je z #2295 na progi Tatev, na `main`. |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Garaža: lebdeči deli (K167): zadnje luči 2 in 3, krilo 3 in 4, pokrov 14 | biketraveler | `garaza/deli-lebdeci-2412` | brez PR | Končano (24. 12.); nosilec krila za OSTRI čaka na `garaza/deli-promet-2-b-2412`. |
+| Hitrost na šibkih napravah: skupni vzroki na NIZKI (sence, vrstni red risanja, branje tekstur, trava), `docs/hitrost-nizka.md` | jure.kopac26 | `zmogljivost/nizka-2812` | brez PR | Koda in meritve narejene (29. 12.), nad `grafika/proge-3-2812`; NIZKA na najpočasnejših 18 progah 20–40 % hitrejša. |
+| Zatikanje med dirko na telefonu (dolge slike): geometrija in senčilniki vnaprej, `docs/zatikanje-dirka.md` | jure.kopac26 | `zmogljivost/zatikanje-2912` | brez PR | Končano (29. 12.), nad `zmogljivost/nizka-2812`; čiščenje pomnilnika (100–300 ms enkrat na dirko) ostane. Čaka združitev s svežim `main` in preizkus na telefonu. |
+| Dirka se začne takoj: brez uvoda, koledarja vikenda, ciljev ekipe, preletov in kamere od zgoraj (uporabnik 29. 12.) | jure.kopac26 | `meni/brez-uvoda-2912` | brez PR | Koda, testi in dokumentacija narejeni (29. 12.), slike na `slike/brez-uvoda-2912`; čaka združevanje koordinacije. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki: realizem (#608); M1 jedro (#1391) je na `main` | biketraveler | `trki/realizem` | #608 | Ready, predogled; #1391 združen. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
@@ -59,7 +67,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Zasluge: manjkajoči viri prog (`docs/zasluge/`) | partyslo | `docs/zasluge-partyslo-2412` | brez PR | Čaka prevzem v zbirno (24. 12.). |
 | Sepang in Pembrey pod mejo risanja | partyslo | `popravek/perf-sepang-pembrey-2412` | brez PR | Pregled DA (24. 12.). |
 | Oprijem na produ in pesku (Sakhir, Biķernieki; B678, B679) | biketraveler | `proge/*-oprijem-2412` | brez PR | V pregledu (24. 12.). |
-| Demo proge: Monaco, Pikes Peak (prednost, uporabnik 24. 12.) | jure.kopac26 | `osvezi/monaco-2712` | #2395 | Pikes je na `main` (#2396). Novi Monaco je uporabnik potrdil 27. 12. (691 A, 692 A), golden je osvežen, čaka zelen CI. |
+| Monaco kot običajna proga (uporabnik 28. 12.: »Monaco gre v igro«) | jure.kopac26 | `proge/monaco-prava-2812` | brez PR | Oddano; čaka na `golden.yml` z `odmrzni=monaco`. Demo: Pikes (#2396) in novi Monaco (#2395) sta na `main`. |
 | Makadam s 3D reliefom na vseh makadamskih cestah (uporabnik 24. 12.) | jure.kopac26 | `proge/makadam-relief*-2412` | brez PR | V delu (24. 12.). |
 | Skupine gledalcev na gorskih progah (osvežitev #785) | partyslo | `ljudje/skupine-dejavnosti-2412` | brez PR | V delu (24. 12.). |
 | Notranjosti pri odprtih vratih (K176–K178) | biketraveler | `grafika/notranjost-*-2412` | brez PR | V delu (24. 12.); sveženj 3 (K178, 13 vozil) je na `main`. |
@@ -235,5 +243,21 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 21. 12. | — | Zapiranje zastarelih PR po h-03/h-04/h-09 (točka 4) | partyslo | seja teče; veje ostanejo. |
 | 21. 12. | #1596 | Lokalni pregled pred golden (točka 6); #1254, #1330, #1422, #1622 pregledani prej isti dan | partyslo | seja teče; #1422 in #1622 zaprta. |
 | 21. 12. | #1833 | Lokalni pregled Ready PR iz `realizem-popravek/koror` (točka 7) | partyslo | zaprt (25. 12.), brez združitve; poročilo v #1625. |
+| 29. 12. | veja `zmogljivost/meni-prog-2912` (brez PR) | Odprtje menija prog in pokalov brez gradnje vseh prog (`docs/meni-prog.md`) | jure.kopac26 | narejeno, čaka na pregled; vožnja in videz enaka. |
+| 29. 12. | `grafika/proge-10-2912`, #2431 | Sveženj 10: nov videz 16 prog in hitrejše risanje štirih | jure.kopac26 | v združevanju. |
+| 29. 12. | `zbirna/trki-m5-2912`, #2434 | Novi trki, 1. in 2. stopnja | jure.kopac26 | pregledano; čaka na sveženj 10. |
+| 29. 12. | `zbirna/sledi-oprijem-2912`, #2433 | Sledi zemlje v barvi tal in oprijem Nove po 30 m | jure.kopac26 | pregledano; čaka na sveženj 10. |
+| 29. 12. | `kariera/pokali-brez-zamrznjenih-2912`, #2435 | Pokali in kariera na izbranih progah | jure.kopac26 | popravek dokončanih pokalov v pregledu. |
+| 29. 12. | `zmogljivost/zatikanje-2912`, #2436 | Manj zatikanja med vožnjo | jure.kopac26 | čaka na sveženj 10, nato golden. |
+| 29. 12. | `popravek/nestabilni-testi-2912` (brez PR) | Nestabilni testi in napake spletne dirke | jure.kopac26 | v pregledu. |
+| 29. 12. | `meni/brez-uvoda-2912` (brez PR) | Dirka brez uvoda | jure.kopac26 | v ponovnem pregledu. |
+| 29. 12. | `meni/tester-kliki-2912`, #2437 | Beleženje klikov testerjev (`docs/test-s-prijatelji.md`) | jure.kopac26 | na `main`. |
+| 29. 12. | `proge/brez-zime-2912` (brez PR) | Zima samo tam, kjer sneži | jure.kopac26 | pregledano; čaka na odgovor uporabnika. |
+| 29. 12. | `popravek/ravni-slik-2912` (brez PR) | Slike tal brez napačnih ravni | jure.kopac26 | pregledano; dopolnitev. |
+| 29. 12. | `popravek/zima-nizka-spoj-2912` (brez PR) | Zima na nizki kakovosti | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
+| 29. 12. | `garaza/zadnje-luci-vse-2912`, #2438 | Zadnje luči vseh vozil | jure.kopac26 | potrjeno; v združevanju. |
+| 29. 12. | `garaza/brez-polic-igra-2912` (brez PR) | Garaža brez polic | jure.kopac26 | v pregledu, čaka na odgovor uporabnika. |
+| 29. 12. | `proge/zurich-tramvaj-2912` (brez PR) | Zürich: tiri in tramvaj | jure.kopac26 | popravek zagozditve. |
+| 29. 12. | `promet/kolone-2912` (brez PR) | Kolone v prometu | jure.kopac26 | v delu. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
