@@ -673,4 +673,15 @@ Naloga K1582, izhodišče krog 17. Os, širina, trki, ograje in vožnja so enaki
 
 Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 17. Model dreves se spremeni samo pri krošnjah borov *Pinus flexilis* blizu ceste.
 
-**Meritve v gneči:** še tečejo; tabela sledi v naslednjem commitu.
+**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; prej → zdaj; meja 300 klicev in 900 tisoč oglišč; največ klicev je povsod v startni postavitvi, preden avti speljejo):
+
+| | Asfalt: klici | Asfalt: tisoč oglišč | Makadam: klici | Makadam: tisoč oglišč |
+|---|---|---|---|---|
+| VISOKA, suho | 278 → 278 | 741 → 741 | 275 → 275 | 744 → 744 |
+| VISOKA, dež | 276 → 276 | 752 → 752 | 275 → 275 | 759 → 759 |
+| VISOKA, noč | **305 → 305** | 723 → 723 | **304 → 304** | 745 → 745 |
+| NIZKA, suho | 250 → 250 | 767 → 767 | 247 → 247 | 746 → 746 |
+
+Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
+
+**Ostaja:** ponoči na VISOKI startna postavitev za 4–5 klicev presega mejo 300, enako že v krogu 17 (tam mirujoča postavitev ni bila izmerjena). Ko avti speljejo, pade na približno 140; razliko naredijo avti (skupna koda). Poskus z večjimi kosi tekstur, skal in senc je prihranil le 1–3 klice in dvignil oglišča do 919 tisoč, zato ni vključen. Zeleni odtenki ob cesti so se spremenili blago. Časa slike na telefonu nismo merili.
