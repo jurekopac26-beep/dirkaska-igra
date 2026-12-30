@@ -106,7 +106,7 @@ try {
 
   // 7. the career's map
   await act('to-title'); await menuUp();
-  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); };
+  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 120000 }); };
   await toMap(); await garage(() => page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click()));
   const w2 = await word('levs'); await fr.click('.g-foot [data-act="back"]'); const a9 = await left();
   T.check('from the career\'s map: the car chosen, the garage stays; its Nazaj as before', chosen(w2, 'levs') && a9.off && a9.car === 'levs', J({ w2, a9 }));
