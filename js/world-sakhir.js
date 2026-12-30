@@ -32,6 +32,13 @@
   // ---- the plants (unit height 1, instanced; LK.woods): 0 a date palm (a trunk of old leaf bases, a crown of stiff grey-green fronds
   //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a dwarf shrub of the
   //      desert (low, grey-green, in a small mound of blown sand); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
+  // the close middle of a near shrub: eight faces hidden among its twigs (a puff's twenty stood there; thousands of shrubs, each drawn into the
+  // shadows too). It takes a puff's twelve random numbers, so the twigs stand where they were
+  function sredica(g, y, r, h, col, R) {
+    const k = [...Array(12)].map(() => 1 + (R() - 0.5) * 0.4), E = [0, 1, 2, 3].map(q => { const a = q * Math.PI / 2 + 0.4; return [Math.cos(a) * r * k[q], y, Math.sin(a) * r * k[q]]; });
+    const T = [0, y + h * k[4], 0], B = [0, y - h * k[5], 0], c = (v) => col.map(x => x * v), n = E.map(e => { const l = Math.hypot(e[0], 0.05, e[2]); return [e[0] / l, 0.05 / l, e[2] / l]; }), inn = [0, y, 0];
+    for (let q = 0; q < 4; q++) { const p = (q + 1) % 4; g.triON(T, E[q], E[p], [0, 1, 0], n[q], n[p], inn, c(1.05), c(0.75), c(0.75)); g.triON(B, E[q], E[p], [0, -1, 0], n[q], n[p], inn, c(0.6), c(0.75), c(0.75)); }
+  }
   const SK_VET = [0.834, 0.552];   // (down the wind: the same way as the ground's drifts, skGround)
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
@@ -60,26 +67,38 @@
         const cl = [[0.04, 0.76, 0.02, 0.21, 0.7], [0.25, 0.61, 0.07, 0.17, 0.6], [-0.22, 0.66, -0.1, 0.19, 0.58], [0.05, 0.57, -0.24, 0.15, 0.62], [-0.11, 0.54, 0.23, 0.17, 0.58]];
         cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.46, 0.55, 1.12, q < 3));
       }
+    } else if (World.api.LOD.tier < 2) {   // (in low detail: a lighter one)
+      if (!far) sredica(g, 0.34, 0.2, 0.3, [0.43, 0.42, 0.32], R);   // (two twigs in five dry, straw-coloured; the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
+      const nv = far ? 9 : 20;
+      for (let k = 0; k < nv; k++) {
+        const a = k * 2.4 + R() * 0.5, e = 0.25 + 1.15 * Math.sqrt((k + 0.5) / nv) * (0.8 + R() * 0.3), c = Math.cos(a), t = Math.sin(a), o = Math.sin(e), u = Math.cos(e), l = 0.42 + R() * 0.2, w = (0.095 + R() * 0.06) * (far ? 1.7 : 1), v = 0.85 + R() * 0.4;
+        const q = [c * o * l, 0.36 + u * l * 1.25, t * o * l], b = [c * o * 0.12, 0.34, t * o * 0.12], suh = k % 5 === 1 || k % 5 === 3, C1 = suh ? [0.74 * v, 0.63 * v, 0.45 * v] : [0.56 * v, 0.57 * v, 0.44 * v], C0 = suh ? [0.5, 0.41, 0.29] : [0.41, 0.41, 0.31], N = [c * o, 0.5 + u, t * o];
+        g.triON(q, [b[0] - t * w, b[1], b[2] + c * w], [b[0] + t * w, b[1], b[2] - c * w], N, N, N, [0, -9, 0], C1, C0, C0);
+      }
+      // the sand the wind has heaped up round it: a low mound, drawn out down the wind, its foot under the ground
+      const n = far ? 5 : 9, SA = [0.77, 0.695, 0.585], top = [0.05, 0.42, 0.05], ed = [];
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = (0.68 + 0.3 * Math.max(0, (c + s) * 0.707)) * (0.9 + R() * 0.2); ed.push([[c * r, -0.3, s * r], [c * 0.5, 0.87, s * 0.5]]); }
+      for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
     } else {
       // the commonest dwarf shrub of Bahrain's desert (Tetraena qatarensis): a low cushion of many short twigs, grey-green, straw-coloured where they
       // have dried; near, with its small thick leaves
-      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NZ = World.api.LOD.tier < 2, NG = far ? (NZ ? 4 : 5) : NZ ? 7 : 15, inn = [0, -9, 0];
+      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NG = far ? 5 : 15, inn = [0, -9, 0];
       for (let q = 0; q < NG; q++) {   // (its bunches of twigs: some green, some dry, sand showing between the outer ones)
-        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : NZ ? 0.22 : 0.17) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
+        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : 0.17) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
         const E = [...Array(n)].map((_, k) => { const b = (k + R() * 0.6) / n * TAU, m = r * (0.8 + R() * 0.4); return [x + Math.cos(b) * m, y - (far ? 0.1 : 0.34), z + Math.sin(b) * m]; }), T = [x * 1.1, y + h, z * 1.1], NO = (P) => { const e = [P[0] - x + x * 0.6, 0.12, P[2] - z + z * 0.6], l = Math.hypot(...e); return e.map(w => w / l); };
         for (let k = 0; k < n; k++) { const P = E[k], Q = E[(k + 1) % n]; g.triON(T, P, Q, [x, 0.8, z], NO(P), NO(Q), inn, C.map(w => w * v), LE, LE); }
-        if (!far) for (let k = 0; k < (NZ ? 3 : 9); k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
-          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / (NZ ? 3 : 9) * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.07 + R() * 0.07, w = 0.036 + R() * 0.026, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
+        if (!far) for (let k = 0; k < 9; k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
+          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / 9 * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.07 + R() * 0.07, w = 0.036 + R() * 0.026, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
           g.triON([g0[0] + c * o * l, g0[1] + (u + 0.15) * l * 1.6, g0[2] + t * o * l], [g0[0] - t * w, g0[1], g0[2] + c * w], [g0[0] + t * w, g0[1], g0[2] - c * w], N, N, N, inn, cl, cl.map(f => f * 0.7), cl.map(f => f * 0.7));
         }
       }
       // the sand the wind has heaped up round it (a nabkha): a low mound, its tail drawn out down the wind (SK_VET; skPoVetru turns every one of them so), its foot under the ground
-      const n = far || NZ ? 7 : 12, SA = [0.75, 0.665, 0.525], top = [0.1 * SK_VET[0], 0.3, 0.1 * SK_VET[1]], ed = [], a0 = Math.atan2(SK_VET[1], SK_VET[0]);
+      const n = far ? 7 : 12, SA = [0.75, 0.665, 0.525], top = [0.1 * SK_VET[0], 0.3, 0.1 * SK_VET[1]], ed = [], a0 = Math.atan2(SK_VET[1], SK_VET[0]);
       for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, c = Math.cos(a), s = Math.sin(a), z = Math.pow(Math.max(0, c * SK_VET[0] + s * SK_VET[1]), 4), r = (0.7 + 1.05 * z) * (0.92 + R() * 0.16); ed.push([[c * r, lerp(-0.22, -0.08, z), s * r], [c * 0.4, 0.9, s * 0.4]]); }
       for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 2) geo.attributes.position.skVet = true; return geo;   // (the mark on the attribute: the builder's chunks share it, not the geometry)
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 2 && World.api.LOD.tier > 1) geo.attributes.position.skVet = true; return geo;   // (the mark on the attribute: the builder's chunks share it, not the geometry)
   }
   // the shrubs' instances turned so that their mounds' tails lie down the wind, each a little its own way (the builder turns every plant at random)
   function skPoVetru(root) {

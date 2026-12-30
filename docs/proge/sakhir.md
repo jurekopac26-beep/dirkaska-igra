@@ -362,11 +362,22 @@ K1476, `js/world-sakhir.js` in ena vrstica `js/tracks/sakhir.js` (`cars: 5`: v g
 1. **Manj klicev** (`skManjKlicev`): mirne mreže (oznake, napisi, ograje, zidovi, stopnice tribun), razpotegnjene okrog proge, se rišejo samo, kadar je katera od njihovih škatel po 48 m v pogledu; enako njihove senčne kopije. Stopnice tribun, sledi na asfaltu in posamezne rastline ter kamni so združeni. Dim letal se ne riše, kadar ni v pogledu. Gledalci dlje od 25 m od roba svoje skupine ne mečejo sence.
 2. **Grmi puščave** (vsa proga, od blizu pri 900 m desno): namesto gladke blazine nizek grm iz šopov sivozelenih in posušenih slamnatih vejic z majhnimi debelimi listi (*Tetraena qatarensis*).
 3. **Sipinice ob grmih** (nabkhe): nizek kup pihanega peska z repom po vetru; vsi repi kažejo v isto smer (`SK_VET`, `skPoVetru`).
-4. **NIZKA in telefon**: klicev ima dovolj, zato so mreže tam združene le toliko kot prej, grm pa ima manj šopov in listov (oglišča so tam ozko grlo).
+4. **NIZKA in telefon**: grm in sipinica ostaneta taka kot v krogu 13 (lažja različica novega grma je razpadla na kose, z več šopi pa je presegla proračun oglišč); mreže so združene le toliko kot prej.
 
 **Viri** (prebrani samo povzetki iskanja, strani ne): grm je med najpogostejšimi v Bahrajnu, nizek, z majhnimi debelimi listi (Wikipedija, »Tetraena qatarensis«, »Flora of Bahrain«); pesek se nabira ob grmih v nabkhe, tudi ob tej vrsti v Kuvajtu (Wikipedija, »Nabkha«; članek o nabkhah v Kuvajtu, Flora 2010). **Ocena, brez vira:** velikost, gostota in odtenek grmov ter smer in dolžina repov. OpenStreetMap (Overpass) med delom ni bil dosegljiv, zato lege grmov niso iz njega.
 
-**Meritev:** končna tabela sledi v naslednjem commitu.
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov tesno skupaj; največ klicev / tisoč oglišč, prej → potem):
+
+| suho | štart | 900 m | 3700 m | 5200 m |
+|---|---|---|---|---|
+| visoka, dan | 299/822 → 256/812 | 190/438 → 172/521 | 146/347 → 127/555 | 344/736 → 244/697 |
+| visoka, večer | 337/871 → 294/870 | 222/460 → 206/574 | 195/440 → 174/698 | 397/823 → 279/745 |
+| visoka, noč | 335/853 → 293/857 | 224/470 → 206/542 | 194/406 → 173/594 | 400/817 → 281/715 |
+| nizka, dan | 226/472 → 197/465 | 174/425 → 149/370 | 140/405 → 109/347 | 202/345 → 176/340 |
+| nizka, večer | 247/527 → 220/530 | 193/459 → 168/417 | 166/476 → 136/439 | 220/389 → 194/385 |
+| nizka, noč | 247/497 → 219/506 | 195/454 → 170/404 | 167/425 → 137/378 | 224/377 → 199/355 |
+
+Dež, visoka: štart zvečer 341/890 → 297/884, 900 m podnevi 194/451 → 176/534. Oglišč je na visoki pri 900 in 3700 m več zaradi novega grma. Slike prej in potem: veja `slike/sakhir-k1476-3012`.
 
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
