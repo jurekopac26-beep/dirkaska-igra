@@ -28,6 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.1, grassNat: 0.4, lawn: [0.97, 0.97, 0.86],
     zivali: { a: ['fox', 'hare', 'roe'], t: ['logPile', 'fallenTree'], open: true },
     id: 'pembrey', name: 'Pembrey, Wales', theme: 'pembrey', laps: 6, halfWidth: 5.5,
+    noWinter: true,   // (no winter on this road: the user's choice of 29. 12. 2026, docs/tropi-brez-zime.md)
     desc: "Kratko dirkališče na nekdanjem letališču pri vasi Pembrey ob zalivu Carmarthen v južnem Walesu: 2,3 km v smeri urinega kazalca, ravno kot miza, kjer dirkajo tudi tovornjaki. Ciljna ravnina ob boksih, severna lasnica, hitri desni, dolgi levi in levi pri depoju, desni na vzhodu, vzhodna lasnica, dolga ravnina ob gozdu, desni ob gozdu in dolgi desni nazaj na ravnino. Ob progi trava, gume in ograje, boksi in depo, borov gozd ob morju (zapelji v bokse in mehaniki ti popravijo avto).",
     en: { name: 'Pembrey, Wales', desc: "A short circuit on an old airfield by the village of Pembrey on Carmarthen Bay in south Wales: 2.3 km, clockwise, flat as a table, where trucks race too. The finish straight past the pits, the north hairpin, the fast right, the long left and the left by the paddock, the right on the east side, the east hairpin, the long straight by the woods, the right by the woods and the long right back onto the straight. Grass, tyre walls and fences, the pits and the paddock, the pine woods by the sea (drive into the pits and the mechanics fix your car)." },
     start: [0.0,  0.0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 2.3,

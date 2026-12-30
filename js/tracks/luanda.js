@@ -18,6 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Luanda',
     zivali: { a: ['egret'], t: ['palmHut'], city: true },
     id: 'luanda', name: 'Luanda, Angola', theme: 'luanda', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.4,
     desc: "Mestna proga v Luandi, glavnem mestu Angole: po obalni cesti ob zalivih Samba in Praia do Bispo, po ulici pod gričem in okoli njega, mimo stare portugalske trdnjave na griču iz 16. stoletja in po obalni cesti ob zalivu do konca nabrežja. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
