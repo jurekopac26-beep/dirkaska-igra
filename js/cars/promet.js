@@ -334,7 +334,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dObli = (m, v) => { const { T, w, r3 } = v, xR = -1.47;
     m.krilo.x = xR; m.prtljaznik.x = [r3(T + 0.01), r3(T + 0.05)]; m.prtljaznik.glass = xR;
     Object.assign(m.zaluzije, { x0: r3(T + 0.111), y0: 1.02, x1: xR }); m.streha.x0 = -1.35; m.antena.x = -1.17; m.antena.fin = [-1.27, 0];
-    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
+    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.akumulator.x = r3(m.akumulator.x + 0.012); m.akumulator.z = r3(m.akumulator.z + 0.052); m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
   const xMestni = (K, v) => {
     const { N, T, H, w, wt, x0, xB, xCowl, xRoofR, hd, ybE, rw, P, CLAD, LINE, hlY, hlZ, hlW, tlY, tlZ } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
     const XA = K.arches[1].x + K.arches[1].half;
