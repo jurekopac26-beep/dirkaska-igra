@@ -948,17 +948,17 @@
       grab: (d) => [1, d.rgl != null ? 'Roka {0} vzame turbo z regala' : 'Roka {0} vzame turbo z vozička', null], swap: [1, 'Roka {0} položi turbo na motor', null],
       put: (d) => d.where === 'regal' ? [1, 'Roka {0} postavi stari turbo na prazno mesto v regalu', null] : d.where === 'cart' ? [1, 'Roka {0} odloži stari turbo na voziček', null] : null,
       cart_out: [1, 'Voziček odpelje'], power: [2, 'Motor zažene · preizkus moči'] },
-    // (the headlamps: the near arm the near lamp, the far arm the far one at once; a drawer's: its tray with the new pair)
+    // (the headlamps: the near arm the near lamp, the far arm the far one at once)
     zarometi: { plan: [1, 'Kupljeno · roka {0} se spusti k žarometu', null],
-      cart_in: (d, B) => [1, B.P && B.P.drawer ? 'Voziček gre po nova žarometa v predal' : 'Voziček pripelje nova žarometa'],
+      cart_in: [1, 'Voziček pripelje nova žarometa'],
       wrench: [1, 'Roka {0} z vijačnikom odvije vijake obroča', null], hop: [2, 'Roka {0} izvleče stari žaromet iz ležišča', null], old_out: [2, 'Roka {0} izvleče stari žaromet iz ležišča', null],
-      cart_loaded: [2, 'Iz predala pride pladenj z novima lučema'], far_out: [2, 'Roka {0} hkrati zamenja še drugi žaromet', 2],
-      put: (d, B) => d.where === 'none' ? null : [2, B.P && B.P.drawer ? 'Roka {0} položi stari žaromet na pladenj' : d.where === 'regal' ? 'Roka {0} postavi stari žaromet na prazno mesto v regalu' : 'Roka {0} odloži stari žaromet na voziček', null],
-      grab: (d, B) => [2, B.P && B.P.drawer ? 'Roka {0} vzame nov žaromet s pladnja' : d.rgl != null ? 'Roka {0} vzame nov žaromet z regala' : 'Roka {0} vzame nov žaromet z vozička', null],
+      far_out: [2, 'Roka {0} hkrati zamenja še drugi žaromet', 2],
+      put: (d) => d.where === 'none' ? null : [2, d.where === 'regal' ? 'Roka {0} postavi stari žaromet na prazno mesto v regalu' : 'Roka {0} odloži stari žaromet na voziček', null],
+      grab: (d) => [2, d.rgl != null ? 'Roka {0} vzame nov žaromet z regala' : 'Roka {0} vzame nov žaromet z vozička', null],
       swap: (d) => d.pod ? null : [2, 'Roka {0} potisne nov žaromet v ležišče', null], ring: [2, 'Roka {0} privije obroč', null],
-      pod_out: [2, 'Predal se odpre · roka 2 iztegne podaljšek in vzame nov žaromet'], pass: [2, 'Roka 2 poda nov žaromet roki 1 nad avtom'],
-      fit: [2, 'Roka 1 vstavi in privije nov žaromet, roka 2 ga drži'], far: [2, 'Enako še drugi žaromet'], pod_back: [2, 'Roka 2 se spet iztegne in odloži stari žaromet v predal'],
-      lights: [3, 'Obe luči zasvetita (preizkus luči)'], drawer_back: [3, 'Pladenj se vrne v predal'], cart_out: [3, 'Voziček odpelje'] },
+      pass: [2, 'Roka 2 poda nov žaromet roki 1 nad avtom'],
+      fit: [2, 'Roka 1 vstavi in privije nov žaromet, roka 2 ga drži'], far: [2, 'Enako še drugi žaromet'],
+      lights: [3, 'Obe luči zasvetita (preizkus luči)'], cart_out: [3, 'Voziček odpelje'] },
     barva: { chamber: [1, 'Komora se spusti čez avto · roki počivata'], spray: [2, 'Barva teče po bokih navzdol, zgoraj je že nova barva'], dry: [3, 'Steber piha vroč zrak čez avto · barva se suši'] } };
   // (the rims by the plate (an_platisca): arm 1 the wheel off its hub and down on the floor, the old rim out of the tyre; arm 2 the new one
   // into the tyre, the wheel back on and its 5 nuts, the next wheels the same; without the plate's plan (pair false): the tyres' sentences)
