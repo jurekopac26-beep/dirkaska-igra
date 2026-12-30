@@ -260,10 +260,10 @@
   }
   // its row: the button, or (ask) what is lost with Začni znova and Prekliči; not while a race is paused
   function nkRow(ask) {
-    const race = settingsReturn === 'pause', b = $('nk-gumb');
-    $('nk-row').classList.toggle('off', !!ask); $('nk-vpr').classList.toggle('off', !ask); b.disabled = race;
-    $('nk-opis').textContent = tr(race ? 'najprej končaj dirko' : 'začne kariero od začetka');
-    $('nk-txt').textContent = tr(careerIsTest() ? 'Preizkusna kariera se zapre, odpre se tvoja prava kariera.' : 'Denar, avti, nadgradnje, pokali in začeto prvenstvo v karieri se izgubijo. Nastavitve in rekordi ostanejo.');
+    const race = settingsReturn === 'pause', b = $('kn-gumb');
+    $('kn-row').classList.toggle('off', !!ask); $('kn-vpr').classList.toggle('off', !ask); b.disabled = race;
+    $('kn-opis').textContent = tr(race ? 'najprej končaj dirko' : 'začne kariero od začetka');
+    $('kn-txt').textContent = tr(careerIsTest() ? 'Preizkusna kariera se zapre, odpre se tvoja prava kariera.' : 'Denar, avti, nadgradnje, pokali in začeto prvenstvo v karieri se izgubijo. Nastavitve in rekordi ostanejo.');
   }
   // no career started yet: none saved, or one that js/garage.js or skodaBrez made (off) with nothing of the path driven
   const careerNova = () => !career || (!career.on && !career.races && !career.earned && !(career.pot && (career.pot.diffIzbran || Object.keys(career.pot.pokali || {}).length)));
@@ -7527,8 +7527,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'net-ch-new': chNew(); break;
       case 'to-settings': settingsReturn = screen; nkRow(false); showScreen('settings'); refreshSegs(); break;
       case 'kariera-nova': if (careerNova()) { toTitle(); if (window.Menu && Menu.kariera) Menu.kariera(); break; }   // (none started yet: the title's CAREER, its question)
-        nkRow(true); $('nk-vpr').scrollIntoView({ block: 'nearest' }); $('nk-ne').focus(); break;
-      case 'kariera-nova-ne': nkRow(false); $('nk-gumb').focus(); break;
+        nkRow(true); $('kn-vpr').scrollIntoView({ block: 'nearest' }); $('kn-ne').focus(); break;
+      case 'kariera-nova-ne': nkRow(false); $('kn-gumb').focus(); break;
       case 'kariera-nova-da': if (!el || el.disabled) break; el.disabled = true;
         careerReset().then((nova) => { el.disabled = false; nkRow(false); naZemljevid(); if (nova) toast(tr('Nova kariera: {0}.', eur(career.money))); }); break;
       case 'settings-done': showScreen(settingsReturn === 'settings' ? 'title' : settingsReturn); if (settingsReturn === 'car') buildCarScreen(); if (settingsReturn === 'pause' && race) { stratInfo(); pauseInfo(); pwFit(); } break;   // (back in the pause: its texts in the language chosen)

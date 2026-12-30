@@ -206,13 +206,16 @@ try {
       const g = window.__game;
       g.karieraZacni();
       g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the career gave the LEV S: back to the TIGER GT)
-      const chips = [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent);
+      const chipsOf = () => [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent), prosti = chipsOf();   // (Single race: every car free, no price)
+      g.onAction('champ-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the championship's Izberi avto: the cars to buy)
+      const chips = chipsOf(); g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car');
       const price = (id) => { g.S.car = Core.MODELS.findIndex(m => m.id === id); g.career.cars.push(id); g.career.upg[id] = { motor: 0, gume: 0, zavore: 0, aero: 0 }; g.onAction('to-upg');
         const t = [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent); g.onAction('upg-done'); return t; };
-      return { chips, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
+      return { chips, prosti, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
     });
-    T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
+    T.check('the career\'s championship strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
+    T.check('the career on, Single race\'s strip: every car free, no price', car.prosti.length > 3 && car.prosti.some(t => /^TIGER GT/.test(t)) && !car.prosti.some(t => /🪙/.test(t)), JSON.stringify(car.prosti));
     T.check('the career\'s upgrade prices the garage\'s (B488), dearer on a dear car (B665): the engine\'s first and third level 580 and 3.070 coins on the LEV S and the MRAVLJA, 1.220 and 6.350 on the TITAN, 1.740 and 9.210 on the ŠKORPIJON H',
       [[car.levs, '580', '3.070'], [car.mravlja, '580', '3.070'], [car.titan, '1.220', '6.350'], [car.skorpijon, '1.740', '9.210']].every(([c, a, b]) => c[1].startsWith('Stopnja 1' + a + '\u00a0') && c[3].startsWith('Dirkalni' + b + '\u00a0')),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));

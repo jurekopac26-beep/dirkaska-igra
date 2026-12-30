@@ -174,7 +174,7 @@ async function saved() {
     T.check('the garage from the career\'s map: that car for sale', m && !z.own && z.act === 'buy' && !z.proga, JSON.stringify([m, z])); }
   // 9. Settings, Nova kariera: asked first; Prekliči changes nothing; Začni znova: from the start, with a copy to put back
   { const c = C({ earned: 5000, races: 12, wins: 3, cars: one.cars.concat(tuj), pot: pot({ sola: SOLA }) }); await save(c);
-    const nk = () => page.evaluate(() => ({ vpr: !document.getElementById('nk-vpr').classList.contains('off'), gumb: !document.getElementById('nk-row').classList.contains('off'), c: JSON.parse(localStorage.getItem('tdgp-career')), champ: localStorage.getItem('tdgp-champ') }));
+    const nk = () => page.evaluate(() => ({ vpr: !document.getElementById('kn-vpr').classList.contains('off'), gumb: !document.getElementById('kn-row').classList.contains('off'), c: JSON.parse(localStorage.getItem('tdgp-career')), champ: localStorage.getItem('tdgp-champ') }));
     await page.evaluate(() => { localStorage.setItem('tdgp-skoda', JSON.stringify({ [window.__game.carOrder[0]]: { x: 1 } })); window.__game.onAction('to-settings'); }); const a = await nk();
     const tap = (d) => page.evaluate((d) => document.querySelector('[data-act="' + d + '"]').click(), d);
     await tap('kariera-nova'); const b = await nk(); await pic('nova-kariera'); await tap('kariera-nova-ne'); const d = await nk();
