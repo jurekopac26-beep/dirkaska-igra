@@ -583,6 +583,15 @@ Izhodišče je pregledani štirinajsti krog. Spremenjena je samo `js/world-pikes
 
 Makadamska cesta ostane brez črt.
 
-Meritve v gneči: še tečejo.
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 215 → 215 | 797 → 797 |
+| asfalt, VISOKA | 246 → 246 | 793 → 793 |
+| makadam, NIZKA | 183 → 183 | 730 → 730 |
+| makadam, VISOKA | 200 → 200 | 717 → 717 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
 
 **Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine; pri 3300 m se terase še ne začnejo.
