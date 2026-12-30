@@ -151,6 +151,21 @@ Okolica:
     - Trasa, višine, širina, ograje in fizika so enaki.
     - **Viri**: primerjava z opisi v tem dokumentu; fotografij z odprto licenco v tem krogu ni bilo mogoče dobiti, zato barve niso preverjene s sliko kraja.
     - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m); temno obrobljene zanke razpok v asfaltu in narisane razpoke na granitu so v skupni kodi (`js/world-cesta.js`, `js/world-realizem3.js`).
+  - **Dvanajsti vnos: 10. krog videza** (30. 12. 2026; samo barve, samo `js/world-chapman.js`; pari prej/potem iz kamere za avtom: veja `slike/chapman-videz10-k1327-3012`). Na `main` je pregledana vsa proga na 200 m podnevi, na 400 m v dežju in ponoči; popravljena najšibkejša mesta:
+    1. **Police peščenjaka** (3420, 4420, 4820 m) so zgoraj sivozelene s kamnom namesto oranžnega peska.
+    2. **Peščenjak** v useku (3820, 4420, 4620 m) je svetlo siv z le posameznimi rjastimi bloki.
+    3. **Rdečkaste plasti** ob stiku z granitom (3420 m) so bolj vijoličaste in manj oranžne.
+    4. **Spodnje strani polic** in vrh blokov pod previsom niso več skoraj črni.
+    5. **Skale na desnem pobočju** (4820 m) so svetlo sive.
+    6. **Trstičje (restio) in suha tla** na pobočju (4820 m) so manj oranžna.
+    7. **Preproga in grmi** imajo bolj sive liste; bližnji grm je svetlejši.
+    8. **Daljni grmi** (2820 m) niso več temne pike.
+    9. **Cvetoče rese** so bolj zamolkle.
+    10. **Gramoz počivališč** (tudi 1620 m) ni več raven bel lik: rob je neraven, vmes so temnejše lise; **rob stranske ceste** (20, 2820 m) je peščeno siv namesto rjast.
+    - **Meritve**, nizka (`perf.test.mjs`, prej → potem): povprečje 161 → 161 klicev, največ 201 → 201; 478 → 478 tisoč oglišč na sliko, največ 582 → 582 tisoč. Na telefonu ni izmerjeno.
+    - Trasa, višine, širina, ograje, trki in fizika so enaki (zgoščena vrednost `race.track` je enaka kot na `main`, suho in v dežju); število objektov in primerkov je enako.
+    - **Viri**: opisi kamnin in rastja v tem dokumentu; barve niso preverjene s fotografijo kraja.
+    - **Ostaja**: raven, trd rob plaže (5020 m), ploščate rožnate skale na desnem pobočju (4820 m), trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
