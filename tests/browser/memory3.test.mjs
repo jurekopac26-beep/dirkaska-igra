@@ -51,8 +51,9 @@ try {
       for (const o of culled) o.frustumCulled = true; Render.setDebug({ allCars: false });
     });
   };
-  // (a weak link to the world of the race that runs: empty after a garbage collection, unless something still holds that world)
-  const note = () => page.evaluate(() => { (window.__worlds = window.__worlds || []).push([window.__game.race.track.def.id, new WeakRef(Render.world.root)]); });
+  // (a weak link to the world of the race that runs: empty after a garbage collection, unless something still holds that world. The world on the
+  // screen is no kept one: a night's race on PROGA itself is counted in its own world, not built again)
+  const note = () => page.evaluate(() => { const w = new WeakRef(Render.world.root); (window.__worlds = window.__worlds || []).push([window.__game.race.track.def.id, { deref: () => w.deref() !== Render.world.root && w.deref() }]); });
   const measure = async () => {
     await load(PROGA);
     const r = await page.evaluate(async () => {
