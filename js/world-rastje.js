@@ -10,7 +10,7 @@
   'use strict';
   if (typeof World === 'undefined') return;
 
-  const ZAMRZNJENE = ['suzuka', 'iroha', 'irohazaka', 'medvode'];   // (frozen before they have the flag: CLAUDE.md, »Testne proge«)
+  const ZAMRZNJENE = ['suzuka', 'irohazaka'];   // (frozen before they have the flag: CLAUDE.md, »Testne proge«)
   const prava = (def) => !!def && !def.test && !def.pending && ZAMRZNJENE.indexOf(def.id) < 0;
 
   /* The kits by climate (Köppen–Geiger; Beck et al. 2018, CC BY 4.0): which kinds of tree a track of that climate has, as the shapes the

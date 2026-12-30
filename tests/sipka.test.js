@@ -1,5 +1,5 @@
 // Šipka: an open road over the Shipka Pass in the central Balkan range (Bulgaria) with four ways to drive it on one card, as Kanaba (def.modes:
-// the race, the time trial, the duel in the traffic and the run from the police). The road: the real line at full scale and about 4.8 km, from
+// the race, the time trial, the race and the duel in the traffic). The road: the real line at full scale and about 4.8 km, from
 // ~1063 m on the north side of the road over the pass (I-5) through the beech forest and a short dip to the saddle (~1191 m), and on the old
 // narrow road up the ridge to just below the summit of Šipka (~1307 m); four hairpins (one in the forest, three on the ridge). They drive on the right. No car
 // falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and the shared world of the passes
@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4.8 km; driven on the right; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the right, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && !def.leftHand && def.name === 'Šipka, Bolgarija' && def.en.name === 'Shipka, Bulgaria',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9 m wide, on the right, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && !def.leftHand && def.name === 'Šipka, Bolgarija' && def.en.name === 'Shipka, Bulgaria',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~1063 m over the pass up to ~1307 m below the summit, 4.7-4.9 km', Math.abs(def.alt[0] - 1063) < 3 && Math.abs(def.alt[1] - 1307) < 3 && T.raceLen > 4700 && T.raceLen <= 4900 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
@@ -145,22 +145,6 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
     !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
-}
-
-// 9. the run from the police (the fourth way of def.modes): the chase from the start; whole runs on autopilot at the easy level end in an
-//    escape over the line below the summit or in an arrest, never in a stuck car
-{
-  const runs = [11, 12, 13].map(seed => {
-    const orig = Math.random; Math.random = seeded(3);
-    const r = new C.Race(T, opts({ seed, difficulty: 0, numAI: 0, playerGrid: 1, police: true, damage: 2 })), P = r.player, pol = r.pol;
-    r.start(); let t = 0, k = 0;
-    while (t < 600 && !P.finished && !(pol && pol.busted)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
-    Math.random = orig;
-    return { seed, pol: !!pol, escaped: !!(pol && pol.escaped && P.finished), busted: !!(pol && pol.busted), t, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start, every run on autopilot ends in an escape over the line or an arrest', runs.every(r => r.pol && (r.escaped || r.busted)),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
-  check('police: the run can be won: not every one of them ends in an arrest', runs.some(r => r.escaped), `${runs.filter(r => r.escaped).length}/${runs.length} escaped`);
 }
 
 // 10. the spring by the road (js/world-sipka.js: its wall and trough, read from there): no car gets into the stone, a rally car and the truck pushed

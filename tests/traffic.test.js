@@ -1,5 +1,5 @@
-// The open road's traffic (Vršič's duel, Race opts.traffic: race.tf): only in the duel with one rival up the open road (and in the run from
-// the police); vehicles both ways on their own halves of the road (cars, vans, buses, motorbikes, cyclists at the edge, most of them in
+// The open road's traffic (Vršič's duel, Race opts.traffic: race.tf): only in the duel with one rival up the open road;
+// vehicles both ways on their own halves of the road (cars, vans, buses, motorbikes, cyclists at the edge, most of them in
 // training groups riding in single file), people on the sidewalks (alone or in groups two abreast, some with a dog on a leash), at the bus
 // stops and hikers by the huts, all between the asphalt and the barriers; the same seed, the same traffic. A whole duel on autopilot (both
 // cars): both reach the pass, few knocks, nobody on foot run over by the AI, the traffic keeps flowing. The traffic drives calmly (no hard
@@ -8,8 +8,7 @@
 // good with the blood spreading round them, the car barely slowed; a cyclist run over slows the car more, the bicycle knocked a few metres
 // away; 5 s in the duel for either. A traffic car waits at a zebra crossing someone walks over; one knocked hard comes loose, slides to a
 // stop (and the race car takes damage). The groups keep together as they walk and ride; a dog stays on its leash and sits when its owner
-// stands. In the run from the police the traffic pulls over and stops at the edge only for a patrol car in the chase very close, then
-// drives on; one 150 m behind changes nothing. The rules of the road: it stops at a red traffic signal and drives on on green, indicates
+// stands. The rules of the road: it stops at a red traffic signal and drives on on green, indicates
 // before it pulls out round something standing, and on a narrow road the one going downhill waits for the one coming up.
 //   node tests/traffic.test.js
 'use strict';
@@ -22,7 +21,6 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 1, playerGrid: 2, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, traffic: true }, o);
-const polOpts = { police: true, traffic: false, numAI: 0, playerGrid: 1 };
 const finite = (tf) => tf.veh.every(v => Number.isFinite(v.x + v.z + v.s + v.d + v.v)) && tf.ped.every(p => Number.isFinite(p.x + p.z + p.s + p.d));
 const bar = (s, d) => { const i = T.idx(s); return d > 0 ? T.br[i] : T.bl[i]; };   // (the barrier on that side, m from the middle)
 const evs = (tf, n0, k) => tf.log.filter(e => e.n > n0 && (!k || e.k === k));   // (the traffic's events since n0)
@@ -48,7 +46,7 @@ function drive(P, d, vT) {
 }
 const orig = Math.random;
 
-// 1. only where it belongs: the duel (and the run from the police) up the open road; never in the race, the time trial, the title demo or on a circuit
+// 1. only where it belongs: the duel up the open road; never in the race, the time trial, the title demo or on a circuit
 {
   Math.random = seeded(3);
   const d = new C.Race(T, opts({})), race = new C.Race(T, opts({ traffic: false, numAI: 12, playerGrid: 12 })), tt = new C.Race(T, opts({ tt: true })), demo = new C.Race(T, opts({ noPlayer: true }));
@@ -114,13 +112,13 @@ const orig = Math.random;
   check('the traffic keeps flowing near the race (no vehicle stuck for long), every position finite', maxStill < 30 && !bad2, `longest standing ${maxStill.toFixed(1)} s`);
 }
 
-// 3b. calm driving: the run from the police on autopilot for 120 s, the vehicles within 150 m of the player: no braking harder than 4 m/s^2
+// 3b. calm driving: the duel on autopilot for 120 s, the vehicles within 150 m of the player: no braking harder than 4 m/s^2
 //     unless something is within 6 m ahead of it, never sideways (the sideways speed under 0.2 x its speed, but going round something),
-//     never over 70 km/h on the open road (95 % of the time under 60); some pull over for the patrol cars and stop at the edge
+//     never over 70 km/h on the open road (95 % of the time under 60)
 {
   Math.random = seeded(3);
-  const r = new C.Race(T, opts(polOpts)), P = r.player, tf = r.tf; r.start();
-  let n = 0, hard = 0, side = 0, vmax = 0, yl = new Set(), edge = 0; const vs = [], ex = [];
+  const r = new C.Race(T, opts({})), P = r.player, tf = r.tf; r.start();
+  let n = 0, hard = 0, side = 0, vmax = 0; const vs = [], ex = [];
   for (let k = 0; k < 120 * 120; k++) {
     Math.random = seeded(5000 + k); C.aiControl(P, r, DT); r.step(DT);
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
@@ -131,14 +129,13 @@ const orig = Math.random;
       if (v.acc < -4 && v.gap > 6) { hard++; if (ex.length < 3) ex.push(`kind ${v.kind} ${v.acc.toFixed(1)} m/s^2 gap ${v.gap.toFixed(0)} m`); }
       if (v.v > 4 && !v.pass && Math.abs(v.sv) > 0.2 * v.v) side++;
       const i = T.idx(v.s); if (!(T.walk[0][i] > 0.5 || T.walk[1][i] > 0.5)) { vmax = Math.max(vmax, v.v); vs.push(v.v); }
-      if (v.yl) yl.add(v); if (v.yl === 1 && v.v < 0.3 && Math.abs(v.d) > T.w - v.wid / 2 - 0.5) edge++;
     }
   }
   Math.random = orig; vs.sort((a, b) => a - b);
   const p95 = vs[Math.floor(vs.length * 0.95)];
-  check('calm driving (the run from the police, autopilot, 120 s): no hard braking unless something is right ahead, never sideways, never over 70 km/h on the open road; some pull over and stop at the edge for the police',
-    n > 2000 && !hard && !side && vmax < 19.5 && p95 < 60 / 3.6 && yl.size >= 3 && edge > 0,
-    `${n} samples: hard braking ${hard} ${ex.join('; ')}, sideways ${side}, top ${(vmax * 3.6).toFixed(0)} km/h (95 % under ${(p95 * 3.6).toFixed(0)}), ${yl.size} pulled over, ${edge} samples stopped at the edge`);
+  check('calm driving (the duel on autopilot, 120 s): no hard braking unless something is right ahead, never sideways, never over 70 km/h on the open road',
+    n > 2000 && !hard && !side && vmax < 19.5 && p95 < 60 / 3.6,
+    `${n} samples: hard braking ${hard} ${ex.join('; ')}, sideways ${side}, top ${(vmax * 3.6).toFixed(0)} km/h (95 % under ${(p95 * 3.6).toFixed(0)})`);
 }
 
 // 4. someone on foot: sees a car coming at them and runs out of its way; on a sidewalk away from the road (never onto it)
@@ -269,38 +266,6 @@ const orig = Math.random;
   o.st = 'stop'; o.a0 = o.a1 = o.s; if (o.grp) tf._ungroup(o); for (let k = 0; k < 120 * 3; k++) r.step(DT);
   check('a dog on its leash: always within the leash of its owner; it sits once its owner stands', !leash && o.dog.sit > 0.9 && Math.hypot(o.dog.x - o.x, o.dog.z - o.z) < 1.75,
     `${leash} times off the leash; standing: sits ${o.dog.sit.toFixed(2)}, ${Math.hypot(o.dog.x - o.x, o.dog.z - o.z).toFixed(2)} m away`);
-}
-
-// 9. the run from the police: a traffic car with a patrol car in the chase coming up from 120 m behind fast indicates, pulls over to the edge of
-//    its side and stops there (before the patrol car is by, or within 1.5 s after), braking gently; once it has gone by, it indicates the
-//    other way and pulls back into its lane, above 8 m/s within 10 s. A patrol car 150 m behind changes nothing; in the duel nobody pulls over
-{
-  const scene = (back, vP, kind) => {
-    Math.random = seeded(3); const r = new C.Race(T, opts(polOpts)); r.start(); const P = r.player, pol = r.pol, tf = r.tf, s0 = T.startS + 4600;
-    for (const v of tf.veh) if (Math.abs(v.s - s0) < 600) v.off = true;
-    for (const c of pol.cars) putC(c, s0 - 900, 2, 0);
-    const v = tf.veh.find(x => x.kind === kind && x.dir === 1 && !x.grp); v.off = false; v.st = 0; v.s = s0; v.d = v.dT = tf._lane(v); v.v = 14; v.sv = 0; v.yl = 0; tf._pose(v, 0);
-    putC(P, s0 + 350, 1.5, 0); P.locked = true;
-    const c = pol._car(s0 - back, 2, 0, 'chase', 0); c.locked = false; c.vx = Math.cos(c.h) * vP; c.vz = Math.sin(c.h) * vP;
-    return { r, v, c, tf };
-  };
-  const { r, v, c, tf } = scene(120, 30, 0); let t = 0, tPass = null, tAt = null, tBack = null, indIn = true, indOut = false, accMin = 0;
-  for (let k = 0; k < 120 * 20; k++) { Math.random = seeded(9000 + k); r.step(DT); t += DT;
-    if (tPass == null && c.q.s > v.s) tPass = t;
-    if (v.yl === 1 && v.ind !== 1) indIn = false; if (v.yl === 2 && v.ind === -1) indOut = true; if (v.yl) accMin = Math.min(accMin, v.acc);
-    if (tAt == null && Math.abs(v.d) > T.w - v.wid / 2 - 0.5 && v.v < 0.3) tAt = t;
-    if (tAt != null && tBack == null && Math.abs(v.d - tf._lane(v)) < 0.5 && v.v > 8) tBack = t; }
-  Math.random = orig;
-  check('the run from the police: a patrol car in the chase coming up fast from 120 m behind: the car indicates, pulls over to the edge and stops (by the time it passes, or within 1.5 s), gently',
-    tPass != null && tAt != null && tAt < tPass + 1.5 && indIn && accMin > -4, `the patrol car by after ${tPass != null ? tPass.toFixed(1) : '-'} s, stopped at the edge after ${tAt != null ? tAt.toFixed(1) : '-'} s, braking ${accMin.toFixed(1)} m/s^2 at most`);
-  check('... once it has gone by: indicates the other way, back into its lane and above 8 m/s within 10 s', tBack != null && tBack < tPass + 10 && indOut && v.yl === 0,
-    `back at speed in its lane ${tBack != null ? (tBack - tPass).toFixed(1) + ' s after it went by' : 'never'}`);
-  const B = scene(150, 14, 0); let calm = true;
-  for (let k = 0; k < 120 * 1.5; k++) { Math.random = seeded(9500 + k); B.r.step(DT); if (B.v.yl || Math.abs(B.v.d - B.tf._lane(B.v)) > 0.05) calm = false; }
-  Math.random = orig;
-  const D = duel({}); let dy = 0; for (let k = 0; k < 120 * 10; k++) { Math.random = seeded(9700 + k); C.aiControl(D.player, D, DT); D.step(DT); for (const v of D.tf.veh) if (v.yl) dy++; }
-  Math.random = orig;
-  check('a patrol car 150 m behind: the car drives on as it was; in the duel (no police) nobody pulls over', calm && !dy, `150 m behind: ${calm ? 'no reaction' : 'pulled over'}, ${(B.c.q.s - B.v.s).toFixed(0)} m behind after 1.5 s; the duel ${dy}`);
 }
 
 // 10. the rules of the road (docs/promet-po-pravilih.md): a traffic signal (def.tfSignals; here one put on the road by hand): a car stops at

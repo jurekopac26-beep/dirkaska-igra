@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Zatikanje menijev (docs/meni-prog.md): katere proge meni zgradi (Core.Track) in kako dolgo je glavna nit zaprta ob
-// zagonu, ob prvem in drugem odprtju izbire prog, hitrega seznama, kariere, pokalov, NEUPORABNO in garaže. Naprava Pixel 7 ležeče.
+// zagonu, ob prvem in drugem odprtju izbire prog, hitrega seznama, kariere, pokalov in garaže. Naprava Pixel 7 ležeče.
 //   node tools/meni-prog.mjs [--meni=novi|stari] [--cpu=1] [--koren=<mapa druge kopije igre>] [--izhod=pot.json] [--profil=<korak>]
 // Na korak: zgrajenih prog (in od kod), najdaljše opravilo glavne niti (PerformanceObserver longtask), vsota opravil nad 50 ms, kopica po GC (z vsebino tipiziranih tabel).
 import fs from 'node:fs';
@@ -59,8 +59,6 @@ try {
     await korak('naslov', naslov);
     await korak('kariera', () => klik('[data-act="career"]'));
     await korak('naslov', naslov);
-    await korak('NEUPORABNO', () => klik('[data-act="nu"]'));
-    await korak('NEUPORABNO: pokali', () => klik('[data-act="game:to-champ-nu"]'));
   } else {
     await korak('izbira prog 1.', () => vZanki(() => { __game.onAction('to-track'); }));
     await korak('naslov', () => vZanki(() => { __game.onAction('to-title'); }));

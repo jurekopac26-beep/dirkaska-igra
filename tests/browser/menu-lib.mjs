@@ -18,20 +18,11 @@ try {
   const click = (page, act) => page.click(`[data-act="${act}"] >> visible=true`);   // (the one on show: the carousel's cards and arrows, on its side only, come before the neighbours' buttons, upright only)
   const done = (page) => page.click('.sheet .go[data-act="close-sheet"]');   // (a sheet's Done button)
   const shown = (page) => page.evaluate(() => [...document.querySelectorAll('.screen.show')].map(e => e.id));
-  // behind NEUPORABNO (the title's button, CLAUDE.md »Pred izidom: NEUPORABNO«): its sheet, a hidden track's card, Select: the track step of
-  // the hidden tracks, on it (in the menu's mode when the track is driven in it)
-  const nuPick = async (page, id) => {
-    await page.click('[data-act="nu"] >> visible=true');
-    await page.click(`.izb-sheet.nu [data-t="${id}"]`); await page.click(`.izb-sheet.nu [data-sel="${id}"]`);
-    await page.waitForFunction((id) => { const d = Menu.debug(); return d.nu && d.screen === 'track' && d.list[d.trackIdx] === id && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'); }, id, { timeout: 15000 });
-  };
-  // Single race's eight modes, behind NEUPORABNO since 14. 12. 2026 (the title's Single race: straight to Circuit race's tracks): its sheet,
-  // SINGLE RACE on top, the modes in the main menu's frame (from the title); the sheet's step taken back out of the history (history.go,
-  // js/menu-izbor.js NAZAJ) before the next tap
-  const modes = async (page) => {
-    await page.click('[data-act="nu"] >> visible=true');
-    await page.click('.izb-sheet.nu [data-act="modes"]');
-    await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet') && !MenuIzbor.nazaj.busy(); }, null, { timeout: 15000 });
+  // from the title to the track step in a mode: Single race (Closed race), then taps on the row's mode (the ones the shown track has)
+  const toMode = async (page, m) => {
+    await click(page, 'single');
+    for (let k = 0; k < 5 && await page.evaluate(() => Menu.debug().mode) !== m; k++) await click(page, 'rmode-next');
+    if (await page.evaluate(() => Menu.debug().mode) !== m) throw new Error('toMode: the shown track has no mode ' + m);
   };
   // (a picture still on its way when the next track is stepped to is cancelled by the browser: not an error of the page)
   const real = (errs) => errs.filter(e => !/^request failed: \S+\/assets\//.test(e));
@@ -71,7 +62,7 @@ try {
   const clean = (v) => v.names.every((a, i) => v.names.every((b, j) => i === j || !hit(a.r, b.r)) && v.ui.every(u => !hit(a.r, u)) && !(v.card && hit(a.r, v.card.r)) && a.r[0] >= 0 && a.r[2] <= v.W && a.r[1] >= 0 && a.r[3] <= v.H &&
     v.pn.every(p => a.cur || (a.c && !p[2]) || !hit(a.r, [p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7])));
   const wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
-  await body({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap });
+  await body({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap });
 } finally {
   await browser.close(); await srv.close();
 }

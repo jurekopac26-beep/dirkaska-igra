@@ -19,7 +19,7 @@ const SEME = +process.env.FORECAST_SEME || 7;
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', weather: 'change', radio: 1, damage: 0, length: 'endurance' }, { width: 360, height: 640 }, { context: { reducedMotion: 'reduce' }, seed: SEME });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', weather: 'change', radio: 1, damage: 0, laps: 6 }, { width: 360, height: 640 }, { context: { reducedMotion: 'reduce' }, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the quick entry's race, 1 s after the start: the world built, the race not used)
   await page.evaluate(() => window.__game.pause());
   const shot = (f) => page.screenshot({ path: f, timeout: 180000 });   // (SHOTS: software WebGL on a busy machine is slow to give a picture)

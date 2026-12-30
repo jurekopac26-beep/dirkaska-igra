@@ -17,7 +17,7 @@ const progaDef = (id = PROGA) => (core = core || require('./core.js').loadCore()
 const progaIme = (lang, id) => { const d = progaDef(id); return (lang === 'en' && d.en || d).name; };   // (its name on the game's screens)
 const progaRec = () => progaDef().recId || PROGA;   // (the name its records are kept under: 'tdgp-records', the player's own ghost)
 
-// the example of a track hidden behind NEUPORABNO (a test track, MENU.stanje): for the tests of the list, the counters and the frozen ones
+// the example of a track not in the menu, opened only by its link (a test track, MENU.stanje): for the tests of the list, the counters and the frozen ones
 const SKRITA = 'jezero';
 
 // where the longest straight of a circuit begins (m from the track's own start): for the tests that set two cars on it one behind the other

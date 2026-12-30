@@ -1,8 +1,8 @@
 // Chapman's Peak: an open road with four ways to drive it on one card, as Vršič and Los Caracoles (def.modes: the race, the time trial, the
-// duel in the traffic and the run from the police), from Hout Bay up the cliffs above the Atlantic to the view point at the highest point of
+// duel in the traffic), from Hout Bay up the cliffs above the Atlantic to the view point at the highest point of
 // the road: at most 5 km, in the real scale. They drive on the left in South Africa (def.leftHand): the traffic keeps to the left half of the
 // road both ways (uphill on the left, downhill on the right as the race sees it), goes round things on its right, a bus pulls in to the left;
-// the police start the run on the left half too. Vršič's traffic still keeps right. A whole race up to the view point (12 AI + the player on
+// Vršič's traffic still keeps right. A whole race up to the view point (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the top and
 // the traffic keeps moving, on its own (left) half. The medal times of the time trial: the stock rally car on the autopilot. The hills behind the
 // barrier line (def.hills): a car up onto their foot, put back from them; the sea side's wall as it was. The start's hill beside the old road
@@ -23,7 +23,7 @@ const left = (v) => v.d * v.dir < -0.5;   // (a vehicle on its own half when the
 
 // 1. the track: an open road, four ways to drive it, driven on the left; at most 5 km, from above Hout Bay (~35 m) up to the view point (~150 m)
 check('track: an open road with four ways to drive it, 4 checkpoints, the road 13 m wide, the traffic on the left (def.leftHand)',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 6.5 && def.leftHand === true,
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 6.5 && def.leftHand === true,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from above Hout Bay (~35 m) up to the view point (~150 m), 4.5-5 km, the climb ~120 m', T.raceLen > 4500 && T.raceLen <= 5000 && Math.abs(def.alt[0] - 34) < 10 && Math.abs(def.alt[1] - 153) < 15 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
@@ -52,16 +52,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('traffic: its edge (pulling over) is the left one both ways', e < -T.w + 1.5 && eb > T.w - 1.5, `uphill car ${e.toFixed(2)} m, downhill car ${eb.toFixed(2)} m`);
 }
 
-// 3. the ways to drive it; the run from the police starts on the left half
+// 3. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);
-  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
+  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({}));
+  tt.start(); race.start();
   const backs = race.cars.map(c => -c.dist).sort((a, b) => a - b);
   check('mode: opts.tt is the time trial (the player alone on the line); without it the race, 13 cars on the grid behind the line',
     tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && backs[12] < T.startS - 5, 'grid ' + backs.map(b => b.toFixed(0)).join(' '));
-  check('mode: the run from the police: the player starts on the left half of the road, the traffic and the police on it', !!pol.pol && !!pol.tf && pol.player.q.d < -1,
-    `the player at ${pol.player.q.d.toFixed(2)} m across the road`);
   Math.random = orig;
 }
 
