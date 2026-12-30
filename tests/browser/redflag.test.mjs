@@ -124,6 +124,20 @@ try {
   T.check('the green flag to the player leading, in the step that begins its last lap (drawn frames only): ZELENA ZASTAVA! at once and for its time, ZADNJI KROG! only then',
     !!g6.green && g6.green.lap === g6.lap + 1 && g6.green.lead && !!g6.seen[0] && g6.seen[0].m === 'ZELENA ZASTAVA!' && g6.seen[0].n >= 15 && g6.seen.some(x => x.m === 'ZADNJI KROG!'), JSON.stringify(g6));
 
+  // 7. a car stopped on the road behind another, far from its place in the queue: the bar says the km to the pits, not "V vrsti" yet (it came up
+  // there once the car stood for a moment behind one ahead, 2/22 at 49.9 s, and stayed so all the way in; part 2 failed on it, GitHub 30. 12.)
+  const g7 = await page.evaluate(() => new Promise(res => {
+    const g = window.__game, r = g.race, P = r.player, Tr = r.track, o = r.cars.find(c => c !== P && c.fl && !c.finished && !c.inPit && !(c.wreck && c.wreck.dnf)), lap = r.order[0].lap;
+    const put = (c, s) => { const i = Tr.idx(s); c.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) c.y = c.py = Tr.hy[i]; c.roadY = c.y;
+      c.q = Tr.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.lap = lap; c.dist = lap * Tr.len + c.q.s; c.speed = c.vx = c.vz = 0; };
+    r.laps = lap + 6; r.fl.sc = null; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
+    r._redOut([r.order[0]]);
+    const out = { frames: 0, stood: 0, labels: [] };
+    const f = () => { out.frames++; const l = document.getElementById('h-pit').children[1].textContent; if (P.fl.rh && P.fl.rT == null && P.speed < 0.6 && !P.inPit) out.stood++;
+      if (out.labels[out.labels.length - 1] !== l) out.labels.push(l); if (out.frames > 12) { g.pause(); res(out); } else requestAnimationFrame(f); };
+    g.resume(); requestAnimationFrame(f); }));
+  T.check('stopped on the road behind a car on the way in: Do boksov, not V vrsti yet', g7.stood > 0 && g7.labels.some(l => /^Do boksov/.test(l)) && !g7.labels.some(l => /^V vrsti/.test(l)), JSON.stringify(g7));
+
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
