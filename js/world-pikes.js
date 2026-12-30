@@ -869,7 +869,7 @@
         for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.triO(A, r[k], r[j], sh(c, 0.85), q, cs[k], cs[j]); g.triO(E, r[j], r[k], sh(c, 0.9), q, cs[j], cs[k]); } };
       if (PL && sp !== 4) {   // (Pikes Peak: cards of needles, js above; only the trunks stay solid)
         if (hid) return;
-        if (sp < 3) { if (!far) tier(g, x, y - 0.3, z, h * 0.025 + 0.1, h * 0.3, 3, bark, null, rot); if (sp === 1) plCon(x, y, z, h, r0 * 0.6, 0.05, tn(col, 0.8 * v1[0], 0.95 * v1[0], 1.42 * v1[0]), far, sn, 1);   // (krog 13: Engelmann spruce: a narrow spire, blue-green)
+        if (sp < 3) { if (!far) tier(g, x, y - 0.3, z, h * 0.025 + 0.1, h * 0.3, 3, bark, null, rot); if (sp === 1) plCon(x, y, z, h, r0 * 0.6, 0.05, tn(col, 0.8 * v1[0], 0.97 * v1[0], 1.24 * v1[0]), far, sn, 1);   // (krog 13: Engelmann spruce: a narrow spire, blue-green; green stays above blue, by which tools/pikes-hribi.mjs knows leaves)
           else plCon(x, y, z, h, r0 * 1.2, 0.1, tn(col, 1.06 * v1[0], 1.08 * v1[0], 0.82 * v1[0]), far, sn); return; }
         const b = (far > 1 ? PL.b : PL.a).get(x, z);
         if (sp === 3 && y < tlp - 24) { if (!far) plSenca(x, z, r0 * 1.2, 40); const n = far > 1 ? 5 : far ? 9 : pkBliz(x, z) ? 18 : 13, rr = r0 * 1.02; if (far < 2) tier(g, x, y - 0.3, z, h * 0.03 + 0.12, h * 0.75, 3, [0.36, 0.3, 0.24], null, rot); const cB = tn(col, 1.85 * v1[0], 1.62 * v1[0], 1.3 * v1[0]);
@@ -1018,9 +1018,10 @@
         if (q < pa || q > 1 - pb) { R(); R(); R(); R();   // (the draws pkPine would have made)
           if (q < pa) aspen(g, x, yp, z, h * (0.62 + A() * 0.2), far); else bristle(g, x, yp, z, h * (0.75 + A() * 0.3)); }
         else {   // mixed conifers (own stream S): Douglas fir low down, Engelmann spruce and limber pine higher up, grey snags here and there, krummholz at the treeline
-          const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), vis = PK_LEPO ? sstep(120, 150, y) : 0, sp = rel > -10 ? (u < 0.08 ? 4 : u < 0.2 ? 1 : 5) : u < 0.05 ? 4 : y < 120 ? (u < 0.5 ? 2 : u < 0.78 ? 1 : u < 0.9 ? 3 : 0) : u < 0.52 + 0.14 * vis ? 1 : u < 0.76 ? 3 : u < 0.88 ? 2 : 0;
+          const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), vis = PK_LEPO && (nn.i < 0 || nn.dd > 14) ? sstep(120, 150, y) : 0, sp = rel > -10 ? (u < 0.08 ? 4 : u < 0.2 ? 1 : 5) : u < 0.05 ? 4 : y < 120 ? (u < 0.5 ? 2 : u < 0.78 ? 1 : u < 0.9 ? 3 : 0) : u < 0.52 ? 1 : u < 0.76 ? 3 : u < 0.88 ? 2 : 0;
           const hs = (sp === 3 ? 0.82 : 1) * (S() < 0.14 ? 0.55 + S() * 0.2 : 1);   // (some young ones)
-          pkPine(g, x, yp, z, h * hs, sp === 1 || sp === 2 || sp === 0 ? col : vary(col, S, 0.12), R, far, sp); }
+          const cv = sp === 1 || sp === 2 || sp === 0 ? col : vary(col, S, 0.12), sm = sp === 3 && u < 0.52 + 0.14 * vis;   // (krog 13: more spruce higher up, off the road's edge; the draws stay as they were, so no other tree moves)
+          pkPine(g, x, yp, z, h * hs, sm ? col : cv, R, far, sm ? 1 : sp); }
         if (++n >= maxT) break grid;
       }
     }
@@ -4864,7 +4865,7 @@
           .replace('#include <envmap_fragment>', '#include <envmap_fragment>\nfloat pkMx = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); if ( pkMx > 0.5 ) outgoingLight *= ( 0.5 + ( pkMx - 0.5 ) / ( 1.0 + 1.6 * ( pkMx - 0.5 ) ) ) / pkMx;');
         if (gNiz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, pkNizkaG);
       };
-      gMat.customProgramCacheKey = () => gNiz ? 'pkGrav4n' : 'pkGrav4';
+      gMat.customProgramCacheKey = () => gNiz ? 'pkGrav3n' : 'pkGrav3';
     }
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     {

@@ -513,7 +513,7 @@ Izhodišče je dvanajsti krog po neodvisnem pregledu. Spremenjena je samo `js/wo
 
 | Mesto | Prej | Zdaj | Vir |
 |---|---|---|---|
-| zgornji gozd, obe cesti | široke zelene smreke, med njimi okrogli temni bori | Engelmannova smreka (*Picea engelmannii*) ožja in modrozelena; v zgornjem pasu je je več, borov in duglazij manj | splošno znana oblika in višinski pas vrste; delež je ocena |
+| zgornji gozd, obe cesti | široke zelene smreke, med njimi okrogli temni bori | Engelmannova smreka (*Picea engelmannii*) ožja in modrozelena; v zgornjem pasu je je več, upogljivih borov manj (samo dlje kot 14 m od ceste) | splošno znana oblika in višinski pas vrste; delež je ocena |
 | makadam, vsa proga | lososovo oranžen, ob robu izrazita svetla črta | bolj peščen, še vedno rožnat grus; črta ob robu je blažja | granit Pikes Peak (USGS); odtenek je ocena |
 | snežišča nad 330 m višine v igri | velike okrogle bele ploskve | podolgovati zameti, tri- do štirikrat daljši kot široki; količina snega je po zasnovi enaka (isti šum, ni merjeno) | ocena |
 | šopi trave nad gozdno mejo | veliki, rumeni, podobni listju | okoli 40 % ožji in 30 % nižji, bliže barvi tal | ocena |
@@ -531,6 +531,8 @@ Ograje so ostale enake: OpenStreetMap na vrhnjem delu (38,835–38,86° S, 105,0
 | makadam, VISOKA | 191 → 191 | 767 → 776 |
 
 Številke niso neposredno primerljive s tabelo dvanajstega kroga (drug potek dirke); primerjaj samo prej in zdaj. Časa slike na telefonu nismo merili.
+
+**Hribi za črto ograje** (`def.hills`, mehka meja vožnje) so ostali enaki. Orodje `tools/pikes-hribi.mjs` listje prepozna po tem, da je zelena močnejša od modre, zato mora barva smreke ostati pod to mejo, drevesa ob cesti pa na istih mestih.
 
 **Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza obeh cest se namerno spremeni; rdeč je bil že na izhodišču. Golden osveži Združevanje po paketu.
 
