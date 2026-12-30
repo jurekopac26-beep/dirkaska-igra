@@ -1498,7 +1498,7 @@ const Garage3D = (function () {
       { const N = geo.attributes.normal, n = new V3(); for (let i = 0; i <= nx; i++) { const a = i * (na + 2) + na / 2; n.set(N.getX(a) + N.getX(a + 1), N.getY(a) + N.getY(a + 1), N.getZ(a) + N.getZ(a + 1)).normalize(); N.setXYZ(a, n.x, n.y, n.z); N.setXYZ(a + 1, n.x, n.y, n.z); } }   // (one normal along the ridge)
       const cloth = canvasTex(256, 256, (gx, w, h) => { gx.fillStyle = '#5a6272'; gx.fillRect(0, 0, w, h); for (let k = 0; k < 2200; k++) { gx.fillStyle = 'rgba(' + (R() < 0.5 ? '0,0,0,0.06' : '255,255,255,0.05') + ')'; gx.fillRect(R() * w, R() * h, 1 + R() * 3, 1); }
         for (let k = 0; k < 18; k++) { const y = R() * h; const gr = gx.createLinearGradient(0, y - 8, 0, y + 8); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = gr; gx.fillRect(0, y - 8, w, 16); }
-        gx.fillStyle = 'rgba(255,198,41,0.85)'; gx.font = 'italic 900 34px Roboto, Arial, sans-serif'; gx.textAlign = 'center'; gx.translate(w / 2, 140); gx.scale(0.72, 1); gx.fillText('APEX', 0, 0); }, true);   // (twice a side, clear of the ends)
+        gx.fillStyle = 'rgba(255,198,41,0.85)'; gx.font = 'italic 900 34px Roboto, Arial, sans-serif'; gx.textAlign = 'center'; gx.translate(w / 2, 140); gx.scale(0.72, 1); gx.fillText('07', 0, 0); }, true);   // (twice a side, clear of the ends)
       const cm = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: cloth, side: THREE.DoubleSide })); cm.position.set(-5.3, 0, 5.6); cm.rotation.y = 0.42; cm.castShadow = cm.receiveShadow = true; PCC.root.add(cm);
       BLOBS.push([-5.3, 5.6, len + 0.9, 2.6, 1, 0.42, PCC]);
       Render.garageFree(v); }
@@ -5773,7 +5773,7 @@ const Garage3D = (function () {
       g.clearRect(0, 0, w, h);
       g.fillStyle = col; g.fillRect(0, lv === 1 ? 46 : 38, w, lv === 1 ? 7 : 22);
       g.font = 'italic 900 30px Roboto, Arial, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = lv === 1 ? '#f4f4f0' : '#ffffff';
-      for (let k = 0; k < 2; k++) { const x0 = k * w / 2 + 40; g.fillText('APEX', x0, 22); g.fillStyle = col; g.fillText(name, x0 + 110, 22); g.fillStyle = '#ffffff'; }
+      for (let k = 0; k < 2; k++) { const x0 = k * w / 2 + 40; g.fillText('07', x0, 22); g.fillStyle = col; g.fillText(name, x0 + 60, 22); g.fillStyle = '#ffffff'; }
     }, true);
     return t;
   }
