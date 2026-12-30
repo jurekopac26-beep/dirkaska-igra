@@ -199,7 +199,7 @@
             for (const [h, t] of [[1.05, 0.09], [0.55, 0.06]]) for (const o of [0, 1]) { const y0 = h - (o ? t : 0), e = [q[0], q[1] + y0, q[2]], f = [p[0], p[1] + y0, p[2]];
               if (o) g.quadO(f, e, [q[0], q[1] + h, q[2]], [p[0], p[1] + h, p[2]], WOODD, mid3); else { const w = 0.05 / W2, ix = (p[0] - (p === A ? B : A)[0]) / 2 * w, iz = (p[2] - (p === A ? B : A)[2]) / 2 * w; g.quadUp([f[0] - ix, f[1], f[2] - iz], [f[0] + ix, f[1], f[2] + iz], [e[0] + ix, e[1], e[2] + iz], [e[0] - ix, e[1], e[2] - iz], [WOOD, WOOD, WOOD, WOOD]); } }
           }
-          exclPush(mx, mz, W2 + 0.35);
+          exclPush(mx, mz, W2 + 0.35); exclPush(a.x, a.z, W2 + 0.35); exclPush(b.x, b.z, W2 + 0.35);   // (its ends too: between two middles a trunk stood on the path)
         }
       }
       const pMat = new THREE.MeshLambertMaterial({ map: ownTex(potTex()), vertexColors: true }); mokro.push(pMat); for (const g of pot.map.values()) addM(g, pMat);

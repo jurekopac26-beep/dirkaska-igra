@@ -39,13 +39,13 @@ def game_heights():
     s = np.arange(NP) * STEP; u = np.arange(0, L + 1e-6, 10.0)
     return np.interp(u, s, ndimage.gaussian_filter1d(HT, 1.5, mode='nearest'))
 
-# ---- half widths by road (metres on the tool's line): the bus roads of the park two lanes wide, widened a little to race width; Sowol-ro's
+# ---- half widths by road (metres on the tool's line): the bus roads of the park two lanes wide, widened to 11 m (the user's choice of 30. 12. 2026); Sowol-ro's
 #      four lanes; its side street to the line ----
 WIDTHS = [  # [from, to, half width] in metres from the road's first point (the tool's s: OSM's ways in seoul.json)
-    (0, 1674, 4.6),        # the south circular road (남산남측순환로): the run-up, the pine wood, the city wall, up to the bus stops at the top
-    (1674, 2940, 4.4),     # the park road (남산공원길) past the tower and down the west side
+    (0, 1674, 5.5),        # the south circular road (남산남측순환로): the run-up, the pine wood, the city wall, up to the bus stops at the top
+    (1674, 2940, 5.5),     # the park road (남산공원길) past the tower and down the west side
     (2940, 3164, 6.2),     # Sowol-ro (4 lanes one way)
-    (3164, 1e9, 5.0),      # its side street to the line (소월로3길) and the road past it
+    (3164, 1e9, 5.5),      # its side street to the line (소월로3길) and the road past it
 ]
 def widths():
     K = []
@@ -134,7 +134,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d3dc, sun: 0xfff1de, sunI: 1.08, sky: 0xa9c3dc, gnd: 0x4d5f3e, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [-52, 86, 72], split: [[0.96, 0.99, 1.05], [1.03, 1.0, 0.96]] },   // Seoul: a clear spring afternoon, the city's haze in the distance, the sun from the south-west
     say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
-    id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     recId: 'seoul2',   // (the road made longer, %(km)s km: its records and ghost apart from the old 2.48 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
