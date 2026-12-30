@@ -80,7 +80,7 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - Ostane: živa slika na velikem zaslonu (`js/render.js`, skupno) na 4 mestih okoli 5120 m vsako nekaj sličic še enkrat nariše ves prizor: takrat 591 → 533 klicev in 1,39 mio oglišč. To se da popraviti samo v skupni kodi.
 - **Krog 12 videza (30. 12., K1434; samo slika, vožnja in trki enaki; `js/world-lusail.js`)**: tri najbolj vidne razlike od resničnega kraja:
   - **asfalt** (`luEven`): enakomeren temno siv, brez lis in grobega zrna (preplastitev 2023); sledi gum v idealni črti ostanejo. V dežju so izletne cone in boksarska cesta enotno mokre, brez temnih lis; luže na stezi ostanejo;
-  - **pesek** (`luGround`): bled bež namesto olivne;
+  - **pesek** (`luGround`): bled bež namesto olivne (v pregledu K1461 malo toplejši: prej na sliki siv, v dežju zelenkast);
   - **rob trave in peska** (`luGround`): ravnejši in ožji.
   - Viri (prebrani kot povzetki iskanja, strani iz te seje niso bile odprte): [preplastitev 2023](https://www.mapei.com/gb/en/projects/detail/lusail-international-circuit). Odtenek peska in enakomernost asfalta so **po oceni**, ne izmerjeni.
   - Nočna luč okolice (trava, izletne cone, ograje, stavbe in puščava) je bila v pregledu K1461 odstranjena: presegala je odločitev 664 B (luč samo na cesti). Noč je takšna kot pred krogom 12.
