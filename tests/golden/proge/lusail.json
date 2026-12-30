@@ -153,21 +153,22 @@
  },
  "world": {
   "lusail": {
-   "meshes": 822,
-   "verts": 1404466,
+   "meshes": 818,
+   "verts": 1409966,
    "instances": 3351,
    "props": 68,
    "crowd": 40,
-   "world": "b5306896",
+   "world": "c55d1638",
    "propsHash": "8f5bf53f",
    "floor": "ff6b0776/10836",
    "groups": {
-    "-:MeshLambertMaterial": "f96a7363",
+    "-:MeshLambertMaterial": "fd7d2f41",
     "roadside-asphalt:MeshLambertMaterial": "bcc1b59b",
     "roadside-fence:MeshLambertMaterial": "5faafaff",
     "roadside-paving:MeshLambertMaterial": "c89f8e82",
     "lusail service roads:MeshLambertMaterial": "a588b6cc",
-    "lusail marks:MeshLambertMaterial": "a12be26a",
+    "lusail marks:MeshLambertMaterial": "3a82c8ed",
+    "lusail gravel:MeshLambertMaterial": "27579780",
     "lusail glass fronts:MeshLambertMaterial": "9302b2fa",
     "rsFar:MeshBasicMaterial": "de679eb9",
     "rob:MeshLambertMaterial": "2dde4afd",
@@ -180,7 +181,7 @@
     "brakeBoards:MeshLambertMaterial": "9d19c14f",
     "people:MeshLambertMaterial": "8f79389d",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "99c71423",
+    "standSteps:MeshLambertMaterial": "40461d9f",
     "zaslon-okvir:MeshLambertMaterial": "5c797a01",
     "zaslon-slika:MeshBasicMaterial": "f7f3b5dd"
    }
