@@ -1233,11 +1233,112 @@
     if (o.st) o.st.manjKlicev = st;
     return st;
   }
+  // the pit crews (js/render.js, setupCrew: 76 men, a mesh for each part of the body, never culled): within ~270 m of the pit lane all of them were drawn
+  // whole, also those behind the camera, and again into the shadow map. For the time of each picture a mesh gets lists of its own with only the parts
+  // that the camera sees and that are at least SK_EPX px across there, and those near enough to throw a shadow into the view; after it the crew's own
+  // lists are back, untouched (as js/world-aguascalientes.js, agEkipe; hung on the scene once, let go when the track's world is taken off it)
+  const SK_EPX = 1.5, SK_ESE = 45, skEF = new THREE.Frustum(), skEM = new THREE.Matrix4(), skEV = new THREE.Vector2(), skEob = new WeakSet(); let skEsvet = null;
+  const skEvidi = (F, x, y, z, r) => { for (const p of F.planes) { const n = p.normal; if (n.x * x + n.y * y + n.z * z + p.constant < -r) return false; } return true; };
+  // the still meshes of one material drawn as one (VISOKA only): the pieces of the stands' steps, the road's wear, the lamps' pools of light ... lie all round
+  // the circuit and several of each are in view: a draw each. Their vertices are kept once, in one set of buffers for all the pieces of a kind; before
+  // each picture of the race's camera the triangles of the pieces in view are listed in the kind's one index (written anew only when other pieces
+  // come into view) and drawn with one draw: the same triangles, none for nothing. Any other camera (the big screen's) draws the pieces themselves.
+  // L: the pieces; oce: what the kind's mesh hangs on
+  // Each piece's list is kept in cells of SK_KOS m (a piece laid over others, see-through, whole: its order counts), each with its box: only the cells in view are listed
+  const SK_KOS = 90, skKosi = (I, P, celo) => {
+    const M = new Map(), O = []; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, k = celo ? 0 : Math.floor(P[a] / SK_KOS) + '/' + Math.floor(P[a + 2] / SK_KOS); let q = M.get(k); if (!q) M.set(k, q = []); q.push(I[t], I[t + 1], I[t + 2]); }
+    for (const q of M.values()) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of q) b.expandByPoint(v.fromArray(P, i * 3)); O.push({ I: new I.constructor(q), b: b.expandByScalar(2), v: false, je: false }); }   // (2 m: the wind's cloth, as in js/render.js, stillList)
+    return O;
+  };
+  function skSkupina(L, oce) {
+    const a = L[0].geometry.attributes, A = {}, nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), K = [], big = nv > 65535 ? Uint32Array : Uint16Array; let v0 = 0, ni = 0;
+    for (const k in a) { const F = new a[k].array.constructor(nv * a[k].itemSize); let q = 0; for (const m of L) { const B = m.geometry.attributes[k].array; F.set(B, q); q += B.length; } A[k] = new THREE.BufferAttribute(F, a[k].itemSize, a[k].normalized); if (a[k].noSeason) A[k].noSeason = true; }
+    for (const m of L) {
+      const g0 = m.geometry, n = g0.attributes.position.count, J = g0.index && g0.index.array, I = new big(J ? J.length : n); for (let i = 0; i < I.length; i++) I[i] = (J ? J[i] : i) + v0;
+      const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(I, 1));
+      if (!g0.boundingSphere) g0.computeBoundingSphere(); g.boundingSphere = g0.boundingSphere.clone(); if (g0.boundingBox) g.boundingBox = g0.boundingBox.clone(); Object.assign(g.userData, g0.userData);
+      m.geometry = g; g0.dispose(); K.push({ m, C: skKosi(I, A.position.array, m.material.transparent), kaze: false }); v0 += n; ni += I.length;
+    }
+    const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); const ix = new THREE.BufferAttribute(new big(ni), 1); ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const n = new THREE.Mesh(g, L[0].material); n.name = 'skupina'; n.receiveShadow = L[0].receiveShadow; n.renderOrder = L[0].renderOrder; n.frustumCulled = false; n.matrixAutoUpdate = false; n.visible = false; Object.assign(n.userData, { noAO: true }); oce.add(n);
+    return { n, K, ix };
+  }
+  const skKaze = (p) => { for (; p; p = p.parent) if (!p.visible) return false; return true; };
+  // (the kinds in a world: its still, opaque or laid meshes that throw no shadow and are not moved, coloured or cut by anything of their own)
+  function skSkupine(root) {
+    const by = new Map(), S = [], nic = THREE.Object3D.prototype, E = new THREE.Matrix4(); root.updateMatrixWorld(true);
+    root.traverse(m => {
+      const t = m.material, g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(t) || t.isShaderMaterial || m.castShadow || m.children.length || m.name === 'flags' || m.name === 'people' || m.name === 'senca' || !m.frustumCulled || m.matrixAutoUpdate || m.layers.mask !== 1 || m.customDepthMaterial || m.onBeforeRender !== nic.onBeforeRender || m.onAfterRender !== nic.onAfterRender || !m.matrixWorld.equals(E)) return;
+      if (g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => !a.isBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage) || (g.index && g.index.usage !== THREE.StaticDrawUsage)) return;
+      if (t.transparent && m.name !== 'roadwear') return;
+      const k = [t.uuid, m.renderOrder, m.receiveShadow, Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].normalized + g.attributes[a].array.constructor.name)].join(); let L = by.get(k); if (!L) by.set(k, L = []); L.push(m);
+    });
+    for (const L of by.values()) if (L.length > 1 && new Set(L.map(m => m.geometry)).size === L.length && new Set(L.map(m => m.geometry.attributes.position)).size === L.length) S.push(skSkupina(L, root));
+    return S;
+  }
+  function skEkipe(root) {
+    const scene = root.parent; if (!scene || !scene.isScene) return false;
+    skEsvet = root; if (skEob.has(scene)) return true; skEob.add(scene);
+    const R = new WeakMap(), pre = scene.onBeforeRender, post = scene.onAfterRender, nazaj = []; let grp = null, luci = null;   // (luci: the lamps' pools of light, js/render.js, floodPools: a kind too, made with the evening)
+    const vrni = () => { while (nazaj.length) nazaj.pop()(); };
+    const seznami = (im, kam) => {   // (a part's radius round its joint; its own lists, one for the race's camera (kam 0), one for any other: the matrices, the colours, and what its geometry carries for each man, on a
+      // geometry of its own: three.js sends a geometry's lists to the graphics card once in a picture, and the big screen's is drawn in the same one)
+      const g0 = im.geometry, Q = R.get(im) || []; if (!Q.length) R.set(im, Q); let q = Q[kam]; if (q) return q; const g = new THREE.BufferGeometry(), G = g.attributes, p = g0.attributes.position; q = Q[kam] = { r: 0, L: [], g, g0 };
+      for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere;
+      for (let i = 0; i < p.count; i++) q.r = Math.max(q.r, Math.hypot(p.getX(i), p.getY(i), p.getZ(i)));
+      const dodaj = (o, k) => { const a = o[k], n = new THREE.InstancedBufferAttribute(new a.array.constructor(a.array.length), a.itemSize, a.normalized, a.meshPerAttribute); n.setUsage(THREE.DynamicDrawUsage); if (a.noSeason) n.noSeason = true; q.L.push({ o, k, n }); };
+      dodaj(im, 'instanceMatrix'); if (im.instanceColor) dodaj(im, 'instanceColor'); for (const k in G) if (G[k].isInstancedBufferAttribute) { dodaj(G, k); const l = q.L[q.L.length - 1]; l.src = l.o[k]; G[k] = l.n; }
+      return q;
+    };
+    const izberi = (im, fs, c, px, kam) => {
+      const q = seznami(im, kam), A = im.instanceMatrix.array, n = im.count; let k = 0;
+      for (let i = 0; i < n; i++) {
+        const o = i * 16, e = Math.max(Math.hypot(A[o], A[o + 1], A[o + 2]), Math.hypot(A[o + 4], A[o + 5], A[o + 6]), Math.hypot(A[o + 8], A[o + 9], A[o + 10])) * q.r; if (!e) continue;   // (none stands there)
+        const x = A[o + 12], y = A[o + 13], z = A[o + 14], d = Math.hypot(x - c.x, y - c.y, z - c.z);
+        if (!(e * px > d * SK_EPX && skEvidi(skEF, x, y, z, e + 0.2)) && !(fs && im.castShadow && d < SK_ESE && skEvidi(fs, x, y, z, e + 0.2))) continue;
+        for (const l of q.L) { const w = l.n.itemSize, S = (l.src || l.o[l.k]).array, D = l.n.array; for (let t = 0; t < w; t++) D[k * w + t] = S[i * w + t]; } k++;
+      }
+      const old = q.L.map(l => l.o[l.k]), vis = im.visible;
+      for (const l of q.L) { l.o[l.k] = l.n; l.n.updateRange.count = k * l.n.itemSize; if (k) l.n.needsUpdate = true; } im.count = k; im.geometry = q.g; if (!k) im.visible = false;
+      nazaj.push(() => { q.L.forEach((l, i) => { l.o[l.k] = old[i]; }); im.count = n; im.geometry = q.g0; im.visible = vis; });
+    };
+    const skupi = (S) => {
+      let nov = false, n = 0; for (const p of S.K) { const z = skKaze(p.m); if (z !== p.kaze) { p.kaze = z; nov = true; } for (const c of p.C) { c.v = z && skEF.intersectsBox(c.b); if (c.v) { n += c.I.length; if (!c.je) nov = true; } } }
+      const D = S.n.geometry.drawRange; if (nov || D.count > n * 1.12) {   // (written anew when a cell comes into view, or when too many of those listed have gone out of it: not in every picture)
+        let q = 0; for (const p of S.K) for (const c of p.C) { c.je = c.v; if (c.v) { S.ix.array.set(c.I, q); q += c.I.length; } } S.ix.updateRange.count = q; if (q) S.ix.needsUpdate = true; S.n.geometry.setDrawRange(0, q); }
+      const H = S.K.filter(p => p.m.visible); for (const p of H) p.m.visible = false; S.n.visible = n > 0;
+      nazaj.push(() => { for (const p of H) p.m.visible = true; S.n.visible = false; });
+    };
+    const proc = () => { if (luci) { scene.remove(luci.n); luci.n.geometry.dispose(); luci = null; } };
+    scene.onBeforeRender = function (r, sc, cam) {
+      vrni(); if (skEsvet && skEsvet.parent !== scene) { skEsvet = null; grp = null; proc(); }
+      if (skEsvet && skEsvet.userData.skSkupine && cam === Render.camera) {
+        skEF.setFromProjectionMatrix(skEM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        for (const S of skEsvet.userData.skSkupine) skupi(S);
+        if (luci && luci.K[0].m.parent !== scene) proc();
+        if (!luci) { const p = scene.children.find(o => o.name === 'floodPools'); if (p && p.isMesh && !p.isInstancedMesh && p.children.length && p.children.every(c => c.isMesh && c.material === p.material && !c.children.length)) luci = skSkupina([p, ...p.children], scene); }
+        if (luci) skupi(luci);
+      }
+      if (skEsvet) {
+        if (!grp || grp.parent !== scene) grp = scene.children.find(o => o.isGroup && o.children.some(c => c.isInstancedMesh && c.geometry.attributes.crewSkin)) || null;
+        if (grp && grp.visible) {
+          const sm = r.shadowMap, t = r.getRenderTarget(), h = t ? t.height : r.getDrawingBufferSize(skEV).y; let fs = null;
+          skEF.setFromProjectionMatrix(skEM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+          if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) for (const o of scene.children) if (o.isDirectionalLight && o.castShadow && o.visible) { o.shadow.updateMatrices(o); fs = o.shadow.getFrustum(); }
+          for (const im of grp.children) if (im.isInstancedMesh && im.visible && im.count) izberi(im, fs, cam.position, cam.projectionMatrix.elements[5] * h, cam === Render.camera ? 0 : 1);
+        }
+      }
+      return pre.apply(this, arguments);
+    };
+    scene.onAfterRender = function () { vrni(); return post.apply(this, arguments); };
+    return true;
+  }
   if (World.peopleSteps) {   // (as js/world-bikernieki.js does for its stands' roofs)
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); const g = skPoVetru(o.root); if (o.st) o.st.grmi = g; if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o)); }   // (ownRnd: no seeded draws taken for the new objects' names)
+      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); const g = skPoVetru(o.root); if (o.st) o.st.grmi = g; if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o));
+        if (o.dyn) { const e0 = o.dyn.ext; let ob = false; o.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); if (!ob && (ob = skEkipe(o.root)) && World.api.LOD.tier > 1) o.root.userData.skSkupine = skSkupine(o.root); }; } }   // (ownRnd: no seeded draws taken for the new objects' names)
       return r;
     };
   }
