@@ -212,3 +212,18 @@ Pregled slik po 50 m (suho, dež, zima; NIZKA in VISOKA; kamera za avtom). Vse v
 - **Poceni živa slika** (`cars` v `js/world-zaslon.js`; samo tu, druge proge brez `cars` rišejo kot prej): v njej sta največ 2 avta; mreže, ki v ozkem kadru nimajo ničesar, se izpustijo (slika je na piko enaka); nariše se samo, ko je v kadru sam zaslon; če zanjo v sličici ni prostora (meja 297 klicev, 890 tisoč oglišč), kaže zaslon vsaj 3 s lestvico, potem spet živo.
 - **Meritev** (VISOKA, 844 × 390, kamera za avtom, 22 avtov; najvišja sličica z živo sliko): avto stoji, suho 295 klicev in 769 tisoč oglišč, dež 288 in 760 (prej do 428 in 951). Prava vožnja za tekmecem, dva prehoda startne ravnine: suho 247 in 659, dež 297 in 794. V gneči ima že glavna slika do 320 klicev brez žive slike (27 od 299 sličic nad 300); na `main` brez zaslona je v isti vožnji enako (26 sličic, do 317).
 - Slike: veja `slike/kildare-zaslon-k1331-3012`. Potreben golden: `kildare` (ni osvežen).
+
+### Gneča na startu pod mejo (K1372, 30. 12. 2026)
+
+- **Združeni kosi sveta** (`kdZdruzi` v `js/world-kildare.js`): navadne mreže z istim materialom, imenom, sencami in vrstnim redom risanja se po gradnji sveta spojijo v večje, 144 jih postane 90. Spoji se vedno par, ki v pogledih kamere za avtom vzdolž kroga (`kdPogledi`, vsakih 10 m, startna ravnina trikrat težja) prihrani največ klicev za najmanj odvečnih oglišč (klic je vreden 4500 oglišč, `KD_KLIC`). Hiše, drevesa, trava, gledalci, zaslon in vse, kar drži drug del sveta, ostanejo sami. Trikotniki, barve, trasa, višine, ograje in trki so enaki.
+- **Meritev** (VISOKA, 844 × 390, kamera za avtom, 22 avtov, z zaslonom, 300 sličic od starta, 1 minuta vožnje):
+
+| | klicev največ | sličic nad 300 | oglišč največ |
+|---|---|---|---|
+| suho prej | 324 | 38 | 820 tisoč |
+| suho potem | 289 | 0 | 846 tisoč |
+| dež prej | 324 | 42 | 800 tisoč |
+| dež potem | 287 | 0 | 832 tisoč |
+
+- **Živa slika na zaslonu** dela kot prej (avto stoji 85 do 0 m pred zaslonom, suho in dež): glavna slika do 216 klicev in 632 tisoč oglišč, živa do 64 in 211 tisoč, skupaj pod mejo 297 in 890 tisoč. Brez zaslona ni posebej merjeno (klicev je lahko samo manj). Če bi združevali močneje (klic vreden 7000), živa slika za oglišča ne bi imela več prostora.
+- Slike: veja `slike/kildare-start-k1372-3012`. Potreben golden: `kildare` (ni osvežen).
