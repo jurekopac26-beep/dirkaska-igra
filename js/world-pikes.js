@@ -276,6 +276,8 @@
   let pkRTex = null;
   /* (asphalt road, in the ground's fragment shader) blotches of needle litter under the trees and of dry grass or tundra in the open, instead of flat patches laid on the ground; above
      the scree's edge broken rock at two sizes, its stones shaded by their height towards the sun */
+  // (krog 11) high up the sky's blue light alone turned the shaded snow, the scree and the granite lilac: part of what lights them there is thrown back by the sunlit pink ground around
+  const PKNEBO = 'reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.045, 1.0, 0.915 ), smoothstep( 260.0, 340.0, PKY ) );\n';
   const PKLEZI = `
   {
     vec4 pkK1 = texture2D( pkRub, vUv * 1.25 ), pkK2 = texture2D( pkRub, vUv * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 );
@@ -297,6 +299,11 @@
     pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     }
+    // (krog 11) the earth between the stones and under the trees took its hue from three warm factors, one on another: a rust-red ribbon along the road above the trees, orange and bright green smears under them.
+    // Above the trees the graded verge is the slope's own granite broken small: its hue is the scree's, its grains paler and darker (a little darker than the slope: the edge of the gravel road stays plain to see); under them litter and grass keep their brightness and lose half of their colour
+    { vec3 pkQv = diffuseColor.rgb * vColor; float pkQl = dot( pkQv, vec3( 0.299, 0.587, 0.114 ) ), pkVe = pkOn * ( 1.0 - pkSn ), pkVf = smoothstep( 0.35, 0.8, vCover.y );
+      vec3 pkQa = vec3( 1.08, 0.99, 0.93 ) * pkQl * ( 0.38 + 0.46 * pkK1.r ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( pkQv, pkQa, 0.72 ), pkQb, pkVf ) / max( vColor, vec3( 0.05 ) ), pkVe ); }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
       diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( pkVc, vec3( 0.05 ) ) );
@@ -327,13 +334,13 @@
       float skX = smoothstep( 0.35, 0.65, abs( skN.x ) / ( abs( skN.x ) + abs( skN.z ) + 1e-4 ) ); vec2 skU = mix( vec2( vUv.x, vPkY * 0.115 ), vec2( -vUv.y, vPkY * 0.115 ), step( 0.5, skX ) ) * 1.15;
       vec4 skT = texture2D( uSk, skU ), skT2 = texture2D( uSk, skU * 0.31 + 0.4 );
       skM *= smoothstep( 0.0, 0.3, skM + ( skT.g - 0.5 ) * 0.7 );
-      float skH = smoothstep( 230.0, 320.0, vPkY );
-      vec3 skc = mix( mix( vec3( 1.13, 1.0, 0.82 ), vec3( 1.16, 0.965, 0.845 ), skH ), mix( vec3( 0.95, 0.89, 0.75 ), vec3( 0.93, 0.83, 0.765 ), skH ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.42 + 0.82 * skT2.r ) * ( 0.42 + 0.92 * mix( pkK1.r, pkK2.r, 0.45 ) );   // (pinkish-buff granite in PKS2's hue, weathered darker in patches, its broken stones over it: it was orange and smooth)
+      float skH = smoothstep( 190.0, 280.0, vPkY );
+      vec3 skc = mix( mix( vec3( 1.13, 1.0, 0.82 ), vec3( 1.16, 0.965, 0.845 ), skH ), mix( vec3( 0.95, 0.89, 0.75 ), vec3( 0.93, 0.83, 0.765 ), skH ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.42 + 0.82 * mix( 0.7, skT2.r, 0.3 ) ) * ( 0.42 + 0.92 * mix( pkK1.r, pkK2.r, 0.45 ) );   // (pinkish-buff granite in PKS2's hue, weathered darker in patches, its broken stones over it: it was orange and smooth)
       skc = mix( skc, mix( vec3( 0.3, 0.235, 0.14 ), vec3( 0.205, 0.215, 0.115 ), smoothstep( 0.45, 0.6, pkK2.b ) ) * ( 0.45 + 0.75 * pkK1.r ), smoothstep( 0.46, 0.58, pkB * 0.65 + ( 1.0 - skT.g ) * 0.35 ) * 0.72 * vCover.y );   // (in the forest needles, moss and grass lie on its ledges)
       diffuseColor.rgb = mix( diffuseColor.rgb, skc / max( vColor, vec3( 0.05 ) ), skM );
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
-        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 2.4, skM );
+        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.0, skM );
       #endif
     }
   }`;
@@ -432,7 +439,7 @@
         '  vec3 skL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.012;',
         '  skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2 * ( 1.0 - skS );',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' +
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' + PKNEBO.replace('PKY', 'vSkP.y') +
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 skQ = directionalLights[ 0 ].color; float skK = 1.5 * smoothstep( 0.5, -0.05, dot( normalize( vSkV ), directionalLights[ 0 ].direction ) ) * clamp( max( skQ.r, max( skQ.g, skQ.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + skK * vec3( 1.12, 1.0, 0.84 ); }\n#endif');
       if (niz) { s.vertexShader = s.vertexShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkO = mvPosition.xyz;');
         s.fragmentShader = pkZamenjaj(s.fragmentShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;'), pkNizkaS); }
@@ -512,7 +519,7 @@
         '  #endif',
         lit ? PKLEZI.replace('PKMEAN', mean) : '',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' +
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' + PKNEBO.replace('PKY', 'vPkY') +
           // (demo 24. 12., pkFill, the paved course only) the slopes turned from the low sun took the sky's light alone and came out near black: the light the sunlit ground and
           // the haze throw back onto them, the more the further the face is turned away, in step with the sun's strength (none at night, little in the rain)
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 pkLc = directionalLights[ 0 ].color; float pkK = pkFill * smoothstep( 0.5, -0.05, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * clamp( max( pkLc.r, max( pkLc.g, pkLc.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 ); }\n#endif'))
@@ -4801,7 +4808,7 @@
           // the relief (js/makadam-relief.js) darkens and lightens the vertex colours by its slopes and leans the normals as well: together near-white bands beside a near-black middle. The colours' part is pressed together
           // here and the normals' part below; the pink of the granite's grit back in it (the shared road layer cools it)
           '  float pkVr = clamp( vColor.r / 0.88, 0.4, 1.7 ); pkF *= pow( pkVr, -0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) );\n' +
-          '  diffuseColor.rgb *= mix( pkT * pkF * vec3( 1.045, 0.985, 0.925 ) * ( 1.0 + 0.35 * smoothstep( 7.25, 7.8, abs( vRd.x ) ) ), vec3( 1.0 ), vPaint );\n#endif\n')
+          '  diffuseColor.rgb *= mix( pkT * pkF * vec3( 1.09, 1.025, 0.935 ) * ( 1.0 + 0.35 * smoothstep( 7.25, 7.8, abs( vRd.x ) ) ), vec3( 1.0 ), vPaint );\n#endif\n')
           .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, 0.75 * ( 1.0 - vPaint ) ) );')
           // (the sunlit rim: the light above the dry grit's own is pressed together, so it keeps its grain and its pink and never burns out)
           .replace('#include <envmap_fragment>', '#include <envmap_fragment>\nfloat pkMx = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); if ( pkMx > 0.5 ) outgoingLight *= ( 0.5 + ( pkMx - 0.5 ) / ( 1.0 + 1.6 * ( pkMx - 0.5 ) ) ) / pkMx;');
