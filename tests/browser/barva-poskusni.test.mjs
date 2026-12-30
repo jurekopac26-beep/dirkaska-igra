@@ -43,10 +43,11 @@ async function dirka(page, slika) {
   if (slika && SLIKE) { await page.waitForTimeout(6000); await page.screenshot({ path: SLIKE + '/' + slika + '.png' }); }
   return page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli || null }; });
 }
-// the garage opened as the game opens it (the colour the game has in its address), then f(window.__garage) run in it
-async function garaza(page, id, f, arg) {
+// the garage opened as the game opens it (the colour the game has in its address; prosto: from Single race, whose cars are apart from the
+// career's since 30. 12. 2026), then f(window.__garage) run in it
+async function garaza(page, id, f, arg, prosto) {
   const c = await page.evaluate(() => window.__garageNow ? window.__garageNow().color : 'ff7a1a');
-  await page.goto(srv.base + '/garaza.html?car=' + id + '&color=' + c);
+  await page.goto(srv.base + '/garaza.html?car=' + id + '&color=' + c + (prosto ? '&prosto=1' : ''));
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { window.__garage.hold = true; });
   return page.evaluate(f, arg);
@@ -57,18 +58,18 @@ const vse = (m, hex) => m.dvor === hex && m.igra === hex;
 const errs = [];
 try {
   { const { page, errors, ctx } = await odpri(ID, null); errs.push(errors);
-    const F = await garaza(page, 'levs', (id) => window.__garage.S.cars[id].color, ID);   // (the factory colour of a car the garage has no record of)
+    const F = await garaza(page, 'levs', (id) => window.__garage.S.cars[id].color, ID, true);   // (the factory colour of a car the garage has no record of)
     // 1.
     let m = await meni(page, ID); T.check('1. nothing picked: the menu in the game\'s own colour', vse(m, HEX[ORANZNA]), h(m));
     let r = await dirka(page); T.check('1. nothing picked: the race in it too', r.id === ID && r.color === HEX[ORANZNA], h(r));
     // 2.
-    let g = await garaza(page, ID, barvaj, [ID, MODRA]);
-    m = await meni(page, ID, 'meni-modra'); T.check('2. picked blue on a car not bought: the menu blue', !g.own && vse(m, HEX[MODRA]), h({ g, m }));
+    let g = await garaza(page, ID, barvaj, [ID, MODRA], true);
+    m = await meni(page, ID, 'meni-modra'); T.check('2. picked blue on a car not bought (free in Single race): the menu blue', g.own && vse(m, HEX[MODRA]), h({ g, m }));
     r = await dirka(page, 'dirka-modra'); T.check('2. the race blue, no part on the car', r.id === ID && r.color === HEX[MODRA] && !(r.deli && Object.keys(r.deli).length), h(r));
     m = await meni(page, ID); T.check('2. the page loaded again: still blue', vse(m, HEX[MODRA]), h(m));
     // 3.
-    const p = await garaza(page, ID, (id) => window.__garage.S.cars[id].color, ID); T.check('3. the garage opened again: the picked blue kept', p === MODRA, String(p));
-    g = await garaza(page, ID, barvaj, [ID, F]);
+    const p = await garaza(page, ID, (id) => window.__garage.S.cars[id].color, ID, true); T.check('3. the garage opened again: the picked blue kept', p === MODRA, String(p));
+    g = await garaza(page, ID, barvaj, [ID, F], true);
     m = await meni(page, ID, 'meni-tovarniska'); T.check('3. picked back to the factory colour: the menu in it', F !== ORANZNA && g.color === F && vse(m, HEX[F]), h({ F, g, m }));
     r = await dirka(page, 'dirka-tovarniska'); T.check('3. the race in it', r.color === HEX[F], h(r));
     await ctx.close(); }
@@ -87,7 +88,7 @@ try {
     const m = await meni(page, ID); T.check('5. an old save, painted blue: blue', vse(m, HEX[MODRA]), h(m)); await ctx.close(); }
   // 6. the career on, a mission in the car
   { const { page, errors, ctx } = await odpri(ID, career(true, { money: 5000 })); errs.push(errors);
-    await garaza(page, ID, barvaj, [ID, MODRA]);
+    await garaza(page, ID, barvaj, [ID, MODRA], true);
     const m = await meni(page, ID); T.check('6. the career on: the menu blue', vse(m, HEX[MODRA]), h(m));
     await page.goto(srv.base + '/index.html?misija=06');
     await page.waitForFunction(() => window.__game && window.__game.race && typeof Missions !== 'undefined' && Missions.run && window.__game.phase !== 'none', null, { timeout: 240000 });
@@ -98,7 +99,7 @@ try {
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async (id) => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);
       document.querySelector('#car-colors [data-col="5"]').click(); await wait(100);
-      return { igra: parseInt(window.__garageNow().color, 16), gar: JSON.parse(localStorage.getItem('tdgp-career')).garage.cars[id].color }; }, ID);
+      return { igra: parseInt(window.__garageNow().color, 16), gar: JSON.parse(localStorage.getItem('tdgp-prosto')).garage.cars[id].color }; }, ID);
     T.check('6. the car screen\'s circle on that car: green, in the garage\'s record too', z.igra === HEX[5] && z.gar === 5, h(z));
     await ctx.close(); }
   // 7. the circle's factory colour on such a car whose record has no mark, then the garage opened and another car painted (every car saved again)
