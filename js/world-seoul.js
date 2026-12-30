@@ -75,7 +75,6 @@
     // the undergrowth from above: tussocks of ferns and grass 0.4-0.8 m across, dark at the foot, some green, some straw
     put(330, 0.34, (t, q) => { const e = 7 + q * 6, w = t < 0.62 ? -12 : 12; x.fillStyle = 'rgba(96,94,80,0.4)'; x.beginPath(); x.ellipse(0, 1, e * 0.75, e * 0.6, 0, 0, TAU); x.fill();
       for (let k = 0; k < 15; k++) { const a = k / 15 * TAU + q * 9, l = e * (0.65 + 0.35 * Math.abs(Math.sin(k * 7.3 + t * 40))); x.strokeStyle = 'rgb(' + [(k % 3 ? 176 : 236) + w, (k % 3 ? 190 : 242), (k % 3 ? 150 : 196)].map(v => clamp(v, 0, 255)).join(',') + ')'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(Math.cos(a) * e * 0.2, Math.sin(a) * e * 0.2); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.stroke(); } });
-    x.fillStyle = 'rgb(226,224,217)'; x.fillRect(253, 253, 6, 6);   // (one plain light spot, on the ground a pebble: the low growth's leaves take their colour through it, mehkeKrpe's uvT)
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
   const ZID_M = 8;   // (m along the old wall in its blocks' texture; half as many up it)
@@ -191,9 +190,7 @@
        open and ragged from above, and each tuft a few blades of grass. They lie in the patches' mesh (no draws of their own, no shadows, dark with the
        ground in the rain). In part of the groves the clumps bloom white, as the snakeroot does on Namsan (docs/proge/seoul.md, »Krog 14«) ---- */
     const kos = (x, z) => { const key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = map.get(key); if (!g) map.set(key, g = new RB(true, true)); return g; };
-    // (uvT: all the leaves on the one plain light spot of the ground's picture; with the picture spread over them its dark litter lay on them, nearly black in VISOKA's rain)
-    const T3 = (c, m) => [c[0] * m / TEXM[0], c[1] * m / TEXM[1], c[2] * m / TEXM[2], 1], uvT = () => [0.5, 0.5], st = { kopice: 0, dalec: 0, cvet: 0, sopi: 0 };
-    const svetli = (c) => { const m = Math.max(c[0], c[1], c[2]), k = m < 0.28 ? 0.28 / (m + 1e-3) : 1; return k === 1 ? c : c.map(v => v * k); };   // (no leaf darker than the grass round it: in the rain the darkest clumps were black stars)
+    const T3 = (c, m) => [c[0] * m / TEXM[0], c[1] * m / TEXM[1], c[2] * m / TEXM[2], 1], uvT = (p) => [p[0] / 14, -p[2] / 14], st = { kopice: 0, dalec: 0, cvet: 0, sopi: 0 };
     const rozeta = (x, z, r, h, col, sd, n) => {   // (one rosette: n pointed leaves round a raised middle, the ground's slope under it)
       const g = kos(x, z), a0 = crH(x, z, sd + 1) * TAU, y0 = nrGround(x, z), sx = (nrGround(x + 0.6, z) - y0) / 0.6, sz = (nrGround(x, z + 0.6) - y0) / 0.6;
       const pts = [[x, y0 + h, z]], cols = [T3(col, 0.95)];
@@ -207,7 +204,7 @@
         const Q = [[x - sa * e, y0 + h, z + ca * e], [x + sa * e, y0 + h, z - ca * e], [tx, nrGround(tx, tz) + 0.05, tz]], b = g.row(Q, [T3(col, 0.85), T3(col, 0.85), T3(col, 1.4)], Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
     };
     const kopica = (x, z, r, h, c0) => {
-      const col = svetli(zadusi(c0)), a = crH(x, z, 471) * TAU, dl = nrDist(x, z) > 20, n = dl ? 1 : 2; st.kopice++; st.dalec += dl ? 1 : 0;   // (dl: beyond 20 m from the road one broader rosette without seedlings)
+      const col = zadusi(c0), a = crH(x, z, 471) * TAU, dl = nrDist(x, z) > 20, n = dl ? 1 : 2; st.kopice++; st.dalec += dl ? 1 : 0;   // (dl: beyond 20 m from the road one broader rosette without seedlings)
       for (let k = 0; k < n; k++) { const t = a + k / n * TAU, q = dl ? 0 : r * 0.5, A = [x + Math.cos(t) * q, z + Math.sin(t) * q, r * (dl ? 1.05 : 0.68 + 0.24 * crH(x, k, 472)), h * (0.85 + 0.3 * crH(z, k, 473)), col.map(v => v * (0.9 + 0.22 * crH(x, k, 474)))]; if (k) mladika(...A, 6); else rozeta(...A, 475, r > 0.8 ? 6 : 5); }
       for (let k = 0, m = dl ? 0 : 2 + Math.floor(2 * crH(z, x, 506)); k < m; k++) {   // (seedlings round it: a clump thins out into the litter, it does not end)
         const t = crH(x, k, 507) * TAU, q = r * (1.3 + 1.5 * crH(z, k, 508)), sx = x + Math.cos(t) * q, sz = z + Math.sin(t) * q, nn = nrNear(sx, sz), e = 0.24 + 0.24 * crH(k, x, 509);
@@ -218,7 +215,7 @@
         const Q = [0, 1, 2].map(j => { const b = t + j / 3 * TAU; return [fx + Math.cos(b) * e, y, fz + Math.sin(b) * e]; }), b = g.row(Q, Q.map(() => w), Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
     };
     const snop = (_, x, y, z, w, h, c0, R) => {   // (a tuft: narrow blades leaning out; one random draw, as the cone's)
-      const a0 = R() * TAU, col = svetli(zadusi(c0)), g = kos(x, z), I = { I: g.nad || (g.nad = []) }; st.sopi++;
+      const a0 = R() * TAU, col = zadusi(c0), g = kos(x, z), I = { I: g.nad || (g.nad = []) }; st.sopi++;
       for (let k = 0; k < 3; k++) { const a = a0 + (k + 0.5 * crH(x, k, 503)) / 3 * TAU, ca = Math.cos(a), sa = Math.sin(a), q = w * (0.9 + 0.7 * crH(z, k, 504)), e = 0.055 + w * 0.16;
         const Q = [[x - sa * e, y + 0.01, z + ca * e], [x + sa * e, y + 0.01, z - ca * e], [x + ca * q, y + h * (0.55 + 0.4 * crH(k, x, 505)), z + sa * q]], b = g.row(Q, [T3(col, 0.62), T3(col, 0.62), T3(col, 1.15)], Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
     };
