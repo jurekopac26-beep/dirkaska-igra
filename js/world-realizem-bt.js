@@ -17,7 +17,7 @@
   const rbSide = (s, side, o) => { const i = T.idx(s), d = side * ((side > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; };
   const rbPit = (s, side) => { const pd = T.def.pit; return !!pd && side === (pd[0] < 0 ? -1 : 1) && !!T.pitAt(s); };
   const rbClear = (excluded, x, z, r) => { const q = API.nrNear(x, z); return !(q.i >= 0 && q.dd < r) && !excluded(x, z); };   // (behind every leg's fence by r, off what the build keeps clear)
-  const tuft = (g, x, y, z, w, h, col, R) => cone(g, x, y - 0.08, z, w, h, 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
+  const tuft = (g, x, y, z, w, h, col, R) => { const a = R() * TAU; if (!(World.podrast && World.podrast.sop(0, x, y, z, w, h, col, a))) cone(g, x, y - 0.08, z, w, h, 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const soil = (scen, gH, gx, gz, rr, col, R) => {   // bare ground: a low irregular patch lying on the terrain
     const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), ctr = [gx, gH(gx, gz) + 0.07, gz], P = [];
@@ -115,7 +115,7 @@
         if (nrLC(x, z) !== 0 || !rbClear(excluded, x, z, 2.4)) { R(); continue; }
         const t = p.at(k, a), col = vary(t.col, R, 0.03), y = nrGround(x, z);
         if (t.blob) { ico(scen.get(x, z), x, y + 0.02, z, t.w, t.h, col, R, 0.3); f++; }
-        else if (t.tip) { cone(scen.get(x, z), x, y - 0.08, z, t.w, t.h, 5, [col[0] * 0.7, col[1] * 0.74, col[2] * 0.68], vary(t.tip, R, 0.03), R() * TAU); f++; }
+        else if (t.tip) { const tip = vary(t.tip, R, 0.03), ra = R() * TAU; if (!(World.podrast && World.podrast.sop(0, x, y, z, t.w, t.h, tip, ra))) cone(scen.get(x, z), x, y - 0.08, z, t.w, t.h, 5, [col[0] * 0.7, col[1] * 0.74, col[2] * 0.68], tip, ra); f++; }
         else { tuft(scen.get(x, z), x, y, z, t.w, t.h, col, R); n++; }
       }
     }
@@ -222,7 +222,7 @@
         if (r0 > 0.35 + 0.6 * sstep(0.04, 0.4, wet)) return;
         for (let q = 0, cnt = 5 + Math.floor(R() * 6); q < cnt; q++) { const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 5, h = R();
           if (nrLC(x, z) !== 0 || !clear(x, z, 2.4)) { R(); continue; }
-          const col = vary(rank, R, 0.03); cone(scen.get(x, z), x, nrGround(x, z) - 0.08, z, 0.3 + h * 0.3, 0.55 + h * 0.5, 5, [col[0] * 0.7, col[1] * 0.74, col[2] * 0.68], vary(seed, R, 0.03), R() * TAU); f++; }
+          const col = vary(rank, R, 0.03), tip = vary(seed, R, 0.03), ra = R() * TAU, y = nrGround(x, z); if (!(World.podrast && World.podrast.sop(0, x, y, z, 0.3 + h * 0.3, 0.55 + h * 0.5, tip, ra))) cone(scen.get(x, z), x, y - 0.08, z, 0.3 + h * 0.3, 0.55 + h * 0.5, 5, [col[0] * 0.7, col[1] * 0.74, col[2] * 0.68], tip, ra); f++; }
         return; }
       if (!(sa > 0.1) || r0 > 0.35 + 0.6 * sa) return;
       if (nrSlope(gx, gz) < 0.35 && clear(gx, gz, 4.5)) { soil(scen, nrGround, gx, gz, 1.1 + R() * 1.7, vary(sand, R, 0.03), R); m++; }
