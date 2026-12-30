@@ -19,7 +19,7 @@ SEASON = {'vrsic': {'autumn': 1.0, 'snow': (1480.0, 1570.0), 'game': True},
           'monterey': {'dry': 1.0}, 'mulholland': {'dry': 1.0}, 'palomar': {'dry': 0.8}, 'riverside': {'dry': 1.0},
           'baldy': {'dry': 0.6}, 'bigsur': {'dry': 0.6},
           'marrakesh': {'dry': 1.0}, 'ghoufi': {'dry': 1.0}, 'longford': {'dry': 0.7},
-          'dades': {'dry': 1.0}, 'hafit': {'dry': 1.0}}   # (the first snow as in the game's own world: from ~1480 m, on all but the steepest faces)
+          'dades': {'dry': 1.0}, 'hafit': {'dry': 1.0, 'rock': (0.98, 0.91, 0.79)}}   # (the first snow as in the game's own world: from ~1480 m, on all but the steepest faces)
 
 def box_km(lat, lon, km):
     M, N = radii(lat); d = km * 500
@@ -94,6 +94,8 @@ def paint(box, W, pal, dem_z, zfac=1.2, detail=0.0, mpp=None, lc_res=None, seed=
         for k, f in ((30, (1.5, 1.1, 1.3)), (20, (1.22, 1.0, 1.1)), (40, (1.08, 1.0, 0.95))):
             g = ndimage.gaussian_filter((lc == k).astype(np.float32), sig)[..., None] * a
             rgb = rgb * (1 + (np.array(f, np.float32) - 1) * g)
+    if season and season.get('rock'):   # the bare rock and scree in the light of the game's own ground (a desert's dusty limestone, not the grey of the high Alps)
+        g = ndimage.gaussian_filter(np.isin(lc, (60, 100)).astype(np.float32), sig)[..., None]; rgb = rgb * (1 + (np.array(season['rock'], np.float32) - 1) * g)
     if season and season.get('autumn'):   # the woods turning: patches of orange and yellow crowns (beech, larch) among the dark spruces, fewer up high
         a = season['autumn']; m = ndimage.gaussian_filter((lc == 10).astype(np.float32), sig)
         n3 = fbm((W, W), max(2.0, 120 / mpp), seed + 21, 3); n4 = vnoise((W, W), max(1.2, 24 / mpp), seed + 22); cn = fbm((W, W), max(1.5, 14 / mpp), seed + 1)
