@@ -10191,11 +10191,12 @@ const Core = (function () {
         }
         else if (c.isPlayer || c.pitWant || c.inPit || c.pitG) { const was = !!c.inPit; this.pitStep(c, dt, true); if (!!c.inPit !== was) this._pitLane(c); }   // (107: the time in the pit lane)
       }
+      const te = STK && KC && KC.stk ? 1 : 0; if (te) this._tlStep(dt, lv, 1);   // (Trki M5: the semi-trailers' soft knocks before the barriers, as the cars' own: a car a barrier holds is not shoved past it, kPins)
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt, SD ? SD[ci] : dt); }   // (SD: the time a far rival's step covered, for the time of its slide along a barrier only)
       if (T.solids) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) solidCollide(c, T); }   // (def.solids: a wall inside the barriers)
       kPins();
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
-      this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
+      this._tlStep(dt, lv, te ? 2 : 0);   // (the semi-trailers: their knocks and walls, on the kingpin again)
       if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
       if (T.def.pit && !T.free) for (const c of cars) if (c.isPlayer || c.pitWant || c.inPit) this.pitStep(c, dt, false);  // speed limiter, stopping at the box, repair
       for (const c of cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name); c.detach.length = 0; }
@@ -11083,12 +11084,13 @@ const Core = (function () {
     // (wallCollide over the points along its sides: over a drop's edge it is torn off and falls on its own), then on the kingpin again
     // (tlJoin: a wall's or a car's push into the tractor too). Fallen for TLK.fallT s: the tractor put back with it, as from a fall of its
     // own (Race._fall). _tlA: the cars with one ({ n: the cars when counted, a: their indices }, an object: the golden digests skip it)
-    _tlStep(dt, lv) {
+    // ph: 1 only the knocks of a rig of Nova (before the barriers, step), 2 all but those, 0 or none everything
+    _tlStep(dt, lv, ph) {
       const cars = this.cars, T = this.track;
       if (!this._tlA || this._tlA.n !== cars.length) { const a = []; for (let i = 0; i < cars.length; i++) if (cars[i].tl) a.push(i); this._tlA = { n: cars.length, a }; }
       const A = this._tlA.a; if (!A.length) return;
       for (let k = 0; k < A.length; k++) {
-        const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
+        const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall || (ph && (c.phys === 'nova') !== (ph === 1))) continue;
         for (let j = 0; j < cars.length; j++) {
           const o = cars[j]; if (o === c || o.fall || (pGh(o) && !pGh(c)) || (lv && Math.abs((R.y || 0) - (o.y || 0)) >= 3)) continue;
           carCollide(R, o);
@@ -11102,6 +11104,7 @@ const Core = (function () {
           const L = o.tl; if (L && j > A[k] && !o.net) { if (!L.fall) carCollide(R2, L); if (L.next && !L.next.fall) carCollide(R2, L.next); }
         }
       }
+      if (ph === 1) return;
       for (let k = 0; k < A.length; k++) {
         const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
         wallCollide(R, T, true, this, dt); if (R.rl) R.rl = null;
