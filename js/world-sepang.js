@@ -1111,10 +1111,10 @@
 
   /* ---- the circuit's asphalt (round 16): the rubbered line in the tyres' long streaks, darker where they brake, the part nobody drives on paler with dust
      (both fainter on NIZKA, whose picture has more contrast),
-     and between Turns 7 and 12 stretches laid anew (press reports of November 2026: the surface milled and laid anew between those turns; which metres, a
-     guess): darker, tarred joints at their ends and down the middle. Only the shader, no meshes: aSpR on the road's own meshes (the racing line's offset, how
+     and the whole stretch from Turn 7 to Turn 12 laid anew (in 2023, the rest is the asphalt of 2016: the resurfacing's designer and press reports; where
+     exactly it starts and ends, a guess): darker, a tarred joint at each end and down the middle. Only the shader, no meshes: aSpR on the road's own meshes (the racing line's offset, how
      hard they brake there, 1); the pit lane and the rest with the same material have none and stay as they were ---- */
-  const SP_NOVO = [[2496, 2752], [3030, 3236], [3462, 3590], [3772, 3850]];   // (metres along the road's own samples, from the finish line)
+  const SP_NOVO = [[2496, 3920]];   // (metres along the road's own samples, from the finish line)
   function spAsfalt(out) {
     const T = API.T, N = T.N, ds = T.ds, w = T.w, rl = T.gl || T.rl, brk = new Float32Array(N), mat = out.asphaltMat;
     for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 14; k++) { const i = (c.i0 + k + N) % N; brk[i] = Math.max(brk[i], k < -10 ? sstep(-60, -14, k) : 1 - sstep(-4, 14, k)); }
