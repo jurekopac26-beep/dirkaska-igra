@@ -5908,7 +5908,10 @@ const Core = (function () {
     const o = rboxHit(a, b);
     const zA = kZl(a), zB = kZl(b); let p = STK.najdi(a, b);
     // own: how deep the two may be in each other by what this touch has done so far (its blow, or what of it is not let out yet); others can shove them deeper in a pile-up
-    const kup = STK.kup(a, b), own = (f, d) => STK.D_NAS + (!p ? 0 : f < 2 ? p.D - p.ex : Math.min(p.ow, d));
+    // tow: a trailer's body and a car that no barrier holds (p.zd: held in one of the last two steps, kPin). The joint carries the trailer into the car with hardly any closing speed,
+    // so they are let out as in a pile-up, and the car has STK.D_PRI less room: a tank or a box body gives nothing
+    const tow = (a.tl === true || b.tl === true) && !(p && p.zd > 0), kup = tow || STK.kup(a, b); if (p && p.zd > 0) p.zd--;
+    const own = (f, d) => STK.D_NAS + (!p ? 0 : f < 2 ? p.D - p.ex : Math.min(p.ow, d));
     if (!o) { const q = box(); if (q) { const m = q.pen - RB_SLOP - kZm(a, zA, kSide(a, -q.nx, -q.nz), q.px, q.pz, null) - kZm(b, zB, kSide(b, q.nx, q.nz), q.px, q.pz, null); if (m > 0) off(q.nx, q.nz, p ? Math.max(Math.min(back(m), m), kup ? RB_PUSH * (m - own(p.f, m)) : 0) : m * RB_PUSH); } return 0; }   // (only the drawn corners into each other: no knock; pushed apart as in kCollide, two that lean on each other slowly)
     const eqA = a.nvH === a.h, eqB = b.nvH === b.h, t1 = KR_KF ? kFirst(a, b) : 0;   // (nvH: _nova takes a heading it did not set itself as a car set down anew; the way back to the touch and on is none)
     if (p) kKeep(a, b, p, o);
@@ -5920,7 +5923,7 @@ const Core = (function () {
     const end = (m) => { if (m > 0) off(nx, nz, m); if (t1 > 0) { kOn(a, t1); kOn(b, t1); } if (eqA) a.nvH = a.h; if (eqB) b.nvH = b.h; };
     if (!n) { if (p) { p.g = Math.min(p.g, STK.T_RAZMIK * 0.5); p.cl = 0; } end(0); return 0; }   // (in each other's dents and no metal in metal: free, but still a pair)
     // deep: what has to go back at once: all that is deeper than the two sides can give, and of what this touch has not earned (own) as much as in kCollide
-    const deep = (f) => { const l = Math.max(0.1, (p ? p.M : STK.DM0) - kd); return Math.max(0, dm - l) + (kup ? RB_PUSH * Math.max(0, Math.min(dm, l) - own(f, dm)) : 0); }, soft = Math.min(back(dm), Math.max(0, dm - STK.REZA));
+    const deep = (f) => { const l = Math.max(0.1, (p ? p.M : STK.DM0) - (tow ? STK.D_PRI : 0) - kd); return Math.max(0, dm - l) + (kup ? RB_PUSH * Math.max(0, Math.min(dm, l) - own(f, dm)) : 0); }, soft = Math.min(back(dm), Math.max(0, dm - STK.REZA));
     // the noses that turn into the other car go no faster than the touch lets them (a car in _nova's »knocked« turns on its own: that is given way to); s: the closing let through
     const hold = (f) => {
       let ha = xa, hb = xb, c = 0; const ka = a.nvAr != null && !(a.nvKt > 0), kb = b.nvAr != null && !(b.nvKt > 0);
@@ -6048,13 +6051,15 @@ const Core = (function () {
     g -= p.cl; if (g > STK.V_NOV + 2.3 * (H ? r.ga : r.gb)) return true;   // (more than the barrier has just taken back: a blow)
     const c = H ? b : a, h = H ? a : b, w = H ? wa : wb, N = H ? A : B, s = H ? -1 : 1;
     if (g > 0) {
-      const mc = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer && !h.isPlayer ? K.pm : 1), mh = (h.m.mass + (h.fuelKg || 0)) * (h.isPlayer && !c.isPlayer ? K.pm : 1), Ic = c.I * mc / c.m.mass, ih = (1 - N * N) / mh, t = 1 / mc + ih;
+      const mc = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer && !h.isPlayer ? K.pm : 1), mh = (h.m.mass + (h.fuelKg || 0)) * (h.isPlayer && !c.isPlayer ? K.pm : 1), Ic = c.I * mc / c.m.mass;
+      // a trailer is far heavier than the car it squeezes: `out` a car leaving its barrier faster than the trailer comes pushes with its own mass alone (not with the barrier's), `f` a held one slips along the barrier at most as fast as the two close (it is not shot out like wet soap)
+      const T = c.tl === true, out = T && (h.vx + c.vx) * w.x + (h.vz + c.vz) * w.z > 0, S2 = out ? 1 : 1 - N * N, S = Math.sqrt(Math.max(1e-9, S2)), f = T ? Math.min(1, mh / (mc * S * (1 - S))) : 1, ih = f * S2 / mh, t = 1 / mc + ih;
       const q0 = _sP[0], q1 = _sP[1], l0 = H ? q0.nb : q0.na, l1 = H ? q1.nb : q1.na, k0 = t + l0 * l0 / Ic, r0 = q0.c - p.cl; let j0 = Math.max(0, r0 / k0), j1 = 0;
       if (n > 1) { const k1 = t + l1 * l1 / Ic, kx = t + l0 * l1 / Ic, D = k0 * k1 - kx * kx, r1 = q1.c - p.cl; if (r1 > kx * j0) { j0 = (r0 * k1 - r1 * kx) / D; if (j0 > 0) j1 = (r1 * k0 - r0 * kx) / D; else { j0 = 0; j1 = Math.max(0, r1 / k1); } } }
-      const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = nx * ux + nz * uz;
-      kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * (nx - u * ux) / mh, -J * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
+      const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = out ? 0 : nx * ux + nz * uz;
+      kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * f * (nx - u * ux) / mh, -J * f * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
     }
-    kMir(h); kMir(c);
+    kMir(h); kMir(c); p.zd = 2;   // (zd: the car has nowhere to go, kSoft)
     const x = dm - Math.max(r.d, p.f === 0 ? p.M - kd : 0); if (x > 0) { c.x += s * nx * x; c.z += s * nz * x; }
     kWl(c, s * nx, s * nz);   // (held in its turn by the pressed one, for a third car beside it)
     return true;
@@ -10262,11 +10267,12 @@ const Core = (function () {
         }
         else if (c.isPlayer || c.pitWant || c.inPit || c.pitG) { const was = !!c.inPit; this.pitStep(c, dt, true); if (!!c.inPit !== was) this._pitLane(c); }   // (107: the time in the pit lane)
       }
+      const te = STK && KC && KC.stk ? 1 : 0; if (te) this._tlStep(dt, lv, 1);   // (Trki M5: the semi-trailers' soft knocks before the barriers, as the cars' own: a car a barrier holds is not shoved past it, kPins)
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt, SD ? SD[ci] : dt); }   // (SD: the time a far rival's step covered, for the time of its slide along a barrier only)
       if (T.solids) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) solidCollide(c, T); }   // (def.solids: a wall inside the barriers)
       kPins();
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
-      this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
+      this._tlStep(dt, lv, te ? 2 : 0);   // (the semi-trailers: their knocks and walls, on the kingpin again)
       if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
       if (T.def.pit && !T.free) for (const c of cars) if (c.isPlayer || c.pitWant || c.inPit) this.pitStep(c, dt, false);  // speed limiter, stopping at the box, repair
       for (const c of cars) if (c.detach.length) { for (const name of c.detach) this.spawnDebris(c, name); c.detach.length = 0; }
@@ -11154,12 +11160,13 @@ const Core = (function () {
     // (wallCollide over the points along its sides: over a drop's edge it is torn off and falls on its own), then on the kingpin again
     // (tlJoin: a wall's or a car's push into the tractor too). Fallen for TLK.fallT s: the tractor put back with it, as from a fall of its
     // own (Race._fall). _tlA: the cars with one ({ n: the cars when counted, a: their indices }, an object: the golden digests skip it)
-    _tlStep(dt, lv) {
+    // ph: 1 only the knocks of a rig of Nova (before the barriers, step), 2 all but those, 0 or none everything
+    _tlStep(dt, lv, ph) {
       const cars = this.cars, T = this.track;
       if (!this._tlA || this._tlA.n !== cars.length) { const a = []; for (let i = 0; i < cars.length; i++) if (cars[i].tl) a.push(i); this._tlA = { n: cars.length, a }; }
       const A = this._tlA.a; if (!A.length) return;
       for (let k = 0; k < A.length; k++) {
-        const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
+        const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall || (ph && (c.phys === 'nova') !== (ph === 1))) continue;
         for (let j = 0; j < cars.length; j++) {
           const o = cars[j]; if (o === c || o.fall || (pGh(o) && !pGh(c)) || (lv && Math.abs((R.y || 0) - (o.y || 0)) >= 3)) continue;
           carCollide(R, o);
@@ -11173,6 +11180,7 @@ const Core = (function () {
           const L = o.tl; if (L && j > A[k] && !o.net) { if (!L.fall) carCollide(R2, L); if (L.next && !L.next.fall) carCollide(R2, L.next); }
         }
       }
+      if (ph === 1) return;
       for (let k = 0; k < A.length; k++) {
         const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
         wallCollide(R, T, true, this, dt); if (R.rl) R.rl = null;
