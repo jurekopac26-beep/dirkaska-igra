@@ -3668,6 +3668,42 @@ Za primerjavo, brez pravila: v Novi ima veja tramvaja sama (stari trki) 18 reše
 
 Avto, vsako sekundo postavljen k tramvaju (1719 reševanj): trk v sekundi po reševanju v Novi 174 → 0, v Klasični ostane 166 (tam se mesto spremeni samo, če je že zasedeno).
 
+### Dodatek: kup s tovornjakom s prikolico (veja `trki/priklopnik-kup-3012`)
+
+Majhen popravek iz `4634e4a82`, samo trki Realistična v Novi. Vožnja brez dotika (tudi s prikolico), Klasična in različice trkov 1–5 so do bita enake (240 od 240 primerjav).
+
+**Kaj je bilo narobe.** V koraku so bili na vrsti najprej pari avtov, nato ograje in `kPins`, šele nato sunki priklopnika (`_tlStep`). Sunek je zato avto porinil čez črto, ko je bila ograja v tem koraku že mimo; vrnila ga je v naslednjem, priklopnik ga je spet porinil. Poleg tega priklopnik v kupu premika zgib, skoraj brez hitrosti v stiku, zato se je zarinil v avto, ne da bi ga stik odrinil.
+
+**Popravek** (`js/core.js`, `js/trki/stik.js`):
+
+- `_tlStep` teče v Novi v dveh delih: sunki priklopnikov takoj za pari avtov, torej pred ograjami in pred `kPins`; zgib in ograje samega priklopnika ostanejo na koncu koraka.
+- Avto, ki se dotika priklopnika in ga ne drži ograja, ima 0,3 m manj prostora za mečkanje (`D_PRI`, cisterna in zabojnik se ne vdata), par pa se razmika kot v kupu. Avto ob ograji (`p.zd`, zadnja dva koraka) tega nima, da ga priklopnik ne stisne skozi njo.
+- Sunki priklopnikov gredo zdaj skozi `kPin`, ta pa ima za priklopnik dve meji, ker je mnogo težji od avta, ki ga stisne ob ograjo. Avto vzdolž ograje zdrsne največ tako hitro, kot se s priklopnikom bližata (brez meje ga je pri 200 km/h izstrelilo kot milo iz roke). Avto, ki ograjo zapušča hitreje, kot prihaja priklopnik, ga odriva samo s svojo maso, ne z maso ograje (brez meje je 1,4 t odrivalo 30 t kot zid in energija je rasla).
+
+| ista semena, trki Realistična, Nova | prej | zdaj |
+|---|---|---|
+| **1152 naletov kolone s tovornjakom v ograjo**: avto čez črto, največ | 168 cm | 35 cm |
+| čas z avtom več kot 20 cm čez črto, skupaj | 14,4 s | 0,4 s |
+| avto čez črto na koncu, največ | 46 cm | 0 |
+| čas z avtom več kot 20 cm v priklopniku, skupaj | 118 s | 24 s |
+| prizorov z avtom več kot 60 cm v priklopniku | 52 | 11 |
+| **1944 prizorov z avti med priklopnikom in ograjo**: avto čez črto, največ | 171 cm | 5 cm |
+| čas z avtom več kot 20 cm čez črto, skupaj | 227 s | 0 |
+| avto čez črto na koncu, največ | 156 cm | 0 |
+| čas z avtom več kot 20 cm v priklopniku, skupaj | 1200 s | 72 s |
+| avto v avtu, največ | 130 cm | 50 cm |
+
+Prizor s 117 cm (pet avtov pod 12° v ograjo pri 180 km/h, cisterna druga) ima zdaj 12 cm, vseh 19 prizorov s priklopnikom iz meritve 3. stopnje največ 14 cm. Povprečna poškodba v naletih je enaka (17,3 → 17,2), najmočnejši sunek tudi (52,5 m/s, čelno v ograjo pri 180 km/h). Energija v naletu zraste za največ 0,9 % (prej 0,4 %; nad 0,5 % v 2 od 1152 naletov). Hitrost koraka je enaka (mediana µs prej/zdaj: osem avtov na ozkem 50/50, gneča 12 avtov 78/78, gneča 22 avtov 171–185/176–181).
+
+**Kar ostane:**
+
+- Cestni vlak (`zrcalni`), ki pri 100 km/h zavije v avto ob sebi, ga z drugim priklopnikom za 1–2 s stisne ob ograjo (do 70 cm v najhujših treh prizorih), nato je avto prost. Prej ga je porinil skozi ograjo. Zgib ga drži z neomejeno silo; pravi popravek bi bil večji poseg v zgib.
+- Čelno v ograjo pri 180 km/h s priklopnikom za sabo: avto je za hip (0,1–0,7 s) do 110 cm v priklopniku (prej do 180), na koncu nobeden.
+- Vlečno vozilo, ne priklopnik, avto ob ograji za 0,05 s porine do 35 cm čez črto.
+- Preizkušeno in zavrženo: manj prostora v vsakem paru s priklopnikom ne glede na ograjo (redki stiski cestnega vlaka so globlji); šibkejši sunki; trenje v klinu namesto prve meje (stiska je pol manj, a energija raste v 15 naletih in en avto ostane 80 cm v priklopniku); druga meja po smeri stika namesto po smeri ograje (84 namesto 0 prizorov nad 120 cm).
+
+**Preverjanje:** golden 567 od 567 enakih, 76 povezanih testov v Node ter `shards`, `splet-sporocilo` in `net-core` zeleni, `tests/kup-avtov.test.js` na stari kodi pade v petih od 26 preverjanj; `tools/trki/kup.js` in `pripet.js` dajeta enake vrstice kot prej; 400 dirk na 80 progah je do bita enakih. Brskalniški testi tečejo v CI.
+
 ### Ostane odprto
 
 - Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
@@ -3676,10 +3712,7 @@ Avto, vsako sekundo postavljen k tramvaju (1719 reševanj): trk v sekundi po re�
 - Mehkega stika še ni v Klasični (O-23-4). V dirki prek spleta, s prometom in v begu pred policijo se dirkalna avta z
   istega telefona dotakneta mehko; v enem koraku ostanejo avto prijatelja, vozila v prometu in policijski avti ter tam
   ograja in deblo. V ponovitvi posnetka ni nagiba karoserije ob trku.
-- Lahek avto med priklopnikom tovornjaka in ograjo: priklopnik ga za hip potisne do 117 cm čez črto (6 od 10 takih
-  prizorov nad 20 cm, do 1,5 s nad 5 cm, na koncu 0; na 2. stopnji 136 cm). Vzrok: priklopnik (`_tlStep`) se premakne
-  za ograjami in za `kPins`. Predlog: ločen majhen popravek, da se priklopnik umakne, kadar avto, ki ga pritiska, drži
-  ograja.
+- Avto med drugim priklopnikom cestnega vlaka in ograjo: ob ostrem zavoju vanj pri 100 km/h za 1–2 s do 70 cm stisnjen, potem prost; drugi primeri s priklopnikom so popravljeni (dodatek zgoraj).
 - Po treh bočnih dotikih ostane 2–6 cm prekrivanja, dokler avta ne gresta narazen; na slikah ni vidno.
 - Drobci stekla in prah ob trku v ograjo letijo tudi skozi njo (enako v M4); s kamere za avtom se skoraj ne vidi.
 - Narisane gume ob progi se ob trku ne vdajo (v resnici 1–2,5 m); računsko se avto v njih ustavi mehkeje.
@@ -3689,7 +3722,7 @@ Avto, vsako sekundo postavljen k tramvaju (1719 reševanj): trk v sekundi po re�
 
 ### Testi
 
-- **Nov `tests/kup-avtov.test.js`** (18 preverjanj, okoli 8 s): 5 in 8 avtov na ozkem, kolona 8 (tudi med zaviranjem), gneči 12 in 22, vsak s tremi semeni; primerja s stikom iz M4 (`stk: 0`): čas nad 10 in 20 cm, največja globina, prekrivanje na koncu, tresenje, ograja. Na `a452601f7` pade 14 od 18.
+- **Nov `tests/kup-avtov.test.js`** (26 preverjanj, okoli 10 s; zadnjih 8 za kup s prikolico, dodatek zgoraj): 5 in 8 avtov na ozkem, kolona 8 (tudi med zaviranjem), gneči 12 in 22, vsak s tremi semeni; primerja s stikom iz M4 (`stk: 0`): čas nad 10 in 20 cm, največja globina, prekrivanje na koncu, tresenje, ograja. Na `a452601f7` pade 14 od 18.
 - **Nov `tests/mehki-stik.test.js`** (72 preverjanj, okoli 30 s; tudi: škoda in ročica sunka ob ograji sta v prometu,
   prek spleta in v begu pred policijo kot na 2. stopnji, cela dirka s prijateljema je enaka kot brez mehkega stika): vsi primeri iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, šest prizorov ob ograji iz `tools/trki/pripet.js` in pet trkov v zid (90°, 60°, 30°). Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
 - **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še avto prijatelja prek spleta); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
@@ -3738,10 +3771,10 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 | `5-dirkalnika-celno-60.jpg` | 0,5 s | toga dirkalnika ostaneta nos ob nosu, prej se odbijeta |
 | `6-od-zadaj-90-v-45.jpg` | 0,6 s | od blizu: naguban pokrov in zmečkan zadek |
 
-### Predaja (29. 12.)
+### Predaja (30. 12.)
 
-1. Koda: 1. stopnja `466aa9e66`, 2. stopnja s popravkom `4ae5e19fc` (veja `trki/m5-stopnja2-2912`, v `zbirna/trki-m5-2912`, PR #2434), 3. stopnja na veji `trki/avto-avto-2912` (popravek po pregledu `5630e1fa6` in `6d75ea5e2`), združena v to vejo (`trki/resevanje-prosto-2912`, reševanje na prosto mesto); slike na veji `slike/trki-avto-avto-2912`.
+1. Koda: 1.–3. stopnja in reševanje na prosto mesto so na `main` (#2459, `4634e4a82`). Kup s tovornjakom s prikolico je na veji `trki/priklopnik-kup-3012` iz tega commita (dodatek zgoraj). Slike 3. stopnje: veja `slike/trki-avto-avto-2912`.
 2. Narejeno v 3. stopnji: mehki stik in zmečkana pločevina tudi ob ograji in deblu, pokrov motorja se zgane skupaj s številko, avti odrinejo dele na cesti, iskre ob drsenju, trši dirkalniki, 20 dirk, vzdržljivost v Novi znova umerjena; po pregledu sta škoda in ročica sunka ob ograji prek spleta, v prometu in v begu pred policijo spet kot na 2. stopnji.
-3. Naslednje: pregled 3. stopnje je opravljen, videz je potrjen (kartica 848, A). Po združitvi #2434 pripelji `main` v `trki/avto-avto-2912` (navadna združitev); reševanje na prosto mesto gre na `main` skupaj s 3. stopnjo.
+3. Narejeno na novi veji: sunki priklopnika pridejo pred ograje, avto ob priklopniku ima manj prostora, stisnjen avto ni več izstreljen. Naslednje: pregled in združitev te veje; videz se ne spremeni, zato slik ni.
 4. Odprto za uporabnika: ali sme odbijač viseti že po enem zelo močnem trku (zdaj šele pri 70 % škode, odločitev 14. 12.); ali naj se avto po trku sme prevrniti (zdaj samo »Razbijanje · nov način«). Odločeno 29. 12. (sporočila je koordinacijska seja): kartica 848 A, nov videz 3. stopnje (slike v mapi `3-stopnja/`); kartica 833 A, po T-trku s polnim plinom avto obtiči kot v resnici. Koda že dela tako; samodejnega sproščanja ne dodajaj.
-5. Pred `main`: golden (v `trki` samo `knock/pit-nova/real`).
+5. Pred `main`: golden (567 prizorov) in shranjene reference se z novo vejo ne spremenijo; brskalniški testi tečejo v CI.
