@@ -92,7 +92,7 @@
       for (let k = 0; k < n; k++) {
         const lay = k % 3, a = k * 2.4 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = [0.34, 0.47, 0.52][lay] * (0.9 + R() * 0.18), w = 0.062 + R() * 0.014, ym = [0.25, 0.17, 0.08][lay], yt = [0.3, 0.08, -0.13][lay] - R() * 0.06;
         const at = (t, y, o, d) => [ca * L * t - sa * o, top + y - d, sa * L * t + ca * o], b = at(0.04, 0, 0, 0), m = at(0.45, ym, 0, 0), q = at(0.8, lerp(ym, yt, 0.5) + 0.02, 0, 0), t = at(1, yt, 0, 0);
-        const old = k === 5 || k === 11, cU = old ? [0.36, 0.29, 0.17] : vary([[0.235, 0.285, 0.15], [0.2, 0.25, 0.13], [0.175, 0.22, 0.12]][lay], R, 0.08), cT = [cU[0] * 1.16, cU[1] * 1.12, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
+        const old = k === 5 || k === 11, cU = old ? [0.36, 0.29, 0.17] : vary([[0.32, 0.43, 0.2], [0.28, 0.385, 0.18], [0.25, 0.35, 0.165]][lay], R, 0.08), cT = [cU[0] * 1.16, cU[1] * 1.12, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
         for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); g.sen.push(...b, ...p, ...r, ...b, ...r, ...t); }
         g.triO(b, at(0.4, ym, -w, 0.055), at(0.4, ym, w, 0.055), [cU[0] * 0.7, cU[1] * 0.7, cU[2] * 0.7], [m[0], m[1] + 1, m[2]]);
       }
