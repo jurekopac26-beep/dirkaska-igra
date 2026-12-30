@@ -445,7 +445,7 @@
       const y0 = hi + 0.12, H = shed ? 2.3 : hall ? Math.max(4.2, fl * FLOOR) : fl * FLOOR, yT = y0 + H, mid = P(0, 0, y0 + H / 2), trim = RH() < 0.6 ? [0.92, 0.92, 0.89] : mulc(roof, 0.85), base = [0.52, 0.5, 0.46];
       // what the walls are of (a draw of its own, the house's others stay as they were): plaster, slabs between posts, boards on some of the small ones; a shed of boards or sheet. The base
       // down the slope is bare block. No source says which house is of which (docs/proge/ujarras.md, »Razlike«)
-      const RM = rng(Math.abs(Math.round(b.x * 5 + b.z * 11)) + 505), rm = RM(), band = shed ? (wall[2] > 0.5 ? null : 'boards') : rm < 0.3 ? 'prefab' : rm < 0.42 && fl === 1 && area < 130 ? 'boards' : 'plaster', tg = SNOV.get(b.x, b.z); let um = RM() * 8;
+      const RM = rng(Math.abs(Math.round(b.x * 5 + b.z * 11)) + 505), rm = RM(), band = shed ? (wall[2] > 0.5 ? null : 'boards') : rm < 0.3 ? 'prefab' : rm < 0.42 && fl === 1 && area < 130 ? 'boards' : 'plaster', tg = SNOV.get(b.x, b.z); let um = RM() * 8; const RD = rng(Math.abs(Math.round(b.x * 3 + b.z * 17)) + 77);   // (RD: the walls' own small things)
       if (band) st[band] = (st[band] || 0) + 1;
       // the walls: the concrete base down the slope, the splashed foot, the plaster in bays of slightly different age, the shade under the eaves
       const face = (a, d, len) => {
@@ -507,7 +507,11 @@
           if (r > 0.86 && !hall) window(q, t, y + 1.55, 0.6, 0.55); else window(q, t, y + 0.95, Math.min(step - 0.7, hall ? 2.2 : 1.1 + RH() * 0.6), 1.15);
         }
         // a string course between the storeys on some of the taller houses
-        if (fl > 1 && !hall && area % 1 < 0.5) for (let f = 1; f < fl; f++) flat(q, 0, len + 0.06, y0 + f * FLOOR - 0.16, y0 + f * FLOOR + 0.04, 0.05, mulc(wall, 0.86));
+        if (fl > 1 && !hall) for (let f = 1; f < fl; f++) { const yf = y0 + f * FLOOR; flat(q, 0, len + 0.06, yf - 0.16, yf + 0.04, 0.05, mulc(wall, area % 1 < 0.5 ? 0.86 : 0.74));
+          if (!low) for (let k = 0, m = Math.max(2, Math.round(len / 2.6)); k < m; k++) { const w = 0.3 + RD() * 0.6; flat(q, -len / 2 + len * (k + 0.2 + 0.6 * RD()) / m, w, yf - 0.17 - 0.5 - RD() * 0.9, yf - 0.16, 0.012, wall, mulc(wall, 0.8)); } }   // (rain run down from the ledge)
+        // the gutter's downpipe at one corner of each long wall; a plinth in a darker coat on the taller ones
+        if (!hall && !(q & 1)) flat(q, (q ? 1 : -1) * (len / 2 - 0.16), 0.1, y0 + 0.1, yT - 0.05, 0.07, mulc(trim, 0.86));
+        if (fl > 1 && !hall && q !== fs) flat(q, 0, len + 0.04, y0, y0 + 0.62, 0.022, mulc(wall, 0.62), mulc(wall, 0.72));
       }
       // ---- the roof: a body 14 cm thick (its shadow comes from its underside); the ribs run down the slope
       const ov = rancho ? 0 : shed ? 0.3 : 0.75, og = rancho ? 0 : shed ? 0.25 : 0.55, mono = !rancho && (shed || (area < 60 && RH() < 0.35)), hip = rancho ? L / D < 1.7 : !mono && !hall && L / D < 2.2 && RH() < 0.38, tan = Math.tan((mono ? 8 + RH() * 5 : rancho ? 19 + RH() * 5 : hall ? 11 : 13 + RH() * 7) * Math.PI / 180), th = 0.14;

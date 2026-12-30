@@ -75,6 +75,7 @@ try {
         for (const [x, y, z, ry] of [[1e6, 1e6, 1e6, 0], [1e6, 1e6, 1e6, Math.PI], [Tr.px[i], Tr.hy[i] + 5, Tr.pz[i], 0]]) { c.position.set(x, y, z); c.rotation.set(0, ry, 0);   // (turned round too: Killar passes over what is not drawn at that moment)
           c.updateMatrixWorld(true); W.dyn.afterCam(c, race.player || race.cars[0]); } }
       W.root.traverse(o => { if (o.isLOD) o.levels.forEach((l, q) => { l.object.visible = q === 0; }); });   // (each LOD on its near level: which one is shown depends on how far the car has driven, e.g. Savusavu's bushes)
+      W.root.traverse(o => { if (o.userData.vse) o.userData.vse(); });   // (Medeu draws as many of its plants and stones as are more than a dot from the camera: all of them counted, so the fingerprint does not depend on timing)
       W.root.traverse(o => { if (o.userData.sencaPoKadru) o.castShadow = true; });   // (Ghoufi picks its shadow casters anew in every frame, by the camera: all of them, so the fingerprint does not depend on timing)
       W.root.traverse(o => { if (o.isInstancedMesh && o.userData.poKameri) { o.count = 0; o.visible = false; } });   // (Koror's forest: lists of the trees near the camera, made anew as it moves; the trees themselves are counted in the meshes they are taken from)
       { const k = W.seasonKey; W.seasonKey = 'odtis'; W.seasonKey = k; }   // (Chamarel draws only the plants and the runs of ground in the view, chosen anew as the camera moves; a new season's key puts the whole ones back until the next frame, js/world-chamarel.js)

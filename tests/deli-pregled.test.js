@@ -21,6 +21,9 @@
 // Another vehicle with mounts (the same measures and accepted cases; the part ids for breaking KOLIBRI's and those its mounts name: krilo.part,
 // zarometi.hosts, zadnje_luci.hosts and bar.part, aero's partF / partR, zmigavci's, a part: / parts: of its own; docs/avti-kolibri.md):
 //   node tests/deli-pregled.test.js [vehicle id]
+// One of the seven old vehicles without a kit (truck, formula, lm, kaze, rally, muscle, ev): the same measures and limits on the whole car as
+// the race draws it (tests/lib/deli-stari.js), its own hubs and tyres; breaking: the pieces that come off it (hood, mirrorL / mirrorR, and
+// a mount's loose); a hidden part must not be drawn on it at all (it has no inner block to be in), so it has no place to be measured in.
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const L = require('./lib/deli-geo.js');
@@ -28,7 +31,11 @@ const L = require('./lib/deli-geo.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const t0 = Date.now();
-const VID = process.argv[2] || 'kolibri', C = loadCore(), X = L.loadRender(C), R = X.Render, D = X.DELI, KO = C.MODELS.find(m => m.id === VID), MO = KO.def.mounts;
+const VID = process.argv[2] || 'kolibri', C = loadCore(), KO = C.MODELS.find(m => m.id === VID);
+if (!KO || !KO.def || !KO.def.mounts) { console.log(`FAIL no vehicle '${VID}' with mounts for the garage's parts`); process.exit(1); }
+const X = KO.kit ? L.loadRender(C) : require('./lib/avto-cel.js').loadCars(C), R = X.Render, D = X.DELI, MO = KO.def.mounts;
+const OLD = KO.kit ? null : require('./lib/deli-stari.js')(X, KO);   // (null: a vehicle with a kit)
+const optionGeo = (deli, id, hi) => OLD ? OLD.optionGeo(deli, id, hi) : L.optionGeo(R, VID, deli, id, hi);
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 const HID = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], BAY = ['filter_zraka', 'cip', 'turbo', 'akumulator'];
 const EPS = 0.006, LAYER = 0.013, DEEP = 0.1, DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -47,39 +54,46 @@ const PAINT = ['crte', 'nalepke'];   // (over the whole shell: any part, as the 
 const OUT = (id) => (MO[id] && MO[id].out) || null, hid = (id) => HID.includes(id) && !OUT(id), inBay = (id) => BAY.includes(id) && !OUT(id);
 const mustOf = (id) => { const m = MO[id] || {}, own = [].concat(m.hosts || [], ['krilo', 'hauba', 'prtljaznik', 'antena'].includes(id) && m.part ? [m.part] : [], ['ogledala', 'vrata'].includes(id) && m.parts ? m.parts : []);
   return own.length ? own : (MUST[id] || []); };
+// (an old vehicle: what is loose with a piece on it, else the bonnet and the mirrors come off, the lamps' lit faces are the tail's)
+// (a loose [piece, x]: the triangles ahead of x go with it, the others stay: O.ahead of both kinds tells which there are)
+const oldWant = (id, O) => { const l = (MO[id] || {}).loose; return l ? (l[1] == null ? [l[0]] : [].concat(O.ahead ? [l[0]] : [], O.ahead < O.part.length ? ['body'] : [])) : id === 'hauba' ? ['hood'] : id === 'ogledala' ? ['mirrorL', 'mirrorR'] : id === 'zadnje_luci' ? ['tail', 'body'] : ['body']; };
+const oldMust = (id, O) => id === 'zadnje_luci' ? ['tail'] : oldWant(id, O);
 
 // ---- 1. every option alone ----
-const I0 = R.kitInfo(VID), HW = I0.body.hw, RW = KO.rw, TW = 0.185;   // (the tyre's room: its radius, 18.5 cm wide)
+const I0 = OLD ? null : R.kitInfo(VID), HW = OLD ? OLD.hub.rz : I0.body.hw, RW = KO.rw, TW = 0.185;   // (the tyre's room: its radius, 18.5 cm wide; an old vehicle's: its hubs', its tyres' own width)
 // (another car: KOLIBRI's parts it has none of in their places: the spoiler's the wing's (mounts.krilo.part), an aerial's the body; and
 // every part an element's mount names (part, partF, partR, host, hosts, parts: where the car calls K.deli, its lamps, flaps ...))
-{ const sub = (q) => q === 'spoiler' && MO.krilo && MO.krilo.part ? MO.krilo.part : q in I0.ranges ? q : 'body';
+if (!OLD) { const sub = (q) => q === 'spoiler' && MO.krilo && MO.krilo.part ? MO.krilo.part : q in I0.ranges ? q : 'body';
   const named = (v, out) => { if (Array.isArray(v)) v.forEach(x => named(x, out)); else if (v && typeof v === 'object') for (const k in v) {
     if (/^(part|partF|partR|host|hosts|parts)$/.test(k)) [].concat(v[k]).forEach(q => { if (typeof q === 'string') out.push(q); }); else named(v[k], out); } return out; };
   for (const T of [PARTS, MUST]) for (const id in T) T[id] = [...new Set(T[id].map(sub))];
   for (const id in PARTS) if (MO[id]) PARTS[id] = [...new Set(PARTS[id].concat(named(MO[id], [])))]; }
-const hubs = [[KO.a, HW, true], [KO.a, -HW, true], [-KO.b, HW, false], [-KO.b, -HW, false]];
+const hubs = OLD ? [1, -1].flatMap(s => [[OLD.hub.fx, s * OLD.hub.fz, true, OLD.hub.fr, OLD.hub.fw], [OLD.hub.rx, s * OLD.hub.rz, false, OLD.hub.rr, OLD.hub.rw]])
+  : [[KO.a, HW, true, RW, TW], [KO.a, -HW, true, RW, TW], [-KO.b, HW, false, RW, TW], [-KO.b, -HW, false, RW, TW]];
 // (a rear tyre's inner wall: within its radius, from its face to 12 mm + a layer inboard; its width the look's, wR the rear's)
-const LW = (KO.def.look && KO.def.look.wheels) || {}, TWR = LW.wR || LW.w || Math.min(0.42, Math.max(0.12, 0.68 * RW));
+const LW = (KO.def.look && KO.def.look.wheels) || {}, TWR = OLD ? OLD.hub.rw : LW.wR || LW.w || Math.min(0.42, Math.max(0.12, 0.68 * RW));
 const onWall = (p) => [-1, 1].some(sd => { const dz = sd * p[2] - (HW - TWR / 2); return Math.hypot(p[0] + KO.b, p[1] - RW) <= RW + EPS && dz >= -0.012 - LAYER && dz <= 0.003; });
-const inTyre = (p) => { let best = 0; for (const [hx, hz, front] of hubs) for (const a of front ? [-0.66, -0.44, -0.22, 0, 0.22, 0.44, 0.66] : [0]) for (const dy of [-0.03, 0, 0.03]) {
-  const dx = p[0] - hx, dz = p[2] - hz, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a), q = Math.hypot(lx, p[1] - RW - dy);
-  if (Math.abs(lz) <= TW / 2 && q <= RW && RW - q > best) best = RW - q; } return best; };
+const inTyre = (p) => { let best = 0; for (const [hx, hz, front, r, w] of hubs) for (const a of front ? [-0.66, -0.44, -0.22, 0, 0.22, 0.44, 0.66] : [0]) for (const dy of [-0.03, 0, 0.03]) {
+  const dx = p[0] - hx, dz = p[2] - hz, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a), q = Math.hypot(lx, p[1] - r - dy);
+  if (Math.abs(lz) <= w / 2 && q <= r && r - q > best) best = r - q; } return best; };
 const ELS = Object.keys(MO).filter(id => D.has(id)), alone = {}, fails = [], floats = [], deep = [], bay = [], glass = [], tyres = [], parts = [], none = [];
 const mm = (v) => (v * 1000).toFixed(0) + ' mm';
 for (const id of ELS) { alone[id] = [];
   for (let k = 1; k <= 16; k++) {
-    const O = L.optionGeo(R, VID, { [id]: k }, id, true), tag = id + k;
+    const O = optionGeo({ [id]: k }, id, true), tag = id + k;
     if (O.status !== 'ok') { fails.push(tag + ' ' + O.status); continue; }
     if (!O.part.length) { none.push(tag); continue; }
     const P = new Float32Array(O.part.length * 9); O.part.forEach((t, i) => P.set(O.P.subarray(t * 9, t * 9 + 9), i * 9));
     const own = O.part.map((_, i) => i); alone[id][k] = { P, tris: own, box: L.boxOf(L.corners(P, own)) };
     // breaking: the stock part ids its triangles are in
-    const rg = O.U.ranges, inPart = {};
-    for (const t of O.part) { const v = t * 3; let nm = t >= O.outerN ? '(inner)' : 'BODY';
+    const rg = OLD ? null : O.U.ranges, inPart = OLD ? O.pieces : {};
+    if (!OLD) for (const t of O.part) { const v = t * 3; let nm = t >= O.outerN ? '(inner)' : 'BODY';
       if (t < O.outerN) for (const q in rg) { const r = rg[q]; if ((v >= r.o[0] && v < r.o[1]) || (v >= r.i[0] && v < r.i[1])) { nm = q; break; } }
       inPart[nm] = (inPart[nm] || 0) + 1; }
-    const names = Object.keys(inPart), want = hid(id) ? ['(inner)'] : OUT(id) ? [OUT(id)] : PARTS[id];
-    if (!PAINT.includes(id) && (!want || names.some(q => !want.includes(q)) || mustOf(id).some(q => !inPart[q]))) parts.push(tag + ' ' + names.map(q => q + ':' + inPart[q]).join(' '));
+    const names = Object.keys(inPart), want = hid(id) ? ['(inner)'] : OUT(id) ? [OUT(id)] : OLD ? oldWant(id, O) : PARTS[id], must = OLD ? (hid(id) ? [] : oldMust(id, O)) : mustOf(id);
+    if ((!PAINT.includes(id) || OLD) && (!want || names.some(q => !want.includes(q)) || must.some(q => !inPart[q]))) parts.push(tag + ' ' + names.map(q => q + ':' + inPart[q]).join(' '));
+    // (an old vehicle's hidden parts: not drawn on the car, with nothing to be drawn in: that is all there is to look at, no place of theirs)
+    if (OLD && hid(id)) { if (inPart['(drawn)']) bay.push(tag + ' drawn on the car'); continue; }
     if (id === 'celjusti') continue;   // (the body's calipers: in the wheels, behind their faces: 4. below)
     const G = L.Grid(O.P, O.rest), GA = L.Grid(O.P, O.rest.concat(O.inner)), GG = L.Grid(O.P, O.glass), isl = L.islands(O.P, O.part);
     // floating: groups of touching islands, none of them touching the car or lying on it
@@ -114,13 +128,13 @@ check('drawn in the body where they show (the wheels\' parts and the looks: on t
   none.every(t => /^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)) && !none.some(t => /^(krilo|zarometi|hauba)\d/.test(t)), none.filter(t => !/^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)).slice(0, 4).join(', ') || none.length + ' not in the body');
 check('nothing floats: every option touches the car or lies on it as a layer (13 mm)', !floats.length, floats.slice(0, 3).join(' | ') || 'none');
 check('nothing through the body: a visible part at most 10 cm into the shell (where it is fixed)', !deep.length, deep.slice(0, 4).join(', ') || 'none');
-check('the hidden parts under the bonnet wholly inside the shell (filter_zraka, cip, turbo, akumulator)', !bay.length, bay.slice(0, 4).join(', ') || 'all');
+check(OLD ? 'the hidden parts: none of them drawn on the car (no kit, no inner block)' : 'the hidden parts under the bonnet wholly inside the shell (filter_zraka, cip, turbo, akumulator)', !bay.length, bay.slice(0, 4).join(', ') || 'all');
 check('the windows: only the roof spoilers, the mirrors and the louvres meet the glass', !glass.length, glass.slice(0, 4).join(', ') || 'none');
 check('the tyres\' room clear of every visible part (steered +-0.66 rad, sprung +-3 cm)', !tyres.length, tyres.slice(0, 4).join(', ') || 'clear');
 check('breaking: each part in the stock part ids (spoiler, headL / headR, hood, tailL / tailR, trunk, aerial, mirrors, doors, bumpers; hidden: the inner block)', !parts.length, parts.slice(0, 3).join(' | ') || 'all');
 
 // ---- 2. two parts at once (K.fitted): pairs that cross built alone, fitted together ----
-const ST = L.optionGeo(R, VID, {}, '__', true), GB = L.Grid(ST.P, ST.rest);   // (the stock shell: how far over it two parts meet)
+const ST = optionGeo({}, '__', true), GB = L.Grid(ST.P, ST.rest);   // (the stock shell: how far over it two parts meet)
 const ovB = (a, b) => [0, 1, 2].every(j => a[0][j] <= b[1][j] && b[0][j] <= a[1][j]);
 const cross = (A, B, under) => {   // A's edges through B's triangles: the highest crossing over the stock shell (under: one that doesn't count)
   if (!B.G) B.G = L.Grid(B.P, B.tris); let h = 0;
@@ -132,16 +146,19 @@ const cross = (A, B, under) => {   // A's edges through B's triangles: the highe
 const sub = (P, ranges) => { const ts = []; for (const [a, b] of ranges || []) for (let v = a; v < b; v += 3) ts.push(v / 3);
   const Q = new Float32Array(ts.length * 9); ts.forEach((t, i) => Q.set(P.subarray(t * 9, t * 9 + 9), i * 9)); const tris = ts.map((_, i) => i); return { P: Q, tris, box: tris.length ? L.boxOf(L.corners(Q, tris)) : null }; };
 const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'aero|auspuh': 0.03, 'aero|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
+const underShell = (S) => { let G = null; return (x) => { if (!G) G = L.Grid(S.P, S.tris); return G.ray(x, [0, 1, 0], 4) < Infinity && G.ray(x, [0, -1, 0], 4) === Infinity; }; };
 const underOf = (P, U, ids) => {   // a cut-out under the car as fitted: its shell (without the two parts) above the point, nothing below
   const mine = new Uint8Array(P.length / 9); for (const k of ids) for (const [a, b] of U.deli[k] || []) for (let v = a; v < b; v += 3) mine[v / 3] = 1;
   const runs = []; let a0 = -1; for (let t = 0; t <= U.outerN / 3; t++) { const off = t === U.outerN / 3 || mine[t]; if (!off && a0 < 0) a0 = t; if (off && a0 >= 0) { runs.push([a0 * 3, t * 3]); a0 = -1; } }
-  const S = sub(P, runs);
-  let G = null; return (x) => { if (!G) G = L.Grid(S.P, S.tris); return G.ray(x, [0, 1, 0], 4) < Infinity && G.ray(x, [0, -1, 0], 4) === Infinity; }; };
+  return underShell(sub(P, runs)); };
 const pairBad = [], pairSeen = []; let tried = 0;
 for (let i = 0; i < VIS.length; i++) for (let j = i + 1; j < VIS.length; j++) { const A = VIS[i], B = VIS[j], lim = CUT[A + '|' + B] || CUT[B + '|' + A] || 0.02;
   for (let a = 1; a <= 16; a++) for (let b = 1; b <= 16; b++) { const oa = alone[A][a], ob = alone[B][b]; if (!oa || !ob || !ovB(oa.box, ob.box)) continue;
     if (Math.max(cross(oa, ob), cross(ob, oa)) <= 0.02) continue;
     tried++; if (!pairSeen.includes(A + ' x ' + B)) pairSeen.push(A + ' x ' + B);
+    if (OLD) { const T = OLD.pair({ [A]: a, [B]: b }); if (T.status !== 'ok') { pairBad.push(`${A}${a} + ${B}${b} ${T.status}`); continue; }
+      const whole = (P) => sub(P, [[0, P.length / 3]]), SA = whole(T.sub(A)), SB = whole(T.sub(B)); if (!SA.box || !SB.box || !ovB(SA.box, SB.box)) continue;
+      const under = lim > 0.02 ? underShell(whole(T.shell())) : null, h = Math.max(cross(SA, SB, under), cross(SB, SA, under)); if (h > lim) pairBad.push(`${A}${a} + ${B}${b} ${mm(h)}`); continue; }
     const T = R.kitTry(VID, null, { [A]: a, [B]: b }, true); if (!T || T.status !== 'ok') { pairBad.push(`${A}${a} + ${B}${b} ${T ? T.status : 'none'}`); continue; }
     const U = T.geo.userData, P = T.geo.attributes.position.array, SA = sub(P, U.deli[A]), SB = sub(P, U.deli[B]);
     const under = lim > 0.02 ? underOf(P, U, [A, A + '+', B, B + '+']) : null; T.geo.dispose();
@@ -161,7 +178,8 @@ const tris = (P) => { const o = []; for (let i = 0; i + 8 < P.length; i += 9) o.
 const nz = (t) => { const u = [0, 1, 2].map(c => t[1][c] - t[0][c]), v = [0, 1, 2].map(c => t[2][c] - t[0][c]), w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w); return l ? w[2] / l : 0; };
 const samp = (t, k) => { const o = []; for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) { const u = i / k, v = j / k, w = 1 - u - v; o.push([0, 1, 2].map(c => t[0][c] * w + t[1][c] * u + t[2][c] * v)); } return o; };
 const rad = (p) => Math.hypot(p[0], p[1]);
-const wheels = (deli) => { cap = new Map(); R.kitInfo(VID, deli); const W = [...cap.values()]; cap = null; return W; };
+const drawWheels = (deli) => { if (OLD) OLD.rims(deli); else R.kitInfo(VID, deli); };
+const wheels = (deli) => { cap = new Map(); drawWheels(deli); const W = [...cap.values()]; cap = null; return W; };
 const calBad = [], nutBad = [], hidBad = [], celBad = []; let calN = 0, nutN = 0, worstCal = Infinity, worstNut = -Infinity;
 for (let p = 0; p <= 16; p++) { const PL = p ? D.wheel(p) : {}, FIXED = PL.dish === 'rim' || p === 16;   // (steel wheels, covers: the brakes unseen, js/deli/bok.js FIXED)
   for (let z = 1; z <= 16; z++) for (const W of wheels(Object.assign(p ? { platisca: p } : {}, { zavore: z, matice: z }))) { const h = W.h;
@@ -189,10 +207,10 @@ check('the brakes\' calipers (zavore) behind every rim\'s spokes (stock and 1-16
   calBad.concat(hidBad).slice(0, 4).join(', ') || `nearest ${(worstCal * 1000).toFixed(1)} mm behind`);
 check('the nuts\' tops (matice) clear of every rim\'s face (all 16 sets)', !nutBad.length && (nutN > 0 || !MO.matice), nutBad.slice(0, 4).join(', ') || `deepest ${(Math.max(0, worstNut) * 1000).toFixed(1)} mm`);
 check('the body\'s calipers (celjusti, 7.5 mm over the dish) behind every alloy rim\'s spokes', !celBad.length, celBad.slice(0, 4).join(', ') || 'all');
-if (MO.celjusti && MO.zavore) { const cel = (deli) => { const O = L.optionGeo(R, VID, deli, 'celjusti', false); return O.status === 'ok' ? O.part.length : -1; };
+if (MO.celjusti && MO.zavore) { const cel = (deli) => { const O = optionGeo(deli, 'celjusti', false); return O.status === 'ok' ? O.part.length : -1; };
   const steel = [1, 2, 3, 4].map(p => cel({ platisca: p, celjusti: 5 })), alloy = cel({ platisca: 9, celjusti: 5 }), kit = cel({ platisca: 9, celjusti: 5, zavore: 9 });
   cap = new Map(); D.build = function (K, id) { if (cap && K && K.g && 'still' in K && id === 'zavore') { const s = K.still.C.length, r = build0.apply(this, arguments); cap.set(K, K.still.C.slice(s)); return r; } return build0.apply(this, arguments); };
-  R.kitInfo(VID, { platisca: 9, zavore: 9, celjusti: 13 }); const cols = [...cap.values()]; cap = null; D.build = build0;
+  drawWheels({ platisca: 9, zavore: 9, celjusti: 13 }); const cols = [...cap.values()]; cap = null; D.build = build0;
   const red = D.calColour(13), hasRed = cols.length && cols.every(c => { for (let i = 0; i < c.length; i += 3) if (Math.abs(c[i] - red[0]) < 1e-6 && Math.abs(c[i + 1] - red[1]) < 1e-6 && Math.abs(c[i + 2] - red[2]) < 1e-6) return true; return false; });
   check('the body\'s calipers: none behind a steel wheel (platisca 1-4), none beside a brake kit (its caliper in their colour)', steel.every(t => t === 0) && alloy > 0 && kit === 0 && hasRed && D.calColour(4) === null,
     `steel ${steel.join('/')}, alloy ${alloy}, with zavore ${kit}, the kit's caliper ${hasRed ? 'in celjusti 13\'s red' : 'not red'}`); }
@@ -200,12 +218,15 @@ if (MO.celjusti && MO.zavore) { const cel = (deli) => { const O = L.optionGeo(R,
 // ---- 4. all at once: every element's heaviest option ----
 { const ALL = {}; for (const id of ELS) { let best = 1, most = -1; for (let k = 1; k <= 16; k++) { const o = alone[id][k], t = o ? o.tris.length : 0; if (t > most) { most = t; best = k; } } ALL[id] = best; }
   ALL.platisca = 11; ALL.zavore = 15; ALL.matice = 16;   // (the wheels' heaviest: tests/deli.test.js)
-  const I = R.kitInfo(VID, ALL), S0 = I0;
+  if (OLD) { const [n0, n1, h0, h1] = [[{}, false], [ALL, false], [{}, true], [ALL, true]].map(q => OLD.tris(...q)), f = OLD.fitted(ALL);
+    check('all at once (every element\'s heaviest option): builds, the car without its wheels within stock + 6000 triangles (Visoki + 8000)', f === ELS.length && n1 > n0 && h1 > h0 && n1 <= n0 + 6000 && h1 <= h0 + 8000,
+      `${f} parts of ${ELS.length}: ${n0} -> ${n1}; Visoki ${h0} -> ${h1}`); }
+  else { const I = R.kitInfo(VID, ALL), S0 = I0;
   // (the shell: what an intact car draws, ~4 stock shells; the inner block, drawn once panels come off: + 300 for each hidden part, as one alone)
   const hiOk = !S0.hi || (I.hi && I.hi.status === 'ok' && I.hi.tris.outer <= S0.hi.tris.outer + 8000 && I.hi.tris.inner <= S0.hi.tris.inner + 300 * HID.length);   // (no look.hi: no Visoki build)
   const ok = I.status === 'ok' && I.deli.split('.').length === ELS.length && hiOk && I.tris.outer <= S0.tris.outer + 6000 && I.tris.inner <= S0.tris.inner + 300 * HID.length;
   check('all at once (every element\'s heaviest option): builds, the shell within stock + 6000 triangles (Visoki + 8000), the inner block + 300 a hidden part', ok,
-    `${I.status} ${I.deli.split('.').length} parts: outer ${S0.tris.outer} -> ${I.tris.outer}, inner ${S0.tris.inner} -> ${I.tris.inner}` + (S0.hi && I.hi ? `; Visoki ${S0.hi.tris.outer} -> ${I.hi.tris.outer}, inner ${S0.hi.tris.inner} -> ${I.hi.tris.inner}` : '; no Visoki')); }
+    `${I.status} ${I.deli.split('.').length} parts: outer ${S0.tris.outer} -> ${I.tris.outer}, inner ${S0.tris.inner} -> ${I.tris.inner}` + (S0.hi && I.hi ? `; Visoki ${S0.hi.tris.outer} -> ${I.hi.tris.outer}, inner ${S0.hi.tris.inner} -> ${I.hi.tris.inner}` : '; no Visoki')); } }
 
 console.warn = warn;
 check('none of them warned (no part fell back)', !warns.length, warns.slice(0, 2).join(' | ') || 'none');

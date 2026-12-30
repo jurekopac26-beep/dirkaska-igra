@@ -13,7 +13,10 @@
 //    kagerod/truck/nova: from main 5465e2ab, which mended the standing start uphill in Nova, #2389; both cores the same bits;
 //    the four Nova scenes on the hilly spa, rbring and kagerod: from 8abb2437 (fizika/nova-pesek-2712 before M3 came into it), whose Nova
 //    is lighter over a crest and heavier in a dip, the user's choice 668 C; the core with M3 gives the same bits, and with NVK.gz 0 both
-//    the fingerprints from before; NVK.sand, whatever its strength, does not touch them)
+//    the fingerprints from before; NVK.sand, whatever its strength, does not touch them;
+//    kagerod/truck/nova now: from d006571f (fizika/oprijem-30m-2912), whose Nova has the tyres clean 30 m after the grass, not 150
+//    (DIRT.off), the user's choice 810 A; the core of 8abb2437, from before M3, gives the same bits with that one number changed, and
+//    d006571f with 150 the fingerprint from before; the other scenes are the same bits from both)
 //      node tests/neposkodovan.test.js --primerjaj <mapa>       (both cores side by side: the first step, car and number that differ)
 // 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK): an undamaged car passes them untouched (0, 1, nothing
 //    laid on the car), in every damage mode.

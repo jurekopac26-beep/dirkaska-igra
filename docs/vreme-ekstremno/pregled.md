@@ -4,7 +4,7 @@ Zbir devetih skupin (`1-…md` do `9-…md` v tej mapi) za odločitev V3 (#1343)
 
 - **Obseg**: vseh 36 prog z oceno »ne« (27) ali »redko« (9) iz popisa 2. 12. (`docs/dez-sneg.md`, #1343). Nobena ne manjka.
 - **Izid**: ocena iz popisa se potrdi pri vseh 36. Edini popravek besedila: Aguascalientes »izjemoma (12. 12. 1997)«, za igro ostane »ne«.
-- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi **30 prog** (27 »ne« in Pembrey, Livorno, Sa Calobra), šele po potrditvi številk z oznako »preveri«. Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
+- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi **30 prog** (27 »ne« in Pembrey, Livorno, Sa Calobra); 29. 12. 2026 jo ima vseh 30: 21 s potrjeno številko, 9 po uporabnikovi odločitvi brez nje (`docs/tropi-brez-zime.md`). Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
 - **Fizika**: vsi predlogi so videz in obstoječi dežni ali zimski oprijem. Bočni veter, pesek na asfaltu in luže z novim oprijemom bi bili sprememba fizike vožnje: samo z odločitvijo (izjema »Dež in sneg«).
 
 ## Odločitev 4. 12. 2026 (Matej)
@@ -99,6 +99,6 @@ Vprašanji 1 in 2 sta odločeni 4. 12. (B in A, zgoraj »Odločitev 4. 12.«); m
 
 ## Pred kodo
 
-- **»Preveri«**: omrežje sej raziskave (tudi seje 3. 12.) ne dovoli strani meteoroloških služb in Wikipedije; številke so iz izvlečkov iskalnika. Seja z dostopom potrdi označene številke na izvirni strani, preden gredo v igro ali v `README.md`, »Zasluge«.
+- **»Preveri«**: omrežje sej raziskave (tudi seje 3. 12.) ne dovoli strani meteoroloških služb in Wikipedije; številke so iz izvlečkov iskalnika. Seja z dostopom potrdi označene številke na izvirni strani, preden gredo v igro ali v `README.md`, »Zasluge«. Izid 29. 12. 2026: Wikipedija je dosegljiva, strani meteoroloških služb ne; potrjene številke in 9 nepotrjenih prog so v `docs/tropi-brez-zime.md`.
 - **Licence**: jasne so pri Met Éireann (CC BY 4.0), Met Office (OGL v3.0), Svetovni banki (CC BY), NASA (javna last) in Wikipediji (CC BY-SA 4.0). Pri AEMET, Regione Toscana, LaMMA in vladnih straneh Srednje Amerike jih je treba preveriti. Iz novic so vzeta samo dejstva.
 - **Imena**: samo imena vremenskih pojavov in zemljepisna imena; brez imen viharjev po osebah.

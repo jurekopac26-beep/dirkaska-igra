@@ -33,15 +33,17 @@
     // panel filters' box (1-4) has one too; a box's pipe leaves its inner top edge level with the end (over what lies between), on a riser if the box is lower
     const pipe = (zc, h, w, r, col) => { const s = Math.sign(zc) || 1, zi = zc - s * (w / 2 - r), xs = x + 0.08;
       if (y + h < to[1]) cyl(K, [xs, y + h - 0.01, zi], [xs, to[1], zi], r, col); cyl(K, [xs, to[1], zi], to, r, col); };
-    if (n <= 4) { box(K, x, y, zb(0.2), 0.24, 0.07, 0.2, DK); box(K, x, y + 0.07, zb(0.2), 0.2, 0.012, 0.16, P); if (to) pipe(zb(0.2), 0.082, 0.2, 0.03, DK); return; }   // (a panel in the stock box)
+    if (n <= 4) { box(K, x, y, zb(0.2), 0.24, 0.07, 0.2, DK); box(K, x, y + 0.07, zb(0.2), 0.2, 0.012, 0.16, P); if (to) pipe(zb(0.2), 0.082, 0.2, 0.03, DK);
+      else if (z) box(K, x - 0.09, y + 0.01, Math.sign(z) * (Math.abs(z) + 0.09), 0.03, 0.03, 0.04, DK); return; }   // (a panel in the stock box; no pipe: its lug on the inner wing)
     const cone = (cx, cz, col, s) => { cyl(K, [cx + 0.04 * s, y + 0.1, cz], [cx - 0.1 * s, y + 0.1, cz], 0.075 * s, col, { r2: 0.055 * s, capB: CHR }); cyl(K, [cx + 0.04 * s, y + 0.1, cz], [cx + 0.14, y + 0.1, cz], 0.04, AL); };
     const duct = (cz, col, r, x0) => cyl(K, [x0 || x + 0.12, y + 0.1, cz], to || [x + 0.32, y + 0.12, z * 0.4], r || 0.035, col);   // (the intake: from the filter to the engine's top)
     switch (n) {
       case 5: cone(x, z, ORA, 1); duct(z, AL); break;
       case 6: cone(x, z, RED, 1); duct(z, AL); break;
       case 7: { const [d1, d2] = m.twin || [-0.06, 0.08], zm = m.twin ? z + (d1 + d2) / 2 : z + 0.01; cone(x, z + d1, RED, 0.8); cone(x, z + d2, RED, 0.8); box(K, x + 0.14, y + 0.055, zm, 0.05, 0.09, 0.26, AL); duct(zm, AL); break; }   // (both into one plenum)
-      case 8: cone(x, z, BLU, 1); K.box(x - 0.03, y, z + 0.11, 0.24, 0.2, 0.01, 0, AL, AL, false, IN); duct(z, AL); break;
-      case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + 0.44 : 0); break;
+      case 8: cone(x, z, BLU, 1); K.box(x - 0.03, y, z + 0.11, 0.24, 0.2, 0.01, 0, AL, AL, false, IN); box(K, x - 0.03, y + 0.09, z + 0.085, 0.03, 0.02, 0.05, AL); duct(z, AL); break;   // (its heat shield, on a bracket)
+      case 9: case 10: cone(n === 10 ? x + 0.3 : x, z, n === 10 ? BLU : RED, 1); duct(z, n === 10 ? BLK : AL, 0, n === 10 && to ? x + 0.44 : 0);
+        if (n === 10 && !to) cyl(K, [x + 0.28, y + 0.1, z], [x + 0.22, y + 0.11, z * 0.7], 0.025, BLK); break;   // (10: the cone further ahead, on the pipe by a short hose)
       case 11: box(K, x, y, zb(0.2), 0.26, 0.12, 0.2, AL); if (to) pipe(zb(0.2), 0.12, 0.2, 0.035, AL); else cyl(K, [x + 0.13, y + 0.06, zb(0.2)], [x + 0.3, y + 0.08, z * 0.4], 0.035, AL); break;
       case 12: box(K, x, y, zb(0.24), 0.32, 0.15, 0.24, BLK); if (to) pipe(zb(0.24), 0.15, 0.24, 0.04, BLK); else cyl(K, [x + 0.16, y + 0.08, zb(0.24)], [x + 0.32, y + 0.08, z * 0.4], 0.04, BLK); break;
       case 13: cone(x, z, RED, 1); duct(z, CF, 0.04); break;
@@ -66,7 +68,9 @@
     const { x, y, z } = m, s = 0.8 + n * 0.022, col = n <= 2 ? DK : n <= 6 ? AL : n <= 12 ? [0.55, 0.56, 0.6] : CHR, hot = [0.42, 0.24, 0.16];
     const snail = (cz, k) => { cyl(K, [x, y + 0.08 * k, cz - 0.05 * k], [x, y + 0.08 * k, cz], 0.07 * k, col, { capA: col, capB: DK }); cyl(K, [x, y + 0.08 * k, cz], [x, y + 0.08 * k, cz + 0.05 * k], 0.06 * k, hot); };
     const tw = m.twin || [-0.1, 0.12];   // (twin: the two snails' places across, from z: MIŠKA's side by side, in its narrow bay)
-    if (n >= 13) { snail(z + tw[0], s * 0.85); snail(z + tw[1], s * 0.85); } else snail(z, s);
+    if (n >= 13) { snail(z + tw[0], s * 0.85); snail(z + tw[1], s * 0.85);
+      const k = s * 0.85, a = z + tw[0] + 0.05 * k, b = z + tw[1] - 0.05 * k;   // (apart: both on one hot pipe, the outer one doesn't hang in the air)
+      if (b - a > 0.004) cyl(K, [x, y + 0.08 * k, a - 0.004], [x, y + 0.08 * k, b + 0.004], 0.032 * k, hot, { capA: null, capB: null }); } else snail(z, s);
     cyl(K, [x, y + 0.08 * s, z - 0.06], m.to || [x - 0.15, y + 0.22, z - 0.2], 0.03, n >= 9 ? BLU : AL, { n: 6 });   // (to the intercooler; to: the pipe's end)
     if (n === 8 || n === 10 || n === 15) { const I = m.ic || [x + 0.06, y - 0.05, z]; box(K, I[0], I[1], I[2], 0.04, 0.16, 0.42, AL); }   // (a bigger intercooler in front of it; ic: its own place)
   }
