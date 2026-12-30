@@ -40,7 +40,7 @@ const LAYOUT = ([drive, taps]) => {
 for (const [w, h] of SIZES) {
   const tag = `${w}x${h}`;
   // (an open road, named: its flying start hands the car over at speed. A circuit has
-  // the race weekend's calendar first (menu-2 5a) and a standing start, on which the wheels spin at full throttle for seconds)
+  // a standing start, on which the wheels spin at full throttle for seconds)
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'ghoufi' }, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i + 1, radiusX: 8, radiusY: 8, force: 1 })) });

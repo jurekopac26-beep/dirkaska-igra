@@ -1,0 +1,171 @@
+// Mehki stik avto–avto v fiziki Nova (Trki M5, js/trki/stik.js, jedro kSoft v js/core.js; izrecna prošnja uporabnika 29. 12. 2026:
+// »avtomobili se nenaravno odbijajo, ko se zaletim v njih … da bodo čim bolj realistični«). Primeri so dotiki z uporabnikovega
+// posnetka (tools/trki/posnetek.js: hitrosti, koti, prekrivanje) in ostali cilji: porivanje, čelni, T-trk, različne mase, gneča. Vsak
+// primer teče z osmih mest znotraj koraka fizike. Velja samo v načinu trkov »Realistična«; Klasična, drugi načini in splet ostanejo.
+// Priklopniki (cisterna, cestni vlak z dvema): njihova telesa se v Novi trčijo enako mehko, v Klasični kot doslej.
+// Zadnji del: nagib karoserije za sunkom (samo slika; TRKI_STIK.nagib, vsoti stkX in stkZ v jedru, render.js crashLean).
+//   node tests/mehki-stik.test.js            (tabela meritev: node tools/trki/posnetek.js)
+// @run 15 s
+// @run with ^js/core\.js$|^js/trki/(stik|potisk)\.js$|^tools/trki/(posnetek|pripet)\.js$
+'use strict';
+const fs = require('fs'), path = require('path');
+const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
+const T = require('../tools/trki/posnetek.js');
+
+const nalozi = (src) => new Function('module', 'exports', 'require', src + '\n;return { C: Core, S: typeof TRKI_STIK !== "undefined" ? TRKI_STIK : null };')({ exports: {} }, {}, require);
+const { C, S } = nalozi(coreSource());
+// ista stran brez js/trki/stik.js: trk kot prej (sunek v enem koraku)
+const brez = (() => { const srcs = pageScripts(path.join(ROOT, 'index.html')), k = srcs.findIndex(s => /(^|\/)core\.js$/.test(s));
+  return nalozi(srcs.slice(0, k + 1).filter(s => !/(^|\/)trki\/stik\.js$/.test(s)).map(s => fs.readFileSync(path.join(ROOT, s), 'utf8')).join('\n;\n')); })();
+
+const checks = [], js = JSON.stringify, DT = T.DT;
+function check(name, cond, detail) { checks.push(!!cond); console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`); }
+const zStk = (core, v, f) => { const K = core.KV.real, s = K.stk; K.stk = v; try { return f(); } finally { K.stk = s; } };
+const R = T.rig(C, 'nova'), primer = (n) => T.CASES.find(c => c.n === n), cas = (cs) => cs.secs || (cs.n === 'drgnjenje-12' ? 4 : 2);
+// največ vidnih obratov smeri vrtenja (nad 20 °/s, 20 slik na sekundo kot posnetek) v prvih 0,6 s dotika, vseh osem mest v koraku
+const obrati = (core, rg, cs) => { let n = 0; for (let k = 0; k < 8; k++) { const r = T.run(core, rg, cs, k / 8, 6, cas(cs)); if (r.hit) for (const c of r.car) n = Math.max(n, T.reversals(c.L20.slice(0, 12), 20)); } return n; };
+
+// ---- modul in stran brez njega
+const vrstni = (f) => { const s = pageScripts(path.join(ROOT, f)), i = s.findIndex(x => /trki\/stik\.js$/.test(x)), k = s.findIndex(x => /(^|\/)core\.js$/.test(x)); return i >= 0 && k > i; };
+check('index.html in garaza.html naložita js/trki/stik.js pred jedrom', !!S && vrstni('index.html') && vrstni('garaza.html'));
+{ const Rb = T.rig(brez.C, 'nova'), L = ['bok-19', 'zadek-50', 'celni-60', 'gneca-5'].map(primer);
+  check('stran brez modula: jedro se naloži in trk je do zadnje števke tisti s sunkom v enem koraku (stk 0)', brez.S === null && L.every(cs => [0, 0.4].every(p =>
+    js(T.run(brez.C, Rb, cs, p, 6, 1.5)) === js(zStk(C, 0, () => T.run(C, R, cs, p, 6, 1.5)))))); }
+check('odboj: 0,1–0,25 pri lahkih (10–25 km/h), 0–0,1 pri močnih trkih (nad 45 km/h), od 1 m/s naprej s hitrostjo nikoli ne raste', [10, 15, 20, 25].every(v => { const e = S.odboj(v / 3.6); return e >= 0.1 && e <= 0.25; }) &&
+  [45, 60, 90, 150, 250].every(v => { const e = S.odboj(v / 3.6); return e >= 0 && e <= 0.1; }) && Array.from({ length: 60 }, (_, i) => S.odboj(i + 1) - S.odboj(i + 2)).every(d => d >= 0), [10, 25, 40, 100].map(v => S.odboj(v / 3.6).toFixed(2)).join(' '));
+
+// ---- primeri s posnetka in ostali cilji
+const M = {}, P = {}; for (const cs of T.CASES) { M[cs.n] = T.measure(C, R, cs, 6); P[cs.n] = zStk(C, 0, () => T.measure(C, R, cs, 6)); }
+const vsi = Object.values(M), par = vsi.filter(m => m.grp !== 'gneca'), naj = (L, f) => { let k = null; for (const m of L) if (!k || f(m) > f(k)) k = m; return `${f(k).toFixed(f(k) < 1 ? 2 : 0)} (${k.n})`; };
+const izjema = (ok, f) => ok ? '' : f;
+check(`vseh ${vsi.length} primerov z vseh osmih mest v koraku: dotik je, nobene napačne številke`, vsi.every(m => m.hit === 8 && !m.nan));
+check('energija stika nikoli ne zraste nad tisto ob dotiku, gibalna količina ostane', vsi.every(m => m.over < 1e-3 && m.mom < 1e-6), `največ ${Math.max(...vsi.map(m => m.over)).toFixed(1)} J, ${Math.max(...vsi.map(m => m.mom)).toExponential(0)} kg m/s`);
+check('odboj po normali: lahki in srednji dotiki do 0,25, močni (nad 40 km/h) do 0,1', par.every(m => m.eMax <= (m.vn[0] > 40 ? 0.1 : 0.25)), 'največ ' + naj(par, m => m.eMax));
+check('stik je razlit čez več korakov: najmanj 0,08 s in noben korak nad 40 % (čelni 50 %) spremembe hitrosti', par.every(m => m.touch >= 0.08 && m.stepShare <= (m.n.startsWith('celni') ? 50 : 40)), 'največji korak ' + naj(par, m => m.stepShare) + ' %, s sunki ' + naj(par.map(m => P[m.n]), m => m.stepShare) + ' %');
+{ const L = T.CASES.map(cs => [cs.n, obrati(C, R, cs)]), slab = L.filter(x => x[1] > 1), N = zStk(C, 0, () => ['bok-19', 'bok-31', 'drgnjenje-12', 'gneca-5'].map(n => obrati(C, R, primer(n))));
+  check('med dotikom največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s)', !slab.length, izjema(!slab.length, slab.map(x => x.join(' ')).join(', ')));
+  check('nadzor: s sunki v enem koraku je obratov več (meja loči prej in zdaj)', Math.max(...N) >= 2, N.join(' ')); }
+{ const L = par.filter(m => m.grp === 'lahek'), ok = L.every(m => m.car.every(c => c.wEnd <= 30));
+  check('po lahkem dotiku (10–25 km/h) je vrtilna hitrost avtov pod 30 °/s', ok, 'največ ' + naj(L, m => Math.max(...m.car.map(c => c.wEnd))) + ' °/s');
+  const sunkov = (Q) => Math.max(...L.map(m => Q[m.n].touchesMax));
+  check('lahki dotiki: naslon, ne niz sunkov', sunkov(M) <= 7 && sunkov(P) > 25, `največ ${sunkov(M)} ločenih sunkov v dotiku, prej ${sunkov(P)}`); }
+{ const L = par.filter(m => m.rec), v = (Q, f) => L.reduce((s, m) => s + f(Q[m.n]), 0) / L.length, hr = (m) => Math.max(...m.car.map(c => Math.max(-c.hr20[0], c.hr20[1])));
+  check('dotiki s posnetka: vidno vrtenje v povprečju vsaj za tretjino manjše kot s sunki', v(M, hr) < 0.67 * v(P, hr), `${v(P, hr).toFixed(0)} -> ${v(M, hr).toFixed(0)} °/s`);
+  // zadek-bok-41: nos zdrsne mimo vogala, ki se odpira; pri malo drugačni hitrosti, zamiku in kotu je ta številka 2 do 12 (prejšnji stik 3 do 19)
+  check('dotiki s posnetka: 0,3 s po dotiku se avta ne razmikata in ne silita več skupaj (−5 do 7 km/h; ob odprtem vogalu do 12)', L.every(m => m.vn[2] > -5 && m.vn[2] < (m.n === 'zadek-bok-41' ? 12 : 7)), L.map(m => m.vn[2].toFixed(0)).join(' ')); }
+// škatli avtov se prekrivata za zmečkano pločevino obeh (ta ostane zmečkana: core.js, kRec); vr = koliko sta drug v drugem čez njo
+// vrsta osmih avtov: na koncu toliko kot pri prejšnjem stiku (6 cm); podrobno jo z ograjo in gnečo preveri tests/kup-avtov.test.js
+check('prekrivanje čez zmečkano pločevino: med mečkanjem do 30 cm, na koncu največ 3 cm (vrsta osmih 6)', vsi.every(m => m.vrMax <= 30 && m.vrEnd <= (m.n.startsWith('kolona') ? 6 : 3)), 'največ ' + naj(vsi, m => m.vrMax) + ' cm, na koncu ' + naj(vsi, m => m.vrEnd) + ' cm');
+check('škatli avtov: ob strani in od zadaj do 40 cm, čelni in T-trk do 1 m', vsi.every(m => m.ovMax <= (m.grp === 'mocan' ? 100 : 40)), 'največ ' + naj(vsi, m => m.ovMax) + ' cm');
+check('T-trk 70 km/h: nos in bok ostaneta zmečkana, avta se zagozdita in se ne razrineta (škatli po 2 s še vsaj 40 cm druga v drugi)', M['t-trk-70'].ovEnd >= 40 && M['t-trk-70'].ovEnd <= M['t-trk-70'].ovMax, `${M['t-trk-70'].ovMax.toFixed(0)} -> ${M['t-trk-70'].ovEnd.toFixed(0)} cm`);
+check('ena poškodba na udarec (karoserija jo dobi ob dotiku, naslon je ne ponavlja)', par.every(m => m.blows.every(b => b <= 1)) && ['zadek-50', 'celni-60', 't-trk-70'].every(n => M[n].blows.every(b => b === 1)) && M.porivanje.blows.every(b => b === 0));
+
+// ---- porivanje, zagozditev, mase, gneča
+{ const r = T.run(C, R, primer('porivanje'), 0.3, 6, 2, 2), v = r.rows.map(x => x[2]), pol = v.slice(v.length >> 1);
+  check('porivanje od zadaj: avta ostaneta skupaj brez poskakovanja', M.porivanje.touch > 1.95 && Math.max(...pol.map(Math.abs)) < 0.6 && M.porivanje.car[1].dv > 2, `${M.porivanje.touch.toFixed(2)} s v dotiku, razlika hitrosti do ${Math.max(...pol.map(Math.abs)).toFixed(2)} km/h`); }
+check('čelni in T-trk: avta se zagozdita (po 0,3 s največ 6 km/h narazen, prej do 32)', ['celni-60', 'celni-60-zamik', 't-trk-70', 't-trk-70-vozi'].every(n => M[n].vn[2] > -6), ['celni-60', 'celni-60-zamik', 't-trk-70', 't-trk-70-vozi'].map(n => (-M[n].vn[2]).toFixed(0)).join(' ') + ' km/h');
+{ const [a, b] = M['cisterna-60'].car.map(c => c.dv), [d, t] = M['dirkalnik-v-tovornjak'].car.map(c => c.dv);
+  check('različne mase: cisterna in tovornjak se komaj premakneta, lažji avto dobi večino sunka', a > 20 * b && b > 0 && d > 3 * t && t > 0, `${a.toFixed(0)} : ${b.toFixed(1)} km/h; ${d.toFixed(0)} : ${t.toFixed(1)}`); }
+{ const L = ['gneca-3', 'gneca-5'], w = (Q, n) => Math.max(...Q[n].car.map(c => Math.max(-c.hr20[0], c.hr20[1])));
+  check('gneča 3 in 5 avtov: brez prehajanja drug skozi drugega in brez tresenja', L.every(n => M[n].ovMax < 35 && M[n].vrEnd < 3 && w(M, n) < 40), L.map(n => `${n}: ${M[n].ovMax.toFixed(0)}/${M[n].vrEnd.toFixed(0)} cm, vrtenje ${w(P, n).toFixed(0)} -> ${w(M, n).toFixed(0)} °/s`).join('; ')); }
+
+// ---- naključni pari: katera koli modela brez priklopnika, katera koli hitrost in kot (isto seme da iste pare; tabela: posnetek.js --pari 1500)
+{ const V = T.pairs(C, R, 6, 160, 7), L = T.pairs(C, R, 6, 160, 7, true), A = V.concat(L), [PV, PL] = zStk(C, 0, () => [T.pairs(C, R, 6, 160, 7), T.pairs(C, R, 6, 160, 7, true)]);
+  const najv = (f) => Math.max(...A.map(f)), hr = (m) => Math.max(...m.car.map(c => Math.max(-c.hr20[0], c.hr20[1]))), sred = (Q) => Q.map(hr).sort((a, b) => a - b)[Q.length >> 1];
+  check('naključni pari: številke končne, energija nikoli nad začetno, gibalna količina ostane', A.length > 100 && A.every(m => !m.nan && m.over < 1e-3 && m.mom < 1e-6), `${V.length} in ${L.length} lahkih dotikov`);
+  check('naključni pari: nihče ne gre skozi drugega (škatli do 1,2 m; čez zmečkano pločevino po 1,6 s do 30 cm, pri 9 od 10 do 3 cm)', A.every(m => m.ovMax <= 120 && m.vrEnd <= 30) && A.filter(m => m.vrEnd <= 3).length >= 0.9 * A.length, `${najv(m => m.ovMax).toFixed(0)} in ${najv(m => m.vrEnd).toFixed(0)} cm, do 3 cm ${A.filter(m => m.vrEnd <= 3).length} od ${A.length}`);
+  check('naključni pari: vidno vrtenje v sredini vsaj za tretjino manjše kot s sunki, pri vseh in pri lahkih', PV.length === V.length && sred(V) < 0.67 * sred(PV) && sred(L) < 0.67 * sred(PL), `${sred(PV).toFixed(0)} -> ${sred(V).toFixed(0)}, lahki ${sred(PL).toFixed(0)} -> ${sred(L).toFixed(0)} °/s`); }
+
+// ---- ponovljivost, vrstni red, meje
+const dva = (cs, p, o) => js(T.run(C, R, cs, p, 6, 1.5)) === js(T.run(C, R, cs, p, 6, 1.5));
+check('ponovitev da isti izid do zadnje števke', ['bok-31', 'zadek-bok-41', 'gneca-5'].every(n => dva(primer(n), 0.35)));
+{ // isti trk, avta v obrnjenem vrstnem redu: kdo je »a« in kdo »b«, ne sme biti vidno
+  const zam = (cs) => ({ n: cs.n, mk: (R, p) => { const s = cs.mk(R, p); return { cars: [s.cars[1], s.cars[0]], I: [s.I[1], s.I[0]] }; } });
+  const w = (x, k) => x.car[k].w, sprem = (a, b, k, l) => Math.max(Math.abs(a.car[k].dv - b.car[l].dv), Math.abs(w(a, k)[0] - w(b, l)[0]), Math.abs(w(a, k)[1] - w(b, l)[1]));
+  const L = ['bok-zadaj-20', 'bok-27', 'zadek-50', 't-trk-70-vozi', 'celni-60-zamik', 'cisterna-60'].map(n => { const a = T.run(C, R, primer(n), 0.2, 6, 0.5), b = T.run(C, R, zam(primer(n)), 0.2, 6, 0.5); return Math.max(sprem(a, b, 0, 1), sprem(a, b, 1, 0)); });
+  check('vrstni red avtov ni pomemben (hitrosti in vrtenje)', Math.max(...L) < 0.01, L.map(x => x.toFixed(4)).join(' ') + ' km/h, °/s');
+  const z = T.run(C, R, primer('celni-60-zamik'), 0.2, 6, 0.5); check('enaka avta se v zamaknjenem čelnem trku zavrtita enako', sprem(z, z, 0, 1) < 0.05, `${w(z, 0)[0].toFixed(1)} in ${w(z, 1)[0].toFixed(1)} °/s`); }
+{ const Rc = T.rig(C, 'cs'), Rbc = T.rig(brez.C, 'cs'), Rb = T.rig(brez.C, 'nova'), L = ['bok-31', 'zadek-bok-41', 'gneca-3'].map(primer);
+  check('Klasična: do zadnje števke kot brez modula', L.every(cs => js(T.run(C, Rc, cs, 0.4, 6, 1.5)) === js(T.run(brez.C, Rbc, cs, 0.4, 6, 1.5))));
+  for (const cv of [1, 2, 3, 4, 5]) check(`način trkov ${cv}: Nova in Klasična do zadnje števke kot brez modula`, L.every(cs => js(T.run(C, R, cs, 0.4, cv, 1)) === js(T.run(brez.C, Rb, cs, 0.4, cv, 1)) && js(T.run(C, Rc, cs, 0.4, cv, 1)) === js(T.run(brez.C, Rbc, cs, 0.4, cv, 1)))); }
+{ const c = R.H.mkCar('sovadirka', { v: 100 }); c.stkN = 2; c.nvKs = 5; c.place(0, 0, 0); check('place() pobriše stik', c.stkN === 0 && c.nvKs === 0); }
+{ // mehki dotik, medtem ko avto še zanaša sunek v zid (nvKt teče, nvKs še nikoli zapisan)
+  let A = null; T.run(C, R, { n: 'po-zidu', mk: (q, p) => { const s = primer('zadek-50').mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => (t) => { if (t == null) A[k].nvKt = 0.3; return f(t); }) }; } }, 0.3, 6, 0.1);
+  check('dotik takoj po sunku v zid: hitrost udarca je številka', A.every(c => c.nvKs > 5), A.map(c => (+c.nvKs).toFixed(1)).join(' in ') + ' m/s'); }
+
+// ---- priklopnik (cisterna in cestni vlak z dvema cisternama): njegova karoserija se trči mehko kot avto. Dotike priklopnikov vodi
+// dirka (Race._tlStep), zato tu teče dirka za silo brez zidov; telesa v vrsti: vlačilec, cisterna, druga cisterna, za njimi avto
+{ const deli = (c) => [c, c.tl, c.tl && c.tl.next].filter(Boolean), hitro = (c, v, vz) => { for (const b of deli(c)) { b.vx = v / 3.6; b.vz = vz || 0; } return c; };
+  const vozi = (core, phys, stk, mk, secs, pred) => zStk(core, stk, () => {
+    const rg = T.rig(core, phys), log = core.HITS.log, r0 = Math.random; Math.random = () => 0.5; core.setTest({ cv: 6 });
+    const cars = mk(rg), B = cars.flatMap(deli), st = { cars, track: Object.assign({}, rg.H.plane, { free: [-1e6, 1e6, -1e6, 1e6] }) };
+    const q = { B, dv: B.map(() => []), w: B.map(() => 0), udarci: B.map(() => 0), nad: 0, ov: 0, ovK: 0, mehko: 0, sled: [] }; let vsota = 0;
+    const E = () => B.reduce((e, b) => e + 0.5 * b.m.mass * (b.vx * b.vx + b.vz * b.vz) + 0.5 * b.I * b.w * b.w, 0);
+    core.HITS.log = (c) => { q.udarci[B.indexOf(c)]++; };
+    try { for (let k = 0; k < secs / DT; k++) {
+      for (const c of cars) rg.H.step(c, { st: 0, thr: 0, brk: 0 });
+      if (pred) pred(k, cars, B);
+      const e = E(), v = B.map(b => [b.vx, b.vz]);
+      for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) core.carCollide(cars[i], cars[j]);
+      core.Race.prototype._tlStep.call(st, DT, false);
+      vsota += E() - e; q.nad = Math.max(q.nad, vsota); q.ovK = 0;
+      B.forEach((b, i) => { q.dv[i].push(Math.hypot(b.vx - v[i][0], b.vz - v[i][1])); q.w[i] = Math.max(q.w[i], Math.abs(b.w) * 57.3); if (b.stkN > 0) q.mehko++; });
+      cars.forEach((a, i) => cars.slice(i + 1).forEach(b => deli(a).forEach(x => deli(b).forEach(y => { q.ovK = Math.max(q.ovK, core.kVrz(x, y)); })))); q.ov = Math.max(q.ov, q.ovK);
+      q.sled.push(B.map(b => [b.x, b.z, b.h, b.vx, b.vz, b.w]));
+    } } finally { core.HITS.log = log; core.setTest(null); Math.random = r0; }
+    q.stk = B.map(b => b.stkN || 0); q.nan = !q.sled.every(L => L.every(b => b.every(Number.isFinite)));
+    q.korak = q.dv.map(L => Math.max(...L) / (L.reduce((a, x) => a + x, 0) || 1)); q.korakov = q.dv.map(L => L.filter(x => x > 0.01).length); return q; });
+  const zadnji = (t) => t.tl.next || t.tl, zadaj = (id, vt, v, dz) => (g) => { const t = hitro(g.car(id, 0, 0, 0, 0, false), vt), B = zadnji(t); return [t, g.car('sovadirka', B.x - B.m.len / 2 - 2.6, dz, 0, v / 3.6, true)]; };
+  const vBok = (id, v) => (g) => { const t = g.car(id, 0, 0, 0, 0, false), B = zadnji(t); return [t, g.car('sovadirka', B.x, B.z - B.m.wid / 2 - 2.6, Math.PI / 2, v / 3.6, true)]; };
+  const dva = (g) => { const t = hitro(g.car('cisterna', 0, 0, 0, 0, false), 60); return [t, hitro(g.car('cisterna', 0, t.m.wid + 1.6, -0.2, 0, false), 60)]; };
+  // vzporedni, 5 cm narazen, druga vsa (vlačilec in cisterna) 2,5 m/s proti prvi: priklopnika se sama pritisneta drug ob drugega
+  const obSebi = (g) => { const t = hitro(g.car('cisterna', 0, 0, 0, 0, false), 60); return [t, hitro(g.car('cisterna', 0, t.m.wid + 0.05, 0, 0, false), 60, -2.5)]; };
+  const P = [['od zadaj 80 v 40', zadaj('cisterna', 40, 80, 0.2)], ['od zadaj z zamikom', zadaj('cisterna', 40, 80, 1.3)], ['v bok 60', vBok('cisterna', 60)], ['v bok 120', vBok('cisterna', 120)],
+    ['druga cisterna od zadaj', zadaj('zrcalni', 40, 80, 0.2)], ['druga cisterna v bok', vBok('zrcalni', 60)]].map(([n, mk]) => ({ n, zdaj: vozi(C, 'nova', 1, mk, 1.2), prej: vozi(C, 'nova', 0, mk, 1.2) }));
+  const avto = (q) => q.B.length - 1, tl = (q) => q.B.length - 2, naj = (f) => Math.max(...P.map(f)), naj0 = (f) => Math.min(...P.map(f));
+  check('priklopnik: trk avta se razlije čez vsaj 0,08 s, največji korak do 45 % (s sunkom vsaj 85 %)', P.every(p => p.zdaj.korakov[avto(p.zdaj)] >= 10 && p.zdaj.korak[avto(p.zdaj)] <= 0.45 && p.prej.korak[avto(p.prej)] >= 0.85),
+    `${P.map(p => p.zdaj.korakov[avto(p.zdaj)]).join(' ')} korakov, do ${(100 * naj(p => p.zdaj.korak[avto(p.zdaj)])).toFixed(0)} % (prej od ${(100 * naj0(p => p.prej.korak[avto(p.prej)])).toFixed(0)} %)`);
+  check('priklopnik: energija vseh teles od začetka dotika nikoli ne zraste, vse številke končne', P.every(p => p.zdaj.nad < 1e-3 && !p.zdaj.nan), `največ ${naj(p => p.zdaj.nad).toFixed(3)} J`);
+  check('priklopnik: prekrivanje čez zmečkano pločevino do 60 cm, po 1,2 s največ 3 cm', P.every(p => p.zdaj.ov <= 0.6 && p.zdaj.ovK <= 0.03), `${(100 * naj(p => p.zdaj.ov)).toFixed(0)} in ${(100 * naj(p => p.zdaj.ovK)).toFixed(0)} cm`);
+  const zas = P.filter(p => /zadaj/.test(p.n)); check('priklopnik: po trku od zadaj ga ne vrže v zasuk (avto do 40 °/s, s sunkom nad 130 °/s)', zas.every(p => Math.max(p.zdaj.w[avto(p.zdaj)], p.zdaj.w[tl(p.zdaj)]) <= 40 && p.prej.w[avto(p.prej)] >= 130),
+    zas.map(p => `${p.prej.w[avto(p.prej)].toFixed(0)} → ${p.zdaj.w[avto(p.zdaj)].toFixed(0)}`).join(', ') + ' °/s');
+  check('priklopnik: ena poškodba na udarec, stik po ločitvi ugasne', P.every(p => p.zdaj.udarci[avto(p.zdaj)] === 1 && p.zdaj.udarci[tl(p.zdaj)] === 1 && p.zdaj.stk.every(n => n === 0) && p.zdaj.mehko >= 10));
+  // drugi udarec v isti priklopnik (avto se po 1 s vrne z isto hitrostjo) je nov udarec: ura njegovega stika teče v tlStep
+  const dvakrat = vozi(C, 'nova', 1, zadaj('cisterna', 40, 80, 0.2), 2.2, (k, cars, B) => { if (k === 120) { const c = cars[1], b = B[1]; c.x = b.x - Math.cos(b.h) * (b.m.len / 2 + 2.6); c.z = b.z - Math.sin(b.h) * (b.m.len / 2 + 2.6); c.h = c.nvAr = b.h; c.vx = 80 / 3.6 * Math.cos(b.h); c.vz = 80 / 3.6 * Math.sin(b.h); c.w = 0; if (c.nvWo != null) c.nvWo = 0; } });
+  check('priklopnik: drugi trk po 1 s je nov udarec', dvakrat.udarci[1] === 2 && dvakrat.udarci[2] === 2, `${dvakrat.udarci.slice(1).join(' in ')} poškodbi`);
+  { const n1 = vozi(C, 'nova', 1, dva, 1.5), n2 = vozi(C, 'nova', 1, obSebi, 1);
+    check('dve cisterni ob sebi: v Novi se naslonita mehko', n1.mehko > 20 && n2.mehko > 20 && Math.max(n1.nad, n2.nad) < 1e-3 && Math.max(n1.ov, n2.ov) < 0.3, `${n1.mehko} in ${n2.mehko} korakov, ${(100 * Math.max(n1.ov, n2.ov)).toFixed(0)} cm`);
+    const kl = (mk, stk, s, pred) => vozi(C, 'cs', stk, mk, s, pred), isto = [dva, obSebi, zadaj('cisterna', 40, 80, 0.2)].map(mk => { const a = kl(mk, 1, 1), b = kl(mk, 0, 1); return a.mehko === 0 && js(a.sled) === js(b.sled) && Math.max(...a.dv[1]) > 0.01; });
+    check('priklopniki v Klasični: do zadnje števke kot s sunkom v enem koraku', isto.every(Boolean), isto.join(' '));
+    const vsili = kl(obSebi, 1, 1, (k, cars) => { for (const c of cars) c.tl.nv.on = true; }); check('  kontrola: priklopnika z oznako Nove bi se v istem prizoru naslonila mehko', vsili.mehko > 0 && js(vsili.sled) !== js(kl(obSebi, 0, 1).sled)); }
+  { const t = R.car('zrcalni', 0, 0, 0, 0, false); t.tl.stkN = 1; t.tl.next.stkN = 2; t.place(0, 0, 0); check('place() pobriše stik priklopnikov', t.tl.stkN === 0 && t.tl.next.stkN === 0); } }
+
+// ---- nagib karoserije ob trku (samo slika: jedro sešteva, kar so avtu dali sunki, stkX in stkZ; render.js crashLean jih poda TRKI_STIK.nagib)
+{ const sledi = (cs, cv, rg, o) => { let A = null; const L = [];
+    T.run(C, rg || R, { n: cs.n, mk: (q, p) => { const s = cs.mk(q, p); A = s.cars; return { cars: A, I: s.I.map((f, k) => { L[k] = []; return (t) => { const c = A[k]; if (t != null || !L[k].length) L[k].push([c.stkX || 0, c.stkZ || 0, c.h]); return f(t); }; }) }; } }, 0.3, cv, o || 1.5);
+    return { A, L }; };
+  // nagib pri toliko slikah na sekundo: [r, p] v stopinjah (r > 0 streha na +stran, p > 0 nos gor)
+  const slike = (L, hz, sw = 1) => { const N = { r: 0, rw: 0, p: 0, pw: 0 }, n = 120 / hz, out = []; let P = L[0];
+    for (let i = n; i < L.length; i += n) { const q = L[i], x = q[0] - P[0], z = q[1] - P[1], c = Math.cos(q[2]), s = Math.sin(q[2]); S.nagib(N, x * c + z * s, z * c - x * s, 1 / hz, sw); out.push([N.R * 57.3, N.P * 57.3]); P = q; } return out; };
+  const vrh = (O, k) => O.reduce((m, x) => Math.abs(x[k]) > Math.abs(m) ? x[k] : m, 0), bok = (L) => { const q = L[L.length - 1], h = L[1][2]; return q[1] * Math.cos(h) - q[0] * Math.sin(h); };
+  const Z = sledi(primer('zadek-50'), 6), T70 = sledi(primer('t-trk-70'), 6), LB = sledi(primer('bok-27'), 6), zO = Z.L.map(l => slike(l, 60)), tO = slike(T70.L[1], 60), lO = LB.L.map(l => slike(l, 60));
+  check('nagib: kar sunki dajo enemu, vzamejo drugemu', Z.A[0].stkX < -3 && Math.hypot(Z.A[0].m.mass * Z.A[0].stkX + Z.A[1].m.mass * Z.A[1].stkX, Z.A[0].m.mass * Z.A[0].stkZ + Z.A[1].m.mass * Z.A[1].stkZ) < 40, `${Z.A.map(c => c.stkX.toFixed(2)).join(' in ')} m/s`);
+  check('nagib: trk od zadaj, zadetemu gre nos gor, tistemu, ki zadene, dol', vrh(zO[1], 1) > 1 && vrh(zO[0], 1) < -1, zO.map(o => vrh(o, 1).toFixed(1)).join(' in ') + '°');
+  check('nagib: trk v bok, streha gre proti tistemu, ki zadene (karoserija zaostane za sunkom)', Math.abs(vrh(tO, 0)) > 1 && vrh(tO, 0) * bok(T70.L[1]) < 0 && lO.every((o, k) => vrh(o, 0) * bok(LB.L[k]) < 0), [tO, ...lO].map(o => vrh(o, 0).toFixed(1)).join(', ') + '°');
+  const vse = T.CASES.filter(cs => cs.grp !== 'gneca').flatMap(cs => sledi(cs, 6).L), meja = (sw) => vse.every(l => slike(l, 60, sw).every(x => Math.abs(x[0]) <= S.NR * 57.31 * sw && Math.abs(x[1]) <= S.NP * 57.31 * sw));
+  check('nagib: v vseh primerih v mejah karoserije, tudi pri mehkem tovornjaku', meja(1) && meja(1.6));
+  { const l = Z.L[1], k = slike(l, 60), do1 = k.slice(66).every(x => Math.abs(x[1]) < 0.1 * vrh(k, 1)); check('nagib: karoserija se umiri v približno sekundi', do1, k.filter((_, i) => i % 6 === 5).slice(0, 14).map(x => x[1].toFixed(1)).join(' ')); }
+  { const v = [30, 60, 120].map(hz => [vrh(slike(Z.L[1], hz), 1), vrh(slike(T70.L[1], hz), 0)]), ok = [0, 1].every(j => v.every(x => Math.abs(x[j] / v[2][j] - 1) < 0.15)); check('nagib: enak pri 30, 60 in 120 slikah na sekundo', ok, v.map(x => x.map(y => y.toFixed(2)).join('/')).join(', ') + '°'); }
+  const nic = (A) => A.every(c => c.stkX === undefined && c.stkZ === undefined), Rc = T.rig(C, 'cs'), D = ['zadek-50', 'bok-27'].map(primer);
+  check('nagib: Klasična, načini 1–5 in sunek v enem koraku ga nimajo', D.every(cs => nic(sledi(cs, 6, Rc, 0.5).A) && [1, 2, 3, 4, 5].every(cv => nic(sledi(cs, cv, R, 0.5).A)) && nic(zStk(C, 0, () => sledi(cs, 6, R, 0.5).A)))); }
+
+// ---- avto med drugim avtom in ograjo: cela dirka na ravnini z ograjo (core.js kPins in kMir; tabela: node tools/trki/pripet.js)
+{ const O = require('../tools/trki/pripet.js'), Ro = O.rig(C, 'nova'), mer = (n) => O.measure(C, Ro, O.CASES.find(c => c.n === n), 6), cm = (L, f) => L.map(x => f(x).toFixed(0)).join(' ');
+  const imena = ['pritisk-100', 'pritisk-60', 'trije-ob-steni', 'tovornjak-ob-steni', 'nos-v-steno-60', 'bok-ob-steni-70'], Q = imena.map(mer), L = Q.slice(0, 4), L0 = zStk(C, 0, () => imena.slice(0, 4).map(mer));
+  check('ob ograji: nihče ne gre skoznjo, energija brez plina ne zraste, številke končne', Q.every(x => x.hit && !x.nan && x.og < 1 && (x.eng || x.E < 100.1)), 'največ ' + Math.max(...Q.map(x => x.og)).toFixed(1) + ' cm');
+  check('ob ograji: pritisnjena avta sta čez zmečkano pločevino drug v drugem do 7 cm (s sunki več kot dvakrat toliko), na koncu nič', L.every((x, i) => x.vr <= 7 && x.vrE < 1 && L0[i].vr > 2 * x.vr), `${cm(L0, x => x.vr)} -> ${cm(L, x => x.vr)} cm`);
+  check('ob ograji: stisnjeni avto ne niha (največ 2 obrata vrtenja nad 15 °/s), v enem koraku ga ne prestavi za več kot 3 cm', Q.every(x => x.obr <= 2 && x.skok <= 3), `${cm(Q, x => x.obr)}; ${Q.map(x => x.skok.toFixed(1)).join(' ')} cm`); }
+
+const failed = checks.filter(c => !c).length;
+console.log(`\n${checks.length - failed}/${checks.length} ok`);
+process.exit(failed ? 1 : 0);

@@ -6,6 +6,7 @@
 //   node tests/champ.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -20,7 +21,7 @@ check('points per place: 25 18 15 12 10 8 6 4 2 1, then 0', pts.join(' ') === '2
 // an older championship's 12 (kept before there were 19) the first 12 of them
 const CH_AI = 19, keys = C.champKeys(CH_AI);
 Math.random = seeded(5);
-const race = new C.Race(new C.Track(C.TRACKS.find(d => d.id === 'jezero')), { numAI: CH_AI, playerGrid: 12, laps: 1, playerModel: C.MODELS[0], seed: 3, champ: true });
+const race = new C.Race(new C.Track(C.TRACKS.find(d => d.id === PROGA)), { numAI: CH_AI, playerGrid: 12, laps: 1, playerModel: C.MODELS[0], seed: 3, champ: true });
 const ai = race.cars.filter(c => !c.isPlayer);
 check('drivers: the player and 19 AI drivers, all different; an older championship\'s 12 the first of them', keys.length === 20 && new Set(keys).size === 20 && keys[0] === C.PLAYER_KEY && C.champKeys(12).every((k, i) => keys[i] === k), keys.join(', '));
 check("drivers: the race's AI drivers are the championship's (same names, cars and colours)", ai.every((c, k) => c.name === keys[k + 1] && c.m === C.aiDriver(k).model && c.color === C.aiDriver(k).color),
@@ -60,11 +61,15 @@ check('drivers: the names before the nicknames (DRIVER_OLD, 100, all different) 
     C.CHAMPS.map(s => `${s.id}: ${s.tracks.join(' ')}`).join(' | '));
   // a description that counts its tracks counts the rounds the game drives (frozen tracks left out, unless the whole series is frozen)
   const NUM = [['Dve', 'Two'], ['Tri', 'Three'], ['Štiri', 'Four'], ['Pet', 'Five'], ['Šest', 'Six'], ['Sedem', 'Seven'], ['Osem', 'Eight']];
-  const driven = (s) => s.tracks.filter(t => { const d = C.TRACKS.find(x => x.id === t); return !(d.test || d.pending); }).length || s.tracks.length;
+  const driven = (s) => s.tracks.filter(t => { const d = C.TRACKS.find(x => x.id === t); return !(d.test || d.pending || d.izbris); }).length || s.tracks.length;
   const miscounted = C.CHAMPS.filter(s => NUM.some(([sl, en], i) => (s.desc.startsWith(sl + ' ') && i + 2 !== driven(s)) || (s.en.desc.startsWith(en + ' ') && i + 2 !== driven(s))));
   check('series: a description that names a count names the number of rounds driven', !miscounted.length, miscounted.map(s => `${s.id}: ${driven(s)}`).join(' | '));
+  const off = C.CHAMPS.flatMap(s => s.tracks.filter(t => C.IZBRIS.includes(t)).map(t => s.id + ': ' + t));
+  check('series: no round on a track about to be deleted', !off.length, off.join(', '));
+  const cup = (id) => (C.CHAMPS.find(s => s.id === id) || { tracks: [] }).tracks.join(' ');   // (uporabnik 29. 12. 2026, vprašanje 811 → A)
+  check('series: Domači pokal and Kratke proge on the real tracks the user chose', cup('domaci') === 'sosnova kildare silkeborg' && cup('superstars') === 'pembrey kagerod silkeborg monaco', cup('domaci') + ' | ' + cup('superstars'));
   const all = C.CHAMPS.find(s => s.id === 'veliko');
-  check('series: the big championship has every circuit', !!all && all.tracks.length === C.TRACKS.filter(circuit).length, all && all.tracks.join(' '));
+  check('series: the big championship has every circuit but those about to be deleted', !!all && all.tracks.length === C.TRACKS.filter(d => circuit(d) && !d.izbris).length, all && all.tracks.join(' '));
 }
 
 // 5. a whole championship ("Domači pokal", three races of the game's length, its 19 AI, the player on autopilot from 12th on the grid)

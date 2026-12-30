@@ -55,6 +55,7 @@ const ROWS = [
   ['pikes suho', 'pikes', {}, 0, null, null],
   ['pikes dež', 'pikes', { rain: 1 }, 0, [0.65, 0.70], 'pikes suho'],
   ['pikes zima', 'pikes', { winter: true }, 0, [0.70, 0.70], 'pikes suho'],
+  ['pikes zima + dež', 'pikes', { winter: true, rain: 1 }, 0, [0.65 * 0.70, 0.70 * 0.70], 'pikes suho'],
   ['katu suho (makadam)', 'katu', {}, 5, null, null],
   ['katu dež (makadam)', 'katu', { rain: 1 }, 5, [0.65, 0.70], 'katu suho (makadam)'],
   ['katu zima (makadam s snegom)', 'katu', { winter: true }, 5, [0.45, 0.45], 'katu suho (makadam)'],

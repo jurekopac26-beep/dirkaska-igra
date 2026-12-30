@@ -3206,3 +3206,263 @@ Kamera za avtom, vožnja Klasična, trki Realistično, videz škode »Podrobne«
 | `bok-sokol.jpg` | tekmec se 1,5 s naslanja v bok, 120 km/h | 119/120 km/h na obeh; razlike namenoma ni |
 
 Slike so narejene na `61288191`. Poznejša popravka (točka 5) veljata samo za počasen dotik, za voznika, ki do 60 km/h zavije stran od ograje, in za beg pred policijo; nobena slika ne kaže ničesar od tega.
+
+## Trki M5 (29. 12. 2026): avto v avto je mehek stik
+
+Veja `trki/avto-avto-2912`, osnova M4 (`cbb68c80e`). Uporabnik 29. 12.: »avtomobili se nenaravno odbijajo, ko se zaletim v njih«, vožnja Nova, trki Realistična. Trk avta z avtom je na `main` (`63aa27716`) in v M4 do zadnje številke enak, zato je »prej« v tem razdelku oboje.
+
+### Kaj je bilo narobe
+
+Deset dotikov z uporabnikovega posnetka in deset drugih primerov ponovi `tools/trki/posnetek.js` (brez brskalnika, vsak z osmih mest znotraj koraka). Odboj po normali je bil že prej majhen (0–0,11, samo pri počasnem porivanju 0,26). Nenaravno je bilo drugo, vse iz istega vzroka: ves sunek dotika je padel v enem koraku (1/120 s) in v eni točki.
+
+- Avta sta se po sunku ločila, volan in gume so ju spet stisnili, sledil je nov sunek: do 55 ločenih sunkov v enem bočnem dotiku.
+- Vsak sunek je avto zavrtel, naslednji ga je zavrtel nazaj: do 20 obratov smeri v enem dotiku, vidno do 290 °/s.
+- Vsak sunek je gumam vzel oprijem, zato se je avto po lahkem dotiku vrtel naprej (do 174 °/s).
+
+### Kako je zdaj (`js/trki/stik.js`, `kSoft` v `js/core.js`)
+
+- **Pločevina se mečka.** Približevanje pojema 50 m/s² in dodatno po hitrosti; sunek se razlije čez 0,08–0,15 s. Globina po strani: nos do 0,7 m, zadek 0,3–0,55 m, bok do 0,38 m, trši modeli (mizni avti, kombiji, nad 3 t) 0,3 m, oba avta skupaj največ 1,1 m (v 1. stopnji 0,6 m). Rešitev je točna, zato izid ni odvisen od tega, kje v koraku je dotik.
+- **Skoraj brez odboja.** Pločevina vrne 22 % hitrosti pri najrahlejšem dotiku in 3 % pri močnem trku, v štirih korakih in nikoli več, kot je je bilo prej porabljene: energija ne zraste.
+- **Naslonjena avta.** Po udarcu se avta držita skupaj, drsita s trenjem ali se porivata; stik ima dve točki na koncih skupnega dela stranic, zato bok ob boku ne niha. Prekrivanje, ki ni zmečkana pločevina, se izravna počasi (0,6 m/s); zmečkani del ostane in ne nosi več, zato avta ostaneta zagozdena (glej »2. stopnja«).
+- **Oprijem in nos.** Gume izgubijo oprijem enkrat na udarec in sproti s sunkom. Nos lahkega dotika sam ne zasuka; po močnem se obrne tja, kamor avto res pelje.
+- **Nagib karoserije** (samo slika): udarjeni od zadaj dvigne nos, tisti, ki je zadel, ga pobesi, udarjeni v bok nagne streho proti tistemu, ki ga je zadel (do 3,4°); v 1 s se umiri.
+- **Poškodba** nastane enkrat na udarec, na mestu dotika, z vso hitrostjo udarca.
+
+Stikalo za primerjavo: `KV.real.stk` (1 mehki stik, 0 sunek v enem koraku).
+
+### Meritve
+
+Vrednosti prej → zdaj. Približevanje: ob dotiku, po 0,1 s in po 0,3 s, minus je narazen. Vrtenje: vidna smer avta, kot jo pokaže posnetek z 20 slikami na sekundo.
+
+| primer | približevanje, km/h | ločenih sunkov | največ v enem koraku | vrtenje igralca, °/s | vrtenje drugega, °/s |
+|---|---|---|---|---|---|
+| od zadaj/bočno 20 km/h | 20, 7, 4 → 20, 8, −1 | 49 → 5 | 55 → 23 % | −76..31 → −56..21 | −98..71 → −78..38 |
+| bočno 19 | 19, 4, 2 → 19, 5, 0 | 30 → 4 | 49 → 22 % | −117..24 → −15..8 | −54..63 → −38..5 |
+| nos v zadek, 89 v 45 | 44, −1, −1 → 44, −4, −4 | 1 → 1 | 100 → 36 % | −50..14 → −12..6 | −50..30 → −25..22 |
+| bok ob bok pri 130/95 | 27, 7, 2 → 27, 9, 1 | 10 → 3 | 51 → 18 % | −129..26 → −61..11 | −43..34 → −52..30 |
+| bočno 31 | 31, −3, 2 → 31, 10, 0 | 34 → 5 | 45 → 24 % | −193..72 → −52..9 | −120..163 → −35..39 |
+| bočno 27 | 27, 16, 8 → 27, 13, 0 | 43 → 6 | 70 → 30 % | −112..40 → −18..11 | −123..44 → −144..14 |
+| nos v zadek/bok, 69 v 43 | 37, 10, 7 → 37, 11, 6 | 3 → 2 | 100 → 36 % | −100..128 → −36..21 | −42..291 → −42..239 |
+| lahek dotik 11 | 11, 3, 0 → 11, 3, 0 | 7 → 3 | 50 → 21 % | −58..9 → −28..5 | −19..37 → −12..1 |
+| dolgo drgnjenje 12 | 12, 2, 0 → 12, 2, 0 | 55 → 4 | 43 → 27 % | −72..19 → −10..10 | −33..56 → −13..−3 |
+| dotik 21 | 21, 3, 1 → 21, 8, 0 | 32 → 5 | 48 → 21 % | −87..58 → −41..3 | −101..118 → −22..22 |
+
+| drug primer | prej | zdaj |
+|---|---|---|
+| porivanje od zadaj, 65 v 60 km/h | odboj 0,26, dva sunka | odboj 0,10, 2 s v dotiku brez prekinitve, razlika hitrosti 0 |
+| čelno, 60 + 60 | v enem koraku, 5 km/h narazen | 0,10 s, 4 km/h narazen, zmečka se do 92 cm (oba skupaj) |
+| T-trk, 70 v stoječega | trije sunki v 8 ms | zagozdita se (54 cm), ostaneta zagozdena in skupaj zdrsneta |
+| T-trk, 70 v avto, ki pelje 50 | po 0,3 s 32 km/h narazen, vrtenje do 346 °/s | po 0,3 s še skupaj, vrtenje do 191 °/s |
+| od zadaj v cisterno (5,3 t), 60 v 20 | 0,03 s, avto se vrti do 47 °/s | 0,12 s, brez vrtenja; hitrost 42 proti 1,2 km/h |
+| dirkalnik (0,8 t) z boka ob tovornjak (5,3 t) | 8 sunkov, vrtenje −111..69 °/s | 3 sunki, −29..20 °/s; hitrost 10 proti 1,5 km/h |
+| od zadaj v priklopnik, 80 v 40 | 93–98 % v enem koraku, avto do 142 °/s, z zamikom 231 | 31–32 %, avto 0 °/s, z zamikom 33 |
+| gneča petih in treh avtov, največje vrtenje | 89 in 10 °/s | 23 in 21 °/s |
+
+Povprečje vidnega vrtenja v desetih dotikih s posnetka: 125 → 72 °/s. Vrtilna hitrost po lahkem dotiku je do 21 °/s. Med dotikom je v prvem primeru višja: udarec v zadnji del boka drugi avto v 0,2 s zasuka za 8°, z enim gladkim sunkom (do 78 °/s). Igralčev nos se pol sekunde pozneje obrne nazaj z do 56 °/s, ker voznik volan vrne v smer ceste (samo volan brez dotika naredi 41 °/s). Energija ni nikoli nad začetno. Zasuk po močnejšem udarcu z boka ostane, ker ga zahtevata ročica in vztrajnostni moment: v sedmem primeru je počasnejši (do 291 → 239 °/s), a skupaj večji (47 → 56°).
+
+**Naključni pari** (`node tools/trki/posnetek.js --pari 1500`: kateri koli model brez priklopnika s 20–180 km/h v katerega koli drugega, pod katerim koli kotom; 896 dotikov, približevanje do 287 km/h), prej → zdaj: vidno vrtenje v sredini 224 → 102 °/s (v devetih desetinah do 423 → 214, največ 725 → 395), odboj največ 0,39 → 0,19 (pri trkih, ki so bolj naravnost kot mimo), v enem koraku v sredini 94 → 39 % sunka, ločenih sunkov v 99 % do 25 → 8. Lahki dotiki (`--lahki`, 613): vrtenje v sredini 50 → 25 °/s (v devetih desetinah do 171 → 71), sunkov v devetih desetinah do 20 → 5. Energija ni nikoli nad začetno. Škatli avtov sta zdaj globlje druga v drugi, ker se pločevina mečka in zmečkana ostane: pri najhujših trkih do 117 cm (na M4 20), po 1,6 s v devetih desetinah do 2 cm; več samo tam, kjer sta avta zagozdena. Čez zmečkano pločevino sta druga v drugi v sredini 16 cm (med mečkanjem), na koncu v devetih desetinah 0.
+
+Dirka (Nova, M4 → M5):
+
+- **Start z 22 avti** (Spa, 4 semena, 15 s): dotikov 68 → 40, nad 3 m/s 18,5 → 10,5, škoda skupaj 7,6 → 5,6 %; zasukov in obstalih avtov ni ne prej ne zdaj. Dirka s 13 avti (Koli, 2 semeni): vsi na cilju, zmagovalec 95,16 → 95,28 s.
+- **Kot na posnetku** (Pikes, 8 enakih avtov, igralec se tekmecem namenoma zaletava; 6 semen po 80 s, brez dotikov ob zidu): dva obrata smeri vrtenja ali več med samim dotikom je imelo 18 od 94 avtov, zdaj 3 od 70. Vidno vrtenje pri močnih dotikih (nad 45 km/h) ima mediano 229 → 135 in največ 633 → 243 °/s, pri lahkih (10–25 km/h) je v devetih desetinah primerov do 207 → 82 °/s. Vmes je tudi zavijanje igralca in tekmecev. Škoda igralca v 80 s: 55 → 42 %.
+- **Vzdržljivost** (10 prog, 92 ur vožnje vseh avtov): do uničenja v povprečju modelov 118 → 113 trkov, vsi trki skupaj 106 → 97, škoda na uro vožnje 0,40 → 0,35. Odločitev »~100 trkov« drži, umeritev (`HITS`) je nespremenjena.
+- **Dolgo porivanje** (3 s, `tools/trki/potiskanje.js`): v zadnji del boka pri 60 km/h in 8 m/s zasuk 60 → 39°, pri 6 m/s 27 → 40°; v sredino boka pri 100 km/h 11–13 → 7–11°. Avti se ob tem vrtijo počasneje (v zadnji del boka pri 100 km/h in 6 m/s: 88 → 57 °/s).
+- **Odločitev `699-trki-vogal`** (8 m/s v zadnji vogal) drži: 29–32° pri 100–250 km/h, 35° pri 80, 39° pri 60.
+- **Čas procesorja** na korak: štart z 22 avti enak (okoli 0,9 ms), najhujši primer (osem avtov, porinjenih drug v drugega) 1,4 → 1,7 ms, ker dotik traja dlje.
+
+### Kaj ostane enako
+
+- Vožnja brez dotika: 56 od 56 prizorov do bita (`tools/trki/brez-dotika.mjs --proti <M4>`).
+- Iskre in zvok prvega dotika so enako močni kot prej; ponovljenih je manj, ker ni ponovljenih sunkov. Hitro drgnjenje (130 ob 95 km/h) se še iskri.
+- Klasična in različice trkov 1–5 do bita, tudi pri priklopnikih; stran brez `js/trki/stik.js` tudi.
+- Dirka prek spleta ohrani stari stik (`js/trki/splet.js`: en sunek na dotik, enak na obeh straneh).
+- Promet (`_hitVeh`) in beg pred policijo (`crashCollide`) imata svoj trk; ta je tak kot prej.
+
+### 2. stopnja: vidna škoda, zagozditev, značilni trki
+
+Meritve: enaka avta `sovadirka`, vožnja Nova, trki Realistična, nastavitev »Podrobnosti poškodb: Podrobne« (privzeta). Slike 1. stopnje so bile po pomoti posnete s »Preproste«, zato je bila pločevina na njih gladka in blisk velik.
+
+**Zmečkana pločevina ostane zmečkana.** V 1. stopnji se je prekrivanje po trku izravnalo (0,6 m/s): nos je zdrsnil iz boka, narisani karoseriji pa sta bili po eni sekundi skoraj meter narazen, čeprav sta se avta v igri dotikala. Zdaj si avto zapomni, kje in kako globoko je zmečkan (`kRec` v `js/core.js`, največ 16 mest, popravilo jih pobriše). Zmečkan kos ne nosi več, zato avta ostaneta zagozdena, dokler ju kaj ne loči. Ista globina gre v risbo nosu (`xCrush` v `js/render.js`). Dirkalniki, motorji in priklopniki tega zapisa nimajo, prav tako ne lahki dotiki (do 3,5 m/s) in drgnjenje bok ob bok. Pri »Preproste« je vse kot v 1. stopnji (`TX.zk` 0).
+
+Presledek (−) ali prekrivanje (+) **narisanih** karoserij v cm:
+
+| čas | v bok pri 70 km/h, 1. stopnja | zdaj | od zadaj 90 v 45, zdaj | bok ob bok 130, zdaj |
+|---|---|---|---|---|
+| 0,1 s | −44 | **−3** | −8 | 9 |
+| 0,3 s | −59 | **−4** | −32 | −24 |
+| 0,6 s | −75 | **−5** | −61 | narazen |
+| 1,0 s | −93 | **−4** | −96 | narazen |
+
+Pri drugih hitrostih (v bok s 40, 100 in 130 km/h; čelno 60 v 60 naravnost in z zamikom 0,85 m) je največje prekrivanje narisanih karoserij 2 cm (v bok s 130), sicer je med njima vedno vrzel.
+
+**Dolgo porivanje v zadnji del boka** (60 km/h, približevanje 6 m/s; 27 → 40°) je smiselno. Prvi udarec (povprečno 25 kN ali 2,8 g v desetinki sekunde) avto zasuka za 30° in gume ga ujamejo. Nato se zasukani avto spet prime in zapelje pred nos porivajočega, ki v preizkusu ves čas drži plin in volan vanj: drugi pravi udarec doda 9°. En sam udarec da 30° (na M4 27°). Pri 8 m/s je zasuk zdaj manjši (60 → 39°), pri 80–160 km/h je razlika do 6°. Vse je v mejah odločitve `699-trki-vogal` (C).
+
+**Veriga, stoječi avto, razlika v masi** (M4 → zdaj; »korak« je največja sprememba hitrosti v 1/120 s):
+
+| trk | hitrosti po trku (km/h) | korak (km/h) | drugo |
+|---|---|---|---|
+| 90 v dva stoječa (1 m narazen) | 27/27/28 → 27/27/27 | 47 → 18 | brez zasuka; škoda 5,8/8,1/2,3 → 5,2/7,4/2,2 % |
+| 60 v dva stoječa | 19/20/21 → 20/20/20 | 33 → 9 | škoda 3,3/4,6/1,3 → 3,2/4,5/1,3 % |
+| 120 v tri pri 60 (po 3 m) | 67 vsi → 67 vsi | 33 → 11 | dotiki ob 0, 0,37 in 0,97 s |
+| 90 v tri stoječe, 35 % zamika | 25/25/13/14 → 21/21/20/21 | | vrtenje do 229 → 57 °/s, zasuk do 15 → 4° |
+| 50 v stoječega | 22/27 → 23/27 | 28 → 10 | škoda 2,5 % na obeh |
+| 100 v stoječega | 47/52 → 47/51 | 52 → 18 | škoda 5,9 % na obeh |
+| lahek v težkega stoječega, 60 | 1/6 → 2/6 | 59 → 23 | lahki 4,8 %, težki 0,6 % |
+| cisterna v avto, 60 | 56/56 → 56/56 | 56 → 17 | avto 6,2 %, cisterna 0,3 % |
+
+**Avto med drugim avtom in ograjo.** Mehki stik med trkom pusti avta nekaj časa drug v drugem, ograja pa stisnjeni avto sproti vrača na cesto. Zato sta bila po več korakov drug v drugem, ne da bi bila pločevina zmečkana, stisnjeni pa je v enem koraku zanihal za 2–3°. Zdaj zunanji avto prevzame toliko premika, kolikor ga je ograja vrnila (`kPin`, po ograji v `kPins`), in odgovor ograje na avto, ki se nanjo naslanja, ne velja več za nov udarec (`kMir`, meja `W_OPR` 0,2 rad/s). Merilo je nov `tools/trki/pripet.js`: devet prizorov na ravnini z ograjo, vsak s štirih mest v koraku, vpisan je najslabši (M4 → zdaj):
+
+| prizor | drug v drugem poleg zmečkanega, največ/na koncu (cm) | vrtenje stisnjenega (°/s) | obrati vrtenja | škoda (%) |
+|---|---|---|---|---|
+| ob ograji, zunanji zavija vanj, 100 km/h | 11/0 → 2/0 | 13 → 12 | 0 → 0 | 0 |
+| isto, poln volan, 60 km/h | 29/0 → 5/0 | 32 → 27 | 4 → 0 | 0,1/0,2 → 0 |
+| trije drug ob drugem | 18/0 → 4/0 | 21 → 16 | 1 → 0 | 0 |
+| v bok stoječega ob ograji, 70 km/h | 10/2 → 11/0 | 7 → 12 | 0 → 0 | 5,5/9,7 → 5,7/8,4 |
+| isto, 130 km/h | 17/2 → 19/0 | 20 → 16 | 0 → 0 | 12,6/22,8 → 14,3/22,5 |
+| od zadaj v avto z nosom pri ograji, 60 km/h | 17/2 → 9/0 | 80 → 6 | 1 → 0 | 4,4/7,3 → 4,8/7,0 |
+| 80 v avto, ki je pred tem s 50 zadel ograjo | 5/0 → 7/0 | 94 → 128 | 1 → 0 | 3,1/5,6 → 4,6/4,7 |
+| počasno porivanje avta z nosom pri ograji | 5/0 → 2/0 | 50 → 52 | 0 → 0 | 0,9/1,0 → 0,9/0,9 |
+| tovornjak pritiska avto ob ograjo | 28/0 → 3/0 | 32 → 22 | 2 → 2 | 1,0/0 → 0,5/0,6 |
+
+Skozi ograjo ne gre nihče, energija ne zraste, hitrosti po trku so enake. Prosti pari (20 primerov iz `posnetek.js`) so do zadnje številke enaki kot brez tega popravka.
+
+**Kako se igralec izvleče.** Vzvratno iz vseh petih zagozdenih trkov (v bok s 70 km/h: v 4,5 s 14 m stran, 29 km/h). S polnim plinom naprej pri naletu odpeljeta skupaj, pri čelnem drugega rine nazaj; stoječega avta v bok ne premakne, ker njegove štiri gume držijo toliko, kolikor da pogon.
+
+**Viseči in odpadli deli.** Po enem samem trku ne obvisi in ne odpade noben kos, ne zdaj ne na M4 (20 primerov). Škoda predela je po čelnem trku 60 v 60 km/h 0,12, v bok s 70 km/h 0,07; odbijač obvisi pri 0,30, pokrov pri 0,47, maska in zadek pa sploh šele, ko je avto 70 % poškodovan (odločitev uporabnika 14. 12., `docs/igra.md`, »Luči in maska«). Zato tu ni nič spremenjeno. Nad 70 % se viseči pokrov, odprta vrata in odpadli kosi ujemajo z globljo zmečkanino. Popravljene so samo iskre ob odtrganem kosu (`kitBits`): prej svetle krogle do 0,7 m, zdaj drobne črtice kot pri udarcu (`tearSparks`; samo Nova in Realistična).
+
+**Tekmec po trku** (vozi ga igra; Spa, 8 m/s v zadnji vogal pri 212 km/h): zdrsne za okoli 30°, odvzame plin, v sekundi drsenje ujame, zaniha 5° na drugo stran in pelje naprej (212 → 201 km/h). Pri 4 m/s se zasuka za 8–11° in pelje naprej. To je že bilo dobro in ni spremenjeno.
+
+**Dvig in prevračanje.** Pri stiku avto–avto se noben avto ne dvigne in ne prevrne (20 prizorov, 16.560 korakov: višina ves čas 0), torej ni poskakovanja. Prevračanje je samo v »Razbijanje · nov način« (privzeto izklopljeno), tam po verjetnosti. Prevračanje po geometriji in energiji bi odločalo dirke, zato je samo predlog za uporabnika.
+
+**Iskre in drobci** (`js/render.js`: `knockPal`, `carSparks`, `carBits`, `wallSparks`; samo vožnja Nova in različica Realistična). Prej je trk ob 0,1 s prekrila bela krogla iz velikih svetlih krogov. Zdaj: do 10 tankih isker na avto (pike 0,13–0,18 m, 0,18–0,35 s), ki letijo z avtoma iz obeh koncev stika, več pri hitrejšem drsenju; en snop na udarec, pri drgnjenju le posamezne; do 8 nizkih oblačkov prahu; luske laka v barvi avta in drobci stekla obležijo na cesti 2–3,5 s. Ob jekleni in betonski ograji so iskre enako drobne. Črne plastike ni (odločitev 23. 12.). Delcev na par avtov je manj: v bok 70 km/h 178 → 143, od zadaj 90 v 45 184 → 136, bok ob bok 130 km/h 298 → 108, dotik pri 11 km/h 60 → 22.
+
+**Zvok udarca** (`js/sfx.js`: `carKnock`, `dTouch`; samo vožnja Nova in različica Realistična). Prej: en kratek šum, enak za vse trke. Zdaj je zvok sestavljen (udarec mase, pok pločevine, gubanje, plastika) in odvisen od sile, mase in snovi: jeklena ograja pozvanja (0,56–0,60 s), beton je suh (0,36 s), drevo zamolklo (0,25–0,30 s), tovornjak nižji. Drgnjenje ob avto ali ograjo je zvezen zvok, odvisen od hitrosti drsenja. Slišijo se tudi udarci tekmecev v bližini (tišje). Glasnost je skoraj enaka kot prej:
+
+| Hitrost udarca | vrh prej → zdaj | glasnost v 0,3 s | trajanje |
+|---|---|---|---|
+| 3 m/s | 0,20 → 0,24 | −31,8 → −32,3 dB | 0,10 → 0,08 s |
+| 6 m/s | 0,43 → 0,36 | −25,1 → −24,6 dB | 0,10 → 0,36 s |
+| 12 m/s | 0,88 → 0,76 | −18,1 → −17,0 dB | 0,15 → 0,37 s |
+| 33 m/s | 0,87 → 0,75 | −18,1 → −16,4 dB | 0,16 → 0,45 s |
+
+**Vzdržljivost** (`umeri.js`, vožnja Nova; koliko udarcev avto povprečno zdrži, cilj 104 ± 10). Seme 5: M4 106 → 1. stopnja 97 → 2. stopnja 95; seme 6: 95 → 86 → 85. Povprečje 101 → 91 → 90, malo pod spodnjim robom (94). Pri istem semenu (6) je škoda na trk enaka (10,0 % → 10,0 %), v enem trku pa je zdaj manj ponovljenih udarcev (1,48 → 1,30): avto zdrži enako število trkov in manj štetih udarcev. Tabela `HITS` je nespremenjena; na končni kodi 3. stopnje se izmeri znova (štiri semena in kontrolno) in po potrebi umeri samo Nova.
+
+**Hitrost**: prvotna tabela je bila izmerjena v Klasični, ki mehkega stika nima, zato je ne velja upoštevati. Meritve v Novi so v naslednjem razdelku.
+
+### Popravek 2. stopnje: kup avtov
+
+Neodvisen pregled kode `a452601f7` je našel hudo napako: v koloni, gneči in verižnem trku so avti zlezli drug v drugega in tako ostali (na M4 ne). Merjeno je potrjeno in popravljeno (`1e0b18594`, veja `trki/m5-stopnja2-2912`).
+
+**Vzroki in popravki** (vse v `kSoft`, `js/core.js`, in `js/trki/stik.js`; samo Nova z realističnimi trki):
+
+1. Vsak par se reši enkrat na korak, v koloni pa je potisk soseda par za njim spet stisnil. Zdaj gre potisk v istem koraku naprej čez avte, ki se že naslanjajo na porinjenega (`kVe`, `kVm`, `kVer`).
+2. Pri močnih trkih sta nosili samo krajišči skupnega roba, vmes je avto lahko prišel globlje. Zdaj se preveri še sredina (`kMid`).
+3. Tik ob robu vtisnjenega pasu ni bilo upora: vtis zdaj ostane cel še 15 cm čez rob in se konča pri 65 cm (prej naravnost do nič pri 50 cm).
+4. V kupu (kadar se eden od para dotika še koga, `STK.kup`) se loči, koliko je vtisnil par sam in koliko je dobil od drugih; to drugo se razpusti. Med dvema avtoma ostane vse kot prej.
+
+**Kup na ozkem** (`tools/trki/kup.js`, 4 semena po 4 s, cesta 8 m med ograjama). Globlje od 10 cm / globlje od 20 cm / največ; šteje, kar je od obeh avtov še ostalo (brez zmečkane pločevine):
+
+| Prizor | M4 | 2. stopnja `a452601f7` | popravek |
+|---|---|---|---|
+| 5 avtov na ozkem | 0 / 0 s / 7 cm | 1,9 / 0 s / 13 cm | 0 / 0 s / 8 cm |
+| 8 avtov na ozkem | 0 / 0 s / 8 cm | 8,0 / 3,3 s / 55 cm | 0 / 0 s / 10 cm |
+| 8 avtov na ozkem, plin | 0 / 0 s / 5 cm | 4,9 / 3,0 s / 24 cm | 0 / 0 s / 10 cm |
+| kolona 8 | 0 / 0 s / 4 cm | 11,3 / 2,2 s / 30 cm | 0 / 0 s / 4 cm |
+| kolona 8, ki zavira | 0 / 0 s / 7 cm | 14,4 / 14,0 s / 82 cm | 0 / 0 s / 2 cm |
+| gneča 12 | 0 / 0 s / 9 cm | 8,6 / 6,6 s / 67 cm | 0 / 0 s / 8 cm |
+
+Tresenja je manj kot na M4 (korakov s sunkom nad 1 m/s po 1,5 s: M4 169, zdaj 15).
+
+**20 dirk po 45 s** (20 prog, 12 do 20 avtov, med njimi formula, LM in trije tovornjaki):
+
+| | M4 | 2. stopnja `a452601f7` | popravek |
+|---|---|---|---|
+| dotiki / sunki nad 3 m/s | 602 / 587 | 547 / 486 | 575 / 521 |
+| največji sunek | 33,7 m/s | 37,2 m/s | 38,4 m/s |
+| zasuk nad 3 rad/s / zavrtitve / reševanja | 47 / 2 / 6 | 63 / 0 / 4 | 61 / 0 / 2 |
+| preskoki hitrosti vrtenja nosu | 879 | 290 | 280 |
+| globlje od 10 cm / od 20 cm, skupaj | 0,1 / 0 s | 36,1 / 18,1 s | 9,9 / 2,8 s |
+| največ / na koncu dirke | 10 / 2 cm | 70 / 0 cm | 50 / 0 cm |
+| najbolj poškodovan avto | 87 % | 85 % | 78 % |
+
+Ostanek 9,9 s (v 900 s dirk) je med samim trkom ali tik po njem, na koncu ni prekrit noben par. Največ: formula v Detroitu (1,7 s, 50 cm; formula in LM pločevine po zasnovi ne mečkata) in Kotor (1,8 s, 29 cm).
+
+**10 dirk z 20 avti po 90 s** (pari, ki so globlje od 12 cm več kot 1 s brez prekinitve):
+
+| | M4 | 2. stopnja | popravek |
+|---|---|---|---|
+| brez zmečkane pločevine | 0 | 1 par (najdlje 2,0 s, največ 57 cm) | 0 (najdlje 0,2 s, največ 16 cm) |
+| cela avta, zmečkana pločevina šteje | 0 | 12 parov (5,4 s, 74 cm) | 4 pari (3,8 s, 39 cm) |
+
+Pri celih avtih je zadnja vrstica pričakovana: nos ostane v vdrtini, dokler se avta ne ločita (zagozditev iz 2. stopnje); na sliki je tam zmečkana pločevina.
+
+**Hitrost v Novi.** Korak fizike v kupu (Node, najkrajši čas koraka cele dirke): 8 na ozkem 44 → 63 µs, kolona 8 44 → 51 µs, gneča 12 70 → 95 µs. V igri (Chromium, telefonski pogled 844 × 390, »Podrobne«, gneča 12, `obremenitev-trk.mjs --phys nova`), M4 → zdaj, mediana in 95. percentil:
+
+| | korak | sličica |
+|---|---|---|
+| prve 0,5 s | 1250 → 1400 µs, 2350 → 2600 µs | 6,7 → 6,9 ms, 26,0 → 27,8 ms |
+| pozneje (0,5 do 6 s) | 900 → 800 µs, 1550 → 1250 µs | 3,9 → 3,5 ms, 9,2 → 5,3 ms |
+
+V trenutku trka je korak za okoli desetino daljši, pozneje krajši. Klicev risanja je največ 196 (M4 202), oglišč 508 tisoč (M4 483; izmeril pregledovalec).
+
+**Še iz pregleda:**
+
+- Zvok: po ponovni gradnji zvočnega sistema (`rebuild`) je ostal star seznam dotikov, zato je bil dotik nem ali je drsanje igralo brez dotika. Popravljeno, preveri `tests/browser/zvok-trka.test.mjs`.
+- Formula in LM sta ob trku še metala stare rumene krogce in kroglo bliska; ne več.
+- **Namerno**: pri »Podrobnosti poškodb: Preproste« (`TX.zk` 0) in pri izklopljeni škodi se pločevina ne vtisne, ker je na sliki ne bi bilo videti in bi avta ostala drug v drugem. Zato se izid trka po tej nastavitvi razlikuje. Velja samo za krajevno dirko v Novi z Realističnimi trki; v Klasični in pri »Kot zdaj« ostane ključ prazen (`testOf` v `js/game.js`, brskalniški test `nova`). Posnetek nastavitev nosi s seboj (`tx`), `tools/lestvica-preveri.mjs` jo zdaj pozna.
+- **Vprašanje za uporabnika, ni napaka v računu**: po T-trku s polnim plinom ne prideš naprej, ker nos ostane v boku. 140 trkov v stoječi avto (40 do 90 km/h, kot 55 do 125°, zadetek do 0,35 dolžine od sredine), 5 s plina: več kot 20 m naprej pride M4 v 55, zdaj v 29 primerih, srednja pot 7,8 in 2,5 m. Razlika je pri zadetku mimo sredine; v sredini boka je obstal že M4 (52 od 60, zdaj 58 od 60). Vzvratna vožnja avta loči vedno, prav tako odpeljan zadeti avto.
+- Dve meji v `tests/mehki-stik.test.js` sta širši: hitrost 0,3 s po dotiku samo pri `zadek-bok-41` do 12 km/h (27 malo spremenjenih ponovitev: M4 3 do 19, 2. stopnja 1 do 11, zdaj 2 do 12), prekrivanje na koncu samo pri koloni do 6 cm (toliko ima M4).
+
+### Ostane odprto
+
+- Pri bočnih dotikih je odboj 0 (cilj pri lahkih 0,1–0,25), ker avta ostaneta naslonjena; pri naletu in porivanju je 0,08–0,10.
+- Dolgo porivanje v zadnji del boka pri 60 km/h in 6 m/s avto zasuka bolj kot prej (27 → 40°). Pregledano v 2. stopnji: je smiselno, ni popravljeno (razlaga tam).
+- Če voznik po bočnem dotiku še zavija v drugega, se avta za hip ločita in spet dotakneta (`bočno 31` po 0,8 s, `bočno 19` po 1,3 s); nos se ob tem obrne za 3–5° v desetinki sekunde.
+- Mehkega stika še ni v dirki prek spleta, s prometom, v begu pred policijo in v Klasični (O-23-4). V ponovitvi posnetka ni nagiba karoserije ob trku.
+- Po treh bočnih dotikih ostane 2–6 cm prekrivanja, dokler avta ne gresta narazen; na slikah ni vidno.
+
+### Testi
+
+- **Nov `tests/kup-avtov.test.js`** (16 preverjanj, okoli 8 s): 5 in 8 avtov na ozkem, kolona 8 (tudi med zaviranjem) in gneča 12, vsak s tremi semeni; primerja s stikom iz M4 (`stk: 0`): čas nad 10 in 20 cm, največja globina, prekrivanje na koncu, tresenje, ograja. Na `a452601f7` pade 12 od 16.
+- **Nov `tests/mehki-stik.test.js`** (okoli 16 s): vsi primeri iz `tools/trki/posnetek.js`, vsak z osmih mest znotraj koraka, in šest prizorov ob ograji iz `tools/trki/pripet.js`. Meje: odboj do 0,25 pri lahkih in do 0,1 pri močnih trkih, energija nikoli ne zraste, stik vsaj 0,08 s, največ en viden obrat smeri vrtenja (nad 20 °/s, prvih 0,6 s), vrtilna hitrost po lahkem dotiku pod 30 °/s, prekrivanje čez zmečkano pločevino med mečkanjem do 30 cm in na koncu do 3 cm, po T-trku pri 70 km/h ostaneta avta zagozdena (vsaj 40 cm), ena poškodba na udarec. Poleg tega mase, gneča, porivanje, priklopniki, nagib karoserije, 153 dotikov naključnih parov, ponovljivost in vrstni red avtov. Klasična in različice 1–5 morajo biti do bita kot brez modula. Kontrole s stikalom `stk: 0` pokažejo, da test stari sunek ujame.
+- **Dopolnjeni:** `bocni-dotik`, `potiskanje` in `trki` preverijo v Novi oba stika, mehkega in sunek v enem koraku (tega ima še splet); `shards` pozna nov test (po squash-združitvi M4 je ta vrstica za `js/core.js` edini spor; velja vrstica s te veje). Meje za sunek v enem koraku so iste kot prej. Mehki stik ima pri `potiskanje` svoje: v zadnji del boka največ 45° in največ 20° več kot sam udarec, sredi boka stik brez prekinitve; pri `trki` velja zanj ista zgornja meja vrtenja.
+- **Pognano na veji** (Node): vseh 88 povezanih testov brez brskalnika in 12 drugih; pade samo primerjava z referenco v `trki` (odtis spodaj), `golden` (kot v M4) in dve vrstici v `odpadli-deli` (Spa, enako že v M4; na poskusni združitvi s svežo M4 je zelen). V brskalniku 14 testov, vsi zeleni: `camshake`, `crash`, `crash-2`, `dotik`, `haptics`, `maketa-delov`, `nova`, `online-trk`, `poskodbe`, `poskodbe2`, `repair`, `replay`, `sled-zapah`, `stik`; ostali so za CI.
+- **Pognano na 2. stopnji** (`63d912585`): v Node 89 povezanih testov; padeta samo ista dva odtisa kot prej (`knock/pit-nova/real` v `trki`, dve vrstici v `odpadli-deli`). V brskalniku 24 testov (med njimi `poskodbe`, `poskodbe2`, `crash`, `crash-2`, `replay`, `online-trk`, `zvok-trka`); padeta `sound` (1 od 20) in `zvok-izklopljen`, oba enako že brez sprememb zvoka. `brez-dotika.mjs --proti <M4>`: 56 od 56 prizorov do bita.
+
+### Goldni
+
+Osvežen ni noben odtis. V `tests/golden/trki.json` se spremeni samo `knock/pit-nova/real` (na M4 so vsi enaki referenci). `sim` (560 voženj `cs`): vse vožnje so do zadnje števke enake kot na M4 (preverjeno na 1. in na 2. stopnji, `63d912585`, ter na popravku, `1e0b18594`: 560 od 560); od reference jih na tej veji odstopa 455, ker je bil golden za M4 osvežen pozneje (`86b1f0c9c`). Na poskusni združitvi s svežo M4 (`b2764e19d`) je referenci enakih 549 od 567; drugačne so samo Monaco (7), Kildare (7) in Bikernieki (4). Njihove reference so prišle z `main` brez fizike M4 in se ne ujemajo že na sami M4, zato jih mora osvežiti M4.
+
+### Slike pred in po
+
+Spa, dva enaka avta (`sovadirka`; modri je igralec), vožnja Nova, trki Realistična, kamera rahlo od zgoraj samo za sliko; po dotiku brez plina in volana. Vsak trak ima sličice ob dotiku in po 0,1, 0,3, 0,6 in 1,0 s, zgoraj prej, spodaj zdaj; pod sličico sta hitrosti in zasuk od dotika. Mapa `slike/trki-avto-avto-2912/` na veji `slike/trki-avto-avto-2912` (`6cd918b41`). Vse slike so posnete s privzeto nastavitvijo »Podrobnosti poškodb: Podrobne« (prvi trakovi 1. stopnje so bili pomotoma s »Preproste« in so zamenjani); prej = M4 (`cbb68c80e`), zdaj = `63d912585`.
+
+| slika | kaj kaže | +0,30 s prej → zdaj (modri, beli) |
+|---|---|---|
+| `1-od-zadaj-90-v-45.jpg` | od zadaj, 90 v 45 km/h | 65/67 → 64/68 km/h; zasuk 4° in 4° → 1° in 0° |
+| `2-bok-ob-bok-130.jpg` | bok ob bok, 130 in 95 km/h | 120/98 → 116/101 km/h; zasuk 14° in 6° → 10° in 8°, avta ostaneta ob sebi |
+| `3-v-bok-70.jpg` | v bok stoječega avta, 70 km/h | 27/27 km/h na obeh; nos je zdaj 37 cm v pločevini, avta zdrsneta skupaj |
+
+Pari od blizu (levo prej, desno zdaj):
+
+| slika | trenutek | kaj naj se vidi |
+|---|---|---|
+| `par-1-v-bok-70.jpg` | 0,3 s | vdrt bok in zmečkan nos, avta zagozdena, brez prekrivanja |
+| `par-2-od-zadaj-90-v-45.jpg` | 0,3 s | udrtina na nosu in zadku, privzdignjen pokrov |
+| `par-3-celno-60-in-60.jpg` | 0,6 s | oba nosova zmečkana drug ob drugem |
+| `par-4-v-bok-100-iskre.jpg` | 0,1 s | drobne iskre in prah namesto bele krogle |
+| `par-5-bok-ob-bok-130.jpg` | 0,1 s | iskre samo na mestu drgnjenja |
+| `par-6-veriga-70.jpg` | 0,3 s | trije avti v verigi, zmečkani na obeh stikih |
+| `par-7-prava-kamera-celno-60.jpg` | 0,3 s | prava kamera za avtom: avta ostaneta skupaj, nosova zmečkana |
+| `par-8-prava-kamera-v-bok-70.jpg` | 0,3 s | prava kamera za avtom: nos v boku, brez rumenih krogov |
+
+Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 sta iz prave kamere `chase` pri razdalji »blizu«. Pri privzeti razdalji »srednje« je avto na telefonu majhen: vidi se predvsem gibanje, iskre in prah, zmečkanina komaj.
+
+### Predaja (29. 12.)
+
+1. Koda 1. stopnje `466aa9e66`, 2. stopnje `63d912585`, popravek 2. stopnje `1e0b18594` (veja `trki/m5-stopnja2-2912`, združena tudi v `trki/avto-avto-2912`); slike na veji `slike/trki-avto-avto-2912`.
+2. Narejeno: mehki stik avto–avto, škoda v obeh avtih na mestu stika, drobne iskre in prah, zvok po moči in vrsti, avto med ograjo in drugim avtom, kolona in gneča brez lezenja drug v drugega.
+3. Naslednje (3. stopnja): mehki stik ob ograji in deblu, deli na cesti, gume, tresljaj kamere, 20 dirk, umerjanje vzdržljivosti v Novi.
+4. Odprto za uporabnika: videz in zvok sta potrjena (vprašanje 812 → A). Ali sme odbijač viseti že po enem zelo močnem trku (zdaj šele pri 70 % škode, odločitev 14. 12.); ali naj se avto po trku sme prevrniti (zdaj samo »Razbijanje · nov način«); ali naj po T-trku s polnim plinom avto lažje odrine zadetega (zdaj se zagozdi, loči ga vzvratna).
+5. Pred `main`: združitev s svežim `main` po M4 (#2418), golden, odločitev uporabnika.

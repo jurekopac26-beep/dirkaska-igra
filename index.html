@@ -115,7 +115,6 @@
     <div id="h-ttsp"></div>
     <div id="pk-cer" aria-live="polite"></div><!-- Pikes Peak: the summit ceremony -->
   </div>
-  <div id="pk-fly" aria-hidden="true"><small>PRELET PROGE</small><b></b><span></span><em>Tapni ali pritisni tipko za preskok</em></div><!-- Pikes Peak, Katu-Jaryk: the course flyover's captions -->
 
   <!-- ============ TOUCH CONTROLS ============ -->
   <div id="touch" class="m-buttons off">
@@ -270,7 +269,6 @@
         <div class="row"><span class="rlbl">Časovna tabela</span><div class="seg" data-set="tower"><button data-v="0">Izklop</button><button data-v="1">Zgoraj</button><button data-v="2">Ob zemljevidu</button></div></div>
         <div class="row" title="Idealna linija na cesti pred avtom: zeleno plin, rumeno ovinek, rdeče zaviranje"><span class="rlbl">Idealna linija</span><div class="seg" data-set="line"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Duh najboljše vožnje</span><div class="seg" data-set="ghost"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
-        <div class="row"><span class="rlbl">Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)</span><div class="seg" data-set="pkFly"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Komentator (angleščina)</span><div class="seg" data-set="comm"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div><button class="mini" data-act="comm-test">&#9654; Preizkusi glas</button><span id="comm-voice" class="vinfo"></span></div>
         <div class="row"><span class="rlbl">Sovoznik</span><div class="seg" data-set="codrv"><button data-v="0">Izklop</button><button data-v="2">Napis</button><button data-v="1">Glas in napis</button></div></div>
         <div class="row" title="Kako se avto odzove ob trku z drugim avtom, ograjo ali predmetom ob progi. Realistično (privzeto): kot pravi trk. Kot zdaj: trki, kot so bili do zdaj (različica Simulacija). Velja takoj; izbereš lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno Kot zdaj. Starejše različice (Arkadna, Mehka, Kaskaderska, Stara) so v Preizkusu (Trki med avti)"><span class="rlbl">Trki</span><div class="seg nw" data-set="crV"><button data-v="5">Realistično</button><button data-v="0">Kot zdaj</button></div></div>
@@ -302,8 +300,6 @@
         <div class="row" title="Drobni detajli tvojega avta in avta v garaži (znaki, kljuke, letvice, reže med paneli, okrogle gume); pri razbijanju gosta karoserija samo za tvoj avto (Normalni) ali za vse avte (Visoki). Visoki je za računalnik, Normalni za telefon."><span class="rlbl">Detajli avtov</span><div class="seg" data-set="carDet"><button data-v="normal">Normalni</button><button data-v="high">Visoki</button></div></div>
         <div class="row"><span class="rlbl">Sence</span><div class="seg" data-set="shadows"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Varčevanje z baterijo</span><div class="seg" data-set="saver"><button data-v="off">Izklop</button><button data-v="auto">Samodejno</button><button data-v="on">Vklop</button></div></div>
-        <div class="row"><span class="rlbl">Uvod pred dirko (globus in helikopter)</span><div class="seg" data-set="intro"><button data-v="0">Polni</button><button data-v="1">Kratki</button><button data-v="2">Brez</button></div></div>
-        <div class="row"><span class="rlbl">Glasba v uvodu</span><div class="seg" data-set="music"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Zvok</span><div class="seg" data-set="sound"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Zvoki okolja</span><div class="seg" data-set="amb"><button data-v="0">Izklop</button><button data-v="0.5">Tiho</button><button data-v="1">Normalno</button><button data-v="2">Glasno</button></div></div>
         <div class="row" title="Osnovno: kratki sunki ob trkih in pristankih, v boksih le postanek, izpust in VOZIŠ TI!. Vse: v boksih še vsak trenutek dela mehanikov ter pot v bokse in iz njih."><span class="rlbl">Vibracija</span><div class="seg" data-set="vibrate"><button data-v="0">Izklop</button><button data-v="1">Osnovno</button><button data-v="2">Vse</button></div></div>
@@ -1074,6 +1070,7 @@
 <script src="js/trki/celo.js"></script>
 <script src="js/trki/drsenje.js"></script>
 <script src="js/trki/potisk.js"></script>
+<script src="js/trki/stik.js"></script>
 <script src="js/trki/pristanek-nova.js"></script>
 <script src="js/trki/splet.js"></script>
 <script src="js/tramvaj.js"></script>
@@ -1480,8 +1477,6 @@
 <script src="js/menu-data.js"></script>
 <script src="js/routes.js"></script>
 <script src="js/geo.js"></script>
-<script src="js/journey.js"></script>
-<script src="js/intro-data.js"></script>
 <script src="js/menu-car.js"></script>
 <script src="js/menu-tabla.js"></script>
 <script src="js/menu-izbor.js"></script>
@@ -1534,7 +1529,6 @@
 <script src="js/missions/m40.js"></script>
 <script src="js/missions/m45.js"></script>
 <script src="js/zabava.js"></script>
-<script src="js/zabava/cilji.js"></script>
 <script src="js/zabava/elim.js"></script>
 <script src="js/zabava/spomin.js"></script>
 <script src="js/zabava/trener.js"></script>

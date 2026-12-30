@@ -8,7 +8,7 @@
 //   node tests/browser/online4.test.mjs
 import net from 'node:net';
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const { PeerServer } = require('peer');
@@ -49,8 +49,8 @@ try {
   T.check('a fifth finds the room full', /Ta soba je polna/.test(full), full);
   await X.ctx.close(); X = null;
 
-  // 3. the race: 1 lap of the Jezero Ring, everyone on autopilot in real time
-  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
+  // 3. the race: 1 lap of the test circuit, everyone on autopilot in real time
+  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = PROGA; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
   for (const p of pages) await p.evaluate(() => { window.__game.autoDrive = true; });
   await A.page.evaluate(() => window.__game.onAction('net-go'));
   await Promise.all(pages.map(p => until(p, () => { const g = window.__game; return !!(g.race && g.net && g.net.race); }, null, 90000)));

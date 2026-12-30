@@ -280,11 +280,11 @@
   "jsMs": 1.58
  },
  "riohondo": {
-  "calls": 188,
-  "maxCalls": 252,
-  "kverts": 383,
-  "maxKverts": 505,
-  "jsMs": 1.75
+  "calls": 161,
+  "maxCalls": 228,
+  "kverts": 295,
+  "maxKverts": 400,
+  "jsMs": 4.41
  },
  "hakone": {
   "calls": 166,

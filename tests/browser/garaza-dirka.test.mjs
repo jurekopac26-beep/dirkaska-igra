@@ -3,12 +3,12 @@
 //  1. the garage (garaza.html, its real profile: the career's, off) paints the car blue, fits the springs (vzmeti 16), its number 42: kept
 //     in the career's garage (tdgp-career, garage.cars), the career still off
 //  2. the garage opened again from the game with another colour in its address (the settings' red): its own paint kept, not overwritten
-//  3. the game's race on Jezero: the car blue, the springs on it (5 cm lower), number 42
+//  3. the game's race on the test circuit: the car blue, the springs on it (5 cm lower), number 42
 //  4. the run from the police on Vršič: the same car;  5. mission 06 in the JELEN GT: the JELEN GT from the garage (its paint, part, number)
 //  6. an old career with a retired car (B385): what the garage kept of it (paint, parts, stripes, number, wear, damage) is its heir's, in the
 //     garage and in the game (the garage never opened too), in the garage's own profiles too; the second opening changes nothing
 //   node tests/browser/garaza-dirka.test.mjs [dirka|dedici]   (1-5 or 6 alone; none: both)
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-dirka'), DEL = process.argv[2] || '';
 const srv = await serve();
@@ -46,7 +46,7 @@ try {
   // 3. the race: the garage's car
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   const r = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num, menu: g.S.color }; });
   T.check('the race with the career off: the car in the garage\'s paint (blue), not the settings\' red', r.id === 'levs' && r.color === 0x1c5fd6, JSON.stringify({ id: r.id, color: (r.color >>> 0).toString(16) }));
   T.check('the race with the career off: the garage\'s part on the car (the springs 5 cm lower), its number', r.deli && r.deli.vzmeti === 16 && r.low === 0.05 && r.num === 42, JSON.stringify({ deli: r.deli, low: r.low, num: r.num }));
@@ -102,7 +102,7 @@ try {
   const g6 = await page.evaluate(() => { const c = window.__game.career; return JSON.parse(JSON.stringify({ g: c.garage.cars, rent: c.rent, cars: c.cars })); });
   T.check('the game alone, the garage never opened: the heir has it all, no old id left, the rented car its heir', isOld(g6.g.ris) && g6.g.ris.deli.vzmeti === 16 && !('vortex' in g6.g) && g6.rent.id === 'merjasec' && g6.cars.includes('ris'), JSON.stringify(g6));
   await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'ris'); });
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, w: Core.wreckOf(P) }; });   // (not P.dents: used up as they are drawn)
   T.check('its race: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));
   // the heir raced before the garage was opened (its entry only what the race makes: B432), a broken save's keys among the old car's parts

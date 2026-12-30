@@ -16,13 +16,15 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { RAVNA, ravnina } = require('./lib/proga.js');   // the test circuit with a long straight, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore(), TS = C.TRKI_SPLET;
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 Math.random = seeded(21);
-const T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));
+const T = new C.Track(C.TRACKS.find(d => d.id === RAVNA));
+const S0 = ravnina(T) + 10;   // (avta sta postavljena na njeno najdaljšo ravnino)
 const GAME = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 
 // netPlace, kot ga ima js/game.js; brezZamika: brez vrstice c11 (zamik za jedro trka), za primerjavo Simulacije
@@ -52,7 +54,7 @@ function tek(o) {
     return { ime: 'p' + me, drugi: 'p' + it, race, P: race.player, F: race.remote, buf: [], zadnjiSt: -1e9, odlocil: 0, sprejel: 0, dvojnik: 0, zavrnil: 0, poslal: 0, potrdil: 0, cel: 1, sunek: 0, udarci: [], deli: [] }; };   // (cel: najmanjši delež sunka in hitrosti iz sporočila, ki je šel v vrsto; sunek: vsota vzetih, N s; udarci: [ms, N s])
   const A = telefon(1, 2), B = telefon(2, 1), oba = [A, B]; A.race.start(); B.race.start();
   for (let k = 0; k < 8 / DT && (A.P.locked || B.P.locked); k++) { A.race.step(DT); B.race.step(DT); }
-  const i0 = T.idx(60), put = (c, s, dir, sp) => { const i = T.idx(60 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
+  const i0 = T.idx(S0), put = (c, s, dir, sp) => { const i = T.idx(S0 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
   put(A.P, o.sc.a[0], o.sc.a[1], o.sc.a[2] / 3.6); put(B.P, o.sc.b[0], o.sc.b[1], o.sc.b[2] / 3.6);
   const zica = [], stat = { poslano: 0, izgubljeno: 0 };
   const poslji = (od, m, now) => {

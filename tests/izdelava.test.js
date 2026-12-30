@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const I = require('../js/izdelava.js');
+const { SKRITA } = require('./lib/proga.js');   // (a frozen test track)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const SOON = ['stavrovouni', 'elcastano'];   // (started tracks being finished, the rules of 13. 12.: on main once their PR is in)
@@ -21,7 +22,7 @@ const AHEAD = ['zurich'];
 check('none on a frozen track (but those rated ahead)', frozen.every(id => AHEAD.includes(id)), frozen.join(' '));
 const odd = Object.entries(P).filter(([, v]) => !(Number.isInteger(v) && v >= 0 && v <= 100));
 check('a whole per cent, 0 to 100', !odd.length, JSON.stringify(odd));
-check('Pikes Peak 90, a track not rated: none (a dash in the row)', I.of('pikes') === 90 && I.of('jezero') === null && I.of('nope') === null);
+check('Pikes Peak 90, a track not rated: none (a dash in the row)', I.of('pikes') === 90 && I.of(SKRITA) === null && I.of('nope') === null);
 // the cars (the user, 14. 12. 2026): each a model of the game (js/core.js, js/cars/), each once, a whole per cent; KOLIBRI 90, a car not rated: none
 const cids = [...blk('CARS').matchAll(/^\s*\d+: '([^']*)'/gm)].flatMap(m => m[1].split(/\s+/)).filter(Boolean), C = I.cars();
 const models = new Set([fs.readFileSync(path.join(__dirname, '..', 'js', 'core.js'), 'utf8'), ...fs.readdirSync(path.join(__dirname, '..', 'js', 'cars')).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'cars', f), 'utf8'))].flatMap(t => [...t.matchAll(/\bid: *'([a-z0-9_]+)', *name: *'/g)].map(m => m[1])));

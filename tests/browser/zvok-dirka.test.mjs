@@ -3,15 +3,15 @@
 // taken by another app or the speech, a resume refused before the first tap) is resumed from the race's frames, without a tap; while the
 // race is paused it stays as it is (the pause's silence), and it runs again with the race.
 //   node tests/browser/zvok-dirka.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('the race\'s sound resumes by itself');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'jezero', sound: 1 }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: PROGA, sound: 1 }, { width: 844, height: 390 });
   await page.evaluate(() => Sfx.resume());
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   await page.evaluate(() => { window.__game.autoDrive = true; });
   const st = () => page.evaluate(() => ({ state: Sfx.audio() && Sfx.audio().state, phase: window.__game.phase }));
   const wait = (ms) => page.waitForTimeout(ms);
