@@ -843,7 +843,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // Razbijanje · nov način: the switches of its physics (Core), all off online
   const xPhys = (net) => net ? { net: 1 } : { roll: +S.xRoll, bump: +S.xBump, ai: +S.xAi, glass: 1 };   // (glass: the broken glass on the road, Race._glassStep: always laid in a local race (P5); it takes grip only with damage Vklop; net: a race with a friend, Core XR.net: no steering pull after a knock, a barrier dents the knocked corner alone)
   const testOf = (net) => { if (net) return NET_KV && mp && mp.race && mp.race.cv === 6 ? { cv: 6 } : {}; const L = (k) => TEST_LV[k][+S[k]];   // (Preizkus: the rivals and the knocks; Trki med avti: the version, cv 1-6 as Core's KV_IDS (crV + 1), the rows of Preizkus over its numbers (Core leaves them out with Stara); online nothing of this menu, where all phones must drive the same: the default, or the race's own Realistična, the host's choice sent to all, NET_KV)
-    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, pull: +S.pullAll ? null : 0, tf: +S.crTf || null }; };
+    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, pull: +S.pullAll ? null : 0, tf: +S.crTf || null, zk: S.phys === 'nova' && +S.crV === CR_REAL && !(+S.dmgDet && +S.damage > 0) ? 0 : null }; };   // (zk 0: Realistično in Nova with the damage drawn Preproste: no crushed metal between two cars, the bodies stop at each other; anything else sets nothing)
   function applySettings() {
     renderSettings();
     Render.cam.userZoom = +S.zoom;
@@ -4279,6 +4279,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!jmp.n) return ''; let h = tr('Najdaljši skok {0} m', Math.round(jmp.best));
     if (J) h += tr(' · {0} {1} (tvoj rekord {2}, {3} {4} m)', esc(Lang.of(J, 'name')), jmp.rec ? Math.round(jmp.rec) + ' m' : '–', R0.jumpRec ? Math.round(R0.jumpRec) + ' m' : '–', esc(J.by || tr('rekord')), J.m);
     return h + '.'; };
+  // what the knock sounds of (Sfx.crash, the new physics): what the car hit the hardest since the last one, a barrier's material, the
+  // heavier car's mass (the other one carries the same place of the contact)
+  const knHow = { c: null, k: '', mat: -1, m: 0 };
+  function knockHow(P) {
+    const w = P.hitWall, k = P.hitCar, d = (P.hitDebris || 0) * 0.6, H = knHow;
+    H.c = P; H.m = P.m.mass; H.mat = -1; H.k = w >= k && w >= d ? 'wall' : k >= d ? 'car' : 'deb';
+    if (H.k === 'wall') H.mat = Render.hitMat(P);
+    else if (H.k === 'car') for (const c of race.cars) if (c !== P && c.contactX === P.contactX && c.contactZ === P.contactZ) H.m = Math.max(H.m, c.m.mass);
+    return H;
+  }
   // Padec čez rob: the player's car falling as a body (Core fallBody, P.fall.b). Each hard knock on the way down (B.hn counts them, B.hv how
   // fast into the ground) is heard, felt and shaken as a hit into a wall of that speed is; the core keeps them out of hitWall, and the
   // commentator's lines about a wall are not theirs. The step it is on the road again its air ends with no landing: no landing's thump, no
@@ -4440,7 +4450,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     cev.wall = Math.max(cev.wall, P.hitWall); cev.car = Math.max(cev.car, P.hitCar);
     if (imp > 1.5 && fbT <= 0) {
       fbT = 0.16;
-      Sfx.crash(imp);
+      Sfx.crash(imp, P.phys === 'nova' ? knockHow(P) : null);
       if (imp > 3) { vibrate(Math.min(90, 20 + imp * 6)); Render.shake(Math.min(1.2, imp * (+S.xShake ? 0.14 : 0.08)), 'hit'); }
     }
     fallFb(P);   // (falling as a body: its knocks; back on the road: no landing after it)

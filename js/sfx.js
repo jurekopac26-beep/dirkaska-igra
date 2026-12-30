@@ -1074,6 +1074,12 @@ const Sfx = (function () {
   function probe(o) {
     if (o.pit) return pitProbe(o);   // (a pit sound: pitProbe)
     if (o.shot) { const b = ctx && dBuf(o.shot); return Promise.resolve(b ? b.getChannelData(0).slice() : null); }
+    if (o.knock) {   // (a knock's sound as it is mixed: o.knock [strength m/s, material or -1, the heavier car's mass, over debris])
+      if (!ctx) return Promise.resolve(null);
+      const [imp, mat, m, light] = o.knock, d = new Float32Array(Math.round(1.7 * DS_SR));
+      for (const q of knQs(imp, clamp(imp / 12, 0.08, 1), 0, m, mat, light).slice()) { const b = dBuf(q[0]).getChannelData(0); for (let i = 0; i < d.length; i++) { const x = i * q[3], j = Math.floor(x); if (j + 1 >= b.length) break; d[i] += Math.min(1, q[1]) * (b[j] + (b[j + 1] - b[j]) * (x - j)); } }
+      return Promise.resolve(d);
+    }
     const sr = o.sr || 44100, n = Math.round((o.dur || 0.5) * sr), OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.resolve(null);
     const ac = new OAC(1, n, sr), V = kitVoice(ac, ac.destination, 1, false, null);
@@ -1250,9 +1256,46 @@ const Sfx = (function () {
     yield* dNoise(R, d, 0, 4800, 0.7, 1, long ? 0.42 : 0.12, d.length, 40); yield* dNoise(R, d, 0, 2600, 1, 0.45, long ? 0.3 : 0.1, d.length, 40); yield* dPart(d, 0, 5200, 0.05, long ? 0.35 : 0.1);
     return yield* dOut(d);
   }
-  const D_MAKE = { glass: dGlass, wheel: dWheel, crunch: dCrunch, scrape: dScrapeBuf, fire: dFireBuf, bov: dBov, air0: (R) => dAir(R, false), air1: (R) => dAir(R, true), pop0: (R) => dPop(R, 0), pop1: (R) => dPop(R, 1), pop2: (R) => dPop(R, 2) };
+  // ---- a knock and a rub between cars, against a barrier or a tree (crash and dStep below; Realistična with the new physics only) ----
+  // the knock's body by its strength: 0 a light touch (plastic and a dull thud), 1 a knock (the sheet folding), 2 a heavy crash (the folds
+  // running on after the blow, glass, the shell's creak)
+  function* dKnock(R, n) {
+    const d = new Float32Array(Math.round([0.34, 0.75, 1.3][n] * DS_SR)), at = (s) => Math.round(s * DS_SR);
+    yield* dThump(d, 0, [165, 118, 84][n], [85, 56, 38][n], [0.34, 0.42, 0.5][n], [0.04, 0.08, 0.17][n], d.length);
+    yield* dNoise(R, d, 0, [380, 420, 360][n], 0.6, [0.9, 1, 1][n], [0.022, 0.045, 0.09][n], d.length, 4); yield* dNoise(R, d, 0, 1500, 0.5, [0.7, 1, 1.2][n], [0.01, 0.024, 0.055][n], d.length, 2);
+    for (let k = 0, m = [2, 7, 16][n]; k < m; k++) {   // the sheet folding: short bursts, closest together at the start, growing weaker
+      const u = (k + R()) / m, t = [0.06, 0.16, 0.36][n] * u * (0.4 + 0.6 * u); yield* dNoise(R, d, at(t), 500 + 1700 * R() * R(), 1.1, [0.6, 1, 1.15][n] * (1 - 0.7 * u) * (0.6 + 0.4 * R()), 0.006 + 0.014 * R(), at(0.12), 6);
+    }
+    for (let k = 0; k < 2 * n; k++) yield* dPanel(R, d, at((0.004 + 0.12 * R()) * n), 240 + 460 * R(), 0.2 + 0.12 * R(), k ? 'p' : 'm', 0);
+    for (let k = 0, m = [2, 6, 10][n]; k < m; k++) yield* dPart(d, at(0.004 + [0.05, 0.16, 0.4][n] * R()), 2200 + 3000 * R(), 0.2 * (0.4 + 0.6 * R()), 0.003 + 0.003 * R());   // plastic cracking
+    if (n === 2) {
+      for (let k = 0; k < 12; k++) yield* dPart(d, at(0.06 + 0.64 * R()), 3500 + 5000 * R(), 0.1 * (0.4 + 0.6 * R()), 0.008 + 0.016 * R());
+      yield* dNoise(R, d, at(0.45), 620, 7, 0.14, 0.25, at(0.8), at(0.09));
+    }
+    return yield* dOut(d);
+  }
+  function* dRail(R) {   // over it, a steel barrier: the beam ringing between its posts, their bolts and brackets rattling
+    const d = new Float32Array(DS_SR);
+    yield* dPanel(R, d, 0, 182, 0.5, 'm', 0.9); yield* dPanel(R, d, Math.round(0.012 * DS_SR), 268, 0.35, 'm', 0.7);
+    for (let k = 0; k < 8; k++) { const t = 0.03 + 0.5 * R(); yield* dNoise(R, d, Math.round(t * DS_SR), 900 + 1800 * R(), 2.5, 0.35 * (1 - t / 0.65), 0.006 + 0.008 * R(), 900, 2); }
+    return yield* dOut(d);
+  }
+  function* dWood(R) {   // over it, a tree or a timber wall: a hollow knock, the bark and the wood cracking
+    const d = new Float32Array(Math.round(0.5 * DS_SR));
+    for (const [f, a, tau] of [[210, 0.6, 0.06], [340, 0.4, 0.045], [520, 0.25, 0.03]]) yield* dPart(d, 0, f * (0.96 + 0.08 * R()), a, tau);
+    for (let k = 0; k < 5; k++) { const t = k ? 0.01 + 0.16 * R() : 0; yield* dNoise(R, d, Math.round(t * DS_SR), 1200 + 1400 * R(), 1.3, 0.7 * (1 - 3.5 * t), 0.004 + 0.006 * R(), 900, 1); }
+    return yield* dOut(d);
+  }
+  function dRubBuf(R) {   // two bodies sliding along each other: sheet and plastic scraping, catching and letting go (without a hub's squeal)
+    return dLoop(1.6, function* (d) {
+      const n = d.length;
+      for (const [f, q, a] of [[700, 0.9, 0.9], [1600, 1.2, 0.6], [3200, 1.5, 0.35]]) { const [b0, a1, a2] = bpf(f, q, DS_SR); yield* dRun({ d, R, b0, a1, a2, a, x1: 0, x2: 0, y1: 0, y2: 0, en: 0.8, eg: 0.8 }, kBand, 0, n, 1.2); }
+      for (let k = 0; k < 40; k++) yield* dNoise(R, d, Math.floor(R() * n), 900 + R() * 2200, 3, 0.25 + 0.35 * R(), 0.006, 400);
+    });
+  }
+  const D_MAKE = { kna0: (R) => dKnock(R, 0), kna1: (R) => dKnock(R, 0), knb0: (R) => dKnock(R, 1), knb1: (R) => dKnock(R, 1), knc0: (R) => dKnock(R, 2), knc1: (R) => dKnock(R, 2), knr: dRail, knw: dWood, rub: dRubBuf, glass: dGlass, wheel: dWheel, crunch: dCrunch, scrape: dScrapeBuf, fire: dFireBuf, bov: dBov, air0: (R) => dAir(R, false), air1: (R) => dAir(R, true), pop0: (R) => dPop(R, 0), pop1: (R) => dPop(R, 1), pop2: (R) => dPop(R, 2) };
   // the order prep makes them in (the exhaust's small ones first: a lift can come at once; then what breaks most often)
-  const D_ORDER = ['pop0', 'pop1', 'pop2', 'bov', 'air0', 'air1', 'clangp1', 'clangm1', 'glass', 'clangm2', 'clangp0', 'wheel', 'crunch', 'fire', 'scrape', 'clangm0', 'clangp2', 'clangc0', 'clangc1', 'clangc2'];
+  const D_ORDER = ['pop0', 'pop1', 'pop2', 'kna0', 'knb0', 'knc0', 'rub', 'knr', 'kna1', 'knb1', 'knc1', 'knw', 'bov', 'air0', 'air1', 'clangp1', 'clangm1', 'glass', 'clangm2', 'clangp0', 'wheel', 'crunch', 'fire', 'scrape', 'clangm0', 'clangp2', 'clangc0', 'clangc1', 'clangc2'];
   function dMake(name) {   // name's maker (clang<m|p|c><0..2>: a panel's, by material and size), its random numbers seeded by the name
     let h = 0x5fd1e7; for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 0x9e3779b1);
     const R = Core.rng(h >>> 0), m = /^clang([mpc])([0-2])$/.exec(name);
@@ -1342,10 +1385,11 @@ const Sfx = (function () {
   function dLoopVoice(name) {
     const b = dBuf(name); if (!b) return null;
     const s = ctx.createBufferSource(), g = ctx.createGain(), pn = mkPan(0); s.buffer = b; s.loop = true; s.playbackRate.value = 0.9 + 0.2 * KR(); g.gain.value = 0;
-    s.connect(g); g.connect(pn); pn.connect(bus);
+    let lp = null; if (name === 'rub') { lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; s.connect(lp); lp.connect(g); } else s.connect(g);
+    g.connect(pn); pn.connect(bus);
     let am = null, amg = null;
     if (name === 'scrape') { am = ctx.createOscillator(); am.type = 'sine'; am.frequency.value = 8; amg = ctx.createGain(); amg.gain.value = 0; am.connect(amg); amg.connect(g.gain); am.start(); }
-    s.start(ctx.currentTime, KR() * b.duration * 0.9); return { s, g, pn, am, amg, car: null, keep: false };
+    s.start(ctx.currentTime, KR() * b.duration * 0.9); return { s, g, pn, lp, am, amg, car: null, keep: false };
   }
   // the loops' pool: the loudest cars (C: [car, gain, pan, extra]) each keep their voice while they stay among them; the rest fall silent
   function dPool(V, C, name, apply) {
@@ -1355,6 +1399,47 @@ const Sfx = (function () {
     for (const e of C) if (!e[4]) { let j = V.findIndex(v => v && !v.keep); if (j < 0) j = V.indexOf(null); if (j < 0) continue; if (!V[j]) V[j] = dLoopVoice(name); if (!V[j]) continue; V[j].keep = true; V[j].car = e[0]; e[4] = V[j]; }
     for (const v of V) if (v && !v.keep && v.car) { set(v.g.gain, 0, 0.12); if (v.amg) set(v.amg.gain, 0, 0.1); v.car = null; }
     for (const e of C) if (e[4]) { set(e[4].g.gain, e[1], 0.1); if (e[4].pn.pan) set(e[4].pn.pan, e[2], 0.1); apply(e[4], e); }
+  }
+  // a knock's plays (Q's rows: [buffer, gain, pan, rate]): its body by the strength (imp, m/s; the two nearest mixed, equal power), lower
+  // for a heavy car, and what was hit over it (mat as Render.hitMat's: 0 a steel barrier, 1 a wall, 2 tyres, 3 straw, 4 timber or a
+  // tree; -1 none: a car); light: over debris
+  const K_TRIM = [1.1, 0.88, 0.84], knQ = [];
+  function knQs(imp, vol, pan, m, mat, light) {
+    const ab = Core.sstep(3, 6, imp), bc = Core.sstep(8, 13, imp), P2 = [1 - ab, ab * (1 - bc), bc];
+    const rate = clamp(Math.pow(1300 / clamp(num(m, 1300), 200, 60000), 0.12), 0.8, 1.1) * (light ? 1.35 : 1.05 - 0.15 * clamp((imp - 10) / 20, 0, 1)) * (0.95 + 0.1 * KR());
+    knQ.length = 0;
+    for (let n = 0; n < 3; n++) if (P2[n] > 0.02) knQ.push(['kn' + 'abc'[n] + (KR() < 0.5 ? 0 : 1), vol * K_TRIM[n] * Math.sqrt(P2[n]), pan, rate]);
+    if (mat === 0) knQ.push(['knr', vol * 0.5, pan, 0.92 + 0.16 * KR()]); else if (mat === 4) knQ.push(['knw', vol * 0.8, pan, 0.9 + 0.2 * KR()]);
+    return knQ;
+  }
+  const dRubV = [null, null], dRubC = [], dHitL = [];
+  let dHit = new WeakMap();   // (with times of the context: a new one starts from none, rebuild)
+  // the rivals' knocks near the player (quieter than its own, which is crash's, and at most three a frame) and what slides along
+  // another car or a barrier: the player and the nearest (fxCar, fxWall: what the car felt since the last frame, core.js; render.js
+  // clears them after this). A contact between two cars tells once (both carry its place)
+  function dTouch(race, P, cam, T) {
+    const G = dRubC, H = dHitL; G.length = H.length = 0;
+    if (Core.TX.cv !== 6 || !P || P.phys !== 'nova') return G;
+    const one = (c) => {
+      const w0 = c.fxWall || 0, k0 = c.fxCar || 0, f = Math.max(w0, k0); let h = dHit.get(c);
+      if (!h) { if (!(f > 0.01)) return; dHit.set(c, h = { f: 0, w: 0, k: 0, t: T }); }
+      // (held for a moment: a car leaning on something touches it every few steps, at 60 frames a second not in every frame)
+      const q = Math.exp((h.t - T) / 0.1), was = h.f, w = h.w = Math.max(w0, h.w * q), k = h.k = Math.max(k0, h.k * q);
+      h.f = Math.max(f, was * Math.exp((h.t - T) / 0.16) - 0.02); h.t = T;
+      if (!(Math.max(w, k) > 0.01)) return;
+      if (k > 0) for (const e of H) if (e[0].contactX === c.contactX && e[0].contactZ === c.contactZ && e[1] > 0) return;
+      const at = dWhere(c, P, cam, D_RL); if (!at) return;
+      H.push([c, k, w, f > 3 && f > was + 2 ? f : 0, at]);
+      const car = k > w, v = car ? 2 * k : c.speed, g = at[0] * (car ? 0.14 * Core.sstep(1, 14, v) : 0.18 * Core.sstep(1.5, 20, v) * (0.5 + 0.5 * Core.sstep(0.02, 0.2, w)));
+      if (g > 0.002) G.push([c, g, at[1], null, null, car ? -1 : typeof Render !== 'undefined' && Render.hitMat ? Render.hitMat(c) : 0, v]);
+    };
+    one(P); for (const c of race.cars) if (c !== P && c.phys === 'nova') one(c);
+    let n = 0; H.sort((a, b) => b[3] * b[4][0] - a[3] * a[4][0]);
+    for (const [c, k, w, f, at] of H) {
+      if (!f || c === P || n >= 3) continue; n++;
+      for (const q of knQs(f, clamp(f / 12, 0.08, 1) * 0.5 * at[0], at[1], c.m.mass, w > k && typeof Render !== 'undefined' && Render.hitMat ? Render.hitMat(c) : -1)) dPlay(q[0], q[1], q[2], q[3], 0);
+    }
+    return G;
   }
   function dStep(race, P) {
     const t = Number.isFinite(race.time) ? race.time : ctx.currentTime, cam = typeof Render !== 'undefined' ? Render.camera : null;
@@ -1388,6 +1473,8 @@ const Sfx = (function () {
       const W = c.wreck, cf = falls(c); let hard = 0, nl = 0; if (!cf) for (let k = 0; k < 4; k++) if (W.wl & (1 << k)) { nl++; const s = c.ws ? c.ws[k] : 0; if (s <= 1 || s === 4 || s >= 7) hard = 1; }
       G.push([c, w[0] * 0.18 * Core.sstep(1.5, 10, c.speed) * (cf ? 0.7 : hard ? 1 : 0.35) * (nl > 1 ? 1.25 : 1), w[1]]);   // (a falling body's bodywork over the slope's rock and earth: between a hub's on a road and on grass)
     }
+    const T = dTouch(race, P, cam, ctx.currentTime);   // (rubbing: duller between two cars and along tyres, bright along a steel barrier; faster, higher)
+    if (T.length || dRubV.some(v => v && v.car)) dPool(dRubV, T, 'rub', (v, e) => { set(v.lp.frequency, [4200, 3000, 500, 400, 1400][e[5]] || 1800, 0.05); set(v.s.playbackRate, 0.7 + 0.5 * clamp(e[6] / 35, 0, 1), 0.1); });
     if (G.length || dScrV.some(v => v && v.car)) dPool(dScrV, G, 'scrape', (v, e) => { const c = e[0], f = c.speed / (2 * Math.PI * (c.m.rw || 0.32)); set(v.am.frequency, clamp(f, 0.5, 60), 0.1); set(v.amg.gain, e[1] * 0.5, 0.1); set(v.s.playbackRate, 0.75 + 0.5 * clamp(c.speed / 35, 0, 1), 0.1); });
   }
 
@@ -1538,8 +1625,8 @@ const Sfx = (function () {
     const old = ctx; W.n++; W.t = 0; W.bad = 0;
     pitFreeAll(); waves = {};
     if (!create('playback')) { ctx = old; return; }
-    samba = atmo = kitPl = plM = null; kitAI.fill(null); dFireV.fill(null); dScrV.fill(null); dLive.length = 0;
-    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet();
+    samba = atmo = kitPl = plM = null; kitAI.fill(null); dFireV.fill(null); dScrV.fill(null); dRubV.fill(null); dLive.length = 0;
+    lastT = lastCrash = lastKnock = 0; duckOn = false; ear = null; prepQ = null; waveQ = []; prepRaces = new WeakSet(); dHit = new WeakMap();
     try { const p = old.close(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
     resume();
   }
@@ -1669,11 +1756,25 @@ const Sfx = (function () {
     atmoUpdate(race, player, pikes, cam);   // (Pikes Peak: wind, crowds, cowbells)
   }
 
-  function crash(imp) {
+  // the player's knock in the new physics (o: { c, k: 'car' | 'wall' | 'deb', mat, m }, game.js): the body by its strength, over it what was
+  // hit, a little from its side; dull against tyres and straw. Not one of dPlay's DS_MAX: the player's own is always heard
+  function carKnock(imp, vol, o, now) {
+    const cam = typeof Render !== 'undefined' ? Render.camera : null, wall = o.k === 'wall', x = wall ? o.c.wallX : o.c.contactX, z = wall ? o.c.wallZ : o.c.contactZ;
+    let pan = 0; if (cam && o.k !== 'deb' && Number.isFinite(x) && Number.isFinite(z)) { const e = cam.matrixWorld.elements; pan = clamp(((x - o.c.x) * e[0] + (z - o.c.z) * e[2]) * 0.2, -0.4, 0.4); }
+    const soft = wall && (o.mat === 2 || o.mat === 3); let out = bus, ok = false;
+    if (soft) { out = ctx.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = o.mat === 2 ? 420 : 300; out.connect(bus); }
+    for (const q of knQs(imp, vol, pan, o.m, wall ? o.mat : -1, o.k === 'deb')) {
+      const b = dBuf(q[0]); if (!b) continue;
+      const s = ctx.createBufferSource(), g = ctx.createGain(), pn = mkPan(q[2]); s.buffer = b; s.playbackRate.value = q[3]; g.gain.value = Math.min(1, q[1]); s.connect(g); g.connect(pn); pn.connect(out); s.start(now); ok = true;
+    }
+    return ok;
+  }
+  function crash(imp, how) {
     if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(imp)) return;
     const now = ctx.currentTime;
     if (now - lastCrash < 0.08) return; lastCrash = now;
     const vol = clamp(imp / 12, 0.08, 1);
+    if (how && Core.TX.cv === 6 && carKnock(imp, vol, how, now)) return;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = 0.5 + Math.random() * 0.3;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900 + vol * 1400;
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.75 * vol, now + 0.008); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18 + vol * 0.3);
@@ -1997,7 +2098,7 @@ const Sfx = (function () {
     if (typeof SfxFurka !== 'undefined') SfxFurka.silence();
     if (atmo) atmoOff(0.02);
     for (const V of [kitPl, ...kitAI]) if (V) kitOff(V, 0.02);   // (the fleet's: the engines with a preset, the fires and the hubs)
-    for (const v of [...dFireV, ...dScrV]) if (v) { set(v.g.gain, 0, 0.02); if (v.amg) set(v.amg.gain, 0, 0.02); v.car = null; }
+    for (const v of [...dFireV, ...dScrV, ...dRubV]) if (v) { set(v.g.gain, 0, 0.02); if (v.amg) set(v.amg.gain, 0, 0.02); v.car = null; }
     pitFreeAll();   // (the pits' loops: stopped, not left running muted)
     if (duck) { duckOn = false; set(duck.gain, 1, 0.05); }
   }
@@ -2005,7 +2106,7 @@ const Sfx = (function () {
   const levels = () => ctx ? { duck: +duck.gain.value.toFixed(3), samba: samba ? +samba.lev.toFixed(3) : 0, stands: stands.lev, standsGain: stands.out.gain.value, tunnel: tun.send.gain.value, standEcho: stEcho.send.gain.value, radio: radioV.out.gain.value, pk: atmo && atmo.x ? { ready: !atmo.gen && !atmo.x.gen, crunch: atmo.x.cr.map(c => +c.g.gain.value.toFixed(4)), slap: atmo.x.sG.gain.value, far: atmo.x.fG.gain.value, gust: atmo.x.wo.gain.value, wind: atmo.wo.gain.value, crowd: [atmo.cL.gain.value, atmo.cR.gain.value], cheer: atmo.p7.L.map(l => l.g.gain.value), cheerEv: [atmo.p7.nH, atmo.p7.nW] } : null,   // (tests: the crowd's and the tunnel's levels now,
     engine: plM && kitPl && kitPl.tg ? { kind: 'kit', preset: kitPl.kind, wave: 'custom', f: kitPl.tg.ff, gain: kitPl.tg.gain, lope: kitPl.tg.lope, lp: kitPl.tg.lp, fs: kitPl.tg.fs.slice(), boost: kitPl.tg.boost || 0, shots: Object.assign({}, kitPl.n) }
       : eng ? { kind: eng.kind, preset: eng.kind, f: eng.o.frequency.value, gain: eng.out.gain.value, fs: [eng.o, eng.pm, eng.tw].map(o => o.frequency.value).concat(eng.lp.frequency.value, eng.nb.frequency.value) } : null,   // Pikes Peak's sounds, the player's engine note: preset its
-    ai: aiSeen.map(a => a && { id: a[0], preset: a[1], dop: +a[2].toFixed(3), f: a[3] == null ? null : +a[3].toFixed(2) }), dest: Object.assign({ live: dLive.filter(t => t > ctx.currentTime).length, fire: dFireV.filter(v => v && v.car).length, scrape: dScrV.filter(v => v && v.car).length, last: dLast.slice() }, dN),   // engine type (ENG) / model.sndP.kind, a kit
+    ai: aiSeen.map(a => a && { id: a[0], preset: a[1], dop: +a[2].toFixed(3), f: a[3] == null ? null : +a[3].toFixed(2) }), dest: Object.assign({ live: dLive.filter(t => t > ctx.currentTime).length, fire: dFireV.filter(v => v && v.car).length, scrape: dScrV.filter(v => v && v.car).length, rub: dRubV.filter(v => v && v.car).length, last: dLast.slice() }, dN),   // engine type (ENG) / model.sndP.kind, a kit
     pit: Object.assign({}, pitN, { log: pitN.log.slice(), hose: +PT.hoseL.toFixed(4), lim: +PT.lim.toFixed(4), voices: [!!hoseV, !!limV] }),   // (voices: the hose's and the limiter's loops running)
     prep: { left: prepQ ? prepQ.length + waveQ.length : -1, slices: prepS.slices, ms: +prepS.ms.toFixed(1), max: +prepS.max.toFixed(2) } } : null;   // player's one-shots; ai: the three nearest rivals' (their Doppler factor; a preset's firing pitch, f); dest: what broke, heard; pit: the pit stop's sounds played (in order: [what, wheel or end, pitState, the stop's progress]) and the loops' levels; prep: what is still to be made ahead)
   // (tests: the engines as they sound now; a rival in a registered vehicle: its preset)
