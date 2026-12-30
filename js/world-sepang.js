@@ -1109,9 +1109,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
-      pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],
-      tyres: [[670, 712, -1], [724, 806, -1], [1548, 1646, -1], [1786, 1908, 1], [2530, 2618, -1], [3118, 3224, 1], [3936, 4090, -1], [4246, 4434, -1], [5260, 5372, 1]],   // (the tyre walls: where OpenStreetMap has one, barrier=wall + material=tyres, on the barriers' line here (670, 724, 1786, 3936, 4246, 5260), and at the three corners where its own stands farther back, on our nearer barrier; the rule's one on the right at 734-866 is not on the map. Look only)
-      // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
+      pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, get ck() { return spNizka() ? 2 : 1; }, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big on NIZKA, fewer draws; above it the start drew ~100k more vertices with them for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
       // (its keep-out circles in js/world-rbring.js; here its old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js)
