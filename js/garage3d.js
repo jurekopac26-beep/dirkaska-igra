@@ -98,6 +98,7 @@ const Garage3D = (function () {
     WK.on = false; const t0 = performance.now(), tc = touching();
     for (;;) { let j = null; for (const q of WK.jobs) if (q.at < THB.n && q.t <= t0 && !(tc && q.rank >= 1) && (!j || q.rank < j.rank)) j = q;
       if (!j) break; j.step(); if (performance.now() - t0 > (j.rank < 0.5 ? 22 : j.rank < 1 || t0 - swapT > 1500 ? 14 : 6)) break; }   // (the pictures right after a swap: small shares, the new car moves smoothly)
+    ADR.wk += (performance.now() - t0) / 1000;
     if (tc || !WK.jobs.length) return;
     if (WK.jobs.some(j => !j.rank && j.at < THB.n && j.t <= performance.now())) { WK.on = true; setTimeout(workStep, 0); }
     else if (!busy && !autoSpin && performance.now() - swapT > 400) { WK.on = true; setTimeout(workStep, 3); }
@@ -9477,33 +9478,61 @@ const Garage3D = (function () {
     bindInput(canvas);
     ready = true; work(sndPrep(), 1); work(tapPrep(), 1); if (PST.want) poster(PST.want);
   }
-  /* (24. 12. 2026) The picture's resolution while the finger turns the car: lowered a little, in small steps (STEP, not under MIN of
-     the page's own), ONLY on a device measured slow at the turn (the frames' mean gap over a window of N above LIM); the full one
-     back in the very frame the turn ends, so the picture at rest is the same as ever. A device that keeps up never gets here.
-     want: what the last turn needed (the next one starts a step above it, and so finds its way back up); off: at the floor and no
-     faster (a0: the gap at the full one): the pixels are not what is slow here, left alone for good. */
+  /* (24. 12. 2026; 30. 12.: a show, another car and the camera's moves too) The picture's resolution while something moves in it: lowered
+     a little, not under MIN of the page's own, ONLY on a device measured slow (the frames' usual gap above LIM); the full one back in the
+     first frame after it, so the picture at rest is the same as ever. A device that keeps up never gets here.
+     turn (the finger turns the car): in small steps (STEP) after every N frames. want: what the last turn needed (the next one starts a
+     step above it, and so finds its way back up); off: at the floor and no faster (a0: the gap at the full one): the pixels are not what
+     is slow here, left alone for good, in the moves as well.
+     move (picMoves): these are short, so 4 frames are enough on a very slow device and the level is found in one step: as many pixels as
+     would just keep up. mk: where the next move starts: what the last one needed, a step more once it kept up; within a move only down.
+     Not counted: the two frames after a change, a frame left out, a gap only the work between the frames made too long (wk), a show run
+     quickly to its end. kind: what the last frame was; ml: the level the gaps in mg were measured at. */
   // (blank: the canvas made anew and so empty until the next frame is drawn: that one is never left out, frame())
-  const ADR = { blank: false, pr: 1, k: 1, want: 1, n: 0, sum: 0, a0: 0, off: false, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
+  const ADR = { blank: false, pr: 1, k: 1, kind: '', n: 0, g: [], want: 1, a0: 0, off: false, mk: 1, mg: [], ml: 1, drew: false, wk: 0, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
+  // (busy: between two shows of one purchase too, the level stays; what `calm` waits for)
+  const picMoves = () => busy > 0 || moving() || !!REST.tw || FADE.k > 0 || SHIFT.dn !== SHIFT.dw || winMoving() || drwMoving() || Object.values(OPN.P).some(Q => Q.k !== Q.to);
+  const round2 = (v) => Math.round(v * 100) / 100;
+  // (the usual gap: a hiccup, a shader or a picture made in that frame, counted as no more than two usual frames)
+  function adrMean(g) { const m = g.slice().sort((a, b) => a - b)[(g.length - 1) >> 1]; let s = 0; for (const v of g) s += Math.min(v, 2 * m); return s / g.length; }
   function adrSet(k) {
-    ADR.k = k; ADR.n = -2; ADR.sum = 0;   // (the two frames after the change not counted: the buffers made anew)
+    ADR.k = k; ADR.n = -2; ADR.g.length = 0;   // (the two frames after the change not counted: the buffers made anew)
     const pr = ADR.pr * k; renderer.setPixelRatio(pr); renderer.setSize(W, H, false); ADR.blank = true;
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
     REF.rt.setSize(rw, rh); if (REF.gt) REF.gt.setSize(rw, rh); REF.texel.set(1 / rw, 1 / rh);
     fxScale(); sizePost();
   }
-  function adrStep(gap) {
-    if (!user.mv || !(user.drag || Math.abs(user.vy) > 0.2) || ADR.off) { if (ADR.k < 1) adrSet(1); ADR.n = 0; ADR.sum = 0; return; }
-    if (!ADR.n && !ADR.sum && ADR.k === 1 && ADR.want + ADR.STEP < 1 - 1e-6) adrSet(Math.round((ADR.want + ADR.STEP) * 100) / 100);   // (a turn begun: from a step above the last one's)
-    if (++ADR.n <= 0) return;
-    ADR.sum += Math.min(gap, 0.1); if (ADR.n < ADR.N) return;
-    const avg = ADR.sum / ADR.n; ADR.n = 0; ADR.sum = 1e-9;
-    if (avg <= ADR.LIM) { ADR.want = ADR.k; return; }
-    if (ADR.k === 1 && !ADR.a0) ADR.a0 = avg;
-    if (ADR.k > ADR.MIN + 1e-6) { adrSet(Math.max(ADR.MIN, Math.round((ADR.k - ADR.STEP) * 100) / 100)); ADR.want = ADR.k; }
-    else if (ADR.a0 && avg > ADR.a0 * 0.95) { ADR.off = true; ADR.want = 1; adrSet(1); }
+  // gap: since the last frame; wait: another car asked for, the picture stands still a moment and is not drawn (frame()): the level of the
+  // move just over stays, a turn's does not (its end is the picture at rest)
+  function adrStep(gap, wait) {
+    const A = ADR, was = A.kind, drew = A.drew, wk = A.wk, turn = user.mv && touching(); A.drew = false; A.wk = 0;
+    if (wait && !turn && was === 'move') return;
+    A.kind = A.off ? '' : !wait && picMoves() ? 'move' : turn ? 'turn' : '';
+    if (!A.kind) { if (A.k < 1) adrSet(1); A.n = 0; A.g.length = 0; return; }
+    if (was !== A.kind) {   // (begun: from the level the last one of its kind asks for; from a turn into a move and back: from the one it has)
+      A.g.length = 0; const k = A.kind === 'move' ? A.mk : was ? 1 : Math.min(1, round2(A.want + A.STEP));
+      if (k < A.k - 1e-6) adrSet(k); else if (was || A.kind === 'move') A.n = -2;
+    }
+    if (A.n < 0) { A.n++; return; }
+    if (A.kind === 'turn') {
+      A.g.push(gap); if (A.g.length < A.N) return;
+      const avg = adrMean(A.g); A.g.length = 0;
+      if (avg <= A.LIM) { A.want = Math.max(A.want, A.k); return; }
+      if (A.k === 1 && !A.a0) A.a0 = avg;
+      if (A.k > A.MIN + 1e-6) { adrSet(Math.max(A.MIN, round2(A.k - A.STEP))); A.want = A.k; }
+      else if (A.a0 && avg > A.a0 * 0.95) { A.off = true; A.want = 1; adrSet(1); }
+      return;
+    }
+    if (!drew || speed > 3 || (gap > A.LIM && gap - wk <= A.LIM)) return;
+    if (A.ml !== A.k) { A.ml = A.k; A.mg.length = 0; }
+    A.mg.push(gap - wk); const avg = adrMean(A.mg); if (A.mg.length < A.N && (A.mg.length < 4 || avg * A.mg.length < 0.3)) return;
+    A.mg.length = 0;
+    if (avg <= A.LIM) { A.mk = Math.max(A.mk, Math.min(1, round2(A.k + A.STEP))); return; }
+    if (A.k > A.MIN + 1e-6) adrSet(Math.max(A.MIN, Math.min(round2(A.k - A.STEP), round2(Math.floor(A.k * Math.sqrt(A.LIM / avg) / A.STEP + 1e-6) * A.STEP))));
+    A.mk = A.k;
   }
   function resize(w, h, pr) {
-    W = Math.max(2, w); H = Math.max(2, h); ADR.pr = pr; ADR.k = 1; ADR.n = 0; ADR.sum = 0;
+    W = Math.max(2, w); H = Math.max(2, h); ADR.pr = pr; ADR.k = 1; ADR.n = 0; ADR.g.length = ADR.mg.length = 0; ADR.kind = '';
     { const v = W / H > AWIDE ? WIDE : FIRST; if (v !== HV) { const dy = rig.yaw - HV.yaw, at = !busy && Math.abs(Math.atan2(Math.sin(dy), Math.cos(dy))) < 1e-6 && ['pitch', 'dist', 'tx', 'ty', 'tz', 'fov'].every(k => Math.abs(rig[k] - HV[k]) < 1e-6); HV = v; if (at) Object.assign(rig, HV); } }   // (the home view of this screen; the camera there if it stood at the other's (its yaw by the angle: turned round whole times, as camTo leaves it, it is there too))
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false); ADR.blank = true;
     const rw = Math.max(2, Math.round(W * pr * REF.size)), rh = Math.max(2, Math.round(H * pr * REF.size));
@@ -9525,8 +9554,7 @@ const Garage3D = (function () {
   }
   function frame(dt, noDraw) {
     if (!ready) return; WK.still = !!noDraw;
-    if (!noDraw) adrStep(dt);
-    dt = Math.min(dt, 0.05); time += dt; THB.n++;
+    const gap = dt; dt = Math.min(dt, 0.05); time += dt; THB.n++;
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
     for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
@@ -9548,8 +9576,9 @@ const Garage3D = (function () {
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     const fading = FADE.k > 0; if (fading) FADE.k = Math.max(0, FADE.k - dt / FADE.T);   // (the swap's fade by the clock, drawn or not: no old car left on a frame drawn later)
-    if (noDraw || (WK.swap && !WK.swap.done && !tc && !REST.tw && !ADR.blank && !fading && performance.now() - swapT < 250)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car; a fade runs to its end first)
-    ADR.blank = false;
+    const wait = !!WK.swap && !WK.swap.done && !REST.tw && !fading && performance.now() - swapT < 250; if (!noDraw) adrStep(gap, wait);   // (after the shows' steps: a swap's fade keeps the picture as it was drawn)
+    if (noDraw || (wait && !tc && !ADR.blank)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car; a fade runs to its end first)
+    ADR.blank = false; ADR.drew = true;
     const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
     if (shadowDirty > 0) shadowDirty--;
     // the mirror first, with the last frame's shadow map; then the main pass draws the shadow map when it is due (with the main camera's
@@ -9861,7 +9890,7 @@ const Garage3D = (function () {
     get turning() { return touching(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
     get idle() { return !WK.jobs.length && this.calm; },   // (nothing moving but the dust: the page draws less often)
     get urgent() { return WK.jobs.some(j => j.rank < 2 && j.at < THB.n); },   // (a picture the screen waits for is being built, no step of it waiting for a frame)
-    get calm() { return !busy && !ADR.blank && !(FADE.k > 0) && !moving() && !Object.values(OPN.P).some(Q => Q.k !== Q.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (the same, work in steps may be waiting; the canvas emptied by a turned screen is drawn in the very next frame)
+    get calm() { return !ADR.blank && !picMoves() && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (the same, work in steps may be waiting; the canvas emptied by a turned screen is drawn in the very next frame)
     sound(on) {
       if (!SND.on) for (const e of ['pointerup', 'click']) document.addEventListener(e, sndWake, true);
       SND.on = true; SND.vol = on ? 0.7 : 0; if (SND.ready) sndGo(); else sndStart();
@@ -9874,7 +9903,7 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { WIND, windLook, REF, TX, tasks, user, rig, rest: REST, pieces, WALLS, post: POST, stats: STATS, FIT, CART, adr: ADR, get programs() { return renderer && renderer.info.programs ? renderer.info.programs.length : 0; }, get big() { return big ? { key: big.key, job: !!big.job } : null; }, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { WIND, windLook, REF, TX, tasks, user, rig, rest: REST, pieces, WALLS, post: POST, stats: STATS, FIT, CART, adr: ADR, fade: FADE, get programs() { return renderer && renderer.info.programs ? renderer.info.programs.length : 0; }, get big() { return big ? { key: big.key, job: !!big.job } : null; }, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the fixtures: each arm (its state, its tool, parked, the lowest point of its arm and its tool, where its tip is, the nearest it
