@@ -767,12 +767,14 @@
     const c = C(); if (!c || !COLORS[col]) return; izbral(c, col); if (col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
+  // (Izberi leaves the garage, so the second tap of a double tap on Kupi or Najemi, which falls on it, is not taken: MIR ms after the purchase)
+  const MIR = 700; let mirDo = 0;
   function buy() {
     const id = S.car, p = PRICE[id] || 0;
     if (S.cars[id].own || !pay(p)) return;
     S.cars[id].own = true; if (S.rent === id) S.rent = null;
     if (S.cars[id].skoda && !S.cars[id].kar) { delete S.cars[id].skoda; if (GO() && G.cur && G.cur.M.id === id) GO().skoda(THREE, G.cur, null); }   // (bought: a new car, without the look of the race driven in it before)
-    save(); render(); G.sfx('ping');
+    save(); render(); G.sfx('ping'); mirDo = performance.now() + MIR;
     chip(tr('NOV AVTO V GARAŽI'), esc(M().name));
   }
   // RENT A CAR: the car for one race (its rent paid now; another rented before is given back), driven as it is, no service after
@@ -781,7 +783,7 @@
     const id = S.car, old = S.rent && S.rent !== id ? S.rent : null; if (S.cars[id].own || S.rent === id || locked(id)) return;
     const net = rentOf(id) - (old ? rentOf(old) : 0); if (net > 0 && !pay(net)) return;
     if (net < 0) { const from = S.money; S.money -= net; countMoney(from, S.money); }
-    S.rent = id; save(); render(); G.sfx('ping'); if (old) toast(tr('{0} je vrnjen, najemnina povrnjena.', model(old).name));
+    S.rent = id; save(); render(); G.sfx('ping'); mirDo = performance.now() + MIR; if (old) toast(tr('{0} je vrnjen, najemnina povrnjena.', model(old).name));
     chip(tr('NAJET ZA ENO DIRKO'), esc(M().name));
   }
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
@@ -800,6 +802,12 @@
      Only the game's own car data (Core.MODELS: kW, kg, the drive, the category, the grip on loose ground; the parts' upgrade levels for
      the power); the driving does not change. */
   const DRV = { AWD: ['AWD', 'vsa štiri kolesa'], FR: ['FR', 'zadaj, motor spredaj'], FF: ['FF', 'spredaj'], MR: ['MR', 'zadaj, motor v sredini'], RR: ['RR', 'zadaj, motor zadaj'] };
+  // the game's track screen with the car shown, when it is the player's (owned or rented)
+  function naProge() {
+    if (!C().own && S.rent !== S.car) return;
+    if (EMB) { embClose(S.car, 'proga'); return; }
+    location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga';
+  }
   function onAct(act) {
     G.sound(S.sound);
     switch (act) {
@@ -809,11 +817,13 @@
       case 'rent': rent(); break;
       case 'popravi': popravi(); break;
       case 'locked': toast(tr('{0} je na voljo v polni igri.', M().name)); break;
-      case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
+      // Izberi (the user, 29. 12. 2026: »izbere vozilo in odpre izbiro proge«): the car shown and on to the tracks, as Izberi progo; a race whose
+      // track is given (DANA: the career's map, a championship) is not left for them: the word that the car is chosen, as before
+      case 'go': { if (performance.now() < mirDo) break; if (!DANA) { naProge(); break; } const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
       case 'osebna': vrsta(0); break;
       case 'velika': vrsta(1); break;
       case 'back': if (klik() && GarageKlik.back()) break; if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
-      case 'track': if (!C().own && S.rent !== S.car) break; if (EMB) { embClose(S.car, 'proga'); break; } location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga'; break;   // (the game's track screen with the car shown, when it is the player's)
+      case 'track': naProge(); break;
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
       case 'coins': toast(tr('Imaš {0}.', eur(S.money))); break;
@@ -1018,11 +1028,12 @@
 
   // opened from the game's car screen (a tap on its car: garaza.html?car=<id>&color=<rrggbb>): that car on the table in that colour (a
   // retired model's: its heir); the money and the cars stay the profile's (the real one: the career's). Without them: the profile's car
-  let GAME_CAR = null;
+  let GAME_CAR = null, DANA = false;   // (DANA: progaDana=1, opened where the race's track is given, js/game.js garageOpen)
   const PKEY = 'apex-garage-poster'; let POSTER = null; try { POSTER = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (_) { }
   function posterShow() { const q = POSTER; G.poster(q && q.id ? { id: q.id, name: (S.lang === 'en' && q.en) || q.ime, rain: !!q.dez } : null); }
   function fromGame(P) {
     if (!P) try { P = new URLSearchParams(location.search); } catch (_) { return; }
+    DANA = P.get('progaDana') === '1';
     // (P848: the selected track's poster on the back wall: its id, its name »Kraj, Država« (in English too), the rain; kept for the page opened alone)
     { const pid = (P.get('progaId') || '').trim(); if (/^[a-z0-9_-]{1,40}$/.test(pid)) { POSTER = { id: pid, ime: (P.get('progaIme') || '').trim().slice(0, 60), en: (P.get('progaEn') || '').trim().slice(0, 60), dez: P.get('dez') === '1' }; try { localStorage.setItem(PKEY, JSON.stringify(POSTER)); } catch (_) { } } posterShow(); }
     const id = heirId((P.get('car') || '').trim().toLowerCase()); if (!ORDER.includes(id)) return;
@@ -1149,7 +1160,7 @@
 
   /* ---------------- in the game's page (stran Odločitve, Matej 13. 11. 2026: the garage opens without loading) ---------------- */
   // garaza.html?vgrajena=1 in a frame over the game (js/game.js garPre): built once, kept; open(p) shows it on the game's car (p: car,
-  // color, drzava, as the address has them), its Nazaj and Izberi progo hide it again (the game's __garageClose: the car, naprej); the
+  // color, drzava, as the address has them), its Nazaj, Izberi and Izberi progo hide it again (the game's __garageClose: the car, naprej); the
   // phone's Back is its Nazaj (back). Hidden: the loop stopped, the sound off, a show cut short run to its end (what it does is saved)
   const EMB = window.parent !== window && /[?&]vgrajena=1\b/.test(location.search);
   function ppDrop() { pp = null; $('g-pp').classList.remove('on'); }   // (PREJ/POTEM of the garage shown before: not on this one)
