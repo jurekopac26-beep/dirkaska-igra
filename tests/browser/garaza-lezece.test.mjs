@@ -11,6 +11,8 @@
 //  5. As sharp as the screen, up to two points a pixel; a big one no more than 4.2 million points in all, but never fewer than the window's own.
 //  6. Upright nothing has changed: the column in the middle of a wide screen, the whole of a narrow one; a part stays open when the screen is
 //     turned there and back.
+//  7. A window too low or too narrow for the whole menu: whichever part is open, all of it stays in the panel, the button that buys and the one of
+//     the menu are free, and a part is bought with a mouse. (the tiles used to hang over the button: a click on it chose the tile instead)
 // (Inside the game: garaza-povsod. The guide's button, the messages, the names on small screens: garaza-klik.)
 //   node tests/browser/garaza-lezece.test.mjs
 // @run 200 s
@@ -102,6 +104,25 @@ let click = null;
 // The computers.
 { const C = await open(false, BIG[0]), { page, size } = C; await layout(C, BIG, true); click = (x, y) => page.mouse.click(x, y);
   await clicks(C, 1280, 800, 14, click); await clicks(C, 1920, 1080, 18, click);
+
+  // 7. Too low or too narrow for the whole menu.
+  for (const [w, h, el] of [[800, 600, 'hauba'], [1366, 633, 'nalepke']]) { await size(w, h);
+    const R = await page.evaluate(async () => { const K = GarageKlik, root = K.M.root, bad = []; let n = 0; K.M.meni(); await __still(); const parts = K.M.moji().map(g => g[2]);
+      // (where they are laid out: the panel still fades in when a part is opened by itself)
+      const look = (e) => { const box = (s) => root.querySelector(s).getBoundingClientRect(), L = box('.gk-list'), over = Math.round(Math.max(...['.gk-sk', '.gk-glava', '.gk-cip', '.gk-moz', '.gk-vec'].map(box).filter(b => b.height).map(b => Math.max(L.top - b.top, b.bottom - L.bottom))));
+        const free = ['.gk-gl', '.gk-tog'].map((s) => { const b = root.querySelector(s), r = b.getBoundingClientRect(); let k = 0; for (let i = 1; i < 8; i++) for (let j = 1; j < 4; j++) if (b.contains(document.elementFromPoint(r.left + r.width * i / 8, r.top + r.height * j / 4))) k++; return k; });
+        n++; if (over > 1 || free.some(k => k < 21) || K.M.st.el !== e) bad.push([e, root.dataset.st, over, ...free]); };
+      parts.forEach((g, i) => { root.querySelector(`[data-a="sk:${i}"]`).click(); for (const e of g) { const b = root.querySelector(`[data-a="del:${e}"]`); if (b) b.click(); look(e); } });
+      K.back(); K.back(); for (const e of parts.flat()) if (e !== 'servis') { K.open(e); look(e); K.back(); } await __still(); return { n, parts: parts.flat().length, bad: bad.length, some: bad.slice(0, 5) }; });
+    T.check(`${w}×${h}: with any part open, in the menu or by itself, all of it is in the panel and the two buttons are free`, R.parts > 15 && R.n === 2 * R.parts - 1 && !R.bad, J(R));
+    const at = (s) => page.evaluate((s) => { const e = document.querySelector('#g-klik ' + s); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2]; }, s);
+    const money = () => page.evaluate(() => __garage.S.money), was = await money(), group = await page.evaluate((el) => GarageKlik.M.moji().findIndex(g => g[2].includes(el)), el), path = [];
+    for (const s of ['.gk-tog', `[data-a="sk:${group}"]`, `[data-a="del:${el}"]`, '[data-a="k:1"]', '.gk-gl']) { await click(...await at(s)); path.push(await page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el, GarageKlik.M.st.k])); }
+    await page.evaluate(() => __still()); const now = await money(); T.check(`${w}×${h}: a mouse buys a part (the menu, its group, the part, a tile, the button)`, now < was, J({ el, was, now, path }));
+    // (a row longer than the panel: with a mouse the wheel moves it aside)
+    const row = await page.evaluate(() => { const r = [...document.querySelectorAll('#g-klik .gk-sk, #g-klik .gk-cip')].find(r => r.scrollWidth > r.clientWidth + 1); if (!r) return null; r.scrollLeft = 0; window.__row = r; const b = r.getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2, r.className, r.scrollWidth, r.clientWidth]; });
+    if (row) { await page.mouse.move(row[0], row[1]); await page.mouse.wheel(0, 120); } const moved = !!row && await page.waitForFunction(() => __row.scrollLeft > 20, null, { timeout: 10000 }).then(() => true, () => false);
+    T.check(`${w}×${h}: the wheel of a mouse moves a row longer than the panel aside`, moved, J(row)); await page.evaluate(async () => { GarageKlik.back(); GarageKlik.back(); await __still(); }); }
 
   // 3. The picture with the car less the picture without it: the car, its shadow and its reflection. (the shadow map is drawn anew in these frames)
   await size(1280, 800);
