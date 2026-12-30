@@ -148,6 +148,7 @@ try {
   // 5. the menu's yard
   { const SET = { sound: 0, comm: 0, track: PROGA, crV: 0, carV: 3, carId: ID, color: 4 };
     const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init: 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + J(SET) + '); }' });
+    await page.route('**/garaza.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><script>window.__garageEmbed = { open(p) { parent.__garStub = p; parent.__garDela(); setTimeout(() => parent.__garageClose({ car: p.car }), 50); }, back() { parent.__garageClose({}); } }; parent.__garageReady();</script>' }));
     const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');
       await page.evaluate(([id, rec, set]) => { localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); localStorage.setItem('tdgp-prosto', JSON.stringify({ v: 1, skoda: rec ? { [id]: rec } : {} })); }, [id, rec, SET]);
       await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 180000 }); };
@@ -155,9 +156,11 @@ try {
     const yard = async (id, rec) => { await put(id, rec); await page.click('[data-act="single"] >> visible=true'); return look(id); };
     const cel = await yard(ID, null), ud = await yard(ID, zapis);
     T.check('5. the yard: the car with the race\'s damage on it (its body dented), without a record whole', !!cel && !!ud && !!zapis && Math.abs(cel.sum - ud.sum) > 0.01, JSON.stringify([cel && cel.sum, ud && ud.sum]));
-    await page.evaluate(() => localStorage.setItem('tdgp-prosto', JSON.stringify({ v: 1, skoda: {} })));
-    await page.evaluate(() => window.__game.onAction('to-title')); await page.waitForTimeout(400);
-    await page.click('[data-act="single"] >> visible=true'); await page.waitForTimeout(800);
+    // (a stand-in garage, as in meni-kot-garaza.test.mjs: it repairs the car in the free set and is left; the game reads the set anew then)
+    await page.evaluate(() => { window.__garDela = () => localStorage.setItem('tdgp-prosto', JSON.stringify({ v: 1, skoda: {} })); });
+    await page.evaluate(() => document.getElementById('menu-host').shadowRoot.querySelector('.yard .car').click());
+    await page.waitForFunction(() => window.__garStub && document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 }).catch(() => null);
+    await page.waitForFunction((s) => window.MenuCar && MenuCar.look() && MenuCar.info().drawn && Math.abs(MenuCar.look().sum - s) < 0.01, cel && cel.sum, { timeout: 30000 }).catch(() => null);
     const po = await look(ID);
     T.check('5. the yard: repaired meanwhile, the car whole again without the page loaded anew', !!po && !!cel && Math.abs(po.sum - cel.sum) < 0.01, JSON.stringify([po && po.sum, cel && cel.sum]));
     const REC = { dmg: 0.2, cona: {}, lost: [], kolesa: [false, false, false, false], praske: 0.1, dirka: { k: 0, blato: 0, scr: 0, udarci: [{ lx: 0.2, lz: 0.75, amt: 0.5 }, { lx: 1.6, lz: 0.2, amt: 0.5 }], lost: [], luc: [0, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0.2, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] } };

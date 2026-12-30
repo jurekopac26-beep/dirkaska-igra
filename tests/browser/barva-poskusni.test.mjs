@@ -108,7 +108,7 @@ try {
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);
       document.querySelector('#car-colors [data-col="12"]').click(); await wait(100); localStorage.removeItem('tdgp-menu'); return parseInt(window.__garageNow().color, 16); });
-    const g = await garaza(page, DRUGI, ([id, d]) => { const G = window.__garage; if (G.S.car !== d) G.pickCar(d); G.advance(6); G.doPaint(3); G.advance(40); const c = JSON.parse(localStorage.getItem('tdgp-career')).garage.cars; return { ta: c[id] ? c[id].color : null, drugi: c[d].color }; }, [ID, DRUGI]);
+    const g = await garaza(page, DRUGI, ([id, d]) => { const G = window.__garage; if (G.S.car !== d) G.pickCar(d); G.advance(6); G.doPaint(3); G.advance(40); const c = JSON.parse(localStorage.getItem('tdgp-prosto')).garage.cars; return { ta: c[id] ? c[id].color : null, drugi: c[d].color }; }, [ID, DRUGI], true);
     const m = await meni(page, ID);
     T.check('7. the factory colour picked with the circle stays after another car is painted in the garage', z === HEX[12] && g.ta === 12 && g.drugi === 3 && vse(m, HEX[12]), h({ z, g, m }));
     await ctx.close(); }
