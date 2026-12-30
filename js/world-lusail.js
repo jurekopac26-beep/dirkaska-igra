@@ -409,7 +409,7 @@
     const pos = (q, o) => { const i = T.idx(T.startS + q), a = T.br[i] + 18 + o; return { x: T.px[i] + T.nx[i] * a, z: T.pz[i] + T.nz[i] * a, y: T.hy[i], r: Math.atan2(T.tz[i], T.tx[i]) }; };
     const B = (q, o, y, l, h, w, c, top) => { const p = pos(q, o); box(over.get(p.x, p.z), p.x, p.y + y, p.z, l, h, w, p.r, c, top || c); };
     for (let q = 65; q < 100; q += 10) {
-      B(q, 4, 8.2, 10.02, 1.4, 9.2, W, DECK);                                                      // the deck, over the roof's own fittings
+      B(q, 4, 8.2, 10.02, 1.46, 9.2, W, DECK);                                                     // the deck, over the roof's own fittings (the air units reach 9.62)
       B(q, -0.5, 9.6, 9.9, 0.95, 0.06, GL); B(q, -0.5, 10.55, 10.02, 0.08, 0.14, W);               // the balustrade and its rail
       B(q, 5.6, 12.6, 10.02, 0.28, 6, UND, W);                                                     // the shade roof
       for (const e of [-3.3, 3.3]) { B(q + e, 3, 9.6, 0.16, 3, 0.16, W); B(q + e, 1, 9.6, 1.5, 0.75, 1.5, DECK, W); }   // its posts; tables before it
@@ -418,9 +418,13 @@
     cyl(g, c.x, y0 - 0.3, c.z, 0.45, H + 1.5, 10, W);
     for (let k = 0; k < n; k++) {   // (1.75 turns, ending at the deck: each step's tread and the white parapet outside it)
       const a = a0 + 1.75 * TAU * k / n, b = a0 + 1.75 * TAU * (k + 1) / n, ya = y0 + H * k / n, yb = y0 + H * (k + 1) / n, m = (a + b) / 2;
-      g.quadO(P(a, 0.4, yb), P(b, 0.4, yb), P(b, 3, yb), P(a, 3, yb), ST, P(m, 1.7, yb - 1)); g.quadO(P(a, 0.4, ya - 0.2), P(b, 0.4, ya - 0.2), P(b, 3, yb - 0.2), P(a, 3, ya - 0.2), UND, P(m, 1.7, yb + 1));
+      g.quadO(P(a, 0.4, yb), P(b, 0.4, yb), P(b, 3, yb), P(a, 3, yb), ST, P(m, 1.7, yb - 1)); g.quadO(P(a, 0.4, ya - 0.2), P(b, 0.4, yb - 0.2), P(b, 3, yb - 0.2), P(a, 3, ya - 0.2), UND, P(m, 1.7, yb + 1));
+      if (k === n - 1) break;   // (the last step opens onto the landing)
       g.quadO(P(a, 3.05, ya - 0.3), P(b, 3.05, yb - 0.3), P(b, 3.05, yb + 1.05), P(a, 3.05, ya + 1.05), W, P(m, 1, ya)); g.quadO(P(a, 3, ya - 0.3), P(b, 3, yb - 0.3), P(b, 3, yb + 1.05), P(a, 3, ya + 1.05), W, P(m, 5, ya));
     }
+    // the landing from the last step to the deck, its two parapets (the inner one closes the stairs' open end too), and the glass on the deck's end beside it
+    B(100.7, 4.75, 9.38, 1.46, 0.25, 1.3, ST); B(101.85, 4.13, 9.3, 3.9, 1.35, 0.06, W); B(100.6, 5.38, 9.3, 1.6, 1.35, 0.06, W);
+    for (const [o, w] of [[1.8, 4.6], [7, 3.2]]) { B(99.97, o, 9.6, 0.06, 0.95, w, GL); B(99.97, o, 10.55, 0.14, 0.08, w, W); }
     exclPush(c.x, c.z, 5); CR.avoid(c.x, c.z, 5); st.buildings++;
   }
 
