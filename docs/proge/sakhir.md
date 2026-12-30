@@ -271,9 +271,9 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 
 ## Pregled kroga 10 in oglišča (30. 12. 2026)
 
-- **Velik zaslon ob glavni tribuni:** slika v živo je zdaj iz zraka (`zaslon.zrak: [52, 34, 12]`, m pred avtom, nad njim in vstran): vodilni avto je ves čas v kadru. Prej so ga ponekod (vodilni ~200 m za 5150 m) z 330 m stran zakrivali sivi stebri, drugje je bila slika čista; risala je velik del proge. Slika porabi ~70 klicev namesto ~260. Druge proge brez `zrak` ostanejo enake.
+- **Velik zaslon ob glavni tribuni** se riše kot na drugih progah: sliko v živo dajejo kamere posnetka (`js/world-zaslon.js` je enak kot na `main`). Slika iz zraka iz tega pregleda je vzeta ven (K1408), ker je datoteka skupna; o njej odloči partyslo.
 - **Grmi ob cesti:** skrita sredica ima 24 oglišč namesto 60; vejice stojijo, kjer so stale.
-- **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810.
+- **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810. Številke pri 5150 in 5200 m so izmerjene s sliko iz zraka; brez nje glej »Brez slike iz zraka«.
 - **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. **Odločeno 30. 12. 2026 (`d19-sakhir-prod`): prod je brez valov** (`prodVal: 0` v `def.sk`); drugod je pesek nespremenjen. Slika prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
 
 ## Krog 11 videza (30. 12. 2026)
@@ -297,6 +297,24 @@ Neodvisen pregled (K1382). Krog 11 spreminja samo videz te proge; trasa, ograje,
 - **Manj klicev in oglišč, slika enaka** (`skManjKlicev` v `js/world-sakhir.js`): tanke plasti na tleh so združene, kjer se to splača; mirna okolica in ograje mečejo sence iz kopij v celicah po 160 m namesto 512 m (sončna škatla je široka 160 m). V suhem se razlikuje največ 0,02 % točk, v dežju samo kaplje (naključne).
 - **Izmerjeno** (gneča 22 avtov, 844 × 390, klici / tisoč oglišč, prej → potem), VISOKA v suhem: 600 m 349/648 → 326/631; 1200 m 319/580 → 303/552; 2880 m 324/939 → 298/895; 3000 m 316/852 → 285/790; 5200 m 320/831 → 319/845; 5250 m 316/810 → 315/823. NIZKA v suhem: 600 m 286/483 → 263/461; 2880 m 267/605 → 241/564; 5200 m 195/289 → 196/294. Klici nihajo za nekaj enot od teka do teka.
 - **Ostaja nad ~300 klici** (VISOKA): 600, 1200, 5200 in 5250 m. Vzrok je skupna koda: avti z moštvi pri 600 m okoli 198 klicev, pri 5200 m okoli 155 in še okoli 50 za sliko velikega zaslona. V datotekah te proge tega ni mogoče znižati brez vidne spremembe.
+
+## Brez slike iz zraka (30. 12. 2026, K1408)
+
+Slika velikega zaslona iz zraka je vzeta ven; drugo iz kroga 11 (videz, lažji grmi, stikalo za valove na produ, moker pesek) ostane. Vključen je `main` z #2468 (zaslon brez moštev v boksih).
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva vštric na 7 m; klici / tisoč oglišč). Postavitev ni ista kot v prejšnjih meritvah, zato primerjaj samo stolpce med sabo.
+
+| Mesto, VISOKA | `main` | s sliko iz zraka | brez nje |
+|---|---|---|---|
+| 600 m suho | 261/437 | 262/457 | 262/457 |
+| 1980 m suho | 298/613 | 289/549 | 289/549 |
+| 2880 m suho | 304/832 | 284/691 | 284/691 |
+| 5150 m suho | 395/930 | 342/721 | 381/787 |
+| 5200 m suho | 375/1012 | 340/765 | 360/840 |
+| 5150 m dež | 387/885 | 346/717 | 376/748 |
+| 5200 m dež | 376/984 | 346/761 | 361/811 |
+
+Razlika je samo pri 5150 in 5200 m in samo na sličicah, ko se slika zaslona nariše (brez nje suho 269/540 in 270/570): 15 do 39 klicev in 31 do 75 tisoč oglišč več. Tam ostane nad ~300 klici, a pod `main`. NIZKA nima slike v živo, zato je enaka (600 m 201/405, 2880 m 234/486, 5200 m 208/343).
 
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
