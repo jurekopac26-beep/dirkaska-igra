@@ -462,6 +462,8 @@ Izhodišče je deseti krog. Obe cesti sta posneti iz kamere za avtom na 12 mesti
 
 **Meritve** (NIZKA, 844 × 390, isti stroj, izhodišče in zdaj enako): asfalt 152 klicev (največ 201), 644 tisoč oglišč (največ 837); makadam 144 klicev (največ 168), 684 tisoč oglišč (največ 897, meja 900). Časa slike na telefonu nismo merili.
 
+**Neodvisen pregled** (30. 12. 2026, veja `pregled/pikes-k1376-3012`): štiri mesta (1700–5700 m) na obeh cestah, suho in dež, VISOKA in NIZKA. Bankina nad gozdno mejo je bila na NIZKI in v dežju skoraj oglena; zdaj je svetlejša in malo bolj rožnata, rob makadama se še loči. V gneči s 16 avti (844 × 390, osem trenutkov prvih 80 s) asfalt največ 171 klicev in 849 tisoč oglišč na NIZKI, 184 in 827 na VISOKI; makadam 167 in 866 na NIZKI, 188 in 815 na VISOKI.
+
 **Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza se namerno spremeni na obeh cestah; test je zato rdeč, a je bil rdeč že na izhodišču (deseti krog čaka na golden), števila mrež, oglišč in predmetov so enaka. Golden osveži Združevanje po paketu.
 
 **Ostaja**:

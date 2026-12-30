@@ -300,9 +300,9 @@
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     }
     // (krog 11) the earth between the stones and under the trees took its hue from three warm factors, one on another: a rust-red ribbon along the road above the trees, orange and bright green smears under them.
-    // Above the trees the graded verge is the slope's own granite broken small: its hue is the scree's, its grains paler and darker (a little darker than the slope: the edge of the gravel road stays plain to see); under them litter and grass keep their brightness and lose half of their colour
+    // Above the trees the graded verge is the slope's own granite broken small: its hue is the scree's, its grains paler and darker (a little darker than the slope, not charcoal: the edge of the gravel road stays plain to see); under them litter and grass keep their brightness and lose half of their colour
     { vec3 pkQv = diffuseColor.rgb * vColor; float pkQl = dot( pkQv, vec3( 0.299, 0.587, 0.114 ) ), pkVe = pkOn * ( 1.0 - pkSn ), pkVf = smoothstep( 0.35, 0.8, vCover.y );
-      vec3 pkQa = vec3( 1.08, 0.99, 0.93 ) * pkQl * ( 0.38 + 0.46 * pkK1.r ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
+      vec3 pkQa = vec3( 1.11, 0.985, 0.905 ) * pkQl * ( 0.56 + 0.46 * pkK1.r ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( pkQv, pkQa, 0.72 ), pkQb, pkVf ) / max( vColor, vec3( 0.05 ) ), pkVe ); }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
