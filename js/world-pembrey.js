@@ -656,7 +656,7 @@
       U.needsUpdate = true; if (!mt) { mt = out.asphaltMat.clone(); mt.map = t; mt.userData.wear = true; } m.material = mt;   // (wear: darker in the rain, with the links)
     });
   }
-  // »Videz, 15. krog«: the garages of a small club circuit on an old airfield: OSM has only low buildings here, and the shared builder's row was bright white under a blue
+  // »Videz, 15. krog«: the garages of a small club circuit on an old airfield: the shared builder's row was bright white under a blue
   // glass floor, with every crew's colour full on its front and the player's own as one door across the bay. The same boxes in muted tones (weathered pale sheeting, grey
   // roofs, the glass and the bands greyed), no glazed tower 17 m high (noTower), grey doors (garVrata), the renderer's own coloured bands and door left out. The bays are read
   // from out.pitBoxes; only the colours of points within the row (10 m deep behind their front) change; each bay's windows
