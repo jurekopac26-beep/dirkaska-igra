@@ -1625,7 +1625,7 @@
       const prev = out.dyn.afterCam, fc = new THREE.Color();
       let dark = false, cut = LOD.tier > 1;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-        if (cut) { cut = false; chRecut(root, 2400, m => m.name === 'roadwear' || m.name === 'ao'); chSparse(root, out); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
+        if (cut) { cut = false; chRecut(root, Infinity, m => m.name === 'roadwear' || m.name === 'ao'); chSparse(root, out); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.5 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
@@ -1645,9 +1645,9 @@
     }
     root.traverse(m => { if (m.isMesh && m.userData.rob && m.material.vertexColors && !m.material.transparent) m.material = pMat; });   // (the bands' plants with the leaves of this track's own: theirs is the same material without them)
     if (opts.tier > 1) API.ownRnd(() => {
-      chRecut(root, 160, m => m.userData.rob && !m.material.transparent); chRecut(root, 330, m => m.userData.rob && m.material.transparent);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
-      chRecut(root, 700, m => m === farLand); chRecut(root, 480, m => m.material === lMat); chRecut(root, 330, m => m.material === sMat || m.material === aMat && m.name !== 'chMouth' || m.name === 'chSkin' || m.name === 'chVerge');   // (the edge lines, the shoulders, the asphalt, the wall and its foot, 120 m each. chMouth: a piece of road with a side road's mouth in it stays as laid: in a bigger piece the side road is too much of it, and js/world-cesta.js, which looks at the whole piece, then takes it for no road and lays no wear)
-      chRecut(root, 420, m => m.material === matV);   // (houses, posts, boats: a few thousand vertices a piece, drawn twice where they throw a shadow)
+      chRecut(root, 240, m => m.userData.rob && !m.material.transparent); chRecut(root, 330, m => m.userData.rob && m.material.transparent);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
+      chRecut(root, 700, m => m === farLand); chRecut(root, 480, m => m.material === lMat); chRecut(root, 330, m => m.material === sMat || m.material === aMat && m.name !== 'chMouth' || m.name === 'chSkin'); chRecut(root, 200, m => m.name === 'chVerge');   // (the edge lines, the shoulders, the asphalt, the wall and its foot, 120 m each. chMouth: a piece of road with a side road's mouth in it stays as laid: in a bigger piece the side road is too much of it, and js/world-cesta.js, which looks at the whole piece, then takes it for no road and lays no wear)
+      chRecut(root, 140, m => m.name === 'chCarpet' && m.geometry.index.count < 9000); chRecut(root, 420, m => m.material === matV);   // (the plants' carpets by the road; houses, posts, boats: a few thousand vertices a piece, drawn twice where they throw a shadow)
       chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [3, 8] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
