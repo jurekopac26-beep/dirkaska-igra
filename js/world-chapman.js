@@ -434,7 +434,7 @@
         const m = new THREE.Mesh(chTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); tileM.set(ti + ',' + tj, m); tileS.push([ti + ',' + tj + ',' + on, m]);
       }
       const wMat = waterMat(tex, { vc: true, len: 2.4, amp: 1.25, refl: 0.42, shal: 0 });   // (the game's own water: the sky mirrored at a grazing look, wavelets, the sun's glints; the ocean swell, the wind's patches and the white crests are added below)
-      const sc = new Chunks(480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.2, 0.46, 0.47], foam = [0.42, 0.6, 0.59];   // (480 m chunks: culled out of view)
+      const sc = new Chunks(LOD.tier > 1 ? 960 : 480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.2, 0.46, 0.47], foam = [0.42, 0.6, 0.59];   // (480 m chunks, on VISOKA 960: culled out of view)
       const wc = (x, z) => { const dpt = seaY - chFar(x, z), dr = vrDist(x, z) < 470 ? seaY - chGround(x, z) : dpt, k = Math.max(0, Math.min(dpt, dr));
         const c = k < 0.6 ? foam : k < 3 ? [0, 1, 2].map(q => lerp(foam[q], shal[q], sstep(0.6, 3, k))) : k < 10 ? [0, 1, 2].map(q => lerp(shal[q], mid[q], sstep(3, 10, k))) : [0, 1, 2].map(q => lerp(mid[q], deep[q], sstep(10, 30, k)));
         const ks = 0.12 * sstep(0.55, 0.85, P.n2(x * 2.4, z * 2.4)); return [0, 1, 2].map(q => lerp(c[q], 0.8, ks)); };
@@ -476,8 +476,8 @@
       // ended in a pale grey void); a constant over the whole drive, the camera's place is not needed (x, z of the camera; js/render.js, the fog)
       out.fogAt = () => 4;
       // the surf: a band of white foam along the shore within 420 m of the road (4 m cells where the water line runs, a fainter one a cell out to sea),
-      // in the water's own moving picture (dyn.water scrolls it); 480 m chunks
-      { const fc = new Chunks(480, true), fm = new THREE.MeshBasicMaterial({ map: tex.water, vertexColors: true, transparent: true, depthWrite: false }), cs = 4;
+      // in the water's own moving picture (dyn.water scrolls it); 480 m chunks, on VISOKA 960
+      { const fc = new Chunks(LOD.tier > 1 ? 960 : 480, true), fm = new THREE.MeshBasicMaterial({ map: tex.water, vertexColors: true, transparent: true, depthWrite: false }), cs = 4;
         const wet = (a, b) => chGround(a, b) < seaY + 0.15, F = (al) => [0.97, 0.99, 1, al];
         // (each corner's own strength, by how much dry land lies within 10 m of it, thinning out to sea: whole cells of one strength drew a sawtooth 4 m high along the beach)
         const sm = new Map(), surf = (a, b) => { const key = a + ',' + b; let v = sm.get(key); if (v !== undefined) return v; let n = 0, W = 0; for (let p = -2; p <= 2; p++) for (let q = -2; q <= 2; q++) { const h = p * p + q * q; if (h > 6) continue; const k = 1 / (1 + h * 0.5); W += k; if (!wet(a + p * cs, b + q * cs)) n += k; }
@@ -644,7 +644,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(160), fac = new Chunks(240, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];
+    const scen = new Chunks(LOD.tier > 1 ? 320 : 160), fac = new Chunks(LOD.tier > 1 ? 480 : 240, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const shirts = [[0.95, 0.95, 0.95], [0.12, 0.4, 0.26], [0.98, 0.76, 0.12], [0.12, 0.2, 0.5], [0.84, 0.2, 0.16], [0.4, 0.62, 0.86], [0.92, 0.5, 0.2], [0.14, 0.14, 0.16]];
     const CR = crowdCtx({ gH: chGround, near: (x, z) => { const nn = vrNear(x, z); return hillIn(nn) ? 0 : nn.dd; }, excluded, maxSlope: 0.6, water: (x, z) => sea(x, z), shirts }), crSoft = new Set();
@@ -1045,6 +1045,7 @@
       const hi = LOD.tier > 1, DU = hi ? 1.3 : 2.3, HM = hi ? 17 : 13, QS = 0.6, QN = 42, BED = [0, 2.14, 3.92, 6.54, 7.2, 8.95, 10.64, 12.07, 14.24], RK = rng(3081), CH = 96;
       const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
       const md = (R) => ((R % 9) + 9) % 9, bed = (R) => BED[md(R)] + 16 * Math.floor(R / 9);
+      const nz = (a, b, s) => { const i = Math.floor(a), j = Math.floor(b), u = sstep(0, 1, a - i), v = sstep(0, 1, b - j); return lerp(lerp(hs(i, j, s), hs(i + 1, j, s), u), lerp(hs(i, j + 1, s), hs(i + 1, j + 1, s), u), v); };
       // the height of parting R at a column: in the sandstone the picture's own wave, in the granite sloping and uneven
       const Y = (c, R) => { const b = bed(R), k = sstep(c.line - 3, c.line + 1, b); return b - 0.5 * Math.sin(c.u * 0.045) * k + (1 - k) * (0.5 * Math.sin(c.u * 0.31 + R * 0.5) + 0.26 * Math.sin(c.u * 0.83 + R * 0.6)); };
       SK.Y = Y; SK.lim = (c, y) => lim(c, y);
@@ -1139,7 +1140,9 @@
             const bt = Math.min((rock ? 0.16 : 0.5) * hs(a, R, 27) * Math.min(1.6, ta - ya), open && up < 0 ? 9 : Math.max(0, upMin - q)), qt = q + bt, A = pt(ca, q, ya, R), Bq = pt(cb, q, yb, R), tl = Math.hypot(Bq[0] - A[0], Bq[2] - A[2]) || 1, tx = (Bq[0] - A[0]) / tl, tz = (Bq[2] - A[2]) / tl, N3 = (c, e, y) => [-c.nx + tx * e, y, -c.nz + tz * e];
             // its colour: the ground's own rock at that height, a little of its own for every bed and block, rust or grey on some
             const mx = (A[0] + Bq[0]) / 2, mz = (A[2] + Bq[2]) / 2, my = (ya + ta) / 2, k0 = chCol(mx, mz, my, 0.42, 999), st = hs(a, R, 21), F = (0.92 + 0.16 * hs(R, 3, 1)) * (0.92 + 0.16 * hs(a, R, 23)), to = rock ? (st > 0.62 ? [0.6, 0.44, 0.31, (st - 0.62) * 1.4] : st < 0.22 ? [0.63, 0.59, 0.51, 0.45] : [0, 0, 0, 0]) : (st > 0.7 ? [0.53, 0.505, 0.47, 0.6] : [0, 0, 0, 0]);
-            const col = [0, 1, 2].map(k => (k0[k] + (to[k] - k0[k]) * to[3]) * F * (rock && md(R) === 3 ? [0.84, 0.76, 0.72][k] : 1));
+            // (on the bedded rock: where blocks have fallen, its fresh, pale orange inside; beside it the rust that the water draws down the face; the thin mudstone beds of its lowest 28 m are maroon)
+            const scar = rock ? sstep(0.6, 0.7, nz(ca.u / 10, my / 7, 71) + 0.12 * (hs(a, R, 72) - 0.5)) : 0, iron = rock ? 0.55 * sstep(0.55, 0.78, nz(ca.u / 3.4, my / 16, 73)) * (1 - scar) : 0;
+            const col = [0, 1, 2].map(k => lerp(lerp((k0[k] + (to[k] - k0[k]) * to[3]) * F * (rock && md(R) === 3 ? (bed(R) < ca.line + 28 ? [0.86, 0.66, 0.59] : [0.84, 0.76, 0.72])[k] : 1), [0.5, 0.33, 0.21][k] * F, iron), [0.7, 0.535, 0.39][k] * F, 0.65 * scar));
             const wv = (c, y) => y + (rock ? 0.5 * Math.sin(c.u * 0.045) : 0), foot = R <= Math.max(ca.R0, cb.R0), mB = foot ? 0.82 : dn >= 0 && q > dn + 0.2 ? 0.88 : 0.96, over = up >= 0 && upMin < q - 0.12, mT = over ? 0.78 : 1.03, cut = hi && !over && (open || upMin > q + 0.25) && ta - ya > 0.7 ? 0.14 + 0.3 * hs(a, R, 25) : 0;
             quad(M, [A, Bq, pt(cb, qt, tb - cut, R + 1), pt(ca, qt, ta - cut, R + 1)], [N3(ca, -0.24, -0.04), N3(cb, 0.24, -0.04), N3(cb, 0.24, 0.24), N3(ca, -0.24, 0.24)], col, [mB, mB, mT, mT], [[uu(ca, R), wv(ca, ya)], [uu(cb, R), wv(cb, yb)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(ca, R + 1), wv(ca, ta - cut)]], 3);
             const cq = qt + cut * 1.3; if (cut) quad(M, [pt(ca, qt, ta - cut, R + 1), pt(cb, qt, tb - cut, R + 1), pt(cb, cq, tb, R + 1), pt(ca, cq, ta, R + 1)], [N3(ca, -0.2, 0.7), N3(cb, 0.2, 0.7), N3(cb, 0.2, 1.2), N3(ca, -0.2, 1.2)], col, [1.06, 1.06, 1.1, 1.1], [[uu(ca, R + 1), wv(ca, ta - cut)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(cb, R + 1), wv(cb, tb)], [uu(ca, R + 1), wv(ca, ta)]], 3);
@@ -1219,7 +1222,7 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, k === 4 ? 64 : k === 3 ? 200 : 120));
+    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
     let nPlants = 0;
     {   // (maxT is a safety stop, above what the whole track plants, ~92000: at 70000 the tiles ran out at 3.7 km and the last kilometre before the finish stood bare)
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(120000 * dens), RT = rng(3041), SP = 3.0 / Math.sqrt(dens);
@@ -1333,6 +1336,7 @@
       // (VISOKA alone: a chunk of 120 m whose nearest edge is within D[0] drawn in quarters of 60 m, each with the shape of its own distance and none outside the picture; a chunk of pines so up to D[1]: beyond it a tree
       // is a fifth of the triangles, and most of the trees of a chunk whose nearest edge is at 60 m are beyond it)
       // only the restios (0), the bushes without flowers (1) and the pines (5): the light shapes of 2, 6 and 7 have the flowers' colour averaged, from 40 to 100 m they paled in plain sight
+      // (and only the chunks of over 32000 points: the light ones cost more calls in quarters than they save)
       const CUT = LOD.tier > 1 ? [0, 1, 5, 6] : [], cutUp = (e) => { const c = new Map(), A = e.m.instanceMatrix.array, K = e.m.instanceColor.array, res = [], b0 = e.g[0].boundingSphere, u = new THREE.Sphere(), bs = pk[e.k].base.boundingSphere, m4 = new THREE.Matrix4();
         for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + e.m.position.x) / 60) + ',' + Math.floor((A[i * 16 + 14] + e.m.position.z) / 60); (c.get(q) || c.set(q, []).get(q)).push(i); }
         for (const L of c.values()) { const M = new Float32Array(L.length * 16), C = new Float32Array(L.length * 3), s = new THREE.Sphere(); L.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); C.set(K.subarray(i * 3, i * 3 + 3), o * 3); u.copy(bs).applyMatrix4(m4.fromArray(A, i * 16)); if (o) s.union(u); else s.copy(u); });
@@ -1360,7 +1364,7 @@
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
           const U = !!e.least && L === e.g.length - 1 && d > (e.U ? 164 : 170);
           if (L !== e.L || U !== !!e.U) { e.L = L; e.U = U; m.geometry = U ? e.least : e.g[L]; }
-          if (CUT.includes(e.k)) { const on = L < (e.k === 5 ? 2 : 1) && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
+          if (CUT.includes(e.k) && (e.tv || (e.tv = e.m.count * (e.g[0].index || e.g[0].attributes.position).count)) > 32000) { const on = L < (e.k === 5 ? 2 : 1) && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
             // (B: a quarter's own borders; the bushes change shape at 40 m like all the other plants, a pine at 85 m from the quarter's edge)
             if (on) for (const q of e.cut) { const B = e.k === 5 ? [D[0], 85] : D, d = Math.hypot(v.x - q.x, v.z - q.z) - q.r; let l = 0; q.m.visible = !e.h; while (l < q.g.length - 1 && d > B[l] - (q.L > l ? 6 : 0)) l++; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
         if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) { e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; } } return; }
@@ -1565,8 +1569,9 @@
     { const moon = new THREE.DirectionalLight(0xb8c4e2, 0); moon.position.set(-117, 52, -57); moon.name = 'chMoon'; root.add(moon); out.dyn.moon = moon;   // (west by north-west, 22 degrees up: the road's sea side looks between west and north here, so all its cuts but the one at 1.2 km face it)
       const mf = new THREE.DirectionalLight(0x8ea6e8, 0); mf.position.set(104, 58, 66); mf.name = 'chMoonFill'; root.add(mf);   // (that one, by night: the moonlight thrown back by the bay and the slopes across it, a third of the moon's own)
       const prev = out.dyn.afterCam, fc = new THREE.Color();
-      let dark = false;
+      let dark = false, cut = LOD.tier > 1;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
+        if (cut) { cut = false; chRecut(root, 2400, m => m.name === 'roadwear' || m.name === 'ao'); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.5 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
@@ -1588,7 +1593,7 @@
     if (opts.tier > 1) API.ownRnd(() => {
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
       chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
-    API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
+    API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [2, 3] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
     root.traverse(m => { if (m.isMesh && m.name === 'chVerge') m.renderOrder = 1; }); for (const m of out.ground.children) if (m.isMesh) m.renderOrder = 2;
     SK.C = [[], []]; SK.of = [[], []];

@@ -212,6 +212,15 @@ Okolica:
       - Popravljeno: konci nasutih polic (3420 m levo, najbolj nizka) so imeli navpične proge, ker je bila slika tal položena vodoravno; zdaj teče po licu in višini. Daljni grmi in jedro bližnjih grmov so malo temnejši, ker so bili v dežju videti kot blede pike (3600 in 4450 m desno); na soncu ostanejo olivni.
       - Lastna meritev z 22 avti, največ klicev in tisoč oglišč, prej in potem enako: visoka suho 254/637, dež 271/619; nizka suho 195/563, dež 197/569. Trenutki (0,1, 4, 8, 12, 16 in 22 s) niso nujno isti kot avtorjevi, zato se številke razlikujejo.
       - Ostaja: rahlo raztegnjeno rastje na strmini in ravna olivna ploskev na nizki, oboje pri 3600 m desno, že iz prejšnjih krogov.
+  - **Šestnajsti vnos: 14. krog videza** (30. 12. 2026; samo `js/world-chapman.js`; pari prej/potem iz kamere za avtom na 2888, 3420, 3600, 4100 in 4450 m, suho in dež, visoka in nizka: veja `slike/chapman-k1467-3012`):
+    1. **Sveži odlomi**: kjer so s peščenjaka padli bloki, je lice toplo oranžno rjavo, ob njih tečejo po steni rjaste proge (najbolj 3420, 3600 in 4450 m).
+    2. **Plasti meljevca**: tanke mehkejše plasti v spodnjih 28 m peščenjaka so temno rdečerjave, kot v formaciji Graafwater v cestnih usekih.
+    3. **Manj klicev risanja na visoki**: večji kosi pokrajine, tal, morja, pene in kamnov, združena obraba asfalta in sence ob vznožjih; na četrtine se delijo samo še kosi rastja z več kot 32 tisoč točkami.
+    - **Meritve z 22 avti** (844×390, povečava 1,4; od štarta do 22 s in cela gneča na devetih krajih od 450 do 4250 m; največ klicev / tisoč oglišč): visoka suho in dež 332/753 → **298/896**, nizka suho in dež 239/611 → 239/611. Največ klicev je pri 900 m, največ oglišč pri 3600 m. Številke niso primerljive s prejšnjimi krogi, ker prej gneča ni bila merjena na teh krajih.
+    - Trasa, višine, širina, ograje, trki in fizika so enaki.
+    - **Viri**: Wikipedija, »Chapman's Peak« in opisi formacije Graafwater (rdečerjavi meljevec med plastmi peščenjaka v usekih ob cesti), strani upravljavca ceste in pokrajine Western Cape (padanje kamenja s sten). Samo povzetki iskanja. Rja po steni in natančen odtenek odlomov nista potrjena z virom.
+    - Poskus, ki ni ostal: padli bloki na pobočju pod cesto; stati bi smeli šele več kot 27 m od ceste in jih kamera za avtom ne vidi.
+    - **Ostaja**: raztegnjeno rastje na strmini desno pri 3600 m. Prag med sliko od zgoraj in s strani je v skupni `js/world-realizem3.js`, prekriti pa se ne da, ker tam lahko vozi avto.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
