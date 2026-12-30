@@ -72,7 +72,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     },
     turns: [[32.6,-546.3],[118.6,-487.5],[209.4,-514.9],[787.9,-393.7],[611.3,-205.3],[560.9,-127.1],[443.3,-124.3],[269,46.2],[299.3,-310.6],[228.6,-365.7],[205.3,350.9],[405.6,181.9],[696.9,267.2],[14,646.7],[-20.9,563]],   // the apexes of Turns 1-15 (their number boards): the right hairpin, the left out of it, the right kink, the right at the top, the esses (left, right, left), the hairpin in the valley, the long left, the tight left, the long left, the fast right, the right at the top of the climb, the right at the end of the long straight, the last right
     pit: [14.5, -385, 385, 5],   // pit lane on the right of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
-    pitRow: [-60, 60],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
+    pitRow: [-60, 60], crewShadow: 30,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
     walls: [[-385, 385, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[-160, 185, -1, 1.5]],   // the barrier back behind the lawn before the main grandstand
     zaslon: { d: -173, side: -1, off: 24.6 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs sakhir; then 5 m back, clear of the service road there)

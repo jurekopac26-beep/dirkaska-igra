@@ -235,6 +235,34 @@ Razpored peska, bledenja in valov je **ocena**; Wikimedia Commons je zavrnil poi
 - **Ostaja:** pri 4600 m desno se en krak konča s trdim vogalom na trati. V skupnih datotekah poleg že zapisanega (kroga 6 in 7) še `js/vzmetenje.js`: na Sakhirju ima vse zunaj ceste za pesek, tudi trate in parkirišča (tu omiljeno v lastnem senčilniku).
 - Slike prej in potem: veja `slike/sakhir-2812`.
 
+## Krog 10 videza (30. 12. 2026)
+
+Samo videz (`js/world-sakhir.js`) in `crewShadow` v `js/tracks/sakhir.js`; trasa, višine, širina, ograje, trki, oprijem in vožnja so enaki. Viri kot v prejšnjih krogih (OSM, Copernicus, WorldCover); razporeditev peska, suhe trave in obrabe je ocena.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov, vsakih 200 m; največ klicev / tisoč oglišč):
+
+| | prej | potem |
+|---|---|---|
+| nizka, suho | 148 / 434 | 149 / 427 |
+| nizka, dež | 150 / 433 | 152 / 424 |
+| visoka, suho | 339 / 1285 | 336 / 1069 |
+| visoka, dež | 335 / 1244 | 332 / 1043 |
+| visoka, suho, 2800 m | 212 / 1035 | 207 / 822 |
+
+Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo riše progo še enkrat (okoli 105 klicev in 400 tisoč oglišč, od tega 150 tisoč moštva v boksih). Moštva iz slike zaslona izpusti veja `popravek/rbring-zaslon-k1320-3012` (skupni `js/render.js`); z njo bo po računu okoli 900 tisoč.
+
+1. **Palme**: podrobna oblika do 42 m od ceste (prej 70 m), deblo s petimi obroči; moštva v boksih mečejo senco, kadar je kamera do 30 m od njih.
+2. **Peščeni valovi** (1000, 2000, 3000, 4400, 4600, 4800 m): šibkejši in samo v krpah navejanega peska.
+3. **Rob trate** (1800, 2200, 4800 m): valov čez travo ni več.
+4. **Trate** (400, 2400, 2800, 5000 m): manj živo zelene, slamnate krpe in gola mesta s peskom.
+5. **Rob parkirišč** (200, 800, 1800, 2200 m): asfalt se konča nazobčano pod peskom, brez širokega sivega prehoda.
+6. **Star asfalt** (800, 1600 m) in 7. **servisne ceste** (400, 2400, 4600 m): zrnat, ne zabrisan.
+8. **Izletne cone**: stiki so ponekod zasuti s prahom, asfalt zrnat; mreža ni več enakomerna.
+9. **Grmi** (2000, 3600, 4400 m): dve od petih vejic suhi, velikosti bolj različne.
+10. **Mlada drevesa** (200, 4800, 5000 m): krošnja iz več neenakih delov, ne krogla.
+
+**Ostaja:** ravni robovi krakov pri 4000 in 4600 m desno; valovi na produ v 4. ovinku (1400 m levo; prod je uporabnikova izbira, zato nespremenjen).
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
