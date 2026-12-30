@@ -112,6 +112,7 @@
           float dz = smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001)), gp = dz * smoothstep(0.46, 0.6, luNoise(vLuW * 0.0085 + 23.0) * 0.62 + nb * 0.26 + n2 * 0.12);
           float peb = 0.0; if (near > 0.0) peb = (-0.16 * luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9) + 0.1 * luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3)) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
           sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
+          sc *= mix(vec3(1.0), vec3(1.1, 1.13, 1.2), dz);   // (round 12: the plain pale beige, not olive)
           sc *= 1.0 + dz * ((luNoise(vLuW * 0.0042 + 61.0) - 0.5) * 0.16 + (luNoise(vLuW * vec2(0.031, 0.012) + 29.0) - 0.5) * 0.1);   // (round 10: in place of the waves, broad paler and darker sheets of the plain, drawn out as the wind lays them)
           // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
           if (near * dz > 0.0) {
@@ -126,7 +127,7 @@
           float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
           tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1);
           if (near > 0.0) tc *= 1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near;
-          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.34, 0.74, sf + (sn - 0.5) * 0.34) * 0.92);
+          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.42, 0.7, sf + (sn - 0.5) * 0.18) * 0.92);
           }
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
           // in the rain (round 10; Render darkens the material's own colour, m.userData.wet: diffuse 1 dry, 0.64 wet): the desert damp and browner, unevenly, the water standing
@@ -514,7 +515,7 @@
       m.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + LU_FILM + '\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
           {
             vec3 fl = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; float a = luNoise(vLuW * 0.028 + 5.0), b = luNoise(vLuW * 0.21 + 17.0);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.965) * (0.94 + 0.09 * a + 0.03 * b) * (1.0 + (luNoise(vLuW * 7.0) - 0.5) * 0.05 * (1.0 - smoothstep(20.0, 60.0, vLuD)));   // (round 11: one even new asphalt)
@@ -826,5 +827,49 @@
       for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
     } });
   }
-  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
+  // the night (round 12; the lap here is lit as a whole: sources in docs/proge/lusail.md): the lamps' light on all that stands or lies by the lap, not on the
+  // road alone. Its run-offs, verges, walls, stands and pit buildings were nearly black between the road's pools. The strength falls off from LU_LIT.from
+  // to LU_LIT.to metres from the road's middle, in a small picture of the whole circuit (LU_LIT.n squared) that every plain lit material looks up by its
+  // place: the light times the thing's own colour, no draw call, no vertex, no lamp of three.js, nothing by day. The road itself keeps the user's
+  // choice (664, B: the pools still to be seen), only LU_LIT.road of it; the pit lane, of the same asphalt, takes it all (the picture's green: metres from the road's middle, four to one)
+  const LU_LIT = { n: 256, from: 26, to: 150, k: 0.36, road: 0.3, col: [0.9, 0.95, 1.06] };
+  function luLit(out) {
+    const T = API.T, prev = out.nightK, n = LU_LIT.n; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
+    const m = LU_LIT.to + 20, S = Math.max(x1 - x0, z1 - z0) + 2 * m, ox = (x0 + x1 - S) / 2, oz = (z0 + z1 - S) / 2, D = new Float32Array(n * n).fill(1e9), px = S / n, rr = Math.ceil(LU_LIT.to / px);
+    for (let i = 0; i < T.N; i += 3) { const a = Math.floor((T.px[i] - ox) / px), b = Math.floor((T.pz[i] - oz) / px);
+      for (let v = Math.max(0, b - rr); v <= Math.min(n - 1, b + rr); v++) for (let u = Math.max(0, a - rr); u <= Math.min(n - 1, a + rr); u++) {
+        const d = (ox + (u + 0.5) * px - T.px[i]) ** 2 + (oz + (v + 0.5) * px - T.pz[i]) ** 2; if (d < D[v * n + u]) D[v * n + u] = d; } }
+    const px4 = new Uint8Array(n * n * 4); for (let k = 0; k < n * n; k++) { const d = Math.sqrt(D[k]), e = 1 - sstep(LU_LIT.from, LU_LIT.to, d); px4[k * 4] = Math.round(255 * e * e); px4[k * 4 + 1] = Math.round(Math.min(255, d * 4)); px4[k * 4 + 3] = 255; }
+    const t = API.ownRnd(() => new THREE.DataTexture(px4, n, n, THREE.RGBAFormat)); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; (out.ownTex = out.ownTex || []).push(t);
+    const uK = { value: 0 }, uT = { value: t }, uB = { value: new THREE.Vector3(ox, oz, 1 / S) }, c = LU_LIT.col.map((v) => v.toFixed(3)).join(), seen = new Set();
+    const all = () => out.root.traverse((o) => { for (const M of [].concat(o.isMesh && o.material || [])) {
+      if (seen.has(M) || !(M.isMeshLambertMaterial || M.isMeshPhongMaterial) || M.blending !== THREE.NormalBlending || o.name.startsWith('zaslon')) continue; seen.add(M);
+      const own = M.onBeforeCompile, key = M.customProgramCacheKey(), g = M === out.asphaltMat ? `mix(${LU_LIT.road.toFixed(2)}, 1.0, smoothstep(9.0, 15.0, luL.g * 63.75))` : '1.0';
+      M.onBeforeCompile = function (sh, rr2) { own.call(this, sh, rr2); sh.uniforms.uLuLk = uK; sh.uniforms.uLuLt = uT; sh.uniforms.uLuLb = uB;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuL; uniform vec3 uLuLb;')
+          .replace('#include <project_vertex>', `#include <project_vertex>
+          { vec4 luQ = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            luQ = instanceMatrix * luQ;
+          #endif
+          vLuL = ((modelMatrix * luQ).xz - uLuLb.xy) * uLuLb.z; }`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuL; uniform float uLuLk; uniform sampler2D uLuLt;')
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif (uLuLk > 0.0) { vec4 luL = texture2D(uLuLt, vLuL); totalEmissiveRadiance += diffuseColor.rgb * vec3(${c}) * (uLuLk * ${g} * luL.r); }`); };
+      M.customProgramCacheKey = () => 'luLit' + g + '|' + key; M.needsUpdate = true; } });
+    all(); let late = false;   // (late: what World adds after this builder, the stands' steps and the people, at the first dusk)
+    out.nightK = (k) => { if (prev) prev(k); uK.value = LU_LIT.k * sstep(0.3, 1, k); if (k > 0 && !late) { late = true; all(); } };
+  }
+  // the asphalt of 2023 (round 12): new and even. On VISOKA the shared layers (js/render-cesta.js: the stones' grain, the blotches and the sun on them; js/world-cesta.js:
+  // the streaks, the stretches of older asphalt and the wide blotches, the dust by the edges) made it a coarse, mottled old road, on NIZKA it was even already:
+  // here both keep a share of themselves, the racing line's rubber all of it. A material's own shader comes before theirs: the names of their numbers read anew
+  // (this: the road's own copy of the material, js/world-cesta.js, or the pit lane's, m itself)
+  const LU_EVEN = '\n#define uCqK (uCqK * vec4(0.35, 0.25, 0.5, 1.0))', LU_FILM = '\n#define uCqT (uCqT * vec4(1.0, 1.0, 1.0, 0.3))\n#define uCqW (uCqW * vec4(1.0, 1.0, 0.35, 1.0))';   // (LU_FILM: in the rain the run-offs and the pit lane, evenly drained, under a thin film, no camouflage of black pools at night; the road keeps its puddles)
+  function luEven(m) {
+    if (!m) return; const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = function (sh, rr) { prev.call(this, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + (this === m ? LU_FILM : '') + '\n#define uCeB (uCeB * vec4(0.5, 0.35, 0.3, 1.0))\n#define uCeA (uCeA * vec4(1.0, 1.0, 0.5, 1.0))')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, 0.6);'); };
+    m.customProgramCacheKey = () => 'luEven|' + key; m.needsUpdate = true;
+  }
+  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); luEven(out.asphaltMat); luLit(out); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
 })();
