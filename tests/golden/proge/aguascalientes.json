@@ -1,11 +1,11 @@
 {
  "sim": {
   "aguascalientes/race/cs": {
-   "digest": "f68f0d53acfb2ffd2402ab40",
-   "lead": 2450.6,
+   "digest": "178de1f7ad3b75f121e50d35",
+   "lead": 2453.9,
    "car0": [
-    -107.06,
-    -245.12
+    -107.55,
+    -225.74
    ],
    "cover": {
     "dmg": 0,
@@ -43,22 +43,22 @@
    }
   },
   "aguascalientes/crash/cs": {
-   "digest": "58314381123742904530f348",
-   "lead": 3197.8,
+   "digest": "b749ceec445dca7eda6edd6d",
+   "lead": 3197.9,
    "car0": [
-    -95.74,
-    -276.45
+    -1,
+    -344.4
    ],
    "cover": {
-    "dmg": 0.4,
+    "dmg": 0.43,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "aguascalientes/formula/cs": {
-   "digest": "f2ddbd45d0bffbd969b72289",
-   "lead": 4884.5,
+   "digest": "39b1de601a3edc2168df43ae",
+   "lead": 4884.6,
    "car0": [
     -96.33,
     -167.64
@@ -71,11 +71,11 @@
    }
   },
   "aguascalientes/lm/cs": {
-   "digest": "4defc1bfb3b0bdf64fe9ea75",
-   "lead": 4763.3,
+   "digest": "170674b586e020988f267344",
+   "lead": 4762.8,
    "car0": [
-    12.42,
-    -344.78
+    21.95,
+    -343.98
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "aguascalientes/car/cs": {
-   "digest": "17ed08c6b05515ff98ae06cd",
+   "digest": "88e93268009025a8175b0a8c",
    "lead": 3980,
    "car0": [
-    317.04,
-    -116.34
+    316.32,
+    -117.31
    ],
    "cover": {
     "dmg": 0.4,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "50ba4e0304496628b3830bd5"
+   "digest": "cf99018c8f877769926d7aad"
   },
   "aguascalientes/cs/rain": {
    "finished": 13,
@@ -118,17 +118,17 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4303c8522fdaaa40848172e1"
+   "digest": "5391388300b456a51e085323"
   },
   "aguascalientes/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 54.51,
+   "winner": 54.52,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0fb8516f507c712863bb217c"
+   "digest": "3a19a31bdcbda120be5e3a7a"
   },
   "aguascalientes/cs/lm": {
    "finished": 13,
@@ -143,41 +143,45 @@
   "aguascalientes/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 65.17,
+   "winner": 65.27,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c548d62eb3d4e14575f9974c"
+   "digest": "83cc41815b4df49017ae01c2"
   }
  },
  "world": {
   "aguascalientes": {
-   "meshes": 337,
-   "verts": 742226,
-   "instances": 1440,
+   "meshes": 335,
+   "verts": 939407,
+   "instances": 1012,
    "props": 9,
-   "crowd": 37,
-   "world": "9bad9185",
+   "crowd": 36,
+   "world": "5c1a67eb",
    "propsHash": "28364756",
    "floor": "bbd1c4c5/2688",
    "groups": {
-    "-:MeshLambertMaterial": "14cb6994",
-    "-:MeshBasicMaterial": "180b5f09",
-    "agStik:MeshLambertMaterial": "9dfc2e4c",
-    "rob:MeshLambertMaterial": "7991c8a7",
-    "agZaplate:MeshLambertMaterial": "f8fb43ee",
-    "crowd:MeshLambertMaterial": "d3094c34",
+    "-:MeshLambertMaterial": "94345b71",
+    "agStik:MeshLambertMaterial": "1839ee52",
+    "agPas:MeshLambertMaterial": "966bf6ba",
+    "agTlak:MeshLambertMaterial": "ffbac3b",
+    "agSence:MeshLambertMaterial": "fe35cf79",
+    "agZaZidom:MeshLambertMaterial": "5170d66f",
+    "agMrezaVrh:MeshLambertMaterial": "71f63258",
+    "rob:MeshLambertMaterial": "bd0cb3f8",
+    "agZaplate:MeshLambertMaterial": "23e5beb6",
+    "crowd:MeshLambertMaterial": "e193cdfc",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "rsFar:MeshBasicMaterial": "9c11f2a2",
     "flags:MeshLambertMaterial": "63e82034",
-    "ao:MeshBasicMaterial": "d2ffd943",
-    "roadwear:MeshLambertMaterial": "c71da800",
+    "ao:MeshBasicMaterial": "810681c8",
+    "roadwear:MeshLambertMaterial": "8db0d3b1",
+    "-:MeshBasicMaterial": "79418709",
     "brakeBoards:MeshLambertMaterial": "ddb1fa95",
-    "life:MeshLambertMaterial": "630aa4b5",
     "people:MeshLambertMaterial": "42ea6079",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "8db58d2",
+    "standSteps:MeshLambertMaterial": "c44b2e0",
     "zaslon-okvir:MeshLambertMaterial": "1867407c",
     "zaslon-slika:MeshBasicMaterial": "5d38582b"
    }

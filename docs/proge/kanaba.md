@@ -61,7 +61,7 @@ Narejeno (9. 12. 2026, partyslo):
 - **Zvok** (`js/sfx-okolje.js`, `PLACE` in `VAS`): zvoki okolja so prej računali z zmerno širino (45°, 253 m), zdaj s pravo lego starta (1,2573° J, 2.313 m): nad ~2.200 m ni škržatov, črički so tišji, veter se okrepi na odprtem prelazu in terasah (od ~2,36 km). Vas Kanaba (d 2370–2485, kioski in 37 hiš) in trije zaselki (2,74, 3,99, 4,67 km) iz stavb proge; do 600 m od ceste OSM nima cerkve (prebrano 9. 12. 2026, OSM API), zato zvonov ni (najbližja, 279 m za ciljem, je zunaj proge). Pasovi: `node tools/zvoki-pasovi.mjs kanaba`.
 
 Narejeno (9. 12. 2026, partyslo, popoldne):
-- **Prelet proge** (`fly` v `js/tracks/kanaba.js`, skupni `Render.pkFly` kot na Pikes Peaku in Katu-Jaryku): pred svežim kronometrom kamera preleti cesto od starta do cilja in se ustavi pri Kotanji (d 880), prelazu Kanaba (d 2340, vrh ceste) in vasi Kanaba (d 2490); napisi z višino iz `alt` in profila. Razgledišče (d 2424) je med prelazom in vasjo preblizu obema za svoj napis. Samo kamera pred lučmi; dirke, fizike in sveta ne spremeni.
+- **Prelet proge** (`fly` v `js/tracks/kanaba.js`, skupni `Render.pkFly` kot na Pikes Peaku in Katu-Jaryku): pred svežim kronometrom kamera preleti cesto od starta do cilja in se ustavi pri Kotanji (d 880), prelazu Kanaba (d 2340, vrh ceste) in vasi Kanaba (d 2490); napisi z višino iz `alt` in profila. Razgledišče (d 2424) je med prelazom in vasjo preblizu obema za svoj napis. Samo kamera pred lučmi; dirke, fizike in sveta ne spremeni. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 - **Vreme**: verjetnost dežja (`rainP`) ostane privzeta (0,35): javni podnebni viri za Kabale in Kisoro iz okolja seje niso bili dosegljivi, zato vrednosti po viru ni.
 
 ## Primerjava z OSM in DEM (veja `realizem/kanaba-visine`, O-2-12, 3. 12. 2026)
@@ -187,3 +187,202 @@ Izmerjeno v igri (kamera za avtom, visoka kakovost): lege vseh skal, trave, cvet
 - **Vzrok**: bloki in gmote jemljejo števila iz enega naključnega niza (`js/world-prelaz.js:1356`, `RV`), blok, ki ga strmina tal izloči ali sprejme, pa porabi drugo število števil. Ko so se tla pri ~4300 m spremenila, se je niz zamaknil: za vse bloke od tam naprej in za vse gmote, ker se te rišejo za bloki. Trava in kamni imajo svoja niza s stalno porabo, zato se pri njih pozna samo sprememba tal.
 - **Na cesti ni nič**: najbližja skala je 15,6 m od osi (prej 11,5 m), nobena bližje kot 8 m; cesta je široka 9 m.
 - Posledica za golden: slike Kanabe se spremenijo po vsej progi, ne samo na mestih 2, 3 in 4.
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.kanaba`, `js/world-prelaz.js`): svetel pas v senci hiš pri 2531 in 2615 m izgine.
+- Hiš s to streho: 143; +858 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 2615 m](../slike/realizem/strehe-kanaba-2615-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `kanaba` je treba osvežiti (`golden.yml`).
+
+## Videz (25. in 26. 12. 2026, veja `proge/kanaba-videz-2512`)
+
+Naročilo 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. Najprej popis razlik z viri, potem popravki od najbolj vidnega s kamere za avtom. Potek, širina ceste, fizika, podlage in kamere so isti.
+
+### Popis: v resnici in v igri prej
+
+»Prej« je `main` 9b109cb92. **Viri v oklepajih so odlomki iz iskalnika, nobeden ni prebran v celoti**; »domneva« pomeni, da odprtega vira ni.
+
+| Kaj | V resnici | V igri prej |
+|---|---|---|
+| Cestno telo | asfalt, vozišče 6,0 m in 1,5 m bankine na vsaki strani (V1); skupaj 9,0 m, torej toliko, kot je asfalt v igri | širina 9 m je prava; bela robna črta je na robu asfalta, po V1 bi bila ~3,0 m od osi (sklep; črte so skupna datoteka) |
+| Vkopi in nasipi | ob širjenju vkopi in nasipi, novi jarki in prepusti, zidovi iz gabionov, ponekod vkop v skalo (V2); plazovi zemlje na cesti med deževjem (V3) | pobočje se je dvignilo šele 6–9 m za ograjo, vmes gladek zelen pas |
+| Barva zemlje | terase na jugozahodu Ugande so večinoma na feralsolih, zgornji del vsake terase je revnejši (V4); feralsol je rdečkasto do rumeno rjav (splošno znanje) | zemlje skoraj ni bilo videti, brežine zelene ali sive |
+| Skala | WorldCover: gole skale ali gole zemlje praktično ni (3 celice od 13 244) | rjave kraške plošče in skalni bloki iz skupnih prehodov po vsej progi |
+| Raba tal ob cesti | WorldCover: do ~2400 m na obeh straneh samo gozd in grmičevje, 2600–3700 m trava 75–100 %, pri 2400–2500, 3800, 4000, 4200 in 4800 m deloma pozidano | po vsej progi enaka svetla trata, tudi v gozdu |
+| Gozd Echuya | ~80 % *Macaranga kilimandscharica* in *Hagenia abyssinica*, ~20 % bambus (V5); pred prelazom bambus tako gost, da je cesta kot predor (V6) | krošnje kot gladke krogle, pod drevjem trata |
+| Terase in posevki | sirek, krompir, sladki krompir, koruza, fižol, grah, proso, zelenjava, na gričih evkaliptus (V7); robovi teras najpogosteje utrjeni s slonovo travo (59,3 % kmetov, V8); višina brežine terase največ ~2 m (splošno navodilo, V9) | gladki svetli pasovi brez posevkov in brez trave na robu |
+| Hiše | starejše iz blata in protja s slamo se umikajo novim, mnoge s streho iz pločevine in ometanimi stenami (V10); 99,0 % gospodinjstev v okrožju Kisoro ima trajno streho (V11, isti vir v besedilu navaja 70 %, neusklajeno) | alpske hiše iz lesa in kamna, na 3–7 m visokih temnih podstavkih |
+| Ograje | jeklene ograje so v okolici Kabaleja (V12); za Kanabo vira ni | isto; mesta so uporabnikova izbira in ostanejo |
+| Vulkani Virunga | z območja Kanabe se vidi Muhavura (V13) | gore v daljavi segajo ~9 km, vulkani so 18 km in dlje; kamera za avtom gleda navzdol in obzorja sploh ne pokaže |
+
+Brez vira ostanejo (domneve, tako tudi v kodi): odtenek zemlje prav na Kanabi, višine in mesta posameznih vkopov, ali so jarki obloženi, višina in širina teras, kaj je levo pri 4380–4600 m (zid ali brežina), pometena dvorišča, barve ometa. Fotografij ni bilo mogoče dobiti: Wikimedia Commons je trikrat zavrnila zahtevo (HTTP 429), zato nobena stvar ni preverjena po sliki.
+
+Viri: V1 AfDB, Road Sector Support Project, Appraisal Report (www.afdb.org) · V2 constructionreviewonline.com, »Kabale–Kisoro road« · V3 allafrica.com, 7. 10. 2025, in coufamilytv.co.ug (kraj ni imenovan) · V4 Siriri in drugi 2005, terase v jugozahodni Ugandi (researchgate.net), in sciencedirect.com S0167880902000464 · V5 »The status of Biodiversity in Echuya Central Forest Reserve« (researchgate.net 283490334) · V6 wol.jw.org 101976125 (potopis) · V7 scirp.org 62719 · V8 Miiro, ISCO 99 (topsoil.nserl.purdue.edu) · V9 FAO AD083E · V10 newvision.co.ug 1411448 · V11 ubos.org, popis 2014, Kisoro in Kabale · V12 ugandaradionetwork.net (kraje ograj) · V13 monitor.co.ug 7367250 in automag.ug, 18. 8. 2026. Raba tal: ESA WorldCover (`tools/kanaba/`).
+
+### Krog 2: svetloba, sence, drobni detajli (27. 12. 2026, veja `proge/kanaba-videz2-2712`)
+
+Podlaga so slike kroga 1 na sedmih mestih; fotografij tudi tokrat ni bilo mogoče odpreti (Commons in drugi arhivi so v tem okolju zaprti), zato **primerjave s fotografijami ni** in so odtenki svetlobe in listja domneva.
+
+- **Svetloba** (`look` v `js/tracks/kanaba.js`): več odbite svetlobe z neba in tal, malo manj neposrednega sonca (`hemiI` 0,65 → 0,92, `sunI` 1,2 → 1,12). Pobočja v senci niso več skoraj črna.
+- **Krošnje, grmi, podrast**: svetlejše listje in notranjost krošnje; listi podrasti različno visoki, da ni ploskih zvezd.
+- **Vkopi**: trava raste v jezikih od pete in visi čez vrh, zemlja ni več enakomeren trak z ravnima robovoma. Oblika tal in vkopov je ista.
+- **Bankina ob ograji** prehaja v barvo tal za njo, brez vidne črte med mrežama.
+- **Razgledišče na prelazu**: tla v barvi murrama namesto svetle plošče (vir: isti kot za poti, domneva).
+
+**NIZKA** (popravek 28. 12.). Prvotna meritev kroga 2 (»1 % več«) je bila napačna: obe primerjani strani sta risali hkrati v istem brskalniku, zato je vsaka čakala še drugo. Pravilna meritev (riše samo merjena stran, izmenično, 844 × 390, programsko risanje, stoječ avto, mediana, dva kroga): krog 2 je bil za 40–75 % počasnejši od `main`. Zdaj:
+
+| Mesto | `main` | krog 2 prej | zdaj | proti `main` |
+|---|---|---|---|---|
+| 100 m | 133 ms | 233 ms | 144 ms | +8 % |
+| 200 m | 130 ms | 216 ms | 134 ms | +3 % |
+| 1700 m | 147 ms | 224 ms | 143 ms | −3 % |
+| 4000 m | 129 ms | 205 ms | 120 ms | −7 % |
+| 4600 m | 128 ms | 179 ms | 103 ms | −20 % |
+
+Samo na NIZKI: tla in bankina bereta teksturo dvakrat namesto pet- do osemkrat (`groundLow`, `vergeLow`), teksture so brez anizotropije, podrast in grmi ob cesti imajo manj listov, za ograjo so na vsaki točki osi trije poskusi sajenja namesto štirih. VISOKA je enaka (razlika slik 0 pri 200, 1700, 4000 in 4600 m).
+
+Ostaja: sence dreves na NIZKI so oglate, tik ob asfaltu je na nekaterih mestih temen raven rob zemlje (oboje je bilo že v krogu 1; vzrok ni raziskan).
+
+### Krog 3: značaj kraja (28. 12. 2026, veja `proge/kanaba-videz3-2712`)
+
+Podlaga je opis v poglavju »Videz« (V5–V8, V10). Arhivi fotografij so v tem okolju še vedno zaprti, zato **primerjave s fotografijami ni**.
+
+- **Bambusov pas** ob cesti od 1480 do 2330 m (V5, V6): gosti šopi na robu gozda. Da je pas v Echuyi, je vir; na kateri strani in kako gosto stoji, je domneva.
+- **Njive** (V7, V8): posevki v vrstah in vrste slonje trave po plastnicah od 2640 do 4950 m. Lega in razmik vrst sta domneva; oblika tal je ista.
+- **Dvorišča ob hišah**: perilo na vrvi, drva, sodi za vodo z rumenimi ročkami in vrt. Vse je domneva; brez ljudi in napisov, tlorisi hiš so nespremenjeni.
+- **Rob asfalta**: temnega ravnega rjavega traku ob asfaltu ni več (`LK.shoulderAt`).
+- **Krošnje**: svetlejša notranjost.
+
+**Hitrost.** Vse tri ravni so na vseh osmih mestih, suho in v dežju, največ 10 % nad `main` (izmerjeno največ ×1,06; tabela). Kako (`farLeaves` in `robBuild` v `js/world-kanaba.js`, `tla` v `js/world-kanaba-obcestje.js`):
+
+- drevesa in grmi imajo na VISOKI in SREDNJI tri oblike: ob cesti polno, na VISOKI od 29–37 m (SREDNJA od 24–32 m) lahko brez teksture listja, od okoli 80 m (SREDNJA 68 m) samo jedra krošenj; tam je tudi manj dreves (ostane 50–85 %, na SREDNJI 40–75 %, enakomerno razredčeno);
+- slonja trava in bambusov pas imata od okoli 26 m (SREDNJA 22 m) lažjo obliko; podrast se riše do 34 m, trava do 41 m (SREDNJA 29 in 35 m, NIZKA 34 in 40 m);
+- rastje se riše pred tlemi (na NIZKI samo trava in podrast) in od bližnjega k daljnemu; tla berejo teksturo dvakrat na vseh ravneh (`groundLow`), bankina dvakrat na NIZKI in SREDNJI (`vergeLow`), štirikrat na VISOKI (`vergeMat`).
+
+Merjeno proti `main` 593f2a6, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, kakovost slike »normal« (strožja primerjava), mediana 3 krogov (NIZKA 5), v ms (`main` → zdaj):
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 100 m | 135 → 134 ×0,99 | 139 → 138 ×0,99 | 173 → 158 ×0,91 | 176 → 162 ×0,92 | 201 → 200 ×1,00 | 191 → 189 ×0,99 |
+| 900 m | 117 → 109 ×0,93 | 118 → 113 ×0,96 | 148 → 141 ×0,95 | 147 → 140 ×0,95 | 181 → 173 ×0,96 | 174 → 165 ×0,95 |
+| 1700 m | 145 → 153 ×1,06 | 148 → 155 ×1,05 | 190 → 186 ×0,98 | 186 → 184 ×0,99 | 237 → 231 ×0,97 | 223 → 220 ×0,99 |
+| 2280 m | 132 → 133 ×1,01 | 136 → 137 ×1,01 | 168 → 166 ×0,99 | 165 → 166 ×1,01 | 201 → 202 ×1,00 | 189 → 194 ×1,03 |
+| 2440 m | 121 → 98 ×0,81 | 118 → 100 ×0,85 | 157 → 118 ×0,75 | 151 → 120 ×0,79 | 187 → 144 ×0,77 | 176 → 138 ×0,78 |
+| 3300 m | 136 → 104 ×0,76 | 119 → 97 ×0,82 | 165 → 123 ×0,75 | 132 → 109 ×0,83 | 185 → 162 ×0,88 | 144 → 141 ×0,98 |
+| 4000 m | 128 → 110 ×0,86 | 130 → 112 ×0,86 | 164 → 137 ×0,84 | 154 → 138 ×0,90 | 180 → 168 ×0,93 | 170 → 164 ×0,96 |
+| 4600 m | 130 → 104 ×0,80 | 130 → 103 ×0,79 | 153 → 130 ×0,85 | 150 → 128 ×0,85 | 174 → 159 ×0,91 | 169 → 154 ×0,91 |
+
+Pri kakovosti slike »high« je razmerje nižje: SREDNJA največ ×0,95, VISOKA največ ×0,97.
+
+**Zid pri 4410–4595 m levo**: vkop je tam segal čez kamniti zid. Teren ostane, kakršen je bil (`noCut`), zid je prost na vseh treh ravneh.
+
+Prva tabela tega kroga (commit cb4dae5) ni veljala: v merilni skripti je višina ceste pod avtom (`P.roadY`) ostala pri štartu, zato je bila kamera 9–70 m previsoko. Meritve v krogih 1 in 2 s popravljeno skripto niso ponovljene.
+
+Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m in lom ograje pri 4350 m (oboje je tudi na `main`).
+
+### Krog 4: njive na pobočjih in pogled v dolino (28. 12. 2026, veja `proge/kanaba-videz4-2712`)
+
+- **Njive na terasah** (V4, V7, V8): kjer ima ESA WorldCover 2021 do 450 m od ceste njive (razred 40, 729 celic po 20 m, `FLD` v `js/world-kanaba-obcestje.js`), senčilnik tal (`groundLow`) riše terase po plastnicah: na vsaka 2,4 m višine travnata brežina, med brežinami krpe v barvah poljščin. Brez novih mrež in branj teksture, na vseh treh ravneh. Lega njiv je po viru; razporeditev poljščin po krpah in višina stopnje sta približek (V9: brežina do ~2 m).
+- **Pogled v dolino**: od okoli 2400 m do cilja stoji meglica dvakrat dlje (`out.fogAt`, prehod 2330–2560 m), zato se levo vidijo nasprotno pobočje, spodnji del ceste in hiše. V dežju samo ×1,3. Pred 2330 m je meglica, kakršna je bila.
+
+- **Popravka po pregledu K960**: test sveta je zdaj ponovljiv (brez kamere so kosi rastlin spet celi, `out.dyn.ext` v `farLeaves`, `js/world-kanaba.js`; prej je število primerkov viselo od lege kamere). Kosi rastlin, ki so izpuščeni, gredo z vseh plasti, ker jih je risalnik prej pripravljal tudi z 0 primerki (pri 3300 m 40 klicev manj). SREDNJA in VISOKA: grmovje se izpusti nad 330 m, drevje nad 430 m, trava se od 6 do 32 m redči do 40 %. Meglica se odpre 2330 m od starta (prej je štela od začetka podatkov, torej prezgodaj).
+
+Merjeno proti `main` 35b6786, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, kakovost slike »normal«, mediana 5 krogov, v ms (`main` → zdaj):
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 100 m | 131 → 133 ×1,02 | 132 → 132 ×1,00 | 178 → 164 ×0,92 | 174 → 158 ×0,90 | 198 → 194 ×0,98 | 192 → 191 ×0,99 |
+| 900 m | 114 → 107 ×0,94 | 113 → 109 ×0,96 | 151 → 143 ×0,94 | 146 → 137 ×0,94 | 181 → 169 ×0,93 | 178 → 170 ×0,96 |
+| 1700 m | 144 → 150 ×1,04 | 143 → 152 ×1,06 | 197 → 186 ×0,94 | 186 → 177 ×0,96 | 237 → 221 ×0,93 | 230 → 219 ×0,95 |
+| 2280 m | 130 → 132 ×1,01 | 131 → 135 ×1,03 | 171 → 175 ×1,02 | 164 → 164 ×1,00 | 202 → 201 ×0,99 | 194 → 198 ×1,02 |
+| 2440 m | 118 → 98 ×0,83 | 118 → 99 ×0,84 | 162 → 122 ×0,75 | 148 → 116 ×0,78 | 190 → 148 ×0,78 | 180 → 140 ×0,78 |
+| 2800 m | 115 → 91 ×0,79 | 112 → 92 ×0,82 | 152 → 115 ×0,76 | 137 → 111 ×0,81 | 171 → 144 ×0,84 | 159 → 135 ×0,85 |
+| 3300 m | 137 → 108 ×0,79 | 117 → 101 ×0,87 | 170 → 129 ×0,76 | 130 → 116 ×0,89 | 185 → 168 ×0,91 | 143 → 149 ×1,04 |
+| 3700 m | 131 → 102 ×0,78 | 130 → 97 ×0,75 | 158 → 129 ×0,81 | 149 → 118 ×0,80 | 181 → 163 ×0,90 | 166 → 144 ×0,87 |
+| 4000 m | 126 → 111 ×0,88 | 130 → 109 ×0,84 | 167 → 138 ×0,83 | 152 → 131 ×0,86 | 181 → 167 ×0,92 | 168 → 155 ×0,92 |
+| 4300 m | 111 → 99 ×0,89 | 115 → 103 ×0,90 | 140 → 114 ×0,82 | 137 → 113 ×0,83 | 152 → 151 ×0,99 | 149 → 145 ×0,97 |
+| 4600 m | 125 → 102 ×0,81 | 128 → 100 ×0,79 | 154 → 127 ×0,82 | 149 → 124 ×0,83 | 174 → 158 ×0,91 | 165 → 147 ×0,89 |
+| 4900 m | 103 → 82 ×0,79 | 105 → 81 ×0,77 | 125 → 100 ×0,80 | 123 → 97 ×0,79 | 137 → 120 ×0,88 | 133 → 115 ×0,86 |
+
+Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m in lom ograje pri 4350 m sta tudi na `main`.
+
+### Krog 5: materiali od blizu (28. 12. 2026, veja `proge/kanaba-videz5-2712`)
+
+- **Hiše ob cesti niso več narisane dvakrat** (napaka od kroga 2): skupni graditelj je na istem tlorisu narisal še svojo hišo, njena gladka streha pa je zakrila našo pločevino. Hiše do 45 m od ceste zdaj vzamemo s seznama, preden graditelj začne (`LK.pre`). Tlorisi so nespremenjeni.
+- **Hiše**: valovita pločevina z rjo in stiki plošč, omet s sledmi dežja in odpadlimi krpami, spodnja stran napušča.
+- **Tla**: rdeča zemlja z reliefom in kamenjem; v dežju potemni. Trava ob robu bere dve teksturi namesto štirih.
+- **Oporni zid** stoji, kjer je prej, zdaj pa je videti kot zid iz lomljenca (`kanabaZid`).
+- **Oddaljeno drevje**: krošnje evkaliptov so nepravilnih oblik, ob hišah pa dlje ostanejo podrobne.
+- **Bambus pred prelazom** (1480–2330 m) je zasajen na 2,1 m namesto na 1,7 m, SREDNJA in VISOKA imata manj listnih ploskev v skupini in prej preklopita na lažjo obliko: rezerva za hitrost z najbližjo kamero.
+- **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
+- **Daljno rastje** (SREDNJA in VISOKA): grmi na brežinah se nehajo risati pri 260 m, grmi ob cesti pri 230 m, slonja trava pri 200 m; grmi ob cesti in slonja trava prej preklopijo na lažjo obliko.
+
+Meritve proti `main` 88f0078 (`main` → krog 5 v ms, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, mediana 5 krogov; »Grafika: Normalno«, razen kjer piše drugače):
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež | VISOKA + »Grafika: Visoko« suho | VISOKA + »Grafika: Visoko« dež |
+|---|---|---|---|---|---|---|---|---|
+| 100 m | 132 → 132 ×1,00 | 130 → 129 ×0,99 | 175 → 159 ×0,91 | 173 → 157 ×0,91 | 204 → 186 ×0,91 | 195 → 181 ×0,93 | 258 → 220 ×0,85 | 262 → 230 ×0,88 |
+| 900 m | 117 → 109 ×0,93 | 111 → 106 ×0,96 | 152 → 141 ×0,93 | 144 → 137 ×0,95 | 181 → 165 ×0,91 | 177 → 162 ×0,91 | 214 → 185 ×0,87 | 220 → 197 ×0,90 |
+| 1700 m | 145 → 155 ×1,07 | 142 → 144 ×1,02 | 194 → 173 ×0,89 | 186 → 167 ×0,90 | 243 → 210 ×0,86 | 229 → 203 ×0,89 | 274 → 234 ×0,85 | 272 → 244 ×0,90 |
+| 2280 m | 130 → 133 ×1,02 | 125 → 126 ×1,00 | 171 → 163 ×0,95 | 163 → 156 ×0,96 | 206 → 196 ×0,95 | 194 → 182 ×0,94 | 246 → 218 ×0,88 | 249 → 229 ×0,92 |
+| 2440 m | 122 → 107 ×0,88 | 111 → 97 ×0,88 | 162 → 129 ×0,80 | 148 → 122 ×0,82 | 194 → 154 ×0,79 | 172 → 144 ×0,84 | 227 → 181 ×0,80 | 221 → 184 ×0,83 |
+| 2800 m | 118 → 96 ×0,81 | 105 → 87 ×0,83 | 151 → 118 ×0,78 | 139 → 110 ×0,79 | 177 → 140 ×0,79 | 160 → 126 ×0,78 | 206 → 159 ×0,77 | 199 → 161 ×0,81 |
+| 3300 m | 138 → 113 ×0,82 | 113 → 94 ×0,84 | 168 → 130 ×0,77 | 131 → 114 ×0,87 | 190 → 162 ×0,85 | 144 → 137 ×0,95 | 216 → 179 ×0,83 | 177 → 169 ×0,95 |
+| 3600 m | 109 → 103 ×0,95 | 105 → 97 ×0,92 | 124 → 119 ×0,96 | 122 → 118 ×0,96 | 130 → 138 ×1,06 | 124 → 128 ×1,03 | 156 → 156 ×1,00 | 158 → 157 ×0,99 |
+| 3700 m | 136 → 109 ×0,80 | 127 → 96 ×0,75 | 159 → 125 ×0,79 | 145 → 117 ×0,81 | 186 → 158 ×0,85 | 168 → 135 ×0,80 | 212 → 182 ×0,86 | 201 → 165 ×0,82 |
+| 4000 m | 136 → 119 ×0,88 | 125 → 108 ×0,87 | 171 → 141 ×0,82 | 156 → 132 ×0,84 | 190 → 166 ×0,87 | 169 → 146 ×0,86 | 218 → 187 ×0,86 | 210 → 182 ×0,86 |
+| 4300 m | 115 → 103 ×0,89 | 109 → 94 ×0,87 | 142 → 119 ×0,84 | 137 → 111 ×0,81 | 155 → 144 ×0,93 | 148 → 133 ×0,90 | 187 → 162 ×0,87 | 187 → 167 ×0,90 |
+| 4600 m | 130 → 105 ×0,81 | 123 → 94 ×0,76 | 156 → 130 ×0,84 | 148 → 121 ×0,82 | 179 → 153 ×0,85 | 164 → 138 ×0,84 | 212 → 174 ×0,82 | 209 → 172 ×0,82 |
+| 4900 m | 108 → 86 ×0,79 | 102 → 81 ×0,79 | 124 → 101 ×0,82 | 122 → 95 ×0,78 | 137 → 117 ×0,85 | 130 → 109 ×0,83 | 164 → 132 ×0,81 | 167 → 137 ×0,82 |
+
+Najbližja kamera, VISOKA (9 krogov): 2280 m suho ×1,01, dež ×1,04; 3300 m suho ×0,99, dež ×0,98. V 2000 × 960 (5 krogov): 2280 m ×1,09 in ×1,10, 3300 m ×1,07 in ×1,03. Oddaja: #2406.
+
+**Po združitvi z `main` d7b2d5e (28. 12.):** skupni prehod ceste v tla (`js/world-prehod.js`) je na tej progi izklopljen (`prehod: 0`): na VISOKI je ob belih črtah risal temno zelen pas čez rdečo zemljo roba, ki jo proga riše sama. Na NIZKI prehoda ni bilo že prej. Hitrost proti `main` d7b2d5e (640 × 360, kamera 1,4, suho, polne sence, 44 parov; mediana parov): NIZKA 1700 m ×1,02, 2100 m ×1,04, 2300 m ×1,02; VISOKA 3300 m ×0,82. Slike: veja `slike/kanaba-2712`, `k1079/`.
+
+**Belo rastlinje v Ogledu vozila, Fotu in ponovitvi (28. 12.):** rastlinje se riše od bližnjega k daljnemu z `renderOrder`, ki je bil pred nebom (−100). Nebo ne preverja globine, zato ga je v teh kamerah prekrilo. Zdaj je `renderOrder` med −97 in −1: vrstni red po razdalji je enak, vedno za nebom. Slika med vožnjo je do pike enaka kot prej (VISOKA suho in dež, SREDNJA in NIZKA suho; 1100, 1700, 3600, 4600 m). Hitrost proti `main` d7b2d5e (640 × 360, kamera 1,4, mediana parov, 16 parov; 1700, 2300 in 3300 m):
+
+| Nastavitev | suho | dež |
+|---|---|---|
+| VISOKA, »Grafika: Normalno«, cenejše sence | ×0,85 ×0,84 ×0,81 | ×0,87 ×0,91 ×0,91 |
+| VISOKA, »Grafika: Normalno«, polne sence | ×0,87 ×0,89 ×0,87 | ×0,86 ×0,96 ×0,96 |
+| VISOKA, »Grafika: Visoko«, cenejše sence | ×0,85 ×0,90 ×0,81 | ×0,88 ×0,95 ×0,90 |
+| VISOKA, »Grafika: Visoko«, polne sence | ×0,88 ×0,86 ×0,83 | ×0,89 ×0,85 ×0,93 |
+| SREDNJA, polne sence | ×0,90 ×0,89 ×0,79 | ×0,96 ×0,92 ×0,88 |
+| NIZKA, polne sence | ×1,03 ×1,02 (44 parov) ×0,78 | ×0,96 ×1,02 ×0,86 |
+
+NIZKA suho je s 16 pari dala ×1,10 pri 1700 m in ×1,07 pri 2300 m, zato ponovitev s 44. Slike: veja `slike/kanaba-2712`, `k1093/`.
+
+### Krog 7: deset najšibkejših mest (29. 12. 2026, veja `proge/kanaba-krog7-2912`)
+
+Mesta so izbrana na slikah NIZKA in VISOKA v suhem, dežju in pozimi. Trasa, višine, fizika in golden so nespremenjeni.
+
+1. **Oddaljene krošnje** (VISOKA, SREDNJA; 1700, 2500, 3100, 4350 m): prej gladki osmerokotniki, zdaj jedro s tremi vejami listja v naravni zeleni.
+2. **Zima**: strme brežine in vkopi so zasneženi, zemlja in trava gledata samo ven v krpah. Grmi in bambus pod snegom niso več modri, rožnati in vijolični.
+3. **Sence dreves na NIZKI**: namesto ostrega kvadrata neenakomeren obris krošnje, enako klicev risanja. Sence stavb in oddaljenih skupin so še oglate (skupna koda).
+4. **Oporni zid** pri 4500 m: siv kamen namesto rumenozelene ploskve.
+5. **Poševni ostri rob trave** (2700, 3100, 3300 m): njive in pašnik prehajajo mehko.
+6. **Rjav trikotnik pri 2400 m** (levo ob cesti): ustje stranske poti ima isti material kot tla.
+7. **Stranska cesta pri 2400 m**: prej oranžen progast trak, zdaj rdeča zemlja z raztrganim robom.
+8. **Temen pravokotnik pri 2500 m**: brežina ob hiši je osvetljena in obarvana kot pobočje, na katerem leži.
+9. **Vkopi** (1700, 3100, 3300 m): na koncih se zožijo in iztečejo, prej so bili odrezani.
+10. **Evkalipti in migotanje listja**: ožji, gostejši listi; listje v daljavi manj izginja in se vrača.
+
+Klici risanja (VISOKA, suho, osnova → veja): 1700 m 245 → 237, 2600 m 339 → 314, 3100 m 344 → 314, 3700 m 326 → 297, 3900 m 351 → 324. Preostanek nad 300 je skupen (teren, stavbe, promet, sence).
+
+**Rastline ob cesti** stojijo ponekod drugje kot prej: sadijo se iz enega naključnega zaporedja, zožen vkop pa ga zamakne. Vrste, gostota in pravila (raba tal, odmik od ceste) so ista.
+
+**Samo zapisano:** lom ograje pri 4300–4350 m, 2400 m desno in 1700 m levo je v `js/data/ograje.js` (skupni podatki, tu nespremenjeni).
+
+**Viri** so isti kot v krogih 4 in 5 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2). Barva zidu, oblike krošenj in raztrgan rob poti so približki, ne po viru.
+
+Hitrost proti osnovi 94e161b7 (640 × 360, izmenično, riše ena stran, mediana parov; 0 napak WebGL):
+
+| Nastavitev | 1700 m | 2600 m | 3300 m | 3900 m |
+|---|---|---|---|---|
+| NIZKA suho, polne sence (15 parov) | ×1,02 | ×1,05 | ×1,03 | ×1,00 |
+| NIZKA dež, cenejše sence (16) | ×1,01 | ×1,05 | ×1,07 | ×1,01 (44) |
+| SREDNJA suho, polne sence (16) | ×1,07 | ×1,00 | | ×1,04 (40) |
+| VISOKA suho, polne sence (16) | ×1,04 | ×1,07 | ×1,02 | ×1,04 (30) |
+| VISOKA dež, polne sence (16) | ×1,03 | ×0,99 | | ×1,05 |
+
+Pri 3900 m sta NIZKA dež (×1,09) in SREDNJA suho (×1,11) s 16 pari presegli +8 %, zato ponovitev s 44 in 40. Slike: veja `slike/kanaba-k1194-2912`, `k1194/`. Oddaja: #2406.

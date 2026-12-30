@@ -8,6 +8,7 @@
 //   node tests/fuel.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -38,7 +39,7 @@ function run(r, sec, drive) {
 {
   const r = mk({});
   const O = track('pikes'), up = new C.Race(O, { numAI: 5, playerGrid: 6, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
-  const J = track('jezero'), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
+  const J = track(PROGA), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
   check('off (the default): no fuel on any car, the race as before', !r.fuelRate && r.cars.every(c => c.fuel == null && !c.fuelKg), '');
   check('none on an open road or on a circuit without pits (nowhere to fill up)', !up.fuelRate && !nop.fuelRate && [up, nop].every(x => x.cars.every(c => c.fuel == null)), '');
 }
@@ -98,6 +99,16 @@ function run(r, sec, drive) {
   const AI = r.cars.filter(c => !c.isPlayer), st = AI.map(c => o.stops.get(c) || 0);
   check('an endurance race: every rival in twice for fuel, none dry, all to the line (the player too, filled up twice)', st.every(k => k === 2) && AI.every(c => o.low.get(c) > 0 && c.finished) && o.stops.get(P) === 2 && P.finished,
     `stops ${st.join(' ')}, the player ${o.stops.get(P)}, lowest ${AI.map(c => f2(o.low.get(c))).join(' ')}, the race ${f2(o.t)} s`);
+}
+
+// 8. career (opts.fuelTank 0.6, fuelDnf): the tank 60 % of the race, every rival in once for fuel, none dry; the player without a stop runs
+// dry, rolls to a stop and is out (a DNF, no points)
+{
+  const r = mk({ tyres: true, fuel: true, fuelTank: 0.6, fuelDnf: true, laps: 4 }), o = run(r, 900), AI = r.cars.filter(c => !c.isPlayer), P = r.player;
+  const st = AI.map(c => o.stops.get(c) || 0);
+  check('career: a tank for 60 % of the race, every rival in once for fuel, none dry, all to the line', Math.abs(r.fuelLaps - 2.4) < 1e-9 && st.every(k => k === 1) && AI.every(c => o.low.get(c) > 0 && c.finished),
+    `tank ${f2(r.fuelLaps)} laps, stops ${st.join(' ')}, lowest ${AI.map(c => f2(o.low.get(c))).join(' ')}`);
+  check('career: the player without a stop runs dry, the car stops, out of the race (DNF)', o.dryAt != null && !!(P.wreck && P.wreck.dnf) && !P.finished, `dry at ${f2(o.dryAt)} s, dnf ${!!(P.wreck && P.wreck.dnf)}`);
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

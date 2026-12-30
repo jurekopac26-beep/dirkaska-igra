@@ -8,10 +8,9 @@ import { menuTest } from './menu-lib.mjs';
 await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 6. the layouts: upright (360 x 640 and 412 x 915), on its side (915 x 412 and 640 x 360): the menu, the track step, the quick list, the Earth
   for (const [w, h] of [[360, 640], [412, 915], [915, 412], [640, 360]]) {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič has none)
+    const { ctx, page, errors } = await open({ track: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič has none)
     await page.emulateMedia({ reducedMotion: 'reduce' });   // (the slide-in of a screen is off: it would still be on its way, and the screen 8 px low, when measured)
     await ready(page);
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });   // (as in the quick list above: Japan's list two tracks, Hakone and Irohazaka (made real))
     const title = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const b = [...root.querySelectorAll(".title-panel button")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, w: innerWidth, h: innerHeight, over: b.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length };');
     T.check(`${w}x${h}: the main menu fits the screen, every button inside its panel`, title.top >= -0.5 && title.bottom <= title.h + 0.5 && title.over === 0, JSON.stringify(title));
     await modes(page);   // (the modes' window: behind NEUPORABNO since 14. 12. 2026)
@@ -197,7 +196,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     back; the weather chosen slides to the first place of its row; the Earth opened in a turn ends it at once; a track picked in the quick
   //     list turns in from its side; upright the picture follows the finger, a swipe far enough goes to the next track, a short one slides back
   {
-    const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, { width: 892, height: 412 });
+    const { ctx, page, errors } = await open({ track: 'spa' }, { width: 892, height: 412 });
     await ready(page);
     await click(page, 'single'); await page.waitForTimeout(600);
     // (every frame until the carousel is at rest again after it moved, at most ms: the track, the carousel's state, the chosen card's --ui
@@ -276,7 +275,6 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       e1.from === 'spa' && e1.mid.turning && e1.mid.id === 'spa' && e1.id === next && idle(e1.ring) && e1.scr === 1 && zr, JSON.stringify({ e1, zOk, zr }));
     await page.keyboard.press('Escape'); await zem(page, 0).catch(() => null); await page.waitForTimeout(300);
     // a track picked in the quick list (Japan, Hakone, Select): its card turns in from its side
-    await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'iroha').test = false; });   // (as in 6: Japan's list two tracks, Hakone and Irohazaka; Irohazaka after the real ones, Spa's place in the list kept)
     await page.click('.trow .flag button');
     await page.waitForFunction(() => window.MenuIzbor && MenuIzbor.isOpen() && MenuIzbor.depth() === 1 && document.getElementById('menu-host').shadowRoot.querySelector('.izb.on'), null, { timeout: 10000 });
     await page.click('.izb-c[data-c="Japan"]'); await page.waitForFunction(() => MenuIzbor.depth() === 2, null, { timeout: 10000 });
@@ -308,7 +306,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
   {
-    const { ctx, page, errors } = await open({ track: 'spa', lastTrack: 'spa' }, { width: 412, height: 892 });
+    const { ctx, page, errors } = await open({ track: 'spa' }, { width: 412, height: 892 });
     await ready(page);
     await click(page, 'single'); await page.waitForTimeout(600);
     const at = () => page.evaluate(() => { const d = Menu.debug(); return { id: d.list[d.trackIdx], next: d.list[(d.trackIdx + 1) % d.list.length], ring: d.ring }; });
@@ -325,11 +323,11 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
 
   // 8. the pictures already seen stay without internet (sw.js keeps them as they are looked at)
   {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });   // (a track with a map from above)
+    const { ctx, page, errors } = await open({ track: 'nring' });   // (a track with a map from above)
     await ready(page);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload(); await ready(page);   // (the service worker in charge of the page: the pictures it asks for are kept)
-    await click(page, 'single'); await click(page, 'cam:1'); await page.waitForTimeout(400);   // (the map from above, camera 1, the one the step opens with: its webp images are kept by sw.js; the videos are not kept)
+    await click(page, 'single'); await click(page, 'cam:1'); await page.waitForTimeout(400);   // (the map from above, camera 1: its webp images are kept by sw.js; the videos are not kept)
     const files = await ev(page, 'return [...root.querySelectorAll("#track-stage image, #track-stage img")].map(e => e.getAttribute("href") || e.getAttribute("src"));');
     await page.waitForFunction(async (n) => { const k = (await caches.keys()).find(x => /pictures/.test(x)); return !!k && (await (await caches.open(k)).keys()).length >= n; }, files.length, { timeout: 30000 }).catch(() => null);
     srv.setOffline(true);
@@ -439,7 +437,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (a real road with a flyover: Pikes Peak; the shorter way round the list to it)
     const way = await page.evaluate(() => { const d = Menu.debug(), n = d.list.length, f = (d.list.indexOf('pikes') - d.trackIdx + n) % n; return f <= n - f ? 'track:1' : 'track:-1'; });
     for (let k = 0; k < 80 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) !== 'pikes'; k++) await click(page, way);
-    await click(page, 'cam:2');   // (the step opens with the map: the flyover is the camera 2)
+    await click(page, 'cam:2');   // (the flyover: the camera the step opens with)
     const VID = 'root.querySelector("#track-stage .dio.fly video")', live = (s) => page.waitForFunction((s) => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.fly video'); return v && !v.paused && v.currentTime > s; }, s, { timeout: 120000 });
     await live(4);
     // (the run's place on the map at its moment s, as js/menu.js runAt and routePt; the point drawn is the run's at most a second before: a frame of software WebGL)
@@ -566,6 +564,44 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const ch = await page.evaluate(() => ({ champ: JSON.parse(localStorage.getItem('tdgp-champ') || 'null'), sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.sheet.kpot') }));
     T.check('an open cup tapped: the hub closed, its championship, its first race', ok && ch.champ && ch.champ.id === open1.id && !ch.sheet, JSON.stringify({ ok, ch, id: open1.id }));
     T.check('the career\'s path: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // 12b. CIRCUIT (js/kariera.js P.krog; the career on): its strip in the Career panel; tapped: its cards (22 tracks, 5 cups), a locked
+  //     card refused (the game's toast, no championship); a cup's tabs (info: the difficulty to pick; Tracks: one row a race); the
+  //     difficulty picked and the cup started: its championship with that difficulty and its 22 drivers. SCHOOL's stage 1 driven (sola): before it every card is locked (atlas-klik.test.mjs)
+  {
+    const { ctx, page, errors } = await open({}, { width: 390, height: 845 });
+    await ready(page);
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['pico'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0] } })));
+    await page.reload(); await ready(page);
+    await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); });
+    await click(page, 'career');
+    const k = await page.evaluate(() => __game.kariera().krog);
+    await page.click('[data-act="kkrog"]'); await page.waitForTimeout(300);
+    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card")].map(c => c.dataset.id), go: s.querySelectorAll(".kv-list .kv-card:not(.lkd) [data-act^=kkgo]").length, lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
+    const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
+    T.check('CIRCUIT: its strip tapped, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
+    const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
+    await page.click(`[data-act="kkev:${lk.id}"]`); await page.waitForTimeout(200);
+    await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
+    const r0 = await page.evaluate((id) => ({ ok: __game.karieraStart(id, 1), toast: document.getElementById('toast').textContent, champ: localStorage.getItem('tdgp-champ') }), lk.id);
+    T.check('a locked card refused: the game\'s toast, no championship', !r0.ok && /zaklenjen/.test(r0.toast) && !r0.champ, JSON.stringify(r0));
+    await page.click('[data-act="kkev:"]'); await page.waitForTimeout(200);
+    await page.click('[data-act="kkev:k-asia"]'); await page.waitForTimeout(200);
+    const info = await ev(page, 'const s = root.querySelector(".sheet.krog"); return { diff: s.querySelectorAll("[data-act^=\'kkdiff:\']").length, tab: s.querySelector(".kk-tabs [aria-selected=true]").textContent.trim(), avti: !!s.querySelector(".kk-avti .kk-ar") && window.__game.karieraAvti().length };');
+    await page.click('[data-act="kktab:proge"]'); await page.waitForTimeout(200);
+    const asia = k.dogodki.find(e => e.id === 'k-asia');
+    const tr = await ev(page, 'return root.querySelectorAll(".sheet.krog .kk-tr li").length;');
+    T.check('a cup: its window (v19t: the tab its name, the car picker of every class), no difficulty to pick (17. 12.: once after SCHOOL, then Nastavitve), Tracks one row a race', info.diff === 0 && info.tab === asia.name && info.avti >= 50 && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
+    await page.click('[data-act="kktab:info"]'); await page.waitForTimeout(150);
+    const dif = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').difficulty; return Number.isInteger(d) ? d : 1; });
+    await page.click('[data-act="kkgo:k-asia"]'); await page.waitForTimeout(300);
+    await page.click('[data-act="kav-go"]');   // (19. 12.: a cup first opens the car picker; the player's only car already chosen)
+    const ok = await raceOn(page, asia.dirke[0].track).then(() => true).catch(() => false);
+    const ch = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ') || 'null'));
+    T.check('the cup started with the setting\'s difficulty: its championship with it, 22 drivers, its first race', ok && ch && ch.id === 'k-asia' && ch.diff === dif && ch.n === 21, JSON.stringify({ ok, ch }));
+    T.check('CIRCUIT: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 

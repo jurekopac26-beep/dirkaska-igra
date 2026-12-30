@@ -113,6 +113,16 @@ CFG = {
     'tapini': dict(kind='real', start='Tapini', country='Papua New Guinea', region='Central', l1='owenstanley'),
     'tatev': dict(kind='real', start='Tatev', country='Armenia', region='Syunik', l1='syunik'),
     'trebevic': dict(kind='real', start='Trebević', country='Bosnia and Herzegovina', region='Sarajevo', l1='bosnia'),
+    # (the last tracks without camera 2, 30. 12.)
+    'zurich': dict(kind='real', start='Zürich', country='Switzerland', region='Zürich', l1='swiss'),
+    'pikesg': dict(kind='scaled', s=(38.91350, -105.03680), f=(38.84050, -105.04420), start='Crystal Reservoir', finish='Summit', country='USA', region='Colorado', l1='colorado'),
+    'london': dict(kind='real', start='London', country='United Kingdom', region='London', l1='thames'),
+    'sipka': dict(kind='real', start='Shipka', finish='Shipka Pass', country='Bulgaria', region='Stara Planina', l1='bulgaria'),
+    'rio': dict(kind='real', start='Jacarepaguá', country='Brazil', region='Rio de Janeiro', l1='guanabara'),
+    'dades': dict(kind='real', start='Dades Gorge', finish='Dades Gorge', country='Morocco', region='High Atlas', l1='morocco'),
+    'hafit': dict(kind='real', start='Al Ain', finish='Jebel Hafit', country='United Arab Emirates', region='Al Ain', l1='alain'),
+    'kudowa': dict(kind='real', start='Karłów', finish='Kudowa-Zdrój', country='Poland', region='Lower Silesia', l1='bohemia'),
+    'sogeri': dict(kind='real', start='Sogeri', finish='Sogeri', country='Papua New Guinea', region='Central Province', l1='owenstanley'),
     'tuzla': dict(kind='real', start='Tuzla', country='Turkey', region='Istanbul', l1='marmara'),
     'zandvoort': dict(kind='real', start='Zandvoort', country='Netherlands', region='North Holland', l1='benelux'),
 }
@@ -133,7 +143,8 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'mauritius': (-20.3, 57.6, 300), 'pyrenees': (42.5, 1.7, 300), 'khorezm': (41.4, 60.4, 300), 'madagascar': (-22.6, 45.4, 400), 'skane': (56.0, 13.1, 300),
       'leinster': (53.25, -6.74, 300), 'pangi': (33.1, 76.4, 400), 'slovakia': (48.6, 20.5, 400),
       'almaty': (43.3, 77.0, 300), 'jutland': (56.2, 9.6, 300), 'owenstanley': (-8.5, 147.2, 300), 'syunik': (39.4, 46.2, 300),
-      'bosnia': (43.9, 18.3, 300), 'marmara': (40.95, 29.2, 300)}
+      'bosnia': (43.9, 18.3, 300), 'marmara': (40.95, 29.2, 300),
+      'swiss': (47.2, 8.5, 300), 'thames': (51.5, -0.3, 300), 'bulgaria': (42.7, 25.3, 400), 'guanabara': (-22.8, -43.3, 300), 'alain': (24.2, 55.7, 300)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)
@@ -167,7 +178,7 @@ for tid, c in CFG.items():
     dlat = (la.max() - la.min()) / 2 + 0.05; dlon = (lo.max() - lo.min()) / 2 + 0.07
     dem = DEM(la.min() - 0.05, lo.min() - 0.07, la.max() + 0.05, lo.max() + 0.07, 12)
     h = dem.sample(la, lo)
-    off = M[tid]['offset'] if c['kind'] == 'real' and tid in M and 'offset' in M[tid] and tid != 'monaco' else float(np.median(h - P[:, 2]))
+    off = M[tid]['offset'] if c['kind'] == 'real' and tid in M and 'offset' in M[tid] else float(np.median(h - P[:, 2]))
     start = (float(la[si]), float(lo[si])); finish = (float(la[fi]), float(lo[fi]))
     if c['kind'] == 'scaled' and 'f' in c: finish = c['f']
     alt = lambda p: float(dem.sample(np.array([p[0]]), np.array([p[1]]))[0]) if abs(p[0] - la.mean()) < dlat + 0.04 else float(DEM(p[0] - 0.01, p[1] - 0.01, p[0] + 0.01, p[1] + 0.01, 12).sample(np.array([p[0]]), np.array([p[1]]))[0])

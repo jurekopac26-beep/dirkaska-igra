@@ -92,7 +92,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay under the long bonnet: the filter beside the block's left, the turbo
       // beside its right, the battery on the floor ahead of the cowl, the control box on the engine's side; the struts and bars at the
       // wheels: the springs on the front lower arms and on the rear axle, the front bar under the bay's floor, the rear one on the diff
-      filter_zraka: { x: 1.2, y: 0.75, z: -0.42 }, akumulator: { x: 0.78, y: 0.613, z: 0.5 }, turbo: { x: 1.6, y: 0.75, z: 0.42, twin: [-0.76, -0.08] }, cip: { x: 1.3, y: 0.8, z: 0.33 },
+      filter_zraka: { x: 1.2, y: 0.75, z: -0.42 }, akumulator: { x: 0.792, y: 0.616, z: 0.5 }, turbo: { x: 1.6, y: 0.75, z: 0.42, twin: [-0.76, -0.08] }, cip: { x: 1.3, y: 0.8, z: 0.33 },
       vzmeti: { in: 0.2, top: 0.95, seat: [0.35, 0.44] }, amortizerji: { in: 0.2, top: 0.95 }, stabilizatorji: { in: 0.2, floor: [0.57, 0.5] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft from the tailgate to the nose: the bed (its top open: lined, floored,
@@ -388,8 +388,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
           K.deli('filter_zraka', () => { K.box(1.2, 0.75, -0.4, 0.24, 0.1, 0.2, 0, [0.1, 0.1, 0.11], [0.16, 0.16, 0.18], false, IN);   // (the garage's hidden parts in their places: K.deli, js/deli/skriti.js)
             K.bar([1.2, 0.85, -0.4], [1.22, 1.04, -0.33], 0.035, HS, inn(4)); K.bar([1.22, 1.04, -0.33], [1.3, 1.045, -0.1], 0.035, HS, inn(4)); });   // its duct over the bank to the plenum
-          K.deli('akumulator', () => { K.box(0.78, 0.613, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);
-            K.bar([0.78, 0.785, 0.46], [1.15, 0.7, 0.3], 0.008, RD, inn(3)); });                                              // its cable to the starter's side
+          K.deli('akumulator', () => { K.box(0.792, 0.616, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);
+            K.bar([0.792, 0.788, 0.46], [1.15, 0.7, 0.3], 0.008, RD, inn(3)); });                                              // its cable to the starter's side
           K.bar([2.12, 1.0, 0.25], [1.86, 0.9, 0.08], 0.025, HS, inn(4));                                                 // the radiator's upper hose to the thermostat
           K.bar([2.12, 0.72, -0.3], [1.86, 0.68, -0.2], 0.025, HS, inn(4));                                               // the lower one to the water pump
           K.discX(2.118, 0.87, 0, 0.17, 8, [0.1, 0.1, 0.11], -1, IN);                                                      // the electric fan

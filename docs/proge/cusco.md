@@ -74,6 +74,77 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 | črte, 1340 m | ![pred](../slike/cusco-odgovori-2312/1340m-pred.webp) | ![po](../slike/cusco-odgovori-2312/1340m-po.webp) |
 | serpentina, 2380 m | ![pred](../slike/cusco-odgovori-2312/2380m-pred.webp) | ![po](../slike/cusco-odgovori-2312/2380m-po.webp) |
 
+## Videz po virih (25. 12. 2026, `proge/cusco-videz-2512`)
+
+Videz je uporabnik potrdil 25. 12. 2026. Spremenjene so samo datoteke `js/world-cusco*.js`; potek, širina, vožnja, trki in kamere so isti.
+
+| Prej | Zdaj | Vir |
+|---|---|---|
+| drevesa s široko, nizko krošnjo | evkalipti: ravno deblo, ozka krošnja, viseči listi | OSM `genus=Eucalyptus` 1185062982 |
+| agave in trava v zlatih piramidah | drobna trava v šopih, nizki grmi, gole lise | za agave ob tej cesti ni vira |
+| zimske palice | odstranjene | OSM jih nima |
+| alpske hiše | hiše iz adobe, opečne strehe 24°, lesena vrata in okna | tlorisi iz OSM |
+| dve »hiši« na ruševinah | temelj okroglega stolpa in ruševina | OSM 480267375, 480271298 |
+| manjkali so štirje zidovi ruševin (1277–1347 m desno) | narisani | OSM 480271229, 480271236, 480271226, 480271233 |
+| temen jarek ob ravni bankini, poti kot ravni trakovi | trava mehko prehaja čez rob, zemeljske poti z mehkim robom | OSM: brez robnika in pločnika |
+
+**Domneve, ker vira ni**: višina evkaliptov (12–20 m), barva brežin in suhe trave, višina zidov ruševin, število nadstropij hiš. **Ostane**: okna hiš zvečer še ne svetijo; barva zidov znamenitosti (v resnici siv apnenec) je v skupni datoteki.
+
+## Svetloba, sence, drobni detajli (27. 12. 2026, `proge/cusco-videz2-2712`)
+
+Tretji krog lestvice videza in ostanki prvega. Spremenjeni sta samo datoteki `js/world-cusco.js` in `js/world-cusco-obcestje.js`; potek, širina, višine, vožnja in trki so isti.
+
+| Prej | Zdaj |
+|---|---|
+| grmi, skale, debla, hiše in žive meje brez stika s tlemi | mehka temna krpa ob vznožju |
+| pod evkalipti čista trava | odpadlo lubje in listje okrog debla |
+| zunanji rob bankine raven po vsej progi | zemlja in trava neenakomerno segata čez rob |
+| stranske ceste in poti z ravnim robom (1850 m desno) | neenakomeren, mehek rob |
+| hiše zvečer temne | dve od petih oken svetita (mrak, noč), ob pritličnih tudi šibka lisa na tleh; najbolj se vidi za ciljem |
+
+- **Viri**: lege dreves, hiš, poti in živih mej iz OSM kot prej; novih virov ni. **Domneve**: barva listja in lubja, delež osvetljenih oken.
+- **Primerjava s fotografijami (drugi krog) ostane odprta**: strežniki s fotografijami z odprto licenco iz okolja seje niso dosegljivi.
+- **Hitrost** (NIZKA, sence izklopljene, 844 × 390, isti stroj, po štiri meritve izmenično): slika 68,1 ms prej, 68,8 ms zdaj (+1 %, posamezne meritve nihajo za ±2 ms); klici 92 → 92 (največ 109 → 109), oglišča 381 → 394 tisoč (največ 464 → 479 tisoč). Na NIZKI je krp ob robovih in grmih manj. Osvetljena okna so ena mreža, ki se riše samo v mraku in ponoči.
+- **Ostane**: raztrgan rob ustja 1475–1500 m levo in tla v serpentini pri 2395 m (skupne datoteke).
+
+## Značaj kraja (28. 12. 2026, `proge/cusco-videz4-2712`)
+
+Vse je za črto ograje, brez trkov; trasa, višine in širine so nespremenjene. Koda: `roquedal`, `klada` in `kope` v `js/world-cusco.js`.
+
+- **Izdanki sivega apnenca** v skupinah po 3–7 klad, 5,5–16,5 m za ograjo, vsakih 24–46 m na eni strani ceste: dve plasti, zamaknjena zgornja, dolga os po pobočju. Vir: INGEMMET (P-1158, CPG15-291), apnenci skupine Yuncaypata na planoti Saqsaywaman kot posamezni bloki in izdanki.
+- **Grmičevje med skalami in nizke queuñe** (2,3–3,3 m, rdečkasta debla). Vir: načrt upravljanja parka (Ministrstvo za kulturo, 2024), enota »roquedal con matorral« in nizki gozdovi queuñe in chachacoma.
+- **Slamnati šopi ichuja** v rahlih zaplatah, 2,5–17,5 m za ograjo. Vir: raziskava spodaj (puna z ichujem).
+- **Domneve**: natančne lege, velikosti klad, višine grmov in dreves ter odtenki. Viri opisujejo planoto, ne posameznih mest ob cesti; prebrani so bili samo izvlečki dokumentov.
+- **Namenoma ne**: sneg (na tej višini redek), lame in alpake, rdečkasta tla (za noben del ni vira ob cesti).
+
+## Materiali od blizu (28. 12. 2026, `proge/cusco-videz5-2712`)
+
+Peti krog; lege, trasa, višine in širine so nespremenjene. Koda: `listTex`, `klada`, `kepa` in `karta` v `js/world-cusco.js`. Vse je ena risana slika (1024 × 512 px, en material), zato ni nobenega klica risanja več.
+
+- **Apnenec**: klade imajo sliko kamna v merilu 3,5 × 4 m: vodoravne plasti, razpoke, drobne jamice od raztapljanja in lišaj; zaobljena osvetlitev robov in temnejše vznožje namesto ravnih enobarvnih ploskev. Kamen je svetlejši kot v 4. krogu. Vir: INGEMMET (kot zgoraj): sivi plastoviti apnenci s kraškimi oblikami.
+- **Lubje evkalipta**: gladko in svetlo, z dolgimi luščečimi se trakovi, razbrazdano pri tleh; prej na 12–20 m visokem deblu ni bilo vidno.
+- **Listje**: ozki srpasti listi evkalipta z žilo; grmi, queuñe in žive meje imajo svoje drobne ovalne liste (prej iste kot evkalipt).
+- **Trava in ichu**: bilke so ožje, s konico in temnejšim dnom; ichu ima svoje šope s svetlimi klasi.
+- **Domneve**: odtenek kamna, delež lišaja, razmik plasti in razpok ter velikost listov; viri jih za mesta ob cesti ne navajajo.
+
+## Deset najšibkejših mest (29. 12. 2026, `proge/cusco-krog7-2912`)
+
+Sedmi krog; lege, trasa, višine, širine in vožnja so nespremenjene. Koda: `js/world-cusco.js`, `js/world-cusco-obcestje.js`, `js/world-cusco-realizem.js`. Podatki: samo OSM (© sodelavci OpenStreetMap, ODbL 1.0), nobenega novega vira.
+
+1. **Skale v senci (1600–2395 m)**: spodnje ploskve klad so bile skoraj črne; barva sence je svetlejša in stranske ploskve ujamejo nekaj neba.
+2. **Lise na strmih brežinah (300, 1100, 2200, 2380 m)**: raztegnjene krpe zemlje na strmini zbledijo ali jih ni.
+3. **Jarki od vode v brežinah**: ton po tleh ob njih, širijo se od vrha, na obeh koncih se izgubijo.
+4. **Temelji najdišča (1300 m)**: namesto gladkih pasov posamezni prilegajoči se kamni različnih dolžin, do 140 m od ceste.
+5. **Igrišča za odbojko (2800 m)**: znotraj črt shojena zemlja z neenakim robom; črte niso več utopljene v tla.
+6. **Betonska pešpot (800 m)**: ovinki so zaobljeni, križišče nima več konice, konec pri parkirišču je mehak.
+7. **Zemeljske poti (2100 m)**: rob vijuga, proti prostemu koncu se pot zoži in izgubi.
+8. **Žive meje**: višina in širina nihata, konca sta nižja in zaobljena, nekaj višjih poganjkov in vrzeli.
+9. **Hiše (1700, 3200 m)**: okna tudi na čelih, kamnit podzidek in senca pod napuščem; hiše dlje od ceste (do 140 m) imajo zdaj okna in vrata, prej gole stene.
+10. **Debla evkaliptov**: lubje je bolj sivo in manj rumeno.
+
+- **Domneve**: podlaga igrišč (OSM je ne navaja), velikost kamnov v temeljih, okna na čelih, podzidek, odtenki in nihanje žive meje.
+- **Že popravljeno v osnovi**: raztrgan rob ustja pri 1475–1500 m levo na slikah ni več viden.
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.

@@ -216,24 +216,30 @@
   }
 
   // ================================================================ zaluzije: louvres over the rear window
-  function zaluzije(K, n, m) {
+  function zaluzije(K, n, m, M) {
     const P = K.paint, k = (n - 1) % 4, cat = (n - 1) >> 2;
     const dx = m.x1 - m.x0, dy = m.y1 - m.y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, ox = -uy, oy = ux;   // (u up the glass, o out of it)
     const at = (s, d, z) => [m.x0 + ux * s + ox * d, m.y0 + uy * s + oy * d, z];   // (s up the glass from its foot, d out of it)
     const plastic = [MAT, null, P, K.strp], metal = [AL, P, K.chrome, ANO];
-    const ns = n === 15 ? 12 : cat >= 2 ? 9 : 8, s0 = 0.045, s1 = L - 0.06, W = m.w - 0.035, chord = n === 15 ? 0.032 : 0.048, th = 0.006;
+    const ns = n === 15 ? 12 : cat >= 2 ? 9 : 8, s0 = 0.045, s1 = L - 0.06, W = m.w - 0.035, chord = n === 15 ? 0.032 : 0.048, th = 0.006, chordX = 0.05;
     const slatCol = (i) => cat === 0 ? (k === 1 ? (i % 2 ? CF : CF2) : plastic[k]) : cat === 1 ? metal[k] : n === 10 || n === 14 ? (i % 2 ? CF : CFG) : n === 11 ? CFM : (i % 2 ? CF : CF2);
     const frame = cat === 1 && k === 1 ? AL : cat === 0 ? (k === 1 ? CF : MAT) : cat === 1 ? metal[k] : CF;
+    // (the prototype wing, krilo 16, on the lid behind the window: its fin in the middle reaches up between the louvres; they and the foot's bar part round it)
+    const kr = K.fitted.krilo === 16 && M && M.def && M.def.mounts && M.def.mounts.krilo, ks = kr && kr.s || 1;
+    const fin = kr && !kr.legs && kr.part === (m.part || 'trunk') && kr.x < m.x0 ? Math.min(kr.x + 0.635 * ks, kr.front != null ? kr.front : 1e9) + 0.012 : -1e9;
+    const foot = kr ? kr.x + 0.18 * ks : 0, gap = (x) => (Math.abs(x - foot) < 0.06 * ks + chordX ? 0.025 : 0.007) * ks + 0.012;   // (wider at the fin's foot plate)
+    const halves = (x) => x < fin ? [[-W, -gap(x)], [gap(x), W]] : [[-W, W]];
     // the slats: blades across, each from the glass (2 cm off it) out and down (the rain off, the sun off from above)
     for (let i = 0; i < ns; i++) { const s = lerp(s0, s1, ns === 1 ? 0 : i / (ns - 1)), c = slatCol(i);
       const a = at(s, 0.02, 0), b = at(s - chord * 0.42, 0.02 + chord * 0.9, 0), q = (p, z, dd) => [p[0] + (dd || 0) * ox, p[1] + (dd || 0) * oy - (dd ? 0 : 0), z];
-      face(K, [q(a, -W), q(a, W), q(b, W), q(b, -W)], c, [-uy * 0.4 + ox, 1, 0]);                                    // (its top)
-      face(K, [q(b, -W), q(b, W), [b[0] - ux * th, b[1] - uy * th, W], [b[0] - ux * th, b[1] - uy * th, -W]], c, [ox, oy, 0]);   // (its edge)
-      if (K.hi) face(K, [[a[0] - ux * th, a[1] - uy * th, -W], [a[0] - ux * th, a[1] - uy * th, W], [b[0] - ux * th, b[1] - uy * th, W], [b[0] - ux * th, b[1] - uy * th, -W]], c, [0, -1, 0]); }
+      for (const [Za, Zb] of halves(Math.min(a[0], b[0]))) {
+        face(K, [q(a, Za), q(a, Zb), q(b, Zb), q(b, Za)], c, [-uy * 0.4 + ox, 1, 0]);                                    // (its top)
+        face(K, [q(b, Za), q(b, Zb), [b[0] - ux * th, b[1] - uy * th, Zb], [b[0] - ux * th, b[1] - uy * th, Za]], c, [ox, oy, 0]);   // (its edge)
+        if (K.hi) face(K, [[a[0] - ux * th, a[1] - uy * th, Za], [a[0] - ux * th, a[1] - uy * th, Zb], [b[0] - ux * th, b[1] - uy * th, Zb], [b[0] - ux * th, b[1] - uy * th, Za]], c, [0, -1, 0]); } }
     // the frame: a rail up each side, a bar across the top and the foot, on the glass (the slats on the rails)
     for (const sd of [-1, 1]) K.bar(at(s0 - 0.03, 0.011, sd * (W + 0.008)), at(s1 + 0.02, 0.011, sd * (W + 0.008)), 0.011, frame, { n: 4 });
-    for (const s of [s0 - 0.03, s1 + 0.02]) K.bar(at(s, 0.009, -W - 0.008), at(s, 0.009, W + 0.008), 0.009, frame, { n: 4 });
-    if (cat >= 2 && k >= 2) K.bar(at(s0 - 0.03, 0.035, 0), at(s1 + 0.02, 0.035, 0), 0.008, frame, { n: 4 });   // (the dearer carbon ones: a spine up the middle)
+    for (const s of [s0 - 0.03, s1 + 0.02]) for (const [Za, Zb] of halves(at(s, 0.009, 0)[0])) K.bar(at(s, 0.009, Za === -W ? -W - 0.008 : Za), at(s, 0.009, Zb === W ? W + 0.008 : Zb), 0.009, frame, { n: 4 });
+    if (cat >= 2 && k >= 2) { const sf = Math.max(s0 - 0.03, (fin - m.x0) / ux + 0.03); if (sf < s1) K.bar(at(sf, 0.035, 0), at(s1 + 0.02, 0.035, 0), 0.008, frame, { n: 4 }); }   // (the dearer carbon ones: a spine up the middle)
     if ((n === 12 || n === 16) && !K.fitted.krilo) {   // (with the spoiler: a blade along the top, kicked up and back out under the roof's; a wing fitted takes its place)
       const a = at(s1 + 0.01, 0.025, 0), b = at(s1 + 0.09, n === 16 ? 0.13 : 0.11, 0), c = n === 16 ? CF2 : RF, Z = W + 0.012, e = [b[0] - ux * 0.012, b[1] - uy * 0.012];
       face(K, [[a[0], a[1], -Z], [a[0], a[1], Z], [b[0], b[1], Z], [b[0], b[1], -Z]], c, [-0.6, 1, 0]);                 // (its top)

@@ -221,12 +221,20 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
         if (!(a >= foot)) { foot = a; where = `${x.toFixed(1)}, ${z.toFixed(1)}`; } if (!(b >= edge)) edge = b; } } }
   check('the big buildings stand on the ground: every wall\'s foot at least 0.3 m under the ground all along it, the plinth\'s edge over the ground', ready && st.buildings === 4 && walls >= 16 && foot >= 0.3 && edge > 0,
     `${walls} walls, the shallowest foot ${foot.toFixed(2)} m under the ground (at ${where}), the plinth's edge at least ${edge.toFixed(2)} m over it`);
+  // 6b2. the small building and the four portals (the user's choice of 24. 12. 2026; the fourth, right at 4021 m, of 25. 12.): past the barrier and the pit lane, their foot under the ground
+  const GS = new Map(), s2 = W.World.ext.zandvoortStavbe({ scen: { get: (x, z) => { const key = x + ',' + z; if (!GS.has(key)) GS.set(key, new W.World.GB()); return GS.get(key); } }, exclPush() {}, CR: { avoid() {} } }), sm = [...GS.values()].slice(-5).map(q => q.P), TT = A.T;
+  let clr = 1e9, deep = 1e9; const sAt = [];
+  sm.forEach((P, k) => { let lo = 1e9, gr = 1e9, q = null;
+    for (let i = 0; i < P.length; i += 3) { q = TT.query(P[i], P[i + 2], k ? TT.idx(TT.startS + [223, 3655, 4021, 4021][k - 1]) : TT.idx(TT.startS + 4098), {}); const L = k && k < 4, p = L ? null : TT.pitAt(q.s);
+      clr = Math.min(clr, L ? -q.d - TT.bl[TT.idx(q.s)] : q.d - Math.max(TT.br[TT.idx(q.s)], p ? p.lout : 0)); lo = Math.min(lo, P[i + 1]); gr = Math.min(gr, A.nrGround(P[i], P[i + 2])); }
+    deep = Math.min(deep, gr - lo); sAt.push(Math.round(q.s - TT.startS)); });
+  check('the small building at 4098 m and the underpasses\' four portals stand past the barrier and the pit lane, their foot under the ground', s2.small === 5 && sm.length === 5 && clr > 1 && deep > 0, `at ${sAt.join(', ')} m, the nearest ${clr.toFixed(2)} m past them, the shallowest foot ${deep.toFixed(2)} m under the ground`);
   // 6c. the three jets before the start (48 m up, over the chase camera's frame) cast no shadow: until 23. 12. 2026 three sharp shadows with nothing above them ran over the pit entry (~4100 m)
   const X = W.World.ext, rb = X.rbring, jets = [0, 1, 2].map(() => ({ castShadow: true })); let w;
   X.rbring = () => ({ air: { jets } }); try { w = X.zandvoort(); } finally { X.rbring = rb; }
   check('the three jets before the start cast no shadow', w.air.jets === jets && jets.every(j => j.castShadow === false));
   // 6d. three of the builder's marshals' huts moved clear of the barriers (LK.postMv; until 23. 12. 2026 at 3080 m the hut touched the barrier where it bends back,
-  // at 3440 m it stood at the pond, then across the service road), clear of the ways (WAYS in js/world-zandvoort-obcestje.js) and the ponds too, the finish gantry's right leg on the pit wall (LK.gantryPit); both switches this track's only
+  // at 3440 m it stood at the pond, then across the service road), clear of the ways (WAYS in js/world-zandvoort-obcestje.js) and the ponds too, the finish gantry's right leg on the pit wall (LK.gantryPit); gantryPit this track's and Kildare's, postMv this track's and Sakhir's
   const mv = LK.postMv || {}, seg = [], ways = [], wet = []; let gap = 1e9, road = 1e9, pond = 1e9;
   const far = (x, z, [ax, az, bx, bz]) => { const ux = bx - ax, uz = bz - az, f = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(x - ax - ux * f, z - az - uz * f); };
   { const S = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort-obcestje.js'), 'utf8'), arr = (k) => { const a = S.indexOf(`const ${k} = [`) + 9 + k.length; return JSON.parse(S.slice(a, S.indexOf(']];', a) + 2)); };
@@ -241,8 +249,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       for (const w of ways) road = Math.min(road, far(x, z, w) - w[4]);
       for (const [wx, wz] of wet) pond = Math.min(pond, Math.hypot(Math.max(wx - x, 0, x - wx - def.sk.pond.cell), Math.max(wz - z, 0, z - wz - def.sk.pond.cell)));
       gap = Math.min(gap, Math.abs(q.lat) > (q.lat > 0 ? T.br : T.bl)[q.i] ? c : -c); } }
-  const only = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && /\b(postMv: \{ \d|gantryPit: true)/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
-  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall; the switches Zandvoort\'s only', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && only === 'world-zandvoort.js', `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
+  const uses = (re) => fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && re.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join();
+  const only = [uses(/\bgantryPit: true/), uses(/\bpostMv: \{ \d/)].join(' | ');   // (LK.postMv also in the looks of Sakhir and Río Hondo: huts of their own, off their service roads)
+  check('three marshals\' huts (2720, 3068, 3384 m) at least 2 m behind every barrier, off every way and pond; the gantry\'s leg on the pit wall, Zandvoort\'s and Kildare\'s only; the huts\' switch in no look but Zandvoort\'s, Sakhir\'s and Río Hondo\'s', gap >= 2 && road >= 2 && pond >= 2 && ways.length > 100 && wet.length > 20 && LK.gantryPit === true && /^world-kildare\.js,world-zandvoort\.js \| (world-riohondo\.js,)?(world-sakhir\.js,)?world-zandvoort\.js$/.test(only), `barrier ${gap.toFixed(2)} m, way ${road.toFixed(2)} m, pond ${pond.toFixed(1)} m, ${only}`);
 }
 // 7. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md) (seed
 // 13: with seed 11 a car spun in the rain in the melee off the grid, came to rest against the pit wall facing back and held the player
@@ -261,6 +270,40 @@ const race = (rain) => {
   const d = race(0), w = race(1);
   check('race: 13 cars, 2 laps, all to the finish, no rescue; the winner in 3-5 min', d.fin === 13 && d.cars === 13 && !d.resc && d.win > 180 && d.win < 300, `${d.fin}/${d.cars}, winner ${d.win && d.win.toFixed(2)} s, ${d.resc} rescues`);
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower), ${w.resc} rescues`);
+}
+
+// the look of videz5: the gate of OSM's node 12153302887 on a drawn service road, square across it, off the lap; the gravel greyer than the sand
+// picture's dune colour; the traps' tufts never by the asphalt
+{
+  const S = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort-obcestje.js'), 'utf8'), Z = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort.js'), 'utf8');
+  const arr = (k) => { const a = S.indexOf(`const ${k} = [`) + 9 + k.length; return JSON.parse(S.slice(a, S.indexOf(']]', a) + 2)); }, W = arr('WAYS'), G = arr('GATES');
+  const off = G.map(([x, z, dx, dz]) => { let b = [1e9, 0]; for (const V of W) for (let q = 1; q + 3 < V.length; q += 2) { const ux = V[q + 2] - V[q], uz = V[q + 3] - V[q + 1], L = Math.hypot(ux, uz) || 1, t = Math.min(1, Math.max(0, ((x - V[q]) * ux + (z - V[q + 1]) * uz) / (L * L))), d = Math.hypot(V[q] + ux * t - x, V[q + 1] + uz * t - z); if (d < b[0]) b = [d, Math.abs(ux * dx + uz * dz) / L / Math.hypot(dx, dz)]; }
+    let lap = 1e9; for (let i = 0; i < T.N; i++) lap = Math.min(lap, Math.hypot(T.px[i] - x, T.pz[i] - z)); return [b[0], b[1], lap]; });
+  check('the swing gate: on a drawn service road (within 0.6 m), square across it, past the lap\'s barrier', G.length === 1 && off.every(([d, c, l]) => d < 0.6 && c > 0.95 && l > 12), JSON.stringify(off));
+  const g = JSON.parse(/ZV_GRAVEL = (\[[^\]]+\])/.exec(Z)[1]);
+  check('the gravel: greyer than the builder\'s sand (0.84, 0.8, 0.7), its tufts at least 1.6 m from the asphalt', g[2] / g[0] > 1 && /e < T\.w \+ 1\.6/.test(Z), g.join(', '));
+}
+
+// the look of videz6: the scrub's mask (def.sk.scrub, OSM natural=scrub) decodes to exactly its cells, some scrub and some open dune in it, and
+// the bushes stand by it; the infiltration basin inside the hairpin (OSM w1315874176) wholly off the road and past its edge
+{
+  const Z = fs.readFileSync(path.join(ROOT, 'js/world-zandvoort.js'), 'utf8'), A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', P = def.sk.scrub, M = [];
+  let over = 0;
+  for (let p = 0; p < P.rle.length;) { const v = A64.indexOf(P.rle[p++]); let r = (v & 31) + 1; if ((v & 31) === 31) { let e; do { e = A64.indexOf(P.rle[p++]); r += e; } while (e === 63); } if (v < 0) over++; for (let k = 0; k < r; k++) M.push(v >> 5); }
+  const share = M.reduce((a, b) => a + b, 0) / M.length;
+  let onRoad = 0; for (let i = 0; i < T.N; i++) if (M[Math.floor((T.pz[i] - P.z0) / P.cell) * P.nx + Math.floor((T.px[i] - P.x0) / P.cell)]) onRoad++;
+  check('the scrub\'s mask: every cell of it once, 5 to 60 % scrub, the road\'s line out of it (under 1 %), the bushes set by it', !over && M.length === P.nx * P.nz && share > 0.05 && share < 0.6 && onRoad < T.N * 0.01 && /SCRUB\.f\(/.test(Z), `${M.length} of ${P.nx * P.nz} cells, ${(share * 100).toFixed(1)} % scrub, ${onRoad} of ${T.N} samples of the road in it`);
+  const [bx, bz, ba, bb] = JSON.parse(/ZV_BASIN = (\[[^\]]+\])/.exec(Z)[1]); let gap = 1e9;
+  for (let i = 0; i < T.N; i++) for (let a = 0; a < 32; a++) gap = Math.min(gap, Math.hypot(T.px[i] - bx - ba * Math.cos(a * Math.PI / 16), T.pz[i] - bz - bb * Math.sin(a * Math.PI / 16)) - T.w);
+  check('the infiltration basin inside the hairpin: at least 5 m past the road\'s edge', gap > 5, `${gap.toFixed(1)} m`);
+}
+
+// the look of videz7: the bushes in a mesh fence's line are taken out after everything is built (zvCutBack finds the meshes by their names, given in three
+// other files), and a service road over a car park has the car park's own colour
+{
+  const R = (f) => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), Z = R('world-zandvoort.js');
+  check('the bushes along the mesh fences: the names zvCutBack looks for are the ones the meshes have, and it is run', /cut = zvCutBack\(scene\)/.test(Z) && /name = 'zvBush'/.test(Z) && /name = 'osmFences'/.test(R('world-realizem13.js')) && /name = 'siteFence'/.test(R('world-zandvoort-dan.js')));
+  check('the service roads over a car park in its own colour', /aspAt = \(col, x, z\) => \{ if \(inPark\(x, z\)\) return asphaltAt\(x, z\)/.test(R('world-zandvoort-obcestje.js')));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

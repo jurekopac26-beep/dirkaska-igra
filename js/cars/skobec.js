@@ -60,7 +60,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       nalepke: { side: [[-0.26, 0.6], [0.88, 1.40], [-1.6, -0.32]], y: [0.6, 0.9], hood: { x: [1.06, 1.9], z: [0.42, 0.62] }, roof: { x: [-1.0, -0.36] } },
       soncni_pas: { x: [0.20, 0.34] }, zamasek: { x: -1.5, y: 0.86, z: 0.863, r: 0.045 },
       celjusti: { r: [0.085, 0.165], a: [70, 125] },
-      filter_zraka: { x: 1.35, y: 0.55, z: -0.42 }, akumulator: { x: 1.1, y: 0.45, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 0.922, y: 0.72, z: 0.15 },
+      filter_zraka: { x: 1.35, y: 0.55, z: -0.42 }, akumulator: { x: 1.1, y: 0.45, z: 0.513 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 0.922, y: 0.72, z: 0.15 },
       vzmeti: { in: 0.15, top: 0.75 }, amortizerji: { in: 0.15, top: 0.75 }, stabilizatorji: { in: 0.15, floor: 0.26 }, dim_gum: {},
     },
     look: {
@@ -369,7 +369,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.deli('turbo', () => K.cyl([1.75, 0.53, 0.27], [1.75, 0.53, 0.13], 0.075, AL2, ob(5, { capA: null, capB: AL })));
           sd4(1.45, 0.30, -0.425, 0.26, 0.25, 0.31, AL2, AL, ['+x', '-x', '-z']);   // (the gearbox)
           K.deli('filter_zraka', () => K.cyl([1.35, 0.55, -0.42], [1.35, 0.69, -0.42], 0.085, HO, ob(6, { capA: null, capB: AL })));
-          K.deli('akumulator', () => K.box(1.1, 0.45, 0.52, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
+          K.deli('akumulator', () => K.box(1.1, 0.45, 0.513, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
           for (const id of ['cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           for (const sd of [-1, 1]) sd4(1.17, 0.52, sd * 0.64, 0.11, 0.32, 0.11, HO2, [0.5, 0.5, 0.53], ['+x', '-x', sd < 0 ? '+z' : '-z']);   // (the strut towers)
           K.rect(0.93, 0.57, 0, 1.44, 0.62, K.shade(P, 0.55), od('x')); K.discX(0.936, 0.66, -0.36, 0.1, 6, HO, 1, o);   // (the bulkhead, the brake servo's face on it)

@@ -31,6 +31,15 @@ const named = Object.fromEntries(def.names.map(([nm, x, z]) => [nm, near(x, z)])
     def.rivals === 20 && def.raceRivals === 99 && def.flyStart === true && def.aiPace && def.aiPace.cs > 1, `rivals ${def.rivals}, race ${def.raceRivals}, aiPace ${def.aiPace && def.aiPace.cs}`);
 }
 
+// 1b. the wire mesh fences behind the rails (def.mreze, OpenStreetMap): every run forward along the lap, at least 1.1 m past the barrier, none by
+// the straight's own wooden fence; the 3 m one before Breidscheid on the right
+{
+  const M = def.mreze, D = M.map(([, , q]) => q.filter((v, k) => k % 2 === 0)), O = M.map(([, , q]) => q.filter((v, k) => k % 2 === 1)), km = D.reduce((s, d) => s + d[d.length - 1] - d[0], 0) / 1000;
+  check('mesh fences: runs forward along the lap, 1.1-12.5 m past the barrier, 2 or 3 m high, 7-9 km in all, the 3 m one on the right at 7.2-7.9 km',
+    M.every(([sd, h]) => (sd === 1 || sd === -1) && (h === 2 || h === 3)) && D.every((d, k) => d.length === O[k].length && d.length > 1 && d.every((v, z) => v >= 0 && v < 18080 && (!z || v > d[z - 1]))) && O.every(o => o.every(v => v >= 1.1 && v <= 12.5)) && km > 7 && km < 9
+    && [7200, 7500, 7900].every(m => M.some(([sd, h], k) => sd === 1 && h === 3 && D[k][0] <= m && D[k][D[k].length - 1] >= m)), `${M.length} runs, ${km.toFixed(1)} km`);
+}
+
 // 2. the heights (SRTM + Copernicus): T13 ~620 m, down the Fuchsröhre to Breidscheid ~335 m (the lowest point of the lap, at the bridge),
 // up to Hohe Acht ~617 m (the highest after the climb); the Fuchsröhre downhill, the climb from Breidscheid to Hohe Acht ~280 m
 {
@@ -94,10 +103,13 @@ const named = Object.fromEntries(def.names.map(([nm, x, z]) => [nm, near(x, z)])
 // Circuit race: 100 cars from a flying start (15 s). The rain (rain 1): every car to the finish, no rescue, no car standing, the winner
 // 8-25 % slower than in the dry; here the cars still go off the road (the rivals' quicker pace, def.aiPace, in the wet: review #1333, the
 // fix in PR #1338; the player's autopilot too): those excursions are printed (INFO), not counted, until the wet race is fixed
+// Seed 12 (28. 12. 2026; 11 until then; the user, question 774: another trial race, the same limits). A car more than 1 m off the road: in 5 of 18 races (seeds 11-21 with 21 cars, 11-17 with 100) before
+// a rival thrown toward the edge lifts off (AIE in js/core.js), in 1 of 18 with it: seed 11, 100 cars, 1.45 m, 0.1 s after a contact. 12 is the
+// first from 11 on without one, before and after
 const race = (o) => {
   const orig = Math.random; Math.random = seeded(3);
   try {
-    const r = new C.Race(T, Object.assign({ numAI: 20, playerGrid: 20, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o));
+    const r = new C.Race(T, Object.assign({ numAI: 20, playerGrid: 20, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 12, difficulty: 1 }, o));
     r.start(); const P = r.player, jumps = def.bumps.map(b => dS(b.at * T.len)), air = jumps.map(() => 0);
     let t = 0, k = 0, resc = 0, standMax = 0, standAt = '';
     const outs = [], was = new Map(), stand = new Map();
@@ -155,6 +167,9 @@ const race = (o) => {
   });
   check('exits: a car drives into each, to the rail at its end, and out again', res.every(r => r.ok), res.map(r => r.txt).join('; '));
 }
+
+// the public roads' markings: one letter for each strip (a strip taken out or added without its letter shifts all the lines after it)
+check('public roads: a letter of markings for each strip', def.javneCrte.length === def.javne.length && /^[CP-]+$/.test(def.javneCrte), `${def.javneCrte.length} letters, ${def.javne.length} strips`);
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

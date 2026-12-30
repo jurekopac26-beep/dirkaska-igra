@@ -52,12 +52,16 @@ try {
   T.check('Volan chosen: the setting, the card marked', a2.control === 'wheel' && a2.sel.join() === 'wheel', JSON.stringify(a2));
 
   // 2. the test drive: alone on Štajerska, the line, the time left at the top; after 45 s how it went
+  // (every text the big message in the middle gets from here on)
+  await ev(() => { const m = document.getElementById('h-msg'); window.__msgs = []; new MutationObserver(() => window.__msgs.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); });
   await ev(() => document.querySelector('#prvi-a [data-act="prvi-test"]').click());
   await pa.waitForFunction(() => window.__game.race && window.__game.race.track.def.id === 'rbring' && window.__game.school, null, { timeout: 120000 });
   await ev(() => { const g = window.__game; g.pause(); g.sim(6, true); g.resume(); });
   await pa.waitForTimeout(300);
   const d1 = await ev(() => ({ school: window.__game.school, cars: window.__game.race.cars.length, hud: document.getElementById('h-school').textContent, on: document.getElementById('hud').classList.contains('school'), car: window.__game.race.player.m.id, mine: Core.MODELS[window.__game.S.car].id }));
   T.check('Poskusna vožnja: alone on Štajerska in the player\'s own car, POSKUSNA VOŽNJA · še N s at the top', d1.school && d1.school.id === 'prvi' && d1.cars === 1 && d1.on && /^POSKUSNA VOŽNJA · še \d+ s$/.test(d1.hud) && d1.car === d1.mine, JSON.stringify(d1));
+  const msgs = await ev(() => window.__msgs);
+  T.check('… and no »99 KROGOV« over the start: the drive ends by its clock', !msgs.some(t => /\d KROG/.test(t)), JSON.stringify(msgs));
   await ev(() => { const g = window.__game; g.pause(); for (let k = 0; k < 40 && g.screen !== 'prvi'; k++) g.sim(2, true); });
   await pa.waitForTimeout(300);
   const d2 = await ev(() => ({ screen: window.__game.screen, b: !document.getElementById('prvi-b').classList.contains('off'), t: document.getElementById('prvi-b-t').textContent, done: window.__game.school && window.__game.school.done }));
@@ -95,7 +99,7 @@ try {
   // 5. not shown: the settings kept, the garage's profile, a quick entry
   const B = await openGame(browser, srv.base + '/index.html', {}, { width: 390, height: 844 });
   const C = await openGame(browser, srv.base + '/index.html', null, { width: 390, height: 844 }, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } });
-  const D = await openGame(browser, srv.base + '/index.html?proga=troisrivieres', null, { width: 390, height: 844 });
+  const D = await openGame(browser, srv.base + '/index.html?proga=montreal', null, { width: 390, height: 844 });
   await Promise.all([B.page, C.page, D.page].map(p => p.waitForTimeout(800)));
   const n = await Promise.all([B.page, C.page, D.page].map(p => p.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))));
   T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));

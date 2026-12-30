@@ -10,7 +10,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('atlas-telefon');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -29,7 +29,7 @@ const rounds = [];
 let A = null, B = null;
 try {
   {   // the map
-    A = await openGame(browser, srv.base + '/index.html', Object.assign({ track: 'jezero', car: 0 }, SET), PHONE, { menu: true, touch: true, context: CTX });
+    A = await openGame(browser, srv.base + '/index.html', Object.assign({ track: PROGA, car: 0 }, SET), PHONE, { menu: true, touch: true, context: CTX });
     const page = A.page;
     await page.waitForFunction(() => window.__game && window.Menu && Menu.ready, null, { timeout: 120000 });
     await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['levs'], upg: { levs: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));

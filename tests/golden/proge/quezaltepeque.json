@@ -1,21 +1,21 @@
 {
  "sim": {
   "quezaltepeque/race/cs": {
-   "digest": "95ef463a3e93877a6d2a17fc",
-   "lead": 1997.1,
+   "digest": "decb9e716059f63a0bd79d1b",
+   "lead": 1984.1,
    "car0": [
-    -80.28,
-    215.2
+    -120.52,
+    226.55
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.01,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "quezaltepeque/demo/cs": {
-   "digest": "91a80e28dac24d55a57f8921",
+   "digest": "4fa409543a570ae913c61de5",
    "lead": 2167.8,
    "car0": [
     168.21,
@@ -29,7 +29,7 @@
    }
   },
   "quezaltepeque/upg/cs": {
-   "digest": "80be70c9e5433ded353eed7e",
+   "digest": "41bc4974475770c3197aec72",
    "lead": 2151.5,
    "car0": [
     152.02,
@@ -43,25 +43,25 @@
    }
   },
   "quezaltepeque/crash/cs": {
-   "digest": "eff890ca3d867018af130c3c",
+   "digest": "66d982732a96833b42c3cfc6",
    "lead": 4495.2,
    "car0": [
-    324.94,
-    -174.48
+    315.72,
+    -169.5
    ],
    "cover": {
-    "dmg": 0.56,
+    "dmg": 0.61,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "quezaltepeque/formula/cs": {
-   "digest": "8aecabc9712243a121889738",
-   "lead": 5488.9,
+   "digest": "b704ebcb0b9d49f194abb38c",
+   "lead": 5495.2,
    "car0": [
-    204.43,
-    87.77
+    224.22,
+    92.13
    ],
    "cover": {
     "dmg": 1,
@@ -71,29 +71,29 @@
    }
   },
   "quezaltepeque/lm/cs": {
-   "digest": "1d051f45015a2b5148d946f0",
-   "lead": 5460.5,
+   "digest": "932128123f70c37b8006830e",
+   "lead": 5460.7,
    "car0": [
-    187.88,
-    87.1
+    159.66,
+    86.41
    ],
    "cover": {
     "dmg": 1,
-    "loose": 3,
+    "loose": 8,
     "rescues": 0,
     "repairs": 1
    }
   },
   "quezaltepeque/car/cs": {
-   "digest": "11c7ebbf67167f6d8633e070",
+   "digest": "abc4b96a11aeca63586f6a46",
    "lead": 4837,
    "car0": [
-    452.76,
-    -64.4
+    449.48,
+    -119.62
    ],
    "cover": {
-    "dmg": 0.61,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,22 +103,22 @@
   "quezaltepeque/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 176.57,
+   "winner": 176.2,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3fd7d5d086d407f2f41eaa42"
+   "digest": "8cc76caac88bdb51b2b083f4"
   },
   "quezaltepeque/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 207.75,
+   "winner": 209.8,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a66a6cd1bee68948e04d0270"
+   "digest": "cf08d680922ca6ee01e3c330"
   },
   "quezaltepeque/cs/formula": {
    "finished": 13,
@@ -128,61 +128,64 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f5b502e4b6f809f6388a5482"
+   "digest": "ee0b55e9111c29baf432b76a"
   },
   "quezaltepeque/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 155.61,
+   "winner": 155.31,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "af1a8b678a43e77cc20875b8"
+   "digest": "2a26570460bef2cf9133591e"
   },
   "quezaltepeque/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.44,
+   "winner": 179.35,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "0bb4c5063cc8842a79e896b3"
+   "digest": "5d8b9973e3387e68bf71943c"
   }
  },
  "world": {
   "quezaltepeque": {
-   "meshes": 408,
-   "verts": 556872,
-   "instances": 5549,
+   "meshes": 575,
+   "verts": 786294,
+   "instances": 4687,
    "props": 51,
    "crowd": 38,
-   "world": "f8f7c013",
+   "world": "bce1ed8f",
    "propsHash": "f08c4af7",
    "floor": "1c399604/6440",
    "groups": {
-    "-:MeshLambertMaterial": "82a4f107",
-    "-:MeshBasicMaterial": "be9d9bef",
+    "-:MeshLambertMaterial": "25e88fd6",
     "osmFences:MeshLambertMaterial": "4a81e2f5",
     "quezaltepeque service roads:MeshLambertMaterial": "13cb90e3",
     "quezaltepeque dirt tracks:MeshLambertMaterial": "b07c2444",
     "quezaltepeque paved service roads:MeshLambertMaterial": "e258c2d7",
     "rsFar:MeshBasicMaterial": "e2500142",
-    "quezaltepeque kart track:MeshLambertMaterial": "8b37fbe",
-    "quezaltepeque lone trees:MeshLambertMaterial": "8fa37412",
-    "rob:MeshLambertMaterial": "8c8296f1",
+    "quezaltepeque lava:MeshLambertMaterial": "290e5ca3",
+    "quezaltepeque grmovje:MeshLambertMaterial": "cb4981fa",
+    "quezaltepeque kart track:MeshLambertMaterial": "1c11e666",
+    "rob:MeshLambertMaterial": "a7a8be38",
+    "quezaltepeque drevesa les:MeshLambertMaterial": "cf4ca7e1",
+    "quezaltepeque sence krosenj:MeshLambertMaterial": "1298ce4d",
+    "quezaltepeque drevesa:MeshLambertMaterial": "ba6d3524",
     "crowd:MeshLambertMaterial": "43aa2d39",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "b87a2d8",
-    "ao:MeshBasicMaterial": "80160569",
+    "ao:MeshBasicMaterial": "c9276d48",
     "roadwear:MeshLambertMaterial": "88bc4247",
+    "-:MeshBasicMaterial": "9e7b5a41",
     "worn:MeshLambertMaterial": "349f06b4",
     "brakeBoards:MeshLambertMaterial": "ca248260",
-    "life:MeshLambertMaterial": "113a349c",
-    "people:MeshLambertMaterial": "894b678d",
+    "people:MeshLambertMaterial": "fe2676bc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "749a24ee",
+    "standSteps:MeshLambertMaterial": "c2330013",
     "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
     "zaslon-slika:MeshBasicMaterial": "2b45a683"
    }

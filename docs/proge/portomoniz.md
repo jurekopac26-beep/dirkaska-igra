@@ -5,7 +5,9 @@
 Zadnji del regionalne ceste ER101 na severozahodnem rtu Madeire, od vasi Santa po strmem severnem pobočju nad Atlantikom do mesteca Porto Moniz ob morju, v pravem merilu. Proga se začne nad vasjo (465 m, 32,8587° S, 17,1784° Z), gre skozi osem serpentin (vse zavijejo za več kot 150°) med terasami in se konča v mestu pri krožišču z vodnjakom (29 m, 32,8657° S, 17,1674° Z): 3,99 km in 436 m spusta. Za ciljem pelje cesta še ~190 m po mestu. Kartica proge je ena, na njej pa je stikalo **Dirka / Kronometer / Promet / Policija** (kot na Bâlei):
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* do največ 95; `maxRivals`), start nad vasjo Santa (štartna mreža za črto), en spust do morja. Kvalifikacij ni (odprta cesta), v karieri je nagrada kot za dirko na 4 km.
-- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:07, srebrna 2:14, bronasta 2:24, v dežju 2:18 / 2:24 / 2:35; zlato je čas relijskega avta na avtopilotu, kot na Vršiču).
+- **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica najboljših 10, duh in medalje (zlata 2:09, srebrna 2:15, bronasta 2:25, v dežju 2:33 / 2:40 / 2:52; izmerjeno 25. 12. 2026; zlato je čas relijskega avta na avtopilotu, kot na Vršiču).
+- **Spust** (`def.descent`, kot Sa Calobra): na startu kronometra »SPUST V DOLINO!«, komentator ima stavke za spust (`introDescTT` … `descEnd`), tekmeci in avtopilot pred serpentinami zavirajo prej (`speedProfile`), kolesarji navzdol vozijo v smeri ceste. Medalje so zato znova izmerjene (prej 2:07 / 2:14 / 2:24). Fizika igralčevega avta se ne spremeni.
+- **Prelet proge** (`def.fly`, pred kronometrom iz menija, kot na Katu-Jaryku): START, Serpentina 1, Razgledišče, Serpentina 5, Serpentina 7, Ribeira do Porto Moniz, CILJ; mesta so iz `names[]` in `curves`, novih virov ni.
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, glavni cesti otoka do mesta poleti: najeti avtomobili turistov, kombiji domačinov, avtobusi in turistični avtobusi do kopališč, nekaj motoristov in tovornjakov; ob cesti kolesarji.
 - **Policija**: beg pred policijo do morja (pregon se začne že na štartu, pobegneš čez cilj). Patrulje imajo ob bokih generičen napis POLÍCIA (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do morja v …«.
 - **Serpentine**: na pravi cesti niso oštevilčene; igra jih šteje od zgoraj (Serpentina 1–8). Pod uro se izpišejo z višino (Serpentina 1 · 390 m … Serpentina 8 · 128 m), še razgledišči (290 m in 180 m), kapelica (288 m), gozdova pred 1. in za 8. serpentino (Gozd · 400 m, Gozd · 114 m; OSM `natural=wood`, 4–6 m od ceste), potok pod cesto ob vstopu v mesto (Ribeira do Porto Moniz · 82 m; OSM `waterway=stream`, prepust) in mesto na cilju (Porto Moniz · 29 m), skupaj 15; komentator ima na tej progi svoje stavke ob startu, ob serpentinah, ob cilju in ob pobegu.
@@ -24,6 +26,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Cesta**: bela prekinjena sredinska črta (4 m črte, 10 m presledka, v serpentinah neprekinjena), bele robne črte, jeklene varnostne ograje, kjer teren pada, rdeče-bele table s puščicami na zunanji strani serpentin, opozorilni trikotniki; nobenih imen podjetij ali znakov služb.
 - **Stranske ceste** (paket Realizem E, samo videz; OpenStreetMap, ODbL; `def.stranske`, `World.cesta.stranske` v `js/world-prelaz.js`): sedem cest se priključi glavni (pri ~693, ~2599, ~3375, ~3517, ~3568, ~3606 in ~3732 m): štiri ulice s stop črto, glavna cesta pri ~693 m s trikotniki, ozka tlakovana ulica in dovoz do parkirišča brez črt. Tri ulice v kraju (pri ~268, ~665 in ~3128 m levo) tečejo poševno ob cesti znotraj široke bankine in prečkajo črto ograje šele za 22 m, zato jih izvoz izpusti (`PROGE`, `izpusti`). Črte so po vzoru `CRTE.Italija`, ker portugalskih pravil (Regulamento de Sinalização do Trânsito) iz okolja ni bilo mogoče prebrati (`docs/realizem/paket-e.md`, »569d«). Na ustju ni ograje, zidu in bele robne črte, čez odprtino stoji vrsta oranžnih stebričkov. Avtobusni postajališči iz OSM (pri ~3628 m levo in ~4057 m desno) stojita za ograjo z nadstreškom in prazno tablo. Nevidna ograja ostane, nihče po njih ne vozi.
 - **Dirka**: start z lučmi pod portalom START, modri portali kontrolnih točk z višino, cilj FINISH s tablo PORTO MONIZ / MADEIRA, transparenta SANTA · PORTO MONIZ in 465 M → 29 M · 8 CURVAS (samo zemljepisna imena), redki gledalci ob startu, cilju in kontrolnih točkah.
+- **Zvoki ob cesti** (`js/sfx-okolje.js`, lege iz OSM): zvonovi župnijske cerkve pri 3,56 km (levo, 69 m od ceste), zaselek Pedra Mole (2,48–2,62 km) in mesto do cilja (3,28–4,0 km); lega za podnebje 32,86° in start na 465 m. Morje se sliši zadnjih ~250 m, veter na odprtem pobočju zgoraj (`node tools/zvoki-pasovi.mjs portomoniz`). Brez vira ostajata lasten veter in delež dežja (`rainP`, `cloudTh`).
 - **Živali**: koze, krave, kokoši in osel majhnih kmetij na terasah.
 - **Fotografije**: videz (bele hiše z oranžnimi strehami, terase s suhimi zidovi, nizek gozd med serpentinami, vinogradi v vetrobranih, črna lava obale) je narejen po podatkih (OpenStreetMap, Sentinel-2) in splošnem poznavanju kraja, brez primerjave s fotografijami z istih mest.
 - **Približki**: drevesa, rastline, zidovi teras, vinogradi in živali so razporejeni po rabi tal, višini in naklonu, ne po resničnih legah. Obris nizkega gozda je s karte, vrsta, višina in lega posameznih dreves v njem so približek (karta jih nima). Majhna transformatorska hišica desno na ~1811 m (w1583398648) je izpuščena: stala bi v prostoru ceste, za njegovim robom pa ~13 m od prave lege. Hiše so generične (bele stene, opečna streha), razgledišči, kapelica in svetilnik prav tako. Oprema ob cesti: mere zeber so kot na drugih prehodih v igri (karta jih nima), četrti prehod 1,4 m od ciljne črte je izpuščen (pod črto); pločniki so poravnani z robom ceste v igri in široki 1,6 m (karta širine nima); koši, ki bi stali v prostoru ceste, so pomaknjeni za njegov rob; greda krožišča je samo zunaj prostora ceste (skozi ostalo gre cesta igre); terasa, parapet in klop tretjega razgledišča so generični, vrsta cvetlic tudi.
@@ -138,6 +141,103 @@ Od sedmih zunaj preglednice se vrnejo štiri (dve pred startom, dve za 4000 m).
 ## Dan dirke (23. 12. 2026)
 
 Uporabnik je izbral možnost C (polno). Ob progi so zdaj redarji, gume in bale na zunanji strani ovinkov, trak, šotor, servisni kombiji, reševalno in gasilski vozili, oder za kamero in ograje pred ciljem. Vse stoji za robom trka, vožnja je enaka, novih gledalcev ni. Največ 273 klicev in 860 tisoč oglišč. Koda `js/world-portomoniz-dan.js`, izklop za primerjavo `?dd=0`; viri, seznam opreme in meritve: `docs/proge/portomoniz-dan-dirke.md`.
+
+## Videz, drugi krog (26. 12. 2026): drevesa, brežine in rob ceste
+
+Uporabnik je 25. 12. po slikah prvega kroga odgovoril: »Še bolj podrobno: drevesa, brežine in rob ceste naj bodo bolj podobni resničnim.« Zato krošnje na tej progi niso več »mehke krogle« (`docs/realizem.md`, 5. 11. 2026; velja novejša odločitev). Spremeni se samo videz: potek in širina ceste, rob trka, fizika, podlage in kamere so enaki. Koda je v `js/world-portomoniz.js`, rob ob pločnikih v `js/world-portomoniz-obcestje.js`.
+
+- **Drevesa**: evkalipti s svetlim deblom, lubjem v dolgih trakovih in redkimi šopi visečih suličastih listov; lovori z gosto krošnjo iz vej z listi; v nizkem gozdu lovor, faja in drevesna resa s pokončnimi iglastimi vejicami, krošnja ob krošnji. Veje in listi so v eni naši narisani teksturi (brez fotografij). Krošnje segajo čez črto ograje največ 3,4 m (lovor pri 390 m, približno 6 m nad cesto; na `main` na istem mestu 3,7 m), nad asfalt nobena; trkov nimajo.
+- **Grmi**: trije ali štirje zraščeni kopi različnih višin, širin in odtenkov namesto ene gladke krogle, vmes nizke blazine; dlje na odprtem pobočju posamezni šopi in grmi (razen na nizkih podrobnostih).
+- **Brežine**: na naklonu nad približno 40° se pokaže zemlja, nato bazaltni tokovi s tanko plastjo rumenkastega tufa, na njih mah, trava, praproti, viseče rastje in rozete eonija. Senčne brežine dobijo svetlobo, ki se odbije od osončenih tal pred njimi, zato niso več črne; v dežju je ni.
+- **Rob ceste**: asfalt preide v travo prek peska, prsti in jezikov trave; bela robna črta je mestoma obrabljena, rob asfalta neenakomeren (samo risba, do ~0,3 m). Ob pločnikih in v ustjih stranskih cest tega pasu ni.
+- **Zidovi**: neenaki bazaltni kamni z vmesnimi zagozdami, mahom in sledmi vode, svetlejši in temnejši odseki, z vrha ponekod visijo rastline.
+- **Trava**: šopi, svetli na sončni strani in temni za njo, suhe in sočne zaplate; med asfaltom in ograjo nizki šopi trave v odtenku tal pod njimi (navadno 0,28 m, največ 0,36 m visoki; razen na nizkih podrobnostih), višje rastline šele za ograjo. Posamezne bilke približno 6 % teh šopov se nagnejo do 0,35 m čez rob asfalta, vrhovi šopov za ograjo do približno 0,8 m čez njeno črto.
+- **Nizke podrobnosti (telefon)**: krošnje imajo manj listnih ploskev, grmi skupnega graditelja obdržijo svojo obliko in dobijo odtenek in velikost okoliških, drevesna resa ne meče sence, rob ceste ima na ravnih odsekih manj točk.
+- **Daljava**: na srednjih in visokih podrobnostih imajo evkalipti in lovori od 130 m naprej in nizki gozd od 110 m naprej preprostejšo obliko, z njo rišejo tudi sence; majhnih rastlin od 190 m naprej ni.
+
+**Zmogljivost** (`PERF_ONLY=portomoniz node tests/browser/perf.test.mjs`, šest mest, povprečno / največ): `main` 202 / 234 klicev in 702 / 885 tisoč oglišč (referenca v `tests/golden/perf.json`), prvi krog 202 / 232 in 624 / 755, zdaj 218 / 255 in 743 / 891 (meja 300 in 900). Na visokih podrobnostih (največ): `main` 356 klicev in 2365 tisoč oglišč, prvi krog 345 in 2784, zdaj 373 in 2543.
+
+**Viri** (samo dejstva, prebrana v povzetkih iskalnika 26. 12. 2026): resavje z drevesno reso, 3–12 m (Evropski rdeči seznam habitatov, G2.7); *Morella faya*, *Laurus novocanariensis*, *Eucalyptus globulus*, *Aeonium glandulosum* (Wikipedija; eonij raste na skalah severne Madeire do 700 m, macaronesian.org, floraveg.eu); evkalipt pokriva 10.168 od 19.210 ha nasadov na Madeiri (3. gozdni popis, november 2025); bazaltni tokovi s tankimi vmesnimi plastmi tufa (geodiversidade.madeira.gov.pt).
+
+**Domneve** (vira ni): praproti ob cesti, katere rastline rastejo na skalah, zidovih in odprtih pobočjih, velikost in odtenki grmov; višina, fuge in velikost kamnov zidov; peščen in obrabljen rob ceste, trava čez robno črto; suhe in sočne zaplate trave; natančen odtenek tufa.
+
+## Videz, tretji krog (27. 12. 2026): svetloba, sence in drobni detajli
+
+Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomoniz.js`); potek, višine, širine, fizika in referenčni posnetki so enaki.
+
+- **Svetloba**: poletno popoldne z močnejšim, rahlo toplim soncem in svetlejšim nebom; odsev tal je manj zelen. Na srednjih in visokih podrobnostih se megla začne 1,3-krat dlje: vidijo se spodnja cesta, zidovi in hiše v dolini. Na nizkih je razdalja nespremenjena (z daljšim pogledom 267 klicev in 931 tisoč oglišč, nad mejo).
+- **Pobočja**: trava svetlejša in manj nasičena; modrozelene lise ob cesti so odpravljene, sočne zaplate imajo mehkejši rob.
+- **Bazalt, zidovi in kamni** v senci niso več skoraj črni; rastline na njih so svetlejše.
+- **Rob ceste**: gosteje raztreseni suhi listi in vejice (260 namesto 90 na ploščico teksture), vsak s svojo senco.
+- **Nizke podrobnosti**: drugi krog je bil tam 2,2–3-krat počasnejši od `main`. Tla, brežine in zidovi zdaj berejo manj tekstur, krošnje nimajo mehkega roba, lovori imajo manj in večje liste, nizki gozd je nekoliko redkejši.
+
+**Čas slike na nizkih podrobnostih** (stoječ avto, programski izris, mediana dveh ponovitev, `main` → zdaj, šum ±10–15 %): 300 m 366 → 440 ms, 1900 m 427 → 503, 2620 m 459 → 503, 2900 m 368 → 386; povprečno +13 %. Drugi krog, v ločeni meritvi proti `main`: 2,2–3-krat.
+
+**Popravek hitrosti na vseh treh stopnjah** (28. 12. 2026, po dveh neodvisnih pregledih; drugi je nizke podrobnosti meril s pravimi sencami telefona, `shadowLite: true`: +21 do +27 % na 300 in 900 m, srednje in visoke 2,4- do 3,7-krat `main`). Kaj je pocenilo sliko:
+
+- sence krošenj so polne ploskve namesto izreza po sliki listov (prej 10–16 ms na nizkih, okoli 100 ms na visokih podrobnostih); obris ostane razčlenjen;
+- tla, brežine, zidovi in karte rastlin berejo na vseh stopnjah enako malo slik kot prej samo na nizkih; naklon in sonce se računata v ogliščih, senčna karta se bere petkrat (na krošnjah enkrat), prazni deli kart se zavržejo takoj;
+- rastline imajo daljne oblike: grmi od 16 m, agapanti od 20, nizki gozd od 22 ali 32, drevesa od 38 m; šopi trav se rišejo do 50 m od kamere, rastje je razdeljeno na kose po 80 m;
+- manj nizkega rastja (0,8 / 0,7 / 0,58 gostote na nizkih / srednjih / visokih), nizki gozd ima na srednjih in visokih še 0,74-krat toliko dreves in sega do 112 m od ceste.
+
+Skupne sence z `main` 35b6786 (`js/render-senca.js`: mehki rob s 16 vzorci, luknje v listih, senca nizkega lovorja) so sliko te proge na srednjih in visokih podražile do +46 %. Proga jih zdaj riše ceneje, videz ostane:
+
+- šest vzorcev pove, ali je točka v celoti na soncu ali v senci; celoten mehki filter teče samo na robu sence, na kartah rastlin en vzorec;
+- karte rastlin mečejo senco prek preprostih kopij: en ozek poln lik na list namesto izreza po sliki; senca lovorja in krošenj zato nima drobnih lukenj, obris pa ostane razčlenjen.
+
+Mediana izmeničnih zagonov proti `main` 88f0078 (28. 12. 2026), razlika časa slike v odstotkih; programski izris, 844 × 390, kamera za avtom 1,4, brez tekmecev, 4–5 izmenjav (900 m »Visoko« s cenejšimi sencami v dežju 13). »Cenejše« so cenejše sence (`shadowLite`), ki jih ima telefon vedno.
+
+| m po štartu | srednje, Visoko polne | srednje, Normalno | srednje, Visoko cenejše | srednje, Normalno cenejše | nizke, Normalno | nizke, Normalno cenejše |
+|---|---|---|---|---|---|---|
+| 300 | −17 | −14 | −2 | +1 | −20 | −6 |
+| 900 | −4 | −2 | +6 | +6 | −7 | +4 |
+| 1900 | −7 | −6 | −2 | −1 | −19 | −11 |
+| 2620 | −10 | −8 | 0 | +3 | −17 | −7 |
+| 2900 | −13 | −10 | −2 | −7 | −11 | −3 |
+| 3900 | −17 | −14 | −7 | −5 | −11 | −4 |
+
+V dežju: srednje Visoko polne −17 do −6, Normalno −15 do −4, Normalno cenejše −6 do +8, Visoko cenejše −8 do +8; nizke Normalno (2620, 2900 in 3900 m) −16 do −10, Normalno cenejše −13 do +7. Redkejši nizki gozd se najbolj vidi na 3100 m.
+
+Visoke podrobnosti (1280 × 720, suho, Normalno): cenejše sence −4 do +5, na 900 m +11; polne sence na 300, 900 in 1900 m −13 / 0 / −7 (tik pred zadnjim redčenjem nizkega gozda). Srednje s cenejšimi sencami pri 1280 × 720 na 900 m: +12.
+
+Pregled cele proge na 100 m (srednje, Normalno, cenejše sence): −16 do +9, razen 900 m (+11 v tem kratkem pregledu) in 3100 m (+15, potrjeno s sedmimi izmenjavami; okvir je tam med najcenejšimi na progi). Šum posameznega zagona je do ±15 %.
+
+**Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
+
+**Viri**: novih ni. Fotografij z odprto licenco iz tega okolja ni bilo mogoče odpreti, zato so odtenki trave, bazalta in moč svetlobe domneva; primerjava s fotografijami ostane za naslednji krog.
+
+### Zimski popravek (28. 12. 2026)
+
+Pregled tretjega kroga je pozimi našel presvetel sneg na NIZKI in oranžne grme. Vzrok: slike in senčila tretjega kroga so narejeni za poletno
+travo, skupni program tal pa si je zapomnil poletni ključ in pozimi risal poletno različico. Zdaj tla, bankina in zidovi pozimi dobijo skupno
+snežno sliko in senčilo (sneg na travi te proge malo zatemnjen), listje in grmi izgubijo tople odtenke, rob asfalta je zasnežen. Poletje je
+nespremenjeno po pikslih (NIZKA in VISOKA, 0, 1000 in 2500 m); po menjavi poletje, zima, poletje v isti igri je videz spet enak.
+
+Popolnoma bele točke pozimi na NIZKI (suho, spodnji del slike; `main` / prej / zdaj): start 2,4 / 56,6 / 3,8 %, 1000 m 0 / 21 / 2,2 %,
+2500 m 2,8 / 19,4 / 4,7 %; na VISOKI povsod 0. Oranžnih točk je toliko kot na `main`.
+
+## Videz, sedmi krog (29. 12. 2026): deset najšibkejših mest
+
+Popravljeno je samo v datotekah te proge; trasa, višine, vožnja, trki in skupni izris so nespremenjeni.
+
+1. **Svetli grmi na temni steni** (500, 1900, 2500, 3300 m, NIZKA): drevesna resa je bila skoraj rumena; zdaj je sivozelena, rdeči delež odtenkov zelenih rastlin je omejen.
+2. **Nazobčana senca** (1200, 1700 m, SREDNJA in VISOKA): krošnje evkaliptov, ki mečejo senco, nimajo več pravilnih konic, obris je nepravilen.
+3. **Rumenozelene rastline na snegu** (vsa proga, VISOKA): sneg leži na listih, ki ujamejo svetlobo, med njimi se vidijo temni listi.
+4. **Presvetla debla evkaliptov** (200, 1200, 1700 m, dež in suho): lubje je sivorjavo namesto skoraj belo.
+5. **Strme brežine pozimi** (500, 1200, 1700, 2500 m): namesto enotne temno zelene ploskve je vidna skala s snegom po policah.
+6. **Oporni zidovi pozimi** (2300, 2700 m): namesto temne mreže enakih kvadrov isti kamni kot poleti, malo snega na policah.
+7. **Rožnat rob ob asfaltu pozimi** (1200, 2300, 3500 m): pas ob cesti je siv.
+8. **Parkirišče ob razgledišču** (1628–1728 m, VISOKA): velike meglene lise so izginile, asfalt ima drobno zrno.
+9. **Krošnje enakega odtenka**: posamezna drevesa se bolj razlikujejo po svetlosti.
+10. **Hitrost**: SREDNJA je izmerjena, glej spodaj.
+
+**Hitrost** (čas slike ob osnovi, mediana parov, 500, 1200, 1700, 2300 in 3300 m): NIZKA suho +3,5 %, dež +3,8 %, zima +6,4 %; SREDNJA suho −2,1 %;
+VISOKA suho +6,6 % (ponovljeno s 120 pari +1,4 %), zima +3,3 %. Najslabše mesto v ponovitvi s 40 pari: NIZKA pozimi 1700 m +9,6 %.
+Na telefonu (`perf.test.mjs`): povprečno / največ 217 / 267 klicev, 529 / 685 tisoč oglišč.
+
+**Ostane**: na NIZKI je senca krošenj pri 1200 m še nekoliko oglata.
+
+**Približki**: odtenki lubja, rese in snega so domneva; fotografij z odprto licenco v tem krogu nismo odprli. Novih virov ni.
 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 

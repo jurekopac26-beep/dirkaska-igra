@@ -4,13 +4,15 @@
 //   node tests/net-core.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA, ravnina } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 Math.random = seeded(21);
-const T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));
+const T = new C.Track(C.TRACKS.find(d => d.id === PROGA));
+const S0 = ravnina(T) + 10;   // (the two cars are set on its longest straight)
 const mk = () => new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3,
   remote: { model: C.MODELS[2], color: 0x1c5fd6, num: 5, name: 'Bor', grid: 2 } });
 
@@ -217,7 +219,7 @@ check('finish: my time on the shared clock replaces the local one, the order fol
     const phone = (me, it) => new C.Race(T, { numAI: 0, playerGrid: me, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3, remote: [{ id: 'p' + it, model: C.MODELS[0], num: it, name: 'X', grid: it }] });
     const A = phone(1, 2), B = phone(2, 1); A.start(); B.start();
     for (let k = 0; k < 8 / DT && (A.player.locked || B.player.locked); k++) { A.step(DT); B.step(DT); }
-    const i0 = T.idx(60), put = (c, s, dir, sp) => { const i = T.idx(60 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
+    const i0 = T.idx(S0), put = (c, s, dir, sp) => { const i = T.idx(S0 + s), tx = T.tx[i] * dir, tz = T.tz[i] * dir; c.x = c.px = T.px[i]; c.z = c.pz = T.pz[i]; c.h = c.ph = Math.atan2(tz, tx); c.vx = tx * sp; c.vz = tz * sp; c.w = 0; c.vl = sp; T.query(c.x, c.z, -1, c.q); };
     put(A.player, sc.a[0], sc.a[1], sc.a[2] / 3.6); put(B.player, sc.b[0], sc.b[1], sc.b[2] / 3.6);
     const D = Math.round(lagS / DT), E = Math.round(0.05 / DT), bufA = [], bufB = [], qAB = [], qBA = [];
     TS.zamik(A.remote, lagS); TS.zamik(B.remote, lagS);

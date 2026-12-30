@@ -4,7 +4,7 @@
 # Krog po vrsti spremembe (odločitev uporabnika 9. 11. 2026): posel Koda razvrsti spremenjene datoteke (tests/run.js --krog, tests/lib/krog.js):
 # samo dokumenti (.md, docs/) → samo testi dokumentov (posel Dokumenti); samo proge (lastne datoteke pravih prog in njihovi vnosi v skupnih
 # datotekah) → kratek krog (posla Kratek krog: povezani testi, smoke in testi čez vse proge samo na teh progah, PROGE); vse ostalo → celoten
-# nabor (Fizika, AI in dirke; Igra v brskalniku 1–6; Vozila). Pull request se primerja z main (prvi starš združitvenega commita), potisk na
+# nabor (Fizika, AI in dirke; Igra v brskalniku 1–15; Vozila 1–4). Pull request se primerja z main (prvi starš združitvenega commita), potisk na
 # main z zadnjim uspešnim krogom na main (tako ne uide koda, katere krog je odpadel ali padel). Celoten nabor teče vsako noč na main; padel
 # nočni krog v poslu Vzrok našteje združitve od zadnjega zelenega nočnega kroga in katera je spremenila, kar padli testi preverjajo.
 # Ista koda se ne testira dvakrat (5. 11. 2026): posel Koda izračuna prstni odtis kode (tests/run.js --koda: vse datoteke razen .md, ki jih
@@ -52,6 +52,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -83,6 +84,7 @@ jobs:
       delov: ${{ steps.d.outputs.delov }}
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 2   # (pull request: združitveni commit in njegov prvi starš, main)
       - id: r
@@ -199,6 +201,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -218,12 +221,12 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Brskalniški testi na desetih strojih hkrati: tests/run.js --shard k/10 razdeli teste po tem, koliko časa traja vsak (SECS v
-  # tests/run.js, mediana treh krogov 22. in 23. 11. 2026: ~61 min na del, memory, memory2 in perf vsak v svojem delu; GitHubovi
+  # Brskalniški testi na petnajstih strojih hkrati: tests/run.js --shard k/15 razdeli teste po tem, koliko časa traja vsak (SECS v
+  # tests/run.js, ~63 min na del; do 26. 12. 2026 deset delov, ki so zrasli na ~91 min: krog 51913858715 je dva dela prekinil pri 160 min; GitHubovi
   # stroji so do 1,5-krat počasnejši: 23. 11. je bilo v osmih delih 64–109 min, v šestih 94–115 min). Celoten nabor na enem
-  # stroju bi trajal ~10 h in se z vsako novo progo podaljša.
+  # stroju bi trajal ~15 h in se z vsako novo progo podaljša.
   browser:
-    name: Igra v brskalniku (${{ matrix.shard }}/10)
+    name: Igra v brskalniku (${{ matrix.shard }}/15)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
@@ -231,16 +234,17 @@ jobs:
     strategy:
       fail-fast: false   # (vsak del do konca: napaka v enem ne ustavi drugih)
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
-      - run: npm run test:browser -- --shard ${{ matrix.shard }}/10
+      - run: npm run test:browser -- --shard ${{ matrix.shard }}/15
         env:
           TEST_TIMEOUT_MIN: 30   # (omejitev enega testa; privzeto 15 min, smoke in memory gresta čez vse proge)
           TEST_SLOW: 3   # (ali trikratni čas testa iz SECS, če je daljši; privzeto 4 za počasnejši stroj oblačne seje)
@@ -255,30 +259,37 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Vozni park na štirih strojih hkrati (27. 12. 2026: krog 52072791129 je en sam posel prekinil pri 90 min; od 23. 12. je nabor zrasel z 19
+  # na 27 datotek, 41 → 60–64 min, stroj pa je bil ~1,5-krat počasnejši): s časi tistega kroga je najdaljši del ~30 min, tudi zaporedno do ~40
   fleet:
-    name: Vozila
+    name: Vozila (${{ matrix.shard }}/4)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min, od 23. 12. 2026 v treh delih, in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
+    timeout-minutes: 90   # (en del do ~30 min na počasnem stroju; raste z vsakim vozilom)
+    strategy:
+      fail-fast: false   # (vsak del do konca: napaka v enem ne ustavi drugih)
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
-      - run: npm run test:fleet
+      - run: npm run test:fleet -- --shard ${{ matrix.shard }}/4
         env:
           TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, deli browser/fleet do ~20 min; privzeto 4 za oblačno sejo)
-          TEST_PADLI: padli-vozila.txt
+          TEST_PADLI: padli-vozila-${{ matrix.shard }}.txt
           TEST_JOBS: 2   # (testi node tečejo poleg brskalniškega, brskalniški po eden)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
-          name: padli-vozila
-          path: padli-vozila.txt
+          name: padli-vozila-${{ matrix.shard }}
+          path: padli-vozila-${{ matrix.shard }}.txt
           retention-days: 7
           if-no-files-found: ignore
 
@@ -293,6 +304,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -317,6 +329,7 @@ jobs:
         shard: [1, 2, 3, 4]   # (štirje od 25. 12. 2026: s pravima časoma testov poškodb, SECS, bi bili trije po ~33 min, meja je 30)
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -351,6 +364,7 @@ jobs:
         shard: ${{ fromJSON(needs.koda.outputs.deli || '[1,2,3,4,5,6,7,8]') }}
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 2   # (pull request: združitveni commit in main; potisk: prejšnji commit na main)
       - uses: actions/setup-node@v5
@@ -419,6 +433,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -461,6 +476,7 @@ jobs:
       actions: read   # (zadnji zeleni nočni krog, artefakti padli-*)
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 300   # (commiti in drevesa zadnjih tednov na main; vsebina datotek samo za HEAD)
           filter: blob:none

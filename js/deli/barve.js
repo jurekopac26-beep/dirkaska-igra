@@ -9,7 +9,8 @@
                    the doors' diagonal slashes' (8) top, as steep (none: 0.84, clipped at the belt; PANTER's door glass a pane from the belt),
                    dy: the side ones (7, 8, 13, 16) that much higher, KOLIBRI's sill-high bands on a tall body's flat side (GOLJAT's; none: as drawn),
                    sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
-                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's) }
+                   up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's),
+                   flash: [x0, x1] option 16's flash along the doors (none: -0.33 to 0.77) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
                    flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
                    band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a
@@ -173,7 +174,7 @@
         for (let i = 0; i < k; i++) for (let j = 0; j < 2; j++) ly.top(rect(runR[0] + i * d, -0.1 + j * 0.1, runR[0] + (i + 1) * d, j * 0.1), (i + j) % 2 ? BLK : WHT, 0.007);
         band(0.1, 0.115, S, { x: [runR[0], runR[1]] }); band(0.04, 0.12, S, { x: [0.82, 9] }); break; }
       case 15: band(0.12, 0.3, S, { one: true }); band(0.33, 0.37, S, { one: true }); break;   // večplastne: a wide and a narrow stripe off-centre, on the right
-      case 16: band(zo + 0.005, zo + 0.012, CHR); band(zo + 0.012, zi - 0.02, S); side(0.6, 0.64, S, -0.33, 0.77); break;   // tovarniške: a wide pair, a chrome line along its outer edge, a flash along the doors
+      case 16: band(zo + 0.005, zo + 0.012, CHR); band(zo + 0.012, zi - 0.02, S); side(0.6, 0.64, S, ...(m.flash || [-0.33, 0.77])); break;   // tovarniške: a wide pair, a chrome line along its outer edge, a flash along the doors
     }
   }
 
@@ -286,9 +287,15 @@
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
+    // (a mount standing 6 mm to 4 cm off the main loft's side, a car whose side falls away under it: a dark neck from the body out to the
+    // flap or the ring, so neither hangs in the air; a mount on the side: none)
+    let neck = 0; try { const LD = K.mainDecal(), g = (k) => LD.prop(x, k), w = g('w'), yl = g('ybelt'), off = Math.abs(z0) - (y <= yl ? w : w + (g('wt') - w) * Math.min(1, (y - yl) / Math.max(0.01, g('yt') - yl)));
+      if (off > 0.006 && off < 0.04) neck = off + 0.003; } catch (e) { neck = 0; }
+    const collar = (uv, col) => { if (neck) uv.forEach((a, i) => { const b = uv[(i + 1) % uv.length], pts = [P(a[0], a[1], -neck), P(b[0], b[1], -neck), P(b[0], b[1], 0.0015), P(a[0], a[1], 0.0015)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); }); };
     if (o.flap) {   // (a flap: a rounded square over the filler, a thin dark gap round it, a lock's barrel)
-      const h = r * 1.15; quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
+      const h = r * 1.15; collar([[-h - 0.006, -h - 0.006], [h + 0.006, -h - 0.006], [h + 0.006, h + 0.006], [-h - 0.006, h + 0.006]], BLK); quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
       if (o.lock) disc(r * 0.28, 0.0045, CHR, 10, h * 0.5, 0); return; }
+    collar(Array.from({ length: K.hi ? 16 : 10 }, (_, i) => { const t = i / (K.hi ? 16 : 10) * Math.PI * 2; return [Math.cos(t) * r * 1.25, Math.sin(t) * r * 1.25]; }), K.shade(c(o.ring), 0.6));
     disc(r * 1.25, 0.0015, c(o.ring), 16); disc(r, o.flush ? 0.003 : 0.008, c(o.cap), 16);
     if (!o.flush) for (let i = 0; i < (K.hi ? 8 : 6); i++) { const a0 = i / (K.hi ? 8 : 6) * Math.PI * 2, a1 = (i + 1) / (K.hi ? 8 : 6) * Math.PI * 2;   // (the cap's raised edge)
       const pts = [P(Math.cos(a0) * r, Math.sin(a0) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.008), P(Math.cos(a0) * r, Math.sin(a0) * r, 0.008)]; K.face(sd > 0 ? pts : pts.slice().reverse(), K.shade(c(o.cap), 0.7), host); }
@@ -308,9 +315,10 @@
     const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, R = m.r || [0.075, 0.14], A = m.a || [70, 125];
     if (W.dish === 'rim') return;   // (a steel wheel's solid face or a hubcap (platisca 1-4) hides them, as the brakes: js/deli/bok.js FIXED)
     if (K.fitted && K.fitted.zavore) return;   // (a brake kit fitted: its own caliper wears this colour, DELI.calColour; no second one beside it)
-    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zf = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, th = 0.035 / K.sz, q = K.hi ? 4 : 3;
+    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zF = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, FL = W.flat, xM = (K.fx + K.rx) / 2, th = 0.035 / K.sz, q = K.hi ? 4 : 3;
     const lit = n >= 5 ? (n === 12 ? BLK : [0.95, 0.95, 0.93]) : null;   // (a sprayed or a premium caliper: a light flash across its face (no name on it); the two-tone's black half)
     for (const A0 of K.arches) for (const sd of [-1, 1]) {
+      const back = A0.x < xM ? 1 : 0, zf = FL ? (K.hw * K.sz + (back ? (W.zR || 0) + (W.wR || w) / 2 : w / 2) - Math.min(dish, FL[back]) + 0.0075) / K.sz : zF;   // (FL: an old body's shallow dish, each axle on its own hub, js/deli/stara.js)
       const cx = A0.x, cy = K.rw, P = (a, r, z) => [cx + Math.cos(rad(a)) * r / K.sx, cy + Math.sin(rad(a)) * r, sd * z], zo = zf, zi = zf - th;
       K.at(cx, cy + (R[0] + R[1]) / 2, sd * zo, () => {
         for (let i = 0; i < q; i++) { const a0 = A[0] + (A[1] - A[0]) * i / q, a1 = A[0] + (A[1] - A[0]) * (i + 1) / q, cc = n === 12 && i >= q / 2 ? BLK : col;
@@ -420,14 +428,14 @@
     if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
     const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
     const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
-    let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    let night = null, night2 = null;
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); if (o.pieceMat) night2 = dressMat(o.pieceMat, fin, sfin, tint, decals); }   // (pieceMat: an old body's bonnet and mirrors, meshes of their own with their aDl)
     let G = null, gl = null;
     if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
     const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;
     let tt = 0, brk = 0;
     out.step = (dt, car, t, nk, braking) => {
-      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
+      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0)); if (night2) night2.value = night.value;   // (the race's time: its lights run with it, paused or stepped)
       if (!gl) return;
       brk += ((braking ? 1 : 0) - brk) * Math.min(1, (dt || 0) * 10);
       const I = (G.k || 1) * (o.show ? 0.9 : 0.42 + 0.7 * Math.max(0, Math.min(1, nk || 0))), A = col.array, s = (car && car.delta) || 0;

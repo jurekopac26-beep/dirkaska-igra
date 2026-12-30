@@ -309,3 +309,322 @@ Igralčevih dotikov je v teh dirkah malo (14–24), zato p90 in celo p50 skačet
 Štart z 22 avti (40 s, 5 prog: Spa, Suzuka, Bathurst, Red Bull Ring, Montreal; koraki, v katerih ima avto sunek smeri nad 10°): Stara 1698 / 747 / 495 / 3323 / 653, Simulacija 73 / 100 / 92 / 72 / 2; vrtenj Stara 3, Simulacija 0; največji zdrs v polju Stara 25–46°, Simulacija 22–34°. Novi trki pokažejo več pravih dotikov v prvih lasnicah (La Source, 1. in 3. ovinek na Red Bull Ringu: tam se pri starem vogali prekrivajo brez sunka); trdih dotikov (nad 3,5 m/s, koraki obeh avtov) Stara 10 / 12 / 4 / 28 / 2, Simulacija 48 / 18 / 14 / 80 / 6, brez vrtenj in ustavljenih avtov ter brez avtov ob cesti (Stara 4). Preizkušen je bil razmik tekmecev po hitrosti (0,1 s za avtom pred sabo): trdih dotikov na štartih ni bilo zanesljivo manj (meritve hrupne), v zavetrju pa so tekmeci prehitevali manj (Red Bull Ring, 8 tekmecev, 3 krogi: 16 namesto 28), zato je opuščen; ostane 0,4 m med odbijačema (`RB_FOL`), tudi v zavetrju. Prehitevanja (isti preizkus, semena 1–8, brez zavetrja / z njim): Stara 60 / 115, Simulacija 67 / 96; z 0,1 m v zavetrju (`RB_FOLW`, do drugega pregleda) 67 / 91, torej manj prehitevanj in več trkov od zadaj pri zaviranju, zato je odstranjen (številki 86 / 121 v prejšnjem besedilu nista bili izmerjeni na shranjeni kodi). Čas fizike: 100 avtov na Nürburgu 0,56 ms na korak (Stara 0,73), 22 avtov 0,25 ms (0,26).
 
 Odprto: tekmeci se v lasnicah na štartu še dotikajo (vštric v dveh vrstah, oba hočeta na notranjo stran); to je vožnja tekmecev (`aiControl`: prostor ob boku, umik), ne trk.
+
+## 11. Nova in Klasična na istih vožnjah: popravki in predlogi (25. 12. 2026)
+
+Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage, suho, dež, sneg in led, vzponi do 19 %. Poleg tega krogi avtopilota na 72 progah in dirke z 12 tekmeci na 22 progah. Klasična (`stepCS`) ni spremenjena: njena koda in stalnice so po besedilu enake, 78 voženj v Klasični (od tega 18 dirk z 12 tekmeci, 30,6 milijona zapisanih števil) je do bita enakih, tudi v testu `golden` je enakih vseh 560 voženj.
+
+### Popravljeno v Novi
+
+**1. Zavore na travi, pesku in v luži** (`NVK.brkLs`). Gume so tam zavirale skoraj kot na asfaltu, upor podlage pa se je še prištel: na travi se je avto ustavil prej kot na cesti. Zdaj delež gum sledi bočnemu oprijemu podlage. Trda podlaga in makadam sta enaka kot prej (makadam od 27. 12. zavira malo dlje, razdelek 14).
+
+| 100–0 km/h, m (prej → zdaj) | asfalt | trava | visoka trava | pesek | luža |
+|---|---|---|---|---|---|
+| kaze (1240 kg) | 23,9 | 23,8 → 28,8 | 23,2 → 27,9 | 25,2 → 32,6 | 20,4 → 23,5 |
+| perun (1490 kg) | 22,9 | 23,1 → 27,9 | 22,5 → 27,1 | 24,3 → 31,6 | 19,7 → 22,9 |
+| formula (798 kg) | 18,3 | 22,7 → 25,5 | 22,0 → 24,8 | 23,5 → 28,3 | 16,9 → 19,2 |
+| medved (2300 kg) | 27,2 | 26,4 → 33,4 | 26,6 → 33,9 | 27,5 → 37,6 | 22,3 → 25,6 |
+| titan (5300 kg) | 31,6 | 28,5 → 35,6 | 26,8 → 33,4 | 29,5 → 40,2 | 24,9 → 28,2 |
+| kamen (7000 kg) | 35,5 | 31,7 → 41,0 | 31,3 → 41,6 | 32,1 → 45,8 | 26,9 → 30,2 |
+| cisterna | 47,1 | 55,6 → 59,1 | 57,7 → 62,0 | 62,7 → 67,3 | 51,0 → 53,1 |
+
+Klasična ostane, kot je: kaze trava 20,0, pesek 22,7, luža 20,4 m. Krogi (kaze, 72 prog): drugačnih 31, največ za 0,18 s, medalje iste.
+
+Zaradi tega popravka je v `tests/brez-dotika.odtisi.json` namerno shranjen en nov odtis od 22: Nova na Toskani v bokse zapelje čez travo in tam zavira (razlika do 44,8 mm vzdolž, 4,3 mm vstran). Vsi odtisi Klasične so enaki. Ustavljanje v boksu je tudi na 12 zamrznjenih progah, kjer steza v boksih šteje kot trava, enako do 1 cm, ker tam ustavlja omejevalnik.
+
+**2. Popoln izhod iz boksov** (`PIT_LAUNCH`). Napis se je v Novi izpisal, učinka pa ni bilo. Zdaj je enak kot v Klasični: kaze po 1,5 s +5,3 km/h in po 6 s +6,1 m, formula +8,8 km/h in +11,1 m, titan +3,1 km/h in +4,1 m (prej povsod 0).
+
+**3. Težka vozila navkreber** (`NVK.hillA`). Pod 9 m/s sme avto porabiti samo 42 % oprijema gnanih koles. Na klancu je moral ta delež nositi še klanec, zato je tovornjak na mokrih 11–18 % obstal ali zdrsnil nazaj. Zdaj klanec nosi poleg pogona, ki ga ima na ravnem, v mejah celega oprijema gum.
+
+| Speljevanje na najbolj strmem mestu 71 prog: na koliko progah obtiči (prej → zdaj) | dež | zima | suho |
+|---|---|---|---|
+| titan | 16 → 0 | 11 → 1 | 3 → 0 |
+| kamen | 8 → 0 | 7 → 0 | 1 → 0 |
+| predsednik (2900 kg) | 6 → 0 | 7 → 0 | 1 → 0 |
+| cisterna | 17 → 7 | 14 → 5 | 2 → 1 |
+| goljat (4500 kg) | 0 | 2 → 0 | 0 |
+| kaze | 1 → 0 | 4 → 0 | 0 |
+
+- V tem preizkusu nihče ne krmili (poln plin, volan naravnost), zato cisterna še ostane na nekaj progah in vozila na ledu zdrsnejo k robu. S krmiljenjem na Envaliri (led, 4 %) 25 m: goljat 14,8 → 9,1 s, kaze 11,6 → 8,2 s, titan obtiči → 12,1 s.
+- Spa, 15 % v dežju: titan prej −1,6 m po 20 s, zdaj 25 m v 7,6 s. Harju, 18 % v dežju: prej −20,9 m, zdaj 25 m v 11,1 s.
+- Krogi v dežju: titan harju prej ni prišel na cilj, zdaj 165,0 s; canaries 287,7 → 268,4 s; rastro 263,4 → 250,1 s. Cisterna pride na cilj povsod, prej na 9 progah v 25 minutah ni prišla.
+- Krogi na suhem: kaze, goljat, formula in kolibri na vseh 72 progah enaki. Hitrejši so kamen na envaliri (76,20 → 75,97 s), titan na rastru (0,03 s) in cisterna na okrog 15 progah (do 3,2 s, llogara 0,7 s počasneje); envaliro cisterna zdaj sploh prevozi. To velja namesto stavka o suhem v commitu `eb26801`.
+- V Klasični tovornjak na mokrem strmem klancu še vedno zdrsne nazaj (ne spreminjamo).
+
+**Dirke z 12 tekmeci** (22 prog, prej → zdaj): na suhem povprečni čas −0,83 do +0,88 % (srednje −0,07 %), vrtenj, dotikov ograje in reševanj 0 prej in zdaj. V dežju z igralcem v tovornjaku: povprečni čas srednje +0,07 %, reševanj tovornjaka 4 → 0.
+
+### Preverjeno, ostane
+
+Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprijema kot resnična vozila, zato primerjamo razmerja, ne metrov.
+
+| | Nova | resnično |
+|---|---|---|
+| Ustavljanje: moker asfalt proti suhemu (kaze) | ×1,37 | ×1,3–1,5 |
+| sneg | ×2,0 | ×2,5–3 |
+| trava | ×1,21 (prej ×1,00) | ×1,8–2,5 |
+| makadam | ×1,10 (do 27. 12. ×0,98, razdelek 14) | ×1,3–1,6 |
+| tovornjak proti avtu, suho | ×1,32–1,49 | ×1,3–1,6 |
+| Bočni oprijem pri 80 km/h, delež suhega asfalta (kaze): moker asfalt | ×0,66 | ×0,65–0,8 |
+| sneg, led | ×0,46, ×0,21 | ×0,25–0,4, ×0,1–0,2 |
+| makadam, trava | ×0,81, ×0,55 | ×0,6–0,75, ×0,4–0,55 |
+| Teža na sprednji osi, miruje → polno zavira: kaze | 52 → 63 % | 52 → 70 % |
+| titan | 55 → 62 % | 55 → 64 % |
+
+- 0–100 km/h je enako kot v Klasični: kaze 3,6 s, formula 2,5 s, titan 7,3 s, cisterna 17,4 s.
+- Bočni oprijem pri 100 km/h, Klasična in Nova: kaze 2,25 in 2,18 g, formula 2,86 in 2,74 g, titan 1,87 in 1,80 g. Ostane, ker Nova zavija kot Klasična (odločitev uporabnika). Na makadamu, travi, pesku, v dežju in snegu je razlika med njima pri avtih največ 7 %, pri tovornjaku na travi 13 %.
+- Prenos teže računa Nova naprej in nazaj (0,35 resničnega na 1 g, ker ima igra več oprijema), med notranjimi in zunanjimi kolesi pa ne. Klasična ga ne računa. Razmerja so smiselna.
+- Klanci: brez pedal avto na 15–19 % zleze 0,3–0,4 m in stoji; 60–0 km/h navkreber in navzdol 8,4 in 9,2 m (kaze, suho), 14,4 in 19,6 m (titan, dež).
+- Igralec ročne zavore nima. Vzvratna hitrost, iztek in obračalni krog so enaki kot v Klasični.
+
+### Predlogi (ni izvedeno, odloči uporabnik)
+
+**1. Zaviranje na makadamu: uporabnik je 27. 12. izbral B, izvedeno (razdelek 14).** Prej je bila pot enaka kot na asfaltu.
+
+| 100–0 km/h, m | A: kot prej | B: zmerno | C: močno |
+|---|---|---|---|
+| kaze (asfalt 23,9) | 23,5 | 26,2 | 29,4 |
+| titan (asfalt 31,6) | 30,1 | 33,4 | 37,0 |
+| kamen (asfalt 35,5) | 32,9 | 36,7 | 41,0 |
+
+Krogi na makadamskih progah (pikesg, katu, killar, tapini) ob vožnji na meji zavor: B do +0,5 %, C do +1,2 %. Priporočilo: **B**.
+
+**2. Oprijem čez grebene in v dolinah: uporabnik je 27. 12. izbral C, izvedeno (razdelek 12).** Prej se oprijem ne zmeni za to, da avto čez greben postane lažji, v dolini pa težji. A: kot zdaj. B: polovica učinka. C: cel učinek.
+
+| | A | B | C |
+|---|---|---|---|
+| Bočni oprijem kaze čez greben z −0,5 g pri 100 km/h | ≈ 2,2 g | ≈ 1,6 g | ≈ 1,1 g |
+| Krog kaze na 72 progah proti zdaj | 0 | −0,35 do +0,40 % | −0,66 do +1,70 % |
+| Dirke na 12 progah z grebeni, povprečni čas | 0 | −0,47 do +0,73 % | −0,75 do +1,45 %, 2 dotika ograje |
+
+Opazno na okrog 12 progah (najbolj tapini, killar, bikernieki, harju, koror). Priporočilo: **B**.
+
+**3. Svoji časi medalj za Novo: uporabnik je 27. 12. izbral C, izvedeno (razdelek 15).** Odločitev O-23-4 jih predvideva, prej pa je Nova uporabljala čase Klasične. Isti avtopilot je takrat potreboval v Novi od 0,43 % manj do 1,92 % več časa (mediana 0,75 % več). Na 42 progah z medaljami je dobil v Klasični 1 zlato in 41 srebrnih, v Novi 1 zlato, 34 srebrnih in 7 bronastih (katu, tianmen, rastro, izoard, ngorongoro, killar, tatev). A: kot prej. B: enoten dodatek 0,75 %. C: svoji časi po progah. Priporočilo: **C**.
+
+**4. Nihanje avta na makadamu in kockah** (samo videz). Zdaj avto zaniha samo na robnikih in travi. A: kot zdaj. B: rahlo tudi na makadamu in kockah. C: močneje, težka vozila počasneje.
+
+| Največji premik | A | B | C |
+|---|---|---|---|
+| Nad kolesom, osebni avto (1680 kg), makadam (killar), cel krog, cm | 0 | 2,1 | 4,6 |
+| Nad kolesom, isti avto na mestu slike (975 m), cm | 0 | 1,8 | 4,0 |
+| Nad kolesom, tovornjak (5300 kg), makadam (killar, 2544 m), cm | 0 | 0,5 | 2,9 |
+| Nad kolesom, osebni avto, kocke (santoantao, 2357 m), cm | 0 | 1,0 | 2,0 |
+| Na zaslonu, širokem 1600 točk: zadek osebnega avta, točke | 0 | 0,6 | 1,2 |
+| Na zaslonu, širokem 1600 točk: kabina tovornjaka, točke | 0 | 0,5 | 0,8 |
+
+Iz kamere za avtom se tudi C komaj vidi. Hitrost današnjih vzmeti za robnike in travo zniža oprijem (`NVK.kerbG`), zato B in C ne smeta uporabiti istih: potrebujeta svoje vzmeti v `js/render.js`, da vožnja in časi ostanejo enaki. Poskusna koda za slike ni v nobeni veji. Priporočilo: **A**; C samo, če je uporabniku na animaciji všeč.
+
+## 12. Grebeni in doline: cel učinek (668 C, 27. 12. 2026)
+
+Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Klasična je do bita enaka: `golden` 560 voženj, `brez-dotika` 80 od 80, v širši primerjavi (`tools/trki/brez-dotika.mjs --proti`) vseh 29 prizorov Klasične.
+
+- **Oprijem.** Cesta, ki se pod avtom odmika, ga razbremeni, cesta v dolini ga pritisne ob tla (hitrost² × krivina vozišča). S tem se spremenijo zavijanje, pogon in zavore. Meje so 0,15 in 1,6 teže, sprememba je zglajena na 0,1 s. Pritisk kril ostane cel. Na ravnem in v zraku se ne spremeni nič. Enako velja za kolesa priklopnika.
+- **Računalniški vozniki** (`NVK.aiGz`). Hitrosti v ovinkih in zavorne poti računajo s težo na tistem mestu: čez greben zavrejo prej, v dolini smejo hitreje.
+
+| Vozilo | Bočni oprijem pri 100 km/h, g: ravno / greben −0,5 g / dolina +0,4 g | 100–0 km/h, m: ravno / greben / dolina |
+|---|---|---|
+| kaze (1240 kg) | 2,18 / 1,10 / 2,99 | 23,9 / 31,3 / 20,5 |
+| rally | 2,36 / 1,18 / 3,30 | 23,9 / 31,2 / 20,5 |
+| formula (798 kg) | 2,74 / 1,53 / 3,79 | 18,3 / 23,2 / 15,9 |
+| titan (5300 kg) | 1,80 / 0,95 / 2,39 | 31,6 / 40,3 / 27,4 |
+
+- **V dežju in s priklopnikom** velja enako (100–0 km/h, m: ravno / greben / dolina): kaze v dežju 32,8 / 42,6 / 28,2, titan v dežju 42,7 / 53,5 / 37,3, cisterna 47,1 / 57,8 / 45,3, cisterna v dežju 65,8 / 84,8 / 63,4. Ob polnem zaviranju z zavojem tja in nazaj priklopnik cisterne zaniha za 27° na ravnem, 21° čez greben in 33° v dolini (v dežju 22°, 17° in 27°) ter se vrne v smer. V Klasični je pot povsod enaka kot na ravnem.
+
+**Dirke na 12 progah z grebeni** (12 tekmecev, tapini in harju sam avtopilot; dotiki so koraki po 1/120 s):
+
+| | dirk | vrtenja | trdi dotiki ograje | rahli dotiki | reševanja |
+|---|---|---|---|---|---|
+| Suho, dva zagona na progo, prej → zdaj | 24 | 0 → 0 | 0 → 0 | 15 → 15 | 0 → 0 |
+| Suho, dež, formula, lm in drug avto na 14 progah (še llogara in zandvoort), prej → zdaj | 70 | 0 → 0 | 6 → 3 | 63 → 41 | 0 → 0 |
+| Cisterna, titan in dež na 5 progah (santoantao, tatev, mapileng, harju, nring), prej → zdaj | 15 | 11 → 0 | 41 → 16 | 1919 → 535 | 4 → 1 |
+| Cel učinek, vozniki kot prej → prilagojeni (suho in drug avto) | 23 | 0 | 4 → 1 | 47 → 12 | 0 |
+
+- Na grebenu se ograje ne dotakne nihče več. Preostali dotiki so v počasnih ovinkih in so bili tam že prej: nring 283–287 m po štartu, cisterna na harjuju, mapilengu, santoantau in tatevu, na harjuju še formula, lm in tovornjak po en trd dotik.
+- Cena je čas, ker vozniki čez grebene zavirajo:
+
+| Proga | najlažje / najtežje v krogu, g | delež kroga, lažji od −0,15 g | čas zmagovalca, dva zagona |
+|---|---|---|---|
+| tapini | −0,94 / +1,21 | 32 % | +3,4 % |
+| killar | −1,35 / +1,24 | 28 % | +4,5 in +4,7 % |
+| bikernieki | −0,70 / +0,53 | 18 % | +1,3 in +1,8 % |
+| harju | −0,51 / +0,59 | 14 % | +2,4 % |
+| koror | −0,77 / +0,51 | 13 % | +1,4 in +1,7 % |
+| portobelo | −0,73 / +0,45 | 12 % | +1,3 in +2,3 % |
+| ella | −0,61 / +0,54 | 12 % | +2,3 in +1,1 % |
+| santoantao | −1,01 / +1,59 | 11 % | +1,4 in +1,5 % |
+| mapileng | −0,65 / +0,66 | 11 % | +1,4 in +0,6 % |
+| seoul | −0,43 / +0,51 | 8 % | +2,7 in +0,7 % |
+| nring | −1,58 / +0,95 | 8 % | +1,1 in +1,1 % |
+| tatev | −0,48 / +0,67 | 7 % | +1,2 in +1,0 % |
+
+## 13. Vožnja po pesku (27. 12. 2026)
+
+Želja uporabnika: »Avto naj vozi tudi pocasneje in koplje kot v resnici ko vozis po pesku. Za njim so tudi sledi«. Fizika velja samo za Novo (`Track.sandAt`, `NVK.sand`, `NVK.sandK`, `sandStep` v `js/core.js`). Klasična je do bita enaka. Kolesnice in curki peska (`Ruts`, `sandRut`, `sandJet` v `js/render.js`) so samo videz in se vidijo v obeh.
+
+Moč: uporabnik je 27. 12. med blago, srednjo in močno izbral **srednjo** (713 B, `NVK.sand: 2`).
+
+**Kje je pesek.** Koda podlage 3 pomeni v igri pesek in utrjen gramoz, zato ju loči `Track.sandAt`:
+
+- Pesek je ob 13 nezamrznjenih krožnih progah (delež površine 1–16 m od roba): sakhir 70 %, lusail 67 %, silkeborg 37 %, kagerod 29 %, bikernieki 21 %, spa 8 %, zandvoort 7 %, pembrey 6 %, sepang 4 %, sosnova 3 %, bathurst 3 %, rbring in nring po 1 %. Od zamrznjenih ga imajo jezero, riverside, rio, suzuka, monterey in toronto (njihovih datotek se nismo dotaknili, pesek dobijo iz skupne fizike).
+- Lusail ima po podatkih o tleh večinoma gramozno ravnino. Igra jo riše in šteje kot pesek.
+- Utrjen gramoz ob odprtih cestah (60 prog, tudi giza, hafit in dades) in makadam vozita do bita enako kot prej. Zaviranje na makadamu (667) je ločena sprememba, razdelek 14.
+
+**Kako deluje.** Pesek zavira kolesa, ki so v njem (osnovni upor 0,15 / 0,22 / 0,31 teže pri blagi, srednji in močni, s hitrostjo raste), in slabše prenaša pogon. Pogonska kolesa kopljejo pri več kot pol plina in hitrosti pod približno 18 km/h (kratko pritiskanje šteje kot povprečje): avto se pogrezne, upor raste. Z nežnim plinom ali vzvratno se med vožnjo izkoplje, po 1,2 / 3 / 4 s kopanja pa tudi s polnim plinom, samo počasneje. Upor vkopanih koles je delež tega, kar kolesa v pesku zmorejo potegniti, zato avto vedno vsaj polzi naprej. Težka vozila se vkopljejo bolj, terenske gume do pol manj.
+
+| Vozilo | Moč | najvišja hitrost, km/h | 0–50 km/h, s | prvih 10 m, s | zaviranje 100–0, m | iztek s 100 km/h, m | globina po 3 s polnega plina, cm | iz luknje 4 m, s: poln plin / nežno / vzvratno |
+|---|---|---|---|---|---|---|---|---|
+| lahek avto (kaze, 1240 kg) | prej | 176 | 3,0 | 2,4 | 33 | 142 | 0 | 1,6 / 1,6 / 1,9 |
+| | blaga | 156 | 5,9 | 3,7 | 33 | 118 | 4 | 2,0 / 2,0 / 2,4 |
+| | **srednja** | 109 | 15,0 | 8,4 | 33 | 93 | 9 | 4,2 / 3,2 / 3,4 |
+| | močna | 50 | – | 11,6 | 34 | 78 | 13 | 6,6 / 4,3 / 4,5 |
+| terenec (truck, 1850 kg) | prej | 189 | 1,6 | 1,7 | 33 | 236 | 0 | 1,1 / 1,1 / 1,5 |
+| | blaga | 177 | 2,0 | 1,9 | 33 | 158 | 1 | 1,3 / 1,3 / 1,6 |
+| | **srednja** | 170 | 2,3 | 2,1 | 34 | 129 | 2 | 1,4 / 1,4 / 1,7 |
+| | močna | 163 | 2,8 | 2,3 | 36 | 107 | 3 | 1,6 / 1,5 / 1,9 |
+| tovornjak (titan, 5300 kg) | prej | 102 | 7,2 | 3,8 | 40 | 127 | 0 | 2,4 / 2,4 / 2,7 |
+| | blaga | 67 | 21,6 | 6,7 | 40 | 108 | 7 | 3,2 / 3,1 / 3,5 |
+| | **srednja** | 32 | – | 11,8 | 40 | 92 | 13 | 6,3 / 4,9 / 5,1 |
+| | močna | 26 | – | 15,7 | 39 | 82 | 19 | 9,4 / 6,5 / 6,5 |
+
+Ravna ploskev, suho, pomoč 2. »Iz luknje«: 3 s kopanja, ustavitev, nato 4 m vožnje. Zavorna pot je namenoma skoraj enaka kot prej. Na asfaltu ima kaze 225 km/h, 0–50 km/h 2,0 s in 24 m zaviranja.
+
+**Izhod iz peska.** Iz svoje luknje pride na ravnem vseh 80 vozil s polnim plinom, nežno in vzvratno, pri blagi in srednji najpozneje v 7 s, pri močni v 10 s. Na najbolj strmem pesku na Spaju in v Biķerniekih (do 15 %) prav tako vsa pri vseh treh močeh, razen cisterne s priklopnikom vzvratno v klanec, ki tega ni zmogla niti prej. Kratko pritiskanje plina (0,25 s da, 0,25 s ne) v klanec ne pomaga: 85 od 480 primerov ostane na mestu, dokler igralec plina ne drži. Popolnoma razbit avto (škoda 100 %, vrel motor, okoli 0,38 moči) pride iz luknje na ravnem prav tako vedno (najpočasneje titan pri močni, 9,6 s); z dvema praznima gumama v dežju pride tudi iz najbolj strmega peska, a vzvratno po klancu navzdol (do 3,8 s), težka vozila v klanec ne.
+
+**Računalniški vozniki.** V navadnih dirkah (13 prog, suho in dež) s sredino avta na pesek ne zapeljejo. Časi so enaki, razen na štirih progah, kjer kolo kdaj oplazi pesek (Sakhir, Lusail, Pembrey, Kagerod: do 1,1 s razlike). V poskusu, ko jih med dirko postavimo v pesek (12 prog, 282 avtov na moč), pridejo vsi nazaj: srednji čas 2–3 s, najdaljši 8,5 s (srednja) in 10,4 s (močna). Pri srednji in močni jih je igra pet prestavila na cesto; istih pet prestavi tudi brez novega peska. Pri nizki hitrosti v pesku držijo največ 45 % plina, da ne kopljejo, in dobijo več časa, preden jih igra prestavi.
+
+**Dve kolesi v pesku pri 120 km/h.** Avto vleče v pesek za približno tretjino močneje kot prej (srednja), voznik ga z volanom zadrži, brez zdrsa (pri močni se nos zasuka največ 4°, avto odide s črte največ 4 m).
+
+**Sledi.** Ena mreža (največ en klic risanja več, šele ko prva kolesnica nastane), do 1200 odsekov na NIZKI in 4000 sicer, na prosti karti 6000 z iztekom po 10 min; najstarejši odseki izginejo. To je največ en klic in 16 tisoč oglišč več (na NIZKI 5 tisoč). Po zapisu v `tests/golden/perf.json` ima Zandvoort do 198 klicev in 507 tisoč oglišč, Sakhir 186 in 420 tisoč, zato ostane oboje pod mejo 300 klicev in 900 tisoč oglišč. Izmerjeno na Sakhirju med vožnjo po pesku na NIZKI: 134–140 klicev in do 329 tisoč oglišč, s kolesnicami vred. Curke rišejo obstoječi delci, na NIZKI jih je 40 % manj. Kolesa priklopnikov kolesnic ne puščajo.
+
+**Viri** (povzeto iz rezultatov iskanja, strani samih iz te seje ni bilo mogoče odpreti):
+
+- Upor kotaljenja: suh pesek 0,2–0,4, razrahljan gramoz 0,04–0,08, asfalt 0,01–0,015 teže (https://engineeringtoolbox.com/rolling-friction-resistance-d_1303.html); pesek 0,15–0,30 (https://www.engineersedge.com/calculators/rolling_resistance_force_14728.htm).
+- Pojemek v zadrževalnih pasovih iz proda okoli 0,3 g brez zavor (https://mdpi.com/2071-1050/12/5/1761), sipinski pesek 0,39 g (https://swov.nl/en/publicatie/report-arrestor-bed-tests-carried-out-new-south-wales-nsw-department-main-roads-march), rečni prod 0,52 g (https://apps.azdot.gov/adotlibrary/publications/project_reports/pdf/az280.pdf). V igri iztek s 100 km/h: 0,33 / 0,42 / 0,50 g (prej 0,28 g).
+- Globina raste z zdrsom kolesa in s težo vozila: https://tst.kglmeridian.com/view/journals/tist/42/2/article-p85.xml, https://mdpi.com/2076-3417/10/9/3175 (gosenično vozilo), https://kiss.caltech.edu/workshops/xTerra/presentations1/iagnemma_sc.pdf.
+- Izhod: nežen plin, vzvratno po lastnih sledeh, sunkovit plin koplje globlje (https://jobs.army.mod.uk/blog/how-to-get-your-car-out-of-the-sand/, https://expeditionportal.com/the-art-of-getting-unstuck-self-extraction-techniques-for-sand/).
+- Globine kolesnic osebnega avta v centimetrih nismo našli v nobenem viru. Vrednosti srednje moči so naš izračun po učbeniški enačbi za pogrezanje togega kolesa (lahek avto 8 cm, terenec 8 cm, tovornjak 13 cm brez upoštevanja terenskih gum); tudi številke za suh pesek v njem so po spominu in jih iskanje ni potrdilo.
+
+Poustvari: `node tests/pesek.test.js` (40 preverjanj, okoli 10 s).
+
+## 14. Zaviranje na makadamu: malo dlje (667 B, 27. 12. 2026)
+
+Odločitev uporabnika: 667 B »Malo dlje«. Velja samo za Novo (`NVK.brkLs` v `js/core.js`), Klasična je do bita enaka. Zavore se na makadamu (koda podlage 5) opirajo na enak oprijem gum kot zavijanje, zato se avto ustavlja okoli desetino dlje kot prej in malo dlje kot na asfaltu. Luža na makadamu (koda 6) je prilagojena, da razmerje med lužo in makadamom ob njej ostane kot prej.
+
+Pot ustavljanja s 100 km/h na ravnem, v metrih:
+
+| Vozilo | Asfalt | Makadam prej | **Makadam zdaj** | Luža zdaj |
+|---|---|---|---|---|
+| kaze (lahek avto) | 23,9 | 23,5 | **26,2** | 26,7 |
+| rally | 23,9 | 23,4 | **26,2** | 26,6 |
+| truck (terenec) | 23,6 | 22,6 | **25,5** | 26,3 |
+| titan (tovornjak) | 31,6 | 30,1 | **33,4** | 31,4 |
+| kamen | 35,5 | 32,9 | **36,7** | 33,4 |
+| formula | 18,3 | 21,0 | **22,7** | 21,9 |
+
+- Vseh 80 vozil z 80 km/h: srednje × 1,12 (od × 1,03 pri cisterni do × 1,13 pri terencu). Priklopnik ima enake zavore kot prej, saj so že prej upoštevale cel oprijem osi.
+- Razmerje je enako v vsakem vremenu. S 60 km/h na progi Katu: kaze suho 9,3 → 10,4 m, dež 12,5 → 14,0 m, sneg 17,9 → 20,0 m; titan 12,4 → 13,8 m, 16,4 → 18,3 m, 23,0 → 25,4 m.
+- Koda 5 je tudi zunaj ceste, zato se tam zavira enako: utrjena zemlja ob Batangasu, stranski makadamski odcepi, pas med makadamsko cesto in ograjo ter odprta tla sveta »NEW VERSION · TEST 1«.
+
+**Računalniški vozniki.** Načrt zaviranja je ostal, ker ima še dovolj rezerve: na makadamu računa z 10,8 m/s², kaze zmore 14,7 (prej 16,4); titan ima v načrtu 9,4 in zmore 11,6. Časi z istim načrtom, srednja sprememba (minus je krajši čas):
+
+| Proga | Suho | Dež | Sneg |
+|---|---|---|---|
+| Pikes, makadam (`pikesg`) | −0,21 % | +0,01 % | – |
+| Katu | −0,34 % | −0,15 % | −0,06 % |
+| Tapini | −0,07 % | −0,13 % | −0,22 % |
+| Harju | −0,04 % | −0,03 % | −0,02 % |
+| Killar, 12 tekmecev | −0,08 % | −0,16 % | +0,11 % |
+| Ngorongoro, 12 tekmecev | −0,01 % | 0,00 % | +0,02 % |
+| Krásna Hôrka, 12 tekmecev | 0,00 % | 0,00 % | 0,00 % |
+| Kildare, 12 tekmecev | +0,06 % | 0,00 % | −0,02 % |
+
+Na `pikesg` 2 od 12 voženj v dežju in 4 od 12 v snegu ne pridejo do cilja, prej in zdaj enako. Na Ngorongoru, Krásni Hôrki in Kildaru pridejo v dirkah s tekmeci do cilja vsi, najmočnejši trki so enako močni.
+
+- Ngorongoro v snegu: rahlih dotikov med avti je nekaj več, okoli 24 namesto 20 na dirko s 13 avti. Del tega je raztros, saj jih že zanemarljivo majhna sprememba premakne do 18 %. Na samem makadamu jih je enako (9 in 9), dodatni nastanejo daleč za njim.
+- Killar: cisterna na mokrem in zasneženem klancu zdrsi nazaj v ograjo pri 18–19 km/h, prej in zdaj; dotikov ograje je 6 → 9 v dežju in 34 → 46 v snegu.
+- Ustavitev za ciljem na progi Killar: avto zapelje čez svoje mesto največ 0,2 m na suhem in 0,5 m v dežju, titan 0,9 m (prej 0,7 m). Mesta so 9 m narazen.
+
+Poustvari: `node tests/nova.test.js` (»the brakes on the makadam« in »the brakes on loose ground«).
+
+## 15. Svoji časi medalj (669 C, 27. 12. 2026)
+
+Odločitev uporabnika: 669 C »Vsaka proga svoj čas«. Velja samo za Novo; Klasična ima iste čase kot prej, datoteke prog se ne spremenijo.
+
+**Kako nastanejo.** Serijski reli avto na avtopilotu odpelje vsako progo enkrat v Klasični in enkrat v Novi, za suho, dež, zimo in sneg posebej. Za kolikor odstotkov je krog v Novi daljši, za toliko so daljši tudi zlati, srebrni in bronasti čas. Odstotki so v tabeli `MED_NOVA` v `js/core.js`, čase iz nje sestavi `Core.medalTimes`. Meritev že upošteva grebene (razdelek 12), pesek srednje moči (13) in zaviranje na makadamu (14).
+
+| | Proge | Najmanj | Mediana | Največ |
+|---|---|---|---|---|
+| Suho | 40 | 0,5 % (Isalo) | 1,9 % | 4,8 % (Killar) |
+| Dež | 40 | 0,2 % (Katu-Jaryk) | 1,5 % | 3,9 % (Tapini) |
+| Zima | 36 | 0,3 % (Katu-Jaryk) | 1,6 % | 3,1 % (Santo Antão) |
+| Sneg | 36 | 0 % (Tianmen) | 1,1 % | 2,3 % (Santo Antão) |
+
+Zlato/srebro/bron v sekundah, na suhem in v dežju:
+
+| Proga | Klasična, suho | **Nova, suho** | Klasična, dež | **Nova, dež** |
+|---|---|---|---|---|
+| Harju | 92/96/103 | **95/99/106** | 109/114/123 | **111/117/126** |
+| Los Caracoles | 293/308/331 | **299/314/338** | 350/368/396 | **356/374/403** |
+| Izoard | 184/193/208 | **188/197/212** | 220/231/248 | **223/234/251** |
+| Katu-Jaryk | 133/140/150 | **135/142/152** | 160/168/181 | **160/168/181** |
+| Killar | 125/132/142 | **131/138/149** | 155/163/175 | **159/167/179** |
+
+Največ prinesejo grebeni iz razdelka 12: brez njih bi bil krog v Novi na progi Killar daljši za 0,2 % namesto za 4,8 %, na progi Harju za 0,6 % namesto za 3,0 %.
+
+**Ali so medalje enako zahtevne.** Število medalj istega avtopilota z istim avtom na 42 progah (zlato/srebro/bron):
+
+| | Suho | Dež | Zima | Sneg |
+|---|---|---|---|---|
+| Klasična | 42/0/0 | 42/0/0 | 38/0/0 | 38/0/0 |
+| Nova s časi Klasične (prej) | 5/37/0 | 11/31/0 | 9/29/0 | 23/15/0 |
+| **Nova s svojimi časi** | **40/2/0** | **40/2/0** | **37/1/0** | **37/1/0** |
+
+Srebrne ostanejo samo na progah Koli in Giza (spodaj).
+
+**Pravila**
+
+- **Osvojena medalja ostane.** Na progah čas v Novi ni nikoli krajši od časa v Klasični, zato kartica proge ne izgubi nobene medalje.
+- **Pikes Peak** ima medalje po razredih, zato ima vsak razred svojo vrstico: razmerje med najhitrejšima avtoma razreda v Novi in Klasični, izmed vseh 80 vozil. Na stari makadamski cesti (`pikesg`) je Nova v razredu Unlimited hitrejša, zato so časi tam do 5,3 % krajši. Že osvojene medalje ostanejo, ker jih igra shrani ob cilju.
+- **Zamrznjene proge** imajo v Novi čase Klasične. Enako velja za Koli in Gizo: v tabeli imata prazno vrstico, ker ju pravila štejejo med zamrznjene. Dodata se tako, da se prazni vrstici izbrišeta iz tabele in požene `node tools/medalje-nova.mjs koli giza`.
+- **Tapini** meri orodje s cisterno (`def.vehicle`), ker so z njo izmerjeni tudi časi proge.
+- Časi `medals.nova` v datoteki proge imajo prednost pred tabelo. Proga brez vrstice ima čase Klasične.
+- Med dirko in v rezultatih štejejo časi fizike, v kateri dirka teče; v meniju časi izbrane fizike.
+
+**Nova proga ali sprememba Nove.** `node tools/medalje-nova.mjs <id>` izmeri in zapiše vrstico proge, brez imena vse vrstice (nekaj minut), `--check` samo preveri, ali tabela še drži (odstopanje do 0,5 odstotne točke). Če se spremenijo samo časi Klasične v datoteki proge, se Nova prilagodi sama.
+
+Poustvari: `node tools/medalje-nova.mjs --check`, `node tests/medalje-nova.test.js`.
+
+## 16. Umazane gume: oprijem se vrne v 30 m (810 A, 29. 12. 2026)
+
+Odločitev uporabnika: 810 A. Velja samo za Novo, Klasična je do bita enaka. Gume imajo po vožnji po travi ali pesku na cesti malo slabši oprijem. Zdaj se ta enakomerno vrne v 30 m, prej v 150 m. Na istih metrih se konča vidna sled za avtom, zato so gume čiste, ko sledi ni več. Dolžina je določena enkrat, v `DIRT` v `js/core.js`; sled (`MUD` v `js/render.js`) jo bere od tam. Največja izguba (6,3 %) in nabiranje zemlje (10 m z vsemi štirimi kolesi) sta ostala.
+
+Kaze na ravnem in suhem, polno zaviranje s 100 km/h po toliko metrih ceste od roba trave (čiste gume: 23,9 m):
+
+| Metrov po cesti | Izguba oprijema prej | **Zdaj** | Pot ustavljanja prej | **Zdaj** |
+|---|---|---|---|---|
+| 0 | 6,3 % | **6,3 %** | 25,2 m | **24,7 m** |
+| 10 | 5,9 % | **4,2 %** | 25,1 m | **24,2 m** |
+| 20 | 5,5 % | **2,1 %** | 25,0 m | **24,0 m** |
+| 30 | 5,0 % | **0** | 24,9 m | **23,9 m** |
+| 75 | 3,2 % | **0** | 24,5 m | **23,9 m** |
+| 150 | 0 | **0** | 23,9 m | **23,9 m** |
+
+- Pot je tudi pri 0 m krajša kot prej, ker se gume čistijo že med zaviranjem.
+- Ovinek s 100 km/h takoj po travi: 0,7 m širši kot s čistimi gumami, prej 2,0 m.
+- Brez skoka: na korak fizike (1/120 s) se oprijem pri 80 km/h spremeni za manj kot 0,04 %.
+- Oprijem je ena številka na avto, sled teče na vsaki strani posebej. Po vožnji z vsemi kolesi po travi se končata na istem metru; če je bila na travi samo ena stran, je oprijem poln prej (po 10 m trave v 15 m, sled v 30 m). Izjema: 20 m po travi z levimi kolesi, v 20 m čez cesto in takoj na travo z desnimi; takrat se oprijem vrne do 6 m za koncem sledi (izguba do 1,3 %).
+
+Reli avto na avtopilotu, en krog na suhem. »Na izlet« je čas, ki ga stane povsem umazan komplet gum, izmerjen z zemljo na gumah vsakih 500 m:
+
+| Proga | Klasična | Nova prej | **Nova zdaj** | Na izlet prej | **Zdaj** |
+|---|---|---|---|---|---|
+| Spa | 154,21 s | 155,60 s | **155,60 s** | 0,027 s | **0,007 s** |
+| Nürburg | 437,92 s | 444,28 s | **444,28 s** | 0,031 s | **0,006 s** |
+| Sa Calobra | 175,01 s | 179,56 s | **179,51 s** | 0,083 s | **0,017 s** |
+
+**Računalniški vozniki** računajo hitrost z istim oprijemom, zato se jim po izletu prej vrne tudi hitrost. V 150 s dirke so po trdi podlagi z umazanimi gumami prevozili skupaj 631 → 126 m (Toskana, 12 tekmecev), 185 → 26 m (Spa, 12) in 1163 → 215 m (Nürburg, 20); najdaljši tak kos je bil 104 → 21 m.
+
+**Medalje.** Od 168 časov na 45 progah jih je 148 enakih, 20 je krajših za 0,1 s. Tabela `MED_NOVA` ostane.
+
+**Shranjeni odtisi.** Golden vozi samo Klasično in ostane enak, scene Nove v `tests/golden/trki.json` tudi. Spremenita se dva odtisa Nove, oba po vožnji po travi: `toskana nova boksi cv6` v `tests/brez-dotika.odtisi.json` in `kagerod/truck/nova` v `tests/odtisi/neposkodovan-m1.json`.
+
+Poustvari: `node tests/umazane-gume.test.js`, `node tools/medalje-nova.mjs --check`.

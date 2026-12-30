@@ -9,19 +9,21 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     ptice: 'jastreb',   // (the birds over it: the black vulture, circling; BIRD_KIND in js/render.js, the sources in docs/ptice.md)
     id: 'ujarras', name: 'Ujarrás, Kostarika', theme: 'ujarras', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5, mouths: 'round',
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     recId: 'ujarras3',   // (the road 200-2000 m after the start up to 24 m higher, as Copernicus has it, since 23. 12. 2026, up to 15 % steep: its records and ghost apart from the lower road's, 'ujarras2')
     desc: 'Ujarrás (Kostarika): zavit vzpon po cesti 224 skozi tropski gozd nad dolino Orosi, 3,5 km in 290 m navkreber od vznožja klanca iz doline Ujarrás. Na polovici proge greš tik mimo razgledišča s teraso, belo balustrado in nadstreškom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Ujarrás, Costa Rica', desc: 'Ujarrás (Costa Rica): a twisting climb on Route 224 through the tropical forest above the Orosi valley, 3.5 km and 290 m up from the foot of the climb out of the Ujarrás valley. Halfway up you pass right by a lookout with a terrace, a white balustrade and a shelter. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Ujarrás',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): kept from the 0.7 km road of before (2. 12. 2026: 2.5 km, the whole of the way; 9. 12. 2026: 3.5 km, from 1 km further down)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
+    breg: [[150, 550, 1]],   // (the steep wall right of the road an even, gentler bank up to the real land: js/world-vrsic.js vrBreg; the user's choice of 24. 12. 2026)
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[91,95,103],wet:{cs:[109,115,123]},winter:{cs:[106,111,119],wet:{cs:[132,138,149]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xccd6e0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xbecddb, sun: 0xffecc8, sunI: 1.5, sky: 0xa9caf6, gnd: 0x6a7044, hemiI: 0.66, tint: [1.0, 1.0, 1.0], sat: 1.08, sunOff: [-76, 90, -66], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places on the road (the commentator's lines; js/render.js's sweep over the road slows at def.fly's): the places within 60 m of it in
     // OpenStreetMap (7. 12. 2026): the lookout (its viewpoint), the level crossing of the disused railway to the Atlantic (railway=level_crossing on
     // a disused rail line) and the cemetery of Birrisito just above it (landuse=cemetery, 10 m off the road); the valley, the reservoir (Embalse de Cachí in OSM) and the ruins below it are the lookout's view, not places by the road; checked again 8. 12. 2026: nothing else within 60 m but the street names and a café (a business: not used)
@@ -35,7 +37,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.22,
     // the animals and things by the road (js/world-zivali.js): the white-nosed coati of Costa Rica's highland forest, the cattle and horses of the
     // pastures round the road (ESA WorldCover's grass and pasture); a fallen tree of the wet forest, a signpost
-    zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'fallenTree'] },
+    zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'fallenTree'],
+      prizori: [{ kind: 'cowB', n: 5, m: 2322, side: -1, b: 10, live: 2, with: ['cow', 'herd', 4], withAt: [9, 4] }, { kind: 'cowB', n: 4, m: 1412, side: -1, b: 11, live: 1, with: ['cow', 'herd', 2], withAt: [-8, 3] }, { kind: 'horse', n: 3, m: 3055, side: -1, b: 11, live: 1 }] },
     // the land beyond the corridor, the lookout's view (js/world-ujarras.js, irFar): farDem, Copernicus DEM GLO-30 on a 150 m grid 7.5 km round
     // (lo + v / 2 metres; lake: runs of dry and wet nodes, OpenStreetMap's Embalse de Cachí); far.lake: the reservoir's level (the model's median
     // over its water, m); far.lc: the land cover of each node (ESA WorldCover 2021, the most common class in its 150 m: t trees, s shrubs, g grass

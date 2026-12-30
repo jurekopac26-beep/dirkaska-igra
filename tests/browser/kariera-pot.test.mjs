@@ -14,7 +14,7 @@
 //   6. another cup while that one runs: refused
 // (part B's logic alone, every path and cup, the rewards, the edge cases: tests/kariera-pot.test.js)
 // Run: node tests/browser/kariera-pot.test.mjs
-import { serve, launch, openGame, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, driveToResults, checker, PROGA } from './lib.mjs';
 
 const T = checker('kariera-pot');
 const srv = await serve();
@@ -25,7 +25,7 @@ const canon = (x) => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !
 // a cup of the view by its id (a stage's or a class cup)
 const cupIn = (v, id) => v && v.razredi.concat(v.stopnje.flatMap(s => s.pokali)).find(c => c.id === id);   // (a class cup: its entry with the goals)
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 390, height: 844 });
   const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 }); };
   // a cup started from the bridge in a car (its id): what the bridge gave, the toast it showed, the championship saved
   const start = (id, car) => page.evaluate(async ([id, car]) => {
@@ -46,7 +46,7 @@ try {
   await reload(old);
   const a = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a career of before 1.0 (v 1, no path): the path added in stage 1, nothing won; still v 1 in memory, the save on the disk as it was',
-    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
+    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [] }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
   const va = a.view;
   const ev1 = (v, n) => v.stopnje[n - 1].pokali.filter(c => c.kind !== 'razred');
   T.check('its view: stage 1 open (its events open, none won; 9★ open the next), stage 2 locked (its class cup Športni avti too, the kaze owned); stage 1\'s class cups by the cars owned (Mali avti: the LEV S; no racing car), Superavti locked; the money; no first win',
@@ -67,7 +67,7 @@ try {
   await reload(dmg);
   const b = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a save of v 2 with a damaged path: cleaned (the places whole from 1, the goals true, the first wins strings once, the km over 0, the junk gone); v 1 in memory, the save on the disk as it was',
-    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 } }) && b.disk === JSON.stringify(dmg),
+    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 }, sola: [] }) && b.disk === JSON.stringify(dmg),
     JSON.stringify({ v: b.v, pot: b.pot, disk: b.disk }));
   const vb = b.view, gm = (id) => ((cupIn(vb, 'r-mali') || {}).cilji || []).find(x => x.id === id) || {};
   T.check('its view: stage 2 open (kept, though only 4★ of the 9), its events open, stage 3 locked (20★, Matej 9. 12.: 9/20/33/46, not scaled, at most the stars of the stages before); the cups won (2nd); Športni avti locked (no sports car now); the class goals (the win done, the km 99 of 100); one first win',

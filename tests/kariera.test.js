@@ -12,7 +12,7 @@ const K = require('../js/kariera.js');
 let n = 0, bad = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
-const real = C.TRACKS.filter(d => !d.test && !d.pending), byId = new Map(C.TRACKS.map(d => [d.id, d]));
+const real = C.TRACKS.filter(d => !d.test && !d.pending && !d.izbris), byId = new Map(C.TRACKS.map(d => [d.id, d]));
 const P = K.pot(C.TRACKS, C.CATS);
 const onPath = new Set(P.pokali.concat(P.posamezne).flatMap(c => c.tracks)),   // (an ice track, a track left over from the championships: a single race, in no cup)
   inClass = new Set(P.razredi.flatMap(c => c.tracks));
@@ -222,7 +222,7 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
       car.money += C.careerPrize(1, 8, km * 1000, diff, id); wins++;
       take(K.poDirki(car, { track, pos: 1, car: id, cat: catOf(id), km }, P)); buy();
     };
-    const lapsKm = (c, id) => K.km(byId.get(id)) * (c.laps || Math.max(1, byId.get(id).laps || 1));
+    const lapsKm = (c, id) => K.km(byId.get(id)) * ((c.krogi && c.krogi[id]) || c.laps || Math.max(1, byId.get(id).laps || 1));
     const classCups = () => {
       if (strategy !== 'cheap') return;
       for (const id of car.cars.slice()) {

@@ -89,6 +89,7 @@
         const r0 = R(), o = e0 + R() * (e1 - e0), [x, z] = at(i, sd, o, (R() - 0.5) * step);
         if (r0 > V.share) continue;
         const u = R(), sandy = R() < V.sandy && o > e1 - 2.2;
+        if (V.turf && !sandy) continue;   // (Lusail's artificial grass: no patches of another green in it, only the blown-in sand)
         const Pp = sandy ? P(R, V.sand, null, 0.5, 0.8)
           : u < 0.36 ? P(R, V.grassD, null, 0.8, 1.2) : u < 0.7 ? P(R, V.grass, null, 0.8, 1.2) : P(R, V.dry, null, 0.7, 1.0);
         if (sandy) st.pesek++;
@@ -104,15 +105,15 @@
   // (P with one pair: a and b the pair's two ends)
   const P2 = (R, ab, r0, r1) => P(R, ab, null, r0, r1);
 
-  /* ---- Lusail: the irrigated verge in the desert, the gravel plain and the sand past the fences ---- */
+  /* ---- Lusail: the artificial grass along the track in the desert, the gravel plain and the sand past the fences ---- */
   const LU = {
     grass: [[0.42, 0.6, 0.25], [0.46, 0.62, 0.27]], grassD: [[0.33, 0.52, 0.2], [0.36, 0.55, 0.21]], dry: [[0.56, 0.56, 0.34], [0.6, 0.58, 0.37]],
     sand: [[0.82, 0.74, 0.58], [0.86, 0.78, 0.62]], coast: [[0.46, 0.54, 0.28], [0.62, 0.6, 0.38]],
-    grav: [[0.6, 0.56, 0.5], [0.64, 0.6, 0.53]], gravD: [[0.5, 0.47, 0.42], [0.54, 0.5, 0.45]], drift: [[0.79, 0.71, 0.53], [0.83, 0.74, 0.56]],
+    grav: [[0.67, 0.62, 0.53], [0.7, 0.65, 0.55]], gravD: [[0.6, 0.55, 0.47], [0.63, 0.58, 0.49]], drift: [[0.77, 0.7, 0.54], [0.8, 0.72, 0.56]],
   };
   const LU_FAR = false;   // (the far band left out on Lusail: its busiest place had only ~10k vertices to spare under CLAUDE.md's 900k)
   const lusail = (ctx) => {
-    const v = verge(ctx, 45101, { step: 8, share: 0.3, sandy: 0.32, foot: 0.03, grass: LU.grass, grassD: LU.grassD, dry: LU.dry, sand: LU.sand, coast: LU.coast });
+    const v = verge(ctx, 45101, { turf: true, step: 8, share: 0.3, sandy: 0.32, foot: 0, grass: LU.grass, grassD: LU.grassD, dry: LU.dry, sand: LU.sand, coast: LU.coast });
     if (!v) return;
     const [st, badP] = v, { nrGround, nrLC, nrNear } = API, skipLC = (c) => c === 3;
     // past the fences to ~12 m (the builder's own verge runs 3.2 m past the fence): the gravel plain's patches and the sand's drifts; on the lawns the lawn's own patches
@@ -163,12 +164,12 @@
   const L = API.rbLook || {};
   if (L.lusail) chain(L.lusail, (ctx) => { try {   // (its patches with a soft edge, no pentagons on the plain; the same corners and random draws)
     const F = BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root, 512) : null; soil = F ? (scen, gH, gx, gz, rr, col, R, lift) => F.add(gH, gx, gz, rr, col, R, lift, 5) : soilK(5);
-    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
+    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } finally { soil = soil7; } });   // (soil back as it was: this one holds the whole world it was made in)
   /* Tuzla's look says zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): its patches seven tenths the size and
      with the sixth group's soft edge (fadeSoil: the same random draws as soil), its tufts not drawn (their one draw still taken), so
      every place stays where it was. Lusail and a Tuzla without the flag: as before */
   if (L.tuzla) chain(L.tuzla, (ctx) => { const tla = L.tuzla.zaplate === 1 && BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root) : null;
     try { soil = tla ? (scen, gH, gx, gz, rr, col, R, lift) => { if (L.tuzla.tlak && L.tuzla.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(gH, gx, gz, rr * 0.7, col, R, lift); } : soilK(5);   // (none on the paving before a stand: its eight draws still taken)
       if (tla) tuft = (g, x, y, z, w, h, col, R) => { R(); };
-      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; } });
+      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; soil = soil7; } });
 })();

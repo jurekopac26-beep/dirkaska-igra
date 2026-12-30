@@ -1,4 +1,4 @@
-/* Vehicle 'zrcalni' — ZRCALNI VLAK: a road train (docs/zrcalni-vlak.md). A black bonneted off-road tractor (the KAMEN PUŠČAVA's cab and
+/* Vehicle 'zrcalni' — ZRCALNI VLAK: a road train (docs/zrcalni-vlak.md). A silver bonneted off-road tractor (the KAMEN PUŠČAVA's cab and
    running gear, its service body off: a fifth wheel over its rear axle, two chrome stacks behind the cab, the grille guard), a
    mirror-polished stainless tank semi-trailer on its fifth wheel, a dolly behind that one (a B-dolly:
    two drawbars hold it in line with the first tank; its own fifth wheel) and a second mirror tank on the dolly. Two joints: the tractor's
@@ -123,7 +123,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 
   VEHICLE_DEFS.push({
     id: 'zrcalni', name: 'ZRCALNI VLAK', cat: 'tovornjaki', ord: 4, drive: 'AWD',
-    desc: 'Cestni vlak: črna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.',
+    desc: 'Cestni vlak: srebrna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.',
     phys: { mass: 7000, a: 2, b: 2.2, kI: 1.75, kw: 1000, redline: 2600, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 4.31, rw: 0.65, cDrag: 1.0, len: 6.3, wid: 2.5, steerMax: 0.55,
       tracK: 0.55, brakeK: 0.7, spinK: 0.4, loose: 1.3, looseDrag: 0.4, landV: 13, dmgK: 0.55, vLim: 140, sway: 1.6 },
     arc: { amax: 1.0, kv: 1.8, rmin: 9 },   // (as the TITAN CISTERNA's: what its axles hold with the kingpin's push, tlHoldSet)
@@ -156,7 +156,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 3.033, y0: 1.55, lean: 0, yc: 1.55, w: 1.24, h: 0.6, comb: 2.6, part: 'hood' },
       zmigavci: { front: { x: 2.952, y: 1.2, z: 0.98, w: 0.2, h: 0.07, part: 'hood' }, side: { x: 1.2, y: 1.9, z: 1.17, host: 'body' }, rear: { x: -3.052, y: 1.06, z: 0.56, part: 'body' } },
       relijske_luci: { bumper: [3.114, 1.0, 0.75], nose: [3.033, 1.95], intake: [3.033, 1.55, 1.24, 0.6], roof: [0.86, 0.6], pod: [3.1, 1.9, 1.52, 0.6], foot: 1.14, part: 'bumperF' },
-      zadnje_luci: { x: -3.033, zc: 0.86, yc: 1.06, w: 0.26, h: 0.16, s: 0.9, shape: [[-0.12, -0.07], [0.12, -0.07], [0.12, 0.07], [-0.12, 0.07]], hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: -3.036, zc: 0.86, yc: 1.06, w: 0.26, h: 0.16, s: 0.9, shape: [[-0.12, -0.07], [0.12, -0.07], [0.12, 0.07], [-0.12, 0.07]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [3.12, 0.93, 0.42], r: [-3.13, 0.93, 0.3] },
       lovilci_blata: { x: [1.24, -2.98], z: [0.82, 1.24], y: [1.42, 0.32], part: 'body' },
       streha: { x0: -0.1, x1: 0.75, xf: 0.6, xr: 0.1, back: -0.38, part: 'body' },
@@ -195,8 +195,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hi: true,                  // (Visoki: the wheels' and the inner block's finer parts: the underbody, the cabin, the engine bay; the shell as on Normalni)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block over a big vehicle's 1200: the cabin, the straight six with its turbo, pipes, radiator and batteries, and the underbody; drawn only once the bonnet opens or a part is off)
       build(K) {
-        const BLACK = K.rgb(0x0c0d0f);   // (the cab's black: always black, whatever the paint; the livery's stripe stays the player's)
-        const P = BLACK, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, D = [0.15, 0.15, 0.16], FRM = [0.19, 0.19, 0.2], STL = [0.34, 0.35, 0.37];
+        const SILVER = K.rgb(0xc9cdd2);   // (the cab and tractor silver, whatever the paint (17. 12.: no black cars); the livery's stripe stays the player's)
+        const P = SILVER, S = K.strp, B = K.black, G = K.GLASS, CH = K.chrome, D = [0.15, 0.15, 0.16], FRM = [0.19, 0.19, 0.2], STL = [0.34, 0.35, 0.37];
         const AL = [0.62, 0.63, 0.62], RED = K.rgb(0xd8261c), PD = K.shade(P, 0.8);
         const side = (sd) => sd < 0 ? '-z' : 'z';
         // ---- the cab: the doors (side and window) in their parts, glass in the door and the windscreen; the roof's crown in the stripe ----
@@ -311,7 +311,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.box(-3.0, 0.94, 0, 0.1, 0.24, 2.3, 0, D);
         for (const sd of [-1, 1]) { const h = { host: sd < 0 ? 'tailL' : 'tailR' };
           K.rect(-3.052, 1.06, sd * 0.86, 0.3, 0.2, B, { dir: '-x', host: h.host });
-          if (!zm) K.rect(-3.056, 1.0, sd * 0.86, 0.16, 0.05, K.rgb(0xf29a1a), { dir: '-x', host: h.host });
+          if (!zm && !(K.fitted && K.fitted.zadnje_luci)) K.rect(-3.056, 1.0, sd * 0.86, 0.16, 0.05, K.rgb(0xf29a1a), { dir: '-x', host: h.host });   // (under the garage's lamp none: it would cut through the lamp's glass; the lamp has its own indicator)
         }
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-3.055, 1.08, sd * 0.86, 0.2, 0.1, { host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's on the black plates: mounts.zadnje_luci)
         // ---- the rear bumper bar across the frame's end, the towing hitch, the reflectors ----

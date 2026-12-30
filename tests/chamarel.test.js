@@ -139,12 +139,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
-// 9. the far forest lighter on NIZKA (O-3-14, js/world-chamarel.js farLod): only on the phones' tier, the new geometries in World's own numbers
+// 9. the far forest lighter (O-3-14, js/world-chamarel.js farLod): on NIZKA the shared plants and the track's own, on SREDNJA and VISOKA only the track's own; the new geometries in World's own numbers
 // (API.ownRnd: the seeded race as it was), the frame's other afterCam kept, each lump an octahedron with ico()'s 12 draws of R (the same trees
 // after it); the counts per frame: tests/browser/perf.test.mjs, the pictures: tools/shot.mjs --nizka
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-chamarel.js'), 'utf8'), f = src.slice(src.indexOf('function farLod'));
-  check('far forest LOD: NIZKA only, ownRnd, afterCam chained, 12 draws a lump', /LOD\.tier !== 0\) return/.test(f) && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
+  check('far forest LOD: every kind on NIZKA, only the own crowns above it, ownRnd, afterCam chained, 12 draws a lump', (() => { const k = f.match(/hi = LOD\.tier > 0;[\s\S]*?KINDS = hi \? (\[\[[\s\S]*?\]\])\s*: (\[\[[\s\S]*?\]\]);/); return k && !/'[tp]\d'/.test(k[1]) && ['own0', 'own1', 'own2', 'own3'].every(o => k[1].includes(o) && k[2].includes(o)) && /'t0'/.test(k[2]); })() && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
     /if \(prev\) prev\(cam, car\)/.test(f) && /for \(let q = 0; q < 12; q\+\+\) ks\.push/.test(src), `${(f.match(/FAR\.\w+/g) || []).length} kinds`);
 }
 
@@ -155,6 +155,35 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('side roads: the 13 of the map, the track to the right at 3066 m and the road that forks off at 3091 m among them, each from the road at its own distance', S.length === 13 && [3066, 3079].every(m => S.some(r => r[0] === m && r[1] === 1)) && off.every(v => v < 2), `${S.length}, off by up to ${Math.max(...off).toFixed(1)} m`);
   const gap = def.pulls.map(([x, z]) => Math.abs(q(x, z).d) - T.w), near = def.pulls.map(([x, z, r]) => Math.min(...S.map(c => { let m = 1e9; for (let k = 0; k < c[6].length; k += 2) m = Math.min(m, Math.hypot(c[6][k] - x, c[6][k + 1] - z)); return m - r; })));
   check('car parks: two, clear of the asphalt, an access road within 40 m', def.pulls.length === 2 && gap.every(g => g > 8) && near.every(d => d < 40), `clear ${gap.map(g => g.toFixed(1)).join(' / ')} m, access ${near.map(d => d.toFixed(0)).join(' / ')} m`);
+}
+
+// 11. only what is in the view is sent to be drawn (js/world-chamarel.js inView): with the game's own three.js, a ground, a caster and plants round a turning camera:
+// every triangle and plant that touches the view is there, the triangles in their old order, most of the rest left out; the season's painting finds the whole tables; the frame's other afterCam kept
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-chamarel.js'), 'utf8'), THREE = require(path.join(__dirname, '..', 'js', 'vendor', 'three.r128.min.js'));
+  const cut = src.slice(src.indexOf('  const VIEW = {'), src.indexOf('  function farLod')), code = cut.slice(0, cut.lastIndexOf('\n  }\n') + 5);
+  const inView = new Function('THREE', 'flat', code + '\nreturn inView;')(THREE, (g) => (g.index || g.attributes.position).count);
+  const scene = new THREE.Scene(), root = new THREE.Group(), rnd = seeded(7), sun = new THREE.DirectionalLight(); scene.add(root, sun, sun.target); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40 });
+  const still = (o) => { o.updateMatrix(); o.matrixAutoUpdate = false; root.add(o); return o; }, mat = () => new THREE.MeshLambertMaterial();
+  const plane = (dx) => { const g = new THREE.PlaneGeometry(300, 300, 60, 60); g.rotateX(-Math.PI / 2); g.translate(dx, 0, 0); return g; };
+  const G = [still(new THREE.Mesh(plane(0), mat())), still(new THREE.Mesh(plane(40).toNonIndexed(), mat()))]; G[1].castShadow = true;
+  const N = 900, plants = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 3, 5), mat(), N), M4 = new THREE.Matrix4(); for (let i = 0; i < N; i++) { M4.makeTranslation(rnd() * 300 - 150, 1, rnd() * 300 - 150); plants.setMatrixAt(i, M4); }
+  plants.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3).fill(0.5), 3); plants.userData.vb = true; still(plants); const M0 = plants.instanceMatrix, C0 = plants.instanceColor, g0 = G.map(m => m.geometry);
+  let calls = 0; const out = { dyn: { afterCam: () => { calls++; } }, shadowLo: [], seasonKey: 'summer' }, st = {}; inView(root, out, st);
+  const cam = new THREE.PerspectiveCamera(60, 2, 0.1, 1000), F = new THREE.Frustum(), S = new THREE.Sphere(), B = new THREE.Box3(), v = new THREE.Vector3(), P = new THREE.Matrix4(); let lost = 0, order = 0, most = 0, frames = 0;
+  for (let k = 0; k < 60; k++) {   // (0.7 m and 0.02 rad a step, now and then a jump: the tables are filled again only past a threshold)
+    const a = k * 0.02 + (k > 40 ? 2 : 0), x = k * 0.7 + (k > 20 ? 50 : 0); cam.position.set(x, 2.5, 0); cam.lookAt(x + Math.cos(a), 2.3, Math.sin(a)); sun.target.position.set(x, 0, 0); sun.position.set(x + 30, 60, 20); scene.updateMatrixWorld(true); out.dyn.afterCam(cam, null); frames++;
+    cam.updateMatrixWorld(); F.setFromProjectionMatrix(P.multiplyMatrices(cam.projectionMatrix, P.copy(cam.matrixWorld).invert())); let sent = 0, all = 0;
+    G.forEach((m, q) => { const g = m.geometry, I = g.index.array, z = Math.min(g.drawRange.count, g.index.count), I0 = g0[q].index && g0[q].index.array, p = g0[q].attributes.position, n = I0 ? I0.length : p.count; sent += z; all += n; let at = 0;
+      for (let t = 0; t < n; t += 3) { const id = I0 ? [I0[t], I0[t + 1], I0[t + 2]] : [t, t + 1, t + 2]; if (at < z && I[at] === id[0] && I[at + 1] === id[1] && I[at + 2] === id[2]) { at += 3; continue; } B.makeEmpty(); for (const i of id) B.expandByPoint(v.fromBufferAttribute(p, i)); if (F.intersectsBox(B)) lost++; }
+      if (at !== z) order++; });
+    const have = new Set(); for (let i = 0; i < plants.count; i++) have.add(plants.instanceMatrix.array[i * 16 + 12] + '|' + plants.instanceMatrix.array[i * 16 + 14]);
+    for (let i = 0; i < N; i++) { S.center.set(M0.array[i * 16 + 12], 1, M0.array[i * 16 + 14]); S.radius = 1.8; if (F.intersectsSphere(S) && !have.has(S.center.x + '|' + S.center.z)) lost++; }
+    most += (sent / all + plants.count / N) / 120;
+  }
+  check('only what is in the view: nothing in it missing, the old order, under half of the whole on average, the other afterCam kept', !lost && !order && most < 0.5 && calls === frames && st.inView.length === 1 && st.inViewG.length === 2, `${lost} lost, ${order} out of order, ${(most * 100).toFixed(0)} % sent on average, ${st.inViewG.length} grounds, ${st.inView.length} plants`);
+  out.seasonKey = 'autumn'; const whole = plants.instanceMatrix === M0 && plants.instanceColor === C0 && plants.count === N && G.every((m, q) => m.geometry === g0[q]); C0.array.fill(0.9); out.dyn.afterCam(cam, null);
+  check('only what is in the view: a new season paints the whole tables, the packed ones take its colours at the next picture', whole && out.seasonKey === 'autumn' && plants.instanceColor !== C0 && plants.count > 0 && Math.abs(plants.instanceColor.array[0] - 0.9) < 1e-6 && G.every((m, q) => m.geometry !== g0[q]), '');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

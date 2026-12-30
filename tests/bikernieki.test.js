@@ -89,14 +89,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // the builder loaded after the roadside one (it wraps its hook)
 {
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-bikernieki-poti.js'), 'utf8');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { WAYS, BENCH, BINS, LOGS, BARS };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { WAYS, STEPS, BENCH, BINS, LOGS, BARS, POLES, BLOCKS };')();
   let len = 0, far = 0;
   for (const W of D.WAYS) for (let q = 1; q + 3 < W.length; q += 2) { len += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); }
   for (const W of D.WAYS) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 70) far++;
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iR = html.indexOf('js/world-bikernieki-obcestje.js'), iP = html.indexOf('js/world-bikernieki-poti.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
-  check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; loaded after the roadside builder',
+  check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; 7 flights of steps, the fallen pole, the block; loaded after the roadside builder',
     D.WAYS.length >= 60 && len > 5000 && D.WAYS.every(W => W[0] >= 0 && W[0] <= 5 && W.length >= 5 && W.length % 2 === 1) && !far &&
-    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && iR > 0 && iP > iR && iD > iP,
+    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && D.STEPS.length === 7 && D.STEPS.every(W => W.length >= 7 && W.length % 2 === 1 && W[0] >= 0 && W[1] <= 1 && W[2] <= 1 && near(W[3], W[4]).off < 75) &&
+    D.POLES.length === 2 && D.BLOCKS.length === 2 && iR > 0 && iP > iR && iD > iP,
     `${D.WAYS.length} ways, ${Math.round(len)} m, ${far} points past 70 m; ${D.BENCH.length / 2} benches, ${D.BINS.length / 2} bins, ${D.LOGS.length / 2} logs, ${D.BARS.length / 2} bar`);
 }
 // 5c. no double drawing: the ways this builder draws (its DRAWN classes, less ELSEWHERE) do not lie on js/world-realizem15-bikernieki.js's ways
@@ -123,7 +124,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 {
   const fs = require('fs'), path = require('path'), rd = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
   const src = rd('js', 'world-bikernieki-ograje.js'), R = rd('js', 'world-realizem15-bikernieki.js'), html = rd('index.html');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { FENCES, GATES, WALLS, ROWS, TREES, LAMPS, HYDR, CABS, ROOFS, BOX };')();
   const RW = new Function(R.slice(R.indexOf('  const WAYS = ['), R.indexOf('];', R.indexOf('  const WAYS = [')) + 2) + 'return WAYS;')().filter(w => w[1] <= 1);
   const onRoad = (x, z) => RW.some(w => { const p = w[4], h = w[1] ? 2.5 : 5; for (let q = 0; q + 3 < p.length; q += 2) { const dx = p[q + 2] - p[q], dz = p[q + 3] - p[q + 1], t = Math.max(0, Math.min(1, ((x - p[q]) * dx + (z - p[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[q] + dx * t - x, p[q + 1] + dz * t - z) < h) return true; } return false; });
   const sum = (L) => { let m = 0; for (const W of L) for (let q = 1; q + 3 < W.length; q += 2) m += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return m; };
@@ -132,11 +133,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   for (const L of [D.FENCES, D.WALLS, D.ROWS]) for (const W of L) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 65) far++;
   for (const W of D.FENCES) for (let q = 1; q + 3 < W.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]))); for (let t = 0; t <= n; t++) if (onRoad(W[q] + (W[q + 2] - W[q]) * t / n, W[q + 1] + (W[q + 3] - W[q + 1]) * t / n)) road++; }
   const code = src.replace(/\/\/.*$/gm, ''), iP = html.indexOf('js/world-bikernieki-poti.js'), iO = html.indexOf('js/world-bikernieki-ograje.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
-  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
-    sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
+  check('fences: over 7 km of OSM fences within ~62 m, open on the other raceways; 5 gates, 8 walls, 11 tree rows, the small things; draws of the forest untouched; loaded after the paths',
+    sum(D.FENCES) > 7000 && ok(D.FENCES, 2) && D.GATES.length === 5 && D.GATES.every(G => G.length === 5 && Math.hypot(G[3] - G[1], G[4] - G[2]) < 4.6) && D.WALLS.length === 8 && ok(D.WALLS, 3) && D.ROWS.length === 11 && ok(D.ROWS, 1) && !far && !road &&
     D.TREES.length === 10 && D.LAMPS.length === 4 && D.HYDR.length === 4 && D.CABS.length === 4 && D.ROOFS.length === 2 && D.BOX.length === 1 &&
     !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
     `${D.FENCES.length} fences ${Math.round(sum(D.FENCES))} m, ${D.WALLS.length} walls ${Math.round(sum(D.WALLS))} m, ${D.ROWS.length} rows; ${far} points past 65 m, ${road} on a raceway`);
+}
+// 5d2. the softer look (js/world-bikernieki-videz7.js): loaded last of the track's files, so that it wraps the finished world
+{
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), iD = html.indexOf('js/world-bikernieki-dan.js'), i7 = html.indexOf('js/world-bikernieki-videz7.js');
+  check('the softer look: loaded after the race day', iD > 0 && i7 > iD, `${iD} < ${i7}`);
 }
 // 5e. the buildings in their outlines, the 330 kV line, the swamp, the cuttings and the woods' height (tools/bikernieki/stavbe.py, OSM and the canopy
 // raster): none of it on the circuit, loaded between the fences and the race day (which sets nothing into the buildings)
@@ -177,20 +183,64 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     same && at.every(q => q.d > 2855 && q.d < 2872 && q.lat > T.w + 1.5 && q.lat < 15 && q.in > 9) && T._pillars.length === 4 && T._round.length === 4 && A0.past && A0.hit === 0 && !A1.past && A1.hit > 8,
     `${at.map(q => `${q.d.toFixed(0)} m/${q.lat.toFixed(1)} m`).join(', ')}; without: hit ${A0.hit.toFixed(1)}, through ${A0.past}; with: hit ${A1.hit.toFixed(1)} m/s, through ${A1.past}`);
 }
+// 5g. the sand traps (the user's choice 24. 12. 2026: by their outlines in OpenStreetMap, and the cars grip less on them): def.sand, seven traps
+// (tools/bikernieki/pesek.py); gravel (3) inside them from the kerb's line to the barrier, the same figures the world draws (js/world-rbring.js,
+// T.sand); the other wide verges mown grass (2, def.runoffGrass) with Core's flags as they were (what the builders place by them stays)
+{
+  const S = def.sand || [], inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[i]) * (z - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; };
+  const at = (m, sd, o) => { const i = T.idx(T.startS + m); return T.surface(T.query(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o, i, {})); };
+  // every point between the kerb's line and the barrier that lies 0.5 m inside an outline is sand, 0.5 m outside all of them is not
+  let n = 0, dif = 0;
+  for (const [a, b, side] of S) { const i0 = T.idx(T.startS + a - 10), m = Math.round((b - a + 20) / T.ds);
+    for (let k = 0; k <= m; k++) { const i = (i0 + k) % T.N, bar = (side > 0 ? T.br : T.bl)[i];
+      for (let o = T.w + T.curbW + 0.55; o <= bar - 0.55; o += 0.5) { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+        const c = [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([u, v]) => S.some(r => r[2] === side && inP(r[3], x + u, z + v))), all = c.every(Boolean); if (!all && c.some(Boolean)) continue;
+        n++; if ((T.surface(T.query(x, z, i, {})) === 3) !== all) dif++; } } }
+  const mid = [[430, -1], [600, -1], [1400, 1], [1980, -1], [2460, -1], [2960, 1], [3480, 1]].map(([m, sd]) => { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0]; return G[2 * i + 1] > G[2 * i] ? at(m, sd, (G[2 * i] + G[2 * i + 1]) / 2) : -1; });
+  const rob = [[430, -1], [1400, 1], [2460, -1]].map(([m, sd]) => at(m, sd, T.w + T.curbW - 0.2)), trava = [[1000, -1, 14], [1230, -1, 12], [2750, -1, 12], [3260, -1, 12], [660, 1, 12], [2870, 1, 12]].map(([m, sd, o]) => at(m, sd, o));
+  const flags = [0, 0]; for (let i = 0; i < T.N; i++) { flags[0] += T.gravL[i] ? 1 : 0; flags[1] += T.gravR[i] ? 1 : 0; }
+  check('sand: seven traps by their OSM outlines (def.sand), gravel (3) in each, within 0.5 m of the outlines (under 0.5 % of the points differ, at the pointed ends); not beside the kerb; the other wide verges mown grass (2); Core\'s flags as before',
+    S.length === 7 && mid.every(k => k === 3) && rob.every(k => k !== 3) && trava.every(k => k === 2) && n > 5000 && dif < n * 0.005 && def.runoffGrass === true && flags[0] === 643 && flags[1] === 275 && !def.recId,
+    `${S.length} traps; ${mid.join('')}; kerb ${rob.join('')}; grass ${trava.join('')}; ${dif} of ${n} points differ; flags ${flags.join(' / ')}`);
+  // out of the sand: standing almost still in the middle of each trap, turned away from the road; back to the road under its own power
+  const orig = Math.random;
+  try {
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 9, playerModel: C.MODELS[4], assist: 0, phys: 'cs', seed: 11, difficulty: 1, damage: 0 }), P = r.player; r.start();
+    let k = 0; const step = (st, thr, brk) => { Math.random = seeded(5000 + (++k)); P.digitalSteer = false; P.inSteer = st; P.inThr = thr; P.inBrk = brk; P.inHand = 0; r.step(DT); };
+    while (r.state !== 'race' && k < 2000) step(0, 0, 1);
+    const put = (x, z, h, v, i) => { P.place(x, z, h); P.q = T.query(x, z, i, {}); P.y = P.py = P.roadY = T.yAt(P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.w = 0; P.stuckT = P.wrongT = 0; };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => P.vx * Math.cos(P.h) + P.vz * Math.sin(P.h), rs = [];
+    for (const [m, sd] of [[430, -1], [600, -1], [1400, 1], [1980, -1], [2460, -1], [2960, 1], [3480, 1]]) { const i = T.idx(T.startS + m), G = T.sand[sd > 0 ? 1 : 0], o = (G[2 * i] + G[2 * i + 1]) / 2, x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      put(x, z, T.hd[i] + sd * 0.5, 2, i); const kod = T.surface(P.q); let t = 0;
+      while (t < 25 && Math.abs(P.q.d) > T.w - 1) { const la = T.idx(P.q.s + 25), h = Math.atan2(T.pz[la] - P.z, T.px[la] - P.x); step(Math.max(-1, Math.min(1, wrap(h - P.h) * 2.5)), V() < 12 ? 0.8 : 0, 0); t += DT; }
+      rs.push({ m, kod, t }); }
+    check('sand: from the middle of each trap a car drives itself back to the road (under 25 s)', rs.every(x => x.kod === 3 && x.t < 25), rs.map(x => `${x.m} m: ${x.kod}, ${x.t.toFixed(1)} s`).join('; '));
+  } finally { Math.random = orig; }
+}
+// 5z. the woods' floor (js/world-bikernieki.js bkFloor): its low plants only on the woods' land cover, past the barriers, clear of what is
+// built, laid after the buildings, without shadows; the lakes without the water picture (its bright swirls), the shore band with its own clock
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-bikernieki.js'), 'utf8').replace(/\/\/.*$/gm, '');
+  const f = src.slice(src.indexOf('function bkFloor('), src.indexOf('const LOT_NEAR'));
+  check('the woods\' floor: plants in the woods only, past the barriers, clear of the built, no shadow, after the buildings; the lakes and their shore plain dark water',
+    /near\.dd < 1\.8/.test(f) && /nrLC\(px, pz\) !== 1/.test(f) && /ex\(px, pz\)/.test(f) && !/castShadow/.test(f) && src.indexOf('bkFloor(o, st)') > src.indexOf('st.buildings++') && (src.match(/color: BK_LAKE, plain: true/g) || []).length === 2 && /asWater\(wm\.material\)/.test(src) && /asWater\(sm\.material\)/.test(src) && !/addShore/.test(src));
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
   try {
     const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, rain });
-    r.start(); const P = r.player; let t = 0, k = 0, resc = 0;
-    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
+    r.start(); const P = r.player; let t = 0, k = 0, resc = 0, st = 0, pesek = 0;
+    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } for (const c of r.cars) if (!c.finished) { st++; if (T.surface(c.q) === 3) pesek++; } }
     const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishTime - b.finishTime);
-    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc };
+    return { fin: fin.length, cars: r.cars.length, win: fin[0] && fin[0].finishTime, resc, st, pesek };
   } finally { Math.random = orig; }
 };
 {
   const d = race(0), w = race(1);
   check('race: 13 cars, 2 laps, all to the finish, no rescue; the winner in 2.5-5 min', d.fin === 13 && d.cars === 13 && !d.resc && d.win > 150 && d.win < 300, `${d.fin}/${d.cars}, winner ${d.win && d.win.toFixed(2)} s, ${d.resc} rescues`);
+  check('race, dry and in the rain: no car drives onto the sand (at most a slide: under 0.5 % of the steps)', d.pesek < d.st * 0.005 && w.pesek < w.st * 0.005, `${d.pesek} of ${d.st} steps dry, ${w.pesek} of ${w.st} in the rain`);
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
 }
 

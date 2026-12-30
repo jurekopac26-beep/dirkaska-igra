@@ -14,6 +14,7 @@
 //   node tests/traffic.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -51,7 +52,7 @@ const orig = Math.random;
 {
   Math.random = seeded(3);
   const d = new C.Race(T, opts({})), race = new C.Race(T, opts({ traffic: false, numAI: 12, playerGrid: 12 })), tt = new C.Race(T, opts({ tt: true })), demo = new C.Race(T, opts({ noPlayer: true }));
-  const circ = new C.Race(new C.Track(C.TRACKS.find(x => x.id === 'jezero')), opts({}));
+  const circ = new C.Race(new C.Track(C.TRACKS.find(x => x.id === PROGA)), opts({}));
   check('only in the duel on the open road: the player and one rival, the traffic and the people (race.tf); not in the race, the time trial, the demo, on a circuit',
     d.tf && d.cars.length === 2 && d.cars.filter(c => c.isPlayer).length === 1 && !race.tf && !tt.tf && !demo.tf && !circ.tf, `${d.cars.length} cars, ${d.tf ? d.tf.veh.length : 0} vehicles, ${d.tf ? d.tf.ped.length : 0} people`);
   const tf = d.tf, up = tf.veh.filter(v => v.dir > 0), dn = tf.veh.filter(v => v.dir < 0), kinds = [0, 1, 2, 3, 4].map(k => tf.veh.filter(v => v.kind === k).length);

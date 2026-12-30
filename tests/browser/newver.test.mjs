@@ -13,7 +13,7 @@ const srv = await serve();
 const browser = await launch();
 const PAGE = srv.base + '/index.html';
 try {
-  const open = (vp) => openGame(browser, PAGE, { intro: 2, quali: 0 }, vp, { menu: true });
+  const open = (vp) => openGame(browser, PAGE, { quali: 0 }, vp, { menu: true });
   const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   const box = (page, sel) => page.evaluate((sel) => { const b = document.getElementById('menu-host').shadowRoot.querySelector(sel); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.x, y: q.y, r: q.right, b: q.bottom, W: innerWidth, H: innerHeight, txt: b.textContent }; }, sel);
   const inside = (b) => !!b && b.x >= -0.5 && b.y >= -0.5 && b.r <= b.W + 0.5 && b.b <= b.H + 0.5;
@@ -151,11 +151,14 @@ try {
     T.check('a car into a plastic barrier at 12 m/s: the barrier slides away (metres) and turns; into a wooden fence at 8 m/s: it falls over', cr.plastic.moved > 2 && cr.plastic.tilt === 0 && cr.wood.tilt === 90 && cr.wood.moved > 0.5, JSON.stringify(cr));
     // the small circuit's infield as the user chose it in the pictures (js/nvpark.js, js/nvbase.js, js/nvedge.js): the park's three lanes, its
     // volcano (solid: a car driven at it stops at its foot) with the lava moving; the rescue base with its helicopter; the circuit's and the inner
-    // roads' edges (kerbs, lines, the dashed mouths of the lanes)
+    // roads' edges (kerbs, lines, the dashed mouths of the lanes). The car made whole first: the wall, the barrier and the fence above leave it bent,
+    // and how it is bent (Trki M3) moves its last knock on the volcano a few tenths of a second either way of the moment it is looked at; then it
+    // must stay where it stopped (after: its greatest speed in the next 2 s)
     const pk = await page.evaluate(() => { const H = window.__H3, B = NVPark.built, g = __game, P = g.race.player, V = NVPark.VC, a = 0.7, sx = V.x + Math.cos(a) * 45, sz = V.z + Math.sin(a) * 45, h = a + Math.PI;
-      P.place(sx, sz, h); P.vx = Math.cos(h) * 15; P.vz = Math.sin(h) * 15; P.y = P.py = P.roadY = H.ground(sx, sz); g.sim(4, false, 0, 1);
-      return { lanes: B && B.LP.length, volc: !!(B && B.volc), heli: !!(NVBase.built && NVBase.built.heli), solids: NVWalls.state().solids, edge: H.edgeD, stop: { d: +Math.hypot(P.x - V.x, P.z - V.z).toFixed(1), v: +Math.hypot(P.vx, P.vz).toFixed(1), y: +P.y.toFixed(2) } }; });
-    T.check('the infield: the park (three lanes, the volcano solid: a car driven at it at 15 m/s stops at its foot), the rescue base with its helicopter, the edges (kerbs, lines, dashed mouths)', pk.lanes === 3 && pk.volc && pk.heli && pk.solids > 20 && pk.stop.d > 17 && pk.stop.v < 1 && pk.stop.y < 1 && pk.edge && pk.edge.kerb > 100 && pk.edge.line > 100 && pk.edge.mouth > 100, JSON.stringify(pk));
+      g.race.repairCar(P); P.place(sx, sz, h); P.vx = Math.cos(h) * 15; P.vz = Math.sin(h) * 15; P.y = P.py = P.roadY = H.ground(sx, sz); g.sim(4, false, 0, 1);
+      const stop = { d: +Math.hypot(P.x - V.x, P.z - V.z).toFixed(1), v: +Math.hypot(P.vx, P.vz).toFixed(1), y: +P.y.toFixed(2), after: 0 }; for (let k = 0; k < 10; k++) { g.sim(0.2, false, 0, 1); stop.after = Math.max(stop.after, +Math.hypot(P.vx, P.vz).toFixed(1)); }
+      return { lanes: B && B.LP.length, volc: !!(B && B.volc), heli: !!(NVBase.built && NVBase.built.heli), solids: NVWalls.state().solids, edge: H.edgeD, stop }; });
+    T.check('the infield: the park (three lanes, the volcano solid: a car driven at it at 15 m/s stops at its foot and stays there), the rescue base with its helicopter, the edges (kerbs, lines, dashed mouths)', pk.lanes === 3 && pk.volc && pk.heli && pk.solids > 20 && pk.stop.d > 17 && pk.stop.v < 1 && pk.stop.after < 1 && pk.stop.y < 1 && pk.edge && pk.edge.kerb > 100 && pk.edge.line > 100 && pk.edge.mouth > 100, JSON.stringify(pk));
     // the big plaza's drift ring (the user, 30. 10.): its lawn a wide ring of asphalt on top of a small hill, banked inwards, the fountain the park's highest point
     const dr = await page.evaluate(() => { const H = window.__H3, [x, z] = NVPark.J.PL.F, h = NVPark.HILL.F, g = (r) => H.ground(x + r, z), T = __game.race.track, o = {}; T.bank2(x + (h.r0 + h.r1) / 2, z, o);
       const sf = T.surf2 ? [h.r0 + 1, (h.r0 + h.r1) / 2, h.r1 - 1].map(r => T.surf2(x + r, z, 0)) : []; let top = 0; for (let px = -20; px < 120; px += 4) for (let pz = -240; pz < 30; pz += 4) if (NVPark.inPark(px, pz) && Math.hypot(px - x, pz - z) > h.r0) top = Math.max(top, H.ground(px, pz));

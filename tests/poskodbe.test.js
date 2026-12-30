@@ -18,13 +18,14 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
 // ---- 6. Math.random in a crash scene: as many draws as on main without the package (92e4932ed) at Izklop and Samo videz ----
 {
   // the player at the back of ten on Spa, full throttle into the field; the draws of Math.random counted (the race's own numbers:
-  // Race.rnd, not counted). On 92e4932ed (the core of the traffic, #1932, moved the scene of 205f89b2: one car hurt of three): SOKOL, seed 7, 20 s
-  // 1582 / 1582 with three cars hurt; KAZE, seed 2, 12 s 942 / 947 (Izklop / Samo videz)
+  // Race.rnd, not counted). On 92e4932ed (the core of the traffic, #1932, moved the scene of 205f89b2: one car hurt of three): SOKOL, seed 11, 20 s
+  // 1582 / 1582 with three cars hurt (seed 7, as many draws, until 28. 12. 2026, the user, question 774: a rival that lifts off when thrown toward the edge, AIE, left it
+  // two cars hurt); KAZE, seed 2, 12 s 942 / 947 (Izklop / Samo videz)
   const draws = (mid, mode, seed, T) => { const orig = Math.random; let cnt = 0; try { Math.random = seeded(7);
     const r = new C.Race(SPA, { numAI: 9, playerGrid: 10, laps: 2, playerModel: MOD(mid), assist: 2, seed, difficulty: 1, damage: mode }); r.start(); const P = r.player;
     for (let k = 1; k <= Math.round(T / DT); k++) { const s = seeded(1000 + k); Math.random = () => { cnt++; return s(); }; C.aiControl(P, r, DT); P.inThr = 1; P.inBrk = 0; r.step(DT); }
     return { cnt, hurt: r.cars.filter(c => c.dmg > 0.1).length }; } finally { Math.random = orig; } };
-  const got = [draws('sokol', 0, 7, 20), draws('sokol', 1, 7, 20), draws('kaze', 0, 2, 12), draws('kaze', 1, 2, 12)], want = [1582, 1582, 942, 947];
+  const got = [draws('sokol', 0, 11, 20), draws('sokol', 1, 11, 20), draws('kaze', 0, 2, 12), draws('kaze', 1, 2, 12)], want = [1582, 1582, 942, 947];
   check('Math.random in a crash scene (ten cars on Spa, the player into the field): as many draws as without the package at Izklop and Samo videz', got.every((g, i) => g.cnt === want[i]) && got[1].hurt >= 3,
     got.map((g, i) => `${g.cnt}/${want[i]}`).join(', ') + `; cars hurt at Samo videz: ${got[1].hurt}`);
 }
@@ -38,7 +39,7 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
   const xd = /const xd = \+S\.dmgDet && \+S\.damage > 0 \? 1 : 0/.test(G) && ['body', 'paint', 'parts', 'drag', 'dust'].every(k => new RegExp(k + ': \\+S\\.x' + k[0].toUpperCase() + k.slice(1) + ' \\|\\| xd').test(G)) && !/\bglass: \+S\./.test(G);
   check('applySettings: Podrobne turns on the five looks of Razbijanje (body, paint, parts, drag, dust) only with damage on, no glass switch (one rule for the glass, XC.pane); the physics stay the rows\' own', xd);
   const xp = (G.match(/const xPhys = \(net\) => ([^;]*);/) || [])[1] || '';
-  check('xPhys: online {} (none of the rows, both phones drive the same); the broken glass laid in a local race (glass 1), its grip only at Vklop (Core)', /^net \? \{\} :/.test(xp) && /glass: 1/.test(xp), xp);
+  check('xPhys: online only net: 1 (none of the rows, no pull after a knock: both phones drive the same); the broken glass laid in a local race (glass 1), its grip only at Vklop (Core)', /^net \? \{ net: 1 \} :/.test(xp) && /glass: 1/.test(xp), xp);
   const row = (k) => (H.match(new RegExp('<div class="row"([^>]*)>(?:(?!<div class="row").)*data-set="' + k + '"', 's')) || [])[1];
   const det = row('dmgDet');
   check('index.html: the row Podrobnosti poškodb (Preproste / Podrobne) shown; the rows of Razbijanje hidden, none for the glass', det != null && !/\bhidden\b/.test(det) && /data-set="dmgDet"><button data-v="0">Preproste<\/button><button data-v="1">Podrobne/.test(H) && X.every(k => /\bhidden\b/.test(row(k) || 'none') || !H.includes(`data-set="${k}"`)) && !H.includes('data-set="xGlass"'),

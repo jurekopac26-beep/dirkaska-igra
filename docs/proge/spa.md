@@ -33,3 +33,39 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Tekmeci v novem pesku: 19 prerezov, 6 začetnih stanj, suho in dež (228 poskusov): 190 jih je prišlo nazaj na cesto samih (najdlje 5,8 s), 38 jih je po največ ~5 s rešila igra (stali so z nosom proti ograji), obtičal ni nobeden. Prejšnja točka velja za prejšnjo razporeditev.
   - Zidovi (odločitev uporabnika 23. 12.): šest zidov po OpenStreetMap (`barrier=wall`) pri 5335–5627 m desno, skupaj ~225 m, za ograjo; višina je ocena.
   - Brez vira odstranjeno (odločitev uporabnika 23. 12.): pokošeni pasovi, enaki šopi trave (`noTufts`, samo Spa) in reklamne table na ograjah in zidovih. Ostanejo table za zaviranje, imena ovinkov, table DRS, startni portal in video zasloni.
+- **Tretja faza** (24. 12. 2026, na to vejo prenesena 27. 12.; samo videz: os, višina in širina ceste, ograje, trki in vožnja so nespremenjeni). Cel krog pregledan po posnetkih na 50 m v obe smeri, mesta z napakami še v dežju in ponoči.
+  - Dodane so servisne ceste, ki so v OpenStreetMap, v igri pa so manjkale ali so se končale v travi (`yard`, skupaj ~1,14 km): levo 3326–4104 m (pot 175371369), desno 4770–4854 m (175398614), desno 4668–5156 m (175198402) in levo 2314–2519 m (1091939389). Ustja pri 2314, 2519, 3838, 4104 in 4710 m se zato ne končajo več v travi. Asfalt je domneva: OpenStreetMap podlage teh poti ne pove, narisane so kot druge servisne ceste ob progi.
+  - Trava ne prebada več servisnih cest in tlaka ob stavbah: tla ob stavbah (`okolica`) se ravnajo po narisanih tleh in gredo pod tlak. Poravnava mreže `okolica` z mrežo terena (`cfg.o`) je v skupni `js/world-stavbe.js` in tu ni prenesena; `js/world-spa.js` jo že poda. Z njo je bilo 24. 12. točk s travo nad tlakom 3, prej 728.
+  - Pod novo cesto pri 4964–5015 m so tla zglajena (`yardGladko`), prej so se videli temni trikotniki. Ostane tanek zelen rob pri ~4985 m.
+  - Zemlja nad podhodom, potok (prepust), grmi in korito se umaknejo servisnim cestam; potok ima v zavojih stalno širino, bela črta pomožnih boksov je brez lomov.
+  - Samo zapisano, ni spremenjeno: zid iz gum pri 6650–6700 m je valovit, ker sledi ograji trkov, v OpenStreetMap je raven ([slika](../slike/spa-faza-3/zid-gume-6640.webp)); ostalih ~7–8 km servisnih cest (obodna cesta za ograjo in odcepi) ni narisanih, zato se ustji pri 2600 ([slika](../slike/spa-faza-3/ustje-2600.webp)) in 4677 m desno končata v travi.
+  - Meritve: vožnja je do zadnje števke enaka kot pred spremembo (vseh 7 posnetkov simulacije in 5 dirk). Klicev risanja pri nizki podrobnosti največ 192 (z 101 avtom 225), pri visoki 302 (prej 304).
+- **Krog videza 1: obrobje ceste** (27. 12. 2026; samo videz v `js/world-spa.js`, os, višine, ograje in vožnja so nespremenjene):
+  - Jeklena ograja je iz dveh valovitih odbojnikov, eden nad drugim, z režo med njima in vidnimi stebrički; na 4 m je spoj z vijaki. Betonski zid ima stike na 4 m, sledi dežja in umazano peto. Profil in dolžina odbojnika sta splošna oblika cestnih odbojnikov, ne meritev te proge.
+  - Rob asfalta: ozek pas obrabljene, prašne zemlje spreminjajoče se širine ob cesti in za robniki, ob peti ograje daljša, temnejša trava. Pas je ocena brez fotografije, preveri ga krog 2.
+  - Robniki se na začetku in koncu dvignejo s ceste, barva je mestoma obrabljena. Narisani robovi peska so zglajeni (pesek, po katerem računa vožnja, je isti). Črta v pasu boksov teče gladko, pred garažami ni več krp trave.
+
+- **Krog videza 3: luč, sence in drobnarije** (27. 12. 2026; samo videz v `js/world-spa.js`, os, višine, ograje, pesek za vožnjo in vožnja so nespremenjeni; obraba, sledi in plošče so ocena brez fotografije, preveri jih krog 2):
+  - Asfaltne izletne cone: zeleni pas je barva na zrnu asfalta, mestoma obrabljena; vidni so vzdolžni stiki polaganja in posamezni pari sledi gum, ki zbledijo pred pregrado ali peskom. Konci con so zaobljeni, prej so bili ravno odrezani.
+  - Pesek: narisani konci pasov so zaobljeni, zrno je svetlejše in temnejše, proti ograji bolj prašno; betonski rob je iz ~6 m dolgih kosov različnih tonov. Pas, po katerem računa vožnja (`gravelStrips`), je isti, zato je na zadnjih ~9 m pasu narisan ožji.
+  - Plošča pred boksi je beton v poljih s stiki namesto enobarvne ploskve; v dežju ostane svetlejša od asfalta.
+  - Praprot ob gozdu je temnejša (prej živo rumeno zelena).
+- **Krog videza 4: značaj kraja** (27. 12. 2026; samo barva tal v `js/world-spa.js`, `P.colFn`; brez novih klicev in oglišč, os, višine, ograje in vožnja so nespremenjene). Kje je gozd, določa raba tal kot doslej; toni so ocena brez fotografije, preveri jih krog 2:
+  - Tla pod smrekami so rjava od iglic, pod bukvami svetlejša od listja, vmes je mah. Prej se je rjava množila z zeleno sliko trave in je bila videti kot travnik.
+  - Gozdni rob: pas višje, suhe trave in praproti med travnikom in drevesi; košeni pas za ograjo je pri gozdu manj izrazit.
+  - Travniki: seneni so bolj rumeni, vlažni temnejši.
+- **Krog videza 5: materiali od blizu** (27. 12. 2026; samo videz v `js/world-spa.js`; mere in lega robnikov, os, višine, ograje in vožnja so nespremenjene). Obraba in lubje so ocena brez fotografije, preveri jih krog 2:
+  - Robniki imajo svojo sliko (`spaRobnikTex`, 8 m z osmimi polji): ob cesti se kruši barva do betona, po dolžini so sledi gum, med polji stiki, ob travi umazanija. V dežju potemnijo kot cesta (`userData.wet`), malo bolj kot prej.
+  - Beli robni črti sta mestoma sivi, temnejši tam, kjer čez njiju teče idealna linija.
+  - Debla: podnebni množilnik listja je obarval tudi lubje (breze so bile rožnate, bukve vijolične); lubje zdaj ohrani svojo barvo. Breza ima temno, razpokano dnišče in temne pasove na belem deblu (na NIZKI do ~1 % več oglišč, klici enaki).
+- **Krog videza 7: zadnji pregled najšibkejših mest** (27. 12. 2026; `js/world-spa.js` in `js/tracks/spa.js`; os, višine, ograje in vožnja so nespremenjene):
+  - Ravne strehe (`krov`): kritina v pasovih po 2,4 m, vsak s svojim odtenkom, ob robu umazanija. Osnovna barva streh je ista kot prej. Strehe pomožnih boksov so po odločitvi uporabnika (682, 27. 12.) temno sive namesto svetlo sivih.
+  - Zidovi (`zidovi`): vrh teče gladko, prej je sledil stopnicam tal; ob tleh so temnejši, vsak kos ima svoj odtenek. Šest zidov z zemljevida je iz `yard` (vrsta 3) prestavljenih v `zidovi`, na istih mestih; `houseWays` je zato 31.
+  - Zeleni pas ob izletnih conah in prodišča se na koncih zožijo, prej so bili odrezani naravnost.
+- **Krog videza 8: deset najšibkejših mest iz kamere za avtom** (28. 12. 2026; samo videz v `js/world-spa.js`; os, višine, ograje, pesek za vožnjo in vožnja so nespremenjeni). Brez novih fotografij; toni in dolžine zaobljenih koncev so ocena:
+  - Robniki so spet jasno rdeči in beli. Skupni prehod tal (`js/world-prehod.js`) jih je imel za tla in jim zmešal barvi v rožnato; zdaj imajo `userData.robnik` (popravek vseh prog, #2413).
+  - Pesek v izletnih conah je poravnan drobljenec: brez puščavskih sipin (`userData.vzm`: sipin ni, pesek pa ostane tla pod kolesi), svetlo bež namesto rumen. Konci pasov in asfaltnih con so daljši in zaobljeni, brez konic, klinov in ravnih rezov (prej pri 1000, 2400, 3200, 4400, 4800, 5200 in 6000 m).
+  - Na cesti ni več temnih krp in razpok (`out.wearBare`, kot Lusail), ker je bil asfalt leta 2022 preplasten; med njimi je bila temna zaplata pri 500 m. Sled gume na idealni liniji ostane, v zavornih conah in ovinkih malo močnejša (`wearGum` 1,25, izbira po videzu).
+  - Zeleni pas ob cesti je obrabljena barva na asfaltu in ne več neonska.
+  - Zidovi ob tribunah imajo svetlejšo, malo širšo krono, temnejši strani in vidne stike na 3 m; prej so bili videti kot bež cev.
+  - Bukve in breze ob cesti imajo okroglejšo, členjeno krošnjo (80 ploskev, prej 20 na krpo) in manj rumeno barvo; rjave lise v travi so blažje.

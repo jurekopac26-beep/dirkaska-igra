@@ -73,12 +73,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.26, 0.45], x: [[-1.08, 0.0], [0.82, 1.88]] },
       nalepke: { side: [[-0.15, 0.75], [0.92, 1.52], [-1.6, -0.95]], y: [0.62, 0.84], hood: { x: [1.66, 1.86], z: [0.06, 0.4] }, roof: { x: [-1.0, -0.45] } },
       soncni_pas: { x: [0.015, 0.13], lift: 0.003, w: 0.6 }, zamasek: { x: -1.3, y: 0.8, z: 0.889, r: 0.045 }, celjusti: { r: [0.075, 0.14], a: [70, 125] },
-      filter_zraka: { x: 1.35, y: 0.53, z: -0.47 }, akumulator: { x: 1.3, y: 0.4, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.05 }, cip: { x: 0.6, y: 0.6, z: 0.15 },
+      filter_zraka: { x: 1.35, y: 0.53, z: -0.47 }, akumulator: { x: 1.3, y: 0.4, z: 0.517 }, turbo: { x: 1.75, y: 0.45, z: 0.05 }, cip: { x: 0.6, y: 0.6, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
+      budget: { inner: 1420 }, budgetHi: { inner: 1770 },   // (20 over every car's 1400 / 1750 for the rear doors' cards, the user's decision 24. 12.; the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
       body: {
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.17, 0.81, 0.27, 0.84, 0.74, 0.95, 0.01, 'b', 0.1],       // the tail's face (the end cap): the lamps, the plate in the bumper
@@ -321,7 +321,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const d of sides) { const s = d[0] === '-' ? -1 : 1;
               if (d.slice(-1) === 'x') K.rect(cx + s * sx / 2, cy + sy / 2, cz, sz, sy, col, od(d)); else K.rect(cx, cy + sy / 2, cz + s * sz / 2, sx, sy, col, od(d)); } };
           const up = (pts, col) => F(pts, col, [0, 1, 0], o);
-          K.deli('akumulator', () => { bx(1.3, 0.4, 0.52, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], ['x', '-x', '-z']);   // (the Visoki: its terminals and the live lead to the bulkhead)
+          K.deli('akumulator', () => { bx(1.3, 0.4, 0.517, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], ['x', '-x', '-z']);   // (the Visoki: its terminals and the live lead to the bulkhead)
             if (K.hi) { K.rect(1.24, 0.572, 0.52, 0.03, 0.03, RD, od('y')); K.rect(1.36, 0.572, 0.52, 0.03, 0.03, AL, od('y'));
               K.bar([1.24, 0.575, 0.52], [0.94, 0.705, 0.47], 0.009, RD, ob(3)); } });
           K.deli('filter_zraka', () => { K.cyl([1.35, 0.51, -0.47], [1.35, 0.69, -0.47], 0.085, HO, ob(4, { capA: null, capB: AL }));   // (the air filter's drum on the left head's cover, its duct to the intercooler's end)
@@ -451,8 +451,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the front doors' flat panels (each leaves with its door): the pocket, the red pull strap
           for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
             K.rect(0.3, 0.57, z, 0.94, 0.62, FL, oo); K.rect(0.42, 0.42, z - sd * 0.003, 0.42, 0.2, CF, oo); K.rect(0.02, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
-          // the rear doors' bare panels, the bulkhead behind the main hoop, the shelf under the rear glass
-          for (const sd of [-1, 1]) K.rect(-0.51, 0.57, sd * 0.8, 0.6, 0.62, FL, { dir: sd < 0 ? 'z' : '-z', inner: true });
+          // the rear doors' cards (the body's: these doors stay shut): the flat panel, a carbon plate low on it, the red pull strap; the
+          // bulkhead behind the main hoop, the shelf under the rear glass
+          for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true };
+            K.rect(-0.51, 0.57, z, 0.6, 0.62, FL, oo); K.rect(-0.5, 0.42, z - sd * 0.003, 0.4, 0.2, CF, oo); K.rect(-0.36, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
           K.rect(-1.3, 0.59, 0, 1.2, 0.68, SH, Object.assign({ dir: 'x' }, IN));
           F([[-1.3, 0.93, -0.76], [-1.3, 0.93, 0.76], [-1.62, 0.93, 0.74], [-1.62, 0.93, -0.74]], SH, UP, IN); }
         const CG = [0.78, 0.79, 0.82], cy = 1.3, xh = -0.75;

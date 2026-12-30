@@ -15,15 +15,15 @@ Cesta H-46 v soteski reke Vorotan (pokrajina Sjunik, jug Armenije), v pravem mer
 - **Imena v HUD** (po vrsti, 16): Grapi, Melišče, Gozd, Ruševine Cakuta, Jama pod mostom, Hudičev most · 1.016 m, Reka Vorotan, Topli izvir, Serpentina 3 · 1.042 m, Serpentina 7 · 1.135 m, Grapa, Studenec, Drevored, Serpentina 13 · 1.296 m, Zadnja serpentina · 1.379 m, Melišča. Serpentine na pravi cesti niso oštevilčene; igra jih šteje od dna soteske (Hudičev most) navzgor po vrsti ovinkov v `curves` (2616 je prva, 6482 zadnja, 16.). V angleščini prek `js/lang.js`.
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (vsakih 5 m, zglajena). Višine iz Copernicus DEM GLO-90 (GLO-30 za Armenijo ni javen; tla brez krošenj in stavb), profil zglajen; največji naklon 12,4 %. Prava cesta je ozka dvopasovnica, v igri 7,6 m.
 
-Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slog `KR.tatev`):
+Okolica (od 26. 12. 2026 lastni graditelj `buildTatev` v `js/world-tatev.js`, slog `KR.tatev` v isti datoteki; prej skupni graditelj kratkih prog v `js/world-kratke.js`; opis novega videza je v zadnjem razdelku):
 
-- **Soteska**: suha poletna trava slamnate barve, grmičevje in skupine listavcev na policah in ob potokih, sipari pod skalnimi stenami, skale in balvani (raba tal iz ESA WorldCover 2021 in OpenStreetMap, barve po rabi tal in naklonu).
-- **Cesta**: asfalt s črtkano belo sredinsko črto, nizki kamniti parapeti, kjer teren pada (rdeči in beli okoli serpentin), podporni zidovi pod zgornjimi kraki serpentin.
+- **Soteska**: suha poletna trava, grmičevje in listavci, sipari pod skalnimi stenami, skale in balvani v svetlem, toplo sivem kamnu. Barve tal so s satelita (Sentinel-2 L2A), gostota, višina in lega rastja po višinah krošenj (Meta/WRI), raba tal iz ESA WorldCover 2021 in OpenStreetMap.
+- **Cesta**: asfalt s črtkano belo sredinsko črto, nizki kamniti zidovi brez barve, kjer teren pada in okoli serpentin (prej tam rdeče-beli bloki), podporni zidovi pod zgornjimi kraki serpentin.
 - **Ob cesti**: ruševine nad sotesko (nizki podrti zidovi po tlorisu OSM), kavarna ob cesti, informacijska tabla (lega iz OpenStreetMap; generično, brez imen), redke hiše; nekaj gledalcev pri skalnem mostu.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~12 km naokoli (Copernicus DEM, mreža 300 m).
 - **Dirka**: portali z napisi v armenščini in angleščini (ՄԵԿՆԱՐԿ · START, ԱՎԱՐՏ · FINISH, ՏԱԹԵՎ · TATEV, ՈՐՈՏԱՆԻ ԿԻՐՃ · Հ-46), table krajev in opozorila (Tatev, Halidzor, Goris, Devil's Bridge, Vorotan, nevarni ovinki, vozi počasi, Հ-46); samo zemljepisna imena in splošne besede.
-- **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
-- **Približki**: drevesa, grmičevje in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; ruševine, kavarna in hiše so generični. Topla izvira sta majhni terasi ob vodi, skalni most ima ustji jame pod cesto; oboje je poenostavljeno.
+- **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, od 26. 12. 2026 tudi po satelitskih posnetkih Sentinel-2 in višinah krošenj Meta/WRI, brez Google Maps, Google Earth ali Street View.
+- **Približki**: drevesa in grmičevje so razporejeni po višinah krošenj s satelita in rabi tal, skale po rabi tal in naklonu, ne po izmerjenih legah posameznih dreves in skal; ruševine, kavarna in hiše so generični. Topla izvira sta majhni terasi ob vodi, skalni most ima ustji jame pod cesto; oboje je poenostavljeno.
 
 Podatke proge pripravita `tools/proga-podatki.py` (nastavitve v `tools/tatev/config.json`) in `tools/kratke/build.py` (`python3 -I tools/kratke/build.py tatev --osm <surovi OSM>`). Vire glej v `README.md` pod »Zasluge«. Test: `node tests/tatev.test.js`.
 
@@ -195,4 +195,106 @@ Veja `popravek/faza-3-najdbe-2312`. Os, širina, višine, rob trka in fizika vo�
 
 **Vprašanje za uporabnika**: parkirani avti na odprtem parkirišču (2530–2550 D). Zdaj jih ni. Jih vrnemo kot oviro s trkom, ali ostane parkirišče prazno?
 
+### Posodobitev proti resničnosti, 25. 12. 2026 (jure.kopac26)
+
+Veja `proge/tatev-posodobitev-2512` nad `main`. Trasa, širina, višine ceste, rob trka, snov ograj in fizika vožnje enake.
+
+- **Rob ceste**: rjavi pas in jarek ob asfaltu sta odstranjena, ob asfaltu je siv prod, ki se izgubi v travi (`gladekRob`, `pal.prod`).
+- **Vkopi med ključi**: gladki zidovi so zdaj groba skala do 0,8 m iz lica, konca se spustita v pobočje (`bank.skala`, `bank.konec`).
+- **Stene in izdanki**: stene soteske so razčlenjene v skalna rebra, na strmih pobočjih do 110 m od ceste so razpokani izdanki (`rocks.stene`, `rocks.izdanki`).
+- **Pobočja**: od ~30° naprej skozi travo gledata skala in grušč (`pal.skala`).
+- **Grape**: 9 grap iz OSM, do 5 m globoke, samo za pregrado (`gullies` v `js/tracks/tatev.js`).
+- **Rastje ob cesti**: šopi trave in grmi v gručah do ~8 m za pregrado (`obrob`).
+- **Ograje**: ali je na robu zid, se bere s terena brez grap in brez spuščenih koncev vkopov, zato `js/data/ograje.js` ostane enak.
+
+**Viri**: OpenStreetMap, © OpenStreetMap contributors, ODbL: grape 783549776, 783549777, 819730057, 819731986–819731989, 819731997, 819731998. Prosto licencirane fotografije (Wikimedia Commons) v tej seji niso bile dosegljive, zato barva skale ni preverjena po fotografiji.
+
+**Golden**: potreben (samo `golden.yml`): spremenjen je ves svet Tateva. Mapileng, druga proga istega graditelja, je enak referenci.
+
+**Zmogljivost** (844 × 390, šest mest kroga, največ): NIZKA 186 klicev in 596 tisoč oglišč (prej 178 / 516), VISOKA 299 in 809 tisoč (prej 300 / 705). Pod mejo ~300 / ~900 tisoč.
+
+**Slike**: veja `slike/tatev-2512`.
+
+**Vprašanje za uporabnika**: barva skale in moč proda ob asfaltu, slike `moznost-1` do `moznost-3` (izvedena je prva: topla skala, močan prod).
+
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 7,6 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+## Nov videz po virih, 26. 12. 2026 (partyslo, PR #2362)
+
+Veja `proge/tatev-videz-2512`, združena v vejo PR #2362. Trasa, širina, višine ceste, rob trka in fizika vožnje so enaki. Videz je uporabnik potrdil 26. 12. 2026, s kamnitim zidom namesto rdeče-belih blokov; s tem za gozd ne velja več odgovor 307 (»ostane kot zdaj«).
+
+- **Lastni graditelj**: `js/world-tatev.js` (`buildTatev`, slog `KR.tatev`); `KR.tatev` v `js/world-kratke.js` ni več v rabi. Podatki videza so v `def.videz` v `js/tracks/tatev.js`, za blokom, ki ga izpiše `tools/kratke/build.py`.
+- **Tla**: barva vsakega mesta s satelita, nova tekstura trave, proda in skale; goli pas ob cesti po satelitu (večinoma do 5 m od sredine ceste), drugje trava do asfalta.
+- **Skale, melišča, stene**: svetel, toplo siv kamen s satelita; vrhovi izdankov se iztečejo v travo.
+- **Rastje**: višine (večinoma 5–8 m, prej 7–14 m), gostota in lega po višinah krošenj: do 2400 m skoraj golo, ob reki pas dreves, od 5500 m do cilja strnjen gozd; suha trava, brez iglavcev.
+- **Hiše**: kamniti ali ometani zidovi, okna, vrata, nizke strehe iz sive pločevine; dve nadstropji samo na velikih tlorisih.
+- **Zidovi ob cesti**: kamnit zid brez barve na isti legi; table s puščicami so ostale.
+- **Hudičev most (2549 m)**: ustji v lehnjaku s temno odprtino, terase ob izvirih, reka teče do ustja, parkirišče brez temnih lis.
+- **Samostan v daljavi**: strehi stolpov sta zdaj narisani (prej je manjkal parameter).
+
+**Brez vira (ocena)**: videz posamezne hiše, vrsta kamna v soteski, videz zidov ob cesti in obcestni stebrički; pod mostom struga na narisanem pobočju pade za ~10 m, ker javni višinski model ozke soteske ne pokaže.
+
+**Viri**: Copernicus Sentinel-2 L2A, mediana sedmih jasnih posnetkov, julij in avgust 2023–2025 (vsebuje spremenjene podatke Copernicus Sentinel); višine krošenj Meta in WRI, 1 m, CC BY 4.0; © OpenStreetMap contributors, ODbL. Navedba: `docs/zasluge/tatev.md`.
+
+**Zmogljivost** (na sliko, po vsej progi, povprečno in največ): telefon NIZKA 156 klicev (195) in 455 tisoč oglišč (578), prej 151 (194) in 512 (622); VISOKA 214 (294) in 586 tisoč (786). Pod mejo ~300 / ~900 tisoč.
+
+**Golden**: osvežen 26. 12. 2026 (`golden.yml`); spremenjen je ves svet Tateva.
+
+## Hitrost, 29. 12. 2026 (K1166, biketraveler)
+
+Veja `proge/tatev-hitrost-2912`; samo `js/world-tatev.js`. Videz, trasa, višine, trkalni predmeti in fizika so enaki.
+
+- **Tla v dveh programih** (`tlaMat(true)`, `tlaRazdeli`): strmo skalo riše teksturo še od strani (dve branji več). Trikotniki, kjer skale ni ali ni strma, teh branj ne delajo več; slika je enaka, ker sta bili tam odveč. Ploščica z obojim je razrezana po robovih trikotnikov, razen če je položnih manj kot 12 odstotkov.
+- **Vrstni red**: tla se na SREDNJI in VISOKI narišejo za vsem, kar jih zakriva (na NIZKI to že dela skupna koda).
+- **Šopi trave**: vsaka ploskev ima štiri oglišča namesto šestih, skupine so manjše (48 m, prej 96 m), zato jih je zunaj pogleda narisanih manj.
+- **Poskušeno in opuščeno** (videz se spremeni ali ni hitreje): tla brez reliefa, ostrina teksture 1, vejitve v senčilniku, obrezane ploskve šopov, izpust daljnih šopov.
+
+**Meritve** (programsko risanje, isti stroj, samo za primerjavo; povprečje šestih mest, suho in dež):
+
+| | ms na sliko prej → potem | mediana parov | klici risanja | oglišča |
+|---|---|---|---|---|
+| NIZKA | 107,4 → 99,6 | −5,0 % (36 parov) | 91–120 → 97–129 | 289–523 → 269–505 tisoč |
+| SREDNJA | 248,0 → 181,8 | −28,2 % (36 parov) | 95–137 → 102–156 | 319–604 → 308–570 tisoč |
+| VISOKA (štiri mesta) | 249,1 → 178,6 | −25,4 % (16 parov) | 116–180 → 121–207 | 332–736 → 309–708 tisoč |
+
+Na NIZKI je pridobitev od mesta do mesta različna: na 2700 m nobene (40 parov, 0,1 %), na 5000 m −10,4 % (40 parov).
+
+## Drugi krog videza, 29. 12. 2026 (K1280)
+
+Veja `proge/tatev-videz2-2912`; samo `js/world-tatev.js`. Trasa, višine, trki in fizika se ne spremenijo. Slike (levo prej, desno potem; 1100, 5800, 6400, 6800 m): `docs/slike/tatev-videz2/suho.webp`, `docs/slike/tatev-videz2/dez.webp`.
+
+- **Gozd nad sotesko in ob serpentinah (4000–7000 m)**: zemljevid krošenj (Meta in WRI) kaže sklenjen gozd, narisan je bil redek. Dreves in grmov je zdaj več, v sklenjenem gozdu so krošnje širše (največ 1,5-krat), pod drevesi rastejo grmi. Odprta pobočja pri vasi ostanejo redka, ker je tako tudi na zemljevidu.
+- **Izdanki**: pokončne plošče na pobočju (300–2150 m) so zdaj nizke police, ki ležijo v pobočju.
+
+Pokritost s krošnjami v odstotkih (prej → potem / zemljevid), po oddaljenosti od ceste:
+
+| Odsek od | do 48 m | 48–110 m | 110–170 m |
+|---|---|---|---|
+| 4500 m | 10 → 17 / 46 | 12 → 28 / 46 | 13 → 39 / 51 |
+| 6000 m | 15 → 28 / 65 | 27 → 54 / 71 | 10 → 23 / 26 |
+| 6500 m | 12 → 22 / 54 | 23 → 56 / 84 | 17 → 43 / 80 |
+| 7000 m | 7 → 13 / 44 | 6 → 31 / 47 | 2 → 24 / 40 |
+
+(Pokritost je izmerjena pred popravkom K1292, spodaj; po njem ni izmerjena znova.)
+
+Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.js`), dlje gostoto omejuje meja oglišč.
+
+**Zmogljivost pred popravkom K1292** (za SREDNJO in VISOKO veljajo številke na koncu razdelka; `tests/browser/perf.test.mjs`, šest mest, povprečje in največ): NIZKA 142 klicev (210), nespremenjeno, oglišča 439 (595) → 444 (598) tisoč. S povečavo 1,4 (`--h0`): SREDNJA 198 klicev (313), nespremenjeno, oglišča 558 (713) → 632 (778) tisoč; VISOKA (izmerjeno znova pri pregledu K1284) 225 (349) → 232 (353) klicev, oglišča 576 (804) → 736 (876) tisoč. Največ klicev je bilo na SREDNJI in VISOKI nad 300 že prej.
+
+**Brez vira (ocena)**: oblika posameznega izdanka in vrsta grma. Primerjave s fotografijami ni bilo, ker zbirka prostih fotografij iz te seje ni dosegljiva.
+
+Čas na sliko na NIZKI (`tools/cas-slike.mjs`, programsko risanje, isti stroj, dva kroga): suho 104,4 in 100,8 → 98,0 in 105,8 ms, dež 105,0 in 100,3 → 103,6 in 105,3 ms; razlika je v šumu meritve.
+
+**Golden**: ni osvežen; `browser/world.test.mjs` na Tatevu zato javi spremenjen svet (na `main` je zelen). Spremenjeni so drevesa, izdanki, sence ob tleh in lege živali (razporejajo se po drevesih; število je enako). Po združitvi je potreben `golden.yml`.
+
+**Pregled K1284, 29. 12. 2026**: na VISOKI je prva različica presegla mejo oglišč (šest mest: 921 tisoč; vsakih 150 m po progi: 934 tisoč na 4050 m). Več kot 110 m od ceste je zato na VISOKI dreves manj, krošnje pa so širše (največ 1,7-krat): 876 in 855 tisoč, slika na 4200 in 6400 m se spremeni za največ 0,03 %. NIZKA in SREDNJA sta enaki. Večje skupine dreves bi prihranile le 1–2 klica, oglišč pa bi bilo do 1039 tisoč.
+
+**Popravek K1292 in pregled K1296, 29. 12. 2026**: šest mest ni zajelo najtežjega odseka (5600–6900 m), kjer je bilo na SREDNJI in VISOKI do 1,2 milijona oglišč. SREDNJA in VISOKA imata zato pod drevesi redkejše in širše grmovje, več kot 60 m od ceste redkejša in širša drevesa (največ 1,95- oziroma 2,45-krat), preprostejše krošnje od 28 oziroma 15 m za ograjo in grobo senco grmovja; VISOKA ima večje skupine rastlin. NIZKA je enaka. Neodvisna meritev pregleda: avto postavljen na vsakih 25 m (287 mest), 21 nasprotnikov v koloni pred njim, kamera za avtom, povečava 1,4, sence; `main` → prej (K1284) → zdaj:
+
+| Stopnja | oglišča povprečno (tisoč) | oglišča največ (tisoč) | klici povprečno | klici največ |
+|---|---|---|---|---|
+| NIZKA | 434 → 442 → 442 | 618 → 622 → 622 | 155 → 155 → 155 | 245 → 244 → 244 |
+| SREDNJA | 541 → 618 → 509 | 961 → 1198 → 897 | 202 → 202 → 204 | 329 → 329 → 328 |
+| VISOKA | 546 → 681 → 542 | 904 → 1208 → 840 | 221 → 227 → 213 | 382 → 381 → 355 |
+
+Nad 900 tisoč oglišč ni nobeno mesto. Na VISOKI je na 9 od 287 mest (4475–4550 in 6850–7025 m) klicev za 11–16 več kot na `main`, skupaj tam največ 207; oddaljenega gozda, ki jih povzroči, na `main` tam ni. Slike: `docs/slike/tatev-videz2-k1292/`.

@@ -66,7 +66,7 @@
   "plantO": {
    "borrow": "raw/geo/kinds-nring.json",
    "borrowKinds": [
-    60
+    26
    ],
    "tint": [
     0.82,
@@ -76,7 +76,8 @@
    "dens": 0.6,
    "inWorld": false
   },
-  "feather": 100
+  "ownFar": 560,
+  "feather": 60
  },
  "vrsic": {
   "edgeTint": true
@@ -196,5 +197,11 @@
   "ownFar": false
  },
  "portomoniz": {"sea": true},
- "lombok": {"sea": true}
+ "lombok": {"sea": true},
+ "pikesg": {"plantO": {"borrow": "raw/geo/kinds-nring.json", "borrowKinds": [26, 12], "tint": [0.92, 0.98, 0.95]}},
+ "zurich": {"sea": true, "seaHouses": false, "waterLC": 60, "ownFar": false},
+ "london": {"sea": true, "seaHouses": false, "waterLC": 60, "ownFar": false, "ownFarW": 3000, "roofs": true},
+ "rio": {"sea": true},
+ "dades": {"edgeTint": true},
+ "hafit": {"edgeTint": true}
 }

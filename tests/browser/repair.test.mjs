@@ -1,4 +1,4 @@
-// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Bakreni gozd (gozd: Core.wreckCar), then the
+// The pit stop's repair bit by bit (Render's repairStep, Core.REPAIR): a car wrecked on Pembrey (Core.wreckCar), then the
 // crew's repair stepped through by hand (c.pitState 'repair', pitT over pitDur, one frame at each step). The car's view goes back to the
 // car as new: the bodywork's points down to none off, the lost panels back one by one (some still off half-way), the panes' cracks off
 // early, the soot off with the bodywork, the lamps, a kit car's wheels with the crew's tyre men; the same view all through (nothing built
@@ -21,8 +21,11 @@ try {
   const ru = await page.evaluate(() => [Core.repairU({ pitState: 'stop', pitT: 1, pitDur: 2 }), Core.repairU({ pitState: 'repair', pitT: 1, pitDur: 2 }), Core.repairU({ pitState: 'repair', pitT: 3, pitDur: 2 }), Core.repairU({ pitState: 'done', pitT: 2, pitDur: 2 })]);
   T.check('Core.repairU: 0 outside a repair, pitT / pitDur (at most 1) in it', ru[0] === 0 && ru[1] === 0.5 && ru[2] === 1 && ru[3] === 0, JSON.stringify(ru));
   for (const id of ['raketa', 'kaze']) {
-    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
-    await startTrack(page, 'gozd');
+    // (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, S.wheelOver 0: since 13. 11. 2026 (paket-p K) the 11 older models are under the
+    // wheel rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns
+    // and is repaired in the pits is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
+    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
+    await startTrack(page, 'pembrey');
     const r = await page.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -49,7 +52,7 @@ try {
       g.resume();
       return { kit, wreck, steps: steps.map(q => JSON.parse(q)), after };
     }, US);
-    await page.evaluate((s) => { window.__game.S.car = s; }, S0);
+    await page.evaluate((s) => { const g = window.__game; g.S.car = s; g.S.wheelOver = 1; }, S0);
     const S = r.steps, at = (u) => S.find(q => q.u === u), name = id === 'raketa' ? 'RAKETA' : 'KAZE RS';
     console.log(`${name}: wreck ${JSON.stringify(r.wreck)}`);
     for (const q of S) console.log(`  u ${q.u}: ${JSON.stringify(q)}`);
@@ -74,7 +77,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, xBody: 1, xPaint: 1, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate((US) => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -100,18 +103,23 @@ try {
 
   // Nastavitve mid-repair (Render.setCrash: Detajli avtov with Podrobnosti poškodb, every race car's view built again): a car in the crew's
   // hands keeps its view, its repair goes on from where it was (the bodywork no further off, no panel back early), the player and three
-  // rivals at once (a rival built again is one mesh for a frame); the stop's end builds each afresh in the new mode
+  // rivals at once (a rival built again is one mesh for a frame); the stop's end builds each afresh in the new mode. Before it three other
+  // rivals struck right at their boxes, the crew at work in the very next frame: the first knocks of a pile-up wait their turn, one rival a
+  // frame, but not in the crew's hands (updateCars, xGo): the repair starts from all the damage
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, dmgDet: 1, carDet: 'normal' }, undefined, { seed: 777 });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate(() => {
       const g = window.__game, P = g.race.player, CS = [P].concat(g.race.cars.filter(c => !c.isPlayer).slice(0, 3)); g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
-      g.sim(1, true); for (const c of CS) Core.wreckCar(c); g.sim(0.5, true); for (let i = 0; i < 6; i++) fr();
+      const dOf = (v) => { const R = v.rep, a = v.body.geometry.attributes.position.array; let d = -1; if (R && R.P) { d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - R.P.p[i]); } return +d.toFixed(4); };
+      g.sim(1, true); fr(); const BS = g.race.cars.filter(c => !c.isPlayer).slice(3, 6); for (const c of BS) { Core.wreckCar(c); c.pitState = 'repair'; c.pitDur = 4; c.pitT = 0; } fr();
+      const box = BS.map(c => { const v = Render.viewOf(c); return { rep: !!v.rep, d: dOf(v), off: Object.keys(v.parts).filter(n => !v.parts[n].visible).length, wait: (c.dents ? c.dents.length : 0) + (v.dRe ? v.dRe.length : 0) }; });
+      for (const c of BS) { g.race.repairCar(c); c.pitState = 'done'; } fr(); for (const c of BS) c.pitState = null; fr();
+      for (const c of CS) Core.wreckCar(c); g.sim(0.5, true); for (let i = 0; i < 6; i++) fr();
       const V0 = CS.map(c => Render.viewOf(c)), I0 = Render.crashInfo(), other = CS.length, V8 = Render.viewOf(g.race.cars.filter(c => CS.indexOf(c) < 0)[0]);
-      const st = (tag) => JSON.stringify({ tag, cars: CS.map((c, k) => { const v = Render.viewOf(c), R = v.rep, a = v.body.geometry.attributes.position.array; let d = -1;
-        if (R && R.P) { d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - R.P.p[i]); }
-        return { same: v === V0[k], rep: !!R, d: +d.toFixed(4), off: Object.keys(v.parts).filter(n => !v.parts[n].visible).length, verts: a.length / 3, dRe: v.dRe ? v.dRe.length : 0 }; }) });
+      const st = (tag) => JSON.stringify({ tag, cars: CS.map((c, k) => { const v = Render.viewOf(c), a = v.body.geometry.attributes.position.array;
+        return { same: v === V0[k], rep: !!v.rep, d: dOf(v), off: Object.keys(v.parts).filter(n => !v.parts[n].visible).length, verts: a.length / 3, dRe: v.dRe ? v.dRe.length : 0 }; }) });
       for (const c of CS) { c.pitState = 'repair'; c.pitDur = 4; }
       const steps = [];
       for (const u of [0, 0.3]) { for (const c of CS) c.pitT = u * c.pitDur; fr(); steps.push(st('u ' + u)); }
@@ -122,10 +130,11 @@ try {
       for (const c of CS) { g.race.repairCar(c); c.pitState = 'done'; } fr(); for (const c of CS) c.pitState = null; fr();
       const I1 = Render.crashInfo(), after = CS.map((c, k) => { const v = Render.viewOf(c); return { fresh: v !== V0[k], rep: !!v.rep, dRe: v.dRe ? v.dRe.length : 0, verts: v.body.geometry.attributes.position.count, off: Object.keys(v.parts).filter(n => !v.parts[n].visible).length }; });
       g.resume();
-      return { was: I0.XC.detail, now: I1.XC.detail, n: other, free, steps: steps.map(q => JSON.parse(q)), after };
+      return { box, was: I0.XC.detail, now: I1.XC.detail, n: other, free, steps: steps.map(q => JSON.parse(q)), after };
     });
     await ctx.close();
     console.log(`Nastavitve mid-repair (${x.was} > ${x.now}, ${x.n} cars):`); for (const q of x.steps) console.log(`  ${q.tag}: ${JSON.stringify(q.cars)}`); console.log(`  after: ${JSON.stringify(x.after)}`);
+    T.check('Three rivals struck at their boxes, the crew at work in the next frame: none of the damage left waiting, each repaired from all of it', x.box.length === 3 && x.box.every(q => q.rep && q.d > 0 && q.off >= 2 && !q.wait), x.box.map(q => `${+q.rep} ${q.d}/${q.off} waiting ${q.wait}`).join(' | '));
     const at = (t) => x.steps.find(q => q.tag === t).cars, A = at('u 0.3'), sw = ['switched', 'switched, a frame', 'switched, two'].map(at);
     T.check('Nastavitve mid-repair: four cars wrecked and in the crew\'s hands, the detail switched, a car on the track built again at once', x.n === 4 && x.was !== x.now && x.free && A.every(q => q.rep && q.d > 0 && q.off >= 2), `${x.was} > ${x.now}, free ${x.free}, ` + A.map(q => `${q.d}/${q.off}`).join(' '));
     T.check('Nastavitve mid-repair: each keeps its view and its repair as they were (the same bodywork, the same panels off, no dents to take again)', sw.every(S => S.every((q, k) => q.same && q.rep && q.d === A[k].d && q.off === A[k].off && q.verts === A[k].verts && !q.dRe)), sw.map(S => S.map(q => `${+q.same}${+q.rep} ${q.d}/${q.off}`).join(', ')).join(' | '));
@@ -139,7 +148,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'kolibri'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'pembrey');
     const x = await pg.evaluate(() => {
       const g = window.__game, P = g.race.player; g.pause();
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {});
@@ -166,6 +175,47 @@ try {
     T.check('KOLIBRI in the game as it is: further blows to that side leave less glass in the frame', x.more.overlay && x.more.idx > 0 && x.more.st > x.first.st, `${x.first.st} < ${x.more.st}`);
     T.check('KOLIBRI in the game as it is: the repair puts the panes back (the overlay hidden half-way, a fresh whole view after)', !x.mid.overlay && !x.mid.cut && x.after.fresh && !x.after.overlay && !x.after.cut && !/1/.test(x.after.out), JSON.stringify([x.mid, x.after]));
     T.check('KOLIBRI in the game as it is: no page errors', !er.length, er.slice(0, 5).join(' | '));
+  }
+  // Nova's folded bonnet: the start number on it folds with the metal (a flat plate vanished under the folds), the crew lays both flat again, and
+  // the fresh car has the plate. Rays from above over the number's own picture: does the number or the bare metal come first?
+  {
+    const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal', dmgDet: 1, phys: 'nova' }, undefined, { seed: 777 });
+    await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'gad'); });
+    await startTrack(pg, 'gozd');
+    const x = await pg.evaluate(() => {
+      const g = window.__game, P = g.race.player; g.pause(); Core.TX.cv = 6;
+      const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {}), ray = new THREE.Raycaster(), up = new THREE.Vector3(), o = new THREE.Vector3();
+      const look = () => {
+        const v = Render.viewOf(P), D = v.dec, A = D.geometry.attributes, I = D.geometry.index, N = I ? I.count : A.position.count, U = A.uv.array, X = A.position.array, id = k => (I ? I.getX(k) : k); let n = 0, on = 0;
+        v.grp.updateMatrixWorld(true); up.set(0, 1, 0).transformDirection(v.grp.matrixWorld);
+        for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {   // (a point of the disc's picture, where it lies now, from a metre over it)
+          if (Math.hypot(i, j) > 4) continue; n++;
+          for (let k = 0; k < N; k += 3) {
+            const a = id(k), b = id(k + 1), c = id(k + 2), u = 0.5 + i * 0.1 - U[a * 2], w = 0.5 + j * 0.1 - U[a * 2 + 1], ub = U[b * 2] - U[a * 2], wb = U[b * 2 + 1] - U[a * 2 + 1], uc = U[c * 2] - U[a * 2], wc = U[c * 2 + 1] - U[a * 2 + 1], d = ub * wc - uc * wb, s = (u * wc - uc * w) / d, t = (ub * w - u * wb) / d;
+            if (!(s >= -1e-6 && t >= -1e-6 && s + t <= 1 + 1e-6)) continue;
+            const q = m => X[a * 3 + m] * (1 - s - t) + X[b * 3 + m] * s + X[c * 3 + m] * t; D.localToWorld(o.set(q(0), q(1), q(2))).addScaledVector(up, 1); ray.set(o, up.clone().negate());
+            const x = ray.intersectObject(D, false)[0], y = ray.intersectObject(v.body, false)[0]; if (x && (!y || x.distance < y.distance)) on++; break;
+          }
+        }
+        return { n, on, vis: D.visible, plate: D.geometry.type === 'PlaneGeometry', tris: N / 3 };
+      };
+      // (a real crash: a rival standing two metres in front of the nose, the car at 25 m/s; a frame after every step)
+      const Q = g.race.cars.find(c => c !== P), at = (c, x, z, v) => { const C = Math.cos(P.h), N = Math.sin(P.h); c.x = c.px = x; c.z = c.pz = z; c.h = c.ph = P.h; c.w = 0; c.vx = v * C; c.vz = v * N; c.locked = false; c.stuckT = 0; };
+      const hit = () => { const d = (P.m.len + Q.m.len) / 2 + 2; Q.phys = P.phys; at(P, P.x, P.z, 25); at(Q, P.x + d * Math.cos(P.h), P.z + d * Math.sin(P.h), 0); for (let i = 0; i < 40; i++) { g.sim(1 / 60, false, 0, 0, 0); fr(); } };
+      const again = () => { g.race.repairCar(P); P.pitState = 'done'; fr(); P.pitState = null; fr(); };
+      g.sim(1, true); fr();
+      const whole = look(); hit(); const bent = look(), mid = [];
+      P.pitState = 'repair'; P.pitDur = 4; for (const u of [0.1, 0.3, 0.5]) { P.pitT = u * P.pitDur; fr(); mid.push(look()); }
+      again(); const fresh = look();
+      P.phys = 'cs'; hit(); const cs = look(); again(); g.resume();
+      return { phys: g.S.phys, whole, bent, mid, fresh, cs };
+    });
+    await ctx.close();
+    console.log(`GAD (Nova, številka na zgubanem pokrovu): ${JSON.stringify(x)}`);
+    T.check('GAD in Nova: a crash into a standing car folds the bonnet and the number with it (seen from above all over its disc, a few dozen facets)', x.whole.plate && x.whole.on === x.whole.n && x.bent.vis && !x.bent.plate && x.bent.on >= 0.9 * x.bent.n && x.bent.tris < 200, JSON.stringify(x.bent));
+    T.check('GAD in Nova: the crew lays the number flat with the metal, the fresh car has the plate again', x.mid.every(q => q.vis && q.on >= 0.9 * q.n) && x.fresh.plate && x.fresh.vis && x.fresh.on === x.fresh.n, JSON.stringify([x.mid, x.fresh]));
+    T.check('GAD in Klasična: the number stays the flat plate', x.cs.plate, JSON.stringify(x.cs));
+    T.check('GAD: no page errors', !er.length, er.slice(0, 5).join(' | '));
   }
 } finally {
   await browser.close(); await srv.close();

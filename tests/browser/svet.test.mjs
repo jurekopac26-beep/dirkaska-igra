@@ -75,7 +75,7 @@ const trial = async (page) => {
 const until = async (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
 
 try {
-  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica', intro: 2 }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
+  const A = await openGame(browser, srv.base + '/index.html', { name: 'Lisica' }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
   const pa = A.page; await route(pa);
   pa.on('dialog', d => d.accept());
   await ready(pa);
@@ -84,7 +84,7 @@ try {
   for (let k = 0; k < n0; k++) { if (await pa.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pa, 'track:1'); }
   await click(pa, 'cam:4'); await pa.waitForTimeout(400);
 
-  // 1. no address: nothing of it
+  // 1. no address: nothing of it (the key is the track's recId: pikes2 since its height profile changed, js/tracks/pikes.js; lestvica.test.js and smoke.test.mjs expect it too)
   const d1 = await pa.evaluate(() => { const g = window.__game; return { on: g.svet.on, key: g.svet.key('pikes'), box: document.getElementById('set-svet').classList.contains('off'), board: !!document.getElementById('sv-box'), w: g.svet.world('pikes', 5) }; });
   const v1 = await view(pa);
   F.key = d1.key || '';
@@ -150,7 +150,7 @@ try {
   const v5 = await view(pa);
   T.check('5. the server down, the table kept: the kept rows, Lisica lit, "as of HH.MM"', v5.rows.length === 5 && v5.me >= 0 && /as of \d\d[.:]\d\d/.test(v5.line), J(v5));
   await pa.evaluate(() => { localStorage.removeItem(Svet.CACHE); });
-  const B = await openGame(browser, srv.base + '/index.html', { name: 'Megla', intro: 2 }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
+  const B = await openGame(browser, srv.base + '/index.html', { name: 'Megla' }, { width: 360, height: 640 }, { menu: true, context: { serviceWorkers: 'block' } });
   const pb = B.page; await route(pb); await ready(pb);
   await pb.evaluate((u) => { Svet.CFG.url = u; Svet.join(); }, URL0);
   await trial(pb);

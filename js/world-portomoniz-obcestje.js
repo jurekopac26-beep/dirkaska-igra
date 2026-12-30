@@ -15,8 +15,8 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, LK = API.PL_LOOK.portomoniz;
   if (!LK || typeof LK.extra !== 'function' || typeof LK.pre !== 'function') return;
-  const { box, cyl, ico, ouRod, caGround, rng, rpHash, vrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  const { GB, box, cyl, ico, ouRod, caGround, rng, rpHash, vrGritTex, vrNear } = API;
+  let T; API.sync.push(() => { ({ T } = API); LK.noCrag = null; });   // (noCrag: LK.pre sets it in each build; the last one holds that whole world)
 
   const SQUARE_B = false;   // (a) false: the basic set; (b) true: also the square's paving, the cobbled place and the steps (the user's choice, PR #962)
 
@@ -125,6 +125,12 @@
     return [L(T.px) + L(T.nx) * o, L(T.hy) + y, L(T.pz) + L(T.nz) * o]; };
   const inPoly = (Q, x, z) => { let c = false; for (let a = 0, b = Q.length - 2; a < Q.length; b = a, a += 2) {
     const za = Q[a + 1], zb = Q[b + 1]; if ((za > z) !== (zb > z) && x < (Q[b] - Q[a]) * (z - za) / (zb - za) + Q[a]) c = !c; } return c; };
+  // the sidewalks' samples: M[side][i] 1 asphalt, 2 concrete (LK.walks: also for the road's worn edge, which stops at a sidewalk's kerb)
+  const walks = LK.walks = () => { const M = [new Uint8Array(T.N), new Uint8Array(T.N)];
+    SIDE.forEach((Q, q) => { for (let k = 0; k + 3 < Q.length; k += 2) { const a = near(Q[k], Q[k + 1]), b = near(Q[k + 2], Q[k + 3]); if (!a || !b || a.sd !== b.sd) continue;
+      const m = M[a.sd > 0 ? 1 : 0]; for (let i = Math.min(a.i, b.i); i <= Math.max(a.i, b.i); i++) m[i] = q === CONCRETE ? 2 : 1; } });
+    for (const sd of [-1, 1]) { const m = M[sd > 0 ? 1 : 0]; for (let i = 0; i < T.N; i++) if (m[i] && Math.min(wAt(i) + WIDE, bar(i, sd) - 0.1) < wAt(i) + 0.6) m[i] = 0; }   // (no room for a sidewalk there)
+    return M; };
   LK.inLot = (x, z) => PARKS.some((Q) => [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([u, v]) => inPoly(Q, x + u, z + v)));   // (on a car park or right at its edge: no tree there)
   // the cells (1 m) of a polygon: those within the road's room (from the shoulder's strip out to its barrier) only where room is true
   const cells = (Q, room, fn) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -181,7 +187,7 @@
   const base = LK.extra;
   LK.extra = function (o) { const r = base.call(this, o); const mine = lay(o); if (o.out.portomoniz) o.out.portomoniz.roadside = mine; else o.out.portomonizRoadside = mine; return r; };
 
-  function lay({ scen, vergeAt }) {
+  function lay({ scen, vergeAt, root }) {
     const st = { zebras: 0, sidewalk: 0, bins: 0, bed: 0, views: 0, square: 0, cobbles: 0, steps: 0, lamps: 0, poles: 0, wires: 0, beds: 0, wall: 0, taps: 0, ways: 0, park: 0, pools: 0, charge: 0 }, R = rng(5310 + 977);
     const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
     const wall = (A, B, C, D, col, ins) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadO(A, B, C, D, col, ins);
@@ -193,9 +199,7 @@
 
     // the sidewalks: the samples each way's stretches cover, on their side; a kerb at the asphalt's edge (over the road's gravel strip: a town's
     // street has none), then the walk, its surface a little patchy
-    const M = [new Uint8Array(T.N), new Uint8Array(T.N)];
-    SIDE.forEach((Q, q) => { for (let k = 0; k + 3 < Q.length; k += 2) { const a = near(Q[k], Q[k + 1]), b = near(Q[k + 2], Q[k + 3]); if (!a || !b || a.sd !== b.sd) continue;
-      const m = M[a.sd > 0 ? 1 : 0]; for (let i = Math.min(a.i, b.i); i <= Math.max(a.i, b.i); i++) m[i] = q === CONCRETE ? 2 : 1; } });
+    const M = walks();
     const asph = [0.45, 0.45, 0.46], conc = [0.68, 0.67, 0.64];
     for (const sd of [-1, 1]) { const m = M[sd > 0 ? 1 : 0];
       for (let i = 0; i < T.N - 1; i++) { if (!m[i] || !m[i + 1]) continue; const w0 = wAt(i), w1 = wAt(i + 1);
@@ -296,19 +300,25 @@
     st.ways = Math.round(st.ways);
     // the car parks: asphalt in 1 m cells cut at the lot's outline and at the road's strip or sidewalk, so both edges run clean; where
     // the outline stands over the ground (the slope falls away under it) a low stone face closes it down into the ground
-    { const p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [], rim = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[2].toFixed(2);
+    // (a mesh of their own, one draw call: on the scenery's plain material the ground's relief drew big soft blots; here the grit's fine grain, a tile 2.4 m, no relief)
+    { const pg = new GB(true), pu = ([u, , v]) => [u / 2.4, v / 2.4], p3 = park3(); for (const Q of p3 ? [...PARKS, p3] : PARKS) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const q = [], rim = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[2].toFixed(2);
         for (let k = 0; k < Q.length; k += 2) { q.push([Q[k], Q[k + 1]]); x0 = Math.min(x0, Q[k]); x1 = Math.max(x1, Q[k]); z0 = Math.min(z0, Q[k + 1]); z1 = Math.max(z1, Q[k + 1]); }
         for (let x = Math.floor(x0); x < x1; x++) for (let z = Math.floor(z0); z < z1; z++) {
           let c = cut(cut(cut(cut(q, (p) => p[0] - x), (p) => x + 1 - p[0]), (p) => p[1] - z), (p) => z + 1 - p[1]); if (c.length < 3) continue;
           c = cut(c, past); if (c.length < 3) continue;
           let ar = 0; for (let a = 0; a < c.length; a++) { const b = c[(a + 1) % c.length]; ar += c[a][0] * b[1] - b[0] * c[a][1]; } if (Math.abs(ar) < 0.02) continue; if (ar < 0) c.reverse();
           const V = c.map(([u, v]) => [u, lotY(u, v), v]), ys = V.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) > 0.9) continue;
-          const k = 0.36 + 0.03 * rpHash(Math.floor(x / 3), Math.floor(z / 3) + 7), col = [k, k, k + 0.01]; for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.park++;
+          const k = 0.41 + 0.008 * rpHash(Math.floor(x / 3), Math.floor(z / 3) + 7), col = [k, k, k + 0.01]; for (let a = 1; a + 1 < V.length; a += 2) { const L = [V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)]]; pg.quadUp(...L, [col, col, col, col], L.map(pu)); } st.park++;
           V.forEach((A, a) => { const B = V[(a + 1) % V.length], ka = key(A), kb = key(B), e = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (ka !== kb) rim.set(e, rim.has(e) ? null : [A, B, V]); }); }
         for (const e of rim.values()) { if (!e) continue; const [A, B, V] = e, ga = topY(A[0], A[2]), gb = topY(B[0], B[2]); if (Math.max(A[1] - ga, B[1] - gb) < 0.12) continue;   // (an edge of one cell only: the outline)
           let cx = 0, cz = 0; for (const p of V) { cx += p[0] / V.length; cz += p[2] / V.length; }
           // (its foot well under the ground: the terrain's coarser mesh lay up to 0.24 m under a foot 0.6 m down; a paler stone, in the shade it read as black)
-          wall([A[0], Math.min(ga, caGround(A[0], A[2])) - 2.2, A[2]], [B[0], Math.min(gb, caGround(B[0], B[2])) - 2.2, B[2]], B, A, [0.72, 0.7, 0.66], [cx, A[1] - 1, cz]); } } }
+          wall([A[0], Math.min(ga, caGround(A[0], A[2])) - 2.2, A[2]], [B[0], Math.min(gb, caGround(B[0], B[2])) - 2.2, B[2]], B, A, [0.72, 0.7, 0.66], [cx, A[1] - 1, cz]); } }
+      if (!pg.empty) { const m = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true })); m.name = 'pmPark'; m.material.userData.vzm = true;
+        // (the grit is earth and moss: on the asphalt only its grain, grey, the blots halved)
+        m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec3 pmGw = vec3( 0.3, 0.59, 0.11 ); float pmGa = dot( texture2D( map, vUv ).rgb, pmGw ), pmGb = dot( texture2D( map, vUv, 5.0 ).rgb, pmGw ), pmGc = dot( texture2D( map, vUv, 12.0 ).rgb, pmGw );\ndiffuseColor.rgb *= pmGc * clamp( 1.0 + 0.8 * ( pmGa - pmGb ) / pmGb + 0.35 * ( pmGb - pmGc ) / pmGc, 0.55, 1.4 );'); };
+        m.material.customProgramCacheKey = () => 'pmPark-0';
+        m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); } }
     // the pools: a pale rim levelled on the ground, the water a little under it
     for (const [x, z, L, W, a, round] of POOLS) { const g = scen.get(x, z); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-L, -W], [L, -W], [L, W], [-L, W], [0, 0]]) { const y = caGround(x + u / 2, z + v / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const rim = [0.86, 0.85, 0.81], wat = [0.3, 0.66, 0.74];

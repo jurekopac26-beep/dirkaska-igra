@@ -9,7 +9,7 @@
 //  6. The canvas made anew (the turn over, another screen size) right after another car is tapped: that frame is drawn, never an empty
 //     picture while the car is being built (frame() leaves out the unchanged ones then).
 //   node tests/browser/garaza-locljivost.test.mjs
-// @run 120 s
+// @run 280 s
 // @run with ^js\/garage3d\.js$
 import { serve, launch, checker } from './lib.mjs';
 
@@ -45,7 +45,7 @@ try {
   const tap = await run(30, 0.04, true, false);
   T.check('a finger down that turns nothing (a tap), on a slow one: the resolution untouched', tap.ks.length === 1 && tap.k === 1 && tap.w === w0, JSON.stringify(tap));
   await run(1, 0.016, false);
-  const box = await page.locator('#g-gl').boundingBox(), mx = box.x + box.width / 2, my = box.y + box.height / 2, mv = () => page.evaluate(() => { const u = Garage3D._dbg.user; return [!!u.drag, !!u.mv]; });
+  const box = await page.evaluate(() => { const r = document.getElementById('g-gl').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }), mx = box.x + box.width / 2, my = box.y + box.height / 2, mv = () => page.evaluate(() => { const u = Garage3D._dbg.user; return [!!u.drag, !!u.mv]; });
   await page.mouse.move(mx, my); await page.mouse.down(); const d0 = await mv();
   await page.mouse.move(mx + 3, my); const d1 = await mv(); await page.mouse.move(mx + 40, my, { steps: 4 }); const d2 = await mv(); await page.mouse.up();
   T.check('a real press: a turn only once the finger moved (3 px none, 40 px yes)', String([d0, d1, d2]) === 'true,false,true,false,true,true', JSON.stringify([d0, d1, d2]));

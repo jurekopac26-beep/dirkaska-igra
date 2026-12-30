@@ -13,13 +13,13 @@ Tlakovana cesta EN1-SA-01 med Porto Novom in Ribeiro Grande na severovzhodu otok
 
 Okolica (gradi jo svoj graditelj `buildSantoAntao` v `js/world-santoantao.js`; teren s pomožnimi funkcijami Vršiča in Los Caracoles kot Dadès, zidovi med kraki kot na prelazih, `js/world-prelaz.js` ostane nespremenjen):
 
-- **Otok v pasatu**: svetlo popoldne, sonce z jugozahoda, nad morjem sivkasta meglica pasata. Travnata in grmovnata vulkanska pobočja v olivno zeleni in slamnati barvi, vmes rdečerjava prst; na strmih pobočjih pasovi temnega bazalta in rdečkastega tufa s travnatimi policami; v dolinah pasovi teras s polji, pešpoti po grebenu (raba tal iz ESA WorldCover 2021 in OpenStreetMap, barve po rabi tal in naklonu).
+- **Otok v pasatu**: svetlo popoldne, sonce z jugozahoda, nad morjem sivkasta meglica pasata. Travnata in grmovnata vulkanska pobočja v olivno zeleni in slamnati barvi, vmes toplo rdečerjava prst; na strmih pobočjih pasovi toplo sivega bazalta in rdečkastega tufa s travnatimi policami; v dolinah pasovi teras s polji, pešpoti po grebenu (raba tal iz ESA WorldCover 2021 in OpenStreetMap, barve po rabi tal in naklonu).
 - **Cesta**: vsa tlakovana s temnimi bazaltnimi kockami, ob robu pas večjih svetlih kamnov, brez črt (`setts`: oprijem in zvok kock po vsej dolžini). V dežju se kocke zmočijo in potemnijo kot asfalt.
 - **Stranske ceste** (Realizem E, `docs/realizem/paket-e.md`, »E, stranske ceste na progah skupine 569e«): v OpenStreetMap (prenos 17. 11. 2026) ni ceste za vozila, ki bi se do ~60 m od proge priključila nanjo (dve sta predaleč, tri so poti), zato jih proga nima; tlakovana cesta ostane brez črt.
 - **Zidovi in robovi**: nizki zidovi iz bazalta na robu, kjer teren pada, v serpentinah v blokih pobeljeni; kamniti podporni zidovi pod robom zgornjega kraka serpentin (kot na prelazih); beli smerni stebrički z rdečim vrhom, table s puščicami v serpentinah. Konci zidov se spustijo v tla (23. 12.). Na koncih treh podpornih zidov med kraki serpentin (~1148–1202 m desno, ~1460–1516 m in ~4458–4515 m levo) ni več stožca zemlje pred zidom, bledega trikotnika, luknje in odprto odrezanega zidu: lice zidu gre naprej, dokler se tla ne dvignejo do bankine (»Primerjava z resnico«).
-- **Bankina in zaplate (dodelava 23. 12., izbira uporabnika: bankina 1, zaplate na tlaku kot zdaj)**: med kockami in zidom je slamnata trava s šopi in drobnimi kamni do roba, brez ostrih svetlih trikotnikov ob robu; na asfaltu ni ničesar. Zaplate trave in prsti na pobočjih imajo mehak rob. Drevo iz OSM (n7157139317) stoji zunaj zidu. Zaplate na tlaku so nespremenjene. Pot OSM w649221182 je v igri že od prej (`def.paths`).
+- **Bankina in zaplate (dodelava 23. 12., izbira uporabnika: bankina 1, zaplate na tlaku kot zdaj)**: med kockami in zidom so slamnata trava, zaplate rdečerjave prsti, šopi in drobni kamni do roba, ob vznožju zidu mehka senca in prah, brez ostrih svetlih trikotnikov ob robu; na asfaltu ni ničesar. Zaplate trave in prsti na pobočjih imajo mehak rob. Drevo iz OSM (n7157139317) stoji zunaj zidu. Zaplate na tlaku so nespremenjene. Pot OSM w649221182 je v igri že od prej (`def.paths`).
 - **Sedlo Delgadim**: dve razgledišči, terasi ob cesti na obeh straneh grebena (lega iz OpenStreetMap) z zaobljenim zidom, pobeljenim po vrhu, in ljudmi; na prvi tabla s sliko pokrajine (brez besedila).
-- **Rastline in skale**: drevesa ob cesti (do 260 m) na resničnih legah in v resničnih višinah po modelu višine krošenj (celice 8 m, gostota po deležu krošenj v celici): najvišji evkalipti in ciprese, nižje večinoma akacije s ploščatimi krošnjami; kjer raba tal kaže drevesa, model pa samo rast pod 3 m, grmičevje. Grmičevje, agave in šopi trave razporejeni po rabi tal; skale iz temnega bazalta in redke iz tufa, skalni pomoli na strmih pobočjih, skalni obrisi in stene iz OpenStreetMap. Tla znotraj obrisov gole skale iz OpenStreetMap (šest obrisov, najbližji ~25 m od ceste) so temen bazalt s pasovi tufa in zaplatami trave, grmičevja je tam manj (21. 12.; prej so bila travnata).
+- **Rastline in skale**: drevesa ob cesti (do 260 m) na resničnih legah in v resničnih višinah po modelu višine krošenj (celice 8 m, gostota po deležu krošenj v celici): najvišji evkalipti in ciprese, nižje večinoma akacije s ploščatimi, rahlo pretrganimi krošnjami iz listov; kjer raba tal kaže drevesa, model pa samo rast pod 3 m, grmičevje. Grmičevje (nizki, listnati grmi, ne krogle), agave in šopi trave razporejeni po rabi tal; skale iz toplo sivega bazalta in redke iz tufa, skalni pomoli na strmih pobočjih, skalni obrisi in stene iz OpenStreetMap. Tla znotraj obrisov gole skale iz OpenStreetMap (šest obrisov, najbližji ~25 m od ceste) so temen bazalt s pasovi tufa in zaplatami trave, grmičevja je tam manj (21. 12.; prej so bila travnata).
 - **Hiše**: majhne hiše z ravnimi strehami, pastelne in sive, raztresene po pobočjih in v dolinah pod cesto (obrisi iz OpenStreetMap; generične, brez imen).
 - **Obzorje**: onstran pasu ob cesti pravi teren ~12 km naokoli (Copernicus DEM, mreža 300 m) in Atlantski ocean (skoraj pol daljnega pogleda je morje).
 - **Dirka**: start z lučmi pod portalom PARTIDA in bela hišica merilcev časa, modri portali kontrolnih točk z višino v rumenem, cilj CHEGADA s tablo RIBEIRA GRANDE, transparent SANTO ANTÃO · DELGADIM · EN1-SA-01 (samo zemljepisna imena in splošne besede), table krajev (Porto Novo, Corda, Ribeira Grande, Delgadim), MIRADOURO, CURVAS PERIGOSAS, DEVAGAR; malo gledalcev (redarji in redke mirne skupine ob startu, cilju, kontrolnih točkah, dveh serpentinah in na sedlu).
@@ -94,6 +94,116 @@ Predogled in zemljevid proge v meniju sta slikana pred novimi višinami.
 Ponoči ter v dežju (pokončno) sta pogledani samo mesti 1260 in 4720 m, brez napak. Ni preverjeno: ostala proga ponoči in v dežju; migotanje med vožnjo (posnetki so mirni).
 
 Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): 23. 12. 2026 izmerjeno v povprečju 165 klicev risanja in 482 tisoč oglišč, največ 196 klicev in 650 tisoč oglišč (pred dodelavo bankine 158 in 442 tisoč, največ 187 in 594 tisoč); po popravku koncev podpornih zidov 166 in 482 tisoč, največ 196 in 652 tisoč. Po izbirah 1 B, 2 B, 3 B 158 in 473 tisoč v povprečju (`tests/browser/perf.test.mjs`, v meji).
+
+## Videz, krog 3: svetloba, sence, drobni detajli (27. 12. 2026)
+
+Osnova je krog 2 (veja `proge/santoantao-videz2-2512`), prenesen na svež `main`. Spremenjena je samo datoteka `js/world-santoantao.js`; os, širine, višine, zidovi, trki in lege predmetov so enaki.
+
+- **Prst in skala**: prst, melišče in žlindra so bolj rdečerjavi, bazalt topleje siv, razpoke in vznožja temnejši. Pobočja niso več enobarvno olivna.
+- **Svetloba**: sončna stran je toplejša, senčna hladnejša. V barvah tal je zapečeno, koliko neba vidi vsaka točka, zato so grape mehko temnejše. Daljna pobočja (samo višje kakovosti) imajo mehko senco grebenov; ta je izračunana za dnevno sonce in se z uro ne premika.
+- **Rastje**: grmi so nizki, iz listov, prej krogle; krošnje akacij so pretrgane, prej gladke plošče. Število in lega dreves sta enaka (483 akacij ob cesti). Senco meče samo jedro grma.
+- **Ob zidovih**: ob vznožju mehka senca in prah, vrh zidu svetlejši.
+- **Viri**: isti kot v »Raziskava kraja«; novih ni. Primerjave s fotografijami z odprto licenco v tem krogu ni bilo (Wikimedia Commons je iz okolja nedosegljiv), zato so odtenki **ocena** po opisih kamnin in prsti, ne meritev.
+- **Hitrost na NIZKI**, isti računalnik, stoječ avto, mediana dveh izmenjav, prej → zdaj: 475 m 96 → 98 ms, 1205 m 108 → 110 ms, 3000 m 103 → 102 ms, 3640 m 108 → 106 ms (v šumu meritve); klici enaki (107–111), trikotnikov 2 % manj, geometrij 427 in tekstur 51 kot prej.
+- **Pogledano**: podnevi 475, 1205, 2530, 3000 in 3640 m; v dežju 475, 1205, 3000 in 3640 m; ob mraku 1205 in 3000 m; NIZKA 475 in 3000 m. V dežju je razlika majhna. Ni pogledano: ponoči in celotna proga.
+
+## Videz, krog 4: značaj kraja (28. 12. 2026)
+
+Osnova je krog 3 (`2c443bf77`). Spremenjeni sta `js/world-santoantao.js` in `js/tracks/santoantao.js` (samo novi podatki za risanje: `poti`, `potoki`, `njive`); os, širine, višine, zidovi, trki in lege predmetov so enaki.
+
+- **Terasasta polja v dolinah** (samo višje kakovosti): na daljnih pobočjih so njive zdaj narisane kot terase s kamnitimi zidki po plastnicah (zidek na 4 m višine, ocena), parcele v različnih zelenih in strniščnih odtenkih. Prej jih na daljnih pobočjih ni bilo. Lege: raba tal WorldCover in obrisi njiv OSM.
+- **Poti in struge** (samo višje kakovosti): 57 mulatjer, stez in cest ter 23 strug na resničnih legah iz OpenStreetMap. Najbolj se vidijo v prvih 300 m in pri 4800 m.
+- **Cvetna stebla furkrej** (vse kakovosti): približno petina agav, ki so več kot 11 m od osi, ima 4,5–7 m visoko razvejano cvetno steblo. Višina po virih o vrsti (do 7,5–8 m); delež cvetočih je ocena.
+- **Viri**: OpenStreetMap; terase s kamnitimi zidki na otoku: [UN News](https://news.un.org/en/story/2023/01/1132702); furkreja: na otoku raste v večjih sestojih ([članek »Cap Verde and its succulents«, 2015](https://cactus-aventures.com/Articles%20of%20interest/Other%20Succulents%20PDF's/Cap%20Verde%20and%20its%20succulents_Cact-Av%20ENG108-2015..pdf)), steblo do 7,5 m ([Wikipedia](https://www.wikipedia.org/wiki/Mauritius_Hemp)) oziroma do 8 m ([Kanarski register vrst](https://www3.gobiernodecanarias.org/aplicaciones/redexos/especies/130/pdf)). Viri so bili brani prek povzetkov iskanja, ker so strani iz okolja nedosegljive. Fotografij ni bilo.
+- **Ni dodano**: od vetra nagnjena drevesa (za ta otok ni najdenega vira); gostejši oblak na grebenu (izbira uporabnika, skupna datoteka).
+- **Hitrost na NIZKI**, isti računalnik, stoječ avto, mediana treh izmenjav, `main` → zdaj: 475 m 103 → 98 ms, 1205 m 109 → 112 ms, 3000 m 119 → 106 ms, 3640 m 118 → 111 ms; klici 120/115/109/111 → 111/108/107/108.
+- **Pogledano**: podnevi in v dežju 60, 150, 250, 4100 in 4800 m, podnevi še 1500, 2250, 3300 in 5000 m. V dežju je razlika majhna, daljna pobočja zakrije megla. Ni pogledano: mrak, noč in celotna proga.
+- **Še šibko**: velika daljna pobočja (1500–2250 in 4700–4800 m) so še vedno precej enolična.
+- **Orodje**: `poti`, `potoki` in `njive` so izpeljani iz OSM z enkratno skripto; `tools/santoantao/build.py` jih še ne zapisuje, zato jih je treba ob novem zagonu orodja ohraniti.
+
+## Videz, krog 5: materiali od blizu (28. 12. 2026)
+
+Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; podatki proge, trki in lege predmetov so enaki, oglišč in klicev risanja ni nič več.
+
+- **Tlakovci**: tri vrste bazalta (gost modrikasto siv, preperel rjavkast, malo rdečkaste žlindre z luknjicami), vrh vsakega kamna je iz dveh ploskev. Prej so bili skoraj enobarvni.
+- **Podporni zidovi in zidci**: kamni imajo nagnjene ploskve, svetlo sive in oker zaplate lišajev; pobeljeni zidci imajo sledi umazanije. Zidovi v senci so podnevi sivo rjavi, prej turkizni (dodana je topla svetloba, odbita od tal; v dežju je ni).
+- **Skale**: temne sledi vode in svetli lišaji na navpičnih ploskvah; na višjih kakovostih še drobno zrno do 45 m od kamere.
+- **Naravni rob ob cesti**: kjer ograje ni, jarka ob cesti ni več (`API.sled` z `main`); bankina se tam z neravno mejo prelije v pobočje. Prelivni del ima isto barvo, svetlost in delež skale kot pobočje. Prva različica (`dca81d39c`) je imela tam temen raven pas z ostrim robom (54 m pred startom, 1076 in 2196 m; pregled K979): faktor svetlosti 0,8 namesto 0,911, temna barva dna jarka in delež skale samo po naklonu, brez skale z zemljevida.
+- **Hitrost, SREDNJA in VISOKA**: podnevi sega polni izris tal do 18 m od kamere, do 26 m preide v preprostejšega. V dežju preide že pri 12 m, od 70 do 85 m ostanejo samo še toni; tudi bankina (od 18 m) in listje sta tam preprostejša, ker jih zakrivajo dežne črte in meglica. Tla se narišejo za cesto, rastje in robovi za tlemi, daljna pobočja zadnja. Na SREDNJI se lise na bankini in tlaku berejo iz manj slik kot na VISOKI (nekoliko drugačne lise, ista barva). Cena: pobočja nad ~30 m od kamere imajo manj oranžnih zaplat gole zemlje (najbolj pri 3640 m).
+- **Ocene, ne meritve**: deleži vrst bazalta, količina in barva lišajev, sledi vode, toplina odbite svetlobe. Fotografij ni bilo. Ni dodano: mah ali trava med tlakovci (ni najdenega vira).
+- **Čas sličice proti `main`** (`88f007878`; programski izris, »Grafika: Normalno«, stoječ avto, izmenični teki). Najprej cela proga na 100 m (51 mest, en tek), nato ponovitev mest, ki so bila tam nad +10 % (6 krogov; pred startom v dežju SREDNJA 16, s cenejšimi sencami 10). Raztros enega teka je tudi 20 %. Na pravi grafični kartici ali telefonu ni merjeno.
+
+| Nastavitev | Mediana proge, suho | Mediana proge, dež | 54 m pred startom, suho | 54 m pred startom, dež | 200 m, suho | 200 m, dež |
+|---|---|---|---|---|---|---|
+| NIZKA | −24 % | −26 % | pod +5 % (en tek) | pod +5 % (en tek) | pod +5 % (en tek) | pod +5 % (en tek) |
+| SREDNJA | −11 % | −9 % | 0 % | **+10 %** | +2 % | +2 % |
+| VISOKA | −12 % | −15 % | +5 % | +5 % | +2 % | +1 % |
+| SREDNJA, cenejše sence | −11 % | −14 % | 0 % | +4 % | +5 % | −10 % |
+
+  Vrednosti pri 54 in 200 m so mediane; pri šestih krogih se med ponovitvami razlikujejo za do 8 odstotnih točk. Najdražje mesto je 54 m pred startom v dežju. Največ klicev risanja in tisoč oglišč: NIZKA 161 in 605, SREDNJA 244 in 897, VISOKA 282 in 1081 (`main` 172 in 695, 250 in 1030, 320 in 1259).
+
+- **Pogledano**: podnevi 100, 1300, 3000 in 3640 m, v dežju 54 m pred startom ter 100, 1300, 3640 in 4100 m, na NIZKI podnevi 100 in 4100 m. Po popravku pasu: 54 m pred startom, 1076 in 2196 m na vseh treh ravneh, suho in dež, ter cela proga na SREDNJI podnevi na 100 m in v dežju na 200 m (0–4900 m): pasu ni. Ni pogledano: mrak in noč.
+- **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
+
+## Videz, krog 7: deset najšibkejših mest (29. 12. 2026)
+
+Osnova je krog 6 (`94e161b7f`). Spremenjen je `js/world-santoantao.js`; trasa, višine, trki in lege predmetov so enaki, klicev risanja in oglišč ni nič več.
+
+1. **Mrak (3640 m, 54 m pred startom)**: tlak in senca sta bila močno modra. Ob nizkem soncu osvetljuje senco sij polovice neba, ne samo modrina nad glavo: sivi tlakovci ostanejo sivi.
+2. **NIZKA, daljna pobočja (3000 m, 2530 m)**: bila so gladka, bledo zelena, s stopničastim robom. Zdaj imajo lise trave in zemlje ter temnejšo skalo na strminah (eno branje slike na točko).
+3. **NIZKA, megla (1205 m, 2530 m suho; 1205–4100 m dež)**: bližnji teren je bil pri ~200 m povsem bel, pobočja za njim pa temna z ostrim robom. Zdaj imata oba isto meglico, kot na SREDNJI in VISOKI. Višine terena niso spremenjene.
+4. **Zima**: tla, bankina in daljna pobočja so bila delno bela, delno poletna. Zdaj je sneg ena odeja, na strminah gleda skala, cesta je splužena z neravnim robom. **Na otoku v resnici ne sneži**; sneg je samo posledica izbire letnega časa v meniju. Ali naj proga zime ne ponudi, je odločitev uporabnika (`docs/tropi-brez-zime.md`).
+5. **Slamnate lise na bankini (2530, 3640, 3900 m)**: rumeni otoki trave so bližje barvi okolice.
+6. **Krpe asfalta na tlaku (1076, 1300, 2530, 3640, 3900 m)**: ravni sivi pravokotniki in zalite razpoke na ročno položenem tlaku ne sodijo. **Ostanejo**: odstranitev (`out.wearBare = () => true`) je preizkušena in dobra na pogled, zahteva pa še vnos proge v seznam `NO_WEAR` (`tests/browser/gfx.test.mjs`) in novo referenco sveta, torej skupne datoteke.
+7. **Vijuge na pobočjih (3640 m)**: ozke temne črte jarkov so širše, mehkejše in pretrgane.
+8. **Podporni zid (1300, 4700 m)**: kamni so različno veliki, prej skoraj enaki.
+9. **Grmi v jarkih**: manj zgoščeni v črte.
+10. **Dokument**: vrnjene so tri manjkajoče slike (`faza3-2312`, `vprasanje-3640-2312`, `zid-3640-pred-po`) iz stare veje.
+
+Viri: brez novih; barve in velikosti kamnov ter meglica so ocene, ne meritve. **Še šibko**: oranžne črte na policah pri 3640 m; svetle sence snega na NIZKI so precej modre; rob splužene ceste je nekoliko pravilen.
+
+**Čas sličice** proti osnovi `94e161b7f` (programski izris, stoječ avto; vsak zagon v svežem brskalniku, 6 parov, vrstni red strani se menja; povprečje zagonov ± standardna napaka). Osnova proti osnovi pri 200 m: −0,2 ± 1,6 %.
+
+| Raven | Vreme | Mesto | Zagonov | Razlika |
+|---|---|---|---|---|
+| NIZKA | suho | 200 m | 10 | +7,8 ± 1,1 % |
+| NIZKA | suho | 4100 m | 6 | +5,7 ± 2,6 % |
+| NIZKA | dež | −54 m | 6 | +5,2 ± 4,2 % |
+| NIZKA | zima | −54 m | 10 | +4,5 ± 1,8 % |
+| SREDNJA | suho | 4100 m | 6 | +2,6 ± 1,8 % |
+| SREDNJA | dež | −54 m | 6 | +0,1 ± 0,7 % |
+| VISOKA | suho | 3640 m | 6 | −1,1 ± 1,4 % |
+
+Pri 200 m na NIZKI stanejo skoraj vse daljna pobočja (brez njih +3 %). Na pravi grafični kartici ali telefonu ni merjeno.
+
+## Popravek: branje slik v pogojih (29. 12. 2026)
+
+Osnova je sveženj 11 (`5ae43fed5`). Spremenjen je samo `js/world-santoantao.js`, videz naj bi ostal enak. Slika, prebrana v pogoju, ki ne velja za vse štiri točke bloka, ima lahko ob robu pogoja napačno raven podrobnosti.
+
+- **Drobno zrno skal** (SREDNJA in VISOKA): koraki do sosednjih točk se izračunajo pred pogojem (`textureGrad`; WebGL 1 bere kot prej).
+- **Pobočja** (SREDNJA in VISOKA) in **bankina v dežju** (VISOKA, meja 18 m): sliki se na prehodu prekrivata, zato rob pogoja nikoli ne pade tja, kjer se slika vidi v celoti.
+- **Ostaja**: trde menjave smeri slike (bankina na NIZKI, strma daljna pobočja), kjer je rob že v sami sliki; popravek bi NIZKO upočasnil, ta pa nima rezerve.
+
+## Tretja faza (23. 12. 2026)
+
+Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).
+
+![Prej in potem pri 1300, 3200 in 4700 m](../slike/santoantao/faza3-2312.webp)
+
+1. **Teren je bil zamaknjen za 10 m proti zahodu in severu** (pol celice mreže): `tools/santoantao/build.py` je računal višine v sredini celic, igra pa jih bere v ogliščih. Vir: Copernicus DEM GLO-30, primerjava v 662 točkah ob cesti: standardni odklon razlike prej 12,0 m, zdaj 1,6 m, zamik 0. Popravljena sta izhodišče `dem` v `js/tracks/santoantao.js` in orodje.
+   - Posledica: narisani zid stoji tam, kjer teren ob cesti res pada. Nov je levo pri 455–461, 1295–1325, 2443–2469, 2955, 3139–3259, 3321–3361, 3763–3811, 3943–3971 in 4027–4057 m; ni ga več levo pri 4387–4413 ter desno pri 943–945 in 4645–4683 m. Črta za trke je enaka, spremenili pa so se prevrnljivi smerni stebrički (4 kg), ki stojijo samo tam, kjer ni zidu: devet jih levo ni več (1295, 2445, 3145, 3195, 3245, 3345, 3795, 3945, 4045 m), trije so novi (levo 4395 m, desno 945 in 4645 m); skupaj 71, prej 77. Skale in grmičevje so drugje razporejeni.
+2. **Podporni zidovi**: kamen je bil po višini raztegnjen v navpične črte (kot deske); zdaj je enako velik v obe smeri (1290–1350, 1650–1660, 4650–4750 m).
+3. **Temni pasovi na pobočjih**: samodejna senca ob vznožju predmetov se je risala tudi po strmih delih terena (61 pasov, zdaj 0).
+
+Pogledano in ni napaka: tabla in terasi razgledišč stojijo na tleh; v OSM (prenos 23. 12. 2026) do 150 m ni stavb, do 300 m ne vpisanih zidov.
+
+**Konec zidu pri ~3640 m levo** (tik pred 4. serpentino): zid na podpornem zidu se je obrnil sam vase in se s kavljem pogreznil v bankino. **Odločeno 24. 12. 2026: B**, sklenjen zid v gladkem loku okoli notranjosti. V `def.walls` sta dva nova vnosa (3632–3678 m levo 2,0 m od roba ceste, vrh loka 3656–3660 m 2,5 m; prehod 36 in 8 m). Številke so **ocena** po izbrani sliki, ne meritev v naravi.
+   - Premakne se tudi mesto trka: prej je bila črta 5,2–10,5 m od roba, zdaj 2,0–3,1 m (3624–3686 m). Izmerjeno: narisani zid stoji na vseh 19 preverjenih mestih (3620–3692 m) 0,15 m za črto trka, kot drugod na progi; avto, potisnjen v zid na 8 mestih, se ustavi ob novi črti. Vseh sedem simuliranih scenarijev (`tests/lib/sim.js`) je enakih kot prej. Celoten premik s prehodoma: 3598–3712 m, trčna črta s 15 na 6,5 m od osi. Razlog je odločitev O-23-46 (`santoantao-zid-3640` = B), commit 8b8f91fa; vira za lego zidu v naravi ni (v OpenStreetMap ga ni).
+   - Slika prej in zdaj: `docs/slike/santoantao/zid-3640-pred-po.webp`. Spodaj je stanje pred popravkom.
+
+![Konec zidu pri 3640 m](../slike/santoantao/vprasanje-3640-2312.webp)
+
+Ni preverjeno: ostala proga ponoči in v dežju; migotanje med vožnjo; stopničasti obrisi daljnega terena (~2300–3250 m). Obremenitev telefona: 146 klicev in 463 tisoč oglišč v povprečju, največ 161 in 603 tisoč (`tests/browser/perf.test.mjs`, v meji).
 
 Podatke proge pripravijo orodja `tools/proga-podatki.py` (nastavitve v `tools/santoantao/config.json`), `tools/santoantao/build.py` (`python3 -I tools/santoantao/build.py`: podatkovni blok in višine `SANTOANTAO_H` v `js/tracks/santoantao.js`; `--png` načrt in profil) in za drevesa ob cesti `tools/santoantao/krosnje.py` (`python3 -I tools/santoantao/krosnje.py`: `krosnje.png` in blok krošenj `ch` v `js/tracks/santoantao.js`; `--zapisi` samo blok). Vire glej v `README.md` pod »Zasluge«.
 

@@ -9,8 +9,8 @@ const srv = await serve();
 const browser = await launch();
 const PAGE = srv.base + '/index.html';
 try {
-  // (the menu's page of the game: the intro and the qualifying off, the sound off, the menu on)
-  const open = (settings, vp, opts) => openGame(browser, PAGE, Object.assign({ intro: 2, quali: 0 }, settings), vp || { width: 412, height: 915 }, Object.assign({ menu: true }, opts));
+  // (the menu's page of the game: the qualifying off, the sound off, the menu on)
+  const open = (settings, vp, opts) => openGame(browser, PAGE, Object.assign({ quali: 0 }, settings), vp || { width: 412, height: 915 }, Object.assign({ menu: true }, opts));
   const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   // (the menu lives in a shadow root: `root` in the code run in the page)
   const SH = 'const root = document.getElementById("menu-host").shadowRoot;';

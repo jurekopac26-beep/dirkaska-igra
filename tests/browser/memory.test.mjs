@@ -3,7 +3,7 @@
 // textures, shader programs or JavaScript memory behind. Round 1 warms up (caches fill, first shaders compile); from round 2 to the
 // last the counts must stay flat.
 // Every measurement is taken in the same state, so it does not depend on what happened to be on screen before: a fresh
-// race on jezero at the start lights (no contacts yet), the game paused, and one frame drawn with frustum culling off (and every
+// race on the test circuit at the start lights (no contacts yet), the game paused, and one frame drawn with frustum culling off (and every
 // car in the scene: Render's carCull off), so every visible object is on the GPU; then garbage collection.
 //   node tests/browser/memory.test.mjs            (MEM_ROUNDS=4 for more rounds) every third track of the first half (the half: every
 //                                                 other one from the first) with the crash, the wrecks and the car menu
@@ -12,7 +12,7 @@
 //                                                 part within GitHub's time limit, over 2 h with every track in one (tests/run.js SECS)
 //   MEM_PROG=8 (tests/run.js, GitHub's quick round)    only 8 tracks of the part, spread evenly over it
 //   MEM_DEL=vse node tests/browser/memory.test.mjs  every track in one go (PROGE: all its tracks in the first part, the second has none)
-import { serve, launch, openGame, startTrack, trackIds, simulate, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, trackIds, simulate, checker, PROGA } from './lib.mjs';
 
 const T = checker('memory');
 const DEL = process.env.MEM_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = ['2', '4', '5'].includes(DEL);   // (DRUGI: a part without the crash and the wrecks)
@@ -24,7 +24,7 @@ try {
   const all = await trackIds(page), del = DEL === 'vse' || PROGE ? all : all.filter((_, i) => DEL === '2' ? i % 2 === 1 : i % 6 === ({ 4: 2, 5: 4 }[DEL] || 0));   // (this part's: 2 the odd ones, 1, 4 and 5 every third even one each)
   const MP = PROGE ? 0 : +process.env.MEM_PROG || 0, ids = MP > 0 && MP < del.length ? Array.from({ length: MP }, (_, i) => del[Math.floor(i * del.length / MP)]) : del;
   const measure = async () => {
-    await startTrack(page, 'jezero'); await simulate(page, 2);
+    await startTrack(page, PROGA); await simulate(page, 2);
     return page.evaluate(async () => {
       const g = window.__game; g.pause();
       Render.setDebug({ allCars: true }); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });   // (every car in the scene, one out of the view too: Render's carCull off)
@@ -36,7 +36,7 @@ try {
       return { geometries: inf.memory.geometries, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0 };
     });
   };
-  // Bakreni gozd: at racing speed full throttle and full left lock for 2.5 s (damage, loose panels on the track), then on
+  // Pembrey: at racing speed full throttle and full left lock for 2.5 s (damage, loose panels on the track), then on
   // autopilot into the pits (rescued when stuck, like a player pressing the button) until the car is repaired: the
   // renderer swaps in a fresh car while the panels still lie on the track; the next race start frees them.
   // Every round the same crash: the race started anew with Math.random from a fixed seed, paused in the same step (before its first frame)
@@ -48,7 +48,7 @@ try {
   // ~100 knocks (Core's HITS), so a few seconds of it do ~10 % damage and no panel comes off; without a loose panel there is nothing
   // here to leak. The durability itself: the core's tests. Off again before the drive to the pits
   const crashAndRepair = async () => {
-    await startTrack(page, 'gozd');
+    await startTrack(page, 'pembrey');
     return page.evaluate(async () => {
       const g = window.__game, rnd = Math.random; let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       g.onAction('restart'); g.pause();
@@ -68,15 +68,18 @@ try {
     });
   };
   // a registered vehicle (RAKETA: the render kit) and one of the 11 (KAZE RS: its stock body and panels) wrecked and repaired where they
-  // stand on Bakreni gozd, three times over each: Core.wreckCar (the kit's parts' copies, its pieces thrown and drawn, the wheels off, the
+  // stand on Pembrey, three times over each: Core.wreckCar (the kit's parts' copies, its pieces thrown and drawn, the wheels off, the
   // body sagged; the fire, the soot, the cracked panes, the stock panels' own charred copies of their materials), Race.repairCar (the car
   // built afresh while its pieces lie on the road); RAKETA's third wreck pushes the first one's pieces out (the cap of 40): freed with
   // nothing a car still draws; the next race the rest. Its broken panes: since #1932 a kit car's are cut out of the body, what
   // is left of them drawn in a mesh and a picture of its own (Render's XC.pane, v.xtO; holes: the wrecks with one); one of the 11's keep
   // the crack decals (cracks: v.crack). clean: the repairs after which the car has neither
+  // (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, S.wheelOver 0: since 13. 11. 2026 (paket-p K) the 11 older models are under the wheel
+  // rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns and is
+  // repaired where it stands is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
   const kitWreck = async (id) => {
-    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
-    await startTrack(page, 'gozd');
+    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
+    await startTrack(page, 'pembrey');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
       g.sim(1, true); let pieces = 0, dead = 0, fire = 0, cracks = 0, sooted = 0, holes = 0, clean = 0;
@@ -91,7 +94,7 @@ try {
       dead = 3 * Object.keys(Core.partsOf(P.m)).length - g.race.debris.length; g.resume(); await raf();
       return { pieces, dead, fire, cracks, sooted, holes, clean, kit: !!Render.viewOf(P).kit };
     });
-    await page.evaluate((s) => { window.__game.S.car = s; }, S0);
+    await page.evaluate((s) => { const g = window.__game; g.S.car = s; g.S.wheelOver = 1; }, S0);
     return r;
   };
   // browse the car menu: through every car twice (each change builds a new showroom car); every car is drawn before the
@@ -108,7 +111,7 @@ try {
   const round = async (r) => {
     for (const id of ids) { await startTrack(page, id); await simulate(page, 3); }
     if (!DRUGI) { crash = await crashAndRepair(); kit = await kitWreck('raketa'); old = await kitWreck('kaze'); }   // (in the first part only)
-    await startTrack(page, 'gozd'); await simulate(page, 2);   // a restart on the same track
+    await startTrack(page, 'pembrey'); await simulate(page, 2);   // a restart on the same track
     await carMenu();
     await page.evaluate(async () => { window.__game.onAction('to-title'); await new Promise(r => setTimeout(r, 1500)); });   // the title demo race
     rounds.push(await measure());

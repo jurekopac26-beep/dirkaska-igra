@@ -32,6 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['coyote', 'hare', 'horse'], t: ['windpump', 'waterTank'], open: true },
     ptice: 'jastreb',   // (the birds over it: the black vulture, circling; BIRD_KIND in js/render.js, the sources in docs/ptice.md)
     id: 'aguascalientes', name: 'Aguascalientes, Mehika', theme: 'aguascalientes', laps: 5, halfWidth: 7,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     desc: "Oval na visoki planoti južno od mesta Aguascalientes v osrednji Mehiki: 1,34 km v nasprotni smeri urinega kazalca, štirje levi zavoji v dveh polkrogih, okoli 1860 m nad morjem. Bel betonski zid z rjavo lovilno mrežo, zavita glavna tribuna z ložami in dva stolpa ob ciljni ravnini, v notranjosti ovinkasta cesta z malim predorom in boksi za ograjo, kjer čakajo mehaniki. Suha trava, grmičevje in redka drevesa, polja in nizki griči na obzorju.",
     en: { name: 'Aguascalientes, Mexico', desc: "An oval on the high plateau south of the city of Aguascalientes in central Mexico: 1.34 km, counter-clockwise, four lefts in two half circles, about 1860 m above the sea. A white concrete wall with a brown catch fence, the curved main grandstand with its suites and two towers by the front straight, a twisty road with a little tunnel in the infield and the pits behind a fence where the mechanics wait. Dry grass, scrub and a few trees, fields and low hills on the horizon." },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: 1.41, runoffTarmac: true,
@@ -60,6 +61,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     turns: [[306.5,28.4],[339.5,-81.9],[-3.3,-349.5],[-88.5,-302]],   // the apexes of Turns 1-4 (their number boards): the two half circles at the ends of the oval
     pit: [-15, -230, 170, -45],   // pit lane on the left of the front straight, inside the oval: [centre offset (negative: left), from, to, the player's box] (metres from the finish line)
+    pitEdge: [-215, 150],   // the pit road's outer edge (white line and asphalt) in one even curve out of the circuit's edge to -215 m, and from 150 m back to it (Core.Track.pitEdge; estimated)
+    pitPave: [-215, 155, 20],   // [from, to, taper]: the paving beside the pit lane narrows to the lane's edge over its last 20 m (Core.Track.pitPaveEnd; estimated)
+    noTufts: true,   // no grass tufts or flowers beside the road: both sides are paved up to the walls (js/world.js, verge; estimated)
     pitRow: [-110, 10],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.aguascalientes.pitBox)
     zaslon: { d: 234, side: 1, off: 16 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs aguascalientes)
     walls: [[-60, 700, 1, 0.4, 10], [650, 1390, 1, 0.4, 10], [-60, 700, -1, 4, 10], [650, 1390, -1, 4, 10], [-230, 170, -1, 2.5]],   // [from, to, side, metres past the road's edge, ease]: the outer wall at the asphalt's edge, the inner one past the apron, the pit wall

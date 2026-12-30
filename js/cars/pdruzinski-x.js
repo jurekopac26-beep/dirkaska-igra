@@ -114,15 +114,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     const TR = { dir: '-x', part: 'trunk' }, zg = r3(tlZ - 0.2), yG = r3(yPl - 0.095), yT = r3(tailH - 0.02);
     K.rect(r3(T - 0.005), yG, 0, r3(2 * zg + 0.012), 0.012, LINE, TR);
     for (const sd of [-1, 1]) K.rect(r3(T - 0.005), r3((yG + yT) / 2), sd * zg, 0.012, r3(yT - yG), LINE, TR);
-    K.rect(r3(T - 0.0055), yPl, 0, 0.53, 0.135, GR, TR);
-    K.rect(r3(T - 0.0055), r3(yPl + 0.095), 0, 0.56, 0.04, GR, TR);
+    K.rect(r3(T - 0.003), yPl, 0, 0.53, 0.135, GR, TR);
+    K.rect(r3(T - 0.003), r3(yPl + 0.095), 0, 0.56, 0.04, GR, TR);
     K.rect(r3(T - 0.0065), r3(yPl + 0.088), 0, 0.2, 0.014, DK, TR);
     // the head lamps' insides: the indicator at each one's outer end, the dipped and the main beam's reflectors
     for (const sd of [-1, 1]) { const hp = { host: sd < 0 ? 'headL' : 'headR' }, xL = r3(N + 0.0115);
       K.rect(xL, hlY, sd * r3(hlZ + hlW / 2 - 0.04), 0.06, r3(hlH - 0.03), AMB, Object.assign({ dir: 'x' }, hp));
       for (const dz of [-0.02, -0.12]) K.discX(xL, hlY, sd * r3(hlZ + dz), 0.04, 8, REF, 1, hp); }
-    // the tail lamps' insides: the reversing lamp at the inner end, the indicator at the outer
-    for (const sd of [-1, 1]) { const tp = { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }, xL = r3(T - 0.033), hh = r3(tlH - 0.035);
+    // the tail lamps' insides: the reversing lamp at the inner end, the indicator at the outer (the garage's lamps bring their own)
+    if (!fit.zadnje_luci) for (const sd of [-1, 1]) { const tp = { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }, xL = r3(T - 0.033), hh = r3(tlH - 0.035);
       K.rect(xL, tlY, sd * r3(tlZ - 0.12), 0.07, hh, WHT, tp);
       K.rect(xL, tlY, sd * r3(tlZ + 0.12), 0.07, hh, AMB, tp); }
     // the grille's mesh (upright bars between its slats), the front plate's dark frame

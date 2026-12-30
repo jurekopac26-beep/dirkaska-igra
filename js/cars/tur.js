@@ -80,7 +80,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       soncni_pas: { x: [0.79, 0.9] }, zamasek: { x: -0.3, y: 1.1, z: 1.05, r: 0.05 },
       // (js/deli/skriti.js) in the V8's bay: the filter on the right tub, the battery on the left one, the snail over the right manifold, the
       // control box by the bulkhead; the struts and bars at the wheels
-      filter_zraka: { x: 1.74, y: 1.0, z: 0.74 }, akumulator: { x: 2.255, y: 0.983, z: -0.934 }, turbo: { x: 2.35, y: 0.973, z: 0.5, twin: [-0.91, 0], ic: [2.735, 0.8, 0] }, cip: { x: 1.66, y: 1.1, z: 0.3 },
+      filter_zraka: { x: 1.74, y: 1.0, z: 0.74 }, akumulator: { x: 2.255, y: 0.983, z: -0.928 }, turbo: { x: 2.35, y: 0.973, z: 0.5, twin: [-0.91, 0], ic: [2.735, 0.8, 0] }, cip: { x: 1.66, y: 1.1, z: 0.3 },
       vzmeti: { in: 0.28, top: 1.02, seat: 0.46 }, amortizerji: { in: 0.3, top: 1.02 }, stabilizatorji: { in: 0.3, floor: 0.4 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres: the centre of mass at x 0, the front axle at 2.00, the rear-most at -2.30, the
