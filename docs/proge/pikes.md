@@ -595,3 +595,30 @@ Makadamska cesta ostane brez črt.
 Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
 
 **Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine; pri 3300 m se terase še ne začnejo.
+
+## Šestnajsti krog videza: tundra po satelitski karti, ožji robni črti, manj snega (30. 12. 2026, veja `proge/pikes-videz16-k1518-3012`)
+
+Naloga K1518, izhodišče krog 15. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| travne stopnje nad gozdno mejo, obe cesti | terase po plastnicah (krog 15, vir za Niwot Ridge) | teras ni več; tundra v krpah s temnejšimi okroglimi pegami višjega rastja | vira za terase na tej gori nismo našli; pege (*freckles*) tundre na Pikes Peaku obravnava delo Colorado Collega (znano samo iz povzetka v iskalniku, celotnega besedila nismo mogli odpreti); velikost in barva peg sta ocena |
+| koliko je tundre po višini | največ tik nad gozdom, proti vrhu vse manj | okoli polovice pri gozdni meji, malo pri 3700–3800 m, največ pri 3900–4080 m, na vrhu nič | ESA WorldCover ob resnični cesti (delež trave, lastna meritev), višine iz javnega modela |
+| barva tundre in drobirja | zlato zelena trata, lososov drobir | rjavkasto zelena, sivo rožnat drobir | Sentinel-2, barvna razmerja ob cesti (lastna meritev) |
+| beli robni črti, asfalt | 0,22 m | 0,15 m; dvojna rumena 2 × 0,15 m ostane | OSM: `lanes=2`, `lane_markings=yes`, brez `divider`, barv ne pove; barve in širina 0,10–0,15 m po zveznem standardu ZDA (MUTCD) |
+| sneg nad 4000 m, obe cesti | strnjena polja, 25 odstotkov tal 8–60 m od ceste | krpe v kotanjah, 12 odstotkov; manj zametov ob cesti, toplejši odtenek | Sentinel-2: pri 4400–5600 m v igri svetlih okoli 3–8 odstotkov površine (lastna meritev enega posnetka) |
+
+Makadamska cesta ostane brez črt.
+
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 182 → 182 | 733 → 733 |
+| asfalt, VISOKA | 197 → 197 | 707 → 706 |
+| makadam, NIZKA | 178 → 178 | 721 → 721 |
+| makadam, VISOKA | 192 → 192 | 720 → 720 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili.
+
+**Ostaja:** snega je še vedno več kot na satelitskem posnetku, pri 5900 m je levo ob cesti še večja ploskev; fotografije ceste s prosto licenco nismo mogli odpreti, zato obraba in razpored črt nista preverjena na sliki.

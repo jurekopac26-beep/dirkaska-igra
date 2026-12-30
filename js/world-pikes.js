@@ -168,7 +168,7 @@
   }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function pkTreeline(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }   // ~45 % of the climb, ragged
-  const SNE = [0.3, 0.1, 0.76, 0.12];   // the snow fields' edge (pkCol): how far the 9 m and the 60 m noise push it, the middle and the half width of its band (it was 0, 0, 0.76, 0.04: as much snow, +1.1 %)
+  const SNE = [0.3, 0.1, 0.83, 0.12, 0.16];   // the snow fields' edge (pkCol): how far the 9 m and the 60 m noise push it, the middle and the half width of its band (it was 0, 0, 0.76, 0.04: as much snow, +1.1 %); krog 16: the last, how much more of it lies towards the summit (it was 0.36: closed sheets; Sentinel-2 sees scattered patches there)
   function pkCol(x, z, h, ny, dd, plants) {   // ground colour: forest floor (rust needle litter in patches), then pinkish granite gravel with olive grass and green-brown tundra, bare granite on steep slopes,
     // snow fields near the top (old snow lying on in the hollows, dirty wind-packed edges)
     const P = PK, m = P.n3(x, z), tl = pkTreeline(x, z), tun = sstep(tl - 14, tl + 22, h), n5 = P.n5 || (P.n5 = valueNoise2(9431, 9)), n6 = P.n6 || (P.n6 = valueNoise2(9432, 34)), q = n5(x, z), q2 = n6(x, z);
@@ -192,10 +192,10 @@
       r = lerp(r, l * lerp(lerp(A[0], B[0], t), C[0], u), w); g = lerp(g, l * lerp(lerp(A[1], B[1], t), C[1], u), w); b = lerp(b, l * lerp(lerp(A[2], B[2], t), C[2], u), w); }
     let sne = 0;   // (how much snow lies here)
     if (h > 322) { const sn = sstep(330, 445, h), ne = P.n4((x * 0.8 + z * 0.6) * 0.42 + 50, (z * 0.8 - x * 0.6) * 1.5) + (q - 0.5) * SNE[0] + (m - 0.5) * SNE[1];   // (the edge of a snow field: ragged, from the 9 m and 60 m noise, and soft, fading over ~3 cells of the mesh; it was a straight line across them; krog 13: the fields lie in long drifts across the wind, 3.5 times as long as wide, not in round sheets: the same noise, so as much snow)
-      let c = h > 330 ? sstep(SNE[2] - SNE[3] - 0.36 * sn, SNE[2] + SNE[3] - 0.36 * sn, ne) : 0;
+      let c = h > 330 ? sstep(SNE[2] - SNE[3] - SNE[4] * sn, SNE[2] + SNE[3] - SNE[4] * sn, ne) : 0;
       const cv = (pkGround(x + 8, z) + pkGround(x - 8, z) + pkGround(x, z + 8) + pkGround(x, z - 8)) / 4 - h;   // > 0 in a hollow
-      c = Math.max(c, sstep(0.3, 1.3, cv) * sstep(322, 365, h) * sstep(0.25, 0.55, q) * sstep(3, 9, dd));
-      c = Math.max(c, sstep(350, 380, h) * sstep(1.2, 4, dd) * sstep(11, 6, dd) * sstep(0.4, 0.56, P.n4(x * 0.8 + 17, z * 0.8 - 9)));   // (krog 14: the banks the plough left beside the road near the top, broken by bare stretches)
+      c = Math.max(c, sstep(0.4, 1.5, cv) * sstep(322, 365, h) * sstep(0.5, 0.72, q) * sstep(3, 9, dd));   // (krog 16: patches melting out of the hollows, not the whole hollow full)
+      c = Math.max(c, sstep(350, 380, h) * sstep(1.2, 4, dd) * sstep(11, 6, dd) * sstep(0.56, 0.7, P.n4(x * 0.8 + 17, z * 0.8 - 9)));   // (krog 14: the banks the plough left beside the road near the top, broken by bare stretches)
       c *= 1 - st * 0.7; sne = c;
       { const L = PK_LEPO; r = lerp(r, L ? 1.05 : 1.04, c); g = lerp(g, L ? 1.02 : 1.06, c); b = lerp(b, L ? 1.05 : 1.12, c); }   // (PK_LEPO: the snow white; the sky's light turns it blue by itself)
      
@@ -344,20 +344,21 @@
         pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.0, skM );
       #endif
     }
-    // (krog 14) three belts of the climb, plain to see from the car: rust-brown needles with green mats of moss and kinnikinnick under the trees, a closed golden-green alpine turf from the treeline to ~320 m,
-    // broken by the stones, and above it Pikes Peak's own pink granite. The ground keeps its light and shade, only its cover changes; the bedrock's faces and the merged scenery stay. In daylight the snow is a touch warmer (it was as blue as a puddle)
+    // (krog 14) three belts of the climb, plain to see from the car: rust-brown needles with green mats of moss and kinnikinnick under the trees, brown-green alpine tundra above them where the real slope has it (krog 16),
+    // broken by the stones, and between and above it Pikes Peak's own granite gravel, in the hue Sentinel-2 sees beside the road. The ground keeps its light and shade, only its cover changes; the bedrock's faces and the merged scenery stay. In daylight the snow is a touch warmer (it was as blue as a puddle)
     { vec3 pkPv = diffuseColor.rgb * vColor; float pkPl = dot( pkPv, vec3( 0.299, 0.587, 0.114 ) ), pkPo = ( 1.0 - pkSc ) * ( 1.0 - pkSn ), pkPf = smoothstep( 0.35, 0.8, vCover.y ), pkPm = pkK2.b * 0.65 + pkK1.b * 0.35;
       vec3 pkPg = mix( vec3( 1.15, 0.97, 0.75 ), vec3( 0.98, 1.02, 0.7 ), smoothstep( 0.42, 0.6, pkPm ) );
       vec3 pkPt = mix( vec3( 1.15, 0.99, 0.66 ), vec3( 1.03, 1.02, 0.67 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
-      float pkPu = smoothstep( 345.0, 285.0, vPkY + ( pkPm - 0.5 ) * 90.0 ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
-      // (krog 15) turf-banked terraces: on the alpine slopes the soil creeps down over the frozen ground and stops in low steps along the contour, a bank of thick grass below each, bare granite gravel on its tread
-      float pkTs = smoothstep( 238.0, 256.0, vPkY ) * smoothstep( 0.995, 0.975, skN.y ) * smoothstep( 0.76, 0.86, skN.y ) * pkPu;
-      if ( pkTs > 0.0 ) { float pkTq = fract( vPkY * 0.42 + pkK2.b * 1.5 + pkK1.b * 0.5 ), pkTg = smoothstep( 0.0, 0.12, pkTq ) * smoothstep( 0.62, 0.34, pkTq ), pkTd = smoothstep( 0.0, 0.1, pkTq ) * smoothstep( 0.24, 0.12, pkTq );
-        pkPt = mix( pkPt, pkPt * vec3( 0.8, 0.88, 0.72 ), pkTg * pkTs ) * ( 1.0 - 0.26 * pkTd * pkTs ); pkPu *= 1.0 - 0.85 * ( 1.0 - pkTg ) * pkTs; pkPv *= 1.0 + 0.16 * ( 1.0 - pkTg ) * pkTs; }
-      vec3 pkPa = mix( mix( pkPv, vec3( 1.2, 0.95, 0.83 ) * pkPl, 0.75 * smoothstep( 230.0, 330.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
+      // (krog 16) how much of the ground is tundra at each height as ESA WorldCover sees it beside the real road: half of it at the treeline, next to none in the gravel above (~3750 m), most of it from ~3900 to 4080 m, none on the summit;
+      // no terraces (no source has them on this mountain) but the tundra's "freckles": round patches of taller, darker cushions of herbs in the short brown grass (the spots are the mountain's own, their size a guess)
+      float pkTd = ( 0.16 + 0.44 * smoothstep( 266.0, 236.0, vPkY ) + 0.64 * smoothstep( 282.0, 334.0, vPkY ) ) * smoothstep( 408.0, 364.0, vPkY );
+      float pkPu = smoothstep( -0.05, 0.05, pkPm - 0.64 + 0.29 * pkTd ) * smoothstep( 0.0, 0.12, pkTd ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
+      float pkTf = pkPu * smoothstep( 232.0, 250.0, vPkY ) * smoothstep( 0.56, 0.63, pkK1.b * 0.8 + pkK2.r * 0.2 );
+      pkPt = mix( mix( pkPt, mix( vec3( 1.14, 0.985, 0.76 ), vec3( 1.09, 0.995, 0.77 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.62 + 0.4 * pkK1.r ), smoothstep( 215.0, 245.0, vPkY ) ), vec3( 0.9, 0.86, 0.58 ) * ( 0.52 + 0.42 * pkK1.r ), pkTf * 0.8 );
+      vec3 pkPa = mix( mix( pkPv, vec3( 1.135, 0.98, 0.85 ) * pkPl, 0.8 * smoothstep( 225.0, 300.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
       #if NUM_DIR_LIGHTS > 0
-      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.07, 1.035, 1.0 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.1, 1.045, 0.985 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
       #endif
     }
   }`;
@@ -551,7 +552,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround12' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround13' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -784,6 +785,7 @@
       const p0 = [cx - ca + sa, cz - sa - ca], p1 = [cx + ca + sa, cz + sa - ca], p3 = [cx - ca - sa, cz - sa + ca], y0 = y(p0[0], p0[1]), y1 = y(p1[0], p1[1]), y3 = y(p3[0], p3[1]), e = 0.85 + H() * 0.3, c = plK(col, 1.35 * e), N = [0, 1, 0];
       const o = [(p0[0] + p1[0]) / 2, (y0 + y1) / 2, (p0[1] + p1[1]) / 2]; plQ(b, 6, o, [(p1[0] - p0[0]) / 2, (y1 - y0) / 2, (p1[1] - p0[1]) / 2], [p3[0] - p0[0], y3 - y0, p3[1] - p0[1]], N, N, N, N, c, c, c, c, H() < 0.5); }
   }
+  const pkTundra = (y) => (0.16 + 0.44 * sstep(266, 236, y) + 0.64 * sstep(282, 334, y)) * sstep(408, 364, y);   // (krog 16: the share of tundra by height, as in the ground's shader)
   function plOb(T, excluded) {   // the ground beside both roads by height, as on the real mountain: dry grass, seedlings and kinnikinnick mats under the trees; at the treeline wind-pruned spruce mats and willow, thinning out over ~50 m of climb
     // (it was a line where the trees stop); above it tufts of golden sedge, cushion plants and small rubble lying in clusters, ever barer towards the snow. Own draws (plH), nothing to hit (all below knee height or behind the barriers)
     const st = { trava: 0, blazine: 0, ruse: 0, kamni: 0, mlade: 0 };
@@ -802,7 +804,7 @@
         else if (u < 0.68) { plMatFlat(x, z, 0.6 + H() * 0.8, plK(green, 0.62 + H() * 0.3), 3, H); st.blazine++; }
         else if (u < 0.76 && !far && Math.abs(o) > 9.5) { plCon(x, y - 0.05, z, 0.9 + H() * 1.3, 0.36 + H() * 0.25, 0.05, plK(spr, 1.2 + H() * 0.4), 1, 0); st.mlade++; }
         continue; }
-      const q = sstep(300, 380, y);   // the tundra
+      const q = 1 - pkTundra(y);   // the tundra
       if (cl > 0.42 && u < 0.62 - 0.4 * q) { const n = 1 + Math.floor(H() * 3), c = plK(gc, 0.55); for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2.6, kz = z + (H() - 0.5) * 2.6; plTuft(b, 5, kx, pkGround(kx, kz), kz, 0.15 + H() * 0.11, 0.12 + H() * 0.1, plK([lerp(sedge[0], c[0], 0.6), lerp(sedge[1], c[1], 0.6), lerp(sedge[2], c[2], 0.6)], (0.85 + H() * 0.35) * (1 + 0.6 * q)), 3, H, 0.7); } st.trava++; }
       else if (u < 0.74 - 0.3 * q) { plMatFlat(x, z, 0.4 + H() * 0.6, plK(H() < 0.7 ? [lerp(0.32, 0.5, q), lerp(0.33, 0.45, q), lerp(0.17, 0.31, q)] : [lerp(0.42, 0.52, q), lerp(0.33, 0.44, q), lerp(0.2, 0.32, q)], 0.8 + H() * 0.3), 2, H); st.blazine++; }
       else if (!far && u > 0.8) { const n = 2 + Math.floor(H() * 3), v = 0.85 + H() * 0.3; for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2, kz = z + (H() - 0.5) * 2, r = 0.1 + H() * H() * 0.3; plSkala(kx, pkGround(kx, kz) - r * 0.3, kz, r * (0.9 + H() * 0.4), r * (0.55 + H() * 0.4), r, H() * TAU, [0.6 * v, 0.5 * v, 0.45 * v], null, 0.8, true); } st.kamni++; }
@@ -4978,7 +4980,7 @@
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
-          if (!mk) [[-0.27, -0.12, yel], [0.12, 0.27, yel], [-(w - 0.28), -(w - 0.5), wht], [w - 0.5, w - 0.28, wht]].forEach(([o0, o1, col], q) => { const fi = fade[q][i], fj = fade[q][j], ci = fc(col, fi), cj = fc(col, fj), si = i * T.ds, sj = j * T.ds;
+          if (!mk) [[-0.27, -0.12, yel], [0.12, 0.27, yel], [-(w - 0.28), -(w - 0.43), wht], [w - 0.43, w - 0.28, wht]].forEach(([o0, o1, col], q) => { const fi = fade[q][i], fj = fade[q][j], ci = fc(col, fi), cj = fc(col, fj), si = i * T.ds, sj = j * T.ds;
             for (const [a, b] of q < 2 ? [[si, sj]] : jCut(si, sj, q === 3 ? 1 : -1)) { const ca = ci.map((v, m) => lerp(v, cj[m], (a - si) / T.ds)), cb = ci.map((v, m) => lerp(v, cj[m], (b - si) / T.ds));
               pp.push([decal(gl, [[a, o0], [a, o1], [b, o1], [b, o0]], [ca, ca, cb, cb], 0.016, null, 0.004), 1 - 0.5 * Math.max(fi, fj)]); } });   // (pp: [vertices, paint] per piece of line)
           for (const side of [-1, 1]) {
