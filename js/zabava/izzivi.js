@@ -2,7 +2,7 @@
 // shape (no hand placing per track): a speed trap (radar) at its fastest point, a timed section between two of its named places,
 // on an open road a drift zone over its tightest bends, the jump of a road that has a famous one (def.jumpRec), and hidden golden
 // posts in its side roads. Each with three stars and a record; the stars against what the player's car could do there (the track's
-// speed profile with the car's own acceleration on it). Not online, not in a mission, not in the driving school.
+// speed profile with the car's own acceleration on it). Not online, not in the driving school.
 (function () {
   'use strict';
   const Z = typeof Zabava !== 'undefined' ? Zabava : require('../zabava.js');
@@ -54,7 +54,7 @@
   const feat = {
     id: 'izzivi', STARS, starsOf, carSpeeds, plan,
     on: false, L: null, run: null, objs: null, prev: 0, air: null,
-    fits: (race, ctx) => !ctx.on && !ctx.mis && !ctx.school && !ctx.nv && !ctx.chal && !ctx.prvi && !!race.player && !race.track.def.test && !race.en,   // (not in the endless drive: its own points, js/neskoncna.js)
+    fits: (race, ctx) => !ctx.on && !ctx.school && !ctx.chal && !ctx.prvi && !!race.player && !race.track.def.test && !race.en,   // (not in the endless drive: its own points, js/neskoncna.js)
     begin(race, ctx) {
       this.clear();
       this.on = Z.on('izzivi', 'zbIzz') && this.fits(race, ctx);

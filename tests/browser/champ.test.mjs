@@ -4,7 +4,7 @@
 // before the finish does not count, a restart drives the same round again; giving it up takes a second tap; the last round of a
 // series ends it: the final standings and the record of the series. A championship has 19 rivals (20 cars) in every round; one kept
 // before there were 19 (no field size saved) goes on with its 12. Prvenstvo shows every series (since 29. 12. 2026 Domači pokal and Kratke
-// proge too, on tracks that stay), their hidden tracks (test, pending, izbris) left out; behind NEUPORABNO (to-champ-nu) there is none.
+// proge too, on tracks that stay), their hidden tracks (test, pending, izbris) left out.
 //   node tests/browser/champ.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -33,7 +33,7 @@ try {
   });
   const PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
-  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out (none behind NEUPORABNO: menu-2.test.mjs)
+  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out
   const cards = () => page.evaluate(() => ({ screen: window.__game.screen, cards: [...document.querySelectorAll('[data-champ]')].map(b => b.dataset.champ + (b.classList.contains('sel') ? '*' : '')),
     go: document.getElementById('ch-go').textContent, quit: document.getElementById('ch-quit').classList.contains('off'),
     hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending || d.izbris) && Lang.of(d, 'name') === n)) }));

@@ -831,7 +831,7 @@
     lv = lv || {};
     if (!S.lvl || !S.sound || lv.en === false) { if (A) free(); return; }
     const o = typeof Render !== 'undefined' ? Render.world : null, T = race && race.track, def = T && T.def;
-    if (!ctx || !bus || !player || !o || !def || race.nv || !eligible(def)) { if (A && A.nodes > 1) stopAll(); return; }
+    if (!ctx || !bus || !player || !o || !def || !eligible(def)) { if (A && A.nodes > 1) stopAll(); return; }
     if (!A || A.ctx !== ctx || A.bus !== bus) { free(); begin(ctx, bus); }
     const at = atmosOf(), key = at.season + '|' + at.tod;
     if (A.o !== o || A.key !== key) { stopAll(); A.o = o; A.key = key; A.Z = null; A.buf = {}; A.songs = []; A.bells = null; A.cowb = null; A.coos = null; A.bytes = 0; A.err = null; A.tBell = -1e9; A.prep = { slices: 0, ms: 0, max: 0, at: '', top: [] }; A.T = T; A.gen = prepGen(o, T, at); }

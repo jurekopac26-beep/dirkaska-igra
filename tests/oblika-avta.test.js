@@ -19,7 +19,7 @@
 // field and gets another number (in the constructor under any option, or in any car at any step of the races below), and check 10 asks the
 // engine itself: a car built before the races and never touched, whose class must still be the current one after each of them. Check 9 sees a
 // value only at the end of a step and both only what these races get to: a key they name goes to the NaN lines of the Car constructor.
-// A check failing here names the keys. A key added to a car somewhere (core.js, game.js, render.js, a fun mode, a mission): add it to the list
+// A check failing here names the keys. A key added to a car somewhere (core.js, game.js, render.js, a fun mode): add it to the list
 // at the top of the Car constructor. A `delete` of a car's key: set the key to undefined instead (and test it with === undefined, not `in`).
 // The browser's side (the keys of the drawing, the sound and the screen): tests/browser/quick.test.mjs (Spa, 31 cars).
 //   node tests/oblika-avta.test.js
@@ -156,7 +156,7 @@ run('a time trial (Pikes Peak)', race('pikes', { numAI: 0, playerGrid: 1, laps: 
 // only where the race gets there: a roll, a replay). By the names the cars go under; a hit that is no car: name it otherwise.
 {
   const ROOT = process.env.GAME_ROOT || path.join(__dirname, '..'), JS = path.join(ROOT, 'js'), hits = [];
-  const files = ['core.js', 'game.js', 'render.js', 'sfx.js', 'net.js'].concat(...['zabava', 'missions'].map(d => fs.existsSync(path.join(JS, d)) ? fs.readdirSync(path.join(JS, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f) : []));
+  const files = ['core.js', 'game.js', 'render.js', 'sfx.js', 'net.js'].concat(...['zabava'].map(d => fs.existsSync(path.join(JS, d)) ? fs.readdirSync(path.join(JS, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f) : []));
   for (const f of files) {
     if (!fs.existsSync(path.join(JS, f))) continue;
     fs.readFileSync(path.join(JS, f), 'utf8').split('\n').forEach((ln, i) => {

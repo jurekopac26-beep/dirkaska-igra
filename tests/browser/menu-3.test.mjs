@@ -5,7 +5,7 @@
 import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
-await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
+await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 6. the layouts: upright (360 x 640 and 412 x 915), on its side (915 x 412 and 640 x 360): the menu, the track step, the quick list, the Earth
   for (const [w, h] of [[360, 640], [412, 915], [915, 412], [640, 360]]) {
     const { ctx, page, errors } = await open({ track: 'nring' }, { width: w, height: h });   // (the title's tile: Nürburg's model; Vršič has none)
@@ -13,10 +13,6 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ready(page);
     const title = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const b = [...root.querySelectorAll(".title-panel button")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, w: innerWidth, h: innerHeight, over: b.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length };');
     T.check(`${w}x${h}: the main menu fits the screen, every button inside its panel`, title.top >= -0.5 && title.bottom <= title.h + 0.5 && title.over === 0, JSON.stringify(title));
-    await modes(page);   // (the modes' window: behind NEUPORABNO since 14. 12. 2026)
-    const md8 = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const c = [...root.querySelectorAll(".t-sub .mode")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, h: innerHeight, cut: c.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length, n: c.length };');
-    T.check(`${w}x${h}: the eight modes fit their panel`, md8.top >= -0.5 && md8.bottom <= md8.h + 0.5 && md8.cut === 0 && md8.n === 8, JSON.stringify(md8));
-    await click(page, 'mode:race'); await page.click('.thead [data-act="back"]');
     await page.evaluate(() => { __game.S.track = 'vrsic'; }); await click(page, 'single');   // (Vršič, in the ordinary list again since 24. 12. 2026: a long open road with its map and heights)
     await click(page, 'cam:2');   // (the flyover)
     await page.waitForTimeout(500);
@@ -372,8 +368,8 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // garage's buttons do: its back index.html?zaslon=avto&avto=<id>, its Izberi progo with &naprej=proga), then straight the track step
   // again, the same track (stran Odločitve m8, 2: not the game's car screen), on the garage's car (here another one for Izberi progo)
   {
-    // (the game's track a real one, Spa: the page's settings are set again on each load (lib.mjs), and with Jezero, the tests' own track, hidden
-    // behind NEUPORABNO, the game would come back from the garage on Jezero, rightly on NEUPORABNO's list, not on the track the step showed)
+    // (the game's track a real one, Spa: the page's settings are set again on each load (lib.mjs), and with Jezero, the tests' own track, not in
+    // the menu, the step would show another one)
     const { ctx, page, errors } = await open({ track: 'spa' });
     await ready(page);
     let gar = null, other = '';

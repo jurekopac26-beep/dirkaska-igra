@@ -3466,7 +3466,7 @@ const Render = (function () {
     clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; }
   }
 
-  /* ---------------- the wheels' ruts in loose sand (Track.sandAt: the gravel traps, the desert, the new map's run-offs) ----------------
+  /* ---------------- the wheels' ruts in loose sand (Track.sandAt: the gravel traps, the desert, free ground) ----------------
      A rut is a line of sections, one flat quad each, with the relief worked out per pixel: a trough as deep as the wheel sank (Nova: Car.nv.sz),
      the sand pushed up along both sides, the sun on one wall and the other's shadow, the trough's own shade. The shader only darkens or lightens
      the ground under it (2 x its own x the ground's colour), so it suits every sand, the night and the rain. One draw call; a ring of max
@@ -3911,7 +3911,7 @@ const Render = (function () {
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
-  const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, look: null, shOn: { hit: 0, land: 0, kerb: 0, mis: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih, v misijah; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
+  const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, shOn: { hit: 0, land: 0, kerb: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
   let time = 0;
   let showScene = null, showCam = null, showCar = null, showAngle = 0.6, showFloor = null, showArgs = null;
   const showFr = { k: 1, dy: 0 };   // the showroom's framing for the car on the turntable: the camera's distance x k, the view raised by dy (setShowCar)
@@ -5679,7 +5679,7 @@ const Render = (function () {
   }
 
   function cullByDistance() {   // called from frame() once the camera has moved; a cheap horizontal distance test per vegetation chunk
-    if (world && world.cullFog) {   // (NEW VERSION · TEST 1, js/nvbake.js: the new map's merged cells, past the fog's end not drawn, on every tier: the haze hides them anyway; on the lower tiers not past the detail distance either)
+    if (world && world.cullFog) {   // (a world's merged cells: past the fog's end not drawn, on every tier: the haze hides them anyway; on the lower tiers not past the detail distance either)
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
     }
@@ -6377,7 +6377,7 @@ const Render = (function () {
     birds.reset(birds.gull);   // (a new race, a fresh sky: nothing left over from the frames before it, so a race stepped from a seeded start draws the same)
     if (world && world.props && world.props.length && race.setProps && !race.props) race.setProps(world.props, world.propFloor);
     setupProps(race);
-    for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a special mission's escort: a race car in the police's look)
+    for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a race car in the police's look)
     for (const v of old) disposeView(v);   // (after the new cars exist: their shaders are reused, not compiled again)
     setupRoad(race);   // (the open road: its traffic, people and patrol cars)
     setupCrew(race);
@@ -6645,7 +6645,7 @@ const Render = (function () {
     if (c.air || spd < 2 || !near) { f.sc = f.pl = 0; if (f.rw) f.rw[3] = false; return; }
     // the barrier: a stream of sparks from the corner that rubs along it (and a burst for a light knock the stock sparks leave out)
     const q = c.q, T = curRace && curRace.track;
-    if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; the new map's free driving, T.free: no rails at all)
+    if (q && q.br != null && spd > 3 && !(T && T.free) && !(q.k >= 0 && (q.deep || T.gap[q.d > 0 ? 1 : 0][q.a])) && !c.inPit) {   // (on the pit road, c.inPit: no rail beside the car either, the circuit's barriers are not the lane's walls; in a side road, or in its mouth: no rail beside the car; free driving, T.free: no rails at all)
       const nx = q.nx, nz = q.nz, fn = fx * nx + fz * nz, ln = lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
@@ -8473,7 +8473,7 @@ const Render = (function () {
     // the patrol cars (and the unmarked car): a view each (as the race's cars); a patrol car's gear, its lamps flashing blue (two quick flashes
     // a side) while it chases, searches or stands at a strip or a roadblock (dark while it waits in an ambush); the unmarked car's hidden
     // lamps behind its grille and its windscreen once it has shown itself
-    for (const v of views) { const c = v.car; if (!v.polLamps || !c.police || R.pol && PC.indexOf(c) >= 0) continue;   // (a special mission's escort among the race's cars: its lamps flashing while it leads)
+    for (const v of views) { const c = v.car; if (!v.polLamps || !c.police || R.pol && PC.indexOf(c) >= 0) continue;   // (a race car in the police's look: its lamps flashing)
       const on = c.pol.mode === 'chase' && !c.locked, a = on && flash(c.id, 0), b = on && flash(c.id, 1); v.polLamps[0].material = a ? matPolOn : matPolOff; v.polLamps[1].material = b ? matPolOn : matPolOff;
       if ((a || b) && v.polBar.visible && !v.cull && Math.hypot(c.x - cx, c.z - cz) < 180) { v.polBar.updateMatrixWorld(true); _rv.setFromMatrixPosition(v.polLamps[a ? 0 : 1].matrixWorld); glows.add(_rv.x, _rv.y + 0.05, _rv.z, dusk ? 3.2 : 2.2, 0.25, 0.45, 1.0, dusk ? 1 : 0.85); } }
     if (R.pol) {
@@ -8667,7 +8667,7 @@ const Render = (function () {
       // pitch with the road slope (nose up on climbs), or follow the arc while airborne
       const hl = c.hl && c.hl.on && !c.air ? c.hl : null, pitchTarget = c.air ? Math.atan2(c.vy, Math.max(Math.abs(c.vl), 6)) * 0.8 : Math.atan(c.gradeNow || 0) + (hl ? clamp(Math.atan(hl.lon), -0.8, 0.8) : 0);   // (hl: up a hill behind the barrier line, Chapman's Peak: its tilt, the core's hillGround; never more than ~45°)
       v.gpitch += (pitchTarget - v.gpitch) * Math.min(1, dt * (c.air ? 9 : 6));
-      const bnx = c.bnx != null ? c.bnx : c.q.nx, bnz = c.bnz != null ? c.bnz : c.q.nz, bankT = (c.bankSl && !c.air ? -Math.atan(c.bankSl * (-Math.sin(h) * bnx + Math.cos(h) * bnz)) : 0) - (hl ? clamp(Math.atan(hl.lat), -0.8, 0.8) : 0);   // a banked corner: tilt with the surface (the new map's bend: its own way across, Car.bnx)
+      const bnx = c.bnx != null ? c.bnx : c.q.nx, bnz = c.bnz != null ? c.bnz : c.q.nz, bankT = (c.bankSl && !c.air ? -Math.atan(c.bankSl * (-Math.sin(h) * bnx + Math.cos(h) * bnz)) : 0) - (hl ? clamp(Math.atan(hl.lat), -0.8, 0.8) : 0);   // a banked corner: tilt with the surface (a banked bend of a world's own: its way across, Car.bnx)
       v.broll = (v.broll || 0) + (bankT - (v.broll || 0)) * Math.min(1, dt * 10);
       if (v.fb && !fb) fallBack(v, pitchTarget, bankT, dt);   // (put back on the road after its fall: standing there at once)
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
@@ -12245,7 +12245,7 @@ const Render = (function () {
   // ---- loose sand under the wheels (Track.sandAt): the ruts and the sand thrown up. Only looks, in both physics; its draws are the renderer's own (rRnd) ----
   const _rutQ = { i: -1 }, lumC = c => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, seenAt = (x, z, d) => Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < d;
   const sandHere = (x, z, c) => { const T = curTrack; if (!T || !T.sandAt) return false; T.query(x, z, c.q ? c.q.i : -1, _rutQ); return T.sandAt(_rutQ); };   // (asked anew: a replay keeps the wheels' surfaces only, Car.ws)
-  function rutSet() {   // (low graphics: fewer and simpler ones; the new map's fade over 10 minutes)
+  function rutSet() {   // (low graphics: fewer and simpler ones; those on free ground fade over 10 minutes)
     const lite = tierNow === 0, fade = curTrack.free ? 600 : 0;
     if (sandRuts && (sandRuts.lite !== lite || sandRuts.fade !== fade)) { sandRuts.dispose(); sandRuts = null; }
     if (!sandRuts) { sandRuts = ownRnd(() => new Ruts(lite ? 1200 : fade ? 6000 : 4000, lite, fade)); sandRuts.onWorld(world); scene.add(sandRuts.mesh); }
@@ -12316,7 +12316,7 @@ const Render = (function () {
       let intens = front ? (c.lock ? 0.5 : 0) + Math.max(0, c.slipF - 0.3) * 1.4 : slide;
       if (spd < lv) intens = 0;
       // loose sand: the wheel leaves its rut there and throws the sand up (sandRut, sandJet), no other marks
-      const sand = surf === 3 && sandHere(px, pz, c), runOff = sand && curTrack.free;   // (runOff: the new map's run-offs: the ruts of the player's car alone, for 10 minutes)
+      const sand = surf === 3 && sandHere(px, pz, c), runOff = sand && curTrack.free;   // (runOff: free ground, Track.free: the ruts of the player's car alone, for 10 minutes)
       if (v.rk || sand) { const R = v.rk || (v.rk = [null, null, null, null, null, null]); R[k] = sand && (c.isPlayer || !runOff && seenAt(x, z, 120)) ? sandRut(R[k], c, k, wi, lx, h, px, pz) : null; }
       // skid marks
       const onHard = surf <= 1 || (rainy && surf === 4) || surf >= 7 || c.inPit;   // (rain: the paving sprays like the asphalt; the cobbles are a road; the pit road is paved: no dust off it)
@@ -12720,9 +12720,8 @@ const Render = (function () {
     // (the new physics, Car.stepNova: the car slides into a quick corner itself, by cs's own law, Car.nvAt, and the view follows the travel closely, 0.08 s
     // behind: the car seen turned against the view by about its own slide, 10-30 deg in a held quick corner, as in the reference video;
     // the user's choice; the classic one as before)
-    const nv = c.phys === 'nova', LK = cam.look;
+    const nv = c.phys === 'nova';
     let hv = h + clamp(c.beta || 0, -1.2, 1.2) * (nv ? 1 : 0.85);
-    if (LK && LK.k > 0) hv += wrapPi(Math.atan2(LK.z - z, LK.x - x) - hv) * LK.k;   // (a special mission's target, cam.look { x, z, k }: the view behind the car turned toward it by k, js/missions/kit.js look)
     if (cam.fall) hv = fallHead(dt);   // (a car falling down a slope: along the road where it went over, fallCam)
     const dh = wrapPi(hv - cam.hs) * (1 - Math.exp(-dt * (nv ? 12 : 2.8)));
     cam.hs += nv ? clamp(dh, -2.5 * dt, 2.5 * dt) : dh;   // (nova: no faster than 2.5 rad/s, a knock's sudden change of travel is a swing, not a jerk)
@@ -12731,7 +12730,7 @@ const Render = (function () {
   function chasePose(c, x, z, baseY) {
     // phone held upright: higher camera, wider lens, long view ahead, car in the lower part of the screen
     const portrait = camera.aspect < 1;
-    const LK = cam.look, D = (portrait ? CHASE_UP : 30) * cam.zoom * cam.userZoom * (LK && LK.k > 0 ? 1 + 0.2 * LK.k : 1), pitch = (portrait ? 0.98 : 0.9) * (1 - cam.userTilt);   // (userTilt: always 30 % flatter, the camera looks further ahead along the road from the same distance)
+    const D = (portrait ? CHASE_UP : 30) * cam.zoom * cam.userZoom, pitch = (portrait ? 0.98 : 0.9) * (1 - cam.userTilt);   // (userTilt: always 30 % flatter, the camera looks further ahead along the road from the same distance)
     const a0 = portrait ? 13 : 8.5, fov = portrait ? 58 : 46;
     let back = cam.userBack || 0;
     if (cam.fall) back *= 1 - sstep(0, 1, cam.fall.k);   // (a car falling down a slope: Položaj avta's metres out of the view, fallCam)

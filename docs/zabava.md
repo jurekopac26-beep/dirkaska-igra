@@ -8,14 +8,14 @@ Načrt za sedem novosti, ki jih je uporabnik izbral 1. 11. 2026 (stran Odločitv
 - **c Ti loviš** (`js/zabava/lov.js`, način `lov`, v meniju *Police chase*, stran *Police*): na Normal ujameš, ko si skupaj 5 s manj kot 15 m za begunom (ob dotiku hitreje); pobegne, če je 10 s več kot 400 m pred tabo ali pride do konca ceste; 3:00. Druge stopnje, promet kot v begu, bela patrulja, rdeč begunec: [`docs/police-chase.md`](police-chase.md). Vse odprte ceste s prometom. Najprej sam, s prijatelji pozneje (posebej): **Pregon** (`js/zabava/beg.js`, [`docs/novosti-e.md`](novosti-e.md), Novost 2).
 - **d Tekmeci si zapomnijo** (`js/zabava/spomin.js`, jedro v `js/core.js`): zamera do konca dirke, v prvenstvu do konca prvenstva; oranžna vrstica v časovni tabeli in komentator. Jezen tekmec se brani ostreje in ne pusti prostora, nikoli namenoma ne zapelje vate. Kdor vozi čisto, mu tekmeci puščajo prostor.
 - **e Trener** (`js/zabava/trener.js`): po kronometru, kvalifikacijah in izzivu trije ovinki z največjo izgubo. Zlati duh: stikalo v možnostih kronometra (privzeto izklop), avtopilot v ozadju s tvojim avtom, raztegnjen na zlati čas.
-- **f Izzivi ob cesti** (`js/zabava/izzivi.js`): vse prave proge; krožne: radar, odsek; ceste: še drift cona, skok (kjer ga cesta ima), skriti zlati smerniki v stranskih cestah. Zvezdice iz hitrostnega profila. Stikalo v Nastavitvah (privzeto vklop); ne v dirki s prijatelji in misijah.
+- **f Izzivi ob cesti** (`js/zabava/izzivi.js`): vse prave proge; krožne: radar, odsek; ceste: še drift cona, skok (kjer ga cesta ima), skriti zlati smerniki v stranskih cestah. Zvezdice iz hitrostnega profila. Stikalo v Nastavitvah (privzeto vklop); ne v dirki s prijatelji.
 - **g Živa cesta:** izbrisana 10. 11. 2026 (zbirna veja C, člen »Izbris Žive ceste«: datoteka `js/zabava/cesta.js`, stikalo v Nastavitvah, besedila in testi so odstranjeni; ni v različici 1.0).
 - **h Meni:** ploščici *Elimination* in *Pursuit* v *Single race* (sliki iz igre).
 - **i Pull request:** en osnutek na koncu, Ready, ko so povezani testi lokalno zeleni.
 
 ## Sistem (`js/zabava.js`)
 - `Zabava.add(f)`: novost z izbirnimi metodami `init(G)`, `opts(ctx)`, `made(race, ctx)`, `begin(race, ctx)`, `step(race, dt)`, `over(race)`, `cls(c)`, `finish(race)`, `resBase(race, info)`, `resEnd(race, kind)`, `stop(race)`.
-- `ctx` (iz `newRace`): `md` (način igre), `on` (spletna dirka), `tt`, `quali`, `chal`, `cr` (krog prvenstva ali −1), `school`, `nv`, `mis` (posebna misija), `career`, `prvi` (prva dirka novega igralca, »Prvič na cesti«: brez izzivov ob cesti).
+- `ctx` (iz `newRace`): `md` (način igre), `on` (spletna dirka), `tt`, `quali`, `chal`, `cr` (krog prvenstva ali −1), `school`, `career`, `prvi` (prva dirka novega igralca, »Prvič na cesti«: brez izzivov ob cesti).
 - **Testi in reference:** v testnem načinu (hitri vstop, `repro`) in v brskalniku, ki ga vodi orodje (`navigator.webdriver`, Playwright), so novosti izklopljene, razen če jih test vklopi (`window.__zabava = true` ali `{ izzivi: 1, … }`, v naslovu `zabava=1`). Tako ostanejo obstoječe reference (golden, slike svetov, obremenitev) take, kot so. Nova načina (`elim`, `lov`) delujeta vedno, ko ju izbereš.
 - Nastavitve (`S`): `zbIzz` Izzivi ob cesti, `zbSpomin` Tekmeci si zapomnijo (vse 1), `zbGold` Zlati duh (0).
 - Shranjeno: `localStorage` `rra-zabava` (rekordi izzivov, zamere v prvenstvu).
@@ -40,7 +40,7 @@ Načrt za sedem novosti, ki jih je uporabnik izbral 1. 11. 2026 (stran Odločitv
 | 6 | Ti loviš | narejeno (`js/zabava/lov.js`: policijska podoba `P.police`, begunec 150 m spredaj, merilnik aretacije); s prijatelji: Pregon (`js/zabava/beg.js`, PR #377) |
 | 7 | Živa cesta | izbrisana 10. 11. 2026 (zbirna C) |
 | 8 | Spoj `main`, testi, osnutek PR | narejeno (spoj z `main` 4. 11.: nov trk `kCollide`, *Opponents* iz menija, Prvič na cesti) |
-| 9 | Drag dirka (I20, 8. 11. 2026) | `js/zabava/drag.js`, način `drag`, v meniju *Drag race*; načrt in stanje v `docs/drag-dirka.md` (PR #515) |
+| 9 | Drag dirka (I20, 8. 11. 2026) | izbrisana 30. 12. 2026 z gumbom NEUPORABNO (odločitev uporabnika) |
 
 ## Predaja
 - Po koraku 1: most (`js/zabava.js`) in priklopi v `js/game.js` so narejeni. Za brskalniške teste lokalno: `npm install --no-save --no-package-lock --ignore-scripts peer@1.0.2` (namesti tudi Playwright iz `package.json`).

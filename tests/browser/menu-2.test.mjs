@@ -2,16 +2,15 @@
 // 4d (the Earth), 4e (a weak phone), 4f (the road sign and the yard's car), 4g (the weather), 5 (a time trial),
 // 5a (Race! straight to the race, qualifying in Race options), 5a2 (the row's mode and difficulty) and 5b (the gamepad).
 //   node tests/browser/menu-2.test.mjs
-import { openGame, SKRITA } from './lib.mjs';
+import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
-await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
+await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 4c. the quick list (js/menu-izbor.js; docs/meni-izbira-proge.md, sklop 8): the flag in the row opens it over the track step: the
   //     countries by continent A to Z (the shown track's gold), no test tracks; a country's tracks, a track's card (its shape from above,
   //     its facts, the player's best, its heights), Select and Race!; the search (no accents needed) and the filters; the player's marks
   //     (a race's first three places a medal, a track driven a tick, one not driven NEW: in the row too); Back (the phone's: the history;
-  //     Esc; the pad's B) a layer down, the cross closes it. NEUPORABNO's sheet (the title's button): the hidden tracks, a test track's
-  //     card, Race!
+  //     Esc; the pad's B) a layer down, the cross closes it; Race! on a track's card
   {
     const recs = { 'spa2@cs': { bestLap: 140.21, bestPos: 1 }, 'hakone2@cs': { bestLap: 122.4, bestPos: 2 }, 'nring@cs': { bestLap: 431.5, bestPos: 5 } };
     const { ctx, page, errors } = await open({ track: 'spa' }, null, { init: 'localStorage.setItem("tdgp-records", ' + JSON.stringify(JSON.stringify({ tracks: recs })) + ');' });
@@ -42,7 +41,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       g.title === 'Choose a country' && g.dlg === 'dialog/true' && g.pad && g.depth === 1 && g.hist === 1 && !!sub && +sub[1] === countryTiles.length && +sub[2] === exp.real && countryTiles.reduce((a, t) => a + t[1], 0) === exp.real, JSON.stringify({ g: { title: g.title, sub: g.sub, dlg: g.dlg, pad: g.pad, depth: g.depth, hist: g.hist }, exp }));
     const conts = ['Europe', 'North America', 'South America', 'Africa', 'Asia', 'Oceania'];
     const az = g.cts.every((c, i, a) => conts.includes(c) && (!i || conts.indexOf(a[i - 1]) < conts.indexOf(c))) && g.secs.every(n => n.every((c, i) => !i || n[i - 1].localeCompare(c, 'en') < 0));
-    T.check('the countries by continent (Europe first, as the mockup), A to Z in each; no test tracks (no For testing tile: they are behind NEUPORABNO)',
+    T.check('the countries by continent (Europe first, as the mockup), A to Z in each; no test tracks (no For testing tile: they are not in the menu)',
       az && g.cts[0] === 'Europe' && !g.cts.includes('For testing') && !g.tiles.some(t => t[0] === 'TEST') && exp.test === 0 && tile('Belgium')[1] === 1 && tile('Japan')[1] >= 2, JSON.stringify({ cts: g.cts, secs: g.secs, tiles: g.tiles.map(t => t[0] + ':' + t[1]) }));
     T.check('the marks on the flags: the shown track\'s country gold (Belgium), its best a gold 1; Japan (Hakone 2nd) silver; Germany (Nürburg 5th) a tick; a country not driven NEW',
       tile('Belgium')[3] === 1 && g.tiles.filter(t => t[3]).length === 1 && tile('Belgium')[2] === 'gold:1' && tile('Japan')[2] === 'silver:2' && tile('Germany')[2] === 'done:' && tile('Canada')[2] === 'new:NEW', JSON.stringify(g.tiles));
@@ -137,26 +136,12 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const be2 = await view();
     T.check('a country of one track (Belgium): its card at once (Spa: a gold 1, Best lap 02:20.210, 1st place); the head\'s back arrow: the countries',
       be.title === 'Spa' && be.sub === 'Belgium' && !!be.card && be.card.best === 'gold:1|Best lap|02:20.2101st place' && be2.title === 'Choose a country', JSON.stringify({ be: be.title, best: be.card && be.card.best, be2: be2.title }));
-    // NEUPORABNO (the title's button): its sheet (no countries): NEW VERSION · TEST 1, MISSIONS and CUPS on top, then the tracks awaiting the
-    // user's choice (PENDING) and the test tracks (TEST), each its row; a test track's card (its picture, no shape); Race! starts its race at once
-    await page.keyboard.press('Escape'); await IZ(0);
-    await page.click('.thead [data-act="back"]');
-    await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
-    const tl = await view(), nx = await ev(page, 'const s = root.querySelector(".izb-sheet"); return { nu: !!s && s.classList.contains("nu"), label: s && s.getAttribute("aria-label"), top: [...root.querySelectorAll(".izb-nu [data-act]")].map(e => e.dataset.act), cts: [...root.querySelectorAll(".izb .izb-ct")].map(e => e.firstChild.textContent), cups: (root.querySelector(".nu-bar.cup small") || {}).textContent || "" };');
-    const ne = await page.evaluate(() => { const ds = Menu.debug().tracks.map(id => Core.TRACKS.find(d => d.id === id)); const of = (k) => ds.filter(d => window.MENU.stanje(d) === k).map(d => d.id); return { p: of('pending'), t: of('test') }; });
-    T.check(`NEUPORABNO's sheet: NEW VERSION · TEST 1, MISSIONS on top (no CUPS: every cup is in the Championship now); then the tracks awaiting the choice (${ne.p.length}, PENDING) and the test tracks (${ne.t.length}, TEST), no countries`,
-      tl.title === 'NEUPORABNO' && tl.sub === [ne.p.length ? ne.p.length + ' pending' : '', ne.t.length + ' test', 'not in version 1.0'].filter(Boolean).join(' · ') && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 &&
-      JSON.stringify(nx.top) === '["newver","modes","game:to-missions"]' && !nx.cups && JSON.stringify(nx.cts) === JSON.stringify((ne.p.length ? ['Pending · one per country stays'] : []).concat(['Test · to be removed'])) &&
-      JSON.stringify(tl.rows.map(r => r[0])) === JSON.stringify(ne.p.concat(ne.t)) && tl.rows.every(r => r[5] === (ne.t.includes(r[0]) ? 'TEST' : 'PENDING')) && !tl.tiles.length && ne.t.includes(SKRITA),
-      JSON.stringify({ title: tl.title, sub: tl.sub, nx, rows: tl.rows.map(r => r[0] + ':' + r[5]) }));
-    await page.click(`.izb-t[data-t="${SKRITA}"]`); await IZ(2);
-    const jz = await view();
-    T.check('a test track\'s card behind NEUPORABNO (Jezero: its picture, no shape; TEST in the head; Select and Race!)', / · TEST$/.test(jz.sub) && jz.card && jz.card.shape === 'pic' && JSON.stringify(jz.card.btns) === '["Select","Race!"]',
-      JSON.stringify({ jz: jz.sub, card: jz.card }));
+    // Race! on a track's card starts its race at once
+    await page.click('.izb-c[data-c="Belgium"]'); await IZ(2);
     await page.click('.izb-race');
-    let raced = true; await raceOn(page, SKRITA).catch(async () => { raced = false; console.log('  (the page:', JSON.stringify(await pageState(page)) + ')'); });
+    let raced = true; await raceOn(page, 'spa').catch(async () => { raced = false; console.log('  (the page:', JSON.stringify(await pageState(page)) + ')'); });
     const rc = await page.evaluate(() => ({ open: MenuIzbor.isOpen(), covers: Menu.covers(), hist: history.state && history.state.nazaj }));
-    T.check('Race! on the card: the race on that track (Jezero) at once, the quick list gone with its steps in the history', raced && !rc.open && !rc.hist, JSON.stringify(rc));
+    T.check('Race! on the card: the race on that track (Spa) at once, the quick list gone with its steps in the history', raced && !rc.open && !rc.hist, JSON.stringify(rc));
     // (Vršič has no model picture: its isle from above is shown instead, MENU.slika in js/menu-data.js)
     const errs = real(errors).filter(e => !/Failed to load resource: the server responded with a status of 404/.test(e)), n404 = real(errors).length - errs.length;
     T.check('the quick list: no page errors, no picture missing', !errs.length && !miss.length && !n404, errs.concat(miss).join(' | '));
@@ -216,7 +201,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Back (the phone\'s) from the track\'s card: the country\'s; the pad\'s B: the Earth alone (no country chosen); Esc: closed, no step of it left in the history; the screen under it moving again (the car), still on Spa',
       b1.card && b1.card.title === 'Japan' && !b1.R.tc && b2.R && !b2.card && !b2.R.sel && !b3.hist && b3.id === 'spa' && !b3.rested && b3.car, JSON.stringify({ b1: b1.card && b1.card.title, b2: b2.R && b2.R.sel, b3 }));
     // a pin tapped (Bâlea): its track's card at once; the card's cross: the Earth alone. (Marrakesh until 9. 11. 2026: awaiting the user's
-    // choice (pending), behind NEUPORABNO, not on this Earth)
+    // choice, deleted since)
     await page.click('.thead .globe'); await zem(page, 1);
     // (the pins only close in or in the tapped country, the user's of 26. 11. 2026: closer first)
     for (let i = 0; i < 8 && await page.evaluate(() => MenuZemlja._R().d >= 2.6); i++) { await page.click('.zem-in'); await page.waitForTimeout(700); }
@@ -526,7 +511,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open();
     await ready(page);
-    await modes(page); await click(page, 'mode:trial');
+    await click(page, 'single');
     const n0 = await page.evaluate(() => Menu.debug().list.length);
     for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Tapini') break; await click(page, 'track:1'); }
     const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Tapini's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
@@ -542,7 +527,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {   // (Pikes Peak's time trial, which had the helicopter's flight and its own flyover: Race! straight to the race)
     const { ctx, page, errors } = await open({ track: 'pikes', mode: 'tt' });
     await ready(page);
-    await modes(page); await click(page, 'mode:trial');
+    await click(page, 'single');
     await click(page, 'race-single');
     await raceOn(page, 'pikes').catch(() => null);
     const a = await page.evaluate(() => ({ race: __game.race && __game.race.track.def.id, tt: !!(__game.race && __game.race.timeTrial), phase: __game.phase, menu: getComputedStyle(document.getElementById('s-menu')).display, cam: Render.cam.shot || null }));
@@ -555,7 +540,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ready(page);
     const tile = 'return root.querySelector(".t-single .im img").getAttribute("src");';
     const gImg = await ev(page, tile);
-    await modes(page); await click(page, 'mode:trial');
+    await click(page, 'single');
     await click(page, 'more-options'); await click(page, 'opt:pkRoad:pikes'); await done(page); await page.waitForTimeout(300);
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     const aImg = await ev(page, tile);
@@ -569,7 +554,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     user, 29. 12. 2026); changing weather: the change to come, to the other of dry and rain. Qualifying is a choice of its own in Race
   //     options (off at first): switched on it is remembered (the setting, kept), Race! gives the qualifying lap, alone; the pad's Start the same
   {
-    const { ctx, page, errors } = await open({ track: 'spa', mode: 'race' });   // (a real circuit: Monte Carlo before 9. 11. 2026, a test track behind NEUPORABNO)
+    const { ctx, page, errors } = await open({ track: 'spa', mode: 'race' });   // (a real circuit: Monte Carlo before 9. 11. 2026, a test track then)
     await ready(page);
     await click(page, 'single');
     await page.evaluate(() => { window.__game.S.weather = 'change'; });
@@ -663,7 +648,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({ track: 'chapman', mode: 'police' }, { width: 640, height: 360 });
     await ready(page);
-    await modes(page); await click(page, 'mode:chase');
+    await click(page, 'single'); await toMode(page, 'chase');
     const ps = await page.evaluate(() => Menu.padKey('start'));
     await raceOn(page, 'chapman').catch(() => null);
     const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode }));
@@ -695,7 +680,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (a new player's track, not the list's first: js/game.js firstTrackId)
     const first = 'chapman';
     let g = await press(9);
-    T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step (no modes' window since 14. 12. 2026; a new player's track: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));
+    T.check(`pad, Start on the title: Single race goes straight to Circuit race's track step(a new player's track: ${first}; the highlight on Race!)`, g.seen && g.screen === 'track' && !g.sub && g.focus === 'race-single' && g.id === first && g.name !== '', JSON.stringify(g));
     g = await press(5);
     const next = g.id;
     g = await press(4);

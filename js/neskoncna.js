@@ -37,7 +37,7 @@
     id: 'endless', BOARD, boardOf, LV, RULES, fresh,
     st: null,
     modes: (d) => { const E = EN(); return E && E.tracks.indexOf(d.id) >= 0 && !d.test ? ['endless'] : []; },   // (its roads, Core.EN.tracks: Bathurst's loop and the open roads with everyday traffic)
-    mine: (ctx) => { const E = EN(); return ctx.md === 'endless' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.prvi && !!E && E.tracks.indexOf(ctx.track.def.id) >= 0; },
+    mine: (ctx) => { const E = EN(); return ctx.md === 'endless' && !ctx.on && !(ctx.cr >= 0) && !ctx.school && !ctx.chal && !ctx.prvi && !!E && E.tracks.indexOf(ctx.track.def.id) >= 0; },
     // alone, the game's flying start (opts.flying), laps without end, no flags, no rivals' characters, no slipstream, no fuel, no tyre wear,
     // no failures, no team radio, no wheel rule (a wheel gone ends the drive anyway, Endless); the car's harm as the player's setting has it (the driving model is never changed here)
     opts(ctx) { return this.mine(ctx) ? { numAI: 0, numSet: undefined, playerGrid: 1, aiOrder: undefined, qualiBack: 0, laps: 999, endless: true, traffic: false, police: false, flying: 3, fuel: false, tyres: false, compounds: false,

@@ -75,7 +75,7 @@ window.MenuZemlja = (function () {
   const vec = (lat, lon) => { const p = (lon + 180) * D, t = (90 - lat) * D; return new THREE.Vector3(-Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)); };
   const ll = (v) => [Math.asin(clamp(v.y, -1, 1)) / D, wrap(Math.atan2(v.z, -v.x) / D - 180)];
   const byId = (id) => o.list.find(t => t.id === id);
-  const onEarth = (t) => !!t && !t.test && t.lat != null && t.lon != null;   // (the test tracks leave the game before its release: not on the Earth)
+  const onEarth = (t) => !!t && t.lat != null && t.lon != null;   // (the test tracks leave the game before its release: not on the Earth)
 
   // the countries with tracks: their tracks, outlines and where the name stands (the middle of its tracks)
   function countries() {

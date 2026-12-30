@@ -14,7 +14,7 @@ const browser = await launch();
 const there = (page) => page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
 const go = (page) => page.evaluate(async () => { const g = window.__game; for (let i = 0; i < 20 && g.phase !== 'racing'; i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } });
 // the phone's load (part 3): perf.test.mjs's settings, its camera's shake and the old knocks among them (SHAKE there)
-const PERF = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 };
+const PERF = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, crV: 4 };
 const drive = (page, secs) => page.evaluate(async (secs) => { const g = window.__game; for (let i = 0; i < secs && g.screen !== 'results'; i++) { if (g.race && g.race.tf) for (const v of g.race.tf.veh) v.nc = 1e9; g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } }, secs);
 const results = (page, lv) => page.evaluate((lv) => {
   const $ = (id) => document.getElementById(id), recs = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, key = (l) => Object.keys(recs).find(x => new RegExp('^bathurst2-endless-' + l + '-r2@').test(x));
@@ -31,7 +31,7 @@ try {
   // standing start and the camera stayed on the grid while the car drove off: the user's report of 10. 11. 2026, »the intro stays, the game never starts«)
   for (const how of ['quick', 'menu']) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html' + (how === 'quick' ? '?proga=bathurst&nacin=neskoncno' : ''), { difficulty: 1 }, { width: 360, height: 800 }, { menu: true, touch: true });
-    if (how === 'menu') for (const act of ['nu', 'modes', 'mode:endless', 'race-single'])   // (the modes behind NEUPORABNO since 14. 12. 2026)
+    if (how === 'menu') for (const act of ['single', 'rmode-next', 'rmode-next', 'rmode-next', 'race-single'])   // (the race row's mode: Classic, Street, Police, Endless)
       { await page.click(`[data-act="${act}"] >> visible=true`, { timeout: 60000 }); await page.waitForTimeout(400); }
     // (the time driven counts from the line on: the flying start's run up to it first)
     const at = (sec) => page.waitForFunction((sec) => { const r = window.__game.race; return !!(r && r.en && (r.en.time > sec || r.en.over)); }, sec, { timeout: 240000 });

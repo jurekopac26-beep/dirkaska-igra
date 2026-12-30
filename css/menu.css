@@ -344,12 +344,7 @@ svg { display: block; }
 .tsmall { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; background: linear-gradient(180deg, rgba(95, 102, 116, .94), rgba(55, 61, 73, .94)); border: 1.5px solid rgba(255, 255, 255, .35);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 #1d2129; font: 800 italic 15px/1 var(--f-ui); }
 .tsmall svg { width: 20px; height: 20px; }
-/* NEUPORABNO (js/menu.js nuSheet: what does not go into version 1.0): grey as the small buttons, the grid's width upright (where MISSIONS
-   was), on a low screen (on its side) one cell of the grid, its line under the name hidden (no row more) */
-.tsmall.t-nu { grid-column: 1 / -1; }
-.tsmall.t-nu svg { width: 21px; height: 21px; }
-.tsmall.t-nu small { font: 600 12px/1 var(--f-ui); color: #d7dde8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-@media (max-height: 420px) { .tsmall.t-nu { grid-column: auto; } .tsmall.t-nu small { display: none; } }
+.t-row .tsmall:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* (Install after the pair: the grid's width) */
 .tsmall:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 0 #1d2129; }
 .mbtn.buy { min-height: 58px; }
 .mbtn.buy small { text-wrap: balance; }
@@ -598,7 +593,6 @@ svg { display: block; }
 .sign b.two .l2 { font-size: .52em; font-weight: 600; }
 .sign canvas.wear { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: inherit; }
 .sign i { flex: 0 0 auto; position: relative; z-index: 1; font: 900 italic 12px/1 var(--f-ui); padding: 4px 6px; border-radius: 5px; background: var(--gold); color: var(--gold-ink); }
-.sign.pending i { background: var(--cyan); color: #0b1626; }   /* (a track awaiting the user's choice: one of them stays) */
 .post { position: absolute; top: 48%; bottom: 30%; width: 7px; background: linear-gradient(90deg, #6d7684, #c9d0da 45%, #7a8392); border-radius: 2px; filter: brightness(.88); }
 .post.a { left: 52%; } .post.b { right: 12%; }
 /* the car in 3D with the wind round it (js/menu-car.js): a canvas over the whole yard, over the sign; the car's button (the tap: the garage) over it */
@@ -723,14 +717,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 @keyframes sub-in { from { opacity: 0; transform: translateX(16px); } }
 .t-sub .mode { flex: 1 1 0; min-height: 104px; max-height: 150px; }
 .t-sub.four .mode { min-height: 92px; }
-.t-sub.many { gap: 8px; }   /* (Zabava: six modes, Elimination and Pursuit: lower cards upright, two columns without the pictures on its side) */
-.t-sub.many .mode { min-height: 58px; max-height: 112px; }
-.t-sub.many .mode .tx { padding: 6px 0; gap: 3px; }
-.t-sub.many .mode .tx b { font-size: 18px; }
-.t-sub.many .mode .tx small { font-size: 11.5px; }
-@media (orientation: landscape) { .t-sub.many { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); } .t-sub.many .mode { min-height: 0; max-height: none; grid-template-columns: minmax(0, 1fr); padding-left: 16px; } .t-sub.many .mode .im { display: none; } .t-sub.many .mode .tx small { display: none; } }
-.m-elim::before { background: linear-gradient(180deg, #ffd34d 0 50%, #d63030 50% 100%); }
-.m-pursuit::before { background: linear-gradient(180deg, #2f6bff 0 50%, #ff3b3b 50% 100%); }
 .t-sub .mode .tx { padding: 10px 0; gap: 5px; }
 .t-sub .mode .tx b { font-size: 21px; }
 .t-sub .chip { white-space: normal; line-height: 1.25; text-align: left; }
@@ -1017,9 +1003,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .izb-hf { flex: 0 0 auto; width: 48px; height: 32px; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 .izb-hf svg, .izb-c .f svg, .izb-mf svg { width: 100%; height: 100%; }
 .izb .nf { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #3b4557; font: 800 11px/1 var(--f-ui); color: #dfe8f6; }
-.izb .f.t, .izb-hf.t { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, #2c3446 0 6px, #232a39 6px 12px); }
-.izb .tst { font: 900 italic 14px/1 var(--f-ui); letter-spacing: 1px; color: #e9eef8; }
-.izb-hf.t .tst { font-size: 11px; }
 .izb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 14px calc(22px + var(--sb)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
 .izb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
 .izb-c { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; color: #fff; text-align: center; }
@@ -1043,7 +1026,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .izb-t b { font: 800 italic 17px/1.05 var(--f-ui); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .izb-t .tx > small { font: 600 12px/1 var(--f-ui); color: var(--lbl); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .izb-t em { align-self: flex-start; font: 800 italic 10px/1 var(--f-ui); letter-spacing: .5px; padding: 3px 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); color: #e9eef8; }
-.izb-t em.p { background: rgba(63, 208, 255, .2); color: #8fe3ff; }
 .izb-t em.tt { background: rgba(255, 201, 60, .18); color: var(--gold); }   /* (a time trial in the ordinary list) */
 .izb-t .bt { display: flex; align-items: center; gap: 6px; font: 800 italic 12.5px/1 var(--f-ui); color: var(--gold); font-variant-numeric: tabular-nums; }
 .izb-t .bt small { font: 700 11px/1 var(--f-ui); color: var(--lbl); }
@@ -1123,25 +1105,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .izb-sel { flex: 0 0 36%; border: 1.5px solid rgba(255, 255, 255, .35); background: linear-gradient(180deg, var(--steel1), var(--steel2)); font: 900 italic 17px/1 var(--f-ui); }
 .izb-race { flex: 1 1 auto; border: 1px solid rgba(255, 140, 120, .55); background: linear-gradient(180deg, var(--curb-hi), #e0231f 55%, var(--curb-lo));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 0 var(--curb-sh); font: 900 italic 24px/1 var(--f-ui); text-shadow: 0 2px 0 rgba(120, 0, 0, .45); }
-/* NEUPORABNO's sheet (js/menu-izbor.js nuView): on top NEW VERSION · TEST 1 (the title's card of before, in a row), the missions (gold as
-   their own screens, css/missions.css) and the cups of test tracks, then the hidden tracks' rows */
-.izb-nu { display: flex; flex-direction: column; gap: 10px; margin: 2px 0 4px; }
-.nu-nv { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px 8px 18px; border-radius: 13px; overflow: hidden; text-align: left; color: #fff;
-  background: rgba(9, 13, 20, .92); border: 2px solid var(--gold); box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 14px rgba(255, 198, 41, .25); }
-.nu-nv .nv-st { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(180deg, #d8282a 0 9px, #f4f4f0 9px 18px); }
-.nu-nv em { flex: 0 0 auto; font: 900 9px/1 var(--f-ui); letter-spacing: 1.1px; color: #111; background: var(--gold); padding: 3px 7px; border-radius: 5px; font-style: normal; }
-.nu-nv b { flex: 0 0 auto; font: 900 italic 14px/1 var(--f-ui); letter-spacing: .3px; white-space: nowrap; }
-.nu-nv strong { flex: 0 0 auto; font: 900 italic 22px/1 var(--f-ui); color: var(--gold); white-space: nowrap; }
-.nu-nv small { margin-left: auto; display: flex; align-items: center; gap: 5px; font: 800 10px/1 var(--f-ui); color: #c9d0da; white-space: nowrap; }
-.nu-nv small svg { width: 14px; height: 14px; }
-.nu-bar { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 14px; border-radius: 12px; text-align: left; color: #fff; background: linear-gradient(180deg, rgba(95, 102, 116, .94), rgba(55, 61, 73, .94));
-  border: 1.5px solid rgba(255, 255, 255, .35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 3px 0 #1d2129; }
-.nu-bar .bigcup { flex: 0 0 auto; width: 24px; height: 24px; }
-.nu-bar b { flex: 0 0 auto; font: 800 italic 16px/1 var(--f-ui); }
-.nu-bar small { min-width: 0; font: 600 12px/1.2 var(--f-ui); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nu-bar.mis { background: linear-gradient(180deg, rgba(242, 179, 61, .96), rgba(196, 128, 22, .96)); color: #1a1206; border-color: rgba(255, 236, 190, .6); }
-.nu-nv:active, .nu-bar:active { transform: translateY(2px); }
-@media (max-width: 380px) { .nu-nv { gap: 7px; padding-right: 10px; } .nu-nv b { font-size: 12.5px; } .nu-nv strong { font-size: 19px; } }
 @media (max-width: 380px) { .izb-chips { gap: 4px; } .izb-chips button { gap: 3px; padding: 0 3px; font-size: 11px; } .izb-chips button svg { width: 15px; height: 15px; } .izb-shape { flex-basis: 136px; } .izb-facts b { font-size: 19px; } }
 @media (max-height: 700px) and (orientation: portrait) { .izb-shape, .izb-photo { height: 120px; } .izb-hg { height: 66px; } .izb-hg svg { top: 20px; height: 28px; } .izb-btns button { height: 48px; } .izb-tc { gap: 10px; } }
 @media (orientation: landscape) {
@@ -1158,7 +1121,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .izb-body { padding-left: 12px; padding-right: 12px; }
   .izb-tc { gap: 9px; } .izb-shape { flex-basis: 132px; height: 104px; } .izb-photo { height: 104px; } .izb-facts { gap: 8px; } .izb-facts b { font-size: 17px; }
   .izb-hg { height: 60px; } .izb-hg svg { top: 19px; height: 24px; } .izb-btns button { height: 44px; } .izb-race { font-size: 21px; }
-  .izb-nu { gap: 8px; } .nu-nv { min-height: 46px; } .nu-bar { min-height: 40px; }
   /* (the Earth's card on a low screen: the picture, the shape and the facts in one row, Select and Race! in sight) */
   .izb-tc.ph .izb-tcr { flex-wrap: nowrap; } .izb-tc.ph .izb-facts { flex: 0 0 auto; flex-direction: column; justify-content: center; }
 }

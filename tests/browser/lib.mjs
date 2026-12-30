@@ -75,14 +75,6 @@ export async function launch(extraArgs = []) {
 
 // open the game; settings: an object (merged over sound/commentary off and no qualifying: Start goes straight to the race), a raw JSON
 // string, or null (a fresh profile)
-// NEW VERSION · TEST 1 from the new menu's title (opts.menu): behind NEUPORABNO since 9. 11. 2026, the first bar of its sheet
-export async function tapNewVersion(page) {
-  const q = '#menu-host', nv = '.izb-nu [data-act="newver"]';
-  await page.evaluate((q) => document.querySelector(q).shadowRoot.querySelector('[data-act="nu"]').click(), q);
-  await page.waitForFunction(([q, nv]) => !!document.querySelector(q).shadowRoot.querySelector(nv), [q, nv], { timeout: 30000 });
-  await page.evaluate(([q, nv]) => document.querySelector(q).shadowRoot.querySelector(nv).click(), [q, nv]);
-}
-
 export async function openGame(browser, address, settings = {}, viewport = { width: 480, height: 270 }, opts = {}) {
   const ctx = await browser.newContext(Object.assign({ viewport, hasTouch: !!opts.touch }, opts.context));   // (opts.touch: a phone's touch screen, the pointer coarse as on a phone; opts.context: more of the context's options)
   const page = await ctx.newPage();
@@ -117,9 +109,6 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   if (opts.seed) await page.addInitScript((seed) => { let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }, opts.seed);
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
-  // (the missions on the tracks about to be deleted are not listed or started (js/missions.js, Core.IZBRIS); their own tests, opened with
-  // ?misija=, still drive them while the tracks are here; opts.misijeIgre: as in the game, missions.test.mjs)
-  if (!opts.misijeIgre) await page.addInitScript(() => { if (/[?&]misija=/.test(location.search)) document.addEventListener('DOMContentLoaded', () => { if (typeof Missions !== 'undefined') Missions.vse = true; }); });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
   const opening = watchOpening(page, errors);
   await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)

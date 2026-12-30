@@ -736,3 +736,7 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 
 - **O-29-1 (809 A):** zemlja, ki jo avto odnese na cesto, ima barvo tal, po katerih je vozil (trava zelena, pesek rjav), in zbledi v približno 30 m.
 - **O-29-2 (810 A):** v fiziki **Nova** se oprijem po vožnji po zemlji vrne po 30 m ceste (prej 150 m). To je potrjena izjema od pravila »fizika vožnje se ne spreminja«; Klasična ostane enaka.
+
+## Odločitev 30. 12. 2026, izbris gumba NEUPORABNO
+
+- Uporabnik, dobesedno: »sedaj pocasi pripravljamo igro za objavo, in brisemo nepotrebne stvari, zbrisi prosim gumb neuporabno in vse kar je v njem«. Zbrisani so gumb in njegov list, NEW VERSION · TEST 1, posebne misije, meni načinov pod SINGLE RACE in Drag race. Pregon ostane v načinu Police chase (»Side: Police«) in v spletni sobi, izločanje v spletni sobi. Rekordi misij ostanejo v shrambi igralcev. 36 prog iz `Core.IZBRIS` se zbriše posebej; Jezero in Toskana ostaneta samo za teste in povezavo `?proga=`.

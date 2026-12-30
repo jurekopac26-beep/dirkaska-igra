@@ -1,6 +1,6 @@
 // The one list of what the menu does with a frozen track (js/menu-data.js: MENU.ohranjene, MENU.stanje; Core.IZBRIS; the user, 24. 12.
-// 2026): the kept tracks are shown and chosen as real ones though their files still say test or pending, the 36 about to be deleted only behind
-// NEUPORABNO, every other track by its own flags; the flags themselves (the career, the cups, the race) untouched.
+// 2026): the kept tracks are shown and chosen as real ones though their files still say test or pending, the 36 about to be deleted not at all,
+// every other track by its own flags; the flags themselves (the career, the cups, the race) untouched.
 //   node tests/menu-stanje.test.js
 // @run 5 s
 // @run with ^js/tracks/|^js/(menu-data|menu|game)\.js$
@@ -21,7 +21,7 @@ check(`the kept tracks: the ${KEEP.length} the user keeps, each in the game`, JS
 check('a kept track may be unfrozen and stay on the list: a real one with its flags or without them', KEEP.every(id => [{ id, test: true }, { id, pending: true }, { id }].every(d => M.stanje(d) === '')) && M.stanje({ id: 'nova' }) === '');
 check('shown as real ones: neither TEST nor PENDING', KEEP.every(id => M.stanje(by(id)) === ''));
 const gone = GONE.filter(by);   // (deleted by #1756: then no longer in the game)
-check(`the tracks about to be deleted (${GONE.length}, ${gone.length} still in the game): marked, hidden behind NEUPORABNO, none of them kept`, GONE.length === 36 && new Set(GONE).size === 36
+check(`the tracks about to be deleted (${GONE.length}, ${gone.length} still in the game): marked, not in the menu, none of them kept`, GONE.length === 36 && new Set(GONE).size === 36
   && C.TRACKS.every(d => !!d.izbris === GONE.includes(d.id)) && gone.every(id => M.stanje(by(id)) === 'test') && !GONE.some(id => KEEP.concat('jezero', 'toskana', 'london', 'monaco', 'koli').includes(id)));
 const other = C.TRACKS.filter(d => !KEEP.includes(d.id) && !GONE.includes(d.id)), off = other.filter(d => M.stanje(d) !== flag(d)).map(d => d.id);
 check(`every other track (${other.length}) by its own flags; Jezero and Toskana stay hidden`, !off.length && ['jezero', 'toskana'].every(id => !by(id) || M.stanje(by(id))), off.join(', '));

@@ -91,7 +91,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
 - **Garaža** (`garaza.html`, `js/garage.js`) ima isto denarnico kot kariera (`fromCareer`, `toCareer`). Preizkusni denar daje `js/denar.js` (`?denar=`).
 - **Meni** (`js/menu.js` ~220):
   - Ploščica CAREER odpre »Career · Four ways to play« s karticami garaža, prvenstvo, šola in statistika.
-  - Denar pokaže `money()`; stari pokali so pod gumbom NEUPORABNO CUPS.
+  - Denar pokaže `money()`; starih pokalov ni več.
   - Meni bere vse prek mostička `G` (`G.career()`, `G.champ()` …) in nima `tr()`.
 - **Testi**:
   - Node: `tests/champ.test.js`, `fleet`, `grid`, `zrcalni`, `lang`; za pot `tests/kariera.test.js` (A) in `tests/kariera-pot.test.js` (B).

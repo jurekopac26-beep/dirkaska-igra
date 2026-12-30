@@ -1562,8 +1562,6 @@
       WET = false; for (const Sc of W.scenes) { reset(Sc); Sc.on = false; Sc.grp.visible = true; Sc.ppl.visible = true; poseScene(Sc, 0, null, true); }
       W.root.visible = true; smokeStep(W, 0, true); if (W.umb) { W.umb.count = 0; W.umb.visible = false; } W.cs = null; W.lt = 0; return;
     }
-    // a special mission (js/missions.js, Missions.run): not a race day (a flood, a fire, a rescue), so none of these out; back when it is over
-    const mis = typeof Missions !== 'undefined' && !!Missions.run; W.root.visible = !mis; if (mis) { W.cs = null; return; }
     const T = W.T, winter = W.o.seasonKey === 'winter';   // (winter: the world under snow, js/render.js seasonWorld)
     // a replay (rp, js/game.js replayFrame): the scenes on its timeline. Its start, a jump on it (back, a seek, a frame back) or another car
     // followed: every scene as the race had it at t (resim); out of a replay, back in the race: every scene as at a new race's start

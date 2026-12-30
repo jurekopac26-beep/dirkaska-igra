@@ -4,10 +4,10 @@
 //     in the career's garage (tdgp-career, garage.cars), the career still off
 //  2. the garage opened again from the game with another colour in its address (the settings' red): its own paint kept, not overwritten
 //  3. the game's race on the test circuit: the car blue, the springs on it (5 cm lower), number 42
-//  4. the run from the police on Vršič: the same car;  5. mission 06 in the JELEN GT: the JELEN GT from the garage (its paint, part, number)
-//  6. an old career with a retired car (B385): what the garage kept of it (paint, parts, stripes, number, wear, damage) is its heir's, in the
+//  4. the run from the police on Vršič: the same car
+//  5. an old career with a retired car (B385): what the garage kept of it (paint, parts, stripes, number, wear, damage) is its heir's, in the
 //     garage and in the game (the garage never opened too), in the garage's own profiles too; the second opening changes nothing
-//   node tests/browser/garaza-dirka.test.mjs [dirka|dedici]   (1-5 or 6 alone; none: both)
+//   node tests/browser/garaza-dirka.test.mjs [dirka|dedici]   (1-4 or 5 alone; none: both)
 import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-dirka'), DEL = process.argv[2] || '';
@@ -60,13 +60,6 @@ try {
     const P = g.race.player; return { pol: !!g.race.pol, id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num };
   });
   T.check('the run from the police with the career off: the garage\'s car (blue, the springs, number 42)', pol.pol && pol.id === 'levs' && pol.color === 0x1c5fd6 && pol.deli && pol.deli.vzmeti === 16 && pol.low === 0.05 && pol.num === 42, JSON.stringify(Object.assign(pol, { color: (pol.color >>> 0).toString(16) })));
-
-  // 5. a mission in a car of the game's own (06, the JELEN GT): that car from the garage, its paint, part and number
-  await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); k.garage.cars.jelen = { deli: { vzmeti: 16 }, color: 2, stripe: true, cond: {}, have: {}, num: 7 }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
-  await page.goto(srv.base + '/index.html?misija=06');
-  await page.waitForFunction(() => window.__game && window.__game.race && typeof Missions !== 'undefined' && Missions.run && window.__game.phase !== 'none', null, { timeout: 240000 });
-  const m = await page.evaluate(() => { const P = window.__game.race.player, k = JSON.parse(localStorage.getItem('tdgp-career')); return { on: k.on, id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num }; });
-  T.check('a mission with the career off: its car (JELEN GT) from the garage (blue, the springs, number 7)', !m.on && m.id === 'jelen' && m.color === 0x1c5fd6 && m.deli && m.deli.vzmeti === 16 && m.low === 0.05 && m.num === 7, JSON.stringify(Object.assign(m, { color: (m.color >>> 0).toString(16) })));
   }
   if (DEL !== 'dirka') {
   // 6. an old career with a retired car: each of them alone

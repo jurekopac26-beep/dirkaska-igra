@@ -5,7 +5,7 @@
 //   2. a championship with a round on a track that never was in the cup: still refused (the loader's check as before)
 //   3. a career with the best places of the seven events whose track was replaced: their stars counted at the new events; the money, the cars, the
 //      open stage, a cup's title and the track records as they were
-//   4. the missions: the 14 on the tracks that stay listed, one on a track to be deleted not started (its record kept)
+//   4. the records of the missions (deleted 30. 12. 2026) stay in the player's save as they were
 // (the pure functions: tests/kariera-pot.test.js)
 // Run: node tests/browser/izbrisane-proge.test.mjs
 // @run 60 s
@@ -16,7 +16,7 @@ const T = checker('izbrisane-proge');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 390, height: 844 }, { misijeIgre: true });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 390, height: 844 });
   const load = async (champ, career) => {
     await page.evaluate(([c, k]) => { for (const [key, v] of [['tdgp-champ', c], ['tdgp-career', k]]) if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); }, [champ, career]);
     await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 120000 });
@@ -77,9 +77,8 @@ try {
   T.check('the titles of the replaced cups kept', s.champ && s.champ.domaci && s.champ.domaci.best === 1 && s.champ.superstars && s.champ.superstars.best === 2, JSON.stringify(s.champ));
 
   // 4. the missions
-  const m = await page.evaluate(() => { Missions.openList(); const L = [...document.querySelectorAll('#mis-list .mis-c:not(.test)')].map(b => b.dataset.id); Missions.closeList();
-    return { L, izbris: L.filter(id => Core.TRACKS.find(t => t.id === Missions.byId(id).track).izbris), start: Missions.start('17'), rec: JSON.parse(localStorage.getItem('rra-misije') || '{}')['17'] }; });
-  T.check('the missions: the 14 on the tracks that stay listed, one on a track to be deleted not started, its record kept', m.L.length === 14 && !m.izbris.length && m.start === false && m.rec && m.rec.stars === 3, JSON.stringify(m));
+  const m = await page.evaluate(() => ({ rec: JSON.parse(localStorage.getItem('rra-misije') || '{}'), gone: typeof window.Missions === 'undefined' }));
+  T.check('the missions are gone, their records kept as they were', m.gone && JSON.stringify(m.rec) === JSON.stringify({ '17': { runs: 2, stars: 3, best: 61.5 } }), JSON.stringify(m));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));

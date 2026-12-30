@@ -85,12 +85,9 @@ Citati, datumi in zgodovina so v `docs/odlocitve.md` (razdelki kot tu); podrobno
 - Sklopa 0 in 8 sta odložena; orodje je samo v slovenščini (brez `tr()`); slik in seznamov napak ne shranjuj v repozitorij; poročilo `RRA-NAPAKE …`: `node tools/stamp.js --find <žig>`; posnetek `.rrp`: `node tools/posnetek.mjs` (ne shranjuj).
 
 ## Pred izidom: NEUPORABNO
-- Kar ne gre v 1.0 (testne proge, pokala »Domači pokal« in »Kratke proge«, vse misije, nova mapa), se pred izidom skrije za gumb **NEUPORABNO**; koda in testi ostanejo; orodje za napake in `?denar` se skrijeta ob zamrznitvi 23. 12.
+- Gumb **NEUPORABNO** in vse za njim (nova mapa, posebne misije, meni načinov, drag dirka) je izbrisano (30. 12., odločitev uporabnika); Jezero in Toskana ostaneta samo za teste in s povezavo `?proga=<id>`; orodje za napake in `?denar` se skrijeta ob zamrznitvi 23. 12.
 - Privzeta proga postane prva prava; avtošola gre z Jezera na pravo kratko progo (izbere in javi seja teme).
 - **Prednost zdaj: fizika (samo trki) in grafika** na računih biketraveler in jure.kopac26; partyslo dela grafiko že zdaj (Realizem na pravih progah brez PR; od 16. 11.), novih prog ne začne brez potrjenega seznama.
-
-## Posebne misije (`docs/misije.md`)
-- **Nova mapa in misije** gredo v različico 2.0; delo na njih je **ustavljeno**, dokler uporabnik ne reče drugače; dovoljen je samo najmanjši popravek, da testi ostanejo zeleni (pokvarjen test popravi seja, ki ga je povzročila); novo delo je v vrsti zadnje.
 
 ## Verigi prog
 - **Gorske proge** (`docs/gorske-proge.md`) in **Nove proge** (`docs/nove-proge.md`): PR verige gre na `main` brez vprašanja, ko so testi zeleni, nato se zažene naslednja proga; uporabnik verigo ustavi z »stop«. Zanimivosti samo do ~60 m ob cesti. OSM prek `api.openstreetmap.org/api/0.6/map?bbox=…` (`overpass-api.de` ne deluje).

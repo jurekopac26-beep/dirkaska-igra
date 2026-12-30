@@ -112,7 +112,6 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #tw-strip .c.me em { color: #3a3420; }
 #tw-strip .sep { flex: none; width: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgba(255, 255, 255, .7); }
 @media (min-width: 900px) { #tw-strip { left: 50%; right: auto; width: 760px; transform: translateX(-50%); border-radius: 0 0 6px 6px; } #tw-strip .c b { font-size: 16px; } #tw-strip .c span { font-size: 12px; } #tw-strip .c em { font-size: 10.5px; } }   /* (a computer's wide screen: the row in the middle, not stretched over all of it) */
-#hud.nv #tw-strip, #hud.nv #h-rank, #hud.nv #h-tower, #hud.nv #h-times, #hud.nv #h-sec, #hud.nv #h-lap, #hud.nv #h-note { display: none; }   /* (NEW VERSION · TEST 1: free driving, nothing to count, no corner signs) */
 /* the open road (Vršič): the run from the police (the heat in stars, the busted meter, flat tyres), the duel's gap to the rival */
 #h-pol, #h-gap { display: none; }
 #hud.pol #h-pol { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 3px; }

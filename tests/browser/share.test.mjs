@@ -25,9 +25,9 @@ try {
   await pa.evaluate((id) => { window.__game.stats.tracks[id] = 1; window.__game.onAction('to-title'); window.__game.onAction('to-stats'); }, SKRITA);
   await pa.waitForTimeout(300);
   const s2 = await pa.evaluate(() => ({ cells: [...document.querySelectorAll('.st-cell')].map(c => c.innerText.replace(/\s+/g, ' ')), got: [...document.querySelectorAll('.ach.got b')].map(b => b.textContent), all: document.querySelectorAll('.ach').length,
-    cards: Core.TRACKS.filter(d => !d.variantOf && !MENU.stanje(d)).length,   // (the tracks on the list, by the game's own rule, MENU.stanje: the variants on their cards; the frozen ones kept on the list (MENU.ohranjene) counted, those behind NEUPORABNO (test, pending) not)
+    cards: Core.TRACKS.filter(d => !d.variantOf && !MENU.stanje(d)).length,   // (the tracks on the list, by the game's own rule, MENU.stanje: the variants on their cards; the frozen ones kept on the list (MENU.ohranjene) counted, the hidden ones (test, pending) not)
     km100: [...document.querySelectorAll('.ach')].find(a => /100 kilometrov/.test(a.innerText)).innerText }));
-  // (the race above is on a real track: the tracks' counter counts it; one behind NEUPORABNO, SKRITA, set as raced too, is not counted)
+  // (the race above is on a real track: the tracks' counter counts it; one not in the menu, SKRITA, set as raced too, is not counted)
   T.check(`Dosežki: the numbers (Dirke 1, Proge 1/${s2.cards} ...), every achievement, the unlocked ones gold, the counting ones how far`, s2.cells.some(c => /^1 Dirke$/.test(c)) && s2.cells.includes(`1/${s2.cards} Proge`) && s2.got.includes('Prvi cilj') && s2.all >= 25 && /\(\d+,\d\/100\)/.test(s2.km100), JSON.stringify(s2));
 
   // 2. the ghost of the flying lap shared: a link and a file

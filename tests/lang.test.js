@@ -43,17 +43,17 @@ const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l =
 // 1. every tr(...) in the game's scripts: each string of its first argument is in the dictionary
 const missing = [], keysUsed = new Set();
 const ZB_FILES = ['js/zabava.js'].concat(fs.existsSync(path.join(ROOT, 'js', 'zabava')) ? fs.readdirSync(path.join(ROOT, 'js', 'zabava')).filter(f => f.endsWith('.js')).sort().map(f => 'js/zabava/' + f) : []);   // (Zabava: the novelties, docs/zabava.md)
-for (const f of ['js/game.js', 'js/nvmenu.js', 'js/nvheli.js', 'js/nvschool.js', 'js/missions.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js', 'js/najboljse.js'].concat(ZB_FILES)) {
+for (const f of ['js/game.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js', 'js/najboljse.js'].concat(ZB_FILES)) {
   const src = noComments(read(f));
   for (const m of src.matchAll(/\btr\(/g)) for (const s of literals(firstArg(src, m.index + 3))) { if (s === '') continue; keysUsed.add(s); if (!has(s)) missing.push(s); }
 }
 check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missing.length, missing.slice(0, 12).map(s => JSON.stringify(s)).join(' | '));
 
-// 1b. every other script of the game that calls tr() (js/missions/*, js/denar.js, js/shramba.js, js/nvride.js, js/cars/*, the world files ...):
+// 1b. every other script of the game that calls tr() (js/denar.js, js/shramba.js, js/cars/*, the world files ...):
 // found by walking js/ (vendor libraries, the dictionary itself, the error tool js/napake.js and the tester js/tester.js left out: they are
 // Slovenian only or speak no text of the game)
 {
-  const done = new Set(['js/game.js', 'js/nvmenu.js', 'js/nvheli.js', 'js/nvschool.js', 'js/missions.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js'].concat(ZB_FILES));
+  const done = new Set(['js/game.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js'].concat(ZB_FILES));
   const skip = new Set(['js/lang.js', 'js/napake.js', 'js/tester.js']), files = [], more = [], missing2 = [];
   const walkJs = (d) => { for (const e of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) { const rel = d + '/' + e.name;
     if (e.isDirectory()) { if (!/^(vendor|node_modules|data)$/.test(e.name)) walkJs(rel); } else if (e.name.endsWith('.js') && !skip.has(rel) && !done.has(rel)) files.push(rel); } };
@@ -61,7 +61,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
   for (const f of files.sort()) { const src = noComments(read(f)); let used = 0;
     for (const m of src.matchAll(/\btr\(/g)) for (const s of literals(firstArg(src, m.index + 3))) { if (s === '') continue; used++; keysUsed.add(s); if (!has(s) && !Lang.SAME.has(s)) missing2.push(f + ': ' + JSON.stringify(s)); }
     if (used) more.push(f); }
-  check(`tr() in the other ${more.length} scripts of js/ (missions, money, storage, ...): every text has its English`, !missing2.length, missing2.slice(0, 10).join(' | '));
+  check(`tr() in the other ${more.length} scripts of js/ (money, storage, ...): every text has its English`, !missing2.length, missing2.slice(0, 10).join(' | '));
 }
 
 // 2. the tables the game turns with tr(TABLE[k]): every text in them
@@ -85,8 +85,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
   // 2b. the other texts that reach tr() through a variable (tr(a[1]), tr(k), tr(what), tr(e) ...), which check 1 cannot see: the achievements
   // (ACH: name, task), the controls' keys and buttons (CTL_KEYS, CTL_PAD), the flying start, the challenge's time of day and season, the pit
   // board's tyre (STOP_TY), the rows of the statistics and of the police file (rows = [[...]], rows.push([...])), the rivals' character
-  // (chrWords), the career's rewards (careerPay's second argument; 'Nagrada' + ' (z najhitrejšim krogom)' as one text) and the water's
-  // message (js/nvwater.js, shown through tr(e)); a text without a word (S, 300 km/h, ', ') stays as it is
+  // (chrWords), the career's rewards (careerPay's second argument; 'Nagrada' + ' (z najhitrejšim krogom)' as one text); a text without a word (S, 300 km/h, ', ') stays as it is
   const miss2 = [], need = (where, s) => { if (s && /[A-Za-zČŠŽčšž]{3}/.test(s) && !has(s) && !Lang.SAME.has(s)) miss2.push(where + ': ' + s); };
   const ach = tableSrc('ACH'); if (!ach) miss2.push('(no table ACH)'); else for (const r of Function('return ' + ach)()) { need('ACH', r[1]); need('ACH', r[2]); }
   for (const k of ['CTL_KEYS', 'CTL_PAD']) { const t = tableSrc(k); if (!t) miss2.push('(no table ' + k + ')'); else for (const r of Function('return ' + t)()) need(k, r[1]); }
@@ -105,10 +104,7 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
     ls.forEach((s, q) => { if (has(s) || Lang.SAME.has(s)) return; if (q && has(ls[q - 1] + s)) return; need('careerPay', s); });
     if (/'\s*\+\s*\(/.test(arg)) for (let q = 1; q < ls.length; q++) if (ls[q]) need('careerPay', ls[q - 1] + ls[q]); }
   if (nPay < 4) miss2.push('(only ' + nPay + ' calls of careerPay found)');
-  const wat = noComments(read('js/nvwater.js')), wm = [...wat.matchAll(/return '([^']+)'/g)].map(x => x[1]);
-  if (!wm.length || !/NVWater\.step\([^)]*\);\s*if \(e\) showMsg\(tr\(e\)/.test(src)) miss2.push('(js/nvwater.js: no message, or game.js no longer shows it through tr(e))');
-  for (const s of wm) need('nvwater', s);
-  check(`texts reaching tr() through a variable (achievements, controls, flying start, challenge, statistics and police file rows (${nRows}), rivals, career rewards (${nPay}), water): all in English`, !miss2.length, miss2.slice(0, 10).join(' | '));
+  check(`texts reaching tr() through a variable (achievements, controls, flying start, challenge, statistics and police file rows (${nRows}), rivals, career rewards (${nPay})): all in English`, !miss2.length, miss2.slice(0, 10).join(' | '));
 }
 
 // 3. index.html: every text and label (aria-label, placeholder, title) the page shows before the game writes over it

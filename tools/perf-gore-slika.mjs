@@ -7,7 +7,7 @@
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
 
 const srv = await serve(), browser = await launch();
-const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, ...(process.env.DEZ ? { weather: 'rain' } : {}) }, { width: 844, height: 390 }, { seed: 12345 });
+const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, crV: 4, ...(process.env.DEZ ? { weather: 'rain' } : {}) }, { width: 844, height: 390 }, { seed: 12345 });
 await page.evaluate(() => {
   window.__gl = { calls: 0, verts: 0 };
   const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
