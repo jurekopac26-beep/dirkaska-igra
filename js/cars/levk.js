@@ -425,7 +425,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.deli('akumulator', () => { K.box(1.72, 0.187, 0.42, 0.2, 0.17, 0.14, 0, BL, BL2, true, IN);
             if (hi) for (const dx of [-0.065, 0.065]) K.cyl([1.72 + dx, 0.357, 0.39], [1.72 + dx, 0.375, 0.39], 0.013, dx < 0 ? RD : BL2, inn(3, { capA: null })); },
           (n) => { if (!hi) return; const k = 1 - Math.max(0, n - 1) * 0.035, y = 0.197 + 0.17 * k + (n ? 0.01 : 0.008), z = n ? 0.42 + 0.07 * (1 - k) - 0.04 * k : 0.39;   // (its cable: from its own terminal over its rear edge)
-            K.bar([n ? 1.62 + 0.1 * k : 1.655, y, z], [1.606, y, z], 0.008, RD, inn(3)); K.bar([1.606, y, z], [1.52, 0.31, 0.3], 0.008, RD, inn(3)); });
+            const x1 = n ? 1.612 + 0.1 * k : 1.655; K.rect((x1 + 1.602) / 2, y, z, x1 - 1.602, 0.016, RD, Object.assign({ dir: 'y' }, IN)); K.bar([1.606, y, z], [1.52, 0.31, 0.3], 0.008, RD, inn(3)); });
           K.deli('filter_zraka', () => K.cyl([1.17, 0.6, -0.42], [1.17, 0.74, -0.42], 0.085, BL2, inn(hi ? 8 : 6, { capA: null, capB: [0.62, 0.63, 0.66] })));
           K.deli('cip', () => { if (hi) K.box(1.03, 0.659, 0.11, 0.11, 0.03, 0.13, 0, [0.66, 0.67, 0.7], null, true, IN); });
           for (const id of ['turbo', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's hidden parts: mounts)
