@@ -211,10 +211,13 @@
     if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, C = [], step = 3;
     for (let i = 0; i < NC; i += step) for (const q of [-25, 0, 25]) { const x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q; if (Math.hypot(Math.max(bb.min.x - x, x - bb.max.x, 0), Math.max(bb.min.z - z, z - bb.max.z, 0)) < 800) C.push(x, T.hy[i] - 0.5, z, x, T.hy[i] + 15, z); }
     const ix = g.index ? g.index.array : null, cnt = ix ? ix.length : P.length / 3, keep = []; let last = 0;
+    // (the places in lots of 32 with a box about each: a lot whose box lies all behind a face is passed over)
+    const LOT = 96, lots = []; for (let o = 0; o < C.length; o += LOT) { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], z = Math.min(C.length, o + LOT); for (let k = o; k < z; k++) { const c = (k - o) % 3; b[c] = Math.min(b[c], C[k]); b[c + 3] = Math.max(b[c + 3], C[k]); } lots.push([o, z, ...b]); }
     for (let k = 0; k < cnt; k += 3) {
       const a = (ix ? ix[k] : k) * 3, b = (ix ? ix[k + 1] : k + 1) * 3, c = (ix ? ix[k + 2] : k + 2) * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, d = nx * P[a] + ny * P[a + 1] + nz * P[a + 2]; let on = false;
-      for (let j = 0; j < C.length; j += 3) { const o = (last + j) % C.length; if (nx * C[o] + ny * C[o + 1] + nz * C[o + 2] > d) { on = true; last = o; break; } }   // (the place that saw the one before first)
+      if (C.length && nx * C[last] + ny * C[last + 1] + nz * C[last + 2] > d) on = true;   // (the place that saw the one before first)
+      else for (const l of lots) { if (nx * l[nx > 0 ? 5 : 2] + ny * l[ny > 0 ? 6 : 3] + nz * l[nz > 0 ? 7 : 4] <= d) continue; for (let o = l[0]; o < l[1]; o += 3) if (nx * C[o] + ny * C[o + 1] + nz * C[o + 2] > d) { on = true; last = o; break; } if (on) break; }
       if (on) keep.push(k);
     }
     const gone = cnt - keep.length * 3; if (!gone) return 0;
@@ -277,19 +280,23 @@
   // the shadows of all that stands still (L: [mesh, its place]) in a few meshes of places alone, drawn only into the shadow map (world.shadowLo): one for each piece of
   // ground of up to KOS corners. A one-sided face that looks up is lit from any sun, and three.js casts from the faces turned away from it: such a face casts nothing and stays out
   function spaSence(root, lo, L, mat, of) {
-    const KOS = 14000, KS = [], Q = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3(), M4 = new THREE.Matrix4(), two = mat.side === THREE.DoubleSide;
-    for (const m of L) for (let t = m.isInstancedMesh ? m.count - 1 : 0; t >= 0; t--) { const g = m.geometry, p = g.attributes.position, ix = g.index, N = ix ? ix.count : p.count; if (m.isInstancedMesh) { m.getMatrixAt(t, M4); M4.premultiply(m.matrixWorld); } else M4.copy(m.matrixWorld);
-      for (let k = 0; k + 2 < N; k += 3) { [a, b, c].forEach((v, j) => v.fromBufferAttribute(p, ix ? ix.getX(k + j) : k + j).applyMatrix4(M4)); n.subVectors(b, a).cross(e.subVectors(c, a));
-        if (!two && n.y > 0 && n.y * SONCE > Math.hypot(n.x, n.z)) continue; Q.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]); } }
-    const kos = (q) => { if (!q.length) return; const lim = [Infinity, -Infinity, Infinity, -Infinity]; for (const t of q) { lim[0] = Math.min(lim[0], t[0]); lim[1] = Math.max(lim[1], t[0]); lim[2] = Math.min(lim[2], t[2]); lim[3] = Math.max(lim[3], t[2]); }
+    const KOS = 14000, two = mat.side === THREE.DoubleSide, M4 = new THREE.Matrix4(); let max = 0, nq = 0;
+    for (const m of L) { const g = m.geometry; max += (g.index ? g.index.count : g.attributes.position.count) * (m.isInstancedMesh ? m.count : 1); }
+    const Q = new Float32Array(max * 3), v = new THREE.Vector3();
+    for (const m of L) for (let t = m.isInstancedMesh ? m.count - 1 : 0; t >= 0; t--) { const g = m.geometry, p = g.attributes.position, ix = g.index && g.index.array, N = ix ? ix.length : p.count; if (m.isInstancedMesh) { m.getMatrixAt(t, M4); M4.premultiply(m.matrixWorld); } else M4.copy(m.matrixWorld);
+      const V = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) v.fromBufferAttribute(p, k).applyMatrix4(M4).toArray(V, k * 3);
+      for (let k = 0; k + 2 < N; k += 3) { const a = (ix ? ix[k] : k) * 3, b = (ix ? ix[k + 1] : k + 1) * 3, c = (ix ? ix[k + 2] : k + 2) * 3;
+        if (!two) { const ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2], ny = uz * wx - ux * wz; if (ny > 0 && ny * SONCE > Math.hypot(uy * wz - uz * wy, ux * wy - uy * wx)) continue; }
+        for (let e = 0; e < 3; e++) { Q[nq + e] = V[a + e]; Q[nq + 3 + e] = V[b + e]; Q[nq + 6 + e] = V[c + e]; } nq += 9; } }
+    const kos = (q) => { if (!q.length) return; const lim = [Infinity, -Infinity, Infinity, -Infinity]; for (const t of q) { const x = Q[t], z = Q[t + 2]; if (x < lim[0]) lim[0] = x; if (x > lim[1]) lim[1] = x; if (z < lim[2]) lim[2] = z; if (z > lim[3]) lim[3] = z; }
       const dx = lim[1] - lim[0], dz = lim[3] - lim[2], w = Math.max(dx, dz);
-      if (w > 60 && q.length * 3 > KOS || w > 260) { const o = dx > dz ? 0 : 2; q.sort((s, t) => s[o] - t[o]); let h = q.length >> 1; if (w > 260) { const mid = (lim[o] + lim[o + 1]) / 2; h = q.findIndex(t => t[o] > mid); if (h < 1) h = q.length >> 1; } kos(q.slice(0, h)); kos(q.slice(h)); return; }
-      KS.push(q); };
-    kos(Q);
-    for (const q of KS) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q.flat()), 3)); g.computeBoundingBox(); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat); m.name = 'senca'; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); lo.push([m, of]); }
+      if (w > 60 && q.length * 3 > KOS || w > 260) { const o = dx > dz ? 0 : 2, mid = w > 260 ? (lim[o] + lim[o + 1]) / 2 : q.map(t => Q[t + o]).sort()[q.length >> 1], A = q.filter(t => Q[t + o] < mid), B = q.filter(t => Q[t + o] >= mid); if (A.length && B.length) { kos(A); kos(B); return; } }
+      const P = new Float32Array(q.length * 9); q.forEach((t, k) => P.set(Q.subarray(t, t + 9), k * 9));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.computeBoundingBox(); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'senca'; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); lo.push([m, of]); };
+    kos(Float64Array.from({ length: nq / 9 }, (_, k) => k * 9));
   }
+
   /* the finished world (World.build is done: the people, the yard and the steps of the stands are in), SREDNJA and VISOKA, for the crowded start: 22 cars leave the
      world few draws. The same picture from fewer pieces:
      - the shadows of what stands still in a few meshes of their own (spaSence), so that a thing is one draw and not two
