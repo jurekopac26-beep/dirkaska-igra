@@ -84,10 +84,10 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   // the truck bought, and outside the career: the car of the race is the depot's truck and it alone is in career.rent when the race starts
   const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
   const most = new Function('Core', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
-    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
+    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, vKar = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
     const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
     const ensureTrack = (t) => { seen.push({ t, car: S.car, rent: career.rent && career.rent.id }); };
-    ${cut('const rentId = ', '\n')}
+    ${cut('const kupljen = ', '  const owned = ')}
     ${cut('function depoTruck()', "/* the AIRFIELD's TV filming")}
     return { depoStart, depoBack, depoTruck, seen };`);
   const najem = (cars, rent, on = true) => {
