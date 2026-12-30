@@ -28,7 +28,7 @@ const srv = await serve();
 const browser = await launch();
 try {
   // 1., 2. the yard of the new menu
-  { const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, carV: 3, carId: ID, color: 4 }, { width: 412, height: 915 }, { menu: true, init });
+  { const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, carV: 3, carId: ID, color: 4 }, { width: 412, height: 915 }, { menu: true, init });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.route('**/garaza.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><script>window.__garageEmbed = { open(p) { parent.__garStub = p; parent.__garDela(); setTimeout(() => parent.__garageClose({ car: p.car }), 50); }, back() { parent.__garageClose({}); } }; parent.__garageReady();</script>' }));
     await page.click('[data-act="single"] >> visible=true');
@@ -50,7 +50,7 @@ try {
     T.check('1., 2. no errors on the page', errors.length === 0, JSON.stringify(errors.slice(0, 3)));
     await page.context().close(); }
   // 3. the picture of the car where the yard has no 3D
-  { const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, carV: 3, carId: ID, color: 4 }, { width: 412, height: 915 }, { menu: true, init });
+  { const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, carV: 3, carId: ID, color: 4 }, { width: 412, height: 915 }, { menu: true, init });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.evaluate(() => { MenuCar.supported = () => false; window.__shots = []; const f0 = Render.carShot; Render.carShot = function (o) { window.__shots.push({ id: o.id, color: o.color, num: o.num, deli: o.deli, stripe: o.stripe, skoda: o.skoda }); return f0.apply(this, arguments); }; });
     await page.click('[data-act="single"] >> visible=true');

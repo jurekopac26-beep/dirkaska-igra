@@ -2,7 +2,7 @@
 // on the autopilot to the places asked, and the screen (the chase camera with the mission's panel, as on the phone) is saved, upright
 // (390 x 844) and/or on its side (844 x 390); a mission with its own autopilot (def.pilot(run): [steer, throttle, brake], e.g. down the road) is driven by it. For a session to check its mission with one picture, without writing a script each time.
 // In test-results/misije/ (or --out): <id>-<where>-<pokonci|lezece>.png, and a line per picture with the mission's state (time, end, gauges).
-//   node tools/misija-slika.mjs 06                         the start (the intro card), upright
+//   node tools/misija-slika.mjs 06                         the start (the lights), upright
 //   node tools/misija-slika.mjs 06 --t 20,60 --lezece      20 s and 60 s after the start, on its side
 //   node tools/misija-slika.mjs 06 --pred 60 --pokonci --lezece   60 m before the finish, both ways
 //   node tools/misija-slika.mjs 06 --konec                 driven to the end of the mission: the result

@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded, makeRace, raceState } = require('./lib/sim.js');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -30,7 +31,7 @@ check('the helpers before any drive: a post, a box, a parked car, a fence', B.po
 // a part of the world with its own bodies (del.bodies), registered like the themes do
 const own = [{ x: 0, z: 0, r: 0.4, kind: 'tree' }, { x: 20, z: 0, hx: 3, hz: 1, a: 0.3 }];
 S.add({ id: 'x-svet', bodies: own });
-S.go('jezero');
+S.go(PROGA);
 
 function drive(model, numAI, extra) {
   const race = makeRace(C, 'sola', () => Object.assign({ numAI, playerGrid: numAI + 1, laps: 1, playerModel: C.MODELS.find(m => m.id === model), assist: 0, seed: 9, difficulty: 1, damage: 0, phys: 'cs' }, S.opts(), extra || {}));

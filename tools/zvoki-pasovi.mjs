@@ -46,7 +46,7 @@ async function osm(page, id) {
   const tr = await page.evaluate(([id, own]) => {
     const def = Core.TRACKS.find(d => d.id === id), G = (window.GEO && GEO.tracks[id]) || own; if (!def || !G) return null;
     const T = new Core.Track(def), D2R = Math.PI / 180, a = 6378137, e2 = 0.0066943799901413165, s0 = Math.sin(G.lat0 * D2R), w = 1 - e2 * s0 * s0, M = a * (1 - e2) / Math.pow(w, 1.5), N = a / Math.sqrt(w), c = Math.cos(G.lat0 * D2R), r = G.rot * D2R;
-    const pts = [];   // (every 20 m: the world's x, z, the normal, lat, lon; js/journey.js gameLL)
+    const pts = [];   // (every 20 m: the world's x, z, the normal, lat, lon)
     for (let s = 10; s < T.len; s += 20) { const i = T.idx(s), x = T.px[i], z = T.pz[i], east = x * Math.cos(r) + z * Math.sin(r), south = -x * Math.sin(r) + z * Math.cos(r);
       pts.push([s, x, z, T.nx[i], T.nz[i], G.lat0 - south / M / D2R, G.lon0 + east / (N * c) / D2R]); }
     return { pts, len: T.len, s0: T.startS || 0, open: !!T.open, lat0: G.lat0, lon0: G.lon0, rot: G.rot, M, N, c, scaled: G.kind !== 'real' };

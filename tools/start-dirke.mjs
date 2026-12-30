@@ -6,7 +6,7 @@
 //   node tools/start-dirke.mjs --izbor                  hitro, brez upočasnitve: čas nalaganja vseh pravih prog (izbor 5 najtežjih)
 //   node tools/start-dirke.mjs [--proge=a,b,c] [--cpu=4] [--ponovi=1] [--izhod=pot.json]
 // Igro iz druge mape (npr. main): GAME_ROOT=pot.
-import { serve, launch, openGame } from '../tests/browser/lib.mjs';
+import { serve, launch, openGame, PROGA } from '../tests/browser/lib.mjs';
 import { devices } from '../tests/lib/playwright.mjs';
 import fs from 'node:fs';
 
@@ -36,7 +36,7 @@ async function izbor(browser, base) {
 }
 
 async function ena(browser, base, id) {
-  const { ctx, page, errors } = await openGame(browser, base + '/index.html', { track: 'jezero' }, PIXEL.viewport, { touch: true, context: { userAgent: PIXEL.userAgent, screen: PIXEL.screen, deviceScaleFactor: PIXEL.deviceScaleFactor, isMobile: true } });
+  const { ctx, page, errors } = await openGame(browser, base + '/index.html', { track: PROGA }, PIXEL.viewport, { touch: true, context: { userAgent: PIXEL.userAgent, screen: PIXEL.screen, deviceScaleFactor: PIXEL.deviceScaleFactor, isMobile: true } });
   try {
     // na zaslon prog, kartica izbrana (brez upočasnitve), nato CPU ×4 in tap »Start«
     await page.evaluate(async (id) => {

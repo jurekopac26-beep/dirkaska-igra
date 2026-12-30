@@ -40,7 +40,7 @@ async function open(id) {
   const page = await ctx.newPage();
   page.on('pageerror', e => log('pageerror:', e.message));
   page.on('console', m => { if (m.type() === 'error') log('console:', m.text().slice(0, 200)); });
-  const raw = JSON.stringify({ track: id, sound: 0, comm: 0, codrv: 0, quali: 0, faults: 0, hlv: 0, damage: 0, quality: 'high', detail: 'high', carDet: 'high', shadows: 1, weather: 'dry', tod: 'day', season: 'summer', intro: 2, music: 0 });
+  const raw = JSON.stringify({ track: id, sound: 0, comm: 0, codrv: 0, quali: 0, faults: 0, hlv: 0, damage: 0, quality: 'high', detail: 'high', carDet: 'high', shadows: 1, weather: 'dry', tod: 'day', season: 'summer', music: 0 });
   await page.addInitScript((raw) => {
     for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-defaults-v6', 'tdgp-defaults-v7', 'tdgp-defaults-v8', 'tdgp-defaults-v9', 'tdgp-defaults-v10', 'tdgp-noadapt']) localStorage.setItem(k, '1');
     localStorage.setItem('tdgp-settings', raw); localStorage.setItem('tdgp-menu', 'old');

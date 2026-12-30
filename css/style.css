@@ -1180,8 +1180,8 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
   #s-pause.pi.wx .pause-strat { margin-top: 4px; font-size: 11.5px; line-height: 1.3; }
   #s-pause.pi.wx .ps-l { line-height: 1.15; }
   #s-pause.pi.wx .pit-row { margin: 4px 0 0; flex-wrap: nowrap; gap: 6px; }   /* (Gume v boksih beside its buttons, the words in two lines if need be) */
-  #s-pause.pi.wx .pit-row .rlbl { flex: 0 1 auto; min-width: 0; font-size: 12px; line-height: 1.15; }
-  #s-pause.pi.wx .pit-row .seg { flex: none; }
+  #s-pause.pi.wx .pit-row .rlbl { flex: 1 1 0; min-width: 3.6em; font-size: 12px; line-height: 1.15; }
+  #s-pause.pi.wx .pit-row .seg { flex: 0 1 auto; min-width: 0; }   /* (a narrow phone, 320 px: no wider than what its label leaves, so fitSegs gives it smaller letters; it pushed the label to nothing and stood out of the panel) */
   #s-pause.pi.wx .pit-row .seg button { min-height: 34px; padding-left: 7px; padding-right: 7px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -1316,14 +1316,6 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .prof-row .rlbl { flex: 1 1 200px; min-width: 0; }
 .prof-row .rlbl small, #set-kopije summary small { display: block; margin-top: 3px; font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); color: var(--muted); }
 #set-kopije summary small { display: inline; margin: 0 0 0 6px; }
-/* Pikes Peak: the course flyover before the start (TV captions at the famous places; the touch controls out of the picture while it runs) */
-#pk-fly { display: none; position: absolute; left: calc(14px + var(--sl)); top: calc(14px + var(--st)); max-width: calc(100% - 90px); padding: 8px 14px 9px; border-left: 4px solid var(--lcd); border-radius: 0 8px 8px 0; background: linear-gradient(90deg, rgba(10, 14, 22, .82), rgba(10, 14, 22, .55)); color: var(--chalk); pointer-events: none; opacity: 0; }
-#pk-fly.show { display: block; }
-#pk-fly small { display: block; font: 700 clamp(9px, 1.9vh, 11px)/1.2 var(--f-ui); letter-spacing: .18em; color: var(--lcd); }
-#pk-fly b { display: block; font: 400 italic clamp(22px, min(6.4vh, 8vw), 34px)/1.05 var(--f-display); text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
-#pk-fly span { display: block; font: 700 clamp(13px, 3.2vh, 17px)/1.2 var(--f-ui); color: var(--lcd); }
-#pk-fly em { display: block; margin-top: 4px; font: 400 clamp(9px, 1.8vh, 11px)/1.2 var(--f-ui); font-style: normal; color: rgba(246, 246, 241, .6); }
-body.pkfly #touch { visibility: hidden; }
 
 /* ================= THE FLEET (42 vehicles in 10 categories) ================= */
 /* the car screen: the categories (chips) across the top of the showroom and the cars of the chosen one (a strip) along its bottom, both

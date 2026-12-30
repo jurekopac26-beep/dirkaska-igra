@@ -2,10 +2,10 @@
 // 1. Monaco at night (quality 'high'): the facades' windows lit, glows round the floodlights' lamps, the lights' glow (bloom) in the post
 //    pass; by day none of it (and no stars).
 // 2. Suzuka in the rain: the lights' reflections on the wet road, the drops' splashes, puddles on the circuit's tarmac; dry: none.
-// 3. Jezero: the crowd excited when the lights go out (the stands and the spectators: uHype), calm again a few seconds later.
+// 3. The test circuit: the crowd excited when the lights go out (the stands and the spectators: uHype), calm again a few seconds later.
 // 4. A formula at speed: sparks from its plank.
 //   node tests/browser/look.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('the new look: night, rain, crowd, sparks');
 const srv = await serve();
@@ -38,8 +38,8 @@ try {
   const w2 = await page.evaluate(() => Render.wetFx());
   T.check('a dry road: no reflections, no splashes, no puddles', w2.streaks === 0 && w2.splashes === 0 && w2.puddles === 0, JSON.stringify(w2));
 
-  // 3. the crowd on Jezero: the lights go out
-  await startTrack(page, 'jezero');
+  // 3. the crowd on the test circuit: the lights go out
+  await startTrack(page, PROGA);
   await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.race.state !== 'racing'; i++) g.sim(0.05, true); });
   await draw(2, 1 / 60);
   const h1 = await look();

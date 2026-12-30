@@ -13,14 +13,14 @@
 // Run: node tests/browser/kariera-atlas.test.mjs
 // (its time: 89 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
 // @run 64 s
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('kariera-atlas');
 const srv = await serve();
 const browser = await launch();
 const U = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, { width: 1280, height: 720 }, { menu: true });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 1280, height: 720 }, { menu: true });
   const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); };
   // the map opened as the menu opens it, its picture drawn: the capsules as they stand, the renderer's count
   const open = () => page.evaluate(async () => {

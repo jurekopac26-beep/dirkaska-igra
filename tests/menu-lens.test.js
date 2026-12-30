@@ -82,7 +82,7 @@ for (const id of Object.keys(ME)) if (!C.TRACKS.some(d => d.id === id)) moff.pus
 check(`every track (${C.TRACKS.length}, the test tracks and the variants too) has its measures for the menus, as the game's road (node tools/menu-lens.js)`, !moff.length, moff.join(', '));
 
 // the flyovers: the menu offers camera 2 where the route has a flyover and plays assets/maps/fly-<id>.webm over its first picture
-const maps = fs.readdirSync(path.join(ROOT, 'assets', 'maps')), flown = ids.filter(id => RT[id] && RT[id].fly), foff = [];
+const maps = fs.readdirSync(path.join(ROOT, 'assets', 'maps')), flown = C.TRACKS.map(d => d.id).filter(id => RT[id] && RT[id].fly), foff = [];   // (a variant with its own flyover too: pikesg)
 for (const id of flown) {
   const F = RT[id].fly;
   for (const e of ['webm', 'webp']) if (!maps.includes('fly-' + id + '.' + e)) foff.push('fly-' + id + '.' + e + ' is missing');

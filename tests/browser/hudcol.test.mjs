@@ -21,7 +21,7 @@
 import net from 'node:net';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const T = checker('the texts under the map (hudCol)');
@@ -153,10 +153,10 @@ async function both(page, name, msg, want, opt = {}) {
 }
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'gozd', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'pembrey', tower: 2, radio: 1, damage: 1, line: 0 }, { width: 640, height: 360 }, CTX);
 
-  // 1. a race on a circuit (Bakreni gozd): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
-  await startTrack(page, 'gozd');
+  // 1. a race on a circuit (Pembrey): the start (START!), a pit stop on the autopilot (the progress bar first under the map), the last lap
+  await startTrack(page, 'pembrey');
   await page.evaluate(() => Promise.all(['italic 800 32px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ'))));   // (the top left's face, as a phone draws it: the column is measured against its rows)
   await toRacing(page);
   await both(page, 'race-start', 'START!', ['h-msg']);
@@ -187,8 +187,8 @@ try {
   T.check('no ROČNA (handbrake) button on the screen in any steering mode, on its side and upright: ZAVORA and PLIN side by side, as tall as each other (tilting: apart, the brake on the left); a touch where ROČNA was brakes',
     pedals.length === 6 && pedals.every(o => !o.drift && o.ids === PED[o.m] && !/ROČNA|HANDBRAKE/.test(o.words) && o.apart && o.tall) && pedals.filter(o => o.above).every(o => o.above.brk === 1 && o.above.hand === false), JSON.stringify(pedals));
   const entry = await page.evaluate(() => { const g = window.__game, P = g.race.player, Tt = document.getElementById('toast'); let e = null; g.pause(); P.dmg = 0.5;
-    for (let k = 0; k < 6000 && !(g.pitStop.on && P.inPit); k++) { if (P.dmg > 0.9) P.dmg = 0.9; if (P.lap >= 1 && !P.repairN) P.pitWant = true; if (P.inPit || g.pitAuto.st) g.sim(1 / 60, false, 0, 0); else g.sim(0.1, true);
-      if (!e && P.inPit) e = { toast: Tt.classList.contains('show') ? Tt.textContent : '', tag: g.toastTag }; }   // (the way in: the toast, what it is about)
+    for (let k = 0; k < 6000 && !(g.pitStop.on && P.inPit); k++) { if (P.dmg > 0.9) P.dmg = 0.9; if (P.dist > 500 && !P.repairN) P.pitWant = true; if (P.inPit || g.pitAuto.st) g.sim(1 / 60, false, 0, 0); else g.sim(0.1, true);
+      if (!e && P.inPit) e = { toast: Tt.classList.contains('show') ? Tt.textContent : '', tag: g.toastTag }; }   // (past the way out, which may follow the start: a stop asked for there only crosses the lane; the way in: the toast, what it is about)
     P.dmg = Math.min(P.dmg, 0.9); const r = g.race; r.__step = r.step; r.step = function () { }; g.resume(); return e; });   // (the custom stop's panel open: the race held while it is measured)
   T.check('the way in: the toast "Sedaj lahko spustiš plin, vse bo naredil sam.", about the pit stop (gone with the autopilot)', !!entry && entry.toast === TOAST && entry.tag === 'pit', JSON.stringify(entry));
   // the custom stop's panel (POSTANEK PO MERI) at the way in, in every way of steering, in Slovenian and in English, either way the phone is
@@ -342,8 +342,8 @@ try {
       if (await until(B.page, () => { const n = window.__game.net; return !!(n && n.open && n.peer && n.synced); }, 30000).catch(() => false)) break;
       if (k === 3) throw new Error('the friend did not get into the room in 3 tries of 30 s');
     }
-    await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); });
-    await until(B.page, () => window.__game.net.track === 'jezero');
+    await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = PROGA; t.dispatchEvent(new Event('change')); });
+    await until(B.page, () => window.__game.net.track === PROGA);
     await A.page.evaluate(() => window.__game.onAction('net-go'));
     for (const x of [A, B]) await until(x.page, () => { const n = window.__game.net; return !!(n && n.race && n.race.startT != null); }, 90000);
     for (const [x, k] of [[A, 'port'], [B, 'land']]) {

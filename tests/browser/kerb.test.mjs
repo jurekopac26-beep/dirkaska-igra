@@ -13,7 +13,7 @@
 //    draw call), its paint in a 64 x 1024 alpha tile (transparent, no depth write, drawn under the tyre marks), the tile's edges clear (no quad
 //    outline), the same on every build; the other circuits keep their plain opaque line.
 //   node tests/browser/kerb.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('Toskana kerb: worn outer edge, gravel shoulder under it');
 const srv = await serve();
@@ -140,13 +140,13 @@ try {
   const a2 = await ch.page.evaluate(MEASURE);
   // the same on every build: the track again (another track in between, so that the world is really built a second time), Math.random changed
   await ch.page.evaluate(() => { Math.random = () => 0.987654; });
-  await startTrack(ch.page, 'jezero');
+  await startTrack(ch.page, PROGA);
   await startTrack(ch.page, 'toskana');
   const b = await ch.page.evaluate(MEASURE), built = await ch.page.evaluate(() => window.__built);
   T.check('the world is really built a second time (the second start of the track is not skipped)', built.filter(id => id === 'toskana').length === 2, built.join(', '));
   T.check('the same edge on a second build (positions identical, Math.random not used)', b.hash === a2.hash && b.verts1 === a2.verts1 && b.stripHash === a2.stripHash && b.stripVerts === a2.stripVerts && b.hash === a.hash && !!b.el && b.el.hash === a.el.hash && b.el.mean === a.el.mean, `kerb ${a.hash} / ${a2.hash} / ${b.hash}, shoulder ${a2.stripHash} / ${b.stripHash}`);
   // another track with kerbs keeps its plain opaque kerb (no alpha, not transparent)
-  await startTrack(ch.page, 'grom');
+  await startTrack(ch.page, 'kagerod');
   const c = await ch.page.evaluate(() => { const W = Render.world; let k = null; W.root.traverse(o => { if (o.isMesh && o.material && o.material.map && o.material.map.image && o.material.vertexColors && o.geometry.attributes.uv && !k) { const t = o.material.map.image; if (t.width === 32 && t.height === 64) k = o; } });
     return k ? { itemSize: k.geometry.attributes.color.itemSize, transparent: k.material.transparent, name: k.name } : null; });
   const gl = await ch.page.evaluate(() => { const W = Render.world; return { named: !!W.root.getObjectByName('edgeline') }; });

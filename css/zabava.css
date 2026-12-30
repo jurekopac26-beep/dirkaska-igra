@@ -1,15 +1,4 @@
-/* Zabava (js/zabava.js, js/zabava/): the card before the start, the block in the results, the HUD's extra lines and rows */
-
-/* the card before the start (the team's goals): over the game, the choices as big buttons, upright and on its side */
-.zb-card { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 7, 12, 0.55); font-family: var(--f-ui, Roboto, sans-serif); }
-.zb-cbox { width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 16px 16px 12px; border-radius: 16px; background: rgba(10, 14, 22, 0.94); border-top: 4px solid #ffd34d; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); color: #fff; }
-.zb-ct { display: block; font: 800 13px/1.2 var(--f-ui, Roboto, sans-serif); letter-spacing: 1.6px; color: #ffd34d; }
-.zb-cs { margin: 6px 0 10px; font: 400 13px/1.35 var(--f-ui, Roboto, sans-serif); color: #c9d2de; }
-.zb-ci { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; padding: 12px 14px; min-height: 48px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 600 15px/1.25 var(--f-ui, Roboto, sans-serif); text-align: left; cursor: pointer; }
-.zb-ci em { flex: none; font: 800 13px/1 var(--f-ui, Roboto, sans-serif); font-style: normal; color: #9fe07a; }
-.zb-ci:focus, .zb-ci:hover { outline: none; border-color: #ffd34d; background: rgba(255, 211, 77, 0.14); }
-.zb-ci.ghost { background: transparent; color: #c9d2de; font-weight: 500; }
-@media (orientation: landscape) and (max-height: 480px) { .zb-cbox { width: min(560px, 100%); padding: 10px 14px 6px; } .zb-ci { min-height: 40px; padding: 8px 12px; margin-bottom: 6px; } .zb-cs { margin: 4px 0 8px; } }
+/* Zabava (js/zabava.js, js/zabava/): the block in the results, the HUD's extra lines and rows */
 
 /* the block in the results (#res-zb): the coach, the challenges by the road, ... one section each */
 .zb-res { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font: 400 13px/1.4 var(--f-ui, Roboto, sans-serif); color: #dfe6ef; }
@@ -69,4 +58,5 @@
 #touch.m-wheel #zb-shift { bottom: calc(16px + var(--sb) + clamp(130px, 44vh, 200px)); }
 @media (orientation: landscape) { #touch.m-tilt #zb-shift { bottom: calc(var(--cb) + max(var(--ch), clamp(80px, 29vh, 132px)) + 12px); } }
 .zb-res .zb-drag-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.zb-res .zb-drag-res .zb-ci { width: auto; margin: 0; min-height: 40px; padding: 8px 14px; color: #fff; font: 700 13px/1.2 var(--f-ui, Roboto, sans-serif); }
+.zb-ci { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 14px; min-height: 40px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 700 13px/1.2 var(--f-ui, Roboto, sans-serif); text-align: left; cursor: pointer; }
+.zb-ci:focus, .zb-ci:hover { outline: none; border-color: #ffd34d; background: rgba(255, 211, 77, 0.14); }

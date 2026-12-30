@@ -21,7 +21,7 @@
 // - the commentator's destruction lines: the player's lost part (its own name), the wreck, fire; a rival's wheel, fire and retirement
 //   nearby; the counts afresh after a repair; the player's wheel last (no "three wheels": the wheel rule ends the game, 9. 11. 2026)
 //   node tests/browser/cars-ui.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA, progaRec } from './lib.mjs';
 
 const T = checker('the fleet in the menus (categories, order, saves, championship, retiring, commentator)');
 const srv = await serve();
@@ -270,14 +270,15 @@ try {
     // a record and a lap ghost of the retired model (stored by an older build): the LEV S's (its name on the boards, the ghost drawn as it)
     await page.evaluate(() => {
       localStorage.setItem('tdgp-records', JSON.stringify({ tracks: { 'pikes2@cs': { bestTime: 250.5, board: [{ name: 'Ana', car: 'STARO IME', carId: 'p206', time: 250.5, splits: [], date: 1700000000000, upg: {} }] } } }));
-      localStorage.setItem('tdgp-ghost-jezero@cs', JSON.stringify({ v: 1, dt: 0.1, n: 3, t: 61.5, car: 'p206', color: 0xd81f2a, stripe: true, lap: 1, q0: [0, 0, 0], d: btoa(String.fromCharCode(...new Uint8Array(3 * 7 * 2))) }));
+      localStorage.setItem('tdgp-ghost-' + progaRec() + '@cs', JSON.stringify({ v: 1, dt: 0.1, n: 3, t: 61.5, car: 'p206', color: 0xd81f2a, stripe: true, lap: 1, q0: [0, 0, 0], d: btoa(String.fromCharCode(...new Uint8Array(3 * 7 * 2))) }));
     });
     await load(JSON.stringify({ carV: 3, phys: 'cs', carId: 'kaze', car: 0, sound: 0, comm: 0, quali: 0, track: 'pikes', mode: 'tt' }));   // (Pikes Peak's time trial: its board)
     const bd = await page.evaluate(async () => { window.__game.onAction('to-board'); await window.__settled('board');
       return { rows: [...document.querySelectorAll('#board-body tbody tr')].map(tr => tr.textContent).filter(t => /Ana/.test(t)), old: /STARO IME/.test(document.getElementById('board-body').textContent) }; });
-    await startTrack(page, 'jezero');
+    await page.evaluate(() => { window.__game.S.mode = 'race'; });   // (the circuit raced, not its time trial: that keeps a ghost of its own)
+    await startTrack(page, PROGA);
     const gh = await page.evaluate(() => window.__game.ghost);
-    T.check('a record and a lap ghost of the retired model: the LEV S\'s (Pikes Peak\'s board and its Time Attack 1 class: "LEV S", never the stored name; the Jezero lap ghost: the LEV S)',
+    T.check('a record and a lap ghost of the retired model: the LEV S\'s (Pikes Peak\'s board and its Time Attack 1 class: "LEV S", never the stored name; the lap ghost of the circuit: the LEV S)',
       bd.rows.length === 2 && bd.rows.every(t => /LEV S/.test(t)) && !bd.old && !!gh && gh.car === 'levs' && gh.name === 'LEV S' && gh.lap === true, JSON.stringify({ bd, gh }));
     T.check('no page errors (saves)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();
@@ -289,12 +290,12 @@ try {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana', carV: 3, carId: 'titan', quali: 0, damage: 1 }, { width: 480, height: 270 }, { init: SETTLE });
     const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
     const rivals = () => page.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, cars: [...new Set(r.cars.filter(c => !c.isPlayer).map(c => c.m.id))].join(), me: r.player.m.id, champ: !!r.champ }; });
-    await act('to-champ-nu'); await settle(page, 'champ');   // (Domači pokal: behind NEUPORABNO, a cup of the test tracks)
+    await act('to-champ'); await settle(page, 'champ');
     const pick0 = await page.evaluate(() => document.getElementById('ch-diff').textContent);
     await page.evaluate(() => document.querySelector('[data-champ="domaci"]').click()); await act('champ-go');
-    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'jezero'); }, null, { timeout: 90000 });
+    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === Core.CHAMPS.find(c => c.id === 'domaci').tracks[0]); }, null, { timeout: 90000 });
     const r1 = await rivals();
-    await page.evaluate(async () => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); } });
+    await page.evaluate(async () => { const g = window.__game; g.pause(); for (let i = 0; i < 900 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); } });
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 60000 });
     await page.evaluate(() => document.getElementById('res-restart').click()); await settle(page, 'champ');
     const st = () => page.evaluate(() => ({ rows: [...document.querySelectorAll('#ch-body tbody tr')].map(r => r.children[2].textContent), mycar: document.getElementById('ch-mycar').textContent, diff: document.getElementById('ch-diff').textContent, saved: JSON.parse(localStorage.getItem('tdgp-champ') || 'null') }));
@@ -316,7 +317,7 @@ try {
     // round 2 with qualifying: sized and driven by the championship's TITAN field, the race too
     await page.evaluate(() => { window.__game.S.quali = 1; });
     await act('champ-go');
-    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'gora' && g.race.quali); }, null, { timeout: 90000 });
+    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'kildare' && g.race.quali); }, null, { timeout: 90000 });
     const q0 = await page.evaluate(() => window.__game.qual.n);
     // a destroyed car on the qualifying lap: the banner offers the lap again ("Ponovi krog"), which drives it again (the rivals' laps kept).
     // (Orodje za napake · Zadnji posnetki: a lap left once its recording has 2 s, js/napake.js RRP.min, asks first whether to keep it: Ne.
@@ -338,12 +339,12 @@ try {
       q0 === 19 && qr.length === 20 && qr.filter(c => c === 'TITAN').length === fm.own && qr.includes('LEV S') && ofField(qr.filter(c => c !== 'LEV S')) && r2.n === 20 && r2.cars.split(',').sort().join() === fm.ids && r2.me === 'levs', JSON.stringify({ q0, qr, r2 }));
     // a championship started in the FORMULA ORKAN (a one-make class, no field of its own; kept after round 1) and the next round in the
     // LEV S: still its nineteen formulas (the standings, "tekmeci: 19× FORMULA ORKAN", the race)
-    await page.evaluate(() => localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, car: 'formula', n: 19, rounds: [{ track: 'jezero', order: Core.champKeys(19), rain: 0 }] })));
+    await page.evaluate(() => localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, car: 'formula', n: 19, rounds: [{ track: 'sosnova', order: Core.champKeys(19), rain: 0 }] })));
     await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); }); await act('to-champ'); await settle(page, 'champ');
     const s3 = await st();
     await act('champ-go');
-    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'gora'); }, null, { timeout: 90000 });
+    await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === 'kildare'); }, null, { timeout: 90000 });
     const r3 = await rivals();
     T.check('a championship started in the FORMULA ORKAN, round 2 in the LEV S: its rivals still formulas (the standings: nineteen, "tekmeci: 19× FORMULA ORKAN"; the race: nineteen)',
       s3.mycar === 'LEV S' && /tekmeci: 19× FORMULA ORKAN/.test(s3.diff) && s3.rows.filter(c => c === 'FORMULA ORKAN').length === 19 && r3.n === 20 && r3.cars === 'formula' && r3.me === 'levs',
@@ -355,9 +356,9 @@ try {
   // 9. the commentator's destruction lines (the game's calls recorded; the KOZOROG: its parts by their names); a destroyed car (the
   //    KAZE RS): VOZILO UNIČENO with Odstopi (the second tap retires), the results with Odstop, no record; Ogled vozila there
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'kozorog', damage: 2, track: 'jezero' }, { width: 844, height: 390 }, { init: SETTLE });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'kozorog', damage: 2, track: PROGA }, { width: 844, height: 390 }, { init: SETTLE });
     await page.evaluate(() => { window.__said = []; const o = Comm.say; Comm.say = (k, v, p, q) => { window.__said.push({ k, v: v ? JSON.parse(JSON.stringify(v)) : null, t: window.__game.race ? +window.__game.race.time.toFixed(2) : 0 }); return o(k, v, p, q); }; });
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const said = () => page.evaluate(() => window.__said.map(s => s.k + (s.v && (s.v.part || s.v.wheel || s.v.a) ? ':' + (s.v.part || s.v.wheel || s.v.a) : '')));
     // the commentator: run, then the player's door, the rivals' troubles near the player (the player's wheel last: it ends the game)
     const c1 = await page.evaluate(() => {
@@ -385,7 +386,7 @@ try {
     // its own with no rivals (the menu's Opponents 0): with them a rival's knock (rivalWheel, contact) set the stopped wreck moving again
     // in some runs (74 km/h on one branch, 1 on another, 23. 11. 2026); the field back as it was for the races after it
     const riv0 = await page.evaluate(() => { const S = window.__game.S, v = S.rivals; S.rivals = 0; return v; });
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const k3 = await page.evaluate(() => { const g = window.__game, r = g.race, P = r.player; g.pause(); g.sim(8, true); window.__said.length = 0;
       if (r.cars.length !== 1) return { cars: r.cars.length };
       Core.detachPart(P, 'wheelRL'); let kmh = null; for (let t = 0; t < 6; t += 0.1) { g.sim(0.1, true); if (kmh == null && P.wreck && P.wreck.rule && P.wreck.rule.over) kmh = Math.round(P.speed * 3.6); }
@@ -400,7 +401,7 @@ try {
     // (the km driven: against the km before this race, not a fixed sum of this page's races: of each race's 9 s the grid takes 5.8 to 6.7 s
     // (the intro 1.3 s, the lights 4 s, their hold 0.5 to 1.4 s by chance, less the frames drawn before the pause), so the sum of the three
     // was 0.26 km on a slow runner and 0.3 km and more on others, 27. 11. 2026; at least 2.3 s of this race are driven either way)
-    const km0 = await page.evaluate((v) => { const g = window.__game; g.S.car = 0; g.S.wheelOver = 0; g.S.rivals = v; return g.stats.km; }, riv0); await startTrack(page, 'jezero');
+    const km0 = await page.evaluate((v) => { const g = window.__game; g.S.car = 0; g.S.wheelOver = 0; g.S.rivals = v; return g.stats.km; }, riv0); await startTrack(page, PROGA);
     const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(9, true); return g.stats; });
     const w = await page.evaluate(async () => {
       const g = window.__game, r = g.race, P = r.player; window.__said.length = 0;
@@ -432,7 +433,7 @@ try {
         row: me && [...me.children].map(td => td.textContent), dnfRow: !!(me && me.classList.contains('dnf')), out: r.isOut(r.player), rec: JSON.parse(localStorage.getItem('tdgp-records') || '{}'), said: window.__said.map(s => s.k),
         st: g.stats, stored: JSON.parse(localStorage.getItem('tdgp-stats') || 'null'),
         last: (() => { const rows = [...document.querySelectorAll('#res-table tbody tr')], i = rows.findIndex(x => x.classList.contains('dnf')); return i >= 0 && rows.slice(i).every(x => x.classList.contains('dnf')); })() }; });
-    const rec = tap2.rec.tracks && tap2.rec.tracks['jezero@cs'];
+    const rec = tap2.rec.tracks && tap2.rec.tracks[progaRec() + '@cs'];
     T.check('Odstopi: the first tap asks ("Res odstopiš?"), the race goes on; the pause offers it too',
       tap1.btn === 'Res odstopiš?' && tap1.screen === 'none' && p0, JSON.stringify({ tap1, p0 }));
     T.check('the second tap: retired, the results ("Odstop", no place), the player among the retired at the end with "Odstop" instead of a time; no race time or place in the records; the commentator says so',
@@ -440,7 +441,7 @@ try {
       JSON.stringify({ tap2: Object.assign({}, tap2, { rec, st: undefined, stored: undefined }) }));
     const S1 = tap2.st;
     T.check('retired in the statistics: one race more (saved), never a finish: no win, podium or fastest lap, the track not raced to the line, no achievement of the finish (Prvi cilj, Brez praske, Napadalec); the km and the time as driven',
-      S1.races === st0.races + 1 && tap2.stored && tap2.stored.races === S1.races && S1.wins === st0.wins && S1.podiums === st0.podiums && S1.fl === st0.fl && !S1.tracks.jezero &&
+      S1.races === st0.races + 1 && tap2.stored && tap2.stored.races === S1.races && S1.wins === st0.wins && S1.podiums === st0.podiums && S1.fl === st0.fl && !S1.tracks[PROGA] &&
       !S1.ach.first && !S1.ach.cleanRace && !S1.ach.overtake && !S1.ach.win && st0.km > km0 && S1.km >= st0.km && S1.time >= st0.time,
       JSON.stringify({ km0: +km0.toFixed(3), st0: { races: st0.races, wins: st0.wins, km: +st0.km.toFixed(2), tracks: st0.tracks, ach: Object.keys(st0.ach) }, st1: { races: S1.races, wins: S1.wins, podiums: S1.podiums, km: +S1.km.toFixed(2), tracks: S1.tracks, ach: Object.keys(S1.ach) } }));
     // Ogled vozila: the photo mode on the player's car, up close, from over the road (the retired car stands on the run-off: not from the

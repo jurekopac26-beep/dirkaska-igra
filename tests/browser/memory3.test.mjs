@@ -4,13 +4,13 @@
 // back through the menu (the title and its demo race, the track screen). The tracks change every day: 8 new ones and first the last of the day
 // before (what the first race leaves is not seen, the counts start after it), so 10 nights in a row drive all of the ~80 (zurich, +487 MB, was
 // not among the 10 that never changed). After every race it is measured as memory.test.mjs measures
-// (a fresh race on jezero at the start lights, paused, one frame with frustum culling and Render's carCull off, so every object is on the
+// (a fresh race on the test circuit at the start lights, paused, one frame with frustum culling and Render's carCull off, so every object is on the
 // GPU; then garbage collection) and with Chromium's own counters of the page's event listeners and DOM nodes (CDP Performance.getMetrics).
 // The 1st race warms up (the first shaders, the caches); after the 9th the counts stay within a bound of those after the 1st, and no race
 // adds more than STEP MB of heap at once (a world that keeps its last build alive: Crystal Palace's CPK kept ~40 MB, O-1-31, 5)
 //   node tests/browser/memory3.test.mjs                  today's tracks (UTC)
 //   MEM_NOC=20815 node tests/browser/memory3.test.mjs    the tracks of another day (its number since 1970, printed by the test); a night's again
-import { serve, launch, openGame, startTrack, simulate, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, driveToResults, checker, PROGA } from './lib.mjs';
 import { devices } from '../lib/playwright.mjs';
 
 const N = 9, NIGHT = +process.env.MEM_NOC || Math.floor(Date.now() / 864e5);
@@ -65,7 +65,7 @@ try {
   // (a weak link to the world of the race that runs: empty after a garbage collection, unless something still holds that world)
   const note = () => page.evaluate(() => { (window.__worlds = window.__worlds || []).push([window.__game.race.track.def.id, new WeakRef(Render.world.root)]); });
   const measure = async () => {
-    await load('jezero');
+    await load(PROGA);
     const r = await page.evaluate(async () => {
       const g = window.__game;
       // (the results of the race before stay in the page until the next ones: a row for each car (100 at nring) and a table of its laps, 270 to
