@@ -808,10 +808,11 @@
     for (let s = T.startS + 3150; s < T.len - 8; s += 4.5) for (const side of [-1, 1]) {
       const i = T.idx(s), H = plH(T.px[i], T.pz[i], side > 0 ? 12011 : 12012), bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 3.2 + Math.pow(H(), 1.25) * 27, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = pkGround(x, z), sl = pkSlope(x, z);
       const k = pkCover(x, z, y, 1 / Math.hypot(1, sl))[0] * sstep(1.0, 0.7, sl) * sstep(0.28, 0.5, PK.n4(x * 1.3 + 40, z * 1.3) * 0.7 + H() * 0.3); if (H() > k * 2.2 * nz) continue;
-      const c0 = plK(H() < 0.5 ? [0.66, 0.53, 0.46] : [0.6, 0.52, 0.47], 0.92), n = 6 + Math.floor(H() * 9 * nz), R0 = 0.5 + (0.25 + H() * 0.75) * sstep(3, 12, o - bar); let any = 0;
+      const c0 = plK(H() < 0.5 ? [0.66, 0.53, 0.46] : [0.6, 0.52, 0.47], 0.92), n = 6 + Math.floor(H() * 9 * nz), R0 = 0.5 + (0.25 + H() * 0.75) * sstep(3, 12, o - bar); let any = 0, sred = 0;
       for (let q = 0; q < n; q++) { const a = H() * TAU, d = q ? R0 * (0.9 + Math.sqrt(q) * (0.6 + H() * 0.9)) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, r = q ? R0 * (0.32 + 0.5 * H() * H()) : R0, Hb = plH(X, Z, 12013);
-        const nr = pkNear(X, Z); if (nr.dd < 2.4 + r || excluded(X, Z) || plHrib(X, Z, 3) || Math.min(...pkGCol(X, Z)) > 0.66) continue; blok(X, Z, r, c0, Hb); any = 1; }
-      if (any) { plSenca(x, z, R0 * 2.1, 40); st.polja++; }
+        const nr = pkNear(X, Z); if (nr.dd < 2.4 + r || excluded(X, Z) || plHrib(X, Z, 3) || Math.min(...pkGCol(X, Z)) > 0.66) continue; blok(X, Z, r, c0, Hb); any = 1; if (!q) sred = 1; }
+      if (sred) plSenca(x, z, R0 * 2.1, 40);   // (the shade belongs to the big middle block: none where it was left out)
+      if (any) st.polja++;
     }
     return st;
   }
