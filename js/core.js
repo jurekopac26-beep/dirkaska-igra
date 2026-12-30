@@ -151,6 +151,9 @@ const Core = (function () {
   // race (RUB.n car-laps for most of it; the rain washes it as the marbles). A car on it grips a little more (RUB.g on the darkest, its
   // middle within RUB.in m of the line, none from RUB.out m: beside it the marbles' band takes over, MARB.gap, so nothing is counted twice)
   const RUB = { n: 60, g: 0.02, in: 0.6, out: 1.2 };
+  // super težka's rivals' line (Track.fastLine): lv its levels from coarse to fine [every how many samples, how many passes], om how far past the
+  // least bend each step goes (over-relaxation: fewer passes), k (1/m) the reserve added to the bend it reckons with
+  const FASTL = { lv: [[16, 100], [8, 100], [4, 100], [2, 60]], om: 1.3, k: 0.003 };
   // cold tyres after a stop (105, every car with tyres, the rivals as the player): a new set from the pits grips TCOLD.g less while cold
   // (ty.cold 1 from the fitting to the way out of the lane, ty.co the distance there), warming up smoothly over the first TCOLD.d of a lap
   // after it (ty.cold to 0, Race._weather). The KOLIBRI keeps its own (KT.cold, Car.kt). A set kept on at a stop, the start's: never cold
@@ -1486,6 +1489,44 @@ const Core = (function () {
       if (open) rds[N - 1] = 0;
       this.rds = rds;
       this.gl = this.rl; this.gld = null;   // (the rubber's line: the computed one until voznjaLinija gives the track the player's)
+    }
+    // super težka's rivals' line (docs/ai-po-tvoji-liniji.md, »Super težka«). rl above is the SHORTEST way round (each point pulled to the
+    // middle of its neighbours: a string pulled tight, along the inside of every bend); this is the way that BENDS the least within the same
+    // limits: wide in, by the apex, wide out. The same car with the same grip is 5-12 % quicker along it round a circuit (measured
+    // 30. 12. 2026, the braking and the corners; its physics are untouched). Found from coarse to fine (FASTL.lv: every 16th, 8th, 4th, 2nd
+    // sample, so many passes; 3-7 ms a track), kept per share: 1 all of it, under 1 so far from rl toward it. A view of the track with its
+    // own rl, rk, rds (speedProfile, marbles: along it); its rk carry FASTL.k more of a bend (never more than twice it): next to nothing in
+    // a hairpin, a reserve in the fast bends, where the player's gain over the computed line is the smallest too (Suzuka, Zürich, Chapman).
+    fastLine(share) {
+      const key = Math.round(share * 1000), kept = this._fl || (this._fl = new Map()); if (kept.has(key)) return kept.get(key);
+      const N = this.N, px = this.px, pz = this.pz, nx = this.nx, nz = this.nz, wa = this.wa, open = this.open, base = this.rl, F = Object.create(this);
+      const at = open ? (i) => clamp(i, 0, N - 1) : (i) => (i + N) % N, lim = (this.def.barW ? Math.min(this.w, this.def.barW + 0.9) : this.w) - 1.7;
+      const L = new Float64Array(N); for (let i = 0; i < N; i++) L[i] = Math.max(0.2, wa ? wa[i] - 1.7 : lim);
+      let off = base;
+      for (const [st, passes] of FASTL.lv) {
+        const n = open ? Math.floor((N - 1) / st) + 1 : Math.max(8, Math.round(N / st)), ix = new Int32Array(n); for (let j = 0; j < n; j++) ix[j] = open ? j * st : Math.round(j * N / n) % N;
+        const o = new Float64Array(n), l = new Float64Array(n), X = new Float64Array(n), Z = new Float64Array(n);
+        for (let j = 0; j < n; j++) {   // (the tightest limit within a step: the line between two points keeps to the road too)
+          const i = ix[j]; let m = L[i]; for (let k = 1; k < st; k++) m = Math.min(m, L[at(i + k)], L[at(i - k)]);
+          l[j] = m; o[j] = clamp(off[i], -m, m); X[j] = px[i] + nx[i] * o[j]; Z[j] = pz[i] + nz[i] * o[j];
+        }
+        for (let r = 0; r < passes; r++) for (let q = 0; q < n; q++) {   // (to and fro; each point to where the bending over its four neighbours is the least, FASTL.om past it)
+          const j = r & 1 ? n - 1 - q : q, i = ix[j]; if (open && (j < 2 || j > n - 3)) continue;
+          const a = j < 2 ? j - 2 + n : j - 2, b = j < 1 ? n - 1 : j - 1, c = j > n - 2 ? 0 : j + 1, d = j > n - 3 ? j + 2 - n : j + 2;
+          const t = ((4 * (X[b] + X[c]) - X[a] - X[d]) / 6 - px[i]) * nx[i] + ((4 * (Z[b] + Z[c]) - Z[a] - Z[d]) / 6 - pz[i]) * nz[i], v = clamp(o[j] + (t - o[j]) * FASTL.om, -l[j], l[j]);
+          o[j] = v; X[j] = px[i] + nx[i] * v; Z[j] = pz[i] + nz[i] * v;
+        }
+        const w = new Float64Array(N);   // (back onto every sample)
+        for (let j = 0; j < n; j++) { const i = ix[j], last = j + 1 >= n, e = last ? N : ix[j + 1], v = last ? open ? o[j] : o[0] : o[j + 1]; for (let k = i; k < e; k++) w[k] = clamp(o[j] + (v - o[j]) * (k - i) / (e - i), -L[k], L[k]); }
+        off = w;
+      }
+      const rl = F.rl = new Float32Array(N), rk = F.rk = new Float32Array(N), rds = F.rds = new Float32Array(N), x = F.rx = new Float32Array(N), z = F.rz = new Float32Array(N); F._mb = null;
+      for (let i = 0; i < N; i++) { rl[i] = base[i] + (off[i] - base[i]) * share; x[i] = px[i] + nx[i] * rl[i]; z[i] = pz[i] + nz[i] * rl[i]; }
+      for (let i = 0; i < N; i++) {
+        const h = open ? Math.min(4, i, N - 1 - i) : 4, a = at(i - h), b = at(i + h), c = at(i + 1); rds[i] = Math.hypot(x[c] - x[i], z[c] - z[i]);
+        if (h) { const u = x[i] - x[a], v = z[i] - z[a], p = x[b] - x[a], q = z[b] - z[a], k = 2 * (u * q - v * p) / Math.max(1e-6, Math.hypot(u, v) * Math.hypot(x[b] - x[i], z[b] - z[i]) * Math.hypot(p, q)); rk[i] = k + clamp(k, -FASTL.k, FASTL.k); }
+      }
+      kept.set(key, F); return F;
     }
     // the rubber's line (docs/zgumirana-linija.md): where the LOOK of the rubber goes, the layer that builds up on the road (Render) and the
     // worlds' darker band, wheel tracks and braking marks. gl, per sample as rl (m from the centre line): the player's own line, rl + the
@@ -6174,10 +6215,10 @@ const Core = (function () {
     let rlv = lerp(RL[i0], RL[i1], ft);
     const wl = T.wa ? lerp(T.wa[i0], T.wa[i1], ft) : T.w;
     let lim = wl - (M.aiEdge || 1.25);   // (M.aiEdge: the formula keeps further in; a road of several widths: its width at the look-ahead)
-    const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m)
+    const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m, super težka's 1.6 m: on their line (Track.fastLine) a car cuts a tight bend's inside by up to a metre more than its target)
     if (kerbOut > 0 && T.curb && (T.kerbLR && c.phys === 'nova' ? T.kerbLR[rlv > 0 ? 1 : 0] : T.curb0 || T.curb)[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
       const lin = (T.wa ? T.wa[i0] : T.w) - 1.7, near = clamp((Math.abs(rlv) - lin + 0.8) / 0.8, 0, 1);
-      if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - 0.6 - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
+      if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - (race.fast ? 1.6 : 0.6) - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
     }
     if (c.tl && !c.tl.fall && !c.inPit && !c.pitG) rlv -= clamp(0.5 * c.tl.kd2 * lerp(T.rk[i0], T.rk[i1], ft), -3, 3);   // (a semi-trailer behind: wider in a bend by as much as its axles cut in, d^2 / 2R)
     if (c.uLim) { const e = Math.max(c.uLim[i0], c.uLim[i1]); if (e > lim) lim = e; }   // (over the verge, as the player: Race._voznja)
@@ -6232,9 +6273,9 @@ const Core = (function () {
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
     const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
-    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1)) * (c.isPlayer || c.sc || race.diff !== DIFF[3] ? 1 : c.supM ? c.supM.pace : race.supPace);   // (super težka: x DIFF_SUP.pace by the kind of track; def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
+    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
-    let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));   // (super težka at its full skill in the hairpins from 15. 11. to 24. 12. 2026: back, its rivals overdrove them)
+    let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
       const u = c.uT[ia], cap = 1 + ((c.skCap || 1.14) - 1) * sstep(11, 24, vpA), rb = c.rubber > 1 ? 1 + (c.rubber - 1) * sstep(11, 24, vpA) : c.rubber;   // (the catch-up: none in the slowest hairpins)
       if (u === u) vT = Math.min(u * rb, race.diff === DIFF[3] ? Math.max(u, vpA * cap) : Infinity, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace; the catch-up on super hard as without it: not past its cap, the player's pace may be there already; the others as before)
@@ -8545,29 +8586,30 @@ const Core = (function () {
   const fieldSize = (pm, n) => { const F = pm && !pm.oneMake ? fieldOf(pm) : null; return F && pm.fieldN && !modelsOf(pm.fill) ? Math.min(n, pm.fieldN) : n; };
   const aiDriver = (k, pm, n) => ({ name: DRIVER_NAMES[k % DRIVER_NAMES.length], model: aiModel(k, pm, n), color: AI_COLORS[k % AI_COLORS.length] });
   // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up
-  // when behind (max, from metres)(, the skill cap: CSK.aiSkCap raised to it, the pico's DIFF_PICO)]
+  // when behind (max, from metres)]
   // (skill 1 = the racing-line speed profile; the cars' own limit on the autopilot is about 1.12, the little pico understeers past ~1.08)
   const DIFF = [
     [0.78, 0.86, 0.06, 60, 0.05, 40],    // lahka
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
     [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
-    [1.08, 1.14, 0, 200, 0.06, 30, 1.14],   // super težka (a race of its own since 9. 11. 2026, before as težka): past the autopilot's limit
-                                            // (15. 11. 2026, the user: a good player fights for 3rd; Tianmen: the winner ~190.3 s, 3rd ~193.4 s), never waiting for anyone
+    [1.03, 1.06, 0, 200, 0.06, 30],   // super težka: its own line and later braking (DIFF_SUP), never waiting for anyone
   ];
   // CIRCUIT's cups (Race opts.aiLevel, 0..3 continuous, js/kariera.js krogAI): between the rows above, and over težka a fourth row only a
   // World cup reaches (its rivals a level over the chosen difficulty); without aiLevel the race takes DIFF as ever
   const DIFF_X = [1.05, 1.13, 0.005, 260, 0.06, 30];
   const diffAt = (x) => { const R = DIFF.slice(0, 3).concat([DIFF_X]), l = clamp(+x || 0, 0, 3), i = Math.min(2, Math.floor(l)), f = l - i; return f ? R[i].map((v, j) => v + (R[i + 1][j] - v) * f) : R[i]; };
-  // super težka besides (DIFF[3]): its drivers' mistakes under pressure (opts.chars) err x the others', their reactions at the start re s
-  // (LAUNCH.ai: the others'), the player's driving (Race._voznja) up to lam (1: the player's quicker laps; on their own profile of the track
-  // past it toward their best lap, tools/voznja.mjs keeps no best lap: qh carried on); the pico's cap by difficulty (DIFF[d][6]: none over its own 1.0 below)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, slog: 1.09, pace: { krog: 1.01, klanec: 0.997 }, vod: { n: 3, err: 0.3, brk: 0.1 }, av: { sakal: { sk: [1.02, 1.12], cap: 1.06, krog: { pace: 1, brk: 0.2 }, klanec: { pace: 0.985, brk: 0.3 } } } }, DIFF_PICO = [1, 1, 1, 1.03];
-  // (vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer mistakes
-  // under pressure and their braking later: their profile's braking x 1 + vod.brk (12.5 m/s2 to 13.75 at the quickest: still under the
-  // car's own brakes, ~15.8; more, or looking less far ahead, was slower on Spa: they slide wide); the player's own driving and the others as before)
-  // (av: a car model of its own numbers: the drift coupé at the others' skill, cap and pace slid off the road and was slower than on hard
-  // (24. 12. 2026): the skills (sk) and the cap of hard, up a hill (klanec) a little
-  // under them, only its leaders later still on the brakes (brk); measured on Spa, Pikes Peak and Sa Calobra)
+  // super težka besides (DIFF[3]; docs/ai-po-tvoji-liniji.md, »Super težka«). Its rivals are quicker with the same cars and the same grip:
+  // they take the bends out-in-out (Track.fastLine: the others' line is the shortest way round, so its bends are the tightest) and brake
+  // later: brk x the profile's braking (12.5 m/s2 to 16; the cars' own brakes 16 to 20 with the wings' load). up: up a hill hardly any of
+  // it, for there is little braking there: the share of that line (supShare) is all of it on circuits and on roads that climb up[0] or less
+  // on average from the start to the finish (flat, down a hill), falling to up[2] of it at a climb of up[1] and more. err: the drivers'
+  // mistakes under pressure (opts.chars) x the others'; re: their reactions at the start, s (LAUNCH.ai: the others'); lam: the player's
+  // driving (Race._voznja) up to it (1: the player's quicker laps; on their own profile of the track past it toward their best lap,
+  // tools/voznja.mjs keeps no best lap: qh carried on); slog: the cap of the player's style there; DIFF_PICO: the pico's cap by difficulty.
+  // vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer
+  // mistakes under pressure and braking later still: brk + up to vod.brk (to 18 m/s2 at the quickest)
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, slog: 1.09, brk: 1.3, up: [0.015, 0.05, 0.15], vod: { n: 3, err: 0.3, brk: 0.15 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const supShare = (T) => T.open ? 1 - (1 - DIFF_SUP.up[2]) * sstep(DIFF_SUP.up[0], DIFF_SUP.up[1], (T.hy[T.N - 1] - T.hy[0]) / T.len) : 1;
   const LAM = [0.78, 1.02, 1.12];   // (Race._voznja: the skills its pace by difficulty is laid against, lam -1, 0 and 1: easy's slowest, hard's slowest and quickest when it was measured, 4. 11. 2026)
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
@@ -8946,15 +8988,12 @@ const Core = (function () {
       // AI roster
       const dk = clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, opts.police ? 2 : opts.aiMax == null ? 3 : opts.aiMax), diff = dk < 3 && Number.isFinite(opts.aiLevel) ? diffAt(opts.aiLevel) : DIFF[dk]; this.diff = diff;   // (super težka: a race of its own, DIFF[3], a cup's too (over its aiLevel); the run from the police: its patrol's skill as on težka, its hardest is POL_DIFF; opts.aiMax: a mode whose rival is never quicker than that, js/zabava/lov.js)
       const reAI = diff === DIFF[3] ? DIFF_SUP.re : LAUNCH.ai;   // (the start's reactions: super težka's quicker)
-      if (diff === DIFF[3]) this.supPace = DIFF_SUP.pace[track.open ? 'klanec' : 'krog'];   // (super težka, O-7-24: a circuit (closed road, laps) or a hill climb (open road, track.open: from start to finish); only there, so that the other difficulties' state stays as it was, tests/golden)
       if (oneMake) this.oneMake = oneMake;
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
       for (let k = 0; k < nAI; k++) {
         const skill = lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012;
         aiSpecs.push(Object.assign({ skill, rk: k }, aiDriver(k, field ? FM : null, nAI), oneMake ? { model: oneMake } : null, opts.duelModel ? { model: opts.duelModel } : null));   // (a formula race: the same drivers, in formulas; the drag race: its rival's vehicle, opts.duelModel)
-        const sp = aiSpecs[k], A = dk === 3 && DIFF_SUP.av[sp.model.id];   // (super težka: a car model at its own skills, DIFF_SUP.av)
-        if (A) { const q = k / Math.max(1, nAI - 1); sp.skill += lerp(A.sk[1], A.sk[1] - (A.sk[1] - A.sk[0]) * spr, q) - lerp(diff[1], sLo, q); }
       }
       // a field with semi-trailers (model.trailer: the TITAN CISTERNA): the grid's slots further apart, a rig's tail clear of the nose of the car
       // behind it in its column (_gridBack; not a plain field: the golden references digest those)
@@ -8989,8 +9028,7 @@ const Core = (function () {
         } else {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
-          c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : dk === 3 && DIFF_SUP.av[s.model.id] ? DIFF_SUP.av[s.model.id].cap : Math.max(CSK.aiSkCap, diff[6] || 0);   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace); super hard: nearer the limit (DIFF)
-          if (dk === 3 && DIFF_SUP.av[s.model.id]) c.supM = DIFF_SUP.av[s.model.id][track.open ? 'klanec' : 'krog'];   // (its pace and braking)
+          c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
           if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
           if (launch) c.lch = lch(reAI[0] + (reAI[1] - reAI[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
           if (opts.chars) {   // a character (in an object: the golden references digest only the plain fields); the player's standing rival (opts.rival: its roster index) a touch quicker
@@ -9106,7 +9144,7 @@ const Core = (function () {
       if (this.state === 'racing') for (const c of this.cars) if (!c.net && !c.pitG && !c.inPit && c.speed > 1) M.d += c.speed * dt * (1 + Math.min(1, Math.abs(c.beta || 0) / 0.35)) * (1 - W.water);
       if (W.water > 0) M.d *= Math.exp(-dt * W.water / MARB.wash);
       M.lv = 1 - Math.exp(-M.d / (MARB.n * T.len)); M.rb = 1 - Math.exp(-M.d / (RUB.n * T.len));
-      if (M.lv > 0.001) for (const c of this.cars) if (!c.net && !c.pitG && !c.inPit && c.q && c.q.i >= 0 && !(c.q.k >= 0)) { const m = T.marbleAt(c.q.i, c.q.d), u = T.rubberAt(c.q.i, c.q.d); if (m > 0) c.wet *= 1 - MARB.g * M.lv * m; if (u > 0) c.wet *= 1 + RUB.g * M.rb * u; }   // (not on the pit road: the autopilot's, swept clean)
+      if (M.lv > 0.001) for (const c of this.cars) if (!c.net && !c.pitG && !c.inPit && c.q && c.q.i >= 0 && !(c.q.k >= 0)) { const V = this.fast && c.uRl === this.fast.rl ? this.fast : T, m = V.marbleAt(c.q.i, c.q.d), u = V.rubberAt(c.q.i, c.q.d); if (m > 0) c.wet *= 1 - MARB.g * M.lv * m; if (u > 0) c.wet *= 1 + RUB.g * M.rb * u; }   // (not on the pit road: the autopilot's, swept clean)
     }
     // the rain on its schedule, the water on the road, every car's grip (with tyres); the AI's speed profile follows the grip on the line
     _weather(dt) {
@@ -9122,7 +9160,7 @@ const Core = (function () {
       for (const c of this.cars) { if (c.net) continue;   // (the water where it drives: the racing line dries first)
         const ty = c.ty; let cg = 1;   // (cold tyres after a stop: TCOLD)
         if (ty && ty.cold > 0) { if (c.inPit) ty.co = c.dist; ty.cold = 1 - sstep(0, TCOLD.d * T.len, c.dist - ty.co); if (!c.kt && W.tyres) cg = 1 - TCOLD.g * ty.cold; }
-        const w = c.q && c.q.i >= 0 && T.rl && Math.abs(c.q.d - T.rl[c.q.i]) < 2.2 ? W.line : W.water;
+        const w = c.q && c.q.i >= 0 && T.rl && Math.abs(c.q.d - (this.fast && c.uRl ? c.uRl : T.rl)[c.q.i]) < 2.2 ? W.line : W.water;
         const K = W.tyres && c.ty ? tyreK(c.ty) : null;   // (a compound: its grip, and what wear takes from it)
         const wl = W.tyres && c.ty && !c.kt ? Math.min(1, c.ty.wear) : 0;   // (the compound's own loss up to a wear of 1; past 0.8 the cliff on top)
         c.wet = (W.tyres && c.ty ? TYRE_GRIP[c.ty.k](w * rk) * (K ? K.g * (1 - K.loss * wl) : 1 - 0.1 * wl) * (c.kt ? 1 : tyreCliff4(c.ty)) : 1 - (1 - WET) * w * rk) * this.cold.gk * cg;
@@ -9281,11 +9319,15 @@ const Core = (function () {
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
-      if (this.diff === DIFF[3]) for (const c of this.cars) if (c.supV && !c.net && !c.isPlayer) {   // (super težka's leaders: later on the brakes, DIFF_SUP.vod.brk; their own model's profile in a field race)
-        const M = this.field ? c.m : null, kb = 1 + (c.supM ? c.supM.brk : DIFF_SUP.vod.brk) * c.supV;
-        c.vprof = M ? track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : track.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz);
-      }
       this._voznja();
+      if (this.diff === DIFF[3]) {   // (super težka: every rival not on the player's line (_voznja) along the least-bending one (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
+        const U = this.fast || (this.fast = track.fastLine(supShare(track))), own = new Map();
+        for (const c of this.cars) if (!c.net && !c.isPlayer && !c.uRl) {
+          const M = this.field ? c.m : null, kb = DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0), id = (M ? M.id : '') + kb; let v = own.get(id);
+          if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
+          c.vprof = v; c.uRl = U.rl;
+        }
+      }
     }
 
     // the player's driving (opts.voznja: their profiles of this track, one for each weather, the averages measured from the recordings of
