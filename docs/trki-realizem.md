@@ -3615,9 +3615,10 @@ Pognano po popravku (29. in 30. 12.):
 
 - veja `trki/avto-avto-2912` (koda `6d75ea5e2`): 27 povezanih testov v Node; rdeča sta samo `trki` (1 od 118,
   `knock/pit-nova/real`) in `odpadli-deli` (dve vrstici za Spa), enako kot pred popravkom;
-- veja `trki/resevanje-prosto-2912`: 23 testov v Node, rdeči ista dva in `races` (referenca ni osvežena; od 400 dirk ni
-  nobena drugačna kot prej); v `golden` je vseh 560 voženj enakih 2. stopnji; v brskalniku so zeleni `crash`, `crash-2`,
-  `nova`, `ograje`, `online`, `online-trk` in `promet`;
+- veja `trki/resevanje-prosto-2912`: 23 testov v Node, rdeči ista dva in `races` (referenca ni osvežena; vseh 400 dirk
+  je enakih 2. stopnji); v `golden` je vseh 560 voženj enakih 2. stopnji; v brskalniku so zeleni `crash`, `crash-2`,
+  `nova`, `ograje`, `online`, `online-trk` in `promet`. Po združitvi se v referencah torej spremeni samo
+  `knock/pit-nova/real` v `tests/golden/trki.json`;
 - poskusni spoj z `main` (`f7a40c549`, ni objavljen): 13 testov, rdeč samo `trki` (ista ena vrstica); `odpadli-deli` je
   tam zelen, ker je referenca za Spa na `main` že osvežena.
 
