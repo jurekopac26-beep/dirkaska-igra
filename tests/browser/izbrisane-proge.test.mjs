@@ -55,7 +55,7 @@ try {
       const o = { champ: g.champ && g.champ.rounds.length, title: R.best + '/' + R.titles, money: c.money, place: c.pot.pokali['o-africa'] + '/' + c.pot.pokali['o-world'] };
       o.start = g.karieraStart('s1-krog', 1, ['levs']); o.toast = document.getElementById('toast').textContent; o.now = g.champ && g.champ.id; return o; }, id);
     const kept = r.title === '1/1' && r.money === 5000 && r.place === '1/1';
-    if (short) T.check(id + ' one round before its old end: still being driven, no other event starts; the rest as it was', r.champ === (id.startsWith('o-') ? ids.length - 1 : 0) && r.start === false && r.now === id && kept, JSON.stringify(r));
+    if (short) T.check(id + ' one round before its old end: still being driven, no other event starts (its standings open, with the toast); the rest as it was', r.champ === (id.startsWith('o-') ? ids.length - 1 : 0) && r.start === true && /^Najprej končaj ali opusti prvenstvo/.test(r.toast) && r.now === id && kept, JSON.stringify(r));
     else T.check(id + ' driven to its old end: over, another event starts; its title, place and money as they were', r.champ === null && r.start === true && r.now === 's1-krog' && kept, JSON.stringify(r));
   }
   // 2. a wrong round is no deleted one

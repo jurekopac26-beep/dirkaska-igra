@@ -107,8 +107,8 @@ try {
 
   // 6. another cup while that one runs
   const r6 = await start('s1-cesta', 'levs');
-  T.check('another cup (Pokal cest · Začetnik) while the class cup runs: refused with its toast, the championship kept',
-    r6.ok === false && /^Najprej končaj ali opusti prvenstvo/.test(r6.toast) && !!r6.champ && JSON.parse(r6.champ).id === 'r-mali' && JSON.parse(r6.champ).rounds.length === 1, JSON.stringify(r6));
+  T.check('another cup (Pokal cest · Začetnik) while the class cup runs: its toast and the class cup\'s standings, the championship kept',
+    r6.ok === true && /^Najprej končaj ali opusti prvenstvo/.test(r6.toast) && !!r6.champ && JSON.parse(r6.champ).id === 'r-mali' && JSON.parse(r6.champ).rounds.length === 1, JSON.stringify(r6));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

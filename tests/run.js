@@ -57,7 +57,7 @@ const SECS = {
   'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/brez-uvoda.test.mjs': 260, 'browser/sever.test.mjs': 260, 'browser/llogara.test.mjs': 260, 'browser/znamenitost-asfalt.test.mjs': 530,
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 310, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 300, 'browser/radio.test.mjs': 193,
-  'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 172, 'browser/onchamp.test.mjs': 171,
+  'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 30, 'browser/onchamp.test.mjs': 171,
   'browser/ljudje.test.mjs': 240, 'browser/pitrain.test.mjs': 151, 'browser/pad.test.mjs': 150, 'browser/sound.test.mjs': 148,
   'browser/zgumirana-linija.test.mjs': 146, 'browser/app.test.mjs': 144, 'browser/share.test.mjs': 144, 'browser/darktip.test.mjs': 143,
   'browser/tester.test.mjs': 200, 'browser/pits.test.mjs': 141, 'browser/flystart.test.mjs': 139, 'browser/replay.test.mjs': 139,

@@ -117,8 +117,8 @@ try {
   await open(() => 0); const m7 = await yard('kaze'), r8 = await race();
   T.check('5. the page opened again: the same in the menu and in the race', is(m7, 'kaze', BLUE + '|42', '"vzmeti":16') && videz(r8), S({ m7, r8 }));
   T.check('5. the career as it was: its cars, upgrades, coins, the garage\'s cars', ista(c0, await doma()), S({ c0, c1: await doma() }));
-  const pr = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('champ-go'); return { ista: g.race === r, champ: localStorage.getItem('tdgp-champ') }; });
-  T.check('5. no championship with it', pr.ista && (!pr.champ || pr.champ === 'null'), S(pr));
+  const pr = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('champ-go'); return { nova: !!g.race && g.race !== r, champ: localStorage.getItem('tdgp-champ') }; });
+  T.check('5. no championship with it', !pr.nova && (!pr.champ || pr.champ === 'null'), S(pr));
 
   const zaslon = () => page.evaluate(() => { window.__game.onAction('to-car'); const p = document.getElementById('car-price'), n = document.getElementById('car-next'); return { cena: p.textContent, own: p.classList.contains('own'), gumb: n.textContent, act: n.dataset.act }; });
   await open(() => 0); const z5 = await zaslon();

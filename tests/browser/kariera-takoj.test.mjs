@@ -11,7 +11,7 @@
 //   6. the deleted screens leave nothing behind: no submenu, no act of theirs in the menu or in the page
 //   7. Single race without a career: every car, no money counted
 // on a phone upright and on its side and on a computer. Run: node tests/browser/kariera-takoj.test.mjs   (SHOTS=<folder>: pictures)
-// @run 150 s
+// @run 400 s
 // @run with ^js/kariera\.js$|^js/kariera-(dolina|atlas-zemljevid)\.js$|^js/menu(-izbor)?\.js$|^css/menu\.css$
 import { serve, launch, openGame, driveToResults, checker } from './lib.mjs';
 

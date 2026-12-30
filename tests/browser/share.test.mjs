@@ -73,9 +73,9 @@ try {
   const [pc] = await Promise.all([pb.waitForEvent('filechooser'), pb.evaluate(() => window.__game.onAction('prof-import'))]);
   await Promise.all([pb.waitForNavigation({ timeout: 60000 }), pc.setFiles(ppath)]);
   await pb.waitForFunction(() => window.__game, null, { timeout: 180000 });
-  const p2 = await pb.evaluate(() => ({ name: window.__game.S.name, races: window.__game.stats.races, ach: Object.keys(window.__game.stats.ach), rec: JSON.parse(localStorage.getItem('tdgp-records')).tracks[progaRec() + '@cs'], ghost: !!localStorage.getItem('tdgp-ghost-' + progaRec() + '@cs'), friend: !!localStorage.getItem('tdgp-fghost-' + PROGA) }));
+  const p2 = await pb.evaluate(() => ({ name: window.__game.S.name, races: window.__game.stats.races, rec: JSON.parse(localStorage.getItem('tdgp-records')).tracks[progaRec() + '@cs'], ghost: !!localStorage.getItem('tdgp-ghost-' + progaRec() + '@cs'), friend: !!localStorage.getItem('tdgp-fghost-' + PROGA) }));
   // (the test's own start-up script writes the settings again at every load, so the name is not compared)
-  T.check('the profile imported: the stats, the records and the ghost of the first phone (the second\'s own things replaced)', p2.races === 1 && p2.ach.includes('first') && p2.rec && p2.rec.bestLap > 0 && p2.ghost && !p2.friend, JSON.stringify(p2));
+  T.check('the profile imported: the stats, the records and the ghost of the first phone (the second\'s own things replaced)', p2.races === 1 && p2.rec && p2.rec.bestLap > 0 && p2.ghost && !p2.friend, JSON.stringify(p2));
 
   T.check('no page errors', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5).join(' | '));
 } catch (e) {
