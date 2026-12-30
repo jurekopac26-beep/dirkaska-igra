@@ -46,7 +46,7 @@ try {
     await ctx.close();
   }
 
-  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: a race and a championship take the last as težka);
+  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: all four in a race and a championship);
   //     a saved value out of range is brought into it
   if (ENA) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', '{"difficulty":7,"sound":0,"comm":0}');

@@ -296,7 +296,6 @@
     'Končna razvrstitev': 'Final standings', 'Lestvica prvenstva': 'Championship standings',
     'Pobegnil si!': 'You escaped!', 'Ulovljen!': 'Busted!',
     'Zbiti pešci in kolesarji': 'Pedestrians and cyclists hit',
-    'Dirke kot Težka, z večjo nagrado': 'Races as on Hard, with a bigger reward',
     'SKOK {0} m': 'JUMP {0} m', 'REKORD SKOKA! ': 'JUMP RECORD! ', 'Najdaljši skok {0} m': 'Longest jump {0} m',
     ' · {0} {1} (tvoj rekord {2}, {3} {4} m)': ' · {0} {1} (your record {2}, {3} {4} m)',
     'lahka': 'easy', 'srednja': 'medium', 'težka': 'hard',
@@ -539,7 +538,7 @@
     'super težka': 'super hard',
     'POVOZIL SI PEŠCA!': 'YOU RAN OVER SOMEONE ON FOOT!', 'POVOZIL SI KOLESARJA!': 'YOU RAN OVER A CYCLIST!', 'TEKMEC JE POVOZIL PEŠCA': 'YOUR RIVAL RAN OVER SOMEONE ON FOOT',
     'TEKMEC JE POVOZIL KOLESARJA': 'YOUR RIVAL RAN OVER A CYCLIST',
-    'Super težka': 'Super hard', 'KOMBI': 'VAN',
+    'Super težka': 'Super hard', 'Najhitrejši tekmeci na meji avta, za tabo ne čakajo': 'The fastest rivals at the limit of their cars, never waiting for you', 'KOMBI': 'VAN',
     /* ---- the vehicle fleet (js/cars): the car screen, a destroyed car, a wheel off, retiring (Odstopi), the rivals of a championship ---- */
     'Motor zadaj': 'Rear-engined', 'Izberi': 'Choose', 'Izberi avto': 'Choose a car', 'Kategorije vozil': 'Vehicle categories', 'Vozila v kategoriji': 'Vehicles in the category',
     'Tapni avto za garažo': 'Tap the car for the garage', 'Odpri garažo z izbranim avtom': 'Open the garage with this car', 'Garaža se odpre, ko je naprava povezana z internetom.': 'The garage opens when the device is online.',

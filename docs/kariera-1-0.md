@@ -114,7 +114,7 @@ Odločeno (`kariera-1` in `kariera-2`, možnost 1): štiri stopnje. Vsaka ima po
 - **Vse proge**: vseh 60 pravih prog je na poti, vsaka vsaj enkrat. Pokal ima največ 6 dirk; ko jih je več, nastane nov pokal iste stopnje.
 - **Nove proge**: pokale sestavi pravilo po vrsti proge (krog, cesta, kronometer) in dolžini, ne ročni seznam. Zato do 70 pravih prog vsaka nova prava proga nastopi sama. V `js/kariera.js` je še kratek seznam ročnih izjem (Legende, finale).
 - **Testne proge in proge na odločanju** (`nuTrack`) niso nikjer na poti. Harju je na poti, dokler je pravilo »Ena proga na državo« ne prestavi med testne (Koli je že na `main`); pot jo potem izpusti sama.
-- **Tekmeci** vozijo kot zdaj. Pokal izbere samo eno od obstoječih težavnosti (`CAREER.diff`).
+- **Tekmeci** vozijo kot zdaj. Pokal izbere samo eno od obstoječih težavnosti (`CAREER.diff`); od 30. 12. 2026 jo povozi samo izbrana super težka (`Kariera.dogodekDiff`).
 - **Prvenstvo na cestah** (kvalifikacije, 20 avtov, dirka na vrh) je preveril del B: `tests/browser/kariera-pot.test.mjs` odpelje dirko na cesti (Ghoufi) v pokalu do cilja. Pokal cest ima toliko tekmecev, kot jih sprejme štart proge (`rivN` v `js/game.js`: `d.raceRivals`, `d.rivals`).
 
 ### 2. Odklepanje prog in avtov

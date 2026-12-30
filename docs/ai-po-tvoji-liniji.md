@@ -14,7 +14,7 @@
 - Uporabnik po dirki shrani posnetek (Nastavitve → Orodje za napake → Nastavitve orodja → Zadnji posnetki → Odpri → gumb ».rrp« pri dirki; zadnjih 10 dokončanih dirk igra hrani sama; vrstica orodja je samo v slovenski igri; ali Nastavitve orodja → Posnetek dirke → Shrani za zadnjo dirko) in datoteke pošlje v sejo; uporabnik je prosil, da mu seja javi, ko orodje dela (4. 11. 2026: javljeno z obvestilom na telefon). Odpre jih `node tools/voznja.mjs <posnetek.rrp> … [--out <profil.json>|<mapa>] [--korak <m>]`; izhod privzeto v `test-results/voznja/` (`profil.json`, `povzetek.txt`).
 - **Posnetkov in profilov ne shranjuj v repozitorij** (repozitorij je javen; `CLAUDE.md`, Orodje za napake). V repozitorij gresta samo orodje in test; v koraku 2 pridejo v kodo samo izmerjene povprečne vrednosti po progah.
 - Koliko posnetkov: krožne proge najmanj 3 čisti krogi, dobro 5, najbolje 8–10, več kot 10 skoraj nič ne izboljša; odprte ceste: vsaka vožnja je en krog, 3–5 voženj. Uporabniku priporočeno (koordinacija, 4. 11. 2026): na isti progi vedno isti avto z istimi nastavitvami (tisti, s katerim običajno dirka), za vsak razred, v katerem pogosto dirka; krožna proga 2 dirki po 4–5 krogov (pri dirkah s 3 krogi 3 posnetki), odprta cesta 5 posnetkov. Suho in mokro posebej (zima posebej), vsako svoj profil. Najbolj čisti so krogi brez tekmecev ob avtu (kronometer, kvalifikacije, dirka z malo tekmeci); deli ob drugih avtih se izpustijo.
-- Posnetki od te različice igre naprej imajo v glavi tudi avto igralca (`pf`: nadgradnje, nastavitev, deli garaže, avto prvenstva, pomoč pri vožnji `as`), gume (`ty`) in spremembo vremena (`wxs`; `js/game.js` `rrpOf`). Starejši posnetki: tempo za serijski avto (opomba v povzetku), pomoč 2 (privzeta v igri), vreme kot ob koncu dirke.
+- Posnetki od te različice igre naprej imajo v glavi tudi avto igralca (`pf`: nadgradnje, nastavitev, deli garaže, avto prvenstva, pomoč pri vožnji `as`), gume (`ty`) in spremembo vremena (`wxs`; `js/game.js` `rrpOf`), od 30. 12. 2026 tudi težavnost (`tez`: izbrana, v dirki, `aiLevel`, vrstica tekmecev `race.diff`, teža vozil in ali vozijo po tvoji liniji; `tezOf`, izpiše jo `tools/posnetek.mjs`). Starejši posnetki: tempo za serijski avto (opomba v povzetku), pomoč 2 (privzeta v igri), vreme kot ob koncu dirke.
 
 ## Pravila meritve (`RULES` v orodju)
 
@@ -44,7 +44,7 @@
 
 - Uporabnik: »ali lahko danes sprobava samo na eni progi nastimat« (Tianmen, 5 posnetkov) in »v kategoriji lazje vozijo bolj podobno kot jaz v pocasnih voznjah in super teska tako kot jaz v hitrih voznjah. ampak se vedno pa nekje vsi vozijo po liniji mojega povprecja in bremzajo tudi tam kot jaz, prav tako kdaj zavijajo in kdaj dajo gas, tudi ai naj gre kdaj cez travo in to naj ge na tistih delih kjer sem sel jaz«.
 - **Podatki**: `js/data/voznja.js` (`VOZNJA_PROFILI`; samo povprečja po točkah na 5 m od štarta: `dd`, `vq`, `pl`, `ql`, `qh`, `tr`, `dt`, ter `k0`, `ks`). Izvozi jih `node tools/voznja.mjs <posnetki> --js js/data/voznja.js [--k0 0.8–1.1] [--ks 0.5–3]` (`gameData`). Zdaj je v datoteki en profil: Tianmen, suho, avto Perun, 5 voženj.
-- **Vklop**: `index.html?voznja=1` (ostane vklopljen v brskalniku, `rr_voznja`; `?voznja=0` ga izklopi). Velja samo v dirkah s tekmeci, ne v kronometru, pregonu in dvoboju. Brez vklopa je dirka kot doslej (`Race._voznja` ne naredi nič, zlate reference so enake); z vklopom tekmeci na pravih progah brez profila vozijo po slogu (korak 3).
+- **Vklop**: `index.html?voznja=1` (ostane vklopljen v brskalniku, `rr_voznja`; `?voznja=0` ga izklopi). Velja samo v dirkah s tekmeci, ne v kronometru, pregonu in dvoboju. Super težka je ne uporablja (razdelek »Super težka«). Brez vklopa je dirka kot doslej (`Race._voznja` ne naredi nič, zlate reference so enake); z vklopom tekmeci na pravih progah brez profila vozijo po slogu (korak 3).
 - **Linija** (enaka za vse težavnosti): idealna linija in igralčev odmik od linije avtopilota v istem avtu (`dd`, `c.uRl`). Rezanje ovinkov z volanom je v obeh, zato ni šteto dvakrat. Prehitevanje in obramba ostaneta.
 - **Hitrost** (`c.uT`) je igralčev delež tempa po tleh (`vq`) krat lastni profil tekmeca (njegov avto, vreme in zavore).
   - Orodje vzdolžno hitrost posnetka popravi z razmerjem `kg` (0,9–1,3): to je hitrost igralca po tleh proti hitrosti avtopilota po tleh. Popravek je potreben, ker avto, ki drsi, vzdolžno kaže manj.
@@ -55,7 +55,8 @@
 - **Težavnost** se določi po spretnosti avta (`lamOf`):
   - lahka vozi kot igralčevi počasnejši krogi (`ql`);
   - srednja vozi med njimi in povprečjem;
-  - težka in super težka (ta se dirka kot težka) vozita od povprečja proti hitrejšim krogom (`qh`).
+  - težka vozi od povprečja proti hitrejšim krogom (`qh`);
+  - super težka te izbire ne uporablja (30. 12. 2026): njeni tekmeci vozijo po svoji liniji (razdelek »Super težka«), ki je enako hitra ali 4–8 % hitrejša.
   - `ql` in `qh` sta tempo počasnejše in hitrejše polovice krogov proti povprečju, glajen na ±5 m. Pri ±50 m je težkim tekmecem zanašalo zadek.
   - Napaka počasnejšega kroga vzame največ četrtino tempa. Nad povprečjem gre tekmec samo do meje svojega avta (`aiSkCap`).
 - **Umeritev**: `k0` je tempo pri srednji vrednosti (lam 0), `ks` raztros proti počasnejšim krogom. Umerjeno s tekmecem samim na progi, brez gumijaste vrvi (`DIFF`): lam −1 vozi kot igralčevi počasnejši krogi, lam 0 kot njihovo povprečje. Za Tianmen `k0` 0,95 in `ks` 1,4.
@@ -93,6 +94,53 @@
   - Polpriklopniki (`c.tl`) vozijo svoj tempo in svojo linijo: na Spa jih je slog v dveh dirkah 5-krat vrnil na cesto (lastni AI enkrat), na Rio do Rastro 35 izletov proti 9. Izmerjeni profil jih zadene samo, če so v razredu profila.
 - **Test**: `tests/voznja.test.js`, razdelek 7 (opis v `tests/README.md`).
 
+## Super težka
+
+Od 30. 12. 2026 (nadomesti rešitev iz #605). Do takrat je izbrana super težka v dirki vozila kot težka: `Race` je stopnjo omejil na 0–2 (preverjeno v igri na `main`: izbrana super težka, `race.diff` pa vrstica težke); veljala je samo v begu pred policijo.
+
+- **Uporabnik** (30. 12. 2026): »na dirkaliscih naj bodo ai tekmovalci mnogo hitrejsi, na dirkah v klanec navzgor pa malo boljsi saj v klanec navzgor nimam toliko prednosti ker je manj bremzanja«; »racunaj da bi lahko zmagal za 10sekund ce bi vozil dobro«; »popravi, da bodo na ravninskih dirkah tekmovalci veliko boljši, da se v super težki bom komaj boril za 3. mesto in ne zmagoval že po prvem krogu«.
+- **Zakaj je tekmece prehiteval v ovinkih**: idealna linija avtopilota (`T.rl`) je **najkrajša** pot (napeta vrvica ob notranjem robu), zato je vsak ovinek na njej najožji. Višja spretnost tega ne reši: na njej je avto že na meji (`ris` na Suzuki ≈ 128 s, v Zürichu ≈ 169,5 s, ne glede na spretnost).
+- **Svoja linija** (`Track.fastLine`, `FASTL`): pot, ki se znotraj istega roba ceste najmanj ukrivlja (široko v ovinek, teme, široko iz njega). Isti avto z istim oprijemom je na njej 5–12 % hitrejši na dirkališčih in 4–20 % na odprtih cestah; fizika in moč avta sta nespremenjeni. Ukrivljenosti linije je prištetih 0,003 1/m (`FASTL.k`): v ostrih ovinkih skoraj nič, v hitrih rezerva, ker je tudi uporabnikova prednost tam najmanjša. Z isto nastavitvijo se ujema na Suzuki, v Zürichu in na Chapman's Peaku. Čez prevoj se linija manj ukrivlja (`FASTL.cr`: teža ovinka po navpični ukrivljenosti ceste pri 30 m/s, najmanj 0,25), ker je v Novi avto tam lažji in hitrost pade že v blagem ovinku (najdeno na Ouninpohji). Umazanijo ob liniji in mokro linijo (oprijem) tudi zanje šteje po `T.rl`, kot za vse druge.
+- **Zaviranje** (`DIFF_SUP`): 1,3-kratnik pojemka v profilu hitrosti (`brk`; 12,5 → 16 m/s², zavore avtov zmorejo 16–20), prvi trije še do +0,15 (`vod`; odločitev uporabnika 19. 12. 2026). Napak pod pritiskom je 0,3 toliko (`err`, prvi trije še manj), reakcija na štartu je 0,12–0,30 s (`re`).
+- **Spretnost** (`DIFF[3]`): 1,03–1,06, za tabo nihče ne čaka; kdor je več kot 30 m za tabo, pospeši do meje avta kot na težki. To je edini gumb za tempo na dirkališčih: 0,03 manj je na Suzuki 1,3–2 s na krog počasneje.
+- **V klanec le malo** (`supShare`, eno pravilo za vse odprte ceste): po povprečnem vzponu od štarta do cilja. Do 1,5 % (ravnina, valovito, navzdol) velja cela linija, od 5 % samo 10 % razlike do nje (in rezerve `FASTL.k`), vmes zvezno. Dirkališča imajo vedno celo. Na izmerjenih klancih niso nikjer počasnejši od težke.
+- **Cesta s prepadom ob robu** (`def.drops`: Killarney in Uncompahgre): brez svoje linije in brez poznega zaviranja (`supShare` je 0), kot na težki. Na svoji liniji so v Klasični padali čez rob (`lm` in `bizon` po 44- in 53-krat v šestih dirkah; zdaj nobenkrat).
+- **Rob in ograja**: cilj krmiljenja je 1,6 m od ograje (drugi 0,6 m), ker avto na tej liniji v ostrih ovinkih malo reže.
+- **Promet na cesti** (`c.vp0`): hitrost svoje linije velja samo, ko je tekmec na njej. Ko ga promet zadrži ali preusmeri, velja običajna hitrost.
+- **Kje velja**: hitra dirka, prvenstvo, kvalifikacije, kariera in pokali (izbrana super težka ima prednost pred `aiLevel` pokala), izločanje. V karieri gre čez težavnost dogodka samo izbrana super težka (`Kariera.dogodekDiff`); lahka, srednja in težka pustijo dogodke, kot so. Začet pokal obdrži svojo težavnost, pokal brez odpeljane dirke vzame ali odloži samo super težko. »Ti loviš« in dvoboj na pospešek ostaneta kot na težki (`aiMax: 2`), beg pred policijo ima svojo tabelo (`POL_DIFF`). Lahka, srednja in težka ter igralčev avto so bitno enaki kot prej.
+- **Cena**: korak AI +1–2 µs (3–10 %, 8 avtov), okoli 0,15 ms na sekundo vožnje, samo na super težki (na drugih stopnjah brez razlike); ob prvi dirki na progi enkrat 10–60 ms za linijo.
+
+Meritve (30. 12. 2026, po popravkih iz pregleda; 8 avtov, 1 krog, suho, trki »Realistična«; čas v cilju po semaforju, s: 1. / 3. / zadnji; igralčev nadomestek z zadnjega mesta; povprečje: `ris` 12, `muscle` 8 semen):
+
+| Proga, avto igralca, fizika | Težka (prej tudi super težka) | Super težka | Hitreje 1. / 3. |
+|---|---|---|---|
+| Suzuka, `ris`, Klasična | 130,0 / 132,4 / 137,0 | 123,2 / 126,1 / 130,3 | 5,2 % / 4,8 % |
+| Suzuka, `ris`, Nova | 130,8 / 132,8 / 135,0 | 126,1 / 128,2 / 130,6 | 3,6 % / 3,5 % |
+| Zürich, `ris`, Klasična | 176,2 / 179,5 / 187,1 | 159,5 / 163,3 / 169,3 | 9,5 % / 9,0 % |
+| Zürich, `ris`, Nova | 174,2 / 177,0 / 180,3 | 159,7 / 162,4 / 165,1 | 8,3 % / 8,3 % |
+| Suzuka, `muscle`, Klasična | 132,3 / 134,9 / 139,2 | 127,1 / 129,5 / 133,1 | 4,0 % / 4,0 % |
+| Suzuka, `muscle`, Nova | 134,4 / 136,4 / 139,4 | 129,4 / 131,4 / 134,3 | 3,7 % / 3,7 % |
+| Zürich, `muscle`, Klasična | 178,3 / 183,0 / 188,6 | 162,3 / 166,3 / 171,0 | 9,0 % / 9,1 % |
+| Zürich, `muscle`, Nova | 179,0 / 182,8 / 187,5 | 164,5 / 167,3 / 170,6 | 8,1 % / 8,5 % |
+
+Uporabnikova dobra vožnja na Suzuki (krog 125,5 s z avtom iz posnetka, `muscle`, z zadnjega mesta v cilju pri 129,6–130,7 s) je s tem v Klasični okoli 4. mesta (3.–5.), v Novi 2. ali 3.; v Zürichu (10 s hitreje od posnetka, `ris`, 160,9 s) v obeh 2. ali 3. Njegova posnetka (140,7 in 170,9 s) bi bila zadnja ali tik pred zadnjim.
+
+| Drugod (3 semena, 3 krogi 2) | Klasična, hitreje 1. / 3. | Nova, hitreje 1. / 3. |
+|---|---|---|
+| Dirkališča (`muscle`) | Spa 4,9 / 5,0 %, Zandvoort 3,1 / 3,5 %, Sepang 4,3 / 4,8 %, Sakhir 4,0 / 3,9 %, Silkeborg 8,5 / 8,2 %, Štajerska 4,5 / 4,7 %, Montréal 5,3 / 5,1 %, Monte Carlo 7,8 / 7,0 % | Spa 5,5 / 5,1 %, Zandvoort 2,5 / 2,8 %, Sepang 4,1 / 4,0 %, Sakhir 4,0 / 4,0 %, Silkeborg 7,5 / 7,5 %, Štajerska 4,2 / 4,7 %, Montréal 5,1 / 5,2 %, Monte Carlo 6,9 / 6,5 % |
+| Odprte ceste (`muscle`) | Chapman's Peak 5,9 / 5,6 %, Koror 9,2 / 8,7 %, Isuna 9,6 / 9,3 %, Llogara 5,0 / 4,2 %, Tatev 6,1 / 4,9 %, Sa Calobra (navzdol) 7,7 / 9,3 %, Krásna Hôrka (navzdol) 6,8 / 5,1 %; Killarney (prepad, kot težka) 0,1 / 0,7 % | Chapman's Peak 5,1 / 5,0 %, Koror 8,5 / 8,9 %, Isuna 9,0 / 8,9 %, Llogara 5,0 / 4,4 %, Tatev 6,1 / 5,2 %, Sa Calobra (navzdol) 7,9 / 7,6 %, Krásna Hôrka (navzdol) 6,3 / 6,0 %; Killarney (prepad, kot težka) 0,0 / −0,2 % |
+| V klanec (`muscle`) | Tianmen 4,4 / 4,2 %, Izoard 4,1 / 3,7 %, Medeu 3,6 / 2,6 %, Trebević 3,7 / 2,7 %, Gudauri 3,3 / 2,7 %, Kotor 3,3 / 2,6 %, Furka 3,1 / 2,0 %, Los Caracoles 2,0 / 2,0 %, Pikes Peak 3,3 / 2,7 %, Hafit 1,4 / 1,1 %, Koli 2,4 / 2,0 %, Ujarrás 2,1 / 1,8 %, Cusco 2,7 / 1,7 %, Vaoala 3,0 / 2,7 %, Šipka 3,4 / 2,4 %, Bâlea 3,1 / 3,1 %, Rio do Rastro 4,2 / 3,3 % | Tianmen 4,3 / 3,8 %, Izoard 4,1 / 3,2 %, Medeu 3,6 / 3,1 %, Trebević 3,6 / 3,5 %, Gudauri 3,3 / 2,2 %, Kotor 4,2 / 3,4 %, Furka 3,0 / 2,3 %, Los Caracoles 2,1 / 2,0 %, Pikes Peak 3,0 / 2,4 %, Hafit 1,3 / 1,0 %, Koli 2,1 / 1,6 %, Ujarrás 2,0 / 1,9 %, Cusco 2,5 / 2,1 %, Vaoala 3,0 / 2,6 %, Šipka 3,3 / 2,9 %, Bâlea 3,1 / 2,9 %, Rio do Rastro 4,8 / 3,2 % |
+| Dež (`ris`) | Suzuka 3,8 / 3,3 %, Zürich 10,4 / 9,9 %, Spa 6,0 / 5,8 %, Zandvoort 5,7 / 6,0 %, Silkeborg 8,7 / 8,5 % | Suzuka 3,7 / 3,6 %, Zürich 9,0 / 8,4 %, Spa 5,6 / 5,6 %, Zandvoort 2,6 / 2,4 %, Silkeborg 7,4 / 6,7 % |
+| 12 avtov (`ris`) | Suzuka 5,0 / 4,5 %, Zürich 9,8 / 9,4 %, Spa 5,5 / 5,6 %, Silkeborg 7,0 / 6,5 % | Suzuka 3,8 / 3,7 %, Zürich 8,2 / 8,3 %, Spa 4,6 / 4,8 %, Silkeborg 8,1 / 7,1 % |
+| 16 avtov (`ris`) | Suzuka 4,8 / 4,7 %, Zürich 9,0 / 8,1 % | Suzuka 3,7 / 3,5 %, Zürich 8,4 / 8,3 % |
+| 3 krogi (`ris`) | Suzuka 5,2 / 5,4 %, Zürich 9,8 / 9,6 %, Silkeborg 8,6 / 8,4 % | Suzuka 3,8 / 3,6 %, Zürich 8,6 / 8,1 %, Silkeborg 8,0 / 7,9 % |
+
+- **Poškodbe in izleti** (trki »Realistična«, privzeti v igri; vse meritve zgoraj, 712 dirk, po 1342 tekmecev na težavnost in fiziko; težka → super težka): Klasična 0,015 → 0,017 poškodbe na avto (največ 0,16 → 0,21), dotikov ograje 69 → 58, izletov 90 → 74, vrnitev na cesto 6 → 2; Nova 0,0008 → 0,0010, dotikov ograje 100 → 6, izletov 1 → 0. Padcev in odstopov ni.
+- **Sprememba vremena med dirko** (`ris`, 12 avtov, 5 krogov, Spa, Sepang in Silkeborg, 2 semeni, z dežja na suho in nazaj): 4,5–8 % hitrejši v Klasični in 3–7,5 % v Novi; poškodbe na avto 0,013 → 0,007 in 0,001 → 0,002, dotikov ograje 14 → 43 (rahli, največ v Silkeborgu), vrnitev na cesto 1 → 1, brez padcev in odstopov.
+- **Vseh 80 avtov**, vsak v svojem polju na Suzuki, v Zürichu, na Kororju in na Chapman's Peaku (1280 dirk): vsi so hitrejši, povprečno 3,5–8,5 % (najmanj `mravlja`, 1–4 %). Poškodbe na avto Klasična 0,011 → 0,008, Nova brez razlike, vrnitev na cesto 26 → 1, brez padcev in odstopov.
+- **Omejitve**: razmerje med progami je odvisno od ovinkov (Zürich dvakrat toliko kot Suzuka), v klancu so razlike med progami od 1 do 5 %. V Zürichu s prometom je na 490.–560. m mesto, kjer tekmec pozno preklopi s prehitevanja na sledenje (skupno vsem težavnostim); na super težki je tam nekaj več škode (povprečno 0,045 proti 0,023, merjeno pred popravki iz pregleda).
+- **Testi**: `tests/rivals.test.js`, razdelki 3–5 (klanci, Killarney v 4b); kariera `tests/kariera-krog.test.js`, `tests/kariera-pot.test.js`, `tests/kariera-mesta.test.js`; glava posnetka `tests/browser/napake-posnetek.test.mjs`.
+
 ## Stanje
 
 - 4. 11. 2026: korak 1 narejen (orodje z avtopilotom za primerjavo, test `tests/voznja.test.js`, glava posnetka v `js/game.js`, preverjanje v `tests/browser/napake-posnetek.test.mjs`); čaka posnetke uporabnika.
@@ -100,3 +148,4 @@
 - 5. 11. 2026: #305 v vrsti za `main` (14. mesto, #316). Odgovora na `ai-linija-brez-posnetkov` in `ai-linija-privzeto` sta zapisana v razdelku Korak 2: posnetki drugih prog pridejo, stikalo ostane do objave na Google Play. Odgovor na `dez-sneg-oprijem` (izbira 3, dež in sneg bolj drsita) je nova tema: `docs/dez-sneg.md` (na `main` v #329).
 - 8. 11. 2026: korak 3 v #305 (odločitev uporabnika na `ai-linija-brez-posnetkov`, možnost 2): slog na vseh pravih progah (`VOZNJA_SLOG`, `voznjaIzSloga`), test v razdelku 7; #305 je prvi v vrsti za `main`.
 - 9. 11. 2026: #305 na `main` (ob 5.35, 4a24ef5, squash). Ostane: profili drugih prog, ko pridejo posnetki uporabnika (`tools/voznja.mjs --js`), in stikalo `?voznja=1` do objave na Google Play.
+- 30. 12. 2026: super težka ima svojo linijo in poznejše zaviranje (razdelek »Super težka«). Prejšnja rešitev iz #605 (višja spretnost in dodatek tempa na isti liniji; 24. 12. 2026, K175 in K188) ni šla na `main` in je s tem nadomeščena.

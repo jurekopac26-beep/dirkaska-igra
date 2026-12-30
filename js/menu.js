@@ -1807,7 +1807,7 @@
   // (in a span: the name's box two lines high whatever its words, so the dashes under Closed race and under Medium are as high: the user, 13. 11. 2026)
   const two = (s) => { const i = s.indexOf(' '); return '<span>' + (i < 0 ? esc(s) : esc(s.slice(0, i)) + '<br>' + esc(s.slice(i + 1))) + '</span>'; };
 
-  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); a race takes Super hard as Hard (game.js raceDiff)
+  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); Super hard is a level of its own in a race too (#605: the fastest rivals)
   const DIFFS = ['Easy', 'Medium', 'Hard', 'Super hard'];
   // the mode: the two of the row, in the order their dashes show; why a circuit has the one
   const MODE_NAME = { race: 'Closed race', duel: 'Open roads' }, NO_OPEN = 'A race circuit has no traffic: closed race only';
