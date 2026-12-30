@@ -231,3 +231,4 @@ Isto merjenje kot pri K1310 (VISOKA, 844 × 390, kamera za avtom, 21 tekmecev, t
 - **Sličice brez žive slike**: 80 m 655 → 531, −170 m 716 → 592; od −140 do 20 m enako (702 do 761), ker so posadke blizu.
 - **Posledica**: med postankom živa slika na zaslonu ne kaže posadke; pri dovozu v bokse se sence posadk vklopijo šele pri 30 m.
 - Slike (zgoraj prej, spodaj zdaj): `docs/slike/rbring-zaslon-k1320-3012/`.
+- **Neodvisen pregled (K1322)**: v sličicah z živo sliko pri 76 do 160 m največ 780 tisoč oglišč in 256 klicev, brez nje od −170 do 172 m največ 814 tisoč in 290 klicev. Sence posadk se med vožnjo v bokse vklopijo pri 29 m; spremeni se 0,16 % točk slike. Slika (zgoraj brez senc, spodaj z njimi): `docs/slike/rbring-zaslon-k1322-3012/rbring-vklop-senc.webp`.

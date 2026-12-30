@@ -198,3 +198,9 @@ Pregled slik po 50 m (suho, dež, zima; NIZKA in VISOKA; kamera za avtom). Vse v
 - **Čas sličice** proti osnovi 94e161b7 (640 × 360, kamera za avtom, izmenično, 15 parov na mesto, mediana razmerij, programski izris): NIZKA +1 do +5 % (100, 700, 1000, 1025 m v suhem in dežju; 350 in 700 m pozimi), s cenejšimi sencami +1 do +3 %; SREDNJA 0 do +2 %; VISOKA −3 do +4 %. Pri boksih (1000 in 1025 m) največ +5 %. Na pravem telefonu ni merjeno.
 - **Ostaja:** gola površina pri dvorišču ob 300 m ima še trd rob proti trati (levo pred ograjo).
 - **Slike:** veja `slike/kildare-k1186-2912`, mapa `k1186`. Potreben golden: `kildare` (ni osvežen).
+
+## Velik zaslon ob startu (K1322, 30. 12. 2026)
+
+- Kildare je prava krožna proga z boksi, v datoteki pa ni imel mesta za velik zaslon, zato je `tests/browser/zaslon.test.mjs` padel (tudi na `main`). Dodano: `zaslon: { d: -7, side: -1, off: 18.6 }` (izbralo `tools/zaslon-mesto.mjs`), v `tools/kildare/build.py` in `js/tracks/kildare.js`. Zaslon stoji na travi levo ob startu, nasproti boksom.
+- **Meritev** (VISOKA, 844 × 390, kamera za avtom, 21 tekmecev): od 85 do 10 m pred startom sličice brez žive slike enako kot prej (576 do 645 tisoč oglišč), v vsaki tretji sličici z živo sliko 890 do 954 tisoč in 325 do 422 klicev.
+- Slika: `docs/slike/rbring-zaslon-k1322-3012/kildare-zaslon.webp`. Potreben golden: `kildare` (ni osvežen).
