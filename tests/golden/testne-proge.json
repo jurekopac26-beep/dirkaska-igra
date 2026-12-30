@@ -34,6 +34,10 @@
   "assets/maps/fly-jezero.webp": "604588e69469cde9",
   "assets/maps/fly-ouninpohja.webm": "f006080933c05d60",
   "assets/maps/fly-ouninpohja.webp": "f7f31ef8dcad7b44",
+  "assets/maps/fly-rio.webm": "e1056f0fb7c2c51c",
+  "assets/maps/fly-rio.webp": "67a6d7f66fe93d69",
+  "assets/maps/fly-sogeri.webm": "f563aa57b8e44e61",
+  "assets/maps/fly-sogeri.webp": "a51d917f8d318dd2",
   "assets/maps/fly-suzuka.webm": "53152655a29165c9",
   "assets/maps/fly-suzuka.webp": "f9ee19d0f674a9d4",
   "assets/maps/fly-vrsic.webm": "020cc27059b92999",
@@ -52,6 +56,10 @@
   "assets/maps/heli-vrsic.webp": "5434c8043905b31b",
   "assets/maps/isle-ouninpohja-rain.webp": "89d1d426826e6c7e",
   "assets/maps/isle-ouninpohja.webp": "2fddeee7fc148d2e",
+  "assets/maps/isle-rio-rain.webp": "20493210fae693ed",
+  "assets/maps/isle-rio.webp": "79e655b8d00a3cf0",
+  "assets/maps/isle-sogeri-rain.webp": "2f0dd977f266130c",
+  "assets/maps/isle-sogeri.webp": "e9d1d161311221c5",
   "assets/maps/isle-suzuka-rain.webp": "e6d29674a49bc012",
   "assets/maps/isle-suzuka.webp": "91f1dba8fad5759c",
   "assets/maps/isle-vrsic-rain.webp": "2e89ecb8d0bd5fa6",
@@ -60,12 +68,20 @@
   "assets/maps/top-jezero.webp": "d574957366794933",
   "assets/maps/top-ouninpohja-rain.webp": "7a22cf286781eea6",
   "assets/maps/top-ouninpohja.webp": "7683b1a2d8a2cadd",
+  "assets/maps/top-rio-rain.webp": "71075f83be04a44c",
+  "assets/maps/top-rio.webp": "908a83ddc7e3afa4",
+  "assets/maps/top-sogeri-rain.webp": "4095a1182c50c635",
+  "assets/maps/top-sogeri.webp": "c7983aacc4e71fb7",
   "assets/maps/top-suzuka-rain.webp": "8da327a5a11238c7",
   "assets/maps/top-suzuka.webp": "47938fa09f2cb8d4",
   "assets/maps/top-vrsic-rain.webp": "f1e3628aae1750db",
   "assets/maps/top-vrsic.webp": "02060174ad029450",
   "assets/maps/wide-ouninpohja-rain.webp": "3f44b2a115d66ace",
   "assets/maps/wide-ouninpohja.webp": "9408fe12fe1097ff",
+  "assets/maps/wide-rio-rain.webp": "52920e274585e3b6",
+  "assets/maps/wide-rio.webp": "9764209e63b15e4a",
+  "assets/maps/wide-sogeri-rain.webp": "cc3e7b05de83bdda",
+  "assets/maps/wide-sogeri.webp": "0b21ab3643afc189",
   "assets/maps/wide-suzuka-rain.webp": "368d00b95d1dead8",
   "assets/maps/wide-suzuka.webp": "ca555c4471f57ca7",
   "assets/maps/wide-vrsic-rain.webp": "04f561a754e60a67",
@@ -568,6 +584,16 @@
    "datum": "2026-12-30",
    "proga": "vrsic",
    "razlog": "klik A (»Da, popravi preizkus za Vršič«) na vprašanje o preizkusu za Vršič na strani Odločitve, 30. 12. 2026"
+  },
+  {
+   "datum": "2026-12-30",
+   "proga": "rio",
+   "razlog": "uporabnik 30. 12. 2026: klik A »Da, dodaj preleta za Rio in Sogeri«"
+  },
+  {
+   "datum": "2026-12-30",
+   "proga": "sogeri",
+   "razlog": "uporabnik 30. 12. 2026: klik A »Da, dodaj preleta za Rio in Sogeri«"
   }
  ]
 }

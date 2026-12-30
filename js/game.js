@@ -2058,13 +2058,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const r2 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 100) / 100, dz = P.dz || [], PT = Core.partsOf(P.m), lost = [], kolesa = [false, false, false, false];
     const s = { dmg: r2(P.dmg), cona: { spredaj: r2(dz[0]), zadaj: r2(dz[1]), levo: r2(dz[2]), desno: r2(dz[3]), streha: r2(P.roofDmg) }, lost, kolesa, praske: 0 };
     for (const k in P.lost || {}) { const pt = PT[k]; if (pt && pt.wh != null) kolesa[pt.wh] = true; else lost.push(SK_DEL[k] || k); }
-    for (let k = 0; k < 4; k++) { if (P.winOut && P.winOut[k]) lost.push(SK_STEKLO[k]); if (P.lightOut && P.lightOut[k]) lost.push(SK_LUC[k]); }
+    const WG = Core.paneG ? Core.paneG(P) : P.winOut || [];   // (a group with a pane out: its glass is on the list, Core.PANE)
+    for (let k = 0; k < 4; k++) { if (WG[k]) lost.push(SK_STEKLO[k]); if (P.lightOut && P.lightOut[k]) lost.push(SK_LUC[k]); }
     s.praske = r2(0.6 * Math.max(dz[0] || 0, dz[1] || 0, dz[2] || 0, dz[3] || 0) + 0.6 * (P.dmg || 0));
     if (isObj(prej) && !((P.repairN || 0) > 0)) { const pc = isObj(prej.cona) ? prej.cona : {};
       s.dmg = Math.max(s.dmg, r2(prej.dmg)); s.praske = Math.max(s.praske, r2(prej.praske)); for (const k in s.cona) s.cona[k] = Math.max(s.cona[k], r2(pc[k]));
       if (Array.isArray(prej.lost)) for (const n of prej.lost) if (typeof n === 'string' && n.length < 40) lost.push(n);
       if (Array.isArray(prej.kolesa)) for (let k = 0; k < 4; k++) if (prej.kolesa[k]) kolesa[k] = true; }
-    s.lost = lost.filter((n, i) => lost.indexOf(n) === i).sort();
+    const brezS = !!Core.panesOf && !Core.panesOf(P.m).length;   // (a vehicle with no glass at all, Core.PANE: no glass on its list, an older save's neither)
+    s.lost = lost.filter((n, i) => lost.indexOf(n) === i && !(brezS && SK_STEKLO.indexOf(n) >= 0)).sort();
     const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
     const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
     if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.scr >= 0.005 || (d.sledi && d.sledi.length) || (d.strgi && Math.max(d.strgi[0], d.strgi[1]) >= 0.005)))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
@@ -2089,7 +2091,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     } else red = redOf(st, u0, ud, 0);
     while (ud.length > 96) { let j = 0; for (let k = 1; k < ud.length; k++) if (ud[k].amt < ud[j].amt) j = k; ud.splice(j, 1); for (const q of red) if (q[0] > j) q[0]--; }
     const lost = Object.keys(P.lost || {}).concat(pd && Array.isArray(pd.lost) ? pd.lost.filter(n => typeof n === 'string' && n.length < 40) : []);
-    const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(P.winOut),
+    const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(Core.paneG ? Core.paneG(P) : P.winOut),
       wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: tocno(P.roofDmg, pd && pd.roof), dmg: tocno(P.dmg, pd && pd.dmg), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
     if (pd) { d.luc = d.luc.map((x, k) => x || (pd.luc && pd.luc[k]) ? 1 : 0); d.okna = d.okna.map((x, k) => x || (pd.okna && pd.okna[k]) ? 1 : 0); }
     if (red.length || Array.isArray(st.red)) d.red = red.slice(0, 120); if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (st.xOn) d.xOn = 1;
@@ -6943,16 +6945,23 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   };
   // a screen over 60 Hz (O-3-3, docs/telefon-enakomerne-slicice.md): at most ~60 frames a second, every k-th of the screen's (120 Hz: every
   // other, 144 Hz: 72, 240 Hz: every fourth; 90 Hz as it is: every other would be 45). Less work a second, a phone less hot and less throttled;
-  // the race the same (fixed STEP: twice the steps a frame). The screen's rate from the browser's callbacks (the lower quarter of 30: the
-  // skipped ones come at the screen's rate); a phone too slow for it (no callback skipped) draws every one of them again. adaptive() is
+  // the race the same (fixed STEP: twice the steps a frame). The screen's rate from the browser's callbacks (30 of them: the mean of
+  // those near the lower quarter, so that neither the frames longer than one nor the callbacks' own unevenness, half a millisecond, move
+  // it; the cap on over 104 Hz, off again only under 101: a 100 Hz screen went between 100 and 50 frames a second); once k is known only from the ones after a skipped callback: nothing was drawn before them, so they come at the screen's own rate, however
+  // long a frame takes (taken from all of them, a frame longer than one of the screen's turned the cap off for half a second at a time,
+  // on and off: 14 ms, 7 ms, 14 ms; docs/zatikanje-dirkalisca.md). k holds against small errors in the rate (165 Hz: 2.75 callbacks to a
+  // frame, it went from 82 to 55 frames a second and back). A phone too slow for it (no callback skipped) draws every one of them. adaptive() is
   // given the frame time it would have had without the cap: a frame held back (a callback skipped before it) as one of the screen's
   const vs = { t: 0, d: [], ms: 1000 / 60, k: 1, spare: false };
   function vsync(now) {
     const d = now - vs.t; vs.t = now;
-    if (d > 2 && d < 50) vs.d.push(d);
+    if (d > 2 && d < 50 && (vs.k === 1 || vs.spare)) vs.d.push(d);
     if (vs.d.length < 30) return;
-    vs.d.sort((a, b) => a - b); vs.ms = vs.d[7]; vs.d.length = 0;
-    vs.k = vs.ms < 1000 / 100 ? Math.max(1, Math.floor(1000 / 60 / vs.ms + 0.25)) : 1;
+    vs.d.sort((a, b) => a - b); const m = vs.d[7]; let n = 0, s = 0;
+    for (const x of vs.d) if (Math.abs(x - m) < m * 0.4) { s += x; n++; }
+    vs.ms = s / n; vs.d.length = 0;
+    const q = 1000 / 60 / vs.ms, k = vs.ms < 1000 / (vs.k > 1 ? 101 : 104) ? Math.max(1, Math.floor(q + 0.35)) : 1;
+    if (vs.k === 1 || k === 1 || q + 0.35 < vs.k - 0.12 || q + 0.35 > vs.k + 1.12) vs.k = k;
   }
   function frame(now) {
     requestAnimationFrame(frame); fr.raf++; vsync(now);
