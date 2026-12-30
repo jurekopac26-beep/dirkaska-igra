@@ -66,11 +66,11 @@
   const SHELTER = [13948974301, -1635.6, -1000.8];    // OSM node, x, z
   const BOXES = [369969740, -392.0, -501.0];          // OSM way, the free middle of its outline
 
-  const WOOD = [0.6, 0.45, 0.3], WOODD = [0.5, 0.36, 0.24], METAL = [0.46, 0.47, 0.49], DOCK = [0.72, 0.73, 0.75], DOCKT = [0.82, 0.83, 0.85], PAD = [0.66, 0.65, 0.62];
+  const WOOD = [0.5, 0.445, 0.37], WOODD = [0.42, 0.355, 0.28], METAL = [0.46, 0.47, 0.49], DOCK = [0.72, 0.73, 0.75], DOCKT = [0.82, 0.83, 0.85], PAD = [0.66, 0.65, 0.62];
   const PLY = [0.66, 0.54, 0.38], PLYT = [0.74, 0.62, 0.44], POST = [0.62, 0.16, 0.12], TILE = [0.27, 0.28, 0.3], SOIL = [0.4, 0.31, 0.22], LEAF = [0.27, 0.42, 0.2];
   const FLOWERS = [[0.86, 0.5, 0.6], [0.92, 0.88, 0.82], [0.9, 0.78, 0.3], [0.78, 0.36, 0.42]];
 
-  const PAVE = [0.5, 0.485, 0.45], KERB = [0.42, 0.41, 0.38], EARTH = [0.47, 0.41, 0.32], PLANK = [0.47, 0.385, 0.29], BEAM = [0.42, 0.31, 0.22], STEP = [0.56, 0.545, 0.51], RISER = [0.38, 0.37, 0.35];
+  const PAVE = [0.5, 0.485, 0.45], KERB = [0.42, 0.41, 0.38], EARTH = [0.47, 0.41, 0.32], PLANK = [0.435, 0.395, 0.335], BEAM = [0.36, 0.305, 0.245], STEP = [0.56, 0.545, 0.51], RISER = [0.38, 0.37, 0.35];
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   // A triangle cut at the middle of its longest side until no side is longer than `max`: a side is always halved, so neighbours (and the rim)
   // meet in the same points.
