@@ -192,9 +192,10 @@
       r = lerp(r, l * lerp(lerp(A[0], B[0], t), C[0], u), w); g = lerp(g, l * lerp(lerp(A[1], B[1], t), C[1], u), w); b = lerp(b, l * lerp(lerp(A[2], B[2], t), C[2], u), w); }
     let sne = 0;   // (how much snow lies here)
     if (h > 322) { const sn = sstep(330, 445, h), ne = P.n4((x * 0.8 + z * 0.6) * 0.42 + 50, (z * 0.8 - x * 0.6) * 1.5) + (q - 0.5) * SNE[0] + (m - 0.5) * SNE[1];   // (the edge of a snow field: ragged, from the 9 m and 60 m noise, and soft, fading over ~3 cells of the mesh; it was a straight line across them; krog 13: the fields lie in long drifts across the wind, 3.5 times as long as wide, not in round sheets: the same noise, so as much snow)
-      let c = h > 330 ? sstep(SNE[2] - SNE[3] - 0.22 * sn, SNE[2] + SNE[3] - 0.22 * sn, ne) : 0;
+      let c = h > 330 ? sstep(SNE[2] - SNE[3] - 0.36 * sn, SNE[2] + SNE[3] - 0.36 * sn, ne) : 0;
       const cv = (pkGround(x + 8, z) + pkGround(x - 8, z) + pkGround(x, z + 8) + pkGround(x, z - 8)) / 4 - h;   // > 0 in a hollow
       c = Math.max(c, sstep(0.3, 1.3, cv) * sstep(322, 365, h) * sstep(0.25, 0.55, q) * sstep(3, 9, dd));
+      c = Math.max(c, sstep(350, 380, h) * sstep(1.2, 4, dd) * sstep(11, 6, dd) * sstep(0.4, 0.56, P.n4(x * 0.8 + 17, z * 0.8 - 9)));   // (krog 14: the banks the plough left beside the road near the top, broken by bare stretches)
       c *= 1 - st * 0.7; sne = c;
       { const L = PK_LEPO; r = lerp(r, L ? 1.05 : 1.04, c); g = lerp(g, L ? 1.02 : 1.06, c); b = lerp(b, L ? 1.05 : 1.12, c); }   // (PK_LEPO: the snow white; the sky's light turns it blue by itself)
      
@@ -341,6 +342,18 @@
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
         pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.0, skM );
+      #endif
+    }
+    // (krog 14) three belts of the climb, plain to see from the car: rust-brown needles with green mats of moss and kinnikinnick under the trees, a closed golden-green alpine turf from the treeline to ~320 m,
+    // broken by the stones, and above it Pikes Peak's own pink granite. The ground keeps its light and shade, only its cover changes; the bedrock's faces and the merged scenery stay. In daylight the snow is a touch warmer (it was as blue as a puddle)
+    { vec3 pkPv = diffuseColor.rgb * vColor; float pkPl = dot( pkPv, vec3( 0.299, 0.587, 0.114 ) ), pkPo = ( 1.0 - pkSc ) * ( 1.0 - pkSn ), pkPf = smoothstep( 0.35, 0.8, vCover.y ), pkPm = pkK2.b * 0.65 + pkK1.b * 0.35;
+      vec3 pkPg = mix( vec3( 1.27, 0.94, 0.63 ), vec3( 0.87, 1.05, 0.58 ), smoothstep( 0.42, 0.6, pkPm ) );
+      vec3 pkPt = mix( vec3( 1.2, 0.99, 0.54 ), vec3( 0.97, 1.05, 0.56 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
+      float pkPu = smoothstep( 345.0, 285.0, vPkY + ( pkPm - 0.5 ) * 90.0 ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
+      vec3 pkPa = mix( mix( pkPv, vec3( 1.2, 0.95, 0.83 ) * pkPl, 0.75 * smoothstep( 230.0, 330.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
+      #if NUM_DIR_LIGHTS > 0
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.07, 1.035, 1.0 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
       #endif
     }
   }`;
