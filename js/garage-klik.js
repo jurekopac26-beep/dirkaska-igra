@@ -230,7 +230,7 @@ window.GarageKlik = (() => {
         const e = root.cloneNode(false), q = (x) => e.querySelector('.gk-' + x), p = ime === 'zaprt' ? 0 : stopnje[v]; e.style.visibility = 'hidden'; e.dataset.st = ime; if (p) e.dataset.p = p; else delete e.dataset.p;
         e.innerHTML = '<div class="gk-list"><div class="gk-sk">' + g + '</div><div class="gk-glava">' + g + '</div><div class="gk-cip">' + g + '</div><div class="gk-moz">' + g + '</div><div class="gk-vec">' + (v ? '<div>' + g + '</div>' : '') + '</div></div>'; for (const x of [el.st, el.vr]) e.append(x.cloneNode(true));
         root.after(e); return { ime, e, d: { st: q('st'), vr: q('vr'), list: q('list'), vec: q('vec'), p, odprt: ime === 'odprt' } }; });
-      const o = D.map(x => okno(x.ime, x.d)); for (const x of D) x.e.remove(); return o;
+      const o = D.map(x => okno(x.ime, x.d)), c = G.renderer.domElement, r = c.getBoundingClientRect(); o.st = (D[0].d.st.getBoundingClientRect().top - r.top) * c.clientHeight / Math.max(1, r.height); for (const x of D) x.e.remove(); return o;
     };
 
     /* ---------------- kamera ---------------- */
@@ -240,8 +240,8 @@ window.GarageKlik = (() => {
     // 30. 12.); tu dobi samo prostor za avto ob novi velikosti zaslona. cel: meni je pravkar odprt, del še ni izbran
     const kam = (s) => { const S = okna(), o = prostor(S), c = G.renderer.domElement, r = c.getBoundingClientRect(), a = $('g-app'), k = r.height / c.clientHeight, px = (n, x) => a.style.setProperty(n, Math.round(x) + 'px');
       px('--gk-t', innerHeight - r.top - o[3] * k); px('--gk-x', r.left - a.getBoundingClientRect().left + (o[0] + o[2]) / 2 * k); px('--gk-w', (o[2] - o[0]) * k);   // (obvestilo stoji v prosti sliki, ne na meniju)
-      const rob = 4 * c.clientHeight / Math.max(1, r.height);   // (tla: kje na tleh so barvni krogi: pod avtom, nad ploskvijo izbranega dela oziroma levo od nje; kjer je tam premalo višine, nad gumbom zaprtega menija)
-      G.look(Object.assign({ rect: o, rects: S.concat([o]), tla: [rob, 0, lez ? S[2][2] + 6 : c.clientWidth - rob, (lez ? Math.min(S[0][3], S[2][3]) : Math.min(S[1][3], S[2][3])) + 7].concat(lez ? [] : [S[1][3] + 7, S[0][3] + 7]) }), s == null ? 0.6 : s); };
+      const rob = 4 * c.clientHeight / Math.max(1, r.height);   // (tla: kje na tleh so barvni krogi: pod avtom, nad ploskvijo izbranega dela oziroma levo od nje; kjer je tam premalo višine, nad gumbom zaprtega menija; leže stojijo levo od gumbov, zato smejo do vrstice s številkami avta)
+      G.look(Object.assign({ rect: o, rects: S.concat([o]), tla: [rob, 0, lez ? S[2][2] + 6 : c.clientWidth - rob, (lez ? Math.min(Math.max(S[0][3], S.st - 11), S[2][3]) : Math.min(S[1][3], S[2][3])) + 7].concat(lez ? [] : [S[1][3] + 7, S[0][3] + 7]) }), s == null ? 0.6 : s); };
 
     // klik na kolo: v glavi ploskve izbira »Platišča | Gume« (samo če ima trgovina za ta avto oboje); zadnja izbira velja do odhoda iz garaže
     const DVA = ['platisca', 'gume'], dvoje = (e) => DVA.includes(e) && DVA.every(x => moji().some(g => g[2].includes(x)));

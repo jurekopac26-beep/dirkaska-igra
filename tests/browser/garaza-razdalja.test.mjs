@@ -37,9 +37,9 @@ try {
     for (const id of ['predsednik', 'kamen']) { const r = await page.evaluate(async (id) => { const G = Garage3D, c = G.camera, o = { id: await __car(id), grass: [], wells: [] };
       for (let i = 0; i < 12; i++) { c.updateMatrixWorld(); for (const x of [-1, -0.5, 0, 0.5, 1]) for (const y of [-1, -0.8, -0.6]) { const R = new THREE.Raycaster(); R.setFromCamera(new THREE.Vector2(x, y), c); const k = -R.ray.origin.y / R.ray.direction.y, X = R.ray.origin.x + k * R.ray.direction.x, Z = R.ray.origin.z + k * R.ray.direction.z; if (k > 0 && !G._dbg.floorAt(X, Z) && !G._dbg.behind(X, Z)) o.grass.push([i * 30, x, y, +X.toFixed(1), +Z.toFixed(1)]); }
         G._dbg.user.yaw = Math.PI / 6; await __adv(0.5); }
-      o.wells = G._dbg.wellsPx().map(q => { const e = document.elementFromPoint(q[0], q[1]); return [Math.round(q[0]), Math.round(q[1]), !!e && e.tagName === 'CANVAS']; }); return o; }, id);
+      o.wells = G._dbg.wellsPx().map(q => { const e = document.elementFromPoint(q[0], q[1]); return [Math.round(q[0]), Math.round(q[1]), !!e && e.tagName === 'CANVAS', Math.round(q[2])]; }); return o; }, id);
       T.check(`${w}×${h} ${id}: the workshop's floor all over the lower picture whichever way round, never the meadow`, r.id === id && !r.grass.length, J(r.grass.slice(0, 6)));
-      T.check(`${w}×${h} ${id}: the paint circles in the picture, nothing of the page over them`, r.wells.length >= 6 && r.wells.every(q => q[2]), J(r.wells)); } }
+      T.check(`${w}×${h} ${id}: the paint circles in the picture, nothing of the page over them, large enough for a finger`, r.wells.length >= 6 && r.wells.every(q => q[2] && q[3] >= 32), J(r.wells)); } }
 
   // 2. The first touch opens, the second shuts, each on its own: with the menu shut and open, and after another car came.
   if (!process.env.K_SIZES) { await page.setViewportSize({ width: 412, height: 915 }); await page.evaluate(() => __adv(1));
