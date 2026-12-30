@@ -19,7 +19,7 @@ const COND = { clean: 1, body: 0.6, engine: 1 }, PCOND = { clean: 1, body: 0.9, 
 const WRECK = { d: [[0.2, 1.6, 0.5]] };   // (as a career race keeps it beside the wear, Core.wreckOf: the race's dents are drawn from it)
 const career = (o) => Object.assign({ v: 1, on: true, money: 90000, cars: ['levs', ID], upg: {}, earned: 0, races: 0, wins: 0, garage: { car: ID, cars: { [ID]: { deli: {}, color: 0, stripe: true, cond: COND, have: {}, num: 7, wreck: WRECK } } }, skoda: { [ID]: KAR } }, o);
 const garage = (mode, cars) => ({ v: 2, g: 1, mode, vm: 99, money: 500000, car: ID, lang: 'sl', sound: false, demo: false, guide: 1, flag: '', cars: cars || { levs: { own: true }, [ID]: { own: true, color: 2, num: 42, stripe: true, deli: { vzmeti: 16 }, cond: PCOND } } });
-const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: PROGA, crV: 0, intro: 2, carV: 3, carId: ID, color: 6 };
+const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: PROGA, crV: 0, carV: 3, carId: ID, color: 6 };
 const init = 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + S(S(SET)) + '); }';
 const srv = await serve(), browser = await launch();
 try {

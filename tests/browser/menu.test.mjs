@@ -21,7 +21,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // (opened on its own, before the title's page below: two pages share the browser's one GPU process, and on a loaded machine the drawing of
   // the first made the second's start, its shaders, about twice as long or more: docs/nestabilni-testi.md 20)
   {   // (a fresh player, no track saved: the game's own default track, named in js/game.js: FIRST, firstTrackId)
-    const o = await openGame(browser, PAGE, '{"sound":0,"intro":2,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
+    const o = await openGame(browser, PAGE, '{"sound":0,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
     await ready(o.page);
     const g = await ev(o.page, first);
     T.check('a fresh player (no track saved): the game\'s own track is Chapman\'s Peak, a real one of Circuit race', g.real && g.race && g.game === g.id, JSON.stringify(g));
@@ -175,7 +175,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // 4. the track step (Nürburg): the head, the row of numbers, the road sign, the neighbours, the back arrow; the weather and the race
   //    options, the car and its way back, the credits; then a race from the menu
   {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
+    const { ctx, page, errors } = await open({ track: 'nring' });
     await ready(page);
     await click(page, 'single');
     await page.waitForFunction(() => [...document.getElementById('menu-host').shadowRoot.querySelectorAll('.nb')].every(b => /^url\("?data:image\/png/.test(b.style.backgroundImage)), null, { timeout: 15000 }).catch(() => null);
@@ -304,13 +304,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await done(page);
     T.check('the credits sheet is closed again', !(await ev(page, 'return !!root.querySelector(".sheet");')));
 
-    // a race from the menu (the intro off): the game starts on the chosen track, in the chosen mode, with the chosen laps; then back to the title
+    // a race from the menu: the game starts on the chosen track, in the chosen mode, with the chosen laps; then back to the title
     await click(page, 'single');
     const name = await ev(page, 'return root.querySelector(".where .w2").textContent;');
     await click(page, 'race-single');
     await raceOn(page, 'nring').catch(() => null);
-    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, laps: __game.race && __game.race.laps, tt: __game.race && !!__game.race.timeTrial, last: __game.S.lastTrack, shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
-    T.check(`Race! (${name}, the intro off): the race runs on that track, 1 lap, the menu gone, the track remembered`, r.id === 'nring' && r.laps === 1 && !r.tt && r.last === 'nring' && r.shown.length === 0, JSON.stringify(r));
+    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, laps: __game.race && __game.race.laps, tt: __game.race && !!__game.race.timeTrial, last: JSON.parse(localStorage.getItem('tdgp-settings')).track, shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
+    T.check(`Race! (${name}): the race runs on that track, 1 lap, the menu gone, the track remembered`, r.id === 'nring' && r.laps === 1 && !r.tt && r.last === 'nring' && r.shown.length === 0, JSON.stringify(r));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(500);
     const t = await ev(page, 'return { scr: Menu.debug().screen, sub: Menu.debug().titleSub, shown: [...document.querySelectorAll(".screen.show")].map(e => e.id), race: !!window.__game.race, tile: !!root.querySelector(".t-single") };');
     T.check('after the race: back on the new title', t.scr === 'title' && !t.sub && t.shown.join() === 's-menu' && !t.race && t.tile, JSON.stringify(t));
@@ -343,7 +343,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     frame a second: Menu.covers), under the title (see-through: the game's scene its background) and on a tablet held upright (the
   //     menu a column) it is
   {
-    const { ctx, page, errors } = await open({ track: 'pikes', lastTrack: 'pikes', mode: 'race' });
+    const { ctx, page, errors } = await open({ track: 'pikes', mode: 'race' });
     await ready(page);
     const demoN = (ms) => page.evaluate(async (ms) => { const a = __game.fr.demo, t0 = performance.now(); await new Promise(r => setTimeout(r, ms)); return { n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; }, ms);
     // (drawn on: in every frame the page draws, counted as on the tablet below, not at a fixed rate: 6 of a busy machine's 6 frames in
@@ -402,7 +402,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
   {   // 0 opponents (Trial): the race alone (Montréal: 3 laps), to the finish on the autopilot: Cilj (a tick, no place), no win in the
     //   statistics, no page error (a real circuit: the test tracks, Trois-Rivières before 9. 11. 2026, are behind NEUPORABNO)
-    const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 0, length: 'normal' });
+    const { ctx, page, errors } = await open({ track: 'montreal', rivals: 0, length: 'normal' });
     await ready(page);
     await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
@@ -419,7 +419,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {   // a field bigger than the game's own (40 opponents on Montréal): the race starts flying (the column, as the Nordschleife's 100:
     //   a big field's standing start piled up in its first corners with the knocks between cars, game.js newRace flyGo), the player's car
     //   over the line hands it over, the field rolling on 15 s more: no rival standing 3 s on end; no page error
-    const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 40, length: 'short' });
+    const { ctx, page, errors } = await open({ track: 'montreal', rivals: 40, length: 'short' });
     await ready(page);
     await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
@@ -439,7 +439,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, Core.IZBRIS) is replaced at every start,
   // the once-only key set already (an old player's; openGame sets it) or not
   for (const id of ['giza', 'harju']) {
-    const { ctx, page, errors } = await open({ track: id, lastTrack: id });
+    const { ctx, page, errors } = await open({ track: id });
     await ready(page);
     const s = await page.evaluate(() => ({ key: localStorage.getItem('tdgp-nu1'), track: __game.S.track, kept: JSON.parse(localStorage.getItem('tdgp-settings')).track, real: !window.MENU.stanje(Core.TRACKS.find(d => d.id === __game.S.track)) }));
     T.check(`a stored ${id}, the key tdgp-nu1 set long ago: a real track in its place, in the game and in the storage`, s.key === '1' && s.real && s.kept === s.track && !real(errors).length, JSON.stringify({ s, errors: real(errors) }));
@@ -448,7 +448,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // the time trial's tracks (Ouninpohja, Katu-Yaryk, Tapini, Pikes Peak) in the ordinary list as any other, named Time trial, their race a
   // time trial; Pikes Peak a Classic race too, one tap away
   {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
+    const { ctx, page, errors } = await open({ track: 'nring' });
     await ready(page); await click(page, 'single');
     const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !d.variantOf && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
     T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('pikesg') && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify({ TT, inl }));

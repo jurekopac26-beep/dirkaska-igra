@@ -144,7 +144,7 @@ try {
     await page.context().close(); }
 
   // 5. the menu's yard
-  { const SET = { sound: 0, comm: 0, track: PROGA, crV: 0, intro: 2, carV: 3, carId: ID, color: 4 };
+  { const SET = { sound: 0, comm: 0, track: PROGA, crV: 0, carV: 3, carId: ID, color: 4 };
     const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init: 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + J(SET) + '); }' });
     const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');
       await page.evaluate(([id, rec, set]) => { localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); if (rec) localStorage.setItem('tdgp-skoda', JSON.stringify({ [id]: rec })); else localStorage.removeItem('tdgp-skoda'); }, [id, rec, SET]);

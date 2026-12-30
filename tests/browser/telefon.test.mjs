@@ -3,7 +3,7 @@
 // Emulation.setCPUThrottlingRate 4), the game's own resolution adapting as on a phone (no tdgp-noadapt). Per track (the plain test circuit of
 // tests/lib/proga.js and Toskana, a test track behind NEUPORABNO):
 //   1. the new menu loads and works by touch: no sideways scroll, the title's buttons on the screen; NEUPORABNO (an ordinary track: Single race · the
-//      quick list) · the track · Race! · the weekend's Race! tapped
+//      quick list) · the track · Race! tapped
 //   2. the race starts on that track and the player drives (after the flying start)
 //   3. touch steering moves the car: left and right held (with the gas, two fingers) turn it each way (its heading)
 //   4. 20 s of driving (the wall clock's) with the gas held and the steering tapped: the race goes on, the car moves, no page errors
@@ -70,24 +70,23 @@ for (const id of TRACKS) {
   T.check(`${id}: the menu loaded, no sideways scroll, every button within the screen's width`, M.n > 0 && M.sw <= M.cw + 1 && !M.out.length, JSON.stringify(M));
   let menuOk = true; const why = [];
   // (Toskana is a test track: a player reaches it behind NEUPORABNO, the title's button: its sheet, the track's card, Race!; an ordinary
-  // track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first; then the race weekend over the loaded track, its Race! (from the back, qualifying skipped). The track loads slowly on the slowed processor)
-  const WK = '.intro.wk button.wk-go:not(.gold) >> visible=true';
+  // track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first. Race! goes straight to the race. The track loads slowly on the slowed processor)
   const NU = await page.evaluate((id) => !!window.MENU.stanje(Core.TRACKS.find(d => d.id === id)), id), SH = NU ? '.izb-sheet.nu' : '.izb-sheet';
   const land = progaIme('en', id).split(', ').pop(), n = NU ? 0 : await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
   const pot = [...(NU ? ['[data-act="nu"]'] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`]), ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
-  for (const sel of [...pot, WK]) {
+  for (const sel of pot) {
     try {
-      await page.waitForSelector(sel, { timeout: sel === WK ? 240000 : 60000 });
+      await page.waitForSelector(sel, { timeout: 60000 });
       await page.locator(sel).first().scrollIntoViewIfNeeded();
       const b = await page.locator(sel).first().boundingBox();
       if (!b || b.x < -1 || b.y < -1 || b.x + b.width > W + 1 || b.y + b.height > H + 1) { menuOk = false; why.push(sel + ' off the screen ' + JSON.stringify(b)); }
       await page.tap(sel, { timeout: 60000 }); await page.waitForTimeout(600);
     } catch (e) { menuOk = false; why.push(sel + ': ' + e.message.split('\n')[0]); break; }
   }
-  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list · the country'} · the track's card · Race! · the weekend's Race! tapped, each on the screen`, menuOk, why.join(' | '));
+  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list · the country'} · the track's card · Race! tapped, each on the screen`, menuOk, why.join(' | '));
 
   // 2. the race on this track, in the player's hands
-  const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 180000, polling: 500 }).then(() => true, () => false);
+  const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 300000, polling: 500 }).then(() => true, () => false);
   T.check(`${id}: the race starts on the track, the player drives`, raced, raced ? '' : JSON.stringify(await page.evaluate(() => { const g = window.__game; return { screen: g.screen, phase: g.phase, track: g.race && g.race.track.def.id }; })));
   if (!raced) { T.check(`${id}: no page errors`, !errors.length, errors.slice(0, 5).join(' | ')); await ctx.close(); continue; }
   await gameWait(1.0);

@@ -58,7 +58,7 @@ const row = (s, name) => (s.rows.find(r => r[0] === name) || []);
 try {
   // 1. the menu, on its side
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, track: 'montreal', lastTrack: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, track: 'montreal' }, { width: 892, height: 412 }, { menu: true, touch: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.click('[data-act="nu"] >> visible=true'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click(page, 'mode:drag');   // (the modes behind NEUPORABNO since 14. 12. 2026)
     const m = await page.evaluate(() => Menu.debug().list);
@@ -69,14 +69,14 @@ try {
     T.check('the options: Rival, Same car or Truck', opt.length === 2 && /opt:zbDrag:0=Same car/.test(opt.join()) && /opt:zbDrag:1=Truck/.test(opt.join()), JSON.stringify(opt));
     await click(page, 'opt:zbDrag:1'); await page.click('.sheet .go[data-act="close-sheet"]');
     await click(page, 'race-single');
-    await page.waitForFunction(() => { const g = window.__game, f = window.Zabava && Zabava.list.find(x => x.id === 'drag'); return g.race && g.race.track.def.id === 'montreal' && g.race.zbMode === 'drag' && f.st && g.phase === 'intro'; }, null, { timeout: 180000 });
+    await page.waitForFunction(() => { const g = window.__game, f = window.Zabava && Zabava.list.find(x => x.id === 'drag'); return g.race && g.race.track.def.id === 'montreal' && g.race.zbMode === 'drag' && f.st && /^(intro|lights)$/.test(g.phase); }, null, { timeout: 180000 });
     const s0 = await page.evaluate(() => { const g = window.__game, f = Zabava.list.find(x => x.id === 'drag'), r = g.race, P = r.player, o = f.st.o;
       return { S: g.S.zbDrag, n: r.cars.length, pm: P.m.id, om: o.m.id, truck: /titan|kamen/.test(o.m.id), hs: f.st.hs, aO: Math.round(f.along(f.st.G, o) * 10) / 10, aP: Math.round(f.along(f.st.G, P) * 10) / 10,
         lanes: [f.across(f.st.G, P), f.across(f.st.G, o)].map(v => Math.round(v * 100) / 100), hud: document.getElementById('hud').classList.contains('zb-drag'), man: !!P.man && !!o.man };
     });
     T.check('the race from the menu against a truck: two cars, the truck in the left lane ahead by its head start (100-250 m), the player on the line', s0.S === 1 && s0.n === 2 && s0.truck && s0.hs < -100 && s0.hs > -250 && Math.abs(s0.aO + s0.hs) < 0.2 && Math.abs(s0.aP) < 0.2 && s0.lanes[0] > 2 && s0.lanes[1] < -2 && s0.hud && s0.man, JSON.stringify(s0));
     // the layout at the lights (paused: the touch layer away, the panel and the lights) and after the start (running: the PRESTAVA button too)
-    await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); g.sim(3.2, false, 0, 0); });
+    await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.phase !== 'lights'; i++) g.sim(0.05, false, 0, 0); for (let i = 0; i < 60 && document.querySelectorAll('#h-lights > .on').length > 2; i++) g.sim(0.05, false, 0, 0); });   // (the middle of the lights: the first of the three out)
     await frames(page);   // (the lights fade in, 0.25 s: waited for by their opacity, not a fixed time, a slow runner's frames are late)
     await page.waitForFunction(() => +getComputedStyle(document.getElementById('h-lights')).opacity > 0.99, null, { timeout: 15000 }).catch(() => {});
     const L1 = await page.evaluate(LAYOUT);
