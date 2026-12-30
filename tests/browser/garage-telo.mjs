@@ -184,8 +184,9 @@ try {
     const c1 = await cam(), same = Math.hypot(c1.x - c0.x, c1.y - c0.y, c1.z - c0.z) < 0.03;
     await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, 600); const cw = await cam(), further = Math.hypot(cw.x - c0.x, cw.y - c0.y, cw.z - c0.z) < 0.03;   // (the wheel: nothing (no zoom, 8d))
     await drag(-30, 20); await page.mouse.move(box.x, box.y); await page.mouse.wheel(50, 0);
-    // (round it goes with the car whole in its place: its middle where it was, no wider nor higher than its place in the picture, the car as drawn inside it)
-    const fits = (c) => Math.abs(c.car[0] - c0.car[0]) < 12 && Math.abs(c.car[1] - c0.car[1]) < 12 && c.car[2] < c0.car[2] * 1.04 && Math.abs(c.pitch - c0.pitch) < 0.01 && c.out < 3 && c0.out < 3;
+    // (round it goes with the car whole in its place: its middle within 30 px of the picture's (412 wide; one point for all the cars, K1388: the camera
+    // does not move with another car, so a car's own middle goes round it a little), no wider nor higher than its place in the picture, the car as drawn inside it)
+    const fits = (c) => Math.abs(c.car[0] - 206) < 30 && Math.abs(c.car[1] - c0.car[1]) < 12 && c.car[2] < c0.car[2] * 1.04 && Math.abs(c.pitch - c0.pitch) < 0.01 && c.out < 3 && c0.out < 3;
     const c2 = await cam(), round = Math.hypot(c2.x - c0.x, c2.z - c0.z) > 1 && Math.abs(c2.yaw - c0.yaw) > 0.1 && fits(c2);
     T.check('the camera: a drag up and down does nothing, nor the wheel (no zoom); left and right (a drag, a sideways scroll) it goes round, the car whole in its place all along', same && further && round, JSON.stringify({ c0, c1, cw, c2 }));
     // round to behind the car: the back wall's things stepped aside, the car still whole in its place

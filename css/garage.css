@@ -268,6 +268,9 @@ svg { display: block; }
   .g-vrsta { right: 12px; top: calc(102px + var(--st)); }
   .g-demo.off ~ .g-vrsta { top: calc(59px + var(--st)); }
   .g-steps, .g-pp { bottom: calc(74px + var(--sb)); }
+  /* (the steps of a show on the right, where the part's panel stands: the camera does not move for a show, K1388, in the middle they lay over the car) */
+  .g-steps { left: auto; right: 12px; width: min(440px, 46vw); transform: translateY(8px); }
+  .g-steps.on { transform: none; }
   .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(340px, 46vw)) 1fr; align-items: end; gap: 0 12px; }
   .g-cars2 { display: contents; }
   .g-cb { height: 50px; grid-row: 1; }

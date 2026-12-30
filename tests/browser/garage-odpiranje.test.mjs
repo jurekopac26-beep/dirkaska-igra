@@ -127,7 +127,7 @@ try {
   // off, neither window goes down
   const vg = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
-    const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5);
+    const R = {}; await adv(1.5); { const q = Garage3D._dbg.rest; Garage3D._dbg.user.yaw = q.home.yaw + 4.4 - q.v.yaw; }   /* (4.4: at 5.0 the open door stands edge on to the camera at its one distance; the camera stays as the player turned it, another car or a tap too, K1388: the same view every time) */ await adv(0.5);
     const v = Garage3D.cur.v, b = v.body, G = b.geometry, p = G.attributes.position.array, n = G.attributes.normal.array, c = G.attributes.color.array, U = G.userData, p0 = Float32Array.from(p), n0 = Float32Array.from(n);
     // (the draw calls with nothing left out at the edge of the picture: the camera sways a little at rest, and a thing of the room at the
     // edge came and went with it, 71 or 70 calls with the same doors)
@@ -141,11 +141,11 @@ try {
       for (const i of gl) { const q = new V(0, 0, 0); for (let k = 0; k < 9; k++) q.setComponent(k % 3, q.getComponent(k % 3) + p[i * 3 + k] / 3); q.applyMatrix4(b.matrixWorld).project(cam);
         const x = el.left + (q.x + 1) / 2 * el.width, y = el.top + (1 - q.y) / 2 * el.height; if (x < 6 || x > 406 || y < 100 || y > 640) continue; const h = Garage3D.pick(x, y); if (h && h.key === 'car:trunk' && h.part === 'tailgate') return [x, y]; } return null; };
     const tap = async () => { await adv(0.75); const q = glass(); if (!q) return null; g.onTap(...q); await adv(2.5); return q; };
-    const zapri = async () => { const m = GarageKlik.M.st.el; GarageKlik.back(); await adv(1); Garage3D._dbg.user.yaw = 5.0; await adv(1.5); return m; };
+    const zapri = async () => { const m = GarageKlik.M.st.el; GarageKlik.back(); await adv(2.5); return m; };
     const st = () => { let m = 0, d = 0, e = 0; for (const i of gl) for (let k = 0; k < 9; k += 3) if (Math.hypot(p[i * 3 + k] - p0[i * 3 + k], p[i * 3 + k + 1] - p0[i * 3 + k + 1], p[i * 3 + k + 2] - p0[i * 3 + k + 2]) > 0.02) m++; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) d++; if (n[i] !== n0[i]) e++; } return { glass: m, p: d, n: e, open: Garage3D.openAll.tailgate || 0, calls: calls() }; };
     const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.openPart('tailgate'); dead.tailgate = d0;
     const l0 = dead.doorL; dead.doorL = 1; R.deadW = [Garage3D.win('doorL'), Garage3D.win('door2L')]; dead.doorL = l0; R.src = (U.__vd.door2L || {}).src; await adv(0.5); R.a = st();
-    R.t1 = await tap(); R.menu = await zapri(); R.b = st();   // (the choices of the boot lid's part shut first: its blue outline draws the part once more, so the calls without it; the car seen from behind again)
+    R.t1 = await tap(); R.menu = await zapri(); R.b = st();   // (the choices of the boot lid's part shut first: its blue outline draws the part once more, so the calls without it; the camera where it was, K1388)
     R.t2 = await tap(); await zapri(); R.c = st(); Garage3D.openPart(null); await adv(2.5); return R; });
   T.check('the Vran: its rear glass goes with the door (no window of its own); a rear door torn off does not open', vg.car === 'vran' && vg.gl > 0 && !vg.ws.includes('tailgate') && vg.R.join() === 'z vrati' && vg.dead === false, JSON.stringify(vg));
   T.check('the Vran: a tap on the rear glass opens the door and the glass turns with it, no draw call more', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
@@ -158,7 +158,7 @@ try {
     const bt = await page.evaluate(async (id) => { const g = __garage; g.S.cars[id].own = true; g.pickCar(id);
       const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
       const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
-      const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5); const el = document.getElementById('g-toast'); el.className = 'g-toast'; el.textContent = '';
+      const R = {}; await adv(1.5); { const q = Garage3D._dbg.rest; Garage3D._dbg.user.yaw = q.home.yaw + 5.0 - q.v.yaw; }   /* (the camera stays as the player turned it, another car or a tap too, K1388: the same view every time) */ await adv(0.5); const el = document.getElementById('g-toast'); el.className = 'g-toast'; el.textContent = '';
       const tap = async () => { await adv(0.75); const p = find(h => h.key === 'car:trunk' && /^(trunk|tailgate)$/.test(h.part || '')); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2.5); return h.part; };
       R.car = Garage3D.cur.M.id; R.t1 = await tap(); R.o1 = Garage3D.openAll; R.word = /\bon\b/.test(el.className) ? el.textContent : '';
       R.t2 = await tap(); R.o2 = Garage3D.openAll; GarageKlik.back(); Garage3D.openPart(null); await adv(2.5); return R; }, id);
