@@ -169,7 +169,7 @@ try {
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
     await p.goto(PAGE, { timeout: 180000 });
-    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 60000 });
+    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 180000 });   // (kot reloaded: Shramba je tu takoj, stran pa ne odgovarja, dokler se svet prve proge ne zgradi, na GitHubu lahko več kot minuto)
     const r = await p.evaluate(async () => { const o = {}; const t = async (k, f) => { try { o[k] = await f(); } catch (e) { o[k] = 'throw ' + e.name + ' ' + e.message; } };
       await t('keep', () => Shramba.keep('tdgp-x', '1')); await t('usage', () => Shramba.usage().used); await t('collect', () => JSON.stringify(Shramba.collect()));
       await t('snap', () => Shramba.snap('dirka', 'a')); await t('due', () => Shramba.due(10)); await t('apply', () => Shramba.apply({ data: {} })); return o; });

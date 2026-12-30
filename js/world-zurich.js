@@ -406,6 +406,7 @@
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), wet = kind === 'asph' || kind === 'pave' || kind === 'line', lines = {
       asph: ['vec2 zq = vUv * 8.0; float zsg = zhS( vec2( floor( zq.y / 54.4 ), 7.0 ) ); vec3 zwe = texture2D( uWe, zq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb;',
         'float zk = 2.0 * ( zsg < 0.34 ? zwe.r : zsg < 0.67 ? zwe.g : zwe.b ) * ( 0.95 + 0.1 * fract( zsg * 17.0 ) ) * ( 0.82 + 0.36 * z1.r );',
+        'diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( map, vUv, 5.0 ).rgb * diffuse * vColor, 0.75 );',   // (the shared picture's coarse mottling held back: a rolled street is of one grey, its patches and joints are zhWearTex's)
         'diffuseColor.rgb *= zk * mix( vec3( 1.17, 1.13, 1.07 ), vec3( 1.15, 1.14, 1.12 ), z1.b );'],
       // (the vertex colour's blue by its red: gravel to 0.8, setts to 0.9, slabs to 0.965, over that asphalt; green by its excess a lawn)
       pave: [LOD.tier === 0 ? '' : 'vec2 zaq = vec2( vSw.x * 0.914 + vSw.z * 0.407, vSw.z * 0.914 - vSw.x * 0.407 ); float zag = zhS( vec2( floor( zaq.y / 54.4 ), 7.0 ) ); vec3 zaw = texture2D( uWe, zaq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb; float zwa = zag < 0.34 ? zaw.r : zag < 0.67 ? zaw.g : zaw.b;',
@@ -415,7 +416,7 @@
         // (that asphalt: trodden and patched in broad fields, the paver's seams, trenches, cracks and covers of zhWearTex's sheets, along the town's blocks, its grey a little warm)
         'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b )' + (LOD.tier === 0 ? '' : ' * mix( 1.0, 2.0 * zwa, 0.85 )') + ', zas );',
         'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
-        'vec3 zgc = mix( vec3( 0.7, 0.655, 0.6 ), vec3( 0.84, 0.72, 0.62 ), smoothstep( 0.5, 0.78, z1.b * 0.6 + z2.r * 0.4 ) ) * ( zhP.b * ( 0.72 + 0.44 * z2.b + 0.12 * z2.r ) ) * mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) );',
+        'vec3 zgc = mix( vec3( 0.61, 0.665, 0.53 ), vec3( 0.75, 0.72, 0.57 ), smoothstep( 0.5, 0.8, z1.b * 0.6 + z2.r * 0.4 ) ) * ( ( 0.3 + 0.62 * zhP.b ) * ( 0.84 + 0.24 * z2.b + 0.08 * z2.r ) ) * mix( vec3( 0.86, 0.9, 0.84 ), vec3( 1.04, 1.01, 0.92 ), smoothstep( 0.25, 0.75, z1.r ) );',
         'zgc = mix( zgc, vec3( 0.85, 0.85, 0.78 ), smoothstep( 0.93, 0.985, zhP.b ) );',   // (the daisies)
         'diffuseColor.rgb *= mix( zk * mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.965 ), zas ), zgc, zgn );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
@@ -452,6 +453,12 @@
         '  if ( zpd > 0.01 ) { float zrg = zds < 60.0 ? zhRg( vSw.xz * 1.45, 0.05 + zds * 0.002 ) * smoothstep( 0.6, 1.0, zwt ) * ( 1.0 - smoothstep( 30.0, 60.0, zds ) ) : 0.0;',   // (a puddle: the ground dark under the water, the sky or the houses in it, the flatter the view the more, the drops' rings)
         '    outgoingLight = mix( outgoingLight, outgoingLight * ' + (kind === 'line' ? '0.8' : '0.56') + ' + zrc * uZw * vec3( 0.86, 1.0, 1.18 ) * ( 0.1 + 0.9 * pow( 1.0 - zvy, 4.0 ) + 0.13 * zrg ), zpd ); }',
         '  outgoingLight += vec3( 1.0, 0.68, 0.36 ) * ( uCity * zwt * mix( 0.05, 0.34 * smoothstep( 0.44, 0.66, zmv.b ), zpd ) * smoothstep( 0.5, 0.75, zmr ) );', '} }', '#include <envmap_fragment>'].join('\n')); };
+    // (the roofs in the rain: the tiles darker and with the sky's sheen at a flat view, on the flat roofs water standing in the gravel's hollows; dry: nothing changes)
+    if (kind === 'tile' || kind === 'grav') { m.userData.wet = true; const pv3 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv3.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
+      '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) { vec3 zvv = normalize( ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vSw ), zsc = vec3( 0.62, 0.66, 0.7 );\n#ifdef USE_FOG\nzsc = fogColor;\n#endif',
+      kind === 'tile' ? '  outgoingLight = mix( outgoingLight * mix( 1.0, 1.08, zwt ), zsc, zwt * ( 0.05 + 0.3 * pow( 1.0 - clamp( dot( zvv, normalize( cross( dFdx( vSw ), dFdy( vSw ) ) ) ), 0.0, 1.0 ), 3.0 ) ) );'
+        : '  float zpd = zwt * smoothstep( 0.5, 0.54, z2.r * 0.4 + z1.b * 0.35 + z1.r * 0.25 ); outgoingLight = mix( outgoingLight * mix( 1.0, 1.1, zwt ), outgoingLight * 0.5 + zsc * ( 0.16 + 0.6 * pow( 1.0 - clamp( zvv.y, 0.0, 1.0 ), 3.0 ) ), zpd );',
+      '} }', '#include <envmap_fragment>'].join('\n')); }; }
     if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.2, 1.16, 1.08]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
     m.customProgramCacheKey = () => key + '|zhS' + kind + ( LOD.tier === 0 ); return m;
   }
@@ -1357,7 +1364,7 @@
         const top = df < -0.12 && dg < -0.12; if (!top && !(df > 0.12 && dg > 0.12)) continue; const w = top ? 0.17 : 0.24, up = top ? 0.13 : 0.05, c = top ? rd : val, ya = y0 + f.h(a), yb = y0 + f.h(b); nTop++;
         for (const [s, d] of [[1, df], [-1, dg]]) rg.quadUp([A[0], ya + up, A[1]], [B[0], yb + up, B[1]], [B[0] + nx * s * w, yb + d * w + 0.05, B[1] + nz * s * w], [A[0] + nx * s * w, ya + d * w + 0.05, A[1] + nz * s * w], four(c)); }
       for (const [f, a, b, nx, nz, l] of EV) { if (l < 4 || f.gr < 0.3 || f.gr > 1.4) continue; const A = V[a], B = V[b], ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, p = (t, d, e) => { const x = A[0] + ux * t - nx * d, z = A[1] + uz * t - nz * d; return [x, hp(f, x, z) + e, z]; };
-        const c = [0.34, 0.33, 0.32]; rg.quadUp(p(0.7, 0.62, 0.2), p(l - 0.7, 0.62, 0.2), p(l - 0.7, 0.72, 0.2), p(0.7, 0.72, 0.2), four(c)); rg.quadO(p(0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.2), p(0.7, 0.62, 0.2), c, p(l / 2, 2, 0)); }
+        const c = [0.2, 0.19, 0.18].map((v, i) => v + rc[i] * 0.3); rg.quadUp(p(0.7, 0.62, 0.13), p(l - 0.7, 0.62, 0.13), p(l - 0.7, 0.66, 0.13), p(0.7, 0.66, 0.13), four(c)); rg.quadO(p(0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.13), p(0.7, 0.62, 0.13), c, p(l / 2, 2, 0)); }
       for (const f of M.F) { if (f.fl || f.gr < 0.35 || f.gr > 1.5 || f.a < 16 || !f.R.length) continue; const r = f.R.map(q => q.map(i => V[i])), ex = f.gz / -f.gr, ez = f.gx / f.gr, sx = f.gx / f.gr, sz = f.gz / f.gr, k = 1 / Math.hypot(1, f.gr);
         let e0 = 1e9, e1 = -1e9, s0 = 1e9, s1 = -1e9; for (const [x, z] of r[0]) { const e = x * ex + z * ez, t = x * sx + z * sz; e0 = Math.min(e0, e); e1 = Math.max(e1, e); s0 = Math.min(s0, t); s1 = Math.max(s1, t); }
         const h = crH(r[0][0][0], r[0][0][1], 86), n = Math.min(e1 - e0 > 18 ? 8 : 5, Math.floor((e1 - e0) / 3.4)); if ((h > 0.7 && e1 - e0 < 12) || s1 - s0 < 2.6) continue;
@@ -1638,6 +1645,8 @@
         for (const j of dj || []) { const t = (j + 0.5) * w; if (!open(t, 1.3)) continue; led(t - 0.95, t + 0.95, 0.16, 0.5, 0.6, [0.66, 0.64, 0.6], true); if (row !== 0) led(t - 1.05, t + 1.05, row === 2 ? 3.75 : 3.05, row === 2 ? 0.55 : 0.95, 0.14, row === 2 ? sc : [0.42, 0.42, 0.42], true); } }
     }
     let nBay = 0, nBalc = 0, nAwn = 0, nRound = 0;
+    // (whether another house than n, by OSM's box, stands at a place)
+    const nextTo = (x, z, n) => ZD.bld.some(([bx, bz, L, W, ang], q) => { const dx = x - bx, dz = z - bz; if (q === n || dx * dx + dz * dz > (L * L + W * W) / 4) return false; const c = Math.cos(ang), s = Math.sin(ang); return Math.abs(c * dx + s * dz) < L / 2 && Math.abs(c * dz - s * dx) < W / 2; });
     function rfWalls(M, y0, col, bay, gf, lv, fg) {
       const nxt = new Map(), V = M.V; for (const e of M.out) { let l = nxt.get(e[1]); if (!l) nxt.set(e[1], l = []); l.push(e); }
       const left = new Set(M.out), hs = M.out.map(([q, a, b]) => [Math.min(M.F[q].h(a), M.F[q].h(b)), Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1])]).sort((p, q) => p[0] - q[0]);
@@ -1663,11 +1672,12 @@
         if (REL && !pl && gf !== 4) { const pe = M.out.find(e => e[2] === es[0][1]), ne = (nxt.get(es[es.length - 1][2]) || [])[0], dt = (e) => e ? (V[e[2]][0] - V[e[1]][0]) * tz - (V[e[2]][1] - V[e[1]][1]) * tx : 0;   // (dt: how far the next wall leads out of this one's plane: its corner is an outer one or not)
           reliefJob(fg, a, b, y0, g0, Math.min(e0, e1), fl, bays, col, grw, gbn, dj, dt(pe) > 0.05, dt(ne) < -0.05, M.F[es[0][0]].fl, flat, !!ch); }
         if (flat) return;
+        const ac = REL && !ch && nextTo((a[0] + b[0]) / 2 + tz * 0.6, (a[1] + b[1]) / 2 - tx * 0.6, REL.n) ? col.map((v, i) => v * 0.4 + [0.27, 0.26, 0.245][i]) : col;   // (a party wall's top over the neighbour's lower roof: weathered bare plaster, no white bar across the roofs)
         let up = true, uni = true; for (let k = 1; k < prof.length; k++) { const d = prof[k][1] - prof[k - 1][1]; if (d < -0.05) up = false; else if (d > 0.05 && !up) uni = false; if (prof[k][0] - prof[k - 1][0] < 1e-4 && Math.abs(d) > 0.2) uni = false; }
-        if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, col, I, bay); }
+        if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, ac, I, bay); }
         else for (let k = 0; k < prof.length; k += 2) { const [t0, h0] = prof[k], [t1, h1] = prof[k + 1]; if (Math.max(h0, h1) - lo < 0.05) continue; I[0] = a[0] + tx * len * (t0 + t1) / 2 - tz; I[2] = a[1] + tz * len * (t0 + t1) / 2 + tx;
-          if ((t1 - t0) * len > 1.2 && Math.min(h0, h1) - lo > 2.9) atticW(fg, P(t0 * len, lo), P(t1 * len, lo), [[0, h0 - lo], [1, h1 - lo]], col, I, bay);
-          else fg.quadO(P(t0 * len, lo), P(t1 * len, lo), P(t1 * len, h1), P(t0 * len, h0), col, I, [[0, 0], [0, 0], [0, 1], [0, 1]]); }
+          if ((t1 - t0) * len > 1.2 && Math.min(h0, h1) - lo > 2.9) atticW(fg, P(t0 * len, lo), P(t1 * len, lo), [[0, h0 - lo], [1, h1 - lo]], ac, I, bay);
+          else fg.quadO(P(t0 * len, lo), P(t1 * len, lo), P(t1 * len, h1), P(t0 * len, h0), ac, I, [[0, 0], [0, 0], [0, 1], [0, 1]]); }
       };
       const okN = (e, f) => { const a = V[e[1]], b = V[e[2]], c = V[f[2]], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1], l = Math.hypot(ux, uz) * Math.hypot(vx, vz);
         return ux * vx + uz * vz > l * 0.996 && Math.abs(M.F[e[0]].h(e[2]) - M.F[f[0]].h(f[1])) < 1.2; };
@@ -1785,7 +1795,7 @@
       const gf = hb ? 4 : small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
       const bay = kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4;
-      y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
+      y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { n, st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = M ? M.flat ? 4 : M.man ? 3 : 1 : roofOf(n, bx, bz, big, small, kind);
       if (!M && rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz, hexC(FRC[n]))) { nFlatP++; if (FRC[n]) nRc++; }
@@ -2449,14 +2459,14 @@
       // from the camera, so the outline is ragged; not on the trunks (by the distance from the tree's axis, so in every season)
       sh.uniforms.uLeaf = { value: zhLeafTex() }; sh.uniforms.uZn = { value: zhNoiseTex() };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf, uZn;\nvarying float vLt;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lfN = abs( vLn );\nvec2 lfU = lfN.y > lfN.x && lfN.y > lfN.z ? vLf.xz : ( lfN.x > lfN.z ? vLf.zy : vLf.xy );\nvec4 lfT = texture2D( uLeaf, lfU * 0.3 );\n' +
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lfN = abs( vLn );\nvec2 lfU = lfN.y > lfN.x && lfN.y > lfN.z ? vLf.xz : ( lfN.x > lfN.z ? vLf.zy : vLf.xy );\nvec4 lfT = texture2D( uLeaf, lfU * 0.47 );\n' +
         'if ( vLh.y > 0.046 || vLh.x > 0.64 ) {\nfloat lfA = sin( vLf.x * 2.1 + sin( vLf.y * 1.7 ) ) * sin( vLf.y * 2.4 + sin( vLf.z * 1.9 ) ) * sin( vLf.z * 2.2 + 1.3 );\n' +
         'if ( vLf.w < 0.06 + 0.5 * lfT.g + 0.14 * lfA ) discard;\n' +
         // (the crown's boughs: clumps of ~1-2 m lit from above and dark in between, the greens a shade apart from tree to tree and from the shade to the tips)
         'vec4 lfB = texture2D( uZn, lfU * 0.12 ), lfC = texture2D( uZn, lfU * 0.12 + vec2( 0.01, 0.03 ) );\nfloat lfH = lfB.r * 0.55 + lfB.b * 0.45, lfE = lfH - ( lfC.r * 0.55 + lfC.b * 0.45 ), lfD = smoothstep( 0.3, 0.68, lfH + 0.1 * lfA );\n' +
         'if ( vLf.w < 0.36 - 0.6 * lfH + 0.3 * lfT.g ) discard;\n' +
-        'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.8 );\n' +
-        'diffuseColor.rgb *= mix( vec3( 0.72, 0.77, 0.76 ), vec3( 1.06, 1.02, 0.91 ), lfD ) * clamp( 1.0 + 1.3 * lfE, 0.78, 1.24 ) * ( 0.34 + 1.0 * lfT.r ) * mix( 0.62, 1.08, smoothstep( 0.3, 0.8, vLh.x ) ) * mix( vec3( 0.88, 0.94, 0.93 ), vec3( 1.06, 1.01, 0.9 ), vLt );\n}');
+        'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.68 );\n' +
+        'diffuseColor.rgb *= mix( vec3( 0.6, 0.66, 0.66 ), vec3( 1.0, 0.98, 0.9 ), lfD ) * clamp( 1.0 + 1.3 * lfE, 0.78, 1.24 ) * ( 0.22 + 1.12 * lfT.r ) * mix( 0.62, 1.08, smoothstep( 0.3, 0.8, vLh.x ) ) * mix( vec3( 0.88, 0.94, 0.93 ), vec3( 1.06, 1.01, 0.9 ), vLt );\n}');
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying float vLt;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLh = vec2( position.y, length( position.xz ) );\nvLn = normal;\nvLf = vec4( position, abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ) );\n' +
         '#ifdef USE_INSTANCING\nvLf.xyz = position * vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) ) + instanceMatrix[3].zxy * 0.37;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
