@@ -87,7 +87,7 @@ try {
     const b = await page.evaluate(async () => {
       const g = window.__game; g.onAction('restart'); await new Promise(r => setTimeout(r, 1500));
       for (let k = 0; k < 600 && !(g.race && g.race.state === 'racing'); k++) g.sim(0.1, false, 0, 0, 1);
-      const P = g.race.player; for (let k = 0; k < 400 && P.lap < 2; k++) { g.sim(1, true); if (P.stuckT > 3) g.race.rescue(P); }   // (the flying lap: the ghost drives its best one)
+      const P = g.race.player; for (let k = 0; k < 60; k++) { g.sim(1, true); if (P.stuckT > 3) g.race.rescue(P); }   // (a minute into the run, a one-lap trial: the ghost drives the best one)
       g.sim(8, true); for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)); g.onAction('pause');
       const v = Render.viewOf(g.race.player), geo = v.tlB.geometry, G = window.__lastG, D = g.race.player.m.trailer, hits = [];
       const own = new Set(g.race.cars.map(c => { const w = Render.viewOf(c); return w && w.tlB; }));   // (the session's own rigs: the player's and the field's)
