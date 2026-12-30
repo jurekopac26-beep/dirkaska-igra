@@ -407,7 +407,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // KARAVAN's places for the garage's parts where its own pieces are (its row's x): the battery on the right of the bay, the air
   // filter's drum on the left, the fin aerial at the roof's rear (ahead of the spoiler over the tailgate)
   const dKaravan = (m, v) => { const { xRoofR } = v;
-    m.akumulator = { x: 1.45, y: 0.41, z: 0.565 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
+    m.akumulator = { x: 1.45, y: 0.41, z: 0.562 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
     m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
     m.nalepke.side = [[r3(v.xB + 0.186), r3(v.x0 - 0.1)]];   // (the door's decals a little forward: the flames along the side, 9, within the room for one car's parts)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)
