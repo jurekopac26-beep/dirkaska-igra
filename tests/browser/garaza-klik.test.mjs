@@ -60,6 +60,10 @@ async function open(q) {
       for (let y = K; y < innerHeight; y += K) for (let x = K; x < innerWidth; x += K) { if (document.elementFromPoint(x, y) !== c) continue; const h = GarageKlik.P.partAt(...__pp(x, y)); if (h) at.set(x + ',' + y, h.el); }
       for (const [k, el] of at) { const [x, y] = k.split(',').map(Number); let n = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (at.get((x + i * K) + ',' + (y + j * K)) === el) n++; if (!out[el] || n > out[el][2]) out[el] = [x, y, n]; }
       return out; };
+    // (the point of this part nearest to a point of the page, in rings round it)
+    window.__near = (el, [x, y], R = 27) => { const c = G.renderer.domElement, is = (x, y) => { const h = document.elementFromPoint(x, y) === c && GarageKlik.P.partAt(...__pp(x, y)); return !!h && h.el === el; };
+      for (let r = 0; r <= R; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j += Math.abs(i) === r ? 1 : 2 * r) if (is(x + i, y + j)) return [x + i, y + j];
+      return null; };
     // (what is outlined, by name: a range of the body, »deli:krilo« a part out of the shop, »aero:krilo« the wing that comes with a kit, »aero:lip« the lip on the lid the game adds with the grip)
     window.__lit = () => { G.frame(0.03); const c = G.cur, D = c.v.body.geometry.userData.deli || {}, r = new Set(), A = c.parts && c.parts.aero, it = A ? A.userData.items : [], inn = (o, q) => { for (; o; o = o.parent) if (o === q) return true; return false; };
       if (!G._dbg.dimOnly.ob) return null;
@@ -76,8 +80,9 @@ await page.evaluate(() => __draw(false));
 async function every(name, wing) {
   const P = await page.evaluate(() => __parts()), seen = [], bad = [];
   for (const el in P) { if (el === 'barva') continue;
-    // (the roof's two parts meet in the middle of it: the home view may come to rest a hair off after a visit, so the point is looked up anew if it no longer holds)
-    const at = await page.evaluate(([el, p]) => { const h = GarageKlik.P.partAt(...__pp(p[0], p[1])); return h && h.el === el ? p : __parts()[el] || null; }, [el, P[el]]);
+    // (the roof's two parts meet in the middle of it, and MUSCLE's louvres show from the side only in slivers: the home view may come to rest a hair off
+    // after a visit, so a point that no longer holds is looked up anew, the nearest one round it)
+    const at = await page.evaluate(([el, p]) => __near(el, p) || __parts()[el] || null, [el, P[el]]);
     if (!at) { bad.push({ want: el, at: P[el], gone: 1 }); continue; }
     await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit() }; });
     seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== wing : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
