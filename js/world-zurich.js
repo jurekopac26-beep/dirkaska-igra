@@ -1645,6 +1645,8 @@
         for (const j of dj || []) { const t = (j + 0.5) * w; if (!open(t, 1.3)) continue; led(t - 0.95, t + 0.95, 0.16, 0.5, 0.6, [0.66, 0.64, 0.6], true); if (row !== 0) led(t - 1.05, t + 1.05, row === 2 ? 3.75 : 3.05, row === 2 ? 0.55 : 0.95, 0.14, row === 2 ? sc : [0.42, 0.42, 0.42], true); } }
     }
     let nBay = 0, nBalc = 0, nAwn = 0, nRound = 0;
+    // (whether another house than n, by OSM's box, stands at a place)
+    const nextTo = (x, z, n) => ZD.bld.some(([bx, bz, L, W, ang], q) => { const dx = x - bx, dz = z - bz; if (q === n || dx * dx + dz * dz > (L * L + W * W) / 4) return false; const c = Math.cos(ang), s = Math.sin(ang); return Math.abs(c * dx + s * dz) < L / 2 && Math.abs(c * dz - s * dx) < W / 2; });
     function rfWalls(M, y0, col, bay, gf, lv, fg) {
       const nxt = new Map(), V = M.V; for (const e of M.out) { let l = nxt.get(e[1]); if (!l) nxt.set(e[1], l = []); l.push(e); }
       const left = new Set(M.out), hs = M.out.map(([q, a, b]) => [Math.min(M.F[q].h(a), M.F[q].h(b)), Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1])]).sort((p, q) => p[0] - q[0]);
@@ -1670,11 +1672,12 @@
         if (REL && !pl && gf !== 4) { const pe = M.out.find(e => e[2] === es[0][1]), ne = (nxt.get(es[es.length - 1][2]) || [])[0], dt = (e) => e ? (V[e[2]][0] - V[e[1]][0]) * tz - (V[e[2]][1] - V[e[1]][1]) * tx : 0;   // (dt: how far the next wall leads out of this one's plane: its corner is an outer one or not)
           reliefJob(fg, a, b, y0, g0, Math.min(e0, e1), fl, bays, col, grw, gbn, dj, dt(pe) > 0.05, dt(ne) < -0.05, M.F[es[0][0]].fl, flat, !!ch); }
         if (flat) return;
+        const ac = REL && !ch && nextTo((a[0] + b[0]) / 2 + tz * 0.6, (a[1] + b[1]) / 2 - tx * 0.6, REL.n) ? col.map((v, i) => v * 0.4 + [0.27, 0.26, 0.245][i]) : col;   // (a party wall's top over the neighbour's lower roof: weathered bare plaster, no white bar across the roofs)
         let up = true, uni = true; for (let k = 1; k < prof.length; k++) { const d = prof[k][1] - prof[k - 1][1]; if (d < -0.05) up = false; else if (d > 0.05 && !up) uni = false; if (prof[k][0] - prof[k - 1][0] < 1e-4 && Math.abs(d) > 0.2) uni = false; }
-        if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, col, I, bay); }
+        if (uni) { const pf = []; for (const [t, h] of prof) if (!pf.length || t - pf[pf.length - 1][0] > 1e-4) pf.push([t, Math.max(0, h - lo)]); pf[0][0] = 0; pf[pf.length - 1][0] = 1; if (pf.length > 1) atticW(fg, P(0, lo), P(len, lo), pf, ac, I, bay); }
         else for (let k = 0; k < prof.length; k += 2) { const [t0, h0] = prof[k], [t1, h1] = prof[k + 1]; if (Math.max(h0, h1) - lo < 0.05) continue; I[0] = a[0] + tx * len * (t0 + t1) / 2 - tz; I[2] = a[1] + tz * len * (t0 + t1) / 2 + tx;
-          if ((t1 - t0) * len > 1.2 && Math.min(h0, h1) - lo > 2.9) atticW(fg, P(t0 * len, lo), P(t1 * len, lo), [[0, h0 - lo], [1, h1 - lo]], col, I, bay);
-          else fg.quadO(P(t0 * len, lo), P(t1 * len, lo), P(t1 * len, h1), P(t0 * len, h0), col, I, [[0, 0], [0, 0], [0, 1], [0, 1]]); }
+          if ((t1 - t0) * len > 1.2 && Math.min(h0, h1) - lo > 2.9) atticW(fg, P(t0 * len, lo), P(t1 * len, lo), [[0, h0 - lo], [1, h1 - lo]], ac, I, bay);
+          else fg.quadO(P(t0 * len, lo), P(t1 * len, lo), P(t1 * len, h1), P(t0 * len, h0), ac, I, [[0, 0], [0, 0], [0, 1], [0, 1]]); }
       };
       const okN = (e, f) => { const a = V[e[1]], b = V[e[2]], c = V[f[2]], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1], l = Math.hypot(ux, uz) * Math.hypot(vx, vz);
         return ux * vx + uz * vz > l * 0.996 && Math.abs(M.F[e[0]].h(e[2]) - M.F[f[0]].h(f[1])) < 1.2; };
@@ -1792,7 +1795,7 @@
       const gf = hb ? 4 : small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
       const bay = kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4;
-      y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
+      y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { n, st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = M ? M.flat ? 4 : M.man ? 3 : 1 : roofOf(n, bx, bz, big, small, kind);
       if (!M && rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz, hexC(FRC[n]))) { nFlatP++; if (FRC[n]) nRc++; }
