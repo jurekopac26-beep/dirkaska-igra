@@ -2576,10 +2576,13 @@
       const wire = (g, a, b, r) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * r, nz = dx / l * r, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];   // (three-sided, along any slope)
         const R3 = [[nx, r * 0.6, nz], [-nx, r * 0.6, -nz], [0, -r, 0]]; for (let k = 0; k < 3; k++) { const p = R3[k], q = R3[(k + 1) % 3], v = (e, o) => [e[0] + o[0], e[1] + o[1], e[2] + o[2]]; g.quadO(v(a, p), v(b, p), v(b, q), v(a, q), wc, m); } };
       const hold = (i, sd) => { const b = sd > 0 ? T.br[i] : T.bl[i], at = (e) => [T.px[i] + T.nx[i] * sd * (b + e), T.pz[i] + T.nz[i] * sd * (b + e)], p = at(1.3);
-        if (freeAt(p[0], p[1], 0.6)) return { o: sd * (b + 1.3), y: 0.75, pole: p };
+        const lane = (w) => onSideSt(...w) || tramAt(w[0], w[1], 1);   // (a side street's carriageway, another line's rails: no pole there if there is room farther out)
+        if (freeAt(p[0], p[1], 0.6)) { let e = 1.3; if (lane(p)) for (let c = 1.6; c <= 4.6; c += 0.3) { const w = at(c); if (!freeAt(w[0], w[1], 0.6)) break; if (!lane(w)) { e = c; break; } } return { o: sd * (b + e), y: 0.75, pole: at(e) }; }
         for (let e = 0.3; e <= 4.5; e += 0.1) { const w = at(e); if (inBld(...w)) return { o: sd * (b + e + 0.05), y: 1.1 }; if (isWater(...w)) break; }
-        const w = at(0.7); return inBld(...w) ? null : { o: sd * (b + 0.7), y: 0.75, pole: w, edge: true }; };
+        let e = 0.7; if (lane(at(e))) for (let c = 1; c <= 4.6; c += 0.3) if (!lane(at(c)) && !inBld(...at(c))) { e = c; break; }
+        const w = at(e); return inBld(...w) ? null : { o: sd * (b + e), y: 0.75, pole: w, edge: true }; };
       const i0 = T.idx(sAt(0)), K = N, ok = (k) => !!tramI[I(k)] && !!tracksAt(I(k)), off = (k, q) => tracksAt(I(k))[q];
+      const clear = (k) => [-1, 1].every(sd => { const h = hold(I(k), sd); return !h || !h.pole || !onSideSt(...h.pole) && !tramAt(h.pole[0], h.pole[1], 1); });
       const near = (k0, k1) => { for (const q of tracksAt(I(k0)).keys()) { const a = Pt(I(k0), off(k0, q), 0), b = Pt(I(k1), off(k1, q) ?? off(k0, q), 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
           for (let k = k0 + stp; k < k1; k += stp) { const c = Pt(I(k), off(k, q) ?? off(k0, q), 0); if (Math.abs((c[0] - a[0]) * (b[2] - a[2]) - (c[2] - a[2]) * (b[0] - a[0])) / l > 0.45) return false; } } return true; };
       const span = (k) => { const i = I(k), A = hold(i, -1), B = hold(i, 1); if (!A || !B) return false; const g = scenW.get(T.px[i], T.pz[i]), tk = [...tracksAt(i)].sort((a, b) => a - b), pt = [Pt(i, A.o, HW + A.y)];
@@ -2587,6 +2590,7 @@
         for (const o of tk) if (o > A.o + 0.5 && o < B.o - 0.5) pt.push(Pt(i, o, HW + 0.12)); pt.push(Pt(i, B.o, HW + B.y)); for (let e = 0; e + 1 < pt.length; e++) wire(g, pt[e], pt[e + 1], 0.018); return true; };
       for (let k = 0; k < K; k++) { if (!ok(k)) continue; let e = k; while (e + 1 < K && ok(e + 1)) e++;   // (a stretch with tracks, its spans)
         let a = k, held = span(a); while (a < e) { let b = Math.min(e, a + Math.round(34 / ds)); if (e - b < 8 / ds) b = e; while (b - a > 9 / ds && !near(a, b)) b -= stp;
+          for (let c = b; c - a > 9 / ds; c -= 1) if (clear(c)) { b = c; break; }   // (else a little sooner; where nothing is clear, as it was)
           const h = span(b); if (held || h) for (const q of tracksAt(I(a)).keys()) { const p = Pt(I(a), off(a, q), HW), r = Pt(I(b), off(b, q) ?? off(a, q), HW); wire(scenW.get(p[0], p[2]), p, r, 0.02); } held = h; a = b; }
         k = e; }
     }
