@@ -663,7 +663,7 @@ const Garage3D = (function () {
   // (box b between the camera c and the point q)
   const hides = (b, c, q) => { _ray.origin.copy(c); _ray.direction.subVectors(q, c); const L = _ray.direction.length(); _ray.direction.divideScalar(L); return !!_ray.intersectBox(b, _hit) && _hit.distanceTo(c) < L; };
   // (the car's points in the world now: the camera's mark, the sills, the roof)
-  function carPoints() { tt.updateMatrixWorld(); _cp[0].set(rig.tx, rig.ty, rig.tz); for (let i = 1; i < CORN.length; i++) tt.localToWorld(_cp[i].copy(CORN[i])); return _cp; }
+  function carPoints() { tt.updateMatrixWorld(); if (REST.goal && REST.v.dist != null) _cp[0].set(REST.v.tx, 0.7, REST.v.tz); else _cp[0].set(rig.tx, rig.ty, rig.tz); for (let i = 1; i < CORN.length; i++) tt.localToWorld(_cp[i].copy(CORN[i])); return _cp; }
   function stepPieces(dt) {
     const c = camera.position; carPoints();
     for (const p of pieces) {   // (one gone comes back a little further out: held still at the edge, the camera's breathing does not flick it)
@@ -680,6 +680,7 @@ const Garage3D = (function () {
       p.u.value = p.k; if ((p.k < 0.999) !== p.root.visible) { p.root.visible = !p.root.visible; shadowDirty = 2; }   // (gone or back: its shadow too)
       for (const m of p.fades) m.opacity = m.userData.op * (1 - p.k);
     }
+    fadeDryer(dt);
   }
 
   function buildRoom() {
@@ -3366,7 +3367,7 @@ const Garage3D = (function () {
      coils across it (dryerHeat: the coils glow, the fans spin), a line of light either side of each grille. Down, the cars drive over it.
      (its hatch's middle, its half sizes (x along the lane, z across it), its height; k 0 down .. 1 up; heat: now and asked; a: the fans'
      turn, fy: their heights) */
-  const DRY = { x: 3.8 + TTD.x, z: TTD.z, hx: 0.25, hz: 0.55, H: 2.5, k: 0, heat: 0, want: 0, a: 0, fy: [0.83, 1.65], R: null, cv: null, cs: null, glow: null, dirty: true, gd: true };
+  const DRY = { x: 3.8 + TTD.x, z: TTD.z, hx: 0.25, hz: 0.55, H: 2.5, k: 0, heat: 0, want: 0, a: 0, fy: [0.83, 1.65], R: null, cv: null, cs: null, glow: null, dirty: true, gd: true, hide: { value: 0 }, box: null };
   // its hatch (in the rails' mesh: still): a steel frame flush with the floor round the opening, its edges yellow and black, bolted down
   // (the heads sunk), in it the column's lid (tread plate, the column's own top: it stands in for it while the column is down)
   function buildHatch(g, gl) {
@@ -3408,7 +3409,7 @@ const Garage3D = (function () {
     rigPart(R, 3); gl(SATIN); DRY.cv = [g.P.length / 3]; const cs = DRY.cs = [];
     for (let i = 0; i < 6; i++) gAdd(g, new THREE.CylinderGeometry(0.017, 0.017, 0.84, 6, 24), M4(-hx + 0.05, 0.5 + i * 0.275, 0, Math.PI / 2, 0, 0), (c) => { cs.push(Math.floor((c[1] + 0.42) / 0.035) & 1); return [0.3, 0.14, 0.1]; });
     DRY.cv.push(g.P.length / 3);
-    const m = rigMesh(R, fxMat(FX.ZERO, 0x15181d)); m.visible = false; scene.add(m);
+    const m = rigMesh(R, fxMat(DRY.hide, 0x15181d)); m.visible = false; scene.add(m);
     // (the heat's glow before the outlet: a soft orange light, as strong as the heat; the main camera's only)
     const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x2 = c.getContext('2d'); x2.setTransform(1, 0, 0, 2, 0, 0); const gr = x2.createRadialGradient(16, 16, 1, 16, 16, 16);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 32, 32);
@@ -3432,6 +3433,9 @@ const Garage3D = (function () {
   }
   // the column up (k 1) or down (0) at once; dryerTo: in s seconds (going down the heat off: it cools as it sinks); dryerHeat: the heat
   // asked for (0 .. 1); dryHum: its hum as hot as it is (up only). Out of the arms' reach: nothing to fold out of its way
+  // (the camera stands where the player left it (K1388): the column between it and the car goes see-through, the car is seen all the time)
+  function fadeDryer(dt) { let on = false; if (DRY.k > 1e-4) { const b = DRY.box = DRY.box || new THREE.Box3(); b.min.set(DRY.x - DRY.hx, 0, DRY.z - DRY.hz); b.max.set(DRY.x + DRY.hx, DRY.H * DRY.k, DRY.z + DRY.hz); on = _cp.some(q => hides(b, camera.position, q)); }
+    const h = DRY.hide; h.value = on ? Math.min(0.8, h.value + dt * 3) : Math.max(0, h.value - dt * 3); }
   function setDryer(k) { DRY.k = clamp(k, 0, 1); DRY.dirty = true; }
   function* dryerTo(k, s) { k = clamp(k, 0, 1); if (Math.abs(k - DRY.k) < 1e-4) return; s = s == null ? 1.2 : s; if (k < DRY.k) DRY.want = 0; const k0 = DRY.k;
     SFX.clunk(0.4); SFX.servo(s * 0.9); yield* tween(s, (e) => { DRY.k = lerp(k0, k, e); DRY.dirty = true; }, EZ.io); SFX.clunk(0.5); }
@@ -5028,13 +5032,14 @@ const Garage3D = (function () {
   // wider up to 2.2 times)
   const FIT_RGL = 0.17, FIT_WIDE = 0.012;   // (0.17: the wings on the regal whole under the top buttons, each to tap; user 15. 12.)   // (the regal's top under the top buttons: so much of the screen's width (the plans' 412 x 915: raised 180 px))
   // THE CAMERA AT REST (odlocitve 29. 12., the garage without the regal, različica 4): the WHOLE car always in the free part of the picture,
-  // between the page's buttons (rect, px: js/garage-klik.js); a turn by the finger keeps it there, look() turns to a part. The shows go by their
-  // own camera (rig), as before: REST.mix 0 = at rest, 1 = a show's (camTo; both from one to the other in one eased way)
-  const REST = { home: { yaw: 0.12, pitch: 0.2, fov: 52 }, free: null, rect: null, goal: null, v: {}, tw: null, mix: 0, car: null }, REST_K = ['yaw', 'pitch', 'fov', 'dist', 'tx', 'ty', 'tz', 'ox', 'oy'];
+  // between the page's buttons (rect, px: js/garage-klik.js); a turn by the finger keeps it there. Only the finger moves it (user, K1388, 30. 12.):
+  // no tap, menu, show (painting, fitting, service) and no other car does; the shows run as long as before, their camera (rig) is not used
+  const REST = { home: { yaw: 0.12, pitch: 0.2, fov: 52 }, free: null, rect: null, goal: null, v: {}, tw: null }, REST_K = ['yaw', 'pitch', 'fov', 'dist', 'tx', 'ty', 'tz', 'ox', 'oy'];
   const _eo = new V3(), _eb = new THREE.Box3();
-  function restBox() { const t = tt.position, g = cur ? cur.rbox || bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
-    _eb.min.set(t.x + g.x0, 0, t.z - g.hw); _eb.max.set(t.x + g.x1, y + g.top, t.z + g.hw); return _eb; }
-  // (K1388, 30. 12.: ONE distance and ONE centre of turning a car, the middle of its box: the finger or a tap turns the camera, never brings it nearer.
+// (the room every car stands in, the same for all, so that another car leaves the camera where it is: as long, wide and high as the largest of them)
+  const RBOX = { x: 0.41, hx: 3.17, hz: 1.6, top: 3.28 };
+  function restBox() { _eb.min.set(TTD.x + RBOX.x - RBOX.hx, 0, TTD.z - RBOX.hz); _eb.max.set(TTD.x + RBOX.x + RBOX.hx, RBOX.top, TTD.z + RBOX.hz); return _eb; }
+  // (K1388, 30. 12.: ONE distance and ONE centre of turning, the middle of the box: the finger turns the camera, never brings it nearer.
   // restSpan: how far the box reaches from the middle of the view at the distance d (px: to a side, up, down), the most of a whole turn; restDist: the
   // smallest distance at which that fits every rectangle w x h in S (the room with the menu shut, a part chosen, its choices open), the camera as low as at home; a part looked at from higher up is looked at from as high
   // as the car stays whole from there (restFit). The box is as long to the front as to the back, so a quarter of the turn is enough. Kept by
@@ -5056,17 +5061,14 @@ const Garage3D = (function () {
     let s = restSpan(hx, hy, hz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(hx, hy, hz, pitch, f, d); }
     return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: o.x, ty: o.y, tz: o.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - (q[1] + q[3]) / 2 - (s[1] - s[2]) / 2 };
   }
-  // (the camera to a view of its own, null the home one; s seconds, 0 at once. The way round is the shorter one, from where the finger left it)
-  // (v.stay: the view the player left it in, only the room for the car new (another screen, another car, after a show): K1388, 30. 12.)
-  function restLook(v, s) { const R = REST, o = R.goal, y = R.mix <= 0 ? user.yaw : 0, stay = v && v.stay && o && R.v.dist != null, g = R.goal = Object.assign({}, R.home, v || {}, stay ? { yaw: o.yaw + y, pitch: o.pitch, fov: o.fov } : null);
-    if (R.mix <= 0) { R.v.yaw = (R.v.yaw || 0) + user.yaw; user.yaw = 0; if (!stay) user.vy = 0; } if (!stay) g.yaw = R.v.dist == null ? g.yaw : angTo(R.v.yaw, g.yaw, 1); R.car = cur; const b = restFit(g);
-    wellsFit(R.v.dist == null || R.mix >= 1 ? 0 : s); if (stay && R.tw && R.mix <= 0) { R.tw.a.yaw += y; R.tw.b = b; return; }   // (on the way to a view: on, to it)
-    if (!s || R.v.dist == null || R.mix >= 1) { Object.assign(R.v, b); R.tw = null; } else R.tw = { a: Object.assign({}, R.v), b, t: 0, s }; }
-  function restStep(dt) { const R = REST, v = R.v; wellsStep(dt);
-    if (R.car !== cur) { const w = R.tw; R.car = cur; if (cur) { const b = restFit(R.goal); wellsFit(0.35); if (v.dist == null) Object.assign(v, b); else R.tw = { a: Object.assign({}, v), b, t: 0, s: w ? Math.max(0.3, w.s * (1 - w.t)) : 0.35 }; } }   // (another car, longer or higher: it whole in the picture too)
-    if (R.mix <= 0 && user.yaw) { const y = user.yaw, w = R.tw; user.yaw = 0; R.goal.yaw += y; const b = restFit(R.goal); if (w) { w.a.yaw += y; w.b = b; } else Object.assign(v, b); }   // (turned by the finger: the car whole in its place all the way, on the way to another view or another car too)
+  // (the room for the car in the picture (rect, rects, tla: js/garage-klik.js), new only with another screen: the camera stays turned as the player left it; s seconds, 0 at once)
+  function restLook(v, s) { const R = REST, g = R.goal = Object.assign({}, R.home, v || {}, R.v.dist != null ? { yaw: R.v.yaw } : null), b = restFit(g);
+    const same = REST_K.every(f => Math.abs((R.v[f] || 0) - b[f]) < 1e-6) && R.v.dist != null; wellsFit(R.v.dist == null ? 0 : s); if (same) { R.tw = null; return; }
+    if (!s || R.v.dist == null) { Object.assign(R.v, b); R.tw = null; } else R.tw = { a: Object.assign({}, R.v), b, t: 0, s }; }
+  function restStep(dt) { const R = REST, v = R.v; wellsStep(dt); if (v.dist == null) { Object.assign(v, restFit(R.goal)); wellsFit(0); }
+    if (user.yaw) { const y = user.yaw, w = R.tw; user.yaw = 0; R.goal.yaw += y; const b = restFit(R.goal); if (w) { w.a.yaw += y; w.b = b; } else Object.assign(v, b); }   // (turned by the finger: the car whole in its place all the way)
     if (R.tw) { const w = R.tw; w.t = Math.min(1, w.t + dt / w.s); const k = w.t < 0.5 ? 4 * w.t * w.t * w.t : 1 - Math.pow(2 - 2 * w.t, 3) / 2; for (const f of REST_K) v[f] = w.a[f] + (w.b[f] - w.a[f]) * k; if (w.t >= 1) R.tw = null; } }
-  function fitShift(top, bottom, rect) { REST.free = { top, bottom }; REST.rect = rect || null; REST.car = cur; if (!REST.goal) REST.goal = Object.assign({}, REST.home); Object.assign(REST.v, restFit(REST.goal)); REST.tw = null;
+  function fitShift(top, bottom, rect) { REST.free = { top, bottom }; REST.rect = rect || null; if (!REST.goal) REST.goal = Object.assign({}, REST.home); Object.assign(REST.v, restFit(REST.goal)); REST.tw = null;
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...(RGL.on ? RGL.bays : REST.bays || (REST.bays = rglBays())).map(b => y(_tv.set(b.x, RGL.TOP, b.z))));   // (with no regal: the shows' picture raised as with it)
     let lo = y(_tv.set(0, PC.y0 - 11 * PC.P, PC.face + PC.pulls[3]).applyMatrix4(MF));
@@ -5080,7 +5082,7 @@ const Garage3D = (function () {
     if (now) { CAM.k = CAM.kw; CAM.dy = CAM.dyw; } }
   function placeCamera(dt) {
     if (!user.drag) { user.yaw += user.vy * dt; user.vy *= Math.exp(-dt * 3); }
-    const rest = !!REST.goal && REST.mix < 1; if (REST.goal) restStep(dt);
+    const rest = !!REST.goal; if (rest) restStep(dt);
     { const e = 1 - Math.exp(-dt * 2.5); CAM.k += (CAM.kw - CAM.k) * e; CAM.dy += (CAM.dyw - CAM.dy) * e; }
     SHIFT.dn += (SHIFT.dw - SHIFT.dn) * (1 - Math.exp(-dt * 9)); if (Math.abs(SHIFT.dw - SHIFT.dn) < 0.5) SHIFT.dn = SHIFT.dw;
     const aspect = W / H, fov = tallFov(rig.fov), th = Math.tan(rig.fov * Math.PI / 360), need = 3.5 / (th * Math.max(aspect, AREF)), fit = Math.max(1, need / HOME.dist);
@@ -5088,10 +5090,9 @@ const Garage3D = (function () {
     camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix();
     const oy = SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot; not in the plain view from below)
     const ty = rig.ty + CAM.dy + Math.sin(time * 0.31) * 0.012;
-    if (rest) { const v = REST.v, k = REST.mix, L = (a, b) => a + (b - a) * k, ya = L(v.yaw, yaw), pa = L(v.pitch, pitch), D = L(v.dist, d), ax = aspect < AREF ? AREF / aspect : 1;
-      camera.fov = L(Math.atan(Math.tan(v.fov * Math.PI / 360) * ax) * 360 / Math.PI, fov); const sx = L(v.ox, 0), sy = L(v.oy, oy), X = L(v.tx, rig.tx), Y = L(v.ty, ty), Z = L(v.tz, rig.tz);
-      if (Math.abs(sx) + Math.abs(sy) > 0.5) camera.setViewOffset(W, H, sx, sy, W, H); else { if (camera.view) camera.clearViewOffset(); camera.updateProjectionMatrix(); }
-      camera.position.set(X + Math.sin(ya) * Math.cos(pa) * D, Math.max(0.18, Y + Math.sin(pa) * D), Z + Math.cos(ya) * Math.cos(pa) * D); camera.lookAt(X, Y, Z); return; }
+    if (rest) { const v = REST.v, D = v.dist, cp = Math.cos(v.pitch); camera.fov = Math.atan(Math.tan(v.fov * Math.PI / 360) * (aspect < AREF ? AREF / aspect : 1)) * 360 / Math.PI;
+      if (Math.abs(v.ox) + Math.abs(v.oy) > 0.5) camera.setViewOffset(W, H, v.ox, v.oy, W, H); else { if (camera.view) camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+      camera.position.set(v.tx + Math.sin(v.yaw) * cp * D, Math.max(0.18, v.ty + Math.sin(v.pitch) * D), v.tz + Math.cos(v.yaw) * cp * D); camera.lookAt(v.tx, v.ty, v.tz); return; }
     camera.position.set(rig.tx + Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, rig.tz + Math.cos(yaw) * Math.cos(pitch) * d);
     if (camera.position.y < 0.18) camera.position.y = 0.18;
     // (always as far from the car: out beyond a wall the wall's things step aside, stepPieces)
@@ -5117,15 +5118,11 @@ const Garage3D = (function () {
   // (a view round a point given in the car's own space, the car on its table)
   function viewC(o, rel, lf) { const p = o.at || [0, 0.6, 0]; return view(Object.assign({}, o, { at: [TTD.x + p[0], p[1], TTD.z + p[2]] }), rel, lf); }
   function* camTo(to, s, ez, stop) {
-    const back = to === HV, m0 = REST.goal ? REST.mix : 1; if (REST.goal && back && m0 <= 0) { rig.yaw = HV.yaw; Object.assign(rig, HV); return; }   // (home from rest: the camera has not left it)
-    if (REST.goal && !back && m0 <= 0) { REST.v.yaw += user.yaw; user.yaw = 0; Object.assign(rig, to, { yaw: angTo(REST.v.yaw, to.yaw, 1) }); }   // (off to a show: its camera at its place at once, not seen yet)
-    if (REST.goal && back && m0 >= 1) { const y = angTo(rig.yaw + user.yaw, REST.v.yaw, 1), d = y - REST.v.yaw; REST.v.yaw = y; REST.goal.yaw += d; }
+    if (REST.goal) { Object.assign(rig, to); yield* tween(s, () => { }, ez || EZ.io); return; }   // (the camera at rest stays; the show takes its time)
     const from = Object.assign({}, rig), u0 = Object.assign({}, user);
     let dy = to.yaw - (from.yaw + u0.yaw); dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     yield* tween(s, (k) => {
       if (stop && stop()) return;
-      if (REST.goal) REST.mix = m0 + ((back ? 0 : 1) - m0) * k;
-      if (REST.goal && back) { if (k >= 1) Object.assign(rig, HV); user.yaw = 0; user.vy = 0; return; }   // (home: the show's camera stands, the one at rest takes over)
       for (const key of ['pitch', 'dist', 'tx', 'ty', 'tz', 'fov']) rig[key] = lerp(from[key], to[key], k);
       rig.yaw = from.yaw + u0.yaw + dy * k; user.yaw = 0; user.vy = 0;
     }, ez || EZ.io);
