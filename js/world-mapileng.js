@@ -1434,7 +1434,7 @@
     out.vrste = nVrst;
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), k === kSh); });   // (round 12: the shrubs' shadows from their coarser copy on every tier)
     if (shD) API.ownRnd(() => shD.addTo(root, true, true));
-    if (mzLv) API.ownRnd(() => { mzLv[0].addTo(root, LOD.tier > 0, true); mzLv[1].addTo(root, false); });   // (NIZKA: only the trees cast shadows)
+    if (mzLv) API.ownRnd(() => { mzLv[0].addTo(root, LOD.tier > 0); mzLv[1].addTo(root, false); });   // (NIZKA: only the trees cast shadows; the maize its own shadow, not the coarser copy's: that one is a dark slab under each plant, 600 m)
 
     /* ---- the stones and the rock: stones strewn on the grass by the road, blocks at the foot of the cuts, crags where the slope rises steep
        beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks); the karst's limestone (LK.rocks.karst) ---- */
