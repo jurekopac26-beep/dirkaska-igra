@@ -5,7 +5,8 @@
 // zone wrong now and then (the nervous ones more), only under pressure; a duel with the player (within 25 m for 15 s) and its end; all
 // to the line, the race as quick as without the characters. Off (the default): none of it (the golden references hold the rest).
 // Super težka: its rivals' own line (Track.fastLine) bends less than the racing line within the same limits; much quicker than težka on a
-// circuit, a little up a hill, the cars whole; in traffic the speeds of the ordinary line wherever the traffic decides where it drives.
+// circuit, a little up a hill (on no climb slower), the cars whole; on a road with a drop as težka, over the edge no more often; in traffic
+// the speeds of the ordinary line wherever the traffic decides where it drives.
 //   node tests/rivals.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -115,10 +116,38 @@ function run(r, sec) {
     for (const phys of ['cs', 'nova']) {
       const h = field(T, 2, phys), u = field(T, 3, phys), g = [0, 2].map(k => 100 * (1 - u.t[k] / h.t[k])), up = id === 'medeu';
       check(`${id} (${phys}): super težka's rivals ${up ? 'up a hill only a little' : 'much'} quicker than težka's (the winner, the third), all to the line, the cars whole`,
-        u.t.length === 7 && h.t.length === 7 && g.every(x => up ? x > 0.3 && x < 4 : x > 5) && u.dmg < 0.2 && u.A.every(c => c.uRl === u.r.fast.rl) && !h.r.fast && h.A.every(c => !c.uRl),
+        u.t.length === 7 && h.t.length === 7 && g.every(x => up ? x > 0.3 && x < 5 : x > 5) && u.dmg < 0.2 && u.A.every(c => c.uRl === u.r.fast.rl) && !h.r.fast && h.A.every(c => !c.uRl),
         `${f2(h.t[0])} -> ${f2(u.t[0])} s (${f2(g[0])} %), the third ${f2(h.t[2])} -> ${f2(u.t[2])} s (${f2(g[1])} %), damage ${h.dmg.toFixed(3)} -> ${u.dmg.toFixed(3)}`);
     }
   }
+  // on a climb with little braking a line of longer way wins nothing back: the share of it a climb gets must not make super težka slower than težka (Hafit, Koli, Ujarras)
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  for (const id of ['hafit', 'koli', 'ujarras']) {
+    const T = track(id);
+    for (const phys of ['cs', 'nova']) {
+      const h = field(T, 2, phys), u = field(T, 3, phys), g = [[h.t[0], u.t[0]], [h.t[2], u.t[2]], [mean(h.t), mean(u.t)]].map(([a, b]) => 100 * (1 - b / a));
+      check(`${id} (${phys}): up the hill super težka's rivals no slower than težka's (the winner, the third, all seven), the cars whole`,
+        u.t.length === 7 && h.t.length === 7 && g.every(x => x > 0 && x < 5) && u.dmg < 0.2, `quicker by ${g.map(f2).join(', ')} %; the winner ${f2(h.t[0])} -> ${f2(u.t[0])} s, damage ${u.dmg.toFixed(3)}`);
+    }
+  }
+}
+
+// 4b. a road with a drop (def.drops: Killarney): the outside of a bend is the edge a car falls over, so there super težka drives the ordinary line with the ordinary braking,
+// as težka: the rivals alone with four player's cars (their fields), two races each
+{
+  const T = track('killar'), F = new Map([2, 3].map(d => [d, { n: [], fin: 0, own: 0 }]));
+  for (const id of ['lm', 'bizon', 'formula', 'ris']) for (const d of [2, 3]) {
+    const o = F.get(d); let falls = 0;
+    for (const s of [1, 2]) {
+      const r = mk(T, { rs: s, seed: s, numAI: 8, playerGrid: 9, laps: 1, playerModel: C.MODELS.find(m => m.id === id), difficulty: d, damage: 2, chars: true, noPlayer: true }), A = r.cars.filter(c => !c.isPlayer), at = new Set();
+      for (let t = 0; t < 300 && at.size < A.length; t += DT) { r.step(DT); for (const c of A) if (c.finished || c.q.s >= T.finishS - 1) at.add(c); }
+      falls += A.reduce((a, c) => a + (c.falls || 0), 0); o.fin += at.size; if (r.fast || A.some(c => c.uRl)) o.own++;
+    }
+    o.n.push(falls);
+  }
+  const h = F.get(2), u = F.get(3), sum = (a) => a.reduce((s, x) => s + x, 0);
+  check('killar: beside a drop super težka on the ordinary line, over the edge no more often than težka (lm, bizon, formula, ris), all to the line', u.own === 0 && sum(u.n) <= sum(h.n) + 3 && u.n.every((x, i) => x <= h.n[i] + 2) && u.fin === 64 && h.fin === 64,
+    `falls težka ${h.n.join('/')}, super težka ${u.n.join('/')}; to the line ${h.fin} and ${u.fin} of 64`);
 }
 
 // 5. super težka in traffic (the mode »Promet«: one rival): the speeds of its own line hold on that line only. While the traffic leaves it a corridor to keep to or a car to
