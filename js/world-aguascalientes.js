@@ -893,7 +893,8 @@
   function agLahko(w, track, opts, scene) {
     if (!(opts.tier > 0)) return null;
     return API.ownRnd(() => {
-      const r = agRazrezi(w); w.root.traverse((m) => { if (/^ag(Stik|Tlak|Sence|Zaplate|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
+      // (agStik and agZaplate keep their order: see-through layers of different colours lie on one another there, a road's asphalt under its cracks)
+      const r = agRazrezi(w); w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
         else if (m.isMesh && !m.isInstancedMesh && m.castShadow && !m.name && !m.children.length && m.material.type === 'MeshLambertMaterial' && !m.material.transparent && !m.geometry.index && !m.geometry.groups.length && m.geometry.attributes.position.count > 6000) agKulise(m); });
       agEkipe(w, scene);
       return Object.assign(r, World.perfMesta.mark(w, track, opts, scene, 1500));
