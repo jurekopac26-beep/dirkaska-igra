@@ -395,8 +395,24 @@
     // the service roads' shoulders (spRoads collected them: rows of points with their alpha)
     for (const rows of st.rame || []) { let run = []; for (const row of rows.concat(null)) { if (row) { const P = row.map(e => e[0]); run.push([P, row.map(e => mixC(e[1], e[2])), P.map(uv)]); continue; } if (run.length > 1) spTrak(run, tile); run = []; } }
     delete st.rame;
+    spKanalete({ kerb }, tile, pt, uv, st);
     st.tla = { tile, uv, mixC };   // (the rest of the ground's wear comes in from spSence; spTla makes the meshes)
   }
+  // the drains behind the kerbs of Turns 5, 6 and 9, where the water stands longest after a storm (the slots and grids are reported there; which
+  // edge, how long and how wide is an estimate): a concrete channel 0.6 m wide along the inside kerb under iron grids 2 m long. In
+  // spObcestje's own mesh (no draw call more), over the earth and under the wheel marks' height; flat on the ground, nothing to hit
+  function spKanalete({ kerb }, tile, pt, uv, st) {
+    const T = API.T, N = T.N, ds = T.ds, BET = [0.68, 0.72, 0.78, 1], GRID = [0.17, 0.175, 0.17, 0.72]; st.kanalete = 0;
+    for (const t of [4, 5, 8]) {
+      const [x, z] = T.def.turns[t], c = T.nearestIdx(x, z), side = Math.sign(T.k[c]) || 1, K = kerb[side > 0 ? 1 : 0], at = (m, o) => { const f = m / ds, i = Math.floor(f), u = f - i, A = pt(((i % N) + N) % N, side, o, 0.064), B = pt((((i + 1) % N) + N) % N, side, o, 0.064); return A.map((v, q) => lerp(v, B[q], u)); };
+      const kos = (m0, m1, o0, o1, co) => { const g = tile(...[0, 2].map(q => at(m0, o0)[q])), rs = [m0, m1].map(m => { const P = [at(m, o0), at(m, o1)], n = 0.94 + 0.12 * ((Math.sin(m * 12.9) * 43758.5) % 1 + 1) % 1; if (side < 0) P.reverse(); return g.row(P, P.map(() => [co[0] * n, co[1] * n, co[2] * n, co[3]]), P.map(uv)); }); g.link(rs[0], rs[1], 0, 1); };
+      const e = T.w + T.curbW + 0.12, m0 = c * ds; let n = 0;
+      for (let m = -46; m < 46; m += 2) { const i = ((Math.floor((m0 + m) / ds) % N) + N) % N; if (!K[i] || !K[(i + 1) % N] || (side > 0 ? T.br : T.bl)[i] < e + 1.6) continue;
+        kos(m0 + m, m0 + m + 2, e, e + 0.6, BET); kos(m0 + m + 0.04, m0 + m + 1.96, e + 0.13, e + 0.47, GRID); n += 2; }
+      st.kanalete += n;
+    }
+  }
+
   // the water standing on the lawns in the afternoon's downpour (an estimate: where and how much; the climate's own: ~2500 mm a year, most of it in
   // short storms the ground cannot take in): shallow pools in the hollows and on the flat, their edge ragged in the grass, the blades standing
   // out of them, the soil round them dark with the wet, brown with the red soil, the sky in them and the drops' rings. Hidden while it is dry: spMokro, stepped by World.ext.sepang
@@ -1094,6 +1110,16 @@
       m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(1.31, 1.32, 1.36);   // (the traps' stones: a pale cream, not a rippled yellow sand)
       const c = m.geometry.attributes.color; if (c) { const M = [0.84, 0.8, 0.7]; for (let i = 0; i < c.array.length; i++) { const q = i % c.itemSize; if (q < 3) c.array[i] = M[q] + (c.array[i] - M[q]) * 0.3; } c.needsUpdate = true; }   // (raked even: no waves over the stones)
     });
+    // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
+    // darkens by less than the others' (js/render.js), which are pale to begin with
+    if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.68, 0.675, 0.66); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; }
+    // the kerbs: no longer fresh from the pot: dust and the red soil in lengths, the tyres' rubber along the edge they climb
+    (out && out.root || scene).traverse(m => {
+      if (!m.isMesh || !m.material || m.material.map !== tex.curb) return;
+      const g = m.geometry.attributes, c = g.color, p = g.position, u = g.uv; if (!c || !u) return;
+      for (let i = 0; i < c.count; i++) { const x = p.getX(i), z = p.getZ(i), a = API.NR.n3(x * 0.09 + 930, z * 0.09), b = API.NR.n3(x * 0.55 + 77, z * 0.55), gum = (1 - sstep(0.1, 0.75, u.getX(i))) * sstep(0.35, 0.8, a * 0.6 + b * 0.5), k = 0.86 - 0.24 * b - 0.34 * gum, d = 0.5 + 0.5 * a;
+        c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (1 - 0.05 * d), c.getZ(i) * k * (1 - 0.14 * d)); }
+      c.needsUpdate = true; });
     let worn = out && out.root;   // (the shared worn patches, which the world adds after this: square on these lawns, whose own colour has the worn grass in it (spTrava); hidden at the first frame)
     if (out && out.dyn) out.dyn.ext = (t, car, cam, race) => { if (worn) { const w = worn.children.find(m => m.name === 'worn'); if (w) w.visible = false;
         worn.traverse(m => { const g = m.isMesh && !m.name && m.material.userData.grassLook && m.geometry, a = g && g.attributes.aPr; if (!a) return;
