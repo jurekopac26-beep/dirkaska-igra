@@ -265,28 +265,6 @@
   // instances, its geometry swapped each frame: luLod, World.update's dyn.ext), as those 70 m off the road seen from it; its shadow with it
   // (NIZKA's coarse shadow copy as it was)
   const LU_LOD = 120;
-  // the date palms by the track at night: a green light at the foot of each (a photograph of 2021, docs/proge/lusail.md), strongest low on the
-  // trunk and on the lamp's side of it, fading into the crown, no two alike. Glow of the palm's own surface by its height (told
-  // from the shade trees by the instance's proportions: a palm is taller than wide); no lamp, no mesh, no draw call. By day uLuP is 0 (out.nightK, from Render's litWindows)
-  function luPalmLight(m, out) {
-    const u = { value: 0 }, prev = out.nightK;
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uLuP = u;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLuP; varying float vLuP;').replace('#include <project_vertex>', `#include <project_vertex>
-        vLuP = 0.0;
-        #ifdef USE_INSTANCING
-          if (uLuP > 0.0 && length(instanceMatrix[1].xyz) > length(instanceMatrix[0].xyz)) {
-            float own = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), up = clamp(position.y, 0.0, 1.0);
-            float side = up > 0.7 ? 0.8 : 0.3 + 0.7 * max(0.0, normal.x * 0.8 + normal.z * 0.6);
-            vLuP = uLuP * (0.4 + 0.6 * own) * side * mix(0.85, 0.2, sqrt(up));
-          }
-        #endif`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuP;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.02, 0.95, 0.46) * diffuseColor.g * 2.4 * vLuP;');
-    };
-    m.customProgramCacheKey = () => 'luPalm';
-    out.nightK = (k) => { if (prev) prev(k); u.value = k; };
-  }
   // the night (the user's choice of 27. 12. 2026 on the Odločitve page, 664, B: a bluish white light, the road lit over its whole width, the pools
   // still to be seen): the pools of js/render.js floodlights in a cool white, two and a half times as wide (8 half widths of the road: 46 m, so
   // that those every 30 m run into each other) and three quarters as strong; the same poles, no mesh more
@@ -317,7 +295,7 @@
   }
   function luLoneTrees({ root, exclPush, excluded, out }, st) {
     const tr = (API.T.def.sk || {}).tr || [], R = rng(9319), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); luPalmLight(mat, out); out.floodLook = LU_NIGHT;   // (matF: those farther off, not lit)
+    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); out.floodLook = LU_NIGHT;   // (round 13: no light of the palms' own at night, only the road is lit, 664 B; it made every trunk by the road glow green)
     const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), far ? matF : mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
     const old = [0, 1].map(() => ({ map: new Set(), gone: new Set() }));   // (the full ones' chunks as they were, 384 m: how many names they took)
     for (let k = 0; k + 1 < tr.length; k += 2) {
@@ -507,23 +485,58 @@
   }
   // the run-offs' asphalt a shade paler and warmer than the track (round 8; the photographs from the air show it so: the track alone was laid anew): the
   // shared builder's own pieces, their vertex colours in place
+  // The run-offs painted in woven bands (round 13): the circuit's run-offs (over 120,000 m2) and kerbs were painted for 2025 in a brightly coloured geometric
+  // pattern after Sadu, the weaving of the Bedouin tribes (docs/proge/lusail.md). Narrow bands along the track, triangles and diamonds, in the weave's own
+  // red, beige and brown; which band is where, its widths and the exact shades are an estimate. aLuS: [metres along the lap, metres out from the kerb, how wide the run-off is there]
+  const LU_SADU = `
+    float luPas(float a, float b, float x, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) - clamp((x - b) / w + 0.5, 0.0, 1.0); }
+    vec4 luSadu(vec2 p, vec2 w) {   // (one band 14 m wide, the same from both edges; w: how much of it a pixel covers. rgb and how much of the paint is there)
+      const vec3 BO = vec3(0.40, 0.055, 0.10), KR = vec3(0.80, 0.73, 0.60), RJ = vec3(0.25, 0.135, 0.085);
+      float x = p.y, m = 7.0 - abs(x - 7.0), wx = max(w.y, 0.02), wd = max(w.x / 1.5 + w.y / 3.0, 0.02);
+      vec3 c = KR;
+      float tr = clamp((abs(fract(p.x / 3.0) - 0.5) * 2.0 - (m - 0.4) / 2.7) / wd + 0.5, 0.0, 1.0);   // (triangles, their points towards the middle)
+      c = mix(c, BO, luPas(0.4, 3.1, m, wx) * tr);
+      c = mix(c, RJ, luPas(3.45, 4.35, m, wx));
+      float d = abs(fract(p.x / 4.6) - 0.5) * 2.0 + (7.0 - m) / 2.3, we = max(w.x / 2.3 + w.y / 2.3, 0.02);   // (diamonds, one in another)
+      vec3 r = mix(BO, KR, luPas(0.5, 0.72, d, we)); r = mix(r, RJ, 1.0 - clamp((d - 0.26) / we + 0.5, 0.0, 1.0)); r = mix(r, RJ, clamp((d - 1.0) / we + 0.5, 0.0, 1.0));
+      c = mix(c, r, luPas(4.7, 9.0, m, wx));
+      return vec4(c, luPas(0.0, 14.0, x, wx));
+    }
+  `;
+  function luSaduAt(g) {
+    const T = API.T, N = T.N, P = g.attributes.position, A = new Float32Array(P.count * 3), seen = new Map(), S = [], W = new Map();
+    for (let k = 0; k < P.count; k++) {
+      const x = P.getX(k), z = P.getZ(k), key = x.toFixed(2) + ',' + z.toFixed(2); let r = seen.get(key);
+      if (!r) { let b = 0, bd = Infinity;   // (each corner lies straight out from a sample of the track: the nearest one it does)
+        for (let i = 0; i < N; i++) { const dx = x - T.px[i], dz = z - T.pz[i], o = Math.abs(dx * T.nx[i] + dz * T.nz[i]), d = o + 20 * Math.abs(dx * T.nz[i] - dz * T.nx[i]); if (d < bd) { bd = d; b = i; } }
+        r = [b * T.ds, Math.hypot(x - T.px[b], z - T.pz[b]) - T.w - T.curbW, b * 2 + ((x - T.px[b]) * T.nx[b] + (z - T.pz[b]) * T.nz[b] > 0 ? 1 : 0)]; seen.set(key, r); W.set(r[2], Math.max(W.get(r[2]) || 0, r[1])); }
+      S.push(r);
+    }
+    S.forEach((r, k) => { A[k * 3] = r[0]; A[k * 3 + 1] = r[1]; A[k * 3 + 2] = W.get(r[2]); });
+    const I = g.index, n = I ? I.count : P.count;   // (over the lap's seam: the piece on it counts on)
+    for (let k = 0; k < n; k += 3) { const v = [0, 1, 2].map((q) => I ? I.getX(k + q) : k + q), mx = Math.max(...v.map((q) => A[q * 3])); for (const q of v) if (mx - A[q * 3] > T.len / 2) A[q * 3] += N * T.ds; }
+    g.setAttribute('aLuS', new THREE.BufferAttribute(A, 3));
+  }
   function luRunoff(root, tex) {
     let n = 0; const own = new Map();
     // (round 10) their own copy of the asphalt's material: the picture's coarse grain mostly taken out (from above it read as gravel)
     // and wide faint stains; still the shared picture, so Render wets and lights it as the road
     const even = (m0) => { let m = own.get(m0); if (m) return m; m = API.ownRnd(() => m0.clone()); m.userData = {}; own.set(m0, m);
       m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + LU_FILM + '\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aLuS; varying vec3 vLuS; varying vec2 vLuW; varying float vLuD;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z; vLuS = aLuS;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + LU_FILM + '\nvarying vec3 vLuS;\n' + LU_GLSL + LU_SADU).replace('#include <color_fragment>', `#include <color_fragment>
           {
             vec3 fl = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; float a = luNoise(vLuW * 0.028 + 5.0), b = luNoise(vLuW * 0.21 + 17.0);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.965) * (0.94 + 0.09 * a + 0.03 * b) * (1.0 + (luNoise(vLuW * 7.0) - 0.5) * 0.05 * (1.0 - smoothstep(20.0, 60.0, vLuD)));   // (round 11: one even new asphalt)
+            float od = vLuS.y - 3.0, p2 = step(19.0, od); vec4 sa = luSadu(vec2(vLuS.x, od - 19.0 * p2), fwidth(vLuS.xy)); sa.a *= mix(1.0, step(36.0, vLuS.z), p2);   // (3 m from the kerb, clear of the green band and the gravel; where a whole second one fits, one more 5 m on)
+            float obr = 0.86 + 0.10 * smoothstep(0.35, 0.75, a * 0.6 + b * 0.4) - 0.10 * smoothstep(0.62, 0.8, luNoise(vLuW * 1.3 + 9.0));   // (the paint: worn a little, sand on it)
+            diffuseColor.rgb = mix(diffuseColor.rgb, sa.rgb * (0.9 + 0.12 * b), sa.a * obr);
           }`);
       };
-      m.customProgramCacheKey = () => 'luRunoff'; return m; };
+      m.extensions = { derivatives: true }; m.customProgramCacheKey = () => 'luRunoff'; return m; };
     root.traverse((o) => { const c = o.isMesh && o.material.map === tex.asphalt && !o.material.transparent && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 1.02) + Math.abs(c.getY(0) - 1.02) + Math.abs(c.getZ(0) - 1.04) > 0.01) return;
-      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.2, c.getY(k) * 1.19, c.getZ(k) * 1.14); c.needsUpdate = true; o.material = even(o.material); n++; });
+      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.2, c.getY(k) * 1.19, c.getZ(k) * 1.14); c.needsUpdate = true; luSaduAt(o.geometry); o.material = even(o.material); n++; });
     return n;
   }
   // the camps' cloths (js/world.js campLot, its tents in every full colour there is): white, cream and sand, some in maroon, as a winter camp in the
