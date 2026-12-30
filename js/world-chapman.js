@@ -1262,33 +1262,54 @@
       const bushes = new Map(), bush = (a, b) => { const key = b * 16384 + a; let u = bushes.get(key); if (u !== undefined) return u; u = null; const r = hs(a, b, 1);
         if (r > 0.13) { const R = DC * (0.4 + 0.36 * hs(a, b, 4)); u = { x: (a + 0.12 + 0.76 * hs(a, b, 2)) * DC, z: (b + 0.12 + 0.76 * hs(a, b, 3)) * DC, r: R * R, h: R * (0.58 + 0.5 * hs(a, b, 5)), c: HUE[Math.floor(hs(a, b, 6) * 4.999)] }; }
         bushes.set(key, u); return u; };
-      const pieces = new Map(), vert = (M, u, v) => {
+      const UP = [0, 1, 0], steepAt = (sl) => sstep(0.4, 0.62, sl), pieces = new Map(), vert = (M, u, v) => {
         const key = v * 16384 + u; let k = M.of.get(key); if (k !== undefined) return k;
         const dx = (u + (v & 1) * 0.5 + (hs(u, v, 7) - 0.5) * 0.44) * S, dz = (v + (hs(u, v, 8) - 0.5) * 0.44) * SZ, x = G.x0 + dx, z = G.z0 + dz, fa = dx / VRC, fb = dz / VRC, a = Math.floor(fa), b = Math.floor(fb), q = fa - a, w = fb - b;
         const A = node(a, b), B = node(a + 1, b), C = node(a, b + 1), D = node(a + 1, b + 1); let m = 0, h = 0, t = 0, hue = null, col = [0.3, 0.32, 0.2];
         if (A && B && C && D) { const mix = (f) => (f(A) * (1 - q) + f(B) * q) * (1 - w) + (f(C) * (1 - q) + f(D) * q) * w; m = mix(o => o.m) * sstep(0.15, 1.5, mix(o => o.e)); if (m > 0.02) m *= excluded(x, z) ? 0 : glade(x, z); col = [0, 1, 2].map(j => mix(o => o.c[j])); }
-        if (m > 0.02) { const i = Math.floor(dx / DC), j = Math.floor(dz / DC); for (let o = -1; o < 2; o++) for (let p = -1; p < 2; p++) { const U = bush(i + o, j + p); if (!U) continue; const d = ((dx - U.x) * (dx - U.x) + (dz - U.z) * (dz - U.z)) / U.r; if (d < 1) { const y = U.h * Math.sqrt(1 - d); if (y > h) { h = y; t = Math.sqrt(1 - d); hue = U.c; } } } }
-        h *= m; const sh = 0.58 + 0.5 * t; if (hue) { const g = 0.85 * sstep(0.45, 0.9, (A.sl * (1 - q) + B.sl * q) * (1 - w) + (C.sl * (1 - q) + D.sl * q) * w), s2 = sh + (0.86 - sh) * 0.6 * g; col = col.map((c, j) => (c * 0.35 + (hue[j] + ([0.29, 0.31, 0.25][j] - hue[j]) * g) * 0.65) * s2); }   // (on a steep bank the bushes, laid out on the map, are drawn out down the slope: there their hues and shades lie close together, or the rusty ones run down it as brown stripes, 3600 m)
-        const y = chGround(x, z) + h - 0.07 - 0.35 * (1 - sstep(0, 0.3, m)); k = M.p.length / 3; M.p.push(x, y, z); M.c.push(col[0], col[1], col[2]); M.t.push(...chUv(x, z)); M.h.push(h); M.of.set(key, k); return k; };
+        const uv = chUv(x, z), bx = uv[0] * 10 - G.x0 + 64 * DC, bz = -uv[1] * 10 - G.z0 + 64 * DC;
+        if (m > 0.02) { const i = Math.floor(bx / DC), j = Math.floor(bz / DC); for (let o = -1; o < 2; o++) for (let p = -1; p < 2; p++) { const U = bush(i + o, j + p); if (!U) continue; const d = ((bx - U.x) * (bx - U.x) + (bz - U.z) * (bz - U.z)) / U.r; if (d < 1) { const y = U.h * Math.sqrt(1 - d); if (y > h) { h = y; t = Math.sqrt(1 - d); hue = U.c; } } } }
+        h *= m; if (hue) h *= 1 - steepAt((A.sl * (1 - q) + B.sl * q) * (1 - w) + (C.sl * (1 - q) + D.sl * q) * w); const sh = 0.58 + 0.5 * t; if (hue) { const g = 0.85 * sstep(0.45, 0.9, (A.sl * (1 - q) + B.sl * q) * (1 - w) + (C.sl * (1 - q) + D.sl * q) * w), s2 = sh + (0.86 - sh) * 0.6 * g; col = col.map((c, j) => (c * 0.35 + (hue[j] + ([0.29, 0.31, 0.25][j] - hue[j]) * g) * 0.65) * s2); }   // (on a steep bank the bushes, laid out on the map, are drawn out down the slope: there their hues and shades lie close together, or the rusty ones run down it as brown stripes, 3600 m)
+        const sk = 0.07 + 0.35 * (1 - sstep(0, 0.3, m)), N = M.si && h > 0.02 ? chGNor(x, z) : UP; k = M.p.length / 3; M.p.push(x + N[0] * h, chGround(x, z) + N[1] * h - sk, z + N[2] * h); M.c.push(col[0], col[1], col[2]); M.t.push(uv[0], uv[1]); M.h.push(h); M.of.set(key, k); return k; };
+      // the bushes of a steep slope, each a shape of its own: a low crown on the slope, dark at its foot and light on top, its outline uneven
+      const crown = (M, x, z, r, h, c, far, q0) => {
+        const n = far ? 5 : 7 - (r < 0.7), N = chGNor(x, z), y = chGround(x, z), ax = [N[0] * 0.55, 0.45 + N[1] * 0.55, N[2] * 0.55], uv = chUv(x, z), at = M.p.length / 3, L = far > 1 ? [[1, 0, 0.82]] : far ? [[1, 0, 0.7], [0.8, 0.62, 1.05]] : [[1, 0, 0.62], [1, 0.42, 0.92], [0.6, 0.82, 1.14]];
+        for (let i = L.length * n; i >= 0; i--) M.n.set(at + i, N);
+        L.forEach(([w, u, k], l) => { for (let i = 0; i < n; i++) { const q = hs(i + l * 9, q0, 11), a = (i + (l & 1) * 0.5 + (q - 0.5) * 0.5) / n * TAU, d = r * w * (0.66 + 0.6 * hs(i, q0 + l, 12)), px = x + Math.cos(a) * d + ax[0] * h * u, pz = z + Math.sin(a) * d + ax[2] * h * u;
+          const g = chGround(x + Math.cos(a) * d, z + Math.sin(a) * d), v = l ? Math.max(y + (g - y) * 0.75 + h * u * ax[1] * (0.7 + 0.6 * q), chGround(px, pz) + 0.05) : g - 0.12, f = k * (0.84 + 0.32 * q); M.p.push(px, v, pz); M.c.push(c[0] * f, c[1] * f, c[2] * f); M.t.push(uv[0] + Math.cos(a) * r * (1.6 - u) / 10, uv[1] + Math.sin(a) * r * (1.6 - u) / 10); M.h.push(1); } });
+        M.p.push(x + ax[0] * h, y + ax[1] * h, z + ax[2] * h); M.c.push(c[0] * 1.2, c[1] * 1.2, c[2] * 1.2); M.t.push(uv[0], uv[1]); M.h.push(1);
+        const top = at + L.length * n; for (let l = 0; l < L.length; l++) for (let i = 0; i < n; i++) { const a = at + l * n + i, b = at + l * n + (i + 1) % n; if (l === L.length - 1) { M.i.push(a, top, b); continue; }
+          const e = a + n, f = b + n; if (l & 1) M.i.push(a, f, b, a, e, f); else M.i.push(a, e, b, b, e, f); } };
       const tri = (M, a, b, c) => { if (Math.max(M.h[a], M.h[b], M.h[c]) > 0.1) M.i.push(a, b, c); };
       for (let b = 0; b < G.nz - 1; b++) for (let a = 0; a < G.nx - 1; a++) {
         if (G.on && !G.on[Math.min(G.ntz - 1, Math.floor(b / VRT)) * G.ntx + Math.min(G.ntx - 1, Math.floor(a / VRT))]) { a += VRT - 1 - a % VRT; continue; }
         const x = G.x0 + (a + 0.5) * VRC, z = G.z0 + (b + 0.5) * VRC; if (vrDist(x, z) > FAR + 30) continue;
         const A = node(a, b), B = node(a + 1, b), C = node(a, b + 1), D = node(a + 1, b + 1); if (!A || !B || !C || !D || Math.max(A.m, B.m, C.m, D.m) < 0.03 || Math.max(A.e, B.e, C.e, D.e) < 0.15) continue;
-        const key = Math.floor(A.i / LEN) * 2 + A.si; let M = pieces.get(key); if (!M) pieces.set(key, M = { p: [], c: [], t: [], h: [], i: [], of: new Map() });
+        const key = Math.floor(A.i / LEN) * 2 + A.si; let M = pieces.get(key); if (!M) pieces.set(key, M = { si: A.si, p: [], c: [], t: [], h: [], i: [], n: new Map(), of: new Map() });
         for (let v = Math.ceil(b * VRC / SZ); v * SZ < (b + 1) * VRC; v++) { const o = (v & 1) * 0.5; for (let u = Math.ceil(a * VRC / S - o); (u + o) * S < (a + 1) * VRC; u++) {
           const p = vert(M, u, v), q = vert(M, u + 1, v), r = vert(M, u, v + 1), s = vert(M, u + 1, v + 1); if (v & 1) { tri(M, p, s, q); tri(M, p, r, s); } else { tri(M, p, r, q); tri(M, q, r, s); } } }
+      }
+      const CB = hi ? 1.7 : 2.3, LEAF = [[0.31, 0.35, 0.225], [0.235, 0.285, 0.17], [0.35, 0.37, 0.26], [0.27, 0.315, 0.215], [0.36, 0.32, 0.225], [0.37, 0.39, 0.335]]; let nCrown = 0;   // (olive, dark green, light olive, grey-green, a rusty restio, silvery)
+      for (let b = 0; b < G.nz - 1; b++) for (let a = 0; a < G.nx - 1; a++) {
+        const A = nodes.get(b * 8192 + a), B = nodes.get(b * 8192 + a + 1), C = nodes.get(b * 8192 + a + 8192), D = nodes.get(b * 8192 + a + 8193); if (!A || !B || !C || !D || Math.max(A.m, B.m, C.m, D.m) < 0.1 || Math.max(A.sl, B.sl, C.sl, D.sl) < 0.4) continue;
+        const M = pieces.get(Math.floor(A.i / LEN) * 2 + A.si); if (!M) continue;
+        for (let v = Math.ceil(b * VRC / CB); v * CB < (b + 1) * VRC; v++) for (let u = Math.ceil(a * VRC / CB); u * CB < (a + 1) * VRC; u++) for (let e = 0; e < 2; e++) {
+          const q = clamp((u + 0.9 * hs(u, v, 21 + e)) * CB / VRC - a, 0, 1), w = clamp((v + 0.9 * hs(u, v, 23 + e)) * CB / VRC - b, 0, 1), mix = (f) => (f(A) * (1 - q) + f(B) * q) * (1 - w) + (f(C) * (1 - q) + f(D) * q) * w, sl = mix(o => o.sl), x = G.x0 + (a + q) * VRC, z = G.z0 + (b + w) * VRC;
+          const m = mix(o => o.m) * steepAt(sl) * sstep(0.3, 1.8, mix(o => o.e)) * (excluded(x, z) ? 0 : glade(x, z)); const E = mix(o => o.e), far = E > (hi ? 14 : 11) ? 2 : !hi || E > 6 ? 1 : 0; if (hs(u, v, 25 + e) > (far > 1 ? 0.58 : 1) * m * (e ? (Math.hypot(1, sl) - 1) * 1.3 : 0.95)) continue;
+          const s = hs(u, v, 27 + e), rr = (0.45 + 0.75 * s * s) * (CB / 1.7) * (0.7 + 0.3 * m) * (far > 1 ? 1.28 : 1), H = LEAF[Math.floor(hs(u, v, 29 + e) * 5.999)], c = [0, 1, 2].map(j => mix(o => o.c[j]) * 0.3 + H[j] * 0.7);
+          crown(M, x, z, rr, rr * (0.75 + 0.5 * hs(u, v, 31 + e)), c, far, u * 3 + v * 7 + e); nCrown++; }
       }
       let n = 0; for (const M of pieces.values()) { if (!M.i.length) continue; const g = new THREE.BufferGeometry(), to = new Map(); M.i = M.i.map(i => { let k = to.get(i); if (k === undefined) to.set(i, k = to.size); return k; });   // (only the points some triangle uses)
         const nv = to.size, pick = (a, z) => { const o = new Float32Array(nv * z); for (const [i, k] of to) for (let j = 0; j < z; j++) o[k * z + j] = a[i * z + j]; return o; };
         for (const [k, a, z] of [['position', pick(M.p, 3), 3], ['color', pick(M.c, 3), 3], ['uv', pick(M.t, 2), 2], ['steep', new Float32Array(nv), 1]]) g.setAttribute(k, new THREE.BufferAttribute(a, z));
         g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeVertexNormals(); g.computeBoundingSphere(); n += M.i.length;
+        { const A = g.attributes.normal; for (const [i, N] of M.n) { const k = to.get(i); if (k === undefined) continue; const v = [A.getX(k) * 0.55 + N[0] * 0.3, A.getY(k) * 0.55 + N[1] * 0.3 + 0.35, A.getZ(k) * 0.55 + N[2] * 0.3], l = Math.hypot(...v) || 1; A.setXYZ(k, v[0] / l, v[1] / l, v[2] / l); } }   // (leaves let the light through: a crown lit as a smooth ball read as a boulder)
         const m = new THREE.Mesh(g, tMat); m.name = 'chCarpet'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
       for (const o of out.ground ? out.ground.children : []) {   // between the bushes: shaded soil, and a dark cleft where the ground rises behind a rock wall's foot: the slope's pale rock showed through there as bright plates
         const A = o.isMesh && !o.name ? o.geometry.attributes : null; if (!A || !A.color || !A.steep) continue;
         for (let k = 0; k < A.position.count; k++) { const x = A.position.getX(k), z = A.position.getZ(k), c = nodes.get(Math.round((z - G.z0) / VRC) * 8192 + Math.round((x - G.x0) / VRC)), m = c ? c.m * sstep(0.15, 1.5, c.e) * glade(x, z) : 0; if (!c || (!c.w && m < 0.02)) continue; const f = c.w ? [0.72, 0.72, 0.72] : [0.86, 0.84, 0.8].map(v => 1 + (v - 1) * m);
           A.steep.setX(k, A.steep.getX(k) * (1 - m)); A.color.setXYZ(k, A.color.getX(k) * f[0], A.color.getY(k) * f[1], A.color.getZ(k) * f[2]); } }
-      nCarpet = { pieces: pieces.size, idx: n, ms: Math.round(performance.now() - t0) };
+      nCarpet = { pieces: pieces.size, idx: n, crowns: nCrown, ms: Math.round(performance.now() - t0) };
       carpetAt = (x, z) => { const c = node(Math.round((x - G.x0) / VRC), Math.round((z - G.z0) / VRC)); return c ? c.m * sstep(0.15, 1.5, c.e) * glade(x, z) : 0; };
     }
 
@@ -1342,7 +1363,7 @@
       const RN = rng(3089), ST = (LOD.tier > 1 ? 1.5 : 1.9) / dens;
       for (let s = 12; s < T.len - 12; s += ST) for (const side of [-1, 1]) for (let q = 0; q < 3; q++) {
         const i = T.idx(s), o = 0.7 + 25 * Math.pow(RN(), 1.35), [x, z] = onSide(s + (RN() - 0.5) * ST, side, o), r1 = RN(), r2 = RN(), r3 = RN(), r4 = RN();
-        if (onBr[i] || carpetAt(x, z) < 0.35 || (q && o > (LOD.tier > 1 ? 9 : 4))) continue;   // (one of three from 9 m on, the lower tiers from 4 m: farther up the slope the carpet and the grid's own bushes stand close enough)
+        if (onBr[i] || carpetAt(x, z) < 0.35 || (q && o > (LOD.tier > 1 ? 9 : 4) && !(LOD.tier > 1 && side > 0 && o < 14 && chSlope(x, z) > 0.6))) continue;   // (one of three from 9 m on, the lower tiers from 4 m: farther up the slope the carpet and the grid's own bushes stand close enough)
         const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 1.2 || hillIn(nn) || SK.y(nn) !== null || excluded(x, z) || sea(x, z)) continue;
         const y = chGround(x, z) + 0.2, bed = P.n5(x * 1.8 - 90, z * 1.8 + 30), re = 0.12 + 0.4 * sstep(0.45, 0.65, bed), t = 0.92 + r4 * 0.16;
         if (r1 < re) pk[0].add(x, y - 0.1, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, r2 < 0.6 ? [1.3 * t, 0.96 * t, 0.78 * t] : [t, t, 0.92 * t]);   // (rusty, some still olive)
