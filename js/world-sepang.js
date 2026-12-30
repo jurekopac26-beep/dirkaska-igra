@@ -328,6 +328,7 @@
   // under the barriers a strip the mowers do not reach; round the gravel traps their stones thrown out into the turf, thinning out, and a
   // tongue of them past each end, so that a trap's straight pieces and cut ends do not show; by the service roads their earthen shoulders (spRoads, st.rame)
   const SP_ZEM = [0.57, 0.44, 0.31], SP_ZEM2 = [0.48, 0.42, 0.28], SP_PESEK = [0.73, 0.725, 0.7];   // (the earth, the earth grown through with dry grass, the traps' stones)
+  const SP_ZEL = [0.12, 0.33, 0.185];   // (the paint behind the kerbs: greener than red by more than 0.15, the sign for it in spTla's shader)
   function spObcestje({ root, tex, vergeAt }, st) {
     const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = API.LOD && API.LOD.tier < 1 ? 1000 : 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
     const tile = (x, z) => { const k = Math.floor(x / CHM) + ',' + Math.floor(z / CHM); let g = rbs.get(k); if (!g) rbs.set(k, g = new RB(true, true)); return g; };
@@ -353,8 +354,14 @@
     const PV = T._pv || T._pave(), paved = (i, a, b) => { for (const d of [-1, 0, 1]) { const k = 3 * ((i + d + N) % N); if (PV[k + 1] > 0 && Math.max(a, PV[k]) < Math.max(PV[k + 1], PV[k + 2]) && PV[k] < b) return true; } return false; };
     for (const side of [-1, 1]) {
       const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
+      // the painted concrete behind the kerbs (round 17; the coating of 2023 on the kerbs and the areas past them, a public notice; its green, its width and that it lies behind every kerb are an estimate):
+      // 1.5 m outside a bend, 0.9 m inside, never into a trap or up to the barrier. Only the picture: the cars drive on grass there, as before
+      const zel = new Float32Array(N); for (let i = 0; i < N; i++) if (kerb[si][i]) { const e = w + T.curbW, tr = T.gstrip && T.gstrip[si] && T.gstrip[si][i] > 0 ? (T.gstrip0 ? T.gstrip0[si][i] : 0) - 0.5 : 99, q = Math.min(side * T.k[i] > 0 ? 0.9 : 1.5, tr, bar[i] - 1 - e); if (q >= 0.5 && !(side > 0 && paved(i, e, e + q + 0.3))) zel[i] = q; }
+      pas(side, 4, 0.034, (i) => { const q = zel[i], e = w + T.curbW; if (!q) return null;
+        const x = T.px[i] + T.nx[i] * side * e, z = T.pz[i] + T.nz[i] * side * e, a = n1(x, z, 0.12, 510), b = n1(x, z, 0.7, 560), v = 0.92 + 0.16 * a, gum = 1 - 0.3 * wide[si][i] * sstep(0.35, 0.75, b), c = (k, um, al) => [lerp(SP_ZEL[0], 0.3, um) * v * k, SP_ZEL[1] * v * k, lerp(SP_ZEL[2], 0.24, um) * v * k, al];
+        return [[e - 0.02, c(gum, 0.1, 1)], [e + q * 0.5, c(1, 0.12, 1)], [e + q - 0.06, c(0.95, 0.3 + 0.4 * b, 1)], [e + q, c(0.9, 0.7, 0)]]; });
       pas(side, 3, 0.03, (i) => {   // the edge along the asphalt
-        const e0 = w + (kerb[si][i] ? T.curbW : 0), room = bar[i] - 0.5 - e0; if (room < 0.6) return null; if (side > 0 && paved(i, e0, e0 + 2.6)) return null;
+        const e0 = w + (kerb[si][i] ? T.curbW + zel[i] : 0), room = bar[i] - 0.5 - e0; if (room < 0.6) return null; if (side > 0 && paved(i, e0, e0 + 2.6)) return null;
         const x = T.px[i] + T.nx[i] * side * e0, z = T.pz[i] + T.nz[i] * side * e0, a = n1(x, z, 0.32, 40), b = n1(x, z, 1.3, 90), W = wide[si][i];
         const k = clamp(0.2 + sstep(0.35, 0.75, a) * 0.5 + W * 0.45 + (b - 0.5) * 0.7, 0.1, 1), wd = Math.min(room, (0.35 + 0.8 * a + 1.3 * W * (0.4 + b)) * 1.15), t = 0.9 - 0.6 * k;
         return [[e0 - 0.02, mixC(t, 0.9 * k)], [e0 + wd * 0.42, mixC(t, 0.55 * k)], [e0 + wd, mixC(t + 0.1, 0)]];
@@ -479,12 +486,14 @@
       vec3 spC = mix( vec3( 0.72 ), diffuseColor.rgb * ( 0.82 + 0.36 * spV ), spG );
       spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.66, 0.65, 0.62' : '0.86, 0.85, 0.82'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
       float spA = mix( vColor.a, mix( vColor.a, smoothstep( spH - 0.1, spH + 0.16, vColor.a * 1.12 ) * min( 1.0, 0.55 + vColor.a * 0.6 ), spB ), spG );
+      float spP = step( 0.12, vColor.g - vColor.r ) * step( 0.12, vColor.g - vColor.b );   // (the paint behind the kerbs: clean, a little faded in patches, darker in the rain as the rest)
+      spC = mix( spC, diffuse * ( 0.8 + 0.3 * spV ), spP ); spA = mix( spA, vColor.a, spP );
       diffuseColor = vec4( spC * vColor.rgb, spA );
       // the rake's furrows in the traps (white, spObcestje; vUv: metres along and across): shade in the troughs, the pale stones on the crests, gone where they would shimmer far off
       float spR = step( 0.98, vColor.r ) * step( 0.98, vColor.b ), spW = sin( vUv.y * 8.976 + 0.5 * sin( vUv.x * 0.21 ) + 0.35 * sin( vUv.x * 0.9 + vUv.y ) );
       float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w );
       diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.24 : 0.16 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
-    mat.customProgramCacheKey = () => 'sepang-tla15b' + (spNizka() ? '-n' : '');
+    mat.customProgramCacheKey = () => 'sepang-tla17' + (spNizka() ? '-n' : '');
     st.obcestje = { pieces: 0, vertices: 0 };
     for (const g of st.tla.tile.rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
     delete st.tla;
@@ -1144,16 +1153,16 @@
             float a = 0.5 + (spAn(vec2(o * 3.1 + 40.0, s * 0.045)) - 0.5) * nr * e, b = 0.5 + (spAn(vec2(o * 0.35 + 9.0, s * 0.06)) - 0.5) * e;
             float nw = 0.0, jo = 0.0, pd = 1.0; ${P}   // (pd: the dust, thinner on the new asphalt and thinning out over the 40 m before it, so the joint is no hard step from pale to dark)
             jo = max(jo, nw * (1.0 - smoothstep(0.05, 0.11, abs(o + 0.4))) * nr) * step(abs(o), ${F(w - 0.5)});
-            float gu = exp(-d * d / 7.0) * (${niz ? '0.14 + 0.16' : '0.24 + 0.24'} * vSpR.y) * (0.45 + 1.1 * a), pr = smoothstep(2.6, 7.5, abs(d) + (b - 0.5) * 3.4);
-            diffuseColor.rgb *= mix(vec3(1.0), vec3(${niz ? '1.3, 1.27, 1.2' : '1.46, 1.42, 1.32'}), pr * pd) * (1.0 - gu * (1.0 - 0.35 * nw)) * (1.0 - 0.27 * nw) * (1.0 - 0.5 * jo);
+            float gu = exp(-d * d / 7.0) * (${niz ? '0.14 + 0.16' : '0.2 + 0.22'} * vSpR.y) * (0.45 + 1.1 * a), pr = smoothstep(2.6, 7.5, abs(d) + (b - 0.5) * 2.0);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(${niz ? '1.1, 1.09, 1.06' : '1.14, 1.125, 1.09'}), pr * pd) * (1.0 - gu * (1.0 - 0.35 * nw)) * (1.0 - 0.13 * nw) * (1.0 - 0.5 * jo);
           }`);
       },
-      customProgramCacheKey() { return 'spAsfalt16b' + (niz ? 'N' : ''); },
+      customProgramCacheKey() { return 'spAsfalt17' + (niz ? 'N' : ''); },
     }));
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
+    sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true, railProfil: true, barTone: (c, i, side, k) => { if (k) return c; const v = 0.8 + 0.1 * API.NR.n3(i * 0.21, side * 40 + 300); return c.map(q => [q[0] * v, q[1] * v, q[2] * v * 0.99]); },   // (the steel barrier as the W beam it is, galvanised steel dulled by the weather, not a smooth pale band)
       pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
       woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, get ck() { return spNizka() ? 2 : 1; }, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big on NIZKA, fewer draws; above it the start drew ~100k more vertices with them for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
@@ -1185,7 +1194,7 @@
     });
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
     // darkens by less than the others' (js/render.js), which are pale to begin with
-    if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.68, 0.675, 0.66); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; spAsfalt(out); }
+    if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.6, 0.6, 0.595); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; spAsfalt(out); }
     // the kerbs: painted anew (the coating of 2023 on the kerbs along the whole circuit, a public notice): clean red and white with a little dust in lengths, the tyres' rubber along the edge they climb
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || !m.material || m.material.map !== tex.curb) return;
