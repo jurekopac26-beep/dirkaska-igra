@@ -1165,7 +1165,7 @@
      order, shadow) are joined, on VISOKA with the small instanced things laid out as plain points among them, and cut again into fewer, compact pieces,
      their triangles in order by squares of 24 m; of each piece js/perf-mesta.js draws only the stretch in the view. Nothing is left out. As on Pembrey
      (js/world-pembrey.js, peZdruzi). Called by js/perf-mesta.js once the world is whole */
-  const SP_KOS = [24000, 30000, 32000, 48000], SP_ID = new THREE.Matrix4(), SP_P0 = THREE.Object3D.prototype;   // (points to a piece: without a shadow, with one (that one is drawn twice), the clumps of the verge, on VISOKA things with no picture and the lap's asphalt)
+  const SP_KOS = [15000, 9000, 20000, 18000], SP_ID = new THREE.Matrix4(), SP_P0 = THREE.Object3D.prototype;   // (points to a piece: without a shadow, with one (that one is drawn twice), the clumps of the verge, on VISOKA things with no picture and the lap's asphalt)
   // materials with no picture that look alike: one of them does for all
   const spEnak = (t) => (!t.isMeshLambertMaterial || t.map || t.transparent || t.alphaMap || t.emissiveMap || t.clippingPlanes ? t.uuid :
     [t.color.getHex(), t.emissive.getHex(), t.emissiveIntensity, t.side, t.shadowSide, t.vertexColors, t.opacity, t.alphaTest, t.polygonOffset, t.polygonOffsetFactor, t.polygonOffsetUnits, t.flatShading, t.depthWrite, t.depthTest, t.fog, t.visible, t.customProgramCacheKey(), JSON.stringify(Object.keys(t.userData).sort())].join());
