@@ -207,7 +207,7 @@ window.GarageKlik = (() => {
       // vsaj za sedmino širši; NIZ: kolikor od gumbov za menjavo avta navzgor vzamejo gumba, ploskev in razmiki, 40: še vrstica z dodatki)
       const sirina = (i) => { const y = c.top - NIZ[i] - (st.el && el.vec.firstChild ? 40 : 0); return Math.max(avto(r.width * (1 - 2 * ROB), y - v.bottom), avto(v.left - 8 - r.left - r.width * ROB, y - t.bottom)); };
       if (!lez && nacin === 'nizko') for (const i of [2, 3]) if (sirina(p) < 200 && sirina(i) > sirina(p) * 1.15) p = i;
-      if (p) root.dataset.p = p; else delete root.dataset.p; s.setProperty('--m', (p ? visoka : m) + 'px'); s.setProperty('--c', c.left + 'px'); preklop();
+      if (p) root.dataset.p = p; else delete root.dataset.p; s.setProperty('--m', (p ? visoka : m) + 'px'); s.setProperty('--c', c.left + 'px'); preklop(); if (st.el && (visok || root.dataset.v)) vrste();
     };
     const NIZ = { 0: 208, 2: 174, 3: 152 }, preklop = () => { const v = $('g-vrsta'); if (v) v.style.visibility = st.el && lez && root.dataset.p ? 'hidden' : ''; };
     // prosta slika za avto (piksli platna): med zgornjimi gumbi in vrstico oziroma ploskvijo, da nič ne prekriva avta
@@ -238,6 +238,7 @@ window.GarageKlik = (() => {
     const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span' + (P.zaklenjen(e, k) ? ' class="zk">' + ic('kljuc') : '>') + P.num(P.price(e, k)) + kov + '</span>';
     const rob = (e) => { e.style.setProperty('--l', e.scrollLeft > 4 ? '30px' : '0px'); e.style.setProperty('--d', e.scrollLeft < e.scrollWidth - e.clientWidth - 4 ? '30px' : '0px'); };   // (vrstica, ki se nadaljuje, se na robu zabriše)
     for (const e of [el.sk, el.cip, el.moz, el.vec]) e.addEventListener('scroll', () => rob(e), { passive: true });
+    root.addEventListener('wheel', (e) => { const v = e.target.closest('.gk-sk, .gk-cip, .gk-moz, .gk-vec'); if (v && !e.deltaX && v.scrollWidth > v.clientWidth + 1 && v.scrollHeight <= v.clientHeight + 1) { v.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1); e.preventDefault(); } }, { passive: false });   // (miška: kolešček premakne vrstico, ki je daljša od ploskve)
     const vSredo = (l, b, skok) => { if (b) l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: skok ? 'auto' : 'smooth' }); };
     const izbrana = (skok) => { for (const b of el.moz.children) { const on = b.dataset.a === 'k:' + st.k; b.classList.toggle('on', on); if (on) vSredo(el.moz, b, skok); } };
     // (slike najprej za ploščice, ki se vidijo: ob vgrajenem delu, potem vse dlje od njega)
@@ -248,11 +249,18 @@ window.GarageKlik = (() => {
       const B = [...el.moz.children]; blizu(e, C).forEach(([k, i]) => { const b = B[i]; if (!C[i].barva) P.pic(e, k, (u) => { const s = b.firstChild; if (!u) { u = P.ikona(e, k); s.className = 'iko'; } if (u) { s.src = u; s.classList.add('je'); } }); }); izbrana(true);
     };
     // (ob nalepkah številka avta; ob nalepkah in črtah barva črt, če jih avto lahko ima)
-    const vec = () => {
-      const c = P.car(), nal = st.el === 'nalepke', C = c.own && (nal || st.el === 'crte') ? P.crte() : null; if (!C && !(nal && c.own)) { if (el.vec.firstChild) el.vec.innerHTML = ''; return; }
+    const vec = (e = st.el) => {
+      const c = P.car(), nal = e === 'nalepke', C = c.own && (nal || e === 'crte') ? P.crte() : null; if (!C && !(nal && c.own)) { if (el.vec.firstChild) el.vec.innerHTML = ''; return; }
       const l = el.vec.scrollLeft, g = (a, t, on) => '<button data-a="' + a + '"' + (on ? ' class="on"' : '') + '>' + t + '</button>';
       el.vec.innerHTML = (nal ? '<div><span>' + tr('Številka') + '</span>' + g('stev:-1', '−') + '<b>' + W.numOf(S.car) + '</b>' + g('stev:1', '+') + '</div>' : '') + (C ? '<div><span>' + tr('Barva črt') + '</span>' + g('crta:-1', tr('Samodejno'), C.k === -1) +
         C.barve.map(x => '<button data-a="crta:' + x.k + '" class="br' + (x.k === C.k ? ' on' : '') + '" style="background:' + x.barva + '" aria-label="' + x.ime + '"></button>').join('') + g('crta:off', tr('Brez črt'), C.k === 'off') + '</div>' : ''); el.vec.scrollLeft = l; rob(el.vec);
+    };
+    // (visok: vse mora biti v ploskvi, sicer ploščice ležijo čez gumb za nakup. V prenizkem oknu gredo deli (data-v 1), po potrebi pa še dodatki (2) v eno vrstico,
+    // ki se pomika vstran; v skupini s črtami in nalepkami velja za vse dele enako, da se meni ob izbiri dela ne premakne)
+    const vrste = () => {
+      const l = el.vec.scrollLeft, M = moji(), D = visok && st.odprt ? (M[st.sk] || M[0])[2] : [], e = ['nalepke', 'crte'].find(x => D.includes(x)); delete root.dataset.v; vec(e);
+      if (visok && el.list.clientHeight) for (let i = 1, z = el.vec.firstChild ? el.vec : el.moz; i < 3 && z.offsetTop + z.offsetHeight > el.list.clientHeight - 10; i++) root.dataset.v = i;
+      if (e && e !== st.el) vec(); el.vec.scrollLeft = l; for (const r of [el.sk, el.cip]) vSredo(r, r.querySelector('.on'), true); for (const r of [el.sk, el.cip, el.vec]) rob(r);
     };
     const gumb = () => {
       const e = st.el, c = P.car(); el.nam.textContent = tr('Klikni del na avtu'); root.dataset.st = st.odprt ? 'odprt' : e ? 'del' : 'zaprt'; preklop(); root.classList.toggle('je-del', !!e); root.classList.toggle('je-vse', !!st.odprt);   // (js/sence.js, a phone's forced dark: it looks at what has just come into sight again when a class changes, not at data-*)
@@ -277,8 +285,8 @@ window.GarageKlik = (() => {
       if (!st.el) { gumb(); vrni(); return; }
       const M = moji(), g = M[st.sk] || M[0], cip = (e) => '<button data-a="del:' + e + '"' + (e === st.el ? ' class="on"' : '') + '>' + imeDela(e) + '</button>'; if (st.el === 'servis' && moz !== false) risiMoz(); gumb();
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + tr(x[1]) + '</span></button>').join(''); el.glava.textContent = st.el ? imeDela(st.el) : ''; el.zap.setAttribute('aria-label', tr('Zapri'));
-      el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join(''); for (const e of [el.sk, el.cip]) vSredo(e, e.querySelector('.on'), true);
-      if (moz !== false && st.el !== 'servis') risiMoz(); const v = !!el.vec.firstChild; vec(); for (const e of [el.sk, el.cip, el.moz, el.vec]) rob(e);
+      el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join('');
+      const v = !!el.vec.firstChild; vrste(); if (moz !== false && st.el !== 'servis') risiMoz(); rob(el.moz);
       if (v !== !!el.vec.firstChild) { if (!lez) velikost(); if (root.dataset.p && !G.busy) kam(); }   // (na nizkem zaslonu dodatki vzamejo prostor avtu)
       vrni();
     };
@@ -331,7 +339,7 @@ window.GarageKlik = (() => {
     const slicica = () => { const t = performance.now(); if (!G.calm) { mir = t; return; } if (t - mir < MIR || (caka && t - caka < 6000) || (naprej && !naprej.length)) return;
       if (!naprej) naprej = vrsta(); if (typeof naprej[0] === 'string') { const e = naprej.shift(); naprej = blizu(e, P.options(e)).map(([k]) => [e, k]).concat(naprej); return; }   // (del za delom: tudi njegove možnosti šele zdaj)
       const [e, k] = naprej.shift(); caka = t; P.pic(e, k, () => { caka = 0; }, 3); };
-    const premeri = () => { if (!G.renderer.domElement.clientHeight) return; const p = nacin; velikost(); if (nacin !== p) risi(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
+    const premeri = () => { if (!G.renderer.domElement.clientHeight) return; const p = nacin; velikost(); if (nacin !== p) risi(); else vrni(); kam(0); }; addEventListener('resize', () => requestAnimationFrame(premeri)); new ResizeObserver(() => premeri()).observe(avti);
     const trak = $('g-demo'); if (trak) new MutationObserver(() => premeri()).observe(trak, { attributes: true, attributeFilter: ['class'] });   // (današnji trak na vrhu se zapre z ✕: gumbi pod njim gredo više)
     velikost(); risi(); kam(0); vnaprej();
     return { st, el, root, del, zapri, meni, izberi, kupi, act, kam, risi, moji, tap, zaseden, premeri, prostor: () => okno(st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'), step() { P.vidna(); vsak(); slicica(); }, get nacin() { return nacin; } };
