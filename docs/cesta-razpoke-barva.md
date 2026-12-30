@@ -47,7 +47,7 @@ Oznake: **D** dirkališče, **C** odprta cesta. Oznaka D/C v tabeli je tista iz 
 | Lombok | privzeto; v kodi zaprta proga (D, roadWear 0,3) | tropska cesta, zakrpe | vnos: roadWear 1, rjav prah |
 | Luanda | privzeto C | obalna cesta, rdeča prst, luknje | vnos: roadWear 1,1, rdeč prah |
 | Lusail (D) | privzeto | nova steza, temen asfalt | vnos: temnejši ton, roadWear 0,2 |
-| Mã Pí Lèng | privzeto C | gorska cesta, zakrpe, betonski odseki | vnos: roadWear 1, kOdsek 0,08 |
+| Mã Pí Lèng | OSM `smoothness=good` | gorska cesta, malo zakrp in razpok | vnos: roadWear 0,7, kOdsek 0,04 (krog 15) |
 | Medeu | privzeto C | kazaška gorska cesta, razpoke | vnos: roadWear 0,95 |
 | Mombasa | privzeto C | obalna cesta, rdeča prst | vnos: rdeč prah, roadWear 1 |
 | Montréal (D) | vnos D | park, zimske razpoke in zakrpe | ostane; roadWear 0,8 |
