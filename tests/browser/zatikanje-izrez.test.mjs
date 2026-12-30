@@ -9,6 +9,7 @@ const T = checker('still meshes out of the view');
 const srv = await serve();
 const browser = await launch();
 const N = 6;
+try {
 for (const [id, detail, less] of [['suzuka', 'high', 0.7], ['suzuka', 'med', 0.95], ['suzuka', 'low', 1], ['katu', 'high', 0.95]]) {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail, shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' }, { width: 480, height: 270 }, { seed: 11 });
   await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5');
@@ -35,13 +36,16 @@ for (const [id, detail, less] of [['suzuka', 'high', 0.7], ['suzuka', 'med', 0.9
     o.movs = W.still.filter(Render.stillMovs).length; return o;
   }, N);
   const n = id + ' ' + detail;
-  T.ok(r.still > 20, n + ': the still meshes are listed', r.still);
-  T.ok(r.differ === 0, n + ': the same picture to the bit at ' + N + ' places round the lap', r.differ);
-  T.ok(r.cut <= r.all * less && r.callsCut <= r.callsAll, n + ': fewer vertices and draw calls', { all: r.all, cut: r.cut, callsAll: r.callsAll, callsCut: r.callsCut });
-  T.ok(r.state === 0, n + ': after the frame every mesh as it was', r.state);
-  if (id === 'katu') T.ok(r.movs > 0 && r.movs < r.still, n + ': the meshes their own shader moves are known by their program', { movs: r.movs, still: r.still });
-  T.ok(!errors.length, n + ': no errors on the page', errors.slice(0, 3));
+  T.check(n + ': the still meshes are listed', r.still > 20, JSON.stringify(r.still));
+  T.check(n + ': the same picture to the bit at ' + N + ' places round the lap', r.differ === 0, JSON.stringify(r.differ));
+  T.check(n + ': fewer vertices and draw calls', r.cut <= r.all * less && r.callsCut <= r.callsAll, JSON.stringify({ all: r.all, cut: r.cut, callsAll: r.callsAll, callsCut: r.callsCut }));
+  T.check(n + ': after the frame every mesh as it was', r.state === 0, JSON.stringify(r.state));
+  if (id === 'katu') T.check(n + ': the meshes their own shader moves are known by their program', r.movs > 0 && r.movs < r.still, JSON.stringify({ movs: r.movs, still: r.still }));
+  T.check(n + ': no errors on the page', !errors.length, JSON.stringify(errors.slice(0, 3)));
   await page.context().close();
 }
-await browser.close(); await srv.close();
+} finally {
+  await browser.close();
+  await srv.close();
+}
 T.done();
