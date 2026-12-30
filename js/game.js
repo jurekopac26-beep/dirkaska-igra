@@ -2328,6 +2328,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
+      () => Render.mudStep(8),   // (the ground's colours for the earth the wheels carry onto the road, some ms per frame: js/render.js)
     ];
     let k = 0; loadMs = 0; ldBusy = true; ldBad = false;
     const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1], q[2]); return !!q; };   // (the newest request, asked during this build)
@@ -3238,8 +3239,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     Render.resetCam();
+    adaptBreak();   // (before the shaders are made: a change of the shadows makes them all anew)
     Render.precompile(true, race.endu);   // (an endurance race: also the night's lights, js/render.js nightRehearsal) (the cars' shaders and every picture on the GPU now, before the intro: not in the first frames after the green light, docs/zatikanje-start.md)
-    adaptBreak();
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
     introLen = 1.3; endPodium();
     { const air = Render.world && Render.world.air, ok = !on && !tt && !quali && !school;   // the Styria circuit: first the jets over the grid, filmed from the grid (not online, not in a time trial or qualifying)
@@ -3355,7 +3356,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const rb = $('pause-retire'); rb.classList.toggle('off', !canRetire()); rb.textContent = tr('Odstopi'); retireT = 0;   // (a destroyed car: out of the race from here too)
     stratInfo(); pauseInfo();
     showScreen('pause'); pwFit(); $('pause-body').scrollTop = 0;   // (a pause from the top, Nadaljuj in sight: the body keeps where it was scrolled to the last time)
-    adaptBreak();
+    if (adaptBreak()) Render.precompile();   // (the shadows changed: the shaders made anew here, not in the first frames after the pause)
   }
   function resume() {
     paused = false; last = performance.now(); acc = 0;
@@ -5870,7 +5871,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const pi = Math.max(track.startIdx, track.idx(P.q ? P.q.s : track.startS));
     if (pi > track.startIdx) {
       g.save(); g.translate(tx, ty); g.beginPath();
-      for (let i = track.startIdx; i <= pi; i++) { const x = track.px[i] * sc + mm.ox, y = track.pz[i] * sc + mm.oz; if (i === track.startIdx) g.moveTo(x, y); else g.lineTo(x, y); }
+      // (only what is on the little map: the whole climb was thousands of points in every frame, ever more of them)
+      const m = 24 * d, xa = -tx - m, xb = w - tx + m, ya = -ty - m, yb = h - ty + m; let on = false, x0 = 0, y0 = 0, i0 = 0;
+      for (let i = track.startIdx; i <= pi; i++) { const x = track.px[i] * sc + mm.ox, y = track.pz[i] * sc + mm.oz, c = x > xa && x < xb && y > ya && y < yb;
+        if (c) { if (!on) g.moveTo(i0 ? x0 : x, i0 ? y0 : y); g.lineTo(x, y); } else if (on) g.lineTo(x, y);
+        on = c; x0 = x; y0 = y; i0 = 1; }
       g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#ffc629'; g.lineWidth = 2.4 * d; g.stroke(); g.restore();
     }
     // a race up the road: the rivals around (the map moves with the player)
@@ -6449,9 +6454,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function fitMsg(el, hi, lo) {
     el.style.removeProperty('text-wrap');   // (balanced lines, as the css has them: msgAt's greedy ones only for a size of the column's)
     const g = document.createRange(), first = () => { g.selectNodeContents(el); const r = g.getClientRects()[0]; return !r || r.top - el.getBoundingClientRect().top < f0 * 0.75; };   // (the first word on the icon's line, not the icon alone on it)
-    let f0 = hi; const fits = (f, n) => { el.style.fontSize = f + 'px'; f0 = f; return el.scrollWidth <= el.clientWidth + 2 && el.clientHeight <= f * 1.05 * n + 9 && (el.dataset.icm === 'no' || first()); };
+    // (each size laid out and measured once: the search in three lines goes over the same sizes as the one in two, and every measure is a layout)
+    let f0 = hi, seen = {}; const at = (f) => { if (seen[f]) return seen[f]; el.style.fontSize = f + 'px'; f0 = f; const w = el.scrollWidth <= el.clientWidth + 2; return seen[f] = [w, el.clientHeight, w && (el.dataset.icm === 'no' || first())]; };
+    const fits = (f, n) => { const m = at(f); return m[0] && m[1] <= f * 1.05 * n + 9 && m[2]; };
     for (const icm of ['', 'no']) {
       if (icm) el.dataset.icm = icm; else delete el.dataset.icm;
+      seen = {};
       for (let f = hi; f >= 16; f--) if (fits(f, 2)) return f;
       let f = hi; while (f > lo && !fits(f, 3)) f--;
       if (icm === 'no' || fits(f, 3)) return f;
@@ -7728,12 +7736,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // a pause or a race start: carry out what adaptive() decided
   function adaptBreak() {
-    const p = perf.pending; perf.pending = false;
+    const p = perf.pending, r = perf.restore; perf.pending = false;
     if (p === 'lite') { autoShLite = true; applyShadows(); }
     else if (p === 'off') { autoNoShadows = true; perf.check = 2; applyShadows(); }
     else if (p === 'up') { perf.upFrom = autoNoShadows ? 'off' : 'lite'; if (autoNoShadows) autoNoShadows = false; else autoShLite = false; perf.trial = 2; perf.upW = perf.w; applyShadows(); }
     else if (p === 'back') { if (perf.upFrom === 'off') autoNoShadows = true; else autoShLite = true; perf.trial = 0; applyShadows(); }
-    else if (perf.restore) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
+    else if (r) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
+    return !!(p || r);
   }
   function applyShadows() { renderSettings(); refreshSegs(); }
   function updateTiltLive() {
