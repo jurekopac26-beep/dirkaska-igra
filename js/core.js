@@ -6938,6 +6938,7 @@ const Core = (function () {
   // a bus or a truck struck by a car takes next to nothing of it by its weight (at 50 km/h a semi 0.01), so nothing would show: the dent in
   // its face to the eye (m), by the closing speed alone: none to 30 km/h, 0.45 at 50, 0.9 at most (from 70); the renderer's only (v.ud, _dentSeen)
   const PM_UDG = 0.2;   // (m: so deep a dent there, ~40 km/h, takes the glass out)
+  const PM_UCR = 0.1;   // (m: the least of it where the windscreen is cracked by a lighter touch, for the cracks to be seen: the renderer draws them by it)
   const pmSeen = (imp) => clamp((imp * 3.6 - 30) * 0.0225, 0, 0.9);
   // the traffic's vans, buses and trucks have no models of their own (one shell of each kind for every track: js/render.js, RD_PART). PM_GEN:
   // what a full Car of one needs (_dent), by its figures (TFK's index, v.p): its axles and wheels and the parts of its shell that come off,
@@ -7328,7 +7329,7 @@ const Core = (function () {
       const amt = pmAmt(imp, v.mass, mo || 1300), ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
       let c = v.car; const M = v.pm || PM_GEN[v.p], pn = big ? 2 : 1;
       // (a bus's or a truck's panes without a Car)
-      const shell = () => ({ m: M, h: v.h, dmgMode: 2, dmg: v.dmg || 0, winOut: [0, 0, 0, 0], pane: { out: panesOf(M).map((_, i) => v.pn ? v.pn[0] >> i & 1 : 0), n: 0, t: v.pnT } });
+      const shell = () => ({ m: M, h: v.h, dmgMode: 2, dmg: v.dmg || 0, winOut: [0, 0, 0, 0], pane: { out: panesOf(M).map((_, i) => v.pn ? (v.pn[0] | v.pn[2]) >> i & 1 : 0), n: 0, t: v.pnT } });
       if (!(amt > 0)) { if (big) { const q = c || shell(); paneHit(q, imp, lx, lz, pn); v.pnT = q.pane.t; this._panesOut(v, q); } return; }   // (too light for a dent: its panes alone)
       if (!c && M) {
         const L = this.pmCars; let ok = true;
@@ -7340,7 +7341,7 @@ const Core = (function () {
         if (ok) {
           c = v.car = new Car(M, { id: 500 + v.id, name: M.name, color: v.pm ? v.pc : 0xffffff, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
           c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
-          if (big && v.pn) panesOf(M).forEach((q, i) => { if (v.pn[0] >> i & 1) c.pane.out[i] = 1; });
+          if (big && v.pn) panesOf(M).forEach((q, i) => { if ((v.pn[0] | v.pn[2]) >> i & 1) c.pane.out[i] = 1; });
           if (v.dmg > 0) { c.dmg = Math.min(1, v.dmg); for (let k = 0; k < 4; k++) c.dz[k] = v.dz[k]; }   // (one that lost its Car, hit again: on from where it was)
         }
       }
@@ -7354,7 +7355,7 @@ const Core = (function () {
       else { const zone = Math.abs(lx) * v.wid >= Math.abs(lz) * v.len ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);   // (as applyDamage's zones)
         v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
       if (big) { let q = c; if (!q) { q = shell(); if (paneHit(q, imp, lx, lz, pn)) q.pane.one = 1; v.pnT = q.pane.t; paneStep(q, amt, lx, lz); }   // (without a Car: its panes alone)
-        this._panesOut(v, q); }
+        this._panesOut(v, q, amt * hitsOf(M) >= PANE.big || v.dmg >= PANE.from, lx * v.wid >= Math.abs(lz) * v.len); }
       if (v.dmg >= PM_WRECK && !v.wreck) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
     // a bus or a truck struck in its face (the user's choice: the low half of its front stove in, seen from the chase camera too, its
@@ -7368,13 +7369,18 @@ const Core = (function () {
       if (lx * v.wid < Math.abs(lz) * v.len) return;
       const U = v.ud || (v.ud = [0, 0, 0, 0]); if (u > U[0]) { U[0] = u; U[1] = clamp(lz / (v.wid / 2), -1, 1); U[2] = KR ? 1 : 0; }
     }
-    // a bus's or a truck's panes out after a knock, v.pn: [the panes of its list (PM_GEN) out, a bit each; those the renderer has let fall]: the Car's
+    // a bus's or a truck's panes out after a knock, v.pn: [the panes of its list (PM_GEN) out, a bit each; those the renderer has let fall; the windscreen cracked, still in]: the Car's
     // (PANE: one a big knock) and those the dent in its face takes in Realistična (v.ud, PM_UDG), the two one list: the next big knock breaks one that is
-    // still whole. They stay out when its Car goes to another vehicle. The looks only
-    _panesOut(v, q) {
+    // still whole. They stay out when its Car goes to another vehicle. The windscreen is laminated glass (two panes on a plastic film: cracked, it holds
+    // in its frame): a light touch only cracks it (v.pn[2], PM_UCR), a big knock (PANE.big, or the dent above), in the face
+    // once it is cracked, takes it out; the
+    // side and the rear windows are toughened: they fall to bits at once. The looks only
+    _panesOut(v, q, hard, front) {
       const U = v.ud, ud = U && U[2] > 0 && U[0] >= PM_UDG; if (!q && !ud) return;
-      const N = v.pn || (v.pn = [0, 0]), c = q || v.car, po = c && c.pane && c.pane.out;
-      panesOf(PM_GEN[v.p]).forEach((p, i) => { if (po && po[i] || ud && (p.id === 'W' || p.id === 'VL' && U[1] < -0.3 || p.id === 'VD' && U[1] > 0.3)) { N[0] |= 1 << i; if (po) po[i] = 1; } });
+      const N = v.pn || (v.pn = [0, 0, 0]), c = q || v.car, po = c && c.pane && c.pane.out;
+      panesOf(PM_GEN[v.p]).forEach((p, i) => {
+        if (p.id === 'W' && po && po[i] && !ud && !(N[0] >> i & 1) && (!hard || N[2] >> i & 1 && !front)) { N[2] |= 1 << i; const E = v.ud || (v.ud = [0, 0, 0, 0]); E[0] = Math.max(E[0], PM_UCR); return; }
+        if (po && po[i] || ud && (p.id === 'W' || p.id === 'VL' && U[1] < -0.3 || p.id === 'VD' && U[1] > 0.3)) { N[0] |= 1 << i; if (po) po[i] = 1; } });
     }
     _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;

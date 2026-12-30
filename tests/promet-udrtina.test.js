@@ -42,7 +42,7 @@ let kinds = 0;
 for (const [p, name] of [[2, 'a bus'], [5, 'a semi'], [6, 'a box truck']]) for (const real of [0, 1]) {
   const tag = `${name}, ${real ? 'Realistična' : 'the old touch'}`, F = knock(p, 'front', 50 * KMH, real); if (!F) continue; kinds++;
   const R = knock(p, 'rear', 50 * KMH, real), R8 = knock(p, 'rear', 80 * KMH, real), L = knock(p, 'front', 25 * KMH, real), H = knock(p, 'front', 60 * KMH, real), A = knock(p, 'front', 50 * KMH, real, 0, 0.8), B = knock(p, 'front', 50 * KMH, real, 0, -0.8);
-  check(`${tag}: at 50 km/h a dent in its face, at 25 none, at 60 more`, F.ud[0] > 0.25 && F.ud[0] < 0.6 && !L.ud[0] && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
+  check(`${tag}: at 50 km/h a dent in its face, at 25 the cracks' own at most (0.1 m), at 60 more`, F.ud[0] > 0.25 && F.ud[0] < 0.6 && L.ud[0] <= 0.1 && H.ud[0] > F.ud[0], `${f2(F.ud[0])}, ${f2(L.ud[0])}, ${f2(H.ud[0])} m`);
   check(`${tag}: struck from behind, at 50 and at 80 km/h: none`, !R.v.ud && !R8.v.ud && R.ud.every(x => x === 0) && R8.ud.every(x => x === 0));
   check(`${tag}: on the side that was struck`, A.ud[1] > 0.2 && B.ud[1] < -0.2, `right ${f2(A.ud[1])}, left ${f2(B.ud[1])}`);
   const same = [['front', 50], ['rear', 50], ['front', 90]].filter(([w, k]) => knock(p, w, k * KMH, real, 0, 0.4).st !== knock(p, w, k * KMH, real, 1, 0.4).st);

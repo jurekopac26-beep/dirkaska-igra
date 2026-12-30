@@ -576,6 +576,10 @@ function drive(K, tid, secs) {
   Math.random = was;
   check('K1594: the traffic struck from behind at 18 km/h: the rear window at once', nt > 5 && !tb.length, few(tb) || `${nt} vehicles`);
   const c = mk(M0, 0, 0, 0, 0, 0, 1), st0 = state(c), hl = M0.len / 2; C.paneHit(c, C.PANE.v - 0.01, hl, 0); const a0 = out(c); C.paneHit(c, C.PANE.v, hl, 0); const a1 = out(c);
+  { const bad = []; for (const real of [0, 1]) { C.setTest(real ? { cv: 6 } : null); for (const v of tf.veh.filter(o => (o.p === 2 || o.p > 4) && !o.pm)) { tf._whole(v);
+    const W = C.PM.GEN[v.p].panes.findIndex(q => q.id === 'W'), at = (k, e) => { const l = e * v.len / 2; tf._dent(v, k / 3.6, v.x + l * Math.cos(v.h), v.z + l * Math.sin(v.h), 1300); return [(v.pn ? v.pn[0] : 0) >> W & 1, (v.pn ? v.pn[2] : 0) >> W & 1]; };
+    const a = at(12, 1), u = v.ud ? v.ud[0] : 0, b = at(35, 1), c0 = at(80, -1), d = at(80, 1); if (a + '' !== '0,1' || !(u >= 0.1) || b + '' !== '0,1' || c0[0] || real && !d[0]) bad.push([v.p, real, a, u, b, c0, d].join(' ')); tf._whole(v); if (v.pn.some(x => x)) bad.push('whole ' + v.p); } }
+    C.setTest(null); check('K1613: a bus, a semi: the windscreen (laminated) cracks at 12 and 35 km/h and stays in, a hard knock in the face takes it out', !bad.length, bad.slice(0, 4).join(' | ')); }
   check('K1594: the threshold is PANE.v; the pane alone, no damage', a0 === 0 && a1 === 1 && g(c, 0) && state(c) === st0, `${a0} ${a1}`);
 }
 
