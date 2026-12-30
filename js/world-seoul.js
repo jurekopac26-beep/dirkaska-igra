@@ -311,7 +311,7 @@
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.47 + (m - 0.5) * 0.24, pv); g = lerp(g, 0.465 + (m - 0.5) * 0.23, pv); b = lerp(b, 0.445 + (q - 0.5) * 0.16, pv);
       const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * lerp(0.7, 0.25, wd * sstep(0.2, 0.5, m * 0.6 + q * 0.4)); r = lerp(r, lerp(0.5, 0.37, wd), st); g = lerp(g, lerp(0.455, 0.345, wd), st); b = lerp(b, lerp(0.38, 0.26, wd), st);
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(seGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
+    const gTex = ownTex(seGroundTex()), gMat = tlakovci(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }));
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -632,7 +632,8 @@
           exclPush(mx, mz, 3); nWall += len;
         }
       }
-      zidG.addTo(root, zMat, true, true);
+      zidG.addTo(root, zMat, true, true); zidPonoci(zMat, out);
+      root.traverse(m => { if (m.material !== zMat) return; const p = m.geometry.attributes.position, A = new Float32Array(p.count); for (let k = 0; k < p.count; k++) A[k] = p.getY(k) + m.position.y - nrGround(p.getX(k) + m.position.x, p.getZ(k) + m.position.z); m.geometry.setAttribute('nog', new THREE.BufferAttribute(A, 1)); });   // (the height over the ground: the evening's light from below)
     }
 
     /* ---- the points of OSM by the road: the viewpoints' decks, the poem stone (no words), a figure on a plinth (no name), the shelters ---- */
@@ -1031,15 +1032,15 @@
         for (let k = 0; k < 3; k++) { const a = rot + (k + 0.25) / 3 * TAU; grmP.push(x + Math.cos(a) * r * 0.53, nrGround(x, z) + h * 0.85, z + Math.sin(a) * r * 0.53); } };
       // the town's streets, from 2677 m on: between the kerb and the barrier a pavement of grey blocks, not the park's grass (pavements on both sides by OpenStreetMap on the street's next stretch and by the city's news; the tone assumed)
       const TLAK = [0.555, 0.565, 0.57], tlak = (i, k) => (k < 1 || k > 5 ? 0 : sstep(2674, 2680, i * ds - sStart) * (k === 5 ? 0.85 : 1)), tlakT = (i, side, k) => (0.95 + 0.08 * crH(i >> 1, side * k, 461)) * (k === 4 ? 0.8 : k === 5 ? 0.9 : 1);
-      const rowV = (gv, f, side, pts, cols, gol) => { const P5 = pts.map(([o, h]) => PtF(f, side * o, h)), C5 = cols.slice(), U5 = P5.map((p, k) => gol && gol(k) ? [0.5, 0.5] : uvG(p)); if (side < 0) { P5.reverse(); C5.reverse(); U5.reverse(); } return gv.row(P5, C5, U5); };   // (gol(k): on the picture's one plain spot, without its tufts and leaves: the pavement)
+      const rowV = (gv, f, side, pts, cols, gol) => { const P5 = pts.map(([o, h]) => PtF(f, side * o, h)), C5 = cols.slice(), U5 = P5.map((p, k) => gol ? [TLAK_U + f * ds, 60 + pts[k][0]] : uvG(p)); if (side < 0) { P5.reverse(); C5.reverse(); U5.reverse(); } return gv.row(P5, C5, U5); };   // (gol: the pavement, with slabs instead of the ground's tufts and leaves: tlakovci)
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1], c1 = Math.min(c0 + RC, N - 1);
         for (let i = c0; i <= c1; i++) {
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), w = vr[0][0], om = Math.min(w + 0.5 + 0.45 + 0.35 * crH(i, side, 403), (w + 0.5 + vr[2][0]) / 2 + 0.2, vr[2][0] - 0.03), os = Math.max(om + 0.02, vr[2][0] - 0.75); vr.splice(2, 0, [om, vergeAt(i, side, om)], [os, vergeAt(i, side, os)]);
             const cols = vr.map(([o, h], k) => { const p = Pt(i, side * o, h), c = API.nrGCol(p[0], p[2]).slice(), t = k <= 1 ? 0.5 : k === 2 ? 0.12 + 0.2 * crH(i, side, 404) : k === 3 ? 0.16 : k === 4 ? 0.2 : 0, sn = k === 4 ? 0.6 : k === 5 ? 0.72 : 1, u = k ? listje[si][i] * [0, 0.12, 0.2, 0.3, 0.42, 0.6, 0.5][k] * (0.55 + 0.45 * crH(i >> 1, side * k, 407)) : 0; const nv = API.NR.n4(p[0] * 1.7 + 13, p[2] * 1.7), su = k > 1 ? 0.34 * sstep(0.45, 0.8, nv) : 0, kv = k > 1 ? 0.94 + 0.1 * crH(i >> 1, side * k, 415) : 1; return c.map((v, q) => lerp(lerp(lerp(lerp(v, SUHA[q], su), GRIT[q], t), LIST[q], u) * sn * kv, TLAK[q] * tlakT(i, side, k), tlak(i, k))); });   // (sn: the soft shade at the barrier's foot; su, kv: worn dry grass in patches and an uneven tone, not one olive band)
-            const rv = rowV(gv, i, side, vr, cols, (k) => tlak(i, k) > 0.5);
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = rv;
+            const gol = tlak(i, 1) > 0.5, prej = gol && i > c0 && !(tlak(i - 1, 1) > 0.5), rv = rowV(gv, i, side, vr, cols, gol && !prej);   // (prej: the first row of the pavement twice, the ground's uv towards the grass, the slabs' from it on)
+            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = prej ? rowV(gv, i, side, vr, cols, true) : rv;
           }
         }
         for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 2, c0, c1)) for (let q = 0; q + 1 < run.length; q++) {
@@ -1205,6 +1206,36 @@
       mesh.name = 'nocneLuci'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = 2; root.add(mesh); mesh.updateMatrixWorld(true);
     };
     out.nightK = (k) => { if (prev) prev(k); uK.value = k; if (k > 0.02 && !mesh) build(); if (mesh) mesh.visible = k > 0.02; };
+  }
+
+  /* the town pavement's slabs, 0.6 x 0.3 m in a running bond along the road: drawn by the ground's own shader where the uv is the pavement's
+     (TLAK_U + metres along the road, metres across it; the terrain's uv stay far under it), each slab in a tone of its own, the joints and the tones fading as
+     they get smaller than a pixel. No texture, no call (a clone of the material has no slabs) */
+  const TLAK_U = 1000;
+  function tlakovci(m) {
+    m.extensions = { derivatives: true };   // (WebGL 1)
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', [
+      'vec2 tkM = vUv - vec2( ' + TLAK_U + '.0, 0.0 ); vec2 tkQ = vec2( tkM.x / 0.6, tkM.y / 0.3 ); vec2 tkW = max( fwidth( tkQ ), vec2( 1e-4 ) );',
+      'if ( tkM.x > -500.0 ) {',
+      '  tkQ.x += 0.5 * mod( floor( tkQ.y ), 2.0 );',
+      '  vec2 tkI = floor( tkQ ), tkD = 0.5 - abs( fract( tkQ ) - 0.5 ), tkJ = vec2( 0.014, 0.028 );',
+      '  vec2 tkL = ( 1.0 - smoothstep( tkJ, tkJ + tkW, tkD ) ) * min( vec2( 1.0 ), 2.0 * tkJ / tkW );',
+      '  float tkF = 1.0 - smoothstep( 0.35, 1.1, max( tkW.x, tkW.y ) ), tkT = fract( sin( dot( mod( tkI, 211.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );',
+      '  vec3 tkS = mapTexelToLinear( texture2D( map, tkM * vec2( 0.031, 0.043 ) ) ).rgb;',   // (stains: the ground's own mottle, large)
+      '  diffuseColor.rgb *= ( 0.8 + ( tkS.g - 0.78 ) * 0.7 ) * ( 1.0 + 0.2 * ( tkT - 0.5 ) * tkF ) * ( 1.0 - 0.42 * max( tkL.x, tkL.y ) );',
+      '} else {', '#include <map_fragment>', '}'].join('\n')); };
+    m.customProgramCacheKey = () => 'seoul-tlak'; return m;
+  }
+
+  /* the city wall in the evening: lamps at its foot wash it warm from below, weaker with the height, a little brighter every 8 m or so (the city had them put up
+     on Namsan about 2008-2009: docs/proge/seoul.md, »Krog 17«; their strength and tone assumed). In the wall's own shader: no light, no call */
+  function zidPonoci(m, out) {
+    const uZk = { value: 0 }, prev = out.nightK; out.nightK = (k) => { if (prev) prev(k); uZk.value = k; };
+    m.onBeforeCompile = (sh) => { sh.uniforms.uZk = uZk;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float nog; varying float vNog;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNog = nog;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uZk; varying float vNog;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.7, 0.4 ) * ( uZk * 1.25 * exp( -0.27 * max( vNog, 0.0 ) ) * ( 0.72 + 0.28 * cos( 6.2832 * vUv.x ) ) );'); };
+    m.customProgramCacheKey = () => 'seoul-zid';
   }
 
   World.ext.seoul = (scene, tex, opts) => buildSeoul(scene, tex, opts);
