@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
   const API = World.api, LK = API.PL_LOOK.kanaba;
   const { box, caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; CITY_AT = null; });
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; CITY_AT = null; ZW = null; WC = null; });
 
   // [OSM way, kind (0 path, 1 unclassified, 2 tertiary), x, z, ...]: the end at the road first, in the game's metres (x east, z south)
   const WAYS = [

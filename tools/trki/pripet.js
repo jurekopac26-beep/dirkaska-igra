@@ -50,7 +50,7 @@ function rig(C, phys) {
     return { r, cars };
   };
   const off = (c) => (c.x - ox) * nx + (c.z - oz) * nz, along = (c) => (c.x - ox) * tx + (c.z - oz) * tz, vn = (c) => c.vx * nx + c.vz * nz;
-  const room = (c) => { const ch = Math.cos(c.h), sh = Math.sin(c.h); let m = 1e9; for (const p of c.corners) m = Math.min(m, W - ((c.x + p[0] * ch - p[1] * sh - ox) * nx + (c.z + p[0] * sh + p[1] * ch - oz) * nz)); return m; };
+  const room = (c) => { const ch = Math.cos(c.h), sh = Math.sin(c.h); let m = 1e9; c.corners.forEach((p, k) => { m = Math.min(m, W - ((c.x + p[0] * ch - p[1] * sh - ox) * nx + (c.z + p[0] * sh + p[1] * ch - oz) * nz) + (C.kZk ? C.kZk(c, k, -nx, -nz) : 0)); }); return m; };   // (the crushed metal of a corner is not there any more)
   // a driver keeping his way along the road at the offset d (+ turns towards the barrier)
   const lane = (c, d) => sg * clamp(-(0.35 * (off(c) - d) + 2.0 * sg * wrap(c.h - hd) + 0.25 * vn(c) / Math.max(5, c.speed)), -1, 1);
   return { C, T, W, sg, race, room, off, along, vn, lane, model, hd };

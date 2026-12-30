@@ -791,8 +791,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     up(); b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); }).catch(() => { }); } catch (_) { }
   // Razbijanje · nov način: the switches of its physics (Core), all off online
   const xPhys = (net) => net ? { net: 1 } : { roll: +S.xRoll, bump: +S.xBump, ai: +S.xAi, glass: 1 };   // (glass: the broken glass on the road, Race._glassStep: always laid in a local race (P5); it takes grip only with damage Vklop; net: a race with a friend, Core XR.net: no steering pull after a knock, a barrier dents the knocked corner alone)
+  const zkOf = (phys) => phys === 'nova' && +S.crV === CR_REAL && !(+S.dmgDet && +S.damage > 0) ? 0 : null;   // (Core TX.zk: 0 where the crushed metal is not drawn (Podrobnosti poškodb · Preproste, Poškodbe · Izklop): two cars of Nova give way as before, not that much deeper; phys: the race's own, or the choice for the next)
   const testOf = (net) => { if (net) return NET_KV && mp && mp.race && mp.race.cv === 6 ? { cv: 6 } : {}; const L = (k) => TEST_LV[k][+S[k]];   // (Preizkus: the rivals and the knocks; Trki med avti: the version, cv 1-6 as Core's KV_IDS (crV + 1), the rows of Preizkus over its numbers (Core leaves them out with Stara); online nothing of this menu, where all phones must drive the same: the default, or the race's own Realistična, the host's choice sent to all, NET_KV)
-    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, pull: +S.pullAll ? null : 0, tf: +S.crTf || null, zk: S.phys === 'nova' && +S.crV === CR_REAL && !(+S.dmgDet && +S.damage > 0) ? 0 : null }; };   // (zk 0: Realistično in Nova with the damage drawn Preproste: no crushed metal between two cars, the bodies stop at each other; anything else sets nothing)
+    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, pull: +S.pullAll ? null : 0, tf: +S.crTf || null, zk: S.phys === 'nova' ? zkOf('nova') : null }; };   // (zk 0: Realistično in Nova with the damage drawn Preproste: no crushed metal between two cars, the bodies stop at each other; anything else sets nothing)
   function applySettings() {
     renderSettings();
     Render.cam.userZoom = +S.zoom;
@@ -800,6 +801,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.setCrash({ body: +S.xBody || xd, paint: +S.xPaint || xd, detail: S.carDet === 'high' ? 'full' : 'lite', parts: +S.xParts || xd, drag: +S.xDrag || xd, dust: +S.xDust || xd });   // (Razbijanje · nov način: off by default; switched during a race the cars are built again)
     Core.setCrash(xPhys(race && race.player && race.cars.some(c => c.net)));   // (the rollover, the knocks, the attack, the handling: never online (a friend's car: net), where both phones must drive the same)
     Core.setTest(testOf(race && race.player && race.cars.some(c => c.net)));   // (Preizkus: tekmeci in trki, at once: the spread of the rivals' paces from the next race, it is dealt out when the race is made)
+    if (race && race.player && !race.cars.some(c => c.net)) Core.TX.zk = zkOf(race.player.phys);   // (a race under way keeps its physics (»Fizika velja od naslednje dirke«), whatever is chosen in its pause)
     Render.cam.userBack = [0, 2, 5, 7, 10, 15, 20][+S.carLow] || 0;   // (Položaj avta: avto v sliki toliko metrov bolj zadaj/nižje; kamera za avtom, kjer zaslon nima prostora, sorazmerno manj: Render updateCamera)
     Render.cam.shOn = { hit: +S.camShake, land: +S.camLand, kerb: +S.camKerb, mis: +S.camMis };   // (Tresenje kamere: ob trku, ob pristanku po skoku, na robnikih, v misijah)
     Render.cam.userTilt = 0.3;   // (kamera za avtom je vedno 30 % manj nagnjena navzdol: gleda dlje naprej po cesti, razdalja ostane ista; brez nastavitve)
@@ -2252,7 +2254,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     let gw = null;
     const steps = [
       () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
-        if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
+        if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = demoAt = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier) (demoAt too: the last track's demo holds its props' floor, in Monaco the whole world)
       () => Render.precompile(),
       () => Render.mudStep(8),   // (the ground's colours for the earth the wheels carry onto the road, some ms per frame: js/render.js)
     ];
