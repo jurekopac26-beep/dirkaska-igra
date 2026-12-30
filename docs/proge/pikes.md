@@ -569,3 +569,5 @@ Izhodišče je trinajsti krog po neodvisnem pregledu; ta je bil na slikah komaj 
 Ves svet ima okoli 23 tisoč oglišč manj (asfalt 3453 → 3430 tisoč, makadam 3432 → 3409): šopi trave, drobno kamenje in tanke krpe snega se na snežišču po obstoječem pravilu ne rišejo, snežišč pa je več. Drevesa in ograje so enaki.
 
 **Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine.
+
+**Neodvisen pregled (30. 12. 2026, veja `pregled/pikes-k1471-3012`):** rjasta tla so bila preveč oranžna, blazine in trata pa preveč travniško zelene za suha tla na granitnem grusu. Iglični opad je zdaj svetlo rjav, blazine olivne, trata slamnato zelena; pasovi, granit in sneg so enaki. Vednozeleni gornik je naveden kot pogosta podrast borovih in duglazijevih gozdov ob vznožju (Colorado Parks and Wildlife, Mueller State Park), tla na granitu Pikes Peak pa so prodnata, groba peščena ilovica (USDA Forest Service). Barvnih vrednosti viri ne navajajo, zato so odtenki še vedno ocena.

@@ -347,8 +347,8 @@
     // (krog 14) three belts of the climb, plain to see from the car: rust-brown needles with green mats of moss and kinnikinnick under the trees, a closed golden-green alpine turf from the treeline to ~320 m,
     // broken by the stones, and above it Pikes Peak's own pink granite. The ground keeps its light and shade, only its cover changes; the bedrock's faces and the merged scenery stay. In daylight the snow is a touch warmer (it was as blue as a puddle)
     { vec3 pkPv = diffuseColor.rgb * vColor; float pkPl = dot( pkPv, vec3( 0.299, 0.587, 0.114 ) ), pkPo = ( 1.0 - pkSc ) * ( 1.0 - pkSn ), pkPf = smoothstep( 0.35, 0.8, vCover.y ), pkPm = pkK2.b * 0.65 + pkK1.b * 0.35;
-      vec3 pkPg = mix( vec3( 1.27, 0.94, 0.63 ), vec3( 0.87, 1.05, 0.58 ), smoothstep( 0.42, 0.6, pkPm ) );
-      vec3 pkPt = mix( vec3( 1.2, 0.99, 0.54 ), vec3( 0.97, 1.05, 0.56 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
+      vec3 pkPg = mix( vec3( 1.15, 0.97, 0.75 ), vec3( 0.98, 1.02, 0.7 ), smoothstep( 0.42, 0.6, pkPm ) );
+      vec3 pkPt = mix( vec3( 1.15, 0.99, 0.66 ), vec3( 1.03, 1.02, 0.67 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
       float pkPu = smoothstep( 345.0, 285.0, vPkY + ( pkPm - 0.5 ) * 90.0 ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
       vec3 pkPa = mix( mix( pkPv, vec3( 1.2, 0.95, 0.83 ) * pkPl, 0.75 * smoothstep( 230.0, 330.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
