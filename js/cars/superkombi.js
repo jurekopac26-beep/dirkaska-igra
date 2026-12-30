@@ -354,7 +354,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(-0.47, 0.66, 0.34, 0.09, 0.14, 0.16, 0, TK, null, true, o);                                             // the coolant's header tank
           // (the garage's hidden parts in the stock ones' places: K.deli, js/deli/skriti.js; the turbo and the wheels' none stock)
           K.deli('akumulator', () => { K.box(-0.58, 0.21, 0.52, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
-            if (HI) for (const s of [-1, 1]) K.rect(-0.58 + s * 0.06, 0.383, 0.5, 0.035, 0.035, s < 0 ? RD : CH, { dir: 'y', inner: true, part: 'body' }); });
+            if (HI) for (const s of [-1, 1]) K.rect(-0.58 + s * 0.06, 0.383, 0.5, 0.035, 0.035, s < 0 ? RD : CH, { dir: 'y', inner: true, part: 'body' }); },
+          (n) => { if (!HI) return; const k = 1 - Math.max(0, n - 1) * 0.035, y = 0.215 + 0.17 * k + (n ? 0.015 : 0.007), z = 0.52 + 0.07 * (1 - k), z0 = z - 0.07 * k - 0.015;   // (its cables: from its own terminals over its edge, the stock one's or the garage's)
+            const a = n ? [[-0.58, y, z - 0.04 * k], [-0.58, y, z0]] : [[-0.64, y, 0.5], [-0.64, y, z0]], b = n ? [[-0.58, y, z + 0.04 * k], [-0.455, y, z + 0.04 * k]] : [[-0.52, y, 0.5], [-0.52, y, z0]];
+            K.bar(a[0], a[1], 0.009, RD, on(3)); K.bar(a[1], [-0.8, 0.3, 0.23], 0.009, RD, on(3)); K.bar(b[0], b[1], 0.009, RB, on(3)); K.bar(b[1], [-0.5, 0.3, 0.23], 0.009, RB, on(3)); });
           K.deli('filter_zraka', () => { tub([-1.5, 0.48, -0.3], [-1.5, 0.62, -0.3], 0.085, HI ? 8 : 6, BL, [0.62, 0.63, 0.66], o);
             K.bar([-1.47, 0.6, -0.26], [-1.33, 0.735, -0.02], 0.035, RB, on(4)); });
           K.deli('cip', () => { if (HI) { K.box(-1.55, 0.52, 0.12, 0.12, 0.03, 0.09, 0, [0.3, 0.31, 0.33], null, true, o); K.bar([-1.49, 0.535, 0.12], [-1.2, 0.6, 0.2], 0.009, RB, on(3)); } });
@@ -376,7 +379,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             tub([-0.55, 0.36, 0.23], [-0.55, 0.36, 0.31], 0.055, 6, AL, BL, o);                    // the alternator
             tub([-0.51, 0.62, -0.43], [-0.51, 0.65, -0.43], 0.03, 5, BL, BL, o); K.bar([-0.52, 0.27, -0.38], [-0.62, 0.25, -0.22], 0.014, BU, on(3));   // the oil tank's cap, its line
             tub([-0.47, 0.8, 0.34], [-0.47, 0.825, 0.34], 0.028, 5, BU, BU, o); K.bar([-0.47, 0.68, 0.28], [-0.5, 0.55, 0.14], 0.012, RB, on(3));       // the header tank's cap, its hose
-            K.bar([-0.64, 0.39, 0.5], [-0.8, 0.3, 0.23], 0.009, RD, on(3)); K.bar([-0.52, 0.39, 0.5], [-0.5, 0.3, 0.23], 0.009, RB, on(3));       // the battery's cables
             K.rect(-0.424, 0.8, 0, 1.2, 0.3, [0.66, 0.66, 0.68], { dir: '-x', inner: true, part: 'body' });              // the bulkhead's heat foil
           }
           // the nose: the front radiator with its rows, its pipes back into the tunnel, the brakes' cylinder with its reservoir on the firewall
