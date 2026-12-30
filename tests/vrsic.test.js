@@ -7,7 +7,7 @@
 // pushed about by the ones still arriving; no AI car ever in a side road). The side roads (def.sideRoads, Track.stubs): there, the barrier
 // open across their mouths and the same everywhere else; a car driven into one (Core.stubDrive) meets no wall until the rail at its end, its
 // height runs on smoothly, its progress stays at the junction, no wrong way; it turns round and drives out; the cones across it go flying, also
-// when a patrol car comes out.
+// when a rival car comes out.
 //   node tests/vrsic.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');

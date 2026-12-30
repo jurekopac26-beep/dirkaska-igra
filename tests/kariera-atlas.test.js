@@ -48,7 +48,7 @@ check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S
 
 /* ---- 1. the places ---- */
 const ids = S.PLACES.map(p => p.id);
-check('9 places (30. 12.: POLICE off with its way; 17. 12.: the SNOW hut), each id once', ids.length === 9 && new Set(ids).size === 10 && !S.at('snow'), ids.join(','));
+check('9 places (30. 12.: POLICE off with its way; 17. 12.: the SNOW hut), each id once', ids.length === 9 && new Set(ids).size === 9 && !S.at('snow'), ids.join(','));
 check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
 check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
 const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
@@ -210,7 +210,7 @@ if (B) {
     rows.push(r);
   }
   const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
-  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 8 && rows.every(r => r.ok), bad7(r => r.ok));
+  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 7 && rows.every(r => r.ok), bad7(r => r.ok));
   // (light B, 13. 12.: the sun and the sky's direction each cast a shadow; the picture averaged over opt.n frames, 6 draw calls a frame, then 1)
   const okB = (r) => r.meshes === 2 && r.sun === 2 && r.prog;
   check('each close view: the diorama and the lawn (2 meshes), the sun and the sky casting shadows (6 draw calls a frame, at most 100 frames, then 1)', rows.every(okB), bad7(okB));

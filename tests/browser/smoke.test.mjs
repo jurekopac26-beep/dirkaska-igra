@@ -312,9 +312,10 @@ try {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      const meta = document.querySelector('[data-track="katu"] .tmeta').textContent;
       document.querySelector('[data-track="katu"]').click(); await wait(150);
-      document.querySelector('[data-track="katu"] [data-set="mode"] [data-v="tt"]').click(); await wait(150); g.onAction('start');   // (its time trial: the race is the other way)
+      document.querySelector('[data-track="katu"] [data-set="mode"] [data-v="tt"]').click(); await wait(150);
+      const meta = document.querySelector('[data-track="katu"] .tmeta').textContent;   // (the card of its time trial)
+      g.onAction('start');   // (its time trial: the race is the other way)
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'katu'); k++) await wait(100);
       await frame();
       const alt0 = document.getElementById('h-alt').textContent, prof = document.getElementById('hud').classList.contains('ttp'), calls = g.codrv.calls;
