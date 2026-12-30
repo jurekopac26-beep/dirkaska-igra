@@ -509,6 +509,7 @@
   }
   // the woods within 130 m of the road are this track's own (soDrevesa): the builder goes over their list, tests the places, draws its numbers and leaves every one of them to it
   let soGozd = null, soGozdM = null;
+  API.sync.push(() => { soNoise = soBilke = soZemlja = soGozdM = null; });   // (soGround paints them for every build: not kept through the other tracks, 6 MB)
   const soGozdAt = (R) => {
     const L = soTreesAt(R), m = new Map(L.map(t => [t[0] + ',' + t[1], t]));
     soGozd = { T: API.T, D: [], take(x, z) { const t = m.get(x + ',' + z); if (t) { this.D.push(t); if (API.nrShade) API.nrShade(x, z, t[4] * SO_WOODS.cr[t[2]], 1); } return true; } }; return L;
