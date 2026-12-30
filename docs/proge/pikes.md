@@ -660,3 +660,17 @@ Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 16.
 Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
 
 **Ostaja:** pri 900 m so nizki poganjki ob cesti še zelo svetlo zeleni; bori vrste *Pinus flexilis* imajo še gladko krošnjo; ograje, bankina, noč in dež so bili pregledani na slikah in niso spremenjeni. Časa slike na telefonu nismo merili.
+
+## Osemnajsti krog videza: rjavkasto zelena podrast, odprte krošnje in kolesnice (30. 12. 2026, veja `proge/pikes-videz18-k1582-3012`)
+
+Naloga K1582, izhodišče krog 17. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| blazine, grmi, poganjki in trepetlike ob obeh cestah | živo svetlo zeleni | zamolklo olivno zeleni; v podrasti borov *Pinus flexilis* rasteta gornik in navadni brin | USGS/NatureServe, združba bora *Pinus flexilis* z gornikom (podrast *Arctostaphylos uva-ursi* in *Juniperus communis*, Kolorado); da raste prav ob tej cesti, vir ne potrjuje; odtenki so ocena |
+| krošnje borov *Pinus flexilis* | tri gladke krogle | odprte, neenakomerne, z režami; enako število ploskev | Forest Service, FEIS: »irregular or multi-stem growth form«; gostota je ocena |
+| makadam: kolesnice in pasovi med njimi | kolesnice temnejše, komaj vidne | kolesnice svetlejše in zbite, vmes in ob robu temnejši nasuti drobir | priročniki za makadamske ceste (EPA, FHWA): promet drobir odriva med kolesnice in k bankini; odtenki so ocena |
+
+Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 17. Model dreves se spremeni samo pri krošnjah borov *Pinus flexilis* blizu ceste.
+
+**Meritve v gneči:** še tečejo; tabela sledi v naslednjem commitu.

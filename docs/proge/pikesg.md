@@ -141,6 +141,10 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Šestnajsti krog videza«): na
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedemnajsti krog videza«): junijsko zelene trepetlike, tanjši travni šopi, razpokana skala in drobnejši grušč, nad 4000 m manj snega (približno 4 % tal). Makadam sam je enak in ostane brez talnih črt. Videz čaka na potrditev uporabnika.
 
+## Osemnajsti krog videza (30. 12. 2026, veja `proge/pikes-videz18-k1582-3012`)
+
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Osemnajsti krog videza«): zamolklo zelena podrast in odprte krošnje borov *Pinus flexilis*. Makadam ima svetlejše zbite kolesnice in temnejši nasuti drobir med njimi in ob robu; ostane brez talnih črt. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
