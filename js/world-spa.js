@@ -174,16 +174,16 @@
       const M = t.map.get(best); for (const v of L) M.push(v); sr.set(best, mid(M)); t.map.delete(k); (t.gone || (t.gone = new Set())).add(k);
     }
   }
-  // the trees' shadow copies (M: each with its trees' mesh, by out.shadowLo's pairs) of neighbouring chunks, whatever the kind, in one mesh: a few faces a tree, but each chunk was a draw of its own.
+  // the trees' shadow copies (M: each with its trees' mesh, by out.shadowLo's pairs) of neighbouring chunks of one kind in one mesh: a few faces a tree, but each chunk was a draw of its own.
   // A copy takes the shape of the first chunk's, narrowed or widened to its own kind
   function spaSenceDreves(out, root, M) {
-    const FEWT = 90, R = 150, own = World.api.ownRnd;
+    const FEWT = 90, R = 260, own = World.api.ownRnd;
     const zdruzi = (L) => {
-      const P = L.filter(([m]) => M.has(m)), G = [], wide = (g) => { const p = g.attributes.position; let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getZ(k))); return r; };
+      const P = L.filter(([m]) => M.has(m)), G = [], obl = (m) => Array.from(m.geometry.attributes.position.array), ista = (a, b) => a.length === b.length && a.every((v, k) => Math.abs(v - b[k]) < 0.05), wide = (g) => { const p = g.attributes.position; let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getZ(k))); return r; };
       for (const p of P.sort((a, b) => b[0].count - a[0].count)) {
         const m = p[0], r = m.geometry.boundingSphere.radius; let best = null, bd = Infinity;
-        for (const g of G) { if (g.n + m.count > FEWT) continue; const d = Math.hypot(g.x - m.position.x, g.z - m.position.z), q = Math.max(g.r, d + r); if (q <= Math.max(R, g.r) && d < bd) { bd = d; best = g; } }
-        if (best) { best.l.push(p); best.n += m.count; best.r = Math.max(best.r, bd + r); } else G.push({ l: [p], n: m.count, x: m.position.x, z: m.position.z, r });
+        for (const g of G) { if (g.n + m.count > FEWT || !ista(g.o, obl(m))) continue; const d = Math.hypot(g.x - m.position.x, g.z - m.position.z), q = Math.max(g.r, d + r); if (q <= Math.max(R, g.r) && d < bd) { bd = d; best = g; } }
+        if (best) { best.l.push(p); best.n += m.count; best.r = Math.max(best.r, bd + r); } else G.push({ o: obl(m), l: [p], n: m.count, x: m.position.x, z: m.position.z, r });
       }
       const m4 = new THREE.Matrix4(), t = new THREE.Matrix4(), s = new THREE.Matrix4();
       for (const g of G) {
@@ -240,23 +240,23 @@
   }
   // small still meshes of one material, near one another, in one mesh (those with a shadow more: each is two draws). Not the road (cesta), what is moved, named, marked or kept by out, and nothing see-through
   // (drawn in its order). to: only the first so many of the group's
-  function spaZdruzi(group, out, cesta, to) {
-    const VMAX = 4500, VS = 7500, RMAX = 170, FEWV = 1800, RFEW = 300, kept = new Set(Object.values(out)), G = new Map(), nal = THREE.Object3D.prototype.onBeforeRender, I = new THREE.Matrix4();
+  function spaZdruzi(group, out, cesta, to, meje) {
+    const { VMAX = 4500, VS = 7500, RMAX = 170, FEWV = 1800, RFEW = 300, START } = meje || {}, kept = new Set(Object.values(out)), G = new Map(), nal = THREE.Object3D.prototype.onBeforeRender, I = new THREE.Matrix4();
     for (const m of group.children.slice(0, to)) {
-      if (!m.isMesh || m.isInstancedMesh || m.name || !m.visible || kept.has(m) || Array.isArray(m.material) || m.material.transparent || m.children.length || m.renderOrder || Object.keys(m.userData).length || m.onBeforeRender !== nal || m.customDepthMaterial) continue;
+      if (!m.isMesh || m.isInstancedMesh || !m.visible || kept.has(m) || Array.isArray(m.material) || m.children.length || !(START && START.spoj.has(m)) && (m.name || m.material.transparent || m.renderOrder) || Object.keys(m.userData).length || m.onBeforeRender !== nal || m.customDepthMaterial) continue;
       m.updateMatrix(); const g = m.geometry, p = g.attributes.position; if (!m.matrix.equals(I) || !p || g.groups.length || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute)) continue;
-      const n = g.index ? g.index.count : p.count; if (n > (m.castShadow ? VS : VMAX) || p.count > 3 * n || m.material === cesta && n === 4608) continue;   // (4608: a whole piece of the road)
-      const key = m.material.uuid + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + !!g.index + Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].array.constructor.name + g.attributes[a].normalized).join();
+      const n = g.index ? g.index.count : p.count; if (n > (START && START.containsBox(g.boundingBox || (g.computeBoundingBox(), g.boundingBox)) ? START.VMAX : m.castShadow ? VS : VMAX) || p.count > 3 * n || !START && m.material === cesta && n === 4608) continue;   // (4608: a whole piece of the road)
+      const key = m.material.uuid + m.name + m.renderOrder + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + !!g.index + Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].array.constructor.name + g.attributes[a].normalized).join();
       if (!g.boundingBox) g.computeBoundingBox();
-      if (!G.has(key)) G.set(key, []); G.get(key).push({ max: m.castShadow ? VS : VMAX, l: [m], n, b: g.boundingBox.clone() });
+      if (!G.has(key)) G.set(key, []); G.get(key).push({ max: m.castShadow ? VS : VMAX, l: [m], n, b: g.boundingBox.clone(), r: g.boundingBox.getSize(new THREE.Vector3()).length() / 2 });
     }
     const v = new THREE.Vector3(), rnd = Math.random; let s = 1, fewer = 0;
     for (const L of G.values()) {
       for (;;) {   // (the pair with the smallest box first)
         let bi = -1, bj = -1, br = RFEW;
-        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { if (L[i].n + L[j].n > L[i].max) continue; const r = L[i].b.clone().union(L[j].b).getSize(v).length() / 2; if (r < br && (r < RMAX || L[i].n + L[j].n < FEWV)) { br = r; bi = i; bj = j; } }
+        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const u = L[i].b.clone().union(L[j].b), r = u.getSize(v).length() / 2, st = START && START.containsBox(u) && r < START.R * Math.max(L[i].r, L[j].r) && r < START.RMAX; if (L[i].n + L[j].n > (st ? START.VMAX : L[i].max)) continue; if (r < br && (st || r < RMAX || L[i].n + L[j].n < FEWV)) { br = r; bi = i; bj = j; } }
         if (bi < 0) break;
-        const [q] = L.splice(bj, 1); L[bi].l.push(...q.l); L[bi].n += q.n; L[bi].b.union(q.b);
+        const [q] = L.splice(bj, 1); L[bi].l.push(...q.l); L[bi].n += q.n; L[bi].b.union(q.b); L[bi].r = L[bi].b.getSize(v).length() / 2;
       }
       for (const { l } of L) {
         if (l.length < 2) continue;
@@ -265,13 +265,111 @@
           const g = new THREE.BufferGeometry(), g0 = l[0].geometry, nv = l.reduce((a, m) => a + m.geometry.attributes.position.count, 0);
           for (const a in g0.attributes) { const A = g0.attributes[a], arr = new A.array.constructor(nv * A.itemSize); let o = 0; for (const m of l) { const q = m.geometry.attributes[a]; arr.set(q.array.subarray(0, q.count * q.itemSize), o); o += q.count * q.itemSize; } g.setAttribute(a, new THREE.BufferAttribute(arr, A.itemSize, A.normalized)); }
           if (g0.index) { const ix = new (nv > 65535 ? Uint32Array : Uint16Array)(l.reduce((a, m) => a + m.geometry.index.count, 0)); let o = 0, b = 0; for (const m of l) { const q = m.geometry.index; for (let k = 0; k < q.count; k++) ix[o++] = q.array[k] + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(ix, 1)); }
-          g.computeBoundingSphere(); const m = new THREE.Mesh(g, l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.matrixAutoUpdate = false;
+          g.computeBoundingSphere(); const m = new THREE.Mesh(g, l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.matrixAutoUpdate = false; m.name = l[0].name; m.renderOrder = l[0].renderOrder;
           group.children[group.children.indexOf(l[0])] = m; m.parent = group; l[0].parent = null;   // (in the place of the first one: the order of drawing stays)
           for (const q of l.slice(1)) { group.remove(q); } for (const q of l) q.geometry.dispose(); fewer += l.length - 1;
         } finally { Math.random = rnd; }
       }
     }
     return fewer;
+  }
+  const SONCE = 0.1, SPOJ = { VMAX: 9000, VS: 7500, RMAX: 170, FEWV: 1800, RFEW: 300 };   // (SONCE: under the tangent of the lowest sun: 0.15, a wet evening)
+  // the shadows of all that stands still (L: [mesh, its place]) in a few meshes of places alone, drawn only into the shadow map (world.shadowLo): one for each piece of
+  // ground of up to KOS corners. A one-sided face that looks up is lit from any sun, and three.js casts from the faces turned away from it: such a face casts nothing and stays out
+  function spaSence(root, lo, L, mat, of) {
+    const KOS = 14000, KS = [], Q = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3(), M4 = new THREE.Matrix4(), two = mat.side === THREE.DoubleSide;
+    for (const m of L) for (let t = m.isInstancedMesh ? m.count - 1 : 0; t >= 0; t--) { const g = m.geometry, p = g.attributes.position, ix = g.index, N = ix ? ix.count : p.count; if (m.isInstancedMesh) { m.getMatrixAt(t, M4); M4.premultiply(m.matrixWorld); } else M4.copy(m.matrixWorld);
+      for (let k = 0; k + 2 < N; k += 3) { [a, b, c].forEach((v, j) => v.fromBufferAttribute(p, ix ? ix.getX(k + j) : k + j).applyMatrix4(M4)); n.subVectors(b, a).cross(e.subVectors(c, a));
+        if (!two && n.y > 0 && n.y * SONCE > Math.hypot(n.x, n.z)) continue; Q.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]); } }
+    const kos = (q) => { if (!q.length) return; const lim = [Infinity, -Infinity, Infinity, -Infinity]; for (const t of q) { lim[0] = Math.min(lim[0], t[0]); lim[1] = Math.max(lim[1], t[0]); lim[2] = Math.min(lim[2], t[2]); lim[3] = Math.max(lim[3], t[2]); }
+      const dx = lim[1] - lim[0], dz = lim[3] - lim[2], w = Math.max(dx, dz);
+      if (w > 60 && q.length * 3 > KOS || w > 260) { const o = dx > dz ? 0 : 2; q.sort((s, t) => s[o] - t[o]); let h = q.length >> 1; if (w > 260) { const mid = (lim[o] + lim[o + 1]) / 2; h = q.findIndex(t => t[o] > mid); if (h < 1) h = q.length >> 1; } kos(q.slice(0, h)); kos(q.slice(h)); return; }
+      KS.push(q); };
+    kos(Q);
+    for (const q of KS) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q.flat()), 3)); g.computeBoundingBox(); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'senca'; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); lo.push([m, of]); }
+  }
+  /* the finished world (World.build is done: the people, the yard and the steps of the stands are in), SREDNJA and VISOKA, for the crowded start: 22 cars leave the
+     world few draws. The same picture from fewer pieces:
+     - the shadows of what stands still in a few meshes of their own (spaSence), so that a thing is one draw and not two
+     - equal materials made one, and what is then alike and near in one mesh (spaZdruzi), without the faces nobody can see (spaSkrite)
+     - the people in the stands cast the shadow of a plain body each */
+  function spaKonec(w, track, tex) {
+    const nal = THREE.Object3D.prototype.onBeforeRender, root = w.root, lo = w.shadowLo || (w.shadowLo = []), skip = new Set(), W = w.peopleW; root.updateMatrixWorld(true);
+    for (const c of w.cull || []) skip.add(c.m); for (const [a, b] of lo) { skip.add(a); skip.add(b); }
+    const M = new Map(), refs = new Set(Object.values(w).filter(m => m && m.isMaterial)), D = new THREE.MeshLambertMaterial(), bare = ['uuid', 'id', 'name', 'version', 'userData', 'type'];
+    // (js/world.js and js/world-dez.js have dressed each material in the same shaders by now, the clouds' shade and the rain's: alike if the names of the shaders and all the marks are)
+    const own = D.customProgramCacheKey(), znan = (m) => m.customProgramCacheKey().split('|').every(q => q === own || ['cloud', 'asph', 'cqp', 'dez', 'vzm'].includes(q)), pov = (q, v) => v && v.isColor ? v.toArray().join() : v && v.uuid ? v.uuid : v;
+    const key = (m) => m.customProgramCacheKey() + Object.keys(m).filter(q => !bare.includes(q) && q[0] !== '_' && typeof m[q] !== 'function').sort().map(q => q + JSON.stringify(pov(q, m[q]), pov)).join('|') + JSON.stringify(m.userData, pov);
+    const plain = (m) => m.isMeshLambertMaterial && !m.transparent && !m.userData.robnik && znan(m);
+    const one = (m) => { if (!plain(m)) return m; const k = key(m), o = M.get(k); if (!o || refs.has(m)) { M.set(k, m); return m; } return o; };
+    for (const m of refs) one(m);
+    const still = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !skip.has(m) && !m.customDepthMaterial && !Array.isArray(m.material) && m.onBeforeRender === nal && !m.material.transparent && !(m.material.alphaTest > 0) && m.geometry.drawRange.count === Infinity && !m.geometry.groups.length && !Object.values(m.geometry.attributes).some(a => a.isInterleavedBufferAttribute) && m.matrixWorld.determinant() > 0;
+    const L = [], P = [], walk = (o, l) => { if (!o.visible) return; if (o !== root && o.name === 'people' && o.isGroup) l = P; if (still(o) && o.name !== 'people') l.push(o); for (const c of o.children) walk(c, l); }; walk(root, L);
+    for (const m of L) if (!m.name) m.material = one(m.material);
+    // the people sitting in the stands: legs, a body and a head, each a box, cast for them
+    const B = [], box = (b) => { const [x, y, z] = b.min.toArray(), [X, Y, Z] = b.max.toArray(), q = (a, b, c, d) => B.push(...a, ...b, ...c, ...a, ...c, ...d); q([x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]); q([X, y, z], [x, y, z], [x, Y, z], [X, Y, z]); q([X, y, Z], [X, y, z], [X, Y, z], [X, Y, Z]); q([x, y, z], [x, y, Z], [x, Y, Z], [x, Y, z]); q([x, y, z], [X, y, z], [X, y, Z], [x, y, Z]); };
+    for (const S of W ? W.scenes : []) { if (!S.stand) continue; const from = B.length, v = new THREE.Vector3(); let ok = true;
+      for (const p of S.people) { const V = []; for (const q of p.P.parts) for (let k = 0; k < q.P.length; k += 3) V.push(v.fromArray(S.pos, q.o + k).clone()); const all = new THREE.Box3().setFromPoints(V), h = all.max.y - all.min.y; if (!(h > 0.3 && h < 3)) { ok = false; break; }
+        for (const [a, b] of [[0, 0.42], [0.42, 0.78], [0.78, 1]]) { const c = new THREE.Box3().setFromPoints(V.filter(u => u.y >= all.min.y + a * h - 0.01 && u.y <= all.min.y + b * h + 0.01)); if (!c.isEmpty()) box(c); } }
+      if (ok) S.ppl.castShadow = false; else B.length = from; }
+    if (B.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B), 3)); const m = new THREE.Mesh(g, P.length ? P[0].material : w.matV); m.castShadow = true; P.push(m); }
+    const side = (m) => { const s = m.material.shadowSide != null ? m.material.shadowSide : m.material.side; return s === THREE.DoubleSide ? THREE.DoubleSide : m.material.side === THREE.FrontSide && m.material.shadowSide == null ? THREE.FrontSide : -1; };
+    const i0 = T.idx(T.startS + 130), S0 = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(T.px[i0], T.hy[i0], T.pz[i0]), new THREE.Vector3(480, 400, 480)); S0.VMAX = 36000; S0.RMAX = 230; S0.R = 2;
+    const at = { visible: true, userData: {} }, lj = { get visible() { return !W || W.root.visible; }, userData: {} };
+    for (const [l, of] of [[L, at], [P, lj]]) for (const sd of [THREE.FrontSide, THREE.DoubleSide]) {
+      const C = l.filter(m => m.castShadow && side(m) === sd); if (l === L && sd === THREE.FrontSide) for (const m of w.stebri || []) if (m.castShadow && side(m) === sd && !m.customDepthMaterial) C.push(m); if (!C.length) continue;
+      const mat = (C.find(m => m.material === w.matV && m.parent) || C.reduce((a, b) => b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a)).material; spaSence(root, lo, C, mat, of); for (const m of C) m.castShadow = false; }
+    // the pieces of the groups (nothing named, nothing marked) into the world itself, where they can join; and round the start, all of it in view from the grid, into larger ones
+    for (const m of L) if (!m.name && !m.userData.noVz && m.geometry.attributes.position.count > 300 && m.matrixWorld.equals(root.matrixWorld)) spaSkrite(m, T);
+    // (what is strewn along the whole lap in one mesh, the edge lines and the numbers: cut in squares of 256 m, that join what lies there)
+    for (const m of L) { const g = m.geometry; if (m.name || m.parent !== root || g.index || Object.keys(m.userData).length) continue; g.computeBoundingBox(); if (g.boundingBox.getSize(new THREE.Vector3()).length() < (g.attributes.position.count < 3000 ? 400 : 900)) continue;
+      const p = g.attributes.position, K = new Map(); for (let k = 0; k < p.count; k += 3) { const q = Math.floor(p.getX(k) / 256) + ',' + Math.floor(p.getZ(k) / 256); if (!K.has(q)) K.set(q, []); K.get(q).push(k, k + 1, k + 2); }
+      for (const I of K.values()) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) { const A = g.attributes[a], z = A.itemSize, arr = new A.array.constructor(I.length * z); I.forEach((k, o) => { for (let c = 0; c < z; c++) arr[o * z + c] = A.array[k * z + c]; }); q.setAttribute(a, new THREE.BufferAttribute(arr, z, A.normalized)); }
+        q.computeBoundingSphere(); const t = new THREE.Mesh(q, m.material); t.castShadow = m.castShadow; t.receiveShadow = m.receiveShadow; t.matrixAutoUpdate = false; root.add(t); } root.remove(m); g.dispose(); }
+    for (const m of L) if (!m.name && m.parent && m.parent !== root && !m.children.length && !Object.keys(m.userData).length && m.matrixWorld.equals(root.matrixWorld) && S0.containsBox(new THREE.Box3().setFromObject(m))) root.add(m);
+    // (there the see-through small ones too: the fences' wire and the soft dark at the foot of things)
+    S0.spoj = new Set(root.children.filter(m => m.isMesh && m.material.transparent && (!m.name || m.name === 'ao') && S0.containsBox(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position))));
+    spaZdruzi(root, w, w.asphaltMat, undefined, Object.assign({ START: S0 }, SPOJ));
+    spaPogled(w);
+  }
+  // of a large still mesh only the run of its faces that reaches into the view is drawn, in the shadow map the run whose shadow can be seen: the same
+  // picture with fewer corners, no draw more (as js/world-batangas.js btPogled). RUN: corners in one box; ROB: metres to spare (the wind, the wheels' ruts)
+  const RUN = 300, ROB = 2;
+  // (its faces along its longer side, so that a run is one end of it. Without a picture's change only where nothing is see-through)
+  function spaUredi(m) {
+    const g = m.geometry, A = g.attributes, P = A.position, I = g.index && g.index.array, n = I ? I.length : P.count, at = (k) => I ? I[k] : k; g.computeBoundingBox();
+    const b = g.boundingBox, get = b.max.x - b.min.x > b.max.z - b.min.z ? (i) => P.getX(i) : (i) => P.getZ(i), K = new Float32Array(n / 3); for (let t = 0; t < K.length; t++) K[t] = get(at(t * 3)) + get(at(t * 3 + 1)) + get(at(t * 3 + 2));
+    const O = Array.from(K, (_, t) => t).sort((a, c) => K[a] - K[c] || a - c), put = (arr, z) => { const r = new arr.constructor(arr.length); O.forEach((t, j) => { for (let c = 0; c < 3 * z; c++) r[j * 3 * z + c] = arr[t * 3 * z + c]; }); return r; };
+    if (I) g.setIndex(new THREE.BufferAttribute(put(I, 1), 1)); else for (const a in A) g.setAttribute(a, new THREE.BufferAttribute(put(A[a].array, A[a].itemSize), A[a].itemSize, A[a].normalized));
+  }
+  function spaPogled(w) {
+    const root = w.root, nal = THREE.Object3D.prototype.onBeforeRender, F = new THREE.Frustum(), S = new THREE.Frustum(), M = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], num = new Map(); let R = null, sun = null;
+    for (const m of root.children) if (m.isMesh) num.set(m.geometry, (num.get(m.geometry) || 0) + 1);
+    for (const m of root.children) { if (!m.isMesh || m.isInstancedMesh || Array.isArray(m.material) || m.material.transparent || m.onBeforeRender !== nal || num.get(m.geometry) > 1) continue; const g = m.geometry, A = Object.values(g.attributes), n = g.index ? g.index.count : g.attributes.position.count;
+      if (n < 3 * RUN || n % 3 || g.groups.length || g.drawRange.count !== Infinity || A.some(a => a.isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage) || !g.index && (m.name && m.name !== 'senca' || Object.keys(m.userData).length)) continue; spaUredi(m); }
+    const vse = (q) => { q.g.setDrawRange(0, Infinity); q.st = q.s0 = 0; q.len = q.s1 = Infinity; };
+    function vzemi() {   // (at the first picture: what the world's list of still meshes holds, js/render.js stillList)
+      R = []; const v = new THREE.Vector3(), use = new Map(); for (const s of w.still) use.set(s.g, (use.get(s.g) || 0) + 1);
+      for (const s of w.still) { const m = s.m, g = s.g, I = g.index && g.index.array, n = I ? I.length : s.a.count; if (n < 3 * RUN || use.get(g) > 1 || m.onBeforeRender !== nal || Array.isArray(m.material) || g.groups.length || g.drawRange.count !== Infinity || g.drawRange.start || s.a.usage !== THREE.StaticDrawUsage) continue;
+        const B = []; for (let t = 0; t < n; t += RUN) { const b = new THREE.Box3(); for (let i = t; i < Math.min(n, t + RUN); i++) b.expandByPoint(v.fromBufferAttribute(s.a, I ? I[i] : i)); B.push(b.expandByScalar(ROB)); }
+        const q = { m, g, a: s.a, v: s.v, all: s.b, B, n, st: 0, len: Infinity, s0: 0, s1: Infinity }; R.push(q);
+        m.onBeforeRender = () => { if (m.geometry === g) g.setDrawRange(q.st, q.len); }; m.onAfterRender = () => { if (m.castShadow) g.setDrawRange(q.s0, q.s1); }; }
+    }
+    const kos = (q, vidi) => { const B = q.B; let i = 0, j = B.length - 1; if (!vidi(q.all)) return [0, 0]; while (i <= j && !vidi(B[i])) i++; if (i > j) return [0, 0]; while (!vidi(B[j])) j--; return [i * RUN, Math.min(q.n, (j + 1) * RUN) - i * RUN]; };
+    const mimo = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < 0; };
+    const vF = (b) => F.intersectsBox(b), vS = (b) => { if (!S.intersectsBox(b)) return false; for (const p of pl) if (mimo(b, p)) return false; return true; };
+    const h = new THREE.Object3D(); h.name = 'spa pogled'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false;   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
+    h.update = (cam) => {
+      if (!w.still) return; if (!R) vzemi();
+      if (!sun) { let o = root; while (o.parent) o = o.parent; o.traverse(l => { if (l.isDirectionalLight && l.shadow && !sun && l.castShadow) sun = l; }); }
+      F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pl.length = 0; const sh = !!(sun && sun.castShadow);
+      if (sh) { sun.shadow.updateMatrices(sun); S.setFromProjectionMatrix(M.multiplyMatrices(sun.shadow.camera.projectionMatrix, sun.shadow.camera.matrixWorldInverse)); d.subVectors(sun.target.position, sun.position); for (const p of F.planes) if (p.normal.dot(d) <= 0) pl.push(p); }
+      for (const q of R) { const m = q.m; if (m.geometry !== q.g || q.g.attributes.position !== q.a || q.a.version !== q.v) { vse(q); continue; }
+        [q.st, q.len] = kos(q, vF); if (m.castShadow) { [q.s0, q.s1] = sh ? kos(q, vS) : [0, 0]; q.g.setDrawRange(q.s0, q.s1); } }
+    };
+    root.add(h); root.children.unshift(root.children.pop());
   }
   function buildSpa(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def, L = T.len;
@@ -629,7 +727,7 @@
       }
       addM(gr, rMat, true); addM(gt, tyMat, true);
     }
-    const nPosts = posts.addTo(root, true);
+    const nk0 = root.children.length, nPosts = posts.addTo(root, true); out.stebri = root.children.slice(nk0);   // (spaKonec: their shadows)
     spaProps(out, (i) => t13(i));   // knockable tyre stacks at the exits and apexes
 
     /* ---- scenery helpers (vertex coloured, 128 m chunks) ---- */
@@ -1312,6 +1410,8 @@
     return out;
   }
 
+  { const build = World.build; World.build = function (scene, track, tex, opts) { const w = build.apply(this, arguments);
+    if (w && w.root && track.def.id === 'spa' && opts && opts.tier > 0) World.api.ownRnd(() => spaKonec(w, track, tex)); return w; }; }
   World.keep('NR', 'spa');   // (its grids kept between its builds; World.build frees the others': tools/razdeli-proge.mjs)
   World.ext.spa = (scene, tex, opts) => buildSpa(scene, tex, opts);
 })();
