@@ -1302,10 +1302,65 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
         if (a > 0) { const g = 0.52 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.98, a * 0.55); }
       } },
   });
+  /* Fewer draw calls at the start with a full field (22 cars: up to 320 at once): the finished world's small pieces of one and the same kind
+     (the same material, name, shadows and order of drawing, the same attributes) are put together into larger ones, always the two that
+     gain the most in the chase camera's views along the lap (kdPogledi: every 10 m, the start straight three times as heavy): a call
+     saved where both are in the picture (or the shadows' box) is worth KD_KLIC corners, a piece now drawn with its neighbour, though it
+     alone would be out of the view, costs its corners. Every triangle stays where it is, in the same order and colour; only the number
+     of pieces changes. Left alone: the instanced ones, those with their own hook or drawn range (houses, trees, grass) and those another
+     part of the world holds by reference (out). */
+  const KD_KLIC = 4500;
+  function kdPogledi(T) {
+    const V = [], M = new THREE.Matrix4(), cam = new THREE.PerspectiveCamera(46, 2.17, 4, 250), sun = new THREE.OrthographicCamera(-60, 104, 46, -70, 10, 320);
+    const fr = (c) => { c.updateMatrixWorld(true); c.updateProjectionMatrix(); return new THREE.Frustum().setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); };
+    for (let d = 0; d < T.len; d += 10) { const i = T.idx((T.startS + d) % T.len), x = T.px[i], z = T.pz[i], y = T.hy ? T.hy[i] : 0, fx = T.nz[i], fz = -T.nx[i], w = d < 150 || d > T.len - 100 ? 3 : 1;
+      cam.position.set(x - fx * 30, y + 28, z - fz * 30); cam.lookAt(x + fx * 8.6, y, z + fz * 8.6); sun.position.set(x - 62, y + 60, z + 84); sun.lookAt(x, y, z + 8);
+      V.push({ w, f: fr(cam), s: fr(sun) }); }
+    return V;
+  }
+  function kdZdruzi(out, T) {
+    const held = new Set(), seen = new Set(), look = (v, d) => {
+      if (!v || typeof v !== 'object' || seen.has(v) || ArrayBuffer.isView(v)) return; seen.add(v);
+      if (v.isObject3D) { if (v !== out.root) held.add(v); return; } if (v.isTexture || v.isMaterial || v.isBufferGeometry || d > 4) return;
+      for (const q of v instanceof Map || v instanceof Set ? v.values() : Array.isArray(v) ? v : Object.values(v)) look(q, d + 1); };
+    for (const [k, v] of Object.entries(out)) if (k !== 'root') look(v, 0);
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), kinds = new Map(), st = { prej: 0, potem: 0 }, uses = new Map();
+    out.root.updateMatrixWorld(true);
+    out.root.traverse((m) => { if (m.geometry) uses.set(m.geometry, (uses.get(m.geometry) || 0) + 1); });
+    const plain = (m) => { if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.visible || m.children.length || Array.isArray(m.material) || own(m, 'onBeforeRender') || own(m, 'onAfterRender') || own(m, 'onBeforeShadow') || m.customDepthMaterial) return false;
+      for (let q = m; q && q !== out.root.parent; q = q.parent) if (held.has(q) || !q.visible) return false;
+      const g = m.geometry, e = m.matrixWorld.elements; if (uses.get(g) > 1 || g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length) return false;
+      for (let i = 0; i < 16; i++) if (e[i] !== (i % 5 ? 0 : 1)) return false;
+      return Object.values(g.attributes).every((a) => !a.isInterleavedBufferAttribute && !a.isInstancedBufferAttribute); };
+    out.root.traverse((m) => { if (!plain(m)) return; const g = m.geometry, A = g.attributes;
+      const k = [m.material.uuid, m.name, m.castShadow, m.receiveShadow, m.renderOrder, m.layers.mask, m.frustumCulled, JSON.stringify(m.userData), !!g.index, Object.keys(A).sort().map((n) => n + A[n].itemSize + A[n].normalized + A[n].array.constructor.name + (A[n].noSeason || '')).join()].join('|');
+      if (!g.boundingSphere) g.computeBoundingSphere(); const L = kinds.get(k) || []; L.push({ L: [m], n: g.index ? g.index.count : A.position.count, s: g.boundingSphere }); kinds.set(k, L); });
+    const V = kdPogledi(T);
+    for (const L of kinds.values()) {
+      st.prej += L.length; const F = []; for (const v of V) { F.push([v.w, v.f]); if (L[0].L[0].castShadow) F.push([v.w, v.s]); }
+      const see = (s) => F.map(([, f]) => f.intersectsSphere(s) ? 1 : 0), gain = (p, q) => { const s = p.s.clone().union(q.s), e = see(s); let g = 0;
+        for (let i = 0; i < e.length; i++) g += F[i][0] * ((p.n + KD_KLIC) * p.e[i] + (q.n + KD_KLIC) * q.e[i] - (p.n + q.n + KD_KLIC) * e[i]); return { p, q, s, e, g }; };
+      for (const p of L) p.e = see(p.s);
+      let R = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) R.push(gain(L[i], L[j]));
+      for (;;) { const b = R.reduce((a, r) => r.g > 0 && (!a || r.g > a.g) ? r : a, null); if (!b) break;
+        const m = { L: b.p.L.concat(b.q.L), n: b.p.n + b.q.n, s: b.s, e: b.e }; L.splice(L.indexOf(b.p), 1, m); L.splice(L.indexOf(b.q), 1);
+        R = R.filter((r) => r.p !== b.p && r.q !== b.p && r.p !== b.q && r.q !== b.q); for (const q of L) if (q !== m) R.push(gain(m, q)); }
+      st.potem += L.length;
+      for (const { L: P, s } of L) if (P.length > 1) { P.sort((a, b) => a.id - b.id);   // (the first one stays, with all in it: the order of drawing as it was)
+        const G = P.map((m) => m.geometry), g = new THREE.BufferGeometry(), nv = G.reduce((a, q) => a + q.attributes.position.count, 0);
+        for (const n of Object.keys(G[0].attributes)) { const a0 = G[0].attributes[n], arr = new a0.array.constructor(nv * a0.itemSize); let at = 0;
+          for (const q of G) { const a = q.attributes[n]; arr.set(a.array.subarray(0, a.count * a.itemSize), at); at += a.count * a.itemSize; }
+          const a = new THREE.BufferAttribute(arr, a0.itemSize, a0.normalized); if (a0.noSeason) a.noSeason = true; g.setAttribute(n, a); }
+        if (G[0].index) { const ix = new (nv > 65535 ? Uint32Array : Uint16Array)(G.reduce((a, q) => a + q.index.count, 0)); let at = 0, v = 0;
+          for (const q of G) { const I = q.index; for (let i = 0; i < I.count; i++) ix[at++] = I.array[i] + v; v += q.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(ix, 1)); }
+        g.computeBoundingSphere(); if (s.radius < g.boundingSphere.radius) g.boundingSphere.copy(s); P[0].geometry = g; for (const q of G) q.dispose(); for (const m of P.slice(1)) m.parent.remove(m); }
+    }
+    return st;
+  }
   // The two that need everything standing (the side roads' mouths and the verge's stones come after this circuit's last own hook)
   const build0 = World.build;
   World.build = function (scene, track, tex) { const w = build0.apply(this, arguments);
-    if (w && w.root && track && track.def && track.def.id === 'kildare') { const o = { root: w.root, tex, out: w }; w.kdPoti = kdPoti(o); w.kdRobi = kdRobi(o); }
+    if (w && w.root && track && track.def && track.def.id === 'kildare') { const o = { root: w.root, tex, out: w }; w.kdPoti = kdPoti(o); w.kdRobi = kdRobi(o); w.kdZdruzi = kdZdruzi(w, track); }
     return w; };
   World.keep('NR', 'kildare');   // (its grids kept between its builds; World.build frees the others')
   World.ext.kildare = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
