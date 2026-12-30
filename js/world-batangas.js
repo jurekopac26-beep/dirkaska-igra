@@ -40,9 +40,8 @@
     for (const k of ['P', 'N', 'C']) g[k] = keep.flatMap((t) => Array.from(g[k].slice(t * 9, t * 9 + 9)));
   }
   const BT_KIND = new Map();   // (a tree's shape by its bounding sphere's radius, which its indexed copy keeps: kind, + 4 the far one; btGozd)
-  // a coconut palm's leaf close by (above NIZKA): a feather, not a blade: the rib from the crown over its bend to the tip, on both sides leaflets a little
+  // a coconut palm's leaf close by: a feather, not a blade: the rib from the crown over its bend to the tip, on both sides leaflets a little
   // apart, slanting to the tip and hanging, the longest in the middle (kept few: a pair here stands for some fifteen)
-  const BT_FINE = () => !(API.LOD && API.LOD.tier === 0);
   function btFrond(g, B, M, Tp, c, sn, L, R, fr, frD) {
     const at = (t) => [0, 1, 2].map((k) => t < 0.5 ? B[k] + (M[k] - B[k]) * t * 2 : M[k] + (Tp[k] - M[k]) * (t * 2 - 1)), N = 11;
     for (let j = 0; j < N; j++) for (const e of [-1, 1]) {
@@ -64,7 +63,7 @@
         const a = f / n * TAU + (R() - 0.5) * 0.4, c = Math.cos(a), sn = Math.sin(a), up = f % 2 ? 0.05 : 0, L = 0.4 + R() * 0.1, dr = 0.17 + R() * 0.1 - up;
         const B = [cx + c * 0.02, 0.91, sn * 0.02], M = [cx + c * L * 0.5, 0.97 + up, sn * L * 0.5], Tp = [cx + c * L, 0.91 - dr, sn * L], w = 0.06 + R() * 0.02;
         const Ml = [M[0] - sn * w, M[1] - 0.02, M[2] + c * w], Mr = [M[0] + sn * w, M[1] - 0.02, M[2] - c * w];
-        if (!far && BT_FINE()) { btFrond(g, B, M, Tp, c, sn, L, R, fr, frD); continue; }
+        if (!far) { btFrond(g, B, M, Tp, c, sn, L, R, fr, frD); continue; }
         for (const [p, q, r] of [[B, Mr, M], [B, M, Ml], [M, Mr, Tp], [M, Tp, Ml]]) { g.tri(p, q, r, fr); g.tri(p, r, q, frD); }
       }
       if (!far) ico(g, cx, 0.875, 0, 0.045, 0.7, [0.4, 0.33, 0.14], R, 0.2);   // (the coconuts, one cluster)
@@ -92,7 +91,7 @@
       btUnseen(g, cl.map((c) => [...c, 0.9 * 0.79]));
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); if (kind === 0 && !far && BT_FINE()) geo.userData.treeH = 0; return geo;   // (treeH 0: the shared builder went by the mean colour and thinned no palm of the near shape: the same palms still)
+    const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); if (kind === 0 && !far) geo.userData.treeH = 0; return geo;   // (treeH 0: the shared builder went by the mean colour and thinned no palm of the near shape: the same palms still)
    
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the groves palms and broadleaf
@@ -1034,7 +1033,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
     o.root.traverse((q) => { const m = q.material; if (m && !Array.isArray(m) && m.userData.btLook) m.userData.btWet = btWetOf(btRoadM); }); btRoadM = null;   // (the ground had its look before the road was there)
   }
 
-  /* ---- what the camera draws (above NIZKA; after js/world-koror-obala.js and js/world-medeu-resnica.js) ----
+  /* ---- what the camera draws (NIZKA too: without it the whole lap there was up to 874 thousand corners; after js/world-koror-obala.js and js/world-medeu-resnica.js) ----
      btGozd: the trees' chunks stay (their places, the trunks to hit, the cull) but on a layer no camera draws; out of them each frame's trees come into one
      mesh a kind and level: the whole shape by the camera, the plain one farther off (both share the pixels between 70 and 78 m, so nothing jumps), the same
      again for the shadows (the whole shape's to 50 m: the plain one's shadow is smaller and has no gaps). btPogled: the large still meshes (the barriers, the verges, the ground, the houses) from the first run of their triangles in
@@ -1145,6 +1144,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
         v0 += P.count; i0 += n; }
       off.push(ni); const m = L[0], X = new Uint32Array(m.castShadow ? ni * 2 : ni); X.set(all); g.setIndex(new THREE.BufferAttribute(X, 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, ni);
       m.userData.btKosi = { all, off, b, near: !!m.userData.btRuns }; delete m.userData.btRuns; m.geometry = g; for (const q of L) if (q !== m) q.parent.remove(q);
+      if (o.cull) for (let k = o.cull.length - 1; k >= 0; k--) if (L.includes(o.cull[k].m)) o.cull.splice(k, 1);   // (off the list hidden by the distance below VISOKA, js/render.js cullByDistance: by its first chunk's place the whole of it went, the stands' steps and seats all round the track; its pieces go by the view)
     }
   }
   // the ridges on the horizon (js/world-riverside.js, all round, with the camera): only those towards the view, in pieces of eight strips, by their direction from the eye
@@ -1245,5 +1245,5 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   }
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
   // (the big screen's live picture: the cheap one of js/world-zaslon.js, the followed car and those by it, only while the frame has room for it, else the standings)
-  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 4; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btGrmi(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 4; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); btGozd(o); btGrmi(o); btSpoji(o); btPogled(o); return o; };   // (the shared builder: js/world-rbring.js)
 })();
