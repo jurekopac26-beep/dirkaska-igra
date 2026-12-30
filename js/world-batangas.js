@@ -964,8 +964,10 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
       if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
       c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
   }
+  // (what the big screen's live picture, 512 x 256 through a long lens, leaves out: the tufts, the clods, the ruts and the soft shades under the fences, smaller than its pixels)
+  const BT_TV = new Set(['verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
   function btPogled(o) {
-    const root = o.root, R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1;
+    const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1;
     const past = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < -1; };   // (all of the box outside)
     function take(m) {
       if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const g = m.geometry, P = g && g.attributes.position; if (!P || !P.array || P.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || P.usage !== THREE.StaticDrawUsage || g.drawRange.count !== Infinity || g.drawRange.start || m.onBeforeRender !== NOP || !m.frustumCulled || Array.isArray(m.material) || m.layers.mask !== 1 || (o.fogOut && o.fogOut.has && o.fogOut.has(m)) || (Array.isArray(o.fogOut) && o.fogOut.includes(m))) return;
@@ -978,12 +980,14 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
     const inS = (b) => { if (!S.intersectsBox(b)) return false; for (const p of pl) if (past(b, p)) return false; return true; }, inF = (b) => F.intersectsBox(b);
     const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
     h.update = (cam) => {
-      if (kids !== root.children.length) { kids = root.children.length; root.traverse(take); }
+      for (const e of tv) if (e.h) { e.h = false; e.m.layers.mask = e.k; }
+      if (kids !== root.children.length) { kids = root.children.length; root.traverse(take); tv.length = 0; for (const c of root.children) if (BT_TV.has(c.name)) c.traverse((m) => { if (m.isMesh) tv.push({ m, h: false, k: 1 }); }); }
       if (!sun) sun = btSun(root); const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], near = (b) => { const dx = Math.max(b.min.x - x, 0, x - b.max.x), dy = Math.max(b.min.y - y, 0, y - b.max.y), dz = Math.max(b.min.z - z, 0, z - b.max.z); return dx * dx + dy * dy + dz * dz < BT_GR * BT_GR && F.intersectsBox(b); };
       F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pl.length = 0; const sh = !!(sun && sun.castShadow);
       if (sh) { sun.shadow.updateMatrices(sun); S.copy(sun.shadow.getFrustum()); d.subVectors(sun.target.position, sun.position); for (const p of F.planes) if (p.normal.dot(d) <= 0) pl.push(p); }
       for (const q of R) { const m = q.m; if (m.geometry !== q.g || q.g.attributes.position.version !== q.ver) { q.st = q.s0 = 0; q.len = q.s1 = Infinity; q.g.setDrawRange(0, Infinity); m.layers.mask = 1; continue; }
         [q.st, q.len] = run(q, q.off ? near : inF); if (m.castShadow) { [q.s0, q.s1] = sh ? run(q, inS) : [0, 0]; q.g.setDrawRange(q.s0, q.s1); } m.layers.mask = q.len || (m.castShadow && q.s1) ? 1 : 0; }
+      const Z = o.dyn && o.dyn.zaslon; if (Z && cam === Z.cam) for (const e of tv) { e.h = true; e.k = e.m.layers.mask; e.m.layers.mask = 0; }
     };
     root.add(h); root.children.unshift(root.children.pop());
   }
