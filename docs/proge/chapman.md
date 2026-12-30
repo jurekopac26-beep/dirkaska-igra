@@ -197,6 +197,17 @@ Okolica:
     - **Tretji pregled** (30. 12. 2026; koda proge brez sprememb): veja je združena s svežim `main`. `perf.test.mjs --h0`, povečava 1,4, šest mest, največ (pred združitvijo → po njej): visoka 307 → 257 klicev in 900 → 678 tisoč oglišč; prihranek prinese `main`. Nizka po združitvi 204 klicev in 554 tisoč. Gneča 22 avtov, šest trenutkov do 22 s, največ (prvi pregled → zdaj, oboje na združeni kodi): visoka 251/646 → 257/607; nizka zdaj 188/561.
       - Skali na nizki pri 3600 m desno nista več svetlo sivi, ampak olivni; od blizu ju še izda gladka ploskev brez vzorca. Pari slik: veja `slike/chapman-k1436-3012`.
     - **Ostaja**: vse iz zadnje točke 11. kroga. Pri 700 m levo je mokri pas na granitu precej temen; v nizki podrobnosti je granit na soncu (3285 m) še vedno precej svetel.
+  - **Petnajsti vnos: 13. krog videza** (30. 12. 2026; samo barve v `js/world-chapman.js`; pari prej/potem iz kamere za avtom na 3420, 3600, 4100 in 4450 m, suho in dež, visoka in nizka: veja `slike/chapman-k1444-3012`):
+    1. **Zaščitne mreže** (obroči, vrvi, stebri) so rjave in se zlijejo s skalo. Prej so bile svetlo sive in so se nad peščenjakom videle kot siva koprena (najbolj 3600 in 4450 m).
+    2. **Grmi od blizu** nimajo več gladke temno sive krogle na senčni strani: jedro prekrijejo naslikani listi (najbolj 3150 in 4100 m).
+    3. **Daljni grmi** na pobočjih so olivni kot rastje okoli njih; prej so bili drobne temne pike (3600, 4100 in 4450 m desno).
+    4. **Skalne police**: ozke, skoraj črne zagozde na koncih nasutih polic in v stikih med bloki so posvetljene (3420 in 4600 m). Peščenjak ostane rjav in v plasteh.
+    5. **Kamniti zid**: lice proti cesti je za petino svetlejše, ker je večinoma v senci. Temna črta ob zidu je padla senca iz skupne kode.
+    - **Meritve**: 22 avtov s štarta, šest trenutkov do 22 s, povečava 1,4, največ klicev in tisoč oglišč: visoka suho 247/600, dež 216/555; nizka suho 198/566, dež 175/464. Na samem štartu: visoka 214/409 in 216/413, nizka 160/377 in 161/375. Prej in potem je do enote enako, ker so spremembe samo barve. Številke niso primerljive z gnečo v prejšnjih krogih (257/607 in 188/561), ker so trenutki drugi.
+    - Trasa, višine, širina, ograje, trki in fizika so enaki.
+    - **Viri**: obročaste mreže imajo rjavo plastično prevleko proti rjavenju in zato, da se zlijejo z okolico (opis gradnje na strani upravljavca ceste in v kanadski gradbeni reviji). Samo povzetki iskanja; prosti posnetki v tem okolju niso dosegljivi, zato odtenek ni preverjen po fotografiji.
+    - Poskus, ki ni ostal: zamik slike rastja po višini, da se na strmini ne bi raztegnila; progaste sledi so bile močnejše.
+    - **Ostaja**: na strmem pobočju desno (3600 m) je slika rastja še rahlo raztegnjena. Polgalerija in nadstreški nad cesto so za našim ciljem, zato jih ni.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
