@@ -39,6 +39,7 @@
     const keep = []; for (let t = 0; t < n; t++) if (!cl.some((c) => inn(c, t * 9))) keep.push(t);
     for (const k of ['P', 'N', 'C']) g[k] = keep.flatMap((t) => Array.from(g[k].slice(t * 9, t * 9 + 9)));
   }
+  const BT_KIND = new Map();   // (a tree's shape by its bounding sphere's radius, which its indexed copy keeps: kind, + 4 the far one; btGozd)
   function btTreeGeo(kind, far) {
     const g = new GB(), R = rng(7331 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.45, 0.36], barkD = [0.41, 0.35, 0.28];
@@ -77,7 +78,7 @@
       btUnseen(g, cl.map((c, q) => [...c, 0.9 * (fine(q) ? 0.93 : 0.79)]));
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); return geo;
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the groves palms and broadleaf
   // trees with bushes under them; the scrub bushes, a tree here and there; lone palms, trees and bushes in the open; palms by the houses.
@@ -672,9 +673,10 @@
   // patches, along both faces; not by the pit road nor on the side roads. In eight parts of the lap (out of view: not drawn); on NIZKA a fifth
   // of the clumps, four blades each. The clumps: eight blades leaning out, lit like the ground
   function btFoot(o, st) {
-    const { root, naCesti, vergeAt } = o, T = API.T, P = BT_P, low = API.LOD && API.LOD.tier === 0, R = rng(6173), NP = 8, step = low ? 2.4 : 0.5, bs = low ? 6 : 2.5; if (!P) return;
+    const { root, naCesti, vergeAt } = o, T = API.T, P = BT_P, low = API.LOD && API.LOD.tier === 0, R = rng(6173), NP = 8, RUN = 14, step = low ? 2.4 : 0.5, bs = low ? 6 : 2.5; if (!P) return;
     const gs = Array.from({ length: NP }, () => [new GB(false, true), new GB(false, true)]), n1 = Math.floor(T.len / step), D = [0.3, 0.22, 0.14];
     st.foot = 0;
+    const cuts = low ? null : gs.map(() => new Map());   // (above NIZKA the clumps in runs of 14 m of the lap, both sides together: btPogled draws those near the camera)
     for (const side of [-1, 1]) {
       const br = side > 0 ? T.br : T.bl, pt = (i, d, up) => { const l = side * (br[i] + d); return [T.px[i] + T.nx[i] * l, T.hy[i] + vergeAt(i, side, br[i] + d) + up, T.pz[i] + T.nz[i] * l]; };
       const ok = (i) => { const l = side * br[i], x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return !btByPit(x, z) && !naCesti(x, z, 0.5); };
@@ -691,7 +693,8 @@
         if (r1 > 0.12 + 0.88 * w || !ok(i)) continue;
         const d = r2 < 0.62 ? -0.32 + 0.3 * r3 : 0.15 + 0.45 * r3, b = pt(i, d, -0.02), h = (0.26 + 0.4 * w) * (0.7 + 0.6 * R()), sz = (low ? 1.4 : 1) * (0.3 + 0.2 * w + 0.16 * R()), a0 = R() * TAU, dry = clamp(btDryF(b[0], b[2]) * 0.7 + 0.45 * R(), 0, 1), v = 0.8 + 0.4 * R();
         b[0] += T.tx[i] * (R() - 0.5) * 2; b[2] += T.tz[i] * (R() - 0.5) * 2;
-        const lo = [lerp(0.2, 0.32, dry) * v, lerp(0.25, 0.27, dry) * v, lerp(0.08, 0.13, dry) * v, 1], hi = [lerp(0.32, 0.55, dry) * v, lerp(0.42, 0.5, dry) * v, lerp(0.13, 0.27, dry) * v, 1], g = gs[Math.min(NP - 1, Math.floor((s % T.len) / T.len * NP))][1];
+        const lo = [lerp(0.2, 0.32, dry) * v, lerp(0.25, 0.27, dry) * v, lerp(0.08, 0.13, dry) * v, 1], hi = [lerp(0.32, 0.55, dry) * v, lerp(0.42, 0.5, dry) * v, lerp(0.13, 0.27, dry) * v, 1], pt8 = Math.min(NP - 1, Math.floor((s % T.len) / T.len * NP)), rk = Math.floor((s % T.len) / RUN); let g = gs[pt8][1];
+        if (cuts && !(g = cuts[pt8].get(rk))) cuts[pt8].set(rk, g = new GB(false, true));
         for (let k = 0, n = low ? 4 : 8; k < n; k++) {   // (its face up: the camera is always above it)
           const a = a0 + k / n * TAU + (R() - 0.5) * 1.1, c = Math.cos(a), e = Math.sin(a), wd = sz * (low ? 0.28 : 0.17), hh = h * (0.7 + 0.6 * R()), t = 0.45 + 0.6 * R(), ox = b[0] + (R() - 0.5) * sz * 1.1, oz = b[2] + (R() - 0.5) * sz * 1.1, tn = 0.8 + 0.4 * R();
           g.tri([ox - e * wd, b[1] + h * 0.1, oz + c * wd], [ox + c * sz * t, b[1] + hh, oz + e * sz * t], [ox + e * wd, b[1] + h * 0.1, oz - c * wd], lo, [hi[0] * tn, hi[1] * tn, hi[2] * tn, 1], lo);
@@ -701,10 +704,11 @@
     }
     const mb = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mt = new THREE.MeshLambertMaterial({ vertexColors: true });
     st.footV = 0;
+    if (cuts) cuts.forEach((M, k) => { const g = gs[k][1]; g.runs = []; for (const [, a] of [...M].sort((p, q) => p[0] - q[0])) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (let q = 0; q < a.P.length; q += 3) b.expandByPoint(v.set(a.P[q], a.P[q + 1], a.P[q + 2])); g.runs.push({ b, s: g.P.length / 3, n: a.P.length / 3 }); for (const q of ['P', 'N', 'C']) for (let i = 0; i < a[q].length; i++) g[q].push(a[q][i]); } });
     gs.forEach((pr, k) => pr.forEach((g, j) => {
       if (!g.P.length) return;
       const geo = g.geometry(), N = geo.attributes.normal; for (let q = 0; q < N.count; q++) N.setXYZ(q, 0, 1, 0);
-      const m = new THREE.Mesh(geo, j ? mt : mb); m.name = j ? 'batangas long grass' : 'batangas barrier foot'; if (!j) m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.footV += g.P.length / 3;
+      const m = new THREE.Mesh(geo, j ? mt : mb); m.name = j ? 'batangas long grass' : 'batangas barrier foot'; if (!j) m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); if (g.runs) m.userData.btRuns = g.runs; st.footV += g.P.length / 3;
     }));
   }
 
@@ -825,9 +829,41 @@
       float L = dot(g, vec3(0.3, 0.59, 0.11));
       float straw = smoothstep(0.52, 0.78, a.g * 0.45 + b.g * 0.55) * gg; g = mix(g, L * vec3(1.32, 1.08, 0.62), straw * 0.6);
       float tuft = smoothstep(0.5, 0.75, c.r * 0.6 + c.g * 0.4) * gg * near; g *= 1.0 - 0.3 * tuft;
+      float dk = smoothstep(0.3, 0.16, L) * near;   // (in the groves' shade: fallen leaves in drifts, brown and straw, bare trodden earth between)
+      float lit = smoothstep(0.44, 0.62, c.g * 0.55 + b.g * 0.45), lf = smoothstep(0.6, 0.78, texture2D(uBtN, vBtW.xz * 0.83).g);
+      g = mix(g, L * mix(vec3(1.5, 1.05, 0.66), vec3(2.3, 1.7, 0.95), lf), dk * lit * 0.62);
       float bare = smoothstep(0.53, 0.76, b.r * 0.46 + a.r * 0.44 + c.r * 0.1) * (0.55 + 0.45 * near); g = mix(g, L * vec3(1.36, 1.0, 0.74) * (0.84 + 0.22 * c.g), bare * 0.8);
       g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
       diffuseColor.rgb = g;`); };
+  // the run-offs' earth: where bare earth and dry grass meet no soft smear but tufts and crumbs, ragged at a hand's breadth; the grass in tufts with their
+  // shade and dry tips, the earth in clods and pale stones, washed into runnels; its thinning edge (the vertices' alpha) breaks up the same way
+  const btEarth = (m) => btLook(m, 'btEarth', BT_VW, '', `
+      vec4 a = texture2D(uBtN, vBtW.xz * 0.019), b = texture2D(uBtN, vBtW.xz * 0.083 + (a.rg - 0.5) * 0.2), c = texture2D(uBtN, vBtW.xz * 0.29), d = texture2D(uBtN, vBtW.xz * 0.97 + 0.3), e = texture2D(uBtN, mat2(0.8, 0.6, -0.6, 0.8) * vBtW.xz * 1.31 + (c.rg - 0.5) * 0.5);   // (turned and bent: the noise's own grid does not show)
+      float near = 1.0 - smoothstep(50.0, 140.0, vBtD), close = 1.0 - smoothstep(14.0, 48.0, vBtD);
+      vec3 g = diffuseColor.rgb; float L = dot(g, vec3(0.3, 0.59, 0.11)), rag = (b.g - 0.5) * 0.12 + (c.g - 0.5) * 0.2 + (d.g - 0.5) * 0.12 * near;
+      float red = (g.r - g.g) / max(g.r, 0.01), earth = smoothstep(0.17, 0.25, red + rag), olive = smoothstep(0.08, -0.04, red + rag * 0.5);
+      float tuft = smoothstep(0.34, 0.74, e.g * 0.45 + d.r * 0.25 + c.r * 0.3), stalk = smoothstep(0.52, 0.78, e.g * 0.7 + c.g * 0.3);
+      vec3 gr = L * mix(vec3(1.2, 1.0, 0.62), vec3(0.94, 1.06, 0.56), olive) * (1.08 - 0.3 * tuft * near) * (1.0 + 0.24 * stalk * near);
+      float clod = smoothstep(0.05, 0.4, d.b), stone = smoothstep(0.7, 0.8, d.g) * smoothstep(0.45, 0.6, b.r), run = smoothstep(0.16, 0.0, abs(b.r - 0.5)) * smoothstep(0.4, 0.7, a.g);
+      vec3 so = L * mix(vec3(1.36, 0.92, 0.62), vec3(1.26, 0.97, 0.72), smoothstep(0.35, 0.7, a.r)) * (0.84 + 0.3 * b.g) * mix(1.0, 0.82 + 0.24 * clod, close) * (1.0 - 0.2 * run);
+      so = mix(so, L * vec3(1.5, 1.34, 1.08), stone * 0.6 * near);
+      g = mix(gr, so, earth);
+      g = mix(g, diffuseColor.rgb * (0.84 + 0.3 * b.g), smoothstep(0.34, 0.2, (diffuseColor.r - diffuseColor.b) / max(diffuseColor.r, 0.01)));   // (the paved corner stays grey)
+      g *= 1.0 + (d.a - 0.5) * 0.16 * close;
+      diffuseColor.rgb = mix(diffuseColor.rgb, g, 0.45 + 0.45 * near);
+      float n = 0.16 + 0.68 * clamp(0.5 + (c.g - 0.5) * 0.9 + (b.r - 0.5) * 0.7 + (d.g - 0.5) * 0.5, 0.0, 1.0);
+      diffuseColor.a = mix(diffuseColor.a, smoothstep(n - 0.15, n + 0.15, diffuseColor.a), near);`);
+  // the ruts in it: pressed deep in one place, gone in the next
+  const btRut = (m) => btLook(m, 'btRut', BT_VW, '', `
+      vec4 b = texture2D(uBtN, vBtW.xz * 0.061 + 0.2), c = texture2D(uBtN, vBtW.xz * 0.43);
+      diffuseColor.a *= smoothstep(0.24, 0.62, b.r * 0.62 + c.g * 0.38) * (0.75 + 0.5 * c.r);`);
+  // the service roads and the dirt tracks: their worn edge broken by the grass, the red dust lying on them in thin veils
+  const btWay = (m) => btLook(m, 'btWay', BT_VW, '', `
+      vec4 a = texture2D(uBtN, vBtW.xz * 0.023), b = texture2D(uBtN, vBtW.xz * 0.11), c = texture2D(uBtN, vBtW.xz * 0.53);
+      float near = 1.0 - smoothstep(60.0, 160.0, vBtD), n = 0.14 + 0.72 * clamp(0.5 + (b.g - 0.5) * 0.9 + (c.g - 0.5) * 0.8, 0.0, 1.0), al = diffuseColor.a;
+      vec3 g = diffuseColor.rgb; float L = dot(g, vec3(0.3, 0.59, 0.11));
+      g *= (0.84 + 0.3 * a.r) * (1.0 + (c.r - 0.5) * 0.3 * near); g = mix(g, L * vec3(1.22, 1.0, 0.82), 0.5 * smoothstep(0.42, 0.85, b.r * 0.45 + a.g * 0.35 + c.g * 0.2 + (1.0 - al) * 0.35));
+      diffuseColor = vec4(g, mix(al, smoothstep(n - 0.13, n + 0.13, al), near));`);
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
   // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
@@ -854,6 +890,9 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
       g *= (0.8 + 0.36 * a.r) * mix(1.0, 0.4 + 0.7 * big, 0.45 + 0.55 * near) * mix(1.0, 0.7 + 0.42 * tuft, near);
       g = mix(g, g * vec3(1.35, 1.27, 1.05), big * smoothstep(0.5, 0.75, d.r * 0.5 + c.g * 0.5) * 0.7 * near); g *= 1.0 + ((d.g - 0.5) * 0.6 + (d.a - 0.5) * 0.2) * close;
+      float top = clamp(normalize(vBtN).y, -1.0, 1.0), kr = texture2D(uBtN, vBtW.xz * 0.0137).g;   // (darker under the crown, the sky on its top; younger, yellower leaves on some of the crowns, in soft patches)
+      g *= mix(1.0, 0.8 + 0.2 * smoothstep(-0.7, 0.15, top) + 0.1 * max(top, 0.0), near);
+      g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
       diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf);`); };
   // after the build: the road's own meshes apart from the other asphalt (whose uv has no edges), the rails and the walls, the houses
   function btMaterials(o) {
@@ -864,8 +903,89 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
     });
     btAsphalt(o.asphaltMat, true); if (plain) btAsphalt(plain, false);
     btWall(o.matV);
+    for (const q of o.root.children) { if (q.name === 'batangas run-off') btEarth(q.material); else if (q.name === 'batangas tyre tracks') btRut(q.material); else if (q.name === 'batangas service roads' || q.name === 'batangas link' || q.name === 'batangas dirt tracks') btWay(q.material); }
     o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
     o.root.traverse((q) => { const m = q.material; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
+  }
+
+  /* ---- what the camera draws (above NIZKA; after js/world-koror-obala.js and js/world-medeu-resnica.js) ----
+     btGozd: the trees' chunks stay (their places, the trunks to hit, the cull) but on a layer no camera draws; out of them each frame's trees come into one
+     mesh a kind and level: the whole shape by the camera, the plain one farther off (both share the pixels between 70 and 78 m, so nothing jumps), the plain
+     one again for the shadows. btPogled: the large still meshes (the barriers, the verges, the ground, the houses) from the first run of their triangles in
+     the view to the last, the clumps of grass by the barriers only to 150 m: what is left out stands outside the view (or is under a pixel) ---- */
+  const BT_LV = [[0, 0, 70, 78], [70, 78, 0, 0]], BT_OFF = 29, BT_GR = 150;
+  const BT_FADE = { v: 'float btFd = length((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz - uBtC), btFa = btLv.y > 0.0 ? smoothstep(btLv.x, btLv.y, btFd) : 1.0; vBtF = btFa < 1.0 ? btFa : btLv.z > 0.0 ? 1.0 + smoothstep(btLv.z, btLv.w, btFd) : 1.0;',
+    f: '{ vec2 q = mod(floor(gl_FragCoord.xy), 4.0), a = mod(q, 2.0), b = floor(q * 0.5); float t = (4.0 * (2.0 * mod(a.x + a.y, 2.0) + a.y) + 2.0 * mod(b.x + b.y, 2.0) + b.y + 0.5) / 16.0; if (vBtF < 0.999 ? t >= vBtF : t < vBtF - 1.0) discard; }' };
+  const btSun = (root) => { let s = null, r = root; while (r.parent) r = r.parent; r.traverse((o) => { if (!s && o.isDirectionalLight && o.castShadow) s = o; }); return s; };
+  function btGozd(o) {
+    const root = o.root, K = new Map(), Q = [], mats = new Set(), uC = { value: new THREE.Vector2(1e9, 1e9) };
+    root.traverse((m) => { const tb = m.isInstancedMesh && m.userData.tb, k = tb && tb.boundingSphere && BT_KIND.get(tb.boundingSphere.radius); if (k == null || !m.instanceColor) return; const e = K.get(k % 4) || {}; K.set(k % 4, e); const L = e[k > 3 ? 1 : 0] || (e[k > 3 ? 1 : 0] = []); if (m.name) L.push(m); else L.unshift(m); });   // (the orchard's trees too, but in the wood's own material)
+    btOwn(() => { for (const [, e] of K) {
+      const one = !e[0] || !e[1], src = [...(e[0] || []), ...(e[1] || [])]; let n = 0;   // (one: a kind standing only by the road, or only far from it: its one shape at every distance)
+      for (const m of src) { n += m.count; m.layers.set(BT_OFF); }
+      const pool = (lv, sh) => { const s = (e[lv] || e[1 - lv])[0], b = s.geometry, g = new THREE.BufferGeometry(), z = one ? [0, 0, 0, 0] : BT_LV[lv], nv = b.attributes.position.count, a = new Float32Array(nv * 4);
+        for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); if (b.index) g.setIndex(b.index); if (!sh) for (let i = 0; i < nv; i++) a.set(z, i * 4); g.setAttribute('btLv', new THREE.BufferAttribute(a, 4)); g.boundingSphere = s.userData.tb.boundingSphere;
+        const im = new THREE.InstancedMesh(g, s.material, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const q of [im.instanceMatrix, im.instanceColor]) q.setUsage(THREE.DynamicDrawUsage); mats.add(s.material);
+        im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !sh; im.castShadow = !!sh; im.count = 0; im.visible = false; im.name = 'batangas trees ' + (sh ? 'shadow' : lv); im.userData.poKameri = true; if (sh) im.userData.th = s.userData.th; root.add(im); return im; };
+      const bs = [e[0] || e[1], e[1] || e[0]].map(([m]) => m.userData.tb.boundingSphere);
+      Q.push({ src, one, lv: one ? [pool(0)] : [pool(0), pool(1)], sh: pool(1, true), cy: bs[0].center.y, r: Math.max(bs[0].radius, bs[1].radius) + 0.05 }); } });
+    if (!Q.length) return;
+    for (const m of mats) { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.uBtC = uC;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 btLv; uniform vec2 uBtC; varying float vBtF;').replace('#include <project_vertex>', BT_FADE.v + '\n#include <project_vertex>');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBtF;').replace('#include <color_fragment>', BT_FADE.f + '\n#include <color_fragment>'); };
+      m.customProgramCacheKey = function () { return key.call(this) + '|btLv'; }; m.needsUpdate = true; }
+    // (the lists hold for a camera up to MOVE m and TURN on from where they were made: PAD and the turn's share of the distance are added to every tree's reach)
+    const MOVE = 3, TURN = 0.05, PAD = MOVE + 1, fr = new THREE.Frustum(), M4 = new THREE.Matrix4(), S = new THREE.Vector3(), c0 = new THREE.Vector3(1e9, 0, 0), t0 = new THREE.Vector3(1e9, 0, 0), d0 = new THREE.Vector3(), d = new THREE.Vector3(), D = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), last = []; let sun = null, tied = false;
+    const put = (im, e, i, x, z, c) => { const n = im.count++, a = im.instanceMatrix.array, w = n * 16, C = im.instanceColor.array; for (let q = 0; q < 16; q++) a[w + q] = e[i * 16 + q]; a[w + 12] += x; a[w + 14] += z; for (let q = 0; q < 3; q++) C[n * 3 + q] = c[i * 3 + q]; };
+    function fill(cam) {
+      fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z, T = sun && sun.target.position, sc = sun && sun.shadow.camera;
+      if (sun) { D.subVectors(sun.position, T).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); } const sl = P.map((p) => -p.normal.dot(D)), tx = sun ? T.dot(X) : 0, ty = sun ? T.dot(Y) : 0;   // (sl: how fast a shadow nears each plane on its way down from the sun)
+      const wide = sun ? Math.max(-sc.left, sc.right, -sc.bottom, sc.top) : 0;
+      for (const q of Q) { for (const im of [...q.lv, q.sh]) im.count = 0;
+        for (const m of q.src) { if (!m.visible && !m.userData.ov) continue; const b = m.geometry.boundingSphere, ox = m.position.x, oz = m.position.z; S.copy(b.center).add(m.position);
+          const pc = b.radius + PAD + (Math.hypot(S.x - px, S.y - py, S.z - pz) + b.radius) * TURN; let see = true; for (const p of P) if (p.distanceToPoint(S) < -pc) { see = false; break; }
+          const box = sun && Math.abs(S.dot(X) - tx) < wide + b.radius + PAD && Math.abs(S.dot(Y) - ty) < wide + b.radius + PAD; if (!see && !box) continue; const e = m.instanceMatrix.array, c = m.instanceColor.array;
+          for (let i = 0, a = 0; i < m.count; i++, a += 16) {
+            const sy = e[a + 5], w = Math.max(sy, Math.hypot(e[a], e[a + 2])), x = e[a + 12] + ox, z = e[a + 14] + oz, y = e[a + 13] + q.cy * sy, dh = Math.hypot(x - px, z - pz), pad = q.r * w + PAD + dh * TURN;
+            if (see) { let v = true; for (const p of P) if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -pad) { v = false; break; }
+              if (v) { if (q.one || dh < BT_LV[0][3] + MOVE) put(q.lv[0], e, i, ox, oz, c); if (!q.one && dh > BT_LV[1][0] - MOVE) put(q.lv[1], e, i, ox, oz, c); } }
+            if (box) { const u = x * X.x + y * X.y + z * X.z - tx, v = x * Y.x + y * Y.y + z * Y.z - ty; if (u < sc.left - pad || u > sc.right + pad || v < sc.bottom - pad || v > sc.top + pad) continue;
+              const far = (sy + 25) / Math.max(D.y, 0.2); let s = true; for (let k = 0; k < 6; k++) { const p = P[k]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant + Math.max(0, sl[k]) * far < -pad) { s = false; break; } }
+              if (s) put(q.sh, e, i, ox, oz, c); } } }
+        for (const im of [...q.lv, q.sh]) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
+    }
+    const prev = o.dyn.afterCam;
+    o.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
+      if (!tied) { tied = true; for (const q of Q) (o.shadowLo || (o.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]); sun = btSun(root); }
+      cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); uC.value.set(cam.position.x, cam.position.z); cam.getWorldDirection(d); let n = 0, ch = false; const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; };
+      is(cam.projectionMatrix.elements[0]); is(cam.projectionMatrix.elements[5]); if (sun) { const s = sun.shadow.camera; for (const v of [s.left, s.right, s.top, s.bottom]) is(Math.round(v / 2)); is(sun.castShadow); }
+      for (const q of Q) for (const m of q.src) { is(m.visible || !!m.userData.ov); is(m.instanceColor.version); }
+      if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
+      c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
+  }
+  function btPogled(o) {
+    const root = o.root, R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1;
+    const past = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < -1; };   // (all of the box outside)
+    function take(m) {
+      if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const g = m.geometry, P = g && g.attributes.position; if (!P || !P.array || P.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || P.usage !== THREE.StaticDrawUsage || g.drawRange.count !== Infinity || g.drawRange.start || m.onBeforeRender !== NOP || !m.frustumCulled || Array.isArray(m.material) || m.layers.mask !== 1 || (o.fogOut && o.fogOut.has && o.fogOut.has(m)) || (Array.isArray(o.fogOut) && o.fogOut.includes(m))) return;
+      const I = g.index, n = I ? I.count : P.count, gr = m.userData.btRuns; if (n < 900 && !gr) return; m.updateWorldMatrix(true, false); const B = [], v = new THREE.Vector3(); let off = null;
+      if (gr) { off = gr.map((r) => r.s); off.push(n); for (const r of gr) B.push(r.b.clone().applyMatrix4(m.matrixWorld).expandByScalar(0.6)); }
+      else for (let t = 0; t < n; t += W) { const b = new THREE.Box3(); for (let i = t; i < Math.min(n, t + W); i++) b.expandByPoint(v.fromBufferAttribute(P, I ? I.array[i] : i).applyMatrix4(m.matrixWorld)); B.push(b.expandByScalar(0.6)); }
+      const q = { m, g, b: B, n, off, ver: P.version, st: 0, len: Infinity, s0: 0, s1: Infinity }; R.push(q); m.onBeforeRender = () => { if (m.geometry === g) g.setDrawRange(q.st, q.len); }; m.onAfterRender = () => { if (m.castShadow) g.setDrawRange(q.s0, q.s1); };
+    }
+    const run = (q, see) => { const B = q.b, at = (k) => q.off ? q.off[k] : Math.min(q.n, k * W); let i = 0, j = B.length - 1; while (i <= j && !see(B[i])) i++; if (i > j) return [0, 0]; while (!see(B[j])) j--; return [at(i), at(j + 1) - at(i)]; };
+    const inS = (b) => { if (!S.intersectsBox(b)) return false; for (const p of pl) if (past(b, p)) return false; return true; }, inF = (b) => F.intersectsBox(b);
+    const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
+    h.update = (cam) => {
+      if (kids !== root.children.length) { kids = root.children.length; root.traverse(take); }
+      if (!sun) sun = btSun(root); const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], near = (b) => { const dx = Math.max(b.min.x - x, 0, x - b.max.x), dy = Math.max(b.min.y - y, 0, y - b.max.y), dz = Math.max(b.min.z - z, 0, z - b.max.z); return dx * dx + dy * dy + dz * dz < BT_GR * BT_GR && F.intersectsBox(b); };
+      F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pl.length = 0; const sh = !!(sun && sun.castShadow);
+      if (sh) { sun.shadow.updateMatrices(sun); S.copy(sun.shadow.getFrustum()); d.subVectors(sun.target.position, sun.position); for (const p of F.planes) if (p.normal.dot(d) <= 0) pl.push(p); }
+      for (const q of R) { const m = q.m; if (m.geometry !== q.g || q.g.attributes.position.version !== q.ver) { q.st = q.s0 = 0; q.len = q.s1 = Infinity; q.g.setDrawRange(0, Infinity); m.layers.mask = 1; continue; }
+        [q.st, q.len] = run(q, q.off ? near : inF); if (m.castShadow) { [q.s0, q.s1] = sh ? run(q, inS) : [0, 0]; q.g.setDrawRange(q.s0, q.s1); } m.layers.mask = q.len || (m.castShadow && q.s1) ? 1 : 0; }
+    };
+    root.add(h); root.children.unshift(root.children.pop());
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
@@ -900,5 +1020,5 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
       } },
   });
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); return o; };   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
 })();
