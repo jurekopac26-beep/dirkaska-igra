@@ -2,10 +2,10 @@
 // them, a phone's or a computer's (on a wide one it used to stand in a column 560 px wide), the buttons and the parts' panel over it, the car in
 // the part of the picture they leave free.
 //  1. Three phones, a tablet and two computers; closed, the menu of the parts open, a part open, each step of the guide, a vehicle for rent and a
-//     truck: the picture is the whole window, nothing scrolls, the whole car is in it and nothing lies on it; beside the open parts it is hardly smaller.
+//     truck: the picture is the whole window, nothing scrolls, the whole car is in it and nothing lies on it; beside the open parts it is just as big, in the same place.
 //  2. On a computer the panel can be seen through, the MOCKUP's row covers no more of the picture than it did over the column, and the guide's
 //     bubble stands by what it speaks of.
-//  3. Read off the picture itself: the car, its shadow and its reflection go aside together, as far as its box does, and what a ray hits is what
+//  3. Read off the picture itself: the car, its shadow and its reflection stay where they are with the menu open (K1388: no tap moves the camera), and what a ray hits is what
 //     the picture shows there.
 //  4. With a part open a click of a mouse or a tap of a finger on another part opens that one, from every view.
 //  5. As sharp as the screen, up to two points a pixel; a big one no more than 4.2 million points in all, but never fewer than the window's own.
@@ -60,18 +60,18 @@ async function layout({ page, size }, SIZES, big) {
     const R = await page.evaluate(async () => { const K = GarageKlik, o = {}; o.closed = __see(); o.demo = __box('#g-demo');
       K.M.meni(); await __still(); o.menu = __see(); const L = document.querySelector('#g-klik .gk-list'); o.back = getComputedStyle(L).backgroundColor;
       K.back(); K.back(); K.open('platisca'); await __still(); o.part = __see(); K.back(); K.back(); await __still();
-      for (let i = 0; i < 3; i++) { __garage.guide(i); await __adv(0.25); const s = o['guide ' + (i + 1)] = __see(), b = __box('#g-guide .bub'); s.bub = b.map(Math.round); s.in = b[0] >= 0 && b[1] >= 0 && b[2] <= innerWidth && b[3] <= innerHeight;
+      for (let i = 0; i < 4; i++) { __garage.guide(i); await __adv(0.25); const s = o['guide ' + (i + 1)] = __see(), b = __box('#g-guide .bub'); s.bub = b.map(Math.round); s.in = b[0] >= 0 && b[1] >= 0 && b[2] <= innerWidth && b[3] <= innerHeight;
         const g = [...document.querySelectorAll('#g-guide .ring')].map(__box), q = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...g.map(r => r[k])));   // (two arrows at once: the space from one to the other)
         s.far = Math.round(Math.hypot(Math.max(0, q[0] - b[2], b[0] - q[2]), Math.max(0, q[1] - b[3], b[1] - q[3]))); }
       __garage.guide(9); await __adv(0.25); return o; });
-    const S = ['closed', 'menu', 'part', 'guide 1', 'guide 2', 'guide 3'], bad = S.filter(k => !good(R[k]) || (R[k].bub && !R[k].in)); own[name] = R.closed;
+    const S = ['closed', 'menu', 'part', 'guide 1', 'guide 2', 'guide 3', 'guide 4'], bad = S.filter(k => !good(R[k]) || (R[k].bub && !R[k].in)); own[name] = R.closed;
     T.check(`${name}: the room is the whole window, closed, with the menu or a part open and in the guide; the whole car in it, nothing on it`, !bad.length, J(bad.length ? Object.fromEntries(bad.map(k => [k, R[k]])) : { closed: R.closed.car, menu: R.menu.car, part: R.part.car }));
     const k = wide(R.menu) / wide(R.closed), n = wide(R.closed) / w;
-    T.check(`${name}: a big car, ${w < 1100 ? 'not much' : 'no'} smaller beside the open menu`, n > 0.4 && k > (w < 1100 ? 0.7 : 0.95), J({ ofWindow: +n.toFixed(2), besideMenu: +k.toFixed(2) }));
+    T.check(`${name}: a car as big as the one distance for every vehicle lets it be, the same beside the open menu, in the same place`, n > (w < 1000 ? 0.17 : 0.26) && Math.abs(k - 1) < 0.005 && R.menu.car.every((x, i) => Math.abs(x - R.closed.car[i]) < 1.5), J({ ofWindow: +n.toFixed(2), besideMenu: +k.toFixed(3) }));
     if (!big) continue;
     const a = +(R.back.match(/^rgba\(.*,\s*([\d.]+)\)$/) || [0, 1])[1];
-    T.check(`${name}: the panel can be seen through, the MOCKUP's row is no bigger than it was, the bubble stands by its ring`, a > 0.5 && a < 0.95 && R.demo[2] - R.demo[0] <= 560.5 && R.demo[3] - R.demo[1] <= 52 && [1, 2, 3].every(i => R['guide ' + i].far <= 20),
-      J({ panel: R.back, row: R.demo.map(Math.round), far: [1, 2, 3].map(i => R['guide ' + i].far) })); }
+    T.check(`${name}: the panel can be seen through, the MOCKUP's row is no bigger than it was, the bubble stands by its ring`, a > 0.5 && a < 0.95 && R.demo[2] - R.demo[0] <= 560.5 && R.demo[3] - R.demo[1] <= 52 && [1, 2, 3, 4].every(i => R['guide ' + i].far <= 20),
+      J({ panel: R.back, row: R.demo.map(Math.round), far: [1, 2, 3, 4].map(i => R['guide ' + i].far) })); }
   // (one for rent, then a truck, the biggest thing there is: closed, and the truck with its menu too)
   for (const kind of ['rent', TRUCK]) { const id = await page.evaluate(async (k) => { const id = k === 'rent' ? __garage.cabinet()[1] : k; if (id) await __go(id); if (id && k !== 'rent') { __garage.S.cars[id].own = true; __garage.render(); await __still(); } return id; }, kind), bad = {}, sizes = {};
     for (const [w, h] of SIZES) { await size(w, h); const R = await page.evaluate(async (menu) => { const o = { closed: __see() }; if (menu) { GarageKlik.M.meni(); await __still(); o.menu = __see(); GarageKlik.back(); GarageKlik.back(); await __still(); } return o; }, kind !== 'rent');
@@ -132,13 +132,15 @@ let click = null;
       for (let i = 0; i < W * H; i++) { const j = i * 4, d = Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2]); m[(H - 1 - (i / W | 0)) * W + i % W] = d > 24 ? 2 : d > 2 ? 1 : 0; } return m; };
     // (the rays against it, in the upper part of the car, where there is neither shadow nor reflection: where a ray hits, the picture has changed,
     // if only a little (dark glass before a dark wall); where it has changed much, a ray hits. A point counts where that is so 4 px round it too)
+    // (a small part, a lamp, the exhaust, the tank's cap, is the finger's within 20 px of it (spotAt, js/garage3d.js): there the car is to be seen that near)
+    const by = (m, X, Y) => { for (let i = -20; i <= 20; i += 2) for (let j = -20; j <= 20; j += 2) if (i * i + j * j <= 400 && m[(Y + j) * W + X + i]) return true; return false; };
     const rays = (m, b) => { let car = 0, out = 0; const bad = []; for (let y = b[1] - 12; y < b[1] + (b[3] - b[1]) * 0.5; y += 7) for (let x = b[0] - 12; x < b[2] + 12; x += 7) { const X = Math.round(x), Y = Math.round(y); let lo = 2, hi = 0; for (let i = -4; i <= 4; i += 2) for (let j = -4; j <= 4; j += 2) { const v = m[(Y + j) * W + X + i]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
-        const h = G.pick(X + 0.5, Y + 0.5), on = !!h && h.kind === 'car'; if (on) car++; else out++; if (on ? !hi : lo === 2) bad.push([X, Y, lo, hi]); } return { car, out, bad: bad.length, some: bad.slice(0, 6) }; };
+        const h = G.pick(X + 0.5, Y + 0.5), on = !!h && h.kind === 'car'; if (on) car++; else out++; if (on ? !hi && !(h.el && by(m, X, Y)) : lo === 2) bad.push([X, Y, lo, hi]); } return { car, out, bad: bad.length, some: bad.slice(0, 6) }; };
     const b0 = __car(), m0 = mask(), r0 = rays(m0, b0); GarageKlik.M.meni(); await __still(); const b1 = __car(), m1 = mask(), r1 = rays(m1, b1);
     const dx = Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), dy = Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2), I = { all: [0, 0], under: [0, 0] };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const p = m0[y * W + x] >> 1, q = m1[Y * W + X] >> 1; for (const k in I) if (k === 'all' || y > b0[3]) { I[k][0] += p & q; I[k][1] += p | q; } }
     GarageKlik.back(); GarageKlik.back(); await __still(); return { W, H, dx, dy, r0, r1, all: [I.all[1], +(I.all[0] / I.all[1]).toFixed(3)], under: [I.under[1], +(I.under[0] / I.under[1]).toFixed(3)] }; });
-  T.check('1280×800: with the menu open the car, its shadow and its reflection stand aside together', R.dx < -100 && Math.abs(R.dy) < 12 && R.all[0] > 50000 && R.all[1] > 0.95 && R.under[0] > 1500 && R.under[1] > 0.85, J(R));
+  T.check('1280×800: with the menu open the car, its shadow and its reflection stay where they were', R.dx === 0 && R.dy === 0 && R.all[0] > 30000 && R.all[1] > 0.95 && R.under[0] > 1500 && R.under[1] > 0.85, J(R));
   T.check('1280×800: what a ray hits is what the picture shows, closed and with the menu open', [R.r0, R.r1].every(r => r.car > 200 && r.out > 200 && r.bad <= 0.02 * r.car), J([R.r0, R.r1]));
 
   // 6. Upright: the column of before; turned with a part open.

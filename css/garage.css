@@ -438,7 +438,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-l="2"] .gk-list { position: relative; max-height: var(--m); background: rgba(14, 17, 24, .8); }
 #g-klik[data-l="2"] .gk-sk { grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); }
 #g-klik[data-l="2"] .gk-moz { min-height: 100px; }
-@media (max-width: 913px) { #g-klik[data-l="2"] .gk-sk { display: flex; } }   /* (sedem skupin vedno v eni vrsti) */
+@media (max-width: 913px) { #g-klik[data-l="2"] .gk-sk { display: flex; gap: 2px; } #g-klik[data-l="2"] .gk-sk button { padding: 0 1px; } }   /* (sedem skupin vedno v eni vrsti, cele tudi s širšo pisavo) */
 #g-klik[data-v] .gk-cip { flex-wrap: nowrap; }   /* (prenizko okno, vrste() v js/garage-klik.js: deli, pri 2 še dodatki, so v eni vrstici, ki se pomika vstran) */
 /* (ležeče: vrstica stoji ob naslovu, pri odprtem meniju nad njim, da ploščicam ostanejo slike) */
 #g-klik[data-l="1"] .gk-list { position: relative; }
@@ -458,7 +458,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik[data-n="ob"]:not([data-v="2"]) .gk-vec { flex-wrap: wrap; overflow: visible; gap: 10px 14px; -webkit-mask-image: none; mask-image: none; } #g-klik[data-n="ob"]:not([data-v="2"]) .gk-vec > div { flex: 0 1 auto; flex-wrap: wrap; }
 /* ozek zaslon: ožji gumb za meni; namig na ležečem je brez slike prsta, na najožjem (tam bi stal na številkah) ga ni */
 @media (max-width: 401px) { #g-klik .gk-vr { grid-template-columns: minmax(0, 1fr) 132px; } }
-@media (max-width: 345px), (orientation: landscape) and (max-width: 700px) { #g-klik .gk-vr, #g-klik[data-l="1"] .gk-vr { grid-template-columns: minmax(0, 1fr) 108px; gap: 8px; } #g-klik .gk-tog { gap: 5px; font-size: 13px; } }
+@media (max-width: 345px), (orientation: landscape) and (max-width: 700px) { #g-klik .gk-vr, #g-klik[data-l="1"] .gk-vr { grid-template-columns: minmax(0, 1fr) 108px; gap: 8px; } #g-klik .gk-tog { gap: 4px; font-size: 12.5px; } #g-klik .gk-tog svg { width: 18px; height: 18px; } }
 @media (orientation: landscape) and (max-width: 700px) { #g-klik[data-l="1"] .gk-nam { justify-self: end; padding: 0 8px; } #g-klik[data-l="1"] .gk-nam svg { display: none; } #g-klik[data-l="1"] .gk-tog { grid-column: 2; } }
 @media (orientation: landscape) and (max-width: 630px) { #g-klik[data-l="1"] .gk-nam { display: none; } #g-klik[data-l="1"] .gk-gl, #g-klik[data-l="1"] .gk-gl small { font-size: 12.5px; } #g-klik[data-l="1"] .gk-gl { padding: 0 6px; } }
 @media (hover: hover) { #g-klik button:not(:disabled):hover { filter: brightness(1.12); } }

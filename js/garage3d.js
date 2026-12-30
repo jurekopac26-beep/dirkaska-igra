@@ -4442,11 +4442,11 @@ const Garage3D = (function () {
     for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, q.k, q.d), x = q.x + u * c + v * s, z = q.z - u * s + v * c, it = F.items[i]; m.makeScale(q.k, 1, q.k).setPosition(x, 0, z); for (const o of F.m) o.setMatrixAt(i, m);
       for (let j = 0; j < it.P.length; j += 3) { it.P[j] = F.P[j] * q.k + x; it.P[j + 1] = F.P[j + 1]; it.P[j + 2] = F.P[j + 2] * q.k + z; } const w = 0.211 * q.k; it.box.min.set(x - w, 0, z - w); it.box.max.set(x + w, 0.03, z + w); }
     for (const o of F.m) o.instanceMatrix.needsUpdate = true; }
-  // (their size by the camera at home: as in the regal's garage (1), larger up to 44 px wide; where the picture is low nearer the car, smaller only if that is not enough)
+  // (their size by the camera at home: as in the regal's garage (1), larger up to 44 px wide; where the picture is low nearer the car, smaller only if that is not enough; under 34 px wide they go lower, where the panel of a chosen part covers them, whole with the menu shut)
   function wellsFit(s) { const F = WELLS, R = REST; if (!F.on || !R.goal || !cur) return; const h = R.home, b = restFit(Object.assign({}, R.goal, { yaw: h.yaw, pitch: h.pitch, fov: h.fov })), t = R.goal.tla || [4, 0, W - 4, H], a = W / H, f = H / 2 / (Math.tan(h.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), cp = Math.cos(b.pitch), sp = Math.sin(b.pitch);
     const px = (u, v) => { const m = f / Math.max(0.5, b.dist - v * cp + b.ty * sp); return [W / 2 - b.ox + u * m, H / 2 - b.oy + (b.ty * cp + v * sp) * m]; };
-    let d = 0; const fits = (k) => { for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, k, d), w = 0.211 * k; if (px(u - w, v)[0] < t[0] || px(u + w, v)[0] > t[2] || px(u, v + w)[1] > t[3]) return false; } return true; }, wide = (k) => { const [u, v] = wellUV(3, k, d); return px(u + 0.211 * k, v)[0] - px(u - 0.211 * k, v)[0]; };
-    let k = 1; while (d < 0.6 && !fits(1)) d += 0.04; if (fits(1)) while (wide(k) < 44 && k < 3 && fits(k + 0.04)) k += 0.04; else while (k > 0.6 && !fits(k)) k -= 0.04;
+    let d = 0, y = t[3], k = 1; const fits = (k) => { for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, k, d), w = 0.211 * k; if (px(u - 1.25 * w, v + w)[0] < t[0] || px(u + 1.25 * w, v + w)[0] > t[2] || px(u, v + w)[1] > y) return false; } return true; }, wide = (k) => { const [u, v] = wellUV(3, k, d); return px(u + 0.211 * k, v)[0] - px(u - 0.211 * k, v)[0]; };
+    for (const e of t.slice(3)) { y = e; d = 0; k = 1; while (d < 0.6 && !fits(1)) d += 0.04; if (fits(1)) while (wide(k) < 44 && k < 3 && fits(k + 0.04)) k += 0.04; else while (k > 0.6 && !fits(k)) k -= 0.04; if (wide(k) >= 34) break; }
     const q = { k, d, x: b.tx, z: b.tz }, o = F.b; if (Math.abs(q.k - o.k) + Math.abs(d - o.d) + Math.abs(q.x - o.x) + Math.abs(q.z - o.z) < 1e-4) { F.t = 1; return; } if (!s) { F.t = 1; wellsAt(q); } else { F.a = Object.assign({}, o); F.q = q; F.s = s; F.t = 0; } }
   function wellsStep(dt) { const F = WELLS; if (!F.on || F.t >= 1) return; F.t = Math.min(1, F.t + dt / F.s); const e = F.t * F.t * (3 - 2 * F.t), m = (n) => F.a[n] + (F.q[n] - F.a[n]) * e; wellsAt({ k: m('k'), d: m('d'), x: m('x'), z: m('z') }); }
   function buildFront() { if (!FRONT.on) return buildWells();   // (odlocitve 29. 12.: the garage without the regal and the chest: a part is chosen by a tap on the car, js/garage-klik.js)
@@ -5036,30 +5036,35 @@ const Garage3D = (function () {
   // no tap, menu, show (painting, fitting, service) and no other car does; the shows run as long as before, their camera (rig) is not used
   const REST = { home: { yaw: 0.12, pitch: 0.2, fov: 52 }, free: null, rect: null, goal: null, v: {}, tw: null }, REST_K = ['yaw', 'pitch', 'fov', 'dist', 'tx', 'ty', 'tz', 'ox', 'oy'];
   const _eo = new V3(), _eb = new THREE.Box3();
-// (the room every car stands in, the same for all, so that another car leaves the camera where it is: as long, wide and high as the largest of them)
-  const RBOX = { x: 0.41, hx: 3.17, hz: 1.6, top: 3.28 };
-  function restBox() { _eb.min.set(TTD.x + RBOX.x - RBOX.hx, 0, TTD.z - RBOX.hz); _eb.max.set(TTD.x + RBOX.x + RBOX.hx, RBOX.top, TTD.z + RBOX.hz); return _eb; }
+  function restBox() { const t = tt.position, g = cur ? cur.rbox || bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
+    _eb.min.set(t.x + g.x0, 0, t.z - g.hw); _eb.max.set(t.x + g.x1, y + g.top, t.z + g.hw); return _eb; }
+  // (the room every car stands in, the same for all, so that another car leaves the camera where it is: as long, wide and high as the largest of them)
+  // (car: the height most of them stay under; top: the highest of the trucks', whose roof goes up into the room over it; lx, lz: a car, whole beside the open menu too, which a long truck may reach under)
+  const RBOX = { x: 0.41, hx: 3.17, hz: 1.6, car: 1.6, top: 3.28, lx: 2.45, lz: 1.05 };
   // (K1388, 30. 12.: ONE distance and ONE centre of turning, the middle of the box: the finger turns the camera, never brings it nearer.
   // restSpan: how far the box reaches from the middle of the view at the distance d (px: to a side, up, down), the most of a whole turn; restDist: the
   // smallest distance at which that fits every rectangle w x h in S (the room with the menu shut, a part chosen, its choices open), the camera as low as at home; a part looked at from higher up is looked at from as high
   // as the car stays whole from there (restFit). The box is as long to the front as to the back, so a quarter of the turn is enough. Kept by
   // what it is made of: a turning finger costs nothing)
-  function restSpan(hx, hy, hz, p, f, d) { const cp = Math.cos(p), sp = Math.sin(p); let sx = 0, up = 0, dn = 0;
+  function restSpan(hx, y0, y1, hz, p, f, d) { const cp = Math.cos(p), sp = Math.sin(p); let sx = 0, up = 0, dn = 0;
     for (let i = 0; i <= 12; i++) { const c = Math.cos(i * Math.PI / 24), s = Math.sin(i * Math.PI / 24);
-      for (let k = 0; k < 8; k++) { const x = k & 1 ? hx : -hx, y = k & 2 ? hy : -hy, z = k & 4 ? hz : -hz, r = x * s + z * c, m = f / Math.max(0.3, d - r * cp - y * sp), v = (y * cp - r * sp) * m; sx = Math.max(sx, Math.abs(x * c - z * s) * m); up = Math.max(up, v); dn = Math.max(dn, -v); } }
+      for (let k = 0; k < 8; k++) { const x = k & 1 ? hx : -hx, y = k & 2 ? y1 : y0, z = k & 4 ? hz : -hz, r = x * s + z * c, m = f / Math.max(0.3, d - r * cp - y * sp), v = (y * cp - r * sp) * m; sx = Math.max(sx, Math.abs(x * c - z * s) * m); up = Math.max(up, v); dn = Math.max(dn, -v); } }
     return [sx, up, dn]; }
   let _rd = { key: '', d: 0 };
-  function restDist(hx, hy, hz, f, S) { const key = [hx, hy, hz, f].concat(...S).map(x => x.toFixed(3)).join(); if (_rd.key === key) return _rd.d;
-    let a = Math.hypot(hx, hy, hz) + 0.3, b = 80; const fits = (d) => { const s = restSpan(hx, hy, hz, REST.home.pitch, f, d); return S.every(([w, h]) => 2 * s[0] <= w && s[1] + s[2] <= h); };
-    for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (fits(m)) b = m; else a = m; } _rd = { key, d: b }; return b; }
+  function restDist(hx, hy, hz, f, S, wide) { const key = [hx, hy, hz, f, wide].concat(...S).map(x => x.toFixed(3)).join(); if (_rd.key === key) return _rd.d;
+    const most = (S, x, z) => { let a = Math.hypot(x, hy, z) + 0.3, b = 80; const fits = (d) => { const s = restSpan(x, -hy, hy, z, REST.home.pitch, f, d); return S.every(([w, h]) => 2 * s[0] <= w && s[1] + s[2] <= h); };
+      for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (fits(m)) b = m; else a = m; } return b; };
+    const shut = most([[wide, S[0][1]]], hx, hz), d = Math.max(shut, Math.min(1.3 * shut, most(S, RBOX.lx, RBOX.lz))); _rd = { key, d }; return d; }   // (a low phone: the car not a dot for the sake of the room over the open menu)
   // (where the camera stands (yaw, pitch, fov as asked) for the car whole in the rectangle q [x0, y0, x1, y1] of the picture, whichever way it is
   // turned: the car in the middle of the view, the picture moved (ox, oy) to put it into its place, so the camera keeps its height with a menu open too)
   function restFit(v) {
-    const a = W / H, fr = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, fr.top + 10, 0.95 * W, fr.bottom - 10], b = restBox(), o = b.getCenter(_eo), hx = (b.max.x - b.min.x) / 2, hy = (b.max.y - b.min.y) / 2, hz = (b.max.z - b.min.z) / 2;
-    const f = H / 2 / (Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), wh = (r) => [Math.max(40, r[2] - r[0]), Math.max(40, r[3] - r[1])], [w, h] = wh(q), d = restDist(hx, hy, hz, f, [q].concat(v.rects || []).map(wh));
-    let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - o.y) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
-    let s = restSpan(hx, hy, hz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(hx, hy, hz, pitch, f, d); }
-    return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: o.x, ty: o.y, tz: o.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - (q[1] + q[3]) / 2 - (s[1] - s[2]) / 2 };
+    const a = W / H, fr = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, fr.top + 10, 0.95 * W, fr.bottom - 10], { hx, hz } = RBOX, hy = RBOX.car / 2, up = RBOX.top - hy, S = v.rects && v.rects.length ? v.rects : [q];
+    const f = H / 2 / (Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), wh = (r) => [Math.max(40, r[2] - r[0]), Math.max(40, r[3] - r[1])], [w, h] = wh(q), cx = (q[0] + q[2]) / 2, d = restDist(hx, hy, hz, f, S.concat([q]).map(wh), 2 * Math.max(40, Math.min(cx - 8, S[0][2] - cx)));
+    let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - hy) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
+    let s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); }
+    // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel)
+    s = restSpan(hx, -hy, hy, hz, pitch, f, d); const y = Math.min(Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[1] + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[3] - s[2]));
+    return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: TTD.x + RBOX.x, ty: hy, tz: TTD.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - y };
   }
   // (the room for the car in the picture (rect, rects, tla: js/garage-klik.js), new only with another screen: the camera stays turned as the player left it; s seconds, 0 at once)
   function restLook(v, s) { const R = REST, g = R.goal = Object.assign({}, R.home, v || {}, R.v.dist != null ? { yaw: R.v.yaw } : null), b = restFit(g);

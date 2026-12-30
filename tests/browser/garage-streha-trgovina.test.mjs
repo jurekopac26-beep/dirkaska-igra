@@ -28,7 +28,7 @@ try {
     .catch(e => [String(e)]);
   T.check('the shop sells streha and stresna_zajemalka: the names and the sixteen prices of js/data/deli.js', shop.length === 2 && shop.every(q => q === true), JSON.stringify(shop));
   const shot = async (n) => { if (SHOT) await page.screenshot({ path: SHOT + '/' + n + '.png' }); };
-  const settle = async (s) => { let t = 0; while (t < s) { t += 0.5; if (!await page.evaluate(() => { __garage.advance(0.5); return Garage3D.busy || Garage3D.swapping || Garage3D.moving; })) break; } await page.evaluate(() => __garage.advance(1)); return t; };
+  const settle = async (s) => { let t = 0; while (t < s) { t += 0.5; if (!await page.evaluate(() => { __garage.advance(0.5); return Garage3D.busy || Garage3D.swapping || Garage3D.moving; })) break; } await page.evaluate(() => { __garage.advance(1); const g = Garage3D.renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }); return t; };   // (the pixel read waits for the pictures of a show still queued: without it a slow machine's next click waited over 20 s for them)
   const press = (a) => page.click(`#g-klik [data-a="${a}"]`, { timeout: 20000 });   // (a real click: a tile "k:<n>", 0 as sold; "kupi" the big button; "zapri" the cross)
   // (the car: the user's own, money enough; where on the picture its roof answers for each of the two)
   const car = async (id) => { await page.evaluate((id) => { const g = __garage; GarageKlik.back(); g.pickCar(id); g.S.cars[id].own = true; g.S.cars[id].parts = {}; g.S.cars[id].have = {}; g.S.money = 50000; g.render(); }, id); await settle(20); };
