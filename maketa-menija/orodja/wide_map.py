@@ -32,6 +32,7 @@ RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8}   # (where t
 WATER_OUT = {'london', 'rio', 'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
 SEA_TEAL = {'rio'}   # (its sea plane is green-blue, not blue: found by that colour, single pixels left out)
 STRIP_M = {'london': 130, 'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130, 'monaco': 420}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
+RIVER_GAME = {'london': (120, 120, 95)}   # a brown tidal river: the land cover's blue would change colour where the island ends
 BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and the sea: the island goes on to the shore there, no rim cut; the painted sea flat, no seabed in its shading)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
 SEA_GAME = {'monaco'}   # (where the game's own sea is, its shore from OpenStreetMap, the painted land is sea too: the land cover's 10 m cells take a harbour's boats and piers for town)
@@ -128,6 +129,10 @@ def paint_land(F):
             _, (iy, ix) = ndimage.distance_transform_edt(den[..., 0] < 0.02, return_indices=True); fill = (num / np.maximum(den, 1e-3))[iy, ix]
             alb = alb.copy(); alb[fix] = fill[fix]
         h = np.where(fix | (h < 0), 0.0, h).astype(np.float32)
+    if F.tid in RIVER_GAME:   # the painted river in the game's own water colour, a little darker away from the banks as the other waters
+        wat = np.isin(lc, (0, 80)); k = ndimage.gaussian_filter(wat.astype(np.float32), 0.8)[..., None]
+        L = (alb @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]; ref = float(np.median(L[wat])) if wat.any() else 1.0
+        alb = (alb * (1 - k) + np.array(RIVER_GAME[F.tid], np.float32) * np.clip(L / ref, 0.85, 1.1) * k).astype(np.float32)
     if F.tid in SEA_GAME:
         wat = np.isin(lc, (0, 80)); fix = game_sea(F) & ~wat; near = ndimage.binary_dilation(fix, iterations=3); fix |= near & wat   # (and the painted foam round them)
         wf = (wat & ~fix).astype(np.float32); num = lowpass(alb * wf[..., None], 12); den = lowpass(wf, 12)[..., None]
