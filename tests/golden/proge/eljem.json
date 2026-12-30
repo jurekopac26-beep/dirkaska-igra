@@ -1,0 +1,178 @@
+{
+ "sim": {
+  "eljem/race/cs": {
+   "digest": "42cc73d63ae5a2425fb5f3e9",
+   "lead": 2655.1,
+   "car0": [
+    1037.98,
+    -2564.24
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/demo/cs": {
+   "digest": "d6bbe363195013ed77795071",
+   "lead": 2828,
+   "car0": [
+    1052.5,
+    -2826.14
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/upg/cs": {
+   "digest": "f7a4fc4e51cbdc426d9419fc",
+   "lead": 2882.3,
+   "car0": [
+    1057.55,
+    -2880.59
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/crash/cs": {
+   "digest": "b764f5853b48d61016a88d2f",
+   "lead": 2647.9,
+   "car0": [
+    1033.53,
+    -2474.13
+   ],
+   "cover": {
+    "dmg": 0.5,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/formula/cs": {
+   "digest": "fabc926dcf023d1cb6be953d",
+   "lead": 3515.3,
+   "car0": [
+    1072.03,
+    -3032.28
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/lm/cs": {
+   "digest": "7053513d648886b45598a5ed",
+   "lead": 3431.8,
+   "car0": [
+    1078.22,
+    -3098.62
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "eljem/car/cs": {
+   "digest": "eeb492a94ee4abf3b9fd9bf5",
+   "lead": 2632.2,
+   "car0": [
+    1028.69,
+    -2289.37
+   ],
+   "cover": {
+    "dmg": 0.31,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "eljem/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 90.31,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "0d8e36b14c9a975a5a22a8a9"
+  },
+  "eljem/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 101.01,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "b44698665655615dd454f6e5"
+  },
+  "eljem/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 72.73,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "5a11855f8e21b90efc2ab683"
+  },
+  "eljem/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 73.64,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "c4e17d322896622f95af26b0"
+  },
+  "eljem/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 90.41,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "999ac2276a196320c2d2e026"
+  }
+ },
+ "world": {
+  "eljem": {
+   "meshes": 761,
+   "verts": 772332,
+   "instances": 632,
+   "props": 0,
+   "crowd": 113,
+   "world": "9737af8e",
+   "propsHash": "811c9dc5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "db48b7e",
+    "crowd:MeshLambertMaterial": "33d68aba",
+    "flags:MeshLambertMaterial": "d7c6c94b",
+    "ao:MeshBasicMaterial": "c1f28db2",
+    "tyremarks:MeshBasicMaterial": "273c9a85",
+    "roadwear:MeshLambertMaterial": "8d0f16a",
+    "zivice2:MeshLambertMaterial": "4723c4e0",
+    "-:MeshBasicMaterial": "e942a26b",
+    "life:MeshLambertMaterial": "81e235fc",
+    "life:MeshBasicMaterial": "cbce228d"
+   }
+  }
+ }
+}
