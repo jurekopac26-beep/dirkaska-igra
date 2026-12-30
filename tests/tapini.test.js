@@ -50,6 +50,20 @@ check('track: no fall off the edge anywhere (no def.drops, no drop point: the gr
     for (let k = 0; k < 8 / DT; k++) { P.inThr = 0.6; P.inSteer = P.inBrk = 0; const n0 = P.offN || 0; r.step(DT); T.query(P.x, P.z, -1, q); far = Math.max(far, Math.abs(q.d)); hit = Math.max(hit, P.hitWall || 0); fall = fall || !!P.fall; if ((P.offN || 0) > n0) { if (back === 99) back = Math.abs(q.d); } }
     return { far, hit, fall, n: P.offN || 0, back };
   };
+  {   // a trunk straight ahead on the right, where no hill stands: with Realistična (the game's default) the car stops at it, with the old knocks it is only drawn
+    const seen = new Set(); let o = null; for (const L of T.ovr.values()) for (const x of L) seen.add(x);
+    for (const x of seen) { const q = T.query(x.x, x.z, -1, {}), s = q.s - T.startS; if (q.d > 8 && q.d < 10 && s > 200 && s < 900 && (!o || x.r > o.r)) o = { x: x.x, z: x.z, r: x.r, s }; }
+    const at = (cv) => {
+      C.setTest({ cv });
+      const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(M => M.id === 'cisterna'), assist: 0, phys: 'cs', seed: 11, difficulty: 1, tt: true }), P = r.player; r.start();
+      for (let k = 0; k < 5 / DT; k++) r.step(DT);
+      const i = T.idx(T.startS + o.s - 6), h = Math.atan2(o.z - T.pz[i], o.x - T.px[i]); P.place(T.px[i], T.pz[i], h); P.vx = Math.cos(h) * 12; P.vz = Math.sin(h) * 12;
+      let hit = 0; for (let k = 0; k < 1.2 / DT && !P.offN; k++) { P.inThr = P.inSteer = P.inBrk = 0; r.step(DT); hit = Math.max(hit, P.hitWall || 0); }
+      return hit;
+    };
+    const real = at(6), old = at(1); C.setTest({});
+    check('no barrier: a trunk stops the car with the knocks Realistična, none with the old ones', !!o && real > 5 && !old, `trunk r ${o && o.r} m, blow ${real.toFixed(1)} and ${old.toFixed(1)} m/s`);
+  }
   for (const phys of ['cs', 'nova']) {
     const L = off(phys, 80, -1, 60), R = off(phys, 700, 1, 60);
     check(`no barrier (${phys}): on the left the hill stops the tanker past the old line, it is not put back`, L.hit > 3 && L.far > 7 && L.far < 11 && !L.n && !L.fall, `${L.far.toFixed(1)} m from the middle, blow ${L.hit.toFixed(1)} m/s`);
