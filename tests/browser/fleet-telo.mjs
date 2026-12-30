@@ -14,7 +14,7 @@
 //    cockpit, a bed) from above and from behind, the front and the side at 55 degrees shows its lining, floor, bulkheads, never the
 //    background; the car's own colours: every vehicle in every player's and rival's colour, stripe on and off, no vertex but the glass
 //    within 0.06 of a glass colour (Render.kitGlassNear)
-//  - in a race (Bakreni gozd: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
+//  - in a race (Toskana: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
 //    meshes alone (the rest of the scene hidden, frustum culling and carCull off, one frame, every pass counted as perf.test.mjs does): the player
 //    <= 14, a rival <= 9 (a 6x6's two middle wheels, look.wheels.mid, more: 18 / 11, each a mesh as the four, the player's with its
 //    shadow); the four wheels exactly on the physics' hubs (the front ones at M.a, the rear at -M.b, at rw, at +-hw; the left
@@ -42,7 +42,7 @@
 //  - the retired model at index 5 (in no list: every check above skips it): still drawn when an old ghost or an old friend's car brings
 //    it, as its heir the LEV S (the showroom, a race, a wreck and a repair)
 // In parts (tests/lib/fleet-deli.js, DELI): the checks over the vehicles in each part over its own ones (every vehicle in exactly one part), what is
-// checked once (the caches, the colours, a field on fire, the police, the pieces' cap, the retired model: `DEL === n`) in one part each
+// checked once (the caches, the colours, a field on fire, the pieces' cap, the retired model: `DEL === n`) in one part each
 //   node tests/browser/fleet.test.mjs, fleet-2.test.mjs, fleet-3.test.mjs   (FLEET_ONLY=titan,mravlja: the per-vehicle checks of those only, all of them in fleet.test.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -205,9 +205,9 @@ try {
     T.check(`the car's own colours off the glass: every vehicle in the ${COL.n} colours (${COL.player} the player's, ${COL.ai} the rivals'), stripe on and off`, COL.player >= 8 && COL.ai >= 20 && !COL.bad.length, COL.bad.slice(0, 4).join(' | '));
   }
 
-  // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
+  // ---- 4. in a race on Toskana: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'toskana');
   const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat', 'mamut', 'nosorogmt', 'slonmt', 'hudournik', 'srsen']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers (hudournik and srsen too: single-seaters as formula, their wheels outside the body, no sections in look.body), the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
@@ -301,7 +301,7 @@ try {
   T.check('no colour that is not glass within 0.06 of a glass colour (the paint and the stripe aside)', R4.every(r => !r.near), R4.filter(r => r.near).slice(0, 3).map(r => `${r.id}: ${r.near} vertices, e.g. ${r.nearC.map(c => c.toFixed(3))}`).join(' | '));
   T.check('the start number lit on every K.number panel (as many bars as the car\'s number has)', R4.every(r => r.num !== false), lim(r => r.num === false) || R4.filter(r => r.num).map(r => r.id).join(', '));
 
-  // ---- 4b. the wreck (stage B2), each vehicle as the player on Bakreni gozd (the pit crew knows the car), paused and stepped: a part hanging
+  // ---- 4b. the wreck (stage B2), each vehicle as the player on Toskana (the pit crew knows the car), paused and stepped: a part hanging
   //          loose first (its zone at 65 % of its threshold: its ranges turned rigidly, the inner block drawn), the rear bumper and the
   //          front left wheel off alone (a tail lamp on the body stays lit; that corner down, nothing of the shell in the road), then
   //          Core.wreckCar, one step (the core throws the pieces), a frame: every lost part's ranges collapsed to one point, the whole buffer
@@ -431,7 +431,7 @@ try {
   T.check('the wheels off: hidden, a bare hub at each, the body down on its corners (by 0.6 rw, no point of its shell lower than 1 cm over the road; give or take 2 cm)', R5.every(r => !r.sag.wl || (r.sag.hidden === 4 && r.sag.hubs === 4 &&
     r.sag.corners.every(q => Math.abs(q - r.sag.want) <= 0.02) && r.sag.low >= 0.007)),
     R5.map(r => `${r.id} wl ${r.sag.wl} hidden ${r.sag.hidden} hubs ${r.sag.hubs} corners ${r.sag.corners.join(' ')} (want ${r.sag.want.toFixed(3)}, lowest ${r.sag.low == null ? '-' : r.sag.low.toFixed(3)})`).slice(0, 6).join(' | '));
-  T.check('60 frames on with the pit crew round the car (Bakreni gozd): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
+  T.check('60 frames on with the pit crew round the car (Toskana): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
     R5.map(r => `${r.id} crew ${r.crew}, shown ${r.shown}, bits ${r.burst} then ${r.after}`).slice(0, 6).join(', '));
   // (the refit does not mend the corners: the wheels it puts back still count as bent, paket-p P3, and hold the body level, down by at most 0.25 rw)
   const refitOk = (r) => !r.sag.wl || (r.refit.shown === 4 && !r.refit.hubs && r.refit.xz < 1e-9 && r.refit.tilt < 1e-4 && r.refit.drop <= 0.25 * r.refit.rw + 1e-6 && r.refit.drop <= r.refit.drop0 + 1e-3);
@@ -441,7 +441,7 @@ try {
   T.check('the wreck\'s materials keep their program keys (the body and its pieces \'dirtyCarCgXS\', a body\'s without a flank \'dirtyCarCgX\', any paint \'carCg\')', R5.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')), R5.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | ') || R5.map(r => r.id + ' ' + r.keys.join(',')).slice(0, 3).join(' | '));
 
   // ---- 4d. the wreck as a player sees it (stage B2: pictures at 844x390, the chase camera at zoom 1.2), each vehicle (the 11 too: the wreck
-  //          look is every vehicle's) as the player on Bakreni gozd, paused and stepped: the car whole, then Core.wreckCar and its fire
+  //          look is every vehicle's) as the player on Toskana, paused and stepped: the car whole, then Core.wreckCar and its fire
   //          burning (frames of 0.1 s drawn with their effects at a lower resolution: cheap). Only the cars, their pieces and the effects are
   //          drawn (the world hidden: the background the fog's flat colour, so what differs or darkens is the car's own). From the same
   //          camera (the chase camera's pose pinned) at least 35 % of the car's screen box (its body's box projected) looks different; its
@@ -548,36 +548,6 @@ try {
   T.check('the wreck\'s draw calls: the car and its pieces <= the car whole + 2 a piece + 1 a crack decal (+ what WRK allows a model whose doors stand open)', R6.every(r => r.wk.calls <= wMax(r)),
     R6.filter(r => r.wk.calls > wMax(r)).concat(R6.filter(wOpen), R6).slice(0, 5).map(r => `${r.id} ${r.wk.calls} <= ${r.intact.calls} + 2 x ${r.n} + ${r.cracks}${wOpen(r) ? ` + ${wOpen(r)} (${r.doors} doors open)` : ''}`).join(', '));
 
-  if (DEL === 2) {
-    // ---- 4c. the run from the police (Vršič, Policija): a patrol car wrecked: its pieces on the road drawn (syncDebris finds the patrol cars'
-    //          views), the car on fire, its light bar gone with its crushed roof (no blue flashes over a wreck); the patrol car gone: its view
-    //          freed but for what its pieces still use; its pieces gone too: freed then ----
-    const t6 = Date.now(), PO = await page.evaluate(async () => {
-      const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-        document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
-      await mode('police');
-      g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
-      g.pause(); const R = g.race, P = R.player;
-      for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
-      Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-      const pc = R.pol.cars[0], out = { cars: R.pol.cars.length };
-      if (pc) {
-        Core.wreckCar(pc); g.sim(1 / 120, true); pc.vx = pc.vz = 0; Render.frame(1 / 60, 1, P, 'chase', { noFx: true });   // (out of the chase, c.pol.mode 'out', and standing: only then on fire, render.js stood)
-        const mine = R.debris.filter(d => d.car === pc.id), drawn = mine.filter(d => d.mesh && d.mesh.isObject3D), freed = [], pv = Render.viewOf(pc);
-        Object.assign(out, { fire: !!(pv && pv.fire), mode: pc.pol.mode, v: +pc.speed.toFixed(2), bar: pv && pv.polBar ? pv.polBar.visible : null, roof: pv ? pv.roofStep : null });
-        for (const d of drawn) d.mesh.traverse(o => { if (o.geometry) o.geometry.addEventListener('dispose', () => freed.push('g')); if (o.material) o.material.addEventListener('dispose', () => freed.push('m')); });
-        R.pol.cars.splice(R.pol.cars.indexOf(pc), 1); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-        Object.assign(out, { lost: Object.keys(pc.lost).length, pieces: mine.length, drawn: drawn.length, gone: !Render.viewOf(pc), freedAtGone: freed.length });
-        for (const d of drawn) d.dead = true; Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-        out.freedAtDeath = freed.length - out.freedAtGone;
-      }
-      g.resume(); await mode('race');
-      return out;
-    });
-    console.log(`info the run from the police: ${((Date.now() - t6) / 1000).toFixed(0)} s`);
-    T.check('the run from the police: a wrecked patrol car\'s pieces drawn, the car on fire, its light bar gone; its view gone, what its pieces use kept; its pieces gone, freed',
-      PO.cars > 0 && PO.lost > 0 && PO.pieces === PO.lost && PO.drawn === PO.pieces && PO.fire && PO.bar === false && PO.gone && PO.freedAtGone === 0 && PO.freedAtDeath > 0, JSON.stringify(PO));
-  }
 
   // ---- 5. the field's cost on Jezero and the Nordschleife: the frame without the default field's rivals (perf.test.mjs's samples) plus
   //         the vehicle as the player and its field of rivals (all of them, as if all were in view), within the phone budget ----
@@ -585,7 +555,7 @@ try {
   // (the fill's cars of this part's big vehicles that another part checks: only their costs, for the big ones' fields)
   const polnila = [...new Set(models.flatMap(m => m.fill))].filter(id => !svoj.has(id));
   // (perf.json's budget is measured on the NIZKA tier (perf.test.mjs: detail 'low'), so the field's cost is too: both worlds are built
-  // again at it here (4c left Vršič built), and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
+  // again at it here, and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
   // its hull there, a piece of a wreck casts none, see Render's kitHullGeo): as the player, as a rival of its own field, a piece of its
   // wreck (Core.wreckCar: its pieces drawn alone over their count), as section 4 and 4d measure them)
   await page.evaluate(() => { window.__game.S.detail = 'low'; });

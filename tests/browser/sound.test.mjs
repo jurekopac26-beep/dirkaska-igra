@@ -2,7 +2,6 @@
 // (World.build: crowdPts, from the spectators and the grandstands); the crowd louder near them; in the tunnel under the hotel the engine
 // rings off its walls (a short reverb), outside it not. The engines: each car its own type (the rally car a turbo four with anti-lag: pops
 // and the blow-off off the throttle, a clack at each gear), the rivals' engines on the nearest cars with the Doppler shift, the formula a V10.
-// The police radio (Vršič, the run from the police): static under its lines only.
 // The fleet's sounds: every vehicle's engine preset (Core.SND_KINDS, Sfx.probe rendered offline: plausible and every two apart), what
 // breaks (a rival wrecked: clang, glass, a wheel, the crunch, the fire; a pile-up), a turbo's blow-off and anti-lag (only when the throttle
 // shuts), the gear changes (the clack, a blip on the way down) and the rivals' Doppler shift as the old voices', and what is made ahead in
@@ -191,23 +190,6 @@ try {
     T.check('a pile-up (six rivals wrecked at once): a sound at most twice in that frame, panels, glass, wheels and crunch all heard, at most 8 playing',
       most <= 2 && ['clang', 'glass', 'wheel', 'crunch'].every(heard) && R3.d1.live <= 8, `at ${R3.dist.join(', ')} m: ` + JSON.stringify(F) + ` live ${R3.d1.live}, merged +${R3.d1.merged - R3.d0.merged}, dropped +${R3.d1.dropped - R3.d0.dropped}`);
     T.check('the sounds made ahead (prep): all of it, in slices', R3.prep.left === 0 && R3.prep.slices >= 10, JSON.stringify(R3.prep));
-    // 8. the run from the police (Vršič, last: the race it starts is the police's, no rivals): the police radio's static under each line it says (the squelch opens, a bed of static, the roger
-    //    beep), quiet between the lines
-    await page.evaluate(() => { window.__game.S.mode = 'police'; });
-    await startTrack(page, 'vrsic');
-    // (the radio speaks once the race is on: first its intro, in the game's time; on a slow machine the new world's first frames take a while
-    // and the intro with them, so the race racing first, up to two minutes, then the radio's lines in real time)
-    await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 120000, polling: 200 }).catch(() => {});
-    const rad = await page.evaluate(async () => {
-      const g = window.__game, out = { on: [], off: [], caps: [] };
-      for (let k = 0; k < 150 && (out.on.length < 3 || out.off.length < 3); k++) {   // (real time: the radio speaks at its own pace)
-        await new Promise(r => setTimeout(r, 100)); const c = g.radio.cur, lv = Sfx.levels().radio;
-        if (c && /^(OKC|KG)/.test(c)) { out.on.push(+lv.toFixed(3)); out.caps.push(c); } else if (!c && !g.radio.cap) out.off.push(+lv.toFixed(3));
-      }
-      return out;
-    });
-    T.check('the police radio: static under a line it says, none between the lines', rad.on.length >= 3 && rad.on.filter(v => v > 0.012).length >= 2 && rad.off.length >= 1 && rad.off.some(v => v < 0.004),
-      JSON.stringify({ on: rad.on.slice(0, 8), off: rad.off.slice(0, 8), said: [...new Set(rad.caps)].slice(0, 2) }));
   }
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

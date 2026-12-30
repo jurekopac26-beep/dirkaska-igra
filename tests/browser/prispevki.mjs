@@ -3,7 +3,7 @@ import { serve, launch, openGame, startTrack } from './lib.mjs';
 const id = process.env.T || 'pikesg';
 const srv = await serve(); const browser = await launch();
 try {
-  const { page } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 }, { width: 844, height: 390 }, { seed: 12345 });
+  const { page } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, crV: 4 }, { width: 844, height: 390 }, { seed: 12345 });
   await page.evaluate(() => {
     const O = THREE.Object3D.prototype, add = O.add;
     O.add = function (...a) { const st = new Error().stack.split('\n'); let src = '?';

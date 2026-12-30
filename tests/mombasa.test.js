@@ -1,5 +1,5 @@
 // Mombasa: an open road in the city on the island (def.open, the four ways to drive it on one card as Chapman's Peak: the race, the time
-// trial, the duel in the traffic and the run from the police), on the left (def.leftHand): from the avenue in the town centre along the
+// trial, the race and the duel in the traffic), on the left (def.leftHand): from the avenue in the town centre along the
 // old town, under the west wall of the old fort and along the shore road above the Likoni channel: 3-4 km in the real scale (OSM,
 // Copernicus DEM), the fort by the road between a quarter and three quarters of the race (docs/proge/mombasa.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
@@ -20,7 +20,7 @@ const lang = require('./lib/lang-vir.js')();
 // 1. the track
 check('track: »Mombasa, Kenija« (English »Mombasa, Kenya«), its own world (theme mombasa), an open road on the left with four ways to drive it, 4 checkpoints',
   def.name === 'Mombasa, Kenija' && def.en && def.en.name === 'Mombasa, Kenya' && def.theme === 'mombasa' && def.open && def.leftHand &&
-  (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
+  (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
 check('track: 3.2-3.8 km of race in the real scale, on the island (the heights from ~5 to ~30 m)', T.raceLen > 3200 && T.raceLen < 3800 && Math.max(...T.hy) < 35 && Math.min(...T.hy) > 0,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
@@ -47,10 +47,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);
-  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
-  check('mode: the time trial (the player alone on the line), the race (13 cars on the grid), the run from the police (the police and the traffic on the road)',
-    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && !!pol.pol && !!pol.tf);
+  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({}));
+  tt.start(); race.start();
+  check('mode: the time trial (the player alone on the line) and the race (13 cars on the grid)',
+    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13);
   Math.random = orig;
 }
 
