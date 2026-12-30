@@ -66,3 +66,9 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - šotori na parkiriščih (`luCamps`) so beli, smetanasti, peščeni in bordo namesto pisanih; stebri mrežne ograje so mirnejši, mreža ostane zelena;
   - betonski zidovi in stene (`luFlat`) imajo stike vsakih 5 m in rahle prašne sledi od dežja;
   - osamljena kosa ograje in vrata na pesku pri 4900 m (OSM, brez zveze z drugimi ograjami) se ne rišeta več; izogibanje predmetov na tem mestu ostane, zato se drugo ne premakne.
+- **Krog 10 videza** (30. 12. 2026; samo slika, vožnja enaka; vse na oko, brez novega vira; `js/world-lusail.js`, barve rastja v `js/world-chase-bt16.js`, streha boksov v `ROOF_KIT` v `js/world-rbring.js`):
+  - tla (`luGround`): puščava brez valov, s širokimi svetlejšimi in temnejšimi lisami; zelenice manj žive, lažni obroč umetne trave okrog njih je skoraj izginil;
+  - dež: tla in pasovi ob cesti potemnijo in so rjavi (prej sivo zeleni in svetli), v kotanjah stoji voda;
+  - servisne ceste, izletne cone in zeleni pas: mirnejša zrna, ravnejši rob, obledela barva;
+  - grmički in kamenčki v barvi puščave namesto svetlo rumenih pik; krošnje akacij malo bolj sive (zelena mora ostati več kot 8 % nad rdečo, sicer jih `js/world.js` ne redči ob cesti);
+  - strehe: garaže imajo stike, svetlobnike in hladilne naprave, stavba za njimi venec, stike in naprave; nadstreški na parkiriščih stike in rob; stene manj prašne.
