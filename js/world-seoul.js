@@ -514,7 +514,7 @@
          blackened ones, in stretches of different ages; on it the parapet in separate pieces with a slit between them, three small dark
          loopholes in each, a pale granite coping of two low slopes. The blocks only on the face the driver comes towards ---- */
       // (the ages by the wall's own story: small rough stones, long squared blocks, big square ones; [how big against the texture's, tint])
-      const DOBA = [[0.72, [0.665, 0.655, 0.62]], [1, [0.7, 0.685, 0.64]], [1.35, [0.685, 0.68, 0.655]]], zidG = new Chunks(192, true), zMat = new THREE.MeshLambertMaterial({ map: ownTex(seZidTex()), vertexColors: true, side: THREE.DoubleSide }); mokro.push(zMat);
+      const DOBA = [[0.72, [0.665, 0.655, 0.62]], [1, [0.7, 0.685, 0.64]], [1.35, [0.685, 0.68, 0.655]]], zidG = new Chunks(192, true), zMat = new THREE.MeshLambertMaterial({ map: ownTex(seZidTex()), vertexColors: true, side: THREE.DoubleSide });   // (not among mokro: the pale granite barely darkens in the rain)
       const PAR = [0.585, 0.575, 0.54], KAPA = [0.64, 0.63, 0.6], LINA = [0.13, 0.12, 0.12];
       let blizu = false;   // (the piece lice was last asked about within 45 m of the road)
       const lice = (x, z, ang) => {   // +1 or -1: which long face of the piece the driver comes towards (the road 30 m before its nearest point); 0: too far to tell its blocks
