@@ -47,7 +47,12 @@
     } else {   // (14 faces)
       aPuff(b, 0, 0.58, 0, 0.36, 0.9, oak, R, 0.25, 0.6, 1.46, -0.4);
     }
-    return b.geometry();
+    // aRob: how near a flat layer's rim a vertex lies (the pines' layers look up all over, so their rim is not told by the normal: tMat)
+    const g = b.geometry(), p = g.attributes.position, c = g.attributes.color, rob = new Float32Array(p.count);
+    const PL = kind === 0 ? [[0.08, 0.6, -0.04, 0.24], [-0.08, 0.76, 0.05, 0.22], [-0.03, 0.88, 0, 0.17]] : kind === 3 ? [[0.04, 0.68, 0, 0.25], [-0.04, 0.85, 0, 0.19]] : [];
+    if (PL.length) for (let k = 0; k < p.count; k++) { if (c.getY(k) <= c.getX(k)) continue; const y = p.getY(k), l = PL.reduce((a, q) => Math.abs(q[1] - y) < Math.abs(a[1] - y) ? q : a); rob[k] = Math.min(1, Math.hypot(p.getX(k) - l[0], p.getZ(k) - l[2]) / l[3]); }
+    g.setAttribute('aRob', new THREE.BufferAttribute(rob, 1));
+    return g;
   }
   function seGroundTex() {   // the ground under the vertex colours (512 px = 14 m, tileable): a soft mottle, grit, and what lies on a wood's floor: tufts, needles, fallen leaves, pebbles; hardly a hue of its own (its mean: mehkeKrpe's TEXM)
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(7101), img = x.createImageData(S, S), d = img.data;
@@ -772,23 +777,26 @@
     const WIND = { value: 0 }; out.dyn.wind = WIND;   // the crowns sway a little, each tree in its own rhythm (the higher up, the more)
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND; sh.uniforms.uList = { value: listT };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec3 vLp, vLn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float aRob;\nvarying vec3 vLp, vLn;\nvarying float vRob;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
-        '#ifdef USE_INSTANCING\nvLp = mat3( instanceMatrix ) * position + fract( instanceMatrix[3].xyz * 0.37 ) * 9.0;\nvLn = abs( mat3( instanceMatrix ) * objectNormal );\n#else\nvLp = position; vLn = abs( objectNormal );\n#endif');
+        '#ifdef USE_INSTANCING\nvLp = mat3( instanceMatrix ) * position + fract( instanceMatrix[3].xyz * 0.37 ) * 9.0;\nvLn = abs( mat3( instanceMatrix ) * objectNormal );\n#else\nvLp = position; vLn = abs( objectNormal );\n#endif')
+        // vRob: 0 on the crown's outline as the camera sees it (its normal across the view; a pine's layer by its rim), 1 inside
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRob = aRob > 0.0 ? 0.1 + ( 1.0 - aRob ) * 1.4 : dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );');
       // the leaves: clumps with light tips and dark gaps, one look-up by the face's main direction (in metres on the tree, so that they do not swim in the wind); the bark (not green) is left as it is
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uList;\nvarying vec3 vLp, vLn;').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' +
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uList;\nvarying vec3 vLp, vLn;\nvarying float vRob;').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' +
         'vec2 lq = vLn.y > max( vLn.x, vLn.z ) ? vLp.xz : vLn.x > vLn.z ? vLp.zy : vLp.xy;\n' +
         // (WebGL 1 has the derivatives and the look-up at a given level only by extensions, asked for below; without them the plain look-up, its level off only on the few pixels where the direction changes)
         '#if __VERSION__ >= 300 || ( defined( GL_OES_standard_derivatives ) && defined( TEXTURE_LOD_EXT ) )\nvec3 lw = fwidth( vLp );\n' +
         'float ll = log2( max( max( lw.x, max( lw.y, lw.z ) ) * ' + (256 / LIST_M).toFixed(1) + ', 1.0 ) ), lk = texture2DLodEXT( uList, lq / ' + LIST_M.toFixed(1) + ', ll ).r;\n' +
         '#else\nfloat lk = texture2D( uList, lq / ' + LIST_M.toFixed(1) + ' ).r;\n#endif\n' +
-        'diffuseColor.rgb *= vColor.g > vColor.r * 1.04 ? 0.42 + lk * 1.16 : 1.0;\n}');
+        // (the outline in leaves, not in the crown's few straight edges: near it the dark gaps between the clumps are let through)
+        'if ( vColor.g > vColor.r * 0.92 ) {\nif ( vRob < ( 0.78 - lk ) * 0.9 ) discard;\ndiffuseColor.rgb *= 0.28 + lk * 1.44;\n}\n}');
     };
     tMat.extensions = { derivatives: true, shaderTextureLOD: true };
-    tMat.customProgramCacheKey = () => 'seTreeListje';
+    tMat.customProgramCacheKey = () => 'seTreeListje2';
     const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192)];
-    const TF = [new IChunks(seTreeGeo(3), tMat, 256), new IChunks(seTreeGeo(4), tMat, 256)];
+    const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 256)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.32, 0.32, 0, 0.29, 0.36];   // (each kind's crown radius in its width; no kind 2)
@@ -819,7 +827,7 @@
           const rd = nrDist(xx, zz); if (rd > 250) continue;
           const far = rd > 70, lahko = far || rd > 30 && !jasa(xx, zz, 13), h1 = crH(xx, zz, 81), cl = nrLC(xx, zz);
           const cb = cl === 1 ? canopy(xx, zz) : 0, cov = (cb & 7) / 7, ch = cb >> 3;
-          const p = cl === 1 ? (far ? 0.36 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
+          const p = cl === 1 ? (rd > 130 ? 0.18 : far ? 0.26 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           if (h1 >= p) continue;
           const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
           let capH = 99, capW = 99, low = false;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
@@ -827,13 +835,14 @@
           const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
           const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, tn = KROSNJA[pine ? 4 : crH(xx, zz, 88) < 0.42 ? 0 : 1 + Math.floor(crH(xx, zz, 89) * 2.999)], c = [cv * tn[0], cv * tn[1], cv * tn[2]];
           if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
-          if (pine) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(lahko ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (lahko ? 1.0 : 0.9)), c); }
-          else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(lahko ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2) * (low ? lerp(1.6, 1, sstep(8, 13, hgt)) : 1)), c); }
+          const sir = rd > 130 ? 1.4 : far ? 1.18 : 1;   // (beyond 70 m fewer and broader crowns, beyond 130 m half as many: as closed a wood, fewer vertices; a pine there a round crown in its own green; what they save pays for the shrubs)
+          if (pine && rd <= 130) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(lahko ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (lahko ? 1.0 : 0.9) * sir), c); }
+          else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(lahko ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2) * (low ? lerp(1.6, 1, sstep(8, 13, hgt)) : 1) * sir), c); }
         }
       }
     }
     for (const t of TK) t.addTo(root, true);
-    for (const t of TF) t.addTo(root, false);
+    TF[0].addTo(root, false);
 
     /* ---- OSM's other walls by the road (within 60 m): low stone walls, retaining walls, hedges, railings ---- */
     for (const [k, fl] of SD.walls) {
@@ -909,24 +918,9 @@
          and a dense low row of shrubs right behind the fence or the walkers' path. listje: how much of a wood stands behind the barrier, 0..1 ---- */
       const listje = [new Float32Array(N), new Float32Array(N)];
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const p = Pt(i, side * (bar(i, side) + 7), 0); listje[side > 0 ? 1 : 0][i] = nrLCf(p[0], p[2], 1) * (1 - nrLCf(p[0], p[2], 3)); }
-      const SUHA = [0.5, 0.445, 0.31], GRM = [[0.165, 0.25, 0.125], [0.2, 0.285, 0.135], [0.235, 0.3, 0.15], [0.18, 0.24, 0.14]]; const GRM2 = [...GRM, [0.29, 0.29, 0.16], [0.24, 0.23, 0.145]]; let nGrm = 0;   // (GRM2: the slopes' growth: also dry grass and brown brushwood)
-      // a shrub (9 faces, 8 vertices): five points at the ground, three round the top
-      const grm = (gv, x, z, r, h, rot, col) => {
-        const y = nrGround(x, z) - 0.08, P = [], C = [], lo = col.map(v => v * 0.5), I = gv.I;
-        for (let k = 0; k < 5; k++) { const a = rot + k / 5 * TAU, rr = r * (0.82 + 0.36 * crH(x + k, z, 412)); P.push([x + Math.cos(a) * rr, y + (k & 1 ? 0.12 * h : 0), z + Math.sin(a) * rr]); C.push(lo); }
-        for (let k = 0; k < 3; k++) { const a = rot + (k + 0.25) / 3 * TAU, rr = r * (0.42 + 0.22 * crH(x, z + k, 413)); P.push([x + Math.cos(a) * rr, y + h * (0.78 + 0.3 * crH(x - k, z, 414)), z + Math.sin(a) * rr]); C.push(col); }
-        const b0 = gv.row(P, C, P.map(uvG)), t0 = b0 + 5;
-        for (const [a, c, d] of [[0, 1, 0], [1, 2, 1], [2, 3, 1], [3, 4, 2], [4, 0, 2]]) I.push(b0 + a, t0 + d, b0 + c);
-        I.push(b0 + 1, t0, t0 + 1, b0 + 3, t0 + 1, t0 + 2, b0, t0 + 2, t0);
-        I.push(t0, t0 + 2, t0 + 1); nGrm++;
-      };
-      // the same further off (6 faces, 6 vertices): four points at the ground, a short ridge on top; what it saves pays for the growth nearer the road
-      const grmL = (gv, x, z, r, h, rot, col) => {
-        const y = nrGround(x, z) - 0.08, P = [], C = [], lo = col.map(v => v * 0.5), I = gv.I;
-        for (let k = 0; k < 4; k++) { const a = rot + (k + 0.5) / 4 * TAU, rr = r * (0.88 + 0.36 * crH(x + k, z, 412)); P.push([x + Math.cos(a) * rr, y, z + Math.sin(a) * rr]); C.push(lo); }
-        for (let k = 0; k < 2; k++) { const a = rot + k * Math.PI, rr = r * (0.36 + 0.2 * crH(x, z + k, 413)); P.push([x + Math.cos(a) * rr, y + h * (0.76 + 0.3 * crH(x - k, z, 414)), z + Math.sin(a) * rr]); C.push(col); }
-        const b = gv.row(P, C, P.map(uvG)); I.push(b, b + 5, b + 1, b, b + 4, b + 5, b + 1, b + 5, b + 2, b + 2, b + 5, b + 4, b + 2, b + 4, b + 3, b + 3, b + 4, b); nGrm++;
-      };
+      const SUHA = [0.5, 0.445, 0.31], GRM = [[0.165, 0.25, 0.125], [0.2, 0.285, 0.135], [0.235, 0.3, 0.15], [0.18, 0.24, 0.14]]; const GRM2 = [...GRM, [0.2, 0.205, 0.135], [0.165, 0.158, 0.125]]; let nGrm = 0; const OAK = [0.185, 0.27, 0.142];   // (GRM2: the slopes' growth: also dry grass and brown brushwood)
+      // a shrub: a light oak's crown of its own size sunk into the ground, among the light trees (their leaves, their outline, no draws of its own)
+      const grm = (x, z, r, h, rot, col) => { TF[1].add(x, nrGround(x, z) - 0.86 * h, z, rot, r / 0.36, 2.05 * h, col.map((v, k) => v / OAK[k])); nGrm++; };
       const rowV = (gv, f, side, pts, cols) => { const P5 = pts.map(([o, h]) => PtF(f, side * o, h)), C5 = cols.slice(); if (side < 0) { P5.reverse(); C5.reverse(); } return gv.row(P5, C5, P5.map(uvG)); };
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1], c1 = Math.min(c0 + RC, N - 1);
@@ -950,18 +944,18 @@
           const r = 0.62 + 0.85 * crH(s, side, 411);
           for (let o = bar(i, side) + 0.9 + r; o < bar(i, side) + 6.5; o += 0.8) { const oo = o + crH(s, side, 413) * 1.7, x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo;
             if (noTree(x, z) || onStreet(x, z) || noTree(x - T.nx[i] * side * (r + 0.35), z - T.nz[i] * side * (r + 0.35)) || danFit(x, z, r) < r || Math.abs(nrGround(x, z) - T.hy[i]) > 3.5) continue;
-            if (nrNear(x, z).dd < 0.7 + r) break; grm(gv, x, z, r, 0.7 + 0.5 * h2, h1 * TAU, GRM[Math.floor(h2 * 4)]); break; }
+            if (nrNear(x, z).dd < 0.7 + r) break; grm(x, z, r, 0.7 + 0.5 * h2, h1 * TAU, GRM[Math.floor(h2 * 4)]); break; }
         }
-        for (const side of [-1, 1]) for (let s = c0 * ds + 0.5; s < c1 * ds; s += 1.0) {   // (undergrowth on the nearest part of the slopes, 3-17 m behind the barrier, where the chase camera sees the ground between the trunks)
+        for (const side of [-1, 1]) for (let s = c0 * ds + 0.5; s < c1 * ds; s += 1.2) {   // (undergrowth on the nearest part of the slopes, 3-17 m behind the barrier, where the chase camera sees the ground between the trunks)
           const h1 = crH(s, side, 451), i = Math.min(N - 1, Math.round(s / ds)), li = listje[side > 0 ? 1 : 0][i]; if (h1 > 0.42 * li) continue;
           const h2 = crH(s, side, 452), h3 = crH(s, side, 453), oo = bar(i, side) + 3 + 14 * h3, x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.45 + 0.8 * h2;
           if (API.NR.n4(x, z) < 0.36 || nrLCf(x, z, 1) < 0.4 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 2 + r || jasa(x, z, 11 + r)) continue;
-          (h3 > 0.4 ? grmL : grm)(gv, x, z, r, 0.3 + 0.5 * crH(s, side, 454), h2 * TAU, GRM2[Math.floor(crH(s, side, 455) * 6)]);
+          grm(x, z, r, 0.3 + 0.5 * crH(s, side, 454), h2 * TAU, GRM2[Math.floor(crH(s, side, 455) * 6)]);
         }
-        for (const side of [-1, 1]) for (let s = c0 * ds; s < c1 * ds; s += 1.0) {   // (low growth further up and down the slopes, in groups by the ground's own noise)
-          const i = Math.min(N - 1, Math.round(s / ds)), h1 = crH(s, side, 441), h2 = crH(s, side, 442), oo = bar(i, side) + 8 + 34 * h1 * (0.4 + 0.6 * h1), x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.6 + 0.9 * h2;
+        for (const side of [-1, 1]) for (let s = c0 * ds; s < c1 * ds; s += 1.6) {   // (low growth further up and down the slopes, in groups by the ground's own noise)
+          const i = Math.min(N - 1, Math.round(s / ds)), h1 = crH(s, side, 441), h2 = crH(s, side, 442), oo = bar(i, side) + 8 + 34 * h1 * (0.4 + 0.6 * h1), x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.7 + 1.0 * h2;
           if (API.NR.n3(x, z) < 0.3 || nrLCf(x, z, 1) + nrLCf(x, z, 2) < 0.2 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 4 || jasa(x, z, 11 + r)) continue;
-          grmL(gv, x, z, r, 0.35 + 0.65 * crH(s, side, 443), h1 * TAU, GRM2[Math.floor(crH(s, side, 444) * 6)]);
+          grm(x, z, r, 0.35 + 0.65 * crH(s, side, 443), h1 * TAU, GRM2[Math.floor(crH(s, side, 444) * 6)]);
         }
         for (const side of [-1, 1]) for (let s = c0 * ds + 9; s < c1 * ds - 2; s += 28) {   // (the gutter's drains: a pale collar, a dark grate, two bars; none at a mouth or a crossing)
           const s0 = s + crH(s, side, 431) * 9; if (s0 > c1 * ds - 2 || nearCross(s0, 5) || !tek(side > 0 ? 1 : 0, 2, c0, c1).some(r => r[0] * ds < s0 - 1 && r[r.length - 1] * ds > s0 + 1)) continue;
@@ -972,7 +966,7 @@
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
         addM(gv, gMat);
       }
-      out.grmovje = nGrm;
+      out.grmovje = nGrm; TF[1].addTo(root, false);   // (the light oaks with the shrubs among them)
       if (SC) {   // (the side roads' strips and the orange posts across their openings; no paint without a row of the country's markings in CRTE)
         const sMat = aMat.clone();
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
