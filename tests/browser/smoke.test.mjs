@@ -1,15 +1,14 @@
 // Browser smoke test: the page loads (over http like GitHub Pages, and from a local file), every track can be
 // raced for 20 s on autopilot (its corner sign high on the screen, lying and upright), settings migrate (two driving physics, Klasična and Nova: an old save's removed physics becomes Klasična; four difficulty levels), the
-// title demo runs, a Pikes Peak run, an Ouninpohja run, a Harju run and a Katu-Jaryk descent finish and their records are
-// saved (Ouninpohja also in the rain, apart), Vršič's four ways to drive it (the run from the police: the checkpoint, the
-// chase, the police radio, the arrows, the mission in the building at the top). Zero page errors allowed.
+// title demo runs, a Pikes Peak run, an Ouninpohja run and a Katu-Jaryk descent finish and their records are saved
+// (Ouninpohja also in the rain, apart), Vršič's three ways to drive it (the race, the time trial, the duel in the traffic). Zero page errors allowed.
 //   node tests/browser/smoke.test.mjs            the first part of the tracks (tests/lib/smoke-deli.js), the settings (1-1c), file://
 //                                                and the slow device (7)
 //   node tests/browser/smoke2.test.mjs           the second part (SMOKE_DEL=2): a few tracks, the title demo, the rain and the runs (5-6e)
 //   node tests/browser/smoke3.test.mjs … smoke6  the other tracks (SMOKE_DEL=3 … 6): each part within ~20 min on a slow GitHub machine
 //                                                (60 s a track; tests/run.js SECS)
 //   SMOKE_DEL=vse node tests/browser/smoke.test.mjs  everything in one go (PROGE: all of it in the first part, the others have nothing)
-//   SMOKE_SEME=<n>                               another seed for the 20 s races (3, the test mode) and the run from the police on Vršič (6d)
+//   SMOKE_SEME=<n>                               another seed for the 20 s races (3, the test mode) 
 import path from 'node:path';
 import url from 'node:url';
 import { ROOT, serve, launch, openGame, startTrack, trackIds, izbrane, simulate, checker } from './lib.mjs';
@@ -20,7 +19,7 @@ const { DELI, mojDel } = smokeDeli;
 const DEL = process.env.SMOKE_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), VSE = DEL === 'vse';
 if (!VSE && !(/^\d+$/.test(DEL) && +DEL >= 1 && +DEL <= DELI)) throw new Error(`SMOKE_DEL=${DEL}: 1 … ${DELI} or vse`);
 const ENA = VSE || DEL === '1', DVA = VSE || DEL === '2' || PROGE;   // (the checks of the first part, of the second; both with SMOKE_DEL=vse or PROGE)
-const SEME = +process.env.SMOKE_SEME || 7;   // (the 20 s races repeatable, the game's test mode's seed (3), and the run from the police on Vršič: the dice its race's seed is drawn from at its start, 6d)
+const SEME = +process.env.SMOKE_SEME || 7;   // (the 20 s races repeatable: the game's test mode's seed (3))
 if (PROGE && !ENA) { T.check(`part ${DEL}: PROGE's tracks and every other check in the first part (smoke.test.mjs)`, true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch();
@@ -47,7 +46,7 @@ try {
     await ctx.close();
   }
 
-  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: the police all four, a race and a championship take the last as težka);
+  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: a race and a championship take the last as težka);
   //     a saved value out of range is brought into it
   if (ENA) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', '{"difficulty":7,"sound":0,"comm":0}');
@@ -89,7 +88,7 @@ try {
   // memory; races.test.js, lib/sim.js). The 20 s are 20 s of the race, counted from the green light (race.time): the jets' intro on the circuits
   // with them (7.4 s) and the lights (4.5-5.4 s, a random hold) took 12-13 of them, so the grid had ~9 s left, and the random hold, the rivals'
   // random launches and the pack decided over the 200 m (Kagerod 23. 11. on GitHub: -88 m from -166 m, Batangas 1 m, Buriram 32 m; locally
-  // 253-321 m). And the autopilot also in the game's own frames between the seconds (autoDrive, as the police drive below): before, the
+  // 253-321 m). And the autopilot also in the game's own frames between the seconds (autoDrive): before, the
   // player's car stood or rolled there with no hands, up to 10 steps a frame on a slow machine (docs/nestabilni-testi.md, cause 1)
   const drive = (sec) => page.evaluate(async (sec) => {
     const g = window.__game; let nan = false, resc = 0;
@@ -119,8 +118,7 @@ try {
     // (a road shorter than 20 s, Ghoufi's 0.57 km: across the line, the race over; the sign below then on the race started again)
     T.check(`${id}: 20 s race on autopilot`, (r.phase === 'racing' || r.fin) && r.dist - d0 > 200 && r.phys === 'cs' && !nan && crewOk && r.repro && errors.length === e0,
       `${r.repro ? '' : 'not repeatable (test mode off), '}${r.fin ? 'at the finish, ' : ''}dist ${r.dist} m (from ${Math.round(d0)} m, ${rt} s from the green light), phys ${r.phys}, pit crew ${r.crew}${resc ? `, put back on the road ${resc}x (Na progo)` : ''}${nan ? ', NaN!' : ''}${errors.length > e0 ? ', errors: ' + errors.slice(e0).join(' | ') : ''}`);
-    // the corner sign (#h-note), 20 m before the next one (window.__game.noteAt): lying in the top row, upright high under the clock (the
-    // police's block: under it); Pikes Peak in a time trial as well (its own pill is gone)
+    // the corner sign (#h-note), 20 m before the next one (window.__game.noteAt): lying in the top row, upright high under the clock; Pikes Peak in a time trial as well (its own pill is gone)
     const sign = (s) => page.evaluate(async (s) => {
       const g = window.__game, T = g.race.track, P = g.race.player, $ = (id) => document.getElementById(id), hud = $('hud').classList;
       if (s == null) { const H = T.hudSigns(), ahead = (x) => T.open ? x.s0 - P.q.s : ((x.s0 - P.q.s) % T.len + T.len) % T.len, n = H.filter(x => ahead(x) > 25 && (!T.open || x.s0 < T.finishS)).sort((a, b) => ahead(a) - ahead(b))[0] || H[0]; s = n ? n.s0 - 20 : null; }
@@ -139,7 +137,7 @@ try {
       const at = () => { const B = $('h-times'); let clk = -Infinity; for (const e of [B, ...B.children]) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) clk = Math.max(clk, q.bottom); } return { top: Math.round($('h-note').getBoundingClientRect().top), clk: +clk.toFixed(1) }; };
       await drawn(2); let m = at();
       for (let k = 0; k < 10; k++) { await drawn(2); const m2 = at(); if (m2.top === m.top && m2.clk === m.clk) break; m = m2; }
-      return { s, cls: $('h-note').className, top: m.top, clk: m.clk, disp: getComputedStyle($('h-note')).display, pkn: hud.contains('pkn'), pol: hud.contains('pol'), pkc: hud.contains('pkc') };
+      return { s, cls: $('h-note').className, top: m.top, clk: m.clk, disp: getComputedStyle($('h-note')).display, pkn: hud.contains('pkn'), pkc: hud.contains('pkc') };
     }, s);
     // (the race started again taken to its green light: the sign is shown only while racing (game.js updateNote), and the new race stands
     // in its intro and lights; Ghoufi got there in real time during the waits below, Tapini's time trial (from 23. 11. across its line in the
@@ -150,9 +148,9 @@ try {
     const n1 = await sign(null);
     {
       // (upright: right under the clock's block, 6 px under its bottom as placeNote puts it, or where css puts it higher up, 82 px on this
-      // phone; never over the block. Pikes Peak's checkpoint tiles and the police's block lower: under those)
+      // phone; never over the block. Pikes Peak's checkpoint tiles lower: under those)
       await page.setViewportSize({ width: 270, height: 480 });
-      const n2 = await sign(n1.s), lim2 = n2.pol ? 200 : n2.pkc ? 106 : Math.max(83, Math.ceil(n2.clk) + 7);
+      const n2 = await sign(n1.s), lim2 = n2.pkc ? 106 : Math.max(83, Math.ceil(n2.clk) + 7);
       await page.setViewportSize({ width: 480, height: 270 });
       T.check(`${id}: the corner sign shown high: lying in the top row (top ≤ 10 px), upright right under the clock (not over its block, top ≤ ${lim2} px)`, n1.s != null && /\bshow\b/.test(n1.cls) && n1.top <= 10 && /\bshow\b/.test(n2.cls) && n2.top <= lim2 && n2.top >= n2.clk - 0.5,
         `'${n1.cls}' top ${n1.top} px / upright '${n2.cls}' top ${n2.top} px (the clock's block to ${n2.clk} px)`);
@@ -215,7 +213,7 @@ try {
   //     'ouninpohja3@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
   if (DVA) {
-    await startTrack(page, 'ouninpohja');
+    await startTrack(page, 'ouninpohja', 'tt');   // (its time trial: the way tapped on its card, the race the other)
     const r = await page.evaluate(async () => {
       const g = window.__game;
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // (a frame of the new race has drawn the HUD: the first one can take a while, its shaders compile)
@@ -240,6 +238,7 @@ try {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
       document.querySelector('[data-track="ouninpohja"]').click(); await wait(150);
+      document.querySelector('[data-track="ouninpohja"] [data-set="mode"] [data-v="tt"]').click(); await wait(150);
       document.querySelector('[data-set="weather"] button[data-v="rain"]').click(); await wait(150);
       g.onAction('start');
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'ouninpohja'); k++) await wait(100);
@@ -257,18 +256,12 @@ try {
       r.drawn && r.onRoad && !r.birdsWet && r.birdsDry && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && / v dežju/.test(r.sub) && r.dry,
       `puddles drawn ${r.drawn}, on the road ${r.onRoad}, time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}", dry again ${r.dry}, birds in the rain ${r.birdsWet}, in the dry ${r.birdsDry}`);
   }
-  // 6d. Vršič: one card, four ways to drive it (the switch Dirka / Kronometer / Promet / Policija on the card). Kronometer: the time trial alone
+  // 6d. Vršič: one card, three ways to drive it (the switch Dirka / Kronometer / Promet on the card). Kronometer: the time trial alone
   //     to the pass, its record and board under 'vrsic-tt@cs' (the race's records stay apart), a medal; Dirka: 21 rivals on the grid, the HUD
   //     shows the place, the km climbed and the altitude; Promet: the duel with one rival up the open road, the traffic and the people drawn,
-  //     the HUD with the rival's gap; Policija: a calm start (no start lights, nobody after the player, no stars, the commentator silent and
-  //     the police radio on the air, the checkpoint ahead on the HUD), the autopilot drives through the checkpoint in Kranjska Gora (the
-  //     officer shouts, the unit there calls it in): the chase, the patrol cars drawn with their lights flashing, the HUD with the patrol cars
-  //     after the player and the heat (stars), arrows at the bottom for the patrol cars behind (how many metres back); the heat up to five
-  //     stars: the helicopter drawn over the player, the radio hears of it (Bober); the radio names the real places (the streets of Kranjska
-  //     Gora, Jasna, the hairpins by number, the huts, the pass); placed below the building at the top, the autopilot drives into it: the
-  //     mission done, the rap sheet with the checkpoint
+  //     the HUD with the rival's gap
   if (DVA) {
-    const r = await page.evaluate(async (SEME) => {
+    const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
       const card = document.querySelector('[data-track="vrsic"]'), btns = [...card.querySelectorAll('.tc-mode button')].map(b => b.textContent);
@@ -288,142 +281,41 @@ try {
       g.sim(30, true); await frame(); await frame();
       Object.assign(out, { cars: g.race.cars.length, up: document.getElementById('hud').classList.contains('up'), lap: document.getElementById('h-lap').textContent, alt: document.getElementById('h-alt').textContent, pos: document.getElementById('h-pos').textContent, racing: g.phase });
       const txt = (id) => document.getElementById(id).textContent;
-      for (const md of ['traffic', 'police']) {   // the open road: the duel in the traffic (30 s), the run from the police (through the checkpoint, then 30 s of the chase)
-        g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-        document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200);
-        // (the run from the police repeatable: its race's seed (the traffic, the cyclists) is drawn from the page's dice at its start. With the
-        // dice as they fell it was a different race each run, and in some the autopilot knocked a cyclist off before the checkpoint and the
-        // run went another way (#770, docs/nestabilni-testi.md). The dice seeded with SMOKE_SEME for the start only, as in pitstats)
-        const R0 = Math.random; if (md === 'police') { let s = SEME; Math.random = () => { s = s * 16807 % 2147483647; return s / 2147483647; }; }
-        try { g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && (md === 'police' ? g.race.pol : g.race.tf && !g.race.pol)); k++) await wait(100); } finally { Math.random = R0; }
-        if (md === 'police') {   // the start: the free drive to the checkpoint, through it on autopilot (the officer waves it down: it does not stop)
-          const pol = g.race.pol, pre = { seed: g.race.opts.seed, pc: pol.cars.length, mode: pol.cars[0] && pol.cars[0].pol.mode, chkCar: !!(pol.cars[0] && pol.cars[0].pol.chk), lights: false, phases: [], pos: [], heat: [], chk: [], caps: [], radioMode: g.radio && g.radio.mode };
-          g.autoDrive = true;   // (the autopilot at the wheel in every step, the game's own frames between the test's too: they drove with no hands on the wheel, as fast as the machine let them)
-          for (let i = 0; i < 70 && pol.stage !== 'chase'; i++) {
-            g.sim(1, false); await frame();
-            pre.lights = pre.lights || document.getElementById('h-lights').classList.contains('show'); pre.phases.push(g.phase);
-            if (pol.stage !== 'chase') { pre.pos.push(txt('h-pos')); pre.heat.push(txt('h-heat')); pre.chk.push(pol.chk.st + ':' + txt('h-chk')); }
-            if (g.radio.cap) pre.caps.push(g.radio.cap);
-          }
-          g.autoDrive = false;
-          Object.assign(pre, { stage: pol.stage, why: (pol.log.find(e => e.k === 'fled') || {}).why, seen: pol.log.some(e => e.k === 'chkSeen') });
-          out.pre = pre;
-          pol.D = Object.assign({}, pol.D, { bust: 1e9 });   // (this run is about what is drawn and said: the autopilot is not to be caught before the mission at the top)
-        }
-        // (in the chase the patrol cars may lose the player for a while, searching with their lights off: the HUD's count of them after the
-        // player and their lights read through the chase, not only at its end)
-        // (each arrow's turn is checked against where the patrol cars are as the frame drew it: 180 straight behind, less to the right. A car
-        // behind along the road may be beside or even ahead of the player in a hairpin, so how many of them point back depends on where on the
-        // road the chase is, which the race's chance decides)
-        let peds = 0, tail = [], rot = [], aim = [], caps = [], chased = 0, lamp = false;
-        for (let i = 0; i < 30; i++) { g.sim(1, true); await frame(); peds = Math.max(peds, (Render.roadInfo() || {}).ped || 0);   // (people drawn on the way: between the villages there may be nobody about)
-          if (md === 'police') { chased = Math.max(chased, +txt('h-pos') || 0); if ((Render.roadInfo() || {}).lampOn) lamp = true;
-            const Pl = g.race.player, ch = Math.cos(Pl.h), sh = Math.sin(Pl.h);
-            const cars = g.race.pol.cars.filter(c => c.pol.mode === 'chase' || c.pol.mode === 'search').map(c => { const dx = c.x - Pl.x, dz = c.z - Pl.z; return 180 - Math.atan2(-dx * sh + dz * ch, -(dx * ch + dz * sh)) * 180 / Math.PI; });
-            for (const el of document.querySelectorAll('#h-tail i.on')) { const r = parseFloat((/rotate\(([-\d.]+)deg\)/.exec(el.firstElementChild.style.transform) || [])[1]);
-              tail.push(el.className.replace('on ', '') + ' ' + el.lastElementChild.textContent); rot.push(r); aim.push(cars.some(w => Math.abs(((r - w) % 360 + 540) % 360 - 180) <= 2)); }
-            if (g.radio.cap) caps.push(g.radio.cap); } }
-        for (let i = 0; i < 16; i++) { await frame(); if ((Render.roadInfo() || {}).lampOn) lamp = true; }   // (the lights flash: on in some of the frames)
-        const hud = document.getElementById('hud'), road = Object.assign({}, Render.roadInfo(), { lampOn: lamp, ped: Math.max(peds, (Render.roadInfo() || {}).ped || 0) });
-        out[md] = { mode: g.S.mode, cars: g.race.cars.length, tf: !!g.race.tf, pol: g.race.pol ? g.race.pol.cars.length : 0, duel: hud.classList.contains('duel'), polHud: hud.classList.contains('pol'), gap: txt('h-gap'),
-          lbl: document.querySelector('#h-rank .h-lbl').textContent, pos: txt('h-pos'), chased, heat: txt('h-heat'), road, dist: g.race.player.dist, phase: g.phase, radioMode: g.radio && g.radio.mode, tail: [...new Set(tail)].slice(0, 12), rot, aim, caps: [...new Set(caps)] };
-        if (md === 'police') {   // the heat up (as if the player had wrecked half the police's cars): the helicopter comes, the radio says so
-          let heli = false;
-          g.race.pol.cool = -3; for (let i = 0; i < 40 && !heli; i++) { g.sim(1, true); await frame(); heli = !!(Render.roadInfo() || {}).heli; }
-          g.autoDrive = true; for (let i = 0; i < 300 && !g.radio.log.some(e => e.who === 'BOBER'); i++) await wait(100);   // (the radio's lines take their time (real time): the car drives on meanwhile)
-          g.autoDrive = false;
-          Object.assign(out.police, { heli, heli2: g.race.pol.heli ? g.race.pol.heli.st : '', bober: (g.radio.log.find(e => e.who === 'BOBER') || {}).txt, log: g.radio.log.map(e => e.who + ': ' + e.txt) });
-          // the places on the radio: [as written, in English, as the voice reads it]
-          out.places = [1813, 6533, 7038, 7300, 12297, 860].map(d => g.radioPlace(d));
-          // the mission: placed below the building at the top on the right lane, going up; the autopilot drives into it
-          const R = g.race, T = R.track, P = R.player, G = R.pol.goal, i = T.idx(G.s - 140), d = T.w * 0.42, msgs = [];
-          P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i]); P.y = P.py = P.roadY = T.hy[i]; P.vx = Math.cos(P.h) * 15; P.vz = Math.sin(P.h) * 15; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s;
-          let goal = '';
-          for (let k = 0; k < 80 && g.screen !== 'results'; k++) { g.sim(0.5, true); await frame(); const m = document.getElementById('h-msg'); if (m.className.includes('show')) msgs.push(m.textContent); if (!goal && /SKRIVALIŠČE/.test(txt('h-chk'))) goal = txt('h-chk'); }
-          await wait(300);
-          out.mission = { escaped: R.pol.escaped, busted: R.pol.busted, goal, msgs: [...new Set(msgs)], screen: g.screen, title: txt('res-title'), sub: txt('res-sub'), rows: [...document.querySelectorAll('#res-table tbody tr')].map(r => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent) };
-        }
-      }
-      g.onAction('to-title'); await wait(250); out.radioOff = !g.radio.mode;
+      // the open road: the duel in the traffic (30 s)
+      g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
+      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="traffic"]').click(); await wait(200);
+      g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.tf); k++) await wait(100);
+      let peds = 0;
+      for (let i = 0; i < 30; i++) { g.sim(1, true); await frame(); peds = Math.max(peds, (Render.roadInfo() || {}).ped || 0); }   // (people drawn on the way: between the villages there may be nobody about)
+      const hud = document.getElementById('hud'), road = Object.assign({}, Render.roadInfo(), { ped: Math.max(peds, (Render.roadInfo() || {}).ped || 0) });
+      out.traffic = { mode: g.S.mode, cars: g.race.cars.length, tf: !!g.race.tf, duel: hud.classList.contains('duel'), gap: txt('h-gap'), pos: txt('h-pos'), road, dist: g.race.player.dist, phase: g.phase };
+      g.onAction('to-title'); await wait(250);
       return out;
-    }, SEME);
-    T.check('Vršič: one card with the switch Dirka / Kronometer / Promet / Policija, a tap on Kronometer picks the track and the time trial',
-      r.btns === 'Dirka|Kronometer|Promet|Policija' && r.picked === 'vrsic/tt' && / kronometer/.test(r.meta), `buttons "${r.btns}", picked ${r.picked}, "${r.meta}"`);
+    });
+    T.check('Vršič: one card with the switch Dirka / Kronometer / Promet, a tap on Kronometer picks the track and the time trial',
+      r.btns === 'Dirka|Kronometer|Promet' && r.picked === 'vrsic/tt' && / kronometer/.test(r.meta), `buttons "${r.btns}", picked ${r.picked}, "${r.meta}"`);
     T.check('Vršič time trial: alone, to the pass, its own record and board (vrsic-tt@cs), a medal line',
       r.tt && r.phase === 'done' && r.rec && r.rec.bestTime > 0 && r.rec.board && r.rec.board.length === 1 && !(r.race && r.race.bestTime) && /medalj/.test(r.sub),
       `time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, "${r.sub}"`);
     T.check('Vršič race: 22 cars, the HUD with the place, the km climbed and the altitude',
       r.back === 'race' && r.cars === 22 && r.up && /^\d+,\d\/12,3 KM$/.test(r.lap) && /^\d+(\.\d{3})? m$/.test(r.alt) && +r.pos >= 1 && r.racing === 'racing',
       `${r.cars} cars, HUD "${r.lap}" "${r.alt}", place ${r.pos}, ${r.racing}`);
-    const D = r.traffic, P = r.police, Q = r.pre, M = r.mission;
-    T.check('Vršič Promet: the duel with one rival in the traffic, vehicles and people drawn, the HUD with the rival\'s gap (the commentator on, no police radio)',
-      D.mode === 'traffic' && D.cars === 2 && D.tf && !D.pol && D.duel && !D.polHud && /^TEKMEC \d+,\d s (PRED|ZA) TABO$/.test(D.gap) && D.road && D.road.veh > 0 && D.road.ped > 0 && D.dist > 300 && D.phase === 'racing' && !D.radioMode && !D.tail.length,
-      `${D.cars} cars, gap "${D.gap}", drawn ${JSON.stringify(D.road)}, ${Math.round(D.dist)} m, radio mode ${D.radioMode}`);
-    T.check('Vršič Policija, the start: no start lights, nobody after the player (the checkpoint\'s patrol car parked ahead), no stars, the commentator silent, the police radio on the air (the checkpoint set up on Vršiška cesta), the checkpoint ahead on the HUD',
-      Q.pc === 1 && Q.mode === 'park' && Q.chkCar && !Q.lights && !Q.phases.includes('lights') && Q.phases.includes('racing') && Q.pos.every(p => p === '0') && Q.heat.every(h => h === '') && Q.radioMode &&
-      Q.caps.some(c => /^OKC KRANJ .*kontrola prometa/.test(c)) && Q.chk.some(c => /^wait:KONTROLA PROMETA · \d+ m$/.test(c)) && Q.chk.some(c => /^approach:POLICIJSKA KONTROLA · \d+ mUstavi pri policistu \(ali pobegni\)$/.test(c)),
-      `lights ${Q.lights}, phases ${[...new Set(Q.phases)]}, patrol cars ${Q.pc} (${Q.mode}), HUD ${[...new Set(Q.pos)]} "${[...new Set(Q.heat)]}", radio ${JSON.stringify([...new Set(Q.caps)].slice(0, 3))}, prompts ${JSON.stringify([...new Set(Q.chk)].filter((c, i, a) => i < 2 || i === a.length - 1))}`);
-    T.check('Vršič Policija: the autopilot drives through the checkpoint (it does not stop): the chase; the officer shouts, the unit there calls it in (the car\'s colour and model)',
-      Q.stage === 'chase' && Q.why === 'skip' && Q.seen && P.log.some(l => /^POLICIST: (Stojte|Hej|Stoj)/.test(l)) && P.log.some(l => /^KG-1: .*kontrol.*Gre za [a-zčšž]+ [A-Z]/.test(l)),
-      `${Q.stage} (${Q.why}), the race's seed ${Q.seed}, radio: ${JSON.stringify(P.log.slice(0, 7))}`);
-    T.check('Vršič Policija: the chase: patrol cars drawn with their lights flashing, the HUD with the patrol cars after the player and the heat',
-      P.mode === 'police' && P.cars === 1 && P.tf && P.pol >= 1 && P.polHud && !P.duel && P.lbl === 'POLICIJA' && P.chased >= 1 && /^\u2605+\u2606*$/.test(P.heat) && P.heat.length === 5 && P.road && P.road.pol >= 1 && P.road.lampOn && P.dist > 300,
-      `${P.pol} patrol cars, HUD "${P.lbl} ${P.pos}" (up to ${P.chased} in the chase) "${P.heat}", drawn ${JSON.stringify(P.road)}, ${Math.round(P.dist)} m, ${P.phase}`);
-    T.check('Vršič Policija: arrows at the bottom for the patrol cars behind (blue and red in the chase), how many metres back, each pointing where a patrol car is',
-      P.tail.length >= 1 && P.tail.every(t => /^[brs]( n)? (\d+ m|ob tebi)$/.test(t)) && P.aim.length === P.rot.length && P.aim.every(Boolean),
-      `${JSON.stringify(P.tail)}, angles ${P.rot.slice(0, 8).join(' ')}, ${P.aim.filter(Boolean).length} of ${P.aim.length} at a patrol car`);
-    T.check('Vršič Policija: the police radio talks in the chase (the speakers\' call signs, the real places)',
-      P.caps.some(c => /^(KG-\d+|OKC KRANJ|MOTORIST \d+|CIVILNA \d+|BOBER|PP BOVEC|POLICIST) .{12,}/.test(c)) && P.log.some(l => /(pri|na|v|pod|pred) (Jasni|Jasno|Kranjski Gori|Vršiški cesti|Eriškem|Eriškim|razglednem|Šumici|\d+\. serpentin)/.test(l)),
-      JSON.stringify(P.caps.slice(0, 4)));
-    T.check('Vršič Policija, the heat up: the helicopter drawn over the player, the radio hears of it (Bober)',
-      P.heli && !!P.bober, `helicopter ${P.heli} (${P.heli2}), Bober: "${P.bober}"`);
-    const pl = r.places;
-    T.check('the police radio names the real places: Jasna, Mihov dom, the hairpins by number, the pass, the streets of Kranjska Gora (the caption in Slovenian); the voice reads the English twin, the places spelt for an English voice (every voice speaks English)',
-      pl[0][0] === 'pri Jasni' && pl[1][0] === 'pri Mihovem domu' && pl[2][0] === 'pri 8. serpentini, Ruska kapelica' && pl[2][2] === 'at hairpin 8, the Russian Chapel' && pl[3][0] === 'med 8. in 9. serpentino' && pl[3][2] === 'between hairpins 8 and 9' &&
-      pl[4][0] === 'na Vršiču' && /^na Vršiški cesti/.test(pl[5][0]) && pl.every(p => p[1] && p[2] === p[1] && !/[čšž]/.test(p[2])),
-      JSON.stringify(pl.map(p => p[0] + ' / ' + p[2])));
-    T.check('Vršič Policija, the mission: below the building at the top (the way to it on the HUD), the autopilot drives into it: MISIJA OPRAVLJENA!, the results, the rap sheet with the checkpoint, the commentator back after the run',
-      M.escaped && !M.busted && /^SKRIVALIŠČE · \d+ m/.test(M.goal) && M.msgs.includes('MISIJA OPRAVLJENA!') && M.screen === 'results' && M.title === 'Misija opravljena!' && /garažo/.test(M.sub) &&
-      M.rows.includes('Kontrola prometa: nisi ustavil, pobegnil') && M.rows.some(r => /^Prevožena pot: 12,3 \/ 12,3 km$/.test(r)) && r.radioOff,
-      `${M.title} "${M.sub}", HUD "${M.goal}", messages ${JSON.stringify(M.msgs)}, rows ${JSON.stringify(M.rows.slice(0, 4))}`);
+    const D = r.traffic;
+    T.check('Vršič Promet: the duel with one rival in the traffic, vehicles and people drawn, the HUD with the rival\'s gap',
+      D.mode === 'traffic' && D.cars === 2 && D.tf && D.duel && /^TEKMEC \d+,\d s (PRED|ZA) TABO$/.test(D.gap) && D.road && D.road.veh > 0 && D.road.ped > 0 && D.dist > 300 && D.phase === 'racing',
+      `${D.cars} cars, gap "${D.gap}", drawn ${JSON.stringify(D.road)}, ${Math.round(D.dist)} m`);
   }
 
-  // 6e. Harju, the city stage in Jyväskylä: first its evening sky from a TV camera (the sky dome drawn: the theme's own zenith and its warm glow
-  //     towards the sun by day, no glow at dusk); then to the flying finish: the record under 'harju@cs', the distance to go on the HUD, the
-  //     stage's words and the medal on the results, the co-driver's calls ready (the changes of surface among them: onto the gravel, the cobbles, the tarmac)
-  if (DVA) {
-    await startTrack(page, 'harju');
-    const s = await page.evaluate(async () => {
-      const g = window.__game, fr = async (n) => { for (let k = 0; k < n; k++) await new Promise(r => requestAnimationFrame(r)); };
-      g.S.camera = 'tv'; await fr(4); const day = Render.show;
-      Render.setAtmos({ season: 'summer', tod: 'dusk' }); await fr(3); const dusk = Render.show;
-      Render.setAtmos({ season: 'summer', tod: 'day' }); g.S.camera = 'chase'; await fr(2);
-      return { day: { sky: day.sky, warm: day.warm, todK: day.todK }, dusk: { sky: dusk.sky, warm: dusk.warm, todK: dusk.todK } };
-    });
-    T.check('Harju from a TV camera: the evening sky drawn with its warm glow towards the sun by day, none at dusk',
-      s.day.sky && s.day.todK === 0 && s.day.warm > 0.5 && s.dusk.sky && s.dusk.todK === 0.5 && s.dusk.warm === 0, JSON.stringify(s));
-    const r = await page.evaluate(async () => {
-      const g = window.__game;
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const left = document.getElementById('h-alt').textContent, calls = g.codrv.calls, notes = g.race.track.paceNotes().map(n => n.text);
-      for (let i = 0; i < 200 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
-      await new Promise(r => setTimeout(r, 800));
-      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}');
-      return { phase: g.phase, t: g.race.player.finishTime, left, calls, notes, again: document.getElementById('res-restart').textContent, sub: document.getElementById('res-sub').textContent, rec: rec.tracks && rec.tracks['harju@cs'] };
-    });
-    const surf = ['onto gravel', 'onto cobbles', 'onto tarmac'].filter(w => r.notes.some(n => n.includes(w)));
-    T.check('Harju stage finishes, record saved for cs, the distance to go on the HUD, a medal on the results, the co-driver\'s calls of the surfaces',
-      r.phase === 'done' && r.rec && r.rec.bestTime > 0 && r.left === 'še 2,5 km' && r.again === 'Ponovi preizkušnjo' && /Harju/.test(r.sub) && /medalja/.test(r.sub) && r.calls >= 8 && surf.length === 3,
-      `time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, HUD "${r.left}", button "${r.again}", "${r.sub}", ${r.calls} co-driver calls, surfaces: ${surf.join(', ')}`);
-  }
   // 6e. Katu-Jaryk, the descent: the card shows the drop; the run down to the flying finish on the autopilot: the altitude falling on the HUD (from 1.242 m) with the height profile,
   //     the co-driver's calls ready, the record under 'katu2@cs' (24. 12. 2026: def.recId since the relief across the road, a different road to drive; 'katu@cs' before), the descent's words on the results (Ponovi spust, the splits with the altitudes), a medal line
   if (DVA) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      const meta = document.querySelector('[data-track="katu"] .tmeta').textContent;
-      document.querySelector('[data-track="katu"]').click(); await wait(150); g.onAction('start');
+      document.querySelector('[data-track="katu"]').click(); await wait(150);
+      document.querySelector('[data-track="katu"] [data-set="mode"] [data-v="tt"]').click(); await wait(150);
+      const meta = document.querySelector('[data-track="katu"] .tmeta').textContent;   // (the card of its time trial)
+      g.onAction('start');   // (its time trial: the race is the other way)
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'katu'); k++) await wait(100);
       await frame();
       const alt0 = document.getElementById('h-alt').textContent, prof = document.getElementById('hud').classList.contains('ttp'), calls = g.codrv.calls;

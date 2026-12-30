@@ -5,7 +5,7 @@
 //  3. picked back to the factory colour: that one, not the game's own colour; another car not bought stays as it was
 //  4. bought after it: the garage loaded again and the game keep the colour
 //  5. an old save (a painted car without the mark, a car without a record): as before
-//  6. the career on: the menu and a mission in that car (06) in the picked colour; the coins, cars and levels as they were, no part on it;
+//  6. the career on: the menu in the picked colour; the coins, cars and levels as they were, no part on it;
 //     the old car screen's colour circle repaints such a car (the game and the garage's record)
 //  7. its factory colour picked with that circle stays after another car is painted in the garage
 //   node tests/browser/barva-poskusni.test.mjs
@@ -86,15 +86,12 @@ try {
   // 5. an old save
   { const { page, errors, ctx } = await odpri(ID, career(false, { garage: { car: 'levs', cars: { [ID]: { deli: {}, color: MODRA, stripe: true, cond: {}, have: {} } } } })); errs.push(errors);
     const m = await meni(page, ID); T.check('5. an old save, painted blue: blue', vse(m, HEX[MODRA]), h(m)); await ctx.close(); }
-  // 6. the career on, a mission in the car
+  // 6. the career on, the car not bought
   { const { page, errors, ctx } = await odpri(ID, career(true, { money: 5000 })); errs.push(errors);
     await garaza(page, ID, barvaj, [ID, MODRA], true);
     const m = await meni(page, ID); T.check('6. the career on: the menu blue', vse(m, HEX[MODRA]), h(m));
-    await page.goto(srv.base + '/index.html?misija=06');
-    await page.waitForFunction(() => window.__game && window.__game.race && typeof Missions !== 'undefined' && Missions.run && window.__game.phase !== 'none', null, { timeout: 240000 });
-    const r = await page.evaluate(() => { const P = window.__game.race.player, k = JSON.parse(localStorage.getItem('tdgp-career')); return { id: P.m.id, color: P.color, deli: P.deli || null, on: k.on, money: k.money, cars: k.cars, upg: Object.keys(k.upg) }; });
-    T.check('6. mission 06 in the car not bought: blue, no part on it', r.on && r.id === ID && r.color === HEX[MODRA] && !(r.deli && Object.keys(r.deli).length), h(r));
-    T.check('6. the career\'s coins, cars and levels as they were', r.money === 5000 && r.cars.join() === 'levs' && !r.upg.length, h(r));
+    const r = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); return { on: k.on, money: k.money, cars: k.cars, upg: Object.keys(k.upg) }; });
+    T.check('6. the career\'s coins, cars and levels as they were', r.on && r.money === 5000 && r.cars.join() === 'levs' && !r.upg.length, h(r));
     await page.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async (id) => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);

@@ -5,7 +5,7 @@
 //   node tests/brez-dotika.test.js --update   shrani odtise znova (samo ko je sprememba vožnje namerna in potrjena; fizika vožnje se
 //                                             po pravilih ne spreminja, zato je to izjema, ki jo PR izrecno navede)
 // Stalni prizori tečejo samo na zamrznjenih progah Jezero in Toskana (branje, nič se ne spreminja), zato odtis premakne samo koda ali model
-// avta. Širše (prave proge, skoki, beg pred policijo, boksi na Spa) primerja orodje proti drugi različici kode:
+// avta. Širše (prave proge, skoki, boksi na Spa) primerja orodje proti drugi različici kode:
 //   node tools/trki/brez-dotika.mjs --proti <osnova>
 // Odtis: sha256 čez x, z, y, h, vx, vz, vy, w vsakega avta (in x, z, h, w prikolice) po vsakem koraku, 64-bitno.
 // Vir: »toskana nova boksi cv6« je iz d006571f (fizika/oprijem-30m-2912), kjer so gume v Novi po vožnji po travi čiste v 30 m, ne v 150 m

@@ -8,7 +8,7 @@ const T = checker('the physics changed during a race: whose record');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'retro', shadows: 0, track: 'jezero', length: 'short', phys: 'cs' }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'retro', shadows: 0, track: 'jezero', laps: 0, phys: 'cs' }, { width: 844, height: 390 });
   const clickSet = (v) => page.evaluate((v) => { const g = window.__game; g.pause(); g.onAction('to-settings'); const b = document.querySelector('#s-settings .seg[data-set="phys"] [data-v="' + v + '"]'); b.click(); g.onAction('settings-done');
     return { screen: g.screen, set: b.classList.contains('sel') || b.classList.contains('on'), race: g.race.player.phys }; }, v);
   const drive = () => page.evaluate(() => { const g = window.__game; for (let i = 0; i < 900 && g.phase !== 'done'; i++) g.sim(1, true);

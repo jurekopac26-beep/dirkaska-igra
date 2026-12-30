@@ -2,17 +2,15 @@
 // old winter times on such a track: tests/browser/menu.test.mjs.
 // @run 5 s
 // @run with ^js/tracks/[a-z0-9]+\.js$
-// @run with ^js/missions/m\d+\.js$
 // @run with ^js/lestvica\.js$
 // Checked here:
 // - the flag is on exactly the 30 tracks (21 with their climate confirmed at its source, nine by the user's choice of 29. 12. 2026 without that), and on
 //   none of the six that keep the winter on purpose or of the frozen ones
-// - no such track is one of the north (defSeason winter), and no mission that is driven in winter is on one
+// - no such track is one of the north (defSeason winter)
 // - the friends' leaderboard (js/lestvica.js) has no winter keys for these tracks and does not send a winter time driven there before; every other key and
 //   time as before
 //   node tests/brez-zime.test.js
 'use strict';
-const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 
 const C = loadCore(), checks = [], ok = (name, cond, detail) => checks.push({ name, ok: !!cond, detail });
@@ -30,16 +28,6 @@ ok(`the flag is on the ${BREZ.length} tracks without winter and no other`, names
 }
 ok('no frozen track has the flag', !on.some(d => d.test || d.pending), on.filter(d => d.test || d.pending).map(d => d.id).join(' '));
 ok('no track without winter is one of the north', !on.some(d => d.defSeason), on.filter(d => d.defSeason).map(d => d.id).join(' '));
-
-{
-  const dir = path.join(__dirname, '..', 'js', 'missions'), win = [], bad = [];
-  for (const f of fs.readdirSync(dir).filter(f => /^m\d+\.js$/.test(f))) {
-    const src = fs.readFileSync(path.join(dir, f), 'utf8'), m = /\btrack: '(\w+)'/.exec(src);
-    if (!/season: 'winter'/.test(src)) continue;
-    win.push(f); if (!m || names.includes(m[1])) bad.push(f + ' ' + (m ? m[1] : 'no track'));
-  }
-  ok(`the ${win.length} missions driven in winter: none on a track without it`, win.length >= 5 && !bad.length, bad.join(' '));
-}
 
 {
   const L = require('../js/lestvica.js'), win = (T) => [...T.keys()].filter(k => /-winter/.test(k)).sort();

@@ -55,14 +55,14 @@
   // a crown of loose foliage: a small dark core (peGruda) and round it n separate three-cornered sprays, spread evenly over an uneven egg, each turned and
   // tilted its own way and its own shade, light on top and dark below: the outline is ragged and the sky shows through at the rim. r, up: half the width
   // and half the height of the egg about (cx, cy, cz); q: the size of a spray
-  function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R) {
-    peGruda(g, cx, cy - up * 0.7, cz, r * 0.72, up * 1.45, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
+  function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R, igl) {   // (igl: a pine's needles, »Videz, 10. krog«: each spray long and narrow, pointing out and up, round a smaller core, instead of a broad flat plate)
+    const jd = igl ? 0.8 : 1; peGruda(g, cx, cy - up * 0.7 * jd, cz, r * 0.72 * jd, up * 1.45 * jd, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
     const a0 = R() * TAU, inn = [cx, cy - up * 0.3, cz];
     for (let k = 0; k < n; k++) {
       const v = 1 - (k + 0.5) / n * 1.72, h = Math.sqrt(Math.max(0, 1 - v * v)), a = a0 + k * 2.39996 + (R() - 0.5) * 0.4, e = 0.84 + R() * 0.3;   // (from the top down to under the widest part)
       const N = [Math.cos(a) * h, v, Math.sin(a) * h], C = [cx + N[0] * r * e, cy + v * up * e, cz + N[2] * r * e];
       const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (0.72 + 0.3 * v + (R() - 0.5) * 0.34), nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
-      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d = q * (0.75 + R() * 0.55), o = (R() - 0.6) * q * 0.7, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
+      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d0 = q * (0.75 + R() * 0.55), o0 = (R() - 0.6) * q * 0.7, tip = igl && !i, d = igl ? d0 * (tip ? 1.75 : 0.72) : d0, o = tip ? q * 0.75 : o0, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
       const c = [0.8, 1, 1.2].map((f) => [col[0] * sh * f, col[1] * sh * f, col[2] * sh * f]);
       g.triON(P[0], P[1], P[2], nn, nn, nn, inn, c[0], c[1], c[2]);
     }
@@ -72,15 +72,15 @@
   function peTreeGeo(kind, far) {
     const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
-      const c = [0.2, 0.33, 0.15];
+      const c = [0.2, 0.29, 0.165];
       API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
       if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
-      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R); }
+      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R, true); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R, true); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R, true); }
     } else if (kind === 0) {
-      const c = [0.19, 0.32, 0.15];
+      const c = [0.19, 0.285, 0.165];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
       if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
-      else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R);
+      else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R, true);
     } else {
       const c = API.peJesen ? [0.56, 0.47, 0.13] : [0.29, 0.42, 0.16];   // (yellow in October)
       API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.78, 0.78, 0.74], null, 0.005);
@@ -95,7 +95,8 @@
   // after it moves
   API.peTreeGeo = peTreeGeo;
   API.peSop = (g, x, y, z, w, h, col, R) => {
-    const a0 = R() * TAU, T = API.T, q = nrNear(x, z), i = q.i, sd = q.lat > 0 ? 1 : -1;
+    const a0 = R() * TAU, T = API.T, LK = API.rbLook.pembrey; if (LK.link && LK.link(x, z, w * 0.5 + 0.2)) return;   // (none on the circuit's other tarmac: »Videz, 10. krog«)
+    const q = nrNear(x, z), i = q.i, sd = q.lat > 0 ? 1 : -1;
     const fa = i >= 0 ? Math.atan2(-T.tz[i] * 0.85 - T.nz[i] * sd * 0.5, -T.tx[i] * 0.85 - T.nx[i] * sd * 0.5) : a0;   // (towards the cars as they come)
     const C = (k, l) => [col[0] * k, col[1] * k * (1 + l), col[2] * k], foot = C(0.42, 0.12), mid = C(0.74, 0.04);
     for (let k = 0; k < 10; k++) {
@@ -156,7 +157,7 @@
   let peMr = null;
   function mrezaTex() {
     if (peMr) return peMr;
-    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineWidth = 1.3; x.strokeStyle = '#fff'; x.beginPath();
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineWidth = 0.95; x.strokeStyle = '#fff'; x.beginPath();
     for (let k = -41; k <= 81; k++) { const a = k * n / 40; x.moveTo(a, 0); x.lineTo(a + n, n); x.moveTo(a, n); x.lineTo(a + n, 0); }
     x.stroke();
     const I = x.getImageData(0, 0, n, n); for (let k = 0; k < I.data.length; k += 4) I.data[k] = I.data[k + 1] = I.data[k + 2] = 255; x.putImageData(I, 0, 0);   // (white between the wires too: no dark rim in the smaller levels)
@@ -194,12 +195,12 @@
   // pit lane, the buildings, the stands
   function peBushGeo() {
     const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
-    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.2, 0.31, 0.12], R, false);
+    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.17, 0.24, 0.12], R, false);
     const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
     for (let k = 0; k < 34; k++) {
       const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
       const b0 = 0.055 + R() * 0.045, l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
-      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.2 * t, 0.29 * t, 0.11 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.46 * t, 0.86, cv), lerp(0.58 * t, 0.74, cv), lerp(0.24 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.18 * t, 0.25 * t, 0.12 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.42 * t, 0.86, cv), lerp(0.5 * t, 0.74, cv), lerp(0.25 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
       g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
     }
     for (let k = 0; k < 17; k++) {
@@ -321,7 +322,7 @@
           const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
           if (!keep(x0, z0) || !keep(x1, z1) || (naCesti && (naCesti(x0, z0, 0.3) || naCesti(x1, z1, 0.3) || naCesti((x0 + x1) / 2, (z0 + z1) / 2, 0.3)))) { acc += d; continue; }
           const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
-          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.62, 0.65, 0.63], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
+          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.86, 0.89, 0.87], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
           box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, rot, [0.6, 0.62, 0.63]);
           acc += d; st.fence += d;
         }
@@ -338,10 +339,15 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
-        const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
-        x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);
-        const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); x.fillStyle = g; x.fillRect(0, 0, 32, 64);
-        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; peRob = t; return t; },
+        // (»Videz, 10. krog«: 16 m of kerb in one picture, 32 px to the metre: the paint faded unevenly from block to block, chipped to the concrete at the joints and rubbed dark by tyres, was two flat bright colours)
+        const W = 64, H = 512, r = rng(7321), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+        for (let k = 0; k < 16; k++) {
+          const f = 0.86 + 0.16 * r(), b = 0.1 + 0.16 * r(), C = (k & 1 ? [33, 188, 255] : [224, 41, 46]).map((v) => Math.round((v * (1 - b) + 150 * b) * f)); x.fillStyle = `rgb(${C})`; x.fillRect(0, k * 32, W, 32);
+          for (let q = 0; q < 26; q++) { const s = 1 + 3 * r(), e = r() < 0.6 ? (r() < 0.5 ? 0 : 30) + 2 * r() : 32 * r(); x.fillStyle = `rgba(${r() < 0.6 ? '168,162,150' : '70,66,62'},${(0.25 + 0.4 * r()).toFixed(2)})`; x.fillRect(W * r(), k * 32 + e - s / 2, s * (1 + r()), s); }
+          x.fillStyle = 'rgba(50,46,44,0.45)'; x.fillRect(0, k * 32, W, 1); }
+        for (let k = 0; k < 15; k++) { const w = 3 + 6 * r(), u = W * r(), y = H * r(), l = 60 + 190 * r(), a = 0.07 + 0.13 * r(); x.strokeStyle = `rgba(28,26,28,${a.toFixed(2)})`; x.lineWidth = w; for (const o of [0, -H]) { x.beginPath(); x.moveTo(u, y + o); x.lineTo(u + (r() - 0.5) * 14 * (o ? 0 : 1), y + o + l); x.stroke(); } }
+        const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0.12)'); g.addColorStop(0.2, 'rgba(0,0,0,0)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(40,34,24,0.4)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / 8); t.anisotropy = 8; peRob = t; return t; },
       barKind: (f, side) => {   // what the barrier is, as OSM maps it round the circuit (barrier=tyres, barrier=guard_rail; f the share of the lap, m along the OSM line of 2332 m from the start line, OSM 15. 12. 2026):
         // outside (left, the circuit runs clockwise) tyre walls nearly all the way round, steel rail at the left by the paddock and on the long straight by the woods;
         // inside (right) steel rail along the finish straight and into the north hairpin, tyre walls on the fast right and the long left; elsewhere inside as the builder has it
@@ -350,7 +356,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.92, 0.86, 0.75]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.98, 0.84, 0.83]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
@@ -376,15 +382,151 @@
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
         { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
+        { const fm = 0.55 * Math.max(nrLCf(x, z, 0), nrLCf(x, z, 2)), g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g * 1.1, fm); c[1] = lerp(c[1], g * 0.92, fm); c[2] = lerp(c[2], g * 1.05, fm); }   // (»Videz, 10. krog«: salt-bitten olive, was lime green in the sun)
         c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });
+  /* Lighter drawing on every setting (NIZKA too), the picture from behind the car kept. The whole lap of 2.3 km lies in a rectangle of about 700 x 400 m,
+     so from most places nearly every chunk of the world is at least partly in the view, each a draw call of its own and drawn whole. So: the plain
+     meshes of one material, look and name are joined into one (peZdruzi), their triangles laid in order round the middle of the circuit by squares
+     of 24 m (peKosi), and of each only the stretch between the first and the last square in the view is drawn (js/perf-mesta.js, in the sun's
+     shadow map too). On VISOKA the small instanced plants likewise (peSadike). No plant or thing is taken out. Called by js/perf-mesta.js once the
+     world is whole */
+  const PE_KOS = 24000, PE_KOS1 = 16000;   // (PE_KOS1: what casts no shadow is drawn once, so smaller pieces cost it one call each, not two, and less out of the view is drawn)
+  const PE_ID = new THREE.Matrix4();
+  function peZdruzi(w) {
+    const lo = new Set(), P0 = THREE.Object3D.prototype, L = new Map(), noter = (v, d) => { if (!v || typeof v !== 'object' || d > 3) return; if (v.isObject3D) { if (v !== w.root) lo.add(v); return; } if (ArrayBuffer.isView(v) || v.isBufferGeometry || v.isMaterial || v.isTexture) return;
+      for (const e of Array.isArray(v) ? v.slice(0, 400) : Object.values(v)) noter(e, d + 1); };
+    for (const k in w) if (k !== 'root') noter(w[k], 0);   // (what the world hands out by itself stays its own)
+    const st = (p) => { for (; p && p !== w.root; p = p.parent) if (lo.has(p) || !p.visible || p.type !== 'Group' || p.name || Object.keys(p.userData).length || !p.matrix.equals(PE_ID)) return false; return p === w.root; };
+    w.root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || !m.visible || !m.frustumCulled || lo.has(m) || m.matrixAutoUpdate || !m.matrix.equals(PE_ID)) return;
+      const t = m.material, g = m.geometry; if (!t || Array.isArray(t) || t.wireframe || t.displacementMap || m.customDepthMaterial || m.onBeforeRender !== P0.onBeforeRender || m.onAfterRender !== P0.onAfterRender) return;
+      if (Object.keys(m.userData).some(k => k !== 'rob' && k !== 'lj') || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return;
+      const p = st(m.parent) ? w.root : m.parent, A = g.attributes; if (Object.values(A).some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute)) return;
+      const k = [p.uuid, t.uuid, m.name, m.castShadow, m.receiveShadow, m.renderOrder, m.layers.mask, !!m.userData.rob, !!g.index, Object.keys(A).filter(n => n !== 'aPr').sort().map(n => n + A[n].itemSize + A[n].normalized + A[n].array.constructor.name + !!A[n].noSeason)].join('|');
+      if (!L.has(k)) L.set(k, []); L.get(k).push(m);
+    });
+    let iz = 0, v = 0;
+    for (const M of L.values()) {
+      const m0 = M[0], g = new THREE.BufferGeometry(), nv = M.reduce((n, m) => n + m.geometry.attributes.position.count, 0), names = new Map(); if (nv < 600 && M.length < 2) continue;
+      for (const m of M) for (const n in m.geometry.attributes) if (!names.has(n)) names.set(n, m.geometry.attributes[n]);
+      for (const [n, a0] of names) { const B = new a0.array.constructor(nv * a0.itemSize); let o = 0;   // (aPr, the worn edge's: nought where a mesh has none, as the shader reads it)
+        for (const m of M) { const a = m.geometry.attributes[n], c = m.geometry.attributes.position.count * a0.itemSize; if (a) B.set(a.array.subarray(0, c), o); o += c; }
+        const b = new THREE.BufferAttribute(B, a0.itemSize, a0.normalized); if (a0.noSeason) b.noSeason = true; g.setAttribute(n, b); }
+      if (m0.geometry.index) { const J = new Uint32Array(M.reduce((n, m) => n + m.geometry.index.count, 0)); let o = 0, b = 0;
+        for (const m of M) { const I = m.geometry.index; for (let i = 0; i < I.count; i++) J[o++] = I.array[i] + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(J, 1)); }
+      // the pieces are put into the group's own first meshes: their places in the scene and their numbers, by which the see-through ones are drawn one over another, stay
+      const G = peKosi(g, M.length, m0.castShadow), out = M.slice(0, G.length); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; });
+      for (const m of M.slice(G.length)) { m.parent.remove(m); m.geometry.dispose(); }
+      if (w.cullFog && w.cullFog.includes(m0)) w.cullFog = w.cullFog.filter(m => !M.includes(m) || out.includes(m));
+      iz += M.length; v += out.length;
+    }
+    return { iz, v };
+  }
+  // a geometry cut into at most mx pieces of about PE_KOS points (PE_KOS1 without a shadow), each a compact place, its triangles in order by squares of 24 m halved again and again across the longer side.
+  // (Without an index: things made one after another; triangles that touch stay together and in their order, for a patch lies on another by the order they are drawn in)
+  function peKosi(g, mx, senca) {
+    const p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I ? I.length : g.attributes.position.count) / 3 | 0, X = new Float32Array(n), Z = new Float32Array(n), Q = new Map();
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const daj = (t, x, z) => { const k = Math.floor(x / 24) + ',' + Math.floor(z / 24); let q = Q.get(k); if (!q) Q.set(k, q = { x: Math.floor(x / 24) * 24, z: Math.floor(z / 24) * 24, T: [] }); q.T.push(t); };
+    const konec = (t) => { for (let i = od; i < t; i++) daj(i, (x0 + x1) / 2, (z0 + z1) / 2); od = t; };
+    for (let t = 0; t < n; t++) { const a = (I ? I[t * 3] : t * 3) * 3, b = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, c = (I ? I[t * 3 + 2] : t * 3 + 2) * 3;
+      if (I) { daj(t, (p[a] + p[b] + p[c]) / 3, (p[a + 2] + p[b + 2] + p[c + 2]) / 3); continue; }
+      const a0 = Math.min(p[a], p[b], p[c]), a1 = Math.max(p[a], p[b], p[c]), b0 = Math.min(p[a + 2], p[b + 2], p[c + 2]), b1 = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }
+      x0 = Math.min(x0, a0); x1 = Math.max(x1, a1); z0 = Math.min(z0, b0); z1 = Math.max(z1, b1); }
+    if (!I) konec(n);
+    const deli = (L, m) => { if (L.length < 2) return m > 1 ? [L] : L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, s = 0, u = 0, i = 0; for (const q of L) { a0 = Math.min(a0, q.x); a1 = Math.max(a1, q.x); b0 = Math.min(b0, q.z); b1 = Math.max(b1, q.z); s += q.T.length; }
+      if (a1 - a0 >= b1 - b0) L.sort((q, r) => q.x - r.x || q.z - r.z); else L.sort((q, r) => q.z - r.z || q.x - r.x);
+      const h = m >> 1, f = m > 1 ? h / m : 0.5; while (i < L.length - 1 && (i === 0 || u < s * f)) u += L[i++].T.length;
+      return m > 1 ? [...(h > 1 ? deli(L.slice(0, i), h) : [L.slice(0, i)]), ...(m - h > 1 ? deli(L.slice(i), m - h) : [L.slice(i)])] : [...deli(L.slice(0, i), 1), ...deli(L.slice(i), 1)]; };
+    const m = Math.min(mx, Math.max(1, Math.round(n * 3 / (senca ? PE_KOS : PE_KOS1)))), S = m > 1 ? deli([...Q.values()], m) : [[...Q.values()]], nv = g.attributes.position.count, R = new Int32Array(nv);
+    return S.filter(L => L.length).map((L) => {
+      const T = deli(L, 1).flatMap(q => q.T), V = [], J = new Uint32Array(T.length * 3), h = new THREE.BufferGeometry(); R.fill(-1);
+      for (let t = 0; t < T.length; t++) for (let k = 0; k < 3; k++) { const a = I ? I[T[t] * 3 + k] : T[t] * 3 + k; if (R[a] < 0) { R[a] = V.length; V.push(a); } J[t * 3 + k] = R[a]; }
+      for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, B = new a.array.constructor(V.length * s); for (let i = 0; i < V.length; i++) for (let k = 0; k < s; k++) B[i * s + k] = a.array[V[i] * s + k];
+        const b = new THREE.BufferAttribute(B, s, a.normalized); if (a.noSeason) b.noSeason = true; h.setAttribute(n, b); }
+      if (I) h.setIndex(new THREE.BufferAttribute(V.length > 65535 ? J : new Uint16Array(J), 1)); h.computeBoundingSphere(); h.computeBoundingBox(); return h;
+    });
+  }
+  // VISOKA: the grass clumps, the tall grass, the bushes and the gorse, instanced in chunks of 160 and 256 m that are drawn whole, laid out as plain meshes: the same places, shapes,
+  // normals and colours, joined by material and cut as above. The instanced ones stay, not drawn, for the seasons to paint (Render's seasonWorld): each one's new colours are
+  // brought over as it is painted. The clumps' wind (tuftWindMat): each blade's own sway in peW and peV, its phase in peW.w. (Lower settings hide them by distance: as they were)
+  function peSadike(w) {
+    const L = new Map(), nove = [], M4 = new THREE.Matrix4();
+    const enak = (t) => (/tuftWind$/.test(t.customProgramCacheKey()) ? t.uuid : [t.color.getHex(), t.emissive.getHex(), t.side, t.opacity, t.alphaTest, t.polygonOffset, t.flatShading, t.depthWrite, t.reflectivity, t.fog, t.customProgramCacheKey(), Object.keys(t.userData).filter(k => k !== 'noVz').join()].join());   // (the bushes' and the tall grass's materials are alike)
+    w.root.traverse((m) => { const t = m.material; if (!m.isInstancedMesh || !m.userData.vb || !m.instanceColor || m.name === 'crowd' || (m.castShadow && m.userData.th) || !m.visible || !t.isMeshLambertMaterial || t.map || t.transparent || !t.vertexColors || m.geometry.attributes.aPart || m.geometry.attributes.aCrowd) return;
+      const k = [m.parent.uuid, enak(t), m.castShadow, m.receiveShadow, m.renderOrder].join('|'); if (!L.has(k)) L.set(k, []); L.get(k).push(m); });
+    for (const M of L.values()) {
+      const m0 = M[0], t0 = m0.material, veter = /tuftWind$/.test(t0.customProgramCacheKey()), nv = M.reduce((n, m) => n + m.count * m.geometry.attributes.position.count, 0), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), J = [], W = veter && new Float32Array(nv * 4), V = veter && new Float32Array(nv * 2), Id = new Float32Array(nv);
+      let o = 0; const od = [];
+      for (const m of M) { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, I = g.index; od.push(o);
+        for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M4); const e = M4.elements, dx = m.position.x, dz = m.position.z, sx = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], sy = e[4] * e[4] + e[5] * e[5] + e[6] * e[6], sz = e[8] * e[8] + e[9] * e[9] + e[10] * e[10];
+          for (let k = 0; k < (I ? I.count : p.count); k++) J.push(o + (I ? I.array[k] : k));
+          for (let v = 0; v < p.count; v++, o++) { const x = p.getX(v), y = p.getY(v), z = p.getZ(v), a = n.getX(v) / sx, b = n.getY(v) / sy, c = n.getZ(v) / sz; Id[o] = o;
+            P[o * 3] = e[0] * x + e[4] * y + e[8] * z + e[12] + dx; P[o * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13] + m.position.y; P[o * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] + dz;
+            const nx = e[0] * a + e[4] * b + e[8] * c, ny = e[1] * a + e[5] * b + e[9] * c, nz = e[2] * a + e[6] * b + e[10] * c, l = Math.hypot(nx, ny, nz) || 1; N[o * 3] = nx / l; N[o * 3 + 1] = ny / l; N[o * 3 + 2] = nz / l;
+            if (veter) { const q = y * y * 0.16; W[o * 4] = q * e[0]; W[o * 4 + 1] = q * e[2]; W[o * 4 + 2] = q * 0.7 * e[8]; W[o * 4 + 3] = e[12] * 0.31 + e[14] * 0.23; V[o * 2] = q * 0.7 * e[10]; } } } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); if (veter) { g.setAttribute('peW', new THREE.BufferAttribute(W, 4)); g.setAttribute('peV', new THREE.BufferAttribute(V, 2)); }
+      g.setAttribute('peId', new THREE.BufferAttribute(Id, 1)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(J), 1));
+      const G = peKosi(g, 64, m0.castShadow), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
+      G.forEach((h, q) => { const a = h.attributes.peId.array; for (let v = 0; v < a.length; v++) { kje[a[v]] = q; v1[a[v]] = v; } h.deleteAttribute('peId'); h.attributes.color.noSeason = true; });
+      let t = t0; if (veter) { t = t0.clone(); t.onBeforeCompile = (sh, r) => { t0.onBeforeCompile(sh, r); sh.vertexShader = sh.vertexShader.replace('uniform float uWind;', 'uniform float uWind;\nattribute vec4 peW;\nattribute vec2 peV;').replace('float wPh = 0.0;', 'float wPh = peW.w;').replace(/float wK = [^;]*;\s*transformed\.x \+= [^;]*;\s*transformed\.z \+= [^;]*;/, 'float wA = sin(uWind * 2.1 + wPh), wB = sin(uWind * 1.63 + wPh * 1.3);\ntransformed.x += peW.x * wA + peW.z * wB;\ntransformed.z += peW.y * wA + peV.x * wB;'); }; t.customProgramCacheKey = () => t0.customProgramCacheKey() + 'Pe'; }
+      const nm = G.map((h) => { const m = new THREE.Mesh(h, t); m.name = m0.name; m.castShadow = m0.castShadow; m.receiveShadow = m0.receiveShadow; m.renderOrder = m0.renderOrder; m.matrixAutoUpdate = false; m.userData.noVz = true; m0.parent.add(m); if (veter) peOkno(m); return m; });
+      M.forEach((m, j) => { const c = m.geometry.attributes.color, u = m.instanceColor, S = c.itemSize;
+        const barve = () => { let q = od[j]; for (let i = 0; i < m.count; i++) for (let v = 0; v < c.count; v++, q++) { const d = G[kje[q]].attributes.color.array, x = v1[q] * 3; for (let k = 0; k < 3; k++) d[x + k] = c.array[v * S + k] * u.array[i * 3 + k]; } for (const h of G) h.attributes.color.needsUpdate = true; };
+        barve(); Object.defineProperty(u, 'needsUpdate', { set(v) { if (v === true) { this.version++; barve(); } } }); m.visible = false; });
+      if (w.cull) { const S = new Set(M); w.cull = w.cull.filter(c => !S.has(c.m)); } nove.push(...nm);
+    }
+    return nove.length;
+  }
+  // VISOKA: the trees stand in chunks of 256 m, most of one to four, each drawn twice (its shadow too): those of one shape, where there are few of it, joined into places of up to PE_DREV points, the same trees
+  const PE_DREV = 9000;
+  function peDrevesa(w) {
+    const L = new Map(); let iz = 0, v = 0;
+    w.root.traverse((m) => { const u = m.userData; if (!m.isInstancedMesh || !u.vb || !u.th || !u.tb || Object.keys(u).length !== 3 || !m.instanceColor || !m.castShadow || !m.visible || m.customDepthMaterial || m.children.length) return;
+      const k = [m.parent.uuid, m.material.uuid, u.tb.uuid, m.name, m.receiveShadow, m.renderOrder].join('|'); if (!L.has(k)) L.set(k, []); L.get(k).push(m); });
+    const deli = (M, meja) => { if (M.length < 2 || M.reduce((n, m) => n + m.count, 0) <= meja) return [M]; const o = (a) => { const q = M.map(m => m.position[a]); return Math.max(...q) - Math.min(...q); }, a = o('x') > o('z') ? 'x' : 'z';
+      M.sort((p, q) => p.position[a] - q.position[a]); const h = M.length >> 1; return [...deli(M.slice(0, h), meja), ...deli(M.slice(h), meja)]; };
+    for (const A of L.values()) { const tv = A[0].geometry.attributes.position.count; if (tv * A.reduce((n, m) => n + m.count, 0) > PE_DREV * 4) continue; for (const M of deli(A, PE_DREV / tv)) {
+      iz += M.length; v++; if (M.length < 2) continue;
+      const m0 = M[0], n = M.reduce((k, m) => k + m.count, 0), g = new THREE.BufferGeometry(), S = M.map(m => m.geometry.boundingSphere.clone().applyMatrix4(m.matrix)), s = S[0].clone(), B = new THREE.Box3(); for (const q of S) B.union(q.getBoundingBox(new THREE.Box3()));
+      for (const a in m0.geometry.attributes) g.setAttribute(a, m0.geometry.attributes[a]); if (m0.geometry.index) g.setIndex(m0.geometry.index);
+      B.getCenter(s.center); s.radius = Math.max(...S.map(q => q.center.distanceTo(s.center) + q.radius)); const cx = s.center.x, cz = s.center.z, im = new THREE.InstancedMesh(g, m0.material, n), vb = []; let o = 0;
+      const od = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.name = m0.name; g.setAttribute('peOd', od);
+      for (const m of M) { const dx = m.position.x - cx, dz = m.position.z - cz, e = im.instanceMatrix.array; e.set(m.instanceMatrix.array, o * 16); im.instanceColor.array.set(m.instanceColor.array, o * 3);
+        for (let i = o; i < o + m.count; i++) { for (const [k, q] of [[0, 12], [1, 14]]) { const f = e[i * 16 + q] * 0.37; od.array[i * 2 + k] = f - Math.floor(f); } e[i * 16 + 12] += dx; e[i * 16 + 14] += dz; } o += m.count; for (const b of m.userData.vb) vb.push(b.clone().translate(new THREE.Vector3(dx, 0, dz))); }
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, s.center.y, 0), s.radius); im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.frustumCulled = im.castShadow = true; im.receiveShadow = m0.receiveShadow; im.renderOrder = m0.renderOrder;
+      im.userData.vb = vb; im.userData.th = m0.userData.th; im.userData.tb = m0.userData.tb; peSenca(im); m0.parent.add(im); for (const m of M) m.parent.remove(m);
+      if (w.cull) { const R = new Set(M), c0 = w.cull.length; w.cull = w.cull.filter(c => !R.has(c.m)); if (w.cull.length < c0) w.cull.push({ m: im, x: cx, z: cz, r: s.radius }); }
+    } }
+    return { iz, v };
+  }
+  // the holes in a crown's shadow (js/render-senca.js, leafDepth) begin at the tree's place in its own chunk: a joined tree brings that place along (peOd), so its shadow is the same
+  const peSence = new Map();
+  function peSenca(im) {
+    let D; Object.defineProperty(im, 'customDepthMaterial', { configurable: true, enumerable: true, get: () => D, set(t0) {
+      if (!t0 || !t0.isMeshDepthMaterial || t0.customProgramCacheKey() !== 'senca-leaf') { D = t0; return; }
+      if (!peSence.has(t0)) { const t = t0.clone(); t.customProgramCacheKey = () => 'senca-leafPe';
+        t.onBeforeCompile = (sh, r) => { t0.onBeforeCompile(sh, r); sh.vertexShader = sh.vertexShader.replace('uniform vec4 uHoles;', 'uniform vec4 uHoles; attribute vec2 peOd;').replace('fract( instanceMatrix[ 3 ].xz * 0.37 )', 'peOd'); }; peSence.set(t0, t); }
+      D = peSence.get(t0); } });
+  }
+  function peOkno(m) {   // (what js/perf-mesta.js does, for a material with a vertex shader of its own, which it draws whole)
+    const F = new THREE.Frustum(), M4 = new THREE.Matrix4(), v = new THREE.Vector3(), g = m.geometry, p = g.attributes.position.array, I = g.index.array, T = I.length, seg = Math.max(48, Math.ceil(T / 768)) * 3, B = [];
+    for (let a = 0; a < T; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(T, a + seg); j++) b.expandByPoint(v.fromArray(p, I[j] * 3)); B.push(b.expandByScalar(0.5)); }
+    m.onBeforeRender = (r, sc, cam) => { F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let a = 0, b = B.length; while (a < b && !F.intersectsBox(B[a])) a++; while (b > a && !F.intersectsBox(B[b - 1])) b--; g.setDrawRange(a * seg, Math.min(T, b * seg) - a * seg); };
+    m.onAfterRender = () => g.setDrawRange(0, Infinity);
+  }
+  function peLahko(w, track, opts, scene) {
+    return API.ownRnd(() => { const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
+  }
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
   // »Videz, 8. krog«: the autumn is this track's own (as js/world-bigsur.js): the shared one turns every green to straw and the grass picture orange once more, and on this
   // coast's straw-coloured grass the two together were bright orange, with red gorse and pines, both evergreen. So the builder colours the autumn itself (peJesen: the
   // grass a shade browner, the birches yellow, little bloom on the gorse) and the render leaves it as built; the winter's snow is the shared one
   World.ext.pembrey = (scene, tex, opts) => {
     API.peJesen = !!opts && opts.season === 'autumn';
+    if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
     return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
   // the kerbs' own texture (curbTex) is not known to the shared worn verge (js/world-prehod.js): it took the kerb itself for ground, with a lilac strip over most of its red and

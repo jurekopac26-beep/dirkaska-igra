@@ -7,8 +7,7 @@
 // once), the whole car on fire, the car stops and the game is over (the user, 9. 11. 2026: »Ko ti enkrat odpade kolo, je igre konec«; no
 // ZAMENJAJ KOLO, no second wheel). A pit stop: four new tyres, cold for a lap. Damage off: the wear only.
 // The user's choices of 3. 11. 2026: the cold tyres after a stop grip less only on the KOLIBRI (opts.tyreCold; on the others' cars the light
-// blue dots only), rain tyres on a drying road wear 2.5 times (every car), no wear in a mission (the mission's options: no tyreRule, checked
-// in tests/missions.test.js), the wear also in a time trial and on a track without pits.
+// blue dots only), rain tyres on a drying road wear 2.5 times (every car), the wear also in a time trial and on a track without pits.
 //   node tests/kolibri-tyres.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -93,7 +92,7 @@ const pitStop = (o) => {
   const { P, stop, gc } = pitStop();
   check('a pit stop: four new tyres, none burning; cold for a lap after it (less grip, warming up)', stop && P.kt.d.every(v => v === 0) && P.kt.hot === -1 && P.kt.cold > 0.2 && P.kt.cold < 0.95 && gc < 0.92 && P.kt.w[0] < 0.1, `grip cold ${gc.toFixed(2)}, 20 s on ${C.ktGrip(P)[0].toFixed(3)} (cold ${P.kt.cold.toFixed(2)}), wear ${f2(P.kt.w)}`);
 }
-// 6. the user's choices of 3. 11. 2026 (opts.tyreCold, the wet tyres' wear, the time trial and the track without pits; no mission: missions.test.js)
+// 6. the user's choices of 3. 11. 2026 (opts.tyreCold, the wet tyres' wear, the time trial and the track without pits)
 {
   const SOK = C.MODELS.find(m => m.id === 'sokol'), ALL = C.MODELS.map(m => m.id), all = { playerModel: SOK, tyreRule: ALL, wheelRule: ALL };
   const a = race(), b = race(all), c = race(Object.assign({}, all, { tyreCold: undefined })), d = race({ tyreCold: ['sokol'] });
@@ -108,7 +107,7 @@ const pitStop = (o) => {
   check('rain tyres on a drying road (the line under 25 % wet) wear 2.5 times, on a wet one, slicks and without a set the usual: the KOLIBRI and another car', [ra, rb].every(x => Math.abs(x.drying - 2.5) < 1e-9 && x.edge === 1 && x.slicks === 1 && x.none === 1), JSON.stringify({ KOLIBRI: ra, SOKOL: rb }));
   const B = track('pikes'), wb = wear(a, { k: 'wet', wear: 0 }, 0.1, B) / wear(a, { k: 'wet', wear: 0 }, 0.5, B);
   check('on a road up a mountain (no set of tyres, one run) the wear does not depend on it', wb === 1, `x${wb}`);
-  // the wear in a time trial and on a track without pits (a mission has none: tests/missions.test.js)
+  // the wear in a time trial and on a track without pits
   const run = (id, o) => { const T = track(id), r = race(Object.assign({ numAI: 0, laps: 1, tt: !!T.open, playerModel: SOK, tyreRule: ALL, wheelRule: undefined }, o), T); r.start(); const Q = r.player; let t = 0; while (!Q.finished && t < 900) { C.aiControl(Q, r, DT); r.step(DT); t += DT; } return { r, Q }; };
   const tt = run('pikes'), cc = run('sosnova');
   check('the wear also in a time trial (an open road, no pits: ~0.24 at the finish) and on a track without pits (a lap of a circuit): every car', tt.r.timeTrial && !tt.r.track.def.pit && tt.Q.kt.w.every(w => w > 0.19 && w < 0.29) && !cc.r.track.def.pit && cc.Q.kt.w.every(w => w > 0.02), `time trial ${tt.r.timeTrial} ${f2(tt.Q.kt.w)}; Marrakesh ${f2(cc.Q.kt.w)}`);

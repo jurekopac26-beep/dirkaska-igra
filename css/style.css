@@ -59,8 +59,6 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
    #h-tower is a child of #h-rank, position: fixed, placed by game.js hudCol in the screen's pixels */
 #hud { --hb: clamp(26px, 8.5vh, 44px); }
 #h-rank { --hd: .25; --hw: .297; --hl: .375; --hg1: .125; --hg2: .3125; --o: #0a0e14; position: absolute; left: calc(12px + var(--sl)); top: calc(8px + var(--st)); display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }   /* (flex-start: nothing stretched to the widest one under the rows) */
-#h-rlbl { display: none; font: 800 italic calc(var(--hb) * .3)/1 'ApexMenu', var(--f-ui); letter-spacing: .06em; text-shadow: 1px 1px 0 var(--o), -1px 1px 0 var(--o), 1px -1px 0 var(--o), -1px -1px 0 var(--o), 0 1px 3px rgba(0, 0, 0, .7); }
-#hud.pol #h-rlbl { display: block; margin-bottom: 2px; }   /* (the run from the police: POLICIJA over the number, the patrol cars after the player) */
 #h-main { display: flex; flex-direction: column; gap: calc(var(--hb) * .125); padding: 6px 6px 8px 8px; margin: -6px 0 0 -8px; background: radial-gradient(ellipse farthest-side at 42% 50%, rgba(6, 9, 14, .55), rgba(6, 9, 14, .3) 55%, transparent 88%);
   color: var(--chalk); font-family: 'ApexMenu', var(--f-ui); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 1px 1px 0 var(--o), -1px 1px 0 var(--o), 1px -1px 0 var(--o), -1px -1px 0 var(--o), 0 1px 3px rgba(0, 0, 0, .7); }
 #h-row1, .h-rankrow, #h-spd { display: flex; align-items: baseline; }
@@ -112,57 +110,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #tw-strip .c.me em { color: #3a3420; }
 #tw-strip .sep { flex: none; width: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgba(255, 255, 255, .7); }
 @media (min-width: 900px) { #tw-strip { left: 50%; right: auto; width: 760px; transform: translateX(-50%); border-radius: 0 0 6px 6px; } #tw-strip .c b { font-size: 16px; } #tw-strip .c span { font-size: 12px; } #tw-strip .c em { font-size: 10.5px; } }   /* (a computer's wide screen: the row in the middle, not stretched over all of it) */
-#hud.nv #tw-strip, #hud.nv #h-rank, #hud.nv #h-tower, #hud.nv #h-times, #hud.nv #h-sec, #hud.nv #h-lap, #hud.nv #h-note { display: none; }   /* (NEW VERSION · TEST 1: free driving, nothing to count, no corner signs) */
-/* the open road (Vršič): the run from the police (the heat in stars, the busted meter, flat tyres), the duel's gap to the rival */
-#h-pol, #h-gap { display: none; }
-#hud.pol #h-pol { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 3px; }
-#h-heat { font: 700 clamp(13px, 3.4vh, 18px)/1 var(--f-ui); color: #ffd23c; letter-spacing: 2px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-#h-bust { width: clamp(90px, 22vw, 150px); height: 6px; border-radius: 3px; background: rgba(10, 13, 18, 0.55); overflow: hidden; opacity: 0; transition: opacity 0.3s; }
-#h-pol.warn #h-bust { opacity: 1; }
-#h-bustbar { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #3a78ff, #ff3b3b); }
-#h-flat { font: 700 clamp(9px, 2.4vh, 12px)/1.2 var(--f-ui); color: #ff6a4d; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-/* out of their sight: the hiding meter; lost: the stars grey, the label */
-#h-hide { width: clamp(90px, 22vw, 150px); height: 5px; border-radius: 3px; background: rgba(10, 13, 18, 0.55); overflow: hidden; display: none; }
-#h-pol.hid #h-hide { display: block; }
-#h-hidebar { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #3fbf74, #b8f5cc); }
-#h-hidel { font: 700 clamp(8px, 2.2vh, 11px)/1.2 var(--f-ui); color: #7ee3a2; letter-spacing: 1px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-#h-pol.lost #h-heat { color: #8b93a3; }
-#h-pol.pre #h-heat, #h-pol.pre #h-bust { display: none; }   /* (before the chase: no stars, no busted meter) */
-/* the run from the police: the checkpoint ahead and what to do there (before the chase), the hideout at the top near the end */
-#h-chk { display: none; }
-#h-chk.on { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 3px; padding: 3px 9px 4px; max-width: min(46vw, 380px); border-radius: 5px; border-bottom: 2px solid #3a78ff; background: rgba(8, 16, 36, 0.78); text-align: center; }
-#h-chk b { font: 700 italic clamp(10px, 2.9vh, 14px)/1.2 var(--f-ui); color: #ffd23c; letter-spacing: 0.04em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-#h-chk span { font: 600 clamp(9px, 2.4vh, 12px)/1.25 var(--f-ui); color: #e3ebff; }
-/* the police radio: a line at a time at the bottom, between the steering and the pedals, over the arrows (the speaker's call sign first; in person:
-   the officer, the driver, in yellow) */
-#h-radio { display: none; }
-#hud.pol #h-radio { display: block; position: absolute; left: 50%; bottom: calc(50px + var(--sb)); transform: translateX(-50%); width: max-content; max-width: min(44vw, 430px, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); padding: 4px 9px;
-  border-left: 3px solid #3a78ff; border-radius: 4px; background: rgba(8, 16, 36, 0.78); font: 600 clamp(9px, 2.4vh, 12px)/1.3 var(--f-ui); color: #e3ebff; text-align: left; opacity: 0; transition: opacity 0.25s; }
-#hud.pol #h-radio.show { opacity: 1; }
-#hud.pol #h-radio.person { border-left-color: #ffd23c; background: rgba(28, 24, 10, 0.8); color: #fff6dc; font-style: italic; }
-#h-radio b { margin-right: 6px; color: #8fb3ff; font-size: 0.85em; letter-spacing: 1px; font-style: normal; }
-#h-radio.person b { color: #ffd23c; }
-@media (orientation: landscape) { #hud.pol.shot #h-radio { bottom: calc(12px + var(--sb)); } }   /* (a TV shot: no arrows under it) */
-/* the patrol cars behind the player: an arrow for each (where it is from the car's heading, across the bar by that), the metres back along the road */
-#h-tail { display: none; }
-#hud.pol #h-tail { display: block; position: absolute; left: 50%; bottom: calc(6px + var(--sb)); width: min(46vw, 440px, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); height: 40px; transform: translateX(-50%); }   /* (between the steering and the pedals) */
-#h-tail i { display: none; position: absolute; bottom: 0; width: 52px; margin-left: -26px; flex-direction: column; align-items: center; gap: 1px; font-style: normal; transition: left 0.25s; }
-#h-tail i.on { display: flex; }
-#h-tail svg { width: clamp(16px, 4.6vh, 22px); height: clamp(16px, 4.6vh, 22px); transform-origin: 50% 50%; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.9)); }
-#h-tail path { fill: #3a78ff; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.2; stroke-linejoin: round; }
-#h-tail i.r path { fill: #ff3b3b; }
-#h-tail i.s path { fill: #9aa3b5; stroke: rgba(255, 255, 255, 0.5); }
-#h-tail span { font: 700 clamp(9px, 2.4vh, 12px)/1 var(--f-ui); color: #e3ebff; text-shadow: 0 1px 2px #000; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#h-tail i.s span { color: #c2c8d4; }
-#h-tail i.n svg { width: clamp(20px, 5.8vh, 28px); height: clamp(20px, 5.8vh, 28px); }   /* (the nearest one) */
-#h-tail i.n span { color: #fff; }
-@media (orientation: portrait) {   /* (a phone upright: above the steering and the pedals) */
-  #hud.pol #h-tail { bottom: calc(26px + clamp(100px, 32vw, 150px) + var(--sb)); width: 84vw; }   /* (above the gas pedal, the tallest control) */
-  #hud.pol #h-radio { bottom: calc(70px + clamp(100px, 32vw, 150px) + var(--sb)); max-width: 86vw; }
-  #h-chk.on { max-width: 42vw; padding: 2px 6px 3px; }   /* (between the place and the map) */
-  #h-chk b { font-size: clamp(10px, 3.1vw, 13px); }
-  #h-chk span { font-size: clamp(9px, 2.7vw, 11px); }
-}
+/* the open road: the duel's gap to the rival */
+#h-gap { display: none; }
 #hud.duel #h-gap { display: block; margin-top: 3px; font: 700 clamp(9px, 2.5vh, 12px)/1.2 var(--f-ui); color: #ffb86a; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 #hud.duel #h-gap.behind { color: #9fe07a; }
 #h-split { height: 1.2em; margin-top: 2px; font: 700 italic clamp(11px, 3vh, 15px)/1.2 'ApexMenu', var(--f-ui); color: var(--meter); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .3s; }
@@ -182,7 +131,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #h-ttsp td.fast { color: var(--meter); } #h-ttsp td.slow { color: var(--curb); }
 /* time trial (kronometer): no position, CP counter + altitude instead of laps */
 #h-alt { display: none; margin-top: 2px; color: var(--chalk); font-variant-numeric: tabular-nums; }
-#hud.tt #h-rlbl, #hud.tt .h-rankrow { display: none; }   /* (the place and the total; the speed stays) */
+#hud.tt .h-rankrow { display: none; }   /* (the place and the total; the speed stays) */
 #hud.tt #h-alt, #hud.up #h-alt { display: block; }   /* (a race up an open road: the altitude under the km) */
 #hud.tt #h-lap { font-size: calc(var(--hb) * .5); }   /* (the checkpoints: no place over them) */
 #h-map { position: absolute; right: var(--map-r); top: var(--map-t); width: var(--map-w); height: var(--map-h); background: rgba(10, 14, 20, .45); border-radius: 8px; }
@@ -204,7 +153,6 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
    takes that place: under the clock, centred) */
 @media (orientation: landscape) {
   #h-note { top: calc(var(--st) + 8px); left: auto; right: calc(50% + clamp(106px, 29.5vh, 134px)); width: clamp(40px, 12.2vh, 66px); height: clamp(40px, 12.2vh, 66px); margin-left: 0; }   /* (between the rank's label and the clock: 44 px on a phone 360 px high) */
-  #hud.pol #h-note { right: calc(50% + clamp(134px, 37vh, 156px)); }
   #hud.school #h-note { top: calc(var(--st) + clamp(82px, 23vh, 96px)); right: auto; left: 50%; margin-left: calc(clamp(46px, 14vh, 66px) / -2); }
 }
 #h-lights { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px 12px; background: rgba(8, 10, 14, .78); border-radius: 12px; opacity: 0; transition: opacity .25s; }
@@ -336,7 +284,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 /* the team radio: the engineer's message, the RADIO tag at the start of its first line */
 #h-teamradio { padding: 4px 6px 5px 5px; background: rgba(10, 14, 20, .45); border-left: 4px solid var(--lcd); color: #fff; font: 600 11.5px/1.3 var(--f-ui); overflow-wrap: break-word; }
 #h-teamradio b { display: inline-block; margin: 0 4px 0 0; padding: 0 4px; border-radius: 3px; background: var(--lcd); color: #111; font: 800 italic 9px/1.45 var(--f-ui); letter-spacing: .04em; vertical-align: 1px; }
-#hud.shot > *:not(#podium-cap):not(#h-radio) { visibility: hidden; }   /* a TV shot (the jets before the start, the podium; busted: the arrest, the radio on): no HUD */
+#hud.shot > *:not(#podium-cap) { visibility: hidden; }   /* a TV shot (the jets before the start, the podium; busted: the arrest, the radio on): no HUD */
 #podium-cap { position: absolute; left: 50%; bottom: calc(10px + var(--sb, 0px)); transform: translateX(-50%); display: flex; gap: 14px; padding: 6px 14px; border-radius: 6px; background: rgba(12,16,40,.72); font: 700 italic clamp(12px, 3.4vh, 18px)/1.2 var(--f-ui); color: var(--chalk); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
 #podium-cap.show { opacity: 1; }
 #podium-cap b { color: #ffcf2e; }
@@ -445,7 +393,6 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 #s-photo.hidden .ph-top, #s-photo.hidden .ph-bar { display: none; }
 /* Na progo: at the bottom between the driving buttons, clear of the car; upright there is no room between them: just over them */
 #btn-rescue { position: absolute; z-index: 6; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); padding: 10px 18px; border-radius: 22px; border: 2px solid var(--lcd); background: rgba(14,18,25,.8); color: var(--lcd); font: 700 italic 15px/1 var(--f-ui); }
-#hud.pol ~ #btn-rescue { bottom: auto; top: 58%; }   /* (the police: the radio and the damage strip are at the bottom) */
 
 /* ================= SCREENS ================= */
 .screen { position: absolute; inset: 0; z-index: 10; display: none; align-items: center; padding: calc(10px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl)); }
@@ -563,7 +510,7 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
 #toast.show { opacity: 1; }
 #toast.tap.show { pointer-events: auto; cursor: pointer; }   /* (game.js sndNote: a tap turns the sound on) */
 #toast.col.tap { border-left-color: var(--lcd); background: rgba(10, 14, 20, .82); }
-@media (orientation: landscape) { #toast { max-width: min(80vw, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); } }   /* (on its side: between the steering arrows and the pedals, as #h-radio) */
+@media (orientation: landscape) { #toast { max-width: min(80vw, calc(100vw - 2 * (40px + 2 * clamp(64px, 23vh, 104px)) - 2 * max(var(--sl), var(--sr)))); } }   /* (on its side: between the steering arrows and the pedals) */
 /* in a race: the last in the column under the map (game.js hudCol), its width; gone at once; no room yet: it waits */
 #toast.col { background: rgba(10, 14, 20, .45); border-left: 4px solid #3aa0ff; left: auto; right: var(--map-r); bottom: auto; top: calc(var(--map-t) + var(--map-h) + 4px); transform: none; width: var(--map-w); max-width: none; padding: 5px 6px 6px 4px; border-radius: 8px; font-size: 11.5px; line-height: 1.3; overflow-wrap: break-word; text-align: left; transition: none; }
 #toast.col.show { animation: colIn .2s ease-out; }
@@ -590,7 +537,6 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
      (.375). What is under the line moves down with it (the duel's gap, the police's panel), their corner signs too; Pikes Peak: the
      checkpoints' tiles over the line already; the driving school: no second row */
   #hud { --hb: clamp(24px, 8.2vw, 40px); --sx: calc(2px + var(--hb) * 2.19 - clamp(15px, 4.8vw, 22px) - clamp(10px, 3vw, 13px)); }   /* (row 1 the place over the speed: .84 + .16 + .504 of --hb) */
-  #hud.pol { --sx: calc(5px + var(--hb) * 2.3 - clamp(15px, 4.8vw, 22px) - clamp(10px, 3vw, 13px)); }
   #h-time { font-size: clamp(15px, 4.8vw, 22px); }
   #h-best { font-size: clamp(10px, 2.8vw, 13px); }
   #h-split { font-size: clamp(10px, 3vw, 13px); }
@@ -604,7 +550,6 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
   #hud.pkc #h-note { top: calc(var(--st) + clamp(94px, 24.5vw, 104px)); }
   #hud.school #h-note { top: calc(var(--st) + clamp(88px, 24vw, 96px)); }
   #hud.duel #h-note { top: calc(var(--st) + clamp(82px, 21.5vw, 92px) + var(--sx)); }
-  #hud.pol #h-note { top: calc(var(--st) + clamp(190px, 46vw, 196px) + var(--sx)); }
   #h-fly { top: 40%; }   /* (upright: below the tower, above the car) */
   #h-fly i { width: clamp(24px, 8.5vw, 42px); height: clamp(24px, 8.5vw, 42px); }
   #h-fly b { font-size: clamp(14px, 4.6vw, 24px); }
@@ -898,7 +843,7 @@ select.txt:disabled { opacity: .75; }
 /* the timing tower (at the right in the column under the map: upright right under the map, on its side the last in it): the order with the gaps, as on TV */
 #h-tower { display: none; flex-direction: column; gap: 1px; margin-top: 6px; font: 700 italic clamp(9px, 2.6vw, 12px)/1 var(--f-ui); color: #fff; }
 #hud.tw #h-tower { display: flex; }
-#hud.tt #h-tower, #hud.pol #h-tower { display: none; }
+#hud.tt #h-tower { display: none; }
 .tw-r { display: flex; align-items: center; gap: 4px; min-width: 7.6em; padding: 2px 6px 2px 3px; border-radius: 3px; background: rgba(10, 14, 20, .62); text-shadow: 0 1px 1px rgba(0, 0, 0, .6); }
 .tw-r b { width: 1.3em; text-align: right; font-variant-numeric: tabular-nums; }
 #h-tower.n3 .tw-r b { width: 1.9em; }   /* a field of 100 (the Nordschleife's race): three digits */
@@ -934,7 +879,7 @@ select.txt:disabled { opacity: .75; }
 #h-school { display: none; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 54px); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 6px; background: rgba(10, 14, 20, .7);
   font: 700 italic clamp(11px, 3vh, 15px)/1.2 var(--f-ui); color: #fff; white-space: nowrap; letter-spacing: .03em; pointer-events: none; }
 #hud.school #h-school { display: block; }
-#hud.school #h-rlbl, #hud.school .h-rankrow, #hud.school #h-row2, #hud.school #h-lap, #hud.school #h-sec, #hud.school #h-best { display: none; }   /* (the speed alone in the rows) */
+#hud.school .h-rankrow, #hud.school #h-row2, #hud.school #h-lap, #hud.school #h-sec, #hud.school #h-best { display: none; }   /* (the speed alone in the rows) */
 /* the ghosts on the leaderboard: the player's to share (a link or a file), a friend's shared one */
 .gh-box { margin-top: 10px; }
 .gh-box .desc { margin: 4px 0; }

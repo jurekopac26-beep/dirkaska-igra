@@ -19,7 +19,7 @@
 //                                                      against the plain one
 //   --seeds 71,72,73,74,75,76   the runs            --cv 6   the version          --var zrcalno,brez,obratno   the versions (dirke)
 //   --secs 900                  the longest race    --json   everything as JSON on stdout
-// Default tracks: spa hiva koli ujarras cusco sacalobra seoul bathurst furka (all real, none frozen).
+// Default tracks: spa hiva koli ujarras cusco sacalobra seoul bathurst (all real, none frozen).
 // Units: s, m, m/s, % of damage.
 'use strict';
 const path = require('path'), crypto = require('crypto');
@@ -31,7 +31,7 @@ const argv = process.argv.slice(2), VALUED = ['--seeds', '--cv', '--var', '--sec
 const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const SEEDS = arg('--seeds', '71,72,73,74,75,76').split(',').map(Number), CV = +arg('--cv', 6), VARS = arg('--var', 'zrcalno,brez,obratno').split(','), SECS = +arg('--secs', 900), JSON_OUT = argv.includes('--json');
 const POS = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1])), PART = POS[0] || 'dirke';
-const TRACKS = POS.length > 1 ? POS.slice(1) : ['spa', 'hiva', 'koli', 'ujarras', 'cusco', 'sacalobra', 'seoul', 'bathurst', 'furka'];
+const TRACKS = POS.length > 1 ? POS.slice(1) : ['spa', 'hiva', 'koli', 'ujarras', 'cusco', 'sacalobra', 'seoul', 'bathurst'];
 const f = (v, d = 1) => v == null || !Number.isFinite(v) ? '-' : v.toFixed(d), say = (...a) => { if (!JSON_OUT) console.log(...a); };
 const table = (head, rows) => { const w = head.map((h, j) => Math.max(h.length, ...rows.map(r => String(r[j]).length))); for (const r of [head].concat(rows)) say('  ' + r.map((x, j) => String(x).padEnd(w[j])).join('  ')); };
 const OUT = {};

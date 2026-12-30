@@ -2,7 +2,7 @@
    A sheet from the bottom (lying: a panel on the right) with the flags of the countries that have tracks in the mode, by continent and
    A to Z in each (the shown track's country gold, a count on a flag with more tracks), the test tracks apart in a tile of their own at the
    end (they leave the game before its release). A country with one track opens its card at once, one with more its tracks (picture,
-   length, climb or corners, type, PENDING, TEST). Over the flags a search (a place or a country, the accents left out: the answer is the
+   length, climb or corners, type). Over the flags a search (a place or a country, the accents left out: the answer is the
    tracks) and the four categories as filters, each with its icon (Circuit, Open road, Rally: the menu's groups; Ice: a track on ice, the
    track's def.ice): with any of them on, the tracks found instead of the flags. A track's card: its shape from above (MENU.shapes; a test
    track: its picture), its facts, the player's best and its heights,
@@ -11,10 +11,10 @@
    the cross or Back (the phone's too: the history) to close it.
    MenuIzbor.open(o): o.root the menu's element (#mn in its shadow root), o.cur the id of the track shown, o.list the mode's tracks in the
    list's order ({ id, name, country, flag (the flag's address or ''), img, img2 (a picture for a missing img, or ''), km, alt, corners, group,
-   test, pending, open, ice, lat, lon }),
+   open, ice, lat, lon }),
    o.shape(id) (x, y pairs or null), o.heights(id) ({ L, H, real } or null), o.prog(id) (the game's progress: js/game.js MenuBridge.progress),
-   o.pick(id), o.race(id), o.buzz(), o.click(); o.nu ({ top: the menu's buttons over it }): NEUPORABNO's list (nuView: the hidden tracks, js/menu.js
-   nuSheet) instead of the countries. MenuIzbor.close(now), back() (Esc, the pad's B: the layer under it, else closed), isOpen(),
+   o.pick(id), o.race(id), o.buzz(), o.click().
+   MenuIzbor.close(now), back() (Esc, the pad's B: the layer under it, else closed), isOpen(),
    sheet() (the gamepad's part of the screen), mark(p) (a progress mark: the screen's row); use(o) (the Earth's cards: the rows and the
    track's card, js/menu-zemlja.js) and nazaj (the history of the layers, the Earth's too). */
 window.MenuIzbor = (function () {
@@ -111,7 +111,6 @@ window.MenuIzbor = (function () {
   // a flag in a 3:2 box, as the mockup's (stretched to it); a country without a flag: its first letters
   const flag = (url, name) => url ? '<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><image href="' + esc(url) + '" width="30" height="20" preserveAspectRatio="none"/></svg>'
     : '<span class="nf" aria-hidden="true">' + esc(String(name || '?').slice(0, 3).toUpperCase()) + '</span>';
-  const TEST = '<span class="tst" aria-hidden="true">TEST</span>';
 
   let o = null, el = null, view = null, prevs = [], P = {};   // (view: what the sheet shows; prevs: the views under it, Back returns to them; P: the progress)
   const byId = (id) => o.list.find(t => t.id === id);
@@ -120,24 +119,22 @@ window.MenuIzbor = (function () {
   function countries() {
     const by = new Map();
     for (const t of o.list) {
-      if (t.test) continue;
       const k = t.country || t.name; if (!by.has(k)) by.set(k, { name: k, flag: t.flag, ids: [], lat: 0, lon: 0, n: 0 });
       const c = by.get(k); c.ids.push(t.id); if (t.lat != null && t.lon != null) { c.lat += t.lat; c.lon += t.lon; c.n++; }
     }
     for (const c of by.values()) { if (c.n) { c.lat /= c.n; c.lon /= c.n; } else c.lat = c.lon = null; }
     return [...by.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
   }
-  const tests = () => o.list.filter(t => t.test);
   const third = (t) => t.alt ? [(t.alt[1] < t.alt[0] ? '−' : '+') + num(Math.abs(t.alt[1] - t.alt[0])) + ' m', t.alt[1] < t.alt[0] ? 'Descent' : 'Climb']
     : t.corners != null ? [String(t.corners), 'Corners'] : null;
   const facts = (t) => { const c = third(t); return t.km.toFixed(2) + ' km' + (c ? ' · ' + (c[1] === 'Corners' ? c[0] + ' corners' : c[0]) : '') + ' · ' + typeOf(t); };
   const tracks = (n) => n + (n === 1 ? ' track' : ' tracks');
-  // a track's row: its picture with the mark, the name (wf: its country's flag before it: the search's answers), the facts, the best, the tag
+  // a track's row: its picture with the mark, the name (wf: its country's flag before it: the search's answers), the facts, the best
   function row(id, wf) {
-    const t = byId(id), p = prog(id), tag = t.test ? '<em>TEST</em>' : t.pending ? '<em class="p">PENDING</em>' : t.trial ? '<em class="tt">TIME TRIAL</em>' : '';
+    const t = byId(id), p = prog(id);
     const best = kindOf(p) !== 'new' && (p.txt || p.pos) ? '<span class="bt">' + esc(p.txt || '') + (p.pos ? '<small>' + ord(p.pos) + '</small>' : '') + '</span>' : '';
     return '<button class="izb-t' + (id === o.cur ? ' on' : '') + '" data-t="' + esc(id) + '"><span class="izb-im"><img src="' + esc(t.img) + '"' + (t.img2 ? ' data-alt="' + esc(t.img2) + '"' : '') + ' alt="" loading="lazy" decoding="async">' + mark(p) + '</span>' +
-      '<span class="tx"><b>' + (wf && t.flag ? '<span class="izb-mf">' + flag(t.flag, t.country) + '</span>' : '') + esc(t.name) + '</b><small>' + facts(t) + '</small>' + best + tag + '</span><span class="izb-go">' + GO + '</span></button>';
+      '<span class="tx"><b>' + (wf && t.flag ? '<span class="izb-mf">' + flag(t.flag, t.country) + '</span>' : '') + esc(t.name) + '</b><small>' + facts(t) + '</small>' + best + '</span><span class="izb-go">' + GO + '</span></button>';
   }
   function head(title, sub, left) {
     return '<div class="izb-head">' + (left || '') + '<div class="t"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div><button class="izb-btn" data-x aria-label="Close">' + X + '</button></div>';
@@ -165,36 +162,19 @@ window.MenuIzbor = (function () {
       return ids.length ? '<div class="izb-sub">' + tracks(ids.length) + '</div><div class="izb-list">' + ids.map(id => row(id, true)).join('') + '</div>'
         : '<p class="izb-none">' + none() + '</p>';
     }
-    const C = countries(), cur = byId(o.cur), curC = cur && !cur.test ? cur.country || cur.name : null, by = CONT.map(() => []);
+    const C = countries(), cur = byId(o.cur), curC = cur ? cur.country || cur.name : null, by = CONT.map(() => []);
     for (const c of C) by[contOf(c)].push(c);
     const sec = (name, n, tiles) => '<div class="izb-ct">' + name + '<small>' + n + '</small></div><div class="izb-grid">' + tiles + '</div>';
-    const T = tests();
     return by.map((cs, k) => !cs.length ? '' : sec(CONT[k], cs.reduce((a, c) => a + c.ids.length, 0), cs.map(c => {
       const one = c.ids.length === 1, t = byId(c.ids[0]);
       return '<button class="izb-c' + (c.name === curC ? ' on' : '') + '" data-c="' + esc(c.name) + '" aria-label="' + esc(c.name + ': ' + (one ? t.name : tracks(c.ids.length))) + '"><span class="f">' + flag(c.flag, c.name) +
         (one ? '' : '<span class="n">' + c.ids.length + '</span>') + '<span class="izb-pm">' + mark(bestOf(c.ids.map(prog))) + '</span></span><b>' + esc(c.name) + '</b><small>' + esc(one ? t.name : tracks(c.ids.length)) + '</small></button>';
-    }).join(''))).join('') + (!T.length ? '' : sec('For testing', T.length, '<button class="izb-c' + (cur && cur.test ? ' on' : '') + '" data-test aria-label="Test tracks: ' + tracks(T.length) + '"><span class="f t">' + TEST +
-      '<span class="n">' + T.length + '</span><span class="izb-pm">' + mark(bestOf(T.map(t => prog(t.id)))) + '</span></span><b>Test tracks</b><small>' + tracks(T.length) + '</small></button>'));
+    }).join(''))).join('');
   }
-  // NEUPORABNO (js/menu.js nuSheet, o.nu; CLAUDE.md »Pred izidom: NEUPORABNO«): what does not go into version 1.0 in one list: the menu's
-  // buttons on top (o.nu.top: NEW VERSION · TEST 1, the missions, the cups), then the tracks awaiting the user's choice (PENDING: one of a
-  // country's stays) and the test tracks (TEST: to be removed), each a row as a country's
-  function nuView() {
-    const Pn = o.list.filter(t => t.pending && !t.test).map(t => t.id), Tn = tests().map(t => t.id);
-    const sec = (name, ids) => !ids.length ? '' : '<div class="izb-ct">' + name + '<small>' + ids.length + '</small></div><div class="izb-list">' + ids.map(id => row(id)).join('') + '</div>';
-    return head('NEUPORABNO', [Pn.length ? Pn.length + ' pending' : '', Tn.length ? Tn.length + ' test' : '', 'not in version 1.0'].filter(Boolean).join(' · ')) +
-      '<div class="izb-body in">' + (o.nu.top || '') + sec('Pending · one per country stays', Pn) + sec('Test · to be removed', Tn) + '</div>';
-  }
-  const home = () => o && o.nu ? nuView : grid;   // (the sheet's first view: the countries, or NEUPORABNO's list)
   function country(name) {
     const c = countries().find(k => k.name === name); if (!c) return grid();
     return head(c.name, tracks(c.ids.length), backBtn('All countries') + '<span class="izb-hf">' + flag(c.flag, c.name) + '</span>') +
       '<div class="izb-body in"><div class="izb-list">' + c.ids.map(id => row(id)).join('') + '</div></div>';
-  }
-  function testList() {
-    const T = tests();
-    return head('Test tracks', tracks(T.length) + ' · to be removed', backBtn('All countries') + '<span class="izb-hf t">' + TEST + '</span>') +
-      '<div class="izb-body in"><div class="izb-list">' + T.map(t => row(t.id)).join('') + '</div></div>';
   }
   // a track's card: its shape from above (the game's road from the start line, simplified: tools/menu-lens.js; the start gold, an open
   // road's finish white), its facts, the player's best there (as the screen's row names it), its heights (the screen's graph's: L, H),
@@ -230,7 +210,7 @@ window.MenuIzbor = (function () {
   }
   function cardView(id, ph) {
     const t = byId(id);
-    return head(t.name, (t.country || '') + (t.test ? (t.country ? ' · ' : '') + 'TEST' : t.pending ? ' · PENDING' : t.trial ? ' · Time trial' : ''), backBtn('Back') + '<span class="izb-hf' + (t.test ? ' t' : '') + '">' + (t.test ? TEST : flag(t.flag, t.country)) + '</span>') + card(id, ph);
+    return head(t.name, t.country || '', backBtn('Back') + '<span class="izb-hf">' + flag(t.flag, t.country) + '</span>') + card(id, ph);
   }
   const sheetEl = () => el && el.querySelector('.izb-sheet');
   function refresh() {   // (the answers change: the sheet keeps its height, it does not jump under the finger)
@@ -247,14 +227,14 @@ window.MenuIzbor = (function () {
     const b = el.querySelector('.izb-body'); prevs.push({ v: view, top: b ? b.scrollTop : 0 });
     go2({ f }); NAZAJ.push('izbor', () => { if (el) up(); });
   }
-  const up = () => { const p = prevs.pop(); go2(p ? p.v : { f: home() }, p && p.top); };
+  const up = () => { const p = prevs.pop(); go2(p ? p.v : { f: grid }, p && p.top); };
   const toCard = (id) => toView(() => cardView(id));
   function open(opts) {
     if (el) close(true);
     o = opts; P = {}; prevs = [];
     el = document.createElement('div'); el.className = 'izb';
-    el.innerHTML = '<div class="izb-dim"></div><div class="izb-sheet' + (o.nu ? ' nu' : '') + '" role="dialog" aria-modal="true" aria-label="' + (o.nu ? 'NEUPORABNO: not in version 1.0' : 'Choose a track') + '"></div>';
-    o.root.appendChild(el); go2({ f: home() });
+    el.innerHTML = '<div class="izb-dim"></div><div class="izb-sheet" role="dialog" aria-modal="true" aria-label="Choose a track"></div>';
+    o.root.appendChild(el); go2({ f: grid });
     NAZAJ.push('izbor', () => close());
     el.addEventListener('click', onClick);
     el.addEventListener('input', (e) => { if (!e.target.matches('.izb-q input')) return; F.q = e.target.value; e.target.parentNode.classList.toggle('has', !!F.q); refresh(); });
@@ -291,7 +271,6 @@ window.MenuIzbor = (function () {
       o.click(); o.buzz(); const c = countries().find(x => x.name === b.dataset.c); if (!c) return;
       return c.ids.length === 1 ? toCard(c.ids[0]) : toView(() => country(c.name));
     }
-    if (b.hasAttribute('data-test')) { o.click(); o.buzz(); return toView(testList); }
     if (b.dataset.t) { o.click(); o.buzz(); return toCard(b.dataset.t); }
     if (b.dataset.sel) { o.click(); return choose(b.dataset.sel, b); }
     if (b.dataset.race) { o.buzz(); const id = b.dataset.race; NAZAJ.clear(); close(true); o.race(id); }   // (at once, in the tap: the race's sounds may start)

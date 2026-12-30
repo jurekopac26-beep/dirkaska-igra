@@ -181,7 +181,7 @@ try {
   {
     const { page: pg, errors: er, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, carDet: 'normal', dmgDet: 1, phys: 'nova' }, undefined, { seed: 777 });
     await pg.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'gad'); });
-    await startTrack(pg, 'gozd');
+    await startTrack(pg, 'jezero');
     const x = await pg.evaluate(() => {
       const g = window.__game, P = g.race.player; g.pause(); Core.TX.cv = 6;
       const fr = () => Render.frame(1 / 60, 1, P, g.S.camera, {}), ray = new THREE.Raycaster(), up = new THREE.Vector3(), o = new THREE.Vector3();

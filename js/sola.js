@@ -186,7 +186,7 @@
   }
   function uncount() { if (cnt) { cnt.I.autoReset = cnt.ar; cnt = null; } last.calls = last.verts = 0; }
 
-  // the game's side (js/game.js, once: next to Missions and Zabava)
+  // the game's side (js/game.js, once: next to Zabava)
   const api = {
     DEF, add, zone, paved, parts, ctx, ground, bank, replaced, world, frame, info,
     get cur() { return cur; },

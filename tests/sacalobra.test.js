@@ -1,5 +1,5 @@
 // Sa Calobra: an open road raced downhill (def.descent) with four ways to drive it on one card, as Bâlea and Izoard (def.modes: the race,
-// the time trial, the duel in the traffic and the run from the police). The road: the real line of the road down to Sa Calobra (Ma-2141,
+// the time trial, the race and the duel in the traffic). The road: the real line of the road down to Sa Calobra (Ma-2141,
 // Mallorca, Spain), at full scale and about 5 km: from just under the Coll dels Reis (~679 m) over the bridge of the knot (Nus de sa Corbata:
 // the road loops round and passes under itself, a crossing on two levels the engine finds from the heights, Track._findCrossings) and down
 // twelve hairpins (def.curves, the game's numbering from the top) to 337 m above the valley, the hairpins flatter than the legs between them.
@@ -23,8 +23,8 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road raced downhill, four ways to drive it, its checkpoints and descent; at full scale, about 5 km (no more: the rule
 // for the new tracks); its name as the rules want it
-check('track: an open road downhill with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, named "Kraj, Država"',
-  def.open && def.descent && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Sa Calobra, Španija' && def.en.name === 'Sa Calobra, Spain',
+check('track: an open road downhill with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9 m wide, named "Kraj, Država"',
+  def.open && def.descent && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Sa Calobra, Španija' && def.en.name === 'Sa Calobra, Spain',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~679 m down to 337 m above Sa Calobra, 4.8-5.0 km', Math.abs(def.alt[0] - 679) < 15 && def.alt[1] === 337 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

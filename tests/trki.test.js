@@ -718,18 +718,14 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
         && !eqL(lines(tw)) && firstDiff(tw[0].L, tw[1].L) === tw[0].first && !eqL(lines(tp)) && !eqL(lines(td)) && td[0].first > 0 && !eqL(ts) && lb(tk) === false && !eqL(lines(tt)),
       `${RIG}: the tractor touches the barrier at step ${rw[0].firstC}, the trailer at step ${rw[0].firstT}, the bale at step ${rp[0].first} (loss ${f(rp[0].loss, 2)} / ${f(rp[1].loss, 2)} %), the bonnet at step ${rd[0].first} (${f(rd[0].loss, 2)} / ${f(rd[1].loss, 2)} %); a truck into a truck: ${rr[0].hits} touches, the one hit turned ${f(rr[0].turn, 1)} / ${f(rr[1].turn, 1)} deg; ${TR}: the barrier at step ${tw[0].first}, cv 6 differs from step ${firstDiff(tw[0].L, tw[1].L)}; the bale ${f(tp[0].loss, 2)} / ${f(tp[1].loss, 2)} %, the bonnet ${f(td[0].loss, 2)} / ${f(td[1].loss, 2)} %, into its like ${f(tt[0].turn, 1)} / ${f(tt[1].turn, 1)} deg; without a mark ${base ? 'all five differ' : 'NOT all five differ'}`);
 
-    // the run from the police (KR_CK, on since trki/c6-beg): the game's own mark on a real run (Chapman's Peak: an open road with traffic and a patrol
-    // car), turned into the barrier on the sea side (the other side is the road's hill, a soft limit and no barrier: Core hillSoft, which leaves no
-    // hitWall). The run's cars read their tyres' grip from ck.gl alone, so what Realistična writes to xgl is moved there (Core ckGrip, Police.collide)
+    // the mark of a car in a chase (KR_CK, on since trki/c6-beg; c.ck, no race sets it since the run from the police is gone, 30. 12. 2026): its
+    // tyres read their grip from ck.gl alone
     const ckOf = (c) => { c.ck = { m: mOf(c) + 90, gl: 0, glT: 1 }; };
-    const cgl = [0, 0], cxg = [0, 0], cdr = into(3, 5.5, 1);
-    const ch = twin((K) => raceOn(K, 'chapman', { laps: 1, seed: 11, difficulty: 3, police: true }), 9, { drive: (K, r, k) => { const j = K === C6 ? 1 : 0, c = r.player; cgl[j] = Math.max(cgl[j], c.ck ? c.ck.gl : 0); if (c.xgl > 0) cxg[j]++; cdr(K, r, k); }, more: (r) => r.pol.cars.map(c => stateLine(c)).join('\n') });
     const cw = two(tx => wall(tx, 30, 120, 1, 2, { pre: ckOf })), cp = two(tx => prop(tx, 'bale', 120, 0, 1.2, { pre: ckOf })), cs = two(tx => slide(tx, 'rally', ckOf)), cd = hood({ pre: ckOf });
     const ck1 = two(tx => knock(HC, tx, tb(), 1, { lines: true, pre: (A, B) => ckOf(B) })), ck2 = two(tx => knock(HC, tx, tb(), 1, { lines: true, pre: (A, B) => { ckOf(A); ckOf(B); } }));
-    ok('Realistična in the run from the police (KR_CK): a real run (Chapman\'s Peak, the player\'s car with the chase\'s mark, turned into the sea side\'s barrier after 3 s) is the same in cv 6 as in cv 1 after every step until the first touch of the barrier and differs from that step on, the grip the barrier takes goes to the run\'s own ck.gl (the player\'s share of it, CRASH.pl 0.35 as of every grip loss of the run: 0.14 of the barrier\'s 0.4 here, at most 0.35; none in cv 1), nothing left in xgl for more than a step; a car with the mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h), in the slide a knock leaves and hit at 100 km/h now differs from cv 1 as a car without the mark does',
-      base && !!ch.P[0].ck && !!ch.P[1].ck && ch.R[0].pol.cars.length > 0 && ch.hw > 3 && ch.wallAt > 0 && ch.diff === ch.wallAt && cgl[0] === 0 && cgl[1] > 0.1 && cgl[1] <= 0.35 && cxg[0] === 0 && cxg[1] <= 3 && ch.P.every(c => Number.isFinite(c.x + c.z + c.vx + c.vz + c.w))
-        && !eqL(lines(cw)) && cw[0].first > 0 && firstDiff(cw[0].L, cw[1].L) === cw[0].first && !eqL(lines(cp)) && cp[0].first > 0 && !eqL(lines(cd)) && cd[0].first > 0 && !eqL(cs) && lb(ck1) === false && !eqL(lines(ck2)),
-      `the run: ${ch.R[0].pol.cars.length} patrol car(s), the barrier first at step ${ch.wallAt} (the hardest ${f(ch.hw, 1)} m/s), ${ch.diff ? `cv 6 differs from step ${ch.diff}: ${ch.fld}` : 'no difference'}; ck.gl at most ${f(cgl[0], 3)} / ${f(cgl[1], 3)}, steps with xgl left ${cxg[0]} / ${cxg[1]}; the barrier at step ${cw[0].first} (cv 6 differs from step ${firstDiff(cw[0].L, cw[1].L)}), the bale ${f(cp[0].loss, 2)} / ${f(cp[1].loss, 2)} % (without the mark ${f(p0[0].loss, 2)} / ${f(p0[1].loss, 2)} %), the bonnet ${f(cd[0].loss, 2)} / ${f(cd[1].loss, 2)} % (without ${f(d0[0].loss, 2)} / ${f(d0[1].loss, 2)} %)`);
+    ok('Realistična with the mark of a car in a chase (KR_CK): a car with the mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h), in the slide a knock leaves and hit at 100 km/h now differs from cv 1 as a car without the mark does',
+      base && !eqL(lines(cw)) && cw[0].first > 0 && firstDiff(cw[0].L, cw[1].L) === cw[0].first && !eqL(lines(cp)) && cp[0].first > 0 && !eqL(lines(cd)) && cd[0].first > 0 && !eqL(cs) && lb(ck1) === false && !eqL(lines(ck2)),
+      `the barrier at step ${cw[0].first} (cv 6 differs from step ${firstDiff(cw[0].L, cw[1].L)}), the bale ${f(cp[0].loss, 2)} / ${f(cp[1].loss, 2)} % (without the mark ${f(p0[0].loss, 2)} / ${f(p0[1].loss, 2)} %), the bonnet ${f(cd[0].loss, 2)} / ${f(cd[1].loss, 2)} % (without ${f(d0[0].loss, 2)} / ${f(d0[1].loss, 2)} %)`);
 
     // the run's own knock (Core crashCollide: the patrol cars and the car that runs): in Realistična the contact is the rounded one (rboxHit; two corners
     // that only brush, the round corners still apart: the knock of the bodies as drawn, without a bounce) and the bounce goes by the closing speed (KC.e0, e1, eV, eT: docs/trki-realizem.md; cv 1: 0.05
@@ -1125,8 +1121,20 @@ for (const tid of ['spa', 'bathurst']) {
   }
 }
 
+// the traffic on Bathurst's flat straight (no road of the game's open ones is as wide and level): the circuit with traffic let on it
+// (def.ringTf, on a copy of the track's def); a vehicle put on its lane at s, whole and driving
+const ringRoad = () => new C.Track(Object.assign({}, C.TRACKS.find(x => x.id === 'bathurst'), { ringTf: true }));
+// a road with a straight as straight as a ruler (an oval, 1600 m between the bends): the pair's momentum is measured along the lane, and the
+// slightest bend of a real road (its lane's tangent between two samples) turns it by up to 1e-3
+const flatRoad = () => { const p = [], L = 1600, r = 220; for (let k = 0; k < 16; k++) p.push([k * L / 16, 0]);
+  for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 8; p.push([L + Math.cos(a) * r, r + Math.sin(a) * r]); }
+  for (let k = 0; k < 16; k++) p.push([L - k * L / 16, 2 * r]);
+  for (let k = 0; k < 8; k++) { const a = Math.PI / 2 + k * Math.PI / 8; p.push([Math.cos(a) * r, r + Math.sin(a) * r]); }
+  return new C.Track({ id: 'trki-ravna', name: 'Ravnina, Preizkus', halfWidth: 6, points: p, startX: 50, ringTf: true }); };
+const place = (tf, v, s) => { tf._whole(v); v.off = false; v.st = 0; v.s = s; v.d = v.dT = tf._lane(v); v.v = 0; v.w = 0; v.t = 0; v.nc = 0; v.q.i = -1; tf._pose(v, 0); };
+
 // Realistična and the traffic (Traffic._hitVeh -> _hitVehR, _runBikeR; docs/trki-realizem.md): one touch of the player's car (BURJA R7) and
-// a vehicle of the endless drive's traffic (Bathurst), Traffic._hitVeh called once on the two as placed (no step: neither drives). In cv 6:
+// a vehicle of the traffic (Bathurst), Traffic._hitVeh called once on the two as placed (no step: neither drives). In cv 6:
 // the momentum of the car (with its fuel) and a vehicle knocked loose is kept to 1e-9 both ways, the kinetic energy with both turns never
 // grows; a vehicle that stays on its lane (a truck, a bus brushed along its flank) keeps the pair's momentum along the lane (to 1e-6; its
 // tyres take what goes across) and never rolls backwards; the bounce by the closing speed (120 km/h: under 0.2; the old touch 0.25); a touch
@@ -1136,10 +1144,10 @@ for (const tid of ['spa', 'bathurst']) {
 {
   let bT = null;
   const hit = (tx, o) => test(tx, () => { const orig = Math.random; Math.random = seeded(7); try {
-    const T = bT || (bT = new C.Track(C.TRACKS.find(x => x.id === 'bathurst')));
-    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, endless: true }); r.start();
-    const P = r.player, tf = r.tf; tf.win.dens = 0; for (const q of tf.veh) q.off = true;
-    const v = tf._veh(1, o.p === 5 ? 2 : o.p, P.q.s + 60, o.p); v.off = true; tf._winPlace(v, P.q.s + 60, 0); v.v = o.vt || 0; tf._pose(v, 0); tf._pose(v, 0);
+    const T = bT || (bT = flatRoad()), S1 = 800;
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, traffic: true }); r.start();
+    const P = r.player, tf = r.tf; for (const q of tf.veh) q.off = true;
+    const v = tf._veh(1, o.p === 5 ? 2 : o.p, S1, o.p); v.off = true; place(tf, v, S1); v.v = o.vt || 0; tf._pose(v, 0); tf._pose(v, 0);
     const hx = Math.cos(v.h), hz = Math.sin(v.h), h = v.h + (o.bok || o.kot || 0) / D, off = o.off || 0;
     if (o.bok) { const side = -(v.wid / 2 + P.m.wid / 2 - 0.05); P.x = v.x - hx * (v.len / 2 - 3) - hz * side; P.z = v.z - hz * (v.len / 2 - 3) + hx * side; }   // (its nose into the flank, 3 m ahead of the tail)
     else if (o.kot) { const ux = Math.cos(h), uz = Math.sin(h), kr = o.kot / D, dist = P.m.len / 2 + Math.abs(Math.cos(kr)) * v.len / 2 + Math.abs(Math.sin(kr)) * v.wid / 2 - (o.gl || 0.05); P.x = v.x - ux * dist - uz * off; P.z = v.z - uz * dist + ux * off; }   // (its nose into the vehicle at kot degrees to its heading: 90 into the flank, 180 head-on; 5 cm in or gl m, off across the car's heading)
@@ -1153,16 +1161,16 @@ for (const tid of ['spa', 'bathurst']) {
     return { st: v.st, dp: Math.hypot(dpx, dpz) / p0, dpl: (dpx * hx + dpz * hz) / p0, dE: (E1 - E0) / E0, vc: Math.hypot(P.vx, P.vz), vcl: P.vx * hx + P.vz * hz, vb: b1[0] * hx + b1[1] * hz, vbn: Math.hypot(b1[0], b1[1]), vv: v.v, w: P.w, kc: P.csKc || 0,
       dEk: (E1 - Ew - E0 + 0.5 * mb * (b0[0] * b0[0] + b0[1] * b0[1] - k0x * k0x - k0z * k0z)) / E0, dpk: Math.hypot(dpx + mb * (b0[0] - k0x), dpz + mb * (b0[1] - k0z)) / p0, dvc: Math.hypot(P.vx - c0x, P.vz - c0z), dvb: Math.hypot(b1[0] - k0x, b1[1] - k0z),   // (a cyclist, by the velocity the bicycle holds itself, the one _runBikeR reads: k0)
       wb: v.w || 0, dEs: (E1 - E0 + 0.5 * mb * (b0[0] * b0[0] + b0[1] * b0[1] - k0x * k0x - k0z * k0z)) / E0,   // (the fallen bicycle's own spin, and the energy by k0 with that spin counted: fizika-6, 28. 11.)
-      R: tf.R(), ev: tf.evK, dmg: P.dmg, hitCar: P.hitCar, wh: tf.win.hit, ma, mb, nan: !Number.isFinite(P.vx + P.vz + P.w + P.x + P.z + v.x + v.z + v.s + v.d + v.v + (v.vx || 0) + (v.vz || 0) + (v.w || 0)) };
+      R: tf.R(), ev: tf.evK, dmg: P.dmg, hitCar: P.hitCar, ma, mb, nan: !Number.isFinite(P.vx + P.vz + P.w + P.x + P.z + v.x + v.z + v.s + v.d + v.v + (v.vx || 0) + (v.vz || 0) + (v.w || 0)) };
   } finally { Math.random = orig; } });
   const V = 120 / 3.6, NAME = ['avto', 'kombi', 'avtobus', 'motor', 'kolo', 'tovornjak'];
   // loose bodies: the momentum both ways, the energy, the bounce
   { const rows = []; let okAll = true;
     for (const p of [0, 1, 2, 3]) for (const v of [60 / 3.6, V, 200 / 3.6]) for (const off of [0, 0.6, -0.6]) { const q = hit(REAL, { p, v, off }), e = (q.vb - q.vcl) / v;
-      const good = !q.nan && q.st === 1 && q.dp < 1e-9 && q.dE < 1e-9 && q.dE > -0.97 && e >= (off ? -0.05 : -1e-9) && e < 0.2 && q.wh === 1 && q.hitCar > 3 && q.ev === 'crash'; if (!good) okAll = false;
+      const good = !q.nan && q.st === 1 && q.dp < 1e-9 && q.dE < 1e-9 && q.dE > -0.97 && e >= (off ? -0.05 : -1e-9) && e < 0.2 && q.hitCar > 3 && q.ev === 'crash'; if (!good) okAll = false;
       if (!good || (off === 0 && v === V)) rows.push(`${NAME[p]} ${f(v * 3.6, 0)} km/h ${off}: dp ${q.dp.toExponential(1)}, dE ${f(q.dE * 100, 1)} %, e ${f(e)}, st ${q.st}`); }
     { const q = hit(REAL, { p: 0, v: V, vt: 60 / 3.6 }); if (q.nan || q.dp > 1e-6 || q.dE > 1e-9 || q.st !== 1) okAll = false; rows.push(`120 into a car at 60 km/h: dp ${q.dp.toExponential(1)}, dE ${f(q.dE * 100, 1)} %`); }   // (its lane's tangent between two samples: 1e-6)
-    ok('Realistična, the traffic: a car, a van, a bus and a motorbike rear-ended at 60-200 km/h (centred and 0.6 m off either way) come loose and the pair keeps its momentum (1e-9), never gains energy, the bounce 0-0.2 (between the mass centres; off the middle the pair also turns about the touch, so they part up to 0.05 slower than the touch itself: -0.05 to 0.2); a touch ends the endless drive, a crash event', okAll, rows.join('; ')); }
+    ok('Realistična, the traffic: a car, a van, a bus and a motorbike rear-ended at 60-200 km/h (centred and 0.6 m off either way) come loose and the pair keeps its momentum (1e-9), never gains energy, the bounce 0-0.2 (between the mass centres; off the middle the pair also turns about the touch, so they part up to 0.05 slower than the touch itself: -0.05 to 0.2); a crash event', okAll, rows.join('; ')); }
   // the turn, the mirror image, against the old touch
   { const a = hit(REAL, { p: 0, v: V, off: 0.6 }), b = hit(REAL, { p: 0, v: V, off: -0.6 }), o = hit(SIM, { p: 0, v: V, off: 0.6 }), c = hit(REAL, { p: 0, v: V });
     ok('Realistična, the traffic: 0.6 m off the middle the car turns (1-9 rad/s, away from the vehicle; centred not at all), the mirror image the other way to 1e-9; the old touch leaves its yaw rate alone and swings the nose',
@@ -1177,20 +1185,20 @@ for (const tid of ['spa', 'bathurst']) {
   // a cyclist run over
   { const rows = []; let okAll = true;
     for (const v of [60 / 3.6, V, 200 / 3.6]) for (const off of [0, 0.4]) { const q = hit(REAL, { p: 4, v, off }), o = hit(SIM, { p: 4, v, off }), loss = 1 - q.vc / v, want = 1.3 * q.mb / (q.ma + q.mb);
-      const good = !q.nan && q.st === 1 && q.dp < 1e-9 && q.dE < 1e-9 && loss > 0.04 && loss < 0.1 && loss < want + 0.02 && q.vb > q.vcl && q.vb < 1.2 * v && q.ev === 'bike' && o.ev === 'bike' && q.R === o.R && q.dmg === o.dmg && q.wh === 1
+      const good = !q.nan && q.st === 1 && q.dp < 1e-9 && q.dE < 1e-9 && loss > 0.04 && loss < 0.1 && loss < want + 0.02 && q.vb > q.vcl && q.vb < 1.2 * v && q.ev === 'bike' && o.ev === 'bike' && q.R === o.R && q.dmg === o.dmg
         && Math.abs(o.vc - (v - Math.min(v, 0.15 * v + 1))) < 1e-9 && Math.abs(o.vb - 0.5 * v) < 1e-9; if (!good) okAll = false;
       rows.push(`${f(v * 3.6, 0)} km/h ${off}: the car -${f(loss * 100, 1)} % (cv 1 -${f((1 - o.vc / v) * 100, 1)} %), the bicycle ${f(q.vb / v)} v (cv 1 ${f(o.vb / v)} v), dp ${q.dp.toExponential(1)} (cv 1 ${f(o.dp)})`); }
     ok('Realistična, the traffic: a cyclist run over: the pair keeps its momentum (1e-9), the car loses 4-10 % of its speed, the bicycle leaves faster than the car (under 1.2 v); the same event, damage and count of the traffic\'s random numbers as cv 1, which keeps its rule (the car -(15 % + 1 m/s), the bicycle 0.5 v)', okAll, rows.join('; ')); }
   // a cyclist run over, the touch not closing (the car slower than the bicycle ahead): nothing to the car, the bicycle keeps its velocity (fizika-6)
   { const rows = []; let okAll = true;
     for (const [v, vt, off] of [[3, 8, 0], [20 / 3.6, 30 / 3.6, 0.4], [40 / 3.6, 45 / 3.6, -0.3]]) { const q = hit(REAL, { p: 4, v, vt, off }), o = hit(SIM, { p: 4, v, vt, off });
-      const good = !q.nan && q.st === 1 && q.dvc === 0 && q.w === 0 && q.dvb === 0 && q.wb === 0 && q.ev === 'bike' && o.ev === 'bike' && q.R === o.R && q.dmg === o.dmg && q.wh === 1; if (!good) okAll = false;
+      const good = !q.nan && q.st === 1 && q.dvc === 0 && q.w === 0 && q.dvb === 0 && q.wb === 0 && q.ev === 'bike' && o.ev === 'bike' && q.R === o.R && q.dmg === o.dmg; if (!good) okAll = false;
       rows.push(`${f(v * 3.6, 0)} km/h behind ${f(vt * 3.6, 0)} km/h, ${off}: the car ${q.dvc.toExponential(1)} m/s, ${q.w.toExponential(1)} rad/s, the bicycle ${q.dvb.toExponential(1)} m/s, its spin ${q.wb} rad/s`); }
     ok('Realistična, the traffic: a cyclist run over, the touch not closing (the car slower than the bicycle ahead): the car keeps its velocity and turn and the bicycle its velocity to the last bit, the fallen bicycle takes no spin of its own, the rider falls; the same event, damage and count of the traffic\'s random numbers as cv 1', okAll, rows.join('; ')); }
   // a cyclist caught up slowly (the throw aside is worth more than the touch loses): the two gain no energy, the momentum kept (fizika-6)
   { const rows = []; let okAll = true;
     for (const [v, vt] of [[35 / 3.6, 30 / 3.6], [28 / 3.6, 25 / 3.6], [60 / 3.6, 30 / 3.6]]) for (const w of [0, 3, -3]) for (const off of [0, 0.4]) { const q = hit(REAL, { p: 4, v, vt, w, off });
-      const good = !q.nan && q.st === 1 && q.dpk < 1e-9 && q.dEs < 1e-9 && q.ev === 'bike' && q.wh === 1; if (!good) okAll = false;
+      const good = !q.nan && q.st === 1 && q.dpk < 1e-9 && q.dEs < 1e-9 && q.ev === 'bike'; if (!good) okAll = false;
       rows.push(`${f(v * 3.6, 0)}/${f(vt * 3.6, 0)} km/h, ${w} rad/s, ${off}: dE ${q.dEs.toExponential(2)}, dp ${q.dpk.toExponential(1)}, the bicycle +${f(q.dvb)} m/s, ${f(q.wb)} rad/s`); }
     ok('Realistična, the traffic: a cyclist caught up slowly, the car straight or turning (3 rad/s either way): the two gain no energy (1e-9 of it; the fallen bicycle\'s own spin counted), the pair keeps its momentum (1e-9)', okAll, rows.join('; ')); }
   // a cyclist run over, the fallen bicycle's own spin (fizika-6, 28. 11.): by where the push takes it, counted in the two's energy, from every side
@@ -1232,7 +1240,7 @@ for (const tid of ['spa', 'bathurst']) {
     ok('Realistična, Trk s prometom 2 (Stari dotik): every vehicle as cv 1 to the digit (the truck rear-ended at 120 km/h knocked off its lane); in cv 1 and cv 5 neither choice changes anything; the core\'s own: none (TX.tf null)', okAll && none === null && set === 2, rows.join('; ')); }
 }
 
-// Realistična and the people (Traffic._hitPeds -> _hitPedR; docs/trki-realizem.md): the player's car (BURJA R7, Bathurst's endless drive) over
+// Realistična and the people (Traffic._hitPeds -> _hitPedR; docs/trki-realizem.md): the player's car (BURJA R7, Bathurst with traffic let on it) over
 // someone on foot standing in its outline, Traffic._hitPeds called once. In cv 6 the car gives exactly the momentum they take (75 kg x their
 // speed, to 1e-9 both ways), so it loses under 3 % of its speed whatever that is (the old rule: 6 % + 0.4 m/s whatever the car weighs, 3-4
 // times what they took); someone 0.6 m off its middle line turns its nose a little, the mirror image the other way; the same state (run
@@ -1241,9 +1249,9 @@ for (const tid of ['spa', 'bathurst']) {
 {
   let bT = null;
   const hit = (tx, o) => test(tx, () => { const orig = Math.random; Math.random = seeded(7); try {
-    const T = bT || (bT = new C.Track(C.TRACKS.find(x => x.id === 'bathurst')));
-    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, endless: true }); r.start();
-    const P = r.player, tf = r.tf; tf.win.dens = 0; for (const q of tf.veh) q.off = true; for (const q of tf.ped) q.off = true;
+    const T = bT || (bT = ringRoad());
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, traffic: true }); r.start();
+    const P = r.player, tf = r.tf; for (const q of tf.veh) q.off = true; for (const q of tf.ped) q.off = true;
     const p = tf._ped(0, P.q.s + 60, 1, 'walk'), i = T.idx(p.s), hx = T.tx[i], hz = T.tz[i], back = P.m.len / 2 - 0.1, off = o.off || 0;
     P.x = p.x - hx * back + hz * off; P.z = p.z - hz * back - hx * off; P.px = P.x; P.pz = P.z; P.h = P.ph = Math.atan2(hz, hx); { const hn = Math.hypot(hx, hz); P.vx = hx / hn * o.v; P.vz = hz / hn * o.v; } P.w = 0; P.csKc = 0; P.net = !!o.net; const vx0 = P.vx, vz0 = P.vz;
     const ma = P.m.mass + (P.fuelKg || 0), n0 = tf.ped.length;
@@ -1268,12 +1276,12 @@ for (const tid of ['spa', 'bathurst']) {
 }
 
 // a car standing in the road and the rivals (Core AIF, #1932: the one rule for a much slower or a standing car, in every variant; the decision of
-// 23. 12. 2026, before it cv 6 had a rule of its own here, aiHazard). Beside the game a Core with AIF off (its one call cut to AIF_POL). A rival alone
+// 23. 12. 2026, before it cv 6 had a rule of its own here, aiHazard). Beside the game a Core with AIF off (its look-ahead 0 at its one call). A rival alone
 // on the road, 9 s into the race another car is stood across its racing line 160 m ahead (or lengthways, or facing back) and held there: without AIF
 // it drives into it at 41–44 m/s; with it, in cv 1, 5 and 6 alike, it sees it from over 60 m, is slower 25 m before it and goes round it without a touch
 {
-  const src = require('./lib/core.js').coreSource(), CALL = 'race.pol ? AIF_POL : AIF;', n1 = src.split(CALL).length - 1;
-  const B = n1 === 1 ? new Function('module', 'exports', 'require', src.replace(CALL, 'AIF_POL;') + '\n;return Core;')({ exports: {} }, {}, require) : null;
+  const src = require('./lib/core.js').coreSource(), CALL = 'AF = AIF;', n1 = src.split(CALL).length - 1;
+  const B = n1 === 1 ? new Function('module', 'exports', 'require', src.replace(CALL, 'AF = { ...AIF, look: 0, dv: Infinity };') + '\n;return Core;')({ exports: {} }, {}, require) : null;
   ok('a Core with the rule for a standing car (AIF) off: its one call is found once', !!B, `found ${n1}×`);
   const both = (tx, fn) => { const orig = Math.random; C.setTest(tx); B.setTest(tx); try { return fn(); } finally { Math.random = orig; C.setTest(null); B.setTest(null); } };
   const mk = (K, tid, sd, o) => { Math.random = seeded(sd); const r = new K.Race(new K.Track(K.TRACKS.find(x => x.id === tid)), { numAI: 12, playerGrid: 7, laps: 2, playerModel: K.MODELS[4], assist: 2, difficulty: 1, damage: 2, phys: 'cs', ...o }); r.start(); return r; };

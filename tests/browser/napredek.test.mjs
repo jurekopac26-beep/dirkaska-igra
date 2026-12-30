@@ -57,7 +57,7 @@ try {
   const recent = {
     'tdgp-defaults-v2': '1', 'tdgp-defaults-v3': '1', 'tdgp-defaults-v4': '1', 'tdgp-defaults-v5': '1', 'tdgp-defaults-v8': '1', 'tdgp-defaults-v10': '1', 'tdgp-defaults-v11': '1', 'tdgp-nu1': '1', 'tdgp-pikes-w7': '1', 'tdgp-prvi': '1',
     'tdgp-settings': JSON.stringify({ sound: 0, music: 0, lang: 'en', name: 'Voznik', car: meta.idx.indexOf(other) < 11 ? meta.idx.indexOf(other) : meta.idx.indexOf('rally'), carId: other, carV: 3, color: 4, vibV: 2, vibrate: 1,
-      track: meta.track, quali: 1, damage: 2, difficulty: 3, assist: 1, zoom: 1.7, phys: 'nova', weather: 'rain', season: 'winter', length: 'long', tower: 0, saver: 'auto',
+      track: meta.track, quali: 1, damage: 2, difficulty: 3, assist: 1, zoom: 1.7, phys: 'nova', weather: 'rain', season: 'winter', laps: 5, length: 'long', tower: 0, saver: 'auto',
       upg: { [other]: lvl([2, 1, 3, 0]) } }),
     'tdgp-career': JSON.stringify({ v: 1, on: true, money: 1234567, earned: 2345678, races: 41, wins: 9, cars: [meta.car0, other], upg: { [meta.car0]: lvl([1, 1, 0, 0]), [other]: lvl([3, 2, 1, 0]) },
       rival: { k: 3, me: 5, him: 4 }, pot: { stopnja: 2, pokali: { [meta.cup]: 2 }, cilji: { a: true }, prve: [meta.track], km: { [meta.track]: 12.5 } } }),
@@ -80,7 +80,7 @@ try {
     const lost = Object.keys(recent).filter(k => PROG.test(k) && !(k in a));
     T.check('a recent build\'s progress: every key is still there after the update', lost.length === 0, lost.join(', '));
     const s = J(a, 'tdgp-settings'), s0 = J(recent, 'tdgp-settings');
-    const keep = ['sound', 'music', 'lang', 'name', 'carId', 'color', 'vibrate', 'track', 'quali', 'damage', 'difficulty', 'assist', 'zoom', 'phys', 'weather', 'season', 'length', 'tower', 'saver', 'upg'];
+    const keep = ['sound', 'music', 'lang', 'name', 'carId', 'color', 'vibrate', 'track', 'quali', 'damage', 'difficulty', 'assist', 'zoom', 'phys', 'weather', 'season', 'laps', 'tower', 'saver', 'upg'];
     const chg = keep.filter(k => !same(s[k], s0[k]));
     T.check('the settings as they were (the car, the colour, the language, qualifying, damage, the physics, the upgrades ...)', s && chg.length === 0, chg.map(k => k + ': ' + JSON.stringify(s0[k]) + ' -> ' + JSON.stringify(s[k])).join('; '));
     const c = J(a, 'tdgp-career'), c0 = J(recent, 'tdgp-career');

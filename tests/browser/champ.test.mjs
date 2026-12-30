@@ -14,10 +14,11 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana' });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const raceOn = (id, round) => page.waitForFunction(([id, round]) => { const g = window.__game; return !!(g.race && g.race.track.def.id === id && g.race.champ && g.race.champ.round === round); }, [id, round], { timeout: 90000 });
-  // drive the race on screen to its results (autopilot), then read them
+  // drive the race on screen to its results (autopilot; stuck against a wall after the crowd at the start, about 1 race in 40: back on the
+  // track as the player's button does, the game itself rescues only the rivals), then read them
   const finish = () => page.evaluate(async () => {
     const g = window.__game;
-    for (let i = 0; i < 700 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    for (let i = 0; i < 700 && g.phase !== 'done'; i++) { g.sim(1, true); const P = g.race.player; if (!P.finished && (P.stuckT > 3 || P.wrongT > 3)) g.race.rescue(P); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
     await new Promise(r => setTimeout(r, 400));
     const rows = [...document.querySelectorAll('#res-table tbody tr')], me = rows.findIndex(r => r.classList.contains('me'));
     return { screen: g.screen, phase: g.phase, head: [...document.querySelectorAll('#res-table thead th')].map(t => t.textContent).join(','), pos: me + 1,

@@ -1,10 +1,9 @@
 // The texts of a race under the minimap (game.js hudCol, the column): the pit stop's progress bar, the big message (START!, ZADNJI KROG!,
 // BOKSI · AVTOPILOT ...), the team radio and the toast, each the map's width, stacked right under it and under each other (no gap, no
 // overlap), the big message in at most three lines; nothing of them over the middle of the track, none over anything else of the HUD (the
-// clock, the sectors, the place, the timing tower, the speed, the pause and camera buttons, the pedals and the steering, the police's
-// radio and arrows ...). A phone's touch screen upright (360x640, the camera behind the car) and on its side (640x360, the same camera),
+// clock, the sectors, the place, the timing tower, the speed, the pause and camera buttons, the pedals and the steering ...). A phone's touch screen upright (360x640, the camera behind the car) and on its side (640x360, the same camera),
 // in every HUD: a race on a circuit (the start, a pit stop on the autopilot, the last lap), a time trial (its height profile first under
-// the map), Pikes Peak, the run from the police, the duel in the traffic, a race with a friend over the internet. On its
+// the map), Pikes Peak, the duel in the traffic, a race with a friend over the internet. On its
 // side the tower is the column's last (fewer rows, or none, with texts above it), and what does not fit above the pedals waits (the toast,
 // then the radio: hidden, its time stopped, the toast's for 6 s at most); upright everything fits at once. The pit stop in every way of
 // steering (buttons, wheel, tilt: no tilt meter while the autopilot steers), in Slovenian and in English; the toast of the way in gone with
@@ -37,9 +36,9 @@ const PIT = { sl: { msg: 'MEHKE GUME · POPRAVLJENO · POLNO', toast: TOAST, rad
 // a big message of each kind (in Slovenian, as the game has it; tr() for English) and its icon
 const KINDS = [[['ZADNJI KROG!'], 'flag'], [['POPRAVILO {0} %', 45], 'wrench'], [['START!'], 'go'], [['PREDRTA GUMA!'], 'warn'], [['ZAVORE SE PREGREVAJO'], 'warn'], [['MOTOR SE PREGREVA'], 'warn'],
   [['DVOBOJ V PROMETU!'], 'vs'], [['NOV REKORD!'], 'star'], [['BOKSI · AVTOPILOT'], 'pit']];
-// the longest big messages of the game (the safety car's restart, the walkers run over, the police's mission), in both languages
+// the longest big messages of the game (the safety car's restart, the walkers run over), in both languages
 const LONG = ['NE PREHITEVAJ DO CILJNE ČRTE', 'NO OVERTAKING UNTIL THE LINE', 'POVOZIL SI PEŠCA! +5 s', 'YOU RAN OVER SOMEONE ON FOOT! +5 s', 'TEKMEC JE POVOZIL KOLESARJA +5 s', 'YOUR RIVAL RAN OVER SOMEONE ON FOOT +5 s',
-  'MISIJA OPRAVLJENA!', 'MISSION ACCOMPLISHED!', 'CHAMPIONSHIP · RACE 3/8', PIT.sl.msg, PIT.en.msg];
+  'CHAMPIONSHIP · RACE 3/8', PIT.sl.msg, PIT.en.msg];
 
 // the column's texts: without the tower (upright the first in it, right under the map)
 const rest = (ids) => ids.filter(i => i !== 'h-tower');
@@ -49,7 +48,7 @@ const MEASURE = () => {
   const R = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { id, l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1) }; };
   const land = innerWidth > innerHeight, M = document.getElementById('h-msg'), cs = getComputedStyle(M);
   const colIds = (land ? [] : ['h-tower']).concat(['h-prof', 'h-wreck', 'h-pit', 'h-react', 'h-msg', 'h-ttsp', 'h-teamradio', 'toast']).concat(land ? ['h-tower'] : []);   // (upright the tower first in it, right under the map)
-  const otherIds = ['h-time', 'h-best', 'h-sec', 'h-split', 'h-pol', 'h-gap', 'h-chk', 'h-school', 'btn-pause', 'btn-rescue', 'h-main', 'h-pos', 'h-tot', 'h-speed', 'h-lap', 'h-tyre', 'h-tags', 'h-alt', 'h-turn', 'h-pkcls', 'h-fc',
+  const otherIds = ['h-time', 'h-best', 'h-sec', 'h-split', 'h-gap', 'h-school', 'btn-pause', 'btn-rescue', 'h-main', 'h-pos', 'h-tot', 'h-speed', 'h-lap', 'h-tyre', 'h-tags', 'h-alt', 'h-turn', 'h-pkcls', 'h-fc',
     'h-fuel', 'h-flt', 'h-flag', 'h-radio', 'h-tail', 'h-lights', 'h-note', 'c-left', 'c-right', 'c-wheel', 'c-brake', 'c-gas', 'tilt-ind', 'h-stop'];
   return { w: innerWidth, h: innerHeight, screen: window.__game.screen, m: R('h-map'),
     col: colIds.filter(id => shown(document.getElementById(id))).map(R).sort((a, b) => a.t - b.t), other: otherIds.filter(id => shown(document.getElementById(id))).map(R),
@@ -301,15 +300,11 @@ try {
     fin.push({ k, ok: !bad.length && x.phase === 'finish' && ids.indexOf('h-ttsp') === ids.indexOf('h-msg') + 1 && ids.indexOf('h-msg') >= 0 && x.out <= 1 && x.fs >= 8 && /10:40\.000/.test(x.txt), bad, col: ids.join(), ...x });
   }
   T.check('a time trial\'s finish: the splits right under the message in the column (the map\'s width, in their box), not in the middle of the track, until the results', fin.every(f => f.ok), JSON.stringify(fin));
-  // 3. the run from the police (Vršič): the checkpoint's panel at the top, the police's radio at the bottom
-  await mode('vrsic', 'police');
-  await page.evaluate(() => window.__game.sim(3, true));
-  await both(page, 'police', 'POLICIJA TE LOVI!', ['h-msg'], { radio: null, toast: 'Misija: pripelji avto do garaže na vrhu Vršiča (desno ob cesti, takoj za prelazom).' });
-  // 4. the duel in the traffic (Vršič)
+  // 3. the duel in the traffic (Vršič)
   await mode('vrsic', 'traffic');
   await page.evaluate(() => window.__game.sim(3, true));
   await both(page, 'duel', 'DVOBOJ V PROMETU!', ['h-msg'], { radio: null });
-  // 5. Pikes Peak (a time trial of its own: the class, the splits, the corner warnings)
+  // 4. Pikes Peak (a time trial of its own: the class, the splits, the corner warnings)
   await turn(page, OR.land);
   await startTrack(page, 'pikes', 'tt');
   await toRacing(page);   // (past the flyover)
@@ -318,7 +313,7 @@ try {
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await page.context().close();
 
-  // 7. a race with a friend over the internet (a PeerJS server of the test's own): one phone upright, the other on its side
+  // 6. a race with a friend over the internet (a PeerJS server of the test's own): one phone upright, the other on its side
   const { PeerServer } = require('peer');
   const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
   const peerHttp = await new Promise((resolve) => PeerServer({ port, host: '127.0.0.1', path: '/' }, resolve));

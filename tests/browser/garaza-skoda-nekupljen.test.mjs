@@ -18,7 +18,7 @@ import { serve, launch, openGame, startTrack, driveToResults, checker, PROGA } f
 const T = checker('garaza-skoda-nekupljen');
 const ID = 'ris', J = (o) => JSON.stringify(JSON.stringify(o));
 const once = (js) => 'if (!sessionStorage.getItem("i")) { sessionStorage.setItem("i", 1); ' + js + ' }';
-const open = (init) => openGame(browser, srv.base + '/index.html?realizem=0', { carId: ID, carV: 3, color: 4, rivals: 0, length: 'short' }, { width: 640, height: 360 }, init ? { init: once(init) } : undefined);
+const open = (init) => openGame(browser, srv.base + '/index.html?realizem=0', { carId: ID, carV: 3, color: 4, rivals: 0, laps: 0 }, { width: 640, height: 360 }, init ? { init: once(init) } : undefined);
 // a real knock at the barrier, the core's own (as tests/browser/garaza-skoda-brez.test.mjs): at v0 m/s, faster each try, until the car is
 // damaged more than `want`; then put back on the road, as Na progo does
 const knock = (page, want, v0, dv) => page.evaluate(async ([want, v0, dv]) => { const g = window.__game; g.pause(); const P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
