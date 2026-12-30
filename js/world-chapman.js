@@ -71,7 +71,7 @@
     const d = chGH(i + 1, j + 1); return d + (1 - u) * (chGH(i, j + 1) - d) + (1 - v) * (chGH(i + 1, j) - d);
   }
   function chSlope(x, z) { const a = chGround(x - 2.5, z), b = chGround(x + 2.5, z), c = chGround(x, z - 2.5), d = chGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
-  function chCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the fynbos as a mosaic (lc 1): grey-green shrubland, dark olive thickets, rusty
+  function chCol(x, z, h, ny, dd, hi) {   // hi: the slope (its normal's y) from which the rock begins to show, 0.8 if not given; ground colour (times the grey grit map): the fynbos as a mosaic (lc 1): grey-green shrubland, dark olive thickets, rusty
     // restio beds, silvery patches and dry ochre ground, sandy grey soil between them on the gentle slopes; darker under the trees (lc 2), gardens in
     // Hout Bay (lc 3), pale beach sand (lc 4) and wet sand at the water; the rock on every steep face and the outcrops (lc 0): grey granite low down,
     // the brown sandstone above (the line at ~110 m, ragged) in pale and dark layers; a trodden verge
@@ -92,7 +92,7 @@
     // sand, not the shrubland's colour as a whole (that reads from afar); in it the flat ground beside the side roads was a mown lawn (30, 2805 m)
     if (dd < 70) { const t = sstep(70, 28, dd) * sstep(0.58, 0.78, ny) * (1 - sa) * clamp(0.76 + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.6, 0.5, 0.92), q = sstep(0.3, 0.7, f), lt = 1 + (fine - 0.5) * 0.36, w = tr * 0.75;   // (w: under the trees their brown litter)
       R = lerp(R, lerp(lerp(0.435, 0.515, q), 0.4, w) * lt, t); G = lerp(G, lerp(lerp(0.415, 0.48, q), 0.365, w) * lt, t); B = lerp(B, lerp(lerp(0.315, 0.4, q), 0.275, w) * lt, t); }
-    const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
+    const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(hi || 0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.84 + 0.1 * band + 0.04 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
       let rr = lerp(0.4, 0.6, ss) * k, rg = lerp(0.391, 0.535, ss) * k, rb = lerp(0.372, 0.445, ss) * k;   // granite / sandstone, the sandstone's layers
       // (on the contact the Graafwater beds: some tens of metres of thin reddish and purple mudstone and sandstone between the granite and the pale sandstone of the cliffs)
@@ -153,6 +153,22 @@
     const G = API.VR.G, w = G.nx, gx = clamp((x - G.x0) / VRC, 0, w - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * w + i, f = (U) => (U[k] * (1 - u) + U[k + 1] * u) * (1 - v) + (U[k + w] * (1 - u) + U[k + w + 1] * u) * v;
     return [(x + f(CHUV[0])) / 10, -(z + f(CHUV[1])) / 10];
   }
+  // the ground seen along itself (from the road down the slope below it): its flat picture is pressed together to a sixth there and every bush in it becomes a stripe. So the picture fades into its own
+  // mean colour as the look gets flatter, and the sand between the bushes goes under them; the bushes that stand there are models. The shader is World's (js/world-realizem3.js, set on
+  // the material after this file has run), so the change is laid over whatever is set; if its lines are not there, nothing is changed
+  function chGraze(mat) {
+    let fn = mat.onBeforeCompile;
+    const V = [['attribute float steep;', 'attribute float steep; varying float vChG;'],
+      ['d *= 1.0 + 1.2 * g;', 'vChG = 1.0 - smoothstep( 0.2, 0.7, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ); d *= 1.0 + 1.2 * g;']];
+    const F = [['uniform float k3Wet;', 'varying float vChG; uniform float k3Wet;'],
+      ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * vChG );'],   // (9 levels up: the picture's mean)
+      ['( 0.1 + 0.9 * fr )', '( 0.1 + 0.9 * max( fr, vChG ) )'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
+      ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), vChG * smoothstep( 0.1, 0.3, c ) ) );']];
+    const put = (t, L) => L.reduce((a, [x, y]) => a.replace(x, y), t);
+    Object.defineProperty(mat, 'onBeforeCompile', { configurable: true, enumerable: true, get: () => fn, set: f => { fn = function (sh, r) { f.call(this, sh, r);
+      if (V.every(([x]) => sh.vertexShader.includes(x)) && F.every(([x]) => sh.fragmentShader.includes(x))) { sh.vertexShader = put(sh.vertexShader, V); sh.fragmentShader = put(sh.fragmentShader, F); } }; } });
+    return mat;
+  }
   function chTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by chCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
     let k = 0;
@@ -161,7 +177,10 @@
       let nx = -(chGH(i + st, j) - chGH(i - st, j)) / (2 * VRC * st), nz = -(chGH(i, j + st) - chGH(i, j - st)) / (2 * VRC * st); { const q = st === 1 ? chCliffN(i, j, nx, nz) : null; if (q) { nx = q[0]; nz = q[1]; } }
       const l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
-      const c = chCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
+      // (the colour by the slope over 20 m, and (off the cuttings) the rock's only from 45 degrees, where the shader lays the rock's picture too. By each point's own slope the sandstone's orange and the lichen's grey
+      // changed from one point to the next all over the steepest fynbos, and seen from the road, along the slope, every such spot was a stripe down it: 3600 m)
+      const dr = G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)], s2 = 2 * st, wn = 1 / Math.hypot((chGH(i + s2, j) - chGH(i - s2, j)) / (2 * VRC * s2), 1, (chGH(i, j + s2) - chGH(i, j - s2)) / (2 * VRC * s2));
+      const c = chCol(x, z, h, ny + (clamp(wn, ny - 0.12, ny + 0.12) - ny) * sstep(8, 20, dr), dr, lerp(0.8, 0.7, sstep(8, 20, dr))); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
       { const q = chUv(x, z); uv[k * 2] = q[0]; uv[k * 2 + 1] = q[1]; } stp[k] = sstep(0.78, 0.5, ny);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
@@ -220,6 +239,18 @@
       const n = all ? E.length : Math.ceil(E.length / 15), a = mv.x * 30, b = mv.y * 30, c = mv.z * 30; all = false;
       for (let k = 0; k < n; k++) { const e = E[at = (at + 1) % E.length], on = hid(e, v.x, v.y, v.z) && (a * a + c * c < 1 || hid(e, v.x + a, v.y + b, v.z + c)); if (on !== e.on) set(e, on); } };
     out.hidden = E;
+  }
+  // (VISOKA) a mesh that runs the whole length of the track with a few triangles here and there (the signs, the kerbside things) is drawn only while one of its places is in the picture and
+  // near enough to be a dot at least (its longest edge 1/450 of the distance); within 200 m always, for the shadows
+  function chSparse(root, out) {
+    const L = [], I4 = new THREE.Matrix4(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), v = new THREE.Vector3(), a = new THREE.Vector3(), prev = out.dyn.afterCam; root.updateMatrixWorld(true);
+    root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.frustumCulled || m.renderOrder || !m.layers.mask || !m.matrixWorld.equals(I4) || Array.isArray(m.material)) return; const g = m.geometry, P = g.attributes.position, X = g.index && g.index.array, n = X ? X.length : P.count; if (!n || n > 3000) return;
+      if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius < 600) return; const by = new Map();
+      for (let t = 0; t < n; t += 3) { let k = 0, e = 0, o = null; for (let q = 0; q < 3; q++) { v.fromBufferAttribute(P, X ? X[t + q] : t + q); a.fromBufferAttribute(P, X ? X[t + (q + 1) % 3] : t + (q + 1) % 3); e = Math.max(e, v.distanceTo(a)); if (!q) { k = Math.floor(v.x / 40) + ',' + Math.floor(v.z / 40); o = by.get(k) || by.set(k, { b: new THREE.Box3(), e: 0, s: new THREE.Sphere() }).get(k); } o.b.expandByPoint(v); } o.e = Math.max(o.e, e); }
+      const C = [...by.values()]; for (const c of C) c.b.getBoundingSphere(c.s); L.push({ m, C, ly: m.layers.mask, on: true }); });
+    out.sparse = L;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); v.setFromMatrixPosition(cam.matrixWorld); fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix)); const all = LOD.tier < 2;
+      for (const e of L) { let on = all; for (const c of e.C) { if (on) break; const d = c.s.center.distanceTo(v) - c.s.radius; on = d < 200 || d < 450 * c.e && fr.intersectsSphere(c.s); } if (on !== e.on) { e.on = on; e.m.layers.mask = on ? e.ly : 0; } } };
   }
   function chRecut(root, S, pick) {   // (VISOKA) the picked meshes joined by material (and name, order, shadow) and cut anew into squares of S m: the same triangles in the same order, in fewer draw calls or fewer of them drawn outside the picture
     const by = new Map(), I4 = new THREE.Matrix4(), same = (m) => m.type === 'MeshLambertMaterial' && m.transparent && !m.map && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? ['fade', m.color.getHex(), m.opacity, m.side, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.vertexColors].join() : m.uuid;   // (same: each pass's soft patches have a material of their own with the same settings)
@@ -447,7 +478,7 @@
     CHT = null;   // (the game's own colours first: World.rastje measures them on the fynbos 8–60 m from the road, off the rock of the steep slopes, then the ground's vertex colours take the measured hue of the open land)
     if (World.rastje) CHT = World.rastje.tla(def, { lc: (x, z) => (vrLC(x, z) === 1 && chSlope(x, z) < 0.75 ? 0 : 1), dist: vrDist, gcol: chGCol, x0: P.G.x0, z0: P.G.z0, x1: P.G.x0 + P.G.ntx * VRC * VRT, z1: P.G.z0 + P.G.ntz * VRC * VRT }, null, 'odprto');
     let nFar = 0, nOver = 0; const tileM = new Map(), tileS = [];
-    const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const tMat = chGraze(pkGroundMat()), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp; chUvMake();
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -654,7 +685,7 @@
         const Le = (T.stubs || []).map(S => S.Lend); (T.stubs || []).forEach((S, n) => { S.Lend = stubFins[n][0]; });
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
         (T.stubs || []).forEach((S, n) => { S.Lend = Le[n]; if (stubFins[n][1] && S.end !== 2 && S.i0 >= c0 && S.i0 < c0 + 60) stubEnd(S, stubFins[n][0], gv, wuv, stubFins[n][2]); });
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); { const m = addM(gv, gMat); if (m) m.name = 'chVerge'; }
+        { const m = addM(gr, aMat); if (m && (T.stubs || []).some(S => S.i0 >= c0 && S.i0 < c0 + 60)) m.name = 'chMouth'; } addM(gl, lMat); addM(gs, sMat); { const m = addM(gv, gMat); if (m) m.name = 'chVerge'; }
       }
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -1363,7 +1394,7 @@
       const share = (b) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); return f; };
       const patches = () => { const u = new THREE.Sphere(), m4 = new THREE.Matrix4(); sets = []; cells = [0, 1, 2, 3, 4, 5, 6, 7].map(() => []);
         for (const e of sw) { const A = e.m.instanceMatrix.array, X = e.m.position, by = new Map(), bs = pk[e.k].base.boundingSphere || (pk[e.k].base.computeBoundingSphere(), pk[e.k].base.boundingSphere), G = e.k === 5 ? [...e.g, e.least] : e.g;
-          if (!sets[e.k]) sets[e.k] = G.map(b => { const g = share(b), m = new THREE.InstancedMesh(g, e.m.material, 1); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.count = 0; late.add(m); return { m, nv: (b.index || b.attributes.position).count, n: 0, use: 0, dirty: false, has: [] }; });
+          if (!sets[e.k]) sets[e.k] = G.map(b => { const g = share(b), m = new THREE.InstancedMesh(g, e.m.material, 1); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.count = 0; late.add(m); return { m, nv: (b.index || b.attributes.position).count, n: 0, use: 0, see: 0, up: 0, dirty: false, has: [] }; });
           for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + X.x) / CELL) + ',' + Math.floor((A[i * 16 + 14] + X.z) / CELL); (by.get(q) || by.set(q, []).get(q)).push(i); }
           const c = e.g[0].boundingSphere, E = { e, s: new THREE.Sphere(c.center.clone().add(X), c.radius), q: [] };
           for (const I of by.values()) { const M = new Float32Array(I.length * 16), s = new THREE.Sphere(); I.forEach((i, o) => { M.set(A.subarray(i * 16, i * 16 + 16), o * 16); M[o * 16 + 12] += X.x; M[o * 16 + 13] += X.y; M[o * 16 + 14] += X.z; u.copy(bs).applyMatrix4(m4.fromArray(M, o * 16)); if (o) s.union(u); else s.copy(u); });
@@ -1372,14 +1403,19 @@
       const shape = (k, q) => { const B = BD[k], d = q.d = Math.hypot(v.x - q.s.center.x, v.z - q.s.center.z) - q.s.radius; let l = 0; while (l < B.length && d > B[l] - (q.L > l ? 6 : 0)) l++; q.L = l; };   // (6 m nearer before it goes back: no flicker at the border)
       const fill = (k, L) => { const S = sets[k][L], has = []; let n = 0; S.dirty = false;
         for (const E of cells[k]) { if (E.e.h) continue; sp.copy(E.s).radius += RIM; if (!fr.intersectsSphere(sp)) continue;
-          for (const q of E.q) { if (q.at >= 0) continue; sp.copy(q.s).radius += RIM; if (!fr.intersectsSphere(sp)) continue; shape(k, q); if (q.L === L) { q.at = L; has.push([q, E.e]); n += q.I.length; } } }
+          for (const q of E.q) { if (q.at >= 0) continue; sp.copy(q.s).radius += RIM; if (!fr.intersectsSphere(sp)) continue; shape(k, q); if (sets[k][q.L].up === L) { q.at = L; has.push([q, E.e]); n += q.I.length; } } }
         has.sort((a, b) => a[0].d - b[0].d); const m = S.m; S.n = n; S.has = has.map(h => h[0]); m.count = n; m.visible = n > 0; if (!n) return;   // (the nearest first: they hide the ones behind them)
         if (n > m.instanceMatrix.count || !m.instanceColor) { m.dispose(); const c = Math.ceil(n * 1.3); m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(c * 16), 16); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c * 3), 3); for (const a of [m.instanceMatrix, m.instanceColor]) { a.setUsage(THREE.DynamicDrawUsage); a.noSeason = true; } }
         const M = m.instanceMatrix, C = m.instanceColor, W = C.array; let o = 0;
         for (const [q, e] of has) { M.array.set(q.M, o * 16); const K = e.m.instanceColor && e.m.instanceColor.array; for (const i of q.I) { for (let j = 0; j < 3; j++) W[o * 3 + j] = K ? K[i * 3 + j] : 1; o++; } }
         M.updateRange.offset = C.updateRange.offset = 0; M.updateRange.count = n * 16; C.updateRange.count = n * 3; M.needsUpdate = C.needsUpdate = true; };
-      const drawPlants = () => { for (const T of sets) if (T) for (const S of T) S.use = 0;
-        cells.forEach((Q, k) => { const T = sets[k]; for (const E of Q) { if (E.e.h || !fr.intersectsSphere(E.s)) continue; for (const q of E.q) { if (!fr.intersectsSphere(q.s)) continue; shape(k, q); T[q.L].use += q.I.length; if (q.at !== q.L) { T[q.L].dirty = true; if (q.at >= 0) T[q.at].dirty = true; } } } });
+      // (a shape with only a few plants in the picture is a draw call for next to nothing: they stand in the next finer shape with the others, as long as that costs fewer than UP vertices; half as many
+      // again before they part, so that it does not go to and fro)
+      const UP = 4200; let tick = 0;
+      const lift = (T) => { T[0].up = 0; let c = 0; for (let l = 1; l < T.length; l++) { const S = T[l], to = T[l - 1].up, w = S.see * (T[to].nv - S.nv) + (to < l - 1 ? c : 0); if (w < (S.up < l ? 1.5 : 1) * UP) { S.up = to; c = w; } else { S.up = l; c = 0; } } };
+      const drawPlants = () => { for (const T of sets) if (T) for (const S of T) S.use = S.see = 0; tick++;
+        cells.forEach((Q, k) => { const T = sets[k]; for (const E of Q) { if (E.e.h || !fr.intersectsSphere(E.s)) continue; for (const q of E.q) { if (!fr.intersectsSphere(q.s)) continue; shape(k, q); T[q.L].use += q.I.length; T[q.L].see += q.I.length; q.seen = tick; } }
+          lift(T); for (const E of Q) for (const q of E.q) { if (q.seen !== tick) continue; const l = T[q.L].up; if (l !== q.L) { T[q.L].use -= q.I.length; T[l].use += q.I.length; } if (q.at !== l) { T[l].dirty = true; if (q.at >= 0) T[q.at].dirty = true; } } });
         sets.forEach((T, k) => { if (!T) return; for (const S of T) if ((S.n - S.use) * S.nv > Math.max(1500, S.n * S.nv / 6)) S.dirty = true; for (const S of T) if (S.dirty) for (const q of S.has) q.at = -1; T.forEach((S, L) => { if (S.dirty) fill(k, L); }); }); };
       const chunks = (own) => { for (const e of sw) { e.j = !own; e.m.layers.mask = own && !e.h ? e.ly : 0; } }; let own = true;   // (own: every chunk draws itself)
       const prev = out.dyn.afterCam;
@@ -1589,12 +1625,12 @@
       const prev = out.dyn.afterCam, fc = new THREE.Color();
       let dark = false, cut = LOD.tier > 1;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-        if (cut) { cut = false; chRecut(root, 2400, m => m.name === 'roadwear' || m.name === 'ao'); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
+        if (cut) { cut = false; chRecut(root, 2400, m => m.name === 'roadwear' || m.name === 'ao'); chSparse(root, out); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.5 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
         if (nk > 0.25) { moon.color.setHex(0xb8c4e2); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
-        if (LOD.tier > 1 && (nk > 0.5) !== dark) { dark = nk > 0.5; root.traverse(m => { if (m.isMesh && m.name === 'chSkin') m.castShadow = !dark; }); }   // (by night the low moon would lay the wall's shadow over the whole verge, quite black)
+        if (LOD.tier > 1 && (nk > 0.5) !== dark) { dark = nk > 0.5; root.traverse(m => { if (m.isMesh && m.name === 'chSkin') m.castShadow = !dark; if (dark && m.isMesh && m.castShadow && m.userData.rob) m.castShadow = !(m.userData.cast = true); else if (!dark && m.userData.cast) m.castShadow = true; }); }   // (by night the low moon would lay the wall's shadow over the whole verge, quite black; and the shadows of the tufts at the roadside, which nobody sees in the dark, were three to five draw calls)
         out.dyn.seaNight(nk); if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
         const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; if (tn.visible && !tn.userData.laid) { tn.userData.laid = true; chLay(tn, root); } tn.material.color.setScalar(nk);
           const lm = out.dyn.tollLamps, q = out.dyn.tunnel.mat.opacity; lm.visible = tn.visible && q > 0.2; lm.material.opacity = nk * q; } }; }
@@ -1609,10 +1645,11 @@
     }
     root.traverse(m => { if (m.isMesh && m.userData.rob && m.material.vertexColors && !m.material.transparent) m.material = pMat; });   // (the bands' plants with the leaves of this track's own: theirs is the same material without them)
     if (opts.tier > 1) API.ownRnd(() => {
-      chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
-      chRecut(root, 700, m => m === farLand); chRecut(root, 240, m => m.material === lMat || m.material === sMat);   // (the edge lines and the shoulders, 120 m each)
+      chRecut(root, 160, m => m.userData.rob && !m.material.transparent); chRecut(root, 330, m => m.userData.rob && m.material.transparent);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
+      chRecut(root, 700, m => m === farLand); chRecut(root, 480, m => m.material === lMat); chRecut(root, 330, m => m.material === sMat || m.material === aMat && m.name !== 'chMouth' || m.name === 'chSkin' || m.name === 'chVerge');   // (the edge lines, the shoulders, the asphalt, the wall and its foot, 120 m each. chMouth: a piece of road with a side road's mouth in it stays as laid: in a bigger piece the side road is too much of it, and js/world-cesta.js, which looks at the whole piece, then takes it for no road and lays no wear)
+      chRecut(root, 420, m => m.material === matV);   // (houses, posts, boats: a few thousand vertices a piece, drawn twice where they throw a shadow)
       chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
-    API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [3, 6] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
+    API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [3, 8] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
     root.traverse(m => { if (m.isMesh && m.name === 'chVerge') m.renderOrder = 1; }); for (const m of out.ground.children) if (m.isMesh) m.renderOrder = 2;
     SK.C = [[], []]; SK.of = [[], []];
