@@ -227,15 +227,16 @@
     const g = m.geometry, P = g.attributes.position, ix = g.index ? g.index.array : null, cnt = ix ? ix.length : P.count, at = (k) => ix ? ix[k] : k, B = new THREE.Box3().setFromBufferAttribute(P), x = B.max.x - B.min.x > B.max.z - B.min.z;
     const lo = x ? B.min.x : B.min.z, w = (x ? B.max.x : B.max.z) - lo, get = x ? (i) => P.getX(i) : (i) => P.getZ(i), L = Array.from({ length: n }, () => []);
     for (let k = 0; k < cnt; k += 3) { const a = at(k), b = at(k + 1), c = at(k + 2); L[Math.min(n - 1, Math.floor(((get(a) + get(b) + get(c)) / 3 - lo) / w * n))].push(a, b, c); }
-    const v = new THREE.Vector3(), rnd = Math.random; let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
+    const v = new THREE.Vector3(), rnd = Math.random, novi = []; let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
     try {
       L.filter(I => I.length).forEach((I, j) => {
         const q = new THREE.BufferGeometry(), b = new THREE.Box3(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(I);
         for (const i of I) b.expandByPoint(v.fromBufferAttribute(P, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
         if (!j) { m.geometry = q; return; }
-        const t = new THREE.Mesh(q, m.material); t.castShadow = m.castShadow; t.receiveShadow = m.receiveShadow; t.matrixAutoUpdate = false; m.parent.add(t);
+        const t = new THREE.Mesh(q, m.material); t.castShadow = m.castShadow; t.receiveShadow = m.receiveShadow; t.matrixAutoUpdate = false; m.parent.add(t); novi.push(t);
       });
     } finally { Math.random = rnd; }
+    return novi;
   }
   // small still meshes of one material, near one another, in one mesh (those with a shadow more: each is two draws). Not the road (cesta), what is moved, named, marked or kept by out, and nothing see-through
   // (drawn in its order). to: only the first so many of the group's
@@ -1273,7 +1274,10 @@
     const nScen = sceneryGroup.children.length;   // (the builder's own chunks: spaZdruzi)
     if (HS) HS.addTo(sceneryGroup);
     if (OK) { const prej = sceneryGroup.children.length; OK.addTo(sceneryGroup, tex); for (const m of sceneryGroup.children.slice(prej)) if (m.isMesh && m.material.map === tex.asphalt) sivo(m); }
-    { const dodaj = root.add; root.add = function (...l) { for (const m of l) if (m.isMesh && m.name === 'standSteps') spaSkrite(m, T); else if (m.isMesh && !m.name && m.material.map === tex.asphalt && m.geometry.attributes.color) { const c = m.geometry.attributes.color; if (Math.abs(c.getX(0) - 0.9) + Math.abs(c.getZ(0) - 0.92) < 0.01 || Math.abs(c.getX(0) - 1.16) + Math.abs(c.getZ(0) - 1.1) < 0.01) sivo(m); } return dodaj.apply(this, l); }; }   // (yardWorld lays the service roads after this builder)
+    { const dodaj = root.add; root.add = function (...l) { for (const m of l) if (m.isMesh && m.name === 'standSteps') spaSkrite(m, T); else if (m.isMesh && !m.name && m.material.map === tex.asphalt && m.geometry.attributes.color) { const c = m.geometry.attributes.color; if (Math.abs(c.getX(0) - 0.9) + Math.abs(c.getZ(0) - 0.92) < 0.01 || Math.abs(c.getX(0) - 1.16) + Math.abs(c.getZ(0) - 1.1) < 0.01) sivo(m); } dodaj.apply(this, l);
+        // (the big stands' steps in three pieces: at the old pits about half of each is out of the picture. The pieces go with the distance as the whole did)
+        if (opts.tier !== 0) for (const m of l) if (m.isMesh && m.name === 'standSteps' && m.geometry.attributes.position.count > 12000 && !m.geometry.index) for (const t of spaRazrezi(m, 3)) { t.name = m.name; const b = t.geometry.boundingSphere; if (out.cull) out.cull.push({ m: t, x: b.center.x, z: b.center.z, r: b.radius }); }
+        return this; }; }   // (yardWorld lays the service roads after this builder)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: atlas })); if (bm) bm.castShadow = false;
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
