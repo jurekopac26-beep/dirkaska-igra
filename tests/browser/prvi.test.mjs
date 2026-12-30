@@ -97,13 +97,14 @@ try {
   await A.ctx.close();
 
   // 5. not shown: the settings kept, the garage's profile, a quick entry
-  const B = await openGame(browser, srv.base + '/index.html', {}, { width: 390, height: 844 });
-  const C = await openGame(browser, srv.base + '/index.html', null, { width: 390, height: 844 }, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } });
-  const D = await openGame(browser, srv.base + '/index.html?proga=montreal', null, { width: 390, height: 844 });
-  await Promise.all([B.page, C.page, D.page].map(p => p.waitForTimeout(800)));
-  const n = await Promise.all([B.page, C.page, D.page].map(p => p.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))));
-  T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));
-  T.check('no page errors (B, C, D)', [B, C, D].every(x => !x.errors.length), [B, C, D].map(x => x.errors.slice(0, 2).join(' | ')).join(' || '));
+  // (one page at a time: two others drawn on beside it held the third one's load up over three minutes on a busy machine)
+  const n = [], errsN = [];
+  for (const [url, set, o] of [['/index.html', {}, {}], ['/index.html', null, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } }], ['/index.html?proga=montreal', null, {}]]) {
+    const X = await openGame(browser, srv.base + url, set, { width: 390, height: 844 }, o); await X.page.waitForTimeout(800);
+    n.push(await X.page.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))); errsN.push(X.errors); await X.ctx.close();
+  }
+  T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.length === 3 && n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));
+  T.check('no page errors (those three)', errsN.every(x => !x.length), errsN.map(x => x.slice(0, 2).join(' | ')).join(' || '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
 } finally {

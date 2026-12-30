@@ -154,12 +154,13 @@ try {
   T.check('a store with no room at all (every save QuotaExceededError, as in a private window): keep false, no endless loop, none throws',
     calm(l1.full) && l1.full.keep === false && l1.full.victims === 0 && l1.full.apply === false, JSON.stringify(l1.full));
   {
+    await A.ctx.close();   // (the game's page drawn on beside it held the new one's load up over a minute on a busy machine; its errors are kept)
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
     await p.goto(PAGE, { timeout: 180000 });
-    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 60000 });
+    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 180000 });   // (as the waits above: the title's first frames in software drawing stop the page for 15 s each, longer on a busy machine)
     const r = await p.evaluate(async () => { const o = {}; const t = async (k, f) => { try { o[k] = await f(); } catch (e) { o[k] = 'throw ' + e.name + ' ' + e.message; } };
       await t('keep', () => Shramba.keep('tdgp-x', '1')); await t('usage', () => Shramba.usage().used); await t('collect', () => JSON.stringify(Shramba.collect()));
       await t('snap', () => Shramba.snap('dirka', 'a')); await t('due', () => Shramba.due(10)); await t('apply', () => Shramba.apply({ data: {} })); return o; });
