@@ -141,10 +141,11 @@
   const money = () => G.career() ? G.career().money : null;
 
   /* ---------------- view state ---------------- */
-  let screen = 'title', shown = '', titleSub = null, panelH = 0, mode = 'race', trackIdx = 0, cam = 1, sheet = null, sheetOn = false;
-  // the camera the track step opens with (the player's choice, stran Odločitve m5: 1 until then): 1 the map, 2 the flyover, 3 the corner;
-  // 0 the one chosen last (the setting menuCam). Back from a race or the garage it shows the one it had
-  const CAM_OPEN = 1;
+  let screen = 'title', shown = '', titleSub = null, panelH = 0, mode = 'race', trackIdx = 0, cam = 2, sheet = null, sheetOn = false;
+  // the camera the track step opens with (the user, 30. 12. 2026: always the flyover): 1 the map, 2 the flyover, 3 the corner;
+  // 0 the one chosen last (the setting menuCam). Back from a race or the garage too; only the friends' times (4: a friend's row or link, or left open) stay
+  const CAM_OPEN = 2;
+  const camOpen = () => { const c = CAM_OPEN || G.S.menuCam; if (G.S.menuCam !== c) G.setOption('menuCam', c); return c; };
   // the ordinary list (Circuit race's, outside NEUPORABNO) has the time trials too (def.timeTrial: Ouninpohja, Katu-Jaryk, Tapini, Pikes Peak; the
   // user, 24. 12. 2026), marked Time trial and driven as one: way(t), the mode a track is driven in, the list's own but there. hillRace: Pikes
   // Peak has a race too, a tap on the row's mode away (rowNext), kept as the player goes on to other tracks
@@ -1136,7 +1137,7 @@
     if (!inMode(t)) mode = MENU_MODE[G.modeOf(t.def)] || 'race';
     if (!inMode(t)) mode = MENU_MODE[t.modes[0]] || 'race';
     trackIdx = Math.max(0, TRACKS().indexOf(t)); select();
-    titleSub = null; sheet = null; screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render();
+    titleSub = null; sheet = null; screen = 'track'; cam = camOpen(); render();
     return true;
   }
   /* the Earth (js/menu-zemlja.js): the globe in the head opens it over the track step, with the quick list's tracks and cards (no WebGL for
@@ -2547,11 +2548,11 @@
     if (rg && k !== 'track') ringStop();   // (another action in a turn: on the track it was going to)
     switch (k) {
       case 'back': back(); break;
-      case 'single': nuOn = false; mode = 'race'; enterTrack(); screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
+      case 'single': nuOn = false; mode = 'race'; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
       case 'modes': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } titleSub = 'single'; render(true); break;   // (behind NEUPORABNO: Single race's eight modes in the main menu's own frame, as before)
       case 'career': titleSub = 'career'; render(true); break;
       case 'tsub': titleSub = v || null; render(true); break;
-      case 'mode': mode = v; enterTrack(); screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render(); break;   // (a tap on a mode goes straight to its tracks)
+      case 'mode': mode = v; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (a tap on a mode goes straight to its tracks)
       case 'cam': cam = +v; G.setOption('menuCam', cam); render(true); break;
       case 'ftab': fwTab = v === 'w' ? 'w' : 'f'; render(true); break;   // (the Friends view's tabs: Friends, World)
       case 'world-join': if (G.worldJoin && G.worldJoin(true)) render(true); break;   // (the consent given on the World tab: the game joins, asks for the nickname)
@@ -2721,7 +2722,7 @@
       screen = 'track'; sheet = null;
       if (cur && TRACKS().includes(cur)) trackIdx = TRACKS().indexOf(cur); else enterTrack();
     }
-    cam = G.S.menuCam || 1;   // (back on the track step: the camera it had)
+    cam = G.S.menuCam === 4 ? 4 : camOpen();   // (back on the track step: the flyover, or the friends' times)
     if (izid && name === 'title' && dolCan()) { titleSub = 'career'; sheet = null; }
     render();
     if (izid && name === 'title') dolina(izid);
