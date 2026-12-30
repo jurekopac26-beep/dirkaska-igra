@@ -25,7 +25,7 @@
      farther than FAR from the camera, where a patch of a metre is under a pixel; Sakhir's and Buriram's busiest places were over
      CLAUDE.md's 900k vertices with the Realism's additions, tests/golden/perf.json. Shared with the forty-first group, BT.farScen) */
   const FAR = 140;
-  BT.farScen = BT.farScen || ((root, matV) => { const ch = new API.Chunks(64); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);
+  BT.farScen = BT.farScen || ((root, matV) => { const ch = new API.Chunks(64); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true;
       const geo = m.geometry; geo.computeBoundingSphere(); const c = geo.boundingSphere.center.clone(), f2 = (FAR + geo.boundingSphere.radius) ** 2;
       m.onBeforeRender = (r, sc, cam) => { geo.setDrawRange(0, cam.position.distanceToSquared(c) > f2 ? 0 : Infinity); }; }

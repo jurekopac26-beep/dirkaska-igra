@@ -9,7 +9,7 @@ Odločitev uporabnika (11. 11. 2026 ob ~10.50, prek Mateja; `docs/vrsta.md`, »N
   - `Najboljse.cilj()` v `finishRace`;
   - `Najboljse.pusti()` ob novi dirki in ob izhodu v meni (dirka se vzame enkrat);
   - `Najboljse.init()` v `bindUI`.
-- Vzame se samo vožnja na čas (`race.timeTrial`), ki gre do cilja in je ne ujamejo. Ne velja v misiji, policijskem pregonu ali zbirni dirki. Proga mora biti prava, ne `test` in ne `pending`. Krožna proga ne da vožnje (`krožna proga`).
+- Vzame se samo vožnja na čas (`race.timeTrial`), ki gre do cilja in je ne ujamejo. Ne velja v policijskem pregonu ali zbirni dirki. Proga mora biti prava, ne `test` in ne `pending`. Krožna proga ne da vožnje (`krožna proga`).
 - **Veljavna vožnja** sledi istim pravilom kot orodje (`RULES` in `measure` v `tools/voznja.mjs`) in uporablja iste besede za napake:
   - avto ni vrnjen na cesto;
   - ne zapelje v bokse;

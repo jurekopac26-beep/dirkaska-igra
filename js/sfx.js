@@ -286,49 +286,6 @@ const Sfx = (function () {
       o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); }
     if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan || 0, -1, 1); out.connect(pn); pn.connect(bus); } else out.connect(bus);
   }
-  // the endless drive: a vehicle of the traffic going by (vol 0..1 by the room left and the speed between the two; x, z where it is; big: a
-  // bus or a lorry, lower; rel m/s the speed between them: a quicker one shorter and its fall steeper): the rush of its air, a band of noise
-  // swept down (its Doppler shift), and its engine's low drone falling with it, on its side of the camera
-  function passBy(vol, x, z, big, rel) {
-    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(vol) || vol <= 0.02) return;
-    const now = ctx.currentTime, v = clamp(vol, 0, 1), dur = clamp(0.95 - (rel || 0) / 80, 0.45, 0.95), up = dur * 0.4, f0 = big ? 900 : 1500;
-    const cam = typeof Render !== 'undefined' ? Render.camera : null;
-    let pan = 0; if (cam) { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z; pan = clamp((dx * e[0] + dz * e[2]) / Math.max(Math.hypot(dx, dz), 4), -0.85, 0.85); }
-    const pn = mkPan(0); if (pn.pan) { pn.pan.setValueAtTime(pan, now); pn.pan.linearRampToValueAtTime(pan * 0.5, now + dur); } pn.connect(bus);
-    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(f0, now); bp.frequency.exponentialRampToValueAtTime(f0 * 0.32, now + dur);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.22 * v, now + up); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    src.connect(bp); bp.connect(g); g.connect(pn); src.start(now, Math.random() * 1.5); src.stop(now + dur + 0.05);
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; const h = big ? 48 : 78;
-    o.frequency.setValueAtTime(h * 1.12, now); o.frequency.setValueAtTime(h * 1.12, now + up * 0.8); o.frequency.exponentialRampToValueAtTime(h * 0.86, now + up * 1.4);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = big ? 340 : 420; lp.Q.value = 0.7;
-    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime((big ? 0.17 : 0.11) * v, now + up); g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    o.connect(lp); lp.connect(g2); g2.connect(pn); o.start(now); o.stop(now + dur + 0.05);
-  }
-  // the endless drive: seconds on the clock (add s; k 'pass', 'near' or 'vnear'): a bell's chime rising, a note more the more seconds
-  // (one under 1 s, up to four at 4 s and more), pitched higher and richer for a close pass (near: a fifth above with an octave's shimmer;
-  // vnear: higher again, its overtones brighter and a sparkle of noise on top). None for no seconds.
-  function bonus(add, k) {
-    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(add) || add <= 0) return;
-    const now = ctx.currentTime, n = add >= 4 ? 4 : add >= 2.5 ? 3 : add >= 1 ? 2 : 1, semi = k === 'vnear' ? 7 : k === 'near' ? 4 : 0;
-    const base = 784 * Math.pow(2, semi / 12) * (1 + Math.min(add, 8) / 40), step = [1, 1.25, 1.5, 2], gap = 0.075, rich = k === 'vnear' ? 2 : k === 'near' ? 1 : 0;
-    const out = ctx.createGain(); out.gain.value = 0.16; out.connect(master);
-    for (let j = 0; j < n; j++) {
-      const t = now + j * gap, f = base * step[j], dur = j === n - 1 ? 0.55 : 0.22;
-      const parts = rich === 2 ? [[1, 1], [2, 0.35], [3.01, 0.18], [4.2, 0.08]] : rich === 1 ? [[1, 1], [2, 0.3], [3.01, 0.1]] : [[1, 1], [2.76, 0.12]];
-      for (const [m, a] of parts) {
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * m;
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / Math.sqrt(m));
-        o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
-      }
-    }
-    if (rich === 2) {
-      const t = now + (n - 1) * gap, src = ctx.createBufferSource(); src.buffer = noiseBuf;
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      src.connect(hp); hp.connect(g); g.connect(out); src.start(t, Math.random()); src.stop(t + 0.32);
-    }
-  }
   // someone on foot (or on a bicycle) knocked down: a dull, soft thump
   function thud(v) {
     if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(v)) return;
@@ -340,7 +297,7 @@ const Sfx = (function () {
     const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.35 * vol, now); g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
     src.connect(lp); lp.connect(g2); g2.connect(bus); src.start(now, Math.random()); src.stop(now + 0.14);
   }
-  // the police radio (the run from the police; the speech itself cannot go through Web Audio's filters, so these carry the radio's sound):
+  // the team radio (the speech itself cannot go through Web Audio's filters, so these carry the radio's sound):
   // the squelch opening (a burst of band-passed noise and the click of the key), the roger beep and a short tail as it closes, and a bed of
   // thin static (radioV, fluttering) while a line plays
   function radioOpen() {
@@ -1453,7 +1410,7 @@ const Sfx = (function () {
   function dStep(race, P) {
     const t = Number.isFinite(race.time) ? race.time : ctx.currentTime, cam = typeof Render !== 'undefined' ? Render.camera : null;
     dEv.length = 0; dFireC.length = 0; dScrC.length = 0;
-    dScan(race.cars, t); if (race.pol && race.pol.cars) dScan(race.pol.cars, t);
+    dScan(race.cars, t);
     // the one-shots: each event's play (and a second for several panels or wheels at once), by its distance and side; dPlays
     const Q = dQ; Q.length = 0;
     for (const [c, k, part, m, cnt] of dEv) {
@@ -1748,16 +1705,12 @@ const Sfx = (function () {
       hv = a * a * 0.5;
       if (cam) { const e = cam.matrixWorld.elements; hp = clamp(((q.x - lx) * e[0] + (q.y - ly) * e[1] + (q.z - lz) * e[2]) / Math.max(d, 1) * 1.2, -0.8, 0.8); }
     }
-    const PH = race && race.pol && race.pol.heli;   // (Vršič, the run from the police: their helicopter)
-    if (PH) { const lx = cam ? cam.position.x : player.x, ly = cam ? cam.position.y : (player.roadY || 0), lz = cam ? cam.position.z : player.z, d = Math.hypot(PH.x - lx, PH.y - ly, PH.z - lz), a = clamp(1 - d / 380, 0, 1);
-      if (a * a * 0.55 > hv) { hv = a * a * 0.55; if (cam) { const e = cam.matrixWorld.elements; hp = clamp(((PH.x - lx) * e[0] + (PH.y - ly) * e[1] + (PH.z - lz) * e[2]) / Math.max(d, 1) * 1.2, -0.8, 0.8); } } }
     set(heli.out.gain, hv, 0.35);
     if (heli.pn) set(heli.pn.pan, hp, 0.1);
     standsStep(race, player, W, cam);
     sambaStep(race, player, W, cam);   // (Rio: the samba group by the main stand)
     if (race) pitStep(race, player, cam);   // (the player's pit stop: the guns, the jacks, the release, the hose, the limiter)
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.step(ctx, bus, race, player, cam, { crowd: cl, stands: stands.lev || 0, tunnel: tun.send.gain.value, pikes, en: enabled, run: running });   // (the sounds by the road: js/sfx-okolje.js)
-    if (typeof SfxFurka !== 'undefined') SfxFurka.step(ctx, bus, race, player, cam, enabled && running);   // (Furka: the altitude's own sound, js/sfx-furka.js)
     // the Styria circuit's jets before the start: a roar by the distance to the nearest one
     let jv = 0; const A = W && W.dyn && W.dyn.air;
     if (A && A.t0 >= 0) for (const m of A.jets) if (m.visible) { const q = m.position, lx = cam ? cam.position.x : player.x, ly = cam ? cam.position.y : 0, lz = cam ? cam.position.z : player.z; jv = Math.max(jv, clamp(1 - Math.hypot(q.x - lx, q.y - ly, q.z - lz) / 420, 0, 1) ** 2); }
@@ -2104,7 +2057,6 @@ const Sfx = (function () {
     set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02); set(stEcho.send.gain, 0, 0.02);
     if (samba) { set(samba.out.gain, 0, 0.02); samba.next = 0; }
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.silence();
-    if (typeof SfxFurka !== 'undefined') SfxFurka.silence();
     if (atmo) atmoOff(0.02);
     for (const V of [kitPl, ...kitAI]) if (V) kitOff(V, 0.02);   // (the fleet's: the engines with a preset, the fires and the hubs)
     for (const v of [...dFireV, ...dScrV, ...dRubV]) if (v) { set(v.g.gain, 0, 0.02); if (v.amg) set(v.amg.gain, 0, 0.02); v.car = null; }
@@ -2125,7 +2077,7 @@ const Sfx = (function () {
   const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
     hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
   const api = { health, resume, prepare, warm, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
-    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, tramBell, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
+    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, tramBell, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;
 })();

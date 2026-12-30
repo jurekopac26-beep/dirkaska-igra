@@ -1,5 +1,5 @@
-// Sever v snegu (docs/dez-sneg.md, »Privzeta zima na severu«; js/game.js seaSync): on the four tracks of the north (defSeason: 'winter':
-// Harju, Silkeborg, Kågeröd, Koli) winter is the season until the player picks another one there; the pick is kept for that track alone
+// Sever v snegu (docs/dez-sneg.md, »Privzeta zima na severu«; js/game.js seaSync): on the three tracks of the north (defSeason: 'winter':
+// Silkeborg, Kågeröd, Koli) winter is the season until the player picks another one there; the pick is kept for that track alone
 // (S.seaN), the season picked on any other track (S.seaOwn) stays theirs. Winter is the look (Render: the season of the atmosphere) and
 // the grip (Race.cold.gk below 1). The tests' own default (tdgp-nosever) switches this off: here openGame(…, { sever: true }).
 //   node tests/browser/sever.test.mjs
@@ -8,7 +8,7 @@ import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 const T = checker('winter by default in the north');
 const srv = await serve();
 const browser = await launch();
-const NORTH = ['harju', 'silkeborg', 'kagerod', 'koli'];
+const NORTH = ['silkeborg', 'kagerod', 'koli'];
 const state = (page) => page.evaluate(() => { const g = window.__game, r = g.race; return { season: g.S.season, own: g.S.seaOwn, n: Object.assign({}, g.S.seaN),
   winter: r ? !!r.opts.winter : null, gk: r ? r.cold.gk : null, id: r ? r.track.def.id : null,
   sel: (document.querySelector('[data-set="season"] button.sel') || { dataset: {} }).dataset.v || null }; });

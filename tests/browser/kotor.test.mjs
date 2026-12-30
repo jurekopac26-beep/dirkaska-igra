@@ -14,7 +14,7 @@ const srv = await serve();
 const browser = await launch();
 try {
   for (const tod of ['day', 'night']) {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.4, tod, weather: 'dry', rivals: 0, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, dmgDet: 1 }, { width: 844, height: 390 }, { seed: 12345 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.4, tod, weather: 'dry', rivals: 0, camShake: 1, camLand: 1, camKerb: 1, crV: 4, dmgDet: 1 }, { width: 844, height: 390 }, { seed: 12345 });
     await page.evaluate(() => {
       window.__gl = { calls: 0, verts: 0 };   // (counted as perf.test.mjs counts them)
       const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');

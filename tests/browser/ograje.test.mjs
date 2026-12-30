@@ -1,7 +1,7 @@
 // Snov ograj (Trki C1, #1627): js/data/ograje.js je ustvarjena datoteka (node tools/trki/barkind.mjs --zapisi) in mora povedati isto kot svet
 // proge, world.barKind(vzorec, stran): kar je na črti ograje narisano, to dobi fizika (Track.ogl / ogr). Tu v igri na nekaj progah primerjamo
 // vsak vzorec obeh strani; svet brez barKind nima vnosa in je ves beton, kot doslej. Vse proge naenkrat: node tools/trki/barkind.mjs --preveri.
-//   node tests/browser/ograje.test.mjs            PROGE=spa,harju node tests/browser/ograje.test.mjs
+//   node tests/browser/ograje.test.mjs            PROGE=spa,killar node tests/browser/ograje.test.mjs
 //   OGRAJE_PROGE=<id,id>: te proge poleg stalnega vzorca (tests/run.js jih vzame iz spremenjenih datotek js/tracks/<id>.js in js/world-<id>*.js)
 //   OGRAJE_TRI=1 + OGRAJE_DEL=1..3: vsaka tretja proga (ograje-2, ograje-3; tests/run.js razdeli, kadar je prog nad 20: 68 prog svežnja #2309
 //   je 24. 12. 2026 preseglo 30 min, ~40 s na progo)
@@ -12,8 +12,8 @@ if (DEL > 1 && !TRI) { console.log('OK: proge niso razdeljene (OGRAJE_TRI): vse 
 const T = checker('snov ograj: datoteka = svet proge');
 const srv = await serve();
 const browser = await launch();
-// stalni vzorec: jeklo, beton in gume (spa), bale (harju), kamen z vrzelmi (hiva), svet brez barKind (tatev); PROGE: samo proge spremembe
-const STALNE = ['spa', 'harju', 'hiva', 'tatev'];
+// stalni vzorec: jeklo, beton in gume (spa), les (killar), kamen z vrzelmi (hiva), svet brez barKind (tatev); bal po izbrisu proge v Harjuju (30. 12. 2026) nima nobena proga; PROGE: samo proge spremembe
+const STALNE = ['spa', 'killar', 'hiva', 'tatev'];
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'low', shadows: 0, camera: 'chase' }, { width: 480, height: 270 });
   const prosto = await page.evaluate(() => Core.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));

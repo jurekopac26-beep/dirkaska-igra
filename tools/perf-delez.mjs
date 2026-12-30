@@ -23,7 +23,7 @@ import { REPO, serve, launch, openGame, startTrack } from '../tests/browser/lib.
 const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const OUT = opt('--out') || 'perf-delez.json', DUMP = args.includes('--dump'); if (DUMP) args.splice(args.indexOf('--dump'), 1);
 const golden = JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'golden', 'perf.json'), 'utf8'));
-const isTrack = (k) => !/^(newmap|spa101|gneca-|izjema-)/.test(k) && fs.existsSync(path.join(REPO, 'js', 'tracks', k + '.js'));
+const isTrack = (k) => !/^(spa101|gneca-|izjema-)/.test(k) && fs.existsSync(path.join(REPO, 'js', 'tracks', k + '.js'));
 let ids = args.length ? args : Object.keys(golden).filter(isTrack).sort((a, b) => golden[b].maxCalls - golden[a].maxCalls);
 if (process.env.PERF_DELEZ_N) ids = ids.slice(0, +process.env.PERF_DELEZ_N);
 
