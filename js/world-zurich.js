@@ -777,13 +777,20 @@
     for (const s of CRS) { const m = Math.ceil(3.5 / ds); for (let q = -m; q <= m; q++) crossI[(T.idx(s) + q + N) % N] = 1; }   // (the lane lines stop short of a crossing)
     // the lines at a sample: [offset, kind] (0 white dashed, 1 white solid, 2 yellow dashed: a cycle lane, 3 yellow solid: a bus lane); the lanes
     // spread over the race's width (no lane under 2.75 m: the lanes of the widest roads fewer), none on the tram's tracks
+    // the line of a road whose lanes run on the tracks: between the two tracks where a line has room there, else beside the outer one on the road's wider side
+    const tramMid = (tc, w) => { const q = tc.slice().sort((x, y) => x - y), z = q.length - 1; if (z === 1 && q[1] - q[0] > 1.7) return (q[0] + q[1]) / 2;
+      const o = w - q[z] > q[0] + w ? q[z] + 1.35 : q[0] - 1.35; return Math.abs(o) < w - 1.6 ? o : null; };
     const lineSet = (i) => {
-      const k = laneI[i]; if (k < 0 || crossI[i]) return [];
-      const w = T.wAt(i), f = ZD.lanes[k][4], all = ZD.lanes[k][2] + ZD.lanes[k][3], ls = []; let nl = ZD.lanes[k][2], nr = ZD.lanes[k][3], a = -w, b = w;
+      if (crossI[i]) return []; const k = laneI[i], Q = k < 0 ? [0, 0, 1, 1, 0] : ZD.lanes[k];   // (no lanes in OSM: one each way)
+      const w = T.wAt(i), f = Q[4], all = Q[2] + Q[3], ls = []; let nl = Q[2], nr = Q[3], a = -w, b = w;
       if (f & 1) { a += 1.5; ls.push([a, 2]); } if (f & 2) { b -= 1.5; ls.push([b, 2]); }   // (a cycle lane 1.5 m wide from the kerb)
       while (nl + nr > Math.max(1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
       const n = nl + nr; for (let q = 1; q < n; q++) ls.push([a + (b - a) * q / n, q === nl ? (all >= 4 || f & 16 ? 1 : 0) : (f & 4 && q === 1 ? 3 : 0)]);
-      const tc = tracksAt(i), oo = tc && ZH7.own[tramI[i] - 1].slice(2); return tc ? ls.filter(([o]) => tc.concat(oo.length ? oo : [-1.5, 1.5]).every(c => Math.abs(o - c) > 1.9)) : ls;   // (the rough offsets too: no short piece of a line where a track swings aside)
+      if (n < 2) ls.push([(a + b) / 2, 0]);   // (every road has its lines, 30. 12. 2026: a single lane of OSM's, as wide as two here, is parted in the middle)
+      const tc = tracksAt(i), oo = tc && ZH7.own[tramI[i] - 1].slice(2); if (!tc) return ls;
+      const out = ls.filter(([o]) => tc.concat(oo.length ? oo : [-1.5, 1.5]).every(c => Math.abs(o - c) > 1.9));   // (the rough offsets too: no short piece of a line where a track swings aside)
+      if (!out.some(q => q[1] < 2)) { const m = tramMid(tc, w); if (m !== null) out.push([m, 0]); }
+      return out;
     };
     const LS = []; for (let i = 0; i < N; i++) LS.push(lineSet(i));
     const LCOL = [[0.9, 0.9, 0.87], [0.9, 0.9, 0.87], [0.9, 0.76, 0.16], [0.9, 0.76, 0.16]], LDASH = [[9, 3], null, [3, 1.5], null];   // (period, dash: m)
@@ -801,6 +808,7 @@
           for (let q = -m; q <= m; q++) ko[(i + q + N) % N] = 1; }
       }
     }
+    const mouth = kerbOff.map(k => k.slice());   // (the mouths alone: the edge line is dashed across them)
     for (let i = 0; i < N; i++) { const w = T.wAt(i), tc = tracksAt(i);   // (nor where the tram's tracks run by the edge, or another carriageway on the bridge beyond it: one road)
       for (const sd of [0, 1]) if ((tc && tc.some(c => (sd ? c : -c) > w - 2.2)) || (sd ? cwR[i] - T.br[i] : cwL[i] - T.bl[i]) > 2) kerbOff[sd][i] = 1; }
     const GRAN = [0.72, 0.71, 0.68], FACE = [0.27, 0.27, 0.265], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], SEAL = [0.15, 0.15, 0.155], YEL = [0.92, 0.78, 0.16];
@@ -815,19 +823,26 @@
       const add = (p, c, k) => { if (!p) { flush(); run = []; return; } if (run.length && (k !== key || p.length !== run[0].length)) { flush(); run = []; } else if (run.length > 1 && !fits(p)) { flush(); run = [run[run.length - 1]]; } run.push(p); cols = c; key = k; };
       return { add, flush: () => { flush(); run = []; } }; };
     const KR = KC.slice().reverse();
+    // the edge lines (every road has its lines, 30. 12. 2026): white, 15 cm, along the foot of the gutter; dashed 1.5 m / 1.5 m across the mouth of a street,
+    // none over a crossing or a tram's rail
+    const EDGE = 0.58, EW = [0.9, 0.9, 0.87], edgeOn = (i, sd) => { const w = T.wAt(i), o = (sd ? 1 : -1) * (w - EDGE - 0.075), tc = tracksAt(i); return !crossI[i] && !(tc && tc.some(c => Math.abs(c - o) < 0.8)); };
+    const edgePt = (i, sd) => { const w = T.wAt(i); return sd ? [Pt(i, w - EDGE - 0.15, 0.036), Pt(i, w - EDGE, 0.036)] : [Pt(i, -w + EDGE, 0.036), Pt(i, -w + EDGE + 0.15, 0.036)]; };
     const roadG = [];   // (a chunk's asphalt: drawn with its asphalt pavements in one piece, added with the verges below)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(), kerbS = [strips(gl), strips(gl)], railS = strips(gl); let pr = -1; roadG.push(gr);
+      const gr = new RB(true), gl = new RB(), kerbS = [strips(gl), strips(gl)], railS = strips(gl), edgeS = [strips(gl), strips(gl)]; let pr = -1; roadG.push(gr);
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
         const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
         for (const sd of [0, 1]) kerbS[sd].add(kerbOff[sd][i] ? null : sd ? KO.map(o => Pt(i, w - o, 0.034)).reverse() : KO.map(o => Pt(i, -w + o, 0.034)), sd ? KR : KC, 0);
+        for (const sd of [0, 1]) edgeS[sd].add(!mouth[sd][i] && edgeOn(i, sd) ? edgePt(i, sd) : null, [EW, EW], 0);
         const tc = tracksAt(i);
         if (tc) { const rp = [], rcs = [];
           for (const c of tc) for (const [o, col] of [[-0.64, SEAL], [-0.565, SEAL], [-0.565, STEEL], [-0.495, STEEL], [-0.495, GROOVE], [-0.41, SEAL], [0.41, SEAL], [0.495, GROOVE], [0.495, STEEL], [0.565, STEEL], [0.565, SEAL], [0.64, SEAL]]) { rp.push(Pt(i, c + o, 0.046)); rcs.push(col); }
           railS.add(rp, rcs, tramI[i]); } else railS.add(null);
         if (ii < Math.min(c0 + RC, N)) {   // the lane lines from this sample to the next (a line whose place changes there breaks off)
           const j = (ii + 1) % N, A = LS[i], B = LS[j], u = ii * ds;
+          for (const sd of [0, 1]) if ((mouth[sd][i] || mouth[sd][j]) && edgeOn(i, sd) && edgeOn(j, sd)) { const a = edgePt(i, sd), b = edgePt(j, sd), at = (f, e) => a[e].map((v, q) => v + (b[e][q] - v) * f);
+            for (let x = Math.floor(u / 3) * 3; x < u + ds; x += 3) { const e0 = (Math.max(x, u) - u) / ds, e1 = (Math.min(x + 1.5, u + ds) - u) / ds; if (e1 > e0) quad(gl, at(e0, 0), at(e0, 1), at(e1, 0), at(e1, 1), EW); } }
           if (A.length === B.length) for (let q = 0; q < A.length; q++) { const [oa, ka] = A[q], [ob, kb] = B[q]; if (ka !== kb) continue;
             const P = (f, d) => { const a = Pt(i, oa + d, 0.034), b = Pt(j, ob + d, 0.034); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
             const piece = (f0, f1) => quad(gl, P(f0, -0.06), P(f0, 0.06), P(f1, -0.06), P(f1, 0.06), LCOL[ka]), dsh = LDASH[ka];
@@ -836,7 +851,7 @@
           }
         }
       }
-      kerbS[0].flush(); kerbS[1].flush(); railS.flush();
+      kerbS[0].flush(); kerbS[1].flush(); railS.flush(); edgeS[0].flush(); edgeS[1].flush();
       for (const s of CRS) { const i = T.idx(s); if (i < c0 || i >= c0 + RC) continue;   // the crossings: bars of 0.5 m, 0.5 m apart, across the road
         const w = T.wAt(i), D = lanesN(i) >= 4 ? 4 : 3, nb = Math.floor(2 * w - 0.5);
         for (let q = 0; q < nb; q++) { const o = -(nb - 0.5) / 2 + q; quad(gl, PtF(s - D / 2, o, 0.034), PtF(s - D / 2, o + 0.5, 0.034), PtF(s + D / 2, o, 0.034), PtF(s + D / 2, o + 0.5, 0.034), YEL); } }
@@ -1985,7 +2000,7 @@
       SD.ways.forEach(([hw, lanes, wd, sf, fl, nb, pf, cr]) => {
         const pts = flat2(pf); if (pts.length < 2) return;
         st.push({ hw, ln: parseInt(lanes) || 0, W: streetW(hw, lanes, wd), sf, fl, nb, pts, cr, lift: 0.05 + crH(pts[0][0], pts[0][1], 4) * 0.02,
-          kerb: !/pedestrian|living_street|track/.test(hw) && !(fl & 32) });
+          kerb: !/pedestrian|living_street|track/.test(hw) && !(fl & 32), edge: !sf && /primary|secondary|tertiary|unclassified|residential/.test(hw) && streetW(hw, lanes, wd) >= 2.3 });   // (edge: the race's white edge lines, within FS of it)
       });
       // a street whose end node is left on the race's verge (the race's line rounds OSM's corners) carried on straight to the race's asphalt
       for (const r of st) for (const e of [0, 1]) {
@@ -2104,10 +2119,10 @@
       // the lane lines of a side street as the race's lineSet: [offset, kind] (0 white dashed, 1 white solid, 2 yellow dashed: a cycle lane)
       const lineOffs = (r) => {
         if ((r.fl & 32) || r.sf || !/primary|secondary|tertiary|unclassified|residential/.test(r.hw)) return [];
-        const n = r.ln || (/primary|secondary|tertiary/.test(r.hw) && !(r.fl & 1) && r.W >= 2.9 ? 2 : 0), ls = []; let a = -r.W, b = r.W;
+        const n = r.ln || (/primary|secondary|tertiary/.test(r.hw) && !(r.fl & 1) && r.W >= 2.9 || !(r.fl & 1) && r.W >= 2.6 ? 2 : 0), ls = []; let a = -r.W, b = r.W;
         if (r.fl & 4) { a += 1.5; ls.push([a, 2]); } if (r.fl & 8) { b -= 1.5; ls.push([b, 2]); }
         if (n >= 2) { let nl = r.fl & 1 ? 0 : (r.nb >= 0 ? Math.min(r.nb, n) : Math.floor(n / 2)), nr = n - nl;
-          while (nl + nr > Math.max(1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
+          while (nl + nr > Math.max(!(r.fl & 1) && b - a >= 5 ? 2 : 1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
           const m = nl + nr; for (let q = 1; q < m; q++) ls.push([a + (b - a) * q / m, q === nl ? (n >= 4 ? 1 : 0) : 0]); }
         return ls; };
       const LDS = [[9, 3], null, [3, 1.5]];   // (the lines, the bars and the rails 5-6 cm over the asphalt: its pieces' corners stand elsewhere than theirs, and 2 cm let it show through in patches; from the chase camera's height it lies flat)
@@ -2138,7 +2153,7 @@
             for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
               if (inFront(x0 + NN[0] * sd * r.W, z0 + NN[1] * sd * r.W) || inFront(x1 + NN[2] * sd * r.W, z1 + NN[3] * sd * r.W)) continue;   // (none on the run-off: the paving alone goes on under the barrier)
               if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15)], r.lift + 0.014, [GRAN], 0, hf);
-              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15), sd * (r.W - 0.2), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf);
+              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15), sd * (r.W - 0.2), sd * (r.W - 0.46)].concat(r.edge ? [sd * (r.W - 0.58), sd * (r.W - 0.73)] : []), r.lift + 0.014, r.edge ? [GRAN, FACE, SETT, null, WHITE] : [GRAN, FACE, SETT], 0, hf);
               nKerbS++; }
           }
         }
