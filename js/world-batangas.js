@@ -902,14 +902,15 @@
       vec4 b = texture2D(uBtN, vBtW.xz * 0.061 + 0.2), c = texture2D(uBtN, vBtW.xz * 0.43);
       diffuseColor.a *= smoothstep(0.24, 0.62, b.r * 0.62 + c.g * 0.38) * (0.75 + 0.5 * c.r);`);
   // the service roads and the dirt tracks: their worn edge broken by the grass, the red dust lying on them in thin veils
-  const btWay = (m) => btLook(m, 'btWay', BT_VW, '', `
+  // (dirt: the dirt tracks and the pale yard behind the pits have no dry and wet colour of their own as the asphalt has: darkened here in the rain)
+  const btWay = (m, dirt) => btLook(m, dirt ? 'btWayDirt' : 'btWay', BT_VW, '', `
       vec4 a = texture2D(uBtN, vBtW.xz * 0.023), b = texture2D(uBtN, vBtW.xz * 0.11), c = texture2D(uBtN, vBtW.xz * 0.53);
       float near = 1.0 - smoothstep(60.0, 160.0, vBtD), n = 0.14 + 0.72 * clamp(0.5 + (b.g - 0.5) * 0.9 + (c.g - 0.5) * 0.8, 0.0, 1.0), al = diffuseColor.a;
       vec3 g = diffuseColor.rgb; float L = dot(g, vec3(0.3, 0.59, 0.11));
       g *= (0.84 + 0.3 * a.r) * (1.0 + (c.r - 0.5) * 0.3 * near); g = mix(g, L * vec3(1.22, 1.0, 0.82), 0.5 * smoothstep(0.42, 0.85, b.r * 0.45 + a.g * 0.35 + c.g * 0.2 + (1.0 - al) * 0.35));
       // (the edge: no torn paper but a hand's breadth of trodden earth and crumbs, thinning out into the grass; wet: brown water and mud, not black)
       float w = 0.24 + 0.1 * a.g, sh = 1.0 - smoothstep(n - 0.05, n + 0.34, al); vec3 so = vec3(0.34, 0.25, 0.165) * (0.8 + 0.4 * c.g);
-      g = mix(g, so * mix(1.0, 0.66, uBtR), sh * 0.85 * near); g = mix(g, g * vec3(1.3, 1.17, 1.04) + vec3(0.03, 0.024, 0.016), uBtR * (0.5 + 0.5 * b.r));
+      g = mix(g, so * mix(1.0, 0.66, uBtR), sh * 0.85 * near); g = mix(g, g * vec3(1.3, 1.17, 1.04) + vec3(0.03, 0.024, 0.016), uBtR * (0.5 + 0.5 * b.r));${dirt ? '\n      g *= mix(vec3(1.0), vec3(0.6, 0.585, 0.56) * (0.9 + 0.2 * a.g), uBtR);' : ''}
       diffuseColor = vec4(g, mix(al, smoothstep(n - w, n + w, al), near));`);
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
@@ -1027,7 +1028,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
     });
     btAsphalt(o.asphaltMat, true); if (plain) btAsphalt(plain, false);
     btWall(o.matV); o.root.traverse((q) => { if (q.isMesh && !q.isInstancedMesh && q.material === o.matV) btStrehe(q.geometry, 2); });
-    for (const q of o.root.children) { if (q.name === 'batangas run-off') btEarth(q.material); else if (q.name === 'batangas tyre tracks') btRut(q.material); else if (q.name === 'batangas service roads' || q.name === 'batangas link' || q.name === 'batangas dirt tracks') btWay(q.material); }
+    for (const q of o.root.children) { if (q.name === 'batangas run-off') btEarth(q.material); else if (q.name === 'batangas tyre tracks') btRut(q.material); else if (q.name === 'batangas service roads' || q.name === 'batangas link' || q.name === 'batangas dirt tracks') btWay(q.material, q.name === 'batangas dirt tracks'); }
     o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
     o.root.traverse((q) => { const m = q.material; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
     o.root.traverse((q) => { const m = q.material; if (m && !Array.isArray(m) && m.userData.btLook) m.userData.btWet = btWetOf(btRoadM); }); btRoadM = null;   // (the ground had its look before the road was there)
