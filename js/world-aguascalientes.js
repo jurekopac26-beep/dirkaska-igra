@@ -789,8 +789,195 @@
     const f = (1 - Math.exp(-d / 30000)) * 0.85;   // (the high plain's dry air: the hills stand out, a little haze)
     return c.map((v, k) => lerp(v, [0.76, 0.8, 0.86][k], f));
   }
+  /* Lighter drawing on SREDNJA and VISOKA (NIZKA is as it was), the picture unchanged: the whole lap of ~1.4 km lies in few big meshes, so
+     the camera drew most of the oval wherever it looked. The plants' 256 m chunks are cut into smaller ones, each in or out of the view (and
+     of the sun's shadow box) by itself: the same instances, shapes, materials and matrices. The big plain meshes (this file's stains, cracks and
+     patches, their triangles laid in order by squares of 24 m; the scenery, the stands' steps) are marked for js/perf-mesta.js, which draws of
+     each only the stretch in view. Called by js/perf-mesta.js once the world is whole. */
+  const AG_KOS = 5000, AG_KRAJ = 10;   // (a chunk is cut while it holds more vertices than this and is wider than this many metres)
+  function agRazrezi(w) {
+    const L = [], cull = w.cull || [], lo = new Set(), m4 = new THREE.Matrix4(), v = new THREE.Vector3(); let cut = 0, into = 0;
+    for (const p of w.shadowLo || []) { lo.add(p[0]); lo.add(p[1]); }
+    w.root.traverse((m) => { if (m.isInstancedMesh && m.userData.vb && !lo.has(m) && !m.children.length && !Object.values(m.geometry.attributes).some(a => a.isInstancedBufferAttribute)) L.push(m); });
+    for (const m of L) {
+      const g = m.geometry, n = (g.index || g.attributes.position).count, A = m.instanceMatrix.array, parts = [];
+      const deli = (I) => {
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of I) { const x = A[i * 16 + 12], z = A[i * 16 + 14]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+        if (I.length < 2 || I.length * n <= AG_KOS || Math.max(x1 - x0, z1 - z0) <= AG_KRAJ) { parts.push(I); return; }
+        const o = x1 - x0 > z1 - z0 ? 12 : 14, S = I.slice().sort((a, b) => A[a * 16 + o] - A[b * 16 + o] || a - b), h = S.length >> 1;
+        deli(S.slice(0, h).sort((a, b) => a - b)); deli(S.slice(h).sort((a, b) => a - b));
+      };
+      deli(Array.from({ length: m.count }, (_, i) => i)); if (parts.length < 2) continue;
+      if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, P = m.parent, at = P.children.indexOf(m), ce = cull.findIndex(c => c.m === m), nov = [], C = m.instanceColor && m.instanceColor.array;
+      for (const I of parts) {
+        const bg = new THREE.BufferGeometry(); for (const a in g.attributes) bg.setAttribute(a, g.attributes[a]); if (g.index) bg.setIndex(g.index); Object.assign(bg.userData, g.userData);
+        const im = new THREE.InstancedMesh(bg, m.material, I.length), B = new THREE.Box3();
+        I.forEach((i, k) => {
+          m4.fromArray(A, i * 16); im.setMatrixAt(k, m4);
+          for (let c = 0; c < 8; c++) B.expandByPoint(v.set(c & 1 ? bb.max.x : bb.min.x, c & 2 ? bb.max.y : bb.min.y, c & 4 ? bb.max.z : bb.min.z).applyMatrix4(m4));
+        });
+        if (C) { const c = new Float32Array(I.length * 3); I.forEach((i, k) => { for (let q = 0; q < 3; q++) c[k * 3 + q] = C[i * 3 + q]; }); im.instanceColor = new THREE.InstancedBufferAttribute(c, 3); if (m.instanceColor.noSeason) im.instanceColor.noSeason = true; }
+        B.expandByScalar(0.6);   // (the wind's sway)
+        bg.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); im.position.copy(m.position); im.updateMatrix(); im.matrixAutoUpdate = false;
+        im.frustumCulled = true; im.castShadow = m.castShadow; im.receiveShadow = m.receiveShadow; im.renderOrder = m.renderOrder; im.name = m.name; im.customDepthMaterial = m.customDepthMaterial;
+        Object.assign(im.userData, m.userData, { vb: [B] }); im.parent = P; nov.push(im);
+      }
+      P.children.splice(at, 1, ...nov); m.parent = null; m.dispose(); cut++; into += nov.length;
+      if (ce >= 0) cull.splice(ce, 1, ...nov.map((im) => { const s = im.geometry.boundingSphere; return Object.assign({}, cull[ce], { m: im, x: im.position.x + s.center.x, z: im.position.z + s.center.z, r: s.radius }); }));
+    }
+    return { cut, into };
+  }
+  /* The cut chunks above are only the lists of what grows where; what is drawn is one mesh for each kind of plant (the same shape, material and
+     shadow), filled before each picture with those of its plants that the camera sees, and one that only the shadow map draws (w.shadowLo), with
+     those in the sun's box. So the draw calls are as many as the kinds in view, not as the pieces. The pieces stay in the world, on no layer: the
+     distance (SREDNJA), the season's colours and the crowns' shadows are still set on them, and read from them here. */
+  function agVrste(w) {
+    const K = new Map(), lo = new Set(), P = []; for (const p of w.shadowLo || []) { lo.add(p[0]); lo.add(p[1]); }
+    w.root.traverse((m) => { if (m.isInstancedMesh && m.userData.vb && !lo.has(m) && !m.children.length && m.material.isMaterial && !m.material.transparent && !Object.values(m.geometry.attributes).some(a => a.isInstancedBufferAttribute)) P.push(m); });
+    for (const m of P) {
+      const g = m.geometry, k = [m.castShadow, m.receiveShadow, m.renderOrder, !!m.instanceColor, !!m.instanceColor && !!m.instanceColor.noSeason].join(); let L = K.get(g.attributes.position); if (!L) K.set(g.attributes.position, L = []);
+      let e = L.find(q => q.k === k && q.mat === m.material && q.d === m.customDepthMaterial && q.g.index === g.index); if (!e) L.push(e = { k, mat: m.material, d: m.customDepthMaterial, g, M: [], n: 0 }); e.M.push(m); e.n += m.count;
+    }
+    const V = [], S = new THREE.Sphere(), m4 = new THREE.Matrix4(), c = new THREE.Vector3(), list = w.shadowLo || (w.shadowLo = []);
+    for (const e of [].concat(...K.values())) {
+      const mesh = (barve) => { const g = new THREE.BufferGeometry(); for (const a in e.g.attributes) g.setAttribute(a, e.g.attributes[a]); if (e.g.index) g.setIndex(e.g.index);
+        const m = new THREE.InstancedMesh(g, e.mat, e.n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (barve) { m.instanceColor = barve; barve.noSeason = true; }
+        g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); m.frustumCulled = false; m.matrixAutoUpdate = false; m.count = 0; m.renderOrder = e.M[0].renderOrder; m.name = 'agRastje'; w.root.add(m); return m; };
+      const col = e.M[0].instanceColor ? new THREE.InstancedBufferAttribute(new Float32Array(e.n * 3), 3) : null; if (col) col.setUsage(THREE.DynamicDrawUsage);
+      const a = mesh(col), b = e.M[0].castShadow ? mesh(col) : null; a.receiveShadow = e.M[0].receiveShadow;
+      if (b) { b.castShadow = true; b.visible = false; if (e.d) b.customDepthMaterial = e.d; list.push([b, { visible: true, userData: {} }]); }
+      // (each plant's matrix in the world, and the ball round it: its shape's points, half a metre and more for the wind and the people's arms)
+      const W = new Float32Array(e.n * 16), B = new Float32Array(e.n * 4), p = e.g.attributes.position; S.makeEmpty(); { const box = new THREE.Box3().setFromBufferAttribute(p); box.getCenter(S.center); let r = 0; for (let i = 0; i < p.count; i++) r = Math.max(r, S.center.distanceTo(c.fromBufferAttribute(p, i))); S.radius = r; }
+      let o = 0; for (const m of e.M) { m.updateWorldMatrix(true, false); for (let i = 0; i < m.count; i++, o++) { m4.fromArray(m.instanceMatrix.array, i * 16).premultiply(m.matrixWorld).toArray(W, o * 16); c.copy(S.center).applyMatrix4(m4); B[o * 4] = c.x; B[o * 4 + 1] = c.y; B[o * 4 + 2] = c.z; B[o * 4 + 3] = S.radius * m4.getMaxScaleOnAxis() + (e.g.attributes.aCrowd ? 1.2 : 0.6); } }
+      for (const m of e.M) m.layers.mask = 0;
+      V.push({ M: e.M, a, b, W, B, col, mat: e.mat, d: e.d, cs: !!b, sh: b && list[list.length - 1] });
+    }
+    return V;
+  }
+  const agF = new THREE.Frustum(), agP = new THREE.Matrix4();
+  const agVidi = (F, x, y, z, r) => { for (const p of F.planes) { const n = p.normal; if (n.x * x + n.y * y + n.z * z + p.constant < -r) return false; } return true; };
+  // (agF: the camera's view, set by agEkipe; fs: the sun's box, null when the shadow map is not drawn anew)
+  function agNapolni(w, fs) {
+    // (a kind whose material or shadow was changed after the lists were made: made anew)
+    if (w.agV && w.agV.some(v => { const m = v.M[0]; return m.material !== v.mat || m.customDepthMaterial !== v.d || m.castShadow !== v.cs; })) {
+      for (const v of w.agV) { for (const m of v.M) m.layers.mask = 1; for (const m of [v.a, v.b]) if (m) { w.root.remove(m); m.geometry.dispose(); m.dispose(); } if (v.sh) w.shadowLo.splice(w.shadowLo.indexOf(v.sh), 1); } w.agV = null; w.agN = (w.agN || 0) + 1; }
+    const V = w.agV || (w.agV = API.ownRnd(() => agVrste(w))), vidi = (F, B, o) => agVidi(F, B[o], B[o + 1], B[o + 2], B[o + 3]);
+    for (const v of V) {
+      const A = v.a.instanceMatrix.array, D = v.b && v.b.instanceMatrix.array, C = v.col && v.col.array; let i = 0, na = 0, nb = 0;
+      for (const m of v.M) { const n = m.count, on = m.visible || !!m.userData.ov, c = C && m.instanceColor.array;
+        if (on) for (let k = 0; k < n; k++) { const o = (i + k) * 4, q = (i + k) * 16;
+          if (vidi(agF, v.B, o)) { for (let j = 0; j < 16; j++) A[na * 16 + j] = v.W[q + j]; if (C) { C[na * 3] = c[k * 3]; C[na * 3 + 1] = c[k * 3 + 1]; C[na * 3 + 2] = c[k * 3 + 2]; } na++; }
+          if (D && fs && vidi(fs, v.B, o)) { for (let j = 0; j < 16; j++) D[nb * 16 + j] = v.W[q + j]; nb++; } }
+        i += n; }
+      const poslji = (a, n) => { a.updateRange.count = n; a.needsUpdate = true; };
+      v.a.count = na; v.a.visible = na > 0; if (na) { poslji(v.a.instanceMatrix, na * 16); if (C) poslji(v.col, na * 3); }
+      if (v.b && fs) { v.b.count = nb; if (nb) poslji(v.b.instanceMatrix, nb * 16); }
+    }
+  }
+  // a mesh's triangles by squares of 24 m, the squares in their order round the oval's middle. (cel: whole things only: triangles made one after
+  // another that touch stay together and in their order, for a stripe lies on its wall and a bush on its soft shadow by the order they are drawn in)
+  function agUredi(m, cel) {
+    const g = m.geometry, p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I || { length: p.length / 3 }).length / 3, K = new Float64Array(n), O = new Uint32Array(n);
+    g.computeBoundingBox(); const cx = (g.boundingBox.min.x + g.boundingBox.max.x) / 2, cz = (g.boundingBox.min.z + g.boundingBox.max.z) / 2;
+    const kljuc = (X, Z) => { const x = Math.floor(X / 24) * 24 + 12 - cx, z = Math.floor(Z / 24) * 24 + 12 - cz; return Math.atan2(z, x) + 1e-6 * Math.hypot(x, z); };
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const konec = (t) => { const k = kljuc((x0 + x1) / 2, (z0 + z1) / 2); for (let i = od; i < t; i++) K[i] = k; od = t; };
+    for (let t = 0; t < n; t++) {
+      O[t] = t; const q = [0, 1, 2].map(k => (I ? I[t * 3 + k] : t * 3 + k) * 3);
+      if (!cel) { K[t] = kljuc(p[q[0]], p[q[0] + 2]); continue; }
+      const X = q.map(j => p[j]), Z = q.map(j => p[j + 2]), a0 = Math.min(...X), a1 = Math.max(...X), b0 = Math.min(...Z), b1 = Math.max(...Z);
+      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }
+      x0 = Math.min(x0, a0); x1 = Math.max(x1, a1); z0 = Math.min(z0, b0); z1 = Math.max(z1, b1);
+    }
+    if (cel) konec(n);
+    O.sort((a, b) => K[a] - K[b] || a - b);
+    const J = p.length / 3 > 65535 ? new Uint32Array(n * 3) : new Uint16Array(n * 3); for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) J[t * 3 + k] = I ? I[O[t] * 3 + k] : O[t] * 3 + k;
+    g.setIndex(new THREE.BufferAttribute(J, 1));
+  }
+  function agKulise(m) {   // the same order for a mesh without an index (the scenery: opaque, one material): its triangles moved in its own arrays
+    const g = m.geometry, n = g.attributes.position.count / 3; agUredi(m, true); const J = g.index.array; g.setIndex(null);
+    for (const k in g.attributes) { const a = g.attributes[k], w = a.itemSize, A = a.array, B = A.slice(); for (let i = 0; i < n * 3; i++) for (let c = 0; c < w; c++) A[i * w + c] = B[J[i] * w + c]; a.needsUpdate = true; }
+  }
+  // the stands' steps (their material adds a value to the stock vertex shader, so js/perf-mesta.js leaves them whole; they cast no shadow): of
+  // each mesh only the stretch between the first and the last run of triangles in the camera's view is drawn
+  function agOkno(m) {
+    agUredi(m, true); const g = m.geometry, p = g.attributes.position.array, I = g.index.array, seg = Math.max(48, Math.ceil(I.length / 768)) * 3, B = [], F = new THREE.Frustum(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    for (let a = 0; a < I.length; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(I.length, a + seg); j++) b.expandByPoint(v.fromArray(p, I[j] * 3)); B.push(b.expandByScalar(0.5)); }
+    m.onBeforeRender = (r, sc, cam) => {
+      F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, m.modelViewMatrix));
+      let a = 0, b = B.length; while (a < b && !F.intersectsBox(B[a])) a++; while (b > a && !F.intersectsBox(B[b - 1])) b--;
+      g.setDrawRange(a * seg, Math.min(I.length, b * seg) - a * seg);
+    };
+    m.onAfterRender = () => g.setDrawRange(0, Infinity);
+  }
+  // the pit crews (js/render.js, setupCrew): their meshes were drawn within ~270 m of the pit lane whole, all 76 men of them, also when all of
+  // them were out of the view (frustumCulled false). For the time of each picture (the big screen's too) a mesh gets lists of its own with only the
+  // men and tools that the camera sees or whose shadow is drawn; after it the crew's own lists, which js/render.js moves, are back, untouched
+  // (hung on the scene once, however often the track is loaded: agSvet is its world now, let go once it is taken off the scene)
+  let agSvet = null, agBil = false; const agObes = new WeakSet();
+  function agEkipe(world, scene) {
+    if (!scene || !scene.isScene) return; agSvet = world; agBil = false; if (agObes.has(scene)) return; agObes.add(scene);
+    const R = new WeakMap(), pre = scene.onBeforeRender, post = scene.onAfterRender, crew = (o) => o.children.some(c => c.isInstancedMesh && c.geometry.attributes.crewSkin), nazaj = []; let grp = null;
+    const vrni = () => { while (nazaj.length) nazaj.pop()(); };
+    // a mesh's radius round each instance's own origin, and its own lists: the matrices, the colours and what its geometry carries for each instance
+    const seznami = (im) => { let q = R.get(im); if (q) return q; const p = im.geometry.attributes.position, G = im.geometry.attributes; q = { r: 0, L: [] }; for (let i = 0; i < p.count; i++) q.r = Math.max(q.r, Math.hypot(p.getX(i), p.getY(i), p.getZ(i)));
+      const dodaj = (o, k) => { const a = o[k], n = new THREE.InstancedBufferAttribute(new a.array.constructor(a.array.length), a.itemSize, a.normalized, a.meshPerAttribute); n.setUsage(THREE.DynamicDrawUsage); if (a.noSeason) n.noSeason = true; q.L.push({ o, k, n }); };
+      dodaj(im, 'instanceMatrix'); if (im.instanceColor) dodaj(im, 'instanceColor'); for (const k in G) if (G[k].isInstancedBufferAttribute) dodaj(G, k); R.set(im, q); return q; };
+    const izberi = (im, fs) => { const q = seznami(im), A = im.instanceMatrix.array, n = im.count; let k = 0;
+      for (let i = 0; i < n; i++) { const o = i * 16, e = Math.hypot(A[o], A[o + 1], A[o + 2], A[o + 4], A[o + 5], A[o + 6], A[o + 8], A[o + 9], A[o + 10]) * q.r; if (!e) continue;   // (none stands there: not drawn)
+        const x = A[o + 12], y = A[o + 13], z = A[o + 14]; if (!agVidi(agF, x, y, z, e + 0.2) && !(fs && im.castShadow && agVidi(fs, x, y, z, e + 0.2))) continue;
+        for (const l of q.L) { const w = l.n.itemSize, S = l.o[l.k].array, D = l.n.array; for (let c = 0; c < w; c++) D[k * w + c] = S[i * w + c]; } k++; }
+      const old = q.L.map(l => l.o[l.k]), vis = im.visible; for (const l of q.L) { l.o[l.k] = l.n; l.n.updateRange.count = k * l.n.itemSize; if (k) l.n.needsUpdate = true; } im.count = k; if (!k) im.visible = false;
+      nazaj.push(() => { q.L.forEach((l, i) => { l.o[l.k] = old[i]; }); im.count = n; im.visible = vis; }); };
+    scene.onBeforeRender = function (r, sc, cam) {
+      vrni(); const w = agSvet; if (w && !w.root.parent && agBil) { agSvet = null; grp = null; }
+      if (w && w.root.parent) { agBil = true;
+        const sm = r.shadowMap; let fs = null; agF.setFromProjectionMatrix(agP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) for (const o of sc.children) if (o.isDirectionalLight && o.castShadow && o.visible) { o.shadow.updateMatrices(o); fs = o.shadow.getFrustum(); }
+        agNapolni(w, fs);
+        if (!grp || !grp.parent) { grp = null; for (const o of scene.children) if (o.isGroup && crew(o)) grp = o; }
+        if (grp && grp.visible) for (const im of grp.children) if (im.isInstancedMesh && im.visible && im.count) izberi(im, fs);
+      }
+      return pre.apply(this, arguments);
+    };
+    scene.onAfterRender = function () { vrni(); return post.apply(this, arguments); };
+  }
+  // the barriers' still, opaque meshes on the root that share a material (the wall, its cap, the debris fence: six or seven stretches each, 200 m
+  // long) joined into one mesh each: the same triangles in the same order, a draw call for each kind instead of each stretch in view; marked
+  // for js/perf-mesta.js, so only the part in view is drawn. Small sets only (up to AG_ZDR points), none with a name, data or place of its own
+  const AG_ZDR = 8000;
+  function agZdruzi(w, scene) {
+    const by = new Map(), cull = new Set((w.cull || []).map(c => c.m)), E = new THREE.Matrix4(); for (const p of w.shadowLo || []) { cull.add(p[0]); cull.add(p[1]); }
+    for (const m of w.root.children) {
+      const g = m.geometry, t = m.material; if (!m.isMesh || m.isInstancedMesh || m.name || m.children.length || cull.has(m) || !m.visible || !m.frustumCulled || !t.isMaterial || t.transparent || m.customDepthMaterial || Object.keys(m.userData).length || !g.index || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.count !== Infinity) continue;
+      m.updateMatrix(); if (!m.matrix.equals(E)) continue;
+      const k = [t.uuid, m.castShadow, m.receiveShadow, m.renderOrder, m.layers.mask, ...Object.keys(g.attributes).map(a => { const q = g.attributes[a]; return a + q.itemSize + q.normalized + q.array.constructor.name; })].join('|'); let L = by.get(k); if (!L) by.set(k, L = []); L.push(m);
+    }
+    let into = 0, meshes = 0;
+    for (const L of by.values()) {
+      const n = L.reduce((s, m) => s + m.geometry.attributes.position.count, 0); if (L.length < 3 || n > AG_ZDR) continue;
+      L.push(...L.splice(0, L.length >> 1));   // (the list's two ends on the back straight, not at the start: with both in view the whole mesh is drawn)
+      const f = L[0], g = new THREE.BufferGeometry(), I = [];
+      for (const a in f.geometry.attributes) { const q = f.geometry.attributes[a], A = new q.array.constructor(n * q.itemSize); let o = 0; for (const m of L) { A.set(m.geometry.attributes[a].array, o); o += m.geometry.attributes[a].array.length; } g.setAttribute(a, new THREE.BufferAttribute(A, q.itemSize, q.normalized)); }
+      let o = 0; for (const m of L) { for (const i of m.geometry.index.array) I.push(i + o); o += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(new Uint16Array(I), 1)); g.computeBoundingSphere();
+      const M = new THREE.Mesh(g, f.material); M.castShadow = f.castShadow; M.receiveShadow = f.receiveShadow; M.renderOrder = f.renderOrder; M.matrixAutoUpdate = f.matrixAutoUpdate;
+      const C = w.root.children, at = C.indexOf(f); for (const m of L) { w.root.remove(m); m.geometry.dispose(); } w.root.add(M); C.splice(C.indexOf(M), 1); C.splice(at, 0, M);
+      World.perfMesta.markOne(M, scene, 24); into++; meshes += L.length;
+    }
+    return { into, meshes };
+  }
+  function agLahko(w, track, opts, scene) {
+    if (!(opts.tier > 0)) return null;
+    return API.ownRnd(() => {
+      // (agStik and agZaplate keep their order: see-through layers of different colours lie on one another there, a road's asphalt under its cracks)
+      const zdr = agZdruzi(w, scene), r = agRazrezi(w); r.zdr = zdr; w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
+        else if (m.isMesh && !m.isInstancedMesh && m.castShadow && !m.name && !m.children.length && m.material.type === 'MeshLambertMaterial' && !m.material.transparent && !m.geometry.index && !m.geometry.groups.length && m.geometry.attributes.position.count > 6000) agKulise(m); });
+      agEkipe(w, scene);
+      return Object.assign(r, World.perfMesta.mark(w, track, opts, scene, 1500));
+    });
+  }
   World.keep('NR', 'aguascalientes');   // (its grids kept between its builds, as the other worlds on the shared builder)
   World.ext.aguascalientes = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // the shared builder (js/world-rbring.js, a generator), and the horizon on top
+    if (World.perfMesta) World.perfMesta.BY.aguascalientes = agLahko;
     const F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
     // (the shared sealed cracks are drawn as thick scribbles from a picture: this oval has its own, agTlak; let through: the arrows into the pits, and nine plain repair patches, at the places where the shared builder lays a patch and no crack)
