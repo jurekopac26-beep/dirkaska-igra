@@ -63,6 +63,7 @@ Slike nad 25 ms na Spa, VISOKA, potem: 59 ms veliko čiščenje pomnilnika (54 m
 ## Enak videz
 
 - Ista slika z izrezom in brez njega: 0 različnih pik na vseh merjenih progah in stopnjah (suzuka, spa, silkeborg, monaco na vseh treh; katu, santoantao, ngorongoro, pikes, bikernieki na VISOKI). Katu tudi na SREDNJI.
+- Enako na desetih progah z novim videzom (#2441, VISOKA): 0 različnih pik. Oglišča v tisočih, največ: aguascalientes 1423 → 1015, vaoala 1563 → 774, santoantao 851 → 651, balea 733 → 486.
 - Vozeča dirka, `main` proti veji, 4., 8. in 20. sekunda: Suzuka in Spa na VISOKI 0 različnih pik. Silkeborg na VISOKI in Suzuka na SREDNJI se razlikujeta samo v dimu igralčevega avta, enako kot dva teka iste kode. Monaco na SREDNJI (dež) v 20. sekundi ni primerjan (časovna omejitev).
 
 ## Kaj ostaja
@@ -71,4 +72,6 @@ Slike nad 25 ms na Spa, VISOKA, potem: 59 ms veliko čiščenje pomnilnika (54 m
 - Prvo risanje sledi gume v zavoju (0,5 MB) v prvih sekundah; vnaprej bi jo bilo treba zgraditi že pred startom.
 - Štartna vrsta na Spa in Silkeborgu je na VISOKI še okoli sekundo nad 900 tisoč oglišči (podrobni avti).
 - Sprememba ločljivosti med vožnjo (`setDynScale`) na novo ustvari slikovne medpomnilnike.
+- Medeu na VISOKI: izrez miruje pri 534 od 769 mrež (varovalo jih pusti three.js), zato tam ni prihranka; proga je lahka (največ 355 tisoč oglišč).
+- Aguascalientes na VISOKI je na najtežjem mestu še nad 900 tisoč oglišči.
 - Potrditev na pravem računalniku s hitrim zaslonom.
