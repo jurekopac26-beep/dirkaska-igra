@@ -168,8 +168,21 @@
     }
     if (more) more(rb);
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    for (const g of lbKosi(rb.geometry(), 640)) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); }
+  }
+  // An indexed geometry cut into squares of the ground (its triangles by their middles, the vertices with their finished normals as they are):
+  // the ways lie all over the plain, and as one mesh all of them were drawn wherever the camera looked
+  function lbKosi(g, S) {
+    const A = g.attributes, I = g.index.array, P = A.position.array, K = new Map(), out = [];
+    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, key = Math.floor((P[a] + P[b] + P[c]) / 3 / S) + ',' + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / S);
+      let L = K.get(key); if (!L) K.set(key, L = []); L.push(I[k], I[k + 1], I[k + 2]); }
+    for (const L of K.values()) {
+      const nov = new Map(), od = [], ix = L.map((v) => { let q = nov.get(v); if (q == null) { nov.set(v, q = od.length); od.push(v); } return q; }), h = new THREE.BufferGeometry();
+      for (const nm of Object.keys(A)) { const T = A[nm], s = T.itemSize, arr = new Float32Array(od.length * s); od.forEach((v, q) => { for (let e = 0; e < s; e++) arr[q * s + e] = T.array[v * s + e]; }); h.setAttribute(nm, new THREE.BufferAttribute(arr, s)); }
+      h.setIndex(ix); h.computeBoundingSphere(); out.push(h);
+    }
+    g.dispose(); return out;
   }
 
   // ---- the streams (def.sk.str: OSM's waterway=stream, [points, culvert (1: in its pipe under a road, 0: open), x, z, ...]) in shallow
@@ -404,20 +417,24 @@
   // car sees - and 5 m near the car): earth dark between pale clods and tufts, lit from the sun's side; the red earth bare with crisp,
   // ragged edges inside the vertex colours' soft patches
   let lbGT = null;   // (this build's ground texture, for the paint and the soft patches too)
+  // On NIZKA and SREDNJA (niz) the same look for less: the wide blotches (a texel half a metre: nothing for the anisotropy to sharpen) and, past
+  // 60 m, the finest scale from a copy of the texture without anisotropy; the sun side's two extra reads only where the relief shows
   function lbGround(m, ownTex) {
-    const t = lbGT = ownTex(lbGTex()), nat = API.T.def.grassNat || 0;
+    const t = lbGT = ownTex(lbGTex()), niz = API.LOD.tier < 2, t1 = niz ? ownTex(t.clone()) : null, nat = API.T.def.grassNat || 0;
+    if (t1) { t1.anisotropy = 1; t1.needsUpdate = true; }
     m.userData.grassLook = true;   // (the shared grassLook keeps off this material: its look is done here)
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uLbT = { value: t }; sh.uniforms.uLbN = { value: nat }; sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });
+      sh.uniforms.uLbT = { value: t }; if (niz) sh.uniforms.uLbS = { value: t1 }; sh.uniforms.uLbN = { value: nat }; sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLbW; varying float vLbD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLbW = (modelMatrix * vec4(transformed, 1.0)).xz; vLbD = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLbW; varying float vLbD; uniform sampler2D uLbT; uniform float uLbN; uniform float uPat;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLbW; varying float vLbD; uniform sampler2D uLbT; uniform float uLbN; uniform float uPat;' + (niz ? ' uniform sampler2D uLbS;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + [
           'float lbE = 0.0;',
           '{ vec3 gc = diffuseColor.rgb, vc = vColor.rgb;',
           '  float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);',
           '  vec2 lbUB = vec2(vLbW.x * 0.8 - vLbW.y * 0.6, vLbW.x * 0.6 + vLbW.y * 0.8) * 0.043;',
-          '  vec4 lA = texture2D(uLbT, vLbW * 0.0083), lB = texture2D(uLbT, lbUB), lC = texture2D(uLbT, vLbW * 0.19);',
+          niz ? '  vec4 lA = texture2D(uLbS, vLbW * 0.0083), lB = texture2D(uLbT, lbUB), lC = vLbD < 60.0 ? texture2D(uLbT, vLbW * 0.19) : texture2D(uLbS, vLbW * 0.19);'
+            : '  vec4 lA = texture2D(uLbT, vLbW * 0.0083), lB = texture2D(uLbT, lbUB), lC = texture2D(uLbT, vLbW * 0.19);',
           '  float rg = vc.r / max(vc.g, 0.01), bg = vc.b / max(vc.g, 0.01), pale = smoothstep(1.15, 1.3, bg), siv = smoothstep(1.28, 1.76, bg + ((lB.a - 0.5) * 0.5 + (lC.a - 0.5) * 0.4) * smoothstep(1.12, 1.3, bg) * smoothstep(1.3, 1.37, rg));',   // (the edge of the bare grey ground frayed by the grain, no line across the verge; not the sand's)
           '  float dry = smoothstep(0.98, 1.11, rg + (lB.a - 0.5) * 0.1) * (1.0 - pale), rr = clamp((rg - 1.42) / 0.3, 0.0, 1.0) * (1.0 - pale);',
           '  float nearM = 1.0 - smoothstep(90.0, 200.0, vLbD), nearF = 1.0 - smoothstep(22.0, 60.0, vLbD);',
@@ -446,16 +463,17 @@
           '    vec3 earth = mix(vec3(0.6, 0.35, 0.25), vec3(0.68, 0.5, 0.36), lA.a) * (0.78 + 0.24 * lB.b + 0.2 * lC.b) * diffuse;',
           '    gc = mix(gc, earth, e); }',
           '  #if NUM_DIR_LIGHTS > 0',
-          '  { vec3 lbL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 lbO = vec2( lbL.x, lbL.z ); float lbOl = length( lbO ); lbO /= max( lbOl, 1e-3 );',
-          '    float eM = ( lB.g - texture2D( uLbT, lbUB + vec2( lbO.x * 0.8 - lbO.y * 0.6, lbO.x * 0.6 + lbO.y * 0.8 ) * 0.0045 ).g ) * 1.35 * nearM;',
-          '    float eF = ( lC.g - texture2D( uLbT, vLbW * 0.19 + lbO * 0.012 ).g ) * 0.8 * nearF;',
-          '    lbE = ( eM + eF ) * min( lbOl / max( lbL.y, 0.2 ), 2.5 ) * ( dry * ( 1.0 - e ) + e * 0.4 + siv * 0.45 ); }',
+          '  float lbW = dry * ( 1.0 - e ) + e * 0.4 + siv * 0.45, eM = 0.0, eF = 0.0;',
+          (niz ? '  if ( lbW > 0.0 && nearM > 0.0 )' : ' ') + ' { vec3 lbL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 lbO = vec2( lbL.x, lbL.z ); float lbOl = length( lbO ); lbO /= max( lbOl, 1e-3 );',
+          '    eM = ( lB.g - texture2D( uLbT, lbUB + vec2( lbO.x * 0.8 - lbO.y * 0.6, lbO.x * 0.6 + lbO.y * 0.8 ) * 0.0045 ).g ) * 1.35 * nearM;',
+          (niz ? '    if ( nearF > 0.0 )' : '   ') + ' eF = ( lC.g - texture2D( uLbT, vLbW * 0.19 + lbO * 0.012 ).g ) * 0.8 * nearF;',
+          '    lbE = ( eM + eF ) * min( lbOl / max( lbL.y, 0.2 ), 2.5 ) * lbW; }',
           '  #endif',
           '  diffuseColor.rgb = gc; }',
         ].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + lbE, 0.4, 1.7 );');
     };
-    m.customProgramCacheKey = () => 'lbGroundN';   // (ends in N as the shared look's key of the natural grass: render.js look2Info)
+    m.customProgramCacheKey = () => niz ? 'lbGroundnN' : 'lbGroundN';   // (ends in N as the shared look's key of the natural grass: render.js look2Info)
     m.needsUpdate = true;
   }
 
@@ -546,18 +564,21 @@
         L.push(x, nrGround(x, z), z, u5 * TAU, s, s * (0.7 + u4 * 0.5), (big ? 0.3 : pal ? lerp(0.86, 0.94, q) : lerp(0.44, 0.34, wet)) * j, (big ? 0.35 : pal ? lerp(0.76, 0.82, q) : lerp(0.44, 0.46, wet)) * j, (big ? 0.18 : pal ? lerp(0.56, 0.64, q) : lerp(0.25, 0.19, wet)) * j);
       }
     }
-    const geo = lbClumpGeo(), mat = lbVegMat(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
+    const geo = lbClumpGeo(), mat = lbVegMat(); let rMax = 0;
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
     for (const [key, L] of chunks) {
       const n = L.length / 9, cx = x0 + (Math.floor(key / 4096) + 0.5) * LBV_K, cz = z0 + (key % 4096 + 0.5) * LBV_K; let cy = 0; for (let q = 1; q < L.length; q += 9) cy += L[q]; cy /= n;
+      let rad = 0; for (let q = 0; q < L.length; q += 9) rad = Math.max(rad, Math.hypot(L[q] - cx, L[q + 1] - cy, L[q + 2] - cz) + Math.max(L[q + 4], L[q + 5])); rMax = Math.max(rMax, rad);   // (how far the chunk's clumps reach: a blade under 1 m at scale 1)
       const mesh = new THREE.InstancedMesh(geo, mat, n);
       for (let k = 0, q = 0; k < n; k++, q += 9) { M.compose(V.set(L[q] - cx, L[q + 1] - cy - 0.03, L[q + 2] - cz), Q.setFromAxisAngle(UP, L[q + 3]), S.set(L[q + 4], L[q + 5], L[q + 4]));
         mesh.setMatrixAt(k, M); mesh.setColorAt(k, C.setRGB(L[q + 6], L[q + 7], L[q + 8])); }
       mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.instanceColor.ground = true;   // (the seasons paint the clumps as grass)
       mesh.name = 'lombok tussocks'; mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = true;   // (an InstancedMesh is not culled unless asked: the geometry's sphere is the chunk's)
-      const lod = new THREE.LOD(); lod.name = 'lombok tussocks'; lod.addLevel(mesh, 0); lod.addLevel(new THREE.Object3D(), LBV_FAR + LBV_K * 0.75);
+      const lod = new THREE.LOD(); lod.name = 'lombok tussocks'; lod.addLevel(mesh, 0); lod.addLevel(new THREE.Object3D(), LBV_FAR + rad);
       root.add(lod); lod.position.set(cx, cy, cz); lod.matrixAutoUpdate = false; lod.updateMatrix(); lod.updateMatrixWorld(true);
       st.tufts += n; st.tuftChunks++;
     }
+    geo.boundingSphere.radius = rMax;   // (the widest chunk's)
   }
 
   // LK.extra: the service roads and the dirt tracks, the building past the pit lane (an OSM outline as a box: white render, a grey roof), the
