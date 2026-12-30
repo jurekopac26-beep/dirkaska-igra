@@ -6,7 +6,7 @@
 //                                          5 Stara, or a later one; without it the game's default)
 //   node tools/trki/zid.js --del matrika   only one part: matrika (the cars, angles, speeds, inputs), prikolica (the semi-trailer), posebne (riding
 //                                          the barrier round a bend, pulling away from it, a roundabout's island, an open road's ends, a drop's
-//                                          edge, the new map's edge and tunnel wall, the pit wall's nose), proga (Spa, Bathurst, a seeded race)
+//                                          edge, free driving's edge and wall, the pit wall's nose), proga (Spa, Bathurst, a seeded race)
 // How it measures (the game's own code, no physics written again here):
 // - the road: the game's Track built from a flat test oval (two 1.6 km straights; the definition is this script's, the class and every
 //   rule of the barrier are the game's): 'asfalt' the barrier 1.5 m inside the asphalt's edge (every wheel of a car against it on asphalt:
@@ -250,7 +250,7 @@ if (want('prikolica') && RIG) {
   table(`PRIKOLICA: isti vlacilec brez prikolice (${TRUCK}), nacin 'dirka'`, pick('fiz', 'kot', 'kmh', 'vnos', 'v0', 'v1', 'vL', 'v5', 'v2', 'eN1', 'E', 'izh', 'dh', 'w', 'rav', 'n', 'ud', 'drs', 'hit', 'sk'), solo);
 }
 
-// ---- 3. the other barriers: a roundabout's island, the ends of an open road, a drop's edge, the new map's edge and tunnel wall, the pit wall ----
+// ---- 3. the other barriers: a roundabout's island, the ends of an open road, a drop's edge, free driving's edge and wall, the pit wall ----
 if (want('posebne')) {
   const rows = OUT.posebne = [], add = (kaj, r, extra) => { rows.push(Object.assign({ kaj }, r, extra)); };
   // a roundabout's island (def.rings; the game's Track rule): a solid circle in the middle of the road
@@ -271,13 +271,13 @@ if (want('posebne')) {
       add(`rob prepada (${f(OUT.prepad.rob, 1)} m od asfalta), ${th} deg`, r, { pade: r.fell != null });
     }
   }
-  // the new map (track.free): its edge clamps the car's middle (no bounce, no rub, no hitWall); its tunnel's walls (track.wall2) go through
-  // the same impulse as a barrier. The map itself is the browser's (js/newmap.js): here the game's Track with the two fields set, no more
+  // free driving (track.free, the driving school): its edge clamps the car's middle (no bounce, no rub, no hitWall); the world's own walls (track.wall2) go through
+  // the same impulse as a barrier. The world itself is the browser's: here the game's Track with the two fields set, no more
   { const T = road('trava', { id: 'zid-free' }); T.free = [-1e4, 1e4, -1e4, 3];   // (the map's edge at z = 3)
-    for (const phys of PHYS) add('rob nove mape (track.free): 30 deg', crash({ T, x: 750, z: 0, h: 30 / D, side: 1, id: ORD, phys, kmh: 120, inp: 'nic', mode: 'sam', noRoom: true, touch: (c) => c.z >= 3 - 1e-9 }));   // (no wallCollide contact to see: the middle held at the edge)
+    for (const phys of PHYS) add('rob proste vožnje (track.free): 30 deg', crash({ T, x: 750, z: 0, h: 30 / D, side: 1, id: ORD, phys, kmh: 120, inp: 'nic', mode: 'sam', noRoom: true, touch: (c) => c.z >= 3 - 1e-9 }));   // (no wallCollide contact to see: the middle held at the edge)
     const T2 = road('trava', { id: 'zid-wall2' }); T2.free = [-1e4, 1e4, -1e4, 1e4]; T2.wall2 = (x, z, y, out) => { if (z <= 3) return false; out[0] = 0; out[1] = -1; out[2] = z - 3; return true; };   // (a wall along z = 3)
     for (const [th, kmh] of [[15, 120], [90, 120]]) for (const phys of PHYS) { const c0 = model(ORD), th2 = th / D, reach = c0.len / 2 * Math.sin(th2) + c0.wid / 2 * Math.cos(th2);
-      add(`stena predora nove mape (track.wall2): ${th} deg`, crash({ T: T2, x: 750, z: 3 - 0.3 - reach, h: th2, th, side: 1, id: ORD, phys, kmh, inp: 'nic', mode: 'sam', noRoom: true })); }
+      add(`stena sveta (track.wall2): ${th} deg`, crash({ T: T2, x: 750, z: 3 - 0.3 - reach, h: th2, th, side: 1, id: ORD, phys, kmh, inp: 'nic', mode: 'sam', noRoom: true })); }
   }
   // the pit wall's nose (Spa): the player comes down the way in, its middle on the pit wall's line, straight at the wall's end. The wall has
   // no end face: where the gap ends the barrier line is simply there again, on one side of the car or the other (Race.pitStep: inPit)

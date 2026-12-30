@@ -18,7 +18,7 @@ const TRACK = 'aguascalientes';
 try {
   // (the first load only: a fresh player's stats and a mission's record)
   const init = () => { if (!localStorage.getItem('tdgp-stats')) { localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, races: 0, km: 0, time: 0, tracks: {}, goldT: {}, ach: {}, wk: {} })); localStorage.setItem('rra-misije', '{"06":{"stars":3,"t":95.2}}'); } };
-  const A = await openGame(browser, PAGE, { quality: 'normal', shadows: 0, track: TRACK, name: 'Ana', length: 'short', weather: 'dry' }, { width: 390, height: 844 }, { init });
+  const A = await openGame(browser, PAGE, { quality: 'normal', shadows: 0, track: TRACK, name: 'Ana', laps: 0, weather: 'dry' }, { width: 390, height: 844 }, { init });
   const pa = A.page;
   const dialogs = [];
   pa.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });

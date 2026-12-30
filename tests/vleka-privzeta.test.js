@@ -1,11 +1,10 @@
 // @run with ^js/core\.js$
 // Privzeta vleka krmila (docs/trki-realizem.md, »Vleka krmila za vse avte«): po udarcu v sprednji
-// vogal vleče vse avte, tudi tekmece in patrulje. Testi velikega štarta (lod.test.js), Montréala
-// (montreal.test.js) in policije (police.test.js) tečejo s »Samo moj avto« (`pull: 0`), zato tu
-// iste tri okoliščine tečejo s PRIVZETO vleko: stanja so končna, dirka teče naprej, nihče ne
-// odstopi, patrulje lovijo do konca; dvojček s `pull: 0` je do prvega zvitega vogala enak do bita
-// in se po njem razide (vleka pri tekmecih res deluje).
-// Vse je s semenom (Math.random na korak), na pravih progah (Spa, Montréal, Chapman's Peak).
+// vogal vleče vse avte, tudi tekmece. Testa velikega štarta (lod.test.js) in Montréala
+// (montreal.test.js) tečeta s »Samo moj avto« (`pull: 0`), zato tu isti okoliščini tečeta s
+// PRIVZETO vleko: stanja so končna, dirka teče naprej, nihče ne odstopi; dvojček s `pull: 0` je do
+// prvega zvitega vogala enak do bita in se po njem razide (vleka pri tekmecih res deluje).
+// Vse je s semenom (Math.random na korak), na pravih progah (Spa, Montréal).
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 const C = loadCore();
@@ -92,103 +91,6 @@ function mont(seed, tx) {
       check('Montréal: dvojček »Samo moj avto« je do prvega zvitega vogala enak do bita, potem se razide', t.ok, `prvi zvit vogal na koraku ${a.firstPull} / ${b.firstPull}, razhod na koraku ${t.d}`);
       check('Montréal: zmagovalec z vleko je največ 3 % počasnejši kot brez nje', a.best < b.best * 1.03 && b.best < 1e8, `${a.best.toFixed(1)} s proti ${b.best.toFixed(1)} s`);
     }
-  }
-}
-
-// --- 3) policija: Chapman's Peak (prava cesta, lov od štarta), lahka težavnost ---
-// own: the player's car gets no pull (c.noPull), so only the patrol cars' pull can part the twins.
-// wreck: the first patrol car chasing at speed gets a bent front corner and full damage: the game takes it out ('out') and it rolls
-// to a stop with nobody steering it (no aiControl: only the police's own mark keeps the pull off it); c.xd is laid only by the pull
-// promet: false: promet, s kakršnim so bila ta tri semena izbrana (kot v tests/police.test.js): tu se meri vleka, ne promet. Od
-// 29. 12. 2026 so v prometu kolone in navade voznikov (js/promet-voznja.js), zato se vsak lov razplete drugače: na istih treh semenih
-// pobegne le eden od treh, na semenih 11–60 pa 34 od 50 (prej 28 od 50), torej lov ni težji, trije lovi so samo premalo za delež
-function police(seed, tx, own, wreck) {
-  C.setTest(tx);
-  const T = new C.Track(C.TRACKS.find(x => x.id === 'chapman'));
-  Math.random = seeded(3);
-  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 0, damage: 2, police: true, promet: false });
-  const P = r.player, pol = r.pol, sg = [], polPulled = new Set(), evs = {}; if (own) P.noPull = true; r.start();
-  let t = 0, k = 0, ev = 0, resc = 0, nan = 0, firstPull = -1, firstPol = -1, wr = null, wrRoll = 0, wrXd = 0, chase = 0, hunt = 0, near = 0, maxCars = 0, maxUc = 0;
-  while (t < 600 && !P.finished) {
-    Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT;
-    if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; }
-    if (pol.ev !== ev) { for (const e of pol.log) if (e.n > ev) evs[e.k] = (evs[e.k] || 0) + 1; ev = pol.ev; }
-    const all = [P, ...pol.cars]; const uc = pol.cars.filter(c => c.pol.kind === 'uc').length; maxCars = Math.max(maxCars, pol.cars.length - uc); maxUc = Math.max(maxUc, uc);   // (neoznačeni avto vozi v prometu in ga jedro šteje posebej, Police.uc: od stopnje 3)
-    if (wreck && !wr && (wr = pol.cars.find(c => c.pol.mode === 'chase' && !c.locked && c.pol.kind !== 'moto' && c.speed > 15) || null)) { wr.cd[0] = Math.max(wr.cd[0], 0.6); wr.dmg = 1; }
-    if (wr) { if (wr.pol.mode === 'out' && wr.speed > 1) wrRoll++; if (wr.xd) wrXd++; }
-    for (const c of pol.cars) if (pulled(c)) { polPulled.add(c); if (firstPol < 0) firstPol = k; }
-    if (pol.stage === 'chase') { chase++;
-      if (pol.cars.some(c => c.pol && (c.pol.mode === 'chase' || c.pol.mode === 'search'))) hunt++;
-      if (pol.cars.some(c => Math.hypot(c.x - P.x, c.z - P.z) < 150)) near++; }
-    if (firstPull < 0 && all.some(pulled)) firstPull = k;
-    if (k % EVERY === 0) { sg.push(sig(all)); if (!all.every(finite)) nan++; }
-  }
-  end();
-  return { sg, firstPull, firstPol, wrRoll, wrXd, t, busted: !!pol.busted, escaped: !!pol.escaped, fin: !!P.finished, rams: pol.rams, heat: pol.heatMax, maxCars, maxUc, polPulled: polPulled.size, resc, nan, evs,
-    hunt: hunt / Math.max(1, chase), near: near / Math.max(1, chase) };
-}
-{
-  let first = null, esc = 0, rams = 0, bent = 0;
-  // (semena so bila do 21. 12. 11, 12 in 13: v vseh treh je igralec ujet (brez vleke, `pull: 0`, v dveh od treh). Vleka pobegov ne zmanjša:
-  // na semenih 11–40 pobegne v 18 od 30 lovov s privzeto vleko in v 17 od 30 brez nje. Odločitev uporabnika 21. 12. (stran Odločitve,
-  // »semena«, možnost A): semena kot pri Baldyju, 14, 15 in 16; dvojčki spodaj so na prvem, 14)
-  for (const seed of [14, 15, 16]) {
-    const a = police(seed, null); if (!first) first = a;
-    if (a.escaped) esc++; rams += a.rams; bent += a.polPulled;
-    check(`policija (Chapman's Peak, lahko, seme ${seed}, privzeta vleka): lov se razplete (pobeg ali ujet), stanja končna`, a.fin && a.busted !== a.escaped && a.t < 300 && a.nan === 0 && a.resc <= 2,
-      `${a.escaped ? 'pobeg' : a.busted ? 'ujet' : 'brez izida'} po ${a.t.toFixed(0)} s, NaN ${a.nan}, igralec rešen ${a.resc}×`);
-    check(`policija (seme ${seed}): patrulje lovijo do konca (patrulja lovi ali išče vsaj 60 % lova, do 150 m vsaj 50 %, vsaj en trk)`, a.hunt >= 0.6 && a.near >= 0.5 && a.rams >= 1 && a.maxCars >= 1 && a.maxCars <= 3 && a.maxUc <= (a.heat >= 3 ? 1 : 0) && a.heat >= 1,
-      `v lovu ${(a.hunt * 100).toFixed(0)} %, do 150 m ${(a.near * 100).toFixed(0)} %, trkov ${a.rams}, patrulj največ ${a.maxCars} in neoznačenih ${a.maxUc}, stopnja ${a.heat.toFixed(1)}, dogodki ${JSON.stringify(a.evs)}`);
-  }
-  check('policija: v treh lovih vsaj dva pobega, vsaj 6 trkov in vsaj ena patrulja z zvitim sprednjim vogalom', esc >= 2 && rams >= 6 && bent >= 1, `pobegov ${esc}/3, trkov ${rams}, patrulj z zvitim vogalom ${bent}`);
-  const b = police(14, { pull: 0 }), t = twin(first, b);
-  check('policija: dvojček »Samo moj avto« je do prvega zvitega vogala enak do bita, potem se razide', t.ok, `prvi zvit vogal na koraku ${first.firstPull} / ${b.firstPull}, razhod na koraku ${t.d}`);
-  // »Samo moj avto« velja tudi za patrulje: igralčevega avta tu ne vleče (noPull, s `pull: 0` teče enako kot b), zato dvojčka
-  // lahko razdvoji samo vleka patrulje; brez oznake patrulj v js/core.js (_aiS) bi ostala enaka do konca
-  const o = police(14, null, true), dp = diverge(o, b);
-  check('policija: »Samo moj avto« velja tudi za patrulje (igralca ne vleče: dvojčka razdvoji šele zvit vogal patrulje)', o.firstPol > 0 && o.firstPol === b.firstPol && dp >= o.firstPol,
-    `prva patrulja z zvitim vogalom na koraku ${o.firstPol} / ${b.firstPol}, razhod na koraku ${dp}`);
-  // patrulja, ki je nihče ne krmili (uničena se ustavlja sama): privzeto jo vleče, s »Samo moj avto« ne (oznaka patrulj v Police.step)
-  const w1 = police(14, null, false, true), w0 = police(14, { pull: 0 }, false, true);
-  check('policija: uničene patrulje z zvitim vogalom, ki se ustavlja sama, s »Samo moj avto« ne vleče (privzeto jo)', w1.wrRoll >= 30 && w1.wrXd > 0 && w0.wrRoll >= 30 && w0.wrXd === 0,
-    `privzeto: ${w1.wrRoll} korakov ustavljanja, z vleko ${w1.wrXd} korakov; »Samo moj avto«: ${w0.wrRoll} korakov ustavljanja, z vleko ${w0.wrXd}`);
-}
-
-// --- 4) neoznačeni policijski avto (civilDrive: po cesti kot promet, preden se pokaže), Chapman's Peak ---
-// Krmili ga policija (Police.step), zato ga privzeto vleče, s »Samo moj avto« pa vozi do bita kot cel. Stopnja lova je tu
-// dvignjena na silo (neoznačeni avto pride šele od stopnje POL_DIFF.uc), igralec stoji, da avto ostane neoznačen.
-// Vozila prometa (race.tf.veh) niso avti z vogali (brez `cd`, svoj korak po pasu): vleke nimajo v nobeni nastavitvi.
-function unmarked(tx, cd) {
-  C.setTest(tx);
-  const T = new C.Track(C.TRACKS.find(x => x.id === 'chapman'));
-  Math.random = seeded(3);
-  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true });
-  const P = r.player, pol = r.pol; r.start();
-  let k = 0, u = null;
-  while (k < 120 * 60 && !(u = pol.uc)) { Math.random = seeded(5000 + (++k)); pol.heat = Math.max(pol.heat, 3.5); C.aiControl(P, r, DT); r.step(DT); }
-  if (!u) { end(); return null; }
-  pol.cars = pol.cars.filter(c => c === u); pol.D = Object.assign({}, pol.D, { join: 1e9 }); pol.heli = null; pol.heliCool = 1e9; if (pol.amb) pol.amb.forEach(a => { a.done = true; });
-  if (cd) u.cd = cd.slice();
-  const out = [], N = 20 * 120, d0 = u.q.d; let xd = 0, nan = 0, civ = 0, sumD = 0, maxD = 0;
-  for (let j = 0; j < N; j++) { Math.random = seeded(5000 + (++k)); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT);
-    if (u.xd) xd++; if (u.pol.mode === 'civil') civ++; if (!finite(u)) nan++; sumD += u.q.d; maxD = Math.max(maxD, Math.abs(u.q.d - d0));
-    out.push([u.x, u.z, u.h, u.steer, u.vx, u.vz].join(',')); }
-  const traffic = r.tf ? r.tf.veh : [];
-  end();
-  return { s: out.join(';'), xd, nan, civ, N, d: sumD / N, maxD, v: u.speed, hw: T.wS(u.q.s), dmg: u.dmgMode, tfCars: traffic.filter(v => v instanceof C.Car || v.cd).length, tf: traffic.length };
-}
-{
-  const W = unmarked(null, null), W0 = unmarked({ pull: 0 }, null), L = unmarked(null, [0.9, 0, 0, 0]), R = unmarked(null, [0, 0.9, 0, 0]), L0 = unmarked({ pull: 0 }, [0.9, 0, 0, 0]);
-  const got = W && W0 && L && R && L0;
-  check('neoznačeni avto (Chapman\'s Peak): pride, 20 s vozi neoznačen po svojem pasu, poškodbe z učinkom, stanja končna', !!got && [W, W0, L, R, L0].every(o => o.civ === o.N && o.nan === 0 && o.dmg === 2 && o.v > 8 && Math.abs(o.d) + o.maxD < o.hw),
-    got ? `${W.v.toFixed(1)} m/s, ${W.d.toFixed(2)} m od sredine (polovica ceste ${W.hw.toFixed(1)} m)` : 'ni prišel');
-  if (got) {
-    const dl = L.d - W.d, dr = R.d - W.d;
-    check('neoznačeni avto: privzeto ga zvit sprednji vogal vleče na svojo stran (levi in desni zrcalno, ostane na cesti)', L.xd === L.N && R.xd === R.N && W.xd === 0 && L.s !== W.s && dl * dr < 0 && Math.abs(dl) > 0.1 && Math.abs(dl) < 1 && Math.abs(Math.abs(dl) - Math.abs(dr)) < 0.1,
-      `povprečni odmik od celega: levi vogal ${dl.toFixed(2)} m, desni ${dr.toFixed(2)} m`);
-    check('neoznačeni avto: »Samo moj avto« vleko izklopi (zvit vozi do bita kot cel); cel avto je s privzeto vleko in s »Samo moj avto« do bita enak', L0.s === W.s && L0.xd === 0 && W0.s === W.s,
-      `zvit s pull 0 = cel: ${L0.s === W.s}, cel pull 0 = cel: ${W0.s === W.s}`);
-    check('promet: vozila prometa niso avti z vogali (vleka zanje ne obstaja)', W.tf > 0 && W.tfCars === 0, `${W.tf} vozil, z vogali ${W.tfCars}`);
   }
 }
 

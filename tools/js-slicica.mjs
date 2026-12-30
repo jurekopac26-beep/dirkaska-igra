@@ -11,7 +11,7 @@ const nMax = +(flag('--n') || 25), krog = +(flag('--krog') || 1), ids = args;
 if (!ids.length) { console.log('usage: node tools/js-slicica.mjs <id> [<id> ...] [--n 25] [--krog 1]'); process.exit(2); }
 const srv = await serve(), browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 }, { width: 844, height: 390 }, { seed: 12345 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, crV: 4 }, { width: 844, height: 390 }, { seed: 12345 });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 100 });
   for (const id of ids) {

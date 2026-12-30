@@ -1,5 +1,5 @@
 // El Jem: an open road through the town and out into the fields (def.open, the four ways to drive it on one card as Chapman's Peak: the race, the time trial,
-// the duel in the traffic and the run from the police), from the road in from the south-west round the east side of the Roman
+// the race and the duel in the traffic), from the road in from the south-west round the east side of the Roman
 // amphitheatre, north through the town and on along the regional road RR93 between the fields: ~4.5 km in the real scale (OSM, Copernicus
 // DEM; lengthened to ~1:30 on 9. 12. 2026), the amphitheatre by the road in the race's first fifth (docs/proge/eljem.md). A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic:
 // both reach the line, no one on foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
@@ -19,7 +19,7 @@ const lang = require('./lib/lang-vir.js')();
 // 1. the track
 check('track: »El Jem, Tunizija« (English »El Jem, Tunisia«), its own world (theme eljem), an open road with four ways to drive it, 4 checkpoints',
   def.name === 'El Jem, Tunizija' && def.en && def.en.name === 'El Jem, Tunisia' && def.theme === 'eljem' && def.open && !def.leftHand &&
-  (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
+  (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
 check('track: 4.4-4.6 km of race in the real scale (gold ~1:30), on the plain (~90-115 m)', T.raceLen > 4400 && T.raceLen < 4600 && Math.max(...T.hy) < 118 && Math.min(...T.hy) > 88,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
@@ -46,10 +46,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);
-  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
-  check('mode: the time trial (the player alone on the line), the race (13 cars on the grid), the run from the police (the police and the traffic on the road)',
-    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && !!pol.pol && !!pol.tf);
+  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({}));
+  tt.start(); race.start();
+  check('mode: the time trial (the player alone on the line) and the race (13 cars on the grid)',
+    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13);
   Math.random = orig;
 }
 

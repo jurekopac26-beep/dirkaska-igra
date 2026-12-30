@@ -1,12 +1,12 @@
 /* =========================================================================
    ZABAVA — the novelties that make the game more interesting (docs/zabava.md): the elimination race, rivals who remember, the coach, the challenges by the road, the pursuit. Each one is a file of its own in js/zabava/
-   (Zabava.add); the game has only short hooks (ZB in js/game.js, next to the special missions' MS).
+   (Zabava.add); the game has only short hooks (ZB in js/game.js).
    ========================================================================= */
 const Zabava = (function () {
   'use strict';
   const F = [];   // the novelties, in the order they were added
   let G = null;   // the game's bridge (init: ZbBridge in js/game.js)
-  let R = null, C = null;   // the race now and its context (newRace: md, on, tt, quali, chal, cr, school, nv, mis, career)
+  let R = null, C = null;   // the race now and its context (newRace: md, on, tt, quali, chal, cr, school, career)
   const tr = (s, ...a) => (typeof Lang !== 'undefined' && Lang.tr ? Lang.tr(s, ...a) : String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)));   // (no Lang: Node's tests, the Slovenian with its slots filled)
   const el = (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null);   // (an element of the page; none in Node's tests)
   const dec = (v) => (typeof Lang !== 'undefined' && Lang.dec ? Lang.dec(v) : String(v));   // (a decimal number: 0,42 / 0.42)

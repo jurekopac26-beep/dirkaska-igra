@@ -153,21 +153,21 @@
  },
  "world": {
   "sepang": {
-   "meshes": 768,
-   "verts": 1136569,
-   "instances": 7543,
+   "meshes": 760,
+   "verts": 1129984,
+   "instances": 4244,
    "props": 90,
    "crowd": 156,
-   "world": "5c73f86b",
+   "world": "afc497fe",
    "propsHash": "9ed2cc39",
    "floor": "d6e544bf/11060",
    "groups": {
-    "-:MeshLambertMaterial": "49141af6",
+    "-:MeshLambertMaterial": "87600a6b",
     "sepang service roads:MeshLambertMaterial": "d48c2be5",
     "sepang link roads:MeshLambertMaterial": "cf307f3b",
     "sepang fences:MeshLambertMaterial": "f31ac0a0",
     "sepang walls:MeshLambertMaterial": "fef3de6e",
-    "-:MeshBasicMaterial": "72799406",
+    "-:MeshBasicMaterial": "523eeef9",
     "sepang pools:ShaderMaterial": "ffe3d6e6",
     "sepang roadside:MeshLambertMaterial": "3a24e783",
     "crowd:MeshLambertMaterial": "980444a",
@@ -180,6 +180,9 @@
     "people:MeshLambertMaterial": "1df06569",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "728ff675",
+    "vrsta-tropsko:MeshLambertMaterial": "4c0bc53d",
+    "vrsta-datlja:MeshLambertMaterial": "2c7c209d",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "zaslon-okvir:MeshLambertMaterial": "4665a8da",
     "zaslon-slika:MeshBasicMaterial": "4e5cc473"
    }

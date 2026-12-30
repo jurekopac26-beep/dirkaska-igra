@@ -26,7 +26,7 @@
   }
 
   function tick(ctx, bus, race, player, cam) {
-    const T = race && race.track; if (!T || !T.def || T.def.id !== 'izoard' || !T.hy || race.state !== 'racing' || race.nv) return;
+    const T = race && race.track; if (!T || !T.def || T.def.id !== 'izoard' || !T.hy || race.state !== 'racing') return;
     const now = ctx.currentTime; if (M.ctx !== ctx) { M.ctx = ctx; M.tNext = now + 4; } if (now < M.tNext || M.live.length > 6) return;
     const L = O.levels(); if (!L.on || !L.ready || !L.run || L.saver || !(L.full > 0)) return;
     const at = (typeof Render !== 'undefined' && Render.atmos) || null, tod = at && at.tod;   // (as js/sfx-okolje.js reads it)

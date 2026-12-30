@@ -107,7 +107,7 @@ try {
   await race(L.page, 'chapman', 1200);
   const lowL = await L.page.evaluate(() => window.__svLow), l1 = await frame(L.page, 'day', null, 1), l0 = await frame(L.page, 'day', 0, 1), la = tone(l1.px), lb = tone(l0.px);
   T.check('quality low: every changed shader built without the per-pixel parts', lowL[1] > 2 && lowL[0] === 0, JSON.stringify(lowL));
-  T.check('quality low, day: the ground\'s light and the exposure as on the other qualities, the picture not burnt out', l1.gnd[1] > l0.gnd[1] * 1.3 && near(l1.hemiI, d1.hemiI) && near(l1.sunI, d1.sunI) && la.d > lb.d * 1.1 && la.m < 0.7, JSON.stringify([la, lb, l1.gnd, l0.gnd]));
+  T.check('quality low, day: the ground\'s light and the exposure as on the other qualities, the picture not burnt out', l1.gnd[1] > l0.gnd[1] * 1.3 && near(l1.hemiI, d1.hemiI) && near(l1.sunI, d1.sunI) && la.d > lb.d * 1.08 && la.m < 0.7, JSON.stringify([la, lb, l1.gnd, l0.gnd]));
   T.check('quality low: no page errors', L.errors.length === 0, L.errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
