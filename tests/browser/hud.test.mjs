@@ -10,8 +10,8 @@
 // word. The budgets, with the worst texts forced and the HUD's face (ApexMenu) loaded, measured on the letters' boxes, the corner sign
 // where the game puts it (window.__game.noteAt): upright (360x640, 390x844, 412x915) row 1 left of the clock, the line under the clock
 // under row 2 (never on its line: SEKTOR 2  1:05.123, the fastest lap with its star, the longest place names of the real tracks in two
-// lines at most, in English too), clear of the map, the corner sign, the clock and the column under the rows, the duel's gap line and the
-// police's panel under it; lying (640x360, 844x390, 915x412) both rows left of the corner sign (the police's further left too); the whole
+// lines at most, in English too), clear of the map, the corner sign, the clock and the column under the rows, the duel's gap line
+// under it; lying (640x360, 844x390, 915x412) both rows left of the corner sign; the whole
 // left column (fuel, three faults, a flag, DRS and ZAVETRJE) over none of the map, the pause button, the
 // corner sign, the clock or the controls, in every steering mode (buttons, wheel, tilt) either way the phone is held.
 //   node tests/browser/hud.test.mjs
@@ -35,7 +35,7 @@ const TYRES = () => { const g = window.__game, P = g.race.player, t = document.g
     want: col(P.ty.wear), wants: Core.tyreWear4(P.ty, [0, 0, 0, 0]).map(col), w4: Core.tyreWear4(P.ty, [0, 0, 0, 0]).map(w => +w.toFixed(3)), k: P.ty.k, c: P.ty.c, wear: +P.ty.wear.toFixed(3), dist: +P.dist.toFixed(1), shown: getComputedStyle(t).display !== 'none' }; };
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'spa', cmp: 'M', length: 'long', tower: 2, radio: 0, fuel: 0, damage: 0, notes: 1 }, { width: 390, height: 844 }, { touch: true, context: { reducedMotion: 'reduce' } });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'spa', cmp: 'M', laps: 4, tower: 2, radio: 0, fuel: 0, damage: 0, notes: 1 }, { width: 390, height: 844 }, { touch: true, context: { reducedMotion: 'reduce' } });
   await startTrack(page, 'spa');
   const fonts = await page.evaluate(async () => { await Promise.all(['italic 800 32px ApexMenu', 'italic 700 12px ApexMenu', '700 9px ApexMenu'].map(f => document.fonts.load(f, 'AZaz09ČŠŽ/–')));
     return document.fonts.check('italic 800 32px ApexMenu') && document.fonts.check('700 9px ApexMenu'); });
@@ -158,14 +158,12 @@ try {
     const T = $('h-tyre'); if (st.ty) { T.className = 'on dry cM'; T.lastElementChild.textContent = st.en ? 'MEDIUM' : 'SREDNJE'; } else T.className = '';
     $('h-pos').textContent = st.pos; $('h-tot').textContent = st.tot; hud.classList.toggle('f3', st.tot.length > 3);   // (f3: a field of 100 or more, as game.js sets it)
     $('h-speed').textContent = '299'; $('h-lap').innerHTML = g.lapHTML(st.lap);
-    hud.classList.toggle('pol', !!st.pol); $('h-rlbl').textContent = st.pol ? (st.en ? 'POLICE' : 'POLICIJA') : (st.en ? 'POS' : 'MESTO'); hud.classList.toggle('tw', !st.pol && !st.tt);
+    hud.classList.toggle('tw', !st.tt);
     hud.classList.toggle('drs', !!st.col); $('h-drs').className = st.col ? 'open' : '';
     $('h-fuel').className = st.col ? 'on' : ''; $('h-fuel').innerHTML = st.col ? 'GORIVO 100%<i style="width:100%"></i><b style="left:62%"></b>' : '';
     $('h-flt').className = st.col || st.flt ? 'on' : ''; $('h-flt').innerHTML = st.col || st.flt ? '<span class="pk">PREDRTA GUMA</span><span class="br">VROČE ZAVORE</span><span class="en">VROČ MOTOR</span>' : '';
     $('h-flag').className = st.col ? 'on yel' : ''; $('h-flag').textContent = st.col ? 'RUMENA ZASTAVA' : '';
     $('h-alt').textContent = st.alt || ''; $('h-turn').textContent = st.turn || ''; $('h-gap').textContent = st.gap || '';
-    if (st.pol) { $('h-heat').textContent = '★★★☆☆'; $('h-pol').className = 'warn hid'; $('h-hidel').textContent = st.en ? 'HELICOPTER ABOVE YOU' : 'HELIKOPTER NAD TABO'; $('h-flat').textContent = st.en ? 'FLAT TYRES: 2' : 'PREBITE GUME: 2'; $('h-chk').className = 'on'; $('h-chk').innerHTML = '<b>SKRIVALIŠČE · 400 m</b><span>Garaža desno ob cesti: zapelji noter</span>'; }
-    else { $('h-pol').className = ''; $('h-chk').className = ''; }
     const S = $('h-split'); S.style.transition = 'none'; S.textContent = st.split || ''; S.className = st.split ? 'show sg' : '';
     $('h-note').style.transition = 'none'; g.noteAt(window.__hudS0, 30);   // (the sign as the game places it: under the line when it is in two lines)
   };
@@ -177,9 +175,9 @@ try {
     const ext = (rs) => rs.length ? { l: Math.min(...rs.map(r => r.l)), t: Math.min(...rs.map(r => r.t)), r: Math.max(...rs.map(r => r.r)), b: Math.max(...rs.map(r => r.b)) } : null;
     const dots = [...document.querySelectorAll('#h-tyre .dts i')].filter(vis).map(e => box(e.getBoundingClientRect(), 'dot'));
     const r1 = glyphs($('h-row1')), r2 = glyphs($('h-row2')).concat(dots);
-    const under = glyphs($('h-rlbl')).concat(els(['h-drs', 'h-fuel', 'h-flag']), glyphs($('h-alt')), glyphs($('h-turn')), [...$('h-flt').children].filter(vis).map(e => box(e.getBoundingClientRect(), 'flt')));
+    const under = els(['h-drs', 'h-fuel', 'h-flag']).concat(glyphs($('h-alt')), glyphs($('h-turn')), [...$('h-flt').children].filter(vis).map(e => box(e.getBoundingClientRect(), 'flt')));
     return { w: innerWidth, h: innerHeight, r1: ext(r1), r2: ext(r2), r2g: r2, col: r1.concat(r2, under), under, colExt: ext(r1.concat(r2, under)), clock: glyphs($('h-time'), 'time').concat(glyphs($('h-best'), 'best')),
-      split: glyphs($('h-split'), 'split'), gap: glyphs($('h-gap'), 'gap'), pol: glyphs($('h-pol'), 'pol').concat(els(['h-bust', 'h-hide', 'h-chk'])), note: els(['h-note'])[0] || null,
+      split: glyphs($('h-split'), 'split'), gap: glyphs($('h-gap'), 'gap'), note: els(['h-note'])[0] || null,
       map: els(['h-map'])[0], pause: els(['btn-pause'])[0] || null,
       ctl: els(['c-left', 'c-right', 'c-wheel', 'c-brake', 'c-gas', 'tilt-ind']), mode: (/m-(\w+)/.exec($('touch').className) || [])[1] };
   };
@@ -205,8 +203,6 @@ try {
       }
       for (const g of o.gap) { if (sp && g.t < sp.b - 1) bad.push('the duel\'s gap over the line under the clock'); if (hit(g, o.note)) bad.push('the duel\'s gap over the corner sign'); }
       if (o.gap.length && o.note) room.gapSign = +(o.note.t - ext(o.gap).b).toFixed(1);
-      for (const p of o.pol) { if (sp && p.t < sp.b - 1) bad.push('the police\'s panel over the line under the clock'); if (hit(p, o.note)) bad.push('the police\'s panel over the corner sign'); for (const u of o.under) if (hit(p, u)) bad.push('the police\'s panel over the column'); }
-      if (o.pol.length && o.note) room.polSign = +(o.note.t - ext(o.pol).b).toFixed(1);
     } else {   // lying: both rows left of the corner sign
       room.note = o.note ? +(o.note.l - Math.max(o.r1.r, o.r2.r)).toFixed(1) : null;
       if (room.note == null || room.note < 3) bad.push(`the rows ${room.note} px from the corner sign`);
@@ -228,13 +224,12 @@ try {
     ['Nürburg', { pos: '100', tot: '/100', lap: 'KROG 1/1 · 12,3/20,7 KM', split: 'KROG 1: 06:13.456', flt: true }],
     ['time trial', { pos: '', tot: '', lap: 'CP 2/4', cls: ['tt', 'ttd', 'ttn'], tt: true, alt: '2.345 m', turn: 'OVINEK 123/156', split: LONG.sl }],
     ['the duel', { pos: '2', tot: '/2', lap: '2,4/12,3 KM', cls: ['up', 'duel'], gap: 'TEKMEC 12,4 s PRED TABO', split: LONG.sl }],
-    ['the police', { pos: '3', tot: '', lap: '12,3/12,3 KM', cls: ['up'], pol: true, flt: true, alt: '1.611 m', split: LONG.sl }],
     ['the whole column', Object.assign({ col: true }, RACE)]],
   land: [
     ['race', Object.assign({ split: 'KROG 11: 02:13.456  NAJHITREJŠI' }, RACE)], ['race (en)', Object.assign({ split: 'LAP 11: 02:13.456  FASTEST' }, RACE_EN)],
     ['qualifying', { pos: '–', tot: '', lap: 'KVALIFIKACIJE', ty: true }], ['qualifying (en)', { pos: '–', tot: '', lap: 'QUALIFYING', ty: true, en: true }], ['flying lap', { pos: '–', tot: '', lap: 'LETEČI KROG', ty: true, split: 'SEKTOR 2  1:05.123' }],
     ['Nürburg', { pos: '100', tot: '/100', lap: 'KROG 1/1 · 12,3/20,7 KM' }], ['Nürburg (en)', { pos: '100', tot: '/100', lap: 'LAP 1/1 · 12.3/20.7 KM', en: true }],
-    ['the police', { pos: '3', tot: '', lap: '12,3/12,3 KM', pol: true }], ['the whole column', Object.assign({ col: true }, RACE)]] };
+    ['the whole column', Object.assign({ col: true }, RACE)]] };
   const all = [];
   await page.evaluate((s) => { window.__hudS0 = s; }, s0);
   for (const [w, h] of SIZES) {
@@ -256,7 +251,7 @@ try {
   T.check(`upright (360x640, 390x844, 412x915), the worst texts in both languages: row 1 at least 3 px left of the clock's letters; the line under the clock under row 2 (a sector, the fastest lap with its star, the longest place names »${LONG.sl}« and »${LONG.en}« in two lines at most), at least 3 px from the map, over none of the corner sign, the clock or the column; the duel's gap and the police's panel under it, clear of the sign`,
     port.length > 0 && !!s0 && LONG.n > 100 && port.filter(a => a.m === 'buttons' && a.name !== 'the whole column').every(a => !a.bad.length) && port.filter(a => a.room.under != null).length >= 30,
     JSON.stringify(port.filter(a => a.bad.length)) + ' ' + sum(port));
-  T.check('lying (640x360, 844x390, 915x412), the worst texts (qualifying with the tyres, Nürburg\'s long lap, a two-digit lap; the police: the sign further left): both rows at least 3 px left of the corner sign',
+  T.check('lying (640x360, 844x390, 915x412), the worst texts (qualifying with the tyres, Nürburg\'s long lap, a two-digit lap): both rows at least 3 px left of the corner sign',
     land.filter(a => a.m === 'buttons' && !/column/.test(a.name)).every(a => !a.bad.length), JSON.stringify(land.filter(a => a.bad.length)) + ' ' + sum(land));
   T.check('the whole left column (the rows, DRS and ZAVETRJE, fuel, three faults, a flag) on screen, over none of the controls, the map, the pause button, the corner sign or the clock, with buttons, the wheel and tilting, upright and lying',
     all.filter(a => /column/.test(a.name)).length === 18 && all.filter(a => /column/.test(a.name)).every(a => !a.bad.length) && all.every(a => !a.bad.length),

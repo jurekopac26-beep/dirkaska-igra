@@ -20,8 +20,8 @@
     id: 'elim', E, cutN, cutsOf, lastCut, lapsFor, OUT: 100000,
     st: null, net: { on: false },
     modes: (d, L) => (L.indexOf('race') >= 0 ? ['elim'] : []),
-    // (not a championship's round, a mission, the driving school, a challenge: those are races of their own whatever the mode)
-    mine: (ctx) => ctx.md === 'elim' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.tt,
+    // (not a championship's round, the driving school, a challenge: those are races of their own whatever the mode)
+    mine: (ctx) => ctx.md === 'elim' && !ctx.on && !(ctx.cr >= 0) && !ctx.school && !ctx.chal && !ctx.tt,
     opts(ctx) {
       if (!this.mine(ctx)) return null;
       const a = Math.max(E.min, ctx.nAI || 0), n = 1 + a, o = { playerGrid: Math.max(1, Math.ceil(n / 2)), fuel: false, radio: false };

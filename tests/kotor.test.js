@@ -23,8 +23,8 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 5 km (no more: the rule for the new tracks);
 // its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Kotor, Črna gora' && def.en.name === 'Kotor, Montenegro',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9 m wide, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Kotor, Črna gora' && def.en.name === 'Kotor, Montenegro',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from 609 m up to the top of the hairpins (862 m), 4.9-5.0 km', def.alt[0] === 609 && def.alt[1] === 862 && T.raceLen > 4900 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

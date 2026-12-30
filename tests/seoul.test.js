@@ -1,5 +1,5 @@
 // Seoul: a city track over Namsan, the wooded hill in the middle of Seoul (docs/proge/seoul.md): an open road with four ways to drive it on
-// one card (def.modes: the race, the time trial, the duel in the traffic and the run from the police), 2.98 km of the park's one-way bus roads in
+// one card (def.modes: the race, the time trial, the race and the duel in the traffic), 2.98 km of the park's one-way bus roads in
 // their one-way direction: from the south slope (~146 m) over the tunnel and up through the pine wood, past the viewpoint, through the gap in the old city wall, over
 // the top of the hill (~240 m) below the tower, then down the west slope and along a city street to the line in Huam-dong (~107 m). Its name as
 // the rules want it ("Kraj, Država"), the roads' widths and the barriers of a street race close to the asphalt (the rule for the city tracks of
@@ -24,8 +24,8 @@ const at = (d) => T.idx(T.startS + d);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; 2.98 km since 9. 12. 2026, the extension to ~1:30 of driving (the rule for the new tracks: 1-5 km; the big cities in the lower
 // part of it); its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && def.name === 'Seul, Južna Koreja' && def.en.name === 'Seoul, South Korea',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && def.name === 'Seul, Južna Koreja' && def.en.name === 'Seoul, South Korea',
   `race ${Math.round(T.raceLen)} m, checkpoints at ${T.cpDist.map(Math.round).join(' ')} m, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: 2.9-3.05 km from the start line to the finish, within 2 % of the real road; the run-up before the line ~255 m, the road past the line ~235 m',
   T.raceLen > 2900 && T.raceLen < 3050 && Math.abs(def.realKm - T.raceLen / 1000) / def.realKm < 0.02 && T.startS > 240 && T.startS < 270 && T.len - T.finishS > 220 && T.len - T.finishS < 250,

@@ -45,20 +45,6 @@
     return st;
   };
 
-  /* Harju: hjLC 0 lawn, 1 under the pines, 2 wetland, 3 paved, built or sports ground */
-  const HJ = { lawn: [0.36, 0.45, 0.19], lawn2: [0.52, 0.55, 0.3], needle: [0.46, 0.39, 0.26], sand: [0.62, 0.58, 0.46], moss: [0.37, 0.43, 0.22], heath: [0.48, 0.41, 0.35], wet: [0.36, 0.42, 0.21] };
-  const harju = (ctx, o) => {
-    const lc = o.lc; if (!lc) return null;
-    return band(ctx, o, { seed: 61101, step: 2.0, share: 0.95, from: 22, to: 55, pow: 1.3, drop: 6, maxSl: 1.0,
-      each: (soft, gT, x, y, z, sl, k, R, st) => {
-        const c = lc(x, z); if (c === 3) return;
-        const r = R(); let col;
-        if (c === 2) col = HJ.wet;
-        else if (c === 1) col = r < 0.45 ? HJ.needle : r < 0.68 ? HJ.moss : r < 0.86 ? HJ.sand : HJ.heath;
-        else col = mix3(HJ.lawn, HJ.lawn2, Math.min(1, noise(x, z, 11, -7) * 0.8 + r * 0.3));   // (the mown stripes drift between fresh and drier)
-        soil(soft, gT, x, z, (2.2 + R() * 2.2) * k, mute(vary(col, R, 0.04), 0.25, 0.92), R, 0.06); st.pas++;
-      } });
-  };
 
   /* Katu: land cover 0 steppe, 1 larch wood, 2 shrub, 3 camps, 4 rock, 5 water */
   const KT = { straw: [0.66, 0.61, 0.4], straw2: [0.74, 0.67, 0.46], grit: [0.64, 0.57, 0.46], shrub: [0.5, 0.5, 0.34], moss: [0.42, 0.44, 0.27], needle: [0.47, 0.39, 0.28],
@@ -88,8 +74,8 @@
   const base = World.ext.goreRob;
   const f = function (ctx, id, o) {
     const r = base.apply(this, arguments);
-    if ((id === 'harju' || id === 'katu') && ctx && o) try {
-      const s = id === 'harju' ? harju(ctx, o) : katu(ctx, o);
+    if (id === 'katu' && ctx && o) try {
+      const s = katu(ctx, o);
       if (s && ctx.out) ctx.out.pasBt61 = s;
     } catch (e) { console.error('chase-bt61 (' + id + '):', e); }
     return r;

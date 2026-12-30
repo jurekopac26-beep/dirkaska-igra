@@ -276,5 +276,5 @@
     return w;
   };
   PG.merge = merge; PG.plan = plan;
-  for (const id of ['kotor', 'sacalobra', 'portomoniz', 'tianmen', 'kanaba', 'izoard', 'ella', 'chapman', 'savusavu', 'koror', 'santoantao', 'killar', 'cusco', 'isuna', 'koli', 'medeu', 'llogara', 'gudauri', 'furka', 'balea', 'canaries']) BY[id] = (w) => merge(w, { r: 150, waste: 500 });
+  for (const id of ['kotor', 'sacalobra', 'portomoniz', 'tianmen', 'kanaba', 'izoard', 'ella', 'chapman', 'savusavu', 'koror', 'santoantao', 'killar', 'cusco', 'isuna', 'koli', 'medeu', 'llogara', 'gudauri', 'balea', 'canaries']) BY[id] = (w) => merge(w, { r: 150, waste: 500 });
 })();

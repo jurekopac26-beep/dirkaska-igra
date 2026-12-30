@@ -4,7 +4,7 @@
 // before the finish does not count, a restart drives the same round again; giving it up takes a second tap; the last round of a
 // series ends it: the final standings and the record of the series. A championship has 19 rivals (20 cars) in every round; one kept
 // before there were 19 (no field size saved) goes on with its 12. Prvenstvo shows every series (since 29. 12. 2026 Domači pokal and Kratke
-// proge too, on tracks that stay), their hidden tracks (test, pending, izbris) left out; behind NEUPORABNO (to-champ-nu) there is none.
+// proge too, on tracks that stay), their hidden tracks (test, pending) left out.
 //   node tests/browser/champ.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -15,10 +15,11 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana' });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const raceOn = (id, round) => page.waitForFunction(([id, round]) => { const g = window.__game; return !!(g.race && g.race.track.def.id === id && g.race.champ && g.race.champ.round === round); }, [id, round], { timeout: 90000 });
-  // drive the race on screen to its results (autopilot), then read them
+  // drive the race on screen to its results (autopilot; stuck against a wall after the crowd at the start, about 1 race in 40: back on the
+  // track as the player's button does, the game itself rescues only the rivals), then read them
   const finish = () => page.evaluate(async () => {
     const g = window.__game;
-    for (let i = 0; i < 700 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    for (let i = 0; i < 700 && g.phase !== 'done'; i++) { g.sim(1, true); const P = g.race.player; if (!P.finished && (P.stuckT > 3 || P.wrongT > 3)) g.race.rescue(P); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
     await new Promise(r => setTimeout(r, 400));
     const rows = [...document.querySelectorAll('#res-table tbody tr')], me = rows.findIndex(r => r.classList.contains('me'));
     return { screen: g.screen, phase: g.phase, head: [...document.querySelectorAll('#res-table thead th')].map(t => t.textContent).join(','), pos: me + 1,
@@ -33,10 +34,10 @@ try {
   });
   const PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
-  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out (none behind NEUPORABNO: menu-2.test.mjs)
+  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out
   const cards = () => page.evaluate(() => ({ screen: window.__game.screen, cards: [...document.querySelectorAll('[data-champ]')].map(b => b.dataset.champ + (b.classList.contains('sel') ? '*' : '')),
     go: document.getElementById('ch-go').textContent, quit: document.getElementById('ch-quit').classList.contains('off'),
-    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending || d.izbris) && Lang.of(d, 'name') === n)) }));
+    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending) && Lang.of(d, 'name') === n)) }));
   await act('to-champ'); await page.waitForTimeout(300);
   const pick = await cards();
   T.check('Prvenstvo: the series to choose from (the first one chosen), Domači pokal and Kratke proge too, no hidden track in a series; no "Opusti" before one starts', pick.screen === 'champ' && pick.cards.length >= 4 && pick.cards[0].endsWith('*') &&

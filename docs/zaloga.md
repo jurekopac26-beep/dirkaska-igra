@@ -15,4 +15,4 @@ Proste teme po prednosti (O-2-16). Kdor ima prosto kapaciteto (račun z največ 
 9. Pregled izletne cone po #1193 za proge brez PR `manjka/...`.
 10. Zamrznitve in zapiranje zastarelih PR iz O-2-13 (cilj manj kot 80 odprtih PR), kar ni na seznamu jure.kopac26.
 
-Miruje (ne začni): #1067 kratko prvenstvo, #1082 lov s policijo, nova mapa in misije do 2.0.
+Miruje (ne začni): #1067 kratko prvenstvo, #1082 lov s policijo.

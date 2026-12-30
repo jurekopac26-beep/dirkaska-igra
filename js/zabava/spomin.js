@@ -11,7 +11,7 @@
   const feat = {
     id: 'spomin', MAD, RESPECT,
     on: false, told: null,
-    fits: (race, ctx) => !ctx.on && !!race.chr && !race.timeTrial && !race.quali && !race.pol && !race.zbLov && race.cars.length > 1,
+    fits: (race, ctx) => !ctx.on && !!race.chr && !race.timeTrial && !race.quali && race.cars.length > 1,
     begin(race, ctx) {
       this.told = new Map();
       this.on = Z.on('spomin', 'zbSpomin') && this.fits(race, ctx);

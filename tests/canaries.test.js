@@ -1,5 +1,5 @@
 // Canaries: an open road on the west coast of Saint Lucia with four ways to drive it on one card, as Kanaba (def.modes: the race, the time trial,
-// the duel in the traffic and the run from the police). The road: the real line of the coast road north from the village of Canaries at full
+// the race and the duel in the traffic). The road: the real line of the coast road north from the village of Canaries at full
 // scale and just under 5 km: from ~44 m above the bay up the forested ridge (~177 m) and through the hamlet of Anse La Verdue on it, down into the valley
 // (~82 m) and up a hairpin (a left, ~170 degrees) to ~178 m at the line, the road's highest point. They drive on the left (def.leftHand). The drop beside the road has a
 // guardrail and the track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and
@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, just under 5 km; driven on the left; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the left, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand && def.name === 'Canaries, Sveta Lucija' && def.en.name === 'Canaries, Saint Lucia',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9 m wide, on the left, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand && def.name === 'Canaries, Sveta Lucija' && def.en.name === 'Canaries, Saint Lucia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~44 m over the ridge and the valley up to ~178 m, 4.9-5 km (the rule: 1-5 km)', Math.abs(def.alt[0] - 44) < 10 && Math.abs(def.alt[1] - 178) < 10 && T.raceLen > 4900 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

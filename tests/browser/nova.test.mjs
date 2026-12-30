@@ -407,7 +407,7 @@ try {
   }
   {
     // the medals by the physics driven: the menu's board by the row, a run by its own physics, whatever the row says by the end of it
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'katu' }, { width: 640, height: 360 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'katu', mode: 'tt' }, { width: 640, height: 360 });
     const board = () => page.evaluate(() => { window.__game.onAction('to-board'); const e = [...document.querySelectorAll('#board-body .ltab-h')].find(e => /Medalje/.test(e.textContent));
       return e ? [...e.textContent.matchAll(/(\d+):(\d\d)/g)].map(m => +m[1] * 60 + +m[2]).join() : ''; });
     const pick = async (v) => { await settings(page); await page.click(`#s-settings [data-set="phys"] [data-v="${v}"]`); await page.waitForTimeout(150); };
