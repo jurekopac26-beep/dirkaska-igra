@@ -165,5 +165,5 @@ Stena kanjona je torej za 1–6 L svetlejša, za 2 C manj nasičena in nič bolj
 ## Črte na cesti (30. 12. 2026)
 
 - **Barva**: bela. Gradivo Univerze v Tlemcenu (Alžirija) o označbah na cestišču: https://elearn.univ-tlemcen.dz/mod/resource/view.php?id=20803 navaja belo barvo ter polne, prekinjene in opozorilne prekinjene črte. Prebran je samo povzetek iskalnika, stran sama iz oblaka ni bila dosegljiva; to je učno gradivo, ne predpis.
-- **Vzorec je predpostavka**: besedila alžirskega predpisa z merami nismo našli. Uporabljen je francoski vzorec (3 m črte in 10 m presledka, opozorilna 3 m in 1,33 m), po katerem se alžirske označbe zgledujejo: https://equipementsdelaroute.cerema.fr/IMG/pdf/iisr_7epartie_vc_20250404.pdf.
+- **Vzorec je predpostavka**: besedila alžirskega predpisa z merami nismo našli. Uporabljen je francoski vzorec (3 m črte in 10 m presledka, opozorilna 3 m in 1,33 m): https://equipementsdelaroute.cerema.fr/IMG/pdf/iisr_7epartie_vc_20250404.pdf. Da velja tudi v Alžiriji, je domneva.
 - **Za to cesto** ni vira, ali so črte na njej in kje so polne: robni črti, polna sredinska črta v ovinkih in obraba so predpostavka po odločitvi uporabnika »vse ceste naj imajo črte«.
