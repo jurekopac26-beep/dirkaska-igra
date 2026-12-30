@@ -17,7 +17,6 @@ var VRSTE_DATA = {
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
     chamarel: { f80v126: null },
     chapman: { f136v132: null },
-    giza: { f52v108: 'datlja', f28v84: 'listavec' },
     hiva: { f44v132: null },
     isalo: { f180v540: null },
     isuna: { f130v94: null, f70v58: null },
