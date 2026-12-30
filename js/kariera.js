@@ -23,7 +23,8 @@
     finale: 'izbor',        // kariera-7: the Grand Championship on 8–10 circuits from different continents ('vse', 'sam')
   };
 
-  // the stages: their names (the menu's English in en) and the difficulty a stage's cups are raced at (Core.CAREER.diff: 0 lahka … 3 super težka)
+  // the stages: their names (the menu's English in en) and their own difficulty (Core.CAREER.diff: 0 lahka … 3 super težka): the one their cups are
+  // raced at until the player picks a difficulty (dogodekDiff)
   const STOPNJE = [
     { n: 1, name: 'Začetnik', en: 'Rookie', diff: 0 },
     { n: 2, name: 'Klub', en: 'Club', diff: 1 },
@@ -470,6 +471,11 @@
     const manjka = (n) => naloge.filter(t => t.stopnja <= n && !t.done).map(t => ({ i: t.i, en: t.en, stopnja: t.stopnja }));
     return { naloge, stopnje, zvezdice: zv, max: SOLA.length, krog: odp(SOLA_ODKLEP.krog), cesta: odp(SOLA_ODKLEP.krog) && odp(SOLA_ODKLEP.cesta), manjka: { krog: manjka(SOLA_ODKLEP.krog), cesta: manjka(SOLA_ODKLEP.cesta) } };
   }
+  // the difficulty an event of the path (a stage's, a class's, the depot's) is raced at (30. 12., the user: the one picked reaches the rivals
+  // everywhere): the player's (set, the game's setting) once picked — asked in the career, or set to anything but the game's own medium — for
+  // easier or harder than the stage's; until then the stage's own, its 3 as 2 (as always raced; super težka only when picked)
+  const izbranaDiff = (car, set) => Number.isInteger(set) && set >= 0 && set <= 3 && (set !== KROG_DIFF || !!(isObj(car) && isObj(car.pot) && car.pot.diffIzbran)) ? set : null;
+  const dogodekDiff = (x, car, set) => { const d = izbranaDiff(car, set); return d == null ? Math.min(2, x.diff) : d; };
   // the difficulty picked once: kept in the path (the value itself is the game's setting, Nastavitve)
   const diffIzbran = (car) => { const c = isObj(car) ? car : {}, p = cistaPot(c.pot); p.diffIzbran = true; return Object.assign({}, c, { pot: p }); };
   // a SCHOOL task driven to place 1-4: the best kept (pure: a new career back)
@@ -617,9 +623,10 @@
     return { kat: kat === 'open' ? 'open' : 'circuit', kategorije: P.krog.kategorije.map(k => ({ id: k.id, name: k.name, on: k.on, proge: k.tracks.length })), tezavnosti: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)), zvezdice: { done: z, max: K.max, procent: K.max ? Math.round(100 * z / K.max) : 0 },
       pokali: ev.filter(e => e.zv).length, proge: K.proge ? K.proge.length : K.kartice.length, dirk: ev.filter(e => e.zv).reduce((a, e) => a + e.tracks.length, 0), dogodki: ev };
   }
-  function view(car, P, cats, tek, wx) {
+  // (set: the game's difficulty setting: an event shows the one it is raced at, one on the way its own; without it the stage's)
+  function view(car, P, cats, tek, wx, set) {
     const c = isObj(car) ? car : {}, p = cistaPot(c.pot), s = odprta(p, P), own = cats || [];
-    const cup = (x) => { const o = Object.assign({ id: x.id, name: x.name, en: x.en, stopnja: x.stopnja, vrsta: x.vrsta, kind: kindOf(x), tracks: x.tracks.slice(), km: x.km, diff: x.diff, kovanci: kovanci(x, P) },
+    const cup = (x) => { const o = Object.assign({ id: x.id, name: x.name, en: x.en, stopnja: x.stopnja, vrsta: x.vrsta, kind: kindOf(x), tracks: x.tracks.slice(), km: x.km, diff: tek && tek.id === x.id && tek.done > 0 ? tek.diff : set == null ? x.diff : dogodekDiff(x, c, set), kovanci: kovanci(x, P) },
       stanjeS(p, x, s, own)); if (x.cat) o.cat = x.cat; if (x.n) o.n = x.n; if (x.laps) o.laps = x.laps; if (x.krogi) o.krogi = Object.assign({}, x.krogi); return o; };
     const z = vseZvezdice(p, P), pr = P.pragovi || [];
     const stopnje = P.stopnje.map(st => {
@@ -643,7 +650,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, izbranaDiff, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;
