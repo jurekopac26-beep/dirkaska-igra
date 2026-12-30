@@ -1039,7 +1039,7 @@
   // (the meshes of one material within SK_C m, the plants and stones of one shape within SK_BOX m are one; a shadow's triangles thinner than SK_TAN m, less than
   // a dot of its map, are left out)
   function skManjKlicev(o) {
-    const SK_C = 450, SK_KL = 3000, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.06, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
+    const SK_C = 450, SK_KL = 3000, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
     const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
     const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
