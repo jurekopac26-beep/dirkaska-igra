@@ -390,10 +390,10 @@
       // raked along the circuit (round 15): even furrows 0.7 m apart, drawn in spTla's shader from the metres across the track (white: the shader's sign for them), deeper and shallower in lengths
       pas(side, 4, 0.064, (i) => { const f = meje(i); if (!f) return null; const m = (f[0] + f[1]) / 2, a = 0.75 + 0.25 * n1(T.px[i] + T.nx[i] * side * f[0], T.pz[i] + T.nz[i] * side * f[0], 0.08, 820), c = (q) => [1, 1, 1, q * a];
         return [[f[0] + 0.15, c(0)], [f[0] + 0.45, c(1)], [f[1] - 0.45, c(1)], [f[1] - 0.15, c(0)]].map(([o, k], n) => [n < 2 ? Math.min(o, m) : Math.max(o, m), k]); }, false, true);
-      // the cut edge of the turf round the stones: a narrow lip of bare earth, a clean line instead of stones strewn over the lawn
+      // the cut edge of the turf round the stones: a narrow lip of earth, bare in places only, elsewhere the grass has grown to the stones (g, round 19: an unbroken orange seam before)
       for (const s of [-1, 1]) pas(side, 4, 0.062, (i) => {
-        const f = meje(i); if (!f) return null; const e = s < 0 ? f[0] : f[1], b = n1(T.px[i] + T.nx[i] * side * e, T.pz[i] + T.nz[i] * side * e, 0.6, 620), lim = s < 0 ? e - (w + (kerb[si][i] ? T.curbW : 0)) - 0.1 : bar[i] - 0.2 - e;
-        const q = [[-0.12, 0], [0.02, 1], [0.22 + 0.16 * b, 0.9], [0.5 + 0.4 * b, 0]].map(([o, k]) => [e + s * Math.min(o, Math.max(0.1, lim)), mixC(0.25 + 0.3 * b, k)]); return s < 0 ? q.reverse() : q;
+        const f = meje(i); if (!f) return null; const e = s < 0 ? f[0] : f[1], b = n1(T.px[i] + T.nx[i] * side * e, T.pz[i] + T.nz[i] * side * e, 0.6, 620), g = 0.12 + 0.68 * sstep(0.45, 0.75, n1(T.px[i] + T.nx[i] * side * e, T.pz[i] + T.nz[i] * side * e, 0.17, 655)), lim = s < 0 ? e - (w + (kerb[si][i] ? T.curbW : 0)) - 0.1 : bar[i] - 0.2 - e;
+        const q = [[-0.12, 0], [0.02, g], [0.1 + 0.2 * b * g, 0.75 * g], [0.3 + 0.4 * b, 0]].map(([o, k]) => [e + s * Math.min(o, Math.max(0.1, lim)), mixC(1 - 0.25 * g, k)]); return s < 0 ? q.reverse() : q;
       });
       spSledi({ side, w, wide: wide[si], kerb: kerb[si], bar, E, paved }, tile, pt, uv, st);
     }
@@ -484,16 +484,16 @@
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `{
       float spV = texture2D( map, vUv * 0.19 + 0.37 ).a, spH = clamp( diffuseColor.a * 0.7 + spV * 0.75 - 0.22, 0.03, 0.97 ), spG = step( 0.2, vColor.r ), spB = smoothstep( 90.0, 35.0, 1.0 / gl_FragCoord.w ) * ( 0.45 + 0.55 * smoothstep( 0.44, 0.5, vColor.r ) );   // (the wheel marks: half and half)
       vec3 spC = mix( vec3( 0.72 ), diffuseColor.rgb * ( 0.82 + 0.36 * spV ), spG );
-      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.66, 0.65, 0.62' : '0.86, 0.85, 0.82'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
+      spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.55 ) * ( 0.86 + 0.28 * texture2D( map, vUv * 0.07 + 0.11 ).a ) * vec3( ${spNizka() ? '0.62, 0.625, 0.62' : '0.78, 0.79, 0.8'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
       float spA = mix( vColor.a, mix( vColor.a, smoothstep( spH - 0.1, spH + 0.16, vColor.a * 1.12 ) * min( 1.0, 0.55 + vColor.a * 0.6 ), spB ), spG );
       float spP = step( vColor.r * 1.2, vColor.g ) * step( vColor.b * 1.2, vColor.g ) * step( 0.1, vColor.g );   // (the paint behind the kerbs, told by the ratio, so that its rubbered and dusty parts count too: clean, a little faded in patches, darker in the rain as the rest)
       spC = mix( spC, diffuse * ( 0.8 + 0.3 * spV ), spP ); spA = mix( spA, vColor.a, spP );
       diffuseColor = vec4( spC * vColor.rgb, spA );
       // the rake's furrows in the traps (white, spObcestje; vUv: metres along and across): shade in the troughs, the pale stones on the crests, gone where they would shimmer far off
       float spR = step( 0.98, vColor.r ) * step( 0.98, vColor.b ), spW = sin( vUv.y * 8.976 + 0.5 * sin( vUv.x * 0.21 ) + 0.35 * sin( vUv.x * 0.9 + vUv.y ) );
-      float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w );
-      diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.24 : 0.16 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
-    mat.customProgramCacheKey = () => 'sepang-tla17b' + (spNizka() ? '-n' : '');
+      float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w ) * ( 0.15 + 0.85 * smoothstep( 0.42, 0.62, texture2D( map, vUv * vec2( 0.021, 0.09 ) + 0.23 ).a ) );   // (round 19: levelled out in places, the rows broken off, not planks from end to end)
+      diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.2 : 0.1 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
+    mat.customProgramCacheKey = () => 'sepang-tla19' + (spNizka() ? '-n' : '');
     st.obcestje = { pieces: 0, vertices: 0 };
     for (const g of st.tla.tile.rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
     delete st.tla;
@@ -1165,7 +1165,7 @@
      order, shadow) are joined, on VISOKA with the small instanced things laid out as plain points among them, and cut again into fewer, compact pieces,
      their triangles in order by squares of 24 m; of each piece js/perf-mesta.js draws only the stretch in the view. Nothing is left out. As on Pembrey
      (js/world-pembrey.js, peZdruzi). Called by js/perf-mesta.js once the world is whole */
-  const SP_KOS = [16000, 24000], SP_ID = new THREE.Matrix4(), SP_P0 = THREE.Object3D.prototype;   // (points to a piece: without a shadow, with one (that one is drawn twice))
+  const SP_KOS = [24000, 30000, 32000, 48000], SP_ID = new THREE.Matrix4(), SP_P0 = THREE.Object3D.prototype;   // (points to a piece: without a shadow, with one (that one is drawn twice), the clumps of the verge, on VISOKA things with no picture and the lap's asphalt)
   // materials with no picture that look alike: one of them does for all
   const spEnak = (t) => (!t.isMeshLambertMaterial || t.map || t.transparent || t.alphaMap || t.emissiveMap || t.clippingPlanes ? t.uuid :
     [t.color.getHex(), t.emissive.getHex(), t.emissiveIntensity, t.side, t.shadowSide, t.vertexColors, t.opacity, t.alphaTest, t.polygonOffset, t.polygonOffsetFactor, t.polygonOffsetUnits, t.flatShading, t.depthWrite, t.depthTest, t.fog, t.visible, t.customProgramCacheKey(), JSON.stringify(Object.keys(t.userData).sort())].join());
@@ -1205,7 +1205,7 @@
       if (ix) { const C = (m) => (m.geometry.index || m.geometry.attributes.position).count, U = new Uint32Array(M.reduce((n, m) => n + C(m), 0)); let o = 0, b = 0;
         for (const m of M) { const I = m.geometry.index; for (let i = 0, n = C(m); i < n; i++) U[o++] = (I ? I.array[i] : i) + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(U, 1)); }
       // the pieces go into the group's own first meshes: their places in the scene, by which the see-through ones are drawn one over another, stay
-      const G = spKosi(g, M.length, SP_KOS[m0.castShadow ? 1 : 0]); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; M[i].material = m0.material; });
+      const G = spKosi(g, M.length, tier > 1 && !m0.name && (!m0.material.map || g.attributes.aSpR) ? SP_KOS[3] : SP_KOS[m0.castShadow ? 1 : 0]); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; M[i].material = m0.material; });
       for (const m of M.slice(G.length)) { m.parent.remove(m); m.geometry.dispose(); }
       if (w.cullFog && w.cullFog.includes(m0)) w.cullFog = w.cullFog.filter(m => m.parent);
       iz += M.length; v += G.length;
@@ -1237,9 +1237,73 @@
       if (I) h.setIndex(new THREE.BufferAttribute(V.length > 65535 ? J : new Uint16Array(J), 1)); h.computeBoundingSphere(); h.computeBoundingBox(); return h;
     });
   }
+  /* »Videz, 19. krog«: the clumps of the verge, instanced in chunks of 160 m (eight of them in one view), laid out as plain points in fewer, longer pieces: the same
+     blades, normals, colours and wind (each blade's own sway in spW and spV, its phase in spW.w). A season that repaints the instances repaints these; they stay on
+     the world's distance list for the lower settings */
+  function spTrate(w) {
+    const L = new Map(), S = new Map((w.cull || []).map(c => [c.m, c])), M4 = new THREE.Matrix4(); let n = 0;
+    w.root.traverse((m) => { const t = m.material; if (!m.isInstancedMesh || !m.visible || !m.parent || m.parent.name !== 'verge' || !m.instanceColor || m.castShadow || Array.isArray(t) || !/(^|\|)tuftWind$/.test(t.customProgramCacheKey())) return; if (!L.has(t)) L.set(t, []); L.get(t).push(m); });
+    for (const [t, M] of L) {
+      const nv = M.reduce((k, m) => k + m.count * m.geometry.attributes.position.count, 0), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), W = new Float32Array(nv * 4), V = new Float32Array(nv * 2), Id = new Float32Array(nv), J = [], od = []; let o = 0;
+      for (const m of M) { const g = m.geometry, p = g.attributes.position, q = g.attributes.normal, I = g.index, D = m.position; od.push(o);
+        for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M4); const e = M4.elements, sx = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], sy = e[4] * e[4] + e[5] * e[5] + e[6] * e[6], sz = e[8] * e[8] + e[9] * e[9] + e[10] * e[10];
+          for (let k = 0; k < (I ? I.count : p.count); k++) J.push(o + (I ? I.array[k] : k));
+          for (let v = 0; v < p.count; v++, o++) { const x = p.getX(v), y = p.getY(v), z = p.getZ(v), a = q.getX(v) / sx, b = q.getY(v) / sy, c = q.getZ(v) / sz, k = y * y * 0.16; Id[o] = o;
+            P[o * 3] = e[0] * x + e[4] * y + e[8] * z + e[12] + D.x; P[o * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13] + D.y; P[o * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] + D.z;
+            const nx = e[0] * a + e[4] * b + e[8] * c, ny = e[1] * a + e[5] * b + e[9] * c, nz = e[2] * a + e[6] * b + e[10] * c, l = Math.hypot(nx, ny, nz) || 1; N[o * 3] = nx / l; N[o * 3 + 1] = ny / l; N[o * 3 + 2] = nz / l;
+            W[o * 4] = k * e[0]; W[o * 4 + 1] = k * e[2]; W[o * 4 + 2] = k * 0.7 * e[8]; W[o * 4 + 3] = e[12] * 0.31 + e[14] * 0.23; V[o * 2] = k * 0.7 * e[10]; } } }
+      const g = new THREE.BufferGeometry(); for (const [a, A, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['spW', W, 4], ['spV', V, 2], ['spId', Id, 1]]) g.setAttribute(a, new THREE.BufferAttribute(A, s)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(J), 1));
+      const G = spKosi(g, 64, SP_KOS[2]), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
+      G.forEach((h, q) => { const a = h.attributes.spId.array; for (let v = 0; v < a.length; v++) { kje[a[v]] = q; v1[a[v]] = v; } h.deleteAttribute('spId'); h.attributes.color.noSeason = true; });
+      const f = t.onBeforeCompile, key = t.customProgramCacheKey; t.customProgramCacheKey = function () { return key.call(this) + 'Sp'; };
+      t.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.vertexShader = sh.vertexShader.replace('uniform float uWind;', 'uniform float uWind;\nattribute vec4 spW;\nattribute vec2 spV;').replace('float wPh = 0.0;', 'float wPh = spW.w;')
+        .replace(/float wK = [^;]*;\s*transformed\.x \+= [^;]*;\s*transformed\.z \+= [^;]*;/, 'float wA = sin(uWind * 2.1 + wPh), wB = sin(uWind * 1.63 + wPh * 1.3);\ntransformed.x += spW.x * wA + spW.z * wB;\ntransformed.z += spW.y * wA + spV.x * wB;'); };
+      const p0 = M[0].parent; for (const h of G) { const m = new THREE.Mesh(h, t), c = h.boundingSphere; m.receiveShadow = M[0].receiveShadow; m.renderOrder = M[0].renderOrder; m.matrixAutoUpdate = false; p0.add(m); spOkno(m, 0.5); n++; if (w.cull && S.has(M[0])) w.cull.push({ m, x: c.center.x, z: c.center.z, r: c.radius }); }
+      M.forEach((m, j) => { const c = m.geometry.attributes.color, u = m.instanceColor, s = c.itemSize;
+        const barve = () => { let q = od[j]; for (let i = 0; i < m.count; i++) for (let v = 0; v < c.count; v++, q++) { const d = G[kje[q]].attributes.color.array, x = v1[q] * 3; for (let k = 0; k < 3; k++) d[x + k] = c.array[v * s + k] * u.array[i * 3 + k]; } for (const h of G) h.attributes.color.needsUpdate = true; };
+        barve(); Object.defineProperty(u, 'needsUpdate', { set(v) { if (v === true) { this.version++; barve(); } } }); m.visible = false; });
+      const R = new Set(M); if (w.cull) w.cull = w.cull.filter(c => !R.has(c.m));
+    }
+    return n;
+  }
+  // what js/perf-mesta.js does, for a mesh whose material moves its points a little (it draws those whole): only the stretch of triangles in the view; pad: m around the boxes
+  function spOkno(m, pad, min = 16) {
+    const F = new THREE.Frustum(), M4 = new THREE.Matrix4(), v = new THREE.Vector3(), g = m.geometry, p = g.attributes.position.array, I = g.index && g.index.array, T = I ? I.length : g.attributes.position.count, seg = Math.max(min, Math.ceil(T / 3 / 1536)) * 3, B = [], K = [];   // (B: the runs' boxes, K: those of sixteen runs)
+    for (let a = 0; a < T; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(T, a + seg); j++) b.expandByPoint(v.fromArray(p, (I ? I[j] : j) * 3)); if (!(B.length & 15)) K.push(new THREE.Box3()); B.push(b.expandByScalar(pad)); K[K.length - 1].union(b); }
+    m.onBeforeRender = (r, sc, cam) => { F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let a = 0, b = B.length;
+      while (a < b) { if (!(a & 15) && !F.intersectsBox(K[a >> 4])) a += 16; else if (!F.intersectsBox(B[a])) a++; else break; }
+      while (b > a) { if ((!(b & 15) || b === B.length) && !F.intersectsBox(K[(b - 1) >> 4])) b = (b - 1) & ~15; else if (!F.intersectsBox(B[b - 1])) b--; else break; }
+      if (a < b) g.setDrawRange(a * seg, Math.min(T, b * seg) - a * seg); else g.setDrawRange(0, 0); };
+    m.onAfterRender = () => g.setDrawRange(0, Infinity);
+  }
+  // the rows of the stands' seats and the flags: drawn whole up to now; their triangles set in order by place, only those in the view drawn
+  function spVrste(w) {
+    w.root.traverse((m) => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.castShadow || (m.name !== 'standSteps' && m.name !== 'flags') || !m.matrix.equals(SP_ID) || m.onBeforeRender !== SP_P0.onBeforeRender || g.groups.length || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute)) return;
+      const s = g.boundingSphere && g.boundingSphere.clone(), h = spKosi(g, 1, 1e9)[0]; if (!h) return; if (s) h.boundingSphere = s; h.boundingBox = null; m.geometry = h; g.dispose(); spOkno(m, m.name === 'flags' ? 4 : 1); });
+  }
+  // the small still things of the whole lap (up to 12000 triangles; js/perf-mesta.js draws those under 600 whole, the others in long runs): cut in short runs of their own, so not drawn at all when none of them is in the view
+  function spDrobno(w) {
+    const lo = new Set((w.cull || []).map(c => c.m));
+    w.root.traverse((m) => { const g = m.geometry, t = m.material; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(t) || !m.frustumCulled || lo.has(m) || m.matrixAutoUpdate || !m.matrix.equals(SP_ID) || m.onBeforeRender !== SP_P0.onBeforeRender || m.onAfterRender !== SP_P0.onAfterRender) return;
+      for (let p = m; p; p = p.parent) if (/^(people|scene|scenes|sceneThings|life)$/.test(p.name) || !p.matrix.equals(SP_ID)) return;
+      const n = (g.index || g.attributes.position).count / 3; if (!(n > 0 && n <= 12000) || g.groups.length || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage)) return;
+      spOkno(m, 0.2, 1); });
+  }
+  // the jets' three ribbons of smoke in one mesh: each still written by js/world-rbring.js (rbAirStep) in its own part of the arrays; what a ribbon does not use yet lies in one point
+  function spDim(A) {
+    const X = A && A.trails; if (!X || X.length !== 3 || X.some(t => !t.m.isMesh || t.P.length !== X[0].P.length)) return;
+    const np = X[0].P.length / 6, m = X[0].m, U = X[0].m.geometry.attributes.uv.array, P = new Float32Array(np * 18), C = new Float32Array(np * 24), V = new Float32Array(np * 12), I = [], g = new THREE.BufferGeometry(), vid = [false, false, false];
+    X.forEach((t, j) => { V.set(U, j * np * 4); for (let k = 1; k < np; k++) { const a = (j * np + k - 1) * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } });
+    const p = new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage), c = new THREE.BufferAttribute(C, 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', p); g.setAttribute('color', c); g.setAttribute('uv', new THREE.BufferAttribute(V, 2)); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const vse = { set needsUpdate(v) { p.needsUpdate = c.needsUpdate = v; } };
+    X.forEach((t, j) => { if (j) { t.m.parent.remove(t.m); t.m.material.dispose(); } t.m.geometry.dispose(); t.P = P.subarray(j * np * 6, (j + 1) * np * 6); t.C = C.subarray(j * np * 8, (j + 1) * np * 8);
+      const skrij = (n) => { for (let i = n * 6; i < t.P.length; i++) t.P[i] = n ? t.P[n * 6 - 6 + i % 3] : 0; for (let i = n * 8; i < t.C.length; i++) t.C[i] = 0; vse.needsUpdate = true; };
+      t.m = { get visible() { return vid[j]; }, set visible(v) { if (vid[j] && !v) skrij(0); vid[j] = v; m.visible = vid.some(Boolean); }, geometry: { attributes: { position: vse, color: vse }, setDrawRange(a, n) { skrij(n ? n / 6 + 1 : 0); } } }; });
+    m.geometry = g; m.visible = false;
+  }
   function spLahko(w, track, opts, scene) {   // (NIZKA as before)
     if (!(opts.tier > 0)) return World.perfMesta.mark(w, track, opts, scene);
-    return API.ownRnd(() => { const r = spZdruzi(w, opts.tier), q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, meshes: q.meshes, tris: q.tris }; });
+    return API.ownRnd(() => { const r = spZdruzi(w, opts.tier); if (opts.tier > 1) spTrate(w); spVrste(w); spDrobno(w); const q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, meshes: q.meshes, tris: q.tris }; });
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
@@ -1267,7 +1331,7 @@
   World.keep('NR', 'sepang');   // (its grids kept between its builds; World.build frees the others')
   World.ext.sepang = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {
     if (World.perfMesta) World.perfMesta.BY.sepang = spLahko;
-    const v = spMokro; spMokro = null;
+    const v = spMokro; spMokro = null; if (out) spDim(out.air);
     const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod); const pesek = [];
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand || !m.material.color) return;
@@ -1277,6 +1341,11 @@
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
     // darkens by less than the others' (js/render.js), which are pale to begin with
     if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.6, 0.6, 0.595); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; spAsfalt(out); }
+    // the repair patches of the builder's marks (the last row of their picture): laid for the greyer roads elsewhere they lay on this nearly black asphalt like pale slabs of concrete; here a shade of the road itself
+    (out && out.root || scene).traverse(m => {
+      const g = m.isMesh && m.renderOrder === 0.45 && m.geometry.attributes, c = g && g.color, u = g && g.uv; if (!c || !u || c.itemSize < 4) return;
+      for (let i = 0; i < c.count; i++) if (u.getY(i) < 0.125 && c.getW(i) > 0.84) { c.setXYZ(i, 0.36, 0.36, 0.365); c.setW(i, 0.6); }
+      c.needsUpdate = true; });
     // the kerbs: painted anew (the coating of 2023 on the kerbs along the whole circuit, a public notice): clean red and white with a little dust in lengths, the tyres' rubber along the edge they climb
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || !m.material || m.material.map !== tex.curb) return;
