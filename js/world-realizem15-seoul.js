@@ -156,6 +156,7 @@
       for (const [hw, , wd, br, fl] of SE_DATA.roads) if (!isPath(hw) && br !== 2 && br !== '2' && !/pedestrian|cycleway|track|corridor/.test(hw)) {   // (the other streets: as wide as the world draws them)
         const w = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2 + 0.4, q = p2(fl); for (let k = 0; k + 1 < q.length; k++) streets.push([q[k], q[k + 1], w]); }
       const onStreet = (x, z) => streets.some(([a, b, w]) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1))); return (x - a[0] - vx * t) ** 2 + (z - a[1] - vz * t) ** 2 < w * w; });
+      const sled = (c) => (p) => { const n = API.NR.n4(p[0] * 1.9 + 7, p[2] * 1.9), k = 0.7 + 0.32 * API.NR.n3(p[0], p[2]) + 0.24 * n, z = Math.max(0, n - 0.5) * 0.14; return [c[0] * k * (1 - z), c[1] * k, c[2] * k * (1 - z)]; };   // (worn, damp and a little mossy in places, by the ground's own noise: not one even band along the road)
       const taken = new Map(); let way = 0; st.paths = 0; st.decks = 0; st.steps = 0; st.moved = 0; const pot = new API.Chunks(640, true);   // (taken: the places right behind the barrier that have a path already, and whose)
       for (const [hw, , wd, br, fl] of SE_DATA.roads) {
         way++; if (!isPath(hw) || br === 2 || br === '2') continue;
@@ -188,7 +189,7 @@
           } else if (deck) {
             const n = Math.max(1, Math.round(l / 1.25)); for (let q = 0; q < n; q++) { const cc = vary(PLANK, R, 0.16); g.quadUp(at(A, D, q / n), at(B, C, q / n), at(B, C, (q + 1) / n), at(A, D, (q + 1) / n), [cc, cc, cc, cc]); }
             st.decks += l;
-          } else { const tl = hw === 'footway' || a.m, cc = vary(tl ? PAVE : EARTH, R, 0.07).map(v => v * 1.2), u0 = tl ? 0.002 : 0.504, u1 = u0 + 0.494; pot.get(mx, mz).quadUp(A, B, C, D, [cc, cc, cc, cc], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); st.paths += l; }
+          } else { const tl = hw === 'footway' || a.m, cc = vary(tl ? PAVE : EARTH, R, 0.07).map(v => v * 1.12), u0 = tl ? 0.002 : 0.504, u1 = u0 + 0.494; pot.get(mx, mz).quadUp(A, B, C, D, [A, B, C, D].map(sled(cc)), [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); st.paths += l; }
           // the sides: down to the ground on the side that hangs over it; the boardwalk's beam, its posts and its railing on the valley's side
           const edge = deck || wood ? BEAM : KERB, va = a.ga + b.ga <= a.gb + b.gb;
           for (const [p, q, gp, gq, valley] of [[A, D, a.ga, b.ga, va], [B, C, a.gb, b.gb, !va]]) {
