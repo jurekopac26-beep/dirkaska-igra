@@ -13,7 +13,7 @@
 // Part 1 of 3 (split on 27. 11. 2026 so each part runs under 15 min on GitHub; what they share: menu-lib.mjs): sections 1 (the title,
 // the modes, the tracks of every mode), 4 (the track step) and 4b (the row's Opponents). Part 2: menu-2.test.mjs; part 3: menu-3.test.mjs.
 //   node tests/browser/menu.test.mjs
-import { openGame, startTrack } from './lib.mjs';
+import { openGame, startTrack, PROGA, SKRITA, progaIme } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
@@ -21,7 +21,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // (opened on its own, before the title's page below: two pages share the browser's one GPU process, and on a loaded machine the drawing of
   // the first made the second's start, its shaders, about twice as long or more: docs/nestabilni-testi.md 20)
   {   // (a fresh player, no track saved: the game's own default track, named in js/game.js: FIRST, firstTrackId)
-    const o = await openGame(browser, PAGE, '{"sound":0,"intro":2,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
+    const o = await openGame(browser, PAGE, '{"sound":0,"quali":0}', { width: 412, height: 915 }, { menu: true });   // (the settings as a string: lib.mjs adds no track)
     await ready(o.page);
     const g = await ev(o.page, first);
     T.check('a fresh player (no track saved): the game\'s own track is Chapman\'s Peak, a real one of Circuit race', g.real && g.race && g.game === g.id, JSON.stringify(g));
@@ -29,7 +29,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
   {
-    const { ctx, page, errors } = await open();
+    const { ctx, page, errors } = await open({ track: SKRITA });
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
     T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
@@ -42,9 +42,9 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const c1 = c0 && await tap(), c2 = c1 && await tap();
       T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
     }
-    // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows a new player's, Chapman's Peak, instead)
+    // (the game's track here SKRITA, hidden behind NEUPORABNO: the title shows a new player's, Chapman's Peak, instead)
     const f = await ev(page, first);
-    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (Jezero): Chapman\'s Peak, a real one of Circuit race, the default mode', (await shown(page)).join() === 's-menu' && !/Jezero/.test(t.sub) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
+    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (SKRITA): Chapman\'s Peak, a real one of Circuit race, the default mode', (await shown(page)).join() === 's-menu' && !t.sub.includes(progaIme('en', SKRITA)) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
 
     // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
     await modes(page);
@@ -175,7 +175,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // 4. the track step (Nürburg): the head, the row of numbers, the road sign, the neighbours, the back arrow; the weather and the race
   //    options, the car and its way back, the credits; then a race from the menu
   {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
+    const { ctx, page, errors } = await open({ track: 'nring' });
     await ready(page);
     await click(page, 'single');
     await page.waitForFunction(() => [...document.getElementById('menu-host').shadowRoot.querySelectorAll('.nb')].every(b => /^url\("?data:image\/png/.test(b.style.backgroundImage)), null, { timeout: 15000 }).catch(() => null);
@@ -221,16 +221,16 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('.nb.l'); const pv = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
     T.check('the neighbours tapped: the next track, then back to Nürburg', nx === scr.next && pv === 'nring' && (await page.evaluate(() => __game.S.track)) === 'nring', JSON.stringify({ nx, pv }));
     // the four cameras at the picture's bottom right, 10 px from its edge and over the room (icons only: 1 the map, 2 the flyover, 3 the
-    // corner, 4 the friends' times), the map (1) lit when the step opens, 40 px wide, the others 30; the counter at the bottom left as high;
+    // corner, 4 the friends' times), the flyover (2) lit when the step opens (the user, 30. 12. 2026), 40 px wide, the others 30; the counter at the bottom left as high;
     // the height graph in its frame under the back arrow (as wide, 0.6 of it high, 22 px under it) on the map too; no mode ribbon on the stage
     const stageUI = await ev(page, `const m = root.querySelector("#track-stage .cams"), pr = m && m.querySelector("button[aria-pressed=\\"true\\"]"), st = root.querySelector("#track-stage"), r = m && m.getBoundingClientRect(), sr = st.getBoundingClientRect(), room = root.querySelector("#s-track .room").getBoundingClientRect();
       const c = root.querySelector("#track-stage .tcount").getBoundingClientRect(), g = root.querySelector("#track-stage .hgraph"), gr = g && g.getBoundingClientRect(), hb = root.querySelector(".thead .hback").getBoundingClientRect();
       return { btns: m ? [...m.querySelectorAll("button")].map(b => b.dataset.act + ":" + b.getAttribute("aria-label") + ":" + !!b.querySelector("svg")) : null, text: m ? m.textContent.trim() : "?", pressed: pr ? pr.dataset.act : "", at: r ? [sr.right - r.right, room.top - r.bottom].map(Math.round) : null,
         size: m ? [...m.querySelectorAll("button")].map(b => Math.round(b.getBoundingClientRect().width) + "x" + Math.round(b.getBoundingClientRect().height)) : null, count: [c.left - sr.left, room.top - c.bottom, c.height, r ? r.height : 0].map(Math.round),
         graph: gr ? [gr.left - hb.left, gr.top - hb.bottom, gr.width, gr.height].map(Math.round) : null, map: !!st.querySelector(".dio.topmap"), ribbon: !!st.querySelector(".ribbon"), room: [room.top - sr.top, sr.bottom - room.top].map(Math.round), radius: getComputedStyle(root.querySelector("#s-track .room")).borderTopLeftRadius };`);
-    T.check('the track stage: four camera buttons at its bottom right over the room, icons only (Map, Flyover, Corner camera, Friends), the map (1) lit when the step opens; the counter at the bottom left; the height graph under the back arrow on the map too; the room over the picture\'s foot, its corners rounded 13 px; no mode ribbon',
-      JSON.stringify(stageUI.btns) === '["cam:1:Map:true","cam:2:Flyover:true","cam:3:Corner camera:true","cam:4:Friends:true"]' && stageUI.text === '' && stageUI.pressed === 'cam:1' && JSON.stringify(stageUI.at) === '[10,10]' &&
-      JSON.stringify(stageUI.size) === '["40x30","30x30","30x30","30x30"]' && JSON.stringify(stageUI.count) === '[10,10,38,38]' && JSON.stringify(stageUI.graph) === '[0,22,78,47]' && stageUI.map && !stageUI.ribbon && stageUI.room[1] === 16 && stageUI.radius === '13px', JSON.stringify(stageUI));
+    T.check('the track stage: four camera buttons at its bottom right over the room, icons only (Map, Flyover, Corner camera, Friends), the flyover (2) lit when the step opens (the user, 30. 12. 2026); the counter at the bottom left; the height graph under the back arrow on the flyover too; the room over the picture\'s foot, its corners rounded 13 px; no mode ribbon',
+      JSON.stringify(stageUI.btns) === '["cam:1:Map:true","cam:2:Flyover:true","cam:3:Corner camera:true","cam:4:Friends:true"]' && stageUI.text === '' && stageUI.pressed === 'cam:2' && JSON.stringify(stageUI.at) === '[10,10]' &&
+      JSON.stringify(stageUI.size) === '["30x30","40x30","30x30","30x30"]' && JSON.stringify(stageUI.count) === '[10,10,38,38]' && JSON.stringify(stageUI.graph) === '[0,22,78,47]' && !stageUI.map && !stageUI.ribbon && stageUI.room[1] === 16 && stageUI.radius === '13px', JSON.stringify(stageUI));
     // camera 2, the flyover: its video, over it only the start's grey and white flag (Matej's choice 6. 12. 2026, card meni-chapman-0612)
     await click(page, 'cam:2');
     const fl = await page.waitForFunction(() => { const root = document.getElementById('menu-host').shadowRoot, st = root.querySelector('#track-stage'), v = st.querySelector('.dio.fly video'), lab = st.querySelector('.flab');
@@ -250,15 +250,15 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'cam:4'); const g4 = await ev(page, 'return !!root.querySelector("#track-stage .hgraph");');
     await click(page, 'cam:2'); const g2 = await ev(page, 'return !!root.querySelector("#track-stage .hgraph svg");');
     T.check('the height graph on the map (1), in the flyover (2) and at the corner (3); not with the friends\' times (4)', g1 && g2 && g3 && !g4, JSON.stringify({ g1, g2, g3, g4 }));
-    // camera 3, the corner: its video (poster first), muted, in a loop, playing (its clock goes on); the step opened again shows the map
+    // camera 3, the corner: its video (poster first), muted, in a loop, playing (its clock goes on); the step opened again shows the flyover
     await click(page, 'cam:3');
     const cv0 = await page.waitForFunction(() => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.corner video'); return v && v.readyState >= 2 && !v.paused && v.currentTime > 0.2 ? { t: v.currentTime, poster: v.getAttribute('poster'), src: v.getAttribute('src'), loop: v.loop, muted: v.muted, d: v.duration, w: v.videoWidth } : null; }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => null);
     await page.waitForTimeout(800);
     const cv1 = await ev(page, 'const v = root.querySelector("#track-stage .dio.corner video"); return v ? v.currentTime : -1;');
     T.check('camera 3: the corner\'s video (Nürburg\'s, its poster first), muted, in a loop of 6 to 8 s, playing', cv0 && cv0.poster === 'assets/maps/corner-nring.webp' && cv0.src === 'assets/maps/corner-nring.webm' && cv0.loop && cv0.muted && cv0.d >= 5.9 && cv0.d <= 8.1 && cv0.w >= 640 && cv1 !== cv0.t, JSON.stringify({ cv0, cv1 }));
     await page.click('.thead [data-act="back"]'); await click(page, 'single');
-    const reopen = await ev(page, 'const p = root.querySelector("#track-stage .cams [aria-pressed=\\"true\\"]"); return { cam: p && p.dataset.act, map: !!root.querySelector("#track-stage .dio.topmap"), set: __game.S.menuCam };');
-    T.check('the track step opened again: the map (camera 1), whichever camera was chosen before', reopen.cam === 'cam:1' && reopen.map && reopen.set === 3, JSON.stringify(reopen));
+    const reopen = await ev(page, 'const p = root.querySelector("#track-stage .cams [aria-pressed=\\"true\\"]"); return { cam: p && p.dataset.act, fly: !!root.querySelector("#track-stage .dio.fly"), set: __game.S.menuCam };');
+    T.check('the track step opened again: the flyover (camera 2), whichever camera was chosen before', reopen.cam === 'cam:2' && reopen.fly && reopen.set === 2, JSON.stringify(reopen));
     await click(page, 'weather:rain');
     let s = await page.evaluate(() => ({ w: window.__game.S.weather, rainy: document.getElementById('menu-host').shadowRoot.querySelector('#track-stage').classList.contains('rainy'), on: document.getElementById('menu-host').shadowRoot.querySelector('.wxv [aria-pressed="true"]').dataset.act }));
     T.check('the weather: Rain sets the game\'s weather, the model/map goes wet, Rain is the one lit', s.w === 'rain' && s.rainy && s.on === 'weather:rain', JSON.stringify(s));
@@ -275,7 +275,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Snow: the season winter and the rain (snow in the race), Snow the one lit, the picture under snow (not rain)', s.w === 'rain' && s.season === 'winter' && s.snowy && !s.rainy && s.on === 'weather:snow', JSON.stringify(s));
     await click(page, 'weather:storm'); s = await wxNow();
     T.check('Storm after Snow: the season as it was before (summer), the storm, wet again', s.w === 'storm' && s.season === 'summer' && s.rainy && !s.snowy && s.on === 'weather:storm', JSON.stringify(s));
-    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; no track has the flag yet: set here at run time): no Snow among
+    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; set here at run time on the track shown): no Snow among
     // the weathers, no Winter among the seasons; the place kept for the country's extreme weather (def.extreme) shown but not to be chosen
     const nwSet = (o) => page.evaluate((o) => { const d = Core.TRACKS.find(x => x.id === 'nring'); d.noWinter = o.nw; d.extreme = o.ex; }, o);
     const nwWx = () => ev(page, 'return [...root.querySelectorAll("#track-stage .wxv > button:not(.wxmore)")].map(b => b.className.replace("w-", "") + (b.getAttribute("aria-pressed") === "true" ? "*" : "") + (b.disabled ? "!" : ""));');
@@ -304,13 +304,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await done(page);
     T.check('the credits sheet is closed again', !(await ev(page, 'return !!root.querySelector(".sheet");')));
 
-    // a race from the menu (the intro off): the game starts on the chosen track, in the chosen mode, with the chosen laps; then back to the title
+    // a race from the menu: the game starts on the chosen track, in the chosen mode, with the chosen laps; then back to the title
     await click(page, 'single');
     const name = await ev(page, 'return root.querySelector(".where .w2").textContent;');
     await click(page, 'race-single');
     await raceOn(page, 'nring').catch(() => null);
-    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, laps: __game.race && __game.race.laps, tt: __game.race && !!__game.race.timeTrial, last: __game.S.lastTrack, shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
-    T.check(`Race! (${name}, the intro off): the race runs on that track, 1 lap, the menu gone, the track remembered`, r.id === 'nring' && r.laps === 1 && !r.tt && r.last === 'nring' && r.shown.length === 0, JSON.stringify(r));
+    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, laps: __game.race && __game.race.laps, tt: __game.race && !!__game.race.timeTrial, last: JSON.parse(localStorage.getItem('tdgp-settings')).track, shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
+    T.check(`Race! (${name}): the race runs on that track, 1 lap, the menu gone, the track remembered`, r.id === 'nring' && r.laps === 1 && !r.tt && r.last === 'nring' && r.shown.length === 0, JSON.stringify(r));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(500);
     const t = await ev(page, 'return { scr: Menu.debug().screen, sub: Menu.debug().titleSub, shown: [...document.querySelectorAll(".screen.show")].map(e => e.id), race: !!window.__game.race, tile: !!root.querySelector(".t-single") };');
     T.check('after the race: back on the new title', t.scr === 'title' && !t.sub && t.shown.join() === 's-menu' && !t.race && t.tile, JSON.stringify(t));
@@ -343,7 +343,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   //     frame a second: Menu.covers), under the title (see-through: the game's scene its background) and on a tablet held upright (the
   //     menu a column) it is
   {
-    const { ctx, page, errors } = await open({ track: 'pikes', lastTrack: 'pikes', mode: 'race' });
+    const { ctx, page, errors } = await open({ track: 'pikes', mode: 'race' });
     await ready(page);
     const demoN = (ms) => page.evaluate(async (ms) => { const a = __game.fr.demo, t0 = performance.now(); await new Promise(r => setTimeout(r, ms)); return { n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; }, ms);
     // (drawn on: in every frame the page draws, counted as on the tablet below, not at a fixed rate: 6 of a busy machine's 6 frames in
@@ -402,7 +402,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
   {   // 0 opponents (Trial): the race alone (Montréal: 3 laps), to the finish on the autopilot: Cilj (a tick, no place), no win in the
     //   statistics, no page error (a real circuit: the test tracks, Trois-Rivières before 9. 11. 2026, are behind NEUPORABNO)
-    const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 0, length: 'normal' });
+    const { ctx, page, errors } = await open({ track: 'montreal', rivals: 0, length: 'normal' });
     await ready(page);
     await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
@@ -419,7 +419,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {   // a field bigger than the game's own (40 opponents on Montréal): the race starts flying (the column, as the Nordschleife's 100:
     //   a big field's standing start piled up in its first corners with the knocks between cars, game.js newRace flyGo), the player's car
     //   over the line hands it over, the field rolling on 15 s more: no rival standing 3 s on end; no page error
-    const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 40, length: 'short' });
+    const { ctx, page, errors } = await open({ track: 'montreal', rivals: 40, length: 'short' });
     await ready(page);
     await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
@@ -436,10 +436,10 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('no page errors in a big field\'s flying start', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
-  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, MENU.izbris) is replaced at every start,
+  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, Core.IZBRIS) is replaced at every start,
   // the once-only key set already (an old player's; openGame sets it) or not
   for (const id of ['giza', 'harju']) {
-    const { ctx, page, errors } = await open({ track: id, lastTrack: id });
+    const { ctx, page, errors } = await open({ track: id });
     await ready(page);
     const s = await page.evaluate(() => ({ key: localStorage.getItem('tdgp-nu1'), track: __game.S.track, kept: JSON.parse(localStorage.getItem('tdgp-settings')).track, real: !window.MENU.stanje(Core.TRACKS.find(d => d.id === __game.S.track)) }));
     T.check(`a stored ${id}, the key tdgp-nu1 set long ago: a real track in its place, in the game and in the storage`, s.key === '1' && s.real && s.kept === s.track && !real(errors).length, JSON.stringify({ s, errors: real(errors) }));
@@ -448,7 +448,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   // the time trial's tracks (Ouninpohja, Katu-Yaryk, Tapini, Pikes Peak) in the ordinary list as any other, named Time trial, their race a
   // time trial; Pikes Peak a Classic race too, one tap away
   {
-    const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
+    const { ctx, page, errors } = await open({ track: 'nring' });
     await ready(page); await click(page, 'single');
     const TT = await page.evaluate(() => Core.TRACKS.filter(d => d.timeTrial && !d.variantOf && !window.MENU.stanje(d)).map(d => d.id).sort()), inl = await page.evaluate(() => Menu.debug().list);
     T.check(`Single race's list has the time trial's tracks (${TT.join(', ')}), not Harju`, TT.length === 4 && TT.every(id => inl.includes(id)) && !inl.includes('pikesg') && !inl.includes('harju') && !inl.includes('giza') && inl.includes('vrsic'), JSON.stringify({ TT, inl }));
@@ -502,15 +502,32 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter' }, { width: 412, height: 915 }, {});   // (no opts.menu: lib.mjs startTrack goes through the old cards)
     const sea = () => page.evaluate(() => ({ s: __game.S.season, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), saved: JSON.parse(localStorage.getItem('tdgp-settings')).season }));
-    await page.evaluate(() => { Core.TRACKS.find(x => x.id === 'jezero').noWinter = true; });
+    await page.evaluate(() => { Core.TRACKS.find(x => x.id === PROGA).noWinter = true; });
     const s0 = await sea();
-    await startTrack(page, 'jezero'); const s1 = await sea();
+    await startTrack(page, PROGA); const s1 = await sea();
     T.check('a track without winter, the game in winter: its race in summer (not a winter race), the setting saved so', s0.s === 'winter' && s1.s === 'summer' && !s1.w && s1.saved === 'summer', JSON.stringify({ s0, s1 }));
     await startTrack(page, 'toskana'); const s2 = await sea();
     T.check('the next track with a winter: the winter back, its race a winter one', s2.s === 'winter' && s2.w && s2.saved === 'winter', JSON.stringify(s2));
-    await startTrack(page, 'jezero'); const s3 = await sea();
+    await startTrack(page, PROGA); const s3 = await sea();
     T.check('and the track without winter again: the summer again', s3.s === 'summer' && !s3.w, JSON.stringify(s3));
     T.check('a track without winter: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  // the same on a track with the flag of its own (Sepang), the season saved as winter: seen from the menu it has no winter key (the old winter
+  // time hidden), its race is in summer, also after Zima on the old settings page during it, and the next track has its winter
+  {
+    const wk = JSON.stringify({ tracks: { 'sepang-tt-winter@cs': { bestTime: 150.5, bestLap: 150.5 }, 'sepang-tt@cs': { bestTime: 140.5, bestLap: 140.5 } } });
+    const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter', track: 'toskana', mode: 'tt' }, { width: 412, height: 915 }, { init: `if (!localStorage.getItem('tdgp-records')) localStorage.setItem('tdgp-records', ${JSON.stringify(wk)});` });
+    const sea = () => page.evaluate(() => ({ s: __game.S.season, own: __game.S.seaOwn, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), key: __game.lp.key('sepang'), rb: __game.lp.key('bathurst') }));
+    const s0 = await sea();
+    T.check('Sepang seen from the menu in winter: its key not a winter one, another track\'s is', s0.s === 'winter' && !/winter/.test(s0.key) && /winter/.test(s0.rb), JSON.stringify(s0));
+    await startTrack(page, 'sepang'); const s1 = await sea();
+    T.check('Sepang started, the saved season winter: the summer, the winter kept for the other tracks', s1.s === 'summer' && !s1.w && s1.own === 'winter' && !/winter/.test(s1.key), JSON.stringify(s1));
+    await page.evaluate(() => document.querySelector('[data-set="season"] [data-v="winter"]').click()); const s2 = await sea();
+    T.check('Zima on the old settings page during it: still the summer', s2.s === 'summer' && s2.own === 'winter', JSON.stringify(s2));
+    await startTrack(page, 'toskana'); const s3 = await sea();
+    T.check('Toskana after it: the winter back, a winter race', s3.s === 'winter' && s3.w, JSON.stringify(s3));
+    T.check('Sepang without winter: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 });

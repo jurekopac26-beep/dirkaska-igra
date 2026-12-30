@@ -4,13 +4,13 @@
 // back through the menu (the title and its demo race, the track screen). The tracks change every day: 8 new ones and first the last of the day
 // before (what the first race leaves is not seen, the counts start after it), so 10 nights in a row drive all of the ~80 (zurich, +487 MB, was
 // not among the 10 that never changed). After every race it is measured as memory.test.mjs measures
-// (a fresh race on jezero at the start lights, paused, one frame with frustum culling and Render's carCull off, so every object is on the
+// (a fresh race on the test circuit at the start lights, paused, one frame with frustum culling and Render's carCull off, so every object is on the
 // GPU; then garbage collection) and with Chromium's own counters of the page's event listeners and DOM nodes (CDP Performance.getMetrics).
 // The 1st race warms up (the first shaders, the caches); after the 9th the counts stay within a bound of those after the 1st, and no race
 // adds more than STEP MB of heap at once (a world that keeps its last build alive: Crystal Palace's CPK kept ~40 MB, O-1-31, 5)
 //   node tests/browser/memory3.test.mjs                  today's tracks (UTC)
 //   MEM_NOC=20815 node tests/browser/memory3.test.mjs    the tracks of another day (its number since 1970, printed by the test); a night's again
-import { serve, launch, openGame, startTrack, simulate, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, driveToResults, checker, PROGA } from './lib.mjs';
 import { devices } from '../lib/playwright.mjs';
 
 const N = 9, NIGHT = +process.env.MEM_NOC || Math.floor(Date.now() / 864e5);
@@ -40,21 +40,32 @@ try {
   const PHONE = devices['Pixel 7 landscape'];
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', length: 'short' }, PHONE.viewport,
     { seed: 777, touch: true, context: { isMobile: true, deviceScaleFactor: PHONE.deviceScaleFactor, userAgent: PHONE.userAgent, screen: PHONE.screen } });
+  // (the geometries on the GPU counted by three.js's own listener, put on each as it is sent and taken off as it is let go. Its counter,
+  // info.memory.geometries, goes down twice for one of a group that lets the others go with it (vaoala's farForest: 30 too few after every
+  // race there), so it could hide a leak of as many; those sent before this, by the opening page, are not counted: the bound is on the growth)
+  await page.evaluate(() => {
+    const P = THREE.BufferGeometry.prototype, on = P.addEventListener, off = P.removeEventListener, sent = window.__sent = new Set(), three = (t, f) => t === 'dispose' && String(f).includes('memory.geometries--');
+    P.addEventListener = function (t, f) { if (three(t, f)) sent.add(this.id); return on.call(this, t, f); };
+    P.removeEventListener = function (t, f) { if (three(t, f)) sent.delete(this.id); return off.call(this, t, f); };
+  });
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const load = async (id) => {   // a fresh race, paused after a frame with every object on the GPU
     await startTrack(page, id); await simulate(page, 2);
     await page.evaluate(() => {
       const g = window.__game; g.pause();
       Render.setDebug({ allCars: true }); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
-      const culled = []; Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-      Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
+      const culled = [], all = new Set(); Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } if (o.isMesh && o.geometry) all.add(o.geometry); });
+      // (the hidden ones too, each once in a stand-in that draws nothing: the rivals' loose panels, 12-17 boxes a car, are sent ahead by the
+      // game's warmStep, some each frame, so the frames run before the pause decided how many cars' were counted: 276 or 311 on the same track)
+      const mat = new THREE.MeshBasicMaterial({ visible: false }), sent = new THREE.Group(); for (const q of all) { const m = new THREE.Mesh(q, mat); m.frustumCulled = false; sent.add(m); }
+      Render.scene.add(sent); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true }); Render.scene.remove(sent); mat.dispose();
       for (const o of culled) o.frustumCulled = true; Render.setDebug({ allCars: false });
     });
   };
   // (a weak link to the world of the race that runs: empty after a garbage collection, unless something still holds that world)
   const note = () => page.evaluate(() => { (window.__worlds = window.__worlds || []).push([window.__game.race.track.def.id, new WeakRef(Render.world.root)]); });
   const measure = async () => {
-    await load('jezero');
+    await load(PROGA);
     const r = await page.evaluate(async () => {
       const g = window.__game;
       // (the results of the race before stay in the page until the next ones: a row for each car (100 at nring) and a table of its laps, 270 to
@@ -62,7 +73,7 @@ try {
       for (const q of ['#res-table tbody', '#res-laps']) document.querySelector(q).innerHTML = '';
       for (let i = 0; i < 3; i++) { if (window.gc) window.gc(); await new Promise(r => setTimeout(r, 150)); }
       const inf = Render.info(); g.resume();
-      return { geometries: inf.memory.geometries, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
+      return { geometries: window.__sent.size, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
         kept: window.__worlds.filter(([, w]) => w.deref()).map(([id]) => id) };
     });
     const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));

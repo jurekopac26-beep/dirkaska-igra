@@ -21,6 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     say: 'Livorno',
     id: 'livorno', name: 'Livorno, Italija', theme: 'livorno', laps: 1, halfWidth: 5.0,
+    noWinter: true,   // (no winter on this road: the user's choice of 29. 12. 2026, docs/tropi-brez-zime.md)
     desc: "Stara cestna proga ob Livornu (1922–1930) po današnjih cestah: od morja v Ardenzi skozi Montenero in Savolano na greben pri Castellacciu (287 m), skozi borov gozd navzdol do morja pri Romitu in ob pečinah skozi Calafurio in Antignano nazaj. En krog, 19,1 km, 100 avtov z letečim štartom.",
     en: { name: 'Livorno, Italy', desc: "The old road course by Livorno (1922–1930) on today's roads: from the sea at Ardenza through Montenero and Savolano up to the ridge at Castellaccio (287 m), down through the pines to the sea at Romito and back along the cliffs through Calafuria and Antignano. One lap, 19.1 km, 100 cars from a flying start." },
     start: [0, 0], runoff: 0.42, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 16, realKm: 19.09,   // (an old road: no kerbs, no gravel traps)

@@ -30,7 +30,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni (OpenStreetMap, 23. 12. 2026: parkirišči in dovozi nimajo oznake `surface`): narisan je asfalt s teksturo ceste, od 23. 12. 2026 z belimi črtami parkirnih mest (tretja faza), z obrabljenim robom in mehkim prehodom na dovoz.
 - **Živali**: makaki v gozdu, čaplje ob cesti.
 - **Približki**: skale, drevje in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah. Hiše so preproste oblike po obrisih.
-- **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj.
+- **Prelet proge** pred vožnjo na čas ob startu iz menija (kot na Pikes Peaku): start, Serpentine, Razgledišče, Chamarel, cilj; imena so iz seznama krajev zgoraj. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 
 ## Druga faza realizma (23. 12. 2026)
 
@@ -98,9 +98,19 @@ Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ogra
 
 **Primerjava s fotografijami** (Wikimedia Commons; služile so samo za primerjavo, v igri jih ni):
 
-- [B104.jpg](https://commons.wikimedia.org/wiki/File:B104.jpg), 30. 9. 2022, CC BY-SA 4.0, posneta ob progi pri približno 962 m (na 20 m natančno) s pogledom navzdol. Ujemajo se stebri, reže, topla siva do peščena barva, preperela plast z grmičjem in mreža s ploščami. **Še drugače v resnici**: stena je na najvišjem mestu po oceni s fotografije visoka 12 do 20 m; na drugi strani ceste je nizek zid namesto jeklene ograje; ob steni je betonski jarek; robna in sredinska črta imata drugačen vzorec; grmičje na vrhu je gostejše, drevesa nad steno so višja in redkejših krošenj.
+- [B104.jpg](https://commons.wikimedia.org/wiki/File:B104.jpg), 30. 9. 2022, CC BY-SA 4.0, posneta ob progi pri približno 962 m (na 20 m natančno) s pogledom navzdol. Ujemajo se stebri, reže, topla siva do peščena barva, preperela plast z grmičjem in mreža s ploščami. **Še drugače v resnici**: stena je na najvišjem mestu po oceni s fotografije visoka 12 do 20 m; robna in sredinska črta imata drugačen vzorec. Nizek zid, betonski jarek ter gostejše grmičje in višja drevesa nad steno so dodani v četrtem krogu (spodaj).
 - [Végétation luxuriante à Chamarel (1)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(1).jpg) in [(3)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(3).jpg), 4. 3. 2020, CC0 1.0, posneti 2,4 km od proge. Ujema se vrsta visoke trave: gosta, do kolen, širokih listov, rumenozelena; gozd je v več odtenkih zelene.
 - Fotografije streh v vasi z odprto licenco ni bilo najti, zato strehe s fotografijo niso primerjane.
+
+**Četrti krog** (29. 12. 2026, veja `proge/chamarel-videz4-2912`, slike `docs/slike/chamarel-videz4/`): najbolj vidne razlike, ki so po primerjavi s fotografijo B104.jpg še ostale. Fotografije v tem krogu ni bilo mogoče znova odpreti; delano je po njenem opisu zgoraj.
+
+- **Betonski jarek** ob vznožju usekov, med ograjo in steno: preperel beton z mahom, na dnu naplavljena zemlja; pri uvozih je prekinjen. V njem ne raste trava.
+- **Nizek kamnit zid** namesto jeklene ograje na dolinski strani med 846 in 966 m, nasproti najvišje stene. Spremenjen je samo videz: črta trka, njena višina in odziv ob trku so isti kot pri ograji.
+- **Rob nad useki**: namesto vrste posameznih okroglih grmov gosto grmovje v skupinah z vrzelmi, različno visoko, za njim posamezna 9 do 13,5 m visoka drevesa z golim deblom in redko krošnjo. Nad cesto ne sega nobena krošnja (683).
+
+Meje risanja: na telefonu (`perf.test.mjs`) 169 klicev (največ 233) in 425 tisoč oglišč (največ 600 tisoč); na VISOKI na štirih izmerjenih mestih največ 262 klicev in 867 tisoč oglišč (`cas-slike.mjs`). Čas slike je v mejah šuma enak kot prej. Na pravem telefonu ni merjeno.
+
+**Domneve četrtega kroga**: mere jarka (0,9 m z robovi) in zida (0,88 m, da pokrije ograjo), bazalt kot kamen zida, začetek zida pri 846 m in konec pri 966 m, da imajo jarek tudi drugi useki, ter mesto vsakega grma in drevesa. Višina stene (12 do 20 m po oceni) in vzorec črt ostajata drugačna.
 
 **Čas slike na NIZKI (28. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregleda drugega in tretjega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednjo in visoko stopnjo popravlja poznejši razdelek spodaj. Na NIZKI (vse v `js/world-chamarel.js`):
 

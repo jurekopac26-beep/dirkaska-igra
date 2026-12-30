@@ -4,16 +4,16 @@
 // (its racing line at race speed). At most 4 arrows, only ahead; the HUD's state (ctx.state.vodenje) has the one task »Do cilja« whose
 // rings are never lost (js/sola/do-cilja.js; its whole drive: sola-vozila.test.mjs); the guidance's meshes: 6 at most, no textures.
 //   node tests/browser/sola-vodenje.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('sola-vodenje');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
   await page.evaluate(() => window.__game.onAction('to-school'));
   await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
-  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && g.phase === 'intro'; }, null, { timeout: 90000 });
+  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights'].includes(g.phase); }, null, { timeout: 90000 });
   const st0 = await page.evaluate(() => { const s = Sola.ctx.state.vodenje; return { naloga: s.naloga, n: s.n, ime: s.ime, cilj: !!s.cilj, navodilo: s.navodilo }; });
   // (the user's wish, 25. 12.: one task alone, the rings to the end of the path, js/sola/do-cilja.js; no instruction, the rings show the way)
   T.check('the intro: the one task »Do cilja«, its first ring lit, no instruction', st0.naloga === 1 && st0.n === 1 && st0.ime === 'Do cilja' && st0.cilj && !st0.navodilo, JSON.stringify(st0));

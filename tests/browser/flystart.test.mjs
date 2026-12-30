@@ -6,7 +6,7 @@
 // and the one circuit with a flying start, the Nordschleife's Circuit race (def.flyStart: 100 cars, the column closer together, ~30 s long);
 // the time trial on the same road keeps its standing start, a circuit's race its lights, and so does a championship round on the Nordschleife.
 //   node tests/browser/flystart.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('flying start (open roads)');
 const srv = await serve();
@@ -42,7 +42,7 @@ try {
       JSON.stringify(r.out) + ' ' + JSON.stringify(r.at));
   }
   // the same road's time trial and a circuit's race: the standing start with the lights, as ever
-  for (const [id, mode] of [['vrsic', 'tt'], ['jezero', null]]) {
+  for (const [id, mode] of [['vrsic', 'tt'], [PROGA, null]]) {
     await startTrack(page, id, mode);
     const r = await page.evaluate(() => { const g = window.__game; return { fly: g.race.opts.flying || 0, phase: g.phase, lights: document.getElementById('h-lights').classList.contains('show') }; });
     T.check(`${id}${mode ? ' (' + mode + ')' : ''}: no flying start, the lights`, !r.fly && (r.phase === 'intro' || r.phase === 'lights'), JSON.stringify(r));

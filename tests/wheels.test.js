@@ -10,14 +10,15 @@
 //   node tests/wheels.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const SOKOL = C.MODELS.find(m => m.id === 'sokol'), T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));   // (a circuit without pits)
+const SOKOL = C.MODELS.find(m => m.id === 'sokol'), T = new C.Track(C.TRACKS.find(d => d.id === PROGA));   // (a circuit without pits)
 const bits = (w) => [0, 1, 2, 3].filter(k => w & (1 << k));
-const race = (o) => new C.Race(T, Object.assign({ numAI: 3, playerGrid: 1, laps: 3, playerModel: SOKOL, assist: 2, seed: 3, difficulty: 1, damage: 2, wheelRule: ['sokol'] }, o));
+const race = (o, t) => new C.Race(t || T, Object.assign({ numAI: 3, playerGrid: 1, laps: 3, playerModel: SOKOL, assist: 2, seed: 3, difficulty: 1, damage: 2, wheelRule: ['sokol'] }, o));
 const withRnd = (seed, fn) => { const orig = Math.random; Math.random = seeded(1 + Math.floor(seed * 2654435761) % 2147483646); try { return fn(); } finally { Math.random = orig; } };   // (a small seed's first number is tiny: spread)
 // a player's car under the rule, at speed along the track, damage d; the race running
 function setUp(d, seed) {
@@ -115,9 +116,11 @@ function until(r, fn, s) {
 
 // 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over, one way or the other: a
 //    wheel off (seed 23) or, before it comes to that, the engine dead without its water (P2.3, seed 21), stopped
+//    (on Silkeborg: on the other light circuits these two seeds end the race without a wheel off)
 {
+  const Tw = new C.Track(C.TRACKS.find(d => d.id === 'silkeborg'));
   const crash = (seed) => withRnd(seed, () => {
-    const r = race({ numAI: 6, playerGrid: 4, seed }); r.start(); const P = r.player, W = P.wreck;
+    const r = race({ numAI: 6, playerGrid: 4, seed }, Tw); r.start(); const P = r.player, W = P.wreck;
     let t = 0, over = null, n1 = null, k = 0;
     for (; t < 240 && over == null; t += DT) {
       Math.random = seeded(5000 + (++k));

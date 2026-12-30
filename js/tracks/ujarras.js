@@ -9,6 +9,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     ptice: 'jastreb',   // (the birds over it: the black vulture, circling; BIRD_KIND in js/render.js, the sources in docs/ptice.md)
     id: 'ujarras', name: 'Ujarrás, Kostarika', theme: 'ujarras', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5, mouths: 'round',
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     recId: 'ujarras3',   // (the road 200-2000 m after the start up to 24 m higher, as Copernicus has it, since 23. 12. 2026, up to 15 % steep: its records and ghost apart from the lower road's, 'ujarras2')
     desc: 'Ujarrás (Kostarika): zavit vzpon po cesti 224 skozi tropski gozd nad dolino Orosi, 3,5 km in 290 m navkreber od vznožja klanca iz doline Ujarrás. Na polovici proge greš tik mimo razgledišča s teraso, belo balustrado in nadstreškom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Ujarrás, Costa Rica', desc: 'Ujarrás (Costa Rica): a twisting climb on Route 224 through the tropical forest above the Orosi valley, 3.5 km and 290 m up from the foot of the climb out of the Ujarrás valley. Halfway up you pass right by a lookout with a terrace, a white balustrade and a shelter. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
@@ -36,7 +37,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.22,
     // the animals and things by the road (js/world-zivali.js): the white-nosed coati of Costa Rica's highland forest, the cattle and horses of the
     // pastures round the road (ESA WorldCover's grass and pasture); a fallen tree of the wet forest, a signpost
-    zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'fallenTree'] },
+    zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'fallenTree'],
+      prizori: [{ kind: 'cowB', n: 5, m: 2322, side: -1, b: 10, live: 2, with: ['cow', 'herd', 4], withAt: [9, 4] }, { kind: 'cowB', n: 4, m: 1412, side: -1, b: 11, live: 1, with: ['cow', 'herd', 2], withAt: [-8, 3] }, { kind: 'horse', n: 3, m: 3055, side: -1, b: 11, live: 1 }] },
     // the land beyond the corridor, the lookout's view (js/world-ujarras.js, irFar): farDem, Copernicus DEM GLO-30 on a 150 m grid 7.5 km round
     // (lo + v / 2 metres; lake: runs of dry and wet nodes, OpenStreetMap's Embalse de Cachí); far.lake: the reservoir's level (the model's median
     // over its water, m); far.lc: the land cover of each node (ESA WorldCover 2021, the most common class in its 150 m: t trees, s shrubs, g grass

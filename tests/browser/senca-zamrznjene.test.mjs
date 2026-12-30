@@ -5,14 +5,14 @@
 //   node tests/browser/senca-zamrznjene.test.mjs
 // @run 90 s
 // @run with ^js/world\.js$
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, SKRITA } from './lib.mjs';
 
 const T = checker('Senca ob vznožju sten: zamrznjene proge ohranijo staro');
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', camera: 'chase' });
-  for (const [id, flag] of [['jezero', 'test'], ['izoard', null], ['furka', 'pending'], ['harju', null], ['toskana', 'test']]) {
+  for (const [id, flag] of [[SKRITA, 'test'], ['izoard', null], ['dades', 'pending'], ['silkeborg', null], ['toskana', 'test']]) {
     await startTrack(page, id);
     const r = await page.evaluate((id) => {
       const d = TRACK_DEFS.find(q => q.id === id); let foot = null, far = null, n = 0;

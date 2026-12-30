@@ -24,7 +24,8 @@
 //   sight and within the panel (the tyres' row too) on a phone on its side (640×360), upright (360×640), on a computer (1280×720: the
 //   narrow panel, the choices under their label) and on a narrow phone (320×640), its two on one line; the pause scrolls to its last row
 //   (the tyres'); Realistično picked there: Core.TX.cv 6 at once, then Kot zdaj: Core.TX.cv 1 at once, marked in the pause and in the
-//   settings, kept; the next pause starts from the top; the race runs on without NaN
+//   settings, kept; the next pause starts from the top; the race runs on without NaN; the crushed metal's setting (Core.TX.zk) by the physics
+//   of the race under way, not by the one picked there for the next race
 // - stored values out of range or from the rows before the versions (crNB, tCrStyle, tCrE ...): Realistično (the game's default),
 //   Privzeto, Odpadli deli Vklop and Odpadlo kolo Konec dirke, nothing else set; saved again without the old keys; a stored Realistično
 //   (crV 5) is taken as it is: marked, Core.TX.cv 6; with it the pause before the start (the buttons one to a row) on an upright phone
@@ -45,7 +46,7 @@
 //   board in the menu with Klasična's times, with Nova chosen its own; a run in Nova on the autopilot, the row switched to Klasična on the
 //   way: the medal on the results by Nova's times (Klasična's would give a lower one)
 //   node tests/browser/nova.test.mjs
-import { serve, launch, openGame, startTrack, simulate, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, driveToResults, checker, PROGA } from './lib.mjs';
 
 const T = checker('nova');
 const srv = await serve();
@@ -221,6 +222,10 @@ try {
     const pr = await picked();
     T.check('the pause: Realistično picked there applies at once (Core.TX.cv 6, the rows of Preizkus kept), marked in the pause and in the settings, kept',
       pr.cv === 6 && pr.cPm === 2 && pr.aiSpr === 0.3 && pr.pause === 'Realistično' && pr.list === 'Realistično' && pr.screen === 'pause' && pr.stored === 5, JSON.stringify(pr));
+    // Podrobnosti poškodb · Preproste (the crushed metal is not drawn: Core.TX.zk 0, in Nova alone) goes by the physics of the race under way, not by the one picked in its pause for the next race
+    const zk = await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('tdgp-settings')), tap = (k, v) => document.querySelector(`#s-settings [data-set="${k}"] [data-v="${v}"]`).click(), o = { race: window.__game.race.player.phys };
+      tap('damage', 2); tap('dmgDet', 0); for (const p of ['cs', 'nova']) { tap('phys', p); o[p] = Core.TX.zk; } tap('dmgDet', 1); o.on = Core.TX.zk; for (const k of ['dmgDet', 'damage', 'phys']) tap(k, st[k]); return o; });
+    T.check('the pause: the crushed metal\'s setting (Core.TX.zk) goes by the physics of the race under way, whatever physics is picked there for the next race', zk.on === null && zk.cs === zk.nova && zk.cs === (zk.race === 'nova' ? 0 : null), JSON.stringify(zk));
     await page.click('#s-pause [data-set="crV"] [data-v="0"]'); await page.waitForTimeout(150);   // (Kot zdaj: crV 0)
     const pa = await picked();
     // its last row in reach (the panel scrolls), the next pause from the top again
@@ -383,7 +388,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     await page.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1'); localStorage.setItem('tdgp-menu', 'old');
-      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, wheelOver: 0, phys: 'cs', sound: 0, track: 'jezero' })); } });
+      localStorage.setItem('tdgp-settings', JSON.stringify({ crV: 2, damage: 2, wheelOver: 0, phys: 'cs', sound: 0, track: PROGA })); } });
     const load = async (again) => { if (again) await page.reload({ timeout: 180000 }); else await page.goto(srv.base + '/index.html', { timeout: 180000 }); await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
       await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForTimeout(300); };
     const now = () => page.evaluate(() => { const S = window.__game.S, s = JSON.parse(localStorage.getItem('tdgp-settings') || '{}'), f = (o) => [o.crV, o.debris, o.wheelOver, o.damage].join(), ph = [S.phys, s.phys].join();
@@ -402,14 +407,14 @@ try {
   }
   {
     // the medals by the physics driven: the menu's board by the row, a run by its own physics, whatever the row says by the end of it
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'harju' }, { width: 640, height: 360 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'katu' }, { width: 640, height: 360 });
     const board = () => page.evaluate(() => { window.__game.onAction('to-board'); const e = [...document.querySelectorAll('#board-body .ltab-h')].find(e => /Medalje/.test(e.textContent));
       return e ? [...e.textContent.matchAll(/(\d+):(\d\d)/g)].map(m => +m[1] * 60 + +m[2]).join() : ''; });
     const pick = async (v) => { await settings(page); await page.click(`#s-settings [data-set="phys"] [data-v="${v}"]`); await page.waitForTimeout(150); };
-    const own = await page.evaluate(() => ['cs', 'nova'].map(p => Core.medalTimes(Core.TRACKS.find(d => d.id === 'harju'), p, false, false).join()));
+    const own = await page.evaluate(() => ['cs', 'nova'].map(p => Core.medalTimes(Core.TRACKS.find(d => d.id === 'katu'), p, false, false).join()));
     const cs = await board(); await pick('nova'); const nv = await board();
-    T.check(`Harju's medals on its board: Klasična's times (${own[0]} s), with Nova chosen its own (${own[1]} s)`, cs === own[0] && nv === own[1] && cs !== nv, JSON.stringify({ cs, nv }));
-    await startTrack(page, 'harju'); await simulate(page, 5); await pick('cs');
+    T.check(`Katu-Jaryk's medals on its board: Klasična's times (${own[0]} s), with Nova chosen its own (${own[1]} s)`, cs === own[0] && nv === own[1] && cs !== nv, JSON.stringify({ cs, nv }));
+    await startTrack(page, 'katu'); await simulate(page, 5); await pick('cs');
     await driveToResults(page);
     const r = await page.evaluate(() => { const g = window.__game, t = g.race.player.finishTime, by = (p) => Core.medalTimes(g.race.track.def, p, false, false).findIndex(m => t <= m);
       return { t, phys: g.race.player.phys, set: g.S.phys, cs: by('cs'), nova: by('nova'), sub: document.getElementById('res-sub').textContent }; });

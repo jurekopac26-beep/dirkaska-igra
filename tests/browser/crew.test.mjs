@@ -65,6 +65,8 @@ try {
           if (tReady == null && arr.size === role.length) {
             tReady = t; last = name(role.reduce((a, m) => arr.get(m) > arr.get(a) ? m : a, role[0]));
             // the pit stop's camera then (as the game has it: pulled back behind the car, or swinging to its side): each man (his chest) in the frame, nothing of the world between
+            // (one frame drawn first, no time passing: the far mountains' ring, js/world-riverside.js rsFar, moves to the camera only as it is drawn; undrawn it would stand where the start grid's last frame left it)
+            Render.scene.visible = true; Render.frame(0, 1, P, 'chase', {}); Render.scene.visible = false;
             const C = Render.camera, rc = new THREE.Raycaster(), meshes = [], ci = Render.pitCamInfo; Render.world.root.traverseVisible(o => { if (o.isMesh) meshes.push(o); }); cam = ci ? { f: +ci.f.toFixed(2), s: +ci.s.toFixed(2) } : null;
             seen = role.filter(m => { const v = new THREE.Vector3(m.x, (m.y || 0) + 1.2, m.z), d = v.clone().sub(C.position), L = d.length(), s = v.clone().project(C);
               if (Math.abs(s.x) > 1 || Math.abs(s.y) > 1 || s.z > 1) { hid.push(`${name(m)} out of the frame (${s.x.toFixed(2)}, ${s.y.toFixed(2)})`); return false; }

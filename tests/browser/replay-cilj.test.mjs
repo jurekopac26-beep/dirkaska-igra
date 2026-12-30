@@ -1,10 +1,10 @@
-// The race behind the results after a replay (the Jezero Ring, the player on autopilot; the race waits on the pause, so no step of it comes
+// The race behind the results after a replay (the test circuit, the player on autopilot; the race waits on the pause, so no step of it comes
 // between the pictures taken here): after the finish the automatic Najboljši trenutek and the results' Posnetek pose the race's own cars.
 // When the replay is left (Preskoči, Končaj) every car, the rivals' and the player's, is again exactly where and as the race had it before
 // the replay (where it is and how fast, its lap and its place on the road, its wheels, a roll or a fall of its own), with the race's clock,
 // its safety car and red flag: behind the results the race goes on from there and is recorded on, never from the replay's last picture.
 //   node tests/browser/replay-cilj.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('the race behind the results after a replay');
 const srv = await serve();
@@ -27,9 +27,9 @@ function diff(a, b) {
 }
 const asWas = (a, b) => a.cars.length === b.cars.length && !diff(a, b).differ && a.time === b.time && a.sc === b.sc && a.red === b.red;
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', hlv: 1 }, { width: 480, height: 270 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, hlv: 1 }, { width: 480, height: 270 });
   const frames = (n) => page.evaluate((n) => new Promise(res => { let k = 0; const f = () => ++k >= n ? res() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   // (the race to its end on autopilot, at most 600 s, waiting on the pause: only these steps move it, behind the results it stands. Stuck or
   // the wrong way round the player's car is put back on the road after each 2 s, like tapping Na progo: the autopilot has no reverse gear.
   // The cars' picture in the same step as the finish: the best moment has begun (hlvAuto), no frame of it has been drawn yet)

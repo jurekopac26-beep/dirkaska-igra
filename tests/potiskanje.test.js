@@ -33,13 +33,23 @@ check('zasuk: isti smeri manj, zaviranje vrtenja celo, čez ničlo samo preseže
 { const c = require('./lib/handling.js')(C, 'cs').mkCar('kaze', { v: 60 }); c.potN = 2; c.place(0, 0, 0); check('place() pobriše štetje', c.potN === 0); }
 
 // ---- Realistična (cv 6): potiskanje manj zavrti, en udarec enak
-const T = (core, phys, o) => { core.setTest({ cv: 6 }); if (o && o.cv) core.setTest({ cv: o.cv }); return table(core, Object.assign({ phys, id: 'kaze', role: 'RP', vs: [60, 100, 160] }, o)); };
-for (const phys of ['cs', 'nova']) {
-  const po = T(C, phys), pr = T(brez.C, phys), ud = po.filter(r => !r.push), ok = (n) => Math.abs(n);
+// (stk 0: Nova s sunkom v enem koraku, kot ga ima še splet; brez tega v Novi mehki stik Trki M5, js/trki/stik.js)
+const T = (core, phys, o) => { const R = core.KV.real, s = R.stk; if (o && o.stk != null) R.stk = o.stk; core.setTest({ cv: 6 }); R.stk = s; if (o && o.cv) core.setTest({ cv: o.cv }); return table(core, Object.assign({ phys, id: 'kaze', role: 'RP', vs: [60, 100, 160] }, o)); };
+for (const [phys, o] of [['cs', {}], ['nova', { stk: 0 }]]) {
+  const po = T(C, phys, o), pr = T(brez.C, phys, o), ud = po.filter(r => !r.push), ok = (n) => Math.abs(n);
   check(`${phys}: en sam udarec do zadnje števke kot brez modula (${ud.length} vrstic)`, ud.length > 30 && ud.every(r => js(r) === js(pr.find(q => q.name === r.name))));
   const hudi = po.filter(r => r.push && ok(pr.find(q => q.name === r.name).kM) > 30 && r.place !== 'pocez');
   check(`${phys}: potiskanje, ki je avto zavrtelo nad 30°, ga zdaj vsaj 15 % manj (skupaj vsaj četrtino)`, hudi.length >= 2 && hudi.every(r => ok(r.kM) < 0.85 * ok(pr.find(q => q.name === r.name).kM)) && hudi.reduce((v, r) => v + ok(r.kM), 0) < 0.75 * hudi.reduce((v, r) => v + ok(pr.find(q => q.name === r.name).kM), 0), hudi.map(r => `${r.name.replace('-potisk', '')} ${ok(pr.find(q => q.name === r.name).kM).toFixed(0)} -> ${ok(r.kM).toFixed(0)}°`).join(', '));
   check(`${phys}: nobena vrstica ni za več kot 3° slabša`, po.every(r => ok(r.kM) < ok(pr.find(q => q.name === r.name).kM) + 3)); }
+
+// ---- mehki stik v Novi (Trki M5): potiskanje je en sam dolg stik, ne niz sunkov; dolgo potiskanje zavrti komaj kaj več od samega udarca
+{ const po = T(C, 'nova'), st = T(C, 'nova', { stk: 0 }), par = po.filter(r => r.push).map(r => [r, po.find(q => q.name === r.name.replace('potisk', 'udarec')), st.find(q => q.name === r.name)]), k = (r) => Math.abs(r.kM);
+  const hudi = par.filter(([r, u, s]) => r.place === 'bok-zadaj' && Math.max(k(r), k(s)) > 25), vsota = (i) => hudi.reduce((v, p) => v + k(p[i]), 0);
+  check('nova, mehki stik: potiskanje v zadnji del boka zavrti največ 45° in skupaj ne več kot s sunki', hudi.length >= 3 && hudi.every(([r]) => k(r) < 45) && vsota(0) < 1.1 * vsota(2),
+    hudi.map(([r, u, s]) => `${r.name.replace('-potisk', '')} ${k(s).toFixed(0)} -> ${k(r).toFixed(0)}° (sam udarec ${k(u).toFixed(0)}°)`).join(', '));
+  check('nova, mehki stik: dolgo potiskanje zavrti največ 20° več kot sam udarec', par.every(([r, u]) => k(r) < k(u) + 20), Math.max(...par.map(([r, u]) => k(r) - k(u))).toFixed(1) + '°, s sunki ' + Math.max(...par.map(([r, u, s]) => k(s) - k(st.find(q => q.name === u.name)))).toFixed(1) + '°');
+  const bok = par.filter(([r]) => r.place === 'bok-sredina' && r.kmh > 60);
+  check('nova, mehki stik: sredi boka ostaneta avta naslonjena (stik se v 3 s ne pretrga)', bok.length > 4 && bok.every(([r]) => r.runM > 2.9), Math.min(...bok.map(([r]) => r.runM)).toFixed(2) + ' s, s sunki ' + Math.min(...bok.map(p => p[2].runM)).toFixed(2) + ' s'); }
 
 // ---- drugi načini trkov (cv 1–5): nič se ne spremeni
 for (const cv of [1, 2, 3, 4, 5]) { const o = { cv, vs: [60], only: 'bok-zadaj' };

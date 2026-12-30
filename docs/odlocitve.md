@@ -731,3 +731,8 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 ## Odločitev 28. 12. 2026, Monaco
 
 - **»Monaco gre v igro«**: proga `monaco` je običajna prava proga (brez `test: true`). Druge zamrznjene proge ostanejo zamrznjene.
+
+## Odločitve 29. 12. 2026, sledi zemlje in oprijem
+
+- **O-29-1 (809 A):** zemlja, ki jo avto odnese na cesto, ima barvo tal, po katerih je vozil (trava zelena, pesek rjav), in zbledi v približno 30 m.
+- **O-29-2 (810 A):** v fiziki **Nova** se oprijem po vožnji po zemlji vrne po 30 m ceste (prej 150 m). To je potrjena izjema od pravila »fizika vožnje se ne spreminja«; Klasična ostane enaka.
