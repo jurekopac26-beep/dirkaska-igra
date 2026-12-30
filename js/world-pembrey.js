@@ -202,6 +202,29 @@
       u.peGume = u.needsUpdate = c.needsUpdate = true;
     });
   }
+  // the loose tyre stacks by the kerbs (»Videz, 14. krog«): red and white in turn from the shared builder, with no source for the paint, next to walls of plain grey rubber.
+  // Now unpainted as the walls: the props' colour the white one (1), and their picture this circuit's own, in the layout of the shared one (tex.tyreTex: the upper half the
+  // stack's side, three tyres; the lower half the ring from above). The render makes their material once for all the circuits, so it wears this picture only while this world
+  // stands: put on from out.fogAt (asked every frame, here always 1), given back when the root leaves the scene. The same places, sizes and physics
+  let peSm = null;
+  function skladTex() {
+    if (peSm) return peSm;
+    const c = document.createElement('canvas'), r = rng(1468); c.width = 64; c.height = 128; const x = c.getContext('2d'), im = x.createImageData(64, 128), d = im.data;
+    for (let j = 0, o = 0; j < 128; j++) for (let i = 0; i < 64; i++, o += 4) {
+      let v, w = 0; const n = (r() - 0.5) * 9;
+      if (j < 64) { const f = j / 64 * 3 % 1, k = Math.floor(j / 64 * 3); v = 66 + (78 + 5 * k) * Math.pow(Math.sin(f * Math.PI), 0.55) - (i % 6 < 1 && f > 0.35 && f < 0.75 ? 9 : 0); w = 0.4; }
+      else { const u = (i + 0.5) / 32 - 1, q = (j - 63.5) / 32 - 1, e = Math.hypot(u, q); v = e > 0.98 ? 112 : e < 0.5 ? 66 + 14 * e : 106 + 44 * Math.sin((e - 0.5) / 0.48 * Math.PI); w = e < 0.5 ? 1 : 0.5; }   // (the hollow: earth and leaves)
+      v += n; d[o] = v * (1 + 0.03 * w); d[o + 1] = v; d[o + 2] = v * (1 - 0.1 * w); d[o + 3] = 255; }
+    x.putImageData(im, 0, 0); peSm = new THREE.CanvasTexture(c); peSm.anisotropy = 4; return peSm;
+  }
+  function peSkladi(out, tex, scene) {
+    for (const p of out.props || []) if (p.kind === 'tyre' || p.kind === 'tstack') p.col = 1;
+    if (!tex.tyreTex) return; const fog = out.fogAt; let mt = null, off = false;
+    out.fogAt = (x, z) => {
+      if (!mt && !off) { const m = scene.children.find((q) => q.isInstancedMesh && q.material && q.material.map === tex.tyreTex); if (m) { mt = m.material; mt.map = skladTex(); } }
+      return fog ? fog(x, z) : 1; };
+    out.root.addEventListener('removed', () => { off = true; if (mt) mt.map = tex.tyreTex; mt = null; });
+  }
   API.peKrpe = (root) => {
     const map = new Map();
     const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
@@ -578,7 +601,7 @@
   World.ext.pembrey = (scene, tex, opts) => {
     API.peJesen = !!opts && opts.season === 'autumn';
     if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
-    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peBoksi(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peSkladi(out, tex, scene); peBoksi(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
   // the pit lane and its apron (»Videz, 11. krog«) in the old tarmac of the links and the paddock (js/world-pembrey-obcestje.js asfaltTex), not in the road's own: the
   // builder lays them in the road's material, their uv the place in the world / 8 m, which the road's never is. The same mesh, only its picture changes

@@ -58,7 +58,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: [[-190, 150, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: across the finish straight from the pits, outside the east hairpin
     stands: [[25, 75, -1, 6, 0, 2, 0, "PEMBREY"], [1385, 1420, -1, 5, 0, 2, 0, "CYMRU"]],
-    zaslon: { d: 21, side: -1, off: 16 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs pembrey)
+    zaslon: { d: 21, side: -1, off: 16, cars: 2 },   // the big screen (js/world-zaslon.js) by the grandstand on the left, turned towards the cars coming (node tools/zaslon-mesto.mjs pembrey)
     sectors: [700, 1450],   // the three sectors of the timing screens: the north end and the infield, the east side and the hairpin, the long straight and the long right
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/pembrey/obcestje.py from OpenStreetMap, ODbL): the service
     // road that crosses the track [m after the start line, side, class, width, one-way, end, [x, z, ...], sign (0: none in OSM), asphalt]; nobody drives there
