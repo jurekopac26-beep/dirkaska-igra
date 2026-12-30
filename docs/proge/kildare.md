@@ -204,3 +204,11 @@ Pregled slik po 50 m (suho, dež, zima; NIZKA in VISOKA; kamera za avtom). Vse v
 - Kildare je prava krožna proga z boksi, v datoteki pa ni imel mesta za velik zaslon, zato je `tests/browser/zaslon.test.mjs` padel (tudi na `main`). Dodano: `zaslon: { d: -7, side: -1, off: 18.6 }` (izbralo `tools/zaslon-mesto.mjs`), v `tools/kildare/build.py` in `js/tracks/kildare.js`. Zaslon stoji na travi levo ob startu, nasproti boksom.
 - **Meritev** (VISOKA, 844 × 390, kamera za avtom, 21 tekmecev): od 85 do 10 m pred startom sličice brez žive slike enako kot prej (576 do 645 tisoč oglišč), v vsaki tretji sličici z živo sliko 890 do 954 tisoč in 325 do 422 klicev.
 - Slika: `docs/slike/rbring-zaslon-k1322-3012/kildare-zaslon.webp`. Potreben golden: `kildare` (ni osvežen).
+
+### Zaslon pod mejo (K1331, 30. 12. 2026)
+
+- **Mesto:** `zaslon: { d: 16, side: -1, off: 25, cars: 2 }` (prej `d: -7, off: 18.6`): na travi levo, 16 m za črto, med startom in tribuno, nasproti boksom. Na starem mestu je prišel v kadar že 77 m pred črto, kjer je glavna slika najdražja (310 do 319 klicev tudi s poceni živo sliko).
+- **Vir:** v OSM so tribuna levo za startom, garaže in stolp ob črti, velikega zaslona ali table pa ne; tudi v javnih opisih ga nismo našli. Da zaslon tam stoji, je domneva.
+- **Poceni živa slika** (`cars` v `js/world-zaslon.js`; samo tu, druge proge brez `cars` rišejo kot prej): v njej sta največ 2 avta; mreže, ki v ozkem kadru nimajo ničesar, se izpustijo (slika je na piko enaka); nariše se samo, ko je v kadru sam zaslon; če zanjo v sličici ni prostora (meja 297 klicev, 890 tisoč oglišč), kaže zaslon vsaj 3 s lestvico, potem spet živo.
+- **Meritev** (VISOKA, 844 × 390, kamera za avtom, 22 avtov; najvišja sličica z živo sliko): avto stoji, suho 295 klicev in 769 tisoč oglišč, dež 288 in 760 (prej do 428 in 951). Prava vožnja za tekmecem, dva prehoda startne ravnine: suho 247 in 659, dež 297 in 794. V gneči ima že glavna slika do 320 klicev brez žive slike (27 od 299 sličic nad 300); na `main` brez zaslona je v isti vožnji enako (26 sličic, do 317).
+- Slike: veja `slike/kildare-zaslon-k1331-3012`. Potreben golden: `kildare` (ni osvežen).
