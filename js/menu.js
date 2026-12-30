@@ -1,13 +1,13 @@
 /* =========================================================================
-   Real Roads Atlas — the menu: main menu, Single race (mode, track, car, weather), the intro before a race (the globe, the helicopter's
-   flight, the country's music), the credits. It lives in a shadow root of its own (css/menu.css), so nothing of the game's page
+   Real Roads Atlas — the menu: main menu, Single race (mode, track, car, weather), the
+   credits. It lives in a shadow root of its own (css/menu.css), so nothing of the game's page
    reaches it and it reaches nothing of the game's: the game talks to it through Menu.init(bridge) (js/game.js, "the menu's bridge")
    and Menu.show(screen), and the menu to the game through that bridge. The texts are in English (js/menu-data.js and here).
    Made from maketa-menija (the standalone mockup, kept as it was) and now part of the game: edit it here.
    ========================================================================= */
 (function () {
   'use strict';
-  const D = window.MENU, RT = window.ROUTES || {}, XI = window.INTRO || {};
+  const D = window.MENU, RT = window.ROUTES || {};
   let G = null;                 // the game's bridge (Menu.init)
   let host = null, app = null;  // the element in the game's page, and the menu's own frame in its shadow root
   const $ = (s, el) => (el || app).querySelector(s);
@@ -15,7 +15,6 @@
   /* ---------------- small helpers ---------------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (n) => Number(n).toLocaleString('en-US');
-  const laps = (n) => n + (n === 1 ? ' lap' : ' laps');
   const clock = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0');
 
   /* ---------------- a browser that darkens the page by force ----------------
@@ -122,10 +121,10 @@
   }
   const trackById = (id) => TR.find(t => t.id === id);
   /* NEUPORABNO (CLAUDE.md, »Pred izidom: NEUPORABNO«; the user's decisions of 9. 11. 2026): what does not go into version 1.0 waits behind the
-     title's NEUPORABNO button (nuSheet): the test tracks and the ones awaiting the user's choice (pending), the missions, the two cups of test
-     tracks and NEW VERSION · TEST 1. Everywhere else the menu shows the real tracks only (the title, the track step, the quick list, the Earth).
+     title's NEUPORABNO button (nuSheet): the test tracks and the ones awaiting the user's choice (pending), the missions, the cups of test
+     tracks (none now) and NEW VERSION · TEST 1. Everywhere else the menu shows the real tracks only (the title, the track step, the quick list, the Earth).
      A hidden track chosen there opens the track step of the hidden tracks (nuOn): its list, its quick list (NEUPORABNO again), its Earth */
-  const hidden = (t) => !!t && (t.test || t.pending);   // (MENU.stanje, js/menu-data.js: the kept frozen tracks are real ones here, Giza and Harju hidden)
+  const hidden = (t) => !!t && (t.test || t.pending);   // (MENU.stanje, js/menu-data.js: the kept frozen tracks are real ones here, those about to be deleted hidden: Core.IZBRIS)
   let nuOn = false;
   // the track the game stands on; a hidden one only behind NEUPORABNO (else a new player's: js/game.js firstTrackId; where the mode
   // does not have it, the mode's first real one)
@@ -141,10 +140,11 @@
   const money = () => G.career() ? G.career().money : null;
 
   /* ---------------- view state ---------------- */
-  let screen = 'title', shown = '', titleSub = null, panelH = 0, mode = 'race', trackIdx = 0, cam = 1, sheet = null, sheetOn = false;
-  // the camera the track step opens with (the player's choice, stran Odločitve m5: 1 until then): 1 the map, 2 the flyover, 3 the corner;
-  // 0 the one chosen last (the setting menuCam). Back from a race or the garage it shows the one it had
-  const CAM_OPEN = 1;
+  let screen = 'title', shown = '', titleSub = null, panelH = 0, mode = 'race', trackIdx = 0, cam = 2, sheet = null, sheetOn = false;
+  // the camera the track step opens with (the user, 30. 12. 2026: always the flyover): 1 the map, 2 the flyover, 3 the corner;
+  // 0 the one chosen last (the setting menuCam). Back from a race or the garage too; only the friends' times (4: a friend's row or link, or left open) stay
+  const CAM_OPEN = 2;
+  const camOpen = () => { const c = CAM_OPEN || G.S.menuCam; if (G.S.menuCam !== c) G.setOption('menuCam', c); return c; };
   // the ordinary list (Circuit race's, outside NEUPORABNO) has the time trials too (def.timeTrial: Ouninpohja, Katu-Jaryk, Tapini, Pikes Peak; the
   // user, 24. 12. 2026), marked Time trial and driven as one: way(t), the mode a track is driven in, the list's own but there. hillRace: Pikes
   // Peak has a race too, a tap on the row's mode away (rowNext), kept as the player goes on to other tracks
@@ -155,65 +155,6 @@
   const TRACKS = () => TR.filter(t => inMode(t) && hidden(t) === nuOn);   // (the mode's real tracks, behind NEUPORABNO its hidden ones; the list goes round: after the last track the first again)
   const curTrack = () => TRACKS()[trackIdx] || null;
   const wxMode = () => G.S.season === 'winter' && !nwT() ? (weatherIdx() ? 'snow' : 'dry') : W_SET[weatherIdx()];   // (winter: the rain falls as snow)
-
-  /* ---------------- the weather on the track model: the wet model fades in and rain falls; Random swaps between the two, Changing too, slower;
-     in winter snow falls (a cold, light veil, the model dry) ---------------- */
-  const wx = (function () {
-    const cv = document.createElement('canvas'); cv.className = 'rainfx'; cv.setAttribute('aria-hidden', 'true');
-    const ctx = cv.getContext('2d'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let drops = [], flakes = [], raf = 0, a = 0, want = 0, last = 0, W = 0, H = 0, dpr = 1, timer = 0, wet = false, mode = '', snow = false;
-    function fit() {
-      const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (!r.width || (r.width === W && r.height === H)) return;
-      W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      drops = Array.from({ length: Math.round(W * H / 1000) }, () => ({ x: Math.random() * (W + 60) - 60, y: Math.random() * H, l: 14 + Math.random() * 18, v: 640 + Math.random() * 400, o: 0.35 + Math.random() * 0.45 }));
-      flakes = Array.from({ length: Math.round(W * H / 1800) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2, v: 30 + Math.random() * 40, p: Math.random() * 6.3, w: 0.5 + Math.random() * 1.2 }));
-    }
-    function frame(t) {
-      raf = 0; const el = last ? (t - last) / 1000 : 0.016, dt = Math.min(0.05, el); last = t;   // (the fade follows the clock, the drops a capped step)
-      a = want > a ? Math.min(want, a + el / 0.5) : Math.max(want, a - el / 0.5);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      if (a > 0 && snow) {   // (the snow: a light veil, the flakes drifting down, the big ones nearer and faster)
-        ctx.fillStyle = 'rgba(214, 226, 242, ' + (0.16 * a).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff';
-        for (const f of flakes) {
-          f.y += f.v * (0.55 + f.r / 3.5) * dt; f.p += f.w * dt; f.x += Math.sin(f.p) * 16 * dt;
-          if (f.y - f.r > H) { f.y = -f.r - Math.random() * 20; f.x = Math.random() * W; }
-          ctx.globalAlpha = a * Math.min(1, 0.5 + f.r / 5); ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      } else if (a > 0) {
-        ctx.fillStyle = 'rgba(14, 22, 34, ' + (0.26 * a).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);   // (the overcast: the streaks show on a light map too)
-        ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-        for (const d of drops) {
-          d.y += d.v * dt; d.x += d.v * dt * 0.22;
-          if (d.y - d.l > H) { d.y = -Math.random() * 30; d.x = Math.random() * (W + 60) - 60; }
-          ctx.strokeStyle = 'rgba(232, 240, 255, ' + (d.o * a).toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * 0.22, d.y - d.l); ctx.stroke();
-        }
-      }
-      if (a > 0 || want > 0) raf = requestAnimationFrame(frame); else last = 0;
-    }
-    function show(on) {
-      wet = on; want = on && !calm ? 1 : 0;
-      if (cv.parentNode) { cv.parentNode.classList.toggle('rainy', on && !snow); cv.parentNode.classList.toggle('snowy', on && snow); }
-      if (!raf && (want || a)) raf = requestAnimationFrame(frame);
-    }
-    return {
-      // after a render of the track screen (mode 'dry' | 'rain' | 'random' | 'change' | 'snow'): the new stage starts in the weather shown
-      // before, so a change fades over; on entering the screen it starts in its own weather
-      attach(stage, m, entering) {
-        snow = m === 'snow';
-        if (entering) { wet = m === 'rain' || snow; a = wet && !calm ? 1 : 0; }
-        stage.classList.toggle('rainy', wet && !snow); stage.classList.toggle('snowy', wet && snow);   // (before anything measures the new stage, so the weather already shown does not fade in again)
-        const ds = stage.querySelectorAll('.dio'); (ds.length ? ds[ds.length - 1] : stage.querySelector('video')).after(cv); fit();   // (over the picture, under the names: the track screen's diorama or map (the one on top, while one fades in over another), the intro's video)
-        if (m !== mode || entering) { clearInterval(timer); timer = 0; mode = m; if (m === 'random' || m === 'change') timer = setInterval(() => show(!wet), m === 'change' ? 4200 : 2600); }
-        void stage.offsetWidth;
-        show(m === 'rain' || snow ? true : m === 'dry' ? false : wet);
-      },
-      detach() { clearInterval(timer); timer = 0; mode = ''; want = 0; a = 0; wet = false; snow = false; cv.remove(); if (raf) { cancelAnimationFrame(raf); raf = 0; } last = 0; },
-      resize() { if (cv.parentNode) { W = 0; fit(); } },
-    };
-  })();
 
   /* ---------------- rendering helpers ---------------- */
   const coins = (x) => num(x) + ' coins';   // (the money is coins: the coin in the pill, the word in a text; no €)
@@ -274,8 +215,7 @@
        the game's world behind the point running along it (green on the flat, red where it climbs steeply), only its start and finish
        named, the height graph across the stage's foot; 3 the corner camera: a still camera at the track's most interesting corner, the
        game's cars racing through it, a short video in a loop (tools/menu-corner.mjs: MENU.corners). A track without the camera's picture
-       shows its model, the picture of its land (stran Odločitve, question 5). (The helicopter's flight over the track is the intro before
-       the race: beforeRace) */
+       shows its model, the picture of its land (stran Odločitve, question 5). */
   const isRoute = (t) => !!t && !!RT[t.id];
   const pathD = (pts) => 'M' + pts.map(p => p[0] + ' ' + p[1]).join('L');
   // a height of the world as a real one: scaled between the real start and finish where they are known (routeMaps alt), else the height
@@ -297,13 +237,17 @@
       '<path class="rt-o" d="' + d + '"/><path class="rt" d="' + d + '" pathLength="1"/><g class="rt-tr"></g>' + (rally ? '<path class="rt-c" d="' + d + '"/>' : '') +
       '<g class="rt-dot" opacity="0"><g class="dz"><circle r="30" fill="url(#rg-' + id + ')"/><circle class="c" r="9"/></g></g>';
   }
-  // a video of the track screen or of the flight before a race (assets/maps/: fly-, corner-, heli-<id>.webm). A pull request's preview on the
+  // a video of the track screen (assets/maps/: fly-, corner-<id>.webm). A pull request's preview on the
   // site (beta/<number>/, tools/predogled.mjs) has no copy of a video that is the same file as main's: MENU.mainVideos, written by that tool,
   // names those files and the way to the site's root, and main's own plays (tests/predogled.test.js)
   const vidSrc = (f) => { const V = D.mainVideos; return (V && V.files && V.files.indexOf(f) >= 0 ? V.root : '') + 'assets/maps/' + f; };
-  const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address: the stage's and the neighbours' loading, flyPreload)
+  // the flyover shown for the track id: its own, and of a track with two roads (Pikes Peak, the option Road) the chosen road's. The run's id
+  // stays the track's own (stageViews: the map, the flyover and the height graph share its clock)
+  const flyId = (id) => { const s = shownId({ id }); return RT[s] && RT[s].fly ? s : id; }, flyR = (id) => RT[flyId(id)];
+  const flyPic = (t) => 'assets/maps/fly-' + flyId(t.id) + '.webp';
+  const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address, t.id its flyId: the stage's and the neighbours' loading, flyPreload)
   function flyView(t, lockd) {
-    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '"><video muted loop playsinline preload="auto" poster="assets/maps/fly-' + t.id + '.webp" src="' + flySrc(t) + '"></video><div class="flab" aria-hidden="true"></div></div>';
+    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '" data-fly="' + flyId(t.id) + '"><video muted loop playsinline preload="auto" poster="' + flyPic(t) + '" src="' + flySrc({ id: flyId(t.id) }) + '"></video><div class="flab" aria-hidden="true"></div></div>';
   }
   const hasCorner = (t) => !!t && (D.corners || []).includes(t.id);
   function cornerView(t, lockd) {
@@ -426,7 +370,7 @@
   // an open road's start a little over the bottom row, its finish a little under the top row (the user, 13. 12. 2026, Cusco, Vaoala, Isalo)
   function fitMaps() {
     if (!app) return;   // (the old menu is on: the menu is not built, and a window that changes its size must not stumble on it)
-    for (const box of app.querySelectorAll('.dio.topmap[data-map]')) {   // (the track screen's maps: the intro's is fitted by fitIntroMap)
+    for (const box of app.querySelectorAll('.dio.topmap[data-map]')) {   // (the track screen's maps)
       const T = RT[box.dataset.map].top, svg = $('svg', box), W = box.clientWidth, H = box.clientHeight;
       if (!W || !H) continue;
       const tall = isLand() && !!box.closest('#track-stage.tall'), turn = +box.dataset.turn || 0, rg = $('g.rot', svg), bg = $('.mapbg', box), K = keepOut(box), E = (D.wideMaps || {})[box.dataset.map] || 0;
@@ -580,13 +524,13 @@
   // the flyovers' speed (maketa-menija/orodja/flyover.mjs CAMERA.speed): 326 m/s, as a loop's: even from the start, no wait at the finish
   const RUN = { v: 326 };
   const runGo = (L) => L / RUN.v;   // (the seconds from the start to the finish of a run L m long, at that speed)
-  const runDur = (id) => { const F = RT[id].fly; return F ? F.frames.length / F.fps : runGo(RT[id].len); };
+  const runDur = (id) => { const R = flyR(id), F = R.fly; return F ? F.frames.length / F.fps : runGo(R.len); };
   // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
   // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
   function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
-    const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
+    const R = flyR(id); if (!R.fly) return paceAt(R.len, s);
     const Dr = runDur(id); s = ((s % Dr) + Dr) % Dr;
     // (a circuit's loop: after its last frame the point goes on to the start line, where its first frame has it)
     const F = R.fly.frames, ring = R.fly.loop && !R.open ? 1 : 0, x = Math.min(F.length - 1 + ring, s * R.fly.fps), k = Math.max(0, Math.min(F.length - 2 + ring, Math.floor(x)));
@@ -620,7 +564,7 @@
   // waits for its picture over the one shown, then fades in; the run goes on in it. Another track, or the screen entered anew: a new run.
   function stageViews(prev, entering) {
     const st = $('#track-stage', app), box = st && $('.dio', st), t = curTrack();
-    const kind = (b) => b.classList.contains('topmap') ? 1 : b.classList.contains('fly') ? 2 : 0, key = (b) => kind(b) + ':' + (b.dataset.route || b.dataset.map);
+    const kind = (b) => b.classList.contains('topmap') ? 1 : b.classList.contains('fly') ? 2 : 0, key = (b) => kind(b) + ':' + (b.dataset.fly || b.dataset.map);
     if (!box || !t || !kind(box)) { run.id = ''; runSet(0, false); return; }   // (a model of the land, or the corner's camera 3: nothing runs on it)
     prev = prev.filter(b => kind(b) && (b.dataset.route || b.dataset.map) === t.id);   // (this track's views)
     if (entering || run.id !== t.id || !prev.length) { runFresh(t.id); return; }
@@ -687,13 +631,13 @@
   let flyRaf = 0;
   // the flyovers of the two neighbours (left and right, no more) loading while the camera 2 shows: the next track's video then plays at once
   // (flyLabels puts the loaded one in the stage's place); not on a connection that asks to save data
-  const PRE = new Map();   // (track → its video loading, not in the page)
+  const PRE = new Map();   // (flyover, flyId → its video loading, not in the page)
   // the stage's own video first: the neighbours start only once it plays (own: it does), so on a phone's slow connection they do not take
   // its share; one that is loading already goes on
   function flyPreload(own) {
     const L = TRACKS(), n = L.length, want = [], C = navigator.connection;
     if (screen === 'track' && cam === 2 && n > 1 && !(C && C.saveData)) for (const k of [1, -1]) {
-      const u = L[((trackIdx + k) % n + n) % n]; if (u && RT[u.id] && RT[u.id].fly && want.indexOf(u.id) < 0) want.push(u.id);
+      const u = L[((trackIdx + k) % n + n) % n], f = u && flyId(u.id); if (f && RT[f] && RT[f].fly && want.indexOf(f) < 0) want.push(f);
     }
     for (const [id, v] of PRE) if (want.indexOf(id) < 0) { PRE.delete(id); v.removeAttribute('src'); try { v.load(); } catch (_) { /* nothing to stop */ } }
     if (own) for (const id of want) if (!PRE.has(id)) {
@@ -704,12 +648,13 @@
   }
   function flyLabels() {
     cancelAnimationFrame(flyRaf); flyRaf = 0;
-    const box = $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.route), v0 = box && $('video', box);
+    // (two flyovers on the stage: the one coming, over the one going: the other road of a track with two)
+    const box = $('#track-stage .dio.fly:not(.away)', app) || $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.fly), v0 = box && $('video', box);
     // (the neighbour's video loaded beforehand takes the new one's place, as it is: the same file, its poster)
-    if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.route); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
+    if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.fly); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
     flyPreload(!!(box && $('video', box).__live));
     if (!box) return;
-    const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
+    const id = box.dataset.route, R = RT[box.dataset.fly], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
     // the flyover plays from the run's moment: on a new run from its first frame (the point at the start), not wherever autoplay's clock
     // reached while the video loaded (it is played only once that frame is ready; the poster, with the point at the start, shows until then);
@@ -1077,7 +1022,7 @@
     const y = screen === 'track' && $('#s-track .yard', app), c = y && car3d(G.car());
     if (!c) { if (window.MenuCar) MenuCar.detach(); return; }
     c.wx = wxMode(); MenuCar.watch(signOn);   // (its shadow for the weather; the sign's name again when the car covers more or less of it)
-    MenuCar.attach(y, c, () => { if (screen === 'track' && app.isConnected && !$('.intro', app)) render(true); });   // (no WebGL for it after all: the picture)
+    MenuCar.attach(y, c, () => { if (screen === 'track' && app.isConnected) render(true); });   // (no WebGL for it after all: the picture)
   }
   const carPics = {};
   function carPicOf(car) {
@@ -1102,14 +1047,14 @@
       root: app, cur: cur ? cur.id : '',
       list: (from || TRACKS()).map(t => {
         const c = countryOf(t), gt = window.GEO && GEO.tracks[t.id], pl = PL[t.id] || (gt ? [gt.lat0, gt.lon0] : null);
-        return { id: t.id, name: t.name, country: c, flag: flagUrl(c), img: trackImg(t), img2: RT[t.id] && RT[t.id].fly ? 'assets/maps/fly-' + t.id + '.webp' : '', km: t.km, alt: t.def.open && t.def.alt || null, corners: NC[t.id] != null ? NC[t.id] : null,
+        return { id: t.id, name: t.name, country: c, flag: flagUrl(c), img: trackImg(t), img2: RT[t.id] && RT[t.id].fly ? flyPic(t) : '', km: t.km, alt: t.def.open && t.def.alt || null, corners: NC[t.id] != null ? NC[t.id] : null,
           group: t.group, test: t.test, pending: t.pending, trial: mode === 'race' && way(t) === 'trial', open: !!t.def.open, ice: !!t.def.ice, lat: pl ? pl[0] : null, lon: pl ? pl[1] : null };   // (ice: a track on ice, the quick list's fourth category)
       }),
       shape: (id) => (D.shapes || {})[id] || null,
       heights: (id) => { const t = trackById(id); return t ? heightsOf(t) : null; },
       prog: (id) => { const t = trackById(id); return t && G.progress ? G.progress(t.def) : null; },
       pick: (id) => { izGo(id); },
-      race: (id) => { if (izGo(id)) act('race-single'); },   // (in the tap: the intro's sounds may start, warmFor)
+      race: (id) => { if (izGo(id)) act('race-single'); },
       buzz: () => { if (G.buzz) G.buzz(); },
       click: () => G.click(),
     };
@@ -1136,7 +1081,7 @@
     if (!inMode(t)) mode = MENU_MODE[G.modeOf(t.def)] || 'race';
     if (!inMode(t)) mode = MENU_MODE[t.modes[0]] || 'race';
     trackIdx = Math.max(0, TRACKS().indexOf(t)); select();
-    titleSub = null; sheet = null; screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render();
+    titleSub = null; sheet = null; screen = 'track'; cam = camOpen(); render();
     return true;
   }
   /* the Earth (js/menu-zemlja.js): the globe in the head opens it over the track step, with the quick list's tracks and cards (no WebGL for
@@ -1253,7 +1198,7 @@
   function stillOf(t) {
     const R = RT[t.id];
     if (cam === 1 && R) return mapLayers(t, R.top).bg;
-    if (cam === 2 && R && R.fly) return 'assets/maps/fly-' + t.id + '.webp';
+    if (cam === 2 && R && R.fly) return flyPic(t);
     if (cam === 3 && hasCorner(t)) return 'assets/maps/corner-' + t.id + '.webp';
     return trackImg(t);
   }
@@ -1264,9 +1209,9 @@
   function cardPic(u) {
     const R = RT[u.id], c = cam === 4 ? 1 : cam;
     if (c === 1 && R && R.top) return { cam: 1, pic: mapLayers(u, R.top).bg, html: miniMap(u, R) };
-    if (c === 2 && R && R.fly) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    if (c === 2 && R && R.fly) return { cam: 2, pic: flyPic(u), html: '' };
     if (c === 3 && hasCorner(u)) return { cam: 3, pic: 'assets/maps/corner-' + u.id + '.webp', html: '' };
-    if (R && R.fly && c !== 3) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    if (R && R.fly && c !== 3) return { cam: 2, pic: flyPic(u), html: '' };
     return { cam: 0, pic: trackImg(u), html: '', mdl: true };
   }
   function miniMap(u, R) {
@@ -1873,6 +1818,7 @@
       '<button class="tlink" data-act="dark-never">Don\'t show this again</button></div></div>';
   }
   // the race's other choices (the weather column's ··· button), in a sheet of their own
+  let chSide = 'run';   // (the police chase's side: the last one chosen)
   function optionsRows() {
     const t = curTrack() || TR[0], d = G.shown(t.def), S = G.S, su = G.setup(d.id), mode = way(t), circuit = !d.open && mode === 'race', pk = d.theme === 'pikes';
     const R = [
@@ -1880,6 +1826,7 @@
       ['season', 'Season', [['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']].filter(o => o[0] !== 'winter' || !nwT(t)), S.season === 'winter' && nwT(t) ? 'summer' : S.season, true],
       ['tod', 'Time of day', [['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], S.tod, true],
       ['length', 'Race length', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long'], ['endurance', 'Endurance']], S.length, circuit],
+      ['side', D.side.title, [['run', D.side.run], ['cop', D.side.cop]], chSide, mode === 'chase' && t.modes.includes('lov')],   // (the police chase: the getaway car, or the police after it)
       ['quali', 'Qualifying', [['1', 'On'], ['0', 'Off']], String(S.quali ? 1 : 0), circuit],
       ['fuel', 'Fuel', [['0', 'Off'], ['1', 'On']], String(S.fuel ? 1 : 0), circuit],
       ['cmp', 'Tyres', [['auto', 'Auto'], ['S', 'Soft'], ['M', 'Medium'], ['H', 'Hard']], S.cmp, circuit && !!d.pit],
@@ -2020,11 +1967,10 @@
 
   /* ---------------- rendering ---------------- */
   const VIEWS = { title: vTitle, track: vTrack };
-  let preT = 0;   // (the track shown: its land on the globe loaded after a moment)
   function render(keepScroll) {
     if (!app) return;
     const sc = $('.scroll', app), top = keepScroll && sc ? sc.scrollTop : 0, prev = [...app.querySelectorAll('#track-stage .dio')];   // (the stage's views: kept or faded over, stageViews)
-    for (const n of [...app.children]) if (!n.classList.contains('toast') && !n.classList.contains('intro') && !n.classList.contains('izb') && !n.classList.contains('zem') && !n.classList.contains('wxl')) n.remove();   // (the intro, if there is one, stays over everything; the quick list and the Earth over the screen; the weather's canvases: js/menu-vreme.js)
+    for (const n of [...app.children]) if (!n.classList.contains('toast') && !n.classList.contains('izb') && !n.classList.contains('zem') && !n.classList.contains('wxl')) n.remove();   // (the intro, if there is one, stays over everything; the quick list and the Earth over the screen; the weather's canvases: js/menu-vreme.js)
     rested = null;
     app.classList.toggle('on-title', screen === 'title');
     app.insertAdjacentHTML('afterbegin', VIEWS[screen]());
@@ -2032,12 +1978,6 @@
     if (keepScroll && shown === screen) $('.scr', app).classList.add('still');   // an update in place (a choice, a sheet): no slide-in again
     if (keepScroll) { const n = $('.scroll', app); if (n) n.scrollTop = top; }
     if (screen === 'title') { const pn = $('.title-panel', app); if (!titleSub) panelH = pn.offsetHeight; else if (panelH) pn.style.minHeight = panelH + 'px'; }   // (Single race and Career open in the same frame, as tall)
-    if (!$('.intro', app)) wx.detach();   // (the old rain: the intro's only)
-    if (screen === 'track' && shown !== 'track' && window.Journey) Journey.preload(G.S.lastTrack ? [G.S.lastTrack] : []);   // (the globe before a race: the Earth, and where it starts)
-    if (screen === 'track') {   // (and the track shown: its helicopter's flight; its land on the globe once it has been looked at a moment)
-      const tt = curTrack(); if (tt && RT[tt.id] && hasFlight(tt.id)) heliData(tt.id);
-      clearTimeout(preT); if (tt && window.Journey && RT[tt.id]) preT = setTimeout(() => { if (screen === 'track') Journey.preload([tt.id]); }, 1200);
-    }
     if (screen === 'track') ringFit();   // (on its side: the carousel's scale before anything measures the screen)
     fitWhere(); signOn(); flyLabels(); mapDots(); cornerOn(); fitMaps(); globe.on(); tlenOn(); graphOn(); carOn();
     const M = MV(), ts = M && screen === 'track' && $('#s-track', app);   // (the weather over the screen, after the car: its outline)
@@ -2050,470 +1990,15 @@
     const chip = $('.chips [aria-pressed="true"]', app); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
-  /* ---------------- a race: the intro before it ----------------
-     The intro (the Race intro setting: Full, Short or Off): on the stage where the track screen had its map or flyover, the globe from
-     the last race's map to this track (Full, unless it is the same track again), then the helicopter's flight over the whole run (heli-<id>.webm:
-     one shot, the places along it marked in 3D over the video), the country's own music under it all (and the helicopter's rotor under the
-     flight). Over the stage the track, its country and flag, the music switch and Skip; under it what the race is and the track's numbers,
-     its height along the run with the helicopter's point on it. The race is loaded under it (Menu -> bridge.launch): Skip, or the end of
-     the flight, is the start. A track without a flight goes straight on. */
-  let ixRaf = 0;
-  // the settings the intro reads, as the mockup's lists had them: 0 is the first choice (Sound/Music: On; Race intro: Full)
-  const setting = (id) => id === 'intro' ? (G.S.intro | 0) : id === 'music' ? (G.S.music ? 0 : 1) : id === 'sound' ? (G.S.sound ? 0 : 1) : 0;
-  const heliCache = {}, hasFlight = (id) => !!XI[id] && XI[id].flight !== false;   // (only a track with its intro data has a helicopter flight; one leaving the game before its release has flight: false)
-  const heliData = (id) => heliCache[id] || (heliCache[id] = fetch('assets/maps/heli-' + id + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j) delete heliCache[id]; return j; }));   // (a failure is not kept: the next intro asks again)
-  const MUSIC_DROP = 20.0, MUSIC_LEVEL = 4.5;   // (the music's drop is 20 s into its file; it falls where the helicopter levels out, 4.5 s into its video)
-  // where the track screen's stage is (the intro's video goes exactly there), or where it would be
-  function stageRect() {
-    const A = app.getBoundingClientRect(), s = $('#track-stage', app), r = s && s.getBoundingClientRect();
-    if (r && r.width > 100 && r.height > 100) return { x: r.left - A.left, y: r.top - A.top, w: r.width, h: r.height };
-    const h = Math.round(Math.min(330, Math.max(190, A.height * 0.36)));
-    return { x: 0, y: 104, w: A.width, h };
-  }
-  // where the track screen's card is (the intro's numbers go there, down to the foot of the screen), or under the stage
-  function cardRect(st) {
-    const A = app.getBoundingClientRect(), c = $('#s-track .trow', app), r = c && c.getBoundingClientRect();
-    const ok = r && r.width > 100 && (r.top - A.top > st.y + st.h - 24 || r.left - A.left >= st.x + st.w - 2);   // (under the stage (the room a little over its foot: --ov), or beside it where the screen is on its side)
-    return ok ? { x: r.left - A.left, y: r.top - A.top, w: r.width } : { x: 12, y: st.y + st.h + 16, w: A.width - 24 };
-  }
-  // the track's numbers: from the game's data (data.js) and its run (routes.js: the heights along it)
-  function specsOf(t) {
-    const R = RT[t.id], M = D.routeMaps[t.id] || {}, X = D.intro.specs, out = [];
-    const H = R ? R.prof.map(h => altOf(R, M, h)) : null, n = H ? H.length : 0;
-    const len = (km) => km.toFixed(2) + ' km';
-    if (t.group === 'circuit') out.push([X.lap, len(t.km)]); else out.push([X.length, len(t.km)]);
-    if (H && H[0] != null) {
-      const hi = Math.max(...H), lo = Math.min(...H), step = R.len / Math.max(1, n - 1), w = Math.max(1, Math.round(100 / step));
-      let grade = 0; for (let i = w; i < n; i++) grade = Math.max(grade, Math.abs(R.prof[i] - R.prof[i - w]) / (w * step) * 100);   // (the game's own heights over its own distances: a shortened road's real heights would steepen it)
-      if (R.open && M.alt) { out.push([X.start, num(M.alt[0]) + ' m']); out.push([X.finish, num(M.alt[1]) + ' m']); out.push([X.climb, '+' + num(Math.round(M.alt[1] - M.alt[0])) + ' m']); }
-      else { out.push([X.top, num(Math.round(hi)) + ' m']); out.push([X.rise, num(Math.round(hi - lo)) + ' m']); }
-      if (grade >= 2) out.push([X.grade, Math.round(grade) + ' %']);
-    }
-    out.push([X.corners, String(t.corners)]);
-    out.push([X.surface, M.surface || D.intro.surface]);
-    out.push([X.record, t.rec[1]]);
-    return out.slice(0, 8);
-  }
-  // the summit in the corner over the video: a road over a mountain (the race's top and its name), else a circuit's highest point
-  function summitOf(id) {
-    const t = trackById(id); if (!t) return null; const R = RT[id], M = D.routeMaps[id] || {}, nm = XI[id] && XI[id].summit;
-    const H = R ? R.prof.map(h => altOf(R, M, h)) : null, top = M.alt ? Math.max(M.alt[0], M.alt[1]) : H && H[0] != null ? Math.max(...H) : null;
-    if (top == null) return null;
-    return { b: (nm || (R && R.open && M.alt) ? D.intro.summit : D.intro.top) + ' ' + num(Math.round(top)) + ' m', s: nm || '' };   // (a road over a mountain: its summit, named or not)
-  }
-  // the height profile in the card: the run's real heights (their scale at the right, the kilometres under it), a line down from each
-  // place marked over the video, the helicopter's point. Returns { svg, at(f): the point a fraction f along the run }
-  function profileOf(t, W, Hh) {
-    const R = RT[t.id], M = D.routeMaps[t.id] || {}; if (!R || W < 120 || Hh < 40) return null;
-    const H = R.prof.map(h => altOf(R, M, h)); if (H[0] == null) return null;
-    const n = H.length, lo = Math.min(...H), hi = Math.max(...H), span = Math.max(hi - lo, t.group === 'circuit' ? 60 : 120), a = (lo + hi) / 2 - span / 2, b = a + span;
-    const PX = W - 54, PT = 8, PB = Hh - 17, x = (f) => f * PX, y = (h) => PB - (h - a) / (b - a) * (PB - PT), hAt = (f) => { const i = Math.min(n - 1, Math.max(0, f * (n - 1))), i0 = Math.min(n - 2, Math.floor(i)); return H[i0] + (H[i0 + 1] - H[i0]) * (i - i0); };
-    const line = H.map((h, i) => (i ? 'L' : 'M') + x(i / (n - 1)).toFixed(1) + ' ' + y(h).toFixed(1)).join('');
-    const km = R.len / 1000, stp = [0.5, 1, 2, 2.5, 5, 10, 20].find(v => km / v <= 4.6) || 20, ticks = [];
-    for (let d = 0; d <= km + 1e-6; d += stp) ticks.push(d);
-    const axis = ticks.map((d, i) => { const xx = x(d / km); return '<text class="km" x="' + xx.toFixed(1) + '" y="' + (Hh - 3) + '" text-anchor="' + (i ? 'middle' : 'start') + '">' + (Math.round(d * 10) / 10) + (i === ticks.length - 1 ? ' km' : '') + '</text><path class="kt" d="M' + xx.toFixed(1) + ' ' + PB + 'v3"/>'; }).join('');
-    const marks = ((XI[t.id] && XI[t.id].marks) || []).map(m => { const f = Math.min(1, Math.max(0, m[2] / R.len)), xx = x(f), yy = y(hAt(f)); return '<g class="lm" data-n="' + esc(m[0]) + '"><path d="M' + xx.toFixed(1) + ' ' + PB + 'V' + (yy + 2.5).toFixed(1) + '"/><circle cx="' + xx.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="2.6"/></g>'; }).join('');
-    const near = y(lo) - y(hi) < 13, yl = (h, cls) => '<path class="gl" d="M0 ' + y(h).toFixed(1) + 'H' + PX + '"/><text class="' + cls + '" x="' + (W - 2) + '" y="' + (y(h) + (!near ? 3.4 : cls === 'hi' ? -2.5 : 9.5)).toFixed(1) + '" text-anchor="end">' + num(Math.round(h)) + ' m</text>';   // (the two heights close: one over its line, one under)
-    const svg = '<svg class="ix-prof" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><defs><linearGradient id="ixpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23a" stop-opacity=".34"/><stop offset="1" stop-color="#ffd23a" stop-opacity="0"/></linearGradient></defs>' +
-      yl(hi, 'hi') + (hi - lo > 1 ? yl(lo, 'lo') : '') + '<path class="ar" d="' + line + 'L' + PX + ' ' + PB + 'L0 ' + PB + 'z" fill="url(#ixpg)"/><path class="base" d="M0 ' + PB + 'H' + PX + '"/>' + axis +
-      '<clipPath id="ixpc"><rect class="clip" x="-4" y="-10" width="0" height="' + (Hh + 20) + '"/></clipPath><path class="ln" d="' + line + '"/><path class="done" d="' + line + '" clip-path="url(#ixpc)"/>' + marks +
-      '<g class="pt" transform="translate(0 ' + y(H[0]).toFixed(1) + ')"><circle r="7.5" class="halo"/><circle r="3.8"/></g></svg>';
-    return { svg, at: (f) => [x(f), y(hAt(f))] };
-  }
-  // the track's outline in the card: the route as on its map (its shape and turn), its start and finish, the places marked over the
-  // video, the helicopter's point going round. Returns { svg, at(f) }
-  function layoutOf(t, W, Hh) {
-    const R = RT[t.id], T = R && R.top; if (!T || W < 120 || Hh < 70) return null;
-    const P = T.route; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    const pad = 16, sc = Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (Hh - 2 * pad - 12) / Math.max(1, y1 - y0)), ox = (W - (x1 - x0) * sc) / 2, oy = (Hh - (y1 - y0) * sc) / 2 + 6;
-    const Q = P.map(p => [ox + (p[0] - x0) * sc, oy + (p[1] - y0) * sc]), cum = [0]; for (let i = 1; i < Q.length; i++) cum.push(cum[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
-    const L = cum[cum.length - 1] || 1, at = (f) => { const d = Math.min(1, Math.max(0, f)) * L; let i = 1; while (i < Q.length - 1 && cum[i] < d) i++; const u = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [Q[i - 1][0] + (Q[i][0] - Q[i - 1][0]) * u, Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * u]; };
-    const d = pathD(Q.map(q => [q[0].toFixed(1), q[1].toFixed(1)])), flag = (q, fin) => '<g class="mk" transform="translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ') scale(.5)"><circle r="6"/>' + flagSvg(fin) + '</g>';
-    const marks = ((XI[t.id] && XI[t.id].marks) || []).map(m => { const q = at(m[2] / R.len); return '<circle class="lm" data-n="' + esc(m[0]) + '" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.2"/>'; }).join('');
-    const svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '" aria-hidden="true"><path class="o" d="' + d + '"/><path class="b" d="' + d + '"/><path class="done" d="' + d + '" pathLength="1" stroke-dasharray="0 1"/>' + marks +
-      (R.open ? flag(Q[0], false) + flag(Q[Q.length - 1], true) : flag(Q[0], true)) + '<g class="pt" transform="translate(' + Q[0][0].toFixed(1) + ' ' + Q[0][1].toFixed(1) + ')"><circle r="8" class="halo"/><circle r="4"/></g></svg>';
-    return { svg, at };
-  }
   const countryOf = (t) => t.country || (window.GEO && GEO.tracks[t.id] ? GEO.tracks[t.id].names.country : '');
-  // the country's flag over the intro and the weekend (assets/flags, in its own proportions); a track in another country has none
-  const flagSvgOf = (c) => { const f = flagUrl(c); return f ? '<img class="ix-flag" src="' + f + '" alt="Flag of ' + esc(c) + '">' : ''; };
-  const SPK = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="#fff"/>' + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>') + '</svg>';
-  // the last race's map, as the menu's map shows it on a stage of this size (the globe's first picture): its route, its flags
-  function introMap(id) {
-    const t = trackById(id), R = RT[id], M = D.routeMaps[id] || {}; if (!t || !R || !R.top) return '';
-    const T = R.top, rally = t.group === 'rally';
-    return '<div class="ixmap topmap' + (rally ? ' rally' : '') + '" data-map="' + id + '"><svg class="mapsvg" viewBox="0 0 ' + T.W + ' ' + T.H + '" preserveAspectRatio="xMidYMid slice">' +
-      '<image href="assets/maps/top-' + id + '.webp" width="' + T.W + '" height="' + T.H + '"/>' +
-      '<path class="rt-o" d="' + pathD(T.route) + '"/><path class="rt" d="' + pathD(T.route) + '"/>' + (rally ? '<path class="rt-c" d="' + pathD(T.route) + '"/>' : '') + marks(R, M, T.route, rally) + '</svg></div>';
-  }
-  // fitted as fitMaps does (the route as big as fits, the flags their own size); returns the stage's view of it: its middle and height in
-  // the map's pixels
-  function fitIntroMap(box) {
-    const T = RT[box.dataset.map].top, svg = $('svg', box), W = box.clientWidth, H = box.clientHeight;
-    if (!T.bb) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of T.route) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } T.bb = [x0, y0, x1, y1]; }
-    const [x0, y0, x1, y1] = T.bb, cover = Math.max(W / T.W, H / T.H), fit = Math.min((W - 40) / (x1 - x0), (H - 70) / (y1 - y0)), s = Math.max(cover, Math.min(fit, 0.72)), k = 0.5 / s;
-    const vw = W / s, vh = H / s, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 10 / s;
-    const vx = Math.min(Math.max(0, cx - vw / 2), Math.max(0, T.W - vw)), vy = Math.min(Math.max(0, cy - vh / 2), Math.max(0, T.H - vh));
-    svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1)); svg.style.setProperty('--k', k.toFixed(3));
-    for (const g of svg.querySelectorAll('.mk')) { if (!g.dataset.at) g.dataset.at = g.getAttribute('transform'); g.setAttribute('transform', g.dataset.at + ' scale(' + k.toFixed(3) + ')'); }
-    return { cx: vx + vw / 2, cy: vy + vh / 2, vh };
-  }
-  // a pixel of a track's map on the Earth (intro_data.py fitted the map's pixels to the world's metres; GEO places the world)
-  function mapLL(id, px, py) {
-    const f = XI[id] && XI[id].top && XI[id].top.fit, G = window.GEO && GEO.tracks[id]; if (!f || !G || !window.Journey) return null;
-    const [A, B, tx, ty] = f, q = A * A + B * B, dx = px - tx, dy = py - ty, x = (A * dx + B * dy) / q, z = (-B * dx + A * dy) / q;
-    return Journey.gameLL(G, x, z);
-  }
-  function mapStart(id, view) {   // the globe's first view: the stage's map from straight above (its middle, its up, its height in km)
-    const f = XI[id].top.fit, G = GEO.tracks[id], [A, B] = f, q = A * A + B * B, c = mapLL(id, view.cx, view.cy); if (!c) return null;
-    const dx = -B / q, dz = -A / q, r = G.rot * Math.PI / 180, east = dx * Math.cos(r) + dz * Math.sin(r), north = dx * Math.sin(r) - dz * Math.cos(r);
-    return { lat: c.lat, lon: c.lon, h: ((G.start[2] + G.finish[2]) / 2) / 1000, heading: Math.atan2(east, north) * 180 / Math.PI, extent: view.vh / Math.sqrt(q) / 1000 };
-  }
-  // the places over the video: each frame, the helicopter's camera (its bank too) as the video's, then the video as it covers the stage
-  const pinCam = window.THREE ? new THREE.PerspectiveCamera(50, 1.5, 5, 1e6) : null, pv3 = window.THREE ? new THREE.Vector3() : null;
-  function heliCamAt(Hd, k) {
-    const c = Hd.cam[Math.max(0, Math.min(Hd.cam.length - 1, k))], P = new THREE.Vector3(c[0], c[1], c[2]), T = new THREE.Vector3(c[3], c[4], c[5]);
-    const f = T.clone().sub(P).normalize(), r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f), ph = c[6] || 0;
-    pinCam.fov = Hd.fov || 50; pinCam.aspect = Hd.W / Hd.H; pinCam.position.copy(P); pinCam.up.copy(u.multiplyScalar(Math.cos(ph)).addScaledVector(r, Math.sin(ph))); pinCam.lookAt(T);
-    pinCam.updateProjectionMatrix(); pinCam.updateMatrixWorld(); pinCam.matrixWorldInverse.copy(pinCam.matrixWorld).invert();
-    return P.distanceTo(T);
-  }
-  /* ---------------- a circuit race: the race weekend, the intro before it ----------------
-     In Circuit race on a circuit the intro is the weekend's calendar (Race intro Off: none, straight on): the track from afar behind it
-     (the first frame of its helicopter's flight, coming slowly closer, the start · finish marked on it; a track without a flight: its model),
-     Saturday's qualifying and Sunday's race on two pages, each with that day's weather (the race's own, wet or dry; the rest a picture of
-     the day: the game drives no temperature or wind). Qualifying is off until it is switched on on Saturday's page (the game's setting
-     S.quali: remembered): off, Race! starts the race from the back of the grid; on, the qualifying lap comes first. The track is loaded under
-     it (Menu -> bridge.launch): the choice is the start; Back goes back to the track screen. */
-  const weekendOn = (t, m) => m === 'race' && setting('intro') !== 2 && G.qualiCan(t.def);
-  const WK_TIME = { dawn: '07:00', day: '14:00', dusk: '19:30', night: '22:00' };
-  const wkMin = (sec) => sec >= 5400 ? '~' + Math.round(sec / 3600) + ' h' : '~' + Math.max(1, Math.round(sec / 60)) + ' min';
-  // the two days' weather, [Saturday, Sunday], each { k: the sky (D.weekend.sky), t: °C, wind: km/h }: wet, both wet (qualifying is driven
-  // in the race's weather); dry, one sunny and one mostly sunny (clear at night), a few degrees apart; the same each time for a track.
-  // Changing: Sunday changeable, Saturday as the race starts (wet: the rain stops during it; G.rollWet)
-  function weekendSky(t, wet) {
-    const S = G.S, h = [...t.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), sat = h % 2;
-    const t0 = ({ summer: 23, autumn: 13, winter: 2 }[S.season] ?? 20) + ({ dawn: -6, dusk: -3, night: -7 }[S.tod] || 0) + (h >>> 3) % 5 - 2, dT = 2 + (h >>> 9) % 4;
-    const day = (i, k, dt) => ({ k, t: Math.round(t0 + dt), wind: 3 + (h >>> (5 + i * 4)) % 12 });
-    const fine = S.tod === 'night' ? ['clear', 'clear'] : sat ? ['sun', 'part'] : ['part', 'sun'];
-    if (S.weather === 'change') return [wet ? day(0, 'rain', -3) : day(0, fine[0], sat ? -dT : 0), day(1, 'change', wet ? -4 : sat ? 0 : -dT)];
-    if (wet) { const k = S.weather === 'storm' ? 'storm' : 'rain'; return [day(0, k, -3), day(1, k, -4)]; }
-    return [day(0, fine[0], sat ? -dT : 0), day(1, fine[1], sat ? 0 : -dT)];
-  }
-  // a day's weather drawn for the page (the paper is light: the sun gold, a cloud white, rain under a dark one)
-  function skyIcon(k, w) {
-    const sun = (tr) => '<g' + (tr ? ' transform="' + tr + '"' : '') + '><circle cx="12" cy="12" r="5" fill="#f0a020"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="#f0a020" stroke-width="2" stroke-linecap="round"/></g>';
-    const cloud = (f, c) => '<path d="M11 21.5a3.6 3.6 0 0 1 .5-7.2 4.6 4.6 0 0 1 8.7 1.2 3 3 0 0 1-.3 6z" fill="' + f + '" stroke="' + c + '" stroke-width="1.1"/>';
-    const rain = '<path d="M6.5 15a4.5 4.5 0 0 1 .7-8.9A6 6 0 0 1 18.4 8 3.6 3.6 0 0 1 18 15z" fill="#3d4757"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#1f78b4" stroke-width="2" stroke-linecap="round"/>';
-    const g = k === 'sun' ? sun() : k === 'part' ? sun('translate(-2 -2.5)') + cloud('#fff', '#9aa6b8') : k === 'clear' ? '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.2A7 7 0 0 1 15.5 3.5z" fill="#d9b23c"/>'
-      : k === 'change' ? sun('translate(-2 -2.5)') + cloud('#e9edf3', '#7d8798') + '<path d="M13.2 22.8l-.7 1.5M16.7 22.8l-.7 1.5" stroke="#1f78b4" stroke-width="1.6" stroke-linecap="round"/>'
-      : rain + (k === 'storm' ? '<path d="M12.6 13l-2.2 4.2h2.6l-1.6 4.3" fill="none" stroke="#ffc629" stroke-width="1.7" stroke-linejoin="round"/>' : '');
-    return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" style="overflow:visible" aria-hidden="true">' + g + '</svg>';
-  }
-  const WK_WATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8" fill="none" stroke="#ffc629" stroke-width="2"/><path d="M12 14V9.4M9.4 2.6h5.2M12 2.6v3.2M18.6 6.4l1.6-1.6" stroke="#ffc629" stroke-width="2" stroke-linecap="round"/></svg>';
-  // the frame of the race weekend and of the police chase's side: the track from afar behind (the first frame of its helicopter's flight, the
-  // start · finish marked on it; else its model), the head (Back, the track's name), over it `inner` (the panel at the foot upright, at the
-  // right on its side; the picture in the room it leaves). The track is loaded under it; close() takes it away
-  function wkShell(t, wet, cls, label, inner) {
-    const fly = !!RT[t.id] && hasFlight(t.id), country = countryOf(t);
-    const el = document.createElement('div'); el.className = 'intro wk' + cls + (fly ? '' : ' model'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label);
-    el.innerHTML = '<div class="wk-bg" aria-hidden="true"><div class="wk-pic"><img src="' + (fly ? 'assets/maps/heli-' + t.id + '.webp' : trackImg(t, wet)) + '" alt=""><div class="wk-pin"></div></div></div>' +
-      '<div class="wk-head"><button class="sq" data-wk="back" aria-label="' + esc(D.weekend.back) + '">' + I.back + '</button><div class="ix-name">' + flagSvgOf(country) + '<h2>' + esc(t.name) + (country ? '<small>' + esc(country) + '</small>' : '') + '</h2></div></div>' + inner;
-    app.appendChild(el);
-    // the picture in the room the panel leaves (above it upright, left of it on its side): the helicopter's frame covers it, a model fits in it
-    const pic = $('.wk-pic', el);
-    const fit = () => {
-      if (!el.isConnected) { removeEventListener('resize', fit); return; }
-      const A = app.getBoundingClientRect(), P = $('.wk-pnl', el).getBoundingClientRect(), side = A.width > A.height;
-      const w = side ? Math.max(120, P.left - A.left) : A.width, h = side ? A.height : Math.max(120, P.top - A.top + 24);
-      const pw = fly ? Math.max(w, h * 1.5) : w, ph = fly ? pw / 1.5 : h;
-      el.style.setProperty('--wk-y', Math.round(P.top - A.top) + 'px'); el.style.setProperty('--wk-x', Math.round(P.left - A.left) + 'px');   // (where the panel begins: the picture darkens into it)
-      Object.assign(pic.style, { left: (w / 2 - pw / 2).toFixed(1) + 'px', top: (h / 2 - ph / 2 + (side || !fly ? 0 : 10)).toFixed(1) + 'px', width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
-    };
-    fit(); addEventListener('resize', fit);
-    // the start · finish on the helicopter's first frame (its camera from the flight's data, as the intro marks its places)
-    if (fly && pinCam) heliData(t.id).then((H) => {
-      const m = H && H.marks && H.marks.find(x => /^start/i.test(x[0])); if (!m || !el.isConnected) return;
-      heliCamAt(H, 0); pv3.set(m[2], m[3], m[4]).project(pinCam);
-      if (pv3.z > 1 || Math.abs(pv3.x) > 0.95 || Math.abs(pv3.y) > 0.9) return;
-      const pin = $('.wk-pin', el); pin.style.left = ((pv3.x + 1) / 2 * 100).toFixed(2) + '%'; pin.style.top = ((1 - pv3.y) / 2 * 100).toFixed(2) + '%';
-      pin.innerHTML = '<span><b>' + esc(m[0].toUpperCase()) + '</b></span><i></i>'; pin.classList.add('on');
-    });
-    return { el, close() { removeEventListener('resize', fit); el.remove(); } };
-  }
-  function weekend(R, go) {
-    const t = R.track, X = D.weekend, W = G.weekend(t.def), sky = weekendSky(t, R.wet), S = G.S;
-    const time = WK_TIME[S.tod] || '14:00', n = W.cars;
-    const page = (k, d) => {
-      const q = k === 'q';
-      return '<div class="wk-pg wk-' + k + '"><div class="wk-hd">' + esc((q ? X.sat : X.sun).toUpperCase()) + '</div>' +
-        '<div class="wk-dw"><div class="wk-row">' + skyIcon(d.k, 52) + '<span class="wk-tmp">' + d.t + '<sup>°</sup></span></div><span class="wk-wd"><em>' + esc(X.sky[d.k]) + '</em> · ' + d.wind + ' km/h</span></div>' +
-        '<div class="wk-ses"><b class="wk-t">' + time + '</b><span class="wk-line"><span class="wk-sname">' + esc(q ? X.quali : X.race) + '</span> <span class="wk-sdet">' + wkMin(q ? W.quali : W.race) + '</span></span></div>' +
-        (q ? '<div class="wk-ft"><button class="wk-sw" data-wk="q" role="switch" aria-checked="' + !!S.quali + '" aria-label="' + esc(X.switch) + '"><i></i></button></div><span class="wk-stamp" data-off>' + esc(X.skipped.toUpperCase()) + '</span>'
-          : '<div class="wk-ft"><span class="wk-gl">' + esc(X.grid.toUpperCase()) + '</span><span class="wk-pos" data-off>P' + n + '<u>/' + n + '</u></span><span class="wk-pos" data-on>P1–' + n + '</span></div>') + '</div>';
-    };
-    const sun = sky[1], wet = (R.wet && sun.k !== 'change') || sun.k === 'storm';   // (Changing: its own sky, may change, wet at the start or not)
-    const { el, close } = wkShell(t, R.wet, S.quali ? ' on' : '', X.kick, '<span class="wk-wx' + (wet ? ' wet' : '') + '">' + (wet ? I.rain : skyIcon(sun.k === 'change' ? 'part' : sun.k, 20)) + esc(X.sky[sun.k].toUpperCase()) + '<small>· ' + esc(wet ? X.track.wet : sun.k === 'change' ? X.track.change : X.track.dry) + '</small></span>' +
-      '<div class="wk-pnl"><div class="wk-ttl"><p class="wk-kick">' + esc(X.kick) + '</p><h1>' + esc(X.title) + '</h1><p class="wk-what"><b>' + esc(X.mode) + '</b> · ' + esc(G.car().name) + ' · ' + laps(W.laps) + ' · ' + n + ' cars</p></div>' +
-        '<div class="wk-cal">' + page('q', sky[0]) + page('r', sky[1]) + '</div>' +
-        '<p class="wk-note" data-off>' + WK_WATCH + esc(X.hint) + '</p><p class="wk-note" data-on>' + esc(X.onNote) + '</p>' +
-        '<button class="go wk-go" data-wk="go" data-off>' + esc(X.go) + '<small>' + esc(X.goSub.toUpperCase()) + '</small></button><button class="go gold wk-go" data-wk="go" data-on>' + esc(X.goQ) + '<small>' + esc(X.goQSub.toUpperCase()) + '</small></button></div>');
-    const ctl = el.__wk = {
-      back() { close(); render(); },
-      go() { close(); go(); },
-      quali() {
-        const on = !G.S.quali; G.setOption('quali', on ? 1 : 0);
-        el.classList.toggle('on', on); $('.wk-sw', el).setAttribute('aria-checked', String(on));
-      },
-    };
-    el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-wk]'); if (!b) return;
-      G.click(); ({ back: ctl.back, go: ctl.go, q: ctl.quali })[b.dataset.wk]();
-    });
-  }
-  /* the police chase's side before the race (the user, 16. 11. 2026): the race weekend's frame, its two pages the sides, the one chosen
-     upright and framed red, the other turned aside and grey; a tap on a page (the pad's LB and RB) chooses it, remembered for the next time.
-     The getaway: the game's police mode (the police chase the player); the police: the game's pursuit (js/zabava/lov.js, the player's patrol
-     car chases a getaway car). Race! goes on to the intro as ever; Back to the track screen */
-  const SIDE_IC = {
-    run: '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M7 31l4-10.5h22l5 10.5v6h-4.5v-3h-22v3H7z" fill="#d81f2a"/><path d="M13.4 22.6h17.8l2.6 6.2H11z" fill="#1b2230"/><circle cx="13.5" cy="33" r="2.6" fill="#1b2230"/><circle cx="30.5" cy="33" r="2.6" fill="#1b2230"/><path d="M2 24h4M1 29h4M3 34h3" stroke="#6b7384" stroke-width="2.4" stroke-linecap="round"/></svg>',
-    cop: '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M7 31l4-10.5h26l4 10.5v6h-4.5v-3h-25v3H7z" fill="#1f4fa8"/><path d="M13.4 22.6h21.2l2.4 6.2H11z" fill="#1b2230"/><circle cx="14" cy="33" r="2.6" fill="#1b2230"/><circle cx="34" cy="33" r="2.6" fill="#1b2230"/><path d="M18 17h5.5v3.5H18z" fill="#d81f2a"/><path d="M24.5 17H30v3.5h-5.5z" fill="#3fa0ff"/></svg>',
-  };
-  let chSide = 'run';   // (the side chosen last, for the next time)
-  function chaseSide(R, go) {
-    const t = R.track, X = D.side, can = t.modes.includes('lov'), K = ['cop', 'run'];
-    if (!can) chSide = 'run';
-    const page = (k) => '<div class="wk-pg sd-' + k + '" data-wk="side" data-s="' + k + '" role="button" tabindex="0"' + (k === 'cop' && !can ? ' aria-disabled="true"' : '') + '><div class="wk-hd">' + esc(X[k].name.toUpperCase()) + '</div>' +
-      '<div class="wk-dw">' + SIDE_IC[k] + '</div><div class="wk-ses"><span class="wk-line"><span class="wk-sname">' + esc(X[k].role) + '</span></span><span class="wk-sdet">' + esc(X[k].what) + '</span></div>' +
-      '<div class="wk-ft"><span class="wk-gl">' + esc(X[k].goal.toUpperCase()) + '</span></div></div>';
-    const { el, close } = wkShell(t, R.wet, ' sd', X.title,
-      '<div class="wk-pnl"><div class="wk-ttl"><p class="wk-kick">' + esc(X.kick) + '</p><h1>' + esc(X.title) + '</h1><p class="wk-what"><b class="sd-name"></b> · ' + esc(G.car().name) + '</p></div>' +
-        '<div class="wk-cal">' + K.map(page).join('') + '</div><p class="wk-note">' + esc(X.hint) + '</p>' +
-        '<button class="go wk-go" data-wk="go">' + esc(X.go) + '<small class="sd-sub"></small></button></div>');
-    // the side shown: its page upright and framed (as Sunday's), the other turned aside and grey (as Saturday's when qualifying is off)
-    const show = () => {
-      for (const k of K) { const p = $('.sd-' + k, el); p.classList.toggle('wk-r', k === chSide); p.classList.toggle('wk-q', k !== chSide); p.setAttribute('aria-pressed', k === chSide); }
-      $('.sd-name', el).textContent = X[chSide].name; $('.sd-sub', el).textContent = X[chSide].goSub.toUpperCase();
-    };
-    show();
-    const ctl = el.__wk = {
-      back() { close(); render(); },
-      // (the police: the same track in the pursuit; the track is the one loaded, the mode is read at the start)
-      go() { close(); if (chSide === 'cop') G.select(t.id, 'lov'); go(); },
-      side(k) { k = k || (chSide === 'cop' ? 'run' : 'cop'); if (k === 'cop' && !can) return; chSide = k; show(); },
-    };
-    el.addEventListener('click', (e) => { const b = e.target.closest('[data-wk]'); if (!b) return; G.click(); ctl[b.dataset.wk](b.dataset.s); });
-    el.addEventListener('keydown', (e) => { const b = e.target.closest('[data-wk="side"]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ctl.side(b.dataset.s); } });
-  }
-  function beforeRace(R, go) {
-    cancelAnimationFrame(ixRaf); ixStop();
-    const t = R.track, under = $('#track-stage .dio.fly video', app); if (under) { under.pause(); under.__stop = 1; } cancelAnimationFrame(flyRaf); cancelAnimationFrame(mapRaf); cancelAnimationFrame(graphRaf);
+  // a race starts (its track is loaded): the menu's moving things rest, nothing stands between the loading and the start's lights
+  function restForRace() {
+    const under = $('#track-stage .dio.fly video', app); if (under) { under.pause(); under.__stop = 1; }
+    cancelAnimationFrame(flyRaf); cancelAnimationFrame(mapRaf); cancelAnimationFrame(graphRaf);
     if (window.MenuCar) MenuCar.rest();   // (the car's canvas: its buffers freed for the race)
     shown = '';   // (after the race the screen it was started from is entered afresh: its weather as it is, not faded in again)
-    const off = setting('intro') === 2, rect = stageRect();
-    wx.detach(); if (MV()) MV().off();
-    if (R.kind === 'single' && weekendOn(t, R.mode)) { weekend(R, go); return; }   // (Circuit race: the race weekend's calendar is the intro)
-    if (R.kind === 'single' && R.mode === 'chase' && !R.side) { chaseSide(R, () => beforeRace(Object.assign({}, R, { side: 'run' }), go)); return; }   // (Police chase: the side first)
-    const el = document.createElement('div'); el.className = 'intro ix2'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Before the race');
-    app.appendChild(el);
-    const finishIntro = (e) => { if (e.isConnected) e.remove(); go(); };   // (the race is loaded: on to its start lights)
-    if (off || !RT[t.id] || !hasFlight(t.id)) { finishIntro(el); return; }   // (Off, or a track without a flight: the lights at once)
-    // Full: the globe from the last race (not the same track again: the short one then), with WebGL, for someone who did not ask for less motion
-    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, from = G.S.lastTrack && G.S.lastTrack !== t.id && XI[G.S.lastTrack] && XI[G.S.lastTrack].top && window.GEO && GEO.tracks[G.S.lastTrack] && trackById(G.S.lastTrack) ? G.S.lastTrack : null;   // (a last race geo.js has not, no place nor land of it: the globe from space, as without one)
-    const globe = setting('intro') === 0 && G.S.lastTrack !== t.id && !calm && window.Journey && window.GEO && GEO.tracks[t.id] && Journey.supported();
-    const country = countryOf(t), car = G.car();
-    const what = [modeOf(R.mode).name, car && car.name, R.mode === 'race' && !t.def.open ? laps(t.laps) : null, G.S.weather === 'change' && !R.trial ? 'Changing' : R.wet ? 'Rain' : 'Dry'].filter(Boolean).join(' · ');
-    // (on its side: the title and the buttons over the card, the stage the whole height at the left; upright with the stage from the screen's
-    // top, as the track step has it: the title and the buttons over the picture's top, as the race weekend's head)
-    const cr = cardRect(rect), side = cr.x >= rect.x + rect.w - 2, over = !side && rect.y < 60;
-    el.innerHTML = '<div class="ix-head2' + (over ? ' over' : '') + '" style="' + (side ? 'left:' + Math.round(cr.x) + 'px;height:' + Math.round(cr.y) + 'px' : over ? '' : 'height:' + Math.round(rect.y) + 'px') + '"><div class="ix-name">' + flagSvgOf(country) + '<h2>' + esc(t.name) + (country ? '<small>' + esc(country) + '</small>' : '') + '</h2></div>' +
-      '<div class="ix-ctl"><button class="ix-mus" data-ix="music" aria-pressed="' + (setting('music') === 0) + '" aria-label="' + esc(D.intro.music) + '">' + SPK(setting('music') === 0) + '</button><button class="ix-skip" data-ix="skip">' + esc(D.intro.skip) + I.chev + '</button></div></div>' +
-      '<div class="ix-v ix-stage' + (globe ? ' jon' : '') + (over ? ' hd' : '') + '" style="left:' + rect.x + 'px;top:' + rect.y + 'px;width:' + rect.w + 'px;height:' + rect.h + 'px">' +
-        '<video muted playsinline preload="auto" poster="assets/maps/heli-' + t.id + '.webp" src="' + vidSrc('heli-' + t.id + '.webm') + '"></video>' + (globe && from ? introMap(from) : '') +
-        '<div class="ix-pins" aria-hidden="true"></div><div class="ix-summit" aria-live="polite"><b></b><small></small></div></div>' +
-      '<div class="card ix-card" style="left:' + cr.x + 'px;top:' + cr.y + 'px;width:' + cr.w + 'px"><p class="ix-what">' + esc(what.toUpperCase()) + '</p><div class="ix-specs">' + specsOf(t).map(s => '<div><small>' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b></div>').join('') + '</div>' +
-        '<div class="ix-lay"></div><div class="ix-pwrap"></div></div>';
-    const v = $('video', el), box = $('.ix-stage', el), pins = $('.ix-pins', el), sumEl = $('.ix-summit', el), mapEl = $('.ixmap', el);
-    // the outline and the profile in what room the card has: the outline as tall as its shape needs, the profile the rest (84 to 140 px);
-    // no outline in a small card (the profile takes its room)
-    const lay = $('.ix-lay', el), pw = $('.ix-pwrap', el), cw = pw.clientWidth, room = lay.clientHeight + pw.clientHeight, T0 = RT[t.id] && RT[t.id].top;
-    let nat = 0; if (T0) { let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const p of T0.route) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } nat = (y1 - y0) * (cw - 32) / Math.max(1, x1 - x0) + 44; }
-    const big = room >= 200 && T0, ph = big ? Math.max(84, Math.min(140, room - Math.max(96, nat))) : Math.max(56, Math.min(180, room));
-    const LO = big ? layoutOf(t, cw, room - ph) : null, PR = profileOf(t, cw, ph);
-    if (LO) lay.innerHTML = LO.svg; else lay.remove();
-    if (PR) pw.innerHTML = PR.svg; else pw.remove();
-    const prof = $('.ix-prof', el), laySvg = LO && $('svg', lay), view0 = globe && from && mapEl ? fitIntroMap(mapEl) : null;   // (the last race's map fitted at once)
-    const showSummit = (which) => {   // (the last race's summit while close over its map, this one's once close over this track)
-      const s = which ? summitOf(which === 'from' ? from : t.id) : null;
-      if (!s) { sumEl.classList.remove('on'); return; }
-      $('b', sumEl).textContent = s.b; $('small', sumEl).textContent = s.s; sumEl.classList.add('on');
-    };
-    // the music: the country's own, its drop where the helicopter levels out; the rotor under the flight (the Sound and Music settings)
-    const sound = setting('sound') === 0, mus = XI[t.id] && XI[t.id].music;
-    const A = sound && mus ? voice('assets/music/' + mus + '.mp3') : null, Rt = sound ? voice('assets/music/rotor.mp3', true) : null;
-    for (const k in pool) { pool[k].free(); delete pool[k]; }   // (made in a tap for an intro that did not use them: let go too)
-    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
-    for (const o of [A, Rt]) if (o) { const p = o.a.play(); if (p && p.then) p.then(() => { if (!o.a.__go) o.a.pause(); }).catch(() => {}); }   // (unlocked silent in the tap itself: later they may start on their own)
-    { const p = v.play(); if (p && p.then) p.then(() => { if (!shots) v.pause(); }).catch(() => {}); }   // (the video too: some browsers start one later only so)
-    const vol = { m: 0, r: 0, mt: 0, rt: 0 }, musicOn = () => setting('music') === 0;
-    let mAt = -1;   // (when the music is to start, on the page's clock, and from where in its file)
-    const startMusic = (fileT) => { if (!A) return; A.a.__go = true; try { A.a.currentTime = Math.max(0, fileT); } catch (_) { /* not loaded yet */ } const p = A.a.play(); if (p && p.catch) p.catch(() => {}); vol.mt = musicOn() ? 0.9 : 0; };
-    let shots = false, done = false, J = null, Hd = null, pinsOn = !globe, globeRan = false, vErr = false;   // (the places over the video: once the globe has handed over)
-    const quit = () => { done = true; cancelAnimationFrame(ixRaf); v.pause(); if (J) J.skip(); wx.detach(); };
-    const end = (skip) => {
-      if (done) return; quit();
-      ixFade(A, skip ? 0.5 : 2.4); ixFade(Rt, skip ? 0.3 : 0.8);   // (at the end the music's last chord rings into the start)
-      finishIntro(el);
-    };
-    const startShots = () => {   // the helicopter's video from its first frame (the globe hands over to it), the rain on it on a wet day
-      if (done || shots) return; shots = true; box.classList.remove('jon');
-      if (vErr) { end(true); return; }   // (no video: straight to the start, after the globe)
-      if (R.wet) wx.attach(box, 'rain', true);
-      try { v.currentTime = 0; } catch (_) { /* not loaded yet: it starts at 0 anyway */ }
-      const pr = v.play(); if (pr && pr.catch) pr.catch((e) => { if (!done && e && e.name === 'NotAllowedError') end(true); });   // (a browser that will not play it: on to the start)
-      if (Rt) { Rt.a.__go = true; const p = Rt.a.play(); if (p && p.catch) p.catch(() => {}); vol.rt = musicOn() ? 0.22 : 0; }
-      if (!globeRan && A) startMusic(MUSIC_DROP - MUSIC_LEVEL);   // (the short intro, or no globe after all: the music from 4.5 s before its drop)
-      if (!globeRan) showSummit('to');
-    };
-    v.addEventListener('ended', () => end(false));
-    v.addEventListener('error', () => { vErr = true; if (!globe || shots) end(true); });   // (the full intro: its globe first, then the start)
-    // (the video waiting for its data: the music waits with it, then goes on with it)
-    v.addEventListener('waiting', () => { if (shots && A && A.a.__go && !A.a.paused) { A.a.pause(); A.a.__wait = true; } });
-    v.addEventListener('playing', () => { if (A && A.a.__wait && !done) { A.a.__wait = false; try { A.a.currentTime = v.currentTime + MUSIC_DROP - MUSIC_LEVEL; } catch (_) { /* not ready */ } const p = A.a.play(); if (p && p.catch) p.catch(() => {}); } });
-    el.addEventListener('click', (e) => {
-      if (e.target.closest('[data-ix="skip"]')) end(true);
-      const mb = e.target.closest('[data-ix="music"]');
-      if (mb) { const on = !musicOn(); G.setOption('music', on ? 1 : 0); mb.setAttribute('aria-pressed', String(on)); mb.innerHTML = SPK(on); vol.mt = on && A && A.a.__go ? 0.9 : 0; vol.rt = on && shots ? 0.22 : 0; }
-    });
-    // each frame: the volumes (eased), the music kept with the video, the places over the video, the profile's point
-    const pinEls = [], STEM = [22, 50, 78];
-    let lastPT = -1, lastD = -1;
-    const layoutPins = () => {
-      if (!Hd || !pinCam) return;
-      const now = performance.now(), dt = lastPT < 0 ? 0 : Math.min(0.1, (now - lastPT) / 1000), kA = 1 - Math.exp(-dt / 0.11), kS = 1 - Math.exp(-dt / 0.16); lastPT = now;
-      const k = Math.min(Hd.n - 1, Math.max(0, Math.round((v.currentTime || 0) * Hd.fps))), dist = heliCamAt(Hd, k), Wb = box.clientWidth, Hb = box.clientHeight, s = Math.max(Wb / Hd.W, Hb / Hd.H), ox = (Wb - Hd.W * s) / 2, oy = (Hb - Hd.H * s) / 2;
-      const placed = [];
-      if (sumEl.classList.contains('on')) { const r = sumEl.getBoundingClientRect(), b = box.getBoundingClientRect(); placed.push({ x0: r.left - b.left - 8, x1: r.right - b.left + 8, y0: r.top - b.top - 8, y1: r.bottom - b.top + 8 }); }   // (none under the summit's corner)
-      const order = Hd.marks.map((m, i) => ({ m, i, d: pinCam.position.distanceTo(pv3.set(m[2], m[3], m[4])) })).sort((a, b) => a.d - b.d);
-      const xv = Math.min(1, Wb / (Hd.W * s)), yv = Math.min(1, Hb / (Hd.H * s));   // (how much of the video the stage shows: it covers the stage)
-      for (const { m, i, d } of order) {
-        const e = pinEls[i]; let vis = shots && pinsOn && d < Math.max(2400, dist * 2.3), on = false, x = 0, y = 0, lv = e.__lv || 0;
-        pv3.set(m[2], m[3], m[4]).project(pinCam);
-        if (m[6] === 1) {   // (a place the flight never has in its picture, a mountain face beside the road: at the picture's edge, pointing to it, as it is passed)
-          if (!e.__w) { const sp = e.firstChild; e.__w = sp.offsetWidth || 80; e.__h = sp.offsetHeight || 30; }
-          const w = e.__w, h = e.__h, l = pv3.x < 0;
-          on = pv3.z < 1 && Math.abs(pv3.x) < 3.2 && Math.abs(pv3.y) < 1.6;
-          vis = vis && on && Math.abs(pv3.x) > xv * 0.9 && Math.abs(pv3.x) < 3 && Math.abs(pv3.y) < 1.4;
-          if (on) { x = l ? 16 + w / 2 : Wb - 16 - w / 2; y = Math.min(Hb - h / 2 - 10, Math.max(h / 2 + 30, oy + (1 - pv3.y) / 2 * Hd.H * s)); e.classList.add('edge'); e.classList.toggle('l', l); e.classList.toggle('r', !l); }
-          if (vis) { const r = { x0: x - w / 2 - 18, x1: x + w / 2 + 18, y0: y - h / 2 - 4, y1: y + h / 2 + 4 }; if (placed.some(q => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0)) vis = false; else placed.push(r); }
-          e.__a = on ? (e.__a || 0) + ((vis ? 1 : 0) - (e.__a || 0)) * kA : 0;
-          e.style.opacity = e.__a > 0.01 ? e.__a.toFixed(2) : '0';
-          if (on && e.__a > 0.01) e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-          continue;
-        }
-        if (pv3.z < 1 && Math.abs(pv3.x) < 1.2 && Math.abs(pv3.y) < 1.2) { on = true; x = ox + (pv3.x + 1) / 2 * Hd.W * s; y = oy + (1 - pv3.y) / 2 * Hd.H * s; }
-        if (!on) vis = false;
-        if (vis) {   // (the shortest stem whose name is clear of the others and of the picture's edge: its own first, so it does not jump)
-          if (!e.__w) { const sp = e.firstChild; e.__w = sp.offsetWidth || 80; e.__h = sp.offsetHeight || 30; }
-          const w = e.__w, h = e.__h; let got = -1;
-          if (x - w / 2 >= 4 && x + w / 2 <= Wb - 4 && y <= Hb - 6) for (const L of [lv, 0, 1, 2].filter((q, j, A) => A.indexOf(q) === j)) {
-            const r = { x0: x - w / 2 - 4, x1: x + w / 2 + 4, y0: y - STEM[L] - h - 3, y1: y - STEM[L] + 3 };
-            if (r.y0 < 4 || placed.some(q => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0)) continue;
-            got = L; placed.push(r, { x0: x - 4, x1: x + 4, y0: y - STEM[L], y1: y + 4 }); break;
-          }
-          if (got < 0) vis = false; else lv = got;
-        }
-        e.__lv = lv; e.__s = e.__s == null ? STEM[lv] : e.__s + (STEM[lv] - e.__s) * kS;
-        e.__a = on ? (e.__a || 0) + ((vis ? 1 : 0) - (e.__a || 0)) * kA : 0;
-        e.style.opacity = e.__a > 0.01 ? e.__a.toFixed(2) : '0';
-        if (on && e.__a > 0.01) { e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; e.style.setProperty('--s', e.__s.toFixed(1) + 'px'); }
-      }
-      // the profile's and the outline's points: where the helicopter looks along the run; the places reached turn gold
-      if (Hd.d) {
-        const Rr = RT[t.id], dNow = Hd.d[k], f = Math.min(1, Math.max(0, dNow / (Rr ? Rr.len : Hd.len)));
-        for (const [o, sv] of [[PR, prof], [LO, laySvg]]) {
-          if (!o || !sv) continue; const q = o.at(f), clip = sv.querySelector('.clip');
-          sv.querySelector('.pt').setAttribute('transform', 'translate(' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')');
-          if (clip) clip.setAttribute('width', (q[0] + 4).toFixed(1)); else sv.querySelector('.done').setAttribute('stroke-dasharray', f.toFixed(4) + ' 1');   // (the profile: up to the point's x; the outline: a share of its length, as its point goes)
-        }
-        if (dNow !== lastD) { lastD = dNow; for (const m of Hd.marks) for (const g of el.querySelectorAll('.lm[data-n="' + CSS.escape(m[0]) + '"]')) g.classList.toggle('on', dNow >= m[5] - 40); }
-      }
-    };
-    const step = () => {
-      if (done) return;
-      if (!el.isConnected) { stopAll(); return; }   // (the intro taken away under it: everything stops)
-      for (const [o, k1, k2] of [[A, 'm', 'mt'], [Rt, 'r', 'rt']]) if (o) { vol[k1] += (vol[k2] - vol[k1]) * 0.08; o.set(vol[k1]); }
-      if (A && mAt > 0 && !A.a.__go && performance.now() >= mAt) startMusic(0);
-      if (A && A.a.__go && !A.a.__wait && shots && !v.paused && v.readyState >= 3 && v.currentTime > 0.2) {   // (the music kept to the video: its drop where the helicopter levels out)
-        const want = v.currentTime + MUSIC_DROP - MUSIC_LEVEL; if (Math.abs(A.a.currentTime - want) > 0.25 && want < A.a.duration - 0.1) try { A.a.currentTime = want; } catch (_) { /* seeking not ready */ }
-      }
-      layoutPins();
-      ixRaf = requestAnimationFrame(step);
-    };
-    // the places' pins (the helicopter's camera comes with its flight's data)
-    const begin = (H) => {
-      if (done) return; Hd = H;
-      if (Hd && Hd.marks) for (const m of Hd.marks) { const e = document.createElement('div'); e.className = 'ixpin'; e.innerHTML = '<span><b>' + esc(m[0]) + '</b>' + (m[1] ? '<small>' + esc(m[1]) + '</small>' : '') + '</span><i></i>'; pins.appendChild(e); pinEls.push(e); }
-      if (globe) {
-        const title = (id) => { const x = id && trackById(id); return x ? x.name : undefined; };
-        let start = null, fromRoute = null, fromFlags = null;
-        if (from && mapEl) {
-          start = mapStart(from, view0 || fitIntroMap(mapEl));
-          const Rf = RT[from], Mf = D.routeMaps[from] || {}, route = Rf.top.route; fromRoute = route.filter((p, i) => i % 2 === 0 || i === route.length - 1).map(p => { const c = mapLL(from, p[0], p[1]); return [c.lat, c.lon]; });
-          const a = mapLL(from, route[0][0], route[0][1]), b = mapLL(from, route[route.length - 1][0], route[route.length - 1][1]), Al = Mf.alt, rf = trackById(from).group === 'rally';
-          const own = (name, sub, fin, cls) => '<svg class="jmk" width="1" height="1" aria-hidden="true">' + mark(0, 0, name, sub, fin, cls).replace('translate(0 0)', 'scale(0.5)') + '</svg>';   // (as the map draws them: half size on the screen)
-          fromFlags = Rf.open ? [{ lat: a.lat, lon: a.lon, html: own(Mf.start || 'Start', Al ? num(Al[0]) + ' m' : rf ? 'SS start' : '', false, 's') }, { lat: b.lat, lon: b.lon, html: own(Mf.finish || 'Finish', Al ? num(Al[1]) + ' m' : '', true, 'f'), fin: true }]
-            : [{ lat: a.lat, lon: a.lon, html: own('Start · finish', '', false, 's') }];
-        }
-        J = Journey.play(box, { from, to: t.id, heli: Hd, video: v, start, fromRoute, fromFlags, mapEl, fromTitle: title(from), toTitle: t.name, credit: D.creditLine,
-          onSummit: showSummit, onHandover: startShots, debug: window.__ixJDebug,
-          onStart: (c) => { globeRan = true; const at = c.total + MUSIC_LEVEL - MUSIC_DROP; if (at <= 0) startMusic(-at); else mAt = performance.now() + at * 1000; } });
-        J.done.then((why) => { pinsOn = true; if (why === 'nogl') { if (mapEl) mapEl.remove(); startShots(); } });
-      } else startShots();
-    };
-    const stopAll = () => { if (!done) quit(); for (const o of [A, Rt]) if (o) { o.a.__held = false; o.free(); } if (ixLive && ixLive.stop === stopAll) ixLive = null; };
-    heliData(t.id).then(begin);
-    ixRaf = requestAnimationFrame(step);
-    ixLive = { A, Rt, stop: stopAll }; window.__ixDebug = { A: A && A.a, Rt: Rt && Rt.a, v, get J() { return J; }, get Hd() { return Hd; } };   // (for the mockup's own checks)
-    $('.ix-skip', el).focus({ preventScroll: true });
+    if (MV()) MV().off();
   }
-  // the intro's sounds: each through Web Audio with its own gain (iPhones ignore an element's volume), else the element's volume; faded out
-  // over sec seconds (Skip, the end: stopped by a timer too, so also in a hidden tab), stopped at once when another intro or the menu
-  // takes over (ixStop: the whole intro, its video and globe too)
-  let ixLive = null, actx = null;
-  const pool = {};   // (sounds made in the tap itself, where a phone lets sound start: kept for the intro that follows the loading)
-  function make(url, loop) {
-    const a = new Audio(url); a.preload = 'auto'; a.loop = !!loop; let g = null, src = null;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) { actx = actx || new AC(); src = actx.createMediaElementSource(a); g = actx.createGain(); g.gain.value = 0; src.connect(g); g.connect(actx.destination); }
-    } catch (_) { g = null; src = null; }
-    if (!g) a.volume = 0;
-    // (free: once the intro's sound is over, its nodes off the context and the file let go; the context held each element and its
-    // nodes for good before, two more each intro: the 22. 11. review)
-    let gone = false;
-    const free = () => { if (gone) return; gone = true; a.pause(); try { if (src) src.disconnect(); if (g) g.disconnect(); } catch (_) { /* already off */ }
-      src = null; a.removeAttribute('src'); try { a.load(); } catch (_) { /* nothing loaded */ } };
-    return { a, free, get gone() { return gone; }, set(v) { v = Math.max(0, Math.min(1, v)); if (gone) return; if (g) g.gain.value = v; else a.volume = v; }, get() { return gone ? 0 : g ? g.gain.value : a.volume; } };
-  }
-  function voice(url, loop) { const k = url + (loop ? '#l' : ''), o = pool[k]; if (o) { delete pool[k]; return o; } return make(url, loop); }
-  function warm(url, loop) {   // in the tap: made, started silent and stopped at once
-    const k = url + (loop ? '#l' : ''); if (pool[k]) return;
-    const o = pool[k] = make(url, loop); if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
-    const p = o.a.play(); if (p && p.then) p.then(() => { if (!o.a.__go) o.a.pause(); }).catch(() => {});
-  }
-  function ixFade(o, sec) {
-    if (!o) return; if (o.a.paused) { o.a.__held = false; o.free(); return; }   // (held in a hidden tab, or never started: it stays silent)
-    const v0 = o.get(), t0 = performance.now(), stop = () => { o.a.__held = false; o.free(); };
-    const f = () => { const k = (performance.now() - t0) / 1000 / sec; if (k >= 1 || o.a.paused) return; o.set(v0 * (1 - k)); requestAnimationFrame(f); };
-    requestAnimationFrame(f); setTimeout(stop, sec * 1000 + 30);
-  }
-  function ixStop() { if (!ixLive) return; const L = ixLive; ixLive = null; L.stop(); }
-  document.addEventListener('visibilitychange', () => {   // (a hidden tab: the intro's sounds wait, its frames being stopped)
-    if (!ixLive) return;
-    for (const o of [ixLive.A, ixLive.Rt]) if (o) { if (document.hidden) { if (!o.a.paused) { o.a.pause(); o.a.__held = true; } } else if (o.a.__held) { o.a.__held = false; const p = o.a.play(); if (p && p.catch) p.catch(() => {}); } }
-  });
-
 
   /* ---------------- the choices: what the menu shows and the game's own settings are one thing ---------------- */
   // the track shown is the game's track too (S.track), and the mode its mode (S.mode) where the track has ways to be driven
@@ -2529,11 +2014,6 @@
     trackIdx = i >= 0 ? i : 0;
     select();
   }
-  function warmFor(t) {   // the intro's sounds, started silent in the tap itself
-    if (setting('intro') === 2 || !RT[t.id] || !hasFlight(t.id) || setting('sound') !== 0) return;
-    const mus = XI[t.id] && XI[t.id].music; if (mus) warm('assets/music/' + mus + '.mp3'); warm('assets/music/rotor.mp3', true);
-  }
-
   function back() {
     if (dolOpen()) { DO().back(); return; }
     if (zemOpen()) { ZE().back(); return; }
@@ -2547,11 +2027,11 @@
     if (rg && k !== 'track') ringStop();   // (another action in a turn: on the track it was going to)
     switch (k) {
       case 'back': back(); break;
-      case 'single': nuOn = false; mode = 'race'; enterTrack(); screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
+      case 'single': nuOn = false; mode = 'race'; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
       case 'modes': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } titleSub = 'single'; render(true); break;   // (behind NEUPORABNO: Single race's eight modes in the main menu's own frame, as before)
       case 'career': titleSub = 'career'; render(true); break;
       case 'tsub': titleSub = v || null; render(true); break;
-      case 'mode': mode = v; enterTrack(); screen = 'track'; cam = CAM_OPEN || G.S.menuCam; render(); break;   // (a tap on a mode goes straight to its tracks)
+      case 'mode': mode = v; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (a tap on a mode goes straight to its tracks)
       case 'cam': cam = +v; G.setOption('menuCam', cam); render(true); break;
       case 'ftab': fwTab = v === 'w' ? 'w' : 'f'; render(true); break;   // (the Friends view's tabs: Friends, World)
       case 'world-join': if (G.worldJoin && G.worldJoin(true)) render(true); break;   // (the consent given on the World tab: the game joins, asks for the nickname)
@@ -2564,7 +2044,7 @@
       case 'weather': { const at = ringOn() ? wxRects() : null, ic = app.querySelector('#track-stage .wxv > [data-act="weather:' + v + '"] svg'); wxTap = ic ? ic.getBoundingClientRect() : null; setWeather(v); render(true); if (at) wxSlide(at); break; }   // (Snow: the winter, js/menu.js setWeather)
       case 'more-options': sheet = optionsSheet; render(true); break;
       case 'opt': {
-        if (v === 'pkRoad') G.setPkRoad(w); else G.setOption(v, w);
+        if (v === 'pkRoad') G.setPkRoad(w); else if (v === 'side') chSide = w; else G.setOption(v, w);
         render(true); break;
       }
       case 'izbor': izbor(); break;
@@ -2607,25 +2087,18 @@
       case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's; behind NEUPORABNO the missions, the cups)
       case 'race-single': {
         const t = curTrack(); if (!t) break;
-        const mode = way(t); select(); const wet = G.rollWet(); if (!weekendOn(t, mode)) warmFor(t);
-        G.launch((gameStart) => {   // (the track is loaded: the intro over it, then the game's own start)
-          if (screen !== 'track' || !app.isConnected) { gameStart(); return; }
-          beforeRace({ kind: 'single', mode, track: t, trial: mode === 'trial', wet }, () => { G.setLast(t.id); gameStart(); });
-        });
+        select(); if (way(t) === 'chase' && chSide === 'cop' && t.modes.includes('lov')) G.select(t.id, 'lov');   // (the police's side, Race options: the same track in the pursuit)
+        G.launch((gameStart) => { if (screen === 'track' && app.isConnected) restForRace(); gameStart(); });   // (loaded: straight to the start's lights)
         break;
       }
       default: break;
     }
   }
   // the game's gamepad on the menu (game.js padFrame: the highlight and A are the game's, over the buttons of this shadow root): where it looks
-  // (the intro, else an open sheet, else the screen), and the keys that are the menu's own: B back, Start on, LB and RB the track; in the
-  // intro any of A, B and Start skips it
-  const padRoot = () => app ? $('.intro', app) || (dolOpen() && DO().root && DO().root()) || (zemOpen() && ZE().root()) || (izOpen() && IZ().sheet()) || $('.sheet-bg', app) || app : null;
+  // (an open sheet, else the screen), and the keys that are the menu's own: B back, Start on, LB and RB the track
+  const padRoot = () => app ? (dolOpen() && DO().root && DO().root()) || (zemOpen() && ZE().root()) || (izOpen() && IZ().sheet()) || $('.sheet-bg', app) || app : null;
   function padKey(k) {
     if (!app || !G || !G.visible()) return false;
-    const wk = $('.intro.wk', app);   // (the race weekend: B back to the tracks, Start the button's choice, A the highlighted button)
-    if (wk) { if (k === 'b' || k === 'start') { G.click(); wk.__wk[k === 'b' ? 'back' : 'go'](); return true; } if ((k === 'lb' || k === 'rb') && wk.__wk.side) { G.click(); wk.__wk.side(k === 'lb' ? 'cop' : 'run'); return true; } return false; }
-    if ($('.intro', app)) { if (k === 'a' || k === 'b' || k === 'start') { const sk = $('.intro [data-ix="skip"]', app); if (sk) sk.click(); } return true; }
     if (k === 'b') { G.click(); back(); return true; }
     if (izOpen() || zemOpen() || dolOpen()) return k === 'lb' || k === 'rb' || k === 'start' || k === 'x' || k === 'y';   // (the quick list, the Earth: A and the d-pad in it)
     if (sheet) return false;
@@ -2642,19 +2115,15 @@
     app.addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]'); if (!el || !app.contains(el)) return;
       if (performance.now() - noTap < 400) return;   // (the end of a swipe)
-      if ($('.intro', app) && !el.closest('.intro')) return;   // (nothing under the intro: a key on a button behind it)
       if (el.classList.contains('sheet-bg') && e.target !== el) return;   // clicks inside the sheet do not close it
       if (!el.dataset.act.startsWith('game:')) G.click();   // (the game clicks for its own actions)
       act(el.dataset.act, el);
     });
     document.addEventListener('keydown', (e) => {
       if (!G || !G.visible()) return;
-      const wk = $('.intro.wk', app); if (wk) { if (e.key === 'Escape') { e.preventDefault(); wk.__wk.back(); } return; }   // (Esc: the race weekend back to the tracks)
-      if ($('.intro', app)) { if (e.key === 'Escape') { e.preventDefault(); const sk = $('.intro [data-ix="skip"]', app); if (sk) sk.click(); } return; }   // (Esc skips the intro)
       if (e.key === 'Escape') { if (dolOpen() || zemOpen() || izOpen() || sheet || screen === 'track' || titleSub) { e.preventDefault(); back(); } }
       if (screen === 'track' && !sheet && !izOpen() && !zemOpen() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) act('track:' + (e.key === 'ArrowLeft' ? -1 : 1));
     });
-    window.addEventListener('resize', () => wx.resize());
     // the opponents' slider: the number follows it, the setting when it is let go (and on Done: rivSheet)
     app.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('rslide')) rivPaint(+e.target.value); });
     app.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('rslide')) rivSet(+e.target.value); });
@@ -2666,7 +2135,7 @@
     // swipe goes to the next track, else it slides back (200 ms). The tap a swipe ends with is not a tap (400 ms)
     let sw = null;
     app.addEventListener('pointerdown', (e) => {
-      if (sw || screen !== 'track' || sheet || e.button > 0 || $('.intro', app) || izOpen() || zemOpen() || rg) return;
+      if (sw || screen !== 'track' || sheet || e.button > 0 || izOpen() || zemOpen() || rg) return;
       const land = isLand(), on = land ? e.target.closest('#s-track .rcard, #track-stage') : e.target.closest('#track-stage .dio');
       if (on && TRACKS().length > 1) sw = { x: e.clientX, y: e.clientY, id: e.pointerId, land, on, moved: false, p: 0 };
     });
@@ -2721,7 +2190,7 @@
       screen = 'track'; sheet = null;
       if (cur && TRACKS().includes(cur)) trackIdx = TRACKS().indexOf(cur); else enterTrack();
     }
-    cam = G.S.menuCam || 1;   // (back on the track step: the camera it had)
+    cam = G.S.menuCam === 4 ? 4 : camOpen();   // (back on the track step: the flyover, or the friends' times)
     if (izid && name === 'title' && dolCan()) { titleSub = 'career'; sheet = null; }
     render();
     if (izid && name === 'title') dolina(izid);
@@ -2729,7 +2198,7 @@
   function hide() {   // another screen of the game is up: the menu's moving things rest (a show still waiting for the style: dropped)
     want = null;
     if (!app) return;
-    wx.detach(); if (MV()) MV().off(); cancelAnimationFrame(flyRaf); cancelAnimationFrame(mapRaf); cancelAnimationFrame(graphRaf); clearTimeout(preT); if (window.MenuCar) MenuCar.detach();
+    if (MV()) MV().off(); cancelAnimationFrame(flyRaf); cancelAnimationFrame(mapRaf); cancelAnimationFrame(graphRaf); if (window.MenuCar) MenuCar.detach();
     if (rg) { cancelAnimationFrame(rg.raf); rg = null; } if (ringGone) { clearTimeout(ringGoneT); ringGone.remove(); ringGone = null; } arriveDone();   // (the carousel: drawn anew when the menu is up again)
     if (izOpen()) IZ().close(true);   // (the quick list and its steps in the history gone)
     if (zemOpen()) ZE().close(true);   // (the Earth too)
@@ -2761,7 +2230,7 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitWhere(); signOn(); });   // (the place's name and the sign's measured again in their own fonts)
     } catch (e) { fail(e); }
   }
-  function refresh() { if (ready && G && G.visible() && app && !$('.intro', app) && !sheet && !izOpen() && !zemOpen()) render(true); }   // (a challenge arrived, the install offer came: the title shows it)
+  function refresh() { if (ready && G && G.visible() && app && !sheet && !izOpen() && !zemOpen()) render(true); }   // (a challenge arrived, the install offer came: the title shows it)
   // the menu hides the whole screen (game.js frame(): the demo behind it unseen, not drawn): the track step (its own background; the title
   // is see-through, the game's scene behind it, css/menu.css #s-title) on a phone either way up; a tablet held upright has the menu as a
   // column in the middle (#mn, 432 px), the game's demo seen at its sides
@@ -2769,5 +2238,5 @@
   const covers = () => ready && !!app && shown === 'track' && !(COLUMN && COLUMN.matches);
   // fromTrack: the garage was opened from the track step (game.js garageOpen keeps it for the way back: garageBack, straight to this step)
   const kariera = () => { if (ready && screen === 'title') dolina(); };   // (SCHOOL's drive over: its map again)
-  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, beforeRace, get fromTrack() { return carFrom; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, nu: nuOn, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
+  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, get fromTrack() { return carFrom; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, nu: nuOn, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
 })();

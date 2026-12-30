@@ -123,14 +123,15 @@
       farm: { wall: [0.95, 0.94, 0.9], roof: [0.26, 0.24, 0.26], end: [0.92, 0.9, 0.86], barn: [0.52, 0.34, 0.2], barnRoof: [0.3, 0.28, 0.3], barnEnd: [0.5, 0.33, 0.2] },
       tvSkip: [1, 4, 7], recov: [0, 2, 3], photo: [0, 2, 3, 9], jets: [[1, 0.18, 0.2], [0.97, 0.97, 0.97], [1, 0.18, 0.2]],
       screen: { name: ['SPIELBERG', 'STEIERMARK'], km: '4,318 km', sub: '10 zavojev', fans: ['#ff7a12', '#ff8a1c', '#f26a0c', '#ff9d3a', '#f4f4f0', '#1c2856', '#e2202c'], glow: '255,128,30' },
-      colMod: (P) => (x, z, c) => {   // the land cover's class 2 is farmland here (the scrub colour of the Nordschleife): maize dark green, wheat and barley golden, hay
+      colMod: (P, blag) => (x, z, c) => {   // (blag, Styria itself: the flowering patches fainter and broken up, not orange fields) the land cover's class 2 is farmland here (the scrub colour of the Nordschleife): maize dark green, wheat and barley golden, hay
         const f = nrLCf(x, z, 2), n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.88 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;   // pale; the meadows in lighter and darker patches, a touch darker than the Eifel's
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
-        { const fm = nrLCf(x, z, 0), yf = sstep(0.55, 0.75, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.75 * fm, wf = sstep(0.6, 0.8, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.5 * fm;   // flowering meadows: buttercup and daisy patches
+        { const fm = nrLCf(x, z, 0) * (blag ? 0.2 + 0.5 * P.n5(x * 2.1 + 40, z * 2.1) : 1), yf = sstep(0.55, 0.75, P.n3(x * 0.9 + 90, z * 0.9 - 40)) * 0.75 * fm, wf = sstep(0.6, 0.8, P.n1(x * 1.3 - 210, z * 1.3 + 75)) * 0.5 * fm;   // flowering meadows: buttercup and daisy patches
           c[0] = lerp(c[0], c[0] * 1.3 + 0.08, yf); c[1] = lerp(c[1], c[1] * 1.12 + 0.04, yf); c[2] = lerp(c[2], c[2] * 0.6, yf);
           c[0] = lerp(c[0], c[0] * 1.15 + 0.12, wf); c[1] = lerp(c[1], c[1] * 1.05 + 0.1, wf); c[2] = lerp(c[2], c[2] * 1.2 + 0.14, wf); }
-        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? [1.5, 1.08, 0.5] : [1.2, 1.0, 0.72];
+        if (f > 0) { const crop = P.n1(x * 0.35 + 1200, z * 0.35), col = blag ? [0, 1, 2].map(k => lerp([0.84, 0.95, 0.6][k], [1.02, 1.0, 0.68][k], sstep(0.3, 0.7, crop))) : crop < 0.42 ? [0.62, 0.86, 0.5] : crop < 0.64 ? [1.5, 1.08, 0.5] : [1.2, 1.0, 0.72];
           c[0] = lerp(c[0], col[0], f * 0.85); c[1] = lerp(c[1], col[1], f * 0.85); c[2] = lerp(c[2], col[2], f * 0.85); }
+        if (blag) { const h = c[0] - c[1] - 0.01; if (h > 0) c[0] -= h * 0.75; }   // (K1288: the meadow stays green: hay only as a paler tone, not orange)
       } },
   };
   Object.assign(RB_LOOK, API.rbLook);   // (the looks of the worlds whose parts are in files of their own: js/world-bathurst.js, js/world-rio.js, js/world-cpalace.js; tools/razdeli-proge.mjs)
@@ -257,8 +258,8 @@
   /* ---- the Styria circuit's air show (rbAir builds it at the end of buildRbring, rbAirStep runs it from World.update):
      - the TV helicopter (tvHeli) crosses the main straight once a race, low in front of the player's car on its second run down the straight
        (not in the start's scramble, not in a corner); then it is gone, it never hangs about in the way
-     - three jets fly down the straight over the grid before the start (game.js asks with air.go and films it with air.shot: a camera on the
-       grid, low, looking back up the straight), trailing red, white and red smoke that hangs over the straight for a while ---- */
+     - three jets fly down the straight over the grid as the race gets under way (game.js asks with air.go; nothing waits for them and no camera
+       leaves the car), trailing red, white and red smoke that hangs over the straight for a while ---- */
   const RB_JET = { v: 70, d0: -470, d1: 700, y: 48, smoke: [-420, 420], dx: 15 };   // the jets: speed, from / to (m from the start line), height, smoke on, spacing
   function rbAir(root, ownTex, nrG, smokeCols) {
     const L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L, W = (d) => T.idx(sAt(d));
@@ -299,7 +300,7 @@
       return { m, col, s: [], P, C };
     });
     return { heli, rotor, tail, X, J, jets, trails, on: false, fly: null, flyDone: false, t: 0, news: null, nNews: 0, v3: new THREE.Vector3(),
-      go: false, t0: -1, shot: { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: 55, fogD: 95, sky: true } };   // (filmed from the grid, looking up: the sky and its clouds)
+      go: false, t0: -1 };
   }
   function rbAirStep(A, t, car) {
     const raw = t - A.t, dt = clamp(raw, 0, 0.25); A.t = t;
@@ -310,8 +311,7 @@
       return;
     }
     const cam = typeof Render !== 'undefined' && Render.camera && Render.camera.isCamera ? Render.camera : null;
-    /* the jets: asked for by game.js (A.go) as the race is set up; while the shot runs (A.shot, the first ~6 s) the camera stands on the grid and
-       follows them in; the smoke hangs on, drifting and spreading, for ~20 s, and never where the camera flies */
+    /* the jets: asked for by game.js (A.go) as the race is set up; the smoke hangs on, drifting and spreading, for ~20 s, and never where the camera flies */
     const J = A.J, R = RB_JET;
     if (A.go) { A.go = false; A.t0 = t; for (const tr of A.trails) tr.s.length = 0; }
     if (A.t0 >= 0) {
@@ -325,11 +325,6 @@
         if (fly && d > R.smoke[0] && d < R.smoke[1] && (!last || t - last[3] >= 0.1)) { tr.s.push([m.position.x - J.ux * 6.3, m.position.y + 0.1, m.position.z - J.uz * 6.3, t]); if (tr.s.length > 120) tr.s.shift(); }
       });
       if (tt > 60) A.t0 = -1;
-      // the shot: on the grid 25 m past the start line, 2.2 m up, looking back up the straight at the formation (up to 48 degrees above the horizon)
-      const S = A.shot, ex = J.x + J.ux * 25, ez = J.z + J.uz * 25, ey = J.y + 2.2, hd = Math.max(8, Math.hypot(cx - ex, cz - ez)), el = Math.min(Math.atan2(cy - ey, hd), 0.84);
-      const lx = cx - ex, lz = cz - ez, ll = Math.hypot(lx, lz) || 1, fwd = (lx * J.ux + lz * J.uz) < 0 ? 1 : -1;   // (while they come: at them; once over: straight up the road)
-      const dx = fwd > 0 ? lx / ll : -J.ux, dz = fwd > 0 ? lz / ll : -J.uz;
-      S.px = ex; S.py = ey; S.pz = ez; S.tx = ex + dx * 60; S.tz = ez + dz * 60; S.ty = ey + Math.tan(fwd > 0 ? el : 0.84) * 60;
     }
     for (const tr of A.trails) {   // the ribbons, turned to the camera
       const n = tr.s.length, g = tr.m.geometry, P = tr.P, C = tr.C;
@@ -526,7 +521,7 @@
       c[0] = lerp(v, 0.84, g); c[1] = lerp(v * 1.005, 0.77, g); c[2] = lerp(v * 1.03, 0.58, g); return c;
     };
     P.seC = ZI ? [1, 1, 1.02] : LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass
-    P.colMod = ZI ? snowC : LK.colMod(P);   // the open land's own colours
+    P.colMod = ZI ? snowC : LK.colMod(P, def.id === 'rbring');   // the open land's own colours
     yield;
     // the pit complex on level ground: the terrain right of the straight (lane, apron, pit building, paddock) pulled to the road's height
     // (the straight is straight here: a point is projected on the chord between its two ends); none without pits
@@ -685,10 +680,11 @@
         const bp = (k, o) => { const q = e(k, o); return Pt(k, q, 0.034 + (R.hO[k] - 0.028) * clamp((Math.abs(q) - q0) / (R.out[k] - q0), 0, 1)); };   // (6 mm over the asphalt, also where that slopes)
         gb.get(a[0], a[2]).quadUp(bp(i, 0.9), bp(i, 2.2), bp(j, 2.2), bp(j, 0.9), [grn, grn, grn, grn]);
       };
-      // (Styria: the asphalt's ends rounded, a quarter of an ellipse over RND samples OUTSIDE the run-off: the drawn asphalt is full width over
+      // (Styria: the asphalt's ends rounded, a soft S over RND samples (~26 m, as the paving machines lay it: the edge leaves the barrier and joins the track's edge without a corner) OUTSIDE the run-off: the drawn asphalt is full width over
       // every sample where Core's ground is the run-off's (the segment from a flagged sample to the next one too), the arc beyond it lies over
       // the verge; the drawing only, the ground the cars drive on is Core's as before; RND 0, every other track: the straight taper)
-      const RND = def.id === 'rbring' ? 7 : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return Math.sqrt(1 - (k / RND) * (k / RND)); return 0; };
+      const RND = def.id === 'rbring' ? Math.round(26 / ds) : 0, rnd = (flag, i) => { if (flag[i] || flag[(i - 1 + N) % N]) return 1; for (let k = 1; k < RND; k++) if (flag[(i + k) % N] || flag[(i - k - 1 + N) % N]) return 1 - sstep(0, RND, k); return 0; };
+      const KON = Math.max(2, Math.round(9 / ds)), konec = (flag, i) => { let k = 0; while (k < KON && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; return sstep(1, KON, k); };   // (K1299: the green band's width towards its ends, over 9 m as the gravel's, LK.prodKonec)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, RT = LK.roTaper ? roTaper(flag, bar, side) : null;
         if (LK.pasGladek) { pasGladek(rc, gb, side, flag, bar, kerb[side > 0 ? 1 : 0], roC, grn); continue; }
@@ -705,7 +701,7 @@
               const e = (k, m, o) => { const q = m || Math.max(o, w + (kerb[h][k] ? T.curbW : 0.05)); return Pt(k, side * q, y(k, q)); };
               const a = e(i, m0, I[i]), b = e(i, m0, O[i]), c = e(j, m1, O[j]), d = e(j, m1, I[j]), u = (p) => [p[0] / 8, -p[2] / 8];
               rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [u(a), u(b), u(c), u(d)]); continue; } }
-          const KB = kerb[side > 0 ? 1 : 0], ke = LK.roEnd && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
+          const KB = kerb[side > 0 ? 1 : 0], ke = (LK.roEnd || RND) && !KB[i] !== !KB[j], inI = w + (KB[i] && !ke ? cwAt(side, i) : 0.05), inJ = w + (KB[j] && !ke ? cwAt(side, j) : 0.05);   // (LK.roEnd: where a kerb ends no kerb is drawn, so the asphalt goes to the track's edge there: no gap of grass)
           let outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj); if (RND) { outI = Math.max(inI + 0.1, outI); outJ = Math.max(inJ + 0.1, outJ); }   // (the arc runs on where the barrier may stand close)
           const a = Pt(i, side * inI, 0.028), b = Pt(i, side * outI, 0.028), c = Pt(j, side * outJ, 0.028), d = Pt(j, side * inJ, 0.028), uvp = (p) => [p[0] / 8, -p[2] / 8];
           if (LK.roCuts) {   // (a wide run-off inside a bend, its strips closing to a point: cut across every LK.roCuts m, as the band and the sand below, else on a slope their triangles show through each other)
@@ -713,10 +709,13 @@
               rc.get(P[0][0], P[0][2]).quadUp(P[0], P[1], P[2], P[3], [roC, roC, roC, roC], P.map(uvp)); }
           } else rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
           if (flag[i] && flag[j] && !LK.gravel && !(side === mouS && inMouth(i))) { const gI = gw ? w + ez(i) : w + (KB[i] ? cwAt(side, i) : 0.05), gJ = gw ? w + ez(j) : w + (KB[j] ? cwAt(side, j) : 0.05), e0 = Math.min(outI, gI + 2.2), e1 = Math.min(outJ, gJ + 2.2);   // the green band just outside the kerb
+            if (RND) { const p = (g, e, k) => g + 0.9 + Math.max(0, e - g - 0.9) * konec(flag, k), u = p(gI, e0, i), v = p(gJ, e1, j); if (u - gI > 0.92 || v - gJ > 0.92) gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * u, 0.034), Pt(j, side * v, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); continue; }   // (Styria: its ends run out to a point)
             gb.get(a[0], a[2]).quadUp(Pt(i, side * (gI + 0.9), 0.034), Pt(i, side * e0, 0.034), Pt(j, side * e1, 0.034), Pt(j, side * (gJ + 0.9), 0.034), [grn, grn, grn, grn]); }
         }
       }
-      rc.addTo(root, roMat, false, true); gb.addTo(root, LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
+      const gbM = LK.pasOdmik ? new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }) : lMat;
+      if (def.id === 'rbring' && LK.pasOdmik) gbM.userData.vzm = true;   // (paint on flat asphalt: the open ground's relief is not drawn on it, js/vzmetenje.js, as on Spa's gravel; the wheels stand on it as before)
+      rc.addTo(root, roMat, false, true); gb.addTo(root, gbM, false, true);   // (LK.pasOdmik: the green band, 6 mm over the asphalt, drawn in front of it however far away: it broke up there)
     }
     if (T.sand && !T.def.sandOwn) {   // sand traps inside the barriers (def.sand: Core, Track._buildSand, the same figures the cars drive on), over the run-off's asphalt (def.sandOwn: drawn by the track's own builder, Sakhir's skProd)
       // (LK.sandVerge, Biķernieki: the traps lie in the mown verge (def.runoffGrass), so the sand rides on the verge's own heights as def.traps' does, in the look's sand colour; without it as before)
@@ -778,9 +777,10 @@
       gs.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true }), false, true);
     } else if (def.gravelStrips) {
       const gs = new GB(true), gbl = new GB(), blue = [0.1, 0.32, 0.86], gcl = LK.gravel ? (ZI ? [1.12, 1.12, 1.12] : [0.86, 0.82, 0.72]) : [1.05, 1.05, 1.05], uvg = (p) => [p[0] / 2.5, -p[2] / 2.5];
-      for (const [a, b, side, wd] of def.gravelStrips) {
+      const pK = LK.gravel ? 0 : LK.prodKonec || 0;   // (LK.prodKonec, m, Styria: each end drawn on to a point over this length past the strip, no square cut; the grip is Core's as before)
+      for (const [a, b, side, wd] of def.gravelStrips.map(S => [S[0] - pK, S[1] + pK, S[2], S[3]])) {
         for (let d = a; d < b - 0.01; d += ds) {
-          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, lb = (q, o) => (LK.gravelClip ? Math.max(o0 + 0.04, Math.min(o, (side > 0 ? T.br : T.bl)[q] - 0.3)) : o), o1 = lb(i, o0 + wd * e(d)), o1j = lb(j, o0 + wd * e(Math.min(b, d + ds)));   // (Rio: the sand traps' ends rounded off; LK.gravelClip, Sosnová: none drawn past the barrier)
+          const i = T.idx(sAt(d)), j = T.idx(sAt(Math.min(b, d + ds))), o0 = w + T.curbW, e = (q) => { if (pK) return Math.max(0.01, sstep(0, 1, Math.min(q - a, b - q) / pK)); if (!LK.gravel) return 1; const f = clamp(Math.min((q - a) / 30, (b - q) / 30), 0, 1); return Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))); }, lb = (q, o) => (LK.gravelClip ? Math.max(o0 + 0.04, Math.min(o, (side > 0 ? T.br : T.bl)[q] - 0.3)) : o), o1 = lb(i, o0 + wd * e(d)), o1j = lb(j, o0 + wd * e(Math.min(b, d + ds)));   // (Rio: the sand traps' ends rounded off; LK.gravelClip, Sosnová: none drawn past the barrier)
           const A = Pt(i, side * o0, 0.036), B = Pt(i, side * o1, 0.036), C = Pt(j, side * o1j, 0.036), D = Pt(j, side * o0, 0.036);
           if (!LK.gravel) gs.quadUp(A, B, C, D, [gcl, gcl, gcl, gcl], [uvg(A), uvg(B), uvg(C), uvg(D)]);
           else {   // Rio's sand: darker and churned up by the tyres along the kerb, raked patches of lighter and darker sand further out
@@ -790,12 +790,14 @@
             gs.quadUp(M, B, C, Mj, [sc(d, om), sc(d, o1), sc(dj, o1j), sc(dj, omj)], [uvg(M), uvg(B), uvg(C), uvg(Mj)]);
           }
         }
-        if (!LK.gravel) for (let d = a - 30; d < b + 12; d += ds) {   // the blue line: from before the corner to the end of the strip
+        if (!LK.gravel) for (let d = a + pK - 30; d < b - pK + 12; d += ds) {   // the blue line: from before the corner to the end of the strip
           const i = T.idx(sAt(d)), j = T.idx(sAt(d + ds));
           gbl.quadUp(Pt(i, side * (w - 0.2), 0.036), Pt(i, side * w, 0.036), Pt(j, side * w, 0.036), Pt(j, side * (w - 0.2), 0.036), [blue, blue, blue, blue]);
         }
       }
-      addM(gs, new THREE.MeshLambertMaterial({ map: LK.gravel ? (ZI ? tex.makadam : tex.sand) : ownTex(rbGravelTex()), vertexColors: true })); addM(gbl, lMat);   // (Rio: the sand traps of its time)
+      const gsM = new THREE.MeshLambertMaterial({ map: LK.gravel ? (ZI ? tex.makadam : tex.sand) : ownTex(LK.prodTex ? LK.prodTex() : rbGravelTex()), vertexColors: true });
+      if (LK.prodTex) { gsM.userData.vzm = gsM.userData.prehod = true; Object.assign(gsM, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); }   // (Styria: raked level, no waves of the soil's relief (as on Spa); always over the green band it lies on)
+      addM(gs, gsM); addM(gbl, lMat);   // (Rio: the sand traps of its time)
     }
     yield;
     /* ---- on the asphalt: black tyre marks into the slower corners (many: a top-category circuit), a few repair patches and sealed cracks (the
@@ -1261,7 +1263,7 @@
     /* ---- the pit lane (Core.Track.pitAt): the lane and its lines, the concrete apron with the boxes and the crews' kit, the team stands on the
        strip behind the pit wall, the garages; the renderer's crews work in the 13 boxes (out.pitBoxes, the player's out.pitBox) ---- */
     if (PD && !LK.pitBox) {   // (Bathurst: its own, above)
-      const gl = new GB(true), gp = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], apC = PER ? [0.5, 0.49, 0.46] : [0.8, 0.81, 0.78], [pq0, pq1] = def.pitRow || [PD[1] + 80, PD[1] + 200];   // (the 1930s: a tarmac apron)
+      const gl = new GB(true), gp = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], apC = PER ? [0.5, 0.49, 0.46] : def.id === 'rbring' ? [0.56, 0.56, 0.54] : [0.8, 0.81, 0.78], [pq0, pq1] = def.pitRow || [PD[1] + 80, PD[1] + 200];   // (the 1930s: a tarmac apron)
       const at = (s, o, y) => { const [x, z] = atSf(s, o); return [x, hyS(s) + y, z]; };
       for (let q = PD[1]; q < PD[2]; q += 2) {
         const s0 = sStart + q, s1 = s0 + 2, pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
@@ -1271,7 +1273,7 @@
         if (((q / 2) | 0) % 2 === 0) gp.quadUp(at(s0, pi.o - 3.36, 0.033), at(s0, pi.o - 3.18, 0.033), at(s1, pj.o - 3.18, 0.033), at(s1, pj.o - 3.36, 0.033), [wl, wl, wl, wl]);   // dashed inner line
         if (pi.t > 0.999 && pj.t > 0.999) { gp.quadUp(at(s0, pi.o + 3.5, 0.022), at(s0, pi.o + 12.5, 0.022), at(s1, pj.o + 12.5, 0.022), at(s1, pj.o + 3.5, 0.022), LK.apron ? LK.apron(q) : [apC, apC, apC, apC]);   // concrete apron (LK.apron: Rio's, weathered slab by slab)
           if (q % 20 === 0) gp.quadUp(at(s0, pi.o + 3.5, 0.03), at(s0, pi.o + 3.7, 0.03), at(s1, pj.o + 3.7, 0.03), at(s1, pj.o + 3.5, 0.03), [wl, wl, wl, wl]);   // (dashes along the fast lane's edge)
-          if (def.pitDrain) { const dr = [0.12, 0.12, 0.13], jt = [0.62, 0.63, 0.6], st = [0.5, 0.52, 0.55];   // (Štajerska: the apron's channel drain at the garages' foot, a steel bar across it every 2 m, the slabs' joints: one along the middle, one across the middle of each 10 m box)
+          if (def.pitDrain) { const dr = [0.12, 0.12, 0.13], jt = [0.44, 0.44, 0.42], st = [0.5, 0.52, 0.55];   // (Štajerska: the apron's channel drain at the garages' foot, a steel bar across it every 2 m, the slabs' joints: one along the middle, one across the middle of each 10 m box)
             gp.quadUp(at(s0, pi.o + 11.95, 0.028), at(s0, pi.o + 12.25, 0.028), at(s1, pj.o + 12.25, 0.028), at(s1, pj.o + 11.95, 0.028), [dr, dr, dr, dr]);
             gp.quadUp(at(s0, pi.o + 11.95, 0.031), at(s0, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 12.25, 0.031), at(s0 + 0.08, pi.o + 11.95, 0.031), [st, st, st, st]);
             gp.quadUp(at(s0, pi.o + 7.97, 0.026), at(s0, pi.o + 8.03, 0.026), at(s1, pj.o + 8.03, 0.026), at(s1, pj.o + 7.97, 0.026), [jt, jt, jt, jt]);
@@ -1873,7 +1875,7 @@
     yield;
     /* ---- the woods: spruce and beech where the land cover has forest, bushes on the scrub, lone trees on the meadows and round the farms ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: LK.woods && LK.woods.obe ? THREE.DoubleSide : THREE.FrontSide });
-    const WD = LK.woods, AU = LK.trees === 'au' || LK.trees === 'bt', RIO = LK.trees === 'rio', TG = WD ? WD.geo : RIO ? rioTreeGeo : LK.trees === 'bt' ? btGumGeo : AU ? auTreeGeo : nrTreeGeo, NSP = WD ? WD.n : RIO ? 3 : 2;   // (LK.woods: a world's own trees, Silkeborg's)   // (Styria: spruce and beech; Bathurst: eucalypts and wattle; Rio: palms, tropical trees, mangroves)
+    const WD = LK.woods, AU = LK.trees === 'au' || LK.trees === 'bt', RIO = LK.trees === 'rio', TG = WD ? WD.geo : RIO ? rioTreeGeo : LK.trees === 'bt' ? btGumGeo : AU ? auTreeGeo : def.id === 'rbring' && LK.drevesa ? LK.drevesa : nrTreeGeo, NSP = WD ? WD.n : RIO ? 3 : 2;   // (LK.woods: a world's own trees, Silkeborg's)   // (Styria: spruce and beech; Bathurst: eucalypts and wattle; Rio: palms, tropical trees, mangroves)
     const tk = PARK ? [] : [...Array(NSP)].map((q, k) => new IChunks(TG(k), tMat, 128));   // near the road: casting shadows
     const tf = PARK ? [] : [...Array(NSP)].map((q, k) => new IChunks(TG(k + NSP), tMat, 192));   // more than 70 m out: cheaper, no shadows (as on the Nordschleife)
     const fl = RIO ? new IChunks(rioFlowerGeo(), tMat, 512) : null; let nBloom = 0;   // (Rio: the trees in bloom, in big chunks: a few draws)
@@ -1921,7 +1923,7 @@
     if (rbRt || rbLt) out.rastje = { moc: World.rastje.MOC, tla: rbRt, drevesa: rbLt };
     if (WD && WD.done) WD.done();   // (the ground such a world keeps clear from here on)
     for (const [x, z, h] of standNov) exclPush(x, z, h + 6);   // (LK.standKot: the random trees are drawn, so the moved stands' new places are clear from here on too)
-    for (const t of tk) t.addTo(root, true);
+    tk.forEach((t, k) => { if (def.id === 'rbring' && LK.sencaDreves && LK.sencaDreves(t, k, root, LOD.tier, rbLt)) return; t.addTo(root, true); });   // (Styria: a beech's shadow from a lighter crown, js/world-rbring-kraj.js)
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
 
@@ -1940,7 +1942,15 @@
       const MEADOW = def.id === 'rbring' ? (i, side) => { if (side > 0) return 1; const m = (((i * ds - sStart) % L) + L) % L; return 1 - sstep(1450, 1474, m) * sstep(2101, 2077, m); } : null;
       const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || !own(x, z, i)) return null;
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])) * (MEADOW ? MEADOW(i, side) : 1), c = nrGCol(x, z);
-        return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
+        return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)), g: c, f }; };
+      // (Styria: a band that stops at a road, a stand or a wood fades out over MEHKO m before it, so no dark rectangle ends square in the grass;
+      // and the lawns out there are mown less often than the verge inside the fence: the bands a little fainter. Drawing only)
+      const MEHKO = def.id === 'rbring' ? Math.max(2, Math.round(18 / ds)) : 0, mowMem = new Map(), mowIn = (i, side, b) => {
+        const key = (i * 2 + (side > 0 ? 1 : 0)) * MOW_B + b; let q = mowMem.get(key); if (q !== undefined) return q;
+        const oa = (side > 0 ? T.br[i] : T.bl[i]) + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
+        const A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null; q = B ? [A, B] : null; mowMem.set(key, q); return q; };
+      const mowSoft = (i, side, b) => { const q = mowIn(i, side, b); if (!q) return null; let k = 1; while (k < MEHKO && mowIn((i + k) % N, side, b) && mowIn((i - k + N) % N, side, b)) k++;
+        const m = 0.72 * sstep(0, MEHKO, k - 1); return q.map(e => ({ p: e.p, c: e.g.map((v, h) => v * (1 - MOW_D[h] * e.f * m)) })); };
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new XRB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
         for (let ii = c0, iE = Math.min(c0 + CH, N); ii <= iE; ii++) {
@@ -1950,7 +1960,7 @@
             const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
             if (MOW_S > 1 && ii % MOW_S && ii !== iE) continue;   // (LK.mowStep: a row of the bands every MOW_S samples: the ground under them is no finer)
             for (let b = 0; b < MOW_B; b++) {
-              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null;
+              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, S2 = MEHKO ? mowSoft(i, side, b) : null, A = MEHKO ? S2 && S2[0] : !pit && ob < fold ? mowPt(i, side, oa) : null, B = MEHKO ? S2 && S2[1] : A ? mowPt(i, side, ob) : null;
               if (!B) { pm[si][b] = -1; continue; }
               const q = side > 0 ? [A, B] : [B, A], r = gv.row(q.map(e => e.p), q.map(e => e.c), q.map(e => [e.p[0] / 14, -e.p[2] / 14]));
               if (pm[si][b] >= 0) gv.link(pm[si][b], r, 0, 1); pm[si][b] = r;
@@ -2031,7 +2041,7 @@
       P.smoke = rbSmoke(fl, CR.U.uTime, smTex); P.smoke.visible = false; root.add(P.smoke);
     }
     out.crowdPts = Float32Array.from(crowdPts);
-    if (!PER && LK.air !== false) out.dyn.air = out.air = rbAir(root, ownTex, nrGround, LK.jets);   // the helicopter's pass, the jets before the start (game.js: air.go, air.shot); not in the 1930s, nor where the look has none (LK.air false: Sosnová's club circuit)
+    if (!PER && LK.air !== false) out.dyn.air = out.air = rbAir(root, ownTex, nrGround, LK.jets);   // the helicopter's pass, the jets over the start (game.js: air.go); not in the 1930s, nor where the look has none (LK.air false: Sosnová's club circuit)
     if (out.air) out.air.finOnly = !!LK.heliFin;   // (Rio: the helicopter only over the finish, after the race)
     if (!scrG.empty) { const st = ownTex(rbScreenTex(LK)); addM(scrG, new THREE.MeshBasicMaterial({ map: st })); out.dyn.screens = { tex: st, f: -1 }; }
     out.stats = { tiles: nTiles, trees: nTrees, posts: nPosts, stands: nStands, boxes: nBoxes, camp: nCamp, farms: nFarm, cars: nCars, houses: nHouse, tv: nTV, decals: nDecals, smoke: smokeL.length, flags: flagL.length, screens: nScr, photographers: nPh, park: parkSt };   // (read by the tests)

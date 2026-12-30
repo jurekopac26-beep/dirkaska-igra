@@ -9,7 +9,7 @@
 // level); a test track has none (Great Alpine Road's koala in its gum tree too: a test track since 9. 11. 2026). The parked car: every kind built, within its vertex budget (the lite one far cheaper); where the circuits'
 // car parks were, a lot of each kind (the fans' camp, motorhomes and caravans, the fans' area) within its budget.
 //   node tests/browser/zivali.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const CIRC = ['nring', 'bathurst', 'spa'];   // (circuits: no animals since 24. 11. 2026, the user's choice; their glades keep only the things; which of them already, World.noAnimals says: a circuit still with its animals takes the ordinary checks)
 const TRACKS = ['katu', 'caracoles', 'medvode'];   // (Spa in Irohazaka's place, a test track since 12. 11. 2026; Medvode: scenes at their real places with things of their own, its stork that flies off; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
@@ -22,7 +22,7 @@ const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { seed: 7 });
   let bare = 0;
-  for (const id of CIRC.concat(TRACKS, ['jezero'])) {
+  for (const id of CIRC.concat(TRACKS, [SKRITA])) {
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
     if (await page.evaluate(() => World.noAnimals(window.__game.race.track.def))) {
@@ -83,7 +83,7 @@ try {
       return { things: st.things, groups: st.groups, animals: st.animals, live: st.live, fly: st.fly || 0, flight, wantFly: [].concat(SC || []).some(S1 => (S1.things || []).some(th => th.fly)),
         fixed: [].concat(SC || []).filter(S1 => S1.m != null).map(S1 => ({ kind: S1.kind, m: S1.m, side: S1.side })), scenes: (st.scenes || []).map(x => ({ kind: x.kind, m: x.m, side: x.side })), liveMeshes, herdMeshes, herdAnimals, herdPic, soft, hard, sizes: st.sizes, strange, near, at: st.at.length, meshes, verts, km: T.len / 1000, moved, scene: sc, sceneWant: SC ? [].concat(SC)[0].kind : null };
     }, id);
-    if (id === 'jezero') { T.check('a test track (Jezero Ring) has no life in its woods', !!r.none && !r.meshes, JSON.stringify(r)); continue; }
+    if (id === SKRITA) { T.check('a test track (Jezero Ring) has no life in its woods', !!r.none && !r.meshes, JSON.stringify(r)); continue; }
     T.check(`${id}: glades with things and animals of its country`, !r.none && r.at >= (MIN[id] || 8) && r.groups >= 3 && r.animals >= 6 && !r.strange.length, JSON.stringify(Object.assign({}, r, { strange: r.strange.join(',') })));
     T.check(`${id}: animals alone, in pairs and in herds`, r.sizes && r.sizes.one > 0 && r.sizes.herd > 0 && r.sizes.one + r.sizes.pair + r.sizes.herd === r.groups, JSON.stringify(r.sizes));
     T.check(`${id}: the ones alone walk or graze (own meshes, moving with time)`, r.live > 0 && r.liveMeshes === r.live && r.moved && (r.moved.d > 0.05 || Math.abs(r.moved.turn) > 0.05), `${r.live} live, ${JSON.stringify(r.moved)}`);

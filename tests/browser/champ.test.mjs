@@ -3,8 +3,8 @@
 // round on the next track; the championship kept over a reload of the page (the title button shows the round); a round left
 // before the finish does not count, a restart drives the same round again; giving it up takes a second tap; the last round of a
 // series ends it: the final standings and the record of the series. A championship has 19 rivals (20 cars) in every round; one kept
-// before there were 19 (no field size saved) goes on with its 12. The cups of the test tracks (Domači pokal, Kratke proge) are behind
-// NEUPORABNO (to-champ-nu, its own choice of series); Prvenstvo shows the others, their hidden tracks (test, pending) left out.
+// before there were 19 (no field size saved) goes on with its 12. Prvenstvo shows every series (since 29. 12. 2026 Domači pokal and Kratke
+// proge too, on tracks that stay), their hidden tracks (test, pending, izbris) left out; behind NEUPORABNO (to-champ-nu) there is none.
 //   node tests/browser/champ.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -33,48 +33,46 @@ try {
   });
   const PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
-  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out; behind NEUPORABNO the two of the test tracks
+  // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out (none behind NEUPORABNO: menu-2.test.mjs)
   const cards = () => page.evaluate(() => ({ screen: window.__game.screen, cards: [...document.querySelectorAll('[data-champ]')].map(b => b.dataset.champ + (b.classList.contains('sel') ? '*' : '')),
     go: document.getElementById('ch-go').textContent, quit: document.getElementById('ch-quit').classList.contains('off'),
-    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending) && Lang.of(d, 'name') === n)) }));
+    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending || d.izbris) && Lang.of(d, 'name') === n)) }));
   await act('to-champ'); await page.waitForTimeout(300);
   const pick = await cards();
-  T.check('Prvenstvo: the series to choose from (the first one chosen), not Domači pokal nor Kratke proge, no hidden track in a series; no "Opusti" before one starts', pick.screen === 'champ' && pick.cards.length >= 2 && pick.cards[0].endsWith('*') &&
-    !pick.cards.some(c => /^(domaci|superstars)\b/.test(c)) && !pick.hid.length && pick.go === 'Začni prvenstvo' && pick.quit, JSON.stringify(pick));
-  await act('to-title'); await act('to-champ-nu'); await page.waitForTimeout(300);
-  const nu = await cards();
-  T.check('behind NEUPORABNO (to-champ-nu): Domači pokal and Kratke proge only, the first one chosen', nu.screen === 'champ' && nu.cards.join() === 'domaci*,superstars' && nu.go === 'Začni prvenstvo' && nu.quit, JSON.stringify(nu));
+  T.check('Prvenstvo: the series to choose from (the first one chosen), Domači pokal and Kratke proge too, no hidden track in a series; no "Opusti" before one starts', pick.screen === 'champ' && pick.cards.length >= 4 && pick.cards[0].endsWith('*') &&
+    ['domaci', 'superstars'].every(id => pick.cards.some(c => c.replace('*', '') === id)) && !pick.hid.length && pick.go === 'Začni prvenstvo' && pick.quit, JSON.stringify(pick));
 
+  const naslednja = 'Naslednja dirka: ' + await page.evaluate(() => Lang.of(Core.TRACKS.find(d => d.id === 'kildare'), 'name'));
   // 2. "Domači pokal": round 1 on its first track, driven to the finish; the points on the results
   await page.evaluate(() => document.querySelector('[data-champ="domaci"]').click());
-  await act('champ-go'); await raceOn('jezero', 0);
+  await act('champ-go'); await raceOn('sosnova', 0);
   const r1 = await finish();
   const p1 = PTS[r1.pos - 1] || 0;
-  T.check('round 1 (Jezero Ring): results with a points column, the points of the place, on to the standings', r1.screen === 'results' && /Točke$/.test(r1.head) && r1.myPts === (p1 ? '+' + p1 : '') && /Domači pokal: \+\d+ točk/.test(r1.sub) && r1.btn === 'to-champ:Lestvica prvenstva',
+  T.check('round 1 (Sosnová): results with a points column, the points of the place, on to the standings', r1.screen === 'results' && /Točke$/.test(r1.head) && r1.myPts === (p1 ? '+' + p1 : '') && /Domači pokal: \+\d+ točk/.test(r1.sub) && r1.btn === 'to-champ:Lestvica prvenstva',
     JSON.stringify(r1));
 
   // 3. the standings: every driver, the player's points, round 2 next; kept in the browser
   await page.evaluate(() => document.getElementById('res-restart').click()); await page.waitForTimeout(300);
   const s1 = await standings();
-  T.check('standings after round 1: 20 drivers (19 rivals), the player with the points of the place, round 2 (Gorski reli) next, saved with its field size', s1.screen === 'champ' && s1.rows === 20 && s1.saved && s1.saved.n === 19 && s1.me === 'Ana:' + p1 && s1.tag === 'dirka 2/3' &&
-    s1.go === 'Naslednja dirka: Gorski reli' && s1.chips.startsWith('done,next') && s1.saved && s1.saved.rounds.length === 1 && s1.saved.rounds[0].order.length === 20, JSON.stringify(s1));
+  T.check('standings after round 1: 20 drivers (19 rivals), the player with the points of the place, round 2 (Kildare) next, saved with its field size', s1.screen === 'champ' && s1.rows === 20 && s1.saved && s1.saved.n === 19 && s1.me === 'Ana:' + p1 && s1.tag === 'dirka 2/3' &&
+    s1.go === naslednja && s1.chips.startsWith('done,next') && s1.saved && s1.saved.rounds.length === 1 && s1.saved.rounds[0].order.length === 20, JSON.stringify(s1));
 
   // 4. a reload of the page: the championship is still there, the title button shows the round
   await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
   const title = await page.evaluate(() => document.getElementById('btn-champ').textContent);
   await act('to-champ'); await page.waitForTimeout(300);
   const s2 = await standings();
-  T.check('after a reload: "Prvenstvo · 2/3" on the title screen, the same standings', title === 'Prvenstvo · 2/3' && s2.me === 'Ana:' + p1 && s2.go === 'Naslednja dirka: Gorski reli', `title "${title}", ${JSON.stringify(s2)}`);
+  T.check('after a reload: "Prvenstvo · 2/3" on the title screen, the same standings', title === 'Prvenstvo · 2/3' && s2.me === 'Ana:' + p1 && s2.go === naslednja, `title "${title}", ${JSON.stringify(s2)}`);
 
   // 5. round 2: a restart drives the same round again; left before the finish, it does not count
-  await act('champ-go'); await raceOn('gora', 1);
+  await act('champ-go'); await raceOn('kildare', 1);
   await page.evaluate(() => { window.__game.sim(12, true); });
   await act('restart'); await page.waitForTimeout(300);
   const again = await page.evaluate(() => { const g = window.__game; return { id: g.race.track.def.id, round: g.race.champ && g.race.champ.round, t: g.race.time }; });
   await page.evaluate(() => { window.__game.sim(12, true); });
   await act('to-title'); await act('to-champ'); await page.waitForTimeout(300);
   const s3 = await standings();
-  T.check('round 2: a restart drives it again (Gorski reli, round 2); left before the finish, not counted', again.id === 'gora' && again.round === 1 && again.t < 1 && s3.saved.rounds.length === 1 && s3.tag === 'dirka 2/3',
+  T.check('round 2: a restart drives it again (Kildare, round 2); left before the finish, not counted', again.id === 'kildare' && again.round === 1 && again.t < 1 && s3.saved.rounds.length === 1 && s3.tag === 'dirka 2/3',
     `${JSON.stringify(again)}, rounds saved ${s3.saved.rounds.length}`);
 
   // 6. giving it up: the first tap asks, the second one does it
@@ -82,17 +80,17 @@ try {
   const ask = await page.evaluate(() => ({ btn: document.getElementById('ch-quit').textContent, saved: !!localStorage.getItem('tdgp-champ') }));
   await page.evaluate(() => document.getElementById('ch-quit').click()); await page.waitForTimeout(300);
   const gone = await page.evaluate(() => ({ saved: localStorage.getItem('tdgp-champ'), go: document.getElementById('ch-go').textContent, cards: document.querySelectorAll('[data-champ]').length }));
-  T.check('"Opusti": asks first ("Res opustim?"), a second tap gives it up (the choice again: its kind, the cups behind NEUPORABNO)', ask.btn === 'Res opustim?' && ask.saved && gone.saved === null && gone.go === 'Začni prvenstvo' && gone.cards === 2, JSON.stringify({ ask, gone }));
+  T.check('"Opusti": asks first ("Res opustim?"), a second tap gives it up (the choice of a series again)', ask.btn === 'Res opustim?' && ask.saved && gone.saved === null && gone.go === 'Začni prvenstvo' && gone.cards === pick.cards.length, JSON.stringify({ ask, gone }));
 
-  // 7. the last round of a series: two rounds already driven (the player 2nd, 1st), the third one (Riviera) to the finish
+  // 7. the last round of a series: two rounds already driven (the player 2nd, 1st), the third one (Silkeborg) to the finish
   await page.evaluate(() => {
     const K = Core.champKeys(12), old = (n) => Core.DRIVER_OLD[Core.DRIVER_NAMES.indexOf(n)] || n, ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
-    localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'jezero', order: ord(2).map(old) }, { track: 'gora', order: ord(1).map(old).slice(0, -1), dnf: [old(K[12])] }] }));   // (kept with the drivers' names before the nicknames)
+    localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'sosnova', order: ord(2).map(old) }, { track: 'kildare', order: ord(1).map(old).slice(0, -1), dnf: [old(K[12])] }] }));   // (kept with the drivers' names before the nicknames)
   });
   await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);
   const s4 = await standings();
-  await act('champ-go'); await raceOn('riviera', 2);
+  await act('champ-go'); await raceOn('silkeborg', 2);
   const old = await page.evaluate(() => window.__game.race.cars.length);
   const r4 = await finish();
   await page.evaluate(() => document.getElementById('res-restart').click()); await page.waitForTimeout(300);

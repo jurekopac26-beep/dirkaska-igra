@@ -19,7 +19,7 @@ Raziskava 2. 12. 2026 za odločitev V3 (#1343): kjer snega v resnici ni, zime v 
 **(2a) Monsunski naliv, severozahodni monsun.**
 - Letni čas: deževna doba okt./nov.–mar., vrh dec.–jan. (služba BMKG za NTB napoveduje vrh dežja sredi januarja); jun.–sep. skoraj suho.
 - Pogostost: v vrhu dobe večina dni s plohami, nevihte popoldne in zvečer; več krat na sezono opozorila BMKG za »ekstremno vreme« (močan dež, strele, sunki vetra), npr. ob tropskih ciklonih južno od otoka.
-- Padavine: povprečno ~220 mm dec., ~300 mm jan. (Mataram, preveri; viri se razlikujejo); posamezen naliv lahko več kot 50–100 mm na dan (BMKG, analiza ekstremnega dežja Lombok).
+- Padavine: povprečno 282 mm dec., 290 mm jan. (Mataram, potrjeno 29. 12. na en.wikipedia); posamezen naliv lahko več kot 50–100 mm na dan (BMKG, analiza ekstremnega dežja Lombok).
 - Veter: ob nevihtah sunki do ~40 km/h (opozorila BMKG NTB).
 - Vidljivost: v nalivu zelo slaba (nekaj sto m), siva zavesa, brez megle.
 - Videz: temni nizki oblaki, curki vode na asfaltu, luže ob robnikih, zelena trava in hribi, morje sivo z belimi vrhovi valov.

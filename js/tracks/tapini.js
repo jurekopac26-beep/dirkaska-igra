@@ -8,6 +8,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the player's own car), alone against the clock (def.timeTrial).
   TRACK_DEFS.push({
     id: 'tapini', name: 'Tapini, Papua Nova Gvineja', theme: 'tapini', open: true, timeTrial: true, vehicle: 'cisterna', laps: 1, halfWidth: 4.5,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     desc: 'Zemljena cesta v gorah Papue Nove Gvineje blizu Tapinija: 965 m spusta (−9,4 %, 91 m nižje) po strmem gozdnatem pobočju doline, brez ograje nad sotesko reke Loloipa na desni, grbine v sivo-rjavi zemlji. Samo cisterna, na čas: pripelji jo do cilja.',
     en: { name: 'Tapini, Papua New Guinea', desc: 'The earth road in the mountains of Papua New Guinea near Tapini: 965 m of descent (−9.4 %, 91 m down) along the steep forested side of a valley, no barrier above the Loloipa gorge on the right, bumps in the grey-brown earth. Only the tanker, against the clock: get it to the finish.' },
     recId: 'tapini3',   // ('tapini2' the 0.98 km road since 9. 12. 2026, its records and ghost apart from the old 0.49 km road's; 'tapini3' the relief across since 24. 12. 2026)

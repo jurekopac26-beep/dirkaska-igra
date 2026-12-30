@@ -167,7 +167,7 @@ try {
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
     for (let i = 0; i < 16; i++) { g.sim(0.5, true); for (const c of R.cars) { c.vx = 0; c.vz = 0; } }   // (past the camera's way in at the start; the cars standing)
     const fx = Math.cos(P.h), fz = Math.sin(P.h), rv = R.cars.filter(c => c !== P && Render.viewOf(c) && Render.viewOf(c).xOn && Render.viewOf(c).det).slice(0, 10);
-    rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
+    rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1) + 0.5 * (i & 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
     for (const c of R.cars) if (c !== P && rv.indexOf(c) < 0) { c.place(P.x - fx * 400, P.z - fz * 400, P.h); }   // (the others out of the view)
     Render.setDebug({ xLtS: 1e9 });   // (the pile-up's rule alone: a knocked rival left alone is light without it too, render.js XLT_S)
     Render.resetCam(); const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, 'chase', {}); };
@@ -204,7 +204,7 @@ try {
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
     for (let i = 0; i < 16; i++) { g.sim(0.5, true); for (const c of R.cars) { c.vx = 0; c.vz = 0; } }
     const fx = Math.cos(P.h), fz = Math.sin(P.h), rv = R.cars.filter(c => c !== P && Render.viewOf(c) && Render.viewOf(c).xOn && Render.viewOf(c).det).slice(0, 5);
-    rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
+    rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1) + 0.5 * (i & 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
     for (const c of R.cars) if (c !== P && rv.indexOf(c) < 0) { c.place(P.x - fx * 400, P.z - fz * 400, P.h); }
     const now = performance.now.bind(performance), t0 = now(); performance.now = () => t0 + (now() - t0) * 1000;
     Render.resetCam(); const fr = () => Render.frame(1 / 60, 1, P, 'chase', {}); fr(); fr();

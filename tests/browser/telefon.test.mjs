@@ -1,8 +1,9 @@
 // Telefon (O-2-14, točka 7): the game as the Google Play version runs it, on a phone's profile, so that the phone build cannot fall apart
 // unnoticed: a phone held upright (390 x 844, device pixel ratio 3, a touch screen, isMobile), the processor slowed four times (CDP
-// Emulation.setCPUThrottlingRate 4), the game's own resolution adapting as on a phone (no tdgp-noadapt). Per track (Jezero, Toskana: the two
-// that must always work, CLAUDE.md):
-//   1. the new menu loads and works by touch: no sideways scroll, the title's buttons on the screen; NEUPORABNO · the track · Race! · the weekend's Race! tapped
+// Emulation.setCPUThrottlingRate 4), the game's own resolution adapting as on a phone (no tdgp-noadapt). Per track (the plain test circuit of
+// tests/lib/proga.js and Toskana, a test track behind NEUPORABNO):
+//   1. the new menu loads and works by touch: no sideways scroll, the title's buttons on the screen; NEUPORABNO (an ordinary track: Single race · the
+//      quick list) · the track · Race! tapped
 //   2. the race starts on that track and the player drives (after the flying start)
 //   3. touch steering moves the car: left and right held (with the gas, two fingers) turn it each way (its heading)
 //   4. 20 s of driving (the wall clock's) with the gas held and the steering tapped: the race goes on, the car moves, no page errors
@@ -10,17 +11,17 @@
 //      is measured in the same page right before and after the drive)
 // The layout of the driving buttons on small phones and tablets, the brake and the pause: tests/browser/dotik.test.mjs (O-1-31, točka 9).
 //   node tests/browser/telefon.test.mjs   (TRACKS=toskana: only these; FPS=1: only print the frames a second)
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA, progaIme } from './lib.mjs';
 
 const T = checker('telefon');
 const srv = await serve();
 const browser = await launch();
-const TRACKS = (process.env.TRACKS || 'jezero,toskana').split(',');
+const TRACKS = (process.env.TRACKS || PROGA + ',toskana').split(',');
 const W = 390, H = 844, DRIVE_S = 20;
 // the floor of the frames a second (requestAnimationFrame callbacks over the 20 s), CPU 4x, software WebGL: measured on main 2. 12. 2026,
-// cloud session, 6 runs: Jezero 10.4-12.8, Toskana 5.9-7.3; the floor about 0.4 of the lowest, as a CI machine can be twice as slow and
+// cloud session, 6 runs: Toskana 5.9-7.3; Sosnová 29. 12. 2026: 7.6 (Toskana the same day 5.2); the floor about 0.4 of the lowest, as a CI machine can be twice as slow and
 // more (TEST_SLOW). A change that halves the frames on a phone fails here; the distance and the race's seconds below are low for the same reason
-const MIN_FPS = { jezero: 4, toskana: 2.5 };
+const MIN_FPS = { [PROGA]: 3, toskana: 2.5 };
 // The machine's speed (28. 12. 2026, docs/nestabilni-testi.md 30): the same commit had Jezero at 3.8 fps on one CI machine and 5.5 on another, so
 // the floor goes by the machine and not only by the clock. Two fixed pieces of work that the game's code has no part in, ms (the mean, so that
 // other programs' work counts too): a loop on the slowed processor and a drawing by the software WebGL. REF: a cloud session's machine,
@@ -68,22 +69,24 @@ for (const id of TRACKS) {
   });
   T.check(`${id}: the menu loaded, no sideways scroll, every button within the screen's width`, M.n > 0 && M.sw <= M.cw + 1 && !M.out.length, JSON.stringify(M));
   let menuOk = true; const why = [];
-  // (Jezero and Toskana are test tracks: a player reaches them behind NEUPORABNO, the title's button: its sheet, the track's card, Race!;
-  // then the race weekend over the loaded track, its Race! (from the back, qualifying skipped). The track loads slowly on the slowed processor)
-  const WK = '.intro.wk button.wk-go:not(.gold) >> visible=true';
-  for (const sel of ['[data-act="nu"] >> visible=true', `.izb-sheet.nu [data-t="${id}"] >> visible=true`, `.izb-sheet.nu [data-race="${id}"] >> visible=true`, WK]) {
+  // (Toskana is a test track: a player reaches it behind NEUPORABNO, the title's button: its sheet, the track's card, Race!; an ordinary
+  // track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first. Race! goes straight to the race. The track loads slowly on the slowed processor)
+  const NU = await page.evaluate((id) => !!window.MENU.stanje(Core.TRACKS.find(d => d.id === id)), id), SH = NU ? '.izb-sheet.nu' : '.izb-sheet';
+  const land = progaIme('en', id).split(', ').pop(), n = NU ? 0 : await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
+  const pot = [...(NU ? ['[data-act="nu"]'] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`]), ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
+  for (const sel of pot) {
     try {
-      await page.waitForSelector(sel, { timeout: sel === WK ? 240000 : 60000 });
+      await page.waitForSelector(sel, { timeout: 60000 });
       await page.locator(sel).first().scrollIntoViewIfNeeded();
       const b = await page.locator(sel).first().boundingBox();
       if (!b || b.x < -1 || b.y < -1 || b.x + b.width > W + 1 || b.y + b.height > H + 1) { menuOk = false; why.push(sel + ' off the screen ' + JSON.stringify(b)); }
       await page.tap(sel, { timeout: 60000 }); await page.waitForTimeout(600);
     } catch (e) { menuOk = false; why.push(sel + ': ' + e.message.split('\n')[0]); break; }
   }
-  T.check(`${id}: NEUPORABNO · the track's card · Race! · the weekend's Race! tapped, each on the screen`, menuOk, why.join(' | '));
+  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list · the country'} · the track's card · Race! tapped, each on the screen`, menuOk, why.join(' | '));
 
   // 2. the race on this track, in the player's hands
-  const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 180000, polling: 500 }).then(() => true, () => false);
+  const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 300000, polling: 500 }).then(() => true, () => false);
   T.check(`${id}: the race starts on the track, the player drives`, raced, raced ? '' : JSON.stringify(await page.evaluate(() => { const g = window.__game; return { screen: g.screen, phase: g.phase, track: g.race && g.race.track.def.id }; })));
   if (!raced) { T.check(`${id}: no page errors`, !errors.length, errors.slice(0, 5).join(' | ')); await ctx.close(); continue; }
   await gameWait(1.0);

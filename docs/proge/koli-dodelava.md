@@ -56,7 +56,7 @@ Risanje: `tools/obremenitev.mjs koli` največ 283 klicev in 811 tisoč oglišč;
 
 Vir: OpenStreetMap (glavni API, stanje 28. 11. 2026, isti posnetek kot v drugem krogu). Vse do ~60 m od ceste je zdaj narisano. Napisov in imen ni.
 
-- **Prelet pred dirko** (`fly:` v `js/tracks/koli.js`, Render.pkFly): START, Jerontie, Ukko-Koli, Serpentina 1, Ylä-Koli, CILJ. Le zemljepisna imena. Prelet v meniju (`ROUTES.koli`) ostane orodju `routes.py`.
+- **Prelet pred dirko** (`fly:` v `js/tracks/koli.js`, Render.pkFly): START, Jerontie, Ukko-Koli, Serpentina 1, Ylä-Koli, CILJ. Le zemljepisna imena. Prelet v meniju (`ROUTES.koli`) ostane orodju `routes.py`. (Od 29. 12. 2026 se ne predvaja: dirka se začne takoj, podatki `fly` ostanejo v datoteki proge.)
 - **Jerontie** (`names`, d 331): stranska cesta, ki se priključi 4 m od asfalta, s tremi vrsticami komentatorja.
 - **Avtobusna postajališča** (`highway=bus_stop`, `shelter=no`, `bench=no`; vozlišča 6270986172, 801072184, 6270986173): pri odcepu Jerontie (d 265 in 374) in pod Ukko-Koli (d 1565). Na vsakem je siv jeklen drog z modro kvadratno tablo in belim avtobusom na obeh straneh, brez napisa in številke.
 - **Pipa s pitno vodo** (`man_made=water_tap`, `amenity=drinking_water`, vozlišče 14077985736): 42 m za ciljem in 11 m od ceste. Nizek lit steber z izlivom, kamnito korito in sneg na vrhu.

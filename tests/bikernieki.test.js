@@ -139,6 +139,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     !/exclPush|\.avoid/.test(code) && iP > 0 && iO > iP && iD > iO,
     `${D.FENCES.length} fences ${Math.round(sum(D.FENCES))} m, ${D.WALLS.length} walls ${Math.round(sum(D.WALLS))} m, ${D.ROWS.length} rows; ${far} points past 65 m, ${road} on a raceway`);
 }
+// 5d2. the softer look (js/world-bikernieki-videz7.js): loaded last of the track's files, so that it wraps the finished world
+{
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), iD = html.indexOf('js/world-bikernieki-dan.js'), i7 = html.indexOf('js/world-bikernieki-videz7.js');
+  check('the softer look: loaded after the race day', iD > 0 && i7 > iD, `${iD} < ${i7}`);
+}
 // 5e. the buildings in their outlines, the 330 kV line, the swamp, the cuttings and the woods' height (tools/bikernieki/stavbe.py, OSM and the canopy
 // raster): none of it on the circuit, loaded between the fences and the race day (which sets nothing into the buildings)
 {
