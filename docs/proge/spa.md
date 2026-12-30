@@ -96,3 +96,4 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Smreke imajo na VISOKI raztrgan obris vej (do 60 m), na NIZKI so svetlejše.
   - Sence dreves so tudi na VISOKI iz bolj grobe kopije, zožene na tri četrtine krošnje. V gneči z 22 avti je zato v gozdu do ~140 tisoč oglišč manj (62 s dirke: 850 → 711 tisoč).
   - Ni popravljeno: tik po startu (8–9,5 s, 22 avtov, VISOKA) je kakšna sličica še do 1,32 milijona oglišč in 436 klicev. V njej se poleg slike za voznikom nariše še živa slika za veliki zaslon (`js/world-zaslon.js`, skupna datoteka). Brez nje je pri 8,75 s 0,72 milijona oglišč.
+  - Neodvisen pregled (22 avtov, 81 s dirke, VISOKA): povprečno 597 → 527 tisoč oglišč. Kopije dreves za sence dodajo 0–7 klicev risanja na sličico (povprečno okoli 1,5), ker jih izločanje nevidnih senc (`castCut`) ne zajame; največ klicev ostane 433. Na NIZKI ni razlike.
