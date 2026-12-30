@@ -153,7 +153,7 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
   - **Ometane fasade:** približno dve tretjini hiš imata kamniti pas pod okni prvega in zadnjega nadstropja, s senco pod njim (npr. pri 4400 m levo). Trgovska pritličja in poslovne stavbe ga nimajo.
   - **Drevesa:** rob krošnje je bolj raztrgan, listje v senci temnejše in hladnejše, na soncu toplejše; modeli in število točk so isti.
   - **Črte na cesti:** pravilo iz prejšnjega kroga (enosmerne ulice z enim pasom in ožje od 5,2 m brez sredinske črte) je pregledano in ostaja.
-  - **Meritev:** v teku (22 avtov, ves krog, VISOKA suho, dež in noč).
+  - **Meritev** (22 avtov, VISOKA, vsakih 100 m od 0 do 6800 m, 844 × 390; prej in potem z isto skripto in isto postavitvijo avtov): suho največ 239 klicev (6100 m) in 798 tisoč oglišč (2500 m), dež 243 (6100 m) in 780 tisoč (4500 m), noč 275 (6100 m) in 855 tisoč (5100 m). Pred krogom enako število klicev, oglišč pa na istih mestih do 0,5 tisoč manj ali več. Številke niso neposredno primerljive s prejšnjim krogom, ker je postavitev avtov drugačna.
   - **Viri:** OSM kot doslej (tiri, pločniki, `lanes`, `oneway`); novih virov krog ne uporablja.
   - **Približki (ocena, ne po viru):** širina in odtenek pasu tirov, odtenek asfalta na pločnikih ter delež in lega pasov na fasadah; OSM teh podatkov nima.
   - **Ostaja:** vogalni stolpiči in ograje na strehah, tira ±1,5 m od osi pri 1714–1839 m, robnik je v ravnini vozišča, krošnje so od blizu še vedno nizkopoligonske, kratek kos robnika ob ograji pri 5400 m desno.
