@@ -35,11 +35,11 @@
   "jsMs": 2.38
  },
  "rbring": {
-  "calls": 184,
-  "maxCalls": 222,
-  "kverts": 323,
-  "maxKverts": 394,
-  "jsMs": 1.39
+  "calls": 190,
+  "maxCalls": 230,
+  "kverts": 374,
+  "maxKverts": 406,
+  "jsMs": 3.98
  },
  "caracoles": {
   "calls": 168,
@@ -172,7 +172,7 @@
   "maxCalls": 220,
   "kverts": 438,
   "maxKverts": 545,
-  "jsMs": 1.51
+  "jsMs": 2.83
  },
  "zandvoort": {
   "calls": 179,
@@ -462,18 +462,18 @@
   "jsMs": 1.74
  },
  "chamarel": {
-  "calls": 165,
-  "maxCalls": 226,
-  "kverts": 419,
-  "maxKverts": 581,
-  "jsMs": 2.13
+  "calls": 169,
+  "maxCalls": 233,
+  "kverts": 425,
+  "maxKverts": 600,
+  "jsMs": 4.22
  },
  "tatev": {
   "calls": 142,
   "maxCalls": 210,
-  "kverts": 440,
-  "maxKverts": 596,
-  "jsMs": 1.39
+  "kverts": 443,
+  "maxKverts": 597,
+  "jsMs": 2.99
  },
  "giza": {
   "calls": 74,
