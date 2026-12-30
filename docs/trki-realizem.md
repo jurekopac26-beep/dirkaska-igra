@@ -3611,6 +3611,16 @@ Preostala razlika so samo tri namerne spremembe 3. stopnje: deli se na cesti odr
 števke. `celo-zidu` uporablja staro obliko Sosnove (`sosnova-zobje`, kot v #2434); prag je isti, zelen je tukaj in z
 novo Sosnovo z `main`.
 
+Pognano po popravku (29. in 30. 12.):
+
+- veja `trki/avto-avto-2912` (koda `6d75ea5e2`): 27 povezanih testov v Node; rdeča sta samo `trki` (1 od 118,
+  `knock/pit-nova/real`) in `odpadli-deli` (dve vrstici za Spa), enako kot pred popravkom;
+- veja `trki/resevanje-prosto-2912`: 23 testov v Node, rdeči ista dva in `races` (referenca ni osvežena; od 400 dirk ni
+  nobena drugačna kot prej); v `golden` je vseh 560 voženj enakih 2. stopnji; v brskalniku so zeleni `crash`, `crash-2`,
+  `nova`, `ograje`, `online`, `online-trk` in `promet`;
+- poskusni spoj z `main` (`f7a40c549`, ni objavljen): 13 testov, rdeč samo `trki` (ista ena vrstica); `odpadli-deli` je
+  tam zelen, ker je referenca za Spa na `main` že osvežena.
+
 ### Dodatek: rešeni avto pride na prosto mesto (veja `trki/resevanje-prosto-2912`)
 
 Ločen majhen popravek iz `511a66f46`, samo trki Realistična. Prej je reševanje (gumb Na progo, samodejno, iz zastoja, nova kolesa ob cesti) avto postavilo na običajno mesto, tudi če je tam kdo stal ali ravno pripeljal; stik ju je nato v enem koraku razmaknil. Zdaj (`KR_PR`, `Race._prPlace` in `_prFree` v `js/core.js`):
