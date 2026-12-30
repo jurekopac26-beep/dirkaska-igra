@@ -32,13 +32,7 @@
   // ---- the plants (unit height 1, instanced; LK.woods): 0 a date palm (a trunk of old leaf bases, a crown of stiff grey-green fronds
   //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a dwarf shrub of the
   //      desert (low, grey-green, in a small mound of blown sand); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
-  // the close middle of a near shrub: eight faces hidden among its twigs (a puff's twenty stood there; thousands of shrubs, each drawn into the
-  // shadows too). It takes a puff's twelve random numbers, so the twigs stand where they were
-  function sredica(g, y, r, h, col, R) {
-    const k = [...Array(12)].map(() => 1 + (R() - 0.5) * 0.4), E = [0, 1, 2, 3].map(q => { const a = q * Math.PI / 2 + 0.4; return [Math.cos(a) * r * k[q], y, Math.sin(a) * r * k[q]]; });
-    const T = [0, y + h * k[4], 0], B = [0, y - h * k[5], 0], c = (v) => col.map(x => x * v), n = E.map(e => { const l = Math.hypot(e[0], 0.05, e[2]); return [e[0] / l, 0.05 / l, e[2] / l]; }), inn = [0, y, 0];
-    for (let q = 0; q < 4; q++) { const p = (q + 1) % 4; g.triON(T, E[q], E[p], [0, 1, 0], n[q], n[p], inn, c(1.05), c(0.75), c(0.75)); g.triON(B, E[q], E[p], [0, -1, 0], n[q], n[p], inn, c(0.6), c(0.75), c(0.75)); }
-  }
+  const SK_VET = [0.834, 0.552];   // (down the wind: the same way as the ground's drifts, skGround)
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
@@ -67,20 +61,35 @@
         cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.46, 0.55, 1.12, q < 3));
       }
     } else {
-      if (!far) sredica(g, 0.34, 0.2, 0.3, [0.43, 0.42, 0.32], R);   // (two twigs in five dry, straw-coloured; the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
-      const nv = far ? 9 : 20;
-      for (let k = 0; k < nv; k++) {
-        const a = k * 2.4 + R() * 0.5, e = 0.25 + 1.15 * Math.sqrt((k + 0.5) / nv) * (0.8 + R() * 0.3), c = Math.cos(a), t = Math.sin(a), o = Math.sin(e), u = Math.cos(e), l = 0.42 + R() * 0.2, w = (0.095 + R() * 0.06) * (far ? 1.7 : 1), v = 0.85 + R() * 0.4;
-        const q = [c * o * l, 0.36 + u * l * 1.25, t * o * l], b = [c * o * 0.12, 0.34, t * o * 0.12], suh = k % 5 === 1 || k % 5 === 3, C1 = suh ? [0.74 * v, 0.63 * v, 0.45 * v] : [0.56 * v, 0.57 * v, 0.44 * v], C0 = suh ? [0.5, 0.41, 0.29] : [0.41, 0.41, 0.31], N = [c * o, 0.5 + u, t * o];
-        g.triON(q, [b[0] - t * w, b[1], b[2] + c * w], [b[0] + t * w, b[1], b[2] - c * w], N, N, N, [0, -9, 0], C1, C0, C0);
+      // the commonest dwarf shrub of Bahrain's desert (Tetraena qatarensis): a low cushion of many short twigs, grey-green, straw-coloured where they
+      // have dried; near, with its small thick leaves
+      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NG = far ? 5 : 15, inn = [0, -9, 0];
+      for (let q = 0; q < NG; q++) {   // (its bunches of twigs: some green, some dry, sand showing between the outer ones)
+        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : 0.17) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
+        const E = [...Array(n)].map((_, k) => { const b = (k + R() * 0.6) / n * TAU, m = r * (0.8 + R() * 0.4); return [x + Math.cos(b) * m, y - (far ? 0.1 : 0.34), z + Math.sin(b) * m]; }), T = [x * 1.1, y + h, z * 1.1], NO = (P) => { const e = [P[0] - x + x * 0.6, 0.12, P[2] - z + z * 0.6], l = Math.hypot(...e); return e.map(w => w / l); };
+        for (let k = 0; k < n; k++) { const P = E[k], Q = E[(k + 1) % n]; g.triON(T, P, Q, [x, 0.8, z], NO(P), NO(Q), inn, C.map(w => w * v), LE, LE); }
+        if (!far) for (let k = 0; k < 9; k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
+          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / 9 * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.07 + R() * 0.07, w = 0.036 + R() * 0.026, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
+          g.triON([g0[0] + c * o * l, g0[1] + (u + 0.15) * l * 1.6, g0[2] + t * o * l], [g0[0] - t * w, g0[1], g0[2] + c * w], [g0[0] + t * w, g0[1], g0[2] - c * w], N, N, N, inn, cl, cl.map(f => f * 0.7), cl.map(f => f * 0.7));
+        }
       }
-      // the sand the wind has heaped up round it: a low mound, drawn out down the wind, its foot under the ground
-      const n = far ? 5 : 9, SA = [0.77, 0.695, 0.585], top = [0.05, 0.42, 0.05], ed = [];
-      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = (0.68 + 0.3 * Math.max(0, (c + s) * 0.707)) * (0.9 + R() * 0.2); ed.push([[c * r, -0.3, s * r], [c * 0.5, 0.87, s * 0.5]]); }
+      // the sand the wind has heaped up round it (a nabkha): a low mound, its tail drawn out down the wind (SK_VET; skPoVetru turns every one of them so), its foot under the ground
+      const n = far ? 7 : 12, SA = [0.75, 0.665, 0.525], top = [0.1 * SK_VET[0], 0.3, 0.1 * SK_VET[1]], ed = [], a0 = Math.atan2(SK_VET[1], SK_VET[0]);
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, c = Math.cos(a), s = Math.sin(a), z = Math.pow(Math.max(0, c * SK_VET[0] + s * SK_VET[1]), 4), r = (0.7 + 1.05 * z) * (0.92 + R() * 0.16); ed.push([[c * r, lerp(-0.22, -0.08, z), s * r], [c * 0.4, 0.9, s * 0.4]]); }
       for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 2) geo.attributes.position.skVet = true; return geo;   // (the mark on the attribute: the builder's chunks share it, not the geometry)
+  }
+  // the shrubs' instances turned so that their mounds' tails lie down the wind, each a little its own way (the builder turns every plant at random)
+  function skPoVetru(root) {
+    const M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); let n = 0;
+    root.traverse(m => {
+      if (!m.isInstancedMesh || !m.geometry.attributes.position.skVet) return;
+      for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); M.decompose(p, q, s); const e = Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453; m.setMatrixAt(i, M.compose(p, q.setFromAxisAngle(Y, (e - Math.floor(e) - 0.5) * 0.7), s)); n++; }
+      m.instanceMatrix.needsUpdate = true;
+    });
+    return n;
   }
   // on the land cover (0 the circuit's own sand, 1 the lawns and the gardens, 2 the open desert, 3 the car parks and the buildings): the
   // lawns palms with a few young trees and shrubs; the circuit's sand its young trees and shrubs, a palm here and there; the open desert
@@ -1039,22 +1048,22 @@
   // (the meshes of one material within SK_C m, the plants and stones of one shape within SK_BOX m are one; a shadow's triangles thinner than SK_TAN m, less than
   // a dot of its map, are left out)
   function skManjKlicev(o) {
-    const SK_C = 450, SK_KL = 3000, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
+    const SK_C = 700, SK_KL = 6500, SK_NV = 20000, SK_ST = 60000, SK_RA = 24000, SK_RK = 14000, SK_LJ = 25, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
     const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
     const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
     zbral(root);
     const mir = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !!m.parent && !Array.isArray(m.material) && !m.children.length && !m.matrixAutoUpdate && m.visible && m.frustumCulled && m.layers.mask === 1 && !drz.has(m) && !m.customDepthMaterial && m.onBeforeRender === THREE.Object3D.prototype.onBeforeRender;
     const skupaj = (L) => {   // one mesh of the meshes L (the same material, attributes and flags)
-      const a = L[0], g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ix = !!a.geometry.index;
+      const a = L[0], g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ix = L.some(m => !!m.geometry.index);
       for (const k in a.geometry.attributes) { const s = a.geometry.attributes[k].itemSize, A0 = a.geometry.attributes[k], F = new A0.array.constructor(nv * s); let q = 0; for (const m of L) { F.set(m.geometry.attributes[k].array, q); q += m.geometry.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(F, s, A0.normalized)); }
-      if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index.array; for (let k = 0; k < J.length; k++) I.push(J[k] + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
+      if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index && m.geometry.index.array, nj = J ? J.length : m.geometry.attributes.position.count; for (let k = 0; k < nj; k++) I.push((J ? J[k] : k) + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
       g.computeBoundingSphere();
       const n = new THREE.Mesh(g, a.material); n.name = a.name; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; Object.assign(n.userData, a.userData); n.matrixAutoUpdate = false; root.add(n);
       for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++; return n;
     };
     // joined two by two, the best gain first, while the draws spared outweigh the vertices drawn for nothing: a piece is in view about as often as
-    // its radius and c0 m more are long, a draw is worth SK_KL vertices (the limits' own ratio: 900 thousand to 300)
+    // its radius and c0 m more are long, a draw is worth SK_KL vertices (the crowd of 22 cars is short of draws, not of vertices)
     const pari = (K, c0, naj, kl) => {   // (K: { L: its pieces, n: vertices, s: the ball round it }; naj: the widest ball's radius; kl: a draw's worth)
       const cena = (n, r) => ((kl || SK_KL) + n) * (r + c0), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return R > (naj || 1e9) ? 0 : cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
       for (;;) {
@@ -1063,6 +1072,15 @@
         if (R > a.s.radius && R > b.s.radius) { a.s.center.lerp(b.s.center, (R - a.s.radius) / d); a.s.radius = R; } else if (b.s.radius > a.s.radius) a.s.copy(b.s);
         a.L.push(...b.L); a.n += b.n; K.splice(B, 1);
       }
+    };
+    // the boxes round a mesh's triangles, one for each cell of SK_VC m
+    const SK_VC = 48, SK_VP = 2, celice = (m) => {
+      const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3, K = new Map(); 
+      for (let q = 0; q < n; q += 3) {
+        const a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, k = Math.floor((P[a] + P[b] + P[c]) / 3 / SK_VC) * 4096 + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / SK_VC);
+        let B = K.get(k); if (!B) K.set(k, B = new THREE.Box3()); for (const j of [a, b, c]) { const x = P[j], y = P[j + 1], z = P[j + 2]; if (x < B.min.x) B.min.x = x; if (y < B.min.y) B.min.y = y; if (z < B.min.z) B.min.z = z; if (x > B.max.x) B.max.x = x; if (y > B.max.y) B.max.y = y; if (z > B.max.z) B.max.z = z; }
+      }
+      return [...K.values()].map(b => b.expandByScalar(SK_VP));
     };
     const C = new Map(), lo = o.shadowLo || (o.shadowLo = []);
     for (const m of L0) {
@@ -1079,18 +1097,18 @@
     // (the cells of a side joined as the meshes below, where it pays within the sun's box: SK_BOX, half its width)
     const sm = {}, Q = new Map();
     for (const [k, L] of C) { const side = +k.split(',')[0], b = new THREE.Box3().setFromArray(L); let K = Q.get(side); if (!K) Q.set(side, K = []); K.push({ L: [L], n: L.length / 3, s: b.getBoundingSphere(new THREE.Sphere()) }); }
-    for (const [side, K] of Q) for (const e of pari(K, SK_BOX, 0, 14000)) {
+    for (const [side, K] of Q) for (const e of pari(K, SK_BOX, 0, 40000)) {
       const F = new Float32Array(e.n * 3); let q = 0; for (const L of e.L) { F.set(L, q); q += L.length; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(F, 3)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); lo.push([m, { visible: true, userData: { vb: [g.boundingBox], vbw: [g.boundingBox] } }]); st.senc++;   // (vb: only where its box is in the sun's: Render's boxesIn)
+      const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); const vb = celice(m); lo.push([m, { visible: true, userData: { vb, vbw: vb } }]); st.senc++;   // (vb: only where one of its cells' boxes is in the sun's: Render's boxesIn)
     }
     // (after the shadows: the barriers and the still scenery throw none of their own any more, so they are joined too)
     const S = new Map();
     for (const m of L0) {
       if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
-      if (nv > 9000 || m.name === 'roadwear' || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name && m.name !== 'ao') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
+      if (nv > SK_NV || (m.name === 'roadwear' && o.cullFog) || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name && m.name !== 'ao' && m.name !== 'roadwear') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
       m.geometry.computeBoundingSphere();
-      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, !!m.geometry.index, Object.keys(A).map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
+      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, Object.keys(A).sort().map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
       let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
     }
     for (const L of S.values()) for (const k of pari(L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_C)) if (k.L.length > 1) skupaj(k.L);
@@ -1133,6 +1151,65 @@
       cull[cull.findIndex(v => v.m === a)] = { m: n, x: c.x, z: c.z, r: q.s.radius };
       for (const m of q.L) { root.remove(m); m.dispose(); const j = cull.findIndex(v => v.m === m); if (j >= 0) cull.splice(j, 1); } st.rastlin = (st.rastlin || 0) + q.L.length;
     }
+    // the stands' steps (js/world-ljudje.js: a mesh for each cell, all of one material), a stand's cells seen together: joined with a draw worth SK_ST
+    // vertices; in their place on the list of the far ones, with their own ball (the lower details hide them as before, a stand at a time)
+    const stop = root.children.filter(m => m.name === 'standSteps' && m.isMesh && !m.matrixAutoUpdate && m.visible && m.matrix.equals(enota) && cull.filter(c => c.m === m).length === 1);
+    for (const k of pari(stop.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_BOX, 0, SK_ST)) if (k.L.length > 1) {
+      const st0 = new Set(k.L), n = skupaj(k.L), b = n.geometry.boundingSphere; for (let j = cull.length - 1; j >= 0; j--) if (st0.has(cull[j].m)) cull.splice(j, 1);
+      cull.push({ m: n, x: b.center.x, z: b.center.z, r: b.radius });
+    }
+    // the single plants and stones of a few shapes (a draw each for one to fifty of them): those of one material and shadow within SK_BOX m written out
+    // into one plain mesh, their colours in its vertices
+    const M1 = new Map(), v3 = new THREE.Vector3(), n3 = new THREE.Matrix3();
+    for (const m of root.children) {
+      const g = m.geometry, A = g && g.attributes; if (!m.isInstancedMesh || m.name || !m.userData.vb || m.userData.tb || m.userData.th || dvoj.has(m) || m.customDepthMaterial || m.children.length || m.matrixAutoUpdate || !m.visible || m.layers.mask !== 1 || m.material.transparent || !m.instanceColor || m.instanceColor.noSeason || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || Object.keys(A).sort().join() !== 'color,normal,position' || A.color.itemSize !== 3 || A.color.normalized || cull.filter(c => c.m === m).length !== 1) continue;
+      const nv = m.count * (g.index || A.position).count; if (nv > SK_RA) continue;
+      const k = [m.material.uuid, m.castShadow, m.receiveShadow, m.renderOrder].join(); let L = M1.get(k); if (!L) M1.set(k, L = []); L.push({ L: [m], n: nv, s: g.boundingSphere.clone().applyMatrix4(m.matrix) });
+    }
+    for (const K of M1.values()) for (const e of pari(K, SK_BOX, 0, SK_RK)) {
+      if (e.L.length < 2) continue;
+      const a = e.L[0], F = [0, 1, 2].map(() => new Float32Array(e.n * 3)), vb = []; let q = 0;
+      for (const m of e.L) {
+        const A = m.geometry.attributes, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : A.position.count, C = m.instanceColor.array;
+        for (let j = 0; j < m.count; j++) { m4.fromArray(m.instanceMatrix.array, j * 16).premultiply(m.matrix); n3.getNormalMatrix(m4);
+          for (let i = 0; i < n; i++, q += 3) { const u = I ? I[i] : i; v3.fromBufferAttribute(A.position, u).applyMatrix4(m4).toArray(F[0], q); v3.fromBufferAttribute(A.normal, u).applyMatrix3(n3).normalize().toArray(F[1], q); for (let c = 0; c < 3; c++) F[2][q + c] = A.color.array[u * 3 + c] * C[j * 3 + c]; } }
+        vb.push(...m.userData.vb.map(b => b.clone().applyMatrix4(m.matrix)));
+      }
+      const g = new THREE.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => g.setAttribute(k, new THREE.BufferAttribute(F[i], 3))); g.boundingSphere = e.s.clone();
+      const n = new THREE.Mesh(g, a.material); n.castShadow = a.castShadow; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; n.matrixAutoUpdate = false; Object.assign(n.userData, a.userData, { vb }); delete n.userData.vbw; delete n.userData.ov; root.add(n);
+      const st0 = new Set(e.L); for (let j = cull.length - 1; j >= 0; j--) if (st0.has(cull[j].m)) cull.splice(j, 1);
+      cull.push({ m: n, x: e.s.center.x, z: e.s.center.z, r: e.s.radius }); for (const m of e.L) { root.remove(m); m.dispose(); } st.zapisanih = (st.zapisanih || 0) + e.L.length;
+    }
+    // the still meshes that lie in a few places all round the circuit (the marks, the names, the fences, the walls, the stands' steps: a ball of
+    // half the circuit round each, so drawn from anywhere): a box round their triangles in each cell of SK_VC m (userData.vb), on the list of
+    // those that Render draws only where one of their boxes is in the view (world.cull, as the plants' chunks); r: never for their distance.
+    // Not those moved by their shader (the flags) or built anew in the race. SK_VP: spare metres
+    const vCull = new Set(cull.map(c => c.m)), senceV = new Set([].concat(...lo)), okolje = [];
+    root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || senceV.has(m) || m.userData.vb || !m.visible || !m.frustumCulled || m.children.length || m.layers.mask !== 1 || m.matrixAutoUpdate || m.name === 'flags' || m.material.isShaderMaterial || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || !m.matrixWorld.equals(enota)) return;
+      const A = m.geometry.attributes.position; if (!A || !A.isBufferAttribute || A.usage !== THREE.StaticDrawUsage) return; okolje.push(m);
+    });
+    for (const m of okolje) {
+      const vb = celice(m); if (!vb.length) continue;
+      m.userData.vb = m.userData.vbw = vb; st.skatel = (st.skatel || 0) + vb.length;
+      if (!vCull.has(m)) cull.push({ m, x: 0, z: 0, r: Infinity });
+    }
+    if (!o.cull) o.cull = cull;
+    // the fly-past's smoke (js/world-rbring.js: three ribbons built anew every frame, no ball of their own): no draw while none of it is in the view
+    const kF = new THREE.Frustum(), kM = new THREE.Matrix4(), kB = new THREE.Box3(), kV = new THREE.Vector3();
+    root.traverse(m => {
+      if (m.name !== 'jet smoke' || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return; const g = m.geometry; let n0 = -1;
+      m.onBeforeRender = (rr, sc, cam) => {
+        const n = g.drawRange.count, P = g.attributes.position.array; if (!(n > 0 && n < Infinity)) return;
+        kB.makeEmpty(); for (let k = 0, e = (n / 6 + 1) * 6; k < e; k += 3) kB.expandByPoint(kV.fromArray(P, k));
+        kF.setFromProjectionMatrix(kM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if (!kF.intersectsBox(kB)) { n0 = n; g.setDrawRange(0, 0); }
+      };
+      m.onAfterRender = () => { if (n0 >= 0) { g.setDrawRange(0, n0); n0 = -1; } };
+    });
+    // the people farther than SK_LJ m throw no shadow: the sun's disc (half a degree) blurs a person's on the seats, and it cost a draw a stand
+    const lj = []; root.traverse(m => { if (m.name === 'people' && m.isMesh && m.castShadow && m.geometry.boundingSphere) lj.push(m); });
+    if (lj.length && o.dyn) { const e0 = o.dyn.ext; o.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); const K = cam && cam.position ? cam : Render.camera; if (K && K.position) for (const m of lj) { const b = m.geometry.boundingSphere; m.castShadow = K.position.distanceTo(b.center) < b.radius + SK_LJ; } }; }
     if (o.st) o.st.manjKlicev = st;
     return st;
   }
@@ -1140,7 +1217,7 @@
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o)); }   // (ownRnd: no seeded draws taken for the new objects' names)
+      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); const g = skPoVetru(o.root); if (o.st) o.st.grmi = g; if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o)); }   // (ownRnd: no seeded draws taken for the new objects' names)
       return r;
     };
   }
