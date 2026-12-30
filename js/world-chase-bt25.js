@@ -40,7 +40,7 @@
         const y = gT(x, z); if (!(y > T.hy[i] - 0.6)) continue;   // (the ground falls away here: no bank)
         const sl = slope(x, z); if (sl > C.maxSl) continue;
         if (r0 < C.share) { if (C.patchSl && sl > C.patchSl) continue; const P = C.patch(R, sl, i); if (tla) tla.add(gT, x, z, P.r, P.col, R, 0.05); else soil(soft, gT, x, z, P.r, P.col, R, 0.05); st.breg++; }
-        else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(i))) { const h = R(), col = C.bush(R, i); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, col, R); st.bregGrmi++; }
+        else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(i))) { const h = R(), col = C.bush(R, i); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, col, R, C.bushV); st.bregGrmi++; }
         else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.24 + h * 0.18, 0.28 + h * 0.26, C.tuft(R, i), R, 5); st.bregSopi++; }
       }
     }
