@@ -704,13 +704,13 @@
   // a world built for the night (VISOKA) is cut into bigger pieces (the grass, the soft verge and the willows bigger still: nearly all of them is in view anyway), fewer calls: it casts no shadow then (peNoc), so there is room in the points for the calls the headlights and the floodlights take
   function peMera(opts) {
     const n = opts.tier > 1 && typeof Render !== 'undefined' && Render.atmos && Render.atmos.tod === 'night';
-    peDrobno.length = 0; peNocni = n; PE_KOS = n ? 56000 : 24000; PE_KOS1 = n ? 48000 : opts.tier > 1 ? 16000 : 15000;
+    peDrobno.length = 0; peNocni = n; PE_KOS = n ? 56000 : 28000; PE_KOS1 = n ? 48000 : opts.tier > 1 ? 18000 : 15000;
   }
   // »Videz, 16. krog«: the small things drawn alone, each a call: joined with their like (VISOKA). The chequered line across the road, some cells of a picture, as painted squares with the pit lane's lines, and those with
   // the road's own (the same paint, worn as they are); the double-sided plain things with the other plain ones, their triangles laid twice; the gantry's one board and the small
   // windows in one picture, the people of two stands side by side in one mesh. The same places, shapes and colours
   function peMali(w) {
-    let vz = null, pit = null, ces = null, sah = null, ds = null, ljudje = []; const okna = [], mat = new Map();
+    let vz = null, pit = null, ces = null, sah = null, ds = null, fas = null, ljudje = []; const okna = [], mat = new Map();
     w.root.traverse((m) => { const t = m.isMesh && !m.isInstancedMesh && m.material, g = t && m.geometry; if (!t || Array.isArray(t) || !t.isMeshLambertMaterial || !m.visible || m.parent.visible === false || !m.matrix.equals(PE_ID) || m.children.length || Object.keys(m.userData).length) return;
       if (m.name === 'people') { ljudje.push(m); return; }
       const n = g.attributes.position.count, i = t.map && t.map.image, u = t.userData;
@@ -718,6 +718,7 @@
       else if (!i && !m.name && t.vertexColors && t.side === THREE.FrontSide && !u.noVz && !t.transparent && !g.index) { mat.set(t, (mat.get(t) || 0) + n); if (!vz || mat.get(t) > mat.get(vz.material)) vz = m; }
       else if (!i && !m.name && t.vertexColors && t.side === THREE.DoubleSide && !t.transparent && !u.noVz && n < 6000 && !g.attributes.peW) (ds = ds || []).push(m);
       else if (i && n === 6 && !g.index && i.width === 64 && i.height === 16) sah = m;
+      else if (i && t.map === API.peFas) { if (fas && fas.material !== t && fas.material.vertexColors === t.vertexColors && fas.material.side === t.side && fas.material.color.equals(t.color)) m.material = fas.material; else fas = fas || m; }   // (the facade picture stays its own: the game lights its windows at night, Render.litWindows)
       else if (i && !g.index && !m.name && n < 100 && !t.transparent && !m.castShadow) okna.push(m); });
     const plos = (m, P, N, C) => { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3)); const q = new THREE.Mesh(g, m.material); q.name = m.name; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.renderOrder = m.renderOrder; q.matrixAutoUpdate = false; m.parent.add(q); return q; };
     const proc = (m) => { m.parent.remove(m); m.geometry.dispose(); };
@@ -761,7 +762,7 @@
   // coast's straw-coloured grass the two together were bright orange, with red gorse and pines, both evergreen. So the builder colours the autumn itself (peJesen: the
   // grass a shade browner, the birches yellow, little bloom on the gorse) and the render leaves it as built; the winter's snow is the shared one
   World.ext.pembrey = (scene, tex, opts) => {
-    API.peJesen = !!opts && opts.season === 'autumn';
+    API.peJesen = !!opts && opts.season === 'autumn'; API.peFas = tex.facade;
     if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
     return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peSkladi(out, tex, scene); peBoksi(out, tex); peGaraze(out, tex); peStrehaBoksov(out); peSipine(out); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
