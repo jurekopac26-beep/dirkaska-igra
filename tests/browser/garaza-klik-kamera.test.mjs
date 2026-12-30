@@ -67,10 +67,10 @@ try {
         const see = async (n, f) => { let m = 0, t = 0; f(); const busy = G.busy; do { await __adv(0.25); t += 0.25; m = Math.max(m, __diff(a, __cam())); } while ((G.busy || t < 1.5) && t < 60); o.n[n] = [busy, t]; if (m > 1e-4) o.bad.push([n, m]); };
         const fit = async (e) => { await see('the part ' + e, () => M.del(e)); const q = P.options(e).filter(q => q.k && q.k !== P.has(e) && !P.zaklenjen(e, q.k)).pop(); await see('its choice ' + e, () => M.izberi(q.k)); await see(e, () => M.kupi()); };
         const C = g.S.cars.levs, b = G.box('col' + [2, 5].find(i => i !== C.color)); if (yaw) await see('paint', () => g.doPaint([2, 5].find(i => i !== C.color))); else await see('paint', () => g.onTap(b.x + b.w / 2, b.y + b.h / 2));
-        await see('the menu open', () => M.meni()); await see('the menu shut', () => { K.back(); K.back(); }); await fit('platisca'); await fit('bati');
+        await see('the menu open', () => M.meni()); await see('the menu shut', () => { K.back(); K.back(); }); await fit('platisca'); await fit('turbo');
         C.cond = { clean: 0.3, body: 0.3, engine: 0.3 }; await see('the part service', () => M.del('servis')); await see('service', () => { M.izberi(3); M.kupi(); }); await see('shut', () => { K.back(); K.back(); });
         await see('another car', () => g.pickCar('truck')); for (let i = 0; i < 120 && G.cur.M.id !== 'truck'; i++) await __adv(0.25); await see('the truck', () => {}); o.car = G.cur.M.id; return o; }, yaw);
-      T.check(`${w}×${h}, turned by ${yaw}: painting, fitting, service, the menu and another car leave the camera where the player left it`, r.id === 'levs' && r.car === 'truck' && ['paint', 'platisca', 'bati', 'service'].every(n => r.n[n][0] && r.n[n][1] > 3) && !r.bad.length, J(r)); } }
+      T.check(`${w}×${h}, turned by ${yaw}: painting, fitting, service, the menu and another car leave the camera where the player left it`, r.id === 'levs' && r.car === 'truck' && ['paint', 'platisca', 'turbo', 'service'].every(n => r.n[n][0] && r.n[n][1] > 3) && !r.bad.length, J(r)); } }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

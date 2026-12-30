@@ -190,7 +190,7 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
 // 6. The guide of the first visit and the messages stand above the menu (it once hung over both: a ring was missing, »Naprej« could not be pressed).
-const GUIDE = ['car:wheel', 'col3', '#g-klik .gk-tog', '#g-prev'];
+const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
 for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setViewportSize({ width: w, height: h });
   const S = []; await page.evaluate(async () => { __garage.hold = true; GarageKlik.back(); await __adv(0.8); __draw(true); __garage.guide(0); });
   for (const at of GUIDE) { S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -268,7 +268,7 @@ const size = async (w, h) => { await page.setViewportSize({ width: w, height: h 
       const M = q('#g-klik .gk-moz').getBoundingClientRect(); for (const e of [q('#g-klik .gk-moz button'), ...q('#g-klik .gk-moz button').children]) { const z = e.getBoundingClientRect(); if (z.height && (z.top < M.top - 1 || z.bottom > Math.min(M.bottom, L.bottom) + 1)) o.bad.push(what + ': a choice'); }
       if (q('#g-klik .gk-moz button').getBoundingClientRect().height < 38) o.bad.push(what + ': a low choice'); };
     for (const el of ['platisca', 'zarometi', 'krilo', 'nalepke']) { GarageKlik.open(el); GarageKlik.M.meni(); await __adv(2); look(el); GarageKlik.back(); GarageKlik.back(); await __adv(1); } return o; })); }
-  T.check('low upright phones: the car beside the open choices is as wide as on the old page, whole, and the car / truck switch free', up.every(o => o.wide.platisca >= 150 && o.wide.zarometi >= 140 && o.wide.krilo >= 140 && o.wide.nalepke >= 140 && !o.bad.length), J(up)); }
+  T.check('low upright phones: the car beside the open choices is no stamp and stays in its place at its size whichever part is open (K1388), whole, and the car / truck switch free', up.every(o => Object.values(o.wide).every(w => w >= 135 && Math.abs(w - o.wide.platisca) <= 1) && !o.bad.length), J(up)); }
 // 9. In the player's language, the four kinds of a lamp, and a fitting show without the outline.
 { await size(412, 915);
   const r = await page.evaluate(async () => { const g = __garage, S = g.S, K = GarageKlik, P = K.P, out = { parts: 0, bad: [] }, only = { sl: new Map(), en: new Map() }, all = { sl: new Set(), en: new Set() };
