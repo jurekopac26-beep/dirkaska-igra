@@ -1066,6 +1066,8 @@ window.DR = (function () {
     if (W) W.farClip = false;
     if (cam && Math.abs(cam.far - far) > 1) { cam.far = far; cam.updateProjectionMatrix(); }
     cullFar(o.cull, px, py, pz); plantCull(px, pz, o.plantR);
+    // (o.gameFar false: the world's own far view, irFar, left out: pale shapes in the haze over the real land; by its layers, as the world shows it again)
+    if (o.gameFar === false && W) { const G = W.root.getObjectByName('irFar'); if (G) G.layers.mask = 0; }
     const near = Math.max(2, Math.min(0.45 * (py - ground(px, pz, py - 100)), 0.3 * Math.hypot(px - tx, py - ty, pz - tz)));
     Render.setShot({ px, py, pz, tx, ty, tz, fov: o.fov, near, fogD: o.fogD, sky: true, blur: 0 });
     Render.frame(0, 1, target, 'iso', {});   // (no time passes: the same world in every frame)

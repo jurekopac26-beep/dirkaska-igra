@@ -91,6 +91,9 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   }
   console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   if (info.cw !== W || info.ch !== H) console.log(track, 'the game draws', info.cw, 'x', info.ch, 'not', W, 'x', H);
+  // (one frame drawn and thrown away: the game puts out some of the far things only while it draws its first picture (Šipka's and Kudowa's
+  // blue ridges), so frame 0, the poster, would be the only one without them)
+  await page.evaluate((k) => window.DR.flyFrame(k), w);
   if (process.env.PREVIEW) {   // a look at a few frames
     fs.mkdirSync(path.join(HERE, 'prev'), { recursive: true });
     for (const k of (process.env.AT || '0').split(',').map(Number)) {

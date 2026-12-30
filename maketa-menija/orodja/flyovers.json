@@ -2406,6 +2406,8 @@
   "sipka",
   {
    "kbps": 700,
+   "gameFar": false,
+   "plantR": 2300,
    "places": [
     {
      "n": "Hairpin 1 · 1077 m",
@@ -2494,6 +2496,7 @@
   "kudowa",
   {
    "kbps": 700,
+   "gameFar": false,
    "places": [
     {
      "n": "Lisia Przełęcz · 798 m",
