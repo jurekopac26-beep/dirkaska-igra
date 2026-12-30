@@ -267,15 +267,16 @@ await page.evaluate(() => __draw(false));
   await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); });
   // A low upright phone: the car is not squeezed into a stamp between the switch and the choices (it was 80 px wide there); it stands whole above them,
   // the choices are seen whole, and the car / truck switch can be pressed all the while. (K1523, the user's decision: the cars as large as the longest lets
-  // them be, so the corner of the box round a car may reach a little under the switch or the list there; the car itself is seen whole.)
-  const up = []; for (const [w, h] of [[375, 553], [360, 560], [320, 568]]) { await size(w, h); up.push(await page.evaluate(async () => {
+  // them be, so the box round the car (and, turned aslant, a piece of its roof too) reaches a little under the switch there, and on the lowest phone under the
+  // highest list; measured K1563: 23 px at most under the switch, 15 px under the list on 320×568 only. list, sw: as far as that and no further.)
+  const up = []; for (const [w, h, list] of [[375, 553, 6], [360, 560, 6], [320, 568, 15]]) { await size(w, h); up.push(await page.evaluate(async ([list, sw]) => {
     const q = (s) => document.querySelector(s), c = Garage3D.renderer.domElement, o = { at: `${innerWidth}×${innerHeight}`, wide: {}, bad: [] };
     const look = (what) => { const r = c.getBoundingClientRect(), k = r.width / c.clientWidth, b = GarageKlik.P.okvir(), C = { l: r.left + b[0] * k, t: r.top + b[1] * k, r: r.left + b[2] * k, b: r.top + b[3] * k }; o.wide[what] = Math.round(C.r - C.l);
-      const L = q('#g-klik .gk-list').getBoundingClientRect(), X = q('#g-klik .gk-vec').getBoundingClientRect(); if (C.l < 0 || C.r > innerWidth || C.b > (X.height ? Math.min(X.top, L.top) : L.top) + 14 || C.t < q('#g-track').getBoundingClientRect().bottom - 6) o.bad.push(what + ': the car');
-      for (const e of document.querySelectorAll('#g-vrsta button')) { const z = e.getBoundingClientRect(), hit = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); if (!z.width || !e.contains(hit) || (z.left < C.r - 6 && z.right > C.l + 6 && z.top < C.b - 6 && z.bottom > C.t + 28)) o.bad.push(what + ': the switch'); }
+      const L = q('#g-klik .gk-list').getBoundingClientRect(), X = q('#g-klik .gk-vec').getBoundingClientRect(); if (C.l < 0 || C.r > innerWidth || C.b > (X.height ? Math.min(X.top, L.top) : L.top) + list || C.t < q('#g-track').getBoundingClientRect().bottom - 6) o.bad.push(what + ': the car');
+      for (const e of document.querySelectorAll('#g-vrsta button')) { const z = e.getBoundingClientRect(), hit = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); if (!z.width || !e.contains(hit) || (z.left < C.r - 6 && z.right > C.l + 6 && z.top < C.b - 6 && z.bottom > C.t + sw)) o.bad.push(what + ': the switch'); }
       const M = q('#g-klik .gk-moz').getBoundingClientRect(); for (const e of [q('#g-klik .gk-moz button'), ...q('#g-klik .gk-moz button').children]) { const z = e.getBoundingClientRect(); if (z.height && (z.top < M.top - 1 || z.bottom > Math.min(M.bottom, L.bottom) + 1)) o.bad.push(what + ': a choice'); }
       if (q('#g-klik .gk-moz button').getBoundingClientRect().height < 38) o.bad.push(what + ': a low choice'); };
-    for (const el of ['platisca', 'zarometi', 'krilo', 'nalepke']) { GarageKlik.open(el); GarageKlik.M.meni(); await __adv(2); look(el); GarageKlik.back(); GarageKlik.back(); await __adv(1); } return o; })); }
+    for (const el of ['platisca', 'zarometi', 'krilo', 'nalepke']) { GarageKlik.open(el); GarageKlik.M.meni(); await __adv(2); look(el); GarageKlik.back(); GarageKlik.back(); await __adv(1); } return o; }, [list, 24])); }
   T.check('low upright phones: the car beside the open choices is no stamp and stays in its place at its size whichever part is open (K1388), whole, and the car / truck switch free', up.every(o => Object.values(o.wide).every(w => w >= 135 && Math.abs(w - o.wide.platisca) <= 1) && !o.bad.length), J(up)); }
 // 9. In the player's language, the four kinds of a lamp, and a fitting show without the outline.
 { await size(412, 915);
