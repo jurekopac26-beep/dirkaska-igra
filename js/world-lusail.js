@@ -785,5 +785,36 @@
       m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK (uVzK * 0.08)'); };
       m.customProgramCacheKey = () => 'luCalm|' + key; m.needsUpdate = true; });
   }
-  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); return out; };   // (the shared builder: js/world-rbring.js)
+  // VISOKA in a crowd (22 cars, each its own draws): the shared builder's 128 m chunks of one material put together, the nearest pair first, up to
+  // LU_KOS.max index entries: fewer draws, the same triangles, so the same picture, and no more vertices, as js/perf-mesta.js draws of a bigger mesh
+  // only the stretch in view. Left as they are: a kind heavier than LU_KOS.vse on the whole track (the verge's pebbles), the ground's tiles, the
+  // plants (instanced: with their distance they cost more than they save), what World keeps a hold of and what moves. Only after the build and under
+  // World's own numbers (the seeded race as before), and only on VISOKA: the lower tiers are as they were
+  const LU_KOS = { max: 24000, vse: 250000 };
+  function luZdruzi(out) {
+    const root = out.root, G = new Map(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
+    const add = (o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o.matrixAutoUpdate || o.children.length || Array.isArray(o.material) || o.hasOwnProperty('onBeforeRender') || o.geometry.groups.length || o === out.dyn.far) return;
+      const at = o.geometry.attributes, k = [o.parent.id, o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, !o.geometry.index, ...Object.keys(at).sort().map((a) => a + at[a].itemSize)].join();
+      if (!G.has(k)) G.set(k, []); G.get(k).push(o);
+    };
+    for (const o of root.children) if (o.isGroup) { if (o !== out.ground) o.children.forEach(add); } else add(o);
+    const join = (L) => {
+      const g0 = L[0].geometry, g = new THREE.BufferGeometry(); let n = 0, q = 0, v = 0; for (const o of L) n += o.geometry.attributes.position.count;
+      for (const a in g0.attributes) { const A = g0.attributes[a], arr = new A.array.constructor(n * A.itemSize); q = 0; for (const o of L) { const b = o.geometry.attributes[a].array; arr.set(b, q); q += b.length; } g.setAttribute(a, new THREE.BufferAttribute(arr, A.itemSize, A.normalized)); }
+      if (g0.index) { const I = new (n > 65535 ? Uint32Array : Uint16Array)(L.reduce((s, o) => s + num(o), 0)); q = 0; for (const o of L) { for (const i of o.geometry.index.array) I[q++] = i + v; v += o.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(I, 1)); }
+      g.computeBoundingSphere(); return g;
+    };
+    API.ownRnd(() => { for (const L of G.values()) {
+      if (L.reduce((s, o) => s + num(o), 0) > LU_KOS.vse) continue;
+      const C = L.map((o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return { L: [o], s: g.boundingSphere.clone(), n: num(o) }; });
+      for (;;) {
+        let b = null, bd = Infinity;
+        for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > LU_KOS.max) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
+        if (!b) break; const [p, q] = b; p.L.push(...q.L); p.s.union(q.s); p.n += q.n; C.splice(C.indexOf(q), 1);
+      }
+      for (const c of C) if (c.L.length > 1) { const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
+    } });
+  }
+  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
 })();
