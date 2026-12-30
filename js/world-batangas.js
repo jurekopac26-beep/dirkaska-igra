@@ -522,8 +522,8 @@
         const row = [], uv = [], cs = []; for (let k = 0; k <= M; k++) { const o = lerp(w[2], w[3], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = over(n), hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]);
           const e = HW - Math.abs(o), y = 0.5 + 0.3 * Math.sin(along * 0.83 + (o > 0 ? 2 : 0)) + 0.2 * Math.sin(along * 2.1 + 1), f = sstep(0.4, 1.3 + y, e); cs.push([...col.map((v, j) => lerp(dust[j], v, f)), sstep(0, 0.6 + 0.8 * y, e) * sstep(0, 2.5 + y, Math.min(along, all - along))]); }   // (its own edge wanders under the earth's dust and thins out, and so do its ends; not where the lap's edge cuts it off)
         const r = rb.row(row, cs, uv);
-        if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r; if (q0 < 0) continue;
-        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]);   // (verge() takes 1.2 off)
+        if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r;
+        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]); if (q0 < 0) continue;   // (verge() takes 1.2 off)
         if (q0 % 3 === 0) { exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
       }
     }
