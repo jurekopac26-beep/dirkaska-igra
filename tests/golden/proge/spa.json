@@ -153,18 +153,18 @@
  },
  "world": {
   "spa": {
-   "meshes": 1316,
-   "verts": 1460414,
-   "instances": 43205,
+   "meshes": 1348,
+   "verts": 1399841,
+   "instances": 43518,
    "props": 104,
    "crowd": 393,
-   "world": "bc9abeb0",
+   "world": "733928c0",
    "propsHash": "43887e4e",
    "floor": "3440f2a7/14000",
    "groups": {
-    "-:MeshLambertMaterial": "1df35a56",
-    "-:MeshBasicMaterial": "6ec6bf5e",
-    "rob:MeshLambertMaterial": "ba492d9b",
+    "-:MeshLambertMaterial": "d53228ce",
+    "-:MeshBasicMaterial": "3544c291",
+    "rob:MeshLambertMaterial": "45417b2e",
     "-:MeshPhongMaterial": "e212a5ca",
     "crowd:MeshLambertMaterial": "ab49c50",
     "flags:MeshLambertMaterial": "e4dbbacd",
@@ -181,6 +181,10 @@
     "sceneSmoke:MeshLambertMaterial": "6fd66b3f",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "87582e43",
+    "vrsta-smreka:MeshLambertMaterial": "2065ecba",
+    "vrsta-bukev:MeshLambertMaterial": "7d20342f",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
+    "podrast-tla:MeshLambertMaterial": "40097af5",
     "zaslon-okvir:MeshLambertMaterial": "ea4f80ce",
     "zaslon-slika:MeshBasicMaterial": "7629d9ef"
    }

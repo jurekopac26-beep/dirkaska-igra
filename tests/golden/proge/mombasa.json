@@ -153,12 +153,12 @@
  },
  "world": {
   "mombasa": {
-   "meshes": 478,
-   "verts": 875573,
-   "instances": 1133,
+   "meshes": 442,
+   "verts": 655094,
+   "instances": 2059,
    "props": 0,
    "crowd": 75,
-   "world": "eb5f81af",
+   "world": "c3829e08",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
@@ -166,17 +166,21 @@
     "roadside-asphalt:MeshLambertMaterial": "3e003c2b",
     "roadside-lawn:MeshLambertMaterial": "7152ed6d",
     "roadside-pond:MeshPhongMaterial": "a2952868",
-    "-:MeshLambertMaterial": "f0879238",
+    "-:MeshLambertMaterial": "fb07781e",
     "plocnik:MeshLambertMaterial": "c1dfe13b",
+    "-:MeshBasicMaterial": "2c4d343c",
     "-:MeshPhongMaterial": "6e0cbbe9",
-    "rob:MeshLambertMaterial": "718cfff0",
     "crowd:MeshLambertMaterial": "43bc8318",
     "flags:MeshLambertMaterial": "c85a37a6",
     "ao:MeshBasicMaterial": "4e502fde",
     "tyremarks:MeshBasicMaterial": "a78ee0d2",
     "roadwear:MeshLambertMaterial": "f72ed880",
     "zivice2:MeshLambertMaterial": "8a66739b",
-    "-:MeshBasicMaterial": "6e007577"
+    "vrsta-palma:MeshLambertMaterial": "f483c6ff",
+    "vrsta-tropsko:MeshLambertMaterial": "44607a86",
+    "podrast-trava:MeshLambertMaterial": "4dce7563",
+    "podrast-grmi:MeshLambertMaterial": "b7ec24db",
+    "podrast-tla:MeshLambertMaterial": "2e1d63bd"
    }
   }
  }

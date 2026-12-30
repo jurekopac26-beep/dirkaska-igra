@@ -83,13 +83,17 @@
     const l = [m[0] + px * wid, m[1], m[2] + pz * wid], r = [m[0] - px * wid, m[1], m[2] - pz * wid], b = [x, y, z];
     leafTri(g, b, l, m, cb, cb); leafTri(g, b, m, r, cb, cb); leafTri(g, l, t, m, cb, ct); leafTri(g, m, t, r, cb, ct);
   }
+  // the plant of its true species (js/world-vrste.js: leaves near the camera, its picture far off); false where that is switched off: the shape below
+  const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
   function treeFern(g, x, y, z, h, r, q) {   // a tree fern: a thin dark trunk, a crown of nine fronds
+    if (vrsta('praprot', x, y - 0.1, z, r, h + 0.5, [0.21, 0.39, 0.13])) return;
     cyl(g, x, y - 0.2, z, 0.11, h + 0.2, 4, TRUNK, null, 0.09);
     for (let k = 0; k < 9; k++) frond(g, x, y + h, z, (k + q) / 9 * 6.283, r * (0.75 + 0.45 * rpHash(k, q * 97)), 0.3, 0.2 + 0.25 * rpHash(k, q * 43), r * (0.3 + 0.3 * rpHash(k, q * 71)), FERN, FERN2);
   }
   // a banana plant: the green pseudostem, five to seven long paddle leaves, no two alike: the young ones short and upright, the old ones long and
   // hanging, one of them dry and torn (seventh round: six equal leaves in one light green stood on every lawn as the same star)
   function banana(g, x, y, z, h, q, wild) {
+    if (vrsta('banana', x, y - 0.1, z, 1.8 + 0.3 * rpHash(5, q * 31), h + 0.7, [0.23, 0.39, 0.14])) return;
     cyl(g, x, y - 0.2, z, 0.13, h + 0.2, 4, STEM, null, 0.1);
     const n = 5 + Math.floor(rpHash(Math.round(q * 977), 3) * (API.LOD.tier === 0 ? 1.4 : 2.99)), tone = 0.86 + 0.28 * rpHash(Math.round(q * 977), 5);
     for (let k = 0; k < n; k++) { const age = rpHash(k, q * 31), dry = k === n - 1 && (wild || q > 3), cb = dry ? BANDRY : sh(BAN, tone), ct = dry ? BANDRY : sh(mix(BAN, BAN2, 0.3 + 0.7 * age), tone);
