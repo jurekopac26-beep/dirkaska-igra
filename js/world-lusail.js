@@ -121,12 +121,12 @@
           sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * dz;
           } }
           // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
-          // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
+          // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies along its edge (round 11: a calm line, low tongues; it was torn like paper)
           if (tf > 0.0) {
           float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
           tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1);
           if (near > 0.0) tc *= 1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near;
-          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
+          tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.34, 0.74, sf + (sn - 0.5) * 0.34) * 0.92);
           }
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
           // in the rain (round 10; Render darkens the material's own colour, m.userData.wet: diffuse 1 dry, 0.64 wet): the desert damp and browner, unevenly, the water standing
@@ -517,12 +517,12 @@
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
           {
             vec3 fl = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; float a = luNoise(vLuW * 0.028 + 5.0), b = luNoise(vLuW * 0.21 + 17.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.85) * (0.92 + 0.12 * a + 0.05 * b);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.965) * (0.94 + 0.09 * a + 0.03 * b) * (1.0 + (luNoise(vLuW * 7.0) - 0.5) * 0.05 * (1.0 - smoothstep(20.0, 60.0, vLuD)));   // (round 11: one even new asphalt)
           }`);
       };
       m.customProgramCacheKey = () => 'luRunoff'; return m; };
     root.traverse((o) => { const c = o.isMesh && o.material.map === tex.asphalt && !o.material.transparent && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 1.02) + Math.abs(c.getY(0) - 1.02) + Math.abs(c.getZ(0) - 1.04) > 0.01) return;
-      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.27, c.getY(k) * 1.23, c.getZ(k) * 1.14); c.needsUpdate = true; o.material = even(o.material); n++; });
+      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.2, c.getY(k) * 1.19, c.getZ(k) * 1.14); c.needsUpdate = true; o.material = even(o.material); n++; });
     return n;
   }
   // the camps' cloths (js/world.js campLot, its tents in every full colour there is): white, cream and sand, some in maroon, as a winter camp in the
@@ -556,7 +556,7 @@
             {
               float n1 = luNoise(vLuW * 0.12 + 5.0), n2 = luNoise(vLuW * 1.1 + 2.0), n3 = luNoise(vLuW * 9.0 + 7.0), near = 1.0 - smoothstep(40.0, 110.0, vLuD);
               float w = smoothstep(0.42, 0.72, n1 * 0.4 + n2 * 0.35 + mix(0.5, n3, near) * 0.25);
-              vec3 gr = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.68) * vec3(1.0, 0.92, 0.94);   // (round 10: paint bleached by the sun)
+              vec3 gr = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.5) * vec3(1.06, 0.92, 0.82);   // (rounds 10 and 11: paint bleached by the sun, no emerald)
               diffuseColor.rgb = mix(gr * (0.86 + 0.2 * n2), diffuse * vec3(0.32, 0.31, 0.29), 0.16 + 0.56 * w);
             }`);
         };
@@ -571,17 +571,23 @@
       p.needsUpdate = true;
     });
   }
-  // the kerbs' ends (round 7, by eye): bare concrete that runs down to the verge over the next sample and narrows towards the track, not cut square
+  // the kerbs' ends (round 7, by eye): the kerb runs down to the verge and narrows towards the track, not cut square; since round 11 over
+  // LU_KEND samples of 2 m and painted to its tip in the kerb's own stripes (it was a bare block of concrete 2 m long)
+  const LU_KEND = 3;
   function luKerbEnds({ scen, out }) {
-    const T = API.T, N = T.N, w = T.w, C = [0.62, 0.6, 0.55], D = [0.5, 0.485, 0.44], kerb = [0, 1].map(h => {
+    const T = API.T, N = T.N, w = T.w, C = [0.62, 0.6, 0.55], MAR = [0.155, 0.024, 0.052], D = [0.5, 0.485, 0.44], kerb = [0, 1].map(h => {
       if (T.kerbLR || T.curbS) return (T.kerbLR || T.curbS)[h];
       const a = new Uint8Array(N); for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; if ((h ? 1 : -1) * k > 0 || Math.abs(k) > 1 / 70) a[i] = 1; } return a; });
     let n = 0;
     for (const side of [-1, 1]) { const K = kerb[side > 0 ? 1 : 0], at = (i, o, y) => { const b = T.bank ? API.nrBankY(i, side * o) : 0; return [T.px[i] + T.nx[i] * side * o, T.hy[i] + y + b, T.pz[i] + T.nz[i] * side * o]; };
-      for (let i = 0; i < N; i++) for (const d of [-1, 1]) { const j = (i + d + N) % N; if (!K[i] || K[j]) continue;
-        const V = API.rbVerge(j, side), vy = (o) => { let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return Math.max(0.03, a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.012); };
-        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], B = [w, w + 0.1, w + 0.42, w + 0.5].map(o => [o, vy(o)]), g = scen.get(T.px[i], T.pz[i]);
-        for (let q = 0; q < 3; q++) { const c = q === 1 ? C : D; g.quadUp(at(i, ...A[q]), at(i, ...A[q + 1]), at(j, ...B[q + 1]), at(j, ...B[q]), [c, c, c, c]); }
+      const vy = (j, o) => { const V = API.rbVerge(j, side); let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return Math.max(0.03, a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.012); };
+      for (let i = 0; i < N; i++) for (const d of [-1, 1]) { if (!K[i] || K[(i + d + N) % N]) continue;
+        let m = 1; while (m < LU_KEND && !K[(i + d * (m + 1) + 2 * N) % N]) m++;   // (samples it runs over: none into the next kerb)
+        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], e = (i + d * m + 2 * N) % N, B = [w, w + 0.06, w + 0.3, w + 0.36].map(o => [o, vy(e, o)]), g = scen.get(T.px[i], T.pz[i]);
+        const at4 = (t, c) => { const f = t * m, k = Math.min(m - 1, Math.floor(f)), i0 = (i + d * k + 2 * N) % N, i1 = (i0 + d + N) % N, o = lerp(A[c][0], B[c][0], t), y = lerp(A[c][1], B[c][1], t), P = at(i0, o, y), Q = at(i1, o, y); return P.map((v, x) => lerp(v, Q[x], f - k)); };
+        const quad = (t0, t1, c, col) => g.quadUp(at4(t0, c), at4(t0, c + 1), at4(t1, c + 1), at4(t1, c), [col, col, col, col]), sl = m * 4;
+        for (let q = 0; q < m; q++) for (const c of [0, 2]) quad(q / m, (q + 1) / m, c, D);
+        for (let q = 0; q < sl; q++) quad(q / sl, (q + 1) / sl, 1, q % 2 ? MAR : C);
         n++; } }
     return n;
   }
@@ -647,7 +653,7 @@
       const every = (a, b) => { const l = []; for (let i = a; i < b; i += 2) l.push(i); l.push(b); return l; };   // (the soft bands and marks on every second sample: half the triangles, the same picture)
       const band = (ok, o0, o1, y, col, al) => runs(ok, (a, b) => { const rows = []; for (const i of every(a, b)) { const e = Math.min(1, (i - a) / 3, (b - i) / 3) * al; rows.push([i, [[o0, y(i, o0), e], [o1, y(i, o1), e]]]); } ribbon(rows, side, col); });
       for (const o of [2.2, 10.2, 18.2]) band((i) => !flag[i] && !flag[W(i + 1)] && !flag[W(i - 1)] && bar[i] - 2.4 > T.w + o + 4, T.w + o, T.w + o + 4, (i, q) => vy(i, q) + 0.018, PALE, 0.06);
-      for (const o of [3.4, 11.4, 19.4]) band((i) => flag[i] && out[i] > inn + o + 4.2, inn + o, inn + o + 4, ry, LANE, 0.1);
+      for (const o of [3.4, 11.4, 19.4]) band((i) => flag[i] && out[i] > inn + o + 4.2, inn + o, inn + o + 4, ry, LANE, 0.03);
       runs((i) => flag[i] && out[i] > inn + 1.5, (a, b) => {
         const rows = []; for (const i of every(a, b)) { const s = i * ds, w = Math.min(out[i] - inn - 0.4, 0.6 + 4.4 * luWave(s, side) * (0.6 + 0.4 * Math.sin(s * 0.9))), e = Math.min(1, (i - a) / 4, (b - i) / 4), O = out[i]; rows.push([i, [[O - w, ry(i, O - w), 0], [O - w * 0.35, ry(i, O - w * 0.35), 0.42 * e], [O, ry(i, O), 0.85 * e]]]); }
         ribbon(rows, side, SAND); st.sand++;
@@ -743,5 +749,14 @@
       } },
   });
   World.keep('NR', 'lusail');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.lusail = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  // the blown sand and the pebbles on the plain (js/world-chase-bt16.js, meshes 'rob'): thin sheets, their relief of js/vzmetenje.js as faint as the
+  // ground's under them (luGround's luRel): at full strength they stood out as pale lumps (round 11)
+  function luCalm(root) {
+    const seen = new Set();
+    root.traverse((o) => { const m = o.isMesh && (o.name === 'rob' || o.parent && o.parent.name === 'rob') && o.material; if (!m || seen.has(m)) return; seen.add(m);
+      const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+      m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK (uVzK * 0.08)'); };
+      m.customProgramCacheKey = () => 'luCalm|' + key; m.needsUpdate = true; });
+  }
+  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); return out; };   // (the shared builder: js/world-rbring.js)
 })();
