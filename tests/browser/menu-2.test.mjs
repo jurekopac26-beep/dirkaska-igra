@@ -418,6 +418,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ track: 'spa', weather: 'dry', season: 'summer' }, { width: 412, height: 892 });
     await ready(page);
     await click(page, 'single');
+    await click(page, 'cam:1');   // (the wet and the snowy copy are the map's, camera 1; the step opens with the flyover, a video)
     await page.waitForFunction(() => window.MenuCar && MenuCar.info().drawn, null, { timeout: 60000 }).catch(() => null);
     // (how much of each of its canvases is drawn on: a share of its pixels, -1 none such)
     const INK = `const ink = (c) => { if (!c || !c.width || !c.isConnected) return -1; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, m = 0; for (let i = 3; i < d.length; i += 28) { m++; if (d[i] > 8) n++; } return +(n / m).toFixed(4); };
