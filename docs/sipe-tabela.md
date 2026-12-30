@@ -46,6 +46,8 @@ Padec čez rob (Killarney): škodo padca avto dobi, ko ga igra vrne na cesto. Š
 
 ## Promet: avtobus in tovornjaki (#2098 K225b)
 
+**Vetrobran (K1613).** Je iz laminiranega stekla: ob dotiku od 3 m/s poči in ostane v okvirju (`v.pn[2]`), ven pade ob velikem trku (`PANE.big`) ali v Realistični od približno 40 km/h. Stranske in zadnje šipe so kaljene in se zdrobijo takoj. Vir: razlage ameriškega urada za varnost v prometu o steklu v vozilih (nhtsa.gov/node/120551).
+
 Skupne lupine prometa (`rdBusGeo`, `rdTruckGeo`, `rdBoxTruckGeo`; seznami `PM_GEN[2/5/6].panes` v `js/core.js`): W vetrobran, R zadnja šipa, L1–L6 in D1–D6 stranske šipe od zadaj naprej, VL/VD šipi pri vozniku in vratih. Vsaka je svoj kos lupine (`aPart`), maska razbitih je `v.pn` (`aPane`), brez novega klica risanja. Udrtina spredaj (`v.ud`, #2297) in šipe imajo en seznam: šipa, ki jo v Realistični vzame udrtina, šteje za razbito. Slike: veja `slike/sipe/udrtina-vozila-b-2412`, orodje `tools/trki/sipe-promet-b.mjs`.
 
 | Vozilo | Dolžina (m) | Šip | Šipe in mesta | Vir |
