@@ -166,7 +166,7 @@
      ground's own picture and colour, tinted towards the patch's colour and thinning out to nothing at the rim; the other flat pieces off the
      asphalt go most of the way to the ground's colour there. With fixed bright colours and a hard rim they stood on the verges as orange, pale
      green and white polygons. The same places and random draws; the pieces on the asphalt, the tufts and the plants stay as they are ---- */
-  function mehkeKrpe(root, gMat, scen, wAt, rdec) {   // (rdec(i): is the asphalt red there)
+  function mehkeKrpe(root, gMat, scen, wAt, rdec, noTree) {   // (rdec(i): is the asphalt red there)
     const B = API.chaseBt, map = new Map(), wrap = new Map(), CELL = 512, TEXM = [0.79, 0.78, 0.76];   // (TEXM: seGroundTex's mean, what the ground's vertex colours are multiplied by)
     const gc = (x, z) => API.nrGCol(x, z), up = (g, a, b, c, ia, ib, ic) => { if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) g.I.push(ia, ib, ic); else g.I.push(ia, ic, ib); };
     const krpa = (ctr, Q, col) => {
@@ -186,9 +186,48 @@
     };
     // the low growth's bright lawn green, down to the crowns' own dull one (everything that is clearly green; stone, earth and dry grass stay)
     const zadusi = (k) => { if (!k) return k; const e = clamp((k[1] / (Math.max(k[0], k[2]) + 0.01) - 1.08) / 0.2, 0, 1); if (!e) return k; const y = k[1] * lerp(1, 0.74, e); return [lerp(k[0], y * 0.76, e), y, lerp(k[2], y * 0.5, e), ...k.slice(3)]; };
+    /* the forest floor's low growth. The smooth green domes and the small cones lay on it like cushions and pyramids: now each is a clump of leaves,
+       open and ragged from above, and each tuft a few blades of grass. They lie in the patches' mesh (no draws of their own, no shadows, dark with the
+       ground in the rain). In part of the groves the clumps bloom white, as the snakeroot does on Namsan (docs/proge/seoul.md, »Krog 14«) ---- */
+    const kos = (x, z) => { const key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = map.get(key); if (!g) map.set(key, g = new RB(true, true)); return g; };
+    const T3 = (c, m) => [c[0] * m / TEXM[0], c[1] * m / TEXM[1], c[2] * m / TEXM[2], 1], uvT = (p) => [p[0] / 14, -p[2] / 14], st = { kopice: 0, dalec: 0, cvet: 0, sopi: 0 };
+    const rozeta = (x, z, r, h, col, sd, n) => {   // (one rosette: n pointed leaves round a raised middle, the ground's slope under it)
+      const g = kos(x, z), a0 = crH(x, z, sd + 1) * TAU, y0 = nrGround(x, z), sx = (nrGround(x + 0.6, z) - y0) / 0.6, sz = (nrGround(x, z + 0.6) - y0) / 0.6;
+      const pts = [[x, y0 + h, z]], cols = [T3(col, 0.95)];
+      for (let k = 0; k < 2 * n; k++) { const tip = !(k & 1), a = a0 + (k + (crH(x, k, sd + 2) - 0.5) * 0.7) / (2 * n) * TAU, q = r * (tip ? 0.78 + 0.44 * crH(z, k, sd + 3) : 0.36), dx = Math.cos(a) * q, dz = Math.sin(a) * q;
+        pts.push([x + dx, y0 + sx * dx + sz * dz + (tip ? 0.05 + h * 0.35 * crH(k, x, sd + 4) : h * 0.55), z + dz]); cols.push(T3(col, tip ? 1.3 + 0.25 * crH(k, z, sd + 5) : 0.74)); }
+      const b = g.row(pts, cols, pts.map(uvT)), I = { I: g.nad || (g.nad = []) }; for (let k = 0; k < 2 * n; k++) { const u = 1 + k, v = 1 + (k + 1) % (2 * n); up(I, pts[0], pts[u], pts[v], b, b + u, b + v); }
+    };
+    const mladika = (x, z, r, h, col, n) => {   // (n single leaves)
+      const g = kos(x, z), I = { I: g.nad || (g.nad = []) }, a0 = crH(x, z, 511) * TAU, y0 = nrGround(x, z);
+      for (let k = 0; k < n; k++) { const a = a0 + (k + 0.5 * crH(x, k, 512)) / n * TAU, q = r * (0.8 + 0.5 * crH(z, k, 513)), ca = Math.cos(a), sa = Math.sin(a), e = r * 0.24, tx = x + ca * q, tz = z + sa * q;
+        const Q = [[x - sa * e, y0 + h, z + ca * e], [x + sa * e, y0 + h, z - ca * e], [tx, nrGround(tx, tz) + 0.05, tz]], b = g.row(Q, [T3(col, 0.85), T3(col, 0.85), T3(col, 1.4)], Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
+    };
+    const kopica = (x, z, r, h, c0) => {
+      const col = zadusi(c0), a = crH(x, z, 471) * TAU, dl = nrDist(x, z) > 20, n = dl ? 1 : 2; st.kopice++; st.dalec += dl ? 1 : 0;   // (dl: beyond 20 m from the road one broader rosette without seedlings)
+      for (let k = 0; k < n; k++) { const t = a + k / n * TAU, q = dl ? 0 : r * 0.5, A = [x + Math.cos(t) * q, z + Math.sin(t) * q, r * (dl ? 1.05 : 0.68 + 0.24 * crH(x, k, 472)), h * (0.85 + 0.3 * crH(z, k, 473)), col.map(v => v * (0.9 + 0.22 * crH(x, k, 474)))]; if (k) mladika(...A, 6); else rozeta(...A, 475, r > 0.8 ? 6 : 5); }
+      for (let k = 0, m = dl ? 0 : 2 + Math.floor(2 * crH(z, x, 506)); k < m; k++) {   // (seedlings round it: a clump thins out into the litter, it does not end)
+        const t = crH(x, k, 507) * TAU, q = r * (1.3 + 1.5 * crH(z, k, 508)), sx = x + Math.cos(t) * q, sz = z + Math.sin(t) * q, nn = nrNear(sx, sz), e = 0.24 + 0.24 * crH(k, x, 509);
+        if ((nn.i < 0 || nn.dd > 1 + e) && !noTree(sx, sz)) mladika(sx, sz, e, 0.1 + e * 0.35, col.map(v => v * (0.95 + 0.25 * crH(k, z, 510))), 3); }
+      if (crH(Math.floor(x / 22), Math.floor(z / 22), 497) > 0.4) return;   // (the bloom comes by groves, not everywhere)
+      const g = kos(x, z), I = { I: g.nad }, m = 4 + Math.floor(3 * crH(x, z, 498)); st.cvet++;
+      for (let k = 0; k < m; k++) { const t = crH(x, k, 499) * TAU, q = r * 1.05 * Math.sqrt(crH(z, k, 500)), fx = x + Math.cos(t) * q, fz = z + Math.sin(t) * q, y = nrGround(fx, fz) + h * (1.25 - 0.5 * q / r), e = 0.1 + 0.05 * crH(k, z, 501), w = T3([0.8, 0.8, 0.73], 0.88 + 0.12 * crH(k, x, 502));
+        const Q = [0, 1, 2].map(j => { const b = t + j / 3 * TAU; return [fx + Math.cos(b) * e, y, fz + Math.sin(b) * e]; }), b = g.row(Q, Q.map(() => w), Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
+    };
+    const snop = (_, x, y, z, w, h, c0, R) => {   // (a tuft: narrow blades leaning out; one random draw, as the cone's)
+      const a0 = R() * TAU, col = zadusi(c0), g = kos(x, z), I = { I: g.nad || (g.nad = []) }; st.sopi++;
+      for (let k = 0; k < 3; k++) { const a = a0 + (k + 0.5 * crH(x, k, 503)) / 3 * TAU, ca = Math.cos(a), sa = Math.sin(a), q = w * (0.9 + 0.7 * crH(z, k, 504)), e = 0.055 + w * 0.16;
+        const Q = [[x - sa * e, y + 0.01, z + ca * e], [x + sa * e, y + 0.01, z - ca * e], [x + ca * q, y + h * (0.55 + 0.4 * crH(k, x, 505)), z + sa * q]], b = g.row(Q, [T3(col, 0.62), T3(col, 0.62), T3(col, 1.15)], Q.map(uvT)); up(I, Q[0], Q[1], Q[2], b, b + 1, b + 2); }
+    };
+    const kup = new Map();   // (mesh -> the faces of the one body being drawn: a dome is 20 of them round one middle)
+    const izlij = (g) => { const K = kup.get(g); if (!K) return; kup.delete(g);
+      if (K.F.length === 20) { let r = 0, y1 = -1e9; const c = [0, 0, 0]; for (const f of K.F) for (let k = 0; k < 3; k++) { r = Math.max(r, Math.hypot(f[k][0] - K.m[0], f[k][2] - K.m[2])); y1 = Math.max(y1, f[k][1]); for (let j = 0; j < 3; j++) c[j] += (f[7 + k] || f[7])[j] / 60; }
+        if (c[1] > Math.max(c[0], c[2]) * 1.08 && r < 2) return kopica(K.m[0], K.m[2], r, clamp(y1 - K.m[1], 0.16, 0.6), c); }
+      for (const f of K.F) g.triON(f[0], f[1], f[2], f[3], f[4], f[5], f[6], zadusi(f[7]), zadusi(f[8]), zadusi(f[9]), f[10], f[11], f[12]); };
     const get = (x, z) => {
       const g = scen.get(x, z); let h = wrap.get(g); if (h) return h;
       h = Object.create(g); wrap.set(g, h);
+      h.triON = (...f) => { let K = kup.get(g); if (K && K.m !== f[6]) { izlij(g); K = null; } if (!K) kup.set(g, K = { m: f[6], F: [] }); K.F.push(f); };
       h.triO = (a, b, c, col, ins, cb, cc, ...r) => {
         if (ins && ins[1] <= Math.min(a[1], b[1], c[1]) - 3.5 && ins[1] >= a[1] - 7) {
           const q = nrNear(a[0], a[2]);
@@ -205,9 +244,11 @@
       h.triN = (a, b, c, na, nb, nc, col, cb, cc, ...r) => g.triN(a, b, c, na, nb, nc, zadusi(col), zadusi(cb), zadusi(cc), ...r);
       return h;
     };
-    if (B) B.mehka = krpa;
+    if (B) { B.mehka = krpa; B.snop = snop; }
     return { scen: { __proto__: scen, get }, konec() {
-      if (B) B.mehka = null;
+      if (B) B.mehka = B.snop = null;
+      for (const g of [...kup.keys()]) izlij(g);
+      this.st = st;
       if (!map.size) return;
       const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
       for (const g of map.values()) { for (const q of g.nad || []) g.I.push(q); const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
@@ -298,8 +339,11 @@
     const wAtF = (f) => { const [i, j, t] = fr(f); return lerp(T.wAt(i), T.wAt(j), t); };
     const barF = (f, side) => { const [i, j, t] = fr(f); return lerp(bar(i, side), bar(j, side), t); };
     if (SC) { out.cestaRob = SC.ustja.slice(); for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.stranske = SC.n; }
+    /* sections of RC samples share a mesh, two of the road and the blocks, four of the lines and the fence (the verges are the heaviest and stay single): fewer draws in a full field. The loops keep their own step, which
+       places the shrubs too; zadnji(c0, n): the group of n ends here ---- */
+    const zadnji = (c0, n) => (c0 / RC) % n === n - 1 || c0 + RC >= N - 1; let gr = null, gl = null, gf = null;
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), gl = new RB(); let pr = -1;
+      gr = gr || new RB(true); gl = gl || new RB(); let pr = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
@@ -308,7 +352,9 @@
         let pl = -1;
         for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [YL, YL]); if (pl >= 0) gl.link(pl, l, 0, 1); pl = l; }
       }
-      addM(gr, aMat); const ml = addM(gl, lMat); if (ml) ml.geometry.attributes.color.noSeason = true;   // (the lines stay yellow in winter too: render.js would snow their hue over as soil)
+      if (zadnji(c0, 2)) { addM(gr, aMat); gr = null; }
+      if (!zadnji(c0, 4)) continue;
+      const ml = addM(gl, lMat); gl = null; if (ml) ml.geometry.attributes.color.noSeason = true;   // (the lines stay yellow in winter too: render.js would snow their hue over as soil)
     }
     const CROSS = SD.cross.map(([s, sig]) => ({ s, sig }));
     const nearCross = (s, m) => CROSS.some(c => Math.abs(c.s - s) < m);
@@ -342,7 +388,7 @@
     const STEEL = [0.64, 0.66, 0.67], JOINT = [0.2, 0.2, 0.2], JW = 0.035;   // (JW: a joint's width in samples, ~7 cm)
     const drobno = new Map();   // c0 -> [row, row, colours]: the joints, the posts and the tube, drawn in the verges' mesh (no shadow of their own, no more draws)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(true), dr = []; drobno.set(c0, dr);
+      gr = gr || new RB(true); const dr = []; drobno.set(c0, dr);
       for (const side of [-1, 1]) {
         const flip = (r) => side < 0 ? r.reverse() : r, strip = (fa, fb, pts, cols) => {   // (one strip along the road between two cross-sections: pts [lateral past the barrier's line, height])
           const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return gr.row(flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))), flip(cols.slice()), flip(pts.map(([d, y]) => [f * ds / BLOK_M, d <= 0.1 ? (y + 0.1) / 0.85 * 0.7 : 0.7 + (d - 0.1) * 0.6]))); }); gr.link(u, v, 0, pts.length - 1); };
@@ -364,16 +410,16 @@
           if (q + 2 === run.length && run.z1) cap(fb);
         }
       }
-      addM(gr, rMat, true);
+      if (zadnji(c0, 2)) { addM(gr, rMat, true); gr = null; }
     }
     {
       const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-      for (let c0 = 0; c0 < N - 1; c0 += RC) { const gf = new RB(true);
+      for (let c0 = 0; c0 < N - 1; c0 += RC) { gf = gf || new RB(true);
         for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) { let pr = -1;   // (open at the side roads' mouths, as the blocks)
           for (const f of run) { const o = side * (barF(f, side) + 0.35), acc = f * ds;
             let p = [PtF(f, o, 0.8), PtF(f, o, 3.4)]; if (side < 0) p = p.reverse();
             const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; } }
-        addM(gf, fMat); }
+        if (zadnji(c0, 4)) { addM(gf, fMat); gf = null; } }
     }
     out.barKind = () => 1;   // (Render: concrete blocks all the way on both sides: a wall strike breaks grit off)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
@@ -396,7 +442,7 @@
     const STONE = [0.74, 0.72, 0.66], STONED = [0.62, 0.6, 0.55], TILE = [0.27, 0.28, 0.3], WOOD = [0.42, 0.355, 0.28], WOODT = [0.5, 0.445, 0.37], SIVLES = [0.47, 0.41, 0.34], POST = [0.62, 0.16, 0.12];
     const DARK = [0.14, 0.14, 0.15], BRONZE = [0.36, 0.3, 0.22], GLASS = [0.32, 0.4, 0.44];
 
-    const facC = new Chunks(256, true), gplain = new Chunks(256), roofs = new Chunks(256);   // (the walls with windows, the plain ground floors, the roofs)
+    const facC = new Chunks(512, true), gplain = new Chunks(512), roofs = gplain;   // (the walls with windows, the plain ground floors, the roofs)
     /* ---- the buildings' walls: rows of windows (tex.facade), a plainer ground floor on the shops' fronts ---- */
     function wallsOf(g, pts, y0, H, col, bay, shop) {
       const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length, inside = [cx, y0 + H / 2, cz], G0 = shop ? 4.2 : 0;
@@ -720,13 +766,13 @@
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
+    facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true);
 
     /* ---- the other streets within 70 m: asphalt ribbons on the ground (not the tunnels under the hill, nor its paths and steps; cut away
        inside the race's barriers) ---- */
     {
       let nWalk = 0;
-      const gs = new Chunks(256), asp = [0.28, 0.28, 0.288], ROBNIK = [0.58, 0.575, 0.55], ploscina = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const u = P[i], v = P[(i + 1) % P.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a) / 2; };
+      const gs = new Chunks(512), asp = [0.28, 0.28, 0.288], ROBNIK = [0.58, 0.575, 0.55], ploscina = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const u = P[i], v = P[(i + 1) % P.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a) / 2; };
       const naUlici = (x, z, ne) => SD.roads.some(([hw, , wd, brg, fl]) => fl !== ne && !brg && !/foot|path|cycle|steps|pedestrian|track|corridor/.test(hw) && lineDist(flat2(fl), x, z) < (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2 + 0.1);   // (no kerb across another street)
       // a flat shape laid on the ground: cut along the terrain's own triangles (8 m cells, one diagonal each), so that no crease of the hill comes through it
       const NG = API.NR.G, clip = (P, f) => { const r = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], u = f(a), v = f(b); if (u >= 0) r.push(a); if ((u > 0 && v < 0) || (u < 0 && v > 0)) { const t = u / (u - v); r.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return r; };
@@ -818,7 +864,7 @@
     };
     tMat.extensions = { derivatives: true, shaderTextureLOD: true };
     tMat.customProgramCacheKey = () => 'seTreeListje3';
-    const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192)];
+    const TK = [new IChunks(seTreeGeo(0), tMat, 384), new IChunks(seTreeGeo(1), tMat, 192)];
     const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 256), new IChunks(seTreeGeo(5), tMat, 256)];   // (the third: the crowns beyond 45 m and the shrubs)
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
@@ -865,7 +911,7 @@
       }
     }
     for (const t of TK) t.addTo(root, true);
-    TF[0].addTo(root, false);
+    { const n0 = root.children.length; TF[0].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light pines from 26 m on: no cast shadow, as the other light crowns)
 
     /* ---- OSM's other walls by the road (within 60 m): low stone walls, retaining walls, hedges, railings ---- */
     for (const [k, fl] of SD.walls) {
@@ -1024,8 +1070,8 @@
       out.dyn.wet = { puddles: grp, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { for (const m of tla) m.color.copy(m.userData.dry || m.color).multiplyScalar(v); } } }, base: { sh: 0, sp: 0 } };
     }
 
-    const krpe = mehkeKrpe(root, gMat, scen, (i) => T.wAt(i), redAt);
-    try { if (World.ext.seoulRob) World.ext.seoulRob({ scen: krpe.scen, noTree, nearCross, out }); } finally { const km = krpe.konec(); if (km) { km.userData.dry = km.color.clone(); out.dyn.mokraTla.push(km); } }   // (the forest floor by the road: js/world-realizem-bt.js)
+    const krpe = mehkeKrpe(root, gMat, scen, (i) => T.wAt(i), redAt, noTree);
+    try { if (World.ext.seoulRob) World.ext.seoulRob({ scen: krpe.scen, noTree, nearCross, out }); } finally { const km = krpe.konec(); out.podrast = krpe.st; if (km) { km.userData.dry = km.color.clone(); out.dyn.mokraTla.push(km); } }   // (the forest floor by the road: js/world-realizem-bt.js)
     G.col = G.cov = P.edge = null;   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
