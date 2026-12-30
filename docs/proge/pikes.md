@@ -630,3 +630,21 @@ Makadamska cesta ostane brez črt.
 - Ožja robna črta (asfalt, 900 in 5600 m, premik 0,37 m na sliko): v daljavi svetlost niha nekoliko bolj (900 m, NIZKA 0,18 → 0,26, VISOKA 0,21 → 0,28), črta se na slikah ne trga.
 - Sneg v igri, asfalt, 8–60 m od ceste: 12 odstotkov velja za vse nad približno 3910 m; **samo nad 4000 m ga je 17 odstotkov (prej 47)**, nad 4200 m 20.
 - Sneg v resnici, Sentinel-2, 10–60 m od ceste nad 4000 m: konec junija navadno 0–3 odstotke (2018, 2019, 2020, 2024, 2026), v snežnih letih 20–75 (2023, 2025), sredi julija 0. Slikovna točka meri 10–20 m, zato manjše zaplate niso zajete. Za navadno leto je snega v igri torej preveč, za snežno ne; koliko ga naj bo, odloči uporabnik.
+
+## Sedemnajsti krog videza: junijsko listje, trava, skala in grušč (30. 12. 2026, veja `proge/pikes-videz17-k1537-3012`)
+
+Naloga K1537, izhodišče krog 16. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| trepetlike pod gozdno mejo, obe cesti | zlato rumene kot jeseni | svetlo zelene; proga je postavljena v konec junija, listje porumeni šele jeseni | letni čas proge; odtenek je ocena |
+| krošnje borov in bližnjih trepetlik | gladke krogle | neenakomerne, z režami, enako število ploskev | ocena |
+| travni šopi, vsa proga | svetleče rumeni ali skoraj črni trikraki listi | tanke bilke v pahljači, slamnato olivne, brez bleščanja | barva tal in rastja po Sentinel-2 kot do zdaj; oblika je ocena |
+| gola skala in balvani | mreža celic kot tlak | dolge, skoraj vzporedne razpoke v treh smereh, vmes sklenjena skala | granit s tremi družinami razpok (navadna razpokanost granita); razmiki in smeri so ocena |
+| grušč na pobočjih in ob bankini | kamni v tlakovani mreži, preveliki | drobnejši in podolgovati, veliki redki; razpored tundre je enak kot v krogu 16 | ocena |
+
+Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 16. Sneg je v tem delu enak.
+
+**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč): suho, VISOKA, asfalt 238 → 238 klicev in 771 → 771 tisoč oglišč, makadam 241 → 241 in 841 → 841; pot igralčevega avta je v vseh vzorcih enaka. Dež, noč in NIZKA se še merijo.
+
+**Ostaja:** pri 900 m so nizki poganjki ob cesti še zelo svetlo zeleni; bori vrste *Pinus flexilis* imajo še gladko krošnjo; ograje, bankina, noč in dež so bili pregledani na slikah in niso spremenjeni. Časa slike na telefonu nismo merili.
