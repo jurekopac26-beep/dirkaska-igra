@@ -84,15 +84,18 @@
     }
     return b.geometry();
   }
-  // a clump of bracken (chaseBt.bush while the edges of the woods are built, with the one draw of the cone it replaces): fronds arching out from
-  // the middle, dark by the stalk, light where they bend, the tips hanging down
+  // a clump of bracken (chaseBt.bush while the edges of the woods are built, with the one draw of the cone it replaces): twelve slender fronds in two
+  // rows, the lower hanging out to the ground, the upper shorter and raised, dark in the middle, light towards the tips. The light falls on them as on
+  // one low round clump (the normals mostly up, a little outwards), so no frond stands out as a flat dark or light plate
   function spaPraprot(g, x, y, z, w, h, col, R) {
-    const rot = R() * Math.PI * 2, n = 6;
+    const rot = R() * Math.PI * 2, n = 12;
     for (let k = 0; k < n; k++) {
-      const u = crH(x + k * 1.7, z - k * 2.3, 78), v = crH(z + k * 2.9, x + k, 79), a = rot + (k + (u - 0.5) * 0.7) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), l = w * (0.85 + 0.5 * v), q = l * 0.27, t = 0.85 + 0.3 * u;
-      const A = [x, y - 0.05, z], T = [x + c * l, y + h * 0.12 + 0.03, z + s * l], M = [x + c * l * 0.55, y + h * (0.75 + 0.3 * u)], P1 = [M[0] - s * q, M[1], z + s * l * 0.55 + c * q], P2 = [M[0] + s * q, M[1] - 0.05, z + s * l * 0.55 - c * q];
-      const d = col.map(e => e * 0.5 * t), m = [col[0] * 1.1 * t, col[1] * 1.05 * t, col[2] * t], e = [col[0] * 1.0 * t, col[1] * 0.85 * t, col[2] * 0.9 * t];
-      g.triUp(A, P1, P2, [d, m, m]); g.triUp(P1, T, P2, [m, e, m]);
+      const u = crH(x + k * 1.7, z - k * 2.3, 78), v = crH(z + k * 2.9, x + k, 79), a = rot + (k + (u - 0.5) * 0.8) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), up = k % 2;
+      const l = w * (up ? 0.62 + 0.3 * v : 0.85 + 0.4 * v), q = l * (up ? 0.24 : 0.2), b = l * -0.05, yb = y + h * (up ? 0.72 : 0.46), t = 0.88 + 0.24 * u;
+      const P1 = [x + c * b - s * q, yb, z + s * b + c * q], P2 = [x + c * b + s * q, yb, z + s * b - c * q], T = [x + c * l, y + h * (up ? 0.5 + 0.3 * u : 0.06) + 0.03, z + s * l];
+      const nv = (o) => { const m = Math.hypot(1, o); return [c * o / m, 1 / m, s * o / m]; }, N0 = nv(0.15), N1 = nv(0.6);
+      const d = [col[0] * (up ? 0.95 : 0.66) * t, col[1] * (up ? 1.08 : 0.75) * t, col[2] * (up ? 0.95 : 0.66) * t], e = [col[0] * 1.25 * t, col[1] * 1.42 * t, col[2] * 1.2 * t];
+      g.triN(P1, T, P2, N0, N1, N0, d, e, d);   // (P1, T, P2: wound to face up)
     }
   }
   let spaATex = null;

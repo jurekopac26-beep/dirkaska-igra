@@ -89,4 +89,4 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Tanke zelene črte čez pas boksov pri 200 m ni več: skozi stik med koncem pasu in izvozom je gledala trava, zdaj je pod stikom asfalt.
   - Krošnje smrek, bukev in brez ob cesti niso več gladke ploskve: senčilnik doda šope listja in plasti vej, brez novih oglišč in klicev; do 90 m zbledi. Vzorec je približek, ne meritev.
   - Zeleni pas pred ograjo je po barvi bližje travi za njo.
-  - Ni popravljeno: praprot ob cesti (1500 m) je iz nekaj velikih ploskev.
+  - Neodvisen pregled (30. 12. 2026): praprot ob robu gozda (1500 m) je bila iz šestih velikih prepognjenih ploskev; zdaj ima dvanajst ozkih listov v dveh vrstah z mehko svetlobo in bolj zelenim tonom. Število oglišč, klici in mesta so enaki; ton je ocena.
