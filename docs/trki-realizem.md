@@ -3702,6 +3702,8 @@ Prizor s 117 cm (pet avtov pod 12° v ograjo pri 180 km/h, cisterna druga) ima z
 - Vlečno vozilo, ne priklopnik, avto ob ograji za 0,05 s porine do 35 cm čez črto.
 - Preizkušeno in zavrženo: manj prostora v vsakem paru s priklopnikom ne glede na ograjo (redki stiski cestnega vlaka so globlji); šibkejši sunki; trenje v klinu namesto prve meje (stiska je pol manj, a energija raste v 15 naletih in en avto ostane 80 cm v priklopniku); druga meja po smeri stika namesto po smeri ograje (84 namesto 0 prizorov nad 120 cm).
 
+**Neodvisen pregled (30. 12., drugi naključni prizori, `main` → veja):** 150 prizorov tovornjaka, ki zavije v 1–3 avte ob ograji: čez črto največ 182 → 4 cm, čas z avtom več kot 20 cm v priklopniku 130 → 23 s. 150 naletov kolone v ograjo: čez črto največ 114 → 26 cm, čas nad 20 cm v priklopniku 10,5 → 1,5 s, na koncu nihče. Slabše je samo pri cestnem vlaku: prizorov z avtom za hip več kot 60 cm v priklopniku je 4 → 18 od 150, največ 130 cm (prej 70, a je bil avto skozi ograjo); v polovici teh prizorov, kjer je bilo merjeno trajanje, je najdaljši trajal 0,45 s, na koncu je bil avto vedno prost. V prometu in prek spleta (sunek v enem koraku) je izboljšava enaka; Klasična, različica trkov 5 in tovornjak sam ob ograji so do bita enaki.
+
 **Preverjanje:** golden 567 od 567 enakih, 76 povezanih testov v Node ter `shards`, `splet-sporocilo` in `net-core` zeleni, `tests/kup-avtov.test.js` na stari kodi pade v petih od 26 preverjanj; `tools/trki/kup.js` in `pripet.js` dajeta enake vrstice kot prej; 400 dirk na 80 progah je do bita enakih. Brskalniški testi tečejo v CI.
 
 ### Ostane odprto
