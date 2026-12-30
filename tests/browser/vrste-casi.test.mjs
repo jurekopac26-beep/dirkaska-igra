@@ -32,12 +32,14 @@ try {
     T.check(id + ': no errors', !errors.length, errors.slice(0, 3).join(' '));
     T.check(id + ': summer again as built', r.same);
     // (the crowns' own shadow, a silhouette, lets the sun through as the other plants' do: js/render-senca.js, leaves)
-    const pk = await page.evaluate(() => { const I = Render.info(), d = Render.ext.senca.debug, P = window.__game.race.player, cv = document.createElement('canvas').getContext('2d'), only = [], key = (o) => o.customDepthMaterial && o.customDepthMaterial.customProgramCacheKey ? o.customDepthMaterial.customProgramCacheKey() : '';
+    const pk = await page.evaluate(() => { const I = Render.info(), d = Render.ext.senca.debug, P = window.__game.race.player, cv = document.createElement('canvas').getContext('2d'), only = []; let own = 0; const key = (o) => o.customDepthMaterial && o.customDepthMaterial.customProgramCacheKey ? o.customDepthMaterial.customProgramCacheKey() : '';
       window.__game.pause(); const shot = (v) => { d.leaf = v; Render.frame(0, 1, P, 'chase', {}); const g = document.querySelector('canvas'); cv.canvas.width = g.width; cv.canvas.height = g.height; cv.drawImage(g, 0, 0); return cv.getImageData(0, 0, g.width, g.height).data; };
-      const L = (Render.world.shadowLo || []).map(q => q[0]).concat((() => { const a = []; Render.world.root.traverse(o => { if (o.isInstancedMesh) a.push(o); }); return a; })()); for (const o of new Set(L)) if (key(o) === 'senca-leaf') { only.push([o, o.customDepthMaterial]); o.customDepthMaterial = undefined; }
+      const L = (Render.world.shadowLo || []).map(q => q[0]).concat((() => { const a = []; Render.world.root.traverse(o => { if (o.isInstancedMesh) a.push(o); }); return a; })()); own = [...new Set(L)].filter(o => key(o) === 'vrSencaPike').length; for (const o of new Set(L)) if (key(o) === 'senca-leaf') { only.push([o, o.customDepthMaterial]); o.customDepthMaterial = undefined; }
       shot(0); const a = shot(0), b = shot(1), c = shot(0); d.leaf = null; for (const [o, m] of only) o.customDepthMaterial = m; const df = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++; return n; };
-      return { progs: I.programs.filter(p => p.cacheKey.includes('vrSencaPike')).length, px: df(a, b), same: df(a, c) }; });
-    T.check(id + ': the light through the new crowns: one shadow program for all, the picture without it the same again', pk.progs === 1 && pk.same === 0, JSON.stringify(pk)); lit = Math.max(lit, pk.px);
+      return { own, progs: I.programs.filter(p => p.cacheKey.includes('vrSencaPike')).length, px: df(a, b), same: df(a, c) }; });
+    // (own: the meshes with the new crowns' shadow. Spa keeps its own trees near by, js/data/vrste.js, only its far pictures are new: no such shadow, no program)
+    T.check(id + ': the new crowns cast a shadow' + (id === 'spa' ? ' (none: Spa has its own trees near by)' : ''), (pk.own > 0) === (id !== 'spa'), pk.own);
+    T.check(id + ': the light through the new crowns: one shadow program for all, the picture without it the same again', pk.progs === (pk.own ? 1 : 0) && pk.same === 0, JSON.stringify(pk)); lit = Math.max(lit, pk.px);
     const list = (a, f) => a.filter(f).map(q => `${q.v} ${[...q.near, ...(q.trunk || [])].map(x => x.toFixed(2)).join('/')}`).join(', '), tint = (c, lo, hi) => c[0] / c[1] > hi || c[2] / c[1] > hi || c[0] / c[1] < lo;
     // (a birch's bark is white and its leaves green, also where the old bark had a green tint: Spa)
     const br = list(r.summer, q => q.v === 'breza' && (q.near[2] > 0.65 * q.near[1] || !q.trunk || q.trunk[0] + q.trunk[1] + q.trunk[2] < 0.3));
