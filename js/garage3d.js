@@ -680,6 +680,7 @@ const Garage3D = (function () {
       p.u.value = p.k; if ((p.k < 0.999) !== p.root.visible) { p.root.visible = !p.root.visible; shadowDirty = 2; }   // (gone or back: its shadow too)
       for (const m of p.fades) m.opacity = m.userData.op * (1 - p.k);
     }
+    for (const k in FLOUT) FLOUT[k].visible = WALLS[k].k > 0;
     fadeDryer(dt);
   }
 
@@ -4945,6 +4946,7 @@ const Garage3D = (function () {
     m.userData.k = uK;
     return m;
   }
+  const FLOUT = {};   // (the floor beyond each wall)
   function buildFloor() {
     const { x0, x1, z0, z1 } = ROOM, sh = new THREE.Shape();
     sh.moveTo(x0, -z1); sh.lineTo(x1, -z1); sh.lineTo(x1, -z0); sh.lineTo(x0, -z0); sh.lineTo(x0, -z1);
@@ -4953,6 +4955,11 @@ const Garage3D = (function () {
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
     floorMat = floorMaterial(TX.floor, 1, { rough: 1.0, lay: TX.floorL || TX.layN, wet: true });
     const f = new THREE.Mesh(geo, floorMat); f.receiveShadow = true; scene.add(f); refl = f;
+    // (K1523, the user's decision 30. 12.: the camera beyond a wall (a truck stands far off, a low phone) sees no meadow: the workshop's floor goes on out there, as far as the picture reaches;
+    // shown only while that wall is gone from before the camera (stepPieces), so the yard behind the doors and the windows is as it was)
+    const M = 40, OUT = { back: [x0 - M, z0 - M, x1 + M, z0], front: [x0 - M, z1, x1 + M, z1 + M], left: [x0 - M, z0, x0, z1], right: [x1, z0, x1 + M, z1] };
+    for (const k in OUT) { const [a, b, c, d] = OUT[k], g = new THREE.PlaneGeometry(c - a, d - b).rotateX(-Math.PI / 2).translate((a + c) / 2, 0, (b + d) / 2), P = g.attributes.position, u = g.attributes.uv;
+      for (let i = 0; i < u.count; i++) u.setXY(i, P.getX(i) / 4, -P.getZ(i) / 4); const m = FLOUT[k] = mainOnly(new THREE.Mesh(g, floorMat)); m.receiveShadow = true; m.visible = false; scene.add(m); }
     // the mirror image: half-float with HDR (the lamps and the doorway over 1 in it too), its depth in a texture where there can be one
     const o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: HDR ? THREE.HalfFloatType : THREE.UnsignedByteType };
     REF.rt = new THREE.WebGLRenderTarget(4, 4, o); REF.rt.texture.generateMipmaps = false; REF.texel = new THREE.Vector2(0.25, 0.25);
@@ -5038,9 +5045,12 @@ const Garage3D = (function () {
   const _eo = new V3(), _eb = new THREE.Box3();
   function restBox() { const t = tt.position, g = cur ? cur.rbox || bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
     _eb.min.set(t.x + g.x0, 0, t.z - g.hw); _eb.max.set(t.x + g.x1, y + g.top, t.z + g.hw); return _eb; }
-  // (the room every car stands in, the same for all, so that another car leaves the camera where it is: as long, wide and high as the largest of them)
-  // (car: the height most of them stay under; top: the highest of the trucks', whose roof goes up into the room over it; lx, lz: a car, whole beside the open menu too, which a long truck may reach under)
-  const RBOX = { hx: 3.17, hz: 1.6, car: 1.6, top: 3.28, lx: 2.45, lz: 1.05 };
+  // (K1523, the user's decision 30. 12.: one distance for all the cars and one for all the trucks; it changes only as the player goes from the ones to the others. The room each of the two halves stands in:
+  // hx, hz, top: as long, wide and high as the largest of them (the longest car: 6.28 m, its corners round); nose: how high its bonnet and boot are, beyond mid from its middle; car: the height most of them stay under; lx, lz: one whole beside the open menu too, which a longer one may
+  // reach under; far: how much further off than the menu shut would ask for the camera may go for that (the cars: no further, as large as the longest lets them be, the room under an open menu's choices is not made for them); edge: px free beside the longest; sw: px lower on a low picture, out from under the switch cars | trucks))
+  const RBOX = { car: { hx: 3.14, hz: 0.8, nose: 1, mid: 2, car: 1.6, top: 2.4, lx: 2.45, lz: 1.05, far: 1, edge: 6, sw: 30 }, truck: { hx: 3.17, hz: 1.6, car: 1.6, top: 3.28, lx: 2.45, lz: 1.05, far: 1.3, edge: 0, sw: 0 } };
+  let truckOf = () => false;   // (js/garage.js: which are the large ones, by the model's id: isTruck)
+  const rbox = () => (cur && truckOf(cur.M.id) ? RBOX.truck : RBOX.car);
   // (K1388, 30. 12.: ONE distance and ONE centre of turning, the middle of the box: the finger turns the camera, never brings it nearer.
   // restSpan: how far the box reaches from the middle of the view at the distance d (px: to a side, up, down), the most of a whole turn; restDist: the
   // smallest distance at which that fits every rectangle w x h in S (the room with the menu shut, a part chosen, its choices open), the camera as low as at home; a part looked at from higher up is looked at from as high
@@ -5050,20 +5060,23 @@ const Garage3D = (function () {
     for (let i = 0; i <= 12; i++) { const c = Math.cos(i * Math.PI / 24), s = Math.sin(i * Math.PI / 24);
       for (let k = 0; k < 8; k++) { const x = k & 1 ? hx : -hx, y = k & 2 ? y1 : y0, z = k & 4 ? hz : -hz, r = x * s + z * c, m = f / Math.max(0.3, d - r * cp - y * sp), v = (y * cp - r * sp) * m; sx = Math.max(sx, Math.abs(x * c - z * s) * m); up = Math.max(up, v); dn = Math.max(dn, -v); } }
     return [sx, up, dn]; }
+  const boxSpan = (B, p, f, d) => { const hy = B.car / 2, a = restSpan(B.hx, -hy, (B.nose || B.car) - hy, B.hz, p, f, d); if (!B.nose) return a; const b = restSpan(B.mid, -hy, hy, B.lz, p, f, d); return a.map((v, i) => Math.max(v, b[i])); };
   let _rd = { key: '', d: 0 };
-  function restDist(hx, hy, hz, f, S, wide) { const key = [hx, hy, hz, f, wide].concat(...S).map(x => x.toFixed(3)).join(); if (_rd.key === key) return _rd.d;
-    const most = (S, x, z) => { let a = Math.hypot(x, hy, z) + 0.3, b = 80; const fits = (d) => { const s = restSpan(x, -hy, hy, z, REST.home.pitch, f, d); return S.every(([w, h]) => 2 * s[0] <= w && s[1] + s[2] <= h); };
+  function restDist(B, f, S, wide) { const { hx, hz } = B, hy = B.car / 2, key = [hx, hy, hz, f, wide].concat(...S).map(x => x.toFixed(3)).join(); if (_rd.key === key) return _rd.d;
+    const most = (S, span) => { let a = Math.hypot(hx, hy, hz) + 0.3, b = 80; const fits = (d) => { const s = span(REST.home.pitch, f, d); return S.every(([w, h]) => 2 * s[0] <= w && s[1] + s[2] <= h); };
       for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (fits(m)) b = m; else a = m; } return b; };
-    const shut = most([[wide, S[0][1]]], hx, hz), d = Math.max(shut, Math.min(1.3 * shut, most(S, RBOX.lx, RBOX.lz))); _rd = { key, d }; return d; }   // (a low phone: the car not a dot for the sake of the room over the open menu)
+    const shut = most([[wide, S[0][1]]], (...v) => boxSpan(B, ...v)), d = Math.max(shut, B.far > 1 ? Math.min(B.far * shut, most(S, (...v) => restSpan(B.lx, -hy, hy, B.lz, ...v))) : 0); _rd = { key, d }; return d; }   // (a low phone: the car not a dot for the sake of the room over the open menu)
   // (where the camera stands (yaw, pitch, fov as asked) for the car whole in the rectangle q [x0, y0, x1, y1] of the picture, whichever way it is
   // turned: the car in the middle of the view, the picture moved (ox, oy) to put it into its place, so the camera keeps its height with a menu open too)
   function restFit(v) {
-    const a = W / H, fr = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, fr.top + 10, 0.95 * W, fr.bottom - 10], { hx, hz } = RBOX, hy = RBOX.car / 2, up = RBOX.top - hy, S = v.rects && v.rects.length ? v.rects : [q];
-    const f = H / 2 / (Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), wh = (r) => [Math.max(40, r[2] - r[0]), Math.max(40, r[3] - r[1])], [w, h] = wh(q), cx = (q[0] + q[2]) / 2, d = restDist(hx, hy, hz, f, S.concat([q]).map(wh), 2 * Math.max(40, Math.min(cx - 8, S[0][2] - cx)));
+    const a = W / H, fr = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, fr.top + 10, 0.95 * W, fr.bottom - 10], B = rbox(), { hx, hz } = B, hy = B.car / 2, up = B.top - hy, S = v.rects && v.rects.length ? v.rects : [q];
+    const f = H / 2 / (Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), wh = (r) => [Math.max(40, r[2] - r[0]), Math.max(40, r[3] - r[1])], [w, h] = wh(q), cx = (q[0] + q[2]) / 2, d = restDist(B, f, S.concat([q]).map(wh), 2 * Math.max(40, B.edge ? Math.min(cx, W - cx) - B.edge : Math.min(cx - 8, S[0][2] - cx)));
     let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - hy) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
-    let s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(RBOX.lx, -hy, hy, RBOX.lz, pitch, f, d); }
+    let s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); }
     // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel)
-    s = restSpan(hx, -hy, hy, hz, pitch, f, d); const y = Math.min(Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[1] + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max((q[1] + q[3] + s[1] - s[2]) / 2, q[3] - s[2]));
+    s = boxSpan(B, pitch, f, d); const mid = (q[1] + q[3] + s[1] - s[2]) / 2;
+    let y = Math.min(Math.max(mid, q[1] + B.sw + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max(mid, q[3] - s[2]));
+    if (B.far === 1 && q[3] - s[2] < mid) y = Math.max(mid, Math.min(S[0][1] + s[1] + B.sw, (S[1] || q)[3] + 7 - s[2]));   // (the cars higher than the room over the largest panel: as low as the open menu's list lets them, out from under the switch cars | trucks)
     // (x: the middle of the room; with the menu beside it (a window lying down) as far to the left as the longest truck, seen from its side, keeps out from under the menu, as far as it stays in the picture)
     const x = q[2] < S[0][2] - 1 ? Math.min(cx, Math.max(q[2] - hx * f / (d - hz), 8 + s[0])) : cx;
     return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: TTD.x, ty: hy, tz: TTD.z, ox: W / 2 - x, oy: H / 2 - y };
@@ -5085,7 +5098,9 @@ const Garage3D = (function () {
     placeCamera(0);   // (the camera at once by the new screen and fit: what is tapped or measured before the next frame (a drawer's menu, the guide's rings) where it is seen)
   }
   // (odlocitve 30. 10.: the camera always as far by default, a lorry's too (the user zooms out for it): no car framed from further off)
-  function camFit(cv, now) { CAM.kw = 1; CAM.dyw = 0;
+  // (from a car to a truck and back: the other half's distance, the camera turned as it is; from one car to another it stands still)
+  let _half = null;
+  function camFit(cv, now) { CAM.kw = 1; CAM.dyw = 0; const b = rbox(); if (b !== _half) { _half = b; if (REST.goal) restLook(REST.goal, now ? 0 : 0.6); }
     if (now) { CAM.k = CAM.kw; CAM.dy = CAM.dyw; } }
   function placeCamera(dt) {
     if (!user.drag) { user.yaw += user.vy * dt; user.vy *= Math.exp(-dt * 3); }
@@ -9926,7 +9941,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, rimOf: (cv) => { const E = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W; return (E && (E.rimK || RIMK[E.style])) || 0.62; }, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, set truckOf(f) { truckOf = f; }, rimOf: (cv) => { const E = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W; return (E && (E.rimK || RIMK[E.style])) || 0.62; }, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; }
       if (key === 'car:wheel') { const cv = cur; if (!cv || !cv.wheels || !cv.wheels.length) return null;   // (the wheel nearest to the player: the guide rings it)
         const [r, p] = cv.wheels.map(w => [w.r, cv.v.grp.localToWorld(new V3(w.x, w.y, w.z))]).sort((a, b) => a[1].distanceToSquared(camera.position) - b[1].distanceToSquared(camera.position))[0];
@@ -9971,7 +9986,11 @@ const Garage3D = (function () {
     lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, ang: +tt.rotation.y.toFixed(3) } : null; },
-    _dbg: { WIND, windLook, REF, TX, tasks, user, rig, rest: REST, pieces, WALLS, post: POST, stats: STATS, FIT, CART, adr: ADR, fade: FADE, get programs() { return renderer && renderer.info.programs ? renderer.info.programs.length : 0; }, get big() { return big ? { key: big.key, job: !!big.job } : null; }, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
+    _dbg: { floorAt(x, z) { const { x0, x1, z0, z1 } = ROOM, i = x >= x0 && x <= x1; return (i && z >= z0 && z <= z1) || FLOUT[z < z0 ? 'back' : z > z1 ? 'front' : x < x0 ? 'left' : 'right'].visible; },   // (the workshop's floor there, not the yard)
+      behind(x, z) { const { x0, x1, z0, z1 } = ROOM, c = camera.position, t = (v, a, b) => (v - a) / (b - a), on = (k, q, o, a, b) => WALLS[k].k === 0 && q > 0 && q < 1 && o(q) > a && o(q) < b, X = (q) => c.x + q * (x - c.x), Z = (q) => c.z + q * (z - c.z);
+        return on('back', t(z0, c.z, z), X, x0, x1) || on('front', t(z1, c.z, z), X, x0, x1) || on('left', t(x0, c.x, x), Z, z0, z1) || on('right', t(x1, c.x, x), Z, z0, z1); },   // (behind a wall that stands, or out through its door)
+      wellsPx() { const v = new THREE.Vector3(), r = renderer.domElement.getBoundingClientRect(); return WELLS.items.map(it => { it.box.getCenter(v).project(camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }); },
+      WIND, windLook, REF, TX, tasks, user, rig, rest: REST, pieces, WALLS, post: POST, stats: STATS, FIT, CART, adr: ADR, fade: FADE, get programs() { return renderer && renderer.info.programs ? renderer.info.programs.length : 0; }, get big() { return big ? { key: big.key, job: !!big.job } : null; }, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },
       get cartB() { const R = CART.b; return R ? { on: R.visible, load: R.children.length - 1 } : null; }, get wheels() { return cur ? cur.wheels.map(w => (w.obj ? 1 : 0)).join('') : ''; },   // (the trolley's twin; the car's wheels: 1 a wheel of its own, 0 one in the body)
       get floorMat() { return floorMat; }, get keyLight() { return keyLight; },
       // (the fixtures: each arm (its state, its tool, parked, the lowest point of its arm and its tool, where its tip is, the nearest it

@@ -28,7 +28,7 @@
   // »Kamioni«: the category tovornjaki (titan, kamen, cisterna, zrcalni) and six more by id (user 15. 12. 2026, decision 12; the later monster trucks as GOLJAT: 10 vehicles,
   // GOZDAR and SUPERKOMBI stay under »Avti«); all the rest under »Avti«; change only here
   const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'mamut', 'nosorogmt', 'slonmt', 'tur', 'truck'];
-  const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
+  const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); }; Garage3D.truckOf = isTruck;   // (the garage's camera stands at one distance for each half)
   // the cars « » step through: only the shown car's own half (25. 12. 2026, the button with the car and the truck, #g-vrsta: »Osebna
   // vozila«, »Velika vozila«); a new vehicle of the category tovornjaki is among the large ones by itself
   const ROWS = [ORDER.filter(id => !isTruck(id)), ORDER.filter(isTruck)], half = (id) => (isTruck(id) ? 1 : 0), row = (id) => ROWS[half(id)];
