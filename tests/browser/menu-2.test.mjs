@@ -648,7 +648,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({ track: 'chapman', mode: 'police' }, { width: 640, height: 360 });
     await ready(page);
-    await click(page, 'single'); await toMode(page, 'chase');
+    await toMode(page, 'chase');
     const ps = await page.evaluate(() => Menu.padKey('start'));
     await raceOn(page, 'chapman').catch(() => null);
     const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode }));
