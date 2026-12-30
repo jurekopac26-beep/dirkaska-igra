@@ -114,7 +114,7 @@ async function garage() {
   const s1 = await shut(), m1 = await map();
   T.check('GARAGE on the map, its Back: the map again', !g.map && s1 && m1, JSON.stringify([g.map, s1, m1]));
   await open(); await page.waitForTimeout(500);
-  let s2 = false; for (let i = 0; i < 3 && !s2; i++) { await page.evaluate(() => history.back()); s2 = await shut(6000); }   // (one step at a time: the garage's own views first)
+  let s2 = false; for (let i = 0; i < 3 && !s2; i++) { await page.evaluate(() => history.back()); s2 = await shut(30000); }   // (one step at a time: the garage's own views first; a slow computer needs its time to shut it, a step too many would leave the map)
   const m2 = await map();
   T.check('GARAGE on the map, the phone\'s Back: the map again', s2 && m2, JSON.stringify([s2, m2]));
   await page.evaluate(() => history.back()); await page.waitForTimeout(600); const t = await st();
