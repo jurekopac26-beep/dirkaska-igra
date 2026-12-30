@@ -75,7 +75,6 @@
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   };
   Object.assign(I, {   // (the cards of NEUPORABNO, the title's small buttons)
-    medalBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 2h5l2 7h-5zM23 2h-5l-2 7h5z" fill="#3fd0ff"/><circle cx="16" cy="20" r="9" fill="#ffc629" stroke="#8a6200" stroke-width=".9"/><path d="M16 14.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#8a6200"/></svg>',
     wheelBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="16" cy="16" r="3.4" fill="#ffc629"/><path d="M16 19.4V28M12.9 14.4 5 12M19.1 14.4 27 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
     starBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.6 7.5 8.2 1-6 5.6 1.6 8.1L16 21.2 8.6 25.2l1.6-8.1-6-5.6 8.2-1z" fill="#ffc629" stroke="#8a6200" stroke-width=".9"/></svg>',
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1059,11 +1058,9 @@
     M.open(Object.assign(izOpts(TR.filter(hidden)), { cur: '', nu: { top: nuTop() }, pick: (id) => { nuGo(id); }, race: (id) => { if (nuGo(id)) act('race-single'); } }));
   }
   function nuTop() {
-    const cups = G.nuCups ? G.nuCups() : [];
     return '<div class="izb-nu"><button class="nu-nv" data-act="newver" aria-label="New version, test 1: drive the new map now"><i class="nv-st" aria-hidden="true"></i><em>NEW</em><b>NEW VERSION</b><strong>TEST 1</strong><small>' + I.wheel + 'DRIVE NOW</small></button>' +
       '<button class="nu-bar modes" data-act="modes">' + I.wheelBig + '<b>SINGLE RACE</b><small>Choose a mode · ' + MODES.length + ' modes</small></button>' +
-      '<button class="nu-bar mis" data-act="game:to-missions">' + I.starBig + '<b>MISSIONS</b><small>Special missions in six garages</small></button>' +
-      (cups.length ? '<button class="nu-bar cup" data-act="game:to-champ-nu">' + I.medalBig + '<b>CUPS</b><small>' + esc(cups.join(' · ')) + '</small></button>' : '') + '</div>';
+      '<button class="nu-bar mis" data-act="game:to-missions">' + I.starBig + '<b>MISSIONS</b><small>Special missions in six garages</small></button></div>';
   }
   function nuGo(id) {   // a hidden track chosen behind NEUPORABNO: the track step of the hidden tracks, on it (in a mode it is driven in)
     const t = trackById(id); if (!t || !hidden(t)) return false;
@@ -1120,7 +1117,7 @@
   // the map's places with a menu of their own (17. 12.): CIRCUIT and OPEN ROADS their sheets, GARAGE the garage; the map closes, their ‹ opens it again
   function atlasActs() {
     const A = window.MenuAtlas; if (!A || !A.on) return;
-    const sh = (a) => (c) => { c.close(); naZem = true; act(a, null); };
+    const sh = (a) => (c) => { c.close(); naZem = true; if (G.vKarieri) G.vKarieri(true); act(a, null); };
     A.on('circuit', sh('kkrog')); A.on('openroads', sh('kcesta')); A.on('garage', sh('garage'));
   }
   function dolina(izid) {
@@ -1503,9 +1500,10 @@
   }
   function karieraGo(diff) {   // the career on, its map open; no valley (its file or WebGL missing): the path's hub, karieraSheet
     if (G.karieraZacni) G.karieraZacni(diff);
+    naZem = true;   // (in the career from here on: render() must not take it for left)
     if (sheet) { sheet = null; render(true); }   // (the new career's window gone from under the map)
     if (dolina()) return;
-    kStage = 0; sheet = karieraSheet; render(true);
+    naZem = false; kStage = 0; sheet = karieraSheet; render(true);
   }
   /* ---------------- CIRCUIT (js/kariera.js krogView; maketa P862 v19l): its cards and cups in a list, an event's sheet with its tabs info and
      Tracks, the difficulty a cup asks before its start; the start through G.karieraStart(id, diff) ---------------- */
@@ -1963,9 +1961,10 @@
   const rivSet = (n) => { if (n !== G.S.rivals) G.setOption('rivals', n); rivPaint(n); };
 
   /* ---------------- rendering ---------------- */
-  const VIEWS = { title: vTitle, track: vTrack };
+  const VIEWS = { title: vTitle, track: vTrack }, KSH = [karieraSheet, krogSheet, kAvSheet];   // (KSH: the career's own sheets, without the valley)
   function render(keepScroll) {
     if (!app) return;
+    if (G.vKarieri && G.visible() && (screen === 'track' || !(naZem || dolOpen() || KSH.includes(sheet)))) G.vKarieri(false);   // (the career left: every car free, nothing bought; the user, 30. 12.)
     const sc = $('.scroll', app), top = keepScroll && sc ? sc.scrollTop : 0, prev = [...app.querySelectorAll('#track-stage .dio')];   // (the stage's views: kept or faded over, stageViews)
     for (const n of [...app.children]) if (!n.classList.contains('toast') && !n.classList.contains('izb') && !n.classList.contains('zem') && !n.classList.contains('wxl')) n.remove();   // (the intro, if there is one, stays over everything; the quick list and the Earth over the screen; the weather's canvases: js/menu-vreme.js)
     rested = null;
@@ -2015,7 +2014,7 @@
     if (dolOpen()) { DO().back(); return; }
     if (zemOpen()) { ZE().back(); return; }
     if (izOpen()) { IZ().back(); return; }
-    if (sheet) { const map = sheet === krogSheet && naZem; sheet = null; if (!map || !dolina()) render(true); return; }   // (CIRCUIT and OPEN ROADS: back on the map they were opened from)
+    if (sheet) { const map = sheet === krogSheet && naZem; sheet = null; if (!map || !dolina()) { naZem = false; render(true); } return; }   // (CIRCUIT and OPEN ROADS: back on the map they were opened from)
     if (screen === 'track') { screen = 'title'; titleSub = null; nuOn = false; render(); return; }   // (back to the title: the modes are behind NEUPORABNO, the user, 14. 12. 2026)
     if (titleSub) { titleSub = null; render(true); }
   }
@@ -2190,8 +2189,9 @@
     }
     cam = G.S.menuCam === 4 ? 4 : camOpen();   // (back on the track step: the flyover, or the friends' times)
     const map = name === 'title' && (!!izid || naZem) && !!dolCan(); if (map) sheet = null; else naZem = false;
+    if (map) naZem = true;
     render();
-    if (map) dolina(izid);   // (back in the career: its map, with the race's result)
+    if (map && !dolina(izid)) naZem = false;   // (back in the career: its map, with the race's result)
   }
   function hide() {   // another screen of the game is up: the menu's moving things rest (a show still waiting for the style: dropped)
     want = null;

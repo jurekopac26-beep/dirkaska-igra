@@ -44,9 +44,9 @@ async function dirka(page, slika) {
   return page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli || null }; });
 }
 // the garage opened as the game opens it (the colour the game has in its address), then f(window.__garage) run in it
-async function garaza(page, id, f, arg) {
+async function garaza(page, id, f, arg, zunaj) {   // (zunaj: the garage outside the career, as Single race opens it)
   const c = await page.evaluate(() => window.__garageNow ? window.__garageNow().color : 'ff7a1a');
-  await page.goto(srv.base + '/garaza.html?car=' + id + '&color=' + c);
+  await page.goto(srv.base + '/garaza.html?car=' + id + '&color=' + c + (zunaj ? '&prosto=1' : ''));
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { window.__garage.hold = true; });
   return page.evaluate(f, arg);
@@ -98,8 +98,8 @@ try {
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async (id) => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);
       document.querySelector('#car-colors [data-col="5"]').click(); await wait(100);
-      return { igra: parseInt(window.__garageNow().color, 16), gar: JSON.parse(localStorage.getItem('tdgp-career')).garage.cars[id].color }; }, ID);
-    T.check('6. the car screen\'s circle on that car: green, in the garage\'s record too', z.igra === HEX[5] && z.gar === 5, h(z));
+      return { igra: parseInt(window.__garageNow().color, 16), gar: JSON.parse(localStorage.getItem('tdgp-prosto')).garage.cars[id].color, kar: JSON.parse(localStorage.getItem('tdgp-career')).garage.cars[id].color }; }, ID);
+    T.check('6. the car screen\'s circle on that car, outside the career: green, in the garage\'s record there too, the career\'s as it was', z.igra === HEX[5] && z.gar === 5 && z.kar === MODRA, h(z));
     await ctx.close(); }
   // 7. the circle's factory colour on such a car whose record has no mark, then the garage opened and another car painted (every car saved again)
   { const { page, errors, ctx } = await odpri(ID, career(true, { money: 5000, garage: { car: 'levs', cars: { [ID]: { deli: {}, color: MODRA, stripe: true, cond: {}, have: {} } } } })); errs.push(errors);
@@ -107,7 +107,7 @@ try {
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);
       document.querySelector('#car-colors [data-col="12"]').click(); await wait(100); localStorage.removeItem('tdgp-menu'); return parseInt(window.__garageNow().color, 16); });
-    const g = await garaza(page, DRUGI, ([id, d]) => { const G = window.__garage; if (G.S.car !== d) G.pickCar(d); G.advance(6); G.doPaint(3); G.advance(40); const c = JSON.parse(localStorage.getItem('tdgp-career')).garage.cars; return { ta: c[id] ? c[id].color : null, drugi: c[d].color }; }, [ID, DRUGI]);
+    const g = await garaza(page, DRUGI, ([id, d]) => { const G = window.__garage; if (G.S.car !== d) G.pickCar(d); G.advance(6); G.doPaint(3); G.advance(40); const c = JSON.parse(localStorage.getItem('tdgp-prosto')).garage.cars; return { ta: c[id] ? c[id].color : null, drugi: c[d].color }; }, [ID, DRUGI], true);
     const m = await meni(page, ID);
     T.check('7. the factory colour picked with the circle stays after another car is painted in the garage', z === HEX[12] && g.ta === 12 && g.drugi === 3 && vse(m, HEX[12]), h({ z, g, m }));
     await ctx.close(); }

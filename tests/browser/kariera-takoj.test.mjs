@@ -10,13 +10,15 @@
 //      stars stay; one switched off with races driven: no question, all of it there
 //   6. the deleted screens leave nothing behind: no submenu, no act of theirs in the menu or in the page
 //   7. Single race without a career: every car, no money counted
+//   8. Single race with a career: every car too, its garage without prices, the career untouched; the career's garage sells as before
+//   9. Settings' New career: asked first, then the difficulty and the map; the records and the rest stay
 // on a phone upright and on its side and on a computer. Run: node tests/browser/kariera-takoj.test.mjs   (SHOTS=<folder>: pictures)
-// @run 400 s
+// @run 700 s
 // @run with ^js/kariera\.js$|^js/kariera-(dolina|atlas-zemljevid)\.js$|^js/menu(-izbor)?\.js$|^css/menu\.css$
 import { serve, launch, openGame, driveToResults, checker } from './lib.mjs';
 
 const T = checker('kariera-takoj');
-const SHOTS = process.env.SHOTS || '', KJE = (process.env.KJE || '').split(',').filter(Boolean);   // (KJE=pokonci,lezece,racunalnik,shranjene,dirka,garaza: only these parts)
+const SHOTS = process.env.SHOTS || '', KJE = (process.env.KJE || '').split(',').filter(Boolean);   // (KJE=pokonci,lezece,racunalnik,shranjene,dirka,garaza,prosto,znova: only these parts)
 const srv = await serve();
 const browser = await launch();
 const SOLA = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50];   // (SCHOOL done as far as every place needs)
@@ -159,8 +161,93 @@ async function saved() {
   await ctx.close();
 }
 
+// 8. outside the career every car is the player's (the user, 30. 12. 2026: buying cars is of the career alone): a career with one car and little
+// money; Single race's garage has no coins, no price and nothing to buy or rent; a car not bought there, painted, with a part, races to the end; the
+// career's money, cars and races stay; its own garage sells as before, and after a career race the car screen outside is free again
+const ENA = (o) => Object.assign({ v: 1, on: true, money: 7300, cars: ['levs'], upg: {}, earned: 5000, races: 12, wins: 3, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: SOLA, diffIzbran: 1 } }, o);
+const garInfo = (fr) => fr.evaluate(() => { const vis = (e) => !!e && !e.hidden && e.getClientRects().length > 0, G = window.__garage, $ = (i) => document.getElementById(i);
+  return { car: G.S.car, coins: vis($('g-cr')), rent: vis($('g-rent')), go: $('g-go').textContent.trim(), modes: vis($('g-modes')), sub: $('g-sub').textContent, owned: G.ORDER.filter(id => G.S.cars[id] && G.S.cars[id].own).length, all: G.ORDER.length }; });
+const garOdpri = async (page) => { const fr = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: 60000 })).contentFrame();
+  await fr.waitForFunction(() => window.__garageEmbed && window.__garageEmbed.shown && window.__garage && Garage3D.ready, null, { timeout: 180000 }); await fr.evaluate(() => { window.__garage.hold = true; }); return fr; };
+const garZapri = (page) => page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 });
+const bistvo = (c) => c && [c.money, c.cars, c.races, c.wins, c.earned, c.upg && Object.keys(c.upg).length, c.garage, c.skoda];
+async function free() {
+  for (const [ime, vp] of [['pokonci', { width: 390, height: 844 }], ['lezece', { width: 844, height: 390 }]]) {
+    const { page, ctx, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, difficulty: 1, damage: 2, lang: 'en' }, vp, { menu: true, touch: true, init: OSTANE, context: { deviceScaleFactor: SHOTS ? 2 : 1 } });
+    const { ready, map, st, career, click, save, pic } = tools(page), n = (s) => 'free ' + ime + ': ' + s;
+    await ready(); await save(ENA()); const c0 = (await st()).c;
+    await click('[data-act="single"]'); await page.waitForTimeout(600); await pic(ime + '-6-single-race');
+    await page.evaluate(() => document.getElementById('menu-host').shadowRoot.querySelector('[data-act="garage"]').click());
+    const fr = await garOdpri(page);
+    await fr.evaluate(() => { const G = window.__garage; if (G.S.car !== 'ris') { G.pickCar('ris'); G.advance(6); } });
+    const gd = await fr.evaluate(() => { const e = document.getElementById('g-guide'), t = []; for (let i = 0; i < 8 && e.querySelector('button'); i++) { t.push(e.textContent); window.__garage.guide(i + 1); } window.__garage.guide(99); return t; });
+    T.check(n('the guide says nothing of prices, buying or renting'), gd.length === 6 && !/price|sale|rent/i.test(gd.join(' ')), JSON.stringify(gd));
+    const g = await garInfo(fr); await fr.waitForTimeout(400); await pic(ime + '-7-garaza-prosto');
+    T.check(n('the garage has every car, no coins, no rent, no Buy, no trial profiles'), g.car === 'ris' && g.owned === g.all && !g.coins && !g.rent && !g.modes && /^(Izberi|Choose|Select)/.test(g.go), JSON.stringify(g));
+    await fr.evaluate(() => { const G = window.__garage; G.openMenu({ el: 'vzmeti', key: 'vzmeti' }); }); await fr.waitForTimeout(500); await pic(ime + '-8-garaza-deli');
+    const m = await fr.evaluate(() => document.getElementById('g-menu').textContent);
+    T.check(n('a part\'s menu has no price'), m.length > 10 && !/\d[.,]\d{3}|🪙/.test(m), m.slice(0, 300));
+    await fr.evaluate(() => { const G = window.__garage; G.closeMenu(); G.paintNow(2); G.fit('vzmeti', [3, 3]); G.advance(8); document.getElementById('g-go').click(); for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); });
+    await garZapri(page); await page.waitForTimeout(500); await pic(ime + '-9-single-race-ris');
+    const y = await page.evaluate(() => { const g = window.__game; return { car: Core.MODELS[g.S.car].id, txt: document.getElementById('menu-host').shadowRoot.querySelector('[data-act="garage"]').getAttribute('aria-label') }; });
+    T.check(n('back in the menu with it: nothing of »not in your garage«'), y.car === 'ris' && !/not in your/.test(y.txt), JSON.stringify(y));
+    await page.evaluate(() => { window.__game.S.laps = 1; window.__game.onAction('start'); });
+    await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.player && ['grid', 'intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: 90000 });
+    const r = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli }; });
+    T.check(n('it races, painted and with its part'), r.id === 'ris' && JSON.stringify(r.deli || '').includes('vzmeti'), JSON.stringify(r));
+    if (ime === 'pokonci') { await driveToResults(page, { max: 400 }); await page.waitForTimeout(300); await pic(ime + '-10-izid'); }
+    await page.evaluate(() => window.__game.onAction('to-title')); await page.waitForTimeout(400);
+    const c1 = (await st()).c;
+    T.check(n('the career is as it was: money, cars, races, garage, damage'), same(bistvo(c0), bistvo(c1)), JSON.stringify([bistvo(c0), bistvo(c1)]).slice(0, 600));
+    // the career's own garage sells as before
+    await career(); await map(); await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click());
+    const fk = await garOdpri(page); await fk.evaluate(() => { const G = window.__garage; if (G.S.car !== 'ris') { G.pickCar('ris'); G.advance(6); } });
+    const k = await garInfo(fk); await fk.waitForTimeout(300); await pic(ime + '-11-garaza-kariere');
+    T.check(n('the career\'s garage: one car, its coins, Buy with a price'), k.owned === 1 && k.coins && /Buy.*85,000/.test(k.go), JSON.stringify(k));
+    await fk.evaluate(() => { for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); }); await garZapri(page); await map();
+    T.check(n('no page errors'), errors.length === 0, errors.slice(0, 4).join(' | '));
+    await ctx.close();
+  }
+}
+
+// 9. Settings' New career: asked first; No: nothing; Yes: the career gone, the records and the rest kept, the question of the difficulty, the map;
+// without a career no question before it; no such row from the pause
+async function anew() {
+  for (const [ime, vp] of [['pokonci', { width: 390, height: 844 }], ['lezece', { width: 844, height: 390 }]]) for (const lang of ['sl', 'en']) {
+    const { page, ctx, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, difficulty: 1, lang }, vp, { menu: true, touch: true, init: OSTANE, context: { deviceScaleFactor: SHOTS ? 2 : 1 } });
+    const { ready, map, st, click, save, pic } = tools(page), n = (s) => 'new career ' + ime + ' ' + lang + ': ' + s;
+    let ask = [], yes = false; page.on('dialog', (d) => { ask.push(d.message()); return yes ? d.accept() : d.dismiss(); });
+    await ready(); await save(ENA({ garage: { cars: { levs: { color: 0x1c5fd6, cond: {}, have: {} } } } }));
+    await page.evaluate(() => { localStorage.setItem('tdgp-records-t', 'x'); localStorage.setItem('tdgp-best-t', '1'); });
+    const others = () => page.evaluate(() => Object.keys(localStorage).filter(k => /^tdgp-/.test(k) && !/^tdgp-(career|settings|champ|prosto|skoda)/.test(k)).sort().map(k => k + '=' + localStorage.getItem(k)));
+    const c0 = (await st()).c, o0 = await others();
+    await page.evaluate(() => window.__game.onAction('to-settings')); const B = '#kariera-znova-row [data-act="kariera-znova"]';
+    await page.waitForSelector(B, { timeout: 20000 }); await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center' }), B); await page.waitForTimeout(300); await pic(ime + '-12-nastavitve-' + lang);
+    const row = await page.evaluate((q) => { const b = document.querySelector(q), r = b.getBoundingClientRect(); return { txt: b.closest('.row').textContent, inn: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, w: r.width }; }, B);
+    T.check(n('the row in the settings, its button on the screen'), row.inn && row.w > 40 && (lang === 'en' ? /New career.*Start again/ : /Nova kariera.*Začni znova/).test(row.txt), JSON.stringify(row));
+    await page.click(B); await page.waitForTimeout(300); const a = await st();
+    T.check(n('it asks, with the warning; No changes nothing'), ask.length === 1 && (lang === 'en' ? /career/i : /karier/i).test(ask[0]) && same(bistvo(a.c), bistvo(c0)) && a.game === 'settings', JSON.stringify([ask, a.game, a.c]).slice(0, 500));
+    yes = true; await page.click(B); await page.waitForTimeout(900); const b = await st(); await pic(ime + '-13-vprasanje-' + lang);
+    T.check(n('Yes: the question of the difficulty, the old career gone'), ask.length === 2 && b.ask && !b.map && b.c && !b.c.on && !b.c.races && b.c.cars.length === 1 && !(b.c.pot.sola || []).some(x => x) && !b.c.garage, JSON.stringify(b).slice(0, 500));
+    await click('[data-act="kzdiff:0"]'); await click('[data-act="kzstart"]'); const m = await map(), s = await st();
+    T.check(n('Start career: the map, a new career, Easy'), m && s.c.on && s.diff === 0 && !s.c.races && !s.c.earned && s.c.pot.stopnja === 1, JSON.stringify([m, s.diff, s.c]).slice(0, 500));
+    T.check(n('the records and the rest are as they were'), same((await others()).filter(k => o0.some(o => o.split('=')[0] === k.split('=')[0])), o0), JSON.stringify([o0, await others()]).slice(0, 600));
+    if (ime === 'pokonci' && lang === 'sl') {
+      await save(null); ask = []; await page.evaluate(() => window.__game.onAction('to-settings')); await page.waitForSelector(B); await page.click(B); await page.waitForTimeout(600); const z = await st();
+      T.check(n('without a career: the difficulty at once, no warning'), !ask.length && z.ask, JSON.stringify([ask, z.ask]));
+      await click('.sheet.knova [data-act="close-sheet"]');
+      await page.evaluate(() => window.__game.onAction('start')); await page.waitForFunction(() => window.__game.phase === 'racing' || window.__game.phase === 'lights', null, { timeout: 120000 });
+      await page.evaluate(() => { window.__game.pause(); window.__game.onAction('to-settings'); }); await page.waitForTimeout(300);
+      const p = await page.evaluate(() => ({ scr: window.__game.screen, row: document.getElementById('kariera-znova-row').getClientRects().length }));
+      T.check(n('the settings from the pause: no such row'), p.scr === 'settings' && !p.row, JSON.stringify(p));
+    }
+    T.check(n('no page errors'), errors.length === 0, errors.slice(0, 4).join(' | '));
+    await ctx.close();
+  }
+}
+
 const PARTS = { pokonci: () => first('pokonci', { width: 390, height: 844 }, true), lezece: () => first('lezece', { width: 844, height: 390 }, true),
-  racunalnik: () => first('racunalnik', { width: 1891, height: 887 }, false), shranjene: saved, dirka: races, garaza: garage };
+  racunalnik: () => first('racunalnik', { width: 1891, height: 887 }, false), shranjene: saved, dirka: races, garaza: garage, prosto: free, znova: anew };
 try {
   for (const k of Object.keys(PARTS)) if (!KJE.length || KJE.includes(k)) await PARTS[k]();
 } catch (e) {

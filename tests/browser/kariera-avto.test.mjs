@@ -40,7 +40,7 @@ try {
   await page.evaluate(() => __game.karieraStart('k-asia', 1, ['kaze', 'levs'])); await race(cup[0]);
   const c1 = await car();
   await page.reload(); await ready();
-  await page.evaluate(() => __game.karieraStart('k-asia'));   // (NADALJUJ: no picker)
+  await page.evaluate(() => { __game.karieraZacni(); __game.karieraStart('k-asia'); });   // (NADALJUJ: no picker)
   await race(cup[0]);
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ')).cars || null);
   T.check('a cup going on after a reload: the picked cars kept', c1 === 'kaze' && JSON.stringify(kept) === '["kaze","levs"]' && await car() === 'kaze', JSON.stringify({ c1, kept, now: await car() }));

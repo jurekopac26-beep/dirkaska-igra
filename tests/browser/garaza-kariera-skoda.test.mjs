@@ -1,4 +1,5 @@
-// The damage one and the same in the garage, the menu and the race with the garage left in a test profile (Veteran), the career on or off
+// The damage one and the same in the garage, the menu and the race with the garage left in a test profile (Veteran), the career on or off:
+// since 30. 12. 2026 the player is in the career only from its map (kv, race(true)); outside it the cars are the look's own (tdgp-prosto)
 // (the review of 24. 12. 2026; js/garage.js karIn, karOut; js/game.js skodaKaze, skodaBrez, vidCar; js/shramba.js skodaCista):
 //  1. the career on, the car the career's own: the career's damage in the menu, in the race and in the garage; Popravi for the career's price
 //     (the same as on Kariera), from the career's coins; too few coins: nothing repaired; then all three whole, the profile's own car as it was
@@ -25,7 +26,7 @@ const srv = await serve(), browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init });
   // (what is saved changed on a bare picture of the same address: the game leaving writes its own once more)
-  const put = async (o) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate((o) => { for (const k in o) if (o[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(o[k])); }, o); };
+  const put = async (o) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate((o) => { localStorage.removeItem('tdgp-prosto'); for (const k in o) if (o[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(o[k])); }, o); };
   const open = async (o) => { await put(o || {}); await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); };
   const saved = () => page.evaluate((id) => { const g = (k) => JSON.parse(localStorage.getItem(k) || 'null'), k = g('tdgp-career'), v = g('tdgp-skoda') || {}, a = g('apex-garage'); return { k, a, kar: k && k.skoda && k.skoda[id] || null, vid: v[id] || null, pro: a && a.cars && a.cars[id] || null }; }, ID);
   const yard = async (id) => {
@@ -34,8 +35,10 @@ try {
     await page.waitForFunction((id) => window.MenuCar && MenuCar.info().drawn && MenuCar.look() && MenuCar.look().id === id, id, { timeout: 20000 }).catch(() => null);
     return page.evaluate(() => { const l = MenuCar.look(); if (!l) return null; const p = l.key.split('|'), s = p.slice(5).join('|'); return { id: l.id, color: +p[1], num: +p[2], deli: p[4], sum: l.sum, ud: s ? (JSON.parse(s).udarci || []).map(e => e.lz) : [] }; });
   };
-  const race = async () => {
-    await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
+  // the car the menu shows in the career (its map, js/menu.js): there is no yard there, so what the yard's car would get
+  const kv = () => page.evaluate(() => { const g = window.__game; g.vKarieri(true); const c = g.menuCar(), s = c.skoda; g.vKarieri(false); return { id: c.id, color: c.hex, num: c.num, deli: JSON.stringify(c.deli || null), ud: s ? ((s.dirka || s).udarci || []).map(e => e.lz) : [] }; });
+  const race = async (kar) => {
+    await page.evaluate((kar) => { const g = window.__game; g.S.track = PROGA; if (kar) g.karieraZacni(); g.onAction('start'); }, !!kar);
     await page.waitForFunction(() => window.__game.race && window.__game.race.player && window.__game.phase !== 'none', null, { timeout: 120000 });
     return page.evaluate(async () => { const P = window.__game.race.player; let s = null; for (let k = 0; k < 20 && !((s = Render.stanjeOf(P)) && s.udarci.length); k++) await new Promise(r => setTimeout(r, 100));
       return { id: P.m.id, color: P.color, num: P.num || 0, deli: P.deli || null, dmg: +(P.dmg + P.dz.reduce((a, b) => a + b, 0)).toFixed(3), ud: s ? s.udarci.map(e => e.lz) : [] }; });
@@ -49,7 +52,7 @@ try {
   // 1. the career on, Veteran, the car the career's own
   const g0 = await garaza({ 'tdgp-career': career(), 'apex-garage': garage('game'), 'tdgp-skoda': null });   // (the career's price, on Kariera)
   await open({ 'tdgp-career': career(), 'apex-garage': garage('vet'), 'tdgp-skoda': null });
-  const m1 = await yard(ID), r1 = await race();
+  const m1 = await kv(), r1 = await race(true);
   T.check('1. the menu: the career\'s dent, in the profile\'s paint', !!m1 && only(m1.ud, 1.6) && m1.color === BLUE, S(m1));
   T.check('1. the race: the career\'s dent and wear', only(r1.ud, 1.6) && r1.dmg > 0, S(r1));
   const g1 = await garaza({ 'tdgp-career': career({ money: 1 }), 'apex-garage': garage('vet'), 'tdgp-skoda': null });
@@ -61,8 +64,8 @@ try {
   T.check('1. ... the car whole in the career, the look\'s record with it', !k2.kar && !k2.vid && kc.cond.body === 1 && !p2.pop && !p2.ud.length, S({ kar: k2.kar, vid: k2.vid, cond: kc.cond, p2 }));
   T.check('1. ... the career\'s car, paint and the profile\'s own state otherwise as they were', S(k2.k.cars) === S(['levs', ID]) && kc.color === 0 && kc.num === 7 && !kc.deli.vzmeti && k2.pro.cond.body === 0.9 && k2.pro.color === 2 && !k2.pro.kar && !k2.pro.skoda, S({ kc, pro: k2.pro }));
   await open();
-  const m2 = await yard(ID), r2 = await race();
-  T.check('1. repaired: the menu\'s car whole', !!m2 && !m2.ud.length && !!m1 && Math.abs(m2.sum - m1.sum) > 0.01, S({ m1, m2 }));
+  const m2 = await kv(), r2 = await race(true);
+  T.check('1. repaired: the menu\'s car whole', !!m2 && !m2.ud.length && !!m1 && m1.ud.length === 1, S({ m1, m2 }));
   T.check('1. repaired: the race starts whole', !r2.ud.length && r2.dmg === 0, S(r2));
 
   // 2. the career off
@@ -91,7 +94,7 @@ try {
 
   // 4. the career's rented car
   await open({ 'tdgp-career': career({ cars: ['levs'], rent: { id: ID }, skoda: {}, garage: { cars: {} } }), 'apex-garage': garage('vet'), 'tdgp-skoda': null });
-  const m4 = await yard(ID), r4 = await race();
+  const m4 = await kv(), r4 = await race(true);
   T.check('4. the rented car: nothing of the profile\'s in the menu', !!m4 && m4.id === ID && m4.color !== BLUE && m4.num !== 42 && !m4.deli.includes('vzmeti'), S(m4));
   T.check('4. ... nor in the race', r4.id === ID && r4.color !== BLUE && r4.num !== 42 && !(r4.deli && r4.deli.vzmeti), S(r4));
 
@@ -106,7 +109,7 @@ try {
   T.check('5. the career off, the car bought in it alone: the paint, none of its dents', !!m6 && m6.color === BLUE && r6.color === BLUE && !m6.ud.length && !r6.ud.length, S({ m6, r6 }));
   const o6 = await over(), k6 = await saved();
   T.check('5. ... a race over: the look\'s record has it, the career as it was', o6 === 'over' && !!k6.vid && !zs(k6.vid).includes(1.6) && S(k6.kar) === S(KAR) && S(k6.k.garage.cars[ID]) === S(OFF.garage.cars[ID]) && k6.k.money === 90000, S({ o6, ud: zs(k6.vid), kar: k6.kar, g: k6.k.garage.cars[ID] }));
-  await open({ 'tdgp-career': career(), 'apex-garage': k5.a, 'tdgp-skoda': null }); const m7 = await yard(ID), r7 = await race();
+  await open({ 'tdgp-career': career(), 'apex-garage': k5.a, 'tdgp-skoda': null }); const m7 = await kv(), r7 = await race(true);
   T.check('5. the career on: the profile\'s paint, the career\'s dents', !!m7 && m7.color === BLUE && r7.color === BLUE && only(m7.ud, 1.6) && only(r7.ud, 1.6), S({ m7, r7 }));
   T.check('no errors on the page', errors.length === 0, S(errors.slice(0, 3)));
 } finally { await browser.close(); srv.close(); }

@@ -133,6 +133,7 @@ try {
 
   // 4. the career's own car at KONEC IGRE
   { const { page, errors } = await open('localStorage.setItem("tdgp-career", ' + J({ v: 1, on: true, money: 5000, cars: ['levs', ID], upg: {}, earned: 0, races: 0, wins: 0 }) + ');');
+    await page.evaluate(() => window.__game.karieraZacni());   // (into the career: outside it its cars are left alone)
     await startTrack(page, PROGA);
     const o = await over(page), b = await kept(page);
     T.check('4. the career, KONEC IGRE: the car\'s wreck kept in the career at once, the look\'s copy the same', o.screen === 'over' && b.kar && b.kar.sk && b.kar.sk.kolesa.some(Boolean) && b.raw === JSON.stringify(b.kar.sk), JSON.stringify({ o, sk: !!(b.kar && b.kar.sk), vid: !!b.vid }));
@@ -147,13 +148,13 @@ try {
   { const SET = { sound: 0, comm: 0, track: PROGA, crV: 0, carV: 3, carId: ID, color: 4 };
     const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init: 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + J(SET) + '); }' });
     const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');
-      await page.evaluate(([id, rec, set]) => { localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); if (rec) localStorage.setItem('tdgp-skoda', JSON.stringify({ [id]: rec })); else localStorage.removeItem('tdgp-skoda'); }, [id, rec, SET]);
+      await page.evaluate(([id, rec, set]) => { localStorage.removeItem('tdgp-prosto'); localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); if (rec) localStorage.setItem('tdgp-skoda', JSON.stringify({ [id]: rec })); else localStorage.removeItem('tdgp-skoda'); }, [id, rec, SET]);
       await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 180000 }); };
     const look = async (id) => { await page.waitForFunction((id) => window.MenuCar && MenuCar.info().drawn && MenuCar.look() && MenuCar.look().id === id, id, { timeout: 60000 }).catch(() => null); return page.evaluate(() => MenuCar.look()); };
     const yard = async (id, rec) => { await put(id, rec); await page.click('[data-act="single"] >> visible=true'); return look(id); };
     const cel = await yard(ID, null), ud = await yard(ID, zapis);
     T.check('5. the yard: the car with the race\'s damage on it (its body dented), without a record whole', !!cel && !!ud && !!zapis && Math.abs(cel.sum - ud.sum) > 0.01, JSON.stringify([cel && cel.sum, ud && ud.sum]));
-    await page.evaluate(() => localStorage.removeItem('tdgp-skoda'));
+    await page.evaluate(() => { localStorage.removeItem('tdgp-skoda'); localStorage.removeItem('tdgp-prosto'); window.__game.vKarieri(true); window.__game.vKarieri(false); });   // (read anew)
     await page.evaluate(() => window.__game.onAction('to-title')); await page.waitForTimeout(400);
     await page.click('[data-act="single"] >> visible=true'); await page.waitForTimeout(800);
     const po = await look(ID);

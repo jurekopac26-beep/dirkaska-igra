@@ -21,7 +21,7 @@ const browser = await launch();
 const U = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 1280, height: 720 }, { menu: true });
-  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); };
+  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); await page.evaluate(() => window.__game.karieraZacni()); };
   // the map opened as the menu opens it, its picture drawn: the capsules as they stand, the renderer's count
   const open = () => page.evaluate(async () => {
     const v = window.__game.kariera(), h = document.getElementById('menu-host'), root = (h && h.shadowRoot && h.shadowRoot.getElementById('mn'));   // (the menu's own frame in its shadow root, its styles: css/menu.css)

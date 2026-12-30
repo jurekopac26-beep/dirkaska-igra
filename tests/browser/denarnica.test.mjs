@@ -77,7 +77,7 @@ try {
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
   await page.waitForTimeout(500);
-  const lv = (id, part) => page.evaluate(([id, part]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); const b = document.querySelector('#upg-list .upg-seg[data-upg="' + part + '"] button.sel'); return b ? +b.dataset.lv : -1; }, [id, part]);
+  const lv = (id, part) => page.evaluate(([id, part]) => { const g = __game; g.karieraZacni(); g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); const b = document.querySelector('#upg-list .upg-seg[data-upg="' + part + '"] button.sel'); return b ? +b.dataset.lv : -1; }, [id, part]);
   const m0 = await page.evaluate(() => ({ career: __game.career.money }));
   const pm = await lv('levs', 'motor');
   await lv('kaze', 'aero');

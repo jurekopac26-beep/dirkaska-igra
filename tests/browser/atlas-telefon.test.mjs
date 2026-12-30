@@ -36,7 +36,7 @@ try {
     await page.reload();
     await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 });
     map = await page.evaluate(async () => {
-      const v = window.__game.kariera(), root = document.getElementById('menu-host').shadowRoot.getElementById('mn');
+      window.__game.karieraZacni(); const v = window.__game.kariera(), root = document.getElementById('menu-host').shadowRoot.getElementById('mn');
       if (!v || !v.atlas || !window.MenuDolina) return { err: 'ni pogleda kariere ali doline' };
       MenuDolina.open({ root, view: v, izid: null, start: () => false, close: () => {} });
       const t0 = performance.now();

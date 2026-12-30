@@ -56,6 +56,7 @@
     { id: 'engine', a: 180, b: 9000, p: 1.8, e: 0.8 },
   ];
   const round = GarageShop.round;   // (under 1.000 to 10, over it to 50 coins: js/garage-shop.js)
+  const cenaT = (n) => pro ? '' : eur(n);   // (a price on a button; none where all is free)
   const fullPrice = (ps) => { const q = ps.filter(p => p > 0), s = q.reduce((a, b) => a + b, 0); return q.length > 1 ? round(s * 0.85) : s; };   // (more than one: 15 % off)
   // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the aero kit and the wing, the braking
   // they add (%) past each level's threshold)
@@ -128,14 +129,19 @@
   const KEY = 'apex-garage', CAR0 = Core.CAREER.car0;
   // (in the game's page the career open there, the real one or the TEST one (js/game.js careerKey), asked at every reading of the profile:
   // what was read from one is never written into the other)
-  let CKEY = 'tdgp-career';
-  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); } catch (_) { } return 'tdgp-career'; };
+  // (opened outside the career (Single race; the address says prosto=1): js/game.js PROSTO, the cars there: every one the player's, all of it
+  // free, no coins, no buying or renting and no trial profiles (the user, 30. 12. 2026); pro: that one is read now)
+  let CKEY = 'tdgp-career', pro = false;
+  const PROSTO = 'tdgp-prosto';
+  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); } catch (_) { } return /[?&]prosto=1\b/.test(location.search) ? PROSTO : 'tdgp-career'; };
+  const ckeySet = () => { CKEY = ckeyNow(); pro = CKEY === PROSTO; };
   const carNew = (id, own) => ({ own: !!own, parts: {}, have: {}, color: color0(id), stripe: true, sc: -1, num: 0, cond: { clean: 1, body: 1, engine: 1 } });
   // (the parts a car has bought, each element's options 1 .. 16 (have): a part taken off stays that car's, fitted again free (the user's
   // choice 2. 11. 2026, NAMESTI); every part on the car is among them)
   const optN = (v) => v[0] * 4 + v[1] + 1;
   const haveAdd = (k, el, v) => { if (!v || !EL[el] || isStock(el, v)) return; const a = k.have[el] || (k.have[el] = []), n = optN(v); if (!a.includes(n)) a.push(n); };
-  const haveIt = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
+  const kupljen = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
+  const haveIt = (k, el, v) => !!v && (pro || kupljen(k, el, v));
   const haveFitted = (k) => { for (const el in k.parts) haveAdd(k, el, k.parts[el]); };
   // (a car's parts, colour and wear as saved: { deli, color, stripe, cond }; izb: the colour the player's own pick, kept on a car not bought in its factory colour too, B860)
   const carFrom = (o, c) => { o.parts = fromDeli(c.deli); if (c.wreck && typeof c.wreck === 'object') o.wreck = c.wreck; else delete o.wreck;   // (point 16 A: the race's damage, kept till the service)
@@ -184,7 +190,7 @@
     keepItem(CKEY, JSON.stringify(c)); keepItem(VKEY, JSON.stringify(V));
   }
   const imam = (c) => c.own || !!c.kar;   // (a car to service: the profile's own, or the career's)
-  const denarZa = (c) => { if (!c.kar) return S.money; const m = careerRead().money; return Number.isFinite(m) ? Math.max(0, Math.floor(m)) : 0; };   // (whose coins pay its service)
+  const denarZa = (c) => { if (pro) return Infinity; if (!c.kar) return S.money; const m = careerRead().money; return Number.isFinite(m) ? Math.max(0, Math.floor(m)) : 0; };   // (whose coins pay its service)
   const profile = (mode) => karIn(profil0(mode));
   function profil0(mode) {   // the mockup's three profiles: a new player (free), the full game, a veteran
     const S = { v: 2, mode, money: 11500, car: 'levs', cars: {}, rent: null, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
@@ -213,9 +219,10 @@
   const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; d.last = lastOf(s.last); return d; };
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { s = null; }
+    ckeySet();
     // the real profile: a new player's, an older garage's (the mockup's only before: g unset), or chosen
     // (the test money in the address, js/denar.js: the real profile, to show it)
-    if (!s || s.v !== 2 || !s.g || s.mode === 'game' || (typeof Denar !== 'undefined' && Denar.set)) { const d = fromCareer(); if (s && s.v === 2) pageOwn(d, s); else if (s && s.lang === 'en') d.lang = 'en'; return d; }
+    if (pro || !s || s.v !== 2 || !s.g || s.mode === 'game' || (typeof Denar !== 'undefined' && Denar.set)) { const d = fromCareer(); if (s && s.v === 2) pageOwn(d, s); else if (s && s.lang === 'en') d.lang = 'en'; return d; }
     if (!s.cars || !s.mode) { const d = profile(s.mode || 'full'); if (s.lang === 'en') d.lang = 'en'; return d; }
     const d = profil0(s.mode);
     const own = Object.keys(s.cars).filter(id => s.cars[id] && s.cars[id].own), owns = new Set(own.map(heirId)); Core.heirGarage({ cars: own, garage: { cars: s.cars } });   // (a retired model's: its heir's)
@@ -229,7 +236,9 @@
   // (saved with each car's parts as the game's contract has them: deli; the real profile's in the career, apex-garage only the page's own)
   function save() { try {
     vidOut(); S.last = lastOf(S.last); S.last[half(S.car)] = S.car;
-    if (S.mode === 'game') { toCareer(); keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag, last: S.last })); return; }
+    if (S.mode === 'game') { toCareer();
+      if (pro) { let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { } if (o && o.v === 2 && o.mode && o.mode !== 'game') { for (const k of ['lang', 'sound', 'demo', 'guide', 'flag', 'last']) o[k] = S[k]; keepItem(KEY, JSON.stringify(o)); return; } }   // (the trial profile chosen in the career's garage stays)
+      keepItem(KEY, JSON.stringify({ v: 2, g: 1, mode: 'game', car: S.car, lang: S.lang, sound: S.sound, demo: S.demo, guide: S.guide, flag: S.flag, last: S.last })); return; }
     const cars = {}; for (const id in S.cars) { const c = Object.assign({}, S.cars[id], { deli: toDeli(S.cars[id].parts) }); delete c.parts; delete c.skoda; if (c.kar) { c.cond = c.kar.cond; if (c.kar.wreck) c.wreck = c.kar.wreck; else delete c.wreck; delete c.kar; } cars[id] = c; } keepItem(KEY, JSON.stringify(Object.assign({}, S, { g: 1, cars }))); } catch (_) { } }
 
   /* ---------------- the real profile: the career's (its coins, cars, upgrade levels) ---------------- */
@@ -237,7 +246,8 @@
   // (a car rented for one race (RENT A CAR): one not owned, else none)
   const rentFrom = (r, d) => { const id = r && typeof r === 'object' ? heirId(r.id) : typeof r === 'string' ? heirId(r) : null; return id && ORDER.includes(id) && !d.cars[id].own ? id : null; };
   function careerRead() {
-    let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (_) { c = null; }
+    let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || (pro && EMB && parent.__prosto ? parent.__prosto() : 'null')); } catch (_) { c = null; }
+    if (pro) return Object.assign(c && typeof c === 'object' && c.v === 1 ? Core.heirGarage(c) : { v: 1 }, { on: false, money: 0, cars: ORDER.slice(), upg: {} });
     // (v 1 and v 2: the career with the path of 1.0, career.pot of js/kariera.js; kept as it is, toCareer writes back only its own fields;
     // what the garage kept of a retired model: its heir's, Core.heirGarage)
     return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? Core.heirGarage(c) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
@@ -256,14 +266,14 @@
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
   function fromCareer() {
-    CKEY = ckeyNow();
+    ckeySet();
     const c = careerRead(), g = c.garage && typeof c.garage === 'object' ? c.garage : {}, gc = g.cars && typeof g.cars === 'object' ? g.cars : {};
     const d = { v: 2, mode: 'game', money: Number.isFinite(c.money) ? Math.max(0, Math.floor(c.money)) : 0, car: CAR0, cars: {}, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
     const has = new Set((Array.isArray(c.cars) ? c.cars : []).map(heirId)); has.add(CAR0);
     const sk = c.skoda && typeof c.skoda === 'object' ? c.skoda : {};   // (the damage of the car's last races, for the garage to show: docs/garaza-detajl.md)
     for (const id of ORDER) { const k = d.cars[id] = carNew(id, has.has(id)); if (gc[id] && typeof gc[id] === 'object') carFrom(k, gc[id]); else if (k.own) k.color = S0color();
       if (k.own && skodaIz(sk[id])) k.skoda = skodaIz(sk[id]);
-      if (!k.own) continue; haveFitted(k); const want = careerUpg(c, id);
+      if (!k.own) continue; haveFitted(k); if (pro) continue; const want = careerUpg(c, id);
       for (const u of ['motor', 'gume', 'zavore', 'aero']) if (levels(k.parts)[u] !== want[u]) levelParts(k, id, u, want[u]); }
     if (ORDER.includes(heirId(g.car))) d.car = heirId(g.car);
     d.rent = rentFrom(c.rent, d); for (const id of ORDER) haveFitted(d.cars[id]);
@@ -274,7 +284,7 @@
   function toCareer() {
     const c = careerRead(), cars = (Array.isArray(c.cars) ? c.cars : []).map(heirId).filter((id, i, a) => S.cars[id] && S.cars[id].own && a.indexOf(id) === i);
     for (const id of ORDER) if (S.cars[id].own && !cars.includes(id)) cars.push(id);
-    c.money = Math.max(0, Math.round(S.money)); c.cars = cars; c.upg = {}; for (const id of cars) c.upg[id] = levels(S.cars[id].parts);
+    c.money = Math.max(0, Math.round(S.money)); c.cars = cars; c.upg = {}; if (!pro) for (const id of cars) c.upg[id] = levels(S.cars[id].parts);
     const gc = {}; for (const id of ORDER) { const k = S.cars[id], d = toDeli(k.parts);
       if (k.own || Object.keys(d).length || k.color !== color0(id) || k.izb || !k.stripe || k.sc >= 0 || k.num) { gc[id] = { deli: d, color: k.color, stripe: k.stripe, cond: Object.assign({}, k.cond), have: JSON.parse(JSON.stringify(k.have)) };
         if (k.izb) gc[id].izb = true; if (k.sc >= 0) gc[id].sc = k.sc; if (k.num) gc[id].num = k.num; if (k.wreck) gc[id].wreck = k.wreck; } }   // (sc: the stripes' colour, an index into COLORS; num: the car's own number, 1..99; none: auto, the model's: docs/novosti-e.md V2)
@@ -434,12 +444,12 @@
   let thumbs = {}, thumbQ = [], near = null;
   function head() {
     const Mm = M(), c = C(), own = c.own, rented = S.rent === S.car, cab = cabinet();
-    $('g-money').textContent = num(S.money);
+    $('g-money').textContent = num(S.money); $('g-cr').classList.toggle('off', pro);
     $('g-name').textContent = Mm.name;
     $('g-sub').textContent = own ? '' : rented ? tr('NAJET ZA ENO DIRKO') : locked(S.car) ? tr('V POLNI IGRI') : eur(PRICE[S.car] || 0);
     // the go button: choose this car (the player's, or rented), buy it, or it comes with the full game; the RENT A CAR maquette's car
     // can be rented for one race too (its own button before it)
-    const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && imam(c) ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
+    const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && imam(c) && !pro ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
     const go = $('g-go'), rb = $('g-rent'), rentable = !own && !rented && !locked(S.car) && cab[1] === S.car; go.className = 'g-btn g-btn-go';
     rb.hidden = !rentable; rb.parentElement.classList.toggle('two', rentable);
     if (rentable) rb.innerHTML = esc(tr('Najemi')) + '<small>' + esc(eur(rentOf(S.car))) + '</small>';   // (two buttons: each its word over its price)
@@ -540,7 +550,7 @@
      one blue, the others orange), back and buy; ↺ SERIJSKO when the car has something else than its own; the service's and the paint's
      the same (the service: its four as the tiles, no tabs; the paint: the colour of the circle tapped, its four kinds of work) ---------------- */
   let menu = null;   // { el, tab, sel: [t, j], key: the tapped thing, color (the paint's) }
-  const tabRange = (el, t) => { const o = EL[el].c[t][1].map((q, j) => price(el, t, j)); return num(Math.min(...o)) + '–' + eur(Math.max(...o)); };   // (850–1.400 🪙 / 850–1,400 🪙)
+  const tabRange = (el, t) => { if (pro) return ''; const o = EL[el].c[t][1].map((q, j) => price(el, t, j)); return num(Math.min(...o)) + '–' + eur(Math.max(...o)); };   // (850–1.400 🪙 / 850–1,400 🪙)
   // (the things on the screen of an element's menu: the regal's parts with its options, its drawer, the circles)
   function keysOf(el) { return G.items.filter(it => (it.kind !== 'car') && ((it.name && sold(it.name) && REGAL[it.name][0] === el) || (it.kind === 'drw' && it.el === el) || (el === 'servis' && it.kind === 'service'))).map(it => it.key); }
   // (an option's thing: its part on the regal, else its drawer (from: the menu's tapped thing, kept when it holds the option too))
@@ -571,7 +581,7 @@
     yield 1; if (menu) return; lay('<div class="g-mb"><button class="back">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy ok">' + esc(tr('NAMEŠČENO ✓')) + '</button><button class="buy">' + esc(tr('KUPI IN NAMESTI · {0}', eur(0))) + '</button></div>');
     for (const el of new Set([...PV_EL, ...Object.keys(EL)])) { const E = EL[el]; if (!E || !E.c || D4[el] || !shows(el)) continue;
       yield 1; if (menu) return; lay('<div class="g-mt">' + E.c.map((q, i) => '<button><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div><div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mx g-rel"><button>' + esc(L2(E.n)) + ' ›</button></div>');
-      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' + eur(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
+      yield 1; if (menu) return; lay('<div class="g-mg">' + E.c[0][1].map((o, j) => '<button class="g-tl' + (j ? '' : ' sel fit') + '"><span class="pi"></span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' + cenaT(price(el, 0, j)) + '</i></div></button>').join('') + '</div>'); }
   }
   function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
@@ -580,8 +590,8 @@
     if (el === 'servis') {
       const ps = SRV.map(s => srvPrice(s, c, S.car)), all = fullPrice(ps);
       html += '<div class="g-mh"><h3>' + esc(tr('Servis')) + '</h3><span>' + esc(tr('Stanje {0} %', Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100))) + '</span></div><div class="g-mg">' +
-        GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : eur(p)) + '</i></div></button>'; }).join('') + '</div>';
-      const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : tr('SERVIS · {0}', eur(p)); can = !ok;
+        GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : cenaT(p)) + '</i></div></button>'; }).join('') + '</div>';
+      const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : pro ? tr('Servis').toUpperCase() : tr('SERVIS · {0}', eur(p)); can = !ok;
       if (!ok && p > denarZa(c)) note = tr('premalo denarja · imaš {0}', eur(denarZa(c)));
     } else if (D4[el]) {   // (P861: a light drawer's four kinds, no tabs; the tray out of the drawer)
       const E = EL[el], cur = c.parts[el] || null;
@@ -589,11 +599,11 @@
         const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || (!!v && haveIt(c, el, v));
         const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j);
         return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](st ? 0 : t, st ? 0 : j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : L2(opt(el, t, j)[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(price(el, v[0], v[1]))) + '</i></div></button>'; }).join('') + '</div>';
+          (pro ? '' : mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : eur(price(el, v[0], v[1]))) + '</i></div></button>'; }).join('') + '</div>';
       if (m.stk) { ok = !cur; can = !!cur; buy = ok ? tr('NAMEŠČENO ✓') : tr('NAMESTI'); }
       else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]);
         ok = fitSel; can = !fitSel; buy = fitSel ? tr('NAMEŠČENO ✓') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-        if (!fitSel && mineSel) note = tr('že kupljeno'); else if (!fitSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
+        if (!fitSel && mineSel) note = pro ? '' : tr('že kupljeno'); else if (!fitSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money)); }
     } else {
       const E = EL[el], t = m.tab;
       html += '<div class="g-mt">' + E.c.map((q, i) => '<button class="' + (i === t ? 'sel' : '') + '" data-tab="' + i + '"><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div>';
@@ -601,11 +611,11 @@
         const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
         const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), was = GarageShop.full(el, t, j, S.car), promo = pr !== was, mine = !fit && haveIt(c, el, [t, j]);
         return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
-          (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
+          (pro ? '' : mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
       ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
-      if (!fitSel && !lockSel && mineSel) note = isStock(el, [st, sj]) ? '' : tr('že kupljeno'); else if (!fitSel && !lockSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
+      if (!fitSel && !lockSel && mineSel) note = pro || isStock(el, [st, sj]) ? '' : tr('že kupljeno'); else if (!fitSel && !lockSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
       if (el === 'nalepke') {   // (the stripes' colour and the car's number: out of the paint's menu (gone with N13) into the decals' drawer, free, at once; the user's decision 15. 12., N14)
         const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;
         html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo)
@@ -669,7 +679,7 @@
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
-    const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, !mine && GarageShop.zrak(el, t, j));   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
+    const from = m.key, nov = !kupljen(c, el, [t, j]); haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, nov && GarageShop.zrak(el, t, j));   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
   }
   function fit(el, v, from, wind) {
     ppArm();   // (PREJ/POTEM: the car as it was, before this part)
@@ -720,6 +730,7 @@
     el.innerHTML = '<small>' + (icon ? '<i>' + CHIP_I[icon] + '</i>' : '') + esc(small) + '</small><b>' + big + '</b>' + (cost ? '<small class="c">' + esc(cost) + '</small>' : ''); el.className = 'g-chip on'; clearTimeout(chipT); chipT = setTimeout(() => { el.className = 'g-chip'; }, 2400); }
   function premalo(p, ima) { const el = $('g-cr'); el.classList.remove('poor'); void el.offsetWidth; el.classList.add('poor'); setTimeout(() => el.classList.remove('poor'), 500); toast(tr('Premalo denarja: potrebuješ {0}, imaš {1}.', eur(p), eur(ima)), true); return false; }
   function pay(p) {
+    if (pro) return true;   // (outside the career all of it is free)
     if (S.money < p) return premalo(p, S.money);
     if (p > 0) { const from = S.money; S.money -= p; countMoney(from, S.money); const el = $('g-cr'); el.classList.remove('pay'); void el.offsetWidth; el.classList.add('pay'); G.sfx('coin'); }
     return true;
@@ -872,10 +883,12 @@
     ['Barva', 'Tapni barvni krog: avto prebarvamo v stekleni komori.'],
     ['Drugi avti', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.'],
   ];
+  // (outside the career nothing is bought or rented: the first two steps without the prices)
+  const GUIDE_PRO = ['Tapni del na regalu: odpre se meni z možnostmi. Izbrani del vidiš prosojno na avtu.', 'Na omarici je maketa tvojega avta. Tapni jo in avto stoji na plošči.'];
   let gStep = -1;
   function guide(i) {
     const el = $('g-guide'); gStep = i; if (i >= GUIDE.length) { G.markOff(); el.className = 'g-guide'; el.innerHTML = ''; S.guide = 1; save(); return; }
-    const k = GUIDE_AT[i], [t, p] = GUIDE[i], app = $('g-app').getBoundingClientRect(), pad = 3;   // (the frame tight round each target, no wide band; user 15. 12.)
+    const k = GUIDE_AT[i], [t, p0] = GUIDE[i], p = (pro && GUIDE_PRO[i]) || p0, app = $('g-app').getBoundingClientRect(), pad = 3;   // (the frame tight round each target, no wide band; user 15. 12.)
     const uni = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
     const rs = k[0] === '#' ? [...document.querySelectorAll(k)].map(e => e.getBoundingClientRect()).filter(b => b.width).map(b => ({ x: b.left - app.left, y: b.top - app.top, w: b.width, h: b.height })) : k.split(',').map(q => G.box(q)).filter(Boolean);
     // (the parts on the shelf: no frame, they light up as when tapped (G.mark); every other target its own tight frame)
@@ -1039,7 +1052,7 @@
     $('g-steps').querySelector('.pr i').style.width = (B.fin ? 100 : Math.min(97, Math.max(0, (G.showTime - B.t0) / T * 100))).toFixed(1) + '%';
     barRaf = requestAnimationFrame(barLine);
   }
-  function markMode() { document.querySelectorAll('#g-modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode)); $('g-demo').classList.toggle('game', S.mode === 'game'); }   // (the real profile: no reset)
+  function markMode() { document.querySelectorAll('#g-modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode)); $('g-demo').classList.toggle('game', S.mode === 'game'); $('g-modes').classList.toggle('off', pro); }   // (the real profile: no reset)
   // the picture over the whole page, raised a little (its foot under the buttons): the regal's top under the buttons at the top, the plan
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
   // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))

@@ -931,9 +931,15 @@ try {
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 
   // 9. from the game (index.html): its car screen, the TITAN in green chosen, a tap on the car: the garage opens with that car in that
-  // colour (the profile kept: the same credits; its own MOCKUP bar); its back button: the game's car screen again on the same car (the
+  // colour (outside the career every car is the player's and nothing is bought, 30. 12. 2026: no credits; the garage's own profile kept: the
+  // same credits; its own MOCKUP bar); its back button: the game's car screen again on the same car (the
   // address plain again; the garage in the page: a frame over the game, opened without loading the second time)
   if (DEL === 4 && VSE) {
+    // (first the garage's own page, where cars are bought: Izberi progo grey on a car not the player's, answer 3 of 2. 11.)
+    const last = await page.evaluate(() => { const g = __garage, c = g.S.car; g.closeMenu(); g.pickCar('titan'); return { c, own: !!g.S.cars.titan.own }; }); await run(page);
+    const siv = await page.evaluate(() => { const b = document.getElementById('g-track'); return { car: __garage.S.car, off: b.disabled, txt: b.textContent }; });
+    T.check('the garage\'s Izberi progo on the TITAN (not the player\'s): grey, "Najprej kupi ali najemi avto"', !last.own && siv.car === 'titan' && siv.off && siv.txt === 'Najprej kupi ali najemi avto', JSON.stringify({ last, siv }));
+    await page.evaluate((c) => __garage.pickCar(c), last.c); await run(page);
     const before = await page.evaluate(() => ({ money: __garage.S.money }));
     await page.goto(srv.base + '/index.html');
     await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
@@ -952,9 +958,9 @@ try {
     // (the game's own track is a real one now (NEUPORABNO: not Jezero), so the address carries its country (Romunija); the TITAN is not the
     // player's car: the button's flag is grey, so the country is read from the profile (S.flag), where the garage keeps it, or leaves it
     // empty when it has no flag for that country (the chequered flag), never another one)
-    const g = await fr.evaluate(() => ({ flag: document.getElementById('g-track').dataset.flag, sflag: __garage.S.flag, car: __garage.S.car, shown: Garage3D.info.car, color: Garage3D.info.color, money: __garage.S.money, demo: !document.getElementById('g-demo').classList.contains('off') }));
-    T.check('from the game\'s car screen: the car (over its place, clear of the panel, "Tapni avto za garažo") tapped opens the garage with it, the TITAN in green; the profile kept (the same credits), the MOCKUP bar there',
-      tap.on && tap.over && tap.clear && tap.hint === 'Tapni avto za garažo' && tap.car === 'titan' && tap.color === 5 && shown1 && /index\.html$/.test(url1) && (!dz || g.sflag === '' || g.sflag === dz) && g.car === 'titan' && g.shown === 'titan' && g.color === 0x2fa84f && g.money === before.money && g.demo,
+    const g = await fr.evaluate(() => ({ flag: document.getElementById('g-track').dataset.flag, sflag: __garage.S.flag, car: __garage.S.car, shown: Garage3D.info.car, color: Garage3D.info.color, money: __garage.S.money, cr: getComputedStyle(document.getElementById('g-cr')).display, apex: JSON.parse(localStorage.getItem('apex-garage')).money, demo: !document.getElementById('g-demo').classList.contains('off') }));
+    T.check('from the game\'s car screen: the car (over its place, clear of the panel, "Tapni avto za garažo") tapped opens the garage with it, the TITAN in green; no credits there; the garage\'s own profile kept (the same credits), the MOCKUP bar there',
+      tap.on && tap.over && tap.clear && tap.hint === 'Tapni avto za garažo' && tap.car === 'titan' && tap.color === 5 && shown1 && /index\.html$/.test(url1) && (!dz || g.sflag === '' || g.sflag === dz) && g.car === 'titan' && g.shown === 'titan' && g.color === 0x2fa84f && g.cr === 'none' && g.apex === before.money && g.demo,
       JSON.stringify({ tap, url1, dz, shown1, g, before }));
     await tapLate(fr, '.g-foot .g-btn-back');   // (closing the garage: tapLate, below)
     await page.waitForFunction(() => window.__game && __game.screen === 'car' && document.getElementById('garaza').classList.contains('off'), null, { timeout: 180000 });
@@ -962,8 +968,8 @@ try {
     const b = await page.evaluate(() => ({ screen: __game.screen, car: Core.MODELS[__game.S.car].id, name: document.getElementById('car-name').textContent, url: location.search, on: document.getElementById('car-garage').classList.contains('on') }));
     T.check('the garage\'s back button: the game\'s car screen again, on the TITAN (the address plain again)', b.screen === 'car' && b.car === 'titan' && b.name === 'TITAN' && b.url === '' && b.on, JSON.stringify(b));
   }
-  // the garage's Izberi progo: grey on a car not the player's (the TITAN: buy or rent it first, answer 3 of 2. 11.); on the player's
-  // car the game again, on its track screen with that car
+  // the garage's Izberi progo outside the career: never grey, every car the player's; with another car the game again, on its track
+  // screen with that car
   if (DEL === 4 && VSE) {
     // (the second open: the garage shown at once, no loading: read in the very task of the tap, the built page still the same one. The
     // clock measured the machine: 5.6 and 5.8 s against 5 on a slow GitHub machine, 28. 12. 2026)
@@ -975,8 +981,8 @@ try {
     await fr.waitForFunction(() => __garageEmbed.shown && Garage3D.ready && __garage.S.car === 'titan', null, { timeout: 60000 });
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     const same = await fr.evaluate(() => window.__isti === 1 && document.getElementById('g-load').classList.contains('done'));   // (two frames later: still that page, nothing loaded anew)
-    const g0 = await fr.evaluate(() => { const b = document.getElementById('g-track'), S = __garage.S; return { car: S.car, off: b.disabled, txt: b.textContent, mine: Object.keys(S.cars).find(id => S.cars[id].own) || null }; });
-    T.check('the garage\'s Izberi progo on the TITAN (not the player\'s): grey, "Najprej kupi ali najemi avto"; the garage there at once, not loaded again', g0.car === 'titan' && g0.off && g0.txt === 'Najprej kupi ali najemi avto' && !!g0.mine && fast && same, JSON.stringify({ g0, at, same }));
+    const g0 = await fr.evaluate(() => { const b = document.getElementById('g-track'), S = __garage.S; return { car: S.car, off: b.disabled, txt: b.textContent.trim(), all: Object.values(S.cars).every(c => c.own), mine: Object.keys(S.cars).find(id => S.cars[id].own) || null }; });
+    T.check('the garage\'s Izberi progo on the TITAN outside the career: not grey, every car the player\'s; the garage there at once, not loaded again', g0.car === 'titan' && !g0.off && !/Najprej kupi/.test(g0.txt) && g0.all && !!g0.mine && fast && same, JSON.stringify({ g0, at, same }));
     await fr.evaluate((id) => __garage.pickCar(id), g0.mine); await run(fr);
     await tapLate(fr, '#g-track');
     await page.waitForFunction(() => window.__game && __game.screen === 'track', null, { timeout: 180000 });

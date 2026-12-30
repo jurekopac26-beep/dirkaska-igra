@@ -105,7 +105,7 @@ try {
   // 8. the path of 1.0 (js/kariera.js; part B): the view (stage 1 open, stage 2 locked); a cup of stage 2 refused; the stage 1 circuit
   //    cup kept with all but its last round (the player first in each), continued from the bridge: its last track on the championship's
   //    engine; driven to the finish: the cup's place, its reward paid and shown, the save still v 1 with its path
-  const v8 = await page.evaluate(() => window.__game.kariera());
+  const v8 = await page.evaluate(() => { window.__game.karieraZacni(); return window.__game.kariera(); });   // (into the career: outside it there is no path and every car is free)
   T.check('the path: stage 1 open (its events open), stage 2 locked', v8 && v8.stopnja === 1 && v8.stopnje[0].odprta && v8.stopnje[0].pokali.filter(c => c.kind !== 'razred').every(c => c.stanje === 'odprt') && v8.stopnje[1] && !v8.stopnje[1].odprta && v8.stopnje[1].pokali[0].stanje === 'zaklenjen', JSON.stringify(v8 && v8.stopnje.slice(0, 2)));
   const lock = await page.evaluate(async (id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); const ok = g.karieraStart(id); await new Promise(r => setTimeout(r, 150)); return { ok, toast: document.getElementById('toast').textContent, champ: localStorage.getItem('tdgp-champ') }; }, v8.stopnje[1].pokali[0].id);
   T.check('a cup of stage 2 refused (a toast, no championship)', lock.ok === false && /zaklenjen/.test(lock.toast) && !lock.champ, JSON.stringify(lock));
@@ -114,7 +114,7 @@ try {
   await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
   const exp = await page.evaluate((id) => { const c = window.__game.career, P = Kariera.pot(Core.TRACKS, Core.CATS), cats = [...new Set(c.cars.map(i => Core.MODELS.find(m => m.id === i).cat))];
     return [1, 2, 3, 4].map(pl => Kariera.poPokalu(c, id, pl, P, cats).nagrade.reduce((a, x) => a + x.amount, 0)); }, cup.id);
-  const go = await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); return { ok: g.karieraStart(id), money: g.career.money }; }, cup.id);
+  const go = await page.evaluate((id) => { const g = window.__game; g.karieraZacni(); g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); return { ok: g.karieraStart(id), money: g.career.money }; }, cup.id);
   await page.waitForFunction((t) => { const g = window.__game; return !!(g.race && g.race.track.def.id === t && g.race.champ); }, cup.tracks[n - 1], { timeout: 90000 });
   await driveToResults(page);
   const r8 = await page.evaluate((id) => { const g = window.__game, c = g.career, s = JSON.parse(localStorage.getItem('tdgp-career'));

@@ -26,7 +26,7 @@ const canon = (x) => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !
 const cupIn = (v, id) => v && v.razredi.concat(v.stopnje.flatMap(s => s.pokali)).find(c => c.id === id);   // (a class cup: its entry with the goals)
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 390, height: 844 });
-  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 }); };
+  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 }); await page.evaluate(() => window.__game.vKarieri(true)); };
   // a cup started from the bridge in a car (its id): what the bridge gave, the toast it showed, the championship saved
   const start = (id, car) => page.evaluate(async ([id, car]) => {
     const g = window.__game, el = document.getElementById('toast');
