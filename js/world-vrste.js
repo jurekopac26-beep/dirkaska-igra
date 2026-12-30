@@ -55,6 +55,7 @@
       'transformed.x += vrS * sin( uVrW * 1.7 + vrP + vrO ); transformed.z += vrS * 0.7 * sin( uVrW * 1.31 + vrP * 1.3 );'].join('\n')).replace('#include <shadowmap_vertex>', SENCA);
     pike(sh, 'vrT < vVr * 2.0 - 1.0');   // (oblika začne izginjati šele, ko je slika čez njo cela: v prehodu se skozi krošnjo ne vidi)
   }
+  // (normala slike se nagne s pogledom: od zgoraj se vidi vrh krošnje, ki ga obsije sonce; od strani je enaka kot prej)
   function dalec(sh) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <uv_vertex>', [VRF, 'vec3 vrC = vrKam() - vrF;',
       'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz ), vrD = max( length( vrC.xz ), 0.01 ); vec2 vrH = vrC.xz / vrD;',
@@ -64,7 +65,7 @@
       'float vrV = mix( - uMere.x * sin( vrL ), uMere.y * cos( vrL ) + uMere.x * sin( vrL ), uv.y ) * clamp( cos( vrE ) / cos( vrL ), 0.7, 1.4 ) * vrY;',
       'vec3 vrP = vrR * ( uv.x * 2.0 - 1.0 ) * uMere.x / uMere.z * vrX + vrU * vrV; if ( vVr <= 0.0 ) vrP = vec3( 0.0 );',
       'vUv = vec2( vrK + ( instanceMatrix[ 0 ].z > 0.0 ? 1.0 - uv.x : uv.x ), ( instanceMatrix[ 0 ].x > 0.0 ? 0.0 : 1.0 ) + uv.y ) * vec2( 0.25, 0.5 );'].join('\n'))
-      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = ( viewMatrix * vec4( normalize( vrR * ( uv.x - 0.5 ) * 1.5 + vec3( vrH.x, 0.0, vrH.y ) * 0.55 + vec3( 0.0, 0.2 + 0.4 * uv.y, 0.0 ) ), 0.0 ) ).xyz;')
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = ( viewMatrix * vec4( normalize( vrR * ( uv.x - 0.5 ) * 1.5 + vec3( vrH.x * cos( vrE ), sin( vrE ), vrH.y * cos( vrE ) ) * 0.55 + vrU * ( 0.2 + 0.4 * uv.y ) ), 0.0 ) ).xyz;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = vec3( dot( vrP, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrP.y / vrY, dot( vrP, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 vrZ = projectionMatrix * vec4( mvPosition.xy, min( mvPosition.z + 0.7 * uMere.x / uMere.z * vrX, - 1.0 ), 1.0 ); gl_Position.z = vrZ.z / vrZ.w * gl_Position.w;')
       .replace('#include <shadowmap_vertex>', SENCA);
