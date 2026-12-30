@@ -28,7 +28,8 @@ var TRKI_STIK = (function () {
     N_VER: 4,                 // kolikokrat na korak gre sunek naprej skozi avte, ki so ze naslonjeni (core.js, kVer)
     W_NAS: 0.25,              // nov udarec v se stisnjen par gre globlje vsaj za ta delez svoje poti (sicer po vsoti kvadratov)
     D_NAS: 0.05,              // m: toliko se vda že zmečkana pločevina, ko se avta naslonita
-    E0: 0.22, E1: 0.03, EV: 10, ET: 0.5, N_ODB: 4,   // odboj pri lahkem, pri močnem, upad (m/s), brez odboja pod ET (m/s), koraki odboja
+    // EH (K1589): od 5 do 13 m/s hitrosti dotika izgine EH odboja nad E1: energija gre v pločevino, počasni dotiki ostanejo, kot so bili
+    E0: 0.22, E1: 0.03, EV: 10, ET: 0.5, EH: 0.6, N_ODB: 4,   // odboj pri lahkem, pri močnem, upad (m/s), brez odboja pod ET (m/s), koraki odboja
     V_NOV: 1.5,               // m/s nad preostankom (med mečkanjem: nad približevanjem korak prej): nov udarec
     T_RAZMIK: 0.12,           // s brez dotika, po katerih je stika konec
     MU_Z: 0.8, G0: 0.1, G1: 0.35,   // trenje zagozdenih avtov, od globine G0 do G1 (m)
@@ -46,7 +47,7 @@ var TRKI_STIK = (function () {
                               //   ex: globina, v kateri sta bila že pred udarcem (ni njegova), ow: globina, ki jo je dotik naredil sam in še ni spuščena,
                               //   st: strani obeh avtov, odkar je dotik šel okoli vogala }]
   function st(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
-  S.odboj = function (v) { return v < S.ET ? 0 : (S.E1 + (S.E0 - S.E1) * Math.exp(-(v - S.ET) / S.EV)) * st((v - S.ET) / 0.5); };
+  S.odboj = function (v) { return v < S.ET ? 0 : (S.E1 + (S.E0 - S.E1) * Math.exp(-(v - S.ET) / S.EV) * (1 - S.EH * st((v - 5) / 8))) * st((v - S.ET) / 0.5); };
   // vtis, ki ga udarec c (m/s) naredi sam: pot do mirovanja pri pojemku A0 + v/TAU
   S.pot = function (c) { var q = S.A0 * S.TAU; return S.TAU * (c - q * Math.log(1 + c / q)); };
   // nov udarec c pri vtisu d: pločevina se vda do globine p.D, ne globlje (tudi če gume avta še stiskajo); udarec, ki bi šel globlje od DM, naleti na

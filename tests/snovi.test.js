@@ -23,13 +23,13 @@ const JEKLO = 0, BETON = 1, GUME = 2, BALE = 3, LES = 4;
 // ---- modul: tabela, katera snov kot katera, beton je KC.wall sam
 check('modul je naložen pred jedrom (index.html)', !!S && typeof S.odziv === 'function' && typeof S.skoda === 'function');
 check('stran brez js/trki/snovi.js: jedro se naloži (varovalka typeof)', !!brez.C && brez.S === null);
-{ const W = { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 };
+{ const W = { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, armC: 0.5, eC: 0.7, face: 0.06, cr0: 0.03, cr1: 0.5 };
   check('tabela ima samo jeklo in gume (beton je mera brez vnosa)', JSON.stringify(Object.keys(S.tabela).sort()) === '["0","2"]');
   check('vrsta: jeklo 0, beton 1, gume 2, bale kot gume, les kot jeklo, neznano beton', [0, 1, 2, 3, 4, -1, 9, undefined].map(S.vrsta).join() === '0,1,2,2,0,1,1,1');
   check('beton in neznana snov: isti predmet KC.wall (nič kopij, nič novih številk)', S.odziv(BETON, W) === W && S.odziv(-1, W) === W && S.odziv(9, W) === W);
   const j = S.odziv(JEKLO, W), g = S.odziv(GUME, W);
-  check('jeklo in gume: kopija, KC.wall ostane nedotaknjen', j !== W && g !== W && j !== g && JSON.stringify(W) === '{"v0":1.5,"e0":0.36,"e1":0.05,"eV":4.5,"eT":0.5,"mu":0.35,"arm":0.55,"face":0.06,"cr0":0.03,"cr1":0.5}');
-  check('kopija menja samo e0, e1, mu, face, cr1 (prag v0, eV, eT, arm, cr0 so od jedra)', ['v0', 'eV', 'eT', 'arm', 'cr0'].every(k => j[k] === W[k] && g[k] === W[k]) && Object.keys(j).sort().join() === Object.keys(W).sort().join());
+  check('jeklo in gume: kopija, KC.wall ostane nedotaknjen', j !== W && g !== W && j !== g && JSON.stringify(W) === '{"v0":1.5,"e0":0.36,"e1":0.05,"eV":4.5,"eT":0.5,"mu":0.35,"arm":0.55,"armC":0.5,"eC":0.7,"face":0.06,"cr0":0.03,"cr1":0.5}');
+  check('kopija menja samo e0, e1, eC, mu, face, cr1 (prag v0, eV, eT, arm, armC, cr0 so od jedra)', ['v0', 'eV', 'eT', 'arm', 'armC', 'cr0'].every(k => j[k] === W[k] && g[k] === W[k]) && Object.keys(j).sort().join() === Object.keys(W).sort().join());
   check('kopija se ne dela ob vsakem dotiku; nov KC.wall = nove kopije', S.odziv(JEKLO, W) === j && S.odziv(LES, W) === j && S.odziv(BALE, W) === g && S.odziv(JEKLO, Object.assign({}, W)) !== j);
   check('gume: odboj hitrega pravokotnega udarca 0,1–0,2 (FIA 8861-2000, FIA 3501-2017, SAE 983061)', S.tabela[2].e1 >= 0.1 && S.tabela[2].e1 <= 0.2, String(S.tabela[2].e1));
   check('odboj nikjer nad 1, trenje nad 0', [0, 2].every(k => { const t = S.tabela[k]; return t.e0 > 0 && t.e0 < 1 && t.e1 > 0 && t.e1 < 1 && t.mu > 0 && t.face > 0 && t.cr1 > 0; }));

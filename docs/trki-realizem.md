@@ -3773,6 +3773,24 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 | `5-dirkalnika-celno-60.jpg` | 0,5 s | toga dirkalnika ostaneta nos ob nosu, prej se odbijeta |
 | `6-od-zadaj-90-v-45.jpg` | 0,6 s | od blizu: naguban pokrov in zmečkan zadek |
 
+### Dodatek: manj odboja od ograje in med avti (K1589, veja `trki/ograja-k1589-3012`)
+
+Pripomba uporabnika: avto se čudno odbija od ograje, pri trku avta v avto se preveč odbija. Meritev: `tools/trki/odboj.js` (samo Realistična; `GAME_ROOT` meri drugo kopijo igre). Fizika vožnje se ne spremeni.
+
+- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`): do 70 % manj odboja in do pol krajša ročica sunka, zato se avto manj zavrti. Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`) ter tovornjak s prikolico.
+- **Udarec repa po nosu** (`OD.wp`, `h0`–`n1` v `drsenje.js`): pri hitrem avtu brez odboja, vrtenje po njem največ 0,35 rad/s.
+- **Avto v avto** (`KV.real.eH`, `STK.EH`): nad 7 m/s (Nova 5) hitrosti dotika odboj postopno upade, od 13 m/s je del nad `e1` za 50 oziroma 60 % manjši. Počasni dotiki so enaki.
+
+| hitrost stran, m/s (prej → zdaj) | Klasična fizika | Nova fizika |
+|---|---|---|
+| jeklo 60°, 10 / 20 / 30 / 40 m/s | 1,2→0,4 / 1,6→0,6 / 2,4→0,8 / 3,6→1,0 | 0,8→0,0 / 1,3→0,2 / 2,0→0,6 / 2,9→0,9 |
+| beton 60°, 10 / 20 / 30 / 40 m/s | 0,7→0,2 / 0,8→0,4 / 2,1→0,5 / 2,6→2,1 | 0,3→0,0 / 0,5→0,0 / 0,7→0,0 / 1,0→0,1 |
+| beton 30°, 30 / 40 m/s | 2,4→2,4 / 5,1→2,8 | 2,0→1,4 / 2,9→1,6 |
+| beton 10°, 30 / 40 m/s | 1,4→1,4 / 3,9→2,4 | 1,6→1,6 / 2,2→1,0 |
+| od zadaj v stoječi avto, 10 / 20 / 30 m/s | 1,34→1,08 / 1,35→0,97 / 1,31→1,10 | 0,99→0,69 / 1,14→0,81 / 1,19→1,01 |
+
+Ostane: pri 10–30° do 30 m/s je v Klasični enako kot prej (odhod od ograje pri 100 km/h varuje `odhod-od-ograje.test.js`). Manjši `e1` ali `eV` med avti ne gre: avti v kupu dlje ostanejo drug v drugem (`kup-avtov.test.js`). Spodnja meja števila udarcev v `trki.test.js` je 750 namesto 800, ker se avto redkeje vrne v ograjo. Referenci `tests/golden/trki.json` in golden je treba osvežiti prek `golden.yml`.
+
 ### Predaja (30. 12.)
 
 1. Koda: 1.–3. stopnja in reševanje na prosto mesto so na `main` (#2459, `4634e4a82`). Kup s tovornjakom s prikolico je na veji `trki/priklopnik-kup-3012` iz tega commita (dodatek zgoraj). Slike 3. stopnje: veja `slike/trki-avto-avto-2912`.
