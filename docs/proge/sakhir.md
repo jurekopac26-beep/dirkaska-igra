@@ -276,6 +276,19 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 - **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810.
 - **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. **Odločeno 30. 12. 2026 (`d19-sakhir-prod`): prod je brez valov** (`prodVal: 0` v `def.sk`); drugod je pesek nespremenjen. Slika prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
 
+## Krog 11 videza (30. 12. 2026)
+
+Samo videz (`js/world-sakhir.js`); trasa, višine, širina, ograje, trki, oprijem in vožnja so enaki. Dejstva iz javnih opisov: tla otoka so trda, prodnata, z apnencem pod slanim peskom (countrystudies.us, countryreports.org, Wikipedia »Geography of Bahrain«); pesek ob progi utrjujejo z lepilom, da ga veter ne nosi na cesto (Wikipedia »Bahrain International Circuit«). Velikost in gostota kamnov, odtenki mokrega peska in luže so ocena.
+
+1. **Kamnita puščava** (1400, 4200 m): zunaj ograj posamezni ploščati kamni, veliki od 5 do 22 cm, peščenih valov manj.
+2. **Utrjen pesek med cesto in ograjo** (900, 2600, 4600 m): enakomeren, zbit, brez valov in kamnov, z nekaj obrabljenimi mesti.
+3. **Dež** (900, 1700, 3700, 4900 m): pesek potemni in porjavi, prej je ostal svetel kot suh; na odprtem so plitve sive luže, med ograjama jih ni; parkirišča temnejša.
+4. **Izvozi pri vratih v ograji** (1400, 4000, 4200 m): temne ravne črte ob robu nasutega peska ni več.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov tesno skupaj, vsakih 200 m in 1980, 2880, 5150, 5250 m; največ klicev / tisoč oglišč, vse pri 2880 m), prej in potem enako: nizka suho 291/581, dež 291/575; visoka suho 386/973, dež 371/911. Avti stojijo tesneje kot v meritvi kroga 10, zato so številke višje; visoka kakovost je v tej postavitvi nad mejo že v izhodišču. Čas sličice (nizka, programsko risanje, štiri mesta) se v okviru šuma ni spremenil; na telefonu ni izmerjen.
+
+**Ostaja:** ravni robovi krakov pri 2600 in 4000 m ter bled pravokotnik ob trati pri 4600 m desno. Slike prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
