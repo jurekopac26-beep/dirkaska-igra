@@ -483,8 +483,8 @@
       // the rake's furrows in the traps (white, spObcestje; vUv: metres along and across): shade in the troughs, the pale stones on the crests, gone where they would shimmer far off
       float spR = step( 0.98, vColor.r ) * step( 0.98, vColor.b ), spW = sin( vUv.y * 8.976 + 0.5 * sin( vUv.x * 0.21 ) + 0.35 * sin( vUv.x * 0.9 + vUv.y ) );
       float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w );
-      diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.55 : 0.3 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
-    mat.customProgramCacheKey = () => 'sepang-tla15' + (spNizka() ? '-n' : '');
+      diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.24 : 0.16 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
+    mat.customProgramCacheKey = () => 'sepang-tla15b' + (spNizka() ? '-n' : '');
     st.obcestje = { pieces: 0, vertices: 0 };
     for (const g of st.tla.tile.rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
     delete st.tla;
