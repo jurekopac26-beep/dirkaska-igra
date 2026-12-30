@@ -398,19 +398,16 @@
     spKanalete({ kerb }, tile, pt, uv, st);
     st.tla = { tile, uv, mixC };   // (the rest of the ground's wear comes in from spSence; spTla makes the meshes)
   }
-  // the drains behind the kerbs of Turns 5, 6 and 9, where the water stands longest after a storm (the slots and grids are reported there; which
-  // edge, how long and how wide is an estimate): a concrete channel 0.6 m wide along the inside kerb under iron grids 2 m long. In
+  // the two drainage grids of Turn 13, put in when the whole circuit was resurfaced in 2016 against the pool that stood there: iron grids in a concrete
+  // frame at the inside kerb by the apex (reported: two of them, and a cover at the inside kerb; their exact place and size are an estimate). In
   // spObcestje's own mesh (no draw call more), over the earth and under the wheel marks' height; flat on the ground, nothing to hit
   function spKanalete({ kerb }, tile, pt, uv, st) {
     const T = API.T, N = T.N, ds = T.ds, BET = [0.68, 0.72, 0.78, 1], GRID = [0.17, 0.175, 0.17, 0.72]; st.kanalete = 0;
-    for (const t of [4, 5, 8]) {
-      const [x, z] = T.def.turns[t], c = T.nearestIdx(x, z), side = Math.sign(T.k[c]) || 1, K = kerb[side > 0 ? 1 : 0], at = (m, o) => { const f = m / ds, i = Math.floor(f), u = f - i, A = pt(((i % N) + N) % N, side, o, 0.064), B = pt((((i + 1) % N) + N) % N, side, o, 0.064); return A.map((v, q) => lerp(v, B[q], u)); };
-      const kos = (m0, m1, o0, o1, co) => { const g = tile(...[0, 2].map(q => at(m0, o0)[q])), rs = [m0, m1].map(m => { const P = [at(m, o0), at(m, o1)], n = 0.94 + 0.12 * ((Math.sin(m * 12.9) * 43758.5) % 1 + 1) % 1; if (side < 0) P.reverse(); return g.row(P, P.map(() => [co[0] * n, co[1] * n, co[2] * n, co[3]]), P.map(uv)); }); g.link(rs[0], rs[1], 0, 1); };
-      const e = T.w + T.curbW + 0.12, m0 = c * ds; let n = 0;
-      for (let m = -46; m < 46; m += 2) { const i = ((Math.floor((m0 + m) / ds) % N) + N) % N; if (!K[i] || !K[(i + 1) % N] || (side > 0 ? T.br : T.bl)[i] < e + 1.6) continue;
-        kos(m0 + m, m0 + m + 2, e, e + 0.6, BET); kos(m0 + m + 0.04, m0 + m + 1.96, e + 0.13, e + 0.47, GRID); n += 2; }
-      st.kanalete += n;
-    }
+    const [x, z] = T.def.turns[12], c = T.nearestIdx(x, z), side = Math.sign(T.k[c]) || 1, K = kerb[side > 0 ? 1 : 0], e = T.w + T.curbW + 0.12;
+    const at = (m, o) => { const f = m / ds, i = Math.floor(f), u = f - i, A = pt(((i % N) + N) % N, side, o, 0.064), B = pt((((i + 1) % N) + N) % N, side, o, 0.064); return A.map((v, q) => lerp(v, B[q], u)); };
+    const kos = (m0, m1, o0, o1, co) => { const g = tile(...[0, 2].map(q => at(m0, o0)[q])), rs = [m0, m1].map(m => { const P = [at(m, o0), at(m, o1)]; if (side < 0) P.reverse(); return g.row(P, P.map(() => co), P.map(uv)); }); g.link(rs[0], rs[1], 0, 1); };
+    for (const d of [-7, 7]) { const m = c * ds + d, i = ((Math.floor(m / ds) % N) + N) % N; if (!K[i] || !K[(i + 1) % N] || (side > 0 ? T.br : T.bl)[i] < e + 1.6) continue;
+      kos(m - 1, m + 1, e, e + 0.7, BET); for (const q of [-0.9, 0.04]) kos(m + q, m + q + 0.86, e + 0.1, e + 0.6, GRID); st.kanalete++; }
   }
 
   // the water standing on the lawns in the afternoon's downpour (an estimate: where and how much; the climate's own: ~2500 mm a year, most of it in
