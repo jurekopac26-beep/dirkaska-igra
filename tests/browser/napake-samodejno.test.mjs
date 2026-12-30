@@ -81,8 +81,9 @@ try {
     const cam = Render.camera, v = new THREE.Vector3(), W = innerWidth, H = innerHeight, g = window.__game, P = g.replay, T = g.race.track, cars = g.race.cars;
     const on = (x, y, z) => { v.set(x, y, z).project(cam); return v.z > -1 && v.z < 1 && Math.abs(v.x) < 0.75 && Math.abs(v.y) < 0.6 ? [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] : null; };
     let car = null; cars.forEach((c, k) => { if (c.isPlayer || car) return; const p = on(c.x, (c.y || 0) + 0.7, c.z); if (p && Math.hypot(c.x - cars.find(q => q.isPlayer).x, c.z - cars.find(q => q.isPlayer).z) < 60) car = { k, p }; });
-    // (the loop as a player draws it, round the car and the road at its wheels: 4 m to each side, 1.6 m up and down; a fixed 26 x 18 px lay on the
-    // body of a rival right in front of the camera, between the road's samples, and which rival it is depends on when the hitch came)
+    // (the loop as a player draws it, round the car and the road at its wheels: 4 m to each side, 1.6 m up and down; a fixed 26 x 18 px was only
+    // 2.4 to 2.7 m to each side of a rival 39 to 44 m from the camera: it drove between the road's middle and its edge, the only points of the road
+    // the tool checks, so neither lay in the loop; which rival it is depends on when the hitch came)
     if (car) { const c = cars[car.k], e = cam.matrixWorld.elements, m = H / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.hypot(c.x - e[12], (c.y || 0) - e[13], c.z - e[14]); car.r = [Math.max(26, 4 * m), Math.max(18, 1.6 * m)]; }
     let place = null; for (const q of T.names) { const i = T.idx(T.startS + q.d), p = on(T.px[i], T.hy[i] + 1.1, T.pz[i]); if (p) { place = { n: q.n, p }; break; } }
     return { car, place, t: P.t };
