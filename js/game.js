@@ -36,12 +36,12 @@
     truck: 'Terenski dirkalni tovornjak z velikimi kolesi. Na asfaltu počasen, na makadamu in travi pa ima največ oprijema in najhitreje pospeši; po skokih mehko pristane.' };
 
   /* ---------------- the hidden tracks: in no list of the game, driven only by a link (?proga=<id>, the tests) ----------------
-     The test tracks (def.test: Jezero, Toskana), the ones awaiting a choice (def.pending) and the ones about to be deleted (Core.IZBRIS):
+     The test tracks (def.test: Jezero, Toskana) and the ones awaiting a choice (def.pending):
      MENU.stanje, js/menu-data.js; the frozen tracks that are kept count as real ones. The championships go by the flags (champHid) */
   function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending) || !!d && !!d.hidden; }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
   // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
   // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
-  // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only (Harju), is not in that list
+  // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only, is not in that list
   const FIRST = 'chapman';
   function firstTrackId() {
     const L = (window.MENU && MENU.lens) || {}, ds = Core.TRACKS.filter(d => !d.variantOf && !nuTrack(d));
@@ -377,7 +377,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // their measured profile for it, js/data/voznja.js, else their style), always: ?voznja=1 below is the rivals' driving, not this. Not
   // the frozen tracks (CLAUDE.md, Testne proge): the test ones, those still to be chosen, and Suzuka and Medvode, frozen before they
   // carry the mark (GUMA_BREZ: drop them from it once they do): their rubber and their worlds stay on the computed line
-  const GUMA_BREZ = { suzuka: 1, medvode: 1 };
+  const GUMA_BREZ = { suzuka: 1 };
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
       const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
@@ -457,7 +457,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
      the result counts once the player is across the line or has retired, also when the player leaves right after it) */
   let champ = null, champRun = false, champPick = null, champQuitT = 0;
   // the series as the game offers them: without the hidden tracks (Veliko prvenstvo: the real circuits); Core.CHAMPS stays whole (its tests).
-  const champHid = (id) => { const d = Core.TRACKS.find(d => d.id === id); return !d || !!d.test || !!d.pending || !!d.izbris; };   // (the flags, not nuTrack: the cups stay as they are)
+  const champHid = (id) => { const d = Core.TRACKS.find(d => d.id === id); return !d || !!d.test || !!d.pending; };   // (the flags, not nuTrack: the cups stay as they are)
   const CHAMPS = Core.CHAMPS.map(c => Object.assign({}, c, { tracks: c.tracks.filter(id => !champHid(id)) })).filter(c => c.tracks.length > 1);   // (a cup with a single real track left is no series)
   // the career's path of 1.0 (js/kariera.js, docs/kariera-1-0.md): its cups raced on this championship's engine, each a championship of its
   // own (pot: true; its id the cup's, never one of CHAMPS'); its rounds' laps (the long tracks: one), its difficulty (the final's 3 raced as 2,
@@ -6002,7 +6002,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const PART_EN_LM = { bumperF: 'splitter', bumperR: 'rear wing', hood: 'nose', trunk: 'engine cover', mirrorL: 'mirror', mirrorR: 'mirror', fenderL: 'louvre panel', fenderR: 'louvre panel' };   // (the prototype's)
   const partEn = (M, id) => (M.def && M.def.partNames && M.def.partNames[id]) || (M.body === 'formula' ? PART_EN_F : M.body === 'lm' ? PART_EN_LM : PART_EN)[id] || PART_EN[id] || 'panel';
   const WHEEL_IDS = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
-  const EN_NAME = { gozd: 'the Copper Forest', jezero: 'Jezero Ring', riviera: 'the Riviera', gora: 'the mountain rally stage', toskana: 'Tuscany', grom: 'Thunder Cape' };
+  const EN_NAME = { jezero: 'Jezero Ring', toskana: 'Tuscany' };
   for (const d of (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : [])) if (d.say != null && d.id != null && EN_NAME[d.id] == null) EN_NAME[d.id] = d.say;   // (the real tracks' own: def.say in js/tracks/<id>.js, tools/razdeli-proge.mjs)
   const cev = { wall: 0, car: 0 };          // impacts collected per physics step
   let cs = null;

@@ -14,7 +14,7 @@
 //    cockpit, a bed) from above and from behind, the front and the side at 55 degrees shows its lining, floor, bulkheads, never the
 //    background; the car's own colours: every vehicle in every player's and rival's colour, stripe on and off, no vertex but the glass
 //    within 0.06 of a glass colour (Render.kitGlassNear)
-//  - in a race (Bakreni gozd: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
+//  - in a race (Toskana: a pit track, the pit crew knows the car), each vehicle as the player and as a rival: the draw calls of its
 //    meshes alone (the rest of the scene hidden, frustum culling and carCull off, one frame, every pass counted as perf.test.mjs does): the player
 //    <= 14, a rival <= 9 (a 6x6's two middle wheels, look.wheels.mid, more: 18 / 11, each a mesh as the four, the player's with its
 //    shadow); the four wheels exactly on the physics' hubs (the front ones at M.a, the rear at -M.b, at rw, at +-hw; the left
@@ -205,9 +205,9 @@ try {
     T.check(`the car's own colours off the glass: every vehicle in the ${COL.n} colours (${COL.player} the player's, ${COL.ai} the rivals'), stripe on and off`, COL.player >= 8 && COL.ai >= 20 && !COL.bad.length, COL.bad.slice(0, 4).join(' | '));
   }
 
-  // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
+  // ---- 4. in a race on Toskana: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'toskana');
   const R4 = [], NOSCR = new Set(['formula', 'lm', 'blisk', 'strelica', 'mravlja', 'goljat', 'mamut', 'nosorogmt', 'slonmt', 'hudournik', 'srsen']), bodyKey = (id) => NOSCR.has(id) ? 'body:dirtyCarCgX' : 'body:dirtyCarCgXS';   // (a closed body: its side scrapes' own program, render.js XT_SCR, scrFrame; none: the open-wheelers (hudournik and srsen too: single-seaters as formula, their wheels outside the body, no sections in look.body), the prototype, the bodies much narrower than the car; X: a kit car's broken pane cut out of the body, render.js XC.pane, on by default since 14. 12.)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
@@ -301,7 +301,7 @@ try {
   T.check('no colour that is not glass within 0.06 of a glass colour (the paint and the stripe aside)', R4.every(r => !r.near), R4.filter(r => r.near).slice(0, 3).map(r => `${r.id}: ${r.near} vertices, e.g. ${r.nearC.map(c => c.toFixed(3))}`).join(' | '));
   T.check('the start number lit on every K.number panel (as many bars as the car\'s number has)', R4.every(r => r.num !== false), lim(r => r.num === false) || R4.filter(r => r.num).map(r => r.id).join(', '));
 
-  // ---- 4b. the wreck (stage B2), each vehicle as the player on Bakreni gozd (the pit crew knows the car), paused and stepped: a part hanging
+  // ---- 4b. the wreck (stage B2), each vehicle as the player on Toskana (the pit crew knows the car), paused and stepped: a part hanging
   //          loose first (its zone at 65 % of its threshold: its ranges turned rigidly, the inner block drawn), the rear bumper and the
   //          front left wheel off alone (a tail lamp on the body stays lit; that corner down, nothing of the shell in the road), then
   //          Core.wreckCar, one step (the core throws the pieces), a frame: every lost part's ranges collapsed to one point, the whole buffer
@@ -431,7 +431,7 @@ try {
   T.check('the wheels off: hidden, a bare hub at each, the body down on its corners (by 0.6 rw, no point of its shell lower than 1 cm over the road; give or take 2 cm)', R5.every(r => !r.sag.wl || (r.sag.hidden === 4 && r.sag.hubs === 4 &&
     r.sag.corners.every(q => Math.abs(q - r.sag.want) <= 0.02) && r.sag.low >= 0.007)),
     R5.map(r => `${r.id} wl ${r.sag.wl} hidden ${r.sag.hidden} hubs ${r.sag.hubs} corners ${r.sag.corners.join(' ')} (want ${r.sag.want.toFixed(3)}, lowest ${r.sag.low == null ? '-' : r.sag.low.toFixed(3)})`).slice(0, 6).join(' | '));
-  T.check('60 frames on with the pit crew round the car (Bakreni gozd): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
+  T.check('60 frames on with the pit crew round the car (Toskana): the lost wheels stay hidden, the bits came once (no new burst)', R5.every(r => r.crew && !r.shown && r.after <= 40 && r.burst > 0),
     R5.map(r => `${r.id} crew ${r.crew}, shown ${r.shown}, bits ${r.burst} then ${r.after}`).slice(0, 6).join(', '));
   // (the refit does not mend the corners: the wheels it puts back still count as bent, paket-p P3, and hold the body level, down by at most 0.25 rw)
   const refitOk = (r) => !r.sag.wl || (r.refit.shown === 4 && !r.refit.hubs && r.refit.xz < 1e-9 && r.refit.tilt < 1e-4 && r.refit.drop <= 0.25 * r.refit.rw + 1e-6 && r.refit.drop <= r.refit.drop0 + 1e-3);
@@ -441,7 +441,7 @@ try {
   T.check('the wreck\'s materials keep their program keys (the body and its pieces \'dirtyCarCgXS\', a body\'s without a flank \'dirtyCarCgX\', any paint \'carCg\')', R5.every(r => r.keys.length && r.keys.every(k => k === bodyKey(r.id) || k === 'paint:carCg')), R5.filter(r => !r.keys.length || r.keys.some(k => k !== bodyKey(r.id) && k !== 'paint:carCg')).slice(0, 3).map(r => r.id + ' ' + r.keys.join(',')).join(' | ') || R5.map(r => r.id + ' ' + r.keys.join(',')).slice(0, 3).join(' | '));
 
   // ---- 4d. the wreck as a player sees it (stage B2: pictures at 844x390, the chase camera at zoom 1.2), each vehicle (the 11 too: the wreck
-  //          look is every vehicle's) as the player on Bakreni gozd, paused and stepped: the car whole, then Core.wreckCar and its fire
+  //          look is every vehicle's) as the player on Toskana, paused and stepped: the car whole, then Core.wreckCar and its fire
   //          burning (frames of 0.1 s drawn with their effects at a lower resolution: cheap). Only the cars, their pieces and the effects are
   //          drawn (the world hidden: the background the fog's flat colour, so what differs or darkens is the car's own). From the same
   //          camera (the chase camera's pose pinned) at least 35 % of the car's screen box (its body's box projected) looks different; its

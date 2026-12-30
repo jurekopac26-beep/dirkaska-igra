@@ -1,5 +1,5 @@
 // Promet ZEV (docs/promet-zev.md): the traffic-only vehicles of Western Europe's tracks (js/promet/*.js with traffic 'zev') registered
-// apart (Core.PROMET), light paint, prices 0; on the region's open roads with traffic (Izoard, Furka) the traffic is theirs and only
+// apart (Core.PROMET), light paint, prices 0; on the region's open road with traffic (Izoard) the traffic is theirs and only
 // theirs; hit hard, one becomes a full Car of its model, a wreck with a wheel off. Run alone (node tests/promet-zev.test.js); the
 // chase-view pictures: PROMET_SLIKE=dir in tests/browser/promet.test.mjs with the track changed locally (docs/promet-zev.md).
 'use strict';
@@ -20,9 +20,8 @@ check('their names upper case, prices 0, none among the cars', zev.every(m => m.
 check('their paint light (no colour under 0.3 luminance)', zev.every(m => m.colors.every(c => lum(c) >= 0.3)), zev.map(m => m.id + ' ' + Math.min(...m.colors.map(lum)).toFixed(2)).join('; '));
 
 const ids = new Set(zev.map(m => m.id));
-const got = ['izoard', 'furka'].filter(id => C.TRACKS.some(d => d.id === id)).map(id => { const r = race(id), car = r.tf ? r.tf.veh.filter(v => v.kind === 0) : [];
-  return [id, car.length, car.filter(v => v.pm && ids.has(v.pm.id)).length]; });
-check('on Izoard and Furka the traffic\'s cars are Western Europe\'s', got.length === 2 && got.every(g => g[1] > 0 && g[2] === g[1]), got.map(g => g.join(' ')).join('; '));
+const got = (() => { const r = race('izoard'), car = r.tf ? r.tf.veh.filter(v => v.kind === 0) : []; return [car.length, car.filter(v => v.pm && ids.has(v.pm.id)).length]; })();
+check('on Izoard the traffic\'s cars are Western Europe\'s', got[0] > 0 && got[1] === got[0], got.join(' '));
 
 {
   const r = race('izoard'), tf = r.tf, v = pmOf(r)[0];

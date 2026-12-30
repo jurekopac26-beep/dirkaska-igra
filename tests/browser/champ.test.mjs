@@ -4,7 +4,7 @@
 // before the finish does not count, a restart drives the same round again; giving it up takes a second tap; the last round of a
 // series ends it: the final standings and the record of the series. A championship has 19 rivals (20 cars) in every round; one kept
 // before there were 19 (no field size saved) goes on with its 12. Prvenstvo shows every series (since 29. 12. 2026 Domači pokal and Kratke
-// proge too, on tracks that stay), their hidden tracks (test, pending, izbris) left out.
+// proge too, on tracks that stay), their hidden tracks (test, pending) left out.
 //   node tests/browser/champ.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -36,7 +36,7 @@ try {
   // 1. the choice of a series: the cups of version 1.0, their hidden tracks left out
   const cards = () => page.evaluate(() => ({ screen: window.__game.screen, cards: [...document.querySelectorAll('[data-champ]')].map(b => b.dataset.champ + (b.classList.contains('sel') ? '*' : '')),
     go: document.getElementById('ch-go').textContent, quit: document.getElementById('ch-quit').classList.contains('off'),
-    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending || d.izbris) && Lang.of(d, 'name') === n)) }));
+    hid: [...document.querySelectorAll('[data-champ] .ttracks')].flatMap(e => e.textContent.split(' · ')).filter(n => Core.TRACKS.some(d => (d.test || d.pending) && Lang.of(d, 'name') === n)) }));
   await act('to-champ'); await page.waitForTimeout(300);
   const pick = await cards();
   T.check('Prvenstvo: the series to choose from (the first one chosen), Domači pokal and Kratke proge too, no hidden track in a series; no "Opusti" before one starts', pick.screen === 'champ' && pick.cards.length >= 4 && pick.cards[0].endsWith('*') &&
@@ -95,8 +95,8 @@ try {
   const r4 = await finish();
   await page.evaluate(() => document.getElementById('res-restart').click()); await page.waitForTimeout(300);
   const s5 = await standings(), rec = await page.evaluate(() => (JSON.parse(localStorage.getItem('tdgp-records') || '{}').champ || {}).domaci || null);
-  T.check('last round: the standings before it (43 points; a championship kept before there were 19 rivals: its 13 drivers, 13 cars in the round), the results lead to the final standings', s4.me === 'Ana:43' && s4.rows === 13 && old === 13 && s4.tag === 'dirka 3/3' && r4.screen === 'results' && r4.btn === 'to-champ:Končna razvrstitev', `${s4.me}, ${s4.rows} rows, ${old} cars, ${s4.tag}, ${r4.btn}`);
-  T.check('final standings: the championship over, the place shown, "Novo prvenstvo"; the best final place kept for the series', s5.final && s5.tag === 'končano' && s5.go === 'Novo prvenstvo' && s5.chips === 'done,done,done' && rec && rec.best >= 1,
+  T.check('last round: the standings before it (18 points; a championship kept before there were 19 rivals: its 13 drivers, 13 cars in the round), the results lead to the final standings', s4.me === 'Ana:18' && s4.rows === 13 && old === 13 && s4.tag === 'dirka 2/2' && r4.screen === 'results' && r4.btn === 'to-champ:Končna razvrstitev', `${s4.me}, ${s4.rows} rows, ${old} cars, ${s4.tag}, ${r4.btn}`);
+  T.check('final standings: the championship over, the place shown, "Novo prvenstvo"; the best final place kept for the series', s5.final && s5.tag === 'končano' && s5.go === 'Novo prvenstvo' && s5.chips === 'done,done' && rec && rec.best >= 1,
     JSON.stringify({ tag: s5.tag, go: s5.go, me: s5.me, rec }));
   await act('champ-go'); await page.waitForTimeout(200);
   const fresh = await page.evaluate(() => ({ saved: localStorage.getItem('tdgp-champ'), go: document.getElementById('ch-go').textContent }));

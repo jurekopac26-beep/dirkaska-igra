@@ -2,7 +2,7 @@
 // does not swap them in), on the tracks of World.perfGore.BY (NIZKA, 844x390, the chase camera, 6 places round the lap
 // as tests/browser/perf.test.mjs): the pixels that differ and the draw calls and vertices of both frames.
 //   node tools/perf-gore-slika.mjs                      every track in BY
-//   PROGE=kotor,furka node tools/perf-gore-slika.mjs    only these
+//   PROGE=kotor,izoard node tools/perf-gore-slika.mjs    only these
 //   DEZ=1 ...                                           in the rain (Render.setStorm off, the race's weather: rain)
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
 

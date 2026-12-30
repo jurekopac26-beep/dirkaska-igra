@@ -1,4 +1,4 @@
-// The saves of a game from before the 36 tracks to be deleted (Core.IZBRIS, 29. 12. 2026), in a real page:
+// The saves of a game from before the 36 tracks were deleted (30. 12. 2026), in a real page:
 //   1. a championship in the middle, with rounds on those tracks: kept with its car, difficulty and rivals, the rounds left in the new cup's order,
 //      the next round the first track not driven yet, and it starts (the menu's cups, one of the career's path)
 //   1b. one driven to its old end (domaci, superstars, o-africa, o-world): over, another event starts, its title and places neither lost nor given again

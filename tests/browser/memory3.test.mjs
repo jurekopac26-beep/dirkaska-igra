@@ -21,7 +21,7 @@ const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners:
 // (the step into the 2nd and 3rd race is the warm-up's: the shaders, textures and geometries made late once, 13-17 MB with the first world
 // beside them (silkeborg, 3rd); a kept world is far above it, 37-88 MB, and from the 4th race on a step is a world's own, STEP)
 const WARM = 24;
-const SKIP = ['medvode'];   // (frozen, pending: its MVWIN keeps its last build, ~130 MB, until it is built again; free it in its sync when it is unfrozen)
+const SKIP = [];   // (tracks whose build is kept on purpose: none since Medvode was deleted, 30. 12. 2026)
 // (made once and kept on purpose, so made before the first count, each by the start of one race. buriram with its own field: the sky with its
 // moon and lens flare (first seen in the jets' shot over a circuit's grid; a big field starts flying, without it) and the wheels with a tyre
 // compound's band; chapman with 100 cars: the start numbers, the cars of the big fields (nring, livorno, hakone), the rock maps of

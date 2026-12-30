@@ -20,7 +20,6 @@
   // side, off[, turn] }, the rest as below; node tools/zaslon-mesto.mjs <id> finds one)
   const SPOT = {
     bathurst: { d: 192, side: 1, off: 19, turn: 58, W: 10, H: 5, y: 2.4 },   // (at the end of the grandstand, shortened for it: js/tracks/bathurst.js)
-    cpalace: { d: -67, side: -1, off: 14, turn: 50, W: 10, H: 5, y: 2.4 },
     montreal: { d: -182, side: 1, off: 14.2, turn: 50, W: 10, H: 5, y: 2.4 },
     rbring: { d: 147, side: -1, off: 16.5, turn: 50, W: 10, H: 5, y: 2.4 },
     spa: { d: -21, side: -1, off: 15.7, turn: 50, W: 10, H: 5, y: 2.4 },

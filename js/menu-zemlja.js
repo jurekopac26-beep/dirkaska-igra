@@ -26,11 +26,11 @@ window.MenuZemlja = (function () {
   const FOV_UP = 60, FOV_SIDE = 2 * Math.atan(0.5 / (0.45 * Math.sqrt(DFAR * DFAR - 1))) / (Math.PI / 180);
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
   const VRSTE = {
-    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram cpalace kagerod kildare lombok lusail monterey montreal nring pembrey quezaltepeque rbring riohondo riverside rio sakhir sepang silkeborg sosnova spa suzuka tuzla zandvoort jezero toskana riviera monaco detroit toronto townsville newcastle marrakesh bangsaen london zurich hiva longford livorno troisrivieres',
-    sneg: 'koli longyearbyen mountbuller hotham medeu caracoles harju ouninpohja furka balea beartooth gudauri',
-    mivka: 'hafit dades eljem ghoufi maunakea isalo',
-    nevarne: 'killar moki mapileng tapini katu sani uncompahgre tianmen isuna',
-    trava: 'vrsic izoard kotor sacalobra santoantao rastro irishtown llogara ella canaries portomoniz kanaba ngorongoro haivan krasnahorka medvode ujarras sogeri cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg baldy bigsur greatalpine espinazo iroha mulholland palomar gora gozd grom hakone seoul',
+    dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo rio sakhir sepang silkeborg sosnova spa suzuka tuzla zandvoort jezero toskana monaco london zurich hiva livorno',
+    sneg: 'koli medeu caracoles ouninpohja balea gudauri',
+    mivka: 'hafit dades eljem ghoufi isalo',
+    nevarne: 'killar mapileng tapini katu tianmen isuna',
+    trava: 'vrsic izoard kotor sacalobra santoantao rastro llogara ella canaries portomoniz kanaba ngorongoro krasnahorka ujarras sogeri cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg hakone seoul',
   }, VR = {};
   for (const k in VRSTE) for (const id of VRSTE[k].split(' ')) VR[id] = k;
   const vrsta = (id) => VR[id] || 'trava', VC = { dirkalisce: '30, 150, 255', sneg: '255, 255, 255', trava: '40, 200, 80', mivka: '255, 205, 40', nevarne: '8, 8, 8' };

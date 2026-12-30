@@ -55,13 +55,6 @@
   "maxKverts": 884,
   "jsMs": 0.69
  },
- "harju": {
-  "calls": 160,
-  "maxCalls": 201,
-  "kverts": 561,
-  "maxKverts": 809,
-  "jsMs": 0.32
- },
  "bathurst": {
   "calls": 174,
   "maxCalls": 233,
@@ -475,40 +468,12 @@
   "maxKverts": 597,
   "jsMs": 2.99
  },
- "giza": {
-  "calls": 74,
-  "maxCalls": 85,
-  "kverts": 199,
-  "maxKverts": 217,
-  "jsMs": 0.86
- },
  "envalira": {
   "calls": 116,
   "maxCalls": 125,
   "kverts": 508,
   "maxKverts": 549,
   "jsMs": 0.87
- },
- "cpalace": {
-  "calls": 183,
-  "maxCalls": 220,
-  "kverts": 513,
-  "maxKverts": 603,
-  "jsMs": 2.07
- },
- "medvode": {
-  "calls": 118,
-  "maxCalls": 131,
-  "kverts": 522,
-  "maxKverts": 729,
-  "jsMs": 1.83
- },
- "marrakesh": {
-  "calls": 162,
-  "maxCalls": 211,
-  "kverts": 666,
-  "maxKverts": 765,
-  "jsMs": 0.91
  },
  "hafit": {
   "calls": 114,
@@ -537,20 +502,6 @@
   "kverts": 246,
   "maxKverts": 285,
   "jsMs": 2.2
- },
- "furka": {
-  "calls": 133,
-  "maxCalls": 163,
-  "kverts": 351,
-  "maxKverts": 486,
-  "jsMs": 1.45
- },
- "irishtown": {
-  "calls": 155,
-  "maxCalls": 166,
-  "kverts": 567,
-  "maxKverts": 700,
-  "jsMs": 1.34
  },
  "gneca-nring": {
   "cars": 101,

@@ -20,7 +20,7 @@
 //    for one beside it or in its flank), the marshals place one that does not get
 //    there (never two on one spot; with no spot that takes it, once, and there it stays), never a lap or a finish for it; the flags: an
 //    incident for 30 s (and as long as it stands on the asphalt), no penalty for passing it; a lost wheel: refitted by the marshals
-//    without pits (W.fix counts), a pit stop in a tyre race (in the rain too); whole races on the Nordschleife and in Monaco with wheels
+//    without pits (W.fix counts), a pit stop in a tyre race (in the rain too); whole races on the Nordschleife and in Montréal with wheels
 //    knocked off (three seeds each: invariants, not one seed's outcome); attrition: one Nordschleife race in each of the eight one-make
 //    fields with the most retirements (five of them with wider AI spacing): no race with more than 4 retired, at most 6 in the eight;
 //    SOKOL R and PANTER 6 (they race the four road cars) within 2.5 % of the KAZE RS's lap on three tracks (Monaco: 2.55 %, see part 9)
@@ -669,11 +669,11 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   check('... in the rain too: on slicks, the line wet (0.45) but short of the driver\'s own mark for wet tyres, a wheel knocked off: in for it within a second', wl && A.ty.k === 'dry' && line > 0.3 && line < 0.35 + 0.35 * j && want !== false && want < 1,
     `tyres ${A.ty.k}, line ${line.toFixed(2)} (its mark ${(0.35 + 0.35 * j).toFixed(2)}), asked ${want === false ? 'never' : 'after ' + want.toFixed(2) + ' s'}`);
 }
-{ // whole races with wheels knocked off: the Nordschleife (one lap, 21 cars) and Monaco (two laps), three seeds each; no pits. Invariants
+{ // whole races with wheels knocked off: the Nordschleife (one lap, 21 cars) and Khiva (two laps; a city circuit without pits, where the marshals refit the wheels), three seeds each; no pits. Invariants
   // over every car, not one seed's outcomes: the two-wheel rival out at once; the one-wheel rivals refitted (or out with two off); the
   // player's wheel refitted by its rescue, then it drives on; every car out (finished or retired); every retired one with two wheels off;
   // the retired last in the results; no NaN
-  for (const [tid, id, laps] of [['nring', 'kozorog', 1], ['monaco', 'lev', 2]]) {
+  for (const [tid, id, laps] of [['nring', 'kozorog', 1], ['hiva', 'lev', 2]]) {
     const T = track(tid), bad = [], rows = [];
     for (const sd of [51, 53, 55]) {
       Math.random = seeded(sd);

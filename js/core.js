@@ -36,20 +36,11 @@ const Core = (function () {
   // Each adds itself to TRACK_DEFS; index.html loads them before this file, in the order of the track menu. (In Node, load
   // Core with tests/lib/core.js, which reads the track files first; a plain require of this file gives a Core without tracks.)
   const TRACKS = (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : []).slice();
-  // The 36 tracks to be deleted (uporabnik 29. 12., vprašanje 811 → A; PR #1756): while their files are still here, on no list of the game
-  // (the career, the championships; the menu by js/menu-data.js), only behind a link (?track=<id>) and in the tests. THE ONE
-  // list; with a track's file gone its id here does nothing.
-  const IZBRIS = [
-    'baldy', 'bangsaen', 'beartooth', 'bigsur', 'cpalace', 'detroit', 'espinazo', 'furka', 'giza', 'gora', 'gozd', 'greatalpine',
-    'grom', 'haivan', 'harju', 'hotham', 'irishtown', 'iroha', 'longford', 'longyearbyen', 'marrakesh', 'maunakea', 'medvode', 'moki',
-    'monterey', 'mountbuller', 'mulholland', 'newcastle', 'palomar', 'riverside', 'riviera', 'sani', 'toronto', 'townsville', 'troisrivieres', 'uncompahgre',
-  ];
-  for (const d of TRACKS) if (IZBRIS.includes(d.id)) d.izbris = true;
   // The two races (uporabnik 30. 12. 2026): the closed race and the race with traffic, on every open road and on the circuits of everyday
   // streets; a real race track has the closed race alone. Said here for all of them, the frozen files too: ring roads with traffic
   // (def.ringTf), a road driven till now against the clock alone (def.ttSam: the career keeps it so) and no more runs from the police.
   const RING_ROADS = ['zurich', 'london', 'monaco', 'hakone', 'hiva', 'envalira'];
-  for (const d of TRACKS) if (!d.izbris) {
+  for (const d of TRACKS) {
     if (RING_ROADS.includes(d.id)) d.ringTf = true;
     if (d.open && d.timeTrial) { if (!d.modes) d.ttSam = true; d.modes = ['tt', 'race', 'traffic']; } else if (d.modes && !d.test) d.modes = d.modes.filter(m => m !== 'police');   // (a frozen test track's list stays as its file has it: ways() leaves the police out)
   }
@@ -70,7 +61,6 @@ const Core = (function () {
     pikesg: { unl: [-4.5, -5.3, -3.9, -3.9], open: [0.4, -0.7, -0.7, -0.7], ppo: [-0.6, 0.8, 0.9, 0.9], ta1: [0, -0.3, 0.2, 0.2] },
     caracoles: [2, 1.7, 1.7, 1.2],
     katu: [1.2, 0.2, 0.3, 0.3],
-    harju: [3, 2.2, 1.5, 1.1],
     chapman: [1.7, 1.8, 1.8, 1.5],
     tianmen: [1.8, 1.4, 1.6, 0],
     rastro: [1.5, 0.5, 0.7, 0],
@@ -108,7 +98,6 @@ const Core = (function () {
     trebevic: [2, 1.6, 1.7, 1.2],
     chamarel: [1.8, 1.4, 1.5, 0.8],
     tatev: [2.3, 1, 1.3, 0.2],
-    giza: [],
     sipka: [2.1, 1.8, 1.8, 1.3],
   };
   // MED_NOVA:KONEC
@@ -179,10 +168,8 @@ const Core = (function () {
   // 'ring' + straight / L / R (a roundabout by its exit), 'chicane' + L / R (its first way). Between notes 'into' (the next within 30 m)
   // or 'and' (70 m); 'caution' first; at the end 'dNNN' (the straight after it, m to 50) and 'fin' (the finish after that straight)
   // the roads he reads (game.js adds: not in the driving school): every real open road (a rally stage
-  // too), not a test track; the roads of the USA but Pikes Peak are test tracks by the user's choice of 5. 11. 2026, by this list until
-  // def.test is on them
-  const CD_SKIP = ['baldy', 'beartooth', 'bigsur', 'maunakea', 'moki', 'mulholland', 'palomar', 'uncompahgre'];
-  const codrvRoad = (def) => !!(def && def.open && !def.test && !CD_SKIP.includes(def.id));
+  // too), not a test track
+  const codrvRoad = (def) => !!(def && def.open && !def.test);
   const noteGrade = (R) => R < 16 ? 1 : R < 26 ? 2 : R < 38 ? 3 : R < 55 ? 4 : R < 80 ? 5 : R < 120 ? 6 : 0;
   const CD_EN = { L: 'left', R: 'right', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', flat: 'flat', hairpin: 'hairpin', square: 'square', long: 'long', tightens: 'tightens', opens: 'opens',
     over: 'over', crest: 'crest', jump: 'jump', bigjump: 'big jump', onto: 'onto', gravel: 'gravel', tarmac: 'tarmac', cobbles: 'cobbles', ring: 'roundabout', straight: 'straight', chicane: 'chicane',
@@ -1185,7 +1172,7 @@ const Core = (function () {
     }
 
     // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null.
-    // A road whose ends lie within a metre of each other (Giza: up onto the plateau and back down to the valley) is in the real scale
+    // A road whose ends lie within a metre of each other (up a hill and back down to the valley) is in the real scale
     // (its heights are metres): the ends' tiny difference would only blow up the climb, so the height goes metre for metre.
     // A closed lap (Hakone): no finish of its own, its heights the real ones (1:1), so the start line's altitude and the height above it
     // A lap (the same altitude at both ends, Aguascalientes): the start's plus the road's own rise and fall round it
@@ -10160,7 +10147,7 @@ const Core = (function () {
       en: { name: 'Short tracks', desc: 'Four short circuits, Monaco among them.' } },
     { id: 'legende', name: 'Legende', desc: 'Štiri slavne proge v pravem merilu: Bathurst, Spa, Štajerska in Nürburg.', tracks: ['bathurst', 'spa', 'rbring', 'suzuka', 'nring'],
       en: { name: 'Legends', desc: 'Four famous tracks at full scale: Bathurst, Spa, Styria and Nürburg.' } },
-    { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open && !d.izbris).map(d => d.id),
+    { id: 'veliko', name: 'Veliko prvenstvo', desc: 'Vse krožne proge igre, ena za drugo.', tracks: TRACKS.filter(d => !d.timeTrial && !d.open).map(d => d.id),
       en: { name: 'Grand Championship', desc: 'All the circuits of the game, one after another.' } },
   ];
   const champPoints = (pos) => CHAMP_PTS[pos - 1] || 0;   // (pos 1 = the winner)
@@ -10455,7 +10442,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, IZBRIS, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
