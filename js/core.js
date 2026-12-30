@@ -8123,7 +8123,7 @@ const Core = (function () {
   // vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer
   // mistakes under pressure and braking later still: brk + up to vod.brk (to 18 m/s2 at the quickest)
   const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], brk: 1.3, up: [0.015, 0.05, 0.1], malo: ['ouninpohja'], vod: { n: 3, err: 0.3, brk: 0.15 } }, DIFF_PICO = [1, 1, 1, 1.03];
-  const supShare = (T) => T.def.drops ? 0 : DIFF_SUP.malo.includes(T.id) ? DIFF_SUP.up[2] : T.open ? 1 - (1 - DIFF_SUP.up[2]) * sstep(DIFF_SUP.up[0], DIFF_SUP.up[1], (T.hy[T.N - 1] - T.hy[0]) / T.len) : 1;
+  const supShare = (T) => T.def.drops ? 0 : DIFF_SUP.malo.includes(T.def.id) ? DIFF_SUP.up[2] : T.open ? 1 - (1 - DIFF_SUP.up[2]) * sstep(DIFF_SUP.up[0], DIFF_SUP.up[1], (T.hy[T.N - 1] - T.hy[0]) / T.len) : 1;
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
   // in the first metres: for win + winK x sev s after the press their grip is down by up to depth x sev (sev 0 at r0 or quicker, 1 at

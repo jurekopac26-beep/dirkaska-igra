@@ -11,6 +11,7 @@
   const ODLOCITVE = { letalo: 'svoje' };
   const DEPO_N = 6;                          // the depot's races (26. 11.)
   const DEPO_STOPNJE = [1, 1, 2, 2, 3, 3];   // a race's stage: its money (Kariera's posamezna) and its rivals' pace
+  const DEPO_KROGI = (km) => km < 2 ? 3 : km < 5.5 ? 2 : 1;   // a race's laps: about 2 minutes in a truck for the first race, each next one longer, the last about 5½ (the user's decision of 31. 12. 2026)
   const DEPO_CAT = 'tovornjaki';             // the depot lends its truck: no truck of the player's needed
   const KADER = [45, 65, 85];                // filming: the % in frame for 1, 2, 3 ★ (the marks on the IN FRAME bar)
   const SNEMANJE_S = 60;                     // a filming's length in seconds
@@ -21,7 +22,7 @@
   const num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
   const kraj = (s) => String(s || '').split(',')[0].trim();
 
-  /* ---- TRUCK DEPOT: 6 races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths ---- */
+  /* ---- TRUCK DEPOT: 6 races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths; the laps DEPO_KROGI, the shorter race first ---- */
   function depo(tracks) {
     const T = (tracks || []).filter(d => K.prava(d) && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(d.id));
     const L = new Map(T.map(d => [d.id, K.km(d)]));
@@ -33,10 +34,10 @@
       ids.push(pool[i].id);
     }
     const dirke = ids.map((id, k) => {
-      const d = T.find(x => x.id === id), s = DEPO_STOPNJE[k], st = K.STOPNJE[s - 1];
-      return { id: 'td-' + (k + 1) + '-' + id, n: k + 1, kind: 'dirka', vrsta: 'krog', cat: DEPO_CAT, stopnja: s, diff: st ? st.diff : 1, tracks: [id],
-        km: Math.round(L.get(id) * Math.max(1, d.laps || 1) * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } };
-    });
+      const d = T.find(x => x.id === id), n = DEPO_KROGI(L.get(id));
+      return { id: 'td-' + (k + 1) + '-' + id, laps: n, kind: 'dirka', vrsta: 'krog', cat: DEPO_CAT, tracks: [id],
+        km: Math.round(L.get(id) * n * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } };
+    }).sort((a, b) => a.km - b.km).map((x, k) => { const s = DEPO_STOPNJE[k], st = K.STOPNJE[s - 1]; return Object.assign(x, { n: k + 1, stopnja: s, diff: st ? st.diff : 1 }); });   // (the id as it was: the places kept)
     return { id: 'depo', name: 'TRUCK DEPOT', dirke, max: dirke.length * 3 };
   }
   // a race opens when the one before has a star (the first always)
@@ -45,7 +46,7 @@
     let prej = true, z = 0;
     const dirke = D.dirke.map(x => {
       const best = num(p[x.id]), zv = K.zvezdice(x, best); z += zv;
-      const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: !prej ? 'zaklenjen' : zv ? 'osvojen' : 'odprt' });
+      const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: zv ? 'osvojen' : !prej ? 'zaklenjen' : 'odprt' });
       prej = zv >= 1; return o;
     });
     return { id: D.id, name: D.name, dirke, zvezdice: z, max: D.max };

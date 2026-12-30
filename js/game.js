@@ -229,7 +229,7 @@
   function careerSave() { if (careerKey === 'tdgp-career') Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
   // the TEST career: SCHOOL stages 1 and 2 done (CIRCUIT and OPEN ROADS open), the first 40 % of each one's events with a place (~30 % of the stars), under its own key
   function careerTest() {
-    depoBack(); careerKey = 'tdgp-career-test'; try { localStorage.removeItem('tdgp-champ-test'); } catch (_) { }   // (a fresh test career: no championship of the one before)
+    depoBack(); careerKey = 'tdgp-career-test'; try { localStorage.removeItem('tdgp-champ-test'); localStorage.removeItem('tdgp-champ-test-caka'); } catch (_) { }   // (a fresh test career: no championship of the one before)
     const c = careerNew(), p = c.pot; c.money = Core.CAREER.start * 4; c.races = 6; c.wins = 2; p.diffIzbran = true;
     for (let i = 0; i < 6; i++) p.sola[i] = i % 3 ? 75 : 100;
     for (const k of ['krog', 'cesta']) { const red = (KP[k] && KP[k].red) || []; red.slice(0, Math.round(red.length * 0.4)).forEach((id, j) => { p.pokali[id] = j % 2 + 1; }); }
@@ -255,7 +255,7 @@
     const go = () => {
       depoBack(); const v = skodaVidi(); for (const id of career ? career.cars : []) delete v[id];
       try { if (Object.keys(v).length) localStorage.setItem(SKV, JSON.stringify(v)); else localStorage.removeItem(SKV); } catch (_) { }
-      career = Kariera.diffIzbran(careerNew()); careerSave(); careerLoad(); potZamenjaj(); champ = null; champSave(); champSwap();
+      career = Kariera.diffIzbran(careerNew()); careerSave(); careerLoad(); potZamenjaj(); champ = null; champSave(); try { localStorage.removeItem(champKey() + '-caka'); } catch (_) { } champSwap();
       S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
     };
     return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
@@ -563,10 +563,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the championship as kept, each career its own: the real one's 'tdgp-champ', the TEST one's 'tdgp-champ-test' (a cup of the test career
   // must never pay the real one)
   const champKey = () => careerIsTest() ? 'tdgp-champ-test' : 'tdgp-champ';
-  function champLoad() {
+  function champLoad(kept) {   // (kept: one set aside, champTo; else the one under way)
   champ = null;
   try {
-    const j = JSON.parse(localStorage.getItem(champKey()) || 'null'), d = isObj(j) && champCup(j.id);
+    const j = kept || JSON.parse(localStorage.getItem(champKey()) || 'null'), d = isObj(j) && champCup(j.id);
     // (one kept with the drivers' names before the nicknames: the same drivers by their names now)
     if (d && Array.isArray(j.rounds)) j.rounds = Kariera.krogiZdaj(j.rounds, d, Core.TRACKS);   // (a cup whose tracks changed: its old ones' rounds fall away; null: driven to its old end)
     if (d && Array.isArray(j.rounds)) for (const r of j.rounds) if (isObj(r)) for (const k of ['order', 'dnf']) if (Array.isArray(r[k])) r[k] = r[k].map(Core.nameNow);
@@ -580,6 +580,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   } catch (_) { champ = null; }
   }
   champLoad();
+  // the cups set aside (the user's decision of 31. 12. 2026: any event of the career starts at once, whatever cup is under way): the one under way with
+  // a race driven waits by its id as it is and goes on when it is chosen again
+  const champAside = () => { try { const o = JSON.parse(localStorage.getItem(champKey() + '-caka') || '{}'); return isObj(o) ? o : {}; } catch (_) { return {}; } };
+  function champTo(id) {   // cup id's turn: the one under way set aside, its own (if one waits) taken up
+    if (champ && champ.id === id) return;
+    const A = champAside(), own = isObj(A[id]) ? A[id] : null, k = champKey() + '-caka';
+    if (champ && champ.rounds.length && !champDone()) A[champ.id] = JSON.parse(JSON.stringify(champ));
+    delete A[id];
+    try { if (!Object.keys(A).length) localStorage.removeItem(k); else if (careerIsTest()) localStorage.setItem(k, JSON.stringify(A)); else Shramba.keep(k, JSON.stringify(A)); } catch (_) { }
+    if (own) champLoad(own); else champ = null;
+    champSave();
+  }
   // the career changed (careerTest, careerReal): its own championship, nothing of the other's on the way (the last result, the cards' weather, the cars' turns)
   function champSwap() { champLoad(); champRun = false; kIzid = null; for (const o of [kWx, kRot]) for (const k in o) delete o[k]; }
   // the championship's rivals: the field of the car it was started with, in every round, its qualifying and its standings (the player may
@@ -3173,7 +3185,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (school.L.id === 'k') { ksPlace(race.player, track, KS[school.L.k]); ksInit(school, track); }
     } else race = new Core.Race(track, Object.assign(mine, {   // time trial: alone on the start line, one run to the finish; qualifying: alone, one flying lap
       numAI: solo ? 0 : nAI, numSet: !solo && pick >= 0 || undefined, playerGrid: solo ? 1 : duel ? 2 : Q ? Q.res.grid : PLAYER_GRID, aiOrder: Q ? Q.res.order : undefined, qualiBack: quali ? qual.back : lapRun ? track.qualiBack() : 0,
-      laps: ch && ch.laps ? ch.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.krogi && cd.krogi[cd.krog ? cr : track.def.id] ? cd.krogi[cd.krog ? cr : track.def.id] : cr >= 0 && cd.laps ? cd.laps : tt ? lapsDef(track.def) : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps; the career's stages: Kariera KROGI, by the track; CIRCUIT, OPEN ROADS: by the round)
+      laps: ch && ch.laps ? ch.laps : !on && !solo && cr < 0 && kDepo && kDepo.laps && kDepo.track === track.def.id ? kDepo.laps : solo && !(tt && lapTT(track.def)) ? 1 : cr >= 0 && cd.krogi && cd.krogi[cd.krog ? cr : track.def.id] ? cd.krogi[cd.krog ? cr : track.def.id] : cr >= 0 && cd.laps ? cd.laps : tt ? lapsDef(track.def) : lapsOf(track.def),   // (a circuit's time trial: the quick race's laps; the career's stages: Kariera KROGI, by the track; CIRCUIT, OPEN ROADS: by the round)
       fuel: !solo && (!!S.fuel || (cr >= 0 && !!cd.krog && !!track.def.pit)), fuelTank: cr >= 0 && cd.krog ? 0.6 : undefined, fuelDnf: cr >= 0 && !!cd.krog,   // (CIRCUIT: a tank for 60 % of the race, one stop a must, dry = out)
       aiLevel: cr >= 0 && cd.krog && typeof Kariera !== 'undefined' && Kariera.krogAI ? Kariera.krogAI(cd.id, champ.diff) : undefined, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && !on && !(cr >= 0) && lapsOf(track.def) >= 2 * (track.def.laps || LAPS), flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
       traffic: duel, flying: flyGo && !Q ? FLY_T : 0, chars: !solo, slip: !solo && (+S.slip === 2 ? 2 : !!S.slip), faults: !solo && !!S.faults, radio: !solo && !school && !!S.radio, rival: !solo && vKar() && career.rival ? career.rival.k : undefined,
@@ -7147,8 +7159,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const x = M.depoView(career, KMD, KP).dirke.find(e => e.id === id), T = depoTruck();
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
-    if (champ && !champDone()) { openChamp(); toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return true; }   // (its standings: driven on or given up there)
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: Kariera.dogodekDiff(x, S.difficulty), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
+    depoBack(); kDepo = { id, track: x.tracks[0], laps: x.laps, diff: Kariera.dogodekDiff(x, S.difficulty), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
     S.car = T; save(); depoPosodi(true);
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
@@ -7344,20 +7355,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       return kWx[id] || (kWx[id] = Math.random() < rainPOf(cup.tracks[0]) ? 'dez' : 'suho');
     },
     // a cup on the way (a race driven) whose picked cars are kept: NADALJUJ goes straight to the next race, no picker (js/menu.js kAvOdpri)
-    karieraTece(id) { const cup = inCareer() && champ && champ.id === id && champ.rounds.length && !champDone() ? KPC.find(c => c.id === id) : null; return !!cup && kAvOk(cup, champ.cars).length > 0; },
+    karieraTece(id) { const c = champ && champ.id === id ? champDone() ? null : champ : champAside()[id], cup = inCareer() && isObj(c) && Array.isArray(c.rounds) && c.rounds.length ? KPC.find(q => q.id === id) : null; return !!cup && kAvOk(cup, c.cars).length > 0; },
     karieraStart(id, diff, cars) {   // (diff: a CIRCUIT/OPEN ROADS cup at a new start, else the player's own (Nastavitve, 17. 12.: no pick in the menu); NADALJUJ keeps the championship's; super težka picked: a stage's cup too, and one on the way with no race driven yet)
       const cup0 = KPC.find(c => c.id === id);   // (cars: the player's own picked cars, 19. 12.: time trial 1, single race 2, cup 4 different; the races go by turns; not the opponents)
       if (!inCareer() || !cup0) return false;
+      if (Kariera.stanje(career.pot, cup0, KP, ownedCats()).stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
+      champTo(id);
       const fresh = !champ || champ.id !== id || champDone(), pick = kAvOk(cup0, cars), old = !fresh && kAvOk(cup0, champ.cars);
       const L = pick.length ? pick : old && old.length ? old : null;
       if (L) { const one = cup0.tracks.length === 1, r = one ? kRot[id] | 0 : 0; if (one && fresh) kRot[id] = r + 1;   // (a single race: the next car at a repeat)
         const k = Core.MODELS.findIndex(m => m.id === L[((fresh ? 0 : champ.rounds.length) + r) % L.length]);
         if (k >= 0 && k !== S.car) { S.car = k; save(); } }
       const cup = cup0, M = Core.MODELS[S.car];
-      if (Kariera.stanje(career.pot, cup, KP, ownedCats()).stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
       if (!kupljen(M.id)) { toast(tr('Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.'), 3000); return false; }   // (a rented car: one race, no cup)
       if (cup.cat && !cup.krog && M.cat !== cup.cat) { toast(tr('Za ta pokal izberi avto njegovega razreda.'), 3000); return false; }   // (a class cup: in a car of the class; CIRCUIT and OPEN ROADS any car, 17. 12.)
-      if (champ && champ.id !== id && !champDone()) { openChamp(); toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return true; }   // (its standings: driven on or given up there)
       const sup = !cup.krog && S.difficulty === 3, d0 = cup.krog ? (Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : S.difficulty) : sup ? 3 : cup.diff;
       if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: d0, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
         if (cup.krog) { champ.wx = Array.isArray(cup.vreme) && cup.vreme.length === cup.tracks.length ? cup.vreme.slice() : cup.tracks.map(t => kWx[id] || (Math.random() < rainPOf(t) ? 'dez' : 'suho')); delete kWx[id]; }   // (the weather fixed now: the cup's by its seed, a card's as rolled when opened)

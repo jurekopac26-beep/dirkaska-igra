@@ -469,14 +469,15 @@ function velikost(Q, st, i) {
   const g = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'game.js'), 'utf8');
   const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
   const igra = (kept, career, difficulty) => new Function('Core', 'Kariera', 'KP', 'career', 'S', 'kept', `let champ = null, champRun, nv, school, qual, kIzid; const disk = { v: kept };
-    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), localStorage = { getItem: () => disk.v }, champKey = () => 'k', champSave = () => { disk.v = JSON.stringify(champ); };
+    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), localStorage = { getItem: (k) => k === 'k' ? disk.v : null, setItem() {}, removeItem() {} }, Shramba = { keep() {} }, careerIsTest = () => false, champKey = () => 'k', champSave = () => { disk.v = JSON.stringify(champ); };
     const KPC = KP.vse.concat(KP.krog.vse, KP.cesta.vse).map(c => Object.assign({}, c, { pot: true })), champCup = (id) => KPC.find(c => c.id === id) || null, NUM_AI = 21, CH_AI = 19, heirId = (id) => id, roundOk = () => true;
     const inCareer = () => true, kAvOk = () => [], kRot = {}, kWx = {}, save = () => {}, ownedCats = () => Core.CATS.map(c => c.id), toast = (t) => { throw new Error(t); }, tr = (t) => t, kupljen = () => true, rainPOf = () => 0, enableTilt = () => {};
     const potMode = () => {}, Comm = { unlock() {} }, startRace = () => {}, ensureTrack = () => {};
     ${cut('const champDef = ', '\n')}
     ${cut('const champDone = ', '\n')}
     ${cut('const chDiff = ', '\n')}
-    ${cut('  function champLoad()', '  champLoad();')}
+    ${cut('  function champLoad(', '  champLoad();')}
+    ${cut('  const champAside = ', '  // the career changed')}
     champLoad();
     const o = { ${cut('karieraStart(id, diff, cars) {', "    // the career's car picker")} };
     return { start: (id) => o.karieraStart(id), champ: () => champ, vozi: () => champ && chDiff(), disk: () => disk.v, load: champLoad, S };`)(C, K, P, career, { car: 0, difficulty, control: 'tilt2' }, kept);

@@ -26,7 +26,7 @@ async function moment(Q, c, cx, cy, r, note) {
   await Q.click('#nk-bar .nk-add');
 }
 try {
-  const { page: Q, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=25', { quality: 'normal', shadows: 0, camera: 'chase' }, { width: 640, height: 360 }, { touch: true, context: { acceptDownloads: true } });
+  const { page: Q, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=25', { quality: 'normal', shadows: 0, camera: 'chase', laps: 2 }, { width: 640, height: 360 }, { touch: true, context: { acceptDownloads: true } });
   await Q.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000, polling: 250 });
   const nk = () => Q.evaluate(() => Napake.stanje);
   // a tap by touch (the element scrolled into view first), a click by mouse
