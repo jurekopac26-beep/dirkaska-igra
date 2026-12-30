@@ -301,9 +301,13 @@
   // site (beta/<number>/, tools/predogled.mjs) has no copy of a video that is the same file as main's: MENU.mainVideos, written by that tool,
   // names those files and the way to the site's root, and main's own plays (tests/predogled.test.js)
   const vidSrc = (f) => { const V = D.mainVideos; return (V && V.files && V.files.indexOf(f) >= 0 ? V.root : '') + 'assets/maps/' + f; };
-  const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address: the stage's and the neighbours' loading, flyPreload)
+  // the flyover shown for the track id: its own, and of a track with two roads (Pikes Peak, the option Road) the chosen road's. The run's id
+  // stays the track's own (stageViews: the map, the flyover and the height graph share its clock)
+  const flyId = (id) => { const s = shownId({ id }); return RT[s] && RT[s].fly ? s : id; }, flyR = (id) => RT[flyId(id)];
+  const flyPic = (t) => 'assets/maps/fly-' + flyId(t.id) + '.webp';
+  const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address, t.id its flyId: the stage's and the neighbours' loading, flyPreload)
   function flyView(t, lockd) {
-    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '"><video muted loop playsinline preload="auto" poster="assets/maps/fly-' + t.id + '.webp" src="' + flySrc(t) + '"></video><div class="flab" aria-hidden="true"></div></div>';
+    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '" data-fly="' + flyId(t.id) + '"><video muted loop playsinline preload="auto" poster="' + flyPic(t) + '" src="' + flySrc({ id: flyId(t.id) }) + '"></video><div class="flab" aria-hidden="true"></div></div>';
   }
   const hasCorner = (t) => !!t && (D.corners || []).includes(t.id);
   function cornerView(t, lockd) {
@@ -580,13 +584,13 @@
   // the flyovers' speed (maketa-menija/orodja/flyover.mjs CAMERA.speed): 326 m/s, as a loop's: even from the start, no wait at the finish
   const RUN = { v: 326 };
   const runGo = (L) => L / RUN.v;   // (the seconds from the start to the finish of a run L m long, at that speed)
-  const runDur = (id) => { const F = RT[id].fly; return F ? F.frames.length / F.fps : runGo(RT[id].len); };
+  const runDur = (id) => { const R = flyR(id), F = R.fly; return F ? F.frames.length / F.fps : runGo(R.len); };
   // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
   // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
   function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
-    const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
+    const R = flyR(id); if (!R.fly) return paceAt(R.len, s);
     const Dr = runDur(id); s = ((s % Dr) + Dr) % Dr;
     // (a circuit's loop: after its last frame the point goes on to the start line, where its first frame has it)
     const F = R.fly.frames, ring = R.fly.loop && !R.open ? 1 : 0, x = Math.min(F.length - 1 + ring, s * R.fly.fps), k = Math.max(0, Math.min(F.length - 2 + ring, Math.floor(x)));
@@ -620,7 +624,7 @@
   // waits for its picture over the one shown, then fades in; the run goes on in it. Another track, or the screen entered anew: a new run.
   function stageViews(prev, entering) {
     const st = $('#track-stage', app), box = st && $('.dio', st), t = curTrack();
-    const kind = (b) => b.classList.contains('topmap') ? 1 : b.classList.contains('fly') ? 2 : 0, key = (b) => kind(b) + ':' + (b.dataset.route || b.dataset.map);
+    const kind = (b) => b.classList.contains('topmap') ? 1 : b.classList.contains('fly') ? 2 : 0, key = (b) => kind(b) + ':' + (b.dataset.fly || b.dataset.map);
     if (!box || !t || !kind(box)) { run.id = ''; runSet(0, false); return; }   // (a model of the land, or the corner's camera 3: nothing runs on it)
     prev = prev.filter(b => kind(b) && (b.dataset.route || b.dataset.map) === t.id);   // (this track's views)
     if (entering || run.id !== t.id || !prev.length) { runFresh(t.id); return; }
@@ -687,13 +691,13 @@
   let flyRaf = 0;
   // the flyovers of the two neighbours (left and right, no more) loading while the camera 2 shows: the next track's video then plays at once
   // (flyLabels puts the loaded one in the stage's place); not on a connection that asks to save data
-  const PRE = new Map();   // (track → its video loading, not in the page)
+  const PRE = new Map();   // (flyover, flyId → its video loading, not in the page)
   // the stage's own video first: the neighbours start only once it plays (own: it does), so on a phone's slow connection they do not take
   // its share; one that is loading already goes on
   function flyPreload(own) {
     const L = TRACKS(), n = L.length, want = [], C = navigator.connection;
     if (screen === 'track' && cam === 2 && n > 1 && !(C && C.saveData)) for (const k of [1, -1]) {
-      const u = L[((trackIdx + k) % n + n) % n]; if (u && RT[u.id] && RT[u.id].fly && want.indexOf(u.id) < 0) want.push(u.id);
+      const u = L[((trackIdx + k) % n + n) % n], f = u && flyId(u.id); if (f && RT[f] && RT[f].fly && want.indexOf(f) < 0) want.push(f);
     }
     for (const [id, v] of PRE) if (want.indexOf(id) < 0) { PRE.delete(id); v.removeAttribute('src'); try { v.load(); } catch (_) { /* nothing to stop */ } }
     if (own) for (const id of want) if (!PRE.has(id)) {
@@ -704,12 +708,13 @@
   }
   function flyLabels() {
     cancelAnimationFrame(flyRaf); flyRaf = 0;
-    const box = $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.route), v0 = box && $('video', box);
+    // (two flyovers on the stage: the one coming, over the one going: the other road of a track with two)
+    const box = $('#track-stage .dio.fly:not(.away)', app) || $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.fly), v0 = box && $('video', box);
     // (the neighbour's video loaded beforehand takes the new one's place, as it is: the same file, its poster)
-    if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.route); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
+    if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.fly); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
     flyPreload(!!(box && $('video', box).__live));
     if (!box) return;
-    const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
+    const id = box.dataset.route, R = RT[box.dataset.fly], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
     // the flyover plays from the run's moment: on a new run from its first frame (the point at the start), not wherever autoplay's clock
     // reached while the video loaded (it is played only once that frame is ready; the poster, with the point at the start, shows until then);
@@ -1102,7 +1107,7 @@
       root: app, cur: cur ? cur.id : '',
       list: (from || TRACKS()).map(t => {
         const c = countryOf(t), gt = window.GEO && GEO.tracks[t.id], pl = PL[t.id] || (gt ? [gt.lat0, gt.lon0] : null);
-        return { id: t.id, name: t.name, country: c, flag: flagUrl(c), img: trackImg(t), img2: RT[t.id] && RT[t.id].fly ? 'assets/maps/fly-' + t.id + '.webp' : '', km: t.km, alt: t.def.open && t.def.alt || null, corners: NC[t.id] != null ? NC[t.id] : null,
+        return { id: t.id, name: t.name, country: c, flag: flagUrl(c), img: trackImg(t), img2: RT[t.id] && RT[t.id].fly ? flyPic(t) : '', km: t.km, alt: t.def.open && t.def.alt || null, corners: NC[t.id] != null ? NC[t.id] : null,
           group: t.group, test: t.test, pending: t.pending, trial: mode === 'race' && way(t) === 'trial', open: !!t.def.open, ice: !!t.def.ice, lat: pl ? pl[0] : null, lon: pl ? pl[1] : null };   // (ice: a track on ice, the quick list's fourth category)
       }),
       shape: (id) => (D.shapes || {})[id] || null,
@@ -1253,7 +1258,7 @@
   function stillOf(t) {
     const R = RT[t.id];
     if (cam === 1 && R) return mapLayers(t, R.top).bg;
-    if (cam === 2 && R && R.fly) return 'assets/maps/fly-' + t.id + '.webp';
+    if (cam === 2 && R && R.fly) return flyPic(t);
     if (cam === 3 && hasCorner(t)) return 'assets/maps/corner-' + t.id + '.webp';
     return trackImg(t);
   }
@@ -1264,9 +1269,9 @@
   function cardPic(u) {
     const R = RT[u.id], c = cam === 4 ? 1 : cam;
     if (c === 1 && R && R.top) return { cam: 1, pic: mapLayers(u, R.top).bg, html: miniMap(u, R) };
-    if (c === 2 && R && R.fly) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    if (c === 2 && R && R.fly) return { cam: 2, pic: flyPic(u), html: '' };
     if (c === 3 && hasCorner(u)) return { cam: 3, pic: 'assets/maps/corner-' + u.id + '.webp', html: '' };
-    if (R && R.fly && c !== 3) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    if (R && R.fly && c !== 3) return { cam: 2, pic: flyPic(u), html: '' };
     return { cam: 0, pic: trackImg(u), html: '', mdl: true };
   }
   function miniMap(u, R) {
