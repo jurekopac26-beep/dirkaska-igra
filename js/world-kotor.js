@@ -419,12 +419,45 @@
      What is covered is then not coloured in at all; the shaded ground under and behind the rest was. The picture stays the same, only the opaque
      things of order 0 move, all of them between 0 and 1. In steps of ORD_M metres, so that the same materials still follow one another. ---- */
   const ORD_M = 30, ORD_I = 0.3, ORD_G = 0.4;
+  // Above NIZKA (NIZKA has API.treeLod, past 60 m): a chunk of trees or scrub wholly past GOZD_D metres of the camera is drawn with a lighter shape, swapped in place, so
+  // no draw call more: each lump of over 8 faces (a crown's lobe, the trunk) an octahedron a little larger than its box, coloured by its own outermost corners, as treeLod
+  // makes it. Made on the way, not at the build, so that a season's paint is already on the full shape. The road stands high over the woods: most of what is changed is out of the picture
+  const GOZD_D = 150, OKT = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OKT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5];
+  function okta(g) {   // the light shape of an indexed geometry, the same attributes
+    const N = Object.keys(g.attributes), P = g.attributes.position, I = g.index.array, up = Array.from({ length: P.count }, (_, k) => k), find = (a) => { while (up[a] !== a) a = up[a]; return a; };
+    const at = new Map(); for (let v = 0; v < P.count; v++) { const k = [P.getX(v), P.getY(v), P.getZ(v)].map(x => Math.round(x * 1e4)).join(); if (at.has(k)) up[find(v)] = find(at.get(k)); else at.set(k, v); }
+    for (let t = 0; t < I.length; t += 3) { up[find(I[t])] = find(I[t + 1]); up[find(I[t + 1])] = find(I[t + 2]); }
+    const kosi = new Map(); for (const v of I) { const r = find(v); if (!kosi.has(r)) kosi.set(r, []); kosi.get(r).push(v); }
+    const V = N.map(() => []), ix = []; let n = 0; const put = (v) => { N.forEach((q, w) => { const A = g.attributes[q], z = A.itemSize; for (let e = 0; e < z; e++) V[w].push(A.array[v * z + e]); }); return n++; };
+    const iP = N.indexOf('position'), iN = N.indexOf('normal');
+    for (const vs of kosi.values()) {
+      if (vs.length <= 24) { const m = new Map(); for (const v of vs) { if (!m.has(v)) m.set(v, put(v)); ix.push(m.get(v)); } continue; }
+      const b = new THREE.Box3(), p = new THREE.Vector3(); for (const v of vs) b.expandByPoint(p.fromBufferAttribute(P, v)); const c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.5 * 1.17), k0 = n;
+      for (const d of OKT) { let best = vs[0], bv = -Infinity; for (const v of vs) { const s = P.getX(v) * d[0] + P.getY(v) * d[1] + P.getZ(v) * d[2]; if (s > bv) { bv = s; best = v; } }
+        const k = put(best) * 3; [c.x + d[0] * h.x, c.y + d[1] * h.y, c.z + d[2] * h.z].forEach((x, e) => { V[iP][k + e] = x; if (iN >= 0) V[iN][k + e] = d[e]; }); }
+      for (const f of OKT_F) ix.push(k0 + f);
+    }
+    const o = new THREE.BufferGeometry(); N.forEach((q, w) => { const A = g.attributes[q]; o.setAttribute(q, new THREE.BufferAttribute(new A.array.constructor(V[w]), A.itemSize, A.normalized)); }); o.setIndex(ix); return o;
+  }
+  function dalecGozd(out) {
+    const bush = out.root.children.find(m => m.name === 'grmovje'); if (!bush) return;
+    const L = [], lahki = new Map(), M = new THREE.Matrix4(), p = new THREE.Vector3(), prev = out.dyn.afterCam;
+    for (const m of out.root.children) { if (!m.isInstancedMesh || m.material !== bush.material || !m.count || !m.geometry.index) continue;   // (the trees' and the scrub's own material; the shadow copies have another)
+      const b = new THREE.Box3(); for (let k = 0; k < m.count; k++) { m.getMatrixAt(k, M); b.expandByPoint(p.setFromMatrixPosition(M).add(m.position)); } L.push({ m, b, g: m.geometry, lo: null }); }
+    const lahek = (c) => API.ownRnd(() => { const g = c.g, key = g.attributes.position; let q = lahki.get(key); if (!q) lahki.set(key, q = okta(g));
+      const lo = new THREE.BufferGeometry(); for (const n in q.attributes) lo.setAttribute(n, q.attributes[n]); lo.setIndex(q.index); if (g.boundingSphere) lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      for (const c of L) { const g = c.b.distanceToPoint(cam.position) > GOZD_D ? c.lo || (c.lo = lahek(c)) : c.g; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+  }
   function farOff(out, low) {
     const root = out.root;
     if (low) { const unit = API.ownRnd(() => API.btPlantGeo(2)).attributes.position.array;
       const stone = root.children.find(m => { if (!m.isInstancedMesh || !m.count) return false; const p = m.geometry.attributes.position.array; return p.length === unit.length && p.every((v, k) => Math.abs(v - unit[k]) < 1e-5); });
       if (stone) { const n = out.treeLod; API.treeLod(root, out, stone.material); if (n) out.treeLod += n; }
       if (out.stats) out.stats.daljava = !!stone; }
+    else dalecGozd(out);
     const prev = out.dyn.afterCam; let far = null, ord = null, kids = -1;   // (after treeLod: it hangs its own step there)
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
