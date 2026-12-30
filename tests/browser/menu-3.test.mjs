@@ -323,7 +323,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ready(page);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload(); await ready(page);   // (the service worker in charge of the page: the pictures it asks for are kept)
-    await click(page, 'single'); await click(page, 'cam:1'); await page.waitForTimeout(400);   // (the map from above, camera 1, the one the step opens with: its webp images are kept by sw.js; the videos are not kept)
+    await click(page, 'single'); await click(page, 'cam:1'); await page.waitForTimeout(400);   // (the map from above, camera 1: its webp images are kept by sw.js; the videos are not kept)
     const files = await ev(page, 'return [...root.querySelectorAll("#track-stage image, #track-stage img")].map(e => e.getAttribute("href") || e.getAttribute("src"));');
     await page.waitForFunction(async (n) => { const k = (await caches.keys()).find(x => /pictures/.test(x)); return !!k && (await (await caches.open(k)).keys()).length >= n; }, files.length, { timeout: 30000 }).catch(() => null);
     srv.setOffline(true);
@@ -433,7 +433,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // (a real road with a flyover: Pikes Peak; the shorter way round the list to it)
     const way = await page.evaluate(() => { const d = Menu.debug(), n = d.list.length, f = (d.list.indexOf('pikes') - d.trackIdx + n) % n; return f <= n - f ? 'track:1' : 'track:-1'; });
     for (let k = 0; k < 80 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) !== 'pikes'; k++) await click(page, way);
-    await click(page, 'cam:2');   // (the step opens with the map: the flyover is the camera 2)
+    await click(page, 'cam:2');   // (the flyover: the camera the step opens with)
     const VID = 'root.querySelector("#track-stage .dio.fly video")', live = (s) => page.waitForFunction((s) => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.fly video'); return v && !v.paused && v.currentTime > s; }, s, { timeout: 120000 });
     await live(4);
     // (the run's place on the map at its moment s, as js/menu.js runAt and routePt; the point drawn is the run's at most a second before: a frame of software WebGL)
