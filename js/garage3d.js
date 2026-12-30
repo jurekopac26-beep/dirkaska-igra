@@ -184,7 +184,11 @@ const Garage3D = (function () {
   // (P864, 17. 12.: uporabnik: »železni krog in njegovo senco odstrani v celoti« ob menjavi avta: a car's swap (bare) shows none of the
   // machine (ring, arms, chamber, their shadow); only the parts' shows (ringN) bring it down)
   let ringN = 0;
-  function play(mk, bare) { if (PP.job) PP.job.run(); playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => { fitEnd = false; return spawn(mk()); }).finally(() => { busy--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
+  // (the user, 30. 12. 2026: a car with a wheel off leans onto that corner, as in the race (v.sagQ, v.sagP); every show that works on it
+  // (levelN: a lift, a wheel, a repair, a part, the paint) begins with the car level. stay: a show that only stands a car there)
+  let levelN = 0;
+  function* level(mk) { while (cur && cur.sagK > 0) yield; return yield* mk(); }
+  function play(mk, bare, stay) { const lv = !bare && !stay; if (lv) levelN++; if (PP.job) PP.job.run(); playN++; busy++; viewTok++; autoSpin = false; if (busy === 1) hud('busy', true); if (!bare && ringN++ === 0) ringShow(true); const p = queue.then(() => { fitEnd = false; return spawn(lv ? level(mk) : mk()); }).finally(() => { busy--; if (lv) levelN--; if (!bare && --ringN === 0) ringShow(false); if (!busy) { speed = 1; hud('busy', false); } }); queue = p.catch(() => {}); return p; }
 
   /* ---------------- textures (drawn once, no image files) ---------------- */
   function canvasTex(w, h, draw, rep) {
@@ -3874,7 +3878,7 @@ const Garage3D = (function () {
   function* gridG(cv, ms) {
     const v = cv.v, st = CF.st, KM = CF.K, mesh = carMeshes(cv), inv = new THREE.Matrix4(), p = new V3(), tris = [];
     let t0 = performance.now(), x0 = 9, x1 = -9, z0 = 9, z1 = -9, top = -9, bot = 9, lid = false;
-    v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert(); const at = mesh.map(m => new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));   // (where each stands in the car, all at once: the car turns on while it is measured a slice a frame)
+    const at = atLevel(cv, () => { v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert(); return mesh.map(m => new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); });   // (where each stands in the car, all at once: the car turns on while it is measured a slice a frame)
     for (const [i, m] of mesh.entries()) { const M = at[i], P = m.geometry.attributes.position, V = new Float32Array(P.count * 3); lid = lid || lidOpen(cv);
       for (let j = 0; j < P.count; j++) { p.fromBufferAttribute(P, j).applyMatrix4(M); V[j * 3] = p.x; V[j * 3 + 1] = p.y; V[j * 3 + 2] = p.z;
         if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; if (p.y > top) top = p.y; if (p.y < bot) bot = p.y; }
@@ -5499,17 +5503,40 @@ const Garage3D = (function () {
     cv.v.tail.material = tail > 0.6 ? cv.tailOn : cv.tailOff;
     if (LT.id && cv.M && cv.M.id === LT.id) LT.v.forEach((v, i) => { if (v != null) lampOne(cv, i, v); });
   }
+  // the lean of a car with a wheel off: cv.sagK 0 (level) .. 1 (as v.sagQ, v.sagP have it), in SAG_T s from one to the other. A car new on
+  // the table leans at once; the last lean kept (cv.sagQ), so a car mended at once comes level as smoothly
+  const SAG_T = 0.45, sagTo = (cv) => cv.v.sagQ && !levelN && cv.v.grp.position.y < 0.01 ? 1 : 0;
+  const sagMoving = () => !!cur && cur.sagK !== undefined && cur.sagK !== sagTo(cur);
+  function sagStep(cv, dt) {
+    const v = cv.v, to = sagTo(cv); if (v.sagQ && cv.sagQ !== v.sagQ) { cv.sagQ = v.sagQ; cv.sagP = v.sagP; shadowDirty = 2; }
+    if (cv.sagK === undefined) { cv.sagK = to; return; } if (cv.sagK === to) return;
+    cv.sagK = to > cv.sagK ? Math.min(to, cv.sagK + dt / SAG_T) : Math.max(to, cv.sagK - dt / SAG_T); shadowDirty = 2;
+  }
+  // (what measures the car through its meshes' places while it stands there: the car level for that moment)
+  function atLevel(cv, f) { const k = cv.sagK; if (!(k > 0)) return f(); cv.sagK = 0; poseCar(cv, 0); try { return f(); } finally { cv.sagK = k; poseCar(cv, 0); cv.v.grp.updateMatrixWorld(true); } }
+  // (no dark patch on the floor where no tyre stands: that wheel's two triangles left out)
+  function contactOff(cv) {
+    const off = cv.v.wheelOff || [], k = cv.wheels.reduce((a, w, i) => a | (off[i] ? 1 << i : 0), 0); if (k === (cv.contactK || 0)) return;
+    cv.contactK = k; const I = cv.contact.geometry.index; cv.wheels.forEach((w, i) => [0, 1, 2, 0, 2, 3].forEach((c, j) => I.setX(i * 6 + j, i * 4 + (k >> i & 1 ? 0 : c)))); I.needsUpdate = true;
+  }
   // the car's pose each frame: the body's pitch, roll, bounce and shake on its springs, the wheels' spin
+  const _sq = new THREE.Quaternion();
   function poseCar(cv, dt) {
     const v = cv.v, sh = cv.shake > 0 ? cv.shake : 0;
+    if (cv.sagged) { v.bodyG.position.x = cv.sagged[0]; v.bodyG.position.z = cv.sagged[1]; v.bodyG.rotation.y = cv.sagged[2]; cv.sagged = null; }   // (its own place again: the lean below begins from it)
     v.bodyG.rotation.z = cv.pitch + (sh ? (Math.random() - 0.5) * 0.004 * sh : 0);
     v.bodyG.rotation.x = cv.roll + (sh ? (Math.random() - 0.5) * 0.006 * sh : 0);
     v.bodyG.position.y = cv.bounce + (sh ? (Math.random() - 0.5) * 0.004 * sh : 0);
+    if (cv.sagK > 0 && cv.sagQ) { const B = v.bodyG, k = smooth(0, 1, cv.sagK); cv.sagged = [B.position.x, B.position.z, B.rotation.y];
+      _sq.identity().slerp(cv.sagQ, k); B.quaternion.premultiply(_sq); B.position.applyQuaternion(_sq).addScaledVector(cv.sagP, k); }   // (as js/render.js leans it in the race)
+    contactOff(cv);
     for (const w of cv.wheels) if (w.obj) { w.obj.rotation.z = -cv.spin * (cv.M.rw / Math.max(0.2, w.r)); if (w.obj.rotation.y !== w.ry0) w.obj.rotation.y = w.ry0; }
     const hy = v.grp.position.y; cv.contact.material.opacity = 0.85 * (1 - smooth(0, 0.07, hy));   // (the tyres off the floor)
     const k = smooth(0, 0.9, hy), pl = cv.parts.motor && cv.parts.motor.userData.pool;
     if (v.blob) { v.blob.position.y = 0.012 - hy; v.blob.material.opacity = 0.9 * (1 - 0.65 * k); v.blob.scale.set(1 + 0.2 * k, 1, 1 + 0.3 * k); }   // (its shadow stays on the floor, softer and fainter the higher it is)
-    if (pl) { pl.position.y = 0.016 - hy; pl.material.color.copy(pl.userData.c0).multiplyScalar(1 - 0.55 * k); pl.scale.set(1 + 0.2 * k, 1 + 0.3 * k, 1); }   // (the electric car's light under it: on the floor too, wider and fainter)
+    if (pl) { pl.position.y = 0.016 - hy; pl.material.color.copy(pl.userData.c0).multiplyScalar(1 - 0.55 * k); pl.scale.set(1 + 0.2 * k, 1 + 0.3 * k, 1);
+      const U = pl.userData; if (cv.sagged) { U.lie = U.lie || [pl.position.x, pl.position.z, pl.quaternion.clone()]; _sq.conjugate(); pl.quaternion.copy(U.lie[2]).premultiply(_sq); pl.position.set(U.lie[0], pl.position.y, U.lie[1]).addScaledVector(cv.sagP, -smooth(0, 1, cv.sagK)).applyQuaternion(_sq); }
+      else if (U.lie) { pl.position.x = U.lie[0]; pl.position.z = U.lie[1]; pl.quaternion.copy(U.lie[2]); U.lie = null; } }   // (the electric car's light under it: on the floor too, wider and fainter)
     const gp = cv.parts.gume; if (gp) for (const it of gp.userData.items) { const w = it.o.userData.wheel; if (w && !w.own) it.o.rotation.z = -cv.spin * w.sd; }   // (the rear wheels are in the body: their lettering turns)
   }
 
@@ -6400,7 +6427,7 @@ const Garage3D = (function () {
   // new, fitWheels): the robots' look at its body kept, else (a part on the body, fitPart) measured again)
   function fitSwap(cv, nw, same) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
-    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake']) nw[k] = cv[k];
+    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake', 'sagK']) nw[k] = cv[k];
     if (same) nw.hgrid = cv.hgrid; if (nw.M === cv.M && !nw.rbox) nw.rbox = cv.rbox; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw);
     if (same) openMove(cv, nw);   // (an open door, boot lid or bonnet stays open on the car built anew: the user 19. 12.)
     freeCar(cv);
@@ -6441,7 +6468,7 @@ const Garage3D = (function () {
   // hidden then); unstageCar: all of it drawn again (for fitSwap))
   function stageCar(cv, nw) {
     nw.root.position.copy(cv.root.position); nw.root.quaternion.copy(cv.root.quaternion); nw.v.grp.position.y = cv.v.grp.position.y;
-    for (const k of ['spin', 'pitch', 'bounce', 'roll']) nw[k] = cv[k];
+    for (const k of ['spin', 'pitch', 'bounce', 'roll', 'sagK']) nw[k] = cv[k];
     const keep = new Set(), wh = new Set(), hid = nw.staged = [];
     for (const w of nw.wheels) if (w.obj) { wh.add(w.obj); for (let q = w.obj; q && q !== tt; q = q.parent) keep.add(q); }
     const walk = (p) => { for (const c of p.children) { if (keep.has(c) && !wh.has(c)) walk(c); else if (c.visible) { c.visible = false; hid.push(c); } } };
@@ -9285,7 +9312,7 @@ const Garage3D = (function () {
     nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; });
     for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false;
     if (!cv.spec.num) { nw.v.dec.visible = false; nw.v.bodyG.traverse(o => { if (o.isMesh && o.material === nw.v.dec.material) o.visible = false; }); }
-    for (const k of ['pitch', 'roll', 'bounce', 'shake', 'spin']) Object.defineProperty(nw, k, { get: () => cv[k], set() {} });
+    for (const k of ['pitch', 'roll', 'bounce', 'shake', 'spin', 'sagK', 'sagQ', 'sagP']) Object.defineProperty(nw, k, { get: () => cv[k], set() {} });
     const parts = Object.values(cv.parts);
     cv.v.bodyG.traverse(o => { if (o.isMesh && o.visible && !parts.some(q => isIn(o, q))) { o.visible = false; PV.hid.push(o); } });
     cv.root.add(nw.root); nw.root.position.set(0, 0, 0); PV.cv = cv; PV.nw = nw; PV.color = color; shadowDirty = 2;
@@ -9491,7 +9518,7 @@ const Garage3D = (function () {
   // (blank: the canvas made anew and so empty until the next frame is drawn: that one is never left out, frame())
   const ADR = { blank: false, pr: 1, k: 1, kind: '', n: 0, g: [], want: 1, a0: 0, off: false, mk: 1, mg: [], ml: 1, drew: false, wk: 0, LIM: 0.022, MIN: 0.75, STEP: 0.05, N: 12 };
   // (busy: between two shows of one purchase too, the level stays; what `calm` waits for)
-  const picMoves = () => busy > 0 || moving() || !!REST.tw || FADE.k > 0 || SHIFT.dn !== SHIFT.dw || winMoving() || drwMoving() || Object.values(OPN.P).some(Q => Q.k !== Q.to);
+  const picMoves = () => busy > 0 || sagMoving() || moving() || !!REST.tw || FADE.k > 0 || SHIFT.dn !== SHIFT.dw || winMoving() || drwMoving() || Object.values(OPN.P).some(Q => Q.k !== Q.to);
   const round2 = (v) => Math.round(v * 100) / 100;
   // (the usual gap: a hiccup, a shader or a picture made in that frame, counted as no more than two usual frames)
   function adrMean(g) { const m = g.slice().sort((a, b) => a - b)[(g.length - 1) >> 1]; let s = 0; for (const v of g) s += Math.min(v, 2 * m); return s / g.length; }
@@ -9558,7 +9585,7 @@ const Garage3D = (function () {
     const rate = showRate(), ns = speed > 3 ? Math.ceil(speed / 3) : 1, dts = dt * rate / ns; showT += dt * rate;   // (more shows waiting: this one hurries; PRESKOČI: in steps no longer than a tap's)
     for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
-    for (const cv of liveCars()) poseCar(cv, dt);
+    if (cur) sagStep(cur, dt * rate); for (const cv of liveCars()) poseCar(cv, dt);
     openStep(dt); wheelsOut(dt); winStep(dt); pvStep(dt);
     for (let k = 0; k < ns; k++) { stepFixtures(dt / ns, dts); svcFx(dt / ns, dts); }
     engFrame(dt);
@@ -9885,7 +9912,7 @@ const Garage3D = (function () {
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
     // the screens' and buttons' car pictures (readPixels, each a stall) wait till the cars settle)
     get swapping() { return swapQ.length > 0 || performance.now() - swapT < 400; }, get tapAgo() { return performance.now() - swapT; },
-    reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
+    reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }, false, true); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get turning() { return touching(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
     get idle() { return !WK.jobs.length && this.calm; },   // (nothing moving but the dust: the page draws less often)
