@@ -49,14 +49,16 @@
   // a broadleaf's crown: a dark core of boughs (L: [angle, how far out, height, radius, its height by its radius], aPuff, 20 faces each) under
   // n sprays of leaves lying over them (two triangles each, every one its own tilt, size and tone), so the outline is broken into twigs and
   // light and shade lie between them; lit from above, the lower ones darker. All in the tree's own height
-  function spaKrosnja(b, L, n, w, col, R) {
+  // (few: NIZKA, fewer sprays: closer to the core's tone and lying flatter on it, else each shows as a bright plate from near)
+  function spaKrosnja(b, L, n, w, col, R, few) {
+    const nag = few ? 0.35 : 0.7;
     const lo = Math.min(...L.map(l => l[2] - l[3] * l[4])), hi = Math.max(...L.map(l => l[2] + l[3] * l[4])), sum = L.reduce((a, l) => a + l[3] * l[3], 0);
-    for (const [a, o, y, r, sy] of L) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * 0.86, sy, col, R, 0.3, 0.42, 0.9);
+    for (const [a, o, y, r, sy] of L) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * (few ? 0.93 : 0.86), sy, col, R, 0.3, few ? 0.52 : 0.42, few ? 1 : 0.9);
     for (const [a, o, y, r, sy] of L) for (let k = 0, m = Math.round(n * r * r / sum), f = R(); k < m; k++) {
       const v = 1 - 2 * (k + 0.5) / m, u = Math.sqrt(1 - v * v), q = (k * 0.618 + f) * Math.PI * 2, D = [Math.cos(q) * u, v, Math.sin(q) * u], C = [0.01 + Math.cos(a) * o + D[0] * r, y + v * r * sy, 0.01 + Math.sin(a) * o + D[2] * r];
       // (its own axes: E along the bough's skin, turned at random, F across it, tipped outward)
-      const g = R() * Math.PI * 2, T = [-Math.sin(q), 0, Math.cos(q)], U = [-D[0] * v, u, -D[2] * v], E = [0, 1, 2].map(e => T[e] * Math.cos(g) + U[e] * Math.sin(g) + D[e] * (R() - 0.5) * 0.7), F = [0, 1, 2].map(e => U[e] * Math.cos(g) - T[e] * Math.sin(g) + D[e] * (R() - 0.5) * 0.7), z = w * (0.75 + 0.55 * R());
-      const h = (C[1] - lo) / (hi - lo), ton = (0.62 + 0.5 * h) * (0.8 + 0.4 * R()), nl = Math.hypot(D[0], v + 0.5, D[2]), N = [D[0] / nl, (v + 0.5) / nl, D[2] / nl];
+      const g = R() * Math.PI * 2, T = [-Math.sin(q), 0, Math.cos(q)], U = [-D[0] * v, u, -D[2] * v], E = [0, 1, 2].map(e => T[e] * Math.cos(g) + U[e] * Math.sin(g) + D[e] * (R() - 0.5) * nag), F = [0, 1, 2].map(e => U[e] * Math.cos(g) - T[e] * Math.sin(g) + D[e] * (R() - 0.5) * nag), z = w * (0.75 + 0.55 * R());
+      const h = (C[1] - lo) / (hi - lo), ton = (few ? 0.56 + 0.42 * h : 0.62 + 0.5 * h) * (few ? 0.88 + 0.24 * R() : 0.8 + 0.4 * R()), nl = Math.hypot(D[0], v + 0.5, D[2]), N = [D[0] / nl, (v + 0.5) / nl, D[2] / nl];
       const P = [[1.25, 0.05], [0.1, 0.75], [-1.05, -0.1], [-0.05, -0.7]].map(([e, f2], m2) => { const t = ton * (m2 & 1 ? 0.9 : 1.1); return b.v(C[0] + (E[0] * e + F[0] * f2) * z, C[1] + (E[1] * e + F[1] * f2) * z, C[2] + (E[2] * e + F[2] * f2) * z, N[0], N[1], N[2], [col[0] * t * (1 + 0.1 * h), col[1] * t, col[2] * t]); });
       const inn = [C[0] - D[0], C[1] - D[1], C[2] - D[2]]; b.t(P[0], P[1], P[2], inn); b.t(P[0], P[2], P[3], inn);
     }
@@ -75,10 +77,10 @@
     } else if (kind === 1) {   // (10 faces)
       aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1);
     } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk, a broad crown of four boughs
-      aTrunk(b, 0, -0.02, 0, 0.04, 0.6, 4, [0.42, 0.4, 0.36]); spaKrosnja(b, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 22 : 56, few ? 0.09 : 0.071, [0.255, 0.4, 0.13], R);
+      aTrunk(b, 0, -0.02, 0, 0.04, 0.6, 4, [0.42, 0.4, 0.36]); spaKrosnja(b, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 40 : 56, few ? 0.078 : 0.071, [0.255, 0.4, 0.13], R, few);
     } else {
       for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.025, 0.022], [0.07, 0.17, 0.9, 0.022, 0.0205], [0.24, 0.025, 0.22, 0.021, 0.021], [0.265, 0.13, 0.94, 0.0205, 0.019], [0.395, 0.02, 0.26, 0.0195, 0.0195], [0.415, 0.225, 0.9, 0.019, 0.016]]) aTrunk(b, 0, y, 0, a, h, 3, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
-      spaKrosnja(b, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 22 : 48, few ? 0.066 : 0.05, [0.385, 0.565, 0.21], R);
+      spaKrosnja(b, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 38 : 48, few ? 0.053 : 0.05, [0.385, 0.565, 0.21], R, few);
     }
     return b.geometry();
   }
