@@ -1161,6 +1161,87 @@
     }));
   }
 
+  /* Fewer draw calls from SREDNJA up (»Videz, 18. krog«; NIZKA has js/telefon-spoj.js), the picture kept. The still meshes of one look (material, name,
+     order, shadow) are joined, on VISOKA with the small instanced things laid out as plain points among them, and cut again into fewer, compact pieces,
+     their triangles in order by squares of 24 m; of each piece js/perf-mesta.js draws only the stretch in the view. Nothing is left out. As on Pembrey
+     (js/world-pembrey.js, peZdruzi). Called by js/perf-mesta.js once the world is whole */
+  const SP_KOS = [16000, 24000], SP_ID = new THREE.Matrix4(), SP_P0 = THREE.Object3D.prototype;   // (points to a piece: without a shadow, with one (that one is drawn twice))
+  // materials with no picture that look alike: one of them does for all
+  const spEnak = (t) => (!t.isMeshLambertMaterial || t.map || t.transparent || t.alphaMap || t.emissiveMap || t.clippingPlanes ? t.uuid :
+    [t.color.getHex(), t.emissive.getHex(), t.emissiveIntensity, t.side, t.shadowSide, t.vertexColors, t.opacity, t.alphaTest, t.polygonOffset, t.polygonOffsetFactor, t.polygonOffsetUnits, t.flatShading, t.depthWrite, t.depthTest, t.fog, t.visible, t.customProgramCacheKey(), JSON.stringify(Object.keys(t.userData).sort())].join());
+  // an instanced mesh as plain points in the world: the same places, normals and colours
+  function spRazpri(m) {
+    const g = m.geometry, A = g.attributes, I = g.index, nv = A.position.count, n = m.count, ni = I ? I.count : nv, P = new Float32Array(n * ni * 3), N = new Float32Array(n * ni * 3), C = new Float32Array(n * ni * 3), M = new THREE.Matrix4(), K = new THREE.Matrix3(), v = new THREE.Vector3(), c = m.instanceColor && m.instanceColor.array;
+    for (let k = 0, o = 0; k < n; k++) { m.getMatrixAt(k, M); M.premultiply(m.matrix); K.getNormalMatrix(M); const r = M.determinant() < 0;
+      for (let q = 0; q < ni; q++, o += 3) { const j = r ? q - q % 3 + 2 - q % 3 : q, i = I ? I.getX(j) : j; v.fromBufferAttribute(A.position, i).applyMatrix4(M).toArray(P, o); v.fromBufferAttribute(A.normal, i).applyMatrix3(K).normalize().toArray(N, o);
+        for (let e = 0; e < 3; e++) C[o + e] = A.color.array[i * A.color.itemSize + e] * (c ? c[k * 3 + e] : 1); } }
+    const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(P, 3)); h.setAttribute('normal', new THREE.BufferAttribute(N, 3)); h.setAttribute('color', new THREE.BufferAttribute(C, 3)); return h;
+  }
+  function spZdruzi(w, tier) {
+    const lo = new Set(), L = new Map(), cull = new Map(), noter = (v, d) => { if (!v || typeof v !== 'object' || d > 3) return; if (v.isObject3D) { if (v !== w.root) lo.add(v); return; } if (ArrayBuffer.isView(v) || v.isBufferGeometry || v.isMaterial || v.isTexture) return;
+      for (const e of Array.isArray(v) ? v.slice(0, 400) : Object.values(v)) noter(e, d + 1); };
+    for (const k in w) if (k !== 'root' && k !== 'cull') noter(w[k], 0);   // (what the world hands out by itself stays its own)
+    for (const c of w.cull || []) cull.set(c.m, c);
+    const st = (p) => { for (; p && p !== w.root; p = p.parent) if (lo.has(p) || !p.visible || p.type !== 'Group' || p.name || Object.keys(p.userData).length || !p.matrix.equals(SP_ID)) return false; return p === w.root; };
+    const moj = (m) => m.isMesh && !m.isSkinnedMesh && !m.children.length && m.visible && m.frustumCulled && !lo.has(m) && !m.matrixAutoUpdate && !Array.isArray(m.material) && !m.material.wireframe && !m.customDepthMaterial && m.onBeforeRender === SP_P0.onBeforeRender && m.onAfterRender === SP_P0.onAfterRender;
+    if (tier > 1) { const V = []; w.root.traverse((m) => { const A = m.isInstancedMesh && m.geometry.attributes; if (!A || !moj(m) || m.castShadow || !st(m.parent) || Object.keys(A).sort().join() !== 'color,normal,position' || m.material.map || !m.material.isMeshLambertMaterial || !/function\s*\(/.test(m.material.customProgramCacheKey().split('|').pop()) || Object.keys(m.userData).some(k => !/^(vb|th|tb|vbw|ov)$/.test(k))) return; V.push(m); });
+      const S = new Set((w.shadowLo || []).flat());
+      for (const m of V) { if (S.has(m)) continue; const q = new THREE.Mesh(spRazpri(m), m.material); q.receiveShadow = m.receiveShadow; q.renderOrder = m.renderOrder; q.layers.mask = m.layers.mask; q.name = m.name; q.matrixAutoUpdate = false; m.parent.add(q); m.parent.remove(m); if (cull.has(m)) { cull.delete(m); w.cull = w.cull.filter(c => c.m !== m); } } }
+    w.root.traverse((m) => {
+      const t = m.material, g = m.geometry; if (!m.isMesh || m.isInstancedMesh || !moj(m) || cull.has(m) || !m.matrix.equals(SP_ID)) return;
+      if (Object.keys(m.userData).some(k => k !== 'rob' && k !== 'lj') || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return;
+      const p = st(m.parent) ? w.root : m.parent, A = g.attributes; if (Object.values(A).some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute)) return;
+      const k = [p.uuid, spEnak(t), m.name, m.castShadow, m.receiveShadow, m.renderOrder, m.layers.mask, !!m.userData.rob, !!m.userData.lj, Object.keys(A).filter(n => n !== 'aPr' && n !== 'aVz').sort().map(n => n + A[n].itemSize + A[n].normalized + A[n].array.constructor.name + !!A[n].noSeason)].join('|');
+      if (!L.has(k)) L.set(k, []); L.get(k).push(m);
+    });
+    let iz = 0, v = 0;
+    for (const M of L.values()) {
+      if (M.length < 2) continue;
+      const m0 = M[0], g = new THREE.BufferGeometry(), nv = M.reduce((n, m) => n + m.geometry.attributes.position.count, 0), names = new Map(), ix = M.some(m => m.geometry.index);
+      for (const m of M) for (const n in m.geometry.attributes) if (!names.has(n)) names.set(n, m.geometry.attributes[n]);
+      for (const [n, a0] of names) { const B = new a0.array.constructor(nv * a0.itemSize); let o = 0;   // (aPr, aVz, the worn edge's and the dust's: nought where a mesh has none, as the shader reads it)
+        for (const m of M) { const a = m.geometry.attributes[n], c = m.geometry.attributes.position.count * a0.itemSize; if (a) B.set(a.array.subarray(0, c), o); o += c; }
+        const b = new THREE.BufferAttribute(B, a0.itemSize, a0.normalized); if (a0.noSeason) b.noSeason = true; g.setAttribute(n, b); }
+      if (ix) { const C = (m) => (m.geometry.index || m.geometry.attributes.position).count, U = new Uint32Array(M.reduce((n, m) => n + C(m), 0)); let o = 0, b = 0;
+        for (const m of M) { const I = m.geometry.index; for (let i = 0, n = C(m); i < n; i++) U[o++] = (I ? I.array[i] : i) + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(U, 1)); }
+      // the pieces go into the group's own first meshes: their places in the scene, by which the see-through ones are drawn one over another, stay
+      const G = spKosi(g, M.length, SP_KOS[m0.castShadow ? 1 : 0]); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; M[i].material = m0.material; });
+      for (const m of M.slice(G.length)) { m.parent.remove(m); m.geometry.dispose(); }
+      if (w.cullFog && w.cullFog.includes(m0)) w.cullFog = w.cullFog.filter(m => m.parent);
+      iz += M.length; v += G.length;
+    }
+    return { iz, v };
+  }
+  // a geometry cut into at most mx pieces of about kos points, each a compact place, its triangles in order by squares of 24 m halved again and again across the longer side
+  // (without an index: things made one after another; triangles that touch stay together and in their order, for a patch lies on another by the order they are drawn in)
+  function spKosi(g, mx, kos) {
+    const p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I ? I.length : g.attributes.position.count) / 3 | 0, Q = new Map();
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const daj = (t, x, z) => { const a = Math.floor(x / 24), b = Math.floor(z / 24), k = a + ',' + b; let q = Q.get(k); if (!q) Q.set(k, q = { x: a * 24, z: b * 24, T: [] }); q.T.push(t); };
+    const konec = (t) => { for (let i = od; i < t; i++) daj(i, (x0 + x1) / 2, (z0 + z1) / 2); od = t; };
+    for (let t = 0; t < n; t++) { const a = (I ? I[t * 3] : t * 3) * 3, b = (I ? I[t * 3 + 1] : t * 3 + 1) * 3, c = (I ? I[t * 3 + 2] : t * 3 + 2) * 3;
+      if (I) { daj(t, (p[a] + p[b] + p[c]) / 3, (p[a + 2] + p[b + 2] + p[c + 2]) / 3); continue; }
+      const a0 = Math.min(p[a], p[b], p[c]), a1 = Math.max(p[a], p[b], p[c]), b0 = Math.min(p[a + 2], p[b + 2], p[c + 2]), b1 = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3 || x1 - x0 > 60 || z1 - z0 > 60)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }   // (60 m: a strip along the whole lap is no one thing)
+      x0 = Math.min(x0, a0); x1 = Math.max(x1, a1); z0 = Math.min(z0, b0); z1 = Math.max(z1, b1); }
+    if (!I) konec(n);
+    const deli = (L, m) => { if (L.length < 2) return m > 1 ? [L] : L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, s = 0, u = 0, i = 0; for (const q of L) { a0 = Math.min(a0, q.x); a1 = Math.max(a1, q.x); b0 = Math.min(b0, q.z); b1 = Math.max(b1, q.z); s += q.T.length; }
+      if (a1 - a0 >= b1 - b0) L.sort((q, r) => q.x - r.x || q.z - r.z); else L.sort((q, r) => q.z - r.z || q.x - r.x);
+      const h = m >> 1, f = m > 1 ? h / m : 0.5; while (i < L.length - 1 && (i === 0 || u < s * f)) u += L[i++].T.length;
+      return m > 1 ? [...(h > 1 ? deli(L.slice(0, i), h) : [L.slice(0, i)]), ...(m - h > 1 ? deli(L.slice(i), m - h) : [L.slice(i)])] : [...deli(L.slice(0, i), 1), ...deli(L.slice(i), 1)]; };
+    const m = Math.min(mx, Math.max(1, Math.round(n * 3 / kos))), S = m > 1 ? deli([...Q.values()], m) : [[...Q.values()]], R = new Int32Array(g.attributes.position.count);
+    return S.filter(L => L.length).map((L) => {
+      const T = deli(L, 1).flatMap(q => q.T), V = [], J = new Uint32Array(T.length * 3), h = new THREE.BufferGeometry(); R.fill(-1);
+      for (let t = 0; t < T.length; t++) for (let k = 0; k < 3; k++) { const a = I ? I[T[t] * 3 + k] : T[t] * 3 + k; if (R[a] < 0) { R[a] = V.length; V.push(a); } J[t * 3 + k] = R[a]; }
+      for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, B = new a.array.constructor(V.length * s); for (let i = 0; i < V.length; i++) for (let k = 0; k < s; k++) B[i * s + k] = a.array[V[i] * s + k];
+        const b = new THREE.BufferAttribute(B, s, a.normalized); if (a.noSeason) b.noSeason = true; h.setAttribute(n, b); }
+      if (I) h.setIndex(new THREE.BufferAttribute(V.length > 65535 ? J : new Uint16Array(J), 1)); h.computeBoundingSphere(); h.computeBoundingBox(); return h;
+    });
+  }
+  function spLahko(w, track, opts, scene) {   // (NIZKA as before)
+    if (!(opts.tier > 0)) return World.perfMesta.mark(w, track, opts, scene);
+    return API.ownRnd(() => { const r = spZdruzi(w, opts.tier), q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, meshes: q.meshes, tris: q.tris }; });
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true, railProfil: true, barTone: (c, i, side, k) => { if (k) return c; const v = 0.8 + 0.1 * API.NR.n3(i * 0.21, side * 40 + 300); return c.map(q => [q[0] * v, q[1] * v, q[2] * v * 0.99]); },   // (the steel barrier as the W beam it is, galvanised steel dulled by the weather, not a smooth pale band)
       pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
@@ -1185,6 +1266,7 @@
   });
   World.keep('NR', 'sepang');   // (its grids kept between its builds; World.build frees the others')
   World.ext.sepang = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {
+    if (World.perfMesta) World.perfMesta.BY.sepang = spLahko;
     const v = spMokro; spMokro = null;
     const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod); const pesek = [];
     (out && out.root || scene).traverse(m => {
