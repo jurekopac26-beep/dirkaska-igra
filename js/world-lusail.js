@@ -406,11 +406,12 @@
   function luKlub({ scen, exclPush, CR }, st) {
     const T = API.T, W = [0.93, 0.92, 0.89], DECK = [0.7, 0.62, 0.51], GL = [0.62, 0.74, 0.8], UND = [0.6, 0.58, 0.54], ST = [0.74, 0.73, 0.7];
     const over = Object.prototype.hasOwnProperty.call(scen, 'get') ? Object.getPrototypeOf(scen) : scen;   // (the shared builder's scen drops what stands over a garage; the terrace belongs there)
-    const pos = (q, o) => { const i = T.idx(T.startS + q), a = T.br[i] + 18 + o; return { x: T.px[i] + T.nx[i] * a, z: T.pz[i] + T.nz[i] * a, y: T.hy[i], r: Math.atan2(T.tz[i], T.tx[i]) }; };
+    const pos = (q, o) => { const i = T.idx(T.startS + q), a = T.br[i] + 18 + o, e = T.startS + q - i * T.ds; return { x: T.px[i] + T.tx[i] * e + T.nx[i] * a, z: T.pz[i] + T.tz[i] * e + T.nz[i] * a, y: T.hy[i], r: Math.atan2(T.tz[i], T.tx[i]) }; };   // (e: on from the track's sample, one every 2 m, so the ends meet)
     const B = (q, o, y, l, h, w, c, top) => { const p = pos(q, o); box(over.get(p.x, p.z), p.x, p.y + y, p.z, l, h, w, p.r, c, top || c); };
     for (let q = 65; q < 100; q += 10) {
       B(q, 4, 8.2, 10.02, 1.46, 9.2, W, DECK);                                                     // the deck, over the roof's own fittings (the air units reach 9.62)
       B(q, -0.5, 9.6, 9.9, 0.95, 0.06, GL); B(q, -0.5, 10.55, 10.02, 0.08, 0.14, W);               // the balustrade and its rail
+      B(q, 8.57, 9.6, 9.9, 0.95, 0.06, GL); B(q, 8.57, 10.55, 10.02, 0.08, 0.14, W);               // the same along the back, over the garages' roof
       B(q, 5.6, 12.6, 10.02, 0.28, 6, UND, W);                                                     // the shade roof
       for (const e of [-3.3, 3.3]) { B(q + e, 3, 9.6, 0.16, 3, 0.16, W); B(q + e, 1, 9.6, 1.5, 0.75, 1.5, DECK, W); }   // its posts; tables before it
     }
@@ -423,8 +424,9 @@
       g.quadO(P(a, 3.05, ya - 0.3), P(b, 3.05, yb - 0.3), P(b, 3.05, yb + 1.05), P(a, 3.05, ya + 1.05), W, P(m, 1, ya)); g.quadO(P(a, 3, ya - 0.3), P(b, 3, yb - 0.3), P(b, 3, yb + 1.05), P(a, 3, ya + 1.05), W, P(m, 5, ya));
     }
     // the landing from the last step to the deck, its two parapets (the inner one closes the stairs' open end too), and the glass on the deck's end beside it
-    B(100.7, 4.75, 9.38, 1.46, 0.25, 1.3, ST); B(101.85, 4.13, 9.3, 3.9, 1.35, 0.06, W); B(100.6, 5.38, 9.3, 1.6, 1.35, 0.06, W);
+    B(100.7, 4.755, 9.38, 1.46, 0.25, 1.2, ST); B(101.85, 4.13, 9.3, 3.9, 1.35, 0.06, W); B(100.6, 5.38, 9.3, 1.6, 1.35, 0.06, W);
     for (const [o, w] of [[1.8, 4.6], [7, 3.2]]) { B(99.97, o, 9.6, 0.06, 0.95, w, GL); B(99.97, o, 10.55, 0.14, 0.08, w, W); }
+    B(60.03, 4, 9.6, 0.06, 0.95, 9.1, GL); B(60.03, 4, 10.55, 0.14, 0.08, 9.2, W);   // and across the deck's far end
     exclPush(c.x, c.z, 5); CR.avoid(c.x, c.z, 5); st.buildings++;
   }
 
