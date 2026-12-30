@@ -73,11 +73,12 @@ try {
     o1.mode === 'vet' && o1.money === vm1 && vm1 > 248500 && o2.mode === 'vet' && o2.money === 5000 && c3b.money === 27500 && c3b.cars.join() === 'levs,kaze', JSON.stringify({ o1: [o1.mode, o1.money, vm1], o2: [o2.mode, o2.money], c3b: c3b.money }));
   T.check('no page errors in the garage', !errors.length, errors.slice(0, 5).join(' | '));
 
-  // 5. the game: the career's coins and cars; the LEV S's engine at level 1; the KAZE's aero level 2 bought there
+  // 5. the game (the career's car screen, champ-car: a Single race has its own cars, free):
+  // the career's coins and cars; the LEV S's engine at level 1; the KAZE's aero level 2 bought there
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
   await page.waitForTimeout(500);
-  const lv = (id, part) => page.evaluate(([id, part]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); const b = document.querySelector('#upg-list .upg-seg[data-upg="' + part + '"] button.sel'); return b ? +b.dataset.lv : -1; }, [id, part]);
+  const lv = (id, part) => page.evaluate(([id, part]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('champ-car'); g.onAction('to-upg'); const b = document.querySelector('#upg-list .upg-seg[data-upg="' + part + '"] button.sel'); return b ? +b.dataset.lv : -1; }, [id, part]);
   const m0 = await page.evaluate(() => ({ career: __game.career.money }));
   const pm = await lv('levs', 'motor');
   await lv('kaze', 'aero');

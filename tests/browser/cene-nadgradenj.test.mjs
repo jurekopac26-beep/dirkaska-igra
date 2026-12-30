@@ -42,12 +42,12 @@ try {
   T.check('the garage (the career\'s profile): every level of the four upgrades has its cheapest parts, dearer level by level; all four at the top level 14.470 on the LEV S, 30.100 on the TITAN, 43.360 on the ŠKORPIJON H',
     gars.mode === 'game' && CARS.every(id => PARTS.every(k => { const q = gars[id][k]; return q[1] > 0 && q[2] > q[1] && q[3] > q[2] && Number.isFinite(q[3]); })) && CARS.map(sum3).join() === '14470,30100,43360', JSON.stringify(gars));
 
-  // 2. the game: the upgrade screen of three cars, each level from stock
+  // 2. the game: the upgrade screen of three cars, each level from stock (the career's car screen, champ-car: a Single race's upgrades are free)
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 });
   await page.waitForTimeout(500);
   const num = (s) => +String(s).replace(/\D/g, '');
-  const screen = (id) => page.evaluate(([id, PARTS]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); const o = { name: document.getElementById('upg-car').textContent };
+  const screen = (id) => page.evaluate(([id, PARTS]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('champ-car'); g.onAction('to-upg'); const o = { name: document.getElementById('upg-car').textContent };
     for (const k of PARTS) o[k] = [...document.querySelectorAll('#upg-list .upg-seg[data-upg="' + k + '"] button')].map(b => { const p = b.querySelector('.pr'); return p ? p.textContent : ''; });
     g.onAction('upg-done'); return o; }, [id, PARTS]);
   for (const id of CARS) { const s = await screen(id);
@@ -55,7 +55,7 @@ try {
       PARTS.every(k => s[k].length === 4 && s[k][0] === '' && [1, 2, 3].every(n => num(s[k][n]) === gars[id][k][n])), JSON.stringify({ s, gar: gars[id] })); }
 
   // 3. a level bought in the game: the garage's price taken, the next levels cheaper by it (never paid twice)
-  await page.evaluate(() => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); g.onAction('to-upg'); document.querySelector('#upg-list .upg-seg[data-upg="motor"] button[data-lv="1"]').click(); });
+  await page.evaluate(() => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); g.onAction('champ-car'); g.onAction('to-upg'); document.querySelector('#upg-list .upg-seg[data-upg="motor"] button[data-lv="1"]').click(); });
   await page.waitForTimeout(150);
   const b = await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); return { money: c.money, lv: c.upg.levs.motor, pr: [...document.querySelectorAll('#upg-list .upg-seg[data-upg="motor"] button')].map(b => { const p = b.querySelector('.pr'); return p ? p.textContent : ''; }) }; });
   T.check('the LEV S\'s engine level 1 bought in the game: the garage\'s price taken, levels 2 and 3 cheaper by it',
@@ -101,7 +101,7 @@ try {
   // 6. a level once bought, its parts taken off in the garage, back in the game: free (d14-cene-ponovno, A, 25. 12. 2026); another car: the full price
   await career({ levs: L0, titan: L0 }, { levs: { deli: {}, have: {} } });
   const game = async () => { await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 }); await page.waitForTimeout(500); };
-  const pick = (id, n) => page.evaluate(([id, n]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); if (n) document.querySelector('#upg-list .upg-seg[data-upg="motor"] button[data-lv="' + n + '"]').click();
+  const pick = (id, n) => page.evaluate(([id, n]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('champ-car'); g.onAction('to-upg'); if (n) document.querySelector('#upg-list .upg-seg[data-upg="motor"] button[data-lv="' + n + '"]').click();
     const c = JSON.parse(localStorage.getItem('tdgp-career')), o = { money: c.money, lv: c.upg[id].motor, k: c.garage.cars[id] || null, toast: (document.getElementById('toast') || {}).textContent, pr: [...document.querySelectorAll('#upg-list .upg-seg[data-upg="motor"] button')].map(b => { const p = b.querySelector('.pr'); return p ? p.textContent : ''; }) }; g.onAction('upg-done'); return o; }, [id, n]);
   await game(); const r1 = await pick('levs', 2);
   await garage(); const r2 = await page.evaluate(() => { const g = __garage, idle = () => { for (let i = 0; i < 900 && g.G.busy; i++) g.G.frame(1 / 30, true); }, c = () => g.S.cars.levs, on = Object.entries(c().parts); g.pickCar('levs'); idle();

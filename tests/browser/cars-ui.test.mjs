@@ -208,7 +208,7 @@ try {
       g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the career gave the LEV S: back to the TIGER GT)
       const chipsOf = () => [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent), prosti = chipsOf();   // (Single race: every car free, no price)
       g.onAction('champ-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the championship's Izberi avto: the cars to buy)
-      const chips = chipsOf(); g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car');
+      const chips = chipsOf(); g.onAction('to-title'); g.onAction('champ-car'); await window.__settled('car');
       const price = (id) => { g.S.car = Core.MODELS.findIndex(m => m.id === id); g.career.cars.push(id); g.career.upg[id] = { motor: 0, gume: 0, zavore: 0, aero: 0 }; g.onAction('to-upg');
         const t = [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent); g.onAction('upg-done'); return t; };
       return { chips, prosti, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };

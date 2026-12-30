@@ -130,7 +130,7 @@ try {
     const g = window.__game, r = g.race, P = r.player, Tr = r.track, o = r.cars.find(c => c !== P && c.fl && !c.finished && !c.inPit && !(c.wreck && c.wreck.dnf)), lap = r.order[0].lap;
     const put = (c, s) => { const i = Tr.idx(s); c.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) c.y = c.py = Tr.hy[i]; c.roadY = c.y;
       c.q = Tr.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.lap = lap; c.dist = lap * Tr.len + c.q.s; c.speed = c.vx = c.vz = 0; };
-    r.laps = lap + 6; r.fl.sc = null; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
+    g.autoDrive = false; r.laps = lap + 6; r.fl.sc = null; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
     r._redOut([r.order[0]]);
     const out = { frames: 0, stood: 0, labels: [] };
     const f = () => { out.frames++; const l = document.getElementById('h-pit').children[1].textContent; if (P.fl.rh && P.fl.rT == null && P.speed < 0.6 && !P.inPit) out.stood++;
