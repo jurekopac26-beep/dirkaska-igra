@@ -78,10 +78,10 @@ try {
   // forgotten first: the page ran by itself at the cars tapped above, on whatever this computer is)
   const still = () => page.evaluate(async () => { __garage.hold = true; let n = 0; for (; n < 400 && !(Garage3D.calm && !Garage3D.busy); n++) { Garage3D.frame(0.016); for (let i = 0; i < 20; i++) await null; } Garage3D.frame(0.016); return n; });
   await still(); await page.evaluate(() => { Garage3D._dbg.adr.mk = 1; });
-  const move = (away, base) => page.evaluate(([away, base]) => { __garage.hold = true; const G = Garage3D, A = G._dbg.adr, gl = document.getElementById('g-gl'), ks = [], want = A.want; let n = 0, wm = 1e9;
-    const R = G._dbg.rest; window.__goal = window.__goal || Object.assign({}, R.goal); G.look(away ? {} : { rect: __goal.rect, rects: __goal.rects, tla: __goal.tla }, 0.8);
+  const move = (away, base, sec = 0.8) => page.evaluate(([away, base, sec]) => { __garage.hold = true; const G = Garage3D, A = G._dbg.adr, gl = document.getElementById('g-gl'), ks = [], want = A.want; let n = 0, wm = 1e9;
+    const R = G._dbg.rest; window.__goal = window.__goal || Object.assign({}, R.goal); G.look(away ? {} : { rect: __goal.rect, rects: __goal.rects, tla: __goal.tla }, sec);
     for (; n < 400; n++) { G.frame(Math.max(1 / 60, base * A.k * A.k)); if (!G.moving) break; if (ks[ks.length - 1] !== A.k) ks.push(A.k); wm = Math.min(wm, gl.width); }
-    return { n, ks, wm, k: A.k, w: gl.width, turn: A.want === want }; }, [away, base]);
+    return { n, ks, wm, k: A.k, w: gl.width, turn: A.want === want }; }, [away, base, sec]);
   const down = (ks) => ks.every((k, i) => !i || k < ks[i - 1]), last = (a) => a[a.length - 1];
   const m0 = await move(true, 0), m1 = await move(false, 0);
   T.check('the camera moves, a device that keeps up: the resolution untouched', [m0, m1].every(m => m.n > 30 && m.n < 70 && String(m.ks) === '1' && m.k === 1 && m.w === w0), JSON.stringify([m0, m1]));
@@ -90,8 +90,8 @@ try {
   T.check('the move over: the full resolution in that very frame', m2.n < 70 && m2.k === 1 && m2.w === w0, JSON.stringify(m2));
   const m3 = await move(false, 0.035);
   T.check('the next move from where the last one ended, at most a step above, and the turn keeps its own', m3.ks[0] < 1 && m3.ks[0] <= last(m2.ks) + 0.0501 && down(m3.ks) && m3.k === 1 && m3.w === w0 && m2.turn && m3.turn, JSON.stringify(m3));
-  // (the move that used to go to the part chosen: a click no longer moves the camera, so the test makes it, and sets the camera back at once)
-  await move(true, 0.035); await page.evaluate(() => { Garage3D.look({ rect: __goal.rect, rects: __goal.rects, tla: __goal.tla }, 0); });
+  // (the move that used to go to the part chosen: a click no longer moves the camera, so the test makes it, short as that one was, and sets the camera back at once)
+  await move(true, 0.035, 0.5); await page.evaluate(() => { Garage3D.look({ rect: __goal.rect, rects: __goal.rects, tla: __goal.tla }, 0); });
   // (a part bought: the show's beginning as it is, the rest run quickly)
   const show = await page.evaluate(async (base) => { const g = __garage, G = Garage3D, A = G._dbg.adr, K = GarageKlik, gl = document.getElementById('g-gl'), ks = [], rest = async () => { for (let i = 0; i < 20; i++) await null; }; g.hold = true; for (const k in g.S.cars) g.S.cars[k].own = k === g.S.car; g.S.rent = null; g.S.money = 5e6; g.render();
     const step = () => { G.frame(Math.max(1 / 60, base * A.k * A.k)); if (G.busy && ks[ks.length - 1] !== A.k) ks.push(A.k); };
