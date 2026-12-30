@@ -873,6 +873,8 @@
     });
     document.addEventListener('pointerdown', () => G.sound(S.sound), { once: true });
     window.addEventListener('resize', resize);
+    // (the open guide too: its ring round the same thing after the phone is turned; two frames later the menu and the camera are in their new places)
+    window.addEventListener('resize', () => requestAnimationFrame(() => requestAnimationFrame(() => { if (gStep >= 0 && gStep < GUIDE.length) guide(gStep); })));
     window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') { closeMenu(); if (klik()) GarageKlik.back(); } });
     G.onTap = onTap;
     G.onHud = (k, d) => {

@@ -189,9 +189,14 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const from = await page.evaluate(() => Garage3D.cur.M.id), p = await page.evaluate(() => { const b = document.querySelector('#g-next').getBoundingClientRect(); __garage.hold = false; return [b.left + b.width / 2, b.top + b.height / 2]; }); await tap(p);
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
+const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
 // 6. The guide of the first visit and the messages stand above the menu (it once hung over both: a ring was missing, »Naprej« could not be pressed).
 const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
-for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setViewportSize({ width: w, height: h });
+{ const kje = () => page.evaluate(() => { const q = Garage3D.box('car:wheel'), c = Garage3D.renderer.domElement.getBoundingClientRect(), r = document.querySelector('#g-guide .ring').getBoundingClientRect(); return [r.left + r.width / 2 - c.left - q.x - q.w / 2, r.top + r.height / 2 - c.top - q.y - q.h / 2, r.width - q.w].map(v => Math.round(v)); });
+  await size(412, 915); await page.evaluate(async () => { GarageKlik.back(); await __adv(0.8); __garage.guide(0); }); const O = [await kje()];
+  for (const [w, h] of [[844, 390], [412, 915]]) { await size(w, h); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); O.push(await kje()); } await page.evaluate(() => __garage.guide(99));
+  T.check('the phone turned with the guide open: the ring stays round the wheel', O.every(o => Math.abs(o[0]) <= 2 && Math.abs(o[1]) <= 2 && o[2] < 12), J(O)); }
+for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await size(w, h);
   const S = []; await page.evaluate(async () => { __garage.hold = true; GarageKlik.back(); await __adv(0.8); __draw(true); __garage.guide(0); });
   for (const at of GUIDE) { S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
       const R = [...document.querySelectorAll('#g-guide .ring')].map(box), B = document.querySelector('#g-guide .bub'), g = B.querySelector('button').getBoundingClientRect(), cv = Garage3D.renderer.domElement.getBoundingClientRect();
@@ -206,7 +211,6 @@ for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await page.setView
   T.check(`a message at ${w}×${h}: seen whole, never on the menu or the buttons`, M.every(m => m.on && !m.covers && m.inside), J(M)); }
 // 7. Vehicles for rent. The sign RENT A CAR stood on the front shelf; now the car that can be rented is one of those the buttons for changing the car
 //    bring to the table (its half with the car / truck switch, then the arrows), with »Najemi« and the price under it, and nothing else on the page names it.
-const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
 { await size(412, 915);
   const r = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, O = g.ORDER, cost = Core.CAREER.car, real = [G.swap, G.sfx], $ = (s) => document.querySelector(s), bad = { order: [], rent: [], back: [] }, out = { cars: 0, far: 0, taps: 0 };
     const seen = (e) => !!e && e.getClientRects().length > 0, num = (s) => +String(s).replace(/\D/g, ''), half = (i) => $(`#g-vrsta [data-act="${i ? 'velika' : 'osebna'}"]`).click(), row = (id) => g.ROWS.findIndex(R => R.includes(id));
