@@ -36,7 +36,7 @@ const after = async (page, there) => { await page.waitForFunction(there, null, {
 
 async function run(vp) {
   const name = vp.width + '×' + vp.height, shot = (n) => (SHOTS ? page.screenshot({ path: SHOTS + '/' + vp.width + '-' + n + '.png' }) : null);
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 2, quali: 0, quality: 'normal', shadows: 0, camera: 'chase' }, vp, { menu: true, touch: vp.width < 600 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, quality: 'normal', shadows: 0, camera: 'chase' }, vp, { menu: true, touch: vp.width < 600 });
   const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 120000 });
   await ready();
   await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 4200, cars: window.__game.carOrder, upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));

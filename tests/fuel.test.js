@@ -8,6 +8,7 @@
 //   node tests/fuel.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -38,7 +39,7 @@ function run(r, sec, drive) {
 {
   const r = mk({});
   const O = track('pikes'), up = new C.Race(O, { numAI: 5, playerGrid: 6, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
-  const J = track('jezero'), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
+  const J = track(PROGA), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
   check('off (the default): no fuel on any car, the race as before', !r.fuelRate && r.cars.every(c => c.fuel == null && !c.fuelKg), '');
   check('none on an open road or on a circuit without pits (nowhere to fill up)', !up.fuelRate && !nop.fuelRate && [up, nop].every(x => x.cars.every(c => c.fuel == null)), '');
 }

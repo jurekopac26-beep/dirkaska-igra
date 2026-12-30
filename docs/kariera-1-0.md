@@ -77,7 +77,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Dodatki v dirki: najhitrejši krog 1.250, najboljši štartni položaj (pole) 2.500.
   - Kronometer: medalja 12.500 / 7.500 / 3.750, sicer osebni rekord 5.000, sicer cilj 1.250.
   - Konec prvenstva: 50.000 / 25.000 / 15.000 × težavnost.
-  - Plačajo tudi pobeg policiji in cilji ekipe (`js/zabava/cilji.js`, `js/zabava/lov.js`).
+  - Plača tudi pobeg policiji (`js/zabava/lov.js`).
   - Odstop ne plača nič, igra na spletu tudi ne.
 - **Stalni tekmec** (`career.rival`) se določi v prvi dirki kariere in šteje po vsaki dirki.
 - **Prvenstva** (`CHAMPS` v `js/core.js` ~9042; `openChamp` in `buildChampScreen` v `js/game.js` ~3405):

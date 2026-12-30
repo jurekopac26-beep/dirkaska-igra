@@ -1,11 +1,11 @@
 // Nova izbira proge med nalaganjem (js/game.js, ensureTrack; docs/telefon-start-dirke.md): svet se gradi po korakih, zato lahko sredi gradnje
 // pride nov ukaz (dotik, naslednja dirka prijatelja). Velja samo zadnji ukaz: začeta gradnja se konča, nato se zgradi zadnja izbrana proga;
 // dirka se nikoli ne začne na prejšnji progi ali v nedokončanem svetu, v prizoru je en sam svet. Telefonski profil (844 × 390, dotik).
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('Nova izbira proge med nalaganjem');
 const srv = await serve(), browser = await launch(), phone = { width: 844, height: 390 }, opts = { touch: true, context: { isMobile: true } };
-const SET = { track: 'jezero', quality: 'normal', detail: 'low', shadows: 0, camera: 'chase' };
+const SET = { track: PROGA, quality: 'normal', detail: 'low', shadows: 0, camera: 'chase' };
 const open = async () => { const o = await openGame(browser, srv.base + '/index.html', SET, phone, opts); await o.page.waitForFunction(() => window.__game && window.__game.screen && Render.world, null, { timeout: 180000 }); return o; };
 // zaporedje ukazov: [proga, kdaj], kdaj: 0 takoj, 'gradi' med gradnjo sveta (napis šteje korake), 'dirka' ko dirka steče; vrne vse, kar je bilo videti do dirke
 const run = (page, seq, last) => page.evaluate(async ([seq, last]) => {
@@ -46,10 +46,10 @@ try {
   // podatki proge (js/data/livorno.js) obvisijo: nova izbira velja takoj, prejšnja se ne začne niti, ko se zahteva konča
   { const { ctx, page, errors } = await open();
     srv.setFail((q) => /js\/data\/livorno\.js/.test(q.url) ? 'hang' : false);
-    const r = await run(page, [[A, 0], ['jezero', 0]], 'jezero');
+    const r = await run(page, [[A, 0], [PROGA, 0]], PROGA);
     srv.setFail(null); await page.waitForTimeout(1500);
     const z = await page.evaluate(() => ({ id: window.__game.race && window.__game.race.track.def.id, off: document.getElementById('loading').classList.contains('off'), toast: /ni bilo mogoče naložiti/.test(document.body.innerText) }));
-    T.check('podatki proge obvisijo, nova izbira: dirka takoj na novi progi in ostane na njej', r.seen.join() === 'jezero' && z.id === 'jezero' && z.off && !z.toast, JSON.stringify({ r, z }));
+    T.check('podatki proge obvisijo, nova izbira: dirka takoj na novi progi in ostane na njej', r.seen.join() === PROGA && z.id === PROGA && z.off && !z.toast, JSON.stringify({ r, z }));
     const e = errors.filter(x => !/livorno\.js|Failed to load resource|ERR_/.test(x));
     T.check('brez drugih napak na strani', !e.length, e.slice(0, 3).join(' | '));
     await ctx.close(); }

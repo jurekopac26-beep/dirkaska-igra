@@ -196,11 +196,11 @@
     /* ---- Pikes Peak: corner warnings, medals per class, the legend ghost, the course flyover ---- */
     'tvoja najboljša {0}': 'your best {0}', 'še brez medalje': 'no medal yet', ' · tvoja {0}': ' · yours {0}', ' (nova najboljša)': ' (a new best)', 'Brez medalje v razredu {0}': 'No medal in the {0} class',
     'nova najboljša v razredu': 'a new best in the class', 'Do brona {0} še {1}': 'Bronze at {0}, {1} to go',
-    'PRELET PROGE': 'COURSE FLYOVER', 'Tapni ali pritisni tipko za preskok': 'Tap or press a key to skip', 'Moj najboljši': 'My best', 'Brez': 'None', 'Pikes Peak': 'Pikes Peak',
+    'Moj najboljši': 'My best', 'Brez': 'None', 'Pikes Peak': 'Pikes Peak',
     /* ---- Pikes Peak on its historic gravel road (the road a choice on its card) ---- */
     'Cesta': 'Road', 'Asfalt': 'Tarmac', 'Makadam': 'Gravel', 'Današnja asfaltna cesta': 'Today\u2019s paved road', 'Zgodovinska makadamska cesta (do 2011)': 'The historic gravel road (until 2011)',
     'Cesta: makadam (zgodovinska, do 2011)': 'Road: gravel (historic, until 2011)',
-    'Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)': 'Course flyover before the start (Pikes Peak, Katu-Yaryk, Kotor)', 'Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)': 'Pikes Peak: who you race against (the legend: the autopilot in the fastest car of the class, on the gold time)',
+    'Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)': 'Pikes Peak: who you race against (the legend: the autopilot in the fastest car of the class, on the gold time)',
     'GORIVO {0}%': 'FUEL {0}%', 'BATERIJA {0}%': 'BATTERY {0}%', 'Baterija je skoraj prazna: zapelji v bokse, mehaniki jo napolnijo.': 'The battery is nearly flat: come into the pits, the mechanics will charge it.', 'PRAZNA BATERIJA!': 'BATTERY FLAT!', 'Malo goriva: zapelji v bokse, mehaniki natočijo gorivo.': 'Low on fuel: come into the pits, the mechanics will fill the tank.', 'BREZ GORIVA!': 'OUT OF FUEL!', 'Malo goriva — v boks!': 'Low on fuel — box now!', 'Malo baterije — v boks!': 'Battery low — box now!', 'VEČER': 'EVENING', 'PADA NOČ': 'NIGHT FALLS',
     'POLNO': 'TANK FULL', ' · POLNO': ' · TANK FULL', 'BATERIJA POLNA': 'BATTERY FULL', ' · BATERIJA POLNA': ' · BATTERY FULL',
     'Baterija ne bo zdržala do cilja.': 'The battery will not last to the finish.', 'Baterija za {0} kroga.': 'Battery for {0} laps.',
@@ -673,8 +673,6 @@
     'Oglat relijski hečbek s petimi vrati za makadam: kratek, okreten, turbo štirivaljnik.': 'A boxy five-door rally hatchback for gravel: short, nimble, a turbo four.',
     'Kompaktna relijska limuzina za makadam: nizek bokser, zajemalka na pokrovu, visoko krilo.': 'A compact rally saloon for gravel: a low boxer, a bonnet scoop, a tall wing.',
     'Relijska limuzina s konca 90-ih: dolge prestave, mirna v hitrih ovinkih na makadamu.': 'A late-90s rally saloon: long gears, calm through fast gravel corners.',
-    /* ---- the menu (js/menu.js is in English only): its settings in the page ---- */
-    'Uvod pred dirko (globus in helikopter)': 'Race intro (globe and helicopter)', 'Polni': 'Full', 'Kratki': 'Short', 'Glasba v uvodu': 'Music in the intro',
     /* ---- the garage (garaza.html, js/garage.js) ---- */
     'GARAŽA': 'GARAGE', 'V GARAŽI {0}/{1}': 'IN THE GARAGE {0}/{1}', 'POGLED': 'VIEW', 'Odpiram garažo …': 'Opening the garage …', 'Brezplačno': 'Free', 'Polna igra': 'Full game', 'Skrij': 'Hide', 'Okoli avta': 'Round the car', 'Masa': 'Mass', 'Stanje': 'Condition', 'Teža': 'Weight', 'Izbran ✓': 'Selected ✓',
     'V polni igri': 'In the full game', 'POLNA IGRA': 'FULL GAME', 'Servis': 'Service', 'Popoln servis': 'Full service', 'Stanje {0} %': 'Condition {0} %',
@@ -1025,24 +1023,7 @@
     'Robnik! Vagonček je zadel robnik, potniki so poskočili.': 'Kerb! A wagon hit the kerb and the passengers jumped.', 'Potniki so prestrašeni: preveč robnikov.': 'The passengers are frightened: too many kerbs.',
     'Zapeljal si mimo razgledne točke.': 'You drove past the viewpoint.', 'Zapeljal si mimo okvirja: zapelji vzvratno do razgleda.': 'You drove past the box: reverse back to the viewpoint.',
     'Ustavi v rumenem okvirju ob razgledni točki.': 'Stop in the yellow box at the viewpoint.', 'Pelji mirno: potniki uživajo v razgledu.': 'Drive smoothly: the passengers are enjoying the view.',
-    /* ---- Zabava (js/zabava.js, js/zabava/): the team goals, the elimination race, the rivals who remember, the coach, the challenges by the road, the pursuit ---- */
-    'Pridobi vsaj {0} mest': 'Gain at least {0} places',
-    'Pridobi vsaj {0} mesta': 'Gain at least {0} places',
-    'Brez dotika ograje': 'No touching the barrier',
-    'Brez dotika ograje in avtov': 'No touching the barrier or other cars',
-    'Na stopničke': 'Finish on the podium',
-    'Zmagaj': 'Win',
-    'Zmaga z zadnjega mesta': 'Win from last place',
-    'Najhitrejši krog dirke': 'The fastest lap of the race',
-    'Zmaga z več kot 10 s prednosti': 'Win by more than 10 s',
-    'CILJ EKIPE': 'TEAM GOAL',
-    'Izberi cilj za to dirko. Če ga dosežeš, dobiš del nagrade za mesto več.': 'Choose a goal for this race. Reach it and you get a share of the prize for your place on top.',
-    '{0} nagrade': '{0} prize',
-    'Brez cilja': 'No goal',
-    'Cilj ekipe: {0} ({1} nagrade).': 'Team goal: {0} ({1} prize).',
-    'CILJ EKIPE NI USPEL': 'TEAM GOAL MISSED',
-    ' Cilj ekipe ni uspel ({0}).': ' Team goal missed ({0}).',
-    'Cilj ekipe': 'Team goal',
+    /* ---- Zabava (js/zabava.js, js/zabava/): the elimination race, the rivals who remember, the coach, the challenges by the road, the pursuit ---- */
     'NEVARNO! IZPADEŠ ČEZ {0} s': 'DANGER! OUT IN {0} s',
     'IZLOČITEV ČEZ {0} s': 'NEXT CUT IN {0} s',
     'IZPADEL SI! {0} MESTO': 'YOU ARE OUT! {0} PLACE',

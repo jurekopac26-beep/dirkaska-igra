@@ -65,13 +65,14 @@ for (const phys of ['cs', 'nova']) {
   }
 }
 
-// brez deleža nvP nos v Novi fiziki zaniha (kot prej); druge različice trkov ga nimajo in se z njim ne spremenijo
+// sunek v enem koraku (stk 0: brez mehkega stika Trki M5, kot ga ima še splet) brez deleža nvP nos v Novi fiziki zaniha; druge različice
+// trkov nimajo ne enega ne drugega in se z njima ne spremenijo
 {
-  const K = C.KV.real, nvP = K.nvP, sled = (o) => { const r = dotik(o); return JSON.stringify([r.obrat, r.wMax, r.bok, r.dv, r.obratB, r.A.x, r.A.z, r.A.h, r.B.x, r.B.z, r.B.h]); };
+  const K = C.KV.real, nvP = K.nvP, stk = K.stk, sled = (o) => { const r = dotik(o); return JSON.stringify([r.obrat, r.wMax, r.bok, r.dv, r.obratB, r.A.x, r.A.z, r.A.h, r.B.x, r.B.z, r.B.h]); };
   const st = [1, 2, 3, 4, 5].map(cv => sled({ phys: 'nova', kmh: 60, kot: 3, cv })), cs = sled({ phys: 'cs', kmh: 60, kot: 3 });
-  let brez, st0, cs0; try { K.nvP = 0; brez = dotik({ phys: 'nova', kmh: 60, kot: 3 }); st0 = [1, 2, 3, 4, 5].map(cv => sled({ phys: 'nova', kmh: 60, kot: 3, cv })); cs0 = sled({ phys: 'cs', kmh: 60, kot: 3 }); } finally { K.nvP = nvP; }
-  check('nadzor: brez nvP nos v Novi fiziki pri 60 km/h zaniha za več kot 3,5° (kot prej)', Math.abs(brez.obrat) > 3.5, `${f1(brez.obrat)}°`);
-  check('druge različice trkov (1-5) in Klasična fizika se z nvP ne spremenijo do bita', st.join() === st0.join() && cs === cs0 && Object.keys(C.KV).every(id => id === 'real' || !('nvP' in C.KV[id])));
+  let brez, st0, cs0; try { K.nvP = K.stk = 0; brez = dotik({ phys: 'nova', kmh: 60, kot: 3 }); st0 = [1, 2, 3, 4, 5].map(cv => sled({ phys: 'nova', kmh: 60, kot: 3, cv })); cs0 = sled({ phys: 'cs', kmh: 60, kot: 3 }); } finally { K.nvP = nvP; K.stk = stk; }
+  check('nadzor: sunek v enem koraku brez nvP: nos v Novi fiziki pri 60 km/h zaniha za več kot 3,5°', Math.abs(brez.obrat) > 3.5, `${f1(brez.obrat)}°`);
+  check('druge različice trkov (1-5) in Klasična fizika se z nvP in stk ne spremenijo do bita', st.join() === st0.join() && cs === cs0 && Object.keys(C.KV).every(id => id === 'real' || !('nvP' in C.KV[id] || 'stk' in C.KV[id])));
 }
 
 const slabih = checks.filter(x => !x).length;

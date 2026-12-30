@@ -13,7 +13,7 @@ const srv = await serve();
 const browser = await launch();
 const PAGE = srv.base + '/index.html';
 try {
-  const open = (vp) => openGame(browser, PAGE, { intro: 2, quali: 0 }, vp, { menu: true });
+  const open = (vp) => openGame(browser, PAGE, { quali: 0 }, vp, { menu: true });
   const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   const box = (page, sel) => page.evaluate((sel) => { const b = document.getElementById('menu-host').shadowRoot.querySelector(sel); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.x, y: q.y, r: q.right, b: q.bottom, W: innerWidth, H: innerHeight, txt: b.textContent }; }, sel);
   const inside = (b) => !!b && b.x >= -0.5 && b.y >= -0.5 && b.r <= b.W + 0.5 && b.b <= b.H + 0.5;

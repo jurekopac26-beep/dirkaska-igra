@@ -28,7 +28,7 @@ const init = () => {
   };
 };
 try {
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'jezero', lastTrack: 'jezero', mode: 'race', sound: 1, intro: 0 }, undefined, { menu: true, context: phone, init });
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'chapman', lastTrack: 'chapman', mode: 'race', sound: 1, intro: 0 }, undefined, { menu: true, context: phone, init });
   const cdp = await ctx.newCDPSession(page), wait = (ms) => new Promise(r => setTimeout(r, ms));
   const ev = async (x) => { const r = await cdp.send('Runtime.evaluate', { expression: x, userGesture: false, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
   const until = async (x, ms) => { for (const t = Date.now(); Date.now() - t < ms; await wait(200)) if (await ev(`!!(${x})`)) return true; return false; };

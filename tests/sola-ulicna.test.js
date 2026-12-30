@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT } = require('./lib/sim.js');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -53,7 +54,7 @@ const boxHit = (a, b) => {   // two oriented boxes { x, z, h, l, w } overlapping
 const HOLD = 9;   // the player held at the start: the rivals ahead are through the STOP before the player gets there
 function run(on, opts) {
   D.nastavi({ tekmeci: on, promet: on });
-  S.go('jezero');
+  S.go(PROGA);
   const o = Object.assign({ numAI: 0, playerGrid: 1, laps: 1, seed: +(process.env.SEME || 1), repro: true, difficulty: 1, damage: 0, rain: 0, fuel: false, tyres: false, flags: false, chars: false, radio: false }, S.opts());
   const race = new C.Race(T, o), P = race.player;
   S.made(race); race.start(); S.begin(race);
