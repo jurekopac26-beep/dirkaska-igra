@@ -1921,7 +1921,7 @@
       for (const q of ['P', 'N', 'C']) for (const v of g[q]) r[q].push(v); for (let q = 0; q < g.P.length / 3; q++) r.U.push(ZRW[0], ZRW[1]); flC.map.delete(k); }
     facC.addTo(root, wMat('sht'), true, true); FA.addTo(root, wMat('alt'), true, true); FH.addTo(root, wMat('hist'), true, true); FM.addTo(root, wMat('com'), true, true);
     gfl.addTo(root, ordM(nightLit(zhFacade(fMat(ZF.gnd), 'gnd'), 0.3, 3), 0.02, 128), true, true); roofs.addTo(root, ordM(nightLit(zhSurf(fMat(ownTex(zhRoofTex())), 'tile'), 0.1, 4), 0.01, 128), LOD.tier > 0, true);   // (NIZKA: the roofs cast no shadow, the walls up to the eaves do)
-    flC.addTo(root, ordM(nightLit(zhSurf(fMat(ownTex(zhGravelTex())), 'grav'), 0.1), 0.01, 512, true), false, true);   // (the flat roofs' gravel, zhGravelTex)
+    flC.addTo(root, ordM(nightLit(zhSurf(fMat(ownTex(zhGravelTex())), 'grav'), 0.1), 0.01, 128, true), false, true);   // (the flat roofs' gravel, zhGravelTex)
 
     // the flat strips laid piece by piece (the side streets' 4 m, the kerbs, the lane lines, the pedestrian areas' cells): pieces of one colour that
     // run on in one line become one quad, where every corner left out lies within 1 cm of the long one's edge (8 mm in height): the same picture
