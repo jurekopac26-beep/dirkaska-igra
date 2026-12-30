@@ -13,6 +13,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.4, turn: 0.95, w: 1, tv: 1.15 },   // (the FR layer: lift-off and power rotation; its own out, tv, turn)
     stats: { power: 2, grip: 2, weight: 10, drift: 10 },
     price: 30000, pk: 'ta1', field: ['blisk'],
+    // (its three panes (core.js PANE): the aero screen's middle piece and its two side pieces on the scuttle; no other glass on the car; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.1, lz: 0, k: 'W' }, { id: 'SL', g: 2, lx: 0.05, lz: -0.2, k: 'QL' }, { id: 'SR', g: 3, lx: 0.05, lz: 0.2, k: 'QR' }],
     snd: { kind: 'i8s', hz: 1, loud: 1.1 },
     expect: { t100: [3.85, 4.52], vmax: [166, 176], latG: [1.89, 1.99], d100: [27.3, 30.1] },
     partNames: { nose: 'radiator cowl', cover: 'bonnet', tail: 'boat tail' },

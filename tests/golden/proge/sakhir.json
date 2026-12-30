@@ -153,16 +153,16 @@
  },
  "world": {
   "sakhir": {
-   "meshes": 708,
-   "verts": 1035424,
+   "meshes": 714,
+   "verts": 1030747,
    "instances": 5393,
    "props": 82,
    "crowd": 56,
-   "world": "bb60716d",
+   "world": "f73ae6d1",
    "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "80c9632d",
+    "-:MeshLambertMaterial": "729e9b4d",
     "sakhir izletne:MeshLambertMaterial": "e4fbb57c",
     "osmFences:MeshLambertMaterial": "f615f130",
     "sakhir ways:MeshLambertMaterial": "9d653b69",

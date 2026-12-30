@@ -55,14 +55,14 @@
   // a crown of loose foliage: a small dark core (peGruda) and round it n separate three-cornered sprays, spread evenly over an uneven egg, each turned and
   // tilted its own way and its own shade, light on top and dark below: the outline is ragged and the sky shows through at the rim. r, up: half the width
   // and half the height of the egg about (cx, cy, cz); q: the size of a spray
-  function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R) {
-    peGruda(g, cx, cy - up * 0.7, cz, r * 0.72, up * 1.45, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
+  function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R, igl) {   // (igl: a pine's needles, »Videz, 10. krog«: each spray long and narrow, pointing out and up, round a smaller core, instead of a broad flat plate)
+    const jd = igl ? 0.8 : 1; peGruda(g, cx, cy - up * 0.7 * jd, cz, r * 0.72 * jd, up * 1.45 * jd, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
     const a0 = R() * TAU, inn = [cx, cy - up * 0.3, cz];
     for (let k = 0; k < n; k++) {
       const v = 1 - (k + 0.5) / n * 1.72, h = Math.sqrt(Math.max(0, 1 - v * v)), a = a0 + k * 2.39996 + (R() - 0.5) * 0.4, e = 0.84 + R() * 0.3;   // (from the top down to under the widest part)
       const N = [Math.cos(a) * h, v, Math.sin(a) * h], C = [cx + N[0] * r * e, cy + v * up * e, cz + N[2] * r * e];
       const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (0.72 + 0.3 * v + (R() - 0.5) * 0.34), nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
-      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d = q * (0.75 + R() * 0.55), o = (R() - 0.6) * q * 0.7, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
+      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d0 = q * (0.75 + R() * 0.55), o0 = (R() - 0.6) * q * 0.7, tip = igl && !i, d = igl ? d0 * (tip ? 1.75 : 0.72) : d0, o = tip ? q * 0.75 : o0, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
       const c = [0.8, 1, 1.2].map((f) => [col[0] * sh * f, col[1] * sh * f, col[2] * sh * f]);
       g.triON(P[0], P[1], P[2], nn, nn, nn, inn, c[0], c[1], c[2]);
     }
@@ -72,15 +72,15 @@
   function peTreeGeo(kind, far) {
     const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
-      const c = [0.2, 0.33, 0.15];
+      const c = [0.2, 0.29, 0.165];
       API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
       if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
-      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R); }
+      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R, true); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R, true); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R, true); }
     } else if (kind === 0) {
-      const c = [0.19, 0.32, 0.15];
+      const c = [0.19, 0.285, 0.165];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
       if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
-      else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R);
+      else peKrosnja(g, 0.01, 0.73, -0.01, 0.19, 0.2, 40, 0.085, c, R, true);
     } else {
       const c = API.peJesen ? [0.56, 0.47, 0.13] : [0.29, 0.42, 0.16];   // (yellow in October)
       API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.78, 0.78, 0.74], null, 0.005);
@@ -95,7 +95,8 @@
   // after it moves
   API.peTreeGeo = peTreeGeo;
   API.peSop = (g, x, y, z, w, h, col, R) => {
-    const a0 = R() * TAU, T = API.T, q = nrNear(x, z), i = q.i, sd = q.lat > 0 ? 1 : -1;
+    const a0 = R() * TAU, T = API.T, LK = API.rbLook.pembrey; if (LK.link && LK.link(x, z, w * 0.5 + 0.2)) return;   // (none on the circuit's other tarmac: »Videz, 10. krog«)
+    const q = nrNear(x, z), i = q.i, sd = q.lat > 0 ? 1 : -1;
     const fa = i >= 0 ? Math.atan2(-T.tz[i] * 0.85 - T.nz[i] * sd * 0.5, -T.tx[i] * 0.85 - T.nx[i] * sd * 0.5) : a0;   // (towards the cars as they come)
     const C = (k, l) => [col[0] * k, col[1] * k * (1 + l), col[2] * k], foot = C(0.42, 0.12), mid = C(0.74, 0.04);
     for (let k = 0; k < 10; k++) {
@@ -156,7 +157,7 @@
   let peMr = null;
   function mrezaTex() {
     if (peMr) return peMr;
-    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineWidth = 1.3; x.strokeStyle = '#fff'; x.beginPath();
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.lineWidth = 0.95; x.strokeStyle = '#fff'; x.beginPath();
     for (let k = -41; k <= 81; k++) { const a = k * n / 40; x.moveTo(a, 0); x.lineTo(a + n, n); x.moveTo(a, n); x.lineTo(a + n, 0); }
     x.stroke();
     const I = x.getImageData(0, 0, n, n); for (let k = 0; k < I.data.length; k += 4) I.data[k] = I.data[k + 1] = I.data[k + 2] = 255; x.putImageData(I, 0, 0);   // (white between the wires too: no dark rim in the smaller levels)
@@ -194,12 +195,12 @@
   // pit lane, the buildings, the stands
   function peBushGeo() {
     const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
-    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.2, 0.31, 0.12], R, false);
+    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.17, 0.24, 0.12], R, false);
     const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
     for (let k = 0; k < 34; k++) {
       const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
       const b0 = 0.055 + R() * 0.045, l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
-      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.2 * t, 0.29 * t, 0.11 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.46 * t, 0.86, cv), lerp(0.58 * t, 0.74, cv), lerp(0.24 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.18 * t, 0.25 * t, 0.12 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.42 * t, 0.86, cv), lerp(0.5 * t, 0.74, cv), lerp(0.25 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
       g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
     }
     for (let k = 0; k < 17; k++) {
@@ -321,7 +322,7 @@
           const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
           if (!keep(x0, z0) || !keep(x1, z1) || (naCesti && (naCesti(x0, z0, 0.3) || naCesti(x1, z1, 0.3) || naCesti((x0 + x1) / 2, (z0 + z1) / 2, 0.3)))) { acc += d; continue; }
           const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
-          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.62, 0.65, 0.63], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
+          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.86, 0.89, 0.87], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
           box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, rot, [0.6, 0.62, 0.63]);
           acc += d; st.fence += d;
         }
@@ -338,10 +339,15 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
-        const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
-        x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);
-        const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); x.fillStyle = g; x.fillRect(0, 0, 32, 64);
-        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; peRob = t; return t; },
+        // (»Videz, 10. krog«: 16 m of kerb in one picture, 32 px to the metre: the paint faded unevenly from block to block, chipped to the concrete at the joints and rubbed dark by tyres, was two flat bright colours)
+        const W = 64, H = 512, r = rng(7321), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+        for (let k = 0; k < 16; k++) {
+          const f = 0.86 + 0.16 * r(), b = 0.1 + 0.16 * r(), C = (k & 1 ? [33, 188, 255] : [224, 41, 46]).map((v) => Math.round((v * (1 - b) + 150 * b) * f)); x.fillStyle = `rgb(${C})`; x.fillRect(0, k * 32, W, 32);
+          for (let q = 0; q < 26; q++) { const s = 1 + 3 * r(), e = r() < 0.6 ? (r() < 0.5 ? 0 : 30) + 2 * r() : 32 * r(); x.fillStyle = `rgba(${r() < 0.6 ? '168,162,150' : '70,66,62'},${(0.25 + 0.4 * r()).toFixed(2)})`; x.fillRect(W * r(), k * 32 + e - s / 2, s * (1 + r()), s); }
+          x.fillStyle = 'rgba(50,46,44,0.45)'; x.fillRect(0, k * 32, W, 1); }
+        for (let k = 0; k < 15; k++) { const w = 3 + 6 * r(), u = W * r(), y = H * r(), l = 60 + 190 * r(), a = 0.07 + 0.13 * r(); x.strokeStyle = `rgba(28,26,28,${a.toFixed(2)})`; x.lineWidth = w; for (const o of [0, -H]) { x.beginPath(); x.moveTo(u, y + o); x.lineTo(u + (r() - 0.5) * 14 * (o ? 0 : 1), y + o + l); x.stroke(); } }
+        const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0.12)'); g.addColorStop(0.2, 'rgba(0,0,0,0)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(40,34,24,0.4)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / 8); t.anisotropy = 8; peRob = t; return t; },
       barKind: (f, side) => {   // what the barrier is, as OSM maps it round the circuit (barrier=tyres, barrier=guard_rail; f the share of the lap, m along the OSM line of 2332 m from the start line, OSM 15. 12. 2026):
         // outside (left, the circuit runs clockwise) tyre walls nearly all the way round, steel rail at the left by the paddock and on the long straight by the woods;
         // inside (right) steel rail along the finish straight and into the north hairpin, tyre walls on the fast right and the long left; elsewhere inside as the builder has it
@@ -350,7 +356,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.92, 0.86, 0.75]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.98, 0.84, 0.83]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
@@ -376,6 +382,7 @@
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
         { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
+        { const fm = 0.55 * Math.max(nrLCf(x, z, 0), nrLCf(x, z, 2)), g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g * 1.1, fm); c[1] = lerp(c[1], g * 0.92, fm); c[2] = lerp(c[2], g * 1.05, fm); }   // (»Videz, 10. krog«: salt-bitten olive, was lime green in the sun)
         c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });

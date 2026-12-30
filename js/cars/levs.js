@@ -14,6 +14,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.099, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
     stats: { power: 7, grip: 8, weight: 8, drift: 4 },
     price: 20000, pk: 'ta1', field: ['levs'],
+    // (its six panes (the windscreen, the tailgate's window, each side's door window and the quarter window behind it); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.84, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -0.8, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 0.8, k: 'DR' }, { id: 'QL', g: 2, lx: -0.45, lz: -0.78, k: 'QL' }, { id: 'QR', g: 3, lx: -0.45, lz: 0.78, k: 'QR' }],
     snd: { kind: 'i4', hz: 1.15, turbo: 0, loud: 1 },
     expect: { t100: [3.02, 3.55], vmax: [228, 243], latG: [2.3, 2.4], d100: [22.7, 25.1] },
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

@@ -20,6 +20,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.04, thr: 0.02, liftP: 0.1, pwr: 0.14, out: 1.35, turn: 0.85, w: 0.95, tv: 1.55 },
     stats: { power: 10, grip: 5, weight: 1, drift: 10 },
     price: 80000, pk: 'open', field: ['tur'], fieldN: 9, fill: ['medved', 'pescenjak'],   // (a bigger race: 9 of its own through the field, the rest these two off-roaders of its pace (3.46 s / 190 and 4.08 s / 187 km/h): 99 of its own would not fit the phone's budget)
+    sipe: [{ id: 'W', g: 0, lx: 0.39, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.23, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.23, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.23, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.08, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.08, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'v8', hz: 0.8, loud: 1.3 },
     expect: { t100: [3.27, 3.67], vmax: [180, 196], latG: [1.97, 2.07], d100: [26.2, 28.0] },   // (measured 3.47 / 188 / 2.02 / 27.1)
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
