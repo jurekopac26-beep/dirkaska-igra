@@ -5,8 +5,8 @@
 //  1. every one: the doors and the bonnet open, the door windows go down, an inside stands behind the doors; the draw calls with all of it
 //     open stay within a few of the shut car's (MANY: the prototype's lifted engine cover and its engine, the built bays of ev and truck, are more of them); the car built anew with another option (a part's preview) keeps them open; all shut
 //     again: every vertex and normal of the body exactly where it was, nothing left under the body
-//  2. real taps (the garage's own onTap) on the Kaze: a tap on a door opens it, a tap on the bonnet opens it (the first tap opens the
-//     part's choices, js/garage-klik.js, the next one on the same part moves it)
+//  2. real taps (the garage's own onTap) on the Kaze: a tap on a door opens it, a tap on the bonnet opens it (at the
+//     first touch, with the part's choices, js/garage-klik.js; the next one on the same part shuts it)
 //  3. after a race: a dirty car's panel over the bonnet turns with it and goes back exactly; a bonnet lost in the race does not open, the
 //     doors do; ev and truck: one bonnet in any order of opening, the body exactly as it was after
 //  Zero page errors.
@@ -64,9 +64,8 @@ try {
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
     const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
     const R = {}; await adv(1.5);
-    // (29. 12., js/garage-klik.js: the first tap on a part opens its choices and turns it to the player, the next one on the same part is the
-    // garage's old tap: a door or a lid opens, shuts, a window goes down, up; what the shop sells nothing for moves at the first tap: sam)
-    const tap = async (f) => { for (let i = 0; i < 2; i++) { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p), q = GarageKlik.P.partAt(...p), st = GarageKlik.M.st, last = !!q.sam || (st.el === q.el && !st.cel); g.onTap(...p); await adv(2.5); if (last) return { key: h.key, part: h.part }; } return null; };
+    // (K1388, 30. 12., js/garage-klik.js: the first tap on a door, a lid or a window already opens it and chooses the part; the next one shuts it)
+    const tap = async (f) => { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2.5); return { key: h.key, part: h.part }; };
     R.car = Garage3D.cur.M.id; R.d = await tap(h => h.key === 'car:door'); R.o1 = Garage3D.openAll; GarageKlik.back(); Garage3D.openPart(null); await adv(2.5);
     R.h = await tap(h => h.key === 'car:hood'); R.o2 = Garage3D.openAll; GarageKlik.back(); Garage3D.openPart(null); await adv(2.5); R.o3 = Garage3D.openAll; return R; });
   T.check('a tap on a door of the Kaze: the door opens', tp.car === 'kaze' && !!tp.d && /^door[LR]$/.test(tp.d.part || '') && tp.o1[tp.d.part] === 1, JSON.stringify(tp.d));

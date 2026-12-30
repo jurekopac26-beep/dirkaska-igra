@@ -535,14 +535,14 @@ try {
       over(fw4) && fw4.old === 'case' && rw4.t <= 14.5 && !!uw4.S.cars.merjasec.parts.krilo,
       JSON.stringify({ fw4, rw4, why: await page.evaluate(() => Garage3D._dbg.FIT.why) }));
     // (a part of the car tapped (#382 A, the coordination 15. 12.; since 29. 12. the car's own panel, js/garage-klik.js): the first tap outlines it
-    // alone, the rest of the car and the floor in the dark veil, its choices in the panel, the camera by it; the next tap on it opens the door, the
-    // one after shuts it; a tap elsewhere closes the panel, the door stays as it is; the wing: the wing alone; a wheel: the four wheels, on the car)
+    // alone, the rest of the car and the floor in the dark veil, its choices in the panel, the camera turned to it, the door open at once (K1388); the next tap on it shuts it, the
+    // one after opens it; a tap elsewhere closes the panel, the door stays as it is; the wing: the wing alone; a wheel: the four wheels, on the car)
     { const hit = (m, n) => page.evaluate(async ([m, n]) => { const G = __garage.G, p = G.pick, c0 = Garage3D.camera.position.clone(); G.pick = () => m && Object.assign({ kind: 'car' }, m); try { __garage.onTap(0, 0); } finally { G.pick = p; }
         for (let i = 0; i < n; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); }
         const D = Garage3D._dbg, o = Garage3D.opened;
         return { menu: __garage.menu ? __garage.menu.el : null, el: GarageKlik.M.st.el, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, mv: +Garage3D.camera.position.distanceTo(c0).toFixed(3) }; }, [m, n || 16]);
       const door = { key: 'car:door', part: 'doorR' }, doorL = { key: 'car:door', part: 'doorL' }, hood = { key: 'car:hood', part: 'hood' }, trunk = { key: 'car:trunk', part: 'trunk' }, wheel = { key: 'car:wheel' };
-      const lid = async (m, el) => { if (await page.evaluate(e => GarageKlik.M.st.el !== e, el)) await hit(m, 2); return hit(m); };   // (a lid moved: its choices first, the next tap moves it)
+      const lid = (m) => hit(m);   // (a lid moved: at the first tap)
       // (»Skrij neprikazljive« 17. 12.: a car that draws no door and no tyre of the garage's (no mounts.vrata / gume): the shop offers none. The Merjasec
       // draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put back as they were)
       const had = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
@@ -562,26 +562,26 @@ try {
       await page.evaluate(() => { delete __garage.S.cars[__garage.S.car].parts.gume; }); await hit(null);
       T.check('Merjasec without the tyres\' mounts: none on the car: a wheel\'s tap offers no tyres (the rims and the rest of the group); those it has keep their choices there', had && gm[0] === 'merjasec' && gm[1] && !gm[2] && nw.el === 'platisca' && !nw.menu && nc.includes('platisca') && !nc.includes('gume') && nc2.includes('gume'), JSON.stringify({ had, gm, nw: nw.el, nc, nc2 }));
       await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; const [c, r] = window.__gm; if (r) __garage.S.cars[c].parts.gume = r; delete window.__gm; });
-      const dr = await hit(door), dr2 = await hit(door);   // (lit: the door's ranges, its parts (deli), true: a cut-out door's own triangles laid over it)
-      T.check('the door tapped: the door alone outlined (its ranges in the mask, the body and the rest bright behind it), the garage 58 % darker, its choices in the car\'s own panel, the camera by it; the next tap opens it (its angle over 0)',
-        dr.el === 'vrata' && !dr.menu && !dr.open && dr.dim && dr.d.ob && dr.d.k === 0.58 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli' || n === true) && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels && dr.mv > 0.5
-        && dr2.el === 'vrata' && !dr2.menu && dr2.dim && dr2.open && dr2.open.name === 'doorR' && dr2.open.k > 0.5 && dr2.mv < 0.02, JSON.stringify({ dr, dr2 }));
+      const dr = await hit(door), dr2 = await hit(door), dr3 = await hit(door);   // (lit: the door's ranges, its parts (deli), true: a cut-out door's own triangles laid over it)
+      T.check('the door tapped: the door alone outlined (its ranges in the mask, the body and the rest bright behind it), the garage 58 % darker, its choices in the car\'s own panel, the camera turned to it, the door open at once; the next tap shuts it, the next opens it',
+        dr.el === 'vrata' && !dr.menu && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.95 && dr.dim && dr.d.ob && dr.d.k === 0.58 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli' || n === true) && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels && dr.mv > 0.5
+        && dr2.el === 'vrata' && !dr2.menu && dr2.dim && !dr2.open && dr2.mv < 0.02 && dr3.open && dr3.open.name === 'doorR' && dr3.mv < 0.02, JSON.stringify({ dr, dr2, dr3 }));
       const fl = await hit(null);
       T.check('a tap elsewhere: the door stays open (#1766, 19. 12.: shut only by its own tap), no choices, no menu, no veil', !fl.el && !fl.menu && fl.open && fl.open.name === 'doorR' && fl.open.k > 0.95 && !fl.dim, JSON.stringify(fl));
       // (#1766 11, 19. 12.: the doors, the windows, the boot lid and the bonnet each on its own, any of them open together; each shut by its own tap)
       { const all = () => page.evaluate(() => ({ o: Garage3D.openAll, w: Garage3D.winState }));
-        await lid(doorL, 'vrata');
+        await lid(doorL);
         await page.evaluate(() => Garage3D.win('doorR')); for (let i = 0; i < 12; i++) await page.evaluate(() => __garage.advance(0.25));
-        await lid(hood, 'hauba'); await lid(trunk, 'prtljaznik'); await hit(null);
+        await lid(hood); await lid(trunk); await hit(null);
         const c1 = await all();
         // (22. 12.: the bay's parts one mesh a look (bayMerge): every lid open, each menu's veil on: the page's limit of calls holds)
         const cl = await page.evaluate(() => { const G = Garage3D, n = () => { G.frame(0); G.frame(0); G.frame(0); return G.renderer.info.render.calls; }, o = { odprto: n() };
           for (const [p, el] of [['hood', 'hauba'], ['hood', 'turbo'], ['trunk', 'prtljaznik']]) if (p in G.openAll) { G.mark(null, [], true, { part: p, el, key: null }); o[el] = n(); } G.markOff(); G.frame(0); return o; });
         T.check('every lid open: at most 300 draw calls, the bonnet\'s, the turbo\'s and the boot\'s menu too', Object.values(cl).every(v => v > 0 && v <= 300), JSON.stringify(cl));
         const has = n => c1.o[n] > 0.95;
-        await lid(door, 'vrata'); const c2 = await all();
-        await lid(hood, 'hauba'); const c3 = await all();
-        await lid(doorL, 'vrata'); if ('trunk' in c3.o) await lid(trunk, 'prtljaznik'); const c4 = await all();
+        await lid(door); const c2 = await all();
+        await lid(hood); const c3 = await all();
+        await lid(doorL); if ('trunk' in c3.o) await lid(trunk); const c4 = await all();
         T.check('any combination open (#1766 11): both doors, the right window down, the bonnet and the boot lid together; each tap shuts only its own part; the window stays down',
           has('doorL') && has('doorR') && has('hood') && (!('trunk' in c1.o) || has('trunk')) && (!c1.w || !('doorR' in c1.w) || c1.w.doorR > 0.5)
           && !('doorR' in c2.o) && c2.o.doorL > 0.95 && c2.o.hood > 0.95 && !('hood' in c3.o) && c3.o.doorL > 0.95
@@ -951,8 +951,8 @@ try {
     // (only the tapped part in the outline's mask, the body and the rest bright behind it, the room in the veil)
     const only = (r) => !!r && r.dim && r.d.ob && r.d.k === 0.58 && r.d.n > 0 && r.d.body[0] === false && r.d.body[1] === true, a1 = A.a1, a1b = A.a1b, a1c = A.a1c;
     T.check('A1 a lamp tapped: only the lamp outlined, the lamps\' choices, the lamps still off; tapped again: both lamps on (#1766); once more: both off; the choices stay', only(a1) && !a1.d.wheels && !a1.any && /^(zarometi|zadnje_luci)$/.test(a1.el) && a1b.both && a1b.el === a1.el && !a1c.any && a1c.el === a1.el, J({ a1, a1b, a1c }));
-    T.check('A2 a door\'s window tapped: only the window outlined, the windows\' choices, the pane as it was; tapped again: the pane down or up', only(A.a2) && !A.a2.d.wheels && !A.a2.win && A.a2.el === 'zatemnitev' && A.a2b.win && A.a2b.el === 'zatemnitev', J({ a2: A.a2, a2b: A.a2b }));
-    T.check('A3 a door tapped: only the door outlined, the doors\' choices, the door shut; tapped again: open', only(A.a3) && !A.a3.d.wheels && !A.a3.opened && A.a3.el === 'vrata' && A.a3b.opened && A.a3b.el === 'vrata', J({ a3: A.a3, a3b: A.a3b }));
+    T.check('A2 a door\'s window tapped: only the window outlined, the windows\' choices, the pane down or up at once; tapped again: as it was', only(A.a2) && !A.a2.d.wheels && A.a2.win && A.a2.el === 'zatemnitev' && A.a2b.win === false && A.a2b.el === 'zatemnitev', J({ a2: A.a2, a2b: A.a2b }));
+    T.check('A3 a door tapped: only the door outlined, the doors\' choices, the door open at once; tapped again: shut', only(A.a3) && !A.a3.d.wheels && A.a3.opened && A.a3.el === 'vrata' && !A.a3b.opened && A.a3b.el === 'vrata', J({ a3: A.a3, a3b: A.a3b }));
     T.check('A4 a wheel tapped: the four wheels outlined, the rims\' choices; a tap on the floor: the panel shut, no outline, no veil', only(A.a4) && A.a4.el === 'platisca' && A.a4.d.n === 4 && !A.a4.d.lit.length && !!A.a4b && !A.a4b.el && !A.a4b.dim, J({ a4: A.a4, a4b: A.a4b }));
     T.check('A5 the wing tapped: only the wing outlined, the wing\'s choices', only(A.a5) && !A.a5.d.wheels && A.a5.el === 'krilo', J(A.a5));
     T.check('A6 a mirror (or another part) of a car not bought tapped: only it outlined, its choices, no word to buy the car first', only(A.a6) && !A.a6.d.wheels && !A.a6.own && A.a6.el === A.a6.h.el && !/Najprej kupi avto/.test(A.a6.toast), J(A.a6));

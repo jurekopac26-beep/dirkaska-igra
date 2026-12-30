@@ -5005,22 +5005,30 @@ const Garage3D = (function () {
   // between the page's buttons (rect, px: js/garage-klik.js); a turn by the finger keeps it there, look() turns to a part. The shows go by their
   // own camera (rig), as before: REST.mix 0 = at rest, 1 = a show's (camTo; both from one to the other in one eased way)
   const REST = { home: { yaw: 0.12, pitch: 0.2, fov: 52 }, free: null, rect: null, goal: null, v: {}, tw: null, mix: 0, car: null }, REST_K = ['yaw', 'pitch', 'fov', 'dist', 'tx', 'ty', 'tz', 'ox', 'oy'];
-  let _eye = null; const _ed = new V3(), _ex = new V3(), _ey = new V3(), _eo = new V3(), _eb = new THREE.Box3();
+  const _eo = new V3(), _eb = new THREE.Box3();
   function restBox() { const t = tt.position, g = cur ? cur.rbox || bodyGrid(cur) : { x0: -2.2, x1: 2.2, hw: 0.95, top: 1.25 }, y = cur ? cur.v.grp.position.y : 0;
     _eb.min.set(t.x + g.x0, 0, t.z - g.hw); _eb.max.set(t.x + g.x1, y + g.top, t.z + g.hw); return _eb; }
-  // (where the camera stands (yaw, pitch, fov as asked) for the box to fill the rectangle q [x0, y0, x1, y1] of the picture: the box in the
-  // middle of the view, the picture moved (ox, oy) to put it into its place, so the camera keeps its height with a menu open too)
+  // (K1388, 30. 12.: ONE distance and ONE centre of turning a car, the middle of its box: the finger or a tap turns the camera, never brings it nearer.
+  // restSpan: how far the box reaches from the middle of the view at the distance d (px: to a side, up, down), the most of a whole turn; restDist: the
+  // smallest distance at which that fits every rectangle w x h in S (the room with the menu shut, a part chosen, its choices open), the camera as low as at home; a part looked at from higher up is looked at from as high
+  // as the car stays whole from there (restFit). The box is as long to the front as to the back, so a quarter of the turn is enough. Kept by
+  // what it is made of: a turning finger costs nothing)
+  function restSpan(hx, hy, hz, p, f, d) { const cp = Math.cos(p), sp = Math.sin(p); let sx = 0, up = 0, dn = 0;
+    for (let i = 0; i <= 12; i++) { const c = Math.cos(i * Math.PI / 24), s = Math.sin(i * Math.PI / 24);
+      for (let k = 0; k < 8; k++) { const x = k & 1 ? hx : -hx, y = k & 2 ? hy : -hy, z = k & 4 ? hz : -hz, r = x * s + z * c, m = f / Math.max(0.3, d - r * cp - y * sp), v = (y * cp - r * sp) * m; sx = Math.max(sx, Math.abs(x * c - z * s) * m); up = Math.max(up, v); dn = Math.max(dn, -v); } }
+    return [sx, up, dn]; }
+  let _rd = { key: '', d: 0 };
+  function restDist(hx, hy, hz, f, S) { const key = [hx, hy, hz, f].concat(...S).map(x => x.toFixed(3)).join(); if (_rd.key === key) return _rd.d;
+    let a = Math.hypot(hx, hy, hz) + 0.3, b = 80; const fits = (d) => { const s = restSpan(hx, hy, hz, REST.home.pitch, f, d); return S.every(([w, h]) => 2 * s[0] <= w && s[1] + s[2] <= h); };
+    for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (fits(m)) b = m; else a = m; } _rd = { key, d: b }; return b; }
+  // (where the camera stands (yaw, pitch, fov as asked) for the car whole in the rectangle q [x0, y0, x1, y1] of the picture, whichever way it is
+  // turned: the car in the middle of the view, the picture moved (ox, oy) to put it into its place, so the camera keeps its height with a menu open too)
   function restFit(v) {
-    const a = W / H, f = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, f.top + 10, 0.95 * W, f.bottom - 10], b = restBox(), t = Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1), cp = Math.cos(v.pitch);
-    const e = _eye || (_eye = new THREE.PerspectiveCamera()); e.fov = Math.atan(t) * 360 / Math.PI; e.aspect = a; e.updateProjectionMatrix(); const o = b.getCenter(_eo); let d = 8; _ed.set(Math.sin(v.yaw) * cp, Math.sin(v.pitch), Math.cos(v.yaw) * cp);
-    for (let i = 0; i < 14; i++) {
-      e.position.copy(o).addScaledVector(_ed, d); e.lookAt(o); e.updateMatrixWorld(true); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (let k = 0; k < 8; k++) { _pk.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).project(e); const x = (_pk.x + 1) / 2 * W, y = (1 - _pk.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const m = 2 * d * t / H; _ex.setFromMatrixColumn(e.matrixWorld, 0); _ey.setFromMatrixColumn(e.matrixWorld, 1);
-      o.addScaledVector(_ex, ((x0 + x1) / 2 - W / 2) * m).addScaledVector(_ey, (H / 2 - (y0 + y1) / 2) * m); d *= clamp(Math.max((x1 - x0) / Math.max(40, q[2] - q[0]), (y1 - y0) / Math.max(40, q[3] - q[1])), 0.6, 1.6);
-    }
-    const hi = o.y + _ed.y * d; if (hi > 4.1 && !v.low) return restFit(Object.assign({}, v, { low: 1, pitch: Math.asin(clamp((4.05 - o.y) / d, 0, 1)) }));   // (from far off a look down stays under the roof's beams, as bayCam)
-    return { yaw: v.yaw, pitch: v.pitch, fov: v.fov, dist: d, tx: o.x, ty: o.y, tz: o.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - (q[1] + q[3]) / 2 };
+    const a = W / H, fr = REST.free || { top: 0.2 * H, bottom: 0.82 * H }, q = v.rect || REST.rect || [0.05 * W, fr.top + 10, 0.95 * W, fr.bottom - 10], b = restBox(), o = b.getCenter(_eo), hx = (b.max.x - b.min.x) / 2, hy = (b.max.y - b.min.y) / 2, hz = (b.max.z - b.min.z) / 2;
+    const f = H / 2 / (Math.tan(v.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), wh = (r) => [Math.max(40, r[2] - r[0]), Math.max(40, r[3] - r[1])], [w, h] = wh(q), d = restDist(hx, hy, hz, f, [q].concat(v.rects || []).map(wh));
+    let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - o.y) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
+    let s = restSpan(hx, hy, hz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(hx, hy, hz, pitch, f, d); }
+    return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: o.x, ty: o.y, tz: o.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - (q[1] + q[3]) / 2 - (s[1] - s[2]) / 2 };
   }
   // (the camera to a view of its own, null the home one; s seconds, 0 at once. The way round is the shorter one, from where the finger left it)
   function restLook(v, s) { const R = REST, g = R.goal = Object.assign({}, R.home, v || {});

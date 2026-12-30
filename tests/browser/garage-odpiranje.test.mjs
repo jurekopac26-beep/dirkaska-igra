@@ -6,7 +6,7 @@
 //  1. every door of the list opens and every window goes down or pops out; a door that stays shut has its reason; the draw calls stay
 //     the same, opened or shut (a cut door open: one more mesh, two calls with its shadow; shut: the mesh gone); all shut again, every
 //     vertex of the body is exactly where it was
-//  2. real taps (the garage's own onTap; the first tap on a part opens its choices, the next one on it moves it, js/garage-klik.js): a tap
+//  2. real taps (the garage's own onTap; the first tap on a part opens it and its choices, the next one shuts it, js/garage-klik.js): a tap
 //     on a rear door opens it and a tap on a pop-out window opens it, another tap shuts it;
 //     a rear door of its own (the Kozorog): the tap opens it alone, the front door stays shut; a tap on its window lowers it, another raises it
 //  2c. the Vran (a side-hung rear door as high as the car, its glass set in it): a real tap on the rear glass opens the door with its
@@ -79,9 +79,8 @@ try {
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
     const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
     const R = {}; await adv(1.5);
-    // (29. 12., js/garage-klik.js: the first tap on a part opens its choices and turns it to the player, the next one on the same part is the
-    // garage's old tap: a door or a lid opens, shuts, a window goes down, up; what the shop sells nothing for moves at the first tap: sam)
-    const tap = async (f) => { for (let i = 0; i < 2; i++) { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p), q = GarageKlik.P.partAt(...p), st = GarageKlik.M.st, last = !!q.sam || (st.el === q.el && !st.cel); g.onTap(...p); await adv(2); if (last) return { key: h.key, part: h.part }; } return null; };
+    // (K1388, 30. 12., js/garage-klik.js: the first tap on a door, a lid or a window already opens it and chooses the part; the next one shuts it)
+    const tap = async (f) => { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2); return { key: h.key, part: h.part }; };
     const rear = (h) => h.key === 'car:door' && /^door2/.test(h.part || ''), pop = (h) => h.key === 'car:win' && /^S[LR]$/.test(h.part || '');
     R.car = Garage3D.cur.M.id; R.d1 = await tap(rear); R.o1 = Garage3D.openAll; R.menu1 = GarageKlik.M.st.el;
     GarageKlik.back(); Garage3D.openPart(null); await adv(2); R.o2 = Garage3D.openAll;
@@ -113,7 +112,7 @@ try {
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
     const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
     const R = {}; await adv(1.5);
-    const tap = async (f) => { for (let i = 0; i < 2; i++) { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p), q = GarageKlik.P.partAt(...p), st = GarageKlik.M.st, last = !!q.sam || (st.el === q.el && !st.cel); g.onTap(...p); await adv(2); if (last) return { key: h.key, part: h.part }; } return null; };
+    const tap = async (f) => { await adv(0.75); const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2); return { key: h.key, part: h.part }; };
     const p0 = Float32Array.from(Garage3D.cur.v.body.geometry.attributes.position.array);
     R.car = Garage3D.cur.M.id; R.w1 = await tap(h => h.key === 'car:win' && /^door2/.test(h.part || '')); R.s1 = Garage3D.winState; R.w2 = await tap(h => h.key === 'car:win' && /^door2/.test(h.part || '')); R.s2 = Garage3D.winState;
     R.d1 = await tap(h => h.key === 'car:door' && /^door2/.test(h.part || '')); R.o1 = Garage3D.openAll; R.f1 = await tap(h => h.key === 'car:door' && /^door[LR]$/.test(h.part || '')); R.o2 = Garage3D.openAll;
@@ -141,7 +140,7 @@ try {
     const glass = () => { const cam = Garage3D.camera, V = cam.position.constructor, el = Garage3D.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false); cam.updateMatrixWorld();
       for (const i of gl) { const q = new V(0, 0, 0); for (let k = 0; k < 9; k++) q.setComponent(k % 3, q.getComponent(k % 3) + p[i * 3 + k] / 3); q.applyMatrix4(b.matrixWorld).project(cam);
         const x = el.left + (q.x + 1) / 2 * el.width, y = el.top + (1 - q.y) / 2 * el.height; if (x < 6 || x > 406 || y < 100 || y > 640) continue; const h = Garage3D.pick(x, y); if (h && h.key === 'car:trunk' && h.part === 'tailgate') return [x, y]; } return null; };
-    const tap = async () => { for (let i = 0; i < 2; i++) { await adv(0.75); const q = glass(); if (!q) return null; const h = GarageKlik.P.partAt(...q), st = GarageKlik.M.st, last = !!h.sam || (st.el === h.el && !st.cel); g.onTap(...q); await adv(2.5); if (last) return q; } return null; };
+    const tap = async () => { await adv(0.75); const q = glass(); if (!q) return null; g.onTap(...q); await adv(2.5); return q; };
     const zapri = async () => { const m = GarageKlik.M.st.el; GarageKlik.back(); await adv(1); Garage3D._dbg.user.yaw = 5.0; await adv(1.5); return m; };
     const st = () => { let m = 0, d = 0, e = 0; for (const i of gl) for (let k = 0; k < 9; k += 3) if (Math.hypot(p[i * 3 + k] - p0[i * 3 + k], p[i * 3 + k + 1] - p0[i * 3 + k + 1], p[i * 3 + k + 2] - p0[i * 3 + k + 2]) > 0.02) m++; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) d++; if (n[i] !== n0[i]) e++; } return { glass: m, p: d, n: e, open: Garage3D.openAll.tailgate || 0, calls: calls() }; };
     const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.openPart('tailgate'); dead.tailgate = d0;
@@ -160,7 +159,7 @@ try {
       const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
       const find = (f) => { for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && f(h)) return [x, y]; } return null; };
       const R = {}; await adv(1.5); Garage3D._dbg.user.yaw = 5.0; await adv(0.5); const el = document.getElementById('g-toast'); el.className = 'g-toast'; el.textContent = '';
-      const tap = async () => { for (let i = 0; i < 2; i++) { await adv(0.75); const p = find(h => h.key === 'car:trunk' && /^(trunk|tailgate)$/.test(h.part || '')); if (!p) return null; const h = Garage3D.pick(...p), q = GarageKlik.P.partAt(...p), st = GarageKlik.M.st, last = !!q.sam || (st.el === q.el && !st.cel); g.onTap(...p); await adv(2.5); if (last) return h.part; } return null; };
+      const tap = async () => { await adv(0.75); const p = find(h => h.key === 'car:trunk' && /^(trunk|tailgate)$/.test(h.part || '')); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(2.5); return h.part; };
       R.car = Garage3D.cur.M.id; R.t1 = await tap(); R.o1 = Garage3D.openAll; R.word = /\bon\b/.test(el.className) ? el.textContent : '';
       R.t2 = await tap(); R.o2 = Garage3D.openAll; GarageKlik.back(); Garage3D.openPart(null); await adv(2.5); return R; }, id);
     T.check(id + ': a tap on the boot door opens it (no word that the car has no such part), a second tap shuts it', bt.car === id && !!bt.t1 && bt.o1[bt.t1] === 1 && !bt.word && bt.t2 === bt.t1 && !(bt.o2[bt.t1] > 0), JSON.stringify(bt));

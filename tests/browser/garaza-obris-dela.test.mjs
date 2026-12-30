@@ -44,7 +44,7 @@ async function run(q, parts, car) {
   for (const [name, re, el, all = re] of parts) {   // (all: the whole part, the door with its window; re: where it is tapped)
     const mid = () => page.evaluate((re) => { const L = __find(re); if (!L.length) return null; const m = [0, 1].map(k => L.reduce((a, p) => a + p[k], 0) / L.length); return L.sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1]))[0]; }, re);
     const at = await mid(); if (!at) { R[name] = { at }; continue; }
-    await page.mouse.click(at[0], at[1]); await adv(12);
+    await page.mouse.click(at[0], at[1]); await adv(12); const first = await page.evaluate(() => { const o = Garage3D.openAll.doorR || 0; Garage3D.openPart(null); return o; }); await adv(12);   // (K1388: open at the first touch; shut again for the outline's measure)
     const st = await page.evaluate((re) => ({ menu: GarageKlik.M.root.dataset.st === 'del' ? GarageKlik.M.st.el : null, free: GarageKlik.M.prostor(), pts: __find(re) }), all), p = await pair(), nb = p.nb;
     // (the part's leftmost, rightmost, top and lowest points: blue near each. The rays know the door only down to its sill's panel and miss
     // a wing's end thinner than a pixel: up to 32 px from them)
@@ -54,9 +54,9 @@ async function run(q, parts, car) {
     const D = car && name === 'hood' ? 48 : 32, cover = (a, b) => !!a && !!b && (a[1] - a[0]) > 0.5 * (b[1] - b[0]) && (a[3] - a[2]) > 0.5 * (b[3] - b[2]);
     R[name] = { ok: st.menu === el && nb.length >= 60 && nb.filter(p => near(p, st.pts, D)).length >= nb.length * 0.97 && (car ? cover(N, B) : ends.every(p => near(p, nb, 14))), dark: p.on.room / p.off.room, free: !!N && !!F && N[0] >= F[0] - 4 && N[1] <= F[2] + 4 && N[2] >= F[1] - 4 && N[3] <= F[3] + 4,
       line: nb.filter(q => near(q, p.on.white, 4)).length / Math.max(1, nb.length), dim: p.tap.dim, calls: p.calls, menu: st.menu, n: nb.length, near: nb.filter(p => near(p, st.pts, D)).length, part: B, blue: N, room: F };
-    // (the door tapped again: it opens, the outline goes with it)
+    // (the shut door tapped again: it opens, the outline goes with it)
     if (name === 'door' && !q) { await page.evaluate(() => GarageKlik.M.kam(0)); await adv(4); const a2 = await mid(); await page.mouse.click(a2[0], a2[1]); await page.evaluate(() => GarageKlik.open('vrata')); await adv(16);
-      const o = await page.evaluate((re) => ({ open: Garage3D.openAll.doorR || 0, pts: __find(re) }), re), p2 = await pair(); R.swung = { open: o.open, n: p2.nb.length, near: p2.nb.filter(p => near(p, o.pts, 40)).length, blue: box(p2.nb), part: box(o.pts) }; }
+      const o = await page.evaluate((re) => ({ open: Garage3D.openAll.doorR || 0, pts: __find(re) }), re), p2 = await pair(); R.swung = { first, open: o.open, n: p2.nb.length, near: p2.nb.filter(p => near(p, o.pts, 40)).length, blue: box(p2.nb), part: box(o.pts) }; }
     await page.evaluate(() => { GarageKlik.back(); Garage3D.openPart(null); }); await adv(12); const off = await look();
     R[name].off = { n: off.blue.length - before.blue.length, room: off.room / before.room, dim: await page.evaluate(() => Garage3D.tapState.dim), st: await page.evaluate(() => GarageKlik.M.root.dataset.st) };
   }
@@ -72,7 +72,7 @@ try {
     T.check(how + 'the ' + name + ': the garage round it 58 % darker, at most 300 draw calls', r.dark > 0.36 && r.dark < 0.48 && r.calls <= 300, J([r.dark, r.calls]));
     T.check(how + 'the ' + name + ': the choices closed: no outline, the garage bright again', Math.abs(o.n) < 15 && !o.dim && o.st === 'zaprt' && Math.abs(o.room - 1) < 0.06, J(o)); };
   for (const [R, name, how] of [[A, 'door', ''], [A, 'wing', ''], [A, 'wheel', ''], [L, 'door', '?gfx=low, '], [L, 'wing', '?gfx=low, '], [L, 'wheel', '?gfx=low, ']]) good(R, name, how);
-  T.check('the door tapped again swings open, its outline goes with it', A.swung && A.swung.open > 0.95 && A.swung.n >= 60 && A.swung.near >= A.swung.n * 0.9, J(A.swung));
+  T.check('the door swings open at the first tap (and after it was shut), its outline goes with it', A.swung && A.swung.first > 0.95 && A.swung.open > 0.95 && A.swung.n >= 60 && A.swung.near >= A.swung.n * 0.9, J(A.swung));
   T.check('the first car is the career\'s', A.id === 'levs' && L.id === A.id, J([A.id, L.id]));
   for (const [car, parts] of [['muscle', [PARTS[0], HOOD]], ['truck', [PARTS[0], HOOD]], ['hudournik', [HOOD]], ['tiger', [PARTS[1]]], ['kaze', [PARTS[1]]]]) { const R = await run('', parts, car);
     T.check(car + ': this very car on the table, no errors', R.id === car && !R.errors.length, J([R.id, R.errors]).slice(0, 600));

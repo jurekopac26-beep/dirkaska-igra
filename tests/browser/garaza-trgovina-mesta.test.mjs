@@ -106,12 +106,12 @@ try {
   T.check(`FORMULA, LM, TRUCK: the rims and the wing changed and back to stock (${F.map(q => q.id + ' ' + q.n).join(', ')} parts with the owned ones)`, F.length === 3 && F.every(q => !q.bad.some(b => /^(platisca|krilo):/.test(b)) && !q.hid.includes('platisca') && !q.hid.includes('krilo')), JSON.stringify(F.map(q => [q.id, q.bad, q.hid])));
   T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => q.hid.length && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
 
-  // 5. the KOLIBRI's bonnet: the first tap opens its choices (still shut), the second raises it with the camera over the bay, the third shuts it
+  // 5. the KOLIBRI's bonnet: the first tap raises it and opens its choices, the second shuts it, the third raises it again
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
     const at = () => { const L = []; for (let y = 90; y < 830; y += 6) for (let x = 3; x < 412; x += 6) { const h = G.pick(x, y); if (h && h.key === 'car:hood' && h.part === 'hood') L.push([x, y]); } return L[L.length >> 1]; };
     const tap = async () => { const q = at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [GarageKlik.M.st.el, !!G.isOpen('hood')].join(); };
     g.closeMenu(); g.pickCar('kolibri'); await run(150); g.closeMenu(); await run(10); return [await tap(), await tap(), await tap()]; });
-  T.check('the KOLIBRI\'s bonnet: a tap opens the bonnet\'s choices, the next raises it, the next shuts it', H.join('|') === 'hauba,false|hauba,true|hauba,false', H.join('|'));
+  T.check('the KOLIBRI\'s bonnet: a tap raises it with its choices, the next shuts it, the next raises it', H.join('|') === 'hauba,true|hauba,false|hauba,true', H.join('|'));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
