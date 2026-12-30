@@ -24,7 +24,7 @@
   };
   /* the tufts in meshes of their own, as BT.softScen (userData.rob: the animals' and the people's tests of a free place leave them out),
      but in big chunks: a few meshes for the whole short circuit, so a draw call or two more at most */
-  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
+  const soft = (ctx, size) => { const ch = new API.Chunks(size); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, ctx.matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) ctx.root.add(grp); } }; };
   const wrap = (id, size, fn) => {
     const L = (API.rbLook || {})[id]; if (!L) return;
@@ -60,7 +60,7 @@
         const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 5, h = R();
         if (!free(x, z, 1) || nrLC(x, z) !== 1) continue;
         if (R() < 0.55) cushion(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.4, 0.22 + h * 0.18, vary(SK.under, R, 0.03), R);
-        else tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.3, 0.32 + h * 0.26, vary(SK.fern, R, 0.03), R, 6);
+        else tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.3, 0.32 + h * 0.26, vary(SK.fern, R, 0.03), R, 6, 4);
         st.podrast++;
       } });
     // ~30-60 m out: loose tussock groups on the dry grass and the heath, a young pine of the heath now and then

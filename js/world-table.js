@@ -187,7 +187,7 @@
   // a stay's peg: outwards (o), along the road where the ground falls away or rises there (a), else short ones: s, outwards, or t, along the road. The first that is clear
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
   const STAY = { balea: { '5R': 'a' }, canaries: { '0L': 'a' }, chamarel: { '2L': 'a' }, hakone: { '0R': 'a' }, izoard: { '2L': 'a-' }, katu: { '1R': '-', '3R': 't' }, killar: { '0L': 'a' }, mombasa: { '0R': 'a' }, ngorongoro: { '0R': '-' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
-  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L', savusavu: '5R', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building
+  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building or the foot of a cut bank
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
     const at = { o: () => [a + sd * 2.3, z * 1.8], a: () => [E.out(a + sd * 0.1, z * 3.4, 0.12), z * 3.4], s: () => [a + sd * 0.9, z * 1.2], t: () => [E.out(a + sd * 0.1, z * 2.2, 0.12), z * 2.2] };
@@ -274,7 +274,7 @@
     const { O } = tb, lo = O.tier === 0, ring = !!O.ring, look = ring ? arm : cloth;
     const cells = []; for (const f of tb.fr) { f.p = place(T, f.i);
       for (const [q, sd] of [['aL', -1], ['aR', 1]]) { if (f[q] !== undefined) continue;
-        for (const r of NEAR[T.def.id] === f.k + q[1] ? [0.5] : [0.95, 0.7, 0.5]) { f[q] = f.p.out(0, 0, r, sd, Math.min(1.7, r * r * 2)); if (f.p.clear(O, f[q], 0, 0.35)) break; } }
+        for (const r of (NEAR[T.def.id] || '').split(' ').includes(f.k + q[1]) ? [0.5] : [0.95, 0.7, 0.5]) { f[q] = f.p.out(0, 0, r, sd, Math.min(1.7, r * r * 2)); if (f.p.clear(O, f[q], 0, 0.35)) break; } }
       if (ring && !f.p.clear(O, f.aR, 0, 0.9) && f.p.clear(O, f.aL, 0, 0.9)) f.side = -1;   // (the mast's block would stand on another leg of the road)
       cells.push(...look.cells(f, f.aR - f.aL)); } cells.sort((p, q) => q.H * q.q - p.H * p.q);
     const A = atlas(cells, O, lo); o.ownTex.push(A.t);

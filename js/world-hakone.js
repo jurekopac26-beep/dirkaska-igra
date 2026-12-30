@@ -445,7 +445,7 @@
       for (let k = 0; k < 5; k++) { const a = k / 4 * TAU + R() * 0.6, d = k < 4 ? 0.29 + R() * 0.1 : 0.04; head(Math.cos(a) * d, (k < 4 ? 0.6 : 0.74) + R() * 0.06, Math.sin(a) * d, 0.14 + R() * 0.035, su ? [0.9, 0.92, 0.98] : [0.42, 0.4, 0.26]); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 5) { geo.sop = 0.6; geo.sopV = 1; geo.sopB = [0.24, 0.4, 0.13]; } return geo;
   }
 
   /* ---- the view beyond the corridor (HK_DATA.far: the caldera, Odawara and the coast of Sagami Bay on a 200 m grid; HK_DATA.fuji: Mount Fuji's
