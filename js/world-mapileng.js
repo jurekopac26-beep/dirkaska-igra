@@ -46,7 +46,7 @@
         paddy: [[0.34, [0.45, 0.39, 0.31]], [0.25, [0.42, 0.45, 0.29]], [0.3, [0.35, 0.425, 0.255]], [0.11, [0.52, 0.485, 0.355]]], rows: [1.15, 1.7, 40],   // (round 10: muted, as the slopes; rows [m between the maize's rows along the contour, m of the grid they're sown on, within m of the road])
        
         wall: [0.6, 0.6, 0.57], dike: [0.52, 0.5, 0.42] },
-      lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5] },   // (round 15: no edge lines: no source shows them on this pass, a mountain road of about 6 m; round 14's: edge: [1, 1, 0.98], rob: 0.9)
+      lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5], edge: [1, 1, 0.98], rob: 0.9 },   // (round 14: the solid white edge lines, QCVN 41's line 3.1; rob: m from the asphalt's edge to their inner side, clear of its broken edge and the gravel over it)
       bankina: [[0.34, 0.415, 0.2], [0, 0, 0, 0.35, 0.8, 0.9, 0.75]],   // (round 14: the verge under grass and weeds, only the strip at the asphalt bare: the green, how much of it in the shoulder's seven columns)
       para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7] },
       rocks: { main: [[0.48, 0.48, 0.46], [0.54, 0.535, 0.505], [0.42, 0.425, 0.41], [0.59, 0.585, 0.555]], alt: [[0.39, 0.385, 0.355], [0.45, 0.435, 0.395]], karst: 1, zleb: 1 },
