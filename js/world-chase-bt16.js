@@ -47,7 +47,7 @@
       put: (S, x, y, z, h, R) => { grm(S, x, y, z, 0.42 + h * 0.4, 0.26 + h * 0.2, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R, 5); S.st.grmicevje++; } },
     far: { ok: (c) => c === 0 ? 0.42 : c === 2 ? 0.3 : 0, n: [2, 3], litter: 0.4, lit: 'sand', lr: [1.6, 3.0], ln: 'pesek',
       put: (S, x, y, z, h, R) => { grm(S, x, y, z, 0.6 + h * 0.5, 0.3 + h * 0.25, vary(mix3(S.c.scrub, S.c.scrub2, R()), R, 0.03), R, 5); S.st.grmicevje++; } },
-    col: { scrub: [0.56, 0.56, 0.47], scrub2: [0.49, 0.5, 0.4], pebble: [0.66, 0.61, 0.52], sand: [0.82, 0.74, 0.58] } };
+    col: { scrub: [0.42, 0.42, 0.33], scrub2: [0.36, 0.37, 0.28], pebble: [0.64, 0.59, 0.49], sand: [0.73, 0.67, 0.53] } };
 
   /* Pikes Peak's land cover for the bands, from the builder's own ground (its treeline, its slope, the snow's height) */
   World.ext.goreRob.pkLC = (gH, slope, treeline) => (x, z) => {
@@ -67,6 +67,10 @@
         const T = API.T, pd = T && T.def.pit, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0, { nrGround, nrSlope, nrLC, nrNear } = API;
         const bad = (x, z) => { if (!ps) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === ps && !!T.pitAt(q.i * T.ds); };
         const st = World.ext.goreRob({ excluded: ctx.excluded, root: ctx.root, out: ctx.out }, 'lusail', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad });
+        // (dark in the rain with the ground of world-lusail.js luGround: dry patches shone on it; on a copy of the material: the scenery's own
+        // is the buildings', the stands' and the walls' too, and those stay as they are)
+        const own = new Map(), wetOf = (m0) => { let m = own.get(m0); if (!m) { m = API.ownRnd(() => m0.clone()); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.userData = Object.assign({}, m0.userData, { wet: true }); own.set(m0, m); } return m; };
+        ctx.root.traverse((o) => { if (o.isMesh && o.material.isMeshLambertMaterial && (o.name === 'rob' || o.parent && o.parent.name === 'rob')) o.material = wetOf(o.material); });
         if (r) r.robBt = st;
       } catch (e) { console.error('chase-bt16:', e); }
       return r;
