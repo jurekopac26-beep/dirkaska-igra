@@ -73,22 +73,22 @@ try {
   await run(60, 0.04, true); const e1 = await full('turn'); await calm(); const e2 = await full('size'); await calm();
   T.check('another car tapped, then the turn over: that frame drawn, not an empty canvas', e1.k < 1 && e1.k1 === 1 && e1.busy && e1.lit > 0.5, JSON.stringify(e1));
   T.check('another car tapped, then another screen size: drawn as well', e2.busy && e2.lit > 0.5, JSON.stringify(e2));
-  // (the camera to a view of its own, null: back home, on a device that needs `base` seconds for a picture at the full resolution, fewer
+  // (the camera to a view of its own and back (look(null) leaves it where it is, 30. 12.: only the player turns it), on a device that needs `base` seconds for a picture at the full resolution, fewer
   // for a smaller one; 0: one that keeps up. ks: the levels in the move; k, w: at the frame it ended. What the moves so far needed is
   // forgotten first: the page ran by itself at the cars tapped above, on whatever this computer is)
   const still = () => page.evaluate(async () => { __garage.hold = true; let n = 0; for (; n < 400 && !(Garage3D.calm && !Garage3D.busy); n++) { Garage3D.frame(0.016); for (let i = 0; i < 20; i++) await null; } Garage3D.frame(0.016); return n; });
   await still(); await page.evaluate(() => { Garage3D._dbg.adr.mk = 1; });
   const move = (yaw, base) => page.evaluate(([yaw, base]) => { __garage.hold = true; const G = Garage3D, A = G._dbg.adr, gl = document.getElementById('g-gl'), ks = [], want = A.want; let n = 0, wm = 1e9;
-    G.look(yaw === null ? null : { yaw }, 0.8);
+    G.look({ yaw }, 0.8);
     for (; n < 400; n++) { G.frame(Math.max(1 / 60, base * A.k * A.k)); if (!G.moving) break; if (ks[ks.length - 1] !== A.k) ks.push(A.k); wm = Math.min(wm, gl.width); }
     return { n, ks, wm, k: A.k, w: gl.width, turn: A.want === want }; }, [yaw, base]);
   const down = (ks) => ks.every((k, i) => !i || k < ks[i - 1]), last = (a) => a[a.length - 1];
-  const m0 = await move(0.6, 0), m1 = await move(null, 0);
+  const m0 = await move(0.6, 0), m1 = await move(0, 0);
   T.check('the camera moves, a device that keeps up: the resolution untouched', [m0, m1].every(m => m.n > 30 && m.n < 70 && String(m.ks) === '1' && m.k === 1 && m.w === w0), JSON.stringify([m0, m1]));
   const m2 = await move(0.6, 0.035);
   T.check('a slow one: lowered within the move, the canvas smaller, never under ×0,75', m2.ks[0] === 1 && m2.ks.length > 1 && down(m2.ks) && last(m2.ks) >= 0.75 - 1e-9 && m2.wm < w0 * 0.9, JSON.stringify(m2));
   T.check('the move over: the full resolution in that very frame', m2.n < 70 && m2.k === 1 && m2.w === w0, JSON.stringify(m2));
-  const m3 = await move(null, 0.035);
+  const m3 = await move(0, 0.035);
   T.check('the next move from where the last one ended, at most a step above, and the turn keeps its own', m3.ks[0] < 1 && m3.ks[0] <= last(m2.ks) + 0.0501 && down(m3.ks) && m3.k === 1 && m3.w === w0 && m2.turn && m3.turn, JSON.stringify(m3));
   // (a part bought: the show's beginning as it is, the rest run quickly)
   const show = await page.evaluate(async (base) => { const g = __garage, G = Garage3D, A = G._dbg.adr, K = GarageKlik, gl = document.getElementById('g-gl'), ks = [], rest = async () => { for (let i = 0; i < 20; i++) await null; }; g.hold = true; for (const k in g.S.cars) g.S.cars[k].own = k === g.S.car; g.S.rent = null; g.S.money = 5e6; g.render();

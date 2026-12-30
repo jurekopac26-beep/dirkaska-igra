@@ -24,7 +24,7 @@ const T = checker('garaza-klik-izbira'), srv = await serve(), browser = await la
 const PROFILE = { v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, guide: 1, flag: '' };
 
 async function open(q, store) {
-  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 3, hasTouch: true }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript((store) => { for (const k in store) if (!localStorage.getItem('t:' + k)) { localStorage.setItem('t:' + k, '1'); localStorage.setItem(k, JSON.stringify(store[k])); } }, store);
   await page.goto(srv.base + '/garaza.html' + q); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { const p = WebGL2RenderingContext.prototype, full = {};
@@ -37,7 +37,7 @@ async function open(q, store) {
     window.__until = async (f, max = 400, step = 0.05) => { let show = false; for (let n = 0; n < max && !f(); n++) { __garage.advance(step); show = show || Garage3D.busy; await new Promise(r => setTimeout(r, 5)); } return { ok: !!f(), show }; };
     window.__car = async (id, own) => { GarageKlik.back(); if (own != null) __garage.S.cars[id].own = own; if (Garage3D.cur.M.id !== id) __garage.pickCar(id); return (await __until(() => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy && !Garage3D.moving, 900, 0.1)).ok; };
     // (how much of the car's picture is of a colour, r g b)
-    window.__much = async (c) => { await __until(() => !Garage3D.moving, 200); __draw(true); Garage3D.frame(0.03); const s = Garage3D.renderer.domElement, k = document.createElement('canvas'); k.width = s.width; k.height = s.height; const x = k.getContext('2d'); x.drawImage(s, 0, 0); __draw(false);
+    window.__much = async (c) => { await __until(() => Garage3D.calm && !Garage3D.moving && !Garage3D.swapping, 400); __draw(true); Garage3D.frame(0.03); const s = Garage3D.renderer.domElement, k = document.createElement('canvas'); k.width = s.width; k.height = s.height; const x = k.getContext('2d'); x.drawImage(s, 0, 0); __draw(false);
       const b = Garage3D.box('car'), q = s.width / s.clientWidth, d = x.getImageData(b.x * q | 0, b.y * q | 0, b.w * q | 0, b.h * q | 0).data; let n = 0; for (let i = 0; i < d.length; i += 4) { const m = Math.max(d[i], 1), f = c[0] / m; if (m > 70 && Math.abs(d[i + 1] * f - c[1]) < 34 && Math.abs(d[i + 2] * f - c[2]) < 40) n++; } return n; };
     // (a car as it is saved: the real profile's cars are in the career, a test profile's in the garage's own)
     window.__saved = (id) => { const g = (k) => JSON.parse(localStorage.getItem(k) || 'null') || {}, a = g('apex-garage'), k = g('tdgp-career'), real = a.mode === 'game', c = ((real ? k.garage && k.garage.cars : a.cars) || {})[id] || {}; return Object.assign({}, c, { own: real ? (k.cars || []).includes(id) : !!c.own }); };
