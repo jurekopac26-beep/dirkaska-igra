@@ -289,6 +289,9 @@
             '  zwall *= mix( vec3( 0.86, 0.85, 0.82 ), vec3( 1.03, 1.025, 1.01 ), smoothstep( 0.3, 0.68, zw1.r ) );\n' +
             (kind === 'com' ? '' : '  float zsy = ( zO.y - zc.y ) / max( abs( zS.y ), 1e-4 ) - 0.12, zex = min( abs( zc.x - zO.x ), abs( zc.x - zO.z ) ) / max( abs( zS.x ), 1e-4 ), zix = step( zO.x, zc.x ) * step( zc.x, zO.z );\n' +
             '  if ( zD > 0.0 && zsy > 0.0 ) zwall *= vec3( 1.0 ) - vec3( 0.34, 0.36, 0.4 ) * exp( - zsy * 1.1 ) * max( zix * 0.4, exp( - zex * 5.0 ) ) * ' + (lo ? '0.8' : '( 0.35 + 0.95 * texture2DLodEXT( uZn, vec2( ztw * 0.7, vOuW.y * 0.03 ), zbl ).r )') + ';') + ' }\n' +
+            // (a rendered front's sill courses: about two houses in three have a stone band under the windows of the first and the top storey, 16 cm, its shade under it)
+            (kind === 'com' ? '' : 'if ( zF > 1.5 && ! zrl && zin < 0.5 && zhH( vec3( zb, 2.0, 5.0 ) ) < 0.65 && ( zid.y < 0.5 || zid.y > zF - 1.5 ) ) { float zsc = ( zO.y - zc.y ) / max( abs( zS.y ), 1e-4 ), zsa = 0.5 * length( zdy ) + 0.004;\n' +
+            '  float zs1 = smoothstep( - zsa, zsa, zsc ) * ( 1.0 - smoothstep( 0.16 - zsa, 0.16 + zsa, zsc ) ), zs2 = smoothstep( 0.16 - zsa, 0.16 + zsa, zsc ) * ( 1.0 - smoothstep( 0.18, 0.3, zsc ) ); zwall = mix( zwall, vec3( 0.7, 0.68, 0.63 ), 0.75 * zs1 ) * ( 1.0 - 0.36 * zs2 ); }\n') +
             'if ( zF > 0.5 ) { float zd = ( zF - zU.y ) / max( abs( zS.y ), 1e-4 ); zwall *= zd < 0.42 ? ( zd < 0.1 ? 1.12 : zd < 0.16 ? 0.72 : zd < 0.36 ? 1.06 : 0.62 ) : 1.0 - 0.4 * exp( - ( zd - 0.42 ) * 2.2 );' +
             ' zwall *= zhm < 0.3 ? ( zhm > 0.24 ? 1.12 : zhm < 0.07 ? 0.66 : 1.06 ) : 1.0; }',
           'zwall *= 0.985 + 0.05 * zam; if ( zrev > 0.9 ) zwall = ( vColor.rgb * 0.68 + vec3( 0.278, 0.269, 0.246 ) ) * vec3( 0.83, 0.81, 0.76 ); else if ( zrev > 0.0 ) zwall = vColor.rgb * vec3( 0.675, 0.6525, 0.6 ) * zrev;',
@@ -426,7 +429,7 @@
         'float zq = zvc.b / max( zvc.r, 0.01 );',
         'diffuseColor.rgb *= mix( zvc, zfl > 0.5 ? vec3( 0.5, 0.605, 0.355 ) : mix( zvc, vec3( 0.5, 0.605, 0.355 ), 0.7 ), zgn ) / max( vColor.rgb, vec3( 0.01 ) );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
-        'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = zfl > 0.5 ? smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgas ) : smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.29 + 0.25 * zhP.a, zas );',
+        'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = zfl > 0.5 ? smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgas ) : smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.33 + 0.28 * zhP.a, zas );',
         // (that asphalt: trodden and patched in broad fields, the paver's seams, trenches, cracks and covers of zhWearTex's sheets, along the town's blocks, its grey a little warm)
         'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b )' + (LOD.tier === 0 ? '' : ' * mix( 1.0, 2.0 * zwa, 0.85 )') + ', zas );',
         'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
@@ -842,12 +845,16 @@
     // none over a crossing or a tram's rail
     const EDGE = 0.58, EW = [0.9, 0.9, 0.87], edgeOn = (i, sd) => { const w = T.wAt(i), o = (sd ? 1 : -1) * (w - EDGE - 0.075), tc = tracksAt(i); return !crossI[i] && !(tc && tc.some(c => Math.abs(c - o) < 0.8)); };
     const edgePt = (i, sd) => { const w = T.wAt(i); return sd ? [Pt(i, w - EDGE - 0.15, 0.036), Pt(i, w - EDGE, 0.036)] : [Pt(i, -w + EDGE, 0.036), Pt(i, -w + EDGE + 0.15, 0.036)]; };
+    // the tracks' bed: the asphalt between the rails and 0.45 m beyond the outer ones is laid on its own (darker, a sealed joint along either side, an
+    // estimate); [its left edge, its right edge, 1 where there are tracks]
+    const BEDK = 0.86, bedAt = (i, w) => { const tc = tracksAt(i); if (!tc) return [-w / 2, w / 2, 0]; const a = Math.max(-w + 0.8, Math.min(...tc) - 1.02), b = Math.min(w - 0.8, Math.max(...tc) + 1.02); return b > a ? [a, b, 1] : [-w / 2, w / 2, 0]; };
     const roadG = [];   // (a chunk's asphalt: drawn with its asphalt pavements in one piece, added with the verges below)
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB(true), gl = new RB(), kerbS = [strips(gl), strips(gl)], railS = strips(gl), edgeS = [strips(gl), strips(gl)]; let pr = -1; roadG.push(gr);
+      const gr = new RB(true), gl = new RB(), kerbS = [strips(gl), strips(gl)], railS = strips(gl), bedS = strips(gl), edgeS = [strips(gl), strips(gl)]; let pr = -1; roadG.push(gr);
       for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
-        const i = ii % N, w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = ii * ds / tileL;
-        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
+        const i = ii % N, w = T.wAt(i), [ba, bb, bt] = bedAt(i, w), offs = [-w, ba, ba, (ba + bb) / 2, bb, bb, w], v = ii * ds / tileL;
+        const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map((o, k) => { const c = shade(i, o, w); return bt && k > 1 && k < 5 ? c.map(e => e * BEDK) : c; }), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) { gr.link(pr, r, 0, 1); gr.link(pr, r, 2, 4); gr.link(pr, r, 5, 6); } pr = r;
+        bedS.add(bt ? [ba - 0.04, ba + 0.04, bb - 0.04, bb + 0.04].map(o => Pt(i, o, 0.03)) : null, [SEAL, SEAL, SEAL, SEAL], tramI[i]);
         for (const sd of [0, 1]) kerbS[sd].add(kerbOff[sd][i] ? null : sd ? KO.map(o => Pt(i, w - o, 0.034)).reverse() : KO.map(o => Pt(i, -w + o, 0.034)), sd ? KR : KC, 0);
         for (const sd of [0, 1]) edgeS[sd].add(!mouth[sd][i] && edgeOn(i, sd) ? edgePt(i, sd) : null, [EW, EW], 0);
         const tc = tracksAt(i);
@@ -866,7 +873,7 @@
           }
         }
       }
-      kerbS[0].flush(); kerbS[1].flush(); railS.flush(); edgeS[0].flush(); edgeS[1].flush();
+      kerbS[0].flush(); kerbS[1].flush(); railS.flush(); bedS.flush(); edgeS[0].flush(); edgeS[1].flush();
       for (const s of CRS) { const i = T.idx(s); if (i < c0 || i >= c0 + RC) continue;   // the crossings: bars of 0.5 m, 0.5 m apart, across the road
         const w = T.wAt(i), D = lanesN(i) >= 4 ? 4 : 3, nb = Math.floor(2 * w - 0.5);
         for (let q = 0; q < nb; q++) { const o = -(nb - 0.5) / 2 + q; quad(gl, PtF(s - D / 2, o, 0.034), PtF(s - D / 2, o + 0.5, 0.034), PtF(s + D / 2, o, 0.034), PtF(s + D / 2, o + 0.5, 0.034), YEL); } }
@@ -2574,14 +2581,14 @@
         'if ( vLf.w < 0.06 + 0.5 * lfT.g + 0.14 * lfA ) discard;\n' +
         // (the crown's boughs: clumps of ~1-2 m lit from above and dark in between, the greens a shade apart from tree to tree and from the shade to the tips)
         'vec4 lfB = texture2D( uZn, lfU * 0.12 ), lfC = texture2D( uZn, lfU * 0.12 + vec2( 0.01, 0.03 ) );\nfloat lfH = lfB.r * 0.55 + lfB.b * 0.45, lfE = lfH - ( lfC.r * 0.55 + lfC.b * 0.45 ), lfD = smoothstep( 0.3, 0.68, lfH + 0.1 * lfA );\n' +
-        'if ( vLf.w < 0.36 - 0.6 * lfH + 0.3 * lfT.g ) discard;\n' +
+        'if ( vLf.w < 0.46 - 0.66 * lfH + 0.34 * lfT.g ) discard;\n' +
         'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.68 );\n' +
-        'diffuseColor.rgb *= mix( vec3( 0.6, 0.66, 0.66 ), vec3( 1.0, 0.98, 0.9 ), lfD ) * clamp( 1.0 + 1.3 * lfE, 0.78, 1.24 ) * ( 0.22 + 1.12 * lfT.r ) * mix( 0.62, 1.08, smoothstep( 0.3, 0.8, vLh.x ) ) * mix( vec3( 0.88, 0.94, 0.93 ), vec3( 1.06, 1.01, 0.9 ), vLt );\n}');
+        'diffuseColor.rgb *= mix( vec3( 0.5, 0.56, 0.58 ), vec3( 1.08, 1.04, 0.92 ), lfD ) * clamp( 1.0 + 1.3 * lfE, 0.78, 1.24 ) * ( 0.22 + 1.12 * lfT.r ) * mix( 0.62, 1.08, smoothstep( 0.3, 0.8, vLh.x ) ) * mix( vec3( 0.88, 0.94, 0.93 ), vec3( 1.06, 1.01, 0.9 ), vLt );\n}');
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying float vLt;\nvarying vec4 vLf;\nvarying vec3 vLn;\nvarying vec2 vLh;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLh = vec2( position.y, length( position.xz ) );\nvLn = normal;\nvLf = vec4( position, abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ) );\n' +
         '#ifdef USE_INSTANCING\nvLf.xyz = position * vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) ) + instanceMatrix[3].zxy * 0.37;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\nvLt = fract( wPh * 13.7 );\n' +
-        'if ( length( position.xz ) > 0.05 && position.y > 0.22 ) { vec3 wQ = position * 9.0 + wPh * 31.0; transformed += normal * 0.055 * ( sin( wQ.x + wQ.y * 0.7 ) * sin( wQ.z - wQ.y * 0.9 ) + 0.5 * sin( wQ.y * 1.9 + wQ.x * 1.3 ) ); }\n' +
+        'if ( length( position.xz ) > 0.05 && position.y > 0.22 ) { vec3 wQ = position * 9.0 + wPh * 31.0; transformed += normal * ( 0.06 * sin( wQ.x + wQ.y * 0.7 ) * sin( wQ.z - wQ.y * 0.9 ) + 0.036 * sin( wQ.y * 1.9 + wQ.x * 1.3 ) + 0.026 * sin( wQ.z * 2.3 - wQ.x * 1.7 ) ); }\n' +
         'float wK = position.y * position.y * 0.014;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'zhTreeWind'; nightLit(tMat, 0.1); tMat.userData.noVz = true;   // (the street's lamps reach the crowns too; leaves are no ground: js/vzmetenje.js)
@@ -2858,7 +2865,7 @@
       // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
-      const VSC = [[0.8, 0.8, 0.81], [0.735, 0.72, 0.655], ...GCOL.slice(2, 4), [0.75, 0.75, 0.735]];   // (OSM's setts beside the road in granite's grey; a gravel path beside the race's road: the run-off before the blocks is asphalt, def.runoffTarmac)
+      const VSC = [[0.9, 0.888, 0.872], [0.735, 0.72, 0.655], ...GCOL.slice(2, 4), [0.75, 0.75, 0.735]];   // (OSM's setts beside the road in granite's grey; a gravel path beside the race's road: the run-off before the blocks is asphalt, def.runoffTarmac)
       const vsf = [new Uint8Array(N), new Uint8Array(N)];
       {
         const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];
@@ -2886,7 +2893,7 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), ordered = side > 0 ? pts : pts.slice().reverse();
             const uA = vr.map(([o]) => [(side * o + T.wAt(i)) / tileL, ii * ds / tileL]);   // (the asphalt's sheet runs on from the road's: its seams along the kerb)
-            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], cols = vr.map((_, k) => k === 0 ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
+            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], cols = vr.map((_, k) => k === 0 && f ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
               return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), f ? ordered.map(p => [p[0] / 14, -p[2] / 14]) : side > 0 ? uA : uA.slice().reverse()), f]; };
             const f = vsf[si][i], P = pv[si];
             if (P && P[2] !== f) { const r = put(P[2]); P[0].link(P[1], r[1], 0, 4); pv[si] = null; }   // (the old surface up to this sample, the new one on)
