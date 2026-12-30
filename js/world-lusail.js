@@ -818,10 +818,16 @@
     }
   }
 
+  // the debris fences of 2023 (round 16; sources in docs/proge/lusail.md: by one description over 2.5 km of new ones, posts 6 m apart): behind the
+  // steel rail on the outside of the corners, along the run-offs, where a car that runs wide comes to it. [from, to, side] in metres from the
+  // finish line; which corners by eye, no source lists them
+  const LU_MREZA = [[404, 650, -1], [726, 940, 1], [990, 1134, -1], [1380, 1730, -1], [1852, 2026, 1], [2220, 2468, -1], [2606, 2760, -1], [2812, 3000, 1], [3444, 3626, -1], [3646, 3800, -1], [3856, 4010, -1], [4174, 4338, 1], [4616, 4832, -1]];
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
       pitBox: [-290, 100, 1], pitTower: -275, vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight, race control's tower on its south end (round 15, the designer's page); the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
       curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.1, 0.32, 0.2], top: 4.2, post: [0.22, 0.35, 0.27] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link and its posts green as in the 2013 photograph, 721 B, 28. 12.)
+      railProfil: true, netS: LU_MREZA,   // (round 16: the steel rail as the W beam it is; a debris fence behind it on the outside of the corners. Both only drawn: the barrier and what stands on it, out.barKind, as before)
       wear: [-1e9, 1e9, 0], roTaper: [14, 10], roMehko: 10, pasOdmik: true,   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       seats: [0.184, 0.373, 0.69],   // (every stand's seats one blue: the user's choice of 30. 12. 2026, d19-lusail-sedezi, B; the main stand's in the 2013 photograph)
@@ -933,6 +939,14 @@
     // (round 14) the pit boxes' white paint, a small mesh of the walls' kind that laid no shadow: among the walls (flat on the ground, its shadow falls on nothing)
     if (ena) for (const [k, L] of [...G]) { const m = L[0].material, e = ena[0]; if (L === ena || !L[0].isMesh || L[0].name || L[0].castShadow || L[0].renderOrder || !m.userData.luFlat || m.map || m.side || m.transparent || m.polygonOffset || m.emissive.getHex() || m.color.getHex() !== e.material.color.getHex() || !L[0].geometry.index !== !e.geometry.index || Object.keys(L[0].geometry.attributes).sort().join() !== Object.keys(e.geometry.attributes).sort().join()) continue;
       G.delete(k); for (const o of L) { o.material = e.material; o.castShadow = true; e.parent.add(o); ena.push(o); } }
+    // (round 16) the undersides of the posts, the blocks and the walls down at the ground: turned straight down and lower than the road beside them, so no camera sees them; left out, they pay for the new fence's posts
+    if (ena) for (const o of ena) { const g = o.geometry; if (g.index) continue; const P = g.attributes.position.array, M = g.attributes.normal.array, n = P.length / 9, keep = [];
+      for (let t = 0; t < n; t++) { const q = t * 9; let dol = M[q + 1] < -0.99 && M[q + 4] < -0.99 && M[q + 7] < -0.99;
+        if (dol) { let b = 0, bd = Infinity; for (let i = 0; i < T.N; i += 8) { const d = (T.px[i] - P[q]) ** 2 + (T.pz[i] - P[q + 2]) ** 2; if (d < bd) { bd = d; b = i; } } dol = Math.max(P[q + 1], P[q + 4], P[q + 7]) < T.hy[b] - 0.05; }
+        if (!dol) keep.push(t); }
+      if (keep.length === n || !keep.length) continue;
+      const h = new THREE.BufferGeometry(); for (const a in g.attributes) { const A = g.attributes[a], w = A.itemSize * 3, arr = new A.array.constructor(keep.length * w); keep.forEach((t, k) => arr.set(A.array.subarray(t * w, t * w + w), k * w)); h.setAttribute(a, new THREE.BufferAttribute(arr, A.itemSize, A.normalized)); }
+      g.dispose(); o.geometry = h; }
     API.ownRnd(() => { for (const L of G.values()) {
       if (L.reduce((s, o) => s + num(o), 0) > LU_KOS.vse) continue;
       const C = L.map((o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return { L: [o], s: g.boundingSphere.clone(), n: num(o) }; });
