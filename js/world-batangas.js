@@ -496,28 +496,35 @@
   function btLinkRow(x, z, nx, nz, HW, free) {
     const K = Math.ceil(HW * 4), ok = []; for (let k = -K; k <= K; k++) { const o = k / K * HW; ok.push(free(x + nx * o, z + nz * o) ? o : null); }
     let a = 0, b = -1; for (let k = 0, s = -1; k <= ok.length; k++) { if (k < ok.length && ok[k] !== null) { if (s < 0) s = k; } else { if (s >= 0 && k - 1 - s > b - a) { a = s; b = k - 1; } s = -1; } }
-    return b - a < 1 ? null : [ok[a], ok[b]];
+    if (b - a < 1) return null;
+    const fine = (k, d) => { if (k + d < 0 || k + d >= ok.length) return ok[k]; let y = ok[k], n = y + d * HW / K; for (let t = 0; t < 4; t++) { const m = (y + n) / 2; if (free(x + nx * m, z + nz * m)) y = m; else n = m; } return y; };   // (the drawn edge: to 2 cm, right up to the kerb)
+    return [ok[a], ok[b], fine(a, -1), fine(b, 1)];
   }
   // the height: the road's up to the barrier, down onto the land within 1.2 m behind it. Behind the barrier of the nearest sample (over): nrNear's dd is
   // the least over the samples around, 0 still 2 m behind a barrier that runs outwards, and the asphalt hung 0.3 m over the photographers' feet there.
   // Points across every 0.6 m at most, so that the fall stays at the barrier; the circles in out.cestaKrogi: verge() plants no grass clumps on it
   function btLink({ root, exclPush, CR, tex, out }, st) {
     const T = API.T, ck = out.cestaKrogi || (out.cestaKrogi = []), over = (n) => n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]), rb = new RB(true, true), col = [1.0, 0.88, 0.76], dust = [1.12, 0.9, 0.7], free = (x, z) => {   // (the kerbs: js/world-rbring.js, inside of every bend and outside in the tighter ones)
-      const n = nrNear(x, z), k = n.i >= 0 ? T.k[n.i] : 0, kerb = n.i >= 0 && T.curb[n.i] && (n.lat * k > 0 || Math.abs(k) > 1 / 70);
-      return n.i < 0 || Math.abs(n.lat) >= T.w + (kerb ? T.curbW : 0) + 0.05;
+      const n = nrNear(x, z), kb = (i) => { i = (i + T.N) % T.N; return T.curb[i] && (n.lat * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70); };
+      if (n.i < 0 || !kb(n.i)) return n.i < 0 || Math.abs(n.lat) >= T.w + 0.05;
+      const m = Math.max(1, Math.round(3 / T.ds)); let e = 0; while (e < m && kb(n.i + e + 1) && kb(n.i - e - 1)) e++;   // (a kerb's end runs in to the road over 3 m, robKonec: the asphalt follows it, no brown wedge between)
+      return Math.abs(n.lat) >= T.w + (T.curbW + 0.02) * lerp(0.6, 1, Math.sqrt(e / m));
     };
     for (const { HW, p } of LINKS) {
-      const pts = btLinkPts(p), M = Math.ceil(HW * 2 / 0.6); let prev = -1, along = 0, all = 0; for (let q = 1; q < pts.length; q++) all += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
+      const pts = [], P0 = btLinkPts(p), W0 = P0.map(([x, z], q) => { const a = P0[Math.max(0, q - 1)], b = P0[Math.min(P0.length - 1, q + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return btLinkRow(x, z, (a[1] - b[1]) / dl, (b[0] - a[0]) / dl, HW, free); });
+      const jump = (q) => { const u = W0[q - 1], v = W0[q], w = W0[q + 1]; return !!(u && v && w) && [0, 1].some((j) => Math.abs(u[j] - 2 * v[j] + w[j]) > 0.3); };   // (a kerb begins or ends here: three rows more on both sides, for its short curve)
+      P0.forEach((c, q) => { if (q && (jump(q) || jump(q - 1))) for (let t = 1; t < 4; t++) pts.push([lerp(P0[q - 1][0], c[0], t / 4), lerp(P0[q - 1][1], c[1], t / 4), -1]); pts.push([c[0], c[1], q]); });
+      const M = Math.ceil(HW * 2 / 0.6); let prev = -1, along = 0, all = 0; for (let q = 1; q < pts.length; q++) all += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+        const [x, z, q0] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const w = btLinkRow(x, z, nx, nz, HW, free); if (!w) { prev = -1; continue; }
-        const row = [], uv = [], cs = []; for (let k = 0; k <= M; k++) { const o = lerp(w[0], w[1], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = over(n), hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]);
+        const row = [], uv = [], cs = []; for (let k = 0; k <= M; k++) { const o = lerp(w[2], w[3], k / M), px = x + nx * o, pz = z + nz * o, n = nrNear(px, pz), dd = over(n), hn = n.hn; row.push([px, lerp(hn + 0.03, nrGround(px, pz) + 0.08, sstep(0, 1.2, dd)), pz]); uv.push([o / 4, along / 4]);
           const e = HW - Math.abs(o), y = 0.5 + 0.3 * Math.sin(along * 0.83 + (o > 0 ? 2 : 0)) + 0.2 * Math.sin(along * 2.1 + 1), f = sstep(0.4, 1.3 + y, e); cs.push([...col.map((v, j) => lerp(dust[j], v, f)), sstep(0, 0.6 + 0.8 * y, e) * sstep(0, 2.5 + y, Math.min(along, all - along))]); }   // (its own edge wanders under the earth's dust and thins out, and so do its ends; not where the lap's edge cuts it off)
         const r = rb.row(row, cs, uv);
         if (prev >= 0) { rb.link(prev, r, 0, M); st.link++; } prev = r;
-        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]);   // (verge() takes 1.2 off)
-        if (q % 3 === 0) { exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
+        const o = (w[0] + w[1]) / 2, h = (w[1] - w[0]) / 2; ck.push([x + nx * o, z + nz * o, h + 1.6]); if (q0 < 0) continue;   // (verge() takes 1.2 off)
+        if (q0 % 3 === 0) { exclPush(x + nx * o, z + nz * o, h + 1); CR.avoid(x + nx * o, z + nz * o, h + 0.5); }
       }
     }
     if (rb.empty) return;
@@ -804,7 +811,7 @@
   // the asphalt: laid in sections of 40-130 m, some older and paler and some newer and darker, a dark joint across the road where they meet and one
   // along its middle; stains; nets of cracks in the older ones; pale stones close by; the red earth's dust along both edges (road: its uv is in
   // units of 8 m from the left edge)
-  const btAsphalt = (m, road) => btLook(m, 'btAsphalt' + (road ? 'R' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
+  const btAsphalt = (m, road, low = !!(API.LOD && API.LOD.tier === 0)) => btLook(m, 'btAsphalt' + (road ? 'R' : '') + (low ? 'L' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
       vec4 a = texture2D(uBtN, vBtW.xz * 0.017), b = texture2D(uBtN, vBtW.xz * 0.093), c = texture2D(uBtN, vBtW.xz * 0.61);
       float near = 1.0 - smoothstep(25.0, 90.0, vBtD), close = 1.0 - smoothstep(8.0, 32.0, vBtD), old = a.g;
       vec3 k = vec3(1.0);
@@ -821,7 +828,10 @@
       ${road ? `float ed = min(vBtU.x, 12.0 - vBtU.x), du = (1.0 - smoothstep(0.2, 0.7 + 4.2 * b.r * a.r + 0.8 * c.r, ed)) * (0.6 + 0.4 * b.g);
       du *= mix(0.22, 1.0, smoothstep(0.34, 0.66, texture2D(uBtN, vec2(vBtU.y * 0.0043, 0.13 + 0.5 * side)).r));   // (long stretches swept clean, others under it)
       k = mix(k, vec3(1.4, 1.08, 0.8) * (0.9 + 0.2 * c.g), clamp(du * 0.85, 0.0, 0.85));` : ''}
-      diffuseColor.rgb *= k;`);
+      // (the rain: the old coarse places hold the water and go nearly black, a thin film on the smooth ones takes the grey of the sky; on NIZKA, whose wet road has no shine to soften them, both fainter)
+      float wp = a.r * 0.4 + b.r * 0.5 + c.r * 0.1, film = smoothstep(0.5, 0.74, wp) * uBtR;
+      k *= mix(1.0, ${low ? '0.93 + 0.11' : '0.82 + 0.3'} * smoothstep(0.34, 0.6, wp), uBtR); diffuseColor.rgb *= k;
+      diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.33)) * vec3(1.14, 1.19, 1.23), film * ${low ? '0.25' : '0.6'});`);
   // the grass and the earth: tufts and bare soil a hand to a metre across, the dry straw, crumbs of earth close by (in place of World's grassLook, which
   // leaves a marked material alone; its loud green toned down as there)
   const btGround = (m) => { m.userData.grassLook = true; btLook(m, 'btGroundN', BT_VW, '', `
@@ -853,7 +863,7 @@
       float tuft = smoothstep(0.34, 0.74, e.g * 0.45 + d.r * 0.25 + c.r * 0.3), stalk = smoothstep(0.52, 0.78, e.g * 0.7 + c.g * 0.3);
       vec3 gr = L * mix(vec3(1.2, 1.0, 0.62), vec3(0.94, 1.06, 0.56), olive) * (1.08 - 0.3 * tuft * near) * (1.0 + 0.24 * stalk * near);
       float clod = smoothstep(0.05, 0.4, d.b), stone = smoothstep(0.7, 0.8, d.g) * smoothstep(0.45, 0.6, b.r), run = smoothstep(0.16, 0.0, abs(b.r - 0.5)) * smoothstep(0.4, 0.7, a.g);
-      vec3 so = L * mix(vec3(1.36, 0.92, 0.62), vec3(1.26, 0.97, 0.72), smoothstep(0.35, 0.7, a.r)) * (0.84 + 0.3 * b.g) * mix(1.0, 0.82 + 0.24 * clod, close) * (1.0 - 0.2 * run);
+      vec3 so = L * mix(vec3(1.36, 0.92, 0.62), vec3(1.26, 0.97, 0.72), smoothstep(0.35, 0.7, a.r)) * (0.84 + 0.3 * b.g) * mix(1.0, 0.82 + 0.24 * clod, close) * (1.0 - 0.09 * run);
       so = mix(so, L * vec3(1.5, 1.34, 1.08), stone * 0.6 * near);
       g = mix(gr, so, earth);
       g = mix(g, diffuseColor.rgb * (0.84 + 0.3 * b.g), smoothstep(0.34, 0.2, (diffuseColor.r - diffuseColor.b) / max(diffuseColor.r, 0.01)));   // (the paved corner stays grey)
@@ -899,25 +909,53 @@
   // The bushes (under 3.9 m: the instance's height; every kind's shape is 1 m high): not a ball's smooth outline but leaves and gaps, cut out of its rim
   const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
 #ifdef USE_INSTANCING
-vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; vBtB = 1.0 - smoothstep(3.8, 4.1, length(instanceMatrix[1].xyz));
+vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; float btHt = length(instanceMatrix[1].xyz); vBtB = 1.0 - smoothstep(3.8, 4.1, btHt); if (btHt > 4.1 && length(instanceMatrix[0].xyz) > 1.03 * btHt) vBtB = 2.0;   // (2: a round crown, wider than tall; a palm is narrower, a banana as wide)
 if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));   // (a bush wider than tall: its true normal, or the rim is cut askew)
 #endif`, `
       vec3 n = abs(normalize(vBtN)), g = diffuseColor.rgb; float leaf = smoothstep(0.0, 0.03, g.g - g.r), near = 1.0 - smoothstep(35.0, 120.0, vBtD), close = 1.0 - smoothstep(10.0, 40.0, vBtD);
       vec2 u = n.y > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy;
       vec4 a = texture2D(uBtN, u * 0.045), c = texture2D(uBtN, u * 0.37), d = texture2D(uBtN, u * 1.13 + 0.4), b = texture2D(uBtN, u * 0.083 + (a.rg - 0.5) * 0.14 + (c.rg - 0.5) * 0.11);
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
-      float bush = vBtB * leaf, blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
-      if (bush > 0.5) {
+      float crown = step(1.5, vBtB) * leaf, bush = vBtB * leaf * (1.0 - step(1.5, vBtB)), blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
+      if (crown > 0.5) blade = blade * 0.55 + (c.g * 0.6 + c.r * 0.4) * 0.45;   // (a mango's leaves hang in bunches half a metre across: its rim in broader notches)
+      if (bush + crown > 0.5) {
         float rim = dot(normalize(mat3(viewMatrix) * vBtN), -normalize((viewMatrix * vec4(vBtW, 1.0)).xyz));   // (not cameraPosition: three r128 leaves it at 0, 0, 0 in a Lambert material; under 0: just past the outline)
-        if (max((blade - 0.34) * 2.0, 0.04) > rim + 0.4 * smoothstep(45.0, 90.0, vBtD)) discard;   // (only the outermost tenth or so of the ball: any deeper and a bush close by falls into crumbs)
-        g = dot(g, vec3(0.3, 0.59, 0.11)) * mix(vec3(0.82, 1.16, 0.5), vec3(1.08, 1.1, 0.5), a.g) * (0.7 + 0.46 * smoothstep(0.36, 0.62, blade));
+        if (mix(max((blade - 0.34) * 2.0, 0.04), clamp((blade - 0.36) * 0.7, 0.02, 0.15), crown) > rim + 0.4 * smoothstep(45.0, 90.0, vBtD)) discard;   // (only the outermost tenth or so of the ball: any deeper and a bush close by falls into crumbs; a mango's flat top is seen at a slant all over: less still, or the kerb behind it shimmers through)
+        vec3 lv = dot(g, vec3(0.3, 0.59, 0.11)) * mix(vec3(0.82, 1.16, 0.5), vec3(1.08, 1.1, 0.5), a.g) * (0.7 + 0.46 * smoothstep(0.36, 0.62, blade));
+        g = mix(lv, g * (0.8 + 0.2 * smoothstep(0.3, 0.66, blade)) * (0.8 + 0.2 * smoothstep(0.1, 0.5, rim)), crown);
       }
-      g *= (0.8 + 0.36 * a.r) * mix(1.0, 0.4 + 0.7 * big, 0.45 + 0.55 * near) * mix(1.0, 0.7 + 0.42 * tuft, near);
+      g *= (0.8 + 0.36 * a.r) * mix(1.0, 0.4 + 0.7 * big, (0.45 + 0.55 * near) * (1.0 - 0.5 * crown)) * mix(1.0, 0.7 + 0.42 * tuft, near);
       g = mix(g, g * vec3(1.35, 1.27, 1.05), big * smoothstep(0.5, 0.75, d.r * 0.5 + c.g * 0.5) * 0.7 * near); g *= 1.0 + ((d.g - 0.5) * 0.6 + (d.a - 0.5) * 0.2) * close;
       float top = clamp(normalize(vBtN).y, -1.0, 1.0), kr = texture2D(uBtN, vBtW.xz * 0.0137).g;   // (darker under the crown, the sky on its top; younger, yellower leaves on some of the crowns, in soft patches)
       g *= mix(1.0, 0.8 + 0.2 * smoothstep(-0.7, 0.15, top) + 0.1 * max(top, 0.0), near);
       g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
       diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`); };
+  // the paths by the stands (the paved band of the stands' kit): not planks but old cast concrete, slabs of two metres, each its own shade, stained by the
+  // rains, moss and grass in the joints, the red earth washed over its edges, the edge itself broken; wet: dark, darker in patches
+  function btPave(m, W) {
+    if (!m || m.userData.btPave) return; m.userData.btPave = true;
+    const ob = m.onBeforeCompile, ok = m.customProgramCacheKey, K = Tex.STAND_KIT, v0 = 1 - K.pave[1] / K.H, sv = K.H / (K.pave[1] - K.pave[0]);
+    m.onBeforeCompile = function (sh, r) {
+      ob.call(this, sh, r); sh.uniforms.uBtN = BT_N; sh.uniforms.uBtR = W;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBtW;').replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = vec3((modelMatrix * vec4(transformed, 1.0)).xz, -mvPosition.z);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR; varying vec3 vBtW;').replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv );
+        float btQ = (vUv.y - ${v0.toFixed(5)}) * ${sv.toFixed(4)}; vec4 pA = texture2D(uBtN, vBtW.xy * 0.031), pB = texture2D(uBtN, vBtW.xy * 0.13), pC = texture2D(uBtN, vBtW.xy * 0.57);
+        vec3 btT = vec3(1.0);
+        if (btQ > 0.0 && btQ < 1.0) {
+          float u = vUv.x * 2.0, h = fract(sin(floor(u) * 12.9898 + 4.1) * 43758.547), fu = min(fract(u), 1.0 - fract(u)) * 2.0, ed = min(btQ, 1.0 - btQ), near = 1.0 - smoothstep(40.0, 110.0, vBtW.z);
+          if (ed < (0.012 + 0.15 * (pB.r * 0.5 + pC.g * 0.5 - 0.36)) * near) discard;
+          stK = vec4(1.0, 0.0, 0.0, 1.0);   // (the kit's own strips and lines gone)
+          btT = vec3(1.42, 1.33, 1.17) * (0.84 + 0.2 * h) * (0.78 + 0.4 * pB.g) * (0.92 + 0.16 * pC.r);
+          btT *= mix(vec3(1.0), vec3(0.76, 0.72, 0.66), smoothstep(0.5, 0.74, pA.g * 0.5 + pB.r * 0.5));
+          btT *= 1.0 - 0.4 * (1.0 - smoothstep(0.04, 0.16, pB.b)) * smoothstep(0.5, 0.62, pA.r) * near;   // (cracked here and there)
+          float jo = (1.0 - smoothstep(0.02, 0.1 + 0.12 * pC.r, fu)) * (0.45 + 0.55 * smoothstep(0.36, 0.6, pB.r)), so = 1.0 - smoothstep(0.02, 0.13, ed + (pB.g - 0.5) * 0.24 + (pC.r - 0.5) * 0.1);
+          jo = max(jo, (1.0 - smoothstep(0.004, 0.012 + 0.016 * pC.r, abs(btQ - 0.5))) * 0.8);   // (and one along the middle)
+          btT = mix(btT, vec3(0.62, 0.66, 0.36) * (0.7 + 0.6 * pC.g), jo * 0.85 * near); btT = mix(btT, vec3(1.2, 0.88, 0.6) * (0.8 + 0.4 * pC.g), so * 0.7);
+          btT = mix(btT, vec3(1.0, 0.96, 0.87), 0.4 * uBtR) * mix(1.0, 0.72 - 0.1 * smoothstep(0.42, 0.6, pA.r * 0.4 + pB.r * 0.6), uBtR);   // (wet: darker, the stains less plain)
+        }`).replace('stK.b ) * stK.r;', 'stK.b ) * stK.r * btT;');
+    };
+    m.customProgramCacheKey = function () { return ok.call(this) + '|btPave'; }; m.needsUpdate = true;
+  }
   // after the build: the road's own meshes apart from the other asphalt (whose uv has no edges), the rails and the walls, the houses
   function btMaterials(o) {
     let plain = null; btRoadM = o.asphaltMat || null;
@@ -990,12 +1028,36 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
   }
   // (what the big screen's live picture, 512 x 256 through a long lens, leaves out: the tufts, the clods, the ruts and the soft shades under the fences, smaller than its pixels)
-  const BT_TV = new Set(['verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
+  const BT_TV = new Set(['roadwear', 'verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
+  // the shared builder's and this file's still ground in chunks along the track, a draw each: the chunks of one look as one mesh (the first of them, its place in the order kept), its index
+  // refilled with the pieces in the view, then those in the shadow's box (btPogled): one draw instead of up to seven, nothing drawn between the pieces
+  function btSpoji(o) {
+    const G = new Map(), NOP = THREE.Object3D.prototype.onBeforeRender, one = new THREE.Matrix4(), W = 300, v = new THREE.Vector3();
+    for (const m of o.root.children) {
+      const g = m.geometry, M = m.material, P = g && g.attributes && g.attributes.position; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || !m.visible || !m.frustumCulled || m.layers.mask !== 1 || m.onBeforeRender !== NOP || m.customDepthMaterial || !M || !M.isMeshLambertMaterial || !P) continue;
+      if ((m.name && !BT_ENO.has(m.name)) || Object.keys(m.userData).some((k) => k !== 'btRuns') || g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length) continue;
+      m.updateMatrix(); if (!m.matrix.equals(one)) continue; const A = Object.keys(g.attributes).sort(); if (A.some((k) => { const a = g.attributes[k]; return a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage; })) continue;
+      const k = [m.name, M.uuid, m.castShadow, m.receiveShadow, m.renderOrder, A.map((a) => { const q = g.attributes[a]; return a + q.itemSize + q.normalized + q.array.constructor.name; })].join(); if (!G.has(k)) G.set(k, []); G.get(k).push(m);
+    }
+    for (const L of G.values()) { if (L.length < 2) continue;
+      const g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ni = L.reduce((n, m) => n + (m.geometry.index || m.geometry.attributes.position).count, 0), all = new Uint32Array(ni), off = [], b = []; let v0 = 0, i0 = 0;
+      for (const k of Object.keys(L[0].geometry.attributes)) { const a = L[0].geometry.attributes[k], B = new a.array.constructor(nv * a.itemSize); let q = 0; for (const m of L) { const c = m.geometry.attributes[k]; B.set(c.array.subarray(0, c.count * c.itemSize), q); q += c.count * c.itemSize; } g.setAttribute(k, new THREE.BufferAttribute(B, a.itemSize, a.normalized)); }
+      for (const m of L) { const c = m.geometry, I = c.index, P = c.attributes.position, n = (I || P).count, R = m.userData.btRuns; for (let i = 0; i < n; i++) all[i0 + i] = v0 + (I ? I.array[i] : i);
+        if (R) for (const r of R) { off.push(i0 + r.s); b.push(r.b.clone().expandByScalar(0.6)); }
+        else for (let t = 0; t < n; t += W) { const x = new THREE.Box3(); for (let i = t; i < Math.min(n, t + W); i++) x.expandByPoint(v.fromBufferAttribute(P, I ? I.array[i] : i)); off.push(i0 + t); b.push(x.expandByScalar(0.6)); }
+        v0 += P.count; i0 += n; }
+      off.push(ni); const m = L[0], X = new Uint32Array(m.castShadow ? ni * 2 : ni); X.set(all); g.setIndex(new THREE.BufferAttribute(X, 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, ni);
+      m.userData.btKosi = { all, off, b, near: !!m.userData.btRuns }; delete m.userData.btRuns; m.geometry = g; for (const q of L) if (q !== m) o.root.remove(q);
+    }
+  }
+  const BT_ENO = new Set(['batangas long grass', 'batangas barrier foot', 'batangas run-off']);
   function btPogled(o) {
     const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1;
     const past = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < -1; };   // (all of the box outside)
     function take(m) {
-      if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const g = m.geometry, P = g && g.attributes.position; if (!P || !P.array || P.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || P.usage !== THREE.StaticDrawUsage || g.drawRange.count !== Infinity || g.drawRange.start || m.onBeforeRender !== NOP || !m.frustumCulled || Array.isArray(m.material) || m.layers.mask !== 1 || (o.fogOut && o.fogOut.has && o.fogOut.has(m)) || (Array.isArray(o.fogOut) && o.fogOut.includes(m))) return;
+      if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const kos = m.userData.btKosi;
+      if (kos) { const g = m.geometry, q = { m, g, kos, ver: g.attributes.position.version, st: 0, len: kos.all.length, s0: 0, s1: kos.all.length, now: null }; R.push(q); m.onBeforeRender = () => { if (m.geometry === g) g.setDrawRange(q.st, q.len); }; m.onAfterRender = () => { if (m.castShadow) g.setDrawRange(q.s0, q.s1); }; return; }
+      const g = m.geometry, P = g && g.attributes.position; if (!P || !P.array || P.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || P.usage !== THREE.StaticDrawUsage || g.drawRange.count !== Infinity || g.drawRange.start || m.onBeforeRender !== NOP || !m.frustumCulled || Array.isArray(m.material) || m.layers.mask !== 1 || (o.fogOut && o.fogOut.has && o.fogOut.has(m)) || (Array.isArray(o.fogOut) && o.fogOut.includes(m))) return;
       const I = g.index, n = I ? I.count : P.count, gr = m.userData.btRuns; if (n < 900 && !gr) return; m.updateWorldMatrix(true, false); const B = [], v = new THREE.Vector3(); let off = null;
       if (gr) { off = gr.map((r) => r.s); off.push(n); for (const r of gr) B.push(r.b.clone().applyMatrix4(m.matrixWorld).expandByScalar(0.6)); }
       else for (let t = 0; t < n; t += W) { const b = new THREE.Box3(); for (let i = t; i < Math.min(n, t + W); i++) b.expandByPoint(v.fromBufferAttribute(P, I ? I.array[i] : i).applyMatrix4(m.matrixWorld)); B.push(b.expandByScalar(0.6)); }
@@ -1003,14 +1065,21 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
     }
     const run = (q, see) => { const B = q.b, at = (k) => q.off ? q.off[k] : Math.min(q.n, k * W); let i = 0, j = B.length - 1; while (i <= j && !see(B[i])) i++; if (i > j) return [0, 0]; while (!see(B[j])) j--; return [at(i), at(j + 1) - at(i)]; };
     const inS = (b) => { if (!S.intersectsBox(b)) return false; for (const p of pl) if (past(b, p)) return false; return true; }, inF = (b) => F.intersectsBox(b);
-    const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
+    // (the merged chunks: the index only refilled when another piece comes into the view or leaves it)
+    const whole = (q) => { const { all } = q.kos, I = q.g.index; I.array.set(all); I.updateRange.count = all.length; I.needsUpdate = true; q.now = null; q.st = q.s0 = 0; q.len = q.s1 = all.length; q.g.setDrawRange(0, all.length); q.m.layers.mask = 1; };
+    const fillK = (q, see, sees) => { const { all, off, b } = q.kos, n = b.length, two = q.m.castShadow, f = q.next || (q.next = new Uint8Array(n)); let ch = !q.now; for (let k = 0; k < n; k++) { f[k] = (see(b[k]) ? 1 : 0) | (two && sees && sees(b[k]) ? 2 : 0); if (!ch && f[k] !== q.now[k]) ch = true; }
+      if (ch) { const I = q.g.index, X = I.array; let w = 0; const put = (bit) => { for (let k = 0; k < n; k++) if (f[k] & bit) { let e = k + 1; while (e < n && f[e] & bit) e++; X.set(all.subarray(off[k], off[e]), w); w += off[e] - off[k]; k = e; } };
+        put(1); q.st = 0; q.len = q.s0 = w; if (two) put(2); q.s1 = w - q.s0; if (w) { I.updateRange.count = w; I.needsUpdate = true; } q.next = q.now; q.now = f; }
+      q.g.setDrawRange(two ? q.s0 : 0, two ? q.s1 : q.len); q.m.layers.mask = q.len || (two && q.s1) ? 1 : 0; };
+    const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) if (q.kos) whole(q); else { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
     h.update = (cam) => {
       for (const e of tv) if (e.h) { e.h = false; e.m.layers.mask = e.k; }
       if (kids !== root.children.length) { kids = root.children.length; root.traverse(take); tv.length = 0; for (const c of root.children) if (BT_TV.has(c.name)) c.traverse((m) => { if (m.isMesh) tv.push({ m, h: false, k: 1 }); }); }
       if (!sun) sun = btSun(root); const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], near = (b) => { const dx = Math.max(b.min.x - x, 0, x - b.max.x), dy = Math.max(b.min.y - y, 0, y - b.max.y), dz = Math.max(b.min.z - z, 0, z - b.max.z); return dx * dx + dy * dy + dz * dz < BT_GR * BT_GR && F.intersectsBox(b); };
       F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pl.length = 0; const sh = !!(sun && sun.castShadow);
       if (sh) { sun.shadow.updateMatrices(sun); S.copy(sun.shadow.getFrustum()); d.subVectors(sun.target.position, sun.position); for (const p of F.planes) if (p.normal.dot(d) <= 0) pl.push(p); }
-      for (const q of R) { const m = q.m; if (m.geometry !== q.g || q.g.attributes.position.version !== q.ver) { q.st = q.s0 = 0; q.len = q.s1 = Infinity; q.g.setDrawRange(0, Infinity); m.layers.mask = 1; continue; }
+      for (const q of R) { const m = q.m; if (q.kos) { if (m.geometry !== q.g) continue; if (q.g.attributes.position.version !== q.ver) { if (q.now || !q.w) { whole(q); q.w = true; } } else fillK(q, q.kos.near ? near : inF, sh ? inS : null); continue; }
+        if (m.geometry !== q.g || q.g.attributes.position.version !== q.ver) { q.st = q.s0 = 0; q.len = q.s1 = Infinity; q.g.setDrawRange(0, Infinity); m.layers.mask = 1; continue; }
         [q.st, q.len] = run(q, q.off ? near : inF); if (m.castShadow) { [q.s0, q.s1] = sh ? run(q, inS) : [0, 0]; q.g.setDrawRange(q.s0, q.s1); } m.layers.mask = q.len || (m.castShadow && q.s1) ? 1 : 0; }
       const Z = o.dyn && o.dyn.zaslon; if (Z && cam === Z.cam) for (const e of tv) { e.h = true; e.k = e.m.layers.mask; e.m.layers.mask = 0; }
     };
@@ -1048,6 +1117,17 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
         };
       } },
   });
+  if (World.peopleSteps) {   // (the stands come after the build)
+    const base = World.peopleSteps;
+    World.peopleSteps = function* (o) {
+      const res = yield* base.call(this, o), T = World.api && World.api.T;
+      if (o && o.root && T && T.def && T.def.id === 'batangas') {
+        let W = null; const st = []; o.root.traverse((q) => { if (q.name === 'standSteps') st.push(q.material); else if (!W && q.material && q.material.userData && q.material.userData.btWet) W = q.material.userData.btWet; });
+        if (W) st.forEach((m) => btPave(m, W));   // (the same wetness as the ground's)
+      }
+      return res;
+    };
+  }
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
 })();
