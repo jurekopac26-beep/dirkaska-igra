@@ -506,3 +506,36 @@ Izhodišče je enajsti krog po neodvisnem pregledu. Spremenjena je samo `js/worl
 - Svetel mnogokotnik z ostrim robom desno pri 5630 m (pregib mreže tal), svetel breg na makadamu pri 5900 m, vzorec valov na zbiralniku pri 200 m, rahlo vijolična brežina pri 5300 m na NIZKI.
 - Poševne lise na bankini (5300–5630 m): skupni relief `js/vzmetenje.js`, izven datotek proge.
 - Prostih fotografij v tem krogu nismo mogli odpreti.
+
+## Trinajsti krog videza: smreke, makadam, snežišča, trava in granit (30. 12. 2026, veja `proge/pikes-videz13-k1438-3012`)
+
+Izhodišče je dvanajsti krog po neodvisnem pregledu. Spremenjena je samo `js/world-pikes.js`; os, širina, višine, ograje, trki in vožnja so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| zgornji gozd, obe cesti | široke zelene smreke, med njimi okrogli temni bori | Engelmannova smreka (*Picea engelmannii*) ožja in modrozelena; v zgornjem pasu je je več, borov in duglazij manj | splošno znana oblika in višinski pas vrste; delež je ocena |
+| makadam, vsa proga | lososovo oranžen, ob robu izrazita svetla črta | bolj peščen, še vedno rožnat grus; črta ob robu je blažja | granit Pikes Peak (USGS); odtenek je ocena |
+| snežišča nad 330 m višine v igri | velike okrogle bele ploskve | podolgovati zameti, tri- do štirikrat daljši kot široki; količina snega je po zasnovi enaka (isti šum, ni merjeno) | ocena |
+| šopi trave nad gozdno mejo | veliki, rumeni, podobni listju | okoli 40 % ožji in 30 % nižji, bliže barvi tal | ocena |
+| granitni bloki in razbitine | rjavi, s temnimi stranicami | svetlejši, rožnato sivi | granit Pikes Peak (USGS); odtenek je ocena |
+
+Ograje so ostale enake: OpenStreetMap na vrhnjem delu (38,835–38,86° S, 105,06–105,035° Z) ob cesti nima vrisanih zaščitnih ograj (`barrier=guard_rail`).
+
+**Meritve v gneči** (22 avtov, 844 × 390, najtežji del 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 186 → 185 | 769 → 769 |
+| asfalt, VISOKA | 208 → 208 | 759 → 764 |
+| makadam, NIZKA | 191 → 191 | 786 → 781 |
+| makadam, VISOKA | 191 → 191 | 767 → 776 |
+
+Številke niso neposredno primerljive s tabelo dvanajstega kroga (drug potek dirke); primerjaj samo prej in zdaj. Časa slike na telefonu nismo merili.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza obeh cest se namerno spremeni; rdeč je bil že na izhodišču. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Prostih fotografij tudi v tem krogu nismo mogli odpreti (omrežje jih zavrne), zato so odtenki ocena.
+- Snežišča so na drugih mestih kot prej, ker so drugače usmerjena.
+- Iz dvanajstega kroga: bloki brez trka, svetel mnogokotnik pri 5630 m, vzorec valov na zbiralniku pri 200 m, poševne lise na bankini (skupni relief, izven datotek proge).
