@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const ROOT = path.resolve(__dirname, '..');
 
 let bad = 0, n = 0;
@@ -59,7 +60,7 @@ check('the card: its button sola-go, the English strings in js/lang.js', /data-a
 const log = [];
 S.init({ start: (id) => log.push('start:' + id), act: (a) => log.push('act:' + a), msg: (t) => log.push('msg:' + t) });
 check('no drive: stop() is null, made() leaves a track alone', S.stop() === null && (S.made({ track: T, player: {} }), !T.free));
-S.go('jezero');
+S.go(PROGA);
 check('go: the hidden track in Core.TRACKS for the drive, the bridge starts sola', C.TRACKS.some(d => d.id === 'sola') && log.includes('start:sola') && !!S.cur, log.join());
 const race = { track: T, player: { finished: false, q: { s: 0 } } };
 S.add({ id: 'x-body', bodies: [{ x: T.px[100], z: T.pz[100], r: 0.5 }] });
@@ -76,7 +77,7 @@ check('over: not before the end', S.over() === false);
 race.player.finished = true;
 check('over: at the end once (the message), then no more', S.over() === true && S.over() === false && log.some(l => /^msg:/.test(l)));
 check('drop while driving: the track stays', (S.drop(), C.TRACKS.some(d => d.id === 'sola')));
-check('stop: back to the track before (jezero), the drive off', S.stop() === 'jezero' && !S.cur);
+check('stop: back to the track before (PROGA), the drive off', S.stop() === PROGA && !S.cur);
 S.drop();
 check('drop: the hidden track out of Core.TRACKS again', !C.TRACKS.some(d => d.id === 'sola'));
 
@@ -98,7 +99,7 @@ check('world: the props from world() and from del.props (a list or a function of
 S.frame('cam1');
 check('frame: a part\'s frame(cam) every frame', seen.join() === 'cam1');
 check('ground: a part\'s height where it has one, 0 elsewhere (the world\'s groundH)', S.ground(T.px[700], T.pz[700]) === 2 && S.ground(T.px[100], T.pz[100]) === 0);
-S.go('jezero'); S.made({ track: T, player: { finished: false, q: { s: 0 } } });
+S.go(PROGA); S.made({ track: T, player: { finished: false, q: { s: 0 } } });
 const bo = { sl: 0, nx: 0, nz: 0 };
 check('made: track.ground2 and track.bank2 from the parts (flat and level elsewhere)', T.ground2(T.px[700], T.pz[700], 0) === 2 && T.ground2(T.px[100], T.pz[100], 0) === 0 &&
   T.bank2(T.px[700], T.pz[700], bo).sl === 0.1 && bo.nx === 1 && T.bank2(T.px[100], T.pz[100], bo).sl === 0 && bo.nx === 0);

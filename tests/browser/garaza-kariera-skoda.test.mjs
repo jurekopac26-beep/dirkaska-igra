@@ -10,7 +10,7 @@
 //   node tests/browser/garaza-kariera-skoda.test.mjs
 // @run 280 s
 // @run with ^js\/(menu-car|game|garage|shramba)\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-kariera-skoda'), ID = 'ris', BLUE = 0x1c5fd6, S = JSON.stringify;
 const rec = (lz, o = {}) => ({ dmg: 0.2, cona: {}, lost: [], kolesa: [false, false, false, false], praske: 0.1, dirka: Object.assign({ k: 0, blato: 0, scr: 0, udarci: [{ lx: 0.2, lz, amt: 0.5 }], lost: [], luc: [0, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0.2, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] }, o) });
@@ -19,13 +19,13 @@ const COND = { clean: 1, body: 0.6, engine: 1 }, PCOND = { clean: 1, body: 0.9, 
 const WRECK = { d: [[0.2, 1.6, 0.5]] };   // (as a career race keeps it beside the wear, Core.wreckOf: the race's dents are drawn from it)
 const career = (o) => Object.assign({ v: 1, on: true, money: 90000, cars: ['levs', ID], upg: {}, earned: 0, races: 0, wins: 0, garage: { car: ID, cars: { [ID]: { deli: {}, color: 0, stripe: true, cond: COND, have: {}, num: 7, wreck: WRECK } } }, skoda: { [ID]: KAR } }, o);
 const garage = (mode, cars) => ({ v: 2, g: 1, mode, vm: 99, money: 500000, car: ID, lang: 'sl', sound: false, demo: false, guide: 1, flag: '', cars: cars || { levs: { own: true }, [ID]: { own: true, color: 2, num: 42, stripe: true, deli: { vzmeti: 16 }, cond: PCOND } } });
-const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: ID, color: 6 };
+const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: PROGA, crV: 0, carV: 3, carId: ID, color: 6 };
 const init = 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + S(S(SET)) + '); }';
 const srv = await serve(), browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init });
   // (what is saved changed on a bare picture of the same address: the game leaving writes its own once more)
-  const put = async (o) => { await page.goto(srv.base + '/assets/tracks/jezero.webp'); await page.evaluate((o) => { for (const k in o) if (o[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(o[k])); }, o); };
+  const put = async (o) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate((o) => { for (const k in o) if (o[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(o[k])); }, o); };
   const open = async (o) => { await put(o || {}); await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); };
   const saved = () => page.evaluate((id) => { const g = (k) => JSON.parse(localStorage.getItem(k) || 'null'), k = g('tdgp-career'), v = g('tdgp-skoda') || {}, a = g('apex-garage'); return { k, a, kar: k && k.skoda && k.skoda[id] || null, vid: v[id] || null, pro: a && a.cars && a.cars[id] || null }; }, ID);
   const yard = async (id) => {
@@ -35,7 +35,7 @@ try {
     return page.evaluate(() => { const l = MenuCar.look(); if (!l) return null; const p = l.key.split('|'), s = p.slice(5).join('|'); return { id: l.id, color: +p[1], num: +p[2], deli: p[4], sum: l.sum, ud: s ? (JSON.parse(s).udarci || []).map(e => e.lz) : [] }; });
   };
   const race = async () => {
-    await page.evaluate(() => { const g = window.__game; g.S.track = 'jezero'; g.onAction('start'); });
+    await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
     await page.waitForFunction(() => window.__game.race && window.__game.race.player && window.__game.phase !== 'none', null, { timeout: 120000 });
     return page.evaluate(async () => { const P = window.__game.race.player; let s = null; for (let k = 0; k < 20 && !((s = Render.stanjeOf(P)) && s.udarci.length); k++) await new Promise(r => setTimeout(r, 100));
       return { id: P.m.id, color: P.color, num: P.num || 0, deli: P.deli || null, dmg: +(P.dmg + P.dz.reduce((a, b) => a + b, 0)).toFixed(3), ud: s ? s.udarci.map(e => e.lz) : [] }; });

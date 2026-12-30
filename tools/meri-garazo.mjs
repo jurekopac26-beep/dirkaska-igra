@@ -4,7 +4,7 @@
 // frame spent on its way (its scripts, Garage3D's build, the first picture).
 //   node tools/meri-garazo.mjs [cakaj ms ...]      (default: 1500 and 12000)
 //   MEM=2 node tools/meri-garazo.mjs              (navigator.deviceMemory as on a weak phone)
-import { serve, launch } from '../tests/browser/lib.mjs';
+import { serve, launch, PROGA } from '../tests/browser/lib.mjs';
 const waits = process.argv.slice(2).map(Number).filter(n => n >= 0); if (!waits.length) waits.push(1500, 12000);
 const mem = process.env.MEM ? +process.env.MEM : 8;
 const srv = await serve(), browser = await launch();
@@ -14,13 +14,13 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-    await page.addInitScript((mem) => {
+    await page.addInitScript(({ mem, PROGA }) => {
       Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
       Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => mem });
       for (const k of ['tdgp-defaults-v2', 'tdgp-defaults-v3', 'tdgp-defaults-v4', 'tdgp-defaults-v5', 'tdgp-nu1', 'tdgp-noadapt']) localStorage.setItem(k, '1');
-      localStorage.setItem('tdgp-settings', JSON.stringify({ sound: 0, comm: 0, track: 'jezero' }));
+      localStorage.setItem('tdgp-settings', JSON.stringify({ sound: 0, comm: 0, track: PROGA }));
       localStorage.setItem('tdgp-prvi', '1');
-    }, mem);
+    }, { mem, PROGA });
     const t0 = Date.now();
     await page.goto(srv.base + '/index.html', { timeout: 180000 });
     await page.waitForFunction(() => window.__game && __game.screen && __game.screen !== 'none', null, { timeout: 180000 });

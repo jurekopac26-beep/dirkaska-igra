@@ -29,6 +29,7 @@ function buildWorld(C, id, opts) {
   run('js/data/drzave.js'); // the countries' road look, read by js/world-cesta.js as it loads
   run('js/world.js', '\n;globalThis.World = World;');
   if (opts && opts.pred) opts.pred(ctx);
+  ctx.Tramvaj = require(path.join(ROOT, 'js/tramvaj.js'));   // (the trams' shape and routes, js/world-zurich.js)
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
   // in index.html's order, the track's own file too: the look a file of its own hands to js/world-rbring.js (API.rbLook) is read as that one loads

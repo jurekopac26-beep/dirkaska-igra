@@ -1,5 +1,5 @@
 /* The special missions (js/missions.js): the mission's panel in the HUD (#mis: its card under the speed, its clock for the game's own,
-   its gauges under the map, the hint at the bottom, the intro card over the start), the result (#mis-res) and the list of the missions
+   its gauges under the map, the hint at the bottom), the result (#mis-res) and the list of the missions
    (#mis-list). Upright and on its side, from 360 x 640 / 640 x 360. */
 #hud.mis #h-times, #hud.mis #h-prof, #hud.mis #h-lap, #hud.mis #h-tyre, #hud.mis #h-alt, #hud.mis #h-turn, #hud.mis #h-ttsp, #hud.mis #h-rlbl, #hud.mis #h-gap, #hud.mis .h-rankrow, #hud.mis #tw-strip, #hud.mis #h-tower { display: none !important; }   /* (the mission's own clock and gauges instead) */
 #mis { --mb: rgba(9, 13, 20, .78); --mk: #ffb020; position: absolute; inset: 0; pointer-events: none; font-family: var(--f-ui); color: #fff; }
@@ -19,13 +19,7 @@
 #mis .mis-row u { display: block; height: 100%; width: 0; border-radius: 3px; background: #3fbf6a; }
 #mis .mis-hint { position: absolute; left: 50%; bottom: calc(var(--sb) + 34vh); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 6px 12px; border-radius: 9px; background: var(--mb); font: 500 13px/1.3 var(--f-ui); text-align: center; }
 #mis .mis-hint.off { display: none; }
-#mis .mis-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); width: min(86vw, 420px); padding: 14px 16px; border-radius: 14px; border-top: 4px solid var(--mk); background: rgba(9, 13, 20, .92); opacity: 0; transition: opacity .3s, transform .3s; }
-#mis .mis-intro.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-#mis .mis-intro small { font: 700 11px var(--f-ui); letter-spacing: .08em; color: var(--mk); }
-#mis .mis-intro h1 { margin: 4px 0 6px; font: 800 22px/1.1 var(--f-ui); text-transform: uppercase; }
-#mis .mis-intro p { margin: 0 0 6px; font: 500 14px/1.35 var(--f-ui); color: #d4dae2; }
-#mis .mis-intro p.g b { color: var(--mk); }
-@media (orientation: portrait) { #mis .mis-card p { display: none; } }   /* (upright: the title only; the goal is on the intro card) */
+@media (orientation: portrait) { #mis.mis-go .mis-card p { display: none; } }   /* (upright: the goal over the start and the first seconds, js/missions.js GOAL_S; then the title only, the road free) */
 @media (orientation: landscape) {
   #mis .mis-card { top: calc(48px + var(--st)); max-width: min(32vw, 300px); }
   #mis .mis-rows { width: min(28vw, 230px); }

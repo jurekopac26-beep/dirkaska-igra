@@ -3,13 +3,13 @@
 // at the parking and town ends); Sola.info() on 5 points of the lap stays under the zone's limit (170 draw calls, 600k vertices) and the
 // circuit's own share (the groups taken out of the scene) under ~110 / 400k; no page errors.
 //   node tests/browser/sola-steza.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('sola-steza');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
   await page.evaluate(() => window.__game.onAction('to-school'));
   await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola'; }, null, { timeout: 90000 });

@@ -13,7 +13,7 @@
 //   node tests/browser/garaza-skoda-nekupljen.test.mjs
 // @run 420 s
 // @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game|menu-car)\.js$|^garaza\.html$
-import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, driveToResults, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-skoda-nekupljen');
 const ID = 'ris', J = (o) => JSON.stringify(JSON.stringify(o));
@@ -50,7 +50,7 @@ let zapis = null;   // (the record of 1., for 5.)
 try {
   // 1. a new player, the car not bought
   { const { page, errors } = await open();
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const kn = await knock(page, 0.08, 12, 1);
     T.check('1. the race: a real crash (the barrier), the car damaged', kn.dmg > 0.08 && kn.n > 0, JSON.stringify(kn));
     await driveToResults(page, { max: 300 });
@@ -85,7 +85,7 @@ try {
 
   // 2. the garage's Veteran profile, the lightest touch
   { const { page, errors } = await open('localStorage.setItem("apex-garage", ' + J({ v: 2, g: 1, mode: 'vet', car: ID, lang: 'sl', sound: false, demo: true, guide: 1, flag: '', cars: { levs: { own: true }, [ID]: { own: true } } }) + ');');
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const kn = await knock(page, 0, 3, 0.75);
     T.check('2. the race: the lightest touch of the barrier (below a hundredth)', kn.dmg > 0 && kn.dmg < 0.01 && kn.n > 0, JSON.stringify(kn));
     await driveToResults(page, { max: 300 });
@@ -109,7 +109,7 @@ try {
     for (let i = 0; i < 300 && g.screen !== 'over'; i++) g.sim(0.1, true);
     await fr(); await fr(); return { screen: g.screen, wl: P.wreck ? P.wreck.wl : 0, shown: document.getElementById('s-over').classList.contains('show') }; });
   { const { page, errors } = await open();
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const kn = await knock(page, 0.08, 12, 1);
     await page.evaluate(() => window.__game.onAction('restart'));
     await page.waitForFunction(() => window.__game.race && window.__game.race.player.dmg === 0, null, { timeout: 60000 }).catch(() => {});
@@ -133,7 +133,7 @@ try {
 
   // 4. the career's own car at KONEC IGRE
   { const { page, errors } = await open('localStorage.setItem("tdgp-career", ' + J({ v: 1, on: true, money: 5000, cars: ['levs', ID], upg: {}, earned: 0, races: 0, wins: 0 }) + ');');
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const o = await over(page), b = await kept(page);
     T.check('4. the career, KONEC IGRE: the car\'s wreck kept in the career at once, the look\'s copy the same', o.screen === 'over' && b.kar && b.kar.sk && b.kar.sk.kolesa.some(Boolean) && b.raw === JSON.stringify(b.kar.sk), JSON.stringify({ o, sk: !!(b.kar && b.kar.sk), vid: !!b.vid }));
     await page.evaluate(() => window.__game.onAction('over-res'));
@@ -144,9 +144,9 @@ try {
     await page.context().close(); }
 
   // 5. the menu's yard
-  { const SET = { sound: 0, comm: 0, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: ID, color: 4 };
+  { const SET = { sound: 0, comm: 0, track: PROGA, crV: 0, carV: 3, carId: ID, color: 4 };
     const { page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 412, height: 700 }, { menu: true, init: 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + J(SET) + '); }' });
-    const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/jezero.webp');
+    const put = async (id, rec) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');
       await page.evaluate(([id, rec, set]) => { localStorage.setItem('tdgp-settings', JSON.stringify(Object.assign(set, { carId: id }))); if (rec) localStorage.setItem('tdgp-skoda', JSON.stringify({ [id]: rec })); else localStorage.removeItem('tdgp-skoda'); }, [id, rec, SET]);
       await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 180000 }); };
     const look = async (id) => { await page.waitForFunction((id) => window.MenuCar && MenuCar.info().drawn && MenuCar.look() && MenuCar.look().id === id, id, { timeout: 60000 }).catch(() => null); return page.evaluate(() => MenuCar.look()); };

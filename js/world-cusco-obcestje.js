@@ -224,14 +224,14 @@
     };
     const RE = World.cuscoRealizem;   // (naTerasi: the earth behind the retaining walls covers the ground; a way fades out before it)
     for (const W of WAYS) {
-      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b); if (W[0] === 4) L = rounded(L, 4);
+      let L = W.slice(1); const a = toRoad(W, L[0], L[1]), b = toRoad(W, L[L.length - 2], L[L.length - 1]); if (a) L = a.concat(L); if (b) L = L.concat(b); if (W[0] === 4) L = rounded(L, 4); if (W[0] === 1) L = rounded(L, 1.6);   // (a footpath turns in a curve, its corner is not a spike)
       const obl = W[0] === 5 || W[0] === 7;   // the two roads that leave the road at 16-30 degrees: their mouths follow the asphalt's edge
       if (obl) { const l = Math.hypot(L[2] - L[0], L[3] - L[1]) || 1; L = [L[0] - (L[2] - L[0]) / l * 8, L[1] - (L[3] - L[1]) / l * 8].concat(L); }   // begun 8 m further back on the asphalt: its outer corner is not cut square
       const [hw, e, col, asph, maxL] = WK[W[0]], Q = resample(L, 1.25), n = Q.length / 2, F = frame(Q);
       const OF = hw > 1 ? [-hw - e, -hw, 0, hw, hw + e] : [-hw - e, -hw, hw, hw + e], AX = hw > 1 ? [0, 1, 1, 1, 0] : [0, 1, 1, 0];
       const s = [0], H = [], Sf = [], fd = new Float64Array(n);
       for (let k = 1; k < n; k++) s.push(s[k - 1] + Math.hypot(Q[2 * k] - Q[2 * k - 2], Q[2 * k + 1] - Q[2 * k - 1]));
-      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1]; H.push(hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || U.inBld(x, z, 0.3) || (RE && RE.naTerasi(x, z, hw)))); }
+      for (let k = 0; k < n; k++) { const x = Q[2 * k], z = Q[2 * k + 1], bet = W[0] === 1; H.push(bet ? onRoad(x, z) : hard(x, z)); Sf.push(!H[k] && (s[k] > maxL || (bet && U.inPad(x, z, -5)) || U.inBld(x, z, 0.3) || (RE && RE.naTerasi(x, z, hw)))); }
       // how far to the nearest soft cut (a free end, a building, the end of what is drawn): one pass forwards, one back; a hard cut resets it
       let c = !H[0] && !joined(W, Q[0], Q[1]) ? 0 : -1e9;
       for (let k = 0; k < n; k++) { if (H[k]) c = -1e9; else if (Sf[k]) c = s[k]; fd[k] = s[k] - c; }
@@ -240,7 +240,7 @@
       const rows = new Array(n).fill(null);
       for (let k = 0; k < n; k++) {
         if (Sf[k] || (H[k] && !obl)) continue;
-        const f = F[k], x = Q[2 * k], z = Q[2 * k + 1], aL = sm(fd[k] / FADE);
+        const f = F[k], x = Q[2 * k], z = Q[2 * k + 1], zem = !asph && W[0] !== 1, aL = sm(fd[k] / (zem ? 1.8 * FADE : FADE));   // (zem: a way of trodden earth)
         // an oblique mouth: the part of the row that is off the asphalt, from the asphalt's edge out (on the asphalt entirely: no row)
         let oa = -1e9, ob = 1e9;
         if (obl) { const at = (o) => hard(x + f.nx * o, z + f.nz * o), lo = OF[0] * f.mi, hi = OF[OF.length - 1] * f.mi, ha = at(lo), hb = at(hi);
@@ -255,7 +255,8 @@
         const p = [], cl = [], uv = [], vb = [];
         for (let q = 0; q < OF.length; q++) {
           const wv = obl ? (patch(x * 4 + q * 37, z * 4) - 0.5) * 0.5 * (OF[q] < 0 ? -1 : OF[q] > 0 ? 1 : 0) : 0;   // (the edge of the asphalt worn uneven)
-          const o = clamp(OF[q] * f.mi + wv, oa, ob), ed = o === oa || o === ob; let vx = x + f.nx * o, vz = z + f.nz * o;
+          const wz = zem && OF[q] ? ((patch(x * 5 + q * 37, z * 5) - 0.5) * 0.9 + (patch(x * 13 + 7, z * 13 + q * 53) - 0.5) * 0.5) * (Math.abs(OF[q]) > hw ? 1.25 : 0.8) * Math.min(1, hw) * Math.sign(OF[q]) : 0;   // (nobody cut its edge: it wanders, and the soft rim more than the trodden middle)
+          const o = clamp(OF[q] * (W[0] === 1 ? Math.min(1.2, f.mi) : f.mi) * (zem ? 0.5 + 0.5 * aL : 1) + wv + wz, oa, ob), ed = o === oa || o === ob; let vx = x + f.nx * o, vz = z + f.nz * o;
           if (dir) {
             const ux = f.tx * dir * 0.1, uz = f.tz * dir * 0.1;
             if (hard(vx, vz)) { for (let m = 0; m < 60 && hard(vx, vz); m++) { vx += ux; vz += uz; } }
@@ -305,6 +306,7 @@
     const mat = (asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o');
       return mats[key] || (mats[key] = new THREE.MeshLambertMaterial(Object.assign({ map: asph ? asphT : grit, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
         fade ? { transparent: true, depthWrite: false } : {}))); };
+    CO.gritT = grit;
     for (const t of tiles.values()) {
       if (t.g.empty) continue;
       const m = new THREE.Mesh(t.g.geometry(), mat(t.asph, t.fade));
@@ -312,7 +314,7 @@
       ctx.root.add(m); st.meshes++;
     }
   }
-  API.sync.push(() => { CO.tla = null; });   // (from lay: the last build's holds that whole world)
+  API.sync.push(() => { CO.tla = CO.gritT = null; });   // (from lay: the last build's holds that whole world)
 
   // the hedges: a tube of the cross-section every 1.5 m (wider at the corners), its foot in the ground (in the ditch over the verge);
   // left out where it would stand inside the barrier line, in a building or on a car park, closed with a lid where it stops
@@ -323,7 +325,7 @@
       for (let k = 0; k < n; k++) {
         const x = Q[2 * k], z = Q[2 * k + 1], dd = U.dd(x, z);
         if (!hedgeOut(x, z, K) || U.inBld(x, z, K.W / 2 + 0.2) || U.inPad(x, z, K.W / 2 + 0.2)) { R.push(null); st.hedgeDropped++; continue; }
-        const f = F[k], gc = vrGround(x, z), Hk = K.H * jedro * (1 + K.j * (patch(x * 0.9 + 40, z * 0.9) - 0.5) * 2), Wk = K.W / 2 * jedro * (1 + K.j * (patch(x * 0.7, z * 0.7 + 90) - 0.5) * 2) * f.mi;
+        const f = F[k], gc = vrGround(x, z), Hk = K.H * jedro * (1 + K.j * (patch(x * 0.9 + 40, z * 0.9) - 0.5) * 2 + 0.3 * (patch(x * 2.6 + 11, z * 2.6) - 0.5)), Wk = K.W / 2 * jedro * (1 + K.j * (patch(x * 0.7, z * 0.7 + 90) - 0.5) * 2 + 0.36 * (patch(x * 2.1 + 63, z * 2.1) - 0.5)) * f.mi;
         const ring = [], cols = [], tn = 0.9 + 0.2 * patch(x * 0.5 + 200, z * 0.5);
         for (let j = 0; j < np; j++) {
           const px = PR[j][0], py = PR[j][1], jj = 1 + K.j * 0.6 * (hash(h * 7919 + k, j) - 0.5), o = px * Wk * jj, vx = x + f.nx * o, vz = z + f.nz * o;
@@ -334,13 +336,17 @@
         R.push({ x, z, gc, Hk, ring, cols }); st.hedgeRings++;
         if (U.CR && k % 2 === 0 && dd < 60) U.CR.avoid(x, z, K.W / 2 + 0.6);
       }
+      // where it stops it is lower and thinner, and a last clump of leaves closes it: no cut end
+      if (LL) for (let k = 0; k < n; k++) { const A = R[k], pv = k > 0 && R[k - 1], nx = k < n - 1 && R[k + 1]; if (!A || !pv === !nx) continue;
+        for (const p of A.ring) { const y0 = Math.min(p[1], A.gc); p[0] = lerp(A.x, p[0], 0.6); p[2] = lerp(A.z, p[2], 0.6); p[1] = lerp(y0, p[1], 0.66); } A.Hk *= 0.66;
+        const nb = pv || nx, l = Math.hypot(nb.x - A.x, nb.z - A.z) || 1, x = A.x - (nb.x - A.x) / l * 0.1, z = A.z - (nb.z - A.z) / l * 0.1, r = K.W * 0.62, RK = rng(h * 977 + k); E.kepa(LL.get(x, z), x, A.gc + K.H * 0.4, z, r, K.H * 0.42 / r, [0.33, 0.41, 0.2], RK, 9, true); }
       for (let k = 1; k < n; k++) {
         const A = R[k - 1], B = R[k]; if (!A || !B) continue;
         const g = ctx.scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), inside = [(A.x + B.x) / 2, (A.gc + B.gc) / 2 + 0.45 * (A.Hk + B.Hk) / 2, (A.z + B.z) / 2];
         for (let j = 0; j + 1 < np; j++) g.quadO(A.ring[j], B.ring[j], B.ring[j + 1], A.ring[j + 1], A.cols[j], inside, null, [A.cols[j], B.cols[j], B.cols[j + 1], A.cols[j + 1]]);
         if (LL) for (const q of [-0.25, 0.25]) {   // two clumps of leaves to a length, one to each side
-          const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), r = K.W * (0.62 + RL() * 0.22);
-          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7, true); }
+          const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), hv = (A.Hk + B.Hk) / 2 / (K.H * jedro), hh = hash(h * 7001 + k, q > 0 ? 3 : 5), r = K.W * (0.62 + RL() * 0.22) * (0.8 + 0.3 * hv) * (hh > 0.86 ? 1.16 : 1), vy = K.H * hv * (hh < 0.12 ? 0.52 : 0.62);   // (its size wanders with the hedge's; here and there a shoot that was not cut, or a hollow)
+          const su = hh > 0.7 ? 1.14 : hh < 0.2 ? 0.86 : 1; E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + vy, z, r, vy / r, [0.33 * v * su, 0.41 * v * (su + 1) / 2, 0.2 * v], RL, 7, true); }
         st.hedgeM += Math.hypot(B.x - A.x, B.z - A.z);
       }
       for (let k = 0; k < n; k++) {   // the lids

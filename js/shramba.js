@@ -19,6 +19,8 @@
      (the profile file is for that, hence the reminder).
    - the reminder: due(races) tells the results screen to offer the profile as a file (from RACES races on, again AGAIN after the last
      file, LATER after Ne zdaj); exported() and later() note it in the key tdgp-shramba ({ izvoz, odlog }, ms).
+   - brezZime(tracks): the winter records of the tracks without winter (def.noWinter, docs/tropi-brez-zime.md) and their ghosts taken out of the
+     save for good, before the game reads it. The money, the career, the achievements and the counts (tdgp-stats) stay.
    No words of its own (the game writes them, through tr()); in Node (tests/shramba.test.js) use(store) gives it a store to work on.
    ========================================================================= */
 const Shramba = (function () {
@@ -133,6 +135,24 @@ const Shramba = (function () {
     return false;
   }
 
+  // the winter time trials of the tracks without winter (their records with the boards, their ghosts) cleared: how many records went. No note of
+  // having run is kept: once they are gone there is nothing to match and nothing is written, and an old copy or profile put back, or a track
+  // that gets the flag later, is cleared at the next start. Anything it cannot read stays as it is
+  function brezZime(tracks) {
+    const L = LS(), ids = []; if (!L) return 0;
+    for (const d of tracks || []) if (d && d.noWinter) ids.push(d.id, d.recId || d.id);
+    if (!ids.length) return 0;
+    const re = new RegExp('^(' + ids.join('|') + ')(-tt(_\\d+)?)?-winter(-wet)?(@[a-z]+)?$'), G = 'tdgp-ghost-';
+    try {
+      const raw = L.getItem('tdgp-records'), o = raw == null ? { tracks: {} } : JSON.parse(raw), T = o && o.tracks;
+      if (!T || typeof T !== 'object' || Array.isArray(T)) return 0;
+      const old = Object.keys(T).filter(k => re.test(k)); for (const k of old) delete T[k];
+      if (old.length) L.setItem('tdgp-records', JSON.stringify(o));   // (shorter than before: it always fits)
+      for (const k of keys(L)) if (k.startsWith(G) && re.test(k.slice(G.length))) L.removeItem(k);
+      return old.length;
+    } catch (_) { return 0; }
+  }
+
   // the copies in IndexedDB
   function open() {
     return new Promise((res, rej) => {
@@ -200,6 +220,6 @@ const Shramba = (function () {
   function set(o) { hooks = Object.assign({}, hooks, o || {}); }
   function use(s) { store = s || null; asked = null; state.persisted = null; state.freed = 0; }   // (tests: a store of their own)
 
-  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, snap, daily, list, get, set, use, state, skodaCista };
+  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, snap, daily, list, get, set, use, state, skodaCista, brezZime };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Shramba;

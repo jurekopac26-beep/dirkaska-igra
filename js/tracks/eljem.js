@@ -22,6 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.15,   // the clouds darken the ground less (world.js CLOUD_TH): mostly a clear, dry sky
     zivali: { a: ['donkey', 'camel', 'stork'], t: [], city: true },
     id: 'eljem', name: 'El Jem, Tunizija', theme: 'eljem', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     recId: 'eljem3',   // (the town's heights since 23. 12. 2026: its records and ghost apart from those on the old, lower road, 'eljem2', and the 1.49 km one's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.2,

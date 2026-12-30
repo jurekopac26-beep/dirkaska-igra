@@ -156,3 +156,5 @@ Na telefonu ni merjeno.
 | 2600 m | 1,11 / 1,06 | 0,98 / 1,00 | 0,96 / 0,99 |
 
 Šum je 3–5 %. Ponovitev pri 460 m na NIZKI, sam, 2 × 200 parov: suho 1,06 in 1,09, dež 1,05 in 1,06; suho je torej tik ob cilju 1,08. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
+
+**Senčilo hiš v vasi (29. 12. 2026; `js/world-ghoufi.js`, `vasMat`; samo grafika).** Slika kamna se zdaj prebere enkrat, pred pogojem stena/streha, zato je njena raven podrobnosti določena na vsaki grafični kartici in tudi v WebGL 1. Napaka je bila tu samo možna, ne vidna: vseh 15.352 trikotnikov vasi ima eno samo normalo in eno vrsto, pogoj se torej znotraj trikotnika ni menjal. Izris je enak: 0 razlik v pikah pri 460, 700 in 900 m (NIZKA, NIZKA + cenejše sence, VISOKA; poleti in pozimi, suho in dež). Čas (mediana 20 izmeničnih parov, 700 in 900 m) je med −1 in +1 %, enkrat +7 % (NIZKA, zima, 900 m, ko je hkrati tekla še druga meritev). Na telefonu ni merjeno.

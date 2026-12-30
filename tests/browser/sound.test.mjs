@@ -8,7 +8,7 @@
 // shuts), the gear changes (the clack, a blip on the way down) and the rivals' Doppler shift as the old voices', and what is made ahead in
 // slices (prep).
 //   node tests/browser/sound.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('crowd, tunnel and vehicle sounds');
 const srv = await serve();
@@ -16,10 +16,10 @@ const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'monaco', sound: 1 }, { width: 844, height: 390 });
   // 1. the crowds of every circuit's world (not an open road: its fans have their own sound)
-  const pts = await page.evaluate(() => ['jezero', 'gozd', 'spa', 'rbring', 'suzuka', 'pikes', 'monaco'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
+  const pts = await page.evaluate(() => ['sepang', 'lombok', 'spa', 'rbring', 'suzuka', 'pikes', 'monaco'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
   T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road or at Monaco (no spectators there)', pts.every(([id, n]) => id === 'pikes' || id === 'monaco' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
 
-  // 2. a race at Monaco with the sound on: the tunnel's ring inside the tunnel only (the crowd's level: at Jezero, below)
+  // 2. a race at Monaco with the sound on: the tunnel's ring inside the tunnel only (the crowd's level: on the test circuit, below)
   await page.evaluate(() => Sfx.resume());
   await startTrack(page, 'monaco');
   // (the autopilot also in the frames drawn between the steps, as in flags.test: without it the car had no one at the wheel there, on a
@@ -58,10 +58,10 @@ try {
       dops.some(d => d < 0.99) && dops.some(d => d > 1.01), JSON.stringify({ kinds: [...kinds], dop: [Math.min(...dops), Math.max(...dops)] }));
     // the formula: a V10 far higher at the same share of its revs (at 0.35 of them the rally four fires ~90 times a second; the pitch by sfx.js's TON: 274 Hz in A)
     await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.S.car = Core.MODELS.findIndex(m => m.id === 'formula'); });
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     const f = await page.evaluate(() => new Promise(res => { const g = window.__game; g.sim(4, true); requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); const P = g.race.player; res({ e: Sfx.engines().player, r: P.rpm / P.m.redline }); })); }));
     T.check('the formula: a V10 (ten firings a cycle: several hundred Hz, more than twice the rally four\'s)', f.e.kind === 'v10' && f.e.f * 10 > 200, JSON.stringify(f));
-    // the crowd's level, a few seconds on at a time (Jezero has its spectators by the road)
+    // the crowd's level, a few seconds on at a time (the test circuit has its spectators by the road)
     const stands = [];
     for (let k = 0; k < 20 && !stands.some(x => x[0] > 0.2 && x[1] > 0.02); k++) stands.push(await page.evaluate(() => new Promise(res => { const g = window.__game; g.pause(); g.sim(2, true); g.resume();
       requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const l = Sfx.levels(); res([l.stands, l.standsGain]); }, 300); })); })));
@@ -122,7 +122,7 @@ try {
     //    the grid (Core.wreckCar with damage on: every part, the glass, its wheels): the clang of its panels, the glass, a wheel off and the
     //    crunch heard, then its fire crackling
     await page.evaluate(() => { const g = window.__game; g.pause(); g.autoDrive = false; g.S.car = Core.MODELS.findIndex(m => m.id === 'zmaj'); });   // (the car on the grid as before: no autopilot in the frames)
-    await startTrack(page, 'jezero');
+    await startTrack(page, PROGA);
     // (1.5 s from the race's first frame: on the track already loaded (the formula's, above) no loading screen compiles the new race's
     // materials ahead, so its first frame does it, which can take seconds in software WebGL)
     const R1 = await page.evaluate(() => new Promise(res => { const g = window.__game, f0 = g.fr.drawn, t0 = performance.now(); g.resume();

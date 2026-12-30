@@ -92,7 +92,7 @@
       st.lakes++;
     }
     const WO = { len: 0.9, amp: 0.6, refl: 0.5, land: 0.8, shal: 0.5, lap: 0.5, surf: 0 }, wm = new THREE.Mesh(gw.geometry(), waterMat(tex, Object.assign({ color: BK_LAKE, plain: true }, WO)));
-    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true;
+    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true; out.ownTex.push(white);   // (made for this build: freed with the track)
     const asWater = (m) => { m.map = white; m.userData.noCloud = true; };   // (the animals (js/world-zivali.js) know a water by its having a picture: a white dot; the cloud shadows by the game's own one: kept out here)
     asWater(wm.material);
     wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm); out.dyn.water = tex.water;

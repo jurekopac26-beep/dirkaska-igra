@@ -1,6 +1,6 @@
 // The race's damage in the garage, every vehicle (user 24. 12. 2026: »da je avto poškodovan po koncu dirke«, pri vseh vozilih): the car the
 // player crashed in a race is the same damaged car at the finish and then in the garage, until it is repaired.
-//  1. the game, the career with every vehicle the player's own, Jezero alone (short: two laps): each vehicle of this part in a real race with a
+//  1. the game, the career with every vehicle the player's own, the test circuit alone (short: two laps): each vehicle of this part in a real race with a
 //     real crash (the barrier, in the second half of the last lap), to the results (a race ended by the wreck: through its Rezultati): the car
 //     damaged, its state kept (tdgp-career skoda[id], with the race's knocks); the race stands still from the moment it is kept
 //  2. the car screen's turntable (the first and the last of them): the car with the race's damage on it, not the whole one
@@ -11,7 +11,7 @@
 //  4. the garage opened again after the first repair: the repaired one whole, the next one still damaged
 // In parts (tests/lib/fleet-deli.js): every vehicle in exactly one part.
 //   node tests/browser/garaza-skoda-vozila.test.mjs, -2, -3   (SKODA_ONLY=titan,mravlja: only those, each of them in part 1; SKODA_SHOTS=dir: its pictures; SKODA_T=1: the time of each step)
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 import deliLib from '../lib/fleet-deli.js';
 
 // the car as drawn (a race's view, the turntable's or the garage's): the lamps, the glass, the wheels, the parts hidden, the dirt, the scratches, the soot
@@ -52,7 +52,7 @@ export async function vozila(del) {
     const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0, length: 'short' }, VP, { init: init.replace('"__VSA__"', JSON.stringify(vsa)) });
 
     // 1. the races
-    ura('game open'); await startTrack(page, 'jezero'); ura('track');
+    ura('game open'); await startTrack(page, PROGA); ura('track');
     // (the last knock not drawn yet when the state is kept, and it hangs a part loose: the part is in what is kept (red), as the next frame
     // hangs it. A part that carries downforce goes by its own zones, not kept: it hung loose in the race and not in the garage)
     if (del === 1) { const z = await page.evaluate(async () => { const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), M = Core.MODELS.find(q => q.id === 'skorpijon'), PT = Core.partsOf(M);

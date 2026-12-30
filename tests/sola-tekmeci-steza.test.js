@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT } = require('./lib/sim.js');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -27,7 +28,7 @@ check('vodenje (T6): the two tasks in its slots 6 and 7, the finish its ring, th
   naloge.map(d => d.st + ' ' + d.id + ' ' + d.s1).join(', '));
 
 S.init({ start() {}, act() {}, msg() {} });
-S.go('jezero');
+S.go(PROGA);
 const T = new C.Track(DEF);
 const o = Object.assign({ numAI: 0, playerGrid: 1, laps: 1, seed: +(process.env.SEME || 1), repro: true, difficulty: 1, damage: 0, rain: 0, fuel: false, tyres: false, flags: false, chars: false, radio: false }, S.opts());
 check('opts: three rivals for the whole drive', o.numAI === 3 && o.numSet === true);

@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded, makeRace, raceState } = require('./lib/sim.js');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -30,7 +31,7 @@ const VSEH = 53;
 S.init({ start() {}, act() {}, msg() {} });
 check('the part: registered with Sola as stebricki, the global SolaStebricki', S.ctx.parts.stebricki === St && global.SolaStebricki === St && typeof St.step === 'function' && typeof St.world === 'function');
 check('no world without three.js (node): world() gives nothing and does not throw', St.world({}, null, { T: null }, S.ctx) === null);
-S.go('jezero');
+S.go(PROGA);
 
 let O = [], T = null;
 function drive(numAI) {

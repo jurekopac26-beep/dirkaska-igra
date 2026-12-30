@@ -4,7 +4,7 @@ Odločitev O-1-3 (Matej, 1. 12. 2026, tabla #382). Ovoj Capacitor zapakira obsto
 
 ## Kaj je kje
 - `capacitor.config.json`: ID `com.realroadsatlas.racing` (po prvem nalaganju v Play nespremenljiv), ime, `webDir: www`.
-- `tools/android.mjs`: prekopira igro v `www/` (brez `sw.js`, aplikacija ga ne potrebuje), `npx cap sync android`, nato `assets/maps` in `assets/music` v paket sredstev `android/mediji` (namesti se z aplikacijo; osnovni modul AAB sme imeti največ 200 MB). `www/` in sredstva v `android/mediji/src/main/assets/` niso v gitu.
+- `tools/android.mjs`: prekopira igro v `www/` (brez `sw.js`, aplikacija ga ne potrebuje), `npx cap sync android`, nato `assets/maps` v paket sredstev `android/mediji` (namesti se z aplikacijo; osnovni modul AAB sme imeti največ 200 MB). `www/` in sredstva v `android/mediji/src/main/assets/` niso v gitu.
 - `android/`: projekt Android Studio (AGP 8.13, compileSdk/targetSdk 36, minSdk 24). `android/app/build.gradle`: paket `:mediji`, podpis iz `android/keystore.properties` (ni v gitu).
 - `js/ocena.js`: okno za oceno v Google Play (I19), samo v aplikaciji, po zmagi ali izboljšanem rekordu, ob zaslonu z rezultati, največ enkrat v 30 dneh (vtičnik `@capacitor-community/in-app-review`). Povezave za prijatelje (`#duh=`, `#izziv=`, `#lestvica=`) iz aplikacije kažejo na spletno igro na Pages. Test: `tests/ocena.test.js`.
 - `.github/workflows/android.yml` (»Android«): APK za razhroščevanje (artefakt `android-apk`, 14 dni) in nepodpisan AAB; ob spremembi `android/`, `capacitor.config.json`, `tools/android.mjs` ali ročno (Actions → Android → Run workflow).

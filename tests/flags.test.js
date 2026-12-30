@@ -6,6 +6,7 @@
 //   node tests/flags.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { RAVNA } = require('./lib/proga.js');   // the test circuit with a long straight, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -51,8 +52,8 @@ function run(tid, t0, hold, extra) {
   r.fl.yel.length = 0;
 }
 
-// 2. a long stop: the safety car on the Red Bull Ring (with pits) and Jezero (none)
-for (const tid of ['rbring', 'jezero']) {
+// 2. a long stop: the safety car on the Red Bull Ring (with pits) and the test circuit (none)
+for (const tid of ['rbring', RAVNA]) {
   const S = run(tid, 50, 14), ks = S.log.map(e => e.k), seq = ['yellow', 'sc', 'scIn', 'scGone'];
   const order = seq.every((k, i) => ks.indexOf(k) >= 0 && (i === 0 || ks.indexOf(k) > ks.indexOf(seq[i - 1])));
   check(`${tid}: a long stop brings out the safety car; it goes in (${tid === 'rbring' ? 'the pit lane' : 'away up the road'}), then green at the line`,
@@ -66,7 +67,7 @@ for (const tid of ['rbring', 'jezero']) {
 // 3. the player overtaking under a yellow flag: give the place back, else +5 s
 {
   Math.random = seeded(8);
-  const T = track('grom'), mk = () => new C.Race(T, { numAI: 1, playerGrid: 2, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 0, flags: true });
+  const T = track('sosnova'), mk = () => new C.Race(T, { numAI: 1, playerGrid: 2, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 0, flags: true });
   const pass = (r, back) => {
     r.start(); const P = r.player, A = r.cars.find(c => !c.isPlayer); let t = 0; const ev = [];
     while (t < 40) { C.aiControl(P, r, DT); r.step(DT); t += DT; }

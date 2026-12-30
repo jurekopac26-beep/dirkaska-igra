@@ -71,10 +71,11 @@
   // a low crown: a flattened dome of 7 + 7 points round a top, smooth normals (42 triangles)
   // within 90 m of the road (not on NIZKA) the dome is only the dark heart, and sprays of leaves lie over it like shingles, round its sides and in under
   // it, on four or five boughs of uneven reach (an even dome with its lowest row hanging was an umbrella with a fringe)
+  // (fewer and larger sprays from 18 and 45 m on: the ninth round)
   function crown(g, cx, cy, cz, r, ry, col, h) {
     const near1 = vrNear(cx, cz), leafy = API.LOD.tier !== 0 && near1.i >= 0 && near1.dd < 90;
     if (leafy) {
-      const n = near1.dd < 45 ? 58 : 26, big = near1.dd < 45 ? 1 : 1.35, un = [cx, cy - ry * 2, cz], bo = 4 + (rpHash(h, 64) > 0.5 ? 1 : 0), ph = rpHash(h, 65) * 6.28;
+      const n = near1.dd < 18 ? 50 : near1.dd < 45 ? 24 : 11, big = near1.dd < 18 ? 1.06 : near1.dd < 45 ? 1.5 : 2, un = [cx, cy - ry * 2, cz], bo = 4 + (rpHash(h, 64) > 0.5 ? 1 : 0), ph = rpHash(h, 65) * 6.28;
       for (let k = 0; k < n; k++) {
         const q = rpHash(h + 5 * k, 61), p = rpHash(h + 3 * k, 62), y = 1 - (k + 0.5) / n * 1.72, a = k * 2.39996 + rpHash(h, 63) * 6, s = Math.sqrt(1 - y * y), c = Math.cos(a), d = Math.sin(a), t0 = (q - 0.5) * 1.1, nx = c - d * t0, nz = d + c * t0;
         const m = 0.66 + 0.17 * Math.sin(a * bo + ph) * s + 0.1 * Math.sin(a * 2 + ph * 3), l = r * 0.36 * big * (0.75 + 0.5 * p), w = l * 0.36, X = cx + c * s * r * m, Y = cy + y * ry * (0.7 + 0.32 * m) + (p - 0.5) * ry * 0.16, Z = cz + d * s * r * m, up = y > 0.5 ? 0.24 : y > -0.2 ? 0.16 : 0.1, dn = y > 0 ? 0.36 : 0.24, v = (0.8 + 0.45 * q) * (0.98 + 0.2 * y), nn = [c * 0.45, 0.8, d * 0.45], lt = sh(col, v), tp = [lt[0] * 1.3, lt[1] * 1.2, lt[2] * 1.15], dk = sh(lt, 0.65);
@@ -189,7 +190,7 @@
       if (dd < 90 && API.LOD.tier !== 0 && rpHash(k, 38) > 0.35) {   // (a lower one leaning out of most of them: the stands' places are a 10 m grid's)
         const an = rpHash(k, 39) * 6.28, r1 = r * (0.5 + 0.25 * rpHash(k, 46)), x1 = x + Math.cos(an) * r * 0.95, z1 = z + Math.sin(an) * r * 0.95, n1 = vrNear(x1, z1);
         if (n1.i < 0 || n1.dd > r1 + 2) crown(g, x1, y0 + 0.5 + r1 * 0.45, z1, r1, r1 * 0.58, sh(MANG[(k + 1) % 3], 0.95 + 0.2 * rpHash(k, 47)), k + 5000); }
-      if (dd < 45) for (let a = 0, n = API.LOD.tier === 0 ? 4 : 7; a < n; a++) {   // (the prop roots: only where the chase camera sees them)
+      if (dd < 45) for (let a = 0, n = API.LOD.tier === 0 || dd > 22 ? 4 : 7; a < n; a++) {   // (the prop roots: only where the chase camera sees them)
         const an = (a + rpHash(k, 35)) / n * 6.28, rr = r * (0.55 + 0.4 * rpHash(k, a + 40));
         root(g, x + Math.cos(an) * r * 0.16, cy - ry * 0.4, z + Math.sin(an) * r * 0.16, x + Math.cos(an) * rr, y0 - 0.5, z + Math.sin(an) * rr, 0.09, ROOT);
       }
