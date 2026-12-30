@@ -195,5 +195,13 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Neodvisen pregled (30. 12.):* s 6 avti na velikem zaslonu je bila v suhem ena sličica od 1.200 nad mejo (306 klicev, 9,5 s po štartu, ko se riše tudi živa slika); s 4 avti je največ 294 klicev in 793 tisoč oglišč.
   - *Viri:* opisa kokosove palme (Kew POWO, NParks Singapur) samo za mere lista; fotografij kraja ni bilo mogoče odpreti (Wikimedia Commons ni dosegljiv).
   - *Slike pred/po:* veja `slike/batangas-k1439-3012`. *Golden:* potreben za `batangas`.
+- **Posodobitev 30. 12. 2026 (krog 14, K1466: pločevinaste strehe, zaslon v dežju, rezerva v gneči):** samo izris v `js/world-batangas.js`; trasa, višine, ograje, trki, razporeditev predmetov in vožnja so enaki.
+  - *Strehe (vse ravni):* boksi, stojnice in hišice imajo namesto gladkih (pri stojnicah skoraj črnih) ploskev rebrasto pločevino s stiki plošč in rjo; strehe stojnic so rahlo nagnjene, cinkove, rjaste ali bledo zelene. Pokrivna širina plošče je 1,02 m (pri takih ploščah 1,0–1,06 m); razpored rje in barve so **ocena**.
+  - *Stene stojnic:* pod robom strehe so sledi dežja, pri tleh prah.
+  - *Moker asfalt:* najsvetlejši odsevi so omejeni (`btMokra`); na živi sliki velikega zaslona cesta proti nebu ni več bela, svetlih točk je na njej največ 12 namesto 40 odstotkov. Pogled za avtom je skoraj enak.
+  - *Manj risanja:* grmi in pleveli iste vrste se narišejo z enim klicem (`btGrmi`); živa slika zaslona se zdaj vklopi samo, če ostane 12 klicev rezerve (`BT_ZR`), sicer zaslon pokaže vrstni red.
+  - *Izris* (VISOKA, 22 avtov, 14 s od štarta, tri dirke, največ klicev, prej → zdaj): suho 265, 288, 298 → 279, 246, 270; dež 306, 298, 297 → 279, 287, 249; največ oglišč 829 tisoč. V treh od šestih dirk žive slike v prvih 14 s ni (prej v nobeni). NIZKA suho 278 → 280 klicev.
+  - *Viri:* javni opisi rebraste strešne pločevine na Filipinih, samo za širino plošče; fotografij kraja ni bilo.
+  - *Slike pred/po:* veja `slike/batangas-k1466-3012`. *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.

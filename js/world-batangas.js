@@ -813,6 +813,13 @@
   // the rain in these looks: 0 dry .. 1 wet, read off the road's own colour, which Render darkens by up to 0.36 in the wet (userData.dry: its dry one)
   const btWetOf = (a) => ({ get value() { const d = a && a.userData.dry; return d && d.g > 0 ? clamp((1 - a.color.g / d.g) / 0.36, 0, 1) : 0; } });
   let btRoadM = null;   // (the road's material while the looks are given out: btMaterials, which empties it again)
+  // the wet road's shine seen low along the ground (the big screen's camera by the track) went white as snow, the lane's lines lost in it: the brightest of it held
+  // back, a pale grey as the sky's light on a wet road, before the fog (after js/render-cesta.js's film of water, which stands before the same line)
+  function btMokra(m) {
+    if (!m || m.userData.btMokra) return; m.userData.btMokra = true; const b = m.onBeforeCompile, k = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) { b.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ float btL = dot(outgoingLight, vec3(0.3, 0.59, 0.11)); if (btL > 0.34) outgoingLight *= mix(1.0, (0.34 + (btL - 0.34) / (1.0 + 2.6 * (btL - 0.34))) / btL, uBtR); }'); };
+    m.customProgramCacheKey = function () { return k.call(this) + '|btMokra'; };
+  }
   function btLook(m, key, v, p, f) {   // its own lines in a Lambert material's shader: v the varyings, p what the vertices send, f on the colour
     if (!m || m.userData.btLook) return; m.userData.btLook = true; const W = m.userData.btWet = btWetOf(btRoadM);
     m.onBeforeCompile = (sh) => {
@@ -826,7 +833,8 @@
   // the asphalt: laid in sections of 40-130 m, some older and paler and some newer and darker, a dark joint across the road where they meet and one
   // along its middle; stains; nets of cracks in the older ones; pale stones close by; the red earth's dust along both edges (road: its uv is in
   // units of 8 m from the left edge)
-  const btAsphalt = (m, road, low = !!(API.LOD && API.LOD.tier === 0)) => btLook(m, 'btAsphalt' + (road ? 'R' : '') + (low ? 'L' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
+  const btAsphalt = (m, road, low = !!(API.LOD && API.LOD.tier === 0)) => { btCesta(m, road, low); btMokra(m); };
+  const btCesta = (m, road, low) => btLook(m, 'btAsphalt' + (road ? 'R' : '') + (low ? 'L' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
       vec4 a = texture2D(uBtN, vBtW.xz * 0.017), b = texture2D(uBtN, vBtW.xz * 0.093), c = texture2D(uBtN, vBtW.xz * 0.61);
       float near = 1.0 - smoothstep(25.0, 90.0, vBtD), close = 1.0 - smoothstep(8.0, 32.0, vBtD), old = a.g;
       vec3 k = vec3(1.0);
@@ -908,11 +916,44 @@
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
   // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
   // the top edge; steps handed over by textureGrad looked right but cost a fifth of the frame)
+  // the sheet roofs: ribbed steel in sheets a metre wide, each its own shade, from the ridge to the eaves; rust from the laps, the screws and the ends down the ribs
+  // (a roof's faces carry normals twice as long, btStrehe: three.js makes them one long again for the light, here the length tells them from a wall's top)
+  const BT_PLOC = (xz) => `bool btRoof = length(vBtN) > 1.5; vec2 rd = normalize(vBtN.xz + vec2(1e-5, 0.0)), rp = vec2(dot(${xz}, vec2(-rd.y, rd.x)), dot(${xz}, rd));
+        vec4 r1 = texture2D(uBtN, rp * vec2(0.31, 0.047)), r2 = texture2D(uBtN, rp * vec2(1.3, 0.11) + 0.37);`;
+  const BT_PLOCF = (c, d) => `float rq = rp.x / 1.02, rh = fract(sin(floor(rq) * 12.9898 + 2.7) * 43758.547), rs = min(fract(rq), 1.0 - fract(rq)), rl = fract(rp.y / 2.9 + rh * 0.13), rz = 1.0 - smoothstep(22.0, 60.0, ${d}), rm = 1.0 - smoothstep(60.0, 170.0, ${d});
+        ${c} *= (0.84 + 0.24 * rh) * (1.0 + 0.2 * sin(rp.x * 30.8) * rz) * (1.0 - 0.34 * (1.0 - smoothstep(0.01, 0.05, rs)) * rm) * (1.0 - 0.3 * (1.0 - smoothstep(0.004, 0.022, min(rl, 1.0 - rl))) * rm);
+        float ru = smoothstep(0.5, 0.8, r1.r * 0.62 + r2.g * 0.38 + 0.1 * (rh - 0.5) + 0.1 * (1.0 - smoothstep(0.0, 0.14, rs)) + 0.12 * (1.0 - smoothstep(0.0, 0.3, rl)));
+        ${c} = mix(${c}, mix(vec3(0.43, 0.25, 0.15), vec3(0.58, 0.37, 0.23), r2.r), ru * 0.8);`;
+  // which faces are roofs: big flat or gently sloping ones over two metres above the ground (the walls' tops and the rails are narrow or low); a flat one leans a little
+  // across its longer side, the way its sheets lie. The thatched ones (straw yellow) stay
+  function btStrehe(g, tall) {
+    const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index, n = (I || P).count, e = [0, 0, 0]; let k = 0; if (!N || !C || N.array.constructor !== Float32Array) return 0;
+    for (let t = 0; t < n; t += 3) {
+      const a = [0, 1, 2].map((q) => (I ? I.array[t + q] : t + q)); if (N.getY(a[0]) < 0.8 || N.getY(a[0]) > 1.01 || N.getY(a[1]) < 0.8 || N.getY(a[2]) < 0.8) continue;
+      const V = a.map((q) => [P.getX(q), P.getY(q), P.getZ(q)]), ar = Math.abs((V[1][0] - V[0][0]) * (V[2][2] - V[0][2]) - (V[2][0] - V[0][0]) * (V[1][2] - V[0][2])) / 2; if (ar < 1.2) continue;
+      let sh = 1e9, lo = 0; for (let q = 0; q < 3; q++) { const A = V[q], B = V[(q + 1) % 3], l = Math.hypot(B[0] - A[0], B[2] - A[2]); lo = Math.max(lo, l); if (l < sh) { sh = l; e[0] = (B[0] - A[0]) / l; e[2] = (B[2] - A[2]) / l; } } if (sh < 0.9 && lo > 6 * sh || sh < 0.6) continue;
+      if (Math.min(V[0][1], V[1][1], V[2][1]) - nrGround(V[0][0], V[0][2]) < tall) continue; const c = [C.getX(a[0]), C.getY(a[0]), C.getZ(a[0])]; if (c[2] < 0.62 * c[0] && c[1] > 0.75 * c[0]) continue;
+      const f = e[0] + e[2] * 0.37 < 0 ? -0.05 : 0.05; for (const q of a) { let x = N.getX(q), y = N.getY(q), z = N.getZ(q); if (Math.hypot(x, z) < 0.03) { x = e[0] * f; z = e[2] * f; } const l = 2 / Math.hypot(x, y, z); N.setXYZ(q, x * l, y * l, z * l); } k++;
+    }
+    if (k) N.needsUpdate = true; return k;
+  }
+  // the stalls' and huts' flat dark lids (a box of thirty corners, its top first): sheets sloping to the back, zinc, rust brown or faded green
+  function btLope(g) {
+    const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, n = P.count, dk = (i) => Math.abs(C.getX(i) - 0.16) < 0.012 && Math.abs(C.getY(i) - 0.18) < 0.012 && Math.abs(C.getZ(i) - 0.21) < 0.012, COL = [[0.6, 0.6, 0.58], [0.5, 0.33, 0.25], [0.58, 0.58, 0.55], [0.36, 0.47, 0.4]]; let k = 0; if (g.index && g.index.array.some((v, i) => v !== i)) return 0;
+    for (let i = 0; i + 30 <= n; i++) {
+      if (!dk(i) || N.getY(i) < 0.99) continue; const y = P.getY(i); let ok = true; for (let q = 0; q < 30 && ok; q++) ok = dk(i + q) && (q < 6 ? N.getY(i + q) > 0.99 && Math.abs(P.getY(i + q) - y) < 0.01 : Math.abs(N.getY(i + q)) < 0.01); if (!ok) continue;
+      const at = (q) => [P.getX(i + q), P.getZ(i + q)], E = [[0, 1], [1, 2], [2, 0]].map(([a, b]) => { const A = at(a), B = at(b), l = Math.hypot(B[0] - A[0], B[1] - A[1]); return [l, (B[0] - A[0]) / l, (B[1] - A[1]) / l]; }).sort((a, b) => a[0] - b[0]), [w, dx, dz] = E[0]; if (w < 1.3 || E[1][0] > 5) { i += 29; continue; }
+      let lo = 1e9; for (let q = 0; q < 6; q++) lo = Math.min(lo, P.getX(i + q) * dx + P.getZ(i + q) * dz); const r = 0.16 * w, L = 1 / Math.hypot(1, 0.16), c = COL[k % 4];
+      for (let q = 0; q < 30; q++) { const j = i + q, t = (P.getX(j) * dx + P.getZ(j) * dz - lo) / w; if (Math.abs(P.getY(j) - y) < 0.01) P.setY(j, y + r * t); if (q < 6) N.setXYZ(j, -0.16 * dx * L * 2, L * 2, -0.16 * dz * L * 2); C.setXYZ(j, c[0], c[1], c[2]); }
+      k++; i += 29;
+    }
+    if (k) { P.needsUpdate = N.needsUpdate = C.needsUpdate = true; g.computeBoundingSphere(); if (g.boundingBox) g.computeBoundingBox(); } return k;
+  }
   const btWall = (m) => btLook(m, 'btWall', BT_VW + ' varying vec3 vBtN;', 'vBtN = mat3(modelMatrix) * normal;', `
       vec3 n = abs(normalize(vBtN)); float near = 1.0 - smoothstep(40.0, 130.0, vBtD), s = n.x > n.z ? vBtW.z : vBtW.x;
       vec4 a = texture2D(uBtN, vec2(s * 0.043, vBtW.y * 0.021)), b = texture2D(uBtN, vec2(s * 0.37, vBtW.y * 0.031 + 0.3)), c = texture2D(uBtN, vec2(s, vBtW.y) * 0.29),
-        ta = texture2D(uBtN, vBtW.xz * 0.06), tc = texture2D(uBtN, vBtW.xz * 0.37);
-      if (n.y < 0.5) {
+        ta = texture2D(uBtN, vBtW.xz * 0.06), tc = texture2D(uBtN, vBtW.xz * 0.37); ${BT_PLOC('vBtW.xz')}
+      if (btRoof) { ${BT_PLOCF('diffuseColor.rgb', 'vBtD')} } else if (n.y < 0.5) {
         float run = smoothstep(0.5, 0.82, b.r * 0.65 + a.g * 0.35), dirt = smoothstep(0.45, 0.8, a.r * 0.6 + c.g * 0.4);
         diffuseColor.rgb *= mix(vec3(1.05), vec3(0.66, 0.6, 0.52), run * 0.5 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
       } else {
@@ -957,10 +998,12 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
     const ob = m.onBeforeCompile, ok = m.customProgramCacheKey, K = Tex.STAND_KIT, v0 = 1 - K.pave[1] / K.H, sv = K.H / (K.pave[1] - K.pave[0]);
     m.onBeforeCompile = function (sh, r) {
       ob.call(this, sh, r); sh.uniforms.uBtN = BT_N; sh.uniforms.uBtR = W;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBtW;').replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = vec3((modelMatrix * vec4(transformed, 1.0)).xz, -mvPosition.z);');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR; varying vec3 vBtW;').replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv );
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBtW; varying vec3 vBtN; varying float vBtY;').replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = vec3((modelMatrix * vec4(transformed, 1.0)).xz, -mvPosition.z); vBtN = normal; vBtY = transformed.y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR; varying vec3 vBtW; varying vec3 vBtN; varying float vBtY;').replace('vec4 stK = texture2D( map, vUv );', `vec4 stK = texture2D( map, vUv );
         float btQ = (vUv.y - ${v0.toFixed(5)}) * ${sv.toFixed(4)}; vec4 pA = texture2D(uBtN, vBtW.xy * 0.031), pB = texture2D(uBtN, vBtW.xy * 0.13), pC = texture2D(uBtN, vBtW.xy * 0.57);
-        vec3 btT = vec3(1.0);
+        vec3 btT = vec3(1.0); ${BT_PLOC('vBtW.xy')} float btS = dot(vBtW.xy, vec2(-rd.y, rd.x)); vec4 pW = texture2D(uBtN, vec2(btS * 0.21, vBtY * 0.05)), pV = texture2D(uBtN, vec2(btS, vBtY) * 0.33);
+        if (btRoof) { stK = vec4(1.0, 0.0, 0.0, 1.0); btT = vec3(1.0); }
+        else if (abs(vBtN.y) < 0.3) btT = mix(vec3(1.0), vec3(0.7, 0.62, 0.53), (0.55 * smoothstep(0.48, 0.74, pW.r * 0.65 + pV.g * 0.35) + 0.3 * smoothstep(0.55, 0.75, pV.r)) * (1.0 - smoothstep(50.0, 140.0, vBtW.z)));   // (the painted boards and sheets: the rains' streaks, the paint chalky and dusty)
         if (btQ > 0.0 && btQ < 1.0) {
           float u = vUv.x * 2.0, h = fract(sin(floor(u) * 12.9898 + 4.1) * 43758.547), fu = min(fract(u), 1.0 - fract(u)) * 2.0, ed = min(btQ, 1.0 - btQ), near = 1.0 - smoothstep(40.0, 110.0, vBtW.z);
           if (ed < (0.012 + 0.15 * (pB.r * 0.5 + pC.g * 0.5 - 0.36)) * near) discard;
@@ -972,7 +1015,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
           jo = max(jo, (1.0 - smoothstep(0.004, 0.012 + 0.016 * pC.r, abs(btQ - 0.5))) * 0.8);   // (and one along the middle)
           btT = mix(btT, vec3(0.62, 0.66, 0.36) * (0.7 + 0.6 * pC.g), jo * 0.85 * near); btT = mix(btT, vec3(1.2, 0.88, 0.6) * (0.8 + 0.4 * pC.g), so * 0.7);
           btT = mix(btT, vec3(1.0, 0.96, 0.87), 0.4 * uBtR) * mix(1.0, 0.72 - 0.1 * smoothstep(0.42, 0.6, pA.r * 0.4 + pB.r * 0.6), uBtR);   // (wet: darker, the stains less plain)
-        }`).replace('stK.b ) * stK.r;', 'stK.b ) * stK.r * btT;');
+        }`).replace('stK.b ) * stK.r;', 'stK.b ) * stK.r * btT; if (btRoof) { ' + BT_PLOCF('diffuseColor.rgb', 'vBtW.z') + ' diffuseColor.rgb *= mix(1.0, 0.8, uBtR); }');
     };
     m.customProgramCacheKey = function () { return ok.call(this) + '|btPave'; }; m.needsUpdate = true;
   }
@@ -984,7 +1027,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       if (mx > 1.52) q.material = plain || (plain = btOwn(() => o.asphaltMat.clone()));
     });
     btAsphalt(o.asphaltMat, true); if (plain) btAsphalt(plain, false);
-    btWall(o.matV);
+    btWall(o.matV); o.root.traverse((q) => { if (q.isMesh && !q.isInstancedMesh && q.material === o.matV) btStrehe(q.geometry, 2); });
     for (const q of o.root.children) { if (q.name === 'batangas run-off') btEarth(q.material); else if (q.name === 'batangas tyre tracks') btRut(q.material); else if (q.name === 'batangas service roads' || q.name === 'batangas link' || q.name === 'batangas dirt tracks') btWay(q.material); }
     o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
     o.root.traverse((q) => { const m = q.material; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
@@ -1047,8 +1090,40 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
       c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
   }
+  // the bushes and the weeds: many still instanced meshes along the lap, two to six of a kind in the view: one mesh a kind, filled with the plants in the view
+  // (and, if they cast one, near enough for the shadow's box) whenever the camera has moved: a draw a kind. As btGozd, but one shape at every distance
+  const BT_GRMI = new Set([30, 1476]);
+  function btGrmi(o) {
+    const root = o.root, K = new Map(), Q = [];
+    root.traverse((m) => { const g = m.isInstancedMesh && m.geometry, P = g && g.attributes.position; if (!P || !BT_GRMI.has(P.count) || !m.instanceColor || !m.userData.vb || m.userData.tb || m.layers.mask === 1 << BT_OFF || m.quaternion.w !== 1 || m.scale.x !== 1) return;
+      let h = 0; for (let i = 0; i < P.array.length; i++) h = (h * 31 + Math.round(P.array[i] * 1e4)) | 0; const k = [P.count, h, m.material.uuid, m.castShadow, m.receiveShadow, m.renderOrder].join(); if (!K.has(k)) K.set(k, []); K.get(k).push(m); });
+    btOwn(() => { for (const src of K.values()) { if (src.length < 2) continue; const a = src[0], b = a.geometry, g = new THREE.BufferGeometry(), v = new THREE.Vector3(); let n = 0, r = 0; for (const m of src) n += m.count;
+      for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); if (b.index) g.setIndex(b.index); for (let i = 0; i < b.attributes.position.count; i++) r = Math.max(r, v.fromBufferAttribute(b.attributes.position, i).length());
+      const im = new THREE.InstancedMesh(g, a.material, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const q of [im.instanceMatrix, im.instanceColor]) q.setUsage(THREE.DynamicDrawUsage);
+      im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = a.receiveShadow; im.castShadow = a.castShadow; im.renderOrder = a.renderOrder; im.count = 0; im.visible = false; im.name = 'batangas grmi'; im.userData.poKameri = true; root.add(im);
+      Q.push({ im, src: src.map((m) => { const e = m.instanceMatrix.array, x = m.position.x, y = m.position.y, z = m.position.z, B = new THREE.Box3(), R = new Float32Array(m.count); for (let i = 0, w = 0; i < m.count; i++, w += 16) { R[i] = r * Math.sqrt(Math.max(e[w] ** 2 + e[w + 1] ** 2 + e[w + 2] ** 2, e[w + 4] ** 2 + e[w + 5] ** 2 + e[w + 6] ** 2, e[w + 8] ** 2 + e[w + 9] ** 2 + e[w + 10] ** 2)); B.expandByPoint(v.set(e[w + 12] + x, e[w + 13] + y, e[w + 14] + z)); } m.layers.set(BT_OFF); const s = B.getBoundingSphere(new THREE.Sphere()); s.radius += Math.max(0, ...R); return { m, R, s }; }) }); } });
+    if (!Q.length) return; const MOVE = 3, TURN = 0.05, PAD = MOVE + 1, fr = new THREE.Frustum(), M4 = new THREE.Matrix4(), c0 = new THREE.Vector3(1e9, 0, 0), d0 = new THREE.Vector3(), d = new THREE.Vector3(), D = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), t0 = new THREE.Vector3(1e9, 0, 0), last = []; let sun = null, tied = false;
+    function fill(cam) {
+      fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z, T = sun && sun.castShadow && sun.target.position, sc = T && sun.shadow.camera;
+      if (T) { D.subVectors(sun.position, T).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); } const wide = T ? Math.max(-sc.left, sc.right, -sc.bottom, sc.top) : 0, tx = T ? T.dot(X) : 0, ty = T ? T.dot(Y) : 0;
+      const see = (x, y, z, r) => { const q = r + PAD + (Math.hypot(x - px, y - py, z - pz) + r) * TURN; for (const p of P) if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -q) return false; return true; };
+      const box = (x, y, z, r) => T && Math.abs(x * X.x + y * X.y + z * X.z - tx) < wide + r + PAD && Math.abs(x * Y.x + y * Y.y + z * Y.z - ty) < wide + r + PAD;
+      for (const { im, src } of Q) { let n = 0; const A = im.instanceMatrix.array, C = im.instanceColor.array;
+        for (const { m, R, s } of src) { if (!m.visible && !m.userData.ov) continue; const c = s.center, all = m.castShadow; if (!see(c.x, c.y, c.z, s.radius) && !(all && box(c.x, c.y, c.z, s.radius))) continue;
+          const e = m.instanceMatrix.array, k = m.instanceColor.array, ox = m.position.x, oy = m.position.y, oz = m.position.z;
+          for (let i = 0, w = 0; i < m.count; i++, w += 16) { const x = e[w + 12] + ox, y = e[w + 13] + oy, z = e[w + 14] + oz; if (!see(x, y, z, R[i]) && !(all && box(x, y, z, R[i]))) continue;
+            const u = n * 16; for (let q = 0; q < 16; q++) A[u + q] = e[w + q]; A[u + 12] = x; A[u + 13] = y; A[u + 14] = z; for (let q = 0; q < 3; q++) C[n * 3 + q] = k[i * 3 + q]; n++; } }
+        im.count = n; im.visible = n > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = n * w; if (n) a.needsUpdate = true; } }
+    }
+    const prev = o.dyn.afterCam;
+    o.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (!tied) { tied = true; sun = btSun(root); }
+      cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.getWorldDirection(d); let n = 0, ch = false; const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; };
+      is(cam.projectionMatrix.elements[0]); is(cam.projectionMatrix.elements[5]); if (sun) { const s = sun.shadow.camera; is(sun.castShadow); is(Math.round(Math.max(-s.left, s.right, -s.bottom, s.top) / 2)); } for (const q of Q) for (const { m } of q.src) { is(m.visible || !!m.userData.ov); is(m.instanceColor.version); }
+      if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
+      c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
+  }
   // (what the big screen's live picture, 512 x 256 through a long lens, leaves out: the tufts, the clods, the ruts and the soft shades under the fences, smaller than its pixels)
-  const BT_TV = new Set(['pitFlags', 'batangas run-off', 'roadwear', 'verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
+  const BT_TV = new Set(['pitFlags', 'batangas run-off', 'roadwear', 'verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road', 'jet smoke', 'flags', 'batangas link']);
   // the shared builder's and this file's still ground in chunks along the track, a draw each: the chunks of one look as one mesh (the first of them, its place in the order kept), its index
   // refilled with the pieces in the view, then those in the shadow's box (btPogled): one draw instead of up to seven, nothing drawn between the pieces
   // (parents: the root and its unnamed still groups, the builder's ground and scenery; aPr, the attribute only some of the ground's chunks have: 0 in the others, as the shader reads it there)
@@ -1084,9 +1159,12 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   }
   const BT_ENO2 = new Set(['ao', 'roadwear', 'standSteps']);   // (these come after the build: joined at the first picture, and the groups with them, for what is placed after the build reads the chunks as they were)
   const BT_ENO = new Set(['batangas long grass', 'batangas barrier foot', 'batangas run-off']);
+  const BT_ZR = 12;
   function btPogled(o) {
-    const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1, far = null, eno = false; const cam0 = o.dyn.afterCam;
-    o.dyn.afterCam = function () { if (!eno) { eno = true; for (const e of tv) if (e.h) e.m.layers.mask = e.k; h.userData.vse(); tv.length = R.length = 0; seen.clear(); kids = -1; btSpoji(o, BT_ENO2); } if (cam0) cam0.apply(this, arguments); };   // (before the picture: three.js walks the root's children while it draws)
+    const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1, far = null, eno = false, zp = -1, zm = 64; const cam0 = o.dyn.afterCam;
+    o.dyn.afterCam = function () { if (!eno) { eno = true; for (const e of tv) if (e.h) e.m.layers.mask = e.k; h.userData.vse(); tv.length = R.length = 0; seen.clear(); kids = -1; btSpoji(o, BT_ENO2); } if (cam0) cam0.apply(this, arguments);
+      // (the live picture's room, js/world-zaslon.js: as many draws as its dearest so far and BT_ZR more, for the cars that come into the view between the two frames)
+      const Z = o.dyn.zaslon, v = Z && Z.pC; if (v != null && v !== zp) { zm = v === Math.max(62, zp * 0.9) ? zm * 0.97 : Math.max(v, zm * 0.97); Z.pC = zp = zm + BT_ZR; } };
     const past = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < -1; };   // (all of the box outside)
     function take(m) {
       if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const kos = m.userData.btKosi;
@@ -1158,6 +1236,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       const res = yield* base.call(this, o), T = World.api && World.api.T;
       if (o && o.root && T && T.def && T.def.id === 'batangas') {
         let W = null; const st = []; o.root.traverse((q) => { if (q.name === 'standSteps') st.push(q.material); else if (!W && q.material && q.material.userData && q.material.userData.btWet) W = q.material.userData.btWet; });
+        o.root.traverse((q) => { if (q.name === 'standSteps') { btLope(q.geometry); btStrehe(q.geometry, 2); } });
         if (W) st.forEach((m) => btPave(m, W));   // (the same wetness as the ground's)
       }
       return res;
@@ -1165,5 +1244,5 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   }
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
   // (the big screen's live picture: the cheap one of js/world-zaslon.js, the followed car and those by it, only while the frame has room for it, else the standings)
-  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 4; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 4; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btGrmi(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
 })();
