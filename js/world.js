@@ -1500,6 +1500,7 @@ const World = (function () {
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
     NRM.P = NRM.T = null; NRM.x = NaN;   // (nor nrNear's last answer: its grid holds the whole last world, about 150 MB)
+    MC_V = null;   // (nor Monaco's verge, 130 MB: the worlds in files of their own return below, before the rest is cleared)
     if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);

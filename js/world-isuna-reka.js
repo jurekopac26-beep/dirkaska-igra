@@ -46,7 +46,7 @@
     return L;
   }
   // the boulders { x, y, z, r, h, h2, wet, o, s }: most along the banks, in the quick stretches in the middle too; only those within the road's reach
-  let made = null;
+  let made = null; API.sync.push(() => { made = null; });   // (of this build only: it holds the build's whole elevation model)
   function boulders(ctx) {
     if (made && made.P === ctx.P) return made.list; const list = [], R0 = API.rng(7331); made = { P: ctx.P, list };
     for (const R of (ctx.P && ctx.P.rivers) || []) { const L = line(R), hw = R.w / 2; let k = 0;
