@@ -146,6 +146,15 @@
       const pts = [ctr, ...Q.map(p => [ctr[0] + (p[0] - ctr[0]) * 1.2, p[1] + 0.005, ctr[2] + (p[2] - ctr[2]) * 1.2])], r0 = g.row(pts, pts.map((_, k) => [...c, k ? 0 : 0.8]), pts.map(p => [p[0] / 14, -p[2] / 14]));
       for (let q = 0; q < (open ? n - 1 : n); q++) { const u = 1 + q, v = 1 + (q + 1) % n; up(g, ctr, pts[u], pts[v], r0, r0 + u, r0 + v); }
     };
+    // a flat piece on the verge (a slab, a leaf, a crumb): in the patches' own mesh with the ground's texture, so the rain darkens it with the ground.
+    // In the scenery's mesh it stayed as bright as in the dry, a pale square on the wet verge. Its triangles come after the soft patches' (g.nad)
+    const plosca = (a, b, c, ca, cb, cc) => {
+      const key = Math.floor(a[0] / CELL) + ',' + Math.floor(a[2] / CELL); let g = map.get(key); if (!g) map.set(key, g = new RB(true, true));
+      const u = [0, 1, 2].map(j => b[j] - a[j]), v = [0, 1, 2].map(j => c[j] - a[j]), ny = Math.abs(u[2] * v[0] - u[0] * v[2]) / (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) || 1);
+      const al = lerp(0.2, 0.6, sstep(0.8, 0.98, ny));   // (the ground shows through, so no hard-edged square is left, dark or pale; a crumb's steep side faint: turned from the sun it was a black triangle on the pale verge)
+      const P3 = [a, b, c], r0 = g.row(P3, [ca, cb, cc].map(k => [0, 1, 2].map(j => k[j] / TEXM[j]).concat(al)), P3.map(p => [p[0] / 14, -p[2] / 14]));
+      up({ I: g.nad || (g.nad = []) }, a, b, c, r0, r0 + 1, r0 + 2);
+    };
     // the low growth's bright lawn green, down to the crowns' own dull one (everything that is clearly green; stone, earth and dry grass stay)
     const zadusi = (k) => { if (!k) return k; const e = clamp((k[1] / (Math.max(k[0], k[2]) + 0.01) - 1.08) / 0.2, 0, 1); if (!e) return k; const y = k[1] * lerp(1, 0.74, e); return [lerp(k[0], y * 0.76, e), y, lerp(k[2], y * 0.5, e), ...k.slice(3)]; };
     const get = (x, z) => {
@@ -158,8 +167,8 @@
           if (q.i < 0 || Math.abs(q.lat) > wAt(q.i) + 0.05) {
             const fan = ins[0] === a[0] && ins[2] === a[2] && cb && cb === cc && cb !== col && Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.8;
             if (fan) { const Q = [b, c]; Q.closed = false; return krpa(a, Q, col); }
-            const ob = q.i < 0 ? 9 : (q.lat < 0 ? T.bl : T.br)[q.i] - Math.abs(q.lat), sn = ob > -0.2 ? lerp(0.62, 1, sstep(0.1, 1.4, ob)) : 1, t = gc(a[0], a[2]).map((v, k) => v * TEXM[k]), m = (k) => k && k.map((v, j) => lerp(t[j], v, k[1] > t[1] * 1.35 ? 0.1 : 0.35) * sn);   // (sn: in the shade at the barrier's foot, as the verge; a slab much paler than its ground is trodden in: a tenth of its own colour)
-            return g.triO(a, b, c, m(col), ins, m(cb), m(cc), ...r);
+            const ob = q.i < 0 ? 9 : (q.lat < 0 ? T.bl : T.br)[q.i] - Math.abs(q.lat), sn = ob > -0.2 ? lerp(0.78, 1, sstep(0.1, 1.4, ob)) : 1, t = gc(a[0], a[2]).map((v, k) => v * TEXM[k]), m = (k) => k && k.map((v, j) => lerp(t[j], v, k[1] > t[1] * 1.35 ? 0.1 : 0.35) * sn);   // (sn: in the shade at the barrier's foot, as the verge; a slab much paler than its ground is trodden in: a tenth of its own colour)
+            plosca(a, b, c, m(col), m(cb || col), m(cc || cb || col)); return;
           }
         }
         return g.triO(a, b, c, zadusi(col), ins, zadusi(cb), zadusi(cc), ...r); };
@@ -172,7 +181,7 @@
       if (B) B.mehka = null;
       if (!map.size) return;
       const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
-      for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      for (const g of map.values()) { for (const q of g.nad || []) g.I.push(q); const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
       root.add(grp); return mat;
     } };
   }
@@ -792,6 +801,11 @@
       const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
       const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
     const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
+    // the glades of the animals and the things (World.life, js/world-zivali.js, finds them after the build): [metres after the start, side, metres beyond the
+    // barrier]. The slopes' shrubs stay off them and the trees round them are the full ones: with shrubs there the magpies and the picnic tables found no room
+    const JASE = [[96, 1, 8], [304, -1, 14], [822, -1, 12], [944, -1, 18], [1050, -1, 12], [1312, 1, 19], [1404, 1, 19], [1486, -1, 12], [1602, 1, 12], [1873, -1, 9], [1995, -1, 14], [2117, -1, 18], [2441, -1, 18], [2517, -1, 10], [2595, -1, 9]]
+      .map(([m, side, b]) => { const i = clamp(Math.round((m + sStart) / ds), 0, N - 1), o = side * ((side > 0 ? T.br : T.bl)[i] + b); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; });
+    const jasa = (x, z, r) => JASE.some(e => Math.hypot(e[0] - x, e[1] - z) < r);
     {   // the woods: where and how tall by the canopy model (SD.chm: 16 m cells, the trees' height and their share of the cell); mostly broadleaves, 15 % pines
       const Lt = NRC * NRT, seen = new Set(), CH = SD.chm, chb = CH ? atob(CH.b64) : '';
       const canopy = (x, z) => { const i = Math.floor((x - CH.x0) / CH.cell), j = Math.floor((z - CH.z0) / CH.cell); return i < 0 || j < 0 || i >= CH.nx || j >= CH.nz ? 0 : chb.charCodeAt(j * CH.nx + i); };
@@ -801,7 +815,7 @@
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za + 2; zz < za + Lt; zz += 4) for (let xx = xa + 2; xx < xa + Lt; xx += 4) {
           const rd = nrDist(xx, zz); if (rd > 250) continue;
-          const far = rd > 70, lahko = rd > 30, h1 = crH(xx, zz, 81), cl = nrLC(xx, zz);
+          const far = rd > 70, lahko = far || rd > 30 && !jasa(xx, zz, 13), h1 = crH(xx, zz, 81), cl = nrLC(xx, zz);
           const cb = cl === 1 ? canopy(xx, zz) : 0, cov = (cb & 7) / 7, ch = cb >> 3;
           const p = cl === 1 ? (far ? 0.36 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           if (h1 >= p) continue;
@@ -931,7 +945,7 @@
         }
         for (const side of [-1, 1]) for (let s = c0 * ds; s < c1 * ds; s += 1.0) {   // (low growth further up and down the slopes, in groups by the ground's own noise)
           const i = Math.min(N - 1, Math.round(s / ds)), h1 = crH(s, side, 441), h2 = crH(s, side, 442), oo = bar(i, side) + 8 + 34 * h1 * (0.4 + 0.6 * h1), x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.6 + 0.9 * h2;
-          if (API.NR.n3(x, z) < 0.3 || nrLCf(x, z, 1) + nrLCf(x, z, 2) < 0.2 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 4) continue;
+          if (API.NR.n3(x, z) < 0.3 || nrLCf(x, z, 1) + nrLCf(x, z, 2) < 0.2 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 4 || jasa(x, z, 11 + r)) continue;
           grm(gv, x, z, r, 0.35 + 0.65 * crH(s, side, 443), h1 * TAU, GRM2[Math.floor(crH(s, side, 444) * 6)]);
         }
         for (const side of [-1, 1]) for (let s = c0 * ds + 9; s < c1 * ds - 2; s += 28) {   // (the gutter's drains: a pale collar, a dark grate, two bars; none at a mouth or a crossing)
