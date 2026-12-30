@@ -120,8 +120,9 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Manjši popravki iz pregledov | partyslo | `popravki/manjsi-skupni-2512` | brez PR | Oddano (25. 12.), neodvisen pregled teče. |
 | Nestabilna garažna testa (`garaza-tekoca-2`, `garaza-skoda-vozila`) | partyslo | `popravek/garaza-testi-stabilni-2512` | brez PR | V delu (25. 12.); oddaja in pregled še sledita. |
 | Garaža: obris delov (K275, prednost uporabnika) | biketraveler | `garaza/obris-dela-2512` | brez PR | Pregled DA (`fa1d9a47f`); čaka spoj z `main` (spor v `js/garage3d.js`) in nov sha, nato PR (25. 12.). |
-| Garaža brez polic: klik na del avta (uporabnikova izbira A, različica 4) | jure.kopac26 | `garaza/brez-polic-igra-2912` | brez PR | Popravljeno po neodvisnem pregledu (29. 12.); ležeče je soba čez cel zaslon (30. 12.); slike na `slike/garaza-brez-polic-igra-2912`. Čaka potrditev slik in združitev. |
-| Garaža: *Izberi* izbere avto in odpre izbiro proge (847 A) | jure.kopac26 | `garaza/izberi-proga-2912` | brez PR | Oddano (29. 12.), narejeno na `garaza/brez-polic-igra-2912`. V prvenstvu in z zemljevida kariere, kjer je proga določena, avto samo izbere. |
+| Garaža brez polic: klik na del avta (uporabnikova izbira A, različica 4) | jure.kopac26 | `garaza/brez-polic-igra-2912` | brez PR | Popravljeno po ponovnem pregledu (30. 12.), v skupni veji `garaza/skupaj-3012`; slike na `slike/garaza-brez-polic-igra-2912`. |
+| Garaža: *Izberi* izbere avto in odpre izbiro proge (847 A) | jure.kopac26 | `garaza/izberi-proga-2912` | brez PR | V skupni veji `garaza/skupaj-3012` (30. 12.). V prvenstvu in z zemljevida kariere, kjer je proga določena, avto samo izbere. |
+| Garaža: skupna veja (brez polic, avto brez kolesa, *Izberi*) | jure.kopac26 | `garaza/skupaj-3012` | brez PR | `main` in veje `garaza/brez-polic-igra-2912`, `garaza/brez-kolesa-2912`, `garaza/izberi-proga-2912` (30. 12.). Na `main` po uporabnikovem odgovoru na kartico 863. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
