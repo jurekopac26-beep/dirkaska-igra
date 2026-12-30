@@ -5778,7 +5778,8 @@ const Render = (function () {
   function unviewCull() { stillBack(); for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
   // track, for the next frame's view: the haze for that camera's distance, the sky dome round it, the cars out of the main view (carCull)
-  // near the car it follows put back for it, no names over the cars, the glows sized for its lens; all as it was after
+  // near the car it follows put back for it, no names over the cars, the glows sized for its lens, the pit crews left out (K1320: ~150k
+  // vertices a picture on rbring, a few pixels on the wall; the user's choice, 30. 12. 2026); all as it was after
   const zsX = { race: null, dt: 0, tier: 2, low: false, cam: null, tvCams: () => tvCams(curTrack), tvPost: (k, b) => tvPost(curTrack, k, b) }, zsIn = [], zsTag = [], _zsP = new THREE.Vector3();
   function zaslonFeed(dt) {
     const Z = world && world.dyn && world.dyn.zaslon; if (!Z || !World.zaslon || snapping || !curTrack) return;
@@ -5793,8 +5794,10 @@ const Render = (function () {
     for (const v of views) { if (v.cull && Math.hypot(v.grp.position.x - Z.ax, v.grp.position.z - Z.az) < 150) { scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); zsIn.push(v.grp); } if (v.tag && v.tag.visible) { v.tag.visible = false; zsTag.push(v.tag); } }
     for (const g of GV) if (g && g.tag && g.tag.visible) { g.tag.visible = false; zsTag.push(g.tag); }
     const ps = World.zaslon.RH / (2 * Math.tan(C.fov * Math.PI / 360)); particles.mat.uniforms.uScale.value = ps; if (sparkP) sparkP.mat.uniforms.uScale.value = ps; if (glows) glows.mat.uniforms.uScale.value = ps;
+    const cg = crew && crew.grp.visible ? crew.grp : null; if (cg) cg.visible = false;
     try { World.zaslon.draw(Z, renderer, scene); }
     finally {
+      if (cg) cg.visible = true;
       F.near = fn; F.far = ff; if (sk) { sk.position.copy(_zsP); sk.scale.setScalar(ss); sk.updateMatrixWorld(); } if (mo) nsky.moon.visible = nsky.halo.visible = true;
       for (const g of zsIn) scene.remove(g); zsIn.length = 0; for (const t of zsTag) t.visible = true; zsTag.length = 0; updatePointScale();
     }
