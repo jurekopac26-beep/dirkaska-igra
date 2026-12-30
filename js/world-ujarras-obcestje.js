@@ -954,6 +954,7 @@
         'float ujR = smoothstep( 0.32, 0.62, vUjL.y + 0.5 * ( ujH - 0.5 ) + 0.7 * ( 0.5 - ujA.g ) ) * step( 0.004, vUjL.y );',
         'diffuseColor.rgb = mix( ujC, vec3( 0.4, 0.33, 0.22 ) * ( 0.5 + ujA.g ) * ( 0.9 + 0.3 * ujT ), ujR * ( 1.0 - 0.8 * ujM ) );'].join('\n'));
     };
+    m.userData.toneK = 2;   // (the shader takes the picture twice, vColor * 2.0 * ujA: for the earth the wheels carry off, js/render.js mudSteps)
     m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
   }
   // the grass's own drifts of colour: fresher and darker in the hollows, yellower where it is dry (factors on the ground's colour)
