@@ -536,7 +536,7 @@
             if (veter) { const q = y * y * 0.16; W[o * 4] = q * e[0]; W[o * 4 + 1] = q * e[2]; W[o * 4 + 2] = q * 0.7 * e[8]; W[o * 4 + 3] = e[12] * 0.31 + e[14] * 0.23; V[o * 2] = q * 0.7 * e[10]; } } } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); if (veter) { g.setAttribute('peW', new THREE.BufferAttribute(W, 4)); g.setAttribute('peV', new THREE.BufferAttribute(V, 2)); }
       g.setAttribute('peId', new THREE.BufferAttribute(Id, 1)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(J), 1));
-      const G = peKosi(g, 64, m0.castShadow, peNocni ? 20000 : 0), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
+      const G = peKosi(g, 64, m0.castShadow, peNocni ? 40000 : 0), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
       G.forEach((h, q) => { const a = h.attributes.peId.array; for (let v = 0; v < a.length; v++) { kje[a[v]] = q; v1[a[v]] = v; } h.deleteAttribute('peId'); h.attributes.color.noSeason = true; });
       let t = t0; if (veter) { t = t0.clone(); t.onBeforeCompile = (sh, r) => { t0.onBeforeCompile(sh, r); sh.vertexShader = sh.vertexShader.replace('uniform float uWind;', 'uniform float uWind;\nattribute vec4 peW;\nattribute vec2 peV;').replace('float wPh = 0.0;', 'float wPh = peW.w;').replace(/float wK = [^;]*;\s*transformed\.x \+= [^;]*;\s*transformed\.z \+= [^;]*;/, 'float wA = sin(uWind * 2.1 + wPh), wB = sin(uWind * 1.63 + wPh * 1.3);\ntransformed.x += peW.x * wA + peW.z * wB;\ntransformed.z += peW.y * wA + peV.x * wB;'); }; t.customProgramCacheKey = () => t0.customProgramCacheKey() + 'Pe'; }
       const nm = G.map((h) => { const m = new THREE.Mesh(h, t); m.name = m0.name; m.castShadow = m0.castShadow; m.receiveShadow = m0.receiveShadow; m.renderOrder = m0.renderOrder; m.matrixAutoUpdate = false; m.userData.noVz = true; if (peNocni) peDrobno.push(m); m0.parent.add(m); if (veter) peOkno(m); return m; });
@@ -631,7 +631,7 @@
   // a world built for the night (VISOKA) is cut into bigger pieces (the grass, the soft verge and the willows bigger still: nearly all of them is in view anyway), fewer calls: it casts no shadow then (peNoc), so there is room in the points for the calls the headlights and the floodlights take
   function peMera(opts) {
     const n = opts.tier > 1 && typeof Render !== 'undefined' && Render.atmos && Render.atmos.tod === 'night';
-    peDrobno.length = 0; peNocni = n; PE_KOS = n ? 48000 : 24000; PE_KOS1 = n ? 40000 : opts.tier > 1 ? 16000 : 15000;
+    peDrobno.length = 0; peNocni = n; PE_KOS = n ? 56000 : 24000; PE_KOS1 = n ? 48000 : opts.tier > 1 ? 16000 : 15000;
   }
   function peLahko(w, track, opts, scene) {
     peMera(opts); return API.ownRnd(() => { peCvet(w); peCesta(w); if (opts.tier > 1) { peIste(w); peStopnice(w); } const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); peNoc(w); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
