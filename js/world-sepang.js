@@ -75,7 +75,7 @@
     }
     const ct = sh(1.24), up = [0, 1, 0];
     for (let i = 0; i < n; i++) { const j = (i + 1) % n;
-      g.triON(top, A[i], A[j], up, Na[i], Na[j], in0, ct, Ca[i], Ca[j]); g.triON(A[i], B[i], A[j], Na[i], Nb[i], Na[j], in0, Ca[i], Cb[i], Ca[j]); g.triON(A[j], B[i], B[j], Na[j], Nb[i], Nb[j], in0, Ca[j], Cb[i], Cb[j]); }
+      g.triON(top, A[i], A[j], up, Na[i], Na[j], in0, ct, Ca[i], Ca[j]); g.triON(A[i], B[i], A[j], Na[i], Nb[i], Na[j], in0, Ca[i], Cb[i], Ca[j]); g.triON(A[j], B[i], B[j], Na[j], Nb[i], Nb[j], in0, Ca[j], Cb[i], Cb[j]); g.sen.push(...top, ...B[i], ...B[j]); }
   }
   function spLimb(g, a, b, r0, r1, col) {   // a limb from a to b, three sides
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1, h = Math.hypot(dx, dz) || 1, u = [-dz / h, 0, dx / h], v = [-dy * dx / (h * l), h / l, -dy * dz / (h * l)], inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -83,7 +83,8 @@
     for (let k = 0; k < 3; k++) g.quadO(P(a, r0, k), P(b, r1, k), P(b, r1, k + 1), P(a, r0, k + 1), col, inn);
   }
   function spNearGeo(kind) {
-    const g = new GB(), R = rng(9171 + kind);
+    const g = new GB(), R = rng(9171 + kind); g.sen = [];   // (sen: the triangles of its shadow, the same outline in a third of the corners: spSencaBl)
+    for (let k = 0; k < 3; k++) { const P = (q, y, r) => [Math.cos(q / 3 * TAU) * r, y, Math.sin(q / 3 * TAU) * r], h = kind ? 0.55 : 0.6, b = P(k, 0, 0.04), c = P(k + 1, 0, 0.04), d = P(k + 1, h, 0.03), e = P(k, h, 0.03); g.sen.push(...b, ...c, ...d, ...b, ...d, ...e); }
     if (kind === 0) {
       const top = 0.6, BR = [0.33, 0.28, 0.19], n = 13;
       cyl(g, 0, -0.02, 0, 0.034, top + 0.04, 6, BR, null, 0.03);
@@ -92,7 +93,7 @@
         const lay = k % 3, a = k * 2.4 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = [0.34, 0.47, 0.52][lay] * (0.9 + R() * 0.18), w = 0.062 + R() * 0.014, ym = [0.25, 0.17, 0.08][lay], yt = [0.3, 0.08, -0.13][lay] - R() * 0.06;
         const at = (t, y, o, d) => [ca * L * t - sa * o, top + y - d, sa * L * t + ca * o], b = at(0.04, 0, 0, 0), m = at(0.45, ym, 0, 0), q = at(0.8, lerp(ym, yt, 0.5) + 0.02, 0, 0), t = at(1, yt, 0, 0);
         const old = k === 5 || k === 11, cU = old ? [0.47, 0.39, 0.18] : vary([[0.27, 0.45, 0.14], [0.21, 0.38, 0.11], [0.17, 0.31, 0.1]][lay], R, 0.08), cT = [cU[0] * 1.22, cU[1] * 1.18, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
-        for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); }
+        for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); g.sen.push(...b, ...p, ...r, ...b, ...r, ...t); }
         g.triO(b, at(0.4, ym, -w, 0.055), at(0.4, ym, w, 0.055), [cU[0] * 0.7, cU[1] * 0.7, cU[2] * 0.7], [m[0], m[1] + 1, m[2]]);
       }
     } else {
@@ -102,9 +103,9 @@
       const gr = [[0.23, 0.335, 0.125], [0.27, 0.375, 0.145], [0.195, 0.3, 0.115], [0.3, 0.39, 0.165]];   // (a dusty, olive green: a fresh one shone out of the lawns)
       for (let k = 0; k < 7; k++) { const a = (k + (R() - 0.5) * 0.35) / 7 * TAU, d = 0.31 + R() * 0.07; spClump(g, Math.cos(a) * d, 0.64 + R() * 0.06, Math.sin(a) * d, 0.165 + R() * 0.04, 0.62, vary(gr[k % 4], R, 0.06), R); }
       for (let k = 0; k < 4; k++) { const a = (k + R() * 0.5) / 4 * TAU + 0.4, d = 0.13 + R() * 0.04; spClump(g, Math.cos(a) * d, 0.75 + R() * 0.05, Math.sin(a) * d, 0.17 + R() * 0.03, 0.68, vary(gr[(k + 1) % 4], R, 0.06), R); }
-      for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + R() * 0.25, d = 0.43 + R() * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.03 + R() * 0.02, y = 0.6 + R() * 0.07; g.triO([c * d - s * w, y + 0.03, s * d + c * w], [c * d + s * w, y + 0.03, s * d - c * w], [c * (d + 0.09), y - 0.03, s * (d + 0.09)], vary(gr[k % 4], R, 0.1), [c * d, y - 1, s * d]); }   // (the rim's sprays)
+      for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + R() * 0.25, d = 0.43 + R() * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.03 + R() * 0.02, y = 0.6 + R() * 0.07; g.triO([c * d - s * w, y + 0.03, s * d + c * w], [c * d + s * w, y + 0.03, s * d - c * w], [c * (d + 0.09), y - 0.03, s * (d + 0.09)], vary(gr[k % 4], R, 0.1), [c * d, y - 1, s * d]); g.sen.push(c * d - s * w, y + 0.03, s * d + c * w, c * d + s * w, y + 0.03, s * d - c * w, c * (d + 0.09), y - 0.03, s * (d + 0.09)); }   // (the rim's sprays)
     }
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); geo.userData.senca = new Float32Array(g.sen); return geo;
   }
   // on the land cover (0 the lawns and the grass, 1 the oil palms, 2 the other trees, 3 the car parks and the town): the estates' palms in
   // blocks of one age (the noise: replanted blocks young and low, the others grown), a few trees of the secondary growth along them; on the
@@ -268,7 +269,7 @@
   }
 
   function spRoads({ root, out, exclPush, CR, naCesti }, st) {
-    const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rbs = new Map(), of = (x, z) => { const k = Math.floor(x / 6000 + 0.5) + ',' + Math.floor(z / 6000 + 0.5); return rbs.get(k) || rbs.set(k, new RB(true)).get(k); }, col = [1, 1, 1], HW = 2.5, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rbs = new Map(), of = (x, z) => { const k = Math.floor(x / CK) + ',' + Math.floor(z / CK); return rbs.get(k) || rbs.set(k, new RB(true)).get(k); }, col = [1, 1, 1], HW = 2.5, CK = 1100, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     const spobi = [], dodaj = (Q, r, mine) => { for (let k = 0; Q && k < Q.length;) { const n = Q[k]; for (let q = 0; q + 1 < n; q++) spobi.push({ ax: Q[k + 1 + q * 2], az: Q[k + 2 + q * 2], bx: Q[k + 3 + q * 2], bz: Q[k + 4 + q * 2], r, p: mine ? k : -1, q }); k += 1 + n * 2; } };
     const o4 = (p, b) => p.every(q => Math.hypot(q[0] - b[0], q[1] - b[1]) > 0.8); dodaj(S, 4.5, true); dodaj((API.T.def.okolica || {}).link, 8); st.konci = [];
     for (let k = 0; k < S.length;) {
@@ -278,7 +279,11 @@
       const rob = ([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && Math.abs(nn.dd) < 4 + HW; };   // (at a barrier)
       for (let q = 0; q + 1 < pts.length;) { const a = pts[q], b = pts[q + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && (rob(a) || rob(b))) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++; }
       // an end that meets nothing (OSM's way just stops in the grass): its last 4 m narrow and crumble away, with bare earth round them (spSence)
-      const prost = [0, 1].map(e => { const a = p[e ? n - 1 : 0]; const na0 = nrNear(a[0], a[1]); if ((na0.i >= 0 && Math.abs(na0.dd) < 3.4) || (naCesti && naCesti(a[0], a[1], -4))) return false;   // (right at a barrier: it goes on under it)
+      const prost = [0, 1].map(e => { const a = p[e ? n - 1 : 0]; const na0 = nrNear(a[0], a[1]); if (naCesti && naCesti(a[0], a[1], -4)) return false;
+        if (na0.i >= 0 && na0.dd < 3.4) {   // (right at a barrier: it goes on under it; where OSM's way stops short of it, on in its own direction to the barrier, 7 m at most, or it ended square in the grass; a way that runs along the barrier narrows as any other)
+          if (na0.dd <= 0) return false; const c = p[e ? n - 2 : 1], l = Math.hypot(a[0] - c[0], a[1] - c[1]) || 1, ux = (a[0] - c[0]) / l, uz = (a[1] - c[1]) / l;
+          for (let d = 1; d <= 7; d++) { const x = a[0] + ux * d, z = a[1] + uz * d; if (nrNear(x, z).dd > 0) continue; const nov = [[x, z], [x + ux * 2, z + uz * 2]]; if (e) pts.push(...nov); else pts.unshift(...nov.reverse()); return false; }
+        }
         const doK = [(q) => { let l = 0; for (let j = 0; j < q; j++) l += Math.hypot(p[j + 1][0] - p[j][0], p[j + 1][1] - p[j][1]); return l; }, (q) => { let l = 0; for (let j = q + 1; j < n - 1; j++) l += Math.hypot(p[j + 1][0] - p[j][0], p[j + 1][1] - p[j][1]); return l; }];   // (how far along itself a piece of the same road is from this end: the last 16 m of a bend are not another road, or the end stayed cut off square)
         let bl = 1e9, bp = null; for (const o of spobi) { if (o.p === k0 && doK[e](o.q) < 16) continue; const dx = o.bx - o.ax, dz = o.bz - o.az, t = clamp(((a[0] - o.ax) * dx + (a[1] - o.az) * dz) / (dx * dx + dz * dz || 1), 0, 1), X = o.ax + dx * t, Z = o.az + dz * t, d = Math.hypot(a[0] - X, a[1] - Z) - o.r; if (d < bl) { bl = d; bp = [X, Z, d + o.r]; } }
         if (bl < 2.5) { if (bp[2] > 1 && o4(p, bp)) { if (e) pts.push([bp[0], bp[1]]); else pts.unshift([bp[0], bp[1]]); } return false; }   // (a road ending within a road's width of another one runs into it: no strip of grass between)
@@ -666,7 +671,7 @@
   // the lone trees (def.sk.tr: [x, z, kind]: OSM natural=tree): the palms in the courtyard of the big grandstand, the broadleaved trees along
   // the service roads; not where the builder put a stand, a building or a road (excluded), nor by the track; one instanced draw a kind
   function spLoneTrees({ root, exclPush, excluded }, st) {
-    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096)), listje = spListje(), bl = [0, 1].map(k => new IChunks(spNearGeo(k), listje, 768));
+    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096)), listje = spListje(), bl = [0, 1].map(k => { const g = spNearGeo(k); return Object.assign(new IChunks(g, listje, 300), { senca: g.userData.senca }); });
     st.blizu = 0;
     for (let k = 0; k + 2 < tr.length; k += 3) {
       const x = tr[k], z = tr[k + 1], kind = tr[k + 2], nn = nrNear(x, z);
@@ -693,7 +698,11 @@
   const SP_FANS = true;   // the fans on the banks (with their umbrellas and fences): false leaves B without them (as A recommends, until Matej's choice)
   function spGozd(drevesa, { root }, st) {   // the woods' palms and rain trees within SP_BLIZU_GOZD m of the road (SP_WOODS.skip), the near kind
     const R = rng(9157); for (const [x, z, sp, h, w] of drevesa) { const c = 0.86 + R() * 0.28; st.bl[sp].add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [c * (0.95 + R() * 0.1), c, c * (0.95 + R() * 0.1)]); nrShade(x, z, w * SP_WOODS.cr[sp], 1); st.trees++; st.blizu++; }
-    for (const c of st.bl) c.addTo(root, true); delete st.bl;
+    for (const c of st.bl) {   // (their shadows from copies that only the shadow pass draws, the shared builder's own, but in the tree's own outline (userData.senca) in place of its few big faces: a ragged crown, not a square one)
+      const n0 = root.children.length, at = new THREE.BufferAttribute(c.senca, 3); c.addTo(root, true, true);
+      for (const m of root.children.slice(n0)) if (m.isInstancedMesh && !m.visible && m.castShadow) { m.geometry.setIndex(null); m.geometry.setAttribute('position', at); }
+    }
+    delete st.bl;
   }
   function spRaceDay({ scen, exclPush, excluded, CR }, st) {
     const T = API.T, def = T.def, R = rng(9143), L = T.len, PI = Math.PI, nrSlope = API.nrSlope, nrLCf = API.nrLCf, crAt = API.crAt, crowdPut = API.crowdPut;
@@ -1056,7 +1065,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.12, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, ck: 2, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
+      woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, ck: 1, tableEnkrat: true, tierCast: false,   // (ck 1: with chunks twice as big the start drew ~100k more vertices for no fewer calls; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       // standKot: BANTING, moved back to its place in the sources (phase 3): the random placement round the lap goes on as if it stood where it was
       // (its keep-out circles in js/world-rbring.js; here its old rows of seats [k, seats, ...], for the people on the stands in js/world-ljudje.js)
       // (read by those two shared files only once they have phase 3's changes; without them it does nothing)
