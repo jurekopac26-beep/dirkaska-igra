@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
-import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
+import { serve, launch, openGame, startTrack, PROGA } from '../tests/browser/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
@@ -87,7 +87,7 @@ try {
     }
     if (!noRace) {
       await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.camera = 'chase'; }, id);
-      await startTrack(page, 'jezero');
+      await startTrack(page, PROGA);
       const race = await page.evaluate(async () => {
         const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), P = g.race.player;
         g.pause(); for (let k = 0; k < 12 && (g.race.state !== 'racing' || g.race.time < 5); k++) { g.sim(1, true); await raf(); }

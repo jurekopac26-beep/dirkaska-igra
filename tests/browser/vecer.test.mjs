@@ -5,7 +5,7 @@
 // whole on every tier, as before; in the rain the wet road mirrors the lamps as strongly as they shine (none on NIZKA's evening). An endurance race's evening (setTodK): no lights by day, on from sunset, the night's full strength at
 // night. Jutro stays as it was (no lights). A test track (Jezero) as before: no floodlights at Večer, its dusk's light as it was.
 //   node tests/browser/vecer.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('evening races');
 const srv = await serve();
@@ -92,7 +92,7 @@ try {
   // 3. a test track (Jezero, frozen until it is deleted: CLAUDE.md) at Večer: as before, no floodlights
   {
     const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', Object.assign({ detail: 'high', tod: 'dusk' }, base), { width: 640, height: 360 });
-    await race(page, 'jezero');
+    await race(page, SKRITA);
     const d = await lights(page);
     const k = await page.evaluate(() => { const V = Render.ext.vecer, def = window.__game.race.track.def; return { test: !!def.test, dusk: V.lampK(0.5, def), night: V.lampK(1, def), look: V.look(0.5, def, 0), stands: V.stands(Render.world, window.__game.race.track).glow.length }; });
     await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'night' }));

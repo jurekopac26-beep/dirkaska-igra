@@ -122,10 +122,10 @@
   }
   const trackById = (id) => TR.find(t => t.id === id);
   /* NEUPORABNO (CLAUDE.md, »Pred izidom: NEUPORABNO«; the user's decisions of 9. 11. 2026): what does not go into version 1.0 waits behind the
-     title's NEUPORABNO button (nuSheet): the test tracks and the ones awaiting the user's choice (pending), the missions, the two cups of test
-     tracks and NEW VERSION · TEST 1. Everywhere else the menu shows the real tracks only (the title, the track step, the quick list, the Earth).
+     title's NEUPORABNO button (nuSheet): the test tracks and the ones awaiting the user's choice (pending), the missions, the cups of test
+     tracks (none now) and NEW VERSION · TEST 1. Everywhere else the menu shows the real tracks only (the title, the track step, the quick list, the Earth).
      A hidden track chosen there opens the track step of the hidden tracks (nuOn): its list, its quick list (NEUPORABNO again), its Earth */
-  const hidden = (t) => !!t && (t.test || t.pending);   // (MENU.stanje, js/menu-data.js: the kept frozen tracks are real ones here, Giza and Harju hidden)
+  const hidden = (t) => !!t && (t.test || t.pending);   // (MENU.stanje, js/menu-data.js: the kept frozen tracks are real ones here, those about to be deleted hidden: Core.IZBRIS)
   let nuOn = false;
   // the track the game stands on; a hidden one only behind NEUPORABNO (else a new player's: js/game.js firstTrackId; where the mode
   // does not have it, the mode's first real one)

@@ -60,12 +60,16 @@ let noted = false;
 // docs/nestabilni-testi.md 14: 12 of 13 page.goto timeouts in CI from 11. 12. were garaza.html at 30 s, in denarnica, darktip, denar,
 // garaza-dirka, two tests at once on a loaded machine; a page that never loads still fails, after 3 min); an explicit timeout still wins
 export const NAV_MS = 180000;
+// PROGA: the short circuit the tests race on when the track itself does not matter, chosen in one place, tests/lib/proga.js. In the page
+// the same names work as on Node's side (page.evaluate(() => ... PROGA ...)): globals set before the game's scripts
+export const { PROGA, DRUGA, RAVNA, SKRITA, progaDef, progaIme, progaRec } = createRequire(import.meta.url)('../lib/proga.js');
+const inPage = [([id, two, rec]) => { window.PROGA = id; window.DRUGA = two; window.progaRec = () => rec; }, [PROGA, DRUGA, progaRec()]];
 export async function launch(extraArgs = []) {
   if (!noted && (noted = true) && pwNote()) console.log('NOTE ' + pwNote());
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...extraArgs] });
   const newContext = browser.newContext.bind(browser), newPage = browser.newPage.bind(browser);
-  browser.newContext = async (o) => { const ctx = await newContext(o); ctx.setDefaultNavigationTimeout(NAV_MS); return ctx; };
-  browser.newPage = async (o) => { const page = await newPage(o); page.context().setDefaultNavigationTimeout(NAV_MS); return page; };
+  browser.newContext = async (o) => { const ctx = await newContext(o); ctx.setDefaultNavigationTimeout(NAV_MS); await ctx.addInitScript(...inPage); return ctx; };
+  browser.newPage = async (o) => { const page = await newPage(o); page.context().setDefaultNavigationTimeout(NAV_MS); await page.context().addInitScript(...inPage); return page; };
   return browser;
 }
 
@@ -92,15 +96,16 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // after a race too: it would play before the results)
   // (carDet normal: the cars as a phone draws them, whatever the test browser's pointer: Nastavitve · Detajli avtov picks Visoki on a computer;
   // damage Vklop and the old timing tower under the map, as the tests were written for: the game's defaults are Samo videz and the tower at the top;
-  // the track Jezero, the game's default the tests were written for: since 9. 11. 2026 the game's default is the first real track, Jezero a test track;
+  // the track PROGA, short and quick to load, where the game's own default is the first real track: a test that names no track races there (with the menu, opts.menu,
+  // none is saved: the menu stands on a new player's track, js/game.js firstTrackId);
   // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): since 12. 11. 2026 the game's default
   // is Realistično (crV 5), length normal: the laps the tests were written for (the default is Kratka), phys cs: Klasična (the game's default too), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, dmgDet: 0, length: 'normal', phys: 'cs' }, settings));
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: opts.menu ? undefined : PROGA, crV: 0, dmgDet: 0, length: 'normal', phys: 'cs' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
   // (tdgp-nostartcam: no camera before the start, the race's chase view and its 1.3 s intro as the tests were written for; opts.startCam: on)
-  // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's Jezero stays the game's track)
+  // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's hidden track stays the game's track)
   // (tdgp-defaults-v10: the one-time move to Odpadlo kolo Konec dirke done, so a test's wheelOver 0 stays its own; v7: Podrobnosti poškodb's, the same for dmgDet)
   // (tdgp-nosever: no winter by default on the tracks of the north (Sever v snegu, js/game.js seaSync), the one season of the settings on
   // every track as the tests were written for; opts.sever: as the game, tests/browser/sever.test.mjs)
@@ -113,6 +118,9 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   if (opts.seed) await page.addInitScript((seed) => { let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }, opts.seed);
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
+  // (the missions on the tracks about to be deleted are not listed or started (js/missions.js, Core.IZBRIS); their own tests, opened with
+  // ?misija=, still drive them while the tracks are here; opts.misijeIgre: as in the game, missions.test.mjs)
+  if (!opts.misijeIgre) await page.addInitScript(() => { if (/[?&]misija=/.test(location.search)) document.addEventListener('DOMContentLoaded', () => { if (typeof Missions !== 'undefined') Missions.vse = true; }); });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
   const opening = watchOpening(page, errors);
   await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)

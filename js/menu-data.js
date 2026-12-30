@@ -945,13 +945,12 @@ window.MENU.shapes = {"pikes":[40,200,41,194,40,188,44,182,42,176,42,171,37,165,
 // the corners of the real tracks (tools/menu-lens.js): the row's Corners, the quick list
 window.MENU.ncorners = {"pikes":36,"nring":48,"spa":13,"rbring":8,"caracoles":32,"katu":18,"harju":22,"bathurst":16,"chapman":31,"tianmen":54,"rastro":40,"cpalace":17,"medvode":35,"montreal":11,"marrakesh":12,"livorno":76,"balea":36,"silkeborg":14,"kagerod":13,"sosnova":15,"izoard":52,"pembrey":8,"kildare":10,"sacalobra":42,"kotor":50,"bikernieki":9,"london":29,"zandvoort":10,"dades":33,"furka":18,"santoantao":60,"gudauri":32,"ngorongoro":22,"medeu":23,"ella":45,"llogara":52,"portomoniz":24,"seoul":27,"tuzla":14,"sepang":12,"lombok":13,"buriram":12,"sakhir":11,"lusail":14,"riohondo":8,"hakone":176,"killar":18,"luanda":3,"ujarras":14,"ghoufi":13,"cusco":17,"mombasa":10,"isalo":0,"portobelo":12,"eljem":9,"isuna":8,"hiva":17,"batangas":13,"quezaltepeque":11,"aguascalientes":1,"koli":7,"kanaba":36,"canaries":43,"savusavu":13,"koror":10,"tapini":8,"mapileng":20,"irishtown":55,"vaoala":11,"krasnahorka":15,"hafit":26,"tatev":32,"chamarel":44,"trebevic":41,"envalira":7,"kudowa":33,"giza":34,"sipka":43,"monaco":22,"ouninpohja":19,"suzuka":17,"rio":16,"sogeri":13,"vrsic":90,"zurich":24};
 // what the menu does with a frozen track (the user, 24. 12. 2026), the one list for the game (js/game.js), the menu (js/menu.js; through it the
-// quick list and the Earth), the tools and the tests: kept: chosen as every real track though its file still says test or pending; removed:
-// about to be deleted, only behind NEUPORABNO. stanje(def): '' a real track, 'pending' or 'test' a hidden one. A track
+// quick list and the Earth), the tools and the tests: kept: chosen as every real track though its file still says test or pending; one
+// about to be deleted (def.izbris, the list Core.IZBRIS in js/core.js): only behind NEUPORABNO. stanje(def): '' a real track, 'pending' or 'test' a hidden one. A track
 // on the list whose own flag goes away is simply a real one (London and Zürich come that way, with #1753 and #1989). Only what is shown and
-// chosen: the cups, the career and the race go by the track's own flags
+// chosen: the cups, the career and the race go by the track's own flags and def.izbris
 window.MENU.ohranjene = ["suzuka","rio","dades","hafit","kudowa","sogeri","ouninpohja","vrsic"];
-window.MENU.izbris = ["giza","harju"];
-window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test || MENU.izbris.includes(d.id) ? 'test' : d.pending ? 'pending' : '';
+window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test || d.izbris ? 'test' : d.pending ? 'pending' : '';
 // the menu's picture of a track (its model; wet: in the rain); a track without one (Vršič, frozen before the models were drawn): its
 // isle seen from above, on the same clear ground
 window.MENU.brezModela = ["vrsic"];

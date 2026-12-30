@@ -1,16 +1,16 @@
 // Šola vožnje T1 (the frame): the school's own drive, a hidden track (js/tracks/sola.js, hidden: true, on no list) started from its card
 // on the Šola vožnje screen. The card under the four lessons starts the drive on the flat world (World.ext.sola, the track's free map);
 // the player drives it with the keys (no key: the car stays; the autopilot is the tests' only); the world's per-frame hook counts the
-// frame (Sola.info); 14 s on the autopilot keep the car on finite ground; Izhod (to-title) goes back to the title, the track Jezero again and
+// frame (Sola.info); 14 s on the autopilot keep the car on finite ground; Izhod (to-title) goes back to the title, the track the test circuit again and
 // sola out of Core.TRACKS; sola on none of the track menu's cards; Jezero and Toskana still start and run.
 //   node tests/browser/sola.test.mjs
-import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, checker, PROGA } from './lib.mjs';
 
 const T = checker('sola');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
 
   // 1. the school's screen: the four lessons as before and the drive's own card
@@ -49,7 +49,7 @@ try {
   await act('to-title');
   await page.waitForFunction(() => window.__game.screen === 'title' && !Core.TRACKS.some(d => d.id === 'sola') && !Sola.cur, null, { timeout: 60000 });
   const back = await page.evaluate(() => ({ screen: window.__game.screen, track: window.__game.S.track, inTracks: Core.TRACKS.some(d => d.id === 'sola') }));
-  T.check('Izhod: the title again, the track Jezero kept, sola out of Core.TRACKS', back.screen === 'title' && back.track === 'jezero' && !back.inTracks, JSON.stringify(back));
+  T.check('Izhod: the title again, the track the test circuit kept, sola out of Core.TRACKS', back.screen === 'title' && back.track === PROGA && !back.inTracks, JSON.stringify(back));
 
   // 4. sola on no card of the track menu (every card, the test tracks too)
   const cards = await page.evaluate(async () => { const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -57,7 +57,7 @@ try {
   T.check('the track menu: sola on none of its cards', cards.length > 5 && !cards.includes('sola'), cards.join(','));
 
   // 5. Jezero and Toskana start and run after the drive
-  for (const id of ['jezero', 'toskana']) {
+  for (const id of [PROGA, 'toskana']) {
     await startTrack(page, id);
     const n = await simulate(page, 4);
     const r = await page.evaluate(() => ({ id: window.__game.race.track.def.id, phase: window.__game.phase }));

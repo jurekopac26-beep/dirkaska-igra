@@ -13,7 +13,7 @@
 // Part 1 of 3 (split on 27. 11. 2026 so each part runs under 15 min on GitHub; what they share: menu-lib.mjs): sections 1 (the title,
 // the modes, the tracks of every mode), 4 (the track step) and 4b (the row's Opponents). Part 2: menu-2.test.mjs; part 3: menu-3.test.mjs.
 //   node tests/browser/menu.test.mjs
-import { openGame, startTrack } from './lib.mjs';
+import { openGame, startTrack, PROGA, SKRITA, progaIme } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
@@ -29,7 +29,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
   {
-    const { ctx, page, errors } = await open();
+    const { ctx, page, errors } = await open({ track: SKRITA });
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
     T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
@@ -42,9 +42,9 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const c1 = c0 && await tap(), c2 = c1 && await tap();
       T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
     }
-    // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows a new player's, Chapman's Peak, instead)
+    // (the game's track here SKRITA, hidden behind NEUPORABNO: the title shows a new player's, Chapman's Peak, instead)
     const f = await ev(page, first);
-    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (Jezero): Chapman\'s Peak, a real one of Circuit race, the default mode', (await shown(page)).join() === 's-menu' && !/Jezero/.test(t.sub) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
+    T.check('the menu is the screen on show; a new player starts on a real track, not the test one (SKRITA): Chapman\'s Peak, a real one of Circuit race, the default mode', (await shown(page)).join() === 's-menu' && !t.sub.includes(progaIme('en', SKRITA)) && f.real && f.race && t.sub === f.name + ' · Circuit race', t.sub + ' ' + JSON.stringify(f));
 
     // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
     await modes(page);
@@ -436,7 +436,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('no page errors in a big field\'s flying start', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
-  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, MENU.izbris) is replaced at every start,
+  // the kept tracks in the ordinary menu (24. 12. 2026): a stored Giza or Harju (about to be deleted, Core.IZBRIS) is replaced at every start,
   // the once-only key set already (an old player's; openGame sets it) or not
   for (const id of ['giza', 'harju']) {
     const { ctx, page, errors } = await open({ track: id, lastTrack: id });
@@ -502,13 +502,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter' }, { width: 412, height: 915 }, {});   // (no opts.menu: lib.mjs startTrack goes through the old cards)
     const sea = () => page.evaluate(() => ({ s: __game.S.season, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), saved: JSON.parse(localStorage.getItem('tdgp-settings')).season }));
-    await page.evaluate(() => { Core.TRACKS.find(x => x.id === 'jezero').noWinter = true; });
+    await page.evaluate(() => { Core.TRACKS.find(x => x.id === PROGA).noWinter = true; });
     const s0 = await sea();
-    await startTrack(page, 'jezero'); const s1 = await sea();
+    await startTrack(page, PROGA); const s1 = await sea();
     T.check('a track without winter, the game in winter: its race in summer (not a winter race), the setting saved so', s0.s === 'winter' && s1.s === 'summer' && !s1.w && s1.saved === 'summer', JSON.stringify({ s0, s1 }));
     await startTrack(page, 'toskana'); const s2 = await sea();
     T.check('the next track with a winter: the winter back, its race a winter one', s2.s === 'winter' && s2.w && s2.saved === 'winter', JSON.stringify(s2));
-    await startTrack(page, 'jezero'); const s3 = await sea();
+    await startTrack(page, PROGA); const s3 = await sea();
     T.check('and the track without winter again: the summer again', s3.s === 'summer' && !s3.w, JSON.stringify(s3));
     T.check('a track without winter: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();

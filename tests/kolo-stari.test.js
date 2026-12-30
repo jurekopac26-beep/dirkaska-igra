@@ -8,13 +8,14 @@
 //   node tests/kolo-stari.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const OLD = ['kaze', 'vortex', 'pico', 'strega', 'rally', 'p206', 'formula', 'lm', 'muscle', 'ev', 'truck'];
-const ALL = C.MODELS.map(m => m.id), T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));
+const ALL = C.MODELS.map(m => m.id), T = new C.Track(C.TRACKS.find(d => d.id === PROGA));
 const model = (id) => C.MODELS.find(m => m.id === id);
 const race = (id, o) => new C.Race(T, Object.assign({ numAI: 3, playerGrid: 1, laps: 3, playerModel: model(id), assist: 2, seed: 3, difficulty: 1, damage: 2, tyreRule: ALL, wheelRule: ALL }, o));
 const withRnd = (seed, fn) => { const orig = Math.random; Math.random = seeded(1 + Math.floor(seed * 2654435761) % 2147483646); try { return fn(); } finally { Math.random = orig; } };

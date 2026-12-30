@@ -3,7 +3,7 @@
 // just for the drawing of the race's scene, 0 before and after it), with the same draw calls, vertices and shader programs; in the rain the
 // light of a closed sky; at night the lamps' light as it was; on a frozen track (Jezero), on the title screen and in the garage nothing at all.
 //   node tests/browser/svetloba.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the light as in reality (js/render-svetloba.js)');
 const srv = await serve();
@@ -91,7 +91,7 @@ try {
     ex.seen.length === 2 && ex.seen.every((v) => v === ex.own), JSON.stringify(ex));
 
   // 3. Jezero (frozen): nothing changed, the picture the same to the bit; so too with the light asked for and taken away again
-  await race(page, 'jezero', 600);
+  await race(page, SKRITA, 600);
   const j1 = await frame(page, 'day', null), jx = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0);
   T.check('Jezero (frozen): the uniforms 0, the picture as with the light off', zero(j1.u) && diff(j1.px, j0.px) === 0, JSON.stringify([j1.u, diff(j1.px, j0.px)]));
   T.check('Jezero: forced on (debug.on 1) the light works there too', !zero(jx.u) && diff(jx.px, j0.px) > 5, JSON.stringify([jx.u, diff(jx.px, j0.px)]));

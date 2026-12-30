@@ -4,7 +4,7 @@
 // the picture (.png, or .webp through PIL). --mesto <id>: the close view of a place (js/kariera-atlas-blizu.js), when there is one.
 // --primerjava <plan.webp>: the plan on the left, the picture on the right, each 960 × 540 (as docs/kariera-atlas/primerjava/nacrt-zdaj.webp).
 // Run: node tools/atlas-posnetek.mjs <out.webp> [--novo] [--mesto club] [--primerjava docs/kariera-atlas/zemljevid.webp]
-import { serve, launch, openGame } from '../tests/browser/lib.mjs';
+import { serve, launch, openGame, PROGA } from '../tests/browser/lib.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,7 +16,7 @@ if (!out) { console.log('node tools/atlas-posnetek.mjs <out.webp> [--novo] [--me
 const srv = await serve(), browser = await launch();
 const U = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, { width: 1920, height: 1080 }, { menu: true });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, car: 0 }, { width: 1920, height: 1080 }, { menu: true });
   const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); };
   let save = { v: 2, on: true, money: 50900, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: U }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } };
   await reload(save);

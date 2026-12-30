@@ -6,7 +6,7 @@
 //   node tests/browser/online-trk.test.mjs
 import net from 'node:net';
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const { PeerServer } = require('peer');
@@ -35,7 +35,7 @@ try {
   for (const x of P.slice(1)) { await x.page.evaluate((code) => { window.__game.onAction('to-online'); document.getElementById('on-code').value = code; window.__game.onAction('net-join'); }, code); await wait(400); }
   await until(A.page, () => { const n = window.__game.net; return n && n.players.length === 3; });
   for (const p of pages.slice(1)) await until(p, () => { const n = window.__game.net; return !!(n && n.players.length === 3 && n.synced); });
-  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '3'; l.dispatchEvent(new Event('change')); });
+  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = PROGA; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '3'; l.dispatchEvent(new Event('change')); });
   await A.page.evaluate(() => window.__game.onAction('net-go'));
   await Promise.all(pages.map(p => until(p, () => { const g = window.__game; return !!(g.race && g.net && g.net.race && g.race.state === 'racing'); }, null, 120000)));
   const st = await Promise.all(pages.map(p => p.evaluate(() => { const g = window.__game, R = g.net.race; return { me: g.net.me, grid: R.grid, n: g.race.cars.length }; })));

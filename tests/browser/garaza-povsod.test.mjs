@@ -18,11 +18,11 @@
 //   node tests/browser/garaza-povsod.test.mjs
 // @run 300 s
 // @run with ^js\/(menu-car|game|garage|core)\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-povsod'), BLUE = 0x1c5fd6, GREEN = 0x2fa84f, RED = 0xd81f2a, ORANGE = 6;
 const CAREER = { v: 1, on: false, money: 90000, cars: ['levs', 'ris'], upg: {}, earned: 0, races: 0, wins: 0, garage: { cars: {} } };
-const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: 'levs', color: ORANGE };
+const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: PROGA, crV: 0, intro: 2, carV: 3, carId: 'levs', color: ORANGE };
 // (once: a page opened again keeps what the game saved, the car chosen too)
 const init = 'if (!localStorage.getItem("t-gp")) { localStorage.setItem("t-gp", "1"); localStorage.setItem("tdgp-settings", ' + JSON.stringify(JSON.stringify(SET)) + '); localStorage.setItem("tdgp-career", ' + JSON.stringify(JSON.stringify(CAREER)) + '); }';
 const srv = await serve(), browser = await launch();
@@ -35,7 +35,7 @@ try {
     return page.evaluate(() => { const l = MenuCar.look(); return l && l.key; });
   };
   const race = async () => {
-    await page.evaluate(() => { const g = window.__game; g.S.track = 'jezero'; g.onAction('start'); });
+    await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
     await page.waitForFunction(() => window.__game.race && window.__game.race.player && window.__game.phase !== 'none', null, { timeout: 120000 });
     return page.evaluate(async () => { const P = window.__game.race.player, d0 = P.dirt0, dmg = P.dmg + P.dz.reduce((a, b) => a + b, 0);
       for (let k = 0, s; k < 100 && !((s = Render.stanjeOf(P)) && (s.k > 0 || s.udarci.length)) && d0; k++) await new Promise(r => setTimeout(r, 100));
@@ -43,7 +43,7 @@ try {
       return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, mass: P.m.mass, base: Core.MODELS.find(m => m.id === P.m.id).mass, dirt0: d0 || 0, dmg, ud: s ? s.udarci.map(e => [e.lz, !!e.old]) : [] }; });
   };
   // (what a visit saved is changed on a bare picture of the same address: the game leaving writes its own once more)
-  const open = async (f) => { await page.goto(srv.base + '/assets/tracks/jezero.webp'); await page.evaluate(f); await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); };
+  const open = async (f) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate(f); await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); };
   const is = (k, id, c, part) => !!k && k.startsWith(id + '|' + c + '|') && (part == null || k.includes(part));
   const S = JSON.stringify;
 
@@ -105,7 +105,7 @@ try {
   };
   const dvor = async (id) => { await page.waitForFunction((id) => window.MenuCar && MenuCar.info().drawn && MenuCar.info().car === id, id, { timeout: 30000 }).catch(() => null); return page.evaluate(() => MenuCar.look().key); };
   // (whether a race starts from here, without one from before)
-  const poskus = () => page.evaluate(() => { const g = window.__game, r = g.race; g.S.track = 'jezero'; g.onAction('start'); return { car: Core.MODELS[g.S.car].id, ista: g.race === r, t: document.getElementById('toast') ? document.getElementById('toast').textContent : '' }; });
+  const poskus = () => page.evaluate(() => { const g = window.__game, r = g.race; g.S.track = PROGA; g.onAction('start'); return { car: Core.MODELS[g.S.car].id, ista: g.race === r, t: document.getElementById('toast') ? document.getElementById('toast').textContent : '' }; });
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'ris'; localStorage.setItem('tdgp-settings', JSON.stringify(s)); });
   await yard('ris'); const c0 = await doma(), g5 = await garaza('vet', 'kaze', 2), m6 = await dvor('kaze');
   T.check('5. a car only Veteran has: picked in the garage', g5.mode === 'vet' && g5.car === 'kaze' && g5.own && g5.act === 'go' && !JSON.parse(c0).cars.includes('kaze'), S({ g5, c0 }));
@@ -136,7 +136,7 @@ try {
   // 7. a car rented in Polna igra: for one race
   const rez = () => page.evaluate(() => { const g = window.__game; g.onAction('over-res'); const a = JSON.parse(localStorage.getItem('apex-garage')), c = JSON.parse(localStorage.getItem('tdgp-career')), r = g.race;
     g.onAction('restart'); return { avto: r.player.m.id, najem: a.rent, avti: Object.keys(a.cars).length, barva: a.cars.kaze.color, denar: a.money, kariera: c.rent || null, nova: g.race !== r }; });
-  const najem = async (on, rent) => { await page.goto(srv.base + '/assets/tracks/jezero.webp'); await page.evaluate(([on, rent]) => {
+  const najem = async (on, rent) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate(([on, rent]) => {
     const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'kaze'; delete s.car; localStorage.setItem('tdgp-settings', JSON.stringify(s));
     const k = JSON.parse(localStorage.getItem('tdgp-career')); k.on = on; if (rent) k.rent = { id: rent }; else delete k.rent; localStorage.setItem('tdgp-career', JSON.stringify(k));
     localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'full', money: 9000, car: 'kaze', rent: 'kaze', cars: { levs: { own: true, color: 0 }, kaze: { own: false, color: 2 } } })); }, [on, rent]); await open(() => 0); };

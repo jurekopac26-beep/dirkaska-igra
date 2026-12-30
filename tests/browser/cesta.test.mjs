@@ -21,7 +21,7 @@
 // The passes of group 569c (docs/realizem/paket-e.md »E, stranske ceste: skupina 569c«; js/world-prelaz.js): Llogara's and Medeu's side
 // roads (def.stranske) the same way, a row of posts across each opening, the white edge line broken across each mouth (an open road)
 // and whole just beside it, the track's model untouched.
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the road\'s look');
 const srv = await serve();
@@ -88,7 +88,7 @@ try {
   // a frozen track, not in the table, is built as before; and Spa without the look (taken out of the table for one build): as many meshes and
   // vertices (no draw call and no vertex more), the builder's material on the road
   const off = await page.evaluate(() => { const C = World.cesta, keep = C.PROGE.spa; C.PROGE.spa = null; return !!keep && (window.__cestaSpa = keep, true); });
-  await startTrack(page, 'jezero');
+  await startTrack(page, SKRITA);
   const jez = await look(page);
   T.check('a frozen track, not in the table (Jezero), is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify(jez));
   await startTrack(page, 'spa');
