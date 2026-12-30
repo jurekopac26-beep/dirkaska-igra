@@ -94,7 +94,7 @@
       R = lerp(R, lerp(lerp(0.435, 0.515, q), 0.4, w) * lt, t); G = lerp(G, lerp(lerp(0.415, 0.48, q), 0.365, w) * lt, t); B = lerp(B, lerp(lerp(0.315, 0.4, q), 0.275, w) * lt, t); }
     const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.84 + 0.1 * band + 0.04 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
-      let rr = lerp(0.52, 0.6, ss) * k, rg = lerp(0.51, 0.535, ss) * k, rb = lerp(0.49, 0.445, ss) * k;   // granite / sandstone, the sandstone's layers
+      let rr = lerp(0.4, 0.6, ss) * k, rg = lerp(0.391, 0.535, ss) * k, rb = lerp(0.372, 0.445, ss) * k;   // granite / sandstone, the sandstone's layers
       // (on the contact the Graafwater beds: some tens of metres of thin reddish and purple mudstone and sandstone between the granite and the pale sandstone of the cliffs)
       const gw = sstep(line - 5, line + 3, A) * sstep(line + 34, line + 22, A); if (gw > 0) { const bed = 0.5 + 0.5 * Math.sin(A * 2.3 + fine * 3), k2 = 0.78 + 0.12 * band + 0.16 * bed;
         rr = lerp(rr, lerp(0.44, 0.52, bed) * k2, gw); rg = lerp(rg, lerp(0.375, 0.455, bed) * k2, gw); rb = lerp(rb, lerp(0.335, 0.385, bed) * k2, gw); }
@@ -304,9 +304,12 @@
       for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; g.quadO(lo[k], up[k], up[j], lo[j], sh(0.8), [x, 0, z]); } for (let k = 1; k < 4; k++) g.triO(up[0], up[k], up[k + 1], sh(1.03), [x, -1, z]); };
     if (kind === 0) {   // a clump of thin stems, the inner ones upright, the outer ones bent over, olive with straw-brown tips (nine broad ones read as an agave)
       for (let k = 0; k < 28; k++) { const t = Math.sqrt((k + 0.4) / 28), an = k * 2.4 + R() * 0.7, q = R(); blade(Math.cos(an) * 0.1 * t, 0, Math.sin(an) * 0.1 * t, an, 0.06 + 0.42 * t * (0.7 + 0.6 * R()), 1.02 - 0.5 * t * t - 0.2 * R(), 0.024 + 0.014 * R(), [0.2, 0.225, 0.125], q < 0.5 ? [0.56, 0.47, 0.29] : [0.43, 0.45, 0.255]); }
-    } else if (kind === 1) {   // a twiggy grey-green shrub: a dark round heart, the leafy ends of its twigs standing out of it all over
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.36, 0, 0.42, 0.78, [0.375, 0.39, 0.305], R, 0.4);
-      twigs(24, 0.36, 0.44, 0.36, 0.27, 0.066, [0.33, 0.35, 0.265], [0.52, 0.535, 0.43]);
+    } else if (kind === 1) {   // a twiggy grey-green shrub: a dark heart, all over it small leafy twigs, each its own shade, lit as the dome they stand on (24 broad ones read as a lump with
+      // spikes; bluish enough that js/world-realizem3.js does not lay the ground's picture over them: under it the bush could not be told from the slope)
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.34, 0, 0.4, 0.8, [0.2, 0.215, 0.185], R, 0.34);
+      const nL = LOD.tier > 1 ? 40 : 24, wL = LOD.tier > 1 ? 0.062 : 0.08;
+      for (let k = 0; k < nL; k++) { const t = Math.sqrt((k + 0.5) / nL), an = k * 2.4 + R() * 0.9, e = Math.sqrt(1 - t * t * 0.94), q = 0.78 + R() * 0.45, c = Math.cos(an), d = Math.sin(an), n = [c * t, e * 0.9 + 0.12, d * t], f = 0.84 + R() * 0.2, h = f + 0.2 + R() * 0.16, a2 = an + (R() - 0.5) * 1.6, wx = -Math.sin(a2) * wL * (0.8 + R() * 0.5), wz = Math.cos(a2) * wL * (0.8 + R() * 0.5);
+        const x = c * t * 0.44 * f, y = 0.32 + e * 0.36 * f, z = d * t * 0.44 * f; g.triON([x - wx, y, z - wz], [x + wx, y, z + wz], [c * t * 0.44 * h, 0.32 + e * 0.36 * h + 0.05, d * t * 0.44 * h], n, n, n, [0, 0.1, 0], [0.27, 0.29, 0.245], [0.27, 0.29, 0.245], [0.5 * q, 0.525 * q, 0.45 * q]); }
     } else if (kind === 2) {   // a protea: a dark green bush of upright leathery leaves, four pink and cream flower heads among them
       API.ROCK_SMOOTH = true; ico(g, 0, 0.38, 0, 0.42, 0.88, [0.24, 0.31, 0.19], R, 0.28); twigs(20, 0.38, 0.43, 0.4, 0.25, 0.055, [0.2, 0.265, 0.155], [0.41, 0.49, 0.3]);
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R(), d = 0.12 + R() * 0.2; dot(Math.cos(a) * d, 0.84 - d * 0.35 + R() * 0.08, Math.sin(a) * d, 0.07, k % 2 ? [0.78, 0.45, 0.5] : [0.8, 0.66, 0.6]); }
@@ -359,7 +362,7 @@
     } else {
       if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);   // (very: a stone pine's trunk and one flat dome, beyond ~170 m on the highest detail only)
       // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
-      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.262, 0.29, 0.207], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.45, 0.475, 0.36], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.335, 0.2], [0.42, 0.4, 0.3]]
+      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.262, 0.29, 0.207], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.4, 0.42, 0.355], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.335, 0.2], [0.42, 0.4, 0.3]]
         : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.27, 0.325, 0.19], [0.45, 0.37, 0.34]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.37, 0.21], [0.54, 0.47, 0.23]];
       const ring = (y, k0, ph) => { const L = []; for (let k = 0; k < 5; k++) { const a = (k + ph) / 5 * TAU + (R() - 0.5) * 0.3, q = rr * k0 * (0.88 + R() * 0.24); L.push([cx + Math.cos(a) * q, cy + y * ry, cz + Math.sin(a) * q]); } return L; };
       const lo = ring(-0.75, 0.78, 0), mi = ring(0.3, 0.98, 0.5), top = [cx, cy + ry * 1.02, cz], inn = [cx, cy, cz];
@@ -896,7 +899,7 @@
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19]) { const o = side * (bar + d); if (chGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.2 : 2.2 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 20), vAt = new Uint8Array(N); for (const v of views) for (let k = v.i - 6; k <= v.i + 6; k++) if (k >= 0 && k < N) vAt[k] = v.sd > 0 ? 2 : 1;
-      const stone = [[0.535, 0.49, 0.425], [0.485, 0.45, 0.395], [0.56, 0.52, 0.455], [0.515, 0.495, 0.455]];
+      const stone = [[0.49, 0.455, 0.405], [0.445, 0.42, 0.38], [0.51, 0.48, 0.43], [0.475, 0.46, 0.43]];
       const stoneAt = (i, sd) => { const u = rpHash(i, 187 + sd) * 3.999, a = stone[u | 0], b = stone[(u + 1 | 0) % 4], f = u % 1, k = 0.95 + 0.1 * rpHash(i, 71 + sd); return a.map((v, c) => lerp(v, b[c], f) * k); };   // (the wall's shade at sample i, running from one sample into the next: picked anew for every other length the wall was a row of equal light and orange blocks)
       for (const side of [-1, 1]) {
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
@@ -1108,14 +1111,17 @@
             let T = 1.1 + 1.6 * vn(u / 9, y / 7, 41) + 0.6 * fine + 1.2 * bl; if (!joins) T = Math.min(T, (t - y) * 0.8 - 0.4);
             const l = lim(c, y); let q = Math.max(0.12 + (y - f) * (0.12 + 0.2 * hs(ce, 1, 46)) + 0.5 * (0.5 + bl) + 0.3 * (0.5 + 0.5 * fine), l - T); if (joins && y > c.line - 0.4) { const x = Q(Math.min(k, n - 2), Math.max(c.R0, c.Rl)); q = (x === x ? x : l) + 0.3; }
             const o = c.o + q, d = u - c.u, r = { p: [c.x + c.nx * o + c.tx * d, y, c.z + c.nz * o + c.tz * d], y, q, u, T: l - q, m: clamp(0.94 + 0.13 * fine + 0.2 * bl, 0.66, 1.08) * (y < f + 0.5 ? 0.76 : 1), id: ce * 31 + ro }; g.set(j, r); return r; };
+          // its weathering: dark bands where the rain runs down it (long in height, narrow along the wall), a brownish stain where iron comes out of the joints (never so warm that the shader takes it for sandstone), pale lichen between them
+          const weath = (r, col) => { const run = sstep(0.05, 0.6, vn(r.u / 2.3, r.y / 13, 47) + 0.35 * vn(r.u / 7, r.y / 21, 48)), iron = sstep(0.25, 0.75, vn(r.u / 5, r.y / 7, 49)) * (1 - run), li = sstep(0.4, 0.8, vn(r.u / 3.1, r.y / 2.7, 50)) * (1 - run);
+            return col.map((v, i) => lerp(lerp(v * lerp(1, [0.76, 0.77, 0.78][i], run), [0.42, 0.37, 0.345][i], 0.6 * iron), [0.42, 0.43, 0.39][i], 0.45 * li)); };
           const gn = (k, j) => { const c = L[k], r = gp(k, j); if (r.n) return r.n; const a = gp(k > 0 && L[k - 1].g ? k - 1 : k, j).p, b = gp(L[k + 1] && L[k + 1].g ? k + 1 : k, j).p, d = gp(k, j - 1).p, e = gp(k, j + 1).p, X = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], V = [e[0] - d[0], e[1] - d[1], e[2] - d[2]];
             let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * c.nx + N[2] * c.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; return r.n = N.map(v => v * s / l); };
           for (let k = 0; k < n; k++) { const c = L[k]; if ((wall(k) || wall(k - 1)) && c.hy + c.h[0] < c.line - 1) { c.g = new Map(); let R = c.R0; while (bed(R) <= c.line - 1) R++; c.Rl = R; c.j0 = Math.floor((c.hy + c.h[0]) / HS) - 1; c.j1 = Math.ceil(Math.min(c.hy + c.top, c.line + 0.4) / HS) + 1; } }
           for (let k = 0; k < n - 1; k++) { const ca = L[k], cb = L[k + 1]; if (!wall(k) || !ca.g || !cb.g) continue; const M = chunk(ca, si);
             for (let j = Math.min(ca.j0, cb.j0); j < Math.max(ca.j1, cb.j1); j++) { const A = gp(k, j), B = gp(k + 1, j), C = gp(k + 1, j + 1), D = gp(k, j + 1); if (Math.max(A.T, B.T, C.T, D.T) < 0 || (C.y - B.y < 0.02 && D.y - A.y < 0.02)) continue;
               const E = [A, B, C, D], X = [B.p[0] - D.p[0], B.p[1] - D.p[1], B.p[2] - D.p[2]], V = [C.p[0] - A.p[0], C.p[1] - A.p[1], C.p[2] - A.p[2]]; let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * ca.nx + N[2] * ca.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; N = N.map(v => v * s / l);
-              const k0 = chCol((A.p[0] + C.p[0]) / 2, (A.p[2] + C.p[2]) / 2, (A.y + C.y) / 2, 0.42, 999), st = hs(A.id, 2, 21), F = 0.93 + 0.14 * hs(A.id, 3, 23), w = st > 0.72 ? 0.5 : 0, col = [0.53, 0.5, 0.455].map((v, i) => (k0[i] + (v - k0[i]) * w) * F);
-              quad(M, E.map(r => r.p), [[k, j], [k + 1, j], [k + 1, j + 1], [k, j + 1]].map(([a, b]) => gn(a, b).map((v, i) => 0.45 * v + 0.55 * N[i])), col, E.map(r => r.m), E.map(r => [r.u, r.y]), 3); } }
+              const k0 = chCol((A.p[0] + C.p[0]) / 2, (A.p[2] + C.p[2]) / 2, (A.y + C.y) / 2, 0.42, 999), st = hs(A.id, 2, 21), F = 0.93 + 0.14 * hs(A.id, 3, 23), w = st > 0.72 ? 0.5 : 0, col = [0.4, 0.388, 0.366].map((v, i) => (k0[i] + (v - k0[i]) * w) * F);
+              quad(M, E.map(r => r.p), [[k, j], [k + 1, j], [k + 1, j + 1], [k, j + 1]].map(([a, b]) => gn(a, b).map((v, i) => 0.45 * v + 0.55 * N[i])), E.map(r => weath(r, col)), E.map(r => r.m), E.map(r => [r.u, r.y]), 3); } }
           for (const c of L) if (c.g && c.q) for (let e = 0; e < c.q.length; e++) if (bed(c.r0 + e) <= c.line - 1) c.q[e] = NaN; }
         // the faces
         for (let a = 0; a < n - 1; a++) { const ca = L[a]; if (!ca.q) continue;
@@ -1159,7 +1165,7 @@
       const t0 = performance.now(), hi = LOD.tier > 1, S = hi ? 0.98 : 1.15, SZ = S * 0.866, FAR = hi ? 42 : 32, DC = hi ? 2.2 : 2.7, G = P.G, LEN = 24;   // (the mesh's side, how far from the road, the size of the bushes' cells, a piece's length in track points)
       const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
       const side = (x, z) => { for (const O of T.stubs || []) for (let j = 0; j < O.n; j++) if (Math.hypot(x - O.x[j], z - O.z[j]) < T.stubHw(O, j * O.Lend / Math.max(1, O.n - 1), 0) + O.lim + 3) return true; return false; };
-      const HUE = [[0.345, 0.36, 0.285], [0.265, 0.29, 0.22], [0.4, 0.375, 0.29], [0.4, 0.41, 0.37], [0.31, 0.33, 0.245]];
+      const HUE = [[0.31, 0.325, 0.29], [0.22, 0.24, 0.205], [0.41, 0.34, 0.25], [0.4, 0.41, 0.4], [0.28, 0.29, 0.245]];
       const WF = [0, 3, 6, 9].flatMap(d => [-5, 0, 5].map(o => [o, d])), nodes = new Map(), node = (a, b) => {   // the conditions at a point of the terrain's grid
         const key = b * 8192 + a; let c = nodes.get(key); if (c !== undefined) return c; c = null;
         const x = G.x0 + a * VRC, z = G.z0 + b * VRC, nn = vrNear(x, z);
@@ -1247,6 +1253,20 @@
         }
       }
     }
+    {   // the bushes that stand out of the carpet on the slopes within 26 m of the road, by the sources' mix: beds of rusty restio, silvery and dark shrubs, here and there a protea
+      // or a heath. The carpet alone read from the chase camera as a painted cloth; a stream of random numbers of its own, so every other plant stays where it was
+      const RN = rng(3089), ST = 1.5 / dens;
+      for (let s = 12; s < T.len - 12; s += ST) for (const side of [-1, 1]) for (let q = 0; q < 3; q++) {
+        const i = T.idx(s), o = 0.7 + 25 * Math.pow(RN(), 1.35), [x, z] = onSide(s + (RN() - 0.5) * ST, side, o), r1 = RN(), r2 = RN(), r3 = RN(), r4 = RN();
+        if (onBr[i] || carpetAt(x, z) < 0.35) continue;
+        const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 1.2 || hillIn(nn) || SK.y(nn) !== null || excluded(x, z) || sea(x, z)) continue;
+        const y = chGround(x, z) + 0.2, bed = P.n5(x * 1.8 - 90, z * 1.8 + 30), re = 0.12 + 0.4 * sstep(0.45, 0.65, bed), t = 0.92 + r4 * 0.16;
+        if (r1 < re) pk[0].add(x, y - 0.1, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, r2 < 0.6 ? [1.3 * t, 0.96 * t, 0.78 * t] : [t, t, 0.92 * t]);   // (rusty, some still olive)
+        else if (r1 < 0.9) pk[1].add(x, y - 0.3, z, r2 * TAU, 1.2 + r3 * 1.3, 1 + r4 * 0.8, r2 < 0.4 ? [1.18 * t, 1.18 * t, 1.2 * t] : r2 < 0.75 ? [0.78 * t, 0.84 * t, 0.77 * t] : [t, t, 0.96 * t]);   // (silvery, dark olive, grey-green)
+        else pk[r2 < 0.6 ? 2 : 6].add(x, y - 0.2, z, r3 * TAU, 0.9 + r3 * 0.6, 0.9 + r4 * 0.5, [t, t, t]);
+        nPlants++;
+      }
+    }
     {   // the verge inside the barriers (up to 11 m of it): low restio tufts, flowering heaths and stones in the fynbos' patches, never on the shoulder
       // (cars drive over them as over grass); on the verge's own surface (the profile)
       const RG = rng(3043), maxG = Math.round(16000 * dens); let nG = 0;
@@ -1257,7 +1277,7 @@
         const o = w + 1.6 + RG() * (bar - w - 2.1), [x, z] = onSide(s, side, o - bar), r1 = RG(), r2 = RG(), r3 = RG();
         if (excluded(x, z)) continue;
         const pat = P.n7(x, z) * 0.6 + P.n6(x, z) * 0.4; if (r1 > 0.25 + 0.75 * sstep(0.38, 0.62, pat)) continue;   // (in patches)
-        const y = vY(i, side, o), ed = sstep(0, 2.5, o - w - 1.6), tint = [0.9 + r2 * 0.2, 0.92 + r3 * 0.14, 0.9];
+        const y = vY(i, side, o), ed = sstep(0, 2.5, o - w - 1.6), tint = r2 < 0.3 ? [1.16 + r3 * 0.1, 0.98 + r3 * 0.06, 0.8] : [0.9 + r2 * 0.2, 0.92 + r3 * 0.14, 0.9];   // (the restios' rust)
         if (r2 < 0.5) pk[0].add(x, y - 0.04, z, r3 * TAU, (0.35 + r1 * 0.4) * (0.6 + 0.4 * ed), 0.4 + r3 * 0.4, tint);
         else if (r2 < 0.68) pk[6].add(x, y - 0.05, z, r3 * TAU, 0.5 + r1 * 0.5, 0.4 + r3 * 0.3, tint);
         else if (r2 < 0.78) pk[1].add(x, y - 0.1, z, r3 * TAU, 0.4 + r1 * 0.4, 0.35 + r3 * 0.25, tint);
