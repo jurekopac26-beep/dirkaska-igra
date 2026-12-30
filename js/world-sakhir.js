@@ -1355,6 +1355,7 @@
       for (let i = 0; i < p.count; i++) q.r = Math.max(q.r, Math.hypot(p.getX(i), p.getY(i), p.getZ(i)));
       const dodaj = (o, k) => { const a = o[k], n = new THREE.InstancedBufferAttribute(new a.array.constructor(a.array.length), a.itemSize, a.normalized, a.meshPerAttribute); n.setUsage(THREE.DynamicDrawUsage); if (a.noSeason) n.noSeason = true; q.L.push({ o, k, n }); };
       dodaj(im, 'instanceMatrix'); if (im.instanceColor) dodaj(im, 'instanceColor'); for (const k in G) if (G[k].isInstancedBufferAttribute) { dodaj(G, k); const l = q.L[q.L.length - 1]; l.src = l.o[k]; G[k] = l.n; }
+      const proc = () => { g0.removeEventListener('dispose', proc); q.L.forEach((l, i) => { G['_' + i] = l.n; }); g.dispose(); R.delete(im); }; g0.addEventListener('dispose', proc);   // (the crew is let go, js/render.js: these lists with it, from the graphics card too)
       return q;
     };
     const izberi = (im, fs, c, px, kam) => {
