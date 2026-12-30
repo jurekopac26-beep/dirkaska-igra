@@ -571,3 +571,18 @@ Ves svet ima okoli 23 tisoč oglišč manj (asfalt 3453 → 3430 tisoč, makadam
 **Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine.
 
 **Neodvisen pregled (30. 12. 2026, veja `pregled/pikes-k1471-3012`):** rjasta tla so bila preveč oranžna, blazine in trata pa preveč travniško zelene za suha tla na granitnem grusu. Iglični opad je zdaj svetlo rjav, blazine olivne, trata slamnato zelena; pasovi, granit in sneg so enaki. Vednozeleni gornik je naveden kot pogosta podrast borovih in duglazijevih gozdov ob vznožju (Colorado Parks and Wildlife, Mueller State Park), tla na granitu Pikes Peak pa so prodnata, groba peščena ilovica (USDA Forest Service). Barvnih vrednosti viri ne navajajo, zato so odtenki še vedno ocena.
+
+## Petnajsti krog videza: talne črte vidne v vsakem vremenu, travne stopnje nad gozdom (30. 12. 2026, veja `proge/pikes-videz15-k1493-3012`)
+
+Izhodišče je pregledani štirinajsti krog. Spremenjena je samo `js/world-pikes.js`: obraba barve na črtah in senčilnika asfalta in tal. Os, širina, višine, drevesa, ograje, trki in vožnja so enaki; nobene nove mreže. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| talne črte, asfaltna cesta (naloga »vse ceste naj imajo črte«) | dvojna rumena sredinska in beli robni po vsej cesti, a obrabljeni do 80 odstotkov, pri vrhu zasuti z gruščem, v dežju robnih skoraj ni bilo videti | iste črte, obrabljene največ do 45 odstotkov; grušč jih komaj še prekriva; mokra cesta potemni, barva na njej ne | naloga uporabnika; dvojna rumena in beli robni kot do zdaj; stopnja obrabe je ocena |
+| pobočja nad gozdno mejo (okoli 3500–4200 m), obe cesti | enakomerna trata s kamenjem | nizke stopnje po plastnicah: gost travnat rob, nad njim gola rožnata polica | s travo utrjene terase (*turf-banked terraces*) v alpskem pasu gorovja Front Range opisuje Benedict (1970, Niwot Ridge); da so tudi tu, kako goste so in kako gole so police, je ocena |
+
+Makadamska cesta ostane brez črt.
+
+Meritve v gneči: še tečejo.
+
+**Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine; pri 3300 m se terase še ne začnejo.

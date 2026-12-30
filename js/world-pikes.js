@@ -350,6 +350,10 @@
       vec3 pkPg = mix( vec3( 1.15, 0.97, 0.75 ), vec3( 0.98, 1.02, 0.7 ), smoothstep( 0.42, 0.6, pkPm ) );
       vec3 pkPt = mix( vec3( 1.15, 0.99, 0.66 ), vec3( 1.03, 1.02, 0.67 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
       float pkPu = smoothstep( 345.0, 285.0, vPkY + ( pkPm - 0.5 ) * 90.0 ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
+      // (krog 15) turf-banked terraces: on the alpine slopes the soil creeps down over the frozen ground and stops in low steps along the contour, a bank of thick grass below each, bare granite gravel on its tread
+      float pkTs = smoothstep( 238.0, 256.0, vPkY ) * smoothstep( 0.995, 0.975, skN.y ) * smoothstep( 0.76, 0.86, skN.y ) * pkPu;
+      if ( pkTs > 0.0 ) { float pkTq = fract( vPkY * 0.42 + pkK2.b * 1.5 + pkK1.b * 0.5 ), pkTg = smoothstep( 0.0, 0.12, pkTq ) * smoothstep( 0.62, 0.34, pkTq ), pkTd = smoothstep( 0.0, 0.1, pkTq ) * smoothstep( 0.24, 0.12, pkTq );
+        pkPt = mix( pkPt, pkPt * vec3( 0.8, 0.88, 0.72 ), pkTg * pkTs ) * ( 1.0 - 0.26 * pkTd * pkTs ); pkPu *= 1.0 - 0.85 * ( 1.0 - pkTg ) * pkTs; pkPv *= 1.0 + 0.16 * ( 1.0 - pkTg ) * pkTs; }
       vec3 pkPa = mix( mix( pkPv, vec3( 1.2, 0.95, 0.83 ) * pkPl, 0.75 * smoothstep( 230.0, 330.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
       #if NUM_DIR_LIGHTS > 0
@@ -547,7 +551,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround11' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround12' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -4843,12 +4847,13 @@
           float aL = aN.b * 0.6 + aM.b * 0.4;
           diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.93, 0.91, 0.89 ), vec3( 1.27, 1.21, 1.13 ), smoothstep( 0.34, 0.66, aL ) ) * ( 1.0 - 0.1 * exp( -pow( ( pkO - 3.5 ) * 2.2, 2.0 ) ) ), aAs );
           diffuseColor.rgb *= 1.0 + aPa * ( 0.3 + 0.35 * ( aM.b - 0.5 ) );
-          float aG = smoothstep( 0.0, 0.5, ( pkO - 6.05 - 1.5 * ( 0.62 - aL ) ) * 0.75 + ( aF.g - 0.45 ) * 0.9 ) * smoothstep( 5.0, 6.4, pkO ) * ( 1.0 - 0.5 * step( 0.03, vPaint ) );
+          float aG = smoothstep( 0.0, 0.5, ( pkO - 6.05 - 1.5 * ( 0.62 - aL ) ) * 0.75 + ( aF.g - 0.45 ) * 0.9 ) * smoothstep( 5.0, 6.4, pkO ) * ( 1.0 - 0.78 * step( 0.03, vPaint ) );
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.47, 0.395, 0.345 ) * ( 0.55 + 0.75 * aF.r ) * ( 0.85 + 0.3 * aM.b ) / max( vColor, vec3( 0.05 ) ), aG * 0.85 );
+          diffuseColor.rgb *= mix( 1.0, 1.0 / max( diffuse.g, 0.55 ), step( 0.03, vPaint ) );   // (krog 15: the wet road is darkened by the material's colour; the paint takes no water in and stays light)
         }`));
       if (PK_REDKO) { sh.uniforms.aRub = { value: pkRubTex() }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D aRub;'); if (aNiz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, pkNizkaC); }
     };
-    aMat.customProgramCacheKey = PK_REDKO ? () => aNiz ? 'pkRoad9n' : 'pkRoad9' : () => 'pkRoad';
+    aMat.customProgramCacheKey = PK_REDKO ? () => aNiz ? 'pkRoad10n' : 'pkRoad10' : () => 'pkRoad';
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     // the historic gravel road (def.roadSurface 'makadam': 'pikesg', the Highway as it was until 2011): the same road mesh, in a material of its own: the gravel
     // picture (an own copy of the texture: the season code keeps it uncovered, like the asphalt, and the rain darkens it: userData.wear) half greyed, the pink of
@@ -4954,7 +4959,7 @@
       }
       yield;   // (krog 6: the decals above, the road chunks below: in separate frames)
       const nF = valueNoise2(4473, 1), fade = [0, 1, 2, 3].map(q => { const a = new Float32Array(N), sd = q < 2 ? 0 : q === 2 ? -1 : 1;   // paint wear per line (the two yellow, the left and right white) and sample
-        for (let i = 0; i < N; i++) a[i] = Math.min(0.8, 0.62 * sstep(0.52, 0.8, nF(i * T.ds / 45, q * 7.3)) + (sd ? 0.5 * sstep(1 / 70, 1 / 22, sd * T.k[i]) : 0)); return a; });
+        for (let i = 0; i < N; i++) a[i] = Math.min(0.45, 0.38 * sstep(0.52, 0.8, nF(i * T.ds / 45, q * 7.3)) + (sd ? 0.28 * sstep(1 / 70, 1 / 22, sd * T.k[i]) : 0)); return a; });   // (krog 15: rubbed thin, never gone: every line plain to see from the car)
       const fc = (c, f) => [lerp(c[0], 0.4, f), lerp(c[1], 0.4, f), lerp(c[2], 0.41, f)];
       const gv = (i, k) => { const q = 0.9 + 0.2 * nF(i * T.ds / 9, 40 + k); return [gc[0] * q, gc[1] * q, gc[2] * q]; }, gIn = [0.66, 0.63, 0.6], mkM = PK_REDKO ? pkMean(tex.makadam) : null;   // the gravel's tone varies along it, greyer where it meets the asphalt
       // the side roads' mouths (PK_JN): the white edge line broken across them, [side, s0, s1] (the mouth's flared edges meet the Highway's edge at s -+ half its width / sin of its angle)
