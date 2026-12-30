@@ -46,14 +46,20 @@
   // ================================================================ zadnje_luci: both tail lamps of option n
   // The lit parts are the tail mesh's (K.tailLamp: dark red, bright when braking); the glass round them, the rings and the details the body's,
   // in the lamps' parts (hosts): a lamp knocked out takes them with it. The band across the tail (bar) in its own part
-  function zadnjeLuci(K, n, m) {
-    const s = m.s || 1, W = m.w, H = m.h, F = m.x - 0.023, SP = F + 0.003, DP = F - 0.002;   // (F: the lit face; SP: the glass round it; DP: details in front)
+  // The vehicles whose options are kept wholly inside the room (its shape, or W x H), the rim and the round lamps too: their rooms are low and wide
+  // or narrow, and what is drawn at sizes of its own reached up to 5 cm over the body round them (tests/zadnje-luci-odmik.test.js, TESNE)
+  const TESNE = new Set(['zrcalni', 'osa', 'modras', 'predsednik', 'vran', 'los4x4', 'perun', 'slonmt', 'merjasec', 'jezek', 'panter', 'orel', 'kamen']);
+  const NAZAJ = { vran: 0.001 };   // (m further back than the mount's x: the glass 3.5 mm proud of the body, no flicker from afar)
+  // (VIDRA's room reaches 1 cm over the end of the light bar across her boot lid, 1.5 mm behind the glass: its inner edge ends beside the bar)
+  const OBRIS = { vidra: [[-0.102, -0.04], [0.12, -0.04], [0.12, 0.04], [-0.102, 0.04]] };
+  function zadnjeLuci(K, n, m, M) {
+    const s = m.s || 1, W = m.w, H = m.h, F = m.x - 0.023 - ((M && NAZAJ[M.id]) || 0), SP = F + 0.003, DP = F - 0.002;   // (F: the lit face; SP: the glass round it; DP: details in front)
     const SMK = [0.1, 0.085, 0.09], LENS = [0.17, 0.025, 0.03], CLR = [0.84, 0.85, 0.88], AMB = [1, 0.58, 0.08], AMBD = [0.36, 0.2, 0.06], HOUS = [0.05, 0.05, 0.055];
     for (const sd of [-1, 1]) {
       const host = m.hosts ? m.hosts[sd < 0 ? 0 : 1] : undefined, o = { host };
       // the room's own outline (m.shape: [inner foot, outer foot, outer top, inner top], metres round zc, yc: KOLIBRI's black strip, its top
       // and foot slanting): every option laid into it, a point (u out, v up) of the W x H design box mapped onto it; none: the box itself
-      const SH = m.shape, L = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+      const SH = (M && OBRIS[M.id]) || m.shape, L = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
       const map = (u, v) => { if (!SH) return [u * s, v * s]; const a = u / W + 0.5, b = v / H + 0.5; return L(L(SH[0], SH[1], a), L(SH[3], SH[2], a), b); };
       const quad = (u, v, w, h) => [[u - w / 2, v - h / 2], [u + w / 2, v - h / 2], [u + w / 2, v + h / 2], [u - w / 2, v + h / 2]].map(([a, b]) => map(a, b));
       const P3 = (x, q) => [x, m.yc + q[1], sd * (m.zc + q[0])];
@@ -64,9 +70,15 @@
       const glass = (u, v, w, h, col, dx) => faceOut(K, quad(u, v, w, h).map(q => P3(SP + (dx || 0), q)), col, [-1, 0, 0], o);
       const det = (u, v, w, h, col, dx) => faceOut(K, quad(u, v, w, h).map(q => P3(DP - (dx || 0), q)), col, [-1, 0, 0], o);
       const disc = (u, v, r, col, x) => { const c = map(u, v); K.discX(x, m.yc + c[1], sd * (m.zc + c[0]), r * s, seg(K, 14), col, -1, o); };
-      const tiles = (cells, w, h) => { for (const [u, v] of cells) lit(u, v * V, w, h * V); };
+      const tiles = (cells, w, h) => { for (const [u, v] of cells) lit(u * U, v * V, w * U, h * V); };
       // (a room lower than KOLIBRI's 30 cm, which the tiles 13.4 cm up and down do not fit: what is drawn at heights of its own is squeezed into it, not over the body round the glass)
-      const V = SH || H >= 0.268 ? 1 : H / 0.3;
+      const T = !!M && TESNE.has(M.id), V = (SH && !T) || H >= 0.268 ? 1 : H / 0.3, U = T ? Math.min(1, W / 0.14) : 1;   // (U: the same across, a room narrower than KOLIBRI's 14 cm)
+      // (T: the room in metres, its middle (cu, cv) and half sizes ru, rv; at: a place in it as the box's point, for disc and litR)
+      const box = quad(0, 0, W, H), us = box.map(q => q[0]), vs = box.map(q => q[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+      const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, ru = (u1 - u0) / 2, rv = (v1 - v0) / 2;
+      const discT = (u, v, r, col, x) => K.discX(x, m.yc + cv + v, sd * (m.zc + cu + u), r, seg(K, 14), col, -1, o);
+      const litT = (u, v, w) => K.tailLamp(F + 0.006, m.yc + cv + v, sd * (m.zc + cu + u), w, w, { host, round: true, n: seg(K, 14) });
+      const out = (r, at) => at.some(v => { const c = map(0, v); return Math.abs(c[0] - cu) + r * s > ru || Math.abs(c[1] - cv) + r * s > rv; });   // (round lamps of radius r one over the other: over the room's edge)
       switch (n) {
         case 1:   // rdeče, nadomestne: one tall red lens in a thin chrome frame, its ribs across
           glass(0, 0, W, H, CHR, 0.0005); lit(0, 0, W - 0.012, H - 0.012);
@@ -80,11 +92,23 @@
             const q = Math.min(1, (H / 2 - 0.006) / 0.052, (W - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, u0 = -0.138 * q;
             for (const u of [u0 + r, u0 + 3 * r + g]) { disc(u, 0, r, CHR, SP - 0.001); litR(u, 0, 0.08 * q); }
             disc(u0 + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+          if (T && out(0.052, [-0.075, 0.035])) {   // (as large as the room lets them: side by side in a wide one, one over the other in a narrow one)
+            if (ru > rv) { const q = Math.min(s, (rv - 0.006) / 0.052, (2 * ru - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, a = -0.138 * q;
+              for (const u of [a + r, a + 3 * r + g]) { discT(u, 0, r, CHR, SP - 0.001); litT(u, 0, 0.08 * q); }
+              discT(a + 4 * r + 2 * g + 0.022 * q, 0, 0.022 * q, AMB, DP); break; }
+            if (0.075 + 0.052 * Math.min(s, (ru - 0.006) / 0.052) > rv) { const q = Math.min(s, (ru - 0.006) / 0.052, (2 * rv - 0.02) / 0.276), r = 0.052 * q, g = 0.012 * q, a = -0.138 * q;   // (a room too low for them at KOLIBRI's heights, KAMEN's: closer and smaller, not one over the other's edge)
+              for (const v of [a + r, a + 3 * r + g]) { discT(0, v, r, CHR, SP - 0.001); litT(0, v, 0.08 * q); }
+              discT(0, a + 4 * r + 2 * g + 0.022 * q, 0.022 * q, AMB, DP); break; }
+            const q = Math.min(s, (ru - 0.006) / 0.052); for (const v of [-0.075, 0.035]) { discT(0, v, 0.052 * q, CHR, SP - 0.001); litT(0, v, 0.08 * q); }
+            discT(0, Math.min(0.115, rv - 0.025), 0.022, AMB, DP); break; }
           for (const v of [-0.075, 0.035]) { disc(0, v, 0.052, CHR, SP - 0.001); litR(0, v, 0.08); }
           disc(0, Math.min(0.115, H / 2 - 0.025), 0.022, AMB, DP); break;   // (the indicator inside a room lower than KOLIBRI's)
         case 4:   // okrogle: four round lamps (two a side) in a black panel, chrome rings
           glass(0, 0, W, H, HOUS);
           if (V < 1 && W > H) { const q = Math.min(1, (H / 2 - 0.006) / 0.064, (W - 0.02) / 0.268); for (const u of [-0.07, 0.07]) { disc(u * q, 0, 0.064 * q, CHR, SP - 0.001); litR(u * q, 0, 0.11 * q); } break; }   // (a low wide room: side by side)
+          if (T && out(0.064, [-0.07, 0.07])) { const wide = ru > rv, a = Math.max(ru, rv), q = Math.min(s, (Math.min(ru, rv) - 0.006) / 0.064, (2 * a - 0.02) / 0.268);
+            const d = wide || 0.07 + 0.064 * q > rv ? q : 1;   // (their distance: closer in a room too low for KOLIBRI's, KAMEN's)
+            for (const e of [-0.07, 0.07]) { const u = wide ? e * q : 0, v = wide ? 0 : e * d; discT(u, v, 0.064 * q, CHR, SP - 0.001); litT(u, v, 0.11 * q); } break; }
           for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
           glass(0, 0, W, H, n === 6 ? SMK : LENS); ring(0, 0, W - 0.01, H - 0.01, 0.014);
@@ -93,14 +117,16 @@
           if (n === 8 && sd > 0) bar(K, m, LENS, 0.02);
           break;
         case 9: case 10:   // tovarniške LED (dimljene): a dark housing in a chrome rim, three blades of light, an amber blade over them
-          glass(0, 0, W + 0.008, H + 0.008, n === 10 ? DK : CHR, 0.0005); glass(0, 0, W - 0.004, H - 0.004, n === 10 ? SMK : HOUS);
+          if (T) { glass(0, 0, W, H, n === 10 ? DK : CHR, 0.0005);   // (the rim inside the room, 6 mm all round)
+            faceOut(K, box.map(q => P3(SP, [cu + (q[0] - cu) * (1 - 0.006 / ru), cv + (q[1] - cv) * (1 - 0.006 / rv)])), n === 10 ? SMK : HOUS, [-1, 0, 0], o); }
+          else { glass(0, 0, W + 0.008, H + 0.008, n === 10 ? DK : CHR, 0.0005); glass(0, 0, W - 0.004, H - 0.004, n === 10 ? SMK : HOUS); }
           for (const v of [-0.09, -0.03, 0.03]) lit(0, v * V, W - 0.03, 0.024 * V);
           det(0, 0.095 * V, W - 0.03, 0.024 * V, n === 10 ? AMBD : AMB); break;
         case 11:   // 3D LED: three outlines of light one inside the other (a tunnel of light)
           glass(0, 0, W, H, LENS); ring(0, 0, W - 0.01, H - 0.01, 0.012); ring(0, 0, W * 0.66, H * 0.7, 0.01); ring(0, 0, W * 0.34, H * 0.4, 0.01); break;
         case 12:   // tovarniški LED-trak: two blades, the sequential amber under them, the band across the tail
           glass(0, 0, W, H, HOUS); for (const v of [0.02, 0.08]) lit(0, v * V, W - 0.02, 0.026 * V);
-          for (let i = 0; i < 4; i++) det(-0.045 + i * 0.03, -0.06 * V, 0.022, 0.05 * V, AMB);
+          for (let i = 0; i < 4; i++) det((-0.045 + i * 0.03) * U, -0.06 * V, 0.022 * U, 0.05 * V, AMB);
           if (sd > 0) bar(K, m, LENS, 0.026, true); break;
         case 13:   // OLED: tiles of light in a black panel
           glass(0, 0, W, H, HOUS); tiles([[-0.032, -0.105], [0.032, -0.105], [-0.032, -0.035], [0.032, -0.035], [-0.032, 0.035], [0.032, 0.035], [-0.032, 0.105], [0.032, 0.105]], 0.054, 0.058); break;
@@ -181,7 +207,7 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
-  function prtljaznik(K, n, m) {
+  function prtljaznik(K, n, m, M) {
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
@@ -225,8 +251,12 @@
     const blank = (col, slot) => { if (!XG) return; patch(1.0, 2.0, -W + 0.004, W - 0.004, col, 0.0045); if (slot) patch(1.55, 1.85, -W * 0.55, W * 0.55, [0.3, 0.36, 0.44], 0.0055); };
     const stripe = (col) => { patch(0.04, 0.07, -W + 0.02, W - 0.02, col, 0.0055); patch(0.93, 0.96, -W + 0.02, W - 0.02, col, 0.0055); patch(0.07, 0.93, -W + 0.02, -W + 0.045, col, 0.0055); patch(0.07, 0.93, W - 0.045, W - 0.02, col, 0.0055); };
     const woodie = () => { const A = [0.6, 0.4, 0.21], B = [0.5, 0.32, 0.16]; grid(1, 8, (i, j) => j % 2 ? A : B); frame((i) => i % 2 ? A : B, 0.06); };
+    // (the garage's slim lip or ducktail, krilo 1 and 2, on the same lid where this one's would stand: that one stays, not the two through each other)
+    const lipThere = () => { const kr = K.fitted && K.fitted.krilo, w = M && M.def && M.def.mounts && M.def.mounts.krilo; if (F || !w || w.part !== m.part || (kr !== 1 && kr !== 2)) return false;
+      const s = w.s || 1, x = xs(0.97); return x + 0.05 > w.x + (kr === 2 ? -0.18 : -0.085) * s && x - 0.055 < w.x + (kr === 2 ? 0.2 : 0.12) * s && Math.abs(K.topY(x, 0) - K.topY(w.x + 0.04 * s, 0)) < 0.1; };
     const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
       if (m.wing && K.fitted && K.fitted.krilo) return;
+      if (lipThere()) return;
       lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
     K.part(m.part || 'trunk', () => {
       switch (n) {

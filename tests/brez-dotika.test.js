@@ -8,6 +8,8 @@
 // avta. Širše (prave proge, skoki, beg pred policijo, boksi na Spa) primerja orodje proti drugi različici kode:
 //   node tools/trki/brez-dotika.mjs --proti <osnova>
 // Odtis: sha256 čez x, z, y, h, vx, vz, vy, w vsakega avta (in x, z, h, w prikolice) po vsakem koraku, 64-bitno.
+// Vir: »toskana nova boksi cv6« je iz d006571f (fizika/oprijem-30m-2912), kjer so gume v Novi po vožnji po travi čiste v 30 m, ne v 150 m
+// (DIRT.off; izbira uporabnika 810 A). Drugih 21 odtisov je v tem jedru enakih kot prej; s 150 m da tudi pri tem prejšnjo vrednost.
 const fs = require('fs'), path = require('path');
 const { loadCore } = require('./lib/core.js');
 const BD = require('./lib/brez-dotika.js');

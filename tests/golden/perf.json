@@ -623,11 +623,11 @@
   "jsMs": 1.79
  },
  "zurich": {
-  "calls": 129,
+  "calls": 131,
   "maxCalls": 155,
-  "kverts": 540,
-  "maxKverts": 633,
-  "jsMs": 0.82
+  "kverts": 542,
+  "maxKverts": 634,
+  "jsMs": 1.85
  },
  "monaco": {
   "calls": 172,
