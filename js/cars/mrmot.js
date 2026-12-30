@@ -23,6 +23,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.135, coast: -0.075, thr: -0.012, liftP: 0, pwr: 0.04, out: 0.96, turn: 1.06, w: 1 },   // (the AWD layer: calm, balanced, pulls straight out)
     stats: { power: 8, grip: 8, weight: 8, drift: 6 },
     price: 650000, pk: 'open', field: ['mrmot'],
+    sipe: [{ id: 'W', g: 0, lx: 0.19, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.63, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.07, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.07, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.26, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.26, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'flat4', hz: 1.05, turbo: 1, loud: 1.1 },
     expect: { t100: [2.35, 2.78], vmax: [227, 243], latG: [2.33, 2.43], d100: [21.8, 24] },
     partNames: { scoop: 'roof scoop', flapL: 'left mudflap', flapR: 'right mudflap', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

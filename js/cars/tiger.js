@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.1, pwr: 0.06, out: 1, turn: 1.12, w: 0.98, tv: 0.75 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 10, grip: 10, weight: 6, drift: 4 },
     price: 85000, pk: 'ppo', field: ['tiger'],
+    sipe: [{ id: 'W', g: 0, lx: -0.12, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.63, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.28, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.28, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.44, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.44, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'v8fp', hz: 1.05, loud: 1.2 },
     expect: { t100: [2.68, 3.15], vmax: [249, 264], latG: [2.56, 2.66], d100: [20, 22.1] },
     partNames: { splitter: 'front splitter', diffuser: 'diffuser', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail light', tailR: 'right tail light', wiperFront: 'windscreen wiper' },
