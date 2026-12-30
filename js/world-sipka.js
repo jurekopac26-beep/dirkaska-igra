@@ -195,8 +195,8 @@
           '  vec3 g1 = gM, g2 = texture2D( skA, vec2( gp.y, -gp.x ) * 0.067 + 0.37 ).rgb, l1 = vec3( 0.0 );',
           '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
           '  if ( gz > 0.0 ) g1 = texture2D( skA, gp * 0.41 ).rgb;',
-          '#ifdef SHADOWMAP_TYPE_BASIC',   // (the cheaper shadows: a picture from the one side it faces, not two mixed)
-          '  if ( gv > 0.01 ) { vec2 ga = gx > 0.5 ? vSkP.zy + 0.31 : vSkP.xy; if ( gz > 0.0 ) g1 = mix( g1, texture2D( skA, ga * 0.41 ).rgb, gv ); g2 = mix( g2, texture2D( skA, ga.yx * 0.067 ).rgb, gv ); }', '#else',
+          '#ifdef SHADOWMAP_TYPE_BASIC',   // (the cheaper shadows: a picture from the one side it faces, not two mixed; the side chosen before the condition, or the points along its edge take their mip from a neighbour that never chose)
+          '  vec2 ga = gx > 0.5 ? vSkP.zy + 0.31 : vSkP.xy;', '  if ( gv > 0.01 ) { if ( gz > 0.0 ) g1 = mix( g1, texture2D( skA, ga * 0.41 ).rgb, gv ); g2 = mix( g2, texture2D( skA, ga.yx * 0.067 ).rgb, gv ); }', '#else',
           '  if ( gv > 0.01 ) {',   // (a steep bank takes its pictures from the side, from above they were drawn out into a curtain)
           '    vec2 ga = vSkP.xy, gb = vSkP.zy + 0.31;',
           '    if ( gz > 0.0 ) g1 = mix( g1, mix( texture2D( skA, ga * 0.41 ).rgb, texture2D( skA, gb * 0.41 ).rgb, gx ), gv ); g2 = mix( g2, mix( texture2D( skA, ga.yx * 0.067 ).rgb, texture2D( skA, gb.yx * 0.067 ).rgb, gx ), gv );',
@@ -437,10 +437,10 @@
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLn; varying vec2 vLo;').replace('#include <project_vertex>', ['#include <project_vertex>', '{ vec3 ls = vec3( 1.0 ); vLo = vec2( 0.0 );', '#ifdef USE_INSTANCING',
             '  ls = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ); vLo = mod( instanceMatrix[ 3 ].xz * vec2( 0.37, 0.61 ), 19.0 );', '#endif',
             '  float lk = floor( aLf.w / 256.0 ); vLn = aLf.w > 0.0 ? vec4( aLf.xyz * ls, mod( aLf.w, 8.0 ) ) : vec4( position * ls, aLf.w ); if ( aLf.w > 0.0 ) vLo += lk * vec2( 3.7, 6.1 ); }'].join('\n'));
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLn; varying vec2 vLo;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLn.w ) > 0.5 ) {',
-            '  vec3 lw = abs( vLn.xyz ); vec2 lu = lw.y > max( lw.x, lw.z ) ? vLn.xz : lw.x > lw.z ? vLn.zy : vLn.xy; vec2 lt = texture2D( skC, ( lu + vLo ) * 0.27 ).rg;',
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLn; varying vec2 vLo;').replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 lw = abs( vLn.xyz ); vec2 lu = lw.y > max( lw.x, lw.z ) ? vLn.xz : lw.x > lw.z ? vLn.zy : vLn.xy;',   // (chosen before the condition, as in groundShader)
+            'if ( abs( vLn.w ) > 0.5 ) {', '  vec2 lt = texture2D( skC, ( lu + vLo ) * 0.27 ).rg;',
             '  diffuseColor.rgb *= ( 0.44 + 0.56 * lt.r / ' + mean + ' ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( lt.g - 0.35 ) * 0.8 );',
-            '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.35, 0.2 ) * ( diffuseColor.r + 2.0 * diffuseColor.g ), 0.45 * skTop ); }'].join('\n'))
+            '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.35, 0.2 ) * ( diffuseColor.r + 2.0 * diffuseColor.g ), 0.45 * skTop ); } }'].join('\n'))
             .replace('#include <aomap_fragment>', '#if NUM_DIR_LIGHTS > 0\nif ( abs( vLn.w ) > 0.5 ) reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vLn.w > 2.0 ? vec3( 1.35, 1.3, 1.1 ) : vec3( 1.9, 1.8, 1.4 ), skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 ) );\n#endif\n#include <aomap_fragment>'); };
         mat.customProgramCacheKey = () => k0 + '|sipkaKrosnjeN'; mat.needsUpdate = true; };
       // (its own small picture, one reading without smoothing: a texel of the shadow map is as wide as one of the picture's)
@@ -685,11 +685,11 @@
       if (!m) return; const P = skalPic(LOD.tier === 0 ? 128 : 256), prev = m.onBeforeCompile, key = m.customProgramCacheKey() + '|sipkaSkale'; P.t.anisotropy = 4; if (out.ownTex) out.ownTex.push(P.t); m.extensions = Object.assign({}, m.extensions, { derivatives: true });
       m.onBeforeCompile = (sh, q) => { if (prev) prev.call(m, sh, q); sh.uniforms.skR = { value: P.t };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkR;').replace('#include <project_vertex>', '#include <project_vertex>\n{ float l = dot( normal, normal ); vSkR = vec4( position, step( 0.1, l ) * step( l, 0.5 ) ); }');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skR; varying vec4 vSkR;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( vSkR.w > 0.99 ) {',
-          '  vec3 sn = cross( dFdx( vSkR.xyz ), dFdy( vSkR.xyz ) ); sn = abs( sn ) / max( length( sn ), 1e-9 ); vec2 su = sn.y > max( sn.x, sn.z ) ? vSkR.xz : sn.x > sn.z ? vSkR.zy : vSkR.xy;',
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skR; varying vec4 vSkR;').replace('#include <color_fragment>', ['#include <color_fragment>', '{',   // (the side it is laid on from: before the condition, as above)
+          '  vec3 sn = cross( dFdx( vSkR.xyz ), dFdy( vSkR.xyz ) ); sn = abs( sn ) / max( length( sn ), 1e-9 ); vec2 su = sn.y > max( sn.x, sn.z ) ? vSkR.xz : sn.x > sn.z ? vSkR.zy : vSkR.xy;', '  if ( vSkR.w > 0.99 ) {',
           '  vec3 s1 = texture2D( skR, su * 0.38 ).rgb; vec2 s2 = texture2D( skR, su.yx * 0.13 + 0.41 ).gb; float li = smoothstep( 0.54, 0.66, 0.6 * s2.y + 0.4 * s1.b );',
           '  diffuseColor.rgb *= ( 0.42 + 1.1 * s1.r ) * ( 0.35 + 0.65 * s1.g ) * ( 0.55 + 0.45 * s2.x ) * ( 0.8 + 0.4 * s1.b );',
-          '  diffuseColor.rgb = mix( diffuseColor.rgb, ( 0.5 + s1.r ) * mix( vec3( 0.52, 0.52, 0.42 ), vec3( 0.29, 0.32, 0.17 ), smoothstep( 0.6, 0.9, sn.y ) ) * dot( vColor, vec3( 0.45 ) ) * 1.45, 0.62 * li ); }'].join('\n')); };
+          '  diffuseColor.rgb = mix( diffuseColor.rgb, ( 0.5 + s1.r ) * mix( vec3( 0.52, 0.52, 0.42 ), vec3( 0.29, 0.32, 0.17 ), smoothstep( 0.6, 0.9, sn.y ) ) * dot( vColor, vec3( 0.45 ) ) * 1.45, 0.62 * li ); }', '}'].join('\n')); };
       m.customProgramCacheKey = () => key; m.needsUpdate = true;
     }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)

@@ -21,6 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: "Chapman's Peak", rainP: 0.15,
     zivali: { a: ['baboon', 'dassie'], t: ['signPost', 'picnic'], open: true },
     id: 'chapman', name: "Chapman's Peak, Južna Afrika", theme: 'chapman', open: true, leftHand: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 6.5,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     recId: 'chapman2',   // (the start on a straight since 15. 11. 2026, 4.66 km: its records and ghost apart from the old 4.98 km road's)
     desc: 'Cesta Chapman\'s Peak Drive na polotoku Cape Peninsula v Južnoafriški republiki, vklesana v pečine nad Atlantskim oceanom: nad Hout Bayem mimo trdnjave East Fort, razgledišč in cestninske postaje, pod lovilnimi mrežami do razgledišča na najvišji točki ceste. Vozi se po levi. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: "Chapman's Peak, South Africa", desc: "Chapman's Peak Drive on the Cape Peninsula in South Africa, cut into the cliffs above the Atlantic Ocean: from above Hout Bay past the East Fort, the lookouts and the toll plaza, under the rockfall nets to the viewpoint at the highest point of the road. Drive on the left. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.", escTo: 'To the view point' },   // (the English page: Jezik · Language)

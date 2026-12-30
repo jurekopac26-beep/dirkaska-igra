@@ -168,6 +168,27 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
   njo (3540–3550 m) in v senci mostu. Svetlost v senci je 29 od 255 (na `main` 51), brez senčenja reliefa (`shade()`) bi bila 38. Popravek
   spremeni videz na vseh treh ravneh, zato ni v krogu 5.
 
+## Krog 7: deset najšibkejših mest (K1190, 29. 12. 2026)
+
+Slike pred delom: 114, na NIZKA in VISOKA, suho, dež in zima. Metri so od starta na veji. Trasa, višine, vožnja in golden so nespremenjeni; vse je v `js/world-balea.js`.
+
+1. **Temna grapa pri 3532 m**: dno ob mostu ni več skoraj črno. Dobi siv grušč in več svetlobe neba; velja samo 13 m okoli te grape.
+2. **Kvadratne sence grmov na NIZKA** (450, 1200, 1500, 1800, 1950, 2550, 3900 m): senco meče nizka neenakomerna blazina namesto osmerca.
+3. **Skoraj črni grmi na NIZKA**: osmerec je senčil tudi grm sam; z blazino ga ne več.
+4. **Pastelni grmi pozimi** (300, 900, 2550, 3900 m): ostanejo temno zeleni, sneg je na navzgor obrnjenih ploskvah. Pritlikavi bor in brinje sta zimzelena.
+5. **Oblačne betonske plošče ob cesti** (600, 1200, 1650, 2100, 3150, 3532, 4350 m): mirnejše lise, stiki ostanejo.
+6. **Izrezan rob makadamskih izogibališč** (2850, 4650 m): rob je razjeden, s kamni in travo.
+7. **Rožnat rob asfalta in rumenkaste pike šopov pozimi** (cela proga): rob je siv sneg, šopi so zasneženi.
+8. **Rumena brežina pozimi pri 2550 m**: sneg jo prekrije, vidna slama je manj nasičena.
+9. **Ploske poti pozimi** (3150, 4350 m): svetlejše, z reliefom.
+10. **Prazna stena stavbe pri 4900 m**: ostane, kot je bila. OSM nima podatka o oknih teh stavb in odprte fotografije sten nimamo, zato oken ne dodamo (K1227).
+
+Novih zunanjih podatkov ni; lega in tlorisi so iz OSM kot prej. Oglate temne lise pri 600, 900, 1500 in 3900 m so lastna senca pobočij in ostanejo. Meglice in trava so nespremenjene, stezic ni.
+
+**Hitrost** (844 × 390, polne sence, 15 izmeničnih parov na mesto, riše samo ena stran, proti osnovi): suho pri 630, 2060, 2600, 3468, 3630 in
+4032 m VISOKA od −1,0 do +0,9 %, NIZKA od −1,5 do +2,2 %; zima pri 630, 2550 in 3630 m VISOKA od −1,2 do +0,9 %, NIZKA od +0,8 do +1,5 %; dež pri 630 in 3532 m VISOKA +0,6 in +0,9 %.
+Največ 194 klicev risanja in 809 tisoč oglišč. NIZKA s cenejšimi sencami: cesta je izrisana, 0 napak WebGL.
+
 ## Realizem G: rastje po meritvah
 
 Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (Matejeva odločitev 15. 11. 2026 ob 15.45, točka 2b, in ob 19.00). Trava, ruševje in listje dobijo odtenek izmerjene pokrovnosti; nobena rastlina ni dodana ali premaknjena.

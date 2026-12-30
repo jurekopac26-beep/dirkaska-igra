@@ -2,7 +2,7 @@
 // is as snowy as it was joined. Before 29. 12. 2026 the season painted only the joined copies: whatever split a cell (a farther shape
 // swapped in, a lamp) brought its meshes back in the summer's colours, on Killar brown and green ground beside the snowy road in 110 of
 // its 212 cells from the start of the race on.
-// Killar (split at the start) and Livorno (nothing split by itself; js/world-prehod.js writes the land's colour of the season into the
+// Killar (split at the start) and Trebević (nothing split by itself; js/world-prehod.js writes the land's colour of the season into the
 // joined ground): in the winter no mesh of a split cell has other colours than its cell; the picture from behind the car is the same joined
 // and split, with the ordinary and with the cheaper shadows (settings.shadowLite); split in the winter, the summer brings back the colours
 // the world was built with. No page errors.
@@ -41,7 +41,7 @@ const probe = (page) => page.evaluate(() => {
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { detail: 'low', quality: 'normal', shadows: 1, camera: 'chase', weather: 'dry', season: 'winter', tod: 'day', mode: 'tt' }, { width: 480, height: 270 }, { seed: 11 });
   await page.evaluate(() => { const b = World.build; World.build = function () { const w = b.apply(this, arguments); window.__built = World.telefonSpoj.js.map(J => J.ms.map(m => { const a = m.geometry.attributes.color; return a ? a.array.slice() : null; })); return w; }; });   // (the colours as built, before the season)
-  for (const id of ['killar', 'livorno']) {
+  for (const id of ['killar', 'trebevic']) {
     await startTrack(page, id); const r = await probe(page); console.log('  ' + id + ' ' + JSON.stringify(r));
     T.check(id + ': the winter, cells joined', r.key === 'winter' && r.cells > 20, r.key + ' ' + r.cells);
     T.check(id + ': the cells split at the start as snowy as joined', r.start === 0, r.start + ' of ' + r.split);

@@ -42,6 +42,7 @@
     const STAKE = [0.52, 0.4, 0.26], GREEN = [0.16, 0.64, 0.3], TYRE = [0.17, 0.17, 0.18], HIO = [1, 0.5, 0.08];
     const CELESTE = [0.52, 0.74, 0.93], CRUZ = [0.86, 0.13, 0.11];   // the traffic police's light blue shirt; the ambulance crew's red
     const TENTS = [[0.9, 0.9, 0.88], [0.2, 0.42, 0.72], [0.2, 0.55, 0.36]];   // canopies: one colour each
+    const SEAT = [0.24, 0.3, 0.27], shade = [];   // (shade: the plants keep clear of the umbrellas; added to `mine` last, the day's own things stand as before)
     const SHADE = [[0.16, 0.42, 0.86], [0.96, 0.8, 0.14], [0.95, 0.95, 0.95], [0.18, 0.62, 0.34]];   // umbrellas
     const SHIRT = [[0.85, 0.85, 0.82], [0.2, 0.36, 0.66], [0.72, 0.2, 0.18], [0.86, 0.72, 0.3], [0.36, 0.56, 0.42], [0.6, 0.62, 0.66]];
     const CARS = [[0.92, 0.92, 0.9], [0.74, 0.76, 0.78], [0.82, 0.8, 0.7], [0.62, 0.74, 0.86], [0.86, 0.84, 0.8]];   // light paint only
@@ -127,7 +128,12 @@
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); nObj++;
     };
-    const umbrella = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.04, 2.05, 0.04, 0, POLE, null, true); cone(g, p.x, p.y + 1.82, p.z, 1.15, 0.36, 8, col, lite(col, 1.12), 0); nObj++; };
+    const umbrella = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.05, 2.3, 0.05, 0, POLE, null, true);
+      const R0 = 1.0, y0 = p.y + 1.98, y1 = p.y + 2.44, alt = col[0] > 0.9 && col[2] > 0.9 ? [0.74, 0.16, 0.12] : [0.95, 0.95, 0.93], v = (k) => [p.x + Math.cos(k * PI / 4) * R0, y0, p.z + Math.sin(k * PI / 4) * R0], top = [p.x, y1, p.z];   // eight panels in two colours, a short valance
+      for (let k = 0; k < 8; k++) { const a = v(k), b = v(k + 1), q = k & 1 ? alt : col; g.triO(a, b, top, q, [p.x, y0 - 1, p.z]); dq(g, [a[0], y0 - 0.14, a[2]], [b[0], y0 - 0.14, b[2]], b, a, lite(q, 0.86), [(a[0] + b[0]) / 2 - p.x, (a[2] + b[2]) / 2 - p.z]); }
+      const c = Math.cos(p.rot), s = Math.sin(p.rot), at = (u, w) => [p.x + c * u - s * w, p.z + s * u + c * w], ch = at(-0.62, 0.1), bx = at(0.6, 0.25), sy = gy(ch[0], ch[1]), by = gy(bx[0], bx[1]), bk = at(-0.62, 0.1 + 0.24);   // a folding chair and a cool box in its shade
+      box(g, ch[0], sy + 0.4, ch[1], 0.46, 0.05, 0.44, p.rot, SEAT); box(g, bk[0], sy + 0.42, bk[1], 0.46, 0.5, 0.05, p.rot, SEAT); for (const e of [-0.2, 0.2]) { const l = at(-0.62 + e, 0.1); box(g, l[0], sy - 0.03, l[1], 0.04, 0.44, 0.4, p.rot, POLE, null, true); }
+      box(g, bx[0], by - 0.03, bx[1], 0.5, 0.33, 0.34, p.rot, [0.2, 0.42, 0.62], [0.93, 0.93, 0.9]); shade.push([p.x, p.z, 1.15]); nObj++; };
     const extinguisher = (p) => { const g = G(p.x, p.z); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.5, 6, RED, lite(RED, 1.1), 0.08); cyl(g, p.x, p.y + 0.48, p.z, 0.04, 0.1, 5, TYRE, TYRE, 0.03); nObj++; };
     const cabin = (p, col) => { const g = G(p.x, p.z), y = lowY(p, 0.7) - 0.02;   // a portable cabin: one light colour, a white roof
       box(g, p.x, y, p.z, 1.15, 2.2, 1.15, p.rot, col, lite(col, 1.08), true); box(g, p.x, y + 2.2, p.z, 1.25, 0.1, 1.25, p.rot, WHITE, null, true); nObj++; };
@@ -229,6 +235,7 @@
       vehicles(Math.min(sMax, s1 + 12), B ? 3 : 2, -sd, 5.5, 0);
       for (const side of [-1, 1]) for (let k = 0; k < 3; k++) trafficCone(pt(Math.min(sMax, s1 + 8 + k * 2.4), side, 0.35));
     }
+    mine.push(...shade);
     ctx.out.ujarrasDan = dan.last = { moznost: M, obj: nObj, staff: nStaff, fans: nFan, zapore: nClosed, luci: nLight, postaje: nPost };   // (read by the tools)
   };
   dan.moznost = 'C';

@@ -29,6 +29,7 @@ function buildWorld(C, id, opts) {
   run('js/data/drzave.js'); // the countries' road look, read by js/world-cesta.js as it loads
   run('js/world.js', '\n;globalThis.World = World;');
   if (opts && opts.pred) opts.pred(ctx);
+  ctx.Tramvaj = require(path.join(ROOT, 'js/tramvaj.js'));   // (the trams' shape and routes, js/world-zurich.js)
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
   for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
