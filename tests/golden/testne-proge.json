@@ -164,6 +164,8 @@
   "assets/maps/fly-rio.webp": "67a6d7f66fe93d69",
   "assets/maps/fly-riviera.webm": "aa90ea3072cbd37a",
   "assets/maps/fly-riviera.webp": "e0c5b7003b19bc54",
+  "assets/maps/fly-sogeri.webm": "f563aa57b8e44e61",
+  "assets/maps/fly-sogeri.webp": "a51d917f8d318dd2",
   "assets/maps/fly-suzuka.webm": "53152655a29165c9",
   "assets/maps/fly-suzuka.webp": "f9ee19d0f674a9d4",
   "assets/maps/fly-vrsic.webm": "020cc27059b92999",
@@ -226,6 +228,8 @@
   "assets/maps/isle-riviera.webp": "2544c3715604880f",
   "assets/maps/isle-sani-rain.webp": "de5594c439553189",
   "assets/maps/isle-sani.webp": "ec1de5abe3e808aa",
+  "assets/maps/isle-sogeri-rain.webp": "2f0dd977f266130c",
+  "assets/maps/isle-sogeri.webp": "e9d1d161311221c5",
   "assets/maps/isle-suzuka-rain.webp": "e6d29674a49bc012",
   "assets/maps/isle-suzuka.webp": "91f1dba8fad5759c",
   "assets/maps/isle-toronto-rain.webp": "df9442df7f6a4fe0",
@@ -282,6 +286,8 @@
   "assets/maps/top-riviera.webp": "f486a80b66c7b26d",
   "assets/maps/top-sani-rain.webp": "85d7a004911227d9",
   "assets/maps/top-sani.webp": "9f1651dcc1f3eadb",
+  "assets/maps/top-sogeri-rain.webp": "4095a1182c50c635",
+  "assets/maps/top-sogeri.webp": "c7983aacc4e71fb7",
   "assets/maps/top-suzuka-rain.webp": "8da327a5a11238c7",
   "assets/maps/top-suzuka.webp": "47938fa09f2cb8d4",
   "assets/maps/top-toronto-rain.webp": "3b7e36990851fb4c",
@@ -334,6 +340,8 @@
   "assets/maps/wide-riviera.webp": "2e14b593a5e83a17",
   "assets/maps/wide-sani-rain.webp": "6b30d56f3cacae1b",
   "assets/maps/wide-sani.webp": "26169a429890b4aa",
+  "assets/maps/wide-sogeri-rain.webp": "cc3e7b05de83bdda",
+  "assets/maps/wide-sogeri.webp": "0b21ab3643afc189",
   "assets/maps/wide-suzuka-rain.webp": "368d00b95d1dead8",
   "assets/maps/wide-suzuka.webp": "ca555c4471f57ca7",
   "assets/maps/wide-toronto-rain.webp": "f98637b6e8a9578f",
@@ -1043,6 +1051,11 @@
   {
    "datum": "2026-12-30",
    "proga": "rio",
+   "razlog": "uporabnik 30. 12. 2026: klik A »Da, dodaj preleta za Rio in Sogeri«"
+  },
+  {
+   "datum": "2026-12-30",
+   "proga": "sogeri",
    "razlog": "uporabnik 30. 12. 2026: klik A »Da, dodaj preleta za Rio in Sogeri«"
   }
  ]
