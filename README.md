@@ -247,7 +247,7 @@ Igra ne potrebuje namestitve ali prevajanja: `index.html` naloži datoteke po vr
 | `js/menu-car.js` | igralčev avto v 3D z vetrom na izbiri proge v novem meniju (svoje platno čez prostor z avtom, model iz igre: `Render.garageCar`) |
 | `js/menu-vreme.js` | vreme čez cel zaslon izbire proge v novem meniju (dež in metež čez zaslon, mokra in zasnežena slika, tla z odsevom avta, kaplje in sneg na gumbih, tabli in avtu) |
 | `js/routes.js`, `js/geo.js` | poti prog nad zemljevidom in prelet (ustvari jih `maketa-menija/orodja/routes.py`), podatki o Zemlji |
-| `assets/` | slike in posnetki menija: `tracks/` makete prog, `maps/` zemljevidi od zgoraj, preleti, videi zavojev (`corner-<id>`) in helikopterski posnetki, `geo/` Zemlja, `music/` glasba, `menu/` slike načinov, `cars/img/` avti |
+| `assets/` | slike in posnetki menija: `tracks/` makete prog, `maps/` zemljevidi od zgoraj, preleti, videi zavojev (`corner-<id>`), `geo/` Zemlja, `menu/` slike načinov, `cars/img/` avti |
 | `fonts/`, `css/fonts.css` | pisava Roboto (Apache 2.0) za meni in prikaz zgoraj levo med dirko |
 | `maketa-menija/` | samostojna maketa menija (HTML) in orodja za izris slik (`orodja/`, glej `maketa-menija/README.md`) |
 | `manifest.webmanifest`, `icons/` | opis aplikacije (ime, ikone, celoten zaslon) za namestitev na telefon; ikone (Zemlja s cesto okoli, O-28-1; 32 in 192 px zavihek, 180 px iPhone, 512 px in maskirna 512 px Android) nariše `node tools/icons.mjs` |
