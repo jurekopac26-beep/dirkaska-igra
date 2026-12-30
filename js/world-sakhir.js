@@ -119,8 +119,11 @@
   // the wind and grains near the camera (world-space noise: no texture, no extra draw)
   // (uSkMok: how wet the ground is, 0..1 (race.water, World.ext.sakhir below); skMok: sand in that wet: darker and browner, unevenly, as it soaks and drains)
   const SK_MOK = { value: 0 };
+  // (uSkNoc: the night, 0 till dusk .. 1: the grains and pebbles, about a pixel wide from the camera behind the car, fainter then: the masts light them evenly
+  // from all sides, and in that light they shimmered as the car drove)
+  const SK_NOC = { value: 0 }, skNoc = (brez = 0) => sstep(0.5, 0.9, typeof Render !== 'undefined' && Render.show ? Render.show.todK : brez);
   const SK_GLSL = [
-    'varying vec2 vSkW; varying float vSkD; uniform vec3 uSkAvg; uniform float uSkMok;',
+    'varying vec2 vSkW; varying float vSkD; uniform vec3 uSkAvg; uniform float uSkMok, uSkNoc;',
     'float skHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
     'float skNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(skHash(i), skHash(i + vec2(1.0, 0.0)), u.x), mix(skHash(i + vec2(0.0, 1.0)), skHash(i + vec2(1.0, 1.0)), u.x), u.y); }',
     'vec3 skMok(vec3 c) { return uSkMok <= 0.0 ? c : c * mix(vec3(1.0), vec3(0.76, 0.71, 0.63) * (0.88 + 0.24 * skNoise(vSkW * 0.12 + 47.0)), uSkMok); }'].join('\n');
@@ -139,7 +142,7 @@
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22]; skAvg = avg;
     m.userData.grassLook = true;
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSkAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uSkMok = SK_MOK;
+      sh.uniforms.uSkAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;');
       // (skVz: how much of the drawn relief, js/vzmetenje.js's sand waves (its uVzK, on the same place's own light and shade), shows here: next to none on the lawns and the car parks, which are
@@ -149,7 +152,7 @@
           vec3 base = vColor * uSkAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float utr = 1.0 - smoothstep(1.11, 1.17, vColor.b / max(vColor.r, 0.01));   // (the packed sand between the road and the barriers: LK.verge gives it less blue, SK_UTR, taken back here)
           base.b /= mix(1.0, ${SK_UTR.toFixed(2)}, utr);
-          float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(60.0, 150.0, vSkD);
+          float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), zr = 1.0 - 0.75 * uSkNoc, near = (1.0 - smoothstep(60.0, 150.0, vSkD)) * mix(1.0, zr, 0.5);
           float n1 = skNoise(vSkW * 0.03) * 0.6 + skNoise(vSkW * 0.09 + 11.3) * 0.4, n2 = skNoise(vSkW * 0.6 + 3.7) * 0.6 + skNoise(vSkW * 1.9 + 9.1) * 0.4;
           float par = smoothstep(0.3, 0.7, smoothstep(0.8, 0.93, base.b / max(base.r, 0.01)) + (n2 - 0.5) * 0.7 + (skNoise(vSkW * 0.22 + 63.0) - 0.5) * 0.5) * step(0.78, base.b / max(base.r, 0.01)) * (1.0 - gz);   // (the car parks: a grey of their own among the sands)
           float gg = smoothstep(0.2, 0.8, gz + (n2 - 0.5) * 0.4);   // (a lawn ends on the sand along a ragged line, not in a wide smear of the two colours)
@@ -163,17 +166,28 @@
           gc *= 1.0 - 0.2 * gg * smoothstep(0.5, 0.75, skNoise(vSkW * 0.13 + 87.0)) * (1.0 - suh);   // (straw where the sprinklers do not reach)
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
-          float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), near3 = 1.0 - smoothstep(10.0, 32.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
+          float near2 = (1.0 - smoothstep(25.0, 80.0, vSkD)) * zr, near3 = (1.0 - smoothstep(10.0, 32.0, vSkD)) * zr, pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
           vec2 wp = vSkW + (vec2(skNoise(vSkW * 0.9 + 5.0), skNoise(vSkW * 0.9 + 31.0)) - 0.5) * 1.6;   // (the patches' edges ragged)
           float gv = smoothstep(0.5, 0.8, skNoise(wp * 0.16 + 41.0) * 0.6 + skNoise(wp * 0.55 + 7.7) * 0.4), dr = smoothstep(0.55, 0.85, skNoise(wp * 0.11 + 73.0) * 0.7 + skNoise(wp * 0.42 + 23.0) * 0.3) * (1.0 - gv);   // (gravel lying in the sand, paler drifts: soft edges, a few metres across)
           float fg = skNoise(vSkW * 9.3 + 3.1) * near2 * 0.5 + skNoise(vSkW * 21.0 + 13.0) * near3 * 0.5, st = smoothstep(0.7, 0.9, skNoise(vSkW * 7.3 + 29.0)) * near2 * (0.25 + gv) * (1.0 - utr);   // (the grain; single darker pebbles, more in the gravel)
-          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + (rip - 0.5) * 0.08) * near) * (1.0 + pel * 0.05 * near2) * mix(1.0, tl, 0.16);
+          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + (rip - 0.5) * 0.08) * near) * (1.0 + pel * 0.05 * near2) * mix(1.0, tl, 0.16 * zr);
           float gvd = 1.0 - smoothstep(110.0, 260.0, vSkD);
           sc *= mix(vec3(1.0), vec3(0.87, 0.85, 0.84), gv * gvd) * (1.0 + dr * 0.06 * gvd) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.3) * (1.0 - st * 0.22);
           // the packed sand by the road (bonded against the wind): one even tone, a shade darker, a crust worn through in small spots to the loose, paler sand
           if (utr > 0.0) {
             float kr = smoothstep(0.6, 0.72, skNoise(wp * 0.8 + 57.0) * 0.55 + skNoise(vSkW * 3.1 + 7.0) * 0.45) * near;
             sc = mix(sc, diffuse * base * vec3(0.905, 0.895, 0.885) * (0.95 + 0.1 * n1) * (1.0 + (n2 - 0.5) * 0.07 * near) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.42) * (1.0 + 0.09 * kr), utr);
+            // (the binder sprayed over it holds the grains in heavier, darker clumps; between them, along the wind, the loose sand lies bare and pale)
+            float ve = skNoise(vec2(dot(wp, vec2(0.83, 0.55)) * 0.34, dot(wp, vec2(-0.55, 0.83)) * 0.09) + 19.0) * 0.55 + skNoise(wp * 0.7 + 83.0) * 0.25 + skNoise(vSkW * 2.6 + 33.0) * 0.2, da = 1.0 - smoothstep(70.0, 190.0, vSkD);
+            sc *= mix(vec3(1.0), mix(vec3(0.88, 0.868, 0.855), vec3(1.06, 1.055, 1.04), smoothstep(0.3, 0.68, ve)), utr * da * (1.0 - 0.6 * uSkMok));
+          }
+          // the shallow washes of the gravel plain: where the rare rain runs off, ribbons of fine pale sand a few metres wide winding through it, gravel left along their banks
+          float su = (1.0 - gg) * (1.0 - par) * (1.0 - utr) * (1.0 - smoothstep(160.0, 380.0, vSkD));
+          if (su > 0.0) {
+            vec2 sp = vSkW * 0.016 + (vec2(skNoise(vSkW * 0.035 + 5.0), skNoise(vSkW * 0.035 + 61.0)) - 0.5) * 0.9;
+            float gr = abs(skNoise(sp + 307.0) - 0.5) + (n2 - 0.5) * 0.035, st2 = smoothstep(0.35, 0.6, skNoise(vSkW * 0.011 + 401.0)) * su;
+            float dno = 1.0 - smoothstep(0.03, 0.045, gr), breg = smoothstep(0.03, 0.05, gr) * (1.0 - smoothstep(0.06, 0.12, gr));
+            sc *= mix(vec3(1.0), vec3(1.1, 1.085, 1.05), dno * st2) * mix(vec3(1.0), vec3(0.87, 0.86, 0.85), breg * st2 * (0.6 + 0.8 * n2));
           }
           // the stones of the limestone plain: single flat ones 5-22 cm across, each in its own cell of the ground, close together in the gravelly patches, lit from the sun's side
           float kam = (1.0 - gg) * (1.0 - par) * (1.0 - utr) * (1.0 - smoothstep(38.0, 75.0, vSkD));
@@ -263,7 +277,7 @@
   // the strip's left and right edge a vertex lies, m (an edge that runs inside another strip or a side road counts as far in: no sand there)
   function skNanos(m) {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSkMok = SK_MOK;
+      sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRob; attribute vec3 skTl; varying vec2 vSkW; varying float vSkD; varying vec2 vSkR; varying vec3 vSkT;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkR = skRob; vSkT = skTl;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkR; varying vec3 vSkT;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -382,7 +396,7 @@
     for (const o of naj) { const A = o.geometry.attributes.skPas.array, I = o.userData.skI; for (let v = 0; v < I.length; v++) A[v * 4 + 3] = rob[I[v] & 1][I[v] >> 1] - A[v * 4 + 3]; delete o.userData.skI; }
     for (const m of mats) {
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skPas; varying vec2 vSkW; varying float vSkD; varying vec4 vSkP;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkP = skPas;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkP;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -411,7 +425,7 @@
         o.geometry.setAttribute('skRb', new THREE.BufferAttribute(A, 2));
       }
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRb; varying vec2 vSkRb; varying vec2 vSkW; varying float vSkD;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkRb = skRb;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkRb;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -460,7 +474,7 @@
     const patch = (m, key, decl, code, vtx = '') => {
       if (!ima(m)) return;
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;' + (vtx ? 'attribute float skRob1; varying float vSkO;' : ''))
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;' + vtx);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
@@ -893,7 +907,7 @@
     st.tops = []; skMasts(o, st);
     // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): 126 masts
     // all round light the whole circuit evenly, a white band along the road and its run-offs (band), no separate spots; the rest: def.look.night
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], get k() { return 1.05 - 0.85 * sstep(0.5, 0.9, typeof Render !== 'undefined' && Render.show ? Render.show.todK : 1); } }; }   // (k: the band's strength, read again at every change of the time of day: at dusk full, the lit track standing out of the twilight; at night, when the sky's and the ground's light (def.look.night) carries it, faint, so that the sand does not burn out)
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], get k() { return 1.05 - 0.85 * skNoc(1); } }; }   // (k: the band's strength, read again at every change of the time of day: at dusk full, the lit track standing out of the twilight; at night, when the sky's and the ground's light (def.look.night) carries it, faint, so that the sand does not burn out)
     delete st.tops;
     skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
@@ -989,7 +1003,7 @@
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race); }; }
     // how wet the sand is (SK_MOK): the water on the road, with the rain and for a while after it
-    if (out) { const e0 = out.dyn.ext; SK_MOK.value = 0; out.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); SK_MOK.value = race ? clamp(+(race.water != null ? race.water : race.rain) || 0, 0, 1) : 0; }; }
+    if (out) { const e0 = out.dyn.ext; SK_MOK.value = SK_NOC.value = 0; out.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); SK_NOC.value = race ? skNoc() : 0; SK_MOK.value = race ? clamp(+(race.water != null ? race.water : race.rain) || 0, 0, 1) : 0; }; }
     if (out) { skIzletne(out, tex); skSledi(out, tex); skOgraje(out); }
     // Bahrain at 26° N, by the sea: no snow and no autumn leaves. As built in every season, in winter the rain (js/render.js: snowy()), as js/world-lombok.js; without it the
     // season's colours for grass and leaves fell on the sand: orange in autumn, pink and yellow in winter, and the worn edge of the road was lost in them
@@ -1023,7 +1037,7 @@
   // hundred vertices a piece — joined where it pays; and the still scenery and the barriers throw their shadows from copies in small
   // cells (SK_SEN m) drawn into the shadow map alone (o.shadowLo, as NIZKA's plants): the sun's box is 160 m wide, their own cells 512 m
   function skManjKlicev(o) {
-    const SK_C = 250, SK_KL = 3000, SK_SEN = 160;
+    const SK_C = 450, SK_KL = 3000, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.06, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
     const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
     const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
@@ -1035,43 +1049,87 @@
       if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index.array; for (let k = 0; k < J.length; k++) I.push(J[k] + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
       g.computeBoundingSphere();
       const n = new THREE.Mesh(g, a.material); n.name = a.name; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; Object.assign(n.userData, a.userData); n.matrixAutoUpdate = false; root.add(n);
-      for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++;
+      for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++; return n;
     };
-    const S = new Map();
-    for (const m of L0) {
-      if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
-      if (nv > 9000 || m.name === 'roadwear' || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name !== 'ao') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
-      m.geometry.computeBoundingSphere();
-      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, !!m.geometry.index, Object.keys(A).map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
-      let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
-    }
     // joined two by two, the best gain first, while the draws spared outweigh the vertices drawn for nothing: a piece is in view about as often as
-    // its radius and SK_C m more are long, a draw is worth SK_KL vertices (the limits' own ratio: 900 thousand to 300)
-    for (const L of S.values()) {
-      const K = L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() }));
-      const cena = (n, r) => (SK_KL + n) * (r + SK_C), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
+    // its radius and c0 m more are long, a draw is worth SK_KL vertices (the limits' own ratio: 900 thousand to 300)
+    const pari = (K, c0, naj, kl) => {   // (K: { L: its pieces, n: vertices, s: the ball round it }; naj: the widest ball's radius; kl: a draw's worth)
+      const cena = (n, r) => ((kl || SK_KL) + n) * (r + c0), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return R > (naj || 1e9) ? 0 : cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
       for (;;) {
         let g = 0, A = -1, B = -1; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const q = zveza(K[i], K[j]); if (q > g) { g = q; A = i; B = j; } }
-        if (A < 0) break; const a = K[A], b = K[B], d = a.s.center.distanceTo(b.s.center), R = (d + a.s.radius + b.s.radius) / 2;
+        if (A < 0) return K; const a = K[A], b = K[B], d = a.s.center.distanceTo(b.s.center), R = (d + a.s.radius + b.s.radius) / 2;
         if (R > a.s.radius && R > b.s.radius) { a.s.center.lerp(b.s.center, (R - a.s.radius) / d); a.s.radius = R; } else if (b.s.radius > a.s.radius) a.s.copy(b.s);
         a.L.push(...b.L); a.n += b.n; K.splice(B, 1);
       }
-      for (const k of K) if (k.L.length > 1) skupaj(k.L);
-    }
+    };
     const C = new Map(), lo = o.shadowLo || (o.shadowLo = []);
     for (const m of L0) {
       if (!mir(m) || !m.castShadow || m.name === 'people' || m.name === 'standSteps' || !m.matrix.equals(enota) || m.material.transparent || m.material.alphaTest > 0 || m.material.shadowSide != null) continue;
       const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3;
       for (let q = 0; q < n; q += 3) {
         const a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, k = m.material.side + ',' + Math.floor((P[a] + P[b] + P[c]) / 3 / SK_SEN) + ',' + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / SK_SEN);
+        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], n2 = (uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2;
+        if (n2 < SK_TAN * SK_TAN * Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (vx - ux) ** 2 + (vy - uy) ** 2 + (vz - uz) ** 2)) continue;   // (thinner than the shadow map's own dot: only a flicker in it)
         let L = C.get(k); if (!L) C.set(k, L = []); L.push(P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]);
       }
       m.castShadow = false;
     }
-    const sm = {};
-    for (const [k, L] of C) {
-      const side = +k.split(',')[0], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); g.computeBoundingSphere();
+    // (the cells of a side joined as the meshes below, where it pays within the sun's box: SK_BOX, half its width)
+    const sm = {}, Q = new Map();
+    for (const [k, L] of C) { const side = +k.split(',')[0], b = new THREE.Box3().setFromArray(L); let K = Q.get(side); if (!K) Q.set(side, K = []); K.push({ L: [L], n: L.length / 3, s: b.getBoundingSphere(new THREE.Sphere()) }); }
+    for (const [side, K] of Q) for (const e of pari(K, SK_BOX, 0, 14000)) {
+      const F = new Float32Array(e.n * 3); let q = 0; for (const L of e.L) { F.set(L, q); q += L.length; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(F, 3)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); lo.push([m, { visible: true, userData: { vb: [g.boundingBox], vbw: [g.boundingBox] } }]); st.senc++;   // (vb: only where its box is in the sun's: Render's boxesIn)
+    }
+    // (after the shadows: the barriers and the still scenery throw none of their own any more, so they are joined too)
+    const S = new Map();
+    for (const m of L0) {
+      if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
+      if (nv > 9000 || m.name === 'roadwear' || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name && m.name !== 'ao') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
+      m.geometry.computeBoundingSphere();
+      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, !!m.geometry.index, Object.keys(A).map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
+      let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
+    }
+    for (const L of S.values()) for (const k of pari(L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_C)) if (k.L.length > 1) skupaj(k.L);
+    // the service ways, one mesh of all the circuit's (33 thousand vertices drawn from anywhere): an index for each cell of SK_POT m, the same vertices
+    const W = L0.find(m => m.name === 'sakhir ways' && m.parent && m.geometry.index);
+    if (W) {
+      const P = W.geometry.attributes.position.array, I = W.geometry.index.array, K = new Map(); for (let q = 0; q < I.length; q += 3) { const k = Math.round((P[I[q] * 3] - SK_PX) / SK_POT) + ',' + Math.round((P[I[q] * 3 + 2] - SK_PZ) / SK_POT); let L = K.get(k); if (!L) K.set(k, L = []); L.push(I[q], I[q + 1], I[q + 2]); }
+      for (const L of K.values()) {
+        const g = new THREE.BufferGeometry(); for (const k in W.geometry.attributes) g.setAttribute(k, W.geometry.attributes[k]); g.setIndex(W.geometry.index.array instanceof Uint32Array ? new THREE.Uint32BufferAttribute(L, 1) : new THREE.Uint16BufferAttribute(L, 1));
+        const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of L) b.expandByPoint(v.fromArray(P, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+        const n = new THREE.Mesh(g, W.material); n.name = W.name; n.receiveShadow = W.receiveShadow; n.renderOrder = W.renderOrder; Object.assign(n.userData, W.userData); n.matrixAutoUpdate = false; root.add(n);
+      }
+      W.parent.remove(W);
+    }
+    // the patches of grit and blown sand beside the road (js/world-chase-bt37.js, -bt62.js: 'rob', some two hundred vertices in a cell of 64 m), a
+    // draw each: joined to SK_ROB m, drawn as there only while nearer than 140 m
+    const Z = []; for (const g of root.children) if (g.type === 'Group' && !g.name && g.children.length && g.children.every(m => m.isMesh && m.name === 'rob' && !m.castShadow && !m.geometry.index)) { g.updateMatrix(); if (g.matrix.equals(enota)) Z.push(...g.children.filter(m => m.material === g.children[0].material)); }
+    for (const mat of new Set(Z.map(m => m.material))) for (const k of pari(Z.filter(m => m.material === mat && m.matrix.equals(enota)).map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), 250, SK_ROB)) if (k.L.length > 1) {
+      const n = skupaj(k.L), geo = n.geometry, c = geo.boundingSphere.center.clone(), f2 = (140 + geo.boundingSphere.radius) ** 2; n.onBeforeRender = (r, sc, cam) => { geo.setDrawRange(0, cam.position.distanceToSquared(c) > f2 ? 0 : Infinity); };
+    }
+    // the plants and stones: many cells hold one or two of a kind; those of the same shape, material and shadow joined the same way
+    const R = new Map(), dvoj = new Set([].concat(...lo)), cull = o.cull || [], m4 = new THREE.Matrix4();
+    for (const m of root.children) {
+      const u = m.userData, g = m.geometry; if (!m.isInstancedMesh || m.name || !u.vb || dvoj.has(m) || m.children.length || m.matrixAutoUpdate || !m.visible || m.layers.mask !== 1 || m.material.transparent || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || cull.filter(c => c.m === m).length !== 1 || !g.boundingSphere || Object.values(g.attributes).some(a => a.isInstancedBufferAttribute)) continue;
+      const k = [m.material.uuid, m.customDepthMaterial ? m.customDepthMaterial.uuid : '', m.castShadow, m.receiveShadow, m.renderOrder, !!m.instanceColor, !!m.instanceColor && !!m.instanceColor.noSeason, !!g.index].join(); let L = R.get(g.attributes.position); if (!L) R.set(g.attributes.position, L = []);
+      let e = L.find(q => q.k === k && q.u.tb === u.tb && q.u.th === u.th); if (!e) L.push(e = { k, u, M: [] }); e.M.push(m);
+    }
+    for (const e of [].concat(...R.values())) for (const q of pari(e.M.map(m => ({ L: [m], n: m.count * (m.geometry.index || m.geometry.attributes.position).count, s: m.geometry.boundingSphere.clone().applyMatrix4(m.matrix) })), SK_BOX)) {
+      if (q.L.length < 2) continue;
+      const a = q.L[0], g = new THREE.BufferGeometry(); for (const k in a.geometry.attributes) g.setAttribute(k, a.geometry.attributes[k]); if (a.geometry.index) g.setIndex(a.geometry.index); Object.assign(g.userData, a.geometry.userData);
+      const c = q.s.center, n = new THREE.InstancedMesh(g, a.material, q.L.reduce((v, m) => v + m.count, 0)), C = a.instanceColor && new Float32Array(n.count * 3), vb = [];
+      n.position.set(c.x, 0, c.z); n.updateMatrix(); const nazaj = n.matrix.clone().invert(); let i = 0;
+      for (const m of q.L) {
+        const T = nazaj.clone().multiply(m.matrix); if (C) C.set(m.instanceColor.array.subarray(0, m.count * 3), i * 3);
+        for (let j = 0; j < m.count; j++) n.setMatrixAt(i++, m4.fromArray(m.instanceMatrix.array, j * 16).premultiply(T)); vb.push(...m.userData.vb.map(b => b.clone().applyMatrix4(T)));
+      }
+      if (C) { n.instanceColor = new THREE.InstancedBufferAttribute(C, 3); if (a.instanceColor.noSeason) n.instanceColor.noSeason = true; }
+      g.boundingSphere = q.s.clone().applyMatrix4(nazaj); Object.assign(n.userData, a.userData, { vb }); delete n.userData.vbw; delete n.userData.ov;
+      n.castShadow = a.castShadow; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; n.frustumCulled = a.frustumCulled; n.customDepthMaterial = a.customDepthMaterial; n.matrixAutoUpdate = false; root.add(n);
+      cull[cull.findIndex(v => v.m === a)] = { m: n, x: c.x, z: c.z, r: q.s.radius };
+      for (const m of q.L) { root.remove(m); m.dispose(); const j = cull.findIndex(v => v.m === m); if (j >= 0) cull.splice(j, 1); } st.rastlin = (st.rastlin || 0) + q.L.length;
     }
     if (o.st) o.st.manjKlicev = st;
     return st;
