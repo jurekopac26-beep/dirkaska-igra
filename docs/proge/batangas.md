@@ -158,5 +158,18 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Poraba* (VISOKA, suho, 3.500–3.575 m, najslabša od treh zaporednih sličic; druge dve pod 720 tisoč in 271 klici): vožnja brez drugih avtov v pogledu prej do 1.195 tisoč oglišč in 301 klic, zdaj 1.026 in 272; vseh 22 avtov na štartu prej 1.252 in 400, zdaj 1.082 in 364.
   - *Nad mejo* ostane vsaka tretja sličica, ker prizor za zaslon nariše tudi ekipe (150 tisoč oglišč, 14 klicev). To je v skupnem `js/render.js` in ga ureja #2468: z njim izmerjeno 875 tisoč in 258 klicev, ob polnem štartu 931 in 350.
   - *Slike pred/po:* veja `slike/batangas-k1349-3012`.
+- **Posodobitev 30. 12. 2026 (krog 11 videza, K1365):** samo senčila in mreži grmov ter kolesnic v `js/world-batangas.js`; trasa, višine, širina, ograje, trki in vožnja so enaki.
+  - **Dež na tleh:** gola zemlja in izletne cone so v dežju temno rjava glina z rjavimi lužami, ne več suhe in svetle; trava je temnejša in manj slamnata. Moč je vzeta iz barve mokrega asfalta (`btWetOf`).
+  - **Grmi do 3,9 m:** rob je raztrgan v liste in vrzeli, listje je bolj zeleno; prej so bili gladke krogle. Krošnje mangov ostajajo okrogle (izbira uporabnika).
+  - **Trava:** šopi kogona v zaplatah namesto enakomerne preproge.
+  - **Rob servisnih poti:** mehek, s pohojeno zemljo in drobirjem, prej nazobčan; mokra pot je blatno rjava, ne črna.
+  - **Zidovi in hiše:** šibkejše proge pod vrhom; moker omet je temnejši in toplejši, prej je bil v dežju meta zelen.
+  - *Viri:* tla okoli Rosaria so večinoma glinasta ilovica na tufu Taala, kogon je prevladujoča trava in kokos prevladujoče drevo na bližnji gori Makulot (samo primerjava). Odtenki, velikost luž in šopov so **ocena**; fotografij kraja ni bilo mogoče odpreti.
+  - *Izris* (isti stroj, prej → potem). VISOKA, suho, boksi 3.500–3.575 m, najslabša od treh zaporednih sličic: 1.029 → 1.024 tisoč oglišč, 278 klicev; štart brez nasprotnikov 1.020 → 1.015 in 270; štart z 21 nasprotniki 605 → 600 in 231. NIZKA (`perf.test.mjs`): 662 tisoč (največ 745), 208 klicev (največ 272), enako. Nad 900 tisoč v boksih ostane do #2468.
+  - *Še odprto:* grmi nad 4 m so še gladki, siva ploščad pri 400 m in rjav klin na koncu robnika pri 2.800 m.
+  - *Slike pred/po:* veja `slike/batangas-videz11-k1365-3012`. *Golden:* potreben za `batangas` (grmi, kolesnice).
+- **Pregled kroga 11 (30. 12. 2026, K1373):** popravljeno je samo senčilo grmov.
+  - *Napaka:* rob grma se je računal glede na izhodišče sveta namesto na kamero (three.js r128 v `MeshLambertMaterial` brez `envMap` ne nastavi `cameraPosition`), zato so bili grmi narezani s strani in ob progi razpadli v drobce. Zdaj se računa iz `viewMatrix`: raztrgan je samo obris, grm je cel.
+  - *Izris, VISOKA, suho, boksi 3.500–3.575 m, največ:* `main` 2.412 tisoč oglišč in 347 klicev, krog 10 1.035 in 280, krog 11 1.031 in 280, popravek skupaj z `main` (#2468) 969 in 250. Nad 900 tisoč je samo vsaka tretja sličica, v kateri se riše še velik zaslon (292 tisoč); navadna ima do 719 tisoč.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
