@@ -149,7 +149,7 @@
     if (LK.kanjon) { const C = P0.length / 3, E = new Float32Array(C);   // (krRb: 1 where the ground's own tiles end, 0 from 900 m from the road on: krPob's 'dalec' takes the tiles' fog there)
       for (let v = 0; v < C; v++) if (F.rim[v] > 0) E[v] = sstep(800, 420, krRoadY(P0[v * 3], P0[v * 3 + 2])[1]);
       const A = g.attributes.color; if (A) { for (let v = 0; v < C; v++) { if (!E[v]) continue; const a = A.getX(v), b = A.getY(v), c = A.getZ(v), k = lerp(1, Math.min(1, 0.27 / Math.max(a, b, c)), E[v]), t = 0.5 * E[v] * (1 - k), m = b * k; A.setXYZ(v, lerp(a * k, m * 0.8, t), m, lerp(c * k, m * 0.66, t)); } A.needsUpdate = true; }   // (round 12: the bare rock down there no lighter than the green slopes by it: a pale fan under the edge at 2200 m)
-      if (krNiz()) for (let v = 0; v < C; v++) E[v] *= 0.4;   // (and on NIZKA, without the mist's sheets over it, less of the fog)
+      if (krNiz()) for (let v = 0; v < C; v++) E[v] *= 0.8;   // (and on NIZKA, without the mist's sheets over it, less of the fog)
       g.setAttribute('krRb', new THREE.BufferAttribute(E, 1)); }
     g.attributes.position.array.set(P0); g.setIndex(I); g.computeVertexNormals();
     F.near = (cam) => { const p = g.attributes.position.array, o = cam.position, R = cam.far - 70;
