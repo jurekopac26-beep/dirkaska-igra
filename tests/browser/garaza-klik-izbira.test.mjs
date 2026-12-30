@@ -12,6 +12,8 @@
 //  5. A name chosen in the open menu shows on the car where the part is, for a moment, and the outline goes off, so that the change can be
 //     seen; with the menu shut the outline of the chosen part stays.
 //  6. A tile's picture the garage has begun ahead, while nothing happens: once its part is open it comes first, not after all the others.
+//  7. A touch stops the pictures begun ahead: the one begun is finished, the next waits until the garage has been at rest again; so it does
+//     while any other work in steps is waiting.
 // (Which part a finger on the car opens: garaza-klik.)
 //   node tests/browser/garaza-klik-izbira.test.mjs
 // @run 200 s
@@ -100,6 +102,15 @@ async function open(q, store) {
       P.pic('ogledala', 0, () => o.push('ahead'), 3); const early = o.length; for (const k of [0, 1, 2]) P.pic('ogledala', k, () => o.push(k));
       while (o.length < 4 && performance.now() - at < 60000) await new Promise(r => setTimeout(r, 20)); __garage.hold = true; return { early, o }; });
     T.check('a picture begun ahead comes first once its part is open', !r.early && J(r.o) === '["ahead",0,1,2]', J(r)); }
+  // 7. A touch while they are made (the page's clock and the garage's rest given by the test: nothing depends on the machine).
+  { const r = await page.evaluate(() => { const { P, M } = GarageKlik, G = Garage3D, pic = P.pic, now = performance.now, was = ['calm', 'idle'].map(k => [k, Object.getOwnPropertyDescriptor(G, k)]);
+      let t = now.call(performance) + 1e5, idle = true, n = 0, end = null; const run = (ms) => { for (const to = t + ms; t < to; t += 50) M.step(); return n; }, done = () => { const f = end; end = null; if (f) f(); };
+      GarageKlik.back(); P.pic = (el, k, cb) => { n++; end = cb; }; performance.now = () => t; Object.defineProperty(G, 'calm', { configurable: true, get: () => true }); Object.defineProperty(G, 'idle', { configurable: true, get: () => idle });
+      try { const o = {}; run(4000); o.begun = n; done(); run(500); o.next = n;   // (at rest: one after another)
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); run(300); done(); o.touched = run(1000); o.again = run(1500);
+        done(); idle = false; o.work = run(3000); idle = true; o.short = run(1000); o.rest = run(1500); return o;
+      } finally { P.pic = pic; performance.now = now; for (const [k, d] of was) Object.defineProperty(G, k, d); } });
+    T.check('a touch stops the pictures begun ahead until the garage is at rest again, and so does other work', J(r) === J({ begun: 1, next: 2, touched: 2, again: 3, work: 3, short: 3, rest: 4 }), J(r)); }
   T.check('no error on the page', !errors.length, J(errors).slice(0, 600)); await ctx.close(); }
 
 // 4. The service of a career's car.
