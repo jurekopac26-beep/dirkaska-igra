@@ -543,3 +543,27 @@ Ograje so ostale enake: OpenStreetMap na vrhnjem delu (38,835–38,86° S, 105,0
 - Prostih fotografij tudi v tem krogu nismo mogli odpreti (omrežje jih zavrne), zato so odtenki ocena.
 - Snežišča so na drugih mestih kot prej, ker so drugače usmerjena.
 - Iz dvanajstega kroga: bloki brez trka, svetel mnogokotnik pri 5630 m, vzorec valov na zbiralniku pri 200 m, poševne lise na bankini (skupni relief, izven datotek proge).
+
+## Štirinajsti krog videza: trije pasovi vzpona in več snega pri vrhu (30. 12. 2026, veja `proge/pikes-videz14-k1463-3012`)
+
+Izhodišče je trinajsti krog po neodvisnem pregledu; ta je bil na slikah komaj viden. Spremenjena je samo `js/world-pikes.js` (barva tal in sneg); os, širina, višine, drevesa, ograje, trki in vožnja so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| gozdna tla (600–2700 m), obe cesti | sivo zelena, povsod enaka | rjast iglični opad z zelenimi blazinami mahu in vednozelenega gornika | splošno znana podrast montanskega gozda; odtenek in delež sta ocena |
+| nad gozdno mejo (okoli 3300 m) | siv grušč s posameznimi šopi | sklenjena zlato zelena alpska trata, ki jo prekinja kamenje; proti 320 m višine v igri se redči | splošno znan pas alpske tundre; meja in odtenek sta ocena |
+| vrhnji del (4500 m in više) | siv, rahlo vijoličast | rožnat granit in grus | granit Pikes Peak (USGS); odtenek je ocena |
+| sneg nad 330 m višine v igri | posamezna snežišča | snežišča proti vrhu širša, nad 350 m še prekinjeni zameti 1–11 m od roba ceste; podnevi za odtenek toplejša | ocena |
+
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 183 → 183 | 732 → 732 |
+| asfalt, VISOKA | 190 → 190 | 724 → 724 |
+| makadam, NIZKA | 171 → 171 | 757 → 757 |
+| makadam, VISOKA | 187 → 187 | 751 → 751 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
+
+**Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine.

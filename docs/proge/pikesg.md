@@ -125,6 +125,10 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Dvanajsti krog videza«). V gn
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Trinajsti krog videza«). Na makadamu je najbolj viden grus: bolj peščen, manj oranžen, z blažjo črto ob robu. Videz čaka na potrditev uporabnika.
 
+## Štirinajsti krog videza (30. 12. 2026, veja `proge/pikes-videz14-k1463-3012`)
+
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Štirinajsti krog videza«): rjasta gozdna tla z zelenimi blazinami, zlato zelena alpska trata, rožnat granit in več snega pri vrhu. Makadam sam je enak. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
