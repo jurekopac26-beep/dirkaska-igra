@@ -12,7 +12,7 @@ Načrt 9. 11. 2026 (Matej), prototip za slike 10. 11. (osnutek #623), izvedba 15
 - 16. 11. 2026 ob ~2.32, po slikah zdaj/potem (Spa, Tianmen), kot klikljiva izbira v pogovoru s koordinacijo računa partyslo (vprašanje `zgumirana-linija-2`): **možnost 1**, »V redu, na main«. PR #717 gre po vrsti na `main`.
 
 ## Obseg
-- Guma (temna sled na liniji vožnje) se riše po liniji uporabnikove vožnje, kjer je posneta (zdaj Tianmen); kjer ni, po predvideni liniji iz sloga vožnje. Ko uporabnik posname nove proge, jih guma prevzame brez spremembe kode.
+- Guma (temna sled na liniji vožnje) se riše po liniji uporabnikove vožnje, kjer je posneta (zdaj Tianmen); kjer ni, po predvideni liniji iz sloga vožnje (`VOZNJA_SLOG_LINIJA` v `js/data/voznja.js`: zamrznjen za videz, novejši `VOZNJA_SLOG` vodi samo tekmece). Ko uporabnik posname nove proge, jih guma prevzame brez spremembe kode.
 - Po isti liniji gredo kroglice gume ob njej in stalne sledi v svetovih: temni pas, kolesnice in sledi zaviranja (možnost 1).
 - **Samo videz.** Oprijem ostane na izračunani liniji (`rubberAt`, +2 %, in `marbles()`, −6 %), tekmeci vozijo po svojih linijah kot prej: fizika vožnje se ne spreminja (`CLAUDE.md`, Seje, »Fizika vožnje se ne spreminja«). Reference `tests/golden/races.json` in `tests/golden/sim.json` se ne smejo spremeniti.
 - **Samo prave proge.** Testne proge, proge na odločanju ter Suzuka in Medvode (zamrznjeni brez oznake) ostanejo na izračunani liniji s staro plastjo; njihovi svetovi niso spremenjeni.

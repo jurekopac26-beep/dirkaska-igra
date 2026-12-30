@@ -18,7 +18,7 @@
     st: null,
     modes: (d, L) => (L.indexOf('traffic') >= 0 ? ['lov'] : []),
     mine: (ctx) => ctx.md === 'lov' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !!ctx.track.open,
-    opts(ctx) { return this.mine(ctx) ? { numAI: 1, playerGrid: 2, traffic: true, tfDens: 0.85, police: false, flying: 0, fuel: false, radio: false, faults: false, flags: false } : null; },
+    opts(ctx) { return this.mine(ctx) ? { numAI: 1, playerGrid: 2, aiMax: 2, traffic: true, tfDens: 0.85, police: false, flying: 0, fuel: false, radio: false, faults: false, flags: false } : null; },
     made(race, ctx) {
       if (!this.mine(ctx)) return;
       race.zbMode = 'lov'; race.zbLov = true;
