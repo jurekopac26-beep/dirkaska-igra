@@ -40,6 +40,19 @@
     for (const k of ['P', 'N', 'C']) g[k] = keep.flatMap((t) => Array.from(g[k].slice(t * 9, t * 9 + 9)));
   }
   const BT_KIND = new Map();   // (a tree's shape by its bounding sphere's radius, which its indexed copy keeps: kind, + 4 the far one; btGozd)
+  // a coconut palm's leaf close by (above NIZKA): a feather, not a blade: the rib from the crown over its bend to the tip, on both sides leaflets a little
+  // apart, slanting to the tip and hanging, the longest in the middle (kept few: a pair here stands for some fifteen)
+  const BT_FINE = () => !(API.LOD && API.LOD.tier === 0);
+  function btFrond(g, B, M, Tp, c, sn, L, R, fr, frD) {
+    const at = (t) => [0, 1, 2].map((k) => t < 0.5 ? B[k] + (M[k] - B[k]) * t * 2 : M[k] + (Tp[k] - M[k]) * (t * 2 - 1)), N = 11;
+    for (let j = 0; j < N; j++) for (const e of [-1, 1]) {
+      const t = 0.12 + 0.82 * j / N, p = at(t), q = at(t + 0.058), w = (0.045 + 0.05 * Math.sin(Math.PI * (0.2 + 0.7 * t))) * (0.88 + 0.24 * R()), f = L * 0.1 + w * 0.7;
+      const z = [p[0] + c * f - e * sn * w, p[1] - w * 0.3 - f * Math.max(0, t - 0.4) * 0.6, p[2] + sn * f + e * c * w], k = 0.92 + 0.16 * R(), a = fr.map((v) => v * k), b = frD.map((v) => v * k * 1.15);
+      if (e > 0) { g.tri(p, z, q, a); g.tri(p, q, z, b); } else { g.tri(p, q, z, a); g.tri(p, z, q, b); }
+    }
+    const u = [-sn * 0.006, 0, c * 0.006], rb = [0.44, 0.44, 0.22], P = [B, M, Tp];   // (the rib, paler)
+    for (let j = 0; j < 2; j++) { const A = P[j], C = P[j + 1], w = j ? 0.2 : 1; g.tri(A.map((v, k) => v + u[k]), C.map((v, k) => v + u[k] * w), A.map((v, k) => v - u[k]), rb); g.tri(A.map((v, k) => v - u[k]), C.map((v, k) => v + u[k] * w), A.map((v, k) => v + u[k]), rb); }
+  }
   function btTreeGeo(kind, far) {
     const g = new GB(), R = rng(7331 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.45, 0.36], barkD = [0.41, 0.35, 0.28];
@@ -51,6 +64,7 @@
         const a = f / n * TAU + (R() - 0.5) * 0.4, c = Math.cos(a), sn = Math.sin(a), up = f % 2 ? 0.05 : 0, L = 0.4 + R() * 0.1, dr = 0.17 + R() * 0.1 - up;
         const B = [cx + c * 0.02, 0.91, sn * 0.02], M = [cx + c * L * 0.5, 0.97 + up, sn * L * 0.5], Tp = [cx + c * L, 0.91 - dr, sn * L], w = 0.06 + R() * 0.02;
         const Ml = [M[0] - sn * w, M[1] - 0.02, M[2] + c * w], Mr = [M[0] + sn * w, M[1] - 0.02, M[2] - c * w];
+        if (!far && BT_FINE()) { btFrond(g, B, M, Tp, c, sn, L, R, fr, frD); continue; }
         for (const [p, q, r] of [[B, Mr, M], [B, M, Ml], [M, Mr, Tp], [M, Tp, Ml]]) { g.tri(p, q, r, fr); g.tri(p, r, q, frD); }
       }
       if (!far) ico(g, cx, 0.875, 0, 0.045, 0.7, [0.4, 0.33, 0.14], R, 0.2);   // (the coconuts, one cluster)
@@ -78,7 +92,8 @@
       btUnseen(g, cl.map((c) => [...c, 0.9 * 0.79]));
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); if (kind === 0 && !far && BT_FINE()) geo.userData.treeH = 0; return geo;   // (treeH 0: the shared builder went by the mean colour and thinned no palm of the near shape: the same palms still)
+   
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the groves palms and broadleaf
   // trees with bushes under them; the scrub bushes, a tree here and there; lone palms, trees and bushes in the open; palms by the houses.
@@ -929,6 +944,11 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       float top = clamp(normalize(vBtN).y, -1.0, 1.0), kr = texture2D(uBtN, vBtW.xz * 0.0137).g;   // (darker under the crown, the sky on its top; younger, yellower leaves on some of the crowns, in soft patches)
       g *= mix(1.0, 0.8 + 0.2 * smoothstep(-0.7, 0.15, top) + 0.1 * max(top, 0.0), near);
       g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
+      // (a mango: deep olive, not a plastic green; its leaves in rosettes a hand to a third of a metre across, a soft shade between them)
+      if (crown > 0.5) {
+        vec4 s = texture2D(uBtN, u * 2.3 + 0.17); float ro = d.r * 0.4 + s.g * 0.6;
+        g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(0.98, 1.14, 0.55), 0.6) * mix(1.0, 0.66 + 0.56 * smoothstep(0.34, 0.64, ro), near);
+      }
       diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`); };
   // the paths by the stands (the paved band of the stands' kit): not planks but old cast concrete, slabs of two metres, each its own shade, stained by the
   // rains, moss and grass in the joints, the red earth washed over its edges, the edge itself broken; wet: dark, darker in patches
@@ -1028,31 +1048,45 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
   }
   // (what the big screen's live picture, 512 x 256 through a long lens, leaves out: the tufts, the clods, the ruts and the soft shades under the fences, smaller than its pixels)
-  const BT_TV = new Set(['roadwear', 'verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
+  const BT_TV = new Set(['pitFlags', 'batangas run-off', 'roadwear', 'verge', 'life', 'ao', 'worn', 'brakeBoards', 'batangas long grass', 'batangas barrier foot', 'batangas tyre tracks', 'batangas dirt tracks', 'batangas service roads', 'batangas secondary road']);
   // the shared builder's and this file's still ground in chunks along the track, a draw each: the chunks of one look as one mesh (the first of them, its place in the order kept), its index
   // refilled with the pieces in the view, then those in the shadow's box (btPogled): one draw instead of up to seven, nothing drawn between the pieces
-  function btSpoji(o) {
-    const G = new Map(), NOP = THREE.Object3D.prototype.onBeforeRender, one = new THREE.Matrix4(), W = 300, v = new THREE.Vector3();
-    for (const m of o.root.children) {
-      const g = m.geometry, M = m.material, P = g && g.attributes && g.attributes.position; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || !m.visible || !m.frustumCulled || m.layers.mask !== 1 || m.onBeforeRender !== NOP || m.customDepthMaterial || !M || !M.isMeshLambertMaterial || !P) continue;
-      if ((m.name && !BT_ENO.has(m.name)) || Object.keys(m.userData).some((k) => k !== 'btRuns') || g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length) continue;
+  // (parents: the root and its unnamed still groups, the builder's ground and scenery; aPr, the attribute only some of the ground's chunks have: 0 in the others, as the shader reads it there)
+  function btSpoji(o, eno) {
+    const G = new Map(), par = eno ? [] : [o.root], NOP = THREE.Object3D.prototype.onBeforeRender, one = new THREE.Matrix4(), W = 300, v = new THREE.Vector3();
+    if (eno) for (const q of o.root.children) if (q.type === 'Group' && !q.name && q.visible && !Object.keys(q.userData).length) { q.updateMatrix(); if (q.matrix.equals(one)) par.push(q); }
+    if (eno) par.push(o.root); for (const p of par) for (const m of p.children) {
+      if (eno && p === o.root && !eno.has(m.name)) continue; const g = m.geometry, M = m.material, P = g && g.attributes && g.attributes.position; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || !m.visible || !m.frustumCulled || m.layers.mask !== 1 || m.onBeforeRender !== NOP || m.customDepthMaterial || !M || (!M.isMeshLambertMaterial && !eno) || !P) continue;
+      if ((m.name && !(eno || BT_ENO).has(m.name)) || Object.keys(m.userData).some((k) => k !== 'btRuns') || g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length) continue;
       m.updateMatrix(); if (!m.matrix.equals(one)) continue; const A = Object.keys(g.attributes).sort(); if (A.some((k) => { const a = g.attributes[k]; return a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage; })) continue;
-      const k = [m.name, M.uuid, m.castShadow, m.receiveShadow, m.renderOrder, A.map((a) => { const q = g.attributes[a]; return a + q.itemSize + q.normalized + q.array.constructor.name; })].join(); if (!G.has(k)) G.set(k, []); G.get(k).push(m);
+      const k = [p.uuid, m.name, M.uuid, m.castShadow, m.receiveShadow, m.renderOrder, A.filter((a) => a !== 'aPr').map((a) => { const q = g.attributes[a]; return a + q.itemSize + q.normalized + q.array.constructor.name; })].join(); if (!G.has(k)) G.set(k, []); G.get(k).push(m);
     }
     for (const L of G.values()) { if (L.length < 2) continue;
       const g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ni = L.reduce((n, m) => n + (m.geometry.index || m.geometry.attributes.position).count, 0), all = new Uint32Array(ni), off = [], b = []; let v0 = 0, i0 = 0;
-      for (const k of Object.keys(L[0].geometry.attributes)) { const a = L[0].geometry.attributes[k], B = new a.array.constructor(nv * a.itemSize); let q = 0; for (const m of L) { const c = m.geometry.attributes[k]; B.set(c.array.subarray(0, c.count * c.itemSize), q); q += c.count * c.itemSize; } g.setAttribute(k, new THREE.BufferAttribute(B, a.itemSize, a.normalized)); }
+      for (const k of new Set(L.flatMap((m) => Object.keys(m.geometry.attributes)))) { const a = L.find((m) => m.geometry.attributes[k]).geometry.attributes[k], B = new a.array.constructor(nv * a.itemSize); let q = 0; for (const m of L) { const c = m.geometry.attributes[k]; if (!c) { q += m.geometry.attributes.position.count * a.itemSize; continue; } B.set(c.array.subarray(0, c.count * c.itemSize), q); q += c.count * c.itemSize; } g.setAttribute(k, new THREE.BufferAttribute(B, a.itemSize, a.normalized)); }
       for (const m of L) { const c = m.geometry, I = c.index, P = c.attributes.position, n = (I || P).count, R = m.userData.btRuns; for (let i = 0; i < n; i++) all[i0 + i] = v0 + (I ? I.array[i] : i);
         if (R) for (const r of R) { off.push(i0 + r.s); b.push(r.b.clone().expandByScalar(0.6)); }
         else for (let t = 0; t < n; t += W) { const x = new THREE.Box3(); for (let i = t; i < Math.min(n, t + W); i++) x.expandByPoint(v.fromBufferAttribute(P, I ? I.array[i] : i)); off.push(i0 + t); b.push(x.expandByScalar(0.6)); }
         v0 += P.count; i0 += n; }
       off.push(ni); const m = L[0], X = new Uint32Array(m.castShadow ? ni * 2 : ni); X.set(all); g.setIndex(new THREE.BufferAttribute(X, 1).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, ni);
-      m.userData.btKosi = { all, off, b, near: !!m.userData.btRuns }; delete m.userData.btRuns; m.geometry = g; for (const q of L) if (q !== m) o.root.remove(q);
+      m.userData.btKosi = { all, off, b, near: !!m.userData.btRuns }; delete m.userData.btRuns; m.geometry = g; for (const q of L) if (q !== m) q.parent.remove(q);
     }
   }
+  // the ridges on the horizon (js/world-riverside.js, all round, with the camera): only those towards the view, in pieces of eight strips, by their direction from the eye
+  function btDaljava(m) {
+    const g = m.geometry, P = g.attributes.position, I = g.index; if (!I || !P) return null;
+    const all = I.array.slice(), n = all.length, W = 48, B = [], v = new THREE.Vector3(), d = new THREE.Vector3(); let now = '';
+    for (let t = 0; t < n; t += W) { const c = new THREE.Vector3(), e = Math.min(n, t + W); for (let i = t; i < e; i++) c.add(v.fromBufferAttribute(P, all[i]).normalize()); c.normalize(); let r = 0; for (let i = t; i < e; i++) r = Math.max(r, c.angleTo(v.fromBufferAttribute(P, all[i]))); B.push([c, r]); }
+    const X = btOwn(() => new THREE.BufferAttribute(all.slice(), 1).setUsage(THREE.DynamicDrawUsage)); g.setIndex(X);
+    const put = (on) => { let w = 0; for (let k = 0; k < B.length; k++) if (on[k] === '1') { const s = all.subarray(k * W, Math.min(n, k * W + W)); X.array.set(s, w); w += s.length; } X.updateRange.count = w; X.needsUpdate = true; g.setDrawRange(0, w); };
+    return { whole() { now = ''; X.array.set(all); X.updateRange.count = n; X.needsUpdate = true; g.setDrawRange(0, Infinity); },
+      see(cam) { if (!cam.isPerspectiveCamera || cam.far < 50) return; cam.getWorldDirection(d); const e = cam.projectionMatrix.elements, h = Math.atan(Math.hypot(1 / e[0], 1 / e[5])) + 0.06; let f = ''; for (const [c, r] of B) f += c.angleTo(d) < h + r ? '1' : '0'; if (f !== now) { now = f; put(f); } } };   // (0.06: the eye over the ridges' middle)
+  }
+  const BT_ENO2 = new Set(['ao', 'roadwear', 'standSteps']);   // (these come after the build: joined at the first picture, and the groups with them, for what is placed after the build reads the chunks as they were)
   const BT_ENO = new Set(['batangas long grass', 'batangas barrier foot', 'batangas run-off']);
   function btPogled(o) {
-    const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1;
+    const root = o.root, tv = [], R = [], seen = new Set(), F = new THREE.Frustum(), S = new THREE.Frustum(), M4 = new THREE.Matrix4(), d = new THREE.Vector3(), pl = [], NOP = THREE.Object3D.prototype.onBeforeRender, W = 300; let sun = null, kids = -1, far = null, eno = false; const cam0 = o.dyn.afterCam;
+    o.dyn.afterCam = function () { if (!eno) { eno = true; for (const e of tv) if (e.h) e.m.layers.mask = e.k; h.userData.vse(); tv.length = R.length = 0; seen.clear(); kids = -1; btSpoji(o, BT_ENO2); } if (cam0) cam0.apply(this, arguments); };   // (before the picture: three.js walks the root's children while it draws)
     const past = (b, p) => { const n = p.normal; return n.x * (n.x > 0 ? b.max.x : b.min.x) + n.y * (n.y > 0 ? b.max.y : b.min.y) + n.z * (n.z > 0 ? b.max.z : b.min.z) + p.constant < -1; };   // (all of the box outside)
     function take(m) {
       if (seen.has(m) || !m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return; seen.add(m); const kos = m.userData.btKosi;
@@ -1071,16 +1105,17 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       if (ch) { const I = q.g.index, X = I.array; let w = 0; const put = (bit) => { for (let k = 0; k < n; k++) if (f[k] & bit) { let e = k + 1; while (e < n && f[e] & bit) e++; X.set(all.subarray(off[k], off[e]), w); w += off[e] - off[k]; k = e; } };
         put(1); q.st = 0; q.len = q.s0 = w; if (two) put(2); q.s1 = w - q.s0; if (w) { I.updateRange.count = w; I.needsUpdate = true; } q.next = q.now; q.now = f; }
       q.g.setDrawRange(two ? q.s0 : 0, two ? q.s1 : q.len); q.m.layers.mask = q.len || (two && q.s1) ? 1 : 0; };
-    const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) if (q.kos) whole(q); else { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
+    const h = btOwn(() => new THREE.Object3D()); h.name = 'batangas view'; h.isLOD = true; h.levels = []; h.autoUpdate = true; h.matrixAutoUpdate = false; h.userData.vse = () => { for (const q of R) if (q.kos) whole(q); else { q.g.setDrawRange(0, Infinity); q.m.layers.mask = 1; } if (far) far.whole(); };   // (three.js asks an LOD before what comes after it in the root: it is the root's first)
     h.update = (cam) => {
       for (const e of tv) if (e.h) { e.h = false; e.m.layers.mask = e.k; }
-      if (kids !== root.children.length) { kids = root.children.length; root.traverse(take); tv.length = 0; for (const c of root.children) if (BT_TV.has(c.name)) c.traverse((m) => { if (m.isMesh) tv.push({ m, h: false, k: 1 }); }); }
+      if (kids !== root.children.length) { kids = root.children.length; for (const c of root.children) if (c.name === 'rsFar' && !far) far = btDaljava(c); root.traverse(take); tv.length = 0; for (const c of root.children) if (BT_TV.has(c.name)) c.traverse((m) => { if (m.isMesh) tv.push({ m, h: false, k: 1 }); }); }
       if (!sun) sun = btSun(root); const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], near = (b) => { const dx = Math.max(b.min.x - x, 0, x - b.max.x), dy = Math.max(b.min.y - y, 0, y - b.max.y), dz = Math.max(b.min.z - z, 0, z - b.max.z); return dx * dx + dy * dy + dz * dz < BT_GR * BT_GR && F.intersectsBox(b); };
       F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pl.length = 0; const sh = !!(sun && sun.castShadow);
       if (sh) { sun.shadow.updateMatrices(sun); S.copy(sun.shadow.getFrustum()); d.subVectors(sun.target.position, sun.position); for (const p of F.planes) if (p.normal.dot(d) <= 0) pl.push(p); }
       for (const q of R) { const m = q.m; if (q.kos) { if (m.geometry !== q.g) continue; if (q.g.attributes.position.version !== q.ver) { if (q.now || !q.w) { whole(q); q.w = true; } } else fillK(q, q.kos.near ? near : inF, sh ? inS : null); continue; }
         if (m.geometry !== q.g || q.g.attributes.position.version !== q.ver) { q.st = q.s0 = 0; q.len = q.s1 = Infinity; q.g.setDrawRange(0, Infinity); m.layers.mask = 1; continue; }
         [q.st, q.len] = run(q, q.off ? near : inF); if (m.castShadow) { [q.s0, q.s1] = sh ? run(q, inS) : [0, 0]; q.g.setDrawRange(q.s0, q.s1); } m.layers.mask = q.len || (m.castShadow && q.s1) ? 1 : 0; }
+      if (far) far.see(cam);
       const Z = o.dyn && o.dyn.zaslon; if (Z && cam === Z.cam) for (const e of tv) { e.h = true; e.k = e.m.layers.mask; e.m.layers.mask = 0; }
     };
     root.add(h); root.children.unshift(root.children.pop());
@@ -1129,5 +1164,6 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
     };
   }
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
+  // (the big screen's live picture: the cheap one of js/world-zaslon.js, the followed car and those by it, only while the frame has room for it, else the standings)
+  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 6; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
 })();
