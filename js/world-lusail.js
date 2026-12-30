@@ -491,7 +491,7 @@
   const LU_SADU = `
     float luPas(float a, float b, float x, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) - clamp((x - b) / w + 0.5, 0.0, 1.0); }
     vec4 luSadu(vec2 p, vec2 w) {   // (one band 14 m wide, the same from both edges; w: how much of it a pixel covers. rgb and how much of the paint is there)
-      const vec3 BO = vec3(0.40, 0.055, 0.10), KR = vec3(0.80, 0.73, 0.60), RJ = vec3(0.25, 0.135, 0.085);
+      const vec3 BO = vec3(0.37, 0.085, 0.12), KR = vec3(0.70, 0.64, 0.53), RJ = vec3(0.33, 0.215, 0.15);
       float x = p.y, m = 7.0 - abs(x - 7.0), wx = max(w.y, 0.02), wd = max(w.x / 1.5 + w.y / 3.0, 0.02);
       vec3 c = KR;
       float tr = clamp((abs(fract(p.x / 3.0) - 0.5) * 2.0 - (m - 0.4) / 2.7) / wd + 0.5, 0.0, 1.0);   // (triangles, their points towards the middle)
@@ -530,7 +530,7 @@
             vec3 fl = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; float a = luNoise(vLuW * 0.028 + 5.0), b = luNoise(vLuW * 0.21 + 17.0);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.965) * (0.94 + 0.09 * a + 0.03 * b) * (1.0 + (luNoise(vLuW * 7.0) - 0.5) * 0.05 * (1.0 - smoothstep(20.0, 60.0, vLuD)));   // (round 11: one even new asphalt)
             float od = vLuS.y - 3.0, p2 = step(19.0, od); vec4 sa = luSadu(vec2(vLuS.x, od - 19.0 * p2), fwidth(vLuS.xy)); sa.a *= mix(1.0, step(36.0, vLuS.z), p2);   // (3 m from the kerb, clear of the green band and the gravel; where a whole second one fits, one more 5 m on)
-            float obr = 0.86 + 0.10 * smoothstep(0.35, 0.75, a * 0.6 + b * 0.4) - 0.10 * smoothstep(0.62, 0.8, luNoise(vLuW * 1.3 + 9.0));   // (the paint: worn a little, sand on it)
+            float obr = 0.72 + 0.10 * smoothstep(0.35, 0.75, a * 0.6 + b * 0.4) - 0.10 * smoothstep(0.62, 0.8, luNoise(vLuW * 1.3 + 9.0));   // (the paint: worn a little, sand on it)
             diffuseColor.rgb = mix(diffuseColor.rgb, sa.rgb * (0.9 + 0.12 * b), sa.a * obr);
           }`);
       };
