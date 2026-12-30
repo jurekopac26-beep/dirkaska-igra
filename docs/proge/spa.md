@@ -73,4 +73,5 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Bukve in breze imajo temno jedro in šope listja z raztrganim obrisom, prej gladke kepe. Smreke imajo zarezane, povešene veje in temno zeleno barvo namesto modrozelene. Na NIZKI je šopov in vej manj.
   - Praprot ob robu gozda ima liste, prej oglate kepe; zaplate iglic se zlijejo s tlemi. Gozdna tla so rjava namesto rdečkasta, z mahom na svetlih mestih, travniki imajo več razlik med svetlim in temnim.
   - Zeleni pas ob cesti je manj živ in po dolžini neenakomeren; rjavi rob ob asfaltu je samo še ponekod. Zidovi ob podhodih so siv, postaran beton namesto belega.
-  - Ni popravljeno: ploskve dvorišč in parkirišč (200, 400 m) in valovite proge v travi pri 400 m.
+  - Neodvisen pregled (30. 12. 2026): oglatejše zaplate iglic so jemale več naključnih števil iz skupnega niza in zamaknile rastje za seboj (praprot, iglice, visoka trava, mlada drevesa); dodatna oglišča dobijo svoja števila, število in mesta rastja so spet enaka kot prej.
+  - Ni popravljeno: ploskve dvorišč in parkirišč (200, 400 m; stikata se servisna cesta iz `js/world.js` in parkirišče iz `js/world-stavbe.js`, skupni datoteki) in valovite proge v travi pri 400 m (niso ne sence ne normale; vzrok ni dokazan).

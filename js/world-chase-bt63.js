@@ -102,6 +102,7 @@
     const sl = (x, z) => (nrSlope ? nrSlope(x, z) : 0);
     const gc = (x, z) => { const c = nrGCol ? nrGCol(x, z) : [0.4, 0.55, 0.3]; return [c[0] * 0.95, c[1] * 1.02, c[2] * 0.9]; };
     const blizu = (x, z, v) => ctx.tla ? mix3(ctx.tla(x, z), v, 0.35) : v;   // (as js/world-chase-bt9.js)
+    const R8 = (R, x, z) => { let q = 0; return () => { if (q++ < 8) return R(); const h = Math.sin(x * 12.9898 + z * 78.233 + q * 37.719) * 43758.5453; return h - Math.floor(h); }; };   // (as js/world-chase-bt9.js)
     const up = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     BT.walk(env, SP.seed, SP.step, SP.reach, SP.from, (x, z) => { const c = nrLC(x, z); if (c === 3 || sl(x, z) > 1.1) return 0;
       return c === 0 ? 0.55 * (0.4 + 0.6 * sstep(0.3, 0.7, vn(x / 27 + 11, z / 27 - 5))) : 0.8; }, (gx, gz, k, R, free) => {
@@ -113,7 +114,7 @@
         return;
       }
       // the spruce rows (1) and the felled glades (2): the needles' brown, on the glades the bracken and young growth on it
-      if (free(gx, gz, 34)) { soil(soft, gH, gx, gz, 1.8 + R() * 2.4, blizu(gx, gz, vary(mix3(SP.need[0], SP.need[1], R()), R, 0.02)), R, 0.05, 11); st.iglice++; }
+      if (free(gx, gz, 34)) { soil(soft, gH, gx, gz, 1.8 + R() * 2.4, blizu(gx, gz, vary(mix3(SP.need[0], SP.need[1], R()), R, 0.02)), R8(R, gx, gz), 0.05, 11); st.iglice++; }
       const glade = c === 2, n = glade ? 3 + Math.floor(R() * 4) : (R() < 0.35 ? 1 + Math.floor(R() * 2) : 0);
       for (let q = 0; q < n; q++) { const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, h = R();
         if (!free(x, z, 34)) continue;
