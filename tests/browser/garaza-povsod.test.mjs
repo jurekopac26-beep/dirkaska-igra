@@ -126,11 +126,11 @@ try {
 
   // 6. the garage on Kariera
   await open(() => 0); await yard('kaze');
-  const g6 = await garaza('game', 'muscle'), m8 = await dvor('levs'), p6 = await page.evaluate(() => Core.MODELS[window.__game.S.car].id);
-  T.check('6. the garage on Kariera: a car not bought there does not come, a car of the career\'s does', g6.mode === 'game' && !g6.own && g6.act !== 'go' && p6 === 'levs' && m8.startsWith('levs|'), S({ g6, p6, m8 }));
+  const g6 = await garaza('game', 'muscle'), m8 = await dvor('muscle'), p6 = await page.evaluate(() => Core.MODELS[window.__game.S.car].id);
+  T.check('6. the garage on Kariera: opened from Single race, a car not bought is free there and comes', g6.mode === 'game' && !g6.own && g6.act === 'go' && p6 === 'muscle' && m8.startsWith('muscle|'), S({ g6, p6, m8 }));
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'kaze'; delete s.car; localStorage.setItem('tdgp-settings', JSON.stringify(s)); });
-  const p7 = await poskus(); await page.waitForTimeout(1500);
-  T.check('6. ... and no race with a car not bought', p7.car === 'kaze' && p7.ista && await page.evaluate(() => !window.__game.race || window.__game.race.player.m.id !== 'kaze'), S(p7));
+  const p7 = await poskus(), v = await page.waitForFunction(() => { const r = window.__game.race; return r && r.player && r.player.m.id === 'kaze'; }, null, { timeout: 90000 }).then(() => true, () => false);
+  T.check('6. ... and Single race with a car not bought', p7.car === 'kaze' && v, S([p7, v]));
   T.check('6. the career as it was', ista(c0, await doma()), await doma());
 
   // 7. a car rented in Polna igra: for one race
@@ -143,7 +143,7 @@ try {
   const vrnjen = (r) => r.avto === 'kaze' && r.najem === null && r.avti === 2 && r.barva === 2 && r.denar === 9000;
   await najem(true); const z7 = await zaslon(), r9 = await race(), v7 = await rez();
   T.check('7. rented in the test profile, the career on: the car screen says so', /^Najet za eno dirko/.test(z7.cena) && z7.own && z7.act === 'to-track', S(z7));
-  T.check('7. ... raced, given back at the results, the rest of the profile as it was; not raced again', r9.id === 'kaze' && vrnjen(v7) && !v7.nova, S({ r9, v7 }));
+  T.check('7. ... raced, given back at the results, the rest of the profile as it was; raced again (free in Single race)', r9.id === 'kaze' && vrnjen(v7) && v7.nova, S({ r9, v7 }));
   await najem(false); await race(); const v8 = await rez();
   T.check('7. the career off: given back as well', vrnjen(v8), S(v8));
   await najem(true, 'kaze'); await race(); const v9 = await rez();

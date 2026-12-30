@@ -245,6 +245,26 @@
   // back to the real career (the test one's key left as it is)
   function careerReal() { if (!careerIsTest()) return false; depoBack(); careerKey = 'tdgp-career'; careerLoad(); potZamenjaj(); champSwap(); return true; }
   const inCareer = () => !!(career && career.on);
+  // Nastavitve, »Nova kariera« (30. 12. 2026), once confirmed: the career from its start (the money, the cars, their parts, looks and damage,
+  // the path, the championship being driven), a copy of the saved game made first (Varnostne kopije: it can be put back). The settings, the
+  // records and the titles stay. In the TEST career: back to the real one, as it is
+  function careerReset() {
+    if (careerReal()) return Promise.resolve(false);
+    const go = () => {
+      depoBack(); const v = skodaVidi(); for (const id of career ? career.cars : []) delete v[id];
+      try { if (Object.keys(v).length) localStorage.setItem(SKV, JSON.stringify(v)); else localStorage.removeItem(SKV); } catch (_) { }
+      career = Kariera.diffIzbran(careerNew()); careerSave(); careerLoad(); potZamenjaj(); champ = null; champSave(); champSwap();
+      S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
+    };
+    return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
+  }
+  // its row: the button, or (ask) what is lost with Začni znova and Prekliči; not while a race is paused
+  function nkRow(ask) {
+    const race = settingsReturn === 'pause', b = $('nk-gumb');
+    $('nk-row').classList.toggle('off', !!ask); $('nk-vpr').classList.toggle('off', !ask); b.disabled = race;
+    $('nk-opis').textContent = tr(race ? 'najprej končaj dirko' : 'začne kariero od začetka');
+    $('nk-txt').textContent = tr(careerIsTest() ? 'Preizkusna kariera se zapre, odpre se tvoja prava kariera.' : 'Denar, avti, nadgradnje, pokali in začeto prvenstvo v karieri se izgubijo. Nastavitve in rekordi ostanejo.');
+  }
   // no career started yet: none saved, or one that js/garage.js or skodaBrez made (off) with nothing of the path driven
   const careerNova = () => !career || (!career.on && !career.races && !career.earned && !(career.pot && (career.pot.diffIzbran || Object.keys(career.pot.pokali || {}).length)));
   // a SCHOOL task's place (js/nvmenu.js record: the road licence 'c'), kept in the career's path too (Kariera.solaZapis)
@@ -261,6 +281,8 @@
   const bought = (id) => !inCareer() || career.cars.includes(id);
   const rentId = () => inCareer() && isObj(career.rent) && typeof career.rent.id === 'string' && !career.cars.includes(career.rent.id) ? career.rent.id : null;
   const owned = (id) => bought(id) || rentId() === id || profilov(id);   // (profilov: a car of the garage's test profile, below)
+  // (30. 12. 2026: in Single race every car is free, the career on or not; buying is only the career's: its map's garage, its events and
+  // championships ask bought. So the menu's race, its garage and its car screen do not ask owned)
   // a car the garage keeps (career.garage.cars[id]: its paint, parts, stripes, number and wear, js/garage.js toCareer; the garage writes it
   // with the career on or not): garCar its look, on the player's own car in every race (the paint, the parts, the stripes, the number: Matej
   // 5. 12. 2026, garaza-dirka-0512); garOf the career's (its wear, the paint bought there)
@@ -950,7 +972,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function carChip(i, sel) {
     const M = Core.MODELS[i], own = inCareer() && career.cars.includes(M.id);
     return '<button class="car-chip' + (sel ? ' sel' : '') + (own ? ' own' : '') + '" data-car="' + i + '"><b>' + esc(M.name) + '</b><span><i>' + esc(DRIVE_TAG[M.drive] || M.drive) + '</i>' +
-      (inCareer() ? own ? '<em class="ok">✓</em>' : '<em class="pr">' + eur(priceOf(M.id)) + '</em>' : '') + '</span></button>';
+      (own ? '<em class="ok">✓</em>' : inCareer() && carFrom === 'champ' ? '<em class="pr">' + eur(priceOf(M.id)) + '</em>' : '') + '</span></button>';
   }
   // a row's chosen chip in the middle of the row (the row scrolls itself; nothing else on the page moves)
   function chipInView(row, el) { if (!row || !el || !row.clientWidth) return; const x = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2; row.scrollLeft = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, x)); rowEdges(row); }
@@ -960,7 +982,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const cats = $('car-cats'), strip = $('car-strip');
     if (!cats.children.length || cats.dataset.lang !== Lang.cur) { cats.innerHTML = catList().map(c => '<button class="cat-chip" data-cat="' + c.id + '">' + esc(tr(c.name)) + '</button>').join(''); cats.dataset.lang = Lang.cur; }   // (built anew in the other language)
     let cSel = null; for (const b of cats.children) { const on = b.dataset.cat === cOf(M); b.classList.toggle('sel', on); if (on) cSel = b; }
-    const L = catCars(cOf(M)), key = cOf(M) + '|' + Lang.cur + '|' + (inCareer() ? career.cars.join() + '|' + career.money : '-');   // (the prices: 12.300 🪙 / 12,300 🪙)
+    const L = catCars(cOf(M)), key = cOf(M) + '|' + Lang.cur + '|' + (inCareer() ? career.cars.join() + '|' + career.money + '|' + carFrom : '-');   // (the prices: 12.300 🪙 / 12,300 🪙)
     if (key !== stripKey) {   // (another category, or the career's garage changed: the strip anew; else only the chosen chip moves)
       const padOn = padSel && padSel.parentElement === strip;
       strip.innerHTML = L.map(i => carChip(i, i === S.car)).join(''); stripKey = key;
@@ -981,10 +1003,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('car-desc').textContent = tr(DRIVE_TXT[M.drive] || '') + '. ' + tr(CAR_DESC[M.id] || (M.def && M.def.desc) || '') + ' ' + tr('{0} KM', Math.round(st.kw * 1.36)) + (nUp ? tr(' (nadgrajen)') : '') + ', ' + M.mass + ' kg.';   // (a registered vehicle: its def's text)
     $('car-stats').innerHTML = statRows(M.stats, st);
     $('btn-upg').innerHTML = '<span>' + tr('Nadgradnje') + ' \u203a' + (nUp ? '<b class="upg-n">' + nUp + '/' + UPG_IDS.length * 3 + '</b>' : '') + '</span>';
-    { const ch = carFrom === 'champ', own = ch ? bought(M.id) : owned(M.id), rent = own && (rentId() === M.id || (profilov(M.id) && maketaNajem === heirId(M.id))), pr = priceOf(M.id), el = $('car-price'), nb = $('car-next');   // (the career: the car's price, or in the garage, or rented for one race (not for the championship); a test profile's car: driven as well, so in the garage or rented there)
-      el.className = 'car-price' + (inCareer() ? own ? ' own' : '' : ' off');
-      el.textContent = inCareer() ? rent ? tr('Najet za eno dirko · imaš {0}', eur(career.money)) : own ? tr('V tvoji garaži · imaš {0}', eur(career.money)) : tr('Cena {0} · imaš {1}', eur(pr), eur(career.money)) : '';
-      nb.dataset.act = !own ? 'car-buy' : ch ? 'car-champ' : 'to-track'; nb.textContent = !own ? tr('Kupi · {0}', eur(pr)) : ch ? tr('Izberi') : tr('Naprej'); nb.classList.toggle('poor', !own && career.money < pr);
+    { const ch = carFrom === 'champ', own = ch ? bought(M.id) : owned(M.id), prost = !ch && !own, rent = own && (rentId() === M.id || (profilov(M.id) && maketaNajem === heirId(M.id))), pr = priceOf(M.id), el = $('car-price'), nb = $('car-next');   // (the career: the car's price, or in the garage, or rented for one race (not for the championship); a test profile's car: driven as well, so in the garage or rented there; prost: Single race, a car the career has not bought: free, no price)
+      el.className = 'car-price' + (inCareer() && !prost ? own ? ' own' : '' : ' off');
+      el.textContent = inCareer() && !prost ? rent ? tr('Najet za eno dirko · imaš {0}', eur(career.money)) : own ? tr('V tvoji garaži · imaš {0}', eur(career.money)) : tr('Cena {0} · imaš {1}', eur(pr), eur(career.money)) : '';
+      nb.dataset.act = !ch ? 'to-track' : own ? 'car-champ' : 'car-buy'; nb.textContent = !ch ? tr('Naprej') : own ? tr('Izberi') : tr('Kupi · {0}', eur(pr)); nb.classList.toggle('poor', ch && !own && career.money < pr);
       $('car-back').dataset.act = ch ? 'car-champ' : 'to-title';   // (from the championship: back to it)
       $('btn-upg').classList.toggle('off', !bought(M.id)); }
     $('car-colors').innerHTML = colOffer(colOf(M.id)).map((c, i) => '<button data-col="' + c + '" class="' + (c === colOf(M.id) ? 'sel' : '') + '" style="background:' + hexCss(PLAYER_COLORS[c]) + '" aria-label="' + tr('Barva {0}', i + 1) + '"></button>').join('');
@@ -1057,8 +1079,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function garageOpen() {
     if (navigator.onLine === false) { toast(tr('Garaža se odpre, ko je naprava povezana z internetom.'), 3200); return; }   // (the saved game, sw.js, has no garage)
     const M = Core.MODELS[S.car]; save();
-    const o = { from: carFrom, track: !!(menuOn && Menu.fromTrack), zem: !!(menuOn && Menu.odZemljevida), before: (Core.MODELS[carBefore] || M).id, prof: profilov(M.id) };
-    const p = garParams(o.track);
+    const o = { from: carFrom, track: !!(menuOn && Menu.fromTrack), zem: !!(menuOn && Menu.odZemljevida), before: (Core.MODELS[carBefore] || M).id };
+    const p = garParams(o.track); if (!o.zem && carFrom !== 'champ') p.prosto = '1';   // (from Single race: every car free there, js/garage.js prost; from the career's map or a championship: bought or rented)
     garPre(true);
     if (garF && !garOn) {
       garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
@@ -1076,7 +1098,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     try { sessionStorage.setItem(GAR_KEY, JSON.stringify(o)); } catch (_) { }
     location.href = garUrl(p);
   }
-  const garUrl = (p) => 'garaza.html?car=' + encodeURIComponent(p.car) + '&color=' + p.color + (p.drzava ? '&drzava=' + encodeURIComponent(p.drzava) : '') + ['progaId', 'progaIme', 'progaEn', 'dez'].map(k => p[k] ? '&' + k + '=' + encodeURIComponent(p[k]) : '').join('');
+  const garUrl = (p) => 'garaza.html?car=' + encodeURIComponent(p.car) + '&color=' + p.color + (p.drzava ? '&drzava=' + encodeURIComponent(p.drzava) : '') + ['progaId', 'progaIme', 'progaEn', 'dez', 'prosto'].map(k => p[k] ? '&' + k + '=' + encodeURIComponent(p[k]) : '').join('');
   // the rivals on the player's driving (a trial, docs/ai-po-tvoji-liniji.md, Korak 2 and 3): index.html?voznja=1 turns it on, ?voznja=0
   // off (kept in the browser); on a track with the player's profile (js/data/voznja.js, one for each weather) the AI of its class drives by
   // it, on every real track (not a test track, def.test, nor one still to be chosen, def.pending; new tracks too) the rest of the AI by
@@ -1105,13 +1127,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { P.delete('zaslon'); P.delete('avto'); P.delete('naprej'); const q = P.toString(); history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (_) { }
     }
     const ch = !!(o && o.from === 'champ' && champ), b = ch ? Core.MODELS.findIndex(m => m.id === o.before) : -1, zem = !ch && !!(o && o.zem && menuOn && next !== 'proga'), step = !ch && !zem && !!(o && o.track && menuOn);
-    const k = Core.MODELS.findIndex(m => m.id === avto); if (ORDER.includes(k) && k !== S.car && (!step || owned(Core.MODELS[k].id))) { S.car = k; save(); }
-    if (step && o.prof && !owned(Core.MODELS[S.car].id)) { S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); }   // (the menu had a test profile's car and the garage is back on Kariera: a car of the career's, as careerToggle)
+    const k = Core.MODELS.findIndex(m => m.id === avto); if (ORDER.includes(k) && k !== S.car) { S.car = k; save(); }
     carFrom = ch ? 'champ' : 'title'; if (ch) carBefore = b >= 0 ? b : S.car;
     if (step) { showScreen('track'); return; }   // (the new menu's track step, the same track: its Back the title as before the garage)
     if (zem) { naZemljevid(); return; }   // (opened from the career's map: back to it)
     bg = 'show'; buildCarScreen(); showScreen('car');
-    if (next === 'proga' && (ch ? bought : owned)(Core.MODELS[S.car].id)) {   // (from the championship's car: back to it, as the car screen's Izberi)
+    if (next === 'proga' && (!ch || bought(Core.MODELS[S.car].id))) {   // (from the championship's car: back to it, as the car screen's Izberi)
       if (ch) { carFrom = 'title'; save(); toTitle(); openChamp(); } else { if (!menuOn) buildTrackScreen(); showScreen('track'); } }
   }
 
@@ -2540,7 +2561,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function kopName(r) {   // (when, why, the races and the career's money then)
     const s = r.sum || {}, t = new Date(r.t);
     return t.toLocaleDateString(Lang.locale) + ' ' + t.toLocaleTimeString(Lang.locale, { hour: '2-digit', minute: '2-digit' }) + ' · ' +
-      (r.why === 'dirka' ? (kopTrack(r.track) ? tr('po dirki {0}', kopTrack(r.track)) : tr('po dirki')) : tr(r.why === 'dan' ? 'ob zagonu' : r.why === 'uvoz' ? 'pred uvozom profila' : r.why === 'obnova' ? 'pred obnovo' : 'ročna')) +
+      (r.why === 'dirka' ? (kopTrack(r.track) ? tr('po dirki {0}', kopTrack(r.track)) : tr('po dirki')) : tr(r.why === 'dan' ? 'ob zagonu' : r.why === 'uvoz' ? 'pred uvozom profila' : r.why === 'obnova' ? 'pred obnovo' : r.why === 'kariera' ? 'pred novo kariero' : 'ročna')) +
       ' · ' + tr('dirke: {0}', s.races || 0) + (s.money != null ? ' · ' + eur(s.money) : '');
   }
   function kopList() {
@@ -7504,7 +7525,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'net-ch-add': chAdd(); break;
       case 'net-ch-del': chDel(+(el && el.dataset.i)); break;
       case 'net-ch-new': chNew(); break;
-      case 'to-settings': settingsReturn = screen; showScreen('settings'); refreshSegs(); break;
+      case 'to-settings': settingsReturn = screen; nkRow(false); showScreen('settings'); refreshSegs(); break;
+      case 'kariera-nova': if (careerNova()) { toTitle(); if (window.Menu && Menu.kariera) Menu.kariera(); break; }   // (none started yet: the title's CAREER, its question)
+        nkRow(true); $('nk-vpr').scrollIntoView({ block: 'nearest' }); $('nk-ne').focus(); break;
+      case 'kariera-nova-ne': nkRow(false); $('nk-gumb').focus(); break;
+      case 'kariera-nova-da': if (!el || el.disabled) break; el.disabled = true;
+        careerReset().then((nova) => { el.disabled = false; nkRow(false); naZemljevid(); if (nova) toast(tr('Nova kariera: {0}.', eur(career.money))); }); break;
       case 'settings-done': showScreen(settingsReturn === 'settings' ? 'title' : settingsReturn); if (settingsReturn === 'car') buildCarScreen(); if (settingsReturn === 'pause' && race) { stratInfo(); pauseInfo(); pwFit(); } break;   // (back in the pause: its texts in the language chosen)
       case 'to-ctrl': ctlTab = Input.padList().length ? 'pad' : 'keys'; ctlWait = null; showScreen('ctrl'); ctlBuild(); break;
       case 'ctrl-tab': ctlTab = el.dataset.v === 'pad' ? 'pad' : 'keys'; ctlWait = null; Input.captureKey(null); ctlBuild(); break;
@@ -7600,13 +7626,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'champ-car-prev': case 'champ-car-next': S.car = carStep(act === 'champ-car-next' ? 1 : -1, (m) => bought(m.id)); save(); buildChampScreen(); break;   // (the display order; the career: the cars in the garage)
       case 'comm-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test(); break;
       case 'eng-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test('eng'); break;   // (Glas inženirja: the engineer's voice)
-      case 'start': if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; } if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; ensureTrack(S.track, startRace); break;
+      case 'start': if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; ensureTrack(S.track, startRace); break;
       case 'quali-go': newRace(); break;   // (the grid qualifying gave)
       case 'quali-skip': qual = null; newRace(); break;
       case 'resume': resume(); break;
       case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
       case 'over-res': finishRace(); break;
-      case 'restart': depoPosodi(); if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); break; }   // (a rented car's race over: its rent given back at the results; the depot's truck lent again)
+      case 'restart': depoPosodi();   // (the depot's truck lent again)
         if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
       case 'calibrate': Input.calibrate(); toast(tr('Sredina nagiba je nastavljena.')); break;
       case 'tilt-invert': S.tiltInvert = S.tiltInvert ? 0 : 1; save(); applySettings(); break;
@@ -7811,7 +7837,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       return { what, txt: v !== '—' && !/^P\d/.test(v) ? v : '', done, pos, medal: !done ? 0 : tt ? medalOf(d, r.bestTime) + 1 : pos <= 3 ? pos : 0 };
     },
     car: () => { const M = Core.MODELS[S.car]; return { id: M.id, name: M.name, color: colNow(), hex: PLAYER_COLORS[colNow()], num: carNum(), deli: deliOf(M.id), stripe: stripeOf(M.id), skoda: skodaKaze(M.id) }; },   // (hex, num: the menu's car in 3D, js/menu-car.js)
-    carHere: () => owned(Core.MODELS[S.car].id),
     rivals: (d) => rivN(d),   // (the opponents of a race on the track: the menu's row)
     modesOf: (d) => modesOf(d),   // (the ways a track is driven, the novelties' modes too: Zabava)
     // the menu's Opponents (its sheet: 0..max, rivSet): the most the track takes with the chosen car (its def.maxRivals, a big vehicle's
@@ -7851,9 +7876,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     },
     setPkRoad(road) { S.pkRoad = road === 'pikesg' ? 'pikesg' : 'pikes'; S.track = S.pkRoad; save(); refreshSegs(); },
     setOption: (k, v) => setOption(k, v),
-    // Race!: the car must be the player's; the track is loaded (its loading screen), then fn(start) calls start for the race
+    // Race! (any car: Single race asks no buying); the track is loaded (its loading screen), then fn(start) calls start for the race
     launch(fn) {
-      if (!owned(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); return; }
       if (S.control === 'tilt') enableTilt(true);
       Sfx.resume(); Comm.unlock(); champRun = false; school = null;   // (the sound unlocked in the tap itself: the race starts later, after the loading)
       ensureTrack(S.track, () => fn(startRace));
@@ -8045,13 +8069,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     S.track = d.id; if (d.theme === 'pikes') S.pkRoad = d.id === 'pikesg' ? 'pikesg' : 'pikes';
     if (q.mode && modesOf(d).indexOf(q.mode) >= 0) S.mode = q.mode;
     if (q.weather) S.weather = q.weather;
-    if (q.car) { if (owned(q.car)) S.car = Core.MODELS.findIndex(m => m.id === q.car); else toast(tr('Ta avto še ni tvoj: kupi ga v izbiri avta.'), 3000); }
+    if (q.car) S.car = Core.MODELS.findIndex(m => m.id === q.car);
     if (q.lod != null) Core.LOD.off = q.lod === 0;   // (lod=0: a big field's cars all at the full rate for the visit)
     if (q.steps != null) Core.LOD.fs = q.steps;   // (koraki=4-10: a big field's frame catches up at most that many steps for the visit)
     if (q.budget != null) Core.LOD.fb = q.budget;   // (proracun=0-40: the ms of steps a frame after which no more are caught up past the cap; 0: the cap alone)
     if (q.sparse === 0) Core.LOD.kn = 1;   // (redko=0: a big field's far cars close to another one all at the full rate, as till 29. 11.)
     save(); refreshSegs();
-    if (!owned(Core.MODELS[S.car].id)) { quick.done = true; return; }   // (a career's car not bought: the menus, as their Start)
     if (S.control === 'tilt') enableTilt(true);
     Comm.unlock(); champRun = false; school = null; qual = null;
     repro = { seed: q.seed || 1, R: null };   // (the test mode for the visit: repeatable races)

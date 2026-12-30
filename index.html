@@ -289,10 +289,16 @@
           <div class="set-sub">Shranjena igra</div>
           <div class="row prof-row"><span class="rlbl">Izvozi v datoteko<small id="prof-exp-t"></small></span><button class="btn mini" data-act="prof-export">Izvozi</button></div>
           <div class="row prof-row"><span class="rlbl">Uvozi iz datoteke<small>zamenja trenutni napredek</small></span><button class="btn mini" data-act="prof-import">Uvozi</button></div>
+          <div class="row prof-row" id="nk-row"><span class="rlbl">Kariera<small id="nk-opis">začne kariero od začetka</small></span><button class="btn mini" data-act="kariera-nova" id="nk-gumb">Nova kariera</button></div>
+          <div class="nk-vpr off" id="nk-vpr" role="group" aria-labelledby="nk-nas">
+            <b id="nk-nas">Začnem novo kariero?</b>
+            <p id="nk-txt"></p>
+            <div class="nk-gumba"><button class="btn mini" data-act="kariera-nova-ne" id="nk-ne">Prekliči</button><button class="btn mini nk-da" data-act="kariera-nova-da">Začni znova</button></div>
+          </div>
           <details class="set-cat" id="set-kopije">
             <summary>Varnostne kopije <small id="kop-n"></small></summary>
             <div class="set-body">
-              <div class="set-note">Igra sama shrani kopijo napredka po vsaki končani dirki (zadnji dve), pred uvozom profila in pred obnovo kopije (brez duhov). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
+              <div class="set-note">Igra sama shrani kopijo napredka po vsaki končani dirki (zadnji dve), pred uvozom profila, pred obnovo kopije in pred novo kariero (brez duhov). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
               <div id="kopije-list"></div>
             </div>
           </details>

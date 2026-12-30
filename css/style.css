@@ -1257,6 +1257,14 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .prof-row .rlbl small, #set-kopije summary small { display: block; margin-top: 3px; font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); color: var(--muted); }
 #set-kopije summary small { display: inline; margin: 0 0 0 6px; }
 
+/* Nastavitve, Shranjena igra: Nova kariera, its question in the row's place */
+.nk-vpr { margin: 8px 0; padding: 12px; border: 2px solid var(--red, #e5383b); border-radius: 12px; background: rgba(229,56,59,.12); }
+.nk-vpr b { font: 800 16px/1.2 var(--f-ui); }
+.nk-vpr p { margin: 6px 0 12px; font: 500 13px/1.4 var(--f-ui); }
+.nk-gumba { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn.mini.nk-da { background: #c92a2d; border-color: #c92a2d; color: #fff; }
+#nk-gumb:disabled { opacity: .45; }
+
 /* ================= THE FLEET (42 vehicles in 10 categories) ================= */
 /* the car screen: the categories (chips) across the top of the showroom and the cars of the chosen one (a strip) along its bottom, both
    between the screen's left edge and the panel (a phone held upright: full width, both above the car); each row scrolls sideways */
