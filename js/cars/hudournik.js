@@ -86,7 +86,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       barva: {}, luc_pod_avtom: {}, gume: {}, celjusti: { r: [0.1, 0.22], a: [70, 125] }, dim_gum: { w: 0.41 },
       crte: { z: [0.05, 0.13], x: [[-1.9, -0.4], [0.74, 1.97], [2.13, 2.75]], fit: true, dy: -0.26, slash: 0.75, sx: [-1.5, 1.45] },
       nalepke: { side: [[-0.5, 0.36], [0.76, 1.44], [-1.28, -0.72]], y: [0.29, 0.51], hood: { x: [1.02, 1.46], z: [0.03, 0.13] } },   // (y: about the skins' own middle line)
-      filter_zraka: { x: -0.82, y: 0.46, z: 0 }, akumulator: { x: -0.47, y: 0.21, z: 0 }, cip: { x: -0.58, y: 0.24, z: 0.41 },
+      filter_zraka: { x: -0.82, y: 0.46, z: 0 }, akumulator: { x: -0.52, y: 0.21, z: 0, back: true, turn: true }, cip: { x: -0.58, y: 0.24, z: 0.41 },
       turbo: { x: -1.18, y: 0.25, z: 0.1, twin: [-0.15, -0.01], ic: [-0.61, 0.235, 0] },
       vzmeti: { in: 0.7, top: 0.48, seat: [0.24, 0.24] }, amortizerji: { in: 0.7, top: 0.5 }, stabilizatorji: { in: 0.42, floor: [0.16, 0.14] },   // (the springs and the dampers inboard, in the nose and under the cover, as on a formula)
     },
