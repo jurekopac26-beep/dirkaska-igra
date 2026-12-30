@@ -4420,7 +4420,32 @@ const Garage3D = (function () {
       const k = D.k[i] = t > k0 ? Math.min(1, k0 + dt / 0.35) : Math.max(0, k0 - dt / 0.3); drwPlace(i, EZ.sine(k) * D.out); }
     return mv; }
   const drwMoving = () => { for (let i = 0; i < 8; i++) if (DRW.k[i] !== (DRW.want === i ? 1 : 0)) return true; return false; };
-  function buildFront() { if (!FRONT.on) return;   // (odlocitve 29. 12.: the garage without the regal and the chest: a part is chosen by a tap on the car, js/garage-klik.js)
+  // THE COLOUR CIRCLES of the garage without the regal (K1388, 30. 12.): the same wells on the floor before the turntable (a steel rim, a disc
+  // glowing in its colour), a tap paints the car at once. They lie before the camera at rest, clear of the car, the buttons and a part's panel
+  // (goal.tla: the floor's part of the picture, js/garage-klik.js): with a long car or on a small screen, where the camera stands far off,
+  // larger, so that a finger finds each (k, 44 px where there is room). Three draws: the rims, the discs, their rings
+  const WELLS = { on: false, b: null, a: null, q: null, s: 0, t: 1, items: [], m: [], N: 8 };
+  function buildWells() { const F = WELLS, ORD = [1, 4, 3, 6, 0, 7, 2, 5], im = (g, m) => { const o = new THREE.InstancedMesh(g, m, F.N); o.frustumCulled = false; scene.add(o); F.m.push(o); return o; }, c = new THREE.Color();
+    const rim = im(new THREE.TorusGeometry(0.189, 0.022, 8, 36).rotateX(Math.PI / 2).translate(0, 0.008, 0), new THREE.MeshPhongMaterial({ color: new THREE.Color(0.8, 0.82, 0.86), shininess: 80, specular: 0x8a8a8a })); rim.receiveShadow = true;
+    const flat = (r0, r1, y) => mainOnly(im(new THREE.RingGeometry(r0, r1, 32).rotateX(-Math.PI / 2).translate(0, y, 0), new THREE.MeshBasicMaterial()));
+    const disc = flat(0, 0.176, 0.006), ring = flat(0.098, 0.116, 0.0065), T = rim.geometry.toNonIndexed().attributes; F.P = T.position.array; F.Nn = T.normal.array;
+    ORD.forEach((ci, i) => { const v = hexRgb(CIRC_COLS[ci]); disc.setColorAt(i, c.setRGB(...v.map(x => x * 0.92))); ring.setColorAt(i, c.setRGB(...v.map(x => Math.min(1.25, x * 0.6 + 0.5))));
+      F.items.push(tapItem('col' + ci, 'col', Float32Array.from(F.P), F.Nn, { i: CIRC_IX[ci], hex: CIRC_COLS[ci] })); });
+    F.on = true; wellsAt({ k: 1, d: 0, x: TTD.x, z: TTD.z }); }
+  // (the circle i of them k large, d m nearer the car: how far aside and how far before the car's middle)
+  const wellUV = (i, k, d) => { const q = (i - 3.5) / 3.5; return [q * 1.645 * k, 2.309 - d + 0.211 * k - (0.58 - 0.6 * d) * q * q]; };
+  function wellsAt(q) { const F = WELLS, m = new THREE.Matrix4(), s = Math.sin(REST.home.yaw), c = Math.cos(REST.home.yaw); F.b = q;
+    for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, q.k, q.d), x = q.x + u * c + v * s, z = q.z - u * s + v * c, it = F.items[i]; m.makeScale(q.k, 1, q.k).setPosition(x, 0, z); for (const o of F.m) o.setMatrixAt(i, m);
+      for (let j = 0; j < it.P.length; j += 3) { it.P[j] = F.P[j] * q.k + x; it.P[j + 1] = F.P[j + 1]; it.P[j + 2] = F.P[j + 2] * q.k + z; } const w = 0.211 * q.k; it.box.min.set(x - w, 0, z - w); it.box.max.set(x + w, 0.03, z + w); }
+    for (const o of F.m) o.instanceMatrix.needsUpdate = true; }
+  // (their size by the camera at home: as in the regal's garage (1), larger up to 44 px wide; where the picture is low nearer the car, smaller only if that is not enough)
+  function wellsFit(s) { const F = WELLS, R = REST; if (!F.on || !R.goal || !cur) return; const h = R.home, b = restFit(Object.assign({}, R.goal, { yaw: h.yaw, pitch: h.pitch, fov: h.fov })), t = R.goal.tla || [4, 0, W - 4, H], a = W / H, f = H / 2 / (Math.tan(h.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), cp = Math.cos(b.pitch), sp = Math.sin(b.pitch);
+    const px = (u, v) => { const m = f / Math.max(0.5, b.dist - v * cp + b.ty * sp); return [W / 2 - b.ox + u * m, H / 2 - b.oy + (b.ty * cp + v * sp) * m]; };
+    let d = 0; const fits = (k) => { for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, k, d), w = 0.211 * k; if (px(u - w, v)[0] < t[0] || px(u + w, v)[0] > t[2] || px(u, v + w)[1] > t[3]) return false; } return true; }, wide = (k) => { const [u, v] = wellUV(3, k, d); return px(u + 0.211 * k, v)[0] - px(u - 0.211 * k, v)[0]; };
+    let k = 1; while (d < 0.6 && !fits(1)) d += 0.04; if (fits(1)) while (wide(k) < 44 && k < 3 && fits(k + 0.04)) k += 0.04; else while (k > 0.6 && !fits(k)) k -= 0.04;
+    const q = { k, d, x: b.tx, z: b.tz }, o = F.b; if (Math.abs(q.k - o.k) + Math.abs(d - o.d) + Math.abs(q.x - o.x) + Math.abs(q.z - o.z) < 1e-4) { F.t = 1; return; } if (!s) { F.t = 1; wellsAt(q); } else { F.a = Object.assign({}, o); F.q = q; F.s = s; F.t = 0; } }
+  function wellsStep(dt) { const F = WELLS; if (!F.on || F.t >= 1) return; F.t = Math.min(1, F.t + dt / F.s); const e = F.t * F.t * (3 - 2 * F.t), m = (n) => F.a[n] + (F.q[n] - F.a[n]) * e; wellsAt({ k: m('k'), d: m('d'), x: m('x'), z: m('z') }); }
+  function buildFront() { if (!FRONT.on) return buildWells();   // (odlocitve 29. 12.: the garage without the regal and the chest: a part is chosen by a tap on the car, js/garage-klik.js)
     const g = new World.GB(), gls = [], gl = (k) => gls.push([g.P.length / 3, k]), S = new World.GB(true), L = new World.GB(), F = FRONT, { W, DK, ST } = FXC, H = PC.H;
     const parts = buildChest(g, gl);
     // (a slot on the top: radius dr further out than the slots' arc, the angle b (and da further round), height y over the top; turned to F)
@@ -4523,7 +4548,7 @@ const Garage3D = (function () {
       for (let i = 0; i < P.length; i += 3) { const k = key(i); let s = m.get(k); if (!s) m.set(k, s = [0, 0, 0]); s[0] += N[i]; s[1] += N[i + 1]; s[2] += N[i + 2]; }
       N = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) { const s = m.get(key(i)), l = Math.hypot(s[0], s[1], s[2]) || 1; N[i] = s[0] / l; N[i + 1] = s[1] / l; N[i + 2] = s[2] / l; } }
     g.setAttribute('normal', new THREE.BufferAttribute(N.slice ? N.slice() : N, 3)); g.computeBoundingSphere(); return g; }
-  const tapAll = () => (RGL.items || []).concat(FRONT.items), rglAway = () => !!(RGL.P && RGL.P.k > 0.5);   // (the regal stepped aside: not tapped, its marks hidden)
+  const tapAll = () => (RGL.items || []).concat(FRONT.items, WELLS.items), rglAway = () => !!(RGL.P && RGL.P.k > 0.5);   // (the regal stepped aside: not tapped, its marks hidden)
   const tapOf = (key) => tapAll().find(it => it.key === key);
   function tapMarkOff() { for (const m of TAPM.list) { scene.remove(m); m.geometry.dispose(); } TAPM.list.length = 0; dimSet(false); }
   // the rest of the garage darkened while a menu's things are marked (odlocitve 31. 10., 58 %): the post pass darkens what a mask leaves
@@ -4799,12 +4824,13 @@ const Garage3D = (function () {
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
       else if (Math.abs(x - cx) <= Math.max(44, r.w) / 2 && Math.abs(y - cy) <= Math.max(44, r.h) / 2) { const e = Math.hypot(x - cx, y - cy); if (e < nd) { nd = e; near = it; } } }
     if (!best && near) { best = near; bd = screenBox(near).d; }
-    const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = openRay(cv, () => _rc.intersectObject(cv.v.grp, true)).find(h => h.object.visible);
+    const cv = cur, well = best && best.kind === 'col'; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = openRay(cv, () => _rc.intersectObject(cv.v.grp, true)).find(h => h.object.visible);
+      if (well) { const r = _rc.ray; bd = r.direction.y < 0 ? r.origin.y / -r.direction.y + 0.25 : 1e9; }   // (a colour circle lies on the floor: the car over it or before it is the one tapped)
       const ch = hit && hit.distance < bd - 0.3;
       if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? od || spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
       if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
-    return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
+    return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el, near: best === near } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' }; const oh = odpHit(cv, hit);   // (24. 12.: a piece of a door cut out of the shell)
       if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
@@ -5031,11 +5057,13 @@ const Garage3D = (function () {
     return { yaw: v.yaw, pitch, fov: v.fov, dist: d, tx: o.x, ty: o.y, tz: o.z, ox: W / 2 - (q[0] + q[2]) / 2, oy: H / 2 - (q[1] + q[3]) / 2 - (s[1] - s[2]) / 2 };
   }
   // (the camera to a view of its own, null the home one; s seconds, 0 at once. The way round is the shorter one, from where the finger left it)
-  function restLook(v, s) { const R = REST, g = R.goal = Object.assign({}, R.home, v || {});
-    if (R.mix <= 0) { R.v.yaw = (R.v.yaw || 0) + user.yaw; user.yaw = 0; user.vy = 0; } g.yaw = R.v.dist == null ? g.yaw : angTo(R.v.yaw, g.yaw, 1); R.car = cur; const b = restFit(g);
+  // (v.stay: the view the player left it in, only the room for the car new (another screen, another car, after a show): K1388, 30. 12.)
+  function restLook(v, s) { const R = REST, o = R.goal, y = R.mix <= 0 ? user.yaw : 0, stay = v && v.stay && o && R.v.dist != null, g = R.goal = Object.assign({}, R.home, v || {}, stay ? { yaw: o.yaw + y, pitch: o.pitch, fov: o.fov } : null);
+    if (R.mix <= 0) { R.v.yaw = (R.v.yaw || 0) + user.yaw; user.yaw = 0; if (!stay) user.vy = 0; } if (!stay) g.yaw = R.v.dist == null ? g.yaw : angTo(R.v.yaw, g.yaw, 1); R.car = cur; const b = restFit(g);
+    wellsFit(R.v.dist == null || R.mix >= 1 ? 0 : s); if (stay && R.tw && R.mix <= 0) { R.tw.a.yaw += y; R.tw.b = b; return; }   // (on the way to a view: on, to it)
     if (!s || R.v.dist == null || R.mix >= 1) { Object.assign(R.v, b); R.tw = null; } else R.tw = { a: Object.assign({}, R.v), b, t: 0, s }; }
-  function restStep(dt) { const R = REST, v = R.v;
-    if (R.car !== cur) { const w = R.tw; R.car = cur; if (cur) { const b = restFit(R.goal); if (v.dist == null) Object.assign(v, b); else R.tw = { a: Object.assign({}, v), b, t: 0, s: w ? Math.max(0.3, w.s * (1 - w.t)) : 0.35 }; } }   // (another car, longer or higher: it whole in the picture too)
+  function restStep(dt) { const R = REST, v = R.v; wellsStep(dt);
+    if (R.car !== cur) { const w = R.tw; R.car = cur; if (cur) { const b = restFit(R.goal); wellsFit(0.35); if (v.dist == null) Object.assign(v, b); else R.tw = { a: Object.assign({}, v), b, t: 0, s: w ? Math.max(0.3, w.s * (1 - w.t)) : 0.35 }; } }   // (another car, longer or higher: it whole in the picture too)
     if (R.mix <= 0 && user.yaw) { const y = user.yaw, w = R.tw; user.yaw = 0; R.goal.yaw += y; const b = restFit(R.goal); if (w) { w.a.yaw += y; w.b = b; } else Object.assign(v, b); }   // (turned by the finger: the car whole in its place all the way, on the way to another view or another car too)
     if (R.tw) { const w = R.tw; w.t = Math.min(1, w.t + dt / w.s); const k = w.t < 0.5 ? 4 * w.t * w.t * w.t : 1 - Math.pow(2 - 2 * w.t, 3) / 2; for (const f of REST_K) v[f] = w.a[f] + (w.b[f] - w.a[f]) * k; if (w.t >= 1) R.tw = null; } }
   function fitShift(top, bottom, rect) { REST.free = { top, bottom }; REST.rect = rect || null; REST.car = cur; if (!REST.goal) REST.goal = Object.assign({}, REST.home); Object.assign(REST.v, restFit(REST.goal)); REST.tw = null;
@@ -9893,7 +9921,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, rimOf: (cv) => { const E = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W; return (E && (E.rimK || RIMK[E.style])) || 0.62; }, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; }
       if (key === 'car:wheel') { const cv = cur; if (!cv || !cv.wheels || !cv.wheels.length) return null;   // (the wheel nearest to the player: the guide rings it)
         const [r, p] = cv.wheels.map(w => [w.r, cv.v.grp.localToWorld(new V3(w.x, w.y, w.z))]).sort((a, b) => a[1].distanceToSquared(camera.position) - b[1].distanceToSquared(camera.position))[0];
