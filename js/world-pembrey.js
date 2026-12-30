@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const { GB, IChunks, TAU, box, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
+  const { GB, IChunks, TAU, box, clamp, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village in English and in Welsh, the country in both, the town and the harbour village by it, the
   // county in Welsh), the grandstands' names (def.stands) and the start line's
   const PE_BAN = [['PEMBREY', '#00843d', '#fff', '#d30731'], ['CYMRU', '#d30731', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#d30731'], ['WALES', '#00843d', '#fff', '#fff'],
@@ -341,11 +341,81 @@
     }
   }
 
+  // »Videz, 16. krog«: the bare sand of the fixed dunes behind the barriers (the burrows' blowouts, docs/proge/pembrey.md): hollows drawn out along the bay's wind, a low bank
+  // of blown sand at the lee end, marram in tufts round it. The places are found here (from the place alone, no draw from R; clear of the roads, the fences' line and what stands
+  // already), the tufts go into the builder's own chunks; the sand is laid by peSipine in the soft roadside's mesh: no draw call more
+  const PE_VE = [0.8, 0.6];   // (downwind: from the south-west, off the bay)
+  let peSip = null;
+  const peH = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  function peSipKraji({ scen, excluded, exclPush, naCesti }, st) {
+    const T = API.T, P = API.NR, pd = T.def.pit, psd = pd && pd[0] < 0 ? -1 : 1, L = peSip = [], F = T.def.sk.fence || [], ob = (x, z, r) => { for (const f of F) for (let k = 2; k < f.length; k += 2) { const ax = f[k - 2], az = f[k - 1], dx = f[k] - ax, dz = f[k + 1] - az, u = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - ax - dx * u, z - az - dz * u) < r) return true; } return false; };
+    const bilka = (x, z, k, v) => {   // a tuft of marram: narrow blades leaning out, downwind most, grey-green at the foot, straw at the tips
+      const g = scen.get(x, z), y = nrGround(x, z) - 0.05 + v, h = 0.75 + 0.5 * peH(x, z), a0 = TAU * peH(z, x), s = 0.82 + 0.3 * peH(x + 3, z);
+      for (let b = 0; b < 7; b++) { const a = a0 + b * TAU / 7, c = Math.cos(a), d = Math.sin(a), q = 0.6 + 0.4 * peH(x + b, z - b), r = (0.3 + 0.24 * peH(b, x)) * h, X = x + c * 0.07, Z = z + d * 0.07, w = 0.1, A = [X - d * w, y, Z + c * w], B = [X + d * w, y, Z - c * w], V = [x + c * r + PE_VE[0] * 0.2 * h, y + h * q, z + d * r + PE_VE[1] * 0.2 * h];
+        const m = b & 1 ? [0.6 * s, 0.57 * s, 0.35 * s] : [0.43 * s, 0.49 * s, 0.3 * s]; for (const e of [1, -1]) g.triO(A, B, V, m, [X - c * 3 * e, y - 2 * e, Z - d * 3 * e]); }
+      st.marram++; };
+    for (let s = 0; s < T.len; s += 6) for (const sd of [-1, 1]) {
+      const i = T.idx(s); if (sd === psd && pd && T.pitAt(s)) continue;
+      const h1 = peH(s, sd), h2 = peH(sd * 7, s + 1), o = (sd > 0 ? T.br[i] : T.bl[i]) + 11 + 34 * h1 * h1, x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      if (h2 > sstep(0.47, 0.64, P.n4(x + 311, z - 97) * 0.55 + P.n2(x * 1.7 - 12, z * 1.7 + 45) * 0.45) * (sd < 0 ? 0.8 : 0.4)) continue;   // (more of them outside the lap, on the side of the burrows)
+      const l = 3.4 + 4.2 * peH(x, s), w = l * (0.42 + 0.2 * peH(z, s)), r = l + 1.6, tocke = [[0, 0], [l, 0], [-l, 0], [0, w], [0, -w]].map(([a, b]) => [x + PE_VE[0] * a - PE_VE[1] * b, z + PE_VE[1] * a + PE_VE[0] * b]);
+      if (ob(x, z, w + 1.5) || L.some(q => Math.hypot(q.x - x, q.z - z) < q.l + l + 2) || tocke.some(([a, b]) => { const q = nrNear(a, b), X = a, Z = b; if (q.i < 0) return true; const dd = q.dd; return dd < 5 || nrLC(X, Z) !== 0 || nrDist(X, Z) > 64 || excluded(X, Z) || (naCesti && naCesti(X, Z, 2.5)); })) continue;
+      const D = { x, z, l, w, v: 0.35 + 0.35 * peH(l, x) }; L.push(D); exclPush(x, z, l * 0.8);
+      const n = 6 + Math.floor(l * 0.9); for (let k = 0; k < n; k++) { const a = (k / n - 0.5) * 3.7 + 0.5 * (peH(k, x) - 0.5), q = 0.82 + 0.4 * peH(z, k), u = Math.cos(a) * l * q, b = Math.sin(a) * w * q; bilka(x + PE_VE[0] * u - PE_VE[1] * b, z + PE_VE[1] * u + PE_VE[0] * b, k, peSipVis(D, u, b) * 0.8); }
+    }
+    st.sipine = L.length;
+  }
+  const peSipVis = (D, u, b) => { const a = u / D.l, c = b / D.w, r = Math.hypot(a, c); return D.v * sstep(-0.1, 0.62, a) * sstep(1.05, 0.72, r); };   // (the bank at the lee end: its height over the ground)
+  function peSipine(out) {
+    const L = peSip; peSip = null; let m0 = null; out.root.traverse((m) => { if (!m0 && m.name === 'roadside-soft') m0 = m; }); if (!L || !L.length || !m0) return;
+    const P = [], C = [], U = [], N = [], I = [], KR = [[0.3, 1, 0], [0.55, 1, 0], [0.76, 0.96, 0.02], [0.92, 0.7, 0.14], [1.1, 0, 0.3]], n = 18;
+    for (const D of L) { const o = P.length / 3, add = (u, b, al, rj) => { const x = D.x + PE_VE[0] * u - PE_VE[1] * b, z = D.z + PE_VE[1] * u + PE_VE[0] * b, h = peSipVis(D, u, b), e = 0.25, gu = (peSipVis(D, u + e, b) - peSipVis(D, u - e, b)) / (2 * e), gb = (peSipVis(D, u, b + e) - peSipVis(D, u, b - e)) / (2 * e), gx = gu * PE_VE[0] - gb * PE_VE[1], gz = gu * PE_VE[1] + gb * PE_VE[0], q = Math.hypot(gx, 1, gz), t = 0.94 + 0.1 * peH(x, z) - 0.1 * sstep(0.1, -0.7, u / D.l);
+        P.push(x, nrGround(x, z) + 0.045 + h, z); N.push(-gx / q, 1 / q, -gz / q); C.push(lerp(0.93, 0.62, rj) * t, lerp(0.85, 0.6, rj) * t, lerp(0.66, 0.38, rj) * t, al); U.push(x / 3, z / 3); };
+      add(0, 0, 1, 0);
+      KR.forEach(([r, al, rj]) => { for (let k = 0; k < n; k++) { const a = k / n * TAU, f = r * (1 + (r > 0.5 ? 0.34 : 0.1) * (peH(k + D.l, D.x) - 0.5)); add(Math.cos(a) * D.l * f, Math.sin(a) * D.w * f, al * (al < 1 ? 0.7 + 0.3 * peH(k, D.z) : 1), rj); } });
+      for (let k = 0; k < n; k++) { const j = (k + 1) % n; I.push(o, o + 1 + j, o + 1 + k); for (let r = 0; r < KR.length - 1; r++) { const a = o + 1 + r * n; I.push(a + k, a + j, a + n + j, a + k, a + n + j, a + n + k); } } }
+    const G = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 4], ['uv', U, 2]]) G.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); G.setIndex(I);
+    const m = new THREE.Mesh(G, m0.material); m.name = m0.name; m.receiveShadow = true; m.matrixAutoUpdate = false; m0.parent.add(m);
+  }
+
+  // »Videz, 16. krog«: the tall building by the start line (OSM: 10.5 x 8 m, 10.5 m high: three storeys, just past the last garage; it was left out before). Only the
+  // footprint and the height have a source; plain render, windows, a flat roof and the door are by eye (no glazed tower: »Videz, 15. krog«)
+  const PE_STOLP = [22.3, 12.9, 10.5, 8.0, -1.331];
+  function peStolp({ scen, exclPush, senca }, st) {
+    const T = API.T, [x, z, L, W, rot] = PE_STOLP, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z), i = nrNear(x, z).i; if (i < 0) return;
+    let y = 1e9; const at = (a, d) => [x + a * c - d * s, z + a * s + d * c]; for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(...at(a * L / 2, d * W / 2)));
+    const q = (T.px[i] - x) * -s + (T.pz[i] - z) * c > 0 ? 1 : -1, bx = (a, d, y0, l, hh, w, col, top) => { const [X, Z] = at(a, d); box(g, X, y + y0, Z, l, hh, w, rot, col, top); };   // (q: the long side towards the road)
+    const BE = [0.84, 0.84, 0.8], SI = [0.5, 0.52, 0.53], ST = [0.19, 0.25, 0.31], ok = (a, y0, l, hh, e) => { bx(a, e * (W / 2 + 0.01), y0 - 0.09, l + 0.24, 0.09, 0.14, [0.7, 0.7, 0.67]); bx(a, e * W / 2, y0, l, hh, 0.1, ST); for (let k = 1; k < Math.round(l / 1.1); k++) bx(a - l / 2 + k * l / Math.round(l / 1.1), e * W / 2, y0, 0.07, hh, 0.15, BE); };
+    bx(0, 0, -0.5, L + 0.12, 0.85, W + 0.12, [0.48, 0.48, 0.46]); bx(0, 0, 0.3, L, 9.8, W, BE);
+    for (const e of [1, -1]) { for (const a of [-3.3, 0, 3.3]) { if (e < 0 && a === 0) { bx(a, e * W / 2, 0.1, 1.15, 2.2, 0.12, [0.3, 0.36, 0.42]); } else ok(a, 1.15, 2.1, 1.25, e); ok(a, 4.55, 2.1, 1.35, e); ok(a, 7.95, 2.1, 1.35, e); }
+      for (const u of [4.55, 7.95]) bx(e * L / 2, 0, u, 0.1, 1.35, 2.6, ST); bx(e * (L / 2 + 0.02), -q * (W / 2 - 0.3), 0.3, 0.1, 9.6, 0.1, [0.4, 0.42, 0.44]); }
+    bx(0, 0, 3.55, L + 0.06, 0.16, W + 0.06, [0.68, 0.68, 0.65]);
+    bx(0, 0, 7.0, L + 0.06, 0.16, W + 0.06, [0.68, 0.68, 0.65]); bx(0, 0, 10.05, L + 0.24, 0.45, W + 0.24, [0.72, 0.72, 0.69], [0.47, 0.47, 0.45]);
+    bx(-2.6, -q * 1.4, 10.5, 1.3, 0.5, 1.0, [0.62, 0.64, 0.64]); bx(3.6, -q * 2.4, 10.5, 0.07, 2.2, 0.07, SI);
+    exclPush(x, z, Math.hypot(L, W) / 2 + 2); if (senca) senca.push([x, z, L / 2 + 0.6, W / 2 + 0.6, rot, 2.2, 0.8]); st.stolp = 1;
+  }
+  // the garages' long roof (one pale sheet before): the seams of the sheeting, sooty streaks, light panels, the vents of the workshops and an edge with a gutter, by eye; laid on
+  // the roof as the builder has made it (its up-facing faces over the row), in the builder's own plain material, so joined with it
+  function peStrehaBoksov(out) {
+    const B = out.pitBoxes; if (!B || B.length < 2 || !out.matV) return; const a = B[0], b = B[B.length - 1], l = Math.hypot(b.ox - a.ox, b.oz - a.oz), X = (b.ox - a.ox) / l, Z = (b.oz - a.oz) / l, S = []; let m0 = null;
+    const uv = (P, k) => { const dx = P.getX(k) - a.ox, dz = P.getZ(k) - a.oz; return [dx * X + dz * Z, dx * a.nx + dz * a.nz, P.getY(k)]; };
+    out.root.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || m.material !== out.matV || !m.geometry.attributes.normal) return; const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, I = m.geometry.index, n = I ? I.count : P.count;
+      for (let t = 0; t < n; t += 3) { const k = [0, 1, 2].map(e => I ? I.getX(t + e) : t + e); if (N.getY(k[0]) < 0.9) continue; const V = k.map(e => uv(P, e)), v0 = Math.min(...V.map(q => q[1])), v1 = Math.max(...V.map(q => q[1])), u0 = Math.min(...V.map(q => q[0])), u1 = Math.max(...V.map(q => q[0])); if (v0 < 22 || v1 > 38 || v1 - v0 < 8 || V[0][2] < a.y + 5 || u0 < -14 || u1 > l + 14) continue; S.push([V, u0, u1, v0, v1]); m0 = m0 || m; } });
+    if (!S.length) return; let v0 = 1e9, v1 = -1e9, u0 = 1e9, u1 = -1e9; for (const s of S) { u0 = Math.min(u0, s[1]); u1 = Math.max(u1, s[2]); v0 = Math.min(v0, s[3]); v1 = Math.max(v1, s[4]); }
+    const y = (u) => { let r = -1e9; for (const [[A, C, D], a0, a1] of S) { if (u < a0 - 0.01 || u > a1 + 0.01) continue; for (const e of [0.5]) { const v = lerp(v0, v1, e), d = (C[0] - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (C[1] - A[1]); if (!d) continue; const p = ((u - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (v - A[1])) / d, q = ((C[0] - A[0]) * (v - A[1]) - (u - A[0]) * (C[1] - A[1])) / d; r = Math.max(r, A[2] + p * (C[2] - A[2]) + q * (D[2] - A[2])); } } return r; };
+    const g = new GB(), w = (u, v, h) => [a.ox + X * u + a.nx * v, h, a.oz + Z * u + a.nz * v], rot = Math.atan2(Z, X), ploskev = (a0, a1, b0, b1, c, d) => { const h0 = y(a0), h1 = y(a1); if (h0 < 0 || h1 < 0 || Math.abs(h1 - h0) > 0.12) return; g.quadO(w(a0, b0, h0 + d), w(a1, b0, h1 + d), w(a1, b1, h1 + d), w(a0, b1, h0 + d), c, w((a0 + a1) / 2, (b0 + b1) / 2, h0 - 3)); };
+    const kos = (u, v, h0, lu, hh, lv, c, t) => { const h = y(u); if (h < 0) return; const p = w(u, v, 0); box(g, p[0], h + h0, p[2], lu, hh, lv, rot, c, t); };
+    for (let u = u0 + 1.2, k = 0; u < u1 - 1; u += 1.2, k++) { const t = 0.5 + 0.12 * peH(k, 5); if (k % 3 === 0) { const q = 0.55 + 0.05 * peH(k, 9); ploskev(u, u + 1.2 * (1 + (k % 2)), v0 + 0.3, v1 - 0.3, [q, q, q * 0.97], 0.035); } ploskev(u - 0.05, u + 0.05, v0 + 0.2, v1 - 0.2, [t * 0.86, t * 0.87, t * 0.87], 0.055); }
+    for (let u = u0 + 5, k = 0; u < u1 - 4; u += 9.6, k++) { ploskev(u, u + 1.1, v0 + 2.6, v0 + 7.4, [0.66, 0.71, 0.72], 0.07); if (k % 2) kos(u + 4.8, v0 + 6.5, 0, 0.9, 0.75, 0.9, [0.52, 0.54, 0.54], [0.36, 0.37, 0.37]); else kos(u + 4.2, v0 + 7.6, 0, 0.32, 0.9, 0.32, [0.44, 0.45, 0.46]); }
+    for (let u = u0 + 1.5; u < u1 - 1; u += 3) { kos(u, v0 + 0.06, -0.12, 3.02, 0.3, 0.14, [0.42, 0.44, 0.45]); kos(u, v1 - 0.06, -0.12, 3.02, 0.3, 0.14, [0.42, 0.44, 0.45]); }
+    if (g.empty) return; const m = new THREE.Mesh(g.geometry(), out.matV); m.castShadow = m0.castShadow; m.receiveShadow = m0.receiveShadow; m.renderOrder = m0.renderOrder; m.matrixAutoUpdate = false; m0.parent.add(m);
+  }
+
   // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines, peHisa: white or grey render under dark slate,
   // the hall in cream sheet with green trim, as the halls beside it in the photographs; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
   // before the crowds and the trees, which keep clear of them
   function peExtra(o) {
-    const { scen, exclPush, CR, root, out, tex, naCesti } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, fence: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex, naCesti } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, fence: 0, far: 0, sipine: 0, marram: 0 };
     const b7 = sk.bld || [], WALL = [[0.93, 0.93, 0.9], [0.8, 0.8, 0.78], [0.88, 0.86, 0.8]], ROOF = [[0.27, 0.28, 0.31], [0.36, 0.37, 0.39]];
     for (let k = 0; k < b7.length; k += 7) {
       const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);
@@ -392,7 +462,9 @@
     }
     if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), mrezaMat()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
+    peStolp(o, st);
     peGorse(o, st);
+    peSipKraji(o, st);
     if (T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, T.def.far, 'summer', 6, peFarFn(T.def.far)); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
@@ -619,10 +691,11 @@
   // at night the world's own things cast no shadow (the moon's is a tenth of the day's and hardly to be seen; the cars keep theirs), nor are the faint shade at the feet of things and the bare spots in the grass drawn (a spot changes the dark picture by a tenth of one of 255 steps): the draw calls the headlights take, given back.
   // Every frame once the camera stands (dyn.afterCam), by the hour the renderer shows, so a night that falls or lifts during a race goes right
   function peNoc(w) {
-    const L = [], H = [], D = peDrobno.slice(), O = [], R = new Set(), prev = w.dyn && w.dyn.afterCam; let noc = false; if (!w.dyn || typeof Render === 'undefined') return;
+    const L = [], H = [], Z = [], D = peDrobno.slice(), O = [], R = new Set(), prev = w.dyn && w.dyn.afterCam; let noc = false; if (!w.dyn || typeof Render === 'undefined') return;
     w.root.traverse((m) => { if (m.isMesh && m.castShadow) L.push(m); if (m.isMesh && (m.name === 'people' || m.name === 'crowd')) O.push(m); if (m.isMesh && (m.name === 'ao' || m.name === 'krpe') && m.visible) H.push(m); });
     w.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-      const n = !!Render.atmos && Render.atmos.tod === 'night'; if (n !== noc) { noc = n; for (const m of L) m.castShadow = !n; for (const m of H) m.visible = !n; if (!n) for (const m of D) m.visible = true; }
+      const n = !!Render.atmos && Render.atmos.tod === 'night'; if (n !== noc) { noc = n; if (!Z.length) w.root.traverse((m) => { if (m.name === 'zaslon-okvir') { Z.push(m); if (m.castShadow) L.push(m); } });   // (the big screen's frame comes after the world)
+        for (const m of L) m.castShadow = !n; for (const m of H) m.visible = !n; if (!n) for (const m of D) m.visible = true; }
       if (n) for (const m of D) { const b = m.geometry.boundingBox, x = cam.position.x, z = cam.position.z; m.visible = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)) < PE_TEMA; }
       for (const m of R) if (!m.visible) m.visible = true;   // (hidden here the frame before)
       R.clear(); if (n) for (const m of O) { if (!m.visible) continue; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, e = m.matrixWorld.elements;
@@ -633,8 +706,55 @@
     const n = opts.tier > 1 && typeof Render !== 'undefined' && Render.atmos && Render.atmos.tod === 'night';
     peDrobno.length = 0; peNocni = n; PE_KOS = n ? 56000 : 24000; PE_KOS1 = n ? 48000 : opts.tier > 1 ? 16000 : 15000;
   }
+  // »Videz, 16. krog«: the small things drawn alone, each a call: joined with their like (VISOKA). The chequered line across the road, some cells of a picture, as painted squares with the pit lane's lines, and those with
+  // the road's own (the same paint, worn as they are); the double-sided plain things with the other plain ones, their triangles laid twice; the gantry's one board and the small
+  // windows in one picture, the people of two stands side by side in one mesh. The same places, shapes and colours
+  function peMali(w) {
+    let vz = null, pit = null, ces = null, sah = null, ds = null, ljudje = []; const okna = [], mat = new Map();
+    w.root.traverse((m) => { const t = m.isMesh && !m.isInstancedMesh && m.material, g = t && m.geometry; if (!t || Array.isArray(t) || !t.isMeshLambertMaterial || !m.visible || m.parent.visible === false || !m.matrix.equals(PE_ID) || m.children.length || Object.keys(m.userData).length) return;
+      if (m.name === 'people') { ljudje.push(m); return; }
+      const n = g.attributes.position.count, i = t.map && t.map.image, u = t.userData;
+      if (u.crte) { if (u.ceU) ces = ces || m; else (pit = pit || []).push(m); }
+      else if (!i && !m.name && t.vertexColors && t.side === THREE.FrontSide && !u.noVz && !t.transparent && !g.index) { mat.set(t, (mat.get(t) || 0) + n); if (!vz || mat.get(t) > mat.get(vz.material)) vz = m; }
+      else if (!i && !m.name && t.vertexColors && t.side === THREE.DoubleSide && !t.transparent && !u.noVz && n < 6000 && !g.attributes.peW) (ds = ds || []).push(m);
+      else if (i && n === 6 && !g.index && i.width === 64 && i.height === 16) sah = m;
+      else if (i && !g.index && !m.name && n < 100 && !t.transparent && !m.castShadow) okna.push(m); });
+    const plos = (m, P, N, C) => { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3)); const q = new THREE.Mesh(g, m.material); q.name = m.name; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.renderOrder = m.renderOrder; q.matrixAutoUpdate = false; m.parent.add(q); return q; };
+    const proc = (m) => { m.parent.remove(m); m.geometry.dispose(); };
+    if (sah && pit) {   // (two triangles, the corners by their uv; a square of the picture is 4 points)
+      const g = sah.geometry, p = g.attributes.position, U = g.attributes.uv, i = sah.material.map.image, D = i.getContext('2d').getImageData(0, 0, 64, 16).data, u1 = Math.max(...[0, 1, 2, 3, 4, 5].map(k => U.getX(k))), v1 = Math.max(...[0, 1, 2, 3, 4, 5].map(k => U.getY(k))), kot = (a, b) => { for (let k = 0; k < 6; k++) if (Math.abs(U.getX(k) - a) + Math.abs(U.getY(k) - b) < 1e-6) return new THREE.Vector3().fromBufferAttribute(p, k); return null; };
+      const o = kot(0, 0), a = kot(u1, 0), b = kot(0, v1), c = kot(u1, v1), nx = Math.round(u1 * 16), nv = Math.round(v1 * 4);
+      if (o && a && b && c && nx && nv && sah.material.map.repeat.x === 1) { const P = [], N = [], C = [], K = new THREE.Color(), tk = (x, y) => new THREE.Vector3().copy(o).addScaledVector(new THREE.Vector3().subVectors(a, o), x / nx).addScaledVector(new THREE.Vector3().subVectors(b, o), y / nv), gor = new THREE.Vector3().subVectors(a, o).cross(new THREE.Vector3().subVectors(b, o)).y > 0;
+        for (let x = 0; x < nx; x++) for (let y = 0; y < nv; y++) { const d = ((15 - (y * 4 + 2)) * 64 + x * 4 + 2) * 4; K.setRGB(D[d] / 255, D[d + 1] / 255, D[d + 2] / 255); if (sah.material.map.colorSpace === THREE.SRGBColorSpace || sah.material.map.encoding === 3001) K.convertSRGBToLinear();
+          const q = [tk(x, y), tk(x + 1, y), tk(x + 1, y + 1), tk(x, y + 1)]; for (const k of gor ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(q[k].x, q[k].y, q[k].z); N.push(0, 1, 0); C.push(K.r, K.g, K.b); } }
+        pit.push(plos(pit[0], P, N, C)); proc(sah); } }
+    if (pit && ces) { for (const m of pit) { m.material = ces.material; m.name = ces.name; m.renderOrder = ces.renderOrder; m.castShadow = ces.castShadow; m.receiveShadow = ces.receiveShadow; const g = m.geometry; if (ces.geometry.index && !g.index) { const J = new Uint32Array(g.attributes.position.count); for (let k = 0; k < J.length; k++) J[k] = k; g.setIndex(new THREE.BufferAttribute(J, 1)); } } }
+    if (ds && vz) for (const m of ds) { const g = m.geometry, I = g.index, n = I ? I.count : g.attributes.position.count, A = ['position', 'normal', 'color'].map(k => g.attributes[k]), B = [[], [], []]; if (A.some(a => !a || a.itemSize !== 3)) continue;
+      for (const s of [1, -1]) for (let t = 0; t < n; t += 3) for (const q of s > 0 ? [0, 1, 2] : [0, 2, 1]) { const v = I ? I.getX(t + q) : t + q; for (let j = 0; j < 3; j++) { const f = j === 1 ? s : 1; B[j].push(A[j].getX(v) * f, A[j].getY(v) * f, A[j].getZ(v) * f); } }
+      const q = plos(vz, ...B); q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; proc(m); }
+    if (okna.length > 1) {   // (the pictures side by side in one, a repeated one as often as it is seen; a border of its own round each)
+      const cv = document.createElement('canvas'), x = cv.getContext('2d'), M = [], W = 512, H = 512; cv.width = W; cv.height = H; let cy = 8;
+      for (const m of okna) { const U = m.geometry.attributes.uv, t = m.material.map, i = t.image; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let k = 0; k < U.count; k++) { a = Math.min(a, U.getX(k)); b = Math.max(b, U.getX(k)); c = Math.min(c, U.getY(k)); d = Math.max(d, U.getY(k)); }
+        const u0 = Math.floor(a * i.width + 0.01), v0 = Math.floor(c * i.height + 0.01), v1 = Math.ceil(d * i.height - 0.01), sw = Math.ceil(b * i.width - 0.01) - u0, sh = v1 - v0; if (sw > W - 16 || cy + sh + 8 > H || t.repeat.x !== 1 || t.repeat.y !== 1 || t.offset.x || t.offset.y || m.material.color.getHex() !== 0xffffff) continue;
+        x.save(); x.beginPath(); x.rect(4, cy - 4, sw + 8, sh + 8); x.clip(); for (let k = Math.floor(a) - 1; k <= Math.ceil(b); k++) for (let q = Math.floor(c) - 1; q <= Math.ceil(d); q++) if (t.wrapS === THREE.RepeatWrapping || (k === 0 && q === 0)) x.drawImage(i, 8 + k * i.width - u0, cy + v1 - (q + 1) * i.height); x.restore();
+        M.push([m, cy, u0, v1, i.width, i.height]); cy += sh + 16; }
+      if (M.length > 1) { const m0 = M[0][0], t = new THREE.CanvasTexture(cv), mt = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); for (const k of ['colorSpace', 'encoding', 'anisotropy']) if (k in m0.material.map) t[k] = m0.material.map[k];
+        for (const [m, y, u0, v1, iw, ih] of M) { const U = m.geometry.attributes.uv, B = new Float32Array(U.count * 2); for (let k = 0; k < U.count; k++) { B[k * 2] = (8 + U.getX(k) * iw - u0) / W; B[k * 2 + 1] = 1 - (y + v1 - U.getY(k) * ih) / H; }
+          m.geometry.setAttribute('uv', new THREE.BufferAttribute(B, 2)); if (!m.material.vertexColors) m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(U.count * 3).fill(1), 3)); m.material = mt; m.receiveShadow = true; m.renderOrder = 0; } } }
+    // the ragged edge of the asphalt with the soft roadside's own picture and state (its quarters of the lap too); the worn grass in one picture with the road's decals
+    const rob = [], meh = []; let obr = null, dek = null; w.root.traverse((m) => { const t = m.isMesh && m.material, i = t && t.map && t.map.image; if (m.name === 'roadside-edge') rob.push(m); else if (m.name === 'roadside-soft') meh.push(m); else if (m.name === 'worn') obr = m; else if (i && !m.isInstancedMesh && !m.name && t.transparent && t.polygonOffset && i.width === 1024 && i.height === 1024) dek = dek || m; });
+    if (meh.length && rob.length && rob[0].material.map === meh[0].material.map) for (const m of rob) { m.material = meh[0].material; m.name = meh[0].name; }
+    if (obr && dek && dek.geometry.index && obr.geometry.attributes.color.itemSize === dek.geometry.attributes.color.itemSize) { const D = [], t0 = dek.material.map, H = 1024 + 16 + 256; w.root.traverse((m) => { if (m.isMesh && m.material === dek.material) D.push(m); });
+      if (D.every(m => m.geometry.attributes.uv.array.every(v => v >= -1e-4 && v <= 1.0001))) { const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 1024; cv.height = H; x.drawImage(t0.image, 0, 0); x.drawImage(obr.material.map.image, 0, 1040);
+        const t = new THREE.CanvasTexture(cv); for (const k of ['colorSpace', 'encoding', 'anisotropy']) if (k in t0) t[k] = t0[k];
+        const uv = (m, su, y, h) => { const a = m.geometry.attributes.uv, B = new Float32Array(a.count * 2); for (let k = 0; k < a.count; k++) { B[k * 2] = a.getX(k) * su; B[k * 2 + 1] = 1 - (y + (1 - a.getY(k)) * h) / H; } m.geometry.setAttribute('uv', new THREE.BufferAttribute(B, 2)); };
+        for (const m of D) uv(m, 1, 0, 1024); uv(obr, 0.25, 1040, 256); dek.material.map = t; obr.material = dek.material; obr.name = dek.name; obr.renderOrder = dek.renderOrder; obr.castShadow = dek.castShadow; obr.receiveShadow = dek.receiveShadow; } }
+    // the people of two stands side by side in one mesh
+    for (let i = 0; i < ljudje.length; i++) for (let j = i + 1; j < ljudje.length; j++) { const a = ljudje[i], b = ljudje[j], A = a.geometry, B = b.geometry; if (a.material !== b.material || A.index || B.index) continue; A.computeBoundingSphere(); B.computeBoundingSphere(); if (A.boundingSphere.center.distanceTo(B.boundingSphere.center) > 45) continue;
+      for (const n in A.attributes) { const p = A.attributes[n], q = B.attributes[n], C = new p.array.constructor(p.array.length + q.array.length); C.set(p.array); C.set(q.array, p.array.length); A.setAttribute(n, new THREE.BufferAttribute(C, p.itemSize, p.normalized)); } A.computeBoundingSphere(); A.boundingBox = null; proc(b); ljudje.splice(j--, 1); }
+  }
   function peLahko(w, track, opts, scene) {
-    peMera(opts); return API.ownRnd(() => { peCvet(w); peCesta(w); if (opts.tier > 1) { peIste(w); peStopnice(w); } const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); peNoc(w); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
+    peMera(opts); return API.ownRnd(() => { peCvet(w); peCesta(w); if (opts.tier > 1) { peIste(w); peStopnice(w); peMali(w); } const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); peNoc(w); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
   }
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
   // »Videz, 8. krog«: the autumn is this track's own (as js/world-bigsur.js): the shared one turns every green to straw and the grass picture orange once more, and on this
@@ -643,7 +763,7 @@
   World.ext.pembrey = (scene, tex, opts) => {
     API.peJesen = !!opts && opts.season === 'autumn';
     if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
-    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peSkladi(out, tex, scene); peBoksi(out, tex); peGaraze(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peSkladi(out, tex, scene); peBoksi(out, tex); peGaraze(out, tex); peStrehaBoksov(out); peSipine(out); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
   // the pit lane and its apron (»Videz, 11. krog«) in the old tarmac of the links and the paddock (js/world-pembrey-obcestje.js asfaltTex), not in the road's own: the
   // builder lays them in the road's material, their uv the place in the world / 8 m, which the road's never is. The same mesh, only its picture changes
