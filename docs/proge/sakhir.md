@@ -355,6 +355,18 @@ K1454, samo `js/world-sakhir.js`; trasa, višine, ograje, trki in fizika so enak
 
 Manj klicev stane 38 do 75 tisoč oglišč več pri 900 in 3700 m. **Ostaja:** VISOKA je na štartu zvečer in ponoči ter pri 2880 in 5200 m zvečer (318/789 in 404/837) nad ~300 klici, a pod izhodiščem (332/744 in 412/842). Slike: veja `slike/sakhir-k1454-3012`.
 
+## Krog 14 videza (30. 12. 2026)
+
+K1476, `js/world-sakhir.js` in ena vrstica `js/tracks/sakhir.js` (`cars: 5`: v gneči kaže veliki zaslon mirno lestvico namesto žive slike); trasa, višine, ograje, trki in fizika so enaki.
+
+1. **Manj klicev** (`skManjKlicev`): mirne mreže (oznake, napisi, ograje, zidovi, stopnice tribun), razpotegnjene okrog proge, se rišejo samo, kadar je katera od njihovih škatel po 48 m v pogledu; enako njihove senčne kopije. Stopnice tribun, sledi na asfaltu in posamezne rastline ter kamni so združeni. Dim letal se ne riše, kadar ni v pogledu. Gledalci dlje od 25 m od roba svoje skupine ne mečejo sence.
+2. **Grmi puščave** (vsa proga, od blizu pri 900 m desno): namesto gladke blazine nizek grm iz šopov sivozelenih in posušenih slamnatih vejic z majhnimi debelimi listi (*Tetraena qatarensis*).
+3. **Sipinice ob grmih** (nabkhe): nizek kup pihanega peska z repom po vetru; vsi repi kažejo v isto smer (`SK_VET`, `skPoVetru`).
+
+**Viri** (prebrani samo povzetki iskanja, strani ne): grm je med najpogostejšimi v Bahrajnu, nizek, z majhnimi debelimi listi (Wikipedija, »Tetraena qatarensis«, »Flora of Bahrain«); pesek se nabira ob grmih v nabkhe, tudi ob tej vrsti v Kuvajtu (Wikipedija, »Nabkha«; članek o nabkhah v Kuvajtu, Flora 2010). **Ocena, brez vira:** velikost, gostota in odtenek grmov ter smer in dolžina repov. OpenStreetMap (Overpass) med delom ni bil dosegljiv, zato lege grmov niso iz njega.
+
+**Meritev:** končna tabela sledi v naslednjem commitu.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
