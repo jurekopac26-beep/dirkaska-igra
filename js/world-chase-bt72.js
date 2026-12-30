@@ -100,7 +100,7 @@
       put: (soft, g, x, y, z, o, R, c, sl) => { const u = R(), h = R(), k = 1 + 0.6 * Math.min(1, (o - 8) / 52);
         if (c === 1) {   // under the forest: leaf litter, ferns, the dark undergrowth
           if (u < 0.45) { soil(soft, g, x, z, (1.0 + R() * 1.2) * k, C_(R, R() < 0.7 ? SV.litter : SV.soilR), R, 0.05); return 'listje'; }
-          if (u < 0.75) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.35) * k, 0.35 + h * 0.3, C_(R, SV.fern, 0.03), R, 6); return 'praprot'; }
+          if (u < 0.75) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.35) * k, 0.35 + h * 0.3, C_(R, SV.fern, 0.03), R, 6, 4); return 'praprot'; }
           cushion(soft.get(x, z), x, y, z, (0.6 + h * 0.6) * k, 0.4 + h * 0.4, C_(R, SV.bush, 0.025), R); return 'grmi'; }
         if (u < 0.55) { const v = R();
           const col = (sl > 0.9 || rock(c)) && v < 0.6 ? C_(R, SV.soilR) : v < 0.5 ? C_(R, SV.green) : v < 0.85 ? C_(R, SV.bleach) : C_(R, SV.soilR);
