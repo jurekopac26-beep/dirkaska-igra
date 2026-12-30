@@ -46,8 +46,11 @@ try {
     await page.evaluate(() => {
       const g = window.__game; g.pause();
       Render.setDebug({ allCars: true }); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
-      const culled = []; Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-      Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
+      const culled = [], all = new Set(); Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } if (o.isMesh && o.geometry) all.add(o.geometry); });
+      // (the hidden ones too, each once in a stand-in that draws nothing: the rivals' loose panels, 12-17 boxes a car, are sent ahead by the
+      // game's warmStep, some each frame, so the frames run before the pause decided how many cars' were counted: 276 or 311 on the same track)
+      const mat = new THREE.MeshBasicMaterial({ visible: false }), sent = new THREE.Group(); for (const q of all) { const m = new THREE.Mesh(q, mat); m.frustumCulled = false; sent.add(m); }
+      Render.scene.add(sent); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true }); Render.scene.remove(sent); mat.dispose();
       for (const o of culled) o.frustumCulled = true; Render.setDebug({ allCars: false });
     });
   };
