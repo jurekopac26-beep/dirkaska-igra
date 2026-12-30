@@ -442,7 +442,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Pikes Peak: Closed race by default, Open roads one tap away (the time trial is not on the row any more: the user, 30. 12. 2026)', /Closed ?race/i.test(a.mode) && a.s === 'race' && /6\.12 km$/.test(a.len) && a.lenSeen && !a.hid && /Open ?roads/i.test(b.mode) && b.s === 'traffic', JSON.stringify({ a, b }));
     const tt = await pick('tapini', 'tapini'), c = await row();
     T.check('the quick list: no Time trial on the row or the card\'s head (Pikes Peak, Tapini)', [tp, tt].every(x => /\|.+$/.test(x) && !/time ?trial/i.test(x)), tp + ' ; ' + tt);
-    T.check('Tapini: Closed race, no TEST or PENDING', /Closed ?race/i.test(c.mode) && c.s === 'race' && /0\.96 km$/.test(c.len) && c.lenSeen && !c.hid, JSON.stringify(c));
+    T.check('Tapini: the Open roads picked on Pikes Peak stay picked, no TEST or PENDING', /Open ?roads/i.test(c.mode) && c.s === 'traffic' && /0\.96 km$/.test(c.len) && c.lenSeen && !c.hid, JSON.stringify(c));
     await click(page, 'race-single'); await raceOn(page, 'tapini');
     const r = await page.evaluate(() => ({ tt: !!__game.race.timeTrial, cars: __game.race.cars.length }));
     T.check('its Race!: a race with rivals, no time trial', !r.tt && r.cars > 1 && !real(errors).length, JSON.stringify({ r, errors: real(errors) }));
