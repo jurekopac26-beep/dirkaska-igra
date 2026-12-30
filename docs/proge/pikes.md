@@ -473,3 +473,36 @@ Izhodišče je deseti krog. Obe cesti sta posneti iz kamere za avtom na 12 mesti
 - Lisast asfalt in poševne lise na bankini: skupna tekstura in relief (`js/vzmetenje.js`), izven datotek proge.
 - Pri 300 m so gozdna tla še vedno toplo rjava; sprememba je tam majhna.
 - Iz desetega kroga: okrogle temne krošnje pri 1500 m, svetel mnogokotnik desno od velike skale pri 5630 m, svetel breg na makadamu pri 5900 m, ponavljajoč se vzorec valov na zbiralniku pri 200 m.
+
+## Dvanajsti krog videza: manj oglišč v gneči, skalna polja, bori ob gozdni meji (30. 12. 2026, veja `proge/pikes-videz12-k1396-3012`)
+
+Izhodišče je enajsti krog po neodvisnem pregledu. Spremenjena je samo `js/world-pikes.js`; os, širina, višine, ograje, trki in vožnja so enaki. **Videz čaka na potrditev uporabnika.**
+
+**Manj risanja, ista slika**: trikotniki velikih mrež sveta so urejeni vzdolž ceste, zato `js/perf-mesta.js` nariše samo odsek v vidnem polju. Slika je bila na primerjanih mestih enaka (0 % razlike). Na NIZKI imajo oddaljene skale bolj grobo obliko.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| pobočja nad okoli 3150 m proge, obe cesti | gola tla z redkimi okroglimi skalami | polja oglatih granitnih blokov v skupinah, za ograjami | OSM, pot 418797484 (`natural=scree`) |
+| bori ob gozdni meji (2700–3100 m) | ločene krogle na golih steblih | ena strnjena, nepravilna krošnja; nekaj nizkega, od vetra sključenega rastja več | splošno znana oblika bora *Pinus aristata*; brez fotografij, ocena |
+| okrogle temne krošnje pri 1500 m | ena temna krogla | svetlejša krošnja iz treh delov | ocena |
+| brežine pri 5300 m | beli krogi snega ob skalah na strmini | na strmini (nagib nad 0,4) snega v zavetrju skal ni | ocena |
+
+**Meritve v gneči** (22 avtov, 844 × 390, najtežji del 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| makadam, NIZKA | 203 → 211 | 1002 → 863 |
+| makadam, VISOKA | 227 → 227 | 902 → 785 |
+| asfalt, NIZKA | 219 → 212 | 964 → 828 |
+| asfalt, VISOKA | 255 → 224 | 930 → 789 |
+
+Časa slike na telefonu nismo merili.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza se namerno spremeni na obeh cestah; rdeč je bil že na izhodišču. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Bloki so samo videz (za ograjo), trka nimajo.
+- Svetel mnogokotnik z ostrim robom desno pri 5630 m (pregib mreže tal), svetel breg na makadamu pri 5900 m, vzorec valov na zbiralniku pri 200 m, rahlo vijolična brežina pri 5300 m na NIZKI.
+- Poševne lise na bankini (5300–5630 m): skupni relief `js/vzmetenje.js`, izven datotek proge.
+- Prostih fotografij v tem krogu nismo mogli odpreti.

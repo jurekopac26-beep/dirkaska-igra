@@ -117,6 +117,10 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedmi krog videza«). Na makad
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Nov krog videza: deset najšibkejših mest«). Na makadamu je razlika največja: belih pasov ob robu in ravnih prečnih črt ni več, vozišče je po vsej progi rožnato siv granitni drobir z vidnimi kolesnicami, greben ob robu se zlije s tlemi. Oblika ceste (`cross`, `js/makadam-relief.js`) in s tem vožnja sta enaki. Videz čaka na potrditev uporabnika.
 
+## Dvanajsti krog videza (30. 12. 2026, veja `proge/pikes-videz12-k1396-3012`)
+
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Dvanajsti krog videza«). V gneči 22 avtov na NIZKI največ 1002 → 863 tisoč oglišč (meja 900). Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
