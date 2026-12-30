@@ -47,19 +47,19 @@
     }
     Object.defineProperty(p, 'gl', { value: out }); return out;
   }
-  function agKrosnja(g, cl, LF, R, n, size, far) {
+  function agKrosnja(g, cl, LF, R, n, size, far, drobno) {   // (drobno: by the road, the leaves narrower as well as smaller)
     cl.forEach(([x, y, z, r, sy], q) => {
-      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : 0.72), sy * 1.05, L.map((v) => v * 0.8), R, 0.42, 0.62, 1.0, false);
+      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : drobno ? 0.52 : 0.72), sy * 1.05, L.map((v) => v * (drobno ? 0.62 : 0.8)), R, drobno ? 0.6 : 0.42, 0.62, 1.0, false);
       for (let i = 0; i < n; i++) {
-        const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (0.55 + R() * 0.62);   // (from the top down to a little under the middle)
-        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (far ? 0.42 + R() * 0.2 : 0.32 + R() * 0.16), dip = (R() - 0.62) * l * 0.8;
+        const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (drobno ? 0.5 + (i % 3) * 0.2 + R() * 0.26 : 0.55 + R() * 0.62);   // (from the top down to a little under the middle)
+        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (far ? 0.42 + R() * 0.2 : drobno ? 0.24 + R() * 0.12 : 0.32 + R() * 0.16), dip = (R() - 0.62) * l * 0.8;
         const f = [Math.cos(b) * l, dip, Math.sin(b) * l], s = [-Math.sin(b) * w, (R() - 0.5) * w * 0.9, Math.cos(b) * w];
         const nn = [d[0] * 0.55, 0.75 + e * 0.25, d[2] * 0.55], ln = Math.hypot(nn[0], nn[1], nn[2]), N = [nn[0] / ln, nn[1] / ln, nn[2] / ln], k = (0.8 + 0.3 * Math.max(0, e)) * (0.84 + R() * 0.32), C = [L[0] * k * 1.06, L[1] * k * 1.06, L[2] * k], D = [L[0] * k * 0.72, L[1] * k * 0.74, L[2] * k * 0.72];
         g.triON([c[0] - f[0] * 0.7 + s[0], c[1] - f[1] * 0.7 + s[1], c[2] - f[2] * 0.7 + s[2]], [c[0] - f[0] * 0.7 - s[0], c[1] - f[1] * 0.7 - s[1], c[2] - f[2] * 0.7 - s[2]], [c[0] + f[0], c[1] + f[1], c[2] + f[2]], N, N, N, [c[0], c[1] - 1, c[2]], D, C, C);
       }
     });
   }
-  function agTreeGeo(kind, far) {
+  function agTreeGeo(kind, far, drobno) {
     const g = new GB(), R = rng(8641 + kind * 7 + (far ? 1 : 0));
     if (kind === 0) {   // a mesquite: the trunk forks at a quarter of the height, the limbs bend out to a crown wider than the tree is tall
       const bark = [0.62, 0.52, 0.42], LF = [[0.37, 0.42, 0.22], [0.33, 0.39, 0.2], [0.4, 0.44, 0.24], [0.35, 0.41, 0.22]], cl = [];
@@ -75,7 +75,7 @@
         if (!far && q % 2) cl.push([Math.cos(a + 0.8) * 0.21, 0.8 + R() * 0.05, Math.sin(a + 0.8) * 0.2, 0.18, 0.62]);
       }
       cl.push([0.03, 0.88, -0.02, far ? 0.27 : 0.22, 0.58]);
-      agKrosnja(g, cl, LF, R, far ? 14 : 50, far ? 0.085 : 0.051, far);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 118 : 50, far ? 0.085 : drobno ? 0.035 : 0.051, far, drobno);
     } else if (kind === 1) {   // a huizache: a few thin stems from the ground spread under a flat umbrella
       const bark = [0.58, 0.49, 0.4], LF = [[0.29, 0.37, 0.18], [0.25, 0.34, 0.16], [0.32, 0.39, 0.19], [0.27, 0.35, 0.17]];
       if (far) cyl(g, 0, -0.02, 0, 0.04, 0.64, 4, bark, null, 0.02);
@@ -86,7 +86,7 @@
       const cl = far ? [[0, 0.8, 0, 0.36, 0.34], [0.2, 0.68, 0.06, 0.24, 0.4], [-0.16, 0.68, -0.12, 0.24, 0.4]]
         : [[0.02, 0.86, 0, 0.18, 0.4], [0.24, 0.8, 0.07, 0.16, 0.45], [-0.19, 0.83, 0.15, 0.17, 0.42], [-0.08, 0.77, -0.24, 0.16, 0.45], [0.15, 0.82, -0.19, 0.14, 0.45], [0.07, 0.76, 0.25, 0.14, 0.45],
           [0.33, 0.66, -0.11, 0.12, 0.5], [-0.33, 0.68, 0.0, 0.13, 0.5], [-0.24, 0.62, -0.2, 0.1, 0.55]];   // (the top flat, a lower tier round its edge)
-      agKrosnja(g, cl, LF, R, far ? 14 : 48, far ? 0.08 : 0.049, far);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 104 : 48, far ? 0.08 : drobno ? 0.035 : 0.049, far, drobno);
     } else {   // a nopal: the old pads at the bottom grown into a woody trunk, the young ones in chains on their rims, each in a plane of its own
       const PD = [[0.47, 0.57, 0.41], [0.51, 0.6, 0.43], [0.44, 0.54, 0.4], [0.54, 0.6, 0.41]], m = far ? 6 : 8;   // (the pads grey-green, glaucous)
       cyl(g, 0, -0.02, 0, 0.06, 0.3, far ? 4 : 5, [0.44, 0.4, 0.33], null, 0.045);
@@ -120,13 +120,16 @@
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the few groves mesquites; the
   // scrub huizaches and nopal with a mesquite here and there; on the grassland lone huizaches and mesquites, a nopal; round the houses mesquites
+  const AG_DROBNO = 26;
   const AG_WOODS = {
-    n: 3, geo: (k) => agTreeGeo(k % 3, k >= 3), cr: [0.4, 0.42, 0.3], p: [0.06, 0.6, 0.5, 0.04],   // (denser than the sources' lone trees, ~2.7x on the grass: the user's b of 23. 11.)
-    pick(cl, R, far) {
+    // (kinds 0-2 as before; 4 and 5 the mesquite and the huizache within AG_DROBNO m of the barrier, their leaves finer, 29 December: from the camera
+    // behind the car a leaf there was up to a metre long. 3 is never planted: the shared builder keeps it for Rio's trees in bloom)
+    n: 6, geo: (k) => agTreeGeo(k % 6 % 4 % 3, k >= 6, k % 6 > 3), cr: [0.4, 0.42, 0.3, 0.3, 0.4, 0.42], blizu: null, p: [0.06, 0.6, 0.5, 0.04],   // (denser than the sources' lone trees, ~2.7x on the grass: the user's b of 23. 11.)
+    pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       const sp = cl === 1 ? (r < 0.7 ? 0 : r < 0.95 ? 1 : 2) : cl === 2 ? (r < 0.45 ? 1 : r < 0.8 ? 2 : 0) : cl === 3 ? (r < 0.6 ? 0 : 1) : r < 0.5 ? 1 : r < 0.85 ? 0 : 2;
       let h = sp === 0 ? 4 + r2 * 4 : sp === 1 ? 2.2 + r2 * 2.8 : 1.8 + r2 * 2.2; if (far) h *= 1.05;
-      return [sp, h, h * (sp === 0 ? 1.25 + r3 * 0.3 : sp === 1 ? 1.4 + r3 * 0.5 : 0.95 + r3 * 0.3)];
+      return [!far && sp < 2 && this.blizu && this.blizu(x, z) ? sp + 4 : sp, h, h * (sp === 0 ? 1.25 + r3 * 0.3 : sp === 1 ? 1.4 + r3 * 0.5 : 0.95 + r3 * 0.3)];
     },
   };
   API.rbLook = Object.assign(API.rbLook || {}, {
@@ -187,7 +190,53 @@
     for (const k of Object.keys(AG_MOD)) { const m = AG_MOD[k]; if (m && m.v) agDecoded[k] = { v: new Int16Array(b(m.v)), i: new Uint16Array(b(m.i)), c: new Uint8Array(b(m.c)) }; }
     return agDecoded;
   }
+  // the ends of the grandstand (29 December; an estimate, no openly licensed photograph shows them): a frame of concrete columns and the raker that
+  // carries the rows, between them panels in courses, open to the dark under the stand on the ground, a green foot as on the front wall, a tube
+  // rail up the edge of the rows, a window in the suites' end. f: the end's map (bent: X into the stand, Y out from the front line, Z up)
+  function agBok(scen, nrGround, f, suites, rows) {
+    const o = f(0, 18, 3), g = scen.get(o[0], o[2]), CO = [0.78, 0.78, 0.76], ST = [0.86, 0.86, 0.83], FG = [0.5, 0.5, 0.48], DK = [0.07, 0.075, 0.085], GR = [0.05, 0.42, 0.29], CV = [0.66, 0.68, 0.7], WT = [0.93, 0.93, 0.91];
+    const top = (Y) => Y < 0.4 ? 3.2 : Y < 15.7 ? 2.3 + (Y - 0.4) / 0.85 * 0.45 - 0.45 : Y < 17.5 ? 9.95 : Math.min(20.95, 11.45 + (Y - 17.5) / 0.85 * 0.5 - 0.5);   // (just under the treads)
+    const pl = (x, a, b, c, d, col) => g.quadO(f(x, ...a), f(x, ...b), f(x, ...c), f(x, ...d), col, f(x + 1, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2));   // (a flat piece x before the end's face, facing out)
+    const rob = (x, y0, y1, z0, z1a, z1b, col) => { const kr = col.map((v) => v * 0.8);   // (a piece standing out from the face: its front and both sides)
+      pl(x, [y0, z0], [y1, z0], [y1, z1b], [y0, z1a], col); for (const [y, z, s] of [[y0, z1a, 1], [y1, z1b, -1]]) g.quadO(f(x, y, z0), f(0, y, z0), f(0, y, z), f(x, y, z), kr, f(x / 2, y + s, (z0 + z) / 2)); };
+    if (rows) {
+      const ST_Y = [0.3, 6, 11.7, 17.2, 23, 28.8, suites ? 39.8 : 34.4];
+      for (let q = 0; q + 1 < ST_Y.length; q++) {
+        const a = ST_Y[q] + 0.35, b = ST_Y[q + 1] - 0.35, w = b - a;
+        for (let z = 0, k = 0; z < top(a) - 0.3 || z < top(b) - 0.3; z += 2.6, k++) {   // the courses, each panel its own shade; cut along the raker
+          const n = Math.max(1, Math.round(w / 2.9)), h = agSum(q * 5.3 + k * 2.1);
+          for (let i = 0; i < n; i++) { const y0 = a + w * i / n + 0.04, y1 = a + w * (i + 1) / n - 0.04, t0 = Math.min(z + 2.52, top(y0) - 0.5), t1 = Math.min(z + 2.52, top(y1) - 0.5); if (t1 < z + 0.15) continue;
+            const t = 0.84 + 0.2 * agSum(q * 3.1 + k * 7.7 + i * 1.9) - (k ? 0 : 0.05); pl(-0.07, [y0, z + 0.04], [y1, z + 0.04], [y1, t1], [y0, Math.max(z + 0.05, t0)], [CO[0] * t, CO[1] * t, CO[2] * t * 0.97]); }
+          if (k && z < top(a) - 0.5) pl(-0.09, [a, z - 0.05], [b, z - 0.05], [b, z + 0.05], [a, z + 0.05], FG);
+        }
+        { const vz = (y) => { const p = f(0, y, 0); return Math.max(0, nrGround(p[0], p[2]) - p[1]) + 0.9; }; pl(-0.1, [a, -1.5], [b, -1.5], [b, vz(b)], [a, vz(a)], GR); }
+        // the openings under the stand: a wide one on the ground (the one under the walkway is the way in), a lower light over it where the end is high enough
+        if (q > 0) { const m = (a + b) / 2, vh = q === 2, u = vh ? 1.5 : 1.9, G0 = f(0, m, 0), tl = Math.max(0, nrGround(G0[0], G0[2]) - G0[1]), z1 = tl + (vh ? 3.1 : 2.9), z0 = vh ? -1.4 : tl + 1.1;   // (tl: the ground climbs along the stand's end)
+          pl(-0.13, [m - u, z0], [m + u, z0], [m + u, z1], [m - u, z1], DK);
+          rob(-0.3, m - u - 0.25, m + u + 0.25, z1, z1 + 0.35, z1 + 0.35, ST);
+          for (let z = 5.9; z + 2.1 < top(a) - 0.8; z += 5.2) { if (z < z1 + 0.8) continue; pl(-0.13, [m - 1.9, z], [m + 1.9, z], [m + 1.9, z + 1.2], [m - 1.9, z + 1.2], DK); pl(-0.2, [m - 2.1, z - 0.2], [m + 2.1, z - 0.2], [m + 2.1, z], [m - 2.1, z], ST); }
+        }
+      }
+      for (const y of ST_Y) { const t = top(Math.min(y, 34)) - 0.1; rob(-0.32, y - 0.35, y + 0.35, -1.5, t, t, ST); }
+      for (const [y0, y1] of [[0.4, 15.7], [17.5, 34.4]]) g.quadO(f(-0.38, y0, top(y0) - 0.75), f(-0.38, y1, top(y1) - 0.75), f(-0.38, y1, top(y1)), f(-0.38, y0, top(y0)), ST, f(1, (y0 + y1) / 2, top((y0 + y1) / 2))),
+        g.quadO(f(-0.38, y0, top(y0)), f(-0.38, y1, top(y1)), f(0, y1, top(y1)), f(0, y0, top(y0)), WT, f(0, (y0 + y1) / 2, 0));   // the raker: its face and its top
+      let P = null; for (let y = 0.5; y < 34.6; y += y > 15 && y < 17 ? 2.1 : 1.9) { const z = top(y) + (y > 15.7 && y < 17.5 ? 0 : 0.45), A = f(-0.15, y, z - 0.4), B = f(-0.15, y, z + 1.05), C = f(-0.15, y, z + 0.55); agLimb(g, A, B, 0.045, 0.045, 4, CV); if (P) { agLimb(g, P[0], B, 0.05, 0.05, 4, CV); agLimb(g, P[1], C, 0.03, 0.03, 4, CV); } P = [B, C]; }   // the rail
+    }
+    if (suites) { const z0 = 21.85; pl(-0.1, [35.4, z0 + 0.9], [39.6, z0 + 0.9], [39.6, z0 + 4.4], [35.4, z0 + 4.4], [0.1, 0.13, 0.17]);
+      for (const y of [35.3, 37.4, 39.5]) rob(-0.2, y - 0.1, y + 0.1, z0 + 0.8, z0 + 4.5, z0 + 4.5, WT.map((v) => v * 0.92)); rob(-0.25, 35.1, 39.9, z0 + 0.6, z0 + 0.85, z0 + 0.85, FG); }
+  }
+  // the small stand's ends: the frame under the rows braced crosswise, a guard rail of tubes with its posts up the side, the planks' ends closed
+  function agBokMali(scen, f) {
+    const o = f(0, 5, 2), g = scen.get(o[0], o[2]), S = [0.42, 0.43, 0.45], A = [0.66, 0.68, 0.7], T = (x, a, b, w, c) => agLimb(g, f(x, ...a), f(x, ...b), w, w, 4, c);
+    T(-0.05, [0.6, 0.75], [10.3, 5.6], 0.09, A);
+    for (const [y, z] of [[3, 1.9], [5.5, 3.2], [8, 4.4], [10.3, 5.6]]) T(-0.05, [y, -0.5], [y, z], 0.06, S);
+    for (const [a, b] of [[[3, 0], [5.5, 3]], [[5.5, 0.1], [8, 4.2]], [[8, 0.1], [10.3, 5.3]], [[5.5, 3], [8, 0.1]], [[8, 4.2], [10.3, 0.1]], [[3, 1.5], [10.3, 1.5]]]) T(-0.05, a, b, 0.035, S);
+    for (let k = 0; k < 6; k++) { const y = 0.9 + k * 1.84, z = 0.9 + (y - 0.6) / 2; T(-0.05, [y, z - 0.3], [y, z + 1.1], 0.035, A); if (k < 5) for (const h of [0.4, 0.75]) T(-0.05, [y, z + h], [y + 1.84, z + h + 0.92], 0.025, A); }
+  }
   function agBuild(K) {
+    { const seg = agSeg(K); API.rbLook.aguascalientes.link = (x, z, m) => agNa(seg, x, z, m, -1);   // (the infield's roads: the shared builder puts no photographer on them)
+      for (const [ax, az, dx, dz, hw] of seg) { const l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) { const x = ax + dx * (k + 0.5) / n, z = az + dz * (k + 0.5) / n; if (K.nrNear(x, z).dd < 14) K.CR.avoid(x, z, Math.hypot(hw + 0.5, l / n / 2)); } } }   // (nor anyone of the crowd along the fence, where a road runs behind it)
+    AG_WOODS.blizu = (x, z) => { const q = K.nrNear(x, z); return q.i >= 0 && q.dd < AG_DROBNO; };
     if (!AG_MOD) return;
     const { T, atSf, hyS, nrGround, scen, exclPush, CR, crowdG, crowdPts, W1 } = K, M = agDec(), Q = AG_MOD.q, PAL = AG_MOD.pal;
     // one model through a map (X, Y, Z) -> [x, y, z]; flip: the map turns the winding round (a mirror)
@@ -223,11 +272,14 @@
           else crowd(s0, A.side, A.front, AG_MOD.rows, 0, 5, A.fill, n);
         }
       }
-      put(M.cap, bent(A.suites[1], A.side, A.front, true), !fl);
+      const kon = A.suites[0] + 5 * Math.floor((A.suites[1] - A.suites[0] + 0.01) / 5);   // (the end of the last whole 5 m bay: the end wall and its rail stand on the rows, not metres past them)
+      put(M.cap, bent(kon, A.side, A.front, true), !fl);
+      agBok(scen, nrGround, bent(A.low[0], A.side, A.front, false), false, true); agBok(scen, nrGround, bent(A.suites[0], A.side, A.front, false), true, false); agBok(scen, nrGround, bent(kon, A.side, A.front, true), true, true);
       keepOff(A.low[0], A.suites[1], A.side, A.front, 42);
     }
     { const B = AG_BLE, fl = handed(B.s[0], B.side); let n = 0;
       put(M.bleCap, bent(B.s[0], B.side, B.front, false), fl); put(M.bleCap, bent(B.s[1], B.side, B.front, true), !fl);
+      agBokMali(scen, bent(B.s[0], B.side, B.front, false)); agBokMali(scen, bent(B.s[1], B.side, B.front, true));
       for (let s0 = B.s[0]; s0 + 4.99 < B.s[1]; s0 += 5, n++) { put(M.ble, bent(s0, B.side, B.front, false), fl); crowd(s0, B.side, B.front, AG_MOD.bleRows, 0.2, 4.8, B.fill, 100 + n); }
       keepOff(B.s[0], B.s[1], B.side, B.front, 14, -7);   // (from the apron before it, 15 m from the axis: no tufts out of its concrete)
     }

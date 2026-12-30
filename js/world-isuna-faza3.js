@@ -399,13 +399,15 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       // the stone's cell of the picture: on it the rock's sharp one, laid on by the world's metres and the face's own direction
       sh.uniforms.isK = RT;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK;').replace('#include <project_vertex>', '#include <project_vertex>\nvIsK = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK; uniform sampler2D isK;').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK; uniform sampler2D isK;\n#if __VERSION__ >= 300\n#define isTg( s, p, x, y ) textureGrad( s, p, x, y )\n#else\n#define isTg( s, p, x, y ) texture2D( s, p )\n#endif').replace('#include <color_fragment>', `#include <color_fragment>
     float isE = 0.0;
     {
+      vec3 isX = dFdx( vIsK ) * 0.5, isY = dFdy( vIsK ) * 0.5;   // (before the condition: at the cell's edge the neighbouring pixels must have them too, or the picture's level is undefined)
       if ( vUv.x > 0.75 && vUv.y > 0.5 ) {   // (the stone's cell only: the rest, nearly all of it leaves and grass, needs no face's direction)
-        vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
-        vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
-        vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
+        vec3 isN = abs( cross( isX, isY ) ), isP = vIsK * 0.5; float isA = step( isN.x, isN.z ), isC = step( isN.y, 1.5 * max( isN.x, isN.z ) );
+        #define isSide( q ) mix( q.xz, mix( q.zy, q.xy, isA ), isC )
+        vec2 isU = isSide( isP ), isUx = isSide( isX ), isUy = isSide( isY );
+        vec4 isR = isTg( isK, isU, isUx, isUy ); float isB = isTg( isK, isU + vec2( 0.006, 0.01 ), isUx, isUy ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
     }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
     };
     m.customProgramCacheKey = () => 'isunaRastje'; return m;

@@ -17,11 +17,11 @@
      BARE  the two bare rocks (natural=bare_rock w1039912189, w1185062994), low humps of grey stone in the ground;
      the map board n13673060468 (tourism=information, information=map), moved out past the barrier line (OSM: 8 m from the road's middle),
      with no lettering on it.
-   Assumed (not in OSM): the courts' white lines 8 cm wide; the rocks up to 0.9 m high; the board's size;
+   Assumed (not in OSM): the courts' white lines 8 cm wide and the worn earth inside them (OSM gives no surface); the rocks up to 0.9 m high; the board's size;
      the buildings' storeys (one under 70 m2, else two), the rows' trees every 8 m and their kind (the builder's gum), the
      walls' stone, the gate's look (a steel leaf, shut), the stop's pole.
    Not drawn: the rest area n4760950921 (a point, OSM says nothing of what is there), the retaining wall w1185062985 (no height).
-   Driving, physics and collisions are unchanged; no draw calls of its own (all in the scenery's chunks), no random numbers of the world's.
+   Driving, physics and collisions are unchanged; one draw call of its own (the courts' earth), the rest in the scenery's chunks, no random numbers of the world's.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«)
    =================================================================================================================================== */
 (function () {
@@ -163,15 +163,23 @@
 
   // a court: its sides and the line across the middle, strips on the ground every 1.4 m (flat, nothing to hit: on the verge too)
   function courts(ctx, st) {
-    const W = [0.8, 0.8, 0.77], hw = 0.04, T = API.T, tla = World.cuscoObcestje.tla;
+    const W = [0.8, 0.8, 0.77], hw = 0.04, T = API.T, tla = World.cuscoObcestje.tla, g = new API.GB(true, true);
     for (const C of COURTS) {
       if ([0, 2, 4, 6].some((q) => { const n = vrNear(C[q], C[q + 1]); return n.i >= 0 && n.d < (T.wAt ? T.wAt(n.i) : T.w) + 1; })) { st.courtsOut++; continue; }
+      // the trodden ground of the court: in the grass worn down to earth, most in the two middles where people stand, its rim uneven (assumed: OSM gives no surface)
+      { const L1 = Math.hypot(C[2] - C[0], C[3] - C[1]), L2 = Math.hypot(C[4] - C[2], C[5] - C[3]), n1 = Math.round(L1 / 1.3) + 2, n2 = Math.round(L2 / 1.3) + 2, V = [];
+        for (let a = 0; a <= n1; a++) for (let b = 0; b <= n2; b++) { const u = a / n1 * 1.24 - 0.12, v = b / n2 * 1.16 - 0.08, x = C[0] + (C[2] - C[0]) * u + (C[6] - C[0]) * v, z = C[1] + (C[3] - C[1]) * u + (C[7] - C[1]) * v, rim = a && b && a < n1 && b < n2, h = hash(Math.round(x * 7), Math.round(z * 7)), h2 = hash(Math.round(z * 3), Math.round(x * 3) + 9);
+            const mid = Math.exp(-(((u - 0.5) / 0.34) ** 2)) * Math.max(Math.exp(-(((v - 0.27) / 0.2) ** 2)), Math.exp(-(((v - 0.73) / 0.2) ** 2))), k = 0.9 + 0.2 * h2; V.push([[x, tla(x, z) + 0.035, z], [0.5 * k, 0.485 * k, 0.36 * k, rim ? Math.min(0.75, 0.2 + 0.42 * mid + 0.3 * (h - 0.4)) : 0], [x / 3, z / 3]]); }
+          for (let a = 0; a < n1; a++) for (let b = 0; b < n2; b++) { const q = [a * (n2 + 1) + b, (a + 1) * (n2 + 1) + b, (a + 1) * (n2 + 1) + b + 1, a * (n2 + 1) + b + 1].map((e) => V[e]); for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) g.triUp(q[i][0], q[j][0], q[k][0], [q[i][1], q[j][1], q[k][1]], [q[i][2], q[j][2], q[k][2]]); } }
       const m = (a, b) => [(C[a] + C[b]) / 2, (C[a + 1] + C[b + 1]) / 2], LN = [0, 2, 4, 6].map((q) => [C[q], C[q + 1], C[(q + 2) % 8], C[(q + 3) % 8]]).concat([m(2, 4).concat(m(6, 0))]);
       for (const [x0, z0, x1, z1] of LN) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / 1.4), nx = -(z1 - z0) / l * hw, nz = (x1 - x0) / l * hw, g = ctx.scen.get(x0, z0);
-        const at = (t, s) => { const x = x0 + (x1 - x0) * t + nx * s, z = z0 + (z1 - z0) * t + nz * s; return [x, tla(x, z) + 0.05, z]; };
+        const at = (t, s) => { const x = x0 + (x1 - x0) * t + nx * s, z = z0 + (z1 - z0) * t + nz * s; return [x, tla(x, z) + 0.08, z]; };
         for (let k = 0; k < n; k++) g.quadUp(at(k / n, -1), at((k + 1) / n, -1), at((k + 1) / n, 1), at(k / n, 1), [W, W, W, W]); }
       st.courts++;
     }
+    if (g.empty) return;
+    const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: World.cuscoObcestje.gritT, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-ways'; ctx.root.add(m);
   }
   // a bare rock: rings from its outline (in the ground) in to the middle, each corner raised a little differently
   function bare(ctx, st) {
