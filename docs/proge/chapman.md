@@ -208,6 +208,10 @@ Okolica:
     - **Viri**: obročaste mreže imajo rjavo plastično prevleko proti rjavenju in zato, da se zlijejo z okolico (opis gradnje na strani upravljavca ceste in v kanadski gradbeni reviji). Samo povzetki iskanja; prosti posnetki v tem okolju niso dosegljivi, zato odtenek ni preverjen po fotografiji.
     - Poskus, ki ni ostal: zamik slike rastja po višini, da se na strmini ne bi raztegnila; progaste sledi so bile močnejše.
     - **Ostaja**: na strmem pobočju desno (3600 m) je slika rastja še rahlo raztegnjena. Polgalerija in nadstreški nad cesto so za našim ciljem, zato jih ni.
+    - **Neodvisen pregled 13. kroga** (30. 12. 2026; veja `pregled/chapman-k1449-3012`, pari slik `slike/chapman-k1449-3012`):
+      - Popravljeno: konci nasutih polic (3420 m levo, najbolj nizka) so imeli navpične proge, ker je bila slika tal položena vodoravno; zdaj teče po licu in višini. Daljni grmi in jedro bližnjih grmov so malo temnejši, ker so bili v dežju videti kot blede pike (3600 in 4450 m desno); na soncu ostanejo olivni.
+      - Lastna meritev z 22 avti, največ klicev in tisoč oglišč, prej in potem enako: visoka suho 254/637, dež 271/619; nizka suho 195/563, dež 197/569. Trenutki (0,1, 4, 8, 12, 16 in 22 s) niso nujno isti kot avtorjevi, zato se številke razlikujejo.
+      - Ostaja: rahlo raztegnjeno rastje na strmini in ravna olivna ploskev na nizki, oboje pri 3600 m desno, že iz prejšnjih krogov.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
