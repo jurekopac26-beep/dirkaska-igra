@@ -401,14 +401,14 @@
   // the grass the mowers do not reach: tufts at the foot of the barriers, knee-high at most, in lengths with gaps between them, their blades bent over, olive to
   // straw as the lawn. Three-sided blades without a picture, one mesh a stretch; nothing to hit, none on paving or on the traps' stones
   function spSopi({ root, vergeAt }, st) {
-    const T = API.T, NR = API.NR, R = rng(9317), niz = spNizka(), CK = niz ? 900 : 260, K = new Map(), PV = T._pv || T._pave(); st.sopi = 0;
+    const T = API.T, NR = API.NR, R = rng(9317), niz = spNizka(), CK = niz ? 1e5 : 260, K = new Map(), PV = T._pv || T._pave(); st.sopi = 0;   // (NIZKA: one mesh, one draw)
     for (const side of [-1, 1]) { const bar = side > 0 ? T.br : T.bl, si = side > 0 ? 1 : 0;
       for (let i = 0; i < T.N; i++) for (let e = 0; e < (niz ? 1 : 3); e++) {
         const b = bar[i], u = R(), o = b + (R() < 0.55 ? -0.12 - 0.3 * R() : 0.2 + 0.7 * R()), v = R(), q = R(), j = (i + 1) % T.N;
         if (b - T.w < 1.6 || Math.abs(bar[j] - b) > 0.6 || (side > 0 && PV[3 * i + 1] > 0 && Math.max(PV[3 * i + 1], PV[3 * i + 2]) > o - 1.2)) continue;
         if (T.gstrip && T.gstrip[si] && T.gstrip[si][i] > 0 && o < b) continue;
         const x = lerp(T.px[i] + T.nx[i] * side * o, T.px[j] + T.nx[j] * side * o, u), z = lerp(T.pz[i] + T.nz[i] * side * o, T.pz[j] + T.nz[j] * side * o, u), g = NR.n3(x * 0.11 + 520, z * 0.11); if (v > sstep(0.36, 0.62, g) * 0.95) continue;
-        const y = lerp(T.hy[i] + vergeAt(i, side, o), T.hy[j] + vergeAt(j, side, o), u) - 0.03, key = Math.floor(x / CK) + ',' + Math.floor(z / CK); let m = K.get(key); if (!m) K.set(key, m = { p: [], c: [], n: [] });
+        const y = lerp(T.hy[i] + vergeAt(i, side, o), T.hy[j] + vergeAt(j, side, o), u) - 0.03, key = Math.floor(x / CK + 0.5) + ',' + Math.floor(z / CK + 0.5); let m = K.get(key); if (!m) K.set(key, m = { p: [], c: [], n: [] });
         const s = 0.8 + 0.9 * q * g, c = q < 0.3 ? [0.66, 0.57, 0.3] : [0.45 + 0.1 * v, 0.48 + 0.06 * v, 0.2], n = niz ? 5 : 8, a0 = u * TAU;
         for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (R() - 0.5) * 0.7, h = s * (0.24 + 0.2 * R()), l = h * (0.35 + 0.6 * R()), w = 0.05 + 0.04 * R(), ca = Math.cos(a), sa = Math.sin(a), rx = x + ca * 0.07 * s, rz = z + sa * 0.07 * s;
           m.p.push(rx - sa * w, y, rz + ca * w, rx + sa * w, y, rz - ca * w, rx + ca * l, y + h, rz + sa * l); m.n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); m.c.push(c[0] * 0.72, c[1] * 0.72, c[2] * 0.72, c[0] * 0.72, c[1] * 0.72, c[2] * 0.72, c[0] * 1.15, c[1] * 1.12, c[2] * 1.1); }
