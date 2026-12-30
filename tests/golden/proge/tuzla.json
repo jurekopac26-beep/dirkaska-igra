@@ -153,16 +153,16 @@
  },
  "world": {
   "tuzla": {
-   "meshes": 989,
-   "verts": 1094309,
-   "instances": 10069,
+   "meshes": 951,
+   "verts": 1095035,
+   "instances": 7085,
    "props": 110,
    "crowd": 52,
-   "world": "570e1b0",
+   "world": "8b8cf155",
    "propsHash": "9854d0bc",
    "floor": "c42aa074/10696",
    "groups": {
-    "-:MeshLambertMaterial": "adfbc58c",
+    "-:MeshLambertMaterial": "d17b24b9",
     "tuzla tracks:MeshLambertMaterial": "f3d6b7f6",
     "tuzla link lines:MeshLambertMaterial": "68b43784",
     "tuzla service roads:MeshLambertMaterial": "1ed7bffa",
@@ -184,6 +184,7 @@
     "people:MeshLambertMaterial": "404869cc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "67317316",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "zaslon-okvir:MeshLambertMaterial": "4503c7e7",
     "zaslon-slika:MeshBasicMaterial": "8f78e66f"
    }
