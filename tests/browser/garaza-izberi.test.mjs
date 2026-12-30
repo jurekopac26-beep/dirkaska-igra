@@ -14,6 +14,7 @@
 // @run 300 s
 // @run with ^js\/(garage|game|menu)\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
+import { tapsAgain } from './dotik.mjs';
 
 const T = checker('garaza-izberi'), J = JSON.stringify;
 const SET = { sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, intro: 2, carV: 3, carId: 'levs' };
@@ -37,9 +38,6 @@ try {
     return { shown: window.__garageEmbed.shown, car: g.S.car, own: !!g.S.cars[g.S.car].own, rent: g.S.rent || null, money: g.S.money, n: g.ORDER.filter(id => g.S.cars[id].own).length, act: go.dataset.act, go: go.textContent, done: go.classList.contains('done'), says: t.classList.contains('on') ? t.textContent : '' }; });
   const left = async () => { await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 15000 }).catch(() => null); return at(); };
   const at = () => page.evaluate(() => ({ off: !document.querySelector('#garaza:not(.off)'), screen: window.__game.screen, menu: window.Menu ? Menu.debug().screen : null, car: Core.MODELS[window.__game.S.car].id }));
-  // the garage just left takes no tap till 0.4 s after the next screen's first picture (js/game.js garTap: the second tap of a double tap): a
-  // click of the test's own on that screen only after it, else a fast machine's click is dropped with it
-  const tapsAgain = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900)))));
   const tracks = (a, id) => a.off && a.screen === 'track' && a.car === id;
 
   // 1. the new menu's track step: its car tapped
@@ -55,7 +53,7 @@ try {
   // (the four events sent at once: the second tap waits in the page's queue while the first one shuts the garage, as a finger's does)
   const cdp = await page.context().newCDPSession(page);
   const twice = async (xy) => { await Promise.all(['mousePressed', 'mouseReleased', 'mousePressed', 'mouseReleased'].map((type, i) => cdp.send('Input.dispatchMouseEvent', { type, x: xy[0], y: xy[1], button: 'left', clickCount: 1 + (i >> 1) })));
-    const a = await left(); await tapsAgain(); return a; };
+    const a = await left(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))))); return a; };
   const b1 = await twice(xy);
   const b2 = await step(xy); if (!b2.taps.length) await page.click('[data-act="diff-next"] >> visible=true'); const b3 = await step(xy);
   T.check('Izberi tapped twice at once: no race started by the second tap (Race! lies beneath it), a later tap does its work', tracks(b1, 'ris') && b2.under === 'race-single' && !b2.taps.length && b3.taps.length === 1 && b3.diff !== b2.diff, J({ b1, b2, b3 }));
@@ -108,7 +106,7 @@ try {
   T.check('from a championship\'s car screen: the car chosen, the garage stays; Nazaj back there with it, the championship untouched', chosen(w1, 'ris') && a8.off && a8.screen === 'car' && a8.car === 'ris' && kept === champ, J({ w1, a8, kept }));
 
   // 7. the career's map
-  await act('to-title'); await menuUp(); await tapsAgain();
+  await act('to-title'); await menuUp(); await tapsAgain(page);   // (the garage closed just now: a click of the test's own only once the game takes taps again)
   const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 120000 }); };
   await toMap(); await garage(() => page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click()));
   const w2 = await word('levs'); await fr.click('.g-foot [data-act="back"]'); const a9 = await left();
