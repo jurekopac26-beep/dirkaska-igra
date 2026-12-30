@@ -127,6 +127,9 @@
           float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
           tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1);
           if (near > 0.0) tc *= 1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near;
+          // (round 14: the wind carries the sand over it on to the track: a thin veil in broad patches, drawn out in streaks, thicker towards the sand's edge)
+          float sv = smoothstep(0.38, 0.8, luNoise(vLuW * 0.045 + 37.0) * 0.6 + luNoise(mat2(0.82, 0.57, -0.57, 0.82) * vLuW * vec2(0.09, 0.7) + 15.0) * 0.4);
+          tc = mix(tc, vec3(0.6, 0.55, 0.42), (0.07 + 0.3 * sv + 0.25 * smoothstep(0.05, 0.5, sf)) * (0.8 + 0.4 * sn));
           tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.42, 0.7, sf + (sn - 0.5) * 0.18) * 0.92);
           }
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
@@ -434,8 +437,8 @@
   // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes, those of no rectangle by their own outline: white, sand and stone-coloured
   // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the low roofs over OSM's sculptures (luCanopies), the palms and the lone
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
-  // the kerbs maroon and white, in slanting stripes half a metre wide (the photographs of 2016-2021; the shared ones red and white in 1 m blocks);
-  // one picture is 2 m of the kerb, its slant closing on itself
+  // the kerbs maroon and white: until round 13 in slanting stripes (the photographs of 2016-2021), since round 14 in the woven triangles the kerbs
+  // were painted in for 2025 together with the run-offs (docs/proge/lusail.md; the shapes and their size an estimate); one picture is 2 m of the kerb
   const LU_MAR = '#7d1a35';
   // and on 16 m of it (LU_CURB pictures' lengths in one, the paint worn: round 5, by eye) the rubber that tyres leave along it, thickest by the
   // track, scuffs across, chips in the paint down to the concrete and the dust in the outer corner
@@ -443,7 +446,11 @@
   function luCurb() {
     const W = 64, P = 256, H = P * LU_CURB, R = rng(9351), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     x.fillStyle = '#f1eee6'; x.fillRect(0, 0, W, H); x.fillStyle = LU_MAR;
-    for (let k = -1; k < 2 * LU_CURB + 1; k++) { const y = k * 128; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 48); x.lineTo(W, y + 112); x.lineTo(0, y + 64); x.fill(); }
+    for (let k = 0, n = 12, q = H / n; k < n; k++) {   // (round 14: woven triangles 1.3 m long, their points to the track, a small pale one in each)
+      const y = k * q, tri = (a, b, h) => { x.beginPath(); x.moveTo(b, y + q / 2 - h); x.lineTo(a, y + q / 2); x.lineTo(b, y + q / 2 + h); x.fill(); };
+      x.fillStyle = LU_MAR; tri(3, W, q / 2 - 2); x.fillStyle = '#e4d9c2'; tri(W * 0.6, W * 0.9, q * 0.13);
+    }
+    x.fillStyle = '#5b3a2a'; x.fillRect(W * 0.94, 0, W * 0.06, H);
     const wrap = (y, h, f) => { f(y); if (y + h > H) f(y - H); if (y - h < 0) f(y + H); };   // (what runs over the picture's end goes on at its start)
     for (let k = 0; k < 26 * LU_CURB; k++) {   // chips: bare concrete
       const y = R() * H, u = R() * W, r = 0.8 + R() * R() * 3.4, h = r * (1.5 + 3 * R()); x.fillStyle = `rgba(150,145,135,${0.25 + 0.4 * R()})`;
@@ -470,6 +477,7 @@
         if (vLuN > 0.9 && min(diffuseColor.r, diffuseColor.g) > 0.25) {
           vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
           float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 1.3 + 1.9);
+          vec3 li = abs(vColor - vec3(0.945, 0.945, 0.91)); if (max(li.r, max(li.g, li.b)) < 0.012) { c *= vec3(0.99, 1.02, 1.12); pale = 0.0; }   // (round 14: the white lines of the track, repainted and swept: white, no sand)
           c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.05 + 0.15 * smoothstep(0.25, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
           diffuseColor.rgb = c * (1.0 - pale * 0.05 * near * n2);
         } else if (abs(vLuN) < 0.2 && vLuD < 260.0) {
@@ -804,9 +812,11 @@
   // only the stretch in view. Left as they are: a kind heavier than LU_KOS.vse on the whole track (the verge's pebbles), the ground's tiles, the
   // plants (instanced: with their distance they cost more than they save), what World keeps a hold of and what moves. The see-through layers (the
   // road's wear over its marks) are drawn in the order they were made: those are joined only where no other layer comes between; and
-  // the paint on the road (the grid, the DRS lines) stays by itself: js/world-cesta.js wears it afterwards, finding it mesh by mesh. Only after the build and under
+  // the paint on the road (the grid, the DRS lines) stays by itself until js/world-cesta.js has worn it, mesh by mesh, and is joined in a second pass after
+  // World.build (round 14, LU_POZNO). Only after the build and under
   // World's own numbers (the seeded race as before), and only on VISOKA: the lower tiers are as they were
-  const LU_KOS = { max: 24000, vse: 250000 };
+  const LU_POZNO = new WeakSet();
+  const LU_KOS = { max: 60000, vse: 450000 };
   function luZdruzi(out) {
     const T = API.T, root = out.root, G = new Map(), VR = new Map(), I0 = new THREE.Matrix4(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
     const S = []; root.traverse((o) => { if (o.material && o.material.transparent) S.push(o); }); S.sort((a, b) => a.renderOrder - b.renderOrder || a.id - b.id);
@@ -829,6 +839,27 @@
       if (g0.index) { const I = new (n > 65535 ? Uint32Array : Uint16Array)(L.reduce((s, o) => s + num(o), 0)); q = 0; for (const o of L) { for (const i of o.geometry.index.array) I[q++] = i + v; v += o.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(I, 1)); }
       g.computeBoundingSphere(); return g;
     };
+    // (round 14) where on the lap a mesh lies, counted from its middle: laid out so in a joined mesh the start's straight, the fullest view, is one stretch and not the mesh's two ends
+    const naKrogu = (o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center; let b = 0, bd = Infinity;
+      for (let i = 0; i < T.N; i++) { const d = (T.px[i] - c.x) ** 2 + (T.pz[i] - c.z) ** 2; if (d < bd) { bd = d; b = i; } } return (b + (T.N >> 1)) % T.N; };
+    const poKrogu = (L) => { const M = new Map(L.map((o) => [o, naKrogu(o)])); return L.sort((a, b) => M.get(a) - M.get(b) || a.id - b.id); };
+    if (LU_POZNO.has(out)) {   // (round 14: the second time round, after World.build: luPozno below)
+      const B = new Map(); let n = 0; for (const o of root.children) { if (!o.isMesh || !(o.name === 'ao' || o.name === 'roadwear' || o.name === 'lusail marks' || !o.name && o.material.userData.cesta && !o.material.map && !o.material.transparent) || o.children.length || o.geometry.groups.length || !o.matrix.equals(I0)) continue;
+        const at = o.geometry.attributes, k = [o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, ...Object.keys(at).sort().map((a) => a + at[a].itemSize + at[a].array.constructor.name)].join(); if (!B.has(k)) B.set(k, []); B.get(k).push(o); }
+      for (const L of B.values()) if (L.length > 1) { if (L.some((o) => o.geometry.index)) for (const { geometry: g } of L) if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); poKrogu(L); const g = join(L); for (const o of L) { n++; o.geometry.dispose(); } L[0].geometry = g; L.slice(1).forEach((o) => root.remove(o)); }
+      return n;
+    }
+    // (round 14) the scenery's one two-sided mesh kind (canopies, thin walls), else a draw and a shadow of its own by every piece: its back sides as triangles of their own, turned round, and then the
+    // same material as the walls beside it. The same light on either side (three.js lights a back with the normal turned round, as here)
+    const obrni = (g0) => { const g = g0.index ? g0.toNonIndexed() : g0, n = g.attributes.position.count, h = new THREE.BufferGeometry();
+      for (const a in g.attributes) { const A = g.attributes[a], w = A.itemSize, arr = new A.array.constructor(n * 2 * w); arr.set(A.array);
+        for (let k = 0; k < n; k++) { const q = k - k % 3 + 2 - k % 3; for (let e = 0; e < w; e++) arr[(n + k) * w + e] = a === 'normal' ? -A.array[q * w + e] : A.array[q * w + e]; }
+        h.setAttribute(a, new THREE.BufferAttribute(arr, w, A.normalized)); }
+      g0.dispose(); return h; };
+    const oba = [...G.entries()].find(([, L]) => L[0].material.side === THREE.DoubleSide && L[0].castShadow && L[0].material.userData.luFlat && !L[0].material.map),
+      ena = oba && [...G.values()].filter((L) => L[0].material.side === THREE.FrontSide && L[0].castShadow && L[0].material.userData.luFlat && !L[0].material.map && !L[0].geometry.index).sort((a, b) => b.length - a.length)[0];
+    if (ena && Object.keys(ena[0].geometry.attributes).sort().join() === Object.keys(oba[1][0].geometry.attributes).sort().join()) { G.delete(oba[0]);
+      for (const o of oba[1]) { o.geometry = obrni(o.geometry); o.material = ena[0].material; ena[0].parent.add(o); ena.push(o); } }
     API.ownRnd(() => { for (const L of G.values()) {
       if (L.reduce((s, o) => s + num(o), 0) > LU_KOS.vse) continue;
       const C = L.map((o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return { L: [o], s: g.boundingSphere.clone(), n: num(o) }; });
@@ -837,7 +868,7 @@
         for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > LU_KOS.max) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
         if (!b) break; const [p, q] = b; p.L.push(...q.L); p.s.union(q.s); p.n += q.n; C.splice(C.indexOf(q), 1);
       }
-      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
+      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); else poKrogu(c.L); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
     } });
   }
   // (the shader change on the material's prototype, not as its own property: js/world-cesta.js leaves a circuit whose asphalt has an own one without its wear, its rubber
@@ -854,4 +885,9 @@
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, 0.6);'); }, 'luEven|' + key);
   }
   World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); luEven(out.asphaltMat); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
+  // (round 14) the same for what the game lays over the finished world: the dark feet of the walls, the road's wear and the paint of its lines, worn
+  // by then: each one mesh over the whole lap, in the order they were made; js/perf-mesta.js, loaded later and so after this, draws the stretch in view
+  const build0 = World.build;
+  World.build = function (scene, track, tex, opts) { const w = build0.apply(this, arguments);
+    if (w && w.root && track && track.def && track.def.id === 'lusail' && opts && opts.tier >= 2) { LU_POZNO.add(w); luZdruzi(w); } return w; };
 })();
