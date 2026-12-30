@@ -63,6 +63,14 @@ Prej (`main`) in potem sta tekla hkrati, ista dirka sliko za sliko. Čas je delo
 
 Slike nad 25 ms na Spa, VISOKA, potem: 59 ms veliko čiščenje pomnilnika (54 ms), 28,5 ms prvo risanje sledi gume (0,5 MB), dve (37 in 28 ms) brez najdenega vzroka. Čiščenje pade enkrat na krog, trenutek je naključen; zato »največ« ni primerljiv med tekoma.
 
+### Preverba spomina (memory3)
+
+Preverba »GPU geometries do not grow« je na veji padla; vzrok je izmerjen, uhajanja ni:
+
+- Test izmeri stanje po sličici, v kateri je vsem predmetom izklopljen `frustumCulled`. Novo izrezovanje te nastavitve ni upoštevalo, zato 88 od 130 mirujočih mrež in 26 kosov rastlinja ni šlo na kartico; izhodišče je bilo za 115 nižje. Koda jo zdaj upošteva. Teh 88 mrež pozneje ni prišlo (po vsaki dirki enako), torej niso bile tisto, kar je raslo.
+- Raslo oziroma nihalo je dvoje: 4 do 7 enkratnih skritih predmetov (blato, kolesnice, črte dežja), ki gredo na kartico postopoma, in deli tekmecev. Zadet tekmec se riše po delih namesto kot ena mreža, 13 do 25 geometrij več; koliko jih je zadetih v prvih 2 s, je od štarta do štarta drugače. Na `main` je enako: 471, 509, 511, 473, 473, 473, 536, 511, 473; preverba je tam zelena, ker je bila zadnja dirka mirna.
+- Test zato delov tekmecev trenutne dirke ne šteje in pred meritvijo nariše še 40 sličic. Meja 10 je ista.
+
 ## Enak videz
 
 - Ista slika z izrezom in brez njega: 0 različnih pik na vseh merjenih progah in stopnjah (suzuka, spa, silkeborg, monaco na vseh treh; katu, santoantao, ngorongoro, pikes, bikernieki na VISOKI). Katu tudi na SREDNJI.

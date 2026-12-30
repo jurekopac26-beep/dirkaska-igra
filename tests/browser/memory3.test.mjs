@@ -47,7 +47,9 @@ try {
       const g = window.__game; g.pause();
       Render.setDebug({ allCars: true }); Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
       const culled = []; Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-      Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
+      // (and 40 frames more: what is hidden now, the mud, the ruts, the rain's lines, goes to the card a part a frame, warmStep; without them it
+      // was there in the 1st race or only by the 3rd, by how many frames were drawn before: 7 geometries)
+      for (let i = 0; i <= 40; i++) Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
       for (const o of culled) o.frustumCulled = true; Render.setDebug({ allCars: false });
     });
   };
@@ -61,8 +63,13 @@ try {
       // 1200 nodes that are the track's own, no growth: emptied before the count)
       for (const q of ['#res-table tbody', '#res-laps']) document.querySelector(q).innerHTML = '';
       for (let i = 0; i < 3; i++) { if (window.gc) window.gc(); await new Promise(r => setTimeout(r, 150)); }
+      // (a rival's panels not counted: one mesh, or 13-25 once another car has knocked it, and how many are knocked in the first 2 s differs
+      // from start to start: 17, 55 or 80 of the small boxes on main as well, more than a leak's bound. Only this race's cars: what a world
+      // before it left on the card is still counted)
+      const panels = new Set(), onCard = (G) => G && G._listeners && G._listeners.dispose && G._listeners.dispose.length;
+      for (const c of g.race.cars) { const v = !c.isPlayer && Render.viewOf(c); if (v && v.det) for (const p of [v.det, v.partsM]) if (p) p.traverse(o => { if (onCard(o.geometry)) panels.add(o.geometry); }); }
       const inf = Render.info(); g.resume();
-      return { geometries: inf.memory.geometries, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
+      return { geometries: inf.memory.geometries - panels.size, panels: panels.size, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
         kept: window.__worlds.filter(([, w]) => w.deref()).map(([id]) => id) };
     });
     const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
