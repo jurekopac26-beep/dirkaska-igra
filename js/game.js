@@ -131,7 +131,7 @@
   function seaKeep(id) { if (seaDef(id)) S.seaN[id] = S.season; else S.seaOwn = S.season; }   // (the season just picked: kept for the track, or for all the others)
   if (!['day', 'dusk', 'night', 'dawn'].includes(S.tod)) S.tod = 'day';
   if (!['race', 'tt', 'traffic', 'police', 'elim', 'lov', 'endless', 'drag'].includes(S.mode)) S.mode = 'race';   // (Vršič: the race against the rivals, the time trial, the duel in the traffic, the run from the police)
-  S.difficulty = Number.isFinite(+S.difficulty) ? clamp(Math.round(+S.difficulty), 0, 3) : DEF.difficulty;   // (lahka, srednja, težka, super težka: all four in a race and the police chase; super težka a race of its own since 9. 11. 2026, before as težka)
+  S.difficulty = Number.isFinite(+S.difficulty) ? clamp(Math.round(+S.difficulty), 0, 3) : DEF.difficulty;   // (lahka, srednja, težka, super težka: all four in a race and the police chase; super težka a race of its own since 30. 12. 2026, before as težka)
   // Oddaljenost (Nastavitve: Blizu 1.1, Srednje 1.4, Daleč 1.7) read back never nearer than Blizu nor farther than Daleč: Super blizu (0.8,
   // on the preview of PR #650 for a day and gone again, the user 11. 11. 2026: »preblizu«) and anything nearer is Blizu, so it does not stay
   // on without a button of its own; no number at all: Srednje, the default (never NaN). Changed, it is saved at once: the preview shares the
@@ -384,7 +384,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const getTrack = (id) => {
     if (!trackCache.has(id)) {
       const T = new Core.Track(Core.TRACKS.find(d => d.id === id) || Core.TRACKS[0]), d = T.def;
-      if (!d.test && !d.pending && !GUMA_BREZ[d.id] && typeof VOZNJA_PROFILI !== 'undefined') T.voznjaLinija(VOZNJA_PROFILI.filter(p => p.proga === d.id).concat(typeof VOZNJA_SLOG_LINIJA !== 'undefined' && VOZNJA_SLOG_LINIJA ? [VOZNJA_SLOG_LINIJA] : []));
+      if (!d.test && !d.pending && !GUMA_BREZ[d.id] && typeof VOZNJA_PROFILI !== 'undefined') T.voznjaLinija(VOZNJA_PROFILI.filter(p => p.proga === d.id).concat(typeof VOZNJA_SLOG !== 'undefined' && VOZNJA_SLOG ? [VOZNJA_SLOG] : []));
       trackCache.set(id, T);
     }
     return trackCache.get(id);
@@ -480,9 +480,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const CHAMPS = Core.CHAMPS.map(c => { const tracks = c.tracks.filter(id => !champHid(id)); return Object.assign({}, c, tracks.length < 2 ? { nu: true } : { tracks }); });
   let champNu = false;
   // the career's path of 1.0 (js/kariera.js, docs/kariera-1-0.md): its cups raced on this championship's engine, each a championship of its
-  // own (pot: true; its id the cup's, never one of CHAMPS'); its rounds' laps (the long tracks: one), its difficulty the player's once picked
-  // (champ.izb), else the stage's own (Kariera.dogodekDiff, chDiff: its 3 raced as 2, its prizes at 3's). Only in the career, started from the
-  // menu's G.karieraStart
+  // own (pot: true; its id the cup's, never one of CHAMPS'); its rounds' laps (the long tracks: one), its difficulty the stage's own (chDiff: its
+  // 3 raced as 2, its prizes at 3's), super težka when the player has it picked (champ.izb). Only in the career, started from the menu's G.karieraStart
   // (Atlas: the class cups' stages by the price of each class's cheapest car on sale, Core.CAREER.car; a retired model none)
   const KP_CENE = {}; for (const M of Core.MODELS) { const p = Core.CAREER.car[M.id]; if (!M.retired && M.cat && Number.isFinite(p) && !(KP_CENE[M.cat] <= p)) KP_CENE[M.cat] = p; }
   const KP = Kariera.pot(Core.TRACKS, Core.CATS, KP_CENE);
@@ -502,9 +501,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     .slice(0, cup.kind === 'pokal' || !cup.krog ? 4 : cup.vrsta === 'tt' || cup.kind === 'kronometer' ? 1 : 2) : [];
   // the cup being raced for the career's menu (NADALJUJ): its races driven, the player's points and place in the standings so far
   const kTek = () => { const L = champ.rounds, T = L.length ? Core.champTable(chKeys(), L) : [], i = T.findIndex(r => r.key === Core.PLAYER_KEY);
-    return Object.assign({ id: champ.id, done: L.length, diff: chDiff(), wx: champ.wx }, i >= 0 ? { tocke: T[i].pts, mesto: i + 1 } : null); };
+    return Object.assign({ id: champ.id, done: L.length, diff: champ.diff, wx: champ.wx }, i >= 0 ? { tocke: T[i].pts, mesto: i + 1 } : null); };
   const champDone = () => { const d = champDef(); return !!d && champ.rounds.length >= d.tracks.length; };
-  // the difficulty the championship's rivals drive at: its own; a stage's cup not picked by the player (no champ.izb): super težka's 3 as 2
+  // the difficulty the championship's rivals drive at: its own; a stage's 3 as 2, unless super težka is the player's own pick (champ.izb)
   const chDiff = () => { const d = champDef(); return d && d.pot && !d.krog && !champ.izb ? Math.min(2, champ.diff) : champ.diff; };
   // a round of the career's path on a track driven more ways (def.modes): its own way, a time trial event's or cup's the time trial, the
   // others' the race (S.mode, as a challenge sets it; the menu's choice not)
@@ -537,7 +536,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       champ = { v: 1, id: d.id, diff: j.diff, car: typeof j.car === 'string' && Core.MODELS.some(m => m.id === j.car) ? heirId(j.car) : Core.MODELS[S.car].id,   // (one kept before the car was: the car chosen now; a retired one: its heir)
         n: Number.isInteger(j.n) && j.n >= 1 && j.n <= (d.krog ? NUM_AI : CH_AI) ? j.n : 12,   // (one kept before the field size was: its 12 drivers to the end)
         rounds: j.rounds.map(r => Object.assign({ track: r.track, order: r.order.slice(), rain: r.rain ? 1 : 0 }, r.dnf && r.dnf.length ? { dnf: r.dnf.slice() } : null, Number.isInteger(r.medal) ? { medal: r.medal } : null)) };
-    if (champ && d.pot && !d.krog && j.izb === true) champ.izb = true;   // (a stage's cup at the player's own difficulty)
+    if (champ && d.pot && !d.krog && j.izb === true) champ.izb = true;   // (a stage's cup at the player's super težka)
     if (champ && d.pot && Array.isArray(j.cars)) { const A = [...new Set(j.cars.filter(id => Core.MODELS.some(m => m.id === id)).map(heirId))].slice(0, 4); if (A.length) champ.cars = A; }   // (a career cup's picked cars, driven by turns)
     if (champ && d.krog && Array.isArray(j.wx) && j.wx.length === d.tracks.length && j.wx.every(w => w === 'dez' || w === 'suho')) champ.wx = j.wx.slice();   // (CIRCUIT: each round's weather)   // (a time trial cup's round: its medal, 0 gold .. 2 bronze, -1 none)
   } catch (_) { champ = null; }
@@ -1145,12 +1144,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the rivals on the player's driving (a trial, docs/ai-po-tvoji-liniji.md, Korak 2 and 3): index.html?voznja=1 turns it on, ?voznja=0
   // off (kept in the browser); on a track with the player's profile (js/data/voznja.js, one for each weather) the AI of its class drives by
   // it, on every real track (not a test track, def.test, nor one still to be chosen, def.pending; new tracks too) the rest of the AI by
-  // the player's style (VOZNJA_SLOG, in the dry) (Race opts.voznja, Race._voznja). The same switch in Nastavitve · Orodje za napake ·
-  // Nastavitve orodja, Tekmeci po moji liniji (js/napake.js, NK_HOOKS.voznja, vzSet): kept as ?voznja keeps it, from the next race
+  // the player's style (VOZNJA_SLOG, in the dry) (Race opts.voznja, Race._voznja)
   const VZ_KEY = 'rr_voznja';
   let vzOn = false;
   try { const v = new URLSearchParams(location.search).get('voznja'); if (v === '1') localStorage.setItem(VZ_KEY, '1'); else if (v === '0') localStorage.removeItem(VZ_KEY); vzOn = localStorage.getItem(VZ_KEY) === '1'; } catch (_) { vzOn = false; }
-  const vzSet = (on) => { vzOn = !!on; try { if (vzOn) localStorage.setItem(VZ_KEY, '1'); else localStorage.removeItem(VZ_KEY); } catch (_) { } };   // (no storage: for this visit only)
   const voznjaOf = (def) => {
     if (!vzOn || typeof VOZNJA_PROFILI === 'undefined') return undefined;
     const L = VOZNJA_PROFILI.filter(p => p.proga === def.id);
@@ -1574,7 +1571,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const NK_HOOKS = {
     replay: () => replay, rec: () => recd, info: rpInfo, toast: (t, ms) => toast(t, ms), ui: () => replayUI(),
     inLoops: rpInLoops, track: () => track, get recW() { return recd ? recd.w : REC_W; }, dev: (on) => { PH.dev = !!on; },
-    voznja: (on) => { if (on !== undefined) vzSet(on); return vzOn; },   // (Tekmeci po moji liniji in the tool's settings: ?voznja's switch, read or set)
     kje: () => (race && bg === 'race' && !(mp && mp.race) ? { t: race.time, track: track.def.id, rec: recd, lap: rpLap(race.player, race.time), s: rpS(race.player.q) } : null),   // (the race now: a note of the log, js/napake.js)
     where: rpWhere, meta: rpMeta, map: rpMap, shotAt: rpShotAt, flag: rpFlag, flags: () => (recd ? recd.flags : []),
     stop: () => { if (!replay) return; hlOff(); replay.play = false; replayUI(); },
@@ -7942,7 +7938,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: Kariera.dogodekDiff(x, career, S.difficulty), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: Kariera.dogodekDiff(x, S.difficulty), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
     S.car = T; save(); depoPosodi(true);
     if (S.control === 'tilt') enableTilt(true);
     kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
@@ -8128,14 +8124,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     karieraTest: () => careerTest(),   // (the capsule at 0 %: the TEST career, js/menu.js kktest)
     karieraPrava: () => careerReal(),
     get karieraTestna() { return careerIsTest(); },
-    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats(), champ && !champDone() && KPC.some(c => c.id === champ.id) ? kTek() : null, kWx, S.difficulty), { mesta: karieraMesta() }) : null,   // (the cup being raced: CIRCUIT's NADALJUJ, its difficulty)
+    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats(), champ && !champDone() && KPC.some(c => c.krog && c.id === champ.id) ? kTek() : null, kWx), { mesta: karieraMesta() }) : null,   // (CIRCUIT: the cup being raced, NADALJUJ)
     karieraVreme(id) {   // (a CIRCUIT card opened: its weather rolled once, 'dez' or 'suho'; a cup's: none here)
       const cup = KPC.find(c => c.id === id); if (!cup || !cup.krog || cup.kind === 'pokal') return null;
       return kWx[id] || (kWx[id] = Math.random() < rainPOf(cup.tracks[0]) ? 'dez' : 'suho');
     },
     // a cup on the way (a race driven) whose picked cars are kept: NADALJUJ goes straight to the next race, no picker (js/menu.js kAvOdpri)
     karieraTece(id) { const cup = inCareer() && champ && champ.id === id && champ.rounds.length && !champDone() ? KPC.find(c => c.id === id) : null; return !!cup && kAvOk(cup, champ.cars).length > 0; },
-    karieraStart(id, diff, cars) {   // (diff: a CIRCUIT/OPEN ROADS cup at a new start, else the player's own (Nastavitve, 17. 12.: no pick in the menu); a stage's cup: Kariera.dogodekDiff; NADALJUJ keeps the championship's, one with no race driven yet takes the player's of now)
+    karieraStart(id, diff, cars) {   // (diff: a CIRCUIT/OPEN ROADS cup at a new start, else the player's own (Nastavitve, 17. 12.: no pick in the menu); NADALJUJ keeps the championship's; super težka picked: a stage's cup too, and one on the way with no race driven yet)
       const cup0 = KPC.find(c => c.id === id);   // (cars: the player's own picked cars, 19. 12.: time trial 1, single race 2, cup 4 different; the races go by turns; not the opponents)
       if (!inCareer() || !cup0) return false;
       const fresh = !champ || champ.id !== id || champDone(), pick = kAvOk(cup0, cars), old = !fresh && kAvOk(cup0, champ.cars);
@@ -8148,11 +8144,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (!bought(M.id)) { toast(tr('Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.'), 3000); return false; }   // (a rented car: one race, no cup)
       if (cup.cat && !cup.krog && M.cat !== cup.cat) { toast(tr('Za ta pokal izberi avto njegovega razreda.'), 3000); return false; }   // (a class cup: in a car of the class; CIRCUIT and OPEN ROADS any car, 17. 12.)
       if (champ && champ.id !== id && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-      const izb = cup.krog ? null : Kariera.izbranaDiff(career, S.difficulty), d0 = cup.krog ? (Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : S.difficulty) : izb == null ? cup.diff : izb;
+      const sup = !cup.krog && S.difficulty === 3, d0 = cup.krog ? (Number.isInteger(diff) && diff >= 0 && diff <= 3 ? diff : S.difficulty) : sup ? 3 : cup.diff;
       if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: d0, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
         if (cup.krog) { champ.wx = Array.isArray(cup.vreme) && cup.vreme.length === cup.tracks.length ? cup.vreme.slice() : cup.tracks.map(t => kWx[id] || (Math.random() < rainPOf(t) ? 'dez' : 'suho')); delete kWx[id]; }   // (the weather fixed now: the cup's by its seed, a card's as rolled when opened)
         champSave(); }   // (a duel: one rival)
-      if (!champ.rounds.length) { champ.diff = d0; if (izb == null) delete champ.izb; else champ.izb = true; champSave(); }
+      if (!champ.rounds.length && (d0 === 3 || champ.diff === 3)) { champ.diff = d0; if (sup) champ.izb = true; else delete champ.izb; champSave(); }   // (super težka picked since, or no longer)
       if (L) { champ.cars = L; champ.car = M.id; champSave(); }
       if (S.control === 'tilt') enableTilt(true);
       kIzid = null; potMode(cup, cup.tracks[champ.rounds.length]);

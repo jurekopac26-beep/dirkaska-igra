@@ -100,8 +100,8 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   const lent = !r1.err && !r2.err && !r3.err && !r4.err && inTruck(r1) && r1.z.rent === r1.id && r1.rent === undefined && inTruck(r2) && r2.z.rent === r2.id && r2.rent === prej
     && inTruck(r3) && r3.z.rent === undefined && r4.ok === false && !r4.z && r4.rent === undefined;
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && lent && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g), lent ? '' : JSON.stringify([r1, r2, r3, r4]));
-  const own = Math.min(2, D.dirke[0].diff), r5 = najem([own0], null, true, 3), r6 = najem([own0], null, true, 0);
-  check('the bridge: the depot race at the stage\'s own difficulty until the player picks one, then at the player\'s (super težka too)', r1.diff === own && r5.diff === 3 && r6.diff === 0, JSON.stringify([r1.diff, own, r5.diff, r6.diff]));
+  const own = Math.min(2, D.dirke[0].diff), po = [0, 1, 2, 3].map(d => najem([own0], null, true, d).diff);
+  check('the bridge: the depot race at its stage\'s own difficulty, at super težka with super težka picked', JSON.stringify(po) === JSON.stringify([own, own, own, 3]), JSON.stringify(po));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
   check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;

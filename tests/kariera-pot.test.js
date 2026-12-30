@@ -460,16 +460,10 @@ function velikost(Q, st, i) {
   check('the decisions as they were after the switches', J(K.ODLOCITVE) === before);
 }
 
-/* ---- the difficulty of the path's events (30. 12.): the player's own once picked, else the stage's (its super težka raced as težka, as before) ---- */
+/* ---- the difficulty of the path's events (30. 12.): the stage's own (its 3 raced as 2, as always); only super težka picked by the player goes over it ---- */
 {
-  const car = { pot: {} }, izb = { pot: { diffIzbran: true } }, row = (c, set) => [0, 1, 2, 3].map(diff => K.dogodekDiff({ diff }, c, set)).join('');
-  check('an event\'s difficulty: the setting left as it came and never picked: its own, 3 as 2; picked (once offered, or a setting not the default): the player\'s, easier or harder; an odd setting: its own',
-    row(car, 1) === '0122' && row(null, 1) === '0122' && row(car) === '0122' && row(izb, 1) === '1111' && [0, 2, 3].every(d => row(car, d) === String(d).repeat(4) && row(izb, d) === String(d).repeat(4))
-    && [4, -1, 1.5, '3', null, NaN].every(d => row(izb, d) === '0122'), [row(car, 1), row(izb, 1), row(car, 3)].join(' '));
-  const diffs = (c, tek, set) => { const v = K.view(c, P, C.CATS.map(k => k.id), tek, null, set), o = {}; for (const st of v.stopnje) for (const e of st.pokali || st.dogodki || []) o[e.id] = e.diff; for (const e of v.razredi) o[e.id] = e.diff; return o; };
-  const d0 = diffs(K.novo(), null, undefined), d1 = diffs(K.novo(), null, 1), d3 = diffs(K.novo(), null, 3), t = 's1-krog', dt = diffs(K.novo(), { id: t, done: 1, diff: 0 }, 3), dz = diffs(K.novo(), { id: t, done: 0, diff: 0 }, 3), ids = Object.keys(d0);
-  check('the view shows what is raced: every event at the setting picked; the cup under way (a race driven) at its own; without a setting: the data',
-    ids.length > 20 && ids.every(id => d0[id] === cupIn(P, id).diff && d1[id] === Math.min(2, d0[id]) && d3[id] === 3) && dt[t] === 0 && dz[t] === 3 && ids.every(id => id === t || dt[id] === 3), J([ids.length, d0['s4-finale'], d1['s4-finale'], dt[t], dz[t]]));
+  const row = (set) => [0, 1, 2, 3].map(diff => K.dogodekDiff({ diff }, set)).join('');
+  check('an event\'s difficulty: the stage\'s own (its 3 as 2) with easy, medium, hard or an odd setting; super težka picked: super težka', [undefined, 0, 1, 2, 4, -1, 1.5, '3', null, NaN].every(d => row(d) === '0122') && row(3) === '3333', [0, 1, 2, 3].map(row).join(' '));
 
   // the game's own functions (js/game.js: chDiff, champLoad, karieraStart) with a cup of the path, of CIRCUIT and an older save
   const g = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'game.js'), 'utf8');
@@ -487,16 +481,18 @@ function velikost(Q, st, i) {
     const o = { ${cut('karieraStart(id, diff, cars) {', "    // the career's car picker")} };
     return { start: (id) => o.karieraStart(id), champ: () => champ, vozi: () => champ && chDiff(), disk: () => disk.v, load: champLoad, S };`)(C, K, P, career, { car: 0, difficulty, control: 'tilt2' }, kept);
   const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5 }); return c; };
-  const run = (id, difficulty, career = odprto(), kept = null) => { try { const b = igra(kept, career, difficulty); b.start(id); return { d: b.champ().diff, izb: b.champ().izb === true, v: b.vozi(), b }; } catch (e) { return { err: e.message }; } };
-  const f1 = run('s4-finale', 1), f3 = run('s4-finale', 3), f0 = run('s4-finale', 0), m1 = run('s4-finale', 1, Object.assign(odprto(), { pot: Object.assign(odprto().pot, { diffIzbran: true }) })), k3 = run('k-asia', 3);
-  check('karieraStart: the final never picked: raced at 2, its prizes at 3\'s; picked 3, 0 or the medium: raced and paid at it; CIRCUIT\'s cup the setting, as before',
-    !f1.err && !f3.err && !f0.err && !m1.err && !k3.err && J([f1.d, f1.izb, f1.v]) === '[3,false,2]' && J([f3.d, f3.izb, f3.v]) === '[3,true,3]' && J([f0.d, f0.izb, f0.v]) === '[0,true,0]' && J([m1.d, m1.izb, m1.v]) === '[1,true,1]' && J([k3.d, k3.v]) === '[3,3]',
-    J([f1, f3, f0, m1, k3].map(r => r.err || [r.d, r.izb, r.v])));
-  // kept and loaded again (the page reloaded); an older save has no izb: its 3 raced as 2, as then; no race driven yet: the setting of now, a race driven: its own
-  const tr1 = cupIn(P, 's4-finale').tracks[0], r1 = [{ track: tr1, order: [C.PLAYER_KEY], rain: 0 }], old = J({ v: 1, id: 's4-finale', diff: 3, car: C.MODELS[0].id, n: 19, rounds: r1 });
-  const a = run('s4-finale', 0, odprto(), f3.err ? null : f3.b.disk()), b2 = run('s4-finale', 0, odprto(), f3.err ? null : J(Object.assign(JSON.parse(f3.b.disk()), { rounds: r1 }))), o1 = run('s4-finale', 3, odprto(), old);
-  check('a cup with no race driven takes the difficulty of now; one with a race driven keeps its own; an older save\'s 3 stays raced as 2', J([a.d, a.izb, a.v]) === '[0,true,0]' && J([b2.d, b2.izb, b2.v]) === '[3,true,3]' && J([o1.d, o1.izb, o1.v]) === '[3,false,2]',
-    J([a, b2, o1].map(r => r.err || [r.d, r.izb, r.v])));
+  const run = (id, difficulty, kept = null) => { try { const b = igra(kept, odprto(), difficulty); b.start(id); return { d: b.champ().diff, izb: b.champ().izb === true, v: b.vozi(), b }; } catch (e) { return { err: e.message }; } };
+  const je = (L) => J(L.map(r => r.err || [r.d, r.izb ? 1 : 0, r.v])), F = 's4-finale', Z = 's1-krog', Q = 'k-asia';   // [the cup's (and its prizes'), super težka the player's own pick, the race's]
+  const nov1 = je([run(F, 0), run(F, 1), run(F, 2), run(F, 3), run(Z, 0), run(Z, 2), run(Z, 3), run(Q, 1), run(Q, 3)]);
+  check('karieraStart: a stage\'s cup at its own difficulty with easy, medium or hard picked (the final: raced at 2, its prizes at 3\'s), at super težka with super težka; CIRCUIT\'s cup at the setting',
+    nov1 === '[[3,0,2],[3,0,2],[3,0,2],[3,1,3],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3]]', nov1);
+  // kept and loaded again (the page reloaded): only super težka picked since, or no longer, changes a cup with no race driven; one with a race driven keeps its own;
+  // an older save has no izb: its 3 raced as 2, as then
+  const disk = (r) => r.err ? null : r.b.disk(), vozena = (id, w) => w && J(Object.assign(JSON.parse(w), { rounds: [{ track: cupIn(P, id).tracks[0], order: [C.PLAYER_KEY], rain: 0 }] }));
+  const f3 = disk(run(F, 3)), z3 = disk(run(Z, 3)), z1 = disk(run(Z, 1)), q1 = disk(run(Q, 1)), q3 = disk(run(Q, 3)), star = vozena(F, disk(run(F, 1)));
+  const zdaj = je([run(F, 0, f3), run(Z, 2, z3), run(Z, 2, z1), run(Z, 3, z1), run(Q, 2, q1), run(Q, 3, q1), run(Q, 1, q3), run(F, 0, vozena(F, f3)), run(Z, 3, vozena(Z, z1)), run(F, 3, star)]);
+  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three do not; with one driven it keeps its difficulty',
+    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
