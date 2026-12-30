@@ -1066,6 +1066,8 @@ window.DR = (function () {
     if (W) W.farClip = false;
     if (cam && Math.abs(cam.far - far) > 1) { cam.far = far; cam.updateProjectionMatrix(); }
     cullFar(o.cull, px, py, pz); plantCull(px, pz, o.plantR);
+    // (o.show: meshes the game shows only from near, drawn all the time, e.g. Ujarrás's far valley: worldCover counts it as covered ground, so our land under it is sunk)
+    if (o.show && W && !F.shown) { F.shown = 1; W.root.traverse(m => { if (o.show.includes(m.name)) Object.defineProperty(m, 'visible', { get: () => true, set() {}, configurable: true }); }); }
     // (o.gameFar false: the world's own far view, irFar, left out: pale shapes in the haze over the real land; by its layers, as the world shows it again)
     if (o.gameFar === false && W) { const G = W.root.getObjectByName('irFar'); if (G) G.layers.mask = 0; }
     const near = Math.max(2, Math.min(0.45 * (py - ground(px, pz, py - 100)), 0.3 * Math.hypot(px - tx, py - ty, pz - tz)));

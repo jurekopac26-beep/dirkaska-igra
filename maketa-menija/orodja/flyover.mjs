@@ -83,7 +83,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   const lcF = 'raw/geo/' + track + '-far-lc.png', lc = fs.existsSync(path.join(HERE, lcF)) ? lcF : null;
   const land = await page.evaluate((o) => window.DR.setup(Object.assign(o, { theme: window.__game.demo.track.def.theme })), { mode: 'demo', fps, extra: 0, far, lc,
     edgeTint: Hc.edgeTint ? Object.assign({ margin: 300 }, Hc.edgeTint === true ? {} : Hc.edgeTint) : null, feather: Hc.feather || 0 });
-  const info = await page.evaluate((o) => window.DR.flyInit(o), Object.assign({ W, H, fps }, opt));
+  const info = await page.evaluate((o) => window.DR.flyInit(o), Object.assign({ W, H, fps }, opt, Hc.show ? { show: Hc.show } : {}));
   let planted = null;
   if (lc && Hc.plant !== false) {
     const tiles = await page.evaluate((r) => window.DR.flyTiles(r), opt.plantR);

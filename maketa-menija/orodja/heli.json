@@ -203,5 +203,8 @@
  "london": {"sea": true, "seaHouses": false, "waterLC": 60, "ownFar": false, "ownFarW": 3000, "roofs": true},
  "rio": {"sea": true},
  "dades": {"edgeTint": true},
- "hafit": {"edgeTint": true}
+ "hafit": {"edgeTint": true},
+ "ujarras": {"show": ["ujDolina"]},
+ "isalo": {"plant": false},
+ "eljem": {"plantO": {"roofs": [12758668, 11903363, 13351062, 11114102, 12099456]}}
 }

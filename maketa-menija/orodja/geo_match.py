@@ -62,7 +62,7 @@ GUESS = {
     # the izhodišče of js/tracks/ujarras.js (tools/proga-uvoz.mjs); Sa Calobra the start of tools/proga/proge.json)
     'riohondo': (-27.5112241, -64.9184831, 150), 'sakhir': (26.0319536, 50.5104695, 150), 'sepang': (2.7607601, 101.7383513, 150),
     'sosnova': (50.6586349, 14.5396599, 150), 'seoul': (37.5492814, 126.9988285, 150), 'sacalobra': (39.83166, 2.81636, 150),
-    'santoantao': (17.1488609, -25.0850683, 150), 'savusavu': (-16.798366, 179.3391367, 150), 'ujarras': (9.835612, -83.838903, 150),
+    'santoantao': (17.1488609, -25.0850683, 150), 'savusavu': (-16.798366, 179.3391367, 150), 'ujarras': (9.834159, -83.831094, 150),
     'vaoala': (-13.8788811, -171.7664507, 150),
     'kanaba': (-1.2561077, 29.8021448, 300),
     'koli': (63.116401, 29.784939, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)

@@ -28,7 +28,7 @@ EXT_T = {'ghoufi': 480}   # a track of its own margin: its route, nearly square,
 SHADOW_K = 0.4   # how dark the sun's cast shadows are painted (the game's island has only its own; a mountain's long shadow would not fit it)
 FEATHER = 18.0  # the island's soft edge: from opaque to clear over this many tile pixels
 RING_M = 150.0  # the made-up rim of ground-only cells round the island's trees, in metres: cut off before the soft edge starts
-RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8}   # (where the island is a whole town to the tile's edge, or narrow land between water: only a thin rim)
+RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8, 'ujarras': 14}   # (where the island is a whole town to the tile's edge, or narrow land between water: only a thin rim)
 WATER_OUT = {'london', 'rio', 'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
 SEA_TEAL = {'rio'}   # (its sea plane is green-blue, not blue: found by that colour, single pixels left out)
 STRIP_M = {'london': 130, 'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130, 'monaco': 420}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
@@ -55,7 +55,7 @@ def js_data(name, var):
     return json.JSONDecoder().raw_decode(s, s.index('{', s.index(var)))[0]   # (the object alone: js/menu-data.js goes on after it, window.MENU.lens = ... and others)
 
 def load(tid):
-    R = js_data('routes.js', 'window.ROUTES')[tid]['top']; X = js_data('intro-data.js', 'window.INTRO').get(tid, {}).get('top'); G = js_data('geo.js', 'window.GEO')['tracks'].get(tid)
+    R = js_data('routes.js', 'window.ROUTES')[tid]['top']; X = js_data('intro-data.js', 'window.INTRO').get(tid, {}).get('top') if os.path.exists(os.path.join(ROOT, 'js', 'intro-data.js')) else None; G = js_data('geo.js', 'window.GEO')['tracks'].get(tid)
     if X is None or G is None:   # (a track the menu's globe does not have yet, no entry in js/intro-data.js and js/geo.js: the same from the tools' own data,
         # the map's fit as intro_data.py makes it, the world on the Earth from raw/geo/places.json, geo_places.py)
         A, B, tx, ty, err, J = top_fit(tid); X = {'fit': [A, B, tx, ty]}; G = json.load(open(os.path.join(HERE, 'raw', 'geo', 'places.json')))['tracks'][tid]

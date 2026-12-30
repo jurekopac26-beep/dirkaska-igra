@@ -56,7 +56,8 @@ window.RM = (function () {
     const def = Core.TRACKS.find(d => d.id === id), T = new Core.Track(def), sc = new THREE.Scene(), tex = Tex.all(1);
     const w = World.build(sc, T, tex, { density: 1, season: SEASONS[id] });   // (Vršič in its October colours, as the published maps show it; the others as built)
     sc.updateMatrixWorld(true);
-    w.root.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    // (opt.hide: meshes left out by name: the mist in Mapileng's canyon, white from above; Ujarrás's far valley, whose upright cards of trees are only dark stripes from above)
+    w.root.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = true; o.receiveShadow = true; if (opt && opt.hide && opt.hide.includes(o.name)) o.visible = false; } });
     // a world's far backdrop (the far hills, the sea or lake plane to the horizon: much wider than the track) is left out: the map's
     // land round the island is the made-up skirt (top) or the real land painted by wide_map.py (isle)
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
