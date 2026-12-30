@@ -14,17 +14,6 @@
   const { karst, chain } = BT;   // (the sixth group's walk: ribs of rock along the hillside, bare patches, tufts and cushions in meshes of their own)
   const patchy = (P, ox, oz) => (x, z) => 0.5 + 0.5 * sstep(0.3, 0.7, P.c2(x * 1.3 + ox, z * 1.3 + oz));   // (in loose groups, not an even carpet)
 
-  /* Furka: docs/proge/furka.md: »Pobočja so alpski pašniki s šopi trave in nizkim cvetjem, v zaplatah grmičevje«, »Svetlo siv granit
-     in gnajs v pečinah, ploščah in balvanih«. Behind the barriers the pasture was a colour on smooth terrain from the camera behind
-     the car. So within ~24 m of them tussocks of the pasture's grass stand in loose groups (green, some going to straw), a few low
-     dark mats of the shrubs among them, here and there a slab of the ice-worn granite lies bare in the turf and low ribs of it come
-     out along the hillside; on the scree and the rock more of the ribs. */
-  if (LK.furka) chain(LK.furka, (ctx) => {
-    const L = LK.furka, f = patchy(API.VR, 210, -35);
-    ctx.out.rob = karst(ctx, 9611, { step: 3.6, reach: 18, rocky: 0.26, wood: 0.2, slab: 0.26, tufts: 3, scrub: 0.1, maxSl: 1.3, woodTufts: true, pale: 1.08, sides: 4, soft: true,
-      rock: L.rockCols, bare: [0.55, 0.55, 0.53], dry: [0.47, 0.56, 0.27], gold: [0.68, 0.65, 0.38], shrub: [0.16, 0.27, 0.14],
-      share: (c, x, z) => 0.62 * f(x, z) });
-  });
   /* Izoard: docs/proge/izoard.md: »redek gozd macesnov … na travnatih tleh«, više »suhi alpski pašniki z brinom in grmičevjem, bledo
      sivi in okrasti apnenec in dolomit v pečinah, široka melišča pod prelazom«. So within ~24 m of the barriers tufts of the dry
      grass stand in loose groups (straw to gold; thinner on the forest's floor), dark cushions of juniper among them, pale ribs of

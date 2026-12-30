@@ -54,8 +54,8 @@ try {
   const k3 = await page.evaluate(() => ({ names: [...document.querySelectorAll('.track-card h3')].map(h => h.textContent), meta: document.querySelector(`[data-track="${PROGA}"] .tmeta`).textContent,
     pikes: document.querySelector('[data-track="pikes"] .tdesc').textContent, vrsic: [...document.querySelectorAll('[data-track="vrsic"] .tc-mode button')].map(b => b.textContent).join('/') }));
   const s3 = await slovene();
-  T.check('tracks in English: Mountain Rally, Monaco, Copper Forest, Tuscany, Thunder Cape, Styria, Austria; "N corners · N laps"; 2,862 m; the ways to drive Vršič', ['Mountain Rally', 'Monte Carlo, Monaco', 'Copper Forest', 'Tuscany, Italy', 'Thunder Cape', 'Styria, Austria'].every(n => k3.names.includes(n)) &&
-    /^\d\.\d\d km · \d+ corners · (\d+) laps/.test(k3.meta) && k3.meta.includes(` · ${progaDef().laps} laps`) && /2,862 m/.test(k3.pikes) && k3.vrsic === 'Race/Time trial/Traffic/Police' && !s3.length, JSON.stringify({ k3, s3 }));
+  T.check('tracks in English: Monaco, Tuscany, Styria, Austria, Montréal, Chapman\'s Peak; "N corners · N laps"; 2,862 m; the ways to drive Vršič', ['Monte Carlo, Monaco', 'Tuscany, Italy', 'Styria, Austria', 'Montréal, Canada', 'Chapman\'s Peak, South Africa'].every(n => k3.names.includes(n)) &&
+    /^\d\.\d\d km · \d+ corners · (\d+) laps/.test(k3.meta) && k3.meta.includes(` · ${progaDef().laps} laps`) && /2,862 m/.test(k3.pikes) && k3.vrsic === 'Race/Time trial/Traffic' && !s3.length, JSON.stringify({ k3, s3 }));
 
   // 4. the settings (the language switch on English)
   await act('to-settings'); await page.waitForTimeout(200);
@@ -98,9 +98,9 @@ try {
   // sim() advances the race but does not redraw the HUD (that happens on the next frame); drive a frame so h-lap reflects the running race, not its initial markup
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForTimeout(300);
-  const h6 = await page.evaluate(() => ({ lap: document.getElementById('h-lap').textContent, rank: document.querySelector('#h-rank .h-lbl').textContent, best: document.querySelector('#h-best .h-lbl').textContent }));
+  const h6 = await page.evaluate(() => ({ lap: document.getElementById('h-lap').textContent, best: document.querySelector('#h-best .h-lbl').textContent }));
   const sH = await slovene(['hud', 'touch']);
-  T.check('HUD in English: POS, LAP 1/n, BEST, GAS / BRAKE', h6.rank === 'POS' && new RegExp('^LAP [12]/' + progaDef().laps + '$').test(h6.lap) && h6.best === 'BEST' && !sH.length, JSON.stringify({ h6, sH }));
+  T.check('HUD in English: LAP 1/n, BEST, GAS / BRAKE', new RegExp('^LAP [12]/' + progaDef().laps + '$').test(h6.lap) && h6.best === 'BEST' && !sH.length, JSON.stringify({ h6, sH }));
   await page.evaluate(() => window.__game.pause()); await page.waitForTimeout(200);
   const p6 = await page.evaluate(() => ({ restart: document.getElementById('pause-restart').textContent }));
   const sp = await slovene();

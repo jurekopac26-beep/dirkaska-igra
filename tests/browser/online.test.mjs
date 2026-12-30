@@ -318,7 +318,7 @@ try {
   const auto = await Promise.all([G, H, I].map(x => until(x.page, () => { const g = window.__game; return g.race && g.net && g.net.race ? { cars: g.race.cars.length, grid: g.net.race.grid.length } : null; }, null, 90000)));
   T.check('quick match: a full room starts its race by itself (all three on the grid), and takes nobody more', roles.filter(r => r === 'host').length === 1 && /Soba je polna \(3\)/.test(fullG.status) && fullG.locked && auto.every(a => a.cars === 3 && a.grid === 3), `${JSON.stringify(fullG)} | ${JSON.stringify(auto)}`);
   for (const x of [G, H, I]) await leave(x);
-  // the game's version counts the files loaded only later too (a region's traffic, a track's data, the new version's scripts): a new stamp on
+  // the game's version counts the files loaded only later too (a region's traffic, a track's data, the career's atlas): a new stamp on
   // one of them alone is another version, the same page read again is the same one
   // (the pages that have done their part are closed first: each goes on drawing the race it left behind the title, one graphics process draws them
   // all, and with four of them a new page took 122 and 141 s to open, without them 12 and 10 s, docs/nestabilni-testi.md, 34)
@@ -328,9 +328,9 @@ try {
   let stamped = null, hits = 0;
   await V.page.route('**/index.html', async (rt) => { const r = await rt.fetch(), html = await r.text(), out = stamped ? html.replace(stamped, `${stamped.slice(0, -1)}?v=0123abcd"`) : html; if (out !== html) hits++; await rt.fulfill({ response: r, body: out }); });
   const verWith = async (file) => { stamped = file && `"${file}"`; await V.page.reload(); await V.page.waitForFunction(() => window.__game, null, { timeout: 180000 }); return V.page.evaluate(() => window.__game.ver); };
-  const later = ['js/promet/adaks.js', 'js/data/montreal.js', 'js/nvbase.js'], same = await verWith(null), byFile = [];
+  const later = ['js/promet/adaks.js', 'js/data/montreal.js', 'js/kariera-atlas-blizu.js'], same = await verWith(null), byFile = [];
   for (const f of later) byFile.push(await verWith(f));
-  T.check('a change in a file loaded only later (traffic, track data, nv*) is another version too', same === vers[0].v && hits === later.length && new Set([same, ...byFile]).size === later.length + 1,
+  T.check('a change in a file loaded only later (traffic, track data, the atlas) is another version too', same === vers[0].v && hits === later.length && new Set([same, ...byFile]).size === later.length + 1,
     `${same} | ${later.map((f, i) => f + ' ' + byFile[i]).join(', ')} | changed pages ${hits}`);
   await V.ctx.close();
   T.check('no page errors (quick match)', ![C, D, E, F, V].some(x => x.errors.length), [C, D, E, F, V].flatMap(x => x.errors).slice(0, 5).join(' | '));

@@ -276,27 +276,34 @@
   let pkRTex = null;
   /* (asphalt road, in the ground's fragment shader) blotches of needle litter under the trees and of dry grass or tundra in the open, instead of flat patches laid on the ground; above
      the scree's edge broken rock at two sizes, its stones shaded by their height towards the sun */
+  // (krog 11) high up the sky's blue light alone turned the shaded snow, the scree and the granite lilac: part of what lights them there is thrown back by the sunlit pink ground around
+  const PKNEBO = 'reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.045, 1.0, 0.915 ), smoothstep( 260.0, 340.0, PKY ) );\n';
   const PKLEZI = `
   {
     vec4 pkK1 = texture2D( pkRub, vUv * 1.25 ), pkK2 = texture2D( pkRub, vUv * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 );
     float pkB = pkK2.b * 0.6 + pkK1.b * 0.4, pkOn = ( 1.0 - pkSc ) * ( 1.0 - pkSt );
     float pkMi = min( vColor.r, min( vColor.g, vColor.b ) ), pkSb = vColor.b / max( vColor.r, 0.05 ), pkSn = smoothstep( 0.46, 0.64, pkMi );
     // the edge of the snow: between two corners of the ground's mesh it ran straight, into sharp points; it melts out along the hollows instead (snow is bluish, bare ground is not)
-    float pkSw = smoothstep( 0.8, 1.0, pkSb ) * smoothstep( 0.44, 0.52, pkMi ), pkSe = smoothstep( 0.4, 0.6, pkSw + ( pkB - 0.5 ) * 1.5 ), pkSm = min( 1.0, 5.0 * pkSw * ( 1.0 - pkSw ) ) * pkOn;
+    float pkSw = smoothstep( 0.8, 1.0, pkSb ) * smoothstep( 0.44, 0.52, pkMi ), pkLo = 1.0 - smoothstep( 336.0, 362.0, vPkY ), pkSe = smoothstep( 0.4, 0.6, pkSw + ( pkB - 0.5 ) * ( 1.5 + pkLo ) - 0.38 * pkLo ), pkSm = min( 1.0, 5.0 * pkSw * ( 1.0 - pkSw ) + pkLo * pkSw ) * pkOn;   // (pkLo: the lowest snow, below ~360 m, lies in broken patches, stones and earth melted out all through it)
     vec3 pkVc = mix( vColor, mix( vec3( 0.55, 0.485, 0.42 ), vec3( 0.9, 0.9, 0.94 ), pkSe ), pkSm );
     pkSn = mix( pkSn, pkSe, pkSm ); diffuseColor.rgb *= pkVc / max( vColor, vec3( 0.05 ) );
     float pkSp = pkSn * mix( smoothstep( 0.8, 0.95, pkSb ), 1.0, pkSm );   // (pale dry earth is not snow: no wind ridges on it)
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.68, 0.635, 0.57 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
     // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
     float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
     if ( pkFl > 0.0 ) {   // (each kind of ground reads its own samples only where it lies: the phone's time)
     vec4 pkK3 = texture2D( pkRub, vUv * mat2( 0.13, 0.08, -0.08, 0.13 ) + 0.61 );
     float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.62 + 0.86 * texture2D( map, vUv * 3.1 ).r * mix( 0.55, 1.0, pkK1.r );
-    vec3 pkFc = mix( vec3( 1.0, 0.92, 0.82 ), vec3( 1.32, 1.27, 1.04 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
+    vec3 pkFc = mix( vec3( 0.95, 0.935, 0.9 ), vec3( 1.27, 1.26, 1.1 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
     pkFc = mix( pkFc, vec3( 0.8, 1.0, 0.66 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
     pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     }
+    // (krog 11) the earth between the stones and under the trees took its hue from three warm factors, one on another: a rust-red ribbon along the road above the trees, orange and bright green smears under them.
+    // Above the trees the graded verge is the slope's own granite broken small: its hue is the scree's, its grains paler and darker (a little darker than the slope, not charcoal: the edge of the gravel road stays plain to see); under them litter and grass keep their brightness and lose half of their colour
+    { vec3 pkQv = diffuseColor.rgb * vColor; float pkQl = dot( pkQv, vec3( 0.299, 0.587, 0.114 ) ), pkVe = pkOn * ( 1.0 - pkSn ), pkVf = smoothstep( 0.35, 0.8, vCover.y );
+      vec3 pkQa = vec3( 1.11, 0.985, 0.905 ) * pkQl * ( 0.56 + 0.46 * pkK1.r ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( pkQv, pkQa, 0.72 ), pkQb, pkVf ) / max( vColor, vec3( 0.05 ) ), pkVe ); }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
       diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( pkVc, vec3( 0.05 ) ) );
@@ -327,11 +334,13 @@
       float skX = smoothstep( 0.35, 0.65, abs( skN.x ) / ( abs( skN.x ) + abs( skN.z ) + 1e-4 ) ); vec2 skU = mix( vec2( vUv.x, vPkY * 0.115 ), vec2( -vUv.y, vPkY * 0.115 ), step( 0.5, skX ) ) * 1.15;
       vec4 skT = texture2D( uSk, skU ), skT2 = texture2D( uSk, skU * 0.31 + 0.4 );
       skM *= smoothstep( 0.0, 0.3, skM + ( skT.g - 0.5 ) * 0.7 );
-      vec3 skc = mix( vec3( 1.2, 0.96, 0.8 ), vec3( 0.86, 0.8, 0.74 ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.36 + 0.82 * skT2.r );   // (pinkish-orange granite, weathered darker in patches)
+      float skH = smoothstep( 190.0, 280.0, vPkY );
+      vec3 skc = mix( mix( vec3( 1.13, 1.0, 0.82 ), vec3( 1.16, 0.965, 0.845 ), skH ), mix( vec3( 0.95, 0.89, 0.75 ), vec3( 0.93, 0.83, 0.765 ), skH ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.42 + 0.82 * mix( 0.7, skT2.r, 0.3 ) ) * ( 0.42 + 0.92 * mix( pkK1.r, pkK2.r, 0.45 ) );   // (pinkish-buff granite in PKS2's hue, weathered darker in patches, its broken stones over it: it was orange and smooth)
+      skc = mix( skc, mix( vec3( 0.3, 0.235, 0.14 ), vec3( 0.205, 0.215, 0.115 ), smoothstep( 0.45, 0.6, pkK2.b ) ) * ( 0.45 + 0.75 * pkK1.r ), smoothstep( 0.46, 0.58, pkB * 0.65 + ( 1.0 - skT.g ) * 0.35 ) * 0.72 * vCover.y );   // (in the forest needles, moss and grass lie on its ledges)
       diffuseColor.rgb = mix( diffuseColor.rgb, skc / max( vColor, vec3( 0.05 ) ), skM );
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
-        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 2.4, skM );
+        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.0, skM );
       #endif
     }
   }`;
@@ -419,13 +428,18 @@
         'vec2 skA = vec2( skP.z, skP.y * 1.15 + skP.x * 0.12 ), skB = vec2( skP.x + 0.37, skP.y * 1.15 + skP.z * 0.12 ), skC = skP.xz + 0.61;',
         'vec4 skT = texture2D( uSk, skA ) * skW.x + texture2D( uSk, skB ) * skW.z + texture2D( uSk, skC ) * skW.y; float skF = texture2D( uSk, skW.y > 0.5 ? skC * 3.7 : skW.x > skW.z ? skA * 3.7 : skB * 3.7 ).r;',
         'float skS = smoothstep( 0.955, 0.985, vColor.b );   // (the snow of the footings, plPodnozja: no granite in it)',
+        // the old snow on their tops (plKapa, plVrh: 0.86-0.92, not yet the footings' white): half melted it took the granite's sage and pink spots and came out turquoise and rosy; it is white or bare rock, its edge along the joints
+        'float skK = min( vColor.r, min( vColor.g, vColor.b ) ), skKi = smoothstep( 0.64, 0.84, skK ) * smoothstep( 330.0, 336.0, vSkP.y ) * ( 1.0 - skS ), skKs = smoothstep( 0.4, 0.6, skKi + ( skT.g - 0.5 ) * 0.7 );',
+        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.6, 0.555, 0.52 ), vec3( 0.97, 0.915, 0.905 ), skKs ) / max( vColor, vec3( 0.05 ) ), smoothstep( 0.0, 0.25, skKi ) ); skS = max( skS, skKs * smoothstep( 0.0, 0.25, skKi ) );',
+        // (above the trees the lichen's orange and green on whole faces of a rock was too strong: closer to the granite's own pinkish grey)
+        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.07, 0.985, 0.93 ) * dot( vColor, vec3( 0.299, 0.587, 0.114 ) ), vColor, 0.4 ) / max( vColor, vec3( 0.05 ) ), smoothstep( 230.0, 300.0, vSkP.y ) * ( 1.0 - max( skS, smoothstep( 0.0, 0.25, skKi ) ) ) );',
         'diffuseColor.rgb *= mix( skT.r * 1.38 * ( 0.62 + 0.52 * skF ), 0.94 + 0.12 * skF, skS );',
-        'diffuseColor.rgb *= mix( mix( vec3( 1.0 ), vec3( 0.8, 0.83, 0.76 ), smoothstep( 0.56, 0.72, skT.b ) ) * mix( vec3( 1.0 ), vec3( 1.1, 0.98, 0.9 ), smoothstep( 0.44, 0.3, skT.b ) ), vec3( 1.0 ), skS );',
+        'diffuseColor.rgb *= mix( mix( vec3( 1.0 ), vec3( 0.84, 0.84, 0.79 ), smoothstep( 0.56, 0.72, skT.b ) ) * mix( vec3( 1.0 ), vec3( 1.06, 0.985, 0.93 ), smoothstep( 0.44, 0.3, skT.b ) ), vec3( 1.0 ), skS );',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 skL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.012;',
         '  skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2 * ( 1.0 - skS );',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' +
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' + PKNEBO.replace('PKY', 'vSkP.y') +
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 skQ = directionalLights[ 0 ].color; float skK = 1.5 * smoothstep( 0.5, -0.05, dot( normalize( vSkV ), directionalLights[ 0 ].direction ) ) * clamp( max( skQ.r, max( skQ.g, skQ.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + skK * vec3( 1.12, 1.0, 0.84 ); }\n#endif');
       if (niz) { s.vertexShader = s.vertexShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkO = mvPosition.xyz;');
         s.fragmentShader = pkZamenjaj(s.fragmentShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;'), pkNizkaS); }
@@ -505,7 +519,7 @@
         '  #endif',
         lit ? PKLEZI.replace('PKMEAN', mean) : '',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' +
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' + PKNEBO.replace('PKY', 'vPkY') +
           // (demo 24. 12., pkFill, the paved course only) the slopes turned from the low sun took the sky's light alone and came out near black: the light the sunlit ground and
           // the haze throw back onto them, the more the further the face is turned away, in step with the sun's strength (none at night, little in the rain)
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 pkLc = directionalLights[ 0 ].color; float pkK = pkFill * smoothstep( 0.5, -0.05, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * clamp( max( pkLc.r, max( pkLc.g, pkLc.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 ); }\n#endif'))
@@ -975,7 +989,7 @@
      (K: the build's shared bits, see buildPikes; own random stream, so the rest of the scenery stays where it was) */
   function pkLandmarks(K) {
     const R = rng(9101), { scen, excl, sStart } = K, gy = pkGround, tb = K.txt(), W1 = [1, 1, 1], PI = Math.PI;
-    const wood = [0.47, 0.32, 0.19], woodD = [0.31, 0.21, 0.13], stone = [0.55, 0.52, 0.48], stoneT = [0.6, 0.57, 0.52], gravC = [0.33, 0.3, 0.26];
+    const wood = [0.47, 0.32, 0.19], woodD = [0.31, 0.21, 0.13], stone = [0.55, 0.52, 0.48], stoneT = [0.6, 0.57, 0.52], gravC = PK_LEPO ? [0.52, 0.455, 0.39] : [0.33, 0.3, 0.26];   // (PK_LEPO: the crushed pink granite of the verges and the side roads)
     const carC = [[0.86, 0.86, 0.87], [0.55, 0.13, 0.11], [0.17, 0.25, 0.43], [0.29, 0.31, 0.3], [0.7, 0.62, 0.45], [0.2, 0.37, 0.31]];
     // local frame beyond the barrier at road s on 'side' (interpolated between the samples): at(u, v) -> [x, z], u along the road, v out from the barrier line;
     // dir(a): unit direction a rad from the road's heading towards +v, rot(a): the box rotation that lines a box's length up with it, P(u, v, y): a 3D point
@@ -992,9 +1006,10 @@
     const gravel = (side, s0, s1, v0, v1, col) => {   // gravel pull-out laid on the ground (2 m grid, 6 cm up); its outer ring takes the ground's own colour, so the edge fades out
       const nu = Math.max(2, Math.round((s1 - s0) / 2)), nv = Math.max(2, Math.round((v1 - v0) / 2)), V = [];
       for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++) { const [x, z] = fr(s0 + (s1 - s0) * a / nu, side).at(0, v0 + (v1 - v0) * b / nv), k = 0.93 + R() * 0.12, gc = pkGCol(x, z);
-        V.push([[x, gy(x, z) + 0.06, z], a && b && a < nu && b < nv ? [col[0] * k, col[1] * k, col[2] * k] : [gc[0] * pkGMean, gc[1] * pkGMean, gc[2] * pkGMean]]); }
+        V.push([[x, gy(x, z) + 0.06, z], a && b && a < nu && b < nv ? [col[0] * k, col[1] * k, col[2] * k] : [gc[0] * pkGMean, gc[1] * pkGMean, gc[2] * pkGMean], +(a && b && a < nu && b < nv)]); }
       for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) { const p = V[b * (nu + 1) + a], q = V[b * (nu + 1) + a + 1], r = V[(b + 1) * (nu + 1) + a + 1], d = V[(b + 1) * (nu + 1) + a];
-        K.noShadow(p[0][0], p[0][2]).quadUp(p[0], q[0], r[0], d[0], [p[1], q[1], r[1], d[1]]); }
+        if (PK_LEPO) pkKrpa(K, p[0], q[0], r[0], d[0], [p[1], q[1], r[1], d[1]], [p[2], q[2], r[2], d[2]]); else   // (in the ground's own grain, bare of needles and grass, not a flat dark polygon)
+          K.noShadow(p[0][0], p[0][2]).quadUp(p[0], q[0], r[0], d[0], [p[1], q[1], r[1], d[1]]); }
     };
     const tq = (cx, cy, cz, fx, fz, W, H, r, tilt, rb) => {   // text board (bottom centre cx, cy, cz) facing (fx, fz), its top leaning back by tilt; r: atlas rect [x0, y0, x1, y1] (px) of the front, rb: of the back (else the front again, readable from behind)
       const ca = Math.cos(tilt || 0), sa = Math.sin(tilt || 0), ux = fz, uz = -fx, kx = -fx * H * sa, ky = H * ca, kz = -fz * H * sa;
@@ -1649,7 +1664,7 @@
         c = hh < -0.08 ? sil : hh < 0.12 ? mud : hh < 0.45 ? mix(mud, bank, sstep(0.12, 0.45, hh)) : mix(bank, gc, sstep(0.45, 1.2, hh));
         return [[x, y, z], c]; }); });
       for (let k = 0; k < NA; k++) { const P = ring[k], Q = ring[(k + 1) % NA], g = K.noShadow(P[2][0][0], P[2][0][2]);   // (the shore lies on the ground: no shadow)
-        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_REDKO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
+        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_LEPO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
       // the water: a polar grid out a little under the shore; teal, darker in the deep middle, lighter over the shallows (uv in metres: the texture scrolls, out.dyn.water)
       const wg = new GB(true), WR = [0.12, 0.35, 0.58, 0.77, 0.9, 0.96, 1.0, 1.06], NW = 60, wc = [[0.74, 0.8, 0.8], [0.76, 0.82, 0.82], [0.83, 0.88, 0.87], [0.96, 1.0, 0.95], [1.14, 1.17, 1.02], [1.23, 1.25, 1.05], [1.32, 1.33, 1.08], [1.32, 1.33, 1.08]];
       const WF = [0, 0, 0, 0, 0, 0.5, 1, 1], fm = new Map(), fk = (x, z) => x.toFixed(2) + ',' + z.toFixed(2);   // the foam line along the shore (per ring; looked up per vertex by its position)
@@ -1963,9 +1978,9 @@
     {
       const R = rng(6637), R2 = rng(6653), gw = new GB(false, true), lump = valueNoise2(6641, 7), wet = [new Float32Array(T.N), new Float32Array(T.N)], i0 = T.idx(s0 + 4400);
       // (the gravel road, def.roadSurface 'makadam': damp gravel is the same gravel, only darker: the film and the rivulets multiply what lies under them, down to
-      // ~0.64 of the dry tone, a little warmer; no near-black film, no mirror puddles lying flat over the gravel's relief)
+      // ~0.8 of the dry tone, a little warmer; no near-black film, no mirror puddles lying flat over the gravel's relief)
       const mkW = T.def.roadSurface === 'makadam';
-      const WA = [0.06, 0.068, 0.085], SKY = [0.66, 0.73, 0.86], DEEP = [0.13, 0.16, 0.22], C = mkW ? (c, a) => [1 - 0.47 * a, 1 - 0.5 * a, 1 - 0.53 * a, 1] : (c, a) => [c[0], c[1], c[2], a], pud = [];
+      const WA = [0.06, 0.068, 0.085], SKY = [0.66, 0.73, 0.86], DEEP = [0.13, 0.16, 0.22], C = mkW ? (c, a) => [1 - 0.24 * a, 1 - 0.255 * a, 1 - 0.27 * a, 1] : (c, a) => [c[0], c[1], c[2], a], pud = [];
       for (const e of K.excl) {
         if (e.r !== 3.2 || !K.crSoft.has(e)) continue;
         let bi = -1, bd = 1e9; for (let i = i0; i < T.N; i++) { const d = (e.x - T.px[i]) ** 2 + (e.z - T.pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
@@ -1974,7 +1989,7 @@
         for (let k = -n; k <= n; k++) { const i = bi + k; if (i >= 0 && i < T.N) wet[sd][i] = Math.max(wet[sd][i], 1 - sstep(n * 0.25, n, Math.abs(k))); }
         pud.push(bi, sd);
         if (R() < 0.3) {   // a rivulet: from the edge downhill (towards the start) and across the lane, meandering, now wider, now thinner; soft edges
-          const side = sd ? 1 : -1, acr = 3 + R() * 8, L = acr * (1.3 + R() * 1.6), wd = 0.45 + R() * 0.4, ph = R() * TAU, m = 1 + R() * 1.5, st = Math.max(1, Math.round(1 / ds)), a0 = 0.6 + R() * 0.15;
+          const side = sd ? 1 : -1, acr = 3 + R() * 8, L = acr * (1.3 + R() * 1.6), wd = (0.45 + R() * 0.4) * (mkW ? 1.7 : 1), ph = R() * TAU, m = 1 + R() * 1.5, st = Math.max(1, Math.round(1 / ds)), a0 = 0.6 + R() * 0.15;
           let prev = null;
           for (let k = 0; k * ds <= L; k += st) {
             const u = k * ds / L, i = bi - k; if (i < 1) break;
@@ -2299,7 +2314,7 @@
       const n = P.length; if (n < 3) return;
       const L = P.map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; });
       const E = (k, o, lift) => { const x = P[k][0] + L[k][0] * o, z = P[k][1] + L[k][1] * o; return [x, gy(x, z) + lift, z]; }, G = (k, o) => gcol(P[k][0] + L[k][0] * o, P[k][1] + L[k][1] * o);
-      const bc = wet ? [0.27, 0.26, 0.25] : [0.55, 0.51, 0.46], Wb = (k) => (wet ? 2.5 : 1.9) * (0.85 + 0.25 * Math.sin(k * 0.61 + 1.3)) * Math.min(1, 0.55 + k * 0.15), Ww = (k) => (0.75 + 0.3 * Math.sin(k * 0.47)) * Math.min(1, 0.6 + k * 0.12);
+      const bc = wet ? (PK_LEPO ? [0.4, 0.365, 0.325] : [0.27, 0.26, 0.25]) : [0.55, 0.51, 0.46], Wb = (k) => (wet ? 2.5 : 1.9) * (0.85 + 0.25 * Math.sin(k * 0.61 + 1.3)) * Math.min(1, 0.55 + k * 0.15), Ww = (k) => (0.75 + 0.3 * Math.sin(k * 0.47)) * Math.min(1, 0.6 + k * 0.12);
       const cols = P.map((p, k) => { const w = Wb(k), c = vary(bc, R, 0.1); if (PL && !wet) { const f = 0.5 * sstep(n, n * 0.4, k), m = (o) => { const e = G(k, o), t = c[0] / bc[0]; return [lerp(e[0], 0.4 * t, f), lerp(e[1], 0.335 * t, f), lerp(e[2], 0.27 * t, f)]; }; return [G(k, -w / 2), m(-w / 4), m(w / 4), G(k, w / 2)]; }   // (a dry wash: sand and gravel barely paler than the ground, running out into it)
         return [G(k, -w / 2), c, c, G(k, w / 2)]; }), keep = [];
       const fl = wet && gy(...P[0]) < gy(...P[n - 1]) ? -1 : 1, cwd = [0], cwc = [];   // (the water flows downhill: fl; its distance along the bed and its colour per point: white over the drops, fading in and out)
@@ -2307,7 +2322,7 @@
         const dr = P.map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)]; return Math.abs(gy(...a) - gy(...b)) / Math.max(1, (k > 0) + (k < n - 1)); });
         for (let k = 0; k < n; k++) { const r = sstep(0.07, 0.17, Math.max(dr[k], 0.7 * (dr[k - 1] || 0), 0.7 * (dr[k + 1] || 0))); cwc.push([lerp(0.3, 0.84, r), lerp(0.45, 0.89, r), lerp(0.52, 0.9, r)]); } }
       for (let k = 0; k + 1 < n; k++) { const g = K.noShadow(P[k][0], P[k][1]), w0 = Wb(k), w1 = Wb(k + 1), A = [-w0 / 2, -w0 / 4, w0 / 4, w0 / 2].map((o, i) => E(k, o, i % 3 ? 0.05 : 0.03)), B = [-w1 / 2, -w1 / 4, w1 / 4, w1 / 2].map((o, i) => E(k + 1, o, i % 3 ? 0.05 : 0.03));
-        for (let q = 0; q < 3; q++) g.quadUp(A[q], A[q + 1], B[q + 1], B[q], [cols[k][q], cols[k][q + 1], cols[k + 1][q + 1], cols[k + 1][q]]);
+        for (let q = 0; q < 3; q++) { const cq = [cols[k][q], cols[k][q + 1], cols[k + 1][q + 1], cols[k + 1][q]]; if (PK_LEPO && wet) pkKrpa(K, A[q], A[q + 1], B[q + 1], B[q], cq, [+(q > 0), +(q < 2), +(q < 2), +(q > 0)]); else g.quadUp(A[q], A[q + 1], B[q + 1], B[q], cq); }   // (the creek's bed in the ground's own stones)
         if (wet) { const v0 = Ww(k), v1 = Ww(k + 1), fall = gy(...P[k]) - gy(...P[k + 1]), wc = fall > 0.16 ? [0.82, 0.88, 0.9] : vary([0.3, 0.45, 0.52], R, 0.06);   // the water, white where it drops
           const wi = cwc[k], wj = cwc[k + 1], ua = cwd[k] * fl, ub = cwd[k + 1] * fl;   // (its own mesh, the flow animated: see creek below)
           cwg.quadUp(E(k, -v0 / 2, 0.08), E(k, v0 / 2, 0.08), E(k + 1, v1 / 2, 0.08), E(k + 1, -v1 / 2, 0.08), [wi, wi, wj, wj], [[0, ua], [1, ua], [1, ub], [0, ub]]); }
@@ -2370,7 +2385,7 @@
       // the creek's water: two layers of the water texture streaming downhill along the bed (the map's scrolling offset, out.dyn.water, as the clock: a whole number
       // of repeats per wrap), a steady ripple across; white where it drops (vertex colour), foam streaks and flecks there; lit, no shadow of its own
       if (!cwg.empty) {
-        const cm = new THREE.MeshLambertMaterial({ map: K.tex.water, vertexColors: true });
+        const jas = PK_LEPO, cm = new THREE.MeshLambertMaterial(Object.assign({ map: K.tex.water, vertexColors: true }, jas ? { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 } : {}));
         cm.onBeforeCompile = (sh) => {
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vFl;\nvarying float vAc;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
             'float pkT = uvTransform[ 2 ].x;\nvAc = uv.x;\nvFl = vec4( uv.x * 0.35 + 0.1 * sin( uv.y * 0.9 ), uv.y / 4.0 - pkT * 40.0, uv.x * 0.6 + 0.3, uv.y / 2.3 - pkT * 84.0 );');
@@ -2380,6 +2395,15 @@
               'float pkW = smoothstep( 0.55, 0.8, vColor.g ), pkC = max( smoothstep( 0.28, 0.42, pkA.r ), smoothstep( 0.28, 0.42, pkB.r ) ), pkE = abs( vAc - 0.5 );',
               'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.93, 0.95, 0.95 ), clamp( pkC * ( 0.3 + 0.7 * pkW ) + pkW * 0.35 * smoothstep( 0.3, 0.5, pkE ), 0.0, 1.0 ) );'].join('\n'));
         };
+        if (jas) { const osn = cm.onBeforeCompile;   // (both Pikes Peak roads: clear snowmelt, its stones showing through, dark where it runs deeper, white only in broken patches over the drops, its edge ragged between the stones; it was one even cyan ribbon)
+          cm.onBeforeCompile = (sh) => { osn(sh);
+            sh.vertexShader = sh.vertexShader.replace('varying float vAc;', 'varying float vAc;\nvarying float vAl;').replace('vAc = uv.x;', 'vAc = uv.x; vAl = uv.y;');
+            sh.fragmentShader = sh.fragmentShader.replace('varying float vAc;', 'varying float vAc;\nvarying float vAl;').replace('#include <color_fragment>', '').replace(/float pkW = [^]*?0\.0, 1\.0 \) \);/, [
+              'float pkE = abs( vAc - 0.5 ) * 2.0, pkN = 0.5 + 0.22 * sin( vAl * 1.9 + 2.1 * sin( vAl * 0.53 ) ) + 0.18 * sin( vAl * 3.7 + vAc * 8.0 + 1.3 * sin( vAl * 0.9 ) ) + 0.1 * sin( vAl * 9.3 - vAc * 13.0 );',
+              'float pkW = smoothstep( 0.465, 0.56, vColor.g ) * smoothstep( 0.5, 0.74, pkN ), pkC = max( smoothstep( 0.26, 0.42, pkA.r ), smoothstep( 0.26, 0.42, pkB.r ) );',
+              'float pkG = smoothstep( 1.0, 0.25, pkE + 0.5 * ( pkN - 0.5 ) ), pkFo = clamp( pkW * ( 0.35 + 0.65 * pkC ) + 0.26 * pkC, 0.0, 1.0 ) * smoothstep( 1.05, 0.7, pkE );',
+              'diffuseColor.rgb = mix( mix( vec3( 0.3, 0.3, 0.26 ), vec3( 0.12, 0.165, 0.175 ), pkG ) * ( 0.8 + 0.5 * ( pkA.b + pkB.b - 1.2 ) ), vec3( 0.86, 0.89, 0.89 ), pkFo );',
+              'diffuseColor.a = smoothstep( 1.0, 0.72, pkE + 0.55 * ( pkN - 0.5 ) ) * mix( 0.5 + 0.3 * pkG, 0.95, pkFo );'].join('\n')); }; }
         cm.customProgramCacheKey = () => 'pkCreek';
         const m = new THREE.Mesh(cwg.geometry(), cm); m.receiveShadow = true; m.matrixAutoUpdate = false; K.root.add(m); K.out.dyn.water = K.tex.water; }
     }
@@ -3459,7 +3483,7 @@
       }
       for (let k = 0; k + 1 < n; k++) { const A = S[k].pts, B = S[k + 1].pts;
         for (let j = 0; j + 1 < A.length; j++) { const a = A[j], b = A[j + 1], c = B[j + 1], d = B[j]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) + Math.hypot(d[0] - c[0], d[2] - c[2]) < 0.02) continue;
-          if (PK_REDKO && (J.gravel || J.dirt)) pkKrpa(K, a, b, c, d, [a[3], b[3], c[3], d[3]], [a[4], b[4], c[4], d[4]]); else K.noShadow(a[0], a[2]).quadUp(a, b, c, d, [a[3], b[3], c[3], d[3]]); } }
+          if (PK_LEPO && (J.gravel || J.dirt)) pkKrpa(K, a, b, c, d, [a[3], b[3], c[3], d[3]], [a[4], b[4], c[4], d[4]]); else K.noShadow(a[0], a[2]).quadUp(a, b, c, d, [a[3], b[3], c[3], d[3]]); } }
       return S;
     };
     const sec = (S, t) => { let k = 0; while (k + 1 < S.length && Math.abs(S[k + 1].t - t) < Math.abs(S[k].t - t)) k++; return S[k]; };
@@ -4778,13 +4802,13 @@
           '  float pkL = dot( texelColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), pkW = vRd.x + 0.35 * sin( vRd.y * 0.021 ) + 0.15 * sin( vRd.y * 0.093 + 1.1 ), pkA = abs( pkW );\n' +
           '  float pkR = ( exp( -pow( ( pkA - 1.65 ) * 1.7, 2.0 ) ) + exp( -pow( ( pkA - 3.5 ) * 1.7, 2.0 ) ) ) * ( 0.55 + 0.45 * sin( vRd.y * 0.047 + pkW * 0.3 ) * sin( vRd.y * 0.0171 + 2.0 ) ), pkB = smoothstep( 5.6, 6.6, abs( vRd.x ) );\n' +
           '  vec3 pkT = mix( mix( texelColor.rgb, vec3( pkL ), 0.78 ), vec3( pkL * 0.9 + 0.04 ), 0.4 * pkR );\n' +
-          '  pkT = mix( pkT, pkT * pkT * 2.1, 0.45 * pkB );\n' +
+          '  pkT = mix( pkT, pkT * pkT * 2.4, 0.25 * pkB );\n' +
           '  float pkWb = clamp( 0.45 + 0.7 * sin( vRd.y * 0.031 + 1.7 ) * sin( vRd.y * 0.0113 + 0.4 ), 0.0, 1.0 );\n' +
           '  float pkF = 1.3 * ( 1.0 - 0.14 * pkR + 0.06 * pkB ) * ( 1.0 + 0.05 * pkWb * ( 1.0 - pkB ) * ( 1.0 - smoothstep( 0.12, 0.3, fwidth( vRd.y ) ) ) * sin( vRd.y * 8.98 + pkW * 0.5 + 1.6 * sin( vRd.y * 0.71 + pkW * 1.3 ) ) );\n' +   // (washboard: uneven, and gone before its ripples get thinner than the picture's rows)
           // the relief (js/makadam-relief.js) darkens and lightens the vertex colours by its slopes and leans the normals as well: together near-white bands beside a near-black middle. The colours' part is pressed together
           // here and the normals' part below; the pink of the granite's grit back in it (the shared road layer cools it)
           '  float pkVr = clamp( vColor.r / 0.88, 0.4, 1.7 ); pkF *= pow( pkVr, -0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) );\n' +
-          '  diffuseColor.rgb *= mix( pkT * pkF * vec3( 1.045, 0.985, 0.925 ), vec3( 1.0 ), vPaint );\n#endif\n')
+          '  diffuseColor.rgb *= mix( pkT * pkF * vec3( 1.09, 1.025, 0.935 ) * ( 1.0 + 0.35 * smoothstep( 7.25, 7.8, abs( vRd.x ) ) ), vec3( 1.0 ), vPaint );\n#endif\n')
           .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, 0.75 * ( 1.0 - vPaint ) ) );')
           // (the sunlit rim: the light above the dry grit's own is pressed together, so it keeps its grain and its pink and never burns out)
           .replace('#include <envmap_fragment>', '#include <envmap_fragment>\nfloat pkMx = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); if ( pkMx > 0.5 ) outgoingLight *= ( 0.5 + ( pkMx - 0.5 ) / ( 1.0 + 1.6 * ( pkMx - 0.5 ) ) ) / pkMx;');
@@ -4876,7 +4900,7 @@
       // the gravel road's windrow: 5-10 cm high, its height and tone varying along it, flat across the side roads' mouths
       const wrH = (i, sd) => { const s = i * T.ds; for (const [g, g0, g1] of jGap) if (g === sd && s > g0 - 3 && s < g1 + 3) return 0.012; return 0.05 + 0.05 * nF(s / 6, 90 + sd * 3); };
       const wrC = (i, sd, f) => { const q = f * (0.93 + 0.14 * nF(i * T.ds / 9, 40 + sd)), e = shade(i, sd * w); return [e[0] * q, e[1] * q, e[2] * q]; };
-      const mkG = mk ? pkMean(tex.makadam) : null, wrG = (i, sd, c) => { const e = wrC(i, sd, 0.97), f = 0.6 + 0.35 * nF(i * T.ds / 5, 70 + sd); return e.map((v, m) => lerp(v, c[m] * pkGMean / mkG[m], f)); };   // (its outer foot runs out into the ground's own colour, unevenly: no dark line along the road)
+      const mkG = mk ? pkMean(tex.makadam) : null, wrG = (i, sd, c) => { const e = wrC(i, sd, 0.97), f = 0.3 + 0.5 * nF(i * T.ds / 5, 70 + sd); return e.map((v, m) => lerp(v, c[m] * pkGMean / mkG[m], f)); };   // (its outer foot runs out into the ground's own colour, unevenly: no dark line along the road)
       let gs = null;   // (the gravel strip: few vertices, chunks 4 times as long)
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         if (c0 && (c0 / RC) % Math.ceil(XN / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)

@@ -420,3 +420,56 @@ Obe cesti posneti iz kamere za avtom, suho, v dežju in ponoči: prej na vsakih 
 - Rjave poševne lise na bankini (5300–5630 m) ob nizkem soncu: riše jih skupni relief tal ob cesti (`js/vzmetenje.js`), zato jih datoteke proge ne morejo popraviti. Možna rešitev je šibkejši narisani relief ob nizkem soncu.
 - Okrogle temne krošnje desno pri 1500 m, vijolični pasovi na bankini levo pri 3100 m, svetel mnogokotnik desno od velike skale pri 5630 m (pregib mreže tal).
 - Kraj je primerjan z dejstvi iz virov, ne s fotografijami: zbirki fotografij z odprto licenco v tej seji nista bili dosegljivi. Odtenki granita in drobirja so ocena.
+
+## Deseti krog videza: deset najšibkejših mest (30. 12. 2026, veja `proge/pikes-videz10-k1325-3012`)
+
+Obe cesti posneti iz kamere za avtom, prej v suhem na vsakih 200 m, v dežju in ponoči na vsakih 400 m; po popravkih v suhem popravljena mesta, v dežju makadam pri 900, 2500, 3700 in 5300 m, ponoči asfalt pri 2500, 3700 in 5300 m. Spremenjen je samo `js/world-pikes.js` (barve, senčilniki in prosojnost vode); os, širina, višine, ograje in trki so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 3560–3620 m desno, potok | enakomerno svetlo moder trak | ozka temna, prozorna voda nad mokrimi kamni, malo bele na padcih |
+| skale nad gozdno mejo | gladke, vijolične, enako obarvane kape | rožnato siv granit, bele kape z nazobčanim robom ali gola skala |
+| počivališča ob cesti | temno siva ploskev | svetel granitni drobir z neravnim robom |
+| 200 m, breg zbiralnika na makadamu | gladek olivno rjav pas | travnat breg z neravnim prehodom, kot na asfaltu |
+| odcepi na makadamu | oster rob | rob iz drobirja kot na asfaltu |
+| 2600 m desno, gola skala v gozdu | gladka, vijolična | peščena in siva, z razpokami, mahom in travo na policah |
+| spodnji rob snega (okoli 5000 m) | strnjene, gladke lise | nekoliko manjše in bolj nazobčane; razlika je majhna |
+| makadam v dežju | temen moker film po vsem vozišču | šibkejši film, širši curki v kolesnicah |
+| gozdna tla | močno oranžna | sivo rjav granitni drobir in iglice |
+| makadam, rob vozišča | raven rob enake širine | neenakomeren, svetlejši drobir |
+
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfalt 152 → 152 klicev (največ 201 → 201), 644 → 643 tisoč oglišč (največ 837 → 837); makadam 144 → 143 klicev (največ 168 → 168), 684 → 683 tisoč oglišč (največ 897 → 897, meja 900). Časa slike na telefonu nismo merili.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza se namerno spremeni na obeh cestah; podatki proge v igri (os, širina, višine, ograje, trki) so v primerjavi z `main` enaki. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Rjave poševne lise na bankini (5300–5630 m): skupni relief `js/vzmetenje.js`, izven datotek proge.
+- Okrogle temne krošnje pri 1500 m, vijolični pasovi na bankini levo pri 3100 m, svetel mnogokotnik desno od velike skale pri 5630 m, svetel breg na makadamu pri 5900 m, ponavljajoč se vzorec valov na zbiralniku pri 200 m.
+- Potoka pri 3564 m v OSM ni (odločitev 24. 12.: ostane); odtenki vode, granita in drobirja so ocena, ne meritev s fotografij.
+
+## Enajsti krog videza: barve tal, brežin in ceste (30. 12. 2026, veja `proge/pikes-videz11-k1362-3012`)
+
+Izhodišče je deseti krog. Obe cesti sta posneti iz kamere za avtom na 12 mestih (300–5950 m), asfalt tudi v dežju; po popravkih asfalt pri 2100, 3100, 3700 in 5300 m ter makadam pri 2100, 3700 in 5300 m, izbrana mesta tudi v dežju in na NIZKI. Spremenjeni so samo senčilniki v `js/world-pikes.js`; os, širina, višine, ograje, trki, oglišča in klici so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| bankina nad gozdno mejo (3700–5950 m), obe cesti | rjasto oranžen trak ob vozišču | rožnato siv granitni drobir, malo temnejši od pobočja | OSM: melišče na obeh straneh od okoli 3260 m do vrha; WorldCover: nad 4100 m 77 % golih tal |
+| vkopana brežina pri 3100 m | rumena, z mrežo temnih razpok | siv in rožnat drobir, šibkejši relief | OSM (melišče), barva po Sentinel-2 |
+| skale in brežine nad gozdno mejo (5300 m) | v senci vijolične | rožnato peščene; sneg ostane bel, sence na njem rahlo modre | Pikes Peak je rožnat granit; barva po Sentinel-2 |
+| trava ob cesti v gozdu (2100 m), tudi v dežju | živo zelena | olivna, suha | barva gozdnega pasu po Sentinel-2 |
+| makadam nad gozdno mejo | rahlo vijoličast, ob rjastem traku | malo svetlejši in toplejši; rob se loči po temnejši bankini | isti granitni drobir kot pobočje |
+
+**Meritve** (NIZKA, 844 × 390, isti stroj, izhodišče in zdaj enako): asfalt 152 klicev (največ 201), 644 tisoč oglišč (največ 837); makadam 144 klicev (največ 168), 684 tisoč oglišč (največ 897, meja 900). Časa slike na telefonu nismo merili.
+
+**Neodvisen pregled** (30. 12. 2026, veja `pregled/pikes-k1376-3012`): štiri mesta (1700–5700 m) na obeh cestah, suho in dež, VISOKA in NIZKA. Bankina nad gozdno mejo je bila na NIZKI in v dežju skoraj oglena; zdaj je svetlejša in malo bolj rožnata, rob makadama se še loči. V gneči s 16 avti (844 × 390, osem trenutkov prvih 80 s) asfalt največ 171 klicev in 849 tisoč oglišč na NIZKI, 184 in 827 na VISOKI; makadam 167 in 866 na NIZKI, 188 in 815 na VISOKI.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza se namerno spremeni na obeh cestah; test je zato rdeč, a je bil rdeč že na izhodišču (deseti krog čaka na golden), števila mrež, oglišč in predmetov so enaka. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Odtenki so ocena po satelitskih posnetkih (10 m na piko), ne po fotografijah s ceste: prostih fotografij v tem krogu nismo mogli odpreti.
+- Brežina desno pri 5300 m je na NIZKI v senci še vedno rahlo vijolična.
+- Lisast asfalt in poševne lise na bankini: skupna tekstura in relief (`js/vzmetenje.js`), izven datotek proge.
+- Pri 300 m so gozdna tla še vedno toplo rjava; sprememba je tam majhna.
+- Iz desetega kroga: okrogle temne krošnje pri 1500 m, svetel mnogokotnik desno od velike skale pri 5630 m, svetel breg na makadamu pri 5900 m, ponavljajoč se vzorec valov na zbiralniku pri 200 m.

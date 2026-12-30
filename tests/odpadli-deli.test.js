@@ -737,7 +737,8 @@ function ownRun(parts, kmh, inp, off, K) {
 
 // ---- 46: no piece jumps (K3) ----
 // A piece in a side road whose point the road takes back (Track.query: from the side road's own limits to the road, tens of metres
-// beyond its barrier) was put back to the barrier in that one step: 20 to 40 m at once. Medvode's side roads (the track is only read):
+// beyond its barrier) was put back to the barrier in that one step: 20 to 40 m at once. Measured on Medvode's side roads until the track was deleted (30. 12. 2026);
+// no other track has such a place, so here a road of the test's own:
 // a bonnet from every 12 m of each side road's line that lies inside its limits, 18 and 40 m/s, eight ways, 2 s. Every step: no piece
 // moves further than its speed and the deepest push a step can ask for (3 m, generous); and the scene is the one: the point of some
 // piece does go from a side road to the road, far beyond the barrier (before the limit in stepDebris: hundreds of jumps, up to ~40 m).
@@ -747,7 +748,17 @@ function ownRun(parts, kmh, inp, off, K) {
 // its barrier: a snap of one step, left as it is, docs/trki-realizem.md)
 {
   const orig = Math.random; try {
-  const T = road('medvode'), race = lone(T), P = race.player, Pt = PT.hood || C.PARTS.hood, S = [], _w = []; let most = 0, at = '', lost = 0, id = 0, up = 0, upF = 0, nUp = 0, upAt = '';
+  // the road: 1600 m out, a half turn and back, flat, its barriers 8 m from its middle (def.barrier); eight side roads square off it, 90 m
+  // long and rising 1 %, each past a roundabout's zone (20 m round a point 45 m out and 20 m along: a side road ends there for Track.query)
+  const pts = [], W = 220, rows = [], rings = [];
+  for (let x = 0; x <= 1600; x += 40) pts.push([x, 0]);
+  for (let a = 1; a < 8; a++) pts.push([1600 + Math.sin(a * Math.PI / 8) * W / 2, W / 2 - Math.cos(a * Math.PI / 8) * W / 2]);
+  for (let x = 1600; x >= 0; x -= 40) pts.push([x, W]);
+  for (const x of [300, 600, 900, 1200]) for (const side of [1, -1]) { const P = []; for (let v = 0; v <= 130; v += 10) P.push(x, side * v, v * 0.01);
+    rows.push([x, side, 90, 0, 0, 90, 0, 2.5, 1.4, '', P]); rings.push({ c: [x + 20, side * 45], r: 12, hw: 3, zr: 20, drive: true }); }
+  const B = new Array(2200).fill(80);
+  _roads.krak = new C.Track({ id: 'deli-krak', name: 'Ravnina, Preizkus', halfWidth: 6, points: pts, open: true, start: [60, 0], finish: [1500, W], sideRoads: rows, rings, barrier: { d0: -60, step: 2, L: B, R: B } });
+  const T = road('krak'), race = lone(T), P = race.player, Pt = PT.hood || C.PARTS.hood, S = [], _w = []; let most = 0, at = '', lost = 0, id = 0, up = 0, upF = 0, nUp = 0, upAt = '';
   for (let k = 0; k < (T.stubs || []).length; k++) { const St = T.stubs[k];
     for (let j = 0; j < St.x.length; j += 6) { const q0 = T.query(St.x[j], St.z[j], -1, {}); if (T.wall(q0, Pt.r * 0.5, _w) > 0) continue;
       for (const v of [18, 40]) for (let a = 0; a < 8; a++) { const h = a * Math.PI / 4 + 0.2;
@@ -763,8 +774,8 @@ function ownRun(parts, kmh, inp, off, K) {
           if (u > 0.05) nUp++; if (q.k < 0 && Math.abs(q.d) - (q.d > 0 ? q.br : q.bl) > 5 && u > upF) upF = u;
           if (u > up) { up = u; upAt = `side road ${s.k}, ${s.j * 2} m in, ${s.v} m/s, way ${s.a}, step ${n}, side road ${s.k0} to ${q.k}`; } }
         if (mv > most) { most = mv; at = `side road ${s.k}, ${s.j * 2} m in, ${s.v} m/s, way ${s.a}, step ${n}`; } } } }
-  check('no piece jumps (Medvode, a bonnet thrown from inside every side road, 18 and 40 m/s, eight ways, 2 s): in no step does a piece move more than 3 m beyond its own speed x the step, although the point of some of them goes from its side road to the road far beyond the barrier (before: put back to the barrier at once, 20 to 40 m); and the ground under a piece lying on it moves in no step more than 1 m beyond a 30 % grade over its move (such a piece is the road\'s, at the road\'s height, while it lies in the side road)',
-    S.length > 1000 && lost > 0 && most < 3 && up < 1, `${S.length} pieces, ${lost} times a point went from a side road to the road over 5 m beyond its barrier, the longest move beyond speed x step ${f(most, 2)} m` + (most >= 3 ? ` (${at})` : '') + `; the ground under a lying piece: at most ${f(up, 2)} m in a step beyond a 30 % grade (${upAt}), ${f(upF, 2)} m where the point is the road's over 5 m beyond its barrier, over 0.05 m in ${nUp} steps`);
+  check('no piece jumps (a flat road of the test\'s own with eight side roads past roundabouts, a bonnet thrown from inside every side road, 18 and 40 m/s, eight ways, 2 s): in no step does a piece move more than 3 m beyond its own speed x the step, also where the point of one goes from its side road to the road far beyond the barrier (before: put back to the barrier at once, 20 to 40 m; seen on the Medvode roundabouts, a track deleted on 30. 12. 2026); and the ground under a piece lying on it moves in no step more than 1 m beyond a 30 % grade over its move (such a piece is the road\'s, at the road\'s height, while it lies in the side road)',
+    S.length > 500 && lost > 0 && most < 3 && up < 1, `${S.length} pieces, ${lost} times a point went from a side road to the road over 5 m beyond its barrier, the longest move beyond speed x step ${f(most, 2)} m` + (most >= 3 ? ` (${at})` : '') + `; the ground under a lying piece: at most ${f(up, 2)} m in a step beyond a 30 % grade (${upAt}), ${f(upF, 2)} m where the point is the road's over 5 m beyond its barrier, over 0.05 m in ${nUp} steps`);
   } finally { Math.random = orig; }
 }
 

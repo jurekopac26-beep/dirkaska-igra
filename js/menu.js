@@ -15,7 +15,6 @@
   /* ---------------- small helpers ---------------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (n) => Number(n).toLocaleString('en-US');
-  const clock = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0');
 
   /* ---------------- a browser that darkens the page by force ----------------
      Samsung Internet's dark mode (by default) repaints every page as it is drawn and tells it the player prefers light, so the
@@ -81,34 +80,28 @@
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     shrink: '<svg class="shr" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    flask: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7M10 3v6.2L4.8 18.4A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15.2h9.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   });
 
   /* ---------------- the game's tracks as the menu shows them ---------------- */
-  const MODES = D.modes.concat([{ id: 'duel', name: 'Traffic duel', sub: 'One rival, real traffic on the open road.', chip: '1 RIVAL · TRAFFIC', img: 'assets/menu/multiplayer.webp' },
-    { id: 'elim', name: 'Elimination', sub: 'Every 30 s the last cars are out.', chip: 'LAST ONE LEFT', img: 'assets/menu/mode-race.webp' },
-    { id: 'pursuit', name: 'Pursuit', sub: 'Drive the patrol car, catch the fugitive.', chip: 'CATCH IN 3:00', img: 'assets/menu/mode-chase.webp' },   // (Zabava: docs/zabava.md)
-    { id: 'endless', name: 'Endless traffic', sub: 'Ever denser traffic. Overtakes add time.', chip: 'THREE HITS AND OUT', img: 'assets/menu/mode-endless.webp' },   // (docs/neskoncna-voznja.md)
-    { id: 'drag', name: 'Drag race', sub: '402 m from a standstill, you shift the gears.', chip: '1 RIVAL · 402 M', img: 'assets/menu/mode-trial.webp' }]);   // (Zabava, the drag race: docs/drag-dirka.md)
-  const GAME_MODE = { race: 'race', chase: 'police', trial: 'tt', duel: 'traffic', elim: 'elim', pursuit: 'lov', endless: 'endless', drag: 'drag' }, MENU_MODE = { race: 'race', police: 'chase', tt: 'trial', traffic: 'duel', elim: 'elim', lov: 'pursuit', endless: 'endless', drag: 'drag' };
+  // the two ways to drive a track (the user, 30. 12. 2026): Closed race (against the rivals) and Open roads (one rival, real traffic)
+  const GAME_MODE = { race: 'race', duel: 'traffic' }, MENU_MODE = { traffic: 'duel' };
   const W_SET = ['dry', 'rain', 'random', 'change'];   // (the rain over the picture: none, falling, coming and going; Changing the same, slower)
   // the first sentences of the game's description of a track (the card has room for about two lines)
   const shortDesc = (s) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= 130) return s; const m = /^(.{40,130}?[.!?])(\s|$)/.exec(s); if (m) return m[1]; const c = s.slice(0, 130).search(/[,;:][^,;:]*$/); return c > 50 ? s.slice(0, c) + '.' : s.slice(0, 127).replace(/\s+\S*$/, '') + '…'; };
   let TR = [];
-  // every track in one list: the real ones from the shortest to the longest, then the ones awaiting the user's choice (pending: true, one of
-  // them stays a real track, the others become test tracks; until then real ones in the game, only the menu shows them apart), then the
-  // test tracks, each group the same way (equal lengths: by id). The lengths are the menu's table (MENU.lens, tools/menu-lens.js): building
-  // every track to measure it would take seconds on a phone
+  // every track of the menu, from the shortest to the longest (equal lengths: by id). Not here: the tracks MENU.stanje (js/menu-data.js) names
+  // a test track or one awaiting the user's choice; they open by a link alone (?proga=<id>). The lengths are the menu's table (MENU.lens,
+  // tools/menu-lens.js): building every track to measure it would take seconds on a phone
   const lenOf = (d) => (D.lens || {})[d.id] || 0;
   function buildTracks() {
-    const st = (d) => D.stanje(d), gr = (d) => st(d) === 'test' ? 'test' : (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (a descent against the clock alone, Katu-Jaryk: a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro: an open road)
-    TR = G.defs().filter(d => !d.variantOf && !d.hidden).map(d => {
+    const gr = (d) => (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (a descent against the clock alone, Katu-Jaryk: a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro: an open road)
+    TR = G.defs().filter(d => !d.variantOf && !d.hidden && !D.stanje(d)).map(d => {
       const en = d.en || {}, full = en.name || d.name, k = full.lastIndexOf(', ');
       const t = { id: d.id, def: d, name: k > 0 ? full.slice(0, k) : full, country: k > 0 ? full.slice(k + 2) : '', desc: shortDesc(en.desc || d.desc),
-        modes: G.modesOf ? G.modesOf(d) : d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : ['race'], trial: !!d.timeTrial };
+        modes: G.modesOf ? G.modesOf(d) : d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : ['race'] };
       Object.defineProperties(t, {
-        test: { get() { return st(d) === 'test'; } }, pending: { get() { return st(d) === 'pending'; } }, group: { get() { return gr(d); } },   // (read as the menu makes a list, as pending: a test may make a test track real for a while)
-        tag: { get() { return ({ circuit: 'CIRCUIT', road: 'OPEN ROAD', rally: 'RALLY', test: 'TEST' })[gr(d)]; } },
+        group: { get() { return gr(d); } },
+        tag: { get() { return ({ circuit: 'CIRCUIT', road: 'OPEN ROAD', rally: 'RALLY' })[gr(d)]; } },
         km: { get() { if (lenOf(d)) return lenOf(d) / 1000; const T = G.track(d.id); return (d.open ? T.raceLen : T.len) / 1000; } },
         corners: { get() { const n = (D.ncorners || {})[d.id], m = (D.mere || {})[d.id]; return n != null ? n : m ? m[3] : G.track(d.id).corners.length; } },   // (the real tracks': MENU.ncorners, the test tracks': MENU.mere, tools/menu-lens.js)
         laps: { get() { return d.open ? 1 : G.lapsOf(d); } },
@@ -116,19 +109,12 @@
       });
       return t;
     });
-    const rank = (t) => t.test ? 2 : t.pending ? 1 : 0;
-    TR.sort((a, b) => (rank(a) - rank(b)) || (lenOf(a.def) - lenOf(b.def)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    TR.sort((a, b) => (lenOf(a.def) - lenOf(b.def)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
   const trackById = (id) => TR.find(t => t.id === id);
-  /* NEUPORABNO (CLAUDE.md, »Pred izidom: NEUPORABNO«; the user's decisions of 9. 11. 2026): what does not go into version 1.0 waits behind the
-     title's NEUPORABNO button (nuSheet): the test tracks and the ones awaiting the user's choice (pending), the missions, the cups of test
-     tracks (none now) and NEW VERSION · TEST 1. Everywhere else the menu shows the real tracks only (the title, the track step, the quick list, the Earth).
-     A hidden track chosen there opens the track step of the hidden tracks (nuOn): its list, its quick list (NEUPORABNO again), its Earth */
-  const hidden = (t) => !!t && (t.test || t.pending);   // (MENU.stanje, js/menu-data.js: the kept frozen tracks are real ones here, those about to be deleted hidden: Core.IZBRIS)
-  let nuOn = false;
-  // the track the game stands on; a hidden one only behind NEUPORABNO (else a new player's: js/game.js firstTrackId; where the mode
-  // does not have it, the mode's first real one)
-  const gameTrack = () => { const c = trackById(G.baseId(G.S.track)); if (c && (!hidden(c) || nuOn)) return c; const f = G.firstTrack && trackById(G.firstTrack()); return f && !hidden(f) && inMode(f) ? f : TR.find(t => !hidden(t) && inMode(t)) || TR.find(t => !hidden(t)) || TR[0]; };
+  // the track the game stands on; not one of the menu's (a test track opened by its link): a new player's (js/game.js firstTrackId); where the
+  // mode does not have that one, the mode's first
+  const gameTrack = () => { const c = trackById(G.baseId(G.S.track)); if (c) return c; const f = G.firstTrack && trackById(G.firstTrack()); return f || TR[0]; };
   const carImg = (m, ci) => 'assets/cars/img/' + m.id + '-' + ci + '.webp';
   const HAS_CAR_IMG = ['kaze', 'vortex', 'pico', 'strega', 'rally', 'formula'];
   const shownId = (t) => t.id === 'pikes' && G.S.pkRoad === 'pikesg' ? 'pikesg' : t.id;
@@ -136,7 +122,6 @@
   const dio = (t) => '<div class="dio"><div class="isl" style="animation-delay:-' + Math.round(performance.now() % 5000) + 'ms">' +
     '<img src="' + trackImg(t) + '" alt="3D model of the ' + esc(t.name) + ' track"><img class="wet" src="' + trackImg(t, true) + '" alt=""></div></div>';
   const weatherIdx = () => { const w = G.S.weather; return w === 'rain' || w === 'storm' ? 1 : w === 'random' ? 2 : w === 'change' ? 3 : 0; };
-  const modeOf = (id) => MODES.find(m => m.id === id) || MODES[0];
   const money = () => G.career() ? G.career().money : null;
 
   /* ---------------- view state ---------------- */
@@ -145,14 +130,10 @@
   // 0 the one chosen last (the setting menuCam). Back from a race or the garage too; only the friends' times (4: a friend's row or link, or left open) stay
   const CAM_OPEN = 2;
   const camOpen = () => { const c = CAM_OPEN || G.S.menuCam; if (G.S.menuCam !== c) G.setOption('menuCam', c); return c; };
-  // the ordinary list (Circuit race's, outside NEUPORABNO) has the time trials too (def.timeTrial: Ouninpohja, Katu-Jaryk, Tapini, Pikes Peak; the
-  // user, 24. 12. 2026), marked Time trial and driven as one: way(t), the mode a track is driven in, the list's own but there. hillRace: Pikes
-  // Peak has a race too, a tap on the row's mode away (rowNext), kept as the player goes on to other tracks
-  let hillRace = false;
-  const inRace = (t) => mode === 'race' && !nuOn && t.trial;
-  const way = (t) => t && inRace(t) && !(hillRace && t.modes.includes('race')) ? 'trial' : mode;
-  const inMode = (t) => t.modes.includes(GAME_MODE[mode]) || inRace(t);
-  const TRACKS = () => TR.filter(t => inMode(t) && hidden(t) === nuOn);   // (the mode's real tracks, behind NEUPORABNO its hidden ones; the list goes round: after the last track the first again)
+  // every track is in the one list; the way it is driven: the one chosen on the row, on a circuit without traffic always the closed race
+  const hasOpen = (t) => t.modes.includes('traffic');
+  const way = (t) => mode === 'duel' && t && hasOpen(t) ? 'duel' : 'race';
+  const TRACKS = () => TR;   // (the list goes round: after the last track the first again)
   const curTrack = () => TRACKS()[trackIdx] || null;
   const wxMode = () => G.S.season === 'winter' && !nwT() ? (weatherIdx() ? 'snow' : 'dry') : W_SET[weatherIdx()];   // (winter: the rain falls as snow)
 
@@ -175,16 +156,14 @@
     const on = fsOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
   }
   function vTitle() {
-    const t = gameTrack(), md = modeOf(t.trial && !hidden(t) && !(hillRace && t.modes.includes('race')) ? 'trial' : 'race');   // (Single race goes straight to Circuit race's tracks; the modes behind NEUPORABNO: the user, 14. 12. 2026)
+    const t = gameTrack();   // (Single race goes straight to the tracks; the user, 14. 12. 2026)
     const best = t.rec[1] !== '—' ? t.rec[1] : '';
     let h = '<section class="scr" id="s-title" aria-label="Main menu"><div class="scrim"></div>';
     h += '<div class="t-top"><h1 class="logo small"><span class="l1">' + esc(D.game.l1) + '</span><span class="l2">' + esc(D.game.l2) + '</span></h1><div class="t-me">' + moneyPill() + '</div></div>';
     h += '<div class="t-menu title-panel' + (titleSub ? ' sub' : '') + '">';
     const subHead = (title, sub) => '<div class="t-subhead"><button class="sq" data-act="tsub:" aria-label="Back to the main menu">' + I.back + '</button><div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div></div>';
     const card = (cls, act, cur, name, sub, chip, im) => '<button class="mode ' + cls + '" aria-current="' + cur + '" data-act="' + act + '"><span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small>' + (chip ? '<em class="chip">' + esc(chip) + '</em>' : '') + '</span><span class="im">' + im + '</span><i class="tick" aria-hidden="true">' + I.check + '</i></button>';
-    if (titleSub === 'single') {
-      h += subHead('Single race', 'Choose a mode') + '<div class="t-sub' + (MODES.length > 4 ? ' many' : '') + '">' + MODES.map(m => card('m-' + m.id, 'mode:' + m.id, mode === m.id, m.name, m.sub, m.chip, '<img src="' + m.img + '" alt="">')).join('') + '</div>';
-    } else if (titleSub === 'career') {
+    if (titleSub === 'career') {
       const c = G.career(), ch = G.champ();
       const four = [
         ['garage', 'career', c ? 'Career garage' : 'Career', c ? 'Prize money buys cars and upgrades. ' + coins(c.money) + ' to spend.' : 'Win prize money, buy cars and upgrades.', c ? c.cars + ' CARS' : 'NOT STARTED', I.bigcup],
@@ -195,14 +174,13 @@
       const kv = G.kariera && G.kariera();   // (the path of 1.0, js/kariera.js: its strip above the cards, the hub a tap away; no bridge, no strip)
       h += subHead('Career', 'Four ways to play') + '<div class="t-sub four">' + (kv ? kStrip(kv) + (kv.krog ? kkStrip(kv.krog) : '') : '') + four.map(f => card('cm-' + f[0], 'game:to-' + f[1], false, f[2], f[3], f[4], f[5])).join('') + '</div>';
     } else {
-      h += '<button class="tile t-single" data-act="single"><span class="tx"><b>SINGLE RACE</b><small>' + esc(t.name + ' · ' + md.name) + '</small>' + (best ? '<em class="chip">BEST ' + esc(best) + '</em>' : '<em class="chip gold">NEW TRACKS INSIDE</em>') + '</span>' +
+      h += '<button class="tile t-single" data-act="single"><span class="tx"><b>SINGLE RACE</b><small>' + esc(t.name + ' · ' + MODE_NAME[way(t)]) + '</small>' + (best ? '<em class="chip">BEST ' + esc(best) + '</em>' : '<em class="chip gold">NEW TRACKS INSIDE</em>') + '</span>' +
         '<span class="im"><img src="' + trackImg(t, weatherIdx() === 1) + '" alt=""></span></button>';
       h += '<button class="tile t-multi" data-act="game:to-online"><span class="tx"><b>MULTIPLAYER</b><small>Race friends online</small></span><span class="im"><img src="assets/menu/multiplayer.webp" alt=""></span></button>';
       h += '<button class="tile t-career" data-act="career"><span class="tx"><b>CAREER</b><small>' + (G.career() ? coins(G.career().money) + ' · ' : '') + 'Garage, championships, school</small></span><span class="im">' + I.bigcup + '<img src="assets/menu/career.webp" alt=""></span></button>';
-      // the small buttons in one grid: NEUPORABNO (what does not go into version 1.0: nuSheet) the grid's width upright, on its side one cell
-      // of it (no row more on a low screen); Settings, Leaderboard, then Install (Full screen: the blue icon in the top right corner, fsCorner)
+      // the small buttons in one grid: Settings, Leaderboard, then Install (Full screen: the blue icon in the top right corner, fsCorner)
       const ex = []; if (G.installAvailable()) ex.push('<button class="tsmall" data-act="game:install">' + I.plus + '<span>Install the game</span></button>');
-      h += '<div class="t-row"><button class="tsmall t-nu" data-act="nu" aria-haspopup="dialog">' + I.flask + '<span>NEUPORABNO</span><small>Pending, test, missions, new version</small></button><button class="tsmall" data-act="game:to-settings">' + I.cog + '<span>Settings</span></button><button class="tsmall" data-act="game:to-board">' + I.podium + '<span>Leaderboard</span></button>' + ex.join('') + '</div>';
+      h += '<div class="t-row"><button class="tsmall" data-act="game:to-settings">' + I.cog + '<span>Settings</span></button><button class="tsmall" data-act="game:to-board">' + I.podium + '<span>Leaderboard</span></button>' + ex.join('') + '</div>';
       if (G.chal()) h += '<button class="mbtn gold buy" data-act="game:to-chal"><span>Challenge from a friend</span><small>Beat their time on the same track</small></button>';
       h += forcedDark() ? '<div class="t-links"><button class="tlink" data-act="credits">Credits</button><button class="tlink" data-act="dark-tip">Colours too dark?</button></div>' : '<button class="tlink" data-act="credits">Credits</button>';
     }
@@ -288,8 +266,8 @@
   // the camera 1's route in the colour the game draws each road in (its asphalt or gravel, measured in the game: the vertex colour times
   // the texture's mean; the user, 7. 12. 2026), with a light edge; a track not here (frozen or new) gets the usual asphalt's grey
   const ROADC = { aguascalientes: '616369', balea: '5c5e64', batangas: '63666b', bathurst: '5f6267', bikernieki: '62656a', buriram: '62656a', canaries: '5b5e63',
-    caracoles: '5d6065', chapman: '5c5e61', cusco: '5b5d62', eljem: '5b5d62', ella: '5a5c5f', furka: '5c5f64', ghoufi: '5a5d62', gudauri: '5c5e63', hakone: '5d6065',
-    harju: '64676d', isuna: '5b5e63', izoard: '5b5e63', kanaba: '5b5e63', katu: '9d896f', koli: '5b5d62', koror: '5c5e63', kotor: '5c5e63', livorno: '5d6064',
+    caracoles: '5d6065', chapman: '5c5e61', cusco: '5b5d62', eljem: '5b5d62', ella: '5a5c5f', ghoufi: '5a5d62', gudauri: '5c5e63', hakone: '5d6065',
+    isuna: '5b5e63', izoard: '5b5e63', kanaba: '5b5e63', katu: '9d896f', koli: '5b5d62', koror: '5c5e63', kotor: '5c5e63', livorno: '5d6064',
     llogara: '5c5e63', lombok: '63656b', luanda: '5b5e63', lusail: '62656a', mapileng: '606267', medeu: '5c5e63', mombasa: '5c5e63', montreal: '5d6065',
     ngorongoro: '736861', nring: '595b60', pembrey: '63666b', pikes: '5c5e63', portobelo: '5c5e63', portomoniz: '5c5e63', quezaltepeque: '63666b', rastro: '5c5e63',
     rbring: '62656a', spa: '5f6267', tianmen: '595c61' };
@@ -1039,16 +1017,16 @@
     const M = IZ(); if (!M || screen !== 'track' || !app) return;
     ringStop();   // (a turn of the carousel done at once: the list opens on the track it went to)
     if (zemOpen()) ZE().close(true);
-    M.open(nuOn ? Object.assign(izOpts(), { nu: { top: nuTop() } }) : izOpts());   // (behind NEUPORABNO: its list again)
+    M.open(izOpts());
   }
-  function izOpts(from) {   // (the mode's tracks (from: these) with their places, flags, pictures, shapes, heights and the progress; the quick list's and the Earth's)
+  function izOpts() {   // (the mode's tracks with their places, flags, pictures, shapes, heights and the progress; the quick list's and the Earth's)
     const cur = curTrack(), PL = (D.globe || {}).places || {}, NC = D.ncorners || {};
     return {
       root: app, cur: cur ? cur.id : '',
-      list: (from || TRACKS()).map(t => {
+      list: TRACKS().map(t => {
         const c = countryOf(t), gt = window.GEO && GEO.tracks[t.id], pl = PL[t.id] || (gt ? [gt.lat0, gt.lon0] : null);
         return { id: t.id, name: t.name, country: c, flag: flagUrl(c), img: trackImg(t), img2: RT[t.id] && RT[t.id].fly ? flyPic(t) : '', km: t.km, alt: t.def.open && t.def.alt || null, corners: NC[t.id] != null ? NC[t.id] : null,
-          group: t.group, test: t.test, pending: t.pending, trial: mode === 'race' && way(t) === 'trial', open: !!t.def.open, ice: !!t.def.ice, lat: pl ? pl[0] : null, lon: pl ? pl[1] : null };   // (ice: a track on ice, the quick list's fourth category)
+          group: t.group, open: !!t.def.open, ice: !!t.def.ice, lat: pl ? pl[0] : null, lon: pl ? pl[1] : null };   // (ice: a track on ice, the quick list's fourth category)
       }),
       shape: (id) => (D.shapes || {})[id] || null,
       heights: (id) => { const t = trackById(id); return t ? heightsOf(t) : null; },
@@ -1058,31 +1036,6 @@
       buzz: () => { if (G.buzz) G.buzz(); },
       click: () => G.click(),
     };
-  }
-  /* NEUPORABNO (hidden above): the title's button opens the quick list's sheet with what does not go into version 1.0 (js/menu-izbor.js nuView):
-     NEW VERSION · TEST 1, the missions and the cups of test tracks on top (the game's own screens), then the hidden tracks of every mode, the
-     ones awaiting the user's choice (PENDING) first, then the test tracks (TEST); a track's card: Select (the track step of the hidden tracks,
-     on it) and Race! */
-  function nuSheet() {
-    const M = IZ(); if (!M || !app) return;
-    if (zemOpen()) ZE().close(true);
-    M.open(Object.assign(izOpts(TR.filter(hidden)), { cur: '', nu: { top: nuTop() }, pick: (id) => { nuGo(id); }, race: (id) => { if (nuGo(id)) act('race-single'); } }));
-  }
-  function nuTop() {
-    const cups = G.nuCups ? G.nuCups() : [];
-    return '<div class="izb-nu"><button class="nu-nv" data-act="newver" aria-label="New version, test 1: drive the new map now"><i class="nv-st" aria-hidden="true"></i><em>NEW</em><b>NEW VERSION</b><strong>TEST 1</strong><small>' + I.wheel + 'DRIVE NOW</small></button>' +
-      '<button class="nu-bar modes" data-act="modes">' + I.wheelBig + '<b>SINGLE RACE</b><small>Choose a mode · ' + MODES.length + ' modes</small></button>' +
-      '<button class="nu-bar mis" data-act="game:to-missions">' + I.starBig + '<b>MISSIONS</b><small>Special missions in six garages</small></button>' +
-      (cups.length ? '<button class="nu-bar cup" data-act="game:to-champ-nu">' + I.medalBig + '<b>CUPS</b><small>' + esc(cups.join(' · ')) + '</small></button>' : '') + '</div>';
-  }
-  function nuGo(id) {   // a hidden track chosen behind NEUPORABNO: the track step of the hidden tracks, on it (in a mode it is driven in)
-    const t = trackById(id); if (!t || !hidden(t)) return false;
-    nuOn = true;
-    if (!inMode(t)) mode = MENU_MODE[G.modeOf(t.def)] || 'race';
-    if (!inMode(t)) mode = MENU_MODE[t.modes[0]] || 'race';
-    trackIdx = Math.max(0, TRACKS().indexOf(t)); select();
-    titleSub = null; sheet = null; screen = 'track'; cam = camOpen(); render();
-    return true;
   }
   /* the Earth (js/menu-zemlja.js): the globe in the head opens it over the track step, with the quick list's tracks and cards (no WebGL for
      it: the quick list instead). While it covers the screen, the screen rests: the weather, the flyover's names, the graph's point, the car
@@ -1140,7 +1093,7 @@
     const ok = D.open({
       root: app, view: v, izid: izid || null, from: () => $('.k-strip', app),
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
-      sola: (i) => { if (!G.karieraSola || !G.karieraSola(i)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (a SCHOOL task: the new map's driving school, 17. 12.)
+      sola: (i) => { if (!G.karieraSola || !G.karieraSola(i)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (a SCHOOL task: the driving school, 17. 12.)
       diff: (d) => { if (G.karieraDiff) G.karieraDiff(d); },
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
@@ -1235,7 +1188,7 @@
   // the carousel's parts in the track screen (its backdrop, the neighbours' cards: the flyover's first frame, else the model on the sky; the
   // flag, the name, the country and the length under it, the arrows); a short list: as many cards as there are other tracks, more of them
   // the track's kind (js/menu-zemlja.js vrsta): the colour of the chosen card's frame (css/menu.css .v-*; the user's of 26. 11. 2026)
-  const vrCls = (t) => window.MenuZemlja && MenuZemlja.vrsta && t && !t.test ? ' v-' + MenuZemlja.vrsta(t.id) : '';
+  const vrCls = (t) => window.MenuZemlja && MenuZemlja.vrsta && t ? ' v-' + MenuZemlja.vrsta(t.id) : '';
   // at the right
   function ringView(list, t) {
     const n = list.length, m = Math.min(RING_N, Math.floor((n - 1) / 2)), mr = Math.min(RING_N, n - 1 - m);
@@ -1375,57 +1328,51 @@
     // readers), the globe (its country gold: globe.on)
     h += head('<h2 class="where" aria-label="' + esc(t.name + (ctry ? ', ' + ctry : '')) + '"><span class="w2">' + esc(t.name) + '</span></h2>' + (ZE() ? '<button class="globe" data-act="zemlja" data-globe="' + t.id + '" aria-haspopup="dialog" aria-label="The world: choose a track on the Earth">' + I.globe + '</button>'
       : '<div class="globe" aria-hidden="true" data-globe="' + t.id + '">' + I.globe + '</div>'));
-    // the stage: the picture with the cameras (stageView), the graph, the track's place among the real tracks (a test track: TEST), the
+    // the stage: the picture with the cameras (stageView), the graph, the track's place among the list's tracks, the
     // weather (the chosen one bigger, in its colours, named) with the more options under it
-    const real = list.filter(u => !u.test), at = t.test ? 'TEST' : (real.indexOf(t) + 1) + '\u2009/\u2009' + real.length, W = wxOn();
+    const at = (list.indexOf(t) + 1) + '\u2009/\u2009' + list.length, W = wxOn();
     // (on its side the weather is a row at the card's top: the chosen one first, the others after it in their order: --wx, the drawing's px)
     const WXL = wxList(t), wo = WXL.filter(w => w[0] !== W), wxX = (id) => id === W ? 0 : (wo.length < WXL.length ? 4 : -40) + 40 * (wo.findIndex(w => w[0] === id) + 1);
     h += '<div class="stage' + (isRoute(t) ? ' route' : '') + (tallOf(t) ? ' tall' : '') + vrCls(t) + ' cam' + cam + wxCls() + '" id="track-stage">' + stageView(t) + (withGraph(t) ? '<div class="hgraph" data-graph="' + t.id + '"></div>' : '') +
-      '<div class="tcount" role="note" aria-label="' + (t.test ? 'Test track' : 'Track ' + at.replace(/\u2009\/\u2009/, ' of ')) + '">' + at + '</div>' + (t.test ? '' : '<div class="tlen" role="note" aria-label="' + esc((ctry ? ctry + ', ' : '') + 'length ' + t.km.toFixed(2) + ' km' + (inRace(t) && way(t) === 'trial' ? ', ' + modeOf('trial').name.toLowerCase() : '')) + '">' + (fl ? '<img src="' + fl + '" alt="">' : '') + '<span>' + esc(ctry ? ctry + ' \u00b7 ' : '') + t.km.toFixed(2) + ' km</span></div>') +
+      '<div class="tcount" role="note" aria-label="Track ' + at.replace(/\u2009\/\u2009/, ' of ') + '">' + at + '</div>' + ('<div class="tlen" role="note" aria-label="' + esc((ctry ? ctry + ', ' : '') + 'length ' + t.km.toFixed(2) + ' km') + '">' + (fl ? '<img src="' + fl + '" alt="">' : '') + '<span>' + esc(ctry ? ctry + ' \u00b7 ' : '') + t.km.toFixed(2) + ' km</span></div>') +
       '<div class="wxv" role="group" aria-label="Weather">' + WXL.map(w => '<button class="w-' + w[0] + '" aria-pressed="' + (W === w[0]) + '" ' + (w[0] === 'extreme' ? 'disabled' : 'data-act="weather:' + w[0] + '"') + ' aria-label="' + esc(w[1]) + '" style="--wx:' + wxX(w[0]) + '">' + wxIcon(w[0]) + '<b>' + w[1] + '</b></button>').join('') +
       '<button class="wxmore" data-act="more-options" aria-label="More race options"><span class="dots3">···</span></button></div></div>';
     // the room under the picture: the row of numbers, the yard, the neighbours, Race!
     h += '<div class="room">';
     const rec = t.rec, my = rec[1] !== '—' ? rec[1] : '', d = t.def, pg = IZ() && G.progress ? G.progress(d) : null;
-    const cell = (lbl, val, cls) => '<div class="' + (cls || '') + '"><small>' + esc(lbl) + '</small><b>' + esc(val) + '</b></div>';
-    // the row of numbers (docs/meni-izbira-proge.md, the user's decisions of 12. 11. 2026): the flag, the best (NEW or the time), the rating,
-    // the mode, the difficulty and the opponents. A tap on the best, the rating or the opponents: its window from the foot up to the row
-    // (twSheet), the cell framed gold while it is open (twOn); on the mode or the difficulty: the next one, no window (the user, 16. 11. 2026)
+    // the row of numbers (docs/meni-izbira-proge.md, the user's decisions of 12. 11. 2026): the flag, the best (NEW or the time),
+    // the mode, the difficulty, the laps and the opponents. A tap on the best or the opponents: its window from the foot up to the row
+    // (twSheet), the cell framed gold while it is open (twOn); on the mode, the difficulty or the laps: the next one, no window (the user, 16. 11. and 30. 12. 2026)
     const twOn = (k) => sheet === twSheet && tw === k ? ' tw-on' : '';
     const twB = (k, lbl, inner) => '<button data-act="' + (k === 'riv' ? 'riv' : 'tw:' + k) + '" aria-haspopup="dialog" aria-label="' + esc(lbl) + '">' + inner + '</button>';
-    // the last cell: the opponents' number by the grid (its name for the readers), a race's a button (its window: how many, 0..100);
-    // a time trial's gold time, the police in a chase
+    // the last cell: the opponents' number by the grid (its name for the readers), a race's a button (its window: how many, 0..100)
     const oppN = (k) => '<small class="vh">Opponents</small><b>' + k + '</b>' + GRID;
-    const mode = way(t); let last;   // (from here on the track's own way: a time trial in the ordinary list too)
-    if (mode === 'chase') last = cell('Police', 'On you', 'pol');
-    else if (mode === 'trial') { const gold = G.medals(d); last = gold ? cell('Gold time', clock(gold[0]), 'gt') : cell('Gold time', '—', 'gt'); }
-    else if (mode === 'endless') { const E = typeof Core !== 'undefined' && Core.EN; last = cell('Clock', (E ? E.clock[Math.max(0, Math.min(3, G.S.difficulty | 0))] : 30) + ' s', 'clk'); }   // (the clock's start at the game's level, js/core.js EN.clock; the row's last cell, as the police's)
-    else if (mode === 'race' && rivOf(d)) { const k = G.rivals(d); last = '<div class="opp' + twOn('riv') + '">' + twB('riv', 'Opponents: ' + k + '. Choose how many', oppN(k)) + '</div>'; }
-    else last = '<div class="opp">' + oppN(mode === 'duel' || mode === 'pursuit' || mode === 'drag' ? 1 : mode === 'elim' ? Math.max(5, G.rivals ? G.rivals(d) : 21) : G.rivals ? G.rivals(d) : 21) + '</div>';   // (Elimination: at least 5, js/zabava/elim.js E.min)
+    const mode = way(t); let last;   // (from here on the track's own way: a circuit without traffic is always the closed race)
+    if (mode === 'race' && rivOf(d)) { const k = G.rivals(d); last = '<div class="opp' + twOn('riv') + '">' + twB('riv', 'Opponents: ' + k + '. Choose how many', oppN(k)) + '</div>'; }
+    else last = '<div class="opp">' + oppN(mode === 'duel' ? 1 : G.rivals ? G.rivals(d) : 21) + '</div>';
     // the flag: the quick list (js/menu-izbor.js; a country without a flag: its first letters)
     const flagB = IZ() ? '<div class="flag"><button data-act="izbor" aria-haspopup="dialog" aria-label="' + esc((ctry ? 'Flag of ' + ctry + '. ' : '') + 'Choose a track by country') + '">' +
       (fl ? '<img src="' + fl + '" alt="">' : '<span class="nf">' + esc((ctry || t.name).slice(0, 3).toUpperCase()) + '</span>') + '</button></div>' : fl ? '<div class="flag"><img src="' + fl + '" alt="Flag of ' + esc(ctry) + '"></div>' : '';
     // the best: NEW on a track not driven yet, else the time big and slanted; a tap: the leaderboard of the track (bestSheet)
     const bestV = my ? '<b class="tm">' + esc(my) + '</b>' : '<b><i class="newb">NEW</i></b>';
     const best = '<div class="best' + twOn('best') + '">' + twB('best', rec[0] + ': ' + (my || 'none yet') + '. Best times', '<small>' + (pg && pg.done && my ? IZ().mark(pg) : '') + esc(rec[0]) + '</small>' + bestV) + '</div>';
-    // Built: how finished the track is, in per cent (js/izdelava.js, the one source; the user, 14. 12. 2026), in the cell where the
-    // player's rating stood; none yet: a dash. A tap still opens the rating's window (the player's stars: the user's choice B, 14. 12. 2026)
-    const zp = window.Izdelava && !t.def.test && !t.def.pending ? Izdelava.of(t.id) : null;   // (a frozen track: a dash, not rated)
-    const rate = '<div class="rate' + twOn('rate') + '">' + twB('rate', 'Built: ' + (zp != null ? zp + ' per cent' : 'none yet') + '. Rate the track', '<small>Built</small><b class="tm">' + (zp != null ? zp + ' %' : '—') + '</b>') + '</div>';
     // the difficulty: its name (two words on two lines) over 4 dashes, as many lit as the level, in the level's colour
-    const nxt = (act, lbl, inner) => '<button data-act="' + act + '" aria-label="' + esc(lbl) + '">' + inner + '</button>';
+    const nxt = (act, lbl, inner, off) => '<button data-act="' + act + '"' + (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lbl) + '">' + inner + '</button>';
     const dv = Math.max(0, Math.min(3, G.S.difficulty | 0)), dif = '<div class="dif">' + nxt('diff-next', 'Difficulty: ' + DIFFS[dv] + '. Change', '<b>' + two(DIFFS[dv]) + '</b>' + dashes(dv + 1, 'd' + dv)) + '</div>';
-    // the mode: its full name on two lines, 4 grey dashes, the chosen mode's green (Classic race the first, Endless traffic the last)
-    const mi = ROW_MODES.findIndex(m => m[0] === mode), mname = mi >= 0 ? ROW_MODES[mi][1] : modeOf(mode).name;
-    const md = '<div class="md">' + nxt('rmode-next', 'Mode: ' + mname + '. Change', '<b>' + two(mname) + '</b>' + dashes(mi, 'm', true)) + '</div>';
-    h += '<div class="trow">' + flagB + best + rate + md + dif + last + '</div>';   // (the mode before the difficulty: the user, 12. 11. 2026)
-    // the yard: the car before the road sign with the country (a test track: its name and TEST; one awaiting the choice: PENDING); the car in 3D with the wind round it
+    // the mode, a switch between two: its name on two lines over two dashes, the chosen one's green; a circuit without traffic: a lock in
+    // the second's place, a tap only says why
+    const open = hasOpen(t), md = '<div class="md">' + nxt('rmode-next', open ? 'Mode: ' + MODE_NAME[mode] + '. Change to ' + MODE_NAME[mode === 'duel' ? 'race' : 'duel'] : 'Mode: ' + MODE_NAME.race + '. ' + NO_OPEN,
+      '<b>' + two(MODE_NAME[mode]) + '</b><span class="dsh m2" aria-hidden="true"><i' + (mode === 'race' ? ' class="on"' : '') + '></i>' + (open ? '<i' + (mode === 'duel' ? ' class="on"' : '') + '></i>' : I.lock('currentColor')) + '</span>', !open) + '</div>';
+    // the laps: a tap goes round LAPS; an open road is driven once, a grey 1 (a tap only says why)
+    const ln = G.lapsOf(d), laps = '<div class="laps' + (d.open ? ' one' : '') + '">' + nxt('laps-next', d.open ? 'Laps: 1. ' + ONE_LAP : 'Laps: ' + ln + '. Change to ' + lapNext(ln), '<b>' + ln + '</b>' + TURN, d.open) + '</div>';
+    h += '<div class="trow">' + flagB + best + md + dif + laps + last + '</div>';   // (the mode before the difficulty: the user, 12. 11. 2026; the laps left of the opponents: 30. 12. 2026)
+    // the yard: the car before the road sign with the country; the car in 3D with the wind round it
     // (MenuCar: its canvas over the whole yard, put in after the drawing, carOn), else its picture; no name over it (the user, 12. 11. 2026:
     // its button says it to the readers); a tap: the garage
     const car = G.car(), c3 = car3d(car), pic = c3 ? '' : carPicOf(car), here = G.carHere();
     const on3 = !!c3 && MenuCar.live(c3);
     const cp = window.Izdelava && Izdelava.car ? Izdelava.car(car.id) : null;   // (how finished the car is, js/izdelava.js)
-    h += '<div class="yard' + (on3 ? ' c3d-on' : c3 ? ' c3d-wait' : '') + '"' + (on3 ? MenuCar.placed() : '') + '><div class="sign' + (t.test ? ' test' : t.pending ? ' pending' : '') + '" data-country="' + esc(ctry) + '"' + (IZ() ? ' data-act="izbor"' : '') + '><b>' + esc(ctry || t.name) + '</b>' + (t.test ? '<i>TEST</i>' : t.pending ? '<i>PENDING</i>' : '') + '</div><i class="post a"></i><i class="post b"></i>' +
+    h += '<div class="yard' + (on3 ? ' c3d-on' : c3 ? ' c3d-wait' : '') + '"' + (on3 ? MenuCar.placed() : '') + '><div class="sign" data-country="' + esc(ctry) + '"' + (IZ() ? ' data-act="izbor"' : '') + '><b>' + esc(ctry || t.name) + '</b></div><i class="post a"></i><i class="post b"></i>' +
       '<button class="car" data-act="garage" aria-label="Your car: ' + esc(car.name) + (here ? '' : ', not in your garage') + (cp != null ? ', built ' + cp + ' per cent' : '') + '. Open the garage">' + (c3 ? '' : pic ? '<img src="' + pic + '" alt="">' : '<span class="mono">' + esc(car.name.charAt(0)) + '</span>') + (cp != null ? '<i class="izd" aria-hidden="true">' + cp + ' %</i>' : '') + '</button></div>';   // (no name over the car: the user, 12. 11. 2026; its per cent built in the lower left corner, the number alone: the user, 14. 12. 2026)
     // the neighbours of the list: their flags (a track without one: its name)
     const nb = (k) => {
@@ -1818,22 +1765,16 @@
       '<button class="tlink" data-act="dark-never">Don\'t show this again</button></div></div>';
   }
   // the race's other choices (the weather column's ··· button), in a sheet of their own
-  let chSide = 'run';   // (the police chase's side: the last one chosen)
   function optionsRows() {
     const t = curTrack() || TR[0], d = G.shown(t.def), S = G.S, su = G.setup(d.id), mode = way(t), circuit = !d.open && mode === 'race', pk = d.theme === 'pikes';
     const R = [
       ['weather', 'Weather', [['dry', 'Dry'], ['rain', 'Rain'], ['random', 'Random'], ['change', 'Changing'], ['storm', 'Storm']], S.weather, true],
       ['season', 'Season', [['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']].filter(o => o[0] !== 'winter' || !nwT(t)), S.season === 'winter' && nwT(t) ? 'summer' : S.season, true],
       ['tod', 'Time of day', [['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], S.tod, true],
-      ['length', 'Race length', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long'], ['endurance', 'Endurance']], S.length, circuit],
-      ['side', D.side.title, [['run', D.side.run], ['cop', D.side.cop]], chSide, mode === 'chase' && t.modes.includes('lov')],   // (the police chase: the getaway car, or the police after it)
       ['quali', 'Qualifying', [['1', 'On'], ['0', 'Off']], String(S.quali ? 1 : 0), circuit],
       ['fuel', 'Fuel', [['0', 'Off'], ['1', 'On']], String(S.fuel ? 1 : 0), circuit],
       ['cmp', 'Tyres', [['auto', 'Auto'], ['S', 'Soft'], ['M', 'Medium'], ['H', 'Hard']], S.cmp, circuit && !!d.pit],
       ['pkRoad', 'Road', [['pikes', 'Asphalt'], ['pikesg', 'Gravel']], S.pkRoad, pk],
-      ['pkGhost', 'Ghost', [['best', 'My best'], ['legend', 'Legend'], ['off', 'None']], S.pkGhost, pk && mode === 'trial'],
-      ['zbGold', 'Gold ghost', [['0', 'Off'], ['1', 'On']], String(S.zbGold ? 1 : 0), !pk && mode === 'trial' && !!(G.medals && G.medals(d))],   // (Zabava: the gold ghost, js/zabava/trener.js)
-      ['zbDrag', 'Rival', [['0', 'Same car'], ['1', 'Truck']], String(+S.zbDrag === 1 ? 1 : 0), mode === 'drag'],   // (the drag race's rival, js/zabava/drag.js)
       ['wing', 'Wing', [['0', 'Small'], ['1', 'Medium'], ['2', 'Large']], String(su.wing), true],
       ['gear', 'Gears', [['0', 'Short'], ['1', 'Medium'], ['2', 'Long']], String(su.gear), true],
     ];
@@ -1848,10 +1789,10 @@
   /* ---------------- the row's windows (docs/meni-izbira-proge.md, the user's decisions of 12. 11. 2026) ----------------
      A tap on a cell of the row: its window from the foot of the screen up to the row (on its side: from the head down to the row, as wide
      as it), all of them as big, Close in the middle at their foot; the row stays bright over the dim, its cell framed gold, and a tap on
-     another of its cells is that one's window (twPlace: the dim with a hole where the row is). The best (the track's best times), the
-     rating and the opponents */
+     another of its cells is that one's window (twPlace: the dim with a hole where the row is). The best (the track's best times) and
+     the opponents */
   let tw = null, btab = 'friends';
-  const TW = { best: bestSheet, rate: rateSheet, riv: rivSheet };
+  const TW = { best: bestSheet, riv: rivSheet };
   const twSheet = () => tw && TW[tw] ? TW[tw]() : '';
   const twFrame = (cls, title, body) => '<div class="sheet-bg tw" data-act="close-sheet"><div class="sheet twin ' + cls + '" role="dialog" aria-label="' + esc(title) + '"><h2>' + title + '</h2><div class="twb">' + body + '</div>' +
     '<div class="row"><button class="go" data-act="close-sheet">Close</button></div></div></div>';
@@ -1868,55 +1809,30 @@
     sh.classList.toggle('low', sh.getBoundingClientRect().height < 340);
   }
   window.addEventListener('resize', () => { if (sheet === twSheet) twPlace(); });
-  // the dashes under a cell's name: 4, the first n lit (the difficulty, in its colour), or the one at n (the mode, green)
-  const dashes = (n, cls, one) => '<span class="dsh ' + cls + '" aria-hidden="true">' + [0, 1, 2, 3].map(i => '<i' + ((one ? i === n : i < n) ? ' class="on"' : '') + '></i>').join('') + '</span>';
-  // (in a span: the name's box two lines high whatever its words, so the dashes under Classic race and under Medium are as high: the user, 13. 11. 2026)
+  // the dashes under a cell's name: 4, the first n lit (the difficulty, in its colour)
+  const dashes = (n, cls) => '<span class="dsh ' + cls + '" aria-hidden="true">' + [0, 1, 2, 3].map(i => '<i' + (i < n ? ' class="on"' : '') + '></i>').join('') + '</span>';
+  // (in a span: the name's box two lines high whatever its words, so the dashes under Closed race and under Medium are as high: the user, 13. 11. 2026)
   const two = (s) => { const i = s.indexOf(' '); return '<span>' + (i < 0 ? esc(s) : esc(s.slice(0, i)) + '<br>' + esc(s.slice(i + 1))) + '</span>'; };
 
-  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); Super hard is the police's, a race takes it as Hard (game.js raceDiff)
+  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); a race takes Super hard as Hard (game.js raceDiff)
   const DIFFS = ['Easy', 'Medium', 'Hard', 'Super hard'];
-  // the mode: the four of the row (the game's race, traffic, police, endless), in the order its dashes show
-  const ROW_MODES = [['race', 'Classic race'], ['duel', 'Street race'], ['chase', 'Police chase'], ['endless', 'Endless traffic']];
-  // a tap on the row's mode: the next of the four the track has (after Endless traffic the first again; a time trial track's own way
-  // before them: Pikes Peak goes between Time trial and Classic race); none other: as it was
+  // the mode: the two of the row, in the order their dashes show; why a circuit has the one
+  const MODE_NAME = { race: 'Closed race', duel: 'Open roads' }, NO_OPEN = 'A race circuit has no traffic: closed race only';
+  // the laps a tap goes through (a number set elsewhere: on to the next higher), and why an open road has the one
+  const LAPS = [1, 2, 3, 5, 10], lapNext = (n) => LAPS.find(k => k > n) || LAPS[0], ONE_LAP = 'An open road is driven once, from start to finish';
+  const TURN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 2.500v5h-5"/></svg>';
+  // a tap on the row's mode: the other one, on the same track
   function rowNext() {
     const t = curTrack(); if (!t) return;
-    const L = (t.trial && !nuOn ? ['trial'] : []).concat(ROW_MODES.map(m => m[0]).filter(m => t.modes.includes(GAME_MODE[m]))), m = L[(L.indexOf(way(t)) + 1) % L.length];
-    if (m) rowMode(m);
+    if (!hasOpen(t)) { G.toast(NO_OPEN); return; }
+    mode = mode === 'duel' ? 'race' : 'duel'; select(); render(true);
   }
-  // a mode of the row: the same track in it (its place in the new list), the game's mode with it
-  function rowMode(m) {
-    const t = curTrack(); if (!t || m === way(t) || !t.modes.includes(GAME_MODE[m])) return;
-    if (t.trial && !nuOn) { hillRace = m === 'race'; if (m === 'trial') m = 'race'; }   // (its time trial is in the ordinary list)
-    mode = m; const L = TRACKS(), i = L.indexOf(t); trackIdx = i >= 0 ? i : 0; select(); render(true);
+  function rowLaps() {
+    const t = curTrack(); if (!t) return;
+    if (t.def.open) { G.toast(ONE_LAP); return; }
+    G.setOption('laps', lapNext(G.lapsOf(t.def))); render(true);
   }
 
-  // the rating: the player's own until the world's server (docs/svetovna-lestvica.md): stars once the track has been driven to its
-  // finish, the average (the player's vote) and the weeks' averages, 8 of them (a week without a vote: the one before it)
-  const RATE_KEY = 'tdgp-ocene';
-  const rates = () => { try { return JSON.parse(localStorage.getItem(RATE_KEY)) || {}; } catch (_) { return {}; } };
-  const rateOf = (id) => { const r = rates()[id]; return r && r.v ? r : null; };
-  const weekNo = () => Math.floor((Date.now() / 864e5 + 3) / 7);
-  function rateSet(id, v) {
-    const R = rates(), r = R[id] || { v: 0, w: {} }; r.v = v; r.w = r.w || {}; r.w[weekNo()] = v; R[id] = r;
-    try { localStorage.setItem(RATE_KEY, JSON.stringify(R)); } catch (_) { /* private mode: the vote for this visit only */ }
-  }
-  function rateSheet() {
-    const t = curTrack(); if (!t) return '';
-    const r = rateOf(t.id), can = t.rec[1] !== '—', wk = weekNo(), W = [];
-    let carry = null; if (r) { const ks = Object.keys(r.w).map(Number).filter(k => k < wk - 7); if (ks.length) carry = r.w[Math.max(...ks)]; }
-    for (let k = wk - 7; k <= wk; k++) { if (r && r.w[k] != null) carry = r.w[k]; W.push(carry); }
-    const bw = 100 / 8, bars = W.map((v, i) => v == null ? '' : '<rect x="' + (i * bw + 2).toFixed(1) + '" y="' + (30 - v * 5.6).toFixed(1) + '" width="' + (bw - 4).toFixed(1) + '" height="' + (v * 5.6).toFixed(1) + '" rx="1.4"' + (i === 7 ? ' class="now"' : '') + '/>').join('');
-    const stars = [1, 2, 3, 4, 5].map(k => '<button data-act="rate:' + k + '" aria-label="' + k + (k === 1 ? ' star' : ' stars') + '" aria-pressed="' + (!!r && r.v === k) + '"' + (can ? '' : ' disabled') + '>' + STAR(!!r && k <= r.v) + '</button>').join('');
-    return twFrame('rat', 'Rating · ' + esc(t.name.split(',')[0]),
-      '<div class="ravg"><b>' + (r ? r.v.toFixed(1) : '—') + '</b><span>' + (r ? '1 vote · yours' : 'No votes yet') + '</span></div>' +
-      '<div class="stars" role="group" aria-label="Your rating">' + stars + '</div>' +
-      (can ? '' : '<p class="twnote">Finish this track once to rate it.</p>') +
-      '<svg class="rgraph" viewBox="0 0 100 31" preserveAspectRatio="none" aria-label="Average rating over the last 8 weeks"><path d="M0 30.5h100" stroke="rgba(255,255,255,.18)" stroke-width=".6"/>' + bars + '</svg>' +
-      '<div class="rends"><span>8 weeks ago</span><span>This week</span></div>' +
-      '<p class="twnote">The world\'s votes come with the game\'s server.</p>');
-  }
-  const STAR = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z" fill="' + (on ? '#ffc629' : 'none') + '" stroke="' + (on ? '#ffc629' : '#8a97ab') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
   // the best times of the track (the way it is driven now): World, Friends, This week; the world's and the week's with the server (Soon).
   // Friends: the game's Lestvica prijateljev (G.friends): the first 4 (1 to 3 gold), · · · where the player is further down, the player's row
@@ -2008,7 +1924,6 @@
   }
   // entering the track step in a mode: on the game's own track if it can be driven in it, else the first track there is
   function enterTrack() {
-    if (nuOn && !TRACKS().length) nuOn = false;   // (no hidden track in the mode: the real ones)
     const cur = gameTrack();
     const L = TRACKS(), i = cur ? L.indexOf(cur) : -1;
     trackIdx = i >= 0 ? i : 0;
@@ -2019,7 +1934,7 @@
     if (zemOpen()) { ZE().back(); return; }
     if (izOpen()) { IZ().back(); return; }
     if (sheet) { sheet = null; render(true); return; }
-    if (screen === 'track') { screen = 'title'; titleSub = null; nuOn = false; render(); return; }   // (back to the title: the modes are behind NEUPORABNO, the user, 14. 12. 2026)
+    if (screen === 'track') { screen = 'title'; titleSub = null; render(); return; }
     if (titleSub) { titleSub = null; render(true); }
   }
   function act(a, el) {
@@ -2027,11 +1942,9 @@
     if (rg && k !== 'track') ringStop();   // (another action in a turn: on the track it was going to)
     switch (k) {
       case 'back': back(); break;
-      case 'single': nuOn = false; mode = 'race'; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
-      case 'modes': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } titleSub = 'single'; render(true); break;   // (behind NEUPORABNO: Single race's eight modes in the main menu's own frame, as before)
+      case 'single': enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
       case 'career': titleSub = 'career'; render(true); break;
       case 'tsub': titleSub = v || null; render(true); break;
-      case 'mode': mode = v; enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (a tap on a mode goes straight to its tracks)
       case 'cam': cam = +v; G.setOption('menuCam', cam); render(true); break;
       case 'ftab': fwTab = v === 'w' ? 'w' : 'f'; render(true); break;   // (the Friends view's tabs: Friends, World)
       case 'world-join': if (G.worldJoin && G.worldJoin(true)) render(true); break;   // (the consent given on the World tab: the game joins, asks for the nickname)
@@ -2044,7 +1957,7 @@
       case 'weather': { const at = ringOn() ? wxRects() : null, ic = app.querySelector('#track-stage .wxv > [data-act="weather:' + v + '"] svg'); wxTap = ic ? ic.getBoundingClientRect() : null; setWeather(v); render(true); if (at) wxSlide(at); break; }   // (Snow: the winter, js/menu.js setWeather)
       case 'more-options': sheet = optionsSheet; render(true); break;
       case 'opt': {
-        if (v === 'pkRoad') G.setPkRoad(w); else if (v === 'side') chSide = w; else G.setOption(v, w);
+        if (v === 'pkRoad') G.setPkRoad(w); else G.setOption(v, w);
         render(true); break;
       }
       case 'izbor': izbor(); break;
@@ -2075,19 +1988,17 @@
       case 'riv': case 'tw': tw = k === 'riv' ? 'riv' : v; if (tw === 'riv' && !rivOf((curTrack() || {}).def || {})) break; sheet = twSheet; render(true); break;   // (the row's cells: their windows; Opponents: how many, 0..100)
       case 'diff-next': G.setOption('difficulty', ((G.S.difficulty | 0) + 1) % 4); render(true); break;
       case 'rmode-next': rowNext(); break;
-      case 'rate': { const t = curTrack(); if (t && t.rec[1] !== '—') { rateSet(t.id, +v); render(true); } break; }
+      case 'laps-next': rowLaps(); break;
       case 'btab': btab = v; render(true); break;
       case 'riv-n': rivSet(+v); break;
       case 'dark-tip': sheet = darkSheet; render(true); break;
       case 'dark-never': try { localStorage.setItem('tdgp-darktip', 'off'); } catch (_) { /* private mode: it shows again next time */ } sheet = null; render(true); break;
       case 'chrome': location.href = chromeUrl(); break;
-      case 'nu': nuSheet(); break;   // NEUPORABNO: what does not go into version 1.0 (nuSheet)
-      case 'newver': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.newVer(); break;   // NEW VERSION · TEST 1 (behind NEUPORABNO): straight to driving the new map (js/game.js nvStart), no menu after it
       case 'close-sheet': { const r = $('.sheet.riv .rslide', app); if (r && +r.value !== G.rivals((curTrack() || {}).def || {})) rivSet(+r.value); sheet = null; render(true); break; }   // (the opponents' slider not let go yet: its number kept)
-      case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's; behind NEUPORABNO the missions, the cups)
+      case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's)
       case 'race-single': {
         const t = curTrack(); if (!t) break;
-        select(); if (way(t) === 'chase' && chSide === 'cop' && t.modes.includes('lov')) G.select(t.id, 'lov');   // (the police's side, Race options: the same track in the pursuit)
+        select();
         G.launch((gameStart) => { if (screen === 'track' && app.isConnected) restForRace(); gameStart(); });   // (loaded: straight to the start's lights)
         break;
       }
@@ -2104,7 +2015,7 @@
     if (sheet) return false;
     if (screen === 'track' && (k === 'lb' || k === 'rb')) { G.click(); act('track:' + (k === 'lb' ? -1 : 1)); return true; }
     if (k === 'start') {
-      const go = screen === 'track' ? 'race-single' : titleSub === 'single' ? 'mode:' + mode : titleSub ? '' : 'single';
+      const go = screen === 'track' ? 'race-single' : titleSub ? '' : 'single';
       if (go) { G.click(); act(go); }
       return true;
     }
@@ -2181,11 +2092,10 @@
     if (carFrom && name === 'title' && screen === 'track') name = 'track';   // (Back from the car screen: the step it was opened from)
     carFrom = false;
     if (name === 'title') {
-      screen = 'title'; titleSub = null; sheet = null; nuOn = false;
+      screen = 'title'; titleSub = null; sheet = null;
       if (!darkTold() && forcedDark() && !darkTipOff()) { setDarkTold(true); sheet = darkSheet; }   // (once a visit, the first time the title is up)
     }
     else {
-      const c0 = trackById(G.baseId(G.S.track)); nuOn = hidden(c0);   // (a race behind NEUPORABNO: back on its list)
       const cur = gameTrack();
       screen = 'track'; sheet = null;
       if (cur && TRACKS().includes(cur)) trackIdx = TRACKS().indexOf(cur); else enterTrack();
@@ -2218,7 +2128,7 @@
   async function init(bridge) {
     G = bridge;
     try {
-      mode = MENU_MODE[G.S.mode] || 'race'; hillRace = mode === 'race' && G.baseId(G.S.track) === 'pikes';   // (Pikes Peak left in its race)
+      mode = MENU_MODE[G.S.mode] || 'race';
       host = document.getElementById('menu-host'); const root = host.attachShadow({ mode: 'open' });
       app = document.createElement('div'); app.id = 'mn'; root.appendChild(app);
       buildTracks(); bind();
@@ -2238,5 +2148,5 @@
   const covers = () => ready && !!app && shown === 'track' && !(COLUMN && COLUMN.matches);
   // fromTrack: the garage was opened from the track step (game.js garageOpen keeps it for the way back: garageBack, straight to this step)
   const kariera = () => { if (ready && screen === 'title') dolina(); };   // (SCHOOL's drive over: its map again)
-  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, get fromTrack() { return !!carFrom; }, get trackGiven() { return carFrom === 'dana'; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, nu: nuOn, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
+  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, get fromTrack() { return !!carFrom; }, get trackGiven() { return carFrom === 'dana'; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
 })();

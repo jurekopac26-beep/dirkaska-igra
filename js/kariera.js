@@ -119,7 +119,7 @@
   const rimske = ['', '', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII'];
 
   /* ---- the tracks ---- */
-  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden && !d.izbris;   // (izbris: about to be deleted, Core.IZBRIS)
+  const prava = (d) => !!d && !d.test && !d.pending && !d.hidden;
   // the kind: 'tt' a time trial, 'cesta' an open road, 'krog' a circuit
   const vrsta = (d) => d.timeTrial ? 'tt' : d.open ? 'cesta' : 'krog';
   // the laps of a circuit of `L` km in stage `s` (KROGI)
@@ -171,7 +171,7 @@
   // a track's modes (Core's def.modes; none: a circuit races, a time trial is one): can it race (a single race, a duel), can it be a time trial
   // with medals (Atlas' kronometer: the place is the medal)
   const modes = (d) => Array.isArray(d.modes) ? d.modes : [];
-  const canRace = (d) => !d.timeTrial || modes(d).includes('race');
+  const canRace = (d) => !d.timeTrial || modes(d).includes('race') && !d.ttSam;   // (ttSam: a road the path has against the clock alone, js/core.js)
   const canTT = (d) => !!d.medals && (!!d.timeTrial || modes(d).includes('tt'));
   const kraj = (s) => String(s || '').split(',')[0].trim();
   // an event's kind (Atlas): 'pokal' a path cup, 'finale', 'razred' a class cup, 'dirka' a single race, 'dvoboj' a duel (one rival), 'kronometer'
@@ -427,7 +427,7 @@
 
   // OPEN ROADS: the same shape as CIRCUIT's (krogPot), its cups only (kat 'open'); a track not in the game (or frozen) left out
   function cestaPot(T, L) {
-    const byId = new Map(T.filter(d => !d.test && !d.pending && !d.izbris).map(d => [d.id, d]));
+    const byId = new Map(T.filter(d => !d.test && !d.pending).map(d => [d.id, d]));
     const pokali = CESTA_POKALI.map(c => {
       // 17. 12.: an open road (def.open) one run from start to finish; a closed one (Nürburg, Hakone, Livorno) 3–7 min by pokalKrogi; World 1
       const tr = c.tracks.filter(id => byId.has(id)), W = !!c.svet, krogi = tr.map(id => W || byId.get(id).open ? 1 : pokalKrogi(L.get(id), KROG_HITROST.def / 60, false));
@@ -493,7 +493,7 @@
   // (STARI_KROGI: how many rounds the cups with a replaced track had) is over, its title and reward given then: null, no championship under way
   const STARI_POKALI = { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'] }, STARI_KROGI = { domaci: 3, superstars: 4, 'o-africa': 8, 'o-world': 39 };
   function krogiZdaj(rounds, cup, tracks) {
-    const old = STARI_POKALI[cup.id] || [], ni = (id) => { const d = tracks.find(t => t.id === id); return !d || !!d.izbris; };
+    const old = STARI_POKALI[cup.id] || [], ni = (id) => !tracks.some(t => t.id === id);
     const stran = (r) => isObj(r) && typeof r.track === 'string' && !cup.tracks.includes(r.track) && (old.includes(r.track) || ni(r.track));
     if (!rounds.some(stran)) return rounds;
     if (rounds.length >= STARI_KROGI[cup.id]) return null;

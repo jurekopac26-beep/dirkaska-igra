@@ -1,5 +1,5 @@
-// The roadside equipment of the real open roads (World's roadside: obcestna oprema, only what is needed) on Medvode (Vršič's, a test track since
-// 6. 11. 2026, and Ouninpohja's, a test track since 8. 11. 2026, are not built; Pikes Peak has none):
+// The roadside equipment of the real open roads (World's roadside: obcestna oprema, only what is needed). No road of the list
+// has it now (Medvode was the last, Ouninpohja, a test track, is not built with it; Pikes Peak has none), so only 3 on Pikes Peak and Spa runs:
 // 1. place-name boards only at the settlements whose real name the track's data knows (def.names, the track's description), the board struck
 //    through where the road leaves the settlement; the speed limit after them (50 in; out: 70 at Medvode); chevron
 //    boards on the outside of every sharpest bend (radius 17 m or under, or more than 150 degrees round; not round a roundabout) and nowhere else;
@@ -9,18 +9,21 @@
 //    them passes under it, one leg knocks it over); Medvode (def.barrier: the barrier ~5 m out, the run-off between) has no delineators (the
 //    barrier all along the road): its signs stand on the run-off where the real road has them, knockable, behind the barrier only where it is too close
 // 3. at night the street lamps light the road only in the settlements (Render's floodlights: none where no settlement
-//    has a name the track's data knows: no road of the list is left that has none, w.dark waits for the next one), the sign faces shine; the same world again from a second build
+//    has a name the track's data knows: w.dark: Ouninpohja, where only the places' names stand), the sign faces shine; the same world again from a second build
 //   node tests/browser/roadside.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('roadside equipment of the open roads');
-const WANT = {   // the boards each road must have (the real names), the limits in and out (none: no settlement on the road), dark: no lamps at night
-  medvode: { boards: ['MEDVODE (konec)', 'ZBILJE', 'ZBILJE (konec)', 'VALBURGA', 'VALBURGA (konec)', 'SMLEDNIK', 'SMLEDNIK (konec)'], lim: [50, 70], posts: false },   // (posts: false: no delineators)
+const WANT = {   // the boards each road must have (the real names), the limits in and out (none: no settlement on the road), dark: no lamps at night, posts: false: no delineators
+  // the two kept roads with the equipment (World's OB). Both are test tracks, which World builds without it, so their flag is lifted in this page
+  vrsic: { boards: ['KRANJSKA GORA (konec)'], lim: [50, 90] },
+  ouninpohja: { boards: ['OUNI', 'KAKARISTO'], dark: true },   // (the names only: no limits, no lamps)
 };
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 1, camera: 'chase', weather: 'dry', mode: 'tt', tod: 'day' }, { width: 844, height: 390 }, { seed: 12345 });
+  await page.evaluate((ids) => { for (const d of Core.TRACKS) if (ids.includes(d.id)) d.test = false; }, Object.keys(WANT));
   for (const id of Object.keys(WANT)) {
     await startTrack(page, id);
     const r = await page.evaluate(() => {

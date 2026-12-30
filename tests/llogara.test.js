@@ -23,8 +23,8 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 7.5 km; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9.5 m wide, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.75 && def.name === 'Llogara, Albanija' && def.en.name === 'Llogara, Albania',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9.5 m wide, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.75 && def.name === 'Llogara, Albanija' && def.en.name === 'Llogara, Albania',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from the forest (~574 m) over the pass to the launch (~905 m), 7.4-7.6 km', Math.abs(def.alt[0] - 574) < 5 && Math.abs(def.alt[1] - 905) < 5 && T.raceLen > 7400 && T.raceLen <= 7600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

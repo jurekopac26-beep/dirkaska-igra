@@ -1,5 +1,5 @@
-// Ella: an open road with four ways to drive it on one card, as Dadès (def.modes: the race, the time trial, the duel in the traffic and the
-// run from the police). The road: the real line of road A23 in the hill country of Sri Lanka, at full scale and about 3.95 km: from the hamlet
+// Ella: an open road with three ways to drive it on one card, as Dadès (def.modes: the race, the time trial and the duel in the
+// traffic). The road: the real line of road A23 in the hill country of Sri Lanka, at full scale and about 3.95 km: from the hamlet
 // of Pattiyakumbura (~681 m) up through the forest under Ella Rock, over the two streams (two bridges), up the three hairpins below the town
 // (def.curves, the game's numbering of the hairpins from the bottom) to Ella (~992 m). They drive on the left in Sri Lanka (def.leftHand): the
 // traffic keeps to the left half of the road both ways. Its data as tools/ella/build.py wrote it and its own world (js/world-ella.js) reads
@@ -25,8 +25,8 @@ const left = (v) => v.d * v.dir < -0.5;   // (a vehicle on its own half when the
 
 // 1. the track: an open road, four ways to drive it, its checkpoints, the traffic on the left; at full scale, about 3.95 km, up from ~681 m
 // to ~992 m; its name as the rules want it
-check('track: an open road with four ways to drive it (race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the left (def.leftHand), named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand === true &&
+check('track: an open road with three ways to drive it (time trial, race, traffic), 4 checkpoints, the road 9 m wide, on the left (def.leftHand), named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand === true &&
   def.name === 'Ella, Šrilanka' && def.en.name === 'Ella, Sri Lanka' && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 {
@@ -113,18 +113,15 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   check('traffic: Vršič keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
 }
 
-// 5. the ways to drive it (and an online race: always the race); the run from the police starts on the left half
+// 5. the ways to drive it (and an online race: always the race)
 {
   const orig = Math.random; Math.random = seeded(3);
   const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), net = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, remote: { model: C.MODELS[0], color: 0, num: 2, name: 'B', grid: 2 } }));
-  const pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
+  tt.start(); race.start();
   const backs = race.cars.map(c => -c.dist).sort((a, b) => a - b);
   check('mode: opts.tt is the time trial (the player alone on the line); without it the race, 13 cars on the grid behind the line; online always the race',
     tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && backs[12] < T.startS - 5 && !net.timeTrial && net.cars.length === 2,
     'grid ' + backs.map(b => b.toFixed(0)).join(' '));
-  check('mode: the run from the police: the player starts on the left half of the road, the traffic and the police on it', !!pol.pol && !!pol.tf && pol.player.q.d < -1,
-    `the player at ${pol.player.q.d.toFixed(2)} m across the road`);
   Math.random = orig;
 }
 

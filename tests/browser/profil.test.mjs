@@ -18,7 +18,7 @@ const TRACK = 'aguascalientes';
 try {
   // (the first load only: a fresh player's stats and a mission's record)
   const init = () => { if (!localStorage.getItem('tdgp-stats')) { localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, races: 0, km: 0, time: 0, tracks: {}, goldT: {}, ach: {}, wk: {} })); localStorage.setItem('rra-misije', '{"06":{"stars":3,"t":95.2}}'); } };
-  const A = await openGame(browser, PAGE, { quality: 'normal', shadows: 0, track: TRACK, name: 'Ana', length: 'short', weather: 'dry' }, { width: 390, height: 844 }, { init });
+  const A = await openGame(browser, PAGE, { quality: 'normal', shadows: 0, track: TRACK, name: 'Ana', laps: 0, weather: 'dry' }, { width: 390, height: 844 }, { init });
   const pa = A.page;
   const dialogs = [];
   pa.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
@@ -169,7 +169,7 @@ try {
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
     await p.goto(PAGE, { timeout: 180000 });
-    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 60000 });
+    await p.waitForFunction(() => typeof Shramba !== 'undefined', null, { timeout: 180000 });   // (kot reloaded: Shramba je tu takoj, stran pa ne odgovarja, dokler se svet prve proge ne zgradi, na GitHubu lahko več kot minuto)
     const r = await p.evaluate(async () => { const o = {}; const t = async (k, f) => { try { o[k] = await f(); } catch (e) { o[k] = 'throw ' + e.name + ' ' + e.message; } };
       await t('keep', () => Shramba.keep('tdgp-x', '1')); await t('usage', () => Shramba.usage().used); await t('collect', () => JSON.stringify(Shramba.collect()));
       await t('snap', () => Shramba.snap('dirka', 'a')); await t('due', () => Shramba.due(10)); await t('apply', () => Shramba.apply({ data: {} })); return o; });

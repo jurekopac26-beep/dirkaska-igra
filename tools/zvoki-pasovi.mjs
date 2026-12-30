@@ -2,9 +2,9 @@
 // od starta, zvok, stran L/D), izračunana iz sveta proge tako kot v igri (js/sfx-okolje.js: drevesa, voda, vasi, veter, cerkve).
 // Zaženi po novi progi (kot tools/proge-pregled.js) in preveri, da ima proga, kar ima v resnici ob cesti:
 //   node tools/zvoki-pasovi.mjs                 vse prave proge
-//   node tools/zvoki-pasovi.mjs medvode spa     samo te
+//   node tools/zvoki-pasovi.mjs izoard spa      samo te
 //   node tools/zvoki-pasovi.mjs --json f.json   tabele še v datoteko
-//   node tools/zvoki-pasovi.mjs --osm medvode   cerkve (amenity=place_of_worship, building=church) in naselja (place=*) do 600 m od
+//   node tools/zvoki-pasovi.mjs --osm izoard    cerkve (amenity=place_of_worship, building=church) in naselja (place=*) do 600 m od
 //       ceste iz OpenStreetMap (glavni API, v kosih ob cesti; CLAUDE.md: nikoli Google), izpiše vnosa BELLS in VAS za js/sfx-okolje.js
 //       (samo proge iz GEO: projekcija sveta proge na Zemljo; podatki OSM so pod ODbL 1.0, zasluge v README.md)
 import { serve, launch, openGame } from '../tests/browser/lib.mjs';

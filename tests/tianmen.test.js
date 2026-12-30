@@ -1,5 +1,5 @@
 // Tianmen: the upper half of the road of 99 bends up Tianmen Mountain, an open road with four ways to drive it on one card, as Vršič and
-// Los Caracoles (def.modes: the race, the time trial, the duel in the traffic and the run from the police). The road: the real line up the
+// Los Caracoles (def.modes: the race, the time trial, the race and the duel in the traffic). The road: the real line up the
 // numbered bends 54 to 99 (def.curves, numbered from the foot of the road as its name has them), each a bend the way its sign says, the
 // climb on the legs between the hairpins (the hairpins flatter), the loop at bend 90 where the road crosses itself on a bridge (Track.cross:
 // an open road may have one too), the race no longer than 5 km (since 15. 11. 2026 from the straight past
@@ -21,8 +21,8 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const turn = (s, h) => { const a = T.idx(s - h), b = T.idx(s + h); let t = 0; for (let i = a; i < b; i++) t += wrap(T.hd[i + 1] - T.hd[i]); return t; };
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb, at most 5 km; not a round of the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5,
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9 m wide',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from the straight past bend 61 (~791 m) up to the square below Tianmen Cave (~1218 m), 4.1-4.4 km', Math.abs(def.alt[0] - 791) < 20 && Math.abs(def.alt[1] - 1218) < 20 && T.raceLen > 4100 && T.raceLen <= 4400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

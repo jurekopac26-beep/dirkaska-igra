@@ -23,8 +23,8 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4 km; its name as the rules want it; the gulls by the sea
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9.5 m wide, named "Kraj, Država", the gulls (def.sea)',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.75 && def.name === 'Porto Moniz, Portugalska' && def.en.name === 'Porto Moniz, Portugal' && !!def.sea,
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9.5 m wide, named "Kraj, Država", the gulls (def.sea)',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.75 && def.name === 'Porto Moniz, Portugalska' && def.en.name === 'Porto Moniz, Portugal' && !!def.sea,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from Santa (~465 m) down to the town by the sea (~29 m), 3.9-4.1 km', Math.abs(def.alt[0] - 465) < 5 && Math.abs(def.alt[1] - 29) < 3 && T.raceLen > 3900 && T.raceLen <= 4100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

@@ -15,7 +15,7 @@ const FREE = 4.2, KEPT = ['koli', 'london'];   // (the tallest vehicle is 3.2 m 
 const quiet = (f) => { const log = console.log, warn = console.warn; console.log = console.warn = () => {}; try { return f(); } finally { console.log = log; console.warn = warn; } };
 
 const live = C.TRACKS.filter(t => !t.test && !t.pending && !KEPT.includes(t.id)).map(t => t.id);
-const SAMPLE = ['tianmen', 'harju', 'spa', 'hiva', 'giza', 'kotor', 'montreal', 'pikes', 'canaries', 'killar', 'savusavu', 'vaoala', 'sosnova'], ask = process.env.PROGE, ids = ask === 'vse' ? live : ask ? ask.split(',') : SAMPLE.filter(id => live.includes(id));
+const SAMPLE = ['tianmen', 'spa', 'hiva', 'kotor', 'montreal', 'pikes', 'canaries', 'killar', 'savusavu', 'vaoala', 'sosnova'], ask = process.env.PROGE, ids = ask === 'vse' ? live : ask ? ask.split(',') : SAMPLE.filter(id => live.includes(id));
 
 // Every edge of a frame (post, rope, peg, board) against every part of the road, up to where a car is let go there (the barrier, or the soft limit up a hill), and against the
 // buildings and walls: what goes through a thing of the world more than 1.5 m over the ground and the road. Plants, people, flags and fences may touch the ropes.

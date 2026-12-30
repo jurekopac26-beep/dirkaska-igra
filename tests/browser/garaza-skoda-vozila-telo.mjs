@@ -54,7 +54,7 @@ export async function vozila(del) {
     T.check('every vehicle of the game is one of the garage\'s', vsa.every(id => garaza.includes(id)) && ids.length > 0, vsa.filter(id => !garaza.includes(id)).join(' ') + ' (' + ids.length + ' of ' + vsa.length + ' here)');
     // (realizem=0: without js/avti-realizem.js, the reflectors and the plate only the game adds: the garage's page does not load it, and the two
     // bodies are compared vertex by vertex; alone, rivals: 0: a rival running into the car put back on the road wrecked it now and then)
-    const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0, length: 'short' }, VP, { init: init.replace('"__VSA__"', JSON.stringify(vsa)) });
+    const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0, laps: 0 }, VP, { init: init.replace('"__VSA__"', JSON.stringify(vsa)) });
 
     // 1. the races
     ura('game open'); await startTrack(page, PROGA); ura('track');
