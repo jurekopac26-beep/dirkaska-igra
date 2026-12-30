@@ -80,7 +80,7 @@
           const y = gT(x, z), s = slope(x, z); if (!(y > T.hy[i] - C.drop) || !(y < T.hy[i] + C.rise) || s > C.maxSl) continue;
           const p = P(R, oo - bar, s, c), h = R(); if (!p) continue;
           if (p.k === 'p') soil(soft, gT, x, z, p.r, p.col, R, 0.05);
-          else if (p.k === 'g' || p.k === 's') cushion(soft.get(x, z), x, y - (p.k === 's' ? 0.05 : 0), z, p.w * (0.75 + h * 0.55), p.h * (0.75 + h * 0.55), p.col, R);
+          else if (p.k === 'g' || p.k === 's') cushion(soft.get(x, z), x, y - (p.k === 's' ? 0.05 : 0), z, p.w * (0.75 + h * 0.55), p.h * (0.75 + h * 0.55), p.col, R, p.c === 'praprot' ? 4 : 1);
           else if (p.k === 'u') { const g = soft.get(x, z), hh = p.h * (0.8 + h * 0.5);
             tuft(g, x, y, z, p.w * (0.8 + h * 0.4), hh, p.col, R, 4);
             tuft(g, x + (R() - 0.5) * 0.3, y + hh * 0.6, z + (R() - 0.5) * 0.3, p.w * 0.5, hh * 0.45, p.pl, R, 3); }
