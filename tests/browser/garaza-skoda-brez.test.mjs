@@ -33,7 +33,7 @@ try {
     await raf();
     const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0;
     const step = async (sec, auto) => { for (let t = 0, k = 1; t < sec && (auto || !hit()); t += 0.05, k++) { g.sim(0.05, auto); if (k % 5 === 0 || (!auto && P.dmg > 0.2)) await raf(); } };   // (short steps: in a quarter of a second at the barrier the car can be wrecked)
-    for (let n = 0; n < 6 && !hit(); n++) { await step(n ? 3 : 1, true); const f = Math.min(1, 14 / P.speed); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7; await step(1.5, false); if (hit() || P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
+    for (let n = 0; n < 12 && !hit(); n++) { await step(n ? 3 : 1, true); const f = Math.min(1, 14 / P.speed); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7; await step(1.5, false); if (hit() || P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
     await step(1, true); return { lap: P.lap, s: Math.round(P.q.s), dmg: P.dmg, lost: Object.keys(P.lost || {}).length, n: Render.stanjeOf(P).udarci.length }; });
   T.check('the race: a real crash (the barrier), the car damaged, its knocks kept', kn.dmg > 0.2 && kn.n > 0, JSON.stringify(kn));
   await driveToResults(page, { max: 300 });

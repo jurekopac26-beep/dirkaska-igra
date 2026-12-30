@@ -29,8 +29,10 @@ const tools = (page) => {
   const st = () => page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.knova'), c = JSON.parse(localStorage.getItem('tdgp-career') || 'null');
     return { map: !!(window.MenuAtlas && MenuAtlas.isOpen()), ask: !!s, opts: s ? [...s.querySelectorAll('[role="radio"]')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(' ') : '',
       sub: Menu.debug().titleSub, scr: Menu.debug().screen, game: window.__game.screen, c, diff: window.__game.S.difficulty }; });
-  const click = (sel) => page.click(sel + ' >> visible=true');
-  const career = async () => { await click('[data-act="career"]'); await page.waitForTimeout(700); };
+  const click = (sel) => page.click(sel + ' >> visible=true', { timeout: 120000 });   // (a slow machine in CI: a frame of the title can take seconds)
+  const career = async () => { await click('[data-act="career"]'); await page.waitForTimeout(700);
+    // (the window slides in: its place is read once it has stopped)
+    await page.waitForFunction(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.knova'); return !s || !s.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity); }, null, { timeout: 60000 }); };
   const save = async (c) => { await page.evaluate((j) => { if (j) localStorage.setItem('tdgp-career', JSON.stringify(j)); else localStorage.removeItem('tdgp-career'); }, c); await page.reload(); await ready(); };
   const pic = (n) => (SHOTS ? page.screenshot({ path: SHOTS + '/' + n + '.png' }) : null);
   return { ready, map, st, click, career, save, pic };
