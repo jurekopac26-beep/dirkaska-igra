@@ -880,7 +880,7 @@
     const TK = [new IChunks(seTreeGeo(0), tMat, 384), new IChunks(seTreeGeo(1), tMat, 192)];
     const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 384), new IChunks(seTreeGeo(5), tMat, 320)];   // (the third: the crowns beyond 45 m and the shrubs)
     let nTrees = 0;
-    const KOS_MIN = 80;   // (strniKose: a chunk of at most so many trees)
+    const KOS_MIN = 80, KOS_BORI = 15;   // (strniKose: a chunk of at most so many trees; the near pines, which cast shadows: joined up to 80 they took the dry day at 1675 m over 900 thousand corners)
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.32, 0.32, 0, 0.29, 0.36, 0.36];   // (each kind's crown radius in its width; no kind 2)
     const KROSNJA = [[0.98, 1, 1], [1.05, 1.0, 0.9], [1.07, 0.98, 0.84], [0.74, 0.86, 0.94], [0.98, 1.02, 0.99]];   // (the crowns' own greens, measured on open photographs of Seoul's hills, darker and duller than a lawn: the oaks' middle, fresh, olive and deep one; the pines' cooler one)
@@ -947,7 +947,7 @@
         const [kx, kz] = k.split(',').map(Number), c = sr(L); let naj = null, d0 = Infinity;
         for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const q = (kx + dx) + ',' + (kz + dz), M = q !== k && t.map.get(q); if (!M) continue; const e = sr(M), d = Math.hypot(e[0] - c[0], e[1] - c[1]); if (d < d0) { d0 = d; naj = M; } }
         if (naj) { for (const v of L) naj.push(v); t.map.delete(k); (t.gone || (t.gone = new Set())).add(k); } } };
-    for (const t of [TK[0], TK[1], TF[0]]) strniKose(t, KOS_MIN);
+    strniKose(TK[0], KOS_BORI); for (const t of [TK[1], TF[0]]) strniKose(t, KOS_MIN);
     for (const t of TK) t.addTo(root, true);
     { const n0 = root.children.length; TF[0].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light pines from 26 m on: no cast shadow, as the other light crowns)
 
@@ -1076,7 +1076,7 @@
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
         poCesti(addM(gv, gMat));
       }
-      out.grmovje = nGrm; root.userData.brezSkal = { P: grmP }; { const n0 = root.children.length; strniKose(TF[1], KOS_MIN); strniKose(TF[2], KOS_MIN); TF[1].addTo(root, false); TF[2].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light oaks with the shrubs among them; brezSkal: the shrubs' ground is taken, so that World.life puts no animal or thing into one)
+      out.grmovje = nGrm; root.userData.brezSkal = { P: grmP }; { const n0 = root.children.length; strniKose(TF[1], KOS_MIN); TF[1].addTo(root, false); TF[2].addTo(root, false); for (let k = n0; k < root.children.length; k++) delete root.children[k].userData.th; }   // (the light oaks with the shrubs among them; brezSkal: the shrubs' ground is taken, so that World.life puts no animal or thing into one)
       if (SC) {   // (the side roads' strips and the orange posts across their openings; no paint without a row of the country's markings in CRTE)
         const sMat = aMat.clone();
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
