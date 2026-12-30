@@ -50,8 +50,8 @@
       if (!far) ico(g, 0, top - 0.01, 0, 0.05, 0.6, [0.4, 0.33, 0.22], R, 0.2);   // (the crown's heart, the old leaf bases)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.05, 0.55, far ? 3 : 5, [0.42, 0.36, 0.29], null, 0.04);   // (up into the crown, whose underside is at ~0.43)
-      ico(g, 0, 0.62, 0, far ? 0.46 : 0.36, far ? 0.42 : 0.5, [0.37, 0.42, 0.24], R, far ? 0.14 : 0.2);
-      if (!far) for (let k = 0; k < 6; k++) { const a = k * 1.05 + R() * 0.5, r = 0.24 + R() * 0.08, c = [[0.4, 0.45, 0.26], [0.34, 0.39, 0.22], [0.43, 0.47, 0.29]][k % 3]; nrLump(g, Math.cos(a) * r, 0.6 + R() * 0.1, Math.sin(a) * r, 0.17 + R() * 0.06, 0.6, c, R, 0.22); }   // (the crown in clumps, not one slab)
+      ico(g, 0, 0.62, 0, far ? 0.46 : 0.36, far ? 0.42 : 0.5, [0.37, 0.42, 0.27], R, far ? 0.14 : 0.2);   // (greener than red by over 8 %: only so World's IChunks takes it for a tree and thins it by the road)
+      if (!far) for (let k = 0; k < 6; k++) { const a = k * 1.05 + R() * 0.5, r = 0.24 + R() * 0.08, c = [[0.4, 0.455, 0.29], [0.32, 0.37, 0.22], [0.44, 0.49, 0.33]][k % 3]; nrLump(g, Math.cos(a) * r, 0.6 + R() * 0.1, Math.sin(a) * r, 0.17 + R() * 0.06, 0.6, c, R, 0.22); }   // (the crown in clumps, not one slab)
     } else if (kind === 2) {
       ico(g, 0, 0.42, 0, 0.5, 0.82, [0.2, 0.34, 0.15], R, 0.26);
       if (!far) { nrLump(g, 0.22, 0.62, 0.14, 0.24, 0.7, [0.76, 0.18, 0.46], R, 0.3); nrLump(g, -0.18, 0.56, -0.2, 0.2, 0.7, [0.86, 0.36, 0.56], R, 0.3); }   // (bougainvillea and oleander in flower)
@@ -102,16 +102,17 @@
           vec3 base = vColor * uLuAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gg = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(35.0, 110.0, vLuD);
           float na = luNoise(vLuW * 0.021), nb = luNoise(vLuW * 0.067 + 7.1), n1 = na * 0.6 + nb * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45;
-          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;   // (tf: the artificial grass, gg: anything green)
+          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.77 - (q - 1.06) * 0.8) * gg;   // (tf: the artificial grass, gg: anything green)
           vec3 gc = diffuseColor.rgb, sc = gc, tc = gc;   // (each ground's noise is worked out only where that ground shows: the picture is the same, the frame shorter)
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
-          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.0, 0.92, 0.88), gg * 0.85);
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.56) * vec3(1.1, 0.93, 0.86), gg * 0.9);   // (round 10: a watered lawn in the dust, no bright green)
           if (gg < 1.0) {
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
           // the plain in two grounds (round 7): pale blown sand and, in broad patches with a ragged edge, a darker pavement of fine gravel, its pebbles closer
           float dz = smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001)), gp = dz * smoothstep(0.46, 0.6, luNoise(vLuW * 0.0085 + 23.0) * 0.62 + nb * 0.26 + n2 * 0.12);
           float peb = 0.0; if (near > 0.0) peb = (-0.16 * luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9) + 0.1 * luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3)) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
           sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
+          sc *= 1.0 + dz * ((luNoise(vLuW * 0.0042 + 61.0) - 0.5) * 0.16 + (luNoise(vLuW * vec2(0.031, 0.012) + 29.0) - 0.5) * 0.1);   // (round 10: in place of the waves, broad paler and darker sheets of the plain, drawn out as the wind lays them)
           // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
           if (near * dz > 0.0) {
           vec2 tw = vLuW + 34.0 * vec2(luNoise(vLuW * 0.011 + 3.0), luNoise(vLuW * 0.011 + 41.0));
@@ -128,11 +129,19 @@
           tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
           }
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
-          luRel = mix(mix(0.3, 1.0, gg), 0.06, tf);   // (js/vzmetenje.js's relief of the ground: the flat gravel plain has no dunes, the laid artificial grass no waves at all)
+          // in the rain (round 10; Render darkens the material's own colour, m.userData.wet: diffuse 1 dry, 0.64 wet): the desert damp and browner, unevenly, the water standing
+          // in shallow pans where the ground is lowest; the grass less dark than the sand
+          float wk = clamp((1.0 - diffuse.r) / 0.36, 0.0, 1.0);
+          if (wk > 0.0) {
+          float pan = smoothstep(0.68, 0.74, luNoise(vLuW * vec2(0.13, 0.085) + 83.0) * 0.75 + n2 * 0.25) * (1.0 - gg) * wk;
+          diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.2, 1.12, 1.02) * (0.86 + 0.34 * n1), vec3(1.3), gg), wk);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.27, 0.26), pan * 0.4);
+          }
+          luRel = mix(mix(0.07, 0.1, gg), 0.06, tf);   // (js/vzmetenje.js's relief of the ground: the flat gravel plain has no dunes, the lawns and the laid artificial grass no waves at all)
         }`);
     };
     m.customProgramCacheKey = () => 'luGround';
-    m.needsUpdate = true;
+    m.userData.wet = true; m.needsUpdate = true;
   }
 
   // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt on the ground, 3.5 m wide
@@ -156,10 +165,12 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuE;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float n1 = luNoise(vLuW * 0.055 + 13.0), n2 = luNoise(vLuW * 0.45 + 3.1) * 0.5 + luNoise(vLuW * 2.6 + 8.7) * 0.5, d = min(vLuE.x, vLuE.y), c = abs(vLuE.x - vLuE.y) * 0.5;
-          float e = 0.03 + 0.44 * n1 * n1 + (n2 - 0.5) * 0.3, tr = 1.0 - smoothstep(0.12, 0.62, abs(c - 0.8));   // (tr: where the wheels run and sweep it clean)
+          float e = 0.02 + 0.3 * n1 * n1 + (n2 - 0.5) * 0.16, tr = 1.0 - smoothstep(0.12, 0.62, abs(c - 0.8));   // (tr: where the wheels run and sweep it clean)
           float du = smoothstep(0.4, 0.85, luNoise(vLuW * 0.038 + 51.0) * 0.8 + n2 * 0.2);
-          diffuseColor.a *= smoothstep(e - 0.05, e + 0.34, d) * (1.0 - (0.1 + 0.42 * du) * (1.0 - 0.45 * tr) * (0.75 + 0.5 * n2));
-          diffuseColor.rgb *= 1.0 - 0.04 * tr;
+          // (round 10: the asphalt picture's large dark blots taken out, its own blurred copy in their place: an old, sun-bleached road, one even grey; a clear edge)
+          vec3 flat3 = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * flat3, 0.72) * (0.95 + 0.1 * n1);
+          diffuseColor.a *= smoothstep(e - 0.02, e + 0.12, d) * (1.0 - (0.08 + 0.36 * du) * (1.0 - 0.45 * tr) * (0.75 + 0.5 * n2));
+          diffuseColor.rgb *= 1.0 - 0.05 * tr;
         }`);
     };
     m.customProgramCacheKey = () => 'luDust'; return m;
@@ -171,7 +182,7 @@
   };
   const LU_SVC_HW = [1.75, 2.75];   // (half the width of a service road and of an unclassified one)
   function luRoads({ root, tex, exclPush, CR }, st) {
-    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[0.87, 0.86, 0.85], [0.84, 0.83, 0.83]], HWS = LU_SVC_HW;
+    const sk = API.T.def.sk || {}, S = sk.svc || [], K = sk.svk || [], rb = new RB(true), COL = [[1.12, 1.07, 1.0], [1.04, 1.0, 0.95]], HWS = LU_SVC_HW;
     let col = COL[0], HW = HWS[0];
     const rowAt = (q, pts, al) => {   // (left to right in the way's direction: (nx, nz) its right)
       const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], la = Math.hypot(x - a[0], z - a[1]) || 1, lb = Math.hypot(b[0] - x, b[1] - z) || 1, even = Math.abs(la - lb) < 2, dx = even ? b[0] - a[0] : (x - a[0]) / la + (b[0] - x) / lb, dz = even ? b[1] - a[1] : (z - a[1]) / la + (b[1] - z) / lb, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
@@ -361,6 +372,12 @@
     const [x, z, L, W, deg, h] = B, rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), nx = -s, nz = c;   // (nx, nz: its back, away from the straight: the straight's right)
     let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
     box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, [0.93, 0.92, 0.89], [0.8, 0.8, 0.79], true);
+    {   // (round 10, by eye: its long roof no blank slab: a low upstand round it, the sheets' joints every 8 m, air units on it; its own row of numbers)
+      const g = scen.get(x, z), R = rng(9410), yt = y + h, at = (a, b) => [x + a * c - b * s, z + a * s + b * c], IN = [0.76, 0.75, 0.72], UT = [0.93, 0.92, 0.89], JO = [0.62, 0.62, 0.6];
+      for (const e of [-1, 1]) { const [ax, az] = at(0, e * (W / 2 - 0.15)), [bx, bz] = at(e * (L / 2 - 0.15), 0); box(g, ax, yt - 0.05, az, L, 0.5, 0.3, rot, IN, UT); box(g, bx, yt - 0.05, bz, 0.3, 0.5, W - 0.6, rot, IN, UT); }
+      for (let t = -L / 2 + 8; t < L / 2 - 4; t += 8) { const q = (a, b) => { const [u, v] = at(a, b); return [u, yt + 0.05, v]; }; g.quadUp(q(t - 0.08, -W / 2 + 0.3), q(t + 0.08, -W / 2 + 0.3), q(t + 0.08, W / 2 - 0.3), q(t - 0.08, W / 2 - 0.3), [JO, JO, JO, JO]); }
+      for (let t = -L / 2 + 12; t < L / 2 - 8; t += 14 + R() * 10) { const [u, v] = at(t, (R() - 0.5) * W * 0.5); box(g, u, yt, v, 2 + R() * 1.6, 1 + R() * 0.5, 1.5 + R() * 0.6, rot, [0.6, 0.61, 0.61], [0.74, 0.75, 0.75]); }
+    }
     luBand(fac, x - nx * (W / 2 + 0.03), z - nz * (W / 2 + 0.03), c, s, L / 2 - 3, y + 3.4, y + h - 0.9, x, z, [0.86, 0.9, 0.96]);
     for (let t = -L / 2; t <= L / 2; t += 20) { exclPush(x + c * t, z + s * t, W / 2 + 4); CR.avoid(x + c * t, z + s * t, W / 2 + 2); }
     st.buildings++;
@@ -414,6 +431,15 @@
       }
       const tri = THREE.ShapeUtils.triangulateShape(P.map(([a, b]) => new THREE.Vector2(a, b)), []);
       for (const [a, b, c] of tri) for (const [yy, col, iy] of [[y1, TOP, y1 - 1], [y0, UND, y0 + 1]]) g.triO([P[a][0], yy, P[a][1]], [P[b][0], yy, P[b][1]], [P[c][0], yy, P[c][1]], col, [cx, iy, cz]);
+      {   // (round 10, by eye: the sheets the flat roof is laid of, their seams along its longest edge every 3 m, and a low upstand round it: not one blank slab)
+        let e = 0, el = 0; for (let q = 0; q < n; q++) { const l = Math.hypot(P[(q + 1) % n][0] - P[q][0], P[(q + 1) % n][1] - P[q][1]); if (l > el) { el = l; e = q; } }
+        const ux = (P[(e + 1) % n][0] - P[e][0]) / el, uz = (P[(e + 1) % n][1] - P[e][1]) / el, Q = P.map(([a, b]) => [a * ux + b * uz, b * ux - a * uz]), v0 = Math.min(...Q.map(p => p[1])), v1 = Math.max(...Q.map(p => p[1])), SEAM = [0.7, 0.68, 0.63];
+        for (let v = v0 + 3; v < v1 - 1; v += 3) {
+          const X = []; for (let q = 0; q < n; q++) { const [a, b] = Q[q], [c, d] = Q[(q + 1) % n]; if ((b <= v) !== (d <= v)) X.push(a + (c - a) * (v - b) / (d - b)); }
+          X.sort((a, b) => a - b); for (let q = 0; q + 1 < X.length; q += 2) { const at = (a, b) => [a * ux - b * uz, y1 + 0.05, a * uz + b * ux]; g.quadUp(at(X[q], v - 0.07), at(X[q + 1], v - 0.07), at(X[q + 1], v + 0.07), at(X[q], v + 0.07), [SEAM, SEAM, SEAM, SEAM]); }
+        }
+        for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n], l = Math.hypot(bx - ax, bz - az); if (l > 0.6) box(g, (ax + bx) / 2, y1 - 0.02, (az + bz) / 2, l, 0.24, 0.22, Math.atan2(bz - az, bx - ax), EDGE, EDGE); }
+      }
       const inP = (x, z) => { let r = false; for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[(q + 1) % n]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) r = !r; } return r; };
       for (let x = Math.min(...P.map(p => p[0])) + 2; x < Math.max(...P.map(p => p[0])); x += 5) for (let z = Math.min(...P.map(p => p[1])) + 2; z < Math.max(...P.map(p => p[1])); z += 5) if (inP(x, z)) { exclPush(x, z, 4.5); CR.avoid(x, z, 4.5); }
       st.canopies++;
@@ -465,14 +491,14 @@
         if (vLuN > 0.9 && min(diffuseColor.r, diffuseColor.g) > 0.25) {
           vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
           float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 1.3 + 1.9);
-          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
+          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.05 + 0.15 * smoothstep(0.25, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
           diffuseColor.rgb = c * (1.0 - pale * 0.05 * near * n2);
         } else if (abs(vLuN) < 0.2 && vLuD < 260.0) {
           vec3 c = diffuseColor.rgb; float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), k = smoothstep(0.42, 0.6, lo) * (1.0 - smoothstep(0.16, 0.3, hi - lo)) * (1.0 - smoothstep(120.0, 260.0, vLuD));
           if (k > 0.0) {
             float a = luNoise(vec2(vLuU.x * 1.7, vLuU.y * 0.16)), b = luNoise(vLuU * vec2(0.22, 0.4) + 3.0), j = abs(fract(vLuU.x * 0.2) - 0.5) * 5.0;
             float w = 0.03 + vLuD * 0.0012, line = (1.0 - smoothstep(w, w * 2.0, j)) * (1.0 - smoothstep(50.0, 110.0, vLuD));
-            diffuseColor.rgb = mix(c, c * vec3(0.9, 0.85, 0.75), k * (0.25 * b + 0.75 * smoothstep(0.45, 0.95, a))) * (1.0 - 0.16 * k * line);
+            diffuseColor.rgb = mix(c, c * vec3(0.9, 0.85, 0.75), k * (0.3 * b + 0.32 * smoothstep(0.45, 0.95, a))) * (1.0 - 0.16 * k * line);
           }
         }`);
     };
@@ -481,9 +507,22 @@
   // the run-offs' asphalt a shade paler and warmer than the track (round 8; the photographs from the air show it so: the track alone was laid anew): the
   // shared builder's own pieces, their vertex colours in place
   function luRunoff(root, tex) {
-    let n = 0;
+    let n = 0; const own = new Map();
+    // (round 10) their own copy of the asphalt's material: the picture's coarse grain mostly taken out (from above it read as gravel)
+    // and wide faint stains; still the shared picture, so Render wets and lights it as the road
+    const even = (m0) => { let m = own.get(m0); if (m) return m; m = API.ownRnd(() => m0.clone()); m.userData = {}; own.set(m0, m);
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+          {
+            vec3 fl = mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb; float a = luNoise(vLuW * 0.028 + 5.0), b = luNoise(vLuW * 0.21 + 17.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor.rgb * fl, 0.85) * (0.92 + 0.12 * a + 0.05 * b);
+          }`);
+      };
+      m.customProgramCacheKey = () => 'luRunoff'; return m; };
     root.traverse((o) => { const c = o.isMesh && o.material.map === tex.asphalt && !o.material.transparent && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 1.02) + Math.abs(c.getY(0) - 1.02) + Math.abs(c.getZ(0) - 1.04) > 0.01) return;
-      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.27, c.getY(k) * 1.23, c.getZ(k) * 1.14); c.needsUpdate = true; n++; });
+      for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 1.27, c.getY(k) * 1.23, c.getZ(k) * 1.14); c.needsUpdate = true; o.material = even(o.material); n++; });
     return n;
   }
   // the camps' cloths (js/world.js campLot, its tents in every full colour there is): white, cream and sand, some in maroon, as a winter camp in the
@@ -517,7 +556,8 @@
             {
               float n1 = luNoise(vLuW * 0.12 + 5.0), n2 = luNoise(vLuW * 1.1 + 2.0), n3 = luNoise(vLuW * 9.0 + 7.0), near = 1.0 - smoothstep(40.0, 110.0, vLuD);
               float w = smoothstep(0.42, 0.72, n1 * 0.4 + n2 * 0.35 + mix(0.5, n3, near) * 0.25);
-              diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.2 * n2), diffuse * vec3(0.3, 0.3, 0.3), 0.14 + 0.56 * w);
+              vec3 gr = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.68) * vec3(1.0, 0.92, 0.94);   // (round 10: paint bleached by the sun)
+              diffuseColor.rgb = mix(gr * (0.86 + 0.2 * n2), diffuse * vec3(0.32, 0.31, 0.29), 0.16 + 0.56 * w);
             }`);
         };
         mat.customProgramCacheKey = () => 'luGreen';
