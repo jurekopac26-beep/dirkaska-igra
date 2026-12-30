@@ -323,7 +323,7 @@
   // tongue of them past each end, so that a trap's straight pieces and cut ends do not show; by the service roads their earthen shoulders (spRoads, st.rame)
   const SP_ZEM = [0.57, 0.44, 0.31], SP_ZEM2 = [0.48, 0.42, 0.28], SP_PESEK = [0.87, 0.84, 0.77];   // (the earth, the earth grown through with dry grass, the traps' stones)
   function spObcestje({ root, tex, vergeAt }, st) {
-    const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
+    const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = API.LOD && API.LOD.tier < 1 ? 1000 : 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
     const tile = (x, z) => { const k = Math.floor(x / CHM) + ',' + Math.floor(z / CHM); let g = rbs.get(k); if (!g) rbs.set(k, g = new RB(true, true)); return g; };
     tile.rbs = rbs; const n1 = (x, z, f, o) => NR.n3(x * f + o, z * f - o), mixC = (t, a) => [lerp(SP_ZEM[0], SP_ZEM2[0], t), lerp(SP_ZEM[1], SP_ZEM2[1], t), lerp(SP_ZEM[2], SP_ZEM2[2], t), a];
     const pt = (i, side, o, h) => [T.px[i] + T.nx[i] * side * o, T.hy[i] + vergeAt(i, side, o) + h, T.pz[i] + T.nz[i] * side * o];
