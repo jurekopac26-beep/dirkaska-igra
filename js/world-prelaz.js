@@ -21,26 +21,6 @@
   /* ---- the looks of the passes. Land cover classes (def.lc, tools/proga): 0 alpine grass, 1 forest, 2 dwarf pine and shrubs, 3 built-up,
      4 rock faces, 5 water, 6 snow, 7 scree and bare ground ---- */
   const PL_LOOK = {
-    // Furka (Switzerland, the west side of the pass above Gletsch): green alpine pasture on the slope above the Rhône Glacier, mats of alpine rose,
-    // juniper and green alder in the gullies, the light grey granite and gneiss of the Aar massif in ice-worn slabs, crags and boulder fields,
-    // grey scree under the Furkastock, the last snow high in the shady gullies; the glacier's lake below the old hotel, the glacier itself on the
-    // horizon in the north (def.farDem.ice: plFarIce); the closed hotel by the hairpin (def.hotel: its shape, no name or lettering), the old
-    // milestone by the road (def.milestone); the Swiss signs: black chevrons on white in the hairpins, the centre line in 4 m dashes; sheep on
-    // the pasture, no tunnel at the end (the road goes on over the pass)
-    furka: {
-      seed: 4900, board: 'FURKA', sub: 'WALLIS', banner: ['FURKASTRASSE', '7 KEHREN · GLETSCH – FURKA'],
-      grass: [0.41, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.34, 0.48, 0.21], shrub: [0.17, 0.26, 0.14],
-      rock: [0.58, 0.58, 0.56], rockWarm: [0.61, 0.58, 0.53], lichen: [0.4, 0.41, 0.38], scree: [0.62, 0.62, 0.6],
-      sat: 0.5, satV: 1.35, snowLine: 2500, snowC: [1.0, 1.02, 1.06],
-      cragFar: 35, blockFar: 22,   // (the crags within 35 m of the road only, the blocks at the cuts' foot within 22 m: the slopes' rock where the camera behind the car sees it; under the ~900 thousand vertices, #1627)
-      rockCols: [[0.58, 0.58, 0.57], [0.64, 0.63, 0.61], [0.5, 0.5, 0.5], [0.61, 0.59, 0.55], [0.54, 0.55, 0.53], [0.46, 0.47, 0.46]],   // (the granite and the gneiss: light grey, a little warm, lichened)
-      centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 40,   // (the Swiss centre line: 4 m dashes, 8 m gaps; solid through the hairpins)
-      shoulder: [0.52, 0.52, 0.5],
-      fans: [[0.86, 0.1, 0.12], [0.96, 0.96, 0.96], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-      cars: [[0.88, 0.88, 0.86], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.26, 0.5], [0.66, 0.12, 0.1], [0.74, 0.72, 0.66]],
-      roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
-      shrubR: 120, plantR: [140, 45], plantLo: 1, sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
-    },
     // Bâlea: its look is in js/world-balea.js, the track's own world (its dodelava)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     // Izoard (the Hautes-Alpes, France): the north side of the col above Le Laus: an open forest of larch with Swiss stone pine on a grassy floor,
@@ -108,22 +88,6 @@
       sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, view: 1,   // (bkCap: the walls between the legs at most 4 m, a steep bank of rock and scrub below; view: the viewpoints' wall, cars, people)
       far: { lo: [0.4, 0.44, 0.31], hi: [0.64, 0.63, 0.6], dw: [0.26, 0.32, 0.2], snow: 9000, tree: [900, 350], fc: [0.19, 0.27, 0.15], rk: [800, 1500], dwb: [0, 150, 1300, 1000], wet: [0.09, 0.27, 0.36], hz: [0.3, 0.4] },
     },
-    // Hải Vân (the Trường Sơn's spur to the sea, Vietnam): the old road over the pass, the steep slopes under a dense, bright tropical forest of
-    // broadleaves (L.trop) right down to the sea, red-brown earth in the cuttings, grey granite in the crags; no snow, no sheep, no tunnel portal
-    // at the top (the tunnels run under the pass); white concrete walls and a steel rail on the drop
-    haivan: {
-      seed: 4200, board: 'ĐÈO HẢI VÂN', sub: 'THỪA THIÊN · ĐÀ NẴNG', banner: ['HẢI VÂN', 'ĐỈNH ĐÈO · 477 m'], trop: 1,
-      grass: [0.34, 0.5, 0.18], grassDry: [0.5, 0.52, 0.26], grassLush: [0.26, 0.48, 0.15], shrub: [0.14, 0.3, 0.1],
-      rock: [0.52, 0.46, 0.4], rockWarm: [0.6, 0.44, 0.32], lichen: [0.38, 0.36, 0.3], scree: [0.62, 0.48, 0.36],
-      sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.55, 0.52, 0.5], [0.6, 0.56, 0.52], [0.47, 0.45, 0.44], [0.62, 0.5, 0.4], [0.5, 0.47, 0.44], [0.56, 0.54, 0.5]],   // (granite, a little red with the laterite)
-      centre: [0.95, 0.74, 0.14], dash: [3, 9], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid through the hairpins)
-      chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.48, 0.4],
-      fans: [[0.84, 0.14, 0.14], [0.98, 0.84, 0.12], [0.95, 0.95, 0.95], [0.12, 0.3, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-      cars: [[0.9, 0.9, 0.88], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.78, 0.72, 0.6]],
-      roofs: [[0.62, 0.26, 0.16], [0.36, 0.38, 0.4], [0.7, 0.34, 0.2], [0.24, 0.3, 0.36]],
-      sheep: 0, portal: 0, far: { lo: [0.16, 0.3, 0.12], hi: [0.44, 0.42, 0.36], dw: [0.12, 0.24, 0.1], snow: 9000 },
-    },
     // Kanaba (the Kigezi highlands, Uganda): the Kisoro road over the Kanaba gap, the hills terraced to their tops: green fields of beans,
     // potatoes and sorghum in strips, the red soil between them, eucalyptus woods and bamboo in the gullies, little bare rock (weathered
     // volcanic ash and old schists, red-brown); no snow (the line far above the Virunga tops); tin roofs of the farms and the roadside
@@ -189,23 +153,6 @@
       hip: 1,   // (the houses under hipped roofs: every house OpenStreetMap gives a roof:shape in Koror has a hipped one, 8 of 8)
       sheep: 0, portal: 0, far: { lo: [0.13, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
-    // Irishtown (the Blue Mountains above Kingston, Jamaica): the B1 up the south slope, a dense wet montane forest of broadleaves (L.trop) in the
-    // gullies, the coffee on the terraced ridges at Craighton, red-brown weathered earth in the cuttings, grey shale and volcanic rock in the crags;
-    // no snow, no sheep, no tunnel portal; the houses of the hamlets with tin roofs, a steel rail on the drop; generic signs only (no name of a hotel,
-    // a guest house or a coffee estate)
-    irishtown: {
-      seed: 7610, board: 'IRISHTOWN', sub: 'SAINT ANDREW', banner: ['IRISHTOWN', 'BLUE MOUNTAINS'], trop: 1,
-      grass: [0.3, 0.5, 0.18], grassDry: [0.46, 0.5, 0.25], grassLush: [0.22, 0.46, 0.14], shrub: [0.13, 0.29, 0.1],
-      rock: [0.46, 0.43, 0.4], rockWarm: [0.56, 0.42, 0.32], lichen: [0.36, 0.37, 0.3], scree: [0.58, 0.47, 0.37],
-      sat: 0.56, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.46, 0.44, 0.42], [0.52, 0.48, 0.44], [0.4, 0.39, 0.38], [0.58, 0.46, 0.36], [0.44, 0.42, 0.4], [0.5, 0.47, 0.43]],   // (the grey shale and weathered volcanic rock of the range, reddened by the earth)
-      centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid through the hairpins)
-      chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.54, 0.45, 0.36],
-      fans: [[0.98, 0.84, 0.12], [0.2, 0.55, 0.32], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
-      cars: [[0.9, 0.9, 0.88], [0.55, 0.57, 0.6], [0.2, 0.36, 0.62], [0.68, 0.14, 0.12], [0.78, 0.72, 0.6], [0.3, 0.5, 0.36]],   // (no black or very dark cars)
-      roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.44, 0.3]],   // (corrugated iron: bare, red, blue, green)
-      sheep: 0, portal: 0, far: { lo: [0.13, 0.29, 0.12], hi: [0.28, 0.38, 0.24], dw: [0.1, 0.23, 0.1], snow: 9000 },
-    },
     // Vaoala (Samoa, Upolu): the wet rain forest of the island's central ridge, darker and lusher than the coast's, the gardens, the taro and
     // the banana round the villages, dark basalt in the cuttings under a red-brown soil; the houses' roofs of corrugated iron
     vaoala: {
@@ -252,7 +199,7 @@
   }
   let PLT = null;   // the measured hue's multiplier for what grows on the ground (World.rastje.tla); null: the game's own colours, to the number
 
-  let L = PL_LOOK.furka;   // (the look of the build under way)
+  let L = null;   // (the look of the build under way)
 
   // ?presek=a|b (realizem, presek ceste; preview only, off by default): the centre line follows OpenStreetMap where the look carries
   // L.osmBrezSred = { a: [[f0, f1], ...], b: [...] } (fractions of the way from the start to the finish line): no centre line on those parts
@@ -1691,7 +1638,9 @@
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
     const plo = !!L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
     const big = plo && !!L.plantBig;   // (L.plantBig, with plantLo: the grass and the boulders in bigger chunks too, fewer draws)
-    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : !big ? 96 : k === 0 ? 128 : k === 2 ? 192 : 96));
+    const enota = (k, g) => World.podrast ? World.podrast.enota(k, g) : g;   // (js/world-podrast.js: trava v šopih, cvetje v zvezdicah)
+    const pk = [0, 1, 2, 3].map(k => new IChunks(enota(k, plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k)), k === 0 ? wMat : pMat, k === 3 ? 64 : !big ? 96 : k === 0 ? 128 : k === 2 ? 192 : 96));
+    if (PLT && pk[0].sopB) pk[0].sopB = pk[0].sopB.map((c, i) => c * PLT[i]);   // (the clumps of js/world-podrast.js: the ground's hue too)
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {

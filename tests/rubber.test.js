@@ -80,7 +80,7 @@ const A = race({}, 560, 520, 0);
   const r = new C.Race(track('bathurst'), opts({ tyres: false, compounds: false }));
   const O = new C.Race(track('vrsic'), opts({ numAI: 0, playerGrid: 1, laps: 1 }));
   const tst = C.TRACKS.filter(d => d.pit && d.test).map(d => d.id), X = tst.filter(id => new C.Race(track(id), opts({ numAI: 0, playerGrid: 1, laps: 1 })).mb !== null);
-  check('none without tyres, on an open road or on a circuit kept for testing only', r.mb === null && O.mb === null && tst.length >= 3 && !X.length, X.join(', '));
+  check('none without tyres, on an open road or on a circuit kept for testing only', r.mb === null && O.mb === null && tst.length >= 2 && !X.length, X.join(', '));
 }
 
 console.log(`\n${n - bad}/${n} passed`);

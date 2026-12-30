@@ -63,6 +63,9 @@ export const NAV_MS = 180000;
 // PROGA: the short circuit the tests race on when the track itself does not matter, chosen in one place, tests/lib/proga.js. In the page
 // the same names work as on Node's side (page.evaluate(() => ... PROGA ...)): globals set before the game's scripts
 export const { PROGA, DRUGA, RAVNA, SKRITA, progaDef, progaIme, progaRec } = createRequire(import.meta.url)('../lib/proga.js');
+// a track's own number of laps (def.laps in js/tracks/<id>.js; the game's LAPS without it; an open road takes one whatever is set)
+// (no file: a stored track deleted from the game, 3)
+const ownLaps = (id) => { const f = path.join(ROOT, 'js/tracks', id + '.js'), m = fs.existsSync(f) && /\blaps: *(\d+)/.exec(fs.readFileSync(f, 'utf8')); return m ? +m[1] : 3; };
 const inPage = [([id, two, rec]) => { window.PROGA = id; window.DRUGA = two; window.progaRec = () => rec; }, [PROGA, DRUGA, progaRec()]];
 export async function launch(extraArgs = []) {
   if (!noted && (noted = true) && pwNote()) console.log('NOTE ' + pwNote());
@@ -75,14 +78,6 @@ export async function launch(extraArgs = []) {
 
 // open the game; settings: an object (merged over sound/commentary off and no qualifying: Start goes straight to the race), a raw JSON
 // string, or null (a fresh profile)
-// NEW VERSION · TEST 1 from the new menu's title (opts.menu): behind NEUPORABNO since 9. 11. 2026, the first bar of its sheet
-export async function tapNewVersion(page) {
-  const q = '#menu-host', nv = '.izb-nu [data-act="newver"]';
-  await page.evaluate((q) => document.querySelector(q).shadowRoot.querySelector('[data-act="nu"]').click(), q);
-  await page.waitForFunction(([q, nv]) => !!document.querySelector(q).shadowRoot.querySelector(nv), [q, nv], { timeout: 30000 });
-  await page.evaluate(([q, nv]) => document.querySelector(q).shadowRoot.querySelector(nv).click(), [q, nv]);
-}
-
 export async function openGame(browser, address, settings = {}, viewport = { width: 480, height: 270 }, opts = {}) {
   const ctx = await browser.newContext(Object.assign({ viewport, hasTouch: !!opts.touch }, opts.context));   // (opts.touch: a phone's touch screen, the pointer coarse as on a phone; opts.context: more of the context's options)
   const page = await ctx.newPage();
@@ -99,8 +94,8 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // the track PROGA, short and quick to load, where the game's own default is the first real track: a test that names no track races there (with the menu, opts.menu,
   // none is saved: the menu stands on a new player's track, js/game.js firstTrackId);
   // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): since 12. 11. 2026 the game's default
-  // is Realistično (crV 5), length normal: the laps the tests were written for (the default is Kratka), phys cs: Klasična (the game's default too), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: opts.menu ? undefined : PROGA, crV: 0, dmgDet: 0, length: 'normal', phys: 'cs' }, settings));
+  // is Realistično (crV 5), laps: the track's own number (the game's default is about half of it), phys cs: Klasična (the game's default too), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: opts.menu ? undefined : PROGA, crV: 0, dmgDet: 0, laps: ownLaps(settings && settings.track || PROGA), phys: 'cs' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
@@ -117,9 +112,6 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   if (opts.seed) await page.addInitScript((seed) => { let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }, opts.seed);
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
-  // (the missions on the tracks about to be deleted are not listed or started (js/missions.js, Core.IZBRIS); their own tests, opened with
-  // ?misija=, still drive them while the tracks are here; opts.misijeIgre: as in the game, missions.test.mjs)
-  if (!opts.misijeIgre) await page.addInitScript(() => { if (/[?&]misija=/.test(location.search)) document.addEventListener('DOMContentLoaded', () => { if (typeof Missions !== 'undefined') Missions.vse = true; }); });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
   const opening = watchOpening(page, errors);
   await opening.step('the page to load (goto)', () => page.goto(address, { timeout: NAV_MS }));   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
@@ -165,7 +157,7 @@ function watchOpening(page, errors) {
 }
 
 // start a race on a track through the menus (like a player would); resolves once the race runs on that track. mode: a way to drive
-// it, tapped on the card's switch (a track with def.modes: 'race', 'tt', 'traffic', 'police'), else the one the settings have
+// it, tapped on the card's switch (a track with def.modes: 'race', 'tt', 'traffic'), else the one the settings have
 // not started: the error says what the game was doing (the track of the race, the screen, the loading, the page's errors since the click)
 export async function startTrack(page, id, mode) {
   const er = [], on = (e) => er.push(String(e && e.message || e).slice(0, 200)); page.on('pageerror', on);

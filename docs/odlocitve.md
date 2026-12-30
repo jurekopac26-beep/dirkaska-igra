@@ -18,7 +18,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
   - Monte Carlo: zaradi pravno spornih imen ovinkov in stavb. **Od 28. 12. 2026 ni več testna** (odločitev uporabnika: »Monaco gre v igro«); v novi različici so samo zemljepisna imena.
   - Rio de Janeiro (resnično dirkališče): odločitev 5. 11. 2026 (ena proga na državo).
   - Mount Baldy, Beartooth, Big Sur, Monterey, Palomar Mountain in Uncompahgre: odločitev 5. 11. 2026 (proge iz ZDA razen Pikes Peaka med testne).
-  - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01.
+  - Vršič: odločitev 6. 11. 2026 (»Vršič, daj v test.«; iz Slovenije ostane Medvode); misija 01. Od 21. 12. 2026 ni več za izbris: ostane zamrznjena proga (O-21-2).
   - Longford, Mount Hotham, Newcastle in Townsville: odločitev 6. 11. 2026 (»Vse ostale daj v test«); misije 02, 19, 35 in 48.
   - Great Alpine Road: izbira uporabnika 9. 11. 2026 ob ~2.15 prek Mateja (iz Avstralije ostane Bathurst); misija 47.
   - Zürich (mestna proga): odločitev uporabnika 7. 11. 2026: »Proga je dobra ampak zgradbe in ceste niso take kot v zurichu. Prestavi progo v test«. **14. 12. 2026 odmrznjena** z novo traso po uporabnikovi risbi (`docs/proge/zurich.md`, PR #1989); vpis v `tests/golden/testne-proge.json` pride z goldnom (uporabnik 22. 12. 2026: »Vpis prek golden.yml«; vhoda `odmrzni` in `razlog`).
@@ -484,14 +484,20 @@ O-8-1 in O-8-2 sta prenesena iz #1628 (odločitev uporabnika 22. 12. 2026 ob 0.3
 - **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
 - **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
 
+## Odločitve 21. 12. 2026 (stran Odločitve; izbris zamrznjenih prog, PR #1756)
+
+- **O-21-1** Izbris zamrznjenih prog (`izbris_obseg_2112`, odgovor A): Zürich ostane, avti ostanejo, kot so.
+- **O-21-2** »Vrsic naj ostane zamrznena proga« (`vrsic_osvezitev_2112`): Vršič ni več »Za izbris«; ostane v igri zamrznjen (`test: true`), brez sprememb, z misijo 01. PR #1754 (osvežitev Vršiča) počaka.
+- **O-21-3** Finska: ena proga (`finska_ena_proga_2112`, odgovor A, 22. 12. ob 0.04): ostane Koli, Harju v izbris v istem PR; misija 10 (Harju) čaka 2.0. Nadomešča »Harju ostane v igri, dokler Koli ni na `main`«.
+- **London ostane** (odločitev uporabnika, 22. 12., po seznamu izbrisa v PR #1756): ostane v igri zamrznjen (`pending: true`), brez sprememb, enak kot na `main`.
+- **Osem prog ostane, Giza gre v izbris** (odločitev uporabnika, 22. 12. ob 21.10): v igri ostanejo zamrznjene Dadès, Džebel Hafit, Kudowa-Zdrój, Sogeri, Monako, Rio de Janeiro, Suzuka in Ouninpohja, brez sprememb, enake kot na `main`; izbriše se tudi Giza (nadomešča O-28-33 zanjo).
+- Po teh odločitvah PR #1756 izbriše 36 prog (seznam v `docs/igra.md` na vrhu), v igri jih ostane 80; zamrznjene ostanejo Jezero, Toskana, Vršič, Zürich, London in zgornjih osem.
+
 ## Odločitve 19. 12. 2026 (uporabnik, 14.06; nadomeščajo starejše)
-
 Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z odločitvami 22. 12., zato ju tu ni.
-
 - **O-19-1** Združevanje: v paket gredo najprej PR, ki ne spreminjajo istih datotek; prekrivajoči gredo v naslednje okno. Spor samo v ustvarjenih datotekah se reši z vnovičnim ustvarjanjem (`tools/spoji-main.mjs`, `tools/stamp.js`), ne z ročnim spajanjem. Preklican pregled se enkrat znova zažene.
 - **O-19-2** Golden posnetki se ne nosijo v PR. Združevanje jih osveži enkrat po paketu (`golden.yml`). Nadomešča O-12-7 (sveženj čez dan pred oknom).
 - **O-19-4** Majhni PR: ena proga ali ena sprememba na PR; README »Zasluge« in golden ne v istem PR s kodo; veje nad 3 dni se razdelijo (O-1-32).
-
 ## Odločitve 21. 12. 2026 o progah Lusail in Pembrey (po odločitvi uporabnika)
 
 - **Lusail, širina steze:** izbrano »B · po OSM«: 11,4 m namesto 12 m (mediana tlakovane površine v OSM). Vožnja se zato malo spremeni (PR #1809, delo je v #2056).
@@ -736,3 +742,22 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 
 - **O-29-1 (809 A):** zemlja, ki jo avto odnese na cesto, ima barvo tal, po katerih je vozil (trava zelena, pesek rjav), in zbledi v približno 30 m.
 - **O-29-2 (810 A):** v fiziki **Nova** se oprijem po vožnji po zemlji vrne po 30 m ceste (prej 150 m). To je potrjena izjema od pravila »fizika vožnje se ne spreminja«; Klasična ostane enaka.
+
+## Odločitev 30. 12. 2026, izbris gumba NEUPORABNO
+
+- Uporabnik, dobesedno: »sedaj pocasi pripravljamo igro za objavo, in brisemo nepotrebne stvari, zbrisi prosim gumb neuporabno in vse kar je v njem«. Zbrisani so gumb in njegov list, NEW VERSION · TEST 1, posebne misije, meni načinov pod SINGLE RACE in Drag race. Pregon in izločanje ostaneta v spletni sobi. Rekordi misij ostanejo v shrambi igralcev. Zbrisanih je tudi 36 prog iz `Core.IZBRIS` (seznam na vrhu `docs/igra.md`), z njimi seznam sam; v igri jih je 81 (78 na izbiro v meniju). Jezero in Toskana ostaneta samo za teste in povezavo `?proga=`. Shranjena izbrisana proga se zamenja s prvo pravo progo, stari rekordi ostanejo v shrambi.
+
+## Odločitve 30. 12. 2026, vrstica izbire proge
+
+- Uporabnik, dobesedno: »prav tako zbrisi police chase in endless trafic, naj bo samo se opcija clasic race in street race, gumb spremeni tako da se bo videlo katere dve moznosti sta kot preklopni gumb. ce je dirkalisce naj bo vidno da nemores zbrati street race, ce pa je proga ki ni dirkalisce pa naj bo na voljo oboje«. Imeni sta *Closed race* in *Open roads*. Rekordi pobegov in neskončne vožnje ostanejo v shrambi igralcev.
+- *Open roads* je na voljo tudi na sklenjenih progah po navadnih cestah: Zürich, London, Monako, Hakone, Hiva Oa in Envalira.
+- Uporabnik, dobesedno: »zbrisi build 65% in naj bo namesto tega izbira stevilo krogov«: 1, 2, 3, 5 ali 10. *Race length* v nastavitvah (z vzdržljivostno dirko) je izbrisan.
+- Videz vrstice potrjen: način v slogu težavnosti z dvema črticama in ključavnico na dirkališčih, krogi levo od tekmecev, okna ocene ni.
+
+## Odločitve 30. 12. 2026, širina, črte, odmrznjene proge, preleti in garaža (po odločitvi uporabnika)
+
+- **Črte:** »Dodaj tudi crte, vse ceste naj imajo crte«: velja za vse asfaltne ceste. Brez sredinske črte ostanejo Izoard, Kotor ter odseka na Šipki in Sa Calobri, ker je tudi v resnici ni (kartica 870, B), in enosmerni Seul. Brez črt ostanejo makadam, kamnit tlak in sneg na Koli.
+- **Ghoufi:** cesta široka 11 m, z robnima in sredinsko črto (kartica 869, A).
+- **Odmrznjene so** suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja in vrsic: smejo se urejati (črte, videz; Kudowa in Sogeri na 9 m). Jezero in Toskana ostaneta zamrznjeni.
+- **Preleti kamere 2:** vsi z iste višine in po celi progi; na novo ujarras, eljem, aguascalientes, mapileng, savusavu, isalo, sosnova, monaco, suzuka, ouninpohja in vrsic.
+- **Garaža:** kamera se nikoli ne premakne zaradi klika ali barvanja, samo ko jo zavrti uporabnik. Ena razdalja velja za avte, druga za tovornjake (kartica 871, A).

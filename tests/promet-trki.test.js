@@ -129,7 +129,7 @@ for (const real of [0, 1]) {
 
 // the vans, the buses and the trucks (no models of their own: the core's PM.GEN): head-on at 100 km/h closing each loses its lamps and what
 // its shell's face has (the bumper, the bonnet or the grille), the pieces on the road; the heavier it is, the harder that takes; from
-// behind its tail's; none of the race's or the traffic's numbers drawn; back on the road whole again (the endless drive's too)
+// behind its tail's; none of the race's or the traffic's numbers drawn; back on the road whole again
 {
   const r = race(TRACK), tf = r.tf, v = tf.veh.find(o => o.kind === 2 && !o.off) || tf.veh.find(o => o.kind === 1), G = C.PM.GEN;
   const twin = race(TRACK), D0 = r.debris.length;
@@ -150,8 +150,8 @@ for (const real of [0, 1]) {
   first.sort((a, b) => a[0] - b[0]);
   check('the heavier, the faster it takes for the front bumper', first.every((e, i) => !i || e[1] > first[i - 1][1]), first.map(e => `${e[2]} ${e[1]} km/h`).join(', '));
   check('none of the traffic\'s numbers drawn', tf.R() === twin.tf.R() && D0 === 0);
-  hit(1, 100 * KMH, 1); const had = !!v.car && tf.pmCars.includes(v); tf._winPlace(v, v.s, 0);
-  check('placed on the road again (the endless drive): whole, its Car given up', had && !v.car && !tf.pmCars.includes(v) && !v.dmg && !v.wreck);
+  hit(1, 100 * KMH, 1); const had = !!v.car && tf.pmCars.includes(v); tf._whole(v);
+  check('placed on the road again: whole, its Car given up', had && !v.car && !tf.pmCars.includes(v) && !v.dmg && !v.wreck);
 }
 
 // one too heavy to be knocked off its lane (the semi, 32 t) that lost a part: its driver brakes to a stop, stands a while and drives on; one

@@ -153,16 +153,16 @@
  },
  "world": {
   "kildare": {
-   "meshes": 223,
-   "verts": 349791,
+   "meshes": 224,
+   "verts": 342276,
    "instances": 43754,
    "props": 65,
    "crowd": 19,
-   "world": "5310532",
+   "world": "d9b4dfc3",
    "propsHash": "815988ec",
    "floor": "53f545ff/2296",
    "groups": {
-    "-:MeshLambertMaterial": "54fc8626",
+    "-:MeshLambertMaterial": "6c1c0c0e",
     "-:MeshPhongMaterial": "7d49099",
     "kildare shingle:MeshLambertMaterial": "19093f3e",
     "kildare grandstand crowd:MeshLambertMaterial": "f528f891",
@@ -170,7 +170,6 @@
     "kdHise:MeshLambertMaterial": "4b6a0737",
     "osmWays:MeshLambertMaterial": "ea4249cc",
     "kdObcestje:MeshLambertMaterial": "2bcc7a8a",
-    "rob:MeshLambertMaterial": "490ff107",
     "crowd:MeshLambertMaterial": "63a11ced",
     "flags:MeshLambertMaterial": "75895f3c",
     "ao:MeshBasicMaterial": "d4797bcb",
@@ -181,6 +180,8 @@
     "people:MeshLambertMaterial": "ccf0886d",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "ee9742e7",
+    "vrsta-smreka:MeshLambertMaterial": "c42c0f63",
+    "podrast-tla:MeshLambertMaterial": "28c4a3ea",
     "zaslon-okvir:MeshLambertMaterial": "1f2612ff",
     "zaslon-slika:MeshBasicMaterial": "3cce01f3"
    }

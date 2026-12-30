@@ -27,7 +27,7 @@ try {
   // another race each run: on a slow machine the car left the lane 0.6 s after the line or never came in at all, CI run 44128443086,
   // docs/nestabilni-testi.md. HAPTICS_SEME: another race, to try the test on)
   const seme = +process.env.HAPTICS_SEME || 7;
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=1&seme=' + seme, { quality: 'normal', shadows: 0, camera: 'chase', vibrate: 1, length: 'long' }, { width: 640, height: 360 }, { init, seed: seme });
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=1&seme=' + seme, { quality: 'normal', shadows: 0, camera: 'chase', vibrate: 1, laps: 4 }, { width: 640, height: 360 }, { init, seed: seme });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
   const mig = await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('tdgp-settings')); return { S: window.__game.S.vibrate, lv: Input.haptics.level, stored: [o.vibrate, o.vibV], sel: (document.querySelector('[data-set="vibrate"] .sel') || {}).textContent }; });
   T.check('Vibracija as an older build saved it, Vklop (1): Vse now (2, stored so, the button selected), all the patterns', mig.S === 2 && mig.lv === 2 && mig.stored.join() === '2,2' && mig.sel === 'Vse', JSON.stringify(mig));
