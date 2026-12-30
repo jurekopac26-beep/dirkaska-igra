@@ -277,6 +277,15 @@ const Sfx = (function () {
     for (const f of [f0, f0 * 1.25]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(lp); o.start(now); o.stop(now + dur + 0.08); }
     lp.connect(g); if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan || 0, -1, 1); g.connect(pn); pn.connect(bus); } else g.connect(bus);
   }
+  // a tram's bell (js/tramvaj.js), two strokes: a few partials of a struck gong, each dying away on its own
+  function tramBell(vol, pan) {
+    if (!ctx || ctx.state !== 'running' || !running || !Number.isFinite(vol)) return;
+    const now = ctx.currentTime, out = ctx.createGain(); out.gain.value = 0.11 * vol;
+    for (const t of [now, now + 0.24]) for (const [m, a, d] of [[1, 1, 0.9], [2.02, 0.55, 0.6], [2.74, 0.4, 0.4], [4.1, 0.22, 0.22]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 690 * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); }
+    if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = clamp(pan || 0, -1, 1); out.connect(pn); pn.connect(bus); } else out.connect(bus);
+  }
   // the endless drive: a vehicle of the traffic going by (vol 0..1 by the room left and the speed between the two; x, z where it is; big: a
   // bus or a lorry, lower; rel m/s the speed between them: a quicker one shorter and its fall steeper): the rush of its air, a band of noise
   // swept down (its Doppler shift), and its engine's low drone falling with it, on its side of the camera
@@ -2015,7 +2024,7 @@ const Sfx = (function () {
   const health = () => ({ on: enabled, state: ctx ? ctx.state : 'none', master: master ? +master.gain.value.toFixed(3) : 0, bus: bus ? +bus.gain.value.toFixed(3) : 0, peak: +W.peak.toFixed(4), rebuilt: W.n, why: W.why,
     hz: ctx ? ctx.sampleRate : 0, time: ctx ? +ctx.currentTime.toFixed(1) : 0, rate: +W.rate.toFixed(2), top: +W.top.toFixed(4), out: W.out, err: W.err });   // (rate: how fast its clock went in the race, 1 as it should; top: the loudest heard; out: the gains on the way out during the race)
   const api = { health, resume, prepare, warm, setEnabled, setRunning, setDuck, suspend, audio: () => ctx, update,   // (audio: the context, for the co-driver's recorded voice, Comm)
-    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
+    crash, beep, click, radio, shiftPop, shift, engines, thunder, get thunders() { return thunders; }, knock, wrench, silence, levels, siren, carHorn, tramBell, passBy, bonus, thud, pop, radioOpen, radioClose, radioBed, probe, KINDS: Object.keys(KITS), get ready() { return !!ctx && ctx.state === 'running'; } };
   window.Sfx = api;
   return api;
 })();

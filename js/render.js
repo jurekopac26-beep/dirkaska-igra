@@ -8144,7 +8144,8 @@ const Render = (function () {
     return out;
   }
   function setupRoad(race) {
-    if (road) { scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+    const trm = !!(race && race.tf && race.tf.trams && world && world.tramShow); if (world && world.tramShow) world.tramShow(trm);
+    if (road) { if (road.trams) road.trams.dispose(); scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
       if (road.heli) road.heli.heli.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
       for (const o of road.extra) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
       road = null; }
@@ -8215,6 +8216,7 @@ const Render = (function () {
     const bits = ownRnd(() => ({ L: [], m: [mk(rdBitGeo(), RD_BIT_N, matP, true), mk(rdBitWheelGeo(), RD_BIT_N, matP, true)] })); for (const im of bits.m) im.visible = false;   // (the pieces of the vehicles drawn on their shells: rdBits)
     scene.add(grp);
     road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, VH, KT, PM, pmFar, bits, pmV: new Map(), pmW: new Set(), tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), hit: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
+    if (trm) { road.trams = Tramvaj.view(THREE, race, world); grp.add(road.trams.grp); }
     rdWarm();
   }
   function rdPoolTex() {   // the searchlight's pool of light: a soft disc
@@ -8340,8 +8342,9 @@ const Render = (function () {
       return _rdSh.x > sc.left - m && _rdSh.x < sc.right + m && _rdSh.y > sc.bottom - m && _rdSh.y < sc.top + m ? im : TW.get(im); };
     const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc);   // (a traffic-only vehicle: near its shell, far the shared box at its size)
       _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
+    if (Q.trams) Q.trams.update({ cx, cz, night: winU.value, wet: wetW, glows, rl, time });   // (the trams on their rails and their gates)
     for (const v of tf.veh) {
-      if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
+      if (v.off || v.hid || v.tram) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
       if (v.ud && rdGone(v.ud)) rdGlassOut(T, v, Q.VH.get(v.p === 5 ? V.truck : v.p === 6 ? V.box : V.bus));
       const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdKt(u, KT.length), pq = v.pm && Q.PM.get(v.pm), kt = K === 0 && !pq ? KT[ci] : null;   // (fr: far away, the endless drive's stand-in; kt: a car's kit type)
       if (pq && v.car && Q.pmV.has(v.car)) { nv++; continue; }   // (hit, among the nearest: its full view, rdPmViews; the others crushed on their shells)
