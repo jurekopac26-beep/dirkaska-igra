@@ -751,7 +751,7 @@
   function hush() { SPK.held = true; if (!SPK.u) return; SPK.u = null; SPK.cut++; const sy = synthOf(); if (sy) { try { sy.cancel(); } catch (_) { } } }
   const pick = (L) => { let t = L[A.R() * L.length | 0]; if (t === SPK.last) t = L[(L.indexOf(t) + 1) % L.length]; return t; };
   function speechTick(race, player, lv, kmh, dt) {
-    if (!A.Z.pa || typeof Comm === 'undefined' || !Comm.state || !synthOf() || Comm.radioMode) return;
+    if (!A.Z.pa || typeof Comm === 'undefined' || !Comm.state || !synthOf()) return;
     const now = wall();
     if (SPK.race !== race) { SPK.race = race; SPK.fin = false; SPK.tPA = SPK.tSh = now - 20; }   // (a new race: not at once)
     const cs = Comm.state();

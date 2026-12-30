@@ -46,8 +46,8 @@ const diff = (c) => {
   if (add.length || gone.length) return [add.length ? 'added: ' + add.join(' ') : '', gone.length ? 'gone: ' + gone.join(' ') : ''].filter(Boolean).join('; ');
   return 'another order, from ' + k.find((x, i) => x !== NEW[i]) + ' (a key deleted and set again?)';
 };
-// every car of a race: the field, the safety car, the police
-const all = (r) => r.cars.concat(r.fl && r.fl.sc && r.fl.sc.car ? [r.fl.sc.car] : [], r.pol && r.pol.cars ? r.pol.cars : []);
+// every car of a race: the field, the safety car
+const all = (r) => r.cars.concat(r.fl && r.fl.sc && r.fl.sc.car ? [r.fl.sc.car] : []);
 // a race driven for `secs` (the player's car by the rivals' driving), its cars looked at on the grid, every second and at the end
 function run(name, r, secs, at) {
   const P = r.player, orig = Math.random, bads = new Map(); let most = 0;
@@ -127,9 +127,8 @@ run('the crowd (Spa, 100 rivals, the flying start; the safety car out after 8 s)
 run('a race from the grid (the Red Bull Ring, 21 rivals: tyres, fuel, strategies, rain)', race('rbring', { numAI: 21, playerGrid: 11, seed: 2, tyres: true, fuel: true, strat: true, rain: 1 }), 25);
 // 4. the other physics
 run('the other physics (Spa, 5 rivals)', race('spa', { numAI: 5, playerGrid: 3, seed: 4, phys: 'nova', tyres: true }), 10);
-// 5. the open road: the duel in traffic, the run from the police
+// 5. the open road: the duel in traffic
 run('the duel in traffic (Caracoles)', race('caracoles', { numAI: 1, playerGrid: 2, laps: 1, seed: 3, traffic: true }), 15);
-run('the run from the police (Caracoles)', race('caracoles', { numAI: 0, playerGrid: 1, laps: 1, seed: 11, police: true }), 25);
 // 6. alone, as in a time trial
 run('a time trial (Pikes Peak)', race('pikes', { numAI: 0, playerGrid: 1, laps: 1, seed: 3, timeTrial: true }), 10);
 

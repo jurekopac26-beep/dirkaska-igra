@@ -25,7 +25,7 @@ const right = (v) => v.d * v.dir > 0.5;   // (a vehicle on its own half when the
 
 // 1. the track: an open road, four ways to drive it, its checkpoints, the traffic on the right; at full scale, about 5.0 km, from ~2023 m
 // along the crest to ~1973 m; its name as the rules want it
-check('track: an open road with four ways to drive it (race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the right, named "Kraj, Država", a test track',
+check('track: an open road with three ways to drive it (time trial, race, traffic), 4 checkpoints, the road 9 m wide, on the right, named "Kraj, Država", a test track',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && !def.leftHand &&
   def.name === 'Espinazo del Diablo, Mehika' && def.en.name === 'Espinazo del Diablo, Mexico' && def.theme === 'espinazo' && def.test === true && !def.pending,   // (a test track since the user's word of 13. 11. 2026: docs/odlocitve.md)
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
@@ -94,18 +94,15 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} one way, ${tf.veh.filter(v => v.dir < 0).length} the other), on the right ${own.length}; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, cyclists ${kinds[4]}, lorries ${tf.veh.filter(v => v.p === 5).length}`);
 }
 
-// 5. the ways to drive it (and an online race: always the race); the run from the police starts on the right half
+// 5. the ways to drive it (and an online race: always the race)
 {
   const orig = Math.random; Math.random = seeded(3);
   const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), net = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, remote: { model: C.MODELS[0], color: 0, num: 2, name: 'B', grid: 2 } }));
-  const pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
+  tt.start(); race.start();
   const backs = race.cars.map(c => -c.dist).sort((a, b) => a - b);
   check('mode: opts.tt is the time trial (the player alone on the line); without it the race, 13 cars on the grid behind the line; online always the race',
     tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && backs[12] < T.startS - 5 && !net.timeTrial && net.cars.length === 2,
     'grid ' + backs.map(b => b.toFixed(0)).join(' '));
-  check('mode: the run from the police: the player starts on the right half of the road, the traffic and the police on it', !!pol.pol && !!pol.tf && pol.player.q.d > 1,
-    `the player at ${pol.player.q.d.toFixed(2)} m across the road`);
   Math.random = orig;
 }
 

@@ -1,5 +1,5 @@
 // The new menu's test, part 2 of 3 (the overview: menu.test.mjs; what the parts share: menu-lib.mjs): sections 4c (the quick list),
-// 4d (the Earth), 4e (a weak phone), 4f (the road sign and the yard's car), 4g (the weather), 5 (a time trial),
+// 4d (the Earth), 4e (a weak phone), 4f (the road sign and the yard's car), 4g (the weather), 5 (a rally stage: Tapini, Pikes Peak),
 // 5a (Race! straight to the race, qualifying in Race options), 5a2 (the row's mode and difficulty) and 5b (the gamepad).
 //   node tests/browser/menu-2.test.mjs
 import { openGame } from './lib.mjs';
@@ -507,31 +507,31 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
-  // 5. a time trial on a rally stage (Tapini), and Pikes Peak's
+  // 5. a rally stage with a time trial of its own (Tapini, Pikes Peak): Closed race on the row, not the time trial (the user, 30. 12. 2026)
   {
     const { ctx, page, errors } = await open();
     await ready(page);
     await click(page, 'single');
     const n0 = await page.evaluate(() => Menu.debug().list.length);
     for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Tapini') break; await click(page, 'track:1'); }
-    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Tapini's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
-    T.check('Time trial: Tapini, its Gold time first in the row (no opponents)', info.name === 'Tapini' && info.gold && !info.opp, JSON.stringify(info));
+    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, md: tr.querySelector(".md").textContent, gold: !!tr.querySelector(".gt"), opp: !!tr.querySelector(".opp") };');
+    T.check('Tapini on the row: Closed race with its opponents, no Gold time', info.name === 'Tapini' && info.md === 'Closedrace' && !info.gold && info.opp, JSON.stringify(info));
     await click(page, 'race-single');
     await raceOn(page, 'tapini').catch(() => null);
-    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, tt: __game.race && !!__game.race.timeTrial }));
-    T.check('Race! in Time trial: Tapini as a time trial', r.id === 'tapini' && r.tt, JSON.stringify(r));
+    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, tt: __game.race && !!__game.race.timeTrial, cars: __game.race && __game.race.cars.length }));
+    T.check('Race! on Tapini: a race with rivals, not a time trial', r.id === 'tapini' && !r.tt && r.cars > 1, JSON.stringify(r));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
-    T.check('no page errors in the time trial', !real(errors).length, real(errors).join(' | '));
+    T.check('no page errors on Tapini', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
-  {   // (Pikes Peak's time trial, which had the helicopter's flight and its own flyover: Race! straight to the race)
+  {   // (Pikes Peak, the time trial kept from before (S.mode tt): Race! straight to its race)
     const { ctx, page, errors } = await open({ track: 'pikes', mode: 'tt' });
     await ready(page);
     await click(page, 'single');
     await click(page, 'race-single');
     await raceOn(page, 'pikes').catch(() => null);
     const a = await page.evaluate(() => ({ race: __game.race && __game.race.track.def.id, tt: !!(__game.race && __game.race.timeTrial), phase: __game.phase, menu: getComputedStyle(document.getElementById('s-menu')).display, cam: Render.cam.shot || null }));
-    T.check('Race! on Pikes Peak: no flight, no question, the race at once', a.race === 'pikes' && a.tt && /^(lights|racing)$/.test(a.phase) && a.menu === 'none' && !a.cam, JSON.stringify(a));
+    T.check('Race! on Pikes Peak: no flight, no question, the race at once', a.race === 'pikes' && !a.tt && /^(lights|racing)$/.test(a.phase) && a.menu === 'none' && !a.cam, JSON.stringify(a));
     T.check('no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
@@ -584,13 +584,11 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
 
 
-  // 5a2. the row's mode and difficulty (the user, 16. 11. 2026): a tap the next one, no window (Chapman's Peak: Classic race, Street race,
-  //      Police chase, Endless traffic (its road too: Core.EN.tracks), round again; Kotor: Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
-  //      Medium, Hard, Super hard, round again. Police chase: the side in Race options (Your side: Getaway, Police), only there; the police
-  //      chosen, Race! the pursuit (the player's patrol car, js/zabava/lov.js); left as it is, Race! or the pad's Start the getaway's race
+  // 5a2. the row's mode and difficulty: a tap the next one, no window. The mode (the user, 30. 12. 2026) a switch between two: Closed race and
+  //      Open roads (Chapman's Peak, Kotor); Spa, a race circuit: Closed race alone, a lock in the second's place, a tap says why. The
+  //      difficulty: Easy, Medium, Hard, Super hard, round again
   {
     const row = (page) => ev(page, 'const q = (s) => root.querySelector(".trow " + s); return { md: q(".md").textContent, dif: q(".dif").textContent, sheet: !!root.querySelector(".sheet"), mode: Menu.debug().mode, at: Menu.debug().list[Menu.debug().trackIdx], diff: __game.S.difficulty, popup: [...root.querySelectorAll(".trow :is(.md, .dif) button")].some(b => b.hasAttribute("aria-haspopup")) };');
-    const side = (page) => ev(page, 'return [...root.querySelectorAll(\'.sheet [data-act^="opt:side:"]\')].map(b => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join(" ");');
     const { ctx, page, errors } = await open({ track: 'chapman', mode: 'race', difficulty: 1 }, { width: 360, height: 640 });
     await ready(page);
     await click(page, 'single');
@@ -598,63 +596,41 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const cells = () => ev(page, 'return [...root.querySelectorAll(".trow > div")].map(e => { const r = e.getBoundingClientRect(); return e.className.split(" ")[0] + ":" + r.left.toFixed(1) + "/" + r.width.toFixed(1); }).join(" ");');
     const seen = [await row(page)], at = [await cells()];
     for (let k = 0; k < 4; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
-    T.check('the row\'s mode, a tap: no cell of the row moves (the last cell, the opponents or the police, as wide in every mode)',
-      at.every(x => x.replace(/ (opp|pol|gt|clk):/, ' last:') === at[0].replace(/ (opp|pol|gt|clk):/, ' last:')), JSON.stringify(at));
-    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Endless traffic, Classic race again)',
-      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Endlesstraffic","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","endless","race"]' &&
+    T.check('the row\'s mode, a tap: no cell of the row moves ',
+      at.every(x => x === at[0]), JSON.stringify(at));
+    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Closed race, Open roads, round again)',
+      JSON.stringify(seen.map(r => r.md)) === '["Closedrace","Openroads","Closedrace","Openroads","Closedrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","race","duel","race"]' &&
       seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
     const ds = [];
     for (let k = 0; k < 4; k++) { await click(page, 'diff-next'); ds.push(await row(page)); }
     T.check('the row\'s difficulty, a tap: the next one, no window (Medium, Hard, Super hard, Easy, Medium), the game\'s setting with it',
       JSON.stringify(ds.map(r => r.dif)) === '["Hard","Superhard","Easy","Medium"]' && JSON.stringify(ds.map(r => r.diff)) === '[2,3,0,1]' && ds.every(r => !r.sheet), JSON.stringify(ds));
-    await click(page, 'more-options'); const none = await side(page); await done(page); await page.waitForTimeout(200);
-    await click(page, 'rmode-next'); await click(page, 'rmode-next');
-    await click(page, 'more-options'); const s0 = await side(page);
-    await click(page, 'opt:side:cop'); const s1 = await side(page); await done(page); await page.waitForTimeout(300);
-    await click(page, 'more-options'); const s2 = await side(page); await done(page); await page.waitForTimeout(300);
-    T.check('Police chase, Race options: Your side, Getaway at first, Police chosen and remembered; in Classic race no such row',
-      none === '' && s0 === 'Getaway* Police' && s1 === 'Getaway Police*' && s2 === s1, JSON.stringify({ none, s0, s1, s2 }));
-    await click(page, 'race-single');
-    await raceOn(page, 'chapman').catch(() => null);
-    await page.waitForTimeout(500);
-    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode, zb: __game.race && __game.race.zbMode, police: !!(__game.race && __game.race.opts && __game.race.opts.police) }));
-    T.check('Police, Race!: the pursuit on Chapman\'s Peak (the game\'s lov: the player\'s patrol car chases the getaway car)', r.id === 'chapman' && r.mode === 'lov' && r.zb === 'lov', JSON.stringify(r));
-    T.check('no page errors in the row and the pursuit', !real(errors).length, real(errors).join(' | '));
+    T.check('no page errors in the row', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
-  {   // (Spa, a circuit: Classic race alone, the tap leaves it; 640 x 360)
+  {   // (Spa, a circuit: Closed race alone, the lock, the tap leaves it and says why; 640 x 360)
     const { ctx, page, errors } = await open({ track: 'spa', mode: 'race' }, { width: 640, height: 360 });
     await ready(page);
     await click(page, 'single');
-    const m0 = await ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx]];');
-    await click(page, 'rmode-next');
+    const m0 = await ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx], root.querySelector(".trow .md button").getAttribute("aria-disabled"), root.querySelectorAll(".trow .md .dsh svg").length];');
+    await ev(page, 'root.querySelector(\'.trow .md button\').click();');
+    const say = await page.evaluate(() => document.getElementById('toast').textContent);
     const m1 = await ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, !!root.querySelector(".sheet")];');
-    T.check('Spa (a circuit, Classic race alone): a tap on the mode leaves it, no window', m0[2] === 'spa' && m0[0] === 'Classicrace' && m1[0] === 'Classicrace' && m1[1] === 'race' && !m1[2], JSON.stringify({ m0, m1 }));
+    T.check('Spa (a circuit, Closed race alone): the lock, aria-disabled; a tap on the mode leaves it and says why, no window', m0[2] === 'spa' && m0[0] === 'Closedrace' && m0[3] === 'true' && m0[4] === 1 && /no traffic/.test(say) && m1[0] === 'Closedrace' && m1[1] === 'race' && !m1[2], JSON.stringify({ m0, m1, say }));
     await ctx.close();
     T.check('no page errors on Spa\'s row', !real(errors).length, real(errors).join(' | '));
   }
-  {   // (Kotor, a road without Endless traffic: the tap after Police chase skips it, Classic race again)
+  {   // (Kotor, a road: Closed race, Open roads, round again)
     const { ctx, page, errors } = await open({ track: 'kotor', mode: 'race' }, { width: 360, height: 640 });
     await ready(page);
     await click(page, 'single');
     const md = () => ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx], !!root.querySelector(".sheet")];');
     const seen = [await md()];
-    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await md()); }
-    T.check('Kotor (a road without Endless traffic): Classic race, Street race, Police chase, Classic race again; Endless traffic, which it has not, skipped, no window',
-      JSON.stringify(seen.map(r => r[0])) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r[1])) === '["race","duel","chase","race"]' && seen.every(r => r[2] === 'kotor' && !r[3]), JSON.stringify(seen));
+    for (let k = 0; k < 2; k++) { await click(page, 'rmode-next'); seen.push(await md()); }
+    T.check('Kotor: Closed race, Open roads, Closed race again, no window',
+      JSON.stringify(seen.map(r => r[0])) === '["Closedrace","Openroads","Closedrace"]' && JSON.stringify(seen.map(r => r[1])) === '["race","duel","race"]' && seen.every(r => r[2] === 'kotor' && !r[3]), JSON.stringify(seen));
     await ctx.close();
     T.check('no page errors on Kotor\'s row', !real(errors).length, real(errors).join(' | '));
-  }
-  {
-    const { ctx, page, errors } = await open({ track: 'chapman', mode: 'police' }, { width: 640, height: 360 });
-    await ready(page);
-    await toMode(page, 'chase');
-    const ps = await page.evaluate(() => Menu.padKey('start'));
-    await raceOn(page, 'chapman').catch(() => null);
-    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode }));
-    T.check('Police chase, the pad\'s Start with nothing chosen: straight to the getaway\'s race', ps && r.id === 'chapman' && r.mode === 'police', JSON.stringify({ ps, r }));
-    T.check('no page errors in the getaway\'s race', !real(errors).length, real(errors).join(' | '));
-    await ctx.close();
   }
 
 

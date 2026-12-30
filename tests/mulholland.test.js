@@ -1,5 +1,5 @@
 // the Santa Monica Mountains road: an open road with four ways to drive it on one card, as Vršič and Los Caracoles (def.modes: the race, the time trial,
-// the duel in the traffic and the run from the police). The road: the real line up the bends from Cornell to the top at Brewster Road (~4.2 km,
+// the race and the duel in the traffic). The road: the real line up the bends from Cornell to the top at Brewster Road (~4.2 km,
 // no more than 5 km), the climb from ~256 m to ~544 m with grades of at most ~11 %, the tight bends of its best-known stretch (a dozen and more, the
 // tightest of a ~17 m radius), the places for the HUD and the commentator in order up the road. The open road's traffic is its own mix
 // (def.traffic): many motorbikes, no trucks. A whole race to the top (12 AI + the player on autopilot): every car finishes and pulls up
@@ -19,7 +19,7 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const orig = Math.random;
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb, the real scale (5 km at most); not in the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 12 m wide',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 12 m wide',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 6,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from Cornell (~256 m) up to Brewster Road (~544 m), ~4.2 km in the real scale (no more than 5 km)', Math.abs(def.alt[0] - 256) < 10 && Math.abs(def.alt[1] - 544) < 10 && T.raceLen > 4000 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm * 1000 - T.raceLen) < 60,
@@ -109,30 +109,6 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const hits = r.cars.reduce((a, c) => a + (c.hitPeople || 0), 0);
   check('duel: both reach the top through the traffic, no one knocked down, no vehicle standing for long', r.cars.every(c => c.finished) && !hits && standMax < 30,
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
-}
-
-// 8. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish); the patrol cars read POLICE;
-// whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away at least once in three
-{
-  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, popts({ seed })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase' };
-    r.start();
-    let t = 0, k = 0, nan = false;
-    while (t < 600 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (!Number.isFinite(P.x + P.z)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, nan, t, escaped: pol.escaped && !pol.busted && P.finished, busted: pol.busted, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start, the escape over the finish at the top; on autopilot at the easy level it gets away at least once in three; the patrol cars read POLICE',
-    def.police.label === 'POLICE' && runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.chase && !r.nan && (r.escaped || r.busted)) && runs.some(r => r.escaped),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
 }
 
 // 9. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01

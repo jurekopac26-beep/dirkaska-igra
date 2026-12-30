@@ -39,20 +39,22 @@ function grid(T, opts) {
   return { r, n: cars.length, pairs, off, behind: cars.every(c => c.dist < 0), minD, back: Math.max(...cars.map(c => -c.dist)) };
 }
 
-// 1. 22 cars on every real track with a race (the game's car, the formula's field, the prototypes'); 20 in a championship round
+// 1. 22 cars on every real track with a race (the game's car, the formula's field, the prototypes'); 20 in a championship round; on a track
+// that takes fewer rivals (def.maxRivals, js/game.js rivMax: Tapini's 58 m before the line) its most
+const most = (d, n) => Math.min(n, d.maxRivals || n);
 {
   const fails = [], notes = [];
   for (const d of tracks) {
     const T = new C.Track(d);
     for (const pm of ['kaze', 'formula', 'lm']) {
-      const g = grid(T, { numAI: 21, playerModel: model(pm), flying: d.open ? 15 : 0 });
-      if (g.n !== 22 || g.pairs || g.off.length || !g.behind) fails.push(`${d.id}/${pm}: ${g.n} cars, ${g.pairs} on each other, off ${g.off.join(',') || '-'}${g.behind ? '' : ', not behind the line'}`);
+      const g = grid(T, { numAI: most(d, 21), playerModel: model(pm), flying: d.open ? 15 : 0 });
+      if (g.n !== most(d, 21) + 1 || g.pairs || g.off.length || !g.behind) fails.push(`${d.id}/${pm}: ${g.n} cars, ${g.pairs} on each other, off ${g.off.join(',') || '-'}${g.behind ? '' : ', not behind the line'}`);
       if (pm === 'formula') notes.push(`${d.id} ${g.back.toFixed(0)} m${g.r._gridWide() ? ' (' + g.r._gridWide().K + ' abreast)' : ''}`);
     }
   }
   check(`a Circuit race: 22 cars on the grid of every real track with a race (${tracks.length}), none on another, all on the asphalt behind the line`, !fails.length, fails.join(' | ') || notes.join(', '));
   const fc = [];
-  for (const d of tracks) { const T = new C.Track(d), g = grid(T, { numAI: 19, champ: true, playerModel: model('formula') }); if (g.n !== 20 || g.pairs || g.off.length) fc.push(`${d.id}: ${g.n} cars, ${g.pairs} on each other, off ${g.off.join(',') || '-'}`); }
+  for (const d of tracks) { const T = new C.Track(d), g = grid(T, { numAI: most(d, 19), champ: true, playerModel: model('formula') }); if (g.n !== most(d, 19) + 1 || g.pairs || g.off.length) fc.push(`${d.id}: ${g.n} cars, ${g.pairs} on each other, off ${g.off.join(',') || '-'}`); }
   check('a championship round: 20 cars (opts.champ: the track\'s own field size not applied), none on another, all on the asphalt', !fc.length, fc.join(' | '));
 }
 

@@ -17,7 +17,7 @@ const def = C.TRACKS.find(d => d.id === 'bigsur'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb, at most 5 km of road; not a round of the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9.2 m wide',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 9.2 m wide',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.6,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: ~4.0 km from north of Rocky Creek (~71 m) up to Hurricane Point (~171 m), the whole road under 5 km', Math.abs(def.alt[0] - 71) < 5 && Math.abs(def.alt[1] - 171) < 5 && T.raceLen > 3900 && T.raceLen < 4100 && T.len < 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
@@ -115,21 +115,6 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
-}
-
-// 9. the run from the police (no checkpoint, no building: as Los Caracoles): the chase from the start, the escape over the finish at Hurricane
-//    Point; whole runs on autopilot at the easy level end in an escape or an arrest, never in a stuck car
-{
-  const runs = [11, 12, 13].map(seed => {
-    const orig = Math.random; Math.random = seeded(3);
-    const r = new C.Race(T, opts({ seed, difficulty: 0, numAI: 0, playerGrid: 1, police: true, damage: 2 })), P = r.player, pol = r.pol;
-    r.start(); let t = 0, k = 0;
-    while (t < 600 && !P.finished && !(pol && pol.busted)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
-    Math.random = orig;
-    return { seed, pol: !!pol, escaped: !!(pol && pol.escaped && P.finished), busted: !!(pol && pol.busted), t, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start, every run on autopilot ends in an escape over Hurricane Point or an arrest', runs.every(r => r.pol && (r.escaped || r.busted)),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

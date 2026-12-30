@@ -1,5 +1,5 @@
 // Medvode to Smlednik: the real road at its real width as a race circuit (an open road with four ways to drive it on one card, as the Santa Monica Mountains road:
-// def.modes, the race, the time trial, the duel in the traffic and the run from the police). The road: from the football ground on Medvoška cesta in
+// def.modes, the race, the time trial, the race and the duel in the traffic). The road: from the football ground on Medvoška cesta in
 // Medvode to the old castle above Smlednik (~6.3 km, ~320 -> ~500 m), ~5.6 m wide on average (7.5 m on Gorenjska cesta, 6.4 m on Medvoška cesta, 3.7 m
 // up the castle road: def.widths), gravel (makadam) where OSM has it unpaved (the castle road: def.surf), the sidewalks, the bridge over the Sava (118 m)
 // with its parapets close to the road, Gorenjska cesta's overpass over the road (def.overpass); a race circuit's barrier along the whole road with the
@@ -32,8 +32,8 @@ const orig = Math.random;
 const at = (d) => T.idx(T.startS + d);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints, the real scale; not in the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4,
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from Medvode (~320 m) up to the castle above Smlednik (~500 m), ~6.2 km in the real scale', Math.abs(def.alt[0] - 320) < 10 && Math.abs(def.alt[1] - 500) < 15 && T.raceLen > 6000 && T.raceLen < 6600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm * 1000 - T.raceLen) < 60,
   `${Math.round(T.raceLen)} m (realKm ${def.realKm}), ${def.alt[0]} -> ${def.alt[1]} m`);
@@ -237,34 +237,6 @@ const iAt = (p) => T.nearestIdx(p[0], p[1]), dAt = (p) => iAt(p) * T.ds - T.star
   const hits = r.cars.reduce((a, c) => a + (c.hitPeople || 0), 0);
   check('duel: both reach the castle through the traffic, no one knocked down, no vehicle standing for long', r.cars.every(c => c.finished) && !hits && standMax < 40,
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
-}
-
-// 9. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish); the patrol cars read POLICIJA;
-// whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away now and then. Each run's end is chaotic (any
-// change to the road, its run-off or the traffic reshuffles which seeds get away): over seeds 11-40 it gets away about one time in three (10 of
-// 30 with the run-off's real surfaces, as before them), so the runs go on from seed 11 until one gets away, twenty at most (a false alarm about
-// once in 3000)
-{
-  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
-  const runs = [];
-  for (let seed = 11; seed <= 30 && !runs.some(r => r.escaped); seed++) runs.push((() => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, popts({ seed })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase' };
-    r.start();
-    let t = 0, k = 0, nan = false;
-    while (t < 600 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 2.5 || P.wrongT > 3) r.rescue(P);   // (as soon as the game offers the rescue button: pushed into the barrier by a patrol car, the autopilot does not back out by itself)
-      if (!Number.isFinite(P.x + P.z)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, nan, t, escaped: pol.escaped && !pol.busted && P.finished, busted: pol.busted, at: P.q.s - T.startS };
-  })());
-  check('police: the chase from the start, the escape over the finish at the castle; on autopilot at the easy level it gets away now and then (one run in twenty at least, from seed 11 on); the patrol cars read POLICIJA',
-    def.police.label === 'POLICIJA' && runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.chase && !r.nan && (r.escaped || r.busted)) && runs.some(r => r.escaped),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
 }
 
 // 10. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01 (with the

@@ -74,7 +74,7 @@ const resize = async (page, w, h) => { await page.setViewportSize({ width: w, he
 // words were measured before, a lap's cell and the buttons too wide), and the frames after them
 const fitOf = async (p) => { await p.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))); return p.evaluate(FIT); };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: 'change', length: 'long', fuel: 1 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: 'change', laps: 4, fuel: 1 }, { width: 390, height: 844 });
   await startTrack(page, 'bathurst');
   const on1 = await page.evaluate(ON, [1.45, true]);
   // the change: from the side the weather is on now to the other in ~1 lap (the player on the tyres for now, the other ones due: a stop for them, P)
@@ -150,7 +150,7 @@ try {
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 
   // reduced motion: the still picture
-  { const { page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: 'change', length: 'long' }, { width: 390, height: 844 }, { context: { reducedMotion: 'reduce' } });
+  { const { page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: 'change', laps: 4 }, { width: 390, height: 844 }, { context: { reducedMotion: 'reduce' } });
     await startTrack(p2, 'bathurst'); await p2.evaluate(ON, [1.2, false]);
     await p2.evaluate(CHANGE, 0.9); await p2.evaluate(PAUSE);
     const s3 = await p2.evaluate(STATE), a2 = await p2.evaluate(ANIMS);
@@ -159,7 +159,7 @@ try {
 
   // a steady weather: the row all the same, an icon alike for every lap to the finish; the stops under it
   for (const [wx, kind] of [['dry', 'sun'], ['rain', 'rain']]) {
-    const { page: p3, errors: e3 } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: wx, length: 'long' }, { width: 390, height: 844 });
+    const { page: p3, errors: e3 } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', weather: wx, laps: 4 }, { width: 390, height: 844 });
     await startTrack(p3, 'bathurst'); await p3.evaluate(ON, [0.6, false]); await p3.evaluate(PAUSE);
     const s4 = await p3.evaluate(STATE), f4 = await fitOf(p3), w4 = want(s4), ks = new Set(s4.cells.map(c => c.k));
     T.check(`a steady weather (${wx} all the race): the row is there, an icon for every lap after the one under way (Krog ${w4.cur + 1} … Krog ${s4.laps}), all alike (${kind}), no P and no words under it, the stops under it, it fits`,

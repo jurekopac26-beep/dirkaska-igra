@@ -1,5 +1,5 @@
 // Isalo: the open RN7 in the south of Madagascar (def.open, the four ways to drive it on one card as Luanda: the race, the time trial,
-// the duel in the traffic and the run from the police), down off the grass plateau among the sandstone rocks, past the Queen of Isalo and
+// the race and the duel in the traffic), down off the grass plateau among the sandstone rocks, past the Queen of Isalo and
 // across the plain to the south: 2.5 km in the real scale (OSM, Copernicus DEM; the finish where the straight across the plain begins), the Queen by the road in the race's second half (docs/proge/isalo.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
@@ -19,7 +19,7 @@ const lang = require('./lib/lang-vir.js')();
 // 1. the track
 check('track: »Isalo, Madagaskar« (English »Isalo, Madagascar«), its own world (theme isalo), an open road with four ways to drive it, 4 checkpoints',
   def.name === 'Isalo, Madagaskar' && def.en && def.en.name === 'Isalo, Madagascar' && def.theme === 'isalo' && def.open && !def.leftHand &&
-  (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
+  (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
 check('track: 2.3-2.7 km of race in the real scale, on the plateau (the heights ~810-870 m)', T.raceLen > 2300 && T.raceLen < 2700 && Math.max(...T.hy) < 880 && Math.min(...T.hy) > 800,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
@@ -45,10 +45,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);
-  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
-  check('mode: the time trial (the player alone on the line), the race (13 cars on the grid), the run from the police (the police and the traffic on the road)',
-    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && !!pol.pol && !!pol.tf);
+  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({}));
+  tt.start(); race.start();
+  check('mode: the time trial (the player alone on the line) and the race (13 cars on the grid)',
+    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13);
   Math.random = orig;
 }
 

@@ -128,12 +128,12 @@ window.MenuIzbor = (function () {
     : t.corners != null ? [String(t.corners), 'Corners'] : null;
   const facts = (t) => { const c = third(t); return t.km.toFixed(2) + ' km' + (c ? ' · ' + (c[1] === 'Corners' ? c[0] + ' corners' : c[0]) : '') + ' · ' + typeOf(t); };
   const tracks = (n) => n + (n === 1 ? ' track' : ' tracks');
-  // a track's row: its picture with the mark, the name (wf: its country's flag before it: the search's answers), the facts, the best, the tag
+  // a track's row: its picture with the mark, the name (wf: its country's flag before it: the search's answers), the facts, the best
   function row(id, wf) {
-    const t = byId(id), p = prog(id), tag = t.trial ? '<em class="tt">TIME TRIAL</em>' : '';
+    const t = byId(id), p = prog(id);
     const best = kindOf(p) !== 'new' && (p.txt || p.pos) ? '<span class="bt">' + esc(p.txt || '') + (p.pos ? '<small>' + ord(p.pos) + '</small>' : '') + '</span>' : '';
     return '<button class="izb-t' + (id === o.cur ? ' on' : '') + '" data-t="' + esc(id) + '"><span class="izb-im"><img src="' + esc(t.img) + '"' + (t.img2 ? ' data-alt="' + esc(t.img2) + '"' : '') + ' alt="" loading="lazy" decoding="async">' + mark(p) + '</span>' +
-      '<span class="tx"><b>' + (wf && t.flag ? '<span class="izb-mf">' + flag(t.flag, t.country) + '</span>' : '') + esc(t.name) + '</b><small>' + facts(t) + '</small>' + best + tag + '</span><span class="izb-go">' + GO + '</span></button>';
+      '<span class="tx"><b>' + (wf && t.flag ? '<span class="izb-mf">' + flag(t.flag, t.country) + '</span>' : '') + esc(t.name) + '</b><small>' + facts(t) + '</small>' + best + '</span><span class="izb-go">' + GO + '</span></button>';
   }
   function head(title, sub, left) {
     return '<div class="izb-head">' + (left || '') + '<div class="t"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div><button class="izb-btn" data-x aria-label="Close">' + X + '</button></div>';
@@ -209,7 +209,7 @@ window.MenuIzbor = (function () {
   }
   function cardView(id, ph) {
     const t = byId(id);
-    return head(t.name, (t.country || '') + (t.trial ? ' · Time trial' : ''), backBtn('Back') + '<span class="izb-hf">' + flag(t.flag, t.country) + '</span>') + card(id, ph);
+    return head(t.name, t.country || '', backBtn('Back') + '<span class="izb-hf">' + flag(t.flag, t.country) + '</span>') + card(id, ph);
   }
   const sheetEl = () => el && el.querySelector('.izb-sheet');
   function refresh() {   // (the answers change: the sheet keeps its height, it does not jump under the finger)

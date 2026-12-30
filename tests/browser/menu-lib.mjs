@@ -18,7 +18,7 @@ try {
   const click = (page, act) => page.click(`[data-act="${act}"] >> visible=true`);   // (the one on show: the carousel's cards and arrows, on its side only, come before the neighbours' buttons, upright only)
   const done = (page) => page.click('.sheet .go[data-act="close-sheet"]');   // (a sheet's Done button)
   const shown = (page) => page.evaluate(() => [...document.querySelectorAll('.screen.show')].map(e => e.id));
-  // from the title to the track step in a mode: Single race (Classic race), then taps on the row's mode (the ones the shown track has)
+  // from the title to the track step in a mode: Single race (Closed race), then taps on the row's mode (the ones the shown track has)
   const toMode = async (page, m) => {
     await click(page, 'single');
     for (let k = 0; k < 5 && await page.evaluate(() => Menu.debug().mode) !== m; k++) await click(page, 'rmode-next');

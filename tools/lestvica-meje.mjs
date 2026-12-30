@@ -24,9 +24,9 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 
 // one key's bound split at the checkpoints (the same sum as Lestvica.bound: each sample's length over the speed allowed there)
 function parts(T, I, models) {
-  const vc = 1.15 * (L.topSpeed(models) || 92), N = T.N, ds = T.ds, d = T.def || {};
+  const vc = 1.15 * (L.topSpeed(models) || 92), N = T.N, ds = T.ds;
   let i0 = 0, i1 = N;
-  if (T.open) { const end = I.kind === 'police' && d.hideout ? T.startS + d.hideout.s : T.finishS; i0 = Math.round(T.startS / ds); i1 = Math.round(end / ds); }
+  if (T.open) { i0 = Math.round(T.startS / ds); i1 = Math.round(T.finishS / ds); }
   const cut = I.kind === 'tt' && Array.isArray(T.cpS) ? T.cpS.map(s => Math.round(s / ds)).filter(i => i > i0 && i < i1) : [];
   const seg = [0]; let len = 0, sum = 0;
   for (let i = i0; i < i1; i++) {

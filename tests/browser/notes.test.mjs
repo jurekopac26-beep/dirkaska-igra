@@ -1,8 +1,8 @@
 // The corner sign (#h-note) on the HUD: (a) where it sits, on a phone lying and upright (the camera behind the car), in twelve
 // HUD states, each as the game shows it (a race on a track with pits: the tyres and a two-digit lap; with the team radio, with the wreck
 // panel, with the column under the map; Nürburg's long lap, no tyres; qualifying on a track with pits: the tyres and KVALIFIKACIJE; a duel,
-// the police (POLICIJA, no total), the police's checkpoint, a time trial, Pikes Peak (its own class row), the driving school): high in the
-// top row (upright under the clock; the duel's and the police's lower, under the gap line and the panel under the clock's line), over nothing (also the column under the map: the pit stop's bar, the start's reaction, the big message, the splits, the toast; the pills at the left and in a race BOKSI, on its side under the clock, or in its place BOJ ZA MESTO out of the pits;
+// a time trial, Pikes Peak (its own class row), the driving school): high in the
+// top row (upright under the clock; the duel's lower, under the gap line), over nothing (also the column under the map: the pit stop's bar, the start's reaction, the big message, the splits, the toast; the pills at the left and in a race BOKSI, on its side under the clock, or in its place BOJ ZA MESTO out of the pits;
 // the pause and rescue buttons; the controls), measured once the HUD's face (ApexMenu) is loaded; (b) in a race: Medvode's
 // roundabout and Harju's and Monaco's chicanes blue with their own glyphs (upright), a red arrow before a slow corner; with the column under the map full (laid out by game.js hudCol: the
 // reaction, START!, the team radio, the toast) the sign over none of it, nor over the buttons and the controls; on Pikes Peak in a time
@@ -33,7 +33,7 @@ try {
       $('h-note').style.transition = 'none'; $('h-note').className = 'show sev3';
       const box = (e) => { const b = e.getBoundingClientRect(), cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity <= 0.05 || b.width === 0 || b.height === 0) return null; return b; };
       const ov = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-      const others = () => { const L = []; for (const id of ['h-time', 'h-best', 'h-sec', 'h-split', 'h-gap', 'h-pol', 'h-chk', 'h-map', 'h-prof', 'h-wreck', 'h-tower', 'h-teamradio', 'h-pit', 'h-react', 'h-msg', 'h-ttsp', 'toast', 'btn-pause', 'btn-rescue', 'h-school', 'h-main', 'h-pos', 'h-tot', 'h-speed', 'h-lap', 'h-tyre', 'h-tags', 'h-alt', 'h-turn', 'h-pkcls', 'h-fuel', 'h-flt', 'h-box', 'h-fight', 'h-flag', 'c-left', 'c-right', 'c-wheel', 'c-brake', 'c-gas', 'tilt-ind']) { const e = $(id), b = e && box(e); if (b) L.push([id, b]); } for (const e of document.querySelectorAll('#h-rank > .h-lbl')) { const b = box(e); if (b) L.push(['rank-lbl', b]); } return L; };
+      const others = () => { const L = []; for (const id of ['h-time', 'h-best', 'h-sec', 'h-split', 'h-gap', 'h-map', 'h-prof', 'h-wreck', 'h-tower', 'h-teamradio', 'h-pit', 'h-react', 'h-msg', 'h-ttsp', 'toast', 'btn-pause', 'btn-rescue', 'h-school', 'h-main', 'h-pos', 'h-tot', 'h-speed', 'h-lap', 'h-tyre', 'h-tags', 'h-alt', 'h-turn', 'h-pkcls', 'h-fuel', 'h-flt', 'h-box', 'h-fight', 'h-flag', 'c-left', 'c-right', 'c-wheel', 'c-brake', 'c-gas', 'tilt-ind']) { const e = $(id), b = e && box(e); if (b) L.push([id, b]); } for (const e of document.querySelectorAll('#h-rank > .h-lbl')) { const b = box(e); if (b) L.push(['rank-lbl', b]); } return L; };
       const res = [], check = (mode) => { const n = box($('h-note')); res.push({ mode, box: n ? [n.left, n.top, n.right, n.bottom].map(Math.round) : null, hits: n ? others().filter(([, b]) => ov(n, b)).map(([id, b]) => id + '[' + [b.left, b.top, b.right, b.bottom].map(Math.round) + ']') : [] }); };
       $('h-time').textContent = '10:23.456'; $('h-bestv').textContent = '10:22.000';
       const secs = $('h-sec').children; for (const i of secs) i.textContent = '128.412';
@@ -63,12 +63,7 @@ try {
       $('h-split').className = '';
       lap('2,4/12,3 KM'); tyres(false); $('h-pos').textContent = '2'; $('h-tot').textContent = '/2'; $('hud').classList.add('up', 'duel'); $('h-gap').textContent = 'TEKMEC SPREDAJ +12.4 s'; check('duel');
       $('hud').classList.remove('duel');
-      $('h-tot').textContent = ''; $('h-pos').textContent = '3'; $('h-rlbl').textContent = 'POLICIJA'; lap('12,3/12,3 KM');   // (the run from the police: the patrol cars after the player, no total)
-      $('hud').classList.add('pol'); $('h-heat').textContent = '★★☆☆☆'; $('h-pol').className = 'warn hid'; $('h-hidel').textContent = 'HELIKOPTER NAD TABO'; $('h-flat').textContent = 'PREBITE GUME: 2'; $('h-chk').className = 'on'; $('h-chk').innerHTML = '<b>SKRIVALIŠČE · 400 m</b><span>Garaža desno ob cesti: zapelji noter</span>';
-      check('police');
-      $('h-pol').className = 'pre'; $('h-heat').textContent = ''; $('h-hidel').textContent = ''; $('h-flat').textContent = ''; $('h-chk').className = 'on'; $('h-chk').innerHTML = '<b>ZAPELJI OB ROB VOZIŠČA</b><span>Parkiraj v označeno polje · 12 m (ali pobegni)</span>';
-      check('police+chk');
-      $('hud').classList.remove('pol', 'up'); $('h-chk').className = '';
+      $('hud').classList.remove('up'); $('h-tot').textContent = '';
       lap('CP 2/4'); $('hud').classList.add('tt', 'ttd', 'ttp', 'ttn'); $('h-delta').textContent = '-1.24'; for (const i of secs) i.textContent = ''; $('h-split').textContent = 'CP 2: 2:01.42 -0.84'; $('h-alt').textContent = '2.345 m'; $('h-turn').textContent = 'OVINEK 12/156';
       check('tt');
       $('hud').classList.add('pkc'); $('h-pkcls').textContent = 'UNLIMITED'; for (const i of secs) i.innerHTML = 'CP1<small>+0.42</small>'; $('h-split').className = 'pk show'; $('h-split').innerHTML = '<b>CP2</b><span>2:01.42</span><em class="fast">-0.84</em>';
@@ -77,10 +72,10 @@ try {
       $('hud').classList.add('school'); $('h-school').textContent = 'Zaviranje do oznake · 120 km/h'; check('school');
       return res;
     });
-    const land = w > h, lim = (m) => land ? (m === 'school' ? 0.27 * h : 10) : (/^police/.test(m) ? 250 : m === 'duel' ? 135 : m === 'pikes' || m === 'school' ? 106 : 100);   // (upright the line under the clock is under the rows' second row: the duel's gap and the police's panel under it, their signs lower too)
+    const land = w > h, lim = (m) => land ? (m === 'school' ? 0.27 * h : 10) : (m === 'duel' ? 135 : m === 'pikes' || m === 'school' ? 106 : 100);   // (upright the line under the clock is under the rows' second row: the duel's gap under it, its sign lower too)
     const badOnes = out.filter(o => !o.box || o.hits.length || o.box[1] > lim(o.mode));
-    T.check(`${w}×${h} (${land ? 'lying' : 'upright'}): the sign high in the top row in all 13 HUD states (top ≤ ${land ? '10 px; the school ≤ 27 %' : '100 px; the police ≤ 250, the duel ≤ 135, Pikes and the school ≤ 106'}), over nothing`,
-      out.length === 13 && !badOnes.length && !errors.length, (badOnes.length ? badOnes.map(o => `${o.mode} [${o.box}] ${o.hits.length ? 'OVER ' + o.hits.join(' ') : 'too low'}`).join('; ') : out.map(o => `${o.mode} [${o.box}]`).join(' ')) + (errors.length ? ' errors: ' + errors.join(' | ') : ''));
+    T.check(`${w}×${h} (${land ? 'lying' : 'upright'}): the sign high in the top row in all 11 HUD states (top ≤ ${land ? '10 px; the school ≤ 27 %' : '100 px; the duel ≤ 135, Pikes and the school ≤ 106'}), over nothing`,
+      out.length === 11 && !badOnes.length && !errors.length, (badOnes.length ? badOnes.map(o => `${o.mode} [${o.box}] ${o.hits.length ? 'OVER ' + o.hits.join(' ') : 'too low'}`).join('; ') : out.map(o => `${o.mode} [${o.box}]`).join(' ')) + (errors.length ? ' errors: ' + errors.join(' | ') : ''));
     await ctx.close();
   }
 
@@ -97,9 +92,9 @@ try {
       // (its box without the show's scale, as placeNote takes it: read during the pop-in, .18 s from .8, it is lower; on a slow machine a
       // late frame starts the pop-in only when it is read)
       const el = document.getElementById('h-note'), o = g.noteAt(s, v), O = el.offsetParent ? el.offsetParent.getBoundingClientRect() : { top: 0 };
-      return Object.assign(o, { top: Math.round(O.top + el.offsetTop), pol: document.getElementById('hud').classList.contains('pol') });
+      return Object.assign(o, { top: Math.round(O.top + el.offsetTop) });
     }, [d, v, !!abs]);
-    const top = (o) => o.top <= (land ? 10 : o.pol ? 200 : 100);
+    const top = (o) => o.top <= (land ? 10 : 100);
     const txt = (o) => `${o.kind} '${o.cls}' ${o.key} top ${o.top}`;
 
     T.check(`${tag} medvode: racing`, await go('medvode') === 'racing');

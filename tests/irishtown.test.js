@@ -1,5 +1,5 @@
 // Irishtown: an open road up the south slope of the Blue Mountains above Kingston (Jamaica) with four ways to drive it on one card, as Sogeri
-// (def.modes: the race, the time trial, the duel in the traffic and the run from the police). The road: the real line of the B1 (the Newcastle
+// (def.modes: the race, the time trial, the race and the duel in the traffic). The road: the real line of the B1 (the Newcastle
 // road) at full scale and about 4.2 km: from ~661 m round two hairpins (a right, then a left at the view over Kingston), through the hamlet of
 // Irishtown, along the ridge at Craighton, down a dip and up to Red Light at ~777 m. They drive on the left (def.leftHand). The drop beside the
 // road has a guardrail and the track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py
@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4.2 km; driven on the left; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, on the left, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4 && def.leftHand && def.name === 'Irishtown, Jamajka' && def.en.name === 'Irishtown, Jamaica',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 8 m wide, on the left, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4 && def.leftHand && def.name === 'Irishtown, Jamajka' && def.en.name === 'Irishtown, Jamaica',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~661 m up the Blue Mountains to ~777 m, 4.1-4.3 km, ~115 m up', Math.abs(def.alt[0] - 661) < 10 && Math.abs(def.alt[1] - 777) < 10 && T.raceLen > 4100 && T.raceLen <= 4300 && T.hFinish - T.hStart > 100,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m, ${Math.round(T.hFinish - T.hStart)} m up`);

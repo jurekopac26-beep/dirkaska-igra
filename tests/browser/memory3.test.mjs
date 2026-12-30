@@ -38,7 +38,7 @@ const browser = await launch(['--js-flags=--expose-gc --stress-flush-code', '--e
 try {
   // (the race short, so the 9 races reach the results in the test's time; the rest the game's defaults for a phone)
   const PHONE = devices['Pixel 7 landscape'];
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', length: 'short' }, PHONE.viewport,
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', laps: 0 }, PHONE.viewport,
     { seed: 777, touch: true, context: { isMobile: true, deviceScaleFactor: PHONE.deviceScaleFactor, userAgent: PHONE.userAgent, screen: PHONE.screen } });
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const load = async (id) => {   // a fresh race, paused after a frame with every object on the GPU

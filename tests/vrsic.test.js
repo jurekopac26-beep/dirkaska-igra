@@ -1,5 +1,5 @@
-// Vršič: an open road with four ways to drive it on one card (def.modes: the race, the time trial, the duel in the traffic and the run from
-// the police; the last two: tests/traffic.test.js, tests/police.test.js). The road 16.9 m wide, the sidewalks of Kranjska Gora and Jasna part
+// Vršič: an open road with three ways to drive it (def.modes: the race, the time trial and the duel in the
+// traffic; the last: tests/traffic.test.js). The road 16.9 m wide, the sidewalks of Kranjska Gora and Jasna part
 // of it (asphalt, drivable). In Core: opts.tt makes the time trial (the player alone on the start line), without it the race (12 AI behind
 // the line on the circuits' grid), and an online race (opts.remote) is always the race; the cobbled hairpins (def.setts) are a surface of
 // their own (7, 8 in the rain) with less grip, and the AI takes them slower; a whole race up the pass (12 AI + the player on autopilot):
@@ -135,16 +135,16 @@ check('track: a test track since 6. 11. 2026 (the user\'s decision: one track a 
   });
   check('side roads: driven into one: no wall until the rail at its end (a wall), the height smooth (< 0.1 m a step), the progress pinned at the junction deep in it, no wrong way, the cones knocked over; turned round, out onto the road again',
     res.every(x => x.ok) && pick.every(Boolean), res.map(x => x.txt).join(' | '));
-  // the patrol cars knock them over too (Race.stepProps: the police's cars as well): one comes out of a side road onto the road
+  // the rivals' cars knock them over too (Race.stepProps): one comes out of a side road onto the road
   {
     const o2 = Math.random; Math.random = seeded(78);
-    const St = pick[0], r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 })), pc = r.pol.cars[0]; r.start();
+    const St = pick[0], r = new C.Race(T, opts({ numAI: 1, playerGrid: 1, damage: 2 })), pc = r.cars.find(c => !c.isPlayer); r.start();
     r.setProps(T.stubCones(St.k), null); const cones = r.props.map(b => [b.x, b.z]);
     C.stubPlace(pc, T, St.k, Math.min(St.L - 10, 60), -1); pc.locked = false;
     let out = false; for (let k = 0; k < 120 * 30 && !out; k++) { out = C.stubDrive(pc, r, St.k, -1); pc.step(DT, T); C.wallCollide(pc, T); r.stepProps(DT); }
     const knocked = r.props.filter((b, k) => Math.hypot(b.x - cones[k][0], b.z - cones[k][1]) > 0.3).length;
     Math.random = o2;
-    check('side roads: a patrol car coming out of one knocks the cones over', out && knocked > 0, `${out ? 'out at the junction' : 'not out'}, ${knocked}/${cones.length} cones knocked`);
+    check('side roads: a rival car coming out of one knocks the cones over', out && knocked > 0, `${out ? 'out at the junction' : 'not out'}, ${knocked}/${cones.length} cones knocked`);
   }
 }
 

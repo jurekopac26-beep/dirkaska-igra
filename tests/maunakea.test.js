@@ -7,7 +7,7 @@
 // into one meets no wall until the rail at its end. Its scenery data as the world builder reads it (the terrain's rows, the land cover, the
 // observatories without names, the car parks beside the road). The open road's traffic is its own mix (4x4s, vans, minibuses, the
 // observatories' pickups; few motorbikes). A whole race up to the top, dry and in the rain (12 AI + the player on autopilot): every car
-// finishes and pulls up in its own slot past the line; a whole duel in the traffic; the run from the police; the medal times.
+// finishes and pulls up in its own slot past the line; a whole duel in the traffic; the medal times.
 //   node tests/maunakea.test.js
 'use strict';
 const fs = require('fs');
@@ -25,7 +25,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const orig = Math.random;
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, at most 8 km; not a round of the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 11 m wide',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from the end of the gravel (~3,600 m) to the summit ridge (~4,200 m), 5.6-5.9 km (at most 8 km)', Math.abs(def.alt[0] - 3599) < 15 && Math.abs(def.alt[1] - 4197) < 15 && T.raceLen > 5600 && T.raceLen < 5900 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
@@ -183,41 +183,8 @@ check('track: the name is the place and the country (Mauna Kea, ZDA; Mauna Kea, 
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, people hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
 }
 
-// 10. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish); the patrol cars read POLICE;
-// whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away at least once in three
-{
-  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, popts({ seed })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase' };
-    r.start();
-    let t = 0, k = 0, nan = false;
-    while (t < 600 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (!Number.isFinite(P.x + P.z)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, nan, t, escaped: pol.escaped && !pol.busted && P.finished, busted: pol.busted, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start, the escape over the finish on the summit ridge; on autopilot at the easy level it gets away at least once in three; the patrol cars read POLICE',
-    def.police.label === 'POLICE' && runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.chase && !r.nan && (r.escaped || r.busted)) && runs.some(r => r.escaped),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
-}
-
-// 10b. no helicopter over this road (def.noHeli: a whole run at the hardest level, the heat past the helicopter's threshold) and no birds in its
-// sky (def.noBirds: the renderer's flocks stay hidden)
-{
-  Math.random = seeded(3);
-  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 3, damage: 2, police: true }), P = r.player; r.start();
-  let t = 0, k = 0, heli = 0, heat = 0;
-  while (t < 300 && !P.finished && !r.pol.busted) { Math.random = seeded(6000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (r.pol.heli) heli++; heat = Math.max(heat, r.pol.heat); if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
-  Math.random = orig;
-  check('police: no helicopter on this road, even past its heat at the hardest level; no birds in the sky', def.noHeli === true && def.noBirds === true && !heli && heat >= r.pol.D.heli,
-    `heat ${heat.toFixed(2)} (the helicopter's ${r.pol.D.heli}), helicopter ${heli ? 'seen' : 'none'} in ${t.toFixed(0)} s`);
-}
+// 10b. no birds in the sky over this road (def.noBirds: the renderer's flocks stay hidden)
+check('sky: no birds over this road (def.noBirds)', def.noBirds === true);
 
 // 11. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01
 {

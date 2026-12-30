@@ -5,7 +5,7 @@
 // more), the places for the HUD and the commentator in order up the road. Australia drives on the left (def.leftHand): the traffic keeps to the
 // left half both ways, Vršič's still keeps right; its own mix (cars, utes, log and stock trucks, many motorbikes). No helicopter in the run from
 // the police (def.noHeli). A whole race to the top (12 AI + the player on autopilot), dry and in the rain: every car finishes and pulls up in its
-// own slot past the line; a whole duel in the traffic on autopilot; the run from the police; the medal times. Only geographic names.
+// own slot past the line; a whole duel in the traffic on autopilot; the medal times. Only geographic names.
 //   node tests/greatalpine.test.js
 'use strict';
 const path = require('path');
@@ -102,7 +102,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('traffic: its edge (pulling over for the police) is the left one both ways', tf._edge(a) < -T.w + 1.5 && tf._edge(b) > T.w - 1.5, `uphill ${tf._edge(a).toFixed(2)} m, downhill ${tf._edge(b).toFixed(2)} m`);
 }
 
-// 7. the ways to drive it; the run from the police starts on the left half and never calls the helicopter (def.noHeli), Vršič's does
+// 7. the ways to drive it
 {
   Math.random = seeded(3);
   const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), net = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, remote: { model: C.MODELS[0], color: 0, num: 2, name: 'B', grid: 2 } }));
@@ -111,13 +111,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('mode: opts.tt is the time trial (the player alone on the line); without it the race, 13 cars on the grid behind the line; online always the race',
     tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && backs[12] < T.startS - 5 && !net.timeTrial && net.cars.length === 2,
     'grid ' + backs.map(b => b.toFixed(0)).join(' '));
-  const heli = (track) => { const r = new C.Race(track, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2, difficulty: 3 })), P = r.player; r.start(); let k = 0, seen = false;
-    for (let t = 0; t < 70; t += DT) { Math.random = seeded(6000 + (++k)); r.pol.heat = 5; C.aiControl(P, r, DT); r.step(DT); if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); if (r.pol.heli) seen = true; } return { seen, d: r.player.q.d }; };
-  const pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 })); pol.start();
-  const h1 = heli(T), h2 = heli(new C.Track(C.TRACKS.find(x => x.id === 'vrsic')));
   Math.random = orig;
-  check('mode: the run from the police starts on the left half of the road, the traffic and the police on it', !!pol.pol && !!pol.tf && pol.player.q.d < -1, `the player at ${pol.player.q.d.toFixed(2)} m across the road`);
-  check('police: no helicopter on the Great Alpine Road at the highest heat (def.noHeli); Vršič\'s comes', !h1.seen && h2.seen, `here ${h1.seen ? 'a helicopter' : 'none'}, on Vršič ${h2.seen ? 'it comes' : 'none'}`);
 }
 
 // 8. a whole race up to the top on autopilot, dry and in the rain: every car finishes, then pulls up in its own slot past the line and stays there
@@ -155,30 +149,6 @@ for (const rain of [0, 1]) {
   check('duel: both reach the top through the traffic, no one knocked down, no vehicle standing for long', r.cars.every(c => c.finished) && !hits && standMax < 30,
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, hit ${hits}, longest stand ${standMax.toFixed(1)} s, ${r.tf.veh.length} vehicles`);
   check('duel: the moving traffic keeps left all the way (98 % and more of the samples)', nAll > 200 && nL / nAll >= 0.98, `${nL}/${nAll} on the left`);
-}
-
-// 10. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish); the patrol cars read POLICE (a
-// generic band); whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away at least once in three
-{
-  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, popts({ seed })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase' };
-    r.start();
-    let t = 0, k = 0, nan = false;
-    while (t < 700 && !P.finished) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (!Number.isFinite(P.x + P.z)) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, nan, t, escaped: pol.escaped && !pol.busted && P.finished, busted: pol.busted, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start, the escape over the finish at the top; on autopilot at the easy level it gets away at least once in three; the patrol cars read POLICE',
-    def.police.label === 'POLICE' && runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.chase && !r.nan && (r.escaped || r.busted)) && runs.some(r => r.escaped),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
 }
 
 // 11. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01

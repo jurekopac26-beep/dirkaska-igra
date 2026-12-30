@@ -87,6 +87,15 @@ Makete: `VRŠIČ` v vseh vremenih in 6 prog s 6 avti (seja 30. 10. 2026).
 
 **Pravna opomba:** posnetek preleta `assets/maps/fly-rbring.webm` in `.webp` (5. 10. 2026) na stavbi ob progi kaže napis z imenom znamke (starejša različica sveta; zdajšnji transparenti v `js/world-rbring.js` so zemljepisni: MURTAL, SPIELBERG, STEIERMARK). Pred objavo ga posnemi znova (sklop 4, kamere).
 
+## Vrstica podatkov od 30. 12. 2026 (odločitev uporabnika)
+
+Velja pred vsem, kar o vrstici, načinih in oceni piše spodaj.
+
+- Vrstni red: zastava · *Best race* · **način** · **težavnost** · **število krogov** · tekmeci. Polja *Rating* (»Built«) in okna ocene ni več; shranjene ocene (`tdgp-ocene`) ostanejo.
+- **Način** je preklopni gumb v slogu težavnosti: ime v dveh vrsticah in pod njim dve črtici, izbrana je zelena. *Closed race* (dirka s tekmeci na zaprti cesti) ali *Open roads* (dvoboj v prometu). Na pravih dirkališčih je namesto druge črtice ključavnica, dotik kratko pove razlog. Na sklenjenih progah po navadnih cestah (Zürich, London, Monako, Hakone, Hiva Oa, Envalira) sta na voljo oba.
+- **Število krogov**: velika številka in desno od nje krožna puščica; dotik vzame naslednje izmed 1, 2, 3, 5, 10. Na odprti cesti je siva enka.
+- *Police chase*, *Endless traffic* in *Race length* v nastavitvah so izbrisani.
+
 ## Vrstica podatkov, graf višine in ocena (odločitve uporabnika 12. 11. 2026, slike prek Mateja)
 
 Velja pred točkama 2 in 3 zgoraj, kjer se razlikuje. Vrstica in okna so na `main` z #667 (prevzel partyslo, 22. 11. 2026); dolžina v okvirju grafa: #954 (veja `meni-dolzina-graf`): **možnost C** (uporabnik 23. 11. 2026; dolžina spodaj levo na temnem pasu čez celo širino okvirja) in polnilo v barvah višine; slike `docs/slike/meni-dolzina-graf/` (`c-*` prej, `po-*` potem, `po-gorska-*` Pikes Peak).

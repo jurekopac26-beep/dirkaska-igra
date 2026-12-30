@@ -644,22 +644,6 @@ try {
   T.check('roof field, a reddish black car (0x2b1f1c, its way lighter at first): its black paint on the same warm way, never lighter, no nearer the glass colours than 0.066 or than it was, never into them; its repair as the black one\'s (no point newly glass at any step, every point as built by its end)',
     bk.r.red.color === 0x2b1f1c && BR.bk > 100 && BR.bkRise >= 0.9 * BR.bk && bkOk(BR) && BR.bkPull <= 0.02 * BR.bk && BR.inGlass === 0 && BR.glassA <= 0.001 * BR.roofA && BR.lighter === 0 && BR.nan === 0 && pitOk(bk.r.red.pit) && pitGlassOk(bk.r.red.pit),
     JSON.stringify(BR) + ' ' + pitGlass(bk.r.red.pit));
-  // the run from the police in the new way: a patrol car wrecked, its light bar gone with its crushed roof (no blue flashes over a wreck;
-  // fleet.test.mjs 4c's, the old way's)
-  const po = await run({ xBody: 1, xPaint: 1, xParts: 1 }, async () => {
-    const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
-    await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
-    g.pause(); const R = g.race, P = R.player;
-    for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
-    Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-    const pc = R.pol.cars[0]; if (!pc) return { cars: 0 };
-    const v0 = Render.viewOf(pc), out = { cars: R.pol.cars.length, xOn: !!(v0 && v0.xOn), bar0: v0 && v0.polBar ? v0.polBar.visible : null };
-    Core.wreckCar(pc); g.sim(1 / 120, true); for (let k = 0; k < 4; k++) Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-    const v = Render.viewOf(pc); Object.assign(out, { roofDmg: +pc.roofDmg.toFixed(3), bar: v && v.polBar ? v.polBar.visible : null });
-    await mode('race'); return out; });
-  T.check('new way: a wrecked patrol car\'s light bar gone with its crushed roof (no blue flashes over a wreck)', po.r.cars > 0 && po.r.xOn && po.r.bar0 === true && po.r.roofDmg >= 0.5 && po.r.bar === false && !po.errors.length, JSON.stringify(po.r) + ' ' + po.errors.slice(0, 2).join(' | '));
   // P6 · the crumple zone: a head-on knock against a wall over 50 km/h (14 m/s) shortens the nose 0.4-0.7 m (the zone's own length
   // at most), the bonnet bows up, the front wheels go back with it; the cabin (behind the firewall) moves no more than the knock's own
   // dent already moved it (under 2 cm more); under 50 km/h none of it; nothing NaN
@@ -692,7 +676,7 @@ try {
   T.check('P6 crumple zone: one of the bodies above is an older one without a kit (the fallback covered)', kits.includes(false), JSON.stringify(kits));
   // P6 by the two weights (question 700-trki-vdrtina = A, »Po masi«): a car's knock folds a nose by the closing speed times its share, told beside
   // the dent (Core.dentHit(d).s: tests/trki.test.js): a heavy car's (0.28) not at all at 60 km/h, two alike's as a wall's, a light car's (1.72) to
-  // the end, at 36 km/h too, where two alike's stay whole; in the run from the police and a friend's push over the net, where the speed and the
+  // the end, at 36 km/h too, where two alike's stay whole; in a friend's push over the net, where the speed and the
   // share alone are told (core.js hitSh), the same; a wall's dent by the whole speed whatever a car's share in the same frame; built again mid-race
   // the same. A rival still one mesh: a light one struck so is taken apart and folded though its damage is a graze's (XUN: as deep as its own
   // speed makes it), a heavy one struck harder is not
@@ -711,7 +695,7 @@ try {
       out.nan = [...V(P).body.geometry.attributes.position.array].some(x => !Number.isFinite(x));
       const v0 = V(P); Render.setCrash({ body: 1, paint: 1, parts: 0, detail: 'full' }); fr(40); out.built = V(P) !== v0; out.again = Lt(P); return out; });
     const W = bw.r, J = JSON.stringify(W) + ' ' + bw.errors.slice(0, 3).join(' | ');
-    T.check('P6 by the two weights: at 60 km/h a heavy car\'s nose keeps its shape, two alike\'s fold as a wall\'s, a light car\'s to the end; at 36 km/h only the light car\'s folds; so in the run from the police; a wall\'s by the whole speed; a view built again has the same nose',
+    T.check('P6 by the two weights: at 60 km/h a heavy car\'s nose keeps its shape, two alike\'s fold as a wall\'s, a light car\'s to the end; at 36 km/h only the light car\'s folds; a wall\'s by the whole speed; a view built again has the same nose',
       W.heavy === 0 && W.alike >= 0.4 && W.light === 0.7 && W.alike < W.light && W.alike36 === 0 && W.wall === W.alike && W.light36 > W.alike && W.light36 <= W.light && W.heavyRun === 0 && W.lightRun === W.light36 && !W.nan && W.built && Math.abs(W.again - W.light36) < 0.01 && !bw.errors.length, J);
     T.check('P6 by the two weights: a rival in one mesh, a graze\'s damage: a light one struck by a heavy car is taken apart and folded; a heavy one struck harder stays one mesh, its dent waiting',
       W.A0.whole && W.A0.xOn && W.B0.whole && W.B0.xOn && W.A.dmg > 0 && W.A.dmg < 0.05 && !W.A.whole && W.A.Lt === 0.7 && W.B.dmg > 0 && W.B.dmg < 0.05 && W.B.whole && W.B.wait === 1 && W.B.Lt === 0, J);

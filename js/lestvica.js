@@ -224,15 +224,15 @@ const Lestvica = (function () {
   /* ---------------- the record keys and the player's own times ---------------- */
   // every record key the game's tracks can have (as js/game.js recKey makes them): key -> { id, mode, kind, win, wet, phys }. kind: which time
   // the record's is (the one the menu shows): 'tt' a time trial (bestTime), 'lap' a circuit's lap (bestLap), 'up' a race up an open road,
-  // 'police' the run from the police, 'traffic' the duel in the traffic (bestRace). A track without winter (noWinter) has no winter keys:
+  // 'traffic' the race in the traffic (bestRace). A track without winter (noWinter) has no winter keys:
   // a winter time driven there before stays hidden, out of the player's own times and of the links
   function keyTable(defs) {
     const T = new Map();
     for (const d of defs || []) {
       // (as Core.ways: a track without its own ways, a circuit too, is also a time trial (id-tt, at its usual laps); the frozen ones, test and pending, not)
-      const base = d.recId || d.id, ways = d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : d.test || d.pending || d.open ? ['race'] : d.ringTf ? ['race', 'tt', 'traffic'] : ['race', 'tt'], d0 = d.timeTrial ? 'tt' : 'race';
+      const base = d.recId || d.id, ways = d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : d.test || d.pending || d.open ? (d.ringTf ? ['race', 'traffic'] : ['race']) : d.ringTf ? ['race', 'tt', 'traffic'] : ['race', 'tt'], d0 = d.timeTrial ? 'tt' : 'race';
       for (const m of ways) {
-        const tt = d.modes || !d.timeTrial ? m === 'tt' : true, kind = tt ? 'tt' : m === 'police' ? 'police' : m === 'traffic' ? 'traffic' : d.open ? 'up' : 'lap';
+        const tt = d.modes || !d.timeTrial ? m === 'tt' : true, kind = tt ? 'tt' : m === 'traffic' ? 'traffic' : d.open ? 'up' : 'lap';
         const k0 = base + ((d.modes || m === 'tt' || m === 'traffic') && m !== d0 ? '-' + m : '');
         for (const win of tt && !d.noWinter ? [false, true] : [false]) for (const wet of tt ? [false, true] : [false]) for (const phys of PHYS) T.set(k0 + (win ? '-winter' : '') + (wet ? '-wet' : '') + '@' + phys, { id: d.id, mode: m, kind, win, wet, phys });
       }
@@ -267,13 +267,13 @@ const Lestvica = (function () {
   }
   // the fastest a run of a key could be (s), T the track built (Core.Track), I its keyTable entry: along the racing line no faster than
   // √(G3 · radius) in a bend nor than VK times the fastest car's top speed, braking and speeding up taken as nothing. A circuit's lap;
-  // an open road from the start to the finish (the run from the police to the building at the top, def.hideout). The fastest rivals of
+  // an open road from the start to the finish. The fastest rivals of
   // the reference races (tests/golden/races.json: the formula, the prototype) are 1.5 to 2.8 times slower (tests/lestvica.test.js)
   function bound(T, I, models) {
     if (!T || !T.rk || !T.rds || !I) return 0;
-    const vc = VK * (topSpeed(models) || 92), N = T.N, ds = T.ds, d = T.def || {};
+    const vc = VK * (topSpeed(models) || 92), N = T.N, ds = T.ds;
     let i0 = 0, i1 = N;
-    if (T.open) { const end = I.kind === 'police' && d.hideout ? T.startS + d.hideout.s : T.finishS; i0 = Math.round(T.startS / ds); i1 = Math.round(end / ds); }
+    if (T.open) { i0 = Math.round(T.startS / ds); i1 = Math.round(T.finishS / ds); }
     let t = 0;
     for (let i = i0; i < i1; i++) { const j = ((i % N) + N) % N, k = Math.abs(T.rk[j]), v = k > 1e-6 ? Math.min(vc, Math.sqrt(bendG(T, j) / k)) : vc; t += T.rds[j] / v; }
     return t;

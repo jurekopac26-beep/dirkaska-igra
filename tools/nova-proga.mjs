@@ -44,19 +44,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // ${name} (${en}): the short road of docs/gorske-proge.md (track ${num}). Made by tools/nova-proga.mjs; the data between the two marks by
   // tools/proga-uvoz.mjs from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0: the centre line, the side roads, the buildings, the lifts,
   // the ski runs, the water, the car parks), Copernicus DEM GLO-30 (the heights) and ESA WorldCover 2021 (the land cover, CC BY 4.0); derived data
-  // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
-  // the traffic and a run from the police.${left ? ' They drive on the left here (def.leftHand).' : ''}
+  // under ODbL 1.0. One card, three ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial and a duel in
+  // the traffic.${left ? ' They drive on the left here (def.leftHand).' : ''}
   TRACK_DEFS.push({
-    id: '${id}', name: ${jsq(name)}, theme: '${id}', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: ${U.hw || 5.0},${left ? ' leftHand: true,' : ''}
-    desc: ${jsq(place + ' (' + country + '): kratka zavita cesta. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.')},
-    en: { name: ${jsq(en)}, desc: ${jsq(enPlace + ' (' + enCountry + '): a short, twisting road. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.')}, escTo: 'To the finish' },
+    id: '${id}', name: ${jsq(name)}, theme: '${id}', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: ${U.hw || 5.0},${left ? ' leftHand: true,' : ''}
+    desc: ${jsq(place + ' (' + country + '): kratka zavita cesta. Dirka s tekmeci, vzpon proti uri ali dvoboj v prometu.')},
+    en: { name: ${jsq(en)}, desc: ${jsq(enPlace + ' (' + enCountry + '): a short, twisting road. A race against rivals, a climb against the clock or a duel in the traffic.')} },
     say: ${jsq(enPlace)},   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[0,0,0],wet:{cs:[0,0,0]},winter:{cs:[0,0,0],wet:{cs:[0,0,0]}}},
-    // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
+    // the traffic of the open road (the duel): the share of each kind of vehicle [car, van, bus, motorbike, truck]
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
-    police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
+    police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' },   // (the lettering of the patrol car, online)
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: ${hex(fog)}, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: ${snow ? '0xd8dee6' : '0x5a5e40'}, hemiI: ${snow ? 0.7 : 0.62}, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     names: [],
@@ -66,8 +66,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
       introPassTT: ["Welcome to {track}! Just you and the clock.", "Here we are at {track}. {cps} checkpoints between you and the finish."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack every bend!"],
       introTraffic: ["Welcome to {track}, and the road is open today. Just you and {rival}, first to the finish wins!"],
-      introPolice: ["Welcome to {track}! The police are right behind you. Get to the finish without getting caught!"],
-      escaped: ["You made it! The police will have to wait for another day!", "Escaped!"],
       summitRecord: ["At the finish! A new personal best, {time}!"], summitEven: ["{time} at the finish, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best."],
     },
@@ -114,13 +112,13 @@ if (!onlyMedals) {
   if (!r.includes('(docs/proge/' + id + '.md)')) { const k = r.indexOf('\n\nZa izbris · samo za testiranje'); r = r.slice(0, k) + `\n- [${name}](docs/proge/${id}.md)` + r.slice(k); }
   if (!r.includes('`js/tracks/' + id + '.js`')) r = r.replace(/\n*$/, '') + `\n- Proga ${name.split(',')[0]} (sredinska črta, stranske ceste, stavbe, žičnice, smučarske proge, voda, parkirišča): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (glavni API OpenStreetMap). Iz njih izpeljani podatki v \`js/tracks/${id}.js\` so na voljo pod ODbL 1.0. Višine in teren: Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Raba tal: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n`;
   if (r !== rd('README.md')) wr('README.md', r);
-  if (!fs.existsSync(path.join(REPO, 'docs/proge/' + id + '.md'))) wr('docs/proge/' + id + '.md', `# ${name} (dirka, kronometer, promet, policija)
+  if (!fs.existsSync(path.join(REPO, 'docs/proge/' + id + '.md'))) wr('docs/proge/' + id + '.md', `# ${name} (dirka, kronometer, promet)
 
 [← Vse proge](../../README.md#proge) · proga \`${id}\` (\`js/tracks/${id}.js\`, svet \`js/world-${id}.js\` na podatkovnem graditelju \`js/world-gore.js\`)
 
 ${place} (${country}). Proga ${num} sklopa kratkih prog (\`docs/gorske-proge.md\`).${left ? ' Vozi se po levi.' : ''}
 
-- **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
+- **Dirka**, **kronometer**, **promet**: kot na Vršiču (tri vožnje na eni kartici).
 - **Podatki**: sredinska črta, stranske ceste, stavbe, žičnice, smučarske proge, voda in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik \`tools/proga-uvoz.mjs\`).
 - **Približki**: drevesa, skale, gledalci, smučarji in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in žičnice so poenostavljene, table generične, brez imen podjetij.
 `);

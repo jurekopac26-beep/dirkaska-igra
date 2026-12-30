@@ -739,4 +739,11 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 
 ## Odločitev 30. 12. 2026, izbris gumba NEUPORABNO
 
-- Uporabnik, dobesedno: »sedaj pocasi pripravljamo igro za objavo, in brisemo nepotrebne stvari, zbrisi prosim gumb neuporabno in vse kar je v njem«. Zbrisani so gumb in njegov list, NEW VERSION · TEST 1, posebne misije, meni načinov pod SINGLE RACE in Drag race. Pregon ostane v načinu Police chase (»Side: Police«) in v spletni sobi, izločanje v spletni sobi. Rekordi misij ostanejo v shrambi igralcev. 36 prog iz `Core.IZBRIS` se zbriše posebej; Jezero in Toskana ostaneta samo za teste in povezavo `?proga=`.
+- Uporabnik, dobesedno: »sedaj pocasi pripravljamo igro za objavo, in brisemo nepotrebne stvari, zbrisi prosim gumb neuporabno in vse kar je v njem«. Zbrisani so gumb in njegov list, NEW VERSION · TEST 1, posebne misije, meni načinov pod SINGLE RACE in Drag race. Pregon in izločanje ostaneta v spletni sobi. Rekordi misij ostanejo v shrambi igralcev. 36 prog iz `Core.IZBRIS` se zbriše posebej; Jezero in Toskana ostaneta samo za teste in povezavo `?proga=`.
+
+## Odločitve 30. 12. 2026, vrstica izbire proge
+
+- Uporabnik, dobesedno: »prav tako zbrisi police chase in endless trafic, naj bo samo se opcija clasic race in street race, gumb spremeni tako da se bo videlo katere dve moznosti sta kot preklopni gumb. ce je dirkalisce naj bo vidno da nemores zbrati street race, ce pa je proga ki ni dirkalisce pa naj bo na voljo oboje«. Imeni sta *Closed race* in *Open roads*. Rekordi pobegov in neskončne vožnje ostanejo v shrambi igralcev.
+- *Open roads* je na voljo tudi na sklenjenih progah po navadnih cestah: Zürich, London, Monako, Hakone, Hiva Oa in Envalira.
+- Uporabnik, dobesedno: »zbrisi build 65% in naj bo namesto tega izbira stevilo krogov«: 1, 2, 3, 5 ali 10. *Race length* v nastavitvah (z vzdržljivostno dirko) je izbrisan.
+- Videz vrstice potrjen: način v slogu težavnosti z dvema črticama in ključavnico na dirkališčih, krogi levo od tekmecev, okna ocene ni.

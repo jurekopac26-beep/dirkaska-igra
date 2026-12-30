@@ -5,29 +5,6 @@ window.MENU = {
   "l1": "REAL ROADS ATLAS",
   "l2": "RACING GAME"
  },
- "modes": [
-  {
-   "id": "race",
-   "name": "Circuit race",
-   "sub": "Laps against 21 rivals. Finish as high as you can.",
-   "chip": "21 RIVALS",
-   "img": "assets/menu/mode-race.webp"
-  },
-  {
-   "id": "chase",
-   "name": "Police chase",
-   "sub": "The police are on your tail. Shake them off.",
-   "chip": "GET AWAY IN 3:00",
-   "img": "assets/menu/mode-chase.webp"
-  },
-  {
-   "id": "trial",
-   "name": "Time trial",
-   "sub": "Alone against the clock and your own ghost.",
-   "chip": "GOLD · SILVER · BRONZE",
-   "img": "assets/menu/mode-trial.webp"
-  }
- ],
  "heads": {
   "vrsic": 1388
  },
@@ -831,11 +808,6 @@ window.MENU = {
     283
    ]
   }
- },
- "side": {
-  "title": "Your side",
-  "run": "Getaway",
-  "cop": "Police"
  },
  "credits": [
   [

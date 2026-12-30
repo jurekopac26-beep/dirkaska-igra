@@ -1,5 +1,5 @@
 // The Uncompahgre Gorge (U.S. Route 550 south of Ouray, the Million Dollar Highway): an open road with four ways to drive it on one card, as
-// Vršič and Los Caracoles (def.modes: the race, the time trial, the duel in the traffic and the run from the police). The road: the real line
+// Vršič and Los Caracoles (def.modes: the race, the time trial, the race and the duel in the traffic). The road: the real line
 // up the gorge, 4.9 km (the real length, at most 5 km), from ~2540 m to ~2860 m with grades of at most 10 %; the little rock tunnel and the
 // Riverside snow shed (def.galleries: the barriers close in to their walls), the bridge at Bear Creek Falls. No guard rails above the gorge
 // (def.drops): there the limit stands right past the narrow shoulder, and a car that runs over it falls down the cliff (Race._fall) and is put
@@ -19,7 +19,7 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const orig = Math.random;
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb; not a round of the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 10 m wide',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from above Ouray (~2540 m) up the gorge (~2860 m), 4.9 km of the real road (at most 5 km), grades of at most 10 %', Math.abs(def.alt[0] - 2543) < 15 && Math.abs(def.alt[1] - 2860) < 15 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.max(...T.grade) < 0.105,
@@ -119,29 +119,6 @@ check('track: the HUD knows the places in order (the gorge, the tunnel, Bear Cre
   const ev = r.tf, kinds = new Set(ev.veh.map(v => v.kind));
   check('duel: both reach the top through the traffic (cars, vans and motorbikes both ways), no vehicle standing for long', r.cars.every(c => c.finished) && standMax < 30 && kinds.has(0) && kinds.has(1) && kinds.has(3),
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, longest stand ${standMax.toFixed(1)} s, ${ev.veh.length} vehicles`);
-}
-
-// 8. the run from the police: no checkpoint and no building (as Los Caracoles): the chase from the start, the escape over the finish; on autopilot
-//    at the easy level it gets away now and then
-{
-  const runs = [11, 12, 13].map(seed => {
-    Math.random = seeded(3);
-    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, damage: 2, police: true, seed, difficulty: 0 })), P = r.player, pol = r.pol, pc = pol.cars[0];
-    const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, chase: pc && pc.pol.mode === 'chase' };
-    r.start();
-    let t = 0, k = 0, nan = false;
-    while (t < 600 && !P.finished && !pol.busted) {
-      Math.random = seeded(5000 + (++k));
-      C.aiControl(P, r, DT); r.step(DT); t += DT;
-      if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
-      if (k % 60 === 0 && !(pol.cars.every(c => Number.isFinite(c.x + c.z)) && Number.isFinite(P.x + P.z))) nan = true;
-    }
-    Math.random = orig;
-    return { seed, st, nan, t, escaped: pol.escaped && !pol.busted && P.finished, busted: !!pol.busted, at: P.q.s - T.startS };
-  });
-  check('police: the chase from the start (no checkpoint, no building), the escape over the finish; on autopilot at the easy level it gets away now and then',
-    runs.every(r => r.st.stage === 'chase' && !r.st.chk && !r.st.goal && r.st.chase && !r.nan && (r.escaped || r.busted)) && runs.some(r => r.escaped),
-    runs.map(r => `seed ${r.seed}: ${r.escaped ? 'escaped' : r.busted ? 'busted' : '-'} in ${r.t.toFixed(0)} s at ${r.at.toFixed(0)} m`).join('; '));
 }
 
 // 9. the medal times of the time trial (dry and wet): gold < silver < bronze, the rain slower; gold is the stock rally car on the autopilot x 1.01

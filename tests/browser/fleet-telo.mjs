@@ -42,7 +42,7 @@
 //  - the retired model at index 5 (in no list: every check above skips it): still drawn when an old ghost or an old friend's car brings
 //    it, as its heir the LEV S (the showroom, a race, a wreck and a repair)
 // In parts (tests/lib/fleet-deli.js, DELI): the checks over the vehicles in each part over its own ones (every vehicle in exactly one part), what is
-// checked once (the caches, the colours, a field on fire, the police, the pieces' cap, the retired model: `DEL === n`) in one part each
+// checked once (the caches, the colours, a field on fire, the pieces' cap, the retired model: `DEL === n`) in one part each
 //   node tests/browser/fleet.test.mjs, fleet-2.test.mjs, fleet-3.test.mjs   (FLEET_ONLY=titan,mravlja: the per-vehicle checks of those only, all of them in fleet.test.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -548,36 +548,6 @@ try {
   T.check('the wreck\'s draw calls: the car and its pieces <= the car whole + 2 a piece + 1 a crack decal (+ what WRK allows a model whose doors stand open)', R6.every(r => r.wk.calls <= wMax(r)),
     R6.filter(r => r.wk.calls > wMax(r)).concat(R6.filter(wOpen), R6).slice(0, 5).map(r => `${r.id} ${r.wk.calls} <= ${r.intact.calls} + 2 x ${r.n} + ${r.cracks}${wOpen(r) ? ` + ${wOpen(r)} (${r.doors} doors open)` : ''}`).join(', '));
 
-  if (DEL === 2) {
-    // ---- 4c. the run from the police (Vršič, Policija): a patrol car wrecked: its pieces on the road drawn (syncDebris finds the patrol cars'
-    //          views), the car on fire, its light bar gone with its crushed roof (no blue flashes over a wreck); the patrol car gone: its view
-    //          freed but for what its pieces still use; its pieces gone too: freed then ----
-    const t6 = Date.now(), PO = await page.evaluate(async () => {
-      const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-        document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
-      await mode('police');
-      g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
-      g.pause(); const R = g.race, P = R.player;
-      for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
-      Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-      const pc = R.pol.cars[0], out = { cars: R.pol.cars.length };
-      if (pc) {
-        Core.wreckCar(pc); g.sim(1 / 120, true); pc.vx = pc.vz = 0; Render.frame(1 / 60, 1, P, 'chase', { noFx: true });   // (out of the chase, c.pol.mode 'out', and standing: only then on fire, render.js stood)
-        const mine = R.debris.filter(d => d.car === pc.id), drawn = mine.filter(d => d.mesh && d.mesh.isObject3D), freed = [], pv = Render.viewOf(pc);
-        Object.assign(out, { fire: !!(pv && pv.fire), mode: pc.pol.mode, v: +pc.speed.toFixed(2), bar: pv && pv.polBar ? pv.polBar.visible : null, roof: pv ? pv.roofStep : null });
-        for (const d of drawn) d.mesh.traverse(o => { if (o.geometry) o.geometry.addEventListener('dispose', () => freed.push('g')); if (o.material) o.material.addEventListener('dispose', () => freed.push('m')); });
-        R.pol.cars.splice(R.pol.cars.indexOf(pc), 1); Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-        Object.assign(out, { lost: Object.keys(pc.lost).length, pieces: mine.length, drawn: drawn.length, gone: !Render.viewOf(pc), freedAtGone: freed.length });
-        for (const d of drawn) d.dead = true; Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
-        out.freedAtDeath = freed.length - out.freedAtGone;
-      }
-      g.resume(); await mode('race');
-      return out;
-    });
-    console.log(`info the run from the police: ${((Date.now() - t6) / 1000).toFixed(0)} s`);
-    T.check('the run from the police: a wrecked patrol car\'s pieces drawn, the car on fire, its light bar gone; its view gone, what its pieces use kept; its pieces gone, freed',
-      PO.cars > 0 && PO.lost > 0 && PO.pieces === PO.lost && PO.drawn === PO.pieces && PO.fire && PO.bar === false && PO.gone && PO.freedAtGone === 0 && PO.freedAtDeath > 0, JSON.stringify(PO));
-  }
 
   // ---- 5. the field's cost on Jezero and the Nordschleife: the frame without the default field's rivals (perf.test.mjs's samples) plus
   //         the vehicle as the player and its field of rivals (all of them, as if all were in view), within the phone budget ----
@@ -585,7 +555,7 @@ try {
   // (the fill's cars of this part's big vehicles that another part checks: only their costs, for the big ones' fields)
   const polnila = [...new Set(models.flatMap(m => m.fill))].filter(id => !svoj.has(id));
   // (perf.json's budget is measured on the NIZKA tier (perf.test.mjs: detail 'low'), so the field's cost is too: both worlds are built
-  // again at it here (4c left Vršič built), and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
+  // again at it here, and each vehicle's own cost is measured again on it (C5, once, on Jezero: a rival's shadow is
   // its hull there, a piece of a wreck casts none, see Render's kitHullGeo): as the player, as a rival of its own field, a piece of its
   // wreck (Core.wreckCar: its pieces drawn alone over their count), as section 4 and 4d measure them)
   await page.evaluate(() => { window.__game.S.detail = 'low'; });

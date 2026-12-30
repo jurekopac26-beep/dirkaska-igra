@@ -171,7 +171,7 @@
   // a track's modes (Core's def.modes; none: a circuit races, a time trial is one): can it race (a single race, a duel), can it be a time trial
   // with medals (Atlas' kronometer: the place is the medal)
   const modes = (d) => Array.isArray(d.modes) ? d.modes : [];
-  const canRace = (d) => !d.timeTrial || modes(d).includes('race');
+  const canRace = (d) => !d.timeTrial || modes(d).includes('race') && !d.ttSam;   // (ttSam: a road the path has against the clock alone, js/core.js)
   const canTT = (d) => !!d.medals && (!!d.timeTrial || modes(d).includes('tt'));
   const kraj = (s) => String(s || '').split(',')[0].trim();
   // an event's kind (Atlas): 'pokal' a path cup, 'finale', 'razred' a class cup, 'dirka' a single race, 'dvoboj' a duel (one rival), 'kronometer'

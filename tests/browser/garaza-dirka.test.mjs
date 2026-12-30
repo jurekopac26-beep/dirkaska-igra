@@ -4,7 +4,7 @@
 //     in the career's garage (tdgp-career, garage.cars), the career still off
 //  2. the garage opened again from the game with another colour in its address (the settings' red): its own paint kept, not overwritten
 //  3. the game's race on the test circuit: the car blue, the springs on it (5 cm lower), number 42
-//  4. the run from the police on Vršič: the same car
+//  4. the duel in the traffic on Vršič: the same car
 //  5. an old career with a retired car (B385): what the garage kept of it (paint, parts, stripes, number, wear, damage) is its heir's, in the
 //     garage and in the game (the garage never opened too), in the garage's own profiles too; the second opening changes nothing
 //   node tests/browser/garaza-dirka.test.mjs [dirka|dedici]   (1-4 or 5 alone; none: both)
@@ -51,15 +51,15 @@ try {
   T.check('the race with the career off: the car in the garage\'s paint (blue), not the settings\' red', r.id === 'levs' && r.color === 0x1c5fd6, JSON.stringify({ id: r.id, color: (r.color >>> 0).toString(16) }));
   T.check('the race with the career off: the garage\'s part on the car (the springs 5 cm lower), its number', r.deli && r.deli.vzmeti === 16 && r.low === 0.05 && r.num === 42, JSON.stringify({ deli: r.deli, low: r.low, num: r.num }));
 
-  // 4. the run from the police on Vršič: the same garage car
-  const pol = await page.evaluate(async () => {
+  // 4. the duel in the traffic on Vršič: the same garage car
+  const tf = await page.evaluate(async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-    document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="police"]').click(); await wait(200);
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
-    const P = g.race.player; return { pol: !!g.race.pol, id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num };
+    document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="traffic"]').click(); await wait(200);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.tf); k++) await wait(100);
+    const P = g.race.player; return { tf: !!g.race.tf, id: P.m.id, color: P.color, deli: P.deli, low: P.dLower, num: P.num };
   });
-  T.check('the run from the police with the career off: the garage\'s car (blue, the springs, number 42)', pol.pol && pol.id === 'levs' && pol.color === 0x1c5fd6 && pol.deli && pol.deli.vzmeti === 16 && pol.low === 0.05 && pol.num === 42, JSON.stringify(Object.assign(pol, { color: (pol.color >>> 0).toString(16) })));
+  T.check('the duel in the traffic with the career off: the garage\'s car (blue, the springs, number 42)', tf.tf && tf.id === 'levs' && tf.color === 0x1c5fd6 && tf.deli && tf.deli.vzmeti === 16 && tf.low === 0.05 && tf.num === 42, JSON.stringify(Object.assign(tf, { color: (tf.color >>> 0).toString(16) })));
   }
   if (DEL !== 'dirka') {
   // 6. an old career with a retired car: each of them alone
