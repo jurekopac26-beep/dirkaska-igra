@@ -15,7 +15,7 @@ Povod: Suzuka, 1 krog, 8 avtov, suho, dan, na računalniku se zatika, čeprav po
 
 Igra nad 104 Hz riše vsako k-to osvežitev zaslona (`js/game.js`, `vsync`). Osvežitev je ocenila iz spodnje četrtine razmikov med klici, tudi ko je sama že izpuščala slike; ocena je zato nihala okoli meje in k se je menjal.
 
-Zdaj: ko je k nad 1, štejejo samo razmiki po izpuščenem klicu, velja srednji, k pa se zamenja šele, ko je zaslon jasno drug.
+Zdaj: ocena je povprečje razmikov blizu spodnje četrtine (daljše slike in neenakomerni klici je ne premaknejo). Ko je k nad 1, štejejo samo razmiki po izpuščenem klicu, k pa se zamenja šele, ko je zaslon jasno drug: kapica se vklopi nad 104 Hz in izklopi pod 101 Hz.
 
 | Zaslon | Preklopov k na minuto prej | potem | Sličic na sekundo potem |
 |---|---|---|---|
@@ -26,8 +26,11 @@ Zdaj: ko je k nad 1, štejejo samo razmiki po izpuščenem klicu, velja srednji,
 | 165 Hz | 53 | 0 | 55 |
 | 200 Hz | 29 | 0 | 67 |
 | 240 Hz | 0 | 0 | 60 |
+| 100 Hz, klici ±0,5 ms | 6 | 0 | 100 |
+| 102 Hz, klici ±0,5 ms | 105 | 0 | 102 |
+| 105 Hz, klici ±0,3 ms | 0 | 0 | 52 |
 
-Simulacija 60 s z raztrosom časov klicev; `tests/zaslon-takt.test.js` jo ponovi. Fizika teče ves čas s korakom 1/120 s in se ne spremeni.
+Simulacija 60 s, klici zaslona ±0,15 ms, kjer ni drugače zapisano; `tests/zaslon-takt.test.js` jo ponovi. Fizika teče ves čas s korakom 1/120 s in se ne spremeni.
 
 ## 2. Obremenitev grafike
 

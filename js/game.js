@@ -7554,8 +7554,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   };
   // a screen over 60 Hz (O-3-3, docs/telefon-enakomerne-slicice.md): at most ~60 frames a second, every k-th of the screen's (120 Hz: every
   // other, 144 Hz: 72, 240 Hz: every fourth; 90 Hz as it is: every other would be 45). Less work a second, a phone less hot and less throttled;
-  // the race the same (fixed STEP: twice the steps a frame). The screen's rate from the browser's callbacks (the lower quarter of 30, then the middle one); once
-  // k is known only from the ones after a skipped callback: nothing was drawn before them, so they come at the screen's own rate, however
+  // the race the same (fixed STEP: twice the steps a frame). The screen's rate from the browser's callbacks (30 of them: the mean of
+  // those near the lower quarter, so that neither the frames longer than one nor the callbacks' own unevenness, half a millisecond, move
+  // it; the cap on over 104 Hz, off again only under 101: a 100 Hz screen went between 100 and 50 frames a second); once k is known only from the ones after a skipped callback: nothing was drawn before them, so they come at the screen's own rate, however
   // long a frame takes (taken from all of them, a frame longer than one of the screen's turned the cap off for half a second at a time,
   // on and off: 14 ms, 7 ms, 14 ms; docs/zatikanje-dirkalisca.md). k holds against small errors in the rate (165 Hz: 2.75 callbacks to a
   // frame, it went from 82 to 55 frames a second and back). A phone too slow for it (no callback skipped) draws every one of them. adaptive() is
@@ -7565,8 +7566,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const d = now - vs.t; vs.t = now;
     if (d > 2 && d < 50 && (vs.k === 1 || vs.spare)) vs.d.push(d);
     if (vs.d.length < 30) return;
-    vs.d.sort((a, b) => a - b); vs.ms = vs.d[vs.k > 1 ? 15 : 7]; vs.d.length = 0;
-    const q = 1000 / 60 / vs.ms, k = vs.ms < 1000 / 104 ? Math.max(1, Math.floor(q + 0.35)) : 1;
+    vs.d.sort((a, b) => a - b); const m = vs.d[7]; let n = 0, s = 0;
+    for (const x of vs.d) if (Math.abs(x - m) < m * 0.4) { s += x; n++; }
+    vs.ms = s / n; vs.d.length = 0;
+    const q = 1000 / 60 / vs.ms, k = vs.ms < 1000 / (vs.k > 1 ? 101 : 104) ? Math.max(1, Math.floor(q + 0.35)) : 1;
     if (vs.k === 1 || k === 1 || q + 0.35 < vs.k - 0.12 || q + 0.35 > vs.k + 1.12) vs.k = k;
   }
   function frame(now) {
