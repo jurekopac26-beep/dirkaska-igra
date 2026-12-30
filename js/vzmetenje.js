@@ -46,7 +46,7 @@ const Vzmetenje = (function () {
 
   // ---- what lies at a place of the track: out.p its kind (-1: asphalt, a kerb, paving, setts: flat), out.k how much of the relief (0 at the asphalt's edge, all of it 1.2 m on),
   // out.e how far past the road's edge and its kerb (m)
-  const DUNES = new Set(['sakhir', 'lusail', 'giza']);   // (def.offSurface 'gravel' that is a sandy desert: the wind's ripples)
+  const DUNES = new Set(['sakhir', 'lusail']);   // (def.offSurface 'gravel' that is a sandy desert: the wind's ripples)
   function half(T, q) {
     const wa = T.wa, b = T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N; let w = wa ? lerp(wa[q.a], wa[b], q.t) : T.w;
     if (T.walk) { const k = T.walk[q.d > 0 ? 1 : 0]; w += lerp(k[q.a], k[b], q.t); }

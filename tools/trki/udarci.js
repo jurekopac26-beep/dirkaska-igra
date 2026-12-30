@@ -10,7 +10,7 @@ const path = require('path');
 const { loadCore } = require(path.join(__dirname, '..', '..', 'tests', 'lib', 'core.js'));
 const SIM = require(path.join(__dirname, '..', '..', 'tests', 'lib', 'sim.js'));
 const C = loadCore();
-const TEN = ['nring', 'spa', 'bathurst', 'chapman', 'montreal', 'sacalobra', 'furka', 'killar', 'koli', 'zandvoort'];
+const TEN = ['nring', 'spa', 'bathurst', 'chapman', 'montreal', 'sacalobra', 'izoard', 'killar', 'koli', 'zandvoort'];
 const a2 = process.argv[2], ids0 = SIM.trackIds(C);
 const ids = !a2 || a2 === '10' ? TEN.filter((t) => ids0.includes(t)).concat(ids0.filter((t) => !TEN.includes(t))).slice(0, 10) : a2 === 'vse' ? ids0 : a2.split(',');
 const secs = +(process.argv[3] || 120), only = process.argv[4] ? process.argv[4].split(',') : null;

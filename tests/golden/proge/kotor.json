@@ -153,28 +153,31 @@
  },
  "world": {
   "kotor": {
-   "meshes": 875,
-   "verts": 931994,
-   "instances": 20738,
+   "meshes": 971,
+   "verts": 910638,
+   "instances": 21484,
    "props": 79,
    "crowd": 149,
-   "world": "847176ea",
+   "world": "c9ce98e5",
    "propsHash": "67c890c8",
    "floor": "94b9383b/10696",
    "groups": {
-    "-:MeshLambertMaterial": "5c8ec5a",
+    "-:MeshLambertMaterial": "8c1be155",
     "-:MeshPhongMaterial": "3fcea260",
+    "-:MeshBasicMaterial": "394a1285",
     "rob:MeshLambertMaterial": "99796006",
     "irFar:MeshLambertMaterial": "fba38bb1",
     "crowd:MeshLambertMaterial": "af93d56b",
-    "grmovje:MeshLambertMaterial": "dd767947",
     "ao:MeshBasicMaterial": "78f4bc5",
     "tyremarks:MeshBasicMaterial": "70d6ea1c",
     "roadwear:MeshLambertMaterial": "206e9f05",
-    "-:MeshBasicMaterial": "b4c6a065",
     "life:MeshLambertMaterial": "fc62fa2e",
     "lifeShadow:MeshBasicMaterial": "61f3ffab",
-    "life:MeshBasicMaterial": "4d622225"
+    "life:MeshBasicMaterial": "4d622225",
+    "vrsta-makija:MeshLambertMaterial": "a605e6a0",
+    "vrsta-trst:MeshLambertMaterial": "5cd6fa1a",
+    "vrsta-hrast:MeshLambertMaterial": "3125e2f1",
+    "podrast-trava:MeshLambertMaterial": "2d3e04fd"
    }
   }
  }

@@ -58,8 +58,6 @@
              in the day): the road in a pale cloud, the valley of the White Aragvi gone in it
     portomoniz rain of an Atlantic front on Madeira's north coast (the rain falls in the cool months, November to January; the
              trade wind's cloud belt hangs above the slope): low grey cloud on the slope, the Atlantic slate grey below the town
-    furka    a summer shower on the Furka in its cloud (the late afternoon's storms grow over the high ground; the dry inner
-             Valais has fewer than the Pre-Alps): a cold, pale cloud on the hairpins, the Rhône Glacier gone in it
     izoard   a late-afternoon storm over the Briançonnais, one of the sunniest corners of the Alps (summer's showers and storms
              are short): the dark base of the cloud over the larches and the scree, the sun dimmed
     tuzla    a lodos front over the hills above the Sea of Marmara (Istanbul's rain falls mostly from November to February, December
@@ -110,7 +108,6 @@
     ella:    { fog: 0x8d9a96, fogK: 0.52, near: 0.78, far: 0.74, sun: 0.28, hemi: 0.95, sheen: 0.85 },
     gudauri: { fog: 0xa5afb5, fogK: 0.55, near: 0.66, far: 0.66, sun: 0.3, hemi: 1.12, sheen: 0.75 },
     portomoniz: { fog: 0x87939a, fogK: 0.5, near: 0.85, far: 0.8, sun: 0.32, hemi: 1.05, sheen: 0.8, sea: [0x4a5c64, 0.75] },
-    furka:   { fog: 0xa8b2b8, fogK: 0.56, near: 0.62, far: 0.62, sun: 0.3, hemi: 1.12, sheen: 0.75 },
     izoard:  { fog: 0x8a939b, fogK: 0.5, near: 0.86, far: 0.8, sun: 0.34, hemi: 0.95, sheen: 0.8 },
     tuzla:   { fog: 0x86909a, fogK: 0.5, near: 0.88, far: 0.8, sun: 0.32, hemi: 1.05, sheen: 0.85, sea: [0x4e5f68, 0.7] },
     sepang:  { fog: 0x7b8788, fogK: 0.52, near: 0.8, far: 0.74, sun: 0.28, hemi: 0.93, sheen: 0.85 },

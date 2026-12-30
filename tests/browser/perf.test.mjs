@@ -5,27 +5,24 @@
 // Fails when the busiest of them needs more than tests/golden/perf.json allows (+10 % +5 draw
 // calls, +10 % +20k vertices), e.g. a change that makes a track or car too heavy for phones; and when a real track (not one
 // marked test: true, kept for testing only) needs more than the budget itself, 300 draw calls or 900k vertices, on average or at the
-// busiest of the six places (maxCalls, maxKverts; the new map not: it has only its reference's margin). The JavaScript time of
+// busiest of the six places (maxCalls, maxKverts). The JavaScript time of
 // physics+AI and of the render-side updates is only printed (it depends on the machine).
-// Then the new map of NEW VERSION · TEST 1 (js/newmap.js over Toskana, its still meshes merged by js/nvbake.js): the same budget at
-// twelve places round it (HOME, the garages, the infield, the hill, the motocross, the coast), behind the car (the
-// game's one camera), as 'newmap'.
 // And the crowd (#1180), as 'spa101': Spa with 101 cars from the grid, stepped through the start and the jam at the first corner; the
 // frame's counts after every second, the cars the physics steps per step and the JavaScript time over the lone car's, against the limits
 // written in its entry (crowd() below). Its average is within the budget; the busiest second (the jam) has only its reference's margin.
 //   node tests/browser/perf.test.mjs            check
 //   node tests/browser/perf.test.mjs --update   write new reference values
-//   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
+//   PERF_ONLY=suzuka,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
 //   PERF_DVA=1 node tests/browser/perf.test.mjs, perf-2.test.mjs   every other track of those above, each part its half (tests/run.js sets
-//                                                   it when both run; the big fields, the new map and the crowd in the first)
+//                                                   it when both run; the big fields and the crowd in the first)
 //   PERF_TEZKE=2 [PERF_ONLY=jezero,seoul] node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
 //                                                   average's; .github/workflows/meja-telefona.yml on every pull request with graphics)
 // A track over its limit is also told in Slovenian (proga, klici risanja, oglišča, meja): on the console, on GitHub as an error
 // annotation and in the step summary (GITHUB_STEP_SUMMARY), with a table of every track measured.
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, serve, launch, openGame, startTrack, trackIds, checker, tapNewVersion } from './lib.mjs';
+import { REPO, serve, launch, openGame, startTrack, trackIds, checker } from './lib.mjs';
 
 const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // the camera's shake on (Nastavitve · Tresenje kamere, off by default since 2. 11. 2026), as when the references were recorded: its jitter
@@ -39,47 +36,7 @@ const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // default is Vsi avti since 17. 11. 2026, in every version of the knocks): a rival with a crushed front corner steers otherwise, so the six
 // samples fall elsewhere (Zandvoort's busiest 910k vertices against 885k and Sakhir's 902k against 860k: the scenery in view there, the
 // same objects cost the same; with the pull as recorded Sakhir's six samples are the recorded ones)
-const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, pullAll: 0, dmgDet: process.env.PERF_DET === '0' ? 0 : 1 };   // (dmgDet 1: Podrobnosti poškodb Podrobne, the game's default, is what the budget is measured with; lib.mjs pins 0 for the other tests)
-// the new map (NEW VERSION · TEST 1, the title's button in the new menu): built and merged, the game stood still, the car put at each
-// place, the camera behind it; the busiest frame is checked as a track's is
-async function newMap() {
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345, menu: true });
-  await page.evaluate(() => {
-    window.__gl = { calls: 0, verts: 0 };
-    const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
-    const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
-    wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
-  });
-  await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 120000 });
-  await tapNewVersion(page);
-  await page.waitForFunction(() => { const g = window.__game; return g && g.race && g.race.nv && !document.getElementById('nv-load') && g.phase === 'racing'; }, null, { timeout: 600000, polling: 500 });
-  const r = await page.evaluate(() => {
-    const g = window.__game, P = g.race.player, H3 = window.__H3; g.pause();
-    const st = (k) => { const f = NVMenu.floors().find(q => q.key === k); return { x: f.x, z: f.z, h: f.h }; }, a0 = MK.at(0);
-    const places = [{ x: H3.home.x, z: H3.home.z, h: H3.home.h }, { x: a0.x, z: a0.z, h: 0 }, st('school'), st('circuit'), st('home'), st('police'), st('multi'),
-      { x: 40, z: 20, h: 0 }, { x: 20, z: 120, h: -1.6 }, { x: -205, z: -105, h: 0 }, { x: -272, z: -216, h: 0 }, { x: 300, z: -250, h: 1.6 }];
-    const s = [];
-    for (const cam of ['chase']) for (const p of places) {
-      P.place(p.x, p.z, p.h); P.vx = P.vz = 0; g.sim(0.2, true);
-      Render.resetCam(); for (let i = 0; i < 10; i++) Render.frame(1 / 60, 1, P, cam, {});
-      const c0 = __gl.calls, v0 = __gl.verts; Render.frame(1 / 60, 1, P, cam, {}); s.push([__gl.calls - c0, __gl.verts - v0]);
-    }
-    const c = s.map(x => x[0]), v = s.map(x => x[1]);
-    return { calls: Math.round(c.reduce((a, b) => a + b) / c.length), maxCalls: Math.max(...c), kverts: Math.round(v.reduce((a, b) => a + b) / v.length / 1000), maxKverts: Math.round(Math.max(...v) / 1000), jsMs: 0 };
-  });
-  out.newmap = r;
-  const gd = golden.newmap, line = `calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k)`;
-  if (update) console.log(`${'newmap'.padEnd(10)} ${line}`);
-  else if (!gd) T.check('newmap: within the phone budget', false, 'no reference');
-  else {
-    const why = [];
-    if (r.maxCalls > gd.maxCalls * 1.1 + 5) why.push(`draw calls ${r.maxCalls} > ${Math.round(gd.maxCalls * 1.1 + 5)}`);
-    if (r.maxKverts > gd.maxKverts * 1.1 + 20) why.push(`vertices ${r.maxKverts}k > ${Math.round(gd.maxKverts * 1.1 + 20)}k`);
-    T.check('newmap (NEW VERSION · TEST 1): within the phone budget', !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
-  }
-  T.check('newmap: no page errors', !errors.length, errors.slice(0, 5).join(' | '));
-  await ctx.close();
-}
+const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, crV: 4, pullAll: 0, dmgDet: process.env.PERF_DET === '0' ? 0 : 1 };   // (dmgDet 1: Podrobnosti poškodb Podrobne, the game's default, is what the budget is measured with; lib.mjs pins 0 for the other tests)
 const WRAP = () => {
   window.__gl = { calls: 0, verts: 0 };
   const gl = Render.info && document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
@@ -295,7 +252,7 @@ async function crowd() {
 const update = process.argv.includes('--update');
 const DVA = process.env.PERF_DVA === '1' && !update, DRUGI = process.env.PERF_DEL === '2';
 if (DRUGI && !DVA) { console.log('OK: the phone budget is not split (PERF_DVA): every track is measured in perf.test.mjs'); process.exit(0); }
-let only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks, 'newmap' among them)
+let only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks)
 const tezke = Math.max(0, Math.floor(+process.env.PERF_TEZKE || 0));   // (only the N heaviest real tracks: PERF_TEZKE, above)
 // the N real tracks (ids) with the most vertices per frame in perf.json: the busiest place's (maxKverts) first, then the average's
 // (kverts), then the busiest places' in turn, each once
@@ -351,10 +308,8 @@ try {
     }
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
-  await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
   const polja = GNECA.filter(id => !DRUGI && (!only || only.includes('gneca') || only.includes('gneca-' + id)));
   if (polja.length) await gneca(polja);
-  if (!DRUGI && (!only || only.includes('newmap'))) await newMap();
   if (!DRUGI && ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();

@@ -50,7 +50,7 @@
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
   // which materials: none of the road's (asphalt, kerbs, paving, gravel, the paint and the wear), water, glass, people, the moving things
-  const SKIPN = /^(crowd|life|lifeShadow|tyremarks|ao|roadwear|flags|people|umbrellas|paragliders)$/, SKIPK = /road-paint|water|brook|carPark|wheelRim|crew|gravelSeam|crowd|Crowd/;
+  const SKIPN = /^(crowd|life|lifeShadow|tyremarks|ao|roadwear|flags|people|umbrellas|paragliders)$/, SKIPK = /road-paint|water|brook|carPark|wheelRim|crew|crowd|Crowd/;
   const hY = new WeakMap();   // (a geometry's height, by its positions: the chunks of a plant share them)
   function geoH(g) {
     const p = g.attributes.position; let h = hY.get(p);
