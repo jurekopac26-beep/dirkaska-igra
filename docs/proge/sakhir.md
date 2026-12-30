@@ -271,7 +271,7 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 
 ## Pregled kroga 10 in oglišča (30. 12. 2026)
 
-- **Velik zaslon ob glavni tribuni** se riše kot na drugih progah: sliko v živo dajejo kamere posnetka (`js/world-zaslon.js` je enak kot na `main`). Slika iz zraka iz tega pregleda je vzeta ven (K1408), ker je datoteka skupna; o njej odloči partyslo.
+- **Velik zaslon ob glavni tribuni** se riše kot na drugih progah: sliko v živo dajejo kamere posnetka (`js/world-zaslon.js` je enak kot na `main`). Slika iz zraka iz tega pregleda je vzeta ven (K1408), ker je datoteka skupna; o njej odloči partyslo. (Pozneje je z #2470 prišla na `main` in je v igri, glej »Krog 12«.)
 - **Grmi ob cesti:** skrita sredica ima 24 oglišč namesto 60; vejice stojijo, kjer so stale.
 - **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810. Številke pri 5150 in 5200 m so izmerjene s sliko iz zraka; brez nje glej »Brez slike iz zraka«.
 - **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. **Odločeno 30. 12. 2026 (`d19-sakhir-prod`): prod je brez valov** (`prodVal: 0` v `def.sk`); drugod je pesek nespremenjen. Slika prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
@@ -299,6 +299,8 @@ Neodvisen pregled (K1382). Krog 11 spreminja samo videz te proge; trasa, ograje,
 - **Ostaja nad ~300 klici** (VISOKA): 600, 1200, 5200 in 5250 m. Vzrok je skupna koda: avti z moštvi pri 600 m okoli 198 klicev, pri 5200 m okoli 155 in še okoli 50 za sliko velikega zaslona. V datotekah te proge tega ni mogoče znižati brez vidne spremembe.
 
 ## Brez slike iz zraka (30. 12. 2026, K1408)
+
+**Ne velja več za zdajšnjo kodo:** `zaslon.zrak` je z #2470 na `main` in je ostal (glej »Krog 12«); spodnje številke so stanje kroga 11 brez nje.
 
 Slika velikega zaslona iz zraka je vzeta ven; drugo iz kroga 11 (videz, lažji grmi, stikalo za valove na produ, moker pesek) ostane. Vključen je `main` z #2468 (zaslon brez moštev v boksih).
 
