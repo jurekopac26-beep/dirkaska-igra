@@ -289,6 +289,14 @@
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112); txt(n, x0 + 256, y0 + 66, 54, '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (chA2Tex = t);
   }
+  function chOpenFoot(n, lim) {   // a shape without the faces that look at the ground (their normal's height under lim)
+    const G = n.index ? n.toNonIndexed() : n, p = G.attributes.position.array, keep = [];
+    for (let t = 0; t < p.length / 9; t++) { const q = t * 9, ax = p[q + 3] - p[q], ay = p[q + 4] - p[q + 1], az = p[q + 5] - p[q + 2], bx = p[q + 6] - p[q], by = p[q + 7] - p[q + 1], bz = p[q + 8] - p[q + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      if (ny / (Math.hypot(nx, ny, nz) || 1) > lim) keep.push(t); }
+    const f = new THREE.BufferGeometry();
+    for (const a in G.attributes) { const A = G.attributes[a], c = A.itemSize * 3, out = new A.array.constructor(keep.length * c); keep.forEach((t, k) => out.set(A.array.subarray(t * c, t * c + c), k * c)); f.setAttribute(a, new THREE.BufferAttribute(out, A.itemSize, A.normalized)); }
+    return f;
+  }
   function chPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a restio (a tuft of reed-like stems), 1 a fynbos shrub (grey-green
     // lumps), 2 a protea bush (green with pink flower heads), 3 a granite boulder (rounded, grey), 4 a few stones, 5 a tree (a stone pine: a trunk, a flat crown)
     const g = new GB(), R = rng(760 + kind), rs = API.ROCK_SMOOTH;
@@ -307,7 +315,7 @@
     } else if (kind === 1) {   // a twiggy grey-green shrub: a dark heart, all over it small leafy twigs, each its own shade, lit as the dome they stand on (24 broad ones read as a lump with
       // spikes; bluish enough that js/world-realizem3.js does not lay the ground's picture over them: under it the bush could not be told from the slope)
       API.ROCK_SMOOTH = true; ico(g, 0, 0.34, 0, 0.4, 0.8, [0.2, 0.215, 0.185], R, 0.34);
-      const nL = LOD.tier > 1 ? 40 : 24, wL = LOD.tier > 1 ? 0.062 : 0.08;
+      const nL = LOD.tier > 1 ? 34 : 24, wL = LOD.tier > 1 ? 0.069 : 0.08;
       for (let k = 0; k < nL; k++) { const t = Math.sqrt((k + 0.5) / nL), an = k * 2.4 + R() * 0.9, e = Math.sqrt(1 - t * t * 0.94), q = 0.78 + R() * 0.45, c = Math.cos(an), d = Math.sin(an), n = [c * t, e * 0.9 + 0.12, d * t], f = 0.84 + R() * 0.2, h = f + 0.2 + R() * 0.16, a2 = an + (R() - 0.5) * 1.6, wx = -Math.sin(a2) * wL * (0.8 + R() * 0.5), wz = Math.cos(a2) * wL * (0.8 + R() * 0.5);
         const x = c * t * 0.44 * f, y = 0.32 + e * 0.36 * f, z = d * t * 0.44 * f; g.triON([x - wx, y, z - wz], [x + wx, y, z + wz], [c * t * 0.44 * h, 0.32 + e * 0.36 * h + 0.05, d * t * 0.44 * h], n, n, n, [0, 0.1, 0], [0.27, 0.29, 0.245], [0.27, 0.29, 0.245], [0.5 * q, 0.525 * q, 0.45 * q]); }
     } else if (kind === 2) {   // a protea: a dark green bush of upright leathery leaves, four pink and cream flower heads among them
@@ -334,17 +342,12 @@
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5, d = 0.12 + R() * 0.22; dot(Math.cos(a) * d, 0.7 - d * 0.3 + R() * 0.06, Math.sin(a) * d, 0.07, k % 3 ? [0.86, 0.5, 0.17] : [0.85, 0.7, 0.24]); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere();
+    const geo = kind === 1 || kind === 2 || kind > 5 ? chOpenFoot(g.geometry(), -0.5) : g.geometry(); geo.computeBoundingSphere();   // (a bush stands in the ground: nobody sees the six faces under it)
     if (kind === 1 || kind === 5) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (a tree whatever its mean colour: js/world.js treeGeo takes only a clearly green shape for one, and the paler pine fell out of the thinning by the road, the paler shrub out of the shared vertices)
     return geo;
   }
   function chPineFar() {   // the stone pine from afar: its own three lumps without the faces that look at the ground (one flat dome instead of them changed the crown's outline in plain sight on the lower tiers, where the shapes change from 30 m)
-    const n = chPlantGeo(5), G = n.index ? n.toNonIndexed() : n, p = G.attributes.position.array, keep = [];
-    for (let t = 0; t < p.length / 9; t++) { const q = t * 9, ax = p[q + 3] - p[q], ay = p[q + 4] - p[q + 1], az = p[q + 5] - p[q + 2], bx = p[q + 6] - p[q], by = p[q + 7] - p[q + 1], bz = p[q + 8] - p[q + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-      if (ny / (Math.hypot(nx, ny, nz) || 1) > -0.72) keep.push(t); }
-    const f = new THREE.BufferGeometry();
-    for (const a in G.attributes) { const A = G.attributes[a], c = A.itemSize * 3, out = new A.array.constructor(keep.length * c); keep.forEach((t, k) => out.set(A.array.subarray(t * c, t * c + c), k * c)); f.setAttribute(a, new THREE.BufferAttribute(out, A.itemSize, A.normalized)); }
-    return f;
+    return chOpenFoot(chPlantGeo(5), -0.72);
   }
   function chPlantFar(kind, very) {   // the same plants from afar (a chunk's instances drawn with this shape beyond ~70 m from the camera): the same size, colours and
     // outline from a third of the faces. A restio of four broad stems, the bushes one five-sided dome open at the foot with the flowers' colour on its crown,
@@ -1255,10 +1258,10 @@
     }
     {   // the bushes that stand out of the carpet on the slopes within 26 m of the road, by the sources' mix: beds of rusty restio, silvery and dark shrubs, here and there a protea
       // or a heath. The carpet alone read from the chase camera as a painted cloth; a stream of random numbers of its own, so every other plant stays where it was
-      const RN = rng(3089), ST = 1.5 / dens;
+      const RN = rng(3089), ST = (LOD.tier > 1 ? 1.5 : 1.9) / dens;
       for (let s = 12; s < T.len - 12; s += ST) for (const side of [-1, 1]) for (let q = 0; q < 3; q++) {
         const i = T.idx(s), o = 0.7 + 25 * Math.pow(RN(), 1.35), [x, z] = onSide(s + (RN() - 0.5) * ST, side, o), r1 = RN(), r2 = RN(), r3 = RN(), r4 = RN();
-        if (onBr[i] || carpetAt(x, z) < 0.35) continue;
+        if (onBr[i] || carpetAt(x, z) < 0.35 || (q && o > (LOD.tier > 1 ? 9 : 4))) continue;   // (one of three from 9 m on, the lower tiers from 4 m: farther up the slope the carpet and the grid's own bushes stand close enough)
         const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 1.2 || hillIn(nn) || SK.y(nn) !== null || excluded(x, z) || sea(x, z)) continue;
         const y = chGround(x, z) + 0.2, bed = P.n5(x * 1.8 - 90, z * 1.8 + 30), re = 0.12 + 0.4 * sstep(0.45, 0.65, bed), t = 0.92 + r4 * 0.16;
         if (r1 < re) pk[0].add(x, y - 0.1, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, r2 < 0.6 ? [1.3 * t, 0.96 * t, 0.78 * t] : [t, t, 0.92 * t]);   // (rusty, some still olive)
@@ -1352,7 +1355,8 @@
           while (L < e.g.length - 1 && d > D[L] - (e.L > L ? 6 : 0)) L++;   // (6 m nearer before it goes back: no flicker at the border)
           if (L !== e.L) { e.L = L; m.geometry = e.g[L]; }
           if (CUT.includes(e.k)) { const on = L < (e.k === 5 ? 2 : 1) && LOD.tier > 1 && m.visible; if (on && !e.cut) e.cut = API.ownRnd(() => cutUp(e)); if (on !== !!e.on) { e.on = on; m.layers.mask = on || e.h ? 0 : e.ly; if (!on) for (const q of e.cut) q.m.visible = false; }
-            if (on) for (const q of e.cut) { const B = e.k === 5 ? D : [70], d = Math.hypot(v.x - q.x, v.z - q.z) - q.r; let l = 0; q.m.visible = !e.h; while (l < q.g.length - 1 && d > B[l] - (q.L > l ? 6 : 0)) l++; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
+            // (B: a quarter's own borders; the bushes change shape at 40 m like all the other plants, a pine at 85 m from the quarter's edge)
+            if (on) for (const q of e.cut) { const B = e.k === 5 ? [D[0], 85] : D, d = Math.hypot(v.x - q.x, v.z - q.z) - q.r; let l = 0; q.m.visible = !e.h; while (l < q.g.length - 1 && d > B[l] - (q.L > l ? 6 : 0)) l++; if (l !== q.L) { q.L = l; q.m.geometry = q.g[l]; } } } }
         if (LOD.tier < 2) { if (far) for (const f of far) if (f.on) { f.on = f.m.visible = false; for (const e of f.of) { e.j = false; e.m.layers.mask = e.h ? 0 : e.ly; } } return; }
         if (!far) far = API.ownRnd(() => farSets(sw));
         fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));   // (only where three or more of them are in the picture: with fewer the joined mesh saves next to nothing and draws the rest of the square for nothing)
