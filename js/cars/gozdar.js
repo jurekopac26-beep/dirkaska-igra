@@ -16,6 +16,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.1, pwr: 0.12, out: 1.3, turn: 0.9, w: 0.95, tv: 1.15 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 9, grip: 4, weight: 6, drift: 10 },
     price: 50000, pk: 'ppo', field: ['gozdar'],
+    // (its panes, core.js PANE, #2098 K133: the cab's windscreen, its rear window and each door's glass; a single cab, no quarter windows; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.22, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.27, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.08, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.08, lz: 1, k: 'DR' }],
     snd: { kind: 'v8', hz: 0.9, loud: 1.3 },
     expect: { t100: [3.73, 4.37], vmax: [219, 233], latG: [1.99, 2.09], d100: [24.7, 27.3] },
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

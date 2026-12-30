@@ -37,7 +37,10 @@ try {
       const st2 = { k: 0.2, blato: 0.1, scr: 0.35, strgi: null, xOn: false, udarci: [{ lx: -1, lz: 0.5, amt: 0.1, old: 1 }, { lx: 0.3, lz: 0.8, amt: 0.15 }] };
       const da = f(P, null, st), db = f({ m: M, dmg: 0.1, dz: [0, 0.5, 0, 0], roofDmg: 0, lost: {}, repairN: 0 }, da, st2), dc = f({ m: M, dmg: 0.1, dz: [0, 0.5, 0, 0], roofDmg: 0, lost: {}, repairN: 1 }, da, st2);
       const umaz = f({ m: M, dmg: 0, dz: [0, 0, 0, 0], roofDmg: 0, lost: {}, repairN: 0 }, null, st2);
-      return { wk, a, b, c, da: da && da.dirka, db: db && db.dirka, dc: dc && dc.dirka, umaz, nic: f({ m: M, dmg: 0, dz: [0, 0, 0, 0], roofDmg: 0, lost: {} }, null) };
+      // (#2098 K219: the vehicles with no glass at all, an empty list of panes: no glass on the garage's list, an older save's neither; the lamps stay)
+      const brez = ['mravlja', 'srsen', 'hudournik'].map(id => { const B = Core.MODELS.find(m => m.id === id), Q = { m: B, dmg: 0.5, dz: [0.9, 0.9, 0.9, 0.9], roofDmg: 0, lost: {}, winOut: [1, 1, 1, 1], lightOut: [0, 0, 0, 1], repairN: 0 };
+        const s1 = f(Q, null, st), s2 = f(Q, { dmg: 0.2, cona: {}, lost: ['steklo-spredaj', 'steklo-levo', 'luc-spredaj-levo'], kolesa: [], praske: 0 }); return { id, l1: s1 && s1.lost, okna: s1 && s1.dirka && s1.dirka.okna, l2: s2 && s2.lost }; });
+      return { brez, wk, a, b, c, da: da && da.dirka, db: db && db.dirka, dc: dc && dc.dirka, umaz, nic: f({ m: M, dmg: 0, dz: [0, 0, 0, 0], roofDmg: 0, lost: {} }, null) };
     });
     T.check('the exact state: the knocks, the dirt, the parts', r.da && r.da.k === 0.62 && r.da.blato === 0.4 && r.da.scr === 0.3 && r.da.udarci.length === 2 && r.da.lost.includes('doorL') && r.da.okna[0] === 1 && r.da.luc[3] === 1, JSON.stringify(r.da));
     T.check('the exact state, not repaired: the knocks add up (the next race\'s old ones not twice), the dirt the last race\'s', r.db && r.db.udarci.length === 3 && r.db.k === 0.2 && r.db.lost.includes('doorL') && r.db.okna[0] === 1, JSON.stringify(r.db));
@@ -45,6 +48,8 @@ try {
     T.check('a dirty car with no damage keeps its dirt (no damage to repair)', r.umaz && r.umaz.dirka && r.umaz.dirka.k === 0.2 && r.umaz.dmg === 0 && !r.umaz.lost.length, JSON.stringify(r.umaz));
     T.check('the snapshot: the zones', r.a && r.a.dmg === 0.4 && r.a.cona.spredaj === 0.6 && r.a.cona.levo === 0.3 && r.a.cona.streha === 0.1 && r.a.cona.zadaj === 0, JSON.stringify(r.a && r.a.cona));
     T.check('the snapshot: the lost parts by the garage\'s names', r.a && ['vrata-levo', 'pokrov-motorja', 'steklo-spredaj', 'luc-zadaj-desno'].every(n => r.a.lost.includes(n)), JSON.stringify(r.a && r.a.lost));
+    T.check('K219: the three vehicles with no glass: no glass on the list (the old groups broken), none in the exact state, an older save\'s glass dropped, the lamps kept',
+      r.brez.length === 3 && r.brez.every(b => b.l1 && b.l1.join() === 'luc-zadaj-desno' && b.okna && b.okna.join('') === '0000' && b.l2 && b.l2.join() === 'luc-spredaj-levo,luc-zadaj-desno'), JSON.stringify(r.brez));
     T.check('the snapshot: the torn wheel', !r.wk || (r.a.kolesa[1] === true && r.a.kolesa.filter(Boolean).length === 1 && !r.a.lost.includes(r.wk)), r.wk + ' ' + JSON.stringify(r.a && r.a.kolesa));
     T.check('knocks not repaired add up', r.b && r.b.dmg === 0.4 && r.b.cona.spredaj === 0.6 && r.b.cona.zadaj === 0.5 && r.b.lost.includes('vrata-levo'), JSON.stringify(r.b));
     T.check('repaired in the pits: only what it finished with', r.c && r.c.dmg === 0.1 && r.c.cona.spredaj === 0 && !r.c.lost.length, JSON.stringify(r.c));
