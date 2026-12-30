@@ -62,16 +62,16 @@ Naročilo uporabnika, 25. 12. 2026: veliko boljša grafika in realizem. Potek, �
 | Barva tal | trava: zelena/rdeča 1,02–1,07 in modra/rdeča 0,87; krošnje 1,03–1,14 in 0,89–0,91 (srednja vrednost s satelita, 6–64 m od ceste) | sivozelena, enotna po vsej dolžini | trava, gola zemlja in gozdna tla različnih tonov; satelitski odtenek iz skupne kode (`js/world-realizem5.js`) je bil že prej, modra je znižana za 16 % | ton: vir 2; znižanje modre in vzorec: domneva |
 | Brežine in useki | desno 200–500 m od starta 94–100 % dreves | temna gladka ploskev s kroglastimi grmi | gozdna tla z odpadlim listjem in nizko zeleno podrastjo, praproti in širokolistno grmovje; prerasle so tudi najbolj strme gozdne brežine; temne mahovnate skale | gozd: vir 3; rastline, njihova gostota in skale: domneva |
 | Gozd | vlažni gorski (premontanski) gozd, ~1950 mm dežja na leto, 72–94 drevesnih vrst na hektar | ena oblika drevesa iz nekaj ravnih ploskev | pet oblik dreves z listnatimi krošnjami, vsako malo drugačno | pas in raznolikost: viri 4–6; katera vrsta stoji kje: domneva |
-| Odprta pobočja | trava in grmičevje 14–60 m od ceste | prazna trata | goščava in visoka trava, samo kjer ju ima raba tal | raba tal: vir 3; rastline in vzorec: domneva |
+| Odprta pobočja | trava in grmičevje 14–60 m od ceste | prazna trata | goščava in visoka trava, samo kjer ju ima raba tal; na pašnikih od 29. 12. 2026 krave, konji, popašena trava in grmi v skupinah | raba tal: vir 3; rastline in vzorec: domneva |
 | Strehe hiš | 97,3 % hiš v državi ima pločevinasto streho | strme temne strehe, videz mestnih hiš | nizke strehe iz rebraste pločevine z napuščem; male lope s stenami iz desk ali pločevine | material: vir 7; naklon, barve in stene lop: domneva |
-| Stene, vrtovi | vrste sten v državi (vir 19, 20), katera hiša ima katero: ni vira; nadstropja so odločitev uporabnika (23. 12. 2026) | enake stene z vrstami oken | omet v poljih, vrata, veranda, betonski podstavek, trata, banane in bugenvilije | domneva |
-| Park ob razgledišču | pokošena svetlo zelena trata (zelena/rdeča 1,16–1,20), počivališča z mizami, 62 % brez dreves | pobočje kot drugod, zidane hišice | pokošena trata do roba ceste (na slikah igre 1,15–1,16) in 12 odprtih nadstreškov na izmerjenih tlorisih | park: viri 1, 3 in 9; trata: vir 13; da je pokošen tudi pas do ceste in kateri tlorisi so počivališča: sklep |
+| Stene, vrtovi | vrste sten v državi (vir 19, 20), katera hiša ima katero: ni vira; nadstropja so odločitev uporabnika (23. 12. 2026) | enake stene z vrstami oken | omet v poljih, vrata, veranda, betonski podstavek, trata, banane in bugenvilije; od 29. 12. 2026 shojena zemlja ob hiši, venec, odtočne cevi in sledi dežja | domneva |
+| Park ob razgledišču | pokošena svetlo zelena trata (zelena/rdeča 1,16–1,20), počivališča z mizami, 62 % brez dreves | pobočje kot drugod, zidane hišice | pokošena trata do roba ceste (na sliki igre na 2050 m v suhem 1,19; pred 29. 12. 2026 na istem mestu 1,23) in 12 odprtih nadstreškov na izmerjenih tlorisih | park: viri 1, 3 in 9; trata: vir 13; da je pokošen tudi pas do ceste in kateri tlorisi so počivališča: sklep |
 | Vhodna stavba razgledišča | bela stavba z grobim ometom, ravna streha s temno modrim pasom in imenom kraja, stopnice, tanek drog, vrtni zid s sivim robom, korito z rdečim ingverjem in hortenzijami; zadaj druga bela stavba z enako streho | ni je bilo: skupna koda izpusti stavbe tik za ograjo | obe stavbi na izmerjenih tlorisih (prva 10,1 × 6,6 m), prva ~10 m dlje od ceste kot v resnici | oblika: vir 12; tlorisa: Overture Maps (glej »Hiše«); višine, vrata in okna druge stavbe, potek tlakovane poti: domneva |
 | Bela ograja nad dolino | kvadratni stebrički s kapo, tri deske, rahlo cikcakasta; za njo rdeče cvetje in papaje | bela balustrada samo na terasi | enaka ograja ob robu parka in na terasi | oblika: viri 11 in 13; dolžina: domneva |
 | Rob nad dolino, levo 370–432 m od starta | dolga bujna trava, temni stari štori z bromelijami, palma pod robom | raven siv travnat pas z redkimi stožčastimi grmički | pas šopov dolge trave, 5 štorov in 3 palme tik za mejo ceste | vir 14; lege in število: domneva |
 | Dolina | pobočje se začne spuščati 45–90 m od ceste; v dolini rastejo gozd, pašniki in čajota (do 500 ha) | tla so se končala ~290–340 m od ceste, za njimi prazno | tla, gozd, pašniki, hiše, reka Páez, dve makadamski cesti in latniki čajote; meglica se začne dlje (`fogAt` 3; na ovinku pri 840–1130 m 1,1) | višine, raba tal, reka in cesti: viri 1, 3 in 8; katere parcele nosijo čajoto, širina reke in brzice, hiše v dolini: domneva |
 | Makadam pri 42 m desno | stanovanjska ulica brez asfalta (`surface=unpaved`) | enobarvna rjava ploskev | zemlja s kolesnicama in travo na sredini | podlaga: vir 1; kolesnici in barva: domneva |
-| Pokopališče | obris; oblike grobov vir nima | svetle gladke škatle | star omet, podstavki, plošče brez napisov; oblike, število in lege so enaki (izbira uporabnika `ujarras-grobnice` A) | obris: vir 1; videz: domneva |
+| Pokopališče | obris; oblike grobov vir nima | svetle gladke škatle | star omet, podstavki, plošče brez napisov, od 29. 12. 2026 del grobov v bledih barvah in rože ob križih; oblike, število in lege so enaki (izbira uporabnika `ujarras-grobnice` A) | obris: vir 1; videz: domneva |
 
 **Ne rišemo, ker za to cesto ni vira**: betonske mulde, žive meje (v Kostariki so pogoste, vir 10, ob cesti 224 pa jih noben vir ne potrdi), žične ograje, električni drogovi, nasadi kave ob cesti, plazovi. Bela ograja stoji samo ob parku razgledišča (vir 13). **Luč in sušna meglica** nista spremenjeni (druga seja).
 
@@ -338,3 +338,38 @@ Pregled proge s 4 pari (razlika v parih; cenejše sence, kjer je razlika do `mai
 Pred ponovitvijo so kazale največ: 1110 m VISOKA »Visoko« dež +16 %, 710 m isto +17 %, 3010 m VISOKA »Normalno« suho +16 %. Točka s 4 pari ima torej raztros okoli ±10 % ali več.
 
 Na 410 m je klicev risanja 129 (`main` 119) in 400 tisoč oglišč (`main` 654 tisoč); največ klicev po progi je 267 na 3010 m, kot pred tem krogom.
+
+## Deseti krog: deset najšibkejših mest (29. 12. 2026)
+
+Mesta so izbrana na slikah iz kamere za avtom, NIZKA in VISOKA. Trasa, višine in fizika vožnje so enake, spremenjene so samo datoteke te proge.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| 1. Pašnik na 2300 m | nobene živali | devet krav levo od ceste, dve se premikata | pašnik: raba tal, vir 3; krave: domneva |
+| 2. Tla globlje v gozdu | gola rjava tla, najbolj na NIZKA | podrast in listje, gola zemlja samo v zaplatah | gozd: vir 3; tla: domneva |
+| 3. Pašnika na 1400 in 3000–3200 m | prazna | šest krav na 1412 m, trije konji na 3055 m | kot 1 |
+| 4. Grmi na pašnikih | enakomerno posejane okrogle pike | grmi v skupinah, vmes popašena trava s šopi | domneva |
+| 5. Robovi stranskih cest (1050, 1660, 2240 m) | raven rob asfalta | trava neenakomerno sega čez rob | domneva |
+| 6. Okolica hiš | trava do stene | shojena zemlja ob hiši | domneva |
+| 7. Stene višjih hiš | gladke | venec med nadstropji, sledi dežja (ne na NIZKA), odtočne cevi, temnejši podstavek; število nadstropij je enako | domneva |
+| 8. Pokopališče | vsi grobovi enaki | del grobov v bledih barvah, rože ob križih, shojena tla vmes; oblike, število in lege so enaki | domneva |
+| 9. Senčniki gledalcev | enobarvna plošča | osem polj v dveh barvah, rob, zložljiv stol in hladilna torba, brez napisov | domneva |
+| 10. Trata parka (2050 m) | preveč živo zelena, zelena/rdeča 1,23 | 1,19 v suhem, 1,21 v dežju (vir 13: 1,16–1,20) | vir 13 |
+
+Ostra črta v meglici na 1850 m (`cloudMist`) je zapisana, a ni spremenjena.
+
+### Meritve
+
+Čas slike, osnova `94e161b7f` proti veji, 844×390, 15 izmeničnih parov na točko, kamera za avtom (zoom 1,4), mediana razmerij v parih. Točke so 410, 1050, 1110, 1660, 2300, 2800 in 3010 m; »NIZKA suho« ima še 250, 700, 1400, 2050 in 2400 m, »Visoko« je brez 410 in 1110 m. Programski WebGL, zato samo za primerjavo.
+
+| Nastavitev | Povprečje | Najslabša točka |
+|---|---|---|
+| NIZKA »Normalno«, suho | +0,4 % | +2,3 % (410 m) |
+| NIZKA »Normalno«, dež | +1,0 % | +3,1 % (410 m) |
+| NIZKA »Normalno« in cenejše sence, suho | +0,5 % | +1,9 % (2300 m) |
+| SREDNJA »Normalno«, suho | +0,7 % | +2,1 % (1660 m) |
+| VISOKA »Normalno«, suho | +1,5 % | +2,7 % (2300 m) |
+| VISOKA »Normalno«, dež | +1,3 % | +6,3 % (1110 m) |
+| VISOKA »Visoko«, suho | −0,4 % | +1,8 % (2300 m) |
+
+Na teh točkah je največ 173 klicev risanja in 577 tisoč oglišč (osnova 172 in 569 tisoč, obe na 1660 m); največje povečanje je 7 klicev in 16 tisoč oglišč na 2300 m.

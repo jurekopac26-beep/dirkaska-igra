@@ -145,6 +145,45 @@ Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; pod
 - **Pogledano**: podnevi 100, 1300, 3000 in 3640 m, v dežju 54 m pred startom ter 100, 1300, 3640 in 4100 m, na NIZKI podnevi 100 in 4100 m. Po popravku pasu: 54 m pred startom, 1076 in 2196 m na vseh treh ravneh, suho in dež, ter cela proga na SREDNJI podnevi na 100 m in v dežju na 200 m (0–4900 m): pasu ni. Ni pogledano: mrak in noč.
 - **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
 
+## Videz, krog 7: deset najšibkejših mest (29. 12. 2026)
+
+Osnova je krog 6 (`94e161b7f`). Spremenjen je `js/world-santoantao.js`; trasa, višine, trki in lege predmetov so enaki, klicev risanja in oglišč ni nič več.
+
+1. **Mrak (3640 m, 54 m pred startom)**: tlak in senca sta bila močno modra. Ob nizkem soncu osvetljuje senco sij polovice neba, ne samo modrina nad glavo: sivi tlakovci ostanejo sivi.
+2. **NIZKA, daljna pobočja (3000 m, 2530 m)**: bila so gladka, bledo zelena, s stopničastim robom. Zdaj imajo lise trave in zemlje ter temnejšo skalo na strminah (eno branje slike na točko).
+3. **NIZKA, megla (1205 m, 2530 m suho; 1205–4100 m dež)**: bližnji teren je bil pri ~200 m povsem bel, pobočja za njim pa temna z ostrim robom. Zdaj imata oba isto meglico, kot na SREDNJI in VISOKI. Višine terena niso spremenjene.
+4. **Zima**: tla, bankina in daljna pobočja so bila delno bela, delno poletna. Zdaj je sneg ena odeja, na strminah gleda skala, cesta je splužena z neravnim robom. **Na otoku v resnici ne sneži**; sneg je samo posledica izbire letnega časa v meniju. Ali naj proga zime ne ponudi, je odločitev uporabnika (`docs/tropi-brez-zime.md`).
+5. **Slamnate lise na bankini (2530, 3640, 3900 m)**: rumeni otoki trave so bližje barvi okolice.
+6. **Krpe asfalta na tlaku (1076, 1300, 2530, 3640, 3900 m)**: ravni sivi pravokotniki in zalite razpoke na ročno položenem tlaku ne sodijo. **Ostanejo**: odstranitev (`out.wearBare = () => true`) je preizkušena in dobra na pogled, zahteva pa še vnos proge v seznam `NO_WEAR` (`tests/browser/gfx.test.mjs`) in novo referenco sveta, torej skupne datoteke.
+7. **Vijuge na pobočjih (3640 m)**: ozke temne črte jarkov so širše, mehkejše in pretrgane.
+8. **Podporni zid (1300, 4700 m)**: kamni so različno veliki, prej skoraj enaki.
+9. **Grmi v jarkih**: manj zgoščeni v črte.
+10. **Dokument**: vrnjene so tri manjkajoče slike (`faza3-2312`, `vprasanje-3640-2312`, `zid-3640-pred-po`) iz stare veje.
+
+Viri: brez novih; barve in velikosti kamnov ter meglica so ocene, ne meritve. **Še šibko**: oranžne črte na policah pri 3640 m; svetle sence snega na NIZKI so precej modre; rob splužene ceste je nekoliko pravilen.
+
+**Čas sličice** proti osnovi `94e161b7f` (programski izris, stoječ avto; vsak zagon v svežem brskalniku, 6 parov, vrstni red strani se menja; povprečje zagonov ± standardna napaka). Osnova proti osnovi pri 200 m: −0,2 ± 1,6 %.
+
+| Raven | Vreme | Mesto | Zagonov | Razlika |
+|---|---|---|---|---|
+| NIZKA | suho | 200 m | 10 | +7,8 ± 1,1 % |
+| NIZKA | suho | 4100 m | 6 | +5,7 ± 2,6 % |
+| NIZKA | dež | −54 m | 6 | +5,2 ± 4,2 % |
+| NIZKA | zima | −54 m | 10 | +4,5 ± 1,8 % |
+| SREDNJA | suho | 4100 m | 6 | +2,6 ± 1,8 % |
+| SREDNJA | dež | −54 m | 6 | +0,1 ± 0,7 % |
+| VISOKA | suho | 3640 m | 6 | −1,1 ± 1,4 % |
+
+Pri 200 m na NIZKI stanejo skoraj vse daljna pobočja (brez njih +3 %). Na pravi grafični kartici ali telefonu ni merjeno.
+
+## Popravek: branje slik v pogojih (29. 12. 2026)
+
+Osnova je sveženj 11 (`5ae43fed5`). Spremenjen je samo `js/world-santoantao.js`, videz naj bi ostal enak. Slika, prebrana v pogoju, ki ne velja za vse štiri točke bloka, ima lahko ob robu pogoja napačno raven podrobnosti.
+
+- **Drobno zrno skal** (SREDNJA in VISOKA): koraki do sosednjih točk se izračunajo pred pogojem (`textureGrad`; WebGL 1 bere kot prej).
+- **Pobočja** (SREDNJA in VISOKA) in **bankina v dežju** (VISOKA, meja 18 m): sliki se na prehodu prekrivata, zato rob pogoja nikoli ne pade tja, kjer se slika vidi v celoti.
+- **Ostaja**: trde menjave smeri slike (bankina na NIZKI, strma daljna pobočja), kjer je rob že v sami sliki; popravek bi NIZKO upočasnil, ta pa nima rezerve.
+
 ## Tretja faza (23. 12. 2026)
 
 Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).

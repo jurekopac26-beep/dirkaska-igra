@@ -92,7 +92,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) on the V12 behind the seats: the filter on its top's left front, the ECU on its right
       // front, the turbos on its rear; the battery in the front boot by the left wheel's housing; the struts and bars at the wheels
-      filter_zraka: { x: -1.11, y: 0.62, z: -0.2 }, akumulator: { x: 1.29, y: 0.22, z: -0.48 }, turbo: { x: -1.75, y: 0.45, z: 0.36, twin: [-0.06, 0.03] },
+      filter_zraka: { x: -1.11, y: 0.62, z: -0.2 }, akumulator: { x: 1.29, y: 0.22, z: -0.468 }, turbo: { x: -1.75, y: 0.45, z: 0.36, twin: [-0.06, 0.03] },
       cip: { x: -1.1, y: 0.68, z: 0.22 },
       vzmeti: { in: 0.19, top: 0.66 }, amortizerji: { in: 0.19, top: 0.66 }, stabilizatorji: { in: 0.18, floor: 0.2 }, dim_gum: {},
     },
@@ -428,9 +428,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(1.9, 0.3, 0, 1.3, 0.09, [0.3, 0.3, 0.32], od('x'));
         ic([1.38, 0.22, 0.12], [1.38, 0.34, 0.12], 0.27, RU, { n: hi ? 10 : 8, capA: null });   // (the spare)
         K.deli('akumulator', () => {
-          bx(1.29, 0.22, -0.48, 0.2, 0.17, 0.14, IR, 'tfbr', B);
-          for (const dz of [-0.04, 0.04]) ic([1.29, 0.39, -0.48 + dz], [1.29, 0.41, -0.48 + dz], 0.012, dz < 0 ? [0.62, 0.1, 0.08] : AL, { n: hi ? 4 : 3, capA: null });   // (its terminals)
-          if (hi) { it([1.29, 0.405, -0.52], [0.9, 0.36, -0.5], 0.008, [0.62, 0.1, 0.08], 3); it([1.29, 0.405, -0.44], [1.12, 0.225, -0.4], 0.008, B, 3); }   // (its leads: to the bulkhead, to the floor)
+          bx(1.29, 0.22, -0.468, 0.2, 0.17, 0.14, IR, 'tfbr', B);
+          for (const dz of [-0.04, 0.04]) ic([1.29, 0.39, -0.468 + dz], [1.29, 0.41, -0.468 + dz], 0.012, dz < 0 ? [0.62, 0.1, 0.08] : AL, { n: hi ? 4 : 3, capA: null });   // (its terminals)
+          if (hi) { it([1.29, 0.405, -0.508], [0.9, 0.36, -0.5], 0.008, [0.62, 0.1, 0.08], 3); it([1.29, 0.405, -0.428], [1.12, 0.225, -0.4], 0.008, B, 3); }   // (its leads: to the bulkhead, to the floor)
         });
         arc(0, 0.88, 0.99, 0.52, -0.36, 0.1, IR, -2.0, 2.0, hi ? 5 : 4, hi ? 8 : 6);   // (the servo on the bulkhead, ahead of the wheel)
         arc(0, 0.99, 1.1, 0.52, -0.36, 0.03, AL, -1.57, 1.57, 3, hi ? 6 : 0);   // (the master cylinder, its pale reservoir)
