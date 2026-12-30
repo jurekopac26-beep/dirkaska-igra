@@ -78,3 +78,12 @@ brez vidne spremembe slike.
 |---|---|---|---|
 | caracoles | 180 (230) / 381 (557) | 162 (195) / 461 (644) | 160 (198) / 398 (570) |
 | rastro | 215 (269) / 647 (781) | 200 (247) / 724 (886) | 197 (244) / 674 (827) |
+
+## Popravek (29. 12.): zima na razdeljenih celicah
+
+- Letni čas (`seasonWorld` v `js/render.js`) je pobarval samo združene kopije. Ko se je celica razdelila, so se vrnile mreže v poletnih
+  barvah in ostale takšne do nove dirke.
+- Zdaj se pobarvajo mreže, iz katerih je celica, celica pa barve prevzame od njih (`spoj.paint`). Kar je bilo v celico zapisano po
+  združitvi (`aPc`, rob ceste), se ob delitvi vrne v njene mreže (`back`). Slika je združena in razdeljena enaka, 0 točk razlike.
+- Prizadete izbrane proge (79 preštetih, zima, en obhod in noč): killar 110 od 212 celic, tapini 9 od 23, montreal 1 od 196.
+- Test: `tests/browser/zima-nizka-spoj.test.mjs`.

@@ -1,5 +1,5 @@
 {
- "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11; prizori */nova*: main 31da0863, kagerod/truck/nova: main 5465e2ab, speljevanje v klanec v Novi, #2389; spa/rally/nova, rbring/formula/nova, kagerod/truck/nova in spa/polje6/nova: 8abb2437 (fizika/nova-pesek-2712 pred združitvijo z M3), kjer greben v Novi avto razbremeni, dolina pritisne, 668 C): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
+ "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11; prizori */nova*: main 31da0863, kagerod/truck/nova: main 5465e2ab, speljevanje v klanec v Novi, #2389; spa/rally/nova, rbring/formula/nova, kagerod/truck/nova in spa/polje6/nova: 8abb2437 (fizika/nova-pesek-2712 pred združitvijo z M3), kjer greben v Novi avto razbremeni, dolina pritisne, 668 C; kagerod/truck/nova: d006571f (fizika/oprijem-30m-2912), kjer so gume po vožnji po travi čiste v 30 m, ne v 150 m, 810 A): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
  "prizori": {
   "spa/rally/vklop": {
    "koraki": 3600,
@@ -71,7 +71,7 @@
   },
   "kagerod/truck/nova": {
    "koraki": 3600,
-   "odtis": "d4c8f930ad25de63e1a244dd23a17387"
+   "odtis": "483271e75fb470a8822c4e01dd846363"
   },
   "spa/polje6/nova": {
    "koraki": 1080,

@@ -4,7 +4,10 @@
 // own drawing hooks, not culled by Render (world.cull) and not instanced; their points are put where the mesh's own matrix put them.
 // The parent stays the parent, so a group that is moved or hidden takes the joined meshes with it. If anything later touches a
 // joined mesh (its visible, material, geometry or matrix: a lamp switched on, a board swapped), its whole cell is split back into the
-// meshes it was made of first, as they were, and the change then lands on its own mesh. Cars, people and the rest are not in the world's
+// meshes it was made of first, as they were, and the change then lands on its own mesh. What the season paints (js/render.js seasonWorld) is
+// painted on the meshes a cell was made of (the joined mesh's `spoj`) and brought over to the cell (paint); what else was written into the
+// cell's points since it was joined (js/world-prehod.js: the land's colour at the road's edge) goes back to its meshes with the split:
+// joined or split, the picture is the same (tests/browser/zima-nizka-spoj.test.mjs). Cars, people and the rest are not in the world's
 // tree (js/render.js draws them), the physics never reads these meshes.
 (function () {
   'use strict';
@@ -77,9 +80,25 @@
     return out;
   }
 
+  // the colours of the cell's meshes brought over to the cell (the season painted them)
+  function paint(J) {
+    const c = J.mesh.geometry.attributes.color; if (J.done || !c || c.noSeason) return; let o = 0;
+    for (const m of J.ms) { const a = m.geometry.attributes.color, n = a.count * a.itemSize; c.array.set(n === a.array.length ? a.array : a.array.subarray(0, n), o); o += n; }
+    c.needsUpdate = true;
+  }
+  // what was written into the cell's points after it was joined, back to its meshes (the colours are painted there already; the places and
+  // the normals are the mesh's own, in its own space)
+  function back(J) {
+    const A = J.mesh.geometry.attributes;
+    for (const n in A) {
+      if (n === 'position' || n === 'normal' || n === 'color' || !A[n].version) continue; let o = 0;
+      for (const m of J.ms) { const a = m.geometry.attributes[n], k = a.count * a.itemSize; a.array.set(A[n].array.subarray(o, o + k)); a.needsUpdate = true; o += k; }
+    }
+  }
+
   // the cell split back into its meshes (something wants one of them as it was)
   function split(J) {
-    if (J.done) return; J.done = true;
+    if (J.done) return; J.done = true; back(J);
     const p = J.mesh.parent;
     for (const m of J.ms) { for (const k of TRAP) { const v = m[k]; delete m[k]; m[k] = v; } delete m.updateMatrix; }   // (the value back as the mesh's own)
     if (p) { const at = p.children.indexOf(J.mesh); p.remove(J.mesh); for (const m of J.ms) { m.parent = null; p.add(m); } void at; }
@@ -135,7 +154,7 @@
       const zs = ms, g = join(zs), m0 = ms[0], M = new THREE.Mesh(g, m0.material);
       M.castShadow = m0.castShadow; M.receiveShadow = m0.receiveShadow; M.renderOrder = m0.renderOrder; M.frustumCulled = m0.frustumCulled;
       M.layers.mask = m0.layers.mask; M.name = m0.name; M.matrixAutoUpdate = false; M.updateMatrix();
-      const J = { mesh: M, ms, done: false };
+      const J = M.spoj = { mesh: M, ms, done: false, paint() { paint(J); } };
       let at = Infinity; for (const m of ms) at = Math.min(at, p.children.indexOf(m)); for (const m of ms) p.remove(m);
       p.children.splice(Math.min(at, p.children.length), 0, M); M.parent = p;
       for (const m of ms) trap(m, J);
