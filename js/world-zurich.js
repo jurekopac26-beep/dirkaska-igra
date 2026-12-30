@@ -296,9 +296,11 @@
           'if ( zgl < 0.004 ) diffuseColor.rgb *= zwall * zsh; else {',   // (most of a front is wall: the glass is worked out only where there is some)
           'vec2 zp = ( zq - zO.xy ) / max( zO.zw - zO.xy, vec2( 1e-3 ) ); vec3 zroom = vec3( 0.1, 0.112, 0.132 ) * ( 0.7 + 0.9 * zh2 );',
           'float zcl = smoothstep( 0.35, 0.6, zpx ); vec3 zcu = mix( vec3( 0.62, 0.6, 0.55 ), vec3( 0.55, 0.47, 0.38 ), step( 0.72, zh3 ) ) ' + (lo ? ';' : '* ( 0.88 + 0.12 * sin( zp.x * 60.0 ) );'),
-          G ? 'if ( ( zrow < 1.5 || zrow > 6.5 ) ) { float zby = zp.y, zbx = floor( ( zq.x + zid.x ) * 9.0 ), zg1 = zhH( vec3( zbx, zb, 1.0 ) ), zg2 = zhH( vec3( zbx, zb, 5.0 ) );\n' +
-            '  vec3 zgd = zg2 < 0.25 ? vec3( 0.55, 0.5, 0.42 ) : zg2 < 0.45 ? vec3( 0.5, 0.2, 0.17 ) : zg2 < 0.6 ? vec3( 0.2, 0.32, 0.46 ) : zg2 < 0.8 ? vec3( 0.62, 0.6, 0.57 ) : vec3( 0.55, 0.44, 0.18 );\n' +
-            '  zroom = mix( vec3( 0.34, 0.29, 0.23 ), vec3( 0.12, 0.115, 0.11 ), smoothstep( 0.05, 0.8, zp.y ) ); if ( zby < 0.12 ) zroom = vec3( 0.46, 0.42, 0.36 ); else if ( zby < 0.2 + 0.36 * zg1 && fract( ( zq.x + zid.x ) * 9.0 ) > 0.18 ) zroom = zgd * ( 0.75 + 0.5 * zp.y );\n' +
+          G ? 'if ( ( zrow < 1.5 || zrow > 6.5 ) ) { float zby = zp.y, zbq = ( zq.x + zid.x ) * 5.0, zbx = floor( zbq ), zbd = abs( fract( zbq ) - 0.5 ), zg1 = zhH( vec3( zbx, zb, 1.0 ) ), zg2 = zhH( vec3( zbx, zb, 5.0 ) );\n' +
+            // (the display: a few single things on their stands, or a plain panel at the back, before a dim room; no rows of goods)
+            '  zroom = mix( vec3( 0.3, 0.27, 0.23 ), vec3( 0.12, 0.118, 0.115 ), smoothstep( 0.05, 0.85, zby ) ); if ( zby < 0.07 ) zroom = vec3( 0.42, 0.39, 0.34 );\n' +
+            '  else if ( zg1 > 0.42 ) { float zst = 0.14 + 0.12 * zg2, zgh = zst + 0.16 + 0.26 * fract( zg1 * 7.0 ); if ( zby < zst ) { if ( zbd < 0.3 ) zroom = vec3( 0.5, 0.49, 0.46 ) * ( 0.7 + 0.3 * zby / zst ); } else if ( zby < zgh && zbd < 0.17 * sqrt( 1.0 - ( zby - zst ) / ( zgh - zst ) * 0.85 ) ) zroom = zg2 < 0.35 ? vec3( 0.2, 0.2, 0.21 ) : zg2 < 0.6 ? vec3( 0.5, 0.45, 0.37 ) : zg2 < 0.85 ? vec3( 0.27, 0.32, 0.37 ) : vec3( 0.42, 0.22, 0.19 ); }\n' +
+            '  else if ( zg1 > 0.24 && zby > 0.3 && zby < 0.82 && zbd < 0.38 ) zroom = vec3( 0.4, 0.385, 0.355 );\n' +
             '  totalEmissiveRadiance += zroom * vec3( 1.0, 0.8, 0.55 ) * ( zgl * ( 0.1 + 1.5 * uCity ) ); }\nelse ' : '',
           'if ( zh1 < 0.34 ) zroom = mix( zroom, zcu, step( 0.27, abs( zp.x - 0.5 ) ) ); else if ( zh1 < 0.5 ) zroom = zcu * 0.72; else if ( zh1 < 0.68 ) zroom = mix( zroom, vec3( 0.66, 0.65, 0.62 ) * ' + (lo ? '0.9' : '( 0.9 + 0.1 * sin( zp.y * 90.0 ) )') + ', step( 1.0 - 0.75 * zh2, zp.y ) );',
           lo ? 'vec3 zrc = mix( vec3( 0.36, 0.35, 0.34 ), vec3( 0.62, 0.66, 0.7 ), smoothstep( 0.2, 0.9, zp.y + zh2 * 0.5 - 0.25 ) );' :
@@ -410,7 +412,13 @@
         'diffuseColor.rgb *= zk * mix( vec3( 1.17, 1.13, 1.07 ), vec3( 1.15, 1.14, 1.12 ), z1.b );'],
       // (the vertex colour's blue by its red: gravel to 0.8, setts to 0.9, slabs to 0.965, over that asphalt; green by its excess a lawn)
       pave: [LOD.tier === 0 ? '' : 'vec2 zaq = vec2( vSw.x * 0.914 + vSw.z * 0.407, vSw.z * 0.914 - vSw.x * 0.407 ); float zag = zhS( vec2( floor( zaq.y / 54.4 ), 7.0 ) ); vec3 zaw = texture2D( uWe, zaq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb; float zwa = zag < 0.34 ? zaw.r : zag < 0.67 ? zaw.g : zaw.b;',
-        'float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zq = vColor.b / max( vColor.r, 0.01 );',
+        // (a lawn's edge: a clean line where the green's excess crosses 0.02, by its slope over the ground (zgw: metres to it), a granite edging 14 cm
+        // wide on the paving's side; the grid's soft mixture of the two taken out of either's colour. A green of its own, all of one tint: no edge)
+        'float zge = vColor.g - max( vColor.r, vColor.b ); vec2 zgx = dFdx( vSw.xz ), zgy = dFdy( vSw.xz ), zgs = vec2( dFdx( zge ), dFdy( zge ) ); float zgj = zgx.x * zgy.y - zgx.y * zgy.x, zgp = max( length( zgx ), length( zgy ) );',
+        'float zgl = abs( zgj ) > 1e-9 ? length( vec2( zgy.y * zgs.x - zgx.y * zgs.y, zgx.x * zgs.y - zgy.x * zgs.x ) ) / abs( zgj ) : 0.0, zgw = clamp( ( zge - 0.02 ) / max( zgl, 1e-4 ), -50.0, 50.0 );',
+        'float zgn = smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgw ), zgk = ( 1.0 - zgn ) * smoothstep( - 0.14 - 0.6 * zgp, - 0.14 + 0.6 * zgp, zgw ) * smoothstep( 0.004, 0.01, zgl ) * ( 1.0 - smoothstep( 0.1, 0.3, zgp ) );',
+        'float zgr = clamp( ( zge + 0.015 ) / 0.14, 0.0, 0.6 ); vec3 zpv = clamp( ( vColor.rgb - zgr * vec3( 0.5, 0.605, 0.355 ) ) / ( 1.0 - zgr ), 0.0, 1.0 ); zpv.g = max( zpv.g, 0.5 * ( zpv.r + zpv.b ) - 0.005 ); float zq = zpv.b / max( zpv.r, 0.01 );',
+        'diffuseColor.rgb *= mix( zpv, mix( vColor.rgb, vec3( 0.5, 0.605, 0.355 ), 0.7 ), zgn ) / max( vColor.rgb, vec3( 0.01 ) );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
         'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.29 + 0.25 * zhP.a, zas );',
         // (that asphalt: trodden and patched in broad fields, the paver's seams, trenches, cracks and covers of zhWearTex's sheets, along the town's blocks, its grey a little warm)
@@ -418,7 +426,8 @@
         'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
         'vec3 zgc = mix( vec3( 0.61, 0.665, 0.53 ), vec3( 0.75, 0.72, 0.57 ), smoothstep( 0.5, 0.8, z1.b * 0.6 + z2.r * 0.4 ) ) * ( ( 0.3 + 0.62 * zhP.b ) * ( 0.84 + 0.24 * z2.b + 0.08 * z2.r ) ) * mix( vec3( 0.86, 0.9, 0.84 ), vec3( 1.04, 1.01, 0.92 ), smoothstep( 0.25, 0.75, z1.r ) );',
         'zgc = mix( zgc, vec3( 0.85, 0.85, 0.78 ), smoothstep( 0.93, 0.985, zhP.b ) );',   // (the daisies)
-        'diffuseColor.rgb *= mix( zk * mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.965 ), zas ), zgc, zgn );'],
+        'diffuseColor.rgb *= mix( zk * mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.965 ), zas ), zgc, zgn );',
+        'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.5, 0.485 ) * diffuse * ( 0.86 + 0.28 * z2.r ), zgk );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
         'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * mix( 0.75, 0.4, clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ) ) ) * mix( 1.0, 1.0 / max( diffuse.r, 0.6 ), zp );'],
       wall: ['float zx = vSw.x * 0.8 + vSw.z * 0.6; vec4 z3 = texture2D( uZn, vec2( zx * 0.31, vSw.y * 0.04 ) );',
@@ -1421,6 +1430,9 @@
         [0.96, 0.92, 0.8], [0.78, 0.83, 0.88], [0.86, 0.62, 0.5]],   // the old town: ochre, light ochre, salmon, pale pink, pale green, light grey, white, cream, grey-blue, terracotta
       [[0.76, 0.78, 0.72], [0.81, 0.79, 0.72], [0.85, 0.79, 0.68], [0.92, 0.9, 0.84], [0.83, 0.84, 0.84], [0.88, 0.81, 0.7]],   // the 19th century: grey-green and warm sandstone, cream, light grey, buff
       [[0.88, 0.88, 0.86], [0.77, 0.78, 0.79], [0.92, 0.92, 0.9], [0.82, 0.81, 0.78], [0.84, 0.84, 0.82]]];   // the shops and offices: light stone, greys
+    // (lime and mineral paint weathered by the street: the palettes' tints held back towards their own grey, the strong ones the most; OSM's building:colour stays as tagged)
+    const mute = (c) => { const g = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, sat = (Math.max(...c) - Math.min(...c)) / Math.max(...c), k = 1 - 0.5 * sstep(0.06, 0.4, sat), d = 1 - 0.1 * sstep(0.1, 0.4, sat); return c.map(v => (g + (v - g) * k) * d); };
+    PALS.forEach(P => P.forEach((c, i) => { P[i] = mute(c); }));
     // the City (Bahnhofstrasse and round it), after the photograph in docs/proge/zurich.md, Viri: light grey limestone, and the sandstone's greige
     const PALC = [[0.85, 0.85, 0.83], [0.78, 0.76, 0.69], [0.8, 0.81, 0.81], [0.82, 0.78, 0.69], [0.9, 0.9, 0.88], [0.74, 0.74, 0.7]];
     const styleOf = (n, x, z, kind) => {

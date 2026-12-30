@@ -3951,9 +3951,9 @@ const Render = (function () {
     // (three.js draws it after it has picked what the camera draws, so the camera never draws them), hidden again after
     { const sm = renderer.shadowMap, r0 = sm.render, show = (on, cam) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
+        const cc = castCut(on, cam), whole = tierNow === 1 && dbg.allCast;   // (SREDNJA: the plants whose shadow can be seen)
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
-        castCut(on, cam); };   // (SREDNJA, VISOKA: what has a shadow that can be seen)
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || whole || (cc ? castSeen(of, fr) : boxesIn(of, fr))); } };   // (the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
       sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
@@ -5202,13 +5202,14 @@ const Render = (function () {
       return;
     }
     world.seasonKey = seaW = sea;
+    if (World.vrste && World.vrste.letniCas) World.vrste.letniCas(sea);   // (the plants' own seasons by species: bare or snowy, no general tint)
     const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set(), lawns = new Set(), spoj = [];   // (colour attributes: some are shared by several meshes, each is changed once)
     world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); if (o.spoj) spoj.push(o.spoj);
       for (const q of o.spoj ? o.spoj.ms : [o]) { const g = q.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); }   // (o.spoj: NIZKA's still meshes joined into one, js/telefon-spoj.js: the meshes it was made of are painted, below brought over to it, so that a cell split back is painted too)
       if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
     let n = 0;
     for (const m of mats) {
-      if (!m.color || roads.has(m.map)) continue;
+      if (!m.color || roads.has(m.map) || m.userData.vrste) continue;
       const U = m.userData; if (!U.c0) { U.c0 = m.color.clone(); U.map0 = m.map || null; if (U.dry) U.dry0 = U.dry.clone(); }
       const tone = texTone(U.map0), grassy = tone && tone[1] > tone[0] * 1.08 && tone[1] > tone[2] * 1.2, gravel = U.map0 && (U.map0 === tex.makadam || (world.dyn.wet && m === world.dyn.wet.road));
       if (sea === 'winter' && (grassy || gravel)) {   // (grass under snow; a gravel road packed with snow)
@@ -5789,14 +5790,15 @@ const Render = (function () {
     return true;
   }
   function castCut(on, cam) {   // (round the shadow map's pass, show: what it turned is turned back after it)
-    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; for (const m of stillNo) m.castShadow = true; stillNo.length = 0; return; }
+    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; for (const m of stillNo) m.castShadow = true; stillNo.length = 0; return false; }
     stillBack();   // (the shadow pass asks the view's layer too)
-    if (cam !== camera || !castOn() || !world) return;
+    if (cam !== camera || !castOn() || !world) return false;
     sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum(); _cL.subVectors(sun.target.position, sun.position); castN = 0;
     _cFr.setFromProjectionMatrix(_vPm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const p of _cFr.planes) if (p.normal.dot(_cL) <= 0) castPl[castN++] = p;
     if (world.still && !dbg.allStill) for (const s of world.still) { const m = s.m; if (!m.castShadow || !m.visible || !stillOk(s)) continue;
       let no = !fr.intersectsBox(s.b); for (let k = 0; !no && k < castN; k++) no = boxPast(s.b, castPl[k]); if (no) { m.castShadow = false; stillNo.push(m); } }
     if (world.cull) for (const c of world.cull) { const m = c.m; if (!m.castShadow) continue; const v = (m.visible || !!m.userData.ov) && castSeen(m, fr); if (v !== m.visible) { m.visible = v; castFl.push(m); } }
+    return true;   // (castPl is this frame's: the shadow copies by it too, show)
   }
   function unviewCull() { stillBack(); for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the

@@ -10,8 +10,10 @@ const browser = await launch();
 const errs = [];
 // (off: the look's own switch, so a page builds the world without this file's things)
 // (sw: the switches of the later content: gozd the woods and the ruins, grafiti the paint, poti the paths and the footbridge)
+// (?vrste=0: the species of js/world-vrste.js split the woods into meshes of their own by where each tree stands, and the things at the road move trees;
+//  here only the cost of the things at the road is counted)
 async function world(on, sw = {}) {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 320, height: 180 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?vrste=0', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 320, height: 180 });
   await page.evaluate(([v, w]) => { Object.assign(World.api.PL_LOOK.trebevic, w, { obcestje: v }); }, [on, sw]);
   await startTrack(page, 'trebevic', 'race');
   const r = await page.evaluate(() => {

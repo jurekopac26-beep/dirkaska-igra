@@ -755,7 +755,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
-      pitBox: [-290, 100, 1], vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
+      pitBox: [-290, 100, 1], gantryNotri: 0.5, vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
       curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.1, 0.32, 0.2], top: 4.2, post: [0.22, 0.35, 0.27] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link and its posts green as in the 2013 photograph, 721 B, 28. 12.)
       wear: [-1e9, 1e9, 0], roTaper: [14, 10], roMehko: 10, pasOdmik: true,   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
@@ -785,5 +785,46 @@
       m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK (uVzK * 0.08)'); };
       m.customProgramCacheKey = () => 'luCalm|' + key; m.needsUpdate = true; });
   }
-  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); return out; };   // (the shared builder: js/world-rbring.js)
+  // VISOKA in a crowd (22 cars, each its own draws): the shared builder's 128 m chunks of one material put together, the nearest pair first, up to
+  // LU_KOS.max index entries: fewer draws, the same triangles, so the same picture, and no more vertices, as js/perf-mesta.js draws of a bigger mesh
+  // only the stretch in view. Left as they are: a kind heavier than LU_KOS.vse on the whole track (the verge's pebbles), the ground's tiles, the
+  // plants (instanced: with their distance they cost more than they save), what World keeps a hold of and what moves. The see-through layers (the
+  // road's wear over its marks) are drawn in the order they were made: those are joined only where no other layer comes between; and
+  // the paint on the road (the grid, the DRS lines) stays by itself: js/world-cesta.js wears it afterwards, finding it mesh by mesh. Only after the build and under
+  // World's own numbers (the seeded race as before), and only on VISOKA: the lower tiers are as they were
+  const LU_KOS = { max: 24000, vse: 250000 };
+  function luZdruzi(out) {
+    const T = API.T, root = out.root, G = new Map(), VR = new Map(), I0 = new THREE.Matrix4(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
+    const S = []; root.traverse((o) => { if (o.material && o.material.transparent) S.push(o); }); S.sort((a, b) => a.renderOrder - b.renderOrder || a.id - b.id);
+    S.forEach((o, i) => { const p = S[i - 1]; VR.set(o, !p ? 0 : VR.get(p) + (p.material !== o.material || p.renderOrder !== o.renderOrder ? 1 : 0)); });
+    const crta = (o) => {   // (a plain coloured mesh with a third of its points on the road or more)
+      const m = o.material, P = o.geometry.attributes.position; if (!m.isMeshLambertMaterial || !m.vertexColors || m.map || m.transparent) return false;
+      let n = 0, on = 0; for (let k = 0, st = Math.max(1, Math.floor(P.count / 40)); k < P.count; k += st) {
+        const x = P.getX(k), z = P.getZ(k); let bd = Infinity, b = 0; for (let i = 0; i < T.N; i++) { const d = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
+        n++; if (Math.sqrt(bd) < T.wAt(b)) on++; }
+      return on > 0.33 * n; };
+    const add = (o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o.matrixAutoUpdate || o.children.length || Array.isArray(o.material) || o.hasOwnProperty('onBeforeRender') || o.geometry.groups.length || o === out.dyn.far || !o.matrix.equals(I0) || crta(o)) return;
+      const at = o.geometry.attributes, k = [o.parent.id, o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, VR.get(o), !o.geometry.index, ...Object.keys(at).sort().map((a) => a + at[a].itemSize)].join();
+      if (!G.has(k)) G.set(k, []); G.get(k).push(o);
+    };
+    for (const o of root.children) if (o.isGroup) { if (o !== out.ground) o.children.forEach(add); } else add(o);
+    const join = (L) => {
+      const g0 = L[0].geometry, g = new THREE.BufferGeometry(); let n = 0, q = 0, v = 0; for (const o of L) n += o.geometry.attributes.position.count;
+      for (const a in g0.attributes) { const A = g0.attributes[a], arr = new A.array.constructor(n * A.itemSize); q = 0; for (const o of L) { const b = o.geometry.attributes[a].array; arr.set(b, q); q += b.length; } g.setAttribute(a, new THREE.BufferAttribute(arr, A.itemSize, A.normalized)); }
+      if (g0.index) { const I = new (n > 65535 ? Uint32Array : Uint16Array)(L.reduce((s, o) => s + num(o), 0)); q = 0; for (const o of L) { for (const i of o.geometry.index.array) I[q++] = i + v; v += o.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(I, 1)); }
+      g.computeBoundingSphere(); return g;
+    };
+    API.ownRnd(() => { for (const L of G.values()) {
+      if (L.reduce((s, o) => s + num(o), 0) > LU_KOS.vse) continue;
+      const C = L.map((o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return { L: [o], s: g.boundingSphere.clone(), n: num(o) }; });
+      for (;;) {
+        let b = null, bd = Infinity;
+        for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > LU_KOS.max) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
+        if (!b) break; const [p, q] = b; p.L.push(...q.L); p.s.union(q.s); p.n += q.n; C.splice(C.indexOf(q), 1);
+      }
+      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
+    } });
+  }
+  World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
 })();

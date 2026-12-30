@@ -153,16 +153,17 @@
  },
  "world": {
   "zurich": {
-   "meshes": 912,
-   "verts": 2749804,
-   "instances": 3291,
+   "meshes": 959,
+   "verts": 2748429,
+   "instances": 4774,
    "props": 0,
    "crowd": 7,
-   "world": "66f7db59",
+   "world": "71b54b6f",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "d3dac278",
+    "-:MeshLambertMaterial": "1e35fc1",
+    "-:MeshBasicMaterial": "64dd8f05",
     "-:MeshPhongMaterial": "22f98425",
     "zhNight:ShaderMaterial": "1dcee759",
     "zhFar:MeshLambertMaterial": "5c2691a8",
@@ -170,8 +171,9 @@
     "ao:MeshBasicMaterial": "ffa13f9",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
     "roadwear:MeshLambertMaterial": "55a2b9a4",
-    "-:MeshBasicMaterial": "c2d5fa55",
-    "brakeBoards:MeshLambertMaterial": "313b5e9e"
+    "brakeBoards:MeshLambertMaterial": "313b5e9e",
+    "vrsta-listavec:MeshLambertMaterial": "b662d55c",
+    "vrsta-smreka:MeshLambertMaterial": "304a9780"
    }
   }
  }

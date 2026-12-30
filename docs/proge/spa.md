@@ -84,3 +84,16 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - V dežju so cesta, izletne cone in pas mirnejši, brez lis pod vodo; luže ostanejo.
   - Ni popravljeno: valovita pregrada pri 6700 m (je tudi v trkih).
   - Neodvisen pregled (30. 12. 2026): pas boksov z uvozom in izvozom, pas pomožnih boksov, pas ob zidu in dovozne ceste so z mirnim zrnom izgubili topli ton in bili ob progi modrikasti (200, 5200 m); ton imajo zdaj v barvi oglišč, enak kot pred krogom 11.
+- **Krog videza 12: modrikaste ploskve, črta čez pas boksov, krošnje** (30. 12. 2026; samo videz v `js/world-spa.js`; os, višine, širina, ograje, trki, vožnja ter število in mesta rastja so nespremenjeni).
+  - Dvorišča, parkirišča in servisne ceste (200, 5200 m) so v istem mirnem, toplo sivem asfaltu kot cesta. Prej so imeli modrikast ton in grobo zrno. Trdih temnih kvadratov na dvorišču pri 200 m ni več: svetlobo računamo po naklonu na 14 m, ne po posamezni celici terena.
+  - Tanke zelene črte čez pas boksov pri 200 m ni več: skozi stik med koncem pasu in izvozom je gledala trava, zdaj je pod stikom asfalt.
+  - Krošnje smrek, bukev in brez ob cesti niso več gladke ploskve: senčilnik doda šope listja in plasti vej, brez novih oglišč in klicev; do 90 m zbledi. Vzorec je približek, ne meritev.
+  - Zeleni pas pred ograjo je po barvi bližje travi za njo.
+  - Neodvisen pregled (30. 12. 2026): praprot ob robu gozda (1500 m) je bila iz šestih velikih prepognjenih ploskev; zdaj ima dvanajst ozkih listov v dveh vrstah z mehko svetlobo in bolj zelenim tonom. Število oglišč, klici in mesta so enaki; ton je ocena.
+- **Krog videza 13: barve proge, smreke, sence** (30. 12. 2026; samo videz v `js/world-spa.js`; os, višine, širina, ograje, trki, vožnja ter število in mesta rastja so nespremenjeni). Strani proge in javnih fotografij iz tega okolja ni bilo mogoče odpreti; viri so povzetki iskanja, toni in mere so ocena:
+  - Robniki so rumeno-rdeči namesto belo-rdečih: proga je leta 2022 dobila [barve Valonije](https://www.spa-francorchamps.be/en/spa-francorchamps-track-decked-out-new-colours). S tem ne velja več zapis o rdečih in belih robnikih iz kroga 8.
+  - Izletna cona ob Raidillonu (962–1220 m) in na izhodu zadnje šikane (6618–6750 m) ima za robnikom siv, rumen in rdeč pas v belgijskih barvah namesto zelenega. Črni pas je narisan srednje siv (pravilo brez zelo temnih ploskev). Razporeditev in širina pasov (do 2,6 m) sta domneva; ob prodišču so pasovi ožji.
+  - Smreke imajo na VISOKI raztrgan obris vej (do 60 m), na NIZKI so svetlejše.
+  - Sence dreves so tudi na VISOKI iz bolj grobe kopije, zožene na tri četrtine krošnje. V gneči z 22 avti je zato v gozdu do ~140 tisoč oglišč manj (62 s dirke: 850 → 711 tisoč).
+  - Ni popravljeno: tik po startu (8–9,5 s, 22 avtov, VISOKA) je kakšna sličica še do 1,32 milijona oglišč in 436 klicev. V njej se poleg slike za voznikom nariše še živa slika za veliki zaslon (`js/world-zaslon.js`, skupna datoteka). Brez nje je pri 8,75 s 0,72 milijona oglišč.
+  - Neodvisen pregled (22 avtov, 81 s dirke, VISOKA): povprečno 597 → 527 tisoč oglišč. Kopije dreves za sence dodajo 0–7 klicev risanja na sličico (povprečno okoli 1,5), ker jih izločanje nevidnih senc (`castCut`) ne zajame; največ klicev ostane 433. Na NIZKI ni razlike.

@@ -75,7 +75,7 @@ try {
         const pz = Tk.pitAt(P.q.s);
         if (!P.inPit && !P.pitAP && (P.repairN || 0) === s.rep0) { if (!pz && !P.pitG) { P.pitWant = true; } }   // (to the pits this lap)
         near = !!(pz || P.inPit || P.pitG);
-        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; s.track.push(L.lim); continue; }
+        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; if (!Tk.pitAt(P.q.s)) s.track.push(L.lim); continue; }   // (on the track after the step too: half a second can end in the lane's first metres, where the limiter rightly hums)
         if (!near) { done = true; break; }
         if (P.pitState === 'repair' && s.fuel0 == null) { s.fuel0 = P.fuel; s.pitDur = P.pitDur; }
         g.sim(0.05, true); unstick(); t += 0.05; Render.scene.visible = false; Render.frame(0.05, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0);
@@ -100,8 +100,8 @@ try {
     const s = A.s, log = A.log, idx = (f) => log.map((e, i) => f(e) ? i : -1).filter(i => i >= 0);
     T.check('a race with fuel: the player stopped once in the pits (the stop\'s fill time from its fuel)', A.rep === 1 && A.fuelRate > 0 && !A.ev && s.fuel0 != null && s.fuel0 < 1, JSON.stringify({ rep: A.rep, fuelRate: A.fuelRate, fuel0: s.fuel0, pitDur: s.pitDur, t: A.t }));
     T.check('the limiter hums while the autopilot drives in the lane at the limit; not on the track, not slow into the box, not in the box, not once the player drives, not paused',
-      s.lane.length > 10 && s.lane.every(r => r[0] > 0.03) && s.track.every(v => v === 0) && s.laneSlow < 0.01 && s.repair.every(v => v === 0) && s.after.length > 0 && s.after.every(v => v === 0) && s.paused === 0,
-      JSON.stringify({ lane: s.lane.slice(0, 4), laneN: s.lane.length, slow: s.laneSlow, track: Math.max(0, ...s.track), box: Math.max(0, ...s.repair), after: Math.max(0, ...s.after), paused: s.paused }));
+      s.lane.length > 10 && s.lane.every(r => r[0] > 0.03) && s.track.length > 10 && s.track.every(v => v === 0) && s.laneSlow < 0.01 && s.repair.every(v => v === 0) && s.after.length > 0 && s.after.every(v => v === 0) && s.paused === 0,
+      JSON.stringify({ lane: s.lane.slice(0, 4), laneN: s.lane.length, slow: s.laneSlow, track: Math.max(0, ...s.track), trackN: s.track.length, box: Math.max(0, ...s.repair), after: Math.max(0, ...s.after), paused: s.paused }));
     const fT = Math.min(s.pitDur, 1.6 + (1 - s.fuel0) * 9) - 0.35, hoseIn = s.hose.filter(([t]) => t > 0.15 && t < fT - 0.1), hoseOut = s.hose.filter(([t]) => t > fT + 0.1);
     T.check('the fuel hose: on at the stop\'s start (its clunk), the fuel heard till the tank is full, off (its clunk); quiet after the stop',
       A.d.hoseOn === 1 && A.d.hoseOff === 1 && hoseIn.length > 5 && hoseIn.every(([, v]) => v > 0.05) && hoseOut.every(([, v]) => v === 0) && s.hoseAfter.every(v => v === 0),

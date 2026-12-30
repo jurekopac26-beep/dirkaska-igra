@@ -343,7 +343,7 @@ def scenery():
             ax, az, bx, bz = q[k:k + 4]; n = max(1, round(math.hypot(bx - ax, bz - az) / 8))
             for i in range(n + (1 if k + 4 >= len(q) else 0)): tr += [ax + (bx - ax) * i / n, az + (bz - az) * i / n]
     trees = [round(v * 2) / 2 for v in mv(tr)]
-    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lamp=lamp, lakes=lakes(), prod=prod(), trees=trees)
+    return D, LC, dict(bld=bld, stands=stands, pitb=pitb, tower=tower, svc=svc, alt=alt, mast=mast, lamp=lamp, lakes=lakes(), prod=prod(), prodVal=0, trees=trees)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the desert's low ridges and the hill
 # in the south, the towns to the north) ----
@@ -409,7 +409,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street
   // lamps along the service roads (lamp: the same: OSM), the ponds in
   // the infield (lakes: [name, x, z, ...]: OSM), the gravel bed in the run-off on the outside of Turn 4 (prod: [[x, z, ...]]: OSM natural=shingle,
-  // way 881756724; drawn by js/world-sakhir.js skProd and driven as gravel: sand below); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
+  // way 881756724; drawn by js/world-sakhir.js skProd and driven as gravel: sand below; prodVal 0: level, without the wind's sand waves, the user's choice of 30. 12. 2026); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
