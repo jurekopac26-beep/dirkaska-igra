@@ -5734,6 +5734,7 @@ const Render = (function () {
   // left to three.js. Known by the program it is drawn with: its text, as sent to the card, sets the place otherwise than three.js's own chunks do)
   const movSh = new WeakSet(), MOV = /\b(?:transformed|mvPosition|gl_Position)(?:\.\w+)?\s*[-+*\/]?=(?!=)[^;]*;/g, movStd = new Set(), movT = (t) => (t.match(MOV) || []).map((q) => q.replace(/\s+/g, ''));
   function movWatch(gl) {
+    if (!gl) return;   // (a renderer without a card, the tests in Node: nothing is drawn, nothing is cut)
     for (const k of ['begin_vertex', 'morphtarget_vertex', 'skinning_vertex', 'displacementmap_vertex', 'project_vertex', 'logdepthbuf_vertex']) for (const q of movT(THREE.ShaderChunk[k])) movStd.add(q);
     const f = gl.shaderSource; gl.shaderSource = function (sh, t) { if (movT(t).some((q) => !movStd.has(q))) movSh.add(sh); return f.call(gl, sh, t); };
   }
