@@ -58,7 +58,7 @@ const vse = (m, hex) => m.dvor === hex && m.igra === hex;
 const errs = [];
 try {
   { const { page, errors, ctx } = await odpri(ID, null); errs.push(errors);
-    const F = await garaza(page, 'levs', (id) => window.__garage.S.cars[id].color, ID, true);   // (the factory colour of a car the garage has no record of)
+    const F = 12;   // (its factory colour, js/garage.js color0; in Single race a car never touched follows the game's colour)
     // 1.
     let m = await meni(page, ID); T.check('1. nothing picked: the menu in the game\'s own colour', vse(m, HEX[ORANZNA]), h(m));
     let r = await dirka(page); T.check('1. nothing picked: the race in it too', r.id === ID && r.color === HEX[ORANZNA], h(r));
@@ -94,7 +94,7 @@ try {
     await page.waitForFunction(() => window.__game && window.__game.race && typeof Missions !== 'undefined' && Missions.run && window.__game.phase !== 'none', null, { timeout: 240000 });
     const r = await page.evaluate(() => { const P = window.__game.race.player, k = JSON.parse(localStorage.getItem('tdgp-career')); return { id: P.m.id, color: P.color, deli: P.deli || null, on: k.on, money: k.money, cars: k.cars, upg: Object.keys(k.upg) }; });
     T.check('6. mission 06 in the car not bought: blue, no part on it', r.on && r.id === ID && r.color === HEX[MODRA] && !(r.deli && Object.keys(r.deli).length), h(r));
-    T.check('6. the career\'s coins, cars and levels as they were', r.money === 5000 && r.cars.join() === 'levs' && r.upg.join() === 'levs', h(r));
+    T.check('6. the career\'s coins, cars and levels as they were', r.money === 5000 && r.cars.join() === 'levs' && !r.upg.length, h(r));
     await page.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
     const z = await page.evaluate(async (id) => { const wait = (ms) => new Promise(r => setTimeout(r, ms)); window.__game.onAction('to-title'); await wait(250); window.__game.onAction('to-car'); await wait(300);

@@ -304,7 +304,7 @@
   const GO = () => typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null;
   const skodaJe = (c) => !!((imam(c) && c.wreck) || (c.skoda && !(GO() && GO().prazen(c.skoda))));   // (damage to repair, on a car not bought too; a snapshot of dirt alone is washed, not repaired)
   // (the race's dirt alone on a car the service has no wash for (not bought, or a trial profile's, clean by its own state): Pranje from the car's view, free; the player's own is washed by the service: after Popravi its dirt stays, no button)
-  const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !c.kar && !(c.own && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
+  const umazanJe = (c) => { const d = GO() && c.skoda && GO().prazen(c.skoda) ? GO().dirkaOf(c.skoda) : null; return !!d && d.k >= 0.005 && !c.kar && !(c.own && !zastonj() && (S.mode === 'game' || svcCost(c, ['clean']).list.length)); };
   const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), wreck: c.wreck || null, num: 0, skoda: c.skoda || null }; };
   // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
   const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
@@ -749,7 +749,7 @@
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
-  function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); save(); render(); if (G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
+  function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); if (zastonj()) c.cond.clean = 1; save(); render(); if (G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
     if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {

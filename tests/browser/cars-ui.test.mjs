@@ -228,7 +228,7 @@ try {
   // app.test.mjs is the one about it)
   {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 480, height: 270 }, { context: { serviceWorkers: 'block' }, init: SETTLE });
-    const load = async (raw) => { await page.evaluate((raw) => localStorage.setItem('tdgp-settings', raw), raw); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
+    const load = async (raw) => { await page.evaluate((raw) => { localStorage.removeItem('tdgp-prosto'); localStorage.setItem('tdgp-settings', raw); }, raw); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
       return page.evaluate(() => ({ car: Core.MODELS[window.__game.S.car].id, stored: JSON.parse(localStorage.getItem('tdgp-settings') || 'null') })); };
     const m1 = await load(JSON.stringify({ carV: 2, car: 35, sound: 0, comm: 0 }));
     const m2 = await load(JSON.stringify({ carV: 3, carId: 'xx', car: 12, sound: 0, comm: 0 }));

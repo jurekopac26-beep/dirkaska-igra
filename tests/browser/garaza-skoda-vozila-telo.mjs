@@ -2,7 +2,7 @@
 // player crashed in a race is the same damaged car at the finish and then in the garage, until it is repaired.
 //  1. the game, the career with every vehicle the player's own, the test circuit alone (short: two laps): each vehicle of this part in a real race with a
 //     real crash (the barrier, in the second half of the last lap), to the results (a race ended by the wreck: through its Rezultati): the car
-//     damaged, its state kept (tdgp-career skoda[id], with the race's knocks); the race stands still from the moment it is kept
+//     damaged, its state kept (the free set, tdgp-prosto skoda[id], with the race's knocks); the race stands still from the moment it is kept
 //  2. the car screen's turntable (the first and the last of them): the car with the race's damage on it, not the whole one
 //  3. the garage (a page loaded anew), each vehicle: Popravi offered, the lamps, the glass, the wheels, the parts, the roof, the scratches, the
 //     dirt and the soot as at the finish; then Popravi: the car whole, its state gone, the others' kept; the body: what the damage moved in
@@ -79,7 +79,7 @@ export async function vozila(del) {
         // (the car compared is the one of the moment its state is kept: from then on the race takes no more steps. In play it goes on behind the
         // results, the autopilot at the wheel, and now and then (2 races of 40 with VIDRA) the car took another knock there, or a part of it
         // came off: on the race's car, rightly not in what was kept. The knocks not drawn yet when it was kept are drawn in the next frame)
-        const zapis = () => { const s = (g.career.skoda || {})[id]; return !!(s && s.dirka); }, korak = R.step, live = () => g.phase !== 'done' && g.screen !== 'over';
+        const zapis = () => { const s = ((JSON.parse(localStorage.getItem('tdgp-prosto') || '{}')).skoda || {})[id]; return !!(s && s.dirka); }, korak = R.step, live = () => g.phase !== 'done' && g.screen !== 'over';
         if (zapis()) return { err: 'its damage kept before the race' };
         R.step = function (dt) { if (!zapis()) korak.call(this, dt); };
         for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= R.laps && P.q.s > R.track.len * 0.5); k++) { g.sim(1, true); if (live() && (P.stuckT > 3 || P.wrongT > 3)) R.rescue(P); }
@@ -109,7 +109,7 @@ export async function vozila(del) {
         // time until no hanging part has moved for half a second; one that never came to rest there would still be off below)
         const g = window.__game, q = g.race.player, w = Render.viewOf(q), visi = () => ((w.kit && w.kit.hang) || []).map(H => H.n + H.s).join(' ');
         if (visi()) { q.speed = q.vx = q.vz = 0; for (let k = 0, n = 0, s = visi(); k < 900 && n < 30; k++) { Render.frame(1 / 60, 1, q, g.S.camera, { noFx: true }); const z = visi(); n = z === s ? n + 1 : 0; s = z; } }
-        const P = window.__game.race.player, v = Render.viewOf(P), k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), s = k && k.skoda && k.skoda[id];
+        const P = window.__game.race.player, v = Render.viewOf(P), k = JSON.parse(localStorage.getItem('tdgp-prosto') || 'null'), s = k && k.skoda && k.skoda[id];
         return Object.assign(eval(VI)(v), { a: eval(POS)(v), rn: v.body.geometry.userData.ranges || {}, screen: window.__game.screen, sk: s ? { dmg: s.dmg, n: s.dirka && Array.isArray(s.dirka.udarci) ? s.dirka.udarci.length : -1 } : null }); }, [VI, POS, id]);
       ura(id + ' results'); const d = premik(kn.a0, c.a); delete c.a;
       cilj[id] = Object.assign(c, { d });
@@ -139,19 +139,19 @@ export async function vozila(del) {
     }
 
     // 3. the garage (the page loaded anew: what it shows is what was kept)
-    const odpri = async (id) => { await page.goto(srv.base + '/garaza.html?car=' + id); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 }); };
+    const odpri = async (id) => { await page.goto(srv.base + '/garaza.html?prosto=1&car=' + id); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 }); };
     // (the car chosen and shown: the clock stepped by the test)
     const pokazi = (id) => page.evaluate(async ([VI, POS, id]) => { const g = __garage; g.hold = true; if (!g.G.cur || g.G.cur.M.id !== id || g.S.car !== id) g.pickCar(id);
       for (let i = 0; i < 400 && (g.G.busy || !g.G.cur || g.G.cur.M.id !== id); i++) { g.advance(0.5); await new Promise(r => setTimeout(r, 10)); }
       const c = g.G.cur; if (!c || c.M.id !== id) return { err: 'not shown: ' + (c && c.M.id) };
-      const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda || {}; window.__a1 = eval(POS)(c.v);
+      const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda || {}; window.__a1 = eval(POS)(c.v);
       return Object.assign(eval(VI)(c.v), { pop: !document.getElementById('g-popravi').hidden, cel: GarazaOsnova.stanje(c.spec.skoda).cel, own: !!g.S.cars[id].own, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
-    const popravljen = (id) => page.evaluate(async ([VI, POS, id]) => { const g = __garage, gone = () => { const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda, s = k && k[id]; return !s || !(s.dmg > 0.005); };
+    const popravljen = (id) => page.evaluate(async ([VI, POS, id]) => { const g = __garage, gone = () => { const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda, s = k && k[id]; return !s || !(s.dmg > 0.005); };
       g.advance(0.5); if (g.G.busy) g.onAct('skip');   // (the service's show: PRESKOČI, the player's own button, runs it to its end at once)
       for (let i = 0; i < 600 && !(document.getElementById('g-popravi').hidden && gone() && !g.G.busy && GarazaOsnova.prazen(g.G.cur.spec.skoda)); i++) { g.advance(0.5); await new Promise(r => setTimeout(r, 10)); }
       g.advance(0.5); const c = g.G.cur, a2 = eval(POS)(c.v), a1 = window.__a1, d = []; window.__a1 = null;
       if (a1 && a1.length === a2.length) for (let i = 0; i < a1.length; i++) { const x = a1[i] - a2[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); }
-      const k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda || {};
+      const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda || {};
       return Object.assign(eval(VI)(c.v), { d: a1 && a1.length === a2.length ? d : null, id: c.M.id, pop: !document.getElementById('g-popravi').hidden, gone: gone(), cel: GarazaOsnova.stanje(c.spec.skoda).cel, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
     if (dirkane.length) await odpri(dirkane[0]);
     let prvi = true;
