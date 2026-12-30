@@ -326,8 +326,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the battery right of the block: its cables to the starter and to the inner wing (the garage's battery in its place)
         K.deli('akumulator', () => {
           ibox(1.04, 0.316, 0.44, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18]);
-          run([[1.04, 0.5, 0.4], [0.9, 0.44, 0.38], [0.74, 0.31, 0.225]], 0.009, [0.8, 0.1, 0.08]);
-          run([[1.04, 0.5, 0.48], [1.04, 0.46, 0.548]], 0.009, RB);
+          run([[1.04, 0.5, 0.4], [0.92, 0.497, 0.45], [0.735, 0.29, 0.227]], 0.009, [0.8, 0.1, 0.08]);
+          run([[1.04, 0.5, 0.48], [1.04, 0.494, 0.548]], 0.009, RB);
           if (K.hi) for (const dz of [-0.04, 0.04]) icyl([1.04, 0.486, 0.44 + dz], [1.04, 0.506, 0.44 + dz], 0.012, dz < 0 ? [0.8, 0.1, 0.08] : D, { n: 3, capA: null });   // (its terminals)
         });
         // the garage's air filter: on a shelf on the left inner wing (drawn with it; the stock cleaner stays on the carburettor)

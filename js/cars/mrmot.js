@@ -72,7 +72,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       crte: { z: [0.26, 0.45], x: [[-1.08, 0.0], [0.82, 1.88]] },
       nalepke: { side: [[-0.15, 0.75], [0.92, 1.52], [-1.6, -0.95]], y: [0.62, 0.84], hood: { x: [1.66, 1.86], z: [0.06, 0.4] }, roof: { x: [-1.0, -0.45] } },
       soncni_pas: { x: [0.015, 0.13], lift: 0.003, w: 0.6 }, zamasek: { x: -1.3, y: 0.8, z: 0.889, r: 0.045 }, celjusti: { r: [0.075, 0.14], a: [70, 125] },
-      filter_zraka: { x: 1.35, y: 0.53, z: -0.47 }, akumulator: { x: 1.4, y: 0.4, z: 0.517 }, turbo: { x: 1.75, y: 0.45, z: 0.05 }, cip: { x: 0.6, y: 0.6, z: 0.15 },
+      filter_zraka: { x: 1.35, y: 0.53, z: -0.47 }, akumulator: { x: 1.415, y: 0.4, z: 0.517 }, turbo: { x: 1.75, y: 0.45, z: 0.05 }, cip: { x: 0.6, y: 0.6, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
@@ -320,9 +320,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const d of sides) { const s = d[0] === '-' ? -1 : 1;
               if (d.slice(-1) === 'x') K.rect(cx + s * sx / 2, cy + sy / 2, cz, sz, sy, col, od(d)); else K.rect(cx, cy + sy / 2, cz + s * sz / 2, sx, sy, col, od(d)); } };
           const up = (pts, col) => F(pts, col, [0, 1, 0], o);
-          K.deli('akumulator', () => { bx(1.4, 0.4, 0.517, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], ['x', '-x', '-z']);   // (ahead of the strut's top; the Visoki: its terminals and the live lead to the bulkhead)
-            if (K.hi) { K.rect(1.34, 0.572, 0.52, 0.03, 0.03, RD, od('y')); K.rect(1.46, 0.572, 0.52, 0.03, 0.03, AL, od('y'));
-              K.bar([1.34, 0.575, 0.52], [0.94, 0.705, 0.47], 0.009, RD, ob(3)); } });
+          K.deli('akumulator', () => { bx(1.415, 0.4, 0.517, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], ['x', '-x', '-z']);   // (ahead of the strut's top; the Visoki: its terminals and the live lead to the bulkhead)
+            if (K.hi) { K.rect(1.355, 0.572, 0.52, 0.03, 0.03, RD, od('y')); K.rect(1.475, 0.572, 0.52, 0.03, 0.03, AL, od('y'));
+              K.bar([1.355, 0.581, 0.52], [0.94, 0.705, 0.47], 0.009, RD, ob(3)); } });
           K.deli('filter_zraka', () => { K.cyl([1.35, 0.51, -0.47], [1.35, 0.69, -0.47], 0.085, HO, ob(4, { capA: null, capB: AL }));   // (the air filter's drum on the left head's cover, its duct to the intercooler's end)
             K.bar([1.38, 0.655, -0.43], [1.5, 0.68, -0.23], 0.034, HO, ob(3)); });
           bx(1.56, 0.645, 0, 0.26, 0.07, 0.46, [0.6, 0.61, 0.64], [0.34, 0.35, 0.37], ['x', 'z', '-z']);   // (the intercooler on the boxer under the bonnet's scoop: the turbo's pipe and the filter's duct end in it)
