@@ -184,9 +184,9 @@
     const plas = (f, r, oy, k) => { for (let q = 0; q < 1500; q++) f(r() < 0.55 ? 'rgba(60,50,35,' + 0.05 * k + ')' : 'rgba(255,255,255,' + 0.09 * k + ')', r() * 64, oy + r() * 63.6, 0.25 + r() * 0.5, 0.25 + r() * 0.4);
       for (let q = 0; q < 70; q++) f('rgba(70,60,45,' + 0.018 * k + ')', r() * 60, oy + r() * 60, 2 + r() * 9, 0.7 + r() * 3); };
     // ashlar: courses of blocks, each a shade apart, a light upper edge and a dark joint
-    const ashl = (f, r, oy, h, bw, j) => { for (let y = 0, k = 0; y < 63.9; y += h, k++) { for (let a = (k % 2) * bw / 2 - bw / 2; a < 64; a += bw) { const v = r(); f(v < 0.5 ? 'rgba(70,58,40,' + (0.09 * (0.5 - v)) + ')' : 'rgba(255,255,255,' + (0.3 * (v - 0.5)) + ')', Math.max(0, a), oy + y, bw, h);
+    const ashl = (f, r, oy, h, bw, j, hl = 0.35) => { for (let y = 0, k = 0; y < 63.9; y += h, k++) { for (let a = (k % 2) * bw / 2 - bw / 2; a < 64; a += bw) { const v = r(); f(v < 0.5 ? 'rgba(70,58,40,' + (0.09 * (0.5 - v)) + ')' : 'rgba(255,255,255,' + (0.3 * (v - 0.5)) + ')', Math.max(0, a), oy + y, bw, h);
         if (a > 0) { f('rgba(40,30,20,' + j + ')', a, oy + y, 0.4, h); f('rgba(255,255,255,0.3)', a + 0.4, oy + y, 0.3, h); } }
-      f('rgba(40,30,20,' + j * 1.3 + ')', 0, oy + y, 64, 0.5); f('rgba(255,255,255,0.35)', 0, oy + y + 0.5, 64, 0.35); } };
+      f('rgba(40,30,20,' + j * (hl < 0.3 ? 0.9 : 1.3) + ')', 0, oy + y, 64, 0.5); f('rgba(255,255,255,' + hl + ')', 0, oy + y + 0.5, 64, 0.35); } };
     // a casement window: the glass, its frame, the middle post, a transom and glazing bars, the shade the frames throw on the glass
     const win = (x, f, a, b, w, h, o) => { f(GL, a, b, w, h); const F = o.f || '#f4f1ea', t = o.t || 1.3, bar = (p, q, ww, hh) => { f('rgba(20,30,48,0.4)', p + 0.35, q + 0.5, ww, hh); f(F, p, q, ww, hh); };
       if (o.tr) bar(a, b + h * o.tr, w, t); for (const m of o.m || [0.5]) bar(a + w * m - t * 0.6, b, t * 1.2, h); for (const m of o.g || []) bar(a, b + h * m, w, t * 0.45);
@@ -202,7 +202,8 @@
       for (const a of [11.2, 42.8]) { f('rgba(30,24,16,0.34)', a + 0.8, 14.6, 10, 33.6); f('#a8a8a8', a, 13.6, 10, 33.6);   // (the open shutters, grey: zhFacade gives each house its colour)
         for (let y = 15; y < 46; y += 1.5) if (Math.abs(y - 30.4) > 1) { f('#6c6c6c', a + 1.2, y, 7.6, 0.6); f('#c6c6c6', a + 1.2, y + 0.6, 7.6, 0.35); } f('#8c8c8c', a + 9.6, 13.6, 0.4, 33.6); }
       sill(x, f, 21.4, 47, 21.2, '#dbd3c2'); }, true);
-    const hist = mk(1, (x, f, r) => { f('#ece6da', 0, 0, 64, 64); plas(f, r, 0, 0.6); ashl(f, r, 0, 8, 32, 0.13);
+    const hist = mk(1, (x, f, r) => { f('#ece6da', 0, 0, 64, 64); plas(f, r, 0, 0.6); ashl(f, r, 0, 8, 16, 0.11, 0.16);   // (blocks of 0.8 x 0.4 m, their upright joints as clear as the level ones: longer ones read as boards)
+     
       surr(f, 22, 14, 20, 38, 3.4, '#f1ecdf'); win(x, f, 22, 14, 20, 38, { tr: 0.28 });
       f('rgba(30,24,16,0.45)', 16, 8.6, 33, 2.2); f('#f3eee2', 15, 5.6, 34, 3.2); f('rgba(255,255,255,0.7)', 15, 5.6, 34, 0.8);              // the cornice over the window
       x.fillStyle = '#ede7da'; x.beginPath(); x.moveTo(16, 5.6); x.lineTo(32, 0.9); x.lineTo(48, 5.6); x.closePath(); x.fill(); x.strokeStyle = 'rgba(60,48,30,0.4)'; x.lineWidth = 0.6; x.beginPath(); x.moveTo(19.5, 5.2); x.lineTo(32, 1.9); x.lineTo(44.5, 5.2); x.stroke();   // its low pediment
@@ -407,13 +408,14 @@
         'float zk = 2.0 * ( zsg < 0.34 ? zwe.r : zsg < 0.67 ? zwe.g : zwe.b ) * ( 0.95 + 0.1 * fract( zsg * 17.0 ) ) * ( 0.82 + 0.36 * z1.r );',
         'diffuseColor.rgb *= zk * mix( vec3( 1.17, 1.13, 1.07 ), vec3( 1.15, 1.14, 1.12 ), z1.b );'],
       // (the vertex colour's blue by its red: gravel to 0.8, setts to 0.9, slabs to 0.965, over that asphalt; green by its excess a lawn)
-      pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zq = vColor.b / max( vColor.r, 0.01 );',
+      pave: [LOD.tier === 0 ? '' : 'vec2 zaq = vec2( vSw.x * 0.914 + vSw.z * 0.407, vSw.z * 0.914 - vSw.x * 0.407 ); float zag = zhS( vec2( floor( zaq.y / 54.4 ), 7.0 ) ); vec3 zaw = texture2D( uWe, zaq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb; float zwa = zag < 0.34 ? zaw.r : zag < 0.67 ? zaw.g : zaw.b;',
+        'float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zq = vColor.b / max( vColor.r, 0.01 );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
         'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.29 + 0.25 * zhP.a, zas );',
-        // (that asphalt: trodden and patched in broad fields, fine cracks along the noise's contours, its grey a little warm)
-        'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b )' + (LOD.tier === 0 ? '' : ' * ( 1.0 - 0.2 * ( 1.0 - smoothstep( 0.0, 0.016 + 0.6 * fwidth( z1.r ), abs( z1.r - 0.52 ) ) ) * smoothstep( 0.4, 0.6, z2.b ) )') + ', zas );',
+        // (that asphalt: trodden and patched in broad fields, the paver's seams, trenches, cracks and covers of zhWearTex's sheets, along the town's blocks, its grey a little warm)
+        'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b )' + (LOD.tier === 0 ? '' : ' * mix( 1.0, 2.0 * zwa, 0.85 )') + ', zas );',
         'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
-        'vec3 zgc = mix( vec3( 0.7, 0.735, 0.55 ), vec3( 0.79, 0.75, 0.58 ), smoothstep( 0.5, 0.78, z1.b * 0.6 + z2.r * 0.4 ) ) * ( zhP.b * ( 0.8 + 0.4 * z2.b ) ) * mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) );',
+        'vec3 zgc = mix( vec3( 0.7, 0.655, 0.6 ), vec3( 0.84, 0.72, 0.62 ), smoothstep( 0.5, 0.78, z1.b * 0.6 + z2.r * 0.4 ) ) * ( zhP.b * ( 0.72 + 0.44 * z2.b + 0.12 * z2.r ) ) * mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) );',
         'zgc = mix( zgc, vec3( 0.85, 0.85, 0.78 ), smoothstep( 0.93, 0.985, zhP.b ) );',   // (the daisies)
         'diffuseColor.rgb *= mix( zk * mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.965 ), zas ), zgc, zgn );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
@@ -423,18 +425,18 @@
       tile: ['float zpl = fwidth( vUv.x ) + fwidth( vUv.y ), zred = smoothstep( 0.05, 0.16, vColor.r - vColor.b );',
         'if ( zpl > 1e-5 ) { float zst = step( abs( vUv.y - ' + (1 - 15.5 / 128).toFixed(5) + ' ), 1e-4 ), zn = ( 1.0 - smoothstep( 0.06, 0.16, zpl ) ) * ( 1.0 - zst ); vec2 zr = vec2( vUv.x * 8.0, vUv.y * 4.0 ); float zrw = floor( zr.y ), zh = zhS( vec2( floor( zr.x - 0.5 * mod( zrw, 2.0 ) ), zrw ) );',
         '  vec3 zt = zh < 0.12 ? vec3( 0.74, 0.72, 0.74 ) : zh < 0.28 ? vec3( 1.12, 1.1, 1.05 ) : zh < 0.4 ? vec3( 1.05, 0.92, 0.82 ) : vec3( 0.9 + 0.17 * fract( zh * 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), zt, zn * mix( 0.9, 1.0, zred ) );',
-        '  if ( zst < 0.5 && zred < 0.5 ) { vec4 z4 = texture2D( uZn, vec2( vUv.x * 0.11, vUv.y * 0.012 ) ); float zcr = floor( zr.y * 0.5 ); diffuseColor.rgb *= ( 0.9 + 0.2 * zhS( vec2( zcr, 3.0 ) ) ) * ( 0.8 + 0.44 * z4.b ) * mix( vec3( 1.0 ), vec3( 1.1, 1.12, 1.06 ), smoothstep( 0.5, 0.68, z2.b * 0.6 + z4.r * 0.4 ) ); }',   // (slate: its courses a shade apart, the weathered fields paler, the rain's long streaks)
+        '  if ( zst < 0.5 && zred < 0.5 ) { vec4 z4 = texture2D( uZn, vec2( vUv.x * 0.11, vUv.y * 0.012 ) ); float zcr = floor( zr.y * 0.5 ); diffuseColor.rgb *= mix( vec3( 1.32, 1.34, 1.38 ), vec3( 1.0 ), smoothstep( 0.2, 0.42, diffuseColor.g ) ) * ( 0.94 + 0.12 * zhS( vec2( zcr, 3.0 ) ) ) * ( 0.88 + 0.26 * z4.b ) * mix( vec3( 1.0 ), vec3( 1.1, 1.12, 1.06 ), smoothstep( 0.5, 0.68, z2.b * 0.6 + z4.r * 0.4 ) ); }',   // (slate: its courses a shade apart, the weathered fields paler, the rain's long streaks)
         '  vec4 z3 = texture2D( uZn, vec2( vUv.x * 0.32, vUv.y * 0.035 ) ); float zso = smoothstep( 0.42, 0.8, z1.r * 0.6 + z3.r * 0.4 );',
-        '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.31, 0.24 ) * diffuse, zred * 0.32 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
+        '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso * mix( 0.45, 1.0, zred ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.31, 0.24 ) * diffuse, zred * 0.32 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
         '  float zv = vUv.y * mix( UVM, 1.0, 1.0 - zred );',
         '  if ( zst < 0.5 && zv >= 0.0 ) { if ( zv < 0.16 ) diffuseColor.rgb = vec3( 0.44, 0.4, 0.35 ) * ( 0.7 + 3.0 * zv ); else if ( zv < 0.24 ) diffuseColor.rgb *= 0.55; else if ( zv > 0.7 && zv < 0.78 ) diffuseColor.rgb = vec3( 0.3, 0.27, 0.24 ); else if ( zv > 0.6 && zv <= 0.7 ) diffuseColor.rgb *= 0.72; } }',
         'else diffuseColor.rgb *= ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.86, 0.87, 0.84 ), smoothstep( 0.45, 0.7, z1.r ) );'],
       grav: ['diffuseColor.rgb *= ( 0.8 + 0.4 * z1.r ) * ( 0.86 + 0.28 * z2.b ) * mix( vec3( 1.0 ), vec3( 0.8, 0.78, 0.735 ), smoothstep( 0.45, 0.8, z2.r * 0.55 + z1.b * 0.45 ) );'] }[kind];
     m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
     if (kind === 'pave' || kind === 'line') m.userData.wet = true;   // (Render's applyRoad darkens it in the rain, as the asphalt)
-    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph') sh.uniforms.uWe = { value: zhWearTex() }; if (wet) { sh.uniforms.uZt = zhT; sh.uniforms.uZw = typeof Render !== 'undefined' && Render.ext && Render.ext.svet ? Render.ext.svet.uW : { value: 1 }; }   // (uZw: how much lighter the sky in the puddles is, js/render-svetloba.js 5)
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph' || kind === 'pave' && LOD.tier > 0) sh.uniforms.uWe = { value: zhWearTex() }; if (wet) { sh.uniforms.uZt = zhT; sh.uniforms.uZw = typeof Render !== 'undefined' && Render.ext && Render.ext.svet ? Render.ext.svet.uW : { value: 1 }; }   // (uZw: how much lighter the sky in the puddles is, js/render-svetloba.js 5)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <project_vertex>', '#include <project_vertex>\nvSw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' ? '\nuniform sampler2D uWe;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;') + (wet ? '\nuniform float uZt;\nuniform float uZw;\n' +
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' || kind === 'pave' && LOD.tier > 0 ? '\nuniform sampler2D uWe;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;') + (wet ? '\nuniform float uZt;\nuniform float uZw;\n' +
         'float zhRg( vec2 q, float w ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - 0.24 * ( vec2( zhS( c + 3.7 ), zhS( c + 9.1 ) ) - 0.5 ); float h = zhS( c ), k = uZt * ( 0.8 + 0.5 * h ) + h * 7.0, p = fract( k ); return smoothstep( w, 0.0, abs( length( f ) - 0.36 * p ) ) * 4.0 * p * ( 1.0 - p ) * step( 0.35, zhS( c + 1.7 * floor( k ) ) ); }' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 )' + (kind === 'asph' ? '' : ', z2 = texture2D( uZn, vSw.xz * 0.13 )') + ';\n' + lines.join('\n').replace('UVM', '0.8'));
       if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
@@ -671,7 +673,7 @@
     };
     P.colFn = (x, z, ny, dd, cov, o) => {
       if (!sfK) sfMap();
-      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3), k = clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1), c = GCOL[sfK[k]], t0 = 0.96 + m * 0.08;
+      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3), k = clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1), c = GCOL[sfK[k] === 4 && dd < 1 ? 0 : sfK[k]], t0 = 0.96 + m * 0.08;
       let r = c[0] * t0, g = c[1] * t0, b = c[2] * t0;
       if (x > -48 && x < 26 && z > -145 && z < 16 && sideL(x, z)) { r = 0.67 * t0; g = 0.675 * t0; b = 0.635 * t0; }   // (between the square's slabs and the cycle track along the race's road: its stone's grey)
       const gr = Math.max(clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4), sfG[k] ? sstep(3, 8, sfD[k]) * 0.92 : 0) * (dd < 6 ? sstep(1, 6, dd) : 1);
@@ -1441,13 +1443,13 @@
       const okAt = (x, z, i) => { const k = cellK(x, z), n = nrNear(x, z), c = GCOL[sfK[k]]; return sfK[k] === 0 && c && sfG[k] === 0 && Math.abs(((n.i - i + N * 1.5) % N) - N / 2) < 12 && nrLCf(x, z, 1) < 0.15 && nrLCf(x, z, 2) < 0.15 && freeAt(x, z, 0.5) && Math.abs(nrGround(x, z) - T.hy[i]) < 1.6; };
       const top = (i, o, e) => { const p = Pt(i, o, 0), bar = o > 0 ? T.br[i] : T.bl[i], a = Math.abs(o); p[1] = Math.max(nrGround(p[0], p[2]) + 0.06, T.hy[i] + (a < bar + 0.8 ? 0 : -0.12 * clamp((a - bar - 0.8) / 2.2, 0, 1))) + e; return p; };
       const strip = (i0, n, o0, o1, c, e) => { for (let k = 0; k < n; k++) { const a = (i0 + k) % N, b = (a + 1) % N, A = top(a, o0, e), B = top(a, o1, e), C = top(b, o1, e), D = top(b, o0, e); scenN.get(A[0], A[2]).quadUp(A, B, C, D, [c, c, c, c]); } };
-      const seam = [0.17, 0.17, 0.175];
+      const seam = [0.24, 0.24, 0.245];
       for (const side of [-1, 1]) for (let i = 4, q = 0; i < N - 8; q++) {
         const h = crH(q, side * 7, 201), h2 = crH(q, side * 7, 202), h3 = crH(q, side * 7, 203), long = h < 0.3, n = Math.max(1, Math.round((long ? 9 + h2 * 12 : 1.6 + h2 * 3.6) / ds)), bar = side > 0 ? T.br[i] : T.bl[i], wd = long ? 0.55 + 0.3 * h3 : 1 + 1.6 * h3, o0 = bar + 1.1 + h3 * (long ? 1.2 : 2.6) + (h2 > 0.6 ? 2.4 : 0), i0 = i;
         i += n + Math.round((3 + 12 * crH(q, side * 7, 204)) / ds);
         let ok = !onBridgeS(i0 * ds) && i0 + n < N; for (let k = 0; ok && k <= n; k++) if (bend[i0 + k]) ok = false; else for (const o of [o0, o0 + wd]) { const p = Pt(i0 + k, side * o, 0); if (!okAt(p[0], p[2], i0 + k)) { ok = false; break; } }
         if (!ok) continue; nPatch++;
-        const t = crH(q, side * 7, 205), v = t < 0.55 ? 0.235 + 0.05 * t : 0.37 + 0.05 * t, c = [v, v * 1.005, v * 1.02];
+        const t = crH(q, side * 7, 205), v = t < 0.55 ? 0.3 + 0.05 * t : 0.37 + 0.03 * t, c = [v, v * 1.005, v * 1.02];
         strip(i0, n, side * o0, side * (o0 + wd), c, 0.03); strip(i0, n, side * o0, side * (o0 + 0.07), seam, 0.04); strip(i0, n, side * (o0 + wd - 0.07), side * (o0 + wd), seam, 0.04);
       }
     }
@@ -1683,13 +1685,13 @@
       return H;
     }
     function rfRoof(M, y0, col, bay, fg, rg, fr, rc, tk, cov, cop, near) {
-      const V = M.V, tu = RUV[tk], cw = col.map(v => v * 0.92), rs = rc.map(v => v * 0.62), ck = rc.map(v => v * 0.9);   // (a low step between two planes: the roof's own colour, no white bar across it)
+      const V = M.V, tu = RUV[tk], cw = col.map(v => v * 0.92), rs = rc.map(v => v * 0.62), ck = rc.map(v => v * 0.9), ch = rc.map(v => Math.min(1, v * 1.2));   // (a low step between two planes: the roof's own colour, no white bar across it)
       let n3 = 0;
       // (a plane under 2.5 m wide on average; whether it has an edge of its own; whether a wall over 1.5 m stands on it)
       for (const f of M.F) f.slim = f.a * 2 <= 2.5 * f.R.reduce((s, r) => s + r.reduce((t, i, k) => t + Math.hypot(V[i][0] - V[r[(k + 1) % r.length]][0], V[i][1] - V[r[(k + 1) % r.length]][1]), 0), 0);
       for (const [q, a, b] of M.out) if (Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1]) > 2) M.F[q].edge = true;
       for (const [[p, a, b], [q]] of M.inn) { const f = M.F[p], g = M.F[q], d = Math.min(f.h(a) - g.h(a), f.h(b) - g.h(b)), e = Math.max(f.h(a) - g.h(a), f.h(b) - g.h(b)); if (d > 1.5) g.foot = true; else if (e < -1.5) f.foot = true; }
-      const covT = cov.map(v => v * 0.55);   // (a narrow terrace between the parapet and the wall behind it: hardly any sky; the shadow map also lets the sun in along a wall's foot)
+      const covT = cov.map(v => v * 0.95);   // (a narrow terrace between the parapet and the wall behind it: hardly any sky; the shadow map also lets the sun in along a wall's foot)
       M.F.forEach((f, q) => {
         const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R); if (!cs.length) return;
         const ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.fl, fz = f.gr < 0.08, ex = fz ? 1 : f.gz / -f.gr, ez = fz ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
@@ -1712,7 +1714,7 @@
         // (a mansard's steep face over the ledge behind the parapet: its dormers' fronts are glazed, the narrow folds between them clad)
         const mans = lw.fl && lw.slim && lw.edge && hi.gr > 1.2 && mx < 3.4;
         const cheek = mx < 3.4 && tiled && fall > lw.gr * 0.5, front = !cheek && mn > 0.7 && Math.abs(m) > 1.05 && mx < 3.4 && (tiled ? l > 0.9 : (strip || mans && mn > 1.5) && l > 1.6 && l < 4.5);
-        const w = front || !cheek && mn > 1.9 && l > (hi.gr > 0.02 && hi.gr < 1.5 ? 2.2 : 0.9) && !(lw.slim && !lw.edge), cs = mx < 0.75 ? rs : cheek || mx < 3.4 && (l < 0.9 && !lw.fl || (strip || mans) && l < 4.5 || tiled && mn < 0.1 && l < 4.5) ? ck : cw, u = w ? Math.max(1, Math.round(l / (front ? 1.7 : mn < 2.2 ? 2.4 : bay))) : 0;
+        const w = front || !cheek && mn > 1.9 && l > (hi.gr > 0.02 && hi.gr < 1.5 ? 2.2 : 0.9) && !(lw.slim && !lw.edge), cs = mx < 0.75 ? rs : cheek || mx < 3.4 && (l < 0.9 && !lw.fl || (strip || mans) && l < 4.5 || tiled && mn < 0.1 && l < 4.5 || !lw.fl && !hi.fl && !w && mx < 2.6) ? cheek ? ch : ck : cw, u = w ? Math.max(1, Math.round(l / (front ? 1.7 : mn < 2.2 ? 2.4 : bay))) : 0;
         const cd = front && tiled ? col.map((v, i) => v * [0.84, 0.82, 0.78][i]) : null;   // (a dormer's face, wood and sheet metal: darker than the street's plaster)
         if (cheek) nCheek++; if (front) nFrontD++; const v = w ? Math.max(1, Math.round((da + db) * s / 2 / 3.2)) : 1;
         // (what is clad as the roof goes with the roofs, in their tiles: in the facades' material it would shine at night)
@@ -2551,11 +2553,11 @@
             const len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
             const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nrDist(mx, mz) > WR || inDeck(nn) || isWater(mx, mz) || onSideSt(mx, mz)) continue;
             const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = (k === 5 ? scenN : scen).get(mx, mz); drew = true;
-            if (k === 2) { const hc = vary([0.26, 0.36, 0.2], R, 0.08), H = h0 || 1.2; if (nrDist(mx, mz) > (LOD.tier === 0 ? 45 : 65)) { box(g, mx, y - 0.2, mz, len + 0.3, H + 0.2, 1.0, ang, hc, [0.3, 0.42, 0.22], true); continue; }
+            if (k === 2) { const hc = vary([0.15, 0.195, 0.115], R, 0.08), H = h0 || 1.2; if (nrDist(mx, mz) > (LOD.tier === 0 ? 45 : 65)) { box(g, mx, y - 0.2, mz, len + 0.3, H + 0.2, 1.0, ang, hc, [0.18, 0.232, 0.135], true); continue; }
               // (near the race a clipped hedge has a rounded section, its faces and its line not quite even, its leaves lighter and darker: every ~0.9 m)
               const n = Math.max(1, Math.round((len + 0.3) / 0.9)), c = Math.cos(ang), s = Math.sin(ang), SEC = [[-0.5, -0.2], [-0.53, H * 0.62], [-0.33, H], [0.33, H], [0.53, H * 0.62], [0.5, -0.2]], rows = [];
               for (let j = 0; j <= n; j++) { const u = (j / n - 0.5) * (len + 0.3), px = mx + c * u, pz = mz + s * u, gy = nrGround(px, pz), kx = Math.round(px * 5), kz = Math.round(pz * 5);
-                rows.push(SEC.map(([o, h], i) => { const b = crH(kx, kz, 102 + i) - 0.5, v = 1 + (crH(kx, kz, 108 + i) - 0.5) * 0.2, w = o + Math.sign(o) * b * 0.07; return [[px - s * w, gy + h + (h > 0 ? b * 0.07 : 0), pz + c * w], (i > 1 && i < 4 ? [0.31, 0.43, 0.22] : hc).map(q => q * v)]; })); }
+                rows.push(SEC.map(([o, h], i) => { const b = crH(kx, kz, 102 + i) - 0.5, v = 1 + (crH(kx, kz, 108 + i) - 0.5) * 0.5, w = o + Math.sign(o) * b * 0.07; return [[px - s * w, gy + h + (h > 0 ? b * 0.07 : 0), pz + c * w], (i > 1 && i < 4 ? [0.185, 0.24, 0.14] : hc).map(q => q * v)]; })); }
               for (let j = 0; j < n; j++) for (let i = 0; i < 5; i++) { const A = rows[j][i], B = rows[j][i + 1], C = rows[j + 1][i + 1], D = rows[j + 1][i]; g.quadO(A[0], B[0], C[0], D[0], A[1], [(A[0][0] + C[0][0]) / 2 + s * (SEC[i][0] + SEC[i + 1][0]) * 0.4, y + H * 0.3, (A[0][2] + C[0][2]) / 2 - c * (SEC[i][0] + SEC[i + 1][0]) * 0.4], null, [A[1], B[1], C[1], D[1]]); }
               for (const [r, o] of [[rows[0], 1], [rows[n], -1]]) for (let i = 1; i < 5; i++) g.triO(r[0][0], r[i][0], r[i + 1][0], hc, [r[0][0][0] + c * o, y, r[0][0][2] + s * o]); }
             else if (k === 3) box(g, mx, y, mz, len + 0.1, h0 || 1.1, 0.08, ang, [0.24, 0.26, 0.26], null, true);
@@ -2651,8 +2653,9 @@
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.5, shal: 0.5, lap: 0.5, surf: 0.4 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
       // soft patches of a darker green and a lighter blue (the wind's, the depth's: an estimate), the same in the open water and in the band along the walls
+      const DEEP = 'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.25, 0.6, 0.15 ) ) ), diffuseColor.rgb, 0.52 ) * vec3( 0.86, 0.92, 0.84 );\n';   // (the Limmat and the lake: a deep grey green, not turquoise)
       const patchy = (m, id, more) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + id;
-        m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'diffuseColor.rgb *= mix( vec3( 0.7, 0.84, 0.8 ), vec3( 1.24, 1.13, 1.12 ), 0.62 * wNoise( vWw.xz * 0.05 ) + 0.38 * wNoise( vWw.xz * 0.17 + 3.7 ) );\n' + more + '#include <normal_fragment_maps>'); }; };
+        m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'diffuseColor.rgb *= mix( vec3( 0.7, 0.84, 0.8 ), vec3( 1.24, 1.13, 1.12 ), 0.62 * wNoise( vWw.xz * 0.05 ) + 0.38 * wNoise( vWw.xz * 0.17 + 3.7 ) );\n' + DEEP + more + '#include <normal_fragment_maps>'); }; };
       const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); patchy(sea.material, '|zhs', ''); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); sea.renderOrder = 0.21; root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       // the band along the quay walls where the lake comes within 250 m of the road (the water lapping at the stone: little foam)
@@ -2731,7 +2734,7 @@
       // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
-      const VSC = [[0.8, 0.8, 0.81], ...GCOL.slice(1)];
+      const VSC = [[0.8, 0.8, 0.81], [0.735, 0.72, 0.655], ...GCOL.slice(2, 4), [0.75, 0.75, 0.735]];   // (OSM's setts beside the road in granite's grey; a gravel path beside the race's road: the run-off before the blocks is asphalt, def.runoffTarmac)
       const vsf = [new Uint8Array(N), new Uint8Array(N)];
       {
         const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];

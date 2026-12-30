@@ -170,7 +170,7 @@
     if (world && world.dyn) world.dyn.zaslon = null;
     const def = track && track.def; if (!def || def.test || !def.pit || !world || !world.root || !world.dyn) return null;
     const own = def.zaslon || SPOT[def.id]; if (!own) return null;
-    const sp = Object.assign({ turn: 50, W: 10, H: 5, y: 2.4 }, own);   // (a track's own place in its file: zaslon: { d, side, off })
+    const sp = Object.assign({ turn: 50, W: 10, H: 5, y: 2.4 }, own);   // (a track's own place in its file: zaslon: { d, side, off }; zrak: [ahead, up, aside] m, the live picture from the air instead of the replay's posts)
     const T = track, L = T.len, s = (((T.startS || 0) + sp.d) % L + L) % L, i = T.idx(s), j = T.idx(s + 4);
     let tx = T.px[j] - T.px[i], tz = T.pz[j] - T.pz[i]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
     const nx = T.nx[i] * sp.side, nz = T.nz[i] * sp.side, a = sp.turn * Math.PI / 180;
@@ -237,12 +237,18 @@
     // the TV camera: the replay's post ahead of the car until it is 60 m past it (Render's tvCams; by the straight the director's, prep),
     // zoomed so the car fills a third of the picture's width, panning smoothly after it
     const who = Z.who; if (!who) return false;
-    const T = Z.T, C = X.tvCams(), n = C.length, s = who.q && Number.isFinite(who.q.s) ? who.q.s : 0;
-    const k = postOf(Z, s, n), p = X.tvPost(k, 1); if (!p) return false;   // (a post not yet checked with the world: a ray or two a frame, the last picture meanwhile)
+    const T = Z.T, air = Z.info.spot.zrak, s = who.q && Number.isFinite(who.q.s) ? who.q.s : 0;
+    let k = 0, p = null; if (!air) { const n = X.tvCams().length; k = postOf(Z, s, n); p = X.tvPost(k, 1); if (!p) return false; }   // (a post not yet checked with the world: a ray or two a frame, the last picture meanwhile)
     const ty = (who.y || 0) + 0.7, ea = Z.drawn ? 1 - Math.exp(-Math.min(Z.acc, 0.5) * 9) : 1;
-    if (k !== Z.k) { Z.k = k; Z.ax = who.x; Z.az = who.z; } else { Z.ax += (who.x - Z.ax) * ea; Z.az += (who.z - Z.az) * ea; }
+    const cut = !Z.drawn || Z.k < 0; if (air || k !== Z.k) { Z.k = k; Z.ax = who.x; Z.az = who.z; } else { Z.ax += (who.x - Z.ax) * ea; Z.az += (who.z - Z.az) * ea; }
+    if (air) {   // (from the air, a track's zaslon.zrak: [ahead, up, aside] in m: before the car over the road, looking back down at it, turning smoothly with the road)
+      const i = T.idx(s), j = T.idx(s + 6), dx = T.px[j] - T.px[i], dz = T.pz[j] - T.pz[i], l = Math.hypot(dx, dz) || 1, e = cut || Z.hx == null ? 1 : ea * 0.35;
+      Z.hx = e < 1 ? Z.hx + (dx / l - Z.hx) * e : dx / l; Z.hz = e < 1 ? Z.hz + (dz / l - Z.hz) * e : dz / l; const h = Math.hypot(Z.hx, Z.hz) || 1, ux = Z.hx / h, uz = Z.hz / h;
+      p = { x: Z.ax + ux * air[0] - uz * air[2], y: (who.y || 0) + air[1], z: Z.az + uz * air[0] + ux * air[2] };
+    }
     const d = Math.hypot(p.x - Z.ax, p.y - ty, p.z - Z.az), fov = clamp(2 * Math.atan(3.6 / Math.max(1, d)) * 180 / Math.PI, 3, 50);
     const tc = Z.cam; tc.position.set(p.x, p.y, p.z); tc.lookAt(Z.ax, ty, Z.az); if (Math.abs(tc.fov - fov) > 0.01) { tc.fov = fov; tc.updateProjectionMatrix(); } tc.updateMatrixWorld();
+    Z.far = air ? d * 1.35 : 0;   // (from the air the whole picture is ground: nothing past it is drawn into it, draw)
     Z.dist = d; Z.acc = 0; Z.drawn = true; Z.info.feeds++;
     return true;
   }
@@ -250,13 +256,15 @@
   // the live picture into its target (Render's zaslonFeed sets the scene up for it: the fog, the sky, the cars out of the main view): the TV
   // camera's view, then the graphics over it; the shadows as the main view drew them (not again), the screen itself not in its own picture
   function draw(Z, renderer, scene) {
-    const rt0 = renderer.getRenderTarget(), ac = renderer.autoClear, sh = renderer.shadowMap.autoUpdate, au = scene.autoUpdate, I = renderer.info, ar = I.autoReset, c0 = I.render.calls, t0 = I.render.triangles;
+    const rt0 = renderer.getRenderTarget(), ac = renderer.autoClear, sh = renderer.shadowMap.autoUpdate, au = scene.autoUpdate, I = renderer.info, ar = I.autoReset, c0 = I.render.calls, t0 = I.render.triangles, C = Z.cam, far = C.far;
     renderer.shadowMap.autoUpdate = false; scene.autoUpdate = false; I.autoReset = false; Z.face.visible = false; Z.rt.texture.generateMipmaps = false; Z.ren = renderer;
+    if (Z.far) { C.far = Z.far; C.updateProjectionMatrix(); }
     try {
-      renderer.setRenderTarget(Z.rt); renderer.render(scene, Z.cam);
+      renderer.setRenderTarget(Z.rt); renderer.render(scene, C);
       Z.rt.texture.generateMipmaps = true; renderer.autoClear = false; renderer.render(Z.ovl.scene, Z.ovl.cam);
       Z.face.material.map = Z.rt.texture;
     } finally {
+      if (Z.far) { C.far = far; C.updateProjectionMatrix(); }
       Z.info.calls = I.render.calls - c0; Z.info.tris = I.render.triangles - t0;   // (what one picture costs: its draws and triangles, the tests)
       renderer.autoClear = ac; renderer.setRenderTarget(rt0); renderer.shadowMap.autoUpdate = sh; scene.autoUpdate = au; I.autoReset = ar; Z.face.visible = true; Z.rt.texture.generateMipmaps = true;
     }
@@ -269,6 +277,7 @@
   // (no cut and back). Render calls it when it builds the world (VISOKA), not in the race: Z.dir
   const DIR0 = -360, DIR1 = 60, DIR_S = 20;
   function prep(Z, X) {
+    if (Z.info.spot.zrak) return Z.dir = null;   // (from the air: no posts)
     const T = Z.T, L = T.len, C = X.tvCams(), n = C.length, dir = [];
     for (let d = DIR0; d <= DIR1; d += DIR_S) {
       const s = (((Z.s + d) % L) + L) % L, i = T.idx(s), x = T.px[i], y = (T.hasElev && T.hy ? T.hy[i] : 0) + 0.8, z = T.pz[i], k0 = Math.floor(s / 170) % n;
