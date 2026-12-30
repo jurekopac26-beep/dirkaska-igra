@@ -1109,6 +1109,49 @@
     return st;
   }
 
+  /* ---- the circuit's asphalt (round 16): the rubbered line in the tyres' long streaks, darker where they brake, the part nobody drives on paler with dust
+     (both fainter on NIZKA, whose picture has more contrast),
+     and between Turns 7 and 12 stretches laid anew (press reports of November 2026: the surface milled and laid anew between those turns; which metres, a
+     guess): darker, tarred joints at their ends and down the middle. Only the shader, no meshes: aSpR on the road's own meshes (the racing line's offset, how
+     hard they brake there, 1); the pit lane and the rest with the same material have none and stay as they were ---- */
+  const SP_NOVO = [[2496, 2752], [3030, 3236], [3462, 3590], [3772, 3850]];   // (metres along the road's own samples, from the finish line)
+  function spAsfalt(out) {
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, rl = T.gl || T.rl, brk = new Float32Array(N), mat = out.asphaltMat;
+    for (const c of T.corners) if (c.sev >= 2) for (let k = -60; k <= 14; k++) { const i = (c.i0 + k + N) % N; brk[i] = Math.max(brk[i], k < -10 ? sstep(-60, -14, k) : 1 - sstep(-4, 14, k)); }
+    out.root.traverse((m) => {
+      const g = m.isMesh && m.material === mat && m.geometry, u = g && g.attributes.uv, p = g && g.attributes.position; if (!u) return;
+      const A = new Float32Array(u.count * 3);
+      for (let i = 0; i < u.count; i++) {
+        const j = Math.round(u.getY(i) * 8 / ds) % N, o = u.getX(i) * 8 - w; if (!(j >= 0) || Math.hypot(p.getX(i) - T.px[j] - T.nx[j] * o, p.getZ(i) - T.pz[j] - T.nz[j] * o) > 0.05) return;   // (not the road itself)
+        A[i * 3] = rl[j]; A[i * 3 + 1] = brk[j]; A[i * 3 + 2] = 1;
+      }
+      g.setAttribute('aSpR', new THREE.BufferAttribute(A, 3));
+    });
+    const niz = spNizka(), F = (v) => v.toFixed(2), P = SP_NOVO.map(([a, b]) => `spJ(s, ${F(a)}, ${F(b)}, nw, jo);`).join(' ');
+    // (on a prototype of its own, not on the material: js/world-cesta.js wears only an asphalt without a shader of its own, and takes this one in)
+    Object.setPrototypeOf(mat, Object.assign(Object.create(Object.getPrototypeOf(mat)), {
+      onBeforeCompile(sh) {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aSpR; varying vec3 vSpR; varying vec3 vSpU;')
+          .replace('#include <project_vertex>', `#include <project_vertex>\nvSpR = aSpR; vSpU = vec3(uv.y * 8.0, uv.x * 8.0 - ${F(w)}, -mvPosition.z);`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+          varying vec3 vSpR; varying vec3 vSpU;
+          float spAh(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+          float spAn(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(spAh(i), spAh(i + vec2(1.0, 0.0)), u.x), mix(spAh(i + vec2(0.0, 1.0)), spAh(i + vec2(1.0, 1.0)), u.x), u.y); }
+          void spJ(float s, float a, float b, inout float nw, inout float jo) { float i = step(a, s) * step(s, b); nw = max(nw, i); jo = max(jo, 1.0 - smoothstep(0.12, 0.2, min(abs(s - a), abs(s - b)))); }`)
+          .replace('#include <color_fragment>', `#include <color_fragment>
+          if (vSpR.z > 0.5) {
+            float s = vSpU.x, o = vSpU.y, d = o - vSpR.x, nr = 1.0 - smoothstep(35.0, 110.0, vSpU.z), e = smoothstep(0.0, 25.0, min(s, ${F(T.len)} - s));   // (e: the noise fades out at the finish line, where the lap's metres start again)
+            float a = 0.5 + (spAn(vec2(o * 3.1 + 40.0, s * 0.045)) - 0.5) * nr * e, b = 0.5 + (spAn(vec2(o * 0.35 + 9.0, s * 0.06)) - 0.5) * e;
+            float nw = 0.0, jo = 0.0; ${P}
+            jo = max(jo, nw * (1.0 - smoothstep(0.05, 0.11, abs(o + 0.4))) * nr) * step(abs(o), ${F(w - 0.5)});
+            float gu = exp(-d * d / 7.0) * (${niz ? '0.14 + 0.16' : '0.24 + 0.24'} * vSpR.y) * (0.45 + 1.1 * a), pr = smoothstep(2.6, 7.5, abs(d) + (b - 0.5) * 3.4);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(${niz ? '1.3, 1.27, 1.2' : '1.46, 1.42, 1.32'}), pr * (1.0 - 0.6 * nw)) * (1.0 - gu * (1.0 - 0.35 * nw)) * (1.0 - 0.27 * nw) * (1.0 - 0.5 * jo);
+          }`);
+      },
+      customProgramCacheKey() { return 'spAsfalt16' + (niz ? 'N' : ''); },
+    }));
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { tablaZad: true, ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.22, mowB: 0, edge: [1.05, 1.0, 0.82], ground: spTrava, paveC: [0.62, 0.6, 0.56],   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
@@ -1142,7 +1185,7 @@
     });
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
     // darkens by less than the others' (js/render.js), which are pale to begin with
-    if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.68, 0.675, 0.66); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; }
+    if (out && out.asphaltMat) { const c = out.asphaltMat.color; c.setRGB(0.68, 0.675, 0.66); c.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.55); }; spAsfalt(out); }
     // the kerbs: painted anew (the coating of 2023 on the kerbs along the whole circuit, a public notice): clean red and white with a little dust in lengths, the tyres' rubber along the edge they climb
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || !m.material || m.material.map !== tex.curb) return;
