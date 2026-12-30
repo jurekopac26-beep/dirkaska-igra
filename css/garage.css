@@ -388,14 +388,14 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik .gk-glava.dva { padding-left: 0; } #g-klik .gk-glava.dva b { display: flex; gap: 6px; font-style: normal; }
 #g-klik .gk-glava.dva b button { width: auto; min-width: 84px; padding: 0 14px; border-radius: 17px; font-size: 14px; font-weight: 800; color: #dfe5ef; } #g-klik .gk-glava.dva b button.on { background: #ffac30; color: #20160a; }
 
-#g-klik .gk-moz button { flex: none; width: 92px; height: 100px; padding: 0 4px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
+#g-klik .gk-moz button { flex: none; width: min-content; min-width: 92px; height: 100px; padding: 0 4px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .08); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
 #g-klik .gk-moz button.on { background: rgba(255, 172, 48, .17); box-shadow: inset 0 0 0 2px #ffac30; }
 #g-klik .gk-moz img { flex: 1; min-height: 0; width: 0; min-width: 100%; object-fit: contain; opacity: 0; transition: opacity .15s; }
 #g-klik .gk-moz img.je { opacity: 1; }
 #g-klik .gk-moz img.iko { padding: 9px 0 5px; box-sizing: border-box; }
 #g-klik .gk-moz img.rez, #g-klik .gk-moz img.rez-s { object-fit: cover; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
-#g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste; na nizkem zaslonu ostane v eni in se razširi gumb) */
+#g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste, najdaljša beseda pri širši pisavi razširi gumb; na nizkem zaslonu ostane v eni in se razširi gumb) */
 #g-klik .gk-moz span { font-size: 12px; font-weight: 800; color: #ffd57e; display: inline-flex; align-items: center; }
 #g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span.zk { color: #b9c2d2; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
 
