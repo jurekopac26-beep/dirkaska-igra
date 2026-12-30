@@ -284,6 +284,11 @@
             // (a bare wall: its render weathered in fields, the rain's streaks down it, paler and greyer than the street's front)
             'if ( abs( zS.x ) < 1e-3 && ! zrl ) { float ztw = zt0( vOuW, zT ), zbl = log2( max( max( length( zdt ), length( zdy ) ) * 90.0, 1.0 ) ); vec4 zw1 = texture2DLodEXT( uZn, vec2( ztw * 0.045, vOuW.y * 0.055 ), zbl - 3.0 ), zw2 = ' + (lo ? 'zw1.brgb' : 'texture2DLodEXT( uZn, vec2( ztw * 0.35, vOuW.y * 0.03 ), zbl )') + ';\n' +
             '  zwall = mix( vec3( dot( zwall, vec3( 0.333 ) ) ), zwall, 0.8 ) * ( ( 0.85 + 0.24 * zw1.r ) * ( 1.0 - 0.2 * smoothstep( 0.52, 0.8, zw2.r ) ) * ( 0.95 + 0.1 * zw1.b ) ); }\n' +
+            // (a street's front: its render in broad fields a shade apart, the rain's dirt run down from the sills, most at their ends)
+            'if ( zF > 0.5 && ! zrl && zin < 0.5 ) { float ztw = zt0( vOuW, zT ), zbl = log2( max( max( length( zdt ), length( zdy ) ) * 90.0, 1.0 ) ); vec4 zw1 = texture2DLodEXT( uZn, vec2( ztw * 0.045, vOuW.y * 0.055 ), max( zbl - 3.0, 0.0 ) );\n' +
+            '  zwall *= mix( vec3( 0.86, 0.85, 0.82 ), vec3( 1.03, 1.025, 1.01 ), smoothstep( 0.3, 0.68, zw1.r ) );\n' +
+            (kind === 'com' ? '' : '  float zsy = ( zO.y - zc.y ) / max( abs( zS.y ), 1e-4 ) - 0.12, zex = min( abs( zc.x - zO.x ), abs( zc.x - zO.z ) ) / max( abs( zS.x ), 1e-4 ), zix = step( zO.x, zc.x ) * step( zc.x, zO.z );\n' +
+            '  if ( zD > 0.0 && zsy > 0.0 ) zwall *= vec3( 1.0 ) - vec3( 0.34, 0.36, 0.4 ) * exp( - zsy * 1.1 ) * max( zix * 0.4, exp( - zex * 5.0 ) ) * ' + (lo ? '0.8' : '( 0.35 + 0.95 * texture2DLodEXT( uZn, vec2( ztw * 0.7, vOuW.y * 0.03 ), zbl ).r )') + ';') + ' }\n' +
             'if ( zF > 0.5 ) { float zd = ( zF - zU.y ) / max( abs( zS.y ), 1e-4 ); zwall *= zd < 0.42 ? ( zd < 0.1 ? 1.12 : zd < 0.16 ? 0.72 : zd < 0.36 ? 1.06 : 0.62 ) : 1.0 - 0.4 * exp( - ( zd - 0.42 ) * 2.2 );' +
             ' zwall *= zhm < 0.3 ? ( zhm > 0.24 ? 1.12 : zhm < 0.07 ? 0.66 : 1.06 ) : 1.0; }',
           'zwall *= 0.985 + 0.05 * zam; if ( zrev > 0.9 ) zwall = ( vColor.rgb * 0.68 + vec3( 0.278, 0.269, 0.246 ) ) * vec3( 0.83, 0.81, 0.76 ); else if ( zrev > 0.0 ) zwall = vColor.rgb * vec3( 0.675, 0.6525, 0.6 ) * zrev;',
@@ -417,7 +422,7 @@
         // side of all of it; the other pieces in the ground's paving are green by their colour's own excess and have no edge)
         'float zfl = step( 1.5, vColor.r ); vec4 zfd = texture2D( uLn, ( vSw.xz - uLk.xy ) * uLk.z ); float zgas = ( zfd.a * 255.0 - 128.0 ) / 32.0; vec3 zvc = mix( vColor.rgb - 2.0 * zfl, vec3( 0.75, 0.755, 0.77 ), zfl * step( 0.0, zgas ) ); float zge = zvc.g - max( zvc.r, zvc.b ), zgp = max( length( dFdx( vSw.xz ) ), length( dFdy( vSw.xz ) ) );',
         'float zgw = zfl > 0.5 ? ( zfd.r * 255.0 - 128.0 ) / 32.0 : ( zge - 0.02 ) * 100.0;',
-        'float zgn = smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgw ), zgk = zfl * ( 1.0 - zgn ) * smoothstep( - 0.14 - 0.6 * zgp, - 0.14 + 0.6 * zgp, zgw ) * ( 1.0 - smoothstep( 0.1, 0.3, zgp ) ); zgk = max( zgk, zfl * ( 1.0 - zgn ) * ( 1.0 - smoothstep( 0.06, 0.06 + 1.2 * zgp + 0.01, abs( zgas + 0.06 ) ) ) * ( 1.0 - smoothstep( 0.1, 0.3, zgp ) ) );',   // (along the asphalt a flush row of the same granite)
+        'float zgn = smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgw ), zgk = zfl * ( 1.0 - zgn ) * smoothstep( - 0.14 - 0.6 * zgp, - 0.14 + 0.6 * zgp, zgw ) * ( 1.0 - smoothstep( 0.1, 0.3, zgp ) ); float zgf = 1.0 - smoothstep( 0.2, 0.55, zgp ), zga = 0.6 * zgp + 0.005, zgr = zfl * ( 1.0 - zgn ) * zgf, zgq = zgr * smoothstep( - 0.25 - zga, - 0.25 + zga, zgas ) * ( 1.0 - smoothstep( - zga, zga, zgas ) ), zgs = zgr * smoothstep( - zga, zga, zgas ) * ( 1.0 - smoothstep( 0.26 - zga, 0.26 + zga, zgas ) );',   // (along the asphalt a granite kerb 25 cm wide and at its foot two rows of setts for the water, 26 cm)
         'float zq = zvc.b / max( zvc.r, 0.01 );',
         'diffuseColor.rgb *= mix( zvc, zfl > 0.5 ? vec3( 0.5, 0.605, 0.355 ) : mix( zvc, vec3( 0.5, 0.605, 0.355 ), 0.7 ), zgn ) / max( vColor.rgb, vec3( 0.01 ) );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
@@ -428,9 +433,16 @@
         'vec3 zgc = mix( vec3( 0.61, 0.665, 0.53 ), vec3( 0.75, 0.72, 0.57 ), smoothstep( 0.5, 0.8, z1.b * 0.6 + z2.r * 0.4 ) ) * ( ( 0.3 + 0.62 * zhP.b ) * ( 0.84 + 0.24 * z2.b + 0.08 * z2.r ) ) * mix( vec3( 0.86, 0.9, 0.84 ), vec3( 1.04, 1.01, 0.92 ), smoothstep( 0.25, 0.75, z1.r ) );',
         'zgc = mix( zgc, vec3( 0.85, 0.85, 0.78 ), smoothstep( 0.93, 0.985, zhP.b ) );',   // (the daisies)
         'diffuseColor.rgb *= mix( zk * mix( vec3( 1.0 ), vec3( 1.02, 1.0, 0.965 ), zas ), zgc, zgn );',
-        'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.5, 0.485 ) * diffuse * ( 0.86 + 0.28 * z2.r ), zgk );'],
+        'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.5, 0.485 ) * diffuse * ( 0.86 + 0.28 * z2.r ), zgk );',
+        // (the kerb's stones a metre or so long, each of its own grey, their upper edge worn pale; the setts darker, a joint under the kerb)
+        'float zgt = zhS( floor( vSw.xz * 0.9 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.64, 0.64, 0.625 ) * diffuse * ( 0.86 + 0.2 * zgt + 0.12 * z2.r ), zgq );',
+        'vec2 zgy = abs( fract( vSw.xz * 7.7 ) - 0.5 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.265, 0.262, 0.255 ) * diffuse * ( 0.8 + 0.4 * zhS( floor( vSw.xz * 7.7 ) ) * ( 1.0 - smoothstep( 0.04, 0.12, zgp ) ) + 0.2 * z2.b ) * ( 1.0 - 0.3 * step( 0.42, max( zgy.x, zgy.y ) ) * ( 1.0 - smoothstep( 0.02, 0.06, zgp ) ) ), zgs * 0.85 );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
-        'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * mix( 0.75, 0.4, clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ) ) ) * mix( 1.0, 1.0 / max( diffuse.r, 0.6 ), zp );'],
+        'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * mix( 0.75, 0.4, clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ) ) ) * mix( 1.0, 1.0 / max( diffuse.r, 0.6 ), zp );',
+        // (the granite kerbs, by their vertex colour (GRAN): stones a metre or so long, each of its own grey (not the paint's white, which they took on in the sun); the gutter's setts (SETT) dark, 13 cm each, near by one by one)
+        'float zgr = 1.0 - smoothstep( 0.008, 0.02, distance( vColor.rgb, vec3( 0.72, 0.71, 0.68 ) ) ), zgs = 1.0 - smoothstep( 0.008, 0.02, distance( vColor.rgb, vec3( 0.47, 0.46, 0.44 ) ) );',
+        'if ( zgr + zgs > 0.0 ) { float zgp = max( length( dFdx( vSw.xz ) ), length( dFdy( vSw.xz ) ) ), zsn = 1.0 - smoothstep( 0.035, 0.09, zgp ); vec2 zgy = abs( fract( vSw.xz * 7.7 ) - 0.5 );',
+        '  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.75, 0.755, 0.765 ) * ( 1.0 + 0.34 * ( zhS( floor( vSw.xz * 0.9 ) ) - 0.5 ) * ( 1.0 - smoothstep( 0.25, 0.6, zgp ) ) ), zgr ) * mix( 1.0, 0.66 * ( 1.0 + 0.55 * ( zhS( floor( vSw.xz * 7.7 ) ) - 0.5 ) * zsn ) * ( 1.0 - 0.3 * step( 0.42, max( zgy.x, zgy.y ) ) * ( 1.0 - smoothstep( 0.02, 0.05, zgp ) ) ), zgs ); }'],
       wall: ['float zx = vSw.x * 0.8 + vSw.z * 0.6; vec4 z3 = texture2D( uZn, vec2( zx * 0.31, vSw.y * 0.04 ) );',
         'diffuseColor.rgb *= ( 0.74 + 0.5 * z3.b ) * ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.9, 0.92, 0.84 ), smoothstep( 0.5, 0.75, z1.r ) );'],
       tile: ['float zpl = fwidth( vUv.x ) + fwidth( vUv.y ), zred = smoothstep( 0.05, 0.16, vColor.r - vColor.b );',
@@ -791,8 +803,8 @@
     }
     for (let i = 0; i < N; i++) { const w = T.wAt(i), tc = tracksAt(i);   // (nor where the tram's tracks run by the edge, or another carriageway on the bridge beyond it: one road)
       for (const sd of [0, 1]) if ((tc && tc.some(c => (sd ? c : -c) > w - 2.2)) || (sd ? cwR[i] - T.br[i] : cwL[i] - T.bl[i]) > 2) kerbOff[sd][i] = 1; }
-    const GRAN = [0.72, 0.71, 0.68], FACE = [0.36, 0.36, 0.35], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], SEAL = [0.15, 0.15, 0.155], YEL = [0.92, 0.78, 0.16];
-    const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.12, 0.12, 0.16, 0.16, 0.46];   // (from the edge in: the granite top, its face's shadow, the gutter of setts)
+    const GRAN = [0.72, 0.71, 0.68], FACE = [0.27, 0.27, 0.265], SETT = [0.47, 0.46, 0.44], STEEL = [0.77, 0.76, 0.73], GROOVE = [0.09, 0.09, 0.09], SEAL = [0.15, 0.15, 0.155], YEL = [0.92, 0.78, 0.16];
+    const KC = [GRAN, GRAN, FACE, FACE, SETT, SETT], KO = [-0.1, 0.15, 0.15, 0.2, 0.2, 0.46];   // (from the edge in: the granite top, 25 cm, its face's shadow, the gutter of setts)
     const quad = (g, a0, a1, b0, b1, c) => { const r0 = g.row([a0, a1], [c, c]), r1 = g.row([b0, b1], [c, c]); g.link(r0, r1, 0, 1); };
     // strips along the race, a row of points per sample: the samples between which everything lies in one line (1 cm sideways, 5 mm in height) make one
     // piece, 40 m at most. add(null): a gap; key: the strip breaks where it changes
@@ -2125,8 +2137,8 @@
             if (!r.kerb || dl > FD) continue;
             for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (!keep(ex, ez, tx, tz) || onOther(ex, ez, n) || (dk && deckOut([ex, ez]) < 0.5)) continue;   // the race's kerb, from the edge in
               if (inFront(x0 + NN[0] * sd * r.W, z0 + NN[1] * sd * r.W) || inFront(x1 + NN[2] * sd * r.W, z1 + NN[3] * sd * r.W)) continue;   // (none on the run-off: the paving alone goes on under the barrier)
-              if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.16)], r.lift + 0.014, [GRAN], 0, hf);
-              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.12), sd * (r.W - 0.16), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf);
+              if (dl > FS) band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15)], r.lift + 0.014, [GRAN], 0, hf);
+              else band(gk.get(mx, mz), x0, z0, x1, z1, NN, [sd * (r.W + 0.1), sd * (r.W - 0.15), sd * (r.W - 0.2), sd * (r.W - 0.46)], r.lift + 0.014, [GRAN, FACE, SETT], 0, hf);
               nKerbS++; }
           }
         }
