@@ -900,6 +900,7 @@
   const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
 #ifdef USE_INSTANCING
 vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; vBtB = 1.0 - smoothstep(3.8, 4.1, length(instanceMatrix[1].xyz));
+if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));   // (a bush wider than tall: its true normal, or the rim is cut askew)
 #endif`, `
       vec3 n = abs(normalize(vBtN)), g = diffuseColor.rgb; float leaf = smoothstep(0.0, 0.03, g.g - g.r), near = 1.0 - smoothstep(35.0, 120.0, vBtD), close = 1.0 - smoothstep(10.0, 40.0, vBtD);
       vec2 u = n.y > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy;
@@ -907,9 +908,9 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
       float bush = vBtB * leaf, blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
       if (bush > 0.5) {
-        float rim = abs(dot(normalize(vBtN), normalize(cameraPosition - vBtW)));
-        if (blade * 1.3 > rim + 0.2 + 0.6 * smoothstep(45.0, 90.0, vBtD)) discard;
-        g = dot(g, vec3(0.3, 0.59, 0.11)) * mix(vec3(0.82, 1.16, 0.5), vec3(1.08, 1.1, 0.5), a.g) * (0.5 + 0.95 * smoothstep(0.36, 0.62, blade));
+        float rim = dot(normalize(mat3(viewMatrix) * vBtN), -normalize((viewMatrix * vec4(vBtW, 1.0)).xyz));   // (not cameraPosition: three r128 leaves it at 0, 0, 0 in a Lambert material; under 0: just past the outline)
+        if (max((blade - 0.34) * 2.0, 0.04) > rim + 0.4 * smoothstep(45.0, 90.0, vBtD)) discard;   // (only the outermost tenth or so of the ball: any deeper and a bush close by falls into crumbs)
+        g = dot(g, vec3(0.3, 0.59, 0.11)) * mix(vec3(0.82, 1.16, 0.5), vec3(1.08, 1.1, 0.5), a.g) * (0.7 + 0.46 * smoothstep(0.36, 0.62, blade));
       }
       g *= (0.8 + 0.36 * a.r) * mix(1.0, 0.4 + 0.7 * big, 0.45 + 0.55 * near) * mix(1.0, 0.7 + 0.42 * tuft, near);
       g = mix(g, g * vec3(1.35, 1.27, 1.05), big * smoothstep(0.5, 0.75, d.r * 0.5 + c.g * 0.5) * 0.7 * near); g *= 1.0 + ((d.g - 0.5) * 0.6 + (d.a - 0.5) * 0.2) * close;
