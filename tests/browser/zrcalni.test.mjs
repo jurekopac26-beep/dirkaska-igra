@@ -95,7 +95,7 @@ try {
     const b = await page.evaluate(async () => {
       const g = window.__game; g.onAction('restart'); await new Promise(r => setTimeout(r, 1500));
       for (let k = 0; k < 600 && !(g.race && g.race.state === 'racing'); k++) g.sim(0.1, false, 0, 0, 1);
-      const P = g.race.player; for (let k = 0; k < 400 && P.lap < 2; k++) { g.sim(1, true); if (P.stuckT > 3) g.race.rescue(P); }   // (the flying lap: the ghost drives its best one)
+      const P = g.race.player; for (let k = 0; k < 60; k++) { g.sim(1, true); if (P.stuckT > 3) g.race.rescue(P); }   // (a minute into the run, a one-lap trial: the ghost drives the best one)
       g.sim(8, true); for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)); g.onAction('pause');
       const v = Render.viewOf(g.race.player), geo = v.tlB.geometry, geo2 = v.tlG2.children[0].geometry, G = window.__lastG, D = g.race.player.m.trailer, N = D.next, hits = [], hits2 = [];
       const own = new Set(g.race.cars.flatMap(c => { const w = Render.viewOf(c); return w ? [w.tlB, w.tlG2 && w.tlG2.children[0]] : []; }));   // (the session's own rigs: the player's and the field's)
@@ -119,7 +119,7 @@ try {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, track: 'bathurst' }, { width: w, height: h }, { menu: true });
     await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'zrcalni'); });
-    await page.click('[data-act="single"]');   // (Single race: straight to Circuit race's tracks; the modes behind NEUPORABNO since 14. 12. 2026)
+    await page.click('[data-act="single"]');   // (Single race: straight to Classic race's tracks)
     await page.waitForFunction(() => window.MenuCar && MenuCar.info().drawn && MenuCar.info().car === 'zrcalni', null, { timeout: 60000 }).catch(() => null);
     await page.waitForTimeout(800);
     const r = await page.evaluate(() => { const root = document.getElementById('menu-host').shadowRoot, y = root.querySelector('.yard'), b = y.querySelector('.car'), i = MenuCar.info();

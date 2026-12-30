@@ -124,7 +124,7 @@ async function places(page, name) {
 }
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 0, fuel: 0, length: 'long', weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: SEME });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 0, fuel: 0, laps: 4, weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the quick entry's race, 1 s after the start, paused there)
   const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); return { phase: g.phase, t: +g.race.time.toFixed(2), repro: g.repro }; });
   T.check('the race repeatable (the test mode, the seed), paused 1 s after the start', st0.phase === 'racing' && st0.t >= 1 && st0.t < 2 && !!st0.repro && st0.repro.on && st0.repro.seed === SEME, JSON.stringify(st0));

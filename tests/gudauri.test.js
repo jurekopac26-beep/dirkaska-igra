@@ -21,8 +21,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 4.8 km; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.name === 'Gudauri, Gruzija' && def.en.name === 'Gudauri, Georgia',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 5 && def.name === 'Gudauri, Gruzija' && def.en.name === 'Gudauri, Georgia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~1953 m up to the gallery (~2207 m), 4.7-4.85 km', Math.abs(def.alt[0] - 1953) < 15 && Math.abs(def.alt[1] - 2207) < 10 && T.raceLen > 4700 && T.raceLen <= 4850 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

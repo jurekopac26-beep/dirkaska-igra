@@ -38,7 +38,7 @@ const fake = (page, d, pos, pre) => page.evaluate(async ([d, pos, pre]) => {
 }, [d, pos, pre ? pre.toString().replace(/^[^{]*\{|\}\s*$/g, '') : '']);
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 1, fuel: 0, length: 'normal', weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 5 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 1, fuel: 0, laps: 2, weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 5 });
   await startTrack(page, 'rbring');
   await page.evaluate(() => { const F = window.__game.race.fl; if (F) F.scUsed = true; });   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
   // (four laps, not the track's two, and the call kept until the stop: a way in missed at the end of the first lap (over the lane's line

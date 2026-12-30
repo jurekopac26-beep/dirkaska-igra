@@ -23,13 +23,15 @@ check('no proga: nothing (also an empty address, other parameters only)', Q('') 
 {
   const q = Q('?proga=bathurst');
   check('?proga=bathurst: the track, nothing else asked', J(q) === J({ track: 'bathurst', mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(q));
+  check('?track=<id> the same as ?proga=: the track, or the same message for one no longer in the game; ?proga= first when both are there',
+    J(Q('?track=bathurst')) === J(q) && Q('?track=giza').track === null && Q('?track=giza').bad.join() === 'track=giza' && Q('?proga=giza').bad.join() === 'proga=giza' && Q('?track=spa&proga=bathurst').track === 'bathurst', J([Q('?track=giza').bad, Q('?proga=giza').bad]));
   check('the id in capitals and with spaces: the track', Q('?proga=%20Spa%20').track === 'spa');
 }
 {
-  const ways = [['dirka', 'race'], ['race', 'race'], ['kronometer', 'tt'], ['tt', 'tt'], ['promet', 'traffic'], ['traffic', 'traffic'], ['policija', 'police'], ['police', 'police']];
+  const ways = [['dirka', 'race'], ['race', 'race'], ['kronometer', 'tt'], ['tt', 'tt'], ['promet', 'traffic'], ['traffic', 'traffic']];
   const got = ways.map(([w, m]) => [w, Q('?proga=vrsic&nacin=' + w).mode === m]);
   check('the ways on Vršič: in Slovene and as the code names them', got.every(g => g[1]), got.filter(g => !g[1]).map(g => g[0]).join(', '));
-  check('a track without ways: only its own (Bathurst a race or its time trial, every circuit has one since 23. 11. 2026, not the police; a frozen one, Bang Saen, its race alone; Pikes Peak a time trial or a race)', Q('?proga=bathurst&nacin=dirka').mode === 'race' && Q('?proga=bathurst&nacin=tt').mode === 'tt' && Q('?proga=bathurst&nacin=policija').bad.join() === 'nacin=policija' && Q('?proga=bangsaen&nacin=tt').mode === null && Q('?proga=bangsaen&nacin=tt').bad.join() === 'nacin=tt' && Q('?proga=pikes&nacin=kronometer').mode === 'tt' && Q('?proga=moki&nacin=policija').mode === null);
+  check('a track without ways: only its own (Bathurst a race or its time trial, every circuit has one since 23. 11. 2026; Pikes Peak a time trial or a race)', Q('?proga=bathurst&nacin=dirka').mode === 'race' && Q('?proga=bathurst&nacin=tt').mode === 'tt' && Q('?proga=bathurst&nacin=policija').bad.join() === 'nacin=policija' && Q('?proga=pikes&nacin=kronometer').mode === 'tt' && Q('?proga=pikes&nacin=policija').mode === null);
 }
 {
   const ts = [['20', 20], ['12.5', 12.5], ['12,5', 12.5], ['0', 0], ['3600', 3600]].map(([s, v]) => [s, Q('?proga=spa&t=' + s).t === v]);

@@ -36,7 +36,7 @@ try {
 
   // 2. the tester's own: __testerTest set before the game's scripts
   const got = [];
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { length: 'short' }, undefined, { init: () => { window.__testerTest = 1; } });
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { laps: 0 }, undefined, { init: () => { window.__testerTest = 1; } });
   await ctx.route(HOST + '**', (r) => { const b = r.request().postData(); try { got.push(JSON.parse(b)); } catch (_) { got.push({ bad: b }); } r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*' } }); });
   await page.evaluate(() => localStorage.removeItem('rra-tester'));
   const open = async (q) => { await page.goto(srv.base + '/index.html' + q, { timeout: 180000 }); await page.waitForFunction(() => window.__game && window.__game.screen === 'title', null, { timeout: 180000 }); await page.waitForTimeout(200); };
@@ -100,7 +100,7 @@ try {
   // 3. the clicks: real presses of the page's own buttons
   {
     const got = []; let streznik = 'ok';
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { length: 'short' }, { width: 844, height: 390 }, { init: `window.__testerTest = 1; (${STEJ})(); (${URA})();` });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { laps: 0 }, { width: 844, height: 390 }, { init: `window.__testerTest = 1; (${STEJ})(); (${URA})();` });
     await ctx.route(HOST + '**', (r) => { got.push(JSON.parse(r.request().postData())); if (streznik === 'brez') return r.abort(); r.fulfill({ status: streznik === 'ok' ? 204 : streznik, headers: { 'Access-Control-Allow-Origin': '*' } }); });
     const open = async (q) => { await page.goto(srv.base + '/index.html' + q); await page.waitForFunction(() => window.__game && window.__game.screen === 'title', null, { timeout: 180000 }); };
     const st = () => page.evaluate(() => ({ on: Tester.on, ask: !!document.getElementById('tester-ok'), klik: window.__klik, kept: JSON.parse(localStorage.getItem('rra-tester') || 'null'), s: Tester.state() }));

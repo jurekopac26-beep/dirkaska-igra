@@ -1,7 +1,7 @@
 // Kolone v prometu in navade voznikov (js/promet-voznja.js; docs/promet-po-pravilih.md, »Kolone in navade voznikov«): ponekod se za
 // počasnejšim vozilom vozi 2–6 drugih, vsak s svojim razmikom, vmes je prosta cesta. Preverja: postavitev ob začetku, promet sam (brez
 // dirkačev) brez dotikov in sunkovitih zaviranj, nastajanje kolone, val zaviranja in speljevanje eden za drugim, avtobus na postaji,
-// neskončno vožnjo, prehitevanje kolone v dirki, isto seme = isti promet, dirko brez prometa in čas koraka simulacije.
+// prehitevanje kolone v dirki, isto seme = isti promet, dirko brez prometa in čas koraka simulacije.
 // »Prej« je ista igra brez js/promet-voznja.js: js/core.js vozi brez nje promet po starem.
 // Na igri brez kolon (ni datoteke, ni je v index.html ali je jedro ne kliče) test javi FAIL in teče do konca, brez izjeme.
 //   node tests/promet-kolone.test.js            (z MERI=1 izpiše še vse izmerjeno)
@@ -255,27 +255,7 @@ check('v njej ni naključja mimo semena dirke (Math.random)', !!koda && !/Math\s
   ura('dirka');
 }
 
-// ---------- 10. neskončna vožnja ----------
-{
-  const okno = (K) => {
-    const o = { kol: [], n: [], dot: 0 };
-    for (const seed of [3, 5]) {
-      const r = new K.Race(proga(K, 'balea'), { numAI: 0, playerGrid: 1, laps: 999, phys: 'cs', seed, playerModel: K.MODELS[4], assist: 2, endless: true, flying: 3, fuel: false, difficulty: 1 });
-      const Q = r.player, E = r.en, tf = r.tf, st = E.step.bind(E); E.step = (dt) => { Q.hitWall = 0; if (E.clock < 10) E.clock = 10; st(dt); }; Math.random = seeded(11); r.start();   // (avtopilot brez stikov: samo promet v oknu okoli njega)
-      for (let k = 1; k <= 60 / DT && !E.over; k++) {
-        for (const v of tf.veh) v.nc = 1e9; K.aiControl(Q, r, DT); r.step(DT); for (const c of r.cars) { c.hitWall = 0; c.hitCar = 0; } if (Q.stuckT > 3) r.rescue(Q);
-        if (k % 60) continue; o.kol.push(vKoloni(tf)); o.n.push(tf.win.n[0]); o.dot += dotiki(tf);
-      }
-    }
-    return o;
-  };
-  const a = okno(C), b = okno(S.C); meri('balea', odst(sred(a.kol)), odst(sred(b.kol)), 'vozil', sred(a.n).toFixed(1), sred(b.n).toFixed(1), 'dotiki', a.dot, b.dot);
-  check('neskončna vožnja: tudi v oknu okoli igralca so kolone', sred(a.kol) > 0.2 && sred(a.kol) > sred(b.kol) + 0.1, `${odst(sred(a.kol))} vozil v koloni, prej ${odst(sred(b.kol))}`);
-  check('neskončna vožnja: vozil v oknu je toliko kot prej, brez dotikov', Math.abs(sred(a.n) / sred(b.n) - 1) < 0.1 && !a.dot, `${sred(a.n).toFixed(1)} / ${sred(b.n).toFixed(1)}`);
-  ura('neskončna');
-}
-
-// ---------- 11. čas koraka ----------
+// ---------- 10. čas koraka ----------
 {
   const cas = (kaj, id) => +spawnSync(process.execPath, [__filename, 'cas', kaj, id], { encoding: 'utf8' }).stdout;
   const a = [], b = []; let q = 9;   // (vsaka meritev v svojem procesu, izmenoma; najhitrejša šteje; do štirikrat, ker je na zasedenem računalniku čas raztresen)

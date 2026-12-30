@@ -1,5 +1,5 @@
 // Serra do Rio do Rastro: an open road with four ways to drive it on one card, as Vršič and Los Caracoles (def.modes: the race, the time
-// trial, the duel in the traffic and the run from the police). The road: the real line up the 17 numbered bends (def.curves, from the bottom:
+// trial, the race and the duel in the traffic). The road: the real line up the 17 numbered bends (def.curves, from the bottom:
 // 11 of them hairpins of 150 degrees and more, stacked on the wall of the Serra Geral), the race from ~1097 m (since 15. 11. 2026 the straight past
 // bend 2) to the viewpoint at ~1420 m, 4.2 km,
 // the climb on the legs between the hairpins (the hairpins themselves flatter), the legs of the ladder far enough apart for the barriers. The
@@ -19,8 +19,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb, at most 5 km; not a round of the big championship
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5,
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 11 m wide',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 5.5,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: up the Serra (~1097 m, past bend 2) to the viewpoint (~1420 m), 4.1-4.3 km', Math.abs(def.alt[0] - 1097) < 15 && Math.abs(def.alt[1] - 1421) < 15 && T.raceLen > 4100 && T.raceLen <= 4300 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);

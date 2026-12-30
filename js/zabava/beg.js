@@ -2,8 +2,8 @@
 // on an open road with traffic (the mode traffic): one friend drives the patrol car, the others run from it. The host picks the mode
 // Pregon in the room's row Način (js/zabava.js) and who drives the patrol (Po vrsti: in turn from race to race, the one who drove it
 // least; or a player chosen); the setup takes it to every phone (js/game.js netBeg: the traffic from the host's seed, the patrol car's
-// player). The fugitives start 150 m up the road (each phone moves its own car), the patrol on the grid. The rules of Ti loviš
-// (js/zabava/lov.js, K): caught after 5 s in all within 15 m of the patrol (closer than 5 m, a knock, counts more; the meter drains
+// player). The fugitives start 150 m up the road (each phone moves its own car), the patrol on the grid. The rules (K):
+// caught after 5 s in all within 15 m of the patrol (closer than 5 m, a knock, counts more; the meter drains
 // slowly); escaped after 3:00, over the finish, 10 s on end more than 400 m ahead, or when the patrol is gone. Every phone shows its own
 // meter; the host decides (as the cuts of the elimination race) and sends it to every phone: { t: 'zb', k: 'bgd', no, id, st, at, why }
 // for one fugitive, { k: 'bge', no, at } when nobody runs any more. A caught fugitive pulls over and stops (Race.retire), its finish
@@ -13,11 +13,10 @@
   'use strict';
   const Z = typeof Zabava !== 'undefined' ? Zabava : require('../zabava.js');
   const tr = Z.tr;
-  const L0 = typeof require !== 'undefined' && typeof Zabava === 'undefined' ? require('./lov.js') : (Z.list.find(f => f.id === 'lov') || {});
-  const K = Object.assign({ head: 150, near: 15, fill: 5, knock: 0.15, far: 400, farT: 10, limit: 180, drain: 20 }, L0.K || {}, { touch: 5 });
+  const K = { head: 150, near: 15, fill: 5, knock: 0.15, far: 400, farT: 10, limit: 180, drain: 20, touch: 5 };
   const OUT = 100000;
   const trk = (id) => (typeof Core !== 'undefined' && Core.TRACKS ? Core.TRACKS.find(d => d.id === id) : null);
-  // an open road with traffic (the roads of Ti loviš, js/zabava/lov.js)
+  // an open road with traffic 
   const fits = (d) => !!d && !!d.open && Array.isArray(d.modes) && d.modes.indexOf('traffic') >= 0;
   const css = (h) => '#' + ((h >>> 0) & 0xffffff).toString(16).padStart(6, '0');
   // a car moved by m up the road (a fugitive's start), its place across the road kept on the asphalt, its distance with it

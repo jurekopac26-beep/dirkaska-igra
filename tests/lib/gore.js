@@ -33,7 +33,7 @@ function goreTrack(id, o = {}) {   // (o: { km: [min, max] } or, as the older te
   check('name: "Kraj, Država" as in the plan, in English too; driven on the ' + (left ? 'left' : 'right') + ' as the plan says', def.name === row[3] && def.en && def.en.name === row[4] && /^[^,]+, [^,]+$/.test(def.name) && !!def.leftHand === left,
     `${def.name} / ${def.en && def.en.name}, ${def.leftHand ? 'left' : 'right'}`);
   check('track: an open road with four ways to drive it (race, time trial, traffic, police), 4 checkpoints, not a round of the big championship',
-    def.open && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes(id), `${T.cpS.length} checkpoints`);
+    def.open && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes(id), `${T.cpS.length} checkpoints`);
   // 2. the stage
   check(`stage: ${(len[0] / 1000).toFixed(2)}-${(len[1] / 1000).toFixed(2)} km between the lines, the altitudes the road\'s own, room for 22 on the grid and a run-out past the finish`, T.raceLen > len[0] && T.raceLen < len[1] &&
     Math.abs(T.altAt(T.hStart) - def.alt[0]) < 1.5 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1.5 && T.startS >= 13 + 21 * 7.5 && T.len - T.finishS >= 100,
