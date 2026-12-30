@@ -230,7 +230,7 @@ const Lestvica = (function () {
     const T = new Map();
     for (const d of defs || []) {
       // (as Core.ways: a track without its own ways, a circuit too, is also a time trial (id-tt, at its usual laps); the frozen ones, test and pending, not)
-      const base = d.recId || d.id, ways = d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : d.test || d.pending || d.open ? (d.ringTf ? ['race', 'traffic'] : ['race']) : d.ringTf ? ['race', 'tt', 'traffic'] : ['race', 'tt'], d0 = d.timeTrial ? 'tt' : 'race';
+      const base = d.recId || d.id, ways = d.modes ? d.modes.filter(m => m !== 'police') : d.timeTrial ? ['tt'] : d.test || d.pending || d.open ? (d.ringTf ? ['race', 'traffic'] : ['race']) : d.ringTf ? ['race', 'tt', 'traffic'] : ['race', 'tt'], d0 = d.timeTrial ? 'tt' : 'race';
       for (const m of ways) {
         const tt = d.modes || !d.timeTrial ? m === 'tt' : true, kind = tt ? 'tt' : m === 'traffic' ? 'traffic' : d.open ? 'up' : 'lap';
         const k0 = base + ((d.modes || m === 'tt' || m === 'traffic') && m !== d0 ? '-' + m : '');

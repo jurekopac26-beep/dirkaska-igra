@@ -15,7 +15,7 @@
     vrLCf, vrNear, vrPrep, parkOn
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); saOut = null; saSnL = []; });   // (they hold the whole world they are from: not through the other tracks)
 
   /* ================= SANTO ANTÃO (theme 'santoantao') =================
      The cobbled road EN1-SA-01 on the island of Santo Antão (Cape Verde): along the narrow ridge of Delgadim, over its saddle and its top and
@@ -337,8 +337,10 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
      everywhere). Render sets world.seasonKey when it paints the season: when that turns to winter or from it, these materials are compiled again */
   let saOut = null, saSnL = [];
   const saSneg = (m) => { m.defines = Object.assign({}, m.defines, { SA_SNEG: saOut && saOut.seasonKey === 'winter' ? 1 : 0 }); saSnL.push(m); };
-  const saSnegOut = (out) => { let key = out.seasonKey; saOut = out; const L = saSnL; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => key,
-    set: (k) => { key = k; const z = k === 'winter' ? 1 : 0; for (const m of L) if (m.defines.SA_SNEG !== z) { m.defines.SA_SNEG = z; m.needsUpdate = true; } } }); };
+  // (one get and set for every build, their data by the world: the browser keeps an accessor in the object's hidden class after the object is gone, and one made in the build would hold the whole world with it)
+  const saSk = new WeakMap(), saSkP = { configurable: true, enumerable: true, get() { return saSk.get(this).key; },
+    set(k) { const q = saSk.get(this); q.key = k; const z = k === 'winter' ? 1 : 0; for (const m of q.L) if (m.defines.SA_SNEG !== z) { m.defines.SA_SNEG = z; m.needsUpdate = true; } } };
+  const saSnegOut = (out) => { saOut = out; saSk.set(out, { key: out.seasonKey, L: saSnL }); Object.defineProperty(out, 'seasonKey', saSkP); };
   const SA_SNOW = `
 vec3 saSnow( vec3 g, float z, float b, float up, float k ) { float s = smoothstep( 0.0, 0.16, up - 0.72 - ( z - 0.5 ) * 0.62 + ( k - 1.0 ) * 0.8 ); return mix( g * vec3( 0.8, 0.8, 0.84 ), vec3( 0.7, 0.725, 0.765 ) * ( 0.8 + 0.32 * b ), s ); }
 `;

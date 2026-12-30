@@ -98,9 +98,28 @@ var TRKI_CELO = (function () {
 
   // klic iz wallCollide (Realistična, vogal k avta c globoko pen v ograji z normalo (nx, nz); q poizvedba vogala, sd stran boksov, (wx, wz) odmik
   // vogala od sredine avta). → 0 nič novega; 1: out = [nx, nz, globina (0: brez dotika), odmik dotika x, z, vogal za škodo, 1 dotik ni vogal]
-  function celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, out) {
-    return nos(c, trk, k, q, sd, wx, wz, pen, out) || strmina(c, trk, k, q, wx, wz, pen, nx, nz, out);
+  function celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, out, mem) {
+    return nos(c, trk, k, q, sd, wx, wz, pen, out) || (mem ? crta : strmina)(c, trk, k, q, wx, wz, pen, nx, nz, out);
   }
 
-  return { K: K, celo: celo, nos: nos, strmina: strmina, nosova: nosova };
+  // crta (Trki M5): vogal, ki je v ograji že od prej, ker se njegova pločevina mečka ali je zmečkana (js/core.js, touch). Globina se mu meri po pravi normali
+  // črte: out[7..9] normala in globina po njej; out[0..2] odriv, kot velja pri tej hitrosti vogala (kot strmina). Tik za izbočenim robom strme črte (začetek
+  // ograje) dobi na izbiro še to črto, out[10..12] in out[13..15] enako; out[15] 0: ni je
+  function rob(c, q, sg, wx, wz, kk, pen, out, i, j) {
+    var kf = kk * sstep(K.s0, K.s1, Math.abs(kk)), l = Math.sqrt(1 + kf * kf), x = (sg * q.nx + kf * q.tx) / l, z = (sg * q.nz + kf * q.tz) / l;
+    out[j] = x; out[j + 1] = z; out[j + 2] = pen * l / (1 + kk * kf);
+    var ke = kf * sstep(K.v0, K.v1, -((c.vx - c.w * wz) * x + (c.vz + c.w * wx) * z)); l = Math.sqrt(1 + ke * ke);
+    out[i] = (sg * q.nx + ke * q.tx) / l; out[i + 1] = (sg * q.nz + ke * q.tz) / l; out[i + 2] = pen * l / (1 + kk * ke);
+  }
+  function crta(c, trk, k, q, wx, wz, pen, nx, nz, out) {
+    var rt = q.d > 0, sg = rt ? -1 : 1, N = trk.N, B = rt ? trk.br : trk.bl, a = q.a, b = (a + 1) % N, n, i, e, d, kk, kn;
+    if (Math.abs((rt ? q.d - q.br : -q.bl - q.d) - pen) > 1e-9 || nx !== sg * q.nx || nz !== sg * q.nz || !B || trk.open && b === 0) return 0;
+    kk = (B[b] - B[a]) / trk.ds; rob(c, q, sg, wx, wz, kk, pen, out, 0, 7); out[3] = wx; out[4] = wz; out[5] = k; out[6] = 0; out[15] = 0;
+    for (n = 0; n < 2; n++) {   // (rob na začetku odseka, rob na koncu)
+      d = q.s - (a + n) * trk.ds; i = n ? b : (a + N - 1) % N; e = (i + 1) % N; if (Math.abs(d) > 1.5 || trk.open && e === 0) continue;
+      kn = (B[e] - B[i]) / trk.ds; if (Math.abs(kn) > K.s0 && (kk - kn) * d > 0) rob(c, q, sg, wx, wz, kn, pen + (kk - kn) * d, out, 10, 13);
+    }
+    return 1;
+  }
+  return { K: K, celo: celo, nos: nos, strmina: strmina, crta: crta, nosova: nosova };
 })();
