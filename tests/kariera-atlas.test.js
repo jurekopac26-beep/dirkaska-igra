@@ -48,19 +48,19 @@ check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S
 
 /* ---- 1. the places ---- */
 const ids = S.PLACES.map(p => p.id);
-check('10 places (v17b, 17. 12.: the SNOW hut off the map), each id once', ids.length === 10 && new Set(ids).size === 10 && !S.at('snow'), ids.join(','));
+check('9 places (30. 12.: POLICE off with its way; 17. 12.: the SNOW hut), each id once', ids.length === 9 && new Set(ids).size === 9 && !S.at('snow'), ids.join(','));
 check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
 check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
 const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
 check('no two places on top of each other (60 px apart in the plan)', !near.length, near.join());
 check('at(id): the place, null for an unknown one', S.at('circuit') && S.at('circuit').id === 'circuit' && S.at('nikjer') === null);
 const caps = Z.CAPS || [];
-check('10 capsules (17. 12.), each on a place of the world', caps.length === 10 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
+check('9 capsules (30. 12.), each on a place of the world', caps.length === 9 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
 check('each capsule once; a name, an icon and its colour', new Set(caps.map(c => c.id)).size === caps.length && caps.every(c => c.name && c.i && /^#[0-9a-f]{6}$/i.test(c.c)));
 check('the capsules\' names in English capitals, no comma (places only)', caps.every(c => c.name === c.name.toUpperCase() && !c.name.includes(',')));
 const OFF = ['snow'];   // (v17b: dioramas kept in AtlasElementi but not on the map)
 const ON = E.IDS.filter(id => !OFF.includes(id));
-check('the dioramas (AtlasElementi.IDS, SNOW aside) each on a place', ON.length >= 10 && ON.every(id => S.at(id)), ON.filter(id => !S.at(id)).join(','));
+check('the dioramas (AtlasElementi.IDS, SNOW aside) each on a place', ON.length >= 9 && ON.every(id => S.at(id)), ON.filter(id => !S.at(id)).join(','));
 
 /* ---- 2. the stages ---- */
 const P = K.pot(C.TRACKS, C.CATS);
@@ -70,7 +70,7 @@ const st = v.atlas.stopnje, stc = caps.filter(c => c.w === 'st');
 check('the path has 5 stages, numbered 1..5', st.length === 5 && st.every((s, i) => s.n === i + 1), st.map(s => s.n).join());
 check('no stage capsules (17. 12.: CLUB, NATIONAL, ELITE, ATLAS CUP off the map)', stc.length === 0, stc.map(c => c.id).join());
 check('every stage\'s events reachable through a category capsule', st.every(s => s.dogodki.every(e => caps.some(c => c.w === 'kat' && c.id === S.kategorija(e, C.TRACKS)))));
-check('the 8 places off the map (17. 12.)', ['airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !S.at(id) && !caps.some(c => c.id === id) && !E.IDS.includes(id) && !(E.NEAR || []).includes(id)));
+check('the 9 places off the map (17. 12., POLICE 30. 12.)', ['police', 'airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !S.at(id) && !caps.some(c => c.id === id) && !E.IDS.includes(id) && !(E.NEAR || []).includes(id)));
 const pr = v.atlas.pragovi;
 check('the thresholds: one a stage, from 0, rising', pr.length === 5 && pr[0] === 0 && pr.every((x, i) => !i || x > pr[i - 1]), pr.join('/'));
 check('the thresholds as Matej 9. 12. (9/20/33/46: the game\'s own, MenuAtlas.PRAGI null)', Z.PRAGI === null && K.PRAG.join('/') === '0/9/20/33/46', K.PRAG.join('/'));
@@ -210,7 +210,7 @@ if (B) {
     rows.push(r);
   }
   const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
-  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 8 && rows.every(r => r.ok), bad7(r => r.ok));
+  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 7 && rows.every(r => r.ok), bad7(r => r.ok));
   // (light B, 13. 12.: the sun and the sky's direction each cast a shadow; the picture averaged over opt.n frames, 6 draw calls a frame, then 1)
   const okB = (r) => r.meshes === 2 && r.sun === 2 && r.prog;
   check('each close view: the diorama and the lawn (2 meshes), the sun and the sky casting shadows (6 draw calls a frame, at most 100 frames, then 1)', rows.every(okB), bad7(okB));

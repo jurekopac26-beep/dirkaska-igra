@@ -10,7 +10,7 @@ try {
   for (let i = 0; i < N; i++) {
     let ctx = null;
     try {
-      const o = await openGame(browser, srv.base + '/index.html', { length: 'short' }, undefined, { seed: S0 + i }); ctx = o.ctx; const page = o.page;
+      const o = await openGame(browser, srv.base + '/index.html', { laps: 0 }, undefined, { seed: S0 + i }); ctx = o.ctx; const page = o.page;
       await page.waitForFunction(() => window.__game.screen === 'title', null, { timeout: 180000 });
       if (E.KOLO === '0') await page.evaluate(() => { window.__game.S.wheelOver = 0; });   // (»Odpadlo kolo: Dirka teče naprej«, kot tests/browser/lang.test.mjs; samo veja)
       await startTrack(page, PROGA);

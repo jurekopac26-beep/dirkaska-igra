@@ -16,8 +16,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const def = C.TRACKS.find(d => d.id === 'pikes'), gravel = C.TRACKS.find(d => d.id === 'pikesg');
 
 // 1. the track: an open road, the time trial first and the race (the gravel road too), not in the big championship
-check('track: an open road, a time trial (def.timeTrial) with two ways to drive it (def.modes: time trial, race), the gravel road the same',
-  def.open && def.timeTrial && (def.modes || []).join(',') === 'tt,race' && gravel.variantOf === 'pikes' && gravel.timeTrial && (gravel.modes || []).join(',') === 'tt,race' &&
+check('track: an open road, a time trial (def.timeTrial) with three ways to drive it (def.modes: time trial, race, traffic), the gravel road the same',
+  def.open && def.timeTrial && (def.modes || []).join(',') === 'tt,race,traffic' && gravel.variantOf === 'pikes' && gravel.timeTrial && (gravel.modes || []).join(',') === 'tt,race,traffic' &&
   !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('pikes'), `modes ${(def.modes || []).join(',')}, gravel ${(gravel.modes || []).join(',')}`);
 
 // 2. the ways to drive it: the time trial unless the race is asked for (opts.tt false); online (opts.remote) the time trial as ever

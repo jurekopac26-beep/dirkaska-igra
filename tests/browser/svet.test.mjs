@@ -66,12 +66,8 @@ const view = (p) => ev(p, `const t = root.querySelector('.wtab'), rs = t ? [...t
 const click = (page, act) => page.click(`[data-act="${act}"] >> visible=true`);
 const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
 const S = (page) => page.evaluate(() => ({ st: Svet.state(), q: Svet.queue() }));
-// Single race's modes are behind NEUPORABNO since 14. 12. 2026 (as modes() in menu-lib.mjs): its sheet, the modes, then Time trial
-const trial = async (page) => {
-  await click(page, 'nu'); await page.click('.izb-sheet.nu [data-act="modes"]');
-  await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet') && !MenuIzbor.nazaj.busy(); }, null, { timeout: 15000 });
-  await click(page, 'mode:trial');
-};
+// Pikes Peak in Single race: a hill climb, its way Time trial at first
+const trial = async (page) => { await page.evaluate(() => { window.__game.S.track = 'pikes'; }); await click(page, 'single'); };
 const until = async (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
 
 try {
@@ -80,8 +76,6 @@ try {
   pa.on('dialog', d => d.accept());
   await ready(pa);
   await trial(pa);
-  const n0 = await pa.evaluate(() => Menu.debug().list.length);
-  for (let k = 0; k < n0; k++) { if (await pa.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pa, 'track:1'); }
   await click(pa, 'cam:4'); await pa.waitForTimeout(400);
 
   // 1. no address: nothing of it (the key is the track's recId: pikes2 since its height profile changed, js/tracks/pikes.js; lestvica.test.js and smoke.test.mjs expect it too)
@@ -154,7 +148,6 @@ try {
   const pb = B.page; await route(pb); await ready(pb);
   await pb.evaluate((u) => { Svet.CFG.url = u; Svet.join(); }, URL0);
   await trial(pb);
-  for (let k = 0; k < n0; k++) { if (await pb.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; }) === 'pikes') break; await click(pb, 'track:1'); }
   await click(pb, 'cam:4'); await pb.waitForTimeout(300);
   await ev(pb, 'root.querySelector(\'[data-act="ftab:w"]\').click();');
   await until(pb, () => /not available/.test(((document.getElementById('menu-host').shadowRoot.querySelector('.dio.friends .fnone')) || {}).textContent || ''), null, 10000);

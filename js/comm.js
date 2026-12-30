@@ -3,15 +3,14 @@
    Lines are chosen at random from pools (never the same line twice in a row).
    Only one line plays at a time; while busy, only the most important pending
    line is kept, and urgent news (lead change, finish) cuts in.
-   The run from the police has no commentator: the police radio speaks instead
-   (radio(): its lines' English twins; game.js directs them). The team's engineer
+   The team's engineer
    on the radio (teamRadio(): Nastavitve · Glas inženirja). Every voice speaks
    English, whatever the page's language (only the captions follow it).
    ========================================================================= */
 const Comm = (() => {
   const synth = (typeof window !== 'undefined' && window.speechSynthesis) || null;
   let on = true, speech = true, voice = null, speaking = false, cur = null, lastEnd = 0, queue = null, notesOn = true, voice2 = null;
-  let radioMode = false, engOn = true;   // (radioMode: the commentator and the co-driver silent; engOn: the engineer's voice)
+  let engOn = true;   // (the engineer's voice)
   const log = [], lastPick = {};
   const GAP = 500;
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -27,18 +26,9 @@ const Comm = (() => {
     introAlone: ['Welcome to {track}! An empty grid today: {run}, just you and the clock.', 'Here we are at {track}. No rivals this time: {run} against the clock.'],   // (a race without rivals: the menu's Opponents 0; {run}: one lap, three laps)
     introNet: ['Welcome to {track}! Just two cars today, {laps}: you and {name}, side by side on the front row.', 'Here we are at {track} for a duel with {name} over {laps}. May the better driver win!', 'Good day and welcome to {track}! You against {name}, {laps}. Let\'s see who takes it.'],
     introNetN: ['Welcome to {track}! {n} friends on the grid today, {laps}, and no one else. Let the best driver win!', 'Here we are at {track}: {n} of you over {laps}. Friends now, rivals for a while!', 'Good day and welcome to {track}! {n} players, {laps}. Who takes this one?'],
-    // the open road (Vršič, Los Caracoles: traffic both ways): the duel with one rival, the run from the police (on Vršič the police radio instead, game.js)
+    // the open road (Vršič, Los Caracoles: traffic both ways): the duel with one rival
     introTraffic: ['Welcome to {track}, and the road is open today: traffic both ways, cyclists and people on foot. Just you and {rival}, first to the pass wins!', 'Here we are in Kranjska Gora, at the foot of {track}. A duel with {rival} through the everyday traffic. Mind the walkers in the village!', 'Welcome to {track}! No closed road this time: cars, buses and bikes coming both ways. Beat {rival} to the top!'],
     goTraffic: ["And they're off! Watch the traffic!", 'Go! Two cars racing up an open road, what could possibly go wrong?', 'Away they go! Keep your eyes on the oncoming cars!'],
-    introPolice: ['Welcome to {track}! The police want a word with you, and they are right behind. Get over the pass without getting caught!', 'Here we are in Kranjska Gora, and the blue lights are already flashing. Twelve kilometres to the pass. Do not stop!', 'Welcome to {track}! A patrol car on your tail, spike strips and roadblocks up the mountain. Run for the top!'],
-    goPolice: ['Go, go, go! The police are coming!', 'Foot down! Here come the blue lights!', 'Away you go! Do not let them box you in!'],
-    policeJoin: ['Another patrol car has joined the chase!', 'More police coming up behind you!', 'They are calling in reinforcements!'],
-    spikes: ['Spike strip ahead! Find the gap!', 'The police have laid a stinger across the road! Look for the gap at the edge!', 'Spikes on the road! Aim for the gap!'],
-    roadblock: ['Roadblock ahead! Two patrol cars across the road!', 'They have blocked the road up ahead! There is a gap at one edge!', 'Roadblock coming up! Squeeze through or go round on the verge!'],
-    flat: ['A tyre has gone! That will cost you grip.', 'Puncture! The car is going to be a handful now.', 'The spikes got you! Careful in the bends now.'],
-    policeWreck: ['That patrol car is out of the chase!', 'One police car down!', 'The police car is finished, but they will send another!'],
-    busted: ['Busted! That is the end of the road.', 'The police have got you! Game over.', 'Caught! No escape this time.'],
-    escaped: ['You made it over the pass! The police will have to wait for another day!', 'Escaped! Over the top and away!', 'What a getaway! Right over the Vrshich pass!'],
     pedHit: ['Watch out for the people!', 'Oh no, mind the pedestrians!', 'Careful! There are people on the road!'],
     bikeHit: ['A cyclist down! Careful out there!', 'Oh, that cyclist did not see you coming!', 'Mind the cyclists on the edge of the road!'],
     trafficCrash: ['Contact with the traffic!', 'Ouch, that car will need a garage.', 'Straight into the traffic! That hurt.'],
@@ -163,8 +153,6 @@ const Comm = (() => {
     duelWon: ['And you have shaken off {name}! Duel won.', 'That is the end of the fight with {name}, and you came out on top!'],
     duelLost: ['{name} has got away from you this time.', 'The duel goes to {name}, for now.'],
     aiMistake: ['{name} has run wide under the pressure!', 'A mistake from {name}! Locked up into the corner!', 'Oh, {name} cracks under pressure and goes wide!'],
-    dusk: ['The sun is going down, the shadows are getting long.', 'Evening now, the light is fading over the circuit.'],
-    nightFall: ['Night has fallen! Headlights on, the floodlights are blazing.', 'It is dark now, racing under the lights!'],
     rainStop: ['The rain has stopped! The track will start to dry.', 'No more rain! Watch for a dry line appearing.', 'The rain has eased off. A drying track now!'],
     dryLine: ['A dry line is appearing! Those rain tyres are overheating!', 'The racing line is dry now. Time for slicks?', 'Dry line! The rain tyres will not last on this.'],
     drs: ['DRS open down the straight!', 'The rear wing opens, DRS is on!', 'Within a second at the line, DRS for the chase!'],
@@ -289,7 +277,7 @@ const Comm = (() => {
       if (v.localService) sc += 0.5;
       if (sc > s2) { s2 = sc; b2 = v; }
     }
-    voice2 = b2;   // (also the engineer's on the team radio, and the police dispatcher's and the player's driver's)
+    voice2 = b2;   // (also the engineer's on the team radio)
     if (typeof onVoice === 'function') onVoice(voiceInfo());
   }
   let onVoice = null;
@@ -381,11 +369,10 @@ const Comm = (() => {
     }
     if (!synth || !speech) { speaking = false; return; }
     try {
-      const u = new SpeechSynthesisUtterance(item.text), v = item.radio ? item.voice : item.note || item.eng ? voice2 || voice : voice;
+      const u = new SpeechSynthesisUtterance(item.text), v = item.note || item.eng ? voice2 || voice : voice;
       if (v) u.voice = v;
       u.lang = v ? v.lang : 'en-GB'; u.volume = 1;
-      if (item.radio) { u.rate = item.rate; u.pitch = item.pitch; }   // (the police radio: each speaker pitched apart)
-      else if (item.note) { u.rate = 1.22; u.pitch = voice2 ? 1 : 1.3; }   // the co-driver: brisk (in the commentator's voice, higher)
+      if (item.note) { u.rate = 1.22; u.pitch = voice2 ? 1 : 1.3; }   // the co-driver: brisk (in the commentator's voice, higher)
       else if (item.eng) { u.rate = 1.1; u.pitch = voice2 ? 0.95 : voiceMale ? 1.15 : 0.9; }   // the engineer: clipped (in the commentator's voice, pitched apart)
       else { u.rate = 1.08; u.pitch = voiceMale ? 0.95 : 0.72; }   // deeper tone when no male voice exists
       // only the line that is still current may end it (a cancelled line reports its end/error later, after the next one started)
@@ -404,7 +391,7 @@ const Comm = (() => {
   // prio: 0 = ambient (named places: anything from prio 2 cuts in, it only waits in an empty queue), 1 = chatter ... 5 = finish.
   // opt.ttl = how long (ms) the line may wait in the queue. Returns the logged item (item.spoken / item.cut are set later), or null.
   function say(key, vars, prio, opt) {
-    if (!on || !speech || !synth || radioMode) return null;   // audio-only commentary: silent when sound is off (and in the run from the police on Vršič: the radio)
+    if (!on || !speech || !synth) return null;   // audio-only commentary: silent when sound is off
     const kb = key.split('@')[0];   // (a road's own pool: key@track, see game.js ownLine)
     if (kb === 'summitRecord' || kb === 'summitEven' || kb === 'summit') {   // Pikes Peak's finish: its announcer (minutes read out as minutes and seconds); a road's own lines keep theirs
       const t = vars && String(vars.time || ''), m = /^(\d+) minutes? ([\d.]+)$/.exec(t);
@@ -431,7 +418,7 @@ const Comm = (() => {
   // is not: the next one waits in line (before any chatter) and is dropped if it cannot start in 1.5 s
   const NOTE_GAP = 200;
   function note(text, toks) {
-    if (!notesOn || !speech || !text || radioMode) return null;
+    if (!notesOn || !speech || !text) return null;
     if (toks && !REC.at) recLoad();   // (the sheet not here yet: the browser's voice this time)
     if (!synth && !recCan(toks)) return null;
     const item = { key: 'note', text, prio: 4, t: now(), note: true, ttl: 1500, toks: toks || null };
@@ -444,8 +431,8 @@ const Comm = (() => {
   }
   // the co-driver free for his next call (game.js waits for it with the voice on): none of his being read, 0.2 s after his last
   function noteFree() { busy(); return !(speaking && cur && cur.item.note) && !(lastIt && lastIt.note && now() < lastEnd + NOTE_GAP); }
-  // his voice can be heard now: the sound on, the co-driver's voice on (setNotes), not the police radio's run; the sheet or the browser's voice
-  const noteCan = () => notesOn && speech && !radioMode && (!!synth || !!REC.at);
+  // his voice can be heard now: the sound on, the co-driver's voice on (setNotes); the sheet or the browser's voice
+  const noteCan = () => notesOn && speech && (!!synth || !!REC.at);
 
   // the team's engineer on the radio (game.js teamRadioShow, Nastavitve · Glas inženirja; not the commentator's switch, silent with the sound
   // off): a line of LINES in the co-driver's voice, said at once (the commentator's line is cut off), else next in line for a few seconds.
@@ -464,29 +451,6 @@ const Comm = (() => {
     queue = item;
     return item;
   }
-  // a line of the police radio, said at once (game.js's radio director keeps the lines in turn): o.who 'okc' (the dispatcher), 'u' (a unit;
-  // o.u its number: each a little different), 'heli', 'bov' (the station across the pass), in person 'cop' (the officer) and 'drv' (the
-  // player's driver); text the line's English twin with the places spelt for an English voice (the captions stay in the page's language),
-  // in the commentator's voice (the dispatcher and the driver in the co-driver's). Returns the item (item.done once said, item.cut if cut
-  // off), or null: no English voice (captions only). Not the commentator: heard with the sound on even when the commentator is switched off
-  function radio(text, o) {
-    o = o || {};
-    if (!speech || !synth || !text) return null;
-    const w = o.who, two = w === 'okc' || w === 'drv', v = two && voice2 ? voice2 : voice;
-    if (!v) return null;
-    const own = two && !!voice2, low = !voiceMale && !own ? 0.82 : 1;   // (its own voice: hardly pitched; a woman's voice: lower)
-    const pitch = low * (own ? (w === 'drv' ? 1.06 : 1) : w === 'okc' ? 1.1 : w === 'drv' ? 1.2 : w === 'cop' ? 0.86 : w === 'heli' ? 0.92 : w === 'bov' ? 1.0 : 0.8 + 0.1 * ((o.u || 0) % 3));
-    const rate = w === 'cop' || w === 'drv' ? 1.02 : w === 'okc' ? 1.06 : 1.13;
-    cancelSpeech(); queue = null;
-    const item = { key: 'radio', text, prio: 9, t: now(), radio: true, voice: v, pitch, rate, who: w, lang: v.lang };
-    log.push(item); if (log.length > 200) log.shift();
-    speakNow(item);
-    return item;
-  }
-  function radioStop() { if (cur && cur.item && cur.item.radio) cancelSpeech(); }
-  // the run from the police: only the radio speaks (say() and note() silent)
-  function setRadioMode(v) { radioMode = !!v; if (radioMode) { queue = null; if (cur && cur.item && !cur.item.radio) cancelSpeech(); } }
-  const radioVoice = () => voice ? { name: voice.name, lang: voice.lang, two: !!voice2 } : null;   // (tests: the police radio's voice)
 
   // news from the world: the Pikes Peak TV helicopter shows up (World's dyn.pk.news: { key, n }, each said once)
   let heliSeen = null;
@@ -509,13 +473,13 @@ const Comm = (() => {
   function cancelSpeech() { if (speaking && cur && cur.item) cur.item.cut = true; recStop(); if (synth) { try { synth.cancel(); } catch (_) { } } speaking = false; lastEnd = 0; cur = null; }
   function stop() { cancelSpeech(); queue = null; }
   // call from a tap handler: some browsers only allow speech after a user gesture
-  function unlock() { if (!synth || !speech) return; try {   // (also with the commentator off: the police radio speaks then, and iOS wants the first line from a tap)
+  function unlock() { if (!synth || !speech) return; try {   // (also with the commentator off: iOS wants the first line from a tap)
     const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (_) { } }
   // Preizkusi glas: the commentator; k 'eng': the engineer (Glas inženirja)
   function test(k) { cancelSpeech(); queue = null; speakNow(k === 'eng' ? { key: 'test', text: 'Radio check. Box this lap, box this lap.', prio: 9, t: now(), eng: true } : { key: 'test', text: "Hello and welcome! I'm your commentator for today's race.", prio: 9, t: now() }); }
   function setOnVoice(fn) { onVoice = fn; fn(voiceInfo()); }
-  // the commentator switched off: its own lines silent (not the co-driver's, the engineer's, the police radio's)
-  const ownLine = (it) => !!it && !it.note && !it.eng && !it.radio;
+  // the commentator switched off: its own lines silent (not the co-driver's, the engineer's)
+  const ownLine = (it) => !!it && !it.note && !it.eng;
   function setEnabled(v) { on = !!v; if (!on) { if (ownLine(queue)) queue = null; if (cur && ownLine(cur.item)) cancelSpeech(); } }
   function setSpeech(v) { speech = !!v; if (!speech) cancelSpeech(); }
   function setNotes(v) { notesOn = !!v; if (!notesOn && cur && cur.item.note) cancelSpeech(); }
@@ -531,11 +495,11 @@ const Comm = (() => {
   // what the commentator is doing: busy (speaking or in the pause after a line), the priority speaking now and waiting (-1 = none)
   function state() { const b = busy(); return { busy: b, prio: speaking && cur ? cur.prio : -1, queued: queue ? queue.prio : -1 }; }
   // the commentator (the co-driver, the engineer) speaking or in the pause after a line: the game lowers its other sounds under the voice
-  // (Sfx.setDuck; the browser's speech cannot be louder than full volume). Not the police radio: its static and its voices go together
+  // (Sfx.setDuck; the browser's speech cannot be louder than full volume).
   let lastIt = null;   // (the line spoken last: its pause after it counts too, so the duck holds between two lines)
-  function talking() { const it = cur ? cur.item : lastIt; return !radioMode && busy() && !!(it && !it.radio); }
+  function talking() { const it = cur ? cur.item : lastIt; return busy() && !!it; }
 
-  return { say, note, noteFree, noteCan, noteLen, recLoad, get recReady() { return !!REC.at; }, teamRadio, update, stop, unlock, setEnabled, setSpeech, setNotes, setEngineer, ordinal, words, available, log, test, voiceInfo, setOnVoice, addLines, state, talking, radio, radioStop, setRadioMode, radioVoice, get radioMode() { return radioMode; } };
+  return { say, note, noteFree, noteCan, noteLen, recLoad, get recReady() { return !!REC.at; }, teamRadio, update, stop, unlock, setEnabled, setSpeech, setNotes, setEngineer, ordinal, words, available, log, test, voiceInfo, setOnVoice, addLines, state, talking };
 })();
 if (typeof module !== 'undefined') module.exports = Comm;
 

@@ -13,7 +13,7 @@ const T = checker('pit stop sounds (offline, Pembrey)');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', sound: 1, fuel: 1, length: 'normal' }, { width: 640, height: 360 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', sound: 1, fuel: 1, laps: 6 }, { width: 640, height: 360 });
 
   // 1. offline: each sound at its level by the car
   const O = await page.evaluate(async () => {
