@@ -926,10 +926,10 @@
         ${c} = mix(${c}, mix(vec3(0.43, 0.25, 0.15), vec3(0.58, 0.37, 0.23), r2.r), ru * 0.8);`;
   // which faces are roofs: big flat or gently sloping ones over two metres above the ground (the walls' tops and the rails are narrow or low); a flat one leans a little
   // across its longer side, the way its sheets lie. The thatched ones (straw yellow) stay
-  function btStrehe(g, tall) {
-    const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index, n = (I || P).count, e = [0, 0, 0]; let k = 0; if (!N || !C || N.array.constructor !== Float32Array) return 0;
+  function btStrehe(g, tall, cloth) {   // (cloth: the texture's rows [from, to] of striped cloth, the food stalls' awnings: left as they are)
+    const U = cloth && g.attributes.uv, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index, n = (I || P).count, e = [0, 0, 0]; let k = 0; if (!N || !C || N.array.constructor !== Float32Array) return 0;
     for (let t = 0; t < n; t += 3) {
-      const a = [0, 1, 2].map((q) => (I ? I.array[t + q] : t + q)); if (N.getY(a[0]) < 0.8 || N.getY(a[0]) > 1.01 || N.getY(a[1]) < 0.8 || N.getY(a[2]) < 0.8) continue;
+      const a = [0, 1, 2].map((q) => (I ? I.array[t + q] : t + q)); if (N.getY(a[0]) < 0.8 || N.getY(a[0]) > 1.01 || N.getY(a[1]) < 0.8 || N.getY(a[2]) < 0.8 || U && a.every((q) => U.getY(q) > cloth[0] && U.getY(q) < cloth[1])) continue;
       const V = a.map((q) => [P.getX(q), P.getY(q), P.getZ(q)]), ar = Math.abs((V[1][0] - V[0][0]) * (V[2][2] - V[0][2]) - (V[2][0] - V[0][0]) * (V[1][2] - V[0][2])) / 2; if (ar < 1.2) continue;
       let sh = 1e9, lo = 0; for (let q = 0; q < 3; q++) { const A = V[q], B = V[(q + 1) % 3], l = Math.hypot(B[0] - A[0], B[2] - A[2]); lo = Math.max(lo, l); if (l < sh) { sh = l; e[0] = (B[0] - A[0]) / l; e[2] = (B[2] - A[2]) / l; } } if (sh < 0.9 && lo > 6 * sh || sh < 0.6) continue;
       if (Math.min(V[0][1], V[1][1], V[2][1]) - nrGround(V[0][0], V[0][2]) < tall) continue; const c = [C.getX(a[0]), C.getY(a[0]), C.getZ(a[0])]; if (c[2] < 0.62 * c[0] && c[1] > 0.75 * c[0]) continue;
@@ -1236,7 +1236,8 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       const res = yield* base.call(this, o), T = World.api && World.api.T;
       if (o && o.root && T && T.def && T.def.id === 'batangas') {
         let W = null; const st = []; o.root.traverse((q) => { if (q.name === 'standSteps') st.push(q.material); else if (!W && q.material && q.material.userData && q.material.userData.btWet) W = q.material.userData.btWet; });
-        o.root.traverse((q) => { if (q.name === 'standSteps') { btLope(q.geometry); btStrehe(q.geometry, 2); } });
+        const K = Tex.STAND_KIT, cloth = [1 - K.awning[1] / K.H - 1e-4, 1 - K.awning[0] / K.H + 1e-4];
+        o.root.traverse((q) => { if (q.name === 'standSteps') { btLope(q.geometry); btStrehe(q.geometry, 2, cloth); } });
         if (W) st.forEach((m) => btPave(m, W));   // (the same wetness as the ground's)
       }
       return res;
