@@ -547,6 +547,69 @@
   // The concrete walls: blocks 4 m long, each its own shade, the joints between them, stains run down from the top, rubber where cars have brushed
   // along, the wind's sand up their foot; the steel rails: a lapped joint every 4 m, dust, some rust at the joints. skZid: metres along the lap,
   // metres over the road (told apart by their colour: the concrete a little yellow, the steel a little blue)
+  // the sand the wind has heaped up along the foot of those walls: a solid wall stops the sand mostly on the side the wind comes from (the shamal, from the
+  // north-west: SK_VET), a low ramp up to some 1.1 m there, a lower one in its lee; higher and lower along the wall, none on a lawn, a road or in the run-offs. How
+  // high and where: an estimate. On the ground's own material and vertex colours, so its sand, ripples, rain and night are the ground's; its edge runs in under the ground;
+  // ao: the soft shade at the wall's foot (js/world.js: aoWorld), which lies on the ground under it
+  function skZameti(out, plosce) {
+    let mat = null; out.root.traverse(o => { if (!mat && o.isMesh && !Array.isArray(o.material) && o.material.customProgramCacheKey() === 'skGround') mat = o.material; }); if (!mat) return;
+    const P = API.NR, SV = [2.46, 1.61, 3.14].map((v, k) => v * [1.04, 1.04, 0.98][k]), W = skTrakovi(API.T.def.sk || {}), by = new Map(), PR = [[0, 1], [0.14, 0.9], [0.34, 0.55], [0.6, 0.2], [0.82, 0.05], [1, 0]], np = PR.length, kon = new Map(); let n = 0;
+    const klj = (x, z) => Math.round(x) + ',' + Math.round(z), F = [];
+    for (const [A, v, nx, nz] of plosce) {
+      const tx = -nz, tz = nx; let lo = 1e9, hi = -1e9, d = 0; for (let q = v; q < v + 6; q++) { const t = A.getX(q) * tx + A.getZ(q) * tz; lo = Math.min(lo, t); hi = Math.max(hi, t); d += (A.getX(q) * nx + A.getZ(q) * nz) / 6; }
+      if (hi - lo < 1) continue; let y0 = -1e9, y1 = -1e9; for (let q = v; q < v + 6; q++) { const t = A.getX(q) * tx + A.getZ(q) * tz; if (t < (lo + hi) / 2) y0 = Math.max(y0, A.getY(q)); else y1 = Math.max(y1, A.getY(q)); }
+      F.push([nx, nz, tx, tz, lo, hi, d, y0, y1]); for (const t of [lo, hi]) { const k = klj(tx * t + nx * (d - 0.1), tz * t + nz * (d - 0.1)); kon.set(k, (kon.get(k) || 0) + 1); }
+    }
+    const sam = (x, z) => { let k = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) k += kon.get((Math.round(x) + a) + ',' + (Math.round(z) + b)) || 0; return k < 3; };   // (a wall's end: its two faces only)
+    skZidovi(out, F);
+    for (const [nx, nz, tx, tz, lo, hi, d] of F) {
+      const s0 = sam(tx * lo + nx * d, tz * lo + nz * d), s1 = sam(tx * hi + nx * d, tz * hi + nz * d);
+      const e = -(nx * SK_VET[0] + nz * SK_VET[1]), moc = e > 0 ? 0.4 + 0.6 * e : 0.4 - 0.1 * e, R = [], ns = 3; let naj = 0;
+      for (let k = 0; k <= ns; k++) {
+        const t = lerp(lo, hi, k / ns), x = tx * t + nx * d, z = tz * t + nz * d, s = sstep(0.3, 0.68, P.n1(x * 2.1 + 170, z * 2.1 - 60) * 0.65 + P.n1(x * 7 - 40, z * 7 + 220) * 0.35) * ((k === 0 && s0) || (k === ns && s1) ? 0 : (k === 1 && s0) || (k === ns - 1 && s1) ? 0.6 : 1);
+        let w = moc * (1.2 + 3.8 * s); const h = moc * s * 1.15, xo = x + nx * w, zo = z + nz * w, q = nrNear(xo, zo);
+        if (nrLCf(xo, zo, 0) + nrLCf(xo, zo, 2) < 0.8 || (q.i >= 0 && skLat(xo, zo, q.i) < 0.6)) w = 0; else w = Math.min(w, skDrugi(W, null, x, z) - 0.2);
+        if (w < 0.5) w = 0; R.push([x, z, w, w ? Math.min(h, w * 0.36) : 0]); naj = Math.max(naj, R[k][3]);
+      }
+      if (naj < 0.06) continue;
+      const key = Math.floor(R[0][0] / 256) + ',' + Math.floor(R[0][1] / 256); let g = by.get(key); if (!g) by.set(key, g = { p: [], c: [], u: [], i: [] });
+      const v0 = g.p.length / 3, c = [0, 0, 0];
+      for (const [x, z, w, h] of R) for (const [a, b] of PR) {
+        const X = x + nx * (w * a - (a ? 0 : 0.05)), Z = z + nz * (w * a - (a ? 0 : 0.05)); g.p.push(X, nrGround(X, Z) + h * b + (h ? lerp(0.05, -0.05, a) : -0.25), Z); P.colMod(X, Z, c); for (let k = 0; k < 3; k++) c[k] = lerp(c[k], SV[k], 0.75 * Math.min(1, h * 2.5) * Math.min(1, (1 - a) * 2.2));   // (SV: fine, sorted, freshly blown sand, paler than the gravelly ground: skPesek's drifts)
+        const ao = 1 - 0.32 * Math.pow(Math.max(0, 1 - w * a / 1.6), 1.5); g.c.push(c[0] * ao, c[1] * ao, c[2] * ao); g.u.push(X / 14, -Z / 14);   // (as the ground: nrTileGeo)
+      }
+      for (let k = 0; k < ns; k++) for (let q = 0; q < np - 1; q++) { if (!R[k][3] && !R[k + 1][3]) continue; const a = v0 + k * np + q; g.i.push(a, a + np, a + 1, a + 1, a + np, a + np + 1); }
+      n++;
+    }
+    for (const g of by.values()) {
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setIndex(g.i); G.computeVertexNormals();
+      const m = new THREE.Mesh(G, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.zamet = n; out.root.add(m);
+    }
+  }
+  // those walls as they are put up from precast parts: a concrete post at every joint of the 4 m panels, standing out 9 cm on both sides, and a coping along the top
+  // (the wall itself is OpenStreetMap's, its parts an estimate); F: the panels' faces [normal, tangent, from, to along it, out, the top at both ends], each its own side
+  function skZidovi(out, F) {
+    const by = new Map(), PS = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9), BT = [0.76, 0.76, 0.74];
+    for (const [nx, nz, tx, tz, lo, hi, d, y0, y1] of F) {
+      const cx = tx * lo + nx * d, cz = tz * lo + nz * d, key = Math.floor(cx / 256) + ',' + Math.floor(cz / 256); let g = by.get(key); if (!g) by.set(key, g = { p: [], c: [], n: [], i: [] });
+      const Q = (t, o, y) => [tx * t + nx * (d + o), y, tz * t + nz * (d + o)], kv = (P, N, C) => { const b = g.p.length / 3; for (let k = 0; k < 4; k++) { g.p.push(...P[k]); g.n.push(...N); g.c.push(...C[k < 2 ? 0 : 1]); } g.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+      const e = Math.sin(Math.round(cx) * 12.9898 + Math.round(cz) * 78.233) * 43758.5453, sv = 0.9 + 0.16 * (e - Math.floor(e)), vz = [nx, 0, nz], gor = [0, 1, 0], k = BT.map(v => v * sv), kz = BT.map(v => v * sv * 0.82), ps = PS.map((v, q) => lerp(k[q], v, 0.75));
+      const O = 0.07, V = 0.17, ho = -0.14;   // (the coping: out, its lip's height, in to the wall's middle)
+      kv([Q(hi, O, y1 - V + 0.05), Q(lo, O, y0 - V + 0.05), Q(lo, O, y0 + 0.05), Q(hi, O, y1 + 0.05)], vz, [kz, k.map(v => v * 1.08)]);
+      kv([Q(hi, O, y1 + 0.05), Q(lo, O, y0 + 0.05), Q(lo, ho, y0 + 0.05), Q(hi, ho, y1 + 0.05)], gor, [k.map(v => v * 1.14), k.map(v => v * 1.14)]);
+      for (const [t, y] of [[lo + 0.13, y0], [hi - 0.13, y1]]) {   // (half a post at each end of the panel: with the next one's half it is a whole one)
+        const a = t - 0.13, b = t + 0.13, f = y - 2.15, w = y + 0.11, S = 0.11;
+        kv([Q(b, S, f), Q(a, S, f), Q(a, S, w), Q(b, S, w)], vz, [ps, k]);
+        const l = t < (lo + hi) / 2; if (l) kv([Q(b, -0.02, f), Q(b, S, f), Q(b, S, w), Q(b, -0.02, w)], [tx, 0, tz], [ps, k]); else kv([Q(a, S, f), Q(a, -0.02, f), Q(a, -0.02, w), Q(a, S, w)], [-tx, 0, -tz], [ps, k]);
+        kv([Q(b, S, w), Q(a, S, w), Q(a, ho, w), Q(b, ho, w)], gor, [k.map(v => v * 1.1), k.map(v => v * 1.1)]);
+      }
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    for (const g of by.values()) {
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setIndex(g.i);
+      const m = new THREE.Mesh(G, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.zidovi = F.length; out.root.add(m);
+    }
+  }
   function skOgraje(out) {
     const T = API.T, zid = new Set(), crte = new Set(), pr = THREE.Material.prototype.onBeforeCompile;
     const vzdolz = (o, lat) => {
@@ -574,6 +637,7 @@
     konci(pasovi);
     // the plain concrete walls OpenStreetMap maps behind the barriers (js/world-realizem13.js, in the scenery's own chunks, a panel each 4 m):
     // each panel its own shade, a little darker along the top, the sand's colour up its foot; vertex colours only
+    const plosce = [];
     const BET = [0.76, 0.76, 0.74], P0 = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9);
     out.root.traverse(o => {
       const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.side !== THREE.FrontSide || o.geometry.index) return;
@@ -585,11 +649,13 @@
         let lo = 1e9, hi = -1e9, x = 0, z = 0, k = 0; while (k < 6 && bet(v + k)) { const y = P.getY(v + k); if (y < lo) lo = y; if (y > hi) hi = y; x += P.getX(v + k) / 6; z += P.getZ(v + k) / 6; k++; }
         if (k < 6) continue; if (hi - lo < 1.6 || hi - lo > 4) { v += 3; continue; }   // (a panel's top or bottom: past the whole of it, else the next faces are taken half and half, light and dark triangles)
         const h = Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, sv = 0.8 + 0.2 * (h - Math.floor(h));
+        plosce.push([P, v, N.getX(v), N.getZ(v)]);
         for (let q = v; q < v + 6; q++) { const t = (P.getY(q) - lo) / (hi - lo), f = t < 0.5 ? 0.75 : 0, w = sv * (t < 0.5 ? 1 : 0.94); C.setXYZ(q, ...BET.map((c, i) => lerp(c * w, P0[i], f))); }
         v += 3; n++;
       }
       if (n) C.needsUpdate = true;
     });
+    skZameti(out, plosce);
     const patch = (m, key, code, kon) => {
       m.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skZid; varying vec2 vSkW; varying float vSkD; varying vec2 vSkZ;' + (kon ? ' attribute float skKon; varying float vSkK;' : ''))
