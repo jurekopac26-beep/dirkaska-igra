@@ -328,7 +328,7 @@
   // under the barriers a strip the mowers do not reach; round the gravel traps their stones thrown out into the turf, thinning out, and a
   // tongue of them past each end, so that a trap's straight pieces and cut ends do not show; by the service roads their earthen shoulders (spRoads, st.rame)
   const SP_ZEM = [0.57, 0.44, 0.31], SP_ZEM2 = [0.48, 0.42, 0.28], SP_PESEK = [0.73, 0.725, 0.7];   // (the earth, the earth grown through with dry grass, the traps' stones)
-  const SP_ZEL = [0.12, 0.33, 0.185];   // (the paint behind the kerbs: greener than red by more than 0.15, the sign for it in spTla's shader)
+  const SP_ZEL = [0.12, 0.33, 0.185];   // (the paint behind the kerbs: green at least 1.2 times the red and the blue, dusty and rubbered too: the sign for it in spTla's shader)
   function spObcestje({ root, tex, vergeAt }, st) {
     const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = API.LOD && API.LOD.tier < 1 ? 1000 : 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
     const tile = (x, z) => { const k = Math.floor(x / CHM) + ',' + Math.floor(z / CHM); let g = rbs.get(k); if (!g) rbs.set(k, g = new RB(true, true)); return g; };
@@ -486,14 +486,14 @@
       vec3 spC = mix( vec3( 0.72 ), diffuseColor.rgb * ( 0.82 + 0.36 * spV ), spG );
       spC = mix( spC, diffuse * diffuse * mix( vec3( 1.0 ), texture2D( map, vUv ).rgb * 1.35, 0.35 ) * vec3( ${spNizka() ? '0.66, 0.65, 0.62' : '0.86, 0.85, 0.82'} ), smoothstep( 0.6, 0.7, vColor.b ) );   // (the traps' stones past the trap's edge: as pale and as even as in it, and as much darker in the rain, hence diffuse twice; NIZKA has no tone mapping, there they would burn out)
       float spA = mix( vColor.a, mix( vColor.a, smoothstep( spH - 0.1, spH + 0.16, vColor.a * 1.12 ) * min( 1.0, 0.55 + vColor.a * 0.6 ), spB ), spG );
-      float spP = step( 0.12, vColor.g - vColor.r ) * step( 0.12, vColor.g - vColor.b );   // (the paint behind the kerbs: clean, a little faded in patches, darker in the rain as the rest)
+      float spP = step( vColor.r * 1.2, vColor.g ) * step( vColor.b * 1.2, vColor.g ) * step( 0.1, vColor.g );   // (the paint behind the kerbs, told by the ratio, so that its rubbered and dusty parts count too: clean, a little faded in patches, darker in the rain as the rest)
       spC = mix( spC, diffuse * ( 0.8 + 0.3 * spV ), spP ); spA = mix( spA, vColor.a, spP );
       diffuseColor = vec4( spC * vColor.rgb, spA );
       // the rake's furrows in the traps (white, spObcestje; vUv: metres along and across): shade in the troughs, the pale stones on the crests, gone where they would shimmer far off
       float spR = step( 0.98, vColor.r ) * step( 0.98, vColor.b ), spW = sin( vUv.y * 8.976 + 0.5 * sin( vUv.x * 0.21 ) + 0.35 * sin( vUv.x * 0.9 + vUv.y ) );
       float spS = vColor.a * smoothstep( 85.0, 35.0, 1.0 / gl_FragCoord.w );
       diffuseColor = mix( diffuseColor, vec4( diffuse * mix( vec3( 0.2, 0.18, 0.15 ), vec3( 0.95, 0.93, 0.88 ), step( 0.0, spW ) ), spS * ( spW < 0.0 ? 0.24 : 0.16 ) * smoothstep( 0.0, 0.6, abs( spW ) ) ), spR ); }`); };
-    mat.customProgramCacheKey = () => 'sepang-tla17' + (spNizka() ? '-n' : '');
+    mat.customProgramCacheKey = () => 'sepang-tla17b' + (spNizka() ? '-n' : '');
     st.obcestje = { pieces: 0, vertices: 0 };
     for (const g of st.tla.tile.rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
     delete st.tla;
