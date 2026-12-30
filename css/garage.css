@@ -153,7 +153,7 @@ svg { display: block; }
    the name) */
 @supports (width: 1cqw) { .g-cb .th img { bottom: calc(9px - min(48%, 30cqw + 1px)); height: min(152%, 94cqw + 4px); } }
 .g-cb b { flex: none; font: italic 900 24px/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .6); transform: translateY(-2px); }
-.g-cb .nm { flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
+.g-cb .nm { position: relative; z-index: 1; flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
   text-transform: uppercase; overflow-wrap: normal; pointer-events: none; }
 .g-cb.prev .nm { text-align: right; }
 .g-cb.next .nm { text-align: left; }
