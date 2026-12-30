@@ -6008,11 +6008,13 @@ const Core = (function () {
     g -= p.cl; if (g > STK.V_NOV + 2.3 * (H ? r.ga : r.gb)) return true;   // (more than the barrier has just taken back: a blow)
     const c = H ? b : a, h = H ? a : b, w = H ? wa : wb, N = H ? A : B, s = H ? -1 : 1;
     if (g > 0) {
-      const mc = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer && !h.isPlayer ? K.pm : 1), mh = (h.m.mass + (h.fuelKg || 0)) * (h.isPlayer && !c.isPlayer ? K.pm : 1), Ic = c.I * mc / c.m.mass, ih = (1 - N * N) / mh, t = 1 / mc + ih;
+      const mc = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer && !h.isPlayer ? K.pm : 1), mh = (h.m.mass + (h.fuelKg || 0)) * (h.isPlayer && !c.isPlayer ? K.pm : 1), Ic = c.I * mc / c.m.mass;
+      // a trailer is far heavier than the car it squeezes: `out` a car leaving its barrier faster than the trailer comes pushes with its own mass alone (not with the barrier's), `f` a held one slips along the barrier at most as fast as the two close (it is not shot out like wet soap)
+      const T = c.tl === true, out = T && (h.vx + c.vx) * w.x + (h.vz + c.vz) * w.z > 0, S2 = out ? 1 : 1 - N * N, S = Math.sqrt(Math.max(1e-9, S2)), f = T ? Math.min(1, mh / (mc * S * (1 - S))) : 1, ih = f * S2 / mh, t = 1 / mc + ih;
       const q0 = _sP[0], q1 = _sP[1], l0 = H ? q0.nb : q0.na, l1 = H ? q1.nb : q1.na, k0 = t + l0 * l0 / Ic, r0 = q0.c - p.cl; let j0 = Math.max(0, r0 / k0), j1 = 0;
       if (n > 1) { const k1 = t + l1 * l1 / Ic, kx = t + l0 * l1 / Ic, D = k0 * k1 - kx * kx, r1 = q1.c - p.cl; if (r1 > kx * j0) { j0 = (r0 * k1 - r1 * kx) / D; if (j0 > 0) j1 = (r1 * k0 - r0 * kx) / D; else { j0 = 0; j1 = Math.max(0, r1 / k1); } } }
-      const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = nx * ux + nz * uz;
-      kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * (nx - u * ux) / mh, -J * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
+      const J = s * (j0 + j1), m = Math.hypot(w.x, w.z) || 1, ux = w.x / m, uz = w.z / m, u = out ? 0 : nx * ux + nz * uz;
+      kTakeS(c, J * nx / mc, J * nz / mc, s * (j0 * l0 + j1 * l1) / Ic, K, p, H ? p.sb : p.sa, 0, 2); kTakeS(h, -J * f * (nx - u * ux) / mh, -J * f * (nz - u * uz) / mh, 0, K, p, H ? p.sa : p.sb, 0, 2);
     }
     kMir(h); kMir(c); p.zd = 2;   // (zd: the car has nowhere to go, kSoft)
     const x = dm - Math.max(r.d, p.f === 0 ? p.M - kd : 0); if (x > 0) { c.x += s * nx * x; c.z += s * nz * x; }
