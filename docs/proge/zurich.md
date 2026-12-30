@@ -63,7 +63,7 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
 - **Deveti krog za demo, 26. 12. 2026** (samo videz; os, širina, višina, oprijem, ograje, trki in vožnja nespremenjeni; različica 6|7 na istih mestih: veja `slike/zurich-demo-7-2512`, mapa `slike/zurich-demo-7/`). Uporabnik 25. 12.: »Naredi se bolj v detajle«.
   - **Pročelja, zdaj z geometrijo** (do ~55 m od ceste): venci, pas nad pritličjem, vogali, odtočne cevi, balkoni z ograjo iz palic, pomoli, police, čela in korita pri oknih, vhodi z nadstreški in stopnicami, izložbeni pas in markize; zaobljena pročelja z okni; podstrešna okna v prej golih stenah.
   - **Strehe:** ravne z jaški dvigal, prezračevanjem, svetlobniki, sončnimi celicami, terasami in cevmi; poševne z grebeni, žlotami, snegobrani, žlebovi, strešnimi okni in dimniki; nizke frčade in lože iz swissBUILDINGS3D zastekljene, stranice v barvi strehe.
-  - **Tramvaj (OSM):** tiri in kretnice čez dirkalno cesto in v križiščih, 75 odsekov iz 113 tirov OSM, bočno premaknjeni največ 0,76 m, povsod sklenjeni; čez Walchebrücke tečeta tira po desni strani mostu; tiri na progi samo, kjer jih ima OSM; 9 tramvajev na postajališčih.
+  - **Tramvaj (OSM):** tiri in kretnice čez dirkalno cesto in v križiščih, 75 odsekov iz 113 tirov OSM, bočno premaknjeni največ 0,76 m (od 29. 12. natančno po OSM, glej »Tramvaji«), povsod sklenjeni; čez Walchebrücke tečeta tira po desni strani mostu; tiri na progi samo, kjer jih ima OSM; 9 tramvajev na postajališčih.
   - **Življenje ulice (mesta po OSM):** 494 avtov na parkirnih mestih, 383 koles ob stojalih, 67 motorjev, 55 senčnikov in 80 miz pred lokali z vrtom (brez imen), avtomati, omarice, oglasni stebri brez napisov, 38 cvetličnih gred, čolni.
   - **Tla (OSM `surface`):** plošče, kocke v pahljačah, pesek, trava in asfalt po najbližji poti OSM do 24 m; asfalt s sledmi gum, izkopi, krpami in pokrovi, stiki pasov vzdolž ulice (od skupne obrabe ostanejo guma in prečne zalite razpoke, nikoli čez tire); trava s šopi in cvetjem, voda ob nabrežju temnejša.
   - **Dež in noč:** luže so voda (temna podlaga, odsev neba, obroči kapelj, jasen rob, ponoči ozki odsevi oken), nikoli na travi; ponoči svetijo izložbe na pločnik, del strešnih oken, stoječi tramvaji in semaforji.
@@ -93,3 +93,59 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
 - **Imena:** samo zemljepisna (ulice, trgi, vode) in opisna; cerkve in stavbe so brez imen.
 - **Približki:** stavbe so poenostavljene (brez napisov, izložb in znamk); proga je zaradi dirkalne širine širša od pravih ulic, zato so hiše ob njej odrezane; višine so zglajene. Oblika strehe brez oznake v OSM je ocenjena: po sosedih z oznako (vsaj trije v 60 m), sicer po deležih oblik v okolici; velike stavbe imajo ravno streho; barve fasad in streh so splošne, ker jih OSM skoraj nikjer nima. Tretji krog: barvne lestvice po četrtih in letih so približek po splošnem opisu mesta (spletne strani s podrobnejšimi opisi, npr. de.wikipedia.org, iz okolja niso bile dosegljive); slog stavbe brez leta je izbran po četrti z deleži; OSM-jeva barva strehe »maroon« je potemnjena proti barvi opeke; kjer se število nadstropij iz OSM ne ujema z višino (nadstropje manj kot 2,4 m ali več kot 5,5 m), so nadstropja ocenjena na 3,3 m; arkade so po en lok na 3,8 m. Peti krog, strehe: kritina brez oznake je izbrana po barvi (opeka; skrilavec na mansardah 19. stoletja; baker in pločevina zeleni ali sivi), mere opeke in skrilavca so splošne; frčade so enokapne (1,5 m široke, okno v ometu) in brez `roof:levels` imajo frčade polovica starih hiš v starem mestnem jedru; dimniki so postavljeni psevdonaključno po položaju hiše. Pločniki: robnik ostaja v ravnini vozišča (dvignjen robnik bi avte ob robu prereza), barve asfalta in tlakovcev so splošne. Drevesa: krošnja drevesa brez `diameter_crown` je široka 0,67 višine, višina je psevdonaključna 10–16 m (iglavci 11–18 m); drevesa iz rabe tal so splošni listavci (sedem desetin z ozko, tri desetine s široko nizko krošnjo); oblike krošenj so nizkopoligonske: posebno imajo platane, javorji, divji kostanj in iglavci, vsi drugi listavci (tudi lipe in drevesa brez oznake) si jo delijo; barve listov so splošne. Drugi krog: pasovi so razporejeni enakomerno po širini ceste (največ 2,75 m), mere črt in robnikov so splošne švicarske; prehodi so na vozliščih OSM, ne na narisanih črtah; tire zamakne dirkalna širina; cerkev ob Münsterhofu je splošen prerez bazilike (glavna ladja 0,46 širine, stranski ladji 12 m, okna na ~4,2 m), lini in pasovi zvonika so splošni; deli operne hiše brez oblike strehe v OSM so ravni; klop brez smeri v OSM je vzporedna z najbližjo potjo, pitniki imajo splošno obliko korita, nadstrešnice višino 3,3 m in stebre na ~5 m. Zvonik ob St. Peterhofstatt (145 m od proge) in dvostolpna cerkev nad Limmatquaiem (300 m, za meglo na ~230 m) nista dodelana (preverjeno v tretjem krogu: rdeč stolp višine zvonika na njegovem mestu se v kameri za avtom ne pokaže nikjer na progi, ker kamera gleda strmo navzdol in obzorja ni v sliki), zvonik ob Predigerplatzu v OSM nima višine. Tretji krog, oprema: svetilke na žicah visijo 6,7 m nad cesto, žice so pripete 7,6 m visoko; oblike semaforja (tri luči), stebrička, loka za kolesa (na 0,9 m) in perona (0,27 m visok, črtni peron 2,6 m širok) so splošne; peroni, semaforji in stebrički znotraj dirkalne ograje so izpuščeni ali premaknjeni ob ograjo. Peti krog, drobni predmeti: oblike in mere koša (boben 0,44 m), nabiralnika (0,42 × 0,55 m) in znakov (trikotnik s stranico 0,9 m, osmerokotnik 0,74 m) so splošne; nabiralniki brez barve v OSM so tudi rumeni; točka znaka je v OSM na sredini ulice, znak stoji na njenem desnem robu; ograja z `fence_type` railing, bars ali metal je narisana kot ograja iz drogov; zid brez višine v OSM je visok 1 m, živa meja 1,2 m, ograja 1,1 m; avtomatov ni. Okno v zatrepu cerkve ob Münsterhofu je splošno gotsko (tretjina širine ladje, do 5 m, tri pole); vzorec krogovičja je splošen, ne posnetek pravega okna. Šesti krog: nobena ravna streha ob progi nima v OSM oznake `roof:material` (ortofoto ni dovoljen vir), zato je kritina ravnih streh splošna: povsod gramoz (odločitev uporabnika, 25. 12. 2026), odtenek je za vsako hišo malo drugačen. Oblika hidranta je splošna (brez napisov); hidranti brez barve v OSM (245) so sivi kot označeni. Višina stenske svetilke (4,8 m) in oblika ročice sta splošni. Tretji krog za demo: hiše, ki bi po viru segale na dirkalno širino, so odmaknjene do 6 m; kjer si isto ploskev lastita dve hiši, jo dobi tista, v katere obrisu OSM leži; vogali do 0,6 m narazen so spojeni, robovi pod 0,15 m zaprti; stopnice opere so visoke 0,15 m; nočni sij na fasadah in odsev oken (en na 9 m obale) sta splošna; pokrajina, oddaljena več kot 5 km, je v celicah po 800 m; tekstura trate je splošna.
 - **Viri:** © OpenStreetMap (ODbL 1.0), swissBUILDINGS3D 3.0 (© swisstopo), fotografija glavne postaje z Wikimedia Commons (CC0 1.0), fotografija Bahnhofstrasse z Wikimedia Commons (»Bahnhofstrasse Zürich - Bürkliplatz-SNB 2010-09-21 15-07-56.JPG«, Roland zh, CC BY-SA 3.0; samo zgled za barve in zastave), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`).
+
+## Tramvaji (29. 12. 2026)
+
+Želja uporabnika 29. 12.: tir točno tam, kjer je v resnici, pravi zürichški tramvaj in tramvaji v dirki s prometom. Trasa, širine, višine, ograje in vožnja so nespremenjene.
+
+**Tiri proti OSM** (`railway=tram`, API 0.6, 29. 12. 2026; `tools/zurich/tiri-osm.py`, tabela `node tools/zurich/tiri.js`). Vseh 13,8 km tirov do 90 m od proge je v podatkih, nobeden ni izmišljen; manjkajo samo odstavni tiri (`service=siding`) 45–90 m stran. Stari zamik zaradi robov ni več potreben.
+
+| Odsek (m) | Odmik prej | Zdaj | Popravek |
+|---|---|---|---|
+| 1532–1980 | levi 1,04, desni 1,40 | ≤ 0,03 | vsak tir po svoji osi iz OSM (prej oba ±1,5 m od osi ceste) |
+| 3163–4547 | levi 0,89, desni 0,91 | ≤ 0,03 | enako |
+| 4683–4838 | 0,90 | ≤ 0,03 | en sam tir (odstavni), kot v OSM |
+| 5690–6140 | levi 0,67, desni 0,37 | ≤ 0,03 | po OSM |
+| 6638–6756 (Quaibrücke) | 0,46 | ≤ 0,03 | oba tira na desni polovici, kot v OSM |
+| križanja (10 mest) | 0,33–0,77 | ≤ 0,06 | po OSM, sklenjena s stranskimi |
+| Bahnhofbrücke (4668–5118 desno) | tirov ni bilo, čez krov so stali parapeti | po OSM | tiri, vozna žica, parapet samo ob zunanjem robu mostu |
+
+Smer vožnje iz `oneway`: ob progi v smeri dirke po desnem tiru, nasproti po levem. Markize, ki bi visele nad tirom, in drevesa v profilu tramvaja niso narisani.
+
+**Vozilo.** Najnovejši tip v mestu (od marca 2026 vozijo samo še nizkopodni, tri vrste): **42,86 × 2,40 × 3,60 m**, sedem členov, tirna širina 1000 mm, štirje podstavni vozički (6 od 8 osi gnanih), kolo 620 mm, osem vrat (6 dvojnih, 2 enojni), vstop 350 mm, prazen ~54 t, en odjemnik toka. Viri v [`docs/zasluge/zurich.md`](../zasluge/zurich.md); prebrani so bili povzetki iskanja, strani same iz seje niso bile odprte. **Ocene:** dolžine členov (7,53 + 6,6 + 4,0 + 6,6 + 4,0 + 6,6 + 7,53 m), mesta vozičkov, vrat in odjemnika, oblika luči, odtenek modre. Brez imen, grba, številk linij in reklam. Isti model stoji na postajališčih v dirki brez prometa.
+
+**Dirka s prometom** (`js/tramvaj.js`; zastavica proge `ringTf`). Zürich prej ni imel prometa (sklenjen krog); zdaj ima v meniju način Promet (dvoboj z enim tekmecem). Devet voženj linij 2, 3, 11 in 13 po pravih povezavah tirov: ustavljajo na postajališčih iz OSM, čez cesto dirke speljejo samo po pravilu spodaj, pojavijo se in izginejo zunaj pogleda; promet in tekmec jih upoštevata. Trk: tramvaj je kot težko vozilo prometa, ostane na tirih, zazvoni in zavira. Ob ograji proge so na mestih križanj **premična rdeče-bela vrata**, ki se odprejo, ko pelje tramvaj (zapora za avto ostane ista; od odprtih vrat zato ostane vidna 16 cm visoka rdeče-bela deska, da odprtina ni videti kot cesta); v dirki brez prometa stoji navadna ograja. Delujočih semaforjev na tej progi ni, zato jih ni treba upoštevati.
+
+**Križanje ceste dirke (popravek po neodvisnem pregledu, 29. 12.).** Prej je lahko tramvaj obstal čez cesto in dirka se ni končala (2 od 16 semen). Zdaj:
+
+- spelje, ko do odhoda zadnjega člena in še 3 s ne more priti noben dirkač (računan z najmanj 36 m/s), pot do konca križanja je brez drugih tramvajev in na tirih nič ne stoji; stoječ promet ob tirih šteje največ 10 s;
+- kjer čaka v svojem pasu na cesti dirke, ima po 6 s prednost pred avtom, ki se še lahko ustavi (4,5 s za odziv in zaviranje 7 m/s²); na postajališču v pasu stoji 8 s, tramvaj ob cesti pa ga spusti naprej;
+- če čez cesto vseeno obstane več kot 12 s, spelje nazaj (1,4 m/s) in poskusi znova; pred očmi ne izgine;
+- dirkač, ki čaka pred tramvajem, 20 s ne šteje za zataknjenega; reševanje ga postavi 12 m pred tramvaj, drugič ali po 20 s za njega (`aside`), ob ponovitvi na istem mestu za tramvaj, ki stoji spredaj, na prvo prosto mesto do 200 m naprej (s prostimi 20 m pred seboj). Vedno na prosto mesto (ne v tramvaj, avto ali promet) in nikoli čez startno črto; razdalja se premakne za toliko kot avto. Velja samo, ko je tramvaj na cesti do 80 m naprej (ali 10 m nazaj); drugod je reševanje enako kot na drugih progah.
+
+| 16 semen, 3 krogi, dva dirkača | prej | zdaj |
+|---|---|---|
+| dirke brez cilja | 2 | 0 |
+| stanje na dirkača, povprečje / največ | 48,8 s / 292 s | 6,5 s / 18 s |
+| reševanj na dirkača, največ | 95 | 3 |
+
+Opozorilo (od speljevanja do trenutka, ko mora dirkač začeti zavirati): najmanj 4,3 s (4550 m), 4,7 s (6150), 4,8 s (5660), 5,5 s (6080), drugje 7,5 s ali več; pri 3110 in 1980 m v meritvi noben dirkač ni več naletel na tramvaj čez cesto.
+
+**Ločilne črte ob tirih** so iste kot pred popravkom tirov (50 m dolg kos črte pri 4248–4298 m, ki se je pokazal ob premaknjenem desnem tiru, je odstranjen).
+
+**Namenoma brez vožnje:** Quaibrücke (oba tira sta na polovici dirkača, tramvaj bi 215 m vozil proti njemu) in Poststrasse/Paradeplatz (4952–5088).
+
+**Preverjanje:** `node tests/tramvaj.test.js` (tir, hiše, mere, vrata, trki, ponovljivost), `node tests/tramvaj-dirka.test.js` (18 celih dirk s tramvaji, dve s petimi tekmeci: vsi na cilju, meje za stanje in reševanja, po reševanju razdalja enaka legi in prosto mesto, konec dirke na ciljni črti; ~110 s na štirih jedrih), `node tools/zurich/tram-prosto.js` (kaj narisanega sega v profil), slike `tools/zurich/tram-slike.mjs`.
+
+**Hitrost** (NIZKA, 844×390, `tools/zurich/tram-hitrost.mjs`, isti stroj, en zagon na vrstico, programsko risanje; veljajo razlike, ne absolutni časi):
+
+| Mesto | dirka prej: ms, klici, tisoč oglišč | dirka zdaj | promet zdaj |
+|---|---|---|---|
+| 5000 | 126, 213, 599 | 126, 214, 598 | 110, 235, 640 |
+| 5100 | 112, 210, 689 | 109, 213, 690 | 102, 228, 782 |
+| 5200 | 102, 193, 684 | 91, 194, 694 | 98, 212, 793 |
+| 1700 | 62, 82, 379 | 64, 82, 379 | 68, 87, 398 |
+| 4300 (tramvaj v sliki) | 80, 129, 520 | 83, 129, 520 | 91, 134, 530 |
+| 5900 (tramvaj v sliki) | 90, 168, 603 | 89, 168, 602 | 95, 182, 639 |
+
+Dirka je enaka kot prej (razlike v časih so šum), promet je do 235 klicev in 793 tisoč oglišč (meji ~300 in ~900 tisoč). Stolpec »promet« je izmerjen z 12 dirkači, torej zgornja meja. V igri sta v dirki s prometom dva: 5000–5200 m 100–118 ms, do 157 klicev in 688 tisoč oglišč, 1700 m 65 ms, 98 in 436, 4300 m 89 ms, 128 in 541, 5900 m 88 ms, 126 in 564 (brez tramvaja v sliki). Dirkač pri 32 m/s ima tramvaj v okolici 70 m približno 24 s na krog.
