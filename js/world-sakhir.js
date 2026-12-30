@@ -82,13 +82,13 @@
     } else {
       // the commonest dwarf shrub of Bahrain's desert (Tetraena qatarensis): a low cushion of many short twigs, grey-green, straw-coloured where they
       // have dried; near, with its small thick leaves
-      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NG = far ? 5 : 15, inn = [0, -9, 0];
+      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NG = far ? 5 : 9, inn = [0, -9, 0];
       for (let q = 0; q < NG; q++) {   // (its bunches of twigs: some green, some dry, sand showing between the outer ones)
-        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : 0.17) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
+        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : 0.22) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
         const E = [...Array(n)].map((_, k) => { const b = (k + R() * 0.6) / n * TAU, m = r * (0.8 + R() * 0.4); return [x + Math.cos(b) * m, y - (far ? 0.1 : 0.34), z + Math.sin(b) * m]; }), T = [x * 1.1, y + h, z * 1.1], NO = (P) => { const e = [P[0] - x + x * 0.6, 0.12, P[2] - z + z * 0.6], l = Math.hypot(...e); return e.map(w => w / l); };
         for (let k = 0; k < n; k++) { const P = E[k], Q = E[(k + 1) % n]; g.triON(T, P, Q, [x, 0.8, z], NO(P), NO(Q), inn, C.map(w => w * v), LE, LE); }
-        if (!far) for (let k = 0; k < 9; k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
-          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / 9 * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.07 + R() * 0.07, w = 0.036 + R() * 0.026, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
+        if (!far) for (let k = 0; k < 4; k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
+          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / 4 * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.1 + R() * 0.09, w = 0.05 + R() * 0.034, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
           g.triON([g0[0] + c * o * l, g0[1] + (u + 0.15) * l * 1.6, g0[2] + t * o * l], [g0[0] - t * w, g0[1], g0[2] + c * w], [g0[0] + t * w, g0[1], g0[2] - c * w], N, N, N, inn, cl, cl.map(f => f * 0.7), cl.map(f => f * 0.7));
         }
       }
@@ -1068,7 +1068,7 @@
   // a dot of its map, are left out)
   function skManjKlicev(o) {
     const niz = World.api.LOD.tier < 2;   // (the lower details have draws to spare and count their vertices: joined as little as before)
-    const SK_C = niz ? 450 : 700, SK_KL = niz ? 3000 : 6500, SK_NV = 20000, SK_ST = niz ? 3000 : 60000, SK_RA = 24000, SK_RK = 14000, SK_LJ = 25, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
+    const SK_C = niz ? 450 : 700, SK_KL = niz ? 3000 : 6500, SK_NV = 20000, SK_ST = niz ? 3000 : 8000, SK_RA = niz ? 24000 : 40000, SK_RK = niz ? 14000 : 24000, SK_LJ = 25, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
     const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
     const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
@@ -1131,7 +1131,7 @@
       const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, Object.keys(A).sort().map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
       let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
     }
-    for (const L of S.values()) for (const k of pari(L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_C)) if (k.L.length > 1) skupaj(k.L);
+    for (const L of S.values()) for (const k of !niz && L[0].name === 'roadwear' ? [] : pari(L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_C)) if (k.L.length > 1) skupaj(k.L);   // (the road's wear is left in its pieces: joined it spared one or two draws and cost up to 68 thousand vertices)
     // the service ways, one mesh of all the circuit's (33 thousand vertices drawn from anywhere): an index for each cell of SK_POT m, the same vertices
     const W = L0.find(m => m.name === 'sakhir ways' && m.parent && m.geometry.index);
     if (W) {

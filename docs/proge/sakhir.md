@@ -379,6 +379,8 @@ K1476, `js/world-sakhir.js` in ena vrstica `js/tracks/sakhir.js` (`cars: 5`: v g
 
 Dež, visoka: štart zvečer 341/890 → 297/884, 900 m podnevi 194/451 → 176/534. Oglišč je na visoki pri 900 in 3700 m več zaradi novega grma. Slike prej in potem: veja `slike/sakhir-k1476-3012`.
 
+**Pregled K1513** (30. 12. 2026, samo VISOKA; NIZKA je enaka): po celem krogu je krog 14 na 1980–2150 m in 2880 m presegel ~900 tisoč oglišč. Bližnji grm ima zdaj 9 šopov po 4 liste (prej 15 po 9), obraba ceste ostane v svojih kosih (združena je prihranila klic ali dva, stala pa do 68 tisoč oglišč), stopnice tribun se združujejo manj (`SK_ST`). Ponoči v dežju, 22 avtov, največ klicev / tisoč oglišč, krog 13 → krog 14 → pregled: 1980 m 312/647 → 283/1038 → 281/785, 2100 m 330/825 → 297/1104 → 296/912, 2150 m 323/795 → 291/1052 → 290/893, 2880 m 323/771 → 289/984 → 288/819; štart 297/878 → 303/857. Slike: veja `slike/sakhir-k1513-3012`.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
