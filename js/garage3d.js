@@ -5103,7 +5103,7 @@ const Garage3D = (function () {
      a sideways scroll (a touchpad, shift and the wheel) turns it too; a tap speeds an animation up ---------------- */
   function bindInput(el) {
     let id = null, lastX = 0, lastY = 0, moved = 0, t0 = 0, tm = 0;   // (one finger turns it; two fingers do nothing (no zoom: the user's wish))
-    const pts = new Map(), k = () => 3.2 / Math.max(240, el.clientWidth);
+    const pts = new Map(), k = () => 3.2 / Math.max(240, Math.min(900, el.clientWidth));   // (a wide screen: no more of the way than on a phone lying down)
     el.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2) { moved += 10; return; }   // (a second finger: no tap, and no zoom)
       if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (_) { } lastX = e.clientX; lastY = e.clientY; moved = 0; t0 = e.timeStamp; user.drag = true; user.mv = false; user.vy = 0; });

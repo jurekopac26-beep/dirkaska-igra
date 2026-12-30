@@ -189,19 +189,20 @@ window.GarageKlik = (() => {
     let SV = [];
 
     /* ---------------- prostor: kje je meni in koliko ostane avtu ---------------- */
-    // polno: vrstica skupin, vrstica delov, možnosti · nizko (majhen telefon): deli in možnosti · ob: ob širokem oknu je ploskev desno od garaže
-    // ležeč telefon: današnji gumbi so v eni vrsti spodaj, zato sta vrstica in ploskev desno pod preklopom avto/kamion, avto pa levo od njiju
+    // polno: vrstica skupin, vrstica delov, možnosti · nizko (majhen telefon): deli in možnosti · ob: vse troje, prelomljeno v vrste (ob širokem pokončnem oknu desno od garaže)
+    // ležeč telefon: današnji gumbi so v eni vrsti spodaj, zato sta vrstica in ploskev desno pod preklopom avto/kamion, avto pa levo od njiju; tako je tudi na tablici in računalniku (visok), kjer je prostora za vse troje
     const viden = (id) => { const e = $(id); return !!e && !e.hidden; }, okvir = (id) => viden(id) ? $(id).getBoundingClientRect() : null;
     const avto = (w, h) => Math.min(w, 2.05 * h);   // (kako širok je avto v prosti sliki w × h)
-    let nacin = '', lez = false; const velikost = () => {
+    const VISOK = matchMedia('(orientation: landscape) and (min-height: 560.02px)');   // (kot v css/garage.css)
+    let nacin = '', lez = false, visok = false; const velikost = () => {
       const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
-      lez = !a.width; const sir = Math.min(330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
-      nacin = d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = lez ? 1 : 0;
-      s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez ? 6 : 9) + 'px';
+      lez = !a.width; visok = lez && VISOK.matches; const sir = Math.min(visok ? 460 : 330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
+      nacin = visok || d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = visok ? 2 : lez ? 1 : 0;
+      s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez && !visok ? 6 : 9) + 'px';
       s.setProperty('--bo', s.bottom); s.setProperty('--x', r.right + 14 + 'px'); s.setProperty('--w', Math.min(348, d - 28) + 'px'); s.setProperty('--y', v.top + 'px'); s.setProperty('--b', innerHeight - f.bottom + 'px');
       // (nizek ležeč zaslon, npr. telefon z naslovno vrstico brskalnika: pod preklopom avto/kamion ni prostora za ploščice delov, zato se preklop
       // ob odprti ploskvi umakne in ploskev dobi še njegovo višino; 2: slika stoji ob imenu in ceni, 3: nižja je še vrstica z deli)
-      const m = c.top - v.bottom - 58, visoka = c.top - v.top - 52; let p = !lez || nacin === 'ob' || m >= 125 ? 0 : visoka >= 120 ? 1 : visoka >= 104 ? 2 : 3;
+      const z = visok ? 15 : 0, m = c.top - v.bottom - 58 - z, visoka = c.top - v.top - 52 - z; let p = visok ? +(m < 300) : !lez || nacin === 'ob' || m >= 125 ? 0 : visoka >= 120 ? 1 : visoka >= 104 ? 2 : 3;
       // (pokonci velja isto za ploščice, preklop pa ostane: avto stoji pod njim ali levo od njega, gl. okno(); nižji meni samo, kjer je avto ozek in s tem
       // vsaj za sedmino širši; NIZ: kolikor od gumbov za menjavo avta navzgor vzamejo gumba, ploskev in razmiki, 40: še vrstica z dodatki)
       const sirina = (i) => { const y = c.top - NIZ[i] - (st.el && el.vec.firstChild ? 40 : 0); return Math.max(avto(r.width * (1 - 2 * ROB), y - v.bottom), avto(v.left - 8 - r.left - r.width * ROB, y - t.bottom)); };
@@ -213,7 +214,11 @@ window.GarageKlik = (() => {
     const okno = (ime) => {
       const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = okvir('g-popravi'), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, u = el.vr.getBoundingClientRect(), l = el.list.getBoundingClientRect();
       let x0 = r.left + m, x1 = r.right - m, y0 = Math.max(v.bottom, p ? p.bottom : 0) + 6, y1 = (ime === 'zaprt' && !lez ? el.st.getBoundingClientRect() : nacin === 'ob' || ime === 'zaprt' ? u : l).top - 10;
-      if (lez && ime === 'zaprt') { x0 = p ? p.right + 8 : x0; x1 = v.left - 8; y0 = t.bottom + 6; }
+      // (visok: avto je po višini slike tolikšen kot na ležečem telefonu, ne čez pol sobe; zaprto stoji na sredini zaslona, z menijem na sredini prostega dela)
+      if (visok) {
+        const z = ime === 'zaprt', n = Math.max(440, 0.85 * r.height), q = r.left + r.width / 2; if (p) x0 = Math.max(x0, p.right + 8); x1 = z ? v.left - 8 : u.left - 10; y0 = t.bottom + 6; y1 = u.top - 10;
+        const s = z && 2 * Math.min(q - x0, x1 - q) >= n ? q : (x0 + x1) / 2, h = Math.min(n, x1 - x0) / 2; x0 = s - h; x1 = s + h;
+      } else if (lez && ime === 'zaprt') { x0 = p ? p.right + 8 : x0; x1 = v.left - 8; y0 = t.bottom + 6; }
       else if (lez) { const w = el.vec.getBoundingClientRect(); x1 = u.left - 10; y0 = (p || t).bottom + 6; y1 = st.odprt && root.dataset.p && w.height ? w.top - 10 : u.bottom; }
       else if (nacin === 'nizko' && ime !== 'zaprt') { const x = v.left - 8, y = Math.max(t.bottom, p ? p.bottom : 0) + 6; if (avto(x - x0, y1 - y) > avto(x1 - x0, y1 - y0)) { x1 = x; y0 = y; } }
       return [(x0 - r.left) * k, (y0 - r.top) * k, (x1 - r.left) * k, (y1 - r.top) * k];

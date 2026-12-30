@@ -842,8 +842,11 @@
     const r = rs.length ? rs.reduce(uni) : null;
     const below = !r || r.y < app.height * 0.5, by = below ? (r ? r.y + r.h + pad + 14 : 140) : null;
     // (upright: under or over the ring, the screen's width; lying down: beside it, on the other half, by the ring's height (over it, the
-    // ring low on the screen))
-    const ty = app.width > app.height * 1.25 ? (r && r.x + r.w / 2 > app.width / 2 ? 'right:auto;' : 'left:auto;') + 'width:' + Math.round(Math.min(380, app.width * 0.42)) + 'px;'
+    // ring low on the screen); lying down and high (a tablet, a computer): under or over the ring, at its middle)
+    const bw = Math.round(Math.min(380, app.width * 0.42)), hi = app.width > app.height && app.height > 560, under = !r || r.y + r.h + 200 <= app.height;
+    const ty = hi ? 'right:auto;width:' + bw + 'px;left:' + Math.round(Math.max(16, Math.min((r ? r.x + r.w / 2 : app.width / 2) - bw / 2, app.width - bw - 16))) + 'px;'
+        + (under ? 'top:' + Math.round(r ? r.y + r.h + pad + 14 : 140) : 'bottom:' + Math.round(app.height - r.y + pad + 14)) + 'px'
+      : app.width > app.height * 1.25 ? (r && r.x + r.w / 2 > app.width / 2 ? 'right:auto;' : 'left:auto;') + 'width:' + bw + 'px;'
         + (r && r.y + r.h / 2 > app.height * 0.6 ? 'bottom:' + Math.round(app.height - r.y + pad + 14) + 'px' : 'top:' + Math.round(Math.max(56, Math.min((r ? r.y + r.h / 2 : app.height / 2) - 70, app.height - 180))) + 'px')
       : below ? 'top:' + Math.min(by, app.height - 190) + 'px' : 'bottom:' + Math.max(16, app.height - r.y + pad + 14) + 'px';
     el.innerHTML = '<div class="veil"></div>' + ring + '<div class="bub" style="' + ty + '"><b>' + esc(tr(t)) + '</b><p>' + esc(tr(p)) + '</p><div><small>' + (i + 1) + ' / ' + GUIDE.length + '</small><button data-guide="1">' + esc(tr(i + 1 < GUIDE.length ? 'Naprej' : 'Razumem')) + '</button></div></div>';
@@ -1005,7 +1008,7 @@
   function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
     const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
-    G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
+    G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.2e6 / (r.width * r.height)))));   // (the room from edge to edge on a computer: at most 4.2 million points, but never fewer than the window's own; a phone and 1280 x 800 at 2 keep all of theirs)
     // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
     // buttons under it over the regal's top))
     const dm = $('g-demo'), dh = dm && !dm.classList.contains('off') ? dm.getBoundingClientRect().height : 0;
