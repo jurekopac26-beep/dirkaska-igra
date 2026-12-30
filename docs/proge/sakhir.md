@@ -381,6 +381,29 @@ Dež, visoka: štart zvečer 341/890 → 297/884, 900 m podnevi 194/451 → 176/
 
 **Pregled K1513** (30. 12. 2026, samo VISOKA; NIZKA je enaka): po celem krogu je krog 14 na 1980–2150 m in 2880 m presegel ~900 tisoč oglišč. Bližnji grm ima zdaj 9 šopov po 4 liste (prej 15 po 9), obraba ceste ostane v svojih kosih (združena je prihranila klic ali dva, stala pa do 68 tisoč oglišč), stopnice tribun se združujejo manj (`SK_ST`). Ponoči v dežju, 22 avtov, največ klicev / tisoč oglišč, krog 13 → krog 14 → pregled: 1980 m 312/647 → 283/1038 → 281/785, 2100 m 330/825 → 297/1104 → 296/912, 2150 m 323/795 → 291/1052 → 290/893, 2880 m 323/771 → 289/984 → 288/819; štart 297/878 → 303/857. Slike: veja `slike/sakhir-k1513-3012`.
 
+## Krog 15 videza (30. 12. 2026)
+
+K1557, samo `js/world-sakhir.js`; trasa, višine, trki in fizika so enaki.
+
+1. **Pod mejo na vsem krogu** (`skSkupine`, `skKosi`, `skEkipe`): mirne mreže z istim materialom so na VISOKI združene in se rišejo po kosih po 90 m, ki so v pogledu; od ekip ob progi se rišejo samo ljudje v pogledu, brez delov, ki so na sliki manjši od pike; svetle lise reflektorjev so v eni mreži. Pri istih kadrih se nobena točka slike ni spremenila za več kot 24/255.
+2. **Nanosi peska ob zidovih** (`skZameti`): ob betonskih zidovih varovalnih cest leži napihan svetel pesek, na privetrni strani (severozahod, `SK_VET`) višji in širši, na zavetrni nizek; ni ga na asfaltu, zelenicah, parkiriščih in servisnih cestah.
+3. **Zidovi iz montažnih delov** (`skZidovi`): na vsakem stiku 4-metrskih plošč betonski steber, po vrhu pokrivna polica, spodaj prašno od peska (pri 900 m desno, 3300 m levo).
+
+**Viri** (prebrani samo povzetki iskanja): pesek se ob polnih zidovih nabira predvsem na privetrni strani (Hotta in Horikawa 1991, navedeno v Bruno, Fransos, Lo Giudice, JWEIA 2018), za zidom nastane nizek ločen nanos (Eur. Phys. J. Plus 2025); severozahodni šamal piha večji del leta (EGU 2013-5771). Lega zidov: OpenStreetMap (`barrier=wall`). **Ocena, brez vira:** višina in širina nanosov, višina zidov (2 m), stebri in polica; prevladujoča smer peska prav pri Sakhirju ni potrjena. Tudi mesta grmov so ocena (OpenStreetMap jih nima).
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva, ves krog na vsakih 60 m; največ klicev / največ tisoč oglišč, prej → potem):
+
+| | prej | potem |
+|---|---|---|
+| visoka, noč, dež | 302 / 934 | 290 / 726 |
+| visoka, dan, suho | 263 / 868 | 255 / 662 |
+| visoka, noč, suho | – | 288 / 719 |
+| visoka, dan, dež | – | 259 / 676 |
+| nizka, noč, dež | 257 / 635 | 259 / 648 |
+| nizka, dan, suho | 222 / 582 | 224 / 583 |
+
+Pri 2100 m ponoči v dežju 295/934 → 274/695, štart 302/847 → 290/726. Slike prej in potem: veja `slike/sakhir-k1557-3012`.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
