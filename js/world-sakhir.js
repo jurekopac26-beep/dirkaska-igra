@@ -193,6 +193,23 @@
               sc = mix(sc, diffuse * base * mix(vec3(0.72, 0.75, 0.8), vec3(1.13, 1.16, 1.2), skHash(ce + 211.0)) * (1.0 + 0.12 * clamp(dot(d, sm) / ra, -1.0, 1.0)), ka * kam * 0.85);
             }
           }
+          // the limestone itself, where the wind keeps the sand thin: low pale plates, their cracks filled with sand, their ragged rim breaking up under it
+          float apn = (1.0 - gg) * (1.0 - par) * (1.0 - utr) * (1.0 - smoothstep(170.0, 420.0, vSkD));
+          if (apn > 0.0) {
+            float am = skNoise(wp * 0.021 + 211.0) * 0.62 + skNoise(wp * 0.075 + 163.0) * 0.38 + (n2 - 0.5) * 0.09, pl = smoothstep(0.53, 0.575, am) * apn;
+            if (pl > 0.0) {
+              vec2 q = vec2(dot(vSkW, vec2(0.83, 0.55)) / 3.4, dot(vSkW, vec2(-0.55, 0.83)) / 1.9) + (vec2(skNoise(vSkW * 0.9 + 3.0), skNoise(vSkW * 0.9 + 47.0)) - 0.5) * 0.8 + (vec2(skNoise(vSkW * 3.7 + 13.0), skNoise(vSkW * 3.7 + 29.0)) - 0.5) * 0.22, ce = floor(q), id = ce; float f1 = 9.0, f2 = 9.0;
+              if (vSkD < 95.0) for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) {
+                vec2 c = ce + vec2(float(i), float(j)), d = c + vec2(skHash(c + 7.0), skHash(c + 91.0)) - q; float e = dot(d, d);
+                if (e < f1) { f2 = f1; f1 = e; id = c; } else if (e < f2) f2 = e;
+              }
+              float bz = 1.0 - smoothstep(45.0, 95.0, vSkD), sir = 0.13 * n2 * n2 + 0.0008 * vSkD, ro = sqrt(f2) - sqrt(f1);
+              float raz = (1.0 - smoothstep(sir, sir + 0.07, ro)) * bz, pok = smoothstep(0.36, 0.6, skNoise(wp * 0.23 + 197.0) * 0.6 + skNoise(wp * 0.9 + 83.0) * 0.4);   // (raz: the cracks; pok: sand blown over the plates)
+              vec3 ap = diffuse * dot(base, vec3(0.3, 0.59, 0.11)) * vec3(1.09, 1.05, 0.97) * (1.0 + (skHash(id + 5.0) - 0.5) * 0.1 * bz) * (0.94 + 0.12 * n1) * (1.0 + (n2 - 0.5) * 0.16 * near) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.22);
+              ap = mix(ap, sc * 0.8, raz * 0.6 * smoothstep(0.3, 0.6, skNoise(vSkW * 0.55 + 141.0)));
+              sc = mix(sc, ap, pl * (1.0 - 0.92 * pok) * 0.85);
+            }
+          }
           if (par > 0.0) {   // (old asphalt: resurfaced in large pieces, bleached and worn in patches, the wind's sand lying across it in long drifts)
             float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 0.38 + n2 * 0.7, dot(vSkW, vec2(0.83, 0.55)) * 0.07 + n1 * 1.2));
             vec3 pa = diffuse * base * (0.82 + 0.34 * n1) * (1.0 - 0.14 * smoothstep(0.55, 0.62, skNoise(wp * 0.075 + 131.0))) * (0.9 + 0.2 * n2) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.42);
@@ -876,7 +893,7 @@
     st.tops = []; skMasts(o, st);
     // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): 126 masts
     // all round light the whole circuit evenly, a white band along the road and its run-offs (band), no separate spots; the rest: def.look.night
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], k: 1.05 }; }
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], k: 0.5 }; }
     delete st.tops;
     skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];

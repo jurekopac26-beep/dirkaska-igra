@@ -316,6 +316,19 @@ Slika velikega zaslona iz zraka je vzeta ven; drugo iz kroga 11 (videz, lažji g
 
 Razlika je samo pri 5150 in 5200 m in samo na sličicah, ko se slika zaslona nariše (brez nje suho 269/540 in 270/570): 15 do 39 klicev in 31 do 75 tisoč oglišč več. Tam ostane nad ~300 klici, a pod `main`. NIZKA nima slike v živo, zato je enaka (600 m 201/405, 2880 m 234/486, 5200 m 208/343).
 
+## Krog 12 videza (30. 12. 2026)
+
+Dve vidni izboljšavi (K1421), obe samo v senčilu in lučeh te proge; trasa, višine, ograje, trki in fizika so enaki.
+
+1. **Apnenčaste plošče** (900 daleč desno, 1400, 3700, 4200 m, zunaj trat, parkirišč in nabitega peska): kjer veter pesek odnese, se pokažejo nizke, svetlejše plošče apnenca z neenakimi razpokami, deloma zasutimi s peskom. V dežju se zlijejo z mokrim peskom.
+2. **Nočna luč** (vsa proga): ograje, tribune, boksi in streha so ponoči berljivi, prej so bili skoraj črni. Svetloba neba in tal je močnejša, dodatni pas ob cesti pa šibkejši, da pesek ne pregori. Svetli pas ob cesti je kljub temu nekoliko svetlejši kot prej.
+
+**Viri** (prebrani samo povzetki iskanja, strani ne): površje Bahrajna so nizki izdanki apnenca pod slanim peskom različne debeline (countryreports.org; Wikipedija, »Geology of Bahrain«); steza ima od leta 2014 dirke pod lučmi, 4500 svetil na 495 drogovih (bleacherreport.com). **Ocena, brez vira:** velikost in odtenek plošč, barva in jakost luči.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva vštric na 7 m; klici / tisoč oglišč, prej in potem enako): podnevi NIZKA 900 m 192/367, 2880 m 236/468, 5150 m 210/321, 5200 m 209/314; VISOKA 207/381, 290/679, 277/518, 346/733. VISOKA pri 5200 m je nad ~300 klici že v izhodišču. Ponoči enako prej in potem: NIZKA 211/405, 257/512, 235/364, 231/352; VISOKA 237/421, 326/736, 315/579, 403/813–817 (niha tudi v izhodišču).
+
+**Ostaja:** `zaslon.zrak` je v `js/tracks/sakhir.js` prišel z `main` (#2470) in je ostal nedotaknjen, ker veliki zaslon ni del te naloge; krog 11 ga je imel odstranjenega. Večer je iz skupne kode in se ni spremenil.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).
