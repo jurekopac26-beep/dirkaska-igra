@@ -3619,7 +3619,7 @@ const Core = (function () {
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
-      this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vp0 = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.vAngP = 0;
       this.eng = this.noPull = this.xd = 0;   // (Trki M3: the engine without its water, the menu cars' no pull, the bent wheel's wobble)
       for (const k of Object.keys(this)) this[k] = undefined;
@@ -6273,7 +6273,9 @@ const Core = (function () {
     const ia = T.idx(sA);
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
-    const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
+    const offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
+    // (c.vp0, super težka on a road with traffic: the speeds of its own line hold on that line only. While the traffic leaves it a corridor or a car to follow, or it is off its line, no faster than along the ordinary racing line, else it slides across the road into what it is passing)
+    const vpA = c.vp0 && (c.tfFol || c.tfLo > -90 || c.tfHi < 90 || offErr > 0.8) ? Math.min(c.vprof[ia], c.vp0[ia]) : (c.vprof || race.vprof)[ia];
     let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));
@@ -9327,6 +9329,7 @@ const Core = (function () {
         for (const c of this.cars) if (!c.net && !c.isPlayer) {
           const M = this.field ? c.m : null, kb = DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0), id = (M ? M.id : '') + kb; let v = own.get(id);
           if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
+          if (opts.traffic) c.vp0 = M ? c.vprof : this.vprof;   // (the ordinary racing line's speeds, for the moments the traffic decides where it drives: aiControl)
           c.vprof = v; c.uRl = U.rl;
         }
       }

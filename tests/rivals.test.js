@@ -5,7 +5,7 @@
 // zone wrong now and then (the nervous ones more), only under pressure; a duel with the player (within 25 m for 15 s) and its end; all
 // to the line, the race as quick as without the characters. Off (the default): none of it (the golden references hold the rest).
 // Super težka: its rivals' own line (Track.fastLine) bends less than the racing line within the same limits; much quicker than težka on a
-// circuit, a little up a hill, the cars whole.
+// circuit, a little up a hill, the cars whole; in traffic the speeds of the ordinary line wherever the traffic decides where it drives.
 //   node tests/rivals.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -118,6 +118,22 @@ function run(r, sec) {
         `${f2(h.t[0])} -> ${f2(u.t[0])} s (${f2(g[0])} %), the third ${f2(h.t[2])} -> ${f2(u.t[2])} s (${f2(g[1])} %), damage ${h.dmg.toFixed(3)} -> ${u.dmg.toFixed(3)}`);
     }
   }
+}
+
+// 5. super težka in traffic (the mode »Promet«: one rival): the speeds of its own line hold on that line only. While the traffic leaves it a corridor to keep to or a car to
+// follow, it drives no faster than along the ordinary racing line, about as on težka (Koror, the road empty and the corridor given by hand: without it, then with it)
+{
+  const T = track('koror'), race = (d, traffic) => mk(T, { numAI: 1, playerGrid: 2, laps: 1, difficulty: d, damage: 2, traffic }), ai = (r) => r.cars.find(c => !c.isPlayer);
+  const drive = (d, held) => {   // (from 200 m on: how long well over the ordinary line's speed)
+    const r = race(d, true), c = ai(r); let over = 0; r.tf.veh.length = 0; r.tf.step = () => {};
+    r.tf.aiPlan = (_c, _v, out) => Object.assign(out, { lo: held ? -60 : -1e9, hi: held ? 60 : 1e9, fol: null, edge: 0 });
+    for (let t = 0; t < 150 && !c.finished; t += DT) { r.step(DT); if (!c.finished && c.q.s > 200 && c.vl > 1.1 * r.vprof[c.q.i]) over += DT; }
+    return { t: c.finishTime, over, dmg: c.damage || 0 };
+  };
+  const a = race(3, true), b = race(2, true), e = race(3, false), h = drive(2, true), F = drive(3, false), B = drive(3, true), tx = (o) => `${f2(o.t)} s (${f2(o.over)} s well over the ordinary line's speed)`;
+  check('koror: the ordinary line\'s speeds at hand on super težka with traffic only', ai(a).vp0 === a.vprof && ai(a).vprof !== a.vprof && !ai(b).vp0 && !ai(e).vp0);
+  check('koror: held to a corridor by the traffic super težka\'s rival is about as quick as težka\'s, on the open road much quicker', F.t < h.t * 0.95 && F.over > 10 && B.t > h.t * 0.98 && B.over < h.over + 3 && F.dmg < 0.05 && B.dmg < 0.05,
+    `težka ${tx(h)}; super težka held ${tx(B)}, free ${tx(F)}`);
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);
