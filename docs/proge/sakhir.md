@@ -269,6 +269,13 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 - V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pred T11 (OSM, s 3160; do B379 napačno pri T12); za 1. ovinkom 5 belih šotorov s po 4 ljudmi (možnost C).
 - Brez napisov, znakov in imen; gledalcev samo pri šotorih za T1; vse je negibno in brez trkov (za ograjo). Obremenitev: klicev risanja enako, +1–4 tisoč oglišč.
 
+## Pregled kroga 10 in oglišča (30. 12. 2026)
+
+- **Velik zaslon ob glavni tribuni:** slika v živo je zdaj iz zraka (`zaslon.zrak: [52, 34, 12]`, m pred avtom, nad njim in vstran): vodilni avto je ves čas v kadru. Prej je kamera 330 m stran gledala skozi sive stebre in v sliko risala pol proge. Slika porabi ~70 klicev namesto ~260. Druge proge brez `zrak` ostanejo enake.
+- **Grmi ob cesti:** skrita sredica ima 24 oglišč namesto 60; vejice stojijo, kjer so stale.
+- **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810.
+- **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. Valovi zato ostanejo do uporabnikove odločitve; `prodVal: 0` v `def.sk` jih ugasne.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).

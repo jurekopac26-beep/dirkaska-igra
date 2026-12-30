@@ -32,6 +32,13 @@
   // ---- the plants (unit height 1, instanced; LK.woods): 0 a date palm (a trunk of old leaf bases, a crown of stiff grey-green fronds
   //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a dwarf shrub of the
   //      desert (low, grey-green, in a small mound of blown sand); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
+  // the close middle of a near shrub: eight faces hidden among its twigs (a puff's twenty stood there; thousands of shrubs, each drawn into the
+  // shadows too). It takes a puff's twelve random numbers, so the twigs stand where they were
+  function sredica(g, y, r, h, col, R) {
+    const k = [...Array(12)].map(() => 1 + (R() - 0.5) * 0.4), E = [0, 1, 2, 3].map(q => { const a = q * Math.PI / 2 + 0.4; return [Math.cos(a) * r * k[q], y, Math.sin(a) * r * k[q]]; });
+    const T = [0, y + h * k[4], 0], B = [0, y - h * k[5], 0], c = (v) => col.map(x => x * v), n = E.map(e => { const l = Math.hypot(e[0], 0.05, e[2]); return [e[0] / l, 0.05 / l, e[2] / l]; }), inn = [0, y, 0];
+    for (let q = 0; q < 4; q++) { const p = (q + 1) % 4; g.triON(T, E[q], E[p], [0, 1, 0], n[q], n[p], inn, c(1.05), c(0.75), c(0.75)); g.triON(B, E[q], E[p], [0, -1, 0], n[q], n[p], inn, c(0.6), c(0.75), c(0.75)); }
+  }
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
@@ -60,7 +67,7 @@
         cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.46, 0.55, 1.12, q < 3));
       }
     } else {
-      if (!far) puff(g, 0, 0.34, 0, 0.19, 1.5, [0.43, 0.42, 0.32], R, 0.4, 0.6, 1.05, false);   // (two twigs in five dry, straw-coloured; the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
+      if (!far) sredica(g, 0.34, 0.2, 0.3, [0.43, 0.42, 0.32], R);   // (two twigs in five dry, straw-coloured; the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
       const nv = far ? 9 : 20;
       for (let k = 0; k < nv; k++) {
         const a = k * 2.4 + R() * 0.5, e = 0.25 + 1.15 * Math.sqrt((k + 0.5) / nv) * (0.8 + R() * 0.3), c = Math.cos(a), t = Math.sin(a), o = Math.sin(e), u = Math.cos(e), l = 0.42 + R() * 0.2, w = (0.095 + R() * 0.06) * (far ? 1.7 : 1), v = 0.85 + R() * 0.4;
@@ -770,6 +777,7 @@
     if (gb.empty) return;
     const t = API.rbGravelTex(); out.ownTex.push(t);
     const m = new THREE.Mesh(gb.geometry(), new THREE.MeshLambertMaterial({ map: t, vertexColors: true })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir prod'; root.add(m);
+    if ((T.def.sk || {}).prodVal === 0) m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK (uVzK * 0.0)'); };   // (def.sk.prodVal 0: the pebbles lie level, without the wind's sand waves of js/vzmetenje.js)
   }
   function skExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, prod: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
