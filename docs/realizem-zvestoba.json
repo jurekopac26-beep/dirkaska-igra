@@ -1,0 +1,3101 @@
+{
+ "about": "tools/zvestoba.mjs: ocene 0-100 zvestobe OSM v pasu 60 m (docs/realizem-zvestoba.md); © sodelavci OpenStreetMap, ODbL",
+ "prag": 50,
+ "proge": {
+  "aguascalientes": {
+   "id": "aguascalientes",
+   "vir": "tools/aguascalientes/aguascalientes.json",
+   "ploscic": 3,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": null,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 17,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 117,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "gozd": {
+     "igra": 643,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 268,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "balea": {
+   "id": "balea",
+   "ni": "ni podatka o legi"
+  },
+  "batangas": {
+   "id": "batangas",
+   "vir": "tools/batangas/batangas.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 13,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 134,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 66,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 440,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 20,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "bathurst": {
+   "id": "bathurst",
+   "vir": "komentar proge",
+   "ploscic": 11,
+   "premik": 4,
+   "zasuk": 0,
+   "os0": 0.97,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 82
+   },
+   "skupaj": 33,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 545,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 152,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 323,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 8,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 858,
+     "osm": 1359,
+     "p": 1,
+     "r": 0.7
+    }
+   }
+  },
+  "bikernieki": {
+   "id": "bikernieki",
+   "vir": "tools/bikernieki/bikernieki.json",
+   "ploscic": 8,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 54,
+    "stavbe": 0,
+    "gozd": 71,
+    "voda": 0,
+    "ograje": 7
+   },
+   "skupaj": 26,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 11,
+     "osm": 281,
+     "p": 1,
+     "r": 0.04,
+     "os": 1,
+     "stranske": 8
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 71,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 901,
+     "osm": 1469,
+     "p": 0.71,
+     "r": 0.7,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 27,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 24,
+     "osm": 838,
+     "p": 1,
+     "r": 0.03
+    }
+   }
+  },
+  "buriram": {
+   "id": "buriram",
+   "vir": "tools/buriram/buriram.json",
+   "ploscic": 4,
+   "premik": 54,
+   "zasuk": 0.25,
+   "os0": 0.25,
+   "ocene": {
+    "ceste": 20,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 4,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 59,
+     "osm": 651,
+     "p": 0.46,
+     "r": 0.06,
+     "os": 0.29,
+     "stranske": 11
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 5,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 794,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 152,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 15,
+     "osm": 37,
+     "p": 0,
+     "r": 0
+    }
+   }
+  },
+  "canaries": {
+   "id": "canaries",
+   "vir": "tools/canaries/canaries.json",
+   "ploscic": 5,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 75,
+    "stavbe": 96,
+    "gozd": null,
+    "voda": 96,
+    "ograje": null
+   },
+   "skupaj": 89,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 31,
+     "osm": 97,
+     "p": 1,
+     "r": 0.33,
+     "os": 1,
+     "stranske": 50
+    },
+    "stavbe": {
+     "igra": 307,
+     "osm": 259,
+     "p": 0.92,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 2097,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 47,
+     "osm": 49,
+     "p": 1,
+     "r": 0.92
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "caracoles": {
+   "id": "caracoles",
+   "vir": "js/geo.js",
+   "ploscic": 9,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 86,
+    "stavbe": 74,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 40,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 22,
+     "osm": 44,
+     "p": 1,
+     "r": 0.57,
+     "os": 1,
+     "stranske": 72
+    },
+    "stavbe": {
+     "igra": 87,
+     "osm": 50,
+     "p": 0.59,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 214,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 28,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "chamarel": {
+   "id": "chamarel",
+   "vir": "tools/chamarel/chamarel.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 100,
+    "gozd": null,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 75,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 83,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 15,
+     "osm": 16,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 3002,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "chapman": {
+   "id": "chapman",
+   "vir": "js/geo.js",
+   "ploscic": 11,
+   "premik": 1,
+   "zasuk": 0,
+   "os0": 0.98,
+   "ocene": {
+    "ceste": 87,
+    "stavbe": 93,
+    "gozd": 3,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 37,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 62,
+     "osm": 103,
+     "p": 0.97,
+     "r": 0.61,
+     "os": 0.99,
+     "stranske": 75
+    },
+    "stavbe": {
+     "igra": 66,
+     "osm": 78,
+     "p": 0.97,
+     "r": 0.9
+    },
+    "gozd": {
+     "igra": 1206,
+     "osm": 9,
+     "p": 0.02,
+     "r": 1,
+     "legenda": "js/world-chapman.js (opis): lc 2"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 52,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 8,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "cusco": {
+   "id": "cusco",
+   "vir": "tools/cusco/config.json",
+   "ploscic": 4,
+   "premik": 256,
+   "zasuk": -2,
+   "os0": 0.09,
+   "ocene": {
+    "ceste": 18,
+    "stavbe": 9,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 9,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 85,
+     "p": 1,
+     "r": 0,
+     "os": 0.35,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 11,
+     "osm": 309,
+     "p": 0.64,
+     "r": 0.05
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 47,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 39,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "eljem": {
+   "id": "eljem",
+   "vir": "tools/eljem/eljem.json",
+   "ploscic": 7,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 53,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 18,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 7,
+     "osm": 236,
+     "p": 1,
+     "r": 0.03,
+     "os": 1,
+     "stranske": 5
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 404,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 28,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "ella": {
+   "id": "ella",
+   "vir": "tools/ella/ella.json",
+   "ploscic": 8,
+   "premik": 87,
+   "zasuk": -2,
+   "os0": 0.06,
+   "ocene": {
+    "ceste": 17,
+    "stavbe": 44,
+    "gozd": 45,
+    "voda": 3,
+    "ograje": null
+   },
+   "skupaj": 27,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 194,
+     "osm": 209,
+     "p": 0.23,
+     "r": 0.17,
+     "os": 0.14,
+     "stranske": 19
+    },
+    "stavbe": {
+     "igra": 238,
+     "osm": 155,
+     "p": 0.39,
+     "r": 0.51
+    },
+    "gozd": {
+     "igra": 2031,
+     "osm": 597,
+     "p": 0.29,
+     "r": 0.91,
+     "legenda": "js/world-ella.js (opis): lc 1"
+    },
+    "voda": {
+     "igra": 76,
+     "osm": 54,
+     "p": 0.05,
+     "r": 0.02
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "envalira": {
+   "id": "envalira",
+   "vir": "tools/envalira/envalira.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 25,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 83,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 15,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "furka": {
+   "id": "furka",
+   "vir": "tools/furka/config.json",
+   "ploscic": 8,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 63,
+    "stavbe": 100,
+    "gozd": null,
+    "voda": 97,
+    "ograje": null
+   },
+   "skupaj": 87,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 7,
+     "osm": 49,
+     "p": 1,
+     "r": 0.14,
+     "os": 1,
+     "stranske": 25
+    },
+    "stavbe": {
+     "igra": 13,
+     "osm": 15,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 81,
+     "osm": 86,
+     "p": 1,
+     "r": 0.94
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "ghoufi": {
+   "id": "ghoufi",
+   "ni": "ni podatka o legi"
+  },
+  "gudauri": {
+   "id": "gudauri",
+   "vir": "tools/gudauri/config.json",
+   "ploscic": 11,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 70,
+    "stavbe": 98,
+    "gozd": 0,
+    "voda": 100,
+    "ograje": 0
+   },
+   "skupaj": 54,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 52,
+     "osm": 244,
+     "p": 1,
+     "r": 0.25,
+     "os": 1,
+     "stranske": 40
+    },
+    "stavbe": {
+     "igra": 261,
+     "osm": 241,
+     "p": 0.96,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 34,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 17,
+     "osm": 17,
+     "p": 1,
+     "r": 1
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 5,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "hakone": {
+   "id": "hakone",
+   "ni": "ni podatka o legi"
+  },
+  "harju": {
+   "id": "harju",
+   "vir": "js/geo.js",
+   "ploscic": 4,
+   "premik": 4,
+   "zasuk": 0.25,
+   "os0": 0.8,
+   "ocene": {
+    "ceste": 40,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": null,
+    "ograje": 40
+   },
+   "skupaj": 27,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 206,
+     "p": 1,
+     "r": 0,
+     "os": 0.81,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 255,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 522,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 533,
+     "osm": 197,
+     "p": 0.27,
+     "r": 0.74
+    }
+   }
+  },
+  "hiva": {
+   "id": "hiva",
+   "vir": "tools/hiva/hiva.json",
+   "ploscic": 4,
+   "premik": 38,
+   "zasuk": 0,
+   "os0": 0.3,
+   "ocene": {
+    "ceste": 79,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 28
+   },
+   "skupaj": 27,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 60,
+     "osm": 157,
+     "p": 1,
+     "r": 0.46,
+     "os": 0.95,
+     "stranske": 63
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 357,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 6,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 32,
+     "osm": 295,
+     "p": 0.84,
+     "r": 0.17
+    }
+   }
+  },
+  "isalo": {
+   "id": "isalo",
+   "vir": "tools/isalo/isalo.json",
+   "ploscic": 7,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 71,
+    "stavbe": null,
+    "gozd": null,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 71,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 5,
+     "osm": 23,
+     "p": 1,
+     "r": 0.26,
+     "os": 1,
+     "stranske": 41
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "isuna": {
+   "id": "isuna",
+   "ni": "ni podatka o legi"
+  },
+  "izoard": {
+   "id": "izoard",
+   "vir": "tools/izoard/config.json",
+   "ploscic": 12,
+   "premik": 62,
+   "zasuk": 0,
+   "os0": 0.11,
+   "ocene": {
+    "ceste": 48,
+    "stavbe": 81,
+    "gozd": 90,
+    "voda": 98,
+    "ograje": 0
+   },
+   "skupaj": 63,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 57,
+     "p": 1,
+     "r": 0,
+     "os": 0.96,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 25,
+     "osm": 13,
+     "p": 0.68,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 1527,
+     "osm": 1557,
+     "p": 0.84,
+     "r": 0.96,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 123,
+     "osm": 127,
+     "p": 0.99,
+     "r": 0.97
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 16,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "kagerod": {
+   "id": "kagerod",
+   "vir": "tools/kagerod/kagerod.json",
+   "ploscic": 5,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 47,
+    "voda": 0,
+    "ograje": 11
+   },
+   "skupaj": 22,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 179,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 19,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 505,
+     "osm": 159,
+     "p": 0.32,
+     "r": 0.87,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 92,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 66,
+     "osm": 40,
+     "p": 0.08,
+     "r": 0.17
+    }
+   }
+  },
+  "kanaba": {
+   "id": "kanaba",
+   "vir": "tools/kanaba/kanaba.json",
+   "ploscic": 7,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 70,
+    "stavbe": 93,
+    "gozd": null,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 82,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 9,
+     "osm": 28,
+     "p": 1,
+     "r": 0.25,
+     "os": 1,
+     "stranske": 40
+    },
+    "stavbe": {
+     "igra": 57,
+     "osm": 48,
+     "p": 0.88,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "katu": {
+   "id": "katu",
+   "vir": "js/geo.js",
+   "ploscic": 8,
+   "premik": 1,
+   "zasuk": 0,
+   "os0": 0.99,
+   "ocene": {
+    "ceste": 77,
+    "stavbe": 100,
+    "gozd": 42,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 55,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 20,
+     "osm": 60,
+     "p": 1,
+     "r": 0.38,
+     "os": 1,
+     "stranske": 55
+    },
+    "stavbe": {
+     "igra": 21,
+     "osm": 20,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 175,
+     "osm": 32,
+     "p": 0.27,
+     "r": 0.97,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 41,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "kildare": {
+   "id": "kildare",
+   "vir": "tools/kildare/kildare.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 67,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 17,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 28,
+     "osm": 247,
+     "p": 1,
+     "r": 0.21,
+     "os": 1,
+     "stranske": 34
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 36,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 687,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 17,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "killar": {
+   "id": "killar",
+   "ni": "ni podatka o legi"
+  },
+  "koli": {
+   "id": "koli",
+   "vir": "tools/koli/config.json",
+   "ploscic": 10,
+   "premik": 138,
+   "zasuk": 0,
+   "os0": 0.1,
+   "ocene": {
+    "ceste": 72,
+    "stavbe": 88,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 53,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 14,
+     "osm": 76,
+     "p": 1,
+     "r": 0.28,
+     "os": 1,
+     "stranske": 43
+    },
+    "stavbe": {
+     "igra": 32,
+     "osm": 37,
+     "p": 0.94,
+     "r": 0.84
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 1283,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 1,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "koror": {
+   "id": "koror",
+   "vir": "tools/koror/koror.json",
+   "ploscic": 6,
+   "premik": 4,
+   "zasuk": 0,
+   "os0": 0.22,
+   "ocene": {
+    "ceste": 12,
+    "stavbe": 13,
+    "gozd": null,
+    "voda": 2,
+    "ograje": null
+   },
+   "skupaj": 9,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 2,
+     "osm": 183,
+     "p": 0,
+     "r": 0,
+     "os": 0.24,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 146,
+     "osm": 105,
+     "p": 0.1,
+     "r": 0.18
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 884,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 43,
+     "osm": 199,
+     "p": 0.07,
+     "r": 0.02
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "kotor": {
+   "id": "kotor",
+   "vir": "tools/kotor/config.json",
+   "ploscic": 4,
+   "premik": 107,
+   "zasuk": -0.25,
+   "os0": 0.23,
+   "ocene": {
+    "ceste": 47,
+    "stavbe": 100,
+    "gozd": 96,
+    "voda": 100,
+    "ograje": null
+   },
+   "skupaj": 86,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 13,
+     "p": 1,
+     "r": 0,
+     "os": 0.94,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 4,
+     "osm": 4,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 2341,
+     "osm": 3085,
+     "p": 0.99,
+     "r": 0.93,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 23,
+     "osm": 23,
+     "p": 1,
+     "r": 1
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "krasnahorka": {
+   "id": "krasnahorka",
+   "ni": "ni podatka o legi"
+  },
+  "livorno": {
+   "id": "livorno",
+   "vir": "tools/livorno/livorno.json",
+   "ploscic": 29,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 13,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 1137,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 2276,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 4047,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 468,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 852,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "llogara": {
+   "id": "llogara",
+   "vir": "tools/llogara/config.json",
+   "ploscic": 11,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 72,
+    "stavbe": 100,
+    "gozd": 96,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 67,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 10,
+     "osm": 39,
+     "p": 1,
+     "r": 0.28,
+     "os": 1,
+     "stranske": 44
+    },
+    "stavbe": {
+     "igra": 31,
+     "osm": 29,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 1103,
+     "osm": 1253,
+     "p": 0.97,
+     "r": 0.96,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 5,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "lombok": {
+   "id": "lombok",
+   "vir": "tools/lombok/lombok.json",
+   "ploscic": 4,
+   "premik": 87,
+   "zasuk": 0.75,
+   "os0": 0.3,
+   "ocene": {
+    "ceste": 21,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 4,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 734,
+     "p": 1,
+     "r": 0,
+     "os": 0.41,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 104,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 2220,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 141,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 24,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "luanda": {
+   "id": "luanda",
+   "vir": "tools/luanda/luanda.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 52,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 13,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 9,
+     "osm": 931,
+     "p": 1,
+     "r": 0.02,
+     "os": 1,
+     "stranske": 4
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 141,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 308,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 13,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 83,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "lusail": {
+   "id": "lusail",
+   "vir": "tools/lusail/lusail.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": null,
+    "ograje": 6
+   },
+   "skupaj": 19,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 947,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 79,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 37,
+     "osm": 853,
+     "p": 0.68,
+     "r": 0.03
+    }
+   }
+  },
+  "mapileng": {
+   "id": "mapileng",
+   "vir": "tools/mapileng/mapileng.json",
+   "ploscic": 4,
+   "premik": 84,
+   "zasuk": 0,
+   "os0": 0.07,
+   "ocene": {
+    "ceste": 17,
+    "stavbe": null,
+    "gozd": null,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 17,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 6,
+     "osm": 73,
+     "p": 1,
+     "r": 0.08,
+     "os": 0.19,
+     "stranske": 15
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "medeu": {
+   "id": "medeu",
+   "vir": "tools/medeu/config.json",
+   "ploscic": 12,
+   "premik": 67,
+   "zasuk": 0,
+   "os0": 0.14,
+   "ocene": {
+    "ceste": 44,
+    "stavbe": 95,
+    "gozd": 89,
+    "voda": 80,
+    "ograje": 0
+   },
+   "skupaj": 62,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 226,
+     "p": 1,
+     "r": 0,
+     "os": 0.88,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 99,
+     "osm": 108,
+     "p": 0.97,
+     "r": 0.93
+    },
+    "gozd": {
+     "igra": 916,
+     "osm": 1402,
+     "p": 0.98,
+     "r": 0.81,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 108,
+     "osm": 158,
+     "p": 0.98,
+     "r": 0.68
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 88,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "mombasa": {
+   "id": "mombasa",
+   "vir": "tools/mombasa/mombasa.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 85,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 21,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 93,
+     "osm": 213,
+     "p": 1,
+     "r": 0.54,
+     "os": 1,
+     "stranske": 70
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 404,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 84,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 11,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "montreal": {
+   "id": "montreal",
+   "vir": "js/geo.js",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 52,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 46
+   },
+   "skupaj": 25,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 6,
+     "osm": 586,
+     "p": 0.67,
+     "r": 0.02,
+     "os": 1,
+     "stranske": 3
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 72,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 621,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 593,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 268,
+     "osm": 705,
+     "p": 0.74,
+     "r": 0.33
+    }
+   }
+  },
+  "ngorongoro": {
+   "id": "ngorongoro",
+   "vir": "tools/ngorongoro/ngorongoro.json",
+   "ploscic": 7,
+   "premik": 104,
+   "zasuk": -3,
+   "os0": 0.01,
+   "ocene": {
+    "ceste": 20,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 21,
+    "ograje": 0
+   },
+   "skupaj": 10,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 13,
+     "osm": 109,
+     "p": 0.85,
+     "r": 0.13,
+     "os": 0.18,
+     "stranske": 22
+    },
+    "stavbe": {
+     "igra": 4,
+     "osm": 2,
+     "p": 0,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 29,
+     "osm": 175,
+     "p": 0.59,
+     "r": 0.13
+    },
+    "ograje": {
+     "igra": 2,
+     "osm": 3,
+     "p": 0,
+     "r": 0
+    }
+   }
+  },
+  "nring": {
+   "id": "nring",
+   "vir": "js/geo.js",
+   "ploscic": 31,
+   "premik": 18,
+   "zasuk": -0.25,
+   "os0": 0.32,
+   "ocene": {
+    "ceste": 30,
+    "stavbe": 68,
+    "gozd": 61,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 32,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 31,
+     "osm": 3011,
+     "p": 0.81,
+     "r": 0.02,
+     "os": 0.57,
+     "stranske": 3
+    },
+    "stavbe": {
+     "igra": 55,
+     "osm": 75,
+     "p": 0.78,
+     "r": 0.6
+    },
+    "gozd": {
+     "igra": 3853,
+     "osm": 7412,
+     "p": 0.72,
+     "r": 0.52,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 136,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 4408,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "pembrey": {
+   "id": "pembrey",
+   "vir": "tools/pembrey/pembrey.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 16,
+    "voda": null,
+    "ograje": 7
+   },
+   "skupaj": 18,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 153,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 26,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 1264,
+     "osm": 58,
+     "p": 0.09,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 16,
+     "osm": 302,
+     "p": 0.75,
+     "r": 0.04
+    }
+   }
+  },
+  "pikes": {
+   "id": "pikes",
+   "ni": "pomanjšana proga (merilo ni 1:1)"
+  },
+  "pikesg": {
+   "id": "pikesg",
+   "ni": "ni podatka o legi"
+  },
+  "portobelo": {
+   "id": "portobelo",
+   "vir": "tools/portobelo/portobelo.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 88,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 22,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 45,
+     "osm": 113,
+     "p": 1,
+     "r": 0.6,
+     "os": 1,
+     "stranske": 75
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 357,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 491,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 220,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 23,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "portomoniz": {
+   "id": "portomoniz",
+   "vir": "tools/portomoniz/config.json",
+   "ploscic": 6,
+   "premik": 46,
+   "zasuk": 0,
+   "os0": 0.17,
+   "ocene": {
+    "ceste": 59,
+    "stavbe": 100,
+    "gozd": 47,
+    "voda": 56,
+    "ograje": 0
+   },
+   "skupaj": 52,
+   "morje": true,
+   "podrobno": {
+    "ceste": {
+     "igra": 10,
+     "osm": 106,
+     "p": 1,
+     "r": 0.09,
+     "os": 1,
+     "stranske": 17
+    },
+    "stavbe": {
+     "igra": 275,
+     "osm": 291,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 798,
+     "osm": 1020,
+     "p": 0.47,
+     "r": 0.48,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 17,
+     "osm": 34,
+     "p": 0.76,
+     "r": 0.44
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 2,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "quezaltepeque": {
+   "id": "quezaltepeque",
+   "vir": "tools/quezaltepeque/quezaltepeque.json",
+   "ploscic": 4,
+   "premik": 50,
+   "zasuk": -1,
+   "os0": 0.27,
+   "ocene": {
+    "ceste": 17,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 4,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 6,
+     "osm": 324,
+     "p": 0,
+     "r": 0,
+     "os": 0.34,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 59,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 786,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 18,
+     "osm": 225,
+     "p": 0,
+     "r": 0
+    }
+   }
+  },
+  "rastro": {
+   "id": "rastro",
+   "vir": "js/geo.js",
+   "ploscic": 4,
+   "premik": 3,
+   "zasuk": 0,
+   "os0": 0.91,
+   "ocene": {
+    "ceste": 58,
+    "stavbe": 74,
+    "gozd": 98,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 46,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 5,
+     "osm": 40,
+     "p": 1,
+     "r": 0.13,
+     "os": 0.93,
+     "stranske": 22
+    },
+    "stavbe": {
+     "igra": 22,
+     "osm": 12,
+     "p": 0.59,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 2269,
+     "osm": 2342,
+     "p": 0.96,
+     "r": 0.99,
+     "legenda": "js/world-rastro.js (opis): lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 121,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 671,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "rbring": {
+   "id": "rbring",
+   "vir": "js/geo.js",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 57,
+    "stavbe": 0,
+    "gozd": 9,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 13,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 40,
+     "osm": 790,
+     "p": 1,
+     "r": 0.08,
+     "os": 1,
+     "stranske": 14
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 69,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 424,
+     "osm": 121,
+     "p": 0.05,
+     "r": 0.37,
+     "legenda": "js/world.js: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 107,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 724,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "riohondo": {
+   "id": "riohondo",
+   "vir": "tools/riohondo/riohondo.json",
+   "ploscic": 6,
+   "premik": 56,
+   "zasuk": -1.5,
+   "os0": 0.15,
+   "ocene": {
+    "ceste": 9,
+    "stavbe": null,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 3,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 286,
+     "p": 1,
+     "r": 0,
+     "os": 0.18,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "gozd": {
+     "igra": 1696,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 18,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "sacalobra": {
+   "id": "sacalobra",
+   "vir": "tools/sacalobra/config.json",
+   "ploscic": 8,
+   "premik": 3,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 86,
+    "gozd": 46,
+    "voda": 95,
+    "ograje": 0
+   },
+   "skupaj": 55,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 6,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 4,
+     "osm": 3,
+     "p": 0.75,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 122,
+     "osm": 80,
+     "p": 0.33,
+     "r": 0.76,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 30,
+     "osm": 29,
+     "p": 1,
+     "r": 0.9
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 62,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "sakhir": {
+   "id": "sakhir",
+   "vir": "tools/sakhir/sakhir.json",
+   "ploscic": 4,
+   "premik": 76,
+   "zasuk": 0.5,
+   "os0": 0.32,
+   "ocene": {
+    "ceste": 33,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 8,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 142,
+     "osm": 1111,
+     "p": 0.61,
+     "r": 0.12,
+     "os": 0.46,
+     "stranske": 19
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 165,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 16,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 39,
+     "osm": 618,
+     "p": 0,
+     "r": 0
+    }
+   }
+  },
+  "santoantao": {
+   "id": "santoantao",
+   "vir": "tools/santoantao/santoantao.json",
+   "ploscic": 6,
+   "premik": 116,
+   "zasuk": -3,
+   "os0": 0.01,
+   "ocene": {
+    "ceste": 6,
+    "stavbe": null,
+    "gozd": 0,
+    "voda": null,
+    "ograje": null
+   },
+   "skupaj": 3,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 265,
+     "p": 1,
+     "r": 0,
+     "os": 0.12,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "gozd": {
+     "igra": 302,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "js/world-santoantao.js (opis): lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "savusavu": {
+   "id": "savusavu",
+   "vir": "tools/savusavu/savusavu.json",
+   "ploscic": 8,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 100,
+    "gozd": null,
+    "voda": 100,
+    "ograje": null
+   },
+   "skupaj": 83,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 87,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 511,
+     "osm": 543,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "voda": {
+     "igra": 4,
+     "osm": 4,
+     "p": 1,
+     "r": 1
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "seoul": {
+   "id": "seoul",
+   "vir": "tools/seoul/seoul.json",
+   "ploscic": 5,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 71,
+    "stavbe": 0,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 24,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 44,
+     "osm": 209,
+     "p": 1,
+     "r": 0.26,
+     "os": 1,
+     "stranske": 41
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 64,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 1450,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 62,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "sepang": {
+   "id": "sepang",
+   "vir": "tools/sepang/sepang.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 55,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 15
+   },
+   "skupaj": 18,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 25,
+     "osm": 834,
+     "p": 1,
+     "r": 0.05,
+     "os": 1,
+     "stranske": 10
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 140,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 2092,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1, 2"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 134,
+     "osm": 388,
+     "p": 0.3,
+     "r": 0.1
+    }
+   }
+  },
+  "silkeborg": {
+   "id": "silkeborg",
+   "vir": "tools/silkeborg/silkeborg.json",
+   "ploscic": 2,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 54,
+    "stavbe": 0,
+    "gozd": 38,
+    "voda": null,
+    "ograje": 8
+   },
+   "skupaj": 25,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 7,
+     "osm": 214,
+     "p": 1,
+     "r": 0.04,
+     "os": 1,
+     "stranske": 7
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 47,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 981,
+     "osm": 156,
+     "p": 0.23,
+     "r": 0.99,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 17,
+     "osm": 295,
+     "p": 0.82,
+     "r": 0.04
+    }
+   }
+  },
+  "sosnova": {
+   "id": "sosnova",
+   "vir": "tools/sosnova/sosnova.json",
+   "ploscic": 4,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 6,
+    "voda": 0,
+    "ograje": 21
+   },
+   "skupaj": 15,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 132,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 26,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 913,
+     "osm": 11,
+     "p": 0.03,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 63,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 31,
+     "osm": 112,
+     "p": 0.29,
+     "r": 0.17
+    }
+   }
+  },
+  "spa": {
+   "id": "spa",
+   "vir": "js/geo.js",
+   "ploscic": 8,
+   "premik": 35,
+   "zasuk": -0.75,
+   "os0": 0.49,
+   "ocene": {
+    "ceste": 55,
+    "stavbe": 77,
+    "gozd": 50,
+    "voda": 0,
+    "ograje": 6
+   },
+   "skupaj": 38,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 42,
+     "osm": 1492,
+     "p": 0.98,
+     "r": 0.05,
+     "os": 1,
+     "stranske": 9
+    },
+    "stavbe": {
+     "igra": 241,
+     "osm": 253,
+     "p": 0.91,
+     "r": 0.67
+    },
+    "gozd": {
+     "igra": 1268,
+     "osm": 1036,
+     "p": 0.48,
+     "r": 0.52,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 67,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 51,
+     "osm": 1968,
+     "p": 1,
+     "r": 0.03
+    }
+   }
+  },
+  "tapini": {
+   "id": "tapini",
+   "ni": "ni podatka o legi"
+  },
+  "tatev": {
+   "id": "tatev",
+   "vir": "tools/tatev/tatev.json",
+   "ploscic": 8,
+   "premik": 97,
+   "zasuk": -0.5,
+   "os0": 0.09,
+   "ocene": {
+    "ceste": 9,
+    "stavbe": 0,
+    "gozd": 1,
+    "voda": 0,
+    "ograje": 0
+   },
+   "skupaj": 2,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 461,
+     "p": 1,
+     "r": 0,
+     "os": 0.18,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 12,
+     "osm": 13,
+     "p": 0,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 2,
+     "osm": 2271,
+     "p": 1,
+     "r": 0
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 40,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 3,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "tianmen": {
+   "id": "tianmen",
+   "vir": "js/geo.js",
+   "ploscic": 4,
+   "premik": 2,
+   "zasuk": -0.25,
+   "os0": 0.97,
+   "ocene": {
+    "ceste": 97,
+    "stavbe": 100,
+    "gozd": 97,
+    "voda": 0,
+    "ograje": null
+   },
+   "skupaj": 74,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null,
+     "os": 0.97,
+     "stranske": null
+    },
+    "stavbe": {
+     "igra": 1,
+     "osm": 1,
+     "p": 1,
+     "r": 1
+    },
+    "gozd": {
+     "igra": 2525,
+     "osm": 3096,
+     "p": 1,
+     "r": 0.94,
+     "legenda": "proga: lc 0"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 46,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    }
+   }
+  },
+  "trebevic": {
+   "id": "trebevic",
+   "vir": "tools/trebevic/trebevic.json",
+   "ploscic": 8,
+   "premik": 2,
+   "zasuk": 0,
+   "os0": 0.96,
+   "ocene": {
+    "ceste": 48,
+    "stavbe": 100,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 49,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 105,
+     "p": 1,
+     "r": 0,
+     "os": 0.97,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 115,
+     "osm": 119,
+     "p": 1,
+     "r": 0.99
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 2053,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 6,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "tuzla": {
+   "id": "tuzla",
+   "vir": "tools/tuzla/tuzla.json",
+   "ploscic": 7,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 13,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 811,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 25,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 3123,
+     "osm": 0,
+     "p": 0,
+     "r": 1,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 12,
+     "osm": 0,
+     "p": 0,
+     "r": 1
+    }
+   }
+  },
+  "ujarras": {
+   "id": "ujarras",
+   "ni": "ni podatka o legi"
+  },
+  "vaoala": {
+   "id": "vaoala",
+   "vir": "tools/vaoala/vaoala.json",
+   "ploscic": 5,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 99,
+    "gozd": null,
+    "voda": null,
+    "ograje": 0
+   },
+   "skupaj": 50,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 108,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 262,
+     "osm": 299,
+     "p": 0.99,
+     "r": 0.98
+    },
+    "gozd": {
+     "igra": 0,
+     "osm": 69,
+     "p": 1,
+     "r": 0,
+     "op": "v igri ni zapisa gozda (lc brez legende)"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 0,
+     "p": null,
+     "r": null
+    },
+    "ograje": {
+     "igra": 0,
+     "osm": 10,
+     "p": 1,
+     "r": 0
+    }
+   }
+  },
+  "zandvoort": {
+   "id": "zandvoort",
+   "vir": "tools/zandvoort/zandvoort.json",
+   "ploscic": 6,
+   "premik": 0,
+   "zasuk": 0,
+   "os0": 1,
+   "ocene": {
+    "ceste": 50,
+    "stavbe": 0,
+    "gozd": 0,
+    "voda": 0,
+    "ograje": 6
+   },
+   "skupaj": 11,
+   "morje": false,
+   "podrobno": {
+    "ceste": {
+     "igra": 0,
+     "osm": 375,
+     "p": 1,
+     "r": 0,
+     "os": 1,
+     "stranske": 0
+    },
+    "stavbe": {
+     "igra": 0,
+     "osm": 45,
+     "p": 1,
+     "r": 0
+    },
+    "gozd": {
+     "igra": 6,
+     "osm": 41,
+     "p": 0,
+     "r": 0,
+     "legenda": "proga: lc 1"
+    },
+    "voda": {
+     "igra": 0,
+     "osm": 80,
+     "p": 1,
+     "r": 0
+    },
+    "ograje": {
+     "igra": 26,
+     "osm": 893,
+     "p": 1,
+     "r": 0.03
+    }
+   }
+  }
+ }
+}

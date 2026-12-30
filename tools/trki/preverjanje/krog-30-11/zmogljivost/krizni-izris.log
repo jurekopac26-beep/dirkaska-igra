@@ -1,0 +1,23 @@
+== zajem veja
+livorno  zajem veja: s 838 2219 3498 4415 5038 5927 (krog 19087 m, 100 avtov) | tekmeci do 150 m 18 16 35 67 28 28 | avti s škodo 24 24 24 28 31 32
+         tisoč oglišč 243.2 315.6 315.5 390.6 629.4 453.1 | klici 166 137 132 133 206 145 | start 268.1 tisoč oglišč, 150 klicev
+== zajem main
+livorno  zajem main: s 838 2180 3461 4393 5046 5959 (krog 19087 m, 100 avtov) | tekmeci do 150 m 18 14 34 58 29 33 | avti s škodo 14 18 18 20 23 29
+         tisoč oglišč 257.3 323.5 318.0 411.3 471.1 495.8 | klici 170 150 132 147 162 183 | start 268.1 tisoč oglišč, 150 klicev
+== stanje veja, izris main
+livorno  stanje veja, izris main: tisoč oglišč 243.2 315.6 315.5 390.6 629.4 453.1 | klici 166 137 132 133 206 144 | start 268.1, 150 klicev
+         ob zajemu (veja): tisoč oglišč 243.2 315.6 315.5 390.6 629.4 453.1 | klici 166 137 132 133 206 145 | start 268.1, 150 klicev
+         razlika (izris − zajem): oglišča 0 0 -8 -8 38 -33 | klici 0 0 0 0 0 -1 | start 0, 0 | avti drugega modela ali barve 0
+== stanje veja, izris veja (kontrola)
+livorno  stanje veja, izris veja: tisoč oglišč 243.2 315.6 315.5 390.6 629.4 453.1 | klici 166 137 132 133 206 144 | start 268.1, 150 klicev
+         ob zajemu (veja): tisoč oglišč 243.2 315.6 315.5 390.6 629.4 453.1 | klici 166 137 132 133 206 145 | start 268.1, 150 klicev
+         razlika (izris − zajem): oglišča 0 0 -8 -8 38 -33 | klici 0 0 0 0 0 -1 | start 0, 0 | avti drugega modela ali barve 0
+== stanje main, izris veja
+livorno  stanje main, izris veja: tisoč oglišč 257.3 323.5 318.0 411.3 471.0 495.7 | klici 170 150 132 147 162 182 | start 268.1, 150 klicev
+         ob zajemu (main): tisoč oglišč 257.3 323.5 318.0 411.3 471.1 495.8 | klici 170 150 132 147 162 183 | start 268.1, 150 klicev
+         razlika (izris − zajem): oglišča 0 -18 -1 -8 -60 -97 | klici 0 0 0 0 0 -1 | start 0, 0 | avti drugega modela ali barve 0
+== stanje main, izris main (kontrola)
+livorno  stanje main, izris main: tisoč oglišč 257.3 323.5 318.0 411.3 471.0 495.7 | klici 170 150 132 147 162 182 | start 268.1, 150 klicev
+         ob zajemu (main): tisoč oglišč 257.3 323.5 318.0 411.3 471.1 495.8 | klici 170 150 132 147 162 183 | start 268.1, 150 klicev
+         razlika (izris − zajem): oglišča 0 -18 -1 -8 -60 -97 | klici 0 0 0 0 0 -1 | start 0, 0 | avti drugega modela ali barve 0
+izhod: 0
