@@ -194,3 +194,33 @@ Hitrost po popravku K1130 proti `main` (28. 12. 2026; 17 parov na polje, mesta 1
 | VISOKA, Normalno, cenejše sence | −15,5 … −4,8 % | −9,7 … −0,3 % |
 | SREDNJA, Normalno | −14,6 … −4,6 % | −6,4 … +2,1 % |
 | NIZKA, Normalno | −18,1 … −11,1 % | −15,3 … −4,2 % |
+
+**Krog 7, deset najšibkejših mest** (29. 12. 2026, K1183; pregledano s slikami v suhem, dežju in pozimi na NIZKI in VISOKI; barve in svetlosti so **ocena** po slikah igre, zemljevid in višine so nespremenjeni):
+
+1. **Megla ob cesti** (60, 2000, 2350, 2692 m, dež): ravne ploskve megle so se sekale s tlemi in na bankini risale temne kline. Do 60 m od ceste se ploskev dvigne nad tla (največ 2 m), kjer tla še vedno gledajo skoznjo, pa zbledi. Izračun teče enkrat na meglo, ne vsako sliko.
+2. **Sence dreves** (60, 1100, 2692, 3606 m): grobi oblik krošnje za senco je bil kvader in senca kvadrat; zdaj je nepravilna krošnja (20 oglišč namesto 6).
+3. **Krošnje** (400 m): manjši razpon barv listov in svetlejša hrbtna stran, brez črnih lis.
+4. **Vkopi** (2000, 2350 m levo): nizek konec brežine dobi svetlobo pobočja in ni več temna črta. Višine in potek vkopov so ostali.
+5. **Mostna plošča** ob cesti (2692 m) je prekrita z naplavljeno prstjo, ne več siva.
+6. **Gola prst** ima mehkejši rob in manj oranžno barvo.
+7. **Stojnica** (400, 1650 m): streha čez celo stojnico, podstavek, polkni in stebri namesto gole škatle.
+8. **Dež pri 1310 m**: temni klini megle na cestišču in temna lisa na desnem pobočju so izginili (isti popravek kot 1).
+9. **Daljna pobočja** (400, 3205 m): zrnatost gozda namesto dolgih potegov; razlika je majhna.
+10. **Betonski odcep** (3205 m) je siv, prej je bil skoraj bel.
+
+**Popravek po neodvisnem pregledu** (K1215): ploščice megle dobijo na skupnem robu isti dvig in isto prosojnost (prej je bila tam v dežju temna črta čez cesto: 400, 3205 m). Na NIZKI ima senca krošnje 9 oglišč in 14 ploskev namesto 20 in 36: test `perf` za progo je bil čez mejo (721 tisoč oglišč, meja 716), zdaj 652 (pred krogom 7: 633). Dvignjena normala nizke brežine ostane pod 0,8: pozimi so bile sicer ob vznožju (3606 m) pravokotne zelene krpe, ker skupna zimska obarvava oglišča nad 0,8 šteje za zasnežena tla. Vrednosti za NIZKO v tabeli in meritvah spodaj so izpred tega popravka.
+
+Vsa drevesa, trava in kamni stojijo na istih mestih kot prej (primerjava vseh 67.552 na VISOKI in 44.151 na NIZKI: 0 razlik).
+
+Meritve (18 parov na nastavitev, isti stroj, osnova proti veji; mediana razmerja časa slike): NIZKA suho +3,1 %, NIZKA dež s cenejšimi sencami +2,9 %, NIZKA zima s cenejšimi sencami +4,8 %, VISOKA suho +2,9 %, VISOKA dež +2,7 %.
+
+Klici risanja / tisoč oglišč na sliko (suho); klicev je povsod enako, oglišča dodajo okroglejše sence dreves in stojnica:
+
+| Mesto | NIZKA, cenejše sence: prej | potem | VISOKA: prej | potem |
+|---|---|---|---|---|
+| 60 m | 149 / 456 | 149 / 506 | 230 / 556 | 230 / 604 |
+| 400 m | 149 / 521 | 149 / 575 | 242 / 641 | 242 / 697 |
+| 1100 m | 156 / 499 | 156 / 515 | 227 / 585 | 227 / 601 |
+| 2000 m | 127 / 429 | 127 / 490 | 210 / 597 | 210 / 665 |
+| 2692 m | 110 / 366 | 110 / 427 | 157 / 439 | 157 / 514 |
+| 3205 m | 151 / 487 | 151 / 560 | 223 / 576 | 223 / 662 |

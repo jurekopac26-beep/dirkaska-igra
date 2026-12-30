@@ -334,7 +334,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const dObli = (m, v) => { const { T, w, r3 } = v, xR = -1.47;
     m.krilo.x = xR; m.prtljaznik.x = [r3(T + 0.01), r3(T + 0.05)]; m.prtljaznik.glass = xR;
     Object.assign(m.zaluzije, { x0: r3(T + 0.111), y0: 1.02, x1: xR }); m.streha.x0 = -1.35; m.antena.x = -1.17; m.antena.fin = [-1.27, 0];
-    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
+    m.zamasek = { x: -1.6, y: 0.755, z: r3(w - 0.015), r: 0.045 }; m.zadnje_luci.yc = 0.78; m.hauba.x1 = 1.62; m.akumulator.x = r3(m.akumulator.x + 0.012); m.akumulator.z = r3(m.akumulator.z + 0.052); m.hauba.slen = 0.42; m.vlecne_kljuke.f[2] = 0.53; m.cip.y = r3(m.cip.y - 0.03); };
   const xMestni = (K, v) => {
     const { N, T, H, w, wt, x0, xB, xCowl, xRoofR, hd, ybE, rw, P, CLAD, LINE, hlY, hlZ, hlW, tlY, tlZ } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
     const XA = K.arches[1].x + K.arches[1].half;
@@ -407,7 +407,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // KARAVAN's places for the garage's parts where its own pieces are (its row's x): the battery on the right of the bay, the air
   // filter's drum on the left, the fin aerial at the roof's rear (ahead of the spoiler over the tailgate)
   const dKaravan = (m, v) => { const { xRoofR } = v;
-    m.akumulator = { x: 1.45, y: 0.41, z: 0.52 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
+    m.akumulator = { x: 1.45, y: 0.41, z: 0.562 }; m.filter_zraka = { x: 1.48, y: 0.58, z: -0.5 };
     m.zarometi.s = 0.66;   // (the lamps' details within its low lamps)
     m.nalepke.side = [[r3(v.xB + 0.186), r3(v.x0 - 0.1)]];   // (the door's decals a little forward: the flames along the side, 9, within the room for one car's parts)
     m.antena.x = r3(xRoofR + 0.42); m.antena.z = 0.3; m.antena.fin = [r3(xRoofR + 0.2), 0];   // (clear of a wing on the roof's edge)

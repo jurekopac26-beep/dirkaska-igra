@@ -29,6 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Savusavu', rainP: 0.5,
     roadWear: 1.15,
     id: 'savusavu', name: 'Savusavu, Fidži', theme: 'savusavu', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
+    noWinter: true,   // (it never snows on this road: docs/tropi-brez-zime.md)
     desc: 'Savusavu na otoku Vanua Levu na Fidžiju: 3,3 km obalne ceste od planote pri letališču čez nizko gozdnato sleme, navzdol v mesto in po glavni cesti do obale zaliva. Levi promet.',
     en: { name: 'Savusavu, Fiji', desc: 'Savusavu on the island of Vanua Levu in Fiji: 3.3 km of the coast road from the plateau by the airfield over a low wooded ridge, down into the town and along its main road to the shore of the bay above the bay. Drive on the left.', escTo: 'To Savusavu' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,

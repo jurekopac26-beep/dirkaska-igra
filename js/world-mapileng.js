@@ -379,14 +379,14 @@
       'vec2 krW = krQ.xz + krQ.y * vec2( 0.6, 0.5 ), krA = texture2D( krGt, krW / 230.0 ).rg; float krB = texture2D( krDt, krW / 700.0, 3.0 ).b + texture2D( krDt, krW / 1900.0 + 0.37, 3.0 ).b;\n' +
       'float krS = smoothstep( -0.38, 0.38, ' + n(D.grm[0]) + ' + ( krB - 1.0 ) * ' + n(D.grm[1]) + ' - krA.y );\n' +
       'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( ' + v3(D.svetlo) + ', ' + v3(D.temno) + ' * ( 0.3 + krA.x ), krS ), ' + n(D.dalec) + ' * mix( 0.5, 1.0, krV ) );' :
-      'vec3 krN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );\n' +
+      'vec3 krN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); vec2 krF = vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y );\n' +   // (krF: from the side it faces; chosen before any condition, or the points along the condition's edge take their mip from a neighbour that never chose)
       (lo ?   // (NIZKA: read only where the cover lies, one side of the two, the edges of the strips only where they show)
       'vec2 krA = vec2( 0.0 ); float krS = 0.0, krE = 0.0, krO = 0.0, krC = 0.0;\nif ( krD * krV > 0.0 || krLc.x > 0.0 ) {\n' +
-      'vec2 krI = krQ.xz / 32.0, krJ = vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y ) / 32.0, krR = krQ.xz / 47.0 + 0.19;\nif ( krN.y > 0.66 * length( krN ) ) krA = texture2D( krGt, krI ).rg; else krA = texture2D( krGt, krJ ).rg;\n' +
+      'vec2 krI = krQ.xz / 32.0, krJ = krF / 32.0, krR = krQ.xz / 47.0 + 0.19;\nif ( krN.y > 0.66 * length( krN ) ) krA = texture2D( krGt, krI ).rg; else krA = texture2D( krGt, krJ ).rg;\n' +
       'float krB = texture2D( krDt, krQ.xz / 130.0, 3.0 ).b; krC = texture2D( krDt, krQ.xz / 610.0 + 0.37, 3.0 ).b; float krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
       'krS = smoothstep( -0.07, 0.07, krM - krA.y ); krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
       'if ( krS < 1.0 && krC < 0.65 ) krO = abs( fract( krQ.y / 2.4 + krC * 3.0 + krB * 1.6 ) - 0.5 ) * 2.0 * smoothstep( 0.42, 0.62, texture2D( krDt, krR, 2.0 ).b );\n}\n' :
-      'vec2 krA = mix( texture2D( krGt, krQ.xz / 32.0 ).rg, texture2D( krGt, vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y ) / 32.0 ).rg, step( krN.y / length( krN ), 0.66 ) );\n' +
+      'vec2 krA = mix( texture2D( krGt, krQ.xz / 32.0 ).rg, texture2D( krGt, krF / 32.0 ).rg, step( krN.y / length( krN ), 0.66 ) );\n' +
       'float krB = texture2D( krDt, krQ.xz / 130.0, 3.0 ).b, krC = texture2D( krDt, krQ.xz / 610.0 + 0.37, 3.0 ).b, krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
       'float krS = smoothstep( -0.07, 0.07, krM - krA.y ), krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
       'float krO = abs( fract( krQ.y / 2.4 + krC * 3.0 + krB * 1.6 ) - 0.5 ) * 2.0 * smoothstep( 0.42, 0.62, texture2D( krDt, krQ.xz / 47.0 + 0.19, 2.0 ).b );\n') +
@@ -394,7 +394,7 @@
       'diffuseColor.rgb *= mix( vec3( 1.0 ), krK, krD * krV );\n' +
       'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.prst) + ' * dot( diffuseColor.rgb, vec3( 0.75, 0.75, 0.75 ) ), krE * krV * krD * 0.8 );') +
       '\nif ( krLc.x > 0.0 ) diffuseColor.rgb = mix( mix( krP, vec3( 0.7, 0.74, 0.8 ) * ( 0.85 + krA.x * 0.3 ), krV * 0.85 ), vec3( 0.4, 0.41, 0.38 ) * ( 0.5 + krA.x ), krS * krD * krV * ' + (far ? '0.35' : '0.8') + ' );' +
-      (kind === 'terase' ? '\nif ( vKrZ > 0.01 ) { vec2 krU = vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y ); float krT = texture2D( krDt, krU * 0.31 ).b * 0.5 + texture2D( krDt, krU * 0.06 ).b * 0.5, krH = texture2D( krDt, krU * 0.42 ).r;\n' +
+      (kind === 'terase' ? '\nif ( vKrZ > 0.01 ) { float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n' +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
     m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; sh.uniforms.krLc = U.krLc;
       if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;');
