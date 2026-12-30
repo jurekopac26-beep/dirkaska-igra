@@ -16,6 +16,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.14, out: 1.4, turn: 1.02, w: 0.97, tv: 1.1 },   // (the FR layer: lift-off and power rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 8, grip: 4, weight: 8, drift: 10 },
     price: 55000, pk: 'ppo', field: ['gad'],
+    // (its one pane (core.js PANE): the windscreen in its frame; a roadster, no side glass (the doors' tops at the belt) and no rear window; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.05, lz: 0, k: 'W' }],
     snd: { kind: 'v8', hz: 0.9, loud: 1.2 },
     expect: { t100: [3.5, 4.11], vmax: [224, 238], latG: [2.02, 2.12], d100: [24.8, 27.4] },
     partNames: { pipeL: 'left side pipe', pipeR: 'right side pipe', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps',
@@ -87,9 +89,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zamasek: { x: -1.62, y: 0.56, z: 0.849, r: 0.04 },
       celjusti: { r: [0.092, 0.171], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the V8's bay: the filter on its shelf on the left inner wing, clear of the left bank (its
-      // duct into that bank's rocker cover's front), the battery on its tray right of the block, the turbo ahead of the right bank beside the
+      // duct into that bank's rocker cover's front), the battery on the bay's floor right of the block, the turbo ahead of the right bank beside the
       // fan (its pipe into that bank's front), the control box over the right bank behind the air cleaner; the struts and bars at the wheels
-      filter_zraka: { x: 0.82, y: 0.5, z: -0.42 }, akumulator: { x: 1.0, y: 0.21, z: 0.42 }, turbo: { x: 1.3, y: 0.35, z: 0.3 }, cip: { x: 0.62, y: 0.68, z: 0.15 },
+      filter_zraka: { x: 0.82, y: 0.5, z: -0.42 }, akumulator: { x: 1.04, y: 0.316, z: 0.44 }, turbo: { x: 1.3, y: 0.35, z: 0.3 }, cip: { x: 0.62, y: 0.68, z: 0.15 },
       vzmeti: { in: 0.13, top: 0.76 }, amortizerji: { in: 0.13, top: 0.72 }, stabilizatorji: { in: 0.13, floor: 0.21 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft, the cockpit an open top (its 'r' segments without a top: the lining,
@@ -325,10 +327,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         icyl([0.29, 0.66, -0.06], [0.37, 0.66, -0.06], 0.025, D, { n: 4, capA: null });
         // the battery right of the block: its cables to the starter and to the inner wing (the garage's battery in its place)
         K.deli('akumulator', () => {
-          ibox(1.0, 0.21, 0.42, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18]);
-          run([[1.0, 0.395, 0.38], [0.86, 0.3, 0.34], [0.74, 0.31, 0.225]], 0.009, [0.8, 0.1, 0.08]);
-          run([[1.0, 0.395, 0.46], [1.0, 0.33, 0.548]], 0.009, RB);
-          if (K.hi) for (const dz of [-0.04, 0.04]) icyl([1.0, 0.38, 0.42 + dz], [1.0, 0.4, 0.42 + dz], 0.012, dz < 0 ? [0.8, 0.1, 0.08] : D, { n: 3, capA: null });   // (its terminals)
+          ibox(1.04, 0.316, 0.44, 0.2, 0.17, 0.14, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18]);
+          run([[1.04, 0.5, 0.4], [0.865, 0.54, 0.24], [0.735, 0.29, 0.227]], 0.009, [0.8, 0.1, 0.08]);
+          run([[1.04, 0.5, 0.48], [1.04, 0.494, 0.548]], 0.009, RB);
+          if (K.hi) for (const dz of [-0.04, 0.04]) icyl([1.04, 0.486, 0.44 + dz], [1.04, 0.506, 0.44 + dz], 0.012, dz < 0 ? [0.8, 0.1, 0.08] : D, { n: 3, capA: null });   // (its terminals)
         });
         // the garage's air filter: on a shelf on the left inner wing (drawn with it; the stock cleaner stays on the carburettor)
         K.deli('filter_zraka', () => {}, (n) => { if (n) ibox(0.83, 0.484, -0.4175, 0.36, 0.016, 0.255, D); });

@@ -24,6 +24,7 @@ var TRKI_STIK = (function () {
     A0: 50, TAU: 0.035,       // m/s², s: pojemek približevanja pri mečkanju je A0 + v/TAU
     DM0: 0.6, DM: 1.1,        // m: toliko se par vda vedno, najgloblji vtis para (kolikor zmoreta strani, kZc)
     D_TOG: 0.18,              // m: toliko manj se vda toga karoserija dirkalnika (formula, LM), vsaka stran posebej: stisnjene pločevine tam ni
+    D_PRI: 0.3,               // m: toliko manj prostora ima avto v priklopniku (cisterna in zabojnik se ne vdata), dokler avta ne drži ograja
     N_VER: 4,                 // kolikokrat na korak gre sunek naprej skozi avte, ki so ze naslonjeni (core.js, kVer)
     W_NAS: 0.25,              // nov udarec v se stisnjen par gre globlje vsaj za ta delez svoje poti (sicer po vsoti kvadratov)
     D_NAS: 0.05,              // m: toliko se vda že zmečkana pločevina, ko se avta naslonita
@@ -71,7 +72,7 @@ var TRKI_STIK = (function () {
   };
   S.nov = function (a, b) {
     var L = PARI.get(a), N, i, p; if (!L) PARI.set(a, L = []); if (!(a.stkN > 0)) L.length = 0;
-    p = { a: a, o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, cp: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 }, nx: 0, nz: 0, ha: null, hb: null, ua: 0, ub: 0, ja: 0, jb: 0, dz: 0, M: 0, ow: 0, ex: 0, st: -1 };
+    p = { a: a, o: b, t: 0, g: 0, f: 0, j: 0, c0: 0, cl: 0, cp: 0, P: 0, R: 0, E: 0, D: 0, s: 1, J0: 0, sa: { G: 0, T: 0 }, sb: { G: 0, T: 0 }, nx: 0, nz: 0, ha: null, hb: null, ua: 0, ub: 0, ja: 0, jb: 0, dz: 0, M: 0, ow: 0, ex: 0, st: -1, zd: 0 };
     L.push(p); a.stkN = L.length;
     N = DRUGI.get(b); if (!N) DRUGI.set(b, N = []); for (i = N.length - 1; i >= 0; i--) if (!ziv(N[i])) N.splice(i, 1);
     N.push(p); return p;
