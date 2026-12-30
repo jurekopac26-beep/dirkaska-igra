@@ -566,4 +566,6 @@ Izhodišče je trinajsti krog po neodvisnem pregledu; ta je bil na slikah komaj 
 
 Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
 
+Ves svet ima okoli 23 tisoč oglišč manj (asfalt 3453 → 3430 tisoč, makadam 3432 → 3409): šopi trave, drobno kamenje in tanke krpe snega se na snežišču po obstoječem pravilu ne rišejo, snežišč pa je več. Drevesa in ograje so enaki.
+
 **Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine.
