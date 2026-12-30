@@ -16,7 +16,7 @@ const T = checker('the garages in the crews\' colours');
 const srv = await serve();
 const browser = await launch();
 const GREEN = 0x2fa84f;   // (game.js PLAYER_COLORS[5])
-const FREE = new Set([]);   // (hung in the air: no face behind them; Crystal Palace's wall and Longford's band went with their tracks, 14. 12. 2026)
+const FREE = new Set([]);   // (hung in the air: no face behind them; Crystal Palace's wall and Longford's band went with their tracks, 30. 12. 2026)
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, carV: 2, color: 5 }, { width: 640, height: 360 });
   const ids = await page.evaluate(() => Core.TRACKS.filter(d => d.pit && !d.open && !d.test).map(d => d.id));

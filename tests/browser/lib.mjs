@@ -64,7 +64,8 @@ export const NAV_MS = 180000;
 // the same names work as on Node's side (page.evaluate(() => ... PROGA ...)): globals set before the game's scripts
 export const { PROGA, DRUGA, RAVNA, SKRITA, progaDef, progaIme, progaRec } = createRequire(import.meta.url)('../lib/proga.js');
 // a track's own number of laps (def.laps in js/tracks/<id>.js; the game's LAPS without it; an open road takes one whatever is set)
-const ownLaps = (id) => { const m = /\blaps: *(\d+)/.exec(fs.readFileSync(path.join(ROOT, 'js/tracks', id + '.js'), 'utf8')); return m ? +m[1] : 3; };
+// (no file: a stored track deleted from the game, 3)
+const ownLaps = (id) => { const f = path.join(ROOT, 'js/tracks', id + '.js'), m = fs.existsSync(f) && /\blaps: *(\d+)/.exec(fs.readFileSync(f, 'utf8')); return m ? +m[1] : 3; };
 const inPage = [([id, two, rec]) => { window.PROGA = id; window.DRUGA = two; window.progaRec = () => rec; }, [PROGA, DRUGA, progaRec()]];
 export async function launch(extraArgs = []) {
   if (!noted && (noted = true) && pwNote()) console.log('NOTE ' + pwNote());

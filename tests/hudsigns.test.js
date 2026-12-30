@@ -53,7 +53,7 @@ const gap = (T) => {
   check('open roads: 30 m before the finish no sign from the start (no lap wrap)', !bads.wrap.length, bads.wrap.join(', '));
 }
 
-// 2. (the bale chicanes' checks went with Harju, the only track with a 'chicane' in def.notes, removed 22. 12. 2026)
+// 2. (the bale chicanes' checks went with Harju, the only track with a 'chicane' in def.notes, removed 30. 12. 2026)
 
 // 3. the circuits' own chicanes (def.hudSigns): a blue span over each named place, its first way; blue nowhere else
 {

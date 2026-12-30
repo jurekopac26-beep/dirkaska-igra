@@ -1134,6 +1134,7 @@
   }
   function valleyMat(map) { const m = API.ownRnd(() => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(LIT, LIT, LIT), vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide })); m.onBeforeCompile = oneSided; m.customProgramCacheKey = () => 'ujDolina'; return m; }
 
+  API.sync.push(() => { R.atlas = R.stats = LT = null; own.length = bare.length = 0; roof.clear(); fall.clear(); });   // (7 MB of pictures and lists held after the race; painted again in 0.2 s. The grass, GT, takes longer: kept)
   R.extra = (ctx) => {
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };

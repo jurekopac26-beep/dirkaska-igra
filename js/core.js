@@ -10615,11 +10615,11 @@ const Core = (function () {
   const QUICK_MODE = { race: 'race', dirka: 'race', tt: 'tt', kronometer: 'tt', traffic: 'traffic', promet: 'traffic', elim: 'elim', eliminacija: 'elim' };   // (elim: the novelties' mode, js/zabava/; an unknown word, the old police, lov and endless too: a plain race)
   const QUICK_WX = { suho: 'dry', dry: 'dry', dez: 'rain', 'dež': 'rain', rain: 'rain' };
   function quickArgs(search) {
-    const P = new URLSearchParams(search || ''), id = P.get('proga');
+    const P = new URLSearchParams(search || ''), key = P.has('proga') ? 'proga' : 'track', id = P.get(key);   // (?track=<id>: the same)
     if (id == null) return null;
     const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
     const d = TRACKS.find(x => x.id === id.trim().toLowerCase());
-    if (d) q.track = d.id; else q.bad.push('proga=' + id);
+    if (d) q.track = d.id; else q.bad.push(key + '=' + id);
     if (P.has('nacin')) {   // (a track with ways to drive it: one of them; else only its own: a race, or a time trial)
       const m = QUICK_MODE[low('nacin')], own = d && ways(d).concat(d && (d.modes || ['race']).indexOf('race') >= 0 && !(d.timeTrial && !d.modes) ? ['elim'] : []);   // (the novelties' modes: the elimination race wherever a race is, the pursuit wherever the duel in the traffic is; the endless drive on its circuits, EN.tracks)
       if (m && (!d || own.indexOf(m) >= 0)) q.mode = m; else q.bad.push('nacin=' + P.get('nacin'));

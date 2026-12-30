@@ -5,7 +5,7 @@
 // crossed them). The same mark laid under the car's body stays hidden by the car. The cloud shadows are off while measuring. The road decals'
 // order (world.js ROAD DECAL ORDER): the road's wear 0.5, transparent, not written to the depth buffer, still depth-tested < the baked tyre
 // marks 1 < the crowds' shade strips 1.5 < the live marks 2; nothing else transparent without a depth write drawn before the wear.
-// (Until 22. 12. 2026 also the manholes, grates and tar patches of three tracks no longer in the game.)
+// (Until 30. 12. 2026 also the manholes, grates and tar patches of three tracks no longer in the game.)
 //   node tests/browser/covers.test.mjs              (COVERS_ONLY=spa: only these tracks)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 

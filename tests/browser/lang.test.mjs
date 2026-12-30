@@ -54,7 +54,7 @@ try {
   const k3 = await page.evaluate(() => ({ names: [...document.querySelectorAll('.track-card h3')].map(h => h.textContent), meta: document.querySelector(`[data-track="${PROGA}"] .tmeta`).textContent,
     pikes: document.querySelector('[data-track="pikes"] .tdesc').textContent, vrsic: [...document.querySelectorAll('[data-track="vrsic"] .tc-mode button')].map(b => b.textContent).join('/') }));
   const s3 = await slovene();
-  T.check('tracks in English: Mountain Rally, Monaco, Copper Forest, Tuscany, Thunder Cape, Styria, Austria; "N corners · N laps"; 2,862 m; the ways to drive Vršič', ['Mountain Rally', 'Monte Carlo, Monaco', 'Copper Forest', 'Tuscany, Italy', 'Thunder Cape', 'Styria, Austria'].every(n => k3.names.includes(n)) &&
+  T.check('tracks in English: Monaco, Tuscany, Styria, Austria, Montréal, Chapman\'s Peak; "N corners · N laps"; 2,862 m; the ways to drive Vršič', ['Monte Carlo, Monaco', 'Tuscany, Italy', 'Styria, Austria', 'Montréal, Canada', 'Chapman\'s Peak, South Africa'].every(n => k3.names.includes(n)) &&
     /^\d\.\d\d km · \d+ corners · (\d+) laps/.test(k3.meta) && k3.meta.includes(` · ${progaDef().laps} laps`) && /2,862 m/.test(k3.pikes) && k3.vrsic === 'Race/Time trial/Traffic' && !s3.length, JSON.stringify({ k3, s3 }));
 
   // 4. the settings (the language switch on English)

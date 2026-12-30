@@ -11,7 +11,7 @@
 import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const CIRC = ['nring', 'bathurst', 'spa'];   // (circuits: no animals since 24. 11. 2026, the user's choice; their glades keep only the things; which of them already, World.noAnimals says: a circuit still with its animals takes the ordinary checks)
-const TRACKS = ['katu', 'caracoles'];   // (Medvode, here before with its stork, deleted 20. 12. 2026; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
+const TRACKS = ['katu', 'caracoles'];   // (Medvode, here before with its stork, deleted 30. 12. 2026; Katu-Jaryk in Vršič's place, a test track since 6. 11. 2026; Ouninpohja, a test track since 8. 11. 2026, has no animals' scenes)
 // (how many glades a track must have: Katu-Jaryk's ladder of hairpins keeps each leg's run-off short of the middle between the legs since the
 // serpentines' barriers of Track._buildEdges (limitNear, 6. 11. 2026), so fewer spots fit between them: 5 glades, before 11)
 const MIN = { katu: 4 };

@@ -12,7 +12,7 @@ if (DEL > 1 && !TRI) { console.log('OK: proge niso razdeljene (OGRAJE_TRI): vse 
 const T = checker('snov ograj: datoteka = svet proge');
 const srv = await serve();
 const browser = await launch();
-// stalni vzorec: jeklo, beton in gume (spa), les (killar), kamen z vrzelmi (hiva), svet brez barKind (tatev); bal po izbrisu proge v Harjuju (24. 12. 2026) nima nobena proga; PROGE: samo proge spremembe
+// stalni vzorec: jeklo, beton in gume (spa), les (killar), kamen z vrzelmi (hiva), svet brez barKind (tatev); bal po izbrisu proge v Harjuju (30. 12. 2026) nima nobena proga; PROGE: samo proge spremembe
 const STALNE = ['spa', 'killar', 'hiva', 'tatev'];
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'low', shadows: 0, camera: 'chase' }, { width: 480, height: 270 });

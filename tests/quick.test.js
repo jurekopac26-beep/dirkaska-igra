@@ -23,6 +23,8 @@ check('no proga: nothing (also an empty address, other parameters only)', Q('') 
 {
   const q = Q('?proga=bathurst');
   check('?proga=bathurst: the track, nothing else asked', J(q) === J({ track: 'bathurst', mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(q));
+  check('?track=<id> the same as ?proga=: the track, or the same message for one no longer in the game; ?proga= first when both are there',
+    J(Q('?track=bathurst')) === J(q) && Q('?track=giza').track === null && Q('?track=giza').bad.join() === 'track=giza' && Q('?proga=giza').bad.join() === 'proga=giza' && Q('?track=spa&proga=bathurst').track === 'bathurst', J([Q('?track=giza').bad, Q('?proga=giza').bad]));
   check('the id in capitals and with spaces: the track', Q('?proga=%20Spa%20').track === 'spa');
 }
 {

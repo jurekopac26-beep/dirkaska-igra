@@ -103,7 +103,7 @@ check('time: the notes of a road worked out in under 60 ms (once at the start of
     `flat ${flat.length}; 5 m ${h5.map(c => Math.round(c.s - T0.startS) + ' "' + c.text + '"')}; 8.5 m ${h8.map(c => '"' + c.text + '"')}; 12 m ${h12.map(c => '"' + c.text + '"')}`);
 }
 
-// 6. (the roundabouts' checks went with Medvode, the only track with def.rings, removed 20. 12. 2026)
+// 6. (the roundabouts' checks went with Medvode, the only track with def.rings, removed 30. 12. 2026)
 
 // 7. a stage's own notes (def.notes): a note over its first hairpin in the co-driver's words read in its place (a
 // digit as a grade); one with a word he does not have or that is no note's start: not read, the hairpin stays
