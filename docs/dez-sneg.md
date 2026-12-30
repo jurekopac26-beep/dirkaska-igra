@@ -35,7 +35,7 @@ Načrt teme: fizika za vse proge, svoja seja (biketraveler, Fable 5.2, ena seja 
 - **Še 9 cest (O-1-33/7; izmerjeno 2. 12. 2026, na svežem `main` preverjeno 22. 12.):** zimske medalje in medalje v snegu (`medals.winter.cs`, `medals.winter.wet.cs`) imajo Izoard, Sa Calobra, Kotor, Santo Antão, Gudauri, Ngorongoro, Medeu, Ella in Tatev (recept kot zgoraj, vse vožnje do cilja). Llogara, Porto Moniz, Seul, Killar in Mã Pí Lèng jih dobijo s PR, ki jim spreminjajo traso ali poletne medalje (#2059, #1254, #2054, #2060, #1681). **Tapini** (cisterna, `vehicle: 'cisterna'`, medalje × 1,02 / 1,15 / 1,40) ni izmerjen: avtopilot s cisterno po istem receptu ne ponovi sedanjih poletnih medalj (31 s proti 72 s zlata), zato ostane brez zimskih.
 - **Napisi:** kartica proge in rezultat »kronometer pozimi« / »v snegu« (`condTxt`), lestvica (zima) / (sneg); prevodi v `js/lang.js`.
 - **Nova proga:** `tools/nova-proga.mjs` izmeri in vpiše tudi zimo (`winter: { cs, wet: { cs } }`). Tema »Sever v snegu« dobi zimske ključe sama, ker so po izbranem letnem času.
-- **Testi:** `tests/balea.test.js` in `katu` (zimska vožnja na avtopilotu proti zlati), `caracoles`, `chapman`, `rastro`, `tianmen` (zimske medalje), `tests/rally.test.js` (Harju), `tests/lestvica.test.js` (ključi).
+- **Testi:** `tests/balea.test.js` in `katu` (zimska vožnja na avtopilotu proti zlati), `caracoles`, `chapman`, `rastro`, `tianmen` (zimske medalje), `tests/rally.test.js`, `tests/lestvica.test.js` (ključi).
 
 ## Meritve (reli avto BURJA R7 na ravnini; delež proti isti podlagi na suhem)
 

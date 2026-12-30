@@ -1,7 +1,6 @@
 // The voices (js/comm.js, no browser: a fake speechSynthesis with the phone's voices, its own clock): every voice of the game speaks
 // English, whatever the page's language and whatever voices the phone has. The commentator an English voice (a man's first), the co-driver
-// and the team's engineer another English one; the police radio (Vršič) the lines' English twins in those voices, never a Slovenian,
-// Croatian, ... voice, even when the phone has one; no English voice: the radio captions only. The engineer's voice (Nastavitve · Glas
+// and the team's engineer another English one. The engineer's voice (Nastavitve · Glas
 // inženirja, Comm.setEngineer): heard with the commentator switched off, still heard when the commentator is switched off while he talks,
 // silent when it is switched off itself and with the sound off; said at once (the commentator's chatter cut off, his next chatter does not
 // cut in), the engines ducked under him (Comm.talking); a line waiting its turn starts later (item.spoken: game.js opens the
@@ -42,20 +41,6 @@ const LINES = Function('return ' + /const LINES = (\{[\s\S]*?\n {2}\});/.exec(SR
   const { Comm } = load(PHONE), v = Comm.voiceInfo();
   check('the voices: the commentator Daniel (en-GB, a man\'s), the co-driver and the engineer Serena; nothing about a Slovenian voice any more (no radio voice of its own)',
     v.name === 'Daniel' && v.lang === 'en-GB' && v.male && v.codrv === 'Serena' && !('radio' in v) && !('radioLang' in v), JSON.stringify(v));
-}
-
-// 2. the police radio: the English twin in an English voice, never the Slovenian or Croatian one the phone has; the dispatcher and the
-//    driver in the co-driver's voice; no English voice: captions only (null)
-{
-  const { Comm, said, end } = load(PHONE), out = [];
-  for (const who of ['okc', 'u', 'heli', 'bov', 'cop', 'drv']) { const it = Comm.radio('Kranyska Gora 2, the suspect is on the Vrshich road.', { who, u: 2 }); const u = said[said.length - 1]; out.push({ who, it: !!it, text: u.text, v: vname(u), lang: u.lang }); end(); }
-  check('the police radio speaks English: the line as given (its English twin), in an English voice for every speaker (Daniel; the dispatcher and the driver Serena), never sl-SI or hr-HR',
-    out.length === 6 && out.every(o => o.it && o.text === 'Kranyska Gora 2, the suspect is on the Vrshich road.' && /^en-/.test(o.lang) && !SLAV.test(o.lang)) &&
-    out.filter(o => o.who === 'okc' || o.who === 'drv').every(o => o.v === 'Serena') && out.filter(o => o.who !== 'okc' && o.who !== 'drv').every(o => o.v === 'Daniel'), JSON.stringify(out));
-  const rv = Comm.radioVoice();
-  check('the police radio\'s voice (tests: game.radio.voice): the English one, a second for the dispatcher', !!rv && rv.name === 'Daniel' && rv.lang === 'en-GB' && rv.two, JSON.stringify(rv));
-  const S = load([V('Lado', 'sl-SI'), V('Matej', 'hr-HR')]), it = S.Comm.radio('Unit two, copy.', { who: 'u', u: 2 });
-  check('a phone with only Slovenian and Croatian voices: the police radio does not speak (captions only), no Slavic voice reads English', it === null && !S.said.length, JSON.stringify(S.said.map(u => u.text)));
 }
 
 // 3. the engineer: on by default, apart from the commentator (switched off: he still talks); English, the co-driver's voice; the engines

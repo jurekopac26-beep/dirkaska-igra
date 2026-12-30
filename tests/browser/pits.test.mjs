@@ -34,7 +34,7 @@ try {
   const blocked = () => { localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1, x: 1 })); localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, ach: { cleanLap: 1 } })); const get = Storage.prototype.getItem; window.__lsGet = (k) => get.call(localStorage, k);
     Storage.prototype.getItem = function (k) { if (k === 'tdgp-tips') throw new DOMException('The operation is insecure.', 'SecurityError'); return get.call(this, k); }; };
   // (the short race, 3 of Pembrey's 6 laps: the player, 20-30 s in its box, comes in last, so the whole field finishes before the results, 4.2 s after it)
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=pembrey&t=1&seme=' + SEME, { length: 'short', quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=pembrey&t=1&seme=' + SEME, { laps: 0, quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the race 1 s after the start, paused there)
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   // the big messages (#h-msg) and the toasts, each in its own log (two observers deliver their records in observer order, not in time order)
@@ -221,7 +221,7 @@ try {
           !!k && Object.keys(k).sort().join() === 'box,in,out', JSON.stringify({ ts: en.ts, log: L, key: en.key })); }
     T.check('no page errors (' + NM + ')', !errors.length, errors.slice(0, 5).join(' | '));
   };
-  await page.evaluate(() => { window.__game.S.length = 'normal'; });   // (Bathurst's own 2 laps)
+  await page.evaluate(() => { window.__game.S.laps = 2; });   // (Bathurst's own 2 laps)
   await leftLane('bathurst', 'Bathurst', true);
 } finally {
   await browser.close(); await srv.close();

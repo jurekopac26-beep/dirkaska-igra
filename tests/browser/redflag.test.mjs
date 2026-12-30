@@ -16,7 +16,7 @@ const T = checker('the red flag (bathurst)');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'bathurst', weather: 'dry', length: 'long', radio: 1 }, { width: 640, height: 360 }, { seed: 7 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'bathurst', weather: 'dry', laps: 4, radio: 1 }, { width: 640, height: 360 }, { seed: 7 });
   await startTrack(page, 'bathurst');
   // the race's state and the HUD's
   const st = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, F = r.fl, R = F && F.red, el = (id) => document.getElementById(id), H = el('h-pit'), C = Render.crew;

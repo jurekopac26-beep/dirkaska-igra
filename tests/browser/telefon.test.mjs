@@ -1,9 +1,9 @@
 // Telefon (O-2-14, točka 7): the game as the Google Play version runs it, on a phone's profile, so that the phone build cannot fall apart
 // unnoticed: a phone held upright (390 x 844, device pixel ratio 3, a touch screen, isMobile), the processor slowed four times (CDP
 // Emulation.setCPUThrottlingRate 4), the game's own resolution adapting as on a phone (no tdgp-noadapt). Per track (the plain test circuit of
-// tests/lib/proga.js and Toskana, a test track behind NEUPORABNO):
-//   1. the new menu loads and works by touch: no sideways scroll, the title's buttons on the screen; NEUPORABNO (an ordinary track: Single race · the
-//      quick list) · the track · Race! tapped
+// tests/lib/proga.js and Toskana, not in the menu: opened by its link, ?track=):
+//   1. the new menu loads and works by touch: no sideways scroll, the title's buttons on the screen; Single race · the quick
+//      list · the track · Race! tapped (Toskana: the race opened by its link)
 //   2. the race starts on that track and the player drives (after the flying start)
 //   3. touch steering moves the car: left and right held (with the gas, two fingers) turn it each way (its heading)
 //   4. 20 s of driving (the wall clock's) with the gas held and the steering tapped: the race goes on, the car moves, no page errors
@@ -69,11 +69,11 @@ for (const id of TRACKS) {
   });
   T.check(`${id}: the menu loaded, no sideways scroll, every button within the screen's width`, M.n > 0 && M.sw <= M.cw + 1 && !M.out.length, JSON.stringify(M));
   let menuOk = true; const why = [];
-  // (Toskana is a test track: a player reaches it behind NEUPORABNO, the title's button: its sheet, the track's card, Race!; an ordinary
-  // track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first. Race! goes straight to the race. The track loads slowly on the slowed processor)
-  const NU = await page.evaluate((id) => !!window.MENU.stanje(Core.TRACKS.find(d => d.id === id)), id), SH = NU ? '.izb-sheet.nu' : '.izb-sheet';
-  const land = progaIme('en', id).split(', ').pop(), n = NU ? 0 : await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
-  const pot = [...(NU ? ['[data-act="nu"]'] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`]), ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
+  // (Toskana is a test track, not in the menu: its race is opened by its link, ?proga=<id>; an ordinary track by Single race and the quick list behind the flag: its country, a country of several tracks lists them first. Race! goes straight to the race. The track loads slowly on the slowed processor)
+  const LINK = await page.evaluate((id) => !!window.MENU.stanje(Core.TRACKS.find(d => d.id === id)), id), SH = '.izb-sheet';
+  const land = progaIme('en', id).split(', ').pop(), n = await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
+  const pot = LINK ? [] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`, ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
+  if (LINK) await page.goto(srv.base + '/index.html?proga=' + id).catch((e) => { menuOk = false; why.push(e.message.split('\n')[0]); });
   for (const sel of pot) {
     try {
       await page.waitForSelector(sel, { timeout: 60000 });
@@ -83,7 +83,7 @@ for (const id of TRACKS) {
       await page.tap(sel, { timeout: 60000 }); await page.waitForTimeout(600);
     } catch (e) { menuOk = false; why.push(sel + ': ' + e.message.split('\n')[0]); break; }
   }
-  T.check(`${id}: ${NU ? 'NEUPORABNO' : 'Single race · the quick list · the country'} · the track's card · Race! tapped, each on the screen`, menuOk, why.join(' | '));
+  T.check(LINK ? `${id}: not in the menu, opened by its link` : `${id}: Single race · the quick list · the country · the track's card · Race! tapped, each on the screen`, menuOk, why.join(' | '));
 
   // 2. the race on this track, in the player's hands
   const raced = menuOk && await page.waitForFunction((id) => { const g = window.__game, t = document.getElementById('touch'); return g.race && g.race.track.def.id === id && g.screen === 'none' && g.phase === 'racing' && !t.classList.contains('ap') && !t.classList.contains('off'); }, id, { timeout: 300000, polling: 500 }).then(() => true, () => false);

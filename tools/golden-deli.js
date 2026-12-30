@@ -18,7 +18,7 @@ const VRSTE = ['sim', 'races', 'world'];   // (kot tests/lib/golden.js)
 const CASI = require('./golden-casi.json');   // s na progo (sim + races + world + perf) in na posebne vnose perf, stroj srednje hitrosti (TEST_SLOW=2)
 const NEZNAN = (() => { const v = Object.entries(CASI).filter(([k]) => !posebni(k)).map(([, s]) => s).sort((a, b) => a - b); return v[v.length >> 1]; })();   // (nova proga: mediana)
 
-function posebni(k) { return /^gneca-/.test(k) || ['spa101', 'jezero', 'newmap', 'trki'].includes(k); }   // (vnosi perf, ki niso prave proge, in čas za trki.json)
+function posebni(k) { return /^gneca-/.test(k) || ['spa101', 'jezero', 'trki'].includes(k); }   // (vnosi perf, ki niso prave proge, in čas za trki.json)
 const perfProge = (id) => [id, 'gneca-' + id, ...(id === 'spa' ? ['spa101'] : [])];   // (gneca-<id> izmeri test samo, kjer velika polja so)
 const cas = (id) => perfProge(id).reduce((s, k) => s + (CASI[k] || (k === id ? NEZNAN : 0)), 0);
 
@@ -32,7 +32,7 @@ function razdeli(proge, izbrane = [], naSpisku = []) {
   const najkrajsi = () => deli.reduce((a, b) => (b.s < a.s ? b : a));
   const dodaj = (s, id, perf) => { const d = najkrajsi(); d.s += s; if (id) d.proge.push(id); d.perf.push(...perf); };
   for (const id of [...moje].sort((a, b) => cas(b) - cas(a) || (a < b ? -1 : 1))) dodaj(cas(id), id, perfProge(id));   // (najdaljše najprej, vsaka v najkrajši del)
-  if (vse) dodaj(CASI.jezero + CASI.newmap, null, ['jezero', 'newmap']);
+  if (vse) dodaj(CASI.jezero, null, ['jezero']);
   if (trki) { const d = najkrajsi(); d.s += CASI.trki; d.trki = true; }   // (natanko en del)
   return { vse, nekdanje: naSpisku.filter(id => !proge.includes(id)), deli: deli.map((d, i) => ({ st: i + 1, od: n, min: Math.round(d.s / 60), proge: d.proge.join(), perf: d.perf.join(), trki: d.trki })) };
 }
@@ -107,7 +107,7 @@ function zdruzi(dir, nacrt, mapa, odmrzni = '', razlog = '') {
     for (const f of ['testne-proge.json', ...(d.trki ? [] : ['trki.json'])]) if (!enako(beri(path.join(dir, f)), beri(path.join(g, f)))) napake.push(`del ${d.st}: spremenjena datoteka ${f}`);
   }
   if (nacrt.vse) {   // polna osvežitev: proge, ki jih v igri ni več, gredo ven (zabeležene izjeme »izjema-…« ostanejo)
-    const nekdanjiPerf = new Set(nacrt.nekdanje.flatMap(perfProge));   // (drug neznan vnos je nov poseben vnos testa, ki ga razdeli ne pozna: ne izbriši ga)
+    const nekdanjiPerf = new Set([...nacrt.nekdanje.flatMap(perfProge), 'newmap']);   // (newmap: NEW VERSION · TEST 1, izbrisana 30. 12. 2026; prva polna osvežitev odstrani njen vnos; drug neznan vnos je nov poseben vnos testa, ki ga razdeli ne pozna: ne izbriši ga)
     for (const k of Object.keys(perf)) if (!lastnik[k] && !k.startsWith('izjema-')) {
       if (nekdanjiPerf.has(k)) { opozorila.push(`perf ${k}: ni več v igri, odstranjen`); delete perf[k]; } else napake.push(`perf ${k}: ni v nobenem delu in ni nekdanja proga (nov poseben vnos dodaj v razdeli in tools/golden-casi.json, odvečnega izbriši iz perf.json)`);
     }

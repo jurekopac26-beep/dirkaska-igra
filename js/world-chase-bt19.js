@@ -33,28 +33,5 @@
         else if (R() < 0.5) spruce(S, g, x, y, z, 0.7 + h * 0.8, 0.3 + h * 0.2, R); } },
     col: { snow: [0.9, 0.92, 0.95], blue: [0.76, 0.81, 0.9], shade: [0.78, 0.82, 0.9], spruce: [0.2, 0.3, 0.2], straw: [0.62, 0.55, 0.38], stalk: [0.5, 0.44, 0.32] } };
 
-  /* Harju: docs/proge/harju.md: the old Scots pines on the gravel ridge in town, the park and the lawns. At the barrier's foot the
-     verge grass (late July: green with dry straw tips) in tufts; under the pines the wavy hair-grass in fine tufts, the lingonberry and
-     the bilberry in low cushions, the brown needle litter between; on the open lawns and the park a tuft here and there. Nothing on
-     the paved ground, the buildings, the pitch, the running track, the car parks or the squares (class 3), nor on the steep banks. */
-  LOOK.harju = { seed: 19201, st: ['trava', 'masni', 'brusnice', 'iglice'],
-    edge: { ok: (c, sl) => (c === 0 || c === 1 || c === 2) && sl < 0.9 ? 0.85 : 0, n: [3, 5],
-      put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y - 0.03, z, 0.26 + h * 0.2, 0.4 + h * 0.36, vary(mix3(S.c.gr, S.c.straw, R() * 0.6), R, 0.03), R, 5); S.st.trava++; } },
-    mid: { ok: (c, sl, x, z, w) => (c === 3 || sl > 0.9) ? 0 : c === 1 ? 0.9 : c === 2 ? 0.55 : 0.3, n: [3, 5], litter: 0.45, lit: 'ndl', lr: [0.9, 1.7], ln: 'iglice', litW: true, wood: true,
-      put: (S, x, y, z, h, R, w) => { const r = R();
-        if (w > 0.3 && r < 0.5) { cushion(S.g(x, z), x, y - 0.04, z, 0.5 + h * 0.45, 0.2 + h * 0.16, vary(r < 0.25 ? S.c.ling : S.c.bil, R, 0.025), R); S.st.brusnice++; }
-        else if (w > 0.3) { tuft(S.g(x, z), x, y - 0.03, z, 0.2 + h * 0.14, 0.26 + h * 0.2, vary(S.c.hair, R, 0.03), R, 5); S.st.masni++; }
-        else { tuft(S.g(x, z), x, y - 0.03, z, 0.24 + h * 0.18, 0.3 + h * 0.28, vary(mix3(S.c.gr, S.c.straw, R() * 0.5), R, 0.03), R, 5); S.st.trava++; } } },
-    far: { ok: (c, sl, x, z, w) => (c === 1 || c === 2) && sl < 0.8 ? 0.45 : 0, n: [1, 3],
-      put: (S, x, y, z, h, R) => { cushion(S.g(x, z), x, y - 0.04, z, 0.5 + h * 0.4, 0.2 + h * 0.15, vary(R() < 0.6 ? S.c.bil : S.c.ling, R, 0.025), R); S.st.brusnice++; } },
-    col: { gr: [0.34, 0.42, 0.17], straw: [0.62, 0.58, 0.36], hair: [0.48, 0.5, 0.26], bil: [0.18, 0.32, 0.12], ling: [0.15, 0.26, 0.11], ndl: [0.42, 0.35, 0.22] } };
 
-  /* Harju's ground types (G.gt, js/world-harju.js) as the bands' classes: 9 the woods and the pine canopy over a lawn, the park or a yard
-     → 1; 13 the wetland → 2; 0 lawn, 10 park, 12 the ski slope (summer grass) → 0; the paved, the buildings and the rest → 3 */
-  World.ext.goreRob.hjLC = (gt, gIdx, can, paved) => (x, z) => {
-    const k = gIdx(x, z); if (k < 0 || paved(x, z)) return 3;
-    const t = gt[k]; if (t === 9) return 1; if (t === 13) return 2;
-    if (t === 0 || t === 10 || t === 255) return can(x, z) >= 1 ? 1 : t === 255 ? 3 : 0;
-    return t === 12 ? 0 : 3;
-  };
 })();

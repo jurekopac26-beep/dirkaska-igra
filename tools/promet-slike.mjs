@@ -1,4 +1,4 @@
-// The traffic's vehicles for a look (»zdaj in potem«, CLAUDE.md, Grafika): the endless drive on Bathurst, paused, the game's chase camera
+// The traffic's vehicles for a look (»zdaj in potem«, CLAUDE.md, Grafika): the duel in the traffic in Zürich, paused, the game's chase camera
 // (zoom 1.2); for each vehicle (the city car, the saloon, the SUV, the van, the coach, the truck) three of it round the player's car, the
 // rest of the traffic hidden: one straight ahead seen from behind, one on the right facing the camera, one across the road further on
 // (its side). The game's own still (Render.snapshot, no HUD), cut to the vehicles. One picture per vehicle: <out>/<vehicle>-<tag>.webp (1600 x 900).
@@ -18,7 +18,7 @@ const ids = args.length ? args : Object.keys(VEH);
 fs.mkdirSync(OUT, { recursive: true });
 const srv = await serve(), browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&nacin=neskoncno', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, difficulty: 1, weather: 'dry' }, { width: 800, height: 450 },
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=zurich&nacin=promet', { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2, difficulty: 1, weather: 'dry' }, { width: 800, height: 450 },
     { menu: true, seed: 11, context: { deviceScaleFactor: 2 } });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
   await page.addStyleTag({ content: '#hud, #touch, .touch, #h-msg { display: none !important; }' });
@@ -31,7 +31,7 @@ try {
       let col = (ci + 0.5) / n;
       if (kind === 0) for (let u = 0.0005; u < 1; u += 0.001) if (Math.floor(u * 7.3) % 3 === shape && Math.min(n - 1, Math.floor(((u * 13.7) % 1) * n)) === ci) { col = u; break; }
       for (const v of tf.veh) v.off = true;
-      const three = tf.veh.slice(0, 3), ps = tf._cs(P);
+      const three = tf.veh.slice(0, 3), ps = P.q.s;
       const ch = Math.cos(P.h), sh = Math.sin(P.h), put = (v, fwd, right, turn) => {
         v.kind = kind; v.p = p; v.col = col; v.st = 0; v.off = false; v.brake = false; v.ind = 0; v.yl = 0; v.len = L; v.wid = W;
         v.s = ps + fwd; v.d = 0; tf._pose(v, 0); v.hid = 0;

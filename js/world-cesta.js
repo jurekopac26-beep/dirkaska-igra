@@ -134,11 +134,9 @@
     canaries:  P(CESTA, { prah: [0.56, 0.44, 0.34], kPrah: 0.55, kOdsek: 0.07, odsek: [50, 240], barva: 0.6, kRobV: 0.75 }),   // (the island's red earth washed onto the road by the rains, many patches, the edges broken)
     balea:     P(CESTA, { prah: [0.58, 0.57, 0.52], kPrah: 0.6, sPrah: 1.05, kOdsek: 0.08, odsek: [60, 280], barva: 0.7, kRobV: 0.85 }),   // (grit after every winter, the frost's patches)
     savusavu:  P(CESTA, { prah: [0.56, 0.48, 0.38], kPrah: 0.45, sPrah: 0.95, kOdsek: 0.07, odsek: [50, 240], barva: 0.68, kRobV: 0.75 }),   // (the island's red-brown volcanic soil washed onto the edges by the rains; patched tarmac)
-    haivan:    P(CESTA, { prah: [0.6, 0.5, 0.4], kPrah: 0.5, sPrah: 1.0, kOdsek: 0.06, odsek: [60, 280], barva: 0.72, kRobV: 0.8 }),   // (red-brown laterite dust from the cuttings, the tarmac patched)
     kanaba:    P(CESTA, { prah: [0.6, 0.42, 0.32], kPrah: 0.8, sPrah: 1.1, kOdsek: 0.07, odsek: [60, 300], barva: 0.65, kRobV: 0.85 }),   // (the red soil of the terraces washed onto the road, the lorries' patches)
     sogeri:    P(CESTA, { prah: [0.6, 0.48, 0.36], kPrah: 0.7, sPrah: 1.05, kOdsek: 0.08, odsek: [60, 280], barva: 0.68, kRobV: 0.9 }),   // (red earth and grit off the gorge's walls, the patched tarmac and broken edges)
     koror:     P(CESTA, { prah: [0.56, 0.54, 0.48], kPrah: 0.45, sPrah: 1.0, kOdsek: 0.1, odsek: [50, 240], barva: 0.75, kRobV: 0.8 }),   // (the sun and the salt on the causeways: patched, faded asphalt)
-    irishtown: P(CESTA, { prah: [0.56, 0.46, 0.36], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (red-brown earth washed off the cuttings by the rains, the patched tarmac and broken edges of the mountain road)
     vaoala:    P(CESTA, { prah: [0.54, 0.44, 0.34], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (the ridge's rains wash the red-brown soil onto the edges; the steep tarmac patched)
     caracoles: P(CESTA, { prah: [0.67, 0.60, 0.49], kPrah: 0.62, sPrah: 1.1, kRobV: 0.8 }),   // (the dry Andes: dust everywhere; the lorries' road over the pass, its edges broken)
     mapileng:  P(CESTA, { samo: 1, prah: [0.58, 0.55, 0.48], kPrah: 0.45, kProge: 0.04, kMadez: 0.1, kOdsek: 0.04, kLise: 0.04, kOlje: 0.06, kKol: 0.1, rob: 0.2, robV: 0, kRobV: 0 }),   // (OSM: smoothness good: an even mountain road, few stains and patches; STANJE 0.7)
@@ -158,7 +156,7 @@
      circuit. By it: how many cracks are open, how much is patched, how deep the wheels' tracks and the dust are, how far the edge is broken */
   const STANJE = { aguascalientes: 0.3, batangas: 0.8, bathurst: 0.6, bikernieki: 0.6, buriram: 0.2, envalira: 0, hakone: 0.6, hiva: 0.8, kagerod: 0.35, kildare: 0.9, livorno: 0.5, lombok: 0.8, lusail: 0.15, montreal: 0.7,
     nring: 0.8, pembrey: 0.5, quezaltepeque: 1, rbring: 0.25, riohondo: 0.35, sakhir: 0.2, sepang: 0.3, silkeborg: 0.35, sosnova: 0.65, spa: 0.45, tuzla: 0.9, zandvoort: 0.3,
-    balea: 1.05, canaries: 1, caracoles: 0.9, chamarel: 1.15, chapman: 0.6, cusco: 1, eljem: 0.85, ella: 1, ghoufi: 0.85, giza: 0.6, gudauri: 1.1, isalo: 0.85, isuna: 0.9, izoard: 0.95, kanaba: 0.8, koror: 1.1, kotor: 1, krasnahorka: 0.9,
+    balea: 1.05, canaries: 1, caracoles: 0.9, chamarel: 1.15, chapman: 0.6, cusco: 1, eljem: 0.85, ella: 1, ghoufi: 0.85, gudauri: 1.1, isalo: 0.85, isuna: 0.9, izoard: 0.95, kanaba: 0.8, koror: 1.1, kotor: 1, krasnahorka: 0.9,
     llogara: 1.05, luanda: 1.1, mapileng: 0.7, medeu: 0.9, mombasa: 1, pikes: 0.6, portobelo: 1, portomoniz: 0.8, rastro: 0, sacalobra: 0.8, santoantao: 0.85, savusavu: 1.15, seoul: 0.5, sipka: 0.95, tapini: 1.05, tatev: 1.1, tianmen: 0.3, trebevic: 1.2, ujarras: 1, vaoala: 1.2 };
   const stanje = (def, open) => (def.id in STANJE ? STANJE[def.id] : def.roadWear != null ? clamp(def.roadWear, 0, 1.2) : open ? 0.8 : 0.35);
   const poStanju = (c, st) => P(c, c.vrsta === 'dirka' ? { kRaz: st, barva: c.barva * (0.9 + 0.4 * st), kPrah: c.kPrah * (0.9 + 0.3 * st), kLise: c.kLise * (1 + 0.5 * st), kOdsek: c.kOdsek * (1 + 0.6 * st) }
@@ -550,7 +548,7 @@ if ( uCeV.x > 0.01 ) {
      tracks and the relief's hollows (ceVoda: js/render-cesta.js draws it, muddy), less of it on a grade. Off under winter's snow, by
      js/render-cesta.js's own switch (K.prod.uT.w). How bad a road is (PROD): »domneva«, by the kind of road in
      docs/cesta-razpoke-barva.md; the wheel track (2 x 0.78 m) is a car's ---- */
-  const PROD = { killar: [1.2], tapini: [1.1], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], harju: [0.6], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too)
+  const PROD = { killar: [1.2], tapini: [1.1], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too)
   const PR_L = 12.8, PR_W = 6.4; let PRT = null;
   function prodTex() {
     if (PRT) return mip(PRT);

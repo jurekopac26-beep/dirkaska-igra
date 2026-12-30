@@ -43,7 +43,7 @@ try {
   T.check('cost: the frame at the start under ~900 thousand vertices', r.start.verts > 0 && r.start.verts <= 900e3, `${Math.round(r.start.verts / 1000)} thousand vertices`);
   T.check('cost: the frame by the finish under ~300 draw calls', r.finish.calls > 0 && r.finish.calls <= 300, `${r.finish.calls} calls, ${r.finish.tris} triangles`);
   T.check('cost: the frame by the finish under ~900 thousand vertices', r.finish.verts > 0 && r.finish.verts <= 900e3, `${Math.round(r.finish.verts / 1000)} thousand vertices`);
-  T.check('modes: the four ways to drive it on one card', (r.modes || []).join(',') === 'race,tt,traffic,police', (r.modes || []).join(','));
+  T.check('modes: the four ways to drive it on one card', (r.modes || []).join(',') === 'race,tt,traffic', (r.modes || []).join(','));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

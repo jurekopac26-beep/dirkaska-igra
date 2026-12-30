@@ -3,7 +3,7 @@
 // the lights gives the quickest start. The player's throttle held through the lights going out is a poor start (on the gas too early);
 // let go after the lights and pressed again, the new press counts. The AI: each car's reaction from the race's seed (0.15-0.45 s, the
 // quicker drivers quicker on the whole), the same every time with the same seed; its car waits on the grid until then. On in a race from
-// the grid; off in a time trial, on a flying lap, in the run from the police and in the title demo (the game also turns it off in the
+// the grid; off in a time trial, on a flying lap and in the title demo (the game also turns it off in the
 // new map's free drive and in the school's lessons other than the start). The flying start of a race up an open road (opts.flying, s): no
 // reaction, the cars already rolling in one line up the road (below), the player's car over the start line as the countdown ends.
 //   node tests/start.test.js
@@ -101,7 +101,7 @@ function aiRace(seed, sec) {
 }
 
 // 4. where it is on and off: a race from the grid (also an online race: the player's own car on its phone, the friends' cars none); off in a
-// time trial, a flying lap (qualifying, a challenge's lap), the run from the police, the title demo and when the game turns it off
+// time trial, a flying lap (qualifying, a challenge's lap), the title demo and when the game turns it off
 {
   const has = (r) => r.cars.some(c => c.lch) || !!r.lch;
   const race = new C.Race(track(PROGA), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3 });
@@ -110,9 +110,8 @@ function aiRace(seed, sec) {
   const quali = new C.Race(track(PROGA), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, qualiBack: 120 });
   const demo = new C.Race(track(PROGA), { numAI: 5, noPlayer: true, laps: 9, phys: 'cs', seed: 3 });
   const off = new C.Race(track(PROGA), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3, launch: false });
-  const vrsic = C.TRACKS.find(d => d.id === 'vrsic'), pol = vrsic ? new C.Race(track('vrsic'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, police: true }) : null;
   check('on in a race from the grid (every car), online (the player\'s car only: the friend\'s sets off on its own phone)', has(race) && race.cars.every(c => c.lch) && has(online) && online.player.lch && !online.remotes[0].lch, '');
-  check('off in a time trial, on a flying lap, in the title demo, in the run from the police and when turned off (no car with it)', !has(tt) && !has(quali) && !has(demo) && !has(off) && !(pol && has(pol)), '');
+  check('off in a time trial, on a flying lap, in the title demo and when turned off (no car with it)', !has(tt) && !has(quali) && !has(demo) && !has(off), '');
 }
 
 // the flying start (opts.flying: the game's race up an open road, the countdown's seconds): the race already under way, the cars in one line

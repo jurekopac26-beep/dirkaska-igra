@@ -1,5 +1,5 @@
 // Portobelo: an open road on the Caribbean coast of Panama (def.open, the four ways to drive it on one card as Chapman's Peak: the race,
-// the time trial, the duel in the traffic and the run from the police), along the bay of Portobelo, past the old coral-stone fort by the
+// the time trial, the race and the duel in the traffic), along the bay of Portobelo, past the old coral-stone fort by the
 // water and through the old town: 3.7-4.1 km in the real scale (OSM, Copernicus DEM), the fort by the road at 25-75 % of the race
 // (docs/proge/portobelo.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
@@ -20,7 +20,7 @@ const lang = require('./lib/lang-vir.js')();
 // 1. the track
 check('track: »Portobelo, Panama« (English »Portobelo, Panama«), its own world (theme portobelo), an open road with four ways to drive it, 4 checkpoints',
   def.name === 'Portobelo, Panama' && def.en && def.en.name === 'Portobelo, Panama' && def.theme === 'portobelo' && def.open && !def.leftHand &&
-  (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
+  (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
 check('track: 3.7-4.1 km of race in the real scale, by the sea and on into the valley (the heights from ~0 to ~18 m)', T.raceLen > 3700 && T.raceLen < 4100 && Math.max(...T.hy) < 20 && Math.min(...T.hy) > -3,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
@@ -38,10 +38,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);
-  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({})), pol = new C.Race(T, opts({ numAI: 0, playerGrid: 1, police: true, damage: 2 }));
-  tt.start(); race.start(); pol.start();
-  check('mode: the time trial (the player alone on the line), the race (13 cars on the grid), the run from the police (the police and the traffic on the road)',
-    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13 && !!pol.pol && !!pol.tf);
+  const tt = new C.Race(T, opts({ tt: true })), race = new C.Race(T, opts({}));
+  tt.start(); race.start();
+  check('mode: the time trial (the player alone on the line) and the race (13 cars on the grid)',
+    tt.timeTrial && tt.cars.length === 1 && Math.abs(tt.player.dist) < 0.5 && !race.timeTrial && race.cars.length === 13);
   Math.random = orig;
 }
 
