@@ -572,23 +572,29 @@
     });
   }
   // the kerbs' ends (round 7, by eye): the kerb runs down to the verge and narrows towards the track, not cut square; since round 11 over
-  // LU_KEND samples of 2 m and painted to its tip in the kerb's own stripes (it was a bare block of concrete 2 m long)
+  // LU_KEND samples of 2 m and painted to its tip (it was a bare block of concrete 2 m long)
   const LU_KEND = 3;
-  function luKerbEnds({ scen, out }) {
-    const T = API.T, N = T.N, w = T.w, C = [0.62, 0.6, 0.55], MAR = [0.155, 0.024, 0.052], D = [0.5, 0.485, 0.44], kerb = [0, 1].map(h => {
+  function luKerbEnds({ root }) {
+    const T = API.T, N = T.N, w = T.w, kerb = [0, 1].map(h => {
       if (T.kerbLR || T.curbS) return (T.kerbLR || T.curbS)[h];
       const a = new Uint8Array(N); for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; if ((h ? 1 : -1) * k > 0 || Math.abs(k) > 1 / 70) a[i] = 1; } return a; });
+    // (on the kerbs' own meshes, their picture run on: the same paint in either quality and in the rain, no draw call more)
+    const M = []; root.traverse((o) => { const t = o.isMesh && o.material.map; if (t && t.userData && t.userData.luCurb && o.geometry.index) M.push({ g: o.geometry, P: [], C: [], U: [], I: [] }); });
+    const near = (x, z) => { let b = null, bd = 1e9; for (const m of M) { const p = m.g.attributes.position; for (let k = 0; k < p.count; k += 4) { const d = (p.getX(k) - x) ** 2 + (p.getZ(k) - z) ** 2; if (d < bd) { bd = d; b = m; } } } return b; };
     let n = 0;
     for (const side of [-1, 1]) { const K = kerb[side > 0 ? 1 : 0], at = (i, o, y) => { const b = T.bank ? API.nrBankY(i, side * o) : 0; return [T.px[i] + T.nx[i] * side * o, T.hy[i] + y + b, T.pz[i] + T.nz[i] * side * o]; };
       const vy = (j, o) => { const V = API.rbVerge(j, side); let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return Math.max(0.03, a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.012); };
       for (let i = 0; i < N; i++) for (const d of [-1, 1]) { if (!K[i] || K[(i + d + N) % N]) continue;
         let m = 1; while (m < LU_KEND && !K[(i + d * (m + 1) + 2 * N) % N]) m++;   // (samples it runs over: none into the next kerb)
-        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], e = (i + d * m + 2 * N) % N, B = [w, w + 0.06, w + 0.3, w + 0.36].map(o => [o, vy(e, o)]), g = scen.get(T.px[i], T.pz[i]);
+        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], e = (i + d * m + 2 * N) % N, B = [w, w + 0.06, w + 0.3, w + 0.36].map(o => [o, vy(e, o)]), g = near(...at(i, w + 0.7, 0).filter((v, k) => k !== 1)); if (!g) continue;
         const at4 = (t, c) => { const f = t * m, k = Math.min(m - 1, Math.floor(f)), i0 = (i + d * k + 2 * N) % N, i1 = (i0 + d + N) % N, o = lerp(A[c][0], B[c][0], t), y = lerp(A[c][1], B[c][1], t), P = at(i0, o, y), Q = at(i1, o, y); return P.map((v, x) => lerp(v, Q[x], f - k)); };
-        const quad = (t0, t1, c, col) => g.quadUp(at4(t0, c), at4(t0, c + 1), at4(t1, c + 1), at4(t1, c), [col, col, col, col]), sl = m * 4;
-        for (let q = 0; q < m; q++) for (const c of [0, 2]) quad(q / m, (q + 1) / m, c, D);
-        for (let q = 0; q < sl; q++) quad(q / sl, (q + 1) / sl, 1, q % 2 ? MAR : C);
+        const n0 = g.g.attributes.position.count + g.P.length / 3;
+        for (let q = 0; q <= m; q++) for (let c = 0; c < 4; c++) { const e2 = c % 3 ? 1 : 0.8; g.P.push(...at4(q / m, c)); g.C.push(e2, e2, e2); g.U.push([0, 0.1, 0.92, 1][c], (i + d * q) * T.ds / 2); }
+        for (let q = 0; q < m; q++) for (let c = 0; c < 3; c++) { const A0 = n0 + q * 4 + c, B0 = A0 + 1, C0 = A0 + 5, D0 = A0 + 4; if (side * d > 0) g.I.push(A0, B0, C0, A0, C0, D0); else g.I.push(A0, C0, B0, A0, D0, C0); }
         n++; } }
+    for (const { g, P, C, U, I } of M) { if (!P.length) continue;
+      const add = (name, v) => { const a = g.attributes[name], f = new Float32Array(a.array.length + v.length); f.set(a.array); f.set(v, a.array.length); g.setAttribute(name, new THREE.BufferAttribute(f, a.itemSize)); }, up = []; for (let q = 0; q < P.length / 3; q++) up.push(0, 1, 0);
+      add('position', P); add('color', C); add('uv', U); add('normal', up); g.setIndex([...g.index.array, ...I]); g.computeBoundingSphere(); g.computeBoundingBox(); }
     return n;
   }
   // what stands on the flat roofs near the track and breaks up the blank end walls (round 7, by eye; OSM gives outlines alone): a parapet round
