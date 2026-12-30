@@ -29,7 +29,7 @@ try {
   await A.ctx.close();
   const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: DRUGA, name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
   const pb = B.page;
-  await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 30000 });
+  await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 90000 });   // (as the other links opened below: the first frame, up to 20 s on one busy core, falls now into the opening, now into this wait)
   const b1 = await pb.evaluate(() => ({ who: document.getElementById('chal-who').textContent, card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), hash: location.hash, chal: window.__game.chal,
     title: (() => { const b = document.getElementById('btn-chal'); return { off: b.classList.contains('off'), t: b.textContent }; })() }));
   T.check('Bor opens the link: "Ana te izziva: premagaj čas na progi the track.", the time, Leteči krog, Ana\'s car, Dež, Večer, Jesen; on the title "Izziv: Ana · ..."; the address cleaned',
