@@ -87,7 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) on the V8 behind the seats: the filter on its top's left front, the ECU on its right
       // rear, the turbos on its rear; the battery in the front boot by the left wheel's housing; the struts and bars at the wheels
-      filter_zraka: { x: -1.5, y: 0.7, z: -0.1 }, akumulator: { x: 1.922, y: 0.42, z: -0.4 }, turbo: { x: -1.75, y: 0.55, z: 0.36, twin: [-0.06, 0.03] },
+      filter_zraka: { x: -1.5, y: 0.7, z: -0.1 }, akumulator: { x: 1.931, y: 0.42, z: -0.41 }, turbo: { x: -1.75, y: 0.55, z: 0.36, twin: [-0.06, 0.03] },
       cip: { x: -1.6, y: 0.8, z: 0.2 },
       vzmeti: { in: 0.23, top: 0.6 }, amortizerji: { in: 0.23, top: 0.6 }, stabilizatorji: { in: 0.18, floor: [0.2, 0.275] }, dim_gum: {},
     },
@@ -367,8 +367,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) { K.discX(1.962, 0.3, sd * 0.3, 0.115, 6, HO, -1, o);
             K.bar([1.96, 0.24, sd * 0.5], [1.07, 0.22, sd * 0.53], 0.028, HO, ob(3)); }
           K.rect(1.95, 0.42, -0.4, 0.24, 0.18, AL3, od('y'));                                                    // (the battery's tray)
-          K.deli('akumulator', () => { K.box(1.95, 0.42, -0.4, 0.2, 0.16, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
-            if (K.hi) { K.box(1.9, 0.58, -0.4, 0.03, 0.02, 0.03, 0, RD, null, true, o); K.box(2, 0.58, -0.4, 0.03, 0.015, 0.03, 0, AL, null, true, o); } });
+          K.deli('akumulator', () => { K.box(1.931, 0.42, -0.41, 0.2, 0.16, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o);
+            if (K.hi) { K.box(1.881, 0.58, -0.41, 0.03, 0.02, 0.03, 0, RD, null, true, o); K.box(1.981, 0.58, -0.41, 0.03, 0.015, 0.03, 0, AL, null, true, o); } });
           // (Visoki) the coils on the covers and their looms, the oil's cap, the plenum's ribs, the inverter's and the side coolers' fins, the fans' hubs
           if (K.hi) { for (const sd of [-1, 1]) { const yc = Y0 + 0.372 * q, zc = sd * 0.372 * q;
               for (let i = 0; i < 4; i++) K.bar([X0 + 0.07 + i * 0.123, yc - 0.004, zc - sd * 0.004], [X0 + 0.07 + i * 0.123, yc + 0.018, zc + sd * 0.018], 0.024, HO, ob(3, { r2: 0.02 }));

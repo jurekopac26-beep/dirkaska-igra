@@ -17,7 +17,8 @@
   // where on each track: d metres after the start line, side +1 right / -1 left of the driving direction, off metres from the road's centre
   // line, turn degrees towards the cars coming (0: square to the road), W x H metres, y the bottom edge over the ground; none on Detroit and
   // Monterey (the US tracks go to test, the user's decision 5. 11. 2026), nor on Toronto, Trois-Rivières and Bang Saen (street tracks, test tracks since 5. 11. 2026); a new track with pits keeps its place in its own file (zaslon: { d,
-  // side, off[, turn] }, the rest as below; node tools/zaslon-mesto.mjs <id> finds one)
+  // side, off[, turn][, cars] }, the rest as below; cars: the cheap live picture, with at most so many cars, the one it follows and
+  // those nearest to it, and without the world's meshes that have nothing in the lens (thin, below), drawn only while the screen's face is in the view and the frame has room for it (step, BUD); none given: as ever); node tools/zaslon-mesto.mjs <id> finds one)
   const SPOT = {
     bathurst: { d: 192, side: 1, off: 19, turn: 58, W: 10, H: 5, y: 2.4 },   // (at the end of the grandstand, shortened for it: js/tracks/bathurst.js)
     montreal: { d: -182, side: 1, off: 14.2, turn: 50, W: 10, H: 5, y: 2.4 },
@@ -169,7 +170,7 @@
     if (world && world.dyn) world.dyn.zaslon = null;
     const def = track && track.def; if (!def || def.test || !def.pit || !world || !world.root || !world.dyn) return null;
     const own = def.zaslon || SPOT[def.id]; if (!own) return null;
-    const sp = Object.assign({ turn: 50, W: 10, H: 5, y: 2.4 }, own);   // (a track's own place in its file: zaslon: { d, side, off })
+    const sp = Object.assign({ turn: 50, W: 10, H: 5, y: 2.4 }, own);   // (a track's own place in its file: zaslon: { d, side, off }; zrak: [ahead, up, aside] m, the live picture from the air instead of the replay's posts)
     const T = track, L = T.len, s = (((T.startS || 0) + sp.d) % L + L) % L, i = T.idx(s), j = T.idx(s + 4);
     let tx = T.px[j] - T.px[i], tz = T.pz[j] - T.pz[i]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
     const nx = T.nx[i] * sp.side, nz = T.nz[i] * sp.side, a = sp.turn * Math.PI / 180;
@@ -208,12 +209,15 @@
     return Z;
   }
 
-  const _m = new THREE.Matrix4(), _fr = new THREE.Frustum();
+  const _m = new THREE.Matrix4(), _fr = new THREE.Frustum(), _v = new THREE.Vector3();
   // X: { race, dt, tier (the graphics detail the world was built at), low (the battery saver), cam (the camera behind the car), tvCams(),
   // tvPost(k) (the replay's TV posts, Render) }
   function step(Z, X) {
     const R = X.race; if (!R) return false;
-    const live = X.tier >= 2 && !X.low;
+    Z.race = R;
+    const cheap = !!Z.info.spot.cars; if (cheap) meter(Z);
+    if (Z.hold > 0) Z.hold -= X.dt;
+    const live = X.tier >= 2 && !X.low && !(Z.hold > 0);
     if (live !== Z.live) { Z.live = live; Z.key = ''; Z.tb = 0; Z.drawn = false; Z.face.material.map = Z.still;   // (live: the still until the first picture, draw)
       if (live && !Z.rt) { Z.rt = new THREE.WebGLRenderTarget(RW, RH, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false, generateMipmaps: true }); Z.rt.texture.anisotropy = 4; } }
     const dt = Math.max(0, X.dt || 0);
@@ -232,31 +236,105 @@
     if (dx * dx + dz * dz > SEE * SEE) return false;
     cam.updateMatrixWorld(); _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_m);
     if (!_fr.intersectsSphere(Z.sphere)) return false;
+    if (Z.info.spot.cars && !inLens(Z.face, Z.faceB || (Z.faceB = faceBox(Z)))) return false;   // (the cheap picture: the face itself, not the sphere round it)
     if (Z.drawn && Z.acc < 1 / FPS) return false;
+    if (cheap && Z.mC + Z.pC > BUD.calls || cheap && Z.mV + Z.pV > BUD.verts) { Z.hold = HOLD; Z.pC = Math.max(PIC0[0], Z.pC * 0.9); Z.pV = Math.max(PIC0[1], Z.pV * 0.9); return false; }   // (no room for it beside this frame: the standings for a while)
     // the TV camera: the replay's post ahead of the car until it is 60 m past it (Render's tvCams; by the straight the director's, prep),
     // zoomed so the car fills a third of the picture's width, panning smoothly after it
     const who = Z.who; if (!who) return false;
-    const T = Z.T, C = X.tvCams(), n = C.length, s = who.q && Number.isFinite(who.q.s) ? who.q.s : 0;
-    const k = postOf(Z, s, n), p = X.tvPost(k, 1); if (!p) return false;   // (a post not yet checked with the world: a ray or two a frame, the last picture meanwhile)
+    const T = Z.T, air = Z.info.spot.zrak, s = who.q && Number.isFinite(who.q.s) ? who.q.s : 0;
+    let k = 0, p = null; if (!air) { const n = X.tvCams().length; k = postOf(Z, s, n); p = X.tvPost(k, 1); if (!p) return false; }   // (a post not yet checked with the world: a ray or two a frame, the last picture meanwhile)
     const ty = (who.y || 0) + 0.7, ea = Z.drawn ? 1 - Math.exp(-Math.min(Z.acc, 0.5) * 9) : 1;
-    if (k !== Z.k) { Z.k = k; Z.ax = who.x; Z.az = who.z; } else { Z.ax += (who.x - Z.ax) * ea; Z.az += (who.z - Z.az) * ea; }
+    const cut = !Z.drawn || Z.k < 0; if (air || k !== Z.k) { Z.k = k; Z.ax = who.x; Z.az = who.z; } else { Z.ax += (who.x - Z.ax) * ea; Z.az += (who.z - Z.az) * ea; }
+    if (air) {   // (from the air, a track's zaslon.zrak: [ahead, up, aside] in m: before the car over the road, looking back down at it, turning smoothly with the road)
+      const i = T.idx(s), j = T.idx(s + 6), dx = T.px[j] - T.px[i], dz = T.pz[j] - T.pz[i], l = Math.hypot(dx, dz) || 1, e = cut || Z.hx == null ? 1 : ea * 0.35;
+      Z.hx = e < 1 ? Z.hx + (dx / l - Z.hx) * e : dx / l; Z.hz = e < 1 ? Z.hz + (dz / l - Z.hz) * e : dz / l; const h = Math.hypot(Z.hx, Z.hz) || 1, ux = Z.hx / h, uz = Z.hz / h;
+      p = { x: Z.ax + ux * air[0] - uz * air[2], y: (who.y || 0) + air[1], z: Z.az + uz * air[0] + ux * air[2] };
+    }
     const d = Math.hypot(p.x - Z.ax, p.y - ty, p.z - Z.az), fov = clamp(2 * Math.atan(3.6 / Math.max(1, d)) * 180 / Math.PI, 3, 50);
     const tc = Z.cam; tc.position.set(p.x, p.y, p.z); tc.lookAt(Z.ax, ty, Z.az); if (Math.abs(tc.fov - fov) > 0.01) { tc.fov = fov; tc.updateProjectionMatrix(); } tc.updateMatrixWorld();
+    Z.far = air ? d * 1.35 : 0;   // (from the air the whole picture is ground: nothing past it is drawn into it, draw)
     Z.dist = d; Z.acc = 0; Z.drawn = true; Z.info.feeds++;
     return true;
   }
 
+  // The cheap picture's budget: a frame (the main picture and this one) stays under BUD, the phone's budget (~300 draws, ~900 thousand
+  // vertices) with a little to spare; in a dense field, where the main picture alone takes it, the screen shows the standings for HOLD
+  // seconds, then tries again. The draws are counted as the renderer reports them (its info), from one step to the next
+  const BUD = { calls: 297, verts: 890000 }, HOLD = 3, PIC0 = [62, 165000], CNT = { c: 0, v: 0, info: null };
+  function meter(Z) {
+    const I = Render.info && Render.info(); if (I && CNT.info !== I) { CNT.info = I; const up = I.update; I.update = function (n, mode, k) { CNT.c++; CNT.v += n * (k || 1); return up.call(this, n, mode, k); }; }
+    if (Z.pC == null) { Z.pC = PIC0[0]; Z.pV = PIC0[1]; }
+    Z.mC = CNT.c; Z.mV = CNT.v; CNT.c = CNT.v = 0;
+  }
   // the live picture into its target (Render's zaslonFeed sets the scene up for it: the fog, the sky, the cars out of the main view): the TV
   // camera's view, then the graphics over it; the shadows as the main view drew them (not again), the screen itself not in its own picture
+  // The cheap picture (a place with cars; Kildare: a short straight, its whole field and most of the circuit in the lens): the cars beyond
+  // that number out of it, and the world's big merged meshes that only their bounding sphere puts into the narrow lens (half of the draws):
+  // boxes prepares, while the world loads, a box round every CL triangles of each still mesh, thin asks them. What it leaves out would not
+  // have drawn a pixel. All back right after the picture (_hid)
+  const _hid = [], CL = 12, PAD = 0.4;   // (PAD, metres: the wind in the shaders)
+  function boxes(Z) {
+    const M = Z.boxes = [], seen = new Map();
+    Z.grp.parent.traverse(m => {
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length || m === Z.face) return;
+      const g = m.geometry, A = g.attributes.position; if (!A || A.isInterleavedBufferAttribute || (A.usage && A.usage !== THREE.StaticDrawUsage)) return;
+      let B = seen.get(g);
+      if (!B) {
+        const p = A.array, ix = g.index && g.index.array, n = ix ? ix.length : p.length / 3, st = CL * 3; B = new Float32Array(Math.ceil(n / st) * 6);
+        for (let i = 0, o = 0; i < n; i += st, o += 6) {
+          let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+          for (let k = i, e = Math.min(n, i + st); k < e; k++) { const j = (ix ? ix[k] : k) * 3, x = p[j], y = p[j + 1], z = p[j + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+          B[o] = (x0 + x1) / 2; B[o + 1] = (y0 + y1) / 2; B[o + 2] = (z0 + z1) / 2; B[o + 3] = (x1 - x0) / 2 + PAD; B[o + 4] = (y1 - y0) / 2 + PAD; B[o + 5] = (z1 - z0) / 2 + PAD;
+        }
+        seen.set(g, B);
+      }
+      M.push({ m, A, ver: A.version, B });
+    });
+  }
+  const _pl = new Float64Array(24);
+  function inLens(m, B) {   // any of the mesh's boxes in the picture (_fr's planes in the mesh's own coordinates)
+    const e = m.matrixWorld.elements;
+    for (let k = 0; k < 6; k++) { const q = _fr.planes[k], n = q.normal, o = k * 4;
+      for (let c = 0; c < 3; c++) _pl[o + c] = n.x * e[c * 4] + n.y * e[c * 4 + 1] + n.z * e[c * 4 + 2];
+      _pl[o + 3] = n.x * e[12] + n.y * e[13] + n.z * e[14] + q.constant; }
+    for (let i = 0; i < B.length; i += 6) {
+      let ok = true;
+      for (let o = 0; o < 24 && ok; o += 4) { const a = _pl[o], b = _pl[o + 1], c = _pl[o + 2]; ok = a * B[i] + b * B[i + 1] + c * B[i + 2] + _pl[o + 3] + Math.abs(a) * B[i + 3] + Math.abs(b) * B[i + 4] + Math.abs(c) * B[i + 5] >= 0; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function faceBox(Z) {
+    const g = Z.face.geometry; if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), h = g.boundingBox.getSize(new THREE.Vector3());
+    return new Float32Array([c.x, c.y, c.z, h.x / 2 + PAD, h.y / 2 + PAD, h.z / 2 + PAD]);
+  }
+  function thin(Z, scene) {
+    const n = Z.info.spot.cars, F = Z.who, hide = (o) => { if (o && o.visible) { o.visible = false; _hid.push(o); } }; if (!n) return;
+    if (F && Z.race && Z.race.cars.length > n) {
+      const d2 = (c) => (c.x - F.x) * (c.x - F.x) + (c.z - F.z) * (c.z - F.z);
+      for (const c of Z.race.cars.filter(c => c !== F).sort((a, b) => d2(a) - d2(b)).slice(n - 1)) { const v = Render.viewOf(c); hide(v && v.grp); }
+    }
+    _m.multiplyMatrices(Z.cam.projectionMatrix, Z.cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_m);
+    for (const q of Z.boxes || []) if (q.m.visible && q.m.geometry.attributes.position === q.A && q.A.version === q.ver && !inLens(q.m, q.B)) hide(q.m);
+    // the sky's domes, while the whole picture looks below the horizon (a post over the road, a car near it)
+    if (Z.cam.position.y - Z.y0 > 2 && Z.cam.getWorldDirection(_v).y < -Math.sin((Z.cam.fov / 2 + 0.6) * Math.PI / 180)) for (const o of scene.children) if (o.isMesh && o.geometry.boundingSphere && o.geometry.boundingSphere.radius > 9000) hide(o);
+  }
   function draw(Z, renderer, scene) {
-    const rt0 = renderer.getRenderTarget(), ac = renderer.autoClear, sh = renderer.shadowMap.autoUpdate, au = scene.autoUpdate, I = renderer.info, ar = I.autoReset, c0 = I.render.calls, t0 = I.render.triangles;
+    const rt0 = renderer.getRenderTarget(), ac = renderer.autoClear, sh = renderer.shadowMap.autoUpdate, au = scene.autoUpdate, I = renderer.info, ar = I.autoReset, c0 = I.render.calls, t0 = I.render.triangles, C = Z.cam, far = C.far;
     renderer.shadowMap.autoUpdate = false; scene.autoUpdate = false; I.autoReset = false; Z.face.visible = false; Z.rt.texture.generateMipmaps = false; Z.ren = renderer;
+    if (Z.far) { C.far = Z.far; C.updateProjectionMatrix(); }
+    const c1 = CNT.c, v1 = CNT.v;
     try {
-      renderer.setRenderTarget(Z.rt); renderer.render(scene, Z.cam);
+      thin(Z, scene);
+      renderer.setRenderTarget(Z.rt); renderer.render(scene, C);
       Z.rt.texture.generateMipmaps = true; renderer.autoClear = false; renderer.render(Z.ovl.scene, Z.ovl.cam);
       Z.face.material.map = Z.rt.texture;
     } finally {
+      if (Z.far) { C.far = far; C.updateProjectionMatrix(); }
+      for (const o of _hid) o.visible = true; _hid.length = 0;
       Z.info.calls = I.render.calls - c0; Z.info.tris = I.render.triangles - t0;   // (what one picture costs: its draws and triangles, the tests)
+      if (Z.info.spot.cars) { Z.pC = CNT.c - c1; Z.pV = CNT.v - v1; CNT.c = c1; CNT.v = v1; }   // (this picture's: not in the next frame's)
       renderer.autoClear = ac; renderer.setRenderTarget(rt0); renderer.shadowMap.autoUpdate = sh; scene.autoUpdate = au; I.autoReset = ar; Z.face.visible = true; Z.rt.texture.generateMipmaps = true;
     }
   }
@@ -268,6 +346,7 @@
   // (no cut and back). Render calls it when it builds the world (VISOKA), not in the race: Z.dir
   const DIR0 = -360, DIR1 = 60, DIR_S = 20;
   function prep(Z, X) {
+    if (Z.info.spot.zrak) return Z.dir = null;   // (from the air: no posts)
     const T = Z.T, L = T.len, C = X.tvCams(), n = C.length, dir = [];
     for (let d = DIR0; d <= DIR1; d += DIR_S) {
       const s = (((Z.s + d) % L) + L) % L, i = T.idx(s), x = T.px[i], y = (T.hasElev && T.hy ? T.hy[i] : 0) + 0.8, z = T.pz[i], k0 = Math.floor(s / 170) % n;
@@ -277,6 +356,7 @@
       dir.push(k);
     }
     for (let j = 1; j < dir.length - 1; j++) if (dir[j - 1] === dir[j + 1] && dir[j] !== dir[j - 1]) dir[j] = dir[j - 1];
+    if (Z.info.spot.cars) boxes(Z);
     Z.dir = dir; return dir;
   }
   function postOf(Z, s, n) {   // the post filming a car at s (step)
@@ -285,5 +365,5 @@
     const k = Math.floor(s / 170) % n; return T.open ? clamp(k, 0, n - 1) : k;
   }
 
-  World.zaslon = { build, step, draw, prep, SPOT, RW, RH, FPS };
+  World.zaslon = { build, step, draw, prep, SPOT, RW, RH, FPS, BUD };
 })();

@@ -79,7 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zamasek: { x: -1.27, y: 0.8, z: 0.866, r: 0.045 },
       celjusti: { r: [0.089, 0.166], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the LEV S's bay (the same transverse four); the struts and bars at the wheels
-      filter_zraka: { x: 1.17, y: 0.6, z: -0.42 }, akumulator: { x: 1.62, y: 0.187, z: 0.44, back: true }, turbo: { x: 1.71, y: 0.45, z: 0.2 }, cip: { x: 1.02, y: 0.66, z: 0.15 },
+      filter_zraka: { x: 1.17, y: 0.6, z: -0.42 }, akumulator: { x: 1.62, y: 0.187, z: 0.42, back: true }, turbo: { x: 1.71, y: 0.45, z: 0.2 }, cip: { x: 1.02, y: 0.66, z: 0.15 },
       vzmeti: { in: 0.13, top: 0.74 }, amortizerji: { in: 0.13, top: 0.76 }, stabilizatorji: { in: 0.13, floor: 0.245 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres: the centre of mass at x 0, the axles at 1.15 / -1.32): the LEV S's loft from the
@@ -425,8 +425,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([1.17, 0.63, -0.36], [1.06, 0.6, hi ? -0.225 : -0.17], 0.036, HOSE, inn(hi ? 4 : 3));                    // the filter's hose
           F([[1.3, 0.3, 0.312], [1.42, 0.3, 0.312], [1.45, 0.54, 0.312], [1.17, 0.47, 0.312], [1.17, 0.4, 0.312]], BL, [0, 0, 1], IN);   // the belt, its pulleys
           for (const [x, y, r] of [[1.36, 0.36, 0.068], [1.41, 0.52, 0.042], [1.205, 0.435, 0.036]]) disc(x, y, 0.316, r, hi ? 8 : 5, AL);
-          K.deli('akumulator', () => { K.box(1.72, 0.187, 0.44, 0.2, 0.17, 0.14, 0, BL, BL2, true, IN);
-            if (hi) for (const dx of [-0.065, 0.065]) K.cyl([1.72 + dx, 0.357, 0.41], [1.72 + dx, 0.375, 0.41], 0.013, dx < 0 ? RD : BL2, inn(3, { capA: null })); });
+          K.deli('akumulator', () => { K.box(1.72, 0.187, 0.42, 0.2, 0.17, 0.14, 0, BL, BL2, true, IN);
+            if (hi) for (const dx of [-0.065, 0.065]) K.cyl([1.72 + dx, 0.357, 0.39], [1.72 + dx, 0.375, 0.39], 0.013, dx < 0 ? RD : BL2, inn(3, { capA: null })); },
+          (n) => { if (!hi) return; const k = 1 - Math.max(0, n - 1) * 0.035, y = 0.197 + 0.17 * k + (n ? 0.01 : 0.008), z = n ? 0.42 + 0.07 * (1 - k) - 0.04 * k : 0.39;   // (its cable: from its own terminal over its rear edge)
+            const x1 = n ? 1.612 + 0.1 * k : 1.655; K.rect((x1 + 1.602) / 2, y, z, x1 - 1.602, 0.016, RD, Object.assign({ dir: 'y' }, IN)); K.bar([1.606, y, z], [1.52, 0.31, 0.3], 0.008, RD, inn(3)); });
           K.deli('filter_zraka', () => K.cyl([1.17, 0.6, -0.42], [1.17, 0.74, -0.42], 0.085, BL2, inn(hi ? 8 : 6, { capA: null, capB: [0.62, 0.63, 0.66] })));
           K.deli('cip', () => { if (hi) K.box(1.03, 0.659, 0.11, 0.11, 0.03, 0.13, 0, [0.66, 0.67, 0.7], null, true, IN); });
           for (const id of ['turbo', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's hidden parts: mounts)
@@ -461,7 +463,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.bar([0.88, 0.68, 0.36], [1.27, 0.58, 0.31], 0.011, HOSE, inn(3));
             K.box(1.6, 0.31, 0.61, 0.11, 0.24, 0.09, 0, TANK, null, true, IN); K.cyl([1.6, 0.55, 0.61], [1.6, 0.575, 0.61], 0.022, [0.12, 0.3, 0.62], inn(5, { capA: null }));   // the washer's
             K.box(1.6, 0.44, -0.615, 0.13, 0.08, 0.08, 0, BL, BL2, true, IN);                                             // the fuse box
-            K.bar([1.655, 0.37, 0.41], [1.52, 0.31, 0.3], 0.008, RD, inn(3));   // the battery's cable
             K.bar([1.3, 0.56, -0.3], [0.77, 0.5, -0.1], 0.007, HOSE, inn(3));   // the gear's cable
             for (const sd of [-1, 1]) K.cyl([1.15, 0.715, sd * 0.6], [1.15, 0.728, sd * 0.6], 0.03, AL, inn(4, { capA: null }));  // the strut nuts
           }
