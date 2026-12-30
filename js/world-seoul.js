@@ -224,11 +224,12 @@
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), gb = bank(x, z), sq = nrLCf(x, z, 3), se = sstep(0.18, 0.82, sq + (m - 0.5) * 0.7 * Math.min(1, 4 * sq * (1 - sq))) * (1 - gb);   // (the paved land: its edge broken by the noise, not the cells' straight lines)
       let r = 0.47 + (m - 0.5) * 0.14, g = 0.485 + (m - 0.5) * 0.1, b = 0.315 + (q - 0.5) * 0.06;
-      r -= 0.1 * gb; g -= 0.045 * gb; const wd = clamp(fo + cov * 0.6, 0, 1), gq = sstep(0.42, 0.8, q);
+      r -= 0.075 * gb; g -= 0.07 * gb; b -= 0.03 * gb; const wd = clamp(fo + cov * 0.6, 0, 1), gq = sstep(0.42, 0.8, q);
       r = lerp(r, lerp(0.35, 0.265, gq) + m * 0.06, wd); g = lerp(g, lerp(0.305, 0.33, gq) + m * 0.055, wd); b = lerp(b, lerp(0.23, 0.18, gq) + m * 0.035, wd);   // (the woods' floor: brown with old leaves, a green patch here and there)
       const zl = wd * (1 - gb) * (1 - 0.7 * sstep(0.1, 0.6, cov)) * sstep(0.2, 0.5, m * 0.6 + q * 0.4) * 0.85; r = lerp(r, 0.29 + q * 0.07, zl); g = lerp(g, 0.355 + m * 0.07, zl); b = lerp(b, 0.175 + q * 0.03, zl);   // (low growth where the light comes through the crowns: the open slopes are green, with bare earth between)
       const sv = wd * sstep(0.35, 0.05, cov) * sstep(0.42, 0.62, m); r += 0.05 * sv; g += 0.055 * sv; b += 0.03 * sv;   // (lighter and drier where no crown stands over it)
-      const zp = wd * (1 - gb) * (1 - sstep(0.15, 0.6, cov)), li = zp * sstep(0.5, 0.66, P.n4(x * 2.3 + 71, z * 2.3 - 37)) * 0.6; r = lerp(r, 0.36, li); g = lerp(g, 0.31, li); b = lerp(b, 0.215, li);   // (drifts of old leaves over the open slopes: not one green sheet)
+      const zp = wd * (1 - gb) * (1 - sstep(0.15, 0.6, cov)), li = zp * sstep(0.5, 0.66, P.n4(x * 2.3 + 71, z * 2.3 - 37)) * 0.8; r = lerp(r, 0.37, li); g = lerp(g, 0.3, li); b = lerp(b, 0.2, li);   // (drifts of old leaves over the open slopes: not one green sheet)
+      const pg = zp * (1 - li) * sstep(0.5, 0.68, P.n4(x * 1.6 - 23, z * 1.6 + 58)) * 0.7; r = lerp(r, 0.225, pg); g = lerp(g, 0.29, pg); b = lerp(b, 0.135, pg);   // (and the dark green of the undergrowth between them)
       r = lerp(r, 0.4 + m * 0.08, pk); g = lerp(g, 0.475 + m * 0.06, pk); b = lerp(b, 0.275, pk);
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.47 + (m - 0.5) * 0.24, pv); g = lerp(g, 0.465 + (m - 0.5) * 0.23, pv); b = lerp(b, 0.445 + (q - 0.5) * 0.16, pv);
       const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * lerp(0.7, 0.25, wd * sstep(0.2, 0.5, m * 0.6 + q * 0.4)); r = lerp(r, 0.5, st); g = lerp(g, 0.455, st); b = lerp(b, 0.38, st);
@@ -260,7 +261,7 @@
        terrain. An open street: no paint at the mouths (no row of Korea's markings in CRTE). The track's model stays: the invisible barrier
        on the fence line ---- */
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.78 * secT[i] - 0.04, odprta: true, drzava: 'Južna Koreja', dovoz: [0.98, 0.97, 0.94] }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.78 * secT[i] - 0.04, odprta: true, drzava: 'Južna Koreja', dovoz: [0.7, 0.7, 0.71] }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naCesti = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };
     const fr = (f) => { const a = clamp(Math.floor(f), 0, N - 1); return [a, Math.min(N - 1, a + 1), clamp(f - a, 0, 1)]; };
@@ -730,7 +731,7 @@
       }
       /* the pavements by the city street (OSM footway=sidewalk, ~2650-2708 m right; OSM gives no width: 2.4 m, an assumption): a paler ribbon
          on the ground, none inside the race's barriers or under a building */
-      const pav = [0.63, 0.62, 0.59];
+      const pav = [0.56, 0.55, 0.525];
       for (const fl of SD.walks || []) { const pts = flat2(fl);
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
@@ -739,9 +740,10 @@
             if (nrDist(mx, mz) > 70 || inBld(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.7) continue;
             const Q4 = [[x0 + nx, z0 + nz], [x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz]];
             if (Q4.some(p => { const q = nrNear(p[0], p[1]); return q.i >= 0 && q.dd < 0.6; })) continue;   // (none that runs half under the race's verge: a sharp sliver was left)
-            drape(gs.get(mx, mz), Q4, 0.09, pav); nWalk++; }
+            { const kp = 0.86 + 0.2 * crH(mx, mz, 461); drape(gs.get(mx, mz), Q4, 0.09, pav.map(v => v * kp)); } nWalk++; }   // (kp: the slabs were laid and mended in stretches, each its own grey)
         } }
-      gs.addTo(root, matV, false, true); out.walkQuads = nWalk;
+      const uMat = new THREE.MeshLambertMaterial({ vertexColors: true }); mokro.push(uMat);   // (the streets' own material: the rain darkens them with the ground and the road)
+      gs.addTo(root, uMat, false, true); out.walkQuads = nWalk;
     }
 
     if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow, addM, ownTex, mokro });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
@@ -918,6 +920,13 @@
         I.push(b0 + 1, t0, t0 + 1, b0 + 3, t0 + 1, t0 + 2, b0, t0 + 2, t0);
         I.push(t0, t0 + 2, t0 + 1); nGrm++;
       };
+      // the same further off (6 faces, 6 vertices): four points at the ground, a short ridge on top; what it saves pays for the growth nearer the road
+      const grmL = (gv, x, z, r, h, rot, col) => {
+        const y = nrGround(x, z) - 0.08, P = [], C = [], lo = col.map(v => v * 0.5), I = gv.I;
+        for (let k = 0; k < 4; k++) { const a = rot + (k + 0.5) / 4 * TAU, rr = r * (0.88 + 0.36 * crH(x + k, z, 412)); P.push([x + Math.cos(a) * rr, y, z + Math.sin(a) * rr]); C.push(lo); }
+        for (let k = 0; k < 2; k++) { const a = rot + k * Math.PI, rr = r * (0.36 + 0.2 * crH(x, z + k, 413)); P.push([x + Math.cos(a) * rr, y + h * (0.76 + 0.3 * crH(x - k, z, 414)), z + Math.sin(a) * rr]); C.push(col); }
+        const b = gv.row(P, C, P.map(uvG)); I.push(b, b + 5, b + 1, b, b + 4, b + 5, b + 1, b + 5, b + 2, b + 2, b + 5, b + 4, b + 2, b + 4, b + 3, b + 3, b + 4, b); nGrm++;
+      };
       const rowV = (gv, f, side, pts, cols) => { const P5 = pts.map(([o, h]) => PtF(f, side * o, h)), C5 = cols.slice(); if (side < 0) { P5.reverse(); C5.reverse(); } return gv.row(P5, C5, P5.map(uvG)); };
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1], c1 = Math.min(c0 + RC, N - 1);
@@ -943,10 +952,16 @@
             if (noTree(x, z) || onStreet(x, z) || noTree(x - T.nx[i] * side * (r + 0.35), z - T.nz[i] * side * (r + 0.35)) || danFit(x, z, r) < r || Math.abs(nrGround(x, z) - T.hy[i]) > 3.5) continue;
             if (nrNear(x, z).dd < 0.7 + r) break; grm(gv, x, z, r, 0.7 + 0.5 * h2, h1 * TAU, GRM[Math.floor(h2 * 4)]); break; }
         }
+        for (const side of [-1, 1]) for (let s = c0 * ds + 0.5; s < c1 * ds; s += 1.0) {   // (undergrowth on the nearest part of the slopes, 3-17 m behind the barrier, where the chase camera sees the ground between the trunks)
+          const h1 = crH(s, side, 451), i = Math.min(N - 1, Math.round(s / ds)), li = listje[side > 0 ? 1 : 0][i]; if (h1 > 0.42 * li) continue;
+          const h2 = crH(s, side, 452), h3 = crH(s, side, 453), oo = bar(i, side) + 3 + 14 * h3, x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.45 + 0.8 * h2;
+          if (API.NR.n4(x, z) < 0.36 || nrLCf(x, z, 1) < 0.4 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 2 + r || jasa(x, z, 11 + r)) continue;
+          (h3 > 0.4 ? grmL : grm)(gv, x, z, r, 0.3 + 0.5 * crH(s, side, 454), h2 * TAU, GRM2[Math.floor(crH(s, side, 455) * 6)]);
+        }
         for (const side of [-1, 1]) for (let s = c0 * ds; s < c1 * ds; s += 1.0) {   // (low growth further up and down the slopes, in groups by the ground's own noise)
           const i = Math.min(N - 1, Math.round(s / ds)), h1 = crH(s, side, 441), h2 = crH(s, side, 442), oo = bar(i, side) + 8 + 34 * h1 * (0.4 + 0.6 * h1), x = T.px[i] + T.nx[i] * side * oo, z = T.pz[i] + T.nz[i] * side * oo, r = 0.6 + 0.9 * h2;
           if (API.NR.n3(x, z) < 0.3 || nrLCf(x, z, 1) + nrLCf(x, z, 2) < 0.2 || nrLCf(x, z, 3) > 0.15 || noTree(x, z) || onStreet(x, z) || danFit(x, z, r) < r || nearCross(s, 12) || nrNear(x, z).dd < 4 || jasa(x, z, 11 + r)) continue;
-          grm(gv, x, z, r, 0.35 + 0.65 * crH(s, side, 443), h1 * TAU, GRM2[Math.floor(crH(s, side, 444) * 6)]);
+          grmL(gv, x, z, r, 0.35 + 0.65 * crH(s, side, 443), h1 * TAU, GRM2[Math.floor(crH(s, side, 444) * 6)]);
         }
         for (const side of [-1, 1]) for (let s = c0 * ds + 9; s < c1 * ds - 2; s += 28) {   // (the gutter's drains: a pale collar, a dark grate, two bars; none at a mouth or a crossing)
           const s0 = s + crH(s, side, 431) * 9; if (s0 > c1 * ds - 2 || nearCross(s0, 5) || !tek(side > 0 ? 1 : 0, 2, c0, c1).some(r => r[0] * ds < s0 - 1 && r[r.length - 1] * ds > s0 + 1)) continue;
