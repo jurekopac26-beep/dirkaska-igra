@@ -82,4 +82,5 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Zeleni pas ob cesti se širi in oži poševno, brez stopnic in zvezdaste konice (2350 m); kosov, krajših od 24 m (ob robniku 8 m), ni več. Barva je bolj obrabljena; ton je domneva, viri ga ne opisujejo.
   - Osamljenih robnikov pod 13 m ne rišemo več (6700 m). Domneva: robnik teče vzdolž vsega ovinka. Vožnja na teh mestih še vedno čuti rob kot prej.
   - V dežju so cesta, izletne cone in pas mirnejši, brez lis pod vodo; luže ostanejo.
-  - Ni popravljeno: valovita pregrada pri 6700 m (je tudi v trkih) in barva servisne ceste ob izvozu iz boksov, ki je bolj siva od proge (skupni del).
+  - Ni popravljeno: valovita pregrada pri 6700 m (je tudi v trkih).
+  - Neodvisen pregled (30. 12. 2026): pas boksov z uvozom in izvozom, pas pomožnih boksov, pas ob zidu in dovozne ceste so z mirnim zrnom izgubili topli ton in bili ob progi modrikasti (200, 5200 m); ton imajo zdaj v barvi oglišč, enak kot pred krogom 11.

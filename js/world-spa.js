@@ -235,6 +235,9 @@
     //  asks js/render-cesta.js for its calm grain, the one it gives concrete; ceVoda tells js/world-cesta.js that this is no concrete road: the water
     //  in the rain is laid by the road's own material)
     const mirno = (m) => { m.userData.beton = m.userData.ceVoda = true; return m; }; mirno(aMat);
+    // (the calm grain has no tone of its own, the circuits' had 1.08 / 1.06 / 1.02: the lanes laid in the road's material but not coloured here (the pit
+    //  lane's, js/world.js, and the access roads') get it in their corners, else they are blue next to the road)
+    const TOPLO = [1.08, 1.06, 1.02], toplo = (m) => { const c = m.geometry.attributes.color; for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * TOPLO[0], c.getY(k) * TOPLO[1], c.getZ(k) * TOPLO[2]); };
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: ownTex(spaRobnikTex()), vertexColors: true }); cMat.userData.wet = cMat.userData.robnik = true;   // (userData.wet: darker in the rain; robnik: a kerb and no ground, js/world-prehod.js)
    
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -689,7 +692,8 @@
     const crB1 = excl.length;
 
     /* ---- the pit lane right of the pit straight, the crews' boxes and the pit building's garages (on the road's height) ---- */
-    if (def.pit) { pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y: (s) => T.elevAt(s).y, spa: true, lightGarages: true });
+    if (def.pit) { const prej = root.children.length; pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y: (s) => T.elevAt(s).y, spa: true, lightGarages: true });
+      for (const m of root.children.slice(prej)) if (m.material === aMat) toplo(m);
       for (let d = def.pit[1]; d <= def.pit[2]; d += 6) { const s = sAt(d), p = T.pitAt(s); if (!p) continue;   // no trees, no crowd from the rail to behind the garages
         const r = (p.o + 20 - p.wall) / 2, [x, z] = onSide(s, 1, r); exclPush(x, z, r + 2); }
       // the crews' apron as concrete in slabs: the grain of a real surface, each slab its own tone, the joints between them, darker where the cars stop
@@ -711,7 +715,7 @@
         const c = Math.abs(Math.cos(ang - T.hd[i])), sn = Math.abs(Math.sin(ang - T.hd[i])), front = Math.abs(lat) - (c * Wb + sn * Lb) / 2, half = (c * Lb + sn * Wb) / 2;
         if (front - bar < 3 || front - bar > 18) continue;
         for (let d = -half; d <= half; d += ds) { const ii = T.idx(i * ds + d); edge[sd][ii] = edge[sd][ii] ? Math.min(edge[sd][ii], front) : front; } }
-      const gs = new GB(true), gsl = new GB(), one = [1, 1, 1], wl = [0.94, 0.94, 0.9];
+      const gs = new GB(true), gsl = new GB(), one = TOPLO, wl = [0.94, 0.94, 0.9];
       for (const side of [-1, 1]) { const E = edge[side2(side)], bar = side > 0 ? T.br : T.bl;
         const at = (k, o) => { const q = side * o, x = T.px[k] + T.nx[k] * q, z = T.pz[k] + T.nz[k] * q; return [x, nrGround(x, z) + 0.1, z]; };   // (above the verge)
         const nM = Math.round(18 / ds), sred = E.map((e, i) => { if (!e) return 0; let a = 0, n = 0; for (let q = -nM; q <= nM; q++) { const u = (i + q + N) % N; if (E[u]) { a += (bar[u] + E[u] - 0.1) / 2; n++; } } return clamp(a / n, bar[i] + 1, e - 1); });   // (the lane's middle as a mean over 36 m: the line runs on where the garages' fronts step)
@@ -723,7 +727,7 @@
           gsl.quadUp(l0, l1, l2, l3, [wl, wl, wl, wl]);
           if (i % 5 === 0) { const [x, , z] = a[1]; exclPush(x, z, (E[i] - bar[i]) / 2 + 3); } } }   // (no trees, no crowd on the lane)
       addM(gs, aMat); addM(gsl, lMat);
-      const gc = new GB(true), cc = [1.16, 1.15, 1.12], sw = [new Uint8Array(N), new Uint8Array(N)];
+      const gc = new GB(true), cc = [1.16, 1.15, 1.12].map((v, c) => v * TOPLO[c]), sw = [new Uint8Array(N), new Uint8Array(N)];
       for (const [a, b, sd] of def.walls || []) for (let d = a; d <= b; d += ds) sw[side2(sd)][T.idx(sAt(d))] = 1;
       for (const side of [-1, 1]) { const SW = sw[side2(side)], bar = side > 0 ? T.br : T.bl;
         const row = (k) => { const vr = spaVerge(k, side), b = bar[k] - 0.2;
@@ -1088,7 +1092,7 @@
       }
       if (SC) {   // (the access roads' strips and the orange posts across their openings in the barriers)
         const sMat = aMat.clone();
-        for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
+        for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) { m.userData.stranska = 1; toplo(m); } }
         nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
       if (World.ext.spaRob) out.rob = (() => { const m = matV.clone(); m.color.setRGB(0.6, 0.56, 0.72);
