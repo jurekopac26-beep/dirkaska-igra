@@ -833,6 +833,9 @@
   // place: the light times the thing's own colour, no draw call, no vertex, no lamp of three.js, nothing by day. The road itself keeps the user's
   // choice (664, B: the pools still to be seen), only LU_LIT.road of it; the pit lane, of the same asphalt, takes it all (the picture's green: metres from the road's middle, four to one)
   const LU_LIT = { n: 256, from: 26, to: 150, k: 0.36, road: 0.3, col: [0.9, 0.95, 1.06] };
+  // (the shader change on the material's prototype, not as its own property: js/world-cesta.js leaves a circuit whose asphalt has an own one without its wear, its rubber
+  // and its puddles; laid like this the road's copy takes these changes first and all of that on top)
+  const luPod = (m, fn, key) => { Object.setPrototypeOf(m, Object.create(Object.getPrototypeOf(m), { onBeforeCompile: { value: fn, writable: true }, customProgramCacheKey: { value: () => key, writable: true } })); m.needsUpdate = true; };
   function luLit(out) {
     const T = API.T, prev = out.nightK, n = LU_LIT.n; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
@@ -843,10 +846,10 @@
     const px4 = new Uint8Array(n * n * 4); for (let k = 0; k < n * n; k++) { const d = Math.sqrt(D[k]), e = 1 - sstep(LU_LIT.from, LU_LIT.to, d); px4[k * 4] = Math.round(255 * e * e); px4[k * 4 + 1] = Math.round(Math.min(255, d * 4)); px4[k * 4 + 3] = 255; }
     const t = API.ownRnd(() => new THREE.DataTexture(px4, n, n, THREE.RGBAFormat)); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; (out.ownTex = out.ownTex || []).push(t);
     const uK = { value: 0 }, uT = { value: t }, uB = { value: new THREE.Vector3(ox, oz, 1 / S) }, c = LU_LIT.col.map((v) => v.toFixed(3)).join(), seen = new Set();
-    const all = () => out.root.traverse((o) => { for (const M of [].concat(o.isMesh && o.material || [])) {
-      if (seen.has(M) || !(M.isMeshLambertMaterial || M.isMeshPhongMaterial) || M.blending !== THREE.NormalBlending || o.name.startsWith('zaslon')) continue; seen.add(M);
+    let late = false; const all = () => out.root.traverse((o) => { for (const M of [].concat(o.isMesh && o.material || [])) {
+      if (seen.has(M) || M.customProgramCacheKey().includes('luLit') || !(M.isMeshLambertMaterial || M.isMeshPhongMaterial) || M.blending !== THREE.NormalBlending || o.name.startsWith('zaslon')) continue; seen.add(M);
       const own = M.onBeforeCompile, key = M.customProgramCacheKey(), g = M === out.asphaltMat ? `mix(${LU_LIT.road.toFixed(2)}, 1.0, smoothstep(9.0, 15.0, luL.g * 63.75))` : '1.0';
-      M.onBeforeCompile = function (sh, rr2) { own.call(this, sh, rr2); sh.uniforms.uLuLk = uK; sh.uniforms.uLuLt = uT; sh.uniforms.uLuLb = uB;
+      const fn = function (sh, rr2) { own.call(this, sh, rr2); sh.uniforms.uLuLk = uK; sh.uniforms.uLuLt = uT; sh.uniforms.uLuLb = uB;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuL; uniform vec3 uLuLb;')
           .replace('#include <project_vertex>', `#include <project_vertex>
           { vec4 luQ = vec4(transformed, 1.0);
@@ -856,8 +859,8 @@
           vLuL = ((modelMatrix * luQ).xz - uLuLb.xy) * uLuLb.z; }`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuL; uniform float uLuLk; uniform sampler2D uLuLt;')
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif (uLuLk > 0.0) { vec4 luL = texture2D(uLuLt, vLuL); totalEmissiveRadiance += diffuseColor.rgb * vec3(${c}) * (uLuLk * ${g} * luL.r); }`); };
-      M.customProgramCacheKey = () => 'luLit' + g + '|' + key; M.needsUpdate = true; } });
-    all(); let late = false;   // (late: what World adds after this builder, the stands' steps and the people, at the first dusk)
+      const k2 = 'luLit' + g + '|' + key; if (M === out.asphaltMat && !late) luPod(M, fn, k2); else { M.onBeforeCompile = fn; M.customProgramCacheKey = () => k2; M.needsUpdate = true; } } });
+    all();   // (late: what World adds after this builder, the stands' steps and the people, at the first dusk)
     out.nightK = (k) => { if (prev) prev(k); uK.value = LU_LIT.k * sstep(0.3, 1, k); if (k > 0 && !late) { late = true; all(); } };
   }
   // the asphalt of 2023 (round 12): new and even. On VISOKA the shared layers (js/render-cesta.js: the stones' grain, the blotches and the sun on them; js/world-cesta.js:
@@ -867,9 +870,8 @@
   const LU_EVEN = '\n#define uCqK (uCqK * vec4(0.35, 0.25, 0.5, 1.0))', LU_FILM = '\n#define uCqT (uCqT * vec4(1.0, 1.0, 1.0, 0.3))\n#define uCqW (uCqW * vec4(1.0, 1.0, 0.35, 1.0))';   // (LU_FILM: in the rain the run-offs and the pit lane, evenly drained, under a thin film, no camouflage of black pools at night; the road keeps its puddles)
   function luEven(m) {
     if (!m) return; const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.onBeforeCompile = function (sh, rr) { prev.call(this, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + (this === m ? LU_FILM : '') + '\n#define uCeB (uCeB * vec4(0.5, 0.35, 0.3, 1.0))\n#define uCeA (uCeA * vec4(1.0, 1.0, 0.5, 1.0))')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, 0.6);'); };
-    m.customProgramCacheKey = () => 'luEven|' + key; m.needsUpdate = true;
+    luPod(m, function (sh, rr) { prev.call(this, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + LU_EVEN + (this === m ? LU_FILM : '') + '\n#define uCeB (uCeB * vec4(0.5, 0.35, 0.3, 1.0))\n#define uCeA (uCeA * vec4(1.0, 1.0, 0.5, 1.0))')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, 0.6);'); }, 'luEven|' + key);
   }
   World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); luEven(out.asphaltMat); luLit(out); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
 })();
