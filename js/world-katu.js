@@ -14,7 +14,7 @@
     vrStubs, waterMat, waterline
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); ktSW = null; });   // (ktSW holds the whole world it is from: not through the other tracks)
 
   /* ================= KATU-JARYK (theme 'katu') =================
      The descent of the Katu-Yaryk pass (the Altai Republic, Russia) on a clear summer morning: from the larch woods at the edge of the Ulagan plateau
@@ -351,6 +351,10 @@
   const KTSNG = '(uSe > 1.5 && dot(directionalLights[0].color, vec3(0.333)) < 0.75)';   // (snowfall: winter under a weak sun)
   // the season for the shaders: 0 summer, 1 autumn, 2 winter (js/render.js, seasonWorld, writes the world's seasonKey; ktSW: the world built last)
   let ktSW = null; const KTSE = { get value() { const k = ktSW && ktSW.seasonKey; return k === 'winter' ? 2 : k === 'autumn' ? 1 : 0; } };
+  // (the world's seasonKey for ktRoadLook: one get and set for every build, their data by the world. The browser keeps an accessor in the object's hidden
+  // class after the object is gone, and one made in the build would hold the whole world with it)
+  const KTSKL = new WeakMap(), KTSKP = { configurable: true, enumerable: true, get() { return KTSKL.get(this).sk; },
+    set(v) { const q = KTSKL.get(this); q.sk = v; for (const m of q.root.children) if (m.material === q.rMat && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true; } };
   function ktSen(sh, two) {   // the sun's shadow read at five places instead of seventeen (the game's own lighter filter, js/render.js), at two under a weak sun (rain), where it is faint, and not at all where the sun does not shine on the surface (with js/render-senca.js the dry hours keep its soft filter up to 30 m from the camera (gl_FragCoord.w: 1 / distance), farther off the five; the weak sun takes the two). two: always the two, for the crowns, whose leaves break the shadow up anyway
     const a = '#if defined( SHADOWMAP_TYPE_PCF )', b = 'shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (c.indexOf(a) < 0 || c.indexOf(b) < 0) return;
     sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => c.replace(a, '#if 0').replace('if ( uShSoft > 0.0 ) s =', two ? 'if (false) s =' : 'if (uShSoft > 0.0 && dot(directionalLights[0].color, vec3(0.333)) >= 0.75 && gl_FragCoord.w > 0.0333) s =').replace(b, (two ? 'if (true)' : 'if (dot(directionalLights[0].color, vec3(0.333)) < 0.75)') + ' shadow = 0.5 * (texture2DCompare(shadowMap, shadowCoord.xy + vec2(-lt.x, lt.y) * 0.7, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(lt.x, -lt.y) * 0.7, shadowCoord.z)); else ' + b))
@@ -1253,8 +1257,7 @@
         nagib(addM(gr, rMat)); nagib(addM(gu, rMat)); addM(gv, gMat);
       }
       // ktRoadLook paints the road's seasons itself: its colours stay as built. Marked when the season is set, not here: the gravel's relief (js/makadam-relief.js) gives the meshes it cuts finer new colours, with no mark
-      let sk = out.seasonKey; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => sk,
-        set(v) { sk = v; for (const m of root.children) if (m.material === rMat && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true; } });
+      KTSKL.set(out, { sk: out.seasonKey, root, rMat }); Object.defineProperty(out, 'seasonKey', KTSKP);
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
       const gl = new GB(), wht = [0.96, 0.96, 0.94];
       for (const [s0, hw] of [[sStart, 0.4], [sFin, 0.4]].concat(T.cpS.map(s => [s, 0.2]))) { const a = atSf(s0 - hw, -w + 0.1), b = atSf(s0 - hw, w - 0.1), c = atSf(s0 + hw, w - 0.1), d = atSf(s0 + hw, -w + 0.1), y = (p) => T.hy[p[3]] + 0.04;
