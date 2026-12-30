@@ -120,11 +120,12 @@
     BCOL[0] = lerp(ca[0], cb[0], t) * sh; BCOL[1] = lerp(ca[1], cb[1], t) * sh; BCOL[2] = lerp(ca[2], cb[2], t) * sh; return BCOL;
   }
   const BCOL = [0, 0, 0], krScrub = (x, z) => sstep(0.4, 0.6, API.VR.c4(x * 1.5 + 57, z * 1.5));   // (krScrub: where the scrub closes, 0-1, in patches: the ground's colour under it and the bushes themselves)
-  function krFarSplit(F) {   // the far view (irFar: one mesh, drawn whole wherever the camera looks) in 8 meshes by the compass round the corridor, all on the
+  function krFarSplit(F, E) {   // the far view (irFar: one mesh, drawn whole wherever the camera looks) in 8 meshes by the compass round the corridor, all on the
     // same vertices: the ones out of the picture aren't drawn. The nodes move with the camera, so each part's bounding sphere is measured again
     // after every move (from all its nodes, so exact: between two moves they stand still). The picture stays the same
     const m = F.mesh, g = m.geometry, I = g.index.array, P0 = F.P0, V = API.VR, cx = (V.bx0 + V.bx1) / 2, cz = (V.bz0 + V.bz1) / 2, NS = 8, L = Array.from({ length: NS + 1 }, () => []), nf = F.fill || I.length;   // (the cells krFarFill put back: a part of their own; among the rest they'd bring every part up to the camera, never out of the picture)
-    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; L[k >= nf ? NS : Math.floor((Math.atan2(P0[a + 2] - cz, P0[a] - cx) / TAU + 1) * NS) % NS].push(I[k], I[k + 1], I[k + 2]); }
+    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; if (k < nf && krObrnjen(E, P0, a, I[k + 1] * 3, I[k + 2] * 3)) continue;   // (round 16: moved with the camera, each node stays on its line of sight, so a slope turned away stays so)
+      L[k >= nf ? NS : Math.floor((Math.atan2(P0[a + 2] - cz, P0[a] - cx) / TAU + 1) * NS) % NS].push(I[k], I[k + 1], I[k + 2]); }
     const parts = [];
     for (const idx of L) { if (!idx.length) continue; let q = m;
       if (parts.length) { q = new THREE.Mesh(new THREE.BufferGeometry(), m.material); for (const n in g.attributes) q.geometry.setAttribute(n, g.attributes[n]);
@@ -246,6 +247,35 @@
       const c = krCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, krNor(ii, jj, 1)[1], G.dd[jj * G.nx + ii]);
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
+  }
+  const KR_PL = 200, KR_CE = 300;   // m: the ground's 100 m tiles joined 2 x 2; the road's 120 m strips joined by cells of 300 m, its lines of 600 m
+  /* round 16: fewer draw calls (at most ~300 with 22 cars): still meshes of one material joined, their triangles as they are. kl(mesh, its middle)
+     names the group a mesh goes to (none: it stays); one a member lacks an attribute of gets zeros there, as WebGL gives it. Under World's own numbers */
+  function krZdruzi(grp, kl) {
+    const M = new Map(); for (const m of grp.children) { if (!m.isMesh || m.isInstancedMesh) continue; const k = kl(m, (m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere)).center); if (k) M.has(k) ? M.get(k).push(m) : M.set(k, [m]); }
+    API.ownRnd(() => { for (const L of M.values()) { if (L.length < 2) continue;
+      const G = L.map(m => m.geometry), n = G.reduce((a, g) => a + g.attributes.position.count, 0), out = new THREE.BufferGeometry(), sizes = {}; for (const g of G) for (const a in g.attributes) sizes[a] = g.attributes[a].itemSize;
+      for (const a in sizes) { const q = sizes[a], A = new Float32Array(n * q); let o = 0; for (const g of G) { if (g.attributes[a]) A.set(g.attributes[a].array, o); o += g.attributes.position.count * q; } out.setAttribute(a, new THREE.BufferAttribute(A, q)); }
+      if (G.some(g => g.index)) { const I = []; let o = 0; for (const g of G) { const c = g.attributes.position.count; if (g.index) for (const v of g.index.array) I.push(v + o); else for (let v = 0; v < c; v++) I.push(v + o); o += c; } out.setIndex(I); }
+      out.computeBoundingSphere(); L[0].geometry = out; for (let k = 1; k < L.length; k++) grp.remove(L[k]); for (const g of G) g.dispose(); } });
+  }
+  /* round 16: the triangles of a still, one-sided mesh that face away from the whole road are left out (they were only counted, never drawn): the
+     terraces' walls below it, the far slopes beyond the ridges. krOci: a point of the road every ~20 m; krObrnjen: a, b, c (the first places of a
+     triangle's corners in P) turned away from all of them, 14 m round each and 9 m above it (the chase camera is nearer) */
+  function krOci(T) { const st = Math.max(1, Math.round(20 / T.ds)), E = []; for (let q = 0; q < T.N; q += st) E.push(T.px[q], T.hy[q], T.pz[q]); return E; }
+  function krObrnjen(E, P, a, b, c) {
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    const m = 14 * Math.hypot(x, z) + 9 * Math.abs(y) - x * P[a] - y * P[a + 1] - z * P[a + 2];
+    for (let q = 0; q < E.length; q += 3) if (x * E[q] + y * E[q + 1] + z * E[q + 2] + m > 0) return false;
+    return true;
+  }
+  function krHrbet(geo, E) {   // (how many it left out)
+    const P = geo.attributes.position.array, I = geo.index ? geo.index.array : null, n = I ? I.length : P.length / 3, J = [];
+    for (let k = 0; k < n; k += 3) { const a = I ? I[k] : k, b = I ? I[k + 1] : k + 1, c = I ? I[k + 2] : k + 2; if (!krObrnjen(E, P, a * 3, b * 3, c * 3)) J.push(a, b, c); }
+    if (J.length === n) return 0;
+    if (I) { geo.setIndex(J); return (n - J.length) / 3; }
+    for (const k in geo.attributes) { const A = geo.attributes[k], w = A.itemSize, O = new A.array.constructor(J.length * w); for (let v = 0; v < J.length; v++) for (let u = 0; u < w; u++) O[v * w + u] = A.array[J[v] * w + u]; geo.setAttribute(k, new THREE.BufferAttribute(O, w, A.normalized)); }
+    geo.boundingSphere = null; if (J.length) geo.computeBoundingSphere(); return (n - J.length) / 3;
   }
   function krTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by krCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
@@ -496,9 +526,9 @@
     } else if (kind === 'maize') {
       const sc = [0.42, 0.52, 0.22], lc = [[0.36, 0.5, 0.2], [0.42, 0.55, 0.24]], tp = [0.62, 0.6, 0.34], ts = [0.78, 0.68, 0.4];
       for (let q = 0; q < 4; q++) { const a0 = q / 4 * TAU + R() * 0.8, r0 = 0.12 + R() * 0.16, cx = Math.cos(a0) * r0, cz = Math.sin(a0) * r0, h = 0.82 + R() * 0.18;
-        if (!lv) cyl(g, cx, 0, cz, 0.012, h, 3, sc, null, 0.008); else for (let k = 0; k < 3 - lv; k++) { const c = Math.cos(a0 + k * 1.57), s = Math.sin(a0 + k * 1.57), w = 0.007 + 0.006 * lv; g.triO([cx - c * w, 0, cz - s * w], [cx + c * w, 0, cz + s * w], [cx, h, cz], sc, [cx + s, h, cz - c]); }   // (round 12: away from the road the stalk one or two flat blades, each leaf at lv 2 one triangle as wide: 12 triangles a clump, it was 40)
-        for (let k = 0; k < 3; k++) { const a = a0 + k * 2.3 + R() * 0.6, L = 0.28 + R() * 0.1; if (!lv) frond(cx, h * (0.32 + k * 0.17), cz, a, L, 0.06, 0.16, 0.03, lc[k % 2], tp); else if (lv > 1) { if (k) { const u = Math.cos(a), v = Math.sin(a), y = h * (0.32 + k * 0.17), w = 0.034; g.triO([cx, y, cz], [cx + u * L * 0.45 - v * w, y + 0.06, cz + v * L * 0.45 + u * w], [cx + u * L, y - 0.1, cz + v * L], lc[k % 2], [cx, y - 1, cz], lc[k % 2], tp); } } else frondL(cx, h * (0.32 + k * 0.17), cz, a, L, 0.06, 0.16, 0.03, lc[k % 2], tp); }
-        const ta = R() * TAU; if (!lv) frond(cx, h, cz, ta, 0.07, 0.1, -0.02, 0.012, ts, ts); else if (lv < 2) frondL(cx, h, cz, ta, 0.07, 0.1, -0.02, 0.012, ts, ts); }   // (lv 1: diamond leaves; lv 2: also without the lowest leaf and the tassel)
+        if (!lv) cyl(g, cx, 0, cz, 0.012, h, 3, sc, null, 0.008); else for (let k = 0; k < Math.max(1, 3 - lv); k++) { const c = Math.cos(a0 + k * 1.57), s = Math.sin(a0 + k * 1.57), w = 0.007 + 0.006 * Math.min(lv, 2); g.triO([cx - c * w, 0, cz - s * w], [cx + c * w, 0, cz + s * w], [cx, h, cz], sc, [cx + s, h, cz - c]); }   // (round 12: away from the road the stalk one or two flat blades, each leaf at lv 2 one triangle as wide: 12 triangles a clump, it was 40)
+        for (let k = 0; k < 3; k++) { const a = a0 + k * 2.3 + R() * 0.6, L = 0.28 + R() * 0.1; if (!lv) frond(cx, h * (0.32 + k * 0.17), cz, a, L, 0.06, 0.16, 0.03, lc[k % 2], tp); else if (lv > 1) { if (lv > 2 ? k === 1 + q % 2 : k) { const u = Math.cos(a), v = Math.sin(a), y = h * (0.32 + k * 0.17), w = lv > 2 ? 0.05 : 0.034; g.triO([cx, y, cz], [cx + u * L * 0.45 - v * w, y + 0.06, cz + v * L * 0.45 + u * w], [cx + u * L, y - 0.1, cz + v * L], lc[k % 2], [cx, y - 1, cz], lc[k % 2], tp); } } else frondL(cx, h * (0.32 + k * 0.17), cz, a, L, 0.06, 0.16, 0.03, lc[k % 2], tp); }
+        const ta = R() * TAU; if (!lv) frond(cx, h, cz, ta, 0.07, 0.1, -0.02, 0.012, ts, ts); else if (lv < 2) frondL(cx, h, cz, ta, 0.07, 0.1, -0.02, 0.012, ts, ts); }   // (lv 1: diamond leaves; lv 2: also without the lowest leaf and the tassel; lv 3, round 16: one broader leaf a stalk, 8 triangles a clump)
     } else if (kind === 'rain') {   // (a rainforest tree: a tall straight pale trunk, two limbs, a broad flattened crown of a few blobs high up)
       API.ROCK_SMOOTH = true; const bk = [0.56, 0.53, 0.47], cs = [[0.2, 0.33, 0.14], [0.25, 0.38, 0.17], [0.18, 0.3, 0.13], [0.28, 0.41, 0.19]];
       cyl(g, 0, -0.02, 0, 0.026, 0.68, 5, bk, null, 0.016);
@@ -689,7 +719,7 @@
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = caTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(krTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (LK.pob) m.userData.noAO = true; grp.add(m);   // (round 10: the steep ground is no wall: World's contact shading laid black wedges on it, at 2200 m)
+        const m = new THREE.Mesh(krTileGeo(ti, tj, on), tMat); if (on === 1) m.userData.ti = [ti, tj]; m.receiveShadow = true; m.matrixAutoUpdate = false; if (LK.pob) m.userData.noAO = true; grp.add(m);   // (round 10: the steep ground is no wall: World's contact shading laid black wedges on it, at 2200 m)
       }
     }
 
@@ -698,6 +728,7 @@
        holds the road (its face out over the drop); by a leg below, the wall's coping, then the bank; on the bridges (def.bridges [from, to],
        metres after the start line: vrPrep digs the stream's gully under the longer ones) the deck out to its concrete parapets (120 m chunks,
        culled) ---- */
+    const oci = krOci(T);
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: LK.lines.concrete ? krConcTex() : tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     if (LK.lines.concrete) aMat.userData.wear = true;   // (the concrete: darker in the rain, the sun's glint on it, as the asphalt: Render applyRoad, asphaltLook)
@@ -828,9 +859,9 @@
               gw.quadO(A, B, C, D, null, Pt(i, 0, -b.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]); }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gw, gMat);
+        { const zd = (m, k) => { if (m) m.userData.zd = k; }; zd(addM(gr, aMat), 'a'); zd(addM(gl, lMat), 'c'); zd(addM(gs, sMat), 'b'); zd(addM(gw, gMat), 'v'); }   // (zd: joined below, krZdruzi)
         if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
-        { const m = addM(gv, gMat); if (m) krNorMix(m.geometry, (q) => 0.7 * sstep(0.45, 0.65, m.geometry.attributes.normal.getY(q))); }   // (the ditch and its bank: their facets' own light softened, dark shards where they dip in and out of the ground)
+        { const m = addM(gv, gMat); if (m) m.userData.zd = 'v'; if (m) krNorMix(m.geometry, (q) => 0.7 * sstep(0.45, 0.65, m.geometry.attributes.normal.getY(q))); }   // (the ditch and its bank: their facets' own light softened, dark shards where they dip in and out of the ground)
         if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); const mB = addM(gsr, tMat); srB.push(gsr);   // (the side roads' banks: the ground's colour and its own material, so on a steep slope the grit is not smeared)
           if (mB) { const g = mB.geometry, P0 = g.attributes.position, U0 = g.attributes.uv, N0 = g.attributes.normal, st = new Float32Array(P0.count); for (let k = 0; k < P0.count; k++) { U0.setXY(k, P0.getX(k) / 10, -P0.getZ(k) / 10); st[k] = sstep(0.78, 0.5, N0.getY(k)); } g.setAttribute('steep', new THREE.BufferAttribute(st, 1)); } }
       }
@@ -1376,7 +1407,7 @@
         if (TR.smooth) krNorMix(geo, (q, x, z) => (1 - (geo.attributes.uv.getX(q) > 512 ? zW(tfG(x, z)) : sstep(0.2, 0.6, tfG(x, z)))));   // (the floors that run out into the ground)
         for (let q = 0; q < st.length; q++) st[q] = sstep(0.78, 0.5, N[q * 3 + 1]);
         if (LK.pob) { const U = geo.attributes.uv, zd = new Float32Array(st.length); for (let q = 0; q < zd.length; q++) { const o = Math.round(U.getX(q) / 1024); if (o > 0) { zd[q] = o / 8; U.setX(q, U.getX(q) - 1024 * o); } } geo.setAttribute('krZid', new THREE.BufferAttribute(zd, 1)); }
-        geo.setAttribute('steep', new THREE.BufferAttribute(st, 1)); const m = new THREE.Mesh(geo, tMt); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
+        geo.setAttribute('steep', new THREE.BufferAttribute(st, 1)); out.hrbet = (out.hrbet || 0) + krHrbet(geo, oci); if (!geo.attributes.position.count) return; const m = new THREE.Mesh(geo, tMt); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
           m.name = 'terr'; m.userData.rob = m.userData.lj = m.userData.noAO = true; root.add(m); }); }
       for (let q = 0; q < tKos.size * 2; q++) THREE.MathUtils.generateUUID();   // (as many names drawn as with the larger chunks: a seeded race runs as before)
       // (ground: the animals' and the people's tests of a free place leave them out)
@@ -1434,7 +1465,7 @@
       const kb = KN.indexOf('broad');
       if (kb >= 0) for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 6, 6, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees)
     }
-    const kM = KN.indexOf('maize'), MZ = [10, 19];   // (the maize by its distance from the road: diamond leaves beyond MZ[0] m, and fewer and no shadow beyond MZ[1] m; those
+    const kM = KN.indexOf('maize'), MZ = [10, 18, 27];   // (the maize by its distance from the road: diamond leaves beyond MZ[0] m, and fewer and no shadow beyond MZ[1] m; those
     // chunks made under World's own numbers, a chunk left empty near the road its names drawn as ever, IChunks.gone: a seeded race runs as before)
     const mzLv = kM >= 0 && tk[kM].map.size ? API.ownRnd(() => { const m2 = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut); return [1, 2].map(l => new IChunks(krTreeGeo('maize', l), m2, 96)); }) : null;
     if (mzLv) { const src = tk[kM];
@@ -1452,11 +1483,19 @@
           const p = tRow(x1, z1); if (!p || p[2] > 0.89) continue; const [x, z] = p, hd = vrDist(x, z), key = Math.floor(x / 96) + ',' + Math.floor(z / 96), D = mzLv[hd > MZ[1] ? 1 : 0].map, L = D.get(key); if (!L || tfG(x, z) < 0.6 || excluded(x, z) || pathD(x, z) < 1.2 || vrNear(x, z).dd < 2.8) continue;
           const hg = (S.h[0] + r1 * S.h[1]) * (p[2] < 0.34 ? 0.62 : 0.95); L.push(x, tFloor(x, z) - 0.08, z, r2 * 70, hg * S.w[0] + r1 * S.w[2], hg, (S.c[0] + r2 * S.c[1]) * tn[0], (S.c[2] + r1 * S.c[3]) * tn[1], S.c[4] * tn[2]); nVrst++; } } }
     out.vrste = nVrst;
+    // (round 16: the kinds with few plants by the road (not the shrubs) in chunks of 192 m: half their draw calls; their names drawn as with those of 96 m, IChunks.gone)
+    tk.forEach((t, k) => { if (KN[k] === 'shrub') return; const B = API.ownRnd(() => new IChunks(krTreeGeo(KN[k]), t.mat, 192)); B.gone = null;
+      for (const [key, L] of t.map) { const kk = key.split(',').map(v => Math.floor(v / 2)).join(','); let D = B.map.get(kk); if (!D) B.map.set(kk, D = []); for (const v of L) D.push(v); (t.gone || (t.gone = new Set())).add(key); }
+      t.map.clear(); const S = KS[KN[k]]; API.ownRnd(() => B.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), false)); });
     tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), k === kSh); });   // (round 12: the shrubs' shadows from their coarser copy on every tier)
     if (shD) API.ownRnd(() => shD.addTo(root, true, true));
     if (mzLv) API.ownRnd(() => { const k0 = root.children.length; mzLv[0].addTo(root, LOD.tier > 0, true);
       if (LOD.tier > 0) for (const m of root.children.slice(k0)) if (!m.visible && m.castShadow) { m.geometry.setAttribute('position', mzLv[1].base.attributes.position); m.geometry.setIndex(mzLv[1].base.index); }   // (round 13: their shadow from the furthest maize's shape, its stalks and leaves, 12 triangles a clump, not 40; not the coarser copy's slab)
-      mzLv[1].addTo(root, false); });   // (NIZKA: only the trees cast shadows; the maize its own shadow, not the coarser copy's: that one is a dark slab under each plant, 600 m)
+      const V = new IChunks(krTreeGeo('maize', 3), mzLv[1].mat, 192); let n3 = 0;   // (round 16: beyond MZ[2] m a coarser clump yet, in larger chunks)
+      for (const [key, L] of [...mzLv[1].map]) { const keep = []; for (let k = 0; k < L.length; k += 9) { const x = L[k], z = L[k + 2]; let D = keep;
+          if (vrDist(x, z) > MZ[2]) { const kk = Math.floor(x / 192) + ',' + Math.floor(z / 192); n3++; D = V.map.get(kk); if (!D) V.map.set(kk, D = []); } for (let u = 0; u < 9; u++) D.push(L[k + u]); }
+        if (keep.length) mzLv[1].map.set(key, keep); else mzLv[1].map.delete(key); }
+      out.koruza3 = n3; for (const q of [mzLv[1], V]) q.addTo(root, false); });   // (NIZKA: only the trees cast shadows; the maize its own shadow, not the coarser copy's: that one is a dark slab under each plant, 600 m)
 
     /* ---- the stones and the rock: stones strewn on the grass by the road, blocks at the foot of the cuts, crags where the slope rises steep
        beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks); the karst's limestone (LK.rocks.karst) ---- */
@@ -1472,17 +1511,18 @@
         const c = Math.cos(rot), s = Math.sin(rot), fr = 0.86 * (1 + jit / 2), fl = flat == null ? 0.6 : flat, g0 = caGround(x, z); let lo = g0;
         for (let k = 0; k < 12; k++) { const a = k * PI / 6, lx = Math.cos(a) * rx * fr, lz = Math.sin(a) * rz * fr; lo = Math.min(lo, caGround(x + lx * c - lz * s, z + lx * s + lz * c)); }
         return [Math.min(g0 + dy - 0.4 * ry, lo - 0.04 - 0.225 * jit * ry), g0 + dy + fl * ry]; };
-      const zleb = (g, cx, cz, yb, yt, rx, rz, rot, col) => {   // round 8: a limestone rock of the karst (35 faces): its sides fluted by the rain, a rib and a groove in turn, the top broken into teeth of
+      const zleb = (g, cx, cz, yb, yt, rx, rz, rot, col) => {   // round 8: a limestone rock of the karst (35 faces; round 16: 25 beyond 24 m from the road, 15 beyond 45 m: its foot straight up to its teeth): its sides fluted by the rain, a rib and a groove in turn, the top broken into teeth of
         // different heights, each face its own grey, the grooves and the foot darker and greened by moss. Its shape from where it stands (its own hash, no random numbers of RW)
         let q0 = Math.round(cx * 100) * 73856093 ^ Math.round(cz * 100) * 19349663; const h = () => { q0 = Math.imul(q0 ^ (q0 >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; return ((q0 ^ (q0 >>> 13)) >>> 0) / 4294967296; };
-        h(); h(); const n = 7, c = Math.cos(rot), s = Math.sin(rot), H = yt - yb, inn = [cx, yb + H * 0.4, cz], K = [], lx0 = (h() - 0.5) * rx * 0.5, lz0 = (h() - 0.5) * rz * 0.5;
+        h(); h(); const dal = vrDist(cx, cz), n = dal > 24 ? 5 : 7, c = Math.cos(rot), s = Math.sin(rot), H = yt - yb, inn = [cx, yb + H * 0.4, cz], K = [], lx0 = (h() - 0.5) * rx * 0.5, lz0 = (h() - 0.5) * rz * 0.5;
         for (let k = 0; k < n; k++) { const a = (k + (h() - 0.5) * 0.45) / n * TAU, rib = k % 2 ? 0.7 + h() * 0.16 : 0.94 + h() * 0.2, e = 0.36 + h() * 0.34, y1 = yb + H * (0.5 + h() * 0.2), y2 = yb + H * (k % 2 ? 0.66 + h() * 0.2 : 0.8 + h() * 0.2);
           const P = (f, y, lx, lz) => { const u = Math.cos(a) * rx * f + lx, v = Math.sin(a) * rz * f + lz; return [cx + u * c - v * s, y, cz + u * s + v * c]; };
           K.push({ b: P(rib, yb, 0, 0), m: P(rib * (0.86 + h() * 0.14), y1, lx0 * 0.4, lz0 * 0.4), u: P(rib * e * 1.25, y2, lx0, lz0), t: (k % 2 ? 0.74 : 1) * (0.88 + h() * 0.2) }); }
         const sh = (f, gr) => [col[0] * f * (1 - 0.18 * gr), col[1] * f * (1 - 0.02 * gr), col[2] * f * (1 - 0.34 * gr)], top = [cx + lx0 * c - lz0 * s, yb + H * (0.78 + h() * 0.18), cz + lx0 * s + lz0 * c];
         for (let k = 0; k < n; k++) { const p = K[k], q = K[(k + 1) % n], f = 0.88 + h() * 0.22, g1 = h();
-          g.quadO(p.b, q.b, q.m, p.m, null, inn, null, [sh(0.56 * p.t, 1), sh(0.56 * q.t, 1), sh(f * q.t, 0.25 * g1), sh(f * p.t, 0.25 * g1)]);
-          g.quadO(p.m, q.m, q.u, p.u, null, inn, null, [sh(f * p.t, 0.25 * g1), sh(f * q.t, 0.25 * g1), sh(1.1 * f * q.t, 0), sh(1.1 * f * p.t, 0)]);
+          if (dal > 45) g.quadO(p.b, q.b, q.u, p.u, null, inn, null, [sh(0.72 * p.t, 0.7), sh(0.72 * q.t, 0.7), sh(1.08 * f * q.t, 0), sh(1.08 * f * p.t, 0)]);
+          else { g.quadO(p.b, q.b, q.m, p.m, null, inn, null, [sh(0.56 * p.t, 1), sh(0.56 * q.t, 1), sh(f * q.t, 0.25 * g1), sh(f * p.t, 0.25 * g1)]);
+          g.quadO(p.m, q.m, q.u, p.u, null, inn, null, [sh(f * p.t, 0.25 * g1), sh(f * q.t, 0.25 * g1), sh(1.1 * f * q.t, 0), sh(1.1 * f * p.t, 0)]); }
           const ft = 0.96 + h() * 0.26; g.triO(p.u, q.u, top, sh(ft, 0), [cx, yb - 5, cz], sh(ft, 0), sh(ft * 0.84, 0.5)); }
       };
       const rockOn = (g, x, z, dy, rx, ry, rz, rot, col, r_, jit, flat, cap) => {   // a rock (rock()) from its foot (rockFit) up to its top, stretched to keep it, up to cap times its height (or half again)
@@ -1581,9 +1621,9 @@
        sun, laid on the ground; under World's own numbers, a seeded race's draws as they were ---- */
     const ksh = LK.kinds.indexOf('shrub');
     if (LK.shade && ksh >= 0) API.ownRnd(() => {
-      const so = (def.look && def.look.sunOff) || [70, 92, -48], sl = Math.hypot(so[0], so[2]) || 1, ax = -so[0] / sl, az = -so[2] / sl, al = LK.shade.a[LOD.tier === 0 ? 0 : 1], parts = Array.from({ length: 10 }, () => ({ pos: [], col: [], uv: [], idx: [] }));   // (ten stretches of the road, so the ones out of the picture aren't drawn)
+      const so = (def.look && def.look.sunOff) || [70, 92, -48], sl = Math.hypot(so[0], so[2]) || 1, ax = -so[0] / sl, az = -so[2] / sl, al = LK.shade.a[LOD.tier === 0 ? 0 : 1], parts = Array.from({ length: 5 }, () => ({ pos: [], col: [], uv: [], idx: [] }));   // (five stretches of the road (round 16; ten), so the ones out of the picture aren't drawn)
       for (const L of [...tk[ksh].map.values(), ...(shD ? shD.map.values() : [])]) for (let k = 0; k < L.length; k += 9) { const x = L[k], z = L[k + 2], w = L[k + 4], d = vrDist(x, z); if (d > LK.shade.far) continue;
-        const { pos, col, uv, idx } = parts[clamp(Math.floor(vrNear(x, z).i / N * 10), 0, 9)];
+        const { pos, col, uv, idx } = parts[clamp(Math.floor(vrNear(x, z).i / N * 5), 0, 4)];
         const h0 = caGround(x, z), ga = caGround(x + ax * 0.5, z + az * 0.5) - caGround(x - ax * 0.5, z - az * 0.5), gb = caGround(x - az * 0.5, z + ax * 0.5) - caGround(x + az * 0.5, z - ax * 0.5);
         if (!isFinite(h0) || Math.hypot(ga, gb) > 1.6) continue;   // (none on the near-vertical cuts)
         const r = w * 0.58 + 0.1, ra = r * 1.2 / Math.sqrt(1 + ga * ga), rb = r / Math.sqrt(1 + gb * gb), cx = x + ax * ra * 0.22, cz = z + az * ra * 0.22, n = pos.length / 3;   // (ra, rb: as long along the slope as on the flat, not on the plan)
@@ -1607,13 +1647,29 @@
        the meshes ---- */
     if (LK.wet) LK.far.wet = LK.wet;   // (the water's own colour in the far view: the Nho Quế's jade green)
     const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarFill(FAR); if (LK.pob) { FAR.mesh.geometry.setAttribute('kr0', new THREE.BufferAttribute(new Float32Array(FAR.P0), 3)); if (LK.kanjon) { const f = FAR.mesh.onBeforeRender, F2 = KRU.krFg = { value: new THREE.Vector2(1e8, 1e9) }; FAR.mesh.onBeforeRender = (r, sc, cm) => { f(r, sc, cm); if (sc && sc.fog && sc.fog.far) F2.value.set(sc.fog.near, sc.fog.far); }; }
-      krPob(FAR.mesh.material, 'dalec', LK.pob, KRU); } krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+      krPob(FAR.mesh.material, 'dalec', LK.pob, KRU); } krFarSplit(FAR, oci); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
     if (LK.mist) krMist(root, out);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: krAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
+    /* round 16: the ground under the terraces (their floors and walls lie on or above it, the same triangles cut into bands) is never seen where all
+       three corners carry them by half or more: those triangles left out, then the tiles and the road's strips joined (krZdruzi) */
+    { const G = P.G, grp = out.ground, n = VRT + 1; let nPod = 0;
+      if (TG && LK.terr.smooth) for (const m of grp.children) { const t = m.userData.ti; if (!t) continue; const I = m.geometry.index.array, J = [], tg = (v) => TG[(t[1] * VRT + Math.floor(v / n)) * G.nx + t[0] * VRT + v % n];
+        for (let k = 0; k < I.length; k += 3) { if (tg(I[k]) >= 0.5 && tg(I[k + 1]) >= 0.5 && tg(I[k + 2]) >= 0.5) nPod++; else J.push(I[k], I[k + 1], I[k + 2]); }
+        if (J.length < I.length) m.geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(J), 1)); }
+      for (const m of [...grp.children]) { out.hrbet = (out.hrbet || 0) + krHrbet(m.geometry, oci); if (m.geometry.index && !m.geometry.index.count) grp.remove(m); }
+      for (const m of grp.children) delete m.userData.ti; out.podTerasami = nPod;
+      krZdruzi(grp, (m, c) => Math.floor((c.x - G.x0) / KR_PL) + ',' + Math.floor((c.z - G.z0) / KR_PL)); }
+    /* the terraces' (55 m) and the rocks' and buildings' (110 m) chunks with little in them joined with their neighbours, in squares of twice their size */
+    const krMali = (grp, B, max, on) => { const V = new Map(), K = (c) => Math.floor(c.x / B) + ',' + Math.floor(c.z / B), je = (m) => m.isMesh && !m.isInstancedMesh && on(m), sr = (m) => (m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere)).center;
+      for (const m of grp.children) if (je(m)) { const k = K(sr(m)); V.set(k, (V.get(k) || 0) + m.geometry.attributes.position.count); }
+      krZdruzi(grp, (m, c) => { if (!je(m)) return null; const k = K(c); return V.get(k) <= max && k; }); };
+    krMali(root, 110, 9000, (m) => m.name === 'terr'); krMali(sceneryGroup, 220, 10000, (m) => m.material === matV && m.castShadow);
+    for (const m of root.children) if (m.userData.zd === 'v' && !m.castShadow) out.hrbet += krHrbet(m.geometry, oci);
+    krZdruzi(root, (m, c) => m.userData.zd && m.userData.zd + Math.floor(c.x / (m.userData.zd === 'c' ? 2 * KR_CE : KR_CE)) + ',' + Math.floor(c.z / (m.userData.zd === 'c' ? 2 * KR_CE : KR_CE))); for (const m of root.children) delete m.userData.zd;
     out.stats = { trees: nTrees, shrubs: nShrubs + nScrub, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
     if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
