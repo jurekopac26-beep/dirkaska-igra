@@ -34,7 +34,7 @@ async function drive(set, id, way) {
     await startTrack(page, id, way);
     const r = await page.evaluate(async () => {
       const g = window.__game, R = g.race;
-      for (let i = 0; i < 1500 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(q => setTimeout(q, 0)); }
+      for (let i = 0; i < 1500 && g.phase !== 'done'; i++) { g.sim(1, true); if (!R.player.finished && (R.player.stuckT > 3 || R.player.wrongT > 3)) R.rescue(R.player); if (i % 10 === 0) await new Promise(q => setTimeout(q, 0)); }
       await new Promise(q => setTimeout(q, 1500));
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, P = R.player;
       return { phase: g.phase, tt: !!R.timeTrial, cars: R.cars.length, t: P.finishTime, laps: P.lapTimes.length, key: g.svet.key(R.track.def.id), on: g.svet.on, sv: g.svet.race, line: g.svet.res(), q: Svet.queue().length,
