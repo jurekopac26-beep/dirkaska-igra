@@ -329,6 +329,30 @@ Dve vidni izboljšavi (K1421), obe samo v senčilu in lučeh te proge; trasa, vi
 
 **Ostaja:** `zaslon.zrak` je v `js/tracks/sakhir.js` prišel z `main` (#2470) in je ostal nedotaknjen, ker veliki zaslon ni del te naloge; krog 11 ga je imel odstranjenega. Večer in noč imata od drugega pregleda (K1437) vsak svojo jakost pasu ob cesti: `floodLook.k` se v `js/world-sakhir.js` bere ob vsaki spremembi ure, zvečer 1,05 kot v krogu 11, do polne noči pade na 0,2. Skupne vrednosti 0,2 zvečer ni bilo videti kot luč reflektorjev.
 
+## Krog 13 videza (30. 12. 2026)
+
+K1454, samo `js/world-sakhir.js`; trasa, višine, ograje, trki in fizika so enaki.
+
+1. **Vezan pesek ob cesti** (vsa proga, najbolje pri 900 m): namesto ene gladke barve mehke temnejše lise in med njimi svetlejši odpihan pesek v smeri vetra.
+2. **Plitve struge** (3700 m levo, 900 m desno): prodnato ravnino prečkajo vijugasti trakovi drobnega svetlega peska s temnejšim prodom ob robu.
+3. **Manj utripanja ponoči** (`uSkNoc`): drobna zrna in kamenčki, široki okoli ene pike, so ponoči za tri četrtine šibkejši; do večera se ta del ne spremeni. Povprečna sprememba pike med zaporednima sličicama pri 900 m (krog 11 → 12 → 13): VISOKA 4,85 → 5,47 → 4,41, NIZKA 5,47 → 6,60 → 5,12. To je drugo merilo kot v pregledu K1437 (njegovo ni zapisano), zato števila niso primerljiva z 1,36 in 1,65.
+4. **Manj klicev** (`skManjKlicev`): združene mreže istega materiala, rastline in kamni iste oblike ter senčne kopije v celicah po 160 m; servisne ceste se rišejo po celicah 800 m.
+
+**Viri** (prebrani samo povzetki iskanja, strani ne): pesek ob progi vežejo z lepilom v težje kepe (Wikipedija, »Bahrain International Circuit«; tradearabia.com 2013 pa pravi, da samo leta 2004); redek močan dež poplavi plitve vadije (Wikipedija, »Geography of Bahrain«). **Ocena, brez vira:** velikost, odtenek in lega lis in strug.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva vštric; klici / tisoč oglišč, prej → potem):
+
+| | 0 m | 900 m | 3700 m |
+|---|---|---|---|
+| VISOKA dan | 307/836 → 300/830 | 266/435 → 253/477 | 266/425 → 258/468 |
+| VISOKA večer | 344/880 → 337/884 | 295/472 → 284/496 | 303/473 → 294/530 |
+| VISOKA noč | 348/887 → 333/873 | 295/470 → 285/504 | 294/455 → 291/491 |
+| NIZKA dan | 238/460 → 231/471 | 211/397 → 196/437 | 212/420 → 204/486 |
+| NIZKA večer | 261/508 → 253/530 | 230/453 → 214/472 | 234/478 → 223/554 |
+| NIZKA noč | 263/506 → 254/510 | 228/431 → 215/464 | 229/445 → 224/504 |
+
+Manj klicev stane 19 do 76 tisoč oglišč več pri 900 in 3700 m. **Ostaja:** VISOKA je na štartu zvečer in ponoči ter pri 2880 in 5200 m zvečer (318/777 in 404/834) nad ~300 klici, a pod izhodiščem (332/744 in 412/842). Slike: veja `slike/sakhir-k1454-3012`.
+
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
 Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo dejstva iz OSM in javnih višinskih modelov ter rabe tal (CLAUDE.md, Pravna varnost).

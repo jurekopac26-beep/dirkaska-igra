@@ -1036,6 +1036,8 @@
   // layers on the ground (the road's lines, the run-offs' green band, the escape ways' asphalt, the shade at the walls' foot) — a few
   // hundred vertices a piece — joined where it pays; and the still scenery and the barriers throw their shadows from copies in small
   // cells (SK_SEN m) drawn into the shadow map alone (o.shadowLo, as NIZKA's plants): the sun's box is 160 m wide, their own cells 512 m
+  // (the meshes of one material within SK_C m, the plants and stones of one shape within SK_BOX m are one; a shadow's triangles thinner than SK_TAN m, less than
+  // a dot of its map, are left out)
   function skManjKlicev(o) {
     const SK_C = 450, SK_KL = 3000, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.06, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
