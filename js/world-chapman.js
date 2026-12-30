@@ -94,10 +94,10 @@
       R = lerp(R, lerp(lerp(0.46, 0.55, q), 0.42, w) * lt, t); G = lerp(G, lerp(lerp(0.43, 0.5, q), 0.375, w) * lt, t); B = lerp(B, lerp(lerp(0.3, 0.39, q), 0.265, w) * lt, t); }
     const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.84 + 0.1 * band + 0.04 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
-      let rr = lerp(0.52, 0.595, ss) * k, rg = lerp(0.51, 0.56, ss) * k, rb = lerp(0.49, 0.5, ss) * k;   // granite / sandstone, the sandstone's layers
+      let rr = lerp(0.52, 0.6, ss) * k, rg = lerp(0.51, 0.535, ss) * k, rb = lerp(0.49, 0.445, ss) * k;   // granite / sandstone, the sandstone's layers
       // (on the contact the Graafwater beds: some tens of metres of thin reddish and purple mudstone and sandstone between the granite and the pale sandstone of the cliffs)
       const gw = sstep(line - 5, line + 3, A) * sstep(line + 34, line + 22, A); if (gw > 0) { const bed = 0.5 + 0.5 * Math.sin(A * 2.3 + fine * 3), k2 = 0.78 + 0.12 * band + 0.16 * bed;
-        rr = lerp(rr, lerp(0.44, 0.51, bed) * k2, gw); rg = lerp(rg, lerp(0.38, 0.455, bed) * k2, gw); rb = lerp(rb, lerp(0.37, 0.425, bed) * k2, gw); }
+        rr = lerp(rr, lerp(0.44, 0.52, bed) * k2, gw); rg = lerp(rg, lerp(0.375, 0.455, bed) * k2, gw); rb = lerp(rb, lerp(0.335, 0.385, bed) * k2, gw); }
       R = lerp(R, lerp(rr, 0.42, lich) + (m - 0.5) * 0.04, st); G = lerp(G, lerp(rg, 0.43, lich) + (m - 0.5) * 0.03, st); B = lerp(B, lerp(rb, 0.38, lich), st); }   // (grey-green lichen)
     { const pads = P.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k]; if (!p.gr) continue; const d = Math.hypot(x - p.x, z - p.z); if (d >= p.r + 2) continue;   // the lay-bys' plots: gravel (the parked cars stood on the fynbos' green)
       const t = sstep(p.r + 2, p.r - 3, d) * sstep(0.75, 0.9, ny), gm = (fine - 0.5) * 0.1 + (m - 0.5) * 0.06; R = lerp(R, 0.65 + gm, t); G = lerp(G, 0.61 + gm, t); B = lerp(B, 0.53 + gm * 0.9, t); } }
@@ -1125,8 +1125,8 @@
             const la = lim(ca, ta) + 0.6, lb = lim(cb, tb) + 0.6, ea = open ? Math.max(la, up) : up, eb = open ? Math.max(lb, up) : up;
             const bt = Math.min((rock ? 0.16 : 0.5) * hs(a, R, 27) * Math.min(1.6, ta - ya), open && up < 0 ? 9 : Math.max(0, upMin - q)), qt = q + bt, A = pt(ca, q, ya, R), Bq = pt(cb, q, yb, R), tl = Math.hypot(Bq[0] - A[0], Bq[2] - A[2]) || 1, tx = (Bq[0] - A[0]) / tl, tz = (Bq[2] - A[2]) / tl, N3 = (c, e, y) => [-c.nx + tx * e, y, -c.nz + tz * e];
             // its colour: the ground's own rock at that height, a little of its own for every bed and block, rust or grey on some
-            const mx = (A[0] + Bq[0]) / 2, mz = (A[2] + Bq[2]) / 2, my = (ya + ta) / 2, k0 = chCol(mx, mz, my, 0.42, 999), st = hs(a, R, 21), F = (0.92 + 0.16 * hs(R, 3, 1)) * (0.92 + 0.16 * hs(a, R, 23)), to = rock ? (st > 0.62 ? [0.58, 0.48, 0.385, (st - 0.62) * 1.1] : st < 0.22 ? [0.64, 0.615, 0.56, 0.45] : [0, 0, 0, 0]) : (st > 0.7 ? [0.53, 0.505, 0.47, 0.6] : [0, 0, 0, 0]);
-            const col = [0, 1, 2].map(k => (k0[k] + (to[k] - k0[k]) * to[3]) * F * (rock && md(R) === 3 ? [0.84, 0.79, 0.76][k] : 1));
+            const mx = (A[0] + Bq[0]) / 2, mz = (A[2] + Bq[2]) / 2, my = (ya + ta) / 2, k0 = chCol(mx, mz, my, 0.42, 999), st = hs(a, R, 21), F = (0.92 + 0.16 * hs(R, 3, 1)) * (0.92 + 0.16 * hs(a, R, 23)), to = rock ? (st > 0.62 ? [0.6, 0.44, 0.31, (st - 0.62) * 1.4] : st < 0.22 ? [0.63, 0.59, 0.51, 0.45] : [0, 0, 0, 0]) : (st > 0.7 ? [0.53, 0.505, 0.47, 0.6] : [0, 0, 0, 0]);
+            const col = [0, 1, 2].map(k => (k0[k] + (to[k] - k0[k]) * to[3]) * F * (rock && md(R) === 3 ? [0.84, 0.76, 0.72][k] : 1));
             const wv = (c, y) => y + (rock ? 0.5 * Math.sin(c.u * 0.045) : 0), foot = R <= Math.max(ca.R0, cb.R0), mB = foot ? 0.74 : dn >= 0 && q > dn + 0.2 ? 0.82 : 0.96, over = up >= 0 && upMin < q - 0.12, mT = over ? 0.78 : 1.03, cut = hi && !over && (open || upMin > q + 0.25) && ta - ya > 0.7 ? 0.14 + 0.3 * hs(a, R, 25) : 0;
             quad(M, [A, Bq, pt(cb, qt, tb - cut, R + 1), pt(ca, qt, ta - cut, R + 1)], [N3(ca, -0.24, -0.04), N3(cb, 0.24, -0.04), N3(cb, 0.24, 0.24), N3(ca, -0.24, 0.24)], col, [mB, mB, mT, mT], [[uu(ca, R), wv(ca, ya)], [uu(cb, R), wv(cb, yb)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(ca, R + 1), wv(ca, ta - cut)]], 3);
             const cq = qt + cut * 1.3; if (cut) quad(M, [pt(ca, qt, ta - cut, R + 1), pt(cb, qt, tb - cut, R + 1), pt(cb, cq, tb, R + 1), pt(ca, cq, ta, R + 1)], [N3(ca, -0.2, 0.7), N3(cb, 0.2, 0.7), N3(cb, 0.2, 1.2), N3(ca, -0.2, 1.2)], col, [1.06, 1.06, 1.1, 1.1], [[uu(ca, R + 1), wv(ca, ta - cut)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(cb, R + 1), wv(cb, tb)], [uu(ca, R + 1), wv(ca, ta)]], 3);
@@ -1352,7 +1352,7 @@
 
     /* ---- the cliffs: crags where the slope beside the road is steep (granite boulders low down, the orange sandstone higher up) ---- */
     {
-      const RV = rng(3051), RS = rng(3053), gran = [[0.6, 0.59, 0.56], [0.53, 0.53, 0.51], [0.58, 0.56, 0.5]], sand = [[0.58, 0.525, 0.45], [0.51, 0.465, 0.41], [0.63, 0.585, 0.51], [0.48, 0.455, 0.415]], graaf = [[0.49, 0.38, 0.32], [0.44, 0.35, 0.31], [0.52, 0.4, 0.32], [0.46, 0.36, 0.29]];
+      const RV = rng(3051), RS = rng(3053), gran = [[0.6, 0.59, 0.56], [0.53, 0.53, 0.51], [0.58, 0.56, 0.5]], sand = [[0.58, 0.47, 0.37], [0.5, 0.41, 0.33], [0.64, 0.54, 0.43], [0.47, 0.43, 0.38]], graaf = [[0.49, 0.38, 0.32], [0.44, 0.35, 0.31], [0.52, 0.4, 0.32], [0.46, 0.36, 0.29]];
       // (the rock at a place, as the ground's colour: granite below the ragged contact, the reddish Graafwater beds in the first tens of metres above it, the sandstone higher up)
       const rockOf = (x, z, A) => { const line = 110 + (P.c4(x, z) - 0.5) * 50; return A < line ? gran : A < line + 28 ? graaf : sand; };
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {
