@@ -5513,6 +5513,7 @@ const Garage3D = (function () {
   // floor's mirror: towards its camera. After each draw its own place and size back (lit() grows the head lamps' glows).
   function glowNear(s, sg) {
     const p = new V3(), sc = new V3(), w = new V3(), e = new V3(), ax = new V3();
+    s.raycast = () => {};   // (K1388: a lit glow is light, not a surface: the second tap on the same place met it and took the bonnet, the lamps stayed on)
     s.onBeforeRender = function (r, sn, cam) {
       p.copy(s.position); sc.copy(s.scale);
       if (cam.layers.mask === 1 << DIM_L) { s.scale.setScalar(1e-6); s.updateMatrixWorld(); return; }
