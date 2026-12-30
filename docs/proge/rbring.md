@@ -198,3 +198,17 @@ Krogi 1–3 so preneseni na svež `main` (s popravki robnikov, tabel ob startu i
 - **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308); zeleni pas se pri ~3742 m še konča naravnost; temne lise trave pri ~2300 m desno so blede, a še vidne.
 - **Meritev** (`PERF_ONLY=rbring node tests/browser/perf.test.mjs`): `main` 184 klicev risanja na sličico (največ 222) in 323 tisoč oglišč (največ 394 tisoč), JS 2,8 ms; potem 190 (230) in 375 tisoč (406 tisoč), JS 2,9 ms.
 - **Slike** pred (`main` 66460e8b) in po: `docs/slike/rbring-videz7-2912/`.
+
+## Osmi krog videza (K1299, 29. 12. 2026)
+
+Popravek po pregledu K1297. Samo risanje in samo rbring; os, širine, robniki, ograje, tla za vožnjo in lege dreves so nespremenjeni.
+
+| Razlika | Popravek | Vir |
+|---|---|---|
+| VISOKA v gozdu pri ~3360 in ~3420 m: listnate bukve in njihove sence čez milijon oglišč | senco bukve meče lahka krošnja (deblo in pet gruč); bukve nad 45 m od kamere brez spodnjih ploskev gruč, ki jih kamera od zgoraj ne vidi, in s tretjino listov; ploskve v notranjosti drugih gruč se ne rišejo | meritev |
+| Zeleni pas pri ~3742 m se konča naravnost | konca pasu se zožita na 9 m kot pri produ | presoja |
+| Temne lise trave pri ~2300 m | lise sočne trave so na tretjini prejšnje moči | ESA WorldCover (enoten travnik); moč: presoja |
+
+- **Ostane**: konec izletnega asfalta (vprašanje A/B na #2308).
+- **Meritev** (šest mest na krogu in obhod 14 mest, 844 × 390, VISOKA; tisoč oglišč): 3360 m prej 1219, zdaj 797; 3420 m prej 1292, zdaj 874 (`main` 415 in 458); največ na vseh merjenih mestih 880.
+- **Slike** pred (e6063d97) in po: `docs/slike/rbring-visoka-k1299-2912/`.

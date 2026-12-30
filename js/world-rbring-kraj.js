@@ -78,7 +78,8 @@
   const LISTJE = 210;
   const KROSNJA = [[-0.01, 0.69, 0, 0.27, 1.05, 0.72, 1.3], [0.13, 0.57, 0.07, 0.2, 0.92, 0.7, 1.24], [-0.14, 0.56, 0.06, 0.195, 0.92, 0.7, 1.24], [0.02, 0.54, -0.15, 0.195, 0.92, 0.68, 1.22],
     [0.1, 0.81, -0.05, 0.155, 0.95, 0.8, 1.38]];   // (the crown's clumps: x, y, z, radius, height, darkest, lightest)
-  function krosnja(b, R, col, dalec) {   // (dalec: the lighter crown's faces are put there, K1299)
+  const skrit = (P, i, x) => { const p = i * 3; return KROSNJA.some(k => k[0] !== x && Math.hypot(P[p] - k[0], (P[p + 1] - k[1]) / k[4], P[p + 2] - k[2]) < k[3] * 0.8); };   // (K1299: a face deep in another clump is never seen: not drawn)
+  function krosnja(b, R, col, spodaj) {   // (spodaj: the clumps' undersides are put there, K1299)
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], K = [];
     const clump = (x, y, z, r, sy, cc, lo, hi, cut) => {
       const M = A.ICO1, ph = R() * 6.28, id = [], inn = [x, y, z]; K.push([x, y, z, r, sy, cc, lo, hi]);
@@ -87,10 +88,8 @@
         const g = (lo + (hi - lo) * t * t) * (1 + 0.2 * e + 0.6 * u), l = Math.hypot(nx, ny, nz) || 1;
         id.push(b.v(x + v[0] * r * k, y + v[1] * r * sy * k, z + v[2] * r * k, nx / l, ny / l, nz / l, [cc[0] * g * (1 + 0.1 * t), cc[1] * g, cc[2] * g * (1 - 0.18 * t)]));
       }
-      const skrit = (i) => { const p = i * 3; return KROSNJA.some(k => k[0] !== x && Math.hypot(b.P[p] - k[0], (b.P[p + 1] - k[1]) / k[4], b.P[p + 2] - k[2]) < k[3] * 0.8); };   // (K1299: a face deep in another clump is never seen: not drawn)
-      for (const f of M.F) if (M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1] >= cut * 3 && !f.every(k => skrit(id[k]))) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
-      if (dalec) { const m = id.slice(0, 12).map(k => { const p = k * 3, v = [0, 1, 2].map(q => inn[q] + (b.P[p + q] - inn[q]) * 1.08); return b.v(v[0], v[1], v[2], b.N[p], b.N[p + 1], b.N[p + 2], [b.C[p], b.C[p + 1], b.C[p + 2]]); });
-        const n = b.I.length; for (const f of A.ICO_F) if (!f.every(k => skrit(id[k]))) b.t(m[f[0]], m[f[1]], m[f[2]], inn); dalec.push(...b.I.splice(n)); }
+      for (const f of M.F) { const u = M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1]; if (u < cut * 3 || f.every(k => skrit(b.P, id[k], x))) continue;
+        const n = b.I.length; b.t(id[f[0]], id[f[1]], id[f[2]], inn); if (spodaj && u < -0.3) spodaj.push(...b.I.splice(n)); }
     };
     KROSNJA.forEach(([x, y, z, r, sy, lo, hi], k) => clump(x, y, z, r, sy, sh(col, 0.95 + R() * 0.12), lo, hi, k ? -0.4 : -0.6));
     for (let q = 0, n = 0; n < LISTJE && q < 900; q++) {   // a spray on the surface of a clump where no other clump covers it
@@ -128,18 +127,19 @@
   function lahkaSenca() {
     const b = new A.AB(), V = A.ICO1.V.slice(0, 12), one = [1, 1, 1];
     A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, one);
-    for (const [x, y, z, r, sy] of KROSNJA) { const k = r * 0.93, id = V.map(v => b.v(x + v[0] * k, y + v[1] * k * sy, z + v[2] * k, v[0], v[1], v[2], one)); for (const f of A.ICO_F) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]); }   // (0.93: just inside the leafy crown, else it would lie in its own shadow)
+    for (const [x, y, z, r, sy] of KROSNJA) { const k = r * 0.93, id = V.map(v => b.v(x + v[0] * k, y + v[1] * k * sy, z + v[2] * k, v[0], v[1], v[2], one)); for (const f of A.ICO_F) if (!f.every(q => skrit(b.P, id[q], x))) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]); }   // (0.93: just inside the leafy crown, else it would lie in its own shadow)
     return b.geometry();
   }
-  // (K1299: and the crown itself: a chunk whose nearest beech is over DALEC from the camera draws the coarser clumps and a part of the leaves. One index
-  // holds both, [coarse clumps][trunk][leaves, the first part][the other leaves][fine clumps], and the draw range picks one: not a draw more)
-  const DALEC = 55, LISTJE_D = 70;
+  // (K1299: and the crown itself: a chunk whose nearest beech is over DALEC from the camera draws it without the clumps' undersides, which the camera above
+  // never sees there, and with a part of the leaves. One index holds both, [undersides][clumps][trunk][leaves, the first part][the other leaves], and the
+  // draw range picks one: not a draw more)
+  const DALEC = 45, LISTJE_D = 70;
   let bukev = null;   // (each build's own: the hue is multiplied into it)
   function bukevLod() {
     const b = new A.AB(), d = []; A.aTrunk(b, 0, -0.02, 0, 0.04, 0.8, 5, [0.42, 0.4, 0.36]); const n0 = b.I.length;
     krosnja(b, seeded(7301), [0.2, 0.35, 0.13], d); const n1 = b.I.length - LISTJE * 3, I = b.I;
-    b.I = d.concat(I.slice(0, n0), I.slice(n1), I.slice(n0, n1));
-    return { g: b.geometry(), blizu: [d.length, I.length], dalec: [0, d.length + n0 + LISTJE_D * 3] };
+    b.I = d.concat(I.slice(n0, n1), I.slice(0, n0), I.slice(n1));
+    return { g: b.geometry(), blizu: [0, b.I.length], dalec: [d.length, n1 + LISTJE_D * 3] };
   }
   function lodBukve(m) {
     const g = m.geometry, a = m.instanceMatrix.array, X = bukev, x0 = m.position.x, z0 = m.position.z; for (const k of ['position', 'normal', 'color']) g.setAttribute(k, X.g.attributes[k]); g.setIndex(X.g.index); g.setDrawRange(X.blizu[0], X.blizu[1]);
