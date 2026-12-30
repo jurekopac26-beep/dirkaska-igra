@@ -390,13 +390,13 @@ const Garage3D = (function () {
       const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(236,240,245,0.35)'); gr.addColorStop(1, 'rgba(236,240,245,0.15)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       for (let x = 2; x < w; x += 4) { g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(x, 0, 1, h); }
       for (const [x, k] of [[30, 0.18], [66, 0.1]]) { const s = g.createLinearGradient(x, 0, x + 26, 0); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(0.5, 'rgba(255,255,255,' + k + ')'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.save(); g.transform(1, 0, -0.6, 1, 0, 0); g.fillRect(x, 0, 26 + h, h); g.restore(); } });
-    // the back-lit sign: the game's own name, channel letters in two lines of one width (each one's dark side under it, then the lit face;
+    // the back-lit sign: »GARAŽA« and the bay's number (no name of a company or a brand on the wall), channel letters in two lines of one width (each one's dark side under it, then the lit face;
     // two lines: it fits left of the car as the home view sees it; 237 texels a metre, as the old one's 256)
     TX.sign = canvasTex(512, 256, (g, w, h) => {
       const F = (px) => 'italic 900 ' + px + 'px Roboto, "Arial Black", Arial, sans-serif', W = 380; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-      g.font = F(50); const sa = 50 * W / g.measureText('APEX').width, sb = 50 * W / g.measureText('RACING').width, ya = 20 + sa * 0.72, yb = ya + 17 + sb * 0.72;
+      g.font = F(50); const sa = 50 * W / g.measureText('GARAŽA').width, sb = 50 * W / g.measureText('BOKS 7').width, ya = 20 + sa * 0.94, yb = ya + 17 + sb * 0.72;
       const line = (t, px, y, col, glow) => { g.font = F(px); g.shadowBlur = 0; g.fillStyle = 'rgba(14,15,18,0.9)'; g.fillText(t, w / 2 + 3, y + 4.5); g.shadowColor = glow; g.shadowBlur = GLOW.blur / 2; g.fillStyle = col; g.fillText(t, w / 2, y); };
-      line('APEX', sa, ya, '#ffd23f', 'rgba(255,190,40,0.9)'); line('RACING', sb, yb, '#f4f8ff', 'rgba(160,210,255,0.9)');
+      line('GARAŽA', sa, ya, '#ffd23f', 'rgba(255,190,40,0.9)'); line('BOKS 7', sb, yb, '#f4f8ff', 'rgba(160,210,255,0.9)');
     });
     // the car's contact shadow: a rounded rectangle, darkest under the body, soft at its edge (on the blob plane: len x 1.25, wid x 1.45)
     TX.under = canvasTex(128, 128, (g, w, h) => {

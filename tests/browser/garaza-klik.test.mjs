@@ -209,6 +209,9 @@ for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await size(w, h);
     const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
     return { on: t.classList.contains('on') && !!t.textContent && b.width > 0, covers: K.length, inside: b.left >= 0 && b.right <= innerWidth }; }, el));
   T.check(`a message at ${w}×${h}: seen whole, never on the menu or the buttons`, M.every(m => m.on && !m.covers && m.inside), J(M)); }
+// (the pictures are over: from here on nothing is read off the drawing, so it is off again as at the start. It once stayed on, and the shows of
+// sections 9, 10 and 12, drawn whole with software WebGL, took over half of the test's time: stopped at 30 min on GitHub)
+await page.evaluate(() => __draw(false));
 // 7. Vehicles for rent. The sign RENT A CAR stood on the front shelf; now the car that can be rented is one of those the buttons for changing the car
 //    bring to the table (its half with the car / truck switch, then the arrows), with »Najemi« and the price under it, and nothing else on the page names it.
 { await size(412, 915);
