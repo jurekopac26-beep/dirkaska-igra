@@ -788,14 +788,24 @@
   // VISOKA in a crowd (22 cars, each its own draws): the shared builder's 128 m chunks of one material put together, the nearest pair first, up to
   // LU_KOS.max index entries: fewer draws, the same triangles, so the same picture, and no more vertices, as js/perf-mesta.js draws of a bigger mesh
   // only the stretch in view. Left as they are: a kind heavier than LU_KOS.vse on the whole track (the verge's pebbles), the ground's tiles, the
-  // plants (instanced: with their distance they cost more than they save), what World keeps a hold of and what moves. Only after the build and under
+  // plants (instanced: with their distance they cost more than they save), what World keeps a hold of and what moves. The see-through layers (the
+  // road's wear over its marks) are drawn in the order they were made: those are joined only where no other layer comes between; and
+  // the paint on the road (the grid, the DRS lines) stays by itself: js/world-cesta.js wears it afterwards, finding it mesh by mesh. Only after the build and under
   // World's own numbers (the seeded race as before), and only on VISOKA: the lower tiers are as they were
   const LU_KOS = { max: 24000, vse: 250000 };
   function luZdruzi(out) {
-    const root = out.root, G = new Map(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
+    const T = API.T, root = out.root, G = new Map(), VR = new Map(), I0 = new THREE.Matrix4(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
+    const S = []; root.traverse((o) => { if (o.material && o.material.transparent) S.push(o); }); S.sort((a, b) => a.renderOrder - b.renderOrder || a.id - b.id);
+    S.forEach((o, i) => { const p = S[i - 1]; VR.set(o, !p ? 0 : VR.get(p) + (p.material !== o.material || p.renderOrder !== o.renderOrder ? 1 : 0)); });
+    const crta = (o) => {   // (a plain coloured mesh with a third of its points on the road or more)
+      const m = o.material, P = o.geometry.attributes.position; if (!m.isMeshLambertMaterial || !m.vertexColors || m.map || m.transparent) return false;
+      let n = 0, on = 0; for (let k = 0, st = Math.max(1, Math.floor(P.count / 40)); k < P.count; k += st) {
+        const x = P.getX(k), z = P.getZ(k); let bd = Infinity, b = 0; for (let i = 0; i < T.N; i++) { const d = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
+        n++; if (Math.sqrt(bd) < T.wAt(b)) on++; }
+      return on > 0.33 * n; };
     const add = (o) => {
-      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o.matrixAutoUpdate || o.children.length || Array.isArray(o.material) || o.hasOwnProperty('onBeforeRender') || o.geometry.groups.length || o === out.dyn.far) return;
-      const at = o.geometry.attributes, k = [o.parent.id, o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, !o.geometry.index, ...Object.keys(at).sort().map((a) => a + at[a].itemSize)].join();
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o.matrixAutoUpdate || o.children.length || Array.isArray(o.material) || o.hasOwnProperty('onBeforeRender') || o.geometry.groups.length || o === out.dyn.far || !o.matrix.equals(I0) || crta(o)) return;
+      const at = o.geometry.attributes, k = [o.parent.id, o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, VR.get(o), !o.geometry.index, ...Object.keys(at).sort().map((a) => a + at[a].itemSize)].join();
       if (!G.has(k)) G.set(k, []); G.get(k).push(o);
     };
     for (const o of root.children) if (o.isGroup) { if (o !== out.ground) o.children.forEach(add); } else add(o);
@@ -813,7 +823,7 @@
         for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > LU_KOS.max) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
         if (!b) break; const [p, q] = b; p.L.push(...q.L); p.s.union(q.s); p.n += q.n; C.splice(C.indexOf(q), 1);
       }
-      for (const c of C) if (c.L.length > 1) { const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
+      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
     } });
   }
   World.ext.lusail = function* (scene, tex, opts) { const out = yield* World.ext.rbring(scene, tex, opts); luCalm(out.root); if (API.LOD && API.LOD.tier >= 2) luZdruzi(out); return out; };   // (the shared builder: js/world-rbring.js)
