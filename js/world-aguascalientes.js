@@ -941,11 +941,35 @@
     };
     scene.onAfterRender = function () { vrni(); return post.apply(this, arguments); };
   }
+  // the barriers' still, opaque meshes on the root that share a material (the wall, its cap, the debris fence: six or seven stretches each, 200 m
+  // long) joined into one mesh each: the same triangles in the same order, a draw call for each kind instead of each stretch in view; marked
+  // for js/perf-mesta.js, so only the part in view is drawn. Small sets only (up to AG_ZDR points), none with a name, data or place of its own
+  const AG_ZDR = 8000;
+  function agZdruzi(w, scene) {
+    const by = new Map(), cull = new Set((w.cull || []).map(c => c.m)), E = new THREE.Matrix4(); for (const p of w.shadowLo || []) { cull.add(p[0]); cull.add(p[1]); }
+    for (const m of w.root.children) {
+      const g = m.geometry, t = m.material; if (!m.isMesh || m.isInstancedMesh || m.name || m.children.length || cull.has(m) || !m.visible || !m.frustumCulled || !t.isMaterial || t.transparent || m.customDepthMaterial || Object.keys(m.userData).length || !g.index || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.count !== Infinity) continue;
+      m.updateMatrix(); if (!m.matrix.equals(E)) continue;
+      const k = [t.uuid, m.castShadow, m.receiveShadow, m.renderOrder, m.layers.mask, ...Object.keys(g.attributes).map(a => { const q = g.attributes[a]; return a + q.itemSize + q.normalized + q.array.constructor.name; })].join('|'); let L = by.get(k); if (!L) by.set(k, L = []); L.push(m);
+    }
+    let into = 0, meshes = 0;
+    for (const L of by.values()) {
+      const n = L.reduce((s, m) => s + m.geometry.attributes.position.count, 0); if (L.length < 3 || n > AG_ZDR) continue;
+      L.push(...L.splice(0, L.length >> 1));   // (the list's two ends on the back straight, not at the start: with both in view the whole mesh is drawn)
+      const f = L[0], g = new THREE.BufferGeometry(), I = [];
+      for (const a in f.geometry.attributes) { const q = f.geometry.attributes[a], A = new q.array.constructor(n * q.itemSize); let o = 0; for (const m of L) { A.set(m.geometry.attributes[a].array, o); o += m.geometry.attributes[a].array.length; } g.setAttribute(a, new THREE.BufferAttribute(A, q.itemSize, q.normalized)); }
+      let o = 0; for (const m of L) { for (const i of m.geometry.index.array) I.push(i + o); o += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(new Uint16Array(I), 1)); g.computeBoundingSphere();
+      const M = new THREE.Mesh(g, f.material); M.castShadow = f.castShadow; M.receiveShadow = f.receiveShadow; M.renderOrder = f.renderOrder; M.matrixAutoUpdate = f.matrixAutoUpdate;
+      const C = w.root.children, at = C.indexOf(f); for (const m of L) { w.root.remove(m); m.geometry.dispose(); } w.root.add(M); C.splice(C.indexOf(M), 1); C.splice(at, 0, M);
+      World.perfMesta.markOne(M, scene, 24); into++; meshes += L.length;
+    }
+    return { into, meshes };
+  }
   function agLahko(w, track, opts, scene) {
     if (!(opts.tier > 0)) return null;
     return API.ownRnd(() => {
       // (agStik and agZaplate keep their order: see-through layers of different colours lie on one another there, a road's asphalt under its cracks)
-      const r = agRazrezi(w); w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
+      const zdr = agZdruzi(w, scene), r = agRazrezi(w); r.zdr = zdr; w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
         else if (m.isMesh && !m.isInstancedMesh && m.castShadow && !m.name && !m.children.length && m.material.type === 'MeshLambertMaterial' && !m.material.transparent && !m.geometry.index && !m.geometry.groups.length && m.geometry.attributes.position.count > 6000) agKulise(m); });
       agEkipe(w, scene);
       return Object.assign(r, World.perfMesta.mark(w, track, opts, scene, 1500));
