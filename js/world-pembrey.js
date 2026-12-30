@@ -392,7 +392,7 @@
      of 24 m (peKosi), and of each only the stretch between the first and the last square in the view is drawn (js/perf-mesta.js, in the sun's
      shadow map too). On VISOKA the small instanced plants likewise (peSadike). No plant or thing is taken out. Called by js/perf-mesta.js once the
      world is whole */
-  const PE_KOS = 24000;
+  const PE_KOS = 24000, PE_KOS1 = 16000;   // (PE_KOS1: what casts no shadow is drawn once, so smaller pieces cost it one call each, not two, and less out of the view is drawn)
   const PE_ID = new THREE.Matrix4();
   function peZdruzi(w) {
     const lo = new Set(), P0 = THREE.Object3D.prototype, L = new Map(), noter = (v, d) => { if (!v || typeof v !== 'object' || d > 3) return; if (v.isObject3D) { if (v !== w.root) lo.add(v); return; } if (ArrayBuffer.isView(v) || v.isBufferGeometry || v.isMaterial || v.isTexture) return;
@@ -417,16 +417,16 @@
       if (m0.geometry.index) { const J = new Uint32Array(M.reduce((n, m) => n + m.geometry.index.count, 0)); let o = 0, b = 0;
         for (const m of M) { const I = m.geometry.index; for (let i = 0; i < I.count; i++) J[o++] = I.array[i] + b; b += m.geometry.attributes.position.count; } g.setIndex(new THREE.BufferAttribute(J, 1)); }
       // the pieces are put into the group's own first meshes: their places in the scene and their numbers, by which the see-through ones are drawn one over another, stay
-      const G = peKosi(g, M.length), out = M.slice(0, G.length); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; });
+      const G = peKosi(g, M.length, m0.castShadow), out = M.slice(0, G.length); G.forEach((h, i) => { M[i].geometry.dispose(); M[i].geometry = h; });
       for (const m of M.slice(G.length)) { m.parent.remove(m); m.geometry.dispose(); }
       if (w.cullFog && w.cullFog.includes(m0)) w.cullFog = w.cullFog.filter(m => !M.includes(m) || out.includes(m));
       iz += M.length; v += out.length;
     }
     return { iz, v };
   }
-  // a geometry cut into at most mx pieces of about PE_KOS points, each a compact place, its triangles in order by squares of 24 m halved again and again across the longer side.
+  // a geometry cut into at most mx pieces of about PE_KOS points (PE_KOS1 without a shadow), each a compact place, its triangles in order by squares of 24 m halved again and again across the longer side.
   // (Without an index: things made one after another; triangles that touch stay together and in their order, for a patch lies on another by the order they are drawn in)
-  function peKosi(g, mx) {
+  function peKosi(g, mx, senca) {
     const p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I ? I.length : g.attributes.position.count) / 3 | 0, X = new Float32Array(n), Z = new Float32Array(n), Q = new Map();
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const daj = (t, x, z) => { const k = Math.floor(x / 24) + ',' + Math.floor(z / 24); let q = Q.get(k); if (!q) Q.set(k, q = { x: Math.floor(x / 24) * 24, z: Math.floor(z / 24) * 24, T: [] }); q.T.push(t); };
     const konec = (t) => { for (let i = od; i < t; i++) daj(i, (x0 + x1) / 2, (z0 + z1) / 2); od = t; };
@@ -440,7 +440,7 @@
       if (a1 - a0 >= b1 - b0) L.sort((q, r) => q.x - r.x || q.z - r.z); else L.sort((q, r) => q.z - r.z || q.x - r.x);
       const h = m >> 1, f = m > 1 ? h / m : 0.5; while (i < L.length - 1 && (i === 0 || u < s * f)) u += L[i++].T.length;
       return m > 1 ? [...(h > 1 ? deli(L.slice(0, i), h) : [L.slice(0, i)]), ...(m - h > 1 ? deli(L.slice(i), m - h) : [L.slice(i)])] : [...deli(L.slice(0, i), 1), ...deli(L.slice(i), 1)]; };
-    const m = Math.min(mx, Math.max(1, Math.round(n * 3 / PE_KOS))), S = m > 1 ? deli([...Q.values()], m) : [[...Q.values()]], nv = g.attributes.position.count, R = new Int32Array(nv);
+    const m = Math.min(mx, Math.max(1, Math.round(n * 3 / (senca ? PE_KOS : PE_KOS1)))), S = m > 1 ? deli([...Q.values()], m) : [[...Q.values()]], nv = g.attributes.position.count, R = new Int32Array(nv);
     return S.filter(L => L.length).map((L) => {
       const T = deli(L, 1).flatMap(q => q.T), V = [], J = new Uint32Array(T.length * 3), h = new THREE.BufferGeometry(); R.fill(-1);
       for (let t = 0; t < T.length; t++) for (let k = 0; k < 3; k++) { const a = I ? I[T[t] * 3 + k] : T[t] * 3 + k; if (R[a] < 0) { R[a] = V.length; V.push(a); } J[t * 3 + k] = R[a]; }
@@ -469,7 +469,7 @@
             if (veter) { const q = y * y * 0.16; W[o * 4] = q * e[0]; W[o * 4 + 1] = q * e[2]; W[o * 4 + 2] = q * 0.7 * e[8]; W[o * 4 + 3] = e[12] * 0.31 + e[14] * 0.23; V[o * 2] = q * 0.7 * e[10]; } } } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); if (veter) { g.setAttribute('peW', new THREE.BufferAttribute(W, 4)); g.setAttribute('peV', new THREE.BufferAttribute(V, 2)); }
       g.setAttribute('peId', new THREE.BufferAttribute(Id, 1)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(J), 1));
-      const G = peKosi(g, 64), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
+      const G = peKosi(g, 64, m0.castShadow), kje = new Uint8Array(nv), v1 = new Uint32Array(nv); g.dispose();
       G.forEach((h, q) => { const a = h.attributes.peId.array; for (let v = 0; v < a.length; v++) { kje[a[v]] = q; v1[a[v]] = v; } h.deleteAttribute('peId'); h.attributes.color.noSeason = true; });
       let t = t0; if (veter) { t = t0.clone(); t.onBeforeCompile = (sh, r) => { t0.onBeforeCompile(sh, r); sh.vertexShader = sh.vertexShader.replace('uniform float uWind;', 'uniform float uWind;\nattribute vec4 peW;\nattribute vec2 peV;').replace('float wPh = 0.0;', 'float wPh = peW.w;').replace(/float wK = [^;]*;\s*transformed\.x \+= [^;]*;\s*transformed\.z \+= [^;]*;/, 'float wA = sin(uWind * 2.1 + wPh), wB = sin(uWind * 1.63 + wPh * 1.3);\ntransformed.x += peW.x * wA + peW.z * wB;\ntransformed.z += peW.y * wA + peV.x * wB;'); }; t.customProgramCacheKey = () => t0.customProgramCacheKey() + 'Pe'; }
       const nm = G.map((h) => { const m = new THREE.Mesh(h, t); m.name = m0.name; m.castShadow = m0.castShadow; m.receiveShadow = m0.receiveShadow; m.renderOrder = m0.renderOrder; m.matrixAutoUpdate = false; m.userData.noVz = true; m0.parent.add(m); if (veter) peOkno(m); return m; });
@@ -481,7 +481,7 @@
     return nove.length;
   }
   // VISOKA: the trees stand in chunks of 256 m, most of one to four, each drawn twice (its shadow too): those of one shape, where there are few of it, joined into places of up to PE_DREV points, the same trees
-  const PE_DREV = 4000;
+  const PE_DREV = 9000;
   function peDrevesa(w) {
     const L = new Map(); let iz = 0, v = 0;
     w.root.traverse((m) => { const u = m.userData; if (!m.isInstancedMesh || !u.vb || !u.th || !u.tb || Object.keys(u).length !== 3 || !m.instanceColor || !m.castShadow || !m.visible || m.customDepthMaterial || m.children.length) return;
