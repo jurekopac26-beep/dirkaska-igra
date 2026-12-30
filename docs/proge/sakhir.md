@@ -271,7 +271,7 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 
 ## Pregled kroga 10 in oglišča (30. 12. 2026)
 
-- **Velik zaslon ob glavni tribuni:** slika v živo je zdaj iz zraka (`zaslon.zrak: [52, 34, 12]`, m pred avtom, nad njim in vstran): vodilni avto je ves čas v kadru. Prej je kamera 330 m stran gledala skozi sive stebre in v sliko risala pol proge. Slika porabi ~70 klicev namesto ~260. Druge proge brez `zrak` ostanejo enake.
+- **Velik zaslon ob glavni tribuni:** slika v živo je zdaj iz zraka (`zaslon.zrak: [52, 34, 12]`, m pred avtom, nad njim in vstran): vodilni avto je ves čas v kadru. Prej so ga ponekod (vodilni ~200 m za 5150 m) z 330 m stran zakrivali sivi stebri, drugje je bila slika čista; risala je velik del proge. Slika porabi ~70 klicev namesto ~260. Druge proge brez `zrak` ostanejo enake.
 - **Grmi ob cesti:** skrita sredica ima 24 oglišč namesto 60; vejice stojijo, kjer so stale.
 - **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810.
 - **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. Valovi zato ostanejo do uporabnikove odločitve; `prodVal: 0` v `def.sk` jih ugasne.
