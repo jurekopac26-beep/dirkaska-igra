@@ -72,12 +72,12 @@
   // unit trees (height 1): 0 the Corsican pine of the plantations: a long bare grey-brown trunk, a broad uneven crown of dark needles in the
   // top half; 1 the silver birch: a slim white trunk, a tall narrow crown, lighter; far: one plain clump, no underside
   function peTreeGeo(kind, far) {
-    const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH, fino = API.LOD.tier > 1; API.ROCK_SMOOTH = true;   // (fino, »Videz, 13. krog«: on VISOKA the few trees that stand alone, the birch and the low pine, in twice the sprays and smaller ones: a few big flat plates before)
     if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
       const c = [0.235, 0.29, 0.145];
       API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
       if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
-      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R, true); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R, true); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R, true); }
+      else { const d = fino ? 2 : 1, f = fino ? 0.74 : 1; peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32 * d, 0.075 * f, c, R, true); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38 * d, 0.078 * f, c, R, true); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26 * d, 0.068 * f, c, R, true); }
     } else if (kind === 0) {
       const c = [0.19, 0.285, 0.165];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
@@ -87,7 +87,7 @@
       const c = API.peJesen ? [0.56, 0.47, 0.13] : [0.29, 0.42, 0.16];   // (yellow in October)
       API.cyl(g, 0, -0.02, 0, 0.016, 0.8, 3, [0.78, 0.78, 0.74], null, 0.005);
       if (far) peGruda(g, 0, 0.34, 0, 0.16, 0.64, 6, 4, c, R, false);
-      else { peKrosnja(g, 0.015, 0.5, 0.01, 0.2, 0.25, 34, 0.062, c, R); peKrosnja(g, -0.01, 0.76, -0.01, 0.135, 0.21, 24, 0.056, c, R); }   // (»Videz, 8. krog«: broad below, narrowing to the top, in smaller sprays; one egg on a bare pole before)
+      else { const d = fino ? 2.5 : 1, f = fino ? 0.6 : 1; peKrosnja(g, 0.015, 0.5, 0.01, 0.2, 0.25, 34 * d, 0.062 * f, c, R); peKrosnja(g, -0.01, 0.76, -0.01, 0.135, 0.21, 24 * d, 0.056 * f, c, R); }   // (»Videz, 8. krog«: broad below, narrowing to the top, in smaller sprays; one egg on a bare pole before)
     }
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
@@ -174,22 +174,22 @@
     });
   }
   // the tyre walls (»Videz, 12. krog«): the shared picture is nearly black and its top edge, drawn out over the wall's top, was a black ribbon round the whole
-  // circuit. Here tyres weathered to a dusty grey: below (v 0-0.55) the stacks from the front, four to the 3 m of a picture and five high, one in four of them once
-  // painted white and one red; above (v 0.55-1) their rings from over the wall, as the chase camera sees them. The same points: only their uv and the outer edge's shade change
+  // circuit. Here tyres weathered to a dusty grey: below (v 0-0.55) the stacks from the front, four to the 3 m of a picture and five high, unpainted (round 13);
+  // above (v 0.55-1) their rings from over the wall, as the chase camera sees them. The same points: only their uv and the outer edge's shade change
   let peGm = null;
   function gumeTex() {
     if (peGm) return peGm;
     const W = 512, H = 256, U = 128, Y = 115, c = document.createElement('canvas'), r = rng(1429); c.width = W; c.height = H; const x = c.getContext('2d'), sv = (v) => `rgb(${v | 0},${(v * 0.985) | 0},${(v * 0.95) | 0})`;
     x.fillStyle = sv(66); x.fillRect(0, 0, W, H);
-    const barva = (k) => (k === 1 ? [186, 182, 172] : k === 3 ? [164, 78, 68] : null);
-    for (let k = 0; k < 4; k++) { const cx = (k + 0.5) * U, B = barva(k), v0 = 124 + 22 * r(), col = (f) => (B ? `rgb(${B.map((q) => (q * f) | 0)})` : sv(v0 * f));
+    const TON = [[128, 126, 120], [146, 142, 132], [116, 115, 112], [137, 131, 118]];   // (»Videz, 13. krog«: no paint: neither OSM nor any description found gives the walls a colour, so plain rubber, each stack bleached and dusted its own way)
+    for (let k = 0; k < 4; k++) { const cx = (k + 0.5) * U, B = TON[k], v0 = 0.95 + 0.12 * r(), col = (f) => `rgb(${B.map((q) => (q * v0 * f) | 0)})`;
       x.fillStyle = col(0.9); x.beginPath(); x.ellipse(cx, Y / 2, 62, Y / 2 - 1, 0, 0, TAU); x.fill();   // (the ring from above: the shoulder, the side wall lighter, the rim's edge, the hollow with earth and leaves in it)
       x.lineWidth = 13; x.strokeStyle = col(1.08); x.beginPath(); x.ellipse(cx, Y / 2, 46, Y / 2 - 15, 0, 0, TAU); x.stroke();
       x.lineWidth = 2; x.strokeStyle = sv(84); x.beginPath(); x.ellipse(cx, Y / 2, 54, Y / 2 - 8, 0, 0, TAU); x.stroke();
       x.fillStyle = sv(62); x.beginPath(); x.ellipse(cx, Y / 2, 32, Y / 2 - 28, 0, 0, TAU); x.fill();
       x.fillStyle = 'rgb(92,84,66)'; x.beginPath(); x.ellipse(cx + 3, Y / 2 + 4, 23, Y / 2 - 36, 0, 0, TAU); x.fill();
-      for (let q = 0, h = (H - Y) / 5; q < 5; q++) { const y = Y + q * h, f = 0.86 + 0.2 * r(), dx = (r() - 0.5) * 5, g = x.createLinearGradient(0, y, 0, y + h), P = B && q < 4;   // (the stack: each tyre lit on its upper shoulder, dark in the joint)
-        const cf = (m) => (P ? `rgb(${B.map((v) => (v * m * f) | 0)})` : sv(v0 * m * f)); g.addColorStop(0, sv(64)); g.addColorStop(0.16, cf(1.12)); g.addColorStop(0.6, cf(0.94)); g.addColorStop(1, sv(60));
+      for (let q = 0, h = (H - Y) / 5; q < 5; q++) { const y = Y + q * h, f = 0.86 + 0.2 * r(), dx = (r() - 0.5) * 5, g = x.createLinearGradient(0, y, 0, y + h), m0 = q > 3 ? [0.98, 0.96, 0.86] : [1, 1, 1];   // (the stack: each tyre lit on its upper shoulder, dark in the joint; the lowest splashed with sand)
+        const cf = (m) => `rgb(${B.map((v, i) => (v * v0 * m * f * m0[i]) | 0)})`; g.addColorStop(0, sv(64)); g.addColorStop(0.16, cf(1.12)); g.addColorStop(0.6, cf(0.94)); g.addColorStop(1, sv(60));
         x.fillStyle = g; x.fillRect(cx - 60 + dx, y, 120, h); x.strokeStyle = 'rgba(58,57,54,0.55)'; x.lineWidth = 2; for (let t = -54; t < 58; t += 9) { x.beginPath(); x.moveTo(cx + t + dx, y + h * 0.3); x.lineTo(cx + t + dx + 3, y + h * 0.72); x.stroke(); } } }
     for (let q = 0; q < 260; q++) { x.fillStyle = `rgba(${r() < 0.7 ? '164,152,124' : '70,68,62'},${(0.08 + 0.2 * r()).toFixed(2)})`; const w = 2 + 9 * r(); x.fillRect(r() * (W - w), r() * H, w, 1 + 4 * r()); }   // (sand and scuffs)
     peGm = new THREE.CanvasTexture(c); peGm.wrapS = THREE.RepeatWrapping; peGm.anisotropy = 8; return peGm;
@@ -421,7 +421,11 @@
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.86 + (m - 0.5) * 0.16 + (n - 0.5) * 0.2; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g * 0.98, a * 0.55); c[2] = lerp(c[2], g * 0.86, a * 0.55); }   // (»Videz, 12. krog«: lighter and in patches; 0.5 under the grass picture was one dark green sheet with a straight edge against the olive grass)
         { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
-        { const fm = 0.8 * lerp(1, Math.min(1, nrLCf(x, z, 0) + nrLCf(x, z, 2) + nrLCf(x, z, 3) * 0.75), sstep(2, 10, dd)), g = (c[0] + c[1] + c[2]) / 3; const dr = (sstep(0.4, 0.68, P.n2(x * 1.4 - 210, z * 1.4 + 95) * 0.55 + P.n4(x * 1.2 + 31, z * 1.2) * 0.45) - 0.4) * sstep(5, 16, dd); c[0] = lerp(c[0], g * (1.26 + 0.2 * dr), fm); c[1] = lerp(c[1], g * (0.89 + 0.03 * dr), fm); c[2] = lerp(c[2], g * (1.02 + 0.06 * dr), fm); }   // (»Videz, 10. in 11. krog«: salt-bitten olive with drifts of straw (dr), from 5 m past the barrier on, so the thinned verge ribbons keep their count)
+        { const fm = 0.8 * lerp(1, Math.min(1, nrLCf(x, z, 0) + nrLCf(x, z, 2) + nrLCf(x, z, 3) * 0.75), sstep(2, 10, dd)), g = (c[0] + c[1] + c[2]) / 3; const dr = (sstep(0.4, 0.68, P.n2(x * 1.4 - 210, z * 1.4 + 95) * 0.55 + P.n4(x * 1.2 + 31, z * 1.2) * 0.45) - 0.4) * sstep(5, 16, dd); c[0] = lerp(c[0], g * (1.26 + 0.2 * dr), fm); c[1] = lerp(c[1], g * (0.89 + 0.03 * dr), fm); c[2] = lerp(c[2], g * (1.02 + 0.06 * dr), fm);
+          // »Videz, 13. krog«: the fixed dunes' own patchwork, from 6 m past the barrier: pale straw of marram and old bents in long drifts along the bay's wind, darker
+          // rushes and creeping willow in the damp slacks between them; one even olive before
+          const od = sstep(6, 18, dd) * nrLCf(x, z, 0); if (od > 0) { const u = x * 0.8 + z * 0.6, w = z * 0.8 - x * 0.6, v = P.n2(u * 0.55 + 140, w * 1.7 - 60) * 0.6 + P.n4(u * 0.8 - 33, w * 1.9 + 71) * 0.4, sl = sstep(0.5, 0.64, v) * od, mo = sstep(0.46, 0.33, v) * od;
+            c[0] *= 1 + 0.27 * sl - 0.27 * mo; c[1] *= 1 + 0.17 * sl - 0.13 * mo; c[2] *= 1 + 0.2 * sl - 0.24 * mo; } }   // (»Videz, 10. in 11. krog«: salt-bitten olive with drifts of straw (dr), from 5 m past the barrier on, so the thinned verge ribbons keep their count)
         c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });
