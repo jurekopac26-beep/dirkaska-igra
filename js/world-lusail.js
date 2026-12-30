@@ -816,7 +816,7 @@
   // World.build (round 14, LU_POZNO). Only after the build and under
   // World's own numbers (the seeded race as before), and only on VISOKA: the lower tiers are as they were
   const LU_POZNO = new WeakSet();
-  const LU_KOS = { max: 60000, vse: 450000 };
+  const LU_KOS = { max: 60000, rob: 30000, vse: 450000 };
   function luZdruzi(out) {
     const T = API.T, root = out.root, G = new Map(), VR = new Map(), I0 = new THREE.Matrix4(), num = (o) => (o.geometry.index || o.geometry.attributes.position).count;
     const S = []; root.traverse((o) => { if (o.material && o.material.transparent) S.push(o); }); S.sort((a, b) => a.renderOrder - b.renderOrder || a.id - b.id);
@@ -832,6 +832,10 @@
       const at = o.geometry.attributes, k = [o.parent.id, o.name, o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, VR.get(o), !o.geometry.index, ...Object.keys(at).sort().map((a) => a + at[a].itemSize)].join();
       if (!G.has(k)) G.set(k, []); G.get(k).push(o);
     };
+    // (round 14) two meshes with one picture, apart only by a number of their material: the boards' and the painted names' (the nearer one's kept), the houses' windows and the glass fronts
+    { const M = new Map(); for (const o of root.children) { const m = o.material, at = o.isMesh && o.geometry.attributes; if (!m || !m.map || !m.isMeshLambertMaterial || m.transparent || m.alphaTest || m.side || o.castShadow || o.isInstancedMesh || o.name && o.name !== 'lusail glass fronts') continue;
+        const k = [m.map.uuid, m.vertexColors, m.color.getHex(), m.customProgramCacheKey(), o.renderOrder, !o.geometry.index, ...Object.keys(at).sort()].join(); if (!M.has(k)) M.set(k, []); M.get(k).push(o); }
+      for (const L of M.values()) { const a = L.find((o) => o.material.polygonOffset) || L.find((o) => !o.name) || L[0]; for (const o of L) if (o.material !== a.material) { o.material = a.material; o.name = a.name; o.receiveShadow = a.receiveShadow; } } }
     for (const o of root.children) if (o.isGroup) { if (o !== out.ground) o.children.forEach(add); } else add(o);
     const join = (L) => {
       const g0 = L[0].geometry, g = new THREE.BufferGeometry(); let n = 0, q = 0, v = 0; for (const o of L) n += o.geometry.attributes.position.count;
@@ -860,15 +864,18 @@
       ena = oba && [...G.values()].filter((L) => L[0].material.side === THREE.FrontSide && L[0].castShadow && L[0].material.userData.luFlat && !L[0].material.map && !L[0].geometry.index).sort((a, b) => b.length - a.length)[0];
     if (ena && Object.keys(ena[0].geometry.attributes).sort().join() === Object.keys(oba[1][0].geometry.attributes).sort().join()) { G.delete(oba[0]);
       for (const o of oba[1]) { o.geometry = obrni(o.geometry); o.material = ena[0].material; ena[0].parent.add(o); ena.push(o); } }
+    // (round 14) the pit boxes' white paint, a small mesh of the walls' kind that laid no shadow: among the walls (flat on the ground, its shadow falls on nothing)
+    if (ena) for (const [k, L] of [...G]) { const m = L[0].material, e = ena[0]; if (L === ena || !L[0].isMesh || L[0].name || L[0].castShadow || L[0].renderOrder || !m.userData.luFlat || m.map || m.side || m.transparent || m.polygonOffset || m.emissive.getHex() || m.color.getHex() !== e.material.color.getHex() || !L[0].geometry.index !== !e.geometry.index || Object.keys(L[0].geometry.attributes).sort().join() !== Object.keys(e.geometry.attributes).sort().join()) continue;
+      G.delete(k); for (const o of L) { o.material = e.material; o.castShadow = true; e.parent.add(o); ena.push(o); } }
     API.ownRnd(() => { for (const L of G.values()) {
       if (L.reduce((s, o) => s + num(o), 0) > LU_KOS.vse) continue;
       const C = L.map((o) => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return { L: [o], s: g.boundingSphere.clone(), n: num(o) }; });
       for (;;) {
         let b = null, bd = Infinity;
-        for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > LU_KOS.max) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
+        for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const p = C[i], q = C[j]; if (p.n + q.n > (p.L[0].name === 'rob' ? LU_KOS.rob : LU_KOS.max)) continue; const d = p.s.center.distanceTo(q.s.center) + p.s.radius + q.s.radius; if (d < bd) { bd = d; b = [p, q]; } }
         if (!b) break; const [p, q] = b; p.L.push(...q.L); p.s.union(q.s); p.n += q.n; C.splice(C.indexOf(q), 1);
       }
-      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent) c.L.sort((a, b) => a.id - b.id); else poKrogu(c.L); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
+      for (const c of C) if (c.L.length > 1) { if (c.L[0].material.transparent && c.L[0].name !== 'rob') c.L.sort((a, b) => a.id - b.id); else poKrogu(c.L); const [A, ...B] = c.L, g = join(c.L); for (const o of c.L) o.geometry.dispose(); A.geometry = g; for (const o of B) o.parent.remove(o); }   // (in the first one's place)
     } });
   }
   // (the shader change on the material's prototype, not as its own property: js/world-cesta.js leaves a circuit whose asphalt has an own one without its wear, its rubber
