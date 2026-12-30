@@ -79,6 +79,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
+    crewShadow: 30,              // the pit crews cast shadows only once the nearest man is within that many metres of the camera (js/render.js updateCrew)
     pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md); its front stays at the garages
     pitPad: [-235, 140],         // the level ground of the pit complex: as before at the start, on to the moved pit building's end
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front, line]: Start-Ziel (covered, the wing over
