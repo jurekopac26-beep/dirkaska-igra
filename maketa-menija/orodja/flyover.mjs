@@ -77,8 +77,9 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   await page.addScriptTag({ url: '/__proto/drone_page.js' });
   // the real land round the strip (its heights and painted picture, geo_far.py), its land cover (geo_lc.py), the snow line (drones.json)
   const farP = path.join(HERE, 'raw', 'geo', track + '-far.json'), far = Object.assign(fs.existsSync(farP) ? JSON.parse(fs.readFileSync(farP, 'utf8')) : { synth: true }, J.snow ? { snow: J.snow } : {});
-  if (Hc.sea) { far.sea = true; if (Hc.seaHouses === false) far.seaHouses = false; }
-  if (Hc.ownFar === false) far.ownFar = false;
+  if (Hc.sea) { far.sea = true; if (Hc.seaHouses === false) far.seaHouses = false; if (Hc.waterLC) far.waterLC = Hc.waterLC; }
+  if (Hc.ownFar === false) { far.ownFar = false; if (Hc.ownFarW) far.ownFarW = Hc.ownFarW; }
+  if (Hc.roofs) far.roofs = true;
   const lcF = 'raw/geo/' + track + '-far-lc.png', lc = fs.existsSync(path.join(HERE, lcF)) ? lcF : null;
   const land = await page.evaluate((o) => window.DR.setup(Object.assign(o, { theme: window.__game.demo.track.def.theme })), { mode: 'demo', fps, extra: 0, far, lc,
     edgeTint: Hc.edgeTint ? Object.assign({ margin: 300 }, Hc.edgeTint === true ? {} : Hc.edgeTint) : null, feather: Hc.feather || 0 });

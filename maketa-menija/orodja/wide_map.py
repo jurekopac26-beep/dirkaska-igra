@@ -29,8 +29,9 @@ SHADOW_K = 0.4   # how dark the sun's cast shadows are painted (the game's islan
 FEATHER = 18.0  # the island's soft edge: from opaque to clear over this many tile pixels
 RING_M = 150.0  # the made-up rim of ground-only cells round the island's trees, in metres: cut off before the soft edge starts
 RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8}   # (where the island is a whole town to the tile's edge, or narrow land between water: only a thin rim)
-WATER_OUT = {'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
-STRIP_M = {'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130, 'monaco': 420}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
+WATER_OUT = {'london', 'rio', 'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
+SEA_TEAL = {'rio'}   # (its sea plane is green-blue, not blue: found by that colour, single pixels left out)
+STRIP_M = {'london': 130, 'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130, 'monaco': 420}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
 BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and the sea: the island goes on to the shore there, no rim cut; the painted sea flat, no seabed in its shading)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
 SEA_GAME = {'monaco'}   # (where the game's own sea is, its shore from OpenStreetMap, the painted land is sea too: the land cover's 10 m cells take a harbour's boats and piers for town)
@@ -46,6 +47,7 @@ SUN.update({'furka': ([-84, 88, 50], 1.26, 0.6), 'gudauri': ([-82, 88, 56], 1.26
 SUN.update({'izoard': ([-80, 88, 56], 1.24, 0.6), 'kanaba': ([-76, 100, 50], 1.3, 0.6), 'koli': ([-70, 70, 70], 1.12, 0.62), 'isuna': ([-82, 92, 52], 1.26, 0.6)})   # (group 3 of the menu's maps, 27. 11.: js/tracks/<id>.js)
 SUN.update({'medeu': ([-88, 82, 44], 1.22, 0.6), 'mombasa': ([55, 86, 40], 1.24, 0.64), 'ngorongoro': ([-70, 110, -34], 1.28, 0.6), 'pembrey': ([-60, 66, 74], 0.98, 0.7), 'portobelo': ([-60, 84, 40], 1.2, 0.66), 'portomoniz': ([-58, 92, 66], 1.1, 0.6), 'quezaltepeque': ([-58, 88, -36], 1.12, 0.7)})   # (group 5 of the menu's maps, 27. 11.: js/tracks/<id>.js)
 SUN.update({'riohondo': ([-60, 82, -52], 1.14, 0.66), 'sakhir': ([-74, 70, 38], 1.2, 0.7), 'sepang': ([-72, 80, 30], 1.2, 0.66), 'sosnova': ([-58, 72, 70], 1.0, 0.68), 'seoul': ([-52, 86, 72], 1.08, 0.64), 'sacalobra': ([-92, 80, 26], 1.26, 0.6), 'santoantao': ([-64, 96, 54], 1.25, 0.62), 'savusavu': ([-60, 96, -30], 1.32, 0.64), 'ujarras': ([-64, 96, -58], 1.28, 0.62), 'vaoala': ([70, 88, 40], 1.18, 0.7)})   # (series 2 of camera 1, 8. 12.: js/tracks/<id>.js)
+SUN.update({'zurich': ([70, 86, 60], 1.16, 0.64), 'london': ([-60, 74, 70], 1.1, 0.66), 'sipka': ([-70, 92, 58], 1.22, 0.62), 'rio': ([-30, 120, -40], 1.3, 0.62), 'dades': ([-70, 92, 58], 1.3, 0.6), 'hafit': ([70, 104, -36], 1.25, 0.6), 'kudowa': ([58, 96, -44], 1.2, 0.66), 'sogeri': ([55, 105, -30], 1.25, 0.68)})   # (the last flyovers, 30. 12.: js/tracks/<id>.js)
 
 def js_data(name, var):
     s = open(os.path.join(ROOT, 'js', name), encoding='utf-8').read()
@@ -272,6 +274,7 @@ def build(tid):
     isle_d, a_d = island(tid, False); isle_w, a_w = island(tid, True)
     if tid in WATER_OUT:   # the sea plane: blue, smooth; the boats, piers and buildings on it stay
         wat = (isle_d[..., 2] > 110) & (isle_d[..., 2] > isle_d[..., 0] + 45) & (isle_d[..., 2] > isle_d[..., 1] + 20)
+        if tid in SEA_TEAL: wat = ndimage.binary_opening((isle_d[..., 2] > isle_d[..., 0] + 20) & (isle_d[..., 2] > isle_d[..., 1] - 25), iterations=2)
         wat = ndimage.binary_dilation(wat, iterations=1); a_d = a_d * (~wat)
     m = island_mask(a_d, F.mpp, RING_PX.get(tid))
     if tid in BEACH:   # by the sea the island goes on to the shore (no rim cut there: its beach and its palms stay), fading back to the cut further off

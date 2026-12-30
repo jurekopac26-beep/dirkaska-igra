@@ -49,7 +49,7 @@ window.DR = (function () {
   }
   // the world's sea (its biggest water mesh) on to the far land's edges: four more pieces round it, with its own material and its
   // texture's placing (its uv per metre), a little under it
-  function seaExtend(Wt, x0, z0, x1, z1) {
+  function seaExtend(Wt, x0, z0, x1, z1, crop) {   // (crop: a lake's or a river's level sheet far wider than the land: one piece over the land's box in its place)
     const o = Wt.o, g = o.geometry, P = g.attributes.position, U = g.attributes.uv, bb = Wt.bb, y = bb.max.y - 0.05;
     let map = null;
     if (U && P.count >= 3) {   // u = a x + b z + c, v = d x + e z + f from three of its corners (in the world's coordinates)
@@ -58,7 +58,7 @@ window.DR = (function () {
       if (pts.length === 3) { const [p, q, r] = pts, det = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
         if (Math.abs(det) > 1e-6) { const sol = (i) => { const a = ((q[i] - p[i]) * (r[1] - p[1]) - (r[i] - p[i]) * (q[1] - p[1])) / det, b = ((r[i] - p[i]) * (q[0] - p[0]) - (q[i] - p[i]) * (r[0] - p[0])) / det; return [a, b, p[i] - a * p[0] - b * p[1]]; }; map = [sol(2), sol(3)]; } }
     }
-    const rects = [[x0, z0, x1, bb.min.z], [x0, bb.max.z, x1, z1], [x0, bb.min.z, bb.min.x, bb.max.z], [bb.max.x, bb.min.z, x1, bb.max.z]].filter(r => r[2] > r[0] && r[3] > r[1]);
+    const rects = crop ? [[x0, z0, x1, z1]] : [[x0, z0, x1, bb.min.z], [x0, bb.max.z, x1, z1], [x0, bb.min.z, bb.min.x, bb.max.z], [bb.max.x, bb.min.z, x1, bb.max.z]].filter(r => r[2] > r[0] && r[3] > r[1]);
     const pos = [], uv = [], nrm = [];
     for (const [a, b, c, e] of rects) for (const [x, z] of [[a, b], [a, e], [c, b], [c, b], [a, e], [c, e]]) { pos.push(x, y, z); nrm.push(0, 1, 0); if (map) uv.push(map[0][0] * x + map[0][1] * z + map[0][2], map[1][0] * x + map[1][1] * z + map[1][2]); }
     const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ng.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); if (map) ng.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -88,8 +88,10 @@ window.DR = (function () {
   // where the world's own ground is: its big meshes' triangles (the terrain, the road, the water) marked on a grid of `c` m over the box,
   // and how far each cell is from it (m). Our land goes well under the world's ground wherever that is built (the two surfaces, nearly the
   // same heights from different samplings, would cut through each other in stripes) and meets it at its edge.
-  function worldCover(x0, z0, c, nx, nz) {
+  function worldCover(x0, z0, c, nx, nz, F) {
     const W = Render.world, M = new Uint8Array(nx * nz), e = new THREE.Matrix4(), wtex = W.dyn && W.dyn.water;
+    const isWM = (o) => !!(wtex && o.material && o.material.map === wtex) || !!(F.waterLC && W.sea && o === W.sea);   // (F.waterLC: also a river's sheet drawn without the water's picture, London)
+    const RF = F.roofs ? new Uint8Array(nx * nz) : null;   // (F.roofs: the cells under the world's own buildings and woods, nothing planted there)
     if (W.fogOut) { for (const m of W.fogOut) m.layers.mask = 1; W.fogOut = null; }   // (the game's own leaving out past its fog, js/render.js cullByDistance: here cullFar does it, by the same layers)
     W.root.updateMatrixWorld(true);
     let val = 1; const wl = [];   // (val 2: the world's water, its meshes drawn with the world's water texture)
@@ -97,13 +99,17 @@ window.DR = (function () {
     const SY = new Float32Array(nx * nz).fill(NaN), gH = W.groundH ? (x, z) => W.groundH(x, z) : () => NaN;   // (the lowest point of the world's buildings in each cell)
     // (the world's ground wins over its water: a sea plane runs on under the town; water only where there is no ground over it)
     const put = (k) => { if (val === 1) M[k] = 1; else if (!M[k]) { M[k] = 2; WY[k] = wy; } };
+    const roof = RF && ((ax, az, bx, bz, cx, cz) => {
+      const set = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) RF[j * nx + i] = 1; };
+      const n = Math.min(40, Math.max(1, Math.ceil(Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - ax, cz - az), Math.hypot(cx - bx, cz - bz)) / (c * 0.6))));
+      for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { const u = a / n, v = b / n, w = 1 - u - v; set(ax * w + bx * u + cx * v, az * w + bz * u + cz * v); } });
     const mark = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) put(j * nx + i); };
     for (const pass of [1, 2]) W.root.traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return;   // (hidden ones too: the world shows only the tiles near its camera)
-      if ((pass === 2) !== !!(wtex && o.material && o.material.map === wtex)) return;
+      if ((pass === 2) !== isWM(o)) return;
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       if (!isFinite(bb.min.x) || Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 80) return;
-      const isW = !!(wtex && o.material && o.material.map === wtex); val = isW ? 2 : 1; wy = bb.max.y; if (isW) wl.push({ o, bb, area: (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) });
+      const isW = isWM(o); val = isW ? 2 : 1; wy = bb.max.y; if (isW) wl.push({ o, bb, area: (bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) });
       const P = g.attributes.position, m = o.matrixWorld.elements; let I = g.index, n = I ? I.count : P.count; const X = new Float32Array(P.count), Z = new Float32Array(P.count);
       for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); X[k] = m[0] * x + m[4] * y + m[8] * z + m[12]; Z[k] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
       const Y = new Float32Array(P.count); for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); Y[k] = m[1] * x + m[5] * y + m[9] * z + m[13]; }
@@ -120,7 +126,7 @@ window.DR = (function () {
         const a = I ? I.getX(t) : t, b = I ? I.getX(t + 1) : t + 1, cc = I ? I.getX(t + 2) : t + 2, ax = X[a], az = Z[a], bx = X[b], bz = Z[b], cx = X[cc], cz = Z[cc];
         if (pass === 1) {   // (the ground: at the world's ground height, facing up; anything else is a building, a wall, a bridge)
           const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, my = (Y[a] + Y[b] + Y[cc]) / 3, gy = gH(mx, mz), nyy = nyOf(a, b, cc);
-          if (!terrain && !(Number.isFinite(gy) && Math.abs(my - gy) < 3 && nyy > 0.35)) { const i = Math.floor((mx - x0) / c), j = Math.floor((mz - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) { const k = j * nx + i, lo = Math.min(Y[a], Y[b], Y[cc]); if (!(SY[k] <= lo)) SY[k] = lo; } continue; }
+          if (!terrain && !(Number.isFinite(gy) && Math.abs(my - gy) < 3 && nyy > 0.35)) { if (roof && !(Math.max(Y[a], Y[b], Y[cc]) < gy + 3)) roof(ax, az, bx, bz, cx, cz); const i = Math.floor((mx - x0) / c), j = Math.floor((mz - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) { const k = j * nx + i, lo = Math.min(Y[a], Y[b], Y[cc]); if (!(SY[k] <= lo)) SY[k] = lo; } continue; }
           nG++;
         }
         const lx = Math.min(ax, bx, cx), hx = Math.max(ax, bx, cx), lz = Math.min(az, bz, cz), hz = Math.max(az, bz, cz);
@@ -152,7 +158,11 @@ window.DR = (function () {
     const MK = new Uint8Array(nx * nz);
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (N2[k] && N2[k - 1] && N2[k + 1] && N2[k - nx] && N2[k + nx] && N2[k - nx - 1] && N2[k - nx + 1] && N2[k + nx - 1] && N2[k + nx + 1]) MK[k] = 255; }
     const maskTex = new THREE.DataTexture(MK, nx, nz, THREE.LuminanceFormat, THREE.UnsignedByteType); maskTex.magFilter = maskTex.minFilter = THREE.NearestFilter; maskTex.generateMipmaps = false; maskTex.flipY = false; maskTex.needsUpdate = true;
-    return { at, water, level, base, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0, z0, nx * c, nz * c] };
+    // the world's water no nearer than `d` m to its ground is water only where the real land cover says so (F.waterLC)
+    const rpW = roadPts(20), distRoad = (x, z) => { let dm = 1e18; for (const r of rpW) { const d = (r[0] - x) * (r[0] - x) + (r[1] - z) * (r[1] - z); if (d < dm) dm = d; } return Math.sqrt(dm); };
+    const byLC = (d, lc) => { let n = 0; for (let k = 0; k < M.length; k++) if (M[k] === 2 && !N2[k] && out[k] * c > (distRoad(x0 + (k % nx + 0.5) * c, z0 + (((k / nx) | 0) + 0.5) * c) > 250 ? 0 : d)) { const x = x0 + (k % nx + 0.5) * c, z = z0 + (((k / nx) | 0) + 0.5) * c, cl = lc(x, z); if (cl !== 80 && cl !== 0) { M[k] = 0; n++; } } return n; };
+    const roofAt = RF ? (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); return i >= 0 && j >= 0 && i < nx && j < nz && RF[j * nx + i] === 1; } : null;
+    return { at, water, level, base, byLC, roofAt, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0, z0, nx * c, nz * c] };
   }
   function farLand(F, theme) {
     if (land) return { n: land.n };
@@ -182,9 +192,11 @@ window.DR = (function () {
     // under the world's own ground wherever that is built (40 m under it well inside, well clear of its surface), meeting it at its edge (1.5 m under),
     // rising from there to the land's own heights over 400 m
     if (F.ownFar === false) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, z] of rp) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); }
-      farOut = Math.max(6000, 1.6 * Math.max(b - a, d - c) + 2000); }   // (as the maps' far backdrop, routemap_page.js)
+      farOut = Math.max(6000, 1.6 * Math.max(b - a, d - c) + 2000); if (F.ownFarW) farOut = F.ownFarW; }   // (as the maps' far backdrop, routemap_page.js)
     trimR = typeof F.ownFar === 'number' ? F.ownFar : 0;
-    const WC = worldCover(x0 - cell, z0 - cell, 20, Math.ceil((nx + 2) * cell / 20), Math.ceil((nz + 2) * cell / 20));
+    const WC = worldCover(x0 - cell, z0 - cell, 20, Math.ceil((nx + 2) * cell / 20), Math.ceil((nz + 2) * cell / 20), F);
+    // (a world whose lake or river is one level sheet under everything: past its ground the sheet is water only by the real land cover)
+    const crop = !!(F.sea && F.waterLC && lcAt && WC.waters.length); if (crop) WC.byLC(+F.waterLC, lcAt);
     for (let k = 0; k < N; k++) {
       const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell, e = WC.at(x, z); if (e > 400) continue;
       const gy = g(x, z); if (!Number.isFinite(gy)) continue;
@@ -200,7 +212,7 @@ window.DR = (function () {
     if (F.sea && WC.waters.length) {
       const yw = WC.waters[0].bb.max.y; let nW = 0;
       for (let k = 0; k < N; k++) {
-        const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell; if (WC.at(x, z) < 30 || Number.isFinite(WC.level(x, z))) continue;
+        const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell; if (WC.at(x, z) < (crop ? 0 : 30) || Number.isFinite(WC.level(x, z))) continue;
         const cl = Cl ? Cl[k] : lcAt ? lcAt(x, z) : 0;
         if (cl === 80 || cl === 0) { H[k] = Math.min(H[k], yw - 6); nW++; } else H[k] = Math.max(H[k], yw + 1.5);
       }
@@ -213,7 +225,8 @@ window.DR = (function () {
         if (F.seaHouses !== false && Number.isFinite(by) && by > yw - 1) H[k] = Math.max(H[k], by - 0.5, yw + 1.0);   // (under its buildings)
         else if (cl !== 80 && cl !== 0 && Number.isFinite(gy) && gy >= yw + 3) H[k] = Math.max(H[k], gy - 0.5);   // (where the real place is land and its own heights say so too)
       }
-      F.seaCells = nW; seaExtend(WC.waters[0], x0, z0, x0 + nx * cell, z0 + nz * cell);
+      F.seaCells = nW; seaExtend(WC.waters[0], x0, z0, x0 + nx * cell, z0 + nz * cell, crop);
+      if (crop) { const o = WC.waters[0].o; o.visible = false; o.layers.mask = 0; }
     }
     // a real track's land with its painted picture (geo_far.py: the land cover as on the globe, the season, a little relief): each
     // point's place on it from its latitude and longitude (geo_lib.Geo: the world's origin and turn)
@@ -706,7 +719,7 @@ window.DR = (function () {
         const i = Math.round(X0 / SP) + gx, j = Math.round(Z0 / SP) + gz, x = (i + 0.15 + 0.7 * hash(i, j, 1)) * SP, z = (j + 0.15 + 0.7 * hash(i, j, 2)) * SP;
         if (x < X0 || x >= X0 + TILE || z < Z0 || z >= Z0 + TILE) continue;
         let cl = lcAt(x, z); if (!cl || cl === 70) continue;
-        if (wcov && (wcov.water(x, z) || (o.inWorld === false && wcov.at(x, z) < 20))) continue;   // (not on the world's water; a made-up world's ground left as the game made it)
+        if (wcov && (wcov.water(x, z) || (wcov.roofAt && wcov.roofAt(x, z)) || (o.inWorld === false && wcov.at(x, z) < 20))) continue;   // (not on the world's water; a made-up world's ground left as the game made it)
         const r = hash(i, j, 3);
         let what = null;
         if (o.ring && wcov && cl !== 80) { const e = wcov.at(x, z), f = 0.55 + 0.9 * rnoise(x / 260, z / 260); if (e >= o.ring[0] && e <= o.ring[1] * f) cl = 10; }   // (a belt of woods round a made-up world, its edge ragged: it stands in a clearing)
