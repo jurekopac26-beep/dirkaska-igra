@@ -25,11 +25,12 @@
     const env = rbEnv((x, z) => excluded(x, z) || inBrook(x, z, 2.5));
     const wood = (x, z) => { let a = 0; for (const [u, v] of [[14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, -10], [10, -10], [-10, 10]]) if (nrLC(x + u, z + v) === 1) a++; return a / 8; };
     const gc = (x, z) => { const c = nrGCol ? nrGCol(x, z) : [0.4, 0.55, 0.3]; return [c[0] * 0.95, c[1] * 1.02, c[2] * 0.9]; };
-    const FERN = [0.34, 0.56, 0.14], NEED = [0.36, 0.29, 0.2];
+    const FERN = [0.36, 0.5, 0.16], NEED = [0.36, 0.29, 0.2];
+    const blizu = (x, z, v) => ctx.tla ? mix3(ctx.tla(x, z), v, 0.35) : v;   // (the needles' patch near the ground's own colour there, no brown plate)
     // the edge of the woods and the felled glades: the bracken on the needles' brown
     walk(env, 9711, 3, 26, 2, (x, z) => { const c = nrLC(x, z); if (c === 3 || nrSlope(x, z) > 1.0) return 0; const e = c === 2 ? 1 : c === 1 ? 0.8 : wood(x, z); return e > 0.2 ? Math.min(1, e) * 0.8 : 0; }, (gx, gz, k, R, free) => {
       const c = nrLC(gx, gz);
-      if ((c === 1 || R() < 0.35) && free(gx, gz, 3.5)) { soil(soft, gH, gx, gz, 1.4 + R() * 1.8, vary(NEED, R, 0.02), R, 0.05); st.iglice++; }
+      if ((c === 1 || R() < 0.35) && free(gx, gz, 3.5)) { soil(soft, gH, gx, gz, 1.4 + R() * 1.8, blizu(gx, gz, vary(NEED, R, 0.02)), R, 0.05, 11); st.iglice++; }
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 5, h = R();
         if (!free(x, z, 1.8)) continue;

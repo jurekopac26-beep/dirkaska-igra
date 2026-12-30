@@ -69,3 +69,8 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Zeleni pas ob cesti je obrabljena barva na asfaltu in ne več neonska.
   - Zidovi ob tribunah imajo svetlejšo, malo širšo krono, temnejši strani in vidne stike na 3 m; prej so bili videti kot bež cev.
   - Bukve in breze ob cesti imajo okroglejšo, členjeno krošnjo (80 ploskev, prej 20 na krpo) in manj rumeno barvo; rjave lise v travi so blažje.
+- **Krog videza 10: deset najšibkejših mest iz kamere za avtom** (30. 12. 2026; samo videz v `js/world-spa.js`, `js/world-chase-bt9.js` in v delu za Spa v `js/world-chase-bt63.js`; os, višine, širina, ograje, trki in vožnja so nespremenjeni). Gozd po opisih kislih bukovih gozdov in smrekovih nasadov v Ardenih ([popis bukovih gozdov](https://natuurtijdschriften.nl/pub/539662/ABN1970019002012.pdf), [gozdovi Valonije](https://orbi.uliege.be/bitstream/2268/23082/1/fw57_22-30_2002.pdf)); noben ne opisuje prav Francorchampsa. Novih fotografij ni bilo mogoče odpreti, zato so toni ocena:
+  - Bukve in breze imajo temno jedro in šope listja z raztrganim obrisom, prej gladke kepe. Smreke imajo zarezane, povešene veje in temno zeleno barvo namesto modrozelene. Na NIZKI je šopov in vej manj.
+  - Praprot ob robu gozda ima liste, prej oglate kepe; zaplate iglic se zlijejo s tlemi. Gozdna tla so rjava namesto rdečkasta, z mahom na svetlih mestih, travniki imajo več razlik med svetlim in temnim.
+  - Zeleni pas ob cesti je manj živ in po dolžini neenakomeren; rjavi rob ob asfaltu je samo še ponekod. Zidovi ob podhodih so siv, postaran beton namesto belega.
+  - Ni popravljeno: ploskve dvorišč in parkirišč (200, 400 m) in valovite proge v travi pri 400 m.
