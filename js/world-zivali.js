@@ -762,14 +762,10 @@
     bathurst: { kind: 'kangaroo', n: 10, live: 2 },   // (a mob of kangaroos)
     ouninpohja: [{ kind: 'horse', n: 5, m: 1690, side: 1, b: 7.5, things: [{ t: 'paddock', a: 0, b: 0.8 }, { t: 'trough', a: 4.2, b: -2.6, ry: 0.3 }], tight: 0.5, room: 10 },   // (horses in their paddock by the farm's barn, its trough: the user, »tam kjer so v resnici«)
       { kind: 'moose', n: 3, with: ['moose', 'one'], pond: true, live: 1 }],   // (a cow moose and her calves at a pool, a bull)
-    iroha: { kind: 'macaque', n: 9, thing: 'lantern' },   // (a troop of macaques by a stone lantern)
     caracoles: { kind: 'guanaco', n: 9, live: 2 },   // (guanacos on the slope)
     spa: { kind: 'cowB', n: 8, thing: 'trough', live: 2 },   // (cows at a trough)
     isalo: { kind: 'zebu', n: 8, with: ['egret', 'herd', 3], live: 2 },   // (a herd of zebu on the grass plain, the white egrets among them: public photo archives of the RN7)
-    longford: { kind: 'sheep', n: 10, with: ['emu', 'pair'], live: 1 },   // (a flock of sheep, two emus)
     katu: { kind: 'yak', n: 8, with: ['horse', 'herd', 4], live: 1 },   // (yaks and horses on the steppe; not Marrakesh: a street circuit, its open ground paved)
-    sani: { kind: 'eland', n: 8, with: ['baboon', 'herd', 5], live: 1 },   // (elands, a troop of baboons)
-    beartooth: { kind: 'bison', n: 10, live: 2 },   // (a herd of bison)
     rio: { kind: 'capybara', n: 8, with: ['caiman', 'herd', 2], pond: true },   // (capybaras and caimans at the water)
     eljem: [{ kind: 'camel', n: 1, m: 3730, side: -1, b: 19 }, { kind: 'camel', n: 3, m: 4210, side: -1, b: 16 },   // (the camels on the plain, where they stood before its olive groves were thinned out to their real density)
       { kind: 'stork', n: 2, m: 2960, side: 1, b: 6 }, { kind: 'donkey', n: 3, m: 3350, side: 1, b: 9 }, { kind: 'stork', n: 3, m: 3960, side: 1, b: 6 }, { kind: 'donkey', n: 2, m: 4480, side: -1, b: 9 }],   // (the storks back beside the road, the donkeys added: the user, 23. 12. 2026)
@@ -778,13 +774,6 @@
     // (from the spot: along the road, away from it), ry (its turn from facing the road), on: animals perched on it [kind, its x, y, z, scale,
     // turn] (in a nest, in a tree's fork, on a table: they stay there) }]; pond { a, b, r, mud }; at: the herd's middle; tight: its spacing;
     // withAt: the second company's place; room: the spot's radius kept clear of anything built (7 m)
-    // medvode: the stork alone on its nest (the user, 4. 11. 2026: »samo ena in to na drogu«: fly, it takes off as the car comes); the pigs and hens
-    // at the farm in Zbilje where it really is (OSM: the farm's buildings 30 m off the road, right; m, side, b: a scene's fixed place, metres
-    // after the start, its side, metres beyond the barrier: not searched)
-    medvode: [{ kind: 'pig', n: 7, m: 2987, side: 1, b: 6.3, things: [{ t: 'pigsty', a: 0, b: 0 }], pond: { a: 1.4, b: 0.3, r: 1.5, mud: true }, tight: 0.42, with: ['hen', 'herd', 6], withAt: [-7.0, 2.0], room: 8 },   // (pigs in their pen round a mud wallow, its shed; hens outside it)
-      { kind: 'stork', n: 0, things: [{ t: 'storkNest', a: 2.6, b: 3.2, fly: ['stork', 0.18, 6.62, 0.05, 1, 0.5] }, { t: 'logPile', a: -4.6, b: 3.6, ry: 1.3 }], room: 8 }],   // (one stork on its nest on its pole; a pile of logs)
-    cpalace: { kind: 'duck', n: 7, m: 1990, side: 1, b: 8, float: 10.66, with: ['swan', 'pair'], withAt: [1.6, 1.2], things: [{ t: 'duckHouse', a: -1.8, b: 1.6, ry: 0.5 }], tight: 0.45 },   // (ducks and two swans on the park's lake by the road, their duck house: the user, »race postavi v že narejeno vodo«; float: the water's level, they float on it; js/world-cpalace.js cpPrep lowers it under the road, the water from ~4.5 m past the barrier)
-    greatalpine: { kind: 'koala', n: 1, at: [-1.2, -0.6], things: [{ t: 'eucalyptus', a: 0.5, b: 1.6, on: [['koala', 0, 2.56, 0.07, 1.4, 0]] }, { t: 'eucalyptus', a: 4.6, b: 3.6, ry: 2.2, on: [['koala', 0, 2.56, 0.07, 1.3, 2.4]] }, { t: 'waterTank', a: -7.0, b: 5.0 }], with: ['emu', 'pair'], withAt: [-4.5, 1.5] },   // (koalas: two in the gum trees' forks, one come down to the ground; two emus)
   };
   for (const d of TRACK_DEFS) if (d.zivali && d.zivali.prizori && d.id != null && SCENE[d.id] == null) SCENE[d.id] = d.zivali.prizori;   // (a track's own scenes in its data)
   function pond(g, gH, x, z, r, R, mud) {   // a pool on the ground (it follows it: the scene's spot is near flat), a muddy rim round it; mud: a wallow

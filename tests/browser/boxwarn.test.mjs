@@ -126,7 +126,7 @@ async function clearOfSign(page) {
 const unhold = (page) => page.evaluate(() => { const $ = (id) => document.getElementById(id); $('h-flt').className = ''; $('h-flag').className = ''; $('h-note').className = ''; $('h-split').className = ''; $('h-msg').className = ''; $('toast').classList.remove('show'); });
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', fuel: 1, length: 'long', radio: 0, damage: 0, weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: 11 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', fuel: 1, laps: 4, radio: 0, damage: 0, weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: 11 });
 
   // 1. the Red Bull Ring: to the lap the stop is due, on to 300 m before its way in
   await startTrack(page, 'rbring');

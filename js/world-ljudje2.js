@@ -1134,7 +1134,7 @@
       C.man(Object.assign({}, CREW, { hat: 'beanie', hatCol: 0x31406e }), { act: { a: 5.63, b: 2.7, pose: 'carryWalk', face: fC, hold: BAG },
         bliza: { pose: 'carry', face: fC, look: 'car' }, run: false });   // (where he stopped, turned to the barrier)
     } };
-  site('bathurst', [['delavci', 744, -1]]); site('marrakesh', [['delavci', 1424, -1]]);
+  site('bathurst', [['delavci', 744, -1]]);
 
   /* 2 · TV ekipa (Spa, Montréal, Štajerska: behind the barrier on a straight) — a television crew recording a piece by the track: the
      reporter, her back to the track, talks into her microphone to the camera; the cameraman with the camera on his shoulder, the sound man
@@ -1247,7 +1247,7 @@
       man({ hatCol: old ? 0x4a3a2c : 0x1f2c48 }, { act: { a: 2.9, b: 3.5, pose: 'talk', face: [-1, -0.4], hold: [['radio', 1]] }, bliza: { pose: 'radio', face: [0, -1], look: 'car' }, run: false,
         fence: { a: 2.9, b: 3.5, pose: 'radio', hold: [['radio', 1], ['clip', 0]], look: 'car' } });
     } };
-  site('cpalace', [['sodniki', 248, 1, { old: true }]]); site('rbring', [['sodniki', 560, 1]]);
+  site('rbring', [['sodniki', 560, 1]]);
 
   /* ---------------- 2 · Varnostniki s psom (Toronto, Townsville, Bang Saen: the street circuits) ----------------
      Two security guards in black with yellow vests (as the gate's) walk slowly up and down along the fence, one with a shepherd dog on a
@@ -1296,8 +1296,6 @@
   // zaposlenih«: the circuits have their staff's scenes); two or three each, where the chase camera sees them, the ground level and nothing
   // else there and no side road (a car may drive into one, the police waits in it), at least 260 m from the other fans' scenes (the staff's
   // stand by the marshals' posts: 100 m; tools/ljudje/mesta.mjs, --preveri; tests/ljudje-mesta.test.js)
-  site('medvode', [['kotlicek', 1384, 1], ['badminton', 2456, 1], ['nogomet', 3208, 1]]);
-  site('harju', [['plaza', 1856, -1]]);
   site('rastro', [['motoristi', 3280, 1], ['glasba', 4000, -1]]);
   site('caracoles', [['navijaci', 9936, -1, { club: [0xd52b1e, 0xf2f2f2] }]]);
   site('pikes', [['radio', 3824, 1]]);

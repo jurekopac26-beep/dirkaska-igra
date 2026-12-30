@@ -55,18 +55,18 @@ try {
   T.check('a picture drawn (frames, draw calls, vertices)', a.R && a.R.frames >= 1 && a.R.calls >= 1 && a.R.verts > 1000, JSON.stringify(a.R));
   T.check('at most 25 draw calls (the renderer\'s own count)', a.R && a.R.calls <= 25, a.R && a.R.calls + ' calls');
   T.check('at most 250 thousand vertices', a.R && a.R.verts <= 250000, a.R && a.R.verts + ' vertices');
-  T.check('10 capsules (17. 12.), each once, each shown', a.caps.length === 10 && new Set(a.caps.map(c => c.id)).size === 10 && a.R && a.R.caps === 10, a.caps.map(c => c.id).join());
+  T.check('9 capsules (30. 12.: POLICE off), each once, each shown', a.caps.length === 9 && new Set(a.caps.map(c => c.id)).size === 9 && a.R && a.R.caps === 9, a.caps.map(c => c.id).join());
   T.check('the 8 places off the map (17. 12.)', ['airfield', 'trophies', 'train', 'guestcars', 'club', 'national', 'elite', 'atlascup'].every(id => !capOf(a, id).id), a.caps.map(c => c.id).join());
   T.check('one capsule NEXT', a.caps.filter(c => c.nx).length === 1, a.caps.filter(c => c.nx).map(c => c.id).join());
 
   // 5. the picture as the plan
   const L = await look();
-  T.check('each capsule its name and its icon (em svg)', L.caps.length === 10 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
+  T.check('each capsule its name and its icon (em svg)', L.caps.length === 9 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
   T.check('every capsule on the screen (1280 × 720)', L.W === 1280 && L.H === 720 && L.caps.every(c => c.shown && c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H), L.caps.filter(c => !(c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H)).map(c => c.id + '@' + [c.x0, c.y0, c.x1, c.y1].map(Math.round)).join(' '));
   T.check('no capsule under the head (Back, the title, the stars, the coins)', L.head.every(Boolean) && L.caps.every(c => !L.head.some(h => over(c, h))), L.caps.filter(c => L.head.some(h => over(c, h))).map(c => c.id).join() || L.head.map(Boolean).join());
   T.check('the head: CAREER ROOKIE, ★ 0 of them all (17. 12.: CLUB off the map, no »to CLUB«), the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/\d+$/.test(L.z) && !/CLUB/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
   T.check('NEXT: its badge (.atl-nx) on it alone', L.caps.filter(c => c.nx).length === 1 && L.caps.every(c => c.badge === c.nx), L.caps.filter(c => c.badge || c.nx).map(c => c.id).join());
-  T.check('the lots (AtlasElementi.lots): 6 or more (17. 12.: 10 capsules), half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 6 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
+  T.check('the lots (AtlasElementi.lots): 6 or more (30. 12.: 9 capsules), half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 6 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
   const tr = await page.evaluate(async () => {
     const el = MenuAtlas.root(); el.querySelector('.atl-cap[data-cap="school"]').click(); await new Promise(q => setTimeout(q, 300));
     const o = el.querySelector('.atl-over'), txt = o ? o.textContent : '';
@@ -85,7 +85,7 @@ try {
 
   // 4. a capsule tapped: its list and the close view (step 3, loaded at the tap), Back
   const tap = await page.evaluate(async () => {
-    const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="police"]');
+    const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="dealer"]');
     b.click(); const t0 = performance.now();
     // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
     while (!(MenuAtlas._R().near > 0 && !MenuAtlas._R().moving && MenuAtlas._R().calls <= 4) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
@@ -97,8 +97,8 @@ try {
     MenuAtlas.back(); await new Promise(q => setTimeout(q, 600));
     return { over, txt: txt.slice(0, 80), near, after1, after2: MenuAtlas.isOpen() };
   });
-  T.check('POLICE tapped: its window over the map', tap.over && /In development/.test(tap.txt), JSON.stringify(tap));
-  T.check('POLICE tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
+  T.check('DEALER tapped (POLICE until 30. 12.): its window over the map', tap.over && /In development/.test(tap.txt), JSON.stringify(tap));
+  T.check('DEALER tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
   T.check('Back: the list and the close view closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && !tap.after1.near && !tap.after1.cls && tap.after2 === false, JSON.stringify(tap));
 
   // 3. the stars of stage 2's threshold (three stage 1 events won: 3 ★ each)

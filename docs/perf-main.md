@@ -6,7 +6,7 @@ Naloga T5, ponovljena meritev (O-2-8). Samo merjenje: koda, grafika in reference
 
 - Vir: zadnji krog Testi na `main` (7. 12., ea27ade, posel »Igra v brskalniku (2/10)«, `perf.test.mjs` zelen): 83 referenc iz `tests/golden/perf.json`, vse izmerjene.
 - **Nobena prava proga ne preseže meje** (300 klicev, 900 tisoč oglišč, povprečje in najbolj obremenjena točka). Najbližje: sacalobra 295 / 894, portomoniz 295 / 818, koli 292 / 754, silkeborg 290 / 519, kotor 264 / 887, batangas 287 / 862.
-- Nad mejo sta samo vnosa, za katera meja ne velja: `newmap` (nova mapa, samo rob reference; 344 / 1516) in `izjema-gneca-spa-visoka` (zapis izjeme uporabnika 26. 11., se ne meri).
+- Nad mejo sta samo vnosa, za katera meja ne velja: `newmap` (nova mapa, izbrisana 30. 12. 2026; vnos odide ob prvem celem krogu golden; samo rob reference; 344 / 1516) in `izjema-gneca-spa-visoka` (zapis izjeme uporabnika 26. 11., se ne meri).
 - Tianmen na `main`: 231 / 760 (pod mejo); prekoračitev 902 tisoč je samo na veji dodelave (#1561), tam se tudi popravlja.
 - **17 različnih referenc iz 3. 12. ne velja več**: `perf.json` je bil osvežen na `main` 4. 12. (79680d2, »Golden in perf po združitvi #862«). Zdaj se od meritve razlikuje 5 referenc, 4 za največ 1 klic ali 5 tisoč oglišč (katu, rastro, hakone, vaoala), gneca-spa je pod referenco (210 / 573 proti 242 / 591). **Osvežitev golden ni potrebna**, golden.yml zato ni zagnan.
 - **Dopolnilo 9. 12.** (`main` pri e038c49, spoj v vejo brez sporov): od ea27ade je `perf.json` osvežen samo za katu (167 klicev / 547 tisoč oglišč, prej 168 / 560, #1401) in za mejne vrednosti ene reference gneče. Nobena prava proga ni nad mejo, zaključek velja.

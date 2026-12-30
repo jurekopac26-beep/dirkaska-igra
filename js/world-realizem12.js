@@ -26,15 +26,6 @@
 
   // ---- the data: [kind, station (m from the track's first point), side (+1 right of travel), gap (m from the OSM road's edge), arg]
   const R12 = {
-    furka: {
-      // the railway (way 1085608504): the run within ~70 m of the road, in the game's x, z (the map's projection, the track's offset)
-      rail: [-166.91, 3.96, -164.89, 3.94, -154.65, 4.82, -121.27, 11.47, -107.34, 14.72, -44.47, 32.21, -24.58, 37.46, 11.34, 45.24, 28.25, 50.67,
-        43.65, 57.23, 59.32, 66.67],
-      pts: [
-        ['post', 190.4, -1, 2.53, 'ch'],   // (node 4442163164, information=guidepost)
-        ['stop', 281.0, -1, 1.56], ['stop', 3082.2, -1, 1.57], ['stop', 3127.4, 1, 1.52],   // (nodes 983986356, 12119620158, 983983933: highway=bus_stop, shelter=no, departures_board=timetable)
-      ],
-    },
     izoard: {
       walls: [   // [station, gap] every ~2 m along the way
         { ret: 1, side: 1, p: [4273.3, 1.2, 4275.0, 1.65, 4276.9, 2.05, 4279.0, 2.41, 4281.1, 2.78, 4283.1, 2.87, 4284.8, 2.95, 4286.6, 2.9, 4288.2, 2.94,

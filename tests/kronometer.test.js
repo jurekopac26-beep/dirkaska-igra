@@ -23,7 +23,7 @@ const real = C.TRACKS.filter(d => !frozen(d) && !d.variantOf), circuits = real.f
   check(`every real track has its time trial (${C.TRACKS.filter(d => !frozen(d)).length} tracks, a road with its own ways as it set them)`, !noTT.length, noTT.join(', '));
   const bad1 = circuits.filter(d => C.ways(d).join() !== (d.ringTf ? 'race,tt,traffic' : 'race,tt')).map(d => d.id + ':' + C.ways(d).join('/'));
   check(`every real circuit: its race first, then its time trial (${circuits.length})`, circuits.length >= 20 && !bad1.length, bad1.join(', '));
-  const was = (d) => (d.modes || [d.timeTrial ? 'tt' : 'race']).join();
+  const was = (d) => (d.modes || [d.timeTrial ? 'tt' : 'race']).filter(m => m !== 'police' && m !== 'endless').join();   // (Police chase and Endless traffic: removed on 30. 12. 2026, the user's decision; the tracks' own files as they were)
   const fz = C.TRACKS.filter(frozen), bad2 = fz.filter(d => C.ways(d).join() !== was(d)).map(d => d.id);
   check(`the frozen tracks (test, pending: ${fz.length}) as they were`, !bad2.length, bad2.join(', '));
   check('Jezero and Toskana: their race alone', C.ways(C.TRACKS.find(d => d.id === 'jezero')).join() === 'race' && C.ways(C.TRACKS.find(d => d.id === 'toskana')).join() === 'race');

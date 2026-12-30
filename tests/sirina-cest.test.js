@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.join(__dirname, '..', 'js', 'tracks');
 const MIN = 4.5;
 // the user's exceptions, each with the reason in the user's words
-const IZJEME = { harju: 'Proga gre kasneje v izbris zato teh prog ne urejamo (25. 12. 2026)' };
+const IZJEME = {};
 // a hidden track (def.hidden) keeps itself out of TRACK_DEFS: its file and its own variable; it is measured as the others, its zones too
 const SKRITE = { 'sola.js': 'SOLA_DEF' };
 let fail = 0, live = 0, izjem = 0;

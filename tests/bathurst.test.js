@@ -72,7 +72,7 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
   const orig = Math.random;
   try {
     Math.random = seeded(7);
-    const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, fuel: true, length: 'long' });
+    const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, fuel: true });
     r.start();
     const P = r.player, stops = new Map(), izlet = new Set(); let t = 0, k = 0, right = 0, prehod = 0, pesek = 0, st = 0;
     while (t < T.len * 3 / 10 + 240 && r.cars.some(c => !c.finished)) {

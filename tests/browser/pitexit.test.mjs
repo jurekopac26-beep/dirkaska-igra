@@ -62,7 +62,7 @@ const helpers = (page) => page.evaluate(() => {
 });
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 0, fuel: 0, length: 'long', weather: 'dry', tod: 'day', autoGas: 0 }, { width: 640, height: 360 }, { touch: true, seed: 7 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 0, fuel: 0, laps: 4, weather: 'dry', tod: 'day', autoGas: 0 }, { width: 640, height: 360 }, { touch: true, seed: 7 });
   await startTrack(page, 'rbring');
   await toRacing(page);
   await helpers(page);
