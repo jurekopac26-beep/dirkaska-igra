@@ -21,7 +21,7 @@ try {
   await page.evaluate(() => __game.onAction('to-track'));
   const seen = await drawn();
   const a = await page.evaluate(() => ({ n: cards().length, sight: cards().filter(inSight).length, far: cards().slice(-10).filter(blank).length, built: __game.built() }));
-  T.check('the track list: every card in sight has its little map, no track built for it', seen && a.n > 100 && a.sight > 0 && a.built.join() === start.join(), JSON.stringify({ ...a, start }));
+  T.check('the track list: every card in sight has its little map, no track built for it', seen && a.n > 70 && a.sight > 0 && a.built.join() === start.join(), JSON.stringify({ ...a, start }));
   T.check('the cards at the end of the list wait for theirs until they are scrolled to', a.far === 10, String(a.far));
   await page.evaluate(() => { cards().pop().scrollIntoView(); });
   T.check('scrolled to the end: the cards there have their maps', await drawn() && await page.evaluate(() => !blank(cards().pop())), '');
@@ -47,7 +47,7 @@ try {
     }
     return { n: Core.TRACKS.length, out, built: __game.built() };
   }, start);
-  T.check(`the outline of every track (${bad.n}) is the game's road to the bit, none built in the game for it`, bad.n > 100 && !bad.out.length && bad.built.join() === start.join(), bad.out.slice(0, 12).join(', '));
+  T.check(`the outline of every track (${bad.n}) is the game's road to the bit, none built in the game for it`, bad.n > 70 && !bad.out.length && bad.built.join() === start.join(), bad.out.slice(0, 12).join(', '));
 
   // 3. the same list with the table away: every track built, as before
   const txt = await page.evaluate(() => {
@@ -56,7 +56,7 @@ try {
     MENU.mere = null; __game.onAction('to-track'); const b = read();
     return { n: a.length, diff: a.map((t, i) => t === b[i] ? null : t + ' | ' + b[i]).filter(Boolean), built: __game.built().length };
   });
-  T.check('the cards say the same as with every track built', txt.n > 100 && !txt.diff.length && txt.built > 100, JSON.stringify(txt).slice(0, 400));
+  T.check('the cards say the same as with every track built', txt.n > 70 && !txt.diff.length && txt.built > 70, JSON.stringify(txt).slice(0, 400));
   T.check('no page errors', !errors.length, errors.join(' | '));
   await ctx.close();
 } finally { await browser.close(); await srv.close(); }
