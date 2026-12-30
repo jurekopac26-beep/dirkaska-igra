@@ -114,8 +114,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     const TR = { dir: '-x', part: 'trunk' }, zg = r3(tlZ - 0.2), yG = r3(yPl - 0.095), yT = r3(tailH - 0.02);
     K.rect(r3(T - 0.005), yG, 0, r3(2 * zg + 0.012), 0.012, LINE, TR);
     for (const sd of [-1, 1]) K.rect(r3(T - 0.005), r3((yG + yT) / 2), sd * zg, 0.012, r3(yT - yG), LINE, TR);
-    K.rect(r3(T - 0.0055), yPl, 0, 0.53, 0.135, GR, TR);
-    K.rect(r3(T - 0.0055), r3(yPl + 0.095), 0, 0.56, 0.04, GR, TR);
+    K.rect(r3(T - 0.003), yPl, 0, 0.53, 0.135, GR, TR);
+    K.rect(r3(T - 0.003), r3(yPl + 0.095), 0, 0.56, 0.04, GR, TR);
     K.rect(r3(T - 0.0065), r3(yPl + 0.088), 0, 0.2, 0.014, DK, TR);
     // the head lamps' insides: the indicator at each one's outer end, the dipped and the main beam's reflectors
     for (const sd of [-1, 1]) { const hp = { host: sd < 0 ? 'headL' : 'headR' }, xL = r3(N + 0.0115);
