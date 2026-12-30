@@ -166,6 +166,17 @@ Okolica:
     - Trasa, višine, širina, ograje, trki in fizika so enaki (zgoščena vrednost `race.track` je enaka kot na `main`, suho in v dežju); število objektov in primerkov je enako.
     - **Viri**: opisi kamnin in rastja v tem dokumentu; barve niso preverjene s fotografijo kraja.
     - **Ostaja**: raven, trd rob plaže (5020 m), ploščate rožnate skale na desnem pobočju (4820 m), trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje.
+  - **Trinajsti vnos: 11. krog videza** (30. 12. 2026; samo barve, samo `js/world-chapman.js`; pari prej/potem iz kamere za avtom, suho in dež, visoka in nizka: veja `slike/chapman-videz11-k1364-3012`):
+    1. **Robnik**: namesto širokega rumenega peščenega pasu je ob asfaltu ožji sivorjav gramoz, takoj za njim odpadlo listje in nizko rastje (najbolj 3820, 4230, 4820 m).
+    2. **Kamniti zid proti morju** je sivorjav; odtenek prehaja od kamna do kamna, prej so se menjavali beli in oranžni kosi. Ob tleh je temnejši, krovni kamni so manj enakomerni.
+    3. **Mreže proti padajočemu kamenju**: jekleni obroči in stebri so svetlejši in pocinkano sivi, prej skoraj črni.
+    4. **Pinije** so sivo olivne; posamezne smaragdno zelene krošnje (300, 1200, 1620 m) so izginile (naključni odtenek je znižal rdečo in hkrati zvišal modro).
+    5. **Gramoz počivališč** je malo temnejši in manj rumen.
+    - **4820 m in konec ceste** (oboje je za ciljem pri 4660 m, zato ju `tools/shot.mjs` ne pokaže): pri 4820 m so levo rjave police, desno raztegnjeno rastje s svetlimi ploščami skale. 5020 m na progi ni, cesta se konča pri približno 4920 m z belo zaporo pod skalami; plaže tam ni.
+    - **Meritve**, nizka (`perf.test.mjs`, prej → potem): povprečje 161 → 161 klicev, največ 201 → 201; 478 → 478 tisoč oglišč na sliko, največ 582 → 582 tisoč. Gneča 16 avtov (4 trenutki do 22 s): največ 193 → 193 klicev in 553 → 553 tisoč oglišč. Na telefonu ni izmerjeno.
+    - Trasa, višine, širina, ograje, trki in fizika so enaki (zgoščena vrednost `race.track` je enaka kot pred krogom, suho in v dežju); število objektov, primerkov in oglišč je enako.
+    - **Viri**: s kamnom obloženi zidovi po vzoru starih suhozidov in lovilne mreže iz jeklenih obročev na jeklenih stebrih: Canadian Consulting Engineer (»Chapman's Peak Drive«), repozitorij University of Pretoria, Gerbera (julij/avgust 2005). Besedilni opisi; prosti posnetki v tem okolju niso bili dosegljivi, zato barve niso preverjene s fotografijo kraja.
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), senčni pas na steni (1200 m), vidne ploskve terena (4200–4250 m), raztegnjena podoba tal na strmini (4820 m, desno), ostri trikotniki gramoza za zaporo na koncu ceste. Referenco sveta (golden) osveži Združevanje.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
