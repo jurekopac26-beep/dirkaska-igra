@@ -362,6 +362,7 @@ K1476, `js/world-sakhir.js` in ena vrstica `js/tracks/sakhir.js` (`cars: 5`: v g
 1. **Manj klicev** (`skManjKlicev`): mirne mreže (oznake, napisi, ograje, zidovi, stopnice tribun), razpotegnjene okrog proge, se rišejo samo, kadar je katera od njihovih škatel po 48 m v pogledu; enako njihove senčne kopije. Stopnice tribun, sledi na asfaltu in posamezne rastline ter kamni so združeni. Dim letal se ne riše, kadar ni v pogledu. Gledalci dlje od 25 m od roba svoje skupine ne mečejo sence.
 2. **Grmi puščave** (vsa proga, od blizu pri 900 m desno): namesto gladke blazine nizek grm iz šopov sivozelenih in posušenih slamnatih vejic z majhnimi debelimi listi (*Tetraena qatarensis*).
 3. **Sipinice ob grmih** (nabkhe): nizek kup pihanega peska z repom po vetru; vsi repi kažejo v isto smer (`SK_VET`, `skPoVetru`).
+4. **NIZKA in telefon**: klicev ima dovolj, zato so mreže tam združene le toliko kot prej, grm pa ima manj šopov in listov (oglišča so tam ozko grlo).
 
 **Viri** (prebrani samo povzetki iskanja, strani ne): grm je med najpogostejšimi v Bahrajnu, nizek, z majhnimi debelimi listi (Wikipedija, »Tetraena qatarensis«, »Flora of Bahrain«); pesek se nabira ob grmih v nabkhe, tudi ob tej vrsti v Kuvajtu (Wikipedija, »Nabkha«; članek o nabkhah v Kuvajtu, Flora 2010). **Ocena, brez vira:** velikost, gostota in odtenek grmov ter smer in dolžina repov. OpenStreetMap (Overpass) med delom ni bil dosegljiv, zato lege grmov niso iz njega.
 
