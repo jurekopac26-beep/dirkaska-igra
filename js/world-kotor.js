@@ -18,6 +18,11 @@
   // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
   // in js/world-prelaz.js.
   LK.bkCap = 0;
+  // The centre line, along the whole road (the user's choice of 30. 12. 2026; the real road has no painted lines, OpenStreetMap: lane_markings=no): the shared builder's own, in the
+  // edge lines' mesh (no draw call more), 1.6 cm over the asphalt like them, white, 14 cm wide, solid within 40 m of a hairpin's middle, elsewhere
+  // dashed 4 m / 6 m: the road's samples are 2 m, so the shared 3 / 6 came out as dashes of 2 and 4 m in turn (the lengths are an estimate, no source). Set here, not in
+  // js/world-prelaz.js. Graphics only
+  LK.lines = 2; LK.dash = [4, 6];
   LK.cragSit = 1; LK.bkEnd = 1;
   // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd: the edge of a wall between the
   // legs meets the ground at its ends; without wlEnd, whose longer run-out also moves the floor the knocked-off parts fall on)
