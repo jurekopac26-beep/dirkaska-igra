@@ -514,8 +514,10 @@
      those within 45 m of the road and the rest apart, cut every 256 samples. js/perf-mesta.js then draws of each mesh only the stretch in
      view, in the picture and in the shadow: the 256 m cells drew up to 36 times the triangles the camera saw. A quad's two triangles share
      their corners (a third fewer runs of the vertex shader, less memory). ORD: material -> [renderOrder, samples a cut,
-     true: the far ones not apart (a material of few triangles: fewer draw calls)] ---- */
-  function lapOrder(root, ORD) {
+     true: the far ones not apart (a material of few triangles: fewer draw calls)]. sh: the walls, the roofs and the plain pieces cast their
+     shadows as one mesh of points alone (a wall's texture is nothing to its shadow): one call a cut into the shadow map instead of one a
+     material; the picture's own pass draws none of it ---- */
+  function lapOrder(root, ORD, sh) {
     const N = T.N, C = 12, cells = new Map(), grp = new Map(), NM = ['position', 'normal', 'color', 'uv'];
     const key = (x, z) => {   // the nearest sample * 2, + 1 beyond 45 m (of a 12 m cell's middle)
       const kx = Math.floor(x / C), kz = Math.floor(z / C), k = kx * 65536 + kz; let e = cells.get(k); if (e !== undefined) return e;
@@ -528,9 +530,11 @@
       if (!m.isMesh || m.isInstancedMesh || m.name || m.renderOrder || !m.frustumCulled || !ORD.has(m.material) || m.children.length || !m.position.equals(root.position)) return;
       const k = m.material.uuid + m.castShadow + m.receiveShadow, L = grp.get(k); if (L) L.push(m); else grp.set(k, [m]);
     });
-    let nM = 0;
-    for (const L of grp.values()) {
-      const mat = L[0].material, [ro, SEC, one] = ORD.get(mat), uv = !!L[0].geometry.attributes.uv, W = uv ? 4 : 3, WD = [3, 3, 3, 2];
+    let nM = 0; const cast = [], only = new THREE.MeshBasicMaterial(); ORD.set(only, [0.03, 256]);
+    if (sh) for (const L of grp.values()) if (L[0].castShadow && L[0].material.side === THREE.FrontSide) cast.push(...L);
+    const off = function () { this.geometry.drawRange.count = 0; }, on = function () { this.geometry.drawRange.count = Infinity; };   // (the shadow map's pass calls neither)
+    for (const L of cast.length ? [cast, ...grp.values()] : grp.values()) {
+      const so = L === cast, mat = so ? only : L[0].material, [ro, SEC, one] = ORD.get(mat), uv = !!L[0].geometry.attributes.uv, W = so ? 1 : uv ? 4 : 3, WD = [3, 3, 3, 2];
       const A = L.map(m => NM.slice(0, W).map(n => m.geometry.attributes[n].array)), X = L.map(m => m.geometry.index && m.geometry.index.array);
       // the items: a triangle or a quad of a mesh without an index (kind 0 one, 1 and 2 two triangles, by the turn), a triangle of an index (3)
       let cap = 0; L.forEach((m, q) => { cap += (X[q] ? X[q].length : A[q][0].length / 3) / 3; });
@@ -565,9 +569,10 @@
         for (let k = 0; k < touched.length; k += 2) seen[touched[k]][touched[k + 1]] = -1;
         const g = new THREE.BufferGeometry(); O.forEach((R, w) => g.setAttribute(NM[w], new THREE.BufferAttribute(v < nv ? R.slice(0, v * WD[w]) : R, WD[w])));
         g.setIndex(new THREE.BufferAttribute(J, 1)); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.matrixAutoUpdate = false; m.renderOrder = ro; par.add(m); nM++;
+        const m = new THREE.Mesh(g, mat); m.castShadow = so || L[0].castShadow && !(cast.length && mat.side === THREE.FrontSide); m.receiveShadow = !so && L[0].receiveShadow; m.matrixAutoUpdate = false; m.renderOrder = ro; par.add(m); nM++;
+        if (so) { m.name = 'zhSenca'; m.onBeforeRender = off; m.onAfterRender = on; }
       }
-      L.forEach(m => { m.parent.remove(m); m.geometry.dispose(); });
+      if (!so) L.forEach(m => { m.parent.remove(m); m.geometry.dispose(); });
     }
     return nM;
   }
@@ -588,7 +593,7 @@
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     // the drawing order inside the world (lapOrder; the cars stay at 0, the road's decals begin at 0.25): the houses first, then what
     // stands by the road, the road, the ground and the water last: what a house hides is not shaded
-    const ORD = new Map([[matV, [0.05, 128]]]), ordM = (m, ro, sec, one) => { ORD.set(m, [ro, sec || 256, one]); return m; };
+    const ORD = new Map([[matV, [0.05, 256]]]), ordM = (m, ro, sec, one) => { ORD.set(m, [ro, sec || 256, one]); return m; };
     // the night in a town: the street lamps' and shop fronts' warm light on the paving and on the lower floors (nightLit: k its strength; mode 1 a
     // facade, falling off floor by floor, 2 the ground, weaker on grass), and the lamps on the water, on the paving and round their lanterns (NL, the
     // night mesh below). Both come on with the windows (out.nightK from Render's litWindows: 0 by day, when nothing of it shows), no light of three.js
@@ -757,10 +762,10 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; out.wearBare = (s) => s % 7 > 1.5 || tramI[T.idx(s)] > 0; ordM(aMat, 0.1); ordM(gMat, 0.2);
+    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; out.wearBare = (s) => s % 7 > 1.5 || tramI[T.idx(s)] > 0; ordM(aMat, 0.1, 512); ordM(gMat, 0.2);
     // (out.wearBare, js/world.js, roadWear: gaps of 1.5 m every 7 m, too short for the shared patches, whose tint is not this asphalt's; of the
     // shared wear only a few sealed cracks straight across the road are left, none of them over the tram rails, and the rubber)
-    const lMat = ordM(zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line'), 0.12);
+    const lMat = ordM(zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line'), 0.12, 512);
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.8 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
@@ -785,14 +790,24 @@
       const w = T.wAt(i), f = Q[4], all = Q[2] + Q[3], ls = []; let nl = Q[2], nr = Q[3], a = -w, b = w;
       if (f & 1) { a += 1.5; ls.push([a, 2]); } if (f & 2) { b -= 1.5; ls.push([b, 2]); }   // (a cycle lane 1.5 m wide from the kerb)
       while (nl + nr > Math.max(1, Math.floor((b - a) / 2.75))) { if (nr >= nl) nr--; else nl--; }
-      const n = nl + nr; for (let q = 1; q < n; q++) ls.push([a + (b - a) * q / n, q === nl ? (all >= 4 || f & 16 ? 1 : 0) : (f & 4 && q === 1 ? 3 : 0)]);
-      if (n < 2) ls.push([(a + b) / 2, 0]);   // (every road has its lines, 30. 12. 2026: a single lane of OSM's, as wide as two here, is parted in the middle)
+      const n = nl + nr; for (let q = 1; q < n; q++) ls.push([a + (b - a) * q / n, q === nl ? (all >= 4 || f & 16 ? 1 : 0) : (f & 4 && q === 1 ? 3 : 0), q === nl]);
+      if (n < 2) ls.push([(a + b) / 2, 0, true]);   // (every road has its lines, 30. 12. 2026: a single lane of OSM's, as wide as two here, is parted in the middle)
       const tc = tracksAt(i), oo = tc && ZH7.own[tramI[i] - 1].slice(2); if (!tc) return ls;
       const out = ls.filter(([o]) => tc.concat(oo.length ? oo : [-1.5, 1.5]).every(c => Math.abs(o - c) > 1.9));   // (the rough offsets too: no short piece of a line where a track swings aside)
-      if (!out.some(q => q[1] < 2)) { const m = tramMid(tc, w); if (m !== null) out.push([m, 0]); }
+      if (!out.some(q => q[1] < 2)) { const m = tramMid(tc, w); if (m !== null) out.push([m, 0, true]); }
       return out;
     };
     const LS = []; for (let i = 0; i < N; i++) LS.push(lineSet(i));
+    // where the lanes change, a line goes on into the next stretch's nearest of its kind (the line between the directions into the same one) and swings
+    // over to it along 12 m a metre (an estimate; 8 to 30 m), as painted on a street, instead of breaking off and starting anew a lane aside
+    const LK = LS.map((A, i) => { const B = LS[(i + 1) % N], P = []; let lo = 0;
+      A.forEach((a, q) => { let k = -1, bd = 2.6; for (let z = lo; z < B.length; z++) { const d = Math.abs(B[z][0] - a[0]); if (!a[2] === !B[z][2] && (a[1] > 1 ? a[1] : 0) === (B[z][1] > 1 ? B[z][1] : 0) && d < bd) { bd = d; k = z; } } if (k >= 0) { P.push([q, k]); lo = k + 1; } });
+      return P; });
+    { const JP = []; LK.forEach((P, i) => { const j = (i + 1) % N; for (const [q, k] of P) { const d = LS[j][k][0] - LS[i][q][0]; if (Math.abs(d) > 0.25) JP.push([i, q, k, d]); } });
+      for (const [i, q, k, d] of JP) { const m = Math.round(clamp(Math.abs(d) * 12, 8, 30) / 2 / ds), sh = [];
+        for (const dir of [-1, 1]) { let c = dir < 0 ? i : (i + 1) % N, u = dir < 0 ? q : k; for (let t = 0; t < m; t++) { if (tracksAt(c)) break; sh.push([LS[c][u], -dir * d / 2 * (1 - t / m)]);
+          const n = (c + dir + N) % N, e = dir < 0 ? LK[n].find(v => v[1] === u) : LK[c].find(v => v[0] === u); if (!e) break; u = dir < 0 ? e[0] : e[1]; c = n; } }
+        for (const [l, o] of sh) l[0] += o; } }
     const LCOL = [[0.9, 0.9, 0.87], [0.9, 0.9, 0.87], [0.9, 0.76, 0.16], [0.9, 0.76, 0.16]], LDASH = [[9, 3], null, [3, 1.5], null];   // (period, dash: m)
     // the kerbs: none across the mouth of a street that meets the race (OSM's streets; at a service road's or a pedestrian area's a lowered kerb runs on)
     const kerbOff = [new Uint8Array(N), new Uint8Array(N)];
@@ -839,11 +854,11 @@
         if (tc) { const rp = [], rcs = [];
           for (const c of tc) for (const [o, col] of [[-0.64, SEAL], [-0.565, SEAL], [-0.565, STEEL], [-0.495, STEEL], [-0.495, GROOVE], [-0.41, SEAL], [0.41, SEAL], [0.495, GROOVE], [0.495, STEEL], [0.565, STEEL], [0.565, SEAL], [0.64, SEAL]]) { rp.push(Pt(i, c + o, 0.046)); rcs.push(col); }
           railS.add(rp, rcs, tramI[i]); } else railS.add(null);
-        if (ii < Math.min(c0 + RC, N)) {   // the lane lines from this sample to the next (a line whose place changes there breaks off)
+        if (ii < Math.min(c0 + RC, N)) {   // the lane lines from this sample to the next (LK: the line it goes on into)
           const j = (ii + 1) % N, A = LS[i], B = LS[j], u = ii * ds;
           for (const sd of [0, 1]) if ((mouth[sd][i] || mouth[sd][j]) && edgeOn(i, sd) && edgeOn(j, sd)) { const a = edgePt(i, sd), b = edgePt(j, sd), at = (f, e) => a[e].map((v, q) => v + (b[e][q] - v) * f);
             for (let x = Math.floor(u / 3) * 3; x < u + ds; x += 3) { const e0 = (Math.max(x, u) - u) / ds, e1 = (Math.min(x + 1.5, u + ds) - u) / ds; if (e1 > e0) quad(gl, at(e0, 0), at(e0, 1), at(e1, 0), at(e1, 1), EW); } }
-          if (A.length === B.length) for (let q = 0; q < A.length; q++) { const [oa, ka] = A[q], [ob, kb] = B[q]; if (ka !== kb) continue;
+          for (const [q, k] of LK[i]) { const [oa, ka] = A[q], ob = B[k][0]; if (Math.abs(ob - oa) > 0.4) continue;   // (by the tracks no swing: it breaks off)
             const P = (f, d) => { const a = Pt(i, oa + d, 0.034), b = Pt(j, ob + d, 0.034); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
             const piece = (f0, f1) => quad(gl, P(f0, -0.06), P(f0, 0.06), P(f1, -0.06), P(f1, 0.06), LCOL[ka]), dsh = LDASH[ka];
             if (!dsh) { piece(0, 1); continue; }
@@ -2217,6 +2232,20 @@
       // one stone floor of large grey slabs up to the cycle track along the race's road
       const SQ = [[95.3, -15.5], [109.4, -22.4], [107, -27.4], [105.7, -27.7], [106.1, -30.3], [107.6, -29.9], [127.5, -47.1], [106.1, -65], [92.9, -77.9], [35.5, -144.4], [24.7, -155.8], [17.1, -162.6], [15, -163.3], [12.5, -163], [-26, -138.1], [-29.9, -133.1], [-32.5, -127], [-33.4, -120.4], [-32.6, -113.6], [13.9, 1.3], [10.9, 2.6], [17.8, 20.1], [38.6, 9.9], [36.9, 6.4], [40.1, 5.1], [40.9, 7], [49.4, 2.8], [48.5, 1.1], [52.7, -1], [56.8, 8.2], [60.3, 6.6], [66.2, 3.3], [64.3, -0.4], [65.4, -0.9], [63.5, -5.1], [68.2, -7.4], [67.9, -8.1], [71.2, -8.8], [70.8, -9.6], [72.4, -10.3], [72.8, -9.6], [75.4, -11.8], [75.7, -11.1], [80.5, -13.4], [82.5, -9.2], [83.7, -9.8], [85.5, -6], [91.5, -9], [102.4, 14.6], [103.3, 14.2], [116.9, 42.7], [121.4, 40.5]];
       const inSq = (x, z) => inPoly(SQ, x, z) && inPoly(SQ, x + 2.5, z) && inPoly(SQ, x - 2.5, z) && inPoly(SQ, x, z + 2.5) && inPoly(SQ, x, z - 2.5);   // (well inside: the paths across it are the floor itself)
+      // a footway's piece without the streets' carriageways: cut at every street's kerb (its outer edge), so the paving meets the granite and never
+      // lies over the kerb, the edge line or the asphalt. null: no street by it; else the polygons left (none: all of it on a street)
+      const offStreets = (Q) => { const H = new Map(), xs = Q.map(p => p[0]), zs = Q.map(p => p[1]), E = 0.1, x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), seen = new Set();
+        for (let i = Math.floor(x0 / GC); i <= Math.floor(x1 / GC); i++) for (let j = Math.floor(z0 / GC); j <= Math.floor(z1 / GC); j++) { const a = grid.get(key(i, j)); if (!a) continue;
+          for (let q = 0; q < a.length; q += 2) { const n = a[q], k = a[q + 1], id = n * 4096 + k; if (seen.has(id)) continue; seen.add(id); const r = st[n]; if (r.deckY) continue;
+            const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.2) continue; const ux = (bx - ax) / l, uz = (bz - az) / l, s0 = k ? -0.3 : 0, s1 = l + (k + 2 < r.pts.length ? 0.3 : 0), W = r.W + E;
+            // (the piece cut to the segment's own stretch: the widest overlap with the carriageway says which segment of the street cuts it)
+            let R = clipBy(Q, ([x, z]) => (x - ax) * ux + (z - az) * uz - s0); if (R.length > 2) R = clipBy(R, ([x, z]) => s1 - (x - ax) * ux - (z - az) * uz);
+            if (R.length > 2) R = clipBy(R, ([x, z]) => W + (z - az) * ux - (x - ax) * uz); if (R.length > 2) R = clipBy(R, ([x, z]) => W - (z - az) * ux + (x - ax) * uz);
+            if (R.length < 3) continue; let A = 0; for (let m = 0; m < R.length; m++) { const p = R[m], o = R[(m + 1) % R.length]; A += p[0] * o[1] - o[0] * p[1]; } A = Math.abs(A) / 2;
+            const h = H.get(n); if (A > 0.004 && (!h || A > h[0])) H.set(n, [A, ax, az, ux, uz, W]); } }
+        if (!H.size) return null; let L = [Q];
+        for (const [, ax, az, ux, uz, W] of H.values()) { const N = []; for (const P of L) for (const sd of [1, -1]) { const R = clipBy(P, ([x, z]) => sd * ((z - az) * ux - (x - ax) * uz) - W); if (R.length > 2) N.push(R); } L = N; }
+        return L; };
       // the footways, the pavements, the cycle tracks (asphalt, or their paving) and the steps (stone, their noses), under the streets
       for (const [kd, wd, sf, pf] of SD.foot || []) {
         const pts = flat2(pf); if (pts.length < 2) continue;
@@ -2229,7 +2258,11 @@
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
             if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY); const nd = dl > FS ? 1.05 : 0.35;
               for (let e = Math.ceil(ss + t / nd) * nd - ss; e < t1; e += nd) { const ex = ax + tx * e, ez = az + tz * e, n2 = lerpN(VN[k], VN[k + 1], e / len); band(gk.get(mx, mz), ex, ez, ex + tx * 0.07, ez + tz * 0.07, [n2[0], n2[1], n2[0], n2[1]], [W, -W], 0.045, [NOSE], 0, surfY); } }
-            else band(gS.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.1, [col], us, surfY);
+            else { const g = gS.get(mx, mz), qd = (u, v) => { const f = u / (t1 - t || 1), e = v / (t1 - t || 1), a = lerpN([x0 + NN[0] * W, z0 + NN[1] * W], [x1 + NN[2] * W, z1 + NN[3] * W], f), b = lerpN([x0 - NN[0] * W, z0 - NN[1] * W], [x1 - NN[2] * W, z1 - NN[3] * W], f),
+                  c = lerpN([x0 - NN[0] * W, z0 - NN[1] * W], [x1 - NN[2] * W, z1 - NN[3] * W], e), d = lerpN([x0 + NN[0] * W, z0 + NN[1] * W], [x1 + NN[2] * W, z1 + NN[3] * W], e); return [a, b, c, d]; };
+              if (!offStreets(qd(0, t1 - t))) band(g, x0, z0, x1, z1, NN, [W, -W], 0.1, [col], us, surfY);
+              else for (let u = 0, m = Math.ceil((t1 - t) / 1.01), e = (t1 - t) / m; u < m; u++) { const Q = qd(u * e, (u + 1) * e);   // (by a street in 1 m pieces, each cut at its kerb)
+                for (const R of offStreets(Q) || [Q]) { const P = R.map(([x, z]) => [x, surfY(x, z, 0.1), z]); for (let q = 1; q + 1 < P.length; q++) tUp(g, P[0], P[q], P[q + 1], col, col, col, us); } } }
             drew = true; }
           ss += len;
         }
@@ -2876,7 +2909,7 @@
     crowdFinish(CR, root, out);
     out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     for (const g of [tramG, out.tramStand]) root.remove(g);   // (hidden and shown on their own, out.tramShow: not joined with the rest)
-    out.stats.lapMeshes = lapOrder(root, ORD);
+    out.stats.lapMeshes = lapOrder(root, ORD, LOD.tier > 0);
     for (const g of [tramG, out.tramStand]) root.add(g);
     if (tramL) out.tramShow = (moving) => { tramG.visible = out.tramStand.visible = !moving; uTram.value = moving ? 0 : 1; };   // (a race with trams in motion, Render: their own gates in the barrier; no tram standing on a route)
     if (World.perfMesta) World.perfMesta.BY.zurich = markFar;   // (only the stretch in view)
