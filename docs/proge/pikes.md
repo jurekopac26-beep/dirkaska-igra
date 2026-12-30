@@ -639,7 +639,7 @@ Naloga K1537, izhodišče krog 16. Os, širina, trki, ograje in vožnja so enaki
 |---|---|---|---|
 | trepetlike pod gozdno mejo, obe cesti | zlato rumene kot jeseni | svetlo zelene; proga je postavljena v konec junija, listje porumeni šele jeseni | letni čas proge; odtenek je ocena |
 | krošnje borov in bližnjih trepetlik | gladke krogle | neenakomerne, z režami, enako število ploskev | ocena |
-| travni šopi, vsa proga | svetleče rumeni ali skoraj črni trikraki listi | tanke bilke v pahljači, slamnato olivne, brez bleščanja | barva tal in rastja po Sentinel-2 kot do zdaj; oblika je ocena |
+| travni šopi, vsa proga | svetleče rumeni ali skoraj črni trikraki listi | tanke bilke v pahljači, slamnato olivne, brez bleščanja; mere šopov kot prej, da `def.hills` ostane enak | barva tal in rastja po Sentinel-2 kot do zdaj; oblika je ocena |
 | gola skala in balvani | mreža celic kot tlak | dolge, skoraj vzporedne razpoke v treh smereh, vmes sklenjena skala | granit s tremi družinami razpok (navadna razpokanost granita); razmiki in smeri so ocena |
 | grušč na pobočjih in ob bankini | kamni v tlakovani mreži, preveliki | drobnejši in podolgovati, veliki redki; razpored tundre je enak kot v krogu 16 | ocena |
 | sneg nad 4000 m, obe cesti (ločen commit `53afe43a`) | 15,6 % tal | 4,1 % tal: krpe v kotanjah in ob vznožju sten | odločitev uporabnika 30. 12. (stran Odločitve, 3–5 %), sporočila jo je koordinacija |
