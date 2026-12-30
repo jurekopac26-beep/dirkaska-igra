@@ -10130,7 +10130,7 @@ const Core = (function () {
       const T = this.track, N = c.phys === 'nova', L = [], lap = (d) => Math.floor(d / T.len), y = T.hasElev ? T.hy[i] : 0, sc = this.fl && this.fl.sc && this.fl.sc.car;
       const add = (o, l, w) => { if (Math.hypot(o.x - T.px[i], o.z - T.pz[i]) < 180 && !(T.cross.length && Math.abs((o.y || 0) - y) >= 3)) L.push([o, l, w]); };   // (not the ones on the bridge over it)
       const car = (o) => { if (o === c || o.fall || pGh(o)) return; add(o, o.m.len, o.m.wid); for (let b = o.tl; b; b = b.next) if (!b.fall) add(b, b.m.len, b.m.wid); };
-      this.cars.forEach(car); if (sc) car(sc); if (this.pol) this.pol.cars.forEach(car);
+      this.cars.forEach(car); if (sc) car(sc);
       if (this.tf) for (const o of this.tf.veh) if (!o.off && !o.hid) add(o, o.len, o.wid);
       if (!L.length || this._prFree(c, L, i, lats(i)[0], v, N ? 1 : 0, N ? 0.3 : 0)) return null;
       for (const t of [1, 0.5, 0]) for (let b = jb; b <= jb + (jb < 0 ? 0 : 30); b += 2) {

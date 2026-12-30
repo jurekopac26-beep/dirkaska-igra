@@ -176,7 +176,7 @@
   // (def.noWinter, no winter on that track: a winter chosen elsewhere counts as the summer there, also before the track is loaded and seasonGuard sets it aside)
   const seaHere = (d) => S.season === 'winter' && d && d.noWinter ? 'summer' : S.season;
   const winRec = (d) => isTT(d) && (race && race.track.def.id === d.id ? !!(race.opts && race.opts.winter) : seaHere(d) === 'winter');
-  const recKey = (id) => { const d = Core.TRACKS.find(x => x.id === id), m = modeOf(d), r = ((d && d.recId) || id) + (d && (d.modes || /^(elim|tt|traffic)$/.test(m)) && m !== (d.timeTrial ? 'tt' : 'race') ? '-' + m + (m === 'tt' && lapTT(d) && lapsDef(d) !== (d.laps || LAPS) ? '_' + lapsDef(d) : '') : '') + (winRec(d) ? '-winter' : '') + (wetRec(d) ? '-wet' : ''); return r + '@' + (d ? medPhys(d) : physOf()); };   // (the physics of the race on it, as its rain: Fizika vožnje changed in the pause menu holds from the next race on)
+  const recKey = (id, way) => { const d = Core.TRACKS.find(x => x.id === id), m = way || modeOf(d), r = ((d && d.recId) || id) + (d && (d.modes || /^(elim|tt|traffic)$/.test(m)) && m !== (d.timeTrial ? 'tt' : 'race') ? '-' + m + (m === 'tt' && lapTT(d) && lapsDef(d) !== (d.laps || LAPS) ? '_' + lapsDef(d) : '') : '') + (winRec(d) ? '-winter' : '') + (wetRec(d) ? '-wet' : ''); return r + '@' + (d ? medPhys(d) : physOf()); };   // (the physics of the race on it, as its rain: Fizika vožnje changed in the pause menu holds from the next race on)
   const rec = (id) => { const k = recKey(id); return records.tracks[k] || (records.tracks[k] = {}); };
   // time-trial records: bestTime, bestSplits [cp1..cpN, finish], board = top 10 [{name, car, carId, time, splits, date, upg}] (drop anything malformed, rebuild the rest from known fields)
   const splitsOf = (a) => a.slice(0, 40).map(v => posNum(v) ? v : NaN);
@@ -2801,12 +2801,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (any && build === false && !lpB.has(k)) return Object.assign(LPX.rows({ friends: {} }, k, me, 0), { wait: true });
     return LPX.rows(S0, k, me, b);
   }
+  // lbKey: the key the menu's Friends and World views look at: the way chosen now, but on a road from A to B (def.timeTrial with def.modes:
+  // Classic, Open roads) always the time trial's
+  const lbKey = (id) => { const d = Core.TRACKS.find(x => x.id === id); return recKey(id, d && d.modes && d.timeTrial && hasTT(d) ? 'tt' : undefined); };
   // the menu's Friends view of a track in the way it is driven now: { n (friends' times), friends, place: { at, n } (the player's, with a
   // friend's time beside it), rows: [{ at, name, car, time, gap, me }], wait (build false and the track not built yet: the friends'
   // times not checked, not in it) }; null without the leaderboard
   function lpFriends(d0, build) {
     if (!LPX || !d0) return null;
-    const d = pkRoadDef(d0), k = recKey(d.id); if (!lpTable().has(k)) return null;
+    const d = pkRoadDef(d0), k = lbKey(d.id); if (!lpTable().has(k)) return null;
     const rs = lpRowsOf(k, build), P = LPX.place(rs), first = rs.length ? rs[0].ms : 0;
     return { n: rs.filter(r => !r.me).length, friends: Object.keys(lpS().friends).length, place: P && P.n > 1 ? { at: P.at, n: P.n } : null, wait: !!rs.wait,
       rows: rs.map((r, i) => ({ at: i + 1, name: r.name, car: lpCar(r.car), time: fmt(r.ms / 1000), gap: i ? sgn((r.ms - first) / 1000) : '', me: r.me })) };
@@ -2820,9 +2823,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (P && P.n > 1) { ln.textContent = P.at === 1 ? tr('Med prijatelji: {0} od {1} (najhitrejši čas).', Lang.ord(1), P.n) : tr('Med prijatelji: {0} od {1} ({2} {3} pred tabo).', Lang.ord(P.at), P.n, P.ahead.name, lpSec(P.gap)); ln.classList.remove('off'); }
     b.classList.toggle('off', !race.lpNew);
   }
-  function lpBoardHTML(d) {   // the Leaderboard by a track (the way it is driven now): the friends' whole table with the date; Pošlji svoje čase, Prijatelji
+  function lpBoardHTML(d) {   // the Leaderboard by a track (lbKey: a time trial's own times also with its race chosen): the friends' whole table with the date; Pošlji svoje čase, Prijatelji
     if (!LPX) return '';
-    const k = recKey(d.id); if (!lpTable().has(k)) return '';
+    const k = lbKey(d.id); if (!lpTable().has(k)) return '';
     const S0 = lpS(), nf = Object.keys(S0.friends).length, rs = lpRowsOf(k), first = rs.length ? rs[0].ms : 0;
     return '<div class="lp-box"><p class="ltab-h">' + tr('Prijatelji · {0}', esc(Lang.of(d, 'name'))) + condTxt(d) + '</p>' + (rs.some(r => !r.me)
       ? '<table class="ltab lp"><thead><tr><th>#</th><th>' + tr('Voznik') + '</th><th>' + tr('Avto') + '</th><th>' + tr('Čas') + '</th><th>' + tr('Zaostanek') + '</th><th>' + tr('Datum') + '</th></tr></thead><tbody>' +
@@ -2835,7 +2838,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
      menu's World (G.world). Without the server's address (Svet.CFG.url, set once the server is up) none of it shows ---------------- */
   const SV = LPX && typeof Svet !== 'undefined' ? Svet : null;
   const svOk = () => !!SV && SV.avail();
-  const svKey = (id) => { const k = recKey(id), I = lpTable().get(k); return I && (I.kind === 'tt' || I.kind === 'lap') ? k : null; };   // (a time trial's key or a circuit's lap)
+  // svKey: a time trial's key or a circuit's lap, for the world's times (lbKey: a road from A to B its time trial's whatever way is chosen);
+  // what is sent stays only the time trial's run (svSend: R.kind)
+  const svKey = (id) => { const k = lbKey(id), I = lpTable().get(k); return I && (I.kind === 'tt' || I.kind === 'lap') ? k : null; };
   const svPolicy = () => (Lang.cur === 'en' ? 'privacy.html' : 'zasebnost.html') + '#svetovna-lestvica';
   const svAt = (at) => new Date(at).toLocaleTimeString(Lang.locale, { hour: '2-digit', minute: '2-digit' });
   const svName = (r) => r.ime == null ? tr('Voznik #{0}', r.oznaka || '?') : r.ime;

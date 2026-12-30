@@ -213,7 +213,7 @@ try {
   //     'ouninpohja3@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
   if (DVA) {
-    await startTrack(page, 'ouninpohja');
+    await startTrack(page, 'ouninpohja', 'tt');   // (its time trial: the way tapped on its card, the race the other)
     const r = await page.evaluate(async () => {
       const g = window.__game;
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // (a frame of the new race has drawn the HUD: the first one can take a while, its shaders compile)
@@ -238,6 +238,7 @@ try {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
       document.querySelector('[data-track="ouninpohja"]').click(); await wait(150);
+      document.querySelector('[data-track="ouninpohja"] [data-set="mode"] [data-v="tt"]').click(); await wait(150);
       document.querySelector('[data-set="weather"] button[data-v="rain"]').click(); await wait(150);
       g.onAction('start');
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'ouninpohja'); k++) await wait(100);
@@ -312,7 +313,8 @@ try {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
       const meta = document.querySelector('[data-track="katu"] .tmeta').textContent;
-      document.querySelector('[data-track="katu"]').click(); await wait(150); g.onAction('start');
+      document.querySelector('[data-track="katu"]').click(); await wait(150);
+      document.querySelector('[data-track="katu"] [data-set="mode"] [data-v="tt"]').click(); await wait(150); g.onAction('start');   // (its time trial: the race is the other way)
       for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'katu'); k++) await wait(100);
       await frame();
       const alt0 = document.getElementById('h-alt').textContent, prof = document.getElementById('hud').classList.contains('ttp'), calls = g.codrv.calls;
