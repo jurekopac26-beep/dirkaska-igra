@@ -188,10 +188,11 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Slike pred/po:* veja `slike/batangas-k1422-3012`. *Golden:* potreben za `batangas`.
 - **Posodobitev 30. 12. 2026 (krog 13, K1439: gneča pod mejo, palme in mangi):** samo izris v `js/world-batangas.js`; trasa, višine, ograje, trki, razporeditev dreves in vožnja so enaki.
   - *Manj risanja (samo VISOKA in SREDNJA):* `btSpoji` združi tudi mirujoče mreže v neimenovanih skupinah skupnega graditelja, ob prvi sliki še sence pod ograjami, obrabo ceste in stopnice tribun; daljni grebeni (`btDaljava`) se rišejo samo v smeri pogleda.
-  - *Veliki zaslon ob štartu:* živa slika pokaže največ 6 avtov, brez zastavic ekip in izletnih con; v najgostejšem delu štarta zaslon za približno 3 s pokaže vrstni red namesto žive slike.
+  - *Veliki zaslon ob štartu:* živa slika pokaže največ 4 avte, brez zastavic ekip in izletnih con; v najgostejšem delu štarta zaslon za približno 3 s pokaže vrstni red namesto žive slike.
   - *Kokosove palme (blizu, VISOKA in SREDNJA):* list je pernat, z rebrom in 11 pari ozkih, povešenih lističev (`btFrond`), prej gladka krpa. V resnici ima list 80–120 parov lističev in je dolg 4–6 m; en par v igri stoji za več pravih. NIZKA ima staro obliko.
   - *Mangi:* oblika krošnje ostane (izbira uporabnika); barva je olivno zelena namesto živo zelene, listje je v drobnejših šopih. Odtenek je **ocena**.
   - *Izris* (22 avtov, 12–14 s od štarta, prej → zdaj): VISOKA suho, tri dirke, največ 936–952 → 764–787 tisoč oglišč in 331–356 → 297–299 klicev; VISOKA dež 891 → 686 tisoč in 342 → 299 klicev; nobena sličica ni nad 900 tisoč ali 300 klici. NIZKA enako: suho 830 tisoč in 254 klicev, dež 800 tisoč in 252 klicev.
+  - *Neodvisen pregled (30. 12.):* s 6 avti na velikem zaslonu je bila v suhem ena sličica od 1.200 nad mejo (306 klicev, 9,5 s po štartu, ko se riše tudi živa slika); s 4 avti je največ 294 klicev in 793 tisoč oglišč.
   - *Viri:* opisa kokosove palme (Kew POWO, NParks Singapur) samo za mere lista; fotografij kraja ni bilo mogoče odpreti (Wikimedia Commons ni dosegljiv).
   - *Slike pred/po:* veja `slike/batangas-k1439-3012`. *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.

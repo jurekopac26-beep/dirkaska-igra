@@ -1165,5 +1165,5 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   }
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
   // (the big screen's live picture: the cheap one of js/world-zaslon.js, the followed car and those by it, only while the frame has room for it, else the standings)
-  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 6; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const z = API.T && API.T.def && API.T.def.zaslon; if (z && !z.cars) z.cars = 4; const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); if (API.LOD && API.LOD.tier > 0) { btGozd(o); btSpoji(o); btPogled(o); } return o; };   // (the shared builder: js/world-rbring.js)
 })();
