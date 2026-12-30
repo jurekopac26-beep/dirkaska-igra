@@ -910,10 +910,10 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
 
   /* ---- what the camera draws (above NIZKA; after js/world-koror-obala.js and js/world-medeu-resnica.js) ----
      btGozd: the trees' chunks stay (their places, the trunks to hit, the cull) but on a layer no camera draws; out of them each frame's trees come into one
-     mesh a kind and level: the whole shape by the camera, the plain one farther off (both share the pixels between 70 and 78 m, so nothing jumps), the plain
-     one again for the shadows. btPogled: the large still meshes (the barriers, the verges, the ground, the houses) from the first run of their triangles in
+     mesh a kind and level: the whole shape by the camera, the plain one farther off (both share the pixels between 70 and 78 m, so nothing jumps), the same
+     again for the shadows (the whole shape's to 50 m: the plain one's shadow is smaller and has no gaps). btPogled: the large still meshes (the barriers, the verges, the ground, the houses) from the first run of their triangles in
      the view to the last, the clumps of grass by the barriers only to 150 m: what is left out stands outside the view (or is under a pixel) ---- */
-  const BT_LV = [[0, 0, 70, 78], [70, 78, 0, 0]], BT_OFF = 29, BT_GR = 150;
+  const BT_LV = [[0, 0, 70, 78], [70, 78, 0, 0]], BT_OFF = 29, BT_GR = 150, BT_SH = 50;
   const BT_FADE = { v: 'float btFd = length((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz - uBtC), btFa = btLv.y > 0.0 ? smoothstep(btLv.x, btLv.y, btFd) : 1.0; vBtF = btFa < 1.0 ? btFa : btLv.z > 0.0 ? 1.0 + smoothstep(btLv.z, btLv.w, btFd) : 1.0;',
     f: '{ vec2 q = mod(floor(gl_FragCoord.xy), 4.0), a = mod(q, 2.0), b = floor(q * 0.5); float t = (4.0 * (2.0 * mod(a.x + a.y, 2.0) + a.y) + 2.0 * mod(b.x + b.y, 2.0) + b.y + 0.5) / 16.0; if (vBtF < 0.999 ? t >= vBtF : t < vBtF - 1.0) discard; }' };
   const btSun = (root) => { let s = null, r = root; while (r.parent) r = r.parent; r.traverse((o) => { if (!s && o.isDirectionalLight && o.castShadow) s = o; }); return s; };
@@ -928,7 +928,7 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
         const im = new THREE.InstancedMesh(g, s.material, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const q of [im.instanceMatrix, im.instanceColor]) q.setUsage(THREE.DynamicDrawUsage); mats.add(s.material);
         im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !sh; im.castShadow = !!sh; im.count = 0; im.visible = false; im.name = 'batangas trees ' + (sh ? 'shadow' : lv); im.userData.poKameri = true; if (sh) im.userData.th = s.userData.th; root.add(im); return im; };
       const bs = [e[0] || e[1], e[1] || e[0]].map(([m]) => m.userData.tb.boundingSphere);
-      Q.push({ src, one, lv: one ? [pool(0)] : [pool(0), pool(1)], sh: pool(1, true), cy: bs[0].center.y, r: Math.max(bs[0].radius, bs[1].radius) + 0.05 }); } });
+      Q.push({ src, one, lv: one ? [pool(0)] : [pool(0), pool(1)], sh: one ? [pool(1, true)] : [pool(0, true), pool(1, true)], cy: bs[0].center.y, r: Math.max(bs[0].radius, bs[1].radius) + 0.05 }); } });
     if (!Q.length) return;
     for (const m of mats) { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.uBtC = uC;
@@ -942,7 +942,7 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
       fr.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z, T = sun && sun.target.position, sc = sun && sun.shadow.camera;
       if (sun) { D.subVectors(sun.position, T).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); } const sl = P.map((p) => -p.normal.dot(D)), tx = sun ? T.dot(X) : 0, ty = sun ? T.dot(Y) : 0;   // (sl: how fast a shadow nears each plane on its way down from the sun)
       const wide = sun ? Math.max(-sc.left, sc.right, -sc.bottom, sc.top) : 0;
-      for (const q of Q) { for (const im of [...q.lv, q.sh]) im.count = 0;
+      for (const q of Q) { for (const im of [...q.lv, ...q.sh]) im.count = 0;
         for (const m of q.src) { if (!m.visible && !m.userData.ov) continue; const b = m.geometry.boundingSphere, ox = m.position.x, oz = m.position.z; S.copy(b.center).add(m.position);
           const pc = b.radius + PAD + (Math.hypot(S.x - px, S.y - py, S.z - pz) + b.radius) * TURN; let see = true; for (const p of P) if (p.distanceToPoint(S) < -pc) { see = false; break; }
           const box = sun && Math.abs(S.dot(X) - tx) < wide + b.radius + PAD && Math.abs(S.dot(Y) - ty) < wide + b.radius + PAD; if (!see && !box) continue; const e = m.instanceMatrix.array, c = m.instanceColor.array;
@@ -952,12 +952,12 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
               if (v) { if (q.one || dh < BT_LV[0][3] + MOVE) put(q.lv[0], e, i, ox, oz, c); if (!q.one && dh > BT_LV[1][0] - MOVE) put(q.lv[1], e, i, ox, oz, c); } }
             if (box) { const u = x * X.x + y * X.y + z * X.z - tx, v = x * Y.x + y * Y.y + z * Y.z - ty; if (u < sc.left - pad || u > sc.right + pad || v < sc.bottom - pad || v > sc.top + pad) continue;
               const far = (sy + 25) / Math.max(D.y, 0.2); let s = true; for (let k = 0; k < 6; k++) { const p = P[k]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant + Math.max(0, sl[k]) * far < -pad) { s = false; break; } }
-              if (s) put(q.sh, e, i, ox, oz, c); } } }
-        for (const im of [...q.lv, q.sh]) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
+              if (s) put(q.sh[q.one || dh < BT_SH ? 0 : 1], e, i, ox, oz, c); } } }
+        for (const im of [...q.lv, ...q.sh]) { im.visible = !q.sh.includes(im) && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
     }
     const prev = o.dyn.afterCam;
     o.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-      if (!tied) { tied = true; for (const q of Q) (o.shadowLo || (o.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]); sun = btSun(root); }
+      if (!tied) { tied = true; for (const q of Q) for (const im of q.sh) (o.shadowLo || (o.shadowLo = [])).push([im, { get visible() { return im.count > 0; }, userData: {} }]); sun = btSun(root); }
       cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); uC.value.set(cam.position.x, cam.position.z); cam.getWorldDirection(d); let n = 0, ch = false; const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; };
       is(cam.projectionMatrix.elements[0]); is(cam.projectionMatrix.elements[5]); if (sun) { const s = sun.shadow.camera; for (const v of [s.left, s.right, s.top, s.bottom]) is(Math.round(v / 2)); is(sun.castShadow); }
       for (const q of Q) for (const m of q.src) { is(m.visible || !!m.userData.ov); is(m.instanceColor.version); }
