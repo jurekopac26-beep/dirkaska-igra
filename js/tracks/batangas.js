@@ -71,7 +71,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       return (T.turnList = out);
     },
     pit: [14, -320, 200, -85],   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
-    pitRow: [-150, -30],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.batangas.pitBox)
+    pitRow: [-150, -30], crewShadow: 6,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.batangas.pitBox); the crews throw their shadows in the pit lane, among them: from the lap they stand 14 m off, behind the wall (js/render.js updateCrew)
     walls: [[-320, 200, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[-60, 30, -1, 9]],   // the barriers back behind a wide verge by the main grandstand on the left of the main straight
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks inside Turn 1, inside Turn 2, outside Turn 3 and outside Turn 8

@@ -22,7 +22,7 @@
   // what stands on the flat roof of the garages (generic plant: no sources show which): low upstands at the joints, skylights, air units on
   // their feet with a dark grille, vent cowls. Per track and in a fixed rota (k), so nothing here draws from the track's own random row.
   // `low`: the roof runs on under a grandstand (Buriram): nothing over 0.7 m, and only by the front edge
-  const ROOF_KIT = { sepang: {}, buriram: { low: true } };
+  const ROOF_KIT = { sepang: {}, buriram: { low: true }, lusail: {} };
   const roofKit = (RK, B, sAt, q, k, f0, tower) => {
     const y = 8.25, UN = [0.62, 0.64, 0.66], UT = [0.74, 0.75, 0.76], DG = [0.24, 0.26, 0.28], SK = [0.5, 0.6, 0.66];
     B(sAt(q), f0 + 4.4, y, 0.22, 0.14, 10.3, UN, UT);                                            // the joint between two bays
