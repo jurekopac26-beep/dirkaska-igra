@@ -622,3 +622,11 @@ Makadamska cesta ostane brez črt.
 Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili.
 
 **Ostaja:** snega je še vedno več kot na satelitskem posnetku, pri 5900 m je levo ob cesti še večja ploskev; fotografije ceste s prosto licenco nismo mogli odpreti, zato obraba in razpored črt nista preverjena na sliki.
+
+**Neodvisen pregled (K1527, 30. 12. 2026): DA.** Koda ni spremenjena, popravljen je samo podatek o snegu.
+
+- Fizika: 22 avtov prevozi 50–112 s v krogih 15 in 16 povsem enako (obe cesti, NIZKA in VISOKA).
+- Gneča po meritvi pregleda (strožja postavitev, prej → zdaj): asfalt NIZKA 226 → 226 klicev in 777 → 778 tisoč oglišč, VISOKA 244 → 244 in 793 → 793; makadam NIZKA 209 → 209 in 734 → 738, VISOKA 223 → 223 in 743 → 743.
+- Ožja robna črta (asfalt, 900 in 5600 m, premik 0,37 m na sliko): v daljavi svetlost niha nekoliko bolj (900 m, NIZKA 0,18 → 0,26, VISOKA 0,21 → 0,28), črta se na slikah ne trga.
+- Sneg v igri, asfalt, 8–60 m od ceste: 12 odstotkov velja za vse nad približno 3910 m; **samo nad 4000 m ga je 17 odstotkov (prej 47)**, nad 4200 m 20.
+- Sneg v resnici, Sentinel-2, 10–60 m od ceste nad 4000 m: konec junija navadno 0–3 odstotke (2018, 2019, 2020, 2024, 2026), v snežnih letih 20–75 (2023, 2025), sredi julija 0. Slikovna točka meri 10–20 m, zato manjše zaplate niso zajete. Za navadno leto je snega v igri torej preveč, za snežno ne; koliko ga naj bo, odloči uporabnik.
