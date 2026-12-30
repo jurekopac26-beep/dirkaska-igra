@@ -221,3 +221,13 @@ Samo meritev, brez spremembe kode. VISOKA, 844 × 390, kamera za avtom, 21 tekme
 - **Kje**: 80 m 690 in v tretji sličici 1112; 120 m 674 in 1050; 160 m 660 in 1042; do 72 m in od 168 m naprej skoka ni. Enako na `main` (abc27043): 80 m 662 in 1009, 120 m 658 in 1021. Povprečje čez tri sličice je pod 900.
 - **V živi sliki pri 80 m**: posadke boksov 151, drevesa 86, okolica 34, drugo ~150. Posadk se na sliki zaslona pri 120 m ne vidi.
 - **Ostane**: popravek je v skupni kodi (posadke zunaj žive slike: 961 pri 80 m, drugje do 900), ne v datotekah te proge.
+
+## Velik zaslon brez posadk, sence posadk blizu (K1320, 30. 12. 2026)
+
+Isto merjenje kot pri K1310 (VISOKA, 844 × 390, kamera za avtom, 21 tekmecev, tisoč oglišč). S tem je vrstica »Ostane« pri K1310 rešena.
+
+- **A** (`zaslonFeed` v `js/render.js`, velja za vse proge z velikim zaslonom): posadke boksov z orodjem, gumami in zastavicami se med risanjem žive slike skrijejo. **B** (`crewShadow: 30` v `pitRow`): posadke mečejo sence samo, ko je najbližji član do 30 m od kamere.
+- **Sličice z živo sliko**: 80 m 1082 → 808 (največ), 90 m 1071 → 798, 120 m 999 → 725, 160 m 994 → 720. Klicev pri 80 m 316 → 296.
+- **Sličice brez žive slike**: 80 m 655 → 531, −170 m 716 → 592; od −140 do 20 m enako (702 do 761), ker so posadke blizu.
+- **Posledica**: med postankom živa slika na zaslonu ne kaže posadke; pri dovozu v bokse se sence posadk vklopijo šele pri 30 m.
+- Slike (zgoraj prej, spodaj zdaj): `docs/slike/rbring-zaslon-k1320-3012/`.
