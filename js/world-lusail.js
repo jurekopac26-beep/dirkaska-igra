@@ -623,7 +623,22 @@
   // see-through, in a few pieces of the lap (LU_PART m), each a single draw; only the drawing, the grip is Core's. By eye, no photograph
   // shows them near enough to measure (docs/proge/lusail.md)
   const LU_PART = 900;
-  function luMarks({ root }) {
+  // the gravel strips of 2024 and 2025 (round 11; sources in docs/proge/lusail.md): 2 m of grey gravel right behind the kerb at the exits of
+  // turns 1 to 6, 10 and 12 to 16, with a narrow concrete edging. [side, from, to] in samples' metres (i * ds): each from past the apex to the
+  // kerb's end. Only the picture: Core's surface there is the run-off's asphalt, as before
+  const LU_PROD = [[-1, 548, 618], [1, 850, 910], [-1, 1070, 1106], [-1, 1482, 1528], [-1, 1650, 1700], [1, 1950, 1996], [1, 2918, 2968], [-1, 3544, 3596], [-1, 3734, 3770], [-1, 3904, 3980], [1, 4264, 4306], [-1, 4736, 4802]];
+  function luProd(side, flag, out, ry, inn, gb) {
+    const T = API.T, N = T.N, ds = T.ds, LIP = [0.6, 0.585, 0.54], uv = (p) => [p[0] / 2.1, -p[2] / 2.1], u0 = [0, 0]; let n = 0;
+    for (const [sd, a, b] of LU_PROD) { if (sd !== side) continue;
+      const i0 = Math.round(a / ds), i1 = Math.round(b / ds), wd = (i) => 2 * sstep(0, 1, Math.min(i - i0, i1 - i) * ds / 7), col = (i, o) => { const k = 0.9 + 0.06 * Math.sin(i * ds * 0.31 + o * 2.1) + 0.05 * Math.sin(i * ds * 0.83 - o * 1.7); return [k, k * 0.985, k * 0.94]; };
+      const at = (i, o, h) => { const k = i % N; return [T.px[k] + T.nx[k] * side * o, T.hy[k] + ry(k, o) + h + (T.bank ? API.nrBankY(k, side * o) : 0), T.pz[k] + T.nz[k] * side * o]; };
+      for (let i = i0; i < i1; i++) { if (!flag[i % N] || !flag[(i + 1) % N] || out[i % N] < inn + 3 || out[(i + 1) % N] < inn + 3) continue;
+        const p = wd(i), q = wd(i + 1), m = 0.4, A = at(i, inn, 0), M = at(i, inn + p * m, 0.012), B = at(i, inn + p, 0.004), D = at(i + 1, inn, 0), E = at(i + 1, inn + q * m, 0.012), C = at(i + 1, inn + q, 0.004), ka = col(i, 0), kb = col(i, 1), kc = col(i + 1, 1), kd = col(i + 1, 0);
+        gb.quadUp(A, M, E, D, [ka, kb, kc, kd], [uv(A), uv(M), uv(E), uv(D)]); gb.quadUp(M, B, C, E, [kb, ka, kd, kc], [uv(M), uv(B), uv(C), uv(E)]);
+        const F = at(i, inn + p + 0.22 * Math.min(1, p), 0.004), G = at(i + 1, inn + q + 0.22 * Math.min(1, q), 0.004); gb.lip.quadUp(B, F, G, C, [LIP, LIP, LIP, LIP], [u0, u0, u0, u0]); n++; } }
+    return n;
+  }
+  function luMarks({ root, out: { ownTex: own } }) {
     const T = API.T, N = T.N, ds = T.ds, R = rng(9341), W = (i) => ((i % N) + N) % N, cells = new Map(), st = { marks: 0, sand: 0 };
     const vt = (c, i, q, y, col, a) => { const k = W(i), b = T.bank ? API.nrBankY(k, q) : 0; c.P.push(T.px[k] + T.nx[k] * q, T.hy[k] + y + b, T.pz[k] + T.nz[k] * q); c.C.push(col[0], col[1], col[2], a); return c.P.length / 3 - 1; };
     // a ribbon: rows of [sample, [[offset, height, alpha]...]], from the track outwards; a new piece of the lap begins with the last row again
@@ -638,6 +653,7 @@
         p = ids; pr = r; pc = c;
       }
     };
+    const prod = new GB(true); prod.lip = new GB(); st.prod = 0;
     const DARK = [0.05, 0.05, 0.055], PALE = [0.62, 0.62, 0.42], LANE = [0.1, 0.1, 0.11], SAND = [0.74, 0.67, 0.52];
     for (const side of [-1, 1]) {
       const bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL, inn = T.w + T.curbW, nT = Math.max(1, Math.round(14 / ds));
@@ -648,6 +664,7 @@
       for (let i = 0; i < N; i++) { if (!flag[i]) continue; out[i] = Math.max(inn + 0.1, rob[i]); hO[i] = Math.max(0.028, vy(i, out[i]) + 0.03); }
       for (let q = 0; q < 2 * N; q++) { const i = q % N, j = W(i + 1), a = N - 1 - i, b = W(a - 1); if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }
       const ry = (i, o) => { const k = W(i), a = Math.min(T.w, inn); return 0.04 + (hO[k] - 0.028) * clamp((o - a) / (out[k] - a || 1), 0, 1); };
+      st.prod += luProd(side, flag, out, ry, inn, prod);
       // stretches of samples where ok holds, as lists (the lap's seam cut)
       const runs = (ok, f) => { let a = -1; for (let i = 0; i <= N; i++) { const y = i < N && ok(i); if (y && a < 0) a = i; if (!y && a >= 0) { if (i - a > 3) f(a, i - 1); a = -1; } } };
       const every = (a, b) => { const l = []; for (let i = a; i < b; i += 2) l.push(i); l.push(b); return l; };   // (the soft bands and marks on every second sample: half the triangles, the same picture)
@@ -677,6 +694,11 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(c.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.C, 4));
       g.setIndex(c.I); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'lusail marks'; m.receiveShadow = true; m.renderOrder = 0.4; m.matrixAutoUpdate = false; root.add(m); st.verts = (st.verts || 0) + c.P.length / 3;
+    }
+    if (st.prod) {   // (opaque and drawn over the green band and the tyre marks; the relief of js/vzmetenje.js not drawn, as on Styria's gravel)
+      const off = { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, map = API.rbGravelTex(); own.push(map);
+      for (const [g, m] of [[prod, new THREE.MeshLambertMaterial({ map, vertexColors: true, ...off })], [prod.lip, new THREE.MeshLambertMaterial({ vertexColors: true, ...off })]]) {
+        m.userData.vzm = m.userData.wet = true; const o = new THREE.Mesh(g.geometry(), m); o.name = 'lusail gravel'; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); }
     }
     return st;
   }
