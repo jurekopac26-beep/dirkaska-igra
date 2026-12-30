@@ -75,14 +75,27 @@
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
       btUnseen(g, cl.map((c) => [...c, 0.89 * (far ? 0.79 : 0.93)]));
     } else if (kind === 3) {
-      const LF = [[0.56, 0.72, 0.2], [0.47, 0.64, 0.18], [0.66, 0.76, 0.26]], DRY = [0.6, 0.44, 0.24];
+      // (a plant 4-6 m tall: the blade oblong, some 2.8 x 0.9 m, on a stalk, along its pale midrib the wind has torn it between the side veins into
+      // strips that hang each a little differently; amid the leaves the next one, still rolled up; the dead ones hang brown along the stem)
+      const LF = [[0.36, 0.47, 0.17], [0.31, 0.42, 0.16], [0.42, 0.5, 0.19]], DRY = [[0.46, 0.35, 0.2], [0.38, 0.29, 0.18]], RB = [0.58, 0.62, 0.34];
       for (const [x, z, h, a0] of far ? [[0, 0, 0.6, 0.4]] : [[-0.15, 0.04, 0.6, 0.4], [0.21, -0.12, 0.42, 1.3]]) {
-        cyl(g, x, 0, z, 0.042, h, 3, [0.5, 0.5, 0.24], null, 0.028);
-        const n = far ? 4 : h > 0.5 ? 6 : 4;
-        for (let f = 0; f <= n; f++) {   // (the last one dry, hanging along the stem)
-          const dry = f === n, a = a0 + f * 2.4, c = Math.cos(a), s = Math.sin(a), k = h / 0.6, st = R(), L = (dry ? 0.16 : 0.52 - 0.2 * st) * k, up = (dry ? -0.12 : 0.17 + 0.2 * st) * k, dn = (dry ? -0.42 : -0.06 + 0.44 * st) * k, w = (dry ? 0.045 : 0.115) * k, y = h - (dry ? 0.06 : 0);
-          const at = (u, v, e) => [x + c * L * u - s * e, y + v, z + s * L * u + c * e], B = at(0.04, 0, 0), M0 = at(0.42, up, w), M1 = at(0.42, up, -w), M = at(0.45, up + 0.03 * k, 0), E = at(1, dn, 0), cA = dry ? DRY : LF[f % 3], cB = cA.map(q => q * 0.84), cU = cA.map(q => q * 0.72);
-          for (const [p, q, r, o] of [[B, M, M0, cA], [B, M1, M, cB], [M0, M, E, cA], [M, M1, E, cB]]) { g.tri(p, q, r, o); if (!far) g.tri(p, r, q, cU); }
+        const k = h / 0.6, n = far ? 4 : h > 0.5 ? 6 : 4, nd = far || h < 0.5 ? 1 : 2;
+        cyl(g, x, 0, z, 0.042, h, 3, [0.42, 0.4, 0.22], null, 0.024);
+        if (!far) cyl(g, x + 0.01, h - 0.02, z, 0.014 * k, 0.3 * k, 3, [0.5, 0.58, 0.24], null, 0.003);
+        for (let f = 0; f < n + nd; f++) {
+          const dry = f >= n, a = a0 + f * 2.4, c = Math.cos(a), s = Math.sin(a), st = R(), L = (dry ? 0.13 : 0.62 - 0.16 * st) * k, up = (dry ? -0.05 : 0.19 + 0.19 * st) * k, dn = (dry ? -0.44 + 0.1 * st : -0.2 + 0.42 * st) * k, W = (dry ? 0.032 : 0.088) * k, y = h - (dry ? 0.05 : 0.01);
+          // (the rib: a bend through its highest point a little before the middle; u along it, e across, dv down)
+          const at = (u, e, dv) => { const v = u < 0.45 ? up * Math.sin(u / 0.45 * Math.PI / 2) : up + (dn - up) * Math.pow((u - 0.45) / 0.55, 1.7); return [x + c * L * u - s * e, y + v - dv, z + s * L * u + c * e]; };
+          const N = far || dry ? 2 : 4, u0 = 0.14, cA = dry ? DRY[f % 2] : LF[f % 3];
+          for (let j = 0; j < N; j++) for (const e of [-1, 1]) {
+            const ua = u0 + (1 - u0) * j / N, ub = u0 + (1 - u0) * (j + 1) / N, end = j === N - 1, w = W * (N === 2 ? 1 : [0.86, 1.04, 1, 0.72][j]) * (0.92 + 0.16 * R()), hang = w * (0.12 + (dry ? 0.2 : 0.62) * R()), sl = 0.05 + 0.04 * R();
+            const A = at(ua, 0, 0), B = at(ub, 0, 0), P = at(ua + (j ? sl * 1.3 : 0.03), e * w, hang), q = 0.9 + 0.18 * R(), o = cA.map((v) => v * q * (e > 0 ? 1 : 0.94)), i = cA.map((v) => v * q * 0.8), pt = [[A, P, B]];
+            if (!end) pt.push([B, P, at(ub + sl * 0.35, e * w * 0.97, hang * 1.12)]);
+            for (const [p, q1, r] of pt) { if (e > 0) { g.tri(p, q1, r, o); if (!far && !dry) g.tri(p, r, q1, i); } else { g.tri(p, r, q1, o); if (!far && !dry) g.tri(p, q1, r, i); } }
+          }
+          if (!far && !dry) for (const [ua, ub, wa, wb] of [[0, 0.5, 0.015, 0.009], [0.5, 0.95, 0.009, 0]]) {   // (the stalk and the rib, a hair above the blade)
+            const p = at(ua, wa * k, -0.004), q = at(ua, -wa * k, -0.004), r = at(ub, wb * k, -0.004), t = at(ub, -wb * k, -0.004); g.tri(q, p, r, RB); if (wb) g.tri(q, r, t, RB);
+          }
         }
       }
     } else {
@@ -965,14 +978,14 @@
   // The bushes (under 3.9 m: the instance's height; every kind's shape is 1 m high): not a ball's smooth outline but leaves and gaps, cut out of its rim
   const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
 #ifdef USE_INSTANCING
-vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; float btHt = length(instanceMatrix[1].xyz); vBtB = 1.0 - smoothstep(3.8, 4.1, btHt); if (btHt > 4.1 && length(instanceMatrix[0].xyz) > 1.03 * btHt) vBtB = 2.0;   // (2: a round crown, wider than tall; a palm is narrower, a banana as wide)
+vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; float btHt = length(instanceMatrix[1].xyz); vBtB = 1.0 - smoothstep(3.8, 4.1, btHt); float btAs = length(instanceMatrix[0].xyz) / btHt; if (btHt > 3.9 && btAs > 0.9 && btAs < 1.03) vBtB = -1.0; if (btHt > 4.1 && length(instanceMatrix[0].xyz) > 1.03 * btHt) vBtB = 2.0;   // (2: a round crown, wider than tall; a palm is narrower, a banana as wide: -1)
 if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));   // (a bush wider than tall: its true normal, or the rim is cut askew)
 #endif`, `
       vec3 n = abs(normalize(vBtN)), g = diffuseColor.rgb; float leaf = smoothstep(0.0, 0.03, g.g - g.r), near = 1.0 - smoothstep(35.0, 120.0, vBtD), close = 1.0 - smoothstep(10.0, 40.0, vBtD);
       vec2 u = n.y > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy;
       vec4 a = texture2D(uBtN, u * 0.045), c = texture2D(uBtN, u * 0.37), d = texture2D(uBtN, u * 1.13 + 0.4), b = texture2D(uBtN, u * 0.083 + (a.rg - 0.5) * 0.14 + (c.rg - 0.5) * 0.11);
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
-      float crown = step(1.5, vBtB) * leaf, bush = vBtB * leaf * (1.0 - step(1.5, vBtB)), blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
+      float crown = step(1.5, vBtB) * leaf, bush = max(vBtB, 0.0) * leaf * (1.0 - step(1.5, vBtB)), blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
       if (crown > 0.5) blade = blade * 0.55 + (c.g * 0.6 + c.r * 0.4) * 0.45;   // (a mango's leaves hang in bunches half a metre across: its rim in broader notches)
       if (bush + crown > 0.5) {
         float rim = dot(normalize(mat3(viewMatrix) * vBtN), -normalize((viewMatrix * vec4(vBtW, 1.0)).xyz));   // (not cameraPosition: three r128 leaves it at 0, 0, 0 in a Lambert material; under 0: just past the outline)
@@ -995,6 +1008,8 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
         lf = mix(lf, lf * vec3(1.35, 0.95, 1.05), 0.4 * blad * smoothstep(0.56, 0.68, kr) * smoothstep(0.55, 0.72, a.g * 0.4 + b.r * 0.6) * dome);
         g = mix(far * 0.9, lf, near);
       }
+      // (a banana's leaf: one smooth waxy sheet, no clumps: only a soft change of tone, yellower on some plants, a few brown, dried patches)
+      if (vBtB < -0.5) { g = diffuseColor.rgb * (0.84 + 0.3 * a.r) * (0.93 + 0.14 * d.r) * mix(vec3(1.0), vec3(1.14, 1.03, 0.85), smoothstep(0.45, 0.7, kr)); g = mix(g, vec3(0.3, 0.22, 0.11), 0.55 * smoothstep(0.62, 0.74, c.r * 0.6 + d.g * 0.4) * near); }
       diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`); };
   // the paths by the stands (the paved band of the stands' kit): not planks but old cast concrete, slabs of two metres, each its own shade, stained by the
   // rains, moss and grass in the joints, the red earth washed over its edges, the edge itself broken; wet: dark, darker in patches
