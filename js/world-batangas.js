@@ -73,9 +73,9 @@
         }
       }
     } else {
-      const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]], fine = (q) => q === 0 && !far && !(API.LOD && API.LOD.tier === 0);
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.25, 0.32, 0.15] : [0.31, 0.36, 0.17], R, 0.2, 0.45, 1.12, fine(q)));   // (the top clump finer; on NIZKA as plain as the others)
-      btUnseen(g, cl.map((c, q) => [...c, 0.9 * (fine(q) ? 0.93 : 0.79)]));
+      const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.25, 0.32, 0.15] : [0.31, 0.36, 0.17], R, 0.2, 0.45, 1.12, false));   // (all plain: their rim is cut out by btLeaf)
+      btUnseen(g, cl.map((c) => [...c, 0.9 * 0.79]));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); BT_KIND.set(geo.boundingSphere.radius, kind + (far ? 4 : 0)); return geo;
@@ -650,7 +650,7 @@
       const n = Math.min(4, Math.round(len / 32) + 1);
       for (let k = 0; k < n; k++) {
         const L = Math.min(len - 8, 24 + 30 * R()), s0 = 4 + (len - 8 - L) * R(), w = at(s0 + L / 2, 0).W, D = Math.min(w - 2, w * (0.25 + 0.4 * R()), L * 0.24), sk = 0.75 + 0.5 * R(), al = 0.4 + 0.25 * R(); if (D < 1.4) continue;
-        const N = Math.ceil(L / 2.2), in0 = Math.max(at(s0, 0).l, at(s0 + L, 0).l), off = (t) => in0 + D * Math.sin(Math.PI * Math.pow(t, sk)) - 0.5;
+        const N = Math.ceil(L / 3.2), in0 = Math.max(at(s0, 0).l, at(s0 + L, 0).l), off = (t) => in0 + D * Math.sin(Math.PI * Math.pow(t, sk)) - 0.5;
         for (const e of [-TR, TR]) {
           let pv = null;
           for (let j = 0; j <= N; j++) {
@@ -788,12 +788,15 @@
     }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
+  // the rain in these looks: 0 dry .. 1 wet, read off the road's own colour, which Render darkens by up to 0.36 in the wet (userData.dry: its dry one)
+  const btWetOf = (a) => ({ get value() { const d = a && a.userData.dry; return d && d.g > 0 ? clamp((1 - a.color.g / d.g) / 0.36, 0, 1) : 0; } });
+  let btRoadM = null;   // (the road's material while the looks are given out: btMaterials, which empties it again)
   function btLook(m, key, v, p, f) {   // its own lines in a Lambert material's shader: v the varyings, p what the vertices send, f on the colour
-    if (!m || m.userData.btLook) return; m.userData.btLook = true;
+    if (!m || m.userData.btLook) return; m.userData.btLook = true; const W = m.userData.btWet = btWetOf(btRoadM);
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uBtN = BT_N;
+      sh.uniforms.uBtN = BT_N; sh.uniforms.uBtR = m.userData.btWet || W;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + v).replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = (modelMatrix * vec4(transformed, 1.0)).xyz; vBtD = -mvPosition.z;\n' + p);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN;\n' + v + '\nfloat btH(float n) { return fract(sin(n * 12.9898) * 43758.547); }').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + f + '\n}');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR;\n' + v + '\nfloat btH(float n) { return fract(sin(n * 12.9898) * 43758.547); }').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + f + '\n}');
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
@@ -833,7 +836,12 @@
       float lit = smoothstep(0.44, 0.62, c.g * 0.55 + b.g * 0.45), lf = smoothstep(0.6, 0.78, texture2D(uBtN, vBtW.xz * 0.83).g);
       g = mix(g, L * mix(vec3(1.5, 1.05, 0.66), vec3(2.3, 1.7, 0.95), lf), dk * lit * 0.62);
       float bare = smoothstep(0.53, 0.76, b.r * 0.46 + a.r * 0.44 + c.r * 0.1) * (0.55 + 0.45 * near); g = mix(g, L * vec3(1.36, 1.0, 0.74) * (0.84 + 0.22 * c.g), bare * 0.8);
+      // (tussocks of cogon in drifts: each 0.6-1.5 m, dark between them, its lit side paler, the seeded tips straw)
+      vec4 h = texture2D(uBtN, vBtW.xz * 0.085 + (c.rg - 0.5) * 0.09); float cog = smoothstep(0.42, 0.62, a.b * 0.25 + b.r * 0.4 + a.g * 0.35) * gg * (1.0 - bare);
+      g *= mix(1.0, 0.7 + 0.46 * smoothstep(0.02, 0.6, h.b), cog * near); g = mix(g, L * vec3(1.42, 1.3, 0.8), cog * smoothstep(0.62, 0.95, h.b + (c.g - 0.5) * 0.5) * 0.4 * near);
       g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
+      // (the rain: the straw darkens and greens, the bare earth goes deep brown)
+      float LR = dot(g, vec3(0.3, 0.59, 0.11)); g = mix(g, mix(g * vec3(0.8, 0.86, 0.74), LR * vec3(1.02, 0.7, 0.48), bare * 0.7), uBtR);
       diffuseColor.rgb = g;`); };
   // the run-offs' earth: where bare earth and dry grass meet no soft smear but tufts and crumbs, ragged at a hand's breadth; the grass in tufts with their
   // shade and dry tips, the earth in clods and pale stones, washed into runnels; its thinning edge (the vertices' alpha) breaks up the same way
@@ -851,6 +859,10 @@
       g = mix(g, diffuseColor.rgb * (0.84 + 0.3 * b.g), smoothstep(0.34, 0.2, (diffuseColor.r - diffuseColor.b) / max(diffuseColor.r, 0.01)));   // (the paved corner stays grey)
       g *= 1.0 + (d.a - 0.5) * 0.16 * close;
       diffuseColor.rgb = mix(diffuseColor.rgb, g, 0.45 + 0.45 * near);
+      // (the rain: the clay deep brown, brown water standing in its hollows, a little of the grey sky in it; the grass between darker and greener)
+      float pud = smoothstep(0.6, 0.72, a.r * 0.42 + b.r * 0.48 + c.r * 0.13) * earth * uBtR, mud = smoothstep(0.5, 0.57, a.r * 0.4 + b.r * 0.45 + c.r * 0.13) * earth;
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.7), vec3(0.8, 0.72, 0.64) * (1.0 - 0.2 * mud), earth), uBtR);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.33, 0.27, 0.21) * (0.94 + 0.12 * c.g), pud * 0.72);
       float n = 0.16 + 0.68 * clamp(0.5 + (c.g - 0.5) * 0.9 + (b.r - 0.5) * 0.7 + (d.g - 0.5) * 0.5, 0.0, 1.0);
       diffuseColor.a = mix(diffuseColor.a, smoothstep(n - 0.15, n + 0.15, diffuseColor.a), near);`);
   // the ruts in it: pressed deep in one place, gone in the next
@@ -863,7 +875,10 @@
       float near = 1.0 - smoothstep(60.0, 160.0, vBtD), n = 0.14 + 0.72 * clamp(0.5 + (b.g - 0.5) * 0.9 + (c.g - 0.5) * 0.8, 0.0, 1.0), al = diffuseColor.a;
       vec3 g = diffuseColor.rgb; float L = dot(g, vec3(0.3, 0.59, 0.11));
       g *= (0.84 + 0.3 * a.r) * (1.0 + (c.r - 0.5) * 0.3 * near); g = mix(g, L * vec3(1.22, 1.0, 0.82), 0.5 * smoothstep(0.42, 0.85, b.r * 0.45 + a.g * 0.35 + c.g * 0.2 + (1.0 - al) * 0.35));
-      diffuseColor = vec4(g, mix(al, smoothstep(n - 0.13, n + 0.13, al), near));`);
+      // (the edge: no torn paper but a hand's breadth of trodden earth and crumbs, thinning out into the grass; wet: brown water and mud, not black)
+      float w = 0.24 + 0.1 * a.g, sh = 1.0 - smoothstep(n - 0.05, n + 0.34, al); vec3 so = vec3(0.34, 0.25, 0.165) * (0.8 + 0.4 * c.g);
+      g = mix(g, so * mix(1.0, 0.66, uBtR), sh * 0.85 * near); g = mix(g, g * vec3(1.3, 1.17, 1.04) + vec3(0.03, 0.024, 0.016), uBtR * (0.5 + 0.5 * b.r));
+      diffuseColor = vec4(g, mix(al, smoothstep(n - w, n + w, al), near));`);
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
   // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
@@ -874,29 +889,37 @@
         ta = texture2D(uBtN, vBtW.xz * 0.06), tc = texture2D(uBtN, vBtW.xz * 0.37);
       if (n.y < 0.5) {
         float run = smoothstep(0.5, 0.82, b.r * 0.65 + a.g * 0.35), dirt = smoothstep(0.45, 0.8, a.r * 0.6 + c.g * 0.4);
-        diffuseColor.rgb *= mix(vec3(1.05), vec3(0.6, 0.55, 0.48), run * 0.75 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
+        diffuseColor.rgb *= mix(vec3(1.05), vec3(0.66, 0.6, 0.52), run * 0.5 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
       } else {
         diffuseColor.rgb *= (0.86 + 0.26 * ta.r) * mix(vec3(1.0), vec3(0.9, 0.76, 0.62), smoothstep(0.55, 0.8, ta.g * 0.6 + tc.r * 0.4) * 0.6) * (1.0 + (tc.g - 0.5) * 0.16 * near);
-      }`);
+      }
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.88, 0.8, 0.76), uBtR);   // (wet plaster: darker and warmer; under the grey sky it came out mint green)`);
   // the leaves (not the bark: only what is green): clumps with dark gaps between them, 0.3-1.5 m across, and the paler tips of the leaves close by, on
   // the crowns' plain round shapes (their shape is the user's choice and stays); by the place in the world, so no two crowns alike
-  const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN;', `vBtN = mat3(modelMatrix) * normal;
+  // The bushes (under 3.9 m: the instance's height; every kind's shape is 1 m high): not a ball's smooth outline but leaves and gaps, cut out of its rim
+  const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
 #ifdef USE_INSTANCING
-vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal;
+vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; vBtB = 1.0 - smoothstep(3.8, 4.1, length(instanceMatrix[1].xyz));
 #endif`, `
       vec3 n = abs(normalize(vBtN)), g = diffuseColor.rgb; float leaf = smoothstep(0.0, 0.03, g.g - g.r), near = 1.0 - smoothstep(35.0, 120.0, vBtD), close = 1.0 - smoothstep(10.0, 40.0, vBtD);
       vec2 u = n.y > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy;
       vec4 a = texture2D(uBtN, u * 0.045), c = texture2D(uBtN, u * 0.37), d = texture2D(uBtN, u * 1.13 + 0.4), b = texture2D(uBtN, u * 0.083 + (a.rg - 0.5) * 0.14 + (c.rg - 0.5) * 0.11);
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
+      float bush = vBtB * leaf, blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
+      if (bush > 0.5) {
+        float rim = abs(dot(normalize(vBtN), normalize(cameraPosition - vBtW)));
+        if (blade * 1.3 > rim + 0.2 + 0.6 * smoothstep(45.0, 90.0, vBtD)) discard;
+        g = dot(g, vec3(0.3, 0.59, 0.11)) * mix(vec3(0.82, 1.16, 0.5), vec3(1.08, 1.1, 0.5), a.g) * (0.5 + 0.95 * smoothstep(0.36, 0.62, blade));
+      }
       g *= (0.8 + 0.36 * a.r) * mix(1.0, 0.4 + 0.7 * big, 0.45 + 0.55 * near) * mix(1.0, 0.7 + 0.42 * tuft, near);
       g = mix(g, g * vec3(1.35, 1.27, 1.05), big * smoothstep(0.5, 0.75, d.r * 0.5 + c.g * 0.5) * 0.7 * near); g *= 1.0 + ((d.g - 0.5) * 0.6 + (d.a - 0.5) * 0.2) * close;
       float top = clamp(normalize(vBtN).y, -1.0, 1.0), kr = texture2D(uBtN, vBtW.xz * 0.0137).g;   // (darker under the crown, the sky on its top; younger, yellower leaves on some of the crowns, in soft patches)
       g *= mix(1.0, 0.8 + 0.2 * smoothstep(-0.7, 0.15, top) + 0.1 * max(top, 0.0), near);
       g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
-      diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf);`); };
+      diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`); };
   // after the build: the road's own meshes apart from the other asphalt (whose uv has no edges), the rails and the walls, the houses
   function btMaterials(o) {
-    let plain = null;
+    let plain = null; btRoadM = o.asphaltMat || null;
     if (o.asphaltMat) o.root.traverse((q) => {
       if (!q.isMesh || q.material !== o.asphaltMat) return; const u = q.geometry.attributes.uv; let mx = 0; for (let k = 0; k < u.count && mx < 1.6; k++) mx = Math.max(mx, u.getX(k), -u.getX(k) * 9);
       if (mx > 1.52) q.material = plain || (plain = btOwn(() => o.asphaltMat.clone()));
@@ -906,6 +929,7 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
     for (const q of o.root.children) { if (q.name === 'batangas run-off') btEarth(q.material); else if (q.name === 'batangas tyre tracks') btRut(q.material); else if (q.name === 'batangas service roads' || q.name === 'batangas link' || q.name === 'batangas dirt tracks') btWay(q.material); }
     o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
     o.root.traverse((q) => { const m = q.material; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
+    o.root.traverse((q) => { const m = q.material; if (m && !Array.isArray(m) && m.userData.btLook) m.userData.btWet = btWetOf(btRoadM); }); btRoadM = null;   // (the ground had its look before the road was there)
   }
 
   /* ---- what the camera draws (above NIZKA; after js/world-koror-obala.js and js/world-medeu-resnica.js) ----
