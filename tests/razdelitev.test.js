@@ -50,7 +50,9 @@ try {
   check("the grid freed the old way: World.keep('LV', 'livorno') before World.ext.livorno, the line gone from World.build",
     /World\.keep\('LV', 'livorno'\);[^\n]*\n\s*World\.ext\.livorno =/.test(rd('js/world-livorno.js')) && !rd('js/world.js').includes("API.LV = null"));
   { const was = fs.readFileSync(path.join(REPO, 'js/world-bathurst.js'), 'utf8'), now = rd('js/world-bathurst.js'), add = now.split('\n').filter(l => l.includes('function btTest('));
-    check("Bathurst's part added to js/world-rbring.js is in js/world-bathurst.js, the rest of it as it was (its prologue, exports)", add.length === 1 && now.split('\n').filter(l => l !== add[0]).join('\n') === was && !rd('js/world-rbring.js').includes('function btTest(')); }
+    // the tool takes the file's own local const T for World's track and adds its line to the prologue (these two lines exactly, nothing else)
+    const uvod = ["  let T;   // (World's, for the build under way)", '  API.sync.push(() => { ({ T } = API); });'];
+    check("Bathurst's part added to js/world-rbring.js is in js/world-bathurst.js, the rest of it as it was (its prologue, exports)", add.length === 1 && now.split('\n').filter(l => l !== add[0] && !uvod.includes(l)).join('\n') === was && !rd('js/world-rbring.js').includes('function btTest(')); }
   r = run(tmp, '--check');
   check('a second run changes nothing (--check)', r.status === 0, said(r));
   // a value other than its file's: only with a choice

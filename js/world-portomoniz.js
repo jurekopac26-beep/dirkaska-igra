@@ -14,7 +14,7 @@
   const API = World.api;
   const { Chunks, GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, gable, ico, lerp, rng, rpHash, sstep, vary, vrDist, vrLC, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); EM = null; });   // (EM holds the whole world it is from: not through the other tracks)
 
   /* ---- the look: Madeira's north coast in summer: the green of the terraces and the woods, the dark basalt of the cliffs and the scree, the
      orange tile roofs; Portugal's road markings (white, the centre line dashed 4 m / 10 m) and signs (the red chevrons, the warning triangles) ---- */
