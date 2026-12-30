@@ -355,7 +355,7 @@
         let pl = -1;
         for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [YL, YL]); if (pl >= 0) gl.link(pl, l, 0, 1); pl = l; }
       }
-      if (zadnji(c0, 2)) { addM(gr, aMat); gr = null; }
+      if (zadnji(c0, 1)) { addM(gr, aMat); gr = null; }
       if (!zadnji(c0, 4)) continue;
       const ml = addM(gl, lMat); gl = null; if (ml) ml.geometry.attributes.color.noSeason = true;   // (the lines stay yellow in winter too: render.js would snow their hue over as soil)
     }
@@ -413,7 +413,7 @@
           if (q + 2 === run.length && run.z1) cap(fb);
         }
       }
-      if (zadnji(c0, 2)) { addM(gr, rMat, true); gr = null; }
+      if (zadnji(c0, 1)) { addM(gr, rMat, true); gr = null; }
     }
     {
       const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
