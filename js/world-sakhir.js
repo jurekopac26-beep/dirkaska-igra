@@ -893,7 +893,7 @@
     st.tops = []; skMasts(o, st);
     // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): 126 masts
     // all round light the whole circuit evenly, a white band along the road and its run-offs (band), no separate spots; the rest: def.look.night
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], k: 0.2 }; }
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], get k() { return 1.05 - 0.85 * sstep(0.5, 0.9, typeof Render !== 'undefined' && Render.show ? Render.show.todK : 1); } }; }   // (k: the band's strength, read again at every change of the time of day: at dusk full, the lit track standing out of the twilight; at night, when the sky's and the ground's light (def.look.night) carries it, faint, so that the sand does not burn out)
     delete st.tops;
     skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
