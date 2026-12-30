@@ -52,7 +52,7 @@ DESC_EN = ('A short, twisty circuit on the sandy heath by Silkeborg in Jutland: 
 # ---- the pits (Core.Track.pitAt): the lane on the right of the finish straight, 14 m from the centre line, from the exit of the last corner to
 # before the double left (the real lane leaves before the last corner and joins in the double left: here it runs along the straight only);
 # the 13 crews' boxes and the garages where the real pit building is (s -20 .. 82); the pit wall 2.5 m past the road's edge ----
-PIT = [14, -200, 165, 25]
+PIT = [15, -200, 165, 25]
 PIT_ROW = [-40, 80]
 PIT_BOX = [-40, 90, 1]   # (the garages: World's RB_LOOK.silkeborg.pitBox)
 WALLS = [[-200, 165, 1, 2.5]]
@@ -182,7 +182,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Silkeborg',
     grassNat: 0.5, lawn: [0.98, 1.0, 0.9],
     zivali: { a: ['roe', 'hare', 'fox'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
-    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', laps: 6, halfWidth: 5.5,
+    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', laps: 6, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Silkeborg, Denmark', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
