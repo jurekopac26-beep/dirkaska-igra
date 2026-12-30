@@ -532,6 +532,8 @@ Ograje so ostale enake: OpenStreetMap na vrhnjem delu (38,835–38,86° S, 105,0
 
 Številke niso neposredno primerljive s tabelo dvanajstega kroga (drug potek dirke); primerjaj samo prej in zdaj. Časa slike na telefonu nismo merili.
 
+**Neodvisen pregled** (30. 12. 2026, veja `pregled/pikes-k1452-3012`): osem mest (600–5900 m) v suhem na VISOKI in štiri mesta v dežju in na NIZKI, obe cesti, pred krogom in po njem: nič črnega, nič ne manjka. Meritev v gneči na končni kodi (22 avtov, drug potek dirke kot zgoraj; največ, prej → zdaj): asfalt NIZKA 192 → 191 klicev in 782 → 777 tisoč oglišč, VISOKA 210 → 208 in 754 → 753; makadam NIZKA 187 → 187 in 731 → 726, VISOKA 204 → 204 in 721 → 718. Enajsti krog je med pregledom prišel na `main` (#2472); spor z njim je rešen z vsebino te veje, ki ga že vsebuje. Odtis sveta obeh prog je na `main` zdaj zelen, zato po združitvi potrebuje osvežen golden.
+
 **Hribi za črto ograje** (`def.hills`, mehka meja vožnje) so ostali enaki. Orodje `tools/pikes-hribi.mjs` listje prepozna po tem, da je zelena močnejša od modre, zato mora barva smreke ostati pod to mejo, drevesa ob cesti pa na istih mestih.
 
 **Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza obeh cest se namerno spremeni; rdeč je bil že na izhodišču. Golden osveži Združevanje po paketu.
