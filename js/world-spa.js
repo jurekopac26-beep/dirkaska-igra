@@ -1207,7 +1207,7 @@
     if (World.rastje) out.rastje = World.rastje.barve(def, { tla: gMat, drevesa: tMat, chunks: tk.concat(tf), trava: { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol,
       x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT } });   // (Realizem G0: the measured colours, js/world-rastje.js)
     if (out.rastje && out.rastje.drevesa) for (const t of tk) { const m = out.rastje.drevesa, a = t.base.attributes.color, q = a.array; for (let k = 0; k < q.length; k += a.itemSize) if (q[k + 1] <= q[k]) for (let e = 0; e < 3; e++) q[k + e] /= m[e]; a.needsUpdate = true; }   // (the measured colour is the leaves': the bark keeps its own, not a pink one)
-    for (const t of tk) spaSkupineDreves(t);
+    if (!few) for (const t of tk) spaSkupineDreves(t);   // (not at NIZKA, nor the shadows' merging below: its draws are well under the budget, and bigger chunks cost a phone more vertices)
     const senceDr = new Set();
     for (const t of tk) {   // (their shadows from the coarse copy on every tier, fewer vertices; drawn in to three quarters of its width: inside the crown, so it does not put the tree's own sunny side in the shade)
       const n0 = root.children.length; t.addTo(root, true, true); for (const m of root.children.slice(n0)) if (!m.visible && m.castShadow) senceDr.add(m);
@@ -1215,7 +1215,7 @@
       for (let k = 0; k < sp.count; k++) sp.setXYZ(k, sp.getX(k) * 0.74, sp.getY(k), sp.getZ(k) * 0.74); sp.needsUpdate = true;
     }
     for (const t of tf) t.addTo(root, false);
-    spaSenceDreves(out, root, senceDr);
+    if (!few) spaSenceDreves(out, root, senceDr);
 
     /* ---- terrain tiles and the grass verges inside the barriers (256 m chunks), coloured now; the verge in one mown green (the map and the
        sources have no mower's bands, so none are drawn) ---- */
@@ -1278,7 +1278,7 @@
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     numC.addTo(root, new THREE.MeshLambertMaterial({ map: numTex }), false, true);
     fenceC.addTo(root, fMat, false, true);
-    spaZdruzi(root, out, aMat); spaZdruzi(sceneryGroup, out, null, nScen);
+    if (opts.tier !== 0) { spaZdruzi(root, out, aMat); spaZdruzi(sceneryGroup, out, null, nScen); }   // (not at NIZKA: its draws are well under the budget, and bigger pieces cost a phone more vertices)
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, rows: nRows, posts: nPosts, buildings: nBld, stands: nStands, fans: nFans, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     if (HS) out.stats.stavbe = HS.stats; if (OK) out.stats.okolica = OK.stats;
