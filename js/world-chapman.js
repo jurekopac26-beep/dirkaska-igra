@@ -1505,8 +1505,10 @@
           // field of pyramids. A rounded boulder, a low five-sided slab lying on the slope, and the crag as it was; the places are the same)
           const rz = r0 * (0.7 + RV() * 0.4), rt = RV() * TAU, cq = vary(wall ? chCol(qx, qz, qy, 1 / Math.hypot(gL / 5, 1), 999).slice(0, 3) : b0, RV, wall ? 0.03 : 0.08), jt = A > 110 ? 0.2 : 0.35, hq = (yt - yb) * (shp < 0.4 ? 0.62 : shp < 0.72 ? 0.42 : 0.85) * kS, rq = kS * (shp < 0.4 ? 1 : shp < 0.72 ? 1.25 : 0.9);
           if (!wall && carpetAt(qx, qz) > 0.2) { const e = chCol(qx, qz, qy, 1 / Math.hypot(gL / 5, 1), 999); for (let k = 0; k < 3; k++) cq[k] = (cq[k] * 0.45 + e[k] * 0.55) * 0.8; }   // (among the bushes a crag is overgrown and stained: its bare top, turned to the sun, was a pale flat plate at 3.6 km)
-          if (shp < 0.4) API.ROCK_SMOOTH = true;
-          rock(g, qx + inX, yb + 0.4 * hq, qz + inZ, r0 * rq, hq, rz * rq, rt, cq, RV, jt, 0.6, shp < 0.4 ? 7 : shp < 0.72 ? 5 : 6); API.ROCK_SMOOTH = false; }
+          // (below VISOKA a crag among the single bushes of a steep slope is low and rounded: at 3.6 km its bare flat sides stood out as a grey angular block once the carpet no longer hid them)
+          const low = LOD.tier < 2 && !wall && carpetAt(qx, qz) > 0.2, hl = low ? hq * 0.5 : hq;
+          if (shp < 0.4 || low) API.ROCK_SMOOTH = true;
+          rock(g, qx + inX, yb + 0.4 * hl, qz + inZ, r0 * rq, hl, rz * rq, rt, cq, RV, jt, 0.6, shp < 0.4 ? 7 : shp < 0.72 ? 5 : 6); API.ROCK_SMOOTH = false; }
       }
       // the overhangs: where the road is cut deep into the mountain, ledges of the banded sandstone jut out of the cut face above the verge (as the
       // road's famous overhanging rock), layered slabs, their backs in the slope; at least 400 m apart
