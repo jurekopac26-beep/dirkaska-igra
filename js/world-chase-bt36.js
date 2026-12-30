@@ -71,45 +71,6 @@
         : P(R, [0.6, 0.55, 0.4], [0.57, 0.53, 0.39], 1.6, 1.8); },   // (wormwood scrub)
     tuft: (R) => vary(mix3([0.55, 0.56, 0.36], [0.66, 0.6, 0.41], R()), R, 0.03) };
 
-  /* Harju: docs/proge/harju.md: a summer evening in the town's park on the gravel ridge, the old Scots pines, their needles, moss, the
-     ridge's pale sand, bilberry, lingonberry and heather under the pines, mown lawns beside the paths. Behind the verge's ribbon on the
-     lawns the mown grass in lighter and darker patches and the worn sand along the path's edge; under the pines the needles, moss and
-     the pale sand, low bilberry and lingonberry cushions; in the wetland the moss. Past that a sparse band of the same, wider. */
-  const hjPatch = (R, c, wide) => { const r = R(), k = wide ? 1.9 : 1;
-    if (c === 2) return P(R, [0.36, 0.42, 0.2], [0.4, 0.44, 0.24], 1.0 * k, 1.2 * k);   // (wet moss)
-    if (c === 1) return r < 0.4 ? P(R, [0.46, 0.39, 0.25], [0.5, 0.42, 0.27], 0.9 * k, 1.1 * k)   // (needles)
-      : r < 0.65 ? P(R, [0.62, 0.58, 0.46], [0.66, 0.61, 0.48], 0.7 * k, 0.9 * k)   // (the ridge's pale sand)
-      : r < 0.85 ? P(R, [0.36, 0.42, 0.22], [0.4, 0.45, 0.25], 0.9 * k, 1.0 * k)   // (moss)
-      : P(R, [0.5, 0.42, 0.36], [0.47, 0.4, 0.34], 0.7 * k, 0.8 * k);   // (heather)
-    return r < 0.4 ? P(R, [0.4, 0.48, 0.22], [0.43, 0.5, 0.24], 1.0 * k, 1.3 * k)   // (fresh mown lawn)
-      : r < 0.75 ? P(R, [0.47, 0.5, 0.27], [0.5, 0.52, 0.3], 1.0 * k, 1.2 * k)   // (drier lawn)
-      : P(R, [0.6, 0.56, 0.42], [0.63, 0.58, 0.44], 0.6 * k, 0.8 * k); };   // (worn sand)
-  const hjTuft = (R, c) => vary(c === 0 ? mix3([0.44, 0.5, 0.24], [0.56, 0.55, 0.34], R()) : mix3([0.42, 0.46, 0.24], [0.54, 0.52, 0.32], R()), R, 0.03);
-  const hjBush = (R) => vary(R() < 0.55 ? [0.26, 0.36, 0.16] : [0.24, 0.32, 0.15], R, 0.025);   // (bilberry, lingonberry)
-  const hjBank = (root, matV, o, bad, seed) => {
-    const T = API.T, near = o.near, gT = o.gH, lc = o.lc, st = { breg: 0, bregSopi: 0, bregGrmi: 0 };
-    if (!T || !T.br || !near || !gT || !lc || !root || !matV) return st;
-    const R = rng(seed), soft = softScen(root, matV), N = T.px.length, step = 2.4;
-    const slope = o.slope ? (x, z) => o.slope(x, z) : (x, z) => { const d = 0.8; return Math.hypot(gT(x + d, z) - gT(x - d, z), gT(x, z + d) - gT(x, z - d)) / (2 * d); };
-    for (let i = 0; i < N; i += Math.max(1, Math.round(step / T.ds))) for (const sd of [-1, 1]) {
-      const bar = sd > 0 ? T.br[i] : T.bl[i];
-      for (let k = 0; k < 3; k++) {
-        const r0 = R(), r1 = R(), r2 = R(), r3 = R();
-        const of = bar + 2.0 + Math.pow(r1, 1.3) * 8, a = (r2 - 0.5) * step;
-        const x = T.px[i] + T.nx[i] * sd * of + T.tx[i] * a, z = T.pz[i] + T.nz[i] * sd * of + T.tz[i] * a;
-        const q = near(x, z); if (q.i < 0 || Math.abs(q.i - i) * T.ds > 14 || Math.abs(q.lat) < bar + 1.9) continue;
-        if (bad(x, z)) continue;
-        const c = lc(x, z); if (c === 3) continue;
-        const sl = slope(x, z); if (!(sl < 1.2)) continue;
-        const y = gT(x, z);
-        if (r0 < 0.5) { const p = hjPatch(R, c, false); soil(soft, gT, x, z, p.r, mute(p.col), R, 0.05); st.breg++; }
-        else if (c === 1 && sl < 0.7 && r3 < 0.5) { const h = R(); cushion(soft.get(x, z), x, y, z, 0.4 + h * 0.4, 0.22 + h * 0.18, mute(hjBush(R), 0.97), R); st.bregGrmi++; }
-        else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.2 + h * 0.16, 0.22 + h * 0.2, mute(hjTuft(R, c), 0.95), R, 5); st.bregSopi++; }
-      }
-    }
-    soft.done();
-    return st;
-  };
   const mute = (c, k) => { const l = (c[0] + c[1] + c[2]) / 3, f = k || 0.9; return [(c[0] * 0.5 + l * 0.5) * f, (c[1] * 0.5 + l * 0.5) * f, (c[2] * 0.5 + l * 0.5) * f]; };
 
   if (World.ext && World.ext.goreRob) {
@@ -124,16 +85,6 @@
           out.pasBt36 = band(ctx.root, out.matV, gT, (o && o.near) || API.vrNear, bad, 36103, soften(GHP, 0.25, 0.84));
         }
       } catch (e) { console.error('chase-bt36 (ghoufi):', e); }
-      else if (id === 'harju') try {
-        const out = ctx.out, ex = ctx.excluded || (() => false);
-        if (out && API.T && o && o.near && o.gH && o.lc) {
-          out.bregBt36 = hjBank(ctx.root, out.matV, o, ex, 36201);
-          const lc = o.lc, bad = (x, z) => ex(x, z) || lc(x, z) === 3;
-          const HJP = { step: 3.4, from: 10, to: 45, share: 0.85, drop: 3, maxSl: 0.9,   // (the class read at the place itself, the colours muted here)
-            patch: (R, sl, x, z) => { const p = hjPatch(R, lc(x, z), true); return { col: mute(p.col), r: p.r }; }, tuft: (R, x, z) => mute(hjTuft(R, lc(x, z)), 0.95) };
-          out.pasBt36 = band(ctx.root, out.matV, o.gH, o.near, bad, 36202, HJP);
-        }
-      } catch (e) { console.error('chase-bt36 (harju):', e); }
       return r;
     };
     Object.assign(f, base);   // (LOOK, hjLC and whatever else the later groups hang on it)

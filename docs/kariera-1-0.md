@@ -77,7 +77,6 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Dodatki v dirki: najhitrejši krog 1.250, najboljši štartni položaj (pole) 2.500.
   - Kronometer: medalja 12.500 / 7.500 / 3.750, sicer osebni rekord 5.000, sicer cilj 1.250.
   - Konec prvenstva: 50.000 / 25.000 / 15.000 × težavnost.
-  - Plača tudi pobeg policiji (`js/zabava/lov.js`).
   - Odstop ne plača nič, igra na spletu tudi ne.
 - **Stalni tekmec** (`career.rival`) se določi v prvi dirki kariere in šteje po vsaki dirki.
 - **Prvenstva** (`CHAMPS` v `js/core.js` ~9042; `openChamp` in `buildChampScreen` v `js/game.js` ~3405):
@@ -91,7 +90,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
 - **Garaža** (`garaza.html`, `js/garage.js`) ima isto denarnico kot kariera (`fromCareer`, `toCareer`). Preizkusni denar daje `js/denar.js` (`?denar=`).
 - **Meni** (`js/menu.js` ~220):
   - Ploščica CAREER odpre »Career · Four ways to play« s karticami garaža, prvenstvo, šola in statistika.
-  - Denar pokaže `money()`; stari pokali so pod gumbom NEUPORABNO CUPS.
+  - Denar pokaže `money()`; starih pokalov ni več.
   - Meni bere vse prek mostička `G` (`G.career()`, `G.champ()` …) in nima `tr()`.
 - **Testi**:
   - Node: `tests/champ.test.js`, `fleet`, `grid`, `zrcalni`, `lang`; za pot `tests/kariera.test.js` (A) in `tests/kariera-pot.test.js` (B).

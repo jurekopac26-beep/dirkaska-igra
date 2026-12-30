@@ -12,7 +12,7 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
   - Opombe združi: »into« pod 30 m, »and« pod 70 m, največ tri v klicu. Na koncu pove dolžino ravnine (100–500 m) ali »… to finish«.
   - Bere ga `js/game.js` (`codrvInit`, `updateCodrv`): klic gre ~2,4 s oziroma 55–170 m pred prvo opombo. Klic, ki ga avto prevozi, izpusti.
   - Govori `Comm.note()` v `js/comm.js` s sintezo govora v brskalniku: drug angleški glas kot komentator, hitreje. Komentator utihne, ko je klic blizu (`codrvSoon`), med policijskim radiem (`radioMode`) sovoznik molči.
-  - **Velja samo v kronometru na relijskih preizkušnjah in spustu** (`def.rally`, `def.descent`: Harju, Ouninpohja, Katu-Jaryk) in govori angleško v obeh jezikih.
+  - **Velja samo v kronometru na relijskih preizkušnjah in spustu** (`def.rally`, `def.descent`: Ouninpohja, Katu-Jaryk) in govori angleško v obeh jezikih.
   - Stikalo je »Sovoznik na reliju (angleščina)« (`S.codrv`, privzeto vklop). Testi: `tests/rally.test.js`, `tests/katu.test.js`, `tests/browser/smoke.test.mjs`.
 - **Znak ovinka v HUD** (`#h-note`; `updateNote` v `js/game.js`, `Track.hudSigns()` in `signAt()` v `js/core.js`):
   - Puščica za oster ovinek, lasnico, hiter ovinek, krožišče ali šikano, obarvana po ostrini 0–3. Je na vseh progah.
@@ -20,7 +20,6 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
 - **`Track.corners`** (`_buildCorners`): ovinki nad 1/110 m⁻¹ s `sev` 1–3. Berejo ga svet, zvoki, `qualiBack`, števec ovinkov v meniju in Trener iz #250. Sovoznik ga ne spreminja.
 - **Imena krajev in komentator**: `track.names`, napis pod uro ~70 m prej in `Comm.say`. Sovoznik imen ne bere (razdelek Pravna varnost).
 - **Table pred zaviranjem** (`Track.brakeBoards`): samo dirkališča. Ostanejo.
-- **Misije**: misija »PACE NOTES« na novi mapi (`js/nvmenu.js`, `js/missions/`) ima svoje klice. `MisKit.backRoad` skrije puščico na cesti, prevoženi v obratni smeri. Misije ostanejo, kot so.
 - **#250 (Zabava, osnutek)**: izzivi ob cesti (radar, odsek, drift cona, skok, zlati smerniki) govorijo prek `Comm.say` in sovoznika ne podvajajo.
 
 ## Lestvica ostrine
@@ -131,7 +130,6 @@ Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že ob
 - **Ne velja**:
   - na dirkališčih (odgovor `sovoznik-kje`); tam ostanejo table pred zaviranjem;
   - na testnih progah (zamrznjene);
-  - na novi mapi in v misijah (svoje opombe);
   - v avtošoli (tudi »Prvič na cesti«), posnetku dirke in foto načinu.
 
 ## Pravna varnost
@@ -225,7 +223,7 @@ Za novo sejo (Opus, napor max), po odgovoru `sovoznik-glas` 6. 11. (razdelek Odl
   - proge ZDA razen Pikes Peaka do PR-ja #355 izključi seznam v `js/core.js`.
 - **5. 11. 2026, pregled PR #359** (seja pregleda, 10 ugotovitev, vse popravljene):
   - napis obdrži vse opombe klica, dolg je pokonci v dveh vrsticah (namesto izpuščenih opomb ali odrezane besede);
-  - stikalo med dirko velja takoj; v misijah sovoznika ni (kot v razdelku Kje velja);
+  - stikalo med dirko velja takoj;
   - dve krožišči blizu skupaj: obe; `def.notes` samo s sovoznikovimi besedami;
   - »caution« tudi pred ovinkom za grbino, prebrano z ovinkom, in za skokom z menjavo podlage pred ostrim ovinkom;
   - povezani testi v `tests/run.js`, skupno merjenje bloka ure (`timesBox`) za znak in napis.

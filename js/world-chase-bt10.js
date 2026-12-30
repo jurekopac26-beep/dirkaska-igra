@@ -41,7 +41,7 @@
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 4.5, z = gz + (R() - 0.5) * 4.5, h = R();
         if (!free(x, z, 1.0) || bad(x, z)) continue;
-        if (R() < 0.55) { cushion(soft.get(x, z), x, gH(x, z), z, 0.55 + h * 0.5, 0.45 + h * 0.4, vary(FERN, R, 0.03), R); st.praprot++; }
+        if (R() < 0.55) { cushion(soft.get(x, z), x, gH(x, z), z, 0.55 + h * 0.5, 0.45 + h * 0.4, vary(FERN, R, 0.03), R, 4); st.praprot++; }
         else { cushion(soft.get(x, z), x, gH(x, z), z, 0.7 + h * 0.6, 0.5 + h * 0.35, vary(SASA, R, 0.025), R); st.sasa++; }
       }
     });

@@ -18,7 +18,7 @@ try {
     // as the drawn frames do, and its start ran on real frames: another race each run, about every other one with no car in reach ahead
     // after the player's stop that was not due in already: CI runs 1665-1815, docs/nestabilni-testi.md. In it the engineer said the line again
     // as the car turned in, for the next lap's way in, every time (CI run 1670 as well): game.js aheadRadio, the first AHEAD.to m past a way in)
-    const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=1&seme=17', { quality: 'normal', shadows: 0, camera: 'chase', weather: 'dry', radio, length: 'long', difficulty: 2 }, { width: 390, height: 844 }, { seed: 17 });
+    const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=1&seme=17', { quality: 'normal', shadows: 0, camera: 'chase', weather: 'dry', radio, laps: 4, difficulty: 2 }, { width: 390, height: 844 }, { seed: 17 });
     await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
     const out = await page.evaluate(async () => {
       const g = window.__game, R = g.race, P = R.player, Tk = R.track, keys = [];

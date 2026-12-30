@@ -201,7 +201,7 @@ const World = (function () {
   }
   class Chunks {
     constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; }
-    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); this.map.set(k, g); } return g; }
+    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); g.tla = true; this.map.set(k, g); } return g; }
     addTo(group, mat, cast, recv) { for (const g of this.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); } }
   }
 
@@ -428,6 +428,7 @@ const World = (function () {
     }
   }
   function cone(g, cx, cy, cz, r, h, sides, col, colTip, rot) {
+    if (g.tla && sides > 4 && sides < 8 && World.vrste && World.vrste.stozec(cx, cy, cz, r, h, sides, col, rot)) return;   // (a low green or straw cone in the ground's chunks = a tuft of grass or a low shrub)
     const apex = [cx, cy + h, cz], inn = [cx, cy + h * 0.3, cz], L = Math.hypot(r, h) || 1, ny = r / L, nh = h / L;
     for (let i = 0; i < sides; i++) {
       const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU;
@@ -472,6 +473,7 @@ const World = (function () {
   const ICO_F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
   function ico(g, cx, cy, cz, r, sy, col, r_, jit) {
     const vs = ICO_V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; });
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (a green ball in the ground's chunks = a leafy shrub: js/world-vrste.js; the same draws)
     const inn = [cx, cy, cz];
     if (ROCK_SMOOTH) {   // soft, rounded shading (bushes and small stones on the forest circuit)
       const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
@@ -493,6 +495,7 @@ const World = (function () {
   const ICO0 = { V: ICO_V, F: ICO_F };
   function puff(g, cx, cy, cz, r, sy, col, r_, jit, lo, hi, fine) {   // soft round clump of foliage (icosphere, smooth normals; fine: subdivided once): dark underneath, warm and sunlit on top
     const M = fine ? ICO1 : ICO0, V = M.V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; }), inn = [cx, cy, cz];
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (as in ico)
     const sc = (p, v) => { const t = v[1] * 0.5 + 0.5, k = lo + (hi - lo) * t * t; return [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)]; };
     const nn = (v) => { const x = v[0], y = v[1] / sy + 0.25, z = v[2], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };   // (normals tipped up a little: the sun reaches over the top)
     const C = M.V.map((v, k) => sc(V[k], v)), Nn = M.V.map(nn);
@@ -1125,150 +1128,6 @@ const World = (function () {
         return lerp(lerp(g[b0 + a0], g[b0 + a1], u), lerp(g[b1 + a0], g[b1 + a1], u), v); }
       return lerp(lerp(I(xi, zi), I(xi + 1, zi), u), lerp(I(xi, zi + 1), I(xi + 1, zi + 1), u), v);
     };
-  }
-
-  /* ---- the seam where a road's asphalt gives way to gravel along it (Medvode: the castle road): not a straight line across the road but a worn
-     transition, one overlay over each seam (gravelSeams). Its masks, back m on the asphalt and fwd m on the gravel, 2w across (one tile for every
-     seam, mirrored on every other one; all the noise seeded, the same on every build):
-       mask   R the sand film (the gravel's own, fine) spilt over the asphalt, G the asphalt's cover (carried on over the gravel), B gravel over it
-       prints R the tyres' lanes in the sand, G where across a lane, B the sand's colour (patches), A the sand heaped at the lanes' edges
-     The asphalt: opaque over the last metre before the seam (the joint of the road's meshes never shows), past it worn into tongues along the four
-     wheel tracks (cleanest in them), soft-edged patches between, fewer and smaller on to fwd m; the gravel reaching back over the seam between
-     the tracks and dragged out onto the asphalt in long streaks between and beside them (the tracks themselves kept clear). The sand: a thin
-     film ~5 m onto the asphalt, its front in broad lobes, cloudy and patchy, a little thinner in the wheel tracks, more by the edges; in it two
-     pairs of tyre lanes wandering slowly, 3.5-5.5 m long, where the sand is pressed darker (damp), dry and paler beside them ---- */
-  function gravelSeamMasks(w, wr, back, fwd) {
-    const MW = 256, MH = 512, len = back + fwd, W2 = 2 * w, W2r = 2 * wr, M1 = new Uint8Array(MW * MH * 4), M2 = new Uint8Array(MW * MH * 4);   // (wr: the road's real half width at the seam)
-    const n1 = valueNoise2(9811, 1.7), n2 = valueNoise2(9812, 0.55), n3 = valueNoise2(9813, 0.3), n4 = valueNoise2(9814, 1.25), n5 = valueNoise2(9815, 0.45);
-    const TRK = [0.2, 0.36, 0.64, 0.8];   // (the four wheel tracks, shares of the width)
-    const tracks = (pp, wb, s) => { let m = 0; for (const c of TRK) m = Math.max(m, Math.exp(-(((pp - c - wb) / s) ** 2))); return m; };
-    const wb0 = 0.025 * (2 * n2(0, 3.1) - 1), B8 = (v) => Math.round(clamp(v, 0, 1) * 255);
-    // (what depends on the column alone, X across, or on the row alone, d along, worked out once for it, not for every pixel: the same numbers, about a fifth of the noise)
-    const col = (f) => { const A = new Float64Array(MW); for (let px = 0; px < MW; px++) { const X = (px + 0.5) / MW * W2, pp = X / W2; A[px] = f(X, pp, pp * W2r); } return A; };   // (X, pp, Xr as below)
-    const cEd = col((X, pp) => sstep(0.75, 1, Math.abs(2 * pp - 1))), cMd = col((X, pp) => Math.exp(-(((pp - 0.5) / 0.09) ** 2))), cFa = col((X) => -1.0 - 0.45 * (2 * n2(X * 1.3, 8.8) - 1) - 0.25 * (2 * n3(X * 2.3, 1.7) - 1));
-    const cLx = col((X) => 4 * (0.55 + 0.9 * n1(X * 1.2, 21.7))), cFe = col((X) => 1.6 + 0.8 * n2(X * 1.5, 31.3)), cXw = col((X) => X + 0.45 * (2 * n2(X * 0.7 + 3, 17.1) - 1) + 0.2 * (2 * n4(X * 1.9, 5.5) - 1)), cTh = cXw.map((Xw) => 0.3 * (n2(Xw * 0.5 + 8, 2.2) - 0.5));
-    const cLr = col((X, pp, Xr) => { const ed = sstep(0.5, 1, Math.abs(2 * pp - 1)), lob = 0.45 * n4(Xr * 0.7 + 23, 4.4) + 0.3 * n2(Xr * 0.42 + 9, 8.1) + 0.25 * n3(Xr * 0.5 + 4, 1.7); return Math.min(back - 0.4, 5 * 2 * lob * (1 + 0.35 * ed)); });
-    const cTk = col((X, pp) => 1 - 0.1 * tracks(pp, wb0, 0.06)), cEl = col((X, pp) => lerp(0.85, 1.25, sstep(0.5, 1, Math.abs(2 * pp - 1)))), cGe = col((X) => 1.6 + 1.0 * n5(X, 17.3));
-    const Lt = TRK.map((c, k) => 5.6 * (0.65 + 0.7 * n2(k * 3.7 + 1, 6.6))), LX = new Float64Array(4), LH = new Float64Array(4), LO = new Float64Array(4), LR = new Float64Array(4);
-    for (let py = 0; py < MH; py++) {
-      const d = (py + 0.5) / MH * len - back, endF = 1 - sstep(0.7 * fwd, fwd, d), wb = 0.025 * (2 * n2(d * 0.6, 3.1) - 1), g = d < 0 ? 0 : Math.pow(Math.min(1, d / fwd), 0.8);   // how far onto the gravel (m; < 0 on the asphalt); (nothing left at the overlay's end; the tracks wander a little)
-      for (let k = 0; k < 4; k++) {   // the tyres' lanes in the sand film: two pairs, each pair wandering together and each lane a little on its own, wider by the seam
-        const pr = k >> 1; LX[k] = (TRK[k] + wb0) * W2r + 0.09 * (2 * n1(d * 0.5 + 11 + pr * 7.7, 3.3 + pr) - 1) + 0.0315 * (2 * n5(d * 0.35 + k * 4.1, 9.9) - 1);
-        LH[k] = 0.25 * (0.85 + 0.3 * n4(d * 0.6 + k * 5.3, 2.2 + k)) * (1 + 0.6 * sstep(-1.8, 0, d)); LR[k] = 0.55 + 0.45 * n5(d * 1.1 + k * 3, k * 7);
-        LO[k] = sstep(-Lt[k], -Lt[k] + 2.8, d) * (1 - sstep(0.1, 1.0, d)) * (0.7 + 0.3 * sstep(0.2, 0.55, n3(d * 0.45 + k * 9.1, k * 2.3)));
-      }
-      for (let px = 0; px < MW; px++) {
-        const X = (px + 0.5) / MW * W2, pp = X / W2, Xr = pp * W2r;   // across (m)
-        let a, b = 0;
-        if (d < 0) a = sstep(-1.2, -0.05, d);   // the asphalt: the overlay's own fading in over the road's, opaque by the seam
-        else {   // past the seam: tongues along the wheel tracks, patches between, a little more at the edges and on the crown
-          const q = 0.65 * n4(X + 11, d) + 0.35 * n5(X, d + 3), tk = tracks(pp, wb, 0.04), ed = cEd[px], md = cMd[px];
-          const t = 0.55 + 0.45 * g - 0.75 * (1 - 0.35 * g) * tk + 0.3 * ed * sstep(0, 0.3, g) + 0.14 * md * sstep(0, 0.2, g);
-          a = sstep(t - 0.2, t + 0.2, q) * endF;
-        }
-        let S = 0;   // the gravel between the tracks reaching back over the seam, its front ragged
-        if (d < 0.6) { const fa = cFa[px]; S = (1 - sstep(0.25, 0.75, tracks(pp, wb, 0.06))) * sstep(fa - 0.3, fa + 0.3, d) * (1 - sstep(0.2, 0.6, d)); }
-        S *= endF; { const A = a + S * (1 - a); b = A > 0 ? S / A : 0; a = A; }
-        const Lx = cLx[px], F = Math.pow(Math.min(1, Math.max(0, 1 + (d - 0.2) / Lx)), 0.7) * (1 - sstep(0.1, cFe[px], d));
-        if (F > 0) {   // the gravel dragged out onto the asphalt by the tyres: thin streaks along the road (warped across, unevenly spaced), fewer further from the seam, none in the tracks (F: none past their reach)
-          const Xw = cXw[px], q = 0.55 * n3(Xw * 1.1, d * 0.12 + 5) + 0.25 * n5(Xw * 0.88 + 4, d * 0.2) + 0.2 * n1(Xw * 0.9, d * 0.3 + 2), th = 0.53 + 0.3 * (1 - F) + cTh[px];
-          const St = 0.8 * sstep(th - 0.05, th + 0.05, q) * F * (1 - 0.9 * tracks(pp, wb, 0.06)) * endF;
-          if (St > 0) { const A = a + St * (1 - a); b = (St + b * a * (1 - St)) / A; a = A; }
-        }
-        // the sand film: its reach in broad lobes across (longer by the edges), the front ragged in the small too, cloudy and patchy
-        const Lr = cLr[px], dj = d + 0.45 * (2 * n5(Xr * 1.1 + 2, d * 0.6 + 3) - 1), u = dj < 0 ? Math.max(0, 1 + dj / Lr) : 1, fr = sstep(0, 0.4, u) * (0.66 + 0.34 * u);
-        const cl = 0.55 * n3(Xr * 0.75 + 7, d * 0.75 + 3) + 0.45 * n5(Xr * 0.9 + 1, d * 0.8 + 13), pt = n1(Xr * 0.9 + 3, d * 0.7 + 9);
-        const fm = 0.8 * fr * (1 - 0.3 * (1 - sstep(0.28, 0.72, cl))) * (1 - 0.28 * (1 - sstep(0.3, 0.7, pt))) * cTk[px] * cEl[px];
-        let ln = 0, lp = 0.5, best = 1e9, rg = 0;
-        for (let k = 0; k < 4; k++) {   // (the lanes as worked out for the row; none in it where on is 0)
-          const xc = LX[k], hw = LH[k], on = LO[k], dx = Xr - xc, adx = Math.abs(dx);
-          if (adx < best) { best = adx; lp = clamp(0.5 + 0.5 * dx / hw, 0, 1); }
-          if (on > 0) { ln = Math.max(ln, (1 - sstep(hw - 0.045, hw + 0.045, adx)) * on); rg = Math.max(rg, Math.exp(-(((adx - hw - 0.07) / 0.06) ** 2)) * on * LR[k]); }
-        }
-        const cv = 0.6 * (2 * n4(Xr * 0.6 + 19, d * 0.55 + 5) - 1) + 0.4 * (2 * n3(Xr * 0.4 + 3, d * 0.38 + 1) - 1);   // (the colour: patches 0.7-2.5 m)
-        const gEnd = d > 0 ? (1 - sstep(0.2, cGe[px], d)) * (0.2 + 0.8 * a) : 1;   // (on the gravel side only briefly, over the asphalt's tongues)
-        const o = (py * MW + px) * 4;
-        M1[o] = B8(fm * gEnd * endF); M1[o + 1] = B8(a); M1[o + 2] = B8(b); M1[o + 3] = 255;
-        M2[o] = B8(ln * gEnd); M2[o + 1] = B8(lp); M2[o + 2] = B8(0.5 + 0.5 * clamp(1.6 * cv, -1, 1)); M2[o + 3] = B8(Math.min(1, rg * Math.min(1, fm * 1.8)) * gEnd * endF);
-      }
-    }
-    const tx = (D) => { const t = new THREE.DataTexture(D, MW, MH, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-      t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
-    return { mask: tx(M1), prints: tx(M2) };
-  }
-  const gravTone = new WeakMap();
-  function gravelTone(t) {   // the gravel picture's mean brightness and 1 / its spread (0..1; cached): the sand's grain is that picture's, finer, its contrast set from these
-    if (gravTone.has(t)) return gravTone.get(t);
-    let m = 0.47, sd = 0.08;
-    try { const c = t && t.image && t.image.getContext ? t.image : null; if (c) { const D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s1 = 0, s2 = 0, n = 0;
-      for (let k = 0; k < D.length; k += 4) { const l = (D[k] + D[k + 1] + D[k + 2]) / 765; s1 += l; s2 += l * l; n++; } m = s1 / n; sd = Math.sqrt(Math.max(1e-6, s2 / n - m * m)); } } catch (e) { /* (no canvas: the defaults) */ }
-    const v = new THREE.Vector2(m, 1 / sd); if (t) gravTone.set(t, v); return v;
-  }
-  // the overlay's fragment shader, after the material's map and vertex colours: the gravel over the asphalt (mask B), the asphalt's cover (G), then the
-  // sand film (R: grains from the gravel picture at 2.8 x its scale, two of them crossed, settling in the asphalt's pores first) and in it the tyres'
-  // lanes: more sand pressed into them, darker and more saturated (damp), with the tread's ribs across them (fading to their mean where they get finer
-  // than ~3 px: no shimmer), the sand heaped at their edges, dry and paler beside them, its colour warmer or greyer in patches. diffuse: the wet road's darkening
-  const GSEAM_FRAG = '\nvec4 sM = texture2D(uSeam, vSeam);\n' +
-    'diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uGrav, vUv * uGS).rgb * uGT * diffuse, sM.b);\n' +
-    'diffuseColor.a *= sM.g;\n' +
-    '{ vec3 g1 = texture2D(uGrav, vUv * uGS * 2.8).rgb, g2 = texture2D(uGrav, vec2(vUv.y, -vUv.x) * uGS * 3.836 + 0.31).rgb, gm = 0.5 * (g1 + g2);\n' +
-    '  float gL = dot(gm, vec3(0.3333)), gl = (gL - uGM.x) * uGM.y * 1.4;\n' +
-    '  float cv = clamp(sM.r * (1.0 + 0.8 * gl), 0.0, 1.0);\n' +
-    '  cv = clamp(cv * (1.0 + 0.5 * clamp(dot(texture2D(map, vUv, 2.5).rgb - texture2D(map, vUv).rgb, vec3(3.0)), -0.85, 0.85)), 0.0, 1.0);\n' +
-    '  vec3 sc = mix(vec3(gL), gm, 0.75) * uGT * vec3(1.07, 1.03, 0.97) * diffuse;\n' +
-    '  vec4 s2 = texture2D(uSeam2, vSeam); float ln = s2.r, rg = s2.a, cvv = s2.b * 2.0 - 1.0;\n' +
-    '  float ph = (vSeam.y * uSL.x - uSL.y) / 0.32 + abs(s2.g - 0.5), rb = 0.5 + 0.5 * cos(6.2831853 * ph);\n' +
-    '  rb = mix(rb, 0.5, smoothstep(0.22, 0.42, fwidth(ph)));\n' +
-    '  cv *= 1.0 + 0.3 * ln * (1.0 - 0.45 * rb); cv += 0.4 * rg * (1.0 - cv);\n' +
-    '  float gy = dot(sc, vec3(0.3333)); sc = mix(vec3(gy), sc, 1.0 + 0.5 * ln) * mix(1.0, 0.6, ln) * (1.0 + 0.18 * rg) * (1.0 + 0.07 * (1.0 - ln));\n' +
-    '  gy = dot(sc, vec3(0.3333)); sc = mix(sc, vec3(gy), 0.042 * (1.0 - ln));\n' +
-    '  if (cvv < 0.0) sc = mix(sc, vec3(gy), -0.15 * cvv); sc *= 1.0 + 0.12 * cvv;\n' +
-    '  float a0 = diffuseColor.a, A = a0 + cv * (1.0 - a0);\n' +
-    '  diffuseColor = vec4(A > 1e-4 ? (diffuseColor.rgb * a0 * (1.0 - cv) + sc * cv) / A : sc, A); }\n';
-  /* ---- the seams along a road where its surface changes from asphalt to gravel (see gravelSeamMasks): an overlay over each, back m on the asphalt,
-     fwd m on the gravel, across the road's width: the asphalt (its own picture, UVs and shading, so it continues the road's) carried on over the
-     gravel through the masks, the sand film over it in the gravel's picture and tint. o: { gravel(i): the segment i..i+1 is gravel, map (the
-     asphalt), grav, gs (its scale on the road's UVs), gt (its tint), tileL, FR (the shares of the width across), wa(i) (the half width),
-     shade(i, f), y, own }. One mesh, one draw call (null: no seam) ---- */
-  function gravelSeams(root, T, o) {
-    const N = T.N, ds = T.ds, back = 10, fwd = 12, len = back + fwd, rows = 22, Y = o.y, tileL = o.tileL, FR = o.FR;
-    const cuts = []; for (let i = 1; i < N - 1; i++) { const a = !o.gravel(i - 1), b = !o.gravel(i); if (a !== b) cuts.push([i, a ? 1 : -1]); }   // (1: the asphalt behind)
-    if (!cuts.length) return null;
-    const M = gravelSeamMasks(T.w, o.wa(cuts[0][0]), back, fwd); o.own.push(M.mask, M.prints);
-    const at = (s, f) => { const q = clamp(s / ds, 0, N - 1.001), i = Math.floor(q), t = q - i, j = i + 1, oi = f * o.wa(i), oj = f * o.wa(j), si = o.shade(i, f), sj = o.shade(j, f);
-      return { p: [lerp(T.px[i] + T.nx[i] * oi, T.px[j] + T.nx[j] * oj, t), lerp(T.hy[i], T.hy[j], t) + Y, lerp(T.pz[i] + T.nz[i] * oi, T.pz[j] + T.nz[j] * oj, t)],
-        c: [lerp(si[0], sj[0], t), lerp(si[1], sj[1], t), lerp(si[2], sj[2], t)], uv: [(f + 1) * T.w / tileL, s / tileL] }; };   // (u over the road's nominal width T.w: on a narrower road the grain a little finer across)
-    const P = [], Nn = [], C = [], U = [], S = [];
-    cuts.forEach(([b0, dir], ci) => {
-      const flip = ci % 2 === 1, G = [];   // (every other seam mirrored across: not the same pattern twice)
-      for (let r = 0; r <= rows; r++) { const d = -back + len * r / rows, s = b0 * ds + dir * d; G.push(FR.map(f => { const v = at(s, f), x = (f + 1) / 2; v.sm = [flip ? 1 - x : x, (d + back) / len]; return v; })); }
-      for (let r = 0; r < rows; r++) for (let c = 0; c < FR.length - 1; c++) {
-        let q = [G[r][c], G[r][c + 1], G[r + 1][c + 1], G[r + 1][c]];
-        const ux = q[1].p[0] - q[0].p[0], uz = q[1].p[2] - q[0].p[2], vx = q[2].p[0] - q[0].p[0], vz = q[2].p[2] - q[0].p[2];
-        if (uz * vx - ux * vz < 0) q = [q[0], q[3], q[2], q[1]];   // (wound to face up)
-        for (const [A, B, Cc] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) {
-          const e1 = [B.p[0] - A.p[0], B.p[1] - A.p[1], B.p[2] - A.p[2]], e2 = [Cc.p[0] - A.p[0], Cc.p[1] - A.p[1], Cc.p[2] - A.p[2]];
-          let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0]; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-          if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; }
-          for (const v of [A, B, Cc]) { P.push(...v.p); Nn.push(nx, ny, nz); C.push(...v.c); U.push(...v.uv); S.push(...v.sm); }
-        }
-      }
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aSeam', new THREE.Float32BufferAttribute(S, 2));
-    g.computeBoundingSphere();
-    const mat = new THREE.MeshLambertMaterial({ map: o.map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), gt = new THREE.Vector3(...o.gt), gm = gravelTone(o.grav);
-    mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uSeam: { value: M.mask }, uSeam2: { value: M.prints }, uGrav: { value: o.grav }, uGS: { value: o.gs }, uGT: { value: gt }, uGM: { value: gm }, uSL: { value: new THREE.Vector2(len, back) } });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aSeam; varying vec2 vSeam;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeam = aSeam;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSeam, uSeam2, uGrav; uniform float uGS; uniform vec3 uGT; uniform vec2 uGM, uSL; varying vec2 vSeam;')
-        .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>' + GSEAM_FRAG);
-    };
-    mat.customProgramCacheKey = () => 'gravelSeam'; mat.extensions = { derivatives: true };   // (fwidth)
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 0.55; m.matrixAutoUpdate = false; m.name = 'roadSeams';
-    m.userData.seams = { back, fwd, at: cuts.map(([i, dir]) => [i * ds, dir]), mask: M.mask };   // (for the tests)
-    root.add(m); return m;
   }
 
   /* ---- Toskana's white edge line: its paint in one 64 x 1024 RGBA tile (u across the line's quad: the line's width lw and a margin M either
@@ -3198,7 +3057,7 @@ const World = (function () {
           else if (bales.some(b => (b[0] - x) ** 2 + (b[1] - z) ** 2 < 2.6 * 2.6)) continue;   // (room for the bales)
           else if (d < w + T.curbW + 2.2) prop('cone', x, z, yaw); else prop('tstack', x, z, yaw, KMP ? 3 : k < 0.5 ? (ITA ? 4 : 1) : ITA ? 2 : 0); } }
       // ---- little ferns and star-shaped plants dotted over the grass near the circuit ----
-      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1);
+      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1); if (World.podrast && World.podrast.sop(0, x, y, z, sz * 0.6, sz * 0.5, col, a0)) return;
           for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, ex = x + Math.cos(a) * sz, ez = z + Math.sin(a) * sz, px2 = -Math.sin(a) * sz * 0.28, pz2 = Math.cos(a) * sz * 0.28;
             g.triO([x + px2, y, z + pz2], [ex, y + sz * 0.45, ez], [x - px2, y, z - pz2], col, [x, y - 1, z]); } };
         for (let k = 0; k < 420; k++) { const i = Math.floor(R() * N), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 1.5 + R() * 16), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -4062,7 +3921,8 @@ const World = (function () {
     const m = new THREE.Mesh(g, mat); m.name = 'worn'; m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; o.root.add(m);
   }
   let tuftGeoC = null;
-  function tuftGeo(flower) {   // (1 m wide, 1 m tall, scaled per instance) a clump of longer grass: a low mound with broad blades leaning out round it
+  const tuftGeo = (flower) => { const g = tuftGeo0(flower); return (flower && World.podrast && World.podrast.cvetje(true)) || g; };   // (js/world-podrast.js: small flowers for the big heads)
+  function tuftGeo0(flower) {   // (1 m wide, 1 m tall, scaled per instance) a clump of longer grass: a low mound with broad blades leaning out round it
     // (from above a rosette, not a few lines), its colours shades of the lawn under it (the instance colour: the lawn's own); or a few
     // wild flowers: green stems with white, yellow and violet heads (their own colours)
     if (!tuftGeoC) tuftGeoC = [];
@@ -4090,6 +3950,7 @@ const World = (function () {
     for (let q = 0; q < P.length / 3; q++) N.push(0, 1, 0);   // (lit like the ground under them; the seasons paint them as ground, not leaves)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.computeBoundingSphere();
+    if (!flower) g.sop = 0.5;   // (js/world-podrast.js: on the live tracks a group of small grass clumps grows there instead)
     return (tuftGeoC[+flower] = g);
   }
   function texAvg(t) {   // the average colour of a grass picture, 0..1: as its maker measured it (t.avgCol; reading a canvas back would stall the build)
@@ -4113,7 +3974,7 @@ const World = (function () {
   }
   function verge(o) {
     if (T.def.noTufts) return;   // (a track whose sources show no such clumps: Spa)
-    if (T.open || ['city', 'monaco', 'newcastle'].includes(THEME)) return;
+    if (T.open || ['city', 'monaco'].includes(THEME)) return;
     const mat = tuftWindMat(o.dyn.wind || (o.dyn.wind = { value: 0 }));
     const tu = new IChunks(tuftGeo(false), mat, 160), fl = new IChunks(tuftGeo(true), mat, 160), q = {}, gH = o.groundH;
     // the lawn's colour under a clump: the ground mesh's vertex colour there (the default builder's grid) or the corridor builder's, times the grass picture's
@@ -4319,9 +4180,6 @@ const World = (function () {
     // Kranjska Gora: from the start (in the town) past the hotels at Jasna (Jasna is a part of the settlement: one board, struck through after its
     // hotels), the lamps in its two built-up stretches
     vrsic: { reg: 'SI', town: 50, out: 90, towns: [{ n: 'KRANJSKA GORA', d0: null, d1: 2475, lamps: [[-60, 2506]] }] },   // (OSM 24. 12.: the town's sign at 2475 m, lit=yes to 2506 m)
-    // Medvode (the start in it), Zbilje, Valburga, Smlednik (def.names, OSM); their built-up stretches. The castle hill after Smlednik: out of them
-    medvode: { reg: 'SI', town: 50, out: 70, towns: [{ n: 'MEDVODE', d0: null, d1: 1786, lamps: [[-60, 1770]] }, { n: 'ZBILJE', d0: 2052, d1: 3548, lamps: [[2058, 2926]] },
-      { n: 'VALBURGA', d0: 4082, d1: 4735, lamps: [[4087, 4727]] }, { n: 'SMLEDNIK', d0: 4751, d1: 5289, lamps: [[4755, 5283]] }] },
     // Ouni and Kakaristo: the real stage's places (a farm, the junction in the fields: the name only). The village of the added section has no
     // name that could be checked: no board, no limits, no lamps
     ouni: { reg: 'FI', town: 50, out: 80, towns: [{ n: 'OUNI', d0: 1576, hamlet: true }, { n: 'KAKARISTO', d0: 8634, hamlet: true }] },
@@ -4529,7 +4387,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4869,8 +4727,10 @@ const World = (function () {
     return (g.userData.treeH = gg > r * 1.08 && gg > b * 1.08 ? y1 - y0 : 0); };   // (its height if it is green: a tree's crown, a bush; else 0)
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
-      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; }
+      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
     add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
+      if (this.sop && World.podrast && World.podrast.sop(this.sopV, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
+      if (this.listi) World.podrast.sop(0, x, y + 0.03, z, 0.62 * sxz, sy, this.listi, rot);   // (the flowers stand in a clump of grass)
       const f = this.tf, tall = this.th && this.th * sy >= THIN.h;
       if (!keep && (tall || f)) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
         if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
@@ -4883,27 +4743,28 @@ const World = (function () {
       for (let k = 0; k < pa.length; k += 3) { rh = Math.max(rh, Math.hypot(pa[k], pa[k + 2])); by0 = Math.min(by0, pa[k + 1]); by1 = Math.max(by1, pa[k + 1]); }
       const ext = [rh + 0.16 * Math.max(by0 * by0, by1 * by1), by0, by1];
       const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
-      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
-      const own = !!(lo && (lo.userData.own || force));   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
+      const V = World.vrste ? World.vrste.za(this) : null, B = V ? V.geo : this.base;   // (js/world-vrste.js: the plant's true species, a picture far off and its shape near the camera; its shadow is the crown's silhouette turned to the sun, V.senca)
+      let lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
+      let own = !!(lo && (lo.userData.own || force)); const dv = !!V && !!cast && !lo; if (dv) { lo = this.base; own = true; }   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
         const cnt = L.length / 9; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, smax = 0;
         for (let k = 0; k < L.length; k += 9) { cx += L[k]; cz += L[k + 2]; y0 = Math.min(y0, L[k + 1]); y1 = Math.max(y1, L[k + 1]); smax = Math.max(smax, L[k + 4], L[k + 5]); }
         cx /= cnt; cz /= cnt;
-        const g = new THREE.BufferGeometry(); for (const a in this.base.attributes) g.setAttribute(a, this.base.attributes[a]); if (this.base.index) g.setIndex(this.base.index);
+        const g = new THREE.BufferGeometry(); for (const a in B.attributes) g.setAttribute(a, B.attributes[a]); if (B.index) g.setIndex(B.index);
         let r = 0; for (let k = 0; k < L.length; k += 9) r = Math.max(r, Math.hypot(L[k] - cx, L[k + 2] - cz));
         const ym = (y0 + y1) / 2; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, ym + bs.center.y * smax, 0), Math.hypot(r + bs.radius * smax, (y1 - y0) / 2 + bs.radius * smax));
-        const im = new THREE.InstancedMesh(g, this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
+        const im = new THREE.InstancedMesh(g, V ? V.mat : this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
         for (let k = 0, t = 0; k < L.length; k += 9, t++) {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
-        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt;   // vegetation/rocks: distance-cullable on the lower tiers
+        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
-          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
+          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
-          sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
+          sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; if (V) V.senca(sm); group.add(sm); SHLO.push([sm, im]);
         }
         if (this.th) { im.userData.th = this.th; im.userData.tb = this.base; }   // (a green plant: its height and its shape, for its shadow: js/render-senca.js)
       }
@@ -5381,7 +5242,7 @@ const World = (function () {
     isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable, pcPaint,
-    gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
+    hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
@@ -5416,7 +5277,6 @@ const World = (function () {
     if (d.podium) d.podium.step(t);   // Styria circuit: the podium after the race
     if (d.cpMast && (cam || !car)) API.cpMastStep(d.cpMast, car ? cam : null, out.root.parent && out.root.parent.fog);   // Crystal Palace: the mast on the hill, seen from afar (no car: on its own place, the world test's pose)
     if (d.far && !car) { d.far.position.set(0, 0, 0); d.far.scale.setScalar(1); d.far.updateMatrix(); }   // Riverside: the far ring follows the camera as it is drawn (rsFar); no car: as built, the world test's pose
-    if (d.mrFar && !car) { d.mrFar.position.set(0, 0, 0); d.mrFar.scale.setScalar(1); d.mrFar.updateMatrix(); }   // Marrakesh: the minaret on the horizon follows the camera as it is drawn (mrFarTower); no car: as built, the world test's pose
     if (d.screens) { const f = Math.floor(t / 6) % 4; if (f !== d.screens.f) { d.screens.f = f; d.screens.tex.offset.x = f * 0.25; } }   // Styria circuit: the video walls' next picture every 6 s
     if (d.water) { d.water.offset.x = (t * 0.012) % 1; d.water.offset.y = (t * 0.007) % 1; }
     if (d.wind) d.wind.value = t % 1000;   // the trees sway (Nordschleife, Spa)
@@ -5433,13 +5293,7 @@ const World = (function () {
     if (d.rio) API.rioStep(d.rio, t, car, cam);   // Rio: the karts, the boats, the cormorants, the mist, the heat
     if (d.condors) API.caCondors(d.condors, t, car);   // Los Caracoles: the condors circle over the road
     if (d.roos) API.auRoos(d.roos, t, car);   // Bathurst: kangaroos bound away from the car
-    if (d.bsPel) API.bsPelicanStep(d.bsPel, t);   // Big Sur: the pelicans fly along the coast
-    if (d.bsWhale) for (const w of d.bsWhale) { const u = (t * 0.16 + w.ph) % 1, f = u < 0.25 ? Math.sin(u / 0.25 * Math.PI) : 0; w.m.visible = f > 0.02; w.m.scale.set(0.6 + f * 0.6, Math.max(0.01, f), 0.6 + f * 0.6); }   // Big Sur: the whales blow every ~6 s
-    if (d.lfFx) API.lfFxUpdate(d.lfFx, t, car);   // Longford: the chimneys' smoke, the dust off the shoulder, the galahs taking off
     if (d.irFar) (d.irFar.upd || API.irFarUpdate)(d.irFar, car ? cam : null);   // Irohazaka: the view beyond the corridor follows the camera (upd: a world's own, Ngorongoro's lighter haze)
-    if (d.dt) API.dtUpdate(d.dt, t, car, cam);   // Detroit: the lit windows, the far view
-    if (d.mkFar) API.maFarUpdate(d.mkFar, car ? cam : null);   // Mauna Kea: the flanks, the sea of clouds and the volcanoes on the horizon follow the camera
-    if (d.gaFar) API.gaFarUpdate(d.gaFar, car ? cam : null);   // the Great Alpine Road: the same, a little less often
     if (d.ext) d.ext(t, car, cam, race);   // a world of its own file (World.ext): its moving things
     if (d.rrMist) API.rrMist(d.rrMist, t);   // Serra do Rio do Rastro: the mist rises out of the valley
     if (d.pkLife) API.pkWildlifeUpdate(d.pkLife, t, car);   // Pikes Peak: marmots and bighorn sheep
@@ -5473,6 +5327,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 

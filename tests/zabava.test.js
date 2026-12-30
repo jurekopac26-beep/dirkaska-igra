@@ -11,7 +11,6 @@ const elim = require(path.join(ROOT, 'js', 'zabava', 'elim.js'));
 const spomin = require(path.join(ROOT, 'js', 'zabava', 'spomin.js'));
 const trener = require(path.join(ROOT, 'js', 'zabava', 'trener.js'));
 const izzivi = require(path.join(ROOT, 'js', 'zabava', 'izzivi.js'));
-const lov = require(path.join(ROOT, 'js', 'zabava', 'lov.js'));
 const beg = require(path.join(ROOT, 'js', 'zabava', 'beg.js'));
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
@@ -43,9 +42,9 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('22 cars: 11 cuts, the last at 345 s (about 6 min); 100 cars: 11 cuts of 9', elim.cutsOf(22) === 11 && elim.lastCut(22) === 345 && elim.cutsOf(100) === 11, elim.cutsOf(22) + ' ' + elim.lastCut(22) + ' ' + elim.cutsOf(100));
   check('the laps of a circuit: enough for the cuts (Bathurst 6.2 km: 4 laps at 40 m/s, a 2 km track more), never under 3', elim.lapsFor(6213, 22) === 3 || elim.lapsFor(6213, 22) === 4 ? elim.lapsFor(2000, 22) > elim.lapsFor(6213, 22) && elim.lapsFor(50000, 22) === 3 : false, elim.lapsFor(6213, 22) + ' ' + elim.lapsFor(2000, 22));
   check('the mode: wherever a race is (a circuit, Vršič), not on a time trial only (an open road)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
-  const ctxE = { md: 'elim', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, tt: false, nAI: 21 };
-  check('its options: the player in the middle of the grid, no fuel, no radio; not online, not a championship round, not a mission', elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).playerGrid === 11 && elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).fuel === false &&
-    elim.opts(Object.assign({ track: { open: true } }, ctxE)).laps === undefined && !elim.opts(Object.assign({ track: {} }, ctxE, { on: true })) && !elim.opts(Object.assign({ track: {} }, ctxE, { cr: 0 })) && !elim.opts(Object.assign({ track: {} }, ctxE, { mis: true })));
+  const ctxE = { md: 'elim', on: false, cr: -1, school: false, chal: false, tt: false, nAI: 21 };
+  check('its options: the player in the middle of the grid, no fuel, no radio; not online, not a championship round', elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).playerGrid === 11 && elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).fuel === false &&
+    elim.opts(Object.assign({ track: { open: true } }, ctxE)).laps === undefined && !elim.opts(Object.assign({ track: {} }, ctxE, { on: true })) && !elim.opts(Object.assign({ track: {} }, ctxE, { cr: 0 })));
   const few = elim.opts(Object.assign({ track: { open: true } }, ctxE, { nAI: 0 })), five = elim.opts(Object.assign({ track: { open: true } }, ctxE, { nAI: 5 }));
   check('the fewest rivals: 5 whatever the menu\'s Opponents (0: 5 rivals, the player 3rd of 6); 5 or more as chosen', few.numAI === 5 && few.playerGrid === 3 && five.numAI === undefined && elim.opts(Object.assign({ track: { open: true } }, ctxE)).numAI === undefined, JSON.stringify(few));
   const orig = Math.random; Math.random = seeded(7);
@@ -234,67 +233,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('records: a slower pass keeps the record, a faster one beats it (REKORD said)', Math.abs(r1 - rad.want * 0.95) < 0.01 && Math.abs(r2 - rad.want * 0.99) < 0.01 && msgs.some(t => /REKORD/.test(t)), r1.toFixed(2) + ' ' + r2.toFixed(2));
   check('a golden post found once stays found (not counted again)', izzivi.found.size === 1);
   izzivi.stop(); delete window.__zabava;
-  check('on a real track, off: online, a mission, the driving school, a test track (Vršič)', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { mis: true }) && !izzivi.fits(r, { school: true }) && !izzivi.fits(mk('vrsic'), {}));
-}
-
-// 8. the pursuit: Vršič with its traffic, the player's car a patrol car, the fugitive 150 m up the road; caught, escaped by distance and by time
-{
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'vrsic'));
-  const placeAt = (c, s) => { const i = T.idx(s), off = T.rl[i]; c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) c.y = c.py = T.hy[i]; c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; };
-  const ctx = { md: 'lov', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, track: T };
-  check('the mode: wherever the duel in the traffic is; its options: one rival, the player behind it, traffic, no flying start', lov.modes({}, ['race', 'tt', 'traffic']).join() === 'lov' && lov.modes({}, ['race']).length === 0 && lov.opts(ctx).numAI === 1 && lov.opts(ctx).traffic === true && lov.opts(ctx).flying === 0 && !lov.opts(Object.assign({}, ctx, { on: true })));
-  const mkR = () => { const r = new C.Race(T, Object.assign({ playerGrid: 2, laps: 1, phys: 'cs', seed: 4, playerModel: C.MODELS[4], assist: 2, difficulty: 1, chars: true }, lov.opts(ctx))); lov.made(r, ctx); return r; };
-  const msgs = []; let ph = 'racing';
-  Z.init({ S: { difficulty: 1 }, repro: () => false, phase: () => ph, setText() {}, showMsg: (t) => msgs.push(t), say() {}, fmt: (t) => t.toFixed(1), placeAt });
-  let r = mkR(), P = r.player; lov.begin(r); let o = lov.st.o;
-  check('the race: the player\'s car a patrol car (the traffic\'s siren rule), traffic on the road, the fugitive 150 m up the road', P.police && r.tf && Math.abs(o.dist - P.dist - 150) < 1 && r.zbLov && msgs.includes('ULOVI BEGUNCA!'), JSON.stringify({ police: P.police, tf: !!r.tf, gap: +(o.dist - P.dist).toFixed(1) }));
-  // a real start: 20 s of driving, the autopilot after the fugitive
-  const orig = Math.random; Math.random = seeded(4);
-  for (let t = 0; t < 1; t += DT) r.step(DT);
-  r.start(); let nan = false;
-  for (let k = 0; k < 20 * 120; k++) { C.aiControl(P, r, DT); r.step(DT); lov.step(r, DT); if (!Number.isFinite(P.x + o.x + P.speed + o.speed)) nan = true; }
-  Math.random = orig;
-  check('20 s of the chase on the real road: both driving, no NaN, the traffic makes way for the patrol car (its siren rule on)', !nan && r.tf._siren(P) && P.speed > 5 && (o.speed > 5 || lov.st.end) && r.time > 19, JSON.stringify({ v: [P.speed.toFixed(1), o.speed.toFixed(1)], gap: (o.dist - P.dist).toFixed(0), m: lov.st.m.toFixed(2) }));
-  // caught: close behind it for 5 s
-  r = mkR(); P = r.player; lov.begin(r); o = lov.st.o; r.time = 10;
-  const near = () => { P.x = o.x - 8; P.z = o.z; };
-  for (let k = 0; k < 52; k++) { near(); r.time += 0.1; lov.step(r, 0.1); }
-  const e1 = lov.over(r);
-  check('5 s within 15 m: caught (ULOVLJEN), the fugitive pulls over (retired)', e1 && e1.ok && /ULOVLJEN/.test(e1.msg) && r.isOut(o), e1 && e1.msg);
-  // escaped: more than 400 m ahead for 10 s
-  r = mkR(); P = r.player; lov.begin(r); o = lov.st.o; r.time = 10; o.dist = P.dist + 450;
-  for (let k = 0; k < 102; k++) { r.time += 0.1; lov.step(r, 0.1); }
-  const e2 = lov.over(r);
-  check('10 s more than 400 m ahead: got away (POBEGNIL JE, too far)', e2 && !e2.ok && e2.why === 'far', JSON.stringify(e2));
-  // escaped: the 3:00 up
-  r = mkR(); P = r.player; lov.begin(r); o = lov.st.o; r.time = 179.95; lov.step(r, 0.1); r.time = 180.05; lov.step(r, 0.1);
-  const e3 = lov.over(r);
-  check('the 3:00 up: got away (the time)', e3 && !e3.ok && e3.why === 'time', JSON.stringify(e3));
-  check('the meter drains when it is far again (half full: 20 s to empty)', (() => { r = mkR(); P = r.player; lov.begin(r); o = lov.st.o; r.time = 10; lov.st.m = 0.5; o.dist = P.dist + 100; P.x = o.x + 100; lov.step(r, 1); return Math.abs(lov.st.m - 0.45) < 1e-6; })());
-  // Police chase, the side Police (docs/police-chase.md): the rules by the difficulty, the traffic as in the run, the white patrol car
-  const kv = (k) => [k.head, k.near, k.fill, k.farT, k.far, k.limit].join(' ');
-  const K0 = kv(lov.K), mkD = (d) => { const r = new C.Race(T, Object.assign({ playerGrid: 2, laps: 1, phys: 'cs', seed: 4, playerModel: C.MODELS[4], assist: 2, difficulty: d, chars: true }, lov.opts(ctx))); lov.made(r, ctx); return r; };
-  check('the rules by the difficulty: Normal as before (K), Easy closer and longer, Hard and Super hard stricter, the 3:00 and the 400 m the same',
-    kv(lov.kOf(1)) === K0 && kv(lov.kOf(0)) === '120 18 4 13 400 180' && kv(lov.kOf(2)) === '170 13 6 8 400 180' && kv(lov.kOf(3)) === '190 12 7.5 7 400 180' &&
-    kv(lov.kOf(undefined)) === K0 && kv(lov.kOf(9)) === kv(lov.kOf(3)) && kv(lov.kOf(-1)) === kv(lov.kOf(0)) && K0 === '150 15 5 10 400 180',
-    [0, 1, 2, 3].map(d => kv(lov.kOf(d))).join(' / '));
-  r = mkD(0); P = r.player; lov.begin(r); o = lov.st.o;
-  check('Easy: the fugitive 120 m up the road', Math.abs(o.dist - P.dist - 120) < 1, (o.dist - P.dist).toFixed(1));
-  r = mkD(3); P = r.player; lov.begin(r); o = lov.st.o;
-  check('Super hard: the fugitive 190 m up the road', Math.abs(o.dist - P.dist - 190) < 1, (o.dist - P.dist).toFixed(1));
-  const catchT = (d, gap) => { r = mkD(d); P = r.player; lov.begin(r); o = lov.st.o; r.time = 10; let t = 0; while (!lov.st.end && t < 20) { P.x = o.x - gap; P.z = o.z; r.time += 0.1; t += 0.1; lov.step(r, 0.1); } const e = lov.over(r); return e && e.ok ? +t.toFixed(1) : -1; };
-  const cE = catchT(0, 16), cN = catchT(1, 16), cS = catchT(3, 8);
-  check('caught: Easy within 18 m in 4 s (16 m does not count on Normal), Super hard 7.5 s', Math.abs(cE - 4) <= 0.15 && cN === -1 && Math.abs(cS - 7.5) <= 0.15, [cE, cN, cS].join(' '));
-  r = mkD(2); P = r.player; lov.begin(r); o = lov.st.o; r.time = 10; o.dist = P.dist + 450;
-  for (let k = 0; k < 75; k++) { r.time += 0.1; lov.step(r, 0.1); }
-  const eH0 = lov.st.end; for (let k = 0; k < 8; k++) { r.time += 0.1; lov.step(r, 0.1); } const eH = lov.over(r);
-  check('Hard: 8 s more than 400 m ahead and it got away (not yet at 7.5 s)', !eH0 && eH && !eH.ok && eH.why === 'far', JSON.stringify(eH));
-  const rT = mkD(1), nT = rT.tf.veh.length, o1 = Object.assign({ playerGrid: 2, laps: 1, phys: 'cs', seed: 4, playerModel: C.MODELS[4], assist: 2, difficulty: 1, chars: true }, lov.opts(ctx)); delete o1.tfDens;
-  const n1 = new C.Race(T, o1).tf.veh.length;
-  check('the traffic as thin as in the run from the police (tfDens 0.85): fewer vehicles than in the duel in the traffic', lov.opts(ctx).tfDens === 0.85 && nT > 0 && nT < n1, nT + ' / ' + n1);
-  check('the patrol car white, as the ones in the run from the police; the fugitive red (its own near white, as the patrol)', rT.player.color === 0xf2f4f6 && rT.player.police && rT.cars.find(c => c !== rT.player).color === 0xd81f45);
-  check('the online pursuit keeps its rules (beg.js copies lov.K: unchanged)', K0 === kv(lov.K) && kv(beg.K || lov.K) === K0, kv(beg.K || {}));
-  lov.stop();
+  check('on a real track, off: online, the driving school, a test track (Vršič)', izzivi.fits(r, {}) && !izzivi.fits(r, { on: true }) && !izzivi.fits(r, { school: true }) && !izzivi.fits(mk('vrsic'), {}));
 }
 
 // 9. the pursuit with friends online (js/zabava/beg.js): Rio do Rastro with its traffic, four phones faked as in 4 (no network). The

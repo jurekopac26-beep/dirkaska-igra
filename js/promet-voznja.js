@@ -4,8 +4,7 @@
 
    Kolone: ob začetku je DELEZ vozil vsake smeri v kolonah (počasnejše vozilo, za njim 2 do 6 vozil), druga vozijo sama, vmes je prosta
    cesta. Vozil je toliko kot prej, samo drugače so razporejena. Nove kolone nastanejo same, ko hitrejši dohiti počasnejšega.
-   Nihče ne začne med kolesarji (umakni) in avtobus s postaje spelje, ko za njim ni nikogar blizu (prost). V neskončni vožnji po odprti
-   cesti gredo nova vozila včasih na konec kolone (okno); na krogu s tremi pasovi so samo navade.
+   Nihče ne začne med kolesarji (umakni) in avtobus s postaje spelje, ko za njim ni nikogar blizu (prost). Na krogu s tremi pasovi so samo navade.
    Vozniki: vsak ima svoje navade (voznik): razmik, pospeševanje, zaviranje, hitrost v ovinku, odziv, speljevanje, lega na pasu.
    Vožnja (pospesek): model pametnega voznika (IDM), manjša od proste in sledilne vrednosti, zato v koloni ostane razmik s0 + T * v;
    sprednjega vozi z zamudo tr, noga ima omejen sunek (NOGA), zato gre val zaviranja z zavornimi lučmi skozi kolono. Kdor je stal, spelje
@@ -127,26 +126,12 @@ var PROMET_VOZNJA = (function () {
   }
   // najmanjša razdalja (m, od sredine do sredine), s katero pride v na začetek ceste za vozilom o: iste kolone po svojem razmiku, drugače 45 m
   function vstop(v, o) { return v.kol && v.kol === o.kol ? (v.len + o.len) / 2 + v.vo.s0 + v.vo.T * o.v + 1 : 45; }
-  // neskončna vožnja po odprti cesti: novo vozilo v, ki bi prišlo v okno na mesto s, pride včasih kot zadnje v koloni za počasnejšim (Z: zasedena
-  // mesta, od a0 do b0 in daleč od igralca kot vsako novo vozilo); vrne njegovo mesto
-  function okno(tf, v, s, Z, a0, b0, far) {
-    var M, d = v.dir, i, k, m = 0, x, V, H = null, C = null; v.kol = null;
-    if (tf.RV() >= DELEZ) return s;
-    M = tf.veh.filter(function (V) { return !V.off && V.dir === d && V.st === 0; }).sort(function (x, y) { return (y.s - x.s) * d || x.id - y.id; });
-    for (i = 0; i < M.length; i++) { V = M[i];
-      if (H && (M[i - 1].s - V.s) * d - (M[i - 1].len + V.len) / 2 < 3 * Math.max(V.v, 5)) m++; else { H = V; m = 0; }   // (H: prvi v svoji koloni, m: koliko jih je za njim)
-      if (m >= REP - 1 || H.v0 * 1.04 > v.v0 || (C && C.v0 <= H.v0)) continue;
-      x = V.s - d * ((V.len + v.len) / 2 + v.vo.s0 + v.vo.T * V.v + 1); if (x < a0 || x > b0 || !far(x)) continue;
-      for (k = 0; k < Z.length && !((V.s - Z[k]) * d > 0 && (x - Z[k]) * d < 45); k++);
-      if (k === Z.length) { C = H; s = x; } }
-    v.kol = C; return s;
-  }
-  // vozilo je postavljeno drugam (nazaj na začetek ceste, v okno neskončne vožnje); tik za drugim ne pride hitreje od njega
+  // vozilo je postavljeno drugam (nazaj na začetek ceste); tik za drugim ne pride hitreje od njega
   function znova(tf, v) {
     var o = v.vo, i, b, g; if (!o) return; o.n = 0; o.za = null; o.cs = 0; o.mk = 0; o.Tn = o.T; v.acc = 0;
     for (i = 0; i < tf.veh.length; i++) { b = tf.veh[i]; g = (b.s - v.s) * v.dir;
       if (b !== v && !b.off && b.dir === v.dir && g > 0 && g < 3 * v.v + (b.len + v.len) / 2 && Math.abs(b.d - v.d) < 2.5) v.v = Math.min(v.v, b.v + 1); }
   }
 
-  return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, umakni: umakni, prost: prost, vstop: vstop, okno: okno, znova: znova };
+  return { DELEZ: DELEZ, ZA: ZA, TG: TG, MOC: MOC, NOGA: NOGA, voznik: voznik, pogled: pogled, pospesek: pospesek, kolone: kolone, umakni: umakni, prost: prost, vstop: vstop, znova: znova };
 })();

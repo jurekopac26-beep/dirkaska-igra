@@ -19,10 +19,8 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/napake.css">
-<link rel="stylesheet" href="css/missions.css">
 <link rel="stylesheet" href="css/zabava.css">
 <link rel="stylesheet" href="css/sola.css">
-<link rel="stylesheet" href="css/neskoncna.css">
 <link rel="stylesheet" href="css/kariera-mesta.css">
 <link rel="stylesheet" id="menu-css" href="css/menu.css" media="not all">
 <script src="js/sence.js"></script>
@@ -69,7 +67,6 @@
   <div id="hud" class="off">
     <div id="tw-strip" aria-hidden="true"></div><!-- the timing tower at the top (Časovna tabela: Zgoraj): six drivers in one row (game.js twHUD) -->
     <div id="h-rank">
-      <span id="h-rlbl" class="h-lbl">MESTO</span><!-- shown only in the run from the police: POLICIJA, the number under it is the patrol cars after the player -->
       <div id="h-main"><!-- the two rows, a soft dark shadow behind them (no plate): the place, the total, the speed; the tyres (four dots by what is left, the compound's word), the lap -->
         <div id="h-row1"><div class="h-rankrow"><span id="h-pos">22</span><span id="h-tot">/22</span></div><span id="h-spd"><span id="h-speed">0</span><span id="h-kmh">KM/H</span></span></div>
         <div id="h-row2"><span id="h-tyre" aria-label="Gume"><span class="dts"><i></i><i></i><i></i><i></i></span><b></b></span><span id="h-lap">KROG 1/3</span></div>
@@ -91,9 +88,7 @@
       <div id="h-best"><span class="h-lbl">NAJ</span> <span id="h-bestv">--:--.---</span><span id="h-delta"></span></div>
       <div id="h-sec" aria-hidden="true"><i></i><i></i><i></i></div>
       <div id="h-split"></div>
-      <div id="h-pol" aria-label="Policija"><span id="h-heat"></span><div id="h-bust"><i id="h-bustbar"></i></div><div id="h-hide"><i id="h-hidebar"></i></div><span id="h-hidel"></span><span id="h-flat"></span><div id="h-chk"></div></div>
       <div id="h-gap"></div>
-      <div id="h-lovm" aria-hidden="true"><i></i></div>
     </div>
     <div id="h-map"><canvas id="minimap"></canvas></div>
     <div id="h-prof" aria-hidden="true"><canvas id="h-prof-c"></canvas></div>
@@ -108,8 +103,6 @@
     <div id="h-rx" aria-hidden="true"></div><!-- the same reaction in big figures over the player's car for a moment: green when quick, red when slow (game.js rxBig) -->
     <div id="h-msg"></div>
     <div id="h-teamradio" aria-live="polite"><b>RADIO</b><span></span></div><!-- the team radio: the engineer (#47) -->
-    <div id="h-radio" aria-live="polite"></div><!-- the run from the police: the police radio -->
-    <div id="h-tail" aria-hidden="true"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18 17.5 L10 13.2 L2 17.5 Z"/></svg><span></span></i><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18 17.5 L10 13.2 L2 17.5 Z"/></svg><span></span></i><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18 17.5 L10 13.2 L2 17.5 Z"/></svg><span></span></i><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18 17.5 L10 13.2 L2 17.5 Z"/></svg><span></span></i></div><!-- the run from the police: arrows for the patrol cars behind, how far back -->
     <div id="h-school"></div><!-- the driving school: the lesson under way -->
     <div id="podium-cap"></div>
     <div id="h-ttsp"></div>
@@ -227,7 +220,6 @@
         <div class="row wx-row"><span class="rlbl">Kvalifikacije</span><div class="seg" data-set="quali"><button data-v="1">Vklop</button><button data-v="0">Izklop</button></div></div>
         <div class="row wx-row"><span class="rlbl">Letni čas</span><div class="seg" data-set="season"><button data-v="summer">Poletje</button><button data-v="autumn">Jesen</button><button data-v="winter">Zima</button></div></div>
         <div class="row wx-row"><span class="rlbl">Čas dneva</span><div class="seg" data-set="tod"><button data-v="dawn">Jutro</button><button data-v="day">Dan</button><button data-v="dusk">Večer</button><button data-v="night">Noč</button></div></div>
-        <div class="row wx-row"><span class="rlbl">Dolžina dirke</span><div class="seg" data-set="length"><button data-v="short">Kratka</button><button data-v="normal">Običajna</button><button data-v="long">Dolga</button><button data-v="endurance">Vzdržljivostna</button></div></div>
         <div class="row wx-row"><span class="rlbl">Gorivo</span><div class="seg" data-set="fuel"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row wx-row off" id="pk-gh-row" title="Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)"><span class="rlbl">Duh</span><div class="seg" data-set="pkGhost"><button data-v="best">Moj najboljši</button><button data-v="legend">Legenda</button><button data-v="off">Brez</button></div></div>
         <div class="row wx-row" title="Nastavitev avta za izbrano progo"><span class="rlbl">Krilo</span><div class="seg" data-set="wing"><button data-v="0">Malo</button><button data-v="1">Srednje</button><button data-v="2">Veliko</button></div></div>
@@ -257,12 +249,11 @@
         <div class="row" title="Kamera se ob trku v ograjo, drug avto ali drobce strese"><span class="rlbl">Tresenje kamere ob trku</span><div class="seg" data-set="camShake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Kamera se strese, ko avto po skoku pristane na cesti"><span class="rlbl">Tresenje kamere ob pristanku</span><div class="seg" data-set="camLand"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Pogled rahlo trepeta, ko kolo pelje po robniku"><span class="rlbl">Tresenje kamere na robnikih</span><div class="seg" data-set="camKerb"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
-        <div class="row" title="V misiji Narasla reka se most strese, ko vanj udari hlod ali ko prehitro pelješ čez"><span class="rlbl">Tresenje kamere v misijah</span><div class="seg" data-set="camMis"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Klasična: dosedanja vožnja. Nova: avto drsi po oprijemu gum, na robniku se rahlo dvigne, ob trku se odbije od drugega avta"><span class="rlbl">Fizika vožnje</span><div class="seg" data-set="phys"><button data-v="cs">Klasična</button><button data-v="nova">Nova</button></div></div>
         <div class="row" title="Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi"><span class="rlbl">Slog nove fizike</span><div class="seg" data-set="slide"><button data-v="0">Običajen</button><button data-v="1">Drseč</button></div></div>
         <div class="row" title="Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej"><span class="rlbl">Teža vozil</span><div class="seg" data-set="teza"><button data-v="0">Običajna</button><button data-v="1">+15 %</button><button data-v="2">+30 %</button><button data-v="3">+50 %</button></div></div>
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
-        <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Beg pred policijo: najhujši pregon; dirke kot Težka">Super težka</button></div></div>
+        <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Dirke kot Težka, z večjo nagrado">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)"><span class="rlbl">Samodejno zaviranje<small class="rsub">Pred ovinkom zavre namesto tebe; volan ostane tvoj</small></span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Opozorila za ovinke</span><div class="seg" data-set="notes"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -577,12 +568,8 @@
 
 <script src="js/vendor/three.r128.min.js"></script>
 <script src="js/tracks/jezero.js"></script>
-<script src="js/tracks/riviera.js"></script>
-<script src="js/tracks/gora.js"></script>
 <script src="js/tracks/monaco.js"></script>
-<script src="js/tracks/gozd.js"></script>
 <script src="js/tracks/toskana.js"></script>
-<script src="js/tracks/grom.js"></script>
 <script src="js/tracks/pikes.js"></script>
 <script src="js/tracks/ouninpohja.js"></script>
 <script src="js/tracks/vrsic.js"></script>
@@ -593,35 +580,12 @@
 <script src="js/tracks/pikesg.js"></script>
 <script src="js/tracks/caracoles.js"></script>
 <script src="js/tracks/katu.js"></script>
-<script src="js/tracks/harju.js"></script>
 <script src="js/tracks/bathurst.js"></script>
 <script src="js/tracks/chapman.js"></script>
-<script src="js/tracks/bigsur.js"></script>
 <script src="js/tracks/tianmen.js"></script>
-<script src="js/tracks/uncompahgre.js"></script>
-<script src="js/tracks/sani.js"></script>
-<script src="js/tracks/iroha.js"></script>
-<script src="js/tracks/mulholland.js"></script>
-<script src="js/tracks/beartooth.js"></script>
 <script src="js/tracks/rastro.js"></script>
-<script src="js/tracks/moki.js"></script>
-<script src="js/tracks/maunakea.js"></script>
-<script src="js/tracks/baldy.js"></script>
-<script src="js/tracks/cpalace.js"></script>
-<script src="js/tracks/riverside.js"></script>
-<script src="js/tracks/monterey.js"></script>
-<script src="js/tracks/longford.js"></script>
-<script src="js/tracks/newcastle.js"></script>
 <script src="js/tracks/rio.js"></script>
-<script src="js/tracks/toronto.js"></script>
-<script src="js/tracks/medvode.js"></script>
 <script src="js/tracks/montreal.js"></script>
-<script src="js/tracks/greatalpine.js"></script>
-<script src="js/tracks/detroit.js"></script>
-<script src="js/tracks/palomar.js"></script>
-<script src="js/tracks/bangsaen.js"></script>
-<script src="js/tracks/hotham.js"></script>
-<script src="js/tracks/townsville.js"></script>
 <script src="js/lang/aguascalientes.js"></script>
 <script src="js/lang/balea.js"></script>
 <script src="js/lang/batangas.js"></script>
@@ -637,10 +601,8 @@
 <script src="js/lang/ella.js"></script>
 <script src="js/lang/envalira.js"></script>
 <script src="js/lang/ghoufi.js"></script>
-<script src="js/lang/giza.js"></script>
 <script src="js/lang/gudauri.js"></script>
 <script src="js/lang/hakone.js"></script>
-<script src="js/lang/harju.js"></script>
 <script src="js/lang/hiva.js"></script>
 <script src="js/lang/isalo.js"></script>
 <script src="js/lang/isuna.js"></script>
@@ -696,10 +658,7 @@
 <script src="js/lang/zandvoort.js"></script>
 <script src="js/lang/zurich.js"></script>
 <script src="js/lang.js"></script>
-<script src="js/tracks/marrakesh.js"></script>
-<script src="js/tracks/troisrivieres.js"></script>
 <script src="js/tracks/livorno.js"></script>
-<script src="js/tracks/mountbuller.js"></script>
 <script src="js/tracks/balea.js"></script>
 <script src="js/tracks/hafit.js"></script>
 <script src="js/tracks/kudowa.js"></script>
@@ -715,7 +674,6 @@
 <script src="js/tracks/london.js"></script>
 <script src="js/tracks/zandvoort.js"></script>
 <script src="js/tracks/dades.js"></script>
-<script src="js/tracks/furka.js"></script>
 <script src="js/tracks/santoantao.js"></script>
 <script src="js/tracks/gudauri.js"></script>
 <script src="js/tracks/ngorongoro.js"></script>
@@ -724,7 +682,6 @@
 <script src="js/tracks/llogara.js"></script>
 <script src="js/tracks/portomoniz.js"></script>
 <script src="js/tracks/seoul.js"></script>
-<script src="js/tracks/espinazo.js"></script>
 <script src="js/tracks/tuzla.js"></script>
 <script src="js/tracks/sepang.js"></script>
 <script src="js/tracks/lombok.js"></script>
@@ -745,7 +702,6 @@
 <script src="js/tracks/eljem.js"></script>
 <script src="js/tracks/isuna.js"></script>
 <script src="js/tracks/hiva.js"></script>
-<script src="js/tracks/haivan.js"></script>
 <script src="js/tracks/mapileng.js"></script>
 <script src="js/tracks/batangas.js"></script>
 <script src="js/tracks/quezaltepeque.js"></script>
@@ -757,32 +713,15 @@
 <script src="js/tracks/canaries.js"></script>
 <script src="js/tracks/savusavu.js"></script>
 <script src="js/tracks/koror.js"></script>
-<script src="js/tracks/longyearbyen.js"></script>
-<script src="js/tracks/irishtown.js"></script>
 <script src="js/tracks/vaoala.js"></script>
 <script src="js/tracks/krasnahorka.js"></script>
 <script src="js/tracks/trebevic.js"></script>
 <script src="js/tracks/chamarel.js"></script>
 <script src="js/tracks/tatev.js"></script>
-<script src="js/tracks/giza.js"></script>
 <script src="js/tracks/envalira.js"></script>
 <script src="js/tracks/sola.js"></script>
 <script src="js/tracks/sipka.js"></script>
-<link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
-<link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
-<link rel="x-lazy-script" data-lazy="nvbase" href="js/nvbase.js">
-<link rel="x-lazy-script" data-lazy="nvsite" href="js/nvsite.js">
-<link rel="x-lazy-script" data-lazy="nvedge" href="js/nvedge.js">
-<link rel="x-lazy-script" data-lazy="nvboat" href="js/nvboat.js">
-<link rel="x-lazy-script" data-lazy="nvmenu" href="js/nvmenu.js">
-<link rel="x-lazy-script" data-lazy="nvschool" href="js/nvschool.js">
 <link rel="x-lazy-script" data-lazy="atlas-blizu" href="js/kariera-atlas-blizu.js">
-<link rel="x-lazy-script" data-lazy="nvbake" href="js/nvbake.js">
-<link rel="x-lazy-script" data-lazy="nvwalls" href="js/nvwalls.js">
-<link rel="x-lazy-script" data-lazy="nvheli" href="js/nvheli.js">
-<link rel="x-lazy-script" data-lazy="nvride" href="js/nvride.js">
-<link rel="x-lazy-script" data-lazy="nvwater" href="js/nvwater.js">
-<link rel="x-lazy-script" data-lazy="nvfair" href="js/nvfair.js">
 <link rel="x-lazy-script" data-lazy="sovoznik-en" href="js/data/sovoznik-en.js">
 <script src="js/data/deli.js"></script>
 <script src="js/data/drzave.js"></script>
@@ -1081,6 +1020,10 @@
 <script src="js/world.js"></script>
 <script src="js/world-voda.js"></script>
 <script src="js/world-rastje.js"></script>
+<script src="js/data/vrste.js"></script>
+<script src="js/world-vrste-liki.js"></script>
+<script src="js/world-vrste.js"></script>
+<script src="js/world-podrast.js"></script>
 <script src="js/world-zastave.js"></script>
 <script src="js/world-cesta.js"></script>
 <script src="js/world-stavbe.js"></script>
@@ -1102,8 +1045,6 @@
 <script src="js/world-caracoles.js"></script>
 <script src="js/world-nring.js"></script>
 <script src="js/world-nring-dan.js"></script>
-<script src="js/world-townsville.js"></script>
-<script src="js/world-toronto.js"></script>
 <link rel="x-lazy-script" data-tema="montreal" href="js/data/montreal.js">
 <script src="js/world-montreal.js"></script>
 <script src="js/world-harju.js"></script>
@@ -1186,37 +1127,19 @@
 <link rel="x-lazy-script" data-tema="monaco" href="js/data/monaco.js">
 <script src="js/world-monaco.js"></script>
 <script src="js/world-monaco-dan.js"></script>
-<script src="js/world-longford.js"></script>
-<script src="js/world-monterey.js"></script>
-<script src="js/world-bangsaen.js"></script>
 <script src="js/world-suzuka.js"></script>
-<script src="js/world-medvode.js"></script>
 <script src="js/world-katu.js"></script>
 <script src="js/world-chapman.js"></script>
 <script src="js/world-realizem3.js"></script>
-<script src="js/world-bigsur.js"></script>
-<script src="js/world-uncompahgre.js"></script>
 <script src="js/world-killar.js"></script>
 <script src="js/world-killar-obcestje.js"></script>
-<script src="js/world-sani.js"></script>
 <script src="js/world-iroha.js"></script>
-<script src="js/world-mulholland.js"></script>
-<script src="js/world-baldy.js"></script>
-<script src="js/world-greatalpine.js"></script>
 <script src="js/world-beartooth.js"></script>
 <script src="js/world-rastro.js"></script>
 <script src="js/world-rastro-dan.js"></script>
-<script src="js/world-moki.js"></script>
-<script src="js/world-palomar.js"></script>
-<script src="js/world-maunakea.js"></script>
-<script src="js/world-hotham.js"></script>
 <script src="js/world-tianmen.js"></script>
 <script src="js/world-tianmen-dan.js"></script>
 <script src="js/world-realizem1.js"></script>
-<script src="js/world-newcastle.js"></script>
-<script src="js/world-detroit.js"></script>
-<script src="js/world-marrakesh.js"></script>
-<script src="js/world-troisrivieres.js"></script>
 <script src="js/world-prelaz.js"></script>
 <script src="js/world-balea.js"></script>
 <script src="js/world-realizem4.js"></script>
@@ -1262,7 +1185,6 @@
 <script src="js/world-realizem2.js"></script>
 <script src="js/world-realizem11.js"></script>
 <script src="js/world-gore.js"></script>
-<script src="js/world-mountbuller.js"></script>
 <script src="js/world-tapini.js"></script>
 <script src="js/world-tapini-dan.js"></script>
 <script src="js/world-kratke.js"></script>
@@ -1283,12 +1205,8 @@
 <script src="js/world-seoul.js"></script>
 <script src="js/world-realizem15-seoul.js"></script>
 <script src="js/world-seoul-dan.js"></script>
-<script src="js/world-espinazo.js"></script>
-<script src="js/world-furka-obcestje.js"></script>
 <script src="js/world-katu-obcestje.js"></script>
 <script src="js/world-katu-dan.js"></script>
-<script src="js/world-furka-ledenik.js"></script>
-<script src="js/world-furka-muttbach.js"></script>
 <script src="js/world-izoard-obcestje.js"></script>
 <script src="js/world-sacalobra-obcestje.js"></script>
 <script src="js/world-izoard.js"></script>
@@ -1321,8 +1239,6 @@
 <link rel="x-lazy-script" data-tema="eljem" href="js/data/eljem.js">
 <script src="js/world-eljem.js"></script>
 <script src="js/world-eljem-dan.js"></script>
-<link rel="x-lazy-script" data-tema="giza" href="js/data/giza.js">
-<script src="js/world-giza.js"></script>
 <link rel="x-lazy-script" data-tema="hiva" href="js/data/hiva.js">
 <script src="js/world-hiva.js"></script>
 <script src="js/world-chase-bt6.js"></script>
@@ -1442,7 +1358,6 @@
 <script src="js/world-realizem10.js"></script>
 <script src="js/world-realizem15-koli.js"></script>
 <script src="js/world-dolina-bt.js"></script>
-<script src="js/world-longyearbyen.js"></script>
 <script src="js/render-biom.js"></script>
 <script src="js/world-realizem-s4.js"></script>
 <script src="js/world-kotor.js"></script>
@@ -1469,7 +1384,6 @@
 <script src="js/world-dez.js"></script>
 <script src="js/sfx-okolje.js"></script>
 <script src="js/sfx-izoard.js"></script>
-<script src="js/sfx-furka.js"></script>
 <script src="js/input.js"></script>
 <script src="js/comm.js"></script>
 <script src="js/vendor/peerjs.min.js"></script>
@@ -1493,49 +1407,12 @@
 <script src="js/menu.js"></script>
 <script src="js/napake.js"></script>
 <script src="js/najboljse.js"></script>
-<script src="js/missions.js"></script>
-<script src="js/missions/kit.js"></script>
-<script src="js/missions/m01.js"></script>
-<script src="js/missions/m46.js"></script>
-<script src="js/missions/m47.js"></script>
-<script src="js/missions/m49.js"></script>
-<script src="js/missions/m06.js"></script>
-<script src="js/missions/m19.js"></script>
-<script src="js/missions/m35.js"></script>
-<script src="js/missions/m37.js"></script>
-<script src="js/missions/m48.js"></script>
-<script src="js/missions/m30.js"></script>
-<script src="js/missions/m33.js"></script>
-<script src="js/missions/m53.js"></script>
-<script src="js/missions/m51.js"></script>
-<script src="js/missions/m07.js"></script>
-<script src="js/missions/m43.js"></script>
-<script src="js/missions/m52.js"></script>
-<script src="js/missions/m09.js"></script>
-<script src="js/missions/m54.js"></script>
-<script src="js/missions/m39.js"></script>
-<script src="js/missions/m50.js"></script>
-<script src="js/missions/m34.js"></script>
-<script src="js/missions/m55.js"></script>
-<script src="js/missions/m10.js"></script>
-<script src="js/missions/m02.js"></script>
-<script src="js/missions/m04.js"></script>
-<script src="js/missions/m08.js"></script>
-<script src="js/missions/m17.js"></script>
-<script src="js/missions/m26.js"></script>
-<script src="js/missions/m11.js"></script>
-<script src="js/missions/m23.js"></script>
-<script src="js/missions/m29.js"></script>
-<script src="js/missions/m40.js"></script>
-<script src="js/missions/m45.js"></script>
 <script src="js/zabava.js"></script>
 <script src="js/zabava/elim.js"></script>
 <script src="js/zabava/spomin.js"></script>
 <script src="js/zabava/trener.js"></script>
 <script src="js/zabava/izzivi.js"></script>
-<script src="js/zabava/lov.js"></script>
 <script src="js/zabava/beg.js"></script>
-<script src="js/zabava/drag.js"></script>
 <script src="js/sola.js"></script>
 <script src="js/sola/vozila.js"></script>
 <script src="js/sola/svet-parkirisce.js"></script>
@@ -1548,7 +1425,6 @@
 <script src="js/sola/do-cilja.js"></script>
 <script src="js/sola/hud.js"></script>
 <script src="js/sola/izid.js"></script>
-<script src="js/neskoncna.js"></script>
 <script src="js/shramba.js"></script>
 <script src="js/data/voznja.js"></script>
 <script src="js/denar.js"></script>
