@@ -48,11 +48,13 @@
       const V = [], ring = (n, y, r, a0, jr, jy, lo, ny) => { for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.45) / n * TAU, q = r * (1 + (R() - 0.5) * jr), c = Math.cos(a), t = Math.sin(a), l = Math.hypot(1, ny); V.push(b.v(c * q, y + (R() - 0.5) * jy, t * q, c / l, ny / l, t / l, [oak[0] * lo, oak[1] * lo, oak[2] * lo * 0.94])); } };
       ring(5, 0.34, 0.41, 0.2, 0.2, 0.08, 0.84, 0.8); ring(3, 0.83, 0.2, 0.75, 0.3, 0.1, 1.36, 2.2); const inn = [0, 0.5, 0];
       for (const [i, j, k] of [[0, 1, 5], [1, 6, 5], [1, 2, 6], [2, 3, 6], [3, 7, 6], [3, 4, 7], [4, 0, 7], [0, 5, 7], [5, 6, 7]]) b.t(V[i], V[j], V[k], inn);
-    } else {   // (14 faces)
+    } else {   // (17 faces: with a trunk, since these oaks also stand near the road, where a crown without one hung ~2.6 m above the ground)
+      seTrunk(b, 0.03, -0.02, 0, -0.03, 0.6, 0, 0.044, 3, [0.27, 0.23, 0.19]);
       aPuff(b, 0, 0.58, 0, 0.36, 0.9, oak, R, 0.25, 0.6, 1.46, -0.4);
     }
     // aRob: how near a flat layer's rim a vertex lies (the pines' layers look up all over, so their rim is not told by the normal: tMat)
     const g = b.geometry(), p = g.attributes.position, c = g.attributes.color, rob = new Float32Array(p.count);
+    if (kind === 4) g.userData.treeH = 0.5792;   // (the crown's height alone: with the trunk's counted in, IChunks would thin more of these oaks out than before)
     const PL = kind === 0 ? [[0.08, 0.6, -0.04, 0.24], [-0.08, 0.76, 0.05, 0.22], [-0.03, 0.88, 0, 0.17]] : kind === 3 ? [[0.04, 0.68, 0, 0.25], [-0.04, 0.85, 0, 0.19]] : [];
     if (PL.length) for (let k = 0; k < p.count; k++) { if (c.getY(k) <= c.getX(k)) continue; const y = p.getY(k), l = PL.reduce((a, q) => Math.abs(q[1] - y) < Math.abs(a[1] - y) ? q : a); rob[k] = Math.min(1, Math.hypot(p.getX(k) - l[0], p.getZ(k) - l[2]) / l[3]); }
     if (kind === 5) for (let k = 0; k < p.count; k++) rob[k] = p.getY(k) < 0.6 ? 1 : 0.25;   // (its skirt frays out in leaves)
