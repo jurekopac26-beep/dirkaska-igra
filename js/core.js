@@ -2351,11 +2351,12 @@ const Core = (function () {
   function tyreWear4(ty, out) { const W = ty.w4, m = W ? (W[0] + W[1] + W[2] + W[3]) / 4 : 0, k = m > 1e-9 ? ty.wear / m : 0; for (let i = 0; i < 4; i++) out[i] = k ? W[i] * k : ty.wear; return out; }
   // Earth on the tyres, in the Nova physics only (the user's, 23. 12. 2026; cs stays as it was: there it is always 0). Car.dg.k, 0..1 (an
   // object, as Car.wx: the golden references digest only the plain fields). The wheels on grass or sand
-  // take it on over DIRT.on metres (all four; fewer wheels: longer), the road wears it off evenly over DIRT.off metres. Until then the tyres on
+  // take it on over DIRT.on metres (all four; fewer wheels: longer), the road wears it off evenly over DIRT.off metres (30 m; 150 m until
+  // 29. 12. 2026). The same metres are the visible track's (js/render.js, MUD): where the track ends, the tyres are clean. Until then the tyres on
   // hard ground lose up to DIRT.k of their grip: corners, drive and brakes, every wheel alike, so no axle lets go before the other. 100-0 km/h
-  // right after the grass: 25.2 m for 23.9 m (tests/umazane-gume.test.js). In the pits none is taken on. Nothing of it: the factor is exactly 1.
+  // right after the grass: 24.7 m for 23.9 m (tests/umazane-gume.test.js). In the pits none is taken on. Nothing of it: the factor is exactly 1.
   // A semi-trailer's own wheels have none of it (tlStep). loose, hard: how many wheels are on grass or sand, and on hard ground; ds: metres driven
-  const DIRT = { k: 0.063, on: 10, off: 150 };
+  const DIRT = { k: 0.063, on: 10, off: 30 };
   const dirtGrip = (c, loose, hard, ds) => {
     const D = c.dg;
     if (loose && !c.inPit) D.k = Math.min(1, D.k + ds * loose / (4 * DIRT.on)); else if (D.k > 0) D.k = Math.max(0, D.k - ds / DIRT.off);
@@ -11197,7 +11198,7 @@ const Core = (function () {
 
   return { ways, fxSrc, fxKOf, dentHit, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
     dmgSteer, ENG, engStep, engK };   // (Trki M3, for the tests: the hooks an undamaged car must pass untouched, tests/neposkodovan.test.js)
