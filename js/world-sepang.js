@@ -92,7 +92,7 @@
       for (let k = 0; k < n; k++) {
         const lay = k % 3, a = k * 2.4 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = [0.34, 0.47, 0.52][lay] * (0.9 + R() * 0.18), w = 0.062 + R() * 0.014, ym = [0.25, 0.17, 0.08][lay], yt = [0.3, 0.08, -0.13][lay] - R() * 0.06;
         const at = (t, y, o, d) => [ca * L * t - sa * o, top + y - d, sa * L * t + ca * o], b = at(0.04, 0, 0, 0), m = at(0.45, ym, 0, 0), q = at(0.8, lerp(ym, yt, 0.5) + 0.02, 0, 0), t = at(1, yt, 0, 0);
-        const old = k === 5 || k === 11, cU = old ? [0.47, 0.39, 0.18] : vary([[0.27, 0.45, 0.14], [0.21, 0.38, 0.11], [0.17, 0.31, 0.1]][lay], R, 0.08), cT = [cU[0] * 1.22, cU[1] * 1.18, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
+        const old = k === 5 || k === 11, cU = old ? [0.36, 0.29, 0.17] : vary([[0.235, 0.285, 0.15], [0.2, 0.25, 0.13], [0.175, 0.22, 0.12]][lay], R, 0.08), cT = [cU[0] * 1.16, cU[1] * 1.12, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
         for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); g.sen.push(...b, ...p, ...r, ...b, ...r, ...t); }
         g.triO(b, at(0.4, ym, -w, 0.055), at(0.4, ym, w, 0.055), [cU[0] * 0.7, cU[1] * 0.7, cU[2] * 0.7], [m[0], m[1] + 1, m[2]]);
       }
@@ -195,7 +195,7 @@
         let k = 0.85 + 0.12 * n + 0.13 * (m - 0.5) + 0.12 * kol + (R() - 0.5) * 0.17; if (R() < 0.05 + 0.07 * kol) k += 0.28 * R(); if (R() < 0.05) k -= 0.22 * R();
         const o = j * W + i; k *= 1 - 0.5 * tar[o] * (0.7 + 0.3 * f); k *= 1 - 0.55 * mreza[o];
         const z = clamp(1.15 - rob / (0.14 + 0.42 * n) + (f - 0.5) * 0.9, 0, 1) * 0.5, q = 0.88 + 0.24 * f + (R() - 0.5) * 0.14;   // (the soil on it)
-        return [lerp(128 * k, 142 * q, z), lerp(127 * k, 106 * q, z), lerp(124 * k, 76 * q, z), rob < -0.02 + 0.3 * (m * 0.6 + n * 0.6 - 0.35) + (f - 0.5) * 0.1 ? 0 : 255];
+        return [lerp(98 * k, 126 * q, z), lerp(97 * k, 98 * q, z), lerp(93 * k, 72 * q, z), rob < -0.02 + 0.3 * (m * 0.6 + n * 0.6 - 0.35) + (f - 0.5) * 0.1 ? 0 : 255];
       }, 8);
     },
     // the soil by the road, 2.3 m: clods and small stones, laterite; alpha: how high the ground stands there (spTla: where the grass wins)
@@ -327,7 +327,7 @@
   // surface under a car. Along the asphalt and behind the kerbs a trodden, patchy edge, wider on the outside of the bends, where cars run wide;
   // under the barriers a strip the mowers do not reach; round the gravel traps their stones thrown out into the turf, thinning out, and a
   // tongue of them past each end, so that a trap's straight pieces and cut ends do not show; by the service roads their earthen shoulders (spRoads, st.rame)
-  const SP_ZEM = [0.57, 0.44, 0.31], SP_ZEM2 = [0.48, 0.42, 0.28], SP_PESEK = [0.87, 0.84, 0.77];   // (the earth, the earth grown through with dry grass, the traps' stones)
+  const SP_ZEM = [0.57, 0.44, 0.31], SP_ZEM2 = [0.48, 0.42, 0.28], SP_PESEK = [0.73, 0.725, 0.7];   // (the earth, the earth grown through with dry grass, the traps' stones)
   function spObcestje({ root, tex, vergeAt }, st) {
     const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = API.LOD && API.LOD.tier < 1 ? 1000 : 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
     const tile = (x, z) => { const k = Math.floor(x / CHM) + ',' + Math.floor(z / CHM); let g = rbs.get(k); if (!g) rbs.set(k, g = new RB(true, true)); return g; };
@@ -707,9 +707,9 @@
         .replace('#include <color_fragment>', `#include <color_fragment>
         if ( vColor.g > vColor.r * 1.04 ) { float a = spNs( vSpP * vec3( 26.0, 44.0, 26.0 ) ), b = spNs( vSpP * vec3( 62.0, 100.0, 62.0 ) + 7.0 ), n = a * 0.6 + b * 0.4;
           if ( n < 0.74 - vSpR * 1.25 ) discard;
-          diffuseColor.rgb *= 0.44 + 0.92 * smoothstep( 0.2, 0.75, n ) + 0.12 * smoothstep( 0.62, 0.8, b ); diffuseColor.r *= 1.0 + 0.16 * smoothstep( 0.5, 0.8, a ); }`);
+          diffuseColor.rgb *= 0.58 + 0.6 * smoothstep( 0.2, 0.75, n ) + 0.08 * smoothstep( 0.62, 0.8, b ); diffuseColor.r *= 1.0 + 0.16 * smoothstep( 0.5, 0.8, a ); }`);
     };
-    mat.customProgramCacheKey = () => 'sepang-listje'; return mat;
+    mat.customProgramCacheKey = () => 'sepang-listje13'; return mat;
   }
 
   // the lone trees (def.sk.tr: [x, z, kind]: OSM natural=tree): the palms in the courtyard of the big grandstand, the broadleaved trees along
@@ -1135,7 +1135,7 @@
     const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod); const pesek = [];
     (out && out.root || scene).traverse(m => {
       if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand || !m.material.color) return;
-      m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(1.31, 1.32, 1.36);   // (the traps' stones: a pale cream, not a rippled yellow sand)
+      m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(1.18, 1.19, 1.22);   // (the traps' stones: a pale cream, not a rippled yellow sand)
       const c = m.geometry.attributes.color; if (c) { const M = [0.84, 0.8, 0.7]; for (let i = 0; i < c.array.length; i++) { const q = i % c.itemSize; if (q < 3) c.array[i] = M[q] + (c.array[i] - M[q]) * 0.3; } c.needsUpdate = true; }   // (raked even: no waves over the stones)
     });
     // the track's asphalt: almost black on the photographs, the service roads round it much paler (its own colour, over the shared picture); in the rain it
@@ -1148,13 +1148,24 @@
       for (let i = 0; i < c.count; i++) { const x = p.getX(i), z = p.getZ(i), a = API.NR.n3(x * 0.09 + 930, z * 0.09), b = API.NR.n3(x * 0.55 + 77, z * 0.55), gum = (1 - sstep(0.1, 0.75, u.getX(i))) * sstep(0.35, 0.8, a * 0.6 + b * 0.5), k = 0.86 - 0.24 * b - 0.34 * gum, d = 0.5 + 0.5 * a;
         c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (1 - 0.05 * d), c.getZ(i) * k * (1 - 0.14 * d)); }
       c.needsUpdate = true; });
+    // the tyre walls: rubber greyed by the sun and the dust of the traps, not a black band along them
+    (out && out.root || scene).traverse(m => {
+      const c = m.isMesh && m.material && m.material.map === tex.tires && m.geometry.attributes.color; if (!c) return;
+      m.material.color.setRGB(2.5, 2.42, 2.28); const p = m.geometry.attributes.position;
+      for (let i = 0; i < c.count; i++) { const x = p.getX(i), z = p.getZ(i), k = 0.86 + 0.3 * API.NR.n3(x * 0.35 + 510, z * 0.35), t = c.getX(i) < 0.5 ? 2.1 : 1; c.setXYZ(i, k * t, k * t, k * t); }   // (t: the top, on the picture's darkest row)
+      c.needsUpdate = true; });
+    // the service drives that meet the track: the builder's pale gravel ran as a light band up to the kerb; here old grey tarmac with the soil washed on it, like the service roads
+    (out && out.root || scene).traverse(m => {
+      const c = m.isMesh && m.userData.stranska && m.geometry.attributes.color; if (!c) return; const p = m.geometry.attributes.position;
+      for (let i = 0; i < c.count; i++) { if (c.getX(i) < 1.2) continue; const x = p.getX(i), z = p.getZ(i), k = 0.6 + 0.14 * (API.NR.n3(x * 0.2 + 610, z * 0.2) - 0.5), t = API.NR.n3(x * 0.5, z * 0.5 + 640); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (1.03 - 0.07 * t), c.getZ(i) * k * (1.1 - 0.2 * t)); }
+      c.needsUpdate = true; });
     let worn = out && out.root;   // (the shared worn patches, which the world adds after this: square on these lawns, whose own colour has the worn grass in it (spTrava); hidden at the first frame)
     if (out && out.dyn) out.dyn.ext = (t, car, cam, race) => { if (worn) { const w = worn.children.find(m => m.name === 'worn'); if (w) w.visible = false;
         worn.traverse(m => { const g = m.isMesh && !m.name && m.material.userData.grassLook && m.geometry, a = g && g.attributes.aPr; if (!a) return;
           const p = g.attributes.position, I = g.index && g.index.array, n = I ? I.length : p.count, D = (i, j) => Math.hypot(p.getX(i) - p.getX(j), p.getZ(i) - p.getZ(j));
           for (let q = 0; q + 2 < n; q += 3) { const i = I ? I[q] : q, j = I ? I[q + 1] : q + 1, l = I ? I[q + 2] : q + 2; if (Math.max(D(i, j), D(j, l), D(l, i)) > 4.8) a.array[i * 2 + 1] = a.array[j * 2 + 1] = a.array[l * 2 + 1] = 0; } a.needsUpdate = true; });   // (the soil strip along the lawns' rims, js/world-prehod.js: on the open land's 8 m grid and the verge's big corners it was a dark heart in the middle of a lawn; it stays on the narrow triangles, where the rims are)
         worn = null; }   // the traps' stones darker when wet; the lawns' pools with the water on the road (race.water), the rings while it rains
-      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05, w = 1 - 0.17 * k; for (const m of pesek) m.color.setRGB(1.31 * w, 1.32 * w, 1.36 * w * (1 - 0.05 * k)); if (!v) return; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
+      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05, w = 1 - 0.17 * k; for (const m of pesek) m.color.setRGB(1.18 * w, 1.19 * w, 1.22 * w * (1 - 0.05 * k)); if (!v) return; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
     return out;
   });   // (the shared builder: js/world-rbring.js)
 })();
