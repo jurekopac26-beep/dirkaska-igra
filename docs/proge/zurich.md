@@ -132,7 +132,8 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
   - **Robni črti po vsej progi:** beli, široki 15 cm, ob vodnem pasu kock; čez ustja stranskih ulic prekinjeni (1,5 m črte, 1,5 m presledka), na prehodih za pešce in na tirih ju ni. Prej jih proga ni imela; do kroga 13 je bil zanje videti skoraj bel robnik.
   - **Sredinska črta povsod:** bela prekinjena tudi tam, kjer OSM pozna en sam pas ali o pasovih nima podatka (npr. 1440–1453, 4017–4077 in 6023–6156 m), in na odsekih s tramvajem (med tiroma, kjer je prostor, sicer ob zunanjem tiru).
   - **Stranske ulice:** dvosmerne ulice, široke vsaj 5,2 m, imajo sredinsko črto, asfaltne ulice do 30 m od proge tudi robni.
-  - **Meritev** (22 avtov, suho, podnevi, VISOKA; 2300, 2500, 3000, 3100, 4980, 5000 m): največ 291 klicev in 777 tisoč oglišč (2500 m), v krogu 14 291 in 775 tisoč. Meritev cele proge in NIZKE še teče.
+  - **Meritev** (22 avtov, suho, podnevi; VISOKA vsakih 100 m od 0 do 6900 m, NIZKA 14 mest): VISOKA največ 291 klicev in 777 tisoč oglišč (2500 m; krog 14 na istem mestu 291 in 775 tisoč), NIZKA največ 211 klicev (3100 m) in 604 tisoč oglišč (2500 m; krog 14 211 in 602 tisoč).
+  - **Vidnost:** črte so jasne podnevi, v suhem in v dežju; ponoči so zunaj luči svetilk in avta šibke.
   - **Viri:** pasovi, kolesarski pasovi, tiri in širine ulic iz OSM kot doslej; novih virov krog ne uporablja.
   - **Približki (ocena, ne po viru):** da imajo vse ceste robni in sredinski črti, je odločitev uporabnika in ne posnetek stanja v mestu; širina, odmik in ritem robne črte so ocenjeni.
   - **Ostaja:** vogalni stolpiči in ograje na strehah, tira ±1,5 m od osi pri 1714–1839 m, robnik je v ravnini vozišča.
