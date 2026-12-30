@@ -69,7 +69,7 @@ Preverba »GPU geometries do not grow« je na veji padla; vzrok je izmerjen, uha
 
 - Test izmeri stanje po sličici, v kateri je vsem predmetom izklopljen `frustumCulled`. Novo izrezovanje te nastavitve ni upoštevalo, zato 88 od 130 mirujočih mrež in 26 kosov rastlinja ni šlo na kartico; izhodišče je bilo za 115 nižje. Koda jo zdaj upošteva. Teh 88 mrež pozneje ni prišlo (po vsaki dirki enako), torej niso bile tisto, kar je raslo.
 - Raslo oziroma nihalo je dvoje: 4 do 7 enkratnih skritih predmetov (blato, kolesnice, črte dežja), ki gredo na kartico postopoma, in nadomestni deli tekmecev (`v.det`, škatle s 24 oglišči), od dirke do dirke 17 do 80. Na kartico jih pošilja postopno ogrevanje (`warmStep`), zato jih je ob štetju enkrat več, drugič manj; po 40 sličicah jih je na `main` in na veji vedno vseh 213. Na `main` je enako: 471, 509, 511, 473, 473, 473, 536, 511, 473; preverba je tam zelena, ker je bila zadnja vrednost nizka.
-- Puščanja ni: po 40 sličicah in brez teh delov je v devetih dirkah `main` 469 → 471, veja 468 → 470. Namerno puščanje dveh geometrij na dirko isti način štetja ujame (474 → 492, rdeče). Način štetja v testu se popravi posebej, na veji `popravek/pomnilnik-2-3012`; dokler ta popravek ni združen, je preverba lahko rdeča tudi brez uhajanja. Meja 10 ostane.
+- Puščanja ni: po 40 sličicah in brez teh delov je v devetih dirkah `main` 469 → 471, veja 468 → 470. Namerno puščanje dveh geometrij na dirko isti način štetja ujame (474 → 492, rdeče). Način štetja v testu je popravljen z #2462 (vse mreže scene gredo na kartico pred štetjem): veja 619 → 624 in v drugi noči 622 → 623. Meja 10 ostane.
 
 ## Enak videz
 
