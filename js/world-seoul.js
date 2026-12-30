@@ -58,6 +58,8 @@
     const PL = kind === 0 ? [[0.08, 0.6, -0.04, 0.24], [-0.08, 0.76, 0.05, 0.22], [-0.03, 0.88, 0, 0.17]] : kind === 3 ? [[0.04, 0.68, 0, 0.25], [-0.04, 0.85, 0, 0.19]] : [];
     if (PL.length) for (let k = 0; k < p.count; k++) { if (c.getY(k) <= c.getX(k)) continue; const y = p.getY(k), l = PL.reduce((a, q) => Math.abs(q[1] - y) < Math.abs(a[1] - y) ? q : a); rob[k] = Math.min(1, Math.hypot(p.getX(k) - l[0], p.getZ(k) - l[2]) / l[3]); }
     if (kind === 5) for (let k = 0; k < p.count; k++) rob[k] = p.getY(k) < 0.6 ? 1 : 0.25;   // (its skirt frays out in leaves)
+    // and what the vertex is, since the seasons repaint the colours: -1 the bark, 2 more on a pine's needles (evergreen), as it is on the other leaves
+    for (let k = 0; k < p.count; k++) if (c.getY(k) <= c.getX(k)) rob[k] = -1; else if (kind === 0 || kind === 3) rob[k] += 2;
     g.setAttribute('aRob', new THREE.BufferAttribute(rob, 1));
     return g;
   }
@@ -856,30 +858,36 @@
     /* ---- the trees: the park's woods of red pine and oak (the woods' land cover), the lawns' and the town's
        few; within 250 m, farther than 70 m every other one and cheaper ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true }), listT = ownTex(seListTex());
+    const ZIMA = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } };   // (winter as Render paints it)
     const WIND = { value: 0 }; out.dyn.wind = WIND;   // the crowns sway a little, each tree in its own rhythm (the higher up, the more)
     tMat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = WIND; sh.uniforms.uList = { value: listT };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float aRob;\nvarying vec3 vLp, vLn;\nvarying float vRob;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      sh.uniforms.uWind = WIND; sh.uniforms.uList = { value: listT }; sh.uniforms.uZima = ZIMA;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float aRob;\nvarying vec3 vLp, vLn;\nvarying float vRob, vLst, vGor;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nvec3 iPs = ( modelMatrix * instanceMatrix[3] ).xyz; float wPh = iPs.x * 0.07 + iPs.z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +   // (by its place in the world: the same tree in its chunk and in vidnaDrevesa's mesh)
         'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
         '#ifdef USE_INSTANCING\nvLp = mat3( instanceMatrix ) * position + fract( iPs * 0.37 ) * 9.0;\nvLn = abs( mat3( instanceMatrix ) * objectNormal );\n#else\nvLp = position; vLn = abs( objectNormal );\n#endif')
         // vRob: 0 on the crown's outline as the camera sees it (its normal across the view; a pine's layer by its rim), 1 inside
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvRob = aRob > 0.0 ? 0.1 + ( 1.0 - aRob ) * 1.4 : dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );');
+        .replace('#include <project_vertex>', '#include <project_vertex>\nfloat aR = aRob > 1.5 ? aRob - 2.0 : aRob;\nvRob = aR > 0.0 ? 0.1 + ( 1.0 - aR ) * 1.4 : dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );\nvLst = aRob < 0.0 ? 0.0 : aRob > 1.5 ? 2.0 : 1.0; vGor = objectNormal.y;');
       // the leaves: clumps with light tips and dark gaps, one look-up by the face's main direction (in metres on the tree, so that they do not swim in the wind); the bark (not green) is left as it is
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uList;\nfloat sstepSe( float v ) { return smoothstep( 0.36, 0.56, v ); }\nvarying vec3 vLp, vLn;\nvarying float vRob;').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' +
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uList;\nuniform float uZima;\nfloat sstepSe( float v ) { return smoothstep( 0.36, 0.56, v ); }\nvarying vec3 vLp, vLn;\nvarying float vRob, vLst, vGor;').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' +
         'vec2 lq = vLn.y > max( vLn.x, vLn.z ) ? vLp.xz : vLn.x > vLn.z ? vLp.zy : vLp.xy;\n' +
         // (WebGL 1 has the derivatives and the look-up at a given level only by extensions, asked for below; without them the plain look-up, its level off only on the few pixels where the direction changes)
         '#if __VERSION__ >= 300 || ( defined( GL_OES_standard_derivatives ) && defined( TEXTURE_LOD_EXT ) )\nvec3 lw = fwidth( vLp );\n' +
         'float ll = log2( max( max( lw.x, max( lw.y, lw.z ) ) * ' + (256 / LIST_M).toFixed(1) + ', 1.0 ) ), lk = texture2DLodEXT( uList, lq / ' + LIST_M.toFixed(1) + ', ll ).r;\n' +
         '#else\nfloat lk = texture2D( uList, lq / ' + LIST_M.toFixed(1) + ' ).r;\n#endif\n' +
         // (the outline in leaves, not in the crown's few straight edges: near it the dark gaps between the clumps are let through)
-        // (green from a ratio of 1.1 on: the leaves of every tint have 1.25 or more; the oaks' brown trunk times the deep tint reached 0.99 and was torn to black shreds)
-        'if ( vColor.g > vColor.r * 1.1 ) {\nif ( vRob < ( 0.82 - lk ) * 0.95 ) discard;\n\n' +
+        // (the leaves by the geometry's mark, vLst, not by their green: the autumn and the snow repaint it, and the crowns then stood as smooth balls)
+        'if ( vLst > 0.5 ) {\nif ( vRob < ( 0.82 - lk ) * 0.95 ) discard;\n' +
+        // (winter: the oaks have let most leaves go, so the crown is a net of twigs one sees through, grey-brown, with patches of dry leaves that hang on; the pines stay green. Snow on what looks up)
+        'if ( uZima > 0.5 ) {\nfloat zs = clamp( vGor, 0.0, 1.0 ), zl = dot( vColor, vec3( 0.333 ) );\n' +
+        'if ( vLst < 1.5 ) {\nfloat zd = smoothstep( 0.52, 0.62, texture2D( uList, vLp.xz / ' + (LIST_M * 2.3).toFixed(1) + ' + 0.21 ).r ), za = texture2D( uList, lq * vec2( 0.42, 0.2 ) + 0.13 ).r, zb = texture2D( uList, lq.yx * vec2( 0.3, 0.17 ) + 0.61 ).r;\n' +
+        'if ( min( abs( za - 0.5 ), abs( zb - 0.5 ) ) > 0.045 && ( zd < 0.5 || lk < 0.52 ) ) discard;\ndiffuseColor.rgb = mix( vec3( 0.36, 0.315, 0.28 ), vec3( 0.43, 0.3, 0.19 ), zd ) * ( 0.7 + zl * 0.6 ) + vec3( 0.2, 0.21, 0.225 ) * zs * smoothstep( 0.5, 0.66, lk );\n' +
+        '} else diffuseColor.rgb = mix( vec3( 0.17, 0.22, 0.15 ) * ( 0.7 + zl * 0.6 ), vec3( 0.8, 0.84, 0.88 ), 0.75 * zs * smoothstep( 0.5, 0.68, lk ) );\n}\n' +
         // (the boughs: the same picture three times as big, so that a crown is made of lit clumps and shaded hollows, not one smooth ball; the lit ones a little warmer)
-        'float lg = sstepSe( texture2D( uList, lq / ' + (LIST_M * 3.1).toFixed(1) + ' + 0.37, 1.0 ).r );\ndiffuseColor.rgb *= ( 0.4 + lk * 1.2 ) * ( 0.74 + 0.5 * lg ) * vec3( 0.96 + 0.1 * lg, 1.0, 1.04 - 0.14 * lg );\n}\n}');
+        'float lg = sstepSe( texture2D( uList, lq / ' + (LIST_M * 3.1).toFixed(1) + ' + 0.37, 1.0 ).r );\ndiffuseColor.rgb *= ( 0.4 + lk * 1.2 ) * ( 0.74 + 0.5 * lg ) * vec3( 0.96 + 0.1 * lg, 1.0, 1.04 - 0.14 * lg );\n} else if ( uZima > 0.5 ) diffuseColor.rgb = vec3( 0.3, 0.26, 0.225 ) * ( 0.55 + dot( vColor, vec3( 0.333 ) ) * 0.7 );\n}');
     };
     tMat.extensions = { derivatives: true, shaderTextureLOD: true };
-    tMat.customProgramCacheKey = () => 'seTreeListje5';
+    tMat.customProgramCacheKey = () => 'seTreeListje6';
     const TK = [new IChunks(seTreeGeo(0), tMat, 384), new IChunks(seTreeGeo(1), tMat, 192)];
     const TF = [new IChunks(seTreeGeo(3), tMat, 384), new IChunks(seTreeGeo(4), tMat, 384), new IChunks(seTreeGeo(5), tMat, 320)];   // (the third: the crowns beyond 45 m and the shrubs)
     let nTrees = 0;
@@ -897,6 +905,13 @@
       const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = ax + ux * t, pz = az + uz * t; if (Math.hypot(x - px, z - pz) >= m || nrDist(px, pz) > 70) continue;
       const nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < W + 0.5) continue; return true; } return false; };
     const GINKO = [], obGinku = (x, z) => GINKO.some(e => Math.hypot(e[0] - x, e[1] - z) < 5);   // (the wood's trees keep off the row)
+    // no trunk on a walkers' path: the pieces as drawn (out.seSteze: half the width + 0.25 m) and OSM's own lines, also where the game draws no path (half the width + 0.3 m, at least
+    // 1.3 m), and e more: how far the trunk's foot reaches from the tree's own point, a tenth of its width. A tree in the way steps aside to the nearer edge; mimo gives its place, or null when it has none there
+    const PES = new Map(), pesP = (ax, az, bx, bz, m) => { const e = [ax, az, bx, bz, m]; m += 3; for (let i = Math.floor((Math.min(ax, bx) - m) / 16); i <= Math.floor((Math.max(ax, bx) + m) / 16); i++) for (let j = Math.floor((Math.min(az, bz) - m) / 16); j <= Math.floor((Math.max(az, bz) + m) / 16); j++) { const k = i + ',' + j; if (PES.has(k)) PES.get(k).push(e); else PES.set(k, [e]); } };
+    for (const [ax, az, bx, bz, W] of out.seSteze || []) pesP(ax, az, bx, bz, W + 0.25);
+    for (const [hw, , wd, brg, fl] of SD.roads) if (+brg !== 2 && /^(footway|path|steps|pedestrian)$/.test(hw)) for (let k = 0; k + 3 < fl.length; k += 2) pesP(fl[k], fl[k + 1], fl[k + 2], fl[k + 3], Math.max(1.3, (parseFloat(wd) || 1.8) / 2 + 0.3));
+    const naStezi = (x, z, o) => { let naj = null, g = 0; for (const e of PES.get(Math.floor(x / 16) + ',' + Math.floor(z / 16)) || []) { const ux = e[2] - e[0], uz = e[3] - e[1], t = clamp(((x - e[0]) * ux + (z - e[1]) * uz) / (ux * ux + uz * uz || 1), 0, 1), dx = x - e[0] - ux * t, dz = z - e[1] - uz * t, d = Math.hypot(dx, dz); if (e[4] + o - d > g) { g = e[4] + o - d; const l = Math.hypot(ux, uz) || 1; naj = d > 0.05 ? [dx / d, dz / d, g] : [-uz / l, ux / l, g]; } } return naj; };
+    const mimo = (x, z, o) => { for (let k = 0; k < 4; k++) { const e = naStezi(x, z, o); if (!e) return [x, z]; x += e[0] * (e[2] + 0.02); z += e[1] * (e[2] + 0.02); } return naStezi(x, z, o) ? null : [x, z]; };
     const danFit = (x, z, rad) => { let r = rad; for (const e of DAN) { const d = Math.hypot(x - e[0], z - e[1]) - e[2]; if (d < r) r = d; } return r; };
     // the glades of the animals and the things (World.life, js/world-zivali.js, finds them after the build): [metres after the start, side, metres beyond the
     // barrier]. The slopes' shrubs stay off them and the trees round them are the full ones: with shrubs there the magpies and the picnic tables found no room
@@ -912,7 +927,7 @@
         const b = side > 0 ? T.br[i] : T.bl[i], h = 9 + crH(i, side, 431) * 1.8, w = 6 + crH(i, side, 432) * 1.4, v = 0.94 + crH(i, side, 433) * 0.14;
         for (const d of [3, 4, 5, 6]) {   // (the first free place: on the left the pavement runs behind the barrier)
           const o = side * (b + d), x = lerp(T.px[i], T.px[Math.min(N - 1, i + 1)], f - i) + T.nx[i] * o, z = lerp(T.pz[i], T.pz[Math.min(N - 1, i + 1)], f - i) + T.nz[i] * o;
-          if (nrDist(x, z) < 2.4 || noTree(x, z) || onStreet(x, z) || danFit(x, z, 9) < w * CRW[1]) continue;
+          if (nrDist(x, z) < 2.4 || noTree(x, z) || onStreet(x, z) || naStezi(x, z, w * 0.1) || danFit(x, z, 9) < w * CRW[1]) continue;
           plant(1, x, z, h, w, [1.3 * v, 1.22 * v, 0.72 * v]); GINKO.push([x, z]); break;
         }
       }
@@ -933,11 +948,13 @@
           const p = cl === 1 ? (rd > 130 ? 0.18 : far ? 0.26 : 0.62) * (cb ? clamp(cov * 1.15, 0.12, 1) : far ? 0 : 0.12) : cl === 2 ? (far ? 0 : 0.1) : cl === 0 ? (far ? 0.04 : 0.1 + API.nrEdge(xx, zz) * 0.4) : (far ? 0 : 0.025);
           // (vec: where the canopy model has the cell closed, 5/7 or more of it, the free places between the trees get one too, a light crown without a cast shadow; not in the glades, not on NIZKA)
           const vec = vecDreves && !vJasi && rd <= 130 && cov >= 0.7 && h1 >= p; if (vec ? h1 >= p + (far ? 0.16 : 0.24) : h1 >= p) continue; if (vec) lahko = true;
-          const x = xx + (crH(xx, zz, 82) - 0.5) * 3.2, z = zz + (crH(xx, zz, 83) - 0.5) * 3.2;
+          const pine = crH(xx, zz, 84) < 0.15, hq = crH(xx, zz, 85), ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + hq * 0.4), 4, 24) : 0;
+          // (0.17: the low wood's crowns are up to 1.6 times as wide; the oaks beyond 45 m have no trunk)
+          const mz = mimo(xx + (crH(xx, zz, 82) - 0.5) * 3.2, zz + (crH(xx, zz, 83) - 0.5) * 3.2, pine || rd <= 45 ? Math.min(2.5, (ht || 13 + hq * 8) * (!pine && ht && ht < 13 && !far ? 0.17 : pine && far ? 0.12 : 0.106)) : 0); if (!mz) continue; const [x, z] = mz;
           let capH = 99, capW = 99, low = false;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
           if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && (vec || h1 > p * 0.5)))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; const s = nn.i * ds - sStart; low = nn.lat > 0 && s > 2180 && s < 2420; } }   // (low: the low wood on the right at ~2200-2400 m, its crowns wider: the user's choice)
           const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && (onStreet(x, z) || obGinku(x, z))) continue; seen.add(k);
-          const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, tn = KROSNJA[pine ? 4 : crH(xx, zz, 88) < 0.42 ? 0 : 1 + Math.floor(crH(xx, zz, 89) * 2.999)], c = [cv * tn[0], cv * tn[1], cv * tn[2]];
+          const cv = 0.88 + crH(xx, zz, 86) * 0.24, tn = KROSNJA[pine ? 4 : crH(xx, zz, 88) < 0.42 ? 0 : 1 + Math.floor(crH(xx, zz, 89) * 2.999)], c = [cv * tn[0], cv * tn[1], cv * tn[2]];
           if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
           const sir = rd > 130 ? 1.4 : far ? 1.18 : 1;   // (beyond 70 m fewer and broader crowns, beyond 130 m half as many: as closed a wood, fewer vertices; a pine there a round crown in its own green; what they save pays for the shrubs)
           if (pine && rd <= 130) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(lahko ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (lahko ? 1.0 : 0.9) * sir), c); }
