@@ -248,7 +248,7 @@
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
   }
-  const KR_PL = 200, KR_CE = 300;   // m: the ground's 100 m tiles joined 2 x 2; the road's 120 m strips joined by cells of 300 m, its lines of 600 m
+  const KR_GR = 150, KR_PL = 200, KR_CE = 400;   // m: the ground's 100 m tiles joined 2 x 2; the road's 120 m strips joined by cells of 400 m (300 before: at night 307 draw calls at 2210 m), its lines of 800 m
   /* round 16: fewer draw calls (at most ~300 with 22 cars): still meshes of one material joined, their triangles as they are. kl(mesh, its middle)
      names the group a mesh goes to (none: it stays); one a member lacks an attribute of gets zeros there, as WebGL gives it. Under World's own numbers */
   function krZdruzi(grp, kl) {
@@ -1475,7 +1475,11 @@
     const kSh = KN.indexOf('shrub'), shD = LOD.tier > 0 && kSh >= 0 && tk[kSh].map.size ? API.ownRnd(() => new IChunks(krTreeGeo('shrub', 1), tMatL, 96)) : null;   // (round 12: beyond 28 m (round 15; 38) from the road the shrubs without their third, smallest blob)
     if (shD) { const src = tk[kSh];
       for (const [key, L] of [...src.map]) { const a = [], b = []; for (let k = 0; k < L.length; k += 9) { const o = vrDist(L[k], L[k + 2]) > 28 ? b : a; for (let u = 0; u < 9; u++) o.push(L[k + u]); }
-        if (b.length) shD.map.set(key, b); if (a.length) src.map.set(key, a); else { src.map.delete(key); (src.gone || (src.gone = new Set())).add(key); } } }
+        if (b.length) shD.map.set(key, b);
+        if (a.length) src.map.set(key, a); else { src.map.delete(key); (src.gone || (src.gone = new Set())).add(key); } }
+      // (the chunks with few of them joined, up to KR_GR a chunk, with their neighbours in the square of 192 m, the smallest first: at night 307 draw calls at 2210 m without)
+      const Q = new Map(); for (const [key, L] of [...shD.map].sort((a, b) => a[1].length - b[1].length)) { const kk = key.split(',').map(v => Math.floor(v / 2)).join(','), D = Q.get(kk);
+        if (D && D.length + L.length <= 9 * KR_GR) { for (const v of L) D.push(v); shD.map.delete(key); } else Q.set(kk, L); } }
     let nVrst = 0;   // (round 10: the maize in rows along the terraces' contours, besides the plants strewn above; their own random numbers, only in the chunks that have maize already: no new draw call)
     if (mzLv && tRow && LK.terr.rows) { const G = P.G, Lt = VRC * VRT, SP3 = LK.terr.rows[1] / Math.sqrt(dens), rad = LOD.radius(LK.terr.rows[2]), RZ = rng(LK.seed + 91), S = KZ[kM], tn = (LK.tint && LK.tint.maize) || [1, 1, 1];
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { if (!G.on[tj * G.ntx + ti]) continue; const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
