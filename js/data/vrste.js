@@ -30,10 +30,10 @@ var VRSTE_DATA = {
     pembrey: { f20v26: 'bor', f60v143: 'bor', f60v141: 'breza', f18v24: 'bor', f18v22: 'breza' },
     rastro: { f110v82: 'tropsko', f130v94: 'velikan', f88v176: 'palma', f82v166: 'praprot', f350v920: null },
     riohondo: { f414v280: 'akacija', f48v40: 'akacija', f410v232: 'listavec', f46v38: 'listavec', f20v12: 'grm' },
-    sakhir: { f157v471: null, f288v166: null, f49v147: null, f32v96: null, f26v26: null, f14v42: null },
+    sakhir: { f137v411: null, f32v96: null, f288v166: null, f46v38: null, f37v111: null, f14v42: null },   // lastni modeli kroga 10 (blizu, daleč): datljeva palma, mlado drevo na trati, nizek puščavski grm (Tetraena qatarensis) v kupu peska
     seoul: { f37v35: 'bor', f22v22: 'bor', f40v32: 'hrast', f14v12: 'hrast' },
     sepang: { f145v435: 'datlja', f333v395: 'tropsko', f64v192: 'datlja', f30v90: ['h', 3, null, 'datlja'], f58v58: 'tropsko', f40v38: 'tropsko', f26v26: 'tropsko' },
-    spa: { f84v47: null, f116v78: null },
+    spa: { f48v53: null, f198v281: null, f172v252: null },   // lastni modeli kroga 10: smreka (temno zelena), bukev, breza (belo deblo); daljni smreka in bukev sta v `skupno`
     tuzla: { f20v12: null },
     zandvoort: { f38v29: ['h', 4.5, 'grm', 'bukev'] },
     zurich: { f48v99: 'smreka', f42v36: 'listavec' }
