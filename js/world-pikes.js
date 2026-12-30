@@ -612,7 +612,7 @@
       for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
     cell(4, () => { for (let k = 0; k < 26; k++) { const a = 0.25 + H() * 2.64, r = 0.4 + H() * 0.4; ln(0.5 + (H() - 0.5) * 0.2, 0, 0.5 + Math.cos(a) * r * 0.55, Math.sin(a) * r, 1.9, 0.8, 0.42, 0.6); }   // a shrub from the side
       for (let k = 0; k < 620; k++) { const a = H() * Math.PI, r = Math.sqrt(H()) * (0.86 + 0.1 * Math.sin(a * 11)), y = 0.02 + Math.sin(a) * r * 0.86; leaf(0.5 + Math.cos(a) * r * 0.45, y, 0.013 + H() * 0.008, 0.38 + 0.2 * k / 620 + 0.32 * y + H() * 0.2); } });
-    cell(5, () => { for (let k = 0; k < 62; k++) { const u = H() - 0.5, x = 0.5 + u * 0.34, d = u * 1.25 + (H() - 0.5) * 0.4, l = (0.34 + 0.62 * H()) * (1 - 0.55 * Math.abs(u)), s = 0.72 + H() * 0.28, mx = x + d * 0.24, my = l * 0.62; ln(x, 0, mx, my, 1.7, 1.25, s * 0.74, s * 0.92); ln(mx, my, mx + d * 0.36, l * (1 - 0.12 * Math.abs(d)), 1.25, 0.4, s * 0.92, s); } });   // grass (krog 17: a bunch of thin blades fanning out of one foot, of uneven length, gaps between them)
+    cell(5, () => { for (let k = 0; k < 62; k++) { const u = H() - 0.5, x = 0.5 + u * 0.34, d = u * 1.25 + (H() - 0.5) * 0.4, l = (0.34 + 0.62 * H()) * (1 - 0.55 * Math.abs(u)), s = 0.72 + H() * 0.28, mx = x + d * 0.24, my = l * 0.62; ln(x, 0, mx, my, 2.1, 1.6, s * 0.74, s * 0.92); ln(mx, my, mx + d * 0.36, l * (1 - 0.12 * Math.abs(d)), 1.6, 0.5, s * 0.92, s); } });   // grass (krog 17: a bunch of thin blades fanning out of one foot, of uneven length, gaps between them)
     cell(6, () => { for (let k = 0; k < 520; k++) { const a = H() * TAU, r = Math.sqrt(H()) * (0.42 + 0.05 * Math.sin(a * 6)); leaf(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.012 + H() * 0.01, 0.5 + 0.3 * k / 520 + H() * 0.22); } });   // a low mat from above
     cell(7, () => { const br = (x, y, a, l, w) => { if (l < 0.03) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; ln(x, y, X, Y, w, w * 0.65, 0.55, 0.85); br(X, Y, a + 0.25 + H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); br(X, Y, a - 0.25 - H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); }; for (let k = 0; k < 5; k++) br(0.5, 0, 0.7 + k * 0.43, 0.22 + H() * 0.08, 2.6); });
     // the mip levels: averaged, each cell keeping the share of pixels past the cut (else the crowns thin out with distance); the colour goes on under the clear pixels
@@ -759,7 +759,8 @@
       const A = vn(-1, 0), B = vn(1, 0), C = vn(1, 1), D = vn(-1, 1); plQ(b, cl, o, ax, ay, A[0], B[0], C[0], D[0], A[1], B[1], C[1], D[1], H() < 0.5);
     }
   }
-  const plSlama = (c) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, k = clamp(l, c[0] > c[1] ? 0.42 : 0.2, 0.44) / Math.max(l, 1e-3); return [lerp(c[0], l * 1.1, 0.35) * k, lerp(c[1], l * 1.02, 0.35) * k, lerp(c[2], l * 0.68, 0.35) * k]; };   // (krog 17: dry bunchgrass is a dull straw, about as light as the ground it stands on: bright yellow tufts read as fallen leaves)
+  const plSlama = (c) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, k = clamp(l, c[0] > c[1] ? 0.42 : 0.2, 0.44) / Math.max(l, 1e-3); const q = [lerp(c[0], l * 1.1, 0.35) * k, lerp(c[1], l * 1.02, 0.35) * k, lerp(c[2], l * 0.68, 0.35) * k], tr = c[1] > c[0] * 1.05 && c[1] > c[2] || c[1] > c[2] * 2 && c[0] < c[1] * 1.6; if (tr) q[2] = Math.min(q[2], q[1] * 0.485); else { q[0] = Math.max(q[0], q[1] * 0.96); q[2] = Math.max(q[2], q[1] * 0.515); } return q; };   // (tr: tools/pikes-hribi.mjs tells grass from things by its colour; each tuft stays what it was, so def.hills holds)
+   // (krog 17: dry bunchgrass is a dull straw, about as light as the ground it stands on: bright yellow tufts read as fallen leaves)
   function plRogl(b, cl, x, y, z, rh, rv, sz, col, n, H, sn, m, sir) {   // (krog 17) an uneven crown of m boughs' clumps, each its own size, height and shade, with gaps between them, instead of one smooth ball; as many cards as plBall's n
     const a0 = H() * TAU; let left = n;
     for (let k = 0; k < m; k++) {
@@ -769,7 +770,7 @@
   }
   function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {   // cards standing in a tuft (grass, a shrub), leaning out so that they show from above too
     const a0 = H() * TAU, tr = cl === 5; if (tr) col = plSlama(col);
-    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), l = lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (tr ? 1.4 : 1) * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, (tr ? 0.95 : 0.7) * e), ct = plK(col, (tr ? 1.35 : 1.5) * e), o = w * 0.16;
+    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), l = lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, (tr ? 0.95 : 0.7) * e), ct = plK(col, (tr ? 1.35 : 1.5) * e), o = w * 0.16;
       plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
