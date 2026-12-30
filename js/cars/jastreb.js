@@ -85,9 +85,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       soncni_pas: { x: [-0.115, -0.03] }, zamasek: { x: -1.75, y: 0.6, z: 0.81, r: 0.04 },
       celjusti: { r: [0.1, 0.18], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js) the long six's bay: the filter against the block's left side, the turbo against its
-      // right with the intercooler ahead of the radiator, the battery on the floor behind it, the control box on the block's top; the
+      // right with the intercooler ahead of the radiator, the battery on the bay's floor behind it, the control box on the block's top; the
       // struts and bars at the wheels
-      filter_zraka: { x: 1.0, y: 0.5, z: -0.35 }, akumulator: { x: 0.62, y: 0.2, z: 0.4 }, turbo: { x: 1.1, y: 0.45, z: 0.36, ic: [2.01, 0.44, 0] }, cip: { x: 0.56, y: 0.597, z: 0.19 },
+      filter_zraka: { x: 1.0, y: 0.5, z: -0.35 }, akumulator: { x: 0.76, y: 0.286, z: 0.42 }, turbo: { x: 1.1, y: 0.45, z: 0.36, ic: [2.01, 0.44, 0] }, cip: { x: 0.56, y: 0.597, z: 0.19 },
       vzmeti: { in: 0.13, top: 0.7 }, amortizerji: { in: 0.13, top: 0.7 }, stabilizatorji: { in: 0.13, floor: 0.21 }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): one loft through the sections below, cut by the regions into the bonnet's top (with
@@ -319,7 +319,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.deli('filter_zraka', () => K.box(0.85, 0.5, -0.36, 0.64, 0.06, 0.13, 0, [0.13, 0.13, 0.14], [0.22, 0.22, 0.24], true, o));   // the long air box on the intake side
           K.box(1.96, 0.3, 0, 0.06, 0.28, 0.62, 0, [0.12, 0.12, 0.13], null, true, o);                                    // the radiator behind the mouth
           for (const sd of [-1, 1]) K.rect(1.33, 0.45, sd * 0.52, 0.74, 0.5, D, { dir: sd < 0 ? 'z' : '-z', inner: true, part: 'body' });   // the inner wings (no tyre in the bay)
-          K.deli('akumulator', () => K.box(0.62, 0.2, 0.4, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // the battery low beside the block
+          K.deli('akumulator', () => K.box(0.76, 0.286, 0.42, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));   // the battery on the bay's floor beside the block
           for (const id of ['turbo', 'cip']) K.deli(id, () => {});                                                        // (the garage's snail on the exhaust side, its box on the block: none stock)
           if (hi) {   // the six's own parts: the log under the head's ports and the three carburettors on it; two manifolds of three, a down pipe from each
             K.cyl([0.5, 0.455, -0.285], [1.2, 0.455, -0.285], 0.042, AL, ob(3, { capA: null, capB: null }));
