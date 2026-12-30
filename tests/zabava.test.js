@@ -317,6 +317,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
     kv(lov.kOf(1)) === K0 && kv(lov.kOf(0)) === '120 18 4 13 400 180' && kv(lov.kOf(2)) === '170 13 6 8 400 180' && kv(lov.kOf(3)) === '190 12 7.5 7 400 180' &&
     kv(lov.kOf(undefined)) === K0 && kv(lov.kOf(9)) === kv(lov.kOf(3)) && kv(lov.kOf(-1)) === kv(lov.kOf(0)) && K0 === '150 15 5 10 400 180',
     [0, 1, 2, 3].map(d => kv(lov.kOf(d))).join(' / '));
+  { const h = mkD(2), u = mkD(3); check('Super hard: stricter rules, the fugitive itself drives as at Hard', u.diff === h.diff && !u.fast && !h.fast, u.diff.join(' ')); }
   r = mkD(0); P = r.player; lov.begin(r); o = lov.st.o;
   check('Easy: the fugitive 120 m up the road', Math.abs(o.dist - P.dist - 120) < 1, (o.dist - P.dist).toFixed(1));
   r = mkD(3); P = r.player; lov.begin(r); o = lov.st.o;

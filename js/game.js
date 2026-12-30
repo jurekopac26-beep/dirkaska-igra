@@ -1237,8 +1237,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function recStart() { recd = { cars: race.cars.slice(), n: race.cars.length, w: race.cars.some(c => c.tl && c.tl.next) ? REC_TL2 : race.cars.some(c => c.tl) ? REC_TL : REC_W, frames: [], next: 0, prev: -1, ev: [], pos: null, last: new Map(), bytes: 0, out: null, flags: [], pit: [], trk: track, tez: tezOf() }; }   // (flags: the race's own, Orodje za napake: { t } each, js/napake.js; pit: the player's pit stops, recPit; trk: its track; tez: how hard it was raced)
   // how hard this race is raced, kept with its recording (the setting can be changed while it runs): izbrana: the difficulty picked in the game; dirka, ai: the
   // one the race was given (opts.difficulty; opts.aiLevel, a circuit cup's own, none otherwise); vrsta: the rivals' row the core made of them (race.diff, DIFF in
-  // js/core.js); teza: Teža vozil; linija: 1 = Tekmeci po moji liniji
-  const tezOf = () => { const O = race.opts || {}; return { izbrana: S.difficulty, dirka: O.difficulty, ai: O.aiLevel, vrsta: race.diff, teza: O.teza || 0, linija: O.voznja ? 1 : 0 }; };
+  // js/core.js); teza: Teža vozil; linija: 1 = the rivals drive the player's line (Tekmeci po moji liniji, race.voznja: not at super težka, in the rain ...)
+  const tezOf = () => { const O = race.opts || {}; return { izbrana: S.difficulty, dirka: O.difficulty, ai: O.aiLevel, vrsta: race.diff, teza: O.teza || 0, linija: race.voznja ? 1 : 0 }; };
   // Razbijanje · nov način: a car rolling over (c.rl) in the bits, from 8 up: how far through its roll (0..1023), its turns, its way round
   const rlBits = (r) => 8 * (1 + (Math.round(Core.clamp(r.t / r.T, 0, 1) * 1023) | (r.turns > 1 ? 1024 : 0) | (r.dir > 0 ? 2048 : 0)));
   // Padec čez rob: a car falling as a body (Core fallBody, c.fall.b) is recorded as it turns, in the same seven numbers: x, y, z the car's own

@@ -89,6 +89,8 @@ Z.init({ S: S0, repro: () => true, phase: () => ph, paused: () => false, showMsg
   S0.zbDrag = 1;
   check('Rival: Truck — TITAN; driving TITAN, the rival is KAMEN', drag.opts(ctx).duelModel.id === 'titan' && drag.opts(Object.assign({}, ctx, { pm: model('titan') })).duelModel.id === 'kamen');
   S0.zbDrag = 0;
+  const R = [2, 3].map(d => new C.Race(T, Object.assign({ phys: 'cs', seed: 4, playerModel: model('kaze'), assist: 2, difficulty: d }, drag.opts(ctx))));
+  check('Super hard is the mode\'s own level (the rival\'s reaction and shifts): the race itself as at Hard, no super hard rivals\' line', o.aiMax === 2 && R[0].diff === R[1].diff && !R[0].fast && !R[1].fast, R[1].diff.join(' '));
 }
 function mk(pm, truck, diff) {
   S0.zbDrag = truck ? 1 : 0; S0.difficulty = diff == null ? 1 : diff;

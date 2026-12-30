@@ -4,7 +4,8 @@
 // or Shift, the pad's RB or B, the PRESTAVA button on the screen; the panel's shift light (yellow: soon, green: now, red: the limiter) and
 // a word for each shift. The rival: the same car or a truck (Race options: Rival, zbDrag); the slower of the two a head start in metres,
 // so that both perfect runs cross the line together (headStart: each car alone over the strip, the automatic gearbox's run as a perfect
-// one); the rival's reaction and shifts by the difficulty, its own lane held (c.ctl) up to the line.
+// one); the rival's reaction and shifts by the difficulty (K.AI, four levels of its own: a race's super težka is not for it, aiMax), its own
+// lane held (c.ctl) up to the line.
 (function () {
   'use strict';
   const Z = typeof Zabava !== 'undefined' ? Zabava : require('../zabava.js');
@@ -62,7 +63,7 @@
     opts(ctx) {
       if (!this.mine(ctx)) return null;
       const C = CC(), S = Z.G && Z.G.S, pm = ctx.pm || C.MODELS[(S && S.car) || 0] || C.MODELS[0];
-      return { numAI: 1, numSet: true, playerGrid: 1, laps: 1, duelModel: this.rivalOf(pm, !!(S && +S.zbDrag === 1)), launch: true, flying: 0, traffic: false, police: false,
+      return { numAI: 1, numSet: true, playerGrid: 1, laps: 1, aiMax: 2, duelModel: this.rivalOf(pm, !!(S && +S.zbDrag === 1)), launch: true, flying: 0, traffic: false, police: false,
         fuel: false, strat: false, flags: false, chars: false, slip: false, faults: false, radio: false, tyres: false, rival: undefined, wheelRule: undefined };
     },
     made(race, ctx) { if (this.mine(ctx)) race.zbMode = 'drag'; },

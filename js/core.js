@@ -6278,7 +6278,7 @@ const Core = (function () {
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
       const u = c.uT[ia], cap = 1 + ((c.skCap || 1.14) - 1) * sstep(11, 24, vpA), rb = c.rubber > 1 ? 1 + (c.rubber - 1) * sstep(11, 24, vpA) : c.rubber;   // (the catch-up: none in the slowest hairpins)
-      if (u === u) vT = Math.min(u * rb, race.diff === DIFF[3] ? Math.max(u, vpA * cap) : Infinity, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace; the catch-up on super hard as without it: not past its cap, the player's pace may be there already; the others as before)
+      if (u === u) vT = Math.min(u * rb, vpA * (offLine ? 1 + (cap - 1) * 0.3 : VZ_CAP));   // (NaN: no measurement there, its own pace)
     }
     if (race.flyOn && c === race.player && c.flyA !== undefined) vT *= FLY_PL;   // (the flying start: the player's autopilot a little under its pace, a margin; not its following of the car ahead)
     if (c.upgGrip) vT *= Math.pow(c.upgGrip * (1 + c.aeroK * vT * vT), 0.25);   // upgraded tyres / aero: carry more speed through the corners (half the grip gain: safe for every car)
@@ -8603,14 +8603,12 @@ const Core = (function () {
   // later: brk x the profile's braking (12.5 m/s2 to 16; the cars' own brakes 16 to 20 with the wings' load). up: up a hill hardly any of
   // it, for there is little braking there: the share of that line (supShare) is all of it on circuits and on roads that climb up[0] or less
   // on average from the start to the finish (flat, down a hill), falling to up[2] of it at a climb of up[1] and more. err: the drivers'
-  // mistakes under pressure (opts.chars) x the others'; re: their reactions at the start, s (LAUNCH.ai: the others'); lam: the player's
-  // driving (Race._voznja) up to it (1: the player's quicker laps; on their own profile of the track past it toward their best lap,
-  // tools/voznja.mjs keeps no best lap: qh carried on); slog: the cap of the player's style there; DIFF_PICO: the pico's cap by difficulty.
+  // mistakes under pressure (opts.chars) x the others'; re: their reactions at the start, s (LAUNCH.ai: the others'). The player's driving
+  // (opts.voznja, Race._voznja) is not for them: this line is as quick or quicker. DIFF_PICO: the pico's cap by difficulty.
   // vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer
   // mistakes under pressure and braking later still: brk + up to vod.brk (to 18 m/s2 at the quickest)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, slog: 1.09, brk: 1.3, up: [0.015, 0.05, 0.15], vod: { n: 3, err: 0.3, brk: 0.15 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], brk: 1.3, up: [0.015, 0.05, 0.15], vod: { n: 3, err: 0.3, brk: 0.15 } }, DIFF_PICO = [1, 1, 1, 1.03];
   const supShare = (T) => T.open ? 1 - (1 - DIFF_SUP.up[2]) * sstep(DIFF_SUP.up[0], DIFF_SUP.up[1], (T.hy[T.N - 1] - T.hy[0]) / T.len) : 1;
-  const LAM = [0.78, 1.02, 1.12];   // (Race._voznja: the skills its pace by difficulty is laid against, lam -1, 0 and 1: easy's slowest, hard's slowest and quickest when it was measured, 4. 11. 2026)
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
   // in the first metres: for win + winK x sev s after the press their grip is down by up to depth x sev (sev 0 at r0 or quicker, 1 at
@@ -9320,9 +9318,9 @@ const Core = (function () {
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
       this._voznja();
-      if (this.diff === DIFF[3]) {   // (super težka: every rival not on the player's line (_voznja) along the least-bending one (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
+      if (this.diff === DIFF[3]) {   // (super težka: every rival along the least-bending line (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
         const U = this.fast || (this.fast = track.fastLine(supShare(track))), own = new Map();
-        for (const c of this.cars) if (!c.net && !c.isPlayer && !c.uRl) {
+        for (const c of this.cars) if (!c.net && !c.isPlayer) {
           const M = this.field ? c.m : null, kb = DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0), id = (M ? M.id : '') + kb; let v = own.get(id);
           if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
           c.vprof = v; c.uRl = U.rl;
@@ -9338,7 +9336,8 @@ const Core = (function () {
     // for every sample, laid up the road by as far as aiDrive reads ahead at that speed (v·0.22 + 3 m, sA), so the car is at it where the
     // player was; VZ_PL over it where the player is on the throttle (pl: there its engine decides), NaN where the profile has no
     // measurement (its own pace). By difficulty (the car's skill, lamOf): on easy as the player's slower laps, on medium between them and
-    // their average, on hard from the average toward their quicker laps (ql, qh), on super hard from these on toward their best; over the verge only
+    // their average, on hard from the average toward their quicker laps (ql, qh); not on super hard, whose rivals have a line and a pace of
+    // their own (_prof, DIFF_SUP), as quick as the player's on the two tracks with a profile, 4 to 8 % quicker than the style; over the verge only
     // where the player went (tr, dt; not a semi-trailer). A real track (not def.test, not def.pending) without a profile, or a car not of
     // its class: the player's style (Korak 3; opts.voznja's VOZNJA_SLOG, razredi: a profile of it for this track, voznjaIzSloga), the same,
     // its target blended with the car's own (wv: 0 its own, as aiDrive's, read where aiDrive reads its profile), never over the verge; not
@@ -9347,7 +9346,7 @@ const Core = (function () {
     // Again after every change of the profiles (the weather): a profile of the weather the road has now (the style: the dry), or none (the
     // race's own AI)
     _voznja() {
-      const T = this.track, all = this.opts.voznja ? [].concat(this.opts.voznja) : [];
+      const T = this.track, all = this.opts.voznja && this.diff !== DIFF[3] ? [].concat(this.opts.voznja) : [];
       for (const c of this.cars) c.uRl = c.uT = c.uLim = null;
       this.voznja = null;
       if (!all.length) return;
@@ -9358,14 +9357,12 @@ const Core = (function () {
       if (S) { const z = this._vzS; VS = z && z.vp === this.vprof && z.S === S ? z.P : voznjaIzSloga(T, this.vprof, S); this._vzS = { vp: this.vprof, S, P: VS }; }
       this.voznja = V || VS;
       if (!V && !VS) return;
-      const N = T.N, ds = T.ds, L = T.len, mid = (DIFF[1][0] + DIFF[1][1]) / 2, D = this.diff || DIFF[1], sup = D === DIFF[3];
-      // the pace by difficulty: lam -1 (the easiest car on easy) .. 0 (the slowest on hard, as it was: LAM) .. 1 (the quickest on hard): toward the
+      const N = T.N, ds = T.ds, L = T.len, mid = (DIFF[1][0] + DIFF[1][1]) / 2, h0 = DIFF[2][0];
+      // the pace by difficulty: lam -1 (the easiest car on easy) .. 0 (the slowest on hard) .. 1 (the quickest on hard): toward the
       // player's slower laps (ql) or quicker ones (qh), their share of the pace against the average's there; easy as the slower laps,
       // medium between them and the average, hard from the average on (the average's line at a quicker lap's pace: as far as the car
-      // can, see below; on Tianmen about the average, the player's quicker laps are sideways through the hairpins); super hard as the
-      // quicker laps (lam 1), on the player's own profile of the track (own) from them on toward the best lap (its quickest car, DIFF_SUP.lam;
-      // not by the style: its corners, measured elsewhere, can be quicker already than this track's let a car go, Crystal Palace). Without ql, qh: skill / mid
-      const lamOf = (sk, own) => sup ? 1 + (own ? DIFF_SUP.lam - 1 : 0) * clamp((sk - D[0]) / Math.max(1e-6, D[1] - D[0]), 0, 1) : clamp(sk >= LAM[1] ? (sk - LAM[1]) / (LAM[2] - LAM[1]) : (sk - LAM[1]) / (LAM[1] - LAM[0]), -1, 1);
+      // can, see below; on Tianmen about the average, the player's quicker laps are sideways through the hairpins). Without ql, qh: skill / mid
+      const lamOf = (sk) => clamp(sk >= h0 ? (sk - h0) / Math.max(1e-6, DIFF[2][1] - h0) : (sk - h0) / Math.max(1e-6, h0 - DIFF[0][0]), -1, 1);
       const sp0 = new Float32Array(N);   // (every sample's metres from the start line)
       for (let i = 0; i < N; i++) sp0[i] = T.open ? i * ds - T.startS : (((i * ds - T.startS) % L) + L) % L;
       const seed = this.opts.seed || 7, draw = (c, j) => { const x = Math.sin(seed * 12.9898 + (c.id || 0) * 78.233 + j * 37.719) * 43758.5453; return x - Math.floor(x); };
@@ -9412,7 +9409,7 @@ const Core = (function () {
       for (const c of this.cars) {
         if (c.isPlayer || c.net || c.sc || c.pol) continue;
         const R = RV && (!RV.cls || RV.cls.has(c.m.id)) ? RV : c.tl ? null : RS; if (!R) continue;   // (a semi-trailer: its own driving, not the style)
-        const P = R.P, wv = R.wv, vp = c.vprof || this.vprof, uT = new Float32Array(N), w = new Float32Array(N), kc = (c.skill || 1) / mid, cap = c.skCap || 1.14, lam = lamOf(c.skill || mid, R === RV);
+        const P = R.P, wv = R.wv, vp = c.vprof || this.vprof, uT = new Float32Array(N), w = new Float32Array(N), kc = (c.skill || 1) / mid, cap = c.skCap || 1.14, lam = lamOf(c.skill || mid);
         let aB = aBs.get(vp); if (aB === undefined) { aB = 0; for (let i = 0; i + 1 < N; i++) { const d = (vp[i] * vp[i] - vp[i + 1] * vp[i + 1]) / (2 * ds); if (d > aB) aB = d; } aBs.set(vp, aB); }   // (its profile's braking: its steepest; once for each car model's profile)
         const goes = R.G.map((g, j) => !c.tl && draw(c, j) < g.p), uLim = goes.some(Boolean) ? new Float32Array(N) : null;
         if (!uLim && !R.rl) { R.rl = new Float32Array(N); for (let i = 0; i < N; i++) R.rl[i] = T.rl[i] + R.dd[i]; }
@@ -9433,7 +9430,7 @@ const Core = (function () {
           const q = R.vq[i], vc = vp[i];
           if (!(q > 0)) { w[i] = NaN; continue; }
           const f = R.QQ ? (lam >= 0 ? (R.k0 + (1 - R.k0) * lam) * (1 + lam * clamp(R.qh[i] - 1, -0.1, 0.3)) : R.k0 * Math.max(0.75, 1 + lam * R.ks * clamp(1 - R.ql[i], -0.1, 0.3))) : kc;   // (a slower lap's mistake: not more than a quarter off the pace)
-          let e = q * f; if (f > 1) e = Math.min(e, Math.max(q, 1 + ((R === RS ? Math.min(cap, DIFF_SUP.slog) : cap) - 1) * sv[i]));   // (the style: up to DIFF_SUP.slog, its line is not the one the cap was measured on; super hard's slid wide on Crystal Palace)
+          let e = q * f; if (f > 1) e = Math.min(e, Math.max(q, 1 + (cap - 1) * sv[i]));
           if (wv) { const o = so(i); if (e < o) e += (o - e) * (1 - wv[i]); }
           w[i] = Math.min(e, VZ_CAP) * vc;
         }

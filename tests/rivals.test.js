@@ -4,6 +4,8 @@
 // behind covers the inside before a braking zone, a careful one never; the pressure of a car close behind makes a driver get a braking
 // zone wrong now and then (the nervous ones more), only under pressure; a duel with the player (within 25 m for 15 s) and its end; all
 // to the line, the race as quick as without the characters. Off (the default): none of it (the golden references hold the rest).
+// Super težka: its rivals' own line (Track.fastLine) bends less than the racing line within the same limits; much quicker than težka on a
+// circuit, a little up a hill, the cars whole.
 //   node tests/rivals.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -69,7 +71,7 @@ function run(r, sec) {
   check('the race as quick as without the characters (the winner within 2 %)', Math.abs(w(R[0].r) / w(r0) - 1) < 0.02, `${f2(w(R[0].r))} s vs ${f2(w(r0))} s`);
 }
 
-// 3. super težka in a field of drift coupés (ŠAKAL D, Core DIFF_SUP.av): no slower than on težka and no more off the road, on a circuit (Spa, 1 lap)
+// 3. super težka in a field of drift coupés (ŠAKAL D, the liveliest tail of all): no slower than on težka and no more off the road, on a circuit (Spa, 1 lap)
 {
   const T = track('spa'), M = C.MODELS.find(m => m.id === 'sakal'), S = [51, 52, 53, 54], res = {};
   for (const d of [2, 3]) {
@@ -85,6 +87,37 @@ function run(r, sec) {
   }
   const h = res[2], u = res[3], tx = (o) => `${f2(o.win)} s, off the road ${f2(o.off)} s, ${o.fin} in`;
   check('super težka, a field of drift coupés: the winner quicker than on težka, no more off the road, as many to the line', u.win < h.win && u.off <= h.off + 20 && u.fin >= h.fin - 1, `težka ${tx(h)}; super težka ${tx(u)}`);
+}
+
+// 4. super težka's line and its pace (docs/ai-po-tvoji-liniji.md, »Super težka«): a circuit (Silkeborg) and a climb (Medeu), one lap, 8 cars
+{
+  // the bending of a line along the track: the sum of its curvature squared and its tightest bend (1/m), over 8 samples
+  const bend = (T, rl) => {
+    const x = (j) => T.px[j] + T.nx[j] * rl[j], z = (j) => T.pz[j] + T.nz[j] * rl[j]; let sum = 0, max = 0;
+    for (let i = 8; i < T.N - 8; i++) {
+      const a = i - 4, b = i + 4, u = x(i) - x(a), v = z(i) - z(a), p = x(b) - x(a), q = z(b) - z(a), k = 2 * (u * q - v * p) / Math.max(1e-6, Math.hypot(u, v) * Math.hypot(x(b) - x(i), z(b) - z(i)) * Math.hypot(p, q));
+      sum += k * k; max = Math.max(max, Math.abs(k));
+    }
+    return { sum, max };
+  };
+  const field = (T, d, phys) => {   // (the rivals alone: their times to the line, the quickest first, and the worst damage)
+    const r = mk(T, { numAI: 7, playerGrid: 8, laps: 1, difficulty: d, damage: 2, chars: true, noPlayer: true, phys }), A = r.cars.filter(c => !c.isPlayer), at = new Map();
+    for (let t = 0; t < 300 && at.size < A.length; t += DT) { r.step(DT); for (const c of A) if (!at.has(c) && (c.finished || T.open && c.q.s >= T.finishS - 1)) at.set(c, c.finishTime || r.time); }
+    return { r, A, t: [...at.values()].sort((a, b) => a - b), dmg: Math.max(...A.map(c => c.damage || 0)) };
+  };
+  for (const id of ['silkeborg', 'medeu']) {
+    const T = track(id), rl = Float32Array.from(T.rl), rk = Float32Array.from(T.rk), F = T.fastLine(1), a = bend(T, T.rl), b = bend(T, F.rl);
+    let out = 0; for (let i = 0; i < T.N; i++) out = Math.max(out, Math.abs(F.rl[i]) - (T.wAt(i) - 1.7));
+    check(`${id}: super težka's line bends less than the racing line (which stays as it was), within the same limits`,
+      b.sum < a.sum * 0.75 && b.max < a.max && out < 1e-4 && T.fastLine(1) === F && rl.every((v, i) => v === T.rl[i]) && rk.every((v, i) => v === T.rk[i]),
+      `bending ${a.sum.toFixed(3)} -> ${b.sum.toFixed(3)}, the tightest ${a.max.toFixed(3)} -> ${b.max.toFixed(3)} 1/m, over the limit ${out.toFixed(3)} m`);
+    for (const phys of ['cs', 'nova']) {
+      const h = field(T, 2, phys), u = field(T, 3, phys), g = [0, 2].map(k => 100 * (1 - u.t[k] / h.t[k])), up = id === 'medeu';
+      check(`${id} (${phys}): super težka's rivals ${up ? 'up a hill only a little' : 'much'} quicker than težka's (the winner, the third), all to the line, the cars whole`,
+        u.t.length === 7 && h.t.length === 7 && g.every(x => up ? x > 0.3 && x < 4 : x > 5) && u.dmg < 0.2 && u.A.every(c => c.uRl === u.r.fast.rl) && !h.r.fast && h.A.every(c => !c.uRl),
+        `${f2(h.t[0])} -> ${f2(u.t[0])} s (${f2(g[0])} %), the third ${f2(h.t[2])} -> ${f2(u.t[2])} s (${f2(g[1])} %), damage ${h.dmg.toFixed(3)} -> ${u.dmg.toFixed(3)}`);
+    }
+  }
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);
