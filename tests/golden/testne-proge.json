@@ -245,7 +245,7 @@
   "tests/browser/rio.test.mjs": "db97bd6936c23ca3",
   "tests/rio.test.js": "5947f05f9b74a65f",
   "tests/sogeri.test.js": "59018b74e85bca87",
-  "tests/vrsic.test.js": "d6fed50c3ea8b498",
+  "tests/vrsic.test.js": "9ed891c9c406a133",
   "tools/sogeri/chm.png": "031510f4b4861f50",
   "tools/sogeri/config.json": "3b3a5bdb655d778c",
   "tools/sogeri/dem.png": "271aad7f0e015758",
@@ -579,11 +579,6 @@
    "datum": "2026-12-28",
    "proga": "monaco",
    "razlog": "uporabnik 28. 12. 2026: »Monaco gre v igro«"
-  },
-  {
-   "datum": "2026-12-30",
-   "proga": "vrsic",
-   "razlog": "klik A (»Da, popravi preizkus za Vršič«) na vprašanje o preizkusu za Vršič na strani Odločitve, 30. 12. 2026"
   },
   {
    "datum": "2026-12-30",
