@@ -737,6 +737,7 @@ window.DR = (function () {
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
         if (what === 'house') {
           if (!o.houses) continue;
+          if (o.skip && o.skip.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) continue;   // (no houses in these circles [x, z, r]: a landmark's own ground)
           const yaw = (Math.floor(hash(ti, tj, 9) * 4) * 90 + (hash(i, j, 5) - 0.5) * 16) * Math.PI / 180, L = 9 + 6 * hash(i, j, 6), Wd = 7 + 3 * hash(i, j, 7), Hh = 5.5 + 2.5 * hash(i, j, 8);
           mk.compose(pv.set(x, y - 0.4, z), qy.setFromAxisAngle(up, yaw), sv.set(L, Hh, Wd));
           add('wall', mk, WALL[Math.floor(hash(i, j, 10) * WALL.length)]); add('roof', mk, ROOF[Math.floor(hash(i, j, 11) * ROOF.length)]); out.houses++;
