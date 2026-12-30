@@ -275,7 +275,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Snow: the season winter and the rain (snow in the race), Snow the one lit, the picture under snow (not rain)', s.w === 'rain' && s.season === 'winter' && s.snowy && !s.rainy && s.on === 'weather:snow', JSON.stringify(s));
     await click(page, 'weather:storm'); s = await wxNow();
     T.check('Storm after Snow: the season as it was before (summer), the storm, wet again', s.w === 'storm' && s.season === 'summer' && s.rainy && !s.snowy && s.on === 'weather:storm', JSON.stringify(s));
-    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; no track has the flag yet: set here at run time): no Snow among
+    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; set here at run time on the track shown): no Snow among
     // the weathers, no Winter among the seasons; the place kept for the country's extreme weather (def.extreme) shown but not to be chosen
     const nwSet = (o) => page.evaluate((o) => { const d = Core.TRACKS.find(x => x.id === 'nring'); d.noWinter = o.nw; d.extreme = o.ex; }, o);
     const nwWx = () => ev(page, 'return [...root.querySelectorAll("#track-stage .wxv > button:not(.wxmore)")].map(b => b.className.replace("w-", "") + (b.getAttribute("aria-pressed") === "true" ? "*" : "") + (b.disabled ? "!" : ""));');
@@ -511,6 +511,23 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await startTrack(page, 'jezero'); const s3 = await sea();
     T.check('and the track without winter again: the summer again', s3.s === 'summer' && !s3.w, JSON.stringify(s3));
     T.check('a track without winter: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  // the same on a track with the flag of its own (Sepang), the season saved as winter: seen from the menu it has no winter key (the old winter
+  // time hidden), its race is in summer, also after Zima on the old settings page during it, and the next track has its winter
+  {
+    const wk = JSON.stringify({ tracks: { 'sepang-tt-winter@cs': { bestTime: 150.5, bestLap: 150.5 }, 'sepang-tt@cs': { bestTime: 140.5, bestLap: 140.5 } } });
+    const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter', track: 'toskana', mode: 'tt' }, { width: 412, height: 915 }, { init: `if (!localStorage.getItem('tdgp-records')) localStorage.setItem('tdgp-records', ${JSON.stringify(wk)});` });
+    const sea = () => page.evaluate(() => ({ s: __game.S.season, own: __game.S.seaOwn, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), key: __game.lp.key('sepang'), rb: __game.lp.key('bathurst') }));
+    const s0 = await sea();
+    T.check('Sepang seen from the menu in winter: its key not a winter one, another track\'s is', s0.s === 'winter' && !/winter/.test(s0.key) && /winter/.test(s0.rb), JSON.stringify(s0));
+    await startTrack(page, 'sepang'); const s1 = await sea();
+    T.check('Sepang started, the saved season winter: the summer, the winter kept for the other tracks', s1.s === 'summer' && !s1.w && s1.own === 'winter' && !/winter/.test(s1.key), JSON.stringify(s1));
+    await page.evaluate(() => document.querySelector('[data-set="season"] [data-v="winter"]').click()); const s2 = await sea();
+    T.check('Zima on the old settings page during it: still the summer', s2.s === 'summer' && s2.own === 'winter', JSON.stringify(s2));
+    await startTrack(page, 'toskana'); const s3 = await sea();
+    T.check('Toskana after it: the winter back, a winter race', s3.s === 'winter' && s3.w, JSON.stringify(s3));
+    T.check('Sepang without winter: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 });
