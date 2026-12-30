@@ -15,6 +15,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.13, coast: -0.077, thr: -0.015, liftP: 0, pwr: 0.03, out: 0.9, turn: 1.05, w: 1 },   // (the AWD layer, as GAMS)
     stats: { power: 3, grip: 4, weight: 7, drift: 3 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.21, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.86, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.48, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.48, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i4', hz: 0.92, turbo: 0, loud: 0.85 },
     partNames: { grille: 'front grille', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
       wiperFront: 'windscreen wiper', aerial: 'aerial' },

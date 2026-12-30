@@ -19,6 +19,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.13, coast: -0.077, thr: -0.015, liftP: 0, pwr: 0.035, out: 0.95, turn: 1.05, w: 1 },   // (the AWD layer, the LEV R's: steady, straightens quickly)
     stats: { power: 8, grip: 8, weight: 5, drift: 5 },
     price: 55000, pk: 'open', field: ['osa'],
+    // (its six panes (core.js PANE): the windscreen, the tailgate's glass, each long door's window and the side window behind it (a three-door); a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.4, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.9, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -0.8, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 0.8, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.55, lz: -0.8, k: 'QL' }, { id: 'QR', g: 3, lx: -0.55, lz: 0.8, k: 'QR' }],
     snd: { kind: 'i4', hz: 1.1, turbo: 1, loud: 1.05 },
     expect: { t100: [3.0, 3.33], vmax: [232, 245], latG: [2.32, 2.42], d100: [22.5, 24.2] },   // (measured 3.08 / 242 / 2.37 / 23.0; the floor and the cap the small cars')
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

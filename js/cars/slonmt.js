@@ -15,6 +15,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
     price: 220000, pk: 'open', field: ['slonmt'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
     expect: { t100: [4.3, 4.8], vmax: [164, 176], latG: [1.88, 1.98], d100: [29, 32] },   // (measured 4.53 / 170 / 1.93 / 30.5)
+    // (its four panes (the windscreen, the fastback's rear window, the two door windows); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.27, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.43, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.05, lz: -0.65, k: 'DL' }, { id: 'DR', g: 3, lx: -0.05, lz: 0.65, k: 'DR' }],
     snd: { kind: 'v8s', hz: 0.92, loud: 1.5 },
     partNames: { tailgate: 'boot lid', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.0, y0: 1.2,

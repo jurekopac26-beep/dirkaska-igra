@@ -7,6 +7,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   VEHICLE_DEFS.push({
     id: 'bizon', name: 'BIZON 70', cat: 'dirkalni', ord: 6, drive: 'MR',
     desc: 'Odprt dirkalnik iz leta 1970 z velikim motorjem in visokim krilom na nosilcih.',
+    sipe: [{ id: 'W', g: 0, lx: 0.13, lz: 0, k: 'W' }, { id: 'QL', g: 2, lx: 0.05, lz: -0.5, k: 'QL' }, { id: 'QR', g: 3, lx: 0.05, lz: 0.5, k: 'QR' }],   // (odprt dirkalnik: en ovit vetrobran v treh delih, srednji in oba bočna zavihka; zadnje in strešne šipe nima)
     phys: { mass: 750, a: 1.15, b: 1.25, kI: 1.15, kw: 550, redline: 7500, idle: 1000, gears: [3.3, 2.1, 1.48, 1.12, 0.9], final: 3.24, rw: 0.34, cDrag: 0.55, len: 4.2, wid: 2.05, steerMax: 0.56,
       tracK: 1.3, brakeK: 1.15, spinK: 0.12, aero: 0.0001, loose: 0.66 },
     arc: { amax: 1.9, kv: 2.6, rmin: 4.8 },
