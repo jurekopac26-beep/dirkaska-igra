@@ -193,6 +193,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // (a car whose nose straddles the wall's tip in a hairpin: with a thin rail, def.unfenced's third number, its middle slid over the line and it was let out behind the wall)
   const tip = []; for (let m = 200; m < 2560; m += 10) for (const sd of [-1, 1]) tip.push(go(m, sd, 1.55, 25)); const over = tip.filter(x => x.past >= 1);
   check('no car gets through the concrete wall in the hairpins, square into it', !over.length, over.length ? over.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', ') : `${tip.length} runs, at most ${Math.max(...tip.map(x => x.past)).toFixed(1)} m past the line`);
+  // (the line of a house used to open 1 in 2 from its front corner: up to 27 m past the house a car hit a wall that is not there)
+  const bld = C.TRACKS.find(d => d.id === 'rastro').bld, gap = (x, z) => Math.min(...bld.map(([bx, bz, w, l, a]) => { const c = Math.cos(a), s = Math.sin(a), dx = x - bx, dz = z - bz; return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - w / 2), Math.max(0, Math.abs(dz * c - dx * s) - l / 2)); }));
+  let hits = 0; const air = []; for (let m = 3130; m < 3230; m += 2) for (const [a, v] of [[0.35, 28], [0.7, 45], [1.1, 45], [1.55, 25]]) {
+    const { r, P } = race(m, 1.5 - T.w, -a, v); for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; P.hitWall = 0; r.step(DT); if (P.offN || !(P.hitWall > 0.3)) continue; const g = gap(P.x, P.z); hits++; if (g > 4.6) air.push(`${m} ${g.toFixed(1)} m`); break; } }
+  Math.random = orig; check('the houses at 3175-3203 m hold a car, the empty ground beside them does not', hits > 10 && !air.length, `${hits} hits${air.length ? `, ${air.length} in thin air (${air.slice(0, 5).join(', ')})` : ''}`);
   const all = []; for (let m = 0; m < 4200; m += 25) for (const sd of [-1, 1]) all.push(go(m, sd, 0.6, 28));
   check('no car goes over an edge anywhere along the road (that is Killarney\'s alone)', all.concat(free, held).every(x => !x.fell), `${all.length} runs`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/rastro-ovire.mjs'), '--check'], { encoding: 'utf8' });

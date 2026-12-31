@@ -5,7 +5,7 @@
 //     barrier=wall, ways 993360229 and 696149400) and the steel guard rails (kind 0);
 //     also where they stand more than 10 m from the road's edge (inside the hairpins): a fast car gets there before it is put back;
 //   - the walls of the houses (def.bld, clear of the barrier's line by 1.5 m), to 24 m from the road's edge (a car at 45 m/s is up to ~14 m past the 10 m before it is put back).
-// The line opens outwards at the ends (a wall or a rail 1 in 1 for 3 m, a house 1 in 2), so that a car behind it slides along and does not jump.
+// The line opens outwards at the ends (a wall or a rail 1 in 1 for 3 m, a house 3 in 1: its line must end where the house does, or a car hits thin air beside it), so that a car behind it slides along and does not jump.
 //   node tools/rastro-ovire.mjs            writes the line rock: [...] in js/tracks/rastro.js
 //   node tools/rastro-ovire.mjs --check    only compares it (exit 1 if it differs)
 import fs from 'node:fs';
@@ -38,7 +38,7 @@ for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i);
   for (const sd of [-1, 1]) for (let o = bar(sd > 0 ? 1 : 0, j * STEP); o <= T.w + 24.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
 }
-ease(H[0], 0.5); ease(H[1], 0.5);
+ease(H[0], 3); ease(H[1], 3);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
