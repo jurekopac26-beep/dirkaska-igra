@@ -2743,6 +2743,8 @@ Prej je predmet dobil največ 18 m/s, zato ga je avto porival pred seboj 26–98
 
 Ulična oprema (hidrant, koš, nadstrešek) gre skozi avto kot prej; to ostaja odprto (28).
 
+**Zavorna tabla z vogalom v tleh (K1862, 31. 12. 2026, samo Realistična, `ptsR`).** Dotikališči slemena sta bili 0,55 m od njegovih koncev, zato je tabla lahko obležala na boku, nagnjena, z narisanim vogalom do 0,53 m v tleh; na klancu je bila višina tal ena sama, pod njeno sredino. Zdaj se tal dotikajo narisani konci slemena, vsaka točka na višini ceste na svojem mestu (`Track.elevAt(...).grade`). Izmerjeno (vsaka tabla 50–220 km/h, 6 zamikov, 3 koti; Spa 1728 zadetkov, Buriram 864, Bathurst 864): vogal nad 20 cm v tleh Spa 205 → 0, Buriram 75 → 0, Bathurst 120 → 0; najgloblji 0,53 → 0,00 m (Bathurst, strmina, 0,10 m); pokonci na boku ostane 12 → 6 % tabel (stoji ploskoma na robu 1,5 × 1,3 m, kar je mogoče tudi v resnici). Udarec sam je enak (avto izgubi 0,40 km/h, tabla odleti z 29 km/h). Prečni nagib bankine pod posameznim vogalom se ne upošteva. Preizkus: `tests/boards.test.js` (4d).
+
 ### 4. Promet: isti prvi dotik (`Traffic._hitVehR`)
 
 Isto kot v točki 2 za avto proti vozilu v prometu (tudi kombi, avtobus, tovornjak, motor). Vozilo na svojem pasu ostane na njem in gre naprej po svoji poti. Beg pred policijo (`_hitVehP`) ima svoj, namenoma igriv model in je nespremenjen; pri ozkem prekrivanju je izid tam še vedno odvisen od koraka.

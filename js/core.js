@@ -5248,12 +5248,13 @@ const Core = (function () {
       // each 30 deg off the upright, their lower edges BB.y0 over the ground, the ridge on two legs; local +x along the road (the face to the
       // cars at -x), +z across. Light: the car loses ~2.5 % of its speed and takes a small dent (dmg); its legs in the ground, it tips over and
       // slides a few metres (vmax: its speed across the ground when hit) instead of flying off; lying, it rests on a plate (the ridge's
-      // contacts 0.55 m in from its ends: never left standing on an end). home: the world's own mesh draws it (one draw call for all the
+      // contacts 0.55 m in from its ends; Realistična, ptsR: at its drawn ends, propStep puts each point on the ground under it. With those 0.55 m a
+      // board could come to rest on its end, leaning, a drawn corner up to 0.53 m in the ground: K1862, 31. 12. 2026). home: the world's own mesh draws it (one draw call for all the
       // boards; Render moves its part of that mesh from where it stood, Race.setProps: b.home)
       // bboards: the smaller one (BB.w2 x BB.h2, on a narrow verge)
       ...Object.fromEntries([['bboard', BB.w, BB.h, 16, 1.0, 1.35, 10], ['bboards', BB.w2, BB.h2, 10, 0.7, 1.1, 5]].map(([kind, w, h, m, rh, rb, I]) => { const hw = w / 2, e = h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55 * hw;
-        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true,
-          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }]; })),
+        const P = (z) => [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -z], [0, yR, z]];
+        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true, pts: P(rz), ptsR: P(hw) }]; })),
     };
     KK.bsign = KK.msign;   // (Medvode's bus stop sign: the same pole and board, another picture)
     // the roadside equipment of the real open roads (World's roadside): the plastic delineator (heavier than the old post: a little more speed lost,
@@ -5373,7 +5374,7 @@ const Core = (function () {
       if (ib) { b.vx += j * nx * ib; b.vy += j * ny * ib; b.vz += j * nz * ib; if (b.sleep) { b.sleep = false; b.t = 0; b.age = 0; b.hb = null; b.wy += (rand() - 0.5) * 3; } }
     }
   }
-  const propLow = (b) => { let lo = 1e9; for (const p of b.K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; } return b.y + lo; };   // (the height of its lowest point)
+  const propLow = (b) => { let lo = 1e9; for (const p of KR && b.K.ptsR || b.K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; } return b.y + lo; };   // (the height of its lowest point)
   function propStep(race, b, T, dt) {
     const K = b.K;
     b.age += dt; b.vy -= PROP_G * dt;
@@ -5401,8 +5402,9 @@ const Core = (function () {
     }
     if (T.open && inF) { const pen = endPen(T, q, K.rh); if (pen > 0) { const nx = _en[0], nz = _en[1]; b.x += nx * pen; b.z += nz * pen; const vn = b.vx * nx + b.vz * nz; if (vn < 0) { b.vx -= 1.35 * vn * nx; b.vz -= 1.35 * vn * nz; } } }   // open road: the end walls
     let touch = false, maxPen = 0;                                                  // ground: impulses at every contact point below it
-    for (const p of K.pts) {
-      const rr = qRot(b, p[0], p[1], p[2], _r3), rx = rr[0], ry = rr[1], rz = rr[2], pen = gy - (b.y + ry);
+    const PR = KR && K.ptsR, gs = PR && T.hasElev && !(q.k >= 0) ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).grade : 0;   // (Realistična, a braking board: at its drawn corners, the ground under each by the road's slope)
+    for (const p of PR || K.pts) {
+      const rr = qRot(b, p[0], p[1], p[2], _r3), rx = rr[0], ry = rr[1], rz = rr[2], pen = (gs ? gy + gs * (rx * q.tx + rz * q.tz) : gy) - (b.y + ry);
       if (pen <= 0) continue;
       touch = true; if (pen > maxPen) maxPen = pen;
       const vpy = b.vy + b.wz * rx - b.wx * rz;
