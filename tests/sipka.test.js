@@ -315,11 +315,19 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   const deep = (P) => { let d = 0; for (const [a, b] of P.corners) { const x = P.x + a * Math.cos(P.h) - b * Math.sin(P.h), z = P.z + a * Math.sin(P.h) + b * Math.cos(P.h);
     for (const B of hise) { const dx = x - B.x, dz = z - B.z; d = Math.max(d, Math.min(B.hl - Math.abs(dx * B.c + dz * B.s), B.hw - Math.abs(-dx * B.s + dz * B.c))); } } return d; };
   let into = 0, met = 0;
-  const cast = [[2615, 1, 0.6, 30], [2625, 1, 1, 20], [3135, -1, 1, 20], [3345, -1, 0.35, 38], [3360, -1, 0.6, 30], [3450, -1, 0.6, 30], [3480, -1, 1, 20]];
+  const cast = [[2615, 1, 0.6, 30], [2625, 1, 1, 20], [3135, -1, 1, 20], [3345, -1, 0.35, 38], [3360, -1, 0.6, 30], [3450, -1, 0.6, 30], [3480, -1, 1, 20], [3124, -1, 1, 38], [3115, -1, 1, 52], [3431, 1, 1, 52]];
   for (const [m, sd, turn, v] of cast) { const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, v); let hit = 0;
     for (let k = 0; k < 360 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.7; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (!P.offN) into = Math.max(into, deep(P)); hit = Math.max(hit, P.hitWall || 0); P.hitWall = 0; } if (hit > 1) met++; }
   Math.random = orig;
   check('a house over 10 m from the asphalt holds a car too: at most a corner a metre into its wall', into < 1 && met >= 5, `${cast.length} throws, ${met} hit, ${into.toFixed(1)} m in`);
+  // the inside of the last hairpin: over the ground between the legs a car came to the other leg's rail (right, 4776 to 4810 m) from behind and went through it, onto that leg (31. 12. 2026)
+  const rails = []; for (const k of [0, 1]) for (let i = 0; i < T.N - 1; i++) if (rail(k, i) && rail(k, i + 1)) { const q = (m) => { const o = (k ? T.br[m] : -T.bl[m]); return [T.px[m] + T.nx[m] * o, T.pz[m] + T.nz[m] * o]; }; rails.push([...q(i), ...q(i + 1)]); }
+  const over = (x0, z0, x1, z1) => rails.some(([ax, az, bx, bz]) => { const f = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); return f(ax, az, bx, bz, x0, z0) * f(ax, az, bx, bz, x1, z1) < 0 && f(x0, z0, x1, z1, ax, az) * f(x0, z0, x1, z1, bx, bz) < 0; });
+  let thru = 0, n0 = 0;
+  for (const m of [4594, 4650, 4664, 4692, 4706, 4713, 4727, 4734]) for (const turn of [0.15, 0.4, 0.9]) for (const v of [12, 25, 42]) { const { r, P } = race(T.startS + m, 3, turn, v); n0++;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.7; P.inBrk = 0; P.inSteer = 0; const x = P.x, z = P.z; r.step(DT); if (!P.offN && over(x, z, P.x, P.z)) { thru++; break; } } }
+  Math.random = orig;
+  check('the last hairpin: no car goes through the other leg\'s drawn rail from behind', !thru, `${n0} throws, ${thru} through`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/sipka-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the spring, the houses and the bank (tools/sipka-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

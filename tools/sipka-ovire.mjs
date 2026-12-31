@@ -3,8 +3,9 @@
 // put back on it, as on Killar and Isuna). OpenStreetMap has no guard rail along this road; only what is drawn holds a car:
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
 //   - the stone of the spring by the road (def.walls: the line drawn in before it);
-//   - the walls of the houses, where the world places them (js/world-prelaz.js: some moved back from the road), to 21 m from the asphalt: a fast car is
+//   - the walls of the houses, where the world places them (js/world-prelaz.js: some moved back from the road), to 27 m from the asphalt: a fast car is
 //     well past the 10 m before it is put back (0.3 s), and must not be seen inside a house;
+//   - the steel guard rail of the hairpin's other leg, met from behind over the ground between the legs, as far out: not through it, onto that leg;
 //   - a steep bank, Killar's rule (tools/killar-skala.mjs): where the drawn ground is 0.5 m above the road and rises at least 0.35 m in the next metre,
 //     or is 1 m above it (the car keeps the road's height off it: no deeper into the ground, and not over the bank to the next leg of a hairpin); not on the
 //     hill of def.hillAt, which the cars drive up (Track.hill).
@@ -43,13 +44,15 @@ if (process.argv.includes('--izmeri')) {
 }
 const { hise, breg } = JSON.parse(fs.readFileSync(DATA, 'utf8'));
 // the rails and the spring
-const FAR = 21, line2 = () => [0, 1].map(() => new Float64Array(n).fill(INF)), R = line2(), H = line2(), B = line2(), kind = [T.ogl, T.ogr];
+const FAR = 27, line2 = () => [0, 1].map(() => new Float64Array(n).fill(INF)), R = line2(), H = line2(), B = line2(), kind = [T.ogl, T.ogr];
 for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   const s = j * STEP, m = s - S0; let rail = false;
   for (let i = Math.max(0, Math.ceil((s - STEP) / T.ds)); i < T.N && i * T.ds < s + STEP; i++) if (kind[k] && kind[k][i] === 0) rail = true;   // (both points round a sample with a rail: the rail is solid to its very end)
   if (rail || (T.def.walls || []).some(w => w[2] === (k ? 1 : -1) && m >= w[0] && m <= w[1])) R[k][j] = bar(k, s);
 }
 const ease = (W, g, k) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (k === undefined || v <= bar(k, j * STEP) + 3.5)) W[j] = v; } };
+const legs = [];   // the drawn rails' pieces in the plan: [x, z, x, z, sample]
+for (const k of [0, 1]) for (let i = 0; i < T.N - 1; i++) if (kind[k] && kind[k][i] === 0 && kind[k][i + 1] === 0) { const A = k ? T.br : T.bl, p = (m) => [T.px[m] + T.nx[m] * (k ? 1 : -1) * A[m], T.pz[m] + T.nz[m] * (k ? 1 : -1) * A[m]]; legs.push([...p(i), ...p(i + 1), i]); }
 // the houses and the bank
 const blds = hise.map(([x, z, L, W, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(a), hl: L / 2 + 0.2, hw: W / 2 + 0.2 }));
 const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
@@ -57,8 +60,17 @@ for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), sd = k ? 1 : -1;
   for (let o = bar(k, j * STEP); o <= T.w + FAR; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[k][j] = o; break; }
 }
+// the other leg's rails: where the way straight out from the road first meets one (a rail of the same stretch, up to 20 m along, is in R already)
+for (const k of [0, 1]) for (let j = 0; j < n; j++) {
+  const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), sd = k ? 1 : -1, x = L(T.px), z = L(T.pz), ux = L(T.nx) * sd, uz = L(T.nz) * sd;
+  for (const [ax, az, bx, bz, m] of legs) { if (Math.abs(m - i) * T.ds < 20) continue;
+    const ex = bx - ax, ez = bz - az, D = ux * ez - uz * ex; if (Math.abs(D) < 1e-6) continue;
+    const o = ((ax - x) * ez - (az - z) * ex) / D, t = ((ax - x) * uz - (az - z) * ux) / D; if (t >= 0 && t <= 1 && o > T.w && o <= T.w + FAR) H[k][j] = Math.min(H[k][j], o); }
+}
 for (const [sd, j, o] of breg) { const W = B[sd > 0 ? 1 : 0]; W[j] = Math.min(W[j], o); }
 for (const k of [0, 1]) { ease(R[k], 1, k); ease(H[k], 0.5); ease(B[k], 0.5); }
+// from the end of a rail to the wall of a house further out: no steeper than a thin line can hold (a car past the rail's end would come in behind it, where only the rail counts); only past the 10 m, where the car is put back anyway
+for (const k of [0, 1]) for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = Math.min(R[k][j - d], H[k][j - d]) + STEP * 0.5; if (v >= T.w + 10 && v < H[k][j] && H[k][j] <= T.w + FAR + 0.5) H[k][j] = v; }
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const h = H[k][j] <= T.w + FAR + 0.5 ? H[k][j] : INF, w = Math.min(R[k][j], h, B[k][j]), solid = R[k][j] < INF || h < INF;
