@@ -5753,7 +5753,8 @@ const Core = (function () {
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
         }
         const zV = zS !== null && (zS.a[k] > 0 || Z !== null && (Z.m >> k & 1) === 1);   // (Trki M5: a corner in it already, in its crushed metal)
-        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) { _celT = _tw[16]; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = 0; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !(q.k >= 0) && (trk.unf ? trk.rock && TRKI_CELO.svet(c, trk, k, q, wx, wz, pen, nx, nz, _tw, trk.rock[q.d > 0 ? 1 : 0]) : TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV))) { if (_tw[2] > 0) { ven = Math.min(ven, TRKI_CELO.mera(c, _tw[3], _tw[4], _tw[2], _tw[0], _tw[1], dS)); _celT = _tw[16]; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = 0; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.mera && krOn(c) && !zone && !(q.k >= 0)) ven = Math.min(ven, TRKI_CELO.mera(c, wx, wz, pen, nx, nz, dS));   // (K1862: where the projection jumps to the other leg of a hairpin, the car goes out of the barrier in a few steps, not in one)
       }
       if (trk.free && !_kotT && krOn(c)) _kotT = noseIn(c, trk, k, nx, nz, ch, sh, dS);
       touch(wx, wz, pen, nx, nz, k);

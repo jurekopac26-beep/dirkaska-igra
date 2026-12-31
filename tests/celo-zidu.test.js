@@ -12,9 +12,10 @@ const SIM = require('./lib/sim.js');
 // jedro in modul iz iste naložitve (modul je zunaj Core, zato ga loadCore ne vrne); druga naložitev z izklopljenim modulom
 const nalozi = (predelaj) => new Function('module', 'exports', 'require', (predelaj ? predelaj(coreSource()) : coreSource()) + '\n;return { Core: Core, CELO: typeof TRKI_CELO !== "undefined" ? TRKI_CELO : null };')({ exports: {} }, {}, require);
 const { Core: C, CELO } = nalozi(), BREZ = nalozi();
-if (BREZ.CELO) BREZ.CELO.celo = () => 0;
+if (BREZ.CELO) { BREZ.CELO.celo = BREZ.CELO.svet = () => 0; BREZ.CELO.K.dale = Infinity; }   // (K.dale: tudi brez poznejše meje premika v enem koraku, K1862)
 // tretja naložitev s togo prečno mejo globine 1 m (stanje 4d12944, pregled #2169 jo je zavrnil): z njo test loči staro mejo od nove
 const MEJA = 'pen > K.glob * Math.max(1, Math.abs(kk))', imaMejo = coreSource().split(MEJA).length === 2, TOGA = nalozi((s) => s.replace(MEJA, 'pen > K.glob'));
+if (TOGA.CELO) TOGA.CELO.K.dale = Infinity;
 const DT = 1 / 120;
 // Sosnova je dobila zglajeno ograjo (28. 12., tools/sosnova/ograja.js) in nima več kratkih strmih zob. Zobje so tu ohranjeni kot preizkusna črta: ista proga samo s
 // prvimi devetimi vnosi def.walls (pred OGRAJA), da test modul še naprej preverja na istih strmih odsekih desne in leve ograje. Prava Sosnova je pri geometriji spodaj.
@@ -185,19 +186,30 @@ for (const kmh of [60, 120]) {   // (60 km/h s krajšim zaletom: ob ograji je tr
   }
 }
 { // Kildare, desno 496 do 500 m v obratni smeri (pregled #2169, točka 2): avto, ki je že več metrov v ograji na notranji strani lasnice. Poševni
-  // odriv tam ne velja (K.glob): skok je enak kot brez modula. Z izklopljeno mejo globine zraste za več kot meter (test loči staro od novega).
+  // odriv tam ne velja (K.glob); z izklopljeno mejo globine bi bil skok za več kot meter večji (test loči staro od novega). Od K1862 gre avto iz ograje v
+  // nekaj korakih (K.dale, K.naKorak), ne več v enem kot brez modula.
   const T = new C.Track(C.TRACKS.find(d => d.id === 'kildare')), v = 244;
   check('kildare: desna ograja se pri 488 do 500 m zoži za več kot 5 m (notranja stran lasnice)', T.br[v] - T.br[v + 6] > 5, `${T.br[v].toFixed(1)} m pri ${(v * T.ds).toFixed(0)} m, ${T.br[v + 6].toFixed(1)} m pri ${((v + 6) * T.ds).toFixed(0)} m`);
   for (const [is, kmh] of [[v + 5, 60], [v + 5, 160], [v + 6, 60], [v + 6, 160]]) {
     const o = { tid: 'kildare', cv: 6, kmh, kje: vOgraji(1, -1, is, v, -0.3) }, r = tek(C, o), s = tek(BREZ.Core, o);
-    const g = CELO.K.glob; CELO.K.glob = Infinity; const st = tek(C, o); CELO.K.glob = g;
+    const g = CELO.K.glob, da = CELO.K.dale; CELO.K.glob = CELO.K.dale = Infinity; const st = tek(C, o); CELO.K.glob = g; CELO.K.dale = da;
     const ime = `kildare, obratna smer, avto ${(T.br[v] - 0.3 - T.br[is]).toFixed(1)} m v desni ograji pri ${(is * T.ds).toFixed(0)} m, ${kmh} km/h`;
-    check(`${ime}: skok kot brez modula`, Math.abs(r.skok - s.skok) < 0.1, `z modulom ${r.skok.toFixed(2)} m, brez ${s.skok.toFixed(2)} m`);
+    check(`${ime}: iz ograje v nekaj korakih, brez modula v enem`, r.skok < 0.45 && s.skok > 3, `največ na korak ${r.skok.toFixed(2)} m, brez modula ${s.skok.toFixed(2)} m`);
     check(`${ime}: brez meje globine je skok več kot meter večji`, st.skok > s.skok + 1, `${st.skok.toFixed(2)} m`);
   }
   for (const kmh of [60, 120, 160]) {   // ista ograja, vožnja v obratni smeri ob njej (začetek 4 m pred 488 m): največji skok ni večji kot brez modula
     const o = { tid: 'kildare', cv: 6, kmh, kje: vOgraji(1, -1, v + 2, v, -0.3) }, r = tek(C, o), s = tek(BREZ.Core, o);
     check(`kildare, obratna smer ob desni ograji od 492 m, ${kmh} km/h: skok ni večji kot brez modula`, r.skok <= s.skok + 0.02, `z modulom ${r.skok.toFixed(2)} m, brez ${s.skok.toFixed(2)} m`);
+  }
+}
+{ // projekcija vogala v ostrem ovinku preskoči na drugi krak ceste (K1862): ograja tam stoji bliže osi, zato je bil vogal naenkrat več metrov »v njej« in
+  // avto je v enem koraku preskočil čez ovinek. Vogal se primerja z najbližjim odsekom iste ograje (TRKI_CELO.svet), odriv je po korakih (TRKI_CELO.mera).
+  // Avto ob ograji kot v igri: bok 0,3 m od nje, zasukan 8° proti njej; na Rastru (odprta proga) je črta Track.rock
+  const obOgraji = (side, dir, s, kot) => (T, c) => { const i = Math.floor(s / T.ds), B = side > 0 ? T.br : T.bl, a = kot / 57.29578 * side * dir, d = side * (B[i] - 0.3 - c.m.wid / 2 * Math.cos(a) - c.m.len / 2 * Math.abs(Math.sin(a)));
+    return { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, h: T.hd[i] + (dir < 0 ? Math.PI : 0) + a }; };
+  for (const [tid, side, dir, s, kmh, kot, prej] of [['zandvoort', 1, -1, 3120, 120, 8, 5], ['spa', 1, -1, 6660, 120, 8, 5], ['spa', -1, 1, 6660, 120, 8, 3], ['rastro', 1, 1, 2696, 60, 8, 0.4]]) for (const phys of ['cs', 'nova']) {
+    const o = { tid, cv: 6, phys, kmh, kje: obOgraji(side, dir, s, kot) }, r = tek(C, o), b = tek(BREZ.Core, o);
+    check(`${tid} ${phys}, ${side > 0 ? 'desna' : 'leva'} ograja v ostrem ovinku od ${s} m, ${kmh} km/h: ograja avta ne prestavi čez ovinek`, r.vstran < 0.4 && b.vstran > prej, `največ ${r.vstran.toFixed(2)} m na korak, brez pravila ${b.vstran.toFixed(2)} m`);
   }
 }
 { // strmina neposredno, kar je manjkalo: leva stran, črta, ki se cesti bliža v obratni smeri, končna točka odseka, konec odprte proge, meja globine

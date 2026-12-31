@@ -2646,7 +2646,7 @@ Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski ces
 
 ### Čelno v začetek zidu (`js/trki/celo.js`)
 
-Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
+Ne velja v izletni coni in ob stranski cesti; na `unf` progi velja samo pravilo za oster ovinek (K1862).
 
 - **Nos zidu boksov**: dokler je središče avta še pred nosom, je dotik čelni udarec (prej je avto do 1 m odrinilo vstran brez udarca). Na progah z boksi, za igralca in avte, ki so v boksih ali vanje namenjeni.
 - **Začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,05 (v celoti pri 0,15; OCENA; pred K1862 0,35 in 0,7) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej. Vogal, ki je v 1 m od konca zožitve in za njim ograja spet pada, ostane pri stranskem potisku (`K.vrh`).
@@ -2659,7 +2659,15 @@ Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
   | Bathurst 2850–3130 m | 19236 → 127 | 23653 → 440 | 1,17 → 1,98 % |
 
   Preostali premiki nad 10 cm so pravi udarci pri 28–49 m/s. Odboj ob udarcu pod kotom 15–89° je ostal enak (največ +0,9 km/h). Blažitev strmega udarca (`eC`, `armC`) se zdaj izklaplja postopno, od strmine 0,35 do 0,7 (`K.st0`, `K.st1`), prej skupaj s pravo normalo. Meji 0,03 in 0,1 sta preveč zmanjšali drsenje v ovinku s polmerom 60 m (`drsenje.test.js`).
-- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova, položni začetki Zandvoort, Monaco in Bathurst).
+- **K1862, avto preskoči čez oster ovinek** (`svet`, `mera`): na notranji strani lasnice projekcija vogala preskoči na drugi krak ceste, kjer je ograja bliže osi; vogal je bil naenkrat do 14 m »v ograji« in avto je v enem koraku preskočil čez ovinek (Zandvoort 3092 m, Spa 6616 m, Silkeborg, Rastro 2697 m). Zdaj se vogal, globlji od 0,3 m, primerja z najbližjim odsekom iste ograje. Ograja sme avto v enem koraku prestaviti največ za 0,15 m in 1,5-kratno pot vogala proti njej. Izmerjeno (cv 6, 73 prog, obe fiziki, 100.488 voženj ob ograji pri 120 km/h):
+
+  | | nad 20 cm na korak | nad 40 cm | največ | škoda na vožnjo |
+  |---|---|---|---|---|
+  | prej | 2290 | 894 | 14,07 m | 0,91 % |
+  | zdaj | 1429 | 107 | 0,94 m | 0,91 % |
+
+  Rastro 2620–2900 m: nad 40 cm 20 → 0, največ 0,60 → 0,30 m. Ostalo je 0,4–0,9 m na Pikes, Chapmanu in Bathurstu (bilo že prej). Avto se s sredino boka lahko še zapelje čez konico ograje v lasnici, ker jedro preverja samo vogale avta.
+- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova, položni začetki Zandvoort, Monaco in Bathurst, ostri ovinki Zandvoort, Spa in Rastro).
 
 ### Drsenje ob ograji (`js/trki/drsenje.js`)
 
@@ -3507,7 +3515,7 @@ poškodbe, vklopljene v pavzi, so pustile nos 59 cm čez črto ograje (zdaj 0); 
   enem koraku kot prej, do zadnje števke. Škoda je bila tam do popravka po pregledu 9–21 % manjša, zdaj gre po tabeli
   2. stopnje (`HITS.rawN1`) in je tudi do zadnje števke enaka; ročica sunka je po trku v tekmeca poznala zmečkano
   pločevino, zdaj je ne (`wallR`). Ostane, kot je bilo: veliki skoki ob začetkih nekaterih ograj 100–200 korakov po dotiku (enaki
-v M4, največ 11,8 m); zaviranje med potiskom v ograjo malo poveča odboj (6,1 → 6,7–6,9 km/h); kratki nosovi avtov brez zapisa stisnjene
+v M4, največ 11,8 m; popravljeno v K1862, zdaj pod 1 m); zaviranje med potiskom v ograjo malo poveča odboj (6,1 → 6,7–6,9 km/h); kratki nosovi avtov brez zapisa stisnjene
 pločevine se zgubajo do 0,7 m.
 
 **Ograje po snovi** (samo izmerjeno, Nova):
