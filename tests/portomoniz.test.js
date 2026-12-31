@@ -183,6 +183,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the guard rails drawn hold a car', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO HIT'}`).join(', '));
   let nR = 0, badR = 0; for (let i = 0; i < T.N; i++) for (const k of [0, 1]) if ((k ? T.ogr : T.ogl)[i] === 0 && i * T.ds < T.startS + T.raceLen) { nR++; if (!(T.rock[k][i] > 0 && T.rock[k][i] < (k ? T.br : T.bl)[i] + 0.6)) badR++; }
   check('def.rock runs along every guard rail drawn (js/data/ograje.js; tools/portomoniz-ovire.mjs)', nR > 1500 && !badR, `${nR} samples, ${badR} without it`);
+  const hit = [3894, 3900, 3906, 3912].map(m => {   // the house by the road at 3942 m right (its corner between two rows of def.rock): the car's middle never in it
+    const { r, P } = race(T.startS + m, T.w - 1.5, 0.35, 18), [bx, bz, L, w, a] = T.def.bld.reduce((A, B) => { const i = T.idx(T.startS + 3942), x = T.px[i] + T.nx[i] * 17, z = T.pz[i] + T.nz[i] * 17; return Math.hypot(B[0] - x, B[1] - z) < Math.hypot(A[0] - x, A[1] - z) ? B : A; }), c = Math.cos(a), s = Math.sin(a); let deep = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); const x = P.x - bx, z = P.z - bz; deep = Math.max(deep, Math.min(L / 2 - Math.abs(x * c + z * s), w / 2 - Math.abs(-x * s + z * c))); }
+    Math.random = orig; return deep;
+  });
+  check('the corner of the house at 3942 m right holds a car: its middle stays out of the house', hit.every(d => d < 0), hit.map(d => `${(-d).toFixed(1)} m`).join(', '));
   const mouths = T.stubs.flatMap(St => [-4, 0, 4].map(o => go(St.s0 - T.startS + o, St.side)));
   check('no invisible fence across the side roads\' mouths (def.sideLook: only for the look): a car goes in and is put back on the road (a wall only past 10 m: the drawn one 12 m off at 3552 m)', mouths.length === 6 && mouths.every(x => (x.wall ? x.out > 10 : !x.dmg) && x.put === 1 && x.on), mouths.map(x => `${x.m.toFixed(0)}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
 }

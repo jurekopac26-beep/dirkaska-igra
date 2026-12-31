@@ -3,7 +3,8 @@
 // on it, as on Isuna and Killar). Only what the game draws holds a car, read from the drawn world every 2.5 m along both sides (Playwright's Chromium):
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
 //   - walls: the houses, the stone walls under the road's upper legs and of the terraces, the viewpoints' parapets: an upright face that a car's
-//     side (0.3, 0.6 and 0.95 m over the road) meets at two heights at least, large (0.8 m2) or a house's, over 5 m of the road or more;
+//     side (0.3, 0.6 and 0.95 m over the road) meets at two heights at least, large (0.8 m2) or a house's, over 5 m of the road or more; a house's also
+//     2.5 m on past its corners (between two rows of the line a corner would stand out of it, into the car);
 //   - ground too steep to drive on: 0.5 m over the road and rising 0.35 m in the next metre, or 1 m over it (as tools/killar-skala.mjs).
 // Ground only within 11 m of the road's edge, past that the car is put back anyway; walls within 17 m: a car is put back 0.3 s after it is 10 m off
 // and in that time drives 4 to 6 m on, without this into the houses 11 to 16 m off; the rails all along, so that no car goes through one. The line opens outwards at the ends (a rail 1 in 1 for 3 m, a wall
@@ -55,12 +56,17 @@ try {
     const inBld = (x, z) => T.def.bld.some(([bx, bz, L, w, ang]) => { const c = Math.cos(ang), s = Math.sin(ang), dx = x - bx, dz = z - bz; return Math.abs(dx * c + dz * s) <= L / 2 + 0.3 && Math.abs(-dx * s + dz * c) <= w / 2 + 0.3; });
     const rows = [];
     for (let s = 0; s <= T.len - 0.5; s += STEP) {
-      const f = s / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), px = L(T.px), pz = L(T.pz), hy = L(T.hy), row = { bar: [L(T.bl), L(T.br)], rail: [0, 0], wall: [0, 0], ground: [0, 0] };
+      const f = s / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), px = L(T.px), pz = L(T.pz), hy = L(T.hy), row = { bar: [L(T.bl), L(T.br)], rail: [0, 0], wall: [0, 0], house: [0, 0], ground: [0, 0] };
       for (const k of [0, 1]) {
         const sd = k ? 1 : -1, nx = L(T.nx) * sd, nz = L(T.nz) * sd, o0 = T.w + 0.2, gh = (o) => G(px + nx * o, pz + nz * o) - hy;
         row.rail[k] = [i - 1, i, i + 1, i + 2].some(q => q >= 0 && q < T.N && W.barKind(q, sd) === 0) ? row.bar[k] : 0;   // (to a sample past its ends: the line between two rows never falls short of it)
         const hits = [0.3, 0.6, 0.95].map(h => ray(px + nx * o0, hy + h, pz + nz * o0, nx, nz, REACH - o0)).filter(q => q && (q[1] >= 0.8 || inBld(px + nx * (o0 + q[0] + 0.15), pz + nz * (o0 + q[0] + 0.15))));
         if (hits.length > 1) row.wall[k] = o0 + Math.min(...hits.map(q => q[0]));
+        for (let ds = -STEP; ds <= STEP; ds += 0.5) {   // a house: the nearest of its wall up to a row before and after, so that the line between two rows never runs behind a corner of it (a face of 3 m2 or more: not every building of def.bld is drawn, and a low stone wall can stand on its place)
+          const f = Math.max(0, Math.min(T.len - 0.5, s + ds)) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), px = L(T.px), pz = L(T.pz), hy = L(T.hy), nx = L(T.nx) * sd, nz = L(T.nz) * sd;
+          const hs = [0.3, 0.6, 0.95].map(h => ray(px + nx * o0, hy + h, pz + nz * o0, nx, nz, REACH - o0)).filter(q => q && q[1] >= 3 && inBld(px + nx * (o0 + q[0] + 0.15), pz + nz * (o0 + q[0] + 0.15)));
+          if (hs.length > 1) row.house[k] = Math.min(row.house[k] || 1e9, o0 + Math.min(...hs.map(q => q[0])));
+        }
         for (let o = row.bar[k] + 1.5; o <= T.w + 11; o += 0.25) { const h = gh(o); if ((h >= 0.5 && gh(o + 1) - h >= 0.35) || h >= 1) { row.ground[k] = o; break; } }
       }
       rows.push(row);
@@ -73,8 +79,8 @@ const { rows, S0, w: W0 } = D, n = rows.length, runs = [];
 const line = (key, k) => { const A = rows.map(r => r[key][k] || INF); if (key === 'wall') for (let j = 0; j < n; j++) if (A[j] < INF && !(Math.abs(A[j] - (A[j - 1] || INF)) < 2.5) && !(Math.abs(A[j] - (A[j + 1] || INF)) < 2.5)) A[j] = -1; return A.map(v => v < 0 ? INF : v); };   // (one alone: a post, a board)
 const ease = (A, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = A[j - d] + STEP * g; if (v < A[j] && (!cap || v <= cap(j))) A[j] = v; } return A; };
 for (const k of [0, 1]) {
-  const R = ease(line('rail', k), 1, j => rows[j].bar[k] + 3.5), H = ease(line('wall', k), 0.5), E = ease(line('ground', k), 0.5); let cur = null;
-  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], E[j]); if (v <= W0 + 17.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); if (rows[j].rail[k]) cur.rail = true; } else cur = null; }
+  const R = ease(line('rail', k), 1, j => rows[j].bar[k] + 3.5), H = ease(line('wall', k), 0.5), B = ease(line('house', k), 0.5), E = ease(line('ground', k), 0.5); let cur = null;
+  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], B[j], E[j]); if (v <= W0 + 17.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); if (rows[j].rail[k]) cur.rail = true; } else cur = null; }
 }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || !runs[j].rail && Math.min(...runs[j][2]) > (W0 + 17) * 10) runs.splice(j, 1);   // (only the opened ends of one further out)
 const src = fs.readFileSync(FILE, 'utf8'), re = /^    rock: (\[.*\]),$/m, old = re.exec(src);
