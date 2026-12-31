@@ -43,25 +43,25 @@
    }
   },
   "llogara/crash/cs": {
-   "digest": "7f60b723cfed03493a003008",
+   "digest": "8d789e0a198cecf43ac35714",
    "lead": 1782.9,
    "car0": [
-    396.77,
-    994.91
+    384.59,
+    1021.26
    ],
    "cover": {
-    "dmg": 0.77,
+    "dmg": 0.74,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "llogara/formula/cs": {
-   "digest": "2e754b79ac63835a0b62f10d",
+   "digest": "aa0789d9af5371069825182c",
    "lead": 1936.2,
    "car0": [
-    316.49,
-    1199.24
+    305.48,
+    1168.67
    ],
    "cover": {
     "dmg": 0.78,
@@ -71,11 +71,11 @@
    }
   },
   "llogara/lm/cs": {
-   "digest": "534d9c0825841f377cc9323e",
+   "digest": "a56967c4855ed337d0db8797",
    "lead": 1915.8,
    "car0": [
-    304.78,
-    1174.94
+    303.44,
+    1172.9
    ],
    "cover": {
     "dmg": 0.6,
@@ -85,16 +85,16 @@
    }
   },
   "llogara/car/cs": {
-   "digest": "3c90e0ee63d30654141fbb0c",
+   "digest": "58f2c8aee2dc8fe63a1f962d",
    "lead": 1782.6,
    "car0": [
-    402.54,
-    957.18
+    403.11,
+    970.33
    ],
    "cover": {
-    "dmg": 0.73,
+    "dmg": 0.82,
     "loose": 3,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   }

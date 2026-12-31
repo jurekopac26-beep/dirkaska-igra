@@ -43,56 +43,56 @@
    }
   },
   "cusco/crash/cs": {
-   "digest": "7a1780a87fb43fe21a911204",
-   "lead": 1937.6,
+   "digest": "ad94ade63aaf66a68a1e0f7b",
+   "lead": 1937.8,
    "car0": [
-    268.03,
-    -1058.6
+    279.29,
+    -1045.12
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 2,
+    "dmg": 0.25,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "cusco/formula/cs": {
-   "digest": "9905595df36e40f61389005c",
-   "lead": 2248.4,
+   "digest": "1fa6dc031707685ba14b16c9",
+   "lead": 2245.2,
    "car0": [
-    534.68,
-    -995.55
+    500.91,
+    -973.66
    ],
    "cover": {
     "dmg": 1,
-    "loose": 2,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "cusco/lm/cs": {
-   "digest": "abcec5f9266e25e3d4408cea",
-   "lead": 2214.5,
+   "digest": "6ec353f2b1455da91bd48c5f",
+   "lead": 2209.2,
    "car0": [
-    512.12,
-    -975.29
+    483.55,
+    -971.71
    ],
    "cover": {
     "dmg": 1,
-    "loose": 5,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "cusco/car/cs": {
-   "digest": "a7025af8dd2556e825b4a784",
-   "lead": 1947.2,
+   "digest": "166be0926e440e360bcc4d65",
+   "lead": 1938.2,
    "car0": [
-    297.8,
-    -1004.61
+    262.79,
+    -1073.41
    ],
    "cover": {
-    "dmg": 0.94,
+    "dmg": 0.95,
     "loose": 2,
     "rescues": 0,
     "repairs": 0

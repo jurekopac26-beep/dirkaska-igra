@@ -43,56 +43,56 @@
    }
   },
   "caracoles/crash/cs": {
-   "digest": "8c1a5b102332af33bc1ff9f1",
-   "lead": 2088.7,
+   "digest": "9aebc15a82b6e2c9102e1950",
+   "lead": 2089.4,
    "car0": [
-    862.51,
-    -510.19
+    852.84,
+    -534.22
    ],
    "cover": {
-    "dmg": 0.86,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "caracoles/formula/cs": {
-   "digest": "635678aad570be5176c27f67",
-   "lead": 2303.9,
+   "digest": "d324490e7c2d73cc17233f55",
+   "lead": 2305.9,
    "car0": [
-    899.7,
-    -446.92
+    908.06,
+    -528.02
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 5,
+    "dmg": 0.78,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "caracoles/lm/cs": {
-   "digest": "a2102365dd5647dc61250a22",
-   "lead": 2283,
+   "digest": "1b402480573c8f36cf665580",
+   "lead": 2285,
    "car0": [
-    941.37,
-    -478.87
+    916.17,
+    -509.81
    ],
    "cover": {
-    "dmg": 1,
+    "dmg": 0.78,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "caracoles/car/cs": {
-   "digest": "655da9320199cf4e8a6aa4f6",
-   "lead": 2088.2,
+   "digest": "91d777bc5975aa256201beb7",
+   "lead": 2094,
    "car0": [
-    830.88,
-    -536.54
+    862.11,
+    -508.87
    ],
    "cover": {
-    "dmg": 0.84,
+    "dmg": 0.68,
     "loose": 3,
     "rescues": 0,
     "repairs": 0

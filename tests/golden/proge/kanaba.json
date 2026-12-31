@@ -29,11 +29,11 @@
    }
   },
   "kanaba/upg/cs": {
-   "digest": "138c6e07ed226d13a5e1e9a7",
+   "digest": "6f8ebc55b3d4a8739a0b0210",
    "lead": 1984.3,
    "car0": [
-    -1176.3,
-    -681.81
+    -1174.78,
+    -678.11
    ],
    "cover": {
     "dmg": 0,
@@ -43,11 +43,11 @@
    }
   },
   "kanaba/crash/cs": {
-   "digest": "d918ce7a029bc98c78183aaf",
-   "lead": 1851.6,
+   "digest": "cf6b1bad27f23bb05e9a6684",
+   "lead": 1851.5,
    "car0": [
-    -1135.12,
-    -500.68
+    -1135.15,
+    -500.62
    ],
    "cover": {
     "dmg": 0.72,
@@ -57,44 +57,44 @@
    }
   },
   "kanaba/formula/cs": {
-   "digest": "026feb8bca2247423b32703d",
+   "digest": "22a915758d240f2ab3647573",
    "lead": 2034.1,
    "car0": [
-    -1181.14,
-    -699.02
+    -1182.81,
+    -598.83
    ],
    "cover": {
-    "dmg": 0.83,
+    "dmg": 0.78,
     "loose": 3,
-    "rescues": 0,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "kanaba/lm/cs": {
-   "digest": "0ed2060def11a5943b92e1f2",
-   "lead": 2012.7,
+   "digest": "51d4091ecd55fd4e32100eab",
+   "lead": 2015,
    "car0": [
-    -1174.3,
-    -659.45
+    -1176.42,
+    -624.96
    ],
    "cover": {
-    "dmg": 0.81,
+    "dmg": 0.85,
     "loose": 3,
     "rescues": 1,
     "repairs": 0
    }
   },
   "kanaba/car/cs": {
-   "digest": "84177271806fee292c388ddf",
+   "digest": "5b8574436c72ac676b1a1ce5",
    "lead": 1850.1,
    "car0": [
-    -1135.05,
-    -495.05
+    -1169.09,
+    -489.72
    ],
    "cover": {
-    "dmg": 0.65,
-    "loose": 4,
-    "rescues": 1,
+    "dmg": 0.41,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -153,16 +153,16 @@
  },
  "world": {
   "kanaba": {
-   "meshes": 2119,
-   "verts": 1043252,
-   "instances": 9613,
-   "props": 108,
+   "meshes": 2120,
+   "verts": 1043614,
+   "instances": 9615,
+   "props": 110,
    "crowd": 134,
-   "world": "dc7f2382",
-   "propsHash": "8aa317c4",
-   "floor": "acf62452/10696",
+   "world": "1964933f",
+   "propsHash": "266580aa",
+   "floor": "195848b3/10696",
    "groups": {
-    "-:MeshLambertMaterial": "acd3d65",
+    "-:MeshLambertMaterial": "b567f390",
     "kanabaZid:MeshLambertMaterial": "cd84c626",
     "kanabaPlots:MeshLambertMaterial": "58632450",
     "kanabaPoti:MeshLambertMaterial": "5a906927",
@@ -173,9 +173,9 @@
     "tyremarks:MeshBasicMaterial": "1d2910cc",
     "roadwear:MeshLambertMaterial": "5615a704",
     "-:MeshBasicMaterial": "e08e5e13",
-    "life:MeshLambertMaterial": "7abd8240",
-    "lifeShadow:MeshBasicMaterial": "86c65e60",
-    "life:MeshBasicMaterial": "ac3986d5",
+    "life:MeshLambertMaterial": "80900c24",
+    "lifeShadow:MeshBasicMaterial": "a5740132",
+    "life:MeshBasicMaterial": "208a0363",
     "podrast-trava:MeshLambertMaterial": "a7bcbff"
    }
   }

@@ -74,6 +74,7 @@ for (const id of TRACKS) {
   const land = progaIme('en', id).split(', ').pop(), n = await page.evaluate((c) => Core.TRACKS.filter(d => !d.variantOf && !window.MENU.stanje(d) && (d.en || d).name.endsWith(', ' + c)).length, land);
   const pot = LINK ? [] : ['[data-act="single"]', '[data-act="izbor"]', `${SH} [data-c="${land}"]`, ...(n === 1 ? [] : [`${SH} [data-t="${id}"]`]), `${SH} [data-race="${id}"]`].map(q => q + ' >> visible=true');
   if (LINK) await page.goto(srv.base + '/index.html?proga=' + id).catch((e) => { menuOk = false; why.push(e.message.split('\n')[0]); });
+  if (LINK) await page.waitForFunction(() => window.__game, null, { timeout: 120000 }).catch(() => { });   // (the first world is built in steps, js/game.js boot: the game is there some time after the page has loaded)
   for (const sel of pot) {
     try {
       await page.waitForSelector(sel, { timeout: 60000 });
