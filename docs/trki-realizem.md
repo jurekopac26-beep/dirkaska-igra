@@ -2768,6 +2768,15 @@ Avto, ki je s 15–30° udaril v jekleno ograjo, je ob njej ostal: vogal, ki se 
 | skozi R 60 m po ograji proti cesti | 2,9 % hitreje | 3,6 % hitreje |
 | ravno ob ograji, od 150 km/h po 3 s | 112,8 km/h | 112,6 km/h |
 
+**Plazenje (K1862, 31. 12. 2026).** Nos se je zataknil: avto, ki stoji z nosom 20–30° v betonu ali gumah (v novi fiziki v katerikoli ograji), s polnim plinom in ravnimi kolesi iz ograje ni prišel, ker mu je vogal dal samo 0,3 zasuka. Zdaj mu vsaka ograja v obeh fizikah da ves zasuk, dokler se po polnem dotiku (0,25 s) točka dotika plazi počasneje od 4 m/s; do 12 m/s delež zvezno pade nazaj na 0,3. Prvi dotik, okno po udarcu in drsenje pri hitrosti so do zadnje števke enaki. Strmo (od 60° naprej) avto obstane kot prej in voznik zapelje vzvratno; samodejnega sproščanja ni (kartica 833 A).
+
+| dirkalnik, polni plin, ravna kolesa: čas do 20 km/h | klasična, prej | klasična, potem | nova, prej | nova, potem |
+|---|---|---|---|---|
+| s postanka, nos 20° v betonu ali gumah | 3,8 s | 1,8 s | 2,5 s | 1,4 s |
+| s postanka, nos 30° v betonu ali gumah | nikoli (8 s) | 3,1 s | 7,1 s | 2,2 s |
+| nalet s 40 km/h, 45° v beton | 5,0 s | 1,1 s | nikoli | 2,6 s |
+| s postanka, nos 45° | nikoli | nikoli | nikoli | 7,4 s |
+
 
 ### 6. En nalet cisterne je en trk (`tlOne` v `js/core.js`)
 
