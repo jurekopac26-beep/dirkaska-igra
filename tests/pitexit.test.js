@@ -12,6 +12,7 @@
 // still. Bathurst too (its lane on the left; Hell Corner right after the way out: quicker where the first of the two brakes for it).
 // Not a plain field (the golden references' digest): a car never given one has none. The runs are the classic physics (cs); three cars
 // also with the new one (Nova): the same clean launch there.
+// Pembrey, Sakhir: the way out of the acceleration lane onto the circuit without a swing at full lock (K1863).
 //   node tests/pitexit.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -113,6 +114,34 @@ const rows = CARS.map(mi => ({ id: C.MODELS[mi].id, mi, a: run('rbring', mi, 0.1
   check('Bathurst (the lane on the left): handed back in the lane, with it no wheelspin while half of it or more is left; quicker by a little (where the first of the two brakes for Hell Corner); without it the wheels spin',
     B.every(x => x.a.hb > 0 && x.a.out > 0.4 && x.a.spinHalf === 0 && x.a.spinLane === 0 && x.b.spinLane > 0.3 && x.j > 0 && x.dv > 0.3 && x.dd > 0.5 && x.dd < 12 && x.a.plxEnd === null),
     B.map(x => `${x.id}: out after ${f2(x.a.out)} s, spin ${f2(x.a.spinHalf)}/${f2(x.b.spinLane)}, braking ${f2((x.j + 1) * DT)} s after the hand-back: +${f2(x.dv * 3.6)} km/h, +${f2(x.dd)} m`).join(', '));
+}
+
+// 3. the way onto the circuit (Race.pitStep's line for the autopilot and the rivals, K1863): the acceleration lane of a quick circuit is left
+// over ~1.8 s of driving, not over its 25 m taper alone (at 145 km/h that is 0.6 s: the car swung across at full lock, then back). From the
+// box's end to 40 m past the lane's: hardly any time at full lock (before: Pembrey 0.77 s, Sakhir 0.87 s), never off the asphalt
+{
+  const merge = (tid) => {
+    let k = 0; Math.random = seeded(7);
+    const T = track(tid), J = T.pitJ(), r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 3, seed: 5, playerModel: C.MODELS[0], assist: 2 }), P = r.player, o = { hb: -1, lock: 0, off: 0, v: 0, end: false };
+    r.start();
+    while (r.time < 400 && !o.end) {
+      Math.random = seeded(1000 + (++k));
+      if (P.dist > T.len * 0.3 && !P.repairN && !P.inPit && o.hb < 0) P.pitWant = true;
+      C.aiControl(P, r, DT);
+      if (o.hb < 0 && P.pitDone && P.inPit && near(r, P)) { o.hb = r.time; P.pitWant = false; }
+      r.step(DT); if (o.hb < 0) continue;
+      let d = (((P.q.s - T.startS) % T.len) + T.len) % T.len; if (d > T.len / 2) d -= T.len;
+      if (d > T.def.pit[2] && d < J.b + 40) {
+        if (Math.abs(P.inSteer) > 0.95) o.lock += DT; o.v = Math.max(o.v, P.speed);
+        if (P.q.d * Math.sign(T.def.pit[0]) + 0.9 > T.w + 0.1 + 7 * Math.max(0, T.pitLead(P.q.s))) o.off += DT;
+      }
+      o.end = d >= J.b + 40 && d < T.len / 2;
+    }
+    return o;
+  };
+  const M = ['pembrey', 'sakhir'].map(id => ({ id, ...merge(id) }));
+  check('Pembrey, Sakhir: out of the acceleration lane onto the circuit at over 120 km/h with under half a second at full lock, never off the asphalt', M.every(x => x.end && x.v * 3.6 > 120 && x.lock < 0.5 && x.off === 0),
+    M.map(x => `${x.id} ${f2(x.lock)} s, ${f2(x.v * 3.6)} km/h, off ${f2(x.off)} s`).join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

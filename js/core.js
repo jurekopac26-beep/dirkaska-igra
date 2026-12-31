@@ -6827,9 +6827,9 @@ const Core = (function () {
     }
     if (!c.pitWant && (c.inPit || c.pitG) && T.def.pit && !T.open && T.pitJ()) {   // on the way out with the race again (the player handed back ~1 s before it, an AI car past the pit wall's line): along the way out's line, not straight across the gore to the racing line; the acceleration lane below merges it (Track.pitJ)
       const pz = T.pitAt(sT); if (pz && pz.gap && pz.d > (T.def.pit[1] + T.def.pit[2]) / 2) off = pz.sd * Math.max(off * pz.sd, pz.o); }
-    if (T.def.pit && !T.open && T.pitLead(sT) >= 0) {   // the deceleration lane: a car coming in (and the player's autopilot) moves over into it as it opens; the acceleration lane: a car in it keeps to it, and merges as it closes, looking 0.8 s further ahead (a gentle line at speed) (Track.pitJ)
+    if (T.def.pit && !T.open && T.pitLead(sT) >= 0) {   // the deceleration lane: a car coming in (and the player's autopilot) moves over into it as it opens; the acceleration lane: a car in it keeps to it, and merges as it closes, looking 0.8 s further ahead, over 1.8 s of driving where the lane is long enough (a gentle line at speed: over its taper alone, 25 m, a car at 145 km/h swung across at full lock, Pembrey) (Track.pitJ)
       const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
-      const inn = d < T.def.pit[1], u = inn ? T.pitLead(sT) : Math.max(0, T.pitLead(sT + v * 0.8));
+      const inn = d < T.def.pit[1], J = T.pitJ(), e = J.b - v * 0.8, u = inn ? T.pitLead(sT) : Math.min(Math.max(0, T.pitLead(sT + v * 0.8)), sstep(e, e - Math.max(J.tb, Math.min(v * 1.8, e - T.def.pit[2])), d));
       if (inn ? c.pitWant : q.d * ps > T.w + 0.3) off = ps * Math.max(off * ps, T.w - 3.4 + 7 * u); }
     if (c.parkS != null) off = lerp(off, c.parkD, sstep(c.parkS - 90, c.parkS - 30, sT));   // (past the finish of a race up the road: over to its slot, see Race._progressOpen)
     const tx = lerp(T.px[i0], T.px[i1], ft) + lerp(T.nx[i0], T.nx[i1], ft) * off;
