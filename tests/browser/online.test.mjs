@@ -209,7 +209,7 @@ try {
   T.check('room again: by turn the host next (Po vrsti (Ana)); back to Dirka, the patrol\'s choice hidden', turn.first === 'Po vrsti (Ana)' && turn.off && turn.sel, JSON.stringify(turn));
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
   // (both pages stand still from the grid to 0.8 s past the planned moment, as on a busy machine or a phone busy with something else: the race
-  // begins in the first frame after it there too, not a frame later with the five lights still to come; docs/nestabilni-testi.md, 49)
+  // begins in the first frame after it there too, not a frame later with the five lights still to come; docs/nestabilni-testi.md, 50)
   for (const p of [A.page, B.page]) { await clock(p); await p.evaluate(() => { const g = window.__game, now = () => Net.now(); window.__stood = null;
     const t = setInterval(() => { const n = g.net, r = n && n.race; if (!n) clearInterval(t); if (!r || r.startT != null || g.phase !== 'intro') return;
       clearInterval(t); const from = now(); while (now() < r.goAt + 800); window.__stood = { from: from - r.goAt }; }, 5); }); }

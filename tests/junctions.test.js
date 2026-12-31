@@ -87,10 +87,10 @@ for (const id of IDS) {
       }
       const knocked = r.props.filter((b, k) => Math.hypot(b.x - cones[k][0], b.z - cones[k][1]) > 0.3).length;
       Math.random = o2;
-      return { ok: outOk && !wall && maxDy < 0.12 && dS < 1e-6 && !wrong && railHit > 1 && knocked > 0,
+      return { ok: outOk && !wall && maxDy < 0.12 && dS < 1e-6 && !wrong && (T.unf && St.end === 2 ? railHit === 0 && P.offN > 0 : railHit > 1) && knocked > 0,
         txt: `${St.name || ['street', 'service', 'track'][St.kind]} ${Math.round(St.s0 - T.startS)} m ${St.side > 0 ? 'R' : 'L'}: ${outOk ? 'out' : 'NOT out'}, walls ${wall}${wallAt ? ' (' + wallAt + ')' : ''}, step ${maxDy.toFixed(3)} m, rail ${railHit.toFixed(1)}, cones ${knocked}` };
     });
-    check(`${id}: driven into a side road and out: no wall until its rail, the height smooth, the progress pinned at the junction, no wrong way, the cones knocked over`, res.every(x => x.ok), res.map(x => x.txt).join(' | '));
+    check(`${id}: driven into a side road and out: no wall until its rail (none where nothing is drawn across the end of one without barriers: put back on the road), the height smooth, the progress pinned at the junction, no wrong way, the cones knocked over`, res.every(x => x.ok), res.map(x => x.txt).join(' | '));
   }
   // 5. a race: nobody turns off
   { const orig = Math.random; Math.random = seeded(3);
@@ -101,7 +101,8 @@ for (const id of IDS) {
   }
   // 6. driven at the barrier by each mouth, at a slant, on its own (real tracks only): never thrown across (a step's move at most 1.5 m off
   //    its speed's; a deep query past a side road's rail took a corner come along the road's wide verge, its push back 39 m: Chapman's Peak
-  //    by the road at 3096 m), never behind the barrier off a hill (Track._stubQ, SR.po)
+  //    by the road at 3096 m), never behind the barrier off a hill (Track._stubQ, SR.po). A road with no barriers at its sides (def.unfenced:
+  //    Isuna) has none to be behind: there a car far off it is put back on it (Race._offRoad), which ends the run and is no throw
   if (!def.test && !def.pending) { const o1 = { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true }, res = [];
     let jmp = 0, esc = 0, runs = 0;
     for (const St of S) for (const ds0 of [-25, -15, -8, 0, 8]) for (const ang of [20, 55]) for (const dir of [1, -1]) {
@@ -113,8 +114,9 @@ for (const id of IDS) {
       for (let k = 0; k < 300 && !P.fall; k++) {
         P.inSteer = 0; P.inThr = 0.6; P.inBrk = 0; P.inHand = 0;
         const x0 = P.x, z0 = P.z, vx = P.vx, vz = P.vz; r.step(DT); const Q = P.q;
+        if (P.offN) { const q = T.query(P.x, P.z, Q.i, {}); if (Math.abs(q.d) > T.w) me = 99; break; }   // (put back: on the asphalt)
         mj = Math.max(mj, Math.hypot(P.x - x0 - vx * DT, P.z - z0 - vz * DT));
-        if (Q.k < 0 && !(T.hill && T.hill.on[Q.d > 0 ? 1 : 0][Q.a])) me = Math.max(me, Math.abs(Q.d) - (Q.d > 0 ? Q.br : Q.bl));
+        if (!T.unf && Q.k < 0 && !(T.hill && T.hill.on[Q.d > 0 ? 1 : 0][Q.a])) me = Math.max(me, Math.abs(Q.d) - (Q.d > 0 ? Q.br : Q.bl));
       }
       Math.random = orig; runs++;
       const tag = `${Math.round(St.s0 - T.startS)} m ${St.side > 0 ? 'R' : 'L'} from ${ds0} m at ${ang}° ${dir > 0 ? 'on' : 'back'}`;

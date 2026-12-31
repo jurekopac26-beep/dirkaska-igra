@@ -171,8 +171,8 @@ try {
     await ctx.close();
     console.log(`KOLIBRI (razbita šipa, igra): ${JSON.stringify(x)}`);
     T.check('KOLIBRI in the game as it is: whole panes, no broken-glass overlay', !x.whole.overlay && !x.whole.cut, JSON.stringify(x.whole));
-    T.check('KOLIBRI in the game as it is: the blow that breaks the left panes opens them (the panes cut from the body, half of the door pane out, the cracked rest drawn)', x.first.out[2] === '1' && x.first.overlay && x.first.cut && x.first.idx > 0 && x.first.st === 0.5, JSON.stringify(x.first));
-    T.check('KOLIBRI in the game as it is: further blows to that side leave less glass in the frame', x.more.overlay && x.more.idx > 0 && x.more.st > x.first.st, `${x.first.st} < ${x.more.st}`);
+    T.check('KOLIBRI in the game as it is: the blow that breaks the left panes opens them (the panes cut from the body, the whole of the tempered pane out at once, K1627, its crumbs in the frame drawn)', x.first.out[2] === '1' && x.first.overlay && x.first.cut && x.first.idx > 0 && x.first.st === 1, JSON.stringify(x.first));
+    T.check('KOLIBRI in the game as it is: further blows to that side leave it out, the crumbs drawn', x.more.overlay && x.more.idx > 0 && x.more.st === 1, `${x.first.st}, ${x.more.st}`);
     T.check('KOLIBRI in the game as it is: the repair puts the panes back (the overlay hidden half-way, a fresh whole view after)', !x.mid.overlay && !x.mid.cut && x.after.fresh && !x.after.overlay && !x.after.cut && !/1/.test(x.after.out), JSON.stringify([x.mid, x.after]));
     T.check('KOLIBRI in the game as it is: no page errors', !er.length, er.slice(0, 5).join(' | '));
   }

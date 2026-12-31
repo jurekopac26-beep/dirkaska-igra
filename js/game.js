@@ -1066,8 +1066,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const GAR_KEY = 'tdgp-garaza';
   // the garage in the page (stran Odločitve, Matej 13. 11. 2026: no loading on each tap): garaza.html?vgrajena=1 in a frame over the game,
   // loaded in the background on the menus (garPre: once, right after the menu's first picture, the device idle, Matej 5. 12. 2026) and
-  // kept, its scene built: a tap shows it at once (js/garage.js __garageEmbed.open), the game's picture still meanwhile (garOn); its Nazaj and
-  // Izberi progo hide it (__garageClose: the career read again, then as garageBack). The phone's Back: its Nazaj. Offline (the saved game,
+  // kept, its scene built: a tap shows it at once (js/garage.js __garageEmbed.open), the game's picture still meanwhile (garOn); its Nazaj,
+  // Izberi and Izberi progo hide it (__garageClose: the career read again, then as garageBack). The phone's Back: its Nazaj. Offline (the saved game,
   // sw.js, has no garage) or a frame that never answers: the garage's page as before
   function garPre(now) {
     if (garF || location.protocol === 'file:' || navigator.onLine === false) return;
@@ -1095,7 +1095,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
     careerLoad(); potZamenjaj(); prostoLoad(); maketaLoad(); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
+    garTap = performance.now() + 3000; requestAnimationFrame(() => setTimeout(() => { garTap = performance.now() + 400; }, 0));
   };
+  // (the garage left by Izberi, Izberi progo or Nazaj: the second tap of a double tap falls on a button of the screen now there, upright on
+  // Race!: not taken, till 0.4 s after that screen's first picture; by the tap's own time; the keys' and the gamepad's clicks are no taps)
+  let garTap = 0;
+  window.addEventListener('click', (e) => { if (e.isTrusted && e.detail > 0 && e.timeStamp < garTap) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, true);
   // (on the menus, after the screen's first picture, the device idle: loaded then, its scene built when not yet; not in a race)
   function garSoon() {
     if (garSoonT || garReady || (garF && (!garLoaded || garLite()))) return;
@@ -1116,6 +1121,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const M = Core.MODELS[S.car]; save();
     const o = { from: carFrom, track: !!(menuOn && Menu.fromTrack), zem: !!(menuOn && Menu.odZemljevida), before: (Core.MODELS[carBefore] || M).id };
     const p = garParams(o.track); if (!o.zem && carFrom !== 'champ') p.prosto = '1';   // (from Single race: every car free there, js/garage.js prost; from the career's map or a championship: bought or rented)
+    if (carFrom === 'champ' || o.zem) p.progaDana = '1';   // (the championship, the career's map: the race's track is given, the garage's Izberi stays in it)
     garPre(true);
     if (garF && !garOn) {
       garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
@@ -1133,7 +1139,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     try { sessionStorage.setItem(GAR_KEY, JSON.stringify(o)); } catch (_) { }
     location.href = garUrl(p);
   }
-  const garUrl = (p) => 'garaza.html?car=' + encodeURIComponent(p.car) + '&color=' + p.color + (p.drzava ? '&drzava=' + encodeURIComponent(p.drzava) : '') + ['progaId', 'progaIme', 'progaEn', 'dez', 'prosto'].map(k => p[k] ? '&' + k + '=' + encodeURIComponent(p[k]) : '').join('');
+  const garUrl = (p) => 'garaza.html?car=' + encodeURIComponent(p.car) + '&color=' + p.color + (p.drzava ? '&drzava=' + encodeURIComponent(p.drzava) : '') + ['progaId', 'progaIme', 'progaEn', 'dez', 'progaDana', 'prosto'].map(k => p[k] ? '&' + k + '=' + encodeURIComponent(p[k]) : '').join('');
   // the rivals on the player's driving (a trial, docs/ai-po-tvoji-liniji.md, Korak 2 and 3): index.html?voznja=1 turns it on, ?voznja=0
   // off (kept in the browser); on a track with the player's profile (js/data/voznja.js, one for each weather) the AI of its class drives by
   // it, on every real track (not a test track, def.test, nor one still to be chosen, def.pending; new tracks too) the rest of the AI by
@@ -1158,7 +1164,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       let P = null; try { P = new URLSearchParams(location.search); } catch (_) { return; }
       if (P.get('zaslon') !== 'avto' || P.has('proga') || screen !== 'title') return;
       try { o = JSON.parse(sessionStorage.getItem(GAR_KEY) || 'null'); sessionStorage.removeItem(GAR_KEY); } catch (_) { o = null; }
-      avto = P.get('avto'); next = P.get('naprej');   // (the garage's Izberi progo: on to the track screen with that car, when it is the player's)
+      avto = P.get('avto'); next = P.get('naprej');   // (the garage's Izberi and Izberi progo: on to the track screen with that car, when it is the player's)
       try { P.delete('zaslon'); P.delete('avto'); P.delete('naprej'); const q = P.toString(); history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (_) { }
     }
     const ch = !!(o && o.from === 'champ' && champ), b = ch ? Core.MODELS.findIndex(m => m.id === o.before) : -1, zem = !ch && !!(o && o.zem && menuOn && next !== 'proga'), step = !ch && !zem && !!(o && o.track && menuOn);
@@ -1235,7 +1241,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // REC_BYTES of samples; and none more 3 s after every car has finished or retired (the results: nothing moves for the replay any more)
   const REC_BIG = 30, REC_BYTES = 32e6;
   let recd = null, replay = null;
-  function recStart() { recd = { cars: race.cars.slice(), n: race.cars.length, w: race.cars.some(c => c.tl && c.tl.next) ? REC_TL2 : race.cars.some(c => c.tl) ? REC_TL : REC_W, frames: [], next: 0, prev: -1, ev: [], pos: null, last: new Map(), bytes: 0, out: null, flags: [], pit: [], trk: track, tez: tezOf() }; }   // (flags: the race's own, Orodje za napake: { t } each, js/napake.js; pit: the player's pit stops, recPit; trk: its track; tez: how hard it was raced)
+  function recStart() { recd = { cars: race.cars.slice(), n: race.cars.length, w: race.cars.some(c => c.tl && c.tl.next) ? REC_TL2 : race.cars.some(c => c.tl) ? REC_TL : REC_W, frames: [], next: 0, prev: -1, ev: [], pos: null, last: new Map(), bytes: 0, out: null, flags: [], pit: [], trk: track, tez: tezOf(), ext: [], xs: 1, tf: [], xb: 0, tv: null }; }   // (flags: the race's own, Orodje za napake: { t } each, js/napake.js; pit: the player's pit stops, recPit; trk: its track; tez: how hard it was raced)
   // how hard this race is raced, kept with its recording (the setting can be changed while it runs): izbrana: the difficulty picked in the game; dirka, ai: the
   // one the race was given (opts.difficulty; opts.aiLevel, a circuit cup's own, none otherwise); vrsta: the rivals' row the core made of them (race.diff, DIFF in
   // js/core.js); teza: Teža vozil; linija: 1 = the rivals drive the player's line (Tekmeci po moji liniji, race.voznja: not at super težka, in the rain ...)
@@ -1268,8 +1274,63 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     for (let k = 0; k < n; k++) { const c = R.cars[k]; put(c, 1 + k * W, (c.inBrk > 0.08 && c.vl > 0.5 ? 1 : 0) + (race.putT && race.putT.get(c) > R.prev ? 2 : 0) + (c.inPit || race.isOut(c) ? 4 : 0) + (c.rl ? rlBits(c.rl) : 0)); if (c.fall && c.fall.b) recFall(f, 1 + k * W, c.fall.b); }   // (2 and 4: Orodje za napake's flags of its own, js/napake.js zaznaj; a falling body: its turn in the sample, recFall)
     const S = race.fl && race.fl.sc, Rd = race.fl && race.fl.red, rb = Rd && Rd.st !== 'go' ? 8 : 0;
     if (S && S.car) put(S.car, 1 + n * W, 2 + (S.state === 'out' ? 4 : 0) + rb + (S.red ? 16 : 0)); else if (rb) f[1 + n * W + 6] = rb;
-    R.frames.push(f); recPit(R); R.prev = race.time;
+    R.frames.push(f); recExt(R); recPit(R); R.prev = race.time;
     if (!race.timeTrial && !(mp && mp.race)) recPasses(R);
+  }
+  /* Everything else that moves, beside the samples (R.frames, whose layout is also the file's; a file has none of this and is posed as before):
+     R.ext[i], the i-th sample's cars as they stood on the road, REC_XW numbers a car (REC_X: their scales; the last but two the revs, the
+     bits: 1 in the air, 2 on a kerb, 4 the handbrake, 8 on a slope beside the road (c.hl), 16.. the gear + 1, 256 a patrol car after someone,
+     512.. how hard it brakes (0..63)), and R.tf[i], the road's own traffic (Core Traffic, its trams): f places in m, n the rest. A vehicle or
+     someone on foot farther than REC_TFR from every car of the race is left out (the renderer draws them to 250 m). What a crash did to a
+     vehicle: R.tv.log, an entry at every change. The whole recording, the samples too, at most REC_XB bytes: at the limit the cars' numbers are
+     kept at every second sample only, then every fourth ... (R.xs, the others null: rpPoseAll goes between those kept). A hundred cars for 20
+     minutes come to it (every eighth); 22 cars or a road's traffic never do. Past every sixteenth the replay goes on without */
+  let REC_XB = 40e6;   // (let: the tests set it lower, recCap)
+  const REC_TFR = 400, REC_X = [1000, 200, 1e4, 1e4, 1e4, 400, 400, 1e4, 1e4, 1e4, 400, 1e4, 1e4, 1e4], REC_XW = 16, REC_VW = 9, REC_PW = 15;
+  const i16 = (v) => v > 32767 ? 32767 : v < -32767 ? -32767 : Math.round(v) || 0;
+  function recExt(R) {
+    if (R.file) return;
+    while (R.bytes + R.xb >= REC_XB && R.xs < 16) { R.xs *= 2; for (let i = 0; i < R.ext.length; i++) if (R.ext[i] && i % R.xs) { R.xb -= R.ext[i].byteLength; R.ext[i] = null; } }
+    if (R.bytes + R.xb >= REC_XB) return;
+    if (R.ext.length % R.xs) R.ext.push(null); else recCars(R);
+    const G = race.tf ? recTf(R, race.tf) : null; R.tf.push(G); if (G) R.xb += G.f.byteLength + G.n.byteLength;
+  }
+  function recCars(R) {
+    const X = new Int16Array(R.n * REC_XW), LD = race._lod && race._lod.on;
+    for (let k = 0, o = 0; k < R.n; k++, o += REC_XW) {
+      const c = R.cars[k], ch = Math.cos(c.h), sh = Math.sin(c.h), H = c.hl || 0, bn = c.bnx || c.bnz ? Math.atan2(c.bnz, c.bnx) : 0;
+      const V = [c.w, c.axF, c.gradeNow, c.bankSl, bn, c.vy, LD ? 0 : (c.roadY || 0) - (c.y || 0), c.nvY, c.nvR, c.nvP, (c.vz || 0) * ch - (c.vx || 0) * sh, c.beta, H.lat, H.lon];
+      for (let j = 0; j < V.length; j++) X[o + j] = i16((V[j] || 0) * REC_X[j]);
+      X[o + 14] = i16(c.rpm || 0);
+      X[o + 15] = (c.air ? 1 : 0) + (c.onCurb ? 2 : 0) + (c.inHand ? 4 : 0) + (H.on ? 8 : 0) + 16 * Core.clamp((c.gear | 0) + 1, 0, 15) + (c.police && c.pol && c.pol.mode === 'chase' && !c.locked ? 256 : 0) + 512 * (c.inBrk > 0.08 ? Math.max(6, Math.round(63 * Math.min(1, c.inBrk))) : 0);
+    }
+    R.ext.push(X); R.xb += X.byteLength;
+  }
+  function recTf(R, tf) {
+    const Z = R.tv || (R.tv = { ped: [], pi: new Map(), st: [], log: [], was: [] }), f = [], n = [], far = REC_TFR * REC_TFR, t = race.time;
+    const near = (q) => { for (const c of R.cars) { const dx = q.x - c.x, dz = q.z - c.z; if (dx * dx + dz * dz < far) return true; } return false; };
+    let nv = 0, np = 0;
+    for (let k = 0; k < tf.veh.length; k++) {
+      const v = tf.veh[k]; if (v.tram) continue;   // (a tram's own bodies: by the tram)
+      const U = v.ud, N = v.pn, w = Z.was[k], dm = v.dmg || 0, u0 = U ? U[0] : 0, u1 = U ? U[1] : 0, n0 = N ? N[0] : 0, car = v.car || null;
+      if (w ? w.dmg !== dm || w.car !== car || w.u0 !== u0 || w.u1 !== u1 || w.n0 !== n0 : dm || car || u0 || n0) {
+        Z.log.push(Z.was[k] = { t, k, car, dmg: dm, u0, u1, n0, dz: v.dz && Array.from(v.dz), ud: U && [U[0], U[1], U[2], 0], pn: N && [N[0], 0] }); R.xb += 200; }
+      if (v.off || !near(v)) continue;
+      nv++; f.push(v.x, v.y || 0, v.z);
+      n.push(k, i16(Core.wrapPi(v.h) * 1e4), i16((v.lean || 0) * 1e4), i16(v.v * 200), i16((v.vx || 0) * 200), i16((v.vz || 0) * 200), i16((v.w || 0) * 1000), v.i,
+        (v.st & 3) + (v.brake ? 4 : 0) + (v.yl & 3) * 8 + (v.ind + 1) * 32 + (v.hb > 0 ? 128 : 0) + (v.hid ? 256 : 0) + (v.rider ? 512 : 0) + (v.alt ? 1024 : 0));
+    }
+    for (const p of tf.ped) {
+      if (p.off || !near(p)) continue;
+      let k = Z.pi.get(p); if (k == null) { Z.pi.set(p, k = Z.ped.length); Z.ped.push(p); }
+      let s = Z.st.indexOf(p.st); if (s < 0) s = Z.st.push(p.st) - 1;
+      const D = p.dog; np++; f.push(p.x, p.y || 0, p.z, p.s);
+      n.push(k, i16(Core.wrapPi(p.h) * 1e4), s, i16(p.d * 500), i16((p.v2 || 0) * 1000), i16((p.roll || 0) * 500), i16(p.t * 200), i16((p.bl || 0) * 1000), p.zi == null ? -1 : p.zi,
+        D ? i16((D.x - p.x) * 500) : 0, D ? i16(((D.y || 0) - (p.y || 0)) * 500) : 0, D ? i16((D.z - p.z) * 500) : 0, D ? i16(Core.wrapPi(D.h) * 1e4) : 0, D ? i16(D.v * 1000) : 0, D ? i16(D.sit * 1000) : 0);
+    }
+    const M = tf.trams;
+    if (M) { for (const m of M.trams) { f.push(m.on ? m.u : -1e4, m.v, m.a); } for (const g of M.gates) f.push(g.o, g.w ? 1 : 0); }
+    return { t: tf.t, nv, np, f: new Float32Array(f), n: new Int16Array(n) };
   }
   // the player's pit stops, for the replay's (its crew at work, the film camera: rpPit): an entry at a sample whenever the player's pit state
   // has changed (in the lane, pitState, the stop done, the autopilot driving; the repair's start and length, the stops done), a few a stop
@@ -1358,7 +1419,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!replay) return;
     if (replay.here) { rpRace(); return; }   // (the race so far: back into the race, never the results)
     if (recd && recd.file) { Napake.close(); hlOff(); replay = null; $('replay-ui').classList.add('off'); Napake.konec(); toTitle(); return; }   // (an opened file: the moments kept to share, then the title)
-    const kept = replay.rpK;
+    const kept = replay.rpK; rpTfBack(replay);
     Napake.close(); hlOff(); replay = null; $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     if (recd) for (const c of recd.cars) { if (c.rl) c.rl = undefined; if (c.rpPit) c.rpPit = undefined; if (c.fall && c.fall.rp) { c.fall = null; c.air = 0; } }   // (a roll the replay posed, its pit stop, a fall of its own (rpFall: no body the race could step): over with it)
     if (kept) for (const [c, K] of kept) rpBack1(c, K);   // (a car that was falling behind the results when the replay began, rpOwn: as the race left it, its body with it; the race steps its fall on)
@@ -1403,7 +1464,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function rpRace() {   // Nazaj v dirko: the cars back, the HUD and the controls back, then the count
     const P = replay; if (!P || !P.here) return;
-    Napake.close(); hlOff(); rpBack(P.here.keep); replay = null;
+    Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); replay = null;
     $('replay-ui').classList.add('off'); showScreen('none'); Render.resetCam(); Comm.stop();
     rpCd = { t: 3 }; cdShow();
   }
@@ -1544,7 +1605,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (mp && mp.race) return 'dirka s prijateljem še teče';
     const W = H.w >= REC_TL2 ? REC_TL2 : H.w >= REC_TL ? REC_TL : REC_W;   // (the width kept: with the trailers' angles (a road train's two) or without)
     if (H.w !== W) frames = frames.map(f => { const g = new Float32Array(1 + (H.n + 1) * W); g[0] = f[0]; for (let k = 0; k <= H.n; k++) for (let j = 0; j < Math.min(H.w, W); j++) g[1 + k * W + j] = f[1 + k * H.w + j]; return g; });   // (another width of a car: what both have)
-    if (replay) { Napake.close(); hlOff(); replay = null; }
+    if (replay) { Napake.close(); hlOff(); rpTfBack(replay); replay = null; }
     if (bg === 'race') toTitle();
     Render.setAtmos({ season: H.season === 'winter' && d.noWinter ? 'summer' : H.season || 'summer', tod: H.tod || 'day' }, true);   // (def.noWinter: an old file's winter shown as the summer)
     ensureTrack(d.id, () => {
@@ -1623,16 +1684,85 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
   // a car where the recording has it at time t (between two samples); W: the recording's width (its semi-trailer's angle, REC_TL)
-  function rpPose(c, A, B, o, u, W) {
+  // (X, Y: the two samples' R.ext, xo the car's place in them: its lean, the road under it, its slide; none: as the older recordings, level)
+  function rpPose(c, A, B, o, u, W, X, Y, xo) {
     const L = (j) => A[o + j] + (B[o + j] - A[o + j]) * u;
     c.x = c.px = L(0); c.y = c.py = L(1); c.z = c.pz = L(2); c.h = c.ph = A[o + 3] + Core.wrapPi(B[o + 3] - A[o + 3]) * u;
     c.vl = L(4); c.delta = L(5); c.inBrk = A[o + 6] & 1 ? 1 : 0; c.vx = Math.cos(c.h) * c.vl; c.vz = Math.sin(c.h) * c.vl;
     if (A[o + 6] >= 8) { const qa = Math.floor(A[o + 6] / 8) - 1, qb = B[o + 6] >= 8 ? Math.floor(B[o + 6] / 8) - 1 : -1, sa = (qa & 1023) / 1023, sb = qb >= 0 && (qb >> 10) === (qa >> 10) ? (qb & 1023) / 1023 : sa;   // (rolling over: posed as it was, Razbijanje · nov način)
       c.rl = { t: sa + (sb - sa) * u, T: 1, turns: qa & 1024 ? 2 : 1, dir: qa & 2048 ? 1 : -1, H: 0, k: 0 }; } else if (c.rl) c.rl = undefined;
     const gv = Math.abs(c.vl) / 14;   // (the gear and the revs as they might have been: a gear every 14 m/s; the cockpit's instruments)
-    c.w = 0; c.beta = 0; c.air = 0; c.axF = 0; c.gear = c.vl < -0.5 ? -1 : Math.min(6, 1 + Math.floor(gv)); c.rpm = (c.m.redline || 7000) * (c.gear >= 6 ? Math.min(0.95, 0.5 + 0.08 * (gv - 5)) : 0.5 + 0.42 * (gv % 1)); c.inHand = 0; c.roadY = c.y; c.onCurb = false; if (c.ws) c.ws.fill(0); c.nvY = c.nvR = c.nvP = 0;   // (no kerb under a wheel, as the race left it: the view behind or over the car does not tremble)
+    c.w = 0; c.beta = 0; c.air = 0; c.axF = 0; c.gear = c.vl < -0.5 ? -1 : Math.min(6, 1 + Math.floor(gv)); c.rpm = (c.m.redline || 7000) * (c.gear >= 6 ? Math.min(0.95, 0.5 + 0.08 * (gv - 5)) : 0.5 + 0.42 * (gv % 1)); c.inHand = 0; c.roadY = c.y; c.onCurb = false; if (c.ws) c.ws.fill(0); c.nvY = c.nvR = c.nvP = 0; if (X) { const bk = c.inBrk; rpExt(c, X, Y || X, xo, recd.xu); if (recd.xs > 1 && c.vl > 0.5) c.inBrk = bk && Math.max(c.inBrk, 0.1); }   // (no kerb under a wheel, as the race left it: the view behind or over the car does not tremble)
     c.q = track.query(c.x, c.z, c.q && c.q.i >= 0 ? c.q.i : -1, c.q || {});
     if (c.tl) Core.tlPose(c, W > REC_W ? A[o + 7] + (B[o + 7] - A[o + 7]) * u : 0, track, W > REC_TL ? A[o + 8] + (B[o + 8] - A[o + 8]) * u : 0);   // (its semi-trailer on the kingpin at its angle; an older recording: straight behind)
+  }
+  function rpExt(c, X, Y, o, u) {
+    const L = (j) => (X[o + j] + (Y[o + j] - X[o + j]) * u) / REC_X[j], b = X[o + 15], vt = L(10), ch = Math.cos(c.h), sh = Math.sin(c.h);
+    c.w = L(0); c.axF = L(1); c.gradeNow = L(2); c.bankSl = L(3); const a = X[o + 4] / 1e4, bn = a + Core.wrapPi(Y[o + 4] / 1e4 - a) * u; c.bnx = c.bankSl ? Math.cos(bn) : 0; c.bnz = c.bankSl ? Math.sin(bn) : 0;
+    c.vy = L(5); c.roadY = c.y + L(6); c.nvY = L(7); c.nvR = L(8); c.nvP = L(9); c.beta = L(11); c.vx = ch * c.vl - sh * vt; c.vz = sh * c.vl + ch * vt;
+    c.hl = { on: b & 8 ? 1 : 0, lat: L(12), lon: L(13) };   // (the replay's own object; the race's kept, rpKeep1)
+    const g0 = b >> 4 & 15, g1 = Y[o + 15] >> 4 & 15; c.gear = g0 - 1; c.rpm = g0 === g1 ? X[o + 14] + (Y[o + 14] - X[o + 14]) * u : X[o + 14];
+    c.air = b & 1 ? 1 : 0; c.onCurb = b & 2 ? 1 : 0; c.inHand = b & 4 ? 1 : 0; c.inBrk = ((u > 0.5 ? Y[o + 15] : b) >> 9 & 63) / 63;   // (the nearer sample's: the brake lights at most 25 ms off)
+    if (c.police && c.pol) c.pol = Object.assign({}, c.pol, { mode: b & 256 ? 'chase' : c.pol.mode === 'chase' ? '' : c.pol.mode });
+  }
+  /* The road's traffic where the recording has it at sample i, u on the way to the next: Core Traffic's own vehicles, people, trams and gates,
+     which the renderer draws, all kept once before the first pose (rpTfKeep) and put back at the replay's end (rpTfBack): the race's traffic
+     goes on from where it stood */
+  const rpPut = (q, o) => { for (const k in q) if (!(k in o)) delete q[k]; Object.assign(q, o); };
+  function rpTfKeep(R, tf) {
+    const Z = R.tv, one = (q) => [q, Object.assign({}, q)], M = tf.trams, cars = new Set(Z.log.map(e => e.car).filter(Boolean)); for (const v of tf.veh) if (v.car) cars.add(v.car);
+    return { tf, t: tf.t, ped: tf.ped, pmCars: tf.pmCars, veh: tf.veh.map(one), peds: [...new Set(Z.ped.concat(tf.ped))].map(one), cars: [...cars].map(c => { const o = {}; for (const f of ['x', 'y', 'z', 'h', 'px', 'py', 'pz', 'ph', 'vx', 'vz', 'w']) o[f] = c[f]; return [c, o]; }),
+      gl: tf.veh.map(v => [v.ud && Array.from(v.ud), v.pn && Array.from(v.pn)]),
+      trams: M ? M.trams.map(m => [m, { on: m.on, u: m.u, v: m.v, a: m.a }, m.S.map(s => Object.assign({}, s)), m.J && Array.from(m.J)]) : [], gates: M ? M.gates.map(one) : [], cur: [], li: 0, lt: -1 };
+  }
+  function rpTfBack(P) {
+    const K = P && P.tfK; if (!K) return; P.tfK = null;
+    const tf = K.tf; tf.t = K.t; tf.ped = K.ped; tf.pmCars = K.pmCars;
+    for (const [c, o] of K.cars) Object.assign(c, o);
+    for (const L of [K.veh, K.peds, K.gates]) for (const [q, o] of L) rpPut(q, o);
+    K.veh.forEach(([v], j) => { const [U, N] = K.gl[j]; if (U) for (let i = 0; i < U.length; i++) v.ud[i] = U[i]; if (N) for (let i = 0; i < N.length; i++) v.pn[i] = N[i]; });
+    for (const [m, o, S, J] of K.trams) { Object.assign(m, o); S.forEach((s, j) => rpPut(m.S[j], s)); if (J) m.J.set(J); }
+  }
+  function rpTf(i, u, t) {
+    const P = replay, R = recd, tf = race.tf, Z = R.tv; if (!tf || !Z || R.file) return;
+    const A = R.tf[Math.min(i, R.tf.length - 1)], B = R.tf[Math.min(i + 1, R.tf.length - 1)]; if (!A) return;
+    const K = P.tfK || (P.tfK = rpTfKeep(R, tf)), af = A.f, an = A.n, bf = B.f, bn = B.n, veh = tf.veh, ang = (a, b) => a / 1e4 + Core.wrapPi((b - a) / 1e4) * u;
+    tf.t = A.t + (B.t - A.t) * u;
+    // the damage: every vehicle's last entry by t; a vehicle whole again (back on the road, or the replay gone back) for one frame not drawn: the renderer forgets its dents
+    if (t < K.lt) { K.li = 0; K.nx = []; } else if (!K.nx) K.nx = []; K.lt = t;
+    while (K.li < Z.log.length && Z.log[K.li].t <= t + 1e-6) { const e = Z.log[K.li++]; K.nx[e.k] = e; }
+    const fresh = new Set();
+    for (let k = 0; k < veh.length; k++) {
+      const v = veh[k]; if (v.tram) continue; const e = K.nx[k] || null; v.off = true;
+      if (K.cur[k] === e) continue; const w = K.cur[k]; K.cur[k] = e;
+      if (w === undefined ? K.veh[k][1].dmg > (e ? e.dmg : 0) || K.veh[k][1].car && !(e && e.car) : w && w.dmg > (e ? e.dmg : 0)) fresh.add(v);
+      v.dmg = e ? e.dmg : 0; v.car = e ? e.car : null; v.dz = e && e.dz ? e.dz.slice() : [0, 0, 0, 0]; v.ud = e && e.ud ? e.ud.slice() : [0, 0, 0, 0]; v.pn = e && e.pn ? e.pn.slice() : [0, 0];
+    }
+    let a = 0, b = 0, p = 0, q = 0;
+    for (let j = 0; j < A.nv; j++, a += REC_VW, p += 3) {
+      const k = an[a], v = veh[k]; while (b < B.nv * REC_VW && bn[b] < k) { b += REC_VW; q += 3; }
+      const on = b < B.nv * REC_VW && bn[b] === k && Math.abs(bf[q] - af[p]) + Math.abs(bf[q + 2] - af[p + 2]) < 12, s = on ? b : a, y = on ? q : p, g = on ? bf : af, m = on ? bn : an;   // (put back at the road's far end between the two: no way across)
+      const L = (d) => an[a + d] + (m[s + d] - an[a + d]) * u, bt = an[a + 8];
+      v.off = false; v.x = af[p] + (g[y] - af[p]) * u; v.y = af[p + 1] + (g[y + 1] - af[p + 1]) * u; v.z = af[p + 2] + (g[y + 2] - af[p + 2]) * u;
+      v.h = ang(an[a + 1], m[s + 1]); v.lean = L(2) / 1e4; v.v = L(3) / 200; v.vx = L(4) / 200; v.vz = L(5) / 200; v.w = L(6) / 1000; v.i = (u > 0.5 ? m[s + 7] : an[a + 7]) & 65535; v.s = v.i * track.ds;
+      v.st = bt & 3; v.brake = !!(bt & 4); v.yl = bt >> 3 & 3; v.ind = (bt >> 5 & 3) - 1; v.hb = bt & 128 ? 1 : 0; v.hid = bt & 256 || fresh.has(v) ? 1 : 0; v.rider = bt & 512 ? K.veh[k][1].rider || {} : null; v.alt = bt & 1024 ? 1 : 0;
+      const c = v.car; if (c) { c.x = c.px = v.x; c.y = c.py = v.y; c.z = c.pz = v.z; c.h = c.ph = v.h; c.vx = v.vx; c.vz = v.vz; c.w = v.w; }
+    }
+    tf.pmCars = veh.filter(v => v.car && !v.off);
+    const vA = A.nv * REC_VW, vB = B.nv * REC_VW, at = new Map(), peds = []; for (let j = 0; j < B.np; j++) at.set(bn[vB + j * REC_PW], j);
+    for (let j = 0; j < A.np; j++) {
+      const k = an[vA + j * REC_PW], w = Z.ped[k], j2 = at.get(k); a = vA + j * REC_PW; p = A.nv * 3 + j * 4; b = j2 == null ? 0 : vB + j2 * REC_PW; q = j2 == null ? 0 : B.nv * 3 + j2 * 4;
+      const on = j2 != null && Math.abs(bf[q] - af[p]) + Math.abs(bf[q + 2] - af[p + 2]) < 6, s = on ? b : a, y = on ? q : p, g = on ? bf : af, m = on ? bn : an;
+      const F = (d) => af[p + d] + (g[y + d] - af[p + d]) * u, L = (d) => an[a + d] + (m[s + d] - an[a + d]) * u, same = m[s + 2] === an[a + 2];
+      w.off = false; w.x = F(0); w.y = F(1); w.z = F(2); w.s = F(3); w.h = ang(an[a + 1], m[s + 1]); w.st = Z.st[an[a + 2]]; w.d = L(3) / 500; w.v2 = L(4) / 1000; w.roll = same ? L(5) / 500 : an[a + 5] / 500;
+      w.t = same && m[s + 6] >= an[a + 6] ? L(6) / 200 : an[a + 6] / 200; w.bl = L(7) / 1000; w.zi = an[a + 8];
+      if (w.dog) { const D = w.rpD || (w.rpD = Object.assign({}, w.dog)); w.dog = D; D.x = w.x + L(9) / 500; D.y = w.y + L(10) / 500; D.z = w.z + L(11) / 500; D.h = ang(an[a + 12], m[s + 12]); D.v = L(13) / 1000; D.sit = L(14) / 1000; }
+      peds.push(w);
+    }
+    tf.ped = peds;
+    const M = tf.trams; if (!M) return; p = A.nv * 3 + A.np * 4; q = B.nv * 3 + B.np * 4;
+    for (const w of M.trams) { const on = af[p] > -5e3, go = on && Math.abs(bf[q] - af[p]) < 12; w.on = on; if (on) { w.u = go ? af[p] + (bf[q] - af[p]) * u : af[p]; w.v = go ? af[p + 1] + (bf[q + 1] - af[p + 1]) * u : af[p + 1]; w.a = af[p + 2]; M._pose(w); } p += 3; q += 3; }
+    for (const g of M.gates) { g.o = af[p] + (bf[q] - af[p]) * u; g.w = af[p + 1]; p += 2; q += 2; }
   }
   // a car the results' replay poses (behind the results the race goes on until every car is home: restOn): the car as the race left it, kept
   // once, before the replay first poses it, and put back at the replay's end (replayEnd: its body, its place on the road and all else the
@@ -1644,11 +1774,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // body put back while it still moves, never toward the sample that put it back), and c.fall.b
   // for the renderer: the replay's own object (rp; never the race's, which goes on after Posnetek do sem), the body's place the car's own
   // origin (hc 0), its knocks counted from the fall's first sample, the last one where the car is. Not falling at t: no fall on it
-  function rpFall(c, F, i, o, u, W) {
+  function rpFall(c, F, i, o, u, W, X, Y, xo) {
     const A = F[i], B = F[Math.min(i + 1, F.length - 1)], s = o + 6, into = B[s] >= REC_FB;
     if (A[s] < REC_FB) {   // (on the road yet, or again; over the edge before the next sample: toward where that one has it, its heading still this one's)
       if (c.fall && (c.fall.rp || c.fall.b)) c.fall = null;
-      rpPose(c, A, into ? A : B, o, u, W);
+      rpPose(c, A, into ? A : B, o, u, W, X, into ? X : Y, xo);
       if (into) { c.x = c.px = A[o] + (B[o] - A[o]) * u; c.y = c.py = c.roadY = A[o + 1] + (B[o + 1] - A[o + 1]) * u; c.z = c.pz = A[o + 2] + (B[o + 2] - A[o + 2]) * u; }
       return;
     }
@@ -1711,7 +1841,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!P.here && !R.file && !P.rpK) P.rpK = new Map(R.cars.map(c => [c, rpKeep1(c)]));
     while (i < F.length - 2 && F[i + 1][0] <= t) i++; while (i > 0 && F[i][0] > t) i--;
     const A = F[i], B = F[Math.min(i + 1, F.length - 1)], u = B[0] > A[0] ? Core.clamp((t - A[0]) / (B[0] - A[0]), 0, 1) : 0;
-    for (let k = 0; k < R.n; k++) { const c = R.cars[k], o = 1 + k * R.w; if (c.fall && !c.fall.rp) rpOwn(c); if (A[o + 6] >= REC_FB || B[o + 6] >= REC_FB || (c.fall && (c.fall.rp || c.fall.b))) rpFall(c, F, i, o, u, R.w); else rpPose(c, A, B, o, u, R.w); }   // (a body falling down a slope: as it turns, rpFall)
+    const xs = R.xs || 1, xi = i - i % xs, xj = Math.min(xi + xs, F.length - 1), X = R.ext && R.ext[xi], Y = X && R.ext[xi + xs] || X;
+    R.xu = xs === 1 ? u : F[xj][0] > F[xi][0] ? Core.clamp((t - F[xi][0]) / (F[xj][0] - F[xi][0]), 0, 1) : 0;   // (xs: only every xs-th sample has them, recExt; the brake lights then the samples' own, rpPose)
+    // (the cars' lean and slide and the road under them, recExt; a file: none)
+    for (let k = 0; k < R.n; k++) { const c = R.cars[k], o = 1 + k * R.w, xo = k * REC_XW; if (c.fall && !c.fall.rp) rpOwn(c); if (A[o + 6] >= REC_FB || B[o + 6] >= REC_FB || (c.fall && (c.fall.rp || c.fall.b))) rpFall(c, F, i, o, u, R.w, X, Y, xo); else rpPose(c, A, B, o, u, R.w, X, Y, xo); }   // (a body falling down a slope: as it turns, rpFall)
+    rpTf(i, u, t);   // (the road's traffic, its people and its trams)
     rpPit(t);   // (the player's pit stop where the recording has it, for the crew and the film camera)
     const o = 1 + R.n * R.w, scOn = (A[o + 6] & 2) !== 0;   // (the safety car, where it was out: its own car, posed like the others)
     if (race.fl) {
@@ -7624,7 +7758,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         svet: { get on() { return svOk(); }, key: (id) => svKey(id), res: () => { svRes(); const e = $('res-svt'); return e && !e.classList.contains('off') ? e.textContent : ''; }, get race() { return race && race.sv ? Object.assign({}, race.sv) : null; }, world: (id, n) => svWorld(Core.TRACKS.find(d => d.id === id), n), join: () => svJoin(), erase: () => svErase(), report: (id, nm) => svReport(id, nm), nick: (n) => svNick(n), set: () => { svSet(); return $('svet-body').innerHTML; } },   // (tests: Svetovna lestvica)
         get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get champ() { return champ; }, kariera: () => MenuBridge.kariera(), karieraStanje: () => MenuBridge.karieraStanje(), karieraZacni: (d) => MenuBridge.karieraZacni(d), karieraStart: (id, d, c) => MenuBridge.karieraStart(id, d, c), karieraTece: (id) => !!(champ && champ.id === id && !champDone()), karieraTest: () => MenuBridge.karieraTest(), get karieraTestna() { return MenuBridge.karieraTestna; }, karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get champ() { return champ; }, get replay() { return replay && { t: replay.t, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
-        get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)
+        get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, get recMem() { return recd && { n: recd.n, frames: recd.frames.length, bytes: recd.bytes, extra: recd.xb, xs: recd.xs, ext: recd.ext && recd.ext.length, veh: recd.tf && recd.tf.length ? recd.tf[recd.tf.length - 1] && recd.tf[recd.tf.length - 1].nv : 0 }; },   // (the recording's size: tests/browser/posnetek-promet.test.mjs)
+        set recCap(v) { REC_XB = v; },
+        rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)
         rpFalls,   // (tools/posnetek.mjs, tests: the falls over an edge the recording holds)
         hud(dt = 1 / 60) { if (race) { updateHUD(dt); hudCol(dt); Comm.update(); } },   // (tests: the HUD as a frame of the running race draws it, the race itself not stepped: a paused race's HUD after sim)
         lapHTML: (v) => lapHTML(v),   // (tests: the lap's markup in the second row for a text, as setLap writes it)

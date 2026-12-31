@@ -124,6 +124,10 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Manjši popravki iz pregledov | partyslo | `popravki/manjsi-skupni-2512` | brez PR | Oddano (25. 12.), neodvisen pregled teče. |
 | Nestabilna garažna testa (`garaza-tekoca-2`, `garaza-skoda-vozila`) | partyslo | `popravek/garaza-testi-stabilni-2512` | brez PR | V delu (25. 12.); oddaja in pregled še sledita. |
 | Garaža: obris delov (K275, prednost uporabnika) | biketraveler | `garaza/obris-dela-2512` | brez PR | Pregled DA (`fa1d9a47f`); čaka spoj z `main` (spor v `js/garage3d.js`) in nov sha, nato PR (25. 12.). |
+| Garaža brez polic: klik na del avta (uporabnikova izbira A, različica 4) | jure.kopac26 | `garaza/brez-polic-igra-2912` | brez PR | Popravljeno po ponovnem pregledu (30. 12.), v skupni veji `garaza/skupaj-3012`; slike na `slike/garaza-brez-polic-igra-2912`. |
+| Garaža: *Izberi* izbere avto in odpre izbiro proge (847 A) | jure.kopac26 | `garaza/izberi-proga-2912` | brez PR | V skupni veji `garaza/skupaj-3012` (30. 12.). V prvenstvu in z zemljevida kariere, kjer je proga določena, avto samo izbere. |
+| Garaža: skupna veja (brez polic, avto brez kolesa, *Izberi*) | biketraveler | `pregled/garaza-skupaj-k1321-3012` | #2467, osnutek | `garaza/skupaj-3012`, svež `main` in popravek sličic po dotiku (pregled K1321, 30. 12.). Slike nalepk čakajo odločitev uporabnika. |
+| Garaža: kamera, ena razdalja za avte, druga za tovornjake (K1523) | biketraveler | `garaza/kamera-k1523-3012` | brez PR, za #2467 | Po odločitvi uporabnika (kartica 871, odgovor A); vsebuje svež `main`. Čaka neodvisen pregled. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

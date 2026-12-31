@@ -105,12 +105,14 @@ var TRKI_DRSENJE = (function () {
   // G: s prostega teka do novega okna; vz: naslon, ki okno odpre (m/s pravokotno na ograjo);
   // A: največji bočni pospešek gum (m/s2); s0: zdrs (tan kota), pri katerem se začnejo nasičiti; vm: najmanjša hitrost za zdrs (m/s);
   // st: statična rezerva (zadnja os drži toliko več); vol: kot prednjih koles ob polnem volanu (rad); zas: delež zasuka naslonjenega vogala;
+  // wp, h0, h1, n0, n1 (K1589): po prvem udarcu repa ostane pri hitrem avtu (h0–h1, m/s) ali po močnem udarcu nosu (n0–n1, m/s v ograjo)
+  // največ wp rad/s vrtenja; pri hitrem avtu je rep tudi brez odboja. Avto zato zdrsne ob ograji, namesto da ga rep odrine nazaj na cesto
   // prag, rk, eR, eTk: prvi udarec repa (delež praga udarca KC.wall.v0, ročica, dodana prožnost, delež KC.wall.eT); rw, rx: vrtenje, ki
   // po njem ostane (delež, največ rad/s); o0, o1: nos stopinj stran od vzporednice, med katerima okno prepusti vožnjo običajnim zakonom;
   // wi: vrtenje nosu v ograjo (rad/s), od katerega vozijo običajni zakoni, dokler nos kaže vanjo (ob gumah se avto sicer zavrti);
   // vp, vk: hitrost avta (m/s), do katere okna ni in od katere ima vso moč
   // ps, pk: ko voznik sam obrne volan stran od ograje, se okno umakne običajnemu krmiljenju: do ps (m/s) povsem, od pk naprej nič
-  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3, vp: 5, vk: 8, ps: 10, pk: 17 };
+  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wp: 0.35, h0: 24, h1: 34, n0: 12, n1: 18, wi: 0.3, vp: 5, vk: 8, ps: 10, pk: 17 };
   // udarec ali hitrejši naslon enega vogala (nx, nz: pravokotnica ograje proti cesti; zadaj: zadnji vogal): odpre okno, če je avto prost
   function udarec(c, nx, nz, zadaj) {
     var o = c.ogd; if (!o || c.ck) return;   // (avto brez tega stanja: goli avti v testih; beg pred policijo, c.ck: tam osi gum ne vozita, zato tudi okna ni)

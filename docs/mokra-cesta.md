@@ -6,4 +6,6 @@ Samo videz mokrega asfalta, ko na progi že dežuje; vreme, oprijem in fizika so
 
 Krogi kapljic se gibljejo, zato so na mirujoči sliki komaj vidni; vidni so le do ~38 m od kamere in samo, dokler dežuje (na cesti, ki je po dežju še mokra, jih ni).
 
+Luže so tam, kjer jih izračuna senčilnik (`dzB`, s celimi števili, zato enako na vsakem grafičnem čipu); isti račun ima `World.dez.lisa(x, z, voda)` za pljusk pod kolesi (`js/pljusk.js`): igralec, tekmeci, promet in posnetek dirke. Vožnje ne upočasnijo.
+
 Ogled: `index.html?proga=spa&vreme=dez`. Slike pred in po so v PR #1509.

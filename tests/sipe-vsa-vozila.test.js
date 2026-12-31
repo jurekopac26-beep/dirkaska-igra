@@ -8,6 +8,7 @@
 //      old window groups, the same count of knocks to the wreck and the same race, to the last bit. SIPE_BASE=<another copy of the game,
 //      one from before the panes> compares with that copy's core too (the proof before / after):
 //        git worktree add /tmp/prej 1e72718 && SIPE_BASE=/tmp/prej node tests/sipe-vsa-vozila.test.js
+//   10. K1594: every real touch (from PANE.v m/s) breaks a pane on the side struck, nose to tail both cars' at the first one, a rub none (paneHit)
 //   7. K209: the ORKAN's two mirrors; 9. K225b: the traffic's bus, semi and box truck on the road (Traffic._dent)
 //   8. K219: the vehicles with no glass at all (an empty list): no pane, no glass on the garage's list; all the others as before, to the last bit
 //   node tests/sipe-vsa-vozila.test.js
@@ -268,7 +269,7 @@ function drive(K, tid, secs) {
   } finally { Math.random = orig; }
 }
 {
-  const OFF = loadCore(); OFF.PANE.big = Infinity; OFF.PANE.d0 = 8; OFF.PANE.d1 = 9; OFF.PANE.from = 8; OFF.PANE.end = 99;   // (the panes switched off: no knock is big, the damage never reaches them)
+  const OFF = loadCore(); OFF.PANE.big = Infinity; OFF.PANE.d0 = 8; OFF.PANE.d1 = 9; OFF.PANE.from = 8; OFF.PANE.end = 99; OFF.PANE.v = Infinity;   // (the panes switched off: no knock is big, the damage never reaches them)
   const BASE = process.env.SIPE_BASE ? loadCore(process.env.SIPE_BASE) : null;
   const o = car(OFF, OFF.MODELS[0]); for (let k = 0; k < 6; k++) knock(OFF, o, 6, 1, 0);
   check('switched off, the panes follow the old groups alone', o.pane.out.every((v, i) => !!v === !!o.winOut[OFF.panesOf(o.m)[i].g]));
@@ -538,6 +539,48 @@ function drive(K, tid, secs) {
   check('K225b: its Car lost to another vehicle: the panes stay out, the next knock breaks a whole one', !lose.length, few(lose));
   check('K225b: no free Car: the panes break all the same', !full.length, few(full));
   check('K225b: back on the road whole: every pane back', !whole.length, few(whole));
+}
+
+// 10. K1594 (#2406): every real touch breaks a pane, on the side struck (Core.paneHit); into the back of another: its rear window and the striker's
+// windscreen at the first touch; a rub (closing under PANE.v) none; one crash one pane. By the game's own touch (Core.carCollide), every version of
+// the knocks, every car as the striker and as the one struck; between two rivals as with the player
+{
+  const M0 = C.MODELS.find(m => m.id === 'burja') || C.MODELS[0], KVS = [6, 1, 5], g = (c, k) => { const PL = C.panesOf(c.m), L = PL.map((q, i) => [q, i]).filter(x => x[0].g === k && !x[0].h); return !L.length || L.every(x => c.pane.out[x[1]]); };
+  const mk = (M, x, z, h, vx, vz, id, pl) => { const c = new C.Car(M, { id, phys: 'cs' }); c.dmgMode = 2; c.isPlayer = !!pl; c.place(x, z, h); c.vx = vx; c.vz = vz; return c; };
+  const run = (cv, A, B, sec) => { C.setTest({ cv }); let first = null; for (let i = 0; i < Math.round((sec || 0.3) / DT); i++) { for (const c of [A, B]) { c.x += c.vx * DT; c.z += c.vz * DT; c.h += c.w * DT; } const o = out(A) + out(B), h = C.carCollide(A, B); if (h > 0 && !first) first = { h, n: out(A) + out(B) - o, a: g(A, 0), b: g(B, 1) }; } C.setTest(null); return first; };
+  const rear = (MA, MB, v, pl) => { const B = mk(MB, 0, 0, 0, 15, 0, 1), A = mk(MA, -(MA.len + MB.len) / 2 - 0.05, 0.15, 0, 15 + v, 0, 2, pl); return [A, B]; };
+  const nos = [], drg = [], riv = [], side = [], dva = [];
+  for (const cv of KVS) for (const M of C.MODELS) {
+    if (!C.panesOf(M).length) continue;
+    for (const [MA, MB] of [[M, M0], [M0, M]]) { const [A, B] = rear(MA, MB, 5, true), f = run(cv, A, B); if (!f || !f.a || !f.b) nos.push(`${cv} ${MA.id}>${MB.id}${f ? '' : ' no touch'}`); }
+    { const [A, B] = rear(M, M0, 1.5, true), f = run(cv, A, B); if (!f || out(A) + out(B)) drg.push(`${cv} ${M.id}${f ? '' : ' no touch'}`); }
+  }
+  for (const cv of KVS) {
+    const [A, B] = rear(M0, M0, 5, false), f = run(cv, A, B); if (!f || !f.a || !f.b) riv.push('' + cv);
+    // into the left flank of a standing car: a left pane of its, the striker's windscreen; no pane on its right
+    const S = mk(M0, 0, 0, 0, 0, 0, 1), T = mk(M0, 0, -(M0.wid + M0.len) / 2 - 0.05, Math.PI / 2, 0, 6, 2, true), q = run(cv, T, S), PL = C.panesOf(M0);
+    if (!q || !g(T, 0) || !PL.some((p, i) => p.g === 2 && S.pane.out[i]) || PL.some((p, i) => p.g === 3 && S.pane.out[i])) side.push(cv + ' ' + S.pane.out);
+    if (out(S) !== 1 || out(T) !== 1) dva.push(`${cv} ${out(S)} ${out(T)}`);
+  }
+  check('K1594: into the back at 18 km/h more: the rear window of the one and the windscreen of the other at the first touch, every car both ways, three versions of the knocks', !nos.length, few(nos));
+  check('K1594: a rub (5 km/h) breaks none', !drg.length, few(drg));
+  check('K1594: the same between two rivals', !riv.length, few(riv));
+  check('K1594: into the left flank: a left pane, the striker\'s windscreen, none on the right', !side.length, few(side));
+  check('K1594: one crash (0.3 s of touches): one pane a car', !dva.length, few(dva));
+  // (the traffic's: a car's nose into the back of a vehicle, 18 km/h: its rear window at once, a vehicle with none back there another pane, a truck none)
+  const TR = ['caracoles', 'cusco', 'rastro', 'riohondo'].find(id => C.TRACKS.some(d => d.id === id)), was = Math.random, tb = []; Math.random = seeded(3); let nt = 0;
+  const r = new C.Race(new C.Track(C.TRACKS.find(d => d.id === TR)), { numAI: 1, playerGrid: 2, laps: 1, playerModel: M0, assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, traffic: true }), tf = r.tf; r.start();
+  for (const v of tf.veh.slice()) { const M = v.pm || C.PM.GEN[v.p]; if (!M || !C.panesOf(M).length || v.kind > 2) continue; nt++; tf._whole(v);
+    const l = -v.len / 2; tf._dent(v, 5, v.x + l * Math.cos(v.h), v.z + l * Math.sin(v.h), 1300); const PL = C.panesOf(M), big = (v.p === 2 || v.p > 4) && !v.pm, o = (i) => big ? (v.pn ? v.pn[0] : 0) >> i & 1 : v.car && v.car.pane.out[i], has = PL.some(q => q.g === 1);
+    if (PL.some((q, i) => q.g === 1 && !q.h && !o(i)) || (has || !big) !== PL.some((q, i) => o(i))) tb.push(M.id); tf._whole(v); }
+  Math.random = was;
+  check('K1594: the traffic struck from behind at 18 km/h: the rear window at once', nt > 5 && !tb.length, few(tb) || `${nt} vehicles`);
+  const c = mk(M0, 0, 0, 0, 0, 0, 1), st0 = state(c), hl = M0.len / 2; C.paneHit(c, C.PANE.v - 0.01, hl, 0); const a0 = out(c); C.paneHit(c, C.PANE.v, hl, 0); const a1 = out(c);
+  { const bad = []; for (const real of [0, 1]) { C.setTest(real ? { cv: 6 } : null); for (const v of tf.veh.filter(o => (o.p === 2 || o.p > 4) && !o.pm)) { tf._whole(v);
+    const W = C.PM.GEN[v.p].panes.findIndex(q => q.id === 'W'), at = (k, e) => { const l = e * v.len / 2; tf._dent(v, k / 3.6, v.x + l * Math.cos(v.h), v.z + l * Math.sin(v.h), 1300); return [(v.pn ? v.pn[0] : 0) >> W & 1, (v.pn ? v.pn[2] : 0) >> W & 1]; };
+    const a = at(12, 1), u = v.ud ? v.ud[0] : 0, b = at(35, 1), c0 = at(80, -1), d = at(80, 1); if (a + '' !== '0,1' || !(u >= 0.1) || b + '' !== '0,1' || c0[0] || real && !d[0]) bad.push([v.p, real, a, u, b, c0, d].join(' ')); tf._whole(v); if (v.pn.some(x => x)) bad.push('whole ' + v.p); } }
+    C.setTest(null); check('K1613: a bus, a semi: the windscreen (laminated) cracks at 12 and 35 km/h and stays in, a hard knock in the face takes it out', !bad.length, bad.slice(0, 4).join(' | ')); }
+  check('K1594: the threshold is PANE.v; the pane alone, no damage', a0 === 0 && a1 === 1 && g(c, 0) && state(c) === st0, `${a0} ${a1}`);
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

@@ -134,6 +134,9 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
     const t = tableSrc(k); if (!t) { miss.push('(no table ' + k + ')'); continue; }
     for (const s of literals(t)) if (/[a-zčšž]{2}/.test(s) && !/^(power|grip|weight|drift|clean|body|engine|motor|gume|zavore|aero|paint)$/.test(s) && !has(s) && !Lang.SAME.has(s)) miss.push(k + ': ' + s);
   }
+  const klik = noComments(read('js/garage-klik.js')), sk = /const SK = (\[[\s\S]*?\]\]);/.exec(klik), groups = sk ? [...sk[1].matchAll(/\['[a-z]+', '([^']+)', \[/g)].map((m) => m[1]) : [];   // (a tap on the car: the groups of its menu)
+  if (groups.length < 5) miss.push('(no groups in js/garage-klik.js)');
+  for (const s of groups) if (!has(s) && !Lang.SAME.has(s)) miss.push('SK: ' + s);
   check('the garage: every text and label of garaza.html and of its tables has its English', !miss.length, miss.slice(0, 14).join(' | '));
 }
 
