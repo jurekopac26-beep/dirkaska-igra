@@ -5485,6 +5485,17 @@ const Core = (function () {
   // (ovStik found R on the outline: where that side is crushed already it goes on in, as far as the metal has given way)
   const zNot = (c, R, ch, sh) => { const L = kZl(c), f = L ? zSme(c, R, _ov.nx, _ov.nz, ch, sh) : -1; if (f < 0 || !(kZm(c, L, f, R.x, R.z) > 0.03)) return false; _zO.set(c, { R, f, p: 0 }); return true; };
   let _celT = false;   // (the touch is the start of a wall or a steep barrier line, js/trki/celo.js: wallR's steep-hit damping, K1589, is not for it)
+  // (K1677: the nose in an inside corner, its two front corners at faces of two walls (free driving's own, Track.wall2; ahead by the step's way at
+  // most, they seldom meet them in the same step): there is no one face to flatten the nose against, each corner takes its own push with its whole
+  // lever. With wallR's shorter one the second push gave back less of the first one's turn, and the car stopped across the corner, wedged)
+  let _kotT = false; const _kw = [0, 0, 0];
+  function noseIn(c, trk, k, nx, nz, ch, sh, dt) {
+    if (k > 1 || c.corners.length !== 4) return false; const p = c.corners[k ^ 1], x = c.x + p[0] * ch - p[1] * sh, z = c.z + p[0] * sh + p[1] * ch;
+    if (trk.wall2(x, z, c.y || 0, _kw)) return _kw[0] * nx + _kw[1] * nz < 0.7;
+    if (!trk.wall2(x + c.vx * dt, z + c.vz * dt, c.y || 0, _kw)) return false;
+    // (a fast car's step ends past the middle of a thin wall, and its far face answers: the face it comes to is the other one. Else one straight thin wall is a corner)
+    return (_kw[0] * c.vx + _kw[1] * c.vz > 0 ? -1 : 1) * (_kw[0] * nx + _kw[1] * nz) < 0.7;
+  }
   function wallR(c, wx, wz, nx, nz, k, trk, sn, dt, R) {
     const W = SNOV && sn !== 1 && sn != null ? SNOV.odziv(sn, KC.wall) : KC.wall; let ax = wx, az = wz, mk = 0;
     if (k >= 0) { const vn0 = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz, cr = clamp(-W.face * vn0, W.cr0, W.cr1), ch = Math.cos(c.h), sh = Math.sin(c.h), P = c.corners, Y = c.phys === 'nova' && !_ne1.has(c) && kZl(c) ? P.map((p, j) => kZk(c, j, nx, nz)) : null, y = (j) => (Y ? Y[j] : 0), D = wallRoom(c, trk, k, W.cr0 + y(k)); let sw = 0, dm = 0;   // (Y: the metal crushed there before; not where the barrier stays in one step, _ne1)
@@ -5495,7 +5506,7 @@ const Core = (function () {
       ax /= sw; az /= sw; }
     // (od: the first slap of the tail after the nose's knock. The car is nearly along the barrier by then and its flank takes the push, not the
     // corner alone: a shorter lever, a little more bounce, already at a slow touch, and it never swings the nose back in: js/trki/drsenje.js)
-    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl || _celT ? 0 : sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - W.armC * cel); ax *= ar; az *= ar;   // (armC: K1589, a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
+    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl || _celT ? 0 : sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - (_kotT ? 0 : W.armC * cel)); ax *= ar; az *= ar;   // (armC: K1589, not in an inside corner, noseIn: a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
     const vn = (c.vx - c.w * az) * nx + (c.vz + c.w * ax) * nz; if (vn >= 0) return 0;   // (there it no longer closes: nothing)
     if (!od && k >= 0 && c.ogd) c.ogd.vh = k < 2 ? -vn : 0;   // (how hard the nose hit: the tail's slap after it, hit; a knock by the tail forgets it)
     const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = (1 - W.eC * cel * sstep(4.5, 28, -vn)) * (1 - fast) * ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
@@ -5707,8 +5718,10 @@ const Core = (function () {
         const zV = zS !== null && (zS.a[k] > 0 || Z !== null && (Z.m >> k & 1) === 1);   // (Trki M5: a corner in it already, in its crushed metal)
         if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) { _celT = true; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = false; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
       }
+      if (trk.free && !_kotT && krOn(c)) _kotT = noseIn(c, trk, k, nx, nz, ch, sh, dS);
       touch(wx, wz, pen, nx, nz, k);
     }
+    _kotT = false;
     // a tall island's middle (def.rings isl 'tall': R.mid across, the stone in its ring of tyres, narrower than a car is long): the car's body as its circles along it
     // (as carCollide's), not only its corners, so that it cannot slide over it sideways
     // (trk._round: those and def.pillars, the fixed round posts)

@@ -260,6 +260,24 @@ function others(model, cv) {
 }
 stats.kamen = others('kamen'); stats.goljat = others('goljat'); stats.formula = others('formula'); stats.mravlja = others('mravlja');
 stats.real = others('kaze', 6); stats.realBig = others('kamen', 6);
+// Realistična: one straight wall is no inside corner (core.js noseIn) however thin it is: a fast car's step ends past its middle, where its far
+// face answers. So the knock is the same on a wall 0.2 m, 1 m and 6 m thick (its turn and its speed 1.5 s after it, the pedals off)
+{
+  C.setTest({ cv: 6 });
+  const r2 = drive('kaze', 0), P2 = r2.player, diff = []; let n = 0;
+  const after = (hx, v, a) => {
+    const b = B.add(B.box(X0 + 20 + hx, Z0, hx, 120, 0)); K = 0;
+    P2.place(X0 + 20 - 6 * Math.cos(a) - P2.m.len / 2 - 0.3, Z0 - 6 * Math.sin(a), a); P2.vx = Math.cos(a) * v; P2.vz = Math.sin(a) * v; P2.w = 0; P2.steer = 0;
+    for (let k = 0; k < 180; k++) step(r2, 0, 0, 0);
+    B.remove(b); return `${f2((P2.h - a) / RAD)}° ${f2(P2.speed)} m/s`;
+  };
+  for (const v of [30, 60, 70, 80, 90, 100]) for (const deg of [0, 10, 20, 30, 45]) {
+    const thick = after(3, v, deg * RAD);
+    for (const hx of [0.1, 0.5]) { n++; const R = after(hx, v, deg * RAD); if (R !== thick) diff.push(`${v} m/s ${deg}° ${2 * hx} m: ${R}, 6 m: ${thick}`); }
+  }
+  check('Realistična: a straight wall 0.2 m and 1 m thick gives the same knock as one 6 m thick (it is no inside corner)', !diff.length, `${n} knocks` + (diff.length ? '; ' + diff.slice(0, 4).join(', ') : ''));
+  C.setTest({});
+}
 
 // 4b. a body added where a car is (T8, T11 during the drive): the car passes through it until it is clear of it, then the body is solid
 // for it too; another car hits it at once
