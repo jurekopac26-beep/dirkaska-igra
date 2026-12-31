@@ -108,5 +108,6 @@ Krog je pregledan na 38 mestih (vsakih 500 m) s kamero za avtom; popravljena so 
 
 - **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 423 tisoč oglišč (največ 589 tisoč); enako kot pred krogom.
 - **Čas slike na NIZKI** (stoječ avto, mediana 21 slik na mesto, izmenično, isti stroj, programsko risanje): 1,06 km 188 → 175 ms, 7,35 km 223 → 220 ms, 14,11 km 213 → 212 ms, 15,6 km 247 → 255 ms. Razlike so v mejah šuma; prva različica bankine (dva šuma na piko) je bila pri 1,06 km za okoli 9 % počasnejša, zato je zamenjana z enim branjem slike šuma.
+- **Gole lise ob asfaltu (K1874, 31. 12. 2026):** ploščate krpe tal ob robu prevzamejo barvo bankine, na kateri ležijo (prej so ostale svetle, kjer bankina stoji nad golim terenom). Odtenek je **ocena**, umerjena na slikah pri 300, 3000 in 5000 m; obrisi so od blizu še rahlo vidni.
 - **Vir:** © OpenStreetMap, ODbL 1.0; glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave (Wikimedia Commons iz okolja ni dosegljiv).
 - **Kar ostane:** siv vboklo oblikovan zid pri 4,6 km desno, prazne trate med bloki (0,6, 17,35, 17,6 km), pločnik, ki se pri 0,1 in 0,85 km konča naravnost; v skupni kodi mnogokotne sence krošenj, blede lise ob asfaltu in konci stranskih cest.

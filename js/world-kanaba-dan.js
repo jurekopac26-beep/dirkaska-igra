@@ -51,7 +51,9 @@
     const byRoad = (p, dd, tol) => near(p.x, p.z) >= dd && !landmark(p.x, p.z) && Math.abs(p.y - p.hy) < (tol || 1.6);
     const free = (p, r, dd, mr) => byRoad(p, dd, 2.0) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= (mr == null ? 0.7 : mr);
     const claim = (p, r) => { own.push([p.x, p.z, r]); exclPush(p.x, p.z, r + 0.6); nThings++; return p; };
-    const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
+    // (the shelf over a cut bank lies over the ground: js/world-kanaba-obcestje.js, topAt; what is set down on the ground there would stand half buried in it)
+    const buried = (p, r) => { if (!LOOK.topAt) return false; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (LOOK.topAt(p.x + a, p.z + b) - gy(p.x + a, p.z + b) > 0.12) return true; return false; };
+    const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr) && !buried(p, r)) return claim(p, r); } return null; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const G = (p) => scen.get(p.x, p.z);
     const along = (p, flip) => p.rot + (flip ? PI : 0);
