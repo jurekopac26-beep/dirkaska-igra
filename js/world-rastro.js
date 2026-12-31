@@ -195,7 +195,7 @@
       g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
     if (kind === 0) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.024, 0.5, 5, [0.43, 0.39, 0.32], null, 0.014);
-      const cs = [[0.19, 0.31, 0.12], [0.15, 0.27, 0.1], [0.24, 0.36, 0.14], [0.17, 0.3, 0.13]];
+      const cs = [[0.24, 0.38, 0.145], [0.2, 0.34, 0.125], [0.285, 0.42, 0.16], [0.22, 0.37, 0.15]];
       API.puff(g, 0, 0.7, 0, 0.25, 0.66, cs[0], R, 0.3, 0.6, 1.34); [[0.21, 0.58, 0.06, 0.2, 3], [-0.03, 0.57, 0.22, 0.19, 2], [-0.21, 0.6, 0, 0.2, 0], [0.02, 0.56, -0.21, 0.2, 1]].forEach(([x, y, z, q, k]) => API.puff(g, x, y, z, q, 0.72, cs[k], R, 0.34, 0.52, 1.3));   // (a lumpy crown of five clumps: dark inside and underneath, sunlit on top)
     } else if (kind === 1) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.018, 0.76, 5, [0.52, 0.48, 0.4], null, 0.01);
@@ -209,11 +209,11 @@
       API.ROCK_SMOOTH = false; cyl(g, 0, -0.02, 0, 0.06, 0.62, 5, [0.2, 0.15, 0.1], null, 0.05);
       for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.3; frond(0, 0.6, 0, a, 0.55 + R() * 0.12, 0.12, 0.36, 0.08, k % 2 ? [0.22, 0.42, 0.14] : [0.27, 0.48, 0.16], [0.36, 0.54, 0.2]); }
     } else if (kind === 4) {
-      API.ROCK_SMOOTH = false; const bark = [0.4, 0.3, 0.22], nd = [0.13, 0.24, 0.1], ndt = [0.2, 0.32, 0.13];
+      API.ROCK_SMOOTH = false; const bark = [0.4, 0.3, 0.22], nd = [0.155, 0.275, 0.115], ndt = [0.22, 0.35, 0.14];
       cyl(g, 0, -0.02, 0, 0.03, 0.9, 5, bark, null, 0.018);
       // (three whorls, the lowest the widest: each branch leaves the trunk level and turns up at its end, where it carries a flat tuft of needles, dark
       // underneath, closed from below, as the driver sees it; all of them end at nearly one height, the flat-topped candelabra of the grown tree)
-      const dk = [0.07, 0.14, 0.06]; [[0.69, 0.36, 6, 0.12], [0.78, 0.27, 5, 0.115], [0.86, 0.15, 4, 0.1]].forEach(([y, len, n, q], w) => { for (let k = 0; k < n; k++) { const a = (k + w * 0.5) / n * TAU + R() * 0.35, L = len * (0.88 + R() * 0.2), ca = Math.cos(a), sa = Math.sin(a), mx = ca * L * 0.62, mz = sa * L * 0.62, ey = lerp(y + 0.1, 0.93, 0.45) + R() * 0.025;
+      const dk = [0.085, 0.165, 0.07]; [[0.69, 0.36, 6, 0.12], [0.78, 0.27, 5, 0.115], [0.86, 0.15, 4, 0.1]].forEach(([y, len, n, q], w) => { for (let k = 0; k < n; k++) { const a = (k + w * 0.5) / n * TAU + R() * 0.35, L = len * (0.88 + R() * 0.2), ca = Math.cos(a), sa = Math.sin(a), mx = ca * L * 0.62, mz = sa * L * 0.62, ey = lerp(y + 0.1, 0.93, 0.45) + R() * 0.025;
         ouRod(g, [0, y, 0], [mx, y + 0.015, mz], 0.008, bark, 3); ouRod(g, [mx, y + 0.015, mz], [ca * L, ey, sa * L], 0.007, bark, 3);
         cone(g, ca * L, ey, sa * L, q, 0.06, 5, k % 2 ? nd : ndt, ndt, a); cone(g, ca * L, ey, sa * L, q, -0.045, 5, nd, dk, a); } });
       cone(g, 0, 0.92, 0, 0.11, 0.08, 5, nd, ndt, 0); cone(g, 0, 0.92, 0, 0.11, -0.05, 5, nd, dk, 0);
