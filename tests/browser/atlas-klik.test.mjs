@@ -66,17 +66,17 @@ try {
   await toMap();
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
-  T.check('OPEN ROADS tapped: its sheet, the map closed, 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 6, JSON.stringify(or));
-  // v25 (17. 12., the mock-up »Kariera open roads«): upright the hut, OPEN ROADS, ★ 0/70 (a cup 10, World 20), six tall gold cards, World last
+  T.check('OPEN ROADS tapped: its sheet, the map closed, 7 cups · 42 tracks · 85 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '7 cups · 42 tracks · 85 races' && or.cards === 7, JSON.stringify(or));
+  // v25 (17. 12., the mock-up »Kariera open roads«): upright the hut, OPEN ROADS, ★ 0/80 (a cup 10, World 20), seven tall gold cards, World last
   { const v = await page.evaluate(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog.cesta.v25'); if (!s) return null; const L = [...s.querySelectorAll('.kv-list .kv-card')];
       return { vis: getComputedStyle(s.querySelector('.kv')).display, hero: /openroads-3d/.test((s.querySelector('.kv-3d') || {}).src || ''), en: (s.querySelector('.kv-en') || {}).textContent, st: (s.querySelector('.kv-est') || {}).textContent,
         cards: L.length, cups: L.filter(c => c.classList.contains('cup')).length, last: (L[L.length - 1] || { dataset: {} }).dataset.id, go: s.querySelectorAll('.kv-list button.kv-go').length, wl: !!s.querySelector('.kv-card.world.lkd .kv-go.need') }; });
-    T.check('OPEN ROADS v25: the hut, ★ 0/70, 6 tall gold cards (5 START), World last and locked (0/5)', v && v.vis === 'block' && v.hero && v.en === 'OPEN ROADS' && /0\/70/.test(v.st) && v.cards === 6 && v.cups === 6 && v.last === 'o-world' && v.go === 5 && v.wl, JSON.stringify(v)); }
+    T.check('OPEN ROADS v25: the hut, ★ 0/80, 7 tall gold cards (6 START), World last and locked (0/5)', v && v.vis === 'block' && v.hero && v.en === 'OPEN ROADS' && /0\/80/.test(v.st) && v.cards === 7 && v.cups === 7 && v.last === 'o-world' && v.go === 6 && v.wl, JSON.stringify(v)); }
   await menuClick('[data-act="kkev:o-europe"]'); await page.waitForTimeout(300);
   const cup = await st();
   T.check('a cup opened: its name', /Europe Cup/.test(cup.h), JSON.stringify(cup));
   await menuClick('.kk-back'); await page.waitForTimeout(300);
-  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 6);
+  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 7);
   await menuClick('[data-act="kkatlas"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800);
   T.check('OPEN ROADS\' ‹: the map again', (await st()).atlas);
   await page.click('[data-cap="circuit"]'); await page.waitForTimeout(500);
