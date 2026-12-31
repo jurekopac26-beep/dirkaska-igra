@@ -123,7 +123,7 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Dvanajsti krog videza«). V gn
 
 ## Brez nevidne ograje (31. 12. 2026, veja `proge/pikes-ograja-K1713-3112`)
 
-Kot na asfaltu (`docs/proge/pikes.md`, »Brez nevidne ograje«): odprtih 2,84 km levo in 1,33 km desno, avto več kot 11,5 m od roba ceste se vrne na progo. Makadam ima svoj `def.rock` (ograje, penaste stene in mreže stojijo malo drugače: 1527,5 m levo, 2387,5 m desno).
+Kot na asfaltu (`docs/proge/pikes.md`, »Brez nevidne ograje«): odprtih 2,84 km levo in 1,33 km desno, avto več kot 11,5 m od roba ceste se vrne na progo. Makadam ima svoj `def.rock` (ograje, penaste stene in mreže stojijo malo drugače: 1527,5 m levo, 2387,5 m desno). Trdih je tudi 158 narisanih vozil in stavb (`def.pillars`).
 
 ## Vir
 
