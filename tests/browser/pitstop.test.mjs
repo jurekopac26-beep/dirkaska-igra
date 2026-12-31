@@ -25,7 +25,7 @@ try {
   // in the page: on to the next way in (the autopilot asked for at the end of a lap; on the way in the car damaged, the tank as asked), the
   // race and the renderer stepped (the film camera), until the panel shows; then 1 s more
   const toPanel = (fuel) => page.evaluate((fuel) => {
-    const g = window.__game, P = g.race.player, Tk = g.race.track; Render.scene.visible = false; let set = false;
+    const g = window.__game, P = g.race.player, Tk = g.race.track; Render.scene.visible = false; let set = false; BoksiPogled.off();   // (the replay's camera is measured here; the race's own view: boksi-pogled.test.mjs)
     for (let k = 0; k < 40000 && !g.pitStop.on; k++) {
       if (P.lap >= 1 && !P.inPit && !Tk.pitAt(P.q.s) && !P.pitWant && !g.pitAuto.st) P.pitWant = true;
       if (!set && Tk.pitAt(P.q.s + 150) && P.pitWant) { set = true; P.fuel = fuel; P.dmg = 0.6; P.dz = [0.7, 0.1, 0.5, 0.05]; }   // (damaged and the tank as asked, just before the way in)
@@ -40,10 +40,10 @@ try {
       want: Lang.dec(Core.stopDur(P, g.race, g.pitStop.def).toFixed(1)) + ' s', cam: Render.pitCamInfo && { f: +Render.pitCamInfo.f.toFixed(3), s: Render.pitCamInfo.s }, pitBar: document.getElementById('h-pit').classList.contains('on'), dmg: P.dmg, rep: P.repairN || 0 };
   }, fuel);
   // in the page: on to the hand-back, stepped in 0.1 s; while the panel shows its bar and seconds (bar 1), then the bar under the map (bar 2),
-  // the pit stop's camera (how far pulled back, f; how far swung to the car's side, s; the seconds since CONFIRM, tc); what the stop got (its duration, what it did)
+  // the pit stop's camera as the replay shows it (how far pulled back, f; how far swung to the car's side, s; the seconds since CONFIRM, tc); what the stop got (its duration, what it did)
   const toHandBack = (pre) => page.evaluate((pre) => {
     const g = window.__game, P = g.race.player, el = document.getElementById('h-stop'), pb = document.getElementById('h-pit'), o = { b1: [], b2: [], cam: [], t: 0, arrive: null, decide: null, hand: null, dur: null, plan: null, rep0: P.repairN || 0, hm: [], wear: null };
-    Render.scene.visible = false;
+    Render.scene.visible = false; BoksiPogled.off();   // (a live frame between the calls may have taken the race's own view of the stop)
     for (let k = 0; k < 3000 && g.pitAuto.st; k++) {
       const on0 = g.pitStop.on;
       for (let i = 0; i < 6; i++) { g.sim(1 / 60, false, 0, 0); Render.frame(1 / 60, 1, P, 'chase', {}); o.t += 1 / 60; if (P.pitState === 'repair' && o.arrive == null) { o.arrive = o.t; o.dur = P.pitDur; o.plan = P.pitPlan && Object.assign({}, P.pitPlan); }

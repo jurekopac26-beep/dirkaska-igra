@@ -38,6 +38,8 @@ const frame = (page, tod, on, sh = null, rain = 0) => page.evaluate(([tod, on, s
 const near = (a, b) => Math.abs(a - b) < 1e-9;   // (the blend of the two hours rounds in the last places)
 const zero = (u) => !!u && u.k.every((v) => v === 0) && u.t === 0 && u.f === 0 && u.c === 0 && u.w === 1;   // (w: the sky in a puddle as it was)
 const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
+// the mean of the picture's darker half, 0 .. 1 (over all its pixels: no single step of 1/255 decides, as it does at the edge of the darkest tenth)
+const dark = (px) => { const l = []; for (let i = 0; i < px.length; i += 4) l.push(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114); l.sort((a, b) => a - b); const n = l.length >> 1; let t = 0; for (let i = 0; i < n; i++) t += l[i]; return +(t / n / 255).toFixed(4); };
 // the picture's darkest tenth and its middle, 0 .. 1
 const tone = (px) => { const l = []; for (let i = 0; i < px.length; i += 16) l.push(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114); l.sort((a, b) => a - b); return { d: +(l[Math.floor(l.length * 0.1)] / 255).toFixed(3), m: +(l[l.length >> 1] / 255).toFixed(3) }; };
 try {
@@ -101,13 +103,14 @@ try {
 
   // 4. quality low (the phone's): the three per-pixel parts are not compiled in (the shader costs what main's does), the light of light()
   // (the ground's, the exposure) works as on the other qualities
+  await page.close();   // (its race would go on being drawn beside the next page's loading: on a slow runner that took over 300 s)
   const L = await openGame(browser, srv.base + '/index.html', { ...SET, detail: 'low' }, { width: 640, height: 300 }, { seed: 11 });
   await L.page.addInitScript(() => { window.__svLow = [0, 0];
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM')) window.__svLow[t.indexOf('#define SV_LOW') >= 0 && t.indexOf('#define SV_LOW') < t.indexOf('#define SV_LAM') ? 1 : 0]++; return f.call(this, s, t); }; } });
   await race(L.page, 'chapman', 1200);
-  const lowL = await L.page.evaluate(() => window.__svLow), l1 = await frame(L.page, 'day', null, 1), l0 = await frame(L.page, 'day', 0, 1), la = tone(l1.px), lb = tone(l0.px);
+  const lowL = await L.page.evaluate(() => window.__svLow), l1 = await frame(L.page, 'day', null, 1), l0 = await frame(L.page, 'day', 0, 1), la = tone(l1.px), lb = tone(l0.px), ka = dark(l1.px), kb = dark(l0.px);
   T.check('quality low: every changed shader built without the per-pixel parts', lowL[1] > 2 && lowL[0] === 0, JSON.stringify(lowL));
-  T.check('quality low, day: the ground\'s light and the exposure as on the other qualities, the picture not burnt out', l1.gnd[1] > l0.gnd[1] * 1.3 && near(l1.hemiI, d1.hemiI) && near(l1.sunI, d1.sunI) && la.d > lb.d * 1.08 && la.m < 0.7, JSON.stringify([la, lb, l1.gnd, l0.gnd]));
+  T.check('quality low, day: the ground\'s light and the exposure as on the other qualities, the picture not burnt out', l1.gnd[1] > l0.gnd[1] * 1.3 && near(l1.hemiI, d1.hemiI) && near(l1.sunI, d1.sunI) && la.d > lb.d && ka > kb * 1.08 && la.m < 0.7, JSON.stringify([la, lb, ka, kb, l1.gnd, l0.gnd]));
   T.check('quality low: no page errors', L.errors.length === 0, L.errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));

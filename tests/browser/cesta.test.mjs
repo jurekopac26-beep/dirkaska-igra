@@ -39,16 +39,22 @@ const look = (page) => page.evaluate(() => {
 });
 // what the road and its paint are made of, whatever meshes they are split into (on a phone js/telefon-spoj.js joins them into fewer
 // meshes): for each kind and colour the points, the triangles, the extent (cm) and the sum of the triangles' hashes (their corners in
-// the world, to the cm, in order: the same triangles in any order and any split give the same sum; one gone or moved another one)
+// the world, to the cm, in order: the same triangles in any order and any split give the same sum; one gone or moved another one).
+// A face not turned up is never seen from a road (one-sided) and some worlds drop it at once (js/world-spa.js spaSkrite): neither it nor a point
+// that only such faces use counts here
 const content = (page) => page.evaluate(() => {
   const by = {}, v = new THREE.Vector3(), W = Render.world; W.root.updateMatrixWorld(true);
   const mix = (h, x) => { h = Math.imul(h ^ (x | 0), 0x9e3779b1); return h ^ (h >>> 15); };
   W.root.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !/^(asfalt|barva)$/.test(m.userData.cesta)) return;
     const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, k = m.userData.cesta + ' ' + m.color.getHexString();
     const e = by[k] || (by[k] = { verts: 0, tris: 0, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], h1: 0, h2: 0 }), q = new Int32Array(P.count * 3);
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); ['x', 'y', 'z'].forEach((c, j) => { const x = q[i * 3 + j] = Math.round(v[c] * 100); e.box[j] = Math.min(e.box[j], x); e.box[j + 3] = Math.max(e.box[j + 3], x); }); }
-    e.verts += P.count; e.tris += n / 3;
-    for (let t = 0; t < n; t += 3) { let a = 1, b = 2; for (let c = 0; c < 3; c++) { const i = I ? I.getX(t + c) : t + c; for (let j = 0; j < 3; j++) { a = mix(a, q[i * 3 + j]); b = mix(b, q[i * 3 + j] + 77); } } e.h1 = (e.h1 + a) | 0; e.h2 = (e.h2 + b) | 0; } });
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); ['x', 'y', 'z'].forEach((c, j) => { const x = q[i * 3 + j] = Math.round(v[c] * 100); }); }
+    const at = (t, c) => (I ? I.getX(t + c) : t + c) * 3, one = m.side === THREE.FrontSide, used = new Set();
+    for (let t = 0; t < n; t += 3) { const p = at(t, 0), r = at(t, 1), s = at(t, 2);
+      if (one && (q[r + 2] - q[p + 2]) * (q[s] - q[p]) - (q[r] - q[p]) * (q[s + 2] - q[p + 2]) <= 0) continue;
+      for (const i of [p, r, s]) { used.add(i); for (let j = 0; j < 3; j++) { e.box[j] = Math.min(e.box[j], q[i + j]); e.box[j + 3] = Math.max(e.box[j + 3], q[i + j]); } }
+      e.tris++; let a = 1, b = 2; for (let c = 0; c < 3; c++) { const i = I ? I.getX(t + c) : t + c; for (let j = 0; j < 3; j++) { a = mix(a, q[i * 3 + j]); b = mix(b, q[i * 3 + j] + 77); } } e.h1 = (e.h1 + a) | 0; e.h2 = (e.h2 + b) | 0; }
+    e.verts += used.size; });
   return Object.keys(by).sort().map(k => [k, by[k]]);
 });
 const same = (a, b) => a.length >= 2 && JSON.stringify(a) === JSON.stringify(b);
@@ -94,8 +100,9 @@ try {
   await startTrack(page, 'spa');
   const spa0 = await look(page);
   await page.evaluate(() => { World.cesta.PROGE.spa = window.__cestaSpa; });
-  T.check('Spa built without the look: the same meshes and vertices, the builder\'s material on the road again (the look adds no draw call and no vertex)',
-    off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && spa0.meshes === spa.meshes && spa0.verts === spa.verts && spa0.plain === spa.plain + spa.road, JSON.stringify({ spa0, meshes: spa.meshes, verts: spa.verts, plain: spa.plain, road: spa.road }));
+  // (js/world-spa.js spaZdruzi joins meshes of one material: the look's own materials leave a few apart, the points stay the same)
+  T.check('Spa built without the look: the same meshes (but for the few joined by material) and vertices, the builder\'s material on the road again (the look adds no draw call and no vertex)',
+    off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && Math.abs(spa0.meshes - spa.meshes) <= 4 && spa0.verts === spa.verts && Math.abs(spa0.plain - spa.plain - spa.road) <= 4, JSON.stringify({ spa0, meshes: spa.meshes, verts: spa.verts, plain: spa.plain, road: spa.road }));
 
   await startTrack(page, 'tianmen');
   const tia = await look(page), tiaC = await content(page);
@@ -623,6 +630,8 @@ try {
         m = Math.sqrt(m); if (m > worst) worst = m; if (m > 4.5) far++;
       }
       // (the posts by rows: the gaps, each one's distance from the road's asphalt, and the highest surface under it but its own top and foot)
+      // (a mesh along the whole road draws only what the camera has in view, js/world-seoul.js poCesti: here all of it)
+      for (const m of meshes) if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity);
       const P = W.stebricki || [], np = P.length / 4, rows = new Map(), rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
       for (let k = 0; k < np; k++) { const r = P[k * 4 + 3]; if (!rows.has(r)) rows.set(r, []); rows.get(r).push(k); }
       let gMin = 1e9, gMax = 0, lone = 0, road = 1e9, none = 0, off = 0;
@@ -742,6 +751,8 @@ try {
         m = Math.sqrt(m); if (m > worst) worst = m; if (m > 4.5) far++;
       }
       // (the posts by rows: the gaps, each one's distance from the road's asphalt, and the highest surface under it but its own top and foot)
+      // (a mesh along the whole road draws only what the camera has in view, js/world-seoul.js poCesti: here all of it)
+      for (const m of meshes) if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity);
       const P = W.stebricki || [], np = P.length / 4, rows = new Map(), rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
       for (let k = 0; k < np; k++) { const r = P[k * 4 + 3]; if (!rows.has(r)) rows.set(r, []); rows.get(r).push(k); }
       let gMin = 1e9, gMax = 0, lone = 0, road = 1e9, none = 0, off = 0;

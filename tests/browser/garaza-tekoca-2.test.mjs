@@ -1,7 +1,8 @@
 // The garage's work done in steps (24. 12. 2026), what it must not break: found by the review of »garaža šteka«.
 //  1. A part's preview shut and another part's menu opened at once, before the real car is back: shut too, the car is the player's own
 //     again, no part on it that was not bought.
-//  2. Another car picked and the finger turning it at once: the wall's screens show its numbers, not the old car's till the turn stops.
+//  2. Another car picked and the finger turning it at once: the strip of numbers over the buttons shows its numbers, not the old car's till
+//     the turn stops.
 //  3. A slow phone (the processor 4x slower, a picture of the stage 200 ms): another car stands on the table after at most two pictures,
 //     not a small share of its building after each.
 //  4. The sound made after the first touch only: before it the browser refuses it and warns about it, a warning for every voice. Then in
@@ -9,7 +10,7 @@
 //  5. A car painted, or a film put on it: the new body's own hidden parts stay hidden (a tub under the shut bonnet).
 //   node tests/browser/garaza-tekoca-2.test.mjs
 // @run 480 s
-// @run with ^js\/(garage|garage3d|garage-videz|sfx)\.js$
+// @run with ^js\/(garage|garage3d|garage-klik|sfx)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-tekoca-2');
@@ -34,13 +35,15 @@ try {
       tap('ogledala'); g.closeMenu(); __bare(true); await wait(() => !G.previewing && G.idle); await wait(() => G.idle); __bare(false);
       return { own, wing, mid, end: on(), pv: G.previewing }; });
     T.check('a part\'s preview shut and another part\'s opened at once: shut too, the player\'s own car again, no part on it that was not bought', r.wing !== r.own && r.mid === r.wing && r.end === r.own && !r.pv, JSON.stringify(r)); }
-  // another car, the finger turning it: its numbers on the screens
-  { const r = await page.evaluate(async () => { const g = __garage, G = Garage3D, st = GarageVidez.mon.st, u = G._dbg.user, fr = () => new Promise(requestAnimationFrame), from = G.cur.M.id;
-      const px = () => st.screens.map(pm => { const c = pm.material.map.image; return c.getContext ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data.reduce((a, b) => (a * 31 + b) | 0, 7) : 0; }), m0 = px(), k0 = st.carKey;   // (carKey: set once both are painted)
+  // another car, the finger turning it: its numbers in the strip
+  { const r = await page.evaluate(async () => { const g = __garage, G = Garage3D, u = G._dbg.user, fr = () => new Promise(requestAnimationFrame), from = G.cur.M.id;
+      const st = document.querySelector('#g-klik .gk-st'), txt = () => st.innerText.replace(/\s+/g, ' ').trim(), was = txt();
       u.drag = true; g.pickCar('strelica'); let n = 0; while (G.cur.M.id === from && n++ < 3000) await fr(); const to = G.cur.M.id;
-      let k = 0; for (; k < 240 && !(st.carId === to && st.carKey !== k0); k++) { u.yaw += 0.01; await fr(); }
-      const o = { from, to, screens: st.carId, frames: k, turning: G.turning, painted: px().filter((m, i) => m !== m0[i]).length, n: st.screens.length }; u.drag = false; return o; });
-    T.check('another car picked and turned at once: the screens show its numbers while the finger still turns it', r.to !== r.from && r.n > 0 && r.turning && r.screens === r.to && r.frames < 240 && r.painted === r.n, JSON.stringify(r)); await rest(page); }
+      let k = 0; for (; k < 240 && txt() === was; k++) { u.yaw += 0.01; await fr(); }
+      const o = { from, to, frames: k, turning: G.turning, was, now: txt(), sees: !!st.offsetHeight }; u.drag = false; return o; });
+    T.check('another car picked and turned at once: the strip of numbers is its own while the finger still turns it', r.to !== r.from && r.turning && r.sees && !!r.was && !!r.now && r.now !== r.was && r.frames < 240, JSON.stringify(r)); await rest(page);
+    const same = await page.evaluate(() => { const t = () => document.querySelector('#g-klik .gk-st').innerText.replace(/\s+/g, ' ').trim(), a = t(); GarageKlik.draw(); return { a, b: t(), car: Garage3D.cur.M.id }; });
+    T.check('... and the same numbers once it is at rest', same.a === same.b && same.a === r.now, JSON.stringify(same)); }
   // another car on a slow phone
   { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const L = [];
     for (const id of ['los4x4', 'sokol', 'kaze', 'vran', 'muscle']) { L.push(await page.evaluate(async (id) => { const R = Garage3D.renderer, o = R.render, G = Garage3D, from = G.cur; let n = 0;

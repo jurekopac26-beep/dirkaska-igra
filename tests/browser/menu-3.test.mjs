@@ -4,6 +4,7 @@
 //   node tests/browser/menu-3.test.mjs
 import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
+import { tapsAgain } from './dotik.mjs';
 
 await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 6. the layouts: upright (360 x 640 and 412 x 915), on its side (915 x 412 and 640 x 360): the menu, the track step, the quick list, the Earth
@@ -399,7 +400,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       T.check(`the yard's car tapped [${w}]: the garage in the page with it (open: car <id>, color <its colour>, drzava <the track's country>; loaded once), its ${w === 'back' ? 'back' : 'Izberi progo'}: the track step again, the same track, on the garage's car, its name on it (the address as it was)`,
         gar && gar.car === car1 && gar.color === car0.hex && (gar.drzava || '') === dz && loads === 1 && g.car === want && g.url === url0 && g.shown === 's-menu' && g.fr === 'off' && back.h1 === was && (back.name || '').includes(wname),
         JSON.stringify({ gar, loads, car0, car1, dz, g, url0, was, back, want, wname }));
-      await page.click('.thead [data-act="back"]');   // (the main menu)
+      await tapsAgain(page); await page.click('.thead [data-act="back"]');   // (the main menu; the garage closed just now: once the game takes taps again)
     }
     T.check('the garage and back: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();

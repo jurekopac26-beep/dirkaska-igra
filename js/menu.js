@@ -2025,7 +2025,7 @@
       }
       case 'izbor': izbor(); break;
       case 'zemlja': zemlja(); break;   // (the globe in the head: the Earth, js/menu-zemlja.js)   // (the flag in the row, the country's sign: the quick list, js/menu-izbor.js)
-      case 'garage': carFrom = true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back and its Izberi progo: this step again, game.js garageBack)
+      case 'garage': carFrom = true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back, its Izberi and its Izberi progo: this step again, game.js garageBack)
       case 'credits': sheet = creditsSheet; render(true); break;
       case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
       case 'kkraj': if (!KKM[v]) break; kkKat = v; kkSel = null; kkTab = 'info'; sheet = krogSheet; render(true); break;   // (the map's other places)

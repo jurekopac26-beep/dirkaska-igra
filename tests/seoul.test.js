@@ -56,13 +56,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     T.names.map(q => `${q.n} ${Math.round(q.d)} m`).join(', '));
 }
 
-// 4. the roads and the barriers of a street race: the south circular road 9.2 m, the park road 8.8 m, the city street 12.4 m, the side street
-// to the line 10 m; the barriers all along the race 1.5-8 m past the asphalt's edge (the pavements, the bus stops' bays the widest)
+// 4. the roads and the barriers of a street race: all 11 m wide (the user's choice of 30. 12. 2026) but the city street, 12.4 m; the barriers all along the race 1.5-8 m past the asphalt's edge (the pavements, the bus stops' bays the widest)
 {
   const W = (d) => 2 * T.wa[at(d)];
   let near = 1e9, far = 0; for (let i = T.startIdx; i <= T.finishIdx; i++) { const w = T.wa[i]; near = Math.min(near, T.bl[i] - w, T.br[i] - w); far = Math.max(far, T.bl[i] - w, T.br[i] - w); }
-  check('roads: the south circular road 9.2 m wide, the park road 9 m, the city street 12.4 m, the side street to the line 10 m',
-    Math.abs(W(100) - 9.2) < 0.1 && Math.abs(W(1300) - 9.2) < 0.1 && Math.abs(W(2000) - 9) < 0.1 && Math.abs(W(2600) - 9) < 0.1 && Math.abs(W(2800) - 12.4) < 0.1 && Math.abs(W(2960) - 10) < 0.1,
+  check('roads: the south circular road, the park road and the side street to the line 11 m wide, the city street 12.4 m',
+    [100, 1300, 2000, 2600, 2960].every(d => Math.abs(W(d) - 11) < 0.1) && Math.abs(W(2800) - 12.4) < 0.1,
     [100, 1300, 2000, 2600, 2800, 2960].map(d => `${d} m: ${W(d).toFixed(1)}`).join(', '));
   check('barriers: all along the race, 1.5-8 m past the edge of the asphalt (a street race: no run-off areas)', near >= 1.5 && far <= 8, `${near.toFixed(2)} .. ${far.toFixed(2)} m`);
 }

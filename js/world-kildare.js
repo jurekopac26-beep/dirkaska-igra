@@ -1254,7 +1254,21 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       exclPush(x, z, 5); CR.avoid(x, z, 2.5);
     }
   }
+  // K1593: the crews' watchers at the pit wall sit on something: by each team's box a table and two chairs on the strip behind the wall, facing the track (where js/render.js seats them:
+  // 1.5 m past the wall's line, 0.62 m to either side). In the scenery's chunks, no draws of their own; only the picture: T.pitStands stays null, the pit lane as it was.
+  function boksMize(scen, boxes) {
+    for (const b of boxes || []) {
+      const g = scen.get(b.ox, b.oz), kos = (a, w, y, sx, sy, sz, col, top) => API.box(g, b.ox + b.tx * a + b.nx * (b.wall + w), b.y + y, b.oz + b.tz * a + b.nz * (b.wall + w), sx, sy, sz, b.hd, col, top, true), leg = [0.24, 0.25, 0.27], seat = [0.2, 0.22, 0.26];
+      kos(0, 0.72, 0.96, 2.3, 0.05, 0.9, [0.42, 0.43, 0.46], [0.62, 0.63, 0.65]);   // the table, as high as the hands of the seated
+      for (const a of [-1.08, 1.08]) for (const w of [0.34, 1.1]) kos(a, w, 0, 0.06, 0.96, 0.06, leg);
+      for (const s of [-0.62, 0.62]) {   // the chairs: a seat, a low back towards the lane, four legs
+        kos(s, 1.5, 0.45, 0.44, 0.05, 0.42, seat, [0.3, 0.32, 0.37]); kos(s, 1.72, 0.45, 0.44, 0.45, 0.04, seat, [0.3, 0.32, 0.37]);
+        for (const a of [-0.19, 0.19]) for (const w of [1.32, 1.69]) kos(s + a, w, 0, 0.04, 0.45, 0.04, leg);
+      }
+    }
+  }
   function kdExtra(o) {
+    boksMize(o.scen, o.out.pitBoxes);
     kdOut = o.out;
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
     const gs = [new GB(true), new GB(true), new GB(true)], GS = (x, z) => gs[x < -180 ? 0 : x > 40 && z > -80 ? 2 : 1];   // (the houses in three meshes by place, the paddock, the pits, the car park: only the near one is drawn and throws a shadow)

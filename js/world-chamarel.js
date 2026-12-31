@@ -11,6 +11,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
+  const CH_LO = new WeakMap(), CH_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...CH_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, ico, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); PP = shapes = shapesOf = null; });   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)
@@ -344,7 +345,7 @@
           const g = new THREE.BufferGeometry(); g.setAttribute('position', q.attributes.position); g.setIndex(q.index); g.boundingSphere = m.geometry.boundingSphere;
           const c = new THREE.InstancedMesh(g, see, m.count); c.instanceMatrix = m.instanceMatrix; c.customDepthMaterial = plain; c.position.copy(m.position); c.updateMatrix(); c.matrixAutoUpdate = false; c.frustumCulled = c.castShadow = true; c.visible = false; m.castShadow = false; m.parent.add(c); lo.push([c, m]); }
         // (World.finish hands out the list of the copies, shadowLo, after this: these go in as it does)
-        Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(v) { if (v) v.push(...lo); Object.defineProperty(out, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } }); }
+        CH_LO.set(out, lo); Object.defineProperty(out, 'shadowLo', CH_SENCE); }
     });
   }
   // a crown for the shadow pass: its lumps as they are, of every other card of leaves one triangle, a little longer than the card: ragged at the edge like the leaves
@@ -1531,6 +1532,7 @@
      beyond it nothing does). The same picture to the bit. The tables are filled anew when the camera has moved VIEW.move metres or turned VIEW.turn: every edge is wider by that much.
      A mesh that casts its shadow itself stays whole. The season paints the whole tables (Render's seasonWorld sets out.seasonKey first): they are put back for it ---- */
   const VIEW = { move: 1.6, turn: 0.03, least: 3000, rings: [12, 22, 35, 50, 70, 100, 150], run: 16 };   // (turn: radians; least: vertices of a mesh, fewer are not worth it; run: triangles of a ground's piece chosen together)
+  const CH_S = new WeakMap(), CH_LETNI = { configurable: true, enumerable: true, get() { return CH_S.get(this).get(); }, set(v) { CH_S.get(this).set(v); } };   // (see CH_LO)
   function inView(root, out, st) {
     st.inView = null; if (!root || (typeof location !== 'undefined' && /[?&]caWhole\b/.test(location.search))) return;   // (?caWhole: every chunk whole, for a comparison)
     let L = null, sun = null, whole = false; const own4 = new THREE.Matrix4(), prev = out.dyn.afterCam, was = new Float64Array(24), key = new Float64Array(24), R = new Map(), H = new Int32Array(10);
@@ -1583,8 +1585,8 @@
       for (let t = 0; t < k; t++) { const i = now[t]; if (at[t] === i) continue; at[t] = i; if (lo < 0) lo = t; hi = t + 1; for (let q = 0; q < 16; q++) M[t * 16 + q] = a[i * 16 + q]; if (C) for (let q = 0; q < 3; q++) C[t * 3 + q] = a3[i * 3 + q]; }
       if (lo >= 0) for (const [A, w] of [[c.M, 16], [c.C, 3]]) { if (!A) continue; const u = A.updateRange, o = u.count > 0 ? Math.min(u.offset, lo * w) : lo * w, e = u.count > 0 ? Math.max(u.offset + u.count, hi * w) : hi * w; u.offset = o; u.count = e - o; A.needsUpdate = true; }   // (a table not sent yet, its mesh out of the view: both pieces)
     };
-    { let sk = out.seasonKey; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => sk,
-      set: (v) => { if (v !== sk && L && !whole) { whole = true; for (const c of L) { c.m.instanceMatrix = c.M0; if (c.C0) c.m.instanceColor = c.C0; c.m.count = c.n; } for (const c of G) if (c.m.geometry === c.g) c.m.geometry = c.g0; } sk = v; } }); }
+    { let sk = out.seasonKey; CH_S.set(out, { get: () => sk,
+      set: (v) => { if (v !== sk && L && !whole) { whole = true; for (const c of L) { c.m.instanceMatrix = c.M0; if (c.C0) c.m.instanceColor = c.C0; c.m.count = c.n; } for (const c of G) if (c.m.geometry === c.g) c.m.geometry = c.g0; } sk = v; } }); Object.defineProperty(out, 'seasonKey', CH_LETNI); }
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car); if (!L) make();
       if (whole) { whole = false; was.fill(NaN); for (const c of L) { c.m.instanceMatrix = c.M; if (c.C) c.m.instanceColor = c.C; c.at.fill(-1); } for (const c of G) if (c.m.geometry === c.g0) c.m.geometry = c.g; }

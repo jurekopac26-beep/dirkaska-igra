@@ -57,7 +57,7 @@ try {
   // the rule of the glass (point 3), written here apart from the game's own: of a scene's { win, dz, dmg } the panes and their shares it asks for
   // (open: a side whose rear door swung open has that door's window broken without its side's damage)
   const glassWant = (q, open) => { const W = [0.55, 0.55, 0.42, 0.42], K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']], o = {};
-    const sh = (k) => { const d = q.dz[k] - W[k]; return q.dmg >= 0.92 || d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
+    const sh = (k) => { const d = q.dz[k] - W[k]; return k > 1 || q.dmg >= 0.92 || d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };   // (K1627: a side pane is tempered glass: the whole of it out at once)
     for (let k = 0; k < 4; k++) if (q.win[k]) for (const n of K[k]) o[n] = sh(k);
     for (const k of open || []) o[K[k][1]] = o[K[k][1]] || sh(k);
     return o; };
@@ -149,9 +149,9 @@ try {
   const off = await run({}, () => { const P = window.__game.race.player, I = Render.crashInfo(), me = I.cars.find(q => q.player);
     Core.applyDamage(P, 0.12, P.m.len / 2, 0); Render.frame(0.016, 1, P, 'chase', {});
     const I2 = Render.crashInfo(), me2 = I2.cars.find(q => q.player);
-    return { XC: I.XC, XR: Object.assign({}, Core.XR), xOn: me.xOn, xd: me.xd, dense: I.cars.filter(q => q.xd).length, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, cl: me2.cl.length, shards: I2.shards, ground: I2.ground, panes: Core.panesOf(P.m).filter((q, i) => P.pane.out[i]).map(q => q.id).join(' '), win: Render.viewOf(P).winBroken.join(''), pic: Object.keys(Render.viewOf(P).xpK || {}).join(' ') }; });
+    return { XC: I.XC, XR: Object.assign({}, Core.XR), xOn: me.xOn, xd: me.xd, dense: I.cars.filter(q => q.xd).length, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, cl: me2.cl.length, shards: I2.shards - I.shards, shards0: I.shards, ground: I2.ground, panes: Core.panesOf(P.m).filter((q, i) => P.pane.out[i]).map(q => q.id).join(' '), win: Render.viewOf(P).winBroken.join(''), pic: Object.keys(Render.viewOf(P).xpK || {}).join(' ') }; });
   T.check('off by default: no switch on (Core: roll, bump, ai, glass laid always, P5: it takes grip only with damage Vklop; net 0 off line; Render: body, glass, paint, parts, drag, dust), no car dense, the body as the kit built it', JSON.stringify(off.r.XR) === '{"roll":0,"bump":0,"ai":0,"glass":1,"net":0}' && !off.r.XC.parts && !off.r.XC.drag && !off.r.XC.dust && !off.r.XC.body && !off.r.XC.glass && !off.r.XC.paint && !off.r.xOn && off.r.dense === 0 && off.r.outerN === off.r.kit, JSON.stringify(off.r));
-  T.check('off: a dent the old way (no clusters), nothing lying on the road; the big knock at the nose breaks one pane, the windscreen (Core.PANE, #2098 K103): its picture alone, its shards in the air',
+  T.check('off: a dent the old way (no clusters), nothing lying on the road; the big knock at the nose breaks one pane, the windscreen (Core.PANE, #2098 K103): its picture alone, its shards in the air (shards0: those the others\' own touches laid before it, Core.paneHit)',
     off.r.cl === 0 && off.r.ground === 0 && off.r.panes === 'W' && off.r.win === '1000' && off.r.pic === 'W' && off.r.shards > 0 && off.r.shards <= 40, JSON.stringify(off.r));
   T.check('off: no page errors', !off.errors.length, off.errors.slice(0, 3).join(' | '));
 
@@ -330,9 +330,9 @@ try {
     KT.rear.every((q, k) => only(q, ['R', 'QR,R', 'QL,QR,R', 'QL,QR,R,W'][k])) && KT.rear.every(q => q.lamp3 && !q.lamp2 && !q.hang && !q.off) && KT.rearGround === 0, JSON.stringify(KT.rear) + ' ground ' + KT.rearGround);
   T.check('Kolibri: from behind again and again from 70 %: every pane out at the first; 3. the spoiler hangs, 4. it is off and on the road',
     KT.rear7.every(q => only(q, ALL6)) && !KT.rear7[1].hang && KT.rear7[2].hang && !KT.rear7[2].off && KT.rear7[3].off && KT.rear7Ground >= 1, JSON.stringify(KT.rear7) + ' ground ' + KT.rear7Ground);
-  T.check('Kolibri: knock after knock on one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth and before the last; the upper half out, more with its side\'s damage, to the whole',
+  T.check('Kolibri: knock after knock on one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth and before the last; the upper half out, more with its side\'s damage, to the whole (a side pane: the whole at once)',
     KT.till.every((L, k) => { const K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k], st = L.map(q => q.panes[K[0]]);
-      return L.length > 7 && L.every((q, j) => brk(q).length === Math.min(6, j + 1) && only(q, brk(q).join()) && (!j || brk(L[j - 1]).every(n => q.panes[n] >= L[j - 1].panes[n]))) && K.every((n, j) => brk(L[j]).includes(n)) && L[K.length - 1].panes[K[0]] === 0.5 && L.some(q => q.win[k]) && st.every((q, j) => !j || q >= st[j - 1]) && st[st.length - 1] === 1; }),
+      return L.length > 7 && L.every((q, j) => brk(q).length === Math.min(6, j + 1) && only(q, brk(q).join()) && (!j || brk(L[j - 1]).every(n => q.panes[n] >= L[j - 1].panes[n]))) && K.every((n, j) => brk(L[j]).includes(n)) && L[K.length - 1].panes[K[0]] === (k > 1 ? 1 : 0.5) && L.some(q => q.win[k]) && st.every((q, j) => !j || q >= st[j - 1]) && st[st.length - 1] === 1; }),
     JSON.stringify(KT.till.map((L, k) => L.map(q => q.dz[k].toFixed(2) + ':' + Object.entries(q.panes).map(e => e.join('')).join(' ')))));
   T.check('Kolibri: a mirror the core knocks off breaks no glass by itself', ruled(KT.mir) && !Object.keys(KT.mir.panes).length && KT.mir.dead.includes('mirrorL'), JSON.stringify(KT.mir));
   T.check('Kolibri: its broken glass one mesh of its own (the panes out of the body, the inside drawn), no NaN', KT.mesh.idx > 0 && KT.mesh.cut && KT.mesh.out && KT.mesh.meshes === 1 && KT.mesh.full && KT.nan === 0, JSON.stringify(KT.mesh) + ' NaN ' + KT.nan);
