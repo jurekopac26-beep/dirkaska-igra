@@ -36,7 +36,7 @@ const Nalaganje = (() => {
   // sledi: ms, ki pridejo za tem na istem zaslonu (hitri vstop); nalaganje, ki se začne, preden je prejšnje zaprto, gre od njegove številke naprej
   function zacni(deli, proga, sledi) {
     if (sledi) deli.push(['naprej', sledi]);
-    const od = N ? Math.min(0.97, N.p) : 0;
+    const od = N ? N.p : 0;
     zaslon.classList.remove('konec'); N = nacrt(deli, od); id = proga; zadnji = performance.now(); kaze();
   }
   // zagon: skripte strani

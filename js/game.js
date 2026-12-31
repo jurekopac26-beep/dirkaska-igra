@@ -2459,7 +2459,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1], q[2]); return !!q; };   // (the newest request, asked during this build)
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(), d = del[k]; try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; const ms = performance.now() - t0; loadMs += ms; Nalaganje.korak(d, ms); if (del[k] !== d) Nalaganje.konec(d); paint(next); return; }
+      if (k < steps.length) { const t0 = performance.now(), d = del[k]; try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; Nalaganje.napaka();
+        $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message); setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; const ms = performance.now() - t0; loadMs += ms; Nalaganje.korak(d, ms); if (del[k] !== d) Nalaganje.konec(d); paint(next); return; }
       ldBusy = false;
       if (!again()) cb();   // (the loading screen off once the traffic vehicles are in too)
     };
