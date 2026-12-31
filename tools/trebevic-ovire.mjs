@@ -25,29 +25,38 @@ const O = new Function('T', [...['BOB', 'RAVNO', 'HOUSES', 'RUINS', 'JOINTS'].ma
   'return { bob: [...runs(BOB), ...runs(RAVNO)], brv: brvLine(), brvW: BRV_W, HOUSES, RUINS };'].join('\n'))(T);
 
 const n = Math.floor((T.len - 0.5) / STEP) + 1, lin = (A, s) => { const f = s / T.ds, i = Math.min(T.N - 2, Math.floor(f)); return A[i] + (A[i + 1] - A[i]) * (f - i); }, bar = (k, s) => lin(k ? T.br : T.bl, s);
-const lines = () => [0, 1].map(() => new Float64Array(n).fill(INF));
+const kind = [T.ogl, T.ogr], lines = () => [0, 1].map(() => new Float64Array(n).fill(INF));
 const ease = (A, cap) => A.forEach((W, k) => { const W0 = W.slice(); let from = 0;
   for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { if (W0[j - d] < INF) from = W0[j - d]; const v = W[j - d] + STEP; if (v < W[j] && v <= from + cap) W[j] = v; } });
+const steel = (k, i) => !!kind[k] && kind[k][i] === 0;
 // the rails and the barrier at the start house
-const R = lines(), kind = [T.ogl, T.ogr];
+const R = lines();
 for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   const s = j * STEP, i = Math.min(T.N - 1, Math.round(s / T.ds)), m = s - S0;
-  if ((kind[k] && kind[k][i] === 0) || (T.def.walls || []).some(w => (w[2] > 0 ? 1 : 0) === k && m >= w[0] && m <= w[1])) R[k][j] = bar(k, s);
+  if (steel(k, i) || (T.def.walls || []).some(w => (w[2] > 0 ? 1 : 0) === k && m >= w[0] && m <= w[1])) R[k][j] = bar(k, s);
 }
+// (a rail that ends between two steps: the step past its end stands out by what the rail lacks to it, so the line is still the rail's at its last post)
+for (const k of [0, 1]) for (let i = 0; i < T.N; i++) if (steel(k, i)) for (const d of [-1, 1]) if (!steel(k, i + d)) { const j = (d > 0 ? Math.ceil : Math.floor)(i * T.ds / STEP); if (j >= 0 && j < n) R[k][j] = Math.min(R[k][j], bar(k, j * STEP) + Math.abs(j * STEP - i * T.ds)); }
 ease(R, 3.5);
 // the rail of another leg of the road, reached from behind (the first hairpin: the upper leg, left, down the slope to the lower leg's rail): where this
-// leg has no rail of its own, the distance to that one, up to ACROSS (a fast car is through it before Race._offRoad puts it back)
+// leg has no rail of its own, the distance to that one, up to ACROSS (a fast car is through it before Race._offRoad puts it back). The same inside a
+// tight bend, whose two rails meet in a corner: from the one leg the other leg's rail stands nearer than its own (K1778). Only the pieces that are
+// drawn: where a bend is tighter than its verge is wide the rail's line loops over itself and the loop is not drawn (zanka in js/world-prelaz.js)
+const loop = (k, i, x, z) => { const sd = k ? 1 : -1, B = k ? T.br : T.bl; for (let m = Math.max(0, i - 40); m <= Math.min(T.N - 1, i + 40); m++) { const dx = x - T.px[m], dz = z - T.pz[m], q = (dx * T.nx[m] + dz * T.nz[m]) * sd;
+  if (q > 0 && q < B[m] - 0.35 && Math.abs(dx * T.tx[m] + dz * T.tz[m]) < T.ds * 0.6 && T.hy[m] - T.hy[i] > -1.5) return true; } return false; };
 const ACROSS = REACH + 7, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
-  for (let i = 0; i < T.N - 1; i++) if (kind[k] && kind[k][i] === 0 && kind[k][i + 1] === 0) o.push([i * T.ds, ...P(i), ...P(i + 1)]); return o; });
-for (const k of [0, 1]) for (let j = 0; j < n; j++) if (R[k][j] === INF) { const s = j * STEP, x = lin(T.px, s), z = lin(T.pz, s), dx = lin(T.nx, s) * (k ? 1 : -1), dz = lin(T.nz, s) * (k ? 1 : -1);
-  for (const [q, ax, az, bx, bz] of RS) { if (Math.abs(q - s) < 40) continue; const ex = bx - ax, ez = bz - az, D = dx * ez - dz * ex; if (!D) continue;
-    const w = ((ax - x) * ez - (az - z) * ex) / D, f = ((ax - x) * dz - (az - z) * dx) / D; if (w > 0 && w <= ACROSS && f >= 0 && f <= 1) X[k][j] = Math.min(X[k][j], w); } }
+  for (let i = 0; i < T.N - 1; i++) if (steel(k, i) && steel(k, i + 1)) { const A = P(i), B = P(i + 1), at = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    for (let t = 0; t < 8; t++) if (!loop(k, i, ...at((t + 0.5) / 8))) o.push([i * T.ds, ...at(t / 8), ...at((t + 1) / 8)]); } return o; });
+for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP, x = lin(T.px, s), z = lin(T.pz, s), dx = lin(T.nx, s) * (k ? 1 : -1), dz = lin(T.nz, s) * (k ? 1 : -1), top = Math.min(ACROSS, R[k][j] - 0.25);
+  for (const [, ax, az, bx, bz] of RS) { if (Math.abs(ax - x) > ACROSS + 3 || Math.abs(az - z) > ACROSS + 3) continue; const ex = bx - ax, ez = bz - az, D = dx * ez - dz * ex; if (!D) continue;
+    const w = ((ax - x) * ez - (az - z) * ex) / D, f = ((ax - x) * dz - (az - z) * dx) / D; if (w > 0 && w < top && f >= 0 && f <= 1) X[k][j] = Math.min(X[k][j], w); } }
 // the first place outwards from the barrier's line that lies in(x, z), for every step and side
-const scan = (A, hit) => { for (let j = 0; j < n; j++) { const s = j * STEP; for (const k of [0, 1]) for (let o = bar(k, s), sd = k ? 1 : -1; o <= REACH + 1; o += 0.25) if (hit(lin(T.px, s) + lin(T.nx, s) * sd * o, lin(T.pz, s) + lin(T.nz, s) * sd * o)) { A[k][j] = o; break; } } };
+const scan = (A, hit, far = REACH + 1, sub = 1) => { for (let u = 0; u < (n - 1) * sub + 1; u++) { const s = u * STEP / sub, j = Math.floor(u / sub); for (const k of [0, 1]) for (let o = bar(k, s), sd = k ? 1 : -1; o <= far; o += 0.25)
+  if (hit(lin(T.px, s) + lin(T.nx, s) * sd * o, lin(T.pz, s) + lin(T.nz, s) * sd * o)) { A[k][j] = Math.min(A[k][j], o); if (u % sub) A[k][j + 1] = Math.min(A[k][j + 1], o); break; } } };   // (sub: so many places a step, each for the steps on both its sides, so a corner between two steps counts)
 const seg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - x, az + dz * t - z); };
 // the trough and the footbridge
 const B = lines(), LOW = [...O.bob.map(P => ({ P, w: (p) => p.w })), { P: O.brv, w: () => O.brvW / 2 }].flatMap(({ P, w }) => P.slice(1).map((p, i) => [P[i].x, P[i].z, p.x, p.z, w(p)]));
-scan(B, (x, z) => LOW.some(q => Math.abs(q[0] - x) < 6 && Math.abs(q[1] - z) < 6 && seg(x, z, q[0], q[1], q[2], q[3]) <= q[4]));
+scan(B, (x, z) => LOW.some(q => Math.abs(q[0] - x) < 6 && Math.abs(q[1] - z) < 6 && seg(x, z, q[0], q[1], q[2], q[3]) <= q[4]), ACROSS);
 ease(B, 3.5);
 // the distance to the barrier's line (vrNear().dd, js/world-vrsic.js)
 const clear = (x, z) => { let m = 1e9; for (let i = 0; i < T.N; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue;
@@ -66,16 +75,16 @@ for (const b of tight) {
   for (const [, f, m] of TRY) { const g = (poL ? b.L : b.W) * (1 - f), q = { ...b, x: b.x + nx * (m + g / 2), z: b.z + nz * (m + g / 2) }; if (poL) q.L = b.L * f; else q.W = b.W * f;
     if (Math.min(q.L, q.W) < 2 || !free(q, P9) || near.some(o => vdor(q, o) > vdor(b, o) + 0.3)) continue; blds.push(q); break; }
 }
-const HU = [...O.HOUSES, ...O.RUINS], BD = blds.filter(b => !HU.some(H => inside(H, b.x, b.z))), H = lines();
+const HU = [...O.HOUSES, ...O.RUINS], BD = blds.filter(b => { for (let i = 0; i < T.N; i += 4) if (Math.hypot(b.x - T.px[i], b.z - T.pz[i]) < 50) return true; return false; }).filter(b => !HU.some(H => inside(H, b.x, b.z))), H = lines();
 const wall = (x, z) => HU.some(L => { for (let k = 0; k + 3 < L.length; k += 2) if (seg(x, z, L[k], L[k + 1], L[k + 2], L[k + 3]) < 0.3) return clear(x, z) > 1.2; return false; });
-scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z));
+scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z), ACROSS, 5);   // (a fast car steered at a house a few metres past REACH is in its rooms before Race._offRoad puts it back: K1778)
 if (process.argv.includes('--list')) for (const [name, A] of [['rail', R], ['trough / footbridge', B], ['house', H], ['another leg\'s rail', X]]) for (const k of [0, 1]) for (let j = 0, a = -1; j <= n; j++) { const on = j < n && A[k][j] <= REACH; if (on && a < 0) a = j; if (!on && a >= 0) { console.log(name, k ? 'right' : 'left', (a * STEP - S0).toFixed(0), 'to', ((j - 1) * STEP - S0).toFixed(0), 'nearest', Math.min(...A[k].slice(a, j)).toFixed(1)); a = -1; } }
 ease(H, INF / 2);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [], rails = new Set();
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], B[k][j], H[k][j], X[k][j]);
-  if (w <= REACH + 1.5 || X[k][j] === w && w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); if (R[k][j] === w || X[k][j] === w) rails.add(cur); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > REACH * 10 && !rails.has(runs[j]))) runs.splice(j, 1);   // (a house or the trough no nearer than 10 m past the edge: the car is put back anyway; a rail at 15 m holds it: its nose would be through the rail before that)
+  if (w <= REACH + 1.5 || (H[k][j] === w || B[k][j] === w) && w <= ACROSS || (X[k][j] === w || R[k][j] === w) && w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); if (R[k][j] === w || X[k][j] === w || H[k][j] === w || B[k][j] === w) rails.add(cur); } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > REACH * 10 && !rails.has(runs[j]))) runs.splice(j, 1);   // (what is drawn a few metres farther than 10 m past the edge holds the car too: its nose would be through it before it is put back)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/trebevic.js: the rock line differs'); process.exit(ok ? 0 : 1); }

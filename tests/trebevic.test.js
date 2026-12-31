@@ -172,6 +172,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [2700, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[60, -1], [285, -1], [550, -1], [990, -1], [1070, -1], [1230, -1], [1600, -1], [3130, -1], [3660, -1], [730, 1], [1360, 1], [1770, 1], [1985, 1]].map(([m, sd]) => go(m, sd, 0.5));
   check("what is drawn holds a car: the guard rails, the bob track's trough", held.every(x => x.wall > 0 && x.past < 1), say(held, 'past'));
+  // (the car's middle never through a rail's last piece: past it, or held by it, or put back; K1778: the line stopped up to 2.5 m short of the rail's end)
+  const ends = [[95, -1, 1.3], [430, 1, 1.3], [460, -1, 1.3], [665, -1, 1.3], [860, 1, 0.8], [1455, 1, 1.3], [1885, 1, 1.3], [3275, 1, 1.3]].map(([m, sd, turn]) => {
+    const O = sd > 0 ? T.ogr : T.ogl, B = sd > 0 ? T.br : T.bl, at = (i) => [T.px[i] + T.nx[i] * sd * B[i], T.pz[i] + T.nz[i] * sd * B[i]], side = (A, D, x, z) => (D[0] - A[0]) * (z - A[1]) - (D[1] - A[1]) * (x - A[0]);
+    const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, 12); let through = 0;
+    for (let k = 0; k < 360 && !P.offN; k++) { const x = P.x, z = P.z; Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      for (let i = T.idx(T.startS + m - 10); i < T.idx(T.startS + m + 40); i++) if (O[i] === 0 && O[i + 1] === 0) { const A = at(i), D = at(i + 1); if (side(A, D, x, z) * side(A, D, P.x, P.z) < 0 && side([x, z], [P.x, P.z], ...A) * side([x, z], [P.x, P.z], ...D) < 0) through++; } }
+    Math.random = orig; return { m, side: sd, through }; });
+  check('no car through the end of a guard rail', ends.every(x => !x.through), say(ends, 'through'));
+  // (a house a few metres past those 10 m: a car steered at its front does not get into its rooms before it is put back, K1778)
+  const homes = [[4400, 1], [350, -1], [212, -1], [220, -1], [170, 1], [980, 1]].map(([m, sd]) => { const s = T.startS + m; let far = 0, W = 0;
+    for (const v of [16, 24]) { const { r, P } = race(s, sd * (T.w - 1.5), sd * 0.45, v); for (let k = 0; k < 360 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      const a = T.rock[sd > 0 ? 1 : 0][P.q.i]; if (a > 0 && a < 21) { W++; far = Math.max(far, P.q.d * sd - a); } } }
+    Math.random = orig; return { m, side: sd, far: +far.toFixed(2), W }; });
+  check('a house past the 10 m holds a car as well', homes.every(x => x.W && x.far < 0.5), say(homes, 'far'));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/trebevic-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the trough and the houses (tools/trebevic-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
