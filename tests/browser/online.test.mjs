@@ -133,7 +133,7 @@ try {
   // from their own times, is not the race's fault (a busy server draws a few of them; docs/nestabilni-testi.md, 34); the rest is
   const lag = (p) => p.evaluate(() => { const g = window.__game, n = g.net.race, off = performance.now() - g.now(), L = window.__ts, st = n.startT + off;
     let i = L.length - 1; while (i > 0 && L[i] > st) i--;   // (the frame the lights went out in: it is let go past 0.25 s, on.late)
-    let lost = Math.max(0, n.startT - n.goAt - 250), long = lost > 0 ? 1 : 0; for (i++; i < L.length; i++) { const d = L[i] - L[i - 1] - 500; if (d > 0) { lost += d; long++; } }
+    let lost = Math.max(0, n.startT - n.goAt - 250), long = lost > 0 ? 1 : 0; const i0 = i + 1; for (i++; i < L.length; i++) { const d = L[i] - L[i - 1] - 500; if (d > 0) { lost += d - (i === i0 ? st - L[i - 1] : 0); long++; } }   // (the first one from the start on: its time before the start is already in the line above)
     return { all: (n.frameT - n.goAt) / 1000 - g.race.time, lost: lost / 1000, long, lag: (n.frameT - n.goAt - lost) / 1000 - g.race.time, t: g.race.time }; });
   const lA = await lag(A.page), lB = await lag(B.page), says = (l) => `${l.lag.toFixed(2)} s after ${l.t.toFixed(0)} s (${l.all.toFixed(2)} s with the ${l.lost.toFixed(2)} s of its ${l.long} frames over 0.5 s)`;
   T.check('race: on both phones the race keeps up with the shared clock', [lA, lB].every(l => l.lag < Math.max(1, l.t * 0.15) && l.lag > -1), `behind by ${says(lA)}: host, ${says(lB)}: friend`);
