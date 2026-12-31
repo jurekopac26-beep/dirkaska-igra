@@ -2,3 +2,4 @@ K1620: gumb zgoraj desno za preklop brezplačna/polna, makete na pravem glavnem 
 - A: stikalo FREE | FULL; pokonci se skoraj dotika napisa igre.
 - B (priporočeno): en gumb z imenom različice in številom prog; povsod ima prostor.
 - C: majhen gumb pod gumbom za cel zaslon; leže prekriva rob plošče menija.
+- Brezplačna različica: pet prog (Chapman's Peak, Monaco, Pikes Peak, Zürich, Koror); dopolnilo 31. 12.
