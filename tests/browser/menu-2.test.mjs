@@ -186,9 +186,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const only = (v, ids, c) => v.names.some(n => n.t) && v.names.every(n => n.t ? ids.includes(n.t) : n.c && n.c !== c);
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
     const e2 = await earth(), pj = await ev(page, PINS);
-    T.check('a country (Japan): the Earth turned to it and closer, no card; only its own places named and pinned, every other country by its name; two steps in the history',
+    T.check('a country (Japan): the Earth turned to it and closer, no card; only its own places named and pinned, every one of them (two tracks near each other too), every other country by its name; two steps in the history',
       e2.R.sel === 'Japan' && !e2.card && e2.depth === 2 && e2.hist === 2 && e2.pad && e2.R.lat > 30 && e2.R.lat < 40 && e2.R.lon > 130 && e2.R.lon < 142 && e2.R.d < 2.75 && japan.includes('hakone') && only(e2, japan, 'Japan') &&
-      pj.includes('hakone') && pj.every(id => japan.includes(id)) && clean(e2), JSON.stringify({ R: e2.R, japan, pj, names: e2.names.map(n => n.t || n.c) }));
+      pj.includes('hakone') && pj.every(id => japan.includes(id)) && japan.every(id => pj.includes(id) && e2.names.some(n => n.t === id)) && clean(e2), JSON.stringify({ R: e2.R, japan, pj, names: e2.names.map(n => n.t || n.c) }));
     // Back: the phone's (the history), the pad's B, Esc: a layer down each, the last closes it; the screen moves again
     await page.evaluate(() => history.back()); await zem(page, 1);
     const b1 = await earth();
