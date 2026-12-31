@@ -243,19 +243,22 @@
         [c(LEAF, 1.1, 0.1), c(CONC, 0.8, 0.1)], [c(CONC, 0.8, 0.1), c(CONC_T, 0.94, mr * 0.7)], [c(CONC_T, 0.94, mr * 0.8), c(CONC_T, 0.98, mr)], [c(CONC, 0.92, mr * 0.9), c(CONC, 0.5, 0.45 + mr)]]; });
     const face = rows.map((A, k) => { const a = rows[Math.max(0, k - 1)], b = rows[Math.min(N - 1, k + 1)], s = S[k];
       return nrm.map(([o, u], j) => { const e = A[j + 1].map((v, i) => v - A[j][i]), t = b[j].map((v, i) => v - a[j][i] + b[j + 1][i] - a[j + 1][i]), n = [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], l = (n[0] * s.nx * o + n[1] * u + n[2] * s.nz * o < 0 ? -1 : 1) * (Math.hypot(...n) || 1); return n.map(v => v / l); }); });
+    // (the last metres of a stretch go into the chunk it comes from: an end just over a chunk's border would be a mesh, a draw call, of its own)
+    const far = (e) => (p) => Math.hypot(p.x - e.x, p.z - e.z) >= 12, ends = [[run[0], run.find(far(run[0]))], [run[N - 1], run.slice().reverse().find(far(run[N - 1]))]];
+    const kos = (x, z) => { for (const [e, q] of ends) if (q && Math.hypot(x - e.x, z - e.z) < 10) return scen.get(q.x, q.z); return scen.get(x, z); };
     for (let k = 0; k + 1 < N; k++) {
-      const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = scen.get(p.x, p.z); R();
+      const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = kos(p.x, p.z); R();
       for (let j = 0; j < 9; j++) { vary(CONC, R, 0.05);   // (the draws of chance of the plain blocks it was kept: what is placed after it stays)
         const a = A[j], b = A[j + 1], c = B[j + 1], d = B[j], [o, u] = nrm[j], m = [(a[0] + c[0]) / 2 - s.nx * o, (a[1] + c[1]) / 2 - u, (a[2] + c[2]) / 2 - s.nz * o], F = face[k][j], H = face[k + 1][j], K = tone[k][j], M = tone[k + 1][j];
         g.triON(a, b, c, F, F, H, m, K[0], K[1], M[1]); g.triON(a, c, d, F, H, H, m, K[0], M[1], M[0]); }
     }
-    if (LK.gozd !== false) { const Q = rng(LK.seed + 74 + rows.length); for (let k = 0; k + 1 < rows.length; k++) { const A = rows[k], B = rows[k + 1], p = run[k], g = scen.get(p.x, p.z), eye = [p.x, A[4][1] + 1, p.z];
+    if (LK.gozd !== false) { const Q = rng(LK.seed + 74 + rows.length); for (let k = 0; k + 1 < rows.length; k++) { const A = rows[k], B = rows[k + 1], p = run[k], g = kos(p.x, p.z), eye = [p.x, A[4][1] + 1, p.z];
       API.trebevicGrafit(g, A[3], A[2], B[2], B[3], Q, eye); API.trebevicGrafit(g, A[6], A[7], B[7], B[6], Q, eye); } }
     for (const [k, q, e] of [[0, -1, 0], [N - 1, 1, 1]]) {   // (the cut ends)
-      const A = rows[k], p = run[k], g = scen.get(p.x, p.z), y = Math.min(A[0][1], A[9][1]), C = tone[k];
+      const A = rows[k], p = run[k], g = kos(p.x, p.z), y = Math.min(A[0][1], A[9][1]), C = tone[k];
       for (let j = 1; j < 8; j++) { const a = A[j], b = A[j + 1], col = mix(C[j][0], C[j][1], 0.5).map(v => v * 0.8); g.quadO(a, b, [b[0], y, b[2]], [a[0], y, a[2]], col, [(a[0] + b[0]) / 2 - p.tx * q, ((a[1] + b[1]) / 2 + y) / 2, (a[2] + b[2]) / 2 - p.tz * q]); }
       if (open[e]) for (let w = 0; w < 3; w++) { const u = (Z() - 0.5) * 2.6 * p.w, v = q * (Z() * 3.2 - 1.6), r = 0.16 + Z() * 0.26, x = p.x + S[k].nx * u + p.tx * v, z = p.z + S[k].nz * u + p.tz * v, n = near(x, z); if (n.d < n.bar + 0.8) continue;
-        ico(scen.get(x, z), x, caGround(x, z) + r * 0.15, z, r, 0.6, vary(w % 2 ? CONC.map(c => c * 0.8) : mix(CONC, MOSS, 0.6).map(c => c * 0.75), Z, 0.1), Z, 0.4); }   // (what broke off)
+        ico(kos(x, z), x, caGround(x, z) + r * 0.15, z, r, 0.6, vary(w % 2 ? CONC.map(c => c * 0.8) : mix(CONC, MOSS, 0.6).map(c => c * 0.75), Z, 0.1), Z, 0.4); }   // (what broke off)
     }
   }
   // does the old track (or a start house) go on within ~5 m of this end of a stretch?
