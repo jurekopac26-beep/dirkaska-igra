@@ -45,6 +45,11 @@ try {
 
   // 3. a full host, a free guest
   const B = await open('full', { name: 'Bor', track: PLACANA });
+  // (the order of the choice: the free tracks first, then the others, each part as in Core.TRACKS: the user, 31. 12. 2026)
+  await act(B, 'to-online'); await act(B, 'net-host'); await until(B, () => window.__game.net && window.__game.net.code);
+  const hB = await B.page.evaluate(() => { const list = [...document.getElementById('on-track').options].map(x => x.value), P = MENU.PROSTE, L = Core.TRACKS.map(d => d.id).filter(id => list.includes(id)); return { list, want: L.filter(id => P.includes(id)).concat(L.filter(id => !P.includes(id))), n: L.filter(id => P.includes(id)).length, shown: document.getElementById('on-track').value }; });
+  T.check('a full host: the free tracks first to choose from, then the others; the room on the track chosen before', hB.n === 6 && hB.list.length > 40 && hB.list.join() === hB.want.join() && hB.shown === PLACANA, JSON.stringify(hB));
+  await B.page.evaluate(() => { window.__game.onAction('net-leave'); });
   const room = async (track) => {
     await act(B, 'to-online'); await act(B, 'net-host'); await until(B, () => window.__game.net && window.__game.net.code);
     const code = await B.page.evaluate(() => window.__game.net.code);
