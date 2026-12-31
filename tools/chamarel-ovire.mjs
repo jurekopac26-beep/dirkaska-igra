@@ -3,9 +3,12 @@
 // is put back on it, as on Killar and Isuna). Only what is drawn holds a car:
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
 //   - the rock cuts, the retaining walls of the three hairpins and the houses of the village, measured in the running game: rays across the road every
-//     0.5 m at 0.5, 0.8 and 1.1 m above it against the drawn meshes (js/world-chamarel.js, js/world-prelaz.js), the nearest within half a step.
+//     0.5 m at 0.5, 0.8 and 1.1 m above it against the drawn meshes (js/world-chamarel.js, js/world-prelaz.js), the nearest within half a step;
+//   - what is too small or too low for the rays, as rows of round posts (def.pillars [[x, z, radius], ...], Core's fixed round solids), where the world puts
+//     it (built in Node, no browser): the parked cars, the plastic barriers across the side roads, the gantries' poles on their weights, the viewpoint's parapet.
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, the rest 1 in 2), so that a car behind it slides along and does not jump.
-//   node tools/chamarel-ovire.mjs            writes the line rock: [...] in js/tracks/chamarel.js (the browser: Playwright's Chromium)
+//   node tools/chamarel-ovire.mjs            writes the lines rock: [...] and pillars: [...] in js/tracks/chamarel.js (the browser: Playwright's Chromium)
+//   node tools/chamarel-ovire.mjs --pillars  only the line pillars, without the browser (with --check: tests/chamarel.test.js)
 //   node tools/chamarel-ovire.mjs --check    only compares it (exit 1 if it differs)
 //   node tools/chamarel-ovire.mjs --rails    without the browser: every sample of a drawn rail is held on the barrier's line or before it (tests/chamarel.test.js)
 import fs from 'node:fs';
@@ -14,7 +17,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/chamarel.js'), STEP = 2.5, FINE = 0.5, INF = 1e9;
-const { loadCore } = createRequire(import.meta.url)('../tests/lib/core.js');
+const require = createRequire(import.meta.url), { loadCore } = require('../tests/lib/core.js'), CHECK = process.argv.includes('--check');
 const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'chamarel')), S0 = T.startS, REACH = T.w + 18;   // (REACH: a car is put back 0.3 s after 10 m, by then up to 17 m beyond the asphalt)
 
 if (process.argv.includes('--rails')) {
@@ -22,6 +25,47 @@ if (process.argv.includes('--rails')) {
   for (const [A, B, k] of [[T.ogl, T.bl, 0], [T.ogr, T.br, 1]]) for (let i = 0; i < T.N; i++) if (A[i] === 0) { all++; const w = T.rock ? T.rock[k][i] : 0; if (!(w > 0 && w < B[i] + 0.4)) miss++; }
   console.log(all && !miss ? 'OK' : `FAIL js/tracks/chamarel.js: ${miss} of ${all} rail samples not held by the rock line`); process.exit(all && !miss ? 0 : 1);
 }
+
+// writes one line of the track's file, or with --check only compares it
+const put = (name, value) => {
+  const line = `    ${name}: ${JSON.stringify(value)},`, re = new RegExp(`^    ${name}: \\[.*\\],$`, 'm'), src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
+  if (CHECK) { const ok = !!old && old[0] === line; console.log(ok ? `OK ${name}` : `FAIL js/tracks/chamarel.js: the line ${name} differs`); if (!ok) process.exitCode = 1; return; }
+  if (!old) { console.error(`js/tracks/chamarel.js: no line ${name}`); process.exit(2); }
+  fs.writeFileSync(FILE, src.replace(re, () => line)); console.log(`written ${name}, js/tracks/chamarel.js`);
+};
+
+// the small things: what the world draws, as rows of circles along each one's middle
+{
+  const { buildWorld } = require('../tests/lib/svet.js'), things = [], warn = console.warn; console.warn = () => {};
+  const row = (what, x, z, rot, L, r, step) => {   // L: the length between the two outermost circles
+    const n = Math.max(1, Math.ceil(L / step)), P = []; for (let k = 0; k <= n; k++) { const u = L * (k / n - 0.5); P.push([x + Math.cos(rot) * u, z + Math.sin(rot) * u, r]); } things.push({ what, P }); };
+  const W = buildWorld(C, 'chamarel', { density: 1, tier: 2, podatki: true, pred: (ctx) => {
+    const A = ctx.World.api, car = A.parkedCar, box = A.box;
+    A.parkedCar = function (g, x, y, z, rot, col, kind) {   // (its length and width by kind: parkedCar in js/world.js)
+      { const k = kind != null ? kind : Math.floor(A.crH(x, z, 77) * 6) % 6, l = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, w = k >= 3 ? 1.9 : 1.8; row('parked car', x, z, rot, l - w, w / 2, 0.8); }
+      return car.apply(this, arguments); };
+    A.box = function (g, x, y, z, w, h, d, rot) { if (w === 1.9 && h === 0.55 && d === 0.48) row('plastic barrier', x, z, rot, w - d, d / 2, 0.5); return box.apply(this, arguments); }; } });
+  console.warn = warn;
+  for (const f of W.out.table.fr) for (const a of [f.aL, f.aR]) {   // the pole in its socket and the two concrete weights at its foot (cloth in js/world-table.js)
+    const F = f.p.F, at = (o, l, r) => [F.x + F.nx * o + F.tx * l, F.z + F.nz * o + F.tz * l, r], b = a + Math.sign(a) * 0.04; things.push({ what: 'gantry pole', P: [at(a, 0, 0.15), at(b, -0.42, 0.24), at(b, 0.42, 0.24)] }); }
+  // the parapet: the mesh of the houses' kind with a coping 11.6 x 0.66 m, the wall under it 11.4 x 0.5 m
+  let walls = 0; const V = new W.THREE.Vector3();
+  W.scene.traverse((o) => { const g = o.isMesh && o.geometry; if (!g || !g.attributes.hk || g.attributes.position.count > 100) return;
+    const p = g.attributes.position, Q = []; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); Q.push([V.x, V.z]); }
+    let far = null, end = null; for (const a of Q) for (const b of Q) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!far || d > far[2]) far = [a, b, d]; if (Math.abs(d - 11.6) < 0.01) end = [a, b]; }
+    if (!end || Math.abs(far[2] - Math.hypot(11.6, 0.66)) > 0.01) return;
+    walls++; row('parapet', (far[0][0] + far[1][0]) / 2, (far[0][1] + far[1][1]) / 2, Math.atan2(end[1][1] - end[0][1], end[1][0] - end[0][0]), 10.9, 0.25, 0.4); });
+  const count = {}, posts = [], q = {}; for (const t of things) {   // only what a car can reach: before the line of def.rock, not past where it is put back
+    const free = t.P.some(([x, z, r]) => { T.query(x, z, -1, q); const d = Math.abs(q.d), w = T.rock ? T.rock[q.d > 0 ? 1 : 0][q.i] : 0; return d - r < REACH && !(w > 0 && d - r > w); });
+    if (!free) continue;
+    for (const [x, z, r] of t.P) for (let i = 0; i < T.N; i++) if (Math.hypot(x - T.px[i], z - T.pz[i]) < T.w + 1.5 + r) { console.error(`${t.what} at ${x.toFixed(1)}, ${z.toFixed(1)}: on the road`); process.exit(2); }
+    count[t.what] = (count[t.what] || 0) + 1; for (const [x, z, r] of t.P) posts.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100, r]); }
+  console.log(Object.entries(count).map(([k, v]) => `${k} ${v}`).join(', ') + `: ${posts.length} posts`);
+  if (walls !== 1 || !count['parked car'] || !count['plastic barrier'] || !count['gantry pole']) { console.error('js/world-chamarel.js draws them otherwise: the tool has to follow'); process.exit(2); }
+  put('pillars', posts);
+}
+if (process.argv.includes('--pillars')) process.exit(process.exitCode || 0);
+
 const { serve, launch, openGame } = await import('../tests/browser/lib.mjs');
 const browser = await launch(), srv = await serve(ROOT);
 let seen;
@@ -82,7 +126,4 @@ for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w 
   if (w <= REACH) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
-const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
-if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/chamarel.js: the rock line differs'); process.exit(ok ? 0 : 1); }
-if (!old) { console.error('js/tracks/chamarel.js: no rock line'); process.exit(2); }
-fs.writeFileSync(FILE, src.replace(re, () => line)); console.log('written js/tracks/chamarel.js');
+put('rock', runs);
