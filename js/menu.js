@@ -1487,7 +1487,7 @@
         L.push(ev(e, { cls: e.cat || (id === 'rally' ? 'reli' : 'sportni'), zakl: s.odprta ? tr('avto tega razreda') : tr('še {0} ★', Math.max(1, (s.prag | 0) - (A.zvezdice | 0))) })); }
     else if (id === 'truck' && M.depo) L = M.depo.dirke.map(e => ev(e, { cls: 'tovornjaki', posoja: true, zakl: tr('Najprej prejšnja') }));
     else if (id === 'school' && v.sola) { const ok = v.sola.zvezdice === v.sola.max;
-      L = [{ pl: 'school', id: 'sola', name: tr('Šola vožnje'), sub: tr('Pelji skozi obroče do cilja.'), pod: tr('odpre CIRCUIT in OPEN ROADS'), img: '<img src="' + KV + 'avti/pico.webp" alt="">', stanje: ok ? 'osvojen' : 'odprt', zvezdice: ok ? 1 : 0, max: 1, lab: ok ? tr('ZNOVA') : 'START' }]; }
+      L = [{ pl: 'school', id: 'sola', name: tr('Šola vožnje'), sub: tr('Pelji skozi obroče do cilja.'), pod: tr('odpre CIRCUIT in OPEN ROADS'), img: '<img src="' + KV + 'avti/pico.webp" alt="">', stanje: ok ? 'osvojen' : 'odprt', zvezdice: ok ? 1 : 0, max: 1, lab: ok ? 'AGAIN' : 'START' }]; }
     else if (id === 'airfield' && M.letalisce) { const S = (window.KarieraMesta && KarieraMesta.ui && KarieraMesta.ui.slike) || {}, sl = Lang.cur === 'sl';
       L = M.letalisce.letala.map(l => ({ pl: 'airfield', id: l.id, name: sl ? l.sl : l.name, sub: sl ? l.subSl : l.sub, pod: tr('TV SNEMANJE'), img: S[l.id] ? '<img src="' + S[l.id] + '" alt="">' : '', stanje: 'odprt', zvezdice: l.zvezdice | 0, max: 3, lab: 'START' })); }
     const done = L.reduce((a, e) => a + (e.zvezdice | 0), 0), max = L.reduce((a, e) => a + e.max, 0), T = new Set(L.flatMap(e => e.tracks || [])).size, cups = L.filter(e => e.kind === 'pokal').length;
@@ -1731,9 +1731,10 @@
     const cup = e.kind === 'pokal', tt = e.vrsta === 'tt', d0 = e.dirke[0], lk = e.stanje === 'zaklenjen', t = kkTr(d0.track), g = e.gumb || {};
     const C = [...new Set(e.tracks.map(id => kkTr(id).country).filter(Boolean))];
     const fl = C.slice(0, 5).map(c => { const u = flagUrl(c); return u ? '<i class="kv-fl"><img src="' + u + '" alt=""></i>' : ''; }).join('') + (C.length > 5 ? '<i class="kv-more">+' + (C.length - 5) + '</i>' : '');
-    const art = KV + (cup ? 'pokali/' + (KV_CUP[e.id] || 'world') : 'proge/' + d0.track) + '.webp';
+    // (proge/ has the CIRCUIT tracks only; elsewhere a track without its corner film the OPEN ROADS picture)
+    const kp = !window.Kariera || window.Kariera.KROG_PROGE.includes(d0.track), art = KV + (cup ? 'pokali/' + (KV_CUP[e.id] || 'world') : kp ? 'proge/' + d0.track : 'pokali/o-world') + '.webp';
     // (19. 12., the user: option 1 for every card, maketa c1/r1: dark left with flags and a car, the corner fading in on the right, cars per event in a pill)
-    const ct = e.tracks.map(trackById).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
+    const ct = e.tracks.map(id => trackById(id === 'pikesg' ? 'pikes' : id)).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
     const car = L ? (KVA.get(L) || KVA.set(L, kvAvti(L)).get(L))[i] : '', cimg = car ? '<span class="kv-cars"><span class="kcar kv-own"><img src="' + KV + 'avti/' + car + '.webp" alt="" loading="lazy"></span></span>' : '';   // (19. 12.: every card its own car, kvAvti)
     const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + tr(e.posoja ? 'tovornjak iz depoja' : nav === 1 ? '1 avto' : nav === 2 ? 'izberi 2 avta' : 'izberi 4 avte') + '</span>';
     const kd = cup && e.kraj ? /^(.+) · (.+)$/.exec(kkNm(e)) : null;   // (a stage's cup: »Pokal razreda · Reli« in two lines)
