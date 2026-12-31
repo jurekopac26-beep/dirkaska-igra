@@ -468,6 +468,7 @@
     near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
+    if (G.warm) { const R = row(S.car), i = R.indexOf(S.car), d = (id) => { const a = Math.abs(R.indexOf(id) - i); return R.includes(id) ? Math.min(a, R.length - a) : 100; }; G.warm([].concat(...ROWS).filter(id => id !== S.car).sort((a, b) => d(a) - d(b)).map(spec)); }   // (K1819: the other cars' bodies, the nearest first)
     // IZBERI PROGO: the flag, for the player's car or one rented; else grey, its words: buy or rent the car first (answer 3 of 2. 11.)
     const tb = $('g-track');
     if (own || rented || prost) { tb.disabled = false; tb.classList.remove('not'); flagButton(); }
