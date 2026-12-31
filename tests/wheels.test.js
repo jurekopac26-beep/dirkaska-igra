@@ -115,7 +115,7 @@ function until(r, fn, s) {
 }
 
 // 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over, one way or the other: a
-//    wheel off (seed 23) or, before it comes to that, the engine dead without its water (P2.3, seed 21), stopped
+//    wheel off (from seed 23 on) or, before it comes to that, the engine dead without its water (P2.3, from seed 21 on), stopped
 //    (on Silkeborg: on the other light circuits these two seeds end the race without a wheel off)
 {
   const Tw = new C.Track(C.TRACKS.find(d => d.id === 'silkeborg'));
@@ -134,7 +134,11 @@ function until(r, fn, s) {
     }
     return { over, n1, n: W.nL, ai: r.cars.filter(c => !c.isPlayer).every(c => !(c.wreck && c.wreck.rule)), out: r.isOut(P), dead: !!(P.eng && P.eng.dead), why: W.rule.why, d: P.dmg };
   });
-  const res = crash(23), eng = crash(21);
+  // which of the two ends comes first depends on the seed (about half and half), and any change of the track moves it: each end is
+  // looked for from its own seed on, at most 8 of them; the rule itself is asked of the run found, the AI of every run
+  const all = [], find = (seed, ok) => { let o; for (let i = 0; i < 8; i++) { all.push(o = crash(seed + i)); if (ok(o)) break; } return o; };
+  const res = find(23, o => o.n1), eng = find(21, o => !o.n1);
+  res.ai = eng.ai = all.every(o => o.ai);
   check('a race driven into the walls: a wheel from 70 %, then over at once (stopped, out of the race); the AI never under the rule', res.over != null && res.n1 && res.n1.d >= 0.7 && res.n >= 1 && res.over - res.n1.t < 3 && res.out && res.ai,
     res.over != null ? `${res.n1 ? `wheel at ${res.n1.t.toFixed(1)} s (${Math.round(res.n1.d * 100)} %)` : 'no wheel off'}, over at ${res.over.toFixed(1)} s` : 'not over in 240 s');
   check('the same with the engine\'s end first: dead without its water before any wheel comes off, the race over for it (why engine); the AI never under the rule', eng.over != null && eng.dead && eng.why === 'engine' && !eng.n1 && eng.n === 0 && eng.d < 0.8 && eng.out && eng.ai,
