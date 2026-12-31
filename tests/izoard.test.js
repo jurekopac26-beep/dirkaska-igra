@@ -181,8 +181,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const src = rd('js/world-izoard.js'), i0 = src.indexOf('  LK.noCentre = [['), i1 = src.indexOf('LK.cycle = LK.cycle.concat(C); }', i0), CL = { solidNear: +/solidNear: (\d+)/.exec(look)[1], dash: JSON.parse(/dash: (\[[^\]]*\])/.exec(look)[1]), cycle: [] };
   if (i0 > 0 && i1 > 0) new Function('Core', 'LK', src.slice(i0, i1 + 32))(C, CL);
   const cl = CL.cycle, clAt = (d) => cl.find(c => d >= c[0] && d < c[1]);
-  check('markings: the centre line on the whole road, on the axis, once: 3 m dashes and 10 m gaps, solid at the start, the finish and through every hairpin',
-    cl.length > 10 && CL.noCentre[0][0] < -T.startS && CL.noCentre[0][1] > T.len && cl.every(c => c[2] * (T.w - 0.45 - c[3]) === 0 && (c[6] === 0 || (c[5] === 3 && c[6] === 10)))
+  check('markings: the centre line on the whole road, on the axis, once, 0.20 m wide: 3 m dashes and 10 m gaps, solid at the start, the finish and through every hairpin',
+    cl.length > 10 && CL.noCentre[0][0] < -T.startS && CL.noCentre[0][1] > T.len && cl.every(c => c[2] * (T.w - 0.45 - c[3]) === 0 && c[4] === 0.2 && (c[6] === 0 || (c[5] === 3 && c[6] === 10)))
       && cl[0][0] <= -T.startS && cl[cl.length - 1][1] >= T.len - T.startS && cl.every((c, k) => c[1] > c[0] && (!k || c[0] === cl[k - 1][1]))
       && [0, T.finishS - T.startS].every(d => clAt(d)[6] === 0) && def.curves.every(([d]) => [-CL.solidNear, 0, CL.solidNear - 1].every(o => clAt(d + o)[6] === 0)),
     `${cl.length} pieces, ${cl.filter(c => c[6]).length} dashed`);
