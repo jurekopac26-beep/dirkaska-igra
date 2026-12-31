@@ -52,6 +52,7 @@ check('every file of js/sola/ in use is loaded by index.html, js/sola/telesa.js 
 // the drive of this test: the world only (the tasks, the guidance, the HUD and the result card have their own tests; the shots below
 // put the car all over the map, which is no drive of theirs)
 const isWorld = (p) => Array.isArray(p.bodies) || ['wall', 'surf', 'ground', 'bank'].some(k => typeof p[k] === 'function');
+const KROGI = S.parts.find(p => p.id === 'do-cilja').krogi;   // (the rings: checked at the end)
 for (let i = S.parts.length - 1; i >= 0; i--) if (!isWorld(S.parts[i])) S.parts.splice(i, 1);
 const WORLD = S.parts.filter(p => p !== B);
 S.init({ start() {}, act() {}, msg() {} });
@@ -472,7 +473,7 @@ function run(numAI, bodies, steps, each) {
 }
 
 { // the rings (js/sola/do-cilja.js; large ones, the user's wish of 31. 12.): none reaches a parked car, a post or a house, nor another ring
-  const K = S.parts.find(p => p.id === 'do-cilja').krogi.map(r => { const i = Math.round(r.s / T.ds); return r.x == null ? { s: r.s, r: r.r, x: T.px[i], z: T.pz[i] } : r; }), into = []; let least = Infinity;
+  const K = KROGI.map(r => { const i = Math.round(r.s / T.ds); return r.x == null ? { s: r.s, r: r.r, x: T.px[i], z: T.pz[i] } : r; }), into = []; let least = Infinity;
   const off = (b, x, z) => { if (b.r != null) return Math.hypot(b.x - x, b.z - z) - b.r; const c = Math.cos(b.a || 0), s = Math.sin(b.a || 0), dx = x - b.x, dz = z - b.z;
     return Math.hypot(Math.max(Math.abs(dx * c + dz * s) - b.hx, 0), Math.max(Math.abs(-dx * s + dz * c) - b.hz, 0)); };
   for (const r of K) for (const p of S.parts) if (Array.isArray(p.bodies) && p.id !== 'stebricki') for (const b of p.bodies) { const d = off(b, r.x, r.z) - r.r; least = Math.min(least, d); if (d < 0.2) into.push('s ' + r.s + ' ' + p.id); }
