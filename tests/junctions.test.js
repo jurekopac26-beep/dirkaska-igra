@@ -87,10 +87,10 @@ for (const id of IDS) {
       }
       const knocked = r.props.filter((b, k) => Math.hypot(b.x - cones[k][0], b.z - cones[k][1]) > 0.3).length;
       Math.random = o2;
-      return { ok: outOk && !wall && maxDy < 0.12 && dS < 1e-6 && !wrong && railHit > 1 && knocked > 0,
+      return { ok: outOk && !wall && maxDy < 0.12 && dS < 1e-6 && !wrong && (T.unf && St.end === 2 ? railHit === 0 && P.offN > 0 : railHit > 1) && knocked > 0,
         txt: `${St.name || ['street', 'service', 'track'][St.kind]} ${Math.round(St.s0 - T.startS)} m ${St.side > 0 ? 'R' : 'L'}: ${outOk ? 'out' : 'NOT out'}, walls ${wall}${wallAt ? ' (' + wallAt + ')' : ''}, step ${maxDy.toFixed(3)} m, rail ${railHit.toFixed(1)}, cones ${knocked}` };
     });
-    check(`${id}: driven into a side road and out: no wall until its rail, the height smooth, the progress pinned at the junction, no wrong way, the cones knocked over`, res.every(x => x.ok), res.map(x => x.txt).join(' | '));
+    check(`${id}: driven into a side road and out: no wall until its rail (none where nothing is drawn across the end of one without barriers: put back on the road), the height smooth, the progress pinned at the junction, no wrong way, the cones knocked over`, res.every(x => x.ok), res.map(x => x.txt).join(' | '));
   }
   // 5. a race: nobody turns off
   { const orig = Math.random; Math.random = seeded(3);
