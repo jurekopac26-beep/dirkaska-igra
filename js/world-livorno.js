@@ -819,10 +819,19 @@
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     const LEAF = { value: ownTex(lvLeafTex()) };
     tMat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = WIND; sh.uniforms.uLeaf = LEAF;
+      const lvVeter = '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
+        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n';
+      sh.uniforms.uWind = WIND;
+      // (the crowns of world-vrste.js carry their own leaves: of this pattern only its mean light and the leaves thinner towards the rim, without its two look-ups a pixel)
+      if (sh.vrsta) {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying float vRim;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + lvVeter)
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvRim = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRim;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g >= vColor.r ) { diffuseColor.rgb *= 1.077; diffuseColor.a -= 1.4 * max( 0.0, 0.45 - vRim ); }'); return;
+      }
+      sh.uniforms.uLeaf = LEAF;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
-        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
+        lvVeter +
         '{ vec4 lvW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nlvW = instanceMatrix * lvW;\n#endif\nlvW = modelMatrix * lvW; vLeaf = lvW.xyz * 0.2; vLeafN = abs( normalize( normal ).y ); }')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvRim = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );')
         .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;\nvarying float vRim;');
@@ -1111,16 +1120,18 @@
       World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
       // the flat patches of the roadside (js/world-chase-bt18, -bt48, -bt79) lay on the ground as cut paper: what lies on the ground itself takes most of
       // the ground's own colour, the tufts only at the foot
+      const ton = (x, y, z) => { const key = Math.round(x * 4) * 131072 + Math.round(z * 4);
+        let e = znano.get(key);   // [the colour under the point or null, how much of it, the height above which a tuft's tip stays]
+        if (e === undefined) { const nn = nrDist(x, z) < 17 ? nrNear(x, z) : null, rob = !!nn && nn.i >= 0 && nn.dd < 0.6;
+          if (rob && Math.abs(nn.lat) < T.wAt(nn.i) + 0.12) e = null;   // (the asphalt's crumbled edge stays)
+          else { const c = rob ? LV_ROB(x, z, clamp(0.85 + nn.dd * 0.2, 0.3, 0.8), [0.9, 0.86, 0.7]) : API.nrGCol(x, z); const f = rob ? 0.58 : 0.72; e = [c[0] * f, c[1] * f * 0.99, c[2] * f * 0.95, rob ? Infinity : nrGround(x, z) + 0.14]; }
+          znano.set(key, e); }
+        return e && y <= e[3] ? e : null; };
       root.traverse((m) => { if (prej.has(m) || !m.isMesh || m.isInstancedMesh || !m.geometry.attributes.color || m.geometry.userData.lvMehko) return; const g = m.geometry, A = g.attributes.position, C = g.attributes.color; g.userData.lvMehko = true; if (C.itemSize !== 3 || C.normalized) return;
-        for (let k = 0; k < A.count; k++) { const x = A.getX(k) + m.position.x, y = A.getY(k) + m.position.y, z = A.getZ(k) + m.position.z, key = Math.round(x * 4) * 131072 + Math.round(z * 4);
-          let e = znano.get(key);   // [the colour under the point or null, how much of it, the height above which a tuft's tip stays]
-          if (e === undefined) { const nn = nrDist(x, z) < 17 ? nrNear(x, z) : null, rob = !!nn && nn.i >= 0 && nn.dd < 0.6;
-            if (rob && Math.abs(nn.lat) < T.wAt(nn.i) + 0.12) e = null;   // (the asphalt's crumbled edge stays)
-            else { const c = rob ? LV_ROB(x, z, clamp(0.85 + nn.dd * 0.2, 0.3, 0.8), [0.9, 0.86, 0.7]) : API.nrGCol(x, z); const f = rob ? 0.58 : 0.72; e = [c[0] * f, c[1] * f * 0.99, c[2] * f * 0.95, rob ? Infinity : nrGround(x, z) + 0.14]; }
-            znano.set(key, e); }
-          if (!e || y > e[3]) continue;
+        for (let k = 0; k < A.count; k++) { const e = ton(A.getX(k) + m.position.x, A.getY(k) + m.position.y, A.getZ(k) + m.position.z); if (!e) continue;
           C.setXYZ(k, lerp(C.getX(k), e[0], 0.7), lerp(C.getY(k), e[1], 0.7), lerp(C.getZ(k), e[2], 0.7)); }
         C.needsUpdate = true; });
+      if (World.podrast) World.podrast.popravi((x, y, z, c, lezi) => { const e = lezi && ton(x, y, z); if (e) for (let j = 0; j < 3; j++) c[j] = lerp(c[j], e[j], 0.7); });   // (the patches with a soft edge, js/world-podrast.js)
     }
     G.col = G.cov = P.edge = null;   // (build only)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, lampsFar: nLampFar, wallsMoved: Math.round(nWallM), bunkers: nBunk, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
