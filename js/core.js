@@ -10215,7 +10215,7 @@ const Core = (function () {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
-        c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
+        if (c.offT) c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
       }
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
