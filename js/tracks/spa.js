@@ -25,6 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the sun and the haze (Grafika AAA H3, H4; js/render-sonce.js, js/render-megla.js): the place (OSM), a late-summer afternoon (the assumption: docs/proge/spa.md)
     sonce: { lat: 50.443861, lon: 5.965361, datum: '08-25', ura: 14, tz: 2 }, megla: { vid: 23, H: 1200 },
     elev: SPA_H.map((h, i) => [i / SPA_H.length, h / 10]),
+    zaslon: { d: -21, side: -1, off: 15.7, turn: 50, W: 10, H: 5, y: 2.4, cars: 2 },   // the big screen (js/world-zaslon.js): the same place and size as before; cars: the cheap live picture (at most 2 cars in it), because the full one doubled the scene in the crowd just after the start
     pit: [15.5, -245, 195, -95, 100],   // pit lane right of the pit straight: [centre offset to the right, from, to, the player's box, a long way in] (metres from the start line)
     pitRow: [-140, 140],                // the first and the last box (the crews in the first 13, as many garages as boxes)
     walls: [[360, 860, 1, 1.5]],        // the support pit lane's wall on the way down to Eau Rouge, 1.5 m past the road edge (the lane and its garages behind it)
