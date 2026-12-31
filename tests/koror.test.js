@@ -133,5 +133,35 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar
+// and Isuna); what is drawn still holds a car: the guard rails of the bridge, the causeways and the town, the houses (def.rock, tools/koror-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (m, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, a = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, the hit, put back or not, a fall, how it stands then
+    const { r, P } = race(m, side * (T.w - 1.5), side * a, v); let out = -1e9, wall = 0, past = -1e9, fall = false;
+    for (let k = 0; k < 480 && !P.offN && !fall; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); fall = !!P.fall; wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {}), sd = q.d > 0 ? 1 : -1, rl = (sd > 0 ? T.ogr : T.ogl)[q.i] === 0;
+    return { m, side, out, behind: rl && sd * q.d - (sd > 0 ? q.br : q.bl) > 1, past, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
+  };
+  const at = x => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  const free = [[100, 1], [150, -1], [710, -1], [1270, -1], [1280, 1], [1570, -1], [1740, -1], [2320, 1], [2350, -1], [3740, 1], [3170, -1], [3330, 1], [3530, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${at(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  const stand = (m, off) => { const { r, P } = race(m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1290, 3400].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[300, -1], [300, 1], [450, -1], [450, 1], [620, -1], [620, 1], [900, -1], [950, 1], [1150, -1], [1430, -1], [1430, 1], [2085, 1], [2670, 1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guard rails of the bridge, the causeways and the town', held.every(x => x.wall > 0 && !x.fall && x.past < 1), held.map(x => `${at(x)} ${x.past.toFixed(1)} m`).join(', '));
+  // where the rails begin and end by the lagoon: at any angle and speed no car gets over the water or over the edge of the bridge
+  const water = [200, 215, 230, 660, 675, 770, 785, 1035, 1048, 1054, 1180, 1220, 1360, 1375, 1500, 1515].flatMap(m => [-1, 1].flatMap(sd => [[0.15, 25], [0.5, 15], [0.9, 8]].map(([a, v]) => go(m, sd, a, v))));
+  check('no fall and no car behind a rail over the lagoon, by the ends of the rails too', T.def.unfenced && water.every(x => !x.fall && !x.behind), water.filter(x => x.fall || x.behind).map(at).join(' ') || `${water.length} ways off the road`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/koror-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the rails and the houses (tools/koror-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
