@@ -154,15 +154,15 @@
  "world": {
   "izoard": {
    "meshes": 1901,
-   "verts": 1276022,
+   "verts": 1284980,
    "instances": 36765,
    "props": 100,
    "crowd": 210,
-   "world": "d23d185e",
+   "world": "e71f3580",
    "propsHash": "5485218d",
    "floor": "47926ad5/10556",
    "groups": {
-    "-:MeshLambertMaterial": "9b02a2e2",
+    "-:MeshLambertMaterial": "893558f8",
     "-:MeshBasicMaterial": "768bb563",
     "melisce:MeshLambertMaterial": "cbd73029",
     "rob:MeshLambertMaterial": "2bb91e06",

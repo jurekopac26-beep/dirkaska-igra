@@ -43,24 +43,10 @@
    }
   },
   "tapini/crash/cs": {
-   "digest": "a5ab7c4f529d5f54ec642a96",
+   "digest": "1b539ea3f1c9685f1232871b",
    "lead": 1048.3,
    "car0": [
-    154.62,
-    -778.69
-   ],
-   "cover": {
-    "dmg": 0.42,
-    "loose": 1,
-    "rescues": 1,
-    "repairs": 0
-   }
-  },
-  "tapini/formula/cs": {
-   "digest": "4b8d8d256ad4e5f02b7523f4",
-   "lead": 1047.8,
-   "car0": [
-    155.29,
+    154.59,
     -778.7
    ],
    "cover": {
@@ -70,29 +56,43 @@
     "repairs": 0
    }
   },
-  "tapini/lm/cs": {
-   "digest": "312b2760099269ad33691e7f",
-   "lead": 1048.5,
+  "tapini/formula/cs": {
+   "digest": "81c0695aaeea8c1e21366e3c",
+   "lead": 1047.8,
    "car0": [
-    154.72,
-    -779.11
+    155.3,
+    -778.7
    ],
    "cover": {
-    "dmg": 0.39,
+    "dmg": 0.5,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tapini/lm/cs": {
+   "digest": "3b0ba911d1df4c8bd2433a18",
+   "lead": 1048.5,
+   "car0": [
+    154.86,
+    -779.29
+   ],
+   "cover": {
+    "dmg": 0.44,
     "loose": 1,
     "rescues": 1,
     "repairs": 0
    }
   },
   "tapini/car/cs": {
-   "digest": "9cc9717a0763743ce14884e0",
+   "digest": "d54ecb7683f55869c8b4ad32",
    "lead": 1048.5,
    "car0": [
-    154.46,
-    -778.89
+    154.45,
+    -778.9
    ],
    "cover": {
-    "dmg": 0.48,
+    "dmg": 0.56,
     "loose": 1,
     "rescues": 0,
     "repairs": 0

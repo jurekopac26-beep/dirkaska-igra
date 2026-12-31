@@ -154,15 +154,15 @@
  "world": {
   "buriram": {
    "meshes": 432,
-   "verts": 774245,
+   "verts": 780875,
    "instances": 2896,
    "props": 76,
    "crowd": 18,
-   "world": "6a7d8cd7",
+   "world": "5e104754",
    "propsHash": "db02a839",
    "floor": "b942a611/9100",
    "groups": {
-    "-:MeshLambertMaterial": "6da59918",
+    "-:MeshLambertMaterial": "3418e5dc",
     "buriram service roads:MeshLambertMaterial": "d968e680",
     "buriram gravel:MeshLambertMaterial": "3ec4a2f8",
     "buriram tyre walls:MeshLambertMaterial": "b3e17f2f",
