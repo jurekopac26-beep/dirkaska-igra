@@ -274,7 +274,7 @@ try {
   await Promise.all([C, D, E].map(x => until(x.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing' && g.net && g.net.race); }, null, 240000)));   // (three worlds built at once: over 90 s on a slow machine)
   // (each page's own way, frame by frame: the shared clock and where its car was then; only read)
   for (const x of [C, D, E]) await x.page.evaluate(() => { const log = window.__way = [], f = () => { const g = window.__game, n = g.net && g.net.race; if (!n || !g.race) return;
-    if (n.frameT && (!log.length || log[log.length - 1][0] !== n.frameT)) log.push([n.frameT, g.race.player.dist]); if (log.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    if (n.frameT && (!log.length || log[log.length - 1][0] !== n.frameT)) log.push([n.frameT, g.race.player.dist, g.race.player.speed]); if (log.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   // (7 s of the race on every page, by the race's own clock and not the test's: a frame over 0.5 s loses time by design, so on a busy machine 12 s
   // here were 3 s of the race, and the last on the grid, 16.5 m behind the line, was rightly not yet 5 m over it; docs/nestabilni-testi.md, 48)
   const drove = Date.now();
@@ -286,17 +286,20 @@ try {
     const vs = await Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, f: g.net.race.frameT, cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
     const ways = await Promise.all([C, D, E].map(x => x.page.evaluate(() => window.__way)));
     const last = ways.map(w => w.slice(-6)), frame = Math.round(Math.max(...last.map(w => (w.length > 1 ? (w[w.length - 1][0] - w[0][0]) / (w.length - 1) : 0))));   // (the slowest page's)
+    const at = (id, t) => (ways[vs.findIndex(o => o.me === id)] || []).filter(e => e[0] <= t).pop();   // (its last frame at or before t)
     for (const v of vs) { v.frame = frame; v.was = Object.fromEntries(Object.entries(v.seen).map(([id, d]) => {
-      const q = (ways[vs.findIndex(o => o.me === id)] || []).filter(e => Math.abs(e[1] - d) < 0.0051).pop(); return [id, q ? { at: q[0], old: Math.round(v.f - q[0]) } : null]; })); }
+      const q = (ways[vs.findIndex(o => o.me === id)] || []).filter(e => Math.abs(e[1] - d) < 0.0051).pop(); const h = v.me === 'h' || id === 'h' ? [v.f] : at('h', v.f), o = h && at(id, h[0]);   // (off: from its place in the last frame that could be here by then, passed on in one of the host's; may: how much at most)
+      return [id, q ? { at: q[0], old: Math.round(v.f - q[0]), off: o ? +Math.abs(d - o[1]).toFixed(1) : null, may: o ? +(40 + 0.4 * o[2]).toFixed(1) : 0 } : null]; })); }
     return vs;
   };
   // (the place shown is one the car really had, on any machine, and not long ago: a second and a frame each of the sender, the host and the one who
   // looks; 0.2 to 0.4 s here with quick frames, a car 3 s behind fails. With frames over a second what has come waits for many of them, up to 40 s
   // with nothing wrong: how old it is then says nothing about the game, and the place must be a later one than at the first look instead: a car
-  // that stands or gets no word fails there too, one that is only late does not; docs/nestabilni-testi.md, 48. Read again, a second apart, at most
-  // five times)
+  // that stands or gets no word fails there too, one that is only late does not. With frames up to 1.5 s it is also off by at most 40 m and 0.4 s
+  // at its speed from where it was in the last frame that could be here: 3 s behind fails there too; docs/nestabilni-testi.md, 48. Read again, a
+  // second apart, at most five times)
   const fine = (views, first) => views.every((v, i) => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 && Object.entries(v.seen).every(([id, d]) => {
-    const w = v.was[id], w0 = first[i].was[id]; return d > 5 && w && (w.old < 1000 + 3 * v.frame || (v.frame > 1000 && w0 && w.at > w0.at)); }));   // (off the grid)
+    const w = v.was[id], w0 = first[i].was[id]; return d > 5 && w && (w.old < 1000 + 3 * v.frame || (v.frame > 1000 && w0 && w.at > w0.at)) && (v.frame > 1500 || (w.off !== null && w.off < w.may)); }));   // (off the grid)
   let views = await look();
   const first = views;
   for (let k = 0; k < 5 && !fine(views, first); k++) { await wait(1000); views = await look(); }
