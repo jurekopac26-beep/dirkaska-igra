@@ -116,7 +116,13 @@ async function garage() {
   const s1 = await shut(), m1 = await map();
   T.check('GARAGE on the map, its Back: the map again', !g.map && s1 && m1, JSON.stringify([g.map, s1, m1]));
   await open(); await page.waitForTimeout(500);
-  let s2 = false; for (let i = 0; i < 3 && !s2; i++) { await page.evaluate(() => history.back()); s2 = await shut(30000); }   // (one step at a time: the garage's own views first; a slow computer needs its time to shut it, a step too many would leave the map)
+  // (one step at a time: the garage's own views first. The next step only once the last one has come (popstate) and the garage has put a
+  // step of its own back; by the clock alone a slow computer went one step too many, out of the page)
+  let s2 = false;
+  for (let i = 0; i < 3 && !s2; i++) {
+    await page.evaluate(() => { window.__pop = 0; addEventListener('popstate', () => { window.__pop = 1; }, { once: true }); history.back(); });
+    await page.waitForFunction(() => window.__pop && (document.getElementById('garaza').classList.contains('off') || MenuIzbor.nazaj.depth('garaza') > 0), null, { timeout: NAV_MS }).catch(() => null);
+    s2 = await page.evaluate(() => document.getElementById('garaza').classList.contains('off')); }
   const m2 = await map();
   T.check('GARAGE on the map, the phone\'s Back: the map again', s2 && m2, JSON.stringify([s2, m2]));
   await page.evaluate(() => history.back()); await page.waitForTimeout(600); const t = await st();
