@@ -163,8 +163,9 @@ const Garage3D = (function () {
   // the last of all; it rests while a tap's car is built and while the finger turns the car), the nearest to the one shown first. The parts
   // bought are drawn into a body of its own, of which render.js keeps 24: those of the nearest eight only. Not counted as work (idle)
   const OGR = { L: [], done: new Set(), job: null, off: false };
-  function warm(specs) { OGR.L = specs.map((spec, i) => ({ M: spec.M, deli: i < 8 ? spec.deli : null })); }
-  function* warmG() { let e; while ((e = OGR.L.shift())) { const k = e.M.id + JSON.stringify(e.deli || 0); if (OGR.done.has(k)) continue; OGR.done.add(k); yield* Render.garagePrep(e.M, e.deli); yield; } }
+  const warmKey = (e) => e.M.id + JSON.stringify(e.deli || 0);
+  function warm(specs) { OGR.L = specs.map((spec, i) => ({ M: spec.M, deli: i < 8 ? spec.deli : null })).filter(e => !OGR.done.has(warmKey(e))); }   // (asked again at each repaint of the page: those made already are not queued again)
+  function* warmG() { let e; while ((e = OGR.L.shift())) { const k = warmKey(e); if (OGR.done.has(k)) continue; OGR.done.add(k); yield* Render.garagePrep(e.M, e.deli); yield; } }
   function warmStep() {   // (each frame drawn)
     if (OGR.off || OGR.job || !OGR.L.length || busy || WK.jobs.length || held() || !Render.garagePrep || performance.now() - swapT < 1500) return;
     OGR.job = work(warmG(), 4, () => { OGR.job = null; }); OGR.job.warm = true;
