@@ -153,5 +153,7 @@
     return w;
   }
 
-  M.ui = { depo, letalisce, hud, konec, kapsula };
+  // the aircraft's pictures for an <img> (the menu's AIRFIELD sheet, js/menu.js kkKraj): alone, so the gradients' ids never clash
+  const url = (s) => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  M.ui = { depo, letalisce, hud, konec, kapsula, slike: { heli: url(SVG_HELI), letalo: url(SVG_LETALO) } };
 })();

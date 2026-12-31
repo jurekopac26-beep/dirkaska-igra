@@ -47,7 +47,7 @@ async function run(vp) {
   await page.click('[data-act="career"] >> visible=true');
   await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 });
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
-  await page.evaluate(() => MenuAtlas.root().querySelector('.atl-list [data-sola]').click());
+  await page.evaluate(() => document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog [data-act="kkgo:sola"]').click());
   const d = await drive(page); await page.waitForTimeout(300); await shot('konec');
   T.check(name + ': the whole drive, 32 / 32 rings, the results, no question over them', d.end && d.sum === '32 / 32' && d.phase === 'done' && d.tool && !d.asked, JSON.stringify(d));
   const m = await page.evaluate(() => window.__msgs.slice());
