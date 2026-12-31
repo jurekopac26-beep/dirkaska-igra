@@ -153,5 +153,42 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     S.length === 15 && same && len.every(l => l > 5 && l < 70) && S.filter(r => r[2] === 0).length === 9 && S.filter(r => r[0] < 150).length === 2 && gap > 0, `${S.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m, a house at ${gap.toFixed(1)} m`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar and
+// Isuna); what is drawn still holds a car: the guard rails and the houses (def.rock, tools/savusavu-ovire.mjs; the houses against the drawn world:
+// tests/browser/savusavu-ovire.test.mjs)
+{
+  const orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const rockAt = (q, side) => T.rock ? T.rock[side > 0 ? 1 : 0][q.i] : 0;
+  const go = ([m, side], turn = 0.35, v = 18) => {   // off the road at v m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0;
+      if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); const a = rockAt(P.q, side); if (a) past = Math.max(past, side * P.q.d - a); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[300, 1], [450, -1], [660, 1], [1100, -1], [1500, 1], [1950, -1], [1880, 1], [2900, 1], [3000, -1]].map(x => go(x));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [300, 1600].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[1180, 1], [1240, 1], [660, -1], [2650, 1]].map(x => go(x));
+  check('what is drawn holds a car: the guard rail on the right, the houses on the left and right', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
+  // a fast car is up to 22 m from the asphalt before it is put back (10 m, then 0.3 s): the houses farther out hold it too
+  const fast = [[388, 1], [836, -1], [860, -1], [2356, 1], [3340, 1]].map(([m, side]) => go([m, side], 0.6, 45));
+  check('a car off the road at 45 m/s is held by the houses 12 to 22 m out as well, not driven through them', fast.every(x => x.wall > 0 && x.past < 1.5), fast.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
+  // and nothing on the open grass before and after a house: the line opens 2 in 1 there and ends at the house's back wall (K1743)
+  const grass = [[619, -1, 0.35, 18], [224, -1, 0.35, 18], [635, -1, 0.6, 45], [2511, -1, 0.6, 45], [306, -1, 1, 30]].map(([m, side, turn, v]) => go([m, side], turn, v));
+  check('no invisible wall on the open grass beside a house', grass.every(x => !x.wall && x.put === 1 && x.on), grass.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  // (a third number would make def.rock a thin rail, a car's middle past it pushed on outwards: right for Isuna's rails, here into the house)
+  check('def.unfenced has no third number: a house pushes a car back out to the road, never on into it', T.unf.length === 2, JSON.stringify(T.unf));
+  let gone = 0, rails = 0; for (const [k, og, b] of [[0, T.ogl, T.bl], [1, T.ogr, T.br]]) for (let i = 1; i < T.N - 1; i++) if (og && og[i - 1] === 0 && og[i] === 0 && og[i + 1] === 0) { rails++; const a = T.rock[k][i]; if (!(a > 0 && a < b[i] + 0.3)) gone++; }
+  check('def.rock: every drawn guard rail is a wall', rails > 100 && gone === 0, `${rails} samples, ${gone} without`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
