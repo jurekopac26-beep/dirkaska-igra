@@ -1569,7 +1569,7 @@
       const n = g0.index ? g0.index.count : p.count; if (n < VIEW.least / 3 || n % 3 || /zvHerd/.test(m.material.customProgramCacheKey())) return;   // (not the animals: they walk)
       const g = new THREE.BufferGeometry(), N = Math.ceil(n / VIEW.run / 3), I = new THREE.BufferAttribute(new (p.count > 65535 ? Uint32Array : Uint16Array)(n), 1); I.setUsage(THREE.DynamicDrawUsage);
       g.attributes = g0.attributes; g.userData = g0.userData; g.boundingSphere = g0.boundingSphere; g.boundingBox = g0.boundingBox; g.index = I; g.whole = g0; g.addEventListener('dispose', () => g0.dispose());
-      const c = { m, g0, g, n, B: new Float32Array(N * 4), now: new Uint8Array(N), N, pv: 0, s: [0, 0, 0, 0] }; runs(c); c.k = 0; m.geometry = g; G.push(c);
+      const c = { m, g0, g, n, B: new Float32Array(N * 4), now: new Uint8Array(N), N, pv: 0, s: [0, 0, 0, 0] }; runs(c); c.k = 0; g.setDrawRange(0, 0); m.geometry = g; G.push(c);
     };
     const pick = (c) => { const { B, N, now, g } = c, W = VIEW.run * 3; if (c.g0.attributes.position.version !== c.pv) runs(c); let dif = false;
       { const s = c.s, r = s[3] + VIEW.move + Math.hypot(s[0] - eye[0], s[1] - eye[1], s[2] - eye[2]) * VIEW.turn * 1.5 + s[3] * VIEW.turn * 1.5; if (past(V, s[0], s[1], s[2], r) && !(c.m.castShadow && sun && !past(S, s[0], s[1], s[2], r))) { if (c.k) { c.k = 0; now.fill(0); g.setDrawRange(0, 0); } return; } }   // (none of it: no run is looked at)
