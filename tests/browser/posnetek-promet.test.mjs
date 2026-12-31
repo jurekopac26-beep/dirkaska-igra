@@ -41,8 +41,9 @@ async function run(mode, name, sec, sets, ID = 'zurich', cap = 0, every = 5) {
   const foot = ID !== 'zurich';
   const { page, errors } = await openGame(browser, srv.base + `/index.html?proga=${ID}&nacin=${mode}&t=1&seme=${SEME}`, { quality: 'low', shadows: 0, camera: 'chase', track: ID, hlv: 0, ...sets }, { width: 480, height: 270 });
   const frames = (n) => page.evaluate((n) => new Promise(res => { let k = 0; const f = () => ++k >= n ? res() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
-  // (driven by the game itself to 1 s after the start, step by step, and paused there: no step of it by the clock)
-  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
+  // (driven by the game itself to 1 s after the start, step by step, and paused there: no step of it by the clock; four pages load at once: on a
+  // processor four times slower, two such tests at a time, that took over 240 s)
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 600000 });
   const st = await page.evaluate(() => { const g = window.__game; return { track: g.race && g.race.track.def.id, phase: g.phase, t: g.race && +g.race.time.toFixed(4), repro: g.repro, traffic: !!(g.race && g.race.tf) }; });
   T.check(`${name}: the repeatable race, paused 1 s after the start`, st.track === ID && st.phase === 'racing' && st.t >= 1 && st.t < 1.02 && !!st.repro && st.repro.on && st.repro.seed === SEME && st.traffic === (mode === 'traffic'), JSON.stringify(st));
   if (cap) await page.evaluate((v) => { window.__game.recCap = v; }, cap);
