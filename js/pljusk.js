@@ -43,7 +43,10 @@ void main() {
     const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color() }, uM: { value: new THREE.Color() } }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     mesh = new THREE.Mesh(g, m); mesh.name = 'pljusk'; mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.matrixAutoUpdate = false; mesh.onAfterRender = () => { drawn = true; };
   }
-  function clear() { end = -1; cur = 0; lo = 1e9; hi = -1; if (mesh) { P.array.fill(-1e6); V.array.fill(1); up(0, MAX - 1); mesh.layers.mask = drawn ? 0 : 1; } }
+  function clear() { end = -1; cur = 0; lo = 1e9; hi = -1; if (mesh) { P.array.fill(-1e6); V.array.fill(1); up(0, MAX - 1); mesh.layers.mask = 0; } }
+  // the mesh in the scene, not drawn yet: at the start of a race, so that Render.precompile makes its shader before the countdown and not the first wet
+  // frame (a phone: 10 to 20 ms in the race's first frame); dry too, for the rain may still come
+  function ready() { if (!mesh) { own(make); mesh.layers.mask = 0; } if (mesh.parent !== Render.scene) { Render.scene.add(mesh); seen = -9; } }
   function up(a, b) { for (const q of [P, V, K]) { q.updateRange.offset = a * 4; q.updateRange.count = (b - a + 1) * 4; q.needsUpdate = true; } }
   function drop(x, y, z, vx, vy, vz, life, s0, s1, st, mud) {
     const i = cur * 4, p = P.array, v = V.array, k = K.array; cur = (cur + 1) % MAX; born++;
@@ -157,11 +160,11 @@ void main() {
   function car(v, c, race, x, z, h, dt, wet, ws) {   // (ws: the wheels' surfaces, else the race's own)
     const T = race && race.track; if (!T || !(dt > 0) || !Render.scene) return;
     if (v.pjF === frame) {   // (a car again: a new frame)
-      frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
+      frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn && wet > 0.1 ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
     v.pjF = frame;
     if (race !== race0) { race0 = race; seen = -9; if (mesh) clear(); }
     if (!(wet > 0.1) || T.snowK) return; wetN = wet;
-    if (!mesh) own(make); if (mesh.parent !== Render.scene) { Render.scene.add(mesh); seen = -9; }
+    ready();
     if (clock - seen > 4) { seen = clock; look(T); }
     const M = c.m, spd = Math.hypot(c.vx, c.vz), cam = Render.camera; if (c.air || c.rl || spd < VMIN) { v.pjW = 0; return; }
     const D = cam ? Math.hypot(cam.position.x - x, cam.position.z - z) : 0; if (D > FAR) { v.pjW = 0; return; }
@@ -204,7 +207,7 @@ void main() {
     const S = Render.ext.sledi, was = S && S.car; Render.ext.pljusk = api;
     if (was) S.car = (v, c, race, x, z, h, dt, wet) => { was(v, c, race, x, z, h, dt, wet); car(v, c, race, x, z, h, dt, wet); };
     const fr0 = Render.frame, at0 = Render.attachRace;
-    if (fr0 && at0) { Render.attachRace = function (r) { raceR = r; return at0.apply(this, arguments); }; Render.frame = function (dt, alpha, target, mode, opt) { replay(opt); traffic(dt, opt); return fr0.apply(this, arguments); }; }
+    if (fr0 && at0) { Render.attachRace = function (r) { raceR = r; const u = at0.apply(this, arguments); if (r && r.track && !r.track.snowK && Render.scene) ready(); return u; }; Render.frame = function (dt, alpha, target, mode, opt) { replay(opt); traffic(dt, opt); return fr0.apply(this, arguments); }; }
   }
   return api;
 })();

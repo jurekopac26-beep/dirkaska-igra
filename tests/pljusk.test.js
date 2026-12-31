@@ -45,10 +45,13 @@ for (const [phys, tyres] of [['cs', false], ['nova', true]]) {
   const ctx = { THREE: require(path.join(ROOT, 'js/vendor/three.r128.min.js')), console, Render: { ext: { sledi: { car: () => {}, on: () => false } }, camera: null, scene: null, frame: () => 7, attachRace: () => {} } };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'pljusk.js'), 'utf8') + '\n;globalThis.J = Pljusk;', ctx);
   const X = ctx.Render, J = ctx.J; X.scene = new ctx.THREE.Scene(); let sf = 6;
+  X.attachRace({ track: { snowK: 1 }, cars: [] }); check('no splash made for a race in the snow', !J.mesh && X.scene.children.length === 0);
   const track = { query: (x, z, i, q) => { q.i = q.a = 0; q.s = x; q.d = z; return q; }, surface: () => sf, hy: [0], yAt: () => 0 }, c = { m: { a: 1.2, b: 1.3, wid: 1.8 }, vx: 25, vz: 0, x: 0, y: 0, z: 0, h: 0, ws: [0, 0, 0, 0], q: { i: 0 } }, race = { track, water: 1, cars: [c] };
   const live = () => { let n = 0; if (J.mesh) for (let i = 3; i < J.MAX * 4; i += 4) if (J.mesh.geometry.attributes.aP.array[i] > -1e5) n++; return n; };
   let t = 5; const go = (k, dt) => { let r; for (let i = 0; i < k; i++) { t += dt; c.x += 25 * dt; r = X.frame(1 / 60, 1, c, 'chase', { noFx: true, rdt: dt, rp: { t } }); } return r; };
-  X.attachRace(race); const ret = go(30, 1 / 60), b = J.born; check('the replay: a wheel in a puddle throws water, the frame is drawn as ever', b > 30 && ret === 7 && c.ws.join() === '0,0,0,0', `${b} drops`);
+  X.attachRace(race); check('the mesh is in the scene when the race is set up, for Render.precompile, and not drawn', !!J.mesh && J.mesh.parent === X.scene && J.mesh.layers.mask === 0);
+  { const v0 = {}, m = []; for (const w of [0, 0, 0, 1, 1]) { X.ext.sledi.car(v0, { ...c, ws: [0, 0, 0, 0] }, race, 0, 0, 0, 1 / 60, w); m.push(J.mesh.layers.mask); } check('a dry road: not even the first draw; it comes with the rain', m.join('') === '00011', m.join('')); }
+  const ret = go(30, 1 / 60), b = J.born; check('the replay: a wheel in a puddle throws water, the frame is drawn as ever', b > 30 && ret === 7 && c.ws.join() === '0,0,0,0', `${b} drops`);
   go(10, 0); check('the replay stands: no new drop, those in the air stay', J.born === b && live() > 0);
   sf = 0; t = 1; go(1, 0); check('moved along its timeline: no drop left hanging', live() === 0);
   sf = 6; go(30, 1 / 60); const m = live(); X.frame(1 / 60, 1, c, 'chase', { noFx: true }); const f = live(); X.frame(1 / 60, 1, c, 'chase', {}); check('a photo keeps the drops, the race after the replay starts without them', m > 0 && f === m && live() === 0);
