@@ -75,4 +75,12 @@ Odločitvi uporabnika 24. 12. (stran Odločitve, kartici 467 in 468, obakrat B).
 - **Poraba** (nizka kakovost, test `perf`): 118 klicev na sličico (največ 144) in 512 tisoč oglišč (največ 724 tisoč); prej, po drugi posodobitvi, 110 (132) in 475 (652) tisoč.
 - **Skale na strmini** (24. 12. 2026, slika `docs/slike/hafit/skale-2412-pred-po.webp`): kamen je stal na višini tal pod svojo sredino, zato je na strmini na spodnji strani visel. Med 1470 in 1600 m je imelo 29 od 32 skal rob nad narisanimi tlemi, največ 6,6 m. Z obstoječim stikalom `cragSit` (kot Sa Calobra) stojijo na najnižjih tleh pod svojim obrisom; na celi progi je najvišji preostali rob 0,13 m nad tlemi. Lega skal v tlorisu, cesta in vožnja so enake; po legi skal se premaknejo le senčenje ob tleh in okrasno življenje ob progi. Test `perf`: 118 klicev (največ 143) in 520 tisoč oglišč (največ 741 tisoč).
 
+## Četrta posodobitev 31. 12. 2026: ločilni pas, pas navzdol, rob ceste
+
+Samo videz (`js/world-hafit.js`); os, širine, fizika in lega vseh črt so enake. Črte na asfaltu so že bile narisane po pravilih drugih cest (robni črti, prekinjena ločilna, v ovinkih neprekinjena) in ostanejo.
+
+- **Ločilni pas** je bil na soncu presvetel (skoraj bel): zdaj umirjen peščen ton. Barva je ocena (OpenStreetMap je nima).
+- **Pas navzdol** (OpenStreetMap: `surface=asphalt`) je bil gladek in rjavkast: zdaj ima isti asfalt kot cesta navzgor.
+- **Gramozni rob** ob črti je bil temno rjav trak: zdaj v tonu peska ob cesti.
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
