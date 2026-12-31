@@ -4,7 +4,7 @@
 // preskoči. Vožnja brez dotika, druge različice trkov in proge brez vnosa ostanejo do bita enake.
 //   node tests/drevo-trk.test.js
 // @run 30 s
-// @run with ^js/(core\.js|data/ovire\.js)$|^tools/trki/ovire\.js$|^js/(tracks|world-)[^.]*(killar|harju|katu)
+// @run with ^js/(core\.js|data/ovire\.js)$|^tools/trki/ovire\.js$|^js/(tracks|world-)[^.]*(killar|harju|katu|ghoufi)
 'use strict';
 const { coreSource } = require('./lib/core.js');
 const SIM = require('./lib/sim.js');
@@ -19,9 +19,10 @@ const proge = {};
 for (const id of Object.keys(V.proge)) {
   const d = C.TRACKS.find(t => t.id === id), e = V.proge[id], T = d && (proge[id] = new C.Track(d)); if (!T) { check(`${id}: proga obstaja`, false); continue; }
   check(`${id}: ni zamrznjena, vnos je izmerjen na tej progi (${e.n} vzorcev)`, !d.test && !d.pending && e.n === T.N, `Track.N ${T.N}`);
+  // (17 m: doseg je 15 m, parkirano vozilo na Ghoufiju pa je zapisano celo, tudi del, ki je dlje)
   let n = 0, blizu = 1e9, dalec = 0, r0 = 9, r1 = 0; const q = {}, st = {};
   for (const s of STOPNJE) { T.ovire(s); const L = stvari(T); st[s] = L.length; for (const o of L) { n++; T.query(o.x, o.z, -1, q); const w = q.k >= 0 ? T.w : T.wa ? T.wa[q.i] : T.w; blizu = Math.min(blizu, Math.abs(q.d) - o.r - w); dalec = Math.max(dalec, Math.abs(q.d) - w); r0 = Math.min(r0, o.r); r1 = Math.max(r1, o.r); } }
-  check(`${id}: vsaka stvar je vsaj 0,5 m od asfalta, v dosegu avta in debela kot deblo ali steber`, n > 0 && blizu > 0.48 && dalec < 16 && r0 >= 0.03 && r1 <= 1, `po stopnjah ${STOPNJE.map(s => s + ': ' + st[s]).join(', ')}; najbližja ${blizu.toFixed(2)} m od asfalta, polmeri ${r0.toFixed(2)}-${r1.toFixed(2)} m`);
+  check(`${id}: vsaka stvar je vsaj 0,5 m od asfalta, v dosegu avta in debela kot deblo ali steber`, n > 0 && blizu > 0.48 && dalec < 17 && r0 >= 0.03 && r1 <= 1, `po stopnjah ${STOPNJE.map(s => s + ': ' + st[s]).join(', ')}; najbližja ${blizu.toFixed(2)} m od asfalta, polmeri ${r0.toFixed(2)}-${r1.toFixed(2)} m`);
   T.ovire('2');
 }
 check('killar: drevesa so na vsaki stopnji grafike druga (igra jedru pove stopnjo)', !!proge.killar && (() => { const p = (s) => { proge.killar.ovire(s); return stvari(proge.killar).map(o => o.x + ',' + o.z).sort().join(); }, a = STOPNJE.map(p); proge.killar.ovire('2'); return new Set(a).size === STOPNJE.length; })());
