@@ -4979,6 +4979,40 @@ const Core = (function () {
     aRoll: [5, 5, 7, 14, 5, 6, 6, 5, 5],
   };
   const _dFar = new WeakSet(), _dPen = new WeakMap();   // K3, stepDebris only: the pieces left out past a limit (no jump back), and how far out each was left a step ago
+  // K1862, Realistična: a piece is stopped by its outline, not by its middle (every second one that came to a fence flew or lay 10 to 45 cm through it).
+  // debReach: how far it reaches along the level direction (nx, nz): a disc re across, h thick, at its tilt as it is drawn (js/render.js, order YXZ).
+  // debWall: how deep it is in what stands at the road's edge, the normal in _wn: the fence, on an open road also the rail, the houses and the rock
+  // (Track.rock; what is behind that line stays there: _dSt 1 in front of it, 2 behind). A step in the line stops it with its own face, on the inside
+  // of a hairpin the nearest fence counts, as for a car's corner (js/trki/celo.js: strmina, svet). _dB: the most it is put back in this step: as far
+  // as it can have flown in, and a little (where the line jumps, the piece is out in a few steps, not metres away in one)
+  const _dSt = new WeakMap(), _dc = { x: 0, z: 0, vx: 0, vz: 0, w: 0 }; let _dB = 0;
+  function debReach(d, re, nx, nz) {
+    const cz = Math.cos(d.rz), sz = Math.sin(d.rz), sx = Math.sin(d.rx), cy = Math.cos(d.yaw), sy = Math.sin(d.yaw);
+    const u = (cz * sx * cy - sz * sy) * nz - (sz * cy + cz * sx * sy) * nx;   // (its thin axis on the direction)
+    return d.h * 0.5 * Math.abs(u) + re * Math.sqrt(Math.max(0, 1 - u * u));
+  }
+  function debWall(d, T, dt, re, p0) {
+    const q = d.q, rt = q.d > 0, sg = rt ? 1 : -1, mx = d.vx * dt, mz = d.vz * dt;
+    let p = T.wall(q, 0, _wn), B = rt ? T.br : T.bl;
+    if (T.unf && T.rock && !(q.k >= 0)) {
+      const A = T.rock[rt ? 1 : 0], f = q.s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
+      let st = 0;
+      if (a > 0 && b > 0) {
+        const e = sg * q.d - (a + (b - a) * (f - i)); st = _dSt.get(d);
+        st = st === 1 || e <= (st === 2 ? 0 : Math.sqrt(mx * mx + mz * mz) + 0.05) ? 1 : 2;
+        if (st === 1 && e > p) { p = e; B = A; _wn[0] = -q.nx * sg; _wn[1] = -q.nz * sg; }
+      }
+      _dSt.set(d, st);
+    }
+    if (!(p > -re)) return 0;
+    if (typeof TRKI_CELO !== 'undefined') {
+      const M = TRKI_CELO; _dc.x = d.x - mx; _dc.z = d.z - mz; _dc.vx = d.vx; _dc.vz = d.vz;
+      if (p0 === 0 && M.svet(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw, B)) { if (!(_tw[2] > 0)) return 0; _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
+      else if (M.strmina(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw)) { _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
+    }
+    _dB = clamp(p, 0, 0.15) + (3 + 1.5 * Math.max(0, -(d.vx * _wn[0] + d.vz * _wn[1]))) * dt;
+    return p + debReach(d, re, _wn[0], _wn[1]);
+  }
   function stepDebris(d, T, dt, nova) {   // (nova: the race drives the nova physics: the ground under a part is the one its cars have, Track.surface)
     if (d.by) for (let i = d.by.length - 1; i >= 0; i--) if ((d.byT[i] -= dt) <= 0) { d.by.splice(i, 1); d.byT.splice(i, 1); }   // (the car it has just left may touch it again: debrisHit)
     if (d.rest) return;
@@ -4988,20 +5022,21 @@ const Core = (function () {
     let k0 = d.q ? d.q.k : -1, p0 = _dPen.get(d);              // (the side road its point was in, -1 the road: d.q is written over; p0: how far out it was left a step ago, undefined: a new piece)
     if (p0 === undefined && T.stubs && T.stubs.length) { const qb = T.query(d.x - d.vx * dt, d.z - d.vz * dt, d.q ? d.q.i : -1, {}); k0 = qb.k; p0 = Math.max(0, T.wall(qb, d.r * 0.5, _wn)); }   // (a new piece on a road with side roads: where it was before this step's move)
     d.q = T.query(d.x, d.z, d.q ? d.q.i : -1, d.q || {});
-    const pen = T.wall(d.q, d.r * 0.5, _wn);                      // bounce off the barriers (a side road's limits)
+    const pen = KR ? debWall(d, T, dt, re, p0) : T.wall(d.q, d.r * 0.5, _wn);   // bounce off the barriers (a side road's limits)
     // K3: a point in or out of a side road may change limits in one step (the side road's own to the road's barrier, tens of metres back):
     // out by more than a step can have taken it, it is not put back (no jump), only turned back, until it is inside some limit again.
     // Only there: on a road without side roads, and a piece that was as far out a step ago (a new one too: born out there), it is put back as ever
     let far = _dFar.has(d);
     if (!(pen > 0)) { if (far) { _dFar.delete(d); far = false; } }
     else if (!far && p0 !== undefined && (k0 >= 0 || d.q.k >= 0) && pen > p0 + d.r + 2 * Math.sqrt(d.vx * d.vx + d.vz * d.vz) * dt + 0.5) { _dFar.add(d); far = true; }
-    _dPen.set(d, far ? pen : 0);
+    const back = KR ? Math.min(pen, _dB) : pen, left = far ? 0 : Math.max(0, pen - back);   // (left: K1862, still in the fence after this step)
+    _dPen.set(d, far ? pen : left);
     if (pen > 0) {
       const nx = _wn[0], nz = _wn[1];
-      if (!far) { d.x += nx * pen; d.z += nz * pen; }
+      if (!far) { d.x += nx * back; d.z += nz * back; }
       const vn = d.vx * nx + d.vz * nz; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; }
     }
-    if (T.open) { const pen = endPen(T, d.q, d.r * 0.5); if (pen > 0) { const nx = _en[0], nz = _en[1]; d.x += nx * pen; d.z += nz * pen; const vn = d.vx * nx + d.vz * nz; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; } } }   // ... and the end walls
+    if (T.open) { const pen = endPen(T, d.q, KR ? debReach(d, re, d.q.tx, d.q.tz) : d.r * 0.5); if (pen > 0) { const nx = _en[0], nz = _en[1], vn = d.vx * nx + d.vz * nz, back = KR ? Math.min(pen, 0.15 + (3 + 1.5 * Math.max(0, -vn)) * dt) : pen; d.x += nx * back; d.z += nz * back; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; } } }   // ... and the end walls
     let sp = Math.sqrt(d.vx * d.vx + d.vz * d.vz);              // (not Math.hypot: every moving piece, every step)
     if (!d.ground || (!W && sp > DEB.vT)) {                       // the air (k v^2, solved over the step: no overshoot)
       const f = 1 / (1 + (W ? DEB.kW : clamp(DEB.kA * d.r * d.r / d.m, DEB.kLo, DEB.kHi)) * sp * dt); d.vx *= f; d.vz *= f; sp *= f;
@@ -5038,7 +5073,7 @@ const Core = (function () {
     const uy = Math.cos(d.rx) * Math.cos(d.rz), gy = T.yAt(d.q) + (T.bank ? T.bankAt(d.q.s, d.q.d, _bk).dy : 0) + 0.02 + d.h * 0.5 * Math.abs(uy) + re * Math.sqrt(Math.max(0, 1 - uy * uy));
     if (d.ground) {                                               // on the ground it stays on it (the road falling away too: only a car's knock lifts it)
       d.y = gy; d.vy = 0;
-      if (sp < 0.05 && d.wy === 0 && d.roll !== 1 && Math.abs(uy) > 0.9998) d.rest = true;
+      if (sp < 0.05 && d.wy === 0 && d.roll !== 1 && Math.abs(uy) > 0.9998 && !(left > 0.01)) d.rest = true;
     } else if (d.y <= gy) {
       d.y = gy;
       if (d.vy <= 0) {                                            // a landing: the bounce, and what the blow takes along the road

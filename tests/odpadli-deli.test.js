@@ -27,6 +27,7 @@
 //     check 46b: on the other tracks with side roads (not frozen) a piece inside a side road's limits is never the road's (what 46
 //     leaves open is the zones of Medvode's roundabouts only, tools/trki/odpadli-stranske.js);
 //     check 47 (F5): a piece still in its car as the car's 2 s end is not knocked by it; the time ends DEB.clear s after it is clear
+//   - check 48 (K1862, 31. 12. 2026): collision version 6: a fence, and the rock beside a road without fences, stop a piece by its outline
 // (a piece lying on the road, driven over: tests/debris.test.js)
 //   node tests/odpadli-deli.test.js            check
 //   node tests/odpadli-deli.test.js --prej     print PREJ of the tree given (GAME_ROOT=<a tree from before the change>)
@@ -837,6 +838,56 @@ function ownRun(parts, kmh, inp, off, K) {
     DEB.clear === 0.25 && a.hits === 0 && same === 0 && a.listed === 1 && a.endK > 0 && a.endK <= Math.round(DEB.clear * 120) + 1 && a.knock >= 1,
     `touched in ${a.hits} steps of 2.5 s, the car's state differs from the run without the piece from step ${same || '-'}; still on the piece's list at 2.5 s: ${a.listed ? 'yes' : 'no'}; clear of it, the time ended ${a.endK > 0 ? f(a.endK * DT, 3) + ' s after' : 'never'}; then knocked in ${a.knock} step${a.knock === 1 ? '' : 's'}`);
   } finally { Math.random = orig; }
+}
+// ---- 48: a piece is stopped by its outline, not by its middle (K1862, collision version 6) ----
+// Before, a barrier held only a piece's middle, half its size off: every second one that came to a fence flew or lay 10 to 45 cm through it; and
+// the rock beside a road without barriers (def.unfenced, def.rock) did not count, a piece flew into it as far as where barriers would stand. Two
+// roads of the test's own, both two straights and a hairpin 20 m in radius: one with barriers 8 m from its middle, one without them, with rock
+// there (the barriers' place 2 m behind it). Five kinds of part, 1.5 m in front of that line, thrown at it at 60 and 140 km/h, 15, 40 and 75
+// degrees, on both sides all along; and bonnets put 2 m behind the barrier, at rest in the air.
+// The outline is the check's own (a disc DEB.edge x r across, h thick, a wheel r, as it is drawn: rot), and so is the line in the world.
+// While it moves a piece may turn a little into the line in a step (it is put out again in the next); lying it is not past it, its middle never
+// is; no step moves it over 0.2 m further than its speed does, and one from behind the barrier comes back over many steps, not in one. With
+// version 1, as before, the same throws do go through: the scene is the one
+{
+  const orig = Math.random; try {
+  const pts = [], R = 20; for (let x = 0; x <= 300; x += 10) pts.push([x, 0]);
+  for (let a = 1; a < 9; a++) pts.push([300 + Math.sin(a * Math.PI / 9) * R, R - Math.cos(a * Math.PI / 9) * R]);
+  for (let x = 300; x >= 0; x -= 10) pts.push([x, 2 * R]);
+  const B = new Array(500).fill(80), D = new Array(500).fill(100), base = { name: 'Ravnina, Preizkus', halfWidth: 5, points: pts, open: true, start: [30, 0], finish: [40, 2 * R], barrier: { d0: -60, step: 2, L: B, R: B } };
+  _roads.lasnica = new C.Track({ ...base, id: 'deli-lasnica' });
+  _roads.skala = new C.Track({ ...base, id: 'deli-skala', barrier: { d0: -60, step: 2, L: D, R: D }, unfenced: [10, 0.3, 1], rock: [[1, 0, new Array(260).fill(80)], [-1, 0, new Array(260).fill(80)]] });
+  const COL = ['hood', 'bumperF', 'doorL', 'mirrorL', 'wheelFL'].filter(p => PT[p]);
+  const run = (name, cv) => {
+    C.setTest({ cv }); const T = road(name), race = lone(T, 4), P = race.player, S = [], ln = [T.unf ? T.rock[0] : T.bl, T.unf ? T.rock[1] : T.br];
+    // how far a point is past the line of its side (the nearest piece of the line, 8 samples round it; - in front of it)
+    const past = (x, z, i, sd) => { const L = ln[sd > 0 ? 1 : 0]; let b = 1e9, o = 0;
+      for (let j = Math.max(0, i - 8); j < Math.min(T.N - 1, i + 8); j++) { if (!(L[j] > 0 && L[j + 1] > 0)) continue;
+        const ax = T.px[j] + T.nx[j] * sd * L[j], az = T.pz[j] + T.nz[j] * sd * L[j], ux = T.px[j + 1] + T.nx[j + 1] * sd * L[j + 1] - ax, uz = T.pz[j + 1] + T.nz[j + 1] * sd * L[j + 1] - az;
+        const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))), dx = x - ax - ux * t, dz = z - az - uz * t, q = dx * dx + dz * dz;
+        if (q < b) { b = q; o = Math.sqrt(q) * (dx * T.nx[j] * sd + dz * T.nz[j] * sd > 0 ? 1 : -1); } }
+      return b < 1e9 ? o : -9; };
+    const edge = (d, i, sd) => { const M = rot(d), re = d.wh ? d.r : EDGE * d.r; let m = -9;
+      for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, u = Math.cos(a) * re, w = Math.sin(a) * re; for (const h of [-d.h / 2, d.h / 2]) m = Math.max(m, past(d.x + M[0] * u + M[1] * h + M[2] * w, d.z + M[6] * u + M[7] * h + M[8] * w, i, sd)); }
+      return m; };
+    const add = (p, i, sd, off, v, an, air) => { const h = T.hd[i] + sd * an, L = ln[sd > 0 ? 1 : 0][i] + off, q = PT[p];
+      const d = { car: -1, part: p, x: T.px[i] + T.nx[i] * sd * L, z: T.pz[i] + T.nz[i] * sd * L, y: air, vx: Math.cos(h) * v, vz: Math.sin(h) * v, vy: v ? 2 : 0, yaw: h, rx: 0, rz: 0, wx: v ? 6 : 0, wy: v ? 3 : 0, wz: v ? -5 : 0, r: q.r, m: q.m, h: q.h, rest: false, ground: false, q: null, dead: false };
+      if (q.wheel) { d.wh = 1; d.roll = 0; } race.debris.push(d); S.push({ d, i, sd, off, e: -9, c: -9, mv: 0 }); };
+    for (let i = 20; i < T.N - 20; i += 7) for (const sd of [1, -1]) { for (const p of COL) for (const v of [60, 140]) for (const an of [15, 40, 75]) add(p, i, sd, -1.5, v / KMH, an * Math.PI / 180, 0.6); if (!T.unf) add('hood', i, sd, 2, 0, 0, 0.6); }
+    for (let n = 0; n < 480 && S.some(s => !s.d.rest); n++) {
+      for (const s of S) { const d = s.d; s.x = d.x; s.z = d.z; s.v = Math.hypot(d.vx, d.vz); }
+      P.inThr = 0; P.inBrk = 1; race.step(DT);
+      for (const s of S) { const d = s.d; if (d.rest && s.r) continue; s.r = d.rest; const i = d.q.i, sd = d.q.d > 0 ? 1 : -1, c = past(d.x, d.z, i, sd);
+        s.mv = Math.max(s.mv, Math.hypot(d.x - s.x, d.z - s.z) - s.v * DT);
+        if (c > -1.2) { s.l = edge(d, i, sd); if (s.off < 0) { s.e = Math.max(s.e, s.l); s.c = Math.max(s.c, c); } } else s.l = -1; } }
+    const F = S.filter(s => s.off < 0), Z = S.filter(s => s.off > 0), top = (a, k) => a.reduce((m, s) => Math.max(m, s[k]), -9);
+    return { n: F.length, hit: F.filter(s => s.e > -0.05).length, out: F.filter(s => s.e > 0.1).length, e: top(F, 'e'), c: top(F, 'c'), lie: top(F.filter(s => s.d.rest), 'l'), nr: F.filter(s => s.d.rest).length, mv: top(F, 'mv'), z: Z.length, zl: top(Z, 'l'), zm: top(Z, 'mv') };
+  };
+  for (const [name, what] of [['lasnica', 'a barrier'], ['skala', 'the rock beside a road without barriers']]) { const a = run(name, 6), b = run(name, 1);
+    const say = (r) => `${r.hit} of ${r.n} came to it, outline over 10 cm past it ${r.out}, at most ${f(r.e, 2)} m, the middle ${f(r.c, 2)} m, lying ${f(r.lie, 2)} m (${r.nr}), the longest move beyond speed x step ${f(r.mv, 2)} m` + (r.z ? `; from 2 m behind it ${r.z}: at the end ${f(r.zl, 2)} m, at most ${f(r.zm, 2)} m in a step` : '');
+    check(`${what} stops a piece by its outline (version 6; the bonnet, a bumper, a door, a mirror, a wheel at 60 and 140 km/h, two straights and a hairpin)`,
+      a.hit > a.n / 2 && a.out < 0.1 * a.hit && a.c < 0 && a.lie < 0.03 && a.mv < 0.2 && a.zl < 0.03 && a.zm < 0.25 && b.out > 0.3 * b.hit, `${say(a)} | version 1, as before: ${say(b)}`); }
+  } finally { Math.random = orig; C.setTest(null); }
 }
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
