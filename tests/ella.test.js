@@ -241,9 +241,9 @@ check('track: an open road with three ways to drive it (time trial, race, traffi
 // Isuna and Killar); what is drawn still holds a car: the parapets, the bridges', the steep banks, the houses (def.rock, tools/ella-ovire.mjs)
 {
   const { spawnSync } = require('child_process'), orig = Math.random;
-  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+  const race = (s, d, turn, v, car = C.MODELS[4]) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
     Math.random = seeded(3);
-    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: car, assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
     const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
     return { r, P };
   };
@@ -261,6 +261,11 @@ check('track: an open road with three ways to drive it (time trial, race, traffi
   const walls = [[3264, -1], [3288, -1], [3310, -1], [3385, -1], [3640, 1], [3660, 1], [3675, 1]], edge = (m, sd) => T.ledge[sd > 0 ? 1 : 0][T.idx(T.startS + m)] - T.w, over = walls.map(([m, sd]) => go(m, sd));
   check('the retaining walls between the hairpins\' legs: over the top a car is put back at once, on the road, undamaged (0.3 s: at most 6 m further at 18 m/s)', over.every((x, k) => edge(...walls[k]) > 1 && !x.wall && !x.fell && x.put === 1 && x.on && !x.dmg && x.out < edge(...walls[k]) + 6), over.map((x, k) => `${nm(x)} edge ${edge(...walls[k]).toFixed(1)} m, out ${x.out.toFixed(1)} m`).join(', '));
   check('the same standing: a wheel past the wall\'s top put back, all four on the verge before it left alone', walls.every(([m, sd]) => stand(m, sd, edge(m, sd) + 0.3) >= 1 && stand(m, sd, edge(m, sd) - 0.4) >= 1 && stand(m, sd, edge(m, sd) - 1.2) === 0));
+  // the ends of those walls, where the coping is past 10 m from the road's edge (the independent review of 31. 12. 2026, K1806): a long car straight across the road stood there with its nose in the air
+  const long = ['slonmt', 'pescenjak', 'postri', 'jezek'].map(id => C.MODELS.find(x => x.id === id)), hang = [];
+  for (const [m, sd] of [[3420, -1], [3422, -1], [3424, -1], [3706, 1], [3708, 1], [3710, 1]]) for (const M of long) { const i = T.idx(T.startS + m), b = (sd > 0 ? T.br : T.bl)[i] + 0.42, { r, P } = race(T.startS + m, sd * (b + 1 - M.len * 0.3), sd * Math.PI / 2, 0, M);
+    for (let k = 0; k < 120 && !P.offN; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; if (!P.offN) hang.push(`${M.id} ${m}${sd > 0 ? 'R' : 'L'}`); }
+  check('the same at the walls\' ends (3424 m left, 3712 m right): a long car with its front wheels past the coping is put back', long.every(Boolean) && !hang.length, hang.slice(0, 8).join(', '));
   const held = [[200, 1], [3435, -1], [1322, 1], [1317, -1], [2000, 1], [3085, -1], [3450, -1]].map(([m, sd]) => go(m, sd, 200));
   check('what is drawn holds a car: the parapets on both sides, the first bridge\'s', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${nm(x)} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
   let fell = 0, runs = 0; for (const [a, b] of T.def.bridges) for (let m = a - 80; m < b; m += 8) for (const sd of [-1, 1]) { runs++; fell += go(m, sd).fell; }

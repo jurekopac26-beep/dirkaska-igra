@@ -52,10 +52,10 @@ for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w 
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (T.w + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
 for (const k of [0, 1]) { const f = (W) => { let m = 0; for (let j = 0; j < n; j++) { const d = j * STEP - S0; if (d >= 0 && d <= T.raceLen && W(j)) m += STEP; } return m; };
   console.log(k ? 'right' : 'left ', `parapet ${f(j => R[k][j] < bar(k, j * STEP) + 0.01)} m, bank or house nearer than 10 m past the edge ${f(j => R[k][j] > 1e8 && H[k][j] <= T.w + 10)} m, free ${f(j => R[k][j] > 1e8 && H[k][j] > T.w + 10)} m of ${Math.round(T.raceLen)} m`); }
-// the edges: the first place past the wall's coping (js/world-ella.js draws it to 0.42 m past the barrier's line) where the ground is more than DROP lower, nearest over 2.5 m before and after (a car is longer than a step)
+// the edges: the first place past the wall's coping (js/world-ella.js draws it to 0.42 m past the barrier's line) where the ground is more than DROP lower (looked for a metre past the coping where that is further than 10 m from the road's edge: the ends of the runs), nearest over 2.5 m before and after (a car is longer than a step)
 const DROP = 2, edges = [];
 for (const k of [0, 1]) { const sd = k ? 1 : -1, E = new Float64Array(n).fill(INF);
-  for (let j = 0; j < n; j++) { const s = j * STEP, px = lin(T.px, s), pz = lin(T.pz, s), nx = lin(T.nx, s), nz = lin(T.nz, s), hy = lin(T.hy, s), end = Math.min(T.w + 10, R[k][j], H[k][j]);
+  for (let j = 0; j < n; j++) { const s = j * STEP, px = lin(T.px, s), pz = lin(T.pz, s), nx = lin(T.nx, s), nz = lin(T.nz, s), hy = lin(T.hy, s), end = Math.min(Math.max(T.w + 10, bar(k, s) + 1.42), R[k][j], H[k][j]);
     for (let o = bar(k, s) + 0.42; o <= end; o += 0.1) if (hy - out.groundH(px + nx * sd * o, pz + nz * sd * o) > DROP) { E[j] = o; break; } }
   let cur = null, m = 0; for (let j = 0; j < n; j++) { const e = Math.min(E[Math.max(0, j - 1)], E[j], E[Math.min(n - 1, j + 1)]);
     if (e < INF) { if (!cur) edges.push(cur = [sd, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(e * 10)); m += STEP; } else cur = null; }
