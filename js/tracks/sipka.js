@@ -33,6 +33,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the barrier on the right drawn in past the spring (its trough 1.6 m from the asphalt, js/world-sipka.js), 1.45 m from the edge, so that
     // no car, a long one along the road either, reaches into the stone; the road, its line and its width as they are (tests/sipka.test.js)
     walls: [[2162,2173,1,0.95,5]],
+    // (unfenced, rock: the user's decision of 31. 12. 2026: no invisible fence where there is none in reality. OpenStreetMap has no guard rail along this road, so
+    // only what is drawn holds a car: the steel rails, the spring, the houses, the steep bank (tools/sipka-ovire.mjs writes rock) and the wall in solids below. A car
+    // more than 10 m past the asphalt's edge for 0.3 s is put back on the road: Race._offRoad)
+    unfenced: [10, 0.3, 1],
+    rock: [[-1,129.5,[157,157,156,155,154,152,151,150,149,149,148,147,146,146,146,145,145,145]],[-1,687,[160,159,158,157,155,153,150,147,143]],[-1,859.5,[153,128,133,138,142,146,150,152,155,157,158,159,160,160]],[-1,999.5,[113,88,91,94,98,103,108,113,119,124,129,134,139,144,147,151,153,155,157,158,159,160]],[-1,1684.5,[160,159,158,157,156,154,151,149,145,141,136,131,126,121,115,110,105,100,125]],[-1,1924.5,[160,159,158,157,156,153,151,148,144,140,135,130,155]],[-1,2189.5,[160,159,159,158,157,155,153,151,148,144,140,136,131,126,121,115,110,105,100,96,92,89,86,84,82,81,80,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,104]],[-1,3309.5,[144,147,151,153,155,157,158,159,160]],[-1,4594.5,[149,137,124,112,124,137,149]],[-1,4634.5,[104,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,80,80,81,82,83,85,88,91,94,98,103,108,113,118,124,129,134,139,144,147,151,153,155,157,158,159,160]],[-1,4822,[149,143,136,124,118,109,96,95,97,94,94,94,94,97,102,114,127,139,152,154]],[1,687,[104,79,80,82,83,85,88,91,94,99,103,108,114,119,125,130,135,140,144,148,151,153,156,157,158,159,160]],[1,2162,[79,54,54,54,55,80,105]],[1,2639.5,[149,139,152]],[1,4114.5,[154,149,137,132,127,122,114,107,112,122,119,114,107,102,94,104,99,102,94,94,94,102,114,127,139,144,157]],[1,4197,[130,105,108,112,118,124,129,135,140,144,148,151,154,157,158,159,160]],[1,4642,[159,146,146,151,144,138,125,138,129,130,143,132,136,149]],[1,4699.5,[160,148,135,148,143,155]],[1,4717,[149,137,146,159,149,137,147,159]],[1,4772,[111,86,86,86,86,87,88,89,90,91,92,94,95,96,98,101,126]]],
     // the stone wall across the verge at 4606 m on the right (OpenStreetMap way 228197120, drawn by js/world-sipka.js WALLS; the user, 24. 12. 2026: »Zgradi, z oviro«):
     // from 1.6 m off the asphalt out past the barrier, inside the barrier's line where a car gets to it, so solid for the cars: one box a stretch of the way
     // ([x, z, heading, length, width], the game's metres; core.js Track.solids). The road, its line, its width and the barriers as they are (tests/sipka.test.js)
@@ -84,7 +89,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0],
     // the side roads (def.sideRoads below, from OpenStreetMap: the main road going on straight over the saddle where the old road turns off;
     // the path at the second hairpin is 1 m wide, no road; no names), a look only (js/world-prelaz.js: stubGeo): closed to the cars (sideClosed: the road's own limit runs
-    // straight across their mouths, ~15.6 m from the centre line at the main road's; an unseen limit, nothing is drawn there; no car turns in) and never felt by a car (sideLook: Track.query keeps the road's own surface)
+    // straight across their mouths, ~15.6 m from the centre line at the main road's; nothing is drawn there; no car turns in, one that goes there is put back on the road: unfenced) and never felt by a car (sideLook: Track.query keeps the road's own surface)
     sideClosed: true, sideLook: true,
     // ---- podatki (tools/proga) ----
     alt: [1063,1307.4],
