@@ -158,7 +158,17 @@
  "marrakesh": {
   "kbps": 550
  },
+ "rbring": {
+  "plantO": {
+   "skipKinds": [
+    66
+   ]
+  }
+ },
  "montreal": {
+  "plantO": {
+   "shore": 90
+  },
   "kbps": 550,
   "sea": true,
   "seaHouses": false

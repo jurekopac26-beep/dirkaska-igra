@@ -691,6 +691,7 @@ window.DR = (function () {
       const sy = med(K.sam.map(e => e[1])), dr = K.borrowed ? 1e3 : med(K.sam.filter((e, i) => i % 3 === 0).map(e => distRoad(e[6], e[7])));
       if (o.borrow && o.borrowOnly && !K.borrowed) continue;
       K.v = v; K.sy = sy; K.dr = dr;
+      if ((o.skipKinds || []).includes(v)) continue;   // (kinds of the world left unplanted, by vertex count: Spielberg's 66 shows as white heads far off)
       if (K.bbH > 1.4 || K.bbH < 0.4) continue;   // (not the unit-tall things: the crowds, the flags)
       if (sy >= 7) trees.push(K); else if (sy >= 0.8 && sy < 5 && dr > 40) bushes.push(K);
     }
@@ -737,6 +738,7 @@ window.DR = (function () {
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
         if (what === 'house') {
           if (!o.houses) continue;
+          if (o.shore && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80)) continue;   // (none on a strip narrower than the land's 60 m cells: the water is drawn over it and only its roof shows)
           if (o.skip && o.skip.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) continue;   // (no houses in these circles [x, z, r]: a landmark's own ground)
           const yaw = (Math.floor(hash(ti, tj, 9) * 4) * 90 + (hash(i, j, 5) - 0.5) * 16) * Math.PI / 180, L = 9 + 6 * hash(i, j, 6), Wd = 7 + 3 * hash(i, j, 7), Hh = 5.5 + 2.5 * hash(i, j, 8);
           mk.compose(pv.set(x, y - 0.4, z), qy.setFromAxisAngle(up, yaw), sv.set(L, Hh, Wd));
