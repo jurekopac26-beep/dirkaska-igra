@@ -5,7 +5,7 @@
 //   - the walls of the houses, as the game's world places them (js/world-prelaz.js, js/world-koror.js, js/world-realizem15-koror.js: the world is
 //     built here, ~15 s).
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house 1 in 2), so that a car behind it slides along and does not jump. Where the
-// ground behind a rail falls to the lagoon (the bridge and the causeways, WATER) it opens on to the 10 m line: no car gets behind the rail there,
+// ground behind a rail falls to the lagoon (the bridge and the causeways, WATER) it opens slower, 1 in 3.3, and on past the 10 m line: no car gets behind the rail there,
 // over the water, or over the edge of the bridge (a fall over an edge is Killar's alone).
 //   node tools/koror-ovire.mjs            writes the line rock: [...] in js/tracks/koror.js
 //   node tools/koror-ovire.mjs --check    only compares it (exit 1 if it differs)
@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/koror.js'), STEP = 2.5, INF = 1e9, FAR = 16;   // (FAR: how far past the edge a fast car gets before it is put back, 10 m and 0.3 s)
 const WATER = [[225, 695], [790, 1245], [1375, 1530]];   // (metres after the start: the bridge and the two causeways, js/tracks/koror.js bridges and docs/proge/koror.md; the ground 4-13 m under the road there)
+const FLARE = 0.3, SHORE = 45;   // (by the lagoon, up to 45 m past it: the line opens 1 in 3.3; at 1 in 1 a car at 13-35 m/s came in behind the rail's end, over the water, most often driven the wrong way)
 const req = createRequire(import.meta.url), { loadCore } = req('../tests/lib/core.js'), { buildWorld } = req('../tests/lib/svet.js');
 const C = loadCore(); let list = null;
 const W = buildWorld(C, 'koror', { podatki: true, pred(ctx) {   // (the houses' list: what js/world-prelaz.js hands to World.stavbe.setup)
@@ -27,7 +28,8 @@ const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => { const A = k ? 
 const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr], water = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] && m <= w[1]); };
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP; if (kind[k] && kind[k][Math.min(T.N - 1, Math.round(s / T.ds))] === 0) R[k][j] = bar(k, s); }
 const rail = R.map(r => Array.from(r, v => v < INF));   // (a rail is drawn here)
-const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (!cap || water(j) || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
+const shore = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] - SHORE && m <= w[1] + SHORE); };
+const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const wet = cap && shore(j), v = W[j - d] + STEP * (wet ? FLARE : g); if (v < W[j] && (!cap || wet || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
 ease(R[0], 1, 1); ease(R[1], 1, 2);
 // the houses (those by the park under the bridge lie below the road: not in its way)
 const H = [0, 1].map(() => new Float64Array(n).fill(INF)), blds = [];

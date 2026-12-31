@@ -162,6 +162,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // where the rails begin and end by the lagoon: at any angle and speed no car gets over the water or over the edge of the bridge
   const water = [200, 215, 230, 660, 675, 770, 785, 1035, 1048, 1054, 1180, 1220, 1360, 1375, 1500, 1515].flatMap(m => [-1, 1].flatMap(sd => [[0.15, 25], [0.5, 15], [0.9, 8]].map(([a, v]) => go(m, sd, a, v))));
   check('no fall and no car behind a rail over the lagoon, by the ends of the rails too', T.def.unfenced && water.every(x => !x.fall && !x.behind), water.filter(x => x.fall || x.behind).map(at).join(' ') || `${water.length} ways off the road`);
+  // the same driven the wrong way, and forward by the gap at the islet (1056 m): with the line opening 1 in 1 a car came in behind the rail's end and went on over the water
+  const back = [697, 713, 729, 800, 820, 1214, 1250, 1270, 1540].flatMap(m => [-1, 1].flatMap(sd => [[0.2, 30], [0.35, 22], [0.5, 18], [0.65, 16]].map(([a, v]) => go(m, sd, Math.PI - a, v)))).concat([780, 1040, 1046, 1050].flatMap(m => [[0.35, 22], [0.5, 18], [0.8, 16]].map(([a, v]) => go(m, -1, a, v))));
+  check('no car behind a rail over the lagoon driven the wrong way or by the gap at the islet either', back.every(x => !x.fall && !x.behind), back.filter(x => x.fall || x.behind).map(at).join(' ') || `${back.length} ways off the road`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/koror-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails and the houses (tools/koror-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
