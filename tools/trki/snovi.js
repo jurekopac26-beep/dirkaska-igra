@@ -30,9 +30,9 @@ function ovalPts(L, R) {
   return p;
 }
 
-// en trk: snov sn, kot th (stopinje), hitrost kmh, stran (1 desna, -1 leva) -> meritve
-function trk(C, sn, th, kmh, side, avto) {
-  const T = new C.Track({ id: 'snovi-oval', name: 'Ravnina, Preizkus', halfWidth: 6, points: ovalPts(1600, 220), startX: 50, edgeBar: 4, walls: [[100, 1400, 1, -1.5, 20], [100, 1400, -1, -1.5, 20]] });
+// en trk: snov sn, kot th (stopinje), hitrost kmh, stran (1 desna, -1 leva), dod: dodatna polja proge (tests/snovi.test.js: odprta proga) -> meritve
+function trk(C, sn, th, kmh, side, avto, dod) {
+  const T = new C.Track(Object.assign({ id: 'snovi-oval', name: 'Ravnina, Preizkus', halfWidth: 6, points: ovalPts(1600, 220), startX: 50, edgeBar: 4, walls: [[100, 1400, 1, -1.5, 20], [100, 1400, -1, -1.5, 20]] }, dod));
   T.ogl = new Int8Array(T.N).fill(sn); T.ogr = new Int8Array(T.N).fill(sn);
   const race = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === avto), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' });
   race.start();

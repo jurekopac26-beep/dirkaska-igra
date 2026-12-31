@@ -5734,6 +5734,7 @@ const Core = (function () {
         else if (qd < inner) { pen = inner - qd; nx = q.nx * sd; nz = q.nz * sd; }
         else if (qd < -bl) { pen = -bl - qd; nx = q.nx * sd; nz = q.nz * sd; }
         if (sd < 0) br = q.br;
+        let rl = false;   // (def.unfenced: the line that stops the corner is the barrier drawn there, not a rock farther out)
         if (trk.unf) {   // (def.unfenced: no barrier at the sides, over the edge of a drop or off the road: Race._offRoad; only a standing fence panel holds
           // the car, a corner just across its line (a car behind the fence goes through it), unless the car hits it hard enough to break it; a brittle one (Fn.v 0) breaks at any touch)
           const Fn = trk.fence, FS = rc && rc.fence, kf = Fn && FS && pen > 0 && pen < 1.2 && !(q.k >= 0) && (q.d > 0 ? 1 : -1) === Fn.side ? Math.floor((q.s - Fn.s0) / Fn.P) : -1;
@@ -5747,7 +5748,7 @@ const Core = (function () {
               // (its middle in front of it: a corner up to 3 m in, as at a rock: where the line closes in on a fast car a corner is past the thin line in one step; out of it by at most half the line's width at a time, no jump)
               // (a slow car inside a hairpin, its middle nearest to the other leg: this leg's line lets go of it, or the two hold it between them for good)
               else if (th && Math.abs(c.q.s - q.s) > 10 && Math.abs(c.q.s - q.s) < trk.len - 10 && Math.hypot(c.vx, c.vz) < 8) { }
-              else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+              else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; rl = Math.abs(sg * q.d - e - (sg > 0 ? q.br : q.bl)) < 0.7; } }
           }
         }
         ven = trk.rockO ? c.zaO ? 0.3 : 0.6 : 1e9;   // (Rio do Rastro, Track.rockO: out of the wall over a few steps, not put metres aside in one; the move is held, not the depth: a corner crushed deeper than that would never be pushed out, and the car would drive through the wall)
@@ -5783,8 +5784,8 @@ const Core = (function () {
           else
           if (ps <= 0) pen = 0; else if (trk.unf) { pen = trk.stubStop(q, _wn); nx = _wn[0]; nz = _wn[1]; } else if (q.deep || ps < pen) { pen = ps; nx = _wn[0]; nz = _wn[1]; } }   // (def.unfenced: no limit at its sides either, only what is drawn across its end, Track.stubStop; Race._offRoad puts the car back) a side road: inside it no barrier; out of it its own limit (Track.stubPen)
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
-        // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
-        sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
+        // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before; the rail of an unfenced road, rl: its own)
+        sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && (!trk.unf || rl) && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
         if (trk.rockO && c.zaO && !zone && !(q.k >= 0) && q.d * c.q.d > 0) { const k2 = q.d > 0 ? 1 : 0, A = trk.rock[k2], i = Math.min(trk.N - 2, Math.floor(q.s / trk.ds)), a = A[i], b = A[i + 1];   // (its middle behind the rail, come there past the rail's end: held on that side, not put through it onto the road)
           if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? Math.min(-e, 0.3) : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
         if (pen <= 0) continue;

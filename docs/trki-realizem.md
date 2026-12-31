@@ -2633,7 +2633,7 @@ Vse spodaj velja samo z **Realistična** (`krOn`); »Stara« in Simulacija ostan
 
 ### Ograje po snoveh (`js/trki/snovi.js`, `js/data/ograje.js`)
 
-Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski cesti, v boksih ali na `unf` progi); drugje je vse kot beton.
+Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski cesti ali v boksih); drugje je vse kot beton. **Odprte proge (`def.unfenced`, K1862, 31. 12. 2026):** rob tam drži črta `def.rock`. Kjer stoji na narisani ograji (do 0,7 m od `bl`/`br`), odgovori s snovjo te ograje; skala dlje zunaj, trk od zadaj in lesena ograja na Killarneyju ostanejo beton. Črta je na 21 progah jeklena ograja (razlika do narisane: mediana 0,00 m, 98 % pod 0,62 m); prej je odgovarjala kot beton. Merjeno na balei, hakone in trebevicu (rally, 40 mest, 120 km/h, 15°): odboj v Klasični 8,3–10,8 → 5,2–6,7 km/h, škoda 2,4–2,5 → 1,6 %; v Novi odboj 3,7–4,7 → 3,5–4,3 km/h, škoda 2,5–2,6 → 1,6–1,7 %. `tests/snovi.test.js`: odprta in ograjena cesta dasta do zadnje števke isto.
 
 | snov | odboj pri hitrem udarcu (`e1`) | trenje `mu` | vdajanje: `face` (m na m/s), največ `cr1` | množitelj škode |
 |---|---|---|---|---|
