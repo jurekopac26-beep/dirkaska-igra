@@ -3773,6 +3773,35 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 | `5-dirkalnika-celno-60.jpg` | 0,5 s | toga dirkalnika ostaneta nos ob nosu, prej se odbijeta |
 | `6-od-zadaj-90-v-45.jpg` | 0,6 s | od blizu: naguban pokrov in zmečkan zadek |
 
+### Dodatek: manj odboja od ograje in med avti (K1589, veja `trki/ograja-k1589-3012`)
+
+Pripomba uporabnika: avto se čudno odbija od ograje, pri trku avta v avto se preveč odbija. Meritev: `tools/trki/odboj.js` (samo Realistična; `GAME_ROOT` meri drugo kopijo igre). Fizika vožnje se ne spremeni.
+
+- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`; jeklo ima svoj `eC` v `snovi.js`): do pol krajša ročica sunka, zato se avto manj zavrti, in manj odboja: jeklo do 60 %, beton do 20 %, postopno od 4,5 do 28 m/s v ograjo (popravek K1628, spodaj). Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`) ter tovornjak s prikolico.
+- **Udarec repa po nosu** (`OD.wp`, `h0`–`n1` v `drsenje.js`): pri hitrem avtu brez odboja, vrtenje po njem največ 0,35 rad/s.
+- **Avto v avto** (`KV.real.eH`, `STK.EH`): nad 7 m/s (Nova 5) hitrosti dotika odboj postopno upade, od 13 m/s je del nad `e1` za 50 oziroma 60 % manjši. Počasni dotiki so enaki.
+
+| hitrost stran, m/s (prej → zdaj) | Klasična fizika | Nova fizika |
+|---|---|---|
+| jeklo 60°, 10 / 20 / 30 / 40 m/s | 1,2→1,2 / 1,6→1,3 / 2,4→1,1 / 3,6→1,4 | 0,8→0,8 / 1,3→0,9 / 2,0→0,9 / 2,9→1,3 |
+| beton 60°, 10 / 20 / 30 / 40 m/s | 0,7→0,8 / 0,8→0,8 / 2,1→1,0 / 2,6→2,4 | 0,3→0,3 / 0,5→0,4 / 0,7→0,6 / 1,0→0,9 |
+| beton 30°, 30 / 40 m/s | 2,4→2,4 / 5,1→2,8 | 2,0→1,4 / 2,9→1,4 |
+| beton 10°, 30 / 40 m/s | 1,4→1,6 / 3,9→2,3 | 1,6→1,3 / 2,2→0,8 |
+| od zadaj v stoječi avto, 10 / 20 / 30 m/s | 1,34→1,08 / 1,35→0,97 / 1,31→1,10 | 0,99→0,69 / 1,14→0,81 / 1,19→1,01 |
+
+Ostane: pri 10–35° do okoli 31 m/s je v Klasični približno enako kot prej (beton pri 31 m/s: povprečno 3,6 → 3,5 m/s stran, največ 4,5 → 4,8). Odhod 3–10° pri 100 km/h je iz virov in ga varuje `odhod-od-ograje.test.js`; za še manj odnašanja bi bilo treba spremeniti ta cilj. Manjši `e1` ali `eV` med avti ne gre: avti v kupu dlje ostanejo drug v drugem (`kup-avtov.test.js`). Štetje udarcev v `trki.test.js`: vsak od 300 prizorov mora udariti v obe ograji in povprečno dvakrat (K1628); sama vsota (prej 800, v K1589 750) je merila, kako pogosto se avto vrne, ne velikosti vzorca. Referenco `tests/golden/trki.json` je treba osvežiti prek `golden.yml` (posnetki `golden.test.js` se ujemajo). Prizora »trije ob steni« in »tovornjak ob steni« iz `mehki-stik.test.js` sta občutljiva na začetek: pri 32 malo zamaknjenih začetkih gresta avta več kot 7 cm drug v drugega v 3 in 4 primerih na `main`, v 1 in 4 s popravkom.
+
+**Pregled K1628 (veja `pregled/trki-k1628-3012`).** V K1589 je `eC` 0,7 veljal pri vseh hitrostih in za beton enako kot za jeklo, zato je bil odboj naravnost v ograjo pod viri. Hitrost stran od ograje pri 89°, km/h (viri: 3–7 pri 50, 3–10 pri 100 km/h; pri 7–16 km/h 15–35 % hitrosti), Klasična fizika (Nova enako do 0,2):
+
+| | 7 km/h | 16 km/h | 50 km/h | 100 km/h |
+|---|---|---|---|---|
+| jeklo, prej / K1589 / zdaj | 1,9 / 0,6 / 1,9 | 3,3 / 1,0 / 3,3 | 6,5 / 2,0 / 5,2 | 12,0 / 3,6 / 4,8 |
+| beton, prej / K1589 / zdaj | 1,7 / 0,5 / 1,7 | 2,6 / 0,8 / 2,6 | 3,2 / 1,0 / 3,0 | 5,1 / 1,5 / 4,0 |
+
+Položni trki (10–35°, 60–112 km/h, Klasična) so v virih: jeklo gre od ograje pod največ 4,0°, beton pod največ 8,9° (vir 3–10° pri 20–25° in 100 km/h), zato odhod ostane.
+
+**Notranji kot dveh sten (K1677, veja `popravek/sola-telesa-k1677-3112`).** Krajša ročica (`armC`) velja, ko se cel nos splošči ob eno ploskev. V notranjem kotu (samo prosta vožnja, `Track.wall2`) sta sprednja vogala vsak ob svoji steni; drugi sunek je s krajšo ročico premalo ustavil vrtenje po prvem in avto je obstal počez med stenama (`sola-telesa.test.js`: Kaze, 100 m/s, premik 2,41 m od zahtevanih 3). `noseIn` v `js/core.js` tam pusti ročico celo: premik v tem kotu je 13,71 m, najmanjši v celem nizu 12,36 m. Pri 170 udarcih v kot (20–100 m/s, ±4°, dva zamika; premik pod 3 m, vzvratno in naprej brez volana): Kaze 8 pred K1589, 34 po K1628, 11 zdaj; Formula 0 / 10 / 0; Kamen 0 / 1 / 0; Mravlja 28 / 19 / 20. Proge z ograjo se ne spremenijo. Pregled K1679: ena sama ravna stena ni kot, tudi ko hiter avto v enem koraku pogleda čez njeno sredino in odgovori zadnja ploskev (prej je bilo pri 13 od 945 udarcev v ravno steno vrtenje do 61° drugačno, zdaj nobeno).
+
 ### Predaja (30. 12.)
 
 1. Koda: 1.–3. stopnja in reševanje na prosto mesto so na `main` (#2459, `4634e4a82`). Kup s tovornjakom s prikolico je na veji `trki/priklopnik-kup-3012` iz tega commita (dodatek zgoraj). Slike 3. stopnje: veja `slike/trki-avto-avto-2912`.

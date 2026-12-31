@@ -85,15 +85,15 @@
    }
   },
   "isuna/car/cs": {
-   "digest": "4004e460ee7f78f6496947e5",
-   "lead": 2512.2,
+   "digest": "f32f77e65e7f033b89cefb89",
+   "lead": 2523.4,
    "car0": [
-    -2027.96,
-    312.33
+    -2158.23,
+    327.53
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 4,
+    "dmg": 0.62,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }

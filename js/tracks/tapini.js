@@ -15,6 +15,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Tapini',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
     aiVmax: 11, wideLine: true,   // (the autopilot: no faster than 40 km/h, wide through the tight bends: core speedProfile, _buildRacingLine)
     runoff: 0.06, inner: 1.0, side: 1.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,   // (the limit a metre past the edge on both sides. No def.drops: the ground drawn past the right edge is within a metre of the road for 8 m and only then falls into the gorge, so a car over a drop here fell through it; tests/browser/world.test.mjs)
+    // the dust (K1590, #2406): the world's own cloud (World tapini, dust) in fewer, denser puffs: the same veil, 40 % less of the screen painted over
+    dust: { rate: 0.6, life: 1.2, size: 1.15, s0: 1.09, rise: 1.17, alpha: 1.67, drag: 0.92, col: [0.62, 0.56, 0.48] },
     // the road's relief (core buildRelief; the user's wish of 9. 11. 2026: not flat, every country's road its own way): a clay road the
     // bulldozer cut, never paved: very deep ruts of the trucks' wheels, the worst bogs bridged with logs laid across (corduroy), mud holes,
     // the ground's long heave out of step left and right, slippery clay

@@ -129,6 +129,10 @@
   const FS = '#include <common>\nuniform float dzW;\nuniform vec4 dzQ;\nuniform vec3 dzSky;\nuniform float dzS;\nuniform vec3 dzC;\nvarying vec3 dzP;\nvarying vec3 dzU;\n' +
     'float dzH(vec2 i) { return fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
     'float dzN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dzH(i), dzH(i + vec2(1.0, 0.0)), f.x), mix(dzH(i + vec2(0.0, 1.0)), dzH(i + 1.0), f.x), f.y); }\n' +
+    // the puddles' own noise: whole numbers small enough to be exact in a phone's floats, so that lisa() below finds each puddle where it is drawn (the sine's last bits differ from one graphics chip to the next)
+    'float dzJ(vec2 i) { i -= 169.0 * floor((i + 0.5) / 169.0); float p = (26.0 * i.x + 1.0) * i.x + i.y; p -= 169.0 * floor((p + 0.5) / 169.0); p = (26.0 * p + 1.0) * p + 57.0 * i.y; p -= 169.0 * floor((p + 0.5) / 169.0);\n' +
+    '  p = (52.0 * p + 1.0) * p; return (p - 169.0 * floor((p + 0.5) / 169.0) + 0.5) / 169.0; }\n' +
+    'float dzB(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dzJ(i), dzJ(i + vec2(1.0, 0.0)), f.x), mix(dzJ(i + vec2(0.0, 1.0)), dzJ(i + 1.0), f.x), f.y); }\n' +
     // a drop's ring: one drop at a time in each 0.6 m cell (three cells in four), at its own place and beat, the ring spreading to ~19 cm and fading (larger than a real drop's: seen from the camera behind the car)
     'float dzR(vec2 p, float t) { vec2 g = p * 1.6, i = floor(g), f = fract(g) - 0.5; float h = dzH(i + 3.1), a = fract(t * (0.9 + 0.5 * h) + h * 7.0);\n' +
     '  float d = length(f - (vec2(dzH(i + 17.0), dzH(i + 29.0)) - 0.5) * 0.36); return smoothstep(0.08, 0.0, abs(d - a * 0.3)) * (1.0 - a) * step(h, 0.75); }';
@@ -141,7 +145,7 @@
     '  float dzL = 0.0;\n' +
     '  {\n' +
     '    float dzE = 1.0 - clamp( abs( dot( dzV, dzM ) ), 0.0, 1.0 ), dzG = 0.74 - 0.14 * dzQ.y;\n' +
-    '    dzL = dzQ.y * smoothstep( dzG, dzG + 0.05, 0.6 * dzN( dzP.xz * 0.13 + 3.7 ) + 0.4 * dzN( dzP.xz * 0.41 + 7.1 ) );\n' +   // (the puddles: more and larger with dzQ.y)
+    '    dzL = dzQ.y * smoothstep( dzG, dzG + 0.05, 0.6 * dzB( dzP.xz * 0.13 + 3.7 ) + 0.4 * dzB( dzP.xz * 0.41 + 7.1 ) );\n' +   // (the puddles: more and larger with dzQ.y)
     '    float dzO = dzQ.z * dzR( dzP.xz, dzQ.w ) * ( 1.0 - smoothstep( 16.0, 38.0, length( dzC - dzP ) ) );\n' +
     '    dzA = mix( dzA, max( dzA, ( 0.1 + 0.7 * pow( dzE, 1.5 ) ) * ( 0.75 + 0.5 * dzT ) ), dzQ.x );\n' +
     '    gl_FragColor.rgb *= 1.0 - 0.3 * dzW * dzK * dzL;\n' +
@@ -149,6 +153,16 @@
     '  }\n' +
     '  gl_FragColor.rgb = mix( gl_FragColor.rgb, dzSky * ( 1.0 + dzL * ( dzS - 1.0 ) ), dzW * dzK * dzA );\n' +
     '}\n#include <fog_fragment>';
+  // the same sums here (FS dzJ, dzB; FB dzL): is there a puddle of this road's film of water at (x, z), w the water on the road (0-1). For the splash of
+  // the wheels (js/pljusk.js), which reads the place alone: the race knows nothing of it, no car is held back by it
+  const md = (a) => a - 169 * Math.floor(a / 169);
+  function hJ(i, j) { i = md(i); j = md(j); let p = md((26 * i + 1) * i + j); p = md((26 * p + 1) * p + 57 * j); return (md((52 * p + 1) * p) + 0.5) / 169; }
+  function nB(x, z) { const i = Math.floor(x), j = Math.floor(z); let f = x - i, g = z - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+    const a = hJ(i, j), b = hJ(i, j + 1); return (a + (hJ(i + 1, j) - a) * f) * (1 - g) + (b + (hJ(i + 1, j + 1) - b) * f) * g; }
+  function lisa(x, z, w) {
+    if (!S || S.snow || !(w * S.L.sheen > 0.1)) return false;   // (under a tenth of the look the puddle does not show yet)
+    return 0.6 * nB(x * 0.13 + 3.7, z * 0.13 + 3.7) + 0.4 * nB(x * 0.41 + 7.1, z * 0.41 + 7.1) > 0.74 - 0.14 * MOKRO[1] + 0.025;   // (the middle of the outline's soft edge)
+  }
   function patch(m) {
     if (m.userData.dez || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return;
     const prev = m.onBeforeCompile, key = 'dez|' + m.customProgramCacheKey(); m.userData.dez = true;   // (on top of world.js's cloud shadows: its own programs)
@@ -234,5 +248,5 @@
     if (S && S.L.sea) S.sea.forEach((m, i) => { if (K.sea[i]) m.color.copy(K.sea[i]); });
   }
 
-  World.dez = { LOOK, U, MOKRO, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
+  World.dez = { LOOK, U, MOKRO, lisa, FS, FB, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
 })();
