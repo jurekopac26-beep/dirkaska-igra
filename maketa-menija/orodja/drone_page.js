@@ -736,9 +736,11 @@ window.DR = (function () {
         const dr = distRoad(x, z); if (dr < keep || (dr < keep + 60 && hash(i, j, 4) > (dr - keep) / 60)) continue;
         const y = ground(x, z, NaN); if (!Number.isFinite(y)) continue;
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
+        // (nothing on a strip narrower than the land's 60 m cells: the water is drawn over it and only its crowns show)
+        if (o.shore && [[1, 0], [0, 1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80 && lcAt(x - d[0] * o.shore, z - d[1] * o.shore) === 80)) continue;
         if (what === 'house') {
           if (!o.houses) continue;
-          if (o.shore && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80)) continue;   // (none on a strip narrower than the land's 60 m cells: the water is drawn over it and only its roof shows)
+          if (o.shore && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80)) continue;   // (a house keeps off the water's edge too: its roof would show on the water)
           if (o.skip && o.skip.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) continue;   // (no houses in these circles [x, z, r]: a landmark's own ground)
           const yaw = (Math.floor(hash(ti, tj, 9) * 4) * 90 + (hash(i, j, 5) - 0.5) * 16) * Math.PI / 180, L = 9 + 6 * hash(i, j, 6), Wd = 7 + 3 * hash(i, j, 7), Hh = 5.5 + 2.5 * hash(i, j, 8);
           mk.compose(pv.set(x, y - 0.4, z), qy.setFromAxisAngle(up, yaw), sv.set(L, Hh, Wd));
