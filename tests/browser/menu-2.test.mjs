@@ -149,8 +149,8 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
 
   // 4d. the Earth (js/menu-zemlja.js; docs/meni-izbira-proge.md, sklop 9): the globe in the head opens it over the track step: turned to
-  //     the track shown, a pin per track in the colour of the player's progress, from afar the countries named, close in the tracks (none
-  //     over another, over a pin, the buttons or the card); a country's card (its tracks), a track's card (Select, Race!), also from a pin;
+  //     the track shown, a pin per track in the colour of the player's progress; the countries named, from afar and close in; only the chosen
+  //     country its places (none over another, over a pin or the buttons); a place tapped: the track step on it at once, no card;
   //     Back (the phone's: the history; the pad's B; Esc) a layer down; drag, zoom, the arrows and the target; it draws only while something
   //     moves, the screen under it rests; all of it in daylight, the moon shows the night where it is now (the Sun overhead there; the
   //     head's globe too, which turns to the next track's country)
@@ -180,51 +180,35 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       return [MenuZemlja.sun(new Date(Date.UTC(2026, 5, 21, 12))), MenuZemlja.sun(new Date(Date.UTC(2026, 11, 21, 18))), Math.hypot(v[0] + Math.cos(p) * Math.sin(t), v[1] - Math.cos(t), v[2] - Math.sin(p) * Math.sin(t))]; });
     T.check('nothing moving: no frames drawn; the Sun overhead at the tropic of Cancer at noon UTC on 21 June (near 0°), at the tropic of Capricorn at 18 h UTC on 21 December (near 90° W); the Earth\'s night side from where it is now',
       n1 === n0 && !e1.R.moving && Math.abs(sun[0][0] - 23.44) < 0.5 && Math.abs(sun[0][1]) < 1.5 && Math.abs(sun[1][0] + 23.44) < 0.5 && Math.abs(sun[1][1] + 90) < 1.5 && sun[2] < 0.01, JSON.stringify({ n0, n1, sun }));
-    // a country's name pressed (a key, the pad): its card with its tracks, the Earth turned to it, closer; close in, the tracks named
+    // a country's name pressed (a key, the pad): the Earth turned to it, closer; only its places named, the others by country, closer in too
+    const PINS = 'return [...root.querySelectorAll(".zp")].filter(e => +e.style.opacity > 0.3).map(e => e.dataset.t);';
+    const japan = await page.evaluate(() => Menu.debug().list.filter(id => { const d = Core.TRACKS.find(t => t.id === id); return ((d.en || {}).name || d.name).endsWith(', Japan'); }));
+    const only = (v, ids, c) => v.names.some(n => n.t) && v.names.every(n => n.t ? ids.includes(n.t) : n.c && n.c !== c);
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
-    const e2 = await earth();
-    T.check('a country (Japan): its card (its tracks in the list\'s order, each its mark: Hakone a silver 2, Suzuka NEW), the Earth turned to it and closer, the tracks named there (not over the card); two steps in the history',
-      e2.R.sel === 'Japan' && e2.card && e2.card.title === 'Japan' && e2.card.sub === e2.card.rows.length + ' tracks' && e2.card.rows.includes('hakone:silver:2') && e2.card.rows.includes('suzuka:new:NEW') && e2.depth === 2 && e2.hist === 2 &&
-      e2.R.lat > 30 && e2.R.lat < 40 && e2.R.lon > 130 && e2.R.lon < 142 && e2.R.d < 2.75 && e2.names.length >= 1 && e2.names.every(n => n.t) && clean(e2), JSON.stringify({ R: e2.R, card: e2.card, names: e2.names.map(n => n.t) }));
-    await page.click('.zem-card .izb-t[data-t="hakone"]'); await zem(page, 3);
-    const e3 = await earth();
-    T.check('a track\'s row: its card (Hakone: its picture, the best, silver, Select and Race!); three steps in the history; still the pad\'s part of the screen',
-      e3.R.tc === 'hakone' && e3.card && e3.card.title === 'Hakone' && e3.card.sub === 'Japan' && /^assets\/tracks\/hakone\.webp\|true:[1-9]/.test(e3.card.photo) && e3.card.best === 'silver:2|02:02.4002nd place' && JSON.stringify(e3.card.btns.map(b => b[0])) === '["Select","Race!"]' && e3.depth === 3 && e3.hist === 3 && e3.pad, JSON.stringify(e3.card));
+    const e2 = await earth(), pj = await ev(page, PINS);
+    T.check('a country (Japan): the Earth turned to it and closer, no card; only its own places named and pinned, every one of them (two tracks near each other too), every other country by its name; two steps in the history',
+      e2.R.sel === 'Japan' && !e2.card && e2.depth === 2 && e2.hist === 2 && e2.pad && e2.R.lat > 30 && e2.R.lat < 40 && e2.R.lon > 130 && e2.R.lon < 142 && e2.R.d < 2.75 && japan.includes('hakone') && only(e2, japan, 'Japan') &&
+      pj.includes('hakone') && pj.every(id => japan.includes(id)) && japan.every(id => pj.includes(id) && e2.names.some(n => n.t === id)) && clean(e2), JSON.stringify({ R: e2.R, japan, pj, names: e2.names.map(n => n.t || n.c) }));
     // Back: the phone's (the history), the pad's B, Esc: a layer down each, the last closes it; the screen moves again
-    await page.evaluate(() => history.back()); await zem(page, 2);
+    await page.evaluate(() => history.back()); await zem(page, 1);
     const b1 = await earth();
+    await ev(page, 'root.querySelector(".zl.c[data-c=\\"Belgium\\"]").click();'); await zem(page, 2);
+    const o1 = await earth(), po = await ev(page, PINS);
+    await page.click('.zem-in'); await zem(page, 2);
+    const o3 = await earth();
     await page.evaluate(() => Menu.padKey('b')); await zem(page, 1);
-    const b2 = await earth();
+    const b2 = await earth(), pb = await ev(page, PINS);
+    T.check('a country with one track (Belgium): only Spa named and pinned, the others by country; closer in the same; no country chosen, as close: only countries named',
+      o1.R.sel === 'Belgium' && !o1.card && only(o1, ['spa'], 'Belgium') && po.join() === 'spa' && clean(o1) && o3.R.d < o1.R.d && only(o3, ['spa'], 'Belgium') && clean(o3) && b2.R.d < 2.6 && b2.names.length >= 1 && b2.names.every(n => n.c && !n.t) && pb.every(id => id === 'spa'),
+      JSON.stringify({ o1: o1.names.map(n => n.t || n.c), po, o3: [o3.R.d, o3.names.map(n => n.t || n.c)], b2: [b2.R.d, b2.names.map(n => n.t || n.c)], pb }));
     await page.keyboard.press('Escape'); await zem(page, 0);
     await page.waitForFunction(() => window.MenuCar && MenuCar.info().on, null, { timeout: 10000 }).catch(() => null);
     const b3 = await ev(page, 'const d = Menu.debug(); return { hist: history.state && history.state.nazaj, id: d.list[d.trackIdx], rested: !!root.querySelector("#s-track.rested"), car: MenuCar.info().on };');
-    T.check('Back (the phone\'s) from the track\'s card: the country\'s; the pad\'s B: the Earth alone (no country chosen); Esc: closed, no step of it left in the history; the screen under it moving again (the car), still on Spa',
-      b1.card && b1.card.title === 'Japan' && !b1.R.tc && b2.R && !b2.card && !b2.R.sel && !b3.hist && b3.id === 'spa' && !b3.rested && b3.car, JSON.stringify({ b1: b1.card && b1.card.title, b2: b2.R && b2.R.sel, b3 }));
-    // a pin tapped (Bâlea): its track's card at once; the card's cross: the Earth alone. (Marrakesh until 9. 11. 2026: awaiting the user's
-    // choice, deleted since)
-    await page.click('.thead .globe'); await zem(page, 1);
-    // (the pins only close in or in the tapped country, the user's of 26. 11. 2026: closer first)
-    for (let i = 0; i < 8 && await page.evaluate(() => MenuZemlja._R().d >= 2.6); i++) { await page.click('.zem-in'); await page.waitForTimeout(700); }
-    // (a pin on top at its own place, Bâlea's if it is: from afar a country's name can lie over a pin and take the tap, as Albania's over Bâlea's since the new tracks, 11. 11. 2026;
-    // its country's one track: two steps, else three)
-    const pin = await ev(page, 'const on = (e) => { const r = e.getBoundingClientRect(), t = root.elementsFromPoint(r.left, r.top)[0]; return !!t && e.contains(t); }, ps = [...root.querySelectorAll(".zp")].filter(e => +e.style.opacity > 0.5 && on(e)), p = ps.find(e => e.dataset.t === "balea") || ps[0], r = p.getBoundingClientRect(), cty = (d) => { const f = (d.en || {}).name || d.name; return f.slice(f.lastIndexOf(", ") + 2); }, k = cty(Core.TRACKS.find(d => d.id === p.dataset.t)), one = Core.TRACKS.filter(d => !d.test && !d.variantOf && cty(d) === k).length === 1; return [r.left, r.top, p.dataset.t, one ? 2 : 3];');
-    await page.mouse.click(pin[0], pin[1]); await zem(page, pin[3]);
-    const p1 = await earth();
-    await page.click('.zem-card [data-x]'); await zem(page, 1);
-    const p2 = await earth();
-    T.check(`a pin tapped (${pin[2]}): its track's card at once (its country chosen; its one track: two steps, else three); the card's cross: the Earth alone again`, p1.R.tc === pin[2] && !!p1.R.sel && (pin[2] !== 'balea' || p1.R.sel === 'Romania') && p1.card && p1.card.sub === p1.R.sel && p1.depth === pin[3] && !p2.card && !p2.R.sel && p2.depth === 1,
-      JSON.stringify({ p1: [p1.R.tc, p1.R.sel, p1.card && p1.card.title, p1.card && p1.card.sub, p1.depth], p2: [p2.R.sel, p2.depth, !!p2.card] }));
-    // a country with one track (Belgium: Spa): its track's card at once, with its picture (the user, 12. 11. 2026: »ni potrebe da kliknes
-    // bathurst ce imamo vedno samo 1 progo na 1 drzavo«); the card's Back: the Earth alone (no country list between)
-    await ev(page, 'root.querySelector(".zl.c[data-c=\\"Belgium\\"]").click();'); await zem(page, 2);
-    const o1 = await earth();
-    await page.click('.zem-card [data-back]'); await zem(page, 1);
-    const o2 = await earth();
-    T.check('a country with one track (Belgium): its track\'s card at once (Spa, its picture beside its shape, Select and Race! in sight), two steps in the history; its Back: the Earth alone',
-      o1.R.sel === 'Belgium' && o1.R.tc === 'spa' && o1.card && o1.card.title === 'Spa' && o1.card.sub === 'Belgium' && /^assets\/tracks\/spa\.webp\|true:[1-9]/.test(o1.card.photo) && o1.card.btns.length === 2 && o1.card.btns.every(b => b[4] <= o1.H + 0.5) &&
-      o1.depth === 2 && o1.hist === 2 && !o2.card && !o2.R.sel && o2.depth === 1 && o2.hist === 1, JSON.stringify({ o1: [o1.R.sel, o1.R.tc, o1.card, o1.depth, o1.hist], o2: [o2.R.sel, o2.depth, o2.hist] }));
-    // + and − come closer (the tracks named) and go back; a drag turns it (east under a finger moving west) and it glides a little after;
-    // the arrows turn it; the target: back to the track shown, its country's card
+    T.check('Back (the phone\'s) and the pad\'s B from a country: the Earth alone (no country chosen); Esc: closed, no step of it left in the history; the screen under it moving again (the car), still on Spa',
+      b1.R && !b1.R.sel && b1.hist === 1 && b2.R && !b2.R.sel && b2.hist === 1 && !b3.hist && b3.id === 'spa' && !b3.rested && b3.car, JSON.stringify({ b1: [b1.R.sel, b1.hist], b2: [b2.R.sel, b2.hist], b3 }));
+    await page.click('.thead .globe'); await zem(page, 1); const o2 = await earth();
+    // + and − come closer (the countries still named) and go back; a drag turns it (east under a finger moving west) and it glides a little after;
+    // the arrows turn it; the target: back to the track shown, its country chosen
     await page.click('.zem-in'); await zem(page, 1); const z1 = await earth();
     await page.click('.zem-out'); await zem(page, 1); const z2 = await earth();
     const c = await ev(page, 'const r = root.querySelector(".zem").getBoundingClientRect(), R = MenuZemlja._R(); return [r.left + r.width / 2, r.top + (R.TOP + r.height) / 2, R.lon];');
@@ -235,21 +219,21 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.keyboard.press('ArrowRight'); await zem(page, 1); const k1 = await earth();
     await page.click('.zem-home'); await zem(page, 2); const h1 = await earth();
     const dlon = wrap(dr.R.lon - c[2]);
-    T.check('+ closer (the tracks named), − back; a drag west turns it east (and on a little after the finger); → turns it 20° east; the target: back to Spa, its card (Belgium\'s one track); the track step not changed by the keys',
-      Math.abs(z1.R.d - Math.max(1.5, o2.R.d / 1.45)) < 0.02 && z1.names.length && z1.names.every(n => n.t) && Math.abs(z2.R.d - z1.R.d * 1.45) < 0.02 && dlon > 5 && Math.abs(wrap(k1.R.lon - dr.R.lon) - 20) < 0.5 &&
-      h1.R.sel === 'Belgium' && h1.card && h1.card.title === 'Spa' && h1.card.sub === 'Belgium' && Math.abs(h1.R.lat - spa[0]) < 0.3 && Math.abs(wrap(h1.R.lon - spa[1])) < 0.3 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) === 'spa',
-      JSON.stringify({ d0: o2.R.d, z1: z1.R.d, z1n: z1.names.map(n => n.t), z2: z2.R.d, dlon, k: wrap(k1.R.lon - dr.R.lon), h1: [h1.R.sel, h1.R.lat, h1.R.lon] }));
-    // Select on a track's card (Japan, Hakone): the track step goes to it under the Earth going back into the globe, which turns to Japan
+    T.check('+ closer (the countries still named), − back; a drag west turns it east (and on a little after the finger); → turns it 20° east; the target: back to Spa, Belgium chosen; the track step not changed by the keys',
+      Math.abs(z1.R.d - Math.max(1.5, o2.R.d / 1.45)) < 0.02 && z1.names.length && z1.names.every(n => n.c && !n.t) && Math.abs(z2.R.d - z1.R.d * 1.45) < 0.02 && dlon > 5 && Math.abs(wrap(k1.R.lon - dr.R.lon) - 20) < 0.5 &&
+      h1.R.sel === 'Belgium' && !h1.card && Math.abs(h1.R.lat - spa[0]) < 0.3 && Math.abs(wrap(h1.R.lon - spa[1])) < 0.3 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) === 'spa',
+      JSON.stringify({ d0: o2.R.d, z1: z1.R.d, z1n: z1.names.map(n => n.t || n.c), z2: z2.R.d, dlon, k: wrap(k1.R.lon - dr.R.lon), h1: [h1.R.sel, h1.R.lat, h1.R.lon] }));
+    // a place tapped once (Japan, Hakone): the track step goes to it under the Earth going back into the globe, which turns to Japan
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
-    await page.click('.zem-card .izb-t[data-t="hakone"]'); await zem(page, 3);
-    await page.click('.zem-card .izb-sel');
+    const hk = await ev(page, 'const r = root.querySelector(".zp[data-t=\\"hakone\\"]").getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2];');
+    await page.mouse.click(hk[0], hk[1]);
     const turned = await page.waitForFunction(() => Menu.debug().globe.turning, null, { timeout: 5000, polling: 'raf' }).then(() => true).catch(() => false);
     await zem(page, 0);
     await page.waitForFunction(() => !Menu.debug().globe.turning, null, { timeout: 10000 }).catch(() => null);
-    const sel = await ev(page, 'const d = Menu.debug(), c = root.querySelector(".thead .globe canvas"); return { id: d.list[d.trackIdx], track: __game.S.track, head: root.querySelector(".where .w2").textContent, hist: history.state && history.state.nazaj, g: d.globe, country: c && c.dataset.country, S: c && c.width };');
+    const sel = await ev(page, 'const d = Menu.debug(), c = root.querySelector(".thead .globe canvas"); return { id: d.list[d.trackIdx], track: __game.S.track, head: root.querySelector(".where .w2").textContent, hist: history.state && history.state.nazaj, g: d.globe, country: c && c.dataset.country, S: c && c.width, screen: d.screen, card: !!root.querySelector(".zem-card, .izb") };');
     const suz = await place('hakone');
-    T.check('Select on the Earth (Hakone): the track step goes to it, the Earth gone with its steps in the history; the head\'s globe turned to Japan (from Belgium, along the way)',
-      sel.id === 'hakone' && sel.track === 'hakone' && sel.head === 'Hakone' && !sel.hist && turned && !sel.g.turning && Math.abs(sel.g.at[0] - suz[0]) < 0.05 && Math.abs(wrap(sel.g.at[1] - suz[1])) < 0.05 && sel.country === 'Japan' && sel.S >= 104, JSON.stringify({ sel, turned, suz }));
+    T.check('a place tapped once on the Earth (Hakone\'s pin): the track step on it at once, no card between, the Earth gone with its steps in the history; the head\'s globe turned to Japan (from Belgium, along the way)',
+      sel.id === 'hakone' && sel.track === 'hakone' && sel.head === 'Hakone' && sel.screen === 'track' && !sel.card && !sel.hist && turned && !sel.g.turning && Math.abs(sel.g.at[0] - suz[0]) < 0.05 && Math.abs(wrap(sel.g.at[1] - suz[1])) < 0.05 && sel.country === 'Japan' && sel.S >= 104, JSON.stringify({ sel, turned, suz }));
     // the head's globe in daylight (the Sun set over the next track's antipode: no night on it); the moon switched on the Earth (the night
     // there, remembered): the same globe darker at once; then the next track's at night, the one after it by day (their globes not drawn yet)
     await page.evaluate(() => { const s0 = MenuZemlja.sun; MenuZemlja.sun = (t) => { if (t || !window.__sun) return s0(t); const d = Menu.debug(), id = d.list[d.trackIdx], g = GEO.tracks[id], p = (MENU.globe.places || {})[id] || (g ? [g.lat0, g.lon0] : [0, 0]); return window.__sun === 'day' ? p : [-p[0], p[1] > 0 ? p[1] - 180 : p[1] + 180]; }; });
@@ -273,14 +257,66 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const nt = await lit('night', -1), dy = await lit('day', -1);
     await page.evaluate(() => { window.__sun = null; });
     T.check('the head\'s globe with the moon on: its night side darker and bluer (the Sun over the other side of the Earth) than by day (the Sun over the track)', nt.n > 500 && dy.n > 500 && sum(nt) < 0.5 * sum(dy) && nt.rgb[2] / Math.max(1, nt.rgb[0]) > dy.rgb[2] / Math.max(1, dy.rgb[0]), JSON.stringify({ nt, dy }));
-    // Race! on the Earth's card: the race on that track at once, the Earth gone with its steps in the history
+    // a place's name pressed (a key, the pad): the same, no race begun
     await page.click('.thead .globe'); await zem(page, 1);
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Belgium\\"]").click();'); await zem(page, 2);
-    await page.click('.zem-card .izb-race');
-    let raced = true; await raceOn(page, 'spa').catch(async () => { raced = false; console.log('  (the page:', JSON.stringify(await pageState(page)) + ')'); });
-    const rc = await page.evaluate(() => ({ open: MenuZemlja.isOpen(), covers: Menu.covers(), hist: history.state && history.state.nazaj }));
-    T.check('Race! on the Earth\'s card: the race on that track (Spa) at once, the Earth gone with its steps in the history', raced && !rc.open && !rc.hist, JSON.stringify(rc));
+    await ev(page, 'root.querySelector(".zl.t[data-t=\\"spa\\"]").click();'); await zem(page, 0);
+    const rc = await page.evaluate(() => { const d = Menu.debug(); return { id: d.list[d.trackIdx], screen: d.screen, covers: Menu.covers(), hist: history.state && history.state.nazaj }; });
+    T.check('a place\'s name pressed (Spa): the track step on it, the Earth gone with its steps in the history, no race begun', rc.id === 'spa' && rc.screen === 'track' && rc.covers && !rc.hist, JSON.stringify(rc));
     T.check('the Earth: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // 4d2. the same with a finger, upright and lying: a tap on the country's name, one on the place's (Zürich's, not over its pin): the track
+  //      step on it, the finger's click after the tap pressing nothing of the screen under the Earth
+  await Promise.all([[412, 915], [892, 412]].map(async ([w, h]) => {
+    const { ctx, page, errors } = await open({ track: 'spa' }, { width: w, height: h }, { touch: true, hasTouch: true });
+    await ready(page);
+    await click(page, 'single');
+    await page.click('.thead .globe'); await zem(page, 1);
+    const at = (s) => ev(page, `const r = root.querySelector('${s}').getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2];`);
+    const v0 = await ev(page, EARTH), cty = v0.names.find(n => n.c === 'Belgium') || v0.names[0];
+    await page.touchscreen.tap((cty.r[0] + cty.r[2]) / 2, (cty.r[1] + cty.r[3]) / 2); await zem(page, 2);
+    const f1 = await ev(page, EARTH);
+    await ev(page, 'root.querySelector(".zl.c[data-c=\\"Switzerland\\"]").click();'); await zem(page, 2);
+    const f2 = await ev(page, EARTH), z = await at('.zl.t[data-t="zurich"]');
+    await page.touchscreen.tap(z[0], z[1]); await zem(page, 0); await page.waitForTimeout(500);   // (the click after the tap has come by now)
+    const f3 = await ev(page, 'const d = Menu.debug(); return { id: d.list[d.trackIdx], screen: d.screen, izb: MenuIzbor.isOpen(), covers: Menu.covers(), hist: history.state && history.state.nazaj, turning: !!(d.ring && d.ring.turning) };');
+    T.check(`${w}x${h}, a finger: a country's name tapped (${cty.c}): chosen; Switzerland: only Zürich named as a place; one tap on it: the track step on it, nothing under the finger pressed`,
+      f1.R.sel === cty.c && f2.R.sel === 'Switzerland' && f2.names.filter(n => n.t).map(n => n.t).join() === 'zurich' && f2.names.every(n => n.t || (n.c && n.c !== 'Switzerland')) && clean(f2) && f3.id === 'zurich' && f3.screen === 'track' && !f3.izb && f3.covers && !f3.hist && !f3.turning,
+      JSON.stringify({ sel: f1.R.sel, cty: cty.c, names: f2.names.map(n => n.t || n.c), f3 }));
+    T.check(`${w}x${h}, a finger on the Earth: no page errors`, !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }));
+
+  // 4d3. the four kinds of tracks at the top right: all on at each opening; one off: its countries neither named nor tapped, the line under
+  //      WORLD counts what is shown; the last one stays on; a country of two kinds (Japan) only with its places of the kind shown
+  {
+    const { ctx, page, errors } = await open({ track: 'spa' });
+    await ready(page);
+    await click(page, 'single');
+    await page.click('.thead .globe'); await zem(page, 1);
+    const st = () => ev(page, EARTH), kinds = () => ev(page, 'return [...root.querySelectorAll(".zem-kind")].map(b => b.dataset.kind + ":" + b.getAttribute("aria-pressed")).join(" ");');
+    const press = async (k) => { await page.click('.zem-kind[data-kind="' + k + '"]'); await zem(page, await page.evaluate(() => MenuZemlja.depth())); };
+    const n0 = (v) => v.title.match(/\|(\d+) tracks? · (\d+) countr(y|ies)$/).slice(1, 3).map(Number);
+    const k0 = await kinds(), a0 = await st(), ice = await page.evaluate(() => Core.TRACKS.filter(d => d.ice).map(d => d.id + ' ' + MenuZemlja.vrsta(d.id))), alg = a0.names.find(n => n.c === 'Algeria');
+    T.check('the Earth\'s four kinds of tracks (blue, green, yellow, white), all on; the line under WORLD counts every track and country; a track of ice is a white one',
+      k0 === 'dirkalisce:true trava:true mivka:true sneg:true' && ice.length && ice.every(t => / sneg$/.test(t)) && n0(a0)[1] === a0.R.countries.length && n0(a0)[0] === a0.R.pins && !!alg, JSON.stringify({ k0, ice, t: a0.title, pins: a0.R.pins }));
+    await press('mivka'); const a1 = await st();
+    await page.mouse.click((alg.r[0] + alg.r[2]) / 2, (alg.r[1] + alg.r[3]) / 2); await zem(page, 1); const a2 = await st();
+    T.check('the sand off: Algeria neither named nor tapped, fewer tracks and countries counted', !a1.R.countries.includes('Algeria') && !a1.names.some(n => n.c === 'Algeria') && !a2.R.sel && a2.depth === 1 && n0(a1)[0] < n0(a0)[0] && n0(a1)[1] === a1.R.countries.length && clean(a1), JSON.stringify({ t: a1.title, sel: a2.R.sel }));
+    await press('trava'); await press('sneg'); const a3 = await st();
+    await page.click('.zem-kind[data-kind="dirkalisce"]', { force: true }); const k4 = await kinds(), a4 = await st();
+    T.check('only the circuits: Belgium named, France not; the last one on stays on', k4 === 'dirkalisce:true trava:false mivka:false sneg:false' && a4.title === a3.title && n0(a3)[0] === a3.R.pins && a3.R.countries.includes('Belgium') && !a3.R.countries.includes('France') && clean(a3), JSON.stringify({ k4, t: a4.title }));
+    await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2); const a5 = await st();
+    await press('trava'); const a6 = await st();
+    T.check('Japan (a circuit and a road): only its circuit (Suzuka) pinned and named, with the green on both pinned', a5.R.sel === 'Japan' && a5.pn.length === 1 && a5.names.filter(n => n.t).map(n => n.t).join() === 'suzuka' && a6.R.sel === 'Japan' && a6.pn.length === 2, JSON.stringify([a5, a6].map(v => [v.pn.length, v.names.map(n => n.t || n.c)])));
+    await press('mivka'); await press('trava'); await press('dirkalisce'); const a7 = await st();
+    await page.click('.zem [data-home]'); await zem(page, 1); const a8 = await st();
+    T.check('the chosen country\'s kinds all off: no country chosen; the track shown (Spa) of a kind off: only its place', !a7.R.sel && a7.depth === 1 && !a8.R.sel && !a8.names.some(n => n.c === 'Belgium' || n.t), JSON.stringify([a7, a8].map(v => [v.R.sel, v.depth, v.title])));
+    await page.keyboard.press('Escape'); await zem(page, 0);
+    await page.click('.thead .globe'); await zem(page, 1); const k9 = await kinds();
+    T.check('the Earth opened again: all four on; no page errors', k9 === k0 && !real(errors).length, k9 + ' ' + real(errors).join(' | '));
     await ctx.close();
   }
 

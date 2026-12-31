@@ -737,6 +737,7 @@ window.DR = (function () {
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
         if (what === 'house') {
           if (!o.houses) continue;
+          if (o.skip && o.skip.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) continue;   // (no houses in these circles [x, z, r]: a landmark's own ground)
           const yaw = (Math.floor(hash(ti, tj, 9) * 4) * 90 + (hash(i, j, 5) - 0.5) * 16) * Math.PI / 180, L = 9 + 6 * hash(i, j, 6), Wd = 7 + 3 * hash(i, j, 7), Hh = 5.5 + 2.5 * hash(i, j, 8);
           mk.compose(pv.set(x, y - 0.4, z), qy.setFromAxisAngle(up, yaw), sv.set(L, Hh, Wd));
           add('wall', mk, WALL[Math.floor(hash(i, j, 10) * WALL.length)]); add('roof', mk, ROOF[Math.floor(hash(i, j, 11) * ROOF.length)]); out.houses++;
@@ -962,7 +963,7 @@ window.DR = (function () {
   // clear (m: the camera at least this high over the land under it), alt (the real heights at the start and the finish), places
   // ([{ n, d }]: the places named over the video)
   function flyInit(o) {
-    o = Object.assign({ W: 704, H: 432, fps: 30, speed: 326, loop: true, ease: 0.12, start: 0, startK: 0.75, end: 2.4, trail: 1500, turn: 0.8, aim: 0.3, fov: 37, back: 411, up: 263, ahead: 206, fogD: 700, cull: 3400, plantR: 3400, clear: 70, places: [], alt: null }, o || {});
+    o = Object.assign({ W: 704, H: 432, fps: 30, speed: 326, minS: 0, loop: true, ease: 0.12, start: 0, startK: 0.75, end: 2.4, trail: 1500, turn: 0.8, aim: 0.3, fov: 37, back: 411, up: 263, ahead: 206, fogD: 700, cull: 3400, plantR: 3400, clear: 70, places: [], alt: null }, o || {});
     const open = T.finishS > T.startS, a0 = T.startS, b0 = open ? T.finishS : T.startS + T.len, ring = !!o.loop && !open, pts = [];
     // the road's points 6 m apart from the start to the finish; a circuit in a loop: evenly round the whole lap, the last one a step before
     // the start line, and whatever looks along the road goes on round it (at: a value at a place along the points, round the circuit or held
@@ -998,21 +999,26 @@ window.DR = (function () {
     // flyover that is not a loop speeds up, slows down and ends with the rise over the finish (endF frames); a loop has the point at its
     // even speed in every frame: a circuit's lap takes a whole number of frames (the frame after the last is the first again), an open
     // road's first frame is on its start and its last on its finish
-    const px = pts.map(p => p.x), pz = pts.map(p => p.z), st = Math.max(1, o.turn * o.fps), sg = Math.max(1, o.aim * o.fps);
+    const px = pts.map(p => p.x), pz = pts.map(p => p.z);
+    // (minS: the run takes at least this many seconds, a short track's at a lower speed than o.speed; slow: how many times longer it takes, and
+    // the smoothing over time as many times longer, so the camera goes the same way along the road, only slower)
+    const runM = ring ? b0 - a0 : pts[n - 1].d, slow = Math.max(1, o.minS * o.speed * (o.loop ? 1 : 1 - o.ease) / runM);
+    o.speed /= slow;
+    const st = Math.max(1, o.turn * o.fps * slow), sg = Math.max(1, o.aim * o.fps * slow), sf = o.fps * slow;   // (sf: the frames of a second at the full speed)
     const runF = !o.loop ? Math.max(2, Math.round(pts[n - 1].d / (o.speed * (1 - o.ease)) * o.fps)) : ring ? Math.max(2, Math.round((b0 - a0) / o.speed * o.fps)) : Math.max(2, Math.round(pts[n - 1].d / o.speed * o.fps) + 1);
     const endF = o.loop ? 0 : Math.max(1, Math.round(o.end * o.fps)), N = runF + endF;
     // (a loop is planned for P frames more either side, so all that is smoothed over time, the heading, the aim and the camera's height over
     // the land, is not held back at its first and last frames: a circuit's are the end of the lap before and the start of the lap after,
     // the same at the lap's end as at its start; an open road goes straight on past its ends, flyOn, so its first and last frames have the
     // camera as it is anywhere along the road)
-    const P = o.loop ? Math.ceil(3 * st) + Math.ceil(3 * Math.max(sg, o.fps / 3)) + Math.round(o.fps * 0.6) + 4 : 0, M = N + 2 * P;
+    const P = o.loop ? Math.ceil(3 * st) + Math.ceil(3 * Math.max(sg, sf / 3)) + Math.round(sf * 0.6) + 4 : 0, M = N + 2 * P;
     const U = [], E = [], TH = [];
     for (let j = 0; j < M; j++) {
       const k = j - P, u = !o.loop ? flyGlide(k / (runF - 1), o.ease) * (n - 1) : ring ? k * n / N : k / (N - 1) * (n - 1), a = o.loop ? u - rh : Math.max(0, u - rh), b = o.loop ? u + rh : Math.min(n - 1, u + rh);
       U.push(u); E.push(o.loop ? 0 : flyEase(Math.min(1, Math.max(0, (k - runF + 1) / endF)))); TH.push(Math.atan2(at(sz, b) - at(sz, a), at(sx, b) - at(sx, a)));
     }
     for (let k = 1; k < M; k++) { while (TH[k] - TH[k - 1] > Math.PI) TH[k] -= 2 * Math.PI; while (TH[k] - TH[k - 1] < -Math.PI) TH[k] += 2 * Math.PI; }
-    const TS = gauss(TH, st), A = [[], [], []], C = [[], [], []], startF = ring ? 0 : Math.round(o.start * o.fps);
+    const TS = gauss(TH, st), A = [[], [], []], C = [[], [], []], startF = ring ? 0 : Math.round(o.start * sf);
     for (let k = 0; k < M; k++) {
       // (start: over the first `start` seconds the camera comes from nearer, 1 - startK of its distance, height and aim ahead, so the point
       // stays where it is in the picture: where a world's own steep rim behind the start would fill the first pictures; 0, every other
@@ -1023,7 +1029,7 @@ window.DR = (function () {
       C[0].push(at(sx, u) - c * o.back * lift); C[1].push(at(sy, u) + o.up * lift); C[2].push(at(sz, u) - s * o.back * lift);
     }
     const AX = gauss(A[0], sg), AY = gauss(A[1], sg), AZ = gauss(A[2], sg);
-    const fl = C[1].map((_, k) => ground(C[0][k], C[2][k], -1e9) + o.clear), FS = gauss(runMax(fl, Math.round(o.fps * 0.6)), o.fps / 3);
+    const fl = C[1].map((_, k) => ground(C[0][k], C[2][k], -1e9) + o.clear), FS = gauss(runMax(fl, Math.round(sf * 0.6)), sf / 3);
     let raised = 0; for (let k = 0; k < M; k++) if (FS[k] > C[1][k]) { C[1][k] = FS[k]; if (k >= P && k < P + N) raised++; }
     const cut = (a) => P ? a.slice(P, P + N) : a;   // (the lap itself)
     // the race's cars put away (nothing races in the flyover); the camera upright (no bank); the trees not faded towards a followed car
@@ -1066,6 +1072,8 @@ window.DR = (function () {
     if (W) W.farClip = false;
     if (cam && Math.abs(cam.far - far) > 1) { cam.far = far; cam.updateProjectionMatrix(); }
     cullFar(o.cull, px, py, pz); plantCull(px, pz, o.plantR);
+    // (o.show: meshes the game shows only from near, drawn all the time, e.g. Ujarrás's far valley: worldCover counts it as covered ground, so our land under it is sunk)
+    if (o.show && W && !F.shown) { F.shown = 1; W.root.traverse(m => { if (o.show.includes(m.name)) Object.defineProperty(m, 'visible', { get: () => true, set() {}, configurable: true }); }); }
     // (o.gameFar false: the world's own far view, irFar, left out: pale shapes in the haze over the real land; by its layers, as the world shows it again)
     if (o.gameFar === false && W) { const G = W.root.getObjectByName('irFar'); if (G) G.layers.mask = 0; }
     const near = Math.max(2, Math.min(0.45 * (py - ground(px, pz, py - 100)), 0.3 * Math.hypot(px - tx, py - ty, pz - tz)));

@@ -1,4 +1,4 @@
-// Vožnja skozi šolo (the simple drive): the first ring's number (the diamond with the metres over it) never over the row »Krogi 0 / 32«
+// Vožnja skozi šolo (the simple drive): the first ring's number (the diamond with the metres over it) never over the row »Krogi 0 / 19«
 // on top, on a phone on its side as at the start of the drive, on a computer and upright.
 //   node tests/browser/sola-obroc.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';

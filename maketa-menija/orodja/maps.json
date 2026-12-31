@@ -424,6 +424,9 @@
   "top",
   "top-mapileng",
   {
+   "hide": [
+    "meglica"
+   ],
    "W": 824,
    "H": 620,
    "wet": true
@@ -864,6 +867,9 @@
   "top",
   "top-ujarras",
   {
+   "hide": [
+    "ujDolina"
+   ],
    "W": 824,
    "H": 620,
    "wet": true

@@ -99,6 +99,7 @@
   const cellOut = (k, q) => { const L = cells[k], n = L ? L.indexOf(q) : -1; if (n >= 0) { L.splice(n, 1); if (!L.length) cells[k] = null; } };
 
   function reset(R) {
+    extra = [];
     race = R || null; last = null; lastK = -1; jamT = 0; jamOff = 0; freed = 0; all = []; recOf = new Map(); taken = []; cells = null; rim = null; NX = NZ = 0; beyond = 0; FR = null;
     const F = R && R.track && R.track.free;
     if (!F || F.length !== 4) return;
@@ -240,11 +241,13 @@
     }
     return -1;
   }
+  let extra = [];   // (cars on the move that are not the race's: the lot's knocked ones, js/sola/parkirani.js, [{ car }])
   function who(x, z) {
     let k;
     if (last && (k = cornerOf(last, x, z)) >= 0) { lastK = k; return last; }
     const cars = race && race.cars; if (!cars) return null;
     for (let i = 0; i < cars.length; i++) { const c = cars[i]; if (c !== last && (k = cornerOf(c, x, z)) >= 0) { last = c; lastK = k; return c; } }
+    for (let i = 0; i < extra.length; i++) { const c = extra[i].car; if (c !== last && (k = cornerOf(c, x, z)) >= 0) { last = c; lastK = k; return c; } }
     return null;
   }
 
@@ -441,6 +444,7 @@
     saved: () => freed,
     at, near,
     list() { if (sync()) take(); return all.map((q) => q.b); },
+    moving(L) { extra = L || []; },   // [{ car }]: more cars whose whole box meets the bodies (the same array may be filled later)
     beyond() { if (sync()) take(); return beyond; },
     add(b) { if (sync()) { take(); put(b); } return b; },
     remove(b) { if (!sync()) return false; take(); return drop(b); },

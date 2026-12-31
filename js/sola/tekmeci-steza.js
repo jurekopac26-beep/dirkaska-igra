@@ -1,4 +1,4 @@
-/* Šola vožnje · tekmeci-steza (T10): the three rivals on the circuit and its two races, the sprint and the 500 m race.
+/* Šola vožnje · tekmeci-steza (T10): the three rivals on the circuit and its two races, the sprint and the 250 m race.
 
    One Core.Race for the whole drive: opts() asks it for 3 AI cars (numAI 3, numSet), made() paints them light (yellow, green, orange;
    never black or dark), names them TEKMEC 1–3 and parks them beside the circuit. The same three cars serve every race of the school
@@ -13,9 +13,9 @@
    The rivals' keys are only the car's own (ctl, color, name, uRl, uLim, inThr/inBrk/inSteer/inHand): no new key on a car (core.js keeps
    the cars to one order of keys).
 
-   Tasks (del.tasks, the framework's interface, zone 'steza'; the path's s = 326 + the mock-up's u along the circuit):
-     sprint     start line s 334, finish s 620 (the end of the winding circuit, the mock-up's misija 6, GRID = u 294): 286 m
-     dirka500   start line s 623 (u 297), finish s 1120 (u 794, under »CILJ · 500 m«): 500 m (the mock-up's misija 7)
+   Tasks (del.tasks, the framework's interface, zone 'steza'; the path's s = 244.5 + u along the circuit):
+     sprint     start line s 274.5 (u 30), finish s 350 (the end of the first bend): 75 m
+     dirka500   start line s 353 (u 108.5), finish s 600 (under »CILJ«): 247 m (the key's name is the mock-up's)
    start(ctx)   places the rivals on the grid (c.place, stopped) and the player on its slot too (stopped, P.locked while the lights
                 count): row 1 TEKMEC 1 on the right (+2.6 m) and TEKMEC 2 on the left, row 2 (7.5 m back) the player right, TEKMEC 3
                 left (the player last, nobody behind it); the front row 3 m behind the line. Then 2 s intro and 3 s red lights (3, 2, 1), then green: the player is let
@@ -28,7 +28,7 @@
 
    HUD state (for T12): ctx.state['tekmeci-steza'] (= Sola.ctx.parts['tekmeci-steza'].st)
      { task: 'sprint' | 'dirka500' | null,  phase: 'idle' | 'intro' | 'lights' | 'race' | 'done',
-       title: 'ŠPRINT · 286 m' | 'DIRKA NAPREJ · 500 m',  txt: the task's line for the HUD,
+       title: 'ŠPRINT · 75 m' | 'DIRKA NAPREJ · 247 m',  txt: the task's line for the HUD,
        count: 3, 2, 1 while the lights count, 0 from green on (null before),  lights: red lights on (0..3),
        len: the race's length (m),  me: the player's metres from the start line (0..len),  him: [the rivals' metres],
        toGo: the player's metres to the finish,  pos: '2/4' (the player's place now: by finish order, then by distance),
@@ -39,7 +39,7 @@
 
    For the other themes:
      vodenje (T6)  owns the order of the tasks: when its global SolaVodenje is there, this file puts the two tasks into its slots
-                   (SolaVodenje.naloga: šprint st 6, dirka 500 m st 7; one ring at the finish, never missed; start, done and score
+                   (SolaVodenje.naloga: šprint st 6, the second race st 7; one ring at the finish, never missed; start, done and score
                    ours, the progress to V.napredek). The sequence starts each the moment the one before ends: start(ctx) snaps the
                    player onto its grid slot, stopped. Without vodenje (the tests) the tasks work alone through del.tasks, in either
                    order, repeated. Between them the rivals wait parked.
@@ -60,8 +60,8 @@
   const LANE = 2.6, ROW = 7.5, BACK = 3;          // the grid: ±2.6 m, rows 7.5 m apart, the front row 3 m behind the line
   const OUT_A = 40, OUT_GAP = 9, OUT_D = 3.5, OUT_V = 11, OUT_DEC = 3;   // the slots past the finish: from 40 m on, 9 m apart, 3.5 m off the asphalt; at most 11 m/s there, braking 3 m/s²
   const RACES = {
-    sprint: { line: 334, fin: 620, title: 'ŠPRINT', txt: 'Šprint do konca zavite steze. Premagaj tekmece!' },
-    dirka500: { line: 623, fin: 1120, title: 'DIRKA NAPREJ', txt: 'Dirka naprej: 500 m po nadaljevanju steze. Premagaj tekmece!' },
+    sprint: { line: 274.5, fin: 350, title: 'ŠPRINT', txt: 'Šprint do konca prvega ovinka. Premagaj tekmece!' },
+    dirka500: { line: 353, fin: 600, title: 'DIRKA NAPREJ', txt: 'Dirka naprej: 250 m po nadaljevanju steze. Premagaj tekmece!' },
   };
   // (its texts' English: del.en, added to the dictionary by Sola.add; tests/lang.test.js reads only the tr() calls whose texts are in js/lang.js)
   const lt = (s, ...a) => (g.Lang && g.Lang.tr ? g.Lang.tr(s, ...a) : s);
@@ -261,8 +261,8 @@
     free(c) { const k = cars.indexOf(c); if (k >= 0) { setMode(k, 'hold'); R[k].mode = 'free'; c.ctl = null; c.locked = false; } },
     en: {
       'ŠPRINT': 'SPRINT', 'DIRKA NAPREJ': 'FORWARD RACE', 'TEKMEC': 'RIVAL', 'TI': 'YOU', 'ni uvrstitve': 'not placed',
-      'Šprint do konca zavite steze. Premagaj tekmece!': 'Sprint to the end of the winding circuit. Beat your rivals!',
-      'Dirka naprej: 500 m po nadaljevanju steze. Premagaj tekmece!': 'Forward race: 500 m along the rest of the circuit. Beat your rivals!',
+      'Šprint do konca prvega ovinka. Premagaj tekmece!': 'Sprint to the end of the first bend. Beat your rivals!',
+      'Dirka naprej: 250 m po nadaljevanju steze. Premagaj tekmece!': 'Forward race: 250 m along the rest of the circuit. Beat your rivals!',
       '{0}. mesto od {1}': 'place {0} of {1}',
     },
   };
