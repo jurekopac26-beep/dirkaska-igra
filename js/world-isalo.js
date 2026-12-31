@@ -15,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crH, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
+    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crAt, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
     nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, sstep, valueNoise2, vary
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -418,10 +418,14 @@
     let nFans = 0;
     {   // few spectators (fewFans): at the start, by the Queen, at the finish
       const runs = [[-100, 120, 2, 0.4], [dFin - 90, dFin + 20, 2, 0.35]];
-      const at = { 'Kraljica Isala': [60, 1, 0.3] };
-      for (const q of T.names) { const a = at[q.n]; if (a) runs.push([q.d - 40, q.d + a[0], a[1], a[2]]); }
       for (const [a, b, rows, dens] of runs) for (const side of [-1, 1]) for (let s0 = a; s0 < b; s0 += 30) {
         const s1 = Math.min(b, s0 + 30); nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded });
+      }
+      // by the Queen nine people, each at a place of their own [metres after the start, side, metres from the asphalt]: no wall holds a car there
+      // (def.unfenced), so nobody nearer than 12 m; on the clear, gentle ground (staff: the thinning of the crowds, fewFans, leaves them where they are)
+      for (const [d, side, off] of [[1899.4, -1, 12.6], [1900.6, -1, 13.1], [1901.7, -1, 12.5], [1903.4, -1, 12.9], [1904.4, -1, 12.4], [1900.4, 1, 12.4], [1910.1, 1, 12.2], [1913.0, 1, 12.3], [1916.2, 1, 12.2]]) {
+        const q = crAt(sAt(d)), o = side * (T.w + off), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+        if (crowdPut(CR, x, nrGround(x, z), z, -side * q.nx, -side * q.nz, { staff: true }, 0)) nFans++;
       }
     }
 
