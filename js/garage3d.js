@@ -158,10 +158,21 @@ const Garage3D = (function () {
   const AHEAD = { want: [], L: [], job: null, key: null, hit: 0, miss: 0 };
   const aheadKey = (spec) => carKey(spec) + '|' + (spec.num || 0) + JSON.stringify([spec.upg, spec.cond, spec.wreck, spec.skoda]);
   function ahead(specs) { AHEAD.want = specs.slice(0, 2).map(spec => ({ spec, key: aheadKey(spec) })); }
-  // (a car for the table comes with its body's heights measured (gridG): the view at rest stands by them, so the swap itself measures nothing)
-  function* tableCarG(spec) { const cv = yield* makeCarG(spec); let ok = false; try { yield; cv.hgrid = yield* gridG(cv, 3); ok = true; return cv; } finally { if (!ok) freeCar(cv); } }
+  // (K1819, 31. 12. 2026, the user: »ko kliknem na nov avto se novi avto pokaže prepočasi«) the bodies of all the garage's cars made
+  // beforehand (render.js keeps one a model: the longest part of a car never shown yet), one after another once nothing else waits (rank 4,
+  // the last of all; it rests while a tap's car is built and while the finger turns the car), the nearest to the one shown first. The parts
+  // bought are drawn into a body of its own, of which render.js keeps 24: those of the nearest eight only. Not counted as work (idle)
+  const OGR = { L: [], done: new Set(), job: null };
+  function warm(specs) { OGR.L = specs.map((spec, i) => ({ M: spec.M, deli: i < 8 ? spec.deli : null })); }
+  function* warmG() { let e; while ((e = OGR.L.shift())) { const k = e.M.id + JSON.stringify(e.deli || 0); if (OGR.done.has(k)) continue; OGR.done.add(k); yield* Render.garagePrep(e.M, e.deli); yield; } }
+  function warmStep() {   // (each frame drawn)
+    if (OGR.job || !OGR.L.length || busy || WK.jobs.length || held() || !Render.garagePrep || performance.now() - swapT < 1500) return;
+    OGR.job = work(warmG(), 4, () => { OGR.job = null; }); OGR.job.warm = true;
+  }
+  // (a car for the table comes with its body's heights measured (gridG): the view at rest stands by them, so the swap itself measures nothing; the car a tap waits for: its box only (what the view needs), the heights once it stands there (planAhead))
+  function* tableCarG(spec, whole) { const cv = yield* makeCarG(spec); let ok = false; try { yield; if (whole) cv.hgrid = yield* gridG(cv, 3); else yield* gridG(cv, 3, true); ok = true; return cv; } finally { if (!ok) freeCar(cv); } }
   function* aheadG(spec) {
-    const cv = yield* tableCarG(spec); let ok = false;
+    const cv = yield* tableCarG(spec, true); let ok = false;
     try { const seen = new Set(), L = [];
       cv.root.traverse(o => { for (const m of [].concat(o.material || [])) if (!seen.has(m)) { seen.add(m); for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); L.push(m[k]); } } });
       for (const t of L) if (t.image && !t.isRenderTargetTexture && renderer.initTexture && !renderer.properties.get(t).__webglTexture) { yield; renderer.initTexture(t); }
@@ -177,6 +188,8 @@ const Garage3D = (function () {
     AHEAD.key = w.key; AHEAD.job = work(aheadG(w.spec), 0.7, (cv) => { AHEAD.job = null; if (cv) AHEAD.L.push({ key: w.key, cv }); else AHEAD.want = AHEAD.want.filter(q => q !== w); });
   }
   function aheadTake(spec) { const k = aheadKey(spec), i = AHEAD.L.findIndex(e => e.key === k); if (i < 0) { AHEAD.miss++; return null; } AHEAD.hit++; return AHEAD.L.splice(i, 1)[0].cv; }
+  // (the car tapped is just being built beforehand: that work goes on as the tap's own (rank 0), not thrown away and begun anew)
+  function aheadGo(spec) { const j = AHEAD.job; if (!j || AHEAD.key !== aheadKey(spec)) return null; AHEAD.job = null; j.rank = 0; return j; }
   // one show at a time: a change asked for while another plays waits for it
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
@@ -3880,7 +3893,7 @@ const Garage3D = (function () {
   // (the car's meshes as the robots see it: its body's, its upgrades' parts' (not the light's pool on the floor), its wheels of their own)
   function carMeshes(cv) { const mesh = [...cv.probe.meshes]; for (const k of ['aero', 'motor']) { const g = cv.parts[k]; if (g) g.traverse(o => { if (o.isMesh && o.visible && o !== g.userData.pool) mesh.push(o); }); }
     for (const w of cv.wheels) if (w.obj) w.obj.traverse(o => { if (o.isMesh && o.visible) mesh.push(o); }); return mesh; }
-  function* gridG(cv, ms) {
+  function* gridG(cv, ms, box) {
     const v = cv.v, st = CF.st, KM = CF.K, mesh = carMeshes(cv), inv = new THREE.Matrix4(), p = new V3(), tris = [];
     let t0 = performance.now(), x0 = 9, x1 = -9, z0 = 9, z1 = -9, top = -9, bot = 9, lid = false;
     const at = atLevel(cv, () => { v.grp.updateMatrixWorld(true); inv.copy(v.grp.matrixWorld).invert(); return mesh.map(m => new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)); });   // (where each stands in the car, all at once: the car turns on while it is measured a slice a frame)
@@ -3888,6 +3901,8 @@ const Garage3D = (function () {
       for (let j = 0; j < P.count; j++) { p.fromBufferAttribute(P, j).applyMatrix4(M); V[j * 3] = p.x; V[j * 3 + 1] = p.y; V[j * 3 + 2] = p.z;
         if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z; if (p.y > top) top = p.y; if (p.y < bot) bot = p.y; }
       tris.push([V, m.geometry.index ? m.geometry.index.array : null]); if (performance.now() - t0 > ms) { yield; t0 = performance.now(); } }
+    const hw = Math.max(z1, -z0); if (!lid) cv.rbox = { x0, x1, hw, top };   // (its box with every lid shut: the camera at rest, restBox)
+    if (box) return null;   // (the box alone)
     const ox = x0 - KM * st, oz = z0 - KM * st, nx = Math.ceil((x1 - ox) / st) + KM + 1, nz = Math.ceil((z1 - oz) / st) + KM + 1, T0 = new Float32Array(nx * nz).fill(-9), B0 = new Float32Array(nx * nz).fill(9);
     const put = (x, y, z) => { const c = Math.round((x - ox) / st) * nz + Math.round((z - oz) / st); if (y > T0[c]) T0[c] = y; if (y < B0[c]) B0[c] = y; };
     for (const [V, I] of tris) { const n = I ? I.length : V.length / 3;
@@ -3906,7 +3921,6 @@ const Garage3D = (function () {
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const c = a * nz + b, l = a ? c - nz : c, h = a < nx - 1 ? c + nz : c; ta[c] = Math.max(tp[l], tp[c], tp[h]); ba[c] = Math.min(bp[l], bp[c], bp[h]); }
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const c = a * nz + b, l = b ? c - 1 : c, h = b < nz - 1 ? c + 1 : c; tb[c] = Math.max(ta[l], ta[c], ta[h]); bb[c] = Math.min(ba[l], ba[c], ba[h]); }
       T.push(tb); B.push(bb); if (performance.now() - t0 > ms) { yield; t0 = performance.now(); } }
-    const hw = Math.max(z1, -z0); if (!lid) cv.rbox = { x0, x1, hw, top };   // (its box with every lid shut: the camera at rest, restBox)
     return { T, B, h: T0, nx, nz, st, ox, oz, x0, x1, hw, top, bot, lid };
   }
   function bodyGrid(cv) { if (cv.hgrid) return cv.hgrid; const g = gridG(cv, 1e9); let r; do r = g.next(); while (!r.done); return (cv.hgrid = r.value); }
@@ -5329,6 +5343,10 @@ const Garage3D = (function () {
   }
   // the wheels: where they are, their size, the face of their outer side (the race draws the front ones (and all four of a formula,
   // a prototype) as meshes of their own; the other rear ones are in the body; a kit's wheels.mid: two more, as rear ones, v.wm)
+  // (the rays along a wheel's axle kept by what they meet: its meshes, their places about its middle; the same wheel on the next car of the
+  // kind, or on another corner, is not measured again)
+  const WHF = new Map(), whKey = (w, q) => { let k = q.sd + ',' + q.r.toFixed(5); w.traverse(o => { const g = o.isMesh && o.geometry; if (!g) return; const e = o.matrixWorld.elements, P = g.attributes.position;
+    k += '|' + g.uuid + ',' + (P ? P.version : 0) + ',' + [].concat(o.material).map(m => m.side) + ','; for (let i = 0; i < 15; i++) k += (e[i] - (i === 12 ? q.x : i === 13 ? q.y : i === 14 ? q.z : 0)).toFixed(4) + ','; }); return k; };
   function wheelsOf(v, M) {
     const out = [], box = new THREE.Box3(), sz = new V3(), ctr = new V3();
     for (const [list, front] of [[v.wf, true], [v.wr, false], [v.wm || [], false]]) for (const w of list) {
@@ -5338,7 +5356,7 @@ const Garage3D = (function () {
       // its outer face measured with rays along the axle: the tyre's sidewall, the rim's dish deep in it and the spokes over the dish
       const at = (R, a) => { ray.set(new V3(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R, q.z + sd * 1.5), new V3(0, 0, -sd)); ray.far = 3; const h = ray.intersectObject(w, true); return h.length ? Math.abs(h[0].point.z - q.z) : null; };
       const many = (R) => { const o = []; for (let k = 0; k < 40; k++) { const d = at(R, k / 40 * TAU + 0.03); if (d != null) o.push(d); } return o; };
-      const sw = many(q.r * 0.88), dk = many(q.r * 0.4);
+      const wk = whKey(w, q); let F = WHF.get(wk); if (!F) { F = [many(q.r * 0.88), many(q.r * 0.4)]; if (WHF.size > 800) WHF.clear(); WHF.set(wk, F); } const [sw, dk] = F;
       q.side = sw.length ? Math.max(...sw) : q.wd / 2; q.dish = dk.length ? Math.min(...dk) : q.wd / 2 - 0.01; q.spk = dk.length ? Math.max(...dk) : q.dish + 0.012;
       out.push(q);
     }
@@ -6190,7 +6208,7 @@ const Garage3D = (function () {
     e.p = play(function* () {
       // (the new car built in steps, the old one standing meanwhile; another car tapped before it is there: that one instead)
       const same = (spec) => !spec.again && cur && cur.M === spec.M && cur.spec.color === spec.color && stripeK(cur.spec) === stripeK(spec) && deliKey(cur.spec) === deliKey(spec);
-      let nw = null; while (!same(e.spec)) { nw = aheadTake(e.spec); if (nw) break; aheadStop(); const q = e.spec, j = work(tableCarG(q), 0); WK.swap = j; while (!j.done && e.spec === q) yield; if (e.spec === q) { nw = j.v; break; } if (j.done) freeCar(j.v); else j.stop(); }
+      let nw = null; while (!same(e.spec)) { nw = aheadTake(e.spec); if (nw) break; const q = e.spec, g = aheadGo(q); aheadStop(); const j = g || work(tableCarG(q), 0); WK.swap = j; while (!j.done && e.spec === q) yield; if (g) { if (!g.done) g.stop(); continue; } if (e.spec === q) { nw = j.v; break; } if (j.done) freeCar(j.v); else j.stop(); }
       const spec = e.spec; swapQ.splice(swapQ.indexOf(e), 1); speed = 1;
       if (!nw && same(spec)) { svcStop(); openShut(); return; }   // (the same car: it stays)
       show(spec, true, nw); hud('arrived', cur.spec);
@@ -9654,13 +9672,13 @@ const Garage3D = (function () {
     if (!tc && (time * 4 | 0) !== ((time - dt) * 4 | 0)) drawScreen(time);   // (the big screen four times a second)
     if (!tc && (time * 8 | 0) !== ((time - dt) * 8 | 0)) drawBig(time);   // (the hologram eight times a second)
     if (big && big.job) bigStep(noDraw);   // (after it: a frame not drawn leaves no car of the hologram's behind)
-    if (noDraw) while (WK.jobs.length) WK.jobs[0].run();
-    if (!noDraw) aheadStep();
+    if (noDraw) { let j; while ((j = WK.jobs.find(q => !q.warm))) j.run(); }   // (the bodies made beforehand (OGR) wait: nobody waits for them)
+    if (!noDraw) { aheadStep(); warmStep(); }
     WK.still = false; if (WK.jobs.length && !WK.on) { WK.on = true; setTimeout(workStep, 0); }   // (the steps of what is being built: in a task of their own after this frame)
     if (autoSpin && !busy && !user.drag) rig.yaw += dt * 0.32;
     placeCamera(dt); stepPieces(dt); adaptExposure(dt);
     const fading = FADE.k > 0; if (fading) FADE.k = Math.max(0, FADE.k - dt / FADE.T);   // (the swap's fade by the clock, drawn or not: no old car left on a frame drawn later)
-    const wait = !!WK.swap && !WK.swap.done && !REST.tw && !fading && performance.now() - swapT < 250; if (!noDraw) adrStep(gap, wait);   // (after the shows' steps: a swap's fade keeps the picture as it was drawn)
+    const wait = !!WK.swap && !WK.swap.done && !REST.tw && !fading && performance.now() - swapT < 600; if (!noDraw) adrStep(gap, wait);   // (after the shows' steps: a swap's fade keeps the picture as it was drawn)
     if (noDraw || (wait && !tc && !ADR.blank)) return;   // (another car being built and nothing turning: the same picture not drawn once more, a slow phone's time goes to the car; a fade runs to its end first)
     ADR.blank = false; ADR.drew = true;
     const ri = renderer.info.render, post = POST.on && POST.rt, dirty = busy > 0 || moving() || shadowDirty > 0;   // (a show, a move, a piece gone or back)
@@ -9963,7 +9981,7 @@ const Garage3D = (function () {
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    ahead, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
+    ahead, warm, get warmLeft() { return OGR.L.length + (OGR.job ? 1 : 0); }, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
     partThumb, partThumbG, thumbG, work, texG, get atOnce() { return WK.sync; }, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
@@ -9972,7 +9990,7 @@ const Garage3D = (function () {
     reshow(spec) { if (swapQ.length) { const q = swapQ[swapQ.length - 1]; q.spec = Object.assign({}, spec, { again: true }); return q.p; } return play(function* () { show(spec); }, false, true); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
     get turning() { return touching(); },   // (the finger turning the car, or the car still turning on from it: the page draws no pictures meanwhile)
-    get idle() { return !WK.jobs.length && this.calm; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !WK.jobs.some(j => !j.warm) && this.calm; },   // (nothing moving but the dust: the page draws less often)
     get urgent() { return WK.jobs.some(j => j.rank < 2 && j.at < THB.n); },   // (a picture the screen waits for is being built, no step of it waiting for a frame)
     get calm() { return !ADR.blank && !picMoves() && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (the same, work in steps may be waiting; the canvas emptied by a turned screen is drawn in the very next frame)
     sound(on) {
