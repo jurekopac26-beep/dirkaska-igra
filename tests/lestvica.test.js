@@ -159,6 +159,12 @@ const repack = (o) => L.pack(J(o));
     const Dd = await player('Dora', {}); L.use(Dd.s); const lD = await L.link(await L.packet('Dora', { 'spa2@cs': [139000, 0, null] }, NOW), [nu]);
     const od = await open(B, lD.z, { unhide: true });
     check('a hidden friend in another\'s link: left out, even when the sender\'s is taken with a yes', !od.S.friends[idA] && od.R.hidden.length === 1 && !!od.S.friends[Dd.id]);
+    // the message's counts: only the times the player's own game lists (the hidden winter tracks' are kept, not counted)
+    const Zi = await player('Zima', { 'spa2@cs': [139000, 0, null], 'zimska@cs': [120000, 0, null] }); L.use(Zi.s); const lZ = await L.link(Zi.pk, []);
+    const zna = { known: (k) => k !== 'zimska@cs', mine: { 'spa2@cs': 140000, 'zimska@cs': 150000 } }, Ta = await player('Tina', {}), oz = await open(Ta, lZ.z, zna);
+    check('the times of a hidden track: kept, but not in the message\'s counts', oz.R.from.n === 1 && oz.S.friends[Zi.id].t['zimska@cs'][0] === 120000 && L.rows(oz.S, 'zimska@cs', null, 0).length === 1, J(oz.R.from));
+    L.use(Ta.s); S = L.load(); L.remove(S, Zi.id); L.save(S); const oq = await open(Ta, lZ.z, zna);
+    check('nor when the friend is hidden (the question\'s count)', oq.R.from.hidden && oq.R.from.n === 1, J(oq.R.from));
     // the bound: a time faster than the track allows is dropped
     const E = await player('Hitri', { 'spa2@cs': [9000, 0, null], 'suzuka@cs': [150000, 0, null] }), Fp = await player('Tina', {});
     L.use(E.s); const lE = await L.link(E.pk, []);
