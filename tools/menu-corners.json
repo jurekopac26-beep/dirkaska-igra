@@ -1014,5 +1014,52 @@
    -201.9,
    46.9
   ]
+ },
+ "pikesg": {
+  "s": 2936,
+  "o": "Serpentine »W«",
+  "cam": [
+   -204,
+   213.6,
+   -1851.1,
+   -252.3,
+   189,
+   -1838.2,
+   55
+  ]
+ },
+ "ouninpohja": {
+  "s": 8905,
+  "o": "Lasnica pred ciljem",
+  "pick": 3
+ },
+ "sogeri": {
+  "s": 730,
+  "o": "Lasnica v klancu"
+ },
+ "tapini": {
+  "s": 440,
+  "o": "Ovinek nad sotesko",
+  "search": {
+   "downMax": 55,
+   "fovMax": 68,
+   "dists": [
+    18,
+    25,
+    35,
+    50,
+    70,
+    95
+   ],
+   "heights": [
+    3,
+    6,
+    10,
+    16,
+    25,
+    40,
+    60
+   ]
+  }
  }
 }
