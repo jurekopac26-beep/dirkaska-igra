@@ -222,6 +222,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     for (let k = 0; k < 240 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break; const w = T.rock[P.q.d > 0 ? 1 : 0][P.q.i]; if (w > 0 && !(P.q.k >= 0)) past = Math.max(past, Math.abs(P.q.d) - w); }
     Math.random = orig; return { m, sd, v, past }; }));
   check('driven the other way past the end of a house or a cut: not into it', back.every(x => x.past < 1.2), back.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}`).join(', '));
+  // off the road at speed, along where the line closes in on the car: its middle never gets past the line it was in front of, and the line never moves it by a jump (K1816)
+  const at = (q) => { const A = T.rock[q.d > 0 ? 1 : 0], f = q.s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))); return !(q.k >= 0) && A[i] > 0 && A[i + 1] > 0 ? A[i] + (A[i + 1] - A[i]) * (f - i) : 0; };
+  const fast = [[180, 1, 0.2, 30, 1], [450, -1, 0.35, 30, 0], [4440, 1, 0.35, 18, 0], [2925, 1, 0.35, 30, 0], [2925, 1, 0.35, 18, 0]].map(([m, sd, a, v, rev]) => {
+    const { r, P } = race(T.startS + m, sd * 3, rev ? Math.PI - sd * a : sd * a, v); let front = false, past = 0, jump = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { const x = P.x, z = P.z; Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      jump = Math.max(jump, Math.hypot(P.x - x, P.z - z) - Math.hypot(P.vx, P.vz) * DT); const w = at(P.q), e = Math.abs(P.q.d) - w; if (!w) front = false; else if (e <= 0) front = true; else if (front) past = Math.max(past, e); }
+    Math.random = orig; return { m, sd, v, past, jump }; });
+  check('fast past the start of a house or a cut, either way: not through the line, moved by under a metre a step', fast.every(x => x.past < 1 && x.jump < 1), fast.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}, ${x.jump.toFixed(2)}`).join('; '));
   // (without def.pillars the same run goes through: how deep, metres)
   const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
     .map(([what, m, sd, turn]) => ({ what, on: go(m, sd, turn), off: go(m, sd, turn, bare) }));
