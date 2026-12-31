@@ -447,16 +447,16 @@ const Core = (function () {
           if (B[i] > t) B[i] = lerp(B[i], t, f); if (d >= a && d <= b) D[sd > 0 ? 1 : 0][i] = 1;
         }
       }
-      // no barriers at all (def.unfenced = [reach, time], open roads: Killar, the user's decision of 9. 11. 2026): bl / br stay where the
+      // no barriers at all (def.unfenced = [reach, time]: Killar, the user's decision of 9. 11. 2026; a lap too, Hakone, its bridges with parapets): bl / br stay where the
       // barriers would stand (the verge's edge: the builder's shoulder and scenery, the room the AI, the parking and the marshals keep the
       // cars in), but wallCollide holds no car there. fallAt: per side ([0] left, [1] right) 1 where a car whose middle passes that line goes over
       // the edge (Race._fall): the drops, and the bridges' sides (no parapets: off the deck into the stream below); elsewhere a car more than reach
       // metres from the road's edge (def.halfWidth) for time seconds is put back on the road (Race._offRoad). unf: [reach, time]
       this.unf = null; this.fallAt = null;
-      if (def.unfenced && open) {
+      if (def.unfenced) {
         this.unf = def.unfenced;
         const F = this.fallAt = this.dropAt ? [this.dropAt[0].slice(), this.dropAt[1].slice()] : [new Uint8Array(N), new Uint8Array(N)];
-        for (const [a, b] of def.bridges || []) for (let d = a; d <= b; d += ds / 2) { const i = Math.floor((this.startS + d) / ds); if (i >= 0 && i < N) F[0][i] = F[1][i] = 1; }
+        for (const [a, b] of open && def.bridges || []) for (let d = a; d <= b; d += ds / 2) { const i = Math.floor((this.startS + d) / ds); if (i >= 0 && i < N) F[0][i] = F[1][i] = 1; }
       }
       // a wooden fence along one side of an unfenced road (def.fence = { side, from, to, gaps, P, vBreak, slow, dmg }: Killar's left, the user's decision
       // of 9. 11. 2026 between ~18.10 and ~18.20): panels P m long from 'from' to 'to' (metres after the start line), none whose middle is in a gap. A standing
@@ -10350,7 +10350,8 @@ const Core = (function () {
     // (def.halfWidth; Killar: 10 m, the user's decision of 9. 11. 2026 between ~18.10 and ~18.20: the verge, the ditch, the slope and the trees
     // first; a steep cut's rock or a house's wall stops it before that, Track.rock) for time seconds is put back on the road where it is (rescue: on the line, its nose along the road, no damage); closer, stuck,
     // the player's own button puts it back (↺). A fence (Track.fence) holds it on its side (wallCollide) until it breaks. c.offT: how long
-    // it has been out there; c.offN: how many times it was put back (game.js: the player's message)
+    // it has been out there; c.offN: how many times it was put back (game.js: the player's message). Up a hill beside the road (Track.hill)
+    // its soft limit holds the car, it comes back by itself: never put back from there
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
@@ -10361,7 +10362,7 @@ const Core = (function () {
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
       if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
-      if (Math.abs(q.d) - T.w > T.unf[0]) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
+      if (Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
     }
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
