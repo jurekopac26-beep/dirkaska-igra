@@ -3891,7 +3891,7 @@ const Render = (function () {
           f.y += (gH(f.x, f.z) + f.alt - f.y) * Math.min(1, dt * 0.8);   // (over the hills: they keep their height above the ground)
           f.dur += dt;
           if (Math.hypot(f.x - cx, f.z - cz) > 180) { f.on = false; f.wait = 3 + Math.random() * 9; continue; }
-          const ch = Math.cos(f.h), sh = Math.sin(f.h), sc = this.gull ? 2.1 : 1.8, span = (this.gull ? 0.75 : 0.62) * sc;   // (a little larger than life: they are seen from far above)
+          const ch = Math.cos(f.h), sh = Math.sin(f.h), sc = this.old ? (this.gull ? 2.1 : 1.8) : this.gull ? 1.15 : 1, span = (this.gull ? 0.75 : 0.62) * sc;   // (about life size, the user 31. 12. 2026: »ptici naj bodo manjsi«; the frozen tracks as they were)
           for (const m of f.m) {
             if (b >= this.n) break;
             if (K && K.form === 'soar') {   // circling: flat wings, now and then a second of quick shallow beats
@@ -6723,8 +6723,8 @@ const Render = (function () {
           rubWall(v, c, f, (T.px[j] + T.nx[j] * oj) * (1 - t) + (T.px[k] + T.nx[k] * ok) * t, (T.pz[j] + T.nz[j] * oj) * (1 - t) + (T.pz[k] + T.nz[k] * ok) * t, T.hy ? T.hy[j] * (1 - t) + T.hy[k] * t : gy, mt, live);
         }
         if ((nw && ov ? hitMat(c) : mt) > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark, nor does a tree; the numbers drawn all the same)
-        if (th) { f.sc += (c.fxWall > 0 && c.fxWall <= 2.5 ? 2 : 0) + clamp(spd / 18, 0.3, 1.6) * 30 * dt; const n = Math.floor(f.sc); f.sc -= n; if (n) { knockWay(c, false, px, pz); thinSparks(c, px, pz, Math.min(6, n)); } }
-        else f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
+        if (th) { f.sc += (c.fxWall > 0 && c.fxWall <= 2.5 ? 1 : 0) + clamp(spd / 18, 0.3, 1.6) * 12 * dt; const n = Math.floor(f.sc); f.sc -= n; if (n) { knockWay(c, false, px, pz); thinSparks(c, px, pz, Math.min(6, n)); } }
+        else f.sc += (c.fxWall > 0 ? 3 : 0) + clamp(spd / 18, 0.3, 1.6) * 44 * dt;
         while (f.sc >= 1) { f.sc -= 1; sparkP.emit(px, gy + 0.35 + R() * 0.3, pz, c.vx * 0.55 + (R() - 0.5) * 3 - nx * side * R() * 2, 1 + R() * 3, c.vz * 0.55 + (R() - 0.5) * 3 - nz * side * R() * 2, 0.2 + R() * 0.3, 0.85, 0.2, 1, 0.72 + R() * 0.2, 0.3, 1, 11, 1.2, gy); }
         glows.add(px, gy + 0.5, pz, th ? 0.6 : 1.4, 1, 0.7, 0.3, th ? 0.1 + 0.3 * night : 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
       } else { f.sc = 0; if (f.rw) f.rw[3] = false; }
@@ -8800,7 +8800,7 @@ const Render = (function () {
       m.visible = false; if (v.under[name]) v.under[name].visible = true; v.detDirty = true;
       const ch = Math.cos(h), sh = Math.sin(h), px = m.position.x, pz = m.position.z, wx = x + px * ch - pz * sh, wz = z + px * sh + pz * ch;
       for (let n = 0; n < 10; n++) particles.emit(wx, y + m.position.y, wz, c.vx * 0.6 + (Math.random() - 0.5) * 5, 1 + Math.random() * 3, c.vz * 0.6 + (Math.random() - 0.5) * 5, 0.9 + Math.random() * 0.5, 0.22, 0.16, 0.2, 0.2, 0.22, 0.9, 9, 0.7, y);
-      if (tearThin(c)) tearSparks(c, wx, y + m.position.y, wz, y, 4); else for (let n = 0; n < 6; n++) sparkP.emit(wx, y + m.position.y, wz, (Math.random() - 0.5) * 7, 1 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.25 + Math.random() * 0.25, 2.2, 3.2, 1, 0.8, 0.4, 0.9, 0, 0, y);
+      if (tearThin(c)) tearSparks(c, wx, y + m.position.y, wz, y, 2); else for (let n = 0; n < 6; n++) sparkP.emit(wx, y + m.position.y, wz, (Math.random() - 0.5) * 7, 1 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.25 + Math.random() * 0.25, 2.2, 3.2, 1, 0.8, 0.4, 0.9, 0, 0, y);
     }
   }
 
@@ -8878,9 +8878,9 @@ const Render = (function () {
     }
   }
   function kitBits(c, wx, wy, wz, y, n) {
-    const k = Math.max(1, Math.abs(n || 1)), nb = Math.max(4, Math.round(14 / Math.sqrt(k))), ns = Math.max(2, Math.round(10 / k)), pc = colArr(c.color);
+    const k = Math.max(1, Math.abs(n || 1)), nb = Math.max(4, Math.round(14 / Math.sqrt(k))), ns = Math.max(1, Math.round(4 / k)), pc = colArr(c.color);
     for (let i = 0; i < nb; i++) { const q = i < nb * 0.65 ? [0.2, 0.2, 0.22] : pc; particles.emit(wx, wy, wz, c.vx * 0.6 + (rRnd() - 0.5) * 5, 1 + rRnd() * 3, c.vz * 0.6 + (rRnd() - 0.5) * 5, 0.9 + rRnd() * 0.5, 0.22, 0.16, q[0], q[1], q[2], 0.9, 9, 0.7, y); }
-    if (tearThin(c)) { tearSparks(c, wx, wy, wz, y, Math.max(1, Math.round(5 / k))); return; }
+    if (tearThin(c)) { tearSparks(c, wx, wy, wz, y, Math.max(1, Math.round(2 / k))); return; }
     for (let i = 0; i < ns; i++) { const a = rRnd() * Math.PI * 2, sp = 3 + rRnd() * 6; sparkP.emit(wx, wy, wz, c.vx * 0.5 + Math.cos(a) * sp, 1.5 + rRnd() * 3.5, c.vz * 0.5 + Math.sin(a) * sp, 0.25 + rRnd() * 0.3, 0.7, 0.18, 1, 0.8 + rRnd() * 0.15, 0.32, 1, 11, 1.2, y); }
     if (!(n < 0) && !XC.dust) sparkP.emit(wx, wy, wz, c.vx * 0.5, 0.4, c.vz * 0.5, 0.14, 2.6, 3.4, 1, 0.82, 0.45, 0.85, 0, 0, y);   // (a bright flash: not in Razbijanje · nov način, the user's)
   }
@@ -11059,7 +11059,7 @@ const Render = (function () {
     m.position.set(wx - sh * sd * out - c.vx * 0.02, y - lo + 0.005, wz + ch * sd * out - c.vz * 0.02); m.rotation.y = rRnd() * Math.PI * 2;
     if (!v.kit && !c.isPlayer) m.userData.xMc = inner;   // (a rival's of the old model: into one mesh with the others in a pile-up, xMBuild)
     if (m.userData.xMc && xLtOn) { m.userData.xMB = inner; xGround.push(m); xGroundCap(); xMBuild(); } else { scene.add(m); xGround.push(m); xGroundCap(); }
-    if (tearThin(c)) tearSparks(c, wx, y + cen[1], wz, y, 3); else for (let k = 0; k < 6; k++) sparkP.emit(wx, y + cen[1], wz, (rRnd() - 0.5) * 5, 1 + rRnd() * 2, (rRnd() - 0.5) * 5, 0.25 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, y);
+    if (tearThin(c)) tearSparks(c, wx, y + cen[1], wz, y, 1); else for (let k = 0; k < 3; k++) sparkP.emit(wx, y + cen[1], wz, (rRnd() - 0.5) * 5, 1 + rRnd() * 2, (rRnd() - 0.5) * 5, 0.25 + rRnd() * 0.2, 0.6, 0.14, 1, 0.82, 0.36, 1, 10, 1.2, y);
   }
   // a pile-up (xLtCut): a rival's mirror of the old model (its paint's clone, a draw of its own each) put on the road into one mesh with
   // the others (xMB: their triangles where they lie, each one's colour in its vertices, one clone of the paint for them all: the same look)
@@ -12376,14 +12376,14 @@ const Render = (function () {
       for (let i = 0; i < 4; i++) sparkP.emit(px + tx * d - vx * l * i, y0 - up * l * i, pz + tz * d - vz * l * i, _kn[5] + vx, up, _kn[6] + vz, T, sz * (1 - 0.13 * i), sz * 0.6, 1, g - 0.1 * i, 0.45 - 0.1 * i, 1 - 0.15 * i, 10, 2, gy);
     }
   }
-  function wallSparks(c) { if (c.wallX == null) return; knockWay(c, false, c.wallX, c.wallZ); thinSparks(c, c.wallX, c.wallZ, Math.min(10, c.fxWall * 0.3 + _kn[4] * 0.3)); }
+  function wallSparks(c) { if (c.wallX == null) return; knockWay(c, false, c.wallX, c.wallZ); thinSparks(c, c.wallX, c.wallZ, Math.min(4, c.fxWall * 0.12 + _kn[4] * 0.12)); }
   // two cars touching (o the other): at a new knock a sheaf of sparks, true; new: clearly harder than the last moments' (v.kw), as the soft
   // contact and a rub last many frames. While they rub a thin trickle. More the faster they slide along each other: a square knock hardly sparks
   function carSparks(v, c, o, dt) {
     const w = c.fxQ ? 0 : c.fxCar, w0 = (v.kw || 0) * Math.exp(-6 * dt), hit = w > 3 && w > w0 + 2; v.kw = Math.max(w, w0);
     if (!(w > 2.5) || c.contactX == null) return false;   // (someone run over: 2, no contact point of it; a cyclist: 2.5)
-    knockWay(c, true, c.contactX, c.contactZ, o); let n = Math.min(10, w * 0.45 + _kn[4] * 0.6);
-    if (!hit) { v.kr = (v.kr || 0) + dt * Math.min(40, w * 8); n = Math.floor(v.kr); v.kr -= n; }
+    knockWay(c, true, c.contactX, c.contactZ, o); let n = Math.min(4, w * 0.18 + _kn[4] * 0.24);
+    if (!hit) { v.kr = (v.kr || 0) + dt * Math.min(16, w * 3.2); n = Math.floor(v.kr); v.kr -= n; }
     thinSparks(c, c.contactX, c.contactZ, n); return hit;
   }
   // two cars' knock, this one's half: low dust out of the gap, chips of its paint and a few glints of glass, both ways along the face the two
@@ -12420,11 +12420,13 @@ const Render = (function () {
   }
   function sparks(x, z, imp, y, flash = true) {   // (flash: the bright flash at the contact; off for a light knock between cars)
     if (x == null) return;
-    const n = Math.min(40, 12 + imp * 3), y0 = y || 0;
+    const n = Math.min(40, 12 + imp * 3), y0 = y || 0, m0 = sparkP.mute;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9;
+      sparkP.mute = m0 || k % 5 > 1;   // (two in five drawn: the user 31. 12. 2026, »ko se zaletavas naj bo manj isker«, the same share in thinSparks' numbers, the rail's stream and the torn parts; the random numbers all drawn)
       sparkP.emit(x, 0.45 + Math.random() * 0.4 + y0, z, Math.cos(a) * sp, 2 + Math.random() * 4.5, Math.sin(a) * sp, 0.28 + Math.random() * 0.34, 0.75, 0.18, 1, 0.8 + Math.random() * 0.15, 0.32, 1, 11, 1.2, y0);
     }
+    sparkP.mute = m0;
     // a short bright flash at the contact point
     if (flash) sparkP.emit(x, 0.6 + y0, z, 0, 0.5, 0, 0.16, 3.6, 4.6, 1, 0.82, 0.45, 0.9, 0, 0, y0);
   }

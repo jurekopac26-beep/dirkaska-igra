@@ -3,8 +3,8 @@
 // switch beside the title (English, also at 360 × 640 and 640 × 360). Volan
 // chosen (the setting). Poskusna vožnja: alone on Štajerska (Avstrija) in the player's car, the racing line on, POSKUSNA VOŽNJA · še
 // N s at the top, after 45 s how it went (km, top speed, Volan). Drugo upravljanje: the choice again. Prva dirka: Štajerska, 6 cars,
-// 2 laps, Lahka, the player 4th on the grid, the line on, the first start noted; at the line the results show what comes next (Šola
-// vožnje, Proge, Kariera) and not the offer to save the profile; Šola vožnje opens it. Not again after a reload; Nastavitve → Prvič na
+// 2 laps, Lahka, the player 4th on the grid, the line on, the first start noted; at the line the results show what comes next (Proge,
+// Kariera) and not the offer to save the profile. Not again after a reload; Nastavitve → Prvič na
 // cesti → Pokaži znova shows it, Preskoči goes to the title. Not shown with the settings kept, with the garage's profile, nor on a
 // quick entry's address.
 //   node tests/browser/prvi.test.mjs
@@ -79,10 +79,10 @@ try {
   await driveToResults(pa);   // (on autopilot; stuck against the barrier, put back on the road: lib.mjs)
   await pa.waitForTimeout(300);
   const r2 = await ev(() => ({ next: !document.getElementById('res-prvi').classList.contains('off'), txt: document.getElementById('res-prvi').innerText.replace(/\s+/g, ' '), save: !document.getElementById('res-save').classList.contains('off'), races: window.__game.stats.races }));
-  T.check('the first race\'s results: what comes next (Šola vožnje, Proge, Kariera), no offer to save the profile yet', r2.next && /Prva dirka je za tabo\. Kaj zdaj\?/.test(r2.txt) && /Šola vožnje/.test(r2.txt) && /Proge/.test(r2.txt) && /Kariera/.test(r2.txt) && !r2.save && r2.races === 1, JSON.stringify(r2));
-  await ev(() => window.__game.onAction('prvi-school'));
+  T.check('the first race\'s results: what comes next (Proge, Kariera), no offer to save the profile yet', r2.next && /Prva dirka je za tabo\. Kaj zdaj\?/.test(r2.txt) && /Proge/.test(r2.txt) && /Kariera/.test(r2.txt) && !r2.save && r2.races === 1, JSON.stringify(r2));
+  await ev(() => window.__game.onAction('prvi-tracks'));
   await pa.waitForTimeout(300);
-  T.check('Šola vožnje: its screen, the race left', await ev(() => window.__game.screen === 'school' && !window.__game.race));
+  T.check('Proge: the title, the race left', await ev(() => window.__game.screen === 'title' && !window.__game.race));
 
   // 4. not again on its own; Nastavitve → Pokaži znova; Preskoči
   await pa.reload(); await pa.waitForFunction(() => window.__game, null, { timeout: 180000 }); await pa.waitForTimeout(800);
@@ -97,13 +97,14 @@ try {
   await A.ctx.close();
 
   // 5. not shown: the settings kept, the garage's profile, a quick entry
-  const B = await openGame(browser, srv.base + '/index.html', {}, { width: 390, height: 844 });
-  const C = await openGame(browser, srv.base + '/index.html', null, { width: 390, height: 844 }, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } });
-  const D = await openGame(browser, srv.base + '/index.html?proga=montreal', null, { width: 390, height: 844 });
-  await Promise.all([B.page, C.page, D.page].map(p => p.waitForTimeout(800)));
-  const n = await Promise.all([B.page, C.page, D.page].map(p => p.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))));
-  T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));
-  T.check('no page errors (B, C, D)', [B, C, D].every(x => !x.errors.length), [B, C, D].map(x => x.errors.slice(0, 2).join(' | ')).join(' || '));
+  // (one page at a time: two others drawn on beside it held the third one's load up over three minutes on a busy machine)
+  const n = [], errsN = [];
+  for (const [url, set, o] of [['/index.html', {}, {}], ['/index.html', null, { init: () => { localStorage.setItem('apex-garage', '{"v":1}'); } }], ['/index.html?proga=montreal', null, {}]]) {
+    const X = await openGame(browser, srv.base + url, set, { width: 390, height: 844 }, o); await X.page.waitForTimeout(800);
+    n.push(await X.page.evaluate(() => ({ screen: window.__game.screen, can: window.__game.prvi.can }))); errsN.push(X.errors); await X.ctx.close();
+  }
+  T.check('not shown with the settings kept, with the garage\'s profile, on a quick entry (?proga=)', n.length === 3 && n.every(x => x.screen !== 'prvi' && !x.can), JSON.stringify(n));
+  T.check('no page errors (those three)', errsN.every(x => !x.length), errsN.map(x => x.slice(0, 2).join(' | ')).join(' || '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
 } finally {

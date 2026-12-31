@@ -105,10 +105,13 @@ try {
     r.v === 1 && canon(r.disk) === canon(r.pot) && !!r.champ && r.champ.id === 'r-mali' && r.champ.rounds.length === 1 && r.champ.rounds[0].track === go.prva,
     JSON.stringify({ v: r.v, disk: r.disk, champ: r.champ && { id: r.champ.id, rounds: r.champ.rounds.map(x => x.track) } }));
 
-  // 6. another cup while that one runs
-  const r6 = await start('s1-cesta', 'levs');
-  T.check('another cup (Pokal cest · Začetnik) while the class cup runs: refused with its toast, the championship kept',
-    r6.ok === false && /^Najprej končaj ali opusti prvenstvo/.test(r6.toast) && !!r6.champ && JSON.parse(r6.champ).id === 'r-mali' && JSON.parse(r6.champ).rounds.length === 1, JSON.stringify(r6));
+  // 6. another cup while that one runs: it starts at once, the first one set aside and taken up again as it was (31. 12. 2026)
+  const r6 = await start('s1-cesta', 'levs'), as = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ-caka') || 'null'));
+  T.check('another cup (Pokal cest · Začetnik) while the class cup runs: it starts at once; the class cup waits with its round',
+    r6.ok === true && !!r6.champ && JSON.parse(r6.champ).id === 's1-cesta' && JSON.parse(r6.champ).rounds.length === 0 && !!as && canon(as['r-mali']) === canon(r.champ), JSON.stringify({ r6, as }));
+  const r7 = await start('r-mali', 'levs'), a7 = await page.evaluate(() => localStorage.getItem('tdgp-champ-caka'));
+  T.check('… and the class cup chosen again goes on with its round driven, nothing left waiting',
+    r7.ok === true && !!r7.champ && canon(JSON.parse(r7.champ)) === canon(r.champ) && a7 === null, JSON.stringify({ r7, a7 }));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

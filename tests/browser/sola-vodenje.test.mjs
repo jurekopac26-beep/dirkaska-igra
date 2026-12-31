@@ -11,8 +11,7 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
-  await page.evaluate(() => window.__game.onAction('to-school'));
-  await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+  await page.evaluate(() => window.__game.onAction('sola-go'));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights'].includes(g.phase); }, null, { timeout: 90000 });
   const st0 = await page.evaluate(() => { const s = Sola.ctx.state.vodenje; return { naloga: s.naloga, n: s.n, ime: s.ime, cilj: !!s.cilj, navodilo: s.navodilo }; });
   // (the user's wish, 25. 12.: one task alone, the rings to the end of the path, js/sola/do-cilja.js; no instruction, the rings show the way)

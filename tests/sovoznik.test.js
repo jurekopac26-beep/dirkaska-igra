@@ -76,6 +76,9 @@ for (const def of roads) {
   const words = N.every(c => c.toks.every(vocab) && C.codrvSay(c.toks) === c.text && !/undefined/.test(c.text));
   const caps = N.every(c => ['sl', 'en'].every(l => { const x = C.codrvCap(c.toks, l); if (x.length > C.CD_MAX) long[l]++; return x && x.length <= C.CD_MAX2 && x.split(' › ').length === notesOf(c.toks) && !/undefined/.test(x); }));
   long.of += N.length;
+  const S1 = C.cdSimple(N), bend = (c) => c.toks.some(w => /^[LR]$/.test(w));   // (what the game says: slight or sharp and the side, nothing else)
+  check(`${def.id}: in the game only slight or sharp and the side, no number, every bend of the notes said`, S1.length === N.filter(bend).length && S1.every(c => /^(slight|sharp) (left|right)( (into|and) (slight|sharp) (left|right))*$/.test(c.text) &&
+    ['sl', 'en'].every(l => { const x = C.codrvCap(c.toks, l); return x && x.length <= C.CD_MAX2 && !/\d|undefined/.test(x); })), `${S1.length} of ${N.length}, e.g. ${S1.length ? C.codrvCap(S1[0].toks, 'sl') : '-'}`);
   const slow = T.hudSigns().filter(g => g.kind === 'corner' && g.r < 26 && g.s0 >= T.startS + 30 && g.s0 < T.finishS);   // (a one or a two; the first 30 m: the start)
   const miss = slow.filter(g => !N.some(c => c.s - 5 <= g.s1 && c.e + 5 >= g.s0 && slowOk(c.toks)));
   const dens = N.length / km;

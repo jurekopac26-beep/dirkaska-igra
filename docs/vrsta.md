@@ -15,6 +15,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Pokali in kariera na izbranih progah (811) | jure.kopac26 | `kariera/pokali-brez-zamrznjenih-2912` | #2435 | V pregledu (29. 12.). |
 | Dirka brez uvoda | jure.kopac26 | `meni/brez-uvoda-2912` | brez PR | V pregledu (29. 12.). |
 | Promet kot v resnici (kolone) in tramvaj v Zürichu | jure.kopac26 | `promet/kolone-2912`, `proge/zurich-tramvaj-2912` | brez PR | V delu (29. 12.). |
+| Career takoj odpre zemljevid, prvič okno za novo kariero; brez podmenija, prvenstev, stare šole in dosežkov (uporabnik 30. 12.) | jure.kopac26 | `kariera/takoj-zemljevid-3012` | brez PR | Končano (30. 12.), nad #2454; PR odpre koordinacija. |
 | Zamrznitev proge Harju, Finska (`test: true`; uporabnik 22. 12., namesto dodelave #1606) | biketraveler | `zamrznitev/harju-2` | #2050 | Osnutek (24. 12.). Misija 10 je z #2295 na progi Tatev, na `main`. |
 | Biķernieki, Latvija: tribune, stavbe, daljnovod in višina gozda po OSM (B273), nad #1832 | biketraveler | `dodelava/bikernieki-odgovori` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
 | Biķernieki, Latvija: druga faza realizma, odprta streha po OSM (B390) in popravki po pregledu (B431), nad `zbirna/bikernieki-2312` | biketraveler | `dodelava/bikernieki-faza-2` | brez PR | končano 23. 12.; golden čaka osvežitev po združitvi |
@@ -76,7 +77,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: dodelave po odgovorih (strešno okno, TITAN, MRAVLJA, PREDSEDNIK, vetrovnik; K154, B664, B666, B667) | biketraveler | `garaza/*-2412` | brez PR | V delu (24. 12.). |
 | Cene avtov in nadgradenj (B665) | biketraveler | `popravek/cene-nadgradenj-b-2412` | brez PR | V delu (24. 12.). |
 | Trebević na nastavitvi VISOKA: manj oglišč (K174) | biketraveler | `grafika/trebevic-visoka-2412` | brez PR | Pripravljeno, v pregledu (24. 12.). |
-| AI: stopnja super težka (K175, #605) | biketraveler | `ai/super-tezka-2-2412`, `osvezi/super-tezka-2-2412` | brez PR | Pregled DA; svežo vejo z `main` pregleduje partyslo (24. 12.). |
+| AI: stopnja super težka, svoja linija tekmecev (nadomesti #605, K175) | jure.kopac26 | `ai/super-tezka-3-3012` | #2469 (osnutek) | Popravljeno po pregledu (30. 12.), ponovni pregled DA (K1315); stara veja `osvezi/super-tezka-2-2412` je vključena, #605 se lahko zapre. |
 | Zamenljivi deli na vozilih (K105–K116) in popravki po pregledih | biketraveler | `garaza/deli-*-2412`, `test/deli-telefon*-2412` | brez PR | V delu (24. 12.); `test/deli-telefon-c-2412` ima DA, nenarisani deli (`garaza/deli-ostanek-2412`) v pregledu. |
 | Pokanje šip po skupinah vozil (K103, K131–K138) | biketraveler | `sipe/*-2412`, `zbirna/sipe-c-2512` | brez PR | Pregled DA (B876); čaka `vsi-deli-c` na `main`, nato spoj z `main` in nov sha; do takrat se ne združuje (25. 12.). |
 | Garaža: pogled od spodaj, izbran predlog A (K147, K161) | biketraveler | `garaza/pogled-spodaj-2412` | brez PR | V delu (24. 12.). |

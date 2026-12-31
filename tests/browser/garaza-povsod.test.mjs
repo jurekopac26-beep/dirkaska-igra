@@ -6,12 +6,13 @@
 //     and the dirt of tdgp-skoda drawn, its damage and driving a new car's); the car changed: the other car's own paint
 //  3. the career on, with another paint and part of its own on that car: the test profile's look, the career's part's effect; the race's save
 //     takes nothing of the profile's into the career
-//  4. the garage's real profile again (Kariera): the career's own paint and part
+//  4. the garage's real profile again (Kariera): the career's own paint and part in its race; Single race with its own cars (the user,
+//     30. 12. 2026: apart from the career's), not the career's
 //  5. the career on, a car the career has not bought but Veteran has, picked in the garage (the user, 25. 12. 2026: whichever car is picked,
 //     the menu and the race keep the old one): in the menu, the race, the race started again, the page opened again; the career's save its
-//     own; no championship with it; the car screen's words as its button's (in your garage, Naprej: no price of a car driven as it is)
+//     own; no championship with it; the car screen's words as its button's (Naprej: no price, every car is free in Single race)
 //  6. then the garage on Kariera: a car of the career's again; a car not bought there, picked or left as the game's: no race with it
-//  7. a car the test profile has only rented (Polna igra), the career on and off: the car screen says so, one race with it, given back in
+//  7. a car the test profile has only rented (Polna igra), the career on and off: one race with it, given back in
 //     that profile at the results (the career on: not raced again); the career's own rent stays the career's
 //  8. TRUCK DEPOT: its race started again from the results in the truck lent again; back in the menu the player's car and the garage's rent
 //     paid before it
@@ -37,11 +38,12 @@ try {
   const race = async () => {
     await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
     await page.waitForFunction(() => window.__game.race && window.__game.race.player && window.__game.phase !== 'none', null, { timeout: 120000 });
-    return page.evaluate(async () => { const P = window.__game.race.player, d0 = P.dirt0, dmg = P.dmg + P.dz.reduce((a, b) => a + b, 0);
+    return stanje();
+  };
+  const stanje = () => page.evaluate(async () => { const P = window.__game.race.player, d0 = P.dirt0, dmg = P.dmg + P.dz.reduce((a, b) => a + b, 0);
       for (let k = 0, s; k < 100 && !((s = Render.stanjeOf(P)) && (s.k > 0 || s.udarci.length)) && d0; k++) await new Promise(r => setTimeout(r, 100));
       const s = Render.stanjeOf(P);
       return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, mass: P.m.mass, base: Core.MODELS.find(m => m.id === P.m.id).mass, dirt0: d0 || 0, dmg, ud: s ? s.udarci.map(e => [e.lz, !!e.old]) : [] }; });
-  };
   // (what a visit saved is changed on a bare picture of the same address: the game leaving writes its own once more)
   const open = async (f) => { await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate(f); await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game, null, { timeout: 180000 }); };
   const is = (k, id, c, part) => !!k && k.startsWith(id + '|' + c + '|') && (part == null || k.includes(part));
@@ -82,14 +84,20 @@ try {
 
   // 4. the real profile again: the career's own look, the same effects as drawn in the test profile
   await open(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'ris' })));
-  const m5 = await yard('ris'), r5 = await race();
-  T.check('4. the garage on Kariera: the career\'s own paint, number and parts', is(m5, 'ris', RED + '|7', '"krilo":2') && r5.color === RED && r5.num === 7 && r5.deli && r5.deli.krilo === 2, S({ m5, r5 }));
-  T.check('4. the effects are the career\'s parts\' in both (the same mass)', r5.mass === r4.mass && r5.mass !== r5.base, S({ prej: r4.mass, zdaj: r5.mass, base: r5.base }));
+  const m5 = await yard('ris'), r0 = await race();
+  T.check('4. Single race: its own car, not the career\'s', !!m5 && m5.startsWith('ris|') && !is(m5, 'ris', RED + '|7') && r0.id === 'ris' && r0.num !== 7 && !(r0.deli && r0.deli.krilo), S({ m5, r0 }));
+  await open(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); k.pot = { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
+  await page.evaluate(() => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-asia', 1, ['ris']); });
+  await page.waitForFunction(() => { const r = window.__game.race; return r && r.champ && r.player && window.__game.phase !== 'none'; }, null, { timeout: 180000 });
+  const r5 = await stanje();
+  T.check('4. the career\'s race: its own paint, number and parts', r5.id === 'ris' && r5.color === RED && r5.num === 7 && r5.deli && r5.deli.krilo === 2, S(r5));
+  T.check('4. the effects are the career\'s parts\' in its race alone (the mass)', r5.mass !== r5.base && r0.mass === r0.base && r4.mass === r4.base, S({ r4: r4.mass, r0: r0.mass, r5: r5.mass, base: r5.base }));
+  await open(() => { localStorage.removeItem('tdgp-champ'); });
   // 5. a car only the test profile has, the career on
   const doma = () => page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); return JSON.stringify({ cars: c.cars, upg: c.upg, money: c.money, cond: c.garage && c.garage.cars, rent: c.rent }); });
-  // (the career c1 is c0: its cars, upgrades, coins and rent the same; the garage opened on Kariera fills in its records of the career's own
-  // cars, so of these the look the career had, and none of a car the career does not have)
-  const ista = (c0, c1) => { const a = JSON.parse(c0), b = JSON.parse(c1), k = (o) => S([o.cars, o.upg, o.money, o.rent]), v = (o) => S([o.color, o.stripe, o.num, o.deli]);
+  // (the career c1 is c0: its cars, upgrade levels, coins and rent the same (a level 0 written out is none); the garage opened on Kariera fills
+  // in its records of the career's own cars, so of these the look the career had, and none of a car the career does not have)
+  const ista = (c0, c1) => { const a = JSON.parse(c0), b = JSON.parse(c1), u = (o) => Object.entries(o.upg || {}).map(([id, L]) => [id, Object.entries(L).filter(e => e[1])]).filter(e => e[1].length).sort(), k = (o) => S([o.cars, u(o), o.money, o.rent]), v = (o) => S([o.color, o.stripe, o.num, o.deli]);
     return k(a) === k(b) && Object.keys(b.cond).every(id => a.cars.includes(id)) && Object.keys(a.cond).every(id => b.cond[id] && v(a.cond[id]) === v(b.cond[id])); };
   // (the garage from the menu's track step: the profile, the car picked, Izberi, back)
   const garaza = async (mode, id, barva) => {
@@ -117,20 +125,20 @@ try {
   await open(() => 0); const m7 = await yard('kaze'), r8 = await race();
   T.check('5. the page opened again: the same in the menu and in the race', is(m7, 'kaze', BLUE + '|42', '"vzmeti":16') && videz(r8), S({ m7, r8 }));
   T.check('5. the career as it was: its cars, upgrades, coins, the garage\'s cars', ista(c0, await doma()), S({ c0, c1: await doma() }));
-  const pr = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('champ-go'); return { ista: g.race === r, champ: localStorage.getItem('tdgp-champ') }; });
-  T.check('5. no championship with it', pr.ista && (!pr.champ || pr.champ === 'null'), S(pr));
+  const pr = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('champ-go'); return { nova: !!g.race && g.race !== r, champ: localStorage.getItem('tdgp-champ') }; });
+  T.check('5. no championship with it', !pr.nova && (!pr.champ || pr.champ === 'null'), S(pr));
 
   const zaslon = () => page.evaluate(() => { window.__game.onAction('to-car'); const p = document.getElementById('car-price'), n = document.getElementById('car-next'); return { cena: p.textContent, own: p.classList.contains('own'), gumb: n.textContent, act: n.dataset.act }; });
   await open(() => 0); const z5 = await zaslon();
-  T.check('5. the car screen: in your garage, Naprej (no price)', /^V tvoji garaži/.test(z5.cena) && z5.own && z5.act === 'to-track' && z5.gumb === 'Naprej', S(z5));
+  T.check('5. the car screen: Naprej, no price', z5.cena === '' && z5.act === 'to-track' && z5.gumb === 'Naprej', S(z5));
 
   // 6. the garage on Kariera
   await open(() => 0); await yard('kaze');
-  const g6 = await garaza('game', 'muscle'), m8 = await dvor('levs'), p6 = await page.evaluate(() => Core.MODELS[window.__game.S.car].id);
-  T.check('6. the garage on Kariera: a car not bought there does not come, a car of the career\'s does', g6.mode === 'game' && !g6.own && g6.act !== 'go' && p6 === 'levs' && m8.startsWith('levs|'), S({ g6, p6, m8 }));
+  const g6 = await garaza('game', 'muscle'), m8 = await dvor('muscle'), p6 = await page.evaluate(() => Core.MODELS[window.__game.S.car].id);
+  T.check('6. the garage on Kariera: opened from Single race, a car not bought is free there and comes', g6.mode === 'game' && g6.own && g6.act === 'go' && p6 === 'muscle' && m8.startsWith('muscle|'), S({ g6, p6, m8 }));
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'kaze'; delete s.car; localStorage.setItem('tdgp-settings', JSON.stringify(s)); });
-  const p7 = await poskus(); await page.waitForTimeout(1500);
-  T.check('6. ... and no race with a car not bought', p7.car === 'kaze' && p7.ista && await page.evaluate(() => !window.__game.race || window.__game.race.player.m.id !== 'kaze'), S(p7));
+  const p7 = await poskus(), v = await page.waitForFunction(() => { const r = window.__game.race; return r && r.player && r.player.m.id === 'kaze'; }, null, { timeout: 90000 }).then(() => true, () => false);
+  T.check('6. ... and Single race with a car not bought', p7.car === 'kaze' && v, S([p7, v]));
   T.check('6. the career as it was', ista(c0, await doma()), await doma());
 
   // 7. a car rented in Polna igra: for one race
@@ -142,12 +150,12 @@ try {
     localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'full', money: 9000, car: 'kaze', rent: 'kaze', cars: { levs: { own: true, color: 0 }, kaze: { own: false, color: 2 } } })); }, [on, rent]); await open(() => 0); };
   const vrnjen = (r) => r.avto === 'kaze' && r.najem === null && r.avti === 2 && r.barva === 2 && r.denar === 9000;
   await najem(true); const z7 = await zaslon(), r9 = await race(), v7 = await rez();
-  T.check('7. rented in the test profile, the career on: the car screen says so', /^Najet za eno dirko/.test(z7.cena) && z7.own && z7.act === 'to-track', S(z7));
-  T.check('7. ... raced, given back at the results, the rest of the profile as it was; not raced again', r9.id === 'kaze' && vrnjen(v7) && !v7.nova, S({ r9, v7 }));
+  T.check('7. rented in the test profile, the career on: the car screen lets it go, no price', z7.cena === '' && z7.act === 'to-track', S(z7));
+  T.check('7. ... raced, given back at the results, the rest of the profile as it was; raced again (free in Single race)', r9.id === 'kaze' && vrnjen(v7) && v7.nova, S({ r9, v7 }));
   await najem(false); await race(); const v8 = await rez();
   T.check('7. the career off: given back as well', vrnjen(v8), S(v8));
   await najem(true, 'kaze'); await race(); const v9 = await rez();
-  T.check('7. the career\'s own rent of that car: the career\'s given back, the profile\'s kept', v9.najem === 'kaze' && v9.kariera === null, S(v9));
+  T.check('7. the career\'s own rent of that car: a Single race leaves it, the profile\'s given back', v9.najem === null && !!v9.kariera && v9.kariera.id === 'kaze', S(v9));
 
   // 8. TRUCK DEPOT, with a rent paid in the career's garage before
   await open(() => { const s = JSON.parse(localStorage.getItem('tdgp-settings')); s.carId = 'levs'; delete s.car; localStorage.setItem('tdgp-settings', JSON.stringify(s)); localStorage.removeItem('apex-garage');
