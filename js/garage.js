@@ -1175,12 +1175,13 @@
     { const P = new URLSearchParams(p || {}); prostoIz(P); S = load(); GAME_CAR = null; fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off'); markMode();
     closeMenu(); G.show(spec(S.car)); setLang(); resize(); G.sound(S.sound);
-    run = true; kick();
+    if (G.warmRest) G.warmRest(false); run = true; kick();
     if (!S.guide && !hold) setTimeout(() => guide(0), 400);   // (the guide not seen to its end: from its start, as on the page loaded)
   }
   function embClose(car, naprej) {
     run = false; G.sound(false); closeMenu(); ppDrop(); if (klik()) GarageKlik.back();
     if (G.busy) { G.skip(); for (let i = 0; i < 900 && G.busy; i++) G.frame(1 / 30, true); }
+    if (G.warmRest) G.warmRest(true);   // (hidden: the other cars' bodies wait, the menu and the race have the time)
     save();
     try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { }
   }

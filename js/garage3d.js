@@ -162,13 +162,15 @@ const Garage3D = (function () {
   // beforehand (render.js keeps one a model: the longest part of a car never shown yet), one after another once nothing else waits (rank 4,
   // the last of all; it rests while a tap's car is built and while the finger turns the car), the nearest to the one shown first. The parts
   // bought are drawn into a body of its own, of which render.js keeps 24: those of the nearest eight only. Not counted as work (idle)
-  const OGR = { L: [], done: new Set(), job: null };
+  const OGR = { L: [], done: new Set(), job: null, off: false };
   function warm(specs) { OGR.L = specs.map((spec, i) => ({ M: spec.M, deli: i < 8 ? spec.deli : null })); }
   function* warmG() { let e; while ((e = OGR.L.shift())) { const k = e.M.id + JSON.stringify(e.deli || 0); if (OGR.done.has(k)) continue; OGR.done.add(k); yield* Render.garagePrep(e.M, e.deli); yield; } }
   function warmStep() {   // (each frame drawn)
-    if (OGR.job || !OGR.L.length || busy || WK.jobs.length || held() || !Render.garagePrep || performance.now() - swapT < 1500) return;
+    if (OGR.off || OGR.job || !OGR.L.length || busy || WK.jobs.length || held() || !Render.garagePrep || performance.now() - swapT < 1500) return;
     OGR.job = work(warmG(), 4, () => { OGR.job = null; }); OGR.job.warm = true;
   }
+  // (K1834: the garage hidden in the game's page: the job laid aside where it stands, nothing of it runs in the menu or in a race; shown again: on)
+  function warmRest(off) { OGR.off = off; const j = OGR.job; if (!j || j.done) return; const i = WK.jobs.indexOf(j); if (off && i >= 0) WK.jobs.splice(i, 1); else if (!off && i < 0) WK.jobs.push(j); }
   // (a car for the table comes with its body's heights measured (gridG): the view at rest stands by them, so the swap itself measures nothing; the car a tap waits for: its box only (what the view needs), the heights once it stands there (planAhead))
   function* tableCarG(spec, whole) { const cv = yield* makeCarG(spec); let ok = false; try { yield; if (whole) cv.hgrid = yield* gridG(cv, 3); else yield* gridG(cv, 3, true); ok = true; return cv; } finally { if (!ok) freeCar(cv); } }
   function* aheadG(spec) {
@@ -9981,7 +9983,7 @@ const Garage3D = (function () {
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    ahead, warm, get warmLeft() { return OGR.L.length + (OGR.job ? 1 : 0); }, get aheadState() { return { job: !!AHEAD.job, ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
+    ahead, warm, warmRest, get warmLeft() { return OGR.L.length + (OGR.job ? 1 : 0); }, get aheadState() { return { job: !!AHEAD.job, ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
     partThumb, partThumbG, thumbG, work, texG, get atOnce() { return WK.sync; }, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
