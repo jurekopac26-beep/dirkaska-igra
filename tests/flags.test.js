@@ -88,6 +88,19 @@ for (const tid of ['rbring', RAVNA]) {
   const r1 = mk(), e1 = pass(r1, false), r2 = mk(), e2 = pass(r2, true);
   check('overtaking under a yellow flag and staying ahead: a warning, then +5 s', e1.join() === 'passWarn,pen' && r1.player.fl.pen === 5, e1.join());
   check('... given back in time: no penalty', e2[0] === 'passWarn' && e2.includes('passOk') && !e2.includes('pen') && r2.player.fl.pen === 0, e2.join());
+  // a rival just ahead of the player that the game puts back on the road behind it (stuck in a jam, rescue(c, true)): the player overtook nobody
+  const jam = [4, 8, 12].map(gap => {
+    Math.random = seeded(8); const r = mk(); r.start(); const P = r.player, A = r.cars.find(c => !c.isPlayer);
+    for (let t = 0; t < 40; t += DT) { C.aiControl(P, r, DT); r.step(DT); }
+    r.fl.yel.push({ s: A.q.s + 150, t: 99, car: { fl: { stopT: 99 } } });
+    const i = T.idx(A.q.s - gap), off = T.rl[i]; P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) P.y = P.py = T.hy[i];
+    P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.dist = A.dist - gap; P.vx = A.vx; P.vz = A.vz; P.locked = false;
+    for (let k = 0; k < 6; k++) { C.aiControl(P, r, DT); r.step(DT); }
+    const pe = r.fl.pev; r.rescue(A, true); const behind = A.dist < P.dist;
+    for (let k = 0; k < 120 * 12; k++) { C.aiControl(P, r, DT); r.step(DT); }
+    return { behind, ev: r.fl.pev - pe, pen: P.fl.pen };
+  });
+  check('a rival put back on the road behind the player under a yellow flag: no warning, no penalty', jam.every(j => j.behind && !j.ev && !j.pen), JSON.stringify(jam));
   const res = r1.estimateResults(), me = res.find(e => e.car === r1.player);
   check('the penalty in the results: 5 s on the race time', me.pen === 5, JSON.stringify({ pen: me.pen, time: me.time.toFixed(2) }));
 }

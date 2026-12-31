@@ -9720,12 +9720,12 @@ const Core = (function () {
         if (!f.ah) f.ah = new Map();
         for (let oi = 0; oi < cars.length; oi++) {   // (clearly ahead: 1 m, clearly past it: 3 m; side by side changes nothing)
           const o = cars[oi]; if (o === P || (LD && !LD.st[oi])) continue;   // (LOD: a far car between its steps, more than 30 m from the player along the race: ahead or behind as it was)
-          const d = o.dist - P.dist, was = f.ah.get(o), ahead = d > 1 ? true : d < -3 ? false : was;
-          if (ban && was === true && ahead === false && !o.finished && !o.inPit && !o.pitWant && !dnf(o) && o.speed > 8 && !P.inPit && !f.owe) { f.owe = { car: o, t: 10 }; F.pev++; F.pevK = 'passWarn'; }   // (not a retired car, still rolling off the line)
+          const put = this._justPut(o), d = o.dist - P.dist, was = f.ah.get(o), ahead = put ? false : d > 1 ? true : d < -3 ? false : was;   // (a car just put back on the road, up to 20 m further back: not overtaken)
+          if (ban && !put && was === true && ahead === false && !o.finished && !o.inPit && !o.pitWant && !dnf(o) && o.speed > 8 && !P.inPit && !f.owe) { f.owe = { car: o, t: 10 }; F.pev++; F.pevK = 'passWarn'; }   // (not a retired car, still rolling off the line)
           f.ah.set(o, ahead);
         }
         if (f.owe) {
-          if (f.owe.car.dist > P.dist + 1 || f.owe.car.finished || dnf(f.owe.car)) { f.owe = null; F.pev++; F.pevK = 'passOk'; }   // (the car passed retired since: nothing to give back)
+          if (f.owe.car.dist > P.dist + 1 || f.owe.car.finished || dnf(f.owe.car) || this._justPut(f.owe.car)) { f.owe = null; F.pev++; F.pevK = 'passOk'; }   // (the car passed retired since, or was put back on the road further back: nothing to give back)
           else if ((f.owe.t -= dt) <= 0) { f.owe = null; f.pen += 5; F.pev++; F.pevK = 'pen'; }
         }
       }
@@ -10375,6 +10375,7 @@ const Core = (function () {
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)
     putBack(c) { (this.putT || (this.putT = new Map())).set(c, this.time); }
+    _justPut(c) { const t = this.putT && this.putT.get(c); return t != null && this.time - t < 3; }   // (it sets off at 8 m/s: 3 s until it is up to speed)
     // a rival stuck in a jam: 10 m back along the road (up to 20 when a car is there), where it has the room to steer round what stopped it (on the
     // same spot it would only stop again). Never over the start/finish line nor the lower end of an open road; no room: 0, put back where it stands
     _jamBack(c) {
