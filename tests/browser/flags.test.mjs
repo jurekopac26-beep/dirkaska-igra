@@ -56,8 +56,8 @@ try {
   await page.evaluate(() => { const r = window.__game.race, P = r.player, T = r.track, c = r.order.filter(o => !o.isPlayer && !o.finished).pop(); if (!c) return;   // (every rival already home: nothing to stop)
     const i = T.idx(P.q.s + 550), off = (T.rl[i] > 0 ? -1 : 1) * (T.w - 1.5); c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) c.y = c.py = T.hy[i];
     c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.dist = P.dist + 550; window.__stop = c; });
-  // (the HUD's message and toast logged as they come: the player may cross the line within the same steps, its last lap's message and an
-  // achievement's toast then take both at once)
+  // (the HUD's message and toast logged as they come: the player may cross the line within the same steps, its last lap's message and a
+  // toast then take both at once)
   await page.evaluate(() => { window.__said2 = []; if (!window.__mo) { window.__mo = new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) { const t = n.textContent; if (t) window.__said2.push(t); } });
     for (const id of ['h-msg', 'toast']) window.__mo.observe(document.getElementById(id), { childList: true, subtree: true }); } });
   const hasStop = await page.evaluate(() => !!window.__stop);

@@ -753,3 +753,11 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - *Open roads* je na voljo tudi na sklenjenih progah po navadnih cestah: Zürich, London, Monako, Hakone, Hiva Oa in Envalira.
 - Uporabnik, dobesedno: »zbrisi build 65% in naj bo namesto tega izbira stevilo krogov«: 1, 2, 3, 5 ali 10. *Race length* v nastavitvah (z vzdržljivostno dirko) je izbrisan.
 - Videz vrstice potrjen: način v slogu težavnosti z dvema črticama in ključavnico na dirkališčih, krogi levo od tekmecev, okna ocene ni.
+
+## Odločitve 30. 12. 2026, širina, črte, odmrznjene proge, preleti in garaža (po odločitvi uporabnika)
+
+- **Črte:** »Dodaj tudi crte, vse ceste naj imajo crte«: velja za vse asfaltne ceste. Brez sredinske črte ostanejo Izoard, Kotor ter odseka na Šipki in Sa Calobri, ker je tudi v resnici ni (kartica 870, B), in enosmerni Seul. Brez črt ostanejo makadam, kamnit tlak in sneg na Koli.
+- **Ghoufi:** cesta široka 11 m, z robnima in sredinsko črto (kartica 869, A).
+- **Odmrznjene so** suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja in vrsic: smejo se urejati (črte, videz; Kudowa in Sogeri na 9 m). Jezero in Toskana ostaneta zamrznjeni.
+- **Preleti kamere 2:** vsi z iste višine in po celi progi; na novo ujarras, eljem, aguascalientes, mapileng, savusavu, isalo, sosnova, monaco, suzuka, ouninpohja in vrsic.
+- **Garaža:** kamera se nikoli ne premakne zaradi klika ali barvanja, samo ko jo zavrti uporabnik. Ena razdalja velja za avte, druga za tovornjake (kartica 871, A).

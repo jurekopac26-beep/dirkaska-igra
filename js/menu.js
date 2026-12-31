@@ -73,7 +73,7 @@
     watch: '<svg width="22" height="24" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 14V9.4" stroke="#3fd0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M9.4 2.6h5.2M12 2.6v3.2M18.6 6.4l1.6-1.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   };
-  Object.assign(I, {   // (the career's four cards, the title's small buttons)
+  Object.assign(I, {   // (the cards of NEUPORABNO, the title's small buttons)
     medalBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 2h5l2 7h-5zM23 2h-5l-2 7h5z" fill="#3fd0ff"/><circle cx="16" cy="20" r="9" fill="#ffc629" stroke="#8a6200" stroke-width=".9"/><path d="M16 14.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#8a6200"/></svg>',
     wheelBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="16" cy="16" r="3.4" fill="#ffc629"/><path d="M16 19.4V28M12.9 14.4 5 12M19.1 14.4 27 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
     starBig: '<svg class="bigcup" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.6 7.5 8.2 1-6 5.6 1.6 8.1L16 21.2 8.6 25.2l1.6-8.1-6-5.6 8.2-1z" fill="#ffc629" stroke="#8a6200" stroke-width=".9"/></svg>',
@@ -161,29 +161,15 @@
     let h = '<section class="scr" id="s-title" aria-label="Main menu"><div class="scrim"></div>';
     h += '<div class="t-top"><h1 class="logo small"><span class="l1">' + esc(D.game.l1) + '</span><span class="l2">' + esc(D.game.l2) + '</span></h1><div class="t-me">' + moneyPill() + '</div></div>';
     h += '<div class="t-menu title-panel' + (titleSub ? ' sub' : '') + '">';
-    const subHead = (title, sub) => '<div class="t-subhead"><button class="sq" data-act="tsub:" aria-label="Back to the main menu">' + I.back + '</button><div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div></div>';
-    const card = (cls, act, cur, name, sub, chip, im) => '<button class="mode ' + cls + '" aria-current="' + cur + '" data-act="' + act + '"><span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small>' + (chip ? '<em class="chip">' + esc(chip) + '</em>' : '') + '</span><span class="im">' + im + '</span><i class="tick" aria-hidden="true">' + I.check + '</i></button>';
-    if (titleSub === 'career') {
-      const c = G.career(), ch = G.champ();
-      const four = [
-        ['garage', 'career', c ? 'Career garage' : 'Career', c ? 'Prize money buys cars and upgrades. ' + coins(c.money) + ' to spend.' : 'Win prize money, buy cars and upgrades.', c ? c.cars + ' CARS' : 'NOT STARTED', I.bigcup],
-        ['champ', 'champ', 'Championships', 'A series of races with points.', ch ? ch.chip : 'PICK A SERIES', I.medalBig],
-        ['school', 'school', 'Driving school', 'Four lessons with medals.', G.schoolChip(), I.wheelBig],
-        ['stats', 'stats', 'Achievements', 'Your numbers and what you have unlocked.', G.statsChip(), I.starBig],
-      ];
-      const kv = G.kariera && G.kariera();   // (the path of 1.0, js/kariera.js: its strip above the cards, the hub a tap away; no bridge, no strip)
-      h += subHead('Career', 'Four ways to play') + '<div class="t-sub four">' + (kv ? kStrip(kv) + (kv.krog ? kkStrip(kv.krog) : '') : '') + four.map(f => card('cm-' + f[0], 'game:to-' + f[1], false, f[2], f[3], f[4], f[5])).join('') + '</div>';
-    } else {
-      h += '<button class="tile t-single" data-act="single"><span class="tx"><b>SINGLE RACE</b><small>' + esc(t.name + ' · ' + MODE_NAME[way(t)]) + '</small>' + (best ? '<em class="chip">BEST ' + esc(best) + '</em>' : '<em class="chip gold">NEW TRACKS INSIDE</em>') + '</span>' +
-        '<span class="im"><img src="' + trackImg(t, weatherIdx() === 1) + '" alt=""></span></button>';
-      h += '<button class="tile t-multi" data-act="game:to-online"><span class="tx"><b>MULTIPLAYER</b><small>Race friends online</small></span><span class="im"><img src="assets/menu/multiplayer.webp" alt=""></span></button>';
-      h += '<button class="tile t-career" data-act="career"><span class="tx"><b>CAREER</b><small>' + (G.career() ? coins(G.career().money) + ' · ' : '') + 'Garage, championships, school</small></span><span class="im">' + I.bigcup + '<img src="assets/menu/career.webp" alt=""></span></button>';
-      // the small buttons in one grid: Settings, Leaderboard, then Install (Full screen: the blue icon in the top right corner, fsCorner)
-      const ex = []; if (G.installAvailable()) ex.push('<button class="tsmall" data-act="game:install">' + I.plus + '<span>Install the game</span></button>');
-      h += '<div class="t-row"><button class="tsmall" data-act="game:to-settings">' + I.cog + '<span>Settings</span></button><button class="tsmall" data-act="game:to-board">' + I.podium + '<span>Leaderboard</span></button>' + ex.join('') + '</div>';
-      if (G.chal()) h += '<button class="mbtn gold buy" data-act="game:to-chal"><span>Challenge from a friend</span><small>Beat their time on the same track</small></button>';
-      h += forcedDark() ? '<div class="t-links"><button class="tlink" data-act="credits">Credits</button><button class="tlink" data-act="dark-tip">Colours too dark?</button></div>' : '<button class="tlink" data-act="credits">Credits</button>';
-    }
+    h += '<button class="tile t-single" data-act="single"><span class="tx"><b>SINGLE RACE</b><small>' + esc(t.name + ' · ' + MODE_NAME[way(t)]) + '</small>' + (best ? '<em class="chip">BEST ' + esc(best) + '</em>' : '<em class="chip gold">NEW TRACKS INSIDE</em>') + '</span>' +
+      '<span class="im"><img src="' + trackImg(t, weatherIdx() === 1) + '" alt=""></span></button>';
+    h += '<button class="tile t-multi" data-act="game:to-online"><span class="tx"><b>MULTIPLAYER</b><small>Race friends online</small></span><span class="im"><img src="assets/menu/multiplayer.webp" alt=""></span></button>';
+    h += '<button class="tile t-career" data-act="career"><span class="tx"><b>CAREER</b><small>' + (G.career() ? coins(G.career().money) + ' · ' : '') + 'Races, garage, school</small></span><span class="im">' + I.bigcup + '<img src="assets/menu/career.webp" alt=""></span></button>';
+    // the small buttons in one grid: Settings, Leaderboard, then Install (Full screen: the blue icon in the top right corner, fsCorner)
+    const ex = []; if (G.installAvailable()) ex.push('<button class="tsmall" data-act="game:install">' + I.plus + '<span>Install the game</span></button>');
+    h += '<div class="t-row"><button class="tsmall" data-act="game:to-settings">' + I.cog + '<span>Settings</span></button><button class="tsmall" data-act="game:to-board">' + I.podium + '<span>Leaderboard</span></button>' + ex.join('') + '</div>';
+    if (G.chal()) h += '<button class="mbtn gold buy" data-act="game:to-chal"><span>Challenge from a friend</span><small>Beat their time on the same track</small></button>';
+    h += forcedDark() ? '<div class="t-links"><button class="tlink" data-act="credits">Credits</button><button class="tlink" data-act="dark-tip">Colours too dark?</button></div>' : '<button class="tlink" data-act="credits">Credits</button>';
     h += '</div>' + fsCorner() + '</section>';
     return h;
   }
@@ -642,6 +628,7 @@
       v.__fly = 1;
       // (a video the stage has dropped meanwhile, or one a race or another screen stopped while it loaded, stays paused; under the quick list
       // or the Earth it waits for the screen to wake)
+      const shown = () => { const t = TRACKS()[trackIdx]; return !box.classList.contains('away') && !!t && t.id === id; };   // (not the last track's, still fading out)
       const play = () => { if (!v.isConnected || v.__stop) return; if (rested) { v.__due = 1; return; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
       // (a new run: played at once from its first frame, without waiting for its data: a phone that loads only a video's head until it is
       // played would otherwise wait for good, and a seek into what is not loaded yet starts the loading again. The run's clock waits with it)
@@ -659,17 +646,28 @@
       v.addEventListener('playing', () => {
         if (!v.isConnected) { v.pause(); return; }
         if (!fresh && !v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
-        v.__live = 1; reveal(box); flyPreload(true);
+        v.__live = 1; reveal(box); if (shown()) flyPreload(true);   // (one that fades out says nothing of the shown one)
       });
       const fail = () => { if (!v.__live && box.classList.contains('pend')) reveal(box); };   // (no video, or none yet: its poster after all)
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
       // (a play the browser refused or broke off, a seek that never ended: tried again until it plays; an error of the file: loaded once more)
-      let tries = 0, again = false;
+      // (30. 12. 2026: a flyover that stood still for good, on a line that broke off while it loaded or after it had begun: watched as long as it
+      // is on the stage. Neither the picture nor what is loaded moves for 5 s: the file is asked for anew, and it goes on from the same moment)
+      let tries = 0, again = false, mark = -1, still = 0, anew = 0;
       const kick = setInterval(() => {
-        if (!v.isConnected || v.__stop || v.__live || ++tries > 40) { clearInterval(kick); return; }
-        if (rested || document.hidden) return;
-        if (v.error) { if (!again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); } return; }
-        if (v.paused && (fresh || tries > 3)) play();
+        if (!v.isConnected || v.__stop) { clearInterval(kick); return; }
+        if (rested || document.hidden || !shown()) { still = 0; return; }   // (nor the view that fades out)
+        if (!v.__live) tries++;
+        if (v.error && !again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); return; }
+        if (v.paused && !v.error) { if (v.__live || fresh || tries > 3) play(); return; }
+        const B = v.buffered, m = v.currentTime * 1000 + (B.length ? B.end(B.length - 1) : 0);
+        if (m !== mark) { mark = m; still = 0; return; }
+        if (++still < 10 || anew >= 6) return;
+        still = 0; anew++;
+        const s = v.currentTime;
+        if (s > 0.05) v.addEventListener('loadedmetadata', () => { try { v.currentTime = s; } catch (_) { /* not seekable */ } }, { once: true });
+        try { v.load(); } catch (_) { /* nothing to load */ }
+        play();
       }, 500);
       if (fresh) { try { if (v.currentTime > 0) v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }
       else if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
@@ -1068,8 +1066,9 @@
     for (const v of vs) if (v.isConnected) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     for (const v of s.querySelectorAll('video')) if (v.__due) { v.__due = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); }   // (a flyover that was ready only while the screen rested)
   }
-  /* the career's valley (js/kariera-dolina.js, MenuDolina: the Atlas career's stages and events in 3D, over the title): opened from the
-     career's strip (kpot), and again after an event's race with its result (G.karieraIzid, showNow). One layer in the phone's Back
+  /* the career's valley (js/kariera-dolina.js, MenuDolina: the Atlas career's stages and events in 3D, over the title): CAREER on the
+     title opens it at once (act 'career'; a player without a career is asked first, novaSheet), and it opens again after everything started
+     from it (naZem: a race, the garage, SCHOOL; after an event's race with its result, G.karieraIzid, showNow). One layer in the phone's Back
      (MenuIzbor.nazaj, 'dolina'): Back closes it, its own close takes the step out, an event started clears the history. No valley (its
      file, WebGL or the bridge's atlas missing): the path's hub, karieraSheet */
   const DO = () => window.MenuDolina || null;
@@ -1077,12 +1076,13 @@
   const NZ = () => window.MenuIzbor ? MenuIzbor.nazaj : null;
   let dolQuiet = false;   // (closed by the menu itself, hide/showNow: no new screen drawn under it)
   const dolShut = () => { dolQuiet = true; try { DO().close(true); } finally { dolQuiet = false; } };
+  let naZem = false;   // (the player is in the career: the map was the last thing open, so the title leads back to it; its own Back ends it)
   const dolCan = () => { const v = DO() && G.kariera && G.kariera(); return v && v.atlas ? v : null; };
   // the map's places with a menu of their own (17. 12.): CIRCUIT and OPEN ROADS their sheets, GARAGE the garage; the map closes, their ‹ opens it again
   function atlasActs() {
     const A = window.MenuAtlas; if (!A || !A.on) return;
-    const sh = (a) => (c) => { c.close(); act(a, null); };
-    A.on('circuit', sh('kkrog')); A.on('openroads', sh('kcesta')); A.on('garage', sh('garage:dana'));
+    const sh = (a) => (c) => { c.close(); naZem = true; act(a, null); };
+    A.on('circuit', sh('kkrog')); A.on('openroads', sh('kcesta')); A.on('garage', sh('garage'));
   }
   function dolina(izid) {
     const D = DO(), v = dolCan(); if (!D || !v || !app) return false;
@@ -1091,14 +1091,13 @@
     sheet = null;
     let started = false;
     const ok = D.open({
-      root: app, view: v, izid: izid || null, from: () => $('.k-strip', app),
+      root: app, view: v, izid: izid || null, from: () => $('.t-career', app),
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
       sola: (i) => { if (!G.karieraSola || !G.karieraSola(i)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (a SCHOOL task: the driving school, 17. 12.)
-      diff: (d) => { if (G.karieraDiff) G.karieraDiff(d); },
-      close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
+      close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!started && !dolQuiet) naZem = false; if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },
     });
     if (ok === false) return false;
-    atlasActs();
+    naZem = true; atlasActs();
     if (izid && G.karieraIzid) G.karieraIzid(true);   // (shown once)
     if (NZ()) NZ().push('dolina', () => { if (dolOpen()) DO().close(true); });
     return true;
@@ -1369,11 +1368,11 @@
     // the yard: the car before the road sign with the country; the car in 3D with the wind round it
     // (MenuCar: its canvas over the whole yard, put in after the drawing, carOn), else its picture; no name over it (the user, 12. 11. 2026:
     // its button says it to the readers); a tap: the garage
-    const car = G.car(), c3 = car3d(car), pic = c3 ? '' : carPicOf(car), here = G.carHere();
+    const car = G.car(), c3 = car3d(car), pic = c3 ? '' : carPicOf(car);
     const on3 = !!c3 && MenuCar.live(c3);
     const cp = window.Izdelava && Izdelava.car ? Izdelava.car(car.id) : null;   // (how finished the car is, js/izdelava.js)
     h += '<div class="yard' + (on3 ? ' c3d-on' : c3 ? ' c3d-wait' : '') + '"' + (on3 ? MenuCar.placed() : '') + '><div class="sign" data-country="' + esc(ctry) + '"' + (IZ() ? ' data-act="izbor"' : '') + '><b>' + esc(ctry || t.name) + '</b></div><i class="post a"></i><i class="post b"></i>' +
-      '<button class="car" data-act="garage" aria-label="Your car: ' + esc(car.name) + (here ? '' : ', not in your garage') + (cp != null ? ', built ' + cp + ' per cent' : '') + '. Open the garage">' + (c3 ? '' : pic ? '<img src="' + pic + '" alt="">' : '<span class="mono">' + esc(car.name.charAt(0)) + '</span>') + (cp != null ? '<i class="izd" aria-hidden="true">' + cp + ' %</i>' : '') + '</button></div>';   // (no name over the car: the user, 12. 11. 2026; its per cent built in the lower left corner, the number alone: the user, 14. 12. 2026)
+      '<button class="car" data-act="garage" aria-label="Your car: ' + esc(car.name) + (cp != null ? ', built ' + cp + ' per cent' : '') + '. Open the garage">' + (c3 ? '' : pic ? '<img src="' + pic + '" alt="">' : '<span class="mono">' + esc(car.name.charAt(0)) + '</span>') + (cp != null ? '<i class="izd" aria-hidden="true">' + cp + ' %</i>' : '') + '</button></div>';   // (no name over the car: the user, 12. 11. 2026; its per cent built in the lower left corner, the number alone: the user, 14. 12. 2026)
     // the neighbours of the list: their flags (a track without one: its name)
     const nb = (k) => {
       const u = list[(trackIdx + k + n) % n], c = countryOf(u), f = flagUrl(c), fill = f ? flagFill(f) : '';
@@ -1408,12 +1407,6 @@
     const p = v.napredek;   // (the Atlas career: the path's stars against the next stage's threshold)
     if (v.atlas) return p.need ? num(p.done) + ' / ' + num(p.need) + '★ · opens ' + kStName(v, v.stopnja + 1) : num(p.done) + ' / ' + num(v.atlas.max) + '★ · every stage is open';
     return p.need ? p.done + ' of ' + p.need + ' cups in the top three · opens ' + kStName(v, v.stopnja + 1) : 'Every stage is open';
-  }
-  function kStrip(v) {
-    const p = v.napredek, a = v.atlas;   // (the Atlas career: its stars instead of the path's progress, the valley a tap away)
-    const bar = kPct(p.done, p.need), chip = a ? '<em class="chip gold ks-st">★ ' + num(a.zvezdice) + ' / ' + num(a.max) + '</em>' : '<em class="chip gold">PATH</em>';
-    return '<button class="k-strip' + (a ? ' atlas' : '') + '" data-act="kpot" aria-haspopup="dialog"><span class="ks-tx"><b>STAGE ' + v.stopnja + ' · ' + esc(kStName(v, v.stopnja).toUpperCase()) + '</b><small>' + esc(kNext(v)) + '</small></span>' +
-      '<span class="bar"><b style="width:' + bar + '%"></b></span>' + chip + '</button>';
   }
   function kCupRow(c) {
     const names = c.tracks.map(id => { const t = trackById(id); return t ? t.name : id; });
@@ -1453,9 +1446,25 @@
     h += '<div class="row"><button class="go" data-act="close-sheet">Done</button></div></div></div>';
     return h;
   }
+  /* a new career (the first tap on CAREER: G.karieraStanje 'nova'): whether to start one, and how hard its rivals drive (the setting's four
+     levels, the player's own marked). Back: nothing made; START: the career and its map. Later the difficulty is changed in Settings */
+  let kzDiff = 1;
+  function novaSheet() {
+    return '<div class="sheet-bg" data-act="close-sheet"><div class="sheet knova" role="dialog" aria-label="New career"><h2>New career</h2>' +
+      '<p>Start a new career? Win races, earn money and build your garage.</p>' +
+      '<div class="orow"><span>Difficulty</span><div class="oseg" role="radiogroup" aria-label="Difficulty">' + DIFFS.map((n, i) => '<button role="radio" aria-checked="' + (kzDiff === i) + '" aria-pressed="' + (kzDiff === i) + '" data-act="kzdiff:' + i + '">' + n + '</button>').join('') + '</div></div>' +
+      '<p class="fine">You can change it later in Settings.</p>' +
+      '<div class="row"><button class="back wide" data-act="close-sheet">Back</button><button class="go" data-act="kzstart">Start career</button></div></div></div>';
+  }
+  function karieraGo(diff) {   // the career on, its map open; no valley (its file or WebGL missing): the path's hub, karieraSheet
+    if (G.karieraZacni) G.karieraZacni(diff);
+    if (sheet) { sheet = null; render(true); }   // (the new career's window gone from under the map)
+    if (dolina()) return;
+    kStage = 0; sheet = karieraSheet; render(true);
+  }
   /* ---------------- CIRCUIT (js/kariera.js krogView; maketa P862 v19l): its cards and cups in a list, an event's sheet with its tabs info and
      Tracks, the difficulty a cup asks before its start; the start through G.karieraStart(id, diff) ---------------- */
-  let kkSel = null, kkTab = 'info', kkKat = 'krog';   // (difficulty: no choice here, picked once after SCHOOL, then in Nastavitve, 17. 12.)
+  let kkSel = null, kkTab = 'info', kkKat = 'krog';   // (difficulty: no choice here, picked once at the career's start, then in Nastavitve)
      // (kkKat: 'krog' CIRCUIT, 'cesta' OPEN ROADS, 17. 12.)
   const kkV = () => { const v = G.kariera && G.kariera(); return v ? v[kkKat] : null; };   // (the event open, its tab, the difficulty picked: null the event's own)
   const kkTr = (id) => { const t = trackById(id); return { name: t ? t.name : id, country: t ? countryOf(t) : '' }; };
@@ -1468,10 +1477,6 @@
   // a race's weather (17. 12.: in place of the pit stop's chips; fixed at the cup's start, a single race's when its card is opened): icon and text
   const kkWx = (v) => v === 'dez' || v === 'suho' ? '<em class="chip wx ' + v + '">' + wxIcon(v === 'dez' ? 'rain' : 'dry') + (v === 'dez' ? 'Rain' : 'Dry') + '</em>' : '';
   const kkWxN = (e) => { const r = e.dirke.filter(d => d.vreme === 'dez').length, s = e.dirke.filter(d => d.vreme === 'suho').length; return r + s ? [s ? s + ' dry' : '', r ? r + ' rain' : ''].filter(Boolean).join(' · ') : ''; };
-  function kkStrip(k) {   // the Career panel's way in
-    return '<button class="k-strip krog" data-act="kkrog" aria-haspopup="dialog"><span class="ks-tx"><b>CIRCUIT</b><small>' + k.pokali + ' cups · ' + k.proge + ' tracks · progress ' + k.zvezdice.procent + ' %</small></span>' +
-      '<span class="bar"><b style="width:' + k.zvezdice.procent + '%"></b></span><em class="chip gold ks-st">★ ' + num(k.zvezdice.done) + ' / ' + num(k.zvezdice.max) + '</em></button>';
-  }
   function kkBtn(e) {   // START · NADALJUJ · ZNOVA · locked (v19t: the gold button, Slovenian; a cup's locked: its cups done of those it needs)
     const g = e.gumb || {}, lk = e.stanje === 'zaklenjen';
     const t = lk ? (e.odklep ? e.odklep.done + '/' + e.odklep.of : e.prag ? e.prag + ' ★' : g.en || g.text || 'locked') : g.tip === 'nadaljuj' && e.dirke && e.dirke.length > 1 ? 'CONTINUE · RACE ' + Math.min(e.dirke.length, (g.done || 0) + 1) + '/' + e.dirke.length : g.en || g.text || 'START';
@@ -1814,7 +1819,7 @@
   // (in a span: the name's box two lines high whatever its words, so the dashes under Closed race and under Medium are as high: the user, 13. 11. 2026)
   const two = (s) => { const i = s.indexOf(' '); return '<span>' + (i < 0 ? esc(s) : esc(s.slice(0, i)) + '<br>' + esc(s.slice(i + 1))) + '</span>'; };
 
-  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); a race takes Super hard as Hard (game.js raceDiff)
+  // the difficulty: the game's own (Settings' Difficulty, S.difficulty 0..3); Super hard is a level of its own in a race too (#605: the fastest rivals)
   const DIFFS = ['Easy', 'Medium', 'Hard', 'Super hard'];
   // the mode: the two of the row, in the order their dashes show; why a circuit has the one
   const MODE_NAME = { race: 'Closed race', duel: 'Open roads' }, NO_OPEN = 'A race circuit has no traffic: closed race only';
@@ -1893,7 +1898,7 @@
     if (screen === 'track') stageViews(prev, shown !== 'track');
     if (keepScroll && shown === screen) $('.scr', app).classList.add('still');   // an update in place (a choice, a sheet): no slide-in again
     if (keepScroll) { const n = $('.scroll', app); if (n) n.scrollTop = top; }
-    if (screen === 'title') { const pn = $('.title-panel', app); if (!titleSub) panelH = pn.offsetHeight; else if (panelH) pn.style.minHeight = panelH + 'px'; }   // (Single race and Career open in the same frame, as tall)
+    if (screen === 'title') { const pn = $('.title-panel', app); if (!titleSub) panelH = pn.offsetHeight; else if (panelH) pn.style.minHeight = panelH + 'px'; }   // (Single race's modes open in the same frame, as tall)
     if (screen === 'track') ringFit();   // (on its side: the carousel's scale before anything measures the screen)
     fitWhere(); signOn(); flyLabels(); mapDots(); cornerOn(); fitMaps(); globe.on(); tlenOn(); graphOn(); carOn();
     const M = MV(), ts = M && screen === 'track' && $('#s-track', app);   // (the weather over the screen, after the car: its outline)
@@ -1933,7 +1938,7 @@
     if (dolOpen()) { DO().back(); return; }
     if (zemOpen()) { ZE().back(); return; }
     if (izOpen()) { IZ().back(); return; }
-    if (sheet) { sheet = null; render(true); return; }
+    if (sheet) { const map = sheet === krogSheet && naZem; sheet = null; if (!map || !dolina()) render(true); return; }   // (CIRCUIT and OPEN ROADS: back on the map they were opened from)
     if (screen === 'track') { screen = 'title'; titleSub = null; render(); return; }
     if (titleSub) { titleSub = null; render(true); }
   }
@@ -1943,7 +1948,9 @@
     switch (k) {
       case 'back': back(); break;
       case 'single': enterTrack(); screen = 'track'; cam = camOpen(); render(); break;   // (Single race: straight to Circuit race's tracks, no modes' window; the user, 14. 12. 2026)
-      case 'career': titleSub = 'career'; render(true); break;
+      case 'career': if (G.karieraStanje && G.karieraStanje() === 'nova') { kzDiff = Math.max(0, Math.min(3, G.S.difficulty | 0)); sheet = novaSheet; render(true); } else karieraGo(); break;   // (the career's map at once; no career yet: asked first)
+      case 'kzdiff': kzDiff = +v; render(true); break;   // (the new career's window: the difficulty picked)
+      case 'kzstart': karieraGo(kzDiff); break;
       case 'tsub': titleSub = v || null; render(true); break;
       case 'cam': cam = +v; G.setOption('menuCam', cam); render(true); break;
       case 'ftab': fwTab = v === 'w' ? 'w' : 'f'; render(true); break;   // (the Friends view's tabs: Friends, World)
@@ -1962,9 +1969,8 @@
       }
       case 'izbor': izbor(); break;
       case 'zemlja': zemlja(); break;   // (the globe in the head: the Earth, js/menu-zemlja.js)   // (the flag in the row, the country's sign: the quick list, js/menu-izbor.js)
-      case 'garage': carFrom = v || true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back, its Izberi and its Izberi progo: this step again, game.js garageBack; 'dana' from the career's map, whose races have their own track: its Izberi only chooses the car)
+      case 'garage': carFrom = true; G.act('menu-garage'); break;   // (the garage, garaza.html; its back, its Izberi and its Izberi progo: this step again, game.js garageBack)
       case 'credits': sheet = creditsSheet; render(true); break;
-      case 'kpot': if (dolina()) break; kStage = 0; sheet = karieraSheet; render(true); break;   // (the career's path: the valley, else the hub, js/kariera.js)
       case 'kkrog': case 'kcesta': kkKat = k === 'kcesta' ? 'cesta' : 'krog'; kkSel = v || null; kkTab = 'info'; sheet = krogSheet; render(true); break;   // (CIRCUIT, OPEN ROADS)
       case 'kkatlas': kkSel = null; sheet = null; if (!dolina()) render(true); break;   // (‹ of CIRCUIT and OPEN ROADS: the career's map; without it the title)
       case 'kkev': kkSel = v || null; if (v && G.karieraVreme) G.karieraVreme(v); kkTab = 'info'; render(true); { const l = $('.sheet.krog', app); if (l) l.scrollTop = 0; } break;
@@ -1994,7 +2000,7 @@
       case 'dark-tip': sheet = darkSheet; render(true); break;
       case 'dark-never': try { localStorage.setItem('tdgp-darktip', 'off'); } catch (_) { /* private mode: it shows again next time */ } sheet = null; render(true); break;
       case 'chrome': location.href = chromeUrl(); break;
-      case 'close-sheet': { const r = $('.sheet.riv .rslide', app); if (r && +r.value !== G.rivals((curTrack() || {}).def || {})) rivSet(+r.value); sheet = null; render(true); break; }   // (the opponents' slider not let go yet: its number kept)
+      case 'close-sheet': { const r = $('.sheet.riv .rslide', app); if (r && +r.value !== G.rivals((curTrack() || {}).def || {})) rivSet(+r.value); if (sheet) back(); break; }   // (the opponents' slider not let go yet: its number kept)
       case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's)
       case 'race-single': {
         const t = curTrack(); if (!t) break;
@@ -2079,8 +2085,8 @@
   let noTap = 0;   // (when a swipe let go: the click it ends with is not a tap)
 
   /* ---------------- the game's side ---------------- */
-  let ready = false, want = null, carFrom = false;
-  const flush = () => { if (!ready || !want) return; const n = want; want = null; show(n); };
+  let ready = false, want = null, carFrom = false, karWant = false;
+  const flush = () => { if (!ready || !want) return; const n = want; want = null; show(n); if (karWant) { karWant = false; kariera(); } };
   function show(name) { try { showNow(name); } catch (e) { fail(e); } }
   function showNow(name) {
     if (!ready) { want = name; return; }
@@ -2101,9 +2107,9 @@
       if (cur && TRACKS().includes(cur)) trackIdx = TRACKS().indexOf(cur); else enterTrack();
     }
     cam = G.S.menuCam === 4 ? 4 : camOpen();   // (back on the track step: the flyover, or the friends' times)
-    if (izid && name === 'title' && dolCan()) { titleSub = 'career'; sheet = null; }
+    const map = name === 'title' && (!!izid || naZem) && !!dolCan(); if (map) sheet = null; else naZem = false;
     render();
-    if (izid && name === 'title') dolina(izid);
+    if (map) dolina(izid);   // (back in the career: its map, with the race's result)
   }
   function hide() {   // another screen of the game is up: the menu's moving things rest (a show still waiting for the style: dropped)
     want = null;
@@ -2147,6 +2153,7 @@
   const COLUMN = window.matchMedia ? matchMedia('(min-width: 640px) and (orientation: portrait)') : null;
   const covers = () => ready && !!app && shown === 'track' && !(COLUMN && COLUMN.matches);
   // fromTrack: the garage was opened from the track step (game.js garageOpen keeps it for the way back: garageBack, straight to this step)
-  const kariera = () => { if (ready && screen === 'title') dolina(); };   // (SCHOOL's drive over: its map again)
-  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, get fromTrack() { return !!carFrom; }, get trackGiven() { return carFrom === 'dana'; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
+  // the career's map from the game's side (SCHOOL's drive over, the garage left, a cup given up): as a tap on CAREER; before the menu is ready, once it is
+  const kariera = () => { if (!ready) karWant = true; else if (screen === 'title' && !dolOpen()) act('career', null); };
+  window.Menu = { init, show, kariera, hide, refresh, covers, padRoot, padKey, get ready() { return ready; }, get fromTrack() { return carFrom; }, get odZemljevida() { return naZem && screen === 'title'; }, debug: () => ({ screen, titleSub, mode, trackIdx, cam, tracks: TR.map(t => t.id), list: TRACKS().map(t => t.id), chrome: chromeUrl(), globe: globe.state(), ring: { on: isLand(), turning: !!(rg && !rg.drag), held: !!(rg && rg.drag), p: rg ? +rg.p.toFixed(3) : 0, k: +ringK.toFixed(4), fading: !!ringGone }, arrive: arrive.length, run: { id: run.id, t: runNow(), on: run.on } }) };
 })();

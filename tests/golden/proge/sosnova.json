@@ -153,21 +153,21 @@
  },
  "world": {
   "sosnova": {
-   "meshes": 355,
-   "verts": 1074644,
+   "meshes": 358,
+   "verts": 1074538,
    "instances": 157,
    "props": 90,
    "crowd": 0,
-   "world": "7daafcc",
+   "world": "99b44057",
    "propsHash": "ee8f56de",
    "floor": "ac05f4e6/3388",
    "groups": {
-    "-:MeshLambertMaterial": "df307cb9",
+    "-:MeshLambertMaterial": "bc0d20df",
     "osmFences:MeshLambertMaterial": "b5e74487",
     "roadside-asphalt:MeshLambertMaterial": "e31ee726",
     "brook-bank:MeshLambertMaterial": "4cf22de7",
     "so-gozd:MeshLambertMaterial": "bf706cc8",
-    "rob:MeshLambertMaterial": "7f7feb8d",
+    "rob:MeshLambertMaterial": "73a39d28",
     "so-ograja:MeshLambertMaterial": "5764ebee",
     "so-mreza:MeshLambertMaterial": "a91e350c",
     "so-stavbe:MeshLambertMaterial": "9a58824d",
@@ -179,7 +179,10 @@
     "brakeBoards:MeshLambertMaterial": "8c07198f",
     "people:MeshLambertMaterial": "c20ff38",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "8b48c352"
+    "standSteps:MeshLambertMaterial": "8b48c352",
+    "vrsta-bor:MeshLambertMaterial": "290a06bd",
+    "vrsta-breza:MeshLambertMaterial": "d16b9665",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61"
    }
   }
  }

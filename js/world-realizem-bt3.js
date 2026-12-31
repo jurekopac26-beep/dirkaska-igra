@@ -21,7 +21,7 @@
   const rbSide = (s, side, o) => { const i = T.idx(s), d = side * ((side > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; };
   const rbPit = (s, side) => { const pd = T.def.pit; return !!pd && side === (pd[0] < 0 ? -1 : 1) && !!T.pitAt(s); };
   const rbClear = (excluded, x, z, r) => { const q = API.nrNear(x, z); return !(q.i >= 0 && q.dd < r) && !excluded(x, z); };   // (behind every leg's fence by r, off what the build keeps clear)
-  const tuft = (g, x, y, z, w, h, col, R) => cone(g, x, y - 0.08, z, w, h, 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
+  const tuft = (g, x, y, z, w, h, col, R, n) => { const a = R() * TAU; if (!(World.podrast && World.podrast.sop(0, x, y, z, w, h, col, a))) cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const soil = (scen, gH, gx, gz, rr, col, R) => {   // bare ground: a low irregular patch lying on the terrain
     const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), ctr = [gx, gH(gx, gz) + 0.07, gz], P = [];
@@ -120,7 +120,7 @@
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, k = R(), a = R(), cc = nrLC(x, z);
         if (!(cc === 0 || cc === 1) || !rbClear(excluded, x, z, 9)) { R(); continue; }
         const col = vary(mix3(straw, pale, Math.min(1, q0 * (0.5 + a * 0.7))), R, 0.03);   // (four-sided: the track is near its vertex budget)
-        API.cone(scen.get(x, z), x, nrGround(x, z) - 0.08, z, 0.5 + k * 0.6, 0.34 + k * 0.44, 4, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU); n++; }
+        tuft(scen.get(x, z), x, nrGround(x, z), z, 0.5 + k * 0.6, 0.34 + k * 0.44, col, R, 4); n++; }
     }
     API.ROCK_SMOOTH = smooth0; st.sopi = n; st.prst = m;
   }]);

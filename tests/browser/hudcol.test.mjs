@@ -3,7 +3,7 @@
 // overlap), the big message in at most three lines; nothing of them over the middle of the track, none over anything else of the HUD (the
 // clock, the sectors, the place, the timing tower, the speed, the pause and camera buttons, the pedals and the steering ...). A phone's touch screen upright (360x640, the camera behind the car) and on its side (640x360, the same camera),
 // in every HUD: a race on a circuit (the start, a pit stop on the autopilot, the last lap), a time trial (its height profile first under
-// the map), Pikes Peak, the duel in the traffic, the driving school, a race with a friend over the internet. On its
+// the map), Pikes Peak, the duel in the traffic, a race with a friend over the internet. On its
 // side the tower is the column's last (fewer rows, or none, with texts above it), and what does not fit above the pedals waits (the toast,
 // then the radio: hidden, its time stopped, the toast's for 6 s at most); upright everything fits at once. The pit stop in every way of
 // steering (buttons, wheel, tilt: no tilt meter while the autopilot steers), in Slovenian and in English; the toast of the way in gone with
@@ -310,12 +310,6 @@ try {
   await toRacing(page);   // (past the flyover)
   await page.evaluate(() => window.__game.sim(6, true));
   await both(page, 'pikes', 'VZPON NA VRH!', ['h-msg'], { radio: null });
-  // 5. the driving school (the start)
-  await turn(page, OR.land);
-  await page.evaluate(async () => { const g = window.__game; g.onAction('to-title'); await new Promise(r => setTimeout(r, 250)); g.onAction('to-school'); await new Promise(r => setTimeout(r, 300));
-    g.onAction('school-go', document.querySelector('[data-act="school-go"][data-lesson="start"]')); });
-  await page.waitForFunction(() => { const g = window.__game; return g.school && g.school.id === 'start' && g.race; }, null, { timeout: 90000 }); await toRacing(page);
-  await both(page, 'school', 'ZLATO!', ['h-msg'], { radio: null });
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await page.context().close();
 

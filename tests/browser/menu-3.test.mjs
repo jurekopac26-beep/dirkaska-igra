@@ -344,7 +344,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open();
     await page.waitForFunction(() => { const s = document.querySelector('.screen.show'); return s && s.id === 's-title'; }, null, { timeout: 30000 }).catch(() => null);
     srv.setFail(null);
-    const sc = await page.evaluate(() => ({ shown: [...document.querySelectorAll('.screen.show')].map(e => e.id), title: !!document.getElementById('btn-champ') }));
+    const sc = await page.evaluate(() => ({ shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
     T.check('the menu\'s style does not load: the old title is on show, the failure in the console', sc.shown.join() === 's-title' && errors.some(e => /the new menu failed/.test(e)), JSON.stringify({ sc, errors: errors.slice(0, 3) }));
     await page.evaluate(() => __game.onAction('to-track')); await page.waitForTimeout(300);
     const n = await page.evaluate(() => ({ cards: document.querySelectorAll('[data-track]').length, shown: [...document.querySelectorAll('.screen.show')].map(e => e.id) }));
@@ -519,26 +519,19 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
-  // 12. the career's path of 1.0 (js/kariera.js, part C: the hub; only through the bridge G.kariera / G.karieraStart): the career off, no
-  //     strip; on (a small phone upright), the strip in the Career panel (the stage, its progress); tapped: the hub without the valley (the five stages, the
-  //     open one chosen, its cups with their state, the class cups with their goals); a locked stage's cup refused (the game's toast, the
-  //     hub still open, no championship); on its side the hub fits the screen; an open cup tapped: its first race
+  // 12. the career's path of 1.0 without the valley (no WebGL; js/kariera.js, only through the bridge G.kariera / G.karieraStart): CAREER on a
+  //     small phone upright opens the hub at once (the five stages, the open one chosen, its cups with their state, the class cups with
+  //     their goals); a locked stage's cup refused (the game's toast, the hub still open, no championship); on its side the hub fits the
+  //     screen; an open cup tapped: its first race. (CAREER with the valley, a new career: kariera-takoj.test.mjs)
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
-    await click(page, 'career');
-    const off = await ev(page, 'return { strip: !!root.querySelector(".k-strip"), cards: root.querySelectorAll(".t-sub.four .mode").length, view: window.__game.kariera() };');
-    T.check('the career off: the Career panel without the path\'s strip, its four cards', !off.strip && off.cards === 4 && off.view === null, JSON.stringify(off));
     await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 's1-krog': 2 }, cilji: {}, prve: [], km: { mali: 37 } } })));
     await page.reload(); await ready(page);
     await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
+    await page.evaluate(() => { window.MenuDolina = undefined; });   // (the path without the valley, e.g. no WebGL)
     await click(page, 'career');
     const v = await page.evaluate(() => __game.kariera());
-    const st = await ev(page, 'const k = root.querySelector(".k-strip"); return k && { txt: k.querySelector("b").textContent, w: k.querySelector(".bar b").style.width, cards: root.querySelectorAll(".t-sub.four .mode").length };');
-    const pct = v && v.napredek.need ? Math.round(v.napredek.done / v.napredek.need * 100) + '%' : '';
-    T.check('the career on: the strip above the four cards, the stage and its progress (the stars against the next stage\'s threshold: 2 of 9)', st && st.txt === 'STAGE 1 · ROOKIE' && st.w === pct && st.cards === 4 && v.napredek.done === 2 && v.napredek.need === 9, JSON.stringify({ st, n: v && v.napredek }));
-    await page.evaluate(() => { window.MenuDolina = undefined; });   // (the hub: the path without the valley, e.g. no WebGL)
-    await page.click('[data-act="kpot"]');
     const hub = await ev(page, 'const s = root.querySelector(".sheet.kpot"); return s && { next: s.querySelector(".kp-prog small").textContent, tabs: [...s.querySelectorAll(".kp-tabs button")].map(b => b.getAttribute("aria-selected") + ":" + b.className + ":" + b.textContent), cups: [...s.querySelectorAll(".kp-list")[0].querySelectorAll(".k-cup")].map(c => c.dataset.act + ":" + c.className.split(" ")[1] + ":" + c.querySelector(".chip").textContent), cls: s.querySelectorAll(".k-cls").length, goals: [...s.querySelectorAll(".k-cls")].map(c => c.querySelector(".kg-row").textContent)[0] };');
     const s1 = v.stopnje[0].pokali.map(c => 'kcup:' + c.id + ':' + c.stanje + ':' + (c.stanje === 'zaklenjen' ? 'LOCKED' : c.stanje === 'osvojen' || c.best ? 'BEST P' + c.best : 'OPEN'));
     T.check('the hub: every stage (the first chosen, the others locked), what opens the next (2 / 9★), stage 1\'s events with their state (the circuit cup won: BEST P2), the class cups with their goals (37 of 100 km)',
@@ -564,7 +557,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
-  // 12b. CIRCUIT (js/kariera.js P.krog; the career on): its strip in the Career panel; tapped: its cards (22 tracks, 5 cups), a locked
+  // 12b. CIRCUIT (js/kariera.js P.krog; the career on), opened from the map (MenuAtlas): its cards (22 tracks, 5 cups), a locked
   //     card refused (the game's toast, no championship); a cup's tabs (info: the difficulty to pick; Tracks: one row a race); the
   //     difficulty picked and the cup started: its championship with that difficulty and its 22 drivers. SCHOOL's stage 1 driven (sola): before it every card is locked (atlas-klik.test.mjs)
   {
@@ -575,10 +568,11 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); });
     await click(page, 'career');
     const k = await page.evaluate(() => __game.kariera().krog);
-    await page.click('[data-act="kkrog"]'); await page.waitForTimeout(300);
+    await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas.root().querySelector('[data-cap="circuit"]'), null, { timeout: 60000 });
+    await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(300);
     const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card")].map(c => c.dataset.id), go: s.querySelectorAll(".kv-list .kv-card:not(.lkd) [data-act^=kkgo]").length, lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
     const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
-    T.check('CIRCUIT: its strip tapped, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
+    T.check('CIRCUIT: opened from the map, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
     const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
     await page.click(`[data-act="kkev:${lk.id}"]`); await page.waitForTimeout(200);
     await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
@@ -603,9 +597,9 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   }
 
   // 13. the career's valley (js/kariera-dolina.js, MenuDolina; here a stand-in with the same calls, the bridge's atlas and izid stood in
-  //     too): the strip with the stars; tapped: the valley opened (no hub), one step in the history; the phone's Back closes it (the
-  //     Career panel under it); closed by itself: its step out of the history; an event refused (the valley stays) or started (the history
-  //     cleared); back from an event's race (Menu.show): the valley again with its result, the result cleared
+  //     too): CAREER tapped: the valley opened (no hub), one step in the history; the phone's Back closes it (the title under it); closed
+  //     by itself: its step out of the history; an event refused (the valley stays) or started (the history cleared); back from an
+  //     event's race (Menu.show): the valley again with its result, the result cleared
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
@@ -625,28 +619,24 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
         close() { if (!D.on) return; D.on = false; D.log.push('close'); D.o.close(); },
         back() { D.log.push('back'); D.close(); }, isOpen: () => D.on, root: () => null };
     });
-    const dl = () => page.evaluate(() => ({ log: MenuDolina.log.join(), on: MenuDolina.on, h: history.state && history.state.nazaj || 0, hub: !!document.getElementById('menu-host').shadowRoot.querySelector('.sheet.kpot'), sub: !!document.getElementById('menu-host').shadowRoot.querySelector('.t-sub.four') }));
-    await click(page, 'career');
-    const st = await ev(page, 'const k = root.querySelector(".k-strip"); return k && { atlas: k.classList.contains("atlas"), chip: k.querySelector(".chip").textContent, w: k.querySelector(".bar b").style.width };');
-    const n13 = await page.evaluate(() => __game.kariera().napredek), w13 = (n13.need ? Math.round(n13.done / n13.need * 100) : 100) + '%';
-    T.check('the valley: the strip with the stars (7 of 132), its bar toward the next stage', st && st.atlas && st.chip === '★ 7 / 132' && st.w === w13, JSON.stringify({ st, n13 }));
-    await page.click('[data-act="kpot"]'); await page.waitForTimeout(150);
+    const dl = () => page.evaluate(() => ({ log: MenuDolina.log.join(), on: MenuDolina.on, h: history.state && history.state.nazaj || 0, hub: !!document.getElementById('menu-host').shadowRoot.querySelector('.sheet.kpot'), title: !!document.getElementById('menu-host').shadowRoot.querySelector('.t-career') && !Menu.debug().titleSub }));
+    await click(page, 'career'); await page.waitForTimeout(150);
     const d1 = await dl();
-    T.check('the strip tapped: the valley opened with the view\'s atlas (no hub), one step in the history', d1.on && d1.log === 'open::true:true' && !d1.hub && d1.h === 1, JSON.stringify(d1));
+    T.check('CAREER tapped: the valley opened with the view\'s atlas (no hub), one step in the history', d1.on && d1.log === 'open::true:true' && !d1.hub && d1.h === 1, JSON.stringify(d1));
     await page.goBack(); await page.waitForTimeout(300);
     const d2 = await dl();
-    T.check('the phone\'s Back: the valley closed, the Career panel under it', !d2.on && d2.log.endsWith('close') && d2.sub && !d2.hub, JSON.stringify(d2));
-    await page.click('[data-act="kpot"]'); await page.waitForTimeout(150);
+    T.check('the phone\'s Back: the valley closed, the title under it', !d2.on && d2.log.endsWith('close') && d2.title && !d2.hub, JSON.stringify(d2));
+    await click(page, 'career'); await page.waitForTimeout(150);
     await page.evaluate(() => MenuDolina.close()); await page.waitForTimeout(400);
     const d3 = await dl();
-    T.check('closed by itself: its step out of the history', !d3.on && d3.h === 0 && d3.sub, JSON.stringify(d3));
-    await page.click('[data-act="kpot"]'); await page.waitForTimeout(150);
+    T.check('closed by itself: its step out of the history', !d3.on && d3.h === 0 && d3.title, JSON.stringify(d3));
+    await click(page, 'career'); await page.waitForTimeout(150);
     const r0 = await page.evaluate(() => { const lk = __game.kariera().stopnje[1].pokali[0].id; document.getElementById('toast').textContent = ''; const ok = MenuDolina.o.start(lk); return { ok, on: MenuDolina.on, toast: document.getElementById('toast').textContent, h: history.state && history.state.nazaj || 0 }; });
     T.check('an event refused (locked): false, the game\'s toast, the valley and its step stay', r0.ok === false && r0.on && /zaklenjen/.test(r0.toast) && r0.h === 1, JSON.stringify(r0));
     await page.evaluate(() => window.__izid({ id: 's1-krog', prej: 0, zdaj: 2, nagrade: [], stopnja: 1 }));
     await page.evaluate(() => { if (MenuDolina.on) MenuDolina.close(); MenuDolina.log.length = 0; Menu.show('title'); }); await page.waitForTimeout(300);
     const d4 = await dl(), left = await page.evaluate(() => __bridge.karieraIzid());
-    T.check('back from an event\'s race: the valley again with its result (over the Career panel), the result cleared', d4.on && d4.log === 'open:s1-krog:true:true' && d4.sub && left === null, JSON.stringify({ d4, left }));
+    T.check('back from an event\'s race: the valley again with its result (over the title), the result cleared', d4.on && d4.log === 'open:s1-krog:true:true' && d4.title && left === null, JSON.stringify({ d4, left }));
     const r1 = await page.evaluate(() => { const id = __game.kariera().stopnje[0].pokali.find(c => c.stanje === 'odprt').id; return { id, ok: MenuDolina.o.start(id) }; });
     const ok = r1.ok && await raceOn(page, (await page.evaluate((id) => __game.kariera().stopnje[0].pokali.find(c => c.id === id).tracks[0], r1.id))).then(() => true).catch(() => false);
     await page.waitForTimeout(1700);

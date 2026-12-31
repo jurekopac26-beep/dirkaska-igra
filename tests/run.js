@@ -57,7 +57,7 @@ const SECS = {
   'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/brez-uvoda.test.mjs': 260, 'browser/sever.test.mjs': 260, 'browser/llogara.test.mjs': 260, 'browser/znamenitost-asfalt.test.mjs': 530,
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 310, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 300, 'browser/radio.test.mjs': 193,
-  'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 172, 'browser/onchamp.test.mjs': 171,
+  'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 30, 'browser/onchamp.test.mjs': 171,
   'browser/ljudje.test.mjs': 240, 'browser/pitrain.test.mjs': 151, 'browser/pad.test.mjs': 150, 'browser/sound.test.mjs': 148,
   'browser/zgumirana-linija.test.mjs': 146, 'browser/app.test.mjs': 144, 'browser/share.test.mjs': 144, 'browser/darktip.test.mjs': 143,
   'browser/tester.test.mjs': 200, 'browser/pits.test.mjs': 141, 'browser/flystart.test.mjs': 139, 'browser/replay.test.mjs': 139,
@@ -98,8 +98,8 @@ const SECS = {
 // (PROGE). Every test that calls trackIds is here (tests/shards.test.js checks). PROGA_SECS: [s besides the tracks, s a track] on GitHub, for
 // the short round's shares: with one track (Bâlea) measured on 9. 11. 2026, a track's share from SECS (5. 11., 43 real tracks then), on a
 // machine of middle speed (docs/krog-testov.md)
-const PO_PROGAH = ['golden.test.js', 'races.test.js', 'serpentine.test.js', 'lestvica.test.js', 'browser/smoke.test.mjs', 'browser/world.test.mjs', 'browser/perf.test.mjs', 'browser/gfx.test.mjs', 'browser/memory.test.mjs'];
-const PROGA_SECS = { 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/world3.test.mjs': [5, 0], 'browser/world4.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'browser/smoke3.test.mjs': [5, 0], 'browser/smoke4.test.mjs': [5, 0], 'browser/smoke5.test.mjs': [5, 0], 'browser/smoke6.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
+const PO_PROGAH = ['golden.test.js', 'races.test.js', 'serpentine.test.js', 'lestvica.test.js', 'vrste.test.js', 'browser/smoke.test.mjs', 'browser/world.test.mjs', 'browser/perf.test.mjs', 'browser/gfx.test.mjs', 'browser/memory.test.mjs'];
+const PROGA_SECS = { 'vrste.test.js': [10, 20], 'vrste-2.test.js': [5, 0], 'vrste-3.test.js': [5, 0], 'vrste-4.test.js': [5, 0], 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/world3.test.mjs': [5, 0], 'browser/world4.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'browser/smoke3.test.mjs': [5, 0], 'browser/smoke4.test.mjs': [5, 0], 'browser/smoke5.test.mjs': [5, 0], 'browser/smoke6.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
 let nProg = 0;   // (--kratek: how many tracks)
 // The node and fleet suites' long tests (over 3 min): s on GitHub (the jobs »Fizika, AI in dirke« and »Vozila«, 19. 11. 2026, 68 real
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
@@ -584,7 +584,11 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
 // golden.test.js drives its scenarios on every processor; beside a browser test (software WebGL, the page's one thread) it leaves two of them
 // free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s; every such failure found was in a share with it)
-const ENV = (f) => f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
+// The plants' species (vrste.test.js, vrste-2 … vrste-4) build four worlds at once each, ~2 GB a process; side by side with other tests only
+// their share of the processors (four parts at once would be 16 of them: 29. 12. 2026)
+const ENV = (f) => /^vrste(-\d)?\.test\.js$/.test(f) && JOBS > 1 && !process.env.VRSTE_OTROK
+  ? { ...process.env, VRSTE_OTROK: String(Math.max(1, Math.round(require('os').cpus().length / Math.min(JOBS, list.length)))) }
+  : f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
   ? { ...process.env, GOLDEN_JOBS: String(Math.max(1, require('os').cpus().length - 2)) } : process.env;
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];

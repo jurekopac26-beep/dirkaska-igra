@@ -64,26 +64,6 @@ try {
   const c1 = await twice(xz), c2 = await step(xz), c3 = await at();
   T.check('Nazaj tapped twice at once: the step it was opened from, the button beneath it there not pressed by the second tap', c1.off && c1.menu === 'track' && !!c2.under && !c2.taps.length && c3.menu === 'track' && c3.screen === c1.screen, J({ c1, c2, c3 }));
 
-  // 2. a car for sale: the cheapest one not the player's
-  await garage(yardCar);
-  const sale = await fr.evaluate(() => { const g = window.__garage, L = g.ORDER.filter(id => !g.S.cars[id].own && id !== g.S.rent).map(id => [id, Core.CAREER.car[id]]).filter(e => e[1] > 0 && e[1] < g.S.money).sort((a, b) => a[1] - b[1]); return L[0]; });
-  await pick(sale[0]); const s0 = await gar(); await fr.dblclick('#g-go'); const s1 = await gar();
-  await fr.waitForTimeout(800); const s2 = await gar();
-  T.check('a car for sale, its button tapped twice at once: bought once, the garage stays open with it', s0.act === 'buy' && !s0.own && s1.own && s1.n === s0.n + 1 && s1.money === s0.money - sale[1] && s1.car === sale[0] && s2.shown && s2.n === s1.n && s2.money === s1.money && s2.act === 'go', J({ sale, s0, s1, s2 }));
-  await fr.click('#g-go'); const a5 = await left();
-  T.check('... then Izberi goes on to the tracks with it', tracks(a5, sale[0]), J(a5));
-
-  // 3. the car for rent: the button for the next car brings it to the table (avti / kamioni first, if it stands in the other half)
-  await garage(yardCar);
-  const hire = await fr.evaluate(() => { const g = window.__garage, $ = (s) => document.querySelector(s), here = () => g.cabinet()[1] === g.S.car;
-    for (const half of ['', 'velika', 'osebna']) { if (half && !here()) $(`#g-vrsta [data-act="${half}"]`).click(); for (let n = 0; !here() && n < 40; n++) $('#g-next').click(); }
-    g.advance(6); return here() && $('#g-rent').getClientRects().length ? g.S.car : ''; });
-  const r0 = await gar(), fee = await fr.evaluate(() => Math.max(1000, Math.round(Core.CAREER.car[window.__garage.S.car] * 0.05 / 50) * 50));
-  await fr.dblclick('#g-rent'); const r1 = await gar(); await fr.waitForTimeout(800); const r2 = await gar();
-  T.check('a car for rent, Najemi tapped twice at once: rented once, the garage stays open with it', !!hire && r0.car === hire && r0.act === 'buy' && !r0.own && !r0.rent && r1.rent === r0.car && r1.money === r0.money - fee && r1.n === r0.n && r2.shown && r2.money === r1.money && r2.rent === r0.car && r2.act === 'go', J({ hire, fee, r0, r1, r2 }));
-  await fr.click('#g-go'); const a6 = await left();
-  T.check('... then Izberi goes on to the tracks with the rented car', tracks(a6, r0.car), J(a6));
-
   // 4. a car of the full game, in the profile Začetnik
   await garage(yardCar); await fr.evaluate(() => document.querySelector('#g-modes [data-mode="free"]').click());
   const lock = await fr.evaluate(() => { const g = window.__garage; return g.ORDER.find(id => !g.S.cars[id].own && g.S.car !== id && (g.pickCar(id), g.advance(6), document.getElementById('g-go').dataset.act === 'locked')); });
@@ -99,7 +79,9 @@ try {
 
   // 6. a championship's Izberi avto: the race's track is given
   const champ = J({ v: 1, id: 'domaci', diff: 1, car: 'levs', n: 19, rounds: [] });
-  await act('to-title'); await page.evaluate((c) => localStorage.setItem('tdgp-champ', c), champ); await act('to-champ'); await screen('champ'); await act('champ-car'); await screen('car');
+  await act('to-title'); await page.evaluate((c) => localStorage.setItem('tdgp-champ', c), champ);
+  await page.reload(); await menuUp(); await tapsAgain(page); await act('to-champ');   // (the game reads the championship as it starts)
+  await screen('champ'); await act('champ-car'); await screen('car');
   const word = async (id) => { await pick(id); const b = await gar(); await fr.click('#g-go'); const c = await gar(); await fr.waitForTimeout(1800); return { b, c, d: await gar() }; };
   const chosen = (w, id) => w.b.act === 'go' && w.c.shown && w.c.done && /✓/.test(w.c.go) && !!w.c.says && w.d.shown && w.d.car === id && w.d.go === 'Izberi' && !w.d.done;
   await garage(() => act('car-garage')); const w1 = await word('ris'); await fr.click('.g-foot [data-act="back"]'); const a8 = await left(), kept = await page.evaluate(() => localStorage.getItem('tdgp-champ'));
@@ -107,11 +89,27 @@ try {
 
   // 7. the career's map
   await act('to-title'); await menuUp(); await tapsAgain(page);   // (the garage closed just now: a click of the test's own only once the game takes taps again)
-  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 120000 }); };
+  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 120000 }); };
   await toMap(); await garage(() => page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click()));
+  // 7a. there, a car for sale: the cheapest one not the player's (from Single race every car is driven free: nothing to buy)
+  const sale = await fr.evaluate(() => { const g = window.__garage, L = g.ORDER.filter(id => !g.S.cars[id].own && id !== g.S.rent).map(id => [id, Core.CAREER.car[id]]).filter(e => e[1] > 0 && e[1] < g.S.money).sort((a, b) => a[1] - b[1]); return L[0]; });
+  await pick(sale[0]); const s0 = await gar(); await fr.dblclick('#g-go'); const s1 = await gar();
+  await fr.waitForTimeout(800); const s2 = await gar();
+  T.check('a car for sale, its button tapped twice at once: bought once, the garage stays open with it', s0.act === 'buy' && !s0.own && s1.own && s1.n === s0.n + 1 && s1.money === s0.money - sale[1] && s1.car === sale[0] && s2.shown && s2.n === s1.n && s2.money === s1.money && s2.act === 'go', J({ sale, s0, s1, s2 }));
+  const w5 = await word(sale[0]); T.check('... then Izberi chooses it, the garage stays', chosen(w5, sale[0]), J(w5));
+
+  // 7b. the car for rent: the button for the next car brings it to the table (avti / kamioni first, if it stands in the other half)
+  const hire = await fr.evaluate(() => { const g = window.__garage, $ = (s) => document.querySelector(s), here = () => g.cabinet()[1] === g.S.car;
+    for (const half of ['', 'velika', 'osebna']) { if (half && !here()) $(`#g-vrsta [data-act="${half}"]`).click(); for (let n = 0; !here() && n < 40; n++) $('#g-next').click(); }
+    g.advance(6); return here() && $('#g-rent').getClientRects().length ? g.S.car : ''; });
+  const r0 = await gar(), fee = await fr.evaluate(() => Math.max(1000, Math.round(Core.CAREER.car[window.__garage.S.car] * 0.05 / 50) * 50));
+  await fr.dblclick('#g-rent'); const r1 = await gar(); await fr.waitForTimeout(800); const r2 = await gar();
+  T.check('a car for rent, Najemi tapped twice at once: rented once, the garage stays open with it', !!hire && r0.car === hire && r0.act === 'buy' && !r0.own && !r0.rent && r1.rent === r0.car && r1.money === r0.money - fee && r1.n === r0.n && r2.shown && r2.money === r1.money && r2.rent === r0.car && r2.act === 'go', J({ hire, fee, r0, r1, r2 }));
+  const w6 = await word(hire); T.check('... then Izberi chooses the rented car, the garage stays', chosen(w6, hire), J(w6));
   const w2 = await word('levs'); await fr.click('.g-foot [data-act="back"]'); const a9 = await left();
-  T.check('from the career\'s map: the car chosen, the garage stays; its Nazaj as before', chosen(w2, 'levs') && a9.off && a9.car === 'levs', J({ w2, a9 }));
-  await garage(yardCar); await pick('ris'); await fr.click('#g-go'); const a10 = await left();
+  const zem = await page.waitForFunction(() => MenuAtlas.isOpen(), null, { timeout: 60000 }).then(() => true, () => false);
+  T.check('from the career\'s map: the car chosen, the garage stays; its Nazaj back to the map', chosen(w2, 'levs') && a9.off && a9.car === 'levs' && zem, J({ w2, a9, zem }));
+  await page.reload(); await menuUp(); await tapsAgain(page); await page.click('[data-act="single"] >> visible=true'); await garage(yardCar); await pick('ris'); await fr.click('#g-go'); const a10 = await left();
   T.check('... and after it the track step\'s garage goes on to the tracks again', tracks(a10, 'ris'), J(a10));
 
   // 8. garaza.html as a page of its own: its address says what the game's frame is told

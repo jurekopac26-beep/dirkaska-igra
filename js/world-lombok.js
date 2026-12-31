@@ -737,13 +737,14 @@
   // their greens go over to the dry season's straw and dust, save where the ground is green
   function lbSuho(root) {
     const TL = lbTla(); let n = 0;
+    const suho = (x, z, r, g, b) => { const t = sstep(0.8, 1.1, g / Math.max(r, 0.01)) * (1 - 0.35 * (TL ? TL(x, z, 3) : 0)); if (t <= 0) return null; const L = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55 + 0.23; return [lerp(r, L * 1.16, t), lerp(g, L * 1.0, t), lerp(b, L * 0.74, t)]; };
+    if (World.podrast) World.podrast.popravi((x, y, z, c) => { const e = suho(x, z, c[0], c[1], c[2]); if (e) for (let j = 0; j < 3; j++) c[j] = e[j]; });   // (the tufts and patches of js/world-podrast.js)
     root.traverse((m) => { if (!m.isMesh || !m.userData.rob) return;
       const C = m.geometry.attributes.color, A = m.geometry.attributes.position; if (!C) return;
-      for (let k = 0; k < C.count; k++) { const r = C.getX(k), g = C.getY(k), b = C.getZ(k), t = sstep(0.8, 1.1, g / Math.max(r, 0.01)) * (1 - 0.35 * (TL ? TL(A.getX(k), A.getZ(k), 3) : 0));
+      for (let k = 0; k < C.count; k++) { const r = C.getX(k), g = C.getY(k), b = C.getZ(k);
         const e = m.name === 'lombok lise' ? sstep(1.22, 1.45, r / Math.max(g, 0.01)) * (1 - (TL ? TL(A.getX(k), A.getZ(k), 2) : 0)) : 0;   // (the red-brown streaks by the kerbs: dust, save on the red earth)
         if (e > 0) { const L = 0.3 * r + 0.59 * g + 0.11 * b, h = L * 0.6 + 0.2; C.setXYZ(k, lerp(r, h * 1.13, e), lerp(g, h, e), lerp(b, h * 0.82, e)); n++; continue; }
-        if (t <= 0) continue;
-        const L = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55 + 0.23; C.setXYZ(k, lerp(r, L * 1.16, t), lerp(g, L * 1.0, t), lerp(b, L * 0.74, t)); n++; }
+        const q = suho(A.getX(k), A.getZ(k), r, g, b); if (q) { C.setXYZ(k, q[0], q[1], q[2]); n++; } }
       C.needsUpdate = true; });
     return n;
   }

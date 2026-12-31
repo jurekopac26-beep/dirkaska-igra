@@ -153,29 +153,36 @@
  },
  "world": {
   "livorno": {
-   "meshes": 2317,
-   "verts": 3241904,
-   "instances": 38103,
+   "meshes": 2389,
+   "verts": 2216435,
+   "instances": 36310,
    "props": 9,
    "crowd": 401,
-   "world": "dcb1deed",
+   "world": "bca951fe",
    "propsHash": "bd604ff5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "fc386814",
+    "-:MeshLambertMaterial": "b47436fa",
+    "-:MeshBasicMaterial": "9f9a2a1a",
     "-:MeshPhongMaterial": "be62d31",
     "crowd:MeshLambertMaterial": "c09b6636",
-    "rob:MeshLambertMaterial": "2e279e0e",
+    "rob:MeshLambertMaterial": "2a84c310",
     "realizem-s4:MeshLambertMaterial": "63ed1e54",
     "flags:MeshLambertMaterial": "34784006",
-    "ao:MeshBasicMaterial": "6f6aa091",
+    "ao:MeshBasicMaterial": "5e5a6833",
     "tyremarks:MeshBasicMaterial": "c2faa419",
     "roadwear:MeshLambertMaterial": "85e463e5",
     "zivice0:MeshLambertMaterial": "1ce1879b",
     "zivice2:MeshLambertMaterial": "fe289e79",
-    "-:MeshBasicMaterial": "48c799fd",
     "worn:MeshLambertMaterial": "55114be9",
-    "brakeBoards:MeshLambertMaterial": "43625280"
+    "brakeBoards:MeshLambertMaterial": "43625280",
+    "vrsta-pinija:MeshLambertMaterial": "fee9ee10",
+    "vrsta-hrast:MeshLambertMaterial": "91ed2f80",
+    "vrsta-cipresa:MeshLambertMaterial": "848d02a0",
+    "vrsta-alepski:MeshLambertMaterial": "f82fc0b9",
+    "podrast-trava:MeshLambertMaterial": "b956d615",
+    "podrast-grmi:MeshLambertMaterial": "f59bd8c",
+    "podrast-tla:MeshLambertMaterial": "f39b125f"
    }
   }
  }

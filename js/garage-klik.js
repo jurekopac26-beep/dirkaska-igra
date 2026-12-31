@@ -68,7 +68,8 @@ window.GarageKlik = (() => {
       const v = g && M.final > 0 && M.redline > 0 && M.rw > 0 ? M.redline / (g * M.final) * Math.PI / 30 * M.rw * 3.6 : 0, o = A ? 10 * (6.5 + 17 * (A.amax * (1 + (M.aero || 0) * 1111) - 1.72)) : 50;
       return [[Math.round(v), 'km/h'], [Math.max(1, Math.min(100, Math.round(o))), tr('oprijem')], [Math.round(M.kw || 0), 'kW'], [Math.round(M.mass || 0), 'kg']];
     };
-    P.owns = (el, k) => k === 0 || el === 'barva' || !!(car().have && car().have[el] && car().have[el].includes(k)) || has(el) === k;
+    // (W.zastonj: opened from Single race, js/garage.js: every part and the service free there)
+    P.owns = (el, k) => k === 0 || W.zastonj() || el === 'barva' || !!(car().have && car().have[el] && car().have[el].includes(k)) || has(el) === k;
     // (a light: the four kinds its drawer had, by their own names and prices, the car's own first (P861, js/garage.js: D4), not the game's whole list)
     P.options = (el) => { if (el === 'barva') return W.offer(car().color).map((k) => ({ k, ime: tr(BARVE[k][1]), cena: 0, barva: barva(k) }));
       if (W.D4[el]) return W.D4[el].filter((q, i) => !i || q[3]).map((q, i) => i ? { k: q[3][0] * 4 + q[3][1] + 1, t: q[3][0], j: q[3][1], ime: nm(q[0]), cena: W.price(el, q[3][0], q[3][1]) } : { k: 0, ime: nm(q[0]), cena: 0 });
@@ -180,7 +181,7 @@ window.GarageKlik = (() => {
     const imeDela = (e) => e === 'servis' ? tr('Servis') : P.ime(e);
     // servis: stanje in cene iz današnjega servisnega lista (js/garage.js); prikaže jih ta meni, plačilo in potek ostaneta garažina
     const servis = () => {
-      W.openMenu({ el: 'servis', sel: [0, 3] }); const m = $('g-menu'), t = (b, q) => b.querySelector(q).textContent, C = [...m.querySelectorAll('.g-tl')].map((b, k) => ({ k, ime: t(b, 'b'), stanje: k < 3 ? t(b, 'small') : tr('Vse troje'), svg: b.querySelector('svg').outerHTML, cena: +t(b, 'i').replace(/\D/g, '') || 0, ok: b.classList.contains('fit') || !/\d/.test(t(b, 'i')) }));
+      W.openMenu({ el: 'servis', sel: [0, 3] }); const m = $('g-menu'), t = (b, q) => b.querySelector(q).textContent, C = [...m.querySelectorAll('.g-tl')].map((b, k) => ({ k, ime: t(b, 'b'), stanje: k < 3 ? t(b, 'small') : tr('Vse troje'), svg: b.querySelector('svg').outerHTML, cena: +t(b, 'i').replace(/\D/g, '') || 0, ok: b.classList.contains('fit') || !W.zastonj() && !/\d/.test(t(b, 'i')) }));
       C.stanje = t(m, '.g-mh span'); if (W.menu) W.closeMenu(); return C;
     };
     let SV = [];
@@ -247,7 +248,7 @@ window.GarageKlik = (() => {
     const DVA = ['platisca', 'gume'], dvoje = (e) => DVA.includes(e) && DVA.every(x => moji().some(g => g[2].includes(x)));
 
     /* ---------------- risanje ---------------- */
-    const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span' + (P.zaklenjen(e, k) ? ' class="zk">' + ic('kljuc') : '>') + P.num(P.price(e, k)) + kov + '</span>';
+    const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' || W.zastonj() && !P.zaklenjen(e, k) ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) && !P.zaklenjen(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span' + (P.zaklenjen(e, k) ? ' class="zk">' + ic('kljuc') : '>') + P.num(P.price(e, k)) + kov + '</span>';
     const rob = (e) => { e.style.setProperty('--l', e.scrollLeft > 4 ? '30px' : '0px'); e.style.setProperty('--d', e.scrollLeft < e.scrollWidth - e.clientWidth - 4 ? '30px' : '0px'); };   // (vrstica, ki se nadaljuje, se na robu zabriše)
     for (const e of [el.sk, el.cip, el.moz, el.vec]) e.addEventListener('scroll', () => rob(e), { passive: true });
     root.addEventListener('wheel', (e) => { const v = e.target.closest('.gk-sk, .gk-cip, .gk-moz, .gk-vec'); if (v && !e.deltaX && v.scrollWidth > v.clientWidth + 1 && v.scrollHeight <= v.clientHeight + 1) { v.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1); e.preventDefault(); } }, { passive: false });   // (miška: kolešček premakne vrstico, ki je daljša od ploskve)
@@ -279,7 +280,7 @@ window.GarageKlik = (() => {
       el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + tr(st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt); if (!e) { el.st.innerHTML = P.stevilke().map(x => '<span><b>' + P.num(x[0]) + '</b>' + x[1] + '</span>').join(''); return; }
       if (e === 'servis') {
         const x = SV[st.k] || { ok: true }, malo = x.cena > W.denarZa(c), ne = x.ok || malo; el.gl.className = 'gk-gl' + (x.ok ? ' je' : ''); el.gl.disabled = ne;
-        el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : malo ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;
+        el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : malo ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok || !x.cena ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;
       }
       const p = P.price(e, st.k), je = st.k === P.has(e), ne = !c.own && e !== 'barva', zk = !je && !ne && P.zaklenjen(e, st.k), t = tr(je ? 'Vgrajeno' : ne ? 'Najprej kupi avto' : zk ? 'Najprej športni paket' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
       el.gl.className = 'gk-gl' + (je ? ' je' : zk ? ' zk' : ''); el.gl.disabled = je || ne || zk || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : zk ? ic('kljuc') : '') + '<span>' + t + '</span>' + (p && !je && !zk && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');

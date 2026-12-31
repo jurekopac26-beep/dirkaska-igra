@@ -16,6 +16,8 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' });
+  // (the low clumps given to js/world-podrast.js while the world is built: it keeps no list of them; the sasa by the blue of its leaves, js/world-hakone.js)
+  await page.evaluate(() => { const P = World.podrast; if (!P) return; const f = P.sop; window.__sasa = []; P.sop = function (vr, x, y, z, w, h, c) { const ok = f.apply(this, arguments); if (ok && vr === 1 && Math.abs(c[2] - 0.9 * 0.13) < 1e-9) window.__sasa.push([x, z]); return ok; }; });
   await startTrack(page, 'hakone');
   const r = await page.evaluate(() => {
     const W = Render.world, A = World.api, Tr = window.__game.race.track, S = W.stats, m4 = new THREE.Matrix4(), v = new THREE.Vector3();
@@ -36,13 +38,22 @@ try {
     // life in the woods' glades, World.life: scaled to nothing, counted apart)
     let plants = 0, far = 0, onRoad = 0, cut = 0, onRail = 0; const badF = [], badR = [], badB = [];
     W.root.traverse(o => {
-      if (!o.isInstancedMesh || (o.material !== W.treeMat && o.material !== W.treeMat2)) return;
+      if (!o.isInstancedMesh || (o.material !== W.treeMat && o.material !== W.treeMat2 && (o.material || {}).name !== 'vrDalec')) return;   // (vrDalec: the same places drawn in the plant's own species, js/world-vrste.js)
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); const e = m4.elements; if (e[0] === 0 && e[5] === 0 && e[10] === 0) { cut++; continue; }
         v.setFromMatrixPosition(m4); const x = v.x + o.position.x, z = v.z + o.position.z, n = A.vrNear(x, z); plants++;
         if (n.i < 0 || n.d > 64) { far++; if (badF.length < 4) badF.push([+x.toFixed(0), +z.toFixed(0)]); }
         else if (n.dd < 0.6) { onRoad++; if (badR.length < 4) badR.push([+x.toFixed(1), +z.toFixed(1), +n.dd.toFixed(2)]); }
         if (railD(x, z) < 3) { onRail++; if (badB.length < 4) badB.push([+x.toFixed(1), +z.toFixed(1)]); } }
     });
+    // the sasa drawn as low clumps by js/world-podrast.js: the places the builder gave it (window.__sasa, below) count as planted, and the clumps drawn there
+    // (none to two for a place, inside the old plant's circle) stand past the barrier line, off the railway
+    const SL = window.__sasa || [], clumps = SL.length, atP = (x, z, m) => { const n = A.vrNear(x, z);
+      if (n.i < 0 || n.d > 64) { far++; if (badF.length < 4) badF.push([+x.toFixed(0), +z.toFixed(0)]); }
+      else if (n.dd < m) { onRoad++; if (badR.length < 4) badR.push([+x.toFixed(1), +z.toFixed(1), +n.dd.toFixed(2)]); }
+      if (railD(x, z) < 3) { onRail++; if (badB.length < 4) badB.push([+x.toFixed(1), +z.toFixed(1)]); } };
+    let clumpsD = 0; plants += clumps; const gr = new Map();
+    for (const p of SL) { const [x, z] = p; atP(x, z, 0.6); for (const a of [-1, 1]) for (const b of [-1, 1]) { const k = Math.floor((x + a) / 4) + ',' + Math.floor((z + b) / 4), c = gr.get(k); if (!c) gr.set(k, [p]); else if (!c.includes(p)) c.push(p); } }
+    const PS = World.podrast && World.podrast.stanje(); if (PS) for (const V of PS.P) if (V.vr === 1) for (let q = 12; q < V.A.length; q += 16) { const x = V.A[q], z = V.A[q + 2]; if ((gr.get(Math.floor(x / 4) + ',' + Math.floor(z / 4)) || []).some(p => Math.hypot(p[0] - x, p[1] - z) < 1)) { clumpsD++; atP(x, z, 0); } }
     // the buildings: each box off the road (its corners and middle past the barrier line), within ~75 m of it
     let bOn = 0, bFar = 0; const bBad = [];
     for (const [x, z, L, Wd, a] of W.bldBoxes) { const c = Math.cos(a), s = Math.sin(a);
@@ -103,7 +114,7 @@ try {
     let bed = 0; for (let m = 660; m <= 1010; m += 10) { const i = Tr.idx(at(m)); let lo = 0;
       for (const sd of [-1, 1]) for (let o = 4; o <= 40; o += 3) { const q = sd * ((sd > 0 ? Tr.br[i] : Tr.bl[i]) + o); lo = Math.min(lo, A.vrGround(Tr.px[i] + Tr.nx[i] * q, Tr.pz[i] + Tr.nz[i] * q) - Tr.hy[i]); } if (lo < -4) bed++; }
     const dj = W.marks.dejama, dod = W.marks.dodelava || {}, znam = { bed, loki: dod.loki, galerija: dod.galerija, dejama: dj ? Math.round(Math.hypot(dj.x1 - dj.x0, dj.z1 - dj.z0)) : 0 };
-    return { S, znam, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot, foot2,
+    return { S, znam, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, clumps, clumpsD, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot, foot2,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
@@ -113,8 +124,8 @@ try {
     `${r.nBld} buildings, missing ${JSON.stringify(r.bGone)}; ${r.bSteep} big ones on a slope, ${r.bPlinth} on a plinth over 0.5 m`);
   T.check('the bank under the railway high over the road rises evenly (no row of teeth: up-down swings under 16 m in 30 m along it)', r.teeth < 16, `${r.teeth.toFixed(1)} m at ${r.teethAt} m`);
   T.check('the forest, thinned for the phone: the canopy model\'s trees (12 000-20 000 of its 34 000) and more where the woods are (3 500-8 000), the cedars fewer than the others, sasa on the verges; every plant within 64 m of the road (the rule of 60 m), past the barrier line, no tree on the railway; every one planted drawn but those the road\'s thinning leaves out (W.thinned)',
-    S.trees > 12000 && S.trees < 20000 && S.fill > 3500 && S.fill < 8000 && S.cedars < 0.4 * (S.trees + S.fill) && S.sasa > 2500 && r.plants + r.cut + r.thin >= S.trees + S.fill + S.sasa && r.cut < 0.15 * (r.plants + r.cut) && r.far === 0 && r.onRoad === 0 && r.onRail === 0,
-    `${S.trees} + ${S.fill} trees (${S.cedars} cedars), ${S.sasa} sasa, ${r.plants} drawn (${r.cut} taken out for the glades, ${r.thin} left out by the road's thinning, W.thinned); ${r.far} beyond 64 m ${JSON.stringify(r.badF)}, ${r.onRoad} on the road ${JSON.stringify(r.badR)}, ${r.onRail} on the railway ${JSON.stringify(r.badB)}`);
+    S.trees > 12000 && S.trees < 20000 && S.fill > 3500 && S.fill < 8000 && S.cedars < 0.4 * (S.trees + S.fill) && S.sasa > 2500 && (!r.clumps || r.clumpsD > 0.4 * r.clumps) && r.plants + r.cut + r.thin >= S.trees + S.fill + S.sasa && r.cut < 0.15 * (r.plants + r.cut) && r.far === 0 && r.onRoad === 0 && r.onRail === 0,
+    `${S.trees} + ${S.fill} trees (${S.cedars} cedars), ${S.sasa} sasa, ${r.plants} drawn (${r.clumps} of them as ${r.clumpsD} low clumps, js/world-podrast.js; ${r.cut} taken out for the glades, ${r.thin} left out by the road's thinning, W.thinned); ${r.far} beyond 64 m ${JSON.stringify(r.badF)}, ${r.onRoad} on the road ${JSON.stringify(r.badR)}, ${r.onRail} on the railway ${JSON.stringify(r.badB)}`);
   T.check('the mountain railway: ~5.8 km of it (all its data, out to ~170 m from the road), the one level crossing, within 300 m of Kowakidani, hydrangeas along it, the stations\' platforms',
     S.railM > 5000 && S.crossings === 1 && r.dK < 300 && S.hydrangeas > 500, `${S.railM} m, ${S.crossings} crossings (${Math.round(r.dK)} m from Kowakidani), ${S.hydrangeas} hydrangeas`);
   T.check('the landmarks by the road as they stand: the ribs of the two tied-arch bridges (two each), the old road\'s gallery, the railway\'s truss (~60 m) over the valley, the river\'s bed metres under the road at 660-1010 m',

@@ -14,16 +14,23 @@ try {
   await ready();
   await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 4200, cars: window.__game.carOrder, upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
   await page.reload(); await ready();
+  // (the map is built inside the tap itself, about 8 s of one core; the menu behind it, drawn in software, took a quarter more: on a slow
+  // GitHub machine a tap went over its 30 s, 30. 12. So the page does not draw while the map opens, and draws again once it is open)
+  const still = async (fn) => {
+    await page.evaluate(() => { const raf = window.requestAnimationFrame, held = []; window.__draw = () => { window.requestAnimationFrame = raf; for (const f of held) raf(f); }; window.requestAnimationFrame = (f) => held.push(f); });
+    const t = Date.now(); await fn(); await page.evaluate(() => window.__draw()); await page.waitForTimeout(400);
+    console.log('     the map opened in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s');
+  };
   const st = () => page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.krog'), h = s && s.querySelector('h2');
     return { atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), sheet: s ? (s.classList.contains('cesta') ? 'cesta' : 'krog') : null, h: h ? h.textContent.replace(/[\d,.\s]+$/, '').replace('‹', '').trim() : '',
       sub: s ? (s.querySelector('.kp-prog b') || {}).textContent || '' : '', cards: s ? s.querySelectorAll('.kk-list .kk-card').length : 0 }; });
   const menuClick = (sel) => page.evaluate((q) => document.getElementById('menu-host').shadowRoot.querySelector(q).click(), sel);
-  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
+  const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
   // SCHOOL (17. 12.): its list (12 tasks, 4 stages, a START each); CIRCUIT before its stage 1 locked (3 tasks missing, TO SCHOOL)
   const lst = () => page.evaluate(() => { const l = MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-list'); return l ? { cls: l.className, rows: l.querySelectorAll('[data-sola]').length,
     st: l.querySelectorAll('li.st').length, off: l.querySelectorAll('li.off').length, cta: !!l.querySelector('[data-solaopen]'), sub: (l.querySelector('header small') || {}).textContent } : null; });
   const shot = process.env.POSNETKI;
-  await toMap();
+  await still(toMap);
   T.check('the career map open', (await st()).atlas);
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);   // (SCHOOL off the phone's first view: its capsule clicked as a tap would)
   const sc = await lst();
@@ -56,14 +63,14 @@ try {
   const after = await sola();
   T.check('START: the drive; nothing recorded before its end, all 12 tasks done after it', !before.some(v => v > 0) && after.length === 12 && after.every(v => v >= 50), JSON.stringify({ before, after }));
   await page.reload(); await ready();
-  await toMap();
+  await still(toMap);
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
   const sp = await lst(), again = await page.evaluate(() => MenuAtlas.root().querySelector('[data-sola="0"]').textContent);
   T.check('SCHOOL after the drive: its task done, ★ 1/1, AGAIN', sp && sp.sub === '★ 1/1' && again === 'AGAIN', JSON.stringify(sp) + again);
   // stages 1 and 2 driven (the least a task needs, 50 %, in the last three): both open
   await page.evaluate(() => { MenuAtlas.close(true); const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50]; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await page.reload(); await ready();
-  await toMap();
+  await still(toMap);
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
   T.check('OPEN ROADS tapped: its sheet, the map closed, 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 6, JSON.stringify(or));

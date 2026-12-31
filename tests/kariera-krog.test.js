@@ -75,16 +75,14 @@ check('the difficulty: 4 (lahka … super težka), no pick in CIRCUIT any more (
   check('SCHOOL stage 1 (one at 4th, 0 %): CIRCUIT still locked, 1 task missing', !w.sola.krog && w.sola.manjka.krog.length === 1 && w.sola.manjka.krog[0].i === 0);
   c = K.solaZapis(c, 0, 3); c = K.solaZapis(c, 0, 1); c = K.solaZapis(c, 0, 2); w = K.view(c, P, ['mali']);
   check('SCHOOL stage 1 done: CIRCUIT open, OPEN ROADS not; the best kept (1st, then 2nd)', w.sola.krog && !w.sola.cesta && w.sola.naloge[0].best === 100);
-  check('the difficulty not offered before the first race', !w.tezavnost.ponudi && w.tezavnost.izbire.length === 4);
-  c = Object.assign({}, c, { races: 1 }); w = K.view(c, P, ['mali']);
-  check('the difficulty offered after SCHOOL stage 1 and the first race', w.tezavnost.ponudi);
+  c = Object.assign({}, c, { races: 1 });
   c = K.diffIzbran(c); w = K.view(c, P, ['mali']);
-  check('the difficulty picked once: not offered again', !w.tezavnost.ponudi && w.tezavnost.izbrana);
+  check('the difficulty is asked before the career (the menu\'s window for a new career): the pick is kept in the save, the map asks nothing', c.pot.diffIzbran && !w.tezavnost);
   for (const t of K.SOLA.filter(t => t.stopnja === 2)) c = K.solaZapis(c, t.i, 1);
   w = K.view(c, P, ['mali']);
   check('SCHOOL stage 2 done: OPEN ROADS open', w.sola.cesta && w.sola.manjka.cesta.length === 0);
   const m = K.migrate(Object.assign(JSON.parse(JSON.stringify(c)), { v: 2 }));
-  check('SCHOOL kept in the save (migrate), the pick too', K.view(m, P, ['mali']).sola.zvezdice === w.sola.zvezdice && !K.view(m, P, ['mali']).tezavnost.ponudi);
+  check('SCHOOL kept in the save (migrate), the pick too', K.view(m, P, ['mali']).sola.zvezdice === w.sola.zvezdice && !!m.pot.diffIzbran);
 }
 const am = R.pokali.find(c => c.id === 'k-america');
 v = K.view(car, P, ['mali'], { id: 'k-america', done: 2, diff: 3 }).krog;
@@ -140,6 +138,11 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
   const d1 = rc({ difficulty: 1 }), a1 = rc({ difficulty: 1, aiLevel: 1 }), lv = [0, 0.2, 0.4, 0.6, 1, 1.4, 2, 2.6, 3].map(x => rc({ aiLevel: x }));
   check('Core: aiLevel 1 = srednja (the same row as without aiLevel); the pace (slowest, fastest skill) rising with the level up to the World cup\'s 3',
     JSON.stringify(a1) === JSON.stringify(d1) && lv.every((d, i) => !i || (d[0] > lv[i - 1][0] && d[1] > lv[i - 1][1])), lv.map(d => d[1].toFixed(3)).join(' '));
+  // super težka, chosen for the cup: its own row and line, whatever the cup's level (the World cup at težka: a harder težka, without them)
+  const RC = (o) => new C.Race(T, Object.assign({ numAI: 3, playerGrid: 4, laps: 2, playerModel: C.MODELS[4], phys: 'cs', seed: 5 }, o)), s0 = RC({ difficulty: 3 });
+  const S = ['k-asia', 'k-world', 'o-europe'].map(id => RC({ difficulty: 3, aiLevel: K.krogAI(id, 3) })), H = RC({ difficulty: 2, aiLevel: K.krogAI('k-world', 2) });
+  check('Core: a cup at super težka has super težka\'s rivals (their row, their own line), a cup at težka never',
+    !!s0.fast && S.every(r => r.diff === s0.diff && !!r.fast) && H.diff !== s0.diff && !H.fast, s0.diff.join(' ') + ' | ' + H.diff.join(' '));
 }
 
 // both laps rules side by side (game.js picks by `krog`): the stages' events by the track (KROGI), CIRCUIT and OPEN ROADS by the round
