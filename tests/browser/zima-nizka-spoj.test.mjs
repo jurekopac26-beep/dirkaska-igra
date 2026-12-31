@@ -3,7 +3,7 @@
 // swapped in, a lamp) brought its meshes back in the summer's colours, on Killar brown and green ground beside the snowy road in 110 of
 // its 212 cells from the start of the race on.
 // Killar (split at the start) and Trebević (nothing split by itself; js/world-prehod.js writes the land's colour of the season into the
-// joined ground): in the winter no mesh of a split cell has other colours than its cell; the picture from behind the car is the same joined
+// joined ground), Katu (its road's colours stay as built, noSeason, js/world-katu.js: the split meshes' too): in the winter no mesh of a split cell has other colours than its cell; the picture from behind the car is the same joined
 // and split, with the ordinary and with the cheaper shadows (settings.shadowLite); split in the winter, the summer brings back the colours
 // the world was built with. No page errors.
 //   node tests/browser/zima-nizka-spoj.test.mjs          (GAME_ROOT=<folder>: another copy of the game)
@@ -17,7 +17,7 @@ const probe = (page) => page.evaluate(() => {
   const g = __game, t = g.race.track, P = g.race.player, S = World.telefonSpoj, js = S.js.slice(), W = 480, H = 270; g.pause();
   const r = { key: Render.world.seasonKey, cells: js.length, split: js.filter(J => J.done).length };
   // the split cells some mesh of which has other values of the attribute n than the joined mesh had
-  const other = (n) => js.filter(J => { const c = J.mesh.geometry.attributes[n]; if (!J.done || !c || c.noSeason || !c.version) return false; let o = 0;
+  const other = (n) => js.filter(J => { const c = J.mesh.geometry.attributes[n]; if (!J.done || !c || !c.noSeason && !c.version) return false; let o = 0;
     for (const m of J.ms) { const a = m.geometry.attributes[n], k = a.count * a.itemSize; for (let i = 0; i < k; i++) if (Math.abs(a.array[i] - c.array[o + i]) > 1e-4) return true; o += k; } return false; }).length;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
   const shot = () => { cx.drawImage(Render.snapshot(P, 'chase', W), 0, 0, W, H); return cx.getImageData(0, 0, W, H).data; };
@@ -41,7 +41,7 @@ const probe = (page) => page.evaluate(() => {
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { detail: 'low', quality: 'normal', shadows: 1, camera: 'chase', weather: 'dry', season: 'winter', tod: 'day', mode: 'tt' }, { width: 480, height: 270 }, { seed: 11 });
   await page.evaluate(() => { const b = World.build; World.build = function () { const w = b.apply(this, arguments); window.__built = World.telefonSpoj.js.map(J => J.ms.map(m => { const a = m.geometry.attributes.color; return a ? a.array.slice() : null; })); return w; }; });   // (the colours as built, before the season)
-  for (const id of ['killar', 'trebevic']) {
+  for (const id of ['killar', 'trebevic', 'katu']) {
     await startTrack(page, id); const r = await probe(page); console.log('  ' + id + ' ' + JSON.stringify(r));
     T.check(id + ': the winter, cells joined', r.key === 'winter' && r.cells > 20, r.key + ' ' + r.cells);
     T.check(id + ': the cells split at the start as snowy as joined', r.start === 0, r.start + ' of ' + r.split);
