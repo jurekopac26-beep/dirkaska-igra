@@ -21,6 +21,11 @@ check('the free list: the eight and their variants', free.filter(d => !d.variant
 check('free: every other track of the menu is locked, none of the free ones and none of the hidden', C.TRACKS.every(d => M.zaklenjena(d) === (!d.hidden && !free.includes(d))) && M.zaklenjena(def('pikesg')) === false && !M.zaklenjena(null));
 store[M.RAZ_KEY] = 'full'; check('full: nothing is locked', !C.TRACKS.some(d => M.zaklenjena(d))); store[M.RAZ_KEY] = 'free';
 check('the full list: every track', C.TRACKS.every(d => M.vRazlicici(d, 'full')));
+{ // the order wherever a track is chosen (the user, 31. 12. 2026): the free ones first, then the others, each part as it was; in both editions
+  const ids = (L) => L.map(d => d.id).join(), is = (d) => F.includes(d.variantOf || d.id);
+  for (const r of ['full', 'free']) { store[M.RAZ_KEY] = r; for (const L of [C.TRACKS, C.TRACKS.slice().reverse()])
+    check(r + ': the free tracks first, then the others, each part in the order it had', ids(L.slice().sort(M.prosteNaprej)) === ids(L.filter(is).concat(L.filter(d => !is(d)))) && L.some(is) && !L.every(is)); }
+}
 check('the choice is not in a copy of the saved game', !M.RAZ_KEY.startsWith('tdgp-'));
 
 // the career: one path in both editions, the free one's events with a paid track locked (x.polna)
