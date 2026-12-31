@@ -2666,7 +2666,7 @@ Ne velja v izletni coni in ob stranski cesti; na `unf` progi velja samo pravilo 
   | prej | 2290 | 894 | 14,07 m | 0,91 % |
   | zdaj | 1429 | 107 | 0,94 m | 0,91 % |
 
-  Rastro 2620–2900 m: nad 40 cm 20 → 0, največ 0,60 → 0,30 m. Ostalo je 0,4–0,9 m na Pikes, Chapmanu in Bathurstu (bilo že prej). Avto se s sredino boka lahko še zapelje čez konico ograje v lasnici, ker jedro preverja samo vogale avta.
+  Rastro 2620–2900 m: nad 40 cm 20 → 0, največ 0,60 → 0,30 m. Pri telesu prikolice meja na korak velja samo tam, kjer pravilo črto popravi (sicer jo drži še vlačilec); vlaka v lasnicah Spa, Zandvoort in Montreal skočita največ 1,2 m, prej 29 m. Ostalo je 0,4–0,9 m na Pikes, Chapmanu in Bathurstu (bilo že prej). Avto se s sredino boka lahko še zapelje čez konico ograje v lasnici, ker jedro preverja samo vogale avta.
 - Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova, položni začetki Zandvoort, Monaco in Bathurst, ostri ovinki Zandvoort, Spa in Rastro).
 
 ### Drsenje ob ograji (`js/trki/drsenje.js`)

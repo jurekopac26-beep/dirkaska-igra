@@ -149,7 +149,9 @@ var TRKI_CELO = (function () {
   }
 
   // mera (K1862): koliko sme ograja avto prestaviti v enem koraku, kadar je vogal globlje od K.dale: K.naKorak in 1,5-kratna pot, ki jo vogal v tem koraku
-  // naredi proti njej. Pravi udarec globine nad tem nima; več je samo, kadar črta ali projekcija preskoči, in tedaj gre avto ven v nekaj korakih, ne v enem
+  // naredi proti njej. Pravi udarec globine nad tem nima; več je samo, kadar črta ali projekcija preskoči, in tedaj gre avto ven v nekaj korakih, ne v enem.
+  // Za telo prikolice (c.tl === true, tlMake) velja samo tam, kjer pravilo svet črto popravi (jedro, wallCollide): sicer ga drži še sedlo vlačilca, in počasno
+  // iztiskanje proti njemu bi vlaku dodajalo energijo
   function mera(c, wx, wz, pen, nx, nz, dt) { return pen > K.dale ? K.naKorak + 1.5 * dt * Math.max(0, -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz)) : 1e9; }
 
   // klic iz wallCollide (Realistična, vogal k avta c globoko pen v ograji z normalo (nx, nz); q poizvedba vogala, sd stran boksov, (wx, wz) odmik
