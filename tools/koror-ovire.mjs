@@ -4,7 +4,7 @@
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br): the bridge, the causeways, the short ones in the town;
 //   - the walls of the houses, as the game's world places them (js/world-prelaz.js, js/world-koror.js, js/world-realizem15-koror.js: the world is
 //     built here, ~15 s).
-// The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house 1 in 2), so that a car behind it slides along and does not jump. Where the
+// The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house 1 in 2, from 10 to 16 m past the edge 1 in 1), so that a car behind it slides along and does not jump. Where the
 // ground behind a rail falls to the lagoon (the bridge and the causeways, WATER) it opens slower, 1 in 3.3, and on past the 10 m line: no car gets behind the rail there,
 // over the water, or over the edge of the bridge (a fall over an edge is Killar's alone).
 //   node tools/koror-ovire.mjs            writes the line rock: [...] in js/tracks/koror.js
@@ -27,9 +27,8 @@ const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => { const A = k ? 
 // the rails
 const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr], water = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] && m <= w[1]); };
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP; if (kind[k] && kind[k][Math.min(T.N - 1, Math.round(s / T.ds))] === 0) R[k][j] = bar(k, s); }
-const rail = R.map(r => Array.from(r, v => v < INF));   // (a rail is drawn here)
 const shore = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] - SHORE && m <= w[1] + SHORE); };
-const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const wet = cap && shore(j), v = W[j - d] + STEP * (wet ? FLARE : g); if (v < W[j] && (!cap || wet || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
+const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const wet = cap && shore(j), v = W[j - d] + STEP * (wet ? FLARE : !cap && W[j - d] >= T.w + 10 ? 1 : g); if (v < W[j] && (!cap || wet || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
 ease(R[0], 1, 1); ease(R[1], 1, 2);
 // the houses (those by the park under the bridge lie below the road: not in its way)
 const H = [0, 1].map(() => new Float64Array(n).fill(INF)), blds = [];
@@ -39,15 +38,14 @@ for (const b of halls) put(b.x, b.z, b.L, b.W, b.ang, b.y1);
 const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
 for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i);
-  for (const sd of [-1, 1]) for (let o = T.w + 1; o <= T.w + 11.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
+  for (const sd of [-1, 1]) for (let o = T.w + 1; o <= T.w + FAR + 0.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
 }
 ease(H[0], 0.5); ease(H[1], 0.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (w <= T.w + 11.5 || R[k][j] < INF && w <= T.w + FAR) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) { const [sd, m, v] = runs[j], k = sd > 0 ? 1 : 0, a = Math.round((m + S0) / STEP);
-  if (v.length < 2 || Math.min(...v) > (T.w + 10) * 10 && !v.some((w, q) => rail[k][a + q])) runs.splice(j, 1); }   // (a house no nearer than 10 m past the edge: the car is put back anyway; a drawn rail holds it there too, a fast car would cross it before that)
+  if (w <= T.w + FAR) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);   // (the houses 10 m past the edge and further too, to FAR: a car went up to 4.5 m into them in the 0.3 s before it was put back)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/koror.js: the rock line differs'); process.exit(ok ? 0 : 1); }

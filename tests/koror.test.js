@@ -150,7 +150,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     return { m, side, out, behind: rl && sd * q.d - (sd > 0 ? q.br : q.bl) > 1, past, thru, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
   };
   const at = x => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
-  const free = [[100, 1], [150, -1], [710, -1], [1270, -1], [1280, 1], [1570, -1], [1740, -1], [2320, 1], [2350, -1], [3740, 1], [3170, -1], [3330, 1], [3530, -1]].map(([m, sd]) => go(m, sd));
+  // (130 m, not 150: from there a car runs into the house at 186 m, which holds it now)
+  const free = [[100, 1], [130, -1], [710, -1], [1270, -1], [1280, 1], [1570, -1], [1740, -1], [2320, 1], [2350, -1], [3740, 1], [3170, -1], [3330, 1], [3530, -1]].map(([m, sd]) => go(m, sd));
   check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${at(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
   const stand = (m, off) => { const { r, P } = race(m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1290, 3400].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
@@ -165,6 +166,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the same driven the wrong way, and forward by the gap at the islet (1056 m): with the line opening 1 in 1 a car came in behind the rail's end and went on over the water
   const back = [697, 713, 729, 800, 820, 1214, 1250, 1270, 1540].flatMap(m => [-1, 1].flatMap(sd => [[0.2, 30], [0.35, 22], [0.5, 18], [0.65, 16]].map(([a, v]) => go(m, sd, Math.PI - a, v)))).concat([780, 1040, 1046, 1050].flatMap(m => [[0.35, 22], [0.5, 18], [0.8, 16]].map(([a, v]) => go(m, -1, a, v))));
   check('no car behind a rail over the lagoon driven the wrong way or by the gap at the islet either', back.every(x => !x.fall && !x.behind), back.filter(x => x.fall || x.behind).map(at).join(' ') || `${back.length} ways off the road`);
+  // the houses 10-16 m past the edge: a car went up to 4.5 m into them before it was put back
+  const homes = [[1740, 1, 0.6, 20], [3440, 1, 0.6, 20], [3468, 1, 1.55, 10], [3576, 1, 0.35, 25], [3596, 1, 1.2, 14], [3600, 1, 1.55, 10], [3652, -1, 0.2, 40], [3684, -1, 0.35, 25]].map(q => go(...q));
+  check('the houses up to 16 m past the edge stop a car too', homes.every(x => x.wall), homes.filter(x => !x.wall).map(at).join(' ') || `${homes.length} ways into a house`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/koror-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails and the houses (tools/koror-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
