@@ -31,6 +31,9 @@ try {
       const culled = []; Render.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
       Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true });
       for (const o of culled) o.frustumCulled = true; Render.setDebug({ allCars: false });
+      // the hidden parts (the cars' other looks) the renderer sends to the card a few a frame (js/render.js warmStep), so how many were there depended
+      // on how many frames the computer had drawn: 470, 505 and 529 geometries for the same race. Drawn until none has come for 40 frames
+      let still = 0, n0 = -1; for (let k = 0; still < 40 && k < 600; k++) { Render.frame(0, 1, g.race.player, g.S.camera, { noFx: true }); const n = Render.info().memory.geometries; still = n === n0 ? still + 1 : 0; n0 = n; }
       for (let i = 0; i < 3; i++) { if (window.gc) window.gc(); await new Promise(r => setTimeout(r, 150)); }
       const inf = Render.info();
       return { geometries: inf.memory.geometries, textures: inf.memory.textures, programs: inf.programs ? inf.programs.length : 0, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0 };

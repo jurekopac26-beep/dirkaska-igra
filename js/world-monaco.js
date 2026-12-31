@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  const MC_ZLIJ = new WeakMap(), MC_MEGLA = { configurable: true, enumerable: true, get() { return undefined; }, set(L) { const z = MC_ZLIJ.get(this); Object.defineProperty(this, 'fogOut', { configurable: true, enumerable: true, writable: true, value: z(L) }); } };   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 51)
   const API = World.api;
   const { GB, Chunks, TAU, box, cone, cyl, ico, clamp, lerp, sstep, nearest, rng, vary, inPoly } = API;
   let T, P = null;
@@ -1169,7 +1170,7 @@
         kosi(at, (q) => { const m = new THREE.Mesh(q, l[0].material); m.name = l[0].name; m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.renderOrder = l[0].renderOrder; m.matrixAutoUpdate = false; neu.push(m); });
         const cena = (L) => L.reduce((q, m) => { const b = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere), c = b.center, r = b.radius * 0.7; return q + vid(c.x - r, c.x + r, c.z - r, c.z + r, 0) * (KLIC + cnt(m)); }, 0); if (cena(neu) >= cena(l)) { out2.push(...l); continue; } for (const m of l) if (m.parent && !set.has(m.parent)) m.parent.remove(m); for (const m of l) if (m !== out.ground) m.geometry.dispose(); for (const m of neu) { root.add(m); out2.push(m); } }
       return out2; };
-    Object.defineProperty(out, 'fogOut', { configurable: true, enumerable: true, get: () => undefined, set: (L) => Object.defineProperty(out, 'fogOut', { configurable: true, enumerable: true, writable: true, value: zlij(L) }) });
+    MC_ZLIJ.set(out, zlij); Object.defineProperty(out, 'fogOut', MC_MEGLA);
     add(facN, mF, true, true); add(facF, mF, false, false); soil(mV, 'zid'); add(far, mV, false, true);
     add(grs, soil(new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true }), 'trava'), false, true);
     const nG = grp.children.length;

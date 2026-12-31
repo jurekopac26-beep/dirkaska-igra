@@ -20,7 +20,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d3dc, sun: 0xffe3b8, sunI: 1.75, sky: 0xa6c4ea, gnd: 0x6a6a48, hemiI: 0.8, tint: [1.02, 1.0, 0.98], sat: 1.06, sunOff: [-97, 62, 53], split: [[0.94, 0.99, 1.07], [1.05, 1.01, 0.94]] },   // Seoul: a clear late spring afternoon, the city's haze in the distance, a warm sun 30 degrees up in the west-south-west, long shadows of the trees, a blue shade
     say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts and the benches by the paths)
-    id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     roadWear: 1.2,   // (a worn city road: the grey asphalt's patches and cracks; none on the red one, js/world-seoul.js, wearBare)
     recId: 'seoul2',   // (the road made longer, 2.98 km: its records and ghost apart from the old 2.48 km road's)
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Seoul, South Korea', desc: "A city track over Namsan hill in the middle of Seoul: 3.0 km of one-way park roads from the south slope over the tunnel and through the pine wood, past the viewpoint over the city and through a gap in the old city wall, along the wall to the top below the tower, then down the west slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.", escTo: 'Into the city' },
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
-    widths: [[-254.9, 4.6], [1404.1, 4.6], [1434.1, 4.5], [2670.1, 4.5], [2700.1, 6.2], [2894.1, 6.2], [2924.1, 5.0], [3219.3, 5.0]],
+    widths: [[-254.9, 5.5], [1404.1, 5.5], [1434.1, 5.5], [2670.1, 5.5], [2700.1, 6.2], [2894.1, 6.2], [2924.1, 5.5], [3219.3, 5.5]],
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics);
     // the rain (rainP above) on about one race in five: 80.9 days a year with 1 mm or more (WMO climate normals 1981-2010, Seoul station 47108)
     medals: { cs: [91, 95, 103], wet: { cs: [110, 116, 124] }, winter: { cs: [107, 112, 121], wet: { cs: [131, 138, 148] } } },

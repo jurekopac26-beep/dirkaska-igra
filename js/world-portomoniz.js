@@ -419,6 +419,7 @@
   /* winter: the pictures and shaders below are made for the summer's grass, on the snow they came out burnt white, green and brown. js/render.js seasonWorld
      has every material worked out anew when the season changes, so under snow (WIN) the ground, the strip by the road and the walls take the shared
      builder's own shader and picture back (snowy), the leaves lose their warm tints (FROST). The key gets '-w'; in summer nothing changes */
+  const PM_LO = new WeakMap(), PM_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...PM_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const WIN = (out) => !!out && out.seasonKey === 'winter';
   function snowy(m, out, snow) {   // (called once m has its own shader; was: what the shared builder gave it, asBuilt; snow: the height the slope's rock is laid by)
     const was = m.userData.pmWas, own = m.onBeforeCompile, key = m.customProgramCacheKey; delete m.userData.pmWas;
@@ -1045,7 +1046,7 @@
         const g = o.geometry, q = LV.get(g.index), c = shapes.get(g.index) || kiteGeo(g, { n: 0, f: q ? q.n : g.index.count, d: 0 }, 0.5), n = new THREE.BufferGeometry(); shapes.set(g.index, c); n.setAttribute('position', c.attributes.position); n.setIndex(c.index); n.boundingSphere = g.boundingSphere;
         const m = new THREE.InstancedMesh(n, SHM || (SHM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), o.count); m.instanceMatrix = o.instanceMatrix; m.customDepthMaterial = dk;
         m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.castShadow = true; m.visible = o.castShadow = false; o.parent.add(m); return [m, o]; }));
-      if (more.length) Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(v) { if (v) v.push(...more); Object.defineProperty(out, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } });
+      if (more.length) { PM_LO.set(out, more); Object.defineProperty(out, 'shadowLo', PM_SENCE); }
     }
     levels(root, out);
     for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }

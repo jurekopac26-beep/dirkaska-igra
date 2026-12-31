@@ -25,9 +25,11 @@ try {
     JSON.stringify({ vis: a1.vis, len: (a1.link || '').length, ghost: a1.ghost, lap: a1.lap }));
 
   // 2. Bor opens it: the challenge's screen, on the title too; the address cleaned
+  // (Ana's phone put away first: its results went on drawing in the same graphics process, and Bor's screen, which comes with his first frames, was not there in 30 s on GitHub, 30. 12.)
+  await A.ctx.close();
   const B = await openGame(browser, srv.base + '/index.html' + a1.link.slice(a1.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: DRUGA, name: 'Bor', car: 0, color: 0, weather: 'dry', tod: 'day', season: 'summer' }, { width: 390, height: 844 }, { seed: 9 });
   const pb = B.page;
-  await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 30000 });
+  await pb.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 90000 });   // (as the other links opened below: the first frame, up to 20 s on one busy core, falls now into the opening, now into this wait)
   const b1 = await pb.evaluate(() => ({ who: document.getElementById('chal-who').textContent, card: document.getElementById('chal-card').innerText.replace(/\s+/g, ' '), hash: location.hash, chal: window.__game.chal,
     title: (() => { const b = document.getElementById('btn-chal'); return { off: b.classList.contains('off'), t: b.textContent }; })() }));
   T.check('Bor opens the link: "Ana te izziva: premagaj čas na progi the track.", the time, Leteči krog, Ana\'s car, Dež, Večer, Jesen; on the title "Izziv: Ana · ..."; the address cleaned',
@@ -60,10 +62,10 @@ try {
     /^Izziv (premagan!|ni premagan)$/.test(b3.title) && /^Ana: \d\d:\d\d\.\d{3} · ti: \d\d:\d\d\.\d{3} \([−+±]/.test(b3.sub) && b3.rows.length === 2 && b3.rows.some(t => /Ana/.test(t)) && b3.rows.some(t => /Ti/.test(t)) && b3.again === 'Poskusi znova' && b3.reply
     && !b3.own.length && !Object.keys(b3.rec).some(k => k.startsWith(progaRec()) && b3.rec[k].bestLap), JSON.stringify(b3).slice(0, 900));
 
-  // 6. Ana opens the reply: Bor's time, the same car and conditions (the first two phones put away: software WebGL is slow with many)
+  // 6. Ana opens the reply: Bor's time, the same car and conditions (Bor's phone put away: software WebGL is slow with many)
   const bt = await pb.evaluate(() => window.__game.race.player.lapTimes[0]);
   const errs = [...A.errors, ...B.errors];
-  await A.ctx.close(); await B.ctx.close();
+  await B.ctx.close();
   const C = await openGame(browser, srv.base + '/index.html' + b3.link.slice(b3.link.indexOf('#')), { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, name: 'Ana' }, { width: 390, height: 844 });
   await C.page.waitForFunction(() => window.__game.screen === 'chal', null, { timeout: 90000 });
   const c1 = await C.page.evaluate(() => ({ who: document.getElementById('chal-who').textContent, chal: window.__game.chal }));

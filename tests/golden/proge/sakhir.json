@@ -153,18 +153,17 @@
  },
  "world": {
   "sakhir": {
-   "meshes": 572,
-   "verts": 1406811,
-   "instances": 5400,
+   "meshes": 224,
+   "verts": 9197050,
+   "instances": 770,
    "props": 82,
    "crowd": 56,
-   "world": "72c39616",
+   "world": "13c613ef",
    "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "fdaed567",
+    "-:MeshLambertMaterial": "3f287b27",
     "osmFences:MeshLambertMaterial": "f615f130",
-    "sakhir ways:MeshLambertMaterial": "9d653b69",
     "sakhir ponds:MeshPhongMaterial": "e1684832",
     "-:MeshPhongMaterial": "f69af0ba",
     "sakhir prod:MeshLambertMaterial": "b513d0f3",
@@ -174,19 +173,21 @@
     "crowd:MeshLambertMaterial": "d6304dfa",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "89072d33",
-    "roadwear:MeshLambertMaterial": "85918bf3",
+    "roadwear:MeshLambertMaterial": "40b9d06d",
     "-:MeshBasicMaterial": "aa8df471",
     "brakeBoards:MeshLambertMaterial": "7bf63420",
-    "people:MeshLambertMaterial": "65170a4d",
+    "people:MeshLambertMaterial": "4117be2c",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "e6cabcac",
-    "sakhir izletne:MeshLambertMaterial": "d2c037e6",
-    "ao:MeshBasicMaterial": "8db00873",
-    "senca:MeshBasicMaterial": "d58c7ac",
+    "standSteps:MeshLambertMaterial": "578a29f9",
+    "senca:MeshBasicMaterial": "eada9547",
+    "sakhir izletne:MeshLambertMaterial": "5518493e",
+    "ao:MeshBasicMaterial": "d903a66c",
+    "sakhir ways:MeshLambertMaterial": "67880c5",
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "podrast-grmi:MeshLambertMaterial": "2098099e",
     "zaslon-okvir:MeshLambertMaterial": "acb2840e",
-    "zaslon-slika:MeshBasicMaterial": "8415bb71"
+    "zaslon-slika:MeshBasicMaterial": "8415bb71",
+    "skupina:MeshLambertMaterial": "7dfe9742"
    }
   }
  }

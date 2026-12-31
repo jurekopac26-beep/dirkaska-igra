@@ -53,8 +53,10 @@ try {
     const knocked = rv.slice(0, 19);
     for (const c of knocked) for (const h of H) Core.applyDamage(c, h[0], h[1] * c.m.len / 2, h[2] * c.m.wid / 2);
     fr(40); o.rcKnock = rc; o.rcS = rcS; Math.random = MR;
+    // (the broken panes are drawn a few cars at a time, for more than 40 frames after the blows and again after a rebuild: measured once all are)
+    fr(160);
     o.post1 = meas(); o.ip1 = info(); o.dmg = +(knocked.reduce((s, c) => s + c.dmg, 0) / knocked.length).toFixed(2);
-    set('dmgDet', 0); o.post0 = meas(); set('dmgDet', 1); fr(40); o.post1b = meas();
+    set('dmgDet', 0); o.post0 = meas(); set('dmgDet', 1); fr(200); o.post1b = meas();
     // player's dents across a rebuild
     for (const h of H) Core.applyDamage(P, h[0], h[1] * P.m.len / 2, h[2] * P.m.wid / 2); fr(5);
     const cl = () => JSON.stringify(Render.crashInfo().cars.find(q => q.player).cl);

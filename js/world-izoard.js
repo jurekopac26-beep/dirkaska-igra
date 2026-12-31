@@ -180,6 +180,18 @@
      bedded block there. LK.izFoot: the rocks whose foot gets rubble, grass and its dark edge (js/world-izoard-obcestje.js) */
   let CRAG = [];
   LK.noCrag = (x, z, r) => { CRAG.push([x, z, r / 1.35]); return true; };
+  /* the centre line all the way up (the user's choice, 30 December 2026; OpenStreetMap has lane_markings=no on the D902 below the col:
+     docs/proge/izoard.md). The French line T1: 3 m dashes, 10 m gaps, solid through the hairpins, 0.20 m wide (the user's choice, 31 December 2026). Drawn as the cycle lane's line, at its real metres:
+     the shared builder's own centre line goes by the road's 2 m samples, its dashes 2 or 4 m long */
+  LK.noCentre = [[-1e9, 1e9]];
+  {
+    const def = Core.TRACKS.find(d => d.id === 'izoard'), mid = (a, b, on, gap) => [a, b, 1, def.halfWidth - 0.45, 0.20, on, gap], NEAR = LK.solidNear, C = [];
+    let from = 20, solid = -1000;   // (metres after the start line; solid over the start and from 10 m before the finish on, as the shared builder has it)
+    for (const [d] of def.curves) {
+      if (d - NEAR > from) { C.push(mid(solid, from, 1000, 0), mid(from, d - NEAR, LK.dash[0], LK.dash[1])); solid = d - NEAR; }
+      from = d + NEAR; }
+    C.push(mid(solid, from, 1000, 0), mid(from, 4909, LK.dash[0], LK.dash[1]), mid(4909, 1e5, 1000, 0));
+    LK.cycle = LK.cycle.concat(C); }
   LK.rockCols = [[0.56, 0.555, 0.535], [0.61, 0.605, 0.58], [0.5, 0.5, 0.49], [0.6, 0.58, 0.535], [0.54, 0.53, 0.505], [0.58, 0.58, 0.565]];   // (the cuts' and banks' stone: the same pale limestone)
   function crags(rocks, lo) {
     const foot = LK.izFoot = []; let n = 0;

@@ -228,6 +228,47 @@
     WSEG.forEach((S, k) => S.forEach(([ax, az, vx, vz, l2], e) => { const l = Math.sqrt(l2), hw = WAYS[k][1];
       for (let s = 2 + 3 * hash(k + 5, e); s < l; s += 3.5 + 5 * hash(k * 5 + e, Math.round(s) + 83)) { const h1 = hash(Math.round(s) + 41, k * 9 + e), h2 = hash(Math.round(s) + 43, k * 9 + e), d = h1 < 0.5 ? (h2 - 0.5) * 0.4 : (h1 < 0.75 ? -1 : 1) * hw * 0.94, x = ax + vx * s / l - vz / l * d, z = az + vz * s / l + vx / l * d;
         if (!LK.link(x, z, 1)) grown(x, z, vx / l, vz / l, 1.6 + 2.2 * h2, 0.3 + 0.35 * h2, 0.65 + 0.35 * h2); } }));
+    // »Videz, 14. krog«: the old airfield's tarmac opened up along the seams of its laying (the airfield's record: broken up in places): thin broken lines of grass and
+    // moss lengthways every 3.9 m or so and across now and then, only past the pit lane and 2.5 m from the lap's edge, fainter inside the barriers, where it is swept
+    // (which seams are open: by the place, by eye)
+    const seam = (x0, z0, ux, uz, l, me, key, k0) => { let pv = -1;
+      for (let s = 0; s <= l; s += 1.1) { const wob = (patch(x0 + ux * s * 5 + 90 * key, z0 + uz * s * 5) - 0.5) * 0.7, x = x0 + ux * s - uz * wob, z = z0 + uz * s + ux * wob, q = A.nrNear(x, z), op = A.sstep(0.24, 0.46, patch(x * 1.1 + 31 * key, z * 1.1 - 17)) * k0;
+        if (op < 0.08 || !A.inPoly(me, x, z) || q.i < 0 || q.d > 75 || q.d < T.w + 2.5 || onPit(q)) { pv = -1; continue; }
+        const h1 = hash(Math.round(x * 7), Math.round(z * 7)), h2 = hash(Math.round(x * 7) + 57, Math.round(z * 7)), w = 0.16 + 0.42 * h1 * op, al = Math.min(1, op * (q.dd < 0.5 ? 0.7 : 1) * (0.8 + 0.3 * h2)), c = mix(MOSS, EARTH, 0.45 * h2 * h2);
+        const v = [[-w, 0], [(h2 - 0.5) * 0.06, al], [w, 0]].map(([d, e]) => put(x - uz * d, z + ux * d, 0.157, c, e));
+        if (pv >= 0) for (let e = 0; e < 2; e++) { tri(pv + e, pv + e + 1, v[e + 1]); tri(pv + e, v[e + 1], v[e]); } else st.seams = (st.seams || 0) + 1;
+        pv = v[0]; } };
+    [...LPOLY.map(Q => [Q, 1]), ...POLY.map(Q => [Q, 0.8])].forEach(([Q, f0], me) => { let ux = 1, uz = 0, l0 = 0, a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;   // (the frame of its longest edge)
+      Q.forEach(([x, z], k) => { const [x1, z1] = Q[(k + 1) % Q.length], l = Math.hypot(x1 - x, z1 - z); if (l > l0) { l0 = l; ux = (x1 - x) / l; uz = (z1 - z) / l; } });
+      for (const [x, z] of Q) { const a = x * ux + z * uz, d = z * ux - x * uz; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      const at = (a, d) => [a * ux - d * uz, a * uz + d * ux];
+      for (let d = b0 + 2.2, k = 0; d < b1; d += 3.6 + 0.6 * hash(me, k + 11), k++) seam(...at(a0, d), ux, uz, a1 - a0, Q, k + 1, f0);
+      for (let a = a0 + 5, k = 0; a < a1; a += 9 + 12 * hash(me, k + 61), k++) seam(...at(a, b0), -uz, ux, b1 - b0, Q, k + 40, f0 * 0.9); });
+    // creeping willow in the damp slacks behind the barriers (Sands of LIFE: it catches the sand in small round »hedgehog« domes; js/world-pembrey.js colMod darkens the
+    // same hollows): low grey-green cushions, lit on the sun's side, in groups; a mesh of its own: this one's material is the road's wear and turns nearly black in the rain. Only the look, past the cars' reach
+    const SA = Math.hypot(SX, SZ) || 1, dome = (x, z, r, h, c) => {   // (a soft dark foot, over it short leafy sprays leaning outward, dark at the foot, silvery at the tip)
+      tuft(x, z, r, r * 0.9, h * 9, [0.25, 0.31, 0.15], 0.6, 0.05, 7);
+      for (let k = 0, n = Math.round(7 + 10 * r); k < n; k++) { const f = Math.sqrt((k + 0.5) / n), g = k * 2.39996 + h * 20, u = Math.cos(g), v = Math.sin(g), h1 = hash(Math.round(x * 9) + k, Math.round(z * 9)), h2 = hash(Math.round(x * 9) + k, Math.round(z * 9) + 77);
+        const y = h * (1 - f * f * 0.8), bx = x + u * f * r * 0.85, bz = z + v * f * r * 0.85, t = g + 1.57 + (h1 - 0.5) * 1.6, w = 0.13 + 0.09 * h2, tx = Math.cos(t) * w, tz = Math.sin(t) * w, o = 0.1 + 0.2 * f, lit = (1 - 0.3 * f * (u * SX + v * SZ) / SA) * (0.8 + 0.4 * h2), d = c.map(e => e * lit * 0.8), e = c.map(q => q * lit);
+        tri(put(bx - tx, bz - tz, y * 0.35, d, 1), put(bx + tx, bz + tz, y * 0.35, d, 1), put(bx + u * o, bz + v * o, y + 0.12 + 0.1 * h1, e, 1)); }
+      st.willow = (st.willow || 0) + 1; };
+    const NR = A.NR, V0 = P.length / 3, I0 = I.length; for (let s = 0; s < T.len; s += 5) { const i = T.idx(s);
+      for (const sd of [-1, 1]) { const h0 = hash(i, 701 + sd), o0 = (sd > 0 ? T.br[i] : T.bl[i]) + 7 + 38 * h0, x0 = T.px[i] + T.nx[i] * sd * o0, z0 = T.pz[i] + T.nz[i] * sd * o0, u = x0 * 0.8 + z0 * 0.6, w = z0 * 0.8 - x0 * 0.6;
+        const mo = A.sstep(0.5, 0.36, NR.n2(u * 0.55 + 140, w * 1.7 - 60) * 0.6 + NR.n4(u * 0.8 - 33, w * 1.9 + 71) * 0.4); if (mo < 0.05 || hash(i, 741 + sd) > 0.25 + mo) continue;   // (colMod's mo, a little wider)
+        const n = 2 + Math.floor(5 * hash(i, 761 + sd));
+        for (let k = 0; k < n; k++) { const h1 = hash(i * 3 + k, 781 + sd), h2 = hash(i * 3 + k, 801 + sd), h3 = hash(i * 3 + k, 821 + sd), g = k * 2.4 + h1, e = k ? 0.9 + 0.75 * k * (0.6 + 0.6 * h2) : 0, x = x0 + Math.cos(g) * e, z = z0 + Math.sin(g) * e, r = 0.45 + 0.95 * h3 * h3 + (k ? 0 : 0.3), q = A.nrNear(x, z);
+          if (q.i < 0 || q.dd < 5 || q.d > 48 || A.nrLC(x, z) !== 0 || onHard(x, z) || LK.link(x, z, 2) || LK.lawn(x, z, 2) || onPit(q) || (o.excluded && o.excluded(x, z))) continue;
+          dome(x, z, r, 0.16 + 0.24 * r, mix([0.47, 0.55, 0.36], [0.36, 0.46, 0.24], h2)); } } }
+    if (I.length > I0) {   // (in quarters round the middle of the lap: only those in the view are drawn)
+      const p = P.splice(V0 * 3), c = C.splice(V0 * 4), ix = I.splice(I0); U.length = V0 * 2; st.willowVerts = p.length / 3;
+      const wm = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), X = p.filter((_, k) => k % 3 === 0).sort((a, b) => a - b), mx = X[X.length >> 1]; wm.userData.noVz = true;
+      const Z = p.filter((_, k) => k % 3 === 2).sort((a, b) => a - b), mz = Z[Z.length >> 1];
+      for (let h = 0; h < 4; h++) { const map = new Map(), p1 = [], c1 = [], i1 = [];
+        for (let t = 0; t < ix.length; t += 3) { const a = ix[t] - V0; if ((p[3 * a] > mx ? 1 : 0) + (p[3 * a + 2] > mz ? 2 : 0) !== h) continue;
+          for (let k = 0; k < 3; k++) { const v = ix[t + k] - V0; let n = map.get(v); if (n === undefined) { map.set(v, n = p1.length / 3); p1.push(p[3 * v], p[3 * v + 1], p[3 * v + 2]); c1.push(c[4 * v], c[4 * v + 1], c[4 * v + 2], c[4 * v + 3]); } i1.push(n); } }
+        if (!i1.length) continue; const G = new THREE.BufferGeometry(), nm = new Float32Array(p1.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
+        G.setAttribute('position', new THREE.Float32BufferAttribute(p1, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(c1, 4)); G.setIndex(i1);
+        const m = new THREE.Mesh(G, wm); m.name = 'vrba'; m.userData.noVz = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); } }
     // the long sides of the service roads (»Videz, 7. krog«: they ended like a cut-out strip): on every row of theirs, up to 60 m from the lap, earth and moss from 0.6 m
     // in on the tarmac over its edge out to the grass, uneven; none in the paddock, on other tarmac or by the lap
     for (const sd of [0, 1]) { let pv = -1;

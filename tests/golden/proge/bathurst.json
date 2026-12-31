@@ -154,15 +154,15 @@
  "world": {
   "bathurst": {
    "meshes": 1238,
-   "verts": 1328365,
+   "verts": 1334995,
    "instances": 6836,
    "props": 103,
    "crowd": 140,
-   "world": "ce64f657",
+   "world": "f8f2704f",
    "propsHash": "132d2f21",
    "floor": "7d33a137/12404",
    "groups": {
-    "-:MeshLambertMaterial": "4b81555c",
+    "-:MeshLambertMaterial": "1459f1d4",
     "osmFences:MeshLambertMaterial": "6ee365ad",
     "bt-mreza:MeshLambertMaterial": "91abe4bc",
     "bt-brv:MeshLambertMaterial": "eb6d6312",
