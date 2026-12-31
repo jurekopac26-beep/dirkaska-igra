@@ -274,37 +274,34 @@ try {
   await Promise.all([C, D, E].map(x => until(x.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing' && g.net && g.net.race); }, null, 240000)));   // (three worlds built at once: over 90 s on a slow machine)
   // (each page's own way, frame by frame: the shared clock and where its car was then; only read)
   for (const x of [C, D, E]) await x.page.evaluate(() => { const log = window.__way = [], f = () => { const g = window.__game, n = g.net && g.net.race; if (!n || !g.race) return;
-    if (n.frameT && (!log.length || log[log.length - 1][0] !== n.frameT)) log.push([n.frameT, g.race.player.dist, g.race.player.speed]); if (log.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    if (n.frameT && (!log.length || log[log.length - 1][0] !== n.frameT)) log.push([n.frameT, g.race.player.dist]); if (log.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   // (7 s of the race on every page, by the race's own clock and not the test's: a frame over 0.5 s loses time by design, so on a busy machine 12 s
   // here were 3 s of the race, and the last on the grid, 16.5 m behind the line, was rightly not yet 5 m over it; docs/nestabilni-testi.md, 48)
   const drove = Date.now();
   await Promise.all([C, D, E].map(x => until(x.page, () => { const r = window.__game.race; return !!(r && r.time >= 7); }, null, 120000)));
   console.log(`     7 s of the race of three on every page: after ${((Date.now() - drove) / 1000).toFixed(1)} s`);
-  // (first what each page shows, then all three ways: they reach past every frame that was looked at)
+  // (first what each page shows, then all three ways: they reach past every frame that was looked at. Of each other car the place shown and how
+  // old it is, ms: since the frame in which that car was exactly there, a state carries it to 0.01 m; null: it never was there)
   const look = async () => {
     const vs = await Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, f: g.net.race.frameT, cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
     const ways = await Promise.all([C, D, E].map(x => x.page.evaluate(() => window.__way)));
-    const way = (me) => ways[vs.findIndex(v => v.me === me)] || [], at = (me, t) => { const w = way(me); let k = w.length - 1; while (k >= 0 && w[k][0] > t) k--; return k; };   // (its last frame at or before t)
-    const before = (me, t) => { const w = way(me), k = at(me, t); return k < 0 ? t : w[Math.max(0, k - 1)][0]; };   // (the frame before that one)
-    for (const v of vs) v.was = Object.fromEntries(Object.keys(v.seen).map(id => {
-      const hop = v.me !== 'h' && id !== 'h', w = way(id), kh = hop ? at('h', v.f) : 0, n = kh < 0 ? null : w[at(id, hop ? way('h')[kh][0] : v.f)];
-      const t0 = before(v.me, v.f), o = w[Math.max(0, at(id, hop ? before('h', t0) : t0))];
-      return [id, n && o && { d: +n[1].toFixed(1), v: +n[2].toFixed(1), from: +o[1].toFixed(1), ago: [Math.round(v.f - n[0]), Math.round(v.f - o[0])] }]; }));
+    const last = ways.map(w => w.slice(-6)), frame = Math.round(Math.max(...last.map(w => (w.length > 1 ? (w[w.length - 1][0] - w[0][0]) / (w.length - 1) : 0))));   // (the slowest page's)
+    for (const v of vs) { v.frame = frame; v.was = Object.fromEntries(Object.entries(v.seen).map(([id, d]) => {
+      const q = (ways[vs.findIndex(o => o.me === id)] || []).filter(e => Math.abs(e[1] - d) < 0.0051).pop(); return [id, q ? { at: q[0], old: Math.round(v.f - q[0]) } : null]; })); }
     return vs;
   };
-  // (a car is sent once a frame of its own page, passed on in a frame of the host's and shown in a frame of the one who looks. What comes while a
-  // page is busy with a frame waits for its next one, so the place shown is one the car had between two moments: "d", its last frame that could be
-  // there at best, and "from", one frame of the looker (and one of the host, between two friends) earlier. Off that stretch by at most 40 m and the
-  // network's delay at its speed, 0.4 s: 10 states a second passed on by the host in batches. With quick frames the stretch is a few metres; by the
-  // test's clock, or by "d" alone, a page that takes 1.5 s a frame was off by 60 m and more with nothing wrong. Read again, a second apart, at most
+  // (the place shown is one the car really had, on any machine, and not long ago: a second and a frame each of the sender, the host and the one who
+  // looks; 0.2 to 0.4 s here with quick frames, a car 3 s behind fails. With frames over a second what has come waits for many of them, up to 40 s
+  // with nothing wrong: how old it is then says nothing about the game, and the place must be a later one than at the first look instead: a car
+  // that stands or gets no word fails there too, one that is only late does not; docs/nestabilni-testi.md, 48. Read again, a second apart, at most
   // five times)
-  const off = (d, w) => Math.max(w.from - d, d - w.d, 0);
-  const fine = (views) => views.every(v => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 &&
-    Object.entries(v.seen).every(([id, d]) => d > 5 && v.was[id] && off(d, v.was[id]) < 40 + 0.4 * v.was[id].v));   // (off the grid)
+  const fine = (views, first) => views.every((v, i) => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 && Object.entries(v.seen).every(([id, d]) => {
+    const w = v.was[id], w0 = first[i].was[id]; return d > 5 && w && (w.old < 1000 + 3 * v.frame || (v.frame > 1000 && w0 && w.at > w0.at)); }));   // (off the grid)
   let views = await look();
-  for (let k = 0; k < 5 && !fine(views); k++) { await wait(1000); views = await look(); }
+  const first = views;
+  for (let k = 0; k < 5 && !fine(views, first); k++) { await wait(1000); views = await look(); }
   T.check('quick match, the race of three (a big grid: 10 states a second, the host passes them on in batches): three cars on every page, each sees the other two move where they are',
-    fine(views), JSON.stringify(views));
+    fine(views, first), JSON.stringify(views));
   await leave(E); await leave(F); await leave(C); await leave(D); await wait(1500);
   await Promise.all([tap(C), tap(D)]);
   const [sC, sD] = [await paired(C, 'Dana'), await paired(D, 'Cene')];
