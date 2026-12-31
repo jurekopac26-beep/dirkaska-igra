@@ -217,5 +217,33 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     Z.map(z => z.map(q => `${q.s.toFixed(0)}/${q.d.toFixed(0)}`).join(' ')).join('; '));
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar and Isuna); what is drawn still holds a car: the low parapets, the retaining walls over the leg below, where nobody may fall, and the
+// slope that goes up beside the road (def.rock, tools/mapileng-ovire.mjs; its --check compares the line with the world as it is drawn)
+{
+  const orig = Math.random, LEG = [[466, 526, -1], [3046, 3074, -1], [764, 812, 1]];   // (metres after the start line, side: over the leg below)
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, turn = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9, deep = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); if (LEG.some(([a, b, sd]) => P.q.s - T.startS > a && P.q.s - T.startS < b && sd === side)) deep = Math.max(deep, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg, deep };
+  };
+  const stand = (m, side, off) => { const { r, P } = race(T.startS + m, side * (T.w + off), 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const say = (L, f) => L.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${f(x)}`).join(', ');
+  const free = [[0, 1], [500, 1], [620, 1], [1610, 1], [1840, 1], [2200, 1], [2640, 1], [2900, 1], [570, -1], [1370, -1], [2110, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), say(free, x => `${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [[1700, 1], [2200, 1], [600, -1]].every(([m, sd]) => stand(m, sd, 9) === 0 && stand(m, sd, 11) >= 1));
+  const held = [[-150, -1], [120, -1], [700, -1], [1000, -1], [1750, -1], [2600, -1], [400, 1], [1300, 1], [2720, 1], [2740, 1]].map(([m, sd]) => go(m, sd));
+  check('the low parapets hold a car', held.every(x => x.wall > 0 && x.past < 1 && !x.put), say(held, x => x.past.toFixed(1) + ' m'));
+  const deep = [[455, -1], [470, -1], [485, -1], [500, -1], [3030, -1], [3045, -1], [760, 1], [775, 1], [790, 1]].flatMap(([m, sd]) => [[0.35, 18], [1.2, 12], [0.8, 30]].map(([a, v]) => go(m, sd, a, v)));
+  check('over the leg below (a drop of 4 to 16 m) the retaining wall holds a car, at any angle and speed: nobody falls here', T.fallAt.every(A => A.every(v => !v)) && deep.every(x => x.deep < 0) && deep.filter(x => x.wall > 0).length > 24, Math.max(...deep.map(x => x.deep)).toFixed(1) + ' m past its line at the most');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
