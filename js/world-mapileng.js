@@ -848,6 +848,9 @@
           if (LK.bankina) { const [zel, kol] = LK.bankina, x0 = T.px[i] + side * 40, z0 = T.pz[i], u = 0.88 + 0.24 * P.n2(x0 * 0.05, z0 * 0.05 + 7);
             for (let k = 3; k < 7; k++) { const t = kol[k] * clamp(2.1 * P.n2(x0 * 0.075 + k * 1.3, z0 * 0.075) - 0.1, 0.25, 1), c = a[i][k][2]; a[i][k][2] = [lerp(c[0], zel[0] * u, t), lerp(c[1], zel[1] * u, t), lerp(c[2], zel[2] * u, t)]; } } }
         return a; });
+      // (LK.bankina: the ditch and its bank take the verge's green over at the join and lose it on the way out, else the strip past the shoulder began in the slope's own dark tone along a ruled line)
+      if (LK.bankina) for (const si of [0, 1]) for (let i = 0; i < N; i++) { if (onBr[i] || bk[si][i] || vp[si][i][2][1] < -2.6) continue; const r = robP[si][i][6][2], o = vc[si][i], d = r.map((v, h) => v / KG - o[1][h]);
+        for (let k = 1; k < 4; k++) { const f = [0, 0.85, 0.45, 0.15][k]; o[k] = o[k].map((v, h) => clamp(v + d[h] * f, 0.02, 1.2)); } }
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true), gl = new GB(), gs = new GB(true);
         if (SR && LN.edge) { const cE = Math.min(c0 + 60, N - 1), ec = [LN.edge, LN.edge, LN.edge, LN.edge];   // (with side roads: the edge lines open at their mouths, then broken across them where the rules say so)
