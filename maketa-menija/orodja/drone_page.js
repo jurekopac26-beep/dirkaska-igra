@@ -691,6 +691,8 @@ window.DR = (function () {
       const sy = med(K.sam.map(e => e[1])), dr = K.borrowed ? 1e3 : med(K.sam.filter((e, i) => i % 3 === 0).map(e => distRoad(e[6], e[7])));
       if (o.borrow && o.borrowOnly && !K.borrowed) continue;
       K.v = v; K.sy = sy; K.dr = dr;
+      // (a flat unlit thing without colours or a picture is the game's own effect round a tree (its shader draws it): planted it shows as a white blotch)
+      if (K.mat.isMeshBasicMaterial && !K.mat.map && !K.geo.attributes.color) continue;
       if (K.bbH > 1.4 || K.bbH < 0.4) continue;   // (not the unit-tall things: the crowds, the flags)
       if (sy >= 7) trees.push(K); else if (sy >= 0.8 && sy < 5 && dr > 40) bushes.push(K);
     }
