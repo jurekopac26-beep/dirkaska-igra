@@ -3227,7 +3227,7 @@ const Core = (function () {
   // from the road's middle, the road's own frame would tilt it. A rockfall net catches a car this way (the limit is short of it). The pull back
   // down is the slope's (hillGround). No knock, no damage, no puncture, no wall's scrape (hitWall): only the slope's own along it (HILL_MU)
   function hillSoft(c, trk, q, si, wx, wz, dt, far) {   // (far: as softStop; a corner in a side road's mouth out of it past the barrier line, HILL_OUT: one come out of the side road farther up the hill than this limit, the side road's own, the nearer one)
-    return softStop(c, hillLine(trk, q, si, _hlA), wx, wz, dt, far || Infinity);
+    return softStop(c, hillLine(trk, q, si, _hlA), wx, wz, dt, far || Infinity, trk.unf && !far);
   }
   // the soft limit's line round a corner, in L: a point on it, then the way into the hill square to it. The road's (Track.hill): between its
   // samples round q.a; a side road's (S.hill): along its samples (q.kj, the segment the corner is on), into the hill along u on that side
@@ -3264,13 +3264,17 @@ const Core = (function () {
   // the even stop of hillSoft: the limit's line L (hillLine). A corner more than far past it has not come up the slope but round into the hill
   // from its side (by a side road's mouth, from the road over its barrier line: far past the side road's limit at once): false, the limits as
   // without the hill (the nearer one), not put back the metres onto this one
-  function softStop(c, L, wx, wz, dt, far) {
+  // (side: a road without barriers, def.unfenced: nothing stops a car before the hill's own start, so it can come into it from its side metres past the
+  // limit: back down onto it at most HILL_SIDE m/s, its speed into the hill gone at most HILL_BRK m/s2, not at once)
+  const HILL_SIDE = 6, HILL_BRK = 60;
+  function softStop(c, L, wx, wz, dt, far, side) {
     const nx = L[2], nz = L[3], rem = softRoom(c, L, wx, wz);   // (the way left to the limit; past it, less than 0)
     if (rem < -far) return false;
-    if (rem < 0) { c.x += nx * rem; c.z += nz * rem; }
+    const sl = side && rem < -HILL_OUT, back = sl ? Math.max(rem, -HILL_SIDE * dt) : rem;
+    if (rem < 0) { c.x += nx * back; c.z += nz * back; }
     const vIn = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz;
     if (vIn <= 0) return true;
-    const dv = rem <= HILL_REM ? vIn : Math.min(vIn, vIn * vIn / (2 * rem) * dt), M = c.m.mass, wy = CSK.wallYaw * HILL_YAW;
+    const dv = sl ? Math.min(vIn, HILL_BRK * dt) : rem <= HILL_REM ? vIn : Math.min(vIn, vIn * vIn / (2 * rem) * dt), M = c.m.mass, wy = CSK.wallYaw * HILL_YAW;
     const rn = wx * nz - wz * nx, J = dv / (1 / M + rn * rn / c.I * wy);   // (out of the hill, at the corner)
     c.vx -= J * nx / M; c.vz -= J * nz / M; c.w -= rn * J / c.I * wy;
     const tx = -nz, tz = nx, rt = wx * tz - wz * tx, vt = (c.vx - c.w * wz) * tx + (c.vz + c.w * wx) * tz;   // (the scrape along the slope)
@@ -5714,16 +5718,19 @@ const Core = (function () {
           else if (sl > trk.len - 0.5 && sl - (trk.len - 0.5) > pen) { pen = sl - (trk.len - 0.5); nx = -trk.tx[N - 1]; nz = -trk.tz[N - 1]; }
         }
         if (!zone && trk.altC.length && pen > 0 && trk.onAlt(px, pz)) { pen = 0; zone = true; }   // (on an oncoming lane: road)
-        if (q.k >= 0 && !zone && !trk.def.sideClosed) { const S = trk.stubs[q.k];
-          if (S.hill && (q.deep || pen > 0) && q.st < S.L - 0.5) { const H = S.hill, si = q.u > 0 ? 1 : 0, j = Math.min(S.n - 2, q.kj);   // (past its limit across on a hill beside it, out of the road's barrier lines: no wall, the soft limit up the slope, S.hill)
+        if (q.k >= 0 && !zone && !trk.def.sideClosed) { const S = trk.stubs[q.k], pH = trk.unf && trk.hill ? (q.d > 0 ? q.d - q.br : -q.d - q.bl) : pen;   // (pH: past the road's barrier line, for the hills: on a road without barriers pen is none there)
+          if (S.hill && (q.deep || pH > 0) && q.st < S.L - 0.5) { const H = S.hill, si = q.u > 0 ? 1 : 0, j = Math.min(S.n - 2, q.kj);   // (past its limit across on a hill beside it, out of the road's barrier lines: no wall, the soft limit up the slope, S.hill)
             const o = j < H.o[si] && !(H.on[si][j] || H.on[si][j + 1]) && !(trk.hill && roadHill(trk, q) >= 0);   // (before a hill begun at its full limit, by the mouth with no hill of the road's there: its limit as far out back to the mouth, never a wall to meet coming down it)
             if ((H.on[si][j] || H.on[si][j + 1] || o) && Math.abs(q.u) > trk.stubHw(S, q.st, q.u) + S.lim) { const r = softRoom(c, stubHillLine(S, q, si, _hlA), wx, wz);
               // (past it, and past the road's barrier line on the road's hill with more room there: between the two, the ground both's; the road's
               // soft limit, below, not this one's put back (a corner come along the road's hill into the side road's))
-              if (!(r < 0 && pen > 0 && !q.deep && trk.hill && roadHill(trk, q) >= 0 && softRoom(c, hillLine(trk, q, q.d > 0 ? 1 : 0, _hlB), wx, wz) > r) && softStop(c, _hlA, wx, wz, dt || 1 / 120, HILL_OUT)) continue; } }
+              if (!(r < 0 && pH > 0 && !q.deep && trk.hill && roadHill(trk, q) >= 0 && softRoom(c, hillLine(trk, q, q.d > 0 ? 1 : 0, _hlB), wx, wz) > r) && softStop(c, _hlA, wx, wz, dt || 1 / 120, HILL_OUT)) continue; } }
           const ps = trk.stubPen(q, 0, _wn);
-          if (ps > 0 && pen > 0 && !q.deep && trk.hill) { const si = q.d > 0 ? 1 : 0;   // (out of it past the road's barrier line on the road's hill, between the two: the road's soft limit, hillSoft)
+          if (ps > 0 && pH > 0 && !q.deep && trk.hill) { const si = q.d > 0 ? 1 : 0;   // (out of it past the road's barrier line on the road's hill, between the two: the road's soft limit, hillSoft)
             if (roadHill(trk, q) >= 0 && hillSoft(c, trk, q, si, wx, wz, dt || 1 / 120, HILL_OUT)) continue; }
+          if (ps > 0 && trk.unf && pH > 0 && trk.hill && roadHill(trk, q) >= 0) {   // (def.unfenced, too far past the hill's limit for its soft stop, come into it from its side: the limits as on a road with barriers, the ground there is the slope)
+            if (q.deep || ps < pH) { pen = ps; nx = _wn[0]; nz = _wn[1]; } else { const e = q.d > 0 ? -1 : 1; pen = pH; nx = e * q.nx; nz = e * q.nz; } }
+          else
           if (ps <= 0) pen = 0; else if (trk.unf) { pen = trk.stubStop(q, _wn); nx = _wn[0]; nz = _wn[1]; } else if (q.deep || ps < pen) { pen = ps; nx = _wn[0]; nz = _wn[1]; } }   // (def.unfenced: no limit at its sides either, only what is drawn across its end, Track.stubStop; Race._offRoad puts the car back) a side road: inside it no barrier; out of it its own limit (Track.stubPen)
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
         // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
