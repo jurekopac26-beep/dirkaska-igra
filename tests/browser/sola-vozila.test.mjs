@@ -40,7 +40,7 @@ try {
         if (r && r.s - s < 16 && r.s - s > -6) { tx = r.x; tz = r.z; } else { const a = j(Math.max(7, v * 0.9)); tx = T.px[a]; tz = T.pz[a]; }
         const e = Math.atan2(tz - P.z, tx - P.x) - P.h, turn = Math.abs(Math.atan2(Math.sin(e), Math.cos(e)));
         const a = Math.atan2(T.pz[j(26)] - T.pz[j(14)], T.px[j(26)] - T.px[j(14)]) - Math.atan2(T.pz[j(6)] - T.pz[j(-4)], T.px[j(6)] - T.px[j(-4)]), bend = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
-        const want = turn > 0.35 || bend > 0.5 ? 6 : bend > 0.2 ? 9 : s < 345 ? 8 : 15 * window.__svHitro, grid = g.phase !== 'racing';
+        const want = turn > 0.35 || bend > 0.5 ? 6 : bend > 0.2 ? 9 : s < 264 ? 8 : 15 * window.__svHitro, grid = g.phase !== 'racing';
         g.sim(0.1, false, clamp(2 * Math.atan2(Math.sin(e), Math.cos(e))), grid ? 0 : v < want ? 0.7 : 0, v > want + 1.5 ? 0.6 : 0); o.t += 0.1;
         if (!grid) { o.still = v < 0.5 ? o.still + 0.1 : 0; o.worst = Math.max(o.worst || 0, o.t > 9 ? o.still : 0); }
         const M = Sola.ctx.parts.vozila.promet ? Sola.ctx.parts.vozila.promet() : []; for (const t of M) o.near = Math.min(o.near, Math.hypot(t.x - P.x, t.z - P.z));

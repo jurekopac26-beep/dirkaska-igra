@@ -17,7 +17,7 @@ try {
   // (the user's wish, 25. 12.: one task alone, the rings to the end of the path, js/sola/do-cilja.js; no instruction, the rings show the way)
   T.check('the intro: the one task »Do cilja«, its first ring lit, no instruction', st0.naloga === 1 && st0.n === 1 && st0.ime === 'Do cilja' && st0.cilj && !st0.navodilo, JSON.stringify(st0));
   // steps of 0.1 s of game time: each step the HUD's state, the arrows, the speed (run(sec) carries on where it stopped). The
-  // parking lot (s < 345): our own driver at ~25 km/h for the lit ring or the path's middle 8 m ahead; then the autopilot
+  // parking lot (s < 264): our own driver at ~25 km/h for the lit ring or the path's middle 8 m ahead; then the autopilot
   await page.evaluate(() => {
     const out = window.__vt = { arrows: 0, behind: 0, multi: 0, switches: 0, noTarget: 0, slow: 0, slowAt: [], bumps: 0, tasks: [], speedAt: [], missed: [], t: 0, lot: 0 };
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v) => Math.max(-1, Math.min(1, v));
@@ -34,7 +34,7 @@ try {
       const g = window.__game, V = window.SolaVodenje;
       for (let i = 0; i < sec * 10 && g.race && !Sola.ctx.state.vodenje.konec && g.phase !== 'done'; i++) {
         const before = g.race.player.speed, c0 = Sola.ctx.state.vodenje.cilj;
-        if (V.s() < 345) { g.sim(0.1, false, ...learner(g, V)); out.lot = Sola.ctx.state.vodenje.lokacija; }
+        if (V.s() < 264) { g.sim(0.1, false, ...learner(g, V)); out.lot = Sola.ctx.state.vodenje.lokacija; }
         else g.sim(0.1, true);
         out.t = +(out.t + 0.1).toFixed(1);
         const s = Sola.ctx.state.vodenje, w = V._view();
