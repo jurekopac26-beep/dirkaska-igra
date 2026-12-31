@@ -23,16 +23,16 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc6cfcc, sun: 0xfff0d6, sunI: 1.25, sky: 0x93b6dc, gnd: 0x566d30, hemiI: 0.68, tint: [0.99, 1.02, 0.97], sat: 1.08, sunOff: [55, 105, -30], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Sogeri: a humid tropical morning, the haze in the gorge, tall green grass and the dark forest of the gully
     say: 'the Sogeri road',
-    id: 'sogeri', test: true, name: 'Sogeri, Papua Nova Gvineja', theme: 'sogeri', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    id: 'sogeri', test: true, name: 'Sogeri, Papua Nova Gvineja', theme: 'sogeri', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     desc: 'Cesta Sogeri po soteski reke Laloki proti planoti Sogeri nad Port Moresbyjem v Papui Novi Gvineji: dva kilometra v klanec od 295 do 410 m, med skalnimi stenami usekov, visoko travo in tropskim gozdom v grapi reke, z ostro serpentino pod vrhom odseka. Vozi se po levi. Dirka s tekmeci, vožnja na čas, dvoboj v prometu in beg pred policijo.',
     en: { name: 'Sogeri, Papua New Guinea', desc: 'The Sogeri road up the gorge of the Laloki river towards the Sogeri plateau above Port Moresby, Papua New Guinea: two kilometres uphill from 295 to 410 m, between the rock walls of the cuttings, tall grass and the tropical forest of the river\'s gully, with a tight hairpin under the top of the stretch. Drive on the left. A race against rivals, a time trial, a duel in the traffic and a run from the police.' },
     roadWear: 1,   // (a worn country road: its tar patched and cracked more often than the open roads' 0.8, and the gfx test's 500 wear vertices)
     maxRivals: 45,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line: a bigger field of the big trucks would park on each other at its end
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
-    walls: [[1374, 1408, -1, 7.6, 24]],   // (inside the hairpin the barrier in one smooth line, 12.1 m from the middle of the road: no kink where the bend's own radius holds it)
+    walls: [[1374, 1408, -1, 6.6, 24]],   // (inside the hairpin the barrier in one smooth line, 12.1 m from the middle of the road: no kink where the bend's own radius holds it)
     elev: SOGERI_H.map((h, i) => [i / (SOGERI_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[65,68,73],wet:{cs:[79,83,89]},winter:{cs:[76,80,86],wet:{cs:[94,99,106]}}},
+    medals: {cs:[64,67,72],wet:{cs:[77,81,87]},winter:{cs:[75,79,85],wet:{cs:[93,97,105]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the plateau: minibuses (the public motor vehicles), utes and lorries, private cars, few motorbikes and cyclists
     traffic: { mix: [0.36, 0.24, 0.18, 0.06, 0.16], bike: 3000 },

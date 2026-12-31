@@ -111,7 +111,7 @@
     // conglomerate and red earth in the cuttings and the rock walls along the road; no snow, no sheep, no tunnel portal; white lines (the
     // country's Australian-style markings), a steel rail on the drop; generic signs only (no name of a lodge, a plantation or a builder)
     sogeri: {
-      seed: 6100, cragDraws: [4894, 5748, 5748], fansOut: 1, board: 'SOGERI', sub: 'CENTRAL', banner: ['SOGERI', 'LALOKI'], trop: 1,
+      seed: 6100, cragDraws: [4894, 5748, 5748], fansOut: 1, bkMin: 16, wlMin: 8, board: 'SOGERI', sub: 'CENTRAL', banner: ['SOGERI', 'LALOKI'], trop: 1,
       grass: [0.44, 0.5, 0.22], grassDry: [0.62, 0.56, 0.3], grassLush: [0.3, 0.46, 0.16], shrub: [0.16, 0.3, 0.1],
       rock: [0.5, 0.44, 0.38], rockWarm: [0.6, 0.42, 0.3], lichen: [0.4, 0.38, 0.3], scree: [0.6, 0.48, 0.36],
       sat: 0.58, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -590,6 +590,7 @@
         if (L.bkCap && H + 0.6 > L.bkCap + (L.bkTol ?? 1.5)) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].oF = oF; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
+      if (L.bkMin) for (let i = 0, m = Math.round(L.bkMin / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m) a.fill(null, i, j); i = j; }   // (L.bkMin, Sogeri's: no wall shorter than so many metres, a scrap of masonry alone in the grass: the slope as beside it)
       if (L.embank || L.bankS) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m && ebAt(i)) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
       if (L.bkEven) {   // (L.bkEven, Sa Calobra's: the bank's toe not in the search's half-metre steps, which folded a steep bank into jagged light and dark
         // triangles, but where the lower leg's barrier begins, evened over the neighbours ~6 m either way, never nearer to that leg than 0.2 m)

@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 2 km; driven on the left; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the left, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand && def.name === 'Sogeri, Papua Nova Gvineja' && def.en.name === 'Sogeri, Papua New Guinea',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, on the left, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5 && def.leftHand && def.name === 'Sogeri, Papua Nova Gvineja' && def.en.name === 'Sogeri, Papua New Guinea',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~293 m up the gorge to ~410 m, 1.9-2.1 km, ~115 m up', Math.abs(def.alt[0] - 293) < 10 && Math.abs(def.alt[1] - 410) < 10 && T.raceLen > 1900 && T.raceLen <= 2100 && T.hFinish - T.hStart > 100,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m, ${Math.round(T.hFinish - T.hStart)} m up`);
