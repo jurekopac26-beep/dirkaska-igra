@@ -170,6 +170,14 @@ Veja `proge/gudauri-videz-2512` (izhodišče `main` b4d5c62bf), slike prej in po
 
 Kje kaj raste, določa raba tal (ESA WorldCover, višina krošenj) in OSM: na »gozdu« breze krivulje (72 %), grmi in rododendron, na »grmovju« rododendron in grmi, na travniku skoraj nič. Drevesa so visoka 1,5–3,3 m, široka 1,8–3,9 m (izmerjeno v igri). Oblika ostaja »mehke krogle« (5. 11. 2026).
 
+### Brez nevidne ograje (31. 12. 2026, K1715, odločitev uporabnika)
+
+Prej je avto 3,4 m od roba asfalta ustavila ograja, ki ni bila narisana: 3240 m levo in 3986 m desno, 71 % obeh robov (popis K1692). Zdaj je zunaj ceste prosto (`unfenced: [10, 0.3, 1]` v `js/tracks/gudauri.js`): če je sredina avta več kot 10 m od roba za 0,3 s, ga igra vrne na cesto.
+
+- **Vir:** OSM ob cesti nima nobene odbojne ograje, ograje ali zidu (`barrier=guard_rail`, `fence`, `wall`; le poljska ograja w1018915805, ~40 m od ceste). To je šibek dokaz, ker mnogo ograj v OSM ni vpisanih; zato narisane ograje ostanejo.
+- **Kar je narisano, drži** (`rock`): jeklene ograje (levo ~1884 m, desno ~1138 m), stene hiš in breg levo pri 2907–2950 m, kjer se teren dvigne k zgornjemu kraku. Seznam zapiše `node tools/gudauri-ovire.mjs` iz zgrajenega sveta; `--check` ga primerja (`tests/browser/gudauri-ovire.test.mjs`). Po spremembi ograj, hiš ali terena ga poženi znova.
+- **Teren:** do 10 m od asfalta je brez ograje pred ciljem najnižje 2,2 m pod cesto; po cilju (4872–4912 m desno) do 6 m. Avto ob cesti obdrži višino ceste, zato ne pade.
+
 ### Česar viri ne potrdijo
 
 Širina vozišča, bankine, jarki, robniki, barva in vrsta črt, odbojne ograje, podporni zidovi, ograja mostu, širina potoka, dimniki in frčade. To je ostalo, kjer je bilo (lepše narisano), ali pa ni narisano. Niso narisani: rdečkasti stebri andezita (vir jih navaja samo med Križevim prelazom in Mleto), stebrasti bazalt (najnižji ovinek spusta proti Mleti, zunaj te proge) in izvir pri 4198 L (OSM samo `natural=spring`, brez podatka o videzu). Galerija w104267185 (od ~4964 m) je za ciljem (4772 m) in se z dirke ne vidi.

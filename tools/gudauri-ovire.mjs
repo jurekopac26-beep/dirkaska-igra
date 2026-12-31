@@ -1,0 +1,62 @@
+// Gudauri, Georgia: what still stops a car beside the road without a barrier (def.unfenced and def.rock in js/tracks/gudauri.js; Track.rock and
+// Race._offRoad in js/core.js; the user's decision of 31. 12. 2026: no invisible fence where the real road has none, a car too far off the road is
+// put back on it, as on Killar and Isuna). Only what is drawn holds a car, read from the built world in the browser (Playwright's Chromium):
+//   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
+//   - the walls of the houses, where js/world-gudauri-stavbe.js draws them (not the open canopies, on posts);
+//   - the bank up to the road's upper leg, where the ground beside the road is 1 m above it (a car keeps the road's height: past that it is in the earth).
+// The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house and the bank 1 in 2), so that a car slides along it and does not jump. Where the
+// ground falls away with no rail it needs no line: before the finish it is nowhere more than 2.5 m below the road within 10 m of the asphalt
+// (checked here on every run), and a car is put back on the road there.
+//   node tools/gudauri-ovire.mjs            writes the line rock: [...] in js/tracks/gudauri.js
+//   node tools/gudauri-ovire.mjs --check    only compares it (exit 1 if a line differs by more than 0.3 m)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { serve, launch, openGame } from '../tests/browser/lib.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/gudauri.js'), STEP = 2.5, INF = 1e9;
+const browser = await launch(), srv = await serve(ROOT); let D;
+try {
+  const { page } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 0, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' }, { width: 480, height: 270 }, { seed: 11, context: { serviceWorkers: 'block' } });
+  // (the houses of the built world, handed out of js/world-gudauri-stavbe.js)
+  const MARK = 'o.out.gudauriHouses = lay(o);';
+  await page.route(/\/js\/world-gudauri-stavbe\.js/, async (route) => { const src = fs.readFileSync(path.join(ROOT, 'js/world-gudauri-stavbe.js'), 'utf8'); if (!src.includes(MARK)) throw new Error('js/world-gudauri-stavbe.js: the houses are not where they were');
+    await route.fulfill({ contentType: 'text/javascript', body: src.replace(MARK, () => MARK + ' window.__hise = BIG.concat(REST).filter(h => !h.roof).map(h => h.P);') }); });
+  await page.goto(srv.base + '/index.html?proga=gudauri&nacin=kronometer&t=0.5');
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+  D = await page.evaluate((STEP) => {
+    const T = window.__game.race.track, G = Render.world.groundH, polys = window.__hise;
+    const near = polys.filter(p => p.some(([x, z]) => { const q = T.query(x, z, -1); return Math.abs(q.d) < T.w + 40; }));
+    const inside = (x, z) => near.some(p => { let c = false; for (let a = 0, b = p.length - 1; a < p.length; b = a++) { const [xa, za] = p[a], [xb, zb] = p[b]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) c = !c; } return c; });
+    const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = [[], []], rail = [[], []], house = [[], []], bank = [[], []]; let lo = 0;
+    for (let j = 0; j < n; j++) {
+      const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), i0 = Math.min(T.N - 1, Math.round(f));
+      for (const k of [0, 1]) {
+        const sd = k ? 1 : -1, og = k ? T.ogr : T.ogl; bar[k].push(L(k ? T.br : T.bl)); rail[k].push(!!og && og[i0] === 0); let h = 0, e = 0, low = 0;
+        for (let o = T.w; o <= T.w + 12.001; o += 0.25) { const x = L(T.px) + L(T.nx) * sd * o, z = L(T.pz) + L(T.nz) * sd * o; if (!h && inside(x, z)) h = o; if (o <= T.w + 10) { const y = G(x, z) - L(T.hy); if (!e && y >= 1) e = o; low = Math.min(low, y); } }
+        house[k].push(h); bank[k].push(e); if (!rail[k][j] && j * STEP < T.finishS) lo = Math.min(lo, low);
+      }
+    }
+    return { n, w: T.w, S0: T.startS, bar, rail, house, bank, lo, count: polys.length, near: near.length };
+  }, STEP);
+} finally { await browser.close(); srv.close(); }
+
+const { n, w, S0, bar } = D;
+console.log(`${D.count} houses in the world, ${D.near} within 40 m of the asphalt; before the finish the ground within 10 m of it, where no rail stands, down to ${D.lo.toFixed(1)} m from the road's height`);
+const bad = D.lo < -2.5; if (bad) console.log('FAIL the ground beside the road: too low for a road without a barrier');
+const ease = (W, g, B) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (!B || v <= B[j] + 3.5)) W[j] = v; } };
+// the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
+const runs = [];
+for (const k of [0, 1]) {
+  const R = bar[k].map((b, j) => D.rail[k][j] ? b : INF), H = D.house[k].map((h, j) => Math.min(h || INF, D.bank[k][j] || INF)); ease(R, 1, bar[k]); ease(H, 0.5);
+  let cur = null; for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j]); if (v <= w + 12.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); } else cur = null; }
+}
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (w + 12) * 10) runs.splice(j, 1);   // (farther out no corner of a car gets there: its middle is put back past 10 m)
+for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
+const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: (\[.*\]),$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
+if (!old) { console.error('js/tracks/gudauri.js: no rock line'); process.exit(2); }
+if (process.argv.includes('--check')) {
+  const A = JSON.parse(old[1]), same = A.length === runs.length && A.every((a, i) => a[0] === runs[i][0] && a[1] === runs[i][1] && a[2].length === runs[i][2].length && a[2].every((v, j) => Math.abs(v - runs[i][2][j]) <= 3));
+  console.log(same ? 'OK the rock line' : 'FAIL js/tracks/gudauri.js: the rock line differs'); process.exit(same && !bad ? 0 : 1);
+}
+fs.writeFileSync(FILE, src.replace(re, () => line)); console.log('written js/tracks/gudauri.js'); process.exit(bad ? 1 : 0);
