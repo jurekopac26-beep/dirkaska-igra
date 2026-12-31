@@ -3,7 +3,8 @@
 // put back on it, as on Killar and Isuna). OpenStreetMap has no guard rail along this road; only what is drawn holds a car:
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
 //   - the stone of the spring by the road (def.walls: the line drawn in before it);
-//   - the walls of the houses, where the world places them (js/world-prelaz.js: some moved back from the road);
+//   - the walls of the houses, where the world places them (js/world-prelaz.js: some moved back from the road), to 21 m from the asphalt: a fast car is
+//     well past the 10 m before it is put back (0.3 s), and must not be seen inside a house;
 //   - a steep bank, Killar's rule (tools/killar-skala.mjs): where the drawn ground is 0.5 m above the road and rises at least 0.35 m in the next metre,
 //     or is 1 m above it (the car keeps the road's height off it: no deeper into the ground, and not over the bank to the next leg of a hairpin); not on the
 //     hill of def.hillAt, which the cars drive up (Track.hill).
@@ -42,7 +43,7 @@ if (process.argv.includes('--izmeri')) {
 }
 const { hise, breg } = JSON.parse(fs.readFileSync(DATA, 'utf8'));
 // the rails and the spring
-const line2 = () => [0, 1].map(() => new Float64Array(n).fill(INF)), R = line2(), H = line2(), kind = [T.ogl, T.ogr];
+const FAR = 21, line2 = () => [0, 1].map(() => new Float64Array(n).fill(INF)), R = line2(), H = line2(), B = line2(), kind = [T.ogl, T.ogr];
 for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   const s = j * STEP, m = s - S0; let rail = false;
   for (let i = Math.max(0, Math.ceil((s - STEP) / T.ds)); i < T.N && i * T.ds < s + STEP; i++) if (kind[k] && kind[k][i] === 0) rail = true;   // (both points round a sample with a rail: the rail is solid to its very end)
@@ -54,15 +55,15 @@ const blds = hise.map(([x, z, L, W, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(
 const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
 for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), sd = k ? 1 : -1;
-  for (let o = bar(k, j * STEP); o <= T.w + 11.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[k][j] = o; break; }
+  for (let o = bar(k, j * STEP); o <= T.w + FAR; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[k][j] = o; break; }
 }
-for (const [sd, j, o] of breg) { const W = H[sd > 0 ? 1 : 0]; W[j] = Math.min(W[j], o); }
-for (const k of [0, 1]) { ease(R[k], 1, k); ease(H[k], 0.5); }
+for (const [sd, j, o] of breg) { const W = B[sd > 0 ? 1 : 0]; W[j] = Math.min(W[j], o); }
+for (const k of [0, 1]) { ease(R[k], 1, k); ease(H[k], 0.5); ease(B[k], 0.5); }
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (R[k][j] < INF || w <= T.w + 11.5) { if (!cur) { runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur.rail = false; } cur[2].push(Math.round(w * 10)); if (R[k][j] < INF) cur.rail = true; } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (!runs[j].rail && Math.min(...runs[j][2]) > (T.w + 10) * 10)) runs.splice(j, 1);   // (a house or a bank wholly over 10 m past the edge: the car is put back before it; a drawn rail stays at any distance)
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const h = H[k][j] <= T.w + FAR + 0.5 ? H[k][j] : INF, w = Math.min(R[k][j], h, B[k][j]), solid = R[k][j] < INF || h < INF;
+  if (solid || w <= T.w + 11.5) { if (!cur) { runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur.solid = false; } cur[2].push(Math.round(w * 10)); if (solid) cur.solid = true; } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (!runs[j].solid && Math.min(...runs[j][2]) > (T.w + 10) * 10)) runs.splice(j, 1);   // (a bank wholly over 10 m past the edge: the car is put back before it; a drawn rail or a house stays)
 if (!process.argv.includes('--check')) for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK sipka-ovire' : 'FAIL js/tracks/sipka.js: the rock line differs'); process.exit(ok ? 0 : 1); }

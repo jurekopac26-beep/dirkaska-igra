@@ -310,6 +310,16 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   check('every drawn rail is solid, one over 10 m from the asphalt too', !bare.length, `${bare.length} bare`);
   const bank = [4125, 4135].map(m => go(m, 1, 200));
   check('the steep bank between the legs of the hairpin holds a car: not into the ground, not over to the other leg', bank.every(x => x.wall > 0 && !x.put && x.out < 9), bank.map(x => `${x.m} ${x.out.toFixed(1)} m`).join(', '));
+  // the houses over 10 m from the asphalt: a fast car is past the 10 m before it is put back (0.3 s), and must not get into one (31. 12. 2026: up to 5.3 m deep)
+  const hise = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../tools/sipka/ovire.json'), 'utf8')).hise.map(([x, z, L, W, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(a), hl: L / 2, hw: W / 2 }));
+  const deep = (P) => { let d = 0; for (const [a, b] of P.corners) { const x = P.x + a * Math.cos(P.h) - b * Math.sin(P.h), z = P.z + a * Math.sin(P.h) + b * Math.cos(P.h);
+    for (const B of hise) { const dx = x - B.x, dz = z - B.z; d = Math.max(d, Math.min(B.hl - Math.abs(dx * B.c + dz * B.s), B.hw - Math.abs(-dx * B.s + dz * B.c))); } } return d; };
+  let into = 0, met = 0;
+  const cast = [[2615, 1, 0.6, 30], [2625, 1, 1, 20], [3135, -1, 1, 20], [3345, -1, 0.35, 38], [3360, -1, 0.6, 30], [3450, -1, 0.6, 30], [3480, -1, 1, 20]];
+  for (const [m, sd, turn, v] of cast) { const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, v); let hit = 0;
+    for (let k = 0; k < 360 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.7; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (!P.offN) into = Math.max(into, deep(P)); hit = Math.max(hit, P.hitWall || 0); P.hitWall = 0; } if (hit > 1) met++; }
+  Math.random = orig;
+  check('a house over 10 m from the asphalt holds a car too: at most a corner a metre into its wall', into < 1 && met >= 5, `${cast.length} throws, ${met} hit, ${into.toFixed(1)} m in`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/sipka-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the spring, the houses and the bank (tools/sipka-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
