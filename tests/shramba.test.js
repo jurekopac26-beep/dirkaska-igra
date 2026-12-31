@@ -168,6 +168,20 @@ const fill = (S, k, len) => S.m.set(k, 'x'.repeat(Math.max(0, len - k.length)));
   { const e = d({ udarci: [null, { lx: 1 }, { lx: 0, lz: 1, amt: 0.4 }], luc: [1, 0], okna: 'abcd', k: 'x', red: [3, [0, 'krilo', 1]] }); check('a broken knock empty (the order kept), short or wrong fours gone, a wrong number 0', J(e.udarci) === J([{}, {}, { lx: 0, lz: 1, amt: 0.4 }]) && !('luc' in e) && !('okna' in e) && e.k === 0 && e.red.length === 1, J(e)); }
   check('a broken dirka gone, the record\'s own fields safe', J(C({ dmg: 'a', cona: 4, lost: 5, kolesa: 1, dirka: 7 })) === J({ dmg: 0, cona: {}, lost: [] }), J(C({ dmg: 'a', cona: 4, lost: 5, kolesa: 1, dirka: 7 })));
   { const r = rec({ cd: 3, lost: 5 }), j = J(r); C(r); check('the record given is not changed', J(r) === j); }
+  // one career for both editions (#2406): the free preview's own career taken over once
+  const Kar = (o) => J(Object.assign({ v: 1, on: true, money: 100, cars: ['levs'], upg: {}, earned: 0, races: 0, wins: 0 }, o));
+  const start = (o) => { const S = makeStore(100000); for (const k in o) S.m.set(k, o[k]); Shramba.use(S); return S; };
+  const f = Kar({ money: 900, races: 4, wins: 2, cars: ['levs', 'x'], pot: { pokali: { 'k-dirka-spa': 1 } } }), h = J({ v: 1, id: 'o-start', rounds: [1] });
+  { const S = start({ 'tdgp-career-free': f, 'tdgp-champ-free': h, 'tdgp-champ-free-caka': '{"a":1}' });
+    check('the free career taken over with its championships, the old keys gone', Shramba.enaKariera() === true && S.getItem('tdgp-career') === f && S.getItem('tdgp-champ') === h && S.getItem('tdgp-champ-caka') === '{"a":1}' && ![...S.m.keys()].some(k => /-free/.test(k)), J([...S.m.keys()]));
+    check('once only', Shramba.enaKariera() === false && S.getItem('tdgp-career') === f); }
+  { const S = start({ 'tdgp-career': Kar({}), 'tdgp-career-free': f }); check('over a career with nothing driven', Shramba.enaKariera() && S.getItem('tdgp-career') === f); }
+  for (const [ime, o] of [['driven', { races: 1 }], ['with a car bought', { cars: ['levs', 'y'] }], ['with SCHOOL begun', { pot: { sola: [75] } }], ['with a place', { pot: { pokali: { a: 2 } } }]]) {
+    const c = Kar(o), S = start({ 'tdgp-career': c, 'tdgp-champ': '{"moj":1}', 'tdgp-career-free': f, 'tdgp-champ-free': h });
+    check('a career ' + ime + ' stays, the free one is left', Shramba.enaKariera() === false && S.getItem('tdgp-career') === c && S.getItem('tdgp-champ') === '{"moj":1}' && S.getItem('tdgp-career-free') === f && S.getItem('tdgp-champ-free') === h); }
+  { const S = makeStore(f.length + h.length + 60); S.m.set('tdgp-career-free', f); S.m.set('tdgp-champ-free', h); Shramba.use(S);
+    check('no room: nothing lost', Shramba.enaKariera() === false && S.getItem('tdgp-career-free') === f && S.getItem('tdgp-champ-free') === h); }
+  { const S = start({ 'tdgp-career-free': '{pokvarjeno' }); check('a broken one: nothing done', Shramba.enaKariera() === false && S.getItem('tdgp-career') === null); }
   console.log(bad ? `FAIL: ${bad} of ${n} checks` : `${n}/${n} checks passed`);
   process.exitCode = bad ? 1 : 0;
 })();

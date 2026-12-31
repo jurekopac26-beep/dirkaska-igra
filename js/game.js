@@ -89,6 +89,7 @@
   if (![0, 1, 2].includes(+S.tower)) S.tower = 1;
   // one camera, behind the car, on a phone held either way (the isometric, kino and cockpit cameras are gone): an old setting moves to it
   S.camera = 'chase';
+  Shramba.enaKariera();   // (the free preview's own career, before careerLoad: js/shramba.js)
   Shramba.brezZime(Core.TRACKS);   // (the winter records of the tracks without winter: gone for good, js/shramba.js)
   try { records = JSON.parse(localStorage.getItem('tdgp-records') || '{}') || {}; } catch (_) { records = {}; }
   // player name: printable, single spaces, max 16 characters; always escaped when rendered
@@ -7077,6 +7078,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'champ-go': {
         if (!champ || champDone()) { champ = null; champSave(); naZemljevid(); break; }   // (over: "V dolino")
         if (!kupljen(Core.MODELS[S.car].id)) { toast(tr('Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.'), 3000); break; }   // (a rented car: one race, no championship)
+        if (zaklj(champDef().tracks[champ.rounds.length])) break;   // (a cup from the full edition, its next track not in the free one: it waits)
         if (S.control === 'tilt') enableTilt(true);
         Comm.unlock(); champRun = true; potMode(champDef(), champDef().tracks[champ.rounds.length]); ensureTrack(champDef().tracks[champ.rounds.length], startRace); break;
       }
