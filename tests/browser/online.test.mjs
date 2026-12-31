@@ -90,8 +90,8 @@ try {
   // (and every frame's own time, the game's, for the seconds the long ones lose: see lag below)
   for (const p of [A.page, B.page]) await p.evaluate(() => { const ts = window.__ts = [], f = (t) => { if (ts.length < 20000) { ts.push(t); requestAnimationFrame(f); } }; requestAnimationFrame(f); });
   const clock = (p) => p.evaluate(() => { const g = window.__game, now0 = Net.now, log = []; let d = -1;
-    window.__clk = { log, row: null, off: () => { Net.now = now0; } };
-    Net.now = function () { const t = now0.apply(this, arguments), f = g.fr.drawn; if (f !== d && log.length < 5000) { d = f; log.push([f, t]);
+    window.__clk = { log, row: null, now: () => now0(), off: () => { Net.now = now0; } };
+    Net.now = function () { const t = now0.apply(this, arguments), f = g.fr.drawn; if (g.net && g.net.race && f !== d && log.length < 5000) { d = f; log.push([f, t]);
       const r = g.race; if (r && r.remote && r.state !== 'racing') window.__clk.row = { d: [r.player.dist, r.remote.dist], side: Math.sign((r.remote.x - r.player.x) * Math.sin(r.player.h) - (r.remote.z - r.player.z) * Math.cos(r.player.h)) }; } return t; }; });
   for (const p of [A.page, B.page]) await clock(p);
   await A.page.evaluate(() => window.__game.onAction('net-go'));
@@ -103,10 +103,12 @@ try {
   T.check('race: the two side by side on the front row (the same distance to the line)', !!row && Math.abs(row.d[0] - row.d[1]) < 0.05 && row.d[0] < 0 && row.side !== 0, JSON.stringify(row));
   // (the first frame after the planned moment: the frame the lights went out in read the clock past it, the frame before it not yet. Not
   // a fixed time: two pages drawing in software on a busy machine take ~0.2-0.5 s a frame, and the one over the planned moment longer)
+  // (the race's own frames alone, not the reading as the host's go comes in: a page so late that the go reached it past the moment has no
+  // frame before its first one, and starts in that one)
   const onTime = (p, go, st) => p.evaluate(([go, st]) => { const L = window.__clk.log; window.__clk.off();
     let i = L.length - 1; while (i > 0 && L[i][1] > st) i--;   // (the start's frame: its first reading at or before the start's)
     const cur = L[i], prev = L[i - 1];
-    return { ok: !!(prev && cur[0] === prev[0] + 1 && prev[1] <= go && cur[1] > go && st >= cur[1]), late: st - go, before: prev ? prev[1] - go : null, frame: prev ? cur[1] - prev[1] : null }; }, [go, st]);
+    return { ok: !!(cur && (!prev || (cur[0] === prev[0] + 1 && prev[1] <= go)) && cur[1] > go && st >= cur[1]), late: st - go, before: prev ? prev[1] - go : null, frame: prev ? cur[1] - prev[1] : null }; }, [go, st]);
   const [oA, oB] = await Promise.all([onTime(A.page, goA, sA), onTime(B.page, goB, sB)]);
   const saysOn = (a, b) => `host +${a.late.toFixed(0)} ms (the frame before at ${a.before == null ? '-' : a.before.toFixed(0)} ms, a frame ${a.frame == null ? '-' : a.frame.toFixed(0)} ms), friend +${b.late.toFixed(0)} ms (${b.before == null ? '-' : b.before.toFixed(0)} ms, ${b.frame == null ? '-' : b.frame.toFixed(0)} ms)`;
   T.check('race: both start on time (in the first frame after the planned moment)', oA.ok && oB.ok, saysOn(oA, oB));
@@ -210,7 +212,7 @@ try {
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
   // (both pages stand still from the grid to 0.8 s past the planned moment, as on a busy machine or a phone busy with something else: the race
   // begins in the first frame after it there too, not a frame later with the five lights still to come; docs/nestabilni-testi.md, 50)
-  for (const p of [A.page, B.page]) { await clock(p); await p.evaluate(() => { const g = window.__game, now = () => Net.now(); window.__stood = null;
+  for (const p of [A.page, B.page]) { await clock(p); await p.evaluate(() => { const g = window.__game, now = window.__clk.now; window.__stood = null;
     const t = setInterval(() => { const n = g.net, r = n && n.race; if (!n) clearInterval(t); if (!r || r.startT != null || g.phase !== 'intro') return;
       clearInterval(t); const from = now(); while (now() < r.goAt + 800); window.__stood = { from: from - r.goAt }; }, 5); }); }
   await go(A.page, B.page);
