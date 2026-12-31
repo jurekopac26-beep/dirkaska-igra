@@ -15,9 +15,9 @@ const P = K.pot(C.TRACKS, C.CATS), D = M.depo(C.TRACKS);
 /* ---- TRUCK DEPOT ---- */
 check('6 races, 18 stars', D.dirke.length === 6 && D.max === 18, D.dirke.length + '/' + D.max);
 const tr = D.dirke.map(x => x.tracks[0]);
-check('6 different real circuits, none a test, pending, ice or legend track', new Set(tr).size === 6 && tr.every(id => { const d = byId.get(id); return d && !d.test && !d.pending && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(id); }), tr.join(', '));
+check('6 different real circuits, none a test, pending or ice track (Spa, a legend, is one of the free ones)', new Set(tr).size === 6 && tr.every(id => { const d = byId.get(id); return d && !d.test && !d.pending && !d.ice && K.vrsta(d) === 'krog' && (!K.LEGENDE.includes(id) || K.ZACETNE.includes(id)); }), tr.join(', '));
 check('shortest first (by the stage)', D.dirke.every((x, i) => !i || x.stopnja >= D.dirke[i - 1].stopnja));
-check('the first race about 4 km (2 minutes in a truck), each next one longer, none over 11 km', D.dirke[0].km <= 4.5 && D.dirke.every((x, i) => x.laps >= 1 && x.laps <= 3 && x.km < 11 && x.n === i + 1 && (!i || x.km > D.dirke[i - 1].km)), D.dirke.map(x => x.tracks[0] + ' ' + x.laps + '× ' + x.km).join(', '));
+check('the first race about 4 km (2 minutes in a truck), each next one longer (Zürich by 30 m), none over 11 km', D.dirke[0].km <= 4.5 && D.dirke.every((x, i) => x.laps >= 1 && x.laps <= 3 && x.km < 11 && x.n === i + 1 && (!i || x.laps * K.km(byId.get(x.tracks[0])) > D.dirke[i - 1].laps * K.km(byId.get(D.dirke[i - 1].tracks[0])))), D.dirke.map(x => x.tracks[0] + ' ' + x.laps + '× ' + x.km).join(', '));
 check('the trucks race (class ' + M.DEPO_CAT + ')', D.dirke.every(x => x.cat === M.DEPO_CAT && C.CATS.some(c => c.id === x.cat)));
 check('the names are places only (no comma)', D.dirke.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
 let car = K.novo({ on: true, money: 0 });

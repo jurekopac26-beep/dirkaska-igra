@@ -24,16 +24,26 @@ async function screen(name, vp, touch) {
     const $ = (id) => document.getElementById(id), R = (id) => { const e = $(id); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
     const st = $('tw-strip'), cells = [...st.querySelectorAll('.c')], O = window.__game.race.order, P = window.__game.race.player, pi = O.indexOf(P);
     const fs = (id) => parseFloat(getComputedStyle($(id)).fontSize);
-    return { strip: R('tw-strip'), under: R('h-tower'), rows: $('h-tower').querySelectorAll('.tw-r').length, cells: cells.map(c => +c.querySelector('b').textContent), me: cells.findIndex(c => c.classList.contains('me')), seps: st.querySelectorAll('.sep').length, pi,
+    return { strip: R('tw-strip'), under: R('h-tower'), rows: $('h-tower').querySelectorAll('.tw-r').length, cells: cells.map(c => +c.querySelector('b').textContent), me: cells.findIndex(c => c.classList.contains('me')), seps: st.querySelectorAll('.sep').length, pi, n: O.length,
       map: R('h-map'), pause: R('btn-pause'), rank: R('h-main'), pos: R('h-pos'), tot: R('h-tot'), spd: R('h-spd'), row2: R('h-row2'), times: R('h-times'), split: $('h-split') && getComputedStyle($('h-split')).marginTop,
       fPos: fs('h-pos'), fTot: fs('h-tot'), totCol: getComputedStyle($('h-tot')).color, tow: !!$('h-tow'), best: getComputedStyle($('h-best')).visibility,
       btn: ['c-left', 'c-right', 'c-brake', 'c-gas'].map(R), icons: ['c-brake', 'c-gas'].map(id => { const s = $(id).querySelector('svg'); return s ? s.getBoundingClientRect().width : 0; }),
       words: ['c-brake', 'c-gas'].map(id => $(id).textContent.trim()), oldTower: getComputedStyle($('h-tower')).display };
   });
+  // the tower kept up by the game's own frames, not by the test's g.hud above (it would hide a tower the game no longer draws): over 2 s
+  // of the race drawn anew, and the player's place on it never older than 0.5 s of the race (0.25 s and a frame, at most 0.1 s)
+  const own = await page.evaluate(async (id) => { const g = window.__game, el = document.getElementById(id), t0 = g.race.time, w0 = performance.now(), held = [], old = []; let h = el.innerHTML, n = 0;
+    while (g.race.time < t0 + 2 && performance.now() - w0 < 60000) { await new Promise(r => requestAnimationFrame(r));
+      const t = g.race.time, me = el.querySelector('.me b'), shown = me ? +me.textContent : 0; held.push([t, g.race.order.indexOf(g.race.player) + 1]);
+      if (el.innerHTML !== h) { h = el.innerHTML; n++; }
+      if (t > t0 + 0.5 && !held.some(([u, p]) => u >= t - 0.5 && p === shown)) old.push([+(t - t0).toFixed(2), shown, held[held.length - 1][1]]); }
+    return { race: +(g.race.time - t0).toFixed(2), n, old: old.slice(0, 5) }; }, side ? 'h-tower' : 'tw-strip');
+  T.check(`${name}: the game itself draws the tower anew as it races, your place on it at most 0.5 s old`, own.race >= 2 && own.n >= 1 && !own.old.length, JSON.stringify(own));
   if (side) T.check(`${name}: Zgoraj on its side: the tower right under the map, as wide as it, no row at the top`, !L.strip && L.under && L.under.top >= L.map.bottom && L.under.top - L.map.bottom < 60 && Math.abs(L.under.right - L.map.right) < 1 && L.rows > 3, JSON.stringify([L.under, L.map, L.rows]));
   else {
   T.check(`${name}: the tower at the top, one row at the very top edge`, L.strip && L.strip.top <= 1 && Math.abs(L.strip.height - 32) < 1, JSON.stringify(L.strip));
-  const want = new Set([0, 1, 2, L.pi - 1, L.pi, L.pi + 1].filter(i => i >= 0)); const got = new Set(L.cells.map(n => n - 1));
+  const want = new Set([0, 1, 2, L.pi - 1, L.pi, L.pi + 1].filter(i => i >= 0 && i < L.n));   // (the last of the field has nobody behind)
+  const got = new Set(L.cells.map(n => n - 1));
   T.check(`${name}: six drivers: the first three, the one ahead, you (yellow), the one behind; ⋯ between those not in a row`, L.cells.length === 6 && [...want].every(i => got.has(i)) && L.cells[L.me] === L.pi + 1 && L.seps === (L.pi > 4 ? 1 : 0), `${L.cells.join(' ')} you ${L.pi + 1}, ⋯ ${L.seps}`);
   }
   T.check(`${name}: everything else under it (the top left, the clock, the map, the pause), the old tower not shown`, (side || L.rank.top >= L.strip.bottom - 1 && L.times.top >= L.strip.bottom) && (side || L.map.top >= L.strip.bottom && L.pause.top >= L.strip.bottom && L.oldTower === 'none'));

@@ -444,7 +444,7 @@
     if (x.cat) facts.push(CAT[x.cat] || x.cat);
     if (DIFF[x.diff]) facts.push(DIFF[x.diff]);
     const t = ZV()[x.kind] || ZV().pokal, k = x.kovanci || [], rows = [1, 2, 3].filter(z => t.includes(z));
-    const note = !lock ? '' : s && !s.odprta ? 'Opens at ★ ' + s.prag + ' (you have ' + (a.zvezdice | 0) + ')' : x.cat ? 'Needs a car of the class ' + (CAT[x.cat] || x.cat) : 'Locked';
+    const note = !lock ? '' : x.polna ? 'Only in the full version' : s && !s.odprta ? 'Opens at ★ ' + s.prag + ' (you have ' + (a.zvezdice | 0) + ')' : x.cat ? 'Needs a car of the class ' + (CAT[x.cat] || x.cat) : 'Locked';
     return '<button type="button" class="dol-x" data-x aria-label="Close">' + I_X + '</button><div class="dol-cb">' +
       '<div class="dol-chips"><span class="chip gold">' + esc((KIND[x.kind] || 'Event').toUpperCase()) + '</span><span class="chip">STAGE ' + x.stopnja + (s ? ' · ' + esc(enName(s).toUpperCase()) : '') + '</span></div>' +
       '<h2>' + esc(enName(x)) + '</h2><p class="dol-tr">' + esc(tr.join(' · ')) + '</p>' +
