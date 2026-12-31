@@ -1345,7 +1345,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const R = recd; if (!R || R.frames.length < 40) { toast(tr('Posnetka ni.'), 2000); return; }
     const own = RP_CAM[S.camera] ? S.camera : 'tv';   // (own: the camera the player drove with, the first of the replay's)
     const F = R.frames, t1 = F[F.length - 1][0], t = here ? Math.max(F[0][0], t1 - RP_BACK) : F[0][0];
-    replay = { t, t1, i: rpIdx(F, t), speed: 1, play: true, cam: own, own, k: Math.max(0, R.cars.indexOf(race.player)), sc: null, here: here || null, mode: 'all' };
+    BoksiPogled.off(); replay = { t, t1, i: rpIdx(F, t), speed: 1, play: true, cam: own, own, k: Math.max(0, R.cars.indexOf(race.player)), sc: null, here: here || null, mode: 'all' };
     showScreen('none'); $('hud').classList.add('off'); $('btn-pause').classList.add('off'); $('touch').classList.add('off'); $('replay-ui').classList.remove('off');
     $('rp-wait').textContent = here ? here.wait : '';
     Sfx.setRunning(false); Sfx.silence(); Input.buzzOff(); Comm.stop(); Render.setGhost(null); Render.setGhostF(null); Render.resetCam(); replayUI();
@@ -3212,7 +3212,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
-    Render.resetCam();
+    BoksiPogled.off(); Render.resetCam();
     adaptBreak();   // (before the shaders are made: a change of the shadows makes them all anew)
     Render.precompile(true);   // (the cars' shaders and every picture on the GPU now, before the countdown: not in the first frames after the green light, docs/zatikanje-start.md)
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
@@ -3307,7 +3307,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();
     if (TS()) Tester.pusti(race && race.player && !race.player.finished ? tsMesto() : null);   // (Test s prijatelji: a race left before its end, its place then)
     stSave();   // (the km of a race left before its end)
-    endPodium(); champRecord(); champRun = false; depoBack(); hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
+    endPodium(); BoksiPogled.off(); champRecord(); champRun = false; depoBack(); hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     paused = false; phase = 'none'; race = null; karV = null; bg = 'demo'; Comm.stop(); ghRec = ghPlay = ghLap = ghFr = null; qual = null; Render.setGhost(null, true); Render.setGhostF(null, true);
     school = null; prvi = null; Render.setLine(false); Render.setMarks(null); Input.setOptions({ autoGas: !!S.autoGas }); $('hud').classList.remove('school'); ZB.stop();
     const soBack = SO.stop();   // (Šola vožnje: the title's track back, then the hidden track out of Core.TRACKS)
@@ -6113,7 +6113,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
 
   function leaveRace() {   // the race (or its results) off the screen, the title demo back
-    Net.fixClock(false); endPodium();
+    Net.fixClock(false); endPodium(); BoksiPogled.off();
     paused = false; phase = 'none'; race = null; karV = null; bg = 'demo'; Comm.stop(); Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
     demoShow(); Render.resetCam(); setLights(0, false);
   }
@@ -6878,13 +6878,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       updateHUD(dt); hudCol(dt); Comm.update(); Sfx.setDuck(Comm.talking());   // (the commentator over the engines: the rest lowered under the voice)
       Sfx.update(race, race.player, null, inp.thr);
       const pr0 = PH.on ? performance.now() : 0;
-      ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) });
+      BoksiPogled.before(race, dt, acc / STEP, phase === 'racing' || phase === 'finish'); ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) }); BoksiPogled.after(race);
       if (PH.on) PH.r += performance.now() - pr0;
       adaptive(spare && vs.k > 1 ? Math.min(dt, vs.ms / 1000) : dt);   // (held back by the cap: as without it, see vs)
     } else {
       if (mp && mp.race) netFrame(true);
       hudCol(0); Sfx.setDuck(Comm.talking());
-      ghShow(1); Render.frame(0, 1, race.player, S.camera, { noFx: true });
+      if (mp && mp.race) BoksiPogled.before(race, dt, 1, phase === 'racing' || phase === 'finish');   // (online the race goes on behind the pause: the pit stop's view with it)
+      ghShow(1); Render.frame(0, 1, race.player, S.camera, { noFx: true }); BoksiPogled.after(race);
       if (screen === 'settings') updateTiltLive();
     }
   }
