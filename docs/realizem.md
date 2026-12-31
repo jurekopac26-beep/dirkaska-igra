@@ -247,9 +247,9 @@ visina: { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 }, sneg: { jeseni: 2070 }
 
 | Proga | Cesta (m) | Poleti: dolina/cesta/vrh | Jeseni | Oblaki | Sneg ob cesti (poleti, jeseni) | Vnos `oblaki` | Vir |
 |---|---|---|---|---|---|---|---|
-| `balea` | 1802–2034 | 31/52/54 | 68/56/57 | da | poleti ne ob cesti (krpe do sredine julija ob jezeru za ciljem); jeseni prvi sneg nad ~2060 m, v 6 od 25 jasnih oktobrskih posnetkov | `od: 1870, gostota: 0.4, cesta: 0.2`; sneg `jeseni: 2070` | A, B |
-| `gudauri` | 1953–2207 | 37/48/69 | 47/50/56 | da | ne (junij–september 0; oktober 2 od 19 jasnih posnetkov) | `od: 2020, gostota: 0.38, cesta: 0.2` | A, B |
-| `killar` | 2402–2412 | 44/43/67 | 22/22/28 | da, tanki | ne (junij, september, oktober 0; vrhovi od ~4000 m) | `od: 2250, gostota: 0.24, cesta: 0, dvig: 6` | A, B |
+| `balea` | 1709–2035 | 31/52/54 | 68/56/57 | da | poleti ne ob cesti (krpe do sredine julija ob jezeru za ciljem); jeseni prvi sneg nad ~2060 m, v 6 od 25 jasnih oktobrskih posnetkov | `od: 1870, gostota: 0.4, cesta: 0.2`; sneg `jeseni: 2070` | A, B |
+| `gudauri` | 1953–2211 | 37/48/69 | 47/50/56 | da | ne (junij–september 0; oktober 2 od 19 jasnih posnetkov) | `od: 2020, gostota: 0.38, cesta: 0.2` | A, B |
+| `killar` | 2402–2486 | 44/43/67 | 22/22/28 | da, tanki | ne (junij, september, oktober 0; vrhovi od ~4000 m) | `od: 2250, gostota: 0.24, cesta: 0, dvig: 6` | A, B |
 | `isuna` | 2135–2174 | 48/47/77 | 26/26/52 | da | ne | `od: 2150, gostota: 0.3, cesta: 0.1` | A |
 | `cusco` | 3531–3686 | 63/69/87 | 49/54/73 | da | ne | `od: 3590, gostota: 0.35` | A, C |
 | `kanaba` | 2313–2174 | 65/68/68 | 59/68/70 | da | ne | `od: 2220, gostota: 0.35` | A |

@@ -138,6 +138,10 @@
         }
       }
     }
+    // and every cell the road itself lies in, edge to edge: all four corners, or the cloud thickens over the road's edge between them
+    for (let i = 0, on = Math.max(1, Math.round(2 / T.ds)); i < n; i += on) for (let hw = T.wa ? T.wa[i] : T.w, s = -4; s <= 4; s++) {
+      const a = Math.floor((T.px[i] + T.nx[i] * hw * s / 4 - x0) / CELL), b = Math.floor((T.pz[i] + T.nz[i] * hw * s / 4 - z0) / CELL); if (a >= 0 && b >= 0 && a < nx - 1 && b < nz - 1) K[b * nx + a] = 1;
+    }
     for (let k = 0; k < NN; k++) if (K[k]) M[k] = M[k + 1] = M[k + nx] = M[k + nx + 1] = 0;
     const R1 = CELL, R3 = CELL * Math.SQRT2;   // (the way to the nearest such cell, two sweeps)
     for (let j = 1; j < nz - 1; j++) for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) M[k] = Math.min(M[k], M[k - 1] + R1, M[k - nx] + R1, M[k - nx - 1] + R3, M[k - nx + 1] + R3);
