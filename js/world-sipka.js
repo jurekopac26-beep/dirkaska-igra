@@ -422,6 +422,7 @@
        lies on them, read once and with no gaps cut (nothing discarded: a phone's chip then still skips what is hidden), and the shade is lifted as on the higher tiers. The beeches'
        shadows beside the road: the low tier's shadow is an eight-sided body, its outline fell on the asphalt as great pointed teeth; the picture of the leaves opens it towards its waist */
     let senceN = null; const KOPIJE = [], LISTNE = [];
+    API.sync.push(() => { KOPIJE.length = LISTNE.length = 0; });   // (their meshes hold the whole world they stand in, 87 MB: not through the other tracks)
     // (a tree taken away later, or felled, is gone from its group's own places alone: its shadow follows)
     // Under the rain's overcast the sun's shade is so faint that no gap between the leaves is seen in it: there the plain copies again (the cheaper ones)
     let mokro = false;
