@@ -22,14 +22,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xd6dfd8, sun: 0xfff1d8, sunI: 1.2, sky: 0x9cbcd8, gnd: 0x56683e, hemiI: 0.66, tint: [0.97, 1.0, 0.96], sat: 1.04, sunOff: [58, 96, -44], split: [[0.95, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Kudowa: a fresh summer morning in the forested hills, the haze blue over the ridges, the sun from the south-east
     say: 'Kudowa',
     zivali: { a: ['roe', 'boar', 'fox', 'hare'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },   // (the roe deer and the boar of the beech forest, the timber piled by the road)
-    id: 'kudowa', pending: true, name: 'Kudowa-Zdrój, Poljska', theme: 'kudowa', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.5,
+    id: 'kudowa', pending: true, name: 'Kudowa-Zdrój, Poljska', theme: 'kudowa', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Kudowa-Zdrój v Stołowih gorah na češki meji: spodnjih 7,5 km Ceste stotih ovinkov, od vznožja Lisie Przełęczi na 780 m čez prelaz in navzdol skozi smrekov in bukov gozd ob potoku, ovinek za ovinkom, do prvih hiš Kudowe Górne na 432 m. Po en pas v vsako smer, gozd tik ob cesti.',
     en: { name: 'Kudowa-Zdrój, Poland', desc: 'Kudowa-Zdrój in the Stołowe Mountains on the Czech border: the lower 7.5 km of the Road of a Hundred Bends, from the foot of Lisia Przełęcz at 780 m over the pass and down through the spruce and beech forest along the stream, bend after bend, to the first houses of Kudowa Górna at 432 m. One lane each way, the forest close to the road.' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~200 m of road past the line (a big vehicle's field over 40: cars on each other)
     elev: KUDOWA_H.map((h, i) => [i / (KUDOWA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[193,202,218],wet:{cs:[230,241,259]},winter:{cs:[223,234,252],wet:{cs:[271,285,306]}}},
+    medals: {cs:[190,200,215],wet:{cs:[227,238,256]},winter:{cs:[221,231,249],wet:{cs:[268,281,302]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the road
     // between the spa town and the rocks: the visitors' cars, the odd van and coach, motorbikes on the bends, no lorries (closed to them), cyclists
     traffic: { mix: [0.76, 0.1, 0.04, 0.1, 0.0], bike: 2500 },

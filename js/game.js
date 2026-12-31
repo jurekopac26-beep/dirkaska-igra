@@ -39,15 +39,16 @@
      The test tracks (def.test: Jezero, Toskana) and the ones awaiting a choice (def.pending):
      MENU.stanje, js/menu-data.js; the frozen tracks that are kept count as real ones. The championships go by the flags (champHid) */
   function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending) || !!d && (!!d.hidden || !!(window.MENU && MENU.vRazlicici && !MENU.vRazlicici(d))); }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
+  const prosteNaprej = (a, b) => window.MENU && MENU.prosteNaprej ? MENU.prosteNaprej(a, b) : 0;   // (the free tracks first wherever a track is chosen, js/menu-data.js)
   // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
-  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
+  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the free ones first, each part from the shortest to the longest: MENU.lens,
   // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only, is not in that list
   const FIRST = 'chapman';
   function firstTrackId() {
     const L = (window.MENU && MENU.lens) || {}, ds = Core.TRACKS.filter(d => !d.variantOf && !nuTrack(d));
     const inRace = ds.filter(d => (d.modes || [d.timeTrial ? 'tt' : 'race']).indexOf('race') >= 0), list = inRace.length ? inRace : ds;   // (modesOf below, without the novelties)
     if (list.some(d => d.id === FIRST)) return FIRST;
-    list.sort((a, b) => ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    list.sort((a, b) => prosteNaprej(a, b) || ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return (list[0] || Core.TRACKS[0]).id;
   }
 
@@ -2382,7 +2383,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('cmp-row').classList.toggle('off', !(sd && sd.pit && !isTT(sd)));   // (tyres: the circuits with pits)
     let sepDone = false, pendDone = false;
     const kind = (d) => window.MENU && MENU.stanje ? MENU.stanje(d) : d.test ? 'test' : d.pending ? 'pending' : '', rank = (d) => ({ test: 2, pending: 1 })[kind(d)] || 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
-    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf && !d.hidden && (oldAsked || !nuTrack(d))).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = mereOf(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
+    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf && !d.hidden && (oldAsked || !nuTrack(d))).sort((a, b) => rank(a) - rank(b) || prosteNaprej(a, b)).map(d0 => { const d = pkRoadDef(d0), T = mereOf(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
       const climb = (d.realKm ? tr(' (pravih {0} km)', Lang.dec(d.realKm)) : '') + (d.alt && (d.alt[0] !== d.alt[1] || (d.altTop || 0) > d.alt[0]) ? (d.alt[1] < d.alt[0] && d.alt[0] - d.alt[1] >= (d.altTop || 0) - d.alt[0] ? tr(' · spust {0} m', numDot(d.alt[0] - d.alt[1])) : tr(' · vzpon {0} m', numDot((d.altTop || d.alt[1]) - d.alt[0]))) : '');
       const md = modeOf(d);
       let meta = md === 'traffic' ? (d.open ? kmTxt(T.raceLen, 1) + ' km' : kmTxt(T.len, 2) + ' km · ' + lapWord(lapsOf(d)).toLowerCase()) + climb + tr(' · dvoboj z enim tekmecem v prometu') + (raceBest(d, r) ? tr(' · rekord {0}', fmt(raceBest(d, r), true)) : '') :
@@ -2428,20 +2429,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let ldReq = 0, ldNext = null, ldBad = false;   // (the newest request's number; the one waiting for the build; the last build failed: its world is not whole)
   function ensureTrack(id, cb0, own) {   // (own: the caller set the season itself, a replay's)
     const no = ++ldReq;
-    if (ldBusy) { ldNext = [id, cb0, own]; return; }
-    const cb = () => { ldWait = true; prometThen(track.def, () => { if (no !== ldReq) return; ldWait = false; $('loading').classList.add('off'); cb0(); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
+    if (ldBusy) { ldNext = [id, cb0, own]; Nalaganje.cakaDruga(id); return; }
+    const cb = () => { ldWait = true; prometThen(track.def, () => { if (no !== ldReq) return; ldWait = false; Nalaganje.zapri('dirka', cb0); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
     if (!own && seaSync(id)) Render.setAtmos({ season: S.season, tod: S.tod });   // (the track's season before its world: a track of the north in winter, Sever v snegu)
     if (track && track.def.id === id && !Render.worldStale && !ldBad) { cb(); return; }
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('ld-msg').textContent = msg;
+    Nalaganje.proga(id, quick && !quick.done && quick.q.t > 0 ? quick.q.t * 100 : 0);   // (the percentage under the message: js/nalaganje.js; a quick entry's drive to t s comes after it)
     $('loading').classList.remove('off');
     if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
-      NaloziPodatke.nalozi(id).then(() => { if (no === ldReq) ensureTrack(id, cb0, own); }, () => { if (no !== ldReq) return; ldWait = false; $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
+      NaloziPodatke.nalozi(id).then(() => { if (no === ldReq) ensureTrack(id, cb0, own); }, () => { if (no !== ldReq) return; ldWait = false; Nalaganje.napaka(); $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
       return;
     }
     // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
-    // for many seconds; now its bar moves between the steps and the message counts them. The world as before: the same calls in the same order
+    // for many seconds; now its bar moves between the steps and the percentage under the message grows with each (js/nalaganje.js). The world as before: the same calls in the same order
     // (the new track and its world set in one step, so no frame sees the one without the other), the race's own set-up (cb) a step of its own
     // The world itself over several frames too (Render.buildWorldSteps: World.build's heavy pieces one per frame, the world the same bit for bit);
     // a step that returns true has more to do and runs again after the next frame
@@ -2452,11 +2454,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       () => Render.precompile(),
       () => Render.mudStep(8),   // (the ground's colours for the earth the wheels carry onto the road, some ms per frame: js/render.js)
     ];
-    let k = 0; loadMs = 0; ldBusy = true; ldBad = false;
+    const del = ['svet', 'sencila', 'tla'];   // (the steps' names in js/nalaganje.js)
+    let k = 0; loadMs = 0; ldBusy = true; ldBad = false; Nalaganje.konec('podatki');
     const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1], q[2]); return !!q; };   // (the newest request, asked during this build)
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      if (k < steps.length) { const t0 = performance.now(), d = del[k]; try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; const ms = performance.now() - t0; loadMs += ms; Nalaganje.korak(d, ms); if (del[k] !== d) Nalaganje.konec(d); paint(next); return; }
       ldBusy = false;
       if (!again()) cb();   // (the loading screen off once the traffic vehicles are in too)
     };
@@ -2677,7 +2680,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   async function packStr(s) { if (typeof CompressionStream !== 'function') return null; return b64u(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); }
   async function unpackStr(p) { const b = atob(p.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
-  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nosever') a.push(k); } return a; };
+  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nosever' && k !== 'tdgp-nalaganje') a.push(k); } return a; };
   // (app: 'apex-racing' in the profile, ghost and challenge files and links is the game's first name: kept, so the ones saved or sent before still load)
   // (extra: the progress kept outside the tdgp- keys, the missions' records (Shramba.extras); an older game reads only data)
   function profExport() {
@@ -6137,6 +6140,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       phase = 'lights'; phaseT = on ? phaseT - NET_INTRO : 0; $('h-lights').classList.add('show');
       holdT = on ? on.hold : 0;   // (online: how long the five lights stay on, the host's)
       if (S.control === 'tilt' && Input.tiltAlive()) Input.calibrate();
+      if (on && phaseT > 0.8 * 5 + holdT) updatePhase(0, inp);   // (online, this phone stood still from the grid to past the planned moment: the start in this very frame, not one frame later)
     } else if (phase === 'lights') {
       const n = on ? Math.min(5, Math.floor(phaseT / 0.8) + 1) : Math.max(1, CD_N - Math.floor(phaseT / CD_S));   // (three lights on, one out at each step; online five, one on at a time)
       if (n !== lightsOn) { lightsOn = n; setLights(n, false); Sfx.beep(520, 0.16, 0.14); }
@@ -6219,7 +6223,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return NET_V + '/' + (h >>> 0).toString(36); })();
   const gameVer = () => GAME_VER;
   const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial && !d.hidden);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
-  const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track && !zaklenjena(d));   // (the host's choice: the hidden tracks left out, but the game's own)
+  const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track && !zaklenjena(d)).sort(prosteNaprej);   // (the host's choice: the hidden tracks left out, but the game's own; the free ones first)
   const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M) : Core.MODELS[0]; };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir)
   const NET_ERR = {
     'peer-unavailable': 'Sobe s to kodo ni. Preveri kodo (prijatelj mora imeti sobo odprto).',
@@ -7684,7 +7688,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function quickRivals(n) { const q = quick && quick.q; return q && q.rivals != null && q.track === track.def.id ? Math.min(q.rivals, rivMax(track.def)) : n; }
   // the race on the autopilot up to t s after the start (or to the player's finish), a slice of it per frame under the loading screen
   function quickRun(t) {
-    $('ld-msg').textContent = tr('Previjam dirko na {0} …', fmt(t)); $('loading').classList.remove('off');
+    $('ld-msg').textContent = tr('Previjam dirko na {0} …', fmt(t)); Nalaganje.previjanje(); $('loading').classList.remove('off');
     paused = true;   // (the main loop steps nothing meanwhile)
     const inp = { steer: 0, thr: 0, brk: 0, gas: 0, digital: true }, there = () => !race || phase === 'finish' || phase === 'done' || (phase === 'racing' && race.time >= t);
     const slice = () => {
@@ -7695,8 +7699,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         inp.gas = inp.thr > 0.05 ? 1 : 0;
         updatePhase(STEP, inp); stepRace(STEP, inp);
       }
-      if (!there()) { setTimeout(slice, 0); return; }
-      $('loading').classList.add('off'); paused = false; quick.done = true;
+      if (!there()) { Nalaganje.delez('previjanje', race.time / t); setTimeout(slice, 0); return; }
+      Nalaganje.zapri('previjanje', () => { }); paused = false; quick.done = true;
       if (race) { updateHUD(STEP); hudCol(0); }   // (the HUD as the race stands there: the place, the lap, the speed)
       if (phase === 'racing') pause();
     };
@@ -7704,9 +7708,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
 
   /* ---------------- boot ---------------- */
+  // the first world in steps too (Render.buildWorldSteps, the same calls in the same order), a frame drawn after each ~100 ms of work, so the
+  // loading screen's percentage moves (js/nalaganje.js); in a hidden tab no frames come: a timer instead
+  const paint = (fn) => { let on = true; const go = () => { if (on) { on = false; setTimeout(fn, 0); } }; if (!document.hidden) requestAnimationFrame(go); setTimeout(go, document.hidden ? 0 : 500); };
+  const bootBad = (e) => { console.error(e); Nalaganje.napaka(); $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message); };
   function boot() {
-    if (typeof THREE === 'undefined') { $('ld-msg').textContent = tr('Knjižnice za 3D grafiko ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); return; }
+    Nalaganje.konec('podatki');
+    if (typeof THREE === 'undefined') { Nalaganje.napaka(); $('ld-msg').textContent = tr('Knjižnice za 3D grafiko ni bilo mogoče naložiti. Preveri povezavo in osveži stran.'); return; }
     try {
+      const t0 = performance.now();
       seaSync(S.track); seaTrk = S.track;   // (the season of the track the game opens on: a track of the north in winter, Sever v snegu)
       track = getTrack(S.track);
       Render.init($('gl'));
@@ -7714,7 +7724,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
       Render.setAtmos({ season: S.season, tod: S.tod });   // (before the first world: it is built in the season)
       track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : ''));   // (the trunks a car can hit are those of the forest drawn here: js/data/ovire.js)
-      Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
+      const gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
+      Nalaganje.korak('zagon', performance.now() - t0); Nalaganje.konec('zagon');
+      const next = () => { try {
+        const t1 = performance.now(); let done = false;
+        while (!done && performance.now() - t1 < 100) done = gw.next().done;
+        Nalaganje.korak('svet', performance.now() - t1); if (done) Nalaganje.konec('svet');
+        paint(done ? bootEnd : next);
+      } catch (e) { bootBad(e); } };
+      paint(next);
+    } catch (e) { bootBad(e); }
+  }
+  function bootEnd() {   // (the world is there: the menus, the title and its demo)
+    try {
+      const t0 = performance.now();
       applyDetailDist();   // the new world's far-vegetation cull distance for this tier
       Input.init($('touch'), () => { if (screen === 'pause') resume(); else if (screen === 'none') pause(); });
       ctlLoad();   // (the keys and the pads' buttons as the player set them)
@@ -7734,7 +7757,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (menuOn) Menu.init(MenuBridge);
       ZB.init(ZbBridge); SO.init(SoBridge);
       showScreen('title');
-      $('loading').classList.add('off');
+      Nalaganje.korak('meni', performance.now() - t0);
+      Nalaganje.zapri('meni', bootGo);
+    } catch (e) { bootBad(e); }
+  }
+  function bootGo() {   // (under the loading screen's last frame, 100 %)
       last = performance.now();
       requestAnimationFrame(frame);
       ghHash();   // (opened with a friend's ghost's link)
@@ -7770,14 +7797,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
           return { key: lastNote, cls: $('h-note').className, d: $('h-note-path').getAttribute('d'), kind: g ? g.kind : null }; },
         get prvi() { return { fresh: prviFresh, can: prviCan(), race: !!(prvi && prvi.race), seen: localStorage.getItem('tdgp-prvi') === '1', state: localStorage.getItem('tdgp-prvi') }; },   // (Prvič na cesti)
         get school() { return school && { id: school.L.id, live: school.live, done: !!school.done }; } };
-    } catch (e) {
-      console.error(e);
-      $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message);
-    }
   }
   window.addEventListener('load', () => setTimeout(() => {   // (the first track's scenery data first, when it has its own: js/nalozi-podatke.js)
+    const q = typeof Core !== 'undefined' && Core.quickArgs(location.search);
+    Nalaganje.zagon(S.track, q && q.track ? (q.track !== S.track ? Nalaganje.proge(q.track) : 0) + (q.t > 0 ? q.t * 100 : 0) : 0);   // (a quick entry: its track and its drive to t s come after this on the same screen)
     if (typeof NaloziPodatke === 'undefined' || typeof Core === 'undefined' || NaloziPodatke.nalozeno(S.track)) { boot(); return; }
-    NaloziPodatke.nalozi(S.track).then(boot, () => { $('ld-msg').textContent = tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'); });
+    NaloziPodatke.nalozi(S.track).then(boot, () => { Nalaganje.napaka(); $('ld-msg').textContent = tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'); });
   }, 30));
 })();
 

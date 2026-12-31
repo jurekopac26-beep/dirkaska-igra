@@ -149,7 +149,7 @@
      tracks stay as they were: `test` and `pending`, and MIRUJE (their files carry no flag) ---- */
   const MIRUJE = { london: 1, koli: 1 }, NEVT = [0.58, 0.55, 0.48], GRUSC = [0.56, 0.5, 0.42], ZEMLJA = [0.72, 0.6, 0.47];   // (NEVT dry dust with no soil's colour; GRUSC the shared gravel picture's mean, 0.60, 0.50, 0.39, by its tone in js/render-cesta.js)
   // (the lowest tier, NIZKA, keeps the road of before the second round, its rim and its land: a phone has no time for them)
-  const nizka = () => !!(World.api && World.api.LOD && World.api.LOD.tier === 0), staro = (def) => !!(def.test || def.pending || MIRUJE[def.id]) || nizka();
+  const nizka = () => !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mirujoca = (def) => !!(def.test || def.pending || MIRUJE[def.id]), staro = (def) => mirujoca(def) || nizka();
   /* STANJE: how worn each live track's road is (the second round, 26. 12. 2026): 0 new or concrete, 0.3 a permanent circuit resurfaced now
      and then, 0.6 an old circuit or a well kept road, 0.8-1 an old mountain road, 1.2 the most broken. The table of docs/cesta-razpoke-barva.md
      (the roads' kinds and ages by general knowledge: a guess, »domneva«); a track not listed: its own def.roadWear, else 0.8 open, 0.35 a
@@ -546,9 +546,12 @@ if ( uCeV.x > 0.01 ) {
      back at the same place across only after hundreds of metres) and what of it shows goes by the noise, so nothing comes back in step.
      A second look a little towards the sun gives the lit and the shaded side (not at low detail). In the rain the water stands in holes,
      tracks and the relief's hollows (ceVoda: js/render-cesta.js draws it, muddy), less of it on a grade. Off under winter's snow, by
-     js/render-cesta.js's own switch (K.prod.uT.w). How bad a road is (PROD): »domneva«, by the kind of road in
+     js/render-cesta.js's own switch (K.prod.uT.w). The surface is crumpled (30. 12. 2026, the look alone: the road under the wheels is the
+     track's data and stays as it was): the wheels' tracks sunk between raised rims, washboard across the road about a metre from crest to
+     crest, in patches and strongest in the tracks (gone before its waves get thinner than the picture's rows), and lumps of 0.3-0.6 m; each
+     lit on the sun's side, its hollows a little darker under any sky, and the rain stands here and there in the washboard's troughs. How bad a road is (PROD): »domneva«, by the kind of road in
      docs/cesta-razpoke-barva.md; the wheel track (2 x 0.78 m) is a car's ---- */
-  const PROD = { killar: [1.2], tapini: [1.1], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too)
+  const PROD = { killar: [1.2], tapini: [1.1, 1, 1, 1.7], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too; the washboard's and the lumps' strength: Tapini's own mud lies over the middle and dims them)
   const PR_L = 12.8, PR_W = 6.4; let PRT = null;
   function prodTex() {
     if (PRT) return mip(PRT);
@@ -564,6 +567,8 @@ if ( uCeV.x > 0.01 ) {
       if (l < h.r * 1.4 + 0.08) D[k + 2] = Math.round(255 * (n + 0.5) / J.length); if (d > 0) { const e = Math.min(1, d * 2.2); D[k + 1] = Math.round(255 * e * e * (3 - 2 * e)); } }));
     for (let n = 9000; n > 0; n--) { const g = R(), r = 0.014 + 0.052 * g * g * g, x = u(0, PR_L), y = u(0, PR_W), rk = Math.round(r > 0.04 ? u(90, 150) : u(100, 255)), tn = Math.round(u(40, 255)), e = u(1, 1.6), c = Math.cos(g * 40), s = Math.sin(g * 40);
       okoli(x, y, r * e, (k, dx, dy) => { const a = (dx * c + dy * s) / e, b = dy * c - dx * s; if (a * a + b * b < r * r) { D[k] = rk; D[k + 3] = tn; } }); }
+    for (let n = 420; n > 0; n--) { const r = u(0.05, 0.095), x = u(0, PR_L), y = u(0, PR_W), rk = Math.round(u(80, 190)), tn = Math.round(u(70, 230)), e = u(1.05, 1.5), w = u(0, 6.28), c = Math.cos(w), s = Math.sin(w), f = u(0, 6);   // (the fist-sized ones, not quite round)
+      okoli(x, y, r * e * 1.2, (k, dx, dy) => { const a = (dx * c + dy * s) / e, b = dy * c - dx * s, v = r * (1 + 0.13 * Math.sin(3 * Math.atan2(b, a) + f)); if (a * a + b * b < v * v) { D[k] = rk; D[k + 3] = tn; } }); }
     const t = new THREE.DataTexture(D, X, Y, THREE.RGBAFormat);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return (PRT = mip(t));
@@ -587,20 +592,25 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
   vec2 cgT = vCgE.xy * 2.0 - 1.0, cgX = vec2( dot( uCgS.xz, cgT ), dot( uCgS.xz, vec2( - cgT.y, cgT.x ) ) ) / max( uCgS.y, 0.35 );
   ceKol = cgOn * min( 1.0, max( cgZ * ( 1.0 - smoothstep( 0.12, 0.5, abs( cgA ) + cgF ) ), cgY * ( 1.0 - smoothstep( 0.1, 0.5, abs( cgC ) + cgF ) ) ) );
   float cgQ = cgZ * sign( cgA * cgL ) * max( 0.0, 1.0 - abs( abs( cgA ) - 0.32 ) / 0.2 ) + cgY * sign( cgC * ( cgL + 1.9 * cgR ) ) * max( 0.0, 1.0 - abs( abs( cgC ) - 0.32 ) / 0.22 );
-  float cgG0 = clamp( ( 0.22 + 0.6 * ( 1.0 - smoothstep( 0.1, 1.6, cgB ) ) + 0.4 * exp( - cgL * cgL / 0.13 ) ) * ( 0.3 + 1.4 * ceNz.r ) * ( 1.0 - 0.88 * ceKol ), 0.0, 1.0 ), cgD = 1.0 - 0.7 * cgOn * cgG0;
+  float cgG0 = clamp( ( 0.32 + 0.6 * ( 1.0 - smoothstep( 0.1, 1.6, cgB ) ) + 0.4 * exp( - cgL * cgL / 0.13 ) ) * ( 0.3 + 1.4 * ceNz.r ) * ( 1.0 - 0.88 * ceKol ), 0.0, 1.0 ), cgD = 1.0 - 0.7 * cgOn * cgG0;
   vec2 cgU = vec2( vCgS / ${PR_L.toFixed(1)}, ( cgO + 0.185 * vCgS ) / ${PR_W.toFixed(1)} );
   vec4 cgM = texture2D( uCgM, cgU );
   float cgJ = cgOn * smoothstep( -0.05, 0.05, uCgK.x * clamp( 2.2 * cgN.r - 0.4, 0.0, 1.0 ) * ( 0.22 + 0.78 * ceKol ) - cgM.b ), cgH = cgM.g * cgJ;
   float cgS = smoothstep( 0.0, 0.16, cgM.r - cgD );
   vec3 cgE3 = vec3( 0.3, 0.59, 0.11 ), cgG = diffuseColor.rgb * ( uCgK.y * dot( diffuse * vColor.rgb * uCgA, cgE3 ) / max( dot( diffuseColor.rgb, cgE3 ), 0.03 ) );   // (the packed tone: the picture's mean brightness in this very pixel's hue, whatever the builder's shader has made of it)
   diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 + 0.2 * cgOn * ( ceNz.r - 0.5 ) ), cgG * ( 1.2 + 0.2 * ( ceNz.g - 0.5 ) ), 0.8 * ceKol );
-  diffuseColor.rgb *= 1.0 - cgOn * ( 0.12 * cgG0 + 0.13 * cgQ * clamp( cgX.y, -1.6, 1.6 ) * ( 1.0 - 0.6 * uCeV.x ) );
+  float cgP = 6.2832 * ( vCgS / 1.2 + 0.1 * cgO + 1.3 * cgN.r + 0.45 * ceNz.r ), cgK = uCgK.w * cgOn * smoothstep( 0.0, 0.7, cgB ) * smoothstep( 0.3, 0.62, cgN.b + 0.25 * ( ceNz.b - 0.5 ) ) * ( 0.45 + 0.55 * max( ceKol, exp( - 2.0 * cgA * cgA ) ) ) * ( 1.0 - smoothstep( 0.16, 0.42, fwidth( vCgS ) ) );   // (washboard)
+  vec2 cgXm = ( step( 0.0, cgX ) * 2.0 - 1.0 ) * clamp( abs( cgX ), 0.45, 1.3 );   // (a sun straight along or across the road still shows both)
+  vec4 cgGb = texture2D( uCeN, vec2( cgO + 0.16 * cgXm.y, vCgS + 0.16 * cgXm.x ) / 9.7 );   // (the lumps' second look, towards the sun)
+  float cgSv = 0.34 * cgQ * cgXm.y + 0.27 * cgK * cos( cgP ) * cgXm.x + uCgK.w * ( 0.25 + 0.6 * cgN.r ) * ( cgGb.g - ceNz.g );
+  diffuseColor.rgb *= 1.0 - cgOn * ( 0.12 * cgG0 + 0.13 * ceKol + 0.14 * cgK * ( 0.5 - 0.5 * sin( cgP ) ) + clamp( cgSv, -0.34, 0.42 ) * ( 1.0 - 0.45 * uCeV.x ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, cgG * 0.66, 0.85 * cgH );
   diffuseColor.rgb = mix( diffuseColor.rgb, mix( cgG, vec3( dot( cgG, vec3( 0.333 ) ) ), 0.5 ) * ( 0.62 + 0.85 * cgM.a ), 0.85 * cgS );
   cgX *= 0.035 / max( length( cgX ), 0.2 );
   vec4 cgW = texture2D( uCgM, cgU + vec2( cgX.x / ${PR_L.toFixed(1)}, ( cgX.y + 0.185 * cgX.x ) / ${PR_W.toFixed(1)} ) );
   diffuseColor.rgb *= 1.0 + ( 1.0 - 0.6 * uCeV.x ) * clamp( 0.5 * ( cgS - smoothstep( 0.0, 0.16, cgW.r - cgD ) ) + 3.0 * cgJ * ( cgW.g - cgM.g ), -0.6, 0.5 );
   float cgI = 1.3 * cgH * min( 1.0, 0.5 + vCgE.w ), cgV = max( 0.95 * ceKol * smoothstep( 0.3, 0.72, cgN.r ) * min( 1.0, 2.0 * vCgE.w ), 1.1 * smoothstep( 0.55, 0.95, vCgE.w ) );
+  cgV = max( cgV, 0.3 * min( cgK, 1.0 ) * smoothstep( 0.45, 0.75, ceNz.b ) * smoothstep( 0.1, 1.0, - sin( cgP ) ) * min( 1.0, 0.4 + vCgE.w ) );
   ceNeb = smoothstep( 0.2, 0.4, cgV ); ceBla = cgG * ( 0.46 + 0.24 * ceNeb );
   ceVoda = cgOn * max( cgI, cgV );${pr ? PROD_RIM : ''}
 }`;
@@ -619,9 +629,12 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, geometryNormal, 0.8 * ceKol ) );'); };
     m.customProgramCacheKey = () => key; m.userData.ceProd = U; m.bumpMap = null; m.needsUpdate = true;   // (the tile's own light and shade in the place of the old picture's bumps: three fetches less)
   }
+  // a mesh of the track's gravel; one that lies in the world as it is
+  const jeProd = (m, o, tex, all) => { const a = m.isMesh && !m.isInstancedMesh && m.material; return !!(a && a.isMeshPhongMaterial && a.map && (a.map === tex.makadam || a.userData.wear || (all && a === o.asphaltMat)) && a.vertexColors && m.geometry && m.geometry.attributes.position && m.geometry.attributes.color); };
+  const mirna = (m) => { const e = m.matrix.elements; return e[0] === 1 && e[5] === 1 && e[10] === 1 && !e[12] && !e[13] && !e[14]; };
   function prod(o, tex, T) {
     if (!o || !o.root || !tex || !tex.makadam || !T.N || !T.hy) return;
-    const M = [], all = T.def.roadSurface === 'makadam'; o.root.traverse((m) => { const a = m.isMesh && !m.isInstancedMesh && m.material; if (a && a.isMeshPhongMaterial && a.map && (a.map === tex.makadam || a.userData.wear || (all && a === o.asphaltMat)) && a.vertexColors && m.geometry && m.geometry.attributes.position && m.geometry.attributes.color) M.push(m); });
+    const M = [], all = T.def.roadSurface === 'makadam'; o.root.traverse((m) => { if (jeProd(m, o, tex, all)) M.push(m); });
     if (!M.length) return;
     const ds = T.ds, N = T.N, near = bliznji(T), rl = T.gl || T.rl, LOW = [], q = { dy: 0, sl: 0 }, relief = T.bankAt && T.bankAt.draw, PR = World.prehod && o.prehod, ko = PR ? 4 : 2;
     const at = (i) => (T.open ? clamp(i, 0, N - 1) : (i + N) % N), low = (i, oo, w) => {   // (the relief's own hollows: how far under its neighbours a metre aside, over 4 cm)
@@ -629,7 +642,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       return clamp((d(a) + (d(a + 1) - d(a)) * (f - a)) / 0.04, 0, 1); };
     const mats = new Set();
     for (const m of M) {
-      m.updateMatrix(); const e = m.matrix.elements; if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[12] || e[13] || e[14] || m.geometry.attributes.aCgS) continue;
+      m.updateMatrix(); if (!mirna(m) || m.geometry.attributes.aCgS) continue;
       const P = m.geometry.attributes.position, n = P.count, S = new Float32Array(n), O = new Int16Array(n * ko), E = new Uint8Array(n * 4), Z = PR ? new Int32Array(n).fill(-1) : null; let on = 0, lo = 1e9, hi = -1e9;
       for (let k = 0; k < n; k++) {
         const x = P.getX(k), y = P.getY(k), z = P.getZ(k), i = near(x, y, z); if (i < 0) continue;
@@ -646,15 +659,54 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, ko, true)); if (PR) { const aC = new B(new Uint8Array(n * 4), 4, true); m.geometry.setAttribute('aPc', aC); PR.robovi.push({ m, mt: m.material, rama: true, I: Z, aC }); } m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
     }
     if (!mats.size) return;
-    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex() }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, 0) }, 
+    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex() }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, K[3] || 1) }, 
       uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(PR), vk = PR ? 'vec4' : 'vec2';
     for (const m of mats) naProd(m, U, !!PR, frag, vk);
+  }
+
+  /* the lowest tier (NIZKA) keeps the builder's gravel and its bumps and takes the crumpling alone (30. 12. 2026): the wheels' two tracks and
+     the washboard, from sines of the road's own metres: one attribute (metres along, from the driven line, from the edge; 0: not the
+     road), no picture read, no mesh and no vertex more */
+  const NIZ_FRAG = `
+if ( vCgN.z > 0.0 ) {
+  float cnS = vCgN.x, cnO = vCgN.y, cnB = uCgT.w * min( 1.0, vCgN.z * 1.6 ), cnW = 0.5 + 0.5 * sin( cnS * 0.093 + 1.3 * sin( cnS * 0.037 ) + 0.5 * cnO );
+  float cnA = abs( cnO + 0.16 * sin( cnS * 0.31 ) + 0.09 * sin( cnS * 0.83 + 1.0 ) ) - 0.78, cnR = exp( - 9.0 * cnA * cnA ), cnP = cnS * 5.24 + 0.63 * cnO + 1.5 * sin( cnS * 0.41 + cnO * 0.9 ) + 0.7 * sin( cnO * 2.3 - cnS * 0.67 );
+  float cnK = uCgK.w * cnW * ( 0.45 + 0.55 * cnR ) * ( 1.0 - smoothstep( 0.16, 0.42, fwidth( cnS ) ) );
+  diffuseColor.rgb *= 1.0 - cnB * ( 0.16 * uCgK.z * cnR * ( 0.55 + 0.45 * sin( cnS * 0.21 + 2.0 ) ) + 0.23 * cnK * cos( cnP + 0.6 ) + 0.05 * cnK );
+}`;
+  function prodNizka(o, tex, T) {
+    if (!o || !o.root || !tex || !tex.makadam || !T.N || !T.hy) return;
+    const M = [], all = T.def.roadSurface === 'makadam', ds = T.ds, near = bliznji(T), rl = T.gl || T.rl, mats = new Set();
+    o.root.traverse((m) => { if (jeProd(m, o, tex, all)) M.push(m); });
+    for (const m of M) {
+      m.updateMatrix(); if (!mirna(m) || m.geometry.attributes.aCgN) continue;
+      const P = m.geometry.attributes.position, n = P.count, A = new Float32Array(n * 3); let lo = 1e9, hi = -1e9, on = 0;
+      for (let k = 0; k < n; k++) {
+        const x = P.getX(k), y = P.getY(k), z = P.getZ(k), i = near(x, y, z); if (i < 0) continue;
+        const w = T.wAt(i), dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], s = i * ds + clamp(al, -ds, ds);
+        A[k * 3] = s; A[k * 3 + 1] = oo - (rl ? rl[i] : 0); if (s < lo) lo = s; if (s > hi) hi = s;
+        if (Math.abs(oo) > w + 0.5 || Math.abs(al) > ds * 1.6 || Math.abs(y - T.hy[i]) > 1.2 || !(all || (T.sf && T.sf[i] === 5))) continue;
+        on++; A[k * 3 + 2] = Math.max(0.01, w + 0.1 - Math.abs(oo));
+      }
+      if (!T.open && hi - lo > T.len / 2) for (let k = 0; k < n; k++) if (A[k * 3] < T.len / 2) A[k * 3] += T.len;   // (a chunk across the lap's seam)
+      m.geometry.setAttribute('aCgN', new THREE.BufferAttribute(A, 3)); if (on) mats.add(m.material);   // (on every mesh of the gravel, so that js/telefon-spoj.js joins them as before)
+    }
+    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta;
+    const U = { uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, K[3] || 1) }, uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) } };
+    for (const m of mats) naNizko(m, U);
+  }
+  function naNizko(m, U) {
+    const prev = m.onBeforeCompile, key = 'cestaProdN|' + m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aCgN; varying vec3 vCgN;').replace('#include <project_vertex>', '#include <project_vertex>\nvCgN = aCgN;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uCgK, uCgT; varying vec3 vCgN;').replace('#include <color_fragment>', '#include <color_fragment>' + NIZ_FRAG); };
+    m.customProgramCacheKey = () => key; m.userData.ceProdN = U; m.needsUpdate = true;
   }
 
   /* ---- at the end of a world's build (World's finish): the track's road and paint take their worn materials ---- */
   function finish(o, tex, T) {
     let cfg = T && T.def && nastavitve(T.def, !!T.open); if (cfg && !staro(T.def)) cfg = poStanju(cfg, stanje(T.def, !!T.open)); o.cesta = null;
-    if (T && T.def && !staro(T.def)) prod(o, tex, T);
+    if (T && T.def && !staro(T.def)) prod(o, tex, T); else if (T && T.def && !mirujoca(T.def)) prodNizka(o, tex, T);
     if (!cfg || !o || !o.root || !o.asphaltMat || !o.asphaltMat.isMeshLambertMaterial || !tex || !tex.asphalt || o.asphaltMat.map !== tex.asphalt) return;
     if (cfg.samo && Object.prototype.hasOwnProperty.call(o.asphaltMat, 'onBeforeCompile')) return;   // (a builder with a street's shader of its own)
     const N = T.N, ds = T.ds, open = T.open, HY = (i) => T.hy[i];

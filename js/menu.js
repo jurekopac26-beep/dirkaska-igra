@@ -89,7 +89,7 @@
   // the first sentences of the game's description of a track (the card has room for about two lines)
   const shortDesc = (s) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= 130) return s; const m = /^(.{40,130}?[.!?])(\s|$)/.exec(s); if (m) return m[1]; const c = s.slice(0, 130).search(/[,;:][^,;:]*$/); return c > 50 ? s.slice(0, c) + '.' : s.slice(0, 127).replace(/\s+\S*$/, '') + '…'; };
   let TR = [];
-  // every track of the menu, from the shortest to the longest (equal lengths: by id). Not here: the tracks MENU.stanje (js/menu-data.js) names
+  // every track of the menu: the free ones first (MENU.prosteNaprej), then the others, each part from the shortest to the longest (equal lengths: by id). Not here: the tracks MENU.stanje (js/menu-data.js) names
   // a test track or one awaiting the user's choice; they open by a link alone (?proga=<id>). The lengths are the menu's table (MENU.lens,
   // tools/menu-lens.js): building every track to measure it would take seconds on a phone
   const lenOf = (d) => (D.lens || {})[d.id] || 0;
@@ -112,7 +112,7 @@
       });
       return t;
     });
-    TR.sort((a, b) => (lenOf(a.def) - lenOf(b.def)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    TR.sort((a, b) => D.prosteNaprej(a.def, b.def) || (lenOf(a.def) - lenOf(b.def)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
   const trackById = (id) => TR.find(t => t.id === id);
   // the track the game stands on; not one of the menu's (a test track opened by its link): a new player's (js/game.js firstTrackId); where the

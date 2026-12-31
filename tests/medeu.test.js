@@ -137,5 +137,39 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Isuna and Killar); what is drawn still holds a car (def.rock, tools/medeu-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, sec = 4, turn = 0.35, v = 18) => {   // off the road at v m/s for up to sec seconds: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < sec * 120 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const show = (x, v) => `${x.m}${x.side > 0 ? 'R' : 'L'} ${v.toFixed(1)} m${x.wall ? ' hit' : ''}`;
+  const free = [[500, -1], [700, -1], [1200, 1], [1700, 1], [2100, 1], [3450, -1], [3900, 1], [4600, -1], [5100, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => show(x, x.out)).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1700, 3900].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[650, 1], [900, -1], [1700, -1], [2300, -1], [4350, -1], [4700, -1], [4700, 1]].map(([m, sd]) => go(m, sd, m < 4600 ? 4 : 2));
+  check('the steel guard rails and both railings of the bridge hold a car', held.every(x => x.wall > 0 && x.past < 1), held.map(x => show(x, x.past)).join(', '));
+  const walls = [[2150, -1], [3240, -1], [3070, 1], [2580, 1]].map(([m, sd]) => go(m, sd));
+  check('the mapped rail and walls beside the road and the parapet of the dam, drawn before but never solid, hold a car too', walls.every(x => x.wall > 0), walls.map(x => show(x, x.past)).join(', '));
+  // (17-18.4 m from the road's middle, past the 15 m where a car is put back after 0.3 s: a fast one got up to 5 m into the drawn wall first, K1770)
+  const far = [[3226, 1], [3232, 1], [3240, 1]].map(([m, sd]) => go(m, sd, 2, 0.9, 20));
+  check('a wall drawn farther out holds a fast car too, before it is put back', far.every(x => x.wall > 0 && x.out + T.w < 18.6), far.map(x => `${show(x, x.out)}`).join(', '));
+  // (the line opening outwards before a house and before the parapet: past the 15 m where a car is put back within 8 m of them, K1789)
+  const open = [[4767, 1], [2513, 1]].map(([m, sd]) => { const i = T.idx(T.startS + m); return { m, d: T.rock[sd][i] || 99 }; });
+  check('no invisible wall in the open 8-10 m before a house and before the parapet', open.every(x => x.d > 16), open.map(x => `${x.m} ${x.d.toFixed(1)} m`).join(', '));
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/medeu-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows what is drawn (tools/medeu-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

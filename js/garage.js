@@ -468,6 +468,7 @@
     near = new Set([S.car, pv, nx, at(2), at(-2)]);   // (P864: the cars whose pictures are wanted now; those queued for cars tapped past: dropped)
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
+    if (G.warm) { const R = row(S.car), i = R.indexOf(S.car), d = (id) => { const a = Math.abs(R.indexOf(id) - i); return R.includes(id) ? Math.min(a, R.length - a) : 100; }; G.warm([].concat(...ROWS).filter(id => id !== S.car).sort((a, b) => d(a) - d(b)).map(spec)); }   // (K1819: the other cars' bodies, the nearest first)
     // IZBERI PROGO: the flag, for the player's car or one rented; else grey, its words: buy or rent the car first (answer 3 of 2. 11.)
     const tb = $('g-track');
     if (own || rented || prost) { tb.disabled = false; tb.classList.remove('not'); flagButton(); }
@@ -1174,12 +1175,13 @@
     { const P = new URLSearchParams(p || {}); prostoIz(P); S = load(); GAME_CAR = null; fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off'); markMode();
     closeMenu(); G.show(spec(S.car)); setLang(); resize(); G.sound(S.sound);
-    run = true; kick();
+    if (G.warmRest) G.warmRest(false); run = true; kick();
     if (!S.guide && !hold) setTimeout(() => guide(0), 400);   // (the guide not seen to its end: from its start, as on the page loaded)
   }
   function embClose(car, naprej) {
     run = false; G.sound(false); closeMenu(); ppDrop(); if (klik()) GarageKlik.back();
     if (G.busy) { G.skip(); for (let i = 0; i < 900 && G.busy; i++) G.frame(1 / 30, true); }
+    if (G.warmRest) G.warmRest(true);   // (hidden: the other cars' bodies wait, the menu and the race have the time)
     save();
     try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { }
   }

@@ -36,7 +36,7 @@ const G = goreTrack('cusco', [2900, 3050]);
   // clears it after its own build, so that it never reaches the next world
   const js = path.join(__dirname, '..', 'js'), rd = f => fs.readFileSync(path.join(js, f), 'utf8');
   const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
-  const MEHKA = ['world-bikernieki-videz7.js', 'world-cusco.js', 'world-isalo.js', 'world-izoard-obcestje.js', 'world-kotor.js', 'world-llogara-obcestje.js', 'world-nring.js', 'world-pikes.js', 'world-quezaltepeque.js', 'world-riohondo-realizem.js', 'world-sacalobra-videz.js', 'world-seoul.js', 'world-sosnova.js', 'world-tianmen.js'], leak = MEHKA.filter(f => { const s = rd(f); return !(Math.max(...['null', 'was', 'old['].map(v => s.lastIndexOf('.mehka = ' + v)), s.lastIndexOf('[B.mehka, B.snop, B.bush] = old;')) > s.lastIndexOf('.mehka = (')); });
+  const MEHKA = ['world-bikernieki-videz7.js', 'world-cusco.js', 'world-isalo.js', 'world-izoard-obcestje.js', 'world-kotor.js', 'world-llogara-obcestje.js', 'world-nring.js', 'world-pikes.js', 'world-quezaltepeque.js', 'world-riohondo-realizem.js', 'world-sacalobra-videz.js', 'world-seoul.js', 'world-sosnova.js', 'world-tianmen.js'], leak = MEHKA.filter(f => { const s = rd(f).replace(/\.mehka = (?=(?:\w+\.\w+ = )+null)/g, '.mehka = null, '); return !(Math.max(...['null', 'was', 'old['].map(v => s.lastIndexOf('.mehka = ' + v)), s.lastIndexOf('[B.mehka, B.snop, B.bush] = old;')) > s.lastIndexOf('.mehka = (')); });
   G.check('the shared switches: rocksIn in js/world-cusco.js and js/world-ujarras.js only; mehka in the known files only, each of which clears it or puts the previous one back', users(/rocksIn: true/) === 'world-cusco.js,world-ujarras.js' && users(/\.mehka = /) === MEHKA.join() && !leak.length,
     users(/rocksIn: true/) + ' | ' + users(/\.mehka = /) + ' | not cleared: ' + (leak.join() || 'none'));
   G.check('no rock reaches onto a path (rockOff): js/world-cusco-obcestje.js only; the paths stop before the terraces (naTerasi)', users(/rockOff,/) === 'world-cusco-obcestje.js' && /RE\.naTerasi\(x, z, hw\)/.test(rd('world-cusco-obcestje.js')) && users(/stats: null, naTerasi/) === 'world-cusco-realizem.js', users(/rockOff,/));
@@ -73,5 +73,32 @@ const G = goreTrack('cusco', [2900, 3050]);
   { const c = rd('world-cusco.js'), m = /KAMEN = \[([\d.]+), ([\d.]+)\], LUB = \[([\d.]+), ([\d.]+)\]/.exec(c), a = m ? m.slice(1).map(Number) : [];
     G.check('one picture: the leaves up to 0.5, then the bark, then the limestone', !!m && a[2] > 0.5 && a[2] < a[3] && a[3] < 576 / 1024 && a[0] > 576 / 1024 && a[0] < a[1] && a[1] < 1, a.join(', '));
     G.check('the limestone blocks: drawn with the picture, a plain core casts the shadow', /klada\(ch\.get\(x, z\), ctx\.scen\.get\(x, z\)/.test(c)); }
+}
+// no invisible fence (the user's decision of 31. 12. 2026 for Isuna and the roads like it, K1700): def.unfenced, a car too far off the road is put back
+// on it (Race._offRoad, as on Killar); what is drawn still holds a car: the guard rails, the crowd fences, the retaining wall (def.rock, tools/cusco-ovire.mjs)
+{
+  const { seeded, DT } = require('./lib/sim.js'), path = require('path'), { spawnSync } = require('child_process');
+  const { C, T, check } = G, orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P, i };
+  };
+  const go = (m, side, v = 18) => {   // off the road for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.35, v); let out = -1e9, wall = 0, past = -1e9, hit = null;   // (hit: how far past the barrier line at the first touch)
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); if (wall && hit == null) hit = past; } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, hit, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const txt = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'} out ${x.out.toFixed(1)}, past ${x.past.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put ? ' put back' : ''}`;
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[120, 1], [300, 1], [760, -1], [800, 1], [1150, 1], [1200, -1], [1900, 1], [2150, -1], [2600, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(txt).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [300, 1900].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[-14, 1], [-14, -1], [100, -1], [250, -1], [400, -1], [2420, 1]].map(([m, sd]) => go(m, sd, 25));
+  check('what is drawn holds a car: the crowd fences at the start, the guard rails', held.every(x => x.hit != null && x.hit < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.hit == null ? 'through' : x.hit.toFixed(1) + ' m'}`).join(', '));
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/cusco-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the rails, the crowd fences, the walls and the houses (tools/cusco-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
 G.done();

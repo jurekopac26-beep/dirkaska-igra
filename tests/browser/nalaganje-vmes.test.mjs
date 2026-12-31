@@ -7,14 +7,14 @@ const T = checker('Nova izbira proge med nalaganjem');
 const srv = await serve(), browser = await launch(), phone = { width: 844, height: 390 }, opts = { touch: true, context: { isMobile: true } };
 const SET = { track: PROGA, quality: 'normal', detail: 'low', shadows: 0, camera: 'chase' };
 const open = async () => { const o = await openGame(browser, srv.base + '/index.html', SET, phone, opts); await o.page.waitForFunction(() => window.__game && window.__game.screen && Render.world, null, { timeout: 180000 }); return o; };
-// zaporedje ukazov: [proga, kdaj], kdaj: 0 takoj, 'gradi' med gradnjo sveta (napis šteje korake), 'dirka' ko dirka steče; vrne vse, kar je bilo videti do dirke
+// zaporedje ukazov: [proga, kdaj], kdaj: 0 takoj, 'gradi' med gradnjo sveta (js/nalaganje.js: del 'svet'), 'dirka' ko dirka steče; vrne vse, kar je bilo videti do dirke
 const run = (page, seq, last) => page.evaluate(async ([seq, last]) => {
-  const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), ld = document.getElementById('loading'), msg = document.getElementById('ld-msg');
+  const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), ld = document.getElementById('loading');
   const start = (id) => { g.S.track = id; g.onAction('start'); };
   g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
   const seen = [], mid = [], scene = Render.world.root.parent;   // (prizor je ves čas isti)
   for (const [id, when] of seq) {
-    if (when === 'gradi') { for (let k = 0; k < 3000 && !/ \d\/\d$/.test(msg.textContent); k++) await wait(20); await wait(60); mid.push(!ld.classList.contains('off') && !g.race); }
+    if (when === 'gradi') { for (let k = 0; k < 3000 && !(Nalaganje.del === 'svet' && Nalaganje.p > 0.05); k++) await wait(20); await wait(60); mid.push(!ld.classList.contains('off') && !g.race); }
     start(id);
   }
   // prvi trenutek, ko dirka je: na kateri progi, ali je svet že cel (toliko predmetov kot na koncu), ali se je dirka še zamenjala

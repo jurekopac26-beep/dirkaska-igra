@@ -1,5 +1,5 @@
 /* Medeu, Kazakhstan: what else OpenStreetMap has along the road (the package "čim bolj kot v resnici", 21. 12. 2026), for the look only,
-   nothing to hit: the street lamps of the lit stretches (lit=yes; the lamps themselves are not mapped: one about every 40 m is ours), the
+   nothing to hit but the walls beside the road and the guard rails (def.rock, tools/medeu-ovire.mjs): the street lamps of the lit stretches (lit=yes; the lamps themselves are not mapped: one about every 40 m is ours), the
    walls beside the road behind the dam and the concrete retaining walls by the finish, the mapped guard rails where the builder has none of its
    own, the fences, the fountain on its ring of paving, the paved square by the start, the two escape lanes before the finish, the rows
    of trees and the rock faces. The mapped lines are © OpenStreetMap contributors, ODbL (docs/zasluge/medeu.md); no height is mapped on

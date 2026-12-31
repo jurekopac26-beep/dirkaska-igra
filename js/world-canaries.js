@@ -285,7 +285,7 @@
     P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
     for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
-    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, shrubs: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
+    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, trdo: [], boats: 0, fern: 0, heli: 0, shrubs: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
   };
   LOOK.treeGeo = () => [rainGeo(), palmGeo(), bananaGeo(), mountainPalmGeo(), cecropiaGeo(), underGeo()];   // (the kinds own, own + 1 ... own + 5 of LOOK.tree)
 
@@ -516,9 +516,17 @@
     const village = (s) => s < 330 || (s > 2560 && s < 2860);
     const onRoad = (x, z) => { const n = vrNear(x, z); return n.i >= 0 && n.d < (T.wa ? T.wa[n.i] : T.w) + 1.2; };   // (inside a tight bend the place past one leg's barrier lies on the other leg: nothing grows on the asphalt)
     const s0 = T.startS || 0, sF = T.finishS || T.len;
+    // the culverts' parapets (built below), found first: they hold a car, so no plant of ours stands on them or before them (within 7 m along, 4 m across)
+    const PAR = [], done = [];
+    for (const sm of T.def.streams || []) { const p = sm.p || [];
+      for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
+        for (let m = 0; m <= n; m++) { const x = ax + (bx - ax) * m / n, z = az + (bz - az) * m / n, r = vrNear(x, z); if (r.i < 0 || r.d > 4) continue;
+          const sc = r.i * T.ds; if (sc < s0 + 40 || sc > sF - 20 || done.some(d => Math.abs(d - sc) < 40)) continue; done.push(sc);
+          for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15); PAR.push([sc, side, cx, cz, T.hd[T.idx(sc)]]); } } } }
+    const atPar = (x, z) => PAR.some(([, , cx, cz, hd]) => { const c = Math.cos(hd), n = Math.sin(hd), dx = x - cx, dz = z - cz; return Math.abs(dx * c + dz * n) < 7 && Math.abs(dz * c - dx * n) < 4; });
     for (let s = s0 + 25; s < sF - 25; s += 2.2) for (const side of [-1, 1]) {
       const q = hh(Math.round(s * 10), side + 31), q2 = hh(Math.round(s * 7), side + 43), o = 1.6 + q * q * 12.5, [x, z] = onSide(s, side, o);
-      if (excluded(x, z) || onRoad(x, z)) continue;
+      if (excluded(x, z) || onRoad(x, z) || atPar(x, z)) continue;
       const g = chunk(x, z); if (!g) continue;
       const y = G(x, z); if (y + base < 2.5 || slope(x, z) > 1.6 || inHouse(x, z, 1.2)) continue;
       if (village(s) || nearHouse(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
@@ -573,7 +581,7 @@
         if (q2 > (inV ? 0.14 : 0.2) + (inV ? 0.36 : 0.6) * f) continue;
         const d = ed + 1.2 + f * (band - 0.6), along = (hh(Math.round(s * 17) + k, side + 67) - 0.5) * 1.6;
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * along, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * along;
-        if (off(x, z) || onRoad(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
+        if (off(x, z) || onRoad(x, z) || atPar(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
         const g = verge && addM ? low(s) : chunk(x, z); if (!g) continue;
         const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
         const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
@@ -587,22 +595,18 @@
     // (round 4) the steep cuttings, where no tree stands: tree ferns, sword ferns and bush up the bank to 46 m from the barrier (only in the scenery's chunks there are)
     for (let s = s0 + 25; s < sF - 25; s += 2.3) for (const side of [-1, 1]) {
       const q = hh(Math.round(s * 10), side + 131), q2 = hh(Math.round(s * 7), side + 143), o = 6 + q * 40, [x, z] = onSide(s, side, o);
-      if (excluded(x, z) || onRoad(x, z) || onLane(x, z, 1)) continue; const g = chunk(x, z), gl = verge && addM ? low(s) : g, sl = slope(x, z); if (!g || sl < 0.5 || sl > 2.6) continue;
+      if (excluded(x, z) || onRoad(x, z) || atPar(x, z) || onLane(x, z, 1)) continue; const g = chunk(x, z), gl = verge && addM ? low(s) : g, sl = slope(x, z); if (!g || sl < 0.5 || sl > 2.6) continue;
       const y = G(x, z); if (y + base < 4 || inHouse(x, z, 3)) continue;
       if (q2 < 0.3) treeFern(g, x, y, z, 1.6 + 2.6 * q, q); else if (q2 < 0.8) bushMound(gl, x, y - 0.2, z, 1.6 + 1.4 * q, q2 * 7 + q); else fernClump(gl, x, y, z, q2 * 9 + q);
     }
     if (addM) for (const g of FG.values()) if (!g.empty) farOff(addM(g, tuftM), 120);
     for (const [x, z, h, w, q] of TUL) tulipTree(scen.get(x, z), x, G(x, z), z, h, w, q);
     // the culverts: where a stream of OpenStreetMap's (def.streams) passes under the road, a concrete parapet each side behind the edge
-    const done = [];
-    for (const sm of T.def.streams || []) { const p = sm.p || [];
-      for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], bx = p[j + 2], bz = p[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
-        for (let m = 0; m <= n; m++) { const x = ax + (bx - ax) * m / n, z = az + (bz - az) * m / n, r = vrNear(x, z); if (r.i < 0 || r.d > 4) continue;
-          const sc = r.i * T.ds; if (sc < s0 + 40 || sc > sF - 20 || done.some(d => Math.abs(d - sc) < 40)) continue; done.push(sc);
-          const i = T.idx(sc), hd = T.hd[i];
-          for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04));
-            for (const e of [-3.6, 3.6]) { const [ex, ez] = [cx + Math.cos(hd) * e, cz + Math.sin(hd) * e]; box(scen.get(ex, ez), ex, G(ex, ez) - 0.3, ez, 0.4, 1.25, 0.4, hd, [0.9, 0.9, 0.88]); } }
-          st.culverts++; } } }
+    for (const [sc, side, cx, cz, hd] of PAR) {
+      const i = T.idx(sc), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04)); st.trdo.push([cx, cz, 7.6, 0.4, hd]);   // (st.trdo: walls that hold a car, tools/canaries-ovire.mjs: x, z, length, width, angle)
+      for (const e of [-3.6, 3.6]) { const [ex, ez] = [cx + Math.cos(hd) * e, cz + Math.sin(hd) * e]; box(scen.get(ex, ez), ex, G(ex, ez) - 0.3, ez, 0.4, 1.25, 0.4, hd, [0.9, 0.9, 0.88]); }
+      if (side > 0) st.culverts++;
+    }
     // the bus shelter at the village (the hamlet's, ~2570 m past the start, left out: canaries-zid-zavetisce): on the left of the northbound road (the island drives on the left), on the first level spot near s
     for (let d = 0; d < 80; d += 4) {
       const sc = 150 + d, [x, z] = onSide(sc, -1, 2.2); if (excluded(x, z) || slope(x, z) > 0.25 || inHouse(x, z, 2)) continue;
@@ -869,6 +873,7 @@ ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, - v
     // track's own haze in the forest from ~330 m on, where the trees close the view (x, z of the camera; js/render.js, the fog)
     out.fogAt = (x, z) => { const t = Math.min(1, Math.max(0, (Math.hypot(x + 65, z + 106) - 170) / 160)); return 2.2 - 1.2 * t * t * (3 - 2 * t); };
     out.canaries = st;   // (what was planted and built: the tests)
+    out.canariesHise = own.map(b => [b.x, b.z, b.L, b.W, b.ang]);   // (the houses as they stand, the moved ones too: tools/canaries-ovire.mjs)
     FARS = [];   // (the list goes with its world: a mesh left here would keep all of it, 250 MB)
   };
 

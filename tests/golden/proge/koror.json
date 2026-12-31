@@ -1,14 +1,14 @@
 {
  "sim": {
   "koror/race/cs": {
-   "digest": "ee7a7f383c2b6122e0bbf4bf",
-   "lead": 2481.2,
+   "digest": "32290687f13aaba6cc0ca63c",
+   "lead": 2482.1,
    "car0": [
-    -1147.94,
-    1668.84
+    -1149.16,
+    1660.5
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.02,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
@@ -43,58 +43,58 @@
    }
   },
   "koror/crash/cs": {
-   "digest": "33940b33254512d8f8ec8832",
-   "lead": 2460,
+   "digest": "d74f19a7250a24f86cdc3f46",
+   "lead": 2460.6,
    "car0": [
-    -1118.59,
-    1597.13
+    -1120.6,
+    1600.51
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 1,
+    "dmg": 0.68,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/formula/cs": {
-   "digest": "96995187ad56f4fe272e7b17",
-   "lead": 2760.7,
+   "digest": "30301a4b8774a26ffb6f89c3",
+   "lead": 2749,
    "car0": [
-    -1055.7,
-    1771.42
+    -1051.88,
+    1764.38
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 7,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/lm/cs": {
-   "digest": "6b5f9d4097d0e82a8e4bee63",
-   "lead": 2742.4,
+   "digest": "2338a72167bd67fe041f9ddf",
+   "lead": 2726.8,
    "car0": [
-    -1053.04,
-    1776.92
+    -1046.1,
+    1744.76
    ],
    "cover": {
-    "dmg": 0.57,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 0
    }
   },
   "koror/car/cs": {
-   "digest": "42af831878013004210a9699",
-   "lead": 2456.7,
+   "digest": "05be1eaf4b88a90910bb23fe",
+   "lead": 2479.2,
    "car0": [
-    -1036.95,
-    1496.68
+    -1150.92,
+    1650.8
    ],
    "cover": {
-    "dmg": 0.92,
-    "loose": 8,
-    "rescues": 1,
+    "dmg": 0.84,
+    "loose": 2,
+    "rescues": 0,
     "repairs": 0
    }
   }
@@ -123,12 +123,12 @@
   "koror/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 80.74,
+   "winner": 80.55,
    "spins": 0,
-   "walls": 4,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "f3af93a3139dc2b7208481fc"
+   "digest": "6977dd50ceb99bba96989e8d"
   },
   "koror/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "550ad54ec18fd03fbedb2698"
+   "digest": "a071523e6962935dd7e2dccb"
   },
   "koror/cs/car": {
    "finished": 13,

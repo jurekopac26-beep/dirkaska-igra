@@ -43,58 +43,58 @@
    }
   },
   "izoard/crash/cs": {
-   "digest": "221957b17059b6d36737ee5e",
-   "lead": 1393.6,
+   "digest": "cc8428a15a78c0be2a70c110",
+   "lead": 1390,
    "car0": [
-    12.88,
-    399.37
+    15.82,
+    394.69
    ],
    "cover": {
-    "dmg": 0.67,
+    "dmg": 0.4,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/formula/cs": {
-   "digest": "fd85d0f1bf5399fb3e01e887",
-   "lead": 1448.1,
+   "digest": "b699602d1a3b6306a8c5d72a",
+   "lead": 1447.7,
    "car0": [
-    29.03,
-    441.72
+    22.38,
+    424.05
    ],
    "cover": {
-    "dmg": 0.66,
+    "dmg": 0.44,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/lm/cs": {
-   "digest": "03aeef8fbb500fd00c6925c4",
-   "lead": 1446.4,
+   "digest": "ea46bd46cd3284cb6502cf01",
+   "lead": 1448.4,
    "car0": [
-    130.07,
-    509.43
+    148.37,
+    510.39
    ],
    "cover": {
-    "dmg": 0.88,
+    "dmg": 0.48,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "izoard/car/cs": {
-   "digest": "dcfdf74b7550791972f1c00d",
+   "digest": "d5a8f9fbb54cffe2c406bb62",
    "lead": 1388.5,
    "car0": [
-    -12.45,
-    354.37
+    -15.75,
+    355.34
    ],
    "cover": {
-    "dmg": 0.97,
-    "loose": 4,
-    "rescues": 1,
+    "dmg": 0.81,
+    "loose": 5,
+    "rescues": 0,
     "repairs": 0
    }
   }

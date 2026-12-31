@@ -186,5 +186,39 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     !!m && [0, 0.55, 1].includes(+m[1]) && !/seed/.test(fn.slice(0, fn.indexOf('\n  }\n'))) && /\n    saLight\(target\);/.test(src) && /themeId === 'santoantao'/.test(fn), m ? 'SA_CLOUD ' + m[1] : 'no SA_CLOUD');
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road, or behind a wall that is drawn (the ground falls
+// away there), is put back on the road (Race._offRoad); the walls that are drawn still hold a car (def.rock, tools/santoantao-ovire.mjs)
+{
+  const orig = Math.random, F = [-1, 1].map(sd => (sd > 0 ? T.ogr : T.ogl));
+  const race = (m, d, turn, v, phys = 'cs') => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys, seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, how far past the barrier's line, the hit, put back or not
+    const { r, P } = race(m, side * 3, side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, dmg: P.dmg };
+  };
+  const stand = (m, d) => { const { r, P } = race(m, d, 0, 0); for (let k = 0; k < 120; k++) { P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const show = (a) => a.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' hit' : ''}${x.put ? ' back' : ''}`).join(', ');
+  const free = [[210, -1], [1700, -1], [2200, -1], [4150, -1], [560, 1], [1400, 1], [2380, 1], [3300, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: where nothing is drawn no wall; put back on the road, along it, undamaged', def.unfenced[0] === 10 && def.unfenced[1] === 0.3 && free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10), show(free));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [[2200, -1], [2380, 1]].every(([m, sd]) => stand(m, sd * (T.w + 9)) === 0 && stand(m, sd * (T.w + 11)) >= 1));
+  const held = [[350, -1], [1490, -1], [1950, -1], [3200, -1], [150, 1], [900, 1], [1230, 1], [2100, 1], [3700, 1]].map(([m, sd]) => go(m, sd));
+  check('the walls that are drawn hold a car', held.every(x => x.wall > 0 && x.past < 1 && !x.put), show(held));
+  // a wall whose line comes nearer to the road (413-427 and 3769-3781 m on the left): a car sliding along it stays on the road's side (K1769)
+  const slide = (m, side, turn, v) => { const { r, P } = race(m, side * 2, side * turn, v, 'nova'); let past = -1e9; for (let k = 0; k < 720 && !P.offN; k++) { P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); past = Math.max(past, side * P.q.d - (side > 0 ? T.br : T.bl)[P.q.i]); } Math.random = orig; return past; };
+  const along = [[335, 0.2, 30], [3710, 0.2, 30]].map(([m, turn, v]) => slide(m, -1, turn, v));
+  check('a car sliding along a wall that is drawn does not come through it', along.every(x => x < 0), `its middle ${along.map(x => x.toFixed(2)).join(', ')} m from the line`);
+  const S1 = Math.round((T.startS + 1490) / T.ds), S2 = Math.round((T.startS + 1950) / T.ds);
+  check('behind a wall, over the drop, a car is put back at once, also nearer than 10 m to the road', stand(1490, -(T.bl[S1] + 2.5)) >= 1 && T.bl[S1] + 2.5 < T.w + 10 && stand(1950, -(T.bl[S2] + 2.5)) >= 1);
+  check('a wall is drawn on the retaining wall at 1460-1520 m on the left (the leg below is 14 m lower)', [1465, 1490, 1515].every(m => F[0][Math.round((T.startS + m) / T.ds)] === 1));
+  const t = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'santoantao-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the walls that are drawn (tools/santoantao-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

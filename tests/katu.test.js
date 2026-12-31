@@ -88,5 +88,40 @@ const run = (rain, winter) => {
     L.map(p => `${p.n} @${Math.round(p.d)}`).join(' | '));
 }
 
+// 6. no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar and Isuna); what is drawn still holds a car: the concrete parapet, the banks inside the hairpins, the cuts (def.rock, tools/katu-ovire.mjs)
+{
+  const orig = Math.random, W = T.w;
+  const race = (m, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, turn, v) => {   // off the road for up to 8 s: how far out, the hit, put back or not and how it stands then
+    const { r, P } = race(m, side * (W - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9, jump = 0, sp = P.q.s, fall = false;
+    for (let k = 0; k < 960 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; jump = Math.max(jump, Math.abs(P.q.s - sp)); sp = P.q.s; fall = fall || !!P.fall;
+      if (!P.offN) { out = Math.max(out, side * P.q.d - W); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    const x0 = P.x, z0 = P.z; let back = 0; if (!P.offN && P.speed <= 2) for (let k = 0; k < 480; k++) { P.inThr = 0; P.inBrk = k < 120 || k > 140 ? 1 : 0; r.step(DT); back = Math.max(back, Math.hypot(P.x - x0, P.z - z0)); }   // (nose against a wall: it can reverse out; the brake let go once, as uphill the first press only holds the car: revNo)
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, jump, fall, put: P.offN || 0, on: Math.abs(q.d) < W && Math.cos(P.h - T.hd[q.i]) > 0.99, ok: Number.isFinite(P.x + P.z) && (P.speed > 2 || back > 2), along: sp - T.startS - m, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(m, W + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const say = (L, f) => L.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${f(x)}`).join(', ');
+  const free = [[300, 1], [300, -1], [200, 1], [600, 1], [1815, 1], [2925, -1], [2900, 1], [3550, -1], [3800, -1], [4250, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), say(free, x => x.out.toFixed(1) + ' m' + (x.wall ? ' WALL' : '')));
+  const slope = [[700, 1], [950, 1], [1700, 1], [1300, -1], [4100, -1]].map(([m, sd]) => go(m, sd, 0.9, 30));   // (K1777: fast ones drove up to 6 m deep into it before they were put back)
+  check('a hillside drawn 1 m and more above the road holds a car, however fast it comes; then put back on the road or able to reverse out', slope.every(x => x.wall > 0 && x.out > 10 && x.ok && !x.fall && (!x.put || x.on)), say(slope, x => x.out.toFixed(1) + ' m' + (x.wall ? '' : ' NO WALL') + (x.put ? ' put back' : '')));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [300, 700].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[900, -1], [1250, 1], [1550, -1], [2150, -1], [2550, 1], [2720, -1], [3750, 1], [4000, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
+  check('what is drawn holds a car: the concrete parapet on both sides', held.every(x => x.wall > 0 && x.past < 1), say(held, x => x.past.toFixed(1) + ' m'));
+  const all = []; for (let m = 15; m < T.raceLen; m += 45) for (const sd of [-1, 1]) all.push(go(m, sd, 0.8, 12));
+  const wrong = all.filter(x => x.fall || !x.ok || x.jump > 30 || (x.put && !x.on));
+  check('off the road anywhere along it, on both sides: no fall, never onto another leg, never stuck (put back, driving on, or able to reverse out)', all.length > 200 && !wrong.length, `${all.length} runs, ${all.filter(x => x.put).length} put back; ${say(wrong, x => `jump ${x.jump.toFixed(0)} along ${x.along.toFixed(0)}${x.ok ? '' : ' STUCK'}`)}`);
+  // def.rock against the material data of the barriers (js/data/ograje.js, from world.barKind): every sample of the parapet is held on its line
+  let par = 0, off = 0; for (const [k, O, B] of [[0, T.ogl, T.bl], [1, T.ogr, T.br]]) for (let i = 1; i < T.N - 2; i++) if (O[i - 1] === 1 && O[i] === 1 && O[i + 1] === 1 && O[i + 2] === 1) { par++; if (!(Math.abs(T.rock[k][i] - B[i]) < 0.8)) off++; }
+  check('def.rock follows the parapet drawn (js/data/ograje.js; after a change of the world: tools/katu-ovire.mjs)', par > 1500 && off === 0, `${par} samples, ${off} off`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);

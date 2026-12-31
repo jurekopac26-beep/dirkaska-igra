@@ -164,3 +164,11 @@ MajorGC 110–177 ms iz #1425 je artefakt orodja `telefon-zatikanje.mjs` (lastna
 - Ker se svet gradi po korakih, je lahko sredi gradnje prišel nov klic `ensureTrack`: druga proga je pomešala svetova, ista proga je takoj javila »pripravljeno«.
 - Zdaj velja samo zadnja izbira: začeta gradnja se konča (nikoli se ne prekine), nato pride na vrsto zadnja izbira. Prejšnja izbira ne začne dirke. Isto velja med nalaganjem podatkov proge in prometa. Po neuspeli gradnji se svet zgradi znova.
 - Test: `tests/browser/nalaganje-vmes.test.mjs`.
+
+### Odstotki na nalagalnem zaslonu (31. 12. 2026, K1844)
+
+- `js/nalaganje.js`: pod napisom je napredek v odstotkih (namesto števca »1/4«). Premakne ga samo opravljeno delo: skripte ob zagonu, koraki gradnje sveta, senčilniki, tla, priprava dirke.
+- Teža koraka je njegovo trajanje ob zadnjem nalaganju na tej napravi (`tdgp-nalaganje`); pred prvim tabela `TEZE` (`node tools/nalaganje-teze.mjs`).
+- Tudi prvi svet ob zagonu se zdaj gradi v korakih (`boot`), sličica na ~100 ms dela.
+- Graditelj sveta, ki ni razdeljen (npr. `buildChapman`, `buildMonaco`), je en sam korak: številka med njim stoji, ker brskalnik takrat ne more risati. To odpravi samo graditelj v kosih.
+- Testa: `tests/nalaganje-odstotki.test.js`, `tests/browser/nalaganje-odstotki.test.mjs`.
