@@ -43,57 +43,57 @@
    }
   },
   "isuna/crash/cs": {
-   "digest": "79c5a9833fa4f5497715338b",
-   "lead": 2512.3,
+   "digest": "9105c31868c16232b56db6d2",
+   "lead": 2527.7,
    "car0": [
-    -2116.95,
-    327.95
+    -2180.2,
+    330.28
    ],
    "cover": {
-    "dmg": 0.48,
-    "loose": 4,
+    "dmg": 0.42,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isuna/formula/cs": {
-   "digest": "bf82d8361454d7ce3d205fa4",
-   "lead": 3072.1,
+   "digest": "b84b2e289d098f1f9d5603ee",
+   "lead": 3114.4,
    "car0": [
-    -2476.93,
-    575.46
+    -2666.17,
+    551.14
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 4,
+    "dmg": 1,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isuna/lm/cs": {
-   "digest": "aa5c60147bc97b6bb4583bcd",
-   "lead": 3014.8,
+   "digest": "042dfdeef0971fcfa06507dc",
+   "lead": 3061,
    "car0": [
-    -2443.91,
-    547.72
+    -2596.83,
+    581.37
    ],
    "cover": {
-    "dmg": 0.42,
-    "loose": 6,
+    "dmg": 0.94,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "isuna/car/cs": {
-   "digest": "03b4dbdb38c5368f72c70915",
-   "lead": 2520.8,
+   "digest": "f32f77e65e7f033b89cefb89",
+   "lead": 2523.4,
    "car0": [
-    -2151.32,
-    330.2
+    -2158.23,
+    327.53
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 4,
+    "dmg": 0.62,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -113,12 +113,12 @@
   "isuna/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 113.87,
+   "winner": 113.77,
    "spins": 0,
-   "walls": 0,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "555dd4318f533383c33b977c"
+   "digest": "ae5acaf90ac90702721aed8b"
   },
   "isuna/cs/formula": {
    "finished": 13,
