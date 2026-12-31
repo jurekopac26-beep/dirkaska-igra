@@ -20,6 +20,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const def = C.TRACKS.find(d => d.id === 'balea'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+let groundH = null;   // (the drawn ground's height, from the world built below)
 
 // 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 5 km; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
@@ -154,6 +155,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const orig = Math.random; Math.random = seeded(1);
   const { scene, out, THREE } = require('./lib/svet.js').buildWorld(C, 'balea'), b = out.balea || {}; Math.random = orig;
+  groundH = out.groundH;
   const least = (o) => Object.entries(o).filter(([k, v]) => !(b[k] >= v)).map(([k, v]) => `${k} ${b[k]} < ${v}`), say = (...k) => k.map(q => `${q} ${Math.round(b[q])}`).join(', ');
   const few = (name, o) => { const f = least(o); check(name, !f.length, f.join(', ') || say(...Object.keys(o))); };
   few('look: the schist: outcrops in the cuts and on the slopes, blocks under them, the shared builder\'s blocks as schist too (all of them stay)', { crags: 150, cragsRock: 60, cragsWall: 20, blocks: 1300, sharedBlocks: 236, stones: 250, farRock: 40 });
@@ -217,8 +219,23 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1920, 4040].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[480, -1], [800, 1], [1200, -1], [1500, 1], [1800, -1], [2436, -1], [3000, 1], [4200, -1], [4450, 1], [1250, 1], [2270, 1], [4130, 1], [2380, 1], [3630, -1]].map(([m, sd]) => go(m, sd, 0.9, 180));
   check('what is drawn holds a car: the steel rails, the bridges\' railings, the hill', held.every(x => x.wall > 0 && !x.put && !x.fall), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? '' : ' NO WALL'}${x.put ? ' put back' : ''}`).join(', '));
-  const fallN = T.fallAt[0].reduce((a, b) => a + b, 0) + T.fallAt[1].reduce((a, b) => a + b, 0), open = def.bridges.filter(([a, b]) => { for (let m = a; m <= b; m++) { const i = T.idx(T.startS + m); if (!(T.rock[0][i] > 0 && T.rock[1][i] > 0)) return true; } return false; });
-  check('the bridges have railings on both sides, nowhere an edge to fall over', !fallN && !open.length, `${def.bridges.length} bridges, ${open.length} open, ${fallN} places to fall`);
+  const rail = (k, i) => T.rock[k][i] > 0 && T.rock[k][i] < (k ? T.br : T.bl)[i] + 0.5, open = def.bridges.filter(([a, b]) => { for (let m = a; m <= b; m++) { const i = T.idx(T.startS + m); if (!(T.rock[0][i] > 0 && T.rock[1][i] > 0)) return true; } return false; });
+  let bare = 0; for (const k of [0, 1]) for (let i = 0; i < T.N; i++) if (T.fallAt[k][i] && !rail(k, i)) bare++;
+  check('the bridges have railings on both sides; a car is put back at once (Track.fallAt) only from behind a drawn rail', !open.length && !bare && T.unf[2] === 1, `${def.bridges.length} bridges, ${open.length} open, ${bare} places with no rail`);
+  // a car behind a bridge's railing has the road's height: it must not hang over the gully (31. 12. 2026: up to 25 m up for 9 s). Every bridge, both sides, both
+  // ways: set down behind the railing in its middle, and driven in behind it from the grass 12 m before its end
+  const behind = (m, side, dir, off, v) => {
+    const s = T.startS + m, i = T.idx(s), { r, P } = race(s, side * ((side > 0 ? T.br : T.bl)[i] + off), dir > 0 ? 0 : Math.PI, v), e = { m, side, dir, over: 0, up: 0, fall: false, put: 0, on: true };
+    for (let k = 0; k < 480 && !P.offN && !P.fall; k++) {
+      Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      const q = P.q, at = q.s - T.startS, ex = q.d > 0 ? q.d - q.br : -q.d - q.bl; if (!(ex > 0) || !def.bridges.some(([a, b]) => at >= a && at <= b)) continue;
+      const up = P.y - groundH(P.x, P.z); if (up > 0.5) e.over += DT; e.up = Math.max(e.up, up);
+    }
+    Math.random = orig; e.fall = !!P.fall; e.put = P.offN || 0; if (e.put) { const q = T.query(P.x, P.z, P.q.i, {}); e.on = Math.abs(q.d) < T.w; } return e;
+  };
+  const rides = []; for (const [a, b] of def.bridges) for (const side of [-1, 1]) for (const dir of [1, -1]) rides.push(Object.assign(behind((a + b) / 2, side, dir, 1.5, 12), { mid: 1 }), behind(dir > 0 ? a - 12 : b + 12, side, dir, 1.5, 12));
+  const air = rides.filter(e => e.over > 0.1 || e.up > 1).sort((x, y) => y.up - x.up);
+  check('no car hangs in the air behind a bridge\'s railing: over 0.5 m up for 0.1 s at most, never over 1 m; put back on the road, none falls', !air.length && rides.every(e => !e.fall && e.on && (e.put || !e.mid)), `${rides.length} rides, ${air.length} in the air${air.length ? `, the worst at ${air[0].m} m ${air[0].side > 0 ? 'R' : 'L'}: ${air[0].up.toFixed(1)} m up, ${air[0].over.toFixed(1)} s` : ''}`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/balea-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the bridges, the buildings and the hill (tools/balea-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
