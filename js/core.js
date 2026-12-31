@@ -5468,7 +5468,10 @@ const Core = (function () {
   let _kotT = false; const _kw = [0, 0, 0];
   function noseIn(c, trk, k, nx, nz, ch, sh, dt) {
     if (k > 1 || c.corners.length !== 4) return false; const p = c.corners[k ^ 1], x = c.x + p[0] * ch - p[1] * sh, z = c.z + p[0] * sh + p[1] * ch;
-    return (trk.wall2(x, z, c.y || 0, _kw) || trk.wall2(x + c.vx * dt, z + c.vz * dt, c.y || 0, _kw)) && _kw[0] * nx + _kw[1] * nz < 0.7;
+    if (trk.wall2(x, z, c.y || 0, _kw)) return _kw[0] * nx + _kw[1] * nz < 0.7;
+    if (!trk.wall2(x + c.vx * dt, z + c.vz * dt, c.y || 0, _kw)) return false;
+    // (a fast car's step ends past the middle of a thin wall, and its far face answers: the face it comes to is the other one. Else one straight thin wall is a corner)
+    return (_kw[0] * c.vx + _kw[1] * c.vz > 0 ? -1 : 1) * (_kw[0] * nx + _kw[1] * nz) < 0.7;
   }
   function wallR(c, wx, wz, nx, nz, k, trk, sn, dt, R) {
     const W = SNOV && sn !== 1 && sn != null ? SNOV.odziv(sn, KC.wall) : KC.wall; let ax = wx, az = wz, mk = 0;
