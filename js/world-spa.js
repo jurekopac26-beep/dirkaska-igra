@@ -362,6 +362,8 @@
     for (const m of rob) { m.name = ''; m.userData = {}; g1.add(m); } for (const m of blizu) g2.add(m);
     spaZdruzi(g1, w, null, undefined, { VMAX: 27000, VS: 0, RMAX: 215, FEWV: 0, RFEW: 215 }); spaZdruzi(g2, w, null, undefined, { VMAX: 9000, VS: 0, RMAX: 170, FEWV: 6000, RFEW: 480 });
     for (const m of g1.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } for (const m of g2.children.slice()) root.add(m); if (g1.children.length) root.add(g1);
+    // (the road's and the paint's meshes counted again: spaZdruzi has joined some)
+    if (w.cesta) { let a = 0, b = 0; root.traverse(o => { const k = o.isMesh && o.material && o.material.userData && o.material.userData.cesta; if (k === 'asfalt') a++; else if (k === 'barva') b++; }); w.cesta.asfalt = a; w.cesta.barva = b; }
     spaPogled(w);
   }
   // of a large still mesh only the run of its faces that reaches into the view is drawn, in the shadow map the run whose shadow can be seen: the same
@@ -676,7 +678,7 @@
         const q0 = atSf(sb - 1.6, lat - 1.5), q1 = atSf(sb + 0.35, lat - 1.5), q2 = atSf(sb + 0.35, lat - 1.25), q3 = atSf(sb - 1.6, lat - 1.25);
         gw.quadUp([q0[0], HYp(q0) + 0.037, q0[1]], [q1[0], HYp(q1) + 0.037, q1[1]], [q2[0], HYp(q2) + 0.037, q2[1]], [q3[0], HYp(q3) + 0.037, q3[1]], [wh, wh, wh, wh]);
       }
-      tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw, lMat);
+      tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw, lMat.clone());   // (a material of its own: joined with other things of lMat it would not be known as paint, js/world-cesta.js isPaint)
     }
     if (T.drs) {   // the DRS lines across the road (def.drs, as on Štajerska): a solid one at each detection point, a dashed one where the zone opens
       const gd = new GB(), wl = [0.95, 0.95, 0.92], HYp = (p) => T.hy[p[3]];
