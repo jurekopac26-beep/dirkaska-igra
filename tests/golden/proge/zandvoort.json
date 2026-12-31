@@ -43,56 +43,56 @@
    }
   },
   "zandvoort/crash/cs": {
-   "digest": "866df882bc329476897ab056",
+   "digest": "00fd978956c56bc24494590c",
    "lead": 6365.4,
    "car0": [
-    43.88,
-    89.05
+    28.61,
+    69.04
    ],
    "cover": {
-    "dmg": 0.6,
-    "loose": 1,
+    "dmg": 0.77,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "zandvoort/formula/cs": {
-   "digest": "0cd0fed48261d2e01afa39a0",
-   "lead": 7795,
+   "digest": "5dcbe53eb0f8e0ceffefb37e",
+   "lead": 7791.3,
    "car0": [
-    595.92,
-    224.3
+    659.06,
+    361.36
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 2,
-    "rescues": 0,
+    "dmg": 1,
+    "loose": 5,
+    "rescues": 1,
     "repairs": 1
    }
   },
   "zandvoort/lm/cs": {
-   "digest": "74021085f3941980a2670da1",
-   "lead": 7717.3,
+   "digest": "7adf7fc7a85ff10f5a4d1d08",
+   "lead": 7713.2,
    "car0": [
-    506.6,
-    267.39
+    525.67,
+    312.07
    ],
    "cover": {
-    "dmg": 0.91,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
   },
   "zandvoort/car/cs": {
-   "digest": "487b78cbe30db29e6b78c142",
+   "digest": "d6355e9896ebcdc41d8508d2",
    "lead": 6717.5,
    "car0": [
-    207.1,
-    61.8
+    231.3,
+    60.42
    ],
    "cover": {
-    "dmg": 0.99,
+    "dmg": 1,
     "loose": 4,
     "rescues": 0,
     "repairs": 1

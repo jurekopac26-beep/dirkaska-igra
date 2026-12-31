@@ -43,21 +43,21 @@
    }
   },
   "quezaltepeque/crash/cs": {
-   "digest": "66d982732a96833b42c3cfc6",
+   "digest": "1c4008b2c9a7b4d2b5da2522",
    "lead": 4495.2,
    "car0": [
-    315.72,
-    -169.5
+    331.67,
+    -178.23
    ],
    "cover": {
-    "dmg": 0.61,
+    "dmg": 0.56,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "quezaltepeque/formula/cs": {
-   "digest": "b704ebcb0b9d49f194abb38c",
+   "digest": "46e70bd0e29888d4794ff3b5",
    "lead": 5495.2,
    "car0": [
     224.22,
@@ -71,11 +71,11 @@
    }
   },
   "quezaltepeque/lm/cs": {
-   "digest": "932128123f70c37b8006830e",
+   "digest": "1dd72651d5304520a54af0f6",
    "lead": 5460.7,
    "car0": [
-    159.66,
-    86.41
+    160.29,
+    86.45
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "quezaltepeque/car/cs": {
-   "digest": "abc4b96a11aeca63586f6a46",
+   "digest": "4be15f1bf6e222d34aa66088",
    "lead": 4837,
    "car0": [
-    449.48,
-    -119.62
+    459.68,
+    -82.19
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 6,
+    "dmg": 0.7,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }

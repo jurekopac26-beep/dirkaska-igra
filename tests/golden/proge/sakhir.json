@@ -43,11 +43,11 @@
    }
   },
   "sakhir/crash/cs": {
-   "digest": "179a957def0bda850ff20313",
+   "digest": "de37b0635657051e06193e66",
    "lead": 8027.1,
    "car0": [
-    610.49,
-    -439.55
+    603.02,
+    -440.97
    ],
    "cover": {
     "dmg": 0.64,
@@ -57,11 +57,11 @@
    }
   },
   "sakhir/formula/cs": {
-   "digest": "25d2211b242e8449b738a1ef",
+   "digest": "cd15bb92a48f3ed2df7179be",
    "lead": 10155.7,
    "car0": [
-    240.08,
-    -362.66
+    239.26,
+    -362.82
    ],
    "cover": {
     "dmg": 0.95,
@@ -71,11 +71,11 @@
    }
   },
   "sakhir/lm/cs": {
-   "digest": "d014c75dfcb0025983c14895",
+   "digest": "fb62adc1d344cf7e945b0ff6",
    "lead": 10086.3,
    "car0": [
-    295.73,
-    -304.66
+    297.31,
+    -299.05
    ],
    "cover": {
     "dmg": 1,
@@ -85,14 +85,14 @@
    }
   },
   "sakhir/car/cs": {
-   "digest": "9edc1b4f399f8b2c27752361",
+   "digest": "e82fb56101cdb2161b7e0ef8",
    "lead": 8551.2,
    "car0": [
-    582.58,
-    -155.4
+    587.18,
+    -161.92
    ],
    "cover": {
-    "dmg": 0.62,
+    "dmg": 0.66,
     "loose": 1,
     "rescues": 0,
     "repairs": 1

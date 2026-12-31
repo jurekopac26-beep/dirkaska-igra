@@ -43,11 +43,11 @@
    }
   },
   "sepang/crash/cs": {
-   "digest": "592e373ef0034e5cadcaa9d6",
+   "digest": "a2b92ef498d4e17587aeb50a",
    "lead": 8187.7,
    "car0": [
-    -472.86,
-    -340.41
+    -473.27,
+    -340.26
    ],
    "cover": {
     "dmg": 0.37,
@@ -57,11 +57,11 @@
    }
   },
   "sepang/formula/cs": {
-   "digest": "d07d58b839f27b9d2e6b5ae9",
+   "digest": "f0a99a3533b67efb009b44b2",
    "lead": 9894.9,
    "car0": [
-    470.14,
-    107.11
+    469.58,
+    107.45
    ],
    "cover": {
     "dmg": 0.64,
@@ -71,11 +71,11 @@
    }
   },
   "sepang/lm/cs": {
-   "digest": "02a8b829de39660e3d7c4293",
+   "digest": "71351fc44810dd1aa7ff1d9d",
    "lead": 9783.4,
    "car0": [
-    461.49,
-    -50.17
+    459.86,
+    -52.03
    ],
    "cover": {
     "dmg": 1,
@@ -85,16 +85,16 @@
    }
   },
   "sepang/car/cs": {
-   "digest": "fafbf9b29d9baca6c07c4016",
+   "digest": "0e2ae8778dc8c1dfbdebd03d",
    "lead": 8617.1,
    "car0": [
-    -144.34,
-    -464.35
+    -77.63,
+    -431.3
    ],
    "cover": {
-    "dmg": 0.96,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.7,
+    "loose": 2,
+    "rescues": 0,
     "repairs": 1
    }
   }

@@ -43,11 +43,11 @@
    }
   },
   "tuzla/crash/cs": {
-   "digest": "713f57e68d1dafdd08a6a212",
+   "digest": "c009f515d84a61817197e5ce",
    "lead": 7947.5,
    "car0": [
-    861.54,
-    -641.16
+    861.37,
+    -641.91
    ],
    "cover": {
     "dmg": 0.78,
@@ -57,11 +57,11 @@
    }
   },
   "tuzla/formula/cs": {
-   "digest": "77e47e978edbf7bf21f7ccdd",
+   "digest": "3c1ee8c4f46f44b18f35b335",
    "lead": 10072.6,
    "car0": [
-    379.78,
-    -1071.55
+    379.37,
+    -1071.43
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "tuzla/lm/cs": {
-   "digest": "7906f0a3cb27b808e2be3a02",
+   "digest": "b090fa5de7ae185cdc35e6ed",
    "lead": 10016.6,
    "car0": [
-    286.7,
-    -1043.75
+    286.1,
+    -1043.57
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "tuzla/car/cs": {
-   "digest": "ced4bb5d4b8830ea8d10bada",
-   "lead": 8450.7,
+   "digest": "1144b33dfb3fa30dc6278f47",
+   "lead": 8451.3,
    "car0": [
-    501.27,
-    -853.08
+    488.56,
+    -859.74
    ],
    "cover": {
-    "dmg": 0.71,
-    "loose": 5,
+    "dmg": 0.67,
+    "loose": 4,
     "rescues": 0,
     "repairs": 1
    }
