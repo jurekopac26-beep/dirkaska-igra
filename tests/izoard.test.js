@@ -51,6 +51,38 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, climb ${Math.round(T.hFinish - T.hStart)} m`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026, K1726, as on Isuna): def.unfenced, a car too far off the road is put back on it
+// (Race._offRoad); what is drawn still holds a car: the guard rails, the crowd fences, the houses, the steep ground (def.rock, tools/izoard-ovire.mjs)
+{
+  const orig = Math.random, R0 = T.rock;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 14 m/s, steeply, for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 1.2, 14); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, side, off) => { const { r, P } = race(T.startS + m, side * (T.w + off), 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  // where nothing is drawn: the middles of the open stretches 60 m long and longer (not inside a hairpin: there a car comes out on its other leg)
+  const places = []; for (const side of [-1, 1]) { const A = R0[side > 0 ? 1 : 0]; let a = -1; for (let i = T.startIdx + 20; i <= T.finishIdx - 30; i++) { const o = !A[i] && i < T.finishIdx - 30; if (o && a < 0) a = i; if (!o && a >= 0) { const c = (a + i) >> 1; if ((i - a) * T.ds >= 60 && Math.abs(wrap(T.hd[c + 15] - T.hd[c - 15])) < 0.8) places.push([Math.round(c * T.ds - T.startS - 15), side]); a = -1; } } }
+  const free = places.map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.length >= 10 && free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 13 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put !== 1 || !x.on || x.dmg ? ' ??' : ''}`).join(', '));
+  check('off the road for good only past 13 m from its edge: standing 12 m from it a car stays, 14 m from it it is put back', places.slice(0, 4).every(([m, sd]) => stand(m, sd, 12) === 0 && stand(m, sd, 14) >= 1));
+  // the rails: every drawn one is in def.rock on the barrier's line, and each reached before the car is put back
+  let miss = 0, rails = 0, far = 0; [T.ogl, T.ogr].forEach((K, k) => { const B = k ? T.br : T.bl; for (let i = 2; i < T.N - 2; i++) if (K[i - 1] === 0 && K[i] === 0 && K[i + 1] === 0) { rails++; far = Math.max(far, B[i] - T.w); if (!(R0[k][i] > 0 && R0[k][i] <= B[i] + 0.3)) miss++; } });
+  check('every drawn guard rail holds (def.rock on its line), all of them nearer than the 13 m', rails > 2000 && !miss && far < def.unfenced[0], `${rails} samples, ${miss} missing, the farthest ${far.toFixed(1)} m from the road's edge`);
+  const held = []; [T.ogl, T.ogr].forEach((K, k) => { let a = -1; for (let i = T.startIdx + 20; i < T.finishIdx - 30; i++) { if (K[i] === 0 && a < 0) a = i; if (K[i] !== 0 && a >= 0) { if ((i - a) * T.ds >= 80) held.push(go(Math.round((a + i) / 2 * T.ds - T.startS - 15), k ? 1 : -1)); a = -1; } } });
+  check('what is drawn holds a car: the guard rails', held.length >= 8 && held.every(x => x.wall > 0 && x.past < 1 && !x.put), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall && !x.put ? '' : ' ??'}`).join(', '));
+  const crowd = [[10, 1], [10, -1]].map(([m, sd]) => go(m, sd));
+  check('the steel crowd fences at the start hold a car, on both sides', crowd.every(x => x.wall > 0 && !x.put), crowd.map(x => x.past.toFixed(1)).join(', '));
+  check('the edge of the drop before the start line holds a car (no fall, no car in the air)', [-80, -50].every(m => { const x = go(m, -1); return x.wall > 0 && !x.put && x.past < 1; }));
+}
+
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (forest the most of it, pasture,
 // shrubs, scree; no lake), one satellite colour per terrain cell near the road, the power line and its poles along the road, the col's obelisk,
 // the far view's grid

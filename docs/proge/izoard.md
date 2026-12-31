@@ -187,3 +187,11 @@ Samo videz; vožnja, os, višine ceste in ograje so enake. Slike pred in potem: 
 - **Kako** (`js/world-izoard-obcestje.js`): `LK.wallRound = [0.6, 40]` (zid teče naprej, največ 40 m, dokler so tla vsaj 0,6 m pod cesto) in `LK.bkMore = [[1060, 1110, 99]]` (tam brez odseka med krakoma, zato tudi brez izkopa pobočja za ograjo). `LK.railMore` ohrani prvih 20 m leve ograje pri 1116–1134 m, ki bi sicer zaradi manjšega padca odpadla; ograje so tako enake kot v `js/data/ograje.js`. Skupne datoteke niso spremenjene.
 - **Približek**: dolžina in višina iztekov sledita terenu igre, ne posnetkom; novih virov ni. Nekaj kamnov in skal ob poti je na drugih mestih, ker njihova razporeditev sledi tlom.
 - **Risanje, NIZKA** (844×390, 400, 800, 1080 in 1800 m, 16 parov na mesto izmenično, programski izrisovalnik): suho −0,6 %, dež −0,2 %, zima −0,7 %, v okviru šuma; največ 2 klica risanja več. VISOKA, suho: −1,1 %, prav tako v okviru šuma.
+
+## Brez nevidne ograje (31. 12. 2026, K1726)
+Spremeni vožnjo zunaj ceste; os, širina, višine in fizika vožnje so enake. Zgled je Isuna (K1652).
+- **Prej**: nevidna meja je tekla ob celi cesti, tudi kjer ni ograje (popis K1692: 2774 m na levi, 2903 m na desni). OpenStreetMap ima ob progi samo tri kratke zidove in ograji dveh mostov, nobene varnostne ograje.
+- **Zdaj**: `unfenced: [13, 0.3, 1]`: avto, ki je več kot 13 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje. Na Isuni je 10 m; tu 13 m, ker je najdaljša narisana ograja 11,5 m od roba.
+- **Še vedno trdo** (`rock`, zapiše ga `tools/izoard-ovire.mjs`): jeklene ograje, ograje za gledalce, vodne pregrade za ciljem, službena vozila pri startu, hiše in strma tla.
+- **Izjema**: levo pred startom (od -96 do -22 m) je prepad do 8 m brez narisane ograje; tam stara nevidna meja ostane, ker avto čez rob pade samo na progi Killar.
+- **Odprto**: bale slame, drevesa in drogovi niso trdi. Na kratkih mestih so tla do ~3 m pod cesto, avto pa do vrnitve ostane na njeni višini. Po travi v ovinkih je pot po najkrajši črti lahko do ~330 m krajša (izračun, ne vožnja; prej ~17 m).
