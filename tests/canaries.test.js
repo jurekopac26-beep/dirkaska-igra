@@ -1,8 +1,8 @@
 // Canaries: an open road on the west coast of Saint Lucia with four ways to drive it on one card, as Kanaba (def.modes: the race, the time trial,
 // the race and the duel in the traffic). The road: the real line of the coast road north from the village of Canaries at full
 // scale and just under 5 km: from ~44 m above the bay up the forested ridge (~177 m) and through the hamlet of Anse La Verdue on it, down into the valley
-// (~82 m) and up a hairpin (a left, ~170 degrees) to ~178 m at the line, the road's highest point. They drive on the left (def.leftHand). The drop beside the road has a
-// guardrail and the track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and
+// (~82 m) and up a hairpin (a left, ~170 degrees) to ~178 m at the line, the road's highest point. They drive on the left (def.leftHand). The drop beside the road has
+// guardrails; there is no invisible fence, a car too far off the road is put back on it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and
 // the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code (the tropical forest most of
 // it), the satellite colours, the far view's grid; one small lake, no cable car. The open road's traffic is its own mix (def.traffic): cars and
 // minibuses most. A whole race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in
@@ -26,7 +26,7 @@ check('track: an open road with four ways to drive it (def.modes: race, time tri
 check('track: from ~44 m over the ridge and the valley up to ~178 m, 4.9-5 km (the rule: 1-5 km)', Math.abs(def.alt[0] - 44) < 10 && Math.abs(def.alt[1] - 178) < 10 && T.raceLen > 4900 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('canaries'));
-check('track: no drop to fall into (falling over the edge is Killar\'s alone: the guardrail and the wall stop every car)', !def.dropAt && !T.def.dropAt);
+check('track: no drop to fall into (falling over the edge is Killar\'s alone: the guardrails hold a car, elsewhere it is put back on the road)', !def.dropAt && !T.def.dropAt);
 
 // 2. the named places: the ridge the highest point before the valley, its sign's altitude the road's own; the hairpin a real left of ~170 degrees;
 // the HUD knows the houses above the bay, the ridge, the viewpoint, the hamlet, the valley and the hairpin, in order along the road
@@ -139,6 +139,35 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
     !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
     Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${Pz.finishTime ? Pz.finishTime.toFixed(1) : '-'} s` : 'no winter medals');
+}
+
+// 9. no invisible fence (31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar and Isuna); what is
+// drawn still holds a car: the guardrails, the houses, the steep slope beside the road (def.rock, tools/canaries-ovire.mjs; that the line is the
+// drawn world's: tests/browser/canaries-ovire.test.mjs)
+{
+  const orig = Math.random;
+  const race = (m, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const { r, P } = race(m, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; out = Math.max(out, side * P.q.d - T.w); const a = T.rock[side > 0 ? 1 : 0][P.q.i]; if (a > 0) past = Math.max(past, side * P.q.d - a); }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(m, Math.sign(off) * T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const txt = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' wall' : ''}`;
+  const free = [[980, -1], [1440, -1], [3340, -1], [4060, -1], [440, 1], [680, 1], [1760, 1], [2440, 1], [3620, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(txt).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [[600, 1], [1960, -1]].every(([m, sd]) => stand(m, 9 * sd) === 0 && stand(m, 11 * sd) >= 1));
+  const held = [[320, -1], [2100, -1], [3100, -1], [900, -1], [1040, 1], [2660, 1], [2500, 1], [3100, 1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guardrails on both sides (320L, 2100L, 3100L; over 10 m from the road 900L, 1040R, 2660R), the slope on the right (2500R, 3100R)', held.every(x => x.wall > 5 && x.past > -3 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', '));
+  let rails = 0, miss = 0; for (const [k, og, b] of [[0, T.ogl, T.bl], [1, T.ogr, T.br]]) for (let i = 2; i < T.N - 2; i++) if (og[i] === 0 && og[i - 1] === 0 && og[i + 1] === 0) { rails++; const a = T.rock[k][i]; if (!(a > 0) || a > b[i] + 0.5) miss++; }
+  check('every guardrail drawn (js/data/ograje.js) is in def.rock (else node tools/canaries-ovire.mjs)', rails > 2500 && miss === 0, `${rails} samples, ${miss} without`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

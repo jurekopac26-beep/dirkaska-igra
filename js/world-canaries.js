@@ -869,6 +869,7 @@ ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, - v
     // track's own haze in the forest from ~330 m on, where the trees close the view (x, z of the camera; js/render.js, the fog)
     out.fogAt = (x, z) => { const t = Math.min(1, Math.max(0, (Math.hypot(x + 65, z + 106) - 170) / 160)); return 2.2 - 1.2 * t * t * (3 - 2 * t); };
     out.canaries = st;   // (what was planted and built: the tests)
+    out.canariesHise = own.map(b => [b.x, b.z, b.L, b.W, b.ang]);   // (the houses as they stand, the moved ones too: tools/canaries-ovire.mjs)
     FARS = [];   // (the list goes with its world: a mesh left here would keep all of it, 250 MB)
   };
 
