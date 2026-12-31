@@ -2963,7 +2963,7 @@ const Core = (function () {
          without its grip, slides on at CRASH.slide g; a smaller one the tyres scrub as Simulacija's
        3 the barrier (wallR; a corner closing faster than wall.v0 m/s, slower a car leaning on it: as Simulacija's): a rigid body's push with
          all of its turn, at a point among the corners that bear (those within the crush, wall.face x the closing speed, wall.cr0 to wall.cr1 m,
-         of the deepest), its lever x wall.arm (K1589: a steep hit, the nose within ~25 deg of the normal, up to armC less of it and eC less bounce, not a truck with a trailer); the bounce wall.e0 down to wall.e1 in a hard knock (falling over wall.eV m/s, none under
+         of the deepest), its lever x wall.arm (K1589: a steep hit, the nose within ~25 deg of the normal, up to armC less of it and, from 4.5 to 28 m/s into the barrier, up to eC less bounce, by the sources a slow one keeps its 0.15-0.35 (K1628), not a truck with a trailer); the bounce wall.e0 down to wall.e1 in a hard knock (falling over wall.eV m/s, none under
          wall.eT), the rub wall.mu at that point; the grip by 1's rule
        4 a light thing (propCarHit, debrisHit): the car gets the push back of what the thing got (kTake: no share of its speed, no twitch), at the
          contact (the car's turn with it), and the two never leave with more energy than they came with (propPush, fizika-5) */
@@ -2973,7 +2973,7 @@ const Core = (function () {
     soft: { pm: 1, e0: 0.15, e1: 0.06, eV: 4, eT: 0.8, mu: 0.2, muL: 0.2, muV: 0.6, yaw: 0.6, yawP: 1, aH: 0.15, aS: 0.12, glP: 1, glA: 1, glR: 0.5, glT: 0.7, slT: 0.8, wI: 2 },
     stunt: { pm: 1, e0: 0.4, e1: 0.2, eV: 6, eT: 0.5, mu: 0.5, muL: 0.6, muV: 0.3, yaw: 1.5, yawP: 1, aH: 0.06, aS: 0.04, glP: 1, glA: 1, glR: 1, glT: 1.3, slT: 1.2, wI: 4 },
     real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, eH: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3, stk: 1,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV); stk: two cars in Nova touch by kSoft (js/trki/stik.js), 0: by the knock of one step;
-      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, armC: 0.5, eC: 0.7, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // the rest is its own)
+      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, armC: 0.5, eC: 0.2, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // the rest is its own)
   };
   // the versions by their number (TX.cv; the settings' crV + 1): new ones go at the end, a number once given stays (the settings keep it, the
   // tests and the renderer ask for Stara as 5). The order of the choices on the page is its own (index.html: Realistična after Simulacija)
@@ -5406,7 +5406,7 @@ const Core = (function () {
     const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl || _celT ? 0 : sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - W.armC * cel); ax *= ar; az *= ar;   // (armC: K1589, a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
     const vn = (c.vx - c.w * az) * nx + (c.vz + c.w * ax) * nz; if (vn >= 0) return 0;   // (there it no longer closes: nothing)
     if (!od && k >= 0 && c.ogd) c.ogd.vh = k < 2 ? -vn : 0;   // (how hard the nose hit: the tail's slap after it, hit; a knock by the tail forgets it)
-    const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = (1 - W.eC * cel) * (1 - fast) * ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
+    const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = (1 - W.eC * cel * sstep(4.5, 28, -vn)) * (1 - fast) * ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
     const tx = -nz, tz = nx, rt = ax * tz - az * tx, vx1 = c.vx + J * nx * im, vz1 = c.vz + J * nz * im, w1 = c.w + rn * J / I;
     const vt = (vx1 - w1 * az) * tx + (vz1 + w1 * ax) * tz, Jt = clamp(-vt / (im + rt * rt / I), -W.mu * J, W.mu * J);
     const Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz, dvx = Px * im, dvz = Pz * im; let dw = (ax * Pz - az * Px) / I; if (od) { const wk = Math.sign(c.w) * Math.min(od.rw * Math.abs(c.w), od.rx); if ((c.w + dw - wk) * c.w < 0) dw = wk - c.w; if (hit && Math.abs(c.w + dw) > od.wp / hit) dw = Math.sign(c.w + dw) * od.wp / hit - c.w; }
