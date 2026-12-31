@@ -129,5 +129,40 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// 9. no invisible fence where the real road has none (def.unfenced, Race._offRoad, as Killar and Isuna): a car too far off the road is put back on
+// it; what is drawn still holds a car: the guard rails, the bridge's parapets, the galleries, the mountain beside the road (def.rock,
+// tools/caracoles-ovire.mjs; its --check reads the drawn ground in a browser)
+{
+  const orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, d = T.w - 1.5, turn = 0.35, v = 18) => {   // for up to 4 s, no steering: how far out, the hit, a fall, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * d, side * turn, v); let out = -1e9, wall = 0, past = -1e9, fall = 0, river = 0, at = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (P.fall) fall = 1; if (!P.offN && T.fallAt[side > 0 ? 1 : 0][P.q.i] && side * P.q.d > (side > 0 ? P.q.br : P.q.bl)) river++; if (!P.offN && P.q.s - T.startS < 604) at = Math.max(at, side * P.q.d - T.w); if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, at, past, wall, fall, river, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const txt = (A) => A.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)}${x.wall ? ' wall' : ''}${x.put ? ' put' : ''}`).join(', ');
+  const free = [[800, 1], [500, -1], [1700, 1], [6050, -1], [5700, 1], [5900, -1], [6200, 1], [7800, -1], [9950, -1], [10300, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10), txt(free));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [800, 5700, 10200].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[1100, -1], [1300, 1], [2820, -1], [6700, -1], [9600, 1], [310, -1], [6950, 1], [6950, -1], [7450, 1], [7450, -1]].map(([m, sd]) => go(m, sd)).concat(go(304, 1, T.w - 1.5, 0.9, 12));
+  check('what is drawn holds a car: the guard rails, both parapets of the bridge, both walls of the galleries', held.every(x => x.wall > 0 && x.past < 1), txt(held));
+  const rail = [T.ogl, T.ogr].every((K, k) => { for (let i = 0; i < T.N; i++) if (K[i] >= 0 && K[i - 1] >= 0 && K[i + 1] >= 0 && !(T.rock[k][i] > 0 && T.rock[k][i] <= (k ? T.br : T.bl)[i] + 1.3)) return false; return true; });
+  const wallR = [[515, 0.35], [530, 0.6], [550, 0.35], [560, 0.6]].map(([m, turn]) => go(m, 1, T.w - 1.5, turn));   // (OpenStreetMap's wall, js/data/zivice.js, 6 to 8 m from the asphalt; past its end at 607 m the ground is free)
+  check('the wall drawn right at 515 to 607 m holds a car along its whole length', wallR.every(x => x.wall > 0 && x.at < 7), wallR.map(x => `${x.m} ${x.at.toFixed(1)}`).join(', '));
+  check('def.rock stands along every guard rail, parapet and gallery wall drawn (js/data/ograje.js)', rail);
+  const river = [-1, 1].flatMap(sd => [0.8, 2, 3.5].map(o => go(290, sd, (sd > 0 ? T.br : T.bl)[T.idx(T.startS + 318)] + o, 0, 15)));
+  check('no car falls here: one that comes round a parapet\'s end to the river is held by it or put back on the road at once', river.every(x => !x.fall && !x.river && (x.wall || x.on && x.put === 1)) && river.some(x => x.put), txt(river));
+  let falls = 0, off = 0, n9 = 0; const seen = [];
+  for (let m = 20; m < T.raceLen; m += 90) for (const sd of [-1, 1]) { const x = go(m, sd, T.w - 1.5, 0.8, 28); n9++; falls += x.fall; if (x.put && !x.on) off++; if (x.out > 25) seen.push(x); }
+  check('all along the road, both sides, off it at 100 km/h: no fall, never further than 25 m, always back on the asphalt', !falls && !off && !seen.length, `${n9} drives`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
