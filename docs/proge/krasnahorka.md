@@ -6,10 +6,11 @@ Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nat
 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
 - **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel** (strehe, stolpi), samo od zunaj; strehe so od 25. 12. 2026 rdeče-oranžna žgana opeka po obnovi (odločitev uporabnika); brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
-- **Varnost**: nevidna ograja ob cesti (vidnih ni), gledalcev malo (`fans: 0.3`).
+- **Varnost**: nevidne ograje ob cesti ni (glej naslednjo točko), gledalcev malo (`fans: 0.3`).
+- **Brez nevidne ograje** (31. 12. 2026, K1696, odločitev uporabnika pri Isuni): ob robu ceste ni več nevidne pregrade. Avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje (`unfenced: [10, 0.3, 1]`, enako kot na Isuni in progi Killar). Avto še vedno ustavi, kar je narisano (`rock`, zapiše ga `tools/krasnahorka-ovire.mjs`): jeklena ograja desno na 538–606 m od starta (edina ob cesti v OpenStreetMap, pot 1214398625, 97 m; črta se na koncih odpre navzven), ograji mostu čez potok na 2006–2018 m in zidovi iz gum desno na 293–328, 1761–1783 in 3416–3453 m. Druge ograje ob cesti v OpenStreetMap ni; to ne dokazuje, da je v resnici ni. Oranžna mreža, trak, stožci, table in drevesa avta ne ustavijo. Ob stranskih cestah ni nevidnega roba, drži samo zapora na koncu. Teren ob cesti je do 10 m od roba skoraj raven (izmerjeno v igri: od −1,3 do +1,1 m glede na cesto, samo za ciljem ob gradu +3,3 m), zato avto ne pade in ne obtiči.
 - **Podatki**: sredinska črta (zadnjih ~90 m pred ciljem makadam, kot v OSM), stranske ceste, stavbe in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, skale in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in grad so poenostavljeni (krila in strehe po obrisih, okna v enakih razmikih), table generične, brez imen podjetij.
-- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js krasnahorka`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,4 m od roba): izletna cona je.
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js krasnahorka`): nekdanja nevidna pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,4 m od roba): izletna cona je.
 
 ## Raziskava in dodelava (O-28-6, O-28-7)
 
