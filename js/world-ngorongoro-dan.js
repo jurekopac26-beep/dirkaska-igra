@@ -27,7 +27,7 @@
     const SAF = [[0.86, 0.82, 0.7], [0.9, 0.89, 0.85], [0.62, 0.6, 0.46]], TENTS = [[0.92, 0.92, 0.9], [0.2, 0.42, 0.7], [0.24, 0.5, 0.32]];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const pick = (a) => a[Math.floor(R() * a.length)], G = (x, z) => scen.get(x, z);
-    const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+    const pt = (s, side, ex, raw) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex + (raw || ex <= 0.5 ? 0 : API.offReach(q.i, side))), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side, ex }; };
     const hard = (x, z) => { for (const e of K.excl) { if (K.crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
     const mine = [], taken = (x, z, r) => mine.some(m => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2);

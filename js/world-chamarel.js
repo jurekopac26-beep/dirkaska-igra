@@ -643,6 +643,7 @@
         const lg = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['color', col, 4]].forEach(([k, a, m]) => lg.setAttribute(k, new THREE.Float32BufferAttribute(a.slice(n0 * m), m)));
         lg.computeBoundingSphere(); const lm = new THREE.Mesh(lg, lineMat); lm.receiveShadow = true; lm.matrixAutoUpdate = false; lm.renderOrder = 1; root.add(lm);
       }
+      const out_ = bays.filter(([x, z]) => { const q = T.query(x, z, -1, {}); return Math.abs(q.d) >= (q.d > 0 ? q.br : q.bl) + API.offReach(q.i, q.d > 0 ? 1 : -1) + 2.2; }); bays.length = 0; bays.push(...out_);   // (the bays within a car's reach stay empty)
       cars.forEach((_, k) => { if (!bays.length) return; const [x, z, a] = bays.splice(Math.min(bays.length - 1, Math.floor(bays.length * (0.08 + 0.84 * R()))), 1)[0];
         parkedCar(scen.get(x, z), x, G(x, z) + 0.08, z, a + (R() < 0.5 ? Math.PI : 0), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
       st.parks++;
@@ -1408,8 +1409,8 @@
     const CARS = [[0.92, 0.92, 0.9], [0.74, 0.76, 0.78], [0.82, 0.8, 0.7], [0.62, 0.74, 0.86]];   // (light paint only)
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const n = { closures: 0, marshals: 0, pieces: 0, fans: 0 };
-    // a point 'ex' beyond the barrier on 'side' at s (metres along the road): position, ground, the road's direction (rot), the outward unit vector
-    const pt = (s, side, ex) => { const q = crAt(clamp(s, 4, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+    // a point 'ex' beyond the barrier (or beyond a car's reach there: API.offReach; raw: the barrier line itself) on 'side' at s (metres along the road): position, ground, the road's direction (rot), the outward unit vector
+    const pt = (s, side, ex, raw) => { const q = crAt(clamp(s, 4, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex + (raw || ex <= 0.5 ? 0 : API.offReach(q.i, side))), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: G(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s }; };
     const off = (p, own) => vrNear(p.x, p.z).dd >= 0.3 && (own || !excluded(p.x, p.z, 1));   // beyond every leg's barrier, on no landmark (own: on the race day's own ground, the controls' and the viewpoint's)
     const lowY = (p, r) => Math.min(p.y, G(p.x + r, p.z), G(p.x - r, p.z), G(p.x, p.z + r), G(p.x, p.z - r));

@@ -39,8 +39,8 @@
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     let nPeople = 0, nThings = 0;
 
-    // a point 'ex' beyond the barrier line on 'side' at s: the ground, the road's height there (hy), the road's direction and the outward unit vector
-    const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+    // a point 'ex' beyond the barrier line (or beyond a car's reach there: API.offReach; raw: the line itself) on 'side' at s: the ground, the road's height there (hy), the road's direction and the outward unit vector
+    const pt = (s, side, ex, raw) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex + (raw || ex <= 0.5 ? 0 : API.offReach(q.i, side))), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: gy(x, z), hy: q.hy, rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side, ex }; };
     const landmark = (x, z) => { for (const e of excl) { if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
     const own = K.CR.own = [];   // own footprints [x, z, r] (js/world-mapileng.js keeps its rocks off them)

@@ -4955,8 +4955,51 @@ const World = (function () {
     for (const [ax, az, r] of C.avoidL) if ((x - ax) ** 2 + (z - az) ** 2 < r * r) return false;
     return true;
   }
+  // Out of a car's reach (def.unfenced: no wall stops it at the barrier line; Race._offRoad puts it back once its middle has been past
+  // T.w + unf[0] for unf[1] s, or past a drop's edge at once): how far beyond the barrier line at sample i on side (+1 the right) a car still
+  // gets, metres. T.rock holds it at the rock face. Only the tracks listed here (measured with the core), 0 everywhere else
+  const KEEP_OFF = new Set(['trebevic', 'caracoles', 'chamarel', 'ngorongoro', 'mapileng', 'portomoniz']), OFFQ = {};
+  function offReach(i, side) {
+    if (!T.unf || !KEEP_OFF.has(T.def.id)) return 0;
+    const k = side > 0 ? 1 : 0, bar = (k ? T.br : T.bl)[i], N = T.N, lim = T.w + T.unf[0] + 5.8; let r = 0;
+    if (T.unf[2] && T.fallAt && T.fallAt[k][i]) return 0;
+    for (let d = -14; d <= 14; d++) {   // (round the ends of a rock face too: a car off the road before it slides on behind it)
+      let j = i + d; if (T.open) j = clamp(j, 0, N - 1); else j = (j + N) % N;
+      const f = T.rock && T.rock[k][j]; if (f > 0 && Math.abs(d) > 3) continue;
+      r = Math.max(r, f > 0 ? Math.min(lim, f + 4) : T.unf[2] && T.fallAt && T.fallAt[k][j] ? 0 : lim);
+    }
+    return Math.max(0, r - bar);
+  }
+  // a spectator within a car's reach goes straight out from the road, the rows closed up a little; null where there is no room (none stands there)
+  function offPut(C, x, y, z) {
+    if (!T.unf || !KEEP_OFF.has(T.def.id)) return [x, y, z];
+    const up = y - C.gH(x, z), x0 = x, z0 = z; if (up > 1.3) return [x, y, z];   // (on a platform)
+    for (let n = 0; n < 3; n++) {
+      const q = T.query(x, z, -1, OFFQ), side = q.d > 0 ? 1 : -1, a = Math.abs(q.d), bar = side > 0 ? q.br : q.bl, k = offReach(q.i, side);
+      if (q.k >= 0 || a >= bar + k - 0.05) return n === 0 ? [x, y, z] : Math.hypot(x - x0, z - z0) < 16 && !(C.water && C.water(x, z)) && !(C.excluded && C.excluded(x, z)) && (() => {
+        const g = C.gH(x, z), hy = T.hy ? T.hy[q.i] : g; return g > hy - 3 && g < hy + 7 && Math.hypot(C.gH(x + 1, z) - C.gH(x - 1, z), C.gH(x, z + 1) - C.gH(x, z - 1)) / 2 <= C.maxSlope; })() ? [x, C.gH(x, z) + up, z] : null;
+      const o = side * (bar + k + Math.max(0, a - bar) * 0.5 - a); x += T.nx[q.i] * o; z += T.nz[q.i] * o;
+    }
+    return null;
+  }
+  // a parked vehicle (its middle, r its half-size across the road) within a car's reach is parked farther out from the road, on level ground free of
+  // the others put so far (put: [x, z] of each, filled here) and of the road; null where there is no such place (none is parked there)
+  function offCar(gH, put, x, z, r, free) {
+    if (!T.unf || !KEEP_OFF.has(T.def.id)) return [x, z];
+    for (let n = 0, x0 = x, z0 = z; n < 24; n++) {
+      const q = T.query(x, z, -1, OFFQ), side = q.d > 0 ? 1 : -1, a = Math.abs(q.d), bar = side > 0 ? q.br : q.bl, k = offReach(q.i, side), by = bar + k + r - a;
+      const near = by <= 0.01 && put.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 3.1 ** 2);
+      if (by <= 0.01 && !near) {
+        if (n) { const h = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([u, v]) => gH(x + u, z + v)); if (Math.max(...h) - Math.min(...h) > 1.1 || free && !free(x, z)) return null; }
+        put.push([x, z]); return [x, z];
+      }
+      const m = near ? 1.5 : by; x += side * q.nx * m; z += side * q.nz * m; if ((x - x0) ** 2 + (z - z0) ** 2 > 18 * 18) return null;
+    }
+    return null;
+  }
   // one spectator at (x, y, z) facing (fx, fz); o: sit (share sitting in the front row), flag (share with a flag), shirts; row 0 = front
   function crowdPut(C, x, y, z, fx, fz, o, row) {
+    const at = offPut(C, x, y, z); if (!at) return false; x = at[0]; y = at[1]; z = at[2];
     if (!crFree(C, x, z) || pitRoadAt(x, z, 1.5)) return false;   // (nobody on the pit road's junctions)
     const h = (k) => crH(x, z, k), fl = o && o.flag != null ? o.flag : 0.05, p = h(2);
     const pose = o && o.pose != null ? o.pose : o && o.sit && row === 0 && h(1) < o.sit ? 6 : p < fl ? 5 : p < fl + 0.1 ? 1 : p < fl + 0.2 ? 2 : p < fl + 0.3 ? 3 : p < fl + 0.43 ? 4 : 0;
@@ -5015,7 +5058,7 @@ const World = (function () {
   function crowdRun(C, sa, sb, side, o) {
     o = o || {};
     const rows = o.rows || 3, dens = o.dens == null ? 0.7 : o.dens, gap = o.gap || 0.95, step = o.step || 1.0, clump = o.clump == null ? 0.5 : o.clump;
-    const fv = o.first == null ? 1.2 : o.first, first = typeof fv === 'function' ? fv : () => fv;
+    const fv = o.first == null ? 1.2 : o.first, fr = typeof fv === 'function' ? fv : () => fv, first = (i, sd) => Math.max(fr(i, sd), offReach(i, sd));
     const below = o.below == null ? 1.5 : o.below, above = o.above == null ? 6 : o.above, maxS = o.maxSlope == null ? C.maxSlope : o.maxSlope, look = o.look == null ? 0.3 : o.look;
     const gH = o.gH || C.gH, near = o.near || C.near, exc = o.excluded || C.excluded, seed = ++C.runs * 13.37, segs = new Map();
     let n = 0; C.busy = true; CRD++;
@@ -5244,7 +5287,7 @@ const World = (function () {
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
-    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
+    nrTileOn, nrTreeGeo, nringProps, offCar, offReach, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
   Object.defineProperties(API, {

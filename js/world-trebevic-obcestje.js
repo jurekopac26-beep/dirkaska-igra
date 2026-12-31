@@ -494,7 +494,7 @@
       const [x0, z0, x1, z1] = bounds(L), put = [];
       for (let t = 0; t < 400 && put.length < cars; t++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0), q = near(x, z), hd = T.hd[q.i] + (q.d > 14 ? Math.PI / 2 : 0), c = Math.cos(hd), s = Math.sin(hd);
         const C = [[2.2, 0.9], [2.2, -0.9], [-2.2, 0.9], [-2.2, -0.9]].map(([a, b]) => [x + c * a - s * b, z + s * a + c * b]);
-        if (q.d < q.bar + 1.6 || onRoad(x, z) || !C.every(([a, b]) => inside(L, a, b)) || put.some(([a, b]) => Math.hypot(a - x, b - z) < 5.5)) continue;
+        if (q.d < q.bar + 1.6 || onRoad(x, z) || !C.every(([a, b]) => inside(L, a, b)) || put.some(([a, b]) => Math.hypot(a - x, b - z) < 5.5) || q.d < q.bar + (q.d > 14 ? 2.2 : 1) + API.offReach(q.i, q.sd)) continue;   // (the last: out of a car's reach)
         const Y = C.map(([a, b]) => caGround(a, b)); if (Math.max(...Y) - Math.min(...Y) > 0.45) continue;
         parkedCar(scen.get(x, z), x, (Math.max(...Y) + Math.min(...Y)) / 2 + 0.06, z, hd, LK.cars[Math.floor(R() * LK.cars.length)], 4); put.push([x, z]); st.places.push([x, z, 1]); }
       st.cars += put.length;

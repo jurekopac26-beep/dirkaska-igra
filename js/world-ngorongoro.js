@@ -1184,9 +1184,10 @@
       { const [v0, v1] = row(6); bannerQ(sx, sy + 1.2, sz, T.tx[si], T.tz[si], W2, H2, v0, v1, 0, 1, null, tl); }
       exclPush(sx, sz, 5);
       signAt(sFin + 110, -sdP, 7);   // MAGADI ahead
-      const hh = T.hd[padF.i], c = Math.cos(hh), sn = Math.sin(hh);
-      for (let k = 0; k < 6; k++) { const a = -10 + (k % 3) * 7, b = (k < 3 ? -4.2 : 4.2) * sdP, px = padF.x - sn * b + c * a, pz = padF.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || k === 4) continue;
-        ngSafari(scen.get(px, pz), px, caGround(px, pz), pz, hh + PI / 2 + (R() - 0.5) * 0.1, vary(safCols[k % safCols.length], R, 0.1)); }
+      const hh = T.hd[padF.i], c = Math.cos(hh), sn = Math.sin(hh), put = [];
+      for (let k = 0; k < 6; k++) { const a = -10 + (k % 3) * 7, b = (k < 3 ? -4.2 : 4.2) * sdP; let px = padF.x - sn * b + c * a, pz = padF.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || k === 4) continue;
+        const rot = hh + PI / 2 + (R() - 0.5) * 0.1, col = vary(safCols[k % safCols.length], R, 0.1), at = API.offCar(caGround, put, px, pz, 2.4, (x, z) => vrNear(x, z).dd >= 1.5); if (!at) continue;   // (out of a car's reach)
+        [px, pz] = at; ngSafari(scen.get(px, pz), px, caGround(px, pz), pz, rot, col); }
       for (let k = 0; k < 7; k++) { const px = padF.x + (R() - 0.5) * 20, pz = padF.z + (R() - 0.5) * 20; if (vrNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); }
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.76, 0.75, 0.72], [0.84, 0.83, 0.8]); }

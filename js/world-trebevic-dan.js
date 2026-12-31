@@ -31,8 +31,8 @@
     const view = marks.find(m => m[0] === 'view');
     const st = { tape: 0, bales: 0, tyres: 0, marshals: 0, canopies: 0, vehicles: 0, barriers: 0, people: 0, tents: 0 };
 
-    // a point ex metres beyond the barrier line on side (+1 the right) at s (from the road's first point): place, ground, heading, outward unit vector
-    const pt = (s, side, ex) => { s = clamp(s, 2, sMax); const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + ex), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+    // a point ex metres beyond the barrier line (or beyond a car's reach there: API.offReach; raw: the line itself) on side (+1 the right) at s (from the road's first point): place, ground, heading, outward unit vector
+    const pt = (s, side, ex0, raw) => { s = clamp(s, 2, sMax); const i = T.idx(s), ex = ex0 + (raw || ex0 <= 0.5 ? 0 : API.offReach(i, side)), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + ex), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
       return { x, z, y: caGround(x, z), rot: T.hd[i], tx: T.tx[i], tz: T.tz[i], ox: T.nx[i] * side, oz: T.nz[i] * side, off: bar + ex, s, side }; };
     const mine = [];   // own footprints: [x, z, r]
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
@@ -113,7 +113,7 @@
 
     // the closure below the start: red-and-white barriers across the road's first metres beyond the barrier line, the police car beside them
     {
-      for (const side of [-1, 1]) for (let k = 0; k < (M >= 2 ? 3 : 0); k++) { const p = pt(6, side, 0.5 + k * 1.95); if (clear(p, 0.4)) plastic({ ...p, rot: p.rot + PI / 2 }, k + (side > 0 ? 1 : 0)); }
+      for (const side of [-1, 1]) for (let k = 0; k < (M >= 2 ? 3 : 0); k++) { const p = pt(6, side, 0.5 + k * 1.95, 1); if (clear(p, 0.4)) plastic({ ...p, rot: p.rot + PI / 2 }, k + (side > 0 ? 1 : 0)); }
       const sd = leveller(10, 40, 4), p = spot(12, 40, sd, [3.5, 5], 2.6, 1.0); if (p) police(p, p.rot + PI);
     }
 

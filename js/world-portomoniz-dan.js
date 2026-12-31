@@ -41,8 +41,8 @@
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const gy = caGround, near = (x, z) => vrNear(x, z).dd, G = (x, z) => scen.get(x, z);
 
-    // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
-    const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+    // a point 'ex' beyond the barrier line (or beyond a car's reach there: API.offReach; raw: the line itself) on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
+    const pt = (s, side, ex, raw) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex + (raw || ex <= 0.5 ? 0 : API.offReach(q.i, side))), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side }; };
     const crK = new Set((CR.circ || []).map(e => e.x + ',' + e.z + ',' + e.r));   // the spectators' circles: the barrier line's things stand in front of them
     const soft = K.crSoft || new Set(), inLake = K.inLake || (() => false);
@@ -120,7 +120,7 @@
     // the way the closed road lies). Nothing across the asphalt: the grid stands above the start and the field parks past the finish
     const closure = (s0, dir, sa, sb) => {
       for (const sd of [-1, 1]) {
-        for (let k = 0; k < 3; k++) { const p = pt(s0, sd, 0.95 + k * 1.25); if (near(p.x, p.z) < 0.7 || line(p.x, p.z) || rough(p.x, p.z, 0.6) > 1.2) break; rw(p, k, p.rot + PI / 2); hold(p.x, p.z, 0.7); }
+        for (let k = 0; k < 3; k++) { const p = pt(s0, sd, 0.95 + k * 1.25, 1); if (near(p.x, p.z) < 0.7 || line(p.x, p.z) || rough(p.x, p.z, 0.6) > 1.2) break; rw(p, k, p.rot + PI / 2); hold(p.x, p.z, 0.7); }
         for (let k = 1; k <= 3; k++) { const p = pt(s0 + dir * k * 2.5, sd, 0.4); if (near(p.x, p.z) > 0.3 && !line(p.x, p.z)) trafficCone(p); }
       }
       const pc = spot2(sa, sb, [2.6, 4], 2.6, 2.4, 1.1);
